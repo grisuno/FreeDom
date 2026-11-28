@@ -66,10 +66,11 @@ Previous: [KB_include.md](KB_include.md)
   - `cnt_format` (function, line 49) `size_t cnt_format(int style, long value, char *out, size_t cap);`
   - `cnt_state_new` (function, line 52) `cnt_state *cnt_state_new(void);`
   - `cnt_state_free` (function, line 53) `void cnt_state_free(cnt_state *s);`
-  - `cnt_reset` (function, line 56) `void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n);`
-  - `cnt_increment` (function, line 57) `void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n);`
-  - `cnt_leave` (function, line 60) `void cnt_leave(cnt_state *s, int depth);`
-  - `cnt_resolve` (function, line 67) `size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx, char *out, size_t cap);`
+  - `cnt_reset` (function, line 58) `void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n);`
+  - `cnt_increment` (function, line 59) `void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n);`
+  - `cnt_set` (function, line 60) `void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n);`
+  - `cnt_leave` (function, line 63) `void cnt_leave(cnt_state *s, int depth);`
+  - `cnt_resolve` (function, line 70) `size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx, char *out, size_t cap);`
   - `FREEDOM_CSS_COUNTER_H` (macro, line 9) `#define FREEDOM_CSS_COUNTER_H`
   - `CNT_MAX_DECL` (macro, line 17) `#define CNT_MAX_DECL`
   - `CNT_MAX_INSTANCES` (macro, line 18) `#define CNT_MAX_INSTANCES`
@@ -81,11 +82,11 @@ Previous: [KB_include.md](KB_include.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `css_decl` (struct, line 243)
-  - `prop` (type_alias, line 242) `typedef struct css_decl { int prop;`
+  - `css_decl` (struct, line 249)
+  - `prop` (type_alias, line 248) `typedef struct css_decl { int prop;`
   - `order` (function, line 50) `* The four margin slots are contiguous in CSS shorthand order (top,right,bottom, * left);`
   - `contiguous` (function, line 65) `* contiguous (dx,dy,color) so expand_shadow writes them as a group. */ P_FONTFAMILY, P_TEXTTRANSFORM...`
-  - `part` (function, line 216) `* each P_CLIP_* edge adds to its px part (the other half of a <length-percentage>). */ P_CLIP_TOP_PM...`
+  - `part` (function, line 220) `* each P_CLIP_* edge adds to its px part (the other half of a <length-percentage>). */ P_CLIP_TOP_PM...`
   - `FREEDOM_CSS_DECL_H` (macro, line 2) `#define FREEDOM_CSS_DECL_H`
   - `CSS_POOL_INIT` (macro, line 20) `#define CSS_POOL_INIT`
   - `CSS_POOL_HEADROOM` (macro, line 21) `#define CSS_POOL_HEADROOM`
@@ -130,15 +131,19 @@ Previous: [KB_include.md](KB_include.md)
   - `url` (type_alias, line 24) `typedef struct ci_import { char url[CI_URL_MAX];`
   - `ci_scan` (function, line 36) `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap);`
   - `ci_wrap` (function, line 41) `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap);`
-  - `ci_balanced` (function, line 45) `int ci_balanced(const char *css, size_t len);`
-  - `url` (function, line 55) `* rewritten to url("ABS"), ABS = resolve(base, ref) (spec/css_import.md, "Rebase"). * Fragment-only, schemed, empty...`
+  - `ci_link_media` (function, line 53) `int ci_link_media(const char *m, size_t len, char *out, size_t cap);`
+  - `ci_balanced` (function, line 57) `int ci_balanced(const char *css, size_t len);`
+  - `url` (function, line 67) `* rewritten to url("ABS"), ABS = resolve(base, ref) (spec/css_import.md, "Rebase"). * Fragment-only, schemed, empty...`
   - `FREEDOM_CSS_IMPORT_H` (macro, line 2) `#define FREEDOM_CSS_IMPORT_H`
   - `CI_URL_MAX` (macro, line 19) `#define CI_URL_MAX`
   - `CI_COND_MAX` (macro, line 20) `#define CI_COND_MAX`
   - `CI_MAX_DEPTH` (macro, line 21) `#define CI_MAX_DEPTH`
   - `CI_MAX_PER_PAGE` (macro, line 22) `#define CI_MAX_PER_PAGE`
   - `CI_MAX_PER_SHEET` (macro, line 23) `#define CI_MAX_PER_SHEET`
-- Imported by: `fuzz/fuzz_css_import.c`, `src/css_import.c`, `src/tab.c`, `tests/test_css_import.c`, `tests/test_tab.c`
+  - `CI_LM_ALL` (macro, line 44) `#define CI_LM_ALL`
+  - `CI_LM_WRAP` (macro, line 45) `#define CI_LM_WRAP`
+  - `CI_LM_SKIP` (macro, line 46) `#define CI_LM_SKIP`
+- Imported by: `fuzz/fuzz_css_import.c`, `fuzz/fuzz_html_parse.c`, `src/css_import.c`, `src/tab.c`, `tests/test_css_import.c`, `tests/test_tab.c`
 
 ## include/css_index.h
 - Doc: cix_build: Builds the index over sels[0,n) into *idx, overwriting it (a built index must be *...
@@ -219,6 +224,20 @@ Previous: [KB_include.md](KB_include.md)
   - `CMQ_TOK_MAX` (macro, line 17) `#define CMQ_TOK_MAX`
   - `CMQ_CONTAINER_NAMES` (macro, line 37) `#define CMQ_CONTAINER_NAMES`
 - Imported by: `fuzz/fuzz_css.c`, `include/css.h`, `src/css.c`, `src/css_mq.c`, `tests/test_css_mq.c`
+
+## include/css_nest.h
+- Doc: cn_has_nesting: 1 iff some style rule's block holds a nested block (a rule or a conditional...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cn_status` (enum, line 23)
+  - `cn_has_nesting` (function, line 27) `int cn_has_nesting(const char *css, size_t len);`
+  - `FREEDOM_CSS_NEST_H` (macro, line 10) `#define FREEDOM_CSS_NEST_H`
+  - `CN_MAX_DEPTH` (macro, line 18) `#define CN_MAX_DEPTH`
+  - `CN_MAX_SELECTORS` (macro, line 19) `#define CN_MAX_SELECTORS`
+  - `CN_MAX_OUT_FACTOR` (macro, line 20) `#define CN_MAX_OUT_FACTOR`
+  - `CN_OUT_SLACK` (macro, line 21) `#define CN_OUT_SLACK`
+- Imported by: `fuzz/fuzz_css_nest.c`, `src/css.c`, `src/css_nest.c`, `tests/test_css_nest.c`
 
 ## include/css_select.h
 - Doc: css_attr_match: Sub-selector for :not()/:is()/:where(): a simple compound with only...
@@ -453,31 +472,6 @@ Previous: [KB_include.md](KB_include.md)
   - `FREEDOM_EXACT_KEY_H` (macro, line 2) `#define FREEDOM_EXACT_KEY_H`
   - `EK_MAX_BYTES` (macro, line 15) `#define EK_MAX_BYTES`
 - Imported by: `fuzz/fuzz_exact_key.c`, `gui/browser_ui.c`, `src/exact_key.c`, `tests/test_exact_key.c`
-
-## include/fb_cmdline.h
-- Doc: fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fbc_history` (struct, line 20)
-  - `fbc_filter` (enum, line 54)
-  - `fbc_history_init` (function, line 27) `void fbc_history_init(fbc_history *h);`
-  - `fbc_history_free` (function, line 28) `void fbc_history_free(fbc_history *h);`
-  - `fbc_history_push` (function, line 31) `int fbc_history_push(fbc_history *h, const char *text, size_t len);`
-  - `fbc_history_prev` (function, line 35) `const char *fbc_history_prev(fbc_history *h, const char *cur, size_t curlen);`
-  - `fbc_history_next` (function, line 38) `const char *fbc_history_next(fbc_history *h);`
-  - `fbc_complete_split` (function, line 42) `long fbc_complete_split(const char *text, size_t n, char *base, size_t cap, size_t *prefix_off);`
-  - `fbc_names_expr` (function, line 46) `size_t fbc_names_expr(const char *base, char *out, size_t cap);`
-  - `fbc_complete_pick` (function, line 51) `size_t fbc_complete_pick(const char *names, const char *prefix, size_t plen, char *ins, size_t ins_cap, char *list...`
-  - `fbc_filter_passes` (function, line 62) `int fbc_filter_passes(int filter, int level);`
-  - `fbc_filter_next` (function, line 63) `int fbc_filter_next(int filter);`
-  - `fbc_filter_label` (function, line 64) `const char *fbc_filter_label(int filter);`
-  - `FREEDOM_FB_CMDLINE_H` (macro, line 2) `#define FREEDOM_FB_CMDLINE_H`
-  - `FBC_HIST_MAX` (macro, line 15) `#define FBC_HIST_MAX`
-  - `FBC_ENTRY_MAX` (macro, line 16) `#define FBC_ENTRY_MAX`
-  - `FBC_BASE_MAX` (macro, line 17) `#define FBC_BASE_MAX`
-  - `FBC_LIST_NAMES` (macro, line 18) `#define FBC_LIST_NAMES`
-- Imported by: `fuzz/fuzz_fb_cmdline.c`, `gui/browser_ui.c`, `src/fb_cmdline.c`, `tests/test_fb_cmdline.c`, `tests/test_js_dom.c`
 
 
 Next: [KB_include_p3.md](KB_include_p3.md)

@@ -57,6 +57,7 @@ static void test_align_display_gap(void **state)
     assert_true(cb_interp_display("flex") > 0);
     assert_int_equal(cb_interp_display("bogus"), -1);
     assert_int_equal(cb_interp_display("flex"), CSS_DISP_FLEX);
+    assert_int_equal(cb_interp_display("contents"), CSS_DISP_CONTENTS);
     assert_int_equal(cb_interp_display("inline-flex"), CSS_DISP_FLEX | CSS_DISP_INLINE_OUTER);
     assert_int_equal(cb_interp_display("inline flex"), CSS_DISP_FLEX | CSS_DISP_INLINE_OUTER);
     assert_int_equal(cb_interp_display("-webkit-inline-flex"), CSS_DISP_FLEX | CSS_DISP_INLINE_OUTER);
@@ -157,6 +158,45 @@ static void test_grid_rows_many_strings_fail_closed(void **state)
     (void)cb_expand_grid_template_rows(val, dst, (int)(sizeof dst / sizeof dst[0]));
 }
 
+/* Regression lock: named grid lines (Grid 2 7.2) carry no size, `[a b] 1fr [c]
+ * 200px` is two tracks (MDN's --layout-1-sidebar-left). */
+static void test_grid_line_names(void **state) {
+    (void)state;
+    assert_int_equal(cb_interp_gridcols(
+        "[full-start sidebar-start] minmax(240px,1fr) [sidebar-end] 48px "
+        "[content-start] minmax(0,800px) [full-end content-end] minmax(0,1fr)"), 4);
+    css_decl d[1 + 2 * CSS_GRID_TRACKS_MAX];
+    assert_int_equal(cb_expand_grid_template_cols("[a] 100px [b] 2fr [c]", d, 1 + 2 * CSS_GRID_TRACKS_MAX),
+                     1 + 2 * CSS_GRID_TRACKS_MAX);
+    assert_int_equal(d[0].ival, 2);
+    assert_int_equal(d[1].ival, 100);
+    assert_int_equal(d[2].ival, -200);
+}
+
+/* minmax() minimums travel beside the sizes (spec/grid_minmax.md): 0 = not a
+ * minmax, else min px + 1. repeat() replicates them. */
+static void test_grid_minmax_mins(void **state) {
+    (void)state;
+    enum { N = 1 + 2 * CSS_GRID_TRACKS_MAX, M = 1 + CSS_GRID_TRACKS_MAX };
+    css_decl d[N];
+    assert_int_equal(cb_expand_grid_template_cols(
+        "minmax(240px,1fr) 48px minmax(0,832px) minmax(0, 1fr) minmax(auto,1fr)", d, N), N);
+    assert_int_equal(d[0].ival, 5);
+    assert_int_equal(d[1].ival, -100);
+    assert_int_equal(d[3].ival, 832);
+    assert_int_equal(d[M + 0].prop, P_GRID_TMIN0);
+    assert_int_equal(d[M + 0].ival, 241);
+    assert_int_equal(d[M + 1].ival, 0);
+    assert_int_equal(d[M + 2].ival, 1);
+    assert_int_equal(d[M + 3].ival, 1);
+    assert_int_equal(d[M + 4].ival, 0);
+    assert_int_equal(cb_expand_grid_template_cols("repeat(2, minmax(100px, 1fr) 10px)", d, N), N);
+    assert_int_equal(d[M + 0].ival, 101);
+    assert_int_equal(d[M + 1].ival, 0);
+    assert_int_equal(d[M + 2].ival, 101);
+    assert_int_equal(cb_expand_grid_template_cols("1fr 1fr", d, M), 0);   /* no room: refused */
+}
+
 int main(void)
 {
     const struct CMUnitTest tests[] = {
@@ -172,6 +212,8 @@ int main(void)
         cmocka_unit_test(test_grid_rows_many_strings_fail_closed),
         cmocka_unit_test(test_clip_inset_edges),
         cmocka_unit_test(test_clip_inset_rejects),
+        cmocka_unit_test(test_grid_line_names),
+        cmocka_unit_test(test_grid_minmax_mins),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

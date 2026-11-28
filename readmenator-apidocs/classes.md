@@ -81,6 +81,10 @@ Project types nested under the project types they derive from. External bases ar
 - [`cm_layer`](modules/include.css_mask.h.md#cm_layer) struct in `include/css_mask.h`
 - [`cmq_container`](modules/include.css_mq.h.md#cmq_container) struct in `include/css_mq.h`
 - [`cmq_env`](modules/include.css_mq.h.md#cmq_env) struct in `include/css_mq.h`
+- [`cn_item`](modules/src.css_nest.c.md#cn_item) struct in `src/css_nest.c`
+- [`cn_out`](modules/src.css_nest.c.md#cn_out) struct in `src/css_nest.c`
+- [`cn_sels`](modules/src.css_nest.c.md#cn_sels) struct in `src/css_nest.c`
+- [`cn_status`](modules/include.css_nest.h.md#cn_status) enum in `include/css_nest.h`
 - [`cnt_decl`](modules/include.css_counter.h.md#cnt_decl) struct in `include/css_counter.h`
 - [`cnt_inst`](modules/src.css_counter.c.md#cnt_inst) struct in `src/css_counter.c`
 - [`cnt_state`](modules/include.css_counter.h.md#cnt_state) type_alias in `include/css_counter.h`
@@ -300,6 +304,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`hp_document`](modules/src.html_parse.c.md#hp_document) struct in `src/html_parse.c`
 - [`hp_script`](modules/include.html_parse.h.md#hp_script) struct in `include/html_parse.h`
 - [`hp_status`](modules/include.html_parse.h.md#hp_status) enum in `include/html_parse.h`
+- [`hp_stylesheet`](modules/include.html_parse.h.md#hp_stylesheet) struct in `include/html_parse.h`
 - [`idn_config`](modules/include.identity.h.md#idn_config) struct in `include/identity.h`
 - [`idn_geo_mode`](modules/include.identity.h.md#idn_geo_mode) enum in `include/identity.h`
 - [`css_cand.idx`](modules/src.css.c.md#css_cand-idx) type_alias in `src/css.c`
@@ -407,6 +412,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`cmq_container.names`](modules/include.css_mq.h.md#cmq_container-names) type_alias in `include/css_mq.h`
 - [`bx_bg_layer.nat_h`](modules/include.box_style.h.md#bx_bg_layer-nat_h) type_alias in `include/box_style.h`
 - [`net_reply`](modules/src.tab.c.md#net_reply) struct in `src/tab.c`
+- [`cn_item.next`](modules/src.css_nest.c.md#cn_item-next) type_alias in `src/css_nest.c`
 - [`ng_request`](modules/include.net_guard.h.md#ng_request) struct in `include/net_guard.h`
 - [`ng_verdict`](modules/include.net_guard.h.md#ng_verdict) enum in `include/net_guard.h`
 - [`node`](modules/gui.browser_ui.c.md#node) type_alias in `gui/browser_ui.c`

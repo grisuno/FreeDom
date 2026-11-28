@@ -93,7 +93,7 @@ flowchart LR
 
 ### `css_rule`
 
-`struct` | [src/css.c:102](../../src/css.c#L102)
+`struct` | [src/css.c:103](../../src/css.c#L103)
 
 ```c
 typedef struct { size_t start, count; } css_rule;
@@ -105,7 +105,7 @@ typedef struct { size_t start, count; } css_rule;
 
 ### `css_sheet`
 
-`struct` | [src/css.c:104](../../src/css.c#L104)
+`struct` | [src/css.c:105](../../src/css.c#L105)
 
 ```c
 struct css_sheet
@@ -123,7 +123,7 @@ struct css_sheet
 
 #### `css_sheet.css_cq`
 
-`struct` | [src/css.c:141](../../src/css.c#L141)
+`struct` | [src/css.c:142](../../src/css.c#L142)
 
 ```c
 struct css_cq { char *text; int parent; int max_w; } *cq;
@@ -137,7 +137,7 @@ Owned; emptied by sheet_rewind.
 
 #### `css_sheet.css_keyframe_stop`
 
-`struct` | [src/css.c:151](../../src/css.c#L151)
+`struct` | [src/css.c:152](../../src/css.c#L152)
 
 ```c
 struct css_keyframe_stop
@@ -147,7 +147,7 @@ struct css_keyframe_stop
 
 #### `css_sheet.CSS_MAX_FONT_FACES`
 
-`macro` | [src/css.c:172](../../src/css.c#L172)
+`macro` | [src/css.c:173](../../src/css.c#L173)
 
 ```c
 #define CSS_MAX_FONT_FACES
@@ -163,7 +163,7 @@ No I/O, no network — the caller resolves and downloads the URL against the pag
 
 ### `len_rebase_ctx`
 
-`struct` | [src/css.c:5876](../../src/css.c#L5876)
+`struct` | [src/css.c:5879](../../src/css.c#L5879)
 
 ```c
 typedef struct len_rebase_ctx
@@ -181,7 +181,7 @@ Unit scales for len_rebase; a scale <= 0 leaves that unit family untouched.
 
 #### `len_rebase_ctx.rem_px`
 
-`type_alias` | [src/css.c:5876](../../src/css.c#L5876)
+`type_alias` | [src/css.c:5879](../../src/css.c#L5879)
 
 ```c
 typedef struct len_rebase_ctx { double rem_px;
@@ -195,7 +195,7 @@ Unit scales for len_rebase; a scale <= 0 leaves that unit family untouched.
 
 ### `css_match`
 
-`struct` | [src/css.c:6745](../../src/css.c#L6745)
+`struct` | [src/css.c:6766](../../src/css.c#L6766)
 
 ```c
 typedef struct css_match
@@ -209,7 +209,7 @@ One matched selector, remembered between the passes of the element cascade.
 
 ### `css_cand`
 
-`struct` | [src/css.c:6751](../../src/css.c#L6751)
+`struct` | [src/css.c:6772](../../src/css.c#L6772)
 
 ```c
 typedef struct css_cand
@@ -227,7 +227,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 #### `css_cand.idx`
 
-`type_alias` | [src/css.c:6751](../../src/css.c#L6751)
+`type_alias` | [src/css.c:6772](../../src/css.c#L6772)
 
 ```c
 typedef struct css_cand { int imp, espec, ord, idx;
@@ -243,7 +243,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `emit`
 
-`function` | [src/css.c:64](../../src/css.c#L64)
+`function` | [src/css.c:65](../../src/css.c#L65)
 
 ```c
 * * It must exceed the most slots ANY single declaration can emit (the widest today * is the `background` shorthand at 12), so that finishing with this much slack * proves no declaration in the rule w
@@ -265,7 +265,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `css_decl`
 
-`function` | [src/css.c:91](../../src/css.c#L91)
+`function` | [src/css.c:92](../../src/css.c#L92)
 
 ```c
 * text and stores the INDEX in the css_decl (int-only, see P_BG_IMAGE_URL);
@@ -286,7 +286,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `through`
 
-`function` | [src/css.c:219](../../src/css.c#L219)
+`function` | [src/css.c:220](../../src/css.c#L220)
 
 ```c
 * at the two SHARED chokepoints every property funnels through (the generic * dispatch tail, and emit_len for the <length-percentage> family) rather than in a * per-property table that would go stale on the next property added. * * `revert`/`revert-layer` roll back to the previous cascade origin. With one author * origin and a UA sheet expressed as per-tag defaults rather than as declarations, * "the previous origin" IS the unset default here, so they collapse onto the same * handling -- correct by construction rather than by approximation. */ /* wv[] marker: a CSS-wide keyword won a slot some earlier declaration had already * won (and possibly written). Distinct from every length sentinel. */ #define CSS_WIDE_RESET (INT_MIN + 64) /* clear of CSS_LEN_* sentinels (INT_MIN..+5) */
@@ -307,7 +307,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `text`
 
-`function` | [src/css.c:275](../../src/css.c#L275)
+`function` | [src/css.c:276](../../src/css.c#L276)
 
 ```c
 * source text (rem_rebase, see below) rather than by threading a context here. * * Viewport uni...
@@ -327,7 +327,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `number`
 
-`function` | [src/css.c:525](../../src/css.c#L525)
+`function` | [src/css.c:526](../../src/css.c#L526)
 
 ```c
 * number (no unit) as px (common in shorthand context like "10 5"). */ static int interp_border_s...
@@ -349,7 +349,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `layer`
 
-`function` | [src/css.c:670](../../src/css.c#L670)
+`function` | [src/css.c:671](../../src/css.c#L671)
 
 ```c
 * first layer (the one painted) -- so `background: url(x) no-repeat` stops tiling * and a later ...
@@ -371,7 +371,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `item`
 
-`function` | [src/css.c:1403](../../src/css.c#L1403)
+`function` | [src/css.c:1404](../../src/css.c#L1404)
 
 ```c
 * timing list takes its first item (CSS Animations/Transitions 1: with one * transition/animation running, extra items have nothing to apply to). */ static void first_comma_item(const char *val, char *buf, size_t cap)
@@ -392,7 +392,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `order`
 
-`function` | [src/css.c:1755](../../src/css.c#L1755)
+`function` | [src/css.c:1756](../../src/css.c#L1756)
 
 ```c
 * declaration order (dx, dy, optional blur >= 0);
@@ -412,7 +412,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `blur`
 
-`function` | [src/css.c:1791](../../src/css.c#L1791)
+`function` | [src/css.c:1792](../../src/css.c#L1792)
 
 ```c
 * consumes ONLY blur(Npx);
@@ -428,7 +428,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `axis`
 
-`function` | [src/css.c:1828](../../src/css.c#L1828)
+`function` | [src/css.c:1829](../../src/css.c#L1829)
 
 ```c
 * bare center displaces it to the free axis (`center right` = x:right, y:center). * Any other co...
@@ -451,7 +451,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `cap`
 
-`function` | [src/css.c:2060](../../src/css.c#L2060)
+`function` | [src/css.c:2061](../../src/css.c#L2061)
 
 ```c
 * string past the cap (emit_content): a conforming declaration must not * count as a discard just because an icon font ate the pool. */ if (*ncontent >= contentcap) return emit_content(dst, cap, NULL,
@@ -467,7 +467,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `empty`
 
-`function` | [src/css.c:2113](../../src/css.c#L2113)
+`function` | [src/css.c:2115](../../src/css.c#L2115)
 
 ```c
 * the slot with an explicit empty (ival -1) instead of dropping, or a * lower-priority string would leak through and the drops gate would count * a conforming declaration as a discard. */ if (csel_ci_
@@ -487,7 +487,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `declaration`
 
-`function` | [src/css.c:2349](../../src/css.c#L2349)
+`function` | [src/css.c:2351](../../src/css.c#L2351)
 
 ```c
 * invalid layer drops the whole declaration (fail closed). `none` is an explicit * no-shadow. ur...
@@ -509,7 +509,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `column`
 
-`function` | [src/css.c:2414](../../src/css.c#L2414)
+`function` | [src/css.c:2416](../../src/css.c#L2416)
 
 ```c
 * column (`flex: 1 1 0%`);
@@ -529,7 +529,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `var`
 
-`function` | [src/css.c:2623](../../src/css.c#L2623)
+`function` | [src/css.c:2625](../../src/css.c#L2625)
 
 ```c
 * cvr_resolve then substitutes var() references when a declaration's value is * interpreted (par...
@@ -543,7 +543,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `matrix`
 
-`function` | [src/css.c:2844](../../src/css.c#L2844)
+`function` | [src/css.c:2846](../../src/css.c#L2846)
 
 ```c
 * * Contract: the matrix() branch's math, shared so the single-function and * list paths cannot disagree. Skew lands on skx only (the decomposition * convention: a shear pair has a family of factoriza
@@ -559,7 +559,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `LIST`
 
-`function` | [src/css.c:2933](../../src/css.c#L2933)
+`function` | [src/css.c:2935](../../src/css.c#L2935)
 
 ```c
 * transform FUNCTION LIST (CSS Transforms 1 3). * * Contract: space-separated functions apply in order and compose into one * affine matrix, QR-decomposed into the seven slots (shared with matrix()).
@@ -579,7 +579,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `translate3d`
 
-`function` | [src/css.c:2940](../../src/css.c#L2940)
+`function` | [src/css.c:2942](../../src/css.c#L2942)
 
 ```c
 * translate3d()/translateZ() flatten to their 2D projection (a 2D engine * renders z as nothing,...
@@ -595,7 +595,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `translateX`
 
-`function` | [src/css.c:3251](../../src/css.c#L3251)
+`function` | [src/css.c:3253](../../src/css.c#L3253)
 
 ```c
 * translateX()/translateY() offsets in px via interp_len (allow_auto=0 -- %, * viewport units and bare non-calc numbers all fail closed, same as any other * box-model length here);
@@ -609,7 +609,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `parse_angle_deg`
 
-`function` | [src/css.c:3255](../../src/css.c#L3255)
+`function` | [src/css.c:3257](../../src/css.c#L3257)
 
 ```c
 * parse_angle_deg (any of deg/grad/rad/turn, fractional allowed, rounded to * whole degrees);
@@ -633,7 +633,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `expand_transform_list`
 
-`function` | [src/css.c:3258](../../src/css.c#L3258)
+`function` | [src/css.c:3260](../../src/css.c#L3260)
 
 ```c
 * LISTS compose in order through expand_transform_list (CSS Transforms 1 3);
@@ -655,7 +655,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `translateZ`
 
-`function` | [src/css.c:3260](../../src/css.c#L3260)
+`function` | [src/css.c:3262](../../src/css.c#L3262)
 
 ```c
 * translateZ(), rotateX(0) and rotateY(0) emit the identity (with the stacking * context Firefox builds);
@@ -669,7 +669,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `function`
 
-`function` | [src/css.c:3262](../../src/css.c#L3262)
+`function` | [src/css.c:3264](../../src/css.c#L3264)
 
 ```c
 * transform function (perspective/rotate3d/...), or unparseable syntax, * rejects the WHOLE decl...
@@ -693,7 +693,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `shorthand`
 
-`function` | [src/css.c:3545](../../src/css.c#L3545)
+`function` | [src/css.c:3547](../../src/css.c#L3547)
 
 ```c
 * An uninterpretable token drops the whole shorthand (fail closed). */ static int expand_place(co...
@@ -715,7 +715,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `property`
 
-`function` | [src/css.c:3580](../../src/css.c#L3580)
+`function` | [src/css.c:3582](../../src/css.c#L3582)
 
 ```c
 * error drops the whole property (fail closed). */ static int expand_clip(const char *val, css_de...
@@ -735,7 +735,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `writing`
 
-`function` | [src/css.c:3749](../../src/css.c#L3749)
+`function` | [src/css.c:3751](../../src/css.c#L3751)
 
 ```c
 * Wide keywords claim BOTH slots without writing (inheritance then flows, as * the tail does for single-slot properties). */ static int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -756,7 +756,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `shorthand`
 
-`function` | [src/css.c:3791](../../src/css.c#L3791)
+`function` | [src/css.c:3793](../../src/css.c#L3793)
 
 ```c
 * generic bucket keeps the rest of the shorthand (same net effect as the * font-family longhand dropping an unknown name). */ static int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -776,7 +776,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `caller`
 
-`function` | [src/css.c:3871](../../src/css.c#L3871)
+`function` | [src/css.c:3873](../../src/css.c#L3873)
 
 ```c
 * left to the caller (parse_one_decl stamps it). */ /* `known` (optional) reports whether the property NAME reached a branch of the * dispatch below, which is what separates "not implemented" from "im
@@ -796,7 +796,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `multiplying`
 
-`function` | [src/css.c:3888](../../src/css.c#L3888)
+`function` | [src/css.c:3890](../../src/css.c#L3890)
 
 ```c
 * instead of the two multiplying (no page measured needs both on one element). * A third (z) com...
@@ -816,7 +816,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `written`
 
-`function` | [src/css.c:3974](../../src/css.c#L3974)
+`function` | [src/css.c:3976](../../src/css.c#L3976)
 
 ```c
 * sides must parse or nothing is written (a shorthand is atomic). */ static int expand_scroll_box...
@@ -836,7 +836,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `slots`
 
-`function` | [src/css.c:4198](../../src/css.c#L4198)
+`function` | [src/css.c:4200](../../src/css.c#L4200)
 
 ```c
 * expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return emit_len(dst, cap, P_INSET_TOP, val, 1, 1);
@@ -856,7 +856,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `sentinel`
 
-`function` | [src/css.c:4338](../../src/css.c#L4338)
+`function` | [src/css.c:4340](../../src/css.c#L4340)
 
 ```c
 * cascade carries as the currentColor sentinel (in `color` the two are the * same thing);
@@ -876,7 +876,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `here`
 
-`function` | [src/css.c:4551](../../src/css.c#L4551)
+`function` | [src/css.c:4553](../../src/css.c#L4553)
 
 ```c
 * servers have no form here (fail closed). */ int o = csel_ci_eq(val, "none") ? CSS_SVG_PAINT_NONE : interp_color(val);
@@ -896,7 +896,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `csel_substr`
 
-`function` | [src/css.c:5300](../../src/css.c#L5300)
+`function` | [src/css.c:5303](../../src/css.c#L5303)
 
 ```c
 return known && csel_substr(val, "var(", 1);
@@ -925,7 +925,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `download`
 
-`function` | [src/css.c:5708](../../src/css.c#L5708)
+`function` | [src/css.c:5711](../../src/css.c#L5711)
 
 ```c
 * the download (spec/webfont.md b3b). An empty src_url * simply never resolv...
@@ -945,7 +945,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `var`
 
-`function` | [src/css.c:6062](../../src/css.c#L6062)
+`function` | [src/css.c:6065](../../src/css.c#L6065)
 
 ```c
 * collected and forty var() declarations -- font sizes, widths, radii, the * whole theme -- ...
@@ -959,7 +959,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `css_parse`
 
-`function` | [src/css.c:6087](../../src/css.c#L6087)
+`function` | [src/css.c:6090](../../src/css.c#L6090)
 
 ```c
 css_status css_parse(const char *text, size_t len, css_sheet **out)
@@ -983,7 +983,7 @@ css_status css_parse(const char *text, size_t len, css_sheet **out)
 
 ### `css_parse_media`
 
-`function` | [src/css.c:6091](../../src/css.c#L6091)
+`function` | [src/css.c:6094](../../src/css.c#L6094)
 
 ```c
 css_status css_parse_media(const char *text, size_t len, const css_media *media, css_sheet **out)
@@ -1008,7 +1008,7 @@ css_status css_parse_media(const char *text, size_t len, const css_media *media,
 
 ### `css_parse_scoped`
 
-`function` | [src/css.c:6096](../../src/css.c#L6096)
+`function` | [src/css.c:6099](../../src/css.c#L6099)
 
 ```c
 css_status css_parse_scoped(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out)
@@ -1034,7 +1034,7 @@ css_status css_parse_scoped(const char *text, size_t len, const css_media *media
 
 ### `css_parse_logged`
 
-`function` | [src/css.c:6101](../../src/css.c#L6101)
+`function` | [src/css.c:6104](../../src/css.c#L6104)
 
 ```c
 css_status css_parse_logged(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out, css_drop_log *log)
@@ -1059,7 +1059,7 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
 
 ### `consumer`
 
-`function` | [src/css.c:6135](../../src/css.c#L6135)
+`function` | [src/css.c:6151](../../src/css.c#L6151)
 
 ```c
 * consumer (shorthands, calc(), var() values) gets it with no context * threaded through...
@@ -1080,7 +1080,7 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
 
 ### `css_free`
 
-`function` | [src/css.c:6193](../../src/css.c#L6193)
+`function` | [src/css.c:6209](../../src/css.c#L6209)
 
 ```c
 void css_free(css_sheet *s)
@@ -1094,7 +1094,7 @@ Idempotent; NULL-safe.
 |---|---|---|---|
 | `s` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1130).
+> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1141).
 
 ---
 
@@ -1102,7 +1102,7 @@ Idempotent; NULL-safe.
 
 ### `page_view`
 
-`function` | [src/css.c:6234](../../src/css.c#L6234)
+`function` | [src/css.c:6250](../../src/css.c#L6250)
 
 ```c
 * the generated text reaches page_view (which materialises it as a synthetic * run);
@@ -1122,7 +1122,7 @@ Idempotent; NULL-safe.
 
 ### `parent`
 
-`function` | [src/css.c:6267](../../src/css.c#L6267)
+`function` | [src/css.c:6283](../../src/css.c#L6283)
 
 ```c
 * property from the parent (`inherit`), and an unset non-inherited one * stands at its i...
@@ -1142,7 +1142,7 @@ Idempotent; NULL-safe.
 
 ### `css_ua_heading_em`
 
-`function` | [src/css.c:6726](../../src/css.c#L6726)
+`function` | [src/css.c:6747](../../src/css.c#L6747)
 
 ```c
 double css_ua_heading_em(int level)
@@ -1160,7 +1160,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1262).
+> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1273).
 
 ---
 
@@ -1168,7 +1168,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `css_computed_font_size_for_tag`
 
-`function` | [src/css.c:6731](../../src/css.c#L6731)
+`function` | [src/css.c:6752](../../src/css.c#L6752)
 
 ```c
 double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)
@@ -1190,7 +1190,7 @@ double css_computed_font_size_for_tag(const css_style *o, double inherited_px, c
 
 ### `css_resolve_el`
 
-`function` | [src/css.c:6917](../../src/css.c#L6917)
+`function` | [src/css.c:6938](../../src/css.c#L6938)
 
 ```c
 css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len)
@@ -1215,7 +1215,7 @@ css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const ch
 
 ### `css_resolve_el_ex`
 
-`function` | [src/css.c:6926](../../src/css.c#L6926)
+`function` | [src/css.c:6947](../../src/css.c#L6947)
 
 ```c
 css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len, cvr_table *own_out)
@@ -1241,7 +1241,7 @@ css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const
 
 ### `css_resolve_pseudo`
 
-`function` | [src/css.c:6942](../../src/css.c#L6942)
+`function` | [src/css.c:6963](../../src/css.c#L6963)
 
 ```c
 css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)
@@ -1265,7 +1265,7 @@ css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int 
 
 ### `css_resolve`
 
-`function` | [src/css.c:7217](../../src/css.c#L7217)
+`function` | [src/css.c:7239](../../src/css.c#L7239)
 
 ```c
 css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, const char *const *classes, size_t nclasses, const char *inline_style, size_t inline_len)
@@ -1293,7 +1293,7 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 ### `NULL`
 
-`function` | [src/css.c:7241](../../src/css.c#L7241)
+`function` | [src/css.c:7263](../../src/css.c#L7263)
 
 ```c
 * Sheet can be NULL (inline style, no @keyframes). */ void css_resolve_anim_keyframes(css_style *...
@@ -1308,15 +1308,13 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 **Returns:** `* Sheet can be`
 
-*Called by:* [`UI_MAX_TABS`](gui.browser_ui.c.md#ui_max_tabs)
-
 ---
 
 <a id="css_font_face_count"></a>
 
 ### `css_font_face_count`
 
-`function` | [src/css.c:7273](../../src/css.c#L7273)
+`function` | [src/css.c:7295](../../src/css.c#L7295)
 
 ```c
 size_t css_font_face_count(const css_sheet *sheet)
@@ -1334,7 +1332,7 @@ Returns 0 on success, -1 if i is out of range.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1277).
+> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1288).
 
 ---
 
@@ -1342,7 +1340,7 @@ Returns 0 on success, -1 if i is out of range.
 
 ### `css_font_face_at`
 
-`function` | [src/css.c:7277](../../src/css.c#L7277)
+`function` | [src/css.c:7299](../../src/css.c#L7299)
 
 ```c
 int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap)
@@ -1367,7 +1365,7 @@ int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_
 
 ### `css_parse_inline`
 
-`function` | [src/css.c:7287](../../src/css.c#L7287)
+`function` | [src/css.c:7309](../../src/css.c#L7309)
 
 ```c
 css_style css_parse_inline(const char *style, size_t len)
@@ -1390,7 +1388,7 @@ css_style css_parse_inline(const char *style, size_t len)
 
 ### `css_sheet_uses_containers`
 
-`function` | [src/css.c:7291](../../src/css.c#L7291)
+`function` | [src/css.c:7313](../../src/css.c#L7313)
 
 ```c
 int css_sheet_uses_containers(const css_sheet *sheet)
@@ -1406,7 +1404,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1063).
+> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1074).
 
 ---
 
@@ -1414,7 +1412,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 ### `css_sheet_uses_counters`
 
-`function` | [src/css.c:7295](../../src/css.c#L7295)
+`function` | [src/css.c:7317](../../src/css.c#L7317)
 
 ```c
 int css_sheet_uses_counters(const css_sheet *sheet)
@@ -1430,7 +1428,7 @@ int css_sheet_uses_counters(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1059).
+> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1070).
 
 ---
 
@@ -1440,7 +1438,7 @@ int css_sheet_uses_counters(const css_sheet *sheet)
 
 ### `CSS_INIT_SELS`
 
-`macro` | [src/css.c:51](../../src/css.c#L51)
+`macro` | [src/css.c:52](../../src/css.c#L52)
 
 ```c
 #define CSS_INIT_SELS
@@ -1456,7 +1454,7 @@ Every real browser does this; hardcoding an artificial ceiling is a bug, not a f
 
 ### `CSS_INIT_DECLS`
 
-`macro` | [src/css.c:52](../../src/css.c#L52)
+`macro` | [src/css.c:53](../../src/css.c#L53)
 
 ```c
 #define CSS_INIT_DECLS
@@ -1468,7 +1466,7 @@ Every real browser does this; hardcoding an artificial ceiling is a bug, not a f
 
 ### `CSS_DECL_SLOTS_MIN`
 
-`macro` | [src/css.c:67](../../src/css.c#L67)
+`macro` | [src/css.c:68](../../src/css.c#L68)
 
 ```c
 #define CSS_DECL_SLOTS_MIN
@@ -1493,7 +1491,7 @@ proves no declaration in the rule was refused for lack of room.
 
 ### `CSS_INIT_RULES`
 
-`macro` | [src/css.c:68](../../src/css.c#L68)
+`macro` | [src/css.c:69](../../src/css.c#L69)
 
 ```c
 #define CSS_INIT_RULES
@@ -1505,7 +1503,7 @@ proves no declaration in the rule was refused for lack of room.
 
 ### `CSS_SELS_PER_GROUP`
 
-`macro` | [src/css.c:69](../../src/css.c#L69)
+`macro` | [src/css.c:70](../../src/css.c#L70)
 
 ```c
 #define CSS_SELS_PER_GROUP
@@ -1517,7 +1515,7 @@ proves no declaration in the rule was refused for lack of room.
 
 ### `CSS_INLINE_DECLS`
 
-`macro` | [src/css.c:70](../../src/css.c#L70)
+`macro` | [src/css.c:71](../../src/css.c#L71)
 
 ```c
 #define CSS_INLINE_DECLS
@@ -1529,7 +1527,7 @@ proves no declaration in the rule was refused for lack of room.
 
 ### `P_META_CUSTOM`
 
-`macro` | [src/css.c:83](../../src/css.c#L83)
+`macro` | [src/css.c:84](../../src/css.c#L84)
 
 ```c
 #define P_META_CUSTOM
@@ -1545,7 +1543,7 @@ They live in a rule's declaration array but never claim a cascade slot: P_META_C
 
 ### `P_META_VARSRC`
 
-`macro` | [src/css.c:84](../../src/css.c#L84)
+`macro` | [src/css.c:85](../../src/css.c#L85)
 
 ```c
 #define P_META_VARSRC
@@ -1557,7 +1555,7 @@ They live in a rule's declaration array but never claim a cascade slot: P_META_C
 
 ### `CSS_MAX_RAW`
 
-`macro` | [src/css.c:87](../../src/css.c#L87)
+`macro` | [src/css.c:88](../../src/css.c#L88)
 
 ```c
 #define CSS_MAX_RAW
@@ -1571,7 +1569,7 @@ Raw-pool entries per sheet (anti-DoS); past it a declaration keeps only its page
 
 ### `CSS_WIDE_RESET`
 
-`macro` | [src/css.c:229](../../src/css.c#L229)
+`macro` | [src/css.c:230](../../src/css.c#L230)
 
 ```c
 #define CSS_WIDE_RESET
@@ -1589,7 +1587,7 @@ Distinct from every length sentinel.
 
 ### `AUTO_REJECT`
 
-`macro` | [src/css.c:285](../../src/css.c#L285)
+`macro` | [src/css.c:286](../../src/css.c#L286)
 
 ```c
 #define AUTO_REJECT
@@ -1605,7 +1603,7 @@ Thin wrappers keep existing call sites stable while the cascade decomposes. See 
 
 ### `AUTO_VALUE`
 
-`macro` | [src/css.c:286](../../src/css.c#L286)
+`macro` | [src/css.c:287](../../src/css.c#L287)
 
 ```c
 #define AUTO_VALUE
@@ -1617,7 +1615,7 @@ Thin wrappers keep existing call sites stable while the cascade decomposes. See 
 
 ### `AUTO_RESET`
 
-`macro` | [src/css.c:287](../../src/css.c#L287)
+`macro` | [src/css.c:288](../../src/css.c#L288)
 
 ```c
 #define AUTO_RESET
@@ -1629,7 +1627,7 @@ Thin wrappers keep existing call sites stable while the cascade decomposes. See 
 
 ### `AUTO_RESET_NONE`
 
-`macro` | [src/css.c:288](../../src/css.c#L288)
+`macro` | [src/css.c:289](../../src/css.c#L289)
 
 ```c
 #define AUTO_RESET_NONE
@@ -1643,7 +1641,7 @@ Thin wrappers keep existing call sites stable while the cascade decomposes. See 
 
 ### `CSS_ANIM_ITERS_FINITE_MAX`
 
-`macro` | [src/css.c:333](../../src/css.c#L333)
+`macro` | [src/css.c:334](../../src/css.c#L334)
 
 ```c
 #define CSS_ANIM_ITERS_FINITE_MAX
@@ -1659,7 +1657,7 @@ A count past CSS_ANIM_ITERS_FINITE_MAX outlasts any page session, so it IS `infi
 
 ### `CSS_ATTR_MARK`
 
-`macro` | [src/css.c:2001](../../src/css.c#L2001)
+`macro` | [src/css.c:2002](../../src/css.c#L2002)
 
 ```c
 #define CSS_ATTR_MARK
@@ -1675,7 +1673,7 @@ Stored as "\x01attr:" + lowercased name + optional "\x1f" + fallback (unescaped)
 
 ### `CSS_ATTR_SEP`
 
-`macro` | [src/css.c:2002](../../src/css.c#L2002)
+`macro` | [src/css.c:2003](../../src/css.c#L2003)
 
 ```c
 #define CSS_ATTR_SEP
@@ -1689,7 +1687,7 @@ Stored as "\x01attr:" + lowercased name + optional "\x1f" + fallback (unescaped)
 
 ### `CSS_MAX_CQ`
 
-`macro` | [src/css.c:5365](../../src/css.c#L5365)
+`macro` | [src/css.c:5368](../../src/css.c#L5368)
 
 ```c
 #define CSS_MAX_CQ
@@ -1703,7 +1701,7 @@ Anti-DoS bounds of the @container condition table.
 
 ### `CSS_CQ_TEXT_MAX`
 
-`macro` | [src/css.c:5366](../../src/css.c#L5366)
+`macro` | [src/css.c:5369](../../src/css.c#L5369)
 
 ```c
 #define CSS_CQ_TEXT_MAX
@@ -1715,7 +1713,7 @@ Anti-DoS bounds of the @container condition table.
 
 ### `CSS_MEDIA_MAX_DEPTH`
 
-`macro` | [src/css.c:5440](../../src/css.c#L5440)
+`macro` | [src/css.c:5443](../../src/css.c#L5443)
 
 ```c
 #define CSS_MEDIA_MAX_DEPTH
@@ -1729,7 +1727,7 @@ Nesting bound for conditional group rules (@media, @supports, @layer) -- they ne
 
 ### `CSS_VAR_POOL`
 
-`macro` | [src/css.c:6817](../../src/css.c#L6817)
+`macro` | [src/css.c:6838](../../src/css.c#L6838)
 
 ```c
 #define CSS_VAR_POOL

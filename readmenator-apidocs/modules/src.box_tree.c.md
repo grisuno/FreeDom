@@ -174,7 +174,7 @@ Any non-absolute box answers the viewport. Pure; out pointers must be non-NULL.
 | `cb_w` | `double *` |  |  |
 | `cb_h` | `double *` |  |  |
 
-> **Inherited:** Documentation from [`bt_containing_block`](#bt_containing_block) (include/box_tree.h:280).
+> **Inherited:** Documentation from [`bt_containing_block`](#bt_containing_block) (include/box_tree.h:282).
 
 *Called by:* [`bt_resolve_positioning_ex`](#bt_resolve_positioning_ex)
 
@@ -293,7 +293,7 @@ Both walk the parent_id chain from `bid` (self first) looking for a box whose po
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_oof_anchor`](#bt_oof_anchor) (include/box_tree.h:253).
+> **Inherited:** Documentation from [`bt_oof_anchor`](#bt_oof_anchor) (include/box_tree.h:255).
 
 ---
 
@@ -345,7 +345,7 @@ A pinned box keeps its place in the viewport while the page scrolls, and no over
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_fixed_pinned`](#bt_fixed_pinned) (include/box_tree.h:266).
+> **Inherited:** Documentation from [`bt_fixed_pinned`](#bt_fixed_pinned) (include/box_tree.h:268).
 
 ---
 
@@ -373,7 +373,7 @@ The walk is bounded by nbox links and fails closed (returns 1, hidden) on NULL b
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_box_hidden`](#bt_box_hidden) (include/box_tree.h:233).
+> **Inherited:** Documentation from [`bt_box_hidden`](#bt_box_hidden) (include/box_tree.h:235).
 
 ---
 
@@ -402,7 +402,7 @@ The walk is bounded by nbox links. An out-of-flow sub-layout owns its anchor's s
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bt_in_subtree`](#bt_in_subtree) (include/box_tree.h:239).
+> **Inherited:** Documentation from [`bt_in_subtree`](#bt_in_subtree) (include/box_tree.h:241).
 
 ---
 
@@ -470,7 +470,7 @@ malformed input fails OPEN: every entry -1, nothing deferred (normal paint).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`bt_defer_roots`](#bt_defer_roots) (include/box_tree.h:303).
+> **Inherited:** Documentation from [`bt_defer_roots`](#bt_defer_roots) (include/box_tree.h:305).
 
 *Calls:* [`bt_oof_root`](#bt_oof_root)
 

@@ -90,6 +90,28 @@ Dado-Cuando-Entonces:
   una cadena cambiaría lo que ven (hallado por `fuzz-ci`).
 - Dado un resolvedor que falla, entonces intacto.
 
+## `<link media>` (`ci_link_media`)
+
+El atributo `media` de un `<link rel=stylesheet>` es texto hostil y es una **media query list**
+(HTML §4.6.7 / MQ 4 §2), igual que la de un `@import`. El worker no la evalúa a mano: envuelve el
+texto de la hoja en `@media <lista> {…}` y el parser aplica el gate de siempre.
+
+`int ci_link_media(const char *m, size_t len, char *out, size_t cap)`:
+
+| Entrada | Resultado | `out` |
+| :-- | :-- | :-- |
+| `NULL`, vacío, solo blancos, `all` (sin distinguir mayúsculas) | `CI_LM_ALL` (0) | `""` (sin envoltorio) |
+| lista válida y acotada | `CI_LM_WRAP` (1) | la lista recortada de blancos |
+| `{` `}` `;` `\` `"` `'` `/*` `*/` `@` NUL o byte de control, o `len >= cap`/`>= CI_COND_MAX` | `CI_LM_SKIP` (-1) | `""` |
+
+- **Dado** `media="not print, braille, embossed, speech, tty"` **cuando** se carga la hoja
+  **entonces** queda envuelta y el parser la aplica en pantalla (`not print` es verdadero).
+- **Dado** `media="(min-width: 60em)"` **entonces** aplica si el ancho de render llega a 60 em.
+- **Dado** `media="print"` **entonces** se envuelve y el parser la descarta (nunca en pantalla).
+- **Dado** `media="all{} *{color:red}"` (escape del envoltorio) **entonces** `CI_LM_SKIP`: la hoja
+  no se pide. Fail-closed: una lista que no se puede envolver sin cambiar su significado no entra.
+- El texto envuelto pasa por `ci_balanced` como un `@import`: desbalanceado ⇒ se descarta.
+
 ## Cotas (llamador, `tab.c`)
 
 - Profundidad de anidamiento ≤ `CI_MAX_DEPTH` (4): corta ciclos `a → b → a`.

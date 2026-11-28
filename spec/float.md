@@ -313,6 +313,19 @@ Zero margins are exactly `fx_float_pack_wrap` (locked by test). The lone-float
 exclusion edge becomes the outer right (`x + ml + width + mr` for a left float;
 symmetric from the right) — with zero margins identical to before.
 
+### 7c.2b Cuanto del porcentaje (`fx_float_pack_mq`, 2026-11-28)
+
+Un porcentaje viaja como **por mil entero**: `16.6666667%` llega como 167 ‰ y seis ítems de la
+barra superior de python.org (o seis `col-*-2` de Bootstrap 3) suman 100,2 % de la banda: el sexto
+bajaba de fila, en Firefox caben. Cada flotante con ancho `%` declara su **cuanto** (medio por mil
+de su base, el máximo error de redondeo) y un ítem sigue cabiendo en la fila mientras lo que se pasa
+no supere la SUMA de los cuantos de los ítems de esa fila, él incluido. Un ancho en px tiene cuanto
+0: un desborde real sigue bajando de fila.
+
+- **Dado** seis flotantes de 167 ‰ en 940 px **entonces** una sola fila.
+- **Dado** siete **entonces** el séptimo baja (el cuanto no absorbe un desborde real).
+- **Dado** los mismos anchos sin cuanto **entonces** el sexto baja (comportamiento previo intacto).
+
 ### 7c.3 Column content width (`[[browser_ui]]` `layout_float_band`)
 
 Each item's blocks flow at the flat-path width: inside an open box, the box's

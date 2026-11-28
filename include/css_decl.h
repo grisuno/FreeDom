@@ -125,6 +125,10 @@ enum { P_COLOR = 0, P_BG, P_ALIGN, P_FONTSIZE, P_FONTABS, P_LINEHEIGHT, P_WEIGHT
          * column group (written with P_GRID_ROWS). */
         P_GRID_RTRACK0, P_GRID_RTRACK1, P_GRID_RTRACK2, P_GRID_RTRACK3,
         P_GRID_RTRACK4, P_GRID_RTRACK5, P_GRID_RTRACK6, P_GRID_RTRACK7,
+        /* grid-template-columns `minmax()` minimums, lock-step with the column
+         * group: 0 = not a minmax, N > 0 = min of N-1 px (spec/grid_minmax.md). */
+        P_GRID_TMIN0, P_GRID_TMIN1, P_GRID_TMIN2, P_GRID_TMIN3,
+        P_GRID_TMIN4, P_GRID_TMIN5, P_GRID_TMIN6, P_GRID_TMIN7,
         /* transform (M1.2): translate()/translateX()/translateY() px offsets.
          * M1.2b adds scale()/scaleX()/scaleY() (percent) and rotate() (degrees),
          * each its own independent-cascade slot (see css.h). */

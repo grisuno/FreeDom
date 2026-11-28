@@ -1,11 +1,11 @@
 # `src/html_parse.c`
 
-> Source: [src/html_parse.c:1](../../src/html_parse.c#L1) | language `c` | coverage 47.4% | [API index](../index.md)
+> Source: [src/html_parse.c:1](../../src/html_parse.c#L1) | language `c` | coverage 42.1% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`hp_document`](#hp_document)
-- **Functions:** [`hp_extract_script_list`](#hp_extract_script_list), [`lxb_dom_element_has_attribute`](#lxb_dom_element_has_attribute), [`hp_free_scripts`](#hp_free_scripts), [`hp_extract_stylesheet_hrefs`](#hp_extract_stylesheet_hrefs), [`hp_free_stylesheet_hrefs`](#hp_free_stylesheet_hrefs), [`hp_config_default`](#hp_config_default), [`hp_validate_input`](#hp_validate_input), [`hp_parse`](#hp_parse), [`hp_element_count`](#hp_element_count), [`hp_script_count`](#hp_script_count), [`hp_event_handler_count`](#hp_event_handler_count), [`hp_extract_text`](#hp_extract_text), [`hp_get_title`](#hp_get_title), [`hp_free`](#hp_free), [`hp_document_free`](#hp_document_free), [`hp_document_root`](#hp_document_root)
+- **Functions:** [`hp_extract_script_list`](#hp_extract_script_list), [`lxb_dom_element_has_attribute`](#lxb_dom_element_has_attribute), [`hp_free_scripts`](#hp_free_scripts), [`hp_extract_stylesheets`](#hp_extract_stylesheets), [`hp_free_stylesheets`](#hp_free_stylesheets), [`hp_config_default`](#hp_config_default), [`hp_validate_input`](#hp_validate_input), [`hp_parse`](#hp_parse), [`hp_element_count`](#hp_element_count), [`hp_script_count`](#hp_script_count), [`hp_event_handler_count`](#hp_event_handler_count), [`hp_extract_text`](#hp_extract_text), [`hp_get_title`](#hp_get_title), [`hp_free`](#hp_free), [`hp_document_free`](#hp_document_free), [`hp_document_root`](#hp_document_root)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -17,14 +17,14 @@ flowchart LR
     n_src_html_parse_c__hp_extract_script_list(["hp_extract_script_list"])
     n_src_html_parse_c__hp_free_scripts(["hp_free_scripts"])
     n_src_html_parse_c__lxb_dom_element_has_attribute(["lxb_dom_element_has_attribute"])
-    n_src_html_parse_c__hp_extract_stylesheet_hrefs(["hp_extract_stylesheet_hrefs"])
-    n_src_html_parse_c__hp_free_stylesheet_hrefs(["hp_free_stylesheet_hrefs"])
+    n_src_html_parse_c__hp_extract_stylesheets(["hp_extract_stylesheets"])
+    n_src_html_parse_c__hp_free_stylesheets(["hp_free_stylesheets"])
     n_src_html_parse_c__hp_parse(["hp_parse"])
     n_src_html_parse_c__hp_config_default(["hp_config_default"])
     n_src_html_parse_c__hp_validate_input(["hp_validate_input"])
     n_src_html_parse_c__hp_extract_script_list --> n_src_html_parse_c__hp_free_scripts
     n_src_html_parse_c__hp_extract_script_list --> n_src_html_parse_c__lxb_dom_element_has_attribute
-    n_src_html_parse_c__hp_extract_stylesheet_hrefs --> n_src_html_parse_c__hp_free_stylesheet_hrefs
+    n_src_html_parse_c__hp_extract_stylesheets --> n_src_html_parse_c__hp_free_stylesheets
     n_src_html_parse_c__hp_parse --> n_src_html_parse_c__hp_config_default
     n_src_html_parse_c__hp_parse --> n_src_html_parse_c__hp_validate_input
 ```
@@ -122,19 +122,15 @@ Idempotent on NULL.
 
 ---
 
-<a id="hp_extract_stylesheet_hrefs"></a>
+<a id="hp_extract_stylesheets"></a>
 
-### `hp_extract_stylesheet_hrefs`
+### `hp_extract_stylesheets`
 
-`function` | [src/html_parse.c:294](../../src/html_parse.c#L294)
+`function` | [src/html_parse.c:291](../../src/html_parse.c#L291)
 
 ```c
-char **hp_extract_stylesheet_hrefs(const hp_document *doc, size_t *out_count)
+hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)
 ```
-
-Returns the RAW href of every applicable <link rel=stylesheet>, in document order, as an owned array of NUL-terminated strings; *out_count receives the number found.
-
-The parser never fetches: whether those bytes may be requested at all is the tab worker's decision, gated by the trusted parent (spec/tab.md §8). Applicable means: rel contains the whitespace-separated token "stylesheet" (ASCII case-insensitive) and NOT the token "alternate"; href is present and non-empty; and media is absent/empty or mentions "screen"/"all" (anything else, e.g. print, is skipped -- fail closed). Returns NULL (with *out_count == 0) when there are none or on allocation failure. Release with hp_free_stylesheet_hrefs.
 
 **Parameters**
 
@@ -143,25 +139,25 @@ The parser never fetches: whether those bytes may be requested at all is the tab
 | `doc` | `hp_document *` |  |  |
 | `out_count` | `size_t *` |  |  |
 
-**Returns:** `char **`
+**Returns:** `hp_stylesheet *`
 
-> **Inherited:** Documentation from [`hp_extract_stylesheet_hrefs`](#hp_extract_stylesheet_hrefs) (include/html_parse.h:127).
+*Calls:* [`hp_free_stylesheets`](#hp_free_stylesheets)
 
-*Calls:* [`hp_free_stylesheet_hrefs`](#hp_free_stylesheet_hrefs)
+*Called by:* [`sheets`](src.tab.c.md#sheets)
 
 ---
 
-<a id="hp_free_stylesheet_hrefs"></a>
+<a id="hp_free_stylesheets"></a>
 
-### `hp_free_stylesheet_hrefs`
+### `hp_free_stylesheets`
 
-`function` | [src/html_parse.c:328](../../src/html_parse.c#L328)
+`function` | [src/html_parse.c:320](../../src/html_parse.c#L320)
 
 ```c
-void hp_free_stylesheet_hrefs(char **hrefs, size_t count)
+void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)
 ```
 
-Releases an array returned by hp_extract_stylesheet_hrefs.
+Releases an array returned by hp_extract_stylesheets.
 
 Idempotent on NULL.
 
@@ -169,12 +165,12 @@ Idempotent on NULL.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `hrefs` | `char **` |  |  |
+| `sheets` | `hp_stylesheet *` |  |  |
 | `count` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`hp_free_stylesheet_hrefs`](#hp_free_stylesheet_hrefs) (include/html_parse.h:130).
+> **Inherited:** Documentation from [`hp_free_stylesheets`](#hp_free_stylesheets) (include/html_parse.h:134).
 
-*Called by:* [`hp_extract_stylesheet_hrefs`](#hp_extract_stylesheet_hrefs)
+*Called by:* [`hp_extract_stylesheets`](#hp_extract_stylesheets)
 
 ---
 
@@ -182,7 +178,7 @@ Idempotent on NULL.
 
 ### `hp_config_default`
 
-`function` | [src/html_parse.c:357](../../src/html_parse.c#L357)
+`function` | [src/html_parse.c:349](../../src/html_parse.c#L349)
 
 ```c
 hp_config hp_config_default(void)
@@ -198,7 +194,7 @@ hp_config hp_config_default(void)
 
 ### `hp_validate_input`
 
-`function` | [src/html_parse.c:365](../../src/html_parse.c#L365)
+`function` | [src/html_parse.c:357](../../src/html_parse.c#L357)
 
 ```c
 hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)
@@ -222,7 +218,7 @@ hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)
 
 ### `hp_parse`
 
-`function` | [src/html_parse.c:375](../../src/html_parse.c#L375)
+`function` | [src/html_parse.c:367](../../src/html_parse.c#L367)
 
 ```c
 hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)
@@ -249,7 +245,7 @@ hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_docume
 
 ### `hp_element_count`
 
-`function` | [src/html_parse.c:409](../../src/html_parse.c#L409)
+`function` | [src/html_parse.c:401](../../src/html_parse.c#L401)
 
 ```c
 size_t hp_element_count(const hp_document *doc)
@@ -275,7 +271,7 @@ NULL doc => 0.
 
 ### `hp_script_count`
 
-`function` | [src/html_parse.c:419](../../src/html_parse.c#L419)
+`function` | [src/html_parse.c:411](../../src/html_parse.c#L411)
 
 ```c
 size_t hp_script_count(const hp_document *doc)
@@ -295,7 +291,7 @@ size_t hp_script_count(const hp_document *doc)
 
 ### `hp_event_handler_count`
 
-`function` | [src/html_parse.c:429](../../src/html_parse.c#L429)
+`function` | [src/html_parse.c:421](../../src/html_parse.c#L421)
 
 ```c
 size_t hp_event_handler_count(const hp_document *doc)
@@ -315,7 +311,7 @@ size_t hp_event_handler_count(const hp_document *doc)
 
 ### `hp_extract_text`
 
-`function` | [src/html_parse.c:445](../../src/html_parse.c#L445)
+`function` | [src/html_parse.c:437](../../src/html_parse.c#L437)
 
 ```c
 char *hp_extract_text(const hp_document *doc, size_t *out_len)
@@ -342,7 +338,7 @@ Returns NULL on allocation failure or NULL doc.
 
 ### `hp_get_title`
 
-`function` | [src/html_parse.c:464](../../src/html_parse.c#L464)
+`function` | [src/html_parse.c:456](../../src/html_parse.c#L456)
 
 ```c
 char *hp_get_title(const hp_document *doc, size_t *out_len)
@@ -363,7 +359,7 @@ char *hp_get_title(const hp_document *doc, size_t *out_len)
 
 ### `hp_free`
 
-`function` | [src/html_parse.c:479](../../src/html_parse.c#L479)
+`function` | [src/html_parse.c:471](../../src/html_parse.c#L471)
 
 ```c
 void hp_free(char *buf)
@@ -377,7 +373,7 @@ Release a buffer returned by hp_extract_text / hp_get_title.
 |---|---|---|---|
 | `buf` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`hp_free`](#hp_free) (include/html_parse.h:133).
+> **Inherited:** Documentation from [`hp_free`](#hp_free) (include/html_parse.h:137).
 
 ---
 
@@ -385,7 +381,7 @@ Release a buffer returned by hp_extract_text / hp_get_title.
 
 ### `hp_document_free`
 
-`function` | [src/html_parse.c:483](../../src/html_parse.c#L483)
+`function` | [src/html_parse.c:475](../../src/html_parse.c#L475)
 
 ```c
 void hp_document_free(hp_document *doc)
@@ -399,7 +395,7 @@ Idempotent; safe on NULL and safe to call twice.
 |---|---|---|---|
 | `doc` | `hp_document *` |  |  |
 
-> **Inherited:** Documentation from [`hp_document_free`](#hp_document_free) (include/html_parse.h:136).
+> **Inherited:** Documentation from [`hp_document_free`](#hp_document_free) (include/html_parse.h:140).
 
 ---
 
@@ -407,7 +403,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `hp_document_root`
 
-`function` `const` | [src/html_parse.c:489](../../src/html_parse.c#L489)
+`function` `const` | [src/html_parse.c:481](../../src/html_parse.c#L481)
 
 ```c
 const void *hp_document_root(const hp_document *doc)
@@ -425,7 +421,7 @@ The returned pointer is owned by doc and valid only while doc is alive. The dom 
 
 **Returns:** `void *`
 
-> **Inherited:** Documentation from [`hp_document_root`](#hp_document_root) (include/html_parse.h:142).
+> **Inherited:** Documentation from [`hp_document_root`](#hp_document_root) (include/html_parse.h:146).
 
 ---
 

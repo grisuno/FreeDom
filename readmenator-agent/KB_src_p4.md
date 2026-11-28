@@ -1,5 +1,38 @@
-# Subsystem: src (page 4 of 10)
+# Subsystem: src (page 4 of 11)
 Previous: [KB_src_p3.md](KB_src_p3.md)
+
+## src/data_url.c
+- Doc: b64_val: 0-63 for a base64 alphabet character, -1 otherwise.
+- Layer: data_access
+- Language: c
+- Symbols:
+  - `lower` (function, line 16) `static int lower(char c)`
+  - `ci_starts_with` (function, line 20) `static int ci_starts_with(const char *s, const char *prefix)`
+  - `du_is_data_url` (function, line 28) `int du_is_data_url(const char *url)`
+  - `du_base64_payload` (function, line 32) `du_status du_base64_payload(const char *url, const char **payload, size_t *payload_len)`
+  - `du_shape_ok` (function, line 59) `du_status du_shape_ok(const char *url)`
+  - `b64_val` (function, line 70) `static int b64_val(unsigned char c)`
+  - `du_base64_decode` (function, line 79) `du_status du_base64_decode(const char *b64, size_t b64_len, uint8_t **out, size_t *out_len)`
+  - `hexval` (function, line 117) `static int hexval(char c)`
+  - `ascii_ws` (function, line 124) `static int ascii_ws(char c)`
+  - `ends_ci` (function, line 129) `static int ends_ci(const char *s, size_t n, const char *suf)`
+  - `du_decode` (function, line 140) `du_status du_decode(const char *url, char *mime, size_t mime_cap, uint8_t **out, size_t *out_len)`
+- Depends on: `include/data_url.h`
+
+## src/disk_store.c
+- Doc: fsync_dir: Best-effort fsync of the directory holding path, for crash durability of the * rename.
+- Layer: data_access
+- Language: c
+- Symbols:
+  - `fsync_dir` (function, line 32) `static void fsync_dir(const char *path)`
+  - `map_ls` (function, line 50) `static ds_status map_ls(ls_status s)`
+  - `ds_write` (function, line 66) `ds_status ds_write(const char *path, const uint8_t key[LS_KEY_LEN], ls_aead aead,
+               ...`
+  - `ds_read` (function, line 103) `ds_status ds_read(const char *path, const uint8_t key[LS_KEY_LEN],
+                  uint8_t **ou...`
+  - `ds_free` (function, line 136) `void ds_free(uint8_t *buf, size_t len)`
+  - `_POSIX_C_SOURCE` (macro, line 11) `#define _POSIX_C_SOURCE`
+- Depends on: `include/disk_store.h`, `include/local_store.h`, `include/util.h`
 
 ## src/doc_title.c
 - Doc: doc_title -- the <title> of a received document that has not been laid out yet.
@@ -256,47 +289,51 @@ static dom_node_id qs_walk(const dom_inde...`
   - `fx_autofill_count` (function, line 141) `size_t fx_autofill_count(double avail, double gap, double minw)`
   - `fx_grid_columns_weighted` (function, line 151) `fx_status fx_grid_columns_weighted(double avail, size_t ncols, double gap,
                       ...`
-  - `fx_grid_place_span` (function, line 185) `fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span,
-                      ...`
-  - `fx_grid_area_hash` (function, line 327) `unsigned fx_grid_area_hash(const char *name)`
-  - `area_token_is_null_cell` (function, line 351) `static int area_token_is_null_cell(const char *tok, size_t len)`
-  - `fx_grid_areas_parse` (function, line 357) `fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out)`
-  - `fx_grid_area_rect` (function, line 432) `fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name,
-                            int ...`
-  - `float_pack_impl` (function, line 474) `static fx_status float_pack_impl(const double *width, const int *side, size_t n,
-                ...`
-  - `fx_float_insets` (function, line 514) `fx_status fx_float_insets(const fx_float_rect *r, size_t n, double y, double h,
-                 ...`
-  - `fx_float_pack` (function, line 554) `fx_status fx_float_pack(const double *width, const int *side, size_t n,
-                        d...`
-  - `fx_float_pack_wrap` (function, line 559) `fx_status fx_float_pack_wrap(const double *width, const int *side, size_t n,
-                    ...`
-  - `fx_grid_cell` (function, line 601) `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col)`
-  - `fx_auto_margins` (function, line 613) `fx_status fx_auto_margins(fx_result *res, size_t n, const unsigned char *auto_l,
-                ...`
-  - `fx_auto_min_size` (function, line 636) `double fx_auto_min_size(double min_content, double basis, double author_min,
-                    ...`
-  - `fx_multicol_used` (function, line 653) `fx_status fx_multicol_used(double avail_w, int column_count, double column_width,
-               ...`
-  - `fx_multicol_balance` (function, line 690) `fx_status fx_multicol_balance(const double *heights, size_t n, int ncol,
+  - `fx_grid_columns_minmax` (function, line 185) `fx_status fx_grid_columns_minmax(double avail, size_t ncols, double gap,
                         ...`
-  - `fx_justify_name` (function, line 721) `const char *fx_justify_name(fx_justify j)`
-  - `fx_column_place` (function, line 733) `fx_status fx_column_place(const double *h, const double *grow, size_t n, double gap,
+  - `fx_grid_place_span` (function, line 255) `fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span,
+                      ...`
+  - `fx_grid_area_hash` (function, line 397) `unsigned fx_grid_area_hash(const char *name)`
+  - `area_token_is_null_cell` (function, line 421) `static int area_token_is_null_cell(const char *tok, size_t len)`
+  - `fx_grid_areas_parse` (function, line 427) `fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out)`
+  - `fx_grid_area_rect` (function, line 502) `fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name,
+                            int ...`
+  - `float_pack_impl` (function, line 544) `static fx_status float_pack_impl(const double *width, const int *side, size_t n,
+                ...`
+  - `fx_float_insets` (function, line 589) `fx_status fx_float_insets(const fx_float_rect *r, size_t n, double y, double h,
+                 ...`
+  - `fx_float_pack` (function, line 629) `fx_status fx_float_pack(const double *width, const int *side, size_t n,
+                        d...`
+  - `fx_float_pack_wrap` (function, line 634) `fx_status fx_float_pack_wrap(const double *width, const int *side, size_t n,
+                    ...`
+  - `fx_float_pack_mq` (function, line 651) `fx_status fx_float_pack_mq(const double *width, const int *side,
+                           const...`
+  - `fx_grid_cell` (function, line 683) `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col)`
+  - `fx_auto_margins` (function, line 695) `fx_status fx_auto_margins(fx_result *res, size_t n, const unsigned char *auto_l,
+                ...`
+  - `fx_auto_min_size` (function, line 718) `double fx_auto_min_size(double min_content, double basis, double author_min,
+                    ...`
+  - `fx_multicol_used` (function, line 735) `fx_status fx_multicol_used(double avail_w, int column_count, double column_width,
+               ...`
+  - `fx_multicol_balance` (function, line 772) `fx_status fx_multicol_balance(const double *heights, size_t n, int ncol,
+                        ...`
+  - `fx_justify_name` (function, line 803) `const char *fx_justify_name(fx_justify j)`
+  - `fx_column_place` (function, line 815) `fx_status fx_column_place(const double *h, const double *grow, size_t n, double gap,
             ...`
-  - `fx_column_place_m` (function, line 740) `fx_status fx_column_place_m(const double *h, const double *grow, const int *mauto,
+  - `fx_column_place_m` (function, line 822) `fx_status fx_column_place_m(const double *h, const double *grow, const int *mauto,
               ...`
-  - `fx_cross_offset` (function, line 801) `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r)`
-  - `gl_ws` (function, line 813) `static int gl_ws(char c)`
-  - `gl_lower` (function, line 817) `static int gl_lower(char c)`
-  - `gl_kw` (function, line 820) `static int gl_kw(const char *p, const char *end, const char *kw)`
-  - `gl_int` (function, line 830) `static int gl_int(const char *p, const char *end, long cap, long *out)`
-  - `gl_side_range` (function, line 845) `static int gl_side_range(const char *p, const char *end, int *out)`
-  - `fx_grid_line_side` (function, line 868) `int fx_grid_line_side(const char *s, int *out)`
-  - `fx_grid_line_parse` (function, line 876) `int fx_grid_line_parse(const char *v, int *start, int *end)`
-  - `gl_is_span` (function, line 893) `static int gl_is_span(int v)`
-  - `gl_is_line` (function, line 894) `static int gl_is_line(int v)`
-  - `fx_grid_line_resolve` (function, line 896) `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span)`
-  - `fx_col_free_split` (function, line 938) `fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, size_t n,
+  - `fx_cross_offset` (function, line 883) `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r)`
+  - `gl_ws` (function, line 895) `static int gl_ws(char c)`
+  - `gl_lower` (function, line 899) `static int gl_lower(char c)`
+  - `gl_kw` (function, line 902) `static int gl_kw(const char *p, const char *end, const char *kw)`
+  - `gl_int` (function, line 912) `static int gl_int(const char *p, const char *end, long cap, long *out)`
+  - `gl_side_range` (function, line 927) `static int gl_side_range(const char *p, const char *end, int *out)`
+  - `fx_grid_line_side` (function, line 950) `int fx_grid_line_side(const char *s, int *out)`
+  - `fx_grid_line_parse` (function, line 958) `int fx_grid_line_parse(const char *v, int *start, int *end)`
+  - `gl_is_span` (function, line 975) `static int gl_is_span(int v)`
+  - `gl_is_line` (function, line 976) `static int gl_is_line(int v)`
+  - `fx_grid_line_resolve` (function, line 978) `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span)`
+  - `fx_col_free_split` (function, line 1020) `fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, size_t n,
         ...`
   - `FX_EPS` (macro, line 16) `#define FX_EPS`
 - Depends on: `include/flex_layout.h`
@@ -395,80 +432,6 @@ static dom_node_id qs_walk(const dom_inde...`
   - `fb_level_name` (function, line 110) `const char *fb_level_name(int level)`
   - `whole` (function, line 5) `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);`
 - Depends on: `include/freebug.h`
-
-## src/freedom.c
-- Doc: hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `hl_frames` (struct, line 210)
-  - `hl_font_stash` (struct, line 636)
-  - `print_usage` (function, line 55) `static void print_usage(FILE *fp, const char *prog)`
-  - `is_https_url` (function, line 84) `static int is_https_url(const char *s)`
-  - `is_http_url` (function, line 88) `static int is_http_url(const char *s)`
-  - `is_overlay_http` (function, line 93) `static int is_overlay_http(const char *s)`
-  - `now_us` (function, line 149) `static uint64_t now_us(void)`
-  - `timings_ensure_init` (function, line 155) `static void timings_ensure_init(void)`
-  - `timings_enabled` (function, line 159) `static int timings_enabled(void)`
-  - `timings_dump` (function, line 163) `static void timings_dump(void)`
-  - `hl_frame_top_msg` (function, line 215) `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)`
-  - `user_impersonate_enabled` (function, line 236) `static int user_impersonate_enabled(void)`
-  - `read_file` (function, line 243) `static char *read_file(const char *path, size_t *out_len)`
-  - `headless_load_hosts` (function, line 261) `static void headless_load_hosts(void)`
-  - `apply_identity` (function, line 281) `static void apply_identity(sf_config *cfg)`
-  - `apply_as_gui` (function, line 286) `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)`
-  - `is_blank_text` (function, line 324) `static int is_blank_text(const char *s)`
-  - `print_doc` (function, line 337) `static void print_doc(const rd_doc *doc)`
-  - `print_console` (function, line 430) `static void print_console(const fb_buffer *log)`
-  - `print_dom` (function, line 447) `static void print_dom(const rd_doc *doc)`
-  - `print_dom_css` (function, line 462) `static void print_dom_css(const rd_doc *doc)`
-  - `headless_fetch` (function, line 486) `static int headless_fetch(void *ctx, const char *method, const char *url,
-                       ...`
-  - `foldback_cookies` (function, line 575) `static void foldback_cookies(const char *url, const char *jar)`
-  - `print_css_drops` (function, line 599) `static void print_css_drops(const char *html, size_t len)`
-  - `hl_font_stash_free` (function, line 644) `static void hl_font_stash_free(hl_font_stash *s)`
-  - `hl_css_sink` (function, line 657) `static void hl_css_sink(void *vctx, const char *url,
-                        const char *body, si...`
-  - `hl_font_fetch` (function, line 694) `static int hl_font_fetch(void *vctx, const char *url,
-                         int *out_status, c...`
-  - `render_page` (function, line 722) `static int render_page(const char *html, size_t len, const char *top_url,
-                       ...`
-  - `first` (function, line 803) `* always cleared first (fetch_and_render may paint several pages per
-     * process). A NULL top_...`
-  - `sf_reason` (function, line 1001) `static const char *sf_reason(sf_status ss)`
-  - `fetch_and_render_one` (function, line 1023) `static int fetch_and_render_one(const char *url, char **out_nav)`
-  - `elsewhere` (function, line 1086) `* page whose script immediately forwards elsewhere (e.g. a search engine's
- * JS-capability inter...`
-  - `parent` (function, line 1112) `* gated by the parent (ln_resolve: a local target stays under the document's
- * directory, a remo...`
-  - `run_headless` (function, line 1149) `static int run_headless(const char *target)`
-  - `video_fetch_with_fallback` (function, line 1186) `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
-                     ...`
-  - `run_dump_video` (function, line 1297) `static int run_dump_video(const char *url)`
-  - `main` (function, line 1316) `int main(int argc, char **argv)`
-  - `gets` (function, line 482) `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
-  - `pool` (function, line 789) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
-  - `only` (function, line 875) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
-  - `BLOCKED` (function, line 1051) `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
-  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
-  - `_DEFAULT_SOURCE` (macro, line 10) `#define _DEFAULT_SOURCE`
-  - `EXIT_OK` (macro, line 51) `#define EXIT_OK`
-  - `EXIT_ERROR` (macro, line 52) `#define EXIT_ERROR`
-  - `EXIT_USAGE` (macro, line 53) `#define EXIT_USAGE`
-  - `CSS_DROPS_REPORT_MAX` (macro, line 174) `#define CSS_DROPS_REPORT_MAX`
-  - `HL_FONT_MAX_SHEETS` (macro, line 633) `#define HL_FONT_MAX_SHEETS`
-  - `HL_FONT_MAX_BYTES` (macro, line 634) `#define HL_FONT_MAX_BYTES`
-  - `HL_JS_NAV_MAX` (macro, line 1019) `#define HL_JS_NAV_MAX`
-- Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
-
-## src/group_index.c
-- Doc: group_index (gi_) -- spec/group_index.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `key_ok` (function, line 6) `static int key_ok(int k, size_t nkeys)`
-  - `gi_build` (function, line 10) `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items)`
-- Depends on: `include/group_index.h`
 
 
 Next: [KB_src_p5.md](KB_src_p5.md)

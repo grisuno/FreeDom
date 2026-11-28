@@ -394,6 +394,87 @@ static void test_float_pack_m_holy_grail_pull_up(void **state) {
     assert_true(dbl_eq(x[1], 632.0));   /* packed 952, pulled left 320 */
 }
 
+/* --- fx_float_pack_mq: percentage quantum (spec/float.md §7c.2b) -------------
+ * A percentage travels as per-mille: 16.6666667% is 167, so six python.org
+ * top-bar items (or Bootstrap 3 col-*-2) measure 6 x 156.98 = 941.9 in a 940
+ * band and the sixth wrapped. Each %-sized float may overshoot by its own
+ * rounding quantum (half a per-mille of the band), summed along the row. */
+static void test_float_pack_mq_percent_quantum(void **state) {
+    (void)state;
+    double w[6], ml[6] = {0}, mr[6] = {0}, q[6], x[6];
+    int side[6] = {0};
+    size_t row[6];
+    for (int i = 0; i < 6; ++i) { w[i] = 940.0 * 0.167; q[i] = 940.0 * 0.0005; }
+    assert_int_equal(fx_float_pack_mq(w, side, ml, mr, q, 6, 940.0, 0.0, x, row), FX_OK);
+    for (int i = 0; i < 6; ++i) assert_int_equal(row[i], 0);
+    /* Without the quantum (px widths) the same numbers still wrap. */
+    assert_int_equal(fx_float_pack_mq(w, side, ml, mr, NULL, 6, 940.0, 0.0, x, row), FX_OK);
+    assert_int_equal(row[5], 1);
+    /* A real overflow (seven sixths) is not absorbed. */
+    double w7[7], ml7[7] = {0}, mr7[7] = {0}, q7[7], x7[7];
+    int s7[7] = {0};
+    size_t r7[7];
+    for (int i = 0; i < 7; ++i) { w7[i] = 940.0 * 0.167; q7[i] = 940.0 * 0.0005; }
+    assert_int_equal(fx_float_pack_mq(w7, s7, ml7, mr7, q7, 7, 940.0, 0.0, x7, r7), FX_OK);
+    assert_int_equal(r7[5], 0);
+    assert_int_equal(r7[6], 1);
+}
+
+/* --- fx_grid_columns_minmax (spec/grid_minmax.md) ----------------------------
+ * MDN at 1000px: minmax(240px,1fr) 48px minmax(0,832px) minmax(0,1fr) in 968px.
+ * Bases 240+48+0+0; the px-limited track grows first (to the 680 left); the fr
+ * tracks keep their bases. Firefox: 240 / 48 / 680 / 0. */
+static void test_grid_minmax_mdn(void **state) {
+    (void)state;
+    int tr[4] = { -100, 48, 832, -100 };
+    int mn[4] = { 241, 0, 1, 1 };
+    double x[4], w[4];
+    assert_int_equal(fx_grid_columns_minmax(968.0, 4, 0.0, tr, mn, 4, x, w), FX_OK);
+    assert_true(dbl_eq(w[0], 240.0));
+    assert_true(dbl_eq(w[1], 48.0));
+    assert_true(dbl_eq(w[2], 680.0));
+    assert_true(dbl_eq(w[3], 0.0));
+    assert_true(dbl_eq(x[2], 288.0));
+    /* Wide: the px track stops at 832, the fr tracks split the rest. */
+    assert_int_equal(fx_grid_columns_minmax(1400.0, 4, 0.0, tr, mn, 4, x, w), FX_OK);
+    assert_true(dbl_eq(w[2], 832.0));
+    assert_true(dbl_eq(w[0], 260.0));
+    assert_true(dbl_eq(w[3], 260.0));
+}
+
+/* An fr track never falls below its minimum; the others share what is left. */
+static void test_grid_minmax_fr_floor(void **state) {
+    (void)state;
+    int tr[3] = { -100, -100, -100 };
+    int mn[3] = { 301, 0, 0 };
+    double x[3], w[3];
+    assert_int_equal(fx_grid_columns_minmax(600.0, 3, 0.0, tr, mn, 3, x, w), FX_OK);
+    assert_true(dbl_eq(w[0], 300.0));
+    assert_true(dbl_eq(w[1], 150.0));
+    assert_true(dbl_eq(w[2], 150.0));
+    /* Overflow: bases exceed the space, nothing shrinks below them. */
+    int mn2[3] = { 401, 401, 0 };
+    assert_int_equal(fx_grid_columns_minmax(600.0, 3, 0.0, tr, mn2, 3, x, w), FX_OK);
+    assert_true(dbl_eq(w[0], 400.0) && dbl_eq(w[1], 400.0) && dbl_eq(w[2], 0.0));
+}
+
+/* No minmax anywhere (all mins 0, or NULL) answers fx_grid_columns_weighted exactly. */
+static void test_grid_minmax_legacy_identical(void **state) {
+    (void)state;
+    int tr[5] = { 120, -200, 0, -100, 37 };
+    int mn[5] = { 0, 0, 0, 0, 0 };
+    double xa[5], wa[5], xb[5], wb[5], xc[5], wc[5];
+    for (double avail = 0.0; avail < 1200.0; avail += 97.0) {
+        assert_int_equal(fx_grid_columns_weighted(avail, 5, 8.0, tr, 5, xa, wa), FX_OK);
+        assert_int_equal(fx_grid_columns_minmax(avail, 5, 8.0, tr, mn, 5, xb, wb), FX_OK);
+        assert_int_equal(fx_grid_columns_minmax(avail, 5, 8.0, tr, NULL, 5, xc, wc), FX_OK);
+        for (int i = 0; i < 5; ++i) {
+            assert_true(dbl_eq(xa[i], xb[i]) && dbl_eq(wa[i], wb[i]));
+            assert_true(dbl_eq(xa[i], xc[i]) && dbl_eq(wa[i], wc[i]));
+        }
+    }
+}
+
 static void test_float_pack_m_zero_margins_match_wrap(void **state) {
     (void)state;
     /* Zero founder margins answer exactly what fx_float_pack_wrap answers. */
@@ -1238,6 +1319,10 @@ int main(void) {
         cmocka_unit_test(test_float_pack_m_positive_margin_widens),
         cmocka_unit_test(test_float_pack_m_right_float_negative_margin),
         cmocka_unit_test(test_float_pack_m_errors),
+        cmocka_unit_test(test_float_pack_mq_percent_quantum),
+        cmocka_unit_test(test_grid_minmax_mdn),
+        cmocka_unit_test(test_grid_minmax_fr_floor),
+        cmocka_unit_test(test_grid_minmax_legacy_identical),
         cmocka_unit_test(test_float_pack_edges),
         cmocka_unit_test(test_justify_name),
         cmocka_unit_test(test_float_insets_left_overlapping_line),

@@ -2,6 +2,11 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/render_doc.c` -> `include/box_style.h`
+- `src/render_doc.c` -> `include/css.h`
+- `src/render_doc.c` -> `include/data_url.h`
+- `src/render_doc.c` -> `include/render_doc.h`
+- `src/render_doc.c` -> `include/url.h`
 - `src/render_doc.c` -> `include/util.h`
 - `src/render_policy.c` -> `include/data_url.h`
 - `src/render_policy.c` -> `include/render_policy.h`
@@ -129,6 +134,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_css_length.c` -> `include/css_length.h`
 - `tests/test_css_mask.c` -> `include/css_mask.h`
 - `tests/test_css_mq.c` -> `include/css_mq.h`
+- `tests/test_css_nest.c` -> `include/css_nest.h`
 - `tests/test_css_text.c` -> `include/css.h`
 - `tests/test_css_text.c` -> `include/css_decl.h`
 - `tests/test_css_text.c` -> `include/css_text.h`

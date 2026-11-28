@@ -6,11 +6,11 @@ These files have the most connections. Changes here have high blast radius.
 
 - `gui/browser_ui.c` (score: 218.00)
 - `include/css.h` (score: 104.80, imported by 42 files)
-- `src/tab.c` (score: 91.90)
-- `src/page_view.c` (score: 63.40)
+- `src/tab.c` (score: 92.00)
+- `src/css.c` (score: 63.60)
+- `src/page_view.c` (score: 63.50)
 - `src/freedom.c` (score: 63.00)
-- `src/css.c` (score: 61.60)
-- `include/html_parse.h` (score: 54.40, imported by 26 files)
+- `include/html_parse.h` (score: 54.50, imported by 26 files)
 - `include/dom.h` (score: 49.30, imported by 22 files)
 - `include/page_view.h` (score: 48.30, imported by 16 files)
 
@@ -18,11 +18,11 @@ These files have the most connections. Changes here have high blast radius.
 
 Editing these files can break the listed number of dependents. Run their tests after any change.
 
-- `include/css.h` -- 42 direct, 55 total dependents
-- `include/css_color.h` -- 14 direct, 52 total dependents
-- `include/css_counter.h` -- 4 direct, 51 total dependents
-- `include/dom.h` -- 22 direct, 51 total dependents
-- `include/css_mq.h` -- 5 direct, 50 total dependents
+- `include/css_color.h` -- 14 direct, 54 total dependents
+- `include/css_counter.h` -- 4 direct, 52 total dependents
+- `include/css.h` -- 42 direct, 51 total dependents
+- `include/css_mq.h` -- 5 direct, 51 total dependents
+- `include/dom.h` -- 22 direct, 50 total dependents
 - `include/html_parse.h` -- 26 direct, 50 total dependents
 - `include/css_select.h` -- 16 direct, 32 total dependents
 - `include/url.h` -- 19 direct, 31 total dependents

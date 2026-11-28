@@ -16,19 +16,19 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (9.1)
+## fuzz (10.1)
 
 fuzz groups 2 files (c) around poke_and_free, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput. poke_and_free: Touch every claimed pixel corner so the sanitizer flags an...
 
-## include (9.2)
+## include (10.2)
 
 include groups 4 files (h) around FREEDOM_IMAGE_DECODE_H, guards, img_format, img_status, img_pixels. img_pixels: A decoded bitmap that owns its pixel buffer.
 
-## src (9.3)
+## src (10.3)
 
 src groups 4 files (c) around exit, PNG_IHDR_MIN, read_be32, img_png_dimensions, img_dimensions_ok. jpeg_err_ctx: libjpeg error manager that longjmps instead of calling exit(), so a...
 
-## tests (9.4)
+## tests (10.4)
 
 tests groups 4 files (c) around _DEFAULT_SOURCE, _POSIX_C_SOURCE, FREEDOM_BIN, OUT_FILE, ERR_FILE. run_freedom_raw: Runs the binary with a raw argument string (no implicit --headless)...
 

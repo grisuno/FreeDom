@@ -180,9 +180,12 @@ Semántica (Dado-Cuando-Entonces), todo **fail-closed** (ante la duda el `<link>
   sin resolver). `rel` se compara por **token** (lista separada por espacios) y **case-insensitive**:
   `rel="STYLESHEET"` aplica; `rel="alternate stylesheet"` **no** (hoja alternativa, no activa).
 - **Dado** un `<link>` sin `href` o con `href=""`, **entonces** se salta (no nombra recurso).
-- **Dado** un atributo `media`, **entonces** el `<link>` aplica solo si `media` está ausente/vacío
-  o contiene `screen` o `all` (substring case-insensitive). `media="print"` se salta. La
-  evaluación real de media queries del atributo queda fuera (v1).
+- **Dado** un atributo `media`, **entonces** el parser NO lo juzga: `hp_extract_stylesheets`
+  devuelve el `href` junto con el `media` crudo (o `NULL` si falta), y el worker envuelve el texto
+  de la hoja en `@media <lista> { … }` (`ci_link_media`, `spec/css_import.md` «`<link media>`») para
+  que el gate real de `@media` del parser decida con el ancho de render. Antes era un substring
+  `screen`/`all`: `media="not print, braille, …"` (python.org) y todo `media="(min-width:…)"`
+  responsivo se descartaban y la página caía en su diseño móvil.
 - **Dado** más de `HP_MAX_STYLESHEETS` links aplicables, **entonces** los excedentes se descartan.
 - **Dado** `doc == NULL`, **entonces** NULL con `*out_count == 0`.
 

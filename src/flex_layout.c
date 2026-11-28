@@ -182,6 +182,76 @@ fx_status fx_grid_columns_weighted(double avail, size_t ncols, double gap,
     return FX_OK;
 }
 
+fx_status fx_grid_columns_minmax(double avail, size_t ncols, double gap,
+                                 const int *track, const int *minv, size_t ntrack,
+                                 double *col_x, double *col_w) {
+    if (ncols == 0) return FX_OK;
+    if (avail < 0.0 || gap < 0.0 || ncols > FX_MAX_ITEMS) return FX_ERR_RANGE;
+    if (col_x == NULL || col_w == NULL) return FX_ERR_NULL_ARG;
+
+    double base[FX_MAX_ITEMS], limit[FX_MAX_ITEMS], flex[FX_MAX_ITEMS];
+    double sum_base = 0.0;
+    for (size_t i = 0; i < ncols; ++i) {
+        int t = (track != NULL && i < ntrack) ? track[i] : 0;
+        int m = (minv != NULL && i < ntrack) ? minv[i] : 0;
+        double lo = (m > 0) ? (double)(m - 1) : 0.0;
+        flex[i] = 0.0;
+        if (t > 0) {                      /* px maximum: fixed unless a minmax */
+            base[i] = (m > 0) ? lo : (double)t;
+            limit[i] = ((double)t > base[i]) ? (double)t : base[i];
+        } else {                          /* fr (auto = 1fr): flexible */
+            base[i] = lo;
+            limit[i] = base[i];
+            flex[i] = (t < 0) ? (double)(-t) / 100.0 : 1.0;
+        }
+        col_w[i] = base[i];
+        sum_base += base[i];
+    }
+    double free_space = avail - gap * (double)(ncols - 1) - sum_base;
+
+    /* Maximize tracks (12.6): the px-limited ones grow equally to their limits. */
+    for (size_t pass = 0; pass < ncols && free_space > 1e-9; ++pass) {
+        size_t k = 0;
+        for (size_t i = 0; i < ncols; ++i) if (col_w[i] < limit[i]) ++k;
+        if (k == 0) break;
+        double share = free_space / (double)k;
+        for (size_t i = 0; i < ncols; ++i) {
+            double room = limit[i] - col_w[i];
+            if (room <= 0.0) continue;
+            double add = (share < room) ? share : room;
+            col_w[i] += add;
+            free_space -= add;
+        }
+    }
+
+    /* Expand flexible tracks (12.7): an fr track whose base exceeds its share is
+     * inflexible at its base; the space is re-shared among the rest. */
+    double space = free_space;
+    for (size_t i = 0; i < ncols; ++i) if (flex[i] > 0.0) space += base[i];
+    unsigned char rigid[FX_MAX_ITEMS] = { 0 };
+    double fr_size = 0.0;
+    for (size_t pass = 0; pass <= ncols; ++pass) {
+        double fsum = 0.0, sp = space;
+        for (size_t i = 0; i < ncols; ++i) {
+            if (flex[i] <= 0.0) continue;
+            if (rigid[i]) sp -= base[i]; else fsum += flex[i];
+        }
+        if (sp < 0.0) sp = 0.0;
+        fr_size = (fsum > 0.0) ? sp / fsum : 0.0;
+        int changed = 0;
+        for (size_t i = 0; i < ncols; ++i)
+            if (flex[i] > 0.0 && !rigid[i] && base[i] > flex[i] * fr_size) { rigid[i] = 1; changed = 1; }
+        if (!changed) break;
+    }
+    double x = 0.0;
+    for (size_t i = 0; i < ncols; ++i) {
+        if (flex[i] > 0.0) col_w[i] = rigid[i] ? base[i] : flex[i] * fr_size;
+        col_x[i] = x;
+        x += col_w[i] + gap;
+    }
+    return FX_OK;
+}
+
 fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span,
                              const int *row_span,
                              const int *fixed_row, const int *fixed_col,
@@ -472,7 +542,7 @@ fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name,
  * fits between the cursors, reporting rows via out_row. Half-pixel tolerance so
  * a 99.8% item is not wrapped by floating-point jitter. */
 static fx_status float_pack_impl(const double *width, const int *side, size_t n,
-                                 double avail, double gap, int wrap,
+                                 double avail, double gap, int wrap, const double *quant,
                                  double *out_x, size_t *out_row) {
     if (n == 0) return FX_OK;
     if (width == NULL || side == NULL || out_x == NULL ||
@@ -484,18 +554,23 @@ static fx_status float_pack_impl(const double *width, const int *side, size_t n,
     double cur_r = avail;    /* right cursor advances leftward */
     size_t row = 0;
     int row_used = 0;
+    double row_quant = 0.0;   /* summed storage quanta of the row (spec/float.md §7c.2b) */
     for (size_t i = 0; i < n; ++i) {
         double w = nn(width[i]);
+        double q = (quant != NULL) ? nn(quant[i]) : 0.0;
         if (wrap && row_used) {
-            int fits = (side[i] == 1) ? (cur_r - w >= cur_l - 0.5)
-                                      : (cur_l + w <= cur_r + 0.5);
+            double tol = 0.5 + row_quant + q;
+            int fits = (side[i] == 1) ? (cur_r - w >= cur_l - tol)
+                                      : (cur_l + w <= cur_r + tol);
             if (!fits) {
                 ++row;
                 cur_l = 0.0;
                 cur_r = avail;
                 row_used = 0;
+                row_quant = 0.0;
             }
         }
+        row_quant += q;
         if (side[i] == 1) {          /* right float: pack from the right edge */
             double x = cur_r - w;
             if (x < 0.0) x = 0.0;
@@ -553,13 +628,13 @@ fx_status fx_float_insets(const fx_float_rect *r, size_t n, double y, double h,
 
 fx_status fx_float_pack(const double *width, const int *side, size_t n,
                         double avail, double gap, double *out_x) {
-    return float_pack_impl(width, side, n, avail, gap, 0, out_x, NULL);
+    return float_pack_impl(width, side, n, avail, gap, 0, NULL, out_x, NULL);
 }
 
 fx_status fx_float_pack_wrap(const double *width, const int *side, size_t n,
                              double avail, double gap, double *out_x,
                              size_t *out_row) {
-    return float_pack_impl(width, side, n, avail, gap, 1, out_x, out_row);
+    return float_pack_impl(width, side, n, avail, gap, 1, NULL, out_x, out_row);
 }
 
 /* Margin-aware float packing (spec/float.md §7c.2). The outer width is what the
@@ -570,12 +645,19 @@ fx_status fx_float_pack_m(const double *width, const int *side,
                           const double *ml, const double *mr, size_t n,
                           double avail, double gap,
                           double *out_x, size_t *out_row) {
+    return fx_float_pack_mq(width, side, ml, mr, NULL, n, avail, gap, out_x, out_row);
+}
+
+fx_status fx_float_pack_mq(const double *width, const int *side,
+                           const double *ml, const double *mr, const double *quant,
+                           size_t n, double avail, double gap,
+                           double *out_x, size_t *out_row) {
     if (n == 0) return FX_OK;
     if (width == NULL || side == NULL || ml == NULL || mr == NULL ||
         out_x == NULL || out_row == NULL)
         return FX_ERR_NULL_ARG;
     if (avail < 0.0 || gap < 0.0 || n > FX_MAX_ITEMS) return FX_ERR_RANGE;
-    double outer[FX_MAX_ITEMS];
+    double outer[FX_MAX_ITEMS] = { 0.0 };
     for (size_t i = 0; i < n; ++i) {
         /* Signed arithmetic, THEN clamped: a negative margin narrows the slot
          * (the holy-grail pull-up), a positive one widens it. An outer width
@@ -586,7 +668,7 @@ fx_status fx_float_pack_m(const double *width, const int *side,
     }
     double packed[FX_MAX_ITEMS];
     size_t row[FX_MAX_ITEMS];
-    fx_status st = float_pack_impl(outer, side, n, avail, gap, 1, packed, row);
+    fx_status st = float_pack_impl(outer, side, n, avail, gap, 1, quant, packed, row);
     if (st != FX_OK) return st;
     for (size_t i = 0; i < n; ++i) {
         /* The margin box sits at the packed position; the border sits one (signed)

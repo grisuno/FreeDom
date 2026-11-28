@@ -3,13 +3,22 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `CI_COND_MAX` | macro | `include/css_import.h:20` | `#define CI_COND_MAX` |
+| `CI_LM_ALL` | macro | `include/css_import.h:44` | `#define CI_LM_ALL` |
+| `CI_LM_SKIP` | macro | `include/css_import.h:46` | `#define CI_LM_SKIP` |
+| `CI_LM_WRAP` | macro | `include/css_import.h:45` | `#define CI_LM_WRAP` |
+| `CI_MAX_DEPTH` | macro | `include/css_import.h:21` | `#define CI_MAX_DEPTH` |
+| `CI_MAX_PER_PAGE` | macro | `include/css_import.h:22` | `#define CI_MAX_PER_PAGE` |
+| `CI_MAX_PER_SHEET` | macro | `include/css_import.h:23` | `#define CI_MAX_PER_SHEET` |
+| `CI_URL_MAX` | macro | `include/css_import.h:19` | `#define CI_URL_MAX` |
 | `FREEDOM_CSS_IMPORT_H` | macro | `include/css_import.h:2` | `#define FREEDOM_CSS_IMPORT_H` |
-| `ci_balanced` | function | `include/css_import.h:45` | `int ci_balanced(const char *css, size_t len);` |
+| `ci_balanced` | function | `include/css_import.h:57` | `int ci_balanced(const char *css, size_t len);` |
 | `ci_import` | struct | `include/css_import.h:25` | `` |
+| `ci_link_media` | function | `include/css_import.h:53` | `int ci_link_media(const char *m, size_t len, char *out, size_t cap);` |
 | `ci_scan` | function | `include/css_import.h:36` | `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap);` |
 | `ci_wrap` | function | `include/css_import.h:41` | `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap);` |
 | `url` | type_alias | `include/css_import.h:24` | `typedef struct ci_import { char url[CI_URL_MAX];` |
-| `url` | function | `include/css_import.h:55` | `* rewritten to url("ABS"), ABS = resolve(base, ref) (spec/css_import.md, "Rebase"). * Fragment-only, schemed, empty...` |
+| `url` | function | `include/css_import.h:67` | `* rewritten to url("ABS"), ABS = resolve(base, ref) (spec/css_import.md, "Rebase"). * Fragment-only, schemed, empty...` |
 | `FREEDOM_CSS_INDEX_H` | macro | `include/css_index.h:11` | `#define FREEDOM_CSS_INDEX_H` |
 | `cix_build` | function | `include/css_index.h:34` | `void cix_build(const css_sel *sels, size_t n, cix_index *idx);` |
 | `cix_build_ptrs` | function | `include/css_index.h:37` | `void cix_build_ptrs(css_sel *const *sels, size_t n, cix_index *idx);` |
@@ -60,6 +69,13 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `cmq_name_hash` | function | `include/css_mq.h:50` | `unsigned cmq_name_hash(const char *s, size_t n);` |
 | `names` | type_alias | `include/css_mq.h:41` | `typedef struct cmq_container { unsigned names[CMQ_CONTAINER_NAMES];` |
 | `width_px` | type_alias | `include/css_mq.h:18` | `typedef struct cmq_env { int width_px;` |
+| `CN_MAX_DEPTH` | macro | `include/css_nest.h:18` | `#define CN_MAX_DEPTH` |
+| `CN_MAX_OUT_FACTOR` | macro | `include/css_nest.h:20` | `#define CN_MAX_OUT_FACTOR` |
+| `CN_MAX_SELECTORS` | macro | `include/css_nest.h:19` | `#define CN_MAX_SELECTORS` |
+| `CN_OUT_SLACK` | macro | `include/css_nest.h:21` | `#define CN_OUT_SLACK` |
+| `FREEDOM_CSS_NEST_H` | macro | `include/css_nest.h:10` | `#define FREEDOM_CSS_NEST_H` |
+| `cn_has_nesting` | function | `include/css_nest.h:27` | `int cn_has_nesting(const char *css, size_t len);` |
+| `cn_status` | enum | `include/css_nest.h:23` | `` |
 | `CSEL_FOLD_MARK` | macro | `include/css_select.h:217` | `#define CSEL_FOLD_MARK` |
 | `CSEL_FOLD_PREFIX` | macro | `include/css_select.h:216` | `#define CSEL_FOLD_PREFIX` |
 | `CSEL_IDENT_SCRATCH` | macro | `include/css_select.h:218` | `#define CSEL_IDENT_SCRATCH` |
@@ -262,50 +278,52 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `piece` | type_alias | `include/find_text.h:29` | `typedef struct ft_pos { size_t piece;` |
 | `written` | function | `include/find_text.h:38` | `* number of code points written (<= cap, <= FT_QUERY_MAX);` |
 | `FREEDOM_FLEX_LAYOUT_H` | macro | `include/flex_layout.h:2` | `#define FREEDOM_FLEX_LAYOUT_H` |
-| `FX_AREA_MAX_CELLS` | macro | `include/flex_layout.h:148` | `#define FX_AREA_MAX_CELLS` |
-| `FX_AREA_MAX_COLS` | macro | `include/flex_layout.h:147` | `#define FX_AREA_MAX_COLS` |
-| `FX_AREA_MAX_ROWS` | macro | `include/flex_layout.h:146` | `#define FX_AREA_MAX_ROWS` |
-| `FX_AREA_NAME_MAX` | macro | `include/flex_layout.h:149` | `#define FX_AREA_NAME_MAX` |
-| `FX_ERR_NULL_ARG` | function | `include/flex_layout.h:238` | `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);` |
-| `FX_FLOAT_MIN_LINE` | macro | `include/flex_layout.h:218` | `#define FX_FLOAT_MIN_LINE` |
-| `FX_GL_AUTO` | macro | `include/flex_layout.h:107` | `#define FX_GL_AUTO` |
-| `FX_GL_LINE_MAX` | macro | `include/flex_layout.h:110` | `#define FX_GL_LINE_MAX` |
-| `FX_GL_SPAN_BASE` | macro | `include/flex_layout.h:108` | `#define FX_GL_SPAN_BASE` |
-| `FX_GL_SPAN_MAX` | macro | `include/flex_layout.h:109` | `#define FX_GL_SPAN_MAX` |
-| `FX_GRID_COLS_MAX` | macro | `include/flex_layout.h:132` | `#define FX_GRID_COLS_MAX` |
-| `FX_MAUTO_BOTTOM` | macro | `include/flex_layout.h:348` | `#define FX_MAUTO_BOTTOM` |
-| `FX_MAUTO_TOP` | macro | `include/flex_layout.h:347` | `#define FX_MAUTO_TOP` |
-| `FX_MAX_COLUMNS` | macro | `include/flex_layout.h:280` | `#define FX_MAX_COLUMNS` |
+| `FX_AREA_MAX_CELLS` | macro | `include/flex_layout.h:160` | `#define FX_AREA_MAX_CELLS` |
+| `FX_AREA_MAX_COLS` | macro | `include/flex_layout.h:159` | `#define FX_AREA_MAX_COLS` |
+| `FX_AREA_MAX_ROWS` | macro | `include/flex_layout.h:158` | `#define FX_AREA_MAX_ROWS` |
+| `FX_AREA_NAME_MAX` | macro | `include/flex_layout.h:161` | `#define FX_AREA_NAME_MAX` |
+| `FX_ERR_NULL_ARG` | function | `include/flex_layout.h:260` | `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);` |
+| `FX_FLOAT_MIN_LINE` | macro | `include/flex_layout.h:240` | `#define FX_FLOAT_MIN_LINE` |
+| `FX_GL_AUTO` | macro | `include/flex_layout.h:119` | `#define FX_GL_AUTO` |
+| `FX_GL_LINE_MAX` | macro | `include/flex_layout.h:122` | `#define FX_GL_LINE_MAX` |
+| `FX_GL_SPAN_BASE` | macro | `include/flex_layout.h:120` | `#define FX_GL_SPAN_BASE` |
+| `FX_GL_SPAN_MAX` | macro | `include/flex_layout.h:121` | `#define FX_GL_SPAN_MAX` |
+| `FX_GRID_COLS_MAX` | macro | `include/flex_layout.h:144` | `#define FX_GRID_COLS_MAX` |
+| `FX_MAUTO_BOTTOM` | macro | `include/flex_layout.h:370` | `#define FX_MAUTO_BOTTOM` |
+| `FX_MAUTO_TOP` | macro | `include/flex_layout.h:369` | `#define FX_MAUTO_TOP` |
+| `FX_MAX_COLUMNS` | macro | `include/flex_layout.h:302` | `#define FX_MAX_COLUMNS` |
 | `FX_MAX_ITEMS` | macro | `include/flex_layout.h:28` | `#define FX_MAX_ITEMS` |
 | `basis` | type_alias | `include/flex_layout.h:40` | `typedef struct fx_item { double basis;` |
-| `bottom` | type_alias | `include/flex_layout.h:224` | `typedef struct fx_float_rect { double top, bottom;` |
-| `cols` | type_alias | `include/flex_layout.h:154` | `typedef struct fx_area_map { int rows, cols;` |
-| `fx_area_map` | struct | `include/flex_layout.h:154` | `` |
-| `fx_auto_min_size` | function | `include/flex_layout.h:275` | `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);` |
-| `fx_autofill_count` | function | `include/flex_layout.h:129` | `size_t fx_autofill_count(double avail, double gap, double minw);` |
-| `fx_cross_offset` | function | `include/flex_layout.h:364` | `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);` |
-| `fx_float_rect` | struct | `include/flex_layout.h:224` | `` |
-| `fx_grid_area_hash` | function | `include/flex_layout.h:163` | `unsigned fx_grid_area_hash(const char *name);` |
+| `bottom` | type_alias | `include/flex_layout.h:246` | `typedef struct fx_float_rect { double top, bottom;` |
+| `cols` | type_alias | `include/flex_layout.h:166` | `typedef struct fx_area_map { int rows, cols;` |
+| `fx_area_map` | struct | `include/flex_layout.h:166` | `` |
+| `fx_auto_min_size` | function | `include/flex_layout.h:297` | `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);` |
+| `fx_autofill_count` | function | `include/flex_layout.h:141` | `size_t fx_autofill_count(double avail, double gap, double minw);` |
+| `fx_cross_offset` | function | `include/flex_layout.h:386` | `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);` |
+| `fx_float_rect` | struct | `include/flex_layout.h:246` | `` |
+| `fx_grid_area_hash` | function | `include/flex_layout.h:175` | `unsigned fx_grid_area_hash(const char *name);` |
 | `fx_grid_cell` | function | `include/flex_layout.h:74` | `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);` |
-| `fx_grid_column_count` | function | `include/flex_layout.h:139` | `int fx_grid_column_count(int flow, int cols, int rows, size_t items);` |
-| `fx_grid_line_parse` | function | `include/flex_layout.h:117` | `int fx_grid_line_parse(const char *v, int *start, int *end);` |
-| `fx_grid_line_resolve` | function | `include/flex_layout.h:122` | `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);` |
+| `fx_grid_column_count` | function | `include/flex_layout.h:151` | `int fx_grid_column_count(int flow, int cols, int rows, size_t items);` |
+| `fx_grid_line_parse` | function | `include/flex_layout.h:129` | `int fx_grid_line_parse(const char *v, int *start, int *end);` |
+| `fx_grid_line_resolve` | function | `include/flex_layout.h:134` | `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);` |
 | `fx_item` | struct | `include/flex_layout.h:40` | `` |
 | `fx_justify` | enum | `include/flex_layout.h:30` | `` |
-| `fx_justify_name` | function | `include/flex_layout.h:331` | `const char *fx_justify_name(fx_justify j);` |
+| `fx_justify_name` | function | `include/flex_layout.h:353` | `const char *fx_justify_name(fx_justify j);` |
 | `fx_result` | struct | `include/flex_layout.h:48` | `` |
 | `fx_status` | enum | `include/flex_layout.h:53` | `` |
-| `height` | function | `include/flex_layout.h:337` | `* used height (h_out);` |
-| `it` | function | `include/flex_layout.h:354` | `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...` |
-| `number` | function | `include/flex_layout.h:106` | `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...` |
-| `offset` | function | `include/flex_layout.h:181` | `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...` |
+| `height` | function | `include/flex_layout.h:359` | `* used height (h_out);` |
+| `it` | function | `include/flex_layout.h:376` | `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...` |
+| `number` | function | `include/flex_layout.h:118` | `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...` |
+| `offset` | function | `include/flex_layout.h:193` | `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...` |
 | `out` | function | `include/flex_layout.h:62` | `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...` |
 | `pos` | type_alias | `include/flex_layout.h:48` | `typedef struct fx_result { double pos;` |
-| `required` | function | `include/flex_layout.h:194` | `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);` |
+| `required` | function | `include/flex_layout.h:206` | `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);` |
+| `shrunk` | function | `include/flex_layout.h:93` | `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...` |
 | `size` | function | `include/flex_layout.h:60` | `* content size (px);` |
-| `space` | function | `include/flex_layout.h:244` | `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...` |
-| `widths` | function | `include/flex_layout.h:204` | `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...` |
-| `win` | function | `include/flex_layout.h:362` | `* margins win (both = centre, left only = end);` |
+| `space` | function | `include/flex_layout.h:266` | `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...` |
+| `stored` | function | `include/flex_layout.h:230` | `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...` |
+| `widths` | function | `include/flex_layout.h:216` | `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...` |
+| `win` | function | `include/flex_layout.h:384` | `* margins win (both = centre, left only = end);` |
 | `FM_BODY_MAX` | macro | `include/form.h:30` | `#define FM_BODY_MAX` |
 | `FM_CONTENT_TYPE_URLENCODED` | variable | `include/form.h:68` | `extern const char FM_CONTENT_TYPE_URLENCODED[];` |
 | `FM_MAX_FIELDS` | macro | `include/form.h:31` | `#define FM_MAX_FIELDS` |
@@ -446,23 +464,24 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `HP_DEFAULT_MAX_BYTES` | macro | `include/html_parse.h:41` | `#define HP_DEFAULT_MAX_BYTES` |
 | `HP_MAX_SCRIPTS` | macro | `include/html_parse.h:48` | `#define HP_MAX_SCRIPTS` |
 | `HP_MAX_STYLESHEETS` | macro | `include/html_parse.h:115` | `#define HP_MAX_STYLESHEETS` |
+| `NULL` | function | `include/html_parse.h:129` | `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...` |
 | `cfg` | function | `include/html_parse.h:57` | `* policy in cfg (cfg == NULL => secure defaults). No script is ever executed. * html == NULL or out == NULL =>...` |
 | `dropped` | function | `include/html_parse.h:47` | `* dropped (not executed). */ #define HP_MAX_SCRIPTS ((size_t)4096) /* Returns a configuration with the secure...` |
 | `hp_config` | struct | `include/html_parse.h:32` | `` |
 | `hp_document` | type_alias | `include/html_parse.h:39` | `typedef struct hp_document hp_document;` |
-| `hp_document_free` | function | `include/html_parse.h:136` | `void hp_document_free(hp_document *doc);` |
-| `hp_document_root` | function | `include/html_parse.h:142` | `const void *hp_document_root(const hp_document *doc);` |
+| `hp_document_free` | function | `include/html_parse.h:140` | `void hp_document_free(hp_document *doc);` |
+| `hp_document_root` | function | `include/html_parse.h:146` | `const void *hp_document_root(const hp_document *doc);` |
 | `hp_element_count` | function | `include/html_parse.h:63` | `size_t hp_element_count(const hp_document *doc);` |
 | `hp_event_handler_count` | function | `include/html_parse.h:65` | `size_t hp_event_handler_count(const hp_document *doc);` |
-| `hp_extract_stylesheet_hrefs` | function | `include/html_parse.h:127` | `char **hp_extract_stylesheet_hrefs(const hp_document *doc, size_t *out_count);` |
 | `hp_extract_text` | function | `include/html_parse.h:69` | `char *hp_extract_text(const hp_document *doc, size_t *out_len);` |
-| `hp_free` | function | `include/html_parse.h:133` | `void hp_free(char *buf);` |
+| `hp_free` | function | `include/html_parse.h:137` | `void hp_free(char *buf);` |
 | `hp_free_scripts` | function | `include/html_parse.h:111` | `void hp_free_scripts(hp_script *scripts, size_t count);` |
-| `hp_free_stylesheet_hrefs` | function | `include/html_parse.h:130` | `void hp_free_stylesheet_hrefs(char **hrefs, size_t count);` |
+| `hp_free_stylesheets` | function | `include/html_parse.h:134` | `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);` |
 | `hp_get_title` | function | `include/html_parse.h:70` | `char *hp_get_title(const hp_document *doc, size_t *out_len);` |
 | `hp_script` | struct | `include/html_parse.h:76` | `` |
 | `hp_script_count` | function | `include/html_parse.h:64` | `size_t hp_script_count(const hp_document *doc);` |
 | `hp_status` | enum | `include/html_parse.h:22` | `` |
+| `hp_stylesheet` | struct | `include/html_parse.h:119` | `` |
 | `max_bytes` | type_alias | `include/html_parse.h:31` | `typedef struct hp_config { size_t max_bytes;` |
 | `modules` | function | `include/html_parse.h:94` | `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...` |
 | `src` | function | `include/html_parse.h:90` | `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...` |
@@ -477,24 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `by` | function | `include/http_cache.h:59` | `* something to reuse it by (validator, max-age or Expires). */ int hc_storable(long http_code, const hc_meta *m...` |
 | `final_url` | type_alias | `include/http_cache.h:43` | `typedef struct hc_meta { char final_url[HC_URL_MAX];` |
 | `hc_body_free` | function | `include/http_cache.h:78` | `void hc_body_free(uint8_t *body, size_t len);` |
-| `hc_class` | enum | `include/http_cache.h:38` | `` |
-| `hc_clear` | function | `include/http_cache.h:84` | `void hc_clear(hc_store *s);` |
-| `hc_close` | function | `include/http_cache.h:72` | `void hc_close(hc_store *s);` |
-| `hc_lifetime` | function | `include/http_cache.h:63` | `long hc_lifetime(const hc_meta *m);` |
-| `hc_meta` | struct | `include/http_cache.h:44` | `` |
-| `hc_parse_http_date` | function | `include/http_cache.h:56` | `time_t hc_parse_http_date(const char *s);` |
-| `hc_status` | enum | `include/http_cache.h:28` | `` |
-| `hc_store` | type_alias | `include/http_cache.h:66` | `typedef struct hc_store hc_store;` |
-| `FREEDOM_IDENTITY_H` | macro | `include/identity.h:2` | `#define FREEDOM_IDENTITY_H` |
-| `IDN_GEO_ACC_MAX` | macro | `include/identity.h:23` | `#define IDN_GEO_ACC_MAX` |
-| `IDN_GEO_ACC_MIN` | macro | `include/identity.h:22` | `#define IDN_GEO_ACC_MIN` |
-| `IDN_LANG_MAX` | macro | `include/identity.h:17` | `#define IDN_LANG_MAX` |
-| `IDN_LANG_TAGS_MAX` | macro | `include/identity.h:18` | `#define IDN_LANG_TAGS_MAX` |
-| `IDN_PAGE_MAX` | macro | `include/identity.h:20` | `#define IDN_PAGE_MAX` |
-| `IDN_SERIAL_MAX` | macro | `include/identity.h:19` | `#define IDN_SERIAL_MAX` |
-| `IDN_UA_MAX` | macro | `include/identity.h:16` | `#define IDN_UA_MAX` |
-| `idn_accept_language` | function | `include/identity.h:63` | `size_t idn_accept_language(const idn_config *c, char *out, size_t cap);` |
-| `idn_apply_query` | function | `include/identity.h:75` | `unsigned idn_apply_query(idn_config *c, const char *query);` |
-| `idn_clear_geo` | function | `include/identity.h:59` | `void idn_clear_geo(idn_config *c);` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

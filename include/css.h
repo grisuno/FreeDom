@@ -65,7 +65,15 @@ typedef enum css_display {
      * pv_box_def of a display:inline element whose box model changes the line
      * (padding/border/margin/radius): an inline-level box that flows in its line
      * and is painted around its fragments, never opened as a block. */
-    CSS_DISP_INLINE_BOX
+    CSS_DISP_INLINE_BOX,
+    /* `display: contents` (Display 3 2.5): the element generates no box; its
+     * children are laid out as children of its parent. It stays in the
+     * inheritance chain. page_view treats it as box-less and transparent. */
+    CSS_DISP_CONTENTS,
+    /* NOT a computed value: the cascade's marker for `display: inherit`. The
+     * element-style memo (page_view) replaces it with the parent's computed
+     * display before anything reads it (Cascade 5 7.3.2). */
+    CSS_DISP_INHERIT
 } css_display;
 
 /* OR-ed by cb_interp_display into the code of an INLINE-level flex/grid container
@@ -684,6 +692,9 @@ typedef struct css_style {
      * minmax(a,b) resolves to its max component; %/unknown fall to auto. Tracks
      * past the cap lay out as auto. Only meaningful when grid_cols > 0. */
     int         grid_col_w[CSS_GRID_TRACKS_MAX];
+    /* The `minmax(min, max)` minimum of each column track: 0 = not a minmax
+     * (grid_col_w alone decides), N > 0 = min of N-1 px (spec/grid_minmax.md). */
+    int         grid_col_min[CSS_GRID_TRACKS_MAX];
     /* grid-template-rows sizes, encoded like grid_col_w (0 auto / >0 px / <0 fr
      * x100); grid_rows is their count. */
     int         grid_row_h[CSS_GRID_TRACKS_MAX];

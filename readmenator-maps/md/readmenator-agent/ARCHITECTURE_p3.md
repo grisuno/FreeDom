@@ -12,6 +12,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `fuzz/fuzz_css.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_css_counter.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_css_import.c` -> stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_css_nest.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_data_url.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_doc_title.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_dom.c` -> stddef.h, stdint.h, stdlib.h, string.h
@@ -22,9 +23,10 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `fuzz/fuzz_find_text.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_frame_broker.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_freebug.c` -> stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_grid_minmax.c` -> math.h, stddef.h, stdint.h, string.h
 - `fuzz/fuzz_group_index.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_hls.c` -> stddef.h, stdint.h, stdlib.h, string.h
-- `fuzz/fuzz_html_parse.c` -> stddef.h, stdint.h
+- `fuzz/fuzz_html_parse.c` -> stddef.h, stdint.h, string.h
 - `fuzz/fuzz_identity.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_image_decode.c` -> stddef.h, stdint.h
 - `fuzz/fuzz_import_map.c` -> stdint.h, stdio.h, stdlib.h, string.h
@@ -77,6 +79,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `include/css_index.h` -> stddef.h, stdint.h
 - `include/css_length.h` -> stddef.h
 - `include/css_mq.h` -> stddef.h
+- `include/css_nest.h` -> stddef.h
 - `include/css_select.h` -> stddef.h, string.h
 - `include/css_vars.h` -> stddef.h
 - `include/data_url.h` -> stddef.h, stdint.h
@@ -177,6 +180,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/css_length.c` -> math.h, string.h
 - `src/css_mask.c` -> ctype.h, string.h
 - `src/css_mq.c` -> string.h
+- `src/css_nest.c` -> stdlib.h, string.h
 - `src/css_select.c` -> lexbor/html/html.h, stddef.h, stdlib.h, string.h
 - `src/css_text.c` -> stdlib.h, string.h
 - `src/css_values.c` -> ctype.h, string.h
@@ -293,6 +297,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_css_length.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_css_mask.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_css_mq.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
+- `tests/test_css_nest.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdlib.h, string.h
 - `tests/test_css_text.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h
 - `tests/test_css_values.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h
 - `tests/test_css_vars.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h

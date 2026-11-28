@@ -1,54 +1,54 @@
 # src: tab
 
-*Community 0 | 72 files | cohesion 0.72*
+*Community 1 | 63 files | cohesion 0.71*
 
 ## Definition
 
-This community groups 72 file(s) rooted at `src` with dominant language c (cohesion 0.72). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `CI_COND_MAX`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`, `CI_MAX_PER_SHEET`, `CI_URL_MAX`, `CSS_PAGE`. Core file: `tests/test_js_dom.c` (280 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
+This community groups 63 file(s) rooted at `src` with dominant language c (cohesion 0.71). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`. Core file: `tests/test_js_dom.c` (280 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
 
 ## Files
 
-### `src` (28 files)
+### `src` (25 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/anchor.c` | c | utility | 11 | yes |
-| `src/css_import.c` | c | utility | 17 | yes |
+| `src/css_import.c` | c | utility | 18 | yes |
 | `src/dom.c` | c | utility | 78 | no |
+| `src/freebug.c` | c | utility | 9 | no |
 | `src/html_parse.c` | c | utility | 29 | no |
-| `src/js_custom_elements.c` | c | utility | 1 | no |
 
-### `include` (19 files)
+### `include` (15 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/anchor.h` | h | utility | 9 | no |
-| `include/css_import.h` | h | utility | 12 | no |
+| `include/css_import.h` | h | utility | 16 | no |
 | `include/dom.h` | h | utility | 33 | no |
-| `include/html_parse.h` | h | utility | 24 | no |
-| `include/js_dom.h` | h | utility | 23 | no |
+| `include/freebug.h` | h | utility | 18 | no |
+| `include/html_parse.h` | h | utility | 25 | no |
 
-### `tests` (17 files)
+### `tests` (14 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_anchor.c` | c | testing | 16 | yes |
-| `tests/test_css_import.c` | c | testing | 20 | yes |
+| `tests/test_css_import.c` | c | testing | 21 | yes |
 | `tests/test_dom.c` | c | testing | 45 | no |
-| `tests/test_html_parse.c` | c | testing | 24 | no |
-| `tests/test_js_dom.c` | c | testing | 280 | no |
+| `tests/test_freebug.c` | c | testing | 13 | no |
+| `tests/test_html_parse.c` | c | testing | 25 | no |
 
-### `fuzz` (8 files)
+### `fuzz` (9 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_anchor.c` | c | utility | 3 | yes |
 | `fuzz/fuzz_css_import.c` | c | utility | 4 | yes |
 | `fuzz/fuzz_dom.c` | c | utility | 2 | no |
+| `fuzz/fuzz_freebug.c` | c | utility | 1 | no |
 | `fuzz/fuzz_html_parse.c` | c | utility | 0 | no |
-| `fuzz/fuzz_js_dom.c` | c | utility | 3 | no |
 
-*... and 52 more files in this community.*
+*... and 43 more files in this community.*
 
 
 ## Key Symbols
@@ -62,6 +62,7 @@ This community groups 72 file(s) rooted at `src` with dominant language c (cohes
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_css_import.c:50`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `ensure_built` (function, `fuzz/fuzz_dom.c:41`) `static void ensure_built(void)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_dom.c:48`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_freebug.c:37`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `fz_dom_parent` (function, `fuzz/fuzz_js_dom.c:34`) `static dom_node_id fz_dom_parent(void *ctx, dom_node_id n)`
 - `FUZZ_JSDOM_MAX_NODES` (macro, `fuzz/fuzz_js_dom.c:39`) `#define FUZZ_JSDOM_MAX_NODES`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_js_dom.c:41`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -82,39 +83,38 @@ This community groups 72 file(s) rooted at `src` with dominant language c (cohes
 - `anc_target_top` (function, `include/anchor.h:57`) `int anc_target_top(const jg_table *g, const dom_node_id *h, size_t n, size_t nsu` - The document offset of the target from a FINISHED geometry table (jg_finish): the smallest y among t
 - `anc_target_box` (function, `include/anchor.h:63`) `int anc_target_box(const jg_table *g, const dom_node_id *h, size_t n, size_t nsu` - As anc_target_top, plus the target's bottom: the largest y + h among the subtree's rects (= *top whe
 - `anc_scroll_for` (function, `include/anchor.h:68`) `double anc_scroll_for(double top, double max_scroll);` - The scroll offset that puts top at the top of the viewport, clamped to * [0, max_scroll]. Non-finite
-- `FREEDOM_CSS_IMPORT_H` (macro, `include/css_import.h:2`) `#define FREEDOM_CSS_IMPORT_H`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 163
+- Internal resolved imports (EXTRACTED): 156
 - Cross-boundary resolved imports (EXTRACTED): 64
 
 ## Connections
 
-- [EXTRACTED] depends_on community 4 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 7 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
-- [EXTRACTED] depends_on community 1 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/anchor.h.
-- [EXTRACTED] depends_on community 5 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/freedom_view.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 3 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 4 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
+- [EXTRACTED] depends_on community 0 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/anchor.h.
+- [EXTRACTED] depends_on community 5 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/freedom_view.c imports include/html_parse.h.
 
 ## Risks
 
 - [cycle] `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 - [layer strict] `gui/browser_ui.c` (presentation) -> `include/web_storage.h` (data_access)
-- [layer strict] `tests/test_renderer.c` (testing) -> `include/renderer.h` (presentation)
 - [dataflow UNCHECKED_ALLOC] `fuzz/fuzz_css_import.c:37` `fz_resolve` `o`: Result of allocator stored in `o` is never checked against NULL.
 
 ## Open Questions
 
-- Why do 58 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
+- Why do 53 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
 - Can the cycle `include/js_dom.h` -> `include/js_location.h` be broken with an interface?
 - What would break if the most connected file in src: tab changed?
-- Should src: tab be split, given cohesion 0.72?
+- Should src: tab be split, given cohesion 0.71?
 
 ## Sources
 
 - `fuzz/fuzz_anchor.c`
 - `fuzz/fuzz_css_import.c`
 - `fuzz/fuzz_dom.c`
+- `fuzz/fuzz_freebug.c`
 - `fuzz/fuzz_html_parse.c`
 - `fuzz/fuzz_js_dom.c`
 - `fuzz/fuzz_js_geom.c`
@@ -123,6 +123,7 @@ This community groups 72 file(s) rooted at `src` with dominant language c (cohes
 - `include/anchor.h`
 - `include/css_import.h`
 - `include/dom.h`
+- `include/freebug.h`
 - `include/html_parse.h`
 - `include/js_dom.h`
 - `include/js_env.h`
@@ -130,6 +131,4 @@ This community groups 72 file(s) rooted at `src` with dominant language c (cohes
 - `include/js_intl.h`
 - `include/js_location.h`
 - `include/js_native.h`
-- `include/js_sandbox.h`
-- `include/js_trusted.h`
-- *... and 52 more*
+- *... and 43 more*

@@ -876,6 +876,25 @@ static void test_build_ua_mono_and_italic_tags(void **state) {
     hp_document_free(doc);
 }
 
+/* A newline that ENDS a text node is still a forced break: in
+ * `<pre>A1\n<span>B2</span>` the span starts the next line (python.org's
+ * highlighted code: every `...` prompt is a span right after a newline). */
+static void test_build_pre_trailing_newline_breaks(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><pre>A1\n<span>B2</span> b\nC3 <b>D4</b>\n</pre><p>after</p></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, "", 0, 0, &v), PV_OK);
+    const pv_run *b2 = find_text(v, "B2"), *d4 = find_text(v, "D4"), *after = find_text(v, "after");
+    assert_non_null(b2); assert_non_null(d4); assert_non_null(after);
+    assert_true(b2->block_break);
+    assert_int_equal(b2->br_line & PV_BR_CONT, PV_BR_CONT);
+    assert_false(d4->block_break);                      /* mid-line inline stays */
+    assert_true(after->block_break);
+    assert_int_equal(after->br_line & PV_BR_CONT, 0);   /* a new block, not a pre line */
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 /* The source newlines of a <pre> are forced line breaks INSIDE one block: the first line
  * opens the block (its margins), the rest only start a new line (PV_BR_CONT), or the
  * <pre>'s 1em margins were laid out again between every two lines. */
@@ -2114,6 +2133,101 @@ static void test_build_cont_item_identity(void **state) {
     assert_int_not_equal(s->cont_item, l->cont_item); /* next child = next item */
     assert_int_equal(p->cont_item, -1);              /* outside any container */
 
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* display:contents (Display 3 2.5): the element generates NO box; its children are
+ * items of the grandparent flex container (Apple's .globalnav-menu, MDN). It is
+ * still in the inheritance chain, so its color reaches its descendants. */
+static void test_build_display_contents(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<body><div style='display:flex'><a href='https://e.example/s'>Store</a>"
+        "<div style='display:contents;color:#ff0000;background:#00ff00;padding:9px'>"
+        "<a href='https://e.example/m'>Mac</a><a href='https://e.example/i'>iPad</a>"
+        "</div></div></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const pv_run *st = find_text(v, "Store");
+    const pv_run *mac = find_text(v, "Mac");
+    const pv_run *ipad = find_text(v, "iPad");
+    assert_non_null(st); assert_non_null(mac); assert_non_null(ipad);
+    assert_true(st->cont_id >= 0);
+    assert_int_equal(mac->cont_id, st->cont_id);
+    assert_int_equal(ipad->cont_id, st->cont_id);
+    assert_int_not_equal(mac->cont_item, st->cont_item);
+    assert_int_not_equal(ipad->cont_item, mac->cont_item);
+    for (size_t i = 0; i < pv_box_count(v); ++i)
+        assert_int_not_equal(pv_box_at(v, i)->bg_rgb, 0x00ff00);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* display:inherit takes the parent's computed display (Cascade 5 7.3.2). Apple's
+ * global nav: ul{flex} > li.menu{contents} > div{display:inherit} >
+ * div{display:inherit} > items -- all transparent, so the items are flex items. */
+static void test_build_display_inherit_contents(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<body><ul style='display:flex'><li><a href='https://e.example/'>Apple</a></li>"
+        "<li style='display:contents'><div style='display:inherit'><div style='display:inherit'>"
+        "<div><a href='https://e.example/s'>Store</a></div>"
+        "<div><a href='https://e.example/m'>Mac</a></div>"
+        "</div></div></li></ul></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const pv_run *ap = find_sub(v, "Apple");
+    const pv_run *st = find_sub(v, "Store");
+    const pv_run *mac = find_sub(v, "Mac");
+    assert_non_null(ap); assert_non_null(st); assert_non_null(mac);
+    assert_true(ap->cont_id >= 0);
+    assert_int_equal(st->cont_id, ap->cont_id);
+    assert_int_equal(mac->cont_id, ap->cont_id);
+    assert_int_not_equal(st->cont_item, mac->cont_item);
+    assert_int_not_equal(st->cont_item, ap->cont_item);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* font-family is ONE property: the nearest element that declares it decides the
+ * generic bucket, the @font-face and the name list together. python.org:
+ * body{font-family:WebFace} pre{font-family:Consolas,monospace} -- the pre has
+ * no face of its own, and taking body's face for the hole painted the code in
+ * the body's sans webfont. */
+static void test_build_font_family_one_property(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<html><head><style>"
+        "@font-face{font-family:'W';src:url(w.woff);}"
+        "body{font-family:'W',sans-serif;} pre{font-family:Consolas,monospace;}"
+        "</style></head><body><p>prose</p><pre>code</pre></body></html>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const pv_run *p = find_text(v, "prose");
+    const pv_run *c = find_text(v, "code");
+    assert_non_null(p); assert_non_null(c);
+    assert_int_equal(p->fontface, wf_name_hash("W", 1));
+    assert_int_equal(c->fontface, 0);
+    assert_int_equal(c->font_family, CSS_FF_MONO);
+    assert_non_null(c->font_list);
+    assert_true(strncmp(c->font_list, "consolas", 8) == 0);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* HTML Rendering 15.3.1: `dialog:not([open]){display:none}` is a UA rule (MDN's
+ * search modal painted "Exit search" over its header). An author display wins. */
+static void test_build_closed_dialog_hidden(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><p>before</p><dialog><p>closed</p></dialog>"
+                             "<dialog open><p>opened</p></dialog>"
+                             "<dialog style='display:block'><p>forced</p></dialog></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, "", 0, 0, &v), PV_OK);
+    assert_non_null(find_text(v, "before"));
+    assert_null(find_text(v, "closed"));
+    assert_non_null(find_text(v, "opened"));
     pv_free(v);
     hp_document_free(doc);
 }
@@ -6132,6 +6246,7 @@ int main(void) {
         cmocka_unit_test(test_build_ua_mono_and_italic_tags),
         cmocka_unit_test(test_build_generic_mono_default_size),
         cmocka_unit_test(test_build_pre_lines_are_one_block),
+        cmocka_unit_test(test_build_pre_trailing_newline_breaks),
         cmocka_unit_test(test_build_svg_fill_current_color_takes_text_color),
         cmocka_unit_test(test_build_svg_fills_narrow_ancestor),
         cmocka_unit_test(test_build_svg_fills_border_box_ancestor),
@@ -6181,6 +6296,9 @@ int main(void) {
         cmocka_unit_test(test_build_interblock_whitespace_not_emitted),
         cmocka_unit_test(test_build_inline_whitespace_kept),
         cmocka_unit_test(test_build_cont_item_identity),
+        cmocka_unit_test(test_build_display_contents),
+        cmocka_unit_test(test_build_closed_dialog_hidden),
+        cmocka_unit_test(test_build_display_inherit_contents),
         cmocka_unit_test(test_build_table_cells_distinct_items),
         cmocka_unit_test(test_build_table_colspan_rowspan),
         cmocka_unit_test(test_build_table_rich_cell_is_grid_item),
@@ -6188,6 +6306,7 @@ int main(void) {
         cmocka_unit_test(test_build_grid_container),
         cmocka_unit_test(test_build_grid_autofill_marker),
         cmocka_unit_test(test_build_fontface_hash),
+        cmocka_unit_test(test_build_font_family_one_property),
         cmocka_unit_test(test_build_font_list_inherits),
         cmocka_unit_test(test_build_long_class_attribute_keeps_classes),
         cmocka_unit_test(test_root_insets),

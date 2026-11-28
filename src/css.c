@@ -2295,7 +2295,7 @@ static int expand_grid_template(const char *val, css_decl *dst, int cap,
     }
 
     int n = 0;
-    if (cols[0] != '\0' && cap - n >= 1 + CSS_GRID_TRACKS_MAX)
+    if (cols[0] != '\0' && cap - n >= 1 + 2 * CSS_GRID_TRACKS_MAX)
         n += expand_grid_template_cols(cols, dst + n, cap - n);
     if (rows[0] != '\0' && cap - n >= 1 + CSS_GRID_TRACKS_MAX)
         n += cb_expand_grid_template_rows(rows, dst + n, cap - n);
@@ -6384,6 +6384,10 @@ static void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *w
             case P_GRID_TRACK3: case P_GRID_TRACK4: case P_GRID_TRACK5:
             case P_GRID_TRACK6: case P_GRID_TRACK7:
                 o->grid_col_w[d->prop - P_GRID_TRACK0] = d->ival; break;
+            case P_GRID_TMIN0: case P_GRID_TMIN1: case P_GRID_TMIN2:
+            case P_GRID_TMIN3: case P_GRID_TMIN4: case P_GRID_TMIN5:
+            case P_GRID_TMIN6: case P_GRID_TMIN7:
+                o->grid_col_min[d->prop - P_GRID_TMIN0] = d->ival; break;
             case P_GRID_RTRACK0: case P_GRID_RTRACK1: case P_GRID_RTRACK2:
             case P_GRID_RTRACK3: case P_GRID_RTRACK4: case P_GRID_RTRACK5:
             case P_GRID_RTRACK6: case P_GRID_RTRACK7:
@@ -6979,6 +6983,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         .bold = -1, .italic = -1, .display = CSS_DISP_UNSET,
         .gap = -1, .justify = CSS_JUSTIFY_UNSET, .grid_cols = 0,
         .grid_col_w = { 0 },
+        .grid_col_min = { 0 },
         .grid_areas = { 0 }, .grid_area_name = 0u,
         .margin_top = CSS_LEN_UNSET, .margin_right = CSS_LEN_UNSET,
         .margin_bottom = CSS_LEN_UNSET, .margin_left = CSS_LEN_UNSET,

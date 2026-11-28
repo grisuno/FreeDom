@@ -1,6 +1,36 @@
 # API (page 9 of 14)
 Previous: [API_p8.md](API_p8.md)
 
+## src/fb_cmdline.c
+Depends on: `include/fb_cmdline.h`, `include/fb_panes.h`, `include/freebug.h`
+- `dup_n` (function) `src/fb_cmdline.c:10` `static char *dup_n(const char *s, size_t n)`
+- `fbc_history_init` (function) `src/fb_cmdline.c:19` `void fbc_history_init(fbc_history *h)`
+- `fbc_history_free` (function) `src/fb_cmdline.c:23` `void fbc_history_free(fbc_history *h)`
+- `fbc_history_push` (function) `src/fb_cmdline.c:32` `int fbc_history_push(fbc_history *h, const char *text, size_t len)`
+- `fbc_history_prev` (function) `src/fb_cmdline.c:53` `const char *fbc_history_prev(fbc_history *h, const char *cur, size_t curlen)`
+- `fbc_history_next` (function) `src/fb_cmdline.c:63` `const char *fbc_history_next(fbc_history *h)`
+- `path_char` (function) `src/fb_cmdline.c:70` `static int path_char(char c)`
+- `fbc_complete_split` (function) `src/fb_cmdline.c:74` `long fbc_complete_split(const char *text, size_t n, char *base, size_t cap, size_t *prefix_off)`
+- `fbc_names_expr` (function) `src/fb_cmdline.c:95` `size_t fbc_names_expr(const char *base, char *out, size_t cap)`
+- `fbc_complete_pick` (function) `src/fb_cmdline.c:118` `size_t fbc_complete_pick(const char *names, const char *prefix, size_t plen,
+                    ...`
+- `fbc_filter_passes` (function) `src/fb_cmdline.c:159` `int fbc_filter_passes(int filter, int level)`
+- `fbc_filter_next` (function) `src/fb_cmdline.c:168` `int fbc_filter_next(int filter)`
+- `fbc_filter_label` (function) `src/fb_cmdline.c:173` `const char *fbc_filter_label(int filter)`
+
+## src/fb_panes.c
+Depends on: `include/fb_panes.h`
+- `tab_ok` (function) `src/fb_panes.c:110` `static int tab_ok(int tab)`
+- `fbp_tab_label` (function) `src/fb_panes.c:112` `const char *fbp_tab_label(int tab)`
+- `ieq` (function) `src/fb_panes.c:114` `static int ieq(const char *a, const char *b)`
+- `fbp_tab_from_name` (function) `src/fb_panes.c:123` `int fbp_tab_from_name(const char *name)`
+- `fbp_tab_wrap` (function) `src/fb_panes.c:130` `int fbp_tab_wrap(int tab, int dir)`
+- `fbp_tab_span` (function) `src/fb_panes.c:136` `void fbp_tab_span(int tab, double cell_w, double pad_cells, double *x, double *w)`
+- `fbp_tab_at` (function) `src/fb_panes.c:145` `int fbp_tab_at(double px, double cell_w, double pad_cells)`
+- `fbp_is_pane` (function) `src/fb_panes.c:155` `int fbp_is_pane(int tab)`
+- `fbp_js_quote` (function) `src/fb_panes.c:157` `size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap)`
+- `fbp_expr` (function) `src/fb_panes.c:186` `size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap)`
+
 ## src/find_text.c
 Depends on: `include/find_text.h`
 - `ft_fold` (function) `src/find_text.c:13` `uint32_t ft_fold(uint32_t cp)`
@@ -29,47 +59,51 @@ Depends on: `include/flex_layout.h`
 - `fx_autofill_count` (function) `src/flex_layout.c:141` `size_t fx_autofill_count(double avail, double gap, double minw)`
 - `fx_grid_columns_weighted` (function) `src/flex_layout.c:151` `fx_status fx_grid_columns_weighted(double avail, size_t ncols, double gap,
                       ...`
-- `fx_grid_place_span` (function) `src/flex_layout.c:185` `fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span,
-                      ...`
-- `fx_grid_area_hash` (function) `src/flex_layout.c:327` `unsigned fx_grid_area_hash(const char *name)`
-- `area_token_is_null_cell` (function) `src/flex_layout.c:351` `static int area_token_is_null_cell(const char *tok, size_t len)` -- 0 is reserved for "no name" (the null cell token), so a name that hashes to * it is nudged; the alternative is a...
-- `fx_grid_areas_parse` (function) `src/flex_layout.c:357` `fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out)`
-- `fx_grid_area_rect` (function) `src/flex_layout.c:432` `fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name,
-                            int ...`
-- `float_pack_impl` (function) `src/flex_layout.c:474` `static fx_status float_pack_impl(const double *width, const int *side, size_t n,
-                ...` -- Shared packer: wrap == 0 is the single-row v1 contract (overflow clamps in place); wrap != 0 starts a new row...
-- `fx_float_insets` (function) `src/flex_layout.c:514` `fx_status fx_float_insets(const fx_float_rect *r, size_t n, double y, double h,
-                 ...`
-- `fx_float_pack` (function) `src/flex_layout.c:554` `fx_status fx_float_pack(const double *width, const int *side, size_t n,
-                        d...`
-- `fx_float_pack_wrap` (function) `src/flex_layout.c:559` `fx_status fx_float_pack_wrap(const double *width, const int *side, size_t n,
-                    ...`
-- `fx_grid_cell` (function) `src/flex_layout.c:601` `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col)`
-- `fx_auto_margins` (function) `src/flex_layout.c:613` `fx_status fx_auto_margins(fx_result *res, size_t n, const unsigned char *auto_l,
-                ...` -- } void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col) { if (row == NULL || col == NULL) return...
-- `fx_auto_min_size` (function) `src/flex_layout.c:636` `double fx_auto_min_size(double min_content, double basis, double author_min,
-                    ...`
-- `fx_multicol_used` (function) `src/flex_layout.c:653` `fx_status fx_multicol_used(double avail_w, int column_count, double column_width,
-               ...`
-- `fx_multicol_balance` (function) `src/flex_layout.c:690` `fx_status fx_multicol_balance(const double *heights, size_t n, int ncol,
+- `fx_grid_columns_minmax` (function) `src/flex_layout.c:185` `fx_status fx_grid_columns_minmax(double avail, size_t ncols, double gap,
                         ...`
-- `fx_justify_name` (function) `src/flex_layout.c:721` `const char *fx_justify_name(fx_justify j)`
-- `fx_column_place` (function) `src/flex_layout.c:733` `fx_status fx_column_place(const double *h, const double *grow, size_t n, double gap,
+- `fx_grid_place_span` (function) `src/flex_layout.c:255` `fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span,
+                      ...`
+- `fx_grid_area_hash` (function) `src/flex_layout.c:397` `unsigned fx_grid_area_hash(const char *name)`
+- `area_token_is_null_cell` (function) `src/flex_layout.c:421` `static int area_token_is_null_cell(const char *tok, size_t len)` -- 0 is reserved for "no name" (the null cell token), so a name that hashes to * it is nudged; the alternative is a...
+- `fx_grid_areas_parse` (function) `src/flex_layout.c:427` `fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out)`
+- `fx_grid_area_rect` (function) `src/flex_layout.c:502` `fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name,
+                            int ...`
+- `float_pack_impl` (function) `src/flex_layout.c:544` `static fx_status float_pack_impl(const double *width, const int *side, size_t n,
+                ...` -- Shared packer: wrap == 0 is the single-row v1 contract (overflow clamps in place); wrap != 0 starts a new row...
+- `fx_float_insets` (function) `src/flex_layout.c:589` `fx_status fx_float_insets(const fx_float_rect *r, size_t n, double y, double h,
+                 ...`
+- `fx_float_pack` (function) `src/flex_layout.c:629` `fx_status fx_float_pack(const double *width, const int *side, size_t n,
+                        d...`
+- `fx_float_pack_wrap` (function) `src/flex_layout.c:634` `fx_status fx_float_pack_wrap(const double *width, const int *side, size_t n,
+                    ...`
+- `fx_float_pack_mq` (function) `src/flex_layout.c:651` `fx_status fx_float_pack_mq(const double *width, const int *side,
+                           const...`
+- `fx_grid_cell` (function) `src/flex_layout.c:683` `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col)`
+- `fx_auto_margins` (function) `src/flex_layout.c:695` `fx_status fx_auto_margins(fx_result *res, size_t n, const unsigned char *auto_l,
+                ...` -- } void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col) { if (row == NULL || col == NULL) return...
+- `fx_auto_min_size` (function) `src/flex_layout.c:718` `double fx_auto_min_size(double min_content, double basis, double author_min,
+                    ...`
+- `fx_multicol_used` (function) `src/flex_layout.c:735` `fx_status fx_multicol_used(double avail_w, int column_count, double column_width,
+               ...`
+- `fx_multicol_balance` (function) `src/flex_layout.c:772` `fx_status fx_multicol_balance(const double *heights, size_t n, int ncol,
+                        ...`
+- `fx_justify_name` (function) `src/flex_layout.c:803` `const char *fx_justify_name(fx_justify j)`
+- `fx_column_place` (function) `src/flex_layout.c:815` `fx_status fx_column_place(const double *h, const double *grow, size_t n, double gap,
             ...`
-- `fx_column_place_m` (function) `src/flex_layout.c:740` `fx_status fx_column_place_m(const double *h, const double *grow, const int *mauto,
+- `fx_column_place_m` (function) `src/flex_layout.c:822` `fx_status fx_column_place_m(const double *h, const double *grow, const int *mauto,
               ...`
-- `fx_cross_offset` (function) `src/flex_layout.c:801` `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r)`
-- `gl_ws` (function) `src/flex_layout.c:813` `static int gl_ws(char c)` -- } double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r) { double room = avail - w; if...
-- `gl_lower` (function) `src/flex_layout.c:817` `static int gl_lower(char c)`
-- `gl_kw` (function) `src/flex_layout.c:820` `static int gl_kw(const char *p, const char *end, const char *kw)` -- if (mauto_r) return 0.0; if (align == 1) return room / 2.0; if (align == 2) return room; return 0.0; } /* ASCII...
-- `gl_int` (function) `src/flex_layout.c:830` `static int gl_int(const char *p, const char *end, long cap, long *out)` -- A CSS <integer> (optional sign, digits only) filling exactly [p, end).
-- `gl_side_range` (function) `src/flex_layout.c:845` `static int gl_side_range(const char *p, const char *end, int *out)` -- int neg = 0; if (p < end && (*p == '+' || *p == '-')) { neg = (*p == '-'); ++p; } if (p >= end) return 0; long v =...
-- `fx_grid_line_side` (function) `src/flex_layout.c:868` `int fx_grid_line_side(const char *s, int *out)`
-- `fx_grid_line_parse` (function) `src/flex_layout.c:876` `int fx_grid_line_parse(const char *v, int *start, int *end)`
-- `gl_is_span` (function) `src/flex_layout.c:893` `static int gl_is_span(int v)`
-- `gl_is_line` (function) `src/flex_layout.c:894` `static int gl_is_line(int v)`
-- `fx_grid_line_resolve` (function) `src/flex_layout.c:896` `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span)`
-- `fx_col_free_split` (function) `src/flex_layout.c:938` `fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, size_t n,
+- `fx_cross_offset` (function) `src/flex_layout.c:883` `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r)`
+- `gl_ws` (function) `src/flex_layout.c:895` `static int gl_ws(char c)` -- } double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r) { double room = avail - w; if...
+- `gl_lower` (function) `src/flex_layout.c:899` `static int gl_lower(char c)`
+- `gl_kw` (function) `src/flex_layout.c:902` `static int gl_kw(const char *p, const char *end, const char *kw)` -- if (mauto_r) return 0.0; if (align == 1) return room / 2.0; if (align == 2) return room; return 0.0; } /* ASCII...
+- `gl_int` (function) `src/flex_layout.c:912` `static int gl_int(const char *p, const char *end, long cap, long *out)` -- A CSS <integer> (optional sign, digits only) filling exactly [p, end).
+- `gl_side_range` (function) `src/flex_layout.c:927` `static int gl_side_range(const char *p, const char *end, int *out)` -- int neg = 0; if (p < end && (*p == '+' || *p == '-')) { neg = (*p == '-'); ++p; } if (p >= end) return 0; long v =...
+- `fx_grid_line_side` (function) `src/flex_layout.c:950` `int fx_grid_line_side(const char *s, int *out)`
+- `fx_grid_line_parse` (function) `src/flex_layout.c:958` `int fx_grid_line_parse(const char *v, int *start, int *end)`
+- `gl_is_span` (function) `src/flex_layout.c:975` `static int gl_is_span(int v)`
+- `gl_is_line` (function) `src/flex_layout.c:976` `static int gl_is_line(int v)`
+- `fx_grid_line_resolve` (function) `src/flex_layout.c:978` `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span)`
+- `fx_col_free_split` (function) `src/flex_layout.c:1020` `fx_status fx_col_free_split(double free_px, const int *grow, const int *mauto, size_t n,
         ...`
 
 ## src/form.c
@@ -280,22 +314,22 @@ Depends on: `include/dom.h`, `include/html_parse.h`, `include/util.h`
 - `lxb_dom_element_has_attribute` (function) `src/html_parse.c:230` `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
 - `hp_free_scripts` (function) `src/html_parse.c:238` `void hp_free_scripts(hp_script *scripts, size_t count)`
 - `attr_has_token_ci` (function) `src/html_parse.c:251` `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)` -- Whitespace-separated token test over a length-delimited attribute value, ASCII case-insensitive: rel="preload...
-- `link_is_active_stylesheet` (function) `src/html_parse.c:272` `static int link_is_active_stylesheet(lxb_dom_element_t *el,
-                                     ...` -- An applicable stylesheet <link>: rel token "stylesheet" and not "alternate"; a non-empty href; media absent/empty or...
-- `hp_extract_stylesheet_hrefs` (function) `src/html_parse.c:294` `char **hp_extract_stylesheet_hrefs(const hp_document *doc, size_t *out_count)`
-- `hp_free_stylesheet_hrefs` (function) `src/html_parse.c:328` `void hp_free_stylesheet_hrefs(char **hrefs, size_t count)`
-- `strip_event_handlers` (function) `src/html_parse.c:334` `static void strip_event_handlers(lxb_html_document_t *document)`
-- `hp_config_default` (function) `src/html_parse.c:357` `hp_config hp_config_default(void)`
-- `hp_validate_input` (function) `src/html_parse.c:365` `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
-- `hp_parse` (function) `src/html_parse.c:375` `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
-- `hp_element_count` (function) `src/html_parse.c:409` `size_t hp_element_count(const hp_document *doc)`
-- `hp_script_count` (function) `src/html_parse.c:419` `size_t hp_script_count(const hp_document *doc)`
-- `hp_event_handler_count` (function) `src/html_parse.c:429` `size_t hp_event_handler_count(const hp_document *doc)`
-- `hp_extract_text` (function) `src/html_parse.c:445` `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
-- `hp_get_title` (function) `src/html_parse.c:464` `char *hp_get_title(const hp_document *doc, size_t *out_len)`
-- `hp_free` (function) `src/html_parse.c:479` `void hp_free(char *buf)`
-- `hp_document_free` (function) `src/html_parse.c:483` `void hp_document_free(hp_document *doc)`
-- `hp_document_root` (function) `src/html_parse.c:489` `const void *hp_document_root(const hp_document *doc)`
+- `link_is_stylesheet` (function) `src/html_parse.c:272` `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
+     ...` -- A stylesheet <link>: rel token "stylesheet" and not "alternate"; a non-empty href.
+- `hp_extract_stylesheets` (function) `src/html_parse.c:291` `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
+- `hp_free_stylesheets` (function) `src/html_parse.c:320` `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
+- `strip_event_handlers` (function) `src/html_parse.c:326` `static void strip_event_handlers(lxb_html_document_t *document)`
+- `hp_config_default` (function) `src/html_parse.c:349` `hp_config hp_config_default(void)`
+- `hp_validate_input` (function) `src/html_parse.c:357` `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
+- `hp_parse` (function) `src/html_parse.c:367` `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
+- `hp_element_count` (function) `src/html_parse.c:401` `size_t hp_element_count(const hp_document *doc)`
+- `hp_script_count` (function) `src/html_parse.c:411` `size_t hp_script_count(const hp_document *doc)`
+- `hp_event_handler_count` (function) `src/html_parse.c:421` `size_t hp_event_handler_count(const hp_document *doc)`
+- `hp_extract_text` (function) `src/html_parse.c:437` `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
+- `hp_get_title` (function) `src/html_parse.c:456` `char *hp_get_title(const hp_document *doc, size_t *out_len)`
+- `hp_free` (function) `src/html_parse.c:471` `void hp_free(char *buf)`
+- `hp_document_free` (function) `src/html_parse.c:475` `void hp_document_free(hp_document *doc)`
+- `hp_document_root` (function) `src/html_parse.c:481` `const void *hp_document_root(const hp_document *doc)`
 
 ## src/http_cache.c
 Depends on: `include/disk_store.h`, `include/http_cache.h`, `include/pq_seal.h`

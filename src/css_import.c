@@ -217,6 +217,31 @@ int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t cc
     return 0;
 }
 
+int ci_link_media(const char *m, size_t len, char *out, size_t cap) {
+    if (out == NULL || cap == 0) return CI_LM_SKIP;
+    out[0] = '\0';
+    if (m == NULL) return CI_LM_ALL;
+    size_t a = 0, b = len;
+    while (a < b && (m[a] == ' ' || m[a] == '\t' || m[a] == '\n' || m[a] == '\r' || m[a] == '\f')) ++a;
+    while (b > a && (m[b - 1] == ' ' || m[b - 1] == '\t' || m[b - 1] == '\n' ||
+                     m[b - 1] == '\r' || m[b - 1] == '\f')) --b;
+    size_t n = b - a;
+    if (n == 0) return CI_LM_ALL;
+    for (size_t i = a; i < b; ++i) {
+        unsigned char c = (unsigned char)m[i];
+        if (c < 0x20 || c == 0x7f || c == '{' || c == '}' || c == ';' || c == '\\' ||
+            c == '"' || c == '\'' || c == '@') return CI_LM_SKIP;
+        if (c == '/' && i + 1 < b && m[i + 1] == '*') return CI_LM_SKIP;
+        if (c == '*' && i + 1 < b && m[i + 1] == '/') return CI_LM_SKIP;
+    }
+    if (n >= cap || n >= CI_COND_MAX) return CI_LM_SKIP;
+    if (n == 3 && (m[a] | 0x20) == 'a' && (m[a + 1] | 0x20) == 'l' && (m[a + 2] | 0x20) == 'l')
+        return CI_LM_ALL;
+    memcpy(out, m + a, n);
+    out[n] = '\0';
+    return CI_LM_WRAP;
+}
+
 int ci_balanced(const char *css, size_t len) {
     if (css == NULL) return 0;
     long depth = 0;

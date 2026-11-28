@@ -1,0 +1,11 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>grid minmax</title><style>
+body{margin:0;font:16px sans-serif}
+.l{display:grid;grid-template-columns:[full-start sidebar-start] minmax(240px,1fr) [sidebar-end] 48px [content-start] minmax(0,832px) [full-end content-end] minmax(0,1fr);padding:0 16px}
+.l > *{background:#def;min-height:40px}
+.c{display:grid;grid-template-columns:repeat(3,minmax(200px,1fr));gap:10px;margin-top:20px}
+.c > *{background:#fed;min-height:30px}
+</style></head><body>
+<div class="l"><nav id="side">sidebar</nav><span id="gap"></span><main id="main">content</main><aside id="tail"></aside></div>
+<div class="c"><div id="c1">one</div><div id="c2">two</div><div id="c3">three</div></div>
+</body></html>

@@ -3,6 +3,25 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `profile_status` | enum | `include/profile.h:35` | `` |
+| `FREEDOM_PSL_DATA_H` | macro | `include/psl_data.h:2` | `#define FREEDOM_PSL_DATA_H` |
+| `psl_exceptions` | variable | `include/psl_data.h:25` | `extern const char *const psl_exceptions[];` |
+| `psl_exceptions_n` | variable | `include/psl_data.h:26` | `extern const size_t psl_exceptions_n;` |
+| `psl_rules` | variable | `include/psl_data.h:21` | `extern const char *const psl_rules[];` |
+| `psl_rules_n` | variable | `include/psl_data.h:22` | `extern const size_t psl_rules_n;` |
+| `psl_wildcards` | variable | `include/psl_data.h:23` | `extern const char *const psl_wildcards[];` |
+| `psl_wildcards_n` | variable | `include/psl_data.h:24` | `extern const size_t psl_wildcards_n;` |
+| `FREEDOM_RENDER_DOC_H` | macro | `include/render_doc.h:2` | `#define FREEDOM_RENDER_DOC_H` |
+| `IMG_FAIL_OK` | function | `include/render_doc.h:363` | `* IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);` |
+| `RD_IMAGE` | function | `include/render_doc.h:59` | `* RD_IMAGE (image src) and RD_INPUT (the owning form's action);` |
+| `decision` | function | `include/render_doc.h:357` | `* decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char...` |
+| `default` | function | `include/render_doc.h:153` | `* default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer...` |
+| `form` | function | `include/render_doc.h:63` | `* form (-1 = none);` |
+| `img_fail_reason` | enum | `include/render_doc.h:34` | `` |
+| `kind` | type_alias | `include/render_doc.h:64` | `typedef struct rd_block { rd_kind kind;` |
+| `list` | function | `include/render_doc.h:18` | `* inert display list (page_view) and the presentation orchestrator (the GUI and * the --headless writer). It decides...` |
+| `rd_at` | function | `include/render_doc.h:325` | `const rd_block *rd_at(const rd_doc *d, size_t i);` |
+| `rd_block` | struct | `include/render_doc.h:64` | `` |
 | `rd_block_heading_level` | function | `include/render_doc.h:354` | `int rd_block_heading_level(const rd_block *b);` |
 | `rd_block_tag` | function | `include/render_doc.h:347` | `const char *rd_block_tag(const rd_block *b);` |
 | `rd_box_at` | function | `include/render_doc.h:330` | `const pv_box_def *rd_box_at(const rd_doc *d, size_t i);` |
@@ -477,24 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `anc_percent_decode` | function | `src/anchor.c:15` | `size_t anc_percent_decode(const char *in, char *out, size_t cap)` |
 | `anc_resolve` | function | `src/anchor.c:63` | `anc_kind anc_resolve(const dom_index *idx, const char *fragment, dom_node_id *out)` |
 | `anc_scroll_for` | function | `src/anchor.c:142` | `double anc_scroll_for(double top, double max_scroll)` |
-| `anc_target_box` | function | `src/anchor.c:110` | `int anc_target_box(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub,               ...` |
-| `anc_target_top` | function | `src/anchor.c:134` | `int anc_target_top(const jg_table *g, const dom_node_id *h, size_t n, size_t nsub,               ...` |
-| `first_named_a` | function | `src/anchor.c:35` | `static dom_node_id first_named_a(const dom_index *idx, const char *name)` |
-| `hex_val` | function | `src/anchor.c:8` | `static int hex_val(int c)` |
-| `is_top` | function | `src/anchor.c:59` | `static int is_top(const char *s)` |
-| `next_preorder` | function | `src/anchor.c:81` | `static dom_node_id next_preorder(const dom_index *idx, dom_node_id cur, dom_node_id root,        ...` |
-| `potential_indicated` | function | `src/anchor.c:54` | `static dom_node_id potential_indicated(const dom_index *idx, const char *s)` |
-| `fp_accept_language` | function | `src/anti_fp.c:27` | `const char *fp_accept_language(void)` |
-| `fp_accept_language_header` | function | `src/anti_fp.c:31` | `const char *fp_accept_language_header(void)` |
-| `fp_app_code_name` | function | `src/anti_fp.c:61` | `const char *fp_app_code_name(void)` |
-| `fp_app_name` | function | `src/anti_fp.c:69` | `const char *fp_app_name(void)` |
-| `fp_app_version` | function | `src/anti_fp.c:57` | `const char *fp_app_version(void)` |
-| `fp_bucket_screen` | function | `src/anti_fp.c:99` | `void fp_bucket_screen(int w, int h, int *out_w, int *out_h)` |
-| `fp_build_id` | function | `src/anti_fp.c:81` | `const char *fp_build_id(void)` |
-| `fp_coarsen_time_ms` | function | `src/anti_fp.c:17` | `uint64_t fp_coarsen_time_ms(uint64_t raw_ms)` |
-| `fp_cookie_enabled` | function | `src/anti_fp.c:93` | `int fp_cookie_enabled(void)` |
-| `fp_device_memory_gb` | function | `src/anti_fp.c:51` | `int fp_device_memory_gb(void)` |
-| `fp_hardware_concurrency` | function | `src/anti_fp.c:47` | `int fp_hardware_concurrency(void)` |
-| `fp_max_touch_points` | function | `src/anti_fp.c:85` | `int fp_max_touch_points(void)` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

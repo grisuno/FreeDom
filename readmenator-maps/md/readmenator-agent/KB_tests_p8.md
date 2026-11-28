@@ -459,20 +459,20 @@ static void tes...`
   - `test_worker_args_malformed` (function, line 4096) `static void test_worker_args_malformed(void **state)`
   - `test_worker_args_null_safe` (function, line 4111) `static void test_worker_args_null_safe(void **state)`
   - `test_load_view_codec_full_roundtrip` (function, line 4127) `static void test_load_view_codec_full_roundtrip(void **state)`
-  - `node_of_text` (function, line 4279) `static dom_node_id node_of_text(const pv_view *v, const char *text)`
-  - `test_click_reports_default_prevented` (function, line 4287) `static void test_click_reports_default_prevented(void **state)`
-  - `test_anchor_query_resolves` (function, line 4313) `static void test_anchor_query_resolves(void **state)`
-  - `test_anchor_query_push_fires_hashchange` (function, line 4360) `static void test_anchor_query_push_fires_hashchange(void **state)`
-  - `test_js_hash_set_is_fragment_nav` (function, line 4398) `static void test_js_hash_set_is_fragment_nav(void **state)`
-  - `test_js_fragment_nav_variants` (function, line 4419) `static void test_js_fragment_nav_variants(void **state)`
-  - `test_js_hash_replace_keeps_length` (function, line 4490) `static void test_js_hash_replace_keeps_length(void **state)`
-  - `test_scroll_requests_travel` (function, line 4519) `static void test_scroll_requests_travel(void **state)`
-  - `test_scroll_request_hostile_values` (function, line 4580) `static void test_scroll_request_hostile_values(void **state)`
-  - `test_anchor_scroll_margin_padding` (function, line 4606) `static void test_anchor_scroll_margin_padding(void **state)`
-  - `fg_of_text` (function, line 4630) `static int fg_of_text(const pv_view *v, const char *text)`
-  - `test_anchor_target_pseudo` (function, line 4640) `static void test_anchor_target_pseudo(void **state)`
-  - `test_anchor_target_js` (function, line 4678) `static void test_anchor_target_js(void **state)`
-  - `main` (function, line 4700) `int main(int argc, char **argv)`
+  - `node_of_text` (function, line 4285) `static dom_node_id node_of_text(const pv_view *v, const char *text)`
+  - `test_click_reports_default_prevented` (function, line 4293) `static void test_click_reports_default_prevented(void **state)`
+  - `test_anchor_query_resolves` (function, line 4319) `static void test_anchor_query_resolves(void **state)`
+  - `test_anchor_query_push_fires_hashchange` (function, line 4366) `static void test_anchor_query_push_fires_hashchange(void **state)`
+  - `test_js_hash_set_is_fragment_nav` (function, line 4404) `static void test_js_hash_set_is_fragment_nav(void **state)`
+  - `test_js_fragment_nav_variants` (function, line 4425) `static void test_js_fragment_nav_variants(void **state)`
+  - `test_js_hash_replace_keeps_length` (function, line 4496) `static void test_js_hash_replace_keeps_length(void **state)`
+  - `test_scroll_requests_travel` (function, line 4525) `static void test_scroll_requests_travel(void **state)`
+  - `test_scroll_request_hostile_values` (function, line 4586) `static void test_scroll_request_hostile_values(void **state)`
+  - `test_anchor_scroll_margin_padding` (function, line 4612) `static void test_anchor_scroll_margin_padding(void **state)`
+  - `fg_of_text` (function, line 4636) `static int fg_of_text(const pv_view *v, const char *text)`
+  - `test_anchor_target_pseudo` (function, line 4646) `static void test_anchor_target_pseudo(void **state)`
+  - `test_anchor_target_js` (function, line 4684) `static void test_anchor_target_js(void **state)`
+  - `main` (function, line 4706) `int main(int argc, char **argv)`
   - `document` (function, line 2697) `* listener is on document (the React/jQuery-delegation shape);`
   - `load` (function, line 2747) `* table only for a trusted load (net granted: allow.conf AND js.conf);`
   - `_DEFAULT_SOURCE` (macro, line 1) `#define _DEFAULT_SOURCE`

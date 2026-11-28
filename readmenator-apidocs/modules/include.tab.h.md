@@ -575,7 +575,7 @@ Set it true ONLY when the page's host is in BOTH allow.conf AND js.conf (the sov
 void tab_page_keep_view(tab_page *prev, tab_page *next);
 ```
 
-For a caller that replaces its page with each tick's: when `next` is unchanged, moves the title, text and view of `prev` into it (prev keeps none).
+For a caller that replaces its page with each tick's: when [`next`](src.css_nest.c.md#cn_item-next) is unchanged, moves the title, text and view of `prev` into it (prev keeps none).
 
 No-op otherwise or on NULL.
 

@@ -40,6 +40,18 @@ size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap);
  * empty. Returns 0, or -1 when an argument is NULL or a buffer is too small. */
 int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap);
 
+/* ci_link_media verdicts (spec/css_import.md "<link media>"). */
+#define CI_LM_ALL    0   /* no condition: the sheet applies unwrapped */
+#define CI_LM_WRAP   1   /* out holds the trimmed list for "@media <out> {" */
+#define CI_LM_SKIP (-1)  /* not wrappable without changing its meaning: drop */
+
+/* Classifies a <link media> attribute m[0,len) and, for CI_LM_WRAP, copies the
+ * whitespace-trimmed list into out (NUL-terminated). Any brace, semicolon,
+ * backslash, quote, comment opener/closer, '@', NUL or control byte, or a list
+ * that does not fit out / CI_COND_MAX, is CI_LM_SKIP. out is "" on every other
+ * verdict. NULL out or cap 0 => CI_LM_SKIP. */
+int ci_link_media(const char *m, size_t len, char *out, size_t cap);
+
 /* 1 iff every comment and string in css[0,len) terminates and the braces outside
  * them never go negative and end at zero; else 0. NULL => 0 (empty text => 1). */
 int ci_balanced(const char *css, size_t len);

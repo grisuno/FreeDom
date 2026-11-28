@@ -30,14 +30,14 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `rc_state` (struct, line 4158)
   - `rc_ext` (struct, line 4867)
   - `item_sides` (struct, line 5983)
-  - `rc_defer_col` (struct, line 9449)
-  - `rc_defer` (struct, line 9456)
-  - `bui_mask_ctx` (struct, line 14735)
-  - `screen_flow_ctx` (struct, line 15876)
-  - `frame_undo` (struct, line 16373)
-  - `png_flow_ctx` (struct, line 16738)
-  - `frag_hit` (struct, line 17574)
-  - `freebug_window` (struct, line 19444)
+  - `rc_defer_col` (struct, line 9452)
+  - `rc_defer` (struct, line 9459)
+  - `bui_mask_ctx` (struct, line 14744)
+  - `screen_flow_ctx` (struct, line 15885)
+  - `frame_undo` (struct, line 16382)
+  - `png_flow_ctx` (struct, line 16747)
+  - `frag_hit` (struct, line 17583)
+  - `freebug_window` (struct, line 19453)
   - `ui_menu_action` (enum, line 189)
   - `rc_rowkind` (enum, line 3893)
   - `ui_hot` (type_alias, line 241) `typedef int ui_hot;`
@@ -55,9 +55,9 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `col_founder_box` (type_alias, line 4157) `typedef struct rc_state { /* Inside a float band column whose width was SHRUNK TO FIT: the float * founder's own box...`
   - `family` (type_alias, line 4867) `typedef struct rc_ext { int family;`
   - `mr` (type_alias, line 5983) `typedef struct item_sides { double ml, mr;`
-  - `key` (type_alias, line 9449) `typedef struct rc_defer_col { int key;`
-  - `col` (type_alias, line 9456) `typedef struct rc_defer { rc_defer_col col[RC_DEFER_COLS];`
-  - `node` (type_alias, line 17573) `typedef struct frag_hit { dom_node_id node;`
+  - `key` (type_alias, line 9452) `typedef struct rc_defer_col { int key;`
+  - `col` (type_alias, line 9459) `typedef struct rc_defer { rc_defer_col col[RC_DEFER_COLS];`
+  - `node` (type_alias, line 17582) `typedef struct frag_hit { dom_node_id node;`
   - `now_ms` (function, line 176) `static uint64_t now_ms(void)`
   - `gutter` (function, line 767) `* gutter (content_margin) is intentionally left unzoomed, like a browser's text
  * zoom. The PDF ...`
@@ -322,179 +322,179 @@ static d...`
                 ...`
   - `slot` (function, line 7460) `* layout slot (item 0 → rightmost, last item → leftmost). */
     if (use_flex && cdv.direction ==...`
-  - `box_line_visible` (function, line 8274) `static int box_line_visible(int style)`
-  - `col_spend_free_space` (function, line 8288) `static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double free_px)`
-  - `close_top_box` (function, line 8333) `static void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)`
-  - `wins` (function, line 8401) `* content taller than the ratio still wins (min-height:auto). */
+  - `box_line_visible` (function, line 8277) `static int box_line_visible(int style)`
+  - `col_spend_free_space` (function, line 8291) `static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double free_px)`
+  - `close_top_box` (function, line 8336) `static void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)`
+  - `wins` (function, line 8404) `* content taller than the ratio still wins (min-height:auto). */
         if (bx->aspect_num > 0 &...`
-  - `rc_box_context` (function, line 8508) `static void rc_box_context(const rc_state *s, double content_w,
+  - `rc_box_context` (function, line 8511) `static void rc_box_context(const rc_state *s, double content_w,
                            double...`
-  - `box_margin_top` (function, line 8535) `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)`
-  - `box_margin_bottom` (function, line 8542) `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)`
-  - `children` (function, line 8552) `* own content rect onto the stack so its children (text or nested boxes) place inside
+  - `box_margin_top` (function, line 8538) `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)`
+  - `box_margin_bottom` (function, line 8545) `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)`
+  - `children` (function, line 8555) `* own content rect onto the stack so its children (text or nested boxes) place inside
  * it. At t...`
-  - `column` (function, line 8804) `*
+  - `column` (function, line 8807) `*
  * Returns the height of the tallest column (0 when there is nothing to fragment). */
 static do...`
-  - `box_path_has` (function, line 8898) `static int box_path_has(const rd_doc *doc, int block_id, int want)`
-  - `columns` (function, line 8912) `* each card made 1080px columns (huggingface, github). */
+  - `box_path_has` (function, line 8901) `static int box_path_has(const rd_doc *doc, int block_id, int want)`
+  - `columns` (function, line 8915) `* each card made 1080px columns (huggingface, github). */
 static int deepest_open_on_path(const r...`
-  - `float_item_stop` (function, line 8929) `static int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)`
-  - `nested_stop` (function, line 8948) `static int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at)`
-  - `table_box_shrink_width` (function, line 8959) `static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
+  - `float_item_stop` (function, line 8932) `static int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)`
+  - `nested_stop` (function, line 8951) `static int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at)`
+  - `table_box_shrink_width` (function, line 8962) `static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
   ...`
-  - `box_shrink_width` (function, line 9008) `static double box_shrink_width(cairo_t *cr, const browser_window *w,
+  - `box_shrink_width` (function, line 9011) `static double box_shrink_width(cairo_t *cr, const browser_window *w,
                             ...`
-  - `reconcile_boxes_below` (function, line 9097) `static void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
+  - `reconcile_boxes_below` (function, line 9100) `static void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                          ...`
-  - `reconcile_boxes` (function, line 9247) `static void reconcile_boxes(cairo_t *cr, const browser_window *w,
+  - `reconcile_boxes` (function, line 9250) `static void reconcile_boxes(cairo_t *cr, const browser_window *w,
                             rc_...`
-  - `box_path_of` (function, line 9275) `static int box_path_of(const rd_doc *doc, int block_id, int *out)`
-  - `oof_static_xy` (function, line 9295) `static void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
+  - `box_path_of` (function, line 9278) `static int box_path_of(const rd_doc *doc, int block_id, int *out)`
+  - `oof_static_xy` (function, line 9298) `static void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
               ...`
-  - `band_parent_box` (function, line 9311) `static int band_parent_box(const rd_doc *doc, const rd_block *bk)`
-  - `band_common_box_ex` (function, line 9318) `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
-  - `band_common_box` (function, line 9343) `static int band_common_box(const rd_doc *doc, size_t start, size_t end)`
-  - `block_in_table_caption` (function, line 9413) `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)`
-  - `defer_key_block` (function, line 9479) `static int defer_key_block(const rd_block *bk)`
-  - `defer_append` (function, line 9679) `static int defer_append(rc_defer *d, int key, int side,
+  - `band_parent_box` (function, line 9314) `static int band_parent_box(const rd_doc *doc, const rd_block *bk)`
+  - `band_common_box_ex` (function, line 9321) `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
+  - `band_common_box` (function, line 9346) `static int band_common_box(const rd_doc *doc, size_t start, size_t end)`
+  - `block_in_table_caption` (function, line 9416) `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)`
+  - `defer_key_block` (function, line 9482) `static int defer_key_block(const rd_block *bk)`
+  - `defer_append` (function, line 9682) `static int defer_append(rc_defer *d, int key, int side,
                         int ml, int mlpct...`
-  - `float_founder_edges` (function, line 9744) `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)`
-  - `defer_col_shrink_w` (function, line 9759) `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+  - `float_founder_edges` (function, line 9747) `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)`
+  - `defer_col_shrink_w` (function, line 9762) `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
       ...`
-  - `defer_flush` (function, line 9814) `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
+  - `defer_flush` (function, line 9817) `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                      ...`
-  - `layout_float_band` (function, line 10113) `static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
+  - `layout_float_band` (function, line 10116) `static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                ...`
-  - `yet` (function, line 10592) `* does not carry yet (WPT flex-abspos-staticpos-*). */
+  - `yet` (function, line 10600) `* does not carry yet (WPT flex-abspos-staticpos-*). */
 static int runs_share_float(const rd_doc *...`
-  - `layout_doc` (function, line 10607) `static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
+  - `layout_doc` (function, line 10615) `static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                   ...`
-  - `count` (function, line 11142) `* the box count (a hostile parent cycle terminates). */
+  - `count` (function, line 11151) `* the box count (a hostile parent cycle terminates). */
 static int oof_depth(const rd_doc *doc, s...`
-  - `approximation` (function, line 11161) `* anchors on the Stage 2d approximation (fail-open: content never vanishes). */
+  - `approximation` (function, line 11170) `* anchors on the Stage 2d approximation (fail-open: content never vanishes). */
 static void oof_s...`
-  - `page` (function, line 11391) `* such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no
+  - `page` (function, line 11400) `* such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no
  * in-flo...`
-  - `position_doc` (function, line 11410) `static void position_doc(cairo_t *cr, const browser_window *w, double content_w,
+  - `position_doc` (function, line 11419) `static void position_doc(cairo_t *cr, const browser_window *w, double content_w,
                 ...`
-  - `position_boxes` (function, line 11416) `static void position_boxes(cairo_t *cr, const browser_window *w, double content_w,
+  - `position_boxes` (function, line 11425) `static void position_boxes(cairo_t *cr, const browser_window *w, double content_w,
               ...`
-  - `defer_root_of` (function, line 11598) `static int defer_root_of(const rc_layout *L, int bid)`
-  - `defer_wants` (function, line 11606) `static int defer_wants(const rc_layout *L, int bid, int only_root)`
-  - `input_box_width` (function, line 11612) `static double input_box_width(double content_w)`
-  - `select_box_width` (function, line 11616) `static double select_box_width(double content_w)`
-  - `button_box_width` (function, line 11621) `static double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
+  - `defer_root_of` (function, line 11607) `static int defer_root_of(const rc_layout *L, int bid)`
+  - `defer_wants` (function, line 11615) `static int defer_wants(const rc_layout *L, int bid, int only_root)`
+  - `input_box_width` (function, line 11621) `static double input_box_width(double content_w)`
+  - `select_box_width` (function, line 11625) `static double select_box_width(double content_w)`
+  - `button_box_width` (function, line 11630) `static double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
               ...`
-  - `blit_image_box` (function, line 12070) `static void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
+  - `blit_image_box` (function, line 12079) `static void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
                  ...`
-  - `v_read` (function, line 12271) `static int v_read(int fd, void *buf, size_t n)`
-  - `dies` (function, line 12299) `* child dies (exec failed, device busy, daemon absent) is detected on the
+  - `v_read` (function, line 12280) `static int v_read(int fd, void *buf, size_t n)`
+  - `dies` (function, line 12308) `* child dies (exec failed, device busy, daemon absent) is detected on the
  * next PCM write (EPIP...`
-  - `audio_spawn` (function, line 12308) `static void audio_spawn(browser_window *w, int rate, int channels)`
-  - `audio_mark_dead` (function, line 12362) `static void audio_mark_dead(browser_window *w)`
-  - `audio_write` (function, line 12379) `static void audio_write(browser_window *w, const uint8_t *data, size_t len)`
-  - `audio_stop` (function, line 12394) `static void audio_stop(browser_window *w)`
-  - `video_stop` (function, line 12450) `static void video_stop(browser_window *w)`
-  - `video_feed_cancelled` (function, line 12604) `static int video_feed_cancelled(void *ctx)`
-  - `video_fetch_ex` (function, line 12610) `static sf_status video_fetch_ex(const char *url, browser_window *w, sf_response *resp,
+  - `audio_spawn` (function, line 12317) `static void audio_spawn(browser_window *w, int rate, int channels)`
+  - `audio_mark_dead` (function, line 12371) `static void audio_mark_dead(browser_window *w)`
+  - `audio_write` (function, line 12388) `static void audio_write(browser_window *w, const uint8_t *data, size_t len)`
+  - `audio_stop` (function, line 12403) `static void audio_stop(browser_window *w)`
+  - `video_stop` (function, line 12459) `static void video_stop(browser_window *w)`
+  - `video_feed_cancelled` (function, line 12613) `static int video_feed_cancelled(void *ctx)`
+  - `video_fetch_ex` (function, line 12619) `static sf_status video_fetch_ex(const char *url, browser_window *w, sf_response *resp,
           ...`
-  - `video_fetch` (function, line 12625) `static sf_status video_fetch(const char *url, browser_window *w, sf_response *resp)`
-  - `video_play` (function, line 12635) `static int video_play(browser_window *w, const char *m3u8_url)`
-  - `video_pipeline_up` (function, line 12709) `static int video_pipeline_up(browser_window *w, size_t start_seg)`
-  - `video_seek_to` (function, line 12748) `static void video_seek_to(browser_window *w, double t)`
-  - `video_position_s` (function, line 12756) `static double video_position_s(const browser_window *w)`
-  - `video_toggle_pause` (function, line 12763) `static void video_toggle_pause(browser_window *w)`
-  - `video_stop` (function, line 12778) `* each segment loop so a video_stop() in the main thread (which sets it to 0
+  - `video_fetch` (function, line 12634) `static sf_status video_fetch(const char *url, browser_window *w, sf_response *resp)`
+  - `video_play` (function, line 12644) `static int video_play(browser_window *w, const char *m3u8_url)`
+  - `video_pipeline_up` (function, line 12718) `static int video_pipeline_up(browser_window *w, size_t start_seg)`
+  - `video_seek_to` (function, line 12757) `static void video_seek_to(browser_window *w, double t)`
+  - `video_position_s` (function, line 12765) `static double video_position_s(const browser_window *w)`
+  - `video_toggle_pause` (function, line 12772) `static void video_toggle_pause(browser_window *w)`
+  - `video_stop` (function, line 12787) `* each segment loop so a video_stop() in the main thread (which sets it to 0
  * then calls pthrea...`
-  - `video_draw_rect` (function, line 12855) `static void video_draw_rect(const browser_window *w, double *x, double *y,
+  - `video_draw_rect` (function, line 12864) `static void video_draw_rect(const browser_window *w, double *x, double *y,
                       ...`
-  - `blit_video_frame` (function, line 12894) `static int blit_video_frame(cairo_t *cr, browser_window *w,
+  - `blit_video_frame` (function, line 12903) `static int blit_video_frame(cairo_t *cr, browser_window *w,
                             double x,...`
-  - `paint_video_row` (function, line 12922) `static void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk,
+  - `paint_video_row` (function, line 12931) `static void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk,
                 ...`
-  - `row_line_slack` (function, line 13000) `static double row_line_slack(const rc_layout *L, const rc_row *r, double content_w)`
-  - `row_align_offset` (function, line 13012) `static double row_align_offset(const rc_layout *L, const rc_row *r, double content_w)`
-  - `upstream` (function, line 13040) `* upstream (see spec/css.md). */
+  - `row_line_slack` (function, line 13009) `static double row_line_slack(const rc_layout *L, const rc_row *r, double content_w)`
+  - `row_align_offset` (function, line 13021) `static double row_align_offset(const rc_layout *L, const rc_row *r, double content_w)`
+  - `upstream` (function, line 13049) `* upstream (see spec/css.md). */
 static void box_path4(cairo_t *cr, double x, double y, double w,...`
-  - `box_path` (function, line 13068) `static void box_path(cairo_t *cr, double x, double y, double w, double h, double r)`
-  - `box_shadow_layers` (function, line 13081) `static int box_shadow_layers(const rc_box *bx, int layers[PV_BSHADOW_LAYERS][6])`
-  - `cr_mask_cache` (function, line 13105) `static mkc_cache *cr_mask_cache(cairo_t *cr)`
-  - `shadow_mask_surface` (function, line 13143) `static cairo_surface_t *shadow_mask_surface(mkc_cache *mc, const mkc_key *k)`
-  - `paint_box_shadow_layer` (function, line 13183) `static void paint_box_shadow_layer(cairo_t *cr, double x, double y, double w, double h,
+  - `box_path` (function, line 13077) `static void box_path(cairo_t *cr, double x, double y, double w, double h, double r)`
+  - `box_shadow_layers` (function, line 13090) `static int box_shadow_layers(const rc_box *bx, int layers[PV_BSHADOW_LAYERS][6])`
+  - `cr_mask_cache` (function, line 13114) `static mkc_cache *cr_mask_cache(cairo_t *cr)`
+  - `shadow_mask_surface` (function, line 13152) `static cairo_surface_t *shadow_mask_surface(mkc_cache *mc, const mkc_key *k)`
+  - `paint_box_shadow_layer` (function, line 13192) `static void paint_box_shadow_layer(cairo_t *cr, double x, double y, double w, double h,
          ...`
-  - `text` (function, line 13260) `* fill and gradient text (2026-07-19). */
+  - `text` (function, line 13269) `* fill and gradient text (2026-07-19). */
 static cairo_pattern_t *bui_linear_grad(double x, doubl...`
-  - `grad_stop` (function, line 13287) `static ui_rgb grad_stop(const int *cols, int nst, int k, double *alpha)`
-  - `bui_grad_color_at` (function, line 13302) `static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,
+  - `grad_stop` (function, line 13296) `static ui_rgb grad_stop(const int *cols, int nst, int k, double *alpha)`
+  - `bui_grad_color_at` (function, line 13311) `static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,
                    ...`
-  - `spaced` (function, line 13335) `* or evenly spaced (bui_grad_color_at). */
+  - `spaced` (function, line 13344) `* or evenly spaced (bui_grad_color_at). */
 static void bui_paint_conic(cairo_t *cr, double x, dou...`
-  - `paint_bg_layer` (function, line 13368) `static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img,
+  - `paint_bg_layer` (function, line 13377) `static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img,
                ...`
-  - `paint_gradient_fill` (function, line 13414) `static void paint_gradient_fill(cairo_t *cr, const rc_box *bx, double x, double y,
+  - `paint_gradient_fill` (function, line 13423) `static void paint_gradient_fill(cairo_t *cr, const rc_box *bx, double x, double y,
               ...`
-  - `paint_gradient_tiled` (function, line 13461) `static void paint_gradient_tiled(cairo_t *cr, const rc_box *bx, double x, double y,
+  - `paint_gradient_tiled` (function, line 13470) `static void paint_gradient_tiled(cairo_t *cr, const rc_box *bx, double x, double y,
              ...`
-  - `paint_box_decoration` (function, line 13488) `static void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
+  - `paint_box_decoration` (function, line 13497) `static void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
            ...`
-  - `widths` (function, line 13606) `* the outer minus the adjacent border widths (CSS Backgrounds 3 5.2). The straight
+  - `widths` (function, line 13615) `* the outer minus the adjacent border widths (CSS Backgrounds 3 5.2). The straight
      * per-sid...`
-  - `cairo_set_dash` (function, line 13642) `cairo_set_dash(cr, (double[])`
-  - `cairo_set_dash` (function, line 13645) `cairo_set_dash(cr, (double[])`
-  - `cairo_set_dash` (function, line 13691) `cairo_set_dash(cr, (double[])`
-  - `cairo_set_dash` (function, line 13694) `cairo_set_dash(cr, (double[])`
-  - `set_rgb` (function, line 13728) `set_rgb(cr, (ui_rgb)`
-  - `cairo_set_dash` (function, line 13752) `cairo_set_dash(cr, (double[])`
-  - `cairo_set_dash` (function, line 13755) `cairo_set_dash(cr, (double[])`
-  - `paint_deco_line` (function, line 13813) `static void paint_deco_line(cairo_t *cr, double x0, double x1, double ly,
+  - `cairo_set_dash` (function, line 13651) `cairo_set_dash(cr, (double[])`
+  - `cairo_set_dash` (function, line 13654) `cairo_set_dash(cr, (double[])`
+  - `cairo_set_dash` (function, line 13700) `cairo_set_dash(cr, (double[])`
+  - `cairo_set_dash` (function, line 13703) `cairo_set_dash(cr, (double[])`
+  - `set_rgb` (function, line 13737) `set_rgb(cr, (ui_rgb)`
+  - `cairo_set_dash` (function, line 13761) `cairo_set_dash(cr, (double[])`
+  - `cairo_set_dash` (function, line 13764) `cairo_set_dash(cr, (double[])`
+  - `paint_deco_line` (function, line 13822) `static void paint_deco_line(cairo_t *cr, double x0, double x1, double ly,
                        ...`
-  - `cairo_set_dash` (function, line 13847) `cairo_set_dash(cr, (double[])`
-  - `cairo_set_dash` (function, line 13849) `cairo_set_dash(cr, (double[])`
-  - `paint_svg_at` (function, line 13868) `static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
+  - `cairo_set_dash` (function, line 13856) `cairo_set_dash(cr, (double[])`
+  - `cairo_set_dash` (function, line 13858) `cairo_set_dash(cr, (double[])`
+  - `paint_svg_at` (function, line 13877) `static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
                          doub...`
-  - `replaced_current_color` (function, line 13888) `static int replaced_current_color(const browser_window *w, const rd_block *blk)`
-  - `paint_inline_replaced` (function, line 13897) `static void paint_inline_replaced(cairo_t *cr, browser_window *w,
+  - `replaced_current_color` (function, line 13897) `static int replaced_current_color(const browser_window *w, const rd_block *blk)`
+  - `paint_inline_replaced` (function, line 13906) `static void paint_inline_replaced(cairo_t *cr, browser_window *w,
                                ...`
-  - `fip_lower` (function, line 13936) `static size_t fip_lower(const browser_window *w, uintptr_t addr)`
-  - `fip_paint_frag` (function, line 13947) `static void fip_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,
+  - `fip_lower` (function, line 13945) `static size_t fip_lower(const browser_window *w, uintptr_t addr)`
+  - `fip_paint_frag` (function, line 13956) `static void fip_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,
               ...`
-  - `fip_clear_hits` (function, line 13968) `static void fip_clear_hits(browser_window *w)`
-  - `fip_hit_cmp` (function, line 13979) `static int fip_hit_cmp(const void *a, const void *b)`
-  - `fip_collect` (function, line 13985) `static void fip_collect(const rc_layout *L, double dy, ft_piece *p, double *ys, size_t cap,
+  - `fip_clear_hits` (function, line 13977) `static void fip_clear_hits(browser_window *w)`
+  - `fip_hit_cmp` (function, line 13988) `static int fip_hit_cmp(const void *a, const void *b)`
+  - `fip_collect` (function, line 13994) `static void fip_collect(const rc_layout *L, double dy, ft_piece *p, double *ys, size_t cap,
      ...`
-  - `fip_sync` (function, line 14007) `static void fip_sync(browser_window *w, const rc_layout *L)`
-  - `fip_reveal` (function, line 14057) `static void fip_reveal(browser_window *w, double content_h)`
-  - `paint_content_row` (function, line 14075) `static void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L,
+  - `fip_sync` (function, line 14016) `static void fip_sync(browser_window *w, const rc_layout *L)`
+  - `fip_reveal` (function, line 14066) `static void fip_reveal(browser_window *w, double content_h)`
+  - `paint_content_row` (function, line 14084) `static void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L,
                ...`
-  - `paint_content_row_ex` (function, line 14081) `static void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
+  - `paint_content_row_ex` (function, line 14090) `static void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
             ...`
-  - `ov_box_clips` (function, line 14295) `static int ov_box_clips(const pv_box_def *d)`
-  - `ov_collect_chain` (function, line 14302) `static int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap)`
-  - `ov_box_bounds` (function, line 14328) `static int ov_box_bounds(const rc_layout *L, int bid, rc_box *out)`
-  - `ov_content_rect` (function, line 14354) `static void ov_content_rect(const rc_box *bx, const pv_box_def *d,
+  - `ov_box_clips` (function, line 14304) `static int ov_box_clips(const pv_box_def *d)`
+  - `ov_collect_chain` (function, line 14311) `static int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap)`
+  - `ov_box_bounds` (function, line 14337) `static int ov_box_bounds(const rc_layout *L, int bid, rc_box *out)`
+  - `ov_content_rect` (function, line 14363) `static void ov_content_rect(const rc_box *bx, const pv_box_def *d,
                             do...`
-  - `fragment` (function, line 14370) `* first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using
+  - `fragment` (function, line 14379) `* first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using
  * blk->block_id alo...`
-  - `box_forms_stacking_context` (function, line 14425) `static int box_forms_stacking_context(const pv_box_def *def)`
-  - `bui_skew_tan` (function, line 14469) `static double bui_skew_tan(int deg)`
-  - `box_transform_matrix` (function, line 14476) `static int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
+  - `box_forms_stacking_context` (function, line 14434) `static int box_forms_stacking_context(const pv_box_def *def)`
+  - `bui_skew_tan` (function, line 14478) `static double bui_skew_tan(int deg)`
+  - `box_transform_matrix` (function, line 14485) `static int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
               ...`
-  - `bui_blend_operator` (function, line 14604) `static cairo_operator_t bui_blend_operator(int mix_blend)`
-  - `bui_gaussian_blur_surface` (function, line 14630) `static void bui_gaussian_blur_surface(cairo_surface_t *surf, double sigma)`
-  - `bui_paint_backdrop_blur` (function, line 14673) `static void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
+  - `bui_blend_operator` (function, line 14613) `static cairo_operator_t bui_blend_operator(int mix_blend)`
+  - `bui_gaussian_blur_surface` (function, line 14639) `static void bui_gaussian_blur_surface(cairo_surface_t *surf, double sigma)`
+  - `bui_paint_backdrop_blur` (function, line 14682) `static void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,
                          ...`
-  - `bui_mask_ref_rect` (function, line 14743) `static int bui_mask_ref_rect(const rc_layout *L, int ref, rc_box *out)`
-  - `bui_build_mask` (function, line 14759) `static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_in,
+  - `bui_mask_ref_rect` (function, line 14752) `static int bui_mask_ref_rect(const rc_layout *L, int ref, rc_box *out)`
+  - `bui_build_mask` (function, line 14768) `static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_in,
               ...`
-  - `bui_pop_group_composite` (function, line 14875) `static void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,
+  - `bui_pop_group_composite` (function, line 14884) `static void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,
     ...`
-  - `limits` (function, line 15130) `* documents narrower v1 limits (no overflow:hidden, no negative z-index). A box
+  - `limits` (function, line 15139) `* documents narrower v1 limits (no overflow:hidden, no negative z-index). A box
  * grouped this w...`
-  - `paint_box_decoration_grouped` (function, line 15199) `static void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,
+  - `paint_box_decoration_grouped` (function, line 15208) `static void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,
                         ...`
-  - `paint_box_and_direct_rows` (function, line 15240) `static void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L,
+  - `paint_box_and_direct_rows` (function, line 15249) `static void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L,
        ...`
-  - `bui_pop_group_composite` (function, line 15316) `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
+  - `bui_pop_group_composite` (function, line 15325) `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
 
 Next: [KB_gui_p2.md](KB_gui_p2.md)

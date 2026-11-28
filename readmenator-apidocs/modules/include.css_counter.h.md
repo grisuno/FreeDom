@@ -1,13 +1,13 @@
 # `include/css_counter.h`
 
-> Source: [include/css_counter.h:1](../../include/css_counter.h#L1) | language `h` | coverage 36.8% | [API index](../index.md)
+> Source: [include/css_counter.h:1](../../include/css_counter.h#L1) | language `h` | coverage 35.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cnt_decl`](#cnt_decl)
 - **Enums:** [`cnt_style`](#cnt_style)
 - **Type Aliases:** [`name`](#name), [`cnt_state`](#cnt_state)
-- **Functions:** [`cnt_hash`](#cnt_hash), [`written`](#written), [`cnt_parse_content`](#cnt_parse_content), [`cnt_is_marker`](#cnt_is_marker), [`cnt_format`](#cnt_format), [`cnt_state_new`](#cnt_state_new), [`cnt_state_free`](#cnt_state_free), [`cnt_reset`](#cnt_reset), [`cnt_increment`](#cnt_increment), [`cnt_leave`](#cnt_leave), [`cnt_resolve`](#cnt_resolve)
+- **Functions:** [`cnt_hash`](#cnt_hash), [`written`](#written), [`cnt_parse_content`](#cnt_parse_content), [`cnt_is_marker`](#cnt_is_marker), [`cnt_format`](#cnt_format), [`cnt_state_new`](#cnt_state_new), [`cnt_state_free`](#cnt_state_free), [`cnt_reset`](#cnt_reset), [`cnt_increment`](#cnt_increment), [`cnt_set`](#cnt_set), [`cnt_leave`](#cnt_leave), [`cnt_resolve`](#cnt_resolve)
 - **Macros:** [`CNT_MAX_DECL`](#cnt_max_decl), [`CNT_MAX_INSTANCES`](#cnt_max_instances), [`CNT_NAME_MAX`](#cnt_name_max)
 
 ## Type Diagram
@@ -65,7 +65,7 @@ typedef enum cnt_style
 typedef struct cnt_decl { unsigned name;
 ```
 
-define CNT_MAX_DECL       4 define CNT_MAX_INSTANCES  1024 define CNT_NAME_MAX       64
+define CNT_MAX_DECL       8 define CNT_MAX_INSTANCES  1024 define CNT_NAME_MAX       64
 
 ---
 
@@ -245,13 +245,13 @@ void cnt_state_free(cnt_state *s);
 
 ### `cnt_reset`
 
-`function` | [include/css_counter.h:56](../../include/css_counter.h#L56)
+`function` | [include/css_counter.h:58](../../include/css_counter.h#L58)
 
 ```c
 void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n);
 ```
 
-An element at tree depth [`depth`](src.tab.c.md#depth) runs these in order: reset, then increment.
+An element at tree depth [`depth`](src.tab.c.md#depth) runs these in order: reset, increment, then set (CSS Lists 3 section 4.3). counter-set overwrites the innermost visible instance and, when there is none, creates one at [`depth`](src.tab.c.md#depth) (starting at 0, then set).
 
 **Parameters**
 
@@ -270,7 +270,7 @@ An element at tree depth [`depth`](src.tab.c.md#depth) runs these in order: rese
 
 ### `cnt_increment`
 
-`function` | [include/css_counter.h:57](../../include/css_counter.h#L57)
+`function` | [include/css_counter.h:59](../../include/css_counter.h#L59)
 
 ```c
 void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n);
@@ -289,11 +289,32 @@ void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n);
 
 ---
 
+<a id="cnt_set"></a>
+
+### `cnt_set`
+
+`function` | [include/css_counter.h:60](../../include/css_counter.h#L60)
+
+```c
+void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `cnt_state *` |  |  |
+| `depth` | `int` |  |  |
+| `d` | `cnt_decl *` |  |  |
+| `n` | `int` |  |  |
+
+---
+
 <a id="cnt_leave"></a>
 
 ### `cnt_leave`
 
-`function` | [include/css_counter.h:60](../../include/css_counter.h#L60)
+`function` | [include/css_counter.h:63](../../include/css_counter.h#L63)
 
 ```c
 void cnt_leave(cnt_state *s, int depth);
@@ -316,7 +337,7 @@ The children of an element have all been walked: drop what they created (instanc
 
 ### `cnt_resolve`
 
-`function` | [include/css_counter.h:67](../../include/css_counter.h#L67)
+`function` | [include/css_counter.h:70](../../include/css_counter.h#L70)
 
 ```c
 size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx, char *out, size_t cap);

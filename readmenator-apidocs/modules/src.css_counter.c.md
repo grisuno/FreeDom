@@ -1,11 +1,11 @@
 # `src/css_counter.c`
 
-> Source: [src/css_counter.c:1](../../src/css_counter.c#L1) | language `c` | coverage 30.0% | [API index](../index.md)
+> Source: [src/css_counter.c:1](../../src/css_counter.c#L1) | language `c` | coverage 28.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`sink`](#sink), [`cnt_inst`](#cnt_inst), [`cnt_state`](#cnt_state)
-- **Functions:** [`cnt_hash`](#cnt_hash), [`cnt_parse_decls`](#cnt_parse_decls), [`cnt_format`](#cnt_format), [`cnt_is_marker`](#cnt_is_marker), [`cnt_parse_content`](#cnt_parse_content), [`cnt_state_new`](#cnt_state_new), [`cnt_state_free`](#cnt_state_free), [`cnt_reset`](#cnt_reset), [`cnt_increment`](#cnt_increment), [`cnt_leave`](#cnt_leave), [`cnt_resolve`](#cnt_resolve)
+- **Functions:** [`cnt_hash`](#cnt_hash), [`cnt_parse_decls`](#cnt_parse_decls), [`cnt_format`](#cnt_format), [`cnt_is_marker`](#cnt_is_marker), [`cnt_parse_content`](#cnt_parse_content), [`cnt_state_new`](#cnt_state_new), [`cnt_state_free`](#cnt_state_free), [`cnt_reset`](#cnt_reset), [`cnt_increment`](#cnt_increment), [`cnt_set`](#cnt_set), [`cnt_leave`](#cnt_leave), [`cnt_resolve`](#cnt_resolve)
 - **Macros:** [`CNT_SEQ_MARK`](#cnt_seq_mark), [`CNT_ITEM_END`](#cnt_item_end), [`CNT_FIELD_SEP`](#cnt_field_sep), [`CNT_VALUE_LIMIT`](#cnt_value_limit), [`CNT_STR_MAX`](#cnt_str_max)
 
 ## Type Diagram
@@ -33,11 +33,13 @@ flowchart LR
     n_src_css_counter_c__cnt_format(["cnt_format"])
     n_src_css_counter_c__cnt_is_marker(["cnt_is_marker"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_css_nest_c__put_357["css_nest.put"]
     n_src_css_counter_c__cnt_parse_decls --> n_src_css_counter_c__cnt_hash
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_format
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_hash
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_is_marker
     n_src_css_counter_c__cnt_parse_decls -.-> n_src_css_color_c__strncmp
+    n_src_css_counter_c__cnt_format -.-> n_src_css_nest_c__put_357
     n_src_css_counter_c__cnt_is_marker -.-> n_src_css_color_c__strncmp
 ```
 
@@ -163,6 +165,8 @@ Returns the length written; always NUL-terminated when cap > 0.
 
 > **Inherited:** Documentation from [`cnt_format`](#cnt_format) (include/css_counter.h:49).
 
+*Calls:* [`put`](src.css_nest.c.md#put)
+
 *Called by:* [`cnt_resolve`](#cnt_resolve)
 
 ---
@@ -261,7 +265,7 @@ void cnt_state_free(cnt_state *s)
 void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n)
 ```
 
-An element at tree depth [`depth`](src.tab.c.md#depth) runs these in order: reset, then increment.
+An element at tree depth [`depth`](src.tab.c.md#depth) runs these in order: reset, increment, then set (CSS Lists 3 section 4.3). counter-set overwrites the innermost visible instance and, when there is none, creates one at [`depth`](src.tab.c.md#depth) (starting at 0, then set).
 
 **Parameters**
 
@@ -272,7 +276,7 @@ An element at tree depth [`depth`](src.tab.c.md#depth) runs these in order: rese
 | `d` | `cnt_decl *` |  |  |
 | `n` | `int` |  |  |
 
-> **Inherited:** Documentation from [`cnt_reset`](#cnt_reset) (include/css_counter.h:56).
+> **Inherited:** Documentation from [`cnt_reset`](#cnt_reset) (include/css_counter.h:58).
 
 ---
 
@@ -297,11 +301,32 @@ void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n)
 
 ---
 
+<a id="cnt_set"></a>
+
+### `cnt_set`
+
+`function` | [src/css_counter.c:407](../../src/css_counter.c#L407)
+
+```c
+void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `cnt_state *` |  |  |
+| `depth` | `int` |  |  |
+| `d` | `cnt_decl *` |  |  |
+| `n` | `int` |  |  |
+
+---
+
 <a id="cnt_leave"></a>
 
 ### `cnt_leave`
 
-`function` | [src/css_counter.c:407](../../src/css_counter.c#L407)
+`function` | [src/css_counter.c:421](../../src/css_counter.c#L421)
 
 ```c
 void cnt_leave(cnt_state *s, int depth)
@@ -316,7 +341,7 @@ The children of an element have all been walked: drop what they created (instanc
 | `s` | `cnt_state *` |  |  |
 | `depth` | `int` |  |  |
 
-> **Inherited:** Documentation from [`cnt_leave`](#cnt_leave) (include/css_counter.h:60).
+> **Inherited:** Documentation from [`cnt_leave`](#cnt_leave) (include/css_counter.h:63).
 
 ---
 
@@ -324,7 +349,7 @@ The children of an element have all been walked: drop what they created (instanc
 
 ### `cnt_resolve`
 
-`function` | [src/css_counter.c:412](../../src/css_counter.c#L412)
+`function` | [src/css_counter.c:426](../../src/css_counter.c#L426)
 
 ```c
 size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx, char *out, size_t cap)
@@ -347,7 +372,7 @@ A string that is not a marker is copied verbatim. Returns the length written, NU
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`cnt_resolve`](#cnt_resolve) (include/css_counter.h:67).
+> **Inherited:** Documentation from [`cnt_resolve`](#cnt_resolve) (include/css_counter.h:70).
 
 *Calls:* [`cnt_format`](#cnt_format), [`cnt_hash`](#cnt_hash), [`cnt_is_marker`](#cnt_is_marker)
 

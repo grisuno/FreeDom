@@ -83,6 +83,18 @@ fx_status fx_grid_columns_weighted(double avail, size_t ncols, double gap,
                                    const int *track, size_t ntrack,
                                    double *col_x, double *col_w);
 
+/* fx_grid_columns_weighted with `minmax(min, max)` tracks (spec/grid_minmax.md,
+ * CSS Grid 1 12.4-12.7). minv[i] == 0: track i is not a minmax (it behaves
+ * exactly as in fx_grid_columns_weighted); minv[i] = N > 0: its minimum is N-1 px
+ * and track[i] encodes its maximum. Every track starts at its base (min; a plain
+ * px track is fixed). Free space first grows the px-limited tracks equally up to
+ * their limits, then is shared by fr weight, where an fr track whose base exceeds
+ * its share keeps the base and leaves the share to the others. Bases are never
+ * shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */
+fx_status fx_grid_columns_minmax(double avail, size_t ncols, double gap,
+                                 const int *track, const int *minv, size_t ntrack,
+                                 double *col_x, double *col_w);
+
 /* Row-major placement honouring grid-column spans (2026-07-11). span[i] (<= 0 or a
  * NULL span array = 1) is clamped to [1, ncols]; an item whose span does not fit in
  * the columns remaining on its row jumps to the next row (CSS auto-placement).
@@ -212,6 +224,16 @@ fx_status fx_float_pack_m(const double *width, const int *side,
                           const double *ml, const double *mr, size_t n,
                           double avail, double gap,
                           double *out_x, size_t *out_row);
+
+/* fx_float_pack_m with a per-item tolerance (spec/float.md §7c.2b): quant[i] is
+ * how far item i's width may exceed the exact author value because of how it was
+ * stored (a % width travels as per-mille: half a per-mille of its basis). An item
+ * still fits a row when the overshoot is within the SUM of the quanta of the
+ * items on that row, itself included. quant NULL = all zero = fx_float_pack_m. */
+fx_status fx_float_pack_mq(const double *width, const int *side,
+                           const double *ml, const double *mr, const double *quant,
+                           size_t n, double avail, double gap,
+                           double *out_x, size_t *out_row);
 
 /* Minimum room a line box keeps beside a float, in px. A float wider than its
  * container must still leave a usable line rather than a zero/negative one. */

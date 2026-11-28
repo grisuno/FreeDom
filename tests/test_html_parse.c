@@ -321,12 +321,12 @@ static void test_extract_stylesheets_basic(void **state) {
     hp_document *doc = NULL;
     assert_int_equal(hp_parse(LIT(H), &c, &doc), HP_OK);
     size_t n = 0;
-    char **s = hp_extract_stylesheet_hrefs(doc, &n);
+    hp_stylesheet *s = hp_extract_stylesheets(doc, &n);
     assert_non_null(s);
     assert_int_equal((unsigned long)n, 2UL);
-    assert_string_equal(s[0], "news.css");             /* raw, unresolved */
-    assert_string_equal(s[1], "https://x.example/a.css");
-    hp_free_stylesheet_hrefs(s, n);
+    assert_string_equal(s[0].href, "news.css");             /* raw, unresolved */
+    assert_string_equal(s[1].href, "https://x.example/a.css");
+    hp_free_stylesheets(s, n);
     hp_document_free(doc);
 }
 
@@ -347,38 +347,45 @@ static void test_extract_stylesheets_rel_tokens(void **state) {
     hp_document *doc = NULL;
     assert_int_equal(hp_parse(LIT(H), &c, &doc), HP_OK);
     size_t n = 0;
-    char **s = hp_extract_stylesheet_hrefs(doc, &n);
+    hp_stylesheet *s = hp_extract_stylesheets(doc, &n);
     assert_non_null(s);
     assert_int_equal((unsigned long)n, 2UL);
-    assert_string_equal(s[0], "upper.css");
-    assert_string_equal(s[1], "multi.css");
-    hp_free_stylesheet_hrefs(s, n);
+    assert_string_equal(s[0].href, "upper.css");
+    assert_string_equal(s[1].href, "multi.css");
+    assert_null(s[0].media);
+    hp_free_stylesheets(s, n);
     hp_document_free(doc);
 }
 
-/* media gate, fail-closed: absent/empty or containing "screen"/"all" applies;
- * anything else (print, unknown queries) is skipped. */
-static void test_extract_stylesheets_media_gate(void **state) {
+/* The parser does not judge media (spec/html_parse.md): every link is reported
+ * with its raw media list, absent => NULL, and the worker wraps the sheet in
+ * @media for the parser's real gate. A substring screen/all test dropped
+ * python.org's "not print, ..." and every responsive (min-width:...) sheet. */
+static void test_extract_stylesheets_media_kept(void **state) {
     (void)state;
     static const char H[] =
         "<html><head>"
         "<link rel='stylesheet' href='base.css'>"
         "<link rel='stylesheet' href='print.css' media='print'>"
-        "<link rel='stylesheet' href='scr.css' media='only screen and (max-width:600px)'>"
-        "<link rel='stylesheet' href='all.css' media='ALL'>"
+        "<link rel='stylesheet' href='mq.css' media='not print, braille, embossed, speech, tty'>"
         "<link rel='stylesheet' href='odd.css' media='(min-width: 800px)'>"
+        "<link rel='stylesheet' href='empty.css' media=''>"
         "</head></html>";
     hp_config c = hp_config_default();
     hp_document *doc = NULL;
     assert_int_equal(hp_parse(LIT(H), &c, &doc), HP_OK);
     size_t n = 0;
-    char **s = hp_extract_stylesheet_hrefs(doc, &n);
+    hp_stylesheet *s = hp_extract_stylesheets(doc, &n);
     assert_non_null(s);
-    assert_int_equal((unsigned long)n, 3UL);
-    assert_string_equal(s[0], "base.css");
-    assert_string_equal(s[1], "scr.css");
-    assert_string_equal(s[2], "all.css");
-    hp_free_stylesheet_hrefs(s, n);
+    assert_int_equal((unsigned long)n, 5UL);
+    assert_string_equal(s[0].href, "base.css");
+    assert_null(s[0].media);
+    assert_string_equal(s[1].media, "print");
+    assert_string_equal(s[2].href, "mq.css");
+    assert_string_equal(s[2].media, "not print, braille, embossed, speech, tty");
+    assert_string_equal(s[3].media, "(min-width: 800px)");
+    assert_null(s[4].media);
+    hp_free_stylesheets(s, n);
     hp_document_free(doc);
 }
 
@@ -390,14 +397,14 @@ static void test_extract_stylesheets_none_and_null(void **state) {
     hp_document *doc = NULL;
     assert_int_equal(hp_parse(LIT("<html><body><p>hi</p></body></html>"), &c, &doc), HP_OK);
     size_t n = 123;
-    char **s = hp_extract_stylesheet_hrefs(doc, &n);
+    hp_stylesheet *s = hp_extract_stylesheets(doc, &n);
     assert_null(s);
     assert_int_equal((unsigned long)n, 0UL);
     hp_document_free(doc);
     n = 123;
-    assert_null(hp_extract_stylesheet_hrefs(NULL, &n));
+    assert_null(hp_extract_stylesheets(NULL, &n));
     assert_int_equal((unsigned long)n, 0UL);
-    hp_free_stylesheet_hrefs(NULL, 0);
+    hp_free_stylesheets(NULL, 0);
 }
 
 /* Fail-closed anti-DoS: more links than HP_MAX_STYLESHEETS returns the cap. */
@@ -418,10 +425,10 @@ static void test_extract_stylesheets_caps(void **state) {
     hp_document *doc = NULL;
     assert_int_equal(hp_parse(html, off, &c, &doc), HP_OK);
     size_t n = 0;
-    char **s = hp_extract_stylesheet_hrefs(doc, &n);
+    hp_stylesheet *s = hp_extract_stylesheets(doc, &n);
     assert_non_null(s);
     assert_int_equal((unsigned long)n, (unsigned long)HP_MAX_STYLESHEETS);
-    hp_free_stylesheet_hrefs(s, n);
+    hp_free_stylesheets(s, n);
     hp_document_free(doc);
     free(html);
 }
@@ -523,7 +530,7 @@ int main(void) {
         cmocka_unit_test(test_extract_script_list_caps),
         cmocka_unit_test(test_extract_stylesheets_basic),
         cmocka_unit_test(test_extract_stylesheets_rel_tokens),
-        cmocka_unit_test(test_extract_stylesheets_media_gate),
+        cmocka_unit_test(test_extract_stylesheets_media_kept),
         cmocka_unit_test(test_extract_stylesheets_none_and_null),
         cmocka_unit_test(test_extract_stylesheets_caps),
         cmocka_unit_test(test_event_handlers_stripped_by_default),

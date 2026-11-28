@@ -27,8 +27,9 @@ Depends on: `include/css_counter.h`
 - `clampv` (function) `src/css_counter.c:375` `static int clampv(long v)`
 - `cnt_reset` (function) `src/css_counter.c:379` `void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n)`
 - `cnt_increment` (function) `src/css_counter.c:392` `void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n)`
-- `cnt_leave` (function) `src/css_counter.c:407` `void cnt_leave(cnt_state *s, int depth)`
-- `cnt_resolve` (function) `src/css_counter.c:412` `size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx,
+- `cnt_set` (function) `src/css_counter.c:407` `void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n)`
+- `cnt_leave` (function) `src/css_counter.c:421` `void cnt_leave(cnt_state *s, int depth)`
+- `cnt_resolve` (function) `src/css_counter.c:426` `size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx,
          ...`
 
 ## src/css_gradient.c
@@ -84,12 +85,13 @@ Depends on: `include/css_import.h`
 - `parse_prelude` (function) `src/css_import.c:97` `static int parse_prelude(const char *s, size_t a, size_t b, ci_import *im)` -- Parses one import prelude s[a, b) (after "@import", before ';') into im. * Returns 0, or -1 when the import is...
 - `ci_scan` (function) `src/css_import.c:156` `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap)`
 - `ci_wrap` (function) `src/css_import.c:194` `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap)`
-- `ci_balanced` (function) `src/css_import.c:220` `int ci_balanced(const char *css, size_t len)`
-- `is_ident_ch` (function) `src/css_import.c:243` `static int is_ident_ch(char c)`
-- `has_scheme` (function) `src/css_import.c:250` `static int has_scheme(const char *r)` -- } else if (c == '}') { if (--depth < 0) return 0; } } return depth == 0; } static int is_ident_ch(char c) { unsigned...
-- `url_arg` (function) `src/css_import.c:266` `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)` -- Reads the argument of the url( whose '(' ends at s[a-1]: the raw reference into ref and the index past ')' into...
-- `abs_ok` (function) `src/css_import.c:297` `static int abs_ok(const char *u)`
-- `ci_rebase_urls` (function) `src/css_import.c:303` `int ci_rebase_urls(const char *css, size_t len, const char *base,
+- `ci_link_media` (function) `src/css_import.c:220` `int ci_link_media(const char *m, size_t len, char *out, size_t cap)`
+- `ci_balanced` (function) `src/css_import.c:245` `int ci_balanced(const char *css, size_t len)`
+- `is_ident_ch` (function) `src/css_import.c:268` `static int is_ident_ch(char c)`
+- `has_scheme` (function) `src/css_import.c:275` `static int has_scheme(const char *r)` -- } else if (c == '}') { if (--depth < 0) return 0; } } return depth == 0; } static int is_ident_ch(char c) { unsigned...
+- `url_arg` (function) `src/css_import.c:291` `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)` -- Reads the argument of the url( whose '(' ends at s[a-1]: the raw reference into ref and the index past ')' into...
+- `abs_ok` (function) `src/css_import.c:322` `static int abs_ok(const char *u)`
+- `ci_rebase_urls` (function) `src/css_import.c:328` `int ci_rebase_urls(const char *css, size_t len, const char *base,
                    ci_resolve_f...`
 
 ## src/css_index.c
@@ -178,6 +180,32 @@ Depends on: `include/css_box.h`, `include/css_length.h`, `include/css_mq.h`
 - `cmq_container_decl` (function) `src/css_mq.c:618` `int cmq_container_decl(const char *prop, const char *val, int *type,
                        unsig...`
 
+## src/css_nest.c
+Depends on: `include/css_nest.h`
+- `put` (function) `src/css_nest.c:21` `static int put(cn_out *o, const char *s, size_t n)` -- Appends s[0,n).
+- `puts_` (function) `src/css_nest.c:39` `static int puts_(cn_out *o, const char *s)`
+- `rewind_to` (function) `src/css_nest.c:42` `static void rewind_to(cn_out *o, size_t mark)` -- char *nb = (char *)realloc(o->b, nc); if (nb == NULL) { o->oom = 1; return -1; } o->b = nb; o->cap = nc; }...
+- `is_ws` (function) `src/css_nest.c:47` `static int is_ws(char c)`
+- `skip_quoted` (function) `src/css_nest.c:50` `static size_t skip_quoted(const char *s, size_t i, size_t n)` -- return 0; } static int puts_(cn_out *o, const char *s) { return put(o, s, strlen(s)); } /* Drops everything written...
+- `block_end` (function) `src/css_nest.c:62` `static size_t block_end(const char *s, size_t i, size_t n)` -- /* Index just past the string or escape starting at i (s[i] is a quote or a backslash). static size_t...
+- `escaped_at` (function) `src/css_nest.c:75` `static int escaped_at(const char *s, size_t a, size_t i)` -- /* Index of the '}' closing the block whose body starts at i, or n when unbalanced. static size_t block_end(const...
+- `next_item` (function) `src/css_nest.c:109` `static int next_item(const char *s, size_t i, size_t n, cn_item *it)`
+- `at_name` (function) `src/css_nest.c:147` `static void at_name(const char *s, size_t a, size_t b, char *nm, size_t cap)` -- it->next = (it->close < n) ? it->close + 1 : n; return 1; } else if (c == '}') break;   /* the enclosing block's...
+- `at_is_group` (function) `src/css_nest.c:159` `static int at_is_group(const char *nm)` -- /* Lower-case at-rule name after '@' at s[a], into nm (truncated). static void at_name(const char *s, size_t a...
+- `sels_free` (function) `src/css_nest.c:174` `static void sels_free(cn_sels *l)`
+- `split_list` (function) `src/css_nest.c:181` `static int split_list(const char *s, size_t a, size_t b, size_t *sa, size_t *sb, int max)` -- Splits s[a,b) at top-level commas into trimmed spans.
+- `dup_span` (function) `src/css_nest.c:205` `static char *dup_span(const char *s, size_t n)`
+- `resolve_one` (function) `src/css_nest.c:216` `static char *resolve_one(const char *p, const char *c, size_t cn)` -- The child selector c[0,cn) resolved against parent p: every '&' outside a string * replaced by p, or `p c` when...
+- `resolve_list` (function) `src/css_nest.c:253` `static int resolve_list(const char *s, size_t a, size_t b, const cn_sels *parents,
+              ...` -- The selector list s[a,b) resolved against parents (NULL = top level) into out. * 0, or -1 when the cross product...
+- `put_sels` (function) `src/css_nest.c:277` `static int put_sels(cn_out *o, const cn_sels *l)`
+- `flatten_style` (function) `src/css_nest.c:291` `static void flatten_style(cn_out *o, const char *s, size_t a, size_t b, const cn_sels *sels,
+    ...` -- A style rule's body [a,b) under the resolved selectors `sels`: its own declarations * as one rule, then each nested...
+- `flatten_top` (function) `src/css_nest.c:339` `static void flatten_top(cn_out *o, const char *s, size_t a, size_t b, int depth)` -- if (put(o, s + x, y - x) != 0 || put(o, "{", 1) != 0) { rewind_to(o, m2); break; } flatten_style(o, s, it.open + 1...
+- `put` (function) `src/css_nest.c:357` `put(o, s + it.open + 1, e - (it.open + 1)) != 0 || put(o, "}", 1) != 0)`
+- `cn_flatten` (function) `src/css_nest.c:377` `cn_status cn_flatten(const char *css, size_t len, char **out, size_t *out_len)`
+- `cn_has_nesting` (function) `src/css_nest.c:419` `int cn_has_nesting(const char *css, size_t len)`
+
 ## src/css_select.c
 Depends on: `include/css_select.h`
 - `csel_hex_val` (function) `src/css_select.c:25` `int csel_hex_val(char c)` -- CSS Syntax 4.3.7 escape consumption (moved from css.c; shared by quoted content values and selector identifiers).
@@ -248,20 +276,22 @@ Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `includ
 ## src/css_values.c
 Depends on: `include/css.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
 - `cv_parse_num` (function) `src/css_values.c:11` `static int cv_parse_num(const char *s, double *out, const char **endp)`
-- `parse_color_depth` (function) `src/css_values.c:18` `static int parse_color_depth(const char *v, int depth)`
-- `cv_parse_color` (function) `src/css_values.c:42` `int cv_parse_color(const char *v)`
-- `cv_interp_color` (function) `src/css_values.c:47` `int cv_interp_color(const char *v)`
-- `cv_color_ok` (function) `src/css_values.c:52` `int cv_color_ok(int c)`
-- `mix_arg` (function) `src/css_values.c:61` `static int mix_arg(const char *s, size_t n, double *pct, double *alpha, int *rgb, int depth)` -- One color-mix() argument `[<pct>] <color> [<pct>]` in s[0,n): its percentage (-1 when * absent) and its alpha in...
-- `mix_solve` (function) `src/css_values.c:110` `static int mix_solve(const char *v, int depth, int *rgb_out, double *alpha_out)` -- color-mix(in <space>, c1 [p1], c2 [p2]) (CSS Color 5 §2): percentages normalised to 100, a sum under 100 scales the...
-- `mix_color` (function) `src/css_values.c:171` `static int mix_color(const char *v, int depth)`
-- `mix_alpha` (function) `src/css_values.c:179` `static int mix_alpha(const char *v, int depth)`
-- `cv_bg_alpha_of` (function) `src/css_values.c:199` `int cv_bg_alpha_of(const char *v)`
-- `alpha_of_depth` (function) `src/css_values.c:204` `static int alpha_of_depth(const char *v, int depth)`
-- `cv_interp_bg` (function) `src/css_values.c:324` `int cv_interp_bg(const char *v)`
-- `cv_parse_color_t7` (function) `src/css_values.c:369` `int cv_parse_color_t7(const char *v)`
-- `cv_text_color` (function) `src/css_values.c:386` `int cv_text_color(const char *v)`
-- `cv_filter_scale` (function) `src/css_values.c:395` `double cv_filter_scale(int pct)`
+- `light_dark_arg` (function) `src/css_values.c:24` `static int light_dark_arg(const char *v, char *buf, size_t cap, const char **end)` -- light-dark(<light>, <dark>) (CSS Color 5 section 6) at v: copies the LIGHT argument, trimmed, into buf.
+- `is_light_dark` (function) `src/css_values.c:47` `static int is_light_dark(const char *v)`
+- `parse_color_depth` (function) `src/css_values.c:55` `static int parse_color_depth(const char *v, int depth)`
+- `cv_parse_color` (function) `src/css_values.c:87` `int cv_parse_color(const char *v)`
+- `cv_interp_color` (function) `src/css_values.c:92` `int cv_interp_color(const char *v)`
+- `cv_color_ok` (function) `src/css_values.c:97` `int cv_color_ok(int c)`
+- `mix_arg` (function) `src/css_values.c:106` `static int mix_arg(const char *s, size_t n, double *pct, double *alpha, int *rgb, int depth)` -- One color-mix() argument `[<pct>] <color> [<pct>]` in s[0,n): its percentage (-1 when * absent) and its alpha in...
+- `mix_solve` (function) `src/css_values.c:155` `static int mix_solve(const char *v, int depth, int *rgb_out, double *alpha_out)` -- color-mix(in <space>, c1 [p1], c2 [p2]) (CSS Color 5 §2): percentages normalised to 100, a sum under 100 scales the...
+- `mix_color` (function) `src/css_values.c:216` `static int mix_color(const char *v, int depth)`
+- `mix_alpha` (function) `src/css_values.c:224` `static int mix_alpha(const char *v, int depth)`
+- `cv_bg_alpha_of` (function) `src/css_values.c:244` `int cv_bg_alpha_of(const char *v)`
+- `alpha_of_depth` (function) `src/css_values.c:249` `static int alpha_of_depth(const char *v, int depth)`
+- `cv_interp_bg` (function) `src/css_values.c:374` `int cv_interp_bg(const char *v)`
+- `cv_parse_color_t7` (function) `src/css_values.c:419` `int cv_parse_color_t7(const char *v)`
+- `cv_text_color` (function) `src/css_values.c:436` `int cv_text_color(const char *v)`
+- `cv_filter_scale` (function) `src/css_values.c:445` `double cv_filter_scale(int pct)`
 
 ## src/css_vars.c
 Depends on: `include/css_select.h`, `include/css_vars.h`
@@ -457,36 +487,6 @@ Depends on: `include/exact_key.h`
 - `ek_equal` (function) `src/exact_key.c:36` `int ek_equal(const ek_key *a, const ek_key *b)`
 - `ek_swap` (function) `src/exact_key.c:41` `void ek_swap(ek_key *a, ek_key *b)`
 - `ek_free` (function) `src/exact_key.c:48` `void ek_free(ek_key *k)`
-
-## src/fb_cmdline.c
-Depends on: `include/fb_cmdline.h`, `include/fb_panes.h`, `include/freebug.h`
-- `dup_n` (function) `src/fb_cmdline.c:10` `static char *dup_n(const char *s, size_t n)`
-- `fbc_history_init` (function) `src/fb_cmdline.c:19` `void fbc_history_init(fbc_history *h)`
-- `fbc_history_free` (function) `src/fb_cmdline.c:23` `void fbc_history_free(fbc_history *h)`
-- `fbc_history_push` (function) `src/fb_cmdline.c:32` `int fbc_history_push(fbc_history *h, const char *text, size_t len)`
-- `fbc_history_prev` (function) `src/fb_cmdline.c:53` `const char *fbc_history_prev(fbc_history *h, const char *cur, size_t curlen)`
-- `fbc_history_next` (function) `src/fb_cmdline.c:63` `const char *fbc_history_next(fbc_history *h)`
-- `path_char` (function) `src/fb_cmdline.c:70` `static int path_char(char c)`
-- `fbc_complete_split` (function) `src/fb_cmdline.c:74` `long fbc_complete_split(const char *text, size_t n, char *base, size_t cap, size_t *prefix_off)`
-- `fbc_names_expr` (function) `src/fb_cmdline.c:95` `size_t fbc_names_expr(const char *base, char *out, size_t cap)`
-- `fbc_complete_pick` (function) `src/fb_cmdline.c:118` `size_t fbc_complete_pick(const char *names, const char *prefix, size_t plen,
-                    ...`
-- `fbc_filter_passes` (function) `src/fb_cmdline.c:159` `int fbc_filter_passes(int filter, int level)`
-- `fbc_filter_next` (function) `src/fb_cmdline.c:168` `int fbc_filter_next(int filter)`
-- `fbc_filter_label` (function) `src/fb_cmdline.c:173` `const char *fbc_filter_label(int filter)`
-
-## src/fb_panes.c
-Depends on: `include/fb_panes.h`
-- `tab_ok` (function) `src/fb_panes.c:110` `static int tab_ok(int tab)`
-- `fbp_tab_label` (function) `src/fb_panes.c:112` `const char *fbp_tab_label(int tab)`
-- `ieq` (function) `src/fb_panes.c:114` `static int ieq(const char *a, const char *b)`
-- `fbp_tab_from_name` (function) `src/fb_panes.c:123` `int fbp_tab_from_name(const char *name)`
-- `fbp_tab_wrap` (function) `src/fb_panes.c:130` `int fbp_tab_wrap(int tab, int dir)`
-- `fbp_tab_span` (function) `src/fb_panes.c:136` `void fbp_tab_span(int tab, double cell_w, double pad_cells, double *x, double *w)`
-- `fbp_tab_at` (function) `src/fb_panes.c:145` `int fbp_tab_at(double px, double cell_w, double pad_cells)`
-- `fbp_is_pane` (function) `src/fb_panes.c:155` `int fbp_is_pane(int tab)`
-- `fbp_js_quote` (function) `src/fb_panes.c:157` `size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap)`
-- `fbp_expr` (function) `src/fb_panes.c:186` `size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap)`
 
 
 Next: [API_p9.md](API_p9.md)

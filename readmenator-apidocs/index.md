@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 316 modules, 4261 documented entities, documentation coverage 45.0% (1899/4223 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 320 modules, 4295 documented entities, documentation coverage 44.9% (1912/4257 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (174), h (123), py (14), sh (5)
+Languages: c (177), h (124), py (14), sh (5)
 
 ## Modules
 
@@ -31,6 +31,7 @@ Languages: c (174), h (123), py (14), sh (5)
 | [`fuzz/fuzz_css.c`](modules/fuzz.fuzz_css.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_css_counter.c`](modules/fuzz.fuzz_css_counter.c.md) | libFuzzer harness for css_counter (spec/css_counter.md): hostile `content` and counter | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_css_import.c`](modules/fuzz.fuzz_css_import.c.md) | fuzz_css_import -- hostile stylesheet text through the @import prelude reader | 1 | 1 | 33.3% |
+| [`fuzz/fuzz_css_nest.c`](modules/fuzz.fuzz_css_nest.c.md) | libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets. | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_data_url.c`](modules/fuzz.fuzz_data_url.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_doc_title.c`](modules/fuzz.fuzz_doc_title.c.md) | Fuzzer for doc_title (spec/doc_title.md): the title is always valid UTF-8, bounded by | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_dom.c`](modules/fuzz.fuzz_dom.c.md) |  | 0 | 1 | 0.0% |
@@ -41,6 +42,7 @@ Languages: c (174), h (123), py (14), sh (5)
 | [`fuzz/fuzz_find_text.c`](modules/fuzz.fuzz_find_text.c.md) | libFuzzer harness for find_text (spec/find_text.md). | 0 | 2 | 33.3% |
 | [`fuzz/fuzz_frame_broker.c`](modules/fuzz.fuzz_frame_broker.c.md) |  | 0 | 0 | 0.0% |
 | [`fuzz/fuzz_freebug.c`](modules/fuzz.fuzz_freebug.c.md) |  | 0 | 1 | 0.0% |
+| [`fuzz/fuzz_grid_minmax.c`](modules/fuzz.fuzz_grid_minmax.c.md) | libFuzzer harness for fx_grid_columns_minmax (spec/grid_minmax.md). | 0 | 2 | 33.3% |
 | [`fuzz/fuzz_group_index.c`](modules/fuzz.fuzz_group_index.c.md) | libFuzzer harness for group_index (spec/group_index.md): random keys (including out-of-range ones) and key counts, checked against a naive per-key scan. | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_hls.c`](modules/fuzz.fuzz_hls.c.md) | libFuzzer harness for hls (spec/hls.md): hostile playlist text, hostile | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_html_parse.c`](modules/fuzz.fuzz_html_parse.c.md) |  | 0 | 0 | 0.0% |
@@ -105,14 +107,15 @@ Languages: c (174), h (123), py (14), sh (5)
 | [`include/css_chain.h`](modules/include.css_chain.h.md) |  | 3 | 9 | 23.1% |
 | [`include/css_color.h`](modules/include.css_color.h.md) |  | 3 | 3 | 42.9% |
 | [`include/css_computed.h`](modules/include.css_computed.h.md) |  | 1 | 4 | 33.3% |
-| [`include/css_counter.h`](modules/include.css_counter.h.md) |  | 4 | 14 | 36.8% |
+| [`include/css_counter.h`](modules/include.css_counter.h.md) |  | 4 | 15 | 35.0% |
 | [`include/css_decl.h`](modules/include.css_decl.h.md) |  | 2 | 12 | 13.3% |
 | [`include/css_gradient.h`](modules/include.css_gradient.h.md) |  | 4 | 9 | 35.7% |
-| [`include/css_import.h`](modules/include.css_import.h.md) |  | 2 | 9 | 66.7% |
+| [`include/css_import.h`](modules/include.css_import.h.md) |  | 2 | 13 | 75.0% |
 | [`include/css_index.h`](modules/include.css_index.h.md) |  | 3 | 4 | 50.0% |
 | [`include/css_length.h`](modules/include.css_length.h.md) |  | 5 | 14 | 60.0% |
 | [`include/css_mask.h`](modules/include.css_mask.h.md) | CSS Masking 1, alpha gradients only (spec/css_mask.md). | 4 | 5 | 50.0% |
 | [`include/css_mq.h`](modules/include.css_mq.h.md) |  | 4 | 7 | 75.0% |
+| [`include/css_nest.h`](modules/include.css_nest.h.md) |  | 1 | 5 | 57.1% |
 | [`include/css_select.h`](modules/include.css_select.h.md) |  | 10 | 29 | 62.5% |
 | [`include/css_text.h`](modules/include.css_text.h.md) |  | 0 | 16 | 0.0% |
 | [`include/css_values.h`](modules/include.css_values.h.md) | Single owner of CSS value interpretation for colors and backgrounds. | 0 | 8 | 33.3% |
@@ -127,7 +130,7 @@ Languages: c (174), h (123), py (14), sh (5)
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) |  | 2 | 15 | 61.1% |
 | [`include/fb_panes.h`](modules/include.fb_panes.h.md) |  | 1 | 10 | 75.0% |
 | [`include/find_text.h`](modules/include.find_text.h.md) |  | 8 | 9 | 44.4% |
-| [`include/flex_layout.h`](modules/include.flex_layout.h.md) |  | 10 | 34 | 55.6% |
+| [`include/flex_layout.h`](modules/include.flex_layout.h.md) |  | 10 | 36 | 53.2% |
 | [`include/form.h`](modules/include.form.h.md) |  | 7 | 3 | 27.3% |
 | [`include/frame_broker.h`](modules/include.frame_broker.h.md) |  | 6 | 10 | 29.4% |
 | [`include/frame_clock.h`](modules/include.frame_clock.h.md) |  | 2 | 4 | 14.3% |
@@ -139,7 +142,7 @@ Languages: c (174), h (123), py (14), sh (5)
 | [`include/host_conf.h`](modules/include.host_conf.h.md) |  | 1 | 7 | 55.6% |
 | [`include/hostblock.h`](modules/include.hostblock.h.md) |  | 4 | 5 | 50.0% |
 | [`include/hostedit.h`](modules/include.hostedit.h.md) |  | 2 | 4 | 57.1% |
-| [`include/html_parse.h`](modules/include.html_parse.h.md) |  | 5 | 18 | 50.0% |
+| [`include/html_parse.h`](modules/include.html_parse.h.md) |  | 6 | 18 | 48.0% |
 | [`include/http_cache.h`](modules/include.http_cache.h.md) |  | 5 | 13 | 21.1% |
 | [`include/identity.h`](modules/include.identity.h.md) |  | 3 | 20 | 45.8% |
 | [`include/image_decode.h`](modules/include.image_decode.h.md) |  | 4 | 9 | 42.9% |
@@ -227,16 +230,17 @@ Languages: c (174), h (123), py (14), sh (5)
 | [`src/css_chain.c`](modules/src.css_chain.c.md) |  | 3 | 17 | 38.1% |
 | [`src/css_color.c`](modules/src.css_color.c.md) |  | 4 | 12 | 41.2% |
 | [`src/css_computed.c`](modules/src.css_computed.c.md) |  | 1 | 5 | 28.6% |
-| [`src/css_counter.c`](modules/src.css_counter.c.md) |  | 3 | 16 | 30.0% |
+| [`src/css_counter.c`](modules/src.css_counter.c.md) |  | 3 | 17 | 28.6% |
 | [`src/css_gradient.c`](modules/src.css_gradient.c.md) |  | 0 | 17 | 22.2% |
-| [`src/css_import.c`](modules/src.css_import.c.md) | css_import -- @import prelude reader (spec/css_import.md). | 0 | 4 | 80.0% |
+| [`src/css_import.c`](modules/src.css_import.c.md) | css_import -- @import prelude reader (spec/css_import.md). | 0 | 5 | 83.3% |
 | [`src/css_index.c`](modules/src.css_index.c.md) | css_index -- see include/css_index.h and spec/css_index.md. | 1 | 4 | 100.0% |
 | [`src/css_length.c`](modules/src.css_length.c.md) |  | 0 | 11 | 25.0% |
 | [`src/css_mask.c`](modules/src.css_mask.c.md) |  | 0 | 6 | 42.9% |
 | [`src/css_mq.c`](modules/src.css_mq.c.md) |  | 3 | 11 | 33.3% |
+| [`src/css_nest.c`](modules/src.css_nest.c.md) |  | 4 | 4 | 33.3% |
 | [`src/css_select.c`](modules/src.css_select.c.md) |  | 0 | 19 | 65.0% |
 | [`src/css_text.c`](modules/src.css_text.c.md) | --- text-presentation extensions (Hito 23b-6) --- | 0 | 13 | 71.4% |
-| [`src/css_values.c`](modules/src.css_values.c.md) |  | 0 | 8 | 22.2% |
+| [`src/css_values.c`](modules/src.css_values.c.md) |  | 0 | 9 | 20.0% |
 | [`src/css_vars.c`](modules/src.css_vars.c.md) |  | 0 | 8 | 55.6% |
 | [`src/data_url.c`](modules/src.data_url.c.md) |  | 0 | 5 | 16.7% |
 | [`src/disk_store.c`](modules/src.disk_store.c.md) |  | 0 | 4 | 20.0% |
@@ -248,7 +252,7 @@ Languages: c (174), h (123), py (14), sh (5)
 | [`src/fb_cmdline.c`](modules/src.fb_cmdline.c.md) |  | 0 | 11 | 66.7% |
 | [`src/fb_panes.c`](modules/src.fb_panes.c.md) |  | 0 | 8 | 88.9% |
 | [`src/find_text.c`](modules/src.find_text.c.md) | find_text (ft_) -- find in page over the rendered text. spec/find_text.md. | 0 | 6 | 71.4% |
-| [`src/flex_layout.c`](modules/src.flex_layout.c.md) |  | 0 | 26 | 37.0% |
+| [`src/flex_layout.c`](modules/src.flex_layout.c.md) |  | 0 | 28 | 34.5% |
 | [`src/form.c`](modules/src.form.c.md) |  | 0 | 2 | 0.0% |
 | [`src/frame_broker.c`](modules/src.frame_broker.c.md) |  | 0 | 6 | 71.4% |
 | [`src/frame_clock.c`](modules/src.frame_clock.c.md) |  | 0 | 4 | 0.0% |
@@ -260,7 +264,7 @@ Languages: c (174), h (123), py (14), sh (5)
 | [`src/host_conf.c`](modules/src.host_conf.c.md) |  | 0 | 6 | 57.1% |
 | [`src/hostblock.c`](modules/src.hostblock.c.md) |  | 2 | 9 | 41.7% |
 | [`src/hostedit.c`](modules/src.hostedit.c.md) |  | 1 | 4 | 33.3% |
-| [`src/html_parse.c`](modules/src.html_parse.c.md) |  | 1 | 17 | 47.4% |
+| [`src/html_parse.c`](modules/src.html_parse.c.md) |  | 1 | 17 | 42.1% |
 | [`src/http_cache.c`](modules/src.http_cache.c.md) |  | 2 | 18 | 14.3% |
 | [`src/identity.c`](modules/src.identity.c.md) |  | 0 | 15 | 50.0% |
 | [`src/image_decode.c`](modules/src.image_decode.c.md) |  | 3 | 13 | 35.3% |

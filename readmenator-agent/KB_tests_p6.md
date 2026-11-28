@@ -1,6 +1,45 @@
 # Subsystem: tests (page 6 of 9)
 Previous: [KB_tests_p5.md](KB_tests_p5.md)
 
+## tests/test_js_geom.c
+- Doc: test_same_node_unions: assert_int_equal(jg_add(&t, 2, 0, 0, 5, 5), 0)...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_add_and_find` (function, line 29) `static void test_add_and_find(void **state)`
+  - `test_same_node_unions` (function, line 48) `static void test_same_node_unions(void **state)`
+  - `test_add_rejects_and_clamps` (function, line 65) `static void test_add_rejects_and_clamps(void **state)`
+  - `test_capacity_bound` (function, line 85) `static void test_capacity_bound(void **state)`
+  - `chain_parent` (function, line 97) `static dom_node_id chain_parent(void *ctx, dom_node_id n)`
+  - `test_aggregate_unions_into_ancestors` (function, line 108) `static void test_aggregate_unions_into_ancestors(void **state)`
+  - `cyclic_parent` (function, line 132) `static dom_node_id cyclic_parent(void *ctx, dom_node_id n)`
+  - `test_aggregate_cycle_terminates` (function, line 137) `static void test_aggregate_cycle_terminates(void **state)`
+  - `test_wire_roundtrip` (function, line 149) `static void test_wire_roundtrip(void **state)`
+  - `test_decode_fails_closed` (function, line 179) `static void test_decode_fails_closed(void **state)`
+  - `main` (function, line 213) `int main(void)`
+- Depends on: `include/js_geom.h`
+
+## tests/test_js_intl.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `teardown` (function, line 25) `static int teardown(void **state)`
+  - `test_install_null` (function, line 39) `static void test_install_null(void **state)`
+  - `test_number_decimal` (function, line 44) `static void test_number_decimal(void **state)`
+  - `test_number_styles` (function, line 71) `static void test_number_styles(void **state)`
+  - `test_number_compact` (function, line 90) `static void test_number_compact(void **state)`
+  - `test_number_parts_and_options` (function, line 99) `static void test_number_parts_and_options(void **state)`
+  - `test_to_locale_string` (function, line 110) `static void test_to_locale_string(void **state)`
+  - `test_date_components` (function, line 126) `static void test_date_components(void **state)`
+  - `test_date_styles_parts` (function, line 150) `static void test_date_styles_parts(void **state)`
+  - `EXPECT` (function, line 152) `EXPECT("['full','long','medium','short'].map(function(s)`
+  - `EXPECT` (function, line 154) `EXPECT("['medium','short'].map(function(s)`
+  - `test_relative_plural_list` (function, line 167) `static void test_relative_plural_list(void **state)`
+  - `test_collator_and_rest` (function, line 189) `static void test_collator_and_rest(void **state)`
+  - `main` (function, line 202) `int main(void)`
+  - `EXPECT` (macro, line 30) `#define EXPECT(src, expected)`
+- Depends on: `include/js_intl.h`, `include/js_sandbox.h`
+
 ## tests/test_js_native.c
 - Doc: test_host_functions_look_native: assert_string_equal(_r.value, (expected))...
 - Layer: testing

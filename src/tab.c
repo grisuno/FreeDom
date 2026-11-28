@@ -1236,7 +1236,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
     if (write_full(wfd, &nc, sizeof nc) != 0) return -1;
     for (size_t ci = 0; ci < nc; ++ci) {
         const pv_cont_def *cd = pv_cont_at(v, ci);
-        int32_t cf[30 + 2 * PV_GRID_TRACKS];
+        int32_t cf[30 + 3 * PV_GRID_TRACKS];
         size_t k = 0;
         cf[k++] = (int32_t)cd->parent_id;
         cf[k++] = (int32_t)cd->parent_item;
@@ -1271,6 +1271,7 @@ static int write_view_raw(int wfd, const pv_view *v) {
         cf[k++] = (int32_t)cd->item_justify_self;
         for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) cf[k++] = (int32_t)cd->col_w[gk];
         for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) cf[k++] = (int32_t)cd->row_h[gk];
+        for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) cf[k++] = (int32_t)cd->col_min[gk];
         if (write_full(wfd, cf, sizeof cf) != 0) return -1;
     }
     /* CSS 2.1 §14.2: canvas background + root <html> layout properties. These
@@ -1609,6 +1610,25 @@ static char *child_get_sheet(child_state *cs, const char *kind, const char *url,
     return body;
 }
 
+/* Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper.
+ * A stray '}' or an open comment would close the wrapper early and leak rules
+ * past their gate, so an unbalanced text fails. Returns 0, or -1 (t untouched). */
+static int css_text_wrap(css_text *t, const ci_import *cond) {
+    char open[3 * CI_COND_MAX + 64], close[8];
+    if (ci_wrap(cond, open, sizeof open, close, sizeof close) != 0) return -1;
+    if (open[0] == '\0') return 0;
+    if (!ci_balanced(t->p != NULL ? t->p : "", t->n)) return -1;
+    css_text w = { NULL, 0, 0 };
+    if (css_text_put(&w, open, strlen(open)) != 0 || css_text_put(&w, t->p, t->n) != 0
+        || css_text_put(&w, "\n", 1) != 0 || css_text_put(&w, close, strlen(close)) != 0) {
+        free(w.p);
+        return -1;
+    }
+    free(t->p);
+    *t = w;
+    return 0;
+}
+
 /* Writes into out the sheet's @import tree (spec/css_import.md) -- each imported
  * sheet fetched like a <link>, expanded recursively and wrapped in its
  * layer/supports/media condition -- followed by the sheet's own text when
@@ -1634,22 +1654,12 @@ static int sheet_expand(child_state *cs, const char *base, const char *body, siz
         char *cbody = child_get_sheet(cs, "@import", target, &clen);
         if (cbody == NULL) continue;
         css_text sub = { NULL, 0, 0 };
-        char open[3 * CI_COND_MAX + 64], close[8];
-        int ok = sheet_expand(cs, target, cbody, clen, depth + 1, 1, left, &sub) == 0
-              && ci_wrap(&ims[i], open, sizeof open, close, sizeof close) == 0;
-        /* A wrapper only holds around a balanced text: a stray '}' or an open comment
-         * would close it early and leak the rules past their media gate. */
-        if (ok && open[0] != '\0' && !ci_balanced(sub.p != NULL ? sub.p : "", sub.n)) {
-            log_external_skip(&cs->log, "@import", "dropped (unbalanced)", target);
-            ok = 0;
-        }
-        if (ok) {
+        if (sheet_expand(cs, target, cbody, clen, depth + 1, 1, left, &sub) != 0
+            || css_text_wrap(&sub, &ims[i]) != 0) {
+            log_external_skip(&cs->log, "@import", "dropped (unbalanced or over budget)", target);
+        } else {
             size_t mark = out->n;
-            if (css_text_put(out, open, strlen(open)) != 0
-                || css_text_put(out, sub.p, sub.n) != 0
-                || css_text_put(out, "\n", 1) != 0
-                || css_text_put(out, close, strlen(close)) != 0
-                || css_text_put(out, "\n", 1) != 0) {
+            if (css_text_put(out, sub.p, sub.n) != 0 || css_text_put(out, "\n", 1) != 0) {
                 out->n = mark;                          /* never a half-written wrapper */
                 if (out->p != NULL) out->p[mark] = '\0';
                 log_external_skip(&cs->log, "@import", "dropped (over budget)", target);
@@ -1698,27 +1708,40 @@ static void extern_css_append(child_state *cs, const css_text *t, const char *sr
  * or over-budget bodies are never parsed). Caller opens the net window
  * (cs->net_active). */
 static void child_fetch_stylesheets(child_state *cs) {
-    size_t nhrefs = 0;
+    size_t nlinks = 0;
     int left = CI_MAX_PER_PAGE;
-    char **hrefs = hp_extract_stylesheet_hrefs(cs->doc, &nhrefs);
-    for (size_t i = 0; i < nhrefs; i++) {
+    hp_stylesheet *links = hp_extract_stylesheets(cs->doc, &nlinks);
+    for (size_t i = 0; i < nlinks; i++) {
+        const char *raw = links[i].href;
+        /* <link media> is a media query list: wrapped like an @import so the
+         * parser's own gate decides with the render width (spec/css_import.md). */
+        ci_import cond;
+        memset(&cond, 0, sizeof cond);
+        int lm = ci_link_media(links[i].media,
+                               links[i].media != NULL ? strlen(links[i].media) : 0,
+                               cond.media, sizeof cond.media);
+        if (lm == CI_LM_SKIP) {
+            log_external_skip(&cs->log, "stylesheet", "dropped (media not wrappable)", raw);
+            continue;
+        }
         char abs[CI_URL_MAX];
-        const char *base = hrefs[i];
+        const char *base = raw;
         if (cs->page_url != NULL
-            && tab_url_resolve(NULL, cs->page_url, hrefs[i], abs, sizeof abs) == 0)
+            && tab_url_resolve(NULL, cs->page_url, raw, abs, sizeof abs) == 0)
             base = abs;
         size_t blen = 0;
         char *body = child_get_sheet(cs, "stylesheet", base, &blen);
         if (body == NULL) continue;
         css_text t = { NULL, 0, 0 };
-        if (blen > 0 && sheet_expand(cs, base, body, blen, 0, 1, &left, &t) == 0)
-            extern_css_append(cs, &t, hrefs[i]);
+        if (blen > 0 && sheet_expand(cs, base, body, blen, 0, 1, &left, &t) == 0
+            && (lm != CI_LM_WRAP || css_text_wrap(&t, &cond) == 0))
+            extern_css_append(cs, &t, raw);
         else if (blen > 0)
-            log_external_skip(&cs->log, "stylesheet", "dropped (over budget)", hrefs[i]);
+            log_external_skip(&cs->log, "stylesheet", "dropped (over budget or unbalanced)", raw);
         free(t.p);
         free(body);
     }
-    hp_free_stylesheet_hrefs(hrefs, nhrefs);
+    hp_free_stylesheets(links, nlinks);
 
     size_t nst = (cs->idx != NULL) ? dom_get_by_tag(cs->idx, "style", NULL, 0) : 0;
     dom_node_id *st = (nst > 0) ? (dom_node_id *)calloc(nst, sizeof *st) : NULL;
@@ -3583,7 +3606,7 @@ static int read_view_raw(int fd, pv_view **out) {
         if (read_full(fd, &nc, sizeof nc) != 0) { pv_free(v); return -1; }
         if (nc > PV_MAX_CONTAINERS_WIRE) { pv_free(v); return -1; }
         for (size_t ci = 0; ci < nc; ++ci) {
-            int32_t cf[30 + 2 * PV_GRID_TRACKS];
+            int32_t cf[30 + 3 * PV_GRID_TRACKS];
             if (read_full(fd, cf, sizeof cf) != 0) { pv_free(v); return -1; }
             pv_cont_def cd;
             memset(&cd, 0, sizeof cd);
@@ -3627,6 +3650,11 @@ static int read_view_raw(int fd, pv_view **out) {
             cd.item_justify_self = cf[k++];
             for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) cd.col_w[gk] = cf[k++];
             for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) cd.row_h[gk] = cf[k++];
+            /* A hostile minimum is a length like any other: clamped, never trusted. */
+            for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) {
+                int m = cf[k++];
+                cd.col_min[gk] = (m < 0) ? 0 : (m > CSS_LEN_MAX) ? CSS_LEN_MAX : m;
+            }
             /* A hostile worker cannot make the parent chain point outside the
              * table: an out-of-range parent degrades the container to top level
              * (flat layout, exactly today's behaviour) instead of indexing wild. */

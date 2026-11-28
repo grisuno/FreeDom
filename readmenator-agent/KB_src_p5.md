@@ -1,5 +1,79 @@
-# Subsystem: src (page 5 of 10)
+# Subsystem: src (page 5 of 11)
 Previous: [KB_src_p4.md](KB_src_p4.md)
+
+## src/freedom.c
+- Doc: hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `hl_frames` (struct, line 210)
+  - `hl_font_stash` (struct, line 636)
+  - `print_usage` (function, line 55) `static void print_usage(FILE *fp, const char *prog)`
+  - `is_https_url` (function, line 84) `static int is_https_url(const char *s)`
+  - `is_http_url` (function, line 88) `static int is_http_url(const char *s)`
+  - `is_overlay_http` (function, line 93) `static int is_overlay_http(const char *s)`
+  - `now_us` (function, line 149) `static uint64_t now_us(void)`
+  - `timings_ensure_init` (function, line 155) `static void timings_ensure_init(void)`
+  - `timings_enabled` (function, line 159) `static int timings_enabled(void)`
+  - `timings_dump` (function, line 163) `static void timings_dump(void)`
+  - `hl_frame_top_msg` (function, line 215) `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)`
+  - `user_impersonate_enabled` (function, line 236) `static int user_impersonate_enabled(void)`
+  - `read_file` (function, line 243) `static char *read_file(const char *path, size_t *out_len)`
+  - `headless_load_hosts` (function, line 261) `static void headless_load_hosts(void)`
+  - `apply_identity` (function, line 281) `static void apply_identity(sf_config *cfg)`
+  - `apply_as_gui` (function, line 286) `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)`
+  - `is_blank_text` (function, line 324) `static int is_blank_text(const char *s)`
+  - `print_doc` (function, line 337) `static void print_doc(const rd_doc *doc)`
+  - `print_console` (function, line 430) `static void print_console(const fb_buffer *log)`
+  - `print_dom` (function, line 447) `static void print_dom(const rd_doc *doc)`
+  - `print_dom_css` (function, line 462) `static void print_dom_css(const rd_doc *doc)`
+  - `headless_fetch` (function, line 486) `static int headless_fetch(void *ctx, const char *method, const char *url,
+                       ...`
+  - `foldback_cookies` (function, line 575) `static void foldback_cookies(const char *url, const char *jar)`
+  - `print_css_drops` (function, line 599) `static void print_css_drops(const char *html, size_t len)`
+  - `hl_font_stash_free` (function, line 644) `static void hl_font_stash_free(hl_font_stash *s)`
+  - `hl_css_sink` (function, line 657) `static void hl_css_sink(void *vctx, const char *url,
+                        const char *body, si...`
+  - `hl_font_fetch` (function, line 694) `static int hl_font_fetch(void *vctx, const char *url,
+                         int *out_status, c...`
+  - `render_page` (function, line 722) `static int render_page(const char *html, size_t len, const char *top_url,
+                       ...`
+  - `first` (function, line 803) `* always cleared first (fetch_and_render may paint several pages per
+     * process). A NULL top_...`
+  - `sf_reason` (function, line 1001) `static const char *sf_reason(sf_status ss)`
+  - `fetch_and_render_one` (function, line 1023) `static int fetch_and_render_one(const char *url, char **out_nav)`
+  - `elsewhere` (function, line 1086) `* page whose script immediately forwards elsewhere (e.g. a search engine's
+ * JS-capability inter...`
+  - `parent` (function, line 1112) `* gated by the parent (ln_resolve: a local target stays under the document's
+ * directory, a remo...`
+  - `run_headless` (function, line 1149) `static int run_headless(const char *target)`
+  - `video_fetch_with_fallback` (function, line 1186) `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
+                     ...`
+  - `run_dump_video` (function, line 1297) `static int run_dump_video(const char *url)`
+  - `main` (function, line 1316) `int main(int argc, char **argv)`
+  - `gets` (function, line 482) `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
+  - `pool` (function, line 789) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
+  - `only` (function, line 875) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
+  - `BLOCKED` (function, line 1051) `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
+  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
+  - `_DEFAULT_SOURCE` (macro, line 10) `#define _DEFAULT_SOURCE`
+  - `EXIT_OK` (macro, line 51) `#define EXIT_OK`
+  - `EXIT_ERROR` (macro, line 52) `#define EXIT_ERROR`
+  - `EXIT_USAGE` (macro, line 53) `#define EXIT_USAGE`
+  - `CSS_DROPS_REPORT_MAX` (macro, line 174) `#define CSS_DROPS_REPORT_MAX`
+  - `HL_FONT_MAX_SHEETS` (macro, line 633) `#define HL_FONT_MAX_SHEETS`
+  - `HL_FONT_MAX_BYTES` (macro, line 634) `#define HL_FONT_MAX_BYTES`
+  - `HL_JS_NAV_MAX` (macro, line 1019) `#define HL_JS_NAV_MAX`
+- Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
+
+## src/group_index.c
+- Doc: group_index (gi_) -- spec/group_index.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `key_ok` (function, line 6) `static int key_ok(int k, size_t nkeys)`
+  - `gi_build` (function, line 10) `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items)`
+- Depends on: `include/group_index.h`
 
 ## src/hls.c
 - Doc: last_char: Finds the last occurrence of character `c` in `s` (length `n`). * Returns NULL if not...
@@ -114,22 +188,22 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `hp_extract_script_list` (function, line 164) `hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count)`
   - `hp_free_scripts` (function, line 238) `void hp_free_scripts(hp_script *scripts, size_t count)`
   - `attr_has_token_ci` (function, line 251) `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)`
-  - `link_is_active_stylesheet` (function, line 272) `static int link_is_active_stylesheet(lxb_dom_element_t *el,
-                                     ...`
-  - `hp_extract_stylesheet_hrefs` (function, line 294) `char **hp_extract_stylesheet_hrefs(const hp_document *doc, size_t *out_count)`
-  - `hp_free_stylesheet_hrefs` (function, line 328) `void hp_free_stylesheet_hrefs(char **hrefs, size_t count)`
-  - `strip_event_handlers` (function, line 334) `static void strip_event_handlers(lxb_html_document_t *document)`
-  - `hp_config_default` (function, line 357) `hp_config hp_config_default(void)`
-  - `hp_validate_input` (function, line 365) `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
-  - `hp_parse` (function, line 375) `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
-  - `hp_element_count` (function, line 409) `size_t hp_element_count(const hp_document *doc)`
-  - `hp_script_count` (function, line 419) `size_t hp_script_count(const hp_document *doc)`
-  - `hp_event_handler_count` (function, line 429) `size_t hp_event_handler_count(const hp_document *doc)`
-  - `hp_extract_text` (function, line 445) `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
-  - `hp_get_title` (function, line 464) `char *hp_get_title(const hp_document *doc, size_t *out_len)`
-  - `hp_free` (function, line 479) `void hp_free(char *buf)`
-  - `hp_document_free` (function, line 483) `void hp_document_free(hp_document *doc)`
-  - `hp_document_root` (function, line 489) `const void *hp_document_root(const hp_document *doc)`
+  - `link_is_stylesheet` (function, line 272) `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
+     ...`
+  - `hp_extract_stylesheets` (function, line 291) `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
+  - `hp_free_stylesheets` (function, line 320) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
+  - `strip_event_handlers` (function, line 326) `static void strip_event_handlers(lxb_html_document_t *document)`
+  - `hp_config_default` (function, line 349) `hp_config hp_config_default(void)`
+  - `hp_validate_input` (function, line 357) `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
+  - `hp_parse` (function, line 367) `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
+  - `hp_element_count` (function, line 401) `size_t hp_element_count(const hp_document *doc)`
+  - `hp_script_count` (function, line 411) `size_t hp_script_count(const hp_document *doc)`
+  - `hp_event_handler_count` (function, line 421) `size_t hp_event_handler_count(const hp_document *doc)`
+  - `hp_extract_text` (function, line 437) `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
+  - `hp_get_title` (function, line 456) `char *hp_get_title(const hp_document *doc, size_t *out_len)`
+  - `hp_free` (function, line 471) `void hp_free(char *buf)`
+  - `hp_document_free` (function, line 475) `void hp_document_free(hp_document *doc)`
+  - `hp_document_root` (function, line 481) `const void *hp_document_root(const hp_document *doc)`
   - `lxb_dom_element_has_attribute` (function, line 230) `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
   - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
 - Depends on: `include/dom.h`, `include/html_parse.h`, `include/util.h`
@@ -333,163 +407,6 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `jdce_install` (function, line 9) `int jdce_install(JSContext *ctx);`
   - `FREEDOM_JS_CUSTOM_ELEMENTS_H` (macro, line 2) `#define FREEDOM_JS_CUSTOM_ELEMENTS_H`
 - Imported by: `src/js_custom_elements.c`, `src/js_dom.c`
-
-## src/js_dom.c
-- Doc: jd_handle: Coerces a JS argument to a node handle.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jd_method` (struct, line 456)
-  - `jd_opaque_get` (function, line 27) `jd_opaque *jd_opaque_get(JSContext *ctx)`
-  - `jd_idx` (function, line 31) `dom_index *jd_idx(JSContext *ctx)`
-  - `jd_handle` (function, line 40) `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out)`
-  - `jd_handle_or_null` (function, line 47) `JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)`
-  - `m_node_count` (function, line 53) `static JSValue m_node_count(JSContext *ctx, JSValueConst this_val,
-                            in...`
-  - `m_get_element_by_id` (function, line 59) `static JSValue m_get_element_by_id(JSContext *ctx, JSValueConst this_val,
-                       ...`
-  - `jd_query_list` (function, line 70) `static JSValue jd_query_list(JSContext *ctx, JSValueConst arg, int by_class)`
-  - `m_get_by_tag` (function, line 100) `static JSValue m_get_by_tag(JSContext *ctx, JSValueConst this_val,
-                            in...`
-  - `m_get_by_class` (function, line 106) `static JSValue m_get_by_class(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_tag_name` (function, line 112) `static JSValue m_tag_name(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-  - `m_get_attribute` (function, line 122) `static JSValue m_get_attribute(JSContext *ctx, JSValueConst this_val,
-                           ...`
-  - `m_parent` (function, line 135) `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,
-                        int argc, ...`
-  - `m_first_child` (function, line 143) `static JSValue m_first_child(JSContext *ctx, JSValueConst this_val,
-                             ...`
-  - `m_node_kind` (function, line 152) `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_child_node` (function, line 159) `static JSValue m_child_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_sibling_node` (function, line 166) `static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_create_char` (function, line 174) `static JSValue m_create_char(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_next_sibling` (function, line 188) `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_precedes` (function, line 196) `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-  - `m_text_content` (function, line 207) `static JSValue m_text_content(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_set_text` (function, line 217) `static JSValue m_set_text(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-  - `m_get_title` (function, line 231) `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,
-                           int ...`
-  - `m_set_title` (function, line 239) `static JSValue m_set_title(JSContext *ctx, JSValueConst this_val,
-                           int ...`
-  - `m_create_element` (function, line 252) `static JSValue m_create_element(JSContext *ctx, JSValueConst this_val,
-                          ...`
-  - `m_append_child` (function, line 264) `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_move_children` (function, line 275) `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_clone_node` (function, line 289) `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_insert_before` (function, line 299) `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
-                           ...`
-  - `m_remove_child` (function, line 311) `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_set_attribute` (function, line 320) `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
-                           ...`
-  - `m_remove_attribute` (function, line 336) `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
-                        ...`
-  - `m_set_inner_html` (function, line 348) `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
-                          ...`
-  - `m_get_inner_html` (function, line 364) `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
-                          ...`
-  - `m_rect` (function, line 399) `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_computed` (function, line 420) `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_query_selector` (function, line 465) `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
-                          ...`
-  - `m_query_selector_all` (function, line 480) `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
-                      ...`
-  - `m_matches` (function, line 514) `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
-                         int argc...`
-  - `m_closest` (function, line 526) `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
-                         int argc...`
-  - `m_attr_names` (function, line 538) `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
-                            in...`
-  - `jd_is_mutator` (function, line 605) `static int jd_is_mutator(const char *name)`
-  - `jd_freeze_mutators` (function, line 611) `static int jd_freeze_mutators(JSContext *jsctx)`
-  - `attrNames` (function, line 697) `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
-     * a missing '...`
-  - `js_env` (function, line 1445) `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
- * document shim (uses...`
-  - `jd_install` (function, line 1999) `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
-  - `jd_rebind` (function, line 2083) `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
-  - `jd_flush_custom_elements` (function, line 2093) `void jd_flush_custom_elements(js_context *ctx)`
-  - `fails` (function, line 2107) `* cap is reached or an allocation fails (caller stops), else 0. */
-static int cb_append(char **bu...`
-  - `jd_install_console` (function, line 2221) `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
-  - `jd_set_cookies` (function, line 2258) `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
-  - `jd_get_cookies` (function, line 2278) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
-  - `jd_set_computed` (function, line 2301) `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
-  - `jd_set_geometry` (function, line 2312) `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
-  - `table` (function, line 645) `* a table (dom.viewport() non-null);`
-  - `scripts` (function, line 916) `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
-  - `enough` (function, line 1089) `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
-  - `ms` (function, line 1236) `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
-  - `empty` (function, line 1437) `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
-  - `geometry` (function, line 1439) `* constant geometry (zero real leak);`
-  - `size` (function, line 1442) `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
-  - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
-  - `JD_COMPUTED_VALUE_MAX` (macro, line 414) `#define JD_COMPUTED_VALUE_MAX`
-  - `JD_QSA_INLINE` (macro, line 477) `#define JD_QSA_INLINE`
-- Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_intl.h`, `include/js_sandbox.h`, `include/web_storage.h`, `src/js_custom_elements.h`, `src/js_dom_ext.h`, `src/js_dom_internal.h`, `src/js_location_internal.h`, `src/js_native_internal.h`
-
-## src/js_dom_ext.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `registration` (function, line 482) `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
- * observer...`
-  - `run` (function, line 1350) `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
-  - `order` (function, line 1365) `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
- * possib...`
-  - `jdx_install` (function, line 1431) `int jdx_install(JSContext *ctx)`
-  - `jd_install_repl_api` (function, line 1440) `jd_status jd_install_repl_api(js_context *ctx)`
-  - `jd_set_repl_css` (function, line 1448) `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
-  - `jd_install_geolocation` (function, line 1461) `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
-  - `jd_install_indexeddb` (function, line 1480) `jd_status jd_install_indexeddb(js_context *ctx)`
-  - `identity` (function, line 105) `* identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*...`
-  - `cancels` (function, line 1001) `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
-- Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_ext.h`, `src/js_native_internal.h`
-
-## src/js_dom_ext.h
-- Doc: Private to js_dom.c / js_dom_ext.c: installs the DOM Standard extras (tree
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jdx_install` (function, line 10) `int jdx_install(JSContext *ctx);`
-  - `FREEDOM_JS_DOM_EXT_H` (macro, line 2) `#define FREEDOM_JS_DOM_EXT_H`
-- Imported by: `src/js_dom.c`, `src/js_dom_ext.c`
-
-## src/js_dom_internal.h
-- Doc: Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): the context...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jd_opaque_get` (function, line 11) `jd_opaque *jd_opaque_get(JSContext *ctx);`
-  - `jd_idx` (function, line 12) `dom_index *jd_idx(JSContext *ctx);`
-  - `jd_handle` (function, line 14) `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out);`
-  - `FREEDOM_JS_DOM_INTERNAL_H` (macro, line 2) `#define FREEDOM_JS_DOM_INTERNAL_H`
-- Depends on: `include/dom.h`, `include/js_dom.h`
-- Imported by: `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`
-
-## src/js_embed.c
-- Doc: try_create_iframe_from_script: Scans an inline script body for `video[N]` or `video_data`...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `try_create_iframe_from_script` (function, line 87) `static int try_create_iframe_from_script(dom_index *idx,
-                                        ...`
-  - `jd_video_from_scripts` (function, line 204) `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts,
-                   ...`
-  - `jd_inject_video_shim` (function, line 243) `jd_status jd_inject_video_shim(js_context *ctx)`
-  - `scan_video_url` (function, line 257) `static int scan_video_url(const char *body, size_t blen,
-                           char *out, si...`
-  - `jd_process_iframes` (function, line 295) `void jd_process_iframes(js_context *ctx, dom_index *idx,
-                        jd_fetch_fn fn, ...`
-  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-- Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
 
 
 Next: [KB_src_p6.md](KB_src_p6.md)

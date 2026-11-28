@@ -290,8 +290,8 @@ static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
 
     double col_x[BT_MAX_CHILDREN];
     double col_w[BT_MAX_CHILDREN];
-    if (fx_grid_columns_weighted(cw, cols, node->gap, node->grid_track,
-                                 node->grid_ntrack, col_x, col_w) != FX_OK)
+    if (fx_grid_columns_minmax(cw, cols, node->gap, node->grid_track, node->grid_track_min,
+                               node->grid_ntrack, col_x, col_w) != FX_OK)
         return BT_ERR_RANGE;
 
     /* Place every child (row, start column) honouring its span. Each row index

@@ -1,10 +1,11 @@
 # `src/css_values.c`
 
-> Source: [src/css_values.c:1](../../src/css_values.c#L1) | language `c` | coverage 22.2% | [API index](../index.md)
+> Source: [src/css_values.c:1](../../src/css_values.c#L1) | language `c` | coverage 20.0% | [API index](../index.md)
 
 ## Contents
 
 - **Functions:** [`cv_parse_color`](#cv_parse_color), [`cv_interp_color`](#cv_interp_color), [`cv_color_ok`](#cv_color_ok), [`cv_bg_alpha_of`](#cv_bg_alpha_of), [`cv_interp_bg`](#cv_interp_bg), [`cv_parse_color_t7`](#cv_parse_color_t7), [`cv_text_color`](#cv_text_color), [`cv_filter_scale`](#cv_filter_scale)
+- **Macros:** [`CV_LD_MAX`](#cv_ld_max)
 
 ## Call Graph
 
@@ -31,7 +32,7 @@ flowchart LR
 
 ### `cv_parse_color`
 
-`function` | [src/css_values.c:42](../../src/css_values.c#L42)
+`function` | [src/css_values.c:87](../../src/css_values.c#L87)
 
 ```c
 int cv_parse_color(const char *v)
@@ -53,7 +54,7 @@ int cv_parse_color(const char *v)
 
 ### `cv_interp_color`
 
-`function` | [src/css_values.c:47](../../src/css_values.c#L47)
+`function` | [src/css_values.c:92](../../src/css_values.c#L92)
 
 ```c
 int cv_interp_color(const char *v)
@@ -75,7 +76,7 @@ int cv_interp_color(const char *v)
 
 ### `cv_color_ok`
 
-`function` | [src/css_values.c:52](../../src/css_values.c#L52)
+`function` | [src/css_values.c:97](../../src/css_values.c#L97)
 
 ```c
 int cv_color_ok(int c)
@@ -95,7 +96,7 @@ int cv_color_ok(int c)
 
 ### `cv_bg_alpha_of`
 
-`function` | [src/css_values.c:199](../../src/css_values.c#L199)
+`function` | [src/css_values.c:244](../../src/css_values.c#L244)
 
 ```c
 int cv_bg_alpha_of(const char *v)
@@ -117,7 +118,7 @@ int cv_bg_alpha_of(const char *v)
 
 ### `cv_interp_bg`
 
-`function` | [src/css_values.c:324](../../src/css_values.c#L324)
+`function` | [src/css_values.c:374](../../src/css_values.c#L374)
 
 ```c
 int cv_interp_bg(const char *v)
@@ -139,7 +140,7 @@ int cv_interp_bg(const char *v)
 
 ### `cv_parse_color_t7`
 
-`function` | [src/css_values.c:369](../../src/css_values.c#L369)
+`function` | [src/css_values.c:419](../../src/css_values.c#L419)
 
 ```c
 int cv_parse_color_t7(const char *v)
@@ -169,7 +170,7 @@ Sentinels (-1 invalid, CC_COLOR_CURRENT, CC_COLOR_TRANSPARENT) pass through unch
 
 ### `cv_text_color`
 
-`function` | [src/css_values.c:386](../../src/css_values.c#L386)
+`function` | [src/css_values.c:436](../../src/css_values.c#L436)
 
 ```c
 int cv_text_color(const char *v)
@@ -191,7 +192,7 @@ int cv_text_color(const char *v)
 
 ### `cv_filter_scale`
 
-`function` | [src/css_values.c:395](../../src/css_values.c#L395)
+`function` | [src/css_values.c:445](../../src/css_values.c#L445)
 
 ```c
 double cv_filter_scale(int pct)
@@ -210,5 +211,19 @@ The style stores 0 for "not declared" and 100 is the identity: both are exactly 
 **Returns:** `double`
 
 > **Inherited:** Documentation from [`cv_filter_scale`](#cv_filter_scale) (include/css_values.h:20).
+
+---
+
+## Macros
+
+<a id="cv_ld_max"></a>
+
+### `CV_LD_MAX`
+
+`macro` | [src/css_values.c:18](../../src/css_values.c#L18)
+
+```c
+#define CV_LD_MAX
+```
 
 ---

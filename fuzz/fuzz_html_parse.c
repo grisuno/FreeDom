@@ -8,9 +8,11 @@
  */
 
 #include "html_parse.h"
+#include "css_import.h"
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     hp_config cfg = hp_config_default();
@@ -41,13 +43,20 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         /* Stylesheet-href extraction over hostile markup (Hito 27): bounded by
          * HP_MAX_STYLESHEETS, every entry a non-empty owned string. */
         size_t nsheets = 0;
-        char **hrefs = hp_extract_stylesheet_hrefs(doc, &nsheets);
+        hp_stylesheet *hrefs = hp_extract_stylesheets(doc, &nsheets);
         if (nsheets > HP_MAX_STYLESHEETS) __builtin_trap();
         if ((hrefs == NULL) != (nsheets == 0)) __builtin_trap();
         for (size_t i = 0; i < nsheets; i++) {
-            if (hrefs[i] == NULL || hrefs[i][0] == '\0') __builtin_trap();
+            if (hrefs[i].href == NULL || hrefs[i].href[0] == '\0') __builtin_trap();
+            if (hrefs[i].media != NULL && hrefs[i].media[0] == '\0') __builtin_trap();
+            char mo[CI_COND_MAX];
+            if (hrefs[i].media != NULL &&
+                ci_link_media(hrefs[i].media, strlen(hrefs[i].media), mo, sizeof mo) == CI_LM_WRAP) {
+                for (const char *q = mo; *q; ++q)
+                    if (*q == '{' || *q == '}' || *q == ';' || *q == '\\') __builtin_trap();
+            }
         }
-        hp_free_stylesheet_hrefs(hrefs, nsheets);
+        hp_free_stylesheets(hrefs, nsheets);
 
         (void)hp_element_count(doc);
         (void)hp_script_count(doc);

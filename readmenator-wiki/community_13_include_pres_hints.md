@@ -1,6 +1,6 @@
 # include: pres_hints
 
-*Community 12 | 7 files | cohesion 0.60*
+*Community 13 | 7 files | cohesion 0.60*
 
 ## Definition
 
@@ -58,7 +58,7 @@ This community groups 7 file(s) rooted at `include` with dominant language c (co
 
 ## Connections
 
-- [EXTRACTED] depends_on community 1 <-> 12 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/table_layout.h.
+- [EXTRACTED] depends_on community 0 <-> 13 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/table_layout.h.
 
 ## Risks
 

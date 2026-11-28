@@ -1,12 +1,23 @@
-# include: css
+# src: css
 
-*Community 2 | 58 files | cohesion 0.69*
+*Community 2 | 59 files | cohesion 0.68*
 
 ## Definition
 
-This community groups 58 file(s) rooted at `include` with dominant language c (cohesion 0.69). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `CAR_INLINE_SPEC`, `CAR_LAYER_NAME_MAX`, `CAR_MAX_DEPTH`, `CAR_MAX_LAYERS`. Core file: `tests/test_css.c` (374 symbols). Documented purpose: libFuzzer harness for css_counter (spec/css_counter.md): hostile `content` and counter.
+This community groups 59 file(s) rooted at `src` with dominant language c (cohesion 0.68). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `BT_LEN_AUTO`, `BT_SC_DEPTH`, `BT_WRAP_EPS`, `CAR_INLINE_SPEC`. Core file: `tests/test_css.c` (374 symbols). Documented purpose: libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets..
 
 ## Files
+
+### `src` (20 files)
+
+| File | Language | Layer | Symbols | Doc |
+|------|----------|-------|---------|-----|
+| `src/box_tree.c` | c | utility | 34 | no |
+| `src/compositor.c` | c | utility | 7 | no |
+| `src/css.c` | c | utility | 276 | no |
+| `src/css_atrule.c` | c | utility | 11 | no |
+| `src/css_box.c` | c | utility | 53 | no |
+| `src/css_chain.c` | c | utility | 27 | no |
 
 ### `include` (19 files)
 
@@ -19,17 +30,6 @@ This community groups 58 file(s) rooted at `include` with dominant language c (c
 | `include/css_chain.h` | h | utility | 13 | no |
 | `include/css_color.h` | h | utility | 7 | no |
 
-### `src` (19 files)
-
-| File | Language | Layer | Symbols | Doc |
-|------|----------|-------|---------|-----|
-| `src/compositor.c` | c | utility | 7 | no |
-| `src/css.c` | c | utility | 276 | no |
-| `src/css_atrule.c` | c | utility | 11 | no |
-| `src/css_box.c` | c | utility | 53 | no |
-| `src/css_chain.c` | c | utility | 27 | no |
-| `src/css_color.c` | c | utility | 36 | no |
-
 ### `tests` (17 files)
 
 | File | Language | Layer | Symbols | Doc |
@@ -37,7 +37,7 @@ This community groups 58 file(s) rooted at `include` with dominant language c (c
 | `tests/test_compositor.c` | c | testing | 23 | no |
 | `tests/test_css.c` | c | testing | 374 | no |
 | `tests/test_css_atrule.c` | c | testing | 10 | yes |
-| `tests/test_css_box.c` | c | testing | 13 | no |
+| `tests/test_css_box.c` | c | testing | 15 | no |
 | `tests/test_css_color.c` | c | testing | 37 | no |
 
 ### `fuzz` (3 files)
@@ -45,17 +45,17 @@ This community groups 58 file(s) rooted at `include` with dominant language c (c
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_css.c` | c | utility | 2 | no |
-| `fuzz/fuzz_css_counter.c` | c | utility | 1 | yes |
+| `fuzz/fuzz_css_nest.c` | c | utility | 1 | yes |
 | `fuzz/fuzz_text_case.c` | c | utility | 1 | yes |
 
-*... and 38 more files in this community.*
+*... and 39 more files in this community.*
 
 
 ## Key Symbols
 
 - `fuzz_root_match` (function, `fuzz/fuzz_css.c:77`) `static int fuzz_root_match(void *ctx, const css_sel *sel)` - Root matcher for the attribute-scoped custom-property path: a fixed <html class="theme-dark" data-co
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_css.c:91`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_css_counter.c:11`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `there` (function, `fuzz/fuzz_css_nest.c:7`) `* safety and the bound are required there (spec/css_nest.md). */ #include <stdde`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_text_case.c:13`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `FREEDOM_COMPOSITOR_H` (macro, `include/compositor.h:2`) `#define FREEDOM_COMPOSITOR_H`
 - `cx_layer` (enum, `include/compositor.h:27`) - allocation: given a box's already-resolved style scalars it decides (a) whether the box establishes
@@ -72,43 +72,49 @@ This community groups 58 file(s) rooted at `include` with dominant language c (c
 - `css_status` (enum, `include/css.h:30`)
 - `css_align` (enum, `include/css.h:36`)
 - `css_display` (enum, `include/css.h:44`)
-- `CSS_DISP_INLINE_OUTER` (macro, `include/css.h:74`) `#define CSS_DISP_INLINE_OUTER`
-- `CSS_DISP_INNER_MASK` (macro, `include/css.h:75`) `#define CSS_DISP_INNER_MASK`
-- `css_justify` (enum, `include/css.h:77`)
-- `CSS_GAP_MAX` (macro, `include/css.h:88`) `#define CSS_GAP_MAX`
-- `CSS_GRID_COLS_MAX` (macro, `include/css.h:89`) `#define CSS_GRID_COLS_MAX`
-- `CSS_GRID_TRACKS_MAX` (macro, `include/css.h:90`) `#define CSS_GRID_TRACKS_MAX`
-- `verbatim` (function, `include/css.h:92`) `* the quoted row strings verbatim (flex_layout parses them);`
-- `CSS_GRID_AREAS_MAX` (macro, `include/css.h:96`) `#define CSS_GRID_AREAS_MAX`
-- `CSS_GRAD_STOPS_MAX` (macro, `include/css.h:97`) `#define CSS_GRAD_STOPS_MAX`
-- `CSS_LINE_MIN` (macro, `include/css.h:98`) `#define CSS_LINE_MIN`
-- `CSS_LINE_MAX` (macro, `include/css.h:99`) `#define CSS_LINE_MAX`
+- `CSS_DISP_INLINE_OUTER` (macro, `include/css.h:82`) `#define CSS_DISP_INLINE_OUTER`
+- `CSS_DISP_INNER_MASK` (macro, `include/css.h:83`) `#define CSS_DISP_INNER_MASK`
+- `css_justify` (enum, `include/css.h:85`)
+- `CSS_GAP_MAX` (macro, `include/css.h:96`) `#define CSS_GAP_MAX`
+- `CSS_GRID_COLS_MAX` (macro, `include/css.h:97`) `#define CSS_GRID_COLS_MAX`
+- `CSS_GRID_TRACKS_MAX` (macro, `include/css.h:98`) `#define CSS_GRID_TRACKS_MAX`
+- `verbatim` (function, `include/css.h:100`) `* the quoted row strings verbatim (flex_layout parses them);`
+- `CSS_GRID_AREAS_MAX` (macro, `include/css.h:104`) `#define CSS_GRID_AREAS_MAX`
+- `CSS_GRAD_STOPS_MAX` (macro, `include/css.h:105`) `#define CSS_GRAD_STOPS_MAX`
+- `CSS_LINE_MIN` (macro, `include/css.h:106`) `#define CSS_LINE_MIN`
+- `CSS_LINE_MAX` (macro, `include/css.h:107`) `#define CSS_LINE_MAX`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 111
-- Cross-boundary resolved imports (EXTRACTED): 51
+- Internal resolved imports (EXTRACTED): 113
+- Cross-boundary resolved imports (EXTRACTED): 52
 
 ## Connections
 
-- [EXTRACTED] depends_on community 2 <-> 4 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
-- [EXTRACTED] depends_on community 1 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/compositor.h.
-- [EXTRACTED] depends_on community 7 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
+- [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
+- [EXTRACTED] depends_on community 0 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/compositor.h.
+- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
 
 ## Risks
 
 - [layer strict] `tests/test_css.c` (testing) -> `include/flex_layout.h` (presentation)
+- [dataflow DEAD_STORE] `src/box_tree.c:289` `layout_grid` `rgap`: `rgap` assigned at line 289 but never read afterwards.
+- [dataflow UNINIT_USE] `src/box_tree.c:294` `layout_grid` `col_x`: `col_x` may be read before initialization (declared line 291).
+- [dataflow UNINIT_USE] `src/box_tree.c:294` `layout_grid` `col_w`: `col_w` may be read before initialization (declared line 292).
+- [dataflow DEAD_STORE] `src/box_tree.c:334` `layout_grid` `tracked`: `tracked` assigned at line 334 but never read afterwards.
+- [dataflow DEAD_STORE] `src/box_tree.c:337` `layout_grid` `jx`: `jx` assigned at line 337 but never read afterwards.
+- [dataflow DEAD_STORE] `src/box_tree.c:565` `bt_containing_block` `ancestor`: `ancestor` assigned at line 565 but never read afterwards.
 
 ## Open Questions
 
-- Why do 41 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
-- What would break if the most connected file in include: css changed?
-- Should include: css be split, given cohesion 0.69?
+- Why do 42 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
+- What would break if the most connected file in src: css changed?
+- Should src: css be split, given cohesion 0.68?
 
 ## Sources
 
 - `fuzz/fuzz_css.c`
-- `fuzz/fuzz_css_counter.c`
+- `fuzz/fuzz_css_nest.c`
 - `fuzz/fuzz_text_case.c`
 - `include/compositor.h`
 - `include/css.h`
@@ -117,14 +123,14 @@ This community groups 58 file(s) rooted at `include` with dominant language c (c
 - `include/css_chain.h`
 - `include/css_color.h`
 - `include/css_computed.h`
-- `include/css_counter.h`
 - `include/css_decl.h`
 - `include/css_gradient.h`
 - `include/css_index.h`
 - `include/css_length.h`
 - `include/css_mask.h`
 - `include/css_mq.h`
+- `include/css_nest.h`
 - `include/css_select.h`
 - `include/css_text.h`
 - `include/css_values.h`
-- *... and 38 more*
+- *... and 39 more*

@@ -288,12 +288,14 @@ int cb_interp_display(const char *v) {
      * alias of flex-direction. */
     if (csel_ci_eq(v, "-webkit-box") || csel_ci_eq(v, "-moz-box"))
         return CSS_DISP_FLEX;
-    /* `contents` makes the element generate no box of its own while its children
-     * still generate theirs (Display 3 3). This engine has no box-less pass-through,
-     * and treating it as `none` would DELETE the subtree -- the opposite of what it
-     * means -- so it reduces to the element's normal block box, which keeps every
-     * child rendered. */
-    if (csel_ci_eq(v, "contents")) return CSS_DISP_BLOCK;
+    /* `contents`: no box of its own, children still generate theirs (Display 3
+     * 2.5). page_view makes it transparent; never `none` (that would delete the
+     * subtree) and never `block` (Apple's nav items stacked vertically). */
+    if (csel_ci_eq(v, "contents")) return CSS_DISP_CONTENTS;
+    /* `inherit` needs the parent, which the element-free cascade does not see:
+     * a marker the element-style memo resolves (Apple's nav chains it under a
+     * display:contents item). The other CSS-wide keywords keep claiming. */
+    if (csel_ci_eq(v, "inherit")) return CSS_DISP_INHERIT;
     if (csel_ci_eq(v, "inline-list-item")) return CSS_DISP_LIST_ITEM;
     /* Ruby has no formatting context here; its boxes are inline (Ruby 1 2). */
     if (csel_ci_eq(v, "ruby") || csel_ci_eq(v, "ruby-base") ||
@@ -347,7 +349,7 @@ int cb_interp_justify(const char *v) {
  * first `szcap` tracks into `sizes` (0 auto / >0 px / <0 fr x100 -- see
  * css_style.grid_col_w); *pos is the running track index across the recursion.
  * count_tracks (sizes == NULL) keeps the count-only behaviour. */
-static int walk_tracks(const char *s, size_t n, int *sizes, int szcap, int *pos);
+static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap, int *pos);
 
 static int cb_starts_with_ci(const char *s, const char *pre) {
     for (; *pre != '\0'; ++s, ++pre)
@@ -357,7 +359,33 @@ static int cb_starts_with_ci(const char *s, const char *pre) {
 
 static int count_tracks(const char *s, size_t n) {
     int pos = 0;
-    return walk_tracks(s, n, NULL, 0, &pos);
+    return walk_tracks(s, n, NULL, NULL, 0, &pos);
+}
+
+/* The encoded `minmax()` minimum of ONE track token (spec/grid_minmax.md): 0 when
+ * the token is not a minmax or its minimum is not a length (auto, min-content, %:
+ * the track keeps the legacy sizing), else min px + 1 (so minmax(0,..) is 1). */
+static int track_minmax_min(const char *tok) {
+    size_t len = strlen(tok);
+    if (!(len > 7 && cb_starts_with_ci(tok, "minmax(") && tok[len - 1] == ')')) return 0;
+    size_t comma = 0;
+    int depth = 0;
+    for (size_t k = 7; k + 1 < len; ++k) {
+        if (tok[k] == '(') ++depth;
+        else if (tok[k] == ')') --depth;
+        else if (tok[k] == ',' && depth == 0) { comma = k; break; }
+    }
+    if (comma == 0) return 0;
+    size_t a = 7, b = comma;
+    while (a < b && (tok[a] == ' ' || tok[a] == '\t')) ++a;
+    while (b > a && (tok[b - 1] == ' ' || tok[b - 1] == '\t')) --b;
+    char mn[CSS_TOK_MAX];
+    if (a >= b || b - a >= sizeof mn) return 0;
+    memcpy(mn, tok + a, b - a);
+    mn[b - a] = '\0';
+    int px;
+    if (!cb_interp_len(mn, 0, &px) || px < 0) return 0;
+    return (px < CSS_LEN_MAX) ? px + 1 : CSS_LEN_MAX;
 }
 
 /* Size of ONE track token: `<N>fr` -> -(N*100); a px/em/rem length -> px (> 0);
@@ -394,7 +422,7 @@ static int track_size_of(const char *tok) {
 }
 
 static int count_one_repeat(const char *s, size_t tokstart, size_t toklen,
-                            int *sizes, int szcap, int *pos) {
+                            int *sizes, int *mins, int szcap, int *pos) {
     size_t inner_a = tokstart + 7;                  /* past "repeat(" */
     size_t inner_b = tokstart + toklen - 1;          /* before the matching ')' */
     size_t comma = inner_b;
@@ -420,9 +448,11 @@ static int count_one_repeat(const char *s, size_t tokstart, size_t toklen,
     int reps = css_round_clamp(num, 1, (int)CSS_GRID_COLS_MAX);
     /* Walk the pattern once (its own sizes into a local buffer), then replicate. */
     int inner_sz[CSS_GRID_TRACKS_MAX];
+    int inner_mn[CSS_GRID_TRACKS_MAX] = { 0 };
     int inner_pos = 0;
     int inner_tracks = walk_tracks(s + comma + 1, inner_b - (comma + 1),
                                    (sizes != NULL) ? inner_sz : NULL,
+                                   (sizes != NULL) ? inner_mn : NULL,
                                    (sizes != NULL) ? CSS_GRID_TRACKS_MAX : 0,
                                    &inner_pos);
     if (inner_tracks < 1) return -1;
@@ -430,13 +460,15 @@ static int count_one_repeat(const char *s, size_t tokstart, size_t toklen,
         for (int t = 0; t < inner_tracks; ++t) {
             if (sizes != NULL && *pos < szcap)
                 sizes[*pos] = (t < CSS_GRID_TRACKS_MAX) ? inner_sz[t] : 0;
+            if (mins != NULL && *pos < szcap)
+                mins[*pos] = (t < CSS_GRID_TRACKS_MAX) ? inner_mn[t] : 0;
             if (*pos < (int)CSS_GRID_COLS_MAX) ++(*pos);
         }
     long total = (long)reps * (long)inner_tracks;
     return (total > (long)CSS_GRID_COLS_MAX) ? (int)CSS_GRID_COLS_MAX : (int)total;
 }
 
-static int walk_tracks(const char *s, size_t n, int *sizes, int szcap, int *pos) {
+static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap, int *pos) {
     int total = 0;
     size_t i = 0;
     while (i < n) {
@@ -465,7 +497,7 @@ static int walk_tracks(const char *s, size_t n, int *sizes, int szcap, int *pos)
             csel_lower_ch(s[start + 4]) == 'a' && csel_lower_ch(s[start + 5]) == 't' &&
             s[start + 6] == '(';
         if (is_repeat) {
-            int rc = count_one_repeat(s, start, toklen, sizes, szcap, pos);
+            int rc = count_one_repeat(s, start, toklen, sizes, mins, szcap, pos);
             if (rc < 0) return -1;
             total += rc;
         } else {
@@ -475,8 +507,10 @@ static int walk_tracks(const char *s, size_t n, int *sizes, int szcap, int *pos)
                     memcpy(tok, s + start, toklen);
                     tok[toklen] = '\0';
                     sizes[*pos] = track_size_of(tok);
+                    if (mins != NULL) mins[*pos] = track_minmax_min(tok);
                 } else {
                     sizes[*pos] = 0;   /* overlong token: auto */
+                    if (mins != NULL) mins[*pos] = 0;
                 }
             }
             if (*pos < (int)CSS_GRID_COLS_MAX) ++(*pos);
@@ -629,18 +663,21 @@ int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap) {
         return 0;   /* auto-fill present but not v1-shaped: still refused */
     }
     int sizes[CSS_GRID_TRACKS_MAX] = { 0 };
+    int mins[CSS_GRID_TRACKS_MAX] = { 0 };
     int pos = 0;
-    int n = walk_tracks(val, strlen(val), sizes, CSS_GRID_TRACKS_MAX, &pos);
+    int n = walk_tracks(val, strlen(val), sizes, mins, CSS_GRID_TRACKS_MAX, &pos);
     if (n < 1) return 0;
     if (n > CSS_GRID_COLS_MAX) n = CSS_GRID_COLS_MAX;
-    if (cap < 1 + CSS_GRID_TRACKS_MAX) return 0;
+    if (cap < 1 + 2 * CSS_GRID_TRACKS_MAX) return 0;
     dst[0].prop = P_GRIDCOLS;
     dst[0].ival = n;
     for (int k = 0; k < CSS_GRID_TRACKS_MAX; ++k) {
         dst[1 + k].prop = P_GRID_TRACK0 + k;
         dst[1 + k].ival = sizes[k];
+        dst[1 + CSS_GRID_TRACKS_MAX + k].prop = P_GRID_TMIN0 + k;
+        dst[1 + CSS_GRID_TRACKS_MAX + k].ival = mins[k];
     }
-    return 1 + CSS_GRID_TRACKS_MAX;
+    return 1 + 2 * CSS_GRID_TRACKS_MAX;
 }
 
 int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap) {
@@ -686,7 +723,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap) {
     buf[o] = '\0';
     int sizes[CSS_GRID_TRACKS_MAX] = { 0 };
     int pos = 0;
-    int cnt = walk_tracks(buf, o, sizes, CSS_GRID_TRACKS_MAX, &pos);
+    int cnt = walk_tracks(buf, o, sizes, NULL, CSS_GRID_TRACKS_MAX, &pos);
     if (cnt < 1) return 0;
     if (cnt > CSS_GRID_COLS_MAX) cnt = CSS_GRID_COLS_MAX;
     if (cap < 1 + CSS_GRID_TRACKS_MAX) return 0;

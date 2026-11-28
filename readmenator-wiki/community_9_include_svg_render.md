@@ -1,6 +1,6 @@
 # include: svg_render
 
-*Community 8 | 14 files | cohesion 0.62*
+*Community 9 | 14 files | cohesion 0.62*
 
 ## Definition
 
@@ -65,7 +65,7 @@ This community groups 14 file(s) rooted at `include` with dominant language c (c
 
 ## Connections
 
-- [EXTRACTED] depends_on community 1 <-> 8 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/svg_paint.h.
+- [EXTRACTED] depends_on community 0 <-> 9 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/svg_paint.h.
 
 ## Risks
 

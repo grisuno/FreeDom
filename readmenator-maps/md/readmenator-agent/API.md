@@ -51,6 +51,12 @@ Depends on: `include/css_import.h`
 - `fz_resolve` (function) `fuzz/fuzz_css_import.c:25` `static int fz_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz)` -- ctx != NULL: fail.
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_css_import.c:50` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_css_nest.c
+Depends on: `include/css_nest.h`
+- `there` (function) `fuzz/fuzz_css_nest.c:7` `* safety and the bound are required there (spec/css_nest.md). */
+#include <stddef.h>
+#include <st...`
+
 ## fuzz/fuzz_data_url.c
 Depends on: `include/data_url.h`
 - `worker` (function) `fuzz/fuzz_data_url.c:6` `* confined tab worker (OP_DECODE_IMAGE_B64) on bytes the parent only sliced, never
@@ -90,6 +96,11 @@ Depends on: `include/find_text.h`
 ## fuzz/fuzz_freebug.c
 Depends on: `include/freebug.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_freebug.c:37` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_grid_minmax.c
+Depends on: `include/flex_layout.h`
+- `rd_i32` (function) `fuzz/fuzz_grid_minmax.c:14` `static int rd_i32(const uint8_t **p, size_t *n)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_grid_minmax.c:22` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_group_index.c
 Depends on: `include/group_index.h`

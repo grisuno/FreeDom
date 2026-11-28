@@ -83,6 +83,16 @@
   - `LLVMFuzzerTestOneInput` (function, line 50) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/css_import.h`
 
+## fuzz/fuzz_css_nest.c
+- Doc: libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `there` (function, line 7) `* safety and the bound are required there (spec/css_nest.md). */
+#include <stddef.h>
+#include <st...`
+- Depends on: `include/css_nest.h`
+
 ## fuzz/fuzz_data_url.c
 - Layer: data_access
 - Language: c
@@ -160,6 +170,16 @@
   - `LLVMFuzzerTestOneInput` (function, line 37) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/freebug.h`
 
+## fuzz/fuzz_grid_minmax.c
+- Doc: libFuzzer harness for fx_grid_columns_minmax (spec/grid_minmax.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `rd_i32` (function, line 14) `static int rd_i32(const uint8_t **p, size_t *n)`
+  - `LLVMFuzzerTestOneInput` (function, line 22) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `NMAX` (macro, line 12) `#define NMAX`
+- Depends on: `include/flex_layout.h`
+
 ## fuzz/fuzz_group_index.c
 - Doc: libFuzzer harness for group_index (spec/group_index.md): random keys (including out-of-range...
 - Layer: utility
@@ -179,7 +199,7 @@
 ## fuzz/fuzz_html_parse.c
 - Layer: utility
 - Language: c
-- Depends on: `include/html_parse.h`
+- Depends on: `include/css_import.h`, `include/html_parse.h`
 
 ## fuzz/fuzz_identity.c
 - Doc: libFuzzer harness for identity (spec/identity.md) and he_cdn_kind (spec/hostedit.md):

@@ -1,13 +1,13 @@
 # `include/html_parse.h`
 
-> Source: [include/html_parse.h:1](../../include/html_parse.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [include/html_parse.h:1](../../include/html_parse.h#L1) | language `h` | coverage 48.0% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`hp_config`](#hp_config), [`hp_script`](#hp_script)
+- **Structs:** [`hp_config`](#hp_config), [`hp_script`](#hp_script), [`hp_stylesheet`](#hp_stylesheet)
 - **Enums:** [`hp_status`](#hp_status)
 - **Type Aliases:** [`max_bytes`](#max_bytes), [`hp_document`](#hp_document)
-- **Functions:** [`dropped`](#dropped), [`cfg`](#cfg), [`hp_element_count`](#hp_element_count), [`hp_script_count`](#hp_script_count), [`hp_event_handler_count`](#hp_event_handler_count), [`hp_extract_text`](#hp_extract_text), [`hp_get_title`](#hp_get_title), [`src`](#src), [`modules`](#modules), [`hp_free_scripts`](#hp_free_scripts), [`hp_extract_stylesheet_hrefs`](#hp_extract_stylesheet_hrefs), [`hp_free_stylesheet_hrefs`](#hp_free_stylesheet_hrefs), [`hp_free`](#hp_free), [`hp_document_free`](#hp_document_free), [`hp_document_root`](#hp_document_root)
+- **Functions:** [`dropped`](#dropped), [`cfg`](#cfg), [`hp_element_count`](#hp_element_count), [`hp_script_count`](#hp_script_count), [`hp_event_handler_count`](#hp_event_handler_count), [`hp_extract_text`](#hp_extract_text), [`hp_get_title`](#hp_get_title), [`src`](#src), [`modules`](#modules), [`hp_free_scripts`](#hp_free_scripts), [`NULL`](#null), [`hp_free_stylesheets`](#hp_free_stylesheets), [`hp_free`](#hp_free), [`hp_document_free`](#hp_document_free), [`hp_document_root`](#hp_document_root)
 - **Macros:** [`HP_DEFAULT_MAX_BYTES`](#hp_default_max_bytes), [`HP_MAX_SCRIPTS`](#hp_max_scripts), [`HP_MAX_STYLESHEETS`](#hp_max_stylesheets)
 
 ## Type Diagram
@@ -25,6 +25,8 @@ classDiagram
     <<type_alias>> hp_document
     class hp_script
     <<struct>> hp_script
+    class hp_stylesheet
+    <<struct>> hp_stylesheet
 ```
 
 ## Structs
@@ -54,6 +56,20 @@ typedef struct hp_script
 One executable <script>.
 
 Inline: text is a NUL-terminated buffer of [`len`](src.box_tree.c.md#len) bytes (the NUL is not counted in len) and src == NULL. External: src is the RAW, unresolved value of the src attribute (hostile input; the parser never fetches) and text == NULL. Both buffers are owned by the hp_script array.
+
+---
+
+<a id="hp_stylesheet"></a>
+
+### `hp_stylesheet`
+
+`struct` | [include/html_parse.h:119](../../include/html_parse.h#L119)
+
+```c
+typedef struct hp_stylesheet
+```
+
+One <link rel=stylesheet>: owned NUL-terminated strings. media is NULL when the attribute is absent or empty, else its raw text (spec/html_parse.md).
 
 ---
 
@@ -320,44 +336,37 @@ Idempotent on NULL.
 
 ---
 
-<a id="hp_extract_stylesheet_hrefs"></a>
+<a id="null"></a>
 
-### `hp_extract_stylesheet_hrefs`
+### `NULL`
 
-`function` | [include/html_parse.h:127](../../include/html_parse.h#L127)
+`function` | [include/html_parse.h:129](../../include/html_parse.h#L129)
 
 ```c
-char **hp_extract_stylesheet_hrefs(const hp_document *doc, size_t *out_count);
+* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */ hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count);
 ```
-
-Returns the RAW href of every applicable <link rel=stylesheet>, in document order, as an owned array of NUL-terminated strings; *out_count receives the number found.
-
-The parser never fetches: whether those bytes may be requested at all is the tab worker's decision, gated by the trusted parent (spec/tab.md §8). Applicable means: rel contains the whitespace-separated token "stylesheet" (ASCII case-insensitive) and NOT the token "alternate"; href is present and non-empty; and media is absent/empty or mentions "screen"/"all" (anything else, e.g. print, is skipped -- fail closed). Returns NULL (with *out_count == 0) when there are none or on allocation failure. Release with hp_free_stylesheet_hrefs.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `doc` | `hp_document *` |  |  |
-| `out_count` | `size_t *` |  |  |
+| `out_count` | `with *` | `= 0` |  |
 
-**Returns:** `char **`
-
-*Called by:* [`sheets`](src.tab.c.md#sheets)
+**Returns:** `*`
 
 ---
 
-<a id="hp_free_stylesheet_hrefs"></a>
+<a id="hp_free_stylesheets"></a>
 
-### `hp_free_stylesheet_hrefs`
+### `hp_free_stylesheets`
 
-`function` | [include/html_parse.h:130](../../include/html_parse.h#L130)
+`function` | [include/html_parse.h:134](../../include/html_parse.h#L134)
 
 ```c
-void hp_free_stylesheet_hrefs(char **hrefs, size_t count);
+void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);
 ```
 
-Releases an array returned by hp_extract_stylesheet_hrefs.
+Releases an array returned by hp_extract_stylesheets.
 
 Idempotent on NULL.
 
@@ -365,7 +374,7 @@ Idempotent on NULL.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `hrefs` | `char **` |  |  |
+| `sheets` | `hp_stylesheet *` |  |  |
 | `count` | `size_t` |  |  |
 
 *Called by:* [`sheets`](src.tab.c.md#sheets)
@@ -376,7 +385,7 @@ Idempotent on NULL.
 
 ### `hp_free`
 
-`function` | [include/html_parse.h:133](../../include/html_parse.h#L133)
+`function` | [include/html_parse.h:137](../../include/html_parse.h#L137)
 
 ```c
 void hp_free(char *buf);
@@ -398,7 +407,7 @@ Release a buffer returned by hp_extract_text / hp_get_title.
 
 ### `hp_document_free`
 
-`function` | [include/html_parse.h:136](../../include/html_parse.h#L136)
+`function` | [include/html_parse.h:140](../../include/html_parse.h#L140)
 
 ```c
 void hp_document_free(hp_document *doc);
@@ -420,7 +429,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `hp_document_root`
 
-`function` `const` | [include/html_parse.h:142](../../include/html_parse.h#L142)
+`function` `const` | [include/html_parse.h:146](../../include/html_parse.h#L146)
 
 ```c
 const void *hp_document_root(const hp_document *doc);

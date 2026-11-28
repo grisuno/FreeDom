@@ -57,6 +57,8 @@ static void test_declared_values(void **state) {
     assert_string_equal(get(&s, 20, -1, "display"), "inline-flex");
     s.display = CSS_DISP_GRID;
     assert_string_equal(get(&s, 20, -1, "display"), "inline-grid");
+    s.display = CSS_DISP_CONTENTS; s.display_inline = 0;
+    assert_string_equal(get(&s, 20, -1, "display"), "contents");
     s.display = CSS_DISP_FLEX; s.display_inline = 0;
     assert_string_equal(get(&s, 20, -1, "position"), "absolute");
     assert_string_equal(get(&s, 20, -1, "color"), "rgb(51, 102, 153)");

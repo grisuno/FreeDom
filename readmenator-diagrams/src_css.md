@@ -1,6 +1,6 @@
-# include: css
+# src: css
 
-include: css groups 58 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
+src: css groups 59 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
 
 ```mermaid
 graph LR
@@ -19,7 +19,7 @@ graph LR
 
 ## fuzz (3.1)
 
-fuzz groups 3 files (c) around fuzz_root_match, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
+fuzz groups 3 files (c) around fuzz_root_match, LLVMFuzzerTestOneInput, there, LLVMFuzzerTestOneInput. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
 
 ## include (3.2)
 
@@ -27,7 +27,7 @@ include groups 19 files (h) around FREEDOM_CSS_H, css_status, css_align, css_dis
 
 ## src (3.3)
 
-src groups 19 files (c) around cx_forms_stacking_context, cx_box_layer, eff_z, cx_item_compare, cx_sort. eff_z: Not a stacking context: a positioned box with z:auto still paints in the *...
+src groups 20 files (c) around BT_LEN_AUTO, layout_block, bt_nn, BT_WRAP_EPS, height. layout_block: Block container: stack non-none children vertically, collapsing each...
 
 ## tests (3.4)
 
@@ -36,7 +36,7 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 **Files**:
 
 - fuzz/fuzz_css.c
-- fuzz/fuzz_css_counter.c
+- fuzz/fuzz_css_nest.c
 - fuzz/fuzz_text_case.c
 - include/compositor.h
 - include/css.h
@@ -45,18 +45,19 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - include/css_chain.h
 - include/css_color.h
 - include/css_computed.h
-- include/css_counter.h
 - include/css_decl.h
 - include/css_gradient.h
 - include/css_index.h
 - include/css_length.h
 - include/css_mask.h
 - include/css_mq.h
+- include/css_nest.h
 - include/css_select.h
 - include/css_text.h
 - include/css_values.h
 - include/css_vars.h
 - include/text_case.h
+- src/box_tree.c
 - src/compositor.c
 - src/css.c
 - src/css_atrule.c
@@ -64,12 +65,12 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - src/css_chain.c
 - src/css_color.c
 - src/css_computed.c
-- src/css_counter.c
 - src/css_gradient.c
 - src/css_index.c
 - src/css_length.c
 - src/css_mask.c
 - src/css_mq.c
+- src/css_nest.c
 - src/css_select.c
 - src/css_text.c
 - src/css_values.c
@@ -82,13 +83,13 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - tests/test_css_box.c
 - tests/test_css_color.c
 - tests/test_css_computed.c
-- tests/test_css_counter.c
 - tests/test_css_drops.c
 - tests/test_css_gradient.c
 - tests/test_css_index.c
 - tests/test_css_length.c
 - tests/test_css_mask.c
 - tests/test_css_mq.c
+- tests/test_css_nest.c
 - tests/test_css_text.c
 - tests/test_css_values.c
 - tests/test_css_vars.c

@@ -1,41 +1,67 @@
 # include: bui_chrome
 
-*Community 7 | 20 files | cohesion 0.61*
+*Community 4 | 30 files | cohesion 0.61*
 
 ## Definition
 
-This community groups 20 file(s) rooted at `include` with dominant language c (cohesion 0.61). Central symbols: `BUI_CHROME_FONT`, `BUI_CHROME_FONT_SIZE`, `BUI_DISABLED`, `BUI_FOCUS_RING`, `BUI_ICON_LINE`, `BUI_INACTIVE_TEXT`, `BUI_LS_FONT`, `BUI_LS_MAX_FRAC`. Core file: `gui/bui_chrome.c` (71 symbols). Documented purpose: libFuzzer harness for chrome_layout (spec/chrome_layout.md): a hostile URL (a page.
+This community groups 30 file(s) rooted at `include` with dominant language c (cohesion 0.61). Central symbols: `BUI_CHROME_FONT`, `BUI_CHROME_FONT_SIZE`, `BUI_DISABLED`, `BUI_FOCUS_RING`, `BUI_ICON_LINE`, `BUI_INACTIVE_TEXT`, `BUI_LS_FONT`, `BUI_LS_MAX_FRAC`. Core file: `gui/bui_chrome.c` (71 symbols). Documented purpose: libFuzzer harness for chrome_layout (spec/chrome_layout.md): a hostile URL (a page.
 
 ## Files
+
+### `include` (7 files)
+
+| File | Language | Layer | Symbols | Doc |
+|------|----------|-------|---------|-----|
+| `include/chrome_layout.h` | h | presentation | 44 | no |
+| `include/hls.h` | h | utility | 11 | no |
+| `include/link_nav.h` | h | utility | 11 | no |
+| `include/link_preview.h` | h | utility | 6 | no |
+
+### `src` (7 files)
+
+| File | Language | Layer | Symbols | Doc |
+|------|----------|-------|---------|-----|
+| `src/chrome_layout.c` | c | presentation | 22 | yes |
+| `src/hls.c` | c | utility | 20 | no |
+| `src/link_nav.c` | c | utility | 10 | no |
+| `src/link_preview.c` | c | utility | 7 | yes |
+
+### `fuzz` (6 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_chrome_layout.c` | c | presentation | 3 | yes |
+| `fuzz/fuzz_hls.c` | c | utility | 1 | yes |
 | `fuzz/fuzz_link_preview.c` | c | utility | 1 | yes |
-| `fuzz/fuzz_url.c` | c | utility | 2 | no |
-| `fuzz/fuzz_video_controls.c` | c | utility | 2 | no |
+| `fuzz/fuzz_request_headers.c` | c | utility | 0 | no |
+
+### `tests` (6 files)
+
+| File | Language | Layer | Symbols | Doc |
+|------|----------|-------|---------|-----|
+| `tests/test_chrome_layout.c` | c | testing | 20 | yes |
+| `tests/test_hls.c` | c | testing | 25 | no |
+| `tests/test_link_nav.c` | c | testing | 22 | no |
+| `tests/test_link_preview.c` | c | testing | 13 | yes |
+
+### `gui` (4 files)
+
+| File | Language | Layer | Symbols | Doc |
+|------|----------|-------|---------|-----|
 | `gui/browser_ui_internal.h` | h | presentation | 26 | no |
 | `gui/bui_chrome.c` | c | utility | 71 | no |
 | `gui/bui_mask_img.c` | c | utility | 1 | yes |
 | `gui/bui_theme.c` | c | utility | 6 | no |
-| `include/chrome_layout.h` | h | presentation | 44 | no |
-| `include/link_nav.h` | h | utility | 11 | no |
-| `include/link_preview.h` | h | utility | 6 | no |
-| `include/video_controls.h` | h | utility | 23 | no |
-| `src/chrome_layout.c` | c | presentation | 22 | yes |
-| `src/link_nav.c` | c | utility | 10 | no |
-| `src/link_preview.c` | c | utility | 7 | yes |
-| `src/video_controls.c` | c | utility | 11 | no |
-| `tests/test_chrome_layout.c` | c | testing | 20 | yes |
-| `tests/test_link_nav.c` | c | testing | 22 | no |
-| `tests/test_link_preview.c` | c | testing | 13 | yes |
-| `tests/test_video_controls.c` | c | testing | 8 | no |
+
+*... and 10 more files in this community.*
+
 
 ## Key Symbols
 
 - `take_double` (function, `fuzz/fuzz_chrome_layout.c:15`) `static double take_double(const uint8_t **p, size_t *n)`
 - `check_rect` (function, `fuzz/fuzz_chrome_layout.c:25`) `static void check_rect(chl_rect r)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_chrome_layout.c:30`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_hls.c:13`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_link_preview.c:11`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `check_split` (function, `fuzz/fuzz_url.c:31`) `static void check_split(const char *url)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_url.c:59`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -62,34 +88,36 @@ This community groups 20 file(s) rooted at `include` with dominant language c (c
 - `bui_url_text_x` (function, `gui/browser_ui_internal.h:171`) `double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift);` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
 - `bui_url_index_at` (function, `gui/browser_ui_internal.h:173`) `size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x);` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
 - `bui_round_rect` (function, `gui/browser_ui_internal.h:175`) `void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
-- `bui_paint_video_bar` (function, `gui/browser_ui_internal.h:180`) `void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos,` - The browser's player bar over a playing video (spec/video_controls.md), drawn in the * geometry g th
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 20
-- Cross-boundary resolved imports (EXTRACTED): 13
+- Internal resolved imports (EXTRACTED): 31
+- Cross-boundary resolved imports (EXTRACTED): 20
 
 ## Connections
 
-- [EXTRACTED] depends_on community 7 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
-- [EXTRACTED] depends_on community 1 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/link_nav.h.
-- [EXTRACTED] depends_on community 7 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
-- [EXTRACTED] depends_on community 7 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
+- [EXTRACTED] depends_on community 4 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
+- [EXTRACTED] depends_on community 0 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/link_nav.h.
+- [EXTRACTED] depends_on community 4 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
+- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
 
 ## Risks
 
+- [layer strict] `src/render_policy.c` (presentation) -> `include/data_url.h` (data_access)
 - [layer strict] `tests/test_chrome_layout.c` (testing) -> `include/chrome_layout.h` (presentation)
 
 ## Open Questions
 
-- Why do 13 file(s) lack file-level docs (e.g. `fuzz/fuzz_url.c`)? What purpose do they serve?
+- Why do 22 file(s) lack file-level docs (e.g. `fuzz/fuzz_request_headers.c`)? What purpose do they serve?
 - What would break if the most connected file in include: bui_chrome changed?
 - Should include: bui_chrome be split, given cohesion 0.61?
 
 ## Sources
 
 - `fuzz/fuzz_chrome_layout.c`
+- `fuzz/fuzz_hls.c`
 - `fuzz/fuzz_link_preview.c`
+- `fuzz/fuzz_request_headers.c`
 - `fuzz/fuzz_url.c`
 - `fuzz/fuzz_video_controls.c`
 - `gui/browser_ui_internal.h`
@@ -97,14 +125,13 @@ This community groups 20 file(s) rooted at `include` with dominant language c (c
 - `gui/bui_mask_img.c`
 - `gui/bui_theme.c`
 - `include/chrome_layout.h`
+- `include/hls.h`
 - `include/link_nav.h`
 - `include/link_preview.h`
+- `include/psl_data.h`
+- `include/request_policy.h`
 - `include/video_controls.h`
 - `src/chrome_layout.c`
+- `src/hls.c`
 - `src/link_nav.c`
-- `src/link_preview.c`
-- `src/video_controls.c`
-- `tests/test_chrome_layout.c`
-- `tests/test_link_nav.c`
-- `tests/test_link_preview.c`
-- `tests/test_video_controls.c`
+- *... and 10 more*

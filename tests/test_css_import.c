@@ -181,6 +181,35 @@ static const char *rebase(const char *css, int fail) {
     return rc == 0 ? o.buf : "<error>";
 }
 
+/* spec/css_import.md "<link media>": the attribute is a media query list wrapped
+ * for the parser's own gate; anything that could escape the wrapper is refused. */
+static void test_link_media(void **state) {
+    (void)state;
+    char o[CI_COND_MAX];
+    assert_int_equal(ci_link_media(NULL, 0, o, sizeof o), CI_LM_ALL);
+    assert_string_equal(o, "");
+    assert_int_equal(ci_link_media("  ", 2, o, sizeof o), CI_LM_ALL);
+    assert_int_equal(ci_link_media("ALL", 3, o, sizeof o), CI_LM_ALL);
+    static const char py[] = "not print, braille, embossed, speech, tty";
+    assert_int_equal(ci_link_media(py, sizeof py - 1, o, sizeof o), CI_LM_WRAP);
+    assert_string_equal(o, py);
+    assert_int_equal(ci_link_media(" (min-width: 60em) ", 19, o, sizeof o), CI_LM_WRAP);
+    assert_string_equal(o, "(min-width: 60em)");
+    assert_int_equal(ci_link_media("print", 5, o, sizeof o), CI_LM_WRAP);
+    static const char *bad[] = { "all{} *{color:red}", "screen;", "a}", "x\\7b",
+                                 "\"s\"", "'s'", "/*x*/screen", "@media", "a\tb" };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) {
+        assert_int_equal(ci_link_media(bad[i], strlen(bad[i]), o, sizeof o), CI_LM_SKIP);
+        assert_string_equal(o, "");
+    }
+    assert_int_equal(ci_link_media("scr\0een", 7, o, sizeof o), CI_LM_SKIP);
+    assert_int_equal(ci_link_media("screen", 6, o, 4), CI_LM_SKIP);
+    char big[CI_COND_MAX + 8];
+    memset(big, 'a', sizeof big);
+    assert_int_equal(ci_link_media(big, sizeof big, o, sizeof o), CI_LM_SKIP);
+    assert_int_equal(ci_link_media("screen", 6, NULL, 0), CI_LM_SKIP);
+}
+
 static void test_rebase_relative(void **state) {
     (void)state;
     assert_string_equal(rebase("a{background:url(../i/b.png)}", 0),
@@ -215,6 +244,7 @@ static void test_rebase_args(void **state) {
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_plain_url),
+        cmocka_unit_test(test_link_media),
         cmocka_unit_test(test_url_forms),
         cmocka_unit_test(test_lobsters_media),
         cmocka_unit_test(test_layer_supports_media),

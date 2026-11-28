@@ -549,6 +549,11 @@
 - [`ci_balanced`](modules/src.css_import.c.md#ci_balanced) function in `src/css_import.c`
 - [`CI_COND_MAX`](modules/include.css_import.h.md#ci_cond_max) macro in `include/css_import.h`
 - [`ci_import`](modules/include.css_import.h.md#ci_import) struct in `include/css_import.h`
+- [`ci_link_media`](modules/include.css_import.h.md#ci_link_media) function in `include/css_import.h`
+- [`ci_link_media`](modules/src.css_import.c.md#ci_link_media) function in `src/css_import.c`
+- [`CI_LM_ALL`](modules/include.css_import.h.md#ci_lm_all) macro in `include/css_import.h`
+- [`CI_LM_SKIP`](modules/include.css_import.h.md#ci_lm_skip) macro in `include/css_import.h`
+- [`CI_LM_WRAP`](modules/include.css_import.h.md#ci_lm_wrap) macro in `include/css_import.h`
 - [`CI_MAX_DEPTH`](modules/include.css_import.h.md#ci_max_depth) macro in `include/css_import.h`
 - [`CI_MAX_PER_PAGE`](modules/include.css_import.h.md#ci_max_per_page) macro in `include/css_import.h`
 - [`CI_MAX_PER_SHEET`](modules/include.css_import.h.md#ci_max_per_sheet) macro in `include/css_import.h`
@@ -629,6 +634,18 @@
 - [`cmq_name_hash`](modules/include.css_mq.h.md#cmq_name_hash) function in `include/css_mq.h`
 - [`cmq_name_hash`](modules/src.css_mq.c.md#cmq_name_hash) function in `src/css_mq.c`
 - [`CMQ_TOK_MAX`](modules/include.css_mq.h.md#cmq_tok_max) macro in `include/css_mq.h`
+- [`cn_flatten`](modules/src.css_nest.c.md#cn_flatten) function in `src/css_nest.c`
+- [`cn_has_nesting`](modules/include.css_nest.h.md#cn_has_nesting) function in `include/css_nest.h`
+- [`cn_has_nesting`](modules/src.css_nest.c.md#cn_has_nesting) function in `src/css_nest.c`
+- [`cn_item`](modules/src.css_nest.c.md#cn_item) struct in `src/css_nest.c`
+- [`CN_MAX_DEPTH`](modules/include.css_nest.h.md#cn_max_depth) macro in `include/css_nest.h`
+- [`CN_MAX_OUT_FACTOR`](modules/include.css_nest.h.md#cn_max_out_factor) macro in `include/css_nest.h`
+- [`CN_MAX_SELECTORS`](modules/include.css_nest.h.md#cn_max_selectors) macro in `include/css_nest.h`
+- [`cn_out`](modules/src.css_nest.c.md#cn_out) struct in `src/css_nest.c`
+- [`CN_OUT_SLACK`](modules/include.css_nest.h.md#cn_out_slack) macro in `include/css_nest.h`
+- [`cn_sels`](modules/src.css_nest.c.md#cn_sels) struct in `src/css_nest.c`
+- [`CN_STACK_MAX`](modules/src.css_nest.c.md#cn_stack_max) macro in `src/css_nest.c`
+- [`cn_status`](modules/include.css_nest.h.md#cn_status) enum in `include/css_nest.h`
 - [`cnt_decl`](modules/include.css_counter.h.md#cnt_decl) struct in `include/css_counter.h`
 - [`CNT_FIELD_SEP`](modules/src.css_counter.c.md#cnt_field_sep) macro in `src/css_counter.c`
 - [`cnt_format`](modules/include.css_counter.h.md#cnt_format) function in `include/css_counter.h`
@@ -654,6 +671,8 @@
 - [`cnt_resolve`](modules/include.css_counter.h.md#cnt_resolve) function in `include/css_counter.h`
 - [`cnt_resolve`](modules/src.css_counter.c.md#cnt_resolve) function in `src/css_counter.c`
 - [`CNT_SEQ_MARK`](modules/src.css_counter.c.md#cnt_seq_mark) macro in `src/css_counter.c`
+- [`cnt_set`](modules/include.css_counter.h.md#cnt_set) function in `include/css_counter.h`
+- [`cnt_set`](modules/src.css_counter.c.md#cnt_set) function in `src/css_counter.c`
 - [`cnt_state`](modules/include.css_counter.h.md#cnt_state) type_alias in `include/css_counter.h`
 - [`cnt_state`](modules/src.css_counter.c.md#cnt_state) struct in `src/css_counter.c`
 - [`cnt_state_free`](modules/include.css_counter.h.md#cnt_state_free) function in `include/css_counter.h`
@@ -969,6 +988,7 @@
 - [`cv_interp_bg`](modules/src.css_values.c.md#cv_interp_bg) function in `src/css_values.c`
 - [`cv_interp_color`](modules/include.css_values.h.md#cv_interp_color) function in `include/css_values.h`
 - [`cv_interp_color`](modules/src.css_values.c.md#cv_interp_color) function in `src/css_values.c`
+- [`CV_LD_MAX`](modules/src.css_values.c.md#cv_ld_max) macro in `src/css_values.c`
 - [`cv_parse_color`](modules/include.css_values.h.md#cv_parse_color) function in `include/css_values.h`
 - [`cv_parse_color`](modules/src.css_values.c.md#cv_parse_color) function in `src/css_values.c`
 - [`cv_parse_color_t7`](modules/include.css_values.h.md#cv_parse_color_t7) function in `include/css_values.h`
@@ -1539,6 +1559,7 @@
 - [`fx_float_insets`](modules/src.flex_layout.c.md#fx_float_insets) function in `src/flex_layout.c`
 - [`FX_FLOAT_MIN_LINE`](modules/include.flex_layout.h.md#fx_float_min_line) macro in `include/flex_layout.h`
 - [`fx_float_pack`](modules/src.flex_layout.c.md#fx_float_pack) function in `src/flex_layout.c`
+- [`fx_float_pack_mq`](modules/src.flex_layout.c.md#fx_float_pack_mq) function in `src/flex_layout.c`
 - [`fx_float_pack_wrap`](modules/src.flex_layout.c.md#fx_float_pack_wrap) function in `src/flex_layout.c`
 - [`fx_float_rect`](modules/include.flex_layout.h.md#fx_float_rect) struct in `include/flex_layout.h`
 - [`FX_GL_AUTO`](modules/include.flex_layout.h.md#fx_gl_auto) macro in `include/flex_layout.h`
@@ -1555,6 +1576,7 @@
 - [`fx_grid_column_count`](modules/include.flex_layout.h.md#fx_grid_column_count) function in `include/flex_layout.h`
 - [`fx_grid_column_count`](modules/src.flex_layout.c.md#fx_grid_column_count) function in `src/flex_layout.c`
 - [`fx_grid_columns`](modules/src.flex_layout.c.md#fx_grid_columns) function in `src/flex_layout.c`
+- [`fx_grid_columns_minmax`](modules/src.flex_layout.c.md#fx_grid_columns_minmax) function in `src/flex_layout.c`
 - [`fx_grid_columns_weighted`](modules/src.flex_layout.c.md#fx_grid_columns_weighted) function in `src/flex_layout.c`
 - [`fx_grid_line_parse`](modules/include.flex_layout.h.md#fx_grid_line_parse) function in `include/flex_layout.h`
 - [`fx_grid_line_parse`](modules/src.flex_layout.c.md#fx_grid_line_parse) function in `src/flex_layout.c`
@@ -1766,16 +1788,15 @@
 - [`hp_event_handler_count`](modules/include.html_parse.h.md#hp_event_handler_count) function in `include/html_parse.h`
 - [`hp_event_handler_count`](modules/src.html_parse.c.md#hp_event_handler_count) function in `src/html_parse.c`
 - [`hp_extract_script_list`](modules/src.html_parse.c.md#hp_extract_script_list) function in `src/html_parse.c`
-- [`hp_extract_stylesheet_hrefs`](modules/include.html_parse.h.md#hp_extract_stylesheet_hrefs) function in `include/html_parse.h`
-- [`hp_extract_stylesheet_hrefs`](modules/src.html_parse.c.md#hp_extract_stylesheet_hrefs) function in `src/html_parse.c`
+- [`hp_extract_stylesheets`](modules/src.html_parse.c.md#hp_extract_stylesheets) function in `src/html_parse.c`
 - [`hp_extract_text`](modules/include.html_parse.h.md#hp_extract_text) function in `include/html_parse.h`
 - [`hp_extract_text`](modules/src.html_parse.c.md#hp_extract_text) function in `src/html_parse.c`
 - [`hp_free`](modules/include.html_parse.h.md#hp_free) function in `include/html_parse.h`
 - [`hp_free`](modules/src.html_parse.c.md#hp_free) function in `src/html_parse.c`
 - [`hp_free_scripts`](modules/include.html_parse.h.md#hp_free_scripts) function in `include/html_parse.h`
 - [`hp_free_scripts`](modules/src.html_parse.c.md#hp_free_scripts) function in `src/html_parse.c`
-- [`hp_free_stylesheet_hrefs`](modules/include.html_parse.h.md#hp_free_stylesheet_hrefs) function in `include/html_parse.h`
-- [`hp_free_stylesheet_hrefs`](modules/src.html_parse.c.md#hp_free_stylesheet_hrefs) function in `src/html_parse.c`
+- [`hp_free_stylesheets`](modules/include.html_parse.h.md#hp_free_stylesheets) function in `include/html_parse.h`
+- [`hp_free_stylesheets`](modules/src.html_parse.c.md#hp_free_stylesheets) function in `src/html_parse.c`
 - [`hp_get_title`](modules/include.html_parse.h.md#hp_get_title) function in `include/html_parse.h`
 - [`hp_get_title`](modules/src.html_parse.c.md#hp_get_title) function in `src/html_parse.c`
 - [`HP_MAX_SCRIPTS`](modules/include.html_parse.h.md#hp_max_scripts) macro in `include/html_parse.h`
@@ -1785,6 +1806,7 @@
 - [`hp_script_count`](modules/include.html_parse.h.md#hp_script_count) function in `include/html_parse.h`
 - [`hp_script_count`](modules/src.html_parse.c.md#hp_script_count) function in `src/html_parse.c`
 - [`hp_status`](modules/include.html_parse.h.md#hp_status) enum in `include/html_parse.h`
+- [`hp_stylesheet`](modules/include.html_parse.h.md#hp_stylesheet) struct in `include/html_parse.h`
 - [`hp_validate_input`](modules/src.html_parse.c.md#hp_validate_input) function in `src/html_parse.c`
 
 <a id="i"></a>
@@ -2221,6 +2243,7 @@
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_fb_cmdline.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_fb_cmdline.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_find_text.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_find_text.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_freebug.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_grid_minmax.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_grid_minmax.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_group_index.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_group_index.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_hls.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_identity.c`
@@ -2403,6 +2426,7 @@
 - [`nat_h`](modules/include.box_style.h.md#bx_bg_layer-nat_h) type_alias of `bx_bg_layer` in `include/box_style.h`
 - [`navigation`](modules/src.tab.c.md#navigation) function in `src/tab.c`
 - [`net_reply`](modules/src.tab.c.md#net_reply) struct in `src/tab.c`
+- [`next`](modules/src.css_nest.c.md#cn_item-next) type_alias of `cn_item` in `src/css_nest.c`
 - [`ng_addr_is_private`](modules/include.net_guard.h.md#ng_addr_is_private) function in `include/net_guard.h`
 - [`ng_addr_is_private`](modules/src.net_guard.c.md#ng_addr_is_private) function in `src/net_guard.c`
 - [`ng_decide`](modules/src.net_guard.c.md#ng_decide) function in `src/net_guard.c`
@@ -2419,6 +2443,7 @@
 - [`NG_V4_LEN`](modules/src.net_guard.c.md#ng_v4_len) macro in `src/net_guard.c`
 - [`NG_V6_LEN`](modules/src.net_guard.c.md#ng_v6_len) macro in `src/net_guard.c`
 - [`ng_verdict`](modules/include.net_guard.h.md#ng_verdict) enum in `include/net_guard.h`
+- [`NMAX`](modules/fuzz.fuzz_grid_minmax.c.md#nmax) macro in `fuzz/fuzz_grid_minmax.c`
 - [`node`](modules/gui.browser_ui.c.md#node) type_alias in `gui/browser_ui.c`
 - [`node`](modules/include.box_tree.h.md#node) function in `include/box_tree.h`
 - [`node`](modules/include.js_geom.h.md#node) type_alias in `include/js_geom.h`
@@ -2460,6 +2485,7 @@
 - [`nt_token`](modules/src.nav_token.c.md#nt_token) struct in `src/nav_token.c`
 - [`nt_unref`](modules/include.nav_token.h.md#nt_unref) function in `include/nav_token.h`
 - [`nt_unref`](modules/src.nav_token.c.md#nt_unref) function in `src/nav_token.c`
+- [`NULL`](modules/include.html_parse.h.md#null) function in `include/html_parse.h`
 - [`NULL`](modules/src.css.c.md#null) function in `src/css.c`
 - [`null`](modules/include.js_trusted.h.md#null) function in `include/js_trusted.h`
 - [`number`](modules/include.flex_layout.h.md#number) function in `include/flex_layout.h`
@@ -2802,6 +2828,7 @@
 - [`publish_readme`](modules/tools.fbench.py.md#publish_readme) function in `tools.fbench`
 - [`publish_timing`](modules/tools.fbench.py.md#publish_timing) function in `tools.fbench`
 - [`pure`](modules/include.wl_display.h.md#pure) function in `include/wl_display.h`
+- [`put`](modules/src.css_nest.c.md#put) function in `src/css_nest.c`
 - [`pv_add_box_def`](modules/src.page_view.c.md#pv_add_box_def) function in `src/page_view.c`
 - [`pv_add_cont_def`](modules/src.page_view.c.md#pv_add_cont_def) function in `src/page_view.c`
 - [`pv_after_pending`](modules/src.page_view.c.md#pv_after_pending) struct in `src/page_view.c`
@@ -3277,6 +3304,7 @@
 - [`shorthand`](modules/src.css.c.md#shorthand) function in `src/css.c`
 - [`shorthand`](modules/src.css.c.md#shorthand) function in `src/css.c`
 - [`SHOT_PERIOD_S`](modules/tools.guishot.py.md#shot_period_s) constant in `tools.guishot`
+- [`shrunk`](modules/include.flex_layout.h.md#shrunk) function in `include/flex_layout.h`
 - [`sight`](modules/include.dom.h.md#sight) function in `include/dom.h`
 - [`silently`](modules/include.js_sandbox.h.md#silently) function in `include/js_sandbox.h`
 - [`sink`](modules/src.css_counter.c.md#sink) struct in `src/css_counter.c`
@@ -3387,6 +3415,7 @@
 - [`status`](modules/include.renderer.h.md#status) type_alias in `include/renderer.h`
 - [`status`](modules/include.secure_fetch.h.md#status) type_alias in `include/secure_fetch.h`
 - [`status`](modules/include.tls_impersonate.h.md#status) type_alias in `include/tls_impersonate.h`
+- [`stored`](modules/include.flex_layout.h.md#stored) function in `include/flex_layout.h`
 - [`strcmp`](modules/gui.browser_ui.c.md#strcmp) function in `gui/browser_ui.c`
 - [`string`](modules/gui.browser_ui.c.md#string) function in `gui/browser_ui.c`
 - [`string`](modules/include.tab.h.md#string) function in `include/tab.h`
@@ -3613,6 +3642,7 @@
 - [`them`](modules/src.page_view.c.md#pv_item_track-them) method of `pv_item_track` in `src/page_view.c`
 - [`them`](modules/gui.browser_ui.c.md#them) function in `gui/browser_ui.c`
 - [`theme_mode`](modules/include.prefs.h.md#theme_mode) type_alias in `include/prefs.h`
+- [`there`](modules/fuzz.fuzz_css_nest.c.md#there) function in `fuzz/fuzz_css_nest.c`
 - [`this`](modules/src.secure_fetch.c.md#this) function in `src/secure_fetch.c`
 - [`thread`](modules/src.frame_host.c.md#thread) function in `src/frame_host.c`
 - [`through`](modules/src.css.c.md#through) function in `src/css.c`

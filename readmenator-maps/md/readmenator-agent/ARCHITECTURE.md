@@ -18,6 +18,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_css.c` -> `include/flex_layout.h`
 - `fuzz/fuzz_css_counter.c` -> `include/css_counter.h`
 - `fuzz/fuzz_css_import.c` -> `include/css_import.h`
+- `fuzz/fuzz_css_nest.c` -> `include/css_nest.h`
 - `fuzz/fuzz_data_url.c` -> `include/data_url.h`
 - `fuzz/fuzz_doc_title.c` -> `include/doc_title.h`
 - `fuzz/fuzz_dom.c` -> `include/dom.h`
@@ -33,9 +34,11 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_find_text.c` -> `include/find_text.h`
 - `fuzz/fuzz_frame_broker.c` -> `include/frame_broker.h`
 - `fuzz/fuzz_freebug.c` -> `include/freebug.h`
+- `fuzz/fuzz_grid_minmax.c` -> `include/flex_layout.h`
 - `fuzz/fuzz_group_index.c` -> `include/group_index.h`
 - `fuzz/fuzz_hls.c` -> `include/hls.h`
 - `fuzz/fuzz_hls.c` -> `include/request_policy.h`
+- `fuzz/fuzz_html_parse.c` -> `include/css_import.h`
 - `fuzz/fuzz_html_parse.c` -> `include/html_parse.h`
 - `fuzz/fuzz_identity.c` -> `include/hostedit.h`
 - `fuzz/fuzz_identity.c` -> `include/identity.h`
@@ -260,6 +263,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/css.c` -> `include/css_length.h`
 - `src/css.c` -> `include/css_mask.h`
 - `src/css.c` -> `include/css_mq.h`
+- `src/css.c` -> `include/css_nest.h`
 - `src/css.c` -> `include/css_select.h`
 - `src/css.c` -> `include/css_text.h`
 - `src/css.c` -> `include/css_values.h`
@@ -296,6 +300,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/css_mq.c` -> `include/css_box.h`
 - `src/css_mq.c` -> `include/css_length.h`
 - `src/css_mq.c` -> `include/css_mq.h`
+- `src/css_nest.c` -> `include/css_nest.h`
 - `src/css_select.c` -> `include/css_select.h`
 - `src/css_text.c` -> `include/css.h`
 - `src/css_text.c` -> `include/css_box.h`
@@ -491,10 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/pres_hints.c` -> `include/pres_hints.h`
 - `src/profile.c` -> `include/disk_store.h`
 - `src/profile.c` -> `include/profile.h`
-- `src/render_doc.c` -> `include/box_style.h`
-- `src/render_doc.c` -> `include/css.h`
-- `src/render_doc.c` -> `include/data_url.h`
-- `src/render_doc.c` -> `include/render_doc.h`
-- `src/render_doc.c` -> `include/url.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

@@ -1,31 +1,26 @@
 # include: fb_cmdline
 
-*Community 9 | 11 files | cohesion 0.44*
+*Community 12 | 7 files | cohesion 0.46*
 
 ## Definition
 
-This community groups 11 file(s) rooted at `include` with dominant language c (cohesion 0.44). Central symbols: `FBC_BASE_MAX`, `FBC_ENTRY_MAX`, `FBC_HIST_MAX`, `FBC_LIST_NAMES`, `FBP_EXPR_MAX`, `FBP_SELECTOR_MAX`, `FB_MAX_ENTRIES`, `FB_MAX_ENTRY_BYTES`. Core file: `include/fb_cmdline.h` (18 symbols).
+This community groups 7 file(s) rooted at `include` with dominant language c (cohesion 0.46). Central symbols: `FBC_BASE_MAX`, `FBC_ENTRY_MAX`, `FBC_HIST_MAX`, `FBC_LIST_NAMES`, `FBP_EXPR_MAX`, `FBP_SELECTOR_MAX`, `FREEDOM_FB_CMDLINE_H`, `FREEDOM_FB_PANES_H`. Core file: `include/fb_cmdline.h` (18 symbols).
 
 ## Files
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_fb_cmdline.c` | c | utility | 1 | no |
-| `fuzz/fuzz_freebug.c` | c | utility | 1 | no |
 | `include/fb_cmdline.h` | h | utility | 18 | no |
 | `include/fb_panes.h` | h | utility | 12 | no |
-| `include/freebug.h` | h | utility | 18 | no |
 | `src/fb_cmdline.c` | c | utility | 13 | no |
 | `src/fb_panes.c` | c | utility | 10 | no |
-| `src/freebug.c` | c | utility | 9 | no |
 | `tests/test_fb_cmdline.c` | c | testing | 7 | no |
 | `tests/test_fb_panes.c` | c | testing | 11 | no |
-| `tests/test_freebug.c` | c | testing | 13 | no |
 
 ## Key Symbols
 
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_fb_cmdline.c:5`) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` - include <stdint.h> include <stdlib.h> include <string.h> include "fb_cmdline.h"
-- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_freebug.c:37`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `FREEDOM_FB_CMDLINE_H` (macro, `include/fb_cmdline.h:2`) `#define FREEDOM_FB_CMDLINE_H`
 - `FBC_HIST_MAX` (macro, `include/fb_cmdline.h:15`) `#define FBC_HIST_MAX`
 - `FBC_ENTRY_MAX` (macro, `include/fb_cmdline.h:16`) `#define FBC_ENTRY_MAX`
@@ -54,15 +49,16 @@ This community groups 11 file(s) rooted at `include` with dominant language c (c
 - `fbp_tab_span` (function, `include/fb_panes.h:43`) `void fbp_tab_span(int tab, double cell_w, double pad_cells, double *x, double *w` - #define FBP_SELECTOR_MAX 256   /* bytes of the user's argument (selector / index / filter) #define F
 - `fbp_tab_at` (function, `include/fb_panes.h:46`) `int fbp_tab_at(double x, double cell_w, double pad_cells);` - /* Label of a tab; an out-of-range id is the console. Never NULL. const char *fbp_tab_label(int tab)
 - `fbp_is_pane` (function, `include/fb_panes.h:49`) `int fbp_is_pane(int tab);` - /* Tab named `name` (case-insensitive), or -1 when unknown / NULL. int fbp_tab_from_name(const char
+- `fbp_js_quote` (function, `include/fb_panes.h:53`) `size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap);` - JS string literal for s[0,n) (double-quoted). Returns its length, or 0 on failure * (n too long, emb
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 11
-- Cross-boundary resolved imports (EXTRACTED): 14
+- Internal resolved imports (EXTRACTED): 6
+- Cross-boundary resolved imports (EXTRACTED): 7
 
 ## Connections
 
-- [EXTRACTED] depends_on community 1 <-> 9 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/freebug.h.
+- [EXTRACTED] depends_on community 0 <-> 12 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/fb_panes.h.
 
 ## Risks
 
@@ -71,20 +67,16 @@ This community groups 11 file(s) rooted at `include` with dominant language c (c
 
 ## Open Questions
 
-- Why do 11 file(s) lack file-level docs (e.g. `fuzz/fuzz_fb_cmdline.c`)? What purpose do they serve?
+- Why do 7 file(s) lack file-level docs (e.g. `fuzz/fuzz_fb_cmdline.c`)? What purpose do they serve?
 - What would break if the most connected file in include: fb_cmdline changed?
-- Should include: fb_cmdline be split, given cohesion 0.44?
+- Should include: fb_cmdline be split, given cohesion 0.46?
 
 ## Sources
 
 - `fuzz/fuzz_fb_cmdline.c`
-- `fuzz/fuzz_freebug.c`
 - `include/fb_cmdline.h`
 - `include/fb_panes.h`
-- `include/freebug.h`
 - `src/fb_cmdline.c`
 - `src/fb_panes.c`
-- `src/freebug.c`
 - `tests/test_fb_cmdline.c`
 - `tests/test_fb_panes.c`
-- `tests/test_freebug.c`

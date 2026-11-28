@@ -1728,3 +1728,39 @@ Fuera de alcance: los `em` de caja (padding de `code`) siguen midiendo contra la
 - El `width:%` de un flotante viaja como `float_w_pct` (ancho de la COLUMNA, resuelto una vez por
   la banda), nunca como `box_w_pct` de los runs de adentro: allí el pintor lo resolvía otra vez
   contra la columna (25 % de 225 px: la lista de «Related articles» envolvía a 56 px).
+
+## Tanda 107 (2026-11-28): `display: contents`, `display: inherit`, `dialog`, `pre`, `font-family`
+
+### `display: contents` (Display 3 §2.5)
+El elemento **no genera caja**; sus hijos se maquetan como hijos de su padre. Antes se reducía a
+`block` y el menú de Apple (`.globalnav-menu{display:contents}` bajo un `ul{display:flex}`) salía en
+columna. Ahora es `CSS_DISP_CONTENTS` (`getComputedStyle` dice `contents`) y `page_view` lo trata
+como **transparente**: no es bloque ni ruptura de bloque (`is_block_like`/`causes_block_break`), no
+sale de flujo, no registra caja (su fondo, padding y márgenes no pintan ni desplazan nada), y en el
+recorrido de ancestros **no es el ítem** del contenedor de arriba: el ítem es su hijo, con las
+propiedades flex/grid de ese hijo. `is_layout_item` mira a través de padres `contents`. Sigue en la
+cadena de herencia (su `color`, fuente y enlace llegan a los descendientes).
+- **Dado** `div{flex} > a + span{contents} > a + a` **entonces** las tres `a` son ítems distintos
+  del mismo contenedor y no hay caja con el fondo del `span`.
+- Abierto: los recorridos de hijos de un contenedor (`column_gap_candidate`, fila anónima de
+  `inline-block`) todavía ven al elemento `contents` como un hijo más.
+
+### `display: inherit`
+La cascada no ve al padre, así que `inherit` en `display` se marca (`CSS_DISP_INHERIT`, nunca un
+valor computado) y la memo de estilo por elemento lo reemplaza por el `display` computado del padre
+antes de que nadie lo lea. Apple encadena `display:inherit` dos niveles bajo el ítem `contents`.
+
+### `dialog:not([open]){display:none}` (HTML Rendering §15.3.1)
+Junto a `[hidden]` en `in_hidden_subtree`; un `display` de autor gana. El modal de búsqueda de MDN
+pintaba «Exit search» sobre la cabecera.
+
+### Un salto de línea que TERMINA un nodo de texto de `<pre>` sigue siendo un salto
+`<pre>A1\n<span>B2</span>` pintaba «A1B2»: el `\n` final cerraba la última línea del nodo pero el
+siguiente run (el `span`) la continuaba. Ahora deja una ruptura pendiente como un `<br>` y el primer
+run siguiente del mismo `<pre>` es `PV_BR_CONT` (línea nueva, sin márgenes de bloque). Todo
+resaltado de código (`<span class=gp>...</span>` tras cada salto) dependía de esto.
+
+### `font-family` es UNA propiedad
+El ancestro más cercano que la declara decide a la vez el cubo genérico, la cara `@font-face` y la
+lista de nombres (`family_locked`). Antes cada parte se heredaba por separado: un
+`pre{font-family:Consolas,monospace}` sin cara propia tomaba la webfont sans del `body` (python.org).

@@ -311,190 +311,190 @@ static d...`
 - `axis` (function) `gui/browser_ui.c:7407` `* differs: items stack on the vertical main axis (fx_column_place) and align on * the horizontal cross axis...`
 - `slot` (function) `gui/browser_ui.c:7460` `* layout slot (item 0 → rightmost, last item → leftmost). */
     if (use_flex && cdv.direction ==...`
-- `struct` (function) `gui/browser_ui.c:7611` `* struct (0 = auto);`
-- `descriptor` (function) `gui/browser_ui.c:7620` `* placement rides the nested descriptor (spec/grid_areas.md 6). */ int nbc = child_cont_at_level(doc, bk, cid);`
-- `builds` (function) `gui/browser_ui.c:7864` `* wraps beside it: the same band the top level builds (spec/float.md). */ const rd_block *fk = rd_at(doc, k);`
-- `flow` (function) `gui/browser_ui.c:7960` `* it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes...`
-- `own` (function) `gui/browser_ui.c:8008` `* root box of its own (rb < 0) the walk must still stop at the * container's box, or it re-opens the container (and...`
-- `items` (function) `gui/browser_ui.c:8089` `* items (Flexbox 4.2);`
-- `multicol_fragment` (function) `gui/browser_ui.c:8271` `static double multicol_fragment(rc_layout *L, const rc_open_box *ob, double content_bottom);` -- True iff a border/outline style paints a line (solid..outset); none/hidden/unset * paint nothing.
-- `box_line_visible` (function) `gui/browser_ui.c:8274` `static int box_line_visible(int style)`
-- `col_spend_free_space` (function) `gui/browser_ui.c:8288` `static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double free_px)` -- The free space of a flex column that flows as block (spec/flex_layout.md, tanda 44), spent when its box closes: the...
-- `close_top_box` (function) `gui/browser_ui.c:8333` `static void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)`
-- `wins` (function) `gui/browser_ui.c:8401` `* content taller than the ratio still wins (min-height:auto). */
+- `struct` (function) `gui/browser_ui.c:7612` `* struct (0 = auto);`
+- `descriptor` (function) `gui/browser_ui.c:7621` `* placement rides the nested descriptor (spec/grid_areas.md 6). */ int nbc = child_cont_at_level(doc, bk, cid);`
+- `builds` (function) `gui/browser_ui.c:7867` `* wraps beside it: the same band the top level builds (spec/float.md). */ const rd_block *fk = rd_at(doc, k);`
+- `flow` (function) `gui/browser_ui.c:7963` `* it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes...`
+- `own` (function) `gui/browser_ui.c:8011` `* root box of its own (rb < 0) the walk must still stop at the * container's box, or it re-opens the container (and...`
+- `items` (function) `gui/browser_ui.c:8092` `* items (Flexbox 4.2);`
+- `multicol_fragment` (function) `gui/browser_ui.c:8274` `static double multicol_fragment(rc_layout *L, const rc_open_box *ob, double content_bottom);` -- True iff a border/outline style paints a line (solid..outset); none/hidden/unset * paint nothing.
+- `box_line_visible` (function) `gui/browser_ui.c:8277` `static int box_line_visible(int style)`
+- `col_spend_free_space` (function) `gui/browser_ui.c:8291` `static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double free_px)` -- The free space of a flex column that flows as block (spec/flex_layout.md, tanda 44), spent when its box closes: the...
+- `close_top_box` (function) `gui/browser_ui.c:8336` `static void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)`
+- `wins` (function) `gui/browser_ui.c:8404` `* content taller than the ratio still wins (min-height:auto). */
         if (bx->aspect_num > 0 &...`
-- `rc_box_context` (function) `gui/browser_ui.c:8508` `static void rc_box_context(const rc_state *s, double content_w,
+- `rc_box_context` (function) `gui/browser_ui.c:8511` `static void rc_box_context(const rc_state *s, double content_w,
                            double...` -- Content rect (left, width) the current run/box is laid out in: the innermost open * box's, or the page content box...
-- `box_margin_top` (function) `gui/browser_ui.c:8535` `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)`
-- `box_margin_bottom` (function) `gui/browser_ui.c:8542` `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)`
-- `children` (function) `gui/browser_ui.c:8552` `* own content rect onto the stack so its children (text or nested boxes) place inside
+- `box_margin_top` (function) `gui/browser_ui.c:8538` `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)`
+- `box_margin_bottom` (function) `gui/browser_ui.c:8545` `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)`
+- `children` (function) `gui/browser_ui.c:8555` `* own content rect onto the stack so its children (text or nested boxes) place inside
  * it. At t...`
-- `behind` (function) `gui/browser_ui.c:8561` `* previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old...`
-- `column` (function) `gui/browser_ui.c:8804` `*
+- `behind` (function) `gui/browser_ui.c:8564` `* previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old...`
+- `column` (function) `gui/browser_ui.c:8807` `*
  * Returns the height of the tallest column (0 when there is nothing to fragment). */
 static do...`
-- `box_path_has` (function) `gui/browser_ui.c:8898` `static int box_path_has(const rd_doc *doc, int block_id, int want)` -- Reconciles the open-box stack so it equals block b's box path (root..b->block_id), derived from the box-def...
-- `columns` (function) `gui/browser_ui.c:8912` `* each card made 1080px columns (huggingface, github). */
+- `box_path_has` (function) `gui/browser_ui.c:8901` `static int box_path_has(const rd_doc *doc, int block_id, int want)` -- Reconciles the open-box stack so it equals block b's box path (root..b->block_id), derived from the box-def...
+- `columns` (function) `gui/browser_ui.c:8915` `* each card made 1080px columns (huggingface, github). */
 static int deepest_open_on_path(const r...`
-- `float_item_stop` (function) `gui/browser_ui.c:8929` `static int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)` -- The cut for a NESTED float's column inside a multi-float band: the outermost founder's box (and everything above it)...
-- `nested_stop` (function) `gui/browser_ui.c:8948` `static int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at)` -- The cut for a nested flow's reconcile: the caller's stop box, or -- when the * enclosing state already holds a...
-- `table_box_shrink_width` (function) `gui/browser_ui.c:8959` `static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
+- `float_item_stop` (function) `gui/browser_ui.c:8932` `static int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)` -- The cut for a NESTED float's column inside a multi-float band: the outermost founder's box (and everything above it)...
+- `nested_stop` (function) `gui/browser_ui.c:8951` `static int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at)` -- The cut for a nested flow's reconcile: the caller's stop box, or -- when the * enclosing state already holds a...
+- `table_box_shrink_width` (function) `gui/browser_ui.c:8962` `static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th,
   ...` -- The used width of an auto-width table whose own box is `box`: its solved columns, the spacing between them and the...
-- `box_shrink_width` (function) `gui/browser_ui.c:9008` `static double box_shrink_width(cairo_t *cr, const browser_window *w,
+- `box_shrink_width` (function) `gui/browser_ui.c:9011` `static double box_shrink_width(cairo_t *cr, const browser_window *w,
                             ...` -- Max-content width (px) of the box `box_id` opening at run `start`: the widest line produced by the maximal run of...
-- `reconcile_boxes_below` (function) `gui/browser_ui.c:9097` `static void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
+- `reconcile_boxes_below` (function) `gui/browser_ui.c:9100` `static void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                          ...`
-- `treatment` (function) `gui/browser_ui.c:9155` `* block treatment (shrink-wrapped and placed by text-align), which is what a * standalone centred call-to-action...`
-- `reconcile_boxes` (function) `gui/browser_ui.c:9247` `static void reconcile_boxes(cairo_t *cr, const browser_window *w,
+- `treatment` (function) `gui/browser_ui.c:9158` `* block treatment (shrink-wrapped and placed by text-align), which is what a * standalone centred call-to-action...`
+- `reconcile_boxes` (function) `gui/browser_ui.c:9250` `static void reconcile_boxes(cairo_t *cr, const browser_window *w,
                             rc_...`
-- `box_path_of` (function) `gui/browser_ui.c:9275` `static int box_path_of(const rd_doc *doc, int block_id, int *out)` -- Box path root..block_id via the box-def parent_id chain (root first), written into * out (bounded by RC_BOX_STACK_MAX).
-- `oof_static_xy` (function) `gui/browser_ui.c:9295` `static void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
+- `box_path_of` (function) `gui/browser_ui.c:9278` `static int box_path_of(const rd_doc *doc, int block_id, int *out)` -- Box path root..block_id via the box-def parent_id chain (root first), written into * out (bounded by RC_BOX_STACK_MAX).
+- `oof_static_xy` (function) `gui/browser_ui.c:9298` `static void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
               ...` -- Static position of an out-of-flow run met in the flow (CSS 2.1 10.3.7, 10.6.4): where a `position:static` box would...
-- `band_parent_box` (function) `gui/browser_ui.c:9311` `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` -- The box a run's OUTERMOST float founder sits in (its parent box), or -2 when the * founder carries no box of its own...
-- `band_common_box_ex` (function) `gui/browser_ui.c:9318` `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
-- `band_common_box` (function) `gui/browser_ui.c:9343` `static int band_common_box(const rd_doc *doc, size_t start, size_t end)`
-- `context` (function) `gui/browser_ui.c:9402` `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...`
-- `block_in_table_caption` (function) `gui/browser_ui.c:9413` `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` -- True when a block sits inside a `display: table-caption` box.
-- `path` (function) `gui/browser_ui.c:9434` `* overflow degrades to the old inline path (fail-open: content overlaps or * stacks instead of vanishing). With no...`
-- `defer_key_block` (function) `gui/browser_ui.c:9479` `static int defer_key_block(const rd_block *bk)` -- The defer key of one block: its outermost founder id, else its own id (a single-level float is its own column).
-- `beside` (function) `gui/browser_ui.c:9633` `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...`
-- `defer_append` (function) `gui/browser_ui.c:9679` `static int defer_append(rc_defer *d, int key, int side,
+- `band_parent_box` (function) `gui/browser_ui.c:9314` `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` -- The box a run's OUTERMOST float founder sits in (its parent box), or -2 when the * founder carries no box of its own...
+- `band_common_box_ex` (function) `gui/browser_ui.c:9321` `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
+- `band_common_box` (function) `gui/browser_ui.c:9346` `static int band_common_box(const rd_doc *doc, size_t start, size_t end)`
+- `context` (function) `gui/browser_ui.c:9405` `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...`
+- `block_in_table_caption` (function) `gui/browser_ui.c:9416` `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` -- True when a block sits inside a `display: table-caption` box.
+- `path` (function) `gui/browser_ui.c:9437` `* overflow degrades to the old inline path (fail-open: content overlaps or * stacks instead of vanishing). With no...`
+- `defer_key_block` (function) `gui/browser_ui.c:9482` `static int defer_key_block(const rd_block *bk)` -- The defer key of one block: its outermost founder id, else its own id (a single-level float is its own column).
+- `beside` (function) `gui/browser_ui.c:9636` `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...`
+- `defer_append` (function) `gui/browser_ui.c:9682` `static int defer_append(rc_defer *d, int key, int side,
                         int ml, int mlpct...`
-- `float_founder_edges` (function) `gui/browser_ui.c:9744` `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` -- The border+padding a floated founder's box adds around its content: the shrink-to-fit width is the founder's BORDER...
-- `defer_col_shrink_w` (function) `gui/browser_ui.c:9759` `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+- `float_founder_edges` (function) `gui/browser_ui.c:9747` `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` -- The border+padding a floated founder's box adds around its content: the shrink-to-fit width is the founder's BORDER...
+- `defer_col_shrink_w` (function) `gui/browser_ui.c:9762` `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
       ...` -- Shrink-to-fit width of an outer float whose content is ONLY floats (a `ul{float:right}` holding `li{float:left}`...
-- `defer_flush` (function) `gui/browser_ui.c:9814` `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
+- `defer_flush` (function) `gui/browser_ui.c:9817` `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                      ...` -- Places every deferred column: each lays its inner bands (reused, not forked) at the column's border width, stacked...
-- `x` (function) `gui/browser_ui.c:9896` `* reported x is already the BORDER x (the §7c.2 rule);`
-- `layout_float_band` (function) `gui/browser_ui.c:10113` `static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
+- `x` (function) `gui/browser_ui.c:9899` `* reported x is already the BORDER x (the §7c.2 rule);`
+- `layout_float_band` (function) `gui/browser_ui.c:10116` `static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                ...`
-- `yet` (function) `gui/browser_ui.c:10592` `* does not carry yet (WPT flex-abspos-staticpos-*). */
+- `yet` (function) `gui/browser_ui.c:10600` `* does not carry yet (WPT flex-abspos-staticpos-*). */
 static int runs_share_float(const rd_doc *...`
-- `layout_doc` (function) `gui/browser_ui.c:10607` `static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
+- `layout_doc` (function) `gui/browser_ui.c:10615` `static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                   ...`
-- `chain` (function) `gui/browser_ui.c:10661` `* chain (the box that left the normal flow at this pen position);`
-- `anchor` (function) `gui/browser_ui.c:10776` `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...`
-- `key` (function) `gui/browser_ui.c:10845` `* founders splits by key (stories, rail, footer nav each take * their column);`
-- `inline` (function) `gui/browser_ui.c:10847` `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...`
-- `have` (function) `gui/browser_ui.c:10882` `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...`
-- `standalone` (function) `gui/browser_ui.c:10903` `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...`
-- `count` (function) `gui/browser_ui.c:11142` `* the box count (a hostile parent cycle terminates). */
+- `chain` (function) `gui/browser_ui.c:10669` `* chain (the box that left the normal flow at this pen position);`
+- `anchor` (function) `gui/browser_ui.c:10784` `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...`
+- `key` (function) `gui/browser_ui.c:10853` `* founders splits by key (stories, rail, footer nav each take * their column);`
+- `inline` (function) `gui/browser_ui.c:10855` `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...`
+- `have` (function) `gui/browser_ui.c:10890` `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...`
+- `standalone` (function) `gui/browser_ui.c:10911` `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...`
+- `count` (function) `gui/browser_ui.c:11151` `* the box count (a hostile parent cycle terminates). */
 static int oof_depth(const rd_doc *doc, s...`
-- `approximation` (function) `gui/browser_ui.c:11161` `* anchors on the Stage 2d approximation (fail-open: content never vanishes). */
+- `approximation` (function) `gui/browser_ui.c:11170` `* anchors on the Stage 2d approximation (fail-open: content never vanishes). */
 static void oof_s...`
-- `margin` (function) `gui/browser_ui.c:11333` `* own left margin (the margin box starts at the anchor point), a right- * anchored one ends at it. Same for the...`
-- `page` (function) `gui/browser_ui.c:11391` `* such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no
+- `margin` (function) `gui/browser_ui.c:11342` `* own left margin (the margin box starts at the anchor point), a right- * anchored one ends at it. Same for the...`
+- `page` (function) `gui/browser_ui.c:11400` `* such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no
  * in-flo...`
-- `position_doc` (function) `gui/browser_ui.c:11410` `static void position_doc(cairo_t *cr, const browser_window *w, double content_w,
+- `position_doc` (function) `gui/browser_ui.c:11419` `static void position_doc(cairo_t *cr, const browser_window *w, double content_w,
                 ...`
-- `position_boxes` (function) `gui/browser_ui.c:11416` `static void position_boxes(cairo_t *cr, const browser_window *w, double content_w,
+- `position_boxes` (function) `gui/browser_ui.c:11425` `static void position_boxes(cairo_t *cr, const browser_window *w, double content_w,
               ...`
-- `one` (function) `gui/browser_ui.c:11508` `* the padding of the boxes between the text and this one (a padded * `<a display:flex>` entry is as wide as its...`
-- `defer_root_of` (function) `gui/browser_ui.c:11598` `static int defer_root_of(const rc_layout *L, int bid)` -- An in-flow positioned subtree that follows an out-of-flow box in the tree paints * above it (CSS 2.1 App E step 8)...
-- `defer_wants` (function) `gui/browser_ui.c:11606` `static int defer_wants(const rc_layout *L, int bid, int only_root)` -- Whether an in-flow item owned by box `bid` is painted in the pass that serves `only_root`: -1 is the normal in-flow...
-- `input_box_width` (function) `gui/browser_ui.c:11612` `static double input_box_width(double content_w)` -- Whether an in-flow item owned by box `bid` is painted in the pass that serves `only_root`: -1 is the normal in-flow...
-- `select_box_width` (function) `gui/browser_ui.c:11616` `static double select_box_width(double content_w)`
-- `button_box_width` (function) `gui/browser_ui.c:11621` `static double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
+- `one` (function) `gui/browser_ui.c:11517` `* the padding of the boxes between the text and this one (a padded * `<a display:flex>` entry is as wide as its...`
+- `defer_root_of` (function) `gui/browser_ui.c:11607` `static int defer_root_of(const rc_layout *L, int bid)` -- An in-flow positioned subtree that follows an out-of-flow box in the tree paints * above it (CSS 2.1 App E step 8)...
+- `defer_wants` (function) `gui/browser_ui.c:11615` `static int defer_wants(const rc_layout *L, int bid, int only_root)` -- Whether an in-flow item owned by box `bid` is painted in the pass that serves `only_root`: -1 is the normal in-flow...
+- `input_box_width` (function) `gui/browser_ui.c:11621` `static double input_box_width(double content_w)` -- Whether an in-flow item owned by box `bid` is painted in the pass that serves `only_root`: -1 is the normal in-flow...
+- `select_box_width` (function) `gui/browser_ui.c:11625` `static double select_box_width(double content_w)`
+- `button_box_width` (function) `gui/browser_ui.c:11630` `static double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
               ...` -- int r = defer_root_of(L, bid); return (only_root < 0) ?
-- `rd_build` (function) `gui/browser_ui.c:12055` `* rd_build (-1 = auto/off -> theme caret). */ if (b->caret_color >= 0 && !w->force_theme) set_rgb(cr...`
-- `blit_image_box` (function) `gui/browser_ui.c:12070` `static void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
+- `rd_build` (function) `gui/browser_ui.c:12064` `* rd_build (-1 = auto/off -> theme caret). */ if (b->caret_color >= 0 && !w->force_theme) set_rgb(cr...`
+- `blit_image_box` (function) `gui/browser_ui.c:12079` `static void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
                  ...` -- Blits a decoded image into the (x, y, dw, dh) rect with the block's object-fit, scaling filter and clipping.
-- `v_read` (function) `gui/browser_ui.c:12271` `static int v_read(int fd, void *buf, size_t n)` -- EINTR/EAGAIN-safe pipe read — loops until all bytes arrive or hard error.
-- `dies` (function) `gui/browser_ui.c:12299` `* child dies (exec failed, device busy, daemon absent) is detected on the
+- `v_read` (function) `gui/browser_ui.c:12280` `static int v_read(int fd, void *buf, size_t n)` -- EINTR/EAGAIN-safe pipe read — loops until all bytes arrive or hard error.
+- `dies` (function) `gui/browser_ui.c:12308` `* child dies (exec failed, device busy, daemon absent) is detected on the
  * next PCM write (EPIP...`
-- `audio_spawn` (function) `gui/browser_ui.c:12308` `static void audio_spawn(browser_window *w, int rate, int channels)`
-- `descriptors` (function) `gui/browser_ui.c:12322` `* descriptors (especially the Wayland display fd) so the sink does * not corrupt the Wayland protocol connection —...`
-- `audio_mark_dead` (function) `gui/browser_ui.c:12362` `static void audio_mark_dead(browser_window *w)` -- Reaps a dead sink child and advances the rotation so the next spawn tries * the next player.
-- `audio_write` (function) `gui/browser_ui.c:12379` `static void audio_write(browser_window *w, const uint8_t *data, size_t len)` -- Best-effort PCM write: whatever does not fit in the pipe is dropped (with PTS pacing the producer runs at ~real...
-- `audio_stop` (function) `gui/browser_ui.c:12394` `static void audio_stop(browser_window *w)`
-- `again` (function) `gui/browser_ui.c:12403` `* before a respawn opens it again (the WNOHANG reap left the old * process alive long enough to make the new one...`
-- `video_stop` (function) `gui/browser_ui.c:12450` `static void video_stop(browser_window *w)`
-- `video_feed_cancelled` (function) `gui/browser_ui.c:12604` `static int video_feed_cancelled(void *ctx)` -- Fetches a single resource (m3u8 or TS segment) under the full policy gates: impersonation, routing, auth...
-- `video_fetch_ex` (function) `gui/browser_ui.c:12610` `static sf_status video_fetch_ex(const char *url, browser_window *w, sf_response *resp,
+- `audio_spawn` (function) `gui/browser_ui.c:12317` `static void audio_spawn(browser_window *w, int rate, int channels)`
+- `descriptors` (function) `gui/browser_ui.c:12331` `* descriptors (especially the Wayland display fd) so the sink does * not corrupt the Wayland protocol connection —...`
+- `audio_mark_dead` (function) `gui/browser_ui.c:12371` `static void audio_mark_dead(browser_window *w)` -- Reaps a dead sink child and advances the rotation so the next spawn tries * the next player.
+- `audio_write` (function) `gui/browser_ui.c:12388` `static void audio_write(browser_window *w, const uint8_t *data, size_t len)` -- Best-effort PCM write: whatever does not fit in the pipe is dropped (with PTS pacing the producer runs at ~real...
+- `audio_stop` (function) `gui/browser_ui.c:12403` `static void audio_stop(browser_window *w)`
+- `again` (function) `gui/browser_ui.c:12412` `* before a respawn opens it again (the WNOHANG reap left the old * process alive long enough to make the new one...`
+- `video_stop` (function) `gui/browser_ui.c:12459` `static void video_stop(browser_window *w)`
+- `video_feed_cancelled` (function) `gui/browser_ui.c:12613` `static int video_feed_cancelled(void *ctx)` -- Fetches a single resource (m3u8 or TS segment) under the full policy gates: impersonation, routing, auth...
+- `video_fetch_ex` (function) `gui/browser_ui.c:12619` `static sf_status video_fetch_ex(const char *url, browser_window *w, sf_response *resp,
           ...` -- cancellable: the feeder's fetches stop as soon as the pipeline is torn down (seek, stop), * so the join never waits...
-- `video_fetch` (function) `gui/browser_ui.c:12625` `static sf_status video_fetch(const char *url, browser_window *w, sf_response *resp)`
-- `video_play` (function) `gui/browser_ui.c:12635` `static int video_play(browser_window *w, const char *m3u8_url)` -- Starts video playback from an m3u8 playlist URL.
-- `video_pipeline_up` (function) `gui/browser_ui.c:12709` `static int video_pipeline_up(browser_window *w, size_t start_seg)` -- Spawns the decoder and the feeder thread starting at segment start_seg of the playlist already held in w->video_pl...
-- `blocking` (function) `gui/browser_ui.c:12732` `* are blocking (POLLIN guaranteed data is available). */ int flags = fcntl(out_fd, F_GETFL, 0);`
-- `video_seek_to` (function) `gui/browser_ui.c:12748` `static void video_seek_to(browser_window *w, double t)` -- Seeks to t seconds: the segment containing t is where the feeder restarts (segment * granularity...
-- `video_position_s` (function) `gui/browser_ui.c:12756` `static double video_position_s(const browser_window *w)` -- Seeks to t seconds: the segment containing t is where the feeder restarts (segment * granularity...
-- `video_toggle_pause` (function) `gui/browser_ui.c:12763` `static void video_toggle_pause(browser_window *w)` -- Pause stops reading the decoder (backpressure stalls decoder and feeder) and drops the * audio sink; resume...
-- `video_stop` (function) `gui/browser_ui.c:12778` `* each segment loop so a video_stop() in the main thread (which sets it to 0
+- `video_fetch` (function) `gui/browser_ui.c:12634` `static sf_status video_fetch(const char *url, browser_window *w, sf_response *resp)`
+- `video_play` (function) `gui/browser_ui.c:12644` `static int video_play(browser_window *w, const char *m3u8_url)` -- Starts video playback from an m3u8 playlist URL.
+- `video_pipeline_up` (function) `gui/browser_ui.c:12718` `static int video_pipeline_up(browser_window *w, size_t start_seg)` -- Spawns the decoder and the feeder thread starting at segment start_seg of the playlist already held in w->video_pl...
+- `blocking` (function) `gui/browser_ui.c:12741` `* are blocking (POLLIN guaranteed data is available). */ int flags = fcntl(out_fd, F_GETFL, 0);`
+- `video_seek_to` (function) `gui/browser_ui.c:12757` `static void video_seek_to(browser_window *w, double t)` -- Seeks to t seconds: the segment containing t is where the feeder restarts (segment * granularity...
+- `video_position_s` (function) `gui/browser_ui.c:12765` `static double video_position_s(const browser_window *w)` -- Seeks to t seconds: the segment containing t is where the feeder restarts (segment * granularity...
+- `video_toggle_pause` (function) `gui/browser_ui.c:12772` `static void video_toggle_pause(browser_window *w)` -- Pause stops reading the decoder (backpressure stalls decoder and feeder) and drops the * audio sink; resume...
+- `video_stop` (function) `gui/browser_ui.c:12787` `* each segment loop so a video_stop() in the main thread (which sets it to 0
  * then calls pthrea...`
-- `video_draw_rect` (function) `gui/browser_ui.c:12855` `static void video_draw_rect(const browser_window *w, double *x, double *y,
+- `video_draw_rect` (function) `gui/browser_ui.c:12864` `static void video_draw_rect(const browser_window *w, double *x, double *y,
                       ...` -- In fullscreen mode the video occupies the entire viewport (titlebar excluded * when CSD is active); otherwise the...
-- `blit_video_frame` (function) `gui/browser_ui.c:12894` `static int blit_video_frame(cairo_t *cr, browser_window *w,
+- `blit_video_frame` (function) `gui/browser_ui.c:12903` `static int blit_video_frame(cairo_t *cr, browser_window *w,
                             double x,...`
-- `paint_video_row` (function) `gui/browser_ui.c:12922` `static void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk,
+- `paint_video_row` (function) `gui/browser_ui.c:12931` `static void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk,
                 ...`
-- `row_line_slack` (function) `gui/browser_ui.c:13000` `static double row_line_slack(const rc_layout *L, const rc_row *r, double content_w)` -- Free space left on a row's LINE BOX after its last fragment, or a negative/zero value when the line is full.
-- `row_align_offset` (function) `gui/browser_ui.c:13012` `static double row_align_offset(const rc_layout *L, const rc_row *r, double content_w)` -- Horizontal shift a row's text gets from author text-align (center/right): the slack between the available width and...
-- `upstream` (function) `gui/browser_ui.c:13040` `* upstream (see spec/css.md). */
+- `row_line_slack` (function) `gui/browser_ui.c:13009` `static double row_line_slack(const rc_layout *L, const rc_row *r, double content_w)` -- Free space left on a row's LINE BOX after its last fragment, or a negative/zero value when the line is full.
+- `row_align_offset` (function) `gui/browser_ui.c:13021` `static double row_align_offset(const rc_layout *L, const rc_row *r, double content_w)` -- Horizontal shift a row's text gets from author text-align (center/right): the slack between the available width and...
+- `upstream` (function) `gui/browser_ui.c:13049` `* upstream (see spec/css.md). */
 static void box_path4(cairo_t *cr, double x, double y, double w,...`
-- `box_path` (function) `gui/browser_ui.c:13068` `static void box_path(cairo_t *cr, double x, double y, double w, double h, double r)` -- One radius for all four corners: the shape every non-border-radius caller * (shadow blur, backdrop clip) still wants.
-- `box_shadow_layers` (function) `gui/browser_ui.c:13081` `static int box_shadow_layers(const rc_box *bx, int layers[PV_BSHADOW_LAYERS][6])` -- The box-shadow layers of a box as {dx, dy, blur, spread, color, inset} rows, first on * top; returns how many (0 =...
-- `cr_mask_cache` (function) `gui/browser_ui.c:13105` `static mkc_cache *cr_mask_cache(cairo_t *cr)`
-- `shadow_mask_surface` (function) `gui/browser_ui.c:13143` `static cairo_surface_t *shadow_mask_surface(mkc_cache *mc, const mkc_key *k)` -- The blurred mask for k as an A8 surface the caller masks with and destroys: from the window's cache when it holds k...
-- `paint_box_shadow_layer` (function) `gui/browser_ui.c:13183` `static void paint_box_shadow_layer(cairo_t *cr, double x, double y, double w, double h,
+- `box_path` (function) `gui/browser_ui.c:13077` `static void box_path(cairo_t *cr, double x, double y, double w, double h, double r)` -- One radius for all four corners: the shape every non-border-radius caller * (shadow blur, backdrop clip) still wants.
+- `box_shadow_layers` (function) `gui/browser_ui.c:13090` `static int box_shadow_layers(const rc_box *bx, int layers[PV_BSHADOW_LAYERS][6])` -- The box-shadow layers of a box as {dx, dy, blur, spread, color, inset} rows, first on * top; returns how many (0 =...
+- `cr_mask_cache` (function) `gui/browser_ui.c:13114` `static mkc_cache *cr_mask_cache(cairo_t *cr)`
+- `shadow_mask_surface` (function) `gui/browser_ui.c:13152` `static cairo_surface_t *shadow_mask_surface(mkc_cache *mc, const mkc_key *k)` -- The blurred mask for k as an A8 surface the caller masks with and destroys: from the window's cache when it holds k...
+- `paint_box_shadow_layer` (function) `gui/browser_ui.c:13192` `static void paint_box_shadow_layer(cairo_t *cr, double x, double y, double w, double h,
          ...`
-- `rect` (function) `gui/browser_ui.c:13256` `* across rect (x,y,w,h): the gradient line runs through the rect center, long * enough that the first/last stops...`
-- `text` (function) `gui/browser_ui.c:13260` `* fill and gradient text (2026-07-19). */
+- `rect` (function) `gui/browser_ui.c:13265` `* across rect (x,y,w,h): the gradient line runs through the rect center, long * enough that the first/last stops...`
+- `text` (function) `gui/browser_ui.c:13269` `* fill and gradient text (2026-07-19). */
 static cairo_pattern_t *bui_linear_grad(double x, doubl...`
-- `grad_stop` (function) `gui/browser_ui.c:13287` `static ui_rgb grad_stop(const int *cols, int nst, int k, double *alpha)` -- Stop k of a gradient (spec/css.md, stop alpha): its colour and opacity.
-- `bui_grad_color_at` (function) `gui/browser_ui.c:13302` `static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,
+- `grad_stop` (function) `gui/browser_ui.c:13296` `static ui_rgb grad_stop(const int *cols, int nst, int k, double *alpha)` -- Stop k of a gradient (spec/css.md, stop alpha): its colour and opacity.
+- `bui_grad_color_at` (function) `gui/browser_ui.c:13311` `static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,
                    ...` -- Interpolated gradient color at fraction t (0..1) of the stop run.
-- `spaced` (function) `gui/browser_ui.c:13335` `* or evenly spaced (bui_grad_color_at). */
+- `spaced` (function) `gui/browser_ui.c:13344` `* or evenly spaced (bui_grad_color_at). */
 static void bui_paint_conic(cairo_t *cr, double x, dou...`
-- `paint_bg_layer` (function) `gui/browser_ui.c:13368` `static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img,
+- `paint_bg_layer` (function) `gui/browser_ui.c:13377` `static void paint_bg_layer(cairo_t *cr, const rc_box *bx, const ui_bg_image *img,
                ...` -- Paints one background-image layer into the box rect (x,y,w,h) with `radius_c` corners.
-- `paint_gradient_fill` (function) `gui/browser_ui.c:13414` `static void paint_gradient_fill(cairo_t *cr, const rc_box *bx, double x, double y,
+- `paint_gradient_fill` (function) `gui/browser_ui.c:13423` `static void paint_gradient_fill(cairo_t *cr, const rc_box *bx, double x, double y,
               ...` -- Fills (x,y,w,h) with the box's gradient (conic, radial or linear), clipped to the rounded * path.
-- `paint_gradient_tiled` (function) `gui/browser_ui.c:13461` `static void paint_gradient_tiled(cairo_t *cr, const rc_box *bx, double x, double y,
+- `paint_gradient_tiled` (function) `gui/browser_ui.c:13470` `static void paint_gradient_tiled(cairo_t *cr, const rc_box *bx, double x, double y,
              ...` -- A gradient with an explicit px background-size repeats as a tile (`radial-gradient(circle, #8a8a934d .8px, #0000...
-- `paint_box_decoration` (function) `gui/browser_ui.c:13488` `static void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
+- `paint_box_decoration` (function) `gui/browser_ui.c:13497` `static void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
            ...`
-- `layer` (function) `gui/browser_ui.c:13558` `* first layer (CSS multi-background: the first declared URL is the topmost) * and OVER bg_rgb/gradient, UNDER the...`
-- `widths` (function) `gui/browser_ui.c:13606` `* the outer minus the adjacent border widths (CSS Backgrounds 3 5.2). The straight
+- `layer` (function) `gui/browser_ui.c:13567` `* first layer (CSS multi-background: the first declared URL is the topmost) * and OVER bg_rgb/gradient, UNDER the...`
+- `widths` (function) `gui/browser_ui.c:13615` `* the outer minus the adjacent border widths (CSS Backgrounds 3 5.2). The straight
      * per-sid...`
-- `cairo_set_dash` (function) `gui/browser_ui.c:13642` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/browser_ui.c:13645` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/browser_ui.c:13691` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/browser_ui.c:13694` `cairo_set_dash(cr, (double[])`
-- `convention` (function) `gui/browser_ui.c:13714` `* on the 3D bevel convention (light top/left, dark right/bottom). */ int is_3d = (style == CSS_BST_GROOVE || style...`
-- `set_rgb` (function) `gui/browser_ui.c:13728` `set_rgb(cr, (ui_rgb)`
-- `cairo_set_dash` (function) `gui/browser_ui.c:13752` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/browser_ui.c:13755` `cairo_set_dash(cr, (double[])`
-- `paint_deco_line` (function) `gui/browser_ui.c:13813` `static void paint_deco_line(cairo_t *cr, double x0, double x1, double ly,
+- `cairo_set_dash` (function) `gui/browser_ui.c:13651` `cairo_set_dash(cr, (double[])`
+- `cairo_set_dash` (function) `gui/browser_ui.c:13654` `cairo_set_dash(cr, (double[])`
+- `cairo_set_dash` (function) `gui/browser_ui.c:13700` `cairo_set_dash(cr, (double[])`
+- `cairo_set_dash` (function) `gui/browser_ui.c:13703` `cairo_set_dash(cr, (double[])`
+- `convention` (function) `gui/browser_ui.c:13723` `* on the 3D bevel convention (light top/left, dark right/bottom). */ int is_3d = (style == CSS_BST_GROOVE || style...`
+- `set_rgb` (function) `gui/browser_ui.c:13737` `set_rgb(cr, (ui_rgb)`
+- `cairo_set_dash` (function) `gui/browser_ui.c:13761` `cairo_set_dash(cr, (double[])`
+- `cairo_set_dash` (function) `gui/browser_ui.c:13764` `cairo_set_dash(cr, (double[])`
+- `paint_deco_line` (function) `gui/browser_ui.c:13822` `static void paint_deco_line(cairo_t *cr, double x0, double x1, double ly,
                        ...` -- Paints one text-decoration line at a given y.
-- `cairo_set_dash` (function) `gui/browser_ui.c:13847` `cairo_set_dash(cr, (double[])`
-- `cairo_set_dash` (function) `gui/browser_ui.c:13849` `cairo_set_dash(cr, (double[])`
-- `identically` (function) `gui/browser_ui.c:13860` `* and the PDF exporter so both render identically (same fonts, colours, emphasis, * links and backgrounds). band_w...`
-- `paint_svg_at` (function) `gui/browser_ui.c:13868` `static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
+- `cairo_set_dash` (function) `gui/browser_ui.c:13856` `cairo_set_dash(cr, (double[])`
+- `cairo_set_dash` (function) `gui/browser_ui.c:13858` `cairo_set_dash(cr, (double[])`
+- `identically` (function) `gui/browser_ui.c:13869` `* and the PDF exporter so both render identically (same fonts, colours, emphasis, * links and backgrounds). band_w...`
+- `paint_svg_at` (function) `gui/browser_ui.c:13877` `static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
                          doub...` -- Draws one SVG block into an arbitrary rect.
-- `replaced_current_color` (function) `gui/browser_ui.c:13888` `static int replaced_current_color(const browser_window *w, const rd_block *blk)` -- Resolves currentColor for a replaced element: the run's own author colour when it has one, else the theme's text...
-- `paint_inline_replaced` (function) `gui/browser_ui.c:13897` `static void paint_inline_replaced(cairo_t *cr, browser_window *w,
+- `replaced_current_color` (function) `gui/browser_ui.c:13897` `static int replaced_current_color(const browser_window *w, const rd_block *blk)` -- Resolves currentColor for a replaced element: the run's own author colour when it has one, else the theme's text...
+- `paint_inline_replaced` (function) `gui/browser_ui.c:13906` `static void paint_inline_replaced(cairo_t *cr, browser_window *w,
                                ...` -- Resolves currentColor for a replaced element: the run's own author colour when it has one, else the theme's text...
-- `exactly` (function) `gui/browser_ui.c:13909` `* the resolved size exactly (like the SVG path above): routing through * paint_image_row would re-resolve a % width...`
-- `fip_lower` (function) `gui/browser_ui.c:13936` `static size_t fip_lower(const browser_window *w, uintptr_t addr)` -- Row painting modes: the block-level BAND (a banner or the row's background) and the row's CONTENT.
-- `fip_paint_frag` (function) `gui/browser_ui.c:13947` `static void fip_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,
+- `exactly` (function) `gui/browser_ui.c:13918` `* the resolved size exactly (like the SVG path above): routing through * paint_image_row would re-resolve a % width...`
+- `fip_lower` (function) `gui/browser_ui.c:13945` `static size_t fip_lower(const browser_window *w, uintptr_t addr)` -- Row painting modes: the block-level BAND (a banner or the row's background) and the row's CONTENT.
+- `fip_paint_frag` (function) `gui/browser_ui.c:13956` `static void fip_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,
               ...` -- Highlights the parts of fragment f that are matches, behind its glyphs.
-- `fip_clear_hits` (function) `gui/browser_ui.c:13968` `static void fip_clear_hits(browser_window *w)`
-- `fip_hit_cmp` (function) `gui/browser_ui.c:13979` `static int fip_hit_cmp(const void *a, const void *b)`
-- `fip_collect` (function) `gui/browser_ui.c:13985` `static void fip_collect(const rc_layout *L, double dy, ft_piece *p, double *ys, size_t cap,
+- `fip_clear_hits` (function) `gui/browser_ui.c:13977` `static void fip_clear_hits(browser_window *w)`
+- `fip_hit_cmp` (function) `gui/browser_ui.c:13988` `static int fip_hit_cmp(const void *a, const void *b)`
+- `fip_collect` (function) `gui/browser_ui.c:13994` `static void fip_collect(const rc_layout *L, double dy, ft_piece *p, double *ys, size_t cap,
      ...` -- w->fip_hits = NULL; w->fip_y = NULL; w->fip_nhit = 0; w->fip_total = 0; w->fip_cur = -1; w->fip_trunc = 0; } static...
-- `fip_sync` (function) `gui/browser_ui.c:14007` `static void fip_sync(browser_window *w, const rc_layout *L)` -- Recomputes the matches against layout L when the query, the layout or the document * changed.
-- `fip_reveal` (function) `gui/browser_ui.c:14057` `static void fip_reveal(browser_window *w, double content_h)` -- } qsort(w->fip_hits, ns, sizeof *w->fip_hits, fip_hit_cmp); for (size_t i = 0; i < nm; ++i) w->fip_y[i] =...
-- `paint_content_row` (function) `gui/browser_ui.c:14075` `static void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L,
+- `fip_sync` (function) `gui/browser_ui.c:14016` `static void fip_sync(browser_window *w, const rc_layout *L)` -- Recomputes the matches against layout L when the query, the layout or the document * changed.
+- `fip_reveal` (function) `gui/browser_ui.c:14066` `static void fip_reveal(browser_window *w, double content_h)` -- } qsort(w->fip_hits, ns, sizeof *w->fip_hits, fip_hit_cmp); for (size_t i = 0; i < nm; ++i) w->fip_y[i] =...
+- `paint_content_row` (function) `gui/browser_ui.c:14084` `static void paint_content_row(cairo_t *cr, browser_window *w, const rc_layout *L,
                ...`
-- `paint_content_row_ex` (function) `gui/browser_ui.c:14081` `static void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
+- `paint_content_row_ex` (function) `gui/browser_ui.c:14090` `static void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
             ...`
-- `bg` (function) `gui/browser_ui.c:14138` `* its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);`
-- `ov_box_clips` (function) `gui/browser_ui.c:14295` `static int ov_box_clips(const pv_box_def *d)` -- Returns nonzero if a box clips content on either axis (single predicate with * the layout path's close_top_box...
-- `ov_collect_chain` (function) `gui/browser_ui.c:14302` `static int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap)` -- Walks the ancestor chain of block_id and collects overflow:hidden box IDs * into out[] (outermost first).
-- `ov_box_bounds` (function) `gui/browser_ui.c:14328` `static int ov_box_bounds(const rc_layout *L, int bid, rc_box *out)` -- Fills *out (x/top/w/h only) with the UNION of every rc_box fragment carrying block_id bid, returning 1 if any exists.
-- `ov_content_rect` (function) `gui/browser_ui.c:14354` `static void ov_content_rect(const rc_box *bx, const pv_box_def *d,
+- `bg` (function) `gui/browser_ui.c:14147` `* its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);`
+- `ov_box_clips` (function) `gui/browser_ui.c:14304` `static int ov_box_clips(const pv_box_def *d)` -- Returns nonzero if a box clips content on either axis (single predicate with * the layout path's close_top_box...
+- `ov_collect_chain` (function) `gui/browser_ui.c:14311` `static int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap)` -- Walks the ancestor chain of block_id and collects overflow:hidden box IDs * into out[] (outermost first).
+- `ov_box_bounds` (function) `gui/browser_ui.c:14337` `static int ov_box_bounds(const rc_layout *L, int bid, rc_box *out)` -- Fills *out (x/top/w/h only) with the UNION of every rc_box fragment carrying block_id bid, returning 1 if any exists.
+- `ov_content_rect` (function) `gui/browser_ui.c:14363` `static void ov_content_rect(const rc_box *bx, const pv_box_def *d,
                             do...` -- Computes the PADDING-box rect (in page coords: y, x, w, h) of a box: the region overflow clips to (CSS Overflow 3...
-- `rows` (function) `gui/browser_ui.c:14369` `* RC_IMAGE rows (see its declaration);`
-- `fragment` (function) `gui/browser_ui.c:14370` `* first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using
+- `rows` (function) `gui/browser_ui.c:14378` `* RC_IMAGE rows (see its declaration);`
+- `fragment` (function) `gui/browser_ui.c:14379` `* first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using
 
 Next: [API_p3.md](API_p3.md)

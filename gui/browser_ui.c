@@ -7589,6 +7589,7 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
          * them (the flex-degrade row keeps equal columns and 1-cell items). */
         if (is_grid) {
             root.grid_track = cdv.col_w;
+            root.grid_track_min = cdv.col_min;
             root.grid_ntrack = PV_GRID_TRACKS;
             root.grid_rows = (cdv.rows > 0) ? (size_t)cdv.rows : 0;
             /* Row tracks, sized against the container's definite inner height
@@ -7620,8 +7621,10 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                  * placement rides the nested descriptor (spec/grid_areas.md 6). */
                 int nbc = child_cont_at_level(doc, bk, cid);
                 const pv_cont_def *ncd = (nbc >= 0) ? rd_cont_at(doc, (size_t)nbc) : NULL;
-                if (ncd != NULL && (ncd->item_col_start >= 0 || ncd->item_col_span > 0 ||
-                                    ncd->item_row_start >= 0 || ncd->item_row_span > 0)) {
+                /* Even when the wrapper is auto-placed: bk's own placement then
+                 * belongs to the INNER grid (an area row of MDN's reference layout
+                 * pulled the whole page body above the banner and header). */
+                if (ncd != NULL) {
                     kids[pos_of[j]].grid_span = ncd->item_col_span;
                     kids[pos_of[j]].grid_row_span = ncd->item_row_span;
                     kids[pos_of[j]].grid_col_start =
@@ -10167,10 +10170,12 @@ static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L
     size_t outrow[BT_MAX_CHILDREN];
     double explicit_sum = 0.0;
     double inner_floor_j[BT_MAX_CHILDREN];
+    double quant[BT_MAX_CHILDREN];   /* per-mille storage error of a % width (§7c.2b) */
     size_t nfree = 0;
     for (size_t j = 0; j < g; ++j) {
         const rd_block *bk = rd_at(doc, gstart[j]);
         side[j] = (bk->float_side == CSS_FLOAT_RIGHT) ? 1 : 0;
+        quant[j] = 0.0;
         /* The floated element's width may sit on ANY block that inherited its float
          * membership, not the group's first block: a `.grid_24` article carries
          * width:99.8% on its body <p>, while its <header>/<h2> lead the group with no
@@ -10207,7 +10212,10 @@ static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L
             double fc = bx_width_cap(bb->float_w, bb->float_w_pct, wbasis);
             if (fc > founder_cap) founder_cap = fc;
             if (fc > c) c = fc;
-            if (c > capw) capw = c;
+            if (c > capw) {
+                capw = c;
+                quant[j] = (c == fc ? bb->float_w_pct : bb->box_w_pct) != 0 ? 0.0005 * wbasis : 0.0;
+            }
         }
         /* Among SEVERAL floats a founder that declares no width is `width:auto` whatever
          * its descendants declare (an inline-block icon `width:12px` is not the nav's
@@ -10350,7 +10358,7 @@ static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L
      * row -- consecutive full-width floats (.grid_24) stack instead of cramming.
      * Margin-aware (spec/float.md §7c.2): outx is the BORDER x, already shifted
      * by the signed left margin, so the column translation below needs no change. */
-    if (fx_float_pack_m(width, side, fmls, fmrs, g, ctx_w, 0.0, outx, outrow) != FX_OK) {
+    if (fx_float_pack_mq(width, side, fmls, fmrs, quant, g, ctx_w, 0.0, outx, outrow) != FX_OK) {
         for (size_t k = start; k < end; ++k) {
             if (block_leaves_flow(doc, rd_at(doc, k))) continue;
             flow_text_block(cr, w, L, s, th, rd_at(doc, k), ctx_w);

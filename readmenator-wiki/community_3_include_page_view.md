@@ -1,54 +1,54 @@
 # include: page_view
 
-*Community 4 | 30 files | cohesion 0.49*
+*Community 3 | 43 files | cohesion 0.49*
 
 ## Definition
 
-This community groups 30 file(s) rooted at `include` with dominant language c (cohesion 0.49). Central symbols: `BLOCK`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`, `BT_MAUTO_LEFT`, `BT_MAUTO_RIGHT`. Core file: `src/page_view.c` (294 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 43 file(s) rooted at `include` with dominant language c (cohesion 0.49). Central symbols: `BLOCK`, `BLOCKED`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_MAUTO_LEFT`, `BT_MAUTO_RIGHT`. Core file: `src/page_view.c` (295 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
-### `include` (10 files)
+### `include` (14 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/box_style.h` | h | utility | 31 | no |
 | `include/box_tree.h` | h | utility | 35 | no |
 | `include/dom_debug.h` | h | utility | 4 | no |
-| `include/flex_layout.h` | h | presentation | 45 | no |
+| `include/flex_layout.h` | h | presentation | 47 | no |
 | `include/freedom_config.h` | h | infrastructure | 29 | no |
-| `include/page_view.h` | h | presentation | 103 | no |
+| `include/js_policy.h` | h | business_logic | 7 | no |
 
-### `tests` (9 files)
+### `tests` (13 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_box_style.c` | c | testing | 49 | no |
 | `tests/test_box_tree.c` | c | testing | 76 | no |
 | `tests/test_dom_debug.c` | c | testing | 11 | no |
-| `tests/test_flex_layout.c` | c | testing | 72 | no |
-| `tests/test_page_view.c` | c | testing | 231 | no |
-| `tests/test_render_doc.c` | c | testing | 37 | no |
+| `tests/test_flex_layout.c` | c | testing | 76 | no |
+| `tests/test_js_policy.c` | c | testing | 5 | no |
 
-### `src` (8 files)
+### `src` (12 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/box_style.c` | c | utility | 48 | no |
-| `src/box_tree.c` | c | utility | 34 | no |
 | `src/dom_debug.c` | c | utility | 24 | no |
-| `src/flex_layout.c` | c | presentation | 36 | no |
-| `src/page_view.c` | c | presentation | 294 | no |
+| `src/flex_layout.c` | c | presentation | 38 | no |
+| `src/freedom.c` | c | utility | 50 | no |
+| `src/js_policy.c` | c | business_logic | 6 | no |
 
-### `fuzz` (3 files)
+### `fuzz` (4 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_box_tree.c` | c | utility | 3 | yes |
 | `fuzz/fuzz_dom_debug.c` | c | utility | 1 | no |
+| `fuzz/fuzz_grid_minmax.c` | c | utility | 3 | yes |
 | `fuzz/fuzz_page_view.c` | c | presentation | 0 | no |
 
-*... and 10 more files in this community.*
+*... and 23 more files in this community.*
 
 
 ## Key Symbols
@@ -57,6 +57,9 @@ This community groups 30 file(s) rooted at `include` with dominant language c (c
 - `order` (function, `fuzz/fuzz_box_tree.c:11`) `* order (spec/compositor.md "Anidado"): the output is a permutation of the posit`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_box_tree.c:16`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` - Hostile box trees (any parent graph, cycles included) through the positioned paint order (spec/compo
 - `pass` (function, `fuzz/fuzz_dom_debug.c:8`) `* the measure pass (cap 0) must agree with the would-write return value.  *  * B`
+- `NMAX` (macro, `fuzz/fuzz_grid_minmax.c:12`) `#define NMAX`
+- `rd_i32` (function, `fuzz/fuzz_grid_minmax.c:14`) `static int rd_i32(const uint8_t **p, size_t *n)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_grid_minmax.c:22`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `FREEDOM_BOX_STYLE_H` (macro, `include/box_style.h:2`) `#define FREEDOM_BOX_STYLE_H`
 - `BX_TAG_NAME_MAX` (macro, `include/box_style.h:33`) `#define BX_TAG_NAME_MAX`
 - `bx_display` (enum, `include/box_style.h:35`)
@@ -80,22 +83,19 @@ This community groups 30 file(s) rooted at `include` with dominant language c (c
 - `bx_line_height_px` (function, `include/box_style.h:239`) `double bx_line_height_px(int line_scale, double font_px);` - The used line-height in px of text at font_px for a css line_scale value (spec/box_style.md 4c): 0 =
 - `bx_definite_content_h` (function, `include/box_style.h:241`) `double bx_definite_content_h(double h, double min_h, double max_h, int border_bo`
 - `page` (function, `include/box_style.h:245`) `* instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That *`
-- `bx_lp_px` (function, `include/box_style.h:267`) `double bx_lp_px(int px_val, int pct_pm, double basis);` - half plus pct_pm per-mille of `basis`. This is the ONLY place the engine turns a percentage into pix
-- `bx_content_cap` (function, `include/box_style.h:275`) `double bx_content_cap(double width_cap, int border_box, double pad_l, double pad` - Content-width cap adjusted for box-sizing (2026-07-11). With border_box set, the declared width incl
-- `bx_border_span` (function, `include/box_style.h:286`) `double bx_border_span(double width_cap, int border_box, double pad_l, double pad` - The border-inclusive span the painter lays a box out with (its content plus left/right border; paddi
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 58
-- Cross-boundary resolved imports (EXTRACTED): 60
+- Internal resolved imports (EXTRACTED): 75
+- Cross-boundary resolved imports (EXTRACTED): 78
 
 ## Connections
 
-- [EXTRACTED] depends_on community 2 <-> 4 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
-- [EXTRACTED] depends_on community 4 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 1 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/box_style.h.
-- [EXTRACTED] depends_on community 7 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
-- [EXTRACTED] depends_on community 5 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/ui_render.c imports include/freedom_config.h.
+- [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
+- [EXTRACTED] depends_on community 3 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 0 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/box_style.h.
+- [EXTRACTED] depends_on community 4 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
+- [EXTRACTED] depends_on community 5 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/ui_render.c imports include/freedom_config.h.
 
 ## Risks
 
@@ -117,7 +117,7 @@ This community groups 30 file(s) rooted at `include` with dominant language c (c
 
 ## Open Questions
 
-- Why do 25 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom_debug.c`)? What purpose do they serve?
+- Why do 36 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom_debug.c`)? What purpose do they serve?
 - What would break if the most connected file in include: page_view changed?
 - Should include: page_view be split, given cohesion 0.49?
 
@@ -125,22 +125,22 @@ This community groups 30 file(s) rooted at `include` with dominant language c (c
 
 - `fuzz/fuzz_box_tree.c`
 - `fuzz/fuzz_dom_debug.c`
+- `fuzz/fuzz_grid_minmax.c`
 - `fuzz/fuzz_page_view.c`
 - `include/box_style.h`
 - `include/box_tree.h`
 - `include/dom_debug.h`
 - `include/flex_layout.h`
 - `include/freedom_config.h`
+- `include/js_policy.h`
 - `include/page_view.h`
+- `include/perf_trace.h`
 - `include/render_doc.h`
 - `include/render_policy.h`
 - `include/sheet_cache.h`
 - `include/video_pick.h`
+- `include/webcaps.h`
+- `include/wl_display.h`
 - `src/box_style.c`
-- `src/box_tree.c`
 - `src/dom_debug.c`
-- `src/flex_layout.c`
-- `src/page_view.c`
-- `src/render_doc.c`
-- `src/sheet_cache.c`
-- *... and 10 more*
+- *... and 23 more*

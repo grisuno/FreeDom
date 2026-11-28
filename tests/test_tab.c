@@ -4137,7 +4137,7 @@ static void test_load_view_codec_full_roundtrip(void **state) {
          * so its runs carry none. */
         "<p><span style=\"background-color:#778899\">bgrun</span></p>"
         "<img src=\"https://e.example/i.png\" width=\"40\" height=\"20\" alt=\"pic\">"
-        "<div style=\"display:grid;grid-template-columns:100px 1fr\">"
+        "<div style=\"display:grid;grid-template-columns:100px minmax(240px, 1fr)\">"
         "<span style=\"grid-column:span 2\">grid</span></div>"
         "<div style=\"display:flex\"><span style=\"flex:2 0 auto\">flexi</span></div>"
         "<div style=\"border-radius:8px;position:relative;z-index:5;height:77px;"
@@ -4201,6 +4201,12 @@ static void test_load_view_codec_full_roundtrip(void **state) {
         } else if (strcmp(r->text, "grid") == 0) {
             assert_int_equal(r->cont_cols, 2);
             assert_int_equal(r->cont_col_w[0], 100);   /* 100px fixed track */
+            /* The minmax() minimum crosses the codec on the container def. */
+            assert_true(r->cont_id >= 0);
+            const pv_cont_def *gcd = pv_cont_at(p.view, (size_t)r->cont_id);
+            assert_non_null(gcd);
+            assert_int_equal(gcd->col_min[0], 0);
+            assert_int_equal(gcd->col_min[1], 241);
             assert_int_equal(r->grid_span, 2);
             saw_grid = 1;
         } else if (strcmp(r->text, "flexi") == 0) {

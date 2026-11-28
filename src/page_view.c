@@ -1043,7 +1043,7 @@ static int is_block_tag(lxb_tag_id_t t) {
  *   a { display: inline-block; width: 22px; }
  * actually create a box for the <a> tag. */
 static int is_block_like(lxb_tag_id_t t, css_display display) {
-    if (display == CSS_DISP_INLINE) return 0;
+    if (display == CSS_DISP_INLINE || display == CSS_DISP_CONTENTS) return 0;
     /* A flex or grid container generates a box whatever its tag (CSS Display 3
      * section 2): `<a style=display:flex>` is how card grids are written, and
      * leaving it to is_block_tag lost the card's height and background. */
@@ -1075,6 +1075,8 @@ static int is_block_like(lxb_tag_id_t t, css_display display) {
  * button/tooltip written on a <span> landed in the flow at full width instead of in
  * its corner. spec/page_view.md "position:absolute|fixed y float...". */
 static int is_out_of_flow(const css_style *cs) {
+    /* display:contents generates no box to take out of flow (Display 3 2.5). */
+    if (cs->display == CSS_DISP_CONTENTS) return 0;
     return cs->position == CSS_POS_ABSOLUTE || cs->position == CSS_POS_FIXED
         || cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT;
 }
@@ -1113,7 +1115,8 @@ static int generates_box_style(lxb_tag_id_t t, const css_style *cs) {
  * display:inline-block and display:inline do NOT cause a break; they flow
  * inline while still being eligible for box registration. */
 static int causes_block_break(lxb_tag_id_t t, css_display display) {
-    if (display == CSS_DISP_INLINE || display == CSS_DISP_INLINE_BLOCK) return 0;
+    if (display == CSS_DISP_INLINE || display == CSS_DISP_INLINE_BLOCK ||
+        display == CSS_DISP_CONTENTS) return 0;
     /* A flex or grid container (and a list item) is block-LEVEL whatever its tag
      * (CSS Display 3 section 2): the text of `<a style=display:flex>` belongs to
      * the <a>, not to the block around it. */
@@ -1475,11 +1478,16 @@ void pv_text_ext_reset(pv_text_ext *e) {
 /* Merges one ancestor's resolved css_style into ext, nearest ancestor first (a field
  * already set is not overwritten — keeps the nearest, matching inheritance). */
 static void pv_text_ext_merge(pv_text_ext *e, const css_style *cs) {
-    if (!e->family_locked) {
-        if (e->font_family == 0 && cs->font_family != CSS_FF_UNSET) e->font_family = cs->font_family;
-        if (e->fontface == 0u && cs->fontface != 0u) e->fontface = cs->fontface;
-        if (e->font_list[0] == '\0' && cs->font_list[0] != '\0')
+    /* font-family is ONE property: the nearest element that declares it decides
+     * the bucket, the @font-face and the name list together (a face-less
+     * `pre{font-family:Consolas,monospace}` must not borrow body's webfont). */
+    if (!e->family_locked &&
+        (cs->font_family != CSS_FF_UNSET || cs->fontface != 0u || cs->font_list[0] != '\0')) {
+        if (e->font_family == 0) e->font_family = cs->font_family != CSS_FF_UNSET ? cs->font_family : 0;
+        if (e->fontface == 0u) e->fontface = cs->fontface;
+        if (e->font_list[0] == '\0')
             memcpy(e->font_list, cs->font_list, sizeof e->font_list);
+        e->family_locked = 1;
     }
     if (e->text_transform == 0 && cs->text_transform != CSS_TT_UNSET) e->text_transform = cs->text_transform;
     if (e->letter_spacing == PV_LEN_UNSET && cs->letter_spacing != CSS_LEN_UNSET)
@@ -2883,7 +2891,17 @@ static const css_style *cached_element_style_ref(lxb_dom_element_t *el, const cs
      * bound was already exhausted; resolve directly in that degenerate case. */
     if (n == 0) {
         *scratch = cch_element_style_vars(el, sheet, inherited, vars, NULL);
+        if (scratch->display == CSS_DISP_INHERIT) scratch->display = CSS_DISP_UNSET;
         return scratch;
+    }
+    /* The computed display of the nearest resolved ancestor, for `display:inherit`. */
+    int parent_disp = CSS_DISP_UNSET, parent_disp_inline = 0;
+    if (cur != NULL) {
+        long h = pv_cache_find(cache, (const lxb_dom_node_t *)cur);
+        if (h >= 0) {
+            parent_disp = cache->style[h].display;
+            parent_disp_inline = cache->style[h].display_inline;
+        }
     }
 
     /* Resolve top-down so each level sees its parent's computed size and custom
@@ -2893,6 +2911,12 @@ static const css_style *cached_element_style_ref(lxb_dom_element_t *el, const cs
         cvr_table own = { 0 };
         cs = cch_element_style_path(cache != NULL ? cache->path : NULL, stack[k], sheet, inherited, vars, cb_h.cq, &own);
         pv_apply_pres_hints(stack[k], &cs);
+        if (cs.display == CSS_DISP_INHERIT) {
+            cs.display = (css_display)parent_disp;
+            cs.display_inline = parent_disp_inline;
+        }
+        parent_disp = cs.display;
+        parent_disp_inline = cs.display_inline;
         {
             size_t tl = 0;
             const lxb_char_t *tn = lxb_dom_element_local_name(stack[k], &tl);
@@ -3517,11 +3541,17 @@ static int is_layout_container(const lxb_dom_node_t *el, const css_style *cs,
  * blockified whatever its display says (CSS Display 3 2.7, Flexbox 4). */
 static int is_layout_item(const lxb_dom_node_t *el, const css_sheet *sheet,
                           pv_style_cache *cache) {
+    /* A display:contents parent is transparent: the item belongs to the first
+     * box-generating ancestor (Display 3 2.5). Bounded by the DOM depth. */
     const lxb_dom_node_t *par = el->parent;
-    if (par == NULL || par->type != LXB_DOM_NODE_TYPE_ELEMENT) return 0;
-    const css_style *pcs = cached_element_style_ref(
-        lxb_dom_interface_element((lxb_dom_node_t *)par), sheet, cache);
-    return is_layout_container(par, pcs, sheet, cache);
+    while (par != NULL && par->type == LXB_DOM_NODE_TYPE_ELEMENT) {
+        const css_style *pcs = cached_element_style_ref(
+            lxb_dom_interface_element((lxb_dom_node_t *)par), sheet, cache);
+        if (pcs->display != CSS_DISP_CONTENTS)
+            return is_layout_container(par, pcs, sheet, cache);
+        par = par->parent;
+    }
+    return 0;
 }
 
 /* A non-zero horizontal margin, either half. */
@@ -4147,7 +4177,9 @@ static void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
              * off the common path. */
             int want_box = 0;
             int inline_deco_box = 0;
-            if (box_reg != NULL) {
+            /* display:contents generates no box at all (Display 3 2.5): its own
+             * background, padding and margins never paint or inset anything. */
+            if (box_reg != NULL && cs->display != CSS_DISP_CONTENTS) {
                 int gen = generates_box_style(t, cs);
                 int has_deco = css_has_boxdeco(cs);
                 /* A block paints its own BORDER BOX (CSS 2.1 14.2.1): a `background-color`
@@ -4371,8 +4403,10 @@ static void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                             cd->cols = (cs->display == CSS_DISP_GRID)
                                        ? (cs->grid_cols != 0 ? cs->grid_cols : 1) : 0;
                             if (cs->display == CSS_DISP_GRID) {
-                                for (int gk = 0; gk < PV_GRID_TRACKS; ++gk)
+                                for (int gk = 0; gk < PV_GRID_TRACKS; ++gk) {
                                     cd->col_w[gk] = cs->grid_col_w[gk];
+                                    cd->col_min[gk] = cs->grid_col_min[gk];
+                                }
                                 cd->rows = (cs->grid_rows > 0) ? cs->grid_rows : 0;
                                 for (int gk = 0; gk < PV_GRID_TRACKS; ++gk)
                                     cd->row_h[gk] = cs->grid_row_h[gk];
@@ -4578,16 +4612,21 @@ static void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                 }
             }
             if (is_table_cont) tcell = NULL;
-            prev_grow = cs->flex_grow; prev_shrink = cs->flex_shrink;
-            prev_basis = cs->flex_basis; prev_order = cs->order;
-            prev_align_self = cs->align_self;
-            prev_justify_self = cs->justify_self;
-            prev_mauto = pv_mauto_of(cs);
-            prev_gcs = cs->grid_col_start; prev_gce = cs->grid_col_end;
-            prev_grs = cs->grid_row_start; prev_gre = cs->grid_row_end;
-            prev_area_name = cs->grid_area_name;
-            have_prev_el = 1;
-            prev_el = p;
+            /* A display:contents element is transparent to box generation: the
+             * item of the container above it is ITS child, with that child's own
+             * flex/grid properties (Display 3 2.5). */
+            if (cs->display != CSS_DISP_CONTENTS) {
+                prev_grow = cs->flex_grow; prev_shrink = cs->flex_shrink;
+                prev_basis = cs->flex_basis; prev_order = cs->order;
+                prev_align_self = cs->align_self;
+                prev_justify_self = cs->justify_self;
+                prev_mauto = pv_mauto_of(cs);
+                prev_gcs = cs->grid_col_start; prev_gce = cs->grid_col_end;
+                prev_grs = cs->grid_row_start; prev_gre = cs->grid_row_end;
+                prev_area_name = cs->grid_area_name;
+                have_prev_el = 1;
+                prev_el = p;
+            }
         }
         /* NOT stopped at `base`. Inheritance in CSS starts at the ROOT element, and
          * base is the RENDERING root (<body>), one level below it. Breaking here
@@ -5773,6 +5812,10 @@ static int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base
              * structure, so it holds with author CSS off too. */
             if (disp == CSS_DISP_UNSET &&
                 lxb_dom_element_has_attribute(el, (const lxb_char_t *)"hidden", 6))
+                return 1;
+            /* Same section: `dialog:not([open]){display:none}`. */
+            if (disp == CSS_DISP_UNSET && lxb_dom_element_tag_id(el) == LXB_TAG_DIALOG &&
+                !lxb_dom_element_has_attribute(el, (const lxb_char_t *)"open", 4))
                 return 1;
         }
         if (p == base) break;
@@ -7622,8 +7665,10 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
 
                 int line_brk = first ? brk : (brk || !own_oof);
                 /* A source newline is a forced break inside the <pre>, not a new block:
-                 * only the first line opens it (and collapses its margins). */
-                int line_cont = !first && line_brk;
+                 * only the first line opens it (and collapses its margins). A first
+                 * line that follows a newline ending the previous text node of the
+                 * same <pre> continues it the same way (br_cont). */
+                int line_cont = (!first && line_brk) || (first && br_cont);
                 first = 0;
                 pv_status st = pv_append(v, href_dup2 != NULL ? PV_LINK : PV_TEXT,
                                          heading, line_brk, line, href_dup2);
@@ -7673,6 +7718,14 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
 
                 if (nl == NULL) break;
                 start = nl + 1;
+            }
+            /* A newline that ENDS the node is still a forced break: the next run of
+             * this <pre> (an inline element right after it) starts a new line,
+             * exactly like content after a <br>. */
+            size_t clen = strlen(collapsed);
+            if (clen > 0 && collapsed[clen - 1] == '\n') {
+                pending_break = 1; br_pending = 1;
+                br_block = block;
             }
             last_was_gap = 0;
             free(collapsed);

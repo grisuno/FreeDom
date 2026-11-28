@@ -1,6 +1,44 @@
 # Subsystem: tests (page 4 of 9)
 Previous: [KB_tests_p3.md](KB_tests_p3.md)
 
+## tests/test_fb_panes.c
+- Doc: test_net_pane_shows_timing_and_headers: assert_int_equal(fbp_expr(FBP_CONSOLE, "", 0, out...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_labels_and_names` (function, line 9) `static void test_labels_and_names(void **state)`
+  - `test_wrap_is_cyclic_and_total` (function, line 28) `static void test_wrap_is_cyclic_and_total(void **state)`
+  - `test_hit_test_inverts_the_layout` (function, line 38) `static void test_hit_test_inverts_the_layout(void **state)`
+  - `test_quote_escapes_and_fails_closed` (function, line 57) `static void test_quote_escapes_and_fails_closed(void **state)`
+  - `test_expr_per_tab` (function, line 83) `static void test_expr_per_tab(void **state)`
+  - `assert_true` (function, line 91) `assert_true(strncmp(out, "(function(q)`
+  - `test_net_pane_shows_timing_and_headers` (function, line 100) `static void test_net_pane_shows_timing_and_headers(void **state)`
+  - `test_profile_and_throws_tabs` (function, line 112) `static void test_profile_and_throws_tabs(void **state)`
+  - `test_dom_and_storage_tabs` (function, line 127) `static void test_dom_and_storage_tabs(void **state)`
+  - `test_expr_selector_cannot_escape_the_literal` (function, line 144) `static void test_expr_selector_cannot_escape_the_literal(void **state)`
+  - `main` (function, line 167) `int main(void)`
+- Depends on: `include/fb_panes.h`
+
+## tests/test_find_text.c
+- Doc: Suite for find_text (spec/find_text.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `run` (function, line 10) `static size_t run(const ft_piece *p, size_t n, const char *q, ft_match *m, size_t cap,
+          ...`
+  - `test_across_gap` (function, line 19) `static void test_across_gap(void **state)`
+  - `test_across_pieces_without_gap` (function, line 31) `static void test_across_pieces_without_gap(void **state)`
+  - `test_diacritics_and_case` (function, line 42) `static void test_diacritics_and_case(void **state)`
+  - `test_whitespace_runs` (function, line 58) `static void test_whitespace_runs(void **state)`
+  - `test_non_overlapping_and_cap` (function, line 71) `static void test_non_overlapping_and_cap(void **state)`
+  - `test_match_never_starts_on_space` (function, line 83) `static void test_match_never_starts_on_space(void **state)`
+  - `test_invalid_utf8_bounded` (function, line 91) `static void test_invalid_utf8_bounded(void **state)`
+  - `test_spans` (function, line 101) `static void test_spans(void **state)`
+  - `test_step` (function, line 120) `static void test_step(void **state)`
+  - `test_rejects_bad_input` (function, line 130) `static void test_rejects_bad_input(void **state)`
+  - `main` (function, line 144) `int main(void)`
+- Depends on: `include/find_text.h`
+
 ## tests/test_flex_layout.c
 - Doc: test_grid_column_count_for_column_flow: Given `grid-auto-flow: column` with no explicit rows...
 - Layer: testing
@@ -42,43 +80,48 @@ Previous: [KB_tests_p3.md](KB_tests_p3.md)
   - `article` (function, line 378) `* article (slashdot-cols probe: score 13.41). */
 
 static void test_float_pack_m_holy_grail_pull_u...`
-  - `test_float_pack_m_zero_margins_match_wrap` (function, line 397) `static void test_float_pack_m_zero_margins_match_wrap(void **state)`
-  - `test_float_pack_m_positive_margin_widens` (function, line 417) `static void test_float_pack_m_positive_margin_widens(void **state)`
-  - `test_float_pack_m_right_float_negative_margin` (function, line 433) `static void test_float_pack_m_right_float_negative_margin(void **state)`
-  - `test_float_pack_m_errors` (function, line 449) `static void test_float_pack_m_errors(void **state)`
-  - `test_float_insets_left_overlapping_line` (function, line 474) `static void test_float_insets_left_overlapping_line(void **state)`
-  - `test_float_insets_line_past_bottom_is_full_width` (function, line 484) `static void test_float_insets_line_past_bottom_is_full_width(void **state)`
-  - `test_float_insets_right` (function, line 501) `static void test_float_insets_right(void **state)`
-  - `test_float_insets_both_sides_take_the_tightest` (function, line 511) `static void test_float_insets_both_sides_take_the_tightest(void **state)`
-  - `test_float_insets_never_starve_the_line` (function, line 526) `static void test_float_insets_never_starve_the_line(void **state)`
-  - `test_float_insets_edges` (function, line 548) `static void test_float_insets_edges(void **state)`
-  - `test_float_pack_edges` (function, line 568) `static void test_float_pack_edges(void **state)`
-  - `test_float_pack_wrap_full_width_stack` (function, line 584) `static void test_float_pack_wrap_full_width_stack(void **state)`
-  - `test_float_pack_wrap_fits_matches_v1` (function, line 598) `static void test_float_pack_wrap_fits_matches_v1(void **state)`
-  - `test_float_pack_wrap_partial` (function, line 621) `static void test_float_pack_wrap_partial(void **state)`
-  - `test_float_pack_wrap_errors` (function, line 644) `static void test_float_pack_wrap_errors(void **state)`
-  - `test_justify_name` (function, line 653) `static void test_justify_name(void **state)`
-  - `test_auto_min_size_is_min_content` (function, line 669) `static void test_auto_min_size_is_min_content(void **state)`
-  - `test_multicol_used_counts` (function, line 702) `static void test_multicol_used_counts(void **state)`
-  - `test_multicol_used_edges` (function, line 739) `static void test_multicol_used_edges(void **state)`
-  - `test_area_hash_basics` (function, line 808) `static void test_area_hash_basics(void **state)`
-  - `test_areas_parse_and_resolve` (function, line 820) `static void test_areas_parse_and_resolve(void **state)`
-  - `test_areas_null_cell` (function, line 854) `static void test_areas_null_cell(void **state)`
-  - `test_areas_rect_spans_rows_and_cols` (function, line 869) `static void test_areas_rect_spans_rows_and_cols(void **state)`
-  - `test_areas_non_rectangular_is_rejected` (function, line 886) `static void test_areas_non_rectangular_is_rejected(void **state)`
-  - `test_areas_parse_fails_closed` (function, line 900) `static void test_areas_parse_fails_closed(void **state)`
-  - `test_areas_parse_bounds` (function, line 918) `static void test_areas_parse_bounds(void **state)`
-  - `test_grid_line_side` (function, line 947) `static void test_grid_line_side(void **state)`
-  - `test_grid_line_parse` (function, line 975) `static void test_grid_line_parse(void **state)`
-  - `test_grid_line_resolve_table` (function, line 994) `static void test_grid_line_resolve_table(void **state)`
-  - `test_grid_place_fixed_col_auto_row` (function, line 1025) `static void test_grid_place_fixed_col_auto_row(void **state)`
-  - `test_grid_place_null_fixed_is_unchanged` (function, line 1056) `static void test_grid_place_null_fixed_is_unchanged(void **state)`
-  - `test_grid_place_explicit_out_of_range_clamps` (function, line 1068) `static void test_grid_place_explicit_out_of_range_clamps(void **state)`
-  - `test_auto_margins_push_right_and_center` (function, line 1079) `static void test_auto_margins_push_right_and_center(void **state)`
-  - `test_column_place_stack_and_justify` (function, line 1112) `static void test_column_place_stack_and_justify(void **state)`
-  - `test_cross_offset` (function, line 1141) `static void test_cross_offset(void **state)`
-  - `test_column_place_auto_margins` (function, line 1155) `static void test_column_place_auto_margins(void **state)`
-  - `main` (function, line 1196) `int main(void)`
+  - `quantum` (function, line 401) `* rounding quantum (half a per-mille of the band), summed along the row. */
+static void test_floa...`
+  - `test_grid_minmax_mdn` (function, line 427) `static void test_grid_minmax_mdn(void **state)`
+  - `test_grid_minmax_fr_floor` (function, line 446) `static void test_grid_minmax_fr_floor(void **state)`
+  - `test_grid_minmax_legacy_identical` (function, line 462) `static void test_grid_minmax_legacy_identical(void **state)`
+  - `test_float_pack_m_zero_margins_match_wrap` (function, line 478) `static void test_float_pack_m_zero_margins_match_wrap(void **state)`
+  - `test_float_pack_m_positive_margin_widens` (function, line 498) `static void test_float_pack_m_positive_margin_widens(void **state)`
+  - `test_float_pack_m_right_float_negative_margin` (function, line 514) `static void test_float_pack_m_right_float_negative_margin(void **state)`
+  - `test_float_pack_m_errors` (function, line 530) `static void test_float_pack_m_errors(void **state)`
+  - `test_float_insets_left_overlapping_line` (function, line 555) `static void test_float_insets_left_overlapping_line(void **state)`
+  - `test_float_insets_line_past_bottom_is_full_width` (function, line 565) `static void test_float_insets_line_past_bottom_is_full_width(void **state)`
+  - `test_float_insets_right` (function, line 582) `static void test_float_insets_right(void **state)`
+  - `test_float_insets_both_sides_take_the_tightest` (function, line 592) `static void test_float_insets_both_sides_take_the_tightest(void **state)`
+  - `test_float_insets_never_starve_the_line` (function, line 607) `static void test_float_insets_never_starve_the_line(void **state)`
+  - `test_float_insets_edges` (function, line 629) `static void test_float_insets_edges(void **state)`
+  - `test_float_pack_edges` (function, line 649) `static void test_float_pack_edges(void **state)`
+  - `test_float_pack_wrap_full_width_stack` (function, line 665) `static void test_float_pack_wrap_full_width_stack(void **state)`
+  - `test_float_pack_wrap_fits_matches_v1` (function, line 679) `static void test_float_pack_wrap_fits_matches_v1(void **state)`
+  - `test_float_pack_wrap_partial` (function, line 702) `static void test_float_pack_wrap_partial(void **state)`
+  - `test_float_pack_wrap_errors` (function, line 725) `static void test_float_pack_wrap_errors(void **state)`
+  - `test_justify_name` (function, line 734) `static void test_justify_name(void **state)`
+  - `test_auto_min_size_is_min_content` (function, line 750) `static void test_auto_min_size_is_min_content(void **state)`
+  - `test_multicol_used_counts` (function, line 783) `static void test_multicol_used_counts(void **state)`
+  - `test_multicol_used_edges` (function, line 820) `static void test_multicol_used_edges(void **state)`
+  - `test_area_hash_basics` (function, line 889) `static void test_area_hash_basics(void **state)`
+  - `test_areas_parse_and_resolve` (function, line 901) `static void test_areas_parse_and_resolve(void **state)`
+  - `test_areas_null_cell` (function, line 935) `static void test_areas_null_cell(void **state)`
+  - `test_areas_rect_spans_rows_and_cols` (function, line 950) `static void test_areas_rect_spans_rows_and_cols(void **state)`
+  - `test_areas_non_rectangular_is_rejected` (function, line 967) `static void test_areas_non_rectangular_is_rejected(void **state)`
+  - `test_areas_parse_fails_closed` (function, line 981) `static void test_areas_parse_fails_closed(void **state)`
+  - `test_areas_parse_bounds` (function, line 999) `static void test_areas_parse_bounds(void **state)`
+  - `test_grid_line_side` (function, line 1028) `static void test_grid_line_side(void **state)`
+  - `test_grid_line_parse` (function, line 1056) `static void test_grid_line_parse(void **state)`
+  - `test_grid_line_resolve_table` (function, line 1075) `static void test_grid_line_resolve_table(void **state)`
+  - `test_grid_place_fixed_col_auto_row` (function, line 1106) `static void test_grid_place_fixed_col_auto_row(void **state)`
+  - `test_grid_place_null_fixed_is_unchanged` (function, line 1137) `static void test_grid_place_null_fixed_is_unchanged(void **state)`
+  - `test_grid_place_explicit_out_of_range_clamps` (function, line 1149) `static void test_grid_place_explicit_out_of_range_clamps(void **state)`
+  - `test_auto_margins_push_right_and_center` (function, line 1160) `static void test_auto_margins_push_right_and_center(void **state)`
+  - `test_column_place_stack_and_justify` (function, line 1193) `static void test_column_place_stack_and_justify(void **state)`
+  - `test_cross_offset` (function, line 1222) `static void test_cross_offset(void **state)`
+  - `test_column_place_auto_margins` (function, line 1236) `static void test_column_place_auto_margins(void **state)`
+  - `main` (function, line 1277) `int main(void)`
   - `to` (function, line 296) `* jumps to (1,0);`
 - Depends on: `include/flex_layout.h`
 
@@ -441,57 +484,15 @@ static void tes...`
   - `test_extract_script_list_empty` (function, line 263) `static void test_extract_script_list_empty(void **state)`
   - `test_extract_stylesheets_basic` (function, line 310) `static void test_extract_stylesheets_basic(void **state)`
   - `test_extract_stylesheets_rel_tokens` (function, line 337) `static void test_extract_stylesheets_rel_tokens(void **state)`
-  - `test_extract_stylesheets_none_and_null` (function, line 387) `static void test_extract_stylesheets_none_and_null(void **state)`
-  - `test_extract_stylesheets_caps` (function, line 404) `static void test_extract_stylesheets_caps(void **state)`
-  - `test_parse_malformed_does_not_crash` (function, line 431) `static void test_parse_malformed_does_not_crash(void **state)`
-  - `test_free_null_and_double` (function, line 443) `static void test_free_null_and_double(void **state)`
-  - `test_extract_script_list_module_flags` (function, line 454) `static void test_extract_script_list_module_flags(void **state)`
-  - `main` (function, line 507) `int main(void)`
+  - `test_extract_stylesheets_media_kept` (function, line 364) `static void test_extract_stylesheets_media_kept(void **state)`
+  - `test_extract_stylesheets_none_and_null` (function, line 394) `static void test_extract_stylesheets_none_and_null(void **state)`
+  - `test_extract_stylesheets_caps` (function, line 411) `static void test_extract_stylesheets_caps(void **state)`
+  - `test_parse_malformed_does_not_crash` (function, line 438) `static void test_parse_malformed_does_not_crash(void **state)`
+  - `test_free_null_and_double` (function, line 450) `static void test_free_null_and_double(void **state)`
+  - `test_extract_script_list_module_flags` (function, line 461) `static void test_extract_script_list_module_flags(void **state)`
+  - `main` (function, line 514) `int main(void)`
   - `LIT` (macro, line 21) `#define LIT(s)`
 - Depends on: `include/html_parse.h`
-
-## tests/test_http_cache.c
-- Layer: testing
-- Language: c
-- Symbols:
-  - `meta_of` (function, line 18) `static hc_meta meta_of(const char *cc, const char *etag, const char *lm, const char *date,
-      ...`
-  - `test_http_date_parses_imf_fixdate` (function, line 35) `static void test_http_date_parses_imf_fixdate(void **state)`
-  - `test_lifetime_rules_in_order` (function, line 44) `static void test_lifetime_rules_in_order(void **state)`
-  - `test_classify_fresh_revalidate_unusable` (function, line 63) `static void test_classify_fresh_revalidate_unusable(void **state)`
-  - `test_storable_rules` (function, line 76) `static void test_storable_rules(void **state)`
-  - `setup` (function, line 93) `static int setup(void **state)`
-  - `teardown` (function, line 98) `static int teardown(void **state)`
-  - `count_files` (function, line 105) `static size_t count_files(const char *skip)`
-  - `test_put_get_roundtrip_and_no_plaintext_on_disk` (function, line 115) `static void test_put_get_roundtrip_and_no_plaintext_on_disk(void **state)`
-  - `test_partitions_do_not_share_entries` (function, line 138) `static void test_partitions_do_not_share_entries(void **state)`
-  - `test_tampered_entry_is_removed_and_misses` (function, line 151) `static void test_tampered_entry_is_removed_and_misses(void **state)`
-  - `test_foreign_profile_key_empties_the_cache` (function, line 175) `static void test_foreign_profile_key_empties_the_cache(void **state)`
-  - `test_redirect_memory_persists_and_expires` (function, line 189) `static void test_redirect_memory_persists_and_expires(void **state)`
-  - `test_clear_removes_every_entry` (function, line 207) `static void test_clear_removes_every_entry(void **state)`
-  - `main` (function, line 220) `int main(void)`
-  - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
-  - `NOW` (macro, line 16) `#define NOW`
-- Depends on: `include/http_cache.h`
-
-## tests/test_identity.c
-- Doc: test_auto_allow_defaults_off_and_counts_as_a_change: assert_non_null(strstr(page...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_defaults_are_the_anti_fp_identity` (function, line 16) `static void test_defaults_are_the_anti_fp_identity(void **state)`
-  - `test_user_agent_validation_is_fail_closed` (function, line 31) `static void test_user_agent_validation_is_fail_closed(void **state)`
-  - `test_languages_build_header_and_primary` (function, line 52) `static void test_languages_build_header_and_primary(void **state)`
-  - `test_geo_validation` (function, line 74) `static void test_geo_validation(void **state)`
-  - `test_serialize_roundtrip_and_escaping` (function, line 92) `static void test_serialize_roundtrip_and_escaping(void **state)`
-  - `test_parse_keeps_valid_fields_and_defaults_the_bad` (function, line 113) `static void test_parse_keeps_valid_fields_and_defaults_the_bad(void **state)`
-  - `test_apply_query` (function, line 127) `static void test_apply_query(void **state)`
-  - `test_page_escapes_user_values_and_states_unavailable_apis` (function, line 160) `static void test_page_escapes_user_values_and_states_unavailable_apis(void **state)`
-  - `test_auto_allow_defaults_off_and_counts_as_a_change` (function, line 183) `static void test_auto_allow_defaults_off_and_counts_as_a_change(void **state)`
-  - `test_auto_allow_query_needs_the_marker` (function, line 194) `static void test_auto_allow_query_needs_the_marker(void **state)`
-  - `test_auto_allow_roundtrips_and_is_rendered` (function, line 211) `static void test_auto_allow_roundtrips_and_is_rendered(void **state)`
-  - `main` (function, line 230) `int main(void)`
-- Depends on: `include/anti_fp.h`, `include/identity.h`
 
 
 Next: [KB_tests_p5.md](KB_tests_p5.md)

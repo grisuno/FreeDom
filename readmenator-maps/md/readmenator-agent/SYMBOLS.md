@@ -33,6 +33,7 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `fz_emit` | function | `fuzz/fuzz_css_import.c:15` | `static int fz_emit(void *ctx, const char *s, size_t n)` |
 | `fz_out` | struct | `fuzz/fuzz_css_import.c:13` | `` |
 | `fz_resolve` | function | `fuzz/fuzz_css_import.c:25` | `static int fz_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz)` |
+| `there` | function | `fuzz/fuzz_css_nest.c:7` | `* safety and the bound are required there (spec/css_nest.md). */ #include <stddef.h> #include <st...` |
 | `worker` | function | `fuzz/fuzz_data_url.c:6` | `* confined tab worker (OP_DECODE_IMAGE_B64) on bytes the parent only sliced, never  * interpreted...` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_doc_title.c:26` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_dom.c:48` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
@@ -44,6 +45,9 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_find_text.c:11` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `MAXP` | macro | `fuzz/fuzz_find_text.c:9` | `#define MAXP` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_freebug.c:37` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
+| `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_grid_minmax.c:22` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
+| `NMAX` | macro | `fuzz/fuzz_grid_minmax.c:12` | `#define NMAX` |
+| `rd_i32` | function | `fuzz/fuzz_grid_minmax.c:14` | `static int rd_i32(const uint8_t **p, size_t *n)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_group_index.c:9` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_hls.c:13` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_identity.c:13` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
@@ -99,58 +103,58 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `AA_QUEUE_MAX` | macro | `gui/browser_ui.c:184` | `#define AA_QUEUE_MAX` |
 | `ALIVE` | function | `gui/browser_ui.c:3035` | `* keep the worker ALIVE (tab_worker) so the console REPL can tab_eval against this * live page. The next render (or...` |
 | `BALANCE_MAX_LINES` | macro | `gui/browser_ui.c:6423` | `#define BALANCE_MAX_LINES` |
-| `BUI_CONIC_SLICES` | macro | `gui/browser_ui.c:13329` | `#define BUI_CONIC_SLICES` |
-| `FBW_COPY_BTN_H` | macro | `gui/browser_ui.c:19442` | `#define FBW_COPY_BTN_H` |
-| `FBW_COPY_BTN_W` | macro | `gui/browser_ui.c:19441` | `#define FBW_COPY_BTN_W` |
-| `FBW_GUTTER` | macro | `gui/browser_ui.c:19438` | `#define FBW_GUTTER` |
-| `FBW_H` | macro | `gui/browser_ui.c:19431` | `#define FBW_H` |
-| `FBW_HEADER` | macro | `gui/browser_ui.c:19432` | `#define FBW_HEADER` |
-| `FBW_LINE` | macro | `gui/browser_ui.c:19437` | `#define FBW_LINE` |
-| `FBW_MAX_SPLIT` | macro | `gui/browser_ui.c:19440` | `#define FBW_MAX_SPLIT` |
-| `FBW_MIN_SPLIT` | macro | `gui/browser_ui.c:19439` | `#define FBW_MIN_SPLIT` |
-| `FBW_PAD` | macro | `gui/browser_ui.c:19436` | `#define FBW_PAD` |
-| `FBW_TABBAR` | macro | `gui/browser_ui.c:19433` | `#define FBW_TABBAR` |
-| `FBW_TAB_PAD` | macro | `gui/browser_ui.c:19435` | `#define FBW_TAB_PAD` |
-| `FBW_TOP` | macro | `gui/browser_ui.c:19434` | `#define FBW_TOP` |
-| `FBW_W` | macro | `gui/browser_ui.c:19430` | `#define FBW_W` |
+| `BUI_CONIC_SLICES` | macro | `gui/browser_ui.c:13338` | `#define BUI_CONIC_SLICES` |
+| `FBW_COPY_BTN_H` | macro | `gui/browser_ui.c:19451` | `#define FBW_COPY_BTN_H` |
+| `FBW_COPY_BTN_W` | macro | `gui/browser_ui.c:19450` | `#define FBW_COPY_BTN_W` |
+| `FBW_GUTTER` | macro | `gui/browser_ui.c:19447` | `#define FBW_GUTTER` |
+| `FBW_H` | macro | `gui/browser_ui.c:19440` | `#define FBW_H` |
+| `FBW_HEADER` | macro | `gui/browser_ui.c:19441` | `#define FBW_HEADER` |
+| `FBW_LINE` | macro | `gui/browser_ui.c:19446` | `#define FBW_LINE` |
+| `FBW_MAX_SPLIT` | macro | `gui/browser_ui.c:19449` | `#define FBW_MAX_SPLIT` |
+| `FBW_MIN_SPLIT` | macro | `gui/browser_ui.c:19448` | `#define FBW_MIN_SPLIT` |
+| `FBW_PAD` | macro | `gui/browser_ui.c:19445` | `#define FBW_PAD` |
+| `FBW_TABBAR` | macro | `gui/browser_ui.c:19442` | `#define FBW_TABBAR` |
+| `FBW_TAB_PAD` | macro | `gui/browser_ui.c:19444` | `#define FBW_TAB_PAD` |
+| `FBW_TOP` | macro | `gui/browser_ui.c:19443` | `#define FBW_TOP` |
+| `FBW_W` | macro | `gui/browser_ui.c:19439` | `#define FBW_W` |
 | `FLEX_MEASURE_W` | macro | `gui/browser_ui.c:6214` | `#define FLEX_MEASURE_W` |
 | `FLEX_MIN_MEASURE_W` | macro | `gui/browser_ui.c:6219` | `#define FLEX_MIN_MEASURE_W` |
 | `FONT_STASH_MAX_BYTES` | macro | `gui/browser_ui.c:1952` | `#define FONT_STASH_MAX_BYTES` |
 | `FONT_STASH_MAX_SHEETS` | macro | `gui/browser_ui.c:1951` | `#define FONT_STASH_MAX_SHEETS` |
-| `FRAME_BOX_MAX` | macro | `gui/browser_ui.c:16939` | `#define FRAME_BOX_MAX` |
-| `Firefox` | function | `gui/browser_ui.c:17555` | `* on its face does in Firefox (spec/page_view.md, tanda 40). */ static const rd_block *submit_pro...` |
-| `GET` | function | `gui/browser_ui.c:18338` | `* the network under weaker rules than a GET (Zero Trust). */ static void do_submit_post(browser_w...` |
-| `GUI_EVAL_DEFAULT_AFTER_MS` | macro | `gui/browser_ui.c:21973` | `#define GUI_EVAL_DEFAULT_AFTER_MS` |
-| `H2R` | macro | `gui/browser_ui.c:14996` | `#define H2R(p,q,t)` |
+| `FRAME_BOX_MAX` | macro | `gui/browser_ui.c:16948` | `#define FRAME_BOX_MAX` |
+| `Firefox` | function | `gui/browser_ui.c:17564` | `* on its face does in Firefox (spec/page_view.md, tanda 40). */ static const rd_block *submit_pro...` |
+| `GET` | function | `gui/browser_ui.c:18347` | `* the network under weaker rules than a GET (Zero Trust). */ static void do_submit_post(browser_w...` |
+| `GUI_EVAL_DEFAULT_AFTER_MS` | macro | `gui/browser_ui.c:21982` | `#define GUI_EVAL_DEFAULT_AFTER_MS` |
+| `H2R` | macro | `gui/browser_ui.c:15005` | `#define H2R(p,q,t)` |
 | `HIST_STEP_DEPTH_MAX` | macro | `gui/browser_ui.c:2705` | `#define HIST_STEP_DEPTH_MAX` |
 | `HarfBuzz` | function | `gui/browser_ui.c:4421` | `* descriptor via HarfBuzz (text_shape);` |
 | `JS_NAV_MAX` | macro | `gui/browser_ui.c:2703` | `#define JS_NAV_MAX` |
 | `JS_TICKS_PER_LOAD` | macro | `gui/browser_ui.c:2831` | `#define JS_TICKS_PER_LOAD` |
 | `OMNI_MAX_SUGG` | macro | `gui/browser_ui.c:143` | `#define OMNI_MAX_SUGG` |
-| `OV_MAX_DEPTH` | macro | `gui/browser_ui.c:14291` | `#define OV_MAX_DEPTH` |
-| `PDF_MARGIN` | macro | `gui/browser_ui.c:16543` | `#define PDF_MARGIN` |
-| `PDF_PAGE_H` | macro | `gui/browser_ui.c:16542` | `#define PDF_PAGE_H` |
-| `PDF_PAGE_W` | macro | `gui/browser_ui.c:16541` | `#define PDF_PAGE_W` |
-| `PNG_MARGIN` | macro | `gui/browser_ui.c:16733` | `#define PNG_MARGIN` |
-| `PNG_MAX_H` | macro | `gui/browser_ui.c:16734` | `#define PNG_MAX_H` |
-| `PNG_PAGE_W` | macro | `gui/browser_ui.c:16709` | `#define PNG_PAGE_W` |
+| `OV_MAX_DEPTH` | macro | `gui/browser_ui.c:14300` | `#define OV_MAX_DEPTH` |
+| `PDF_MARGIN` | macro | `gui/browser_ui.c:16552` | `#define PDF_MARGIN` |
+| `PDF_PAGE_H` | macro | `gui/browser_ui.c:16551` | `#define PDF_PAGE_H` |
+| `PDF_PAGE_W` | macro | `gui/browser_ui.c:16550` | `#define PDF_PAGE_W` |
+| `PNG_MARGIN` | macro | `gui/browser_ui.c:16742` | `#define PNG_MARGIN` |
+| `PNG_MAX_H` | macro | `gui/browser_ui.c:16743` | `#define PNG_MAX_H` |
+| `PNG_PAGE_W` | macro | `gui/browser_ui.c:16718` | `#define PNG_PAGE_W` |
 | `RC_ATOM_SCAN` | macro | `gui/browser_ui.c:6736` | `#define RC_ATOM_SCAN` |
 | `RC_BOX_STACK_MAX` | macro | `gui/browser_ui.c:4145` | `#define RC_BOX_STACK_MAX` |
-| `RC_COL_FREE_MAX` | macro | `gui/browser_ui.c:8287` | `#define RC_COL_FREE_MAX` |
-| `RC_DEFER_BAND_RUNS` | macro | `gui/browser_ui.c:9522` | `#define RC_DEFER_BAND_RUNS` |
-| `RC_DEFER_COLS` | macro | `gui/browser_ui.c:9437` | `#define RC_DEFER_COLS` |
-| `RC_DEFER_RANGES` | macro | `gui/browser_ui.c:9438` | `#define RC_DEFER_RANGES` |
+| `RC_COL_FREE_MAX` | macro | `gui/browser_ui.c:8290` | `#define RC_COL_FREE_MAX` |
+| `RC_DEFER_BAND_RUNS` | macro | `gui/browser_ui.c:9525` | `#define RC_DEFER_BAND_RUNS` |
+| `RC_DEFER_COLS` | macro | `gui/browser_ui.c:9440` | `#define RC_DEFER_COLS` |
+| `RC_DEFER_RANGES` | macro | `gui/browser_ui.c:9441` | `#define RC_DEFER_RANGES` |
 | `RC_FLOAT_FIT_MIN` | macro | `gui/browser_ui.c:4156` | `#define RC_FLOAT_FIT_MIN` |
 | `RC_FLOAT_MAX` | macro | `gui/browser_ui.c:4149` | `#define RC_FLOAT_MAX` |
 | `RC_IBOX_MAX` | macro | `gui/browser_ui.c:4143` | `#define RC_IBOX_MAX` |
-| `RC_MAX_OUT_OF_FLOW` | macro | `gui/browser_ui.c:9271` | `#define RC_MAX_OUT_OF_FLOW` |
+| `RC_MAX_OUT_OF_FLOW` | macro | `gui/browser_ui.c:9274` | `#define RC_MAX_OUT_OF_FLOW` |
 | `RC_TABLE_SOLVED_N` | macro | `gui/browser_ui.c:3990` | `#define RC_TABLE_SOLVED_N` |
-| `ROW_PAINT_ALL` | macro | `gui/browser_ui.c:14067` | `#define ROW_PAINT_ALL` |
-| `ROW_PAINT_BAND` | macro | `gui/browser_ui.c:14068` | `#define ROW_PAINT_BAND` |
-| `ROW_PAINT_CONTENT` | macro | `gui/browser_ui.c:14069` | `#define ROW_PAINT_CONTENT` |
-| `SRQ_SMOOTH` | function | `gui/browser_ui.c:17627` | `* lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when  * the...` |
+| `ROW_PAINT_ALL` | macro | `gui/browser_ui.c:14076` | `#define ROW_PAINT_ALL` |
+| `ROW_PAINT_BAND` | macro | `gui/browser_ui.c:14077` | `#define ROW_PAINT_BAND` |
+| `ROW_PAINT_CONTENT` | macro | `gui/browser_ui.c:14078` | `#define ROW_PAINT_CONTENT` |
+| `SRQ_SMOOTH` | function | `gui/browser_ui.c:17636` | `* lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when  * the...` |
 | `TABLE` | function | `gui/browser_ui.c:6879` | `* container TABLE (rd_cont_at) rather than from the head run, because a container * whose children are all...` |
-| `TIMING_QUIET_MS` | macro | `gui/browser_ui.c:21948` | `#define TIMING_QUIET_MS` |
+| `TIMING_QUIET_MS` | macro | `gui/browser_ui.c:21957` | `#define TIMING_QUIET_MS` |
 | `UI_BTN_LEFT` | macro | `gui/browser_ui.c:111` | `#define UI_BTN_LEFT` |
 | `UI_BTN_MIDDLE` | macro | `gui/browser_ui.c:112` | `#define UI_BTN_MIDDLE` |
 | `UI_BUTTON_HPAD` | macro | `gui/browser_ui.c:160` | `#define UI_BUTTON_HPAD` |
@@ -167,8 +171,8 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `UI_INPUT_MEASURE_W` | macro | `gui/browser_ui.c:158` | `#define UI_INPUT_MEASURE_W` |
 | `UI_INPUT_PAD` | macro | `gui/browser_ui.c:149` | `#define UI_INPUT_PAD` |
 | `UI_INPUT_WIDTH` | macro | `gui/browser_ui.c:159` | `#define UI_INPUT_WIDTH` |
-| `UI_LAZY_PASSES` | macro | `gui/browser_ui.c:16110` | `#define UI_LAZY_PASSES` |
-| `UI_LAZY_PER_PASS` | macro | `gui/browser_ui.c:16109` | `#define UI_LAZY_PER_PASS` |
+| `UI_LAZY_PASSES` | macro | `gui/browser_ui.c:16119` | `#define UI_LAZY_PASSES` |
+| `UI_LAZY_PER_PASS` | macro | `gui/browser_ui.c:16118` | `#define UI_LAZY_PER_PASS` |
 | `UI_LIST_INDENT` | macro | `gui/browser_ui.c:116` | `#define UI_LIST_INDENT` |
 | `UI_MARGIN` | macro | `gui/browser_ui.c:110` | `#define UI_MARGIN` |
 | `UI_MAX_TABS` | macro | `gui/browser_ui.c:299` | `#define UI_MAX_TABS` |
@@ -195,112 +199,112 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `UI_UNDERLINE_THICK` | macro | `gui/browser_ui.c:167` | `#define UI_UNDERLINE_THICK` |
 | `_GNU_SOURCE` | macro | `gui/browser_ui.c:12` | `#define _GNU_SOURCE` |
 | `aa_note` | function | `gui/browser_ui.c:1766` | `static void aa_note(browser_window *w, const char *abs, const char *host)` |
-| `absolute_start` | function | `gui/browser_ui.c:22022` | `static const char *absolute_start(const char *start, char *abs, size_t cap)` |
+| `absolute_start` | function | `gui/browser_ui.c:22031` | `static const char *absolute_start(const char *start, char *abs, size_t cap)` |
 | `add_current_host_to_list` | function | `gui/browser_ui.c:1060` | `static int add_current_host_to_list(browser_window *w, int sel)` |
 | `addr` | type_alias | `gui/browser_ui.c:736` | `typedef struct fip_hit { uintptr_t addr;` |
-| `again` | function | `gui/browser_ui.c:12403` | `* before a respawn opens it again (the WNOHANG reap left the old * process alive long enough to make the new one...` |
+| `again` | function | `gui/browser_ui.c:12412` | `* before a respawn opens it again (the WNOHANG reap left the old * process alive long enough to make the new one...` |
 | `allowlisted` | type_alias | `gui/browser_ui.c:2152` | `typedef struct fetch_prep { int allowlisted;` |
-| `anchor` | function | `gui/browser_ui.c:10776` | `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...` |
-| `apply_click_result` | function | `gui/browser_ui.c:18118` | `static int apply_click_result(browser_window *w, tab_page *page)` |
-| `apply_history_ops` | function | `gui/browser_ui.c:18020` | `static void apply_history_ops(browser_window *w, const tab_page *page)` |
+| `anchor` | function | `gui/browser_ui.c:10784` | `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...` |
+| `apply_click_result` | function | `gui/browser_ui.c:18127` | `static int apply_click_result(browser_window *w, tab_page *page)` |
+| `apply_history_ops` | function | `gui/browser_ui.c:18029` | `static void apply_history_ops(browser_window *w, const tab_page *page)` |
 | `apply_operator_override` | function | `gui/browser_ui.c:1749` | `static void apply_operator_override(sf_config *cfg)` |
 | `apply_zoom` | function | `gui/browser_ui.c:787` | `static void apply_zoom(browser_window *w)` |
-| `approximation` | function | `gui/browser_ui.c:11161` | `* anchors on the Stage 2d approximation (fail-open: content never vanishes). */ static void oof_s...` |
+| `approximation` | function | `gui/browser_ui.c:11170` | `* anchors on the Stage 2d approximation (fail-open: content never vanishes). */ static void oof_s...` |
 | `area` | function | `gui/browser_ui.c:4633` | `* box spans its CONTENT area (the font's ascent + descent plus its vertical padding  * and border...` |
 | `arrives` | function | `gui/browser_ui.c:3151` | `* on screen until the result arrives (deliver_fetch_result renders it). about:blank  * and local ...` |
 | `atoms_extend_line` | function | `gui/browser_ui.c:4718` | `static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,                        ...` |
-| `audio_mark_dead` | function | `gui/browser_ui.c:12362` | `static void audio_mark_dead(browser_window *w)` |
-| `audio_spawn` | function | `gui/browser_ui.c:12308` | `static void audio_spawn(browser_window *w, int rate, int channels)` |
-| `audio_stop` | function | `gui/browser_ui.c:12394` | `static void audio_stop(browser_window *w)` |
-| `audio_write` | function | `gui/browser_ui.c:12379` | `static void audio_write(browser_window *w, const uint8_t *data, size_t len)` |
+| `audio_mark_dead` | function | `gui/browser_ui.c:12371` | `static void audio_mark_dead(browser_window *w)` |
+| `audio_spawn` | function | `gui/browser_ui.c:12317` | `static void audio_spawn(browser_window *w, int rate, int channels)` |
+| `audio_stop` | function | `gui/browser_ui.c:12403` | `static void audio_stop(browser_window *w)` |
+| `audio_write` | function | `gui/browser_ui.c:12388` | `static void audio_write(browser_window *w, const uint8_t *data, size_t len)` |
 | `axis` | function | `gui/browser_ui.c:7407` | `* differs: items stack on the vertical main axis (fx_column_place) and align on * the horizontal cross axis...` |
 | `balanced_wrap_width` | function | `gui/browser_ui.c:6424` | `static double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui_theme *th,      ...` |
-| `band_common_box` | function | `gui/browser_ui.c:9343` | `static int band_common_box(const rd_doc *doc, size_t start, size_t end)` |
-| `band_common_box_ex` | function | `gui/browser_ui.c:9318` | `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)` |
-| `band_parent_box` | function | `gui/browser_ui.c:9311` | `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` |
+| `band_common_box` | function | `gui/browser_ui.c:9346` | `static int band_common_box(const rd_doc *doc, size_t start, size_t end)` |
+| `band_common_box_ex` | function | `gui/browser_ui.c:9321` | `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)` |
+| `band_parent_box` | function | `gui/browser_ui.c:9314` | `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` |
 | `band_shared_box` | function | `gui/browser_ui.c:6989` | `static int band_shared_box(const rd_doc *doc, const rc_state *s, size_t start, size_t end);` |
-| `behind` | function | `gui/browser_ui.c:8561` | `* previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old...` |
-| `beside` | function | `gui/browser_ui.c:9633` | `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...` |
-| `bg` | function | `gui/browser_ui.c:14138` | `* its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);` |
-| `blit_image_box` | function | `gui/browser_ui.c:12070` | `static void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,                  ...` |
-| `blit_video_frame` | function | `gui/browser_ui.c:12894` | `static int blit_video_frame(cairo_t *cr, browser_window *w,                             double x,...` |
+| `behind` | function | `gui/browser_ui.c:8564` | `* previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old...` |
+| `beside` | function | `gui/browser_ui.c:9636` | `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...` |
+| `bg` | function | `gui/browser_ui.c:14147` | `* its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);` |
+| `blit_image_box` | function | `gui/browser_ui.c:12079` | `static void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,                  ...` |
+| `blit_video_frame` | function | `gui/browser_ui.c:12903` | `static int blit_video_frame(cairo_t *cr, browser_window *w,                             double x,...` |
 | `block_id` | type_alias | `gui/browser_ui.c:4060` | `typedef struct rc_open_box { int block_id;` |
-| `block_in_table_caption` | function | `gui/browser_ui.c:9413` | `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` |
+| `block_in_table_caption` | function | `gui/browser_ui.c:9416` | `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` |
 | `block_is_oof` | function | `gui/browser_ui.c:6891` | `static int block_is_oof(const rd_doc *doc, const rd_block *bk)` |
 | `block_leaves_flow` | function | `gui/browser_ui.c:5381` | `static int block_leaves_flow(const rd_doc *doc, const rd_block *bk);` |
 | `block_margins` | function | `gui/browser_ui.c:4596` | `static void block_margins(const ui_theme *th, const rd_block *b,                           double...` |
 | `block_space_px` | function | `gui/browser_ui.c:6034` | `static double block_space_px(cairo_t *cr, const browser_window *w, const ui_theme *th,           ...` |
 | `block_style` | function | `gui/browser_ui.c:4568` | `static void block_style(const ui_theme *th, const rd_block *b,                         double *si...` |
 | `block_text_style` | function | `gui/browser_ui.c:5632` | `static void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b,     ...` |
-| `blocking` | function | `gui/browser_ui.c:12732` | `* are blocking (POLLIN guaranteed data is available). */ int flags = fcntl(out_fd, F_GETFL, 0);` |
+| `blocking` | function | `gui/browser_ui.c:12741` | `* are blocking (POLLIN guaranteed data is available). */ int flags = fcntl(out_fd, F_GETFL, 0);` |
 | `body` | function | `gui/browser_ui.c:2915` | `* every served CSS body (serial and pool paths alike). */ font_stash_reset(w);` |
 | `bookmark_star_state` | function | `gui/browser_ui.c:1189` | `static int bookmark_star_state(const browser_window *w)` |
 | `bookmark_toggle_current` | function | `gui/browser_ui.c:1196` | `static void bookmark_toggle_current(browser_window *w)` |
-| `box` | function | `gui/browser_ui.c:15544` | `* content belongs to that box (painted by its own positioned entry). */     if (sub == NULL)` |
+| `box` | function | `gui/browser_ui.c:15553` | `* content belongs to that box (painted by its own positioned entry). */     if (sub == NULL)` |
 | `box_edge_px` | function | `gui/browser_ui.c:5903` | `static double box_edge_px(int wpx)` |
-| `box_forms_stacking_context` | function | `gui/browser_ui.c:14425` | `static int box_forms_stacking_context(const pv_box_def *def)` |
+| `box_forms_stacking_context` | function | `gui/browser_ui.c:14434` | `static int box_forms_stacking_context(const pv_box_def *def)` |
 | `box_is_strict_descendant` | function | `gui/browser_ui.c:6016` | `static int box_is_strict_descendant(const rd_doc *doc, int id, int anc)` |
-| `box_line_visible` | function | `gui/browser_ui.c:8274` | `static int box_line_visible(int style)` |
-| `box_margin_bottom` | function | `gui/browser_ui.c:8542` | `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)` |
-| `box_margin_top` | function | `gui/browser_ui.c:8535` | `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)` |
+| `box_line_visible` | function | `gui/browser_ui.c:8277` | `static int box_line_visible(int style)` |
+| `box_margin_bottom` | function | `gui/browser_ui.c:8545` | `static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, double cb_w)` |
+| `box_margin_top` | function | `gui/browser_ui.c:8538` | `static double box_margin_top(const ui_theme *th, const pv_box_def *def, double cb_w)` |
 | `box_pad_px` | function | `gui/browser_ui.c:1395` | `static double box_pad_px(int px_val, int pct_pm, double cb_w);` |
-| `box_path` | function | `gui/browser_ui.c:13068` | `static void box_path(cairo_t *cr, double x, double y, double w, double h, double r)` |
+| `box_path` | function | `gui/browser_ui.c:13077` | `static void box_path(cairo_t *cr, double x, double y, double w, double h, double r)` |
 | `box_path4` | function | `gui/browser_ui.c:5299` | `static void box_path4(cairo_t *cr, double x, double y, double w, double h, const double *rc);` |
-| `box_path_has` | function | `gui/browser_ui.c:8898` | `static int box_path_has(const rd_doc *doc, int block_id, int want)` |
-| `box_path_of` | function | `gui/browser_ui.c:9275` | `static int box_path_of(const rd_doc *doc, int block_id, int *out)` |
-| `box_pointer_events_none` | function | `gui/browser_ui.c:17483` | `static int box_pointer_events_none(const rd_doc *doc, int block_id)` |
-| `box_shadow_layers` | function | `gui/browser_ui.c:13081` | `static int box_shadow_layers(const rc_box *bx, int layers[PV_BSHADOW_LAYERS][6])` |
-| `box_shrink_width` | function | `gui/browser_ui.c:9008` | `static double box_shrink_width(cairo_t *cr, const browser_window *w,                             ...` |
-| `box_transform_matrix` | function | `gui/browser_ui.c:14476` | `static int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,               ...` |
+| `box_path_has` | function | `gui/browser_ui.c:8901` | `static int box_path_has(const rd_doc *doc, int block_id, int want)` |
+| `box_path_of` | function | `gui/browser_ui.c:9278` | `static int box_path_of(const rd_doc *doc, int block_id, int *out)` |
+| `box_pointer_events_none` | function | `gui/browser_ui.c:17492` | `static int box_pointer_events_none(const rd_doc *doc, int block_id)` |
+| `box_shadow_layers` | function | `gui/browser_ui.c:13090` | `static int box_shadow_layers(const rc_box *bx, int layers[PV_BSHADOW_LAYERS][6])` |
+| `box_shrink_width` | function | `gui/browser_ui.c:9011` | `static double box_shrink_width(cairo_t *cr, const browser_window *w,                             ...` |
+| `box_transform_matrix` | function | `gui/browser_ui.c:14485` | `static int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,               ...` |
 | `box_under` | function | `gui/browser_ui.c:6830` | `static int box_under(const rd_doc *doc, int child, int anc)` |
 | `browser_window` | struct | `gui/browser_ui.c:329` | `` |
 | `bs` | type_alias | `gui/browser_ui.c:307` | `typedef struct tab_ctx { browser_state bs;` |
 | `buffer_release` | function | `gui/browser_ui.c:798` | `static void buffer_release(void *data, struct wl_buffer *wl_buffer)` |
-| `bui_blend_operator` | function | `gui/browser_ui.c:14604` | `static cairo_operator_t bui_blend_operator(int mix_blend)` |
-| `bui_build_mask` | function | `gui/browser_ui.c:14759` | `static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_in,               ...` |
-| `bui_gaussian_blur_surface` | function | `gui/browser_ui.c:14630` | `static void bui_gaussian_blur_surface(cairo_surface_t *surf, double sigma)` |
-| `bui_grad_color_at` | function | `gui/browser_ui.c:13302` | `static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,                    ...` |
-| `bui_mask_ctx` | struct | `gui/browser_ui.c:14735` | `` |
-| `bui_mask_ref_rect` | function | `gui/browser_ui.c:14743` | `static int bui_mask_ref_rect(const rc_layout *L, int ref, rc_box *out)` |
-| `bui_paint_backdrop_blur` | function | `gui/browser_ui.c:14673` | `static void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,                          ...` |
-| `bui_pop_group_composite` | function | `gui/browser_ui.c:14875` | `static void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,     ...` |
-| `bui_pop_group_composite` | function | `gui/browser_ui.c:15316` | `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,              ...` |
-| `bui_pop_group_composite` | function | `gui/browser_ui.c:15688` | `bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j], left, origin,   ...` |
-| `bui_pop_group_composite` | function | `gui/browser_ui.c:16063` | `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,              ...` |
-| `bui_skew_tan` | function | `gui/browser_ui.c:14469` | `static double bui_skew_tan(int deg)` |
+| `bui_blend_operator` | function | `gui/browser_ui.c:14613` | `static cairo_operator_t bui_blend_operator(int mix_blend)` |
+| `bui_build_mask` | function | `gui/browser_ui.c:14768` | `static cairo_surface_t *bui_build_mask(const pv_box_def *def, const rc_box *bx_in,               ...` |
+| `bui_gaussian_blur_surface` | function | `gui/browser_ui.c:14639` | `static void bui_gaussian_blur_surface(cairo_surface_t *surf, double sigma)` |
+| `bui_grad_color_at` | function | `gui/browser_ui.c:13311` | `static ui_rgb bui_grad_color_at(const int *cols, const int *pos1000, int nst,                    ...` |
+| `bui_mask_ctx` | struct | `gui/browser_ui.c:14744` | `` |
+| `bui_mask_ref_rect` | function | `gui/browser_ui.c:14752` | `static int bui_mask_ref_rect(const rc_layout *L, int ref, rc_box *out)` |
+| `bui_paint_backdrop_blur` | function | `gui/browser_ui.c:14682` | `static void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,                          ...` |
+| `bui_pop_group_composite` | function | `gui/browser_ui.c:14884` | `static void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,     ...` |
+| `bui_pop_group_composite` | function | `gui/browser_ui.c:15325` | `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,              ...` |
+| `bui_pop_group_composite` | function | `gui/browser_ui.c:15697` | `bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j], left, origin,   ...` |
+| `bui_pop_group_composite` | function | `gui/browser_ui.c:16072` | `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,              ...` |
+| `bui_skew_tan` | function | `gui/browser_ui.c:14478` | `static double bui_skew_tan(int deg)` |
 | `build_file_origin` | function | `gui/browser_ui.c:905` | `static int build_file_origin(const char *path_or_url, char *out, size_t outsz)` |
 | `build_host_filter` | function | `gui/browser_ui.c:919` | `static hb_set *build_host_filter(void)` |
 | `build_impersonate_optin` | function | `gui/browser_ui.c:938` | `static int build_impersonate_optin(void)` |
 | `build_js_filter` | function | `gui/browser_ui.c:935` | `static hb_set *build_js_filter(void)` |
-| `builds` | function | `gui/browser_ui.c:7864` | `* wraps beside it: the same band the top level builds (spec/float.md). */ const rd_block *fk = rd_at(doc, k);` |
-| `button_box_width` | function | `gui/browser_ui.c:11621` | `static double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,               ...` |
-| `cairo_set_dash` | function | `gui/browser_ui.c:13642` | `cairo_set_dash(cr, (double[])` |
-| `cairo_set_dash` | function | `gui/browser_ui.c:13645` | `cairo_set_dash(cr, (double[])` |
-| `cairo_set_dash` | function | `gui/browser_ui.c:13691` | `cairo_set_dash(cr, (double[])` |
-| `cairo_set_dash` | function | `gui/browser_ui.c:13694` | `cairo_set_dash(cr, (double[])` |
-| `cairo_set_dash` | function | `gui/browser_ui.c:13752` | `cairo_set_dash(cr, (double[])` |
-| `cairo_set_dash` | function | `gui/browser_ui.c:13755` | `cairo_set_dash(cr, (double[])` |
-| `cairo_set_dash` | function | `gui/browser_ui.c:13847` | `cairo_set_dash(cr, (double[])` |
-| `cairo_set_dash` | function | `gui/browser_ui.c:13849` | `cairo_set_dash(cr, (double[])` |
-| `caller` | function | `gui/browser_ui.c:17058` | `* caller (freedom.c --download-pdf) owns the fetch/parse pipeline and supplies the  * out_path ve...` |
-| `chain` | function | `gui/browser_ui.c:10661` | `* chain (the box that left the normal flow at this pen position);` |
+| `builds` | function | `gui/browser_ui.c:7867` | `* wraps beside it: the same band the top level builds (spec/float.md). */ const rd_block *fk = rd_at(doc, k);` |
+| `button_box_width` | function | `gui/browser_ui.c:11630` | `static double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,               ...` |
+| `cairo_set_dash` | function | `gui/browser_ui.c:13651` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/browser_ui.c:13654` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/browser_ui.c:13700` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/browser_ui.c:13703` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/browser_ui.c:13761` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/browser_ui.c:13764` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/browser_ui.c:13856` | `cairo_set_dash(cr, (double[])` |
+| `cairo_set_dash` | function | `gui/browser_ui.c:13858` | `cairo_set_dash(cr, (double[])` |
+| `caller` | function | `gui/browser_ui.c:17067` | `* caller (freedom.c --download-pdf) owns the fetch/parse pipeline and supplies the  * out_path ve...` |
+| `chain` | function | `gui/browser_ui.c:10669` | `* chain (the box that left the normal flow at this pen position);` |
 | `child_cont_at_level` | function | `gui/browser_ui.c:6786` | `static int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid)` |
-| `children` | function | `gui/browser_ui.c:8552` | `* own content rect onto the stack so its children (text or nested boxes) place inside  * it. At t...` |
+| `children` | function | `gui/browser_ui.c:8555` | `* own content rect onto the stack so its children (text or nested boxes) place inside  * it. At t...` |
 | `chrome_hot_at` | function | `gui/browser_ui.c:3768` | `static ui_hot chrome_hot_at(const browser_window *w, double px, double py)` |
 | `chrome_of` | function | `gui/browser_ui.c:3536` | `static chl_layout chrome_of(const browser_window *w)` |
-| `chrome_view_fill` | function | `gui/browser_ui.c:19026` | `static void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles,        ...` |
+| `chrome_view_fill` | function | `gui/browser_ui.c:19035` | `static void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles,        ...` |
 | `cid` | type_alias | `gui/browser_ui.c:3983` | `typedef struct rc_table_ctx { int cid;` |
 | `clear_doc` | function | `gui/browser_ui.c:1597` | `static void clear_doc(browser_window *w)` |
-| `clipboard_copy` | function | `gui/browser_ui.c:21056` | `static void clipboard_copy(browser_window *w)` |
+| `clipboard_copy` | function | `gui/browser_ui.c:21065` | `static void clipboard_copy(browser_window *w)` |
 | `close_all_boxes` | function | `gui/browser_ui.c:6709` | `static void close_all_boxes(rc_layout *L, rc_state *s, const ui_theme *th);` |
-| `close_top_box` | function | `gui/browser_ui.c:8333` | `static void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)` |
-| `col` | type_alias | `gui/browser_ui.c:9456` | `typedef struct rc_defer { rc_defer_col col[RC_DEFER_COLS];` |
+| `close_top_box` | function | `gui/browser_ui.c:8336` | `static void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th)` |
+| `col` | type_alias | `gui/browser_ui.c:9459` | `typedef struct rc_defer { rc_defer_col col[RC_DEFER_COLS];` |
 | `col_founder_box` | type_alias | `gui/browser_ui.c:4157` | `typedef struct rc_state { /* Inside a float band column whose width was SHRUNK TO FIT: the float * founder's own box...` |
-| `col_spend_free_space` | function | `gui/browser_ui.c:8288` | `static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double free_px)` |
+| `col_spend_free_space` | function | `gui/browser_ui.c:8291` | `static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double free_px)` |
 | `collect_local_storage` | function | `gui/browser_ui.c:2778` | `static void collect_local_storage(browser_window *w, const tab_page *page)` |
-| `column` | function | `gui/browser_ui.c:8804` | `*  * Returns the height of the tallest column (0 when there is nothing to fragment). */ static do...` |
-| `columns` | function | `gui/browser_ui.c:8912` | `* each card made 1080px columns (huggingface, github). */ static int deepest_open_on_path(const r...` |
-| `compositing` | function | `gui/browser_ui.c:15332` | `* * Group compositing (M1.1 increments 3-4): a box that forms a CSS stacking context * (box_forms_stacking_context...` |
+| `column` | function | `gui/browser_ui.c:8807` | `*  * Returns the height of the tallest column (0 when there is nothing to fragment). */ static do...` |
+| `columns` | function | `gui/browser_ui.c:8915` | `* each card made 1080px columns (huggingface, github). */ static int deepest_open_on_path(const r...` |
+| `compositing` | function | `gui/browser_ui.c:15341` | `* * Group compositing (M1.1 increments 3-4): a box that forms a CSS stacking context * (box_forms_stacking_context...` |
 | `compute_page_js` | function | `gui/browser_ui.c:2725` | `static int compute_page_js(const browser_window *w)` |
 | `cont_gap_px` | function | `gui/browser_ui.c:6524` | `static double cont_gap_px(cairo_t *cr, const browser_window *w, const ui_theme *th,              ...` |
 | `cont_in_view` | function | `gui/browser_ui.c:6805` | `static int cont_in_view(const rd_doc *doc, int cid)` |
@@ -314,77 +318,77 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `content_margin_x` | function | `gui/browser_ui.c:3644` | `static double content_margin_x(const browser_window *w)` |
 | `content_margins_x` | function | `gui/browser_ui.c:3655` | `static double content_margins_x(const browser_window *w)` |
 | `content_width` | function | `gui/browser_ui.c:3660` | `static double content_width(const browser_window *w)` |
-| `context` | function | `gui/browser_ui.c:9402` | `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...` |
-| `convention` | function | `gui/browser_ui.c:13714` | `* on the 3D bevel convention (light top/left, dark right/bottom). */ int is_3d = (style == CSS_BST_GROOVE \|\| style...` |
-| `cost` | function | `gui/browser_ui.c:22523` | `* measured cost (floor 33 ms = the existing ~30 fps ceiling):              * cheap pages paint at...` |
-| `count` | function | `gui/browser_ui.c:11142` | `* the box count (a hostile parent cycle terminates). */ static int oof_depth(const rd_doc *doc, s...` |
-| `cr_mask_cache` | function | `gui/browser_ui.c:13105` | `static mkc_cache *cr_mask_cache(cairo_t *cr)` |
+| `context` | function | `gui/browser_ui.c:9405` | `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...` |
+| `convention` | function | `gui/browser_ui.c:13723` | `* on the 3D bevel convention (light top/left, dark right/bottom). */ int is_3d = (style == CSS_BST_GROOVE \|\| style...` |
+| `cost` | function | `gui/browser_ui.c:22532` | `* measured cost (floor 33 ms = the existing ~30 fps ceiling):              * cheap pages paint at...` |
+| `count` | function | `gui/browser_ui.c:11151` | `* the box count (a hostile parent cycle terminates). */ static int oof_depth(const rd_doc *doc, s...` |
+| `cr_mask_cache` | function | `gui/browser_ui.c:13114` | `static mkc_cache *cr_mask_cache(cairo_t *cr)` |
 | `css_replaced_box` | function | `gui/browser_ui.c:5510` | `static int css_replaced_box(const rd_doc *doc, const rd_block *b, double avail_w,                ...` |
-| `cursor_at_point` | function | `gui/browser_ui.c:17504` | `static int cursor_at_point(browser_window *w, double px, double py)` |
-| `data_device_data_offer` | function | `gui/browser_ui.c:20839` | `static void data_device_data_offer(void *data, struct wl_data_device *dev,                       ...` |
-| `data_device_drop` | function | `gui/browser_ui.c:20880` | `static void data_device_drop(void *d, struct wl_data_device *dev)` |
-| `data_device_enter` | function | `gui/browser_ui.c:20870` | `static void data_device_enter(void *d, struct wl_data_device *dev, uint32_t serial,              ...` |
-| `data_device_leave` | function | `gui/browser_ui.c:20875` | `static void data_device_leave(void *d, struct wl_data_device *dev)` |
-| `data_device_motion` | function | `gui/browser_ui.c:20876` | `static void data_device_motion(void *d, struct wl_data_device *dev, uint32_t t,                  ...` |
-| `data_device_selection` | function | `gui/browser_ui.c:20851` | `static void data_device_selection(void *data, struct wl_data_device *dev,                        ...` |
-| `data_offer_action` | function | `gui/browser_ui.c:20829` | `static void data_offer_action(void *d, struct wl_data_offer *o, uint32_t a)` |
-| `data_offer_source_actions` | function | `gui/browser_ui.c:20826` | `static void data_offer_source_actions(void *d, struct wl_data_offer *o, uint32_t a)` |
-| `data_source_cancelled` | function | `gui/browser_ui.c:20891` | `static void data_source_cancelled(void *data, struct wl_data_source *src)` |
-| `data_source_send` | function | `gui/browser_ui.c:20897` | `static void data_source_send(void *data, struct wl_data_source *src,                             ...` |
-| `data_source_target` | function | `gui/browser_ui.c:20910` | `static void data_source_target(void *d, struct wl_data_source *s, const char *m)` |
-| `deco_configure` | function | `gui/browser_ui.c:19318` | `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)` |
+| `cursor_at_point` | function | `gui/browser_ui.c:17513` | `static int cursor_at_point(browser_window *w, double px, double py)` |
+| `data_device_data_offer` | function | `gui/browser_ui.c:20848` | `static void data_device_data_offer(void *data, struct wl_data_device *dev,                       ...` |
+| `data_device_drop` | function | `gui/browser_ui.c:20889` | `static void data_device_drop(void *d, struct wl_data_device *dev)` |
+| `data_device_enter` | function | `gui/browser_ui.c:20879` | `static void data_device_enter(void *d, struct wl_data_device *dev, uint32_t serial,              ...` |
+| `data_device_leave` | function | `gui/browser_ui.c:20884` | `static void data_device_leave(void *d, struct wl_data_device *dev)` |
+| `data_device_motion` | function | `gui/browser_ui.c:20885` | `static void data_device_motion(void *d, struct wl_data_device *dev, uint32_t t,                  ...` |
+| `data_device_selection` | function | `gui/browser_ui.c:20860` | `static void data_device_selection(void *data, struct wl_data_device *dev,                        ...` |
+| `data_offer_action` | function | `gui/browser_ui.c:20838` | `static void data_offer_action(void *d, struct wl_data_offer *o, uint32_t a)` |
+| `data_offer_source_actions` | function | `gui/browser_ui.c:20835` | `static void data_offer_source_actions(void *d, struct wl_data_offer *o, uint32_t a)` |
+| `data_source_cancelled` | function | `gui/browser_ui.c:20900` | `static void data_source_cancelled(void *data, struct wl_data_source *src)` |
+| `data_source_send` | function | `gui/browser_ui.c:20906` | `static void data_source_send(void *data, struct wl_data_source *src,                             ...` |
+| `data_source_target` | function | `gui/browser_ui.c:20919` | `static void data_source_target(void *d, struct wl_data_source *s, const char *m)` |
+| `deco_configure` | function | `gui/browser_ui.c:19327` | `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)` |
 | `deepest_open_on_path` | function | `gui/browser_ui.c:6764` | `static int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id);` |
 | `def_declared_width` | function | `gui/browser_ui.c:6515` | `static double def_declared_width(const pv_box_def *d, double avail_w)` |
 | `def_width_cap` | function | `gui/browser_ui.c:6509` | `static double def_width_cap(const pv_box_def *d, double avail_w)` |
-| `defer_append` | function | `gui/browser_ui.c:9679` | `static int defer_append(rc_defer *d, int key, int side,                         int ml, int mlpct...` |
-| `defer_col_shrink_w` | function | `gui/browser_ui.c:9759` | `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,       ...` |
-| `defer_flush` | function | `gui/browser_ui.c:9814` | `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,                      ...` |
-| `defer_key_block` | function | `gui/browser_ui.c:9479` | `static int defer_key_block(const rd_block *bk)` |
-| `defer_root_before` | function | `gui/browser_ui.c:15812` | `static int defer_root_before(const rd_doc *doc, const rc_layout *L, size_t a, size_t b)` |
-| `defer_root_of` | function | `gui/browser_ui.c:11598` | `static int defer_root_of(const rc_layout *L, int bid)` |
-| `defer_root_z` | function | `gui/browser_ui.c:15806` | `static int defer_root_z(const rd_doc *doc, size_t root)` |
-| `defer_wants` | function | `gui/browser_ui.c:11606` | `static int defer_wants(const rc_layout *L, int bid, int only_root)` |
+| `defer_append` | function | `gui/browser_ui.c:9682` | `static int defer_append(rc_defer *d, int key, int side,                         int ml, int mlpct...` |
+| `defer_col_shrink_w` | function | `gui/browser_ui.c:9762` | `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,       ...` |
+| `defer_flush` | function | `gui/browser_ui.c:9817` | `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,                      ...` |
+| `defer_key_block` | function | `gui/browser_ui.c:9482` | `static int defer_key_block(const rd_block *bk)` |
+| `defer_root_before` | function | `gui/browser_ui.c:15821` | `static int defer_root_before(const rd_doc *doc, const rc_layout *L, size_t a, size_t b)` |
+| `defer_root_of` | function | `gui/browser_ui.c:11607` | `static int defer_root_of(const rc_layout *L, int bid)` |
+| `defer_root_z` | function | `gui/browser_ui.c:15815` | `static int defer_root_z(const rd_doc *doc, size_t root)` |
+| `defer_wants` | function | `gui/browser_ui.c:11615` | `static int defer_wants(const rc_layout *L, int bid, int only_root)` |
 | `delay` | function | `gui/browser_ui.c:461` | `* timer delay (tab_page.next_timer_ms);` |
-| `deliver_fetch_result` | function | `gui/browser_ui.c:18453` | `static void deliver_fetch_result(browser_window *w, fetch_job *j)` |
-| `descriptor` | function | `gui/browser_ui.c:7620` | `* placement rides the nested descriptor (spec/grid_areas.md 6). */ int nbc = child_cont_at_level(doc, bk, cid);` |
-| `descriptors` | function | `gui/browser_ui.c:12322` | `* descriptors (especially the Wayland display fd) so the sink does * not corrupt the Wayland protocol connection —...` |
+| `deliver_fetch_result` | function | `gui/browser_ui.c:18462` | `static void deliver_fetch_result(browser_window *w, fetch_job *j)` |
+| `descriptor` | function | `gui/browser_ui.c:7621` | `* placement rides the nested descriptor (spec/grid_areas.md 6). */ int nbc = child_cont_at_level(doc, bk, cid);` |
+| `descriptors` | function | `gui/browser_ui.c:12331` | `* descriptors (especially the Wayland display fd) so the sink does * not corrupt the Wayland protocol connection —...` |
 | `destroy_buffer` | function | `gui/browser_ui.c:812` | `static void destroy_buffer(browser_window *w)` |
-| `dies` | function | `gui/browser_ui.c:12299` | `* child dies (exec failed, device busy, daemon absent) is detected on the  * next PCM write (EPIP...` |
-| `dispatch_js_event` | function | `gui/browser_ui.c:21193` | `static void dispatch_js_event(browser_window *w, dom_node_id node_id,                            ...` |
+| `dies` | function | `gui/browser_ui.c:12308` | `* child dies (exec failed, device busy, daemon absent) is detected on the  * next PCM write (EPIP...` |
+| `dispatch_js_event` | function | `gui/browser_ui.c:21202` | `static void dispatch_js_event(browser_window *w, dom_node_id node_id,                            ...` |
 | `do_load` | function | `gui/browser_ui.c:2682` | `static void do_load(browser_window *w, const char *url);` |
-| `down` | function | `gui/browser_ui.c:20247` | `* defined further down (after dispatch_js_event) but called from ptr_enter/leave * /motion too. */ static void...` |
-| `drain_fetch_results` | function | `gui/browser_ui.c:18523` | `static void drain_fetch_results(browser_window *w)` |
-| `draw_findbar` | function | `gui/browser_ui.c:19104` | `static void draw_findbar(cairo_t *cr, browser_window *w)` |
-| `draw_menu` | function | `gui/browser_ui.c:18823` | `static void draw_menu(cairo_t *cr, browser_window *w)` |
-| `draw_omnibox` | function | `gui/browser_ui.c:19069` | `static void draw_omnibox(cairo_t *cr, browser_window *w)` |
+| `down` | function | `gui/browser_ui.c:20256` | `* defined further down (after dispatch_js_event) but called from ptr_enter/leave * /motion too. */ static void...` |
+| `drain_fetch_results` | function | `gui/browser_ui.c:18532` | `static void drain_fetch_results(browser_window *w)` |
+| `draw_findbar` | function | `gui/browser_ui.c:19113` | `static void draw_findbar(cairo_t *cr, browser_window *w)` |
+| `draw_menu` | function | `gui/browser_ui.c:18832` | `static void draw_menu(cairo_t *cr, browser_window *w)` |
+| `draw_omnibox` | function | `gui/browser_ui.c:19078` | `static void draw_omnibox(cairo_t *cr, browser_window *w)` |
 | `draw_scrollbar` | function | `gui/browser_ui.c:3729` | `static void draw_scrollbar(cairo_t *cr, const browser_window *w)` |
-| `draw_site_panel` | function | `gui/browser_ui.c:19011` | `static void draw_site_panel(cairo_t *cr, browser_window *w)` |
+| `draw_site_panel` | function | `gui/browser_ui.c:19020` | `static void draw_site_panel(cairo_t *cr, browser_window *w)` |
 | `draw_slice` | function | `gui/browser_ui.c:4503` | `static void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n)` |
-| `draw_toast` | function | `gui/browser_ui.c:18959` | `static void draw_toast(cairo_t *cr, browser_window *w, double bottom_offset)` |
+| `draw_toast` | function | `gui/browser_ui.c:18968` | `static void draw_toast(cairo_t *cr, browser_window *w, double bottom_offset)` |
 | `drop_repl_worker` | function | `gui/browser_ui.c:2821` | `static void drop_repl_worker(browser_window *w)` |
-| `element` | function | `gui/browser_ui.c:19360` | `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand  * even without...` |
+| `element` | function | `gui/browser_ui.c:19369` | `* cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand  * even without...` |
 | `emit_replaced_row` | function | `gui/browser_ui.c:5519` | `static int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,                 ...` |
 | `empty_atom_continues_line` | function | `gui/browser_ui.c:6275` | `static int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);` |
 | `empty_atom_outer_w` | function | `gui/browser_ui.c:6279` | `static double empty_atom_outer_w(const rd_doc *doc, size_t k, const rd_block *bk)` |
 | `ensure_buffer` | function | `gui/browser_ui.c:847` | `static int ensure_buffer(browser_window *w)` |
-| `ensure_download_dir` | function | `gui/browser_ui.c:18373` | `static int ensure_download_dir(char *out, size_t outsz)` |
-| `exactly` | function | `gui/browser_ui.c:13909` | `* the resolved size exactly (like the SVG path above): routing through * paint_image_row would re-resolve a % width...` |
-| `export_pdf` | function | `gui/browser_ui.c:16667` | `static void export_pdf(browser_window *w)` |
-| `export_png` | function | `gui/browser_ui.c:17024` | `static void export_png(browser_window *w)` |
+| `ensure_download_dir` | function | `gui/browser_ui.c:18382` | `static int ensure_download_dir(char *out, size_t outsz)` |
+| `exactly` | function | `gui/browser_ui.c:13918` | `* the resolved size exactly (like the SVG path above): routing through * paint_image_row would re-resolve a % width...` |
+| `export_pdf` | function | `gui/browser_ui.c:16676` | `static void export_pdf(browser_window *w)` |
+| `export_png` | function | `gui/browser_ui.c:17033` | `static void export_png(browser_window *w)` |
 | `family` | type_alias | `gui/browser_ui.c:4867` | `typedef struct rc_ext { int family;` |
 | `family_face` | function | `gui/browser_ui.c:4410` | `static const char *family_face(int family)` |
 | `fb_buffer_release` | function | `gui/browser_ui.c:809` | `static void fb_buffer_release(void *data, struct wl_buffer *wl_buffer)` |
-| `fbw_arg_hint` | function | `gui/browser_ui.c:19548` | `static const char *fbw_arg_hint(int which)` |
-| `fbw_cell_w` | function | `gui/browser_ui.c:19535` | `static double fbw_cell_w(cairo_t *cr)` |
-| `fbw_console_lines` | function | `gui/browser_ui.c:19520` | `static size_t fbw_console_lines(const fb_buffer *log, int filter)` |
-| `fbw_level_rgb` | function | `gui/browser_ui.c:19509` | `static void fbw_level_rgb(int level, double *r, double *g, double *b)` |
-| `fbw_paint_pane` | function | `gui/browser_ui.c:19592` | `static void fbw_paint_pane(cairo_t *cr, const freebug_window *fb, double y, double split_y)` |
-| `fbw_paint_tabs` | function | `gui/browser_ui.c:19559` | `static void fbw_paint_tabs(cairo_t *cr, const freebug_window *fb)` |
-| `fbw_split_y` | function | `gui/browser_ui.c:19473` | `static double fbw_split_y(const freebug_window *fb)` |
-| `fbw_text_lines` | function | `gui/browser_ui.c:19541` | `static size_t fbw_text_lines(const char *t)` |
-| `fbw_toplevel_close` | function | `gui/browser_ui.c:19881` | `static void fbw_toplevel_close(void *data, struct xdg_toplevel *t)` |
-| `fbw_toplevel_configure` | function | `gui/browser_ui.c:19872` | `static void fbw_toplevel_configure(void *data, struct xdg_toplevel *t,                           ...` |
-| `fbw_xdg_surface_configure` | function | `gui/browser_ui.c:19864` | `static void fbw_xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
+| `fbw_arg_hint` | function | `gui/browser_ui.c:19557` | `static const char *fbw_arg_hint(int which)` |
+| `fbw_cell_w` | function | `gui/browser_ui.c:19544` | `static double fbw_cell_w(cairo_t *cr)` |
+| `fbw_console_lines` | function | `gui/browser_ui.c:19529` | `static size_t fbw_console_lines(const fb_buffer *log, int filter)` |
+| `fbw_level_rgb` | function | `gui/browser_ui.c:19518` | `static void fbw_level_rgb(int level, double *r, double *g, double *b)` |
+| `fbw_paint_pane` | function | `gui/browser_ui.c:19601` | `static void fbw_paint_pane(cairo_t *cr, const freebug_window *fb, double y, double split_y)` |
+| `fbw_paint_tabs` | function | `gui/browser_ui.c:19568` | `static void fbw_paint_tabs(cairo_t *cr, const freebug_window *fb)` |
+| `fbw_split_y` | function | `gui/browser_ui.c:19482` | `static double fbw_split_y(const freebug_window *fb)` |
+| `fbw_text_lines` | function | `gui/browser_ui.c:19550` | `static size_t fbw_text_lines(const char *t)` |
+| `fbw_toplevel_close` | function | `gui/browser_ui.c:19890` | `static void fbw_toplevel_close(void *data, struct xdg_toplevel *t)` |
+| `fbw_toplevel_configure` | function | `gui/browser_ui.c:19881` | `static void fbw_toplevel_configure(void *data, struct xdg_toplevel *t,                           ...` |
+| `fbw_xdg_surface_configure` | function | `gui/browser_ui.c:19873` | `static void fbw_xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
 | `fetch_follow_navigable` | function | `gui/browser_ui.c:1699` | `static sf_status fetch_follow_navigable(const char *url, sf_config *cfg,                         ...` |
 | `fetch_get_cached` | function | `gui/browser_ui.c:1707` | `static sf_status fetch_get_cached(const browser_window *w, const char *url, sf_config *cfg,      ...` |
 | `fetch_job` | struct | `gui/browser_ui.c:2233` | `` |
@@ -395,106 +399,102 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `fetch_prep` | struct | `gui/browser_ui.c:2152` | `` |
 | `fetch_thread` | function | `gui/browser_ui.c:2323` | `static void *fetch_thread(void *arg)` |
 | `fields` | function | `gui/browser_ui.c:303` | `* fields (so the 200+ render/event call sites stay unchanged);` |
-| `fill` | function | `gui/browser_ui.c:15229` | `* fill (paint_content_row's r->bg_rgb branch) cascades the SAME author * background-color as the box, but paints in...` |
-| `fill_frame_slot` | function | `gui/browser_ui.c:16957` | `static void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,                ...` |
+| `fill` | function | `gui/browser_ui.c:15238` | `* fill (paint_content_row's r->bg_rgb branch) cascades the SAME author * background-color as the box, but paints in...` |
+| `fill_frame_slot` | function | `gui/browser_ui.c:16966` | `static void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,                ...` |
 | `find_bg_image` | function | `gui/browser_ui.c:1371` | `static const ui_bg_image *find_bg_image(const browser_window *w, const char *url)` |
 | `find_input_state` | function | `gui/browser_ui.c:1582` | `static ui_input_state *find_input_state(browser_window *w, const rd_block *blk)` |
-| `fip_clear_hits` | function | `gui/browser_ui.c:13968` | `static void fip_clear_hits(browser_window *w)` |
-| `fip_click` | function | `gui/browser_ui.c:21340` | `static int fip_click(browser_window *w, double x, double y)` |
-| `fip_close_bar` | function | `gui/browser_ui.c:21270` | `static void fip_close_bar(browser_window *w)` |
-| `fip_collect` | function | `gui/browser_ui.c:13985` | `static void fip_collect(const rc_layout *L, double dy, ft_piece *p, double *ys, size_t cap,      ...` |
-| `fip_edited` | function | `gui/browser_ui.c:21290` | `static void fip_edited(browser_window *w)` |
-| `fip_focus` | function | `gui/browser_ui.c:21250` | `static void fip_focus(browser_window *w)` |
+| `fip_clear_hits` | function | `gui/browser_ui.c:13977` | `static void fip_clear_hits(browser_window *w)` |
+| `fip_click` | function | `gui/browser_ui.c:21349` | `static int fip_click(browser_window *w, double x, double y)` |
+| `fip_close_bar` | function | `gui/browser_ui.c:21279` | `static void fip_close_bar(browser_window *w)` |
+| `fip_collect` | function | `gui/browser_ui.c:13994` | `static void fip_collect(const rc_layout *L, double dy, ft_piece *p, double *ys, size_t cap,      ...` |
+| `fip_edited` | function | `gui/browser_ui.c:21299` | `static void fip_edited(browser_window *w)` |
+| `fip_focus` | function | `gui/browser_ui.c:21259` | `static void fip_focus(browser_window *w)` |
 | `fip_hit` | struct | `gui/browser_ui.c:737` | `` |
-| `fip_hit_cmp` | function | `gui/browser_ui.c:13979` | `static int fip_hit_cmp(const void *a, const void *b)` |
-| `fip_hot_at` | function | `gui/browser_ui.c:21355` | `static chl_find_part fip_hot_at(const browser_window *w, double x, double y)` |
-| `fip_key` | function | `gui/browser_ui.c:21307` | `static int fip_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl,       ...` |
-| `fip_lower` | function | `gui/browser_ui.c:13936` | `static size_t fip_lower(const browser_window *w, uintptr_t addr)` |
-| `fip_open_bar` | function | `gui/browser_ui.c:21259` | `static void fip_open_bar(browser_window *w)` |
-| `fip_paint_frag` | function | `gui/browser_ui.c:13947` | `static void fip_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,               ...` |
-| `fip_reveal` | function | `gui/browser_ui.c:14057` | `static void fip_reveal(browser_window *w, double content_h)` |
-| `fip_step` | function | `gui/browser_ui.c:21281` | `static void fip_step(browser_window *w, int dir)` |
-| `fip_sync` | function | `gui/browser_ui.c:14007` | `static void fip_sync(browser_window *w, const rc_layout *L)` |
-| `fip_type` | function | `gui/browser_ui.c:21296` | `static void fip_type(browser_window *w, const char *s, size_t n)` |
+| `fip_hit_cmp` | function | `gui/browser_ui.c:13988` | `static int fip_hit_cmp(const void *a, const void *b)` |
+| `fip_hot_at` | function | `gui/browser_ui.c:21364` | `static chl_find_part fip_hot_at(const browser_window *w, double x, double y)` |
+| `fip_key` | function | `gui/browser_ui.c:21316` | `static int fip_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl,       ...` |
+| `fip_lower` | function | `gui/browser_ui.c:13945` | `static size_t fip_lower(const browser_window *w, uintptr_t addr)` |
+| `fip_open_bar` | function | `gui/browser_ui.c:21268` | `static void fip_open_bar(browser_window *w)` |
+| `fip_paint_frag` | function | `gui/browser_ui.c:13956` | `static void fip_paint_frag(cairo_t *cr, const browser_window *w, const rc_frag *f,               ...` |
+| `fip_reveal` | function | `gui/browser_ui.c:14066` | `static void fip_reveal(browser_window *w, double content_h)` |
+| `fip_step` | function | `gui/browser_ui.c:21290` | `static void fip_step(browser_window *w, int dir)` |
+| `fip_sync` | function | `gui/browser_ui.c:14016` | `static void fip_sync(browser_window *w, const rc_layout *L)` |
+| `fip_type` | function | `gui/browser_ui.c:21305` | `static void fip_type(browser_window *w, const char *s, size_t n)` |
 | `first` | function | `gui/browser_ui.c:2047` | `* Navigation: clear the registry first (faces are per document). Untrusted:  * no-op (fetch NULL)...` |
 | `flex_item_basis` | function | `gui/browser_ui.c:6631` | `static double flex_item_basis(cairo_t *cr, const browser_window *w,                              ...` |
 | `flex_item_min_main` | function | `gui/browser_ui.c:6679` | `static double flex_item_min_main(cairo_t *cr, const browser_window *w,                           ...` |
-| `float_founder_edges` | function | `gui/browser_ui.c:9744` | `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` |
-| `float_item_stop` | function | `gui/browser_ui.c:8929` | `static int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)` |
-| `flow` | function | `gui/browser_ui.c:7960` | `* it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes...` |
-| `flow_box_of` | function | `gui/browser_ui.c:15891` | `static const rc_box *flow_box_of(const screen_flow_ctx *c, int bid)` |
+| `float_founder_edges` | function | `gui/browser_ui.c:9747` | `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` |
+| `float_item_stop` | function | `gui/browser_ui.c:8932` | `static int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop)` |
+| `flow` | function | `gui/browser_ui.c:7963` | `* it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes...` |
+| `flow_box_of` | function | `gui/browser_ui.c:15900` | `static const rc_box *flow_box_of(const screen_flow_ctx *c, int bid)` |
 | `flow_emit_frag` | function | `gui/browser_ui.c:4900` | `static void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,                  ...` |
-| `flow_index_build` | function | `gui/browser_ui.c:15905` | `static void flow_index_build(screen_flow_ctx *c, void **blob)` |
-| `flow_index_free` | function | `gui/browser_ui.c:15969` | `static void flow_index_free(void **blob)` |
+| `flow_index_build` | function | `gui/browser_ui.c:15914` | `static void flow_index_build(screen_flow_ctx *c, void **blob)` |
+| `flow_index_free` | function | `gui/browser_ui.c:15978` | `static void flow_index_free(void **blob)` |
 | `flow_smallcaps_word` | function | `gui/browser_ui.c:4962` | `static double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s,                        ...` |
 | `flow_text` | function | `gui/browser_ui.c:5026` | `static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,                ...` |
 | `flow_text_block` | function | `gui/browser_ui.c:5643` | `static void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,                  ...` |
 | `flush_line` | function | `gui/browser_ui.c:4760` | `static void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)` |
 | `foldback_session_cookies` | function | `gui/browser_ui.c:2788` | `static void foldback_session_cookies(const char *url, const char *jar)` |
 | `font_size` | type_alias | `gui/browser_ui.c:3827` | `typedef struct rc_frag { double x, width, font_size;` |
-| `frag_at_point` | function | `gui/browser_ui.c:17588` | `static dom_node_id frag_at_point(browser_window *w, double px, double py,                        ...` |
-| `frag_hit` | struct | `gui/browser_ui.c:17574` | `` |
-| `frag_hold_check` | function | `gui/browser_ui.c:17774` | `static void frag_hold_check(browser_window *w)` |
+| `frag_at_point` | function | `gui/browser_ui.c:17597` | `static dom_node_id frag_at_point(browser_window *w, double px, double py,                        ...` |
+| `frag_hit` | struct | `gui/browser_ui.c:17583` | `` |
+| `frag_hold_check` | function | `gui/browser_ui.c:17783` | `static void frag_hold_check(browser_window *w)` |
 | `frag_styled` | function | `gui/browser_ui.c:4516` | `static int frag_styled(const rc_frag *f)` |
-| `fragment` | function | `gui/browser_ui.c:14370` | `* first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using  * blk->block_id alo...` |
-| `frame_undo` | struct | `gui/browser_ui.c:16373` | `` |
-| `frame_undo_restore` | function | `gui/browser_ui.c:16379` | `static void frame_undo_restore(rc_layout *L, frame_undo *u)` |
-| `frames_apply` | function | `gui/browser_ui.c:17968` | `static void frames_apply(browser_window *w, const tab_page *page)` |
-| `frames_drain` | function | `gui/browser_ui.c:17950` | `static void frames_drain(browser_window *w)` |
+| `fragment` | function | `gui/browser_ui.c:14379` | `* first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using  * blk->block_id alo...` |
+| `frame_undo` | struct | `gui/browser_ui.c:16382` | `` |
+| `frame_undo_restore` | function | `gui/browser_ui.c:16388` | `static void frame_undo_restore(rc_layout *L, frame_undo *u)` |
+| `frames_apply` | function | `gui/browser_ui.c:17977` | `static void frames_apply(browser_window *w, const tab_page *page)` |
+| `frames_drain` | function | `gui/browser_ui.c:17959` | `static void frames_drain(browser_window *w)` |
 | `free_images` | function | `gui/browser_ui.c:1332` | `static void free_images(browser_window *w)` |
 | `free_inputs` | function | `gui/browser_ui.c:1324` | `static void free_inputs(browser_window *w)` |
 | `free_live_page` | function | `gui/browser_ui.c:3378` | `static void free_live_page(browser_window *w)` |
-| `freebug_complete` | function | `gui/browser_ui.c:20101` | `static void freebug_complete(browser_window *w)` |
-| `freebug_copy_console` | function | `gui/browser_ui.c:20922` | `static void freebug_copy_console(browser_window *w)` |
-| `freebug_destroy` | function | `gui/browser_ui.c:19926` | `static void freebug_destroy(browser_window *w)` |
-| `freebug_ensure_buffer` | function | `gui/browser_ui.c:19482` | `static int freebug_ensure_buffer(freebug_window *fb)` |
-| `freebug_eval` | function | `gui/browser_ui.c:20050` | `static void freebug_eval(browser_window *w)` |
-| `freebug_handle_key` | function | `gui/browser_ui.c:20131` | `static void freebug_handle_key(browser_window *w, xkb_keysym_t sym,                              ...` |
-| `freebug_hide` | function | `gui/browser_ui.c:19848` | `static void freebug_hide(browser_window *w)` |
-| `freebug_is_open` | function | `gui/browser_ui.c:19939` | `static int freebug_is_open(const browser_window *w)` |
-| `freebug_owns_surface` | function | `gui/browser_ui.c:19935` | `static int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)` |
-| `freebug_paint` | function | `gui/browser_ui.c:19623` | `static void freebug_paint(freebug_window *fb)` |
-| `freebug_pane_refresh` | function | `gui/browser_ui.c:19988` | `static void freebug_pane_refresh(browser_window *w)` |
-| `freebug_panes_invalidate` | function | `gui/browser_ui.c:20043` | `static void freebug_panes_invalidate(browser_window *w)` |
-| `freebug_pointer_axis` | function | `gui/browser_ui.c:20235` | `static void freebug_pointer_axis(browser_window *w, wl_fixed_t value)` |
-| `freebug_pointer_button` | function | `gui/browser_ui.c:20184` | `static void freebug_pointer_button(browser_window *w, uint32_t serial,                           ...` |
-| `freebug_pointer_motion` | function | `gui/browser_ui.c:20213` | `static void freebug_pointer_motion(browser_window *w)` |
-| `freebug_redraw` | function | `gui/browser_ui.c:19844` | `static void freebug_redraw(browser_window *w)` |
-| `freebug_redraw_fb` | function | `gui/browser_ui.c:19835` | `static void freebug_redraw_fb(freebug_window *fb)` |
-| `freebug_repl_worker` | function | `gui/browser_ui.c:19946` | `static tab *freebug_repl_worker(browser_window *w)` |
-| `freebug_set_editor` | function | `gui/browser_ui.c:20093` | `static void freebug_set_editor(freebug_window *fb, const char *s)` |
-| `freebug_set_tab` | function | `gui/browser_ui.c:20025` | `static void freebug_set_tab(browser_window *w, int which)` |
-| `freebug_show` | function | `gui/browser_ui.c:19891` | `static void freebug_show(browser_window *w)` |
-| `freebug_toggle` | function | `gui/browser_ui.c:19921` | `static void freebug_toggle(browser_window *w)` |
+| `freebug_complete` | function | `gui/browser_ui.c:20110` | `static void freebug_complete(browser_window *w)` |
+| `freebug_copy_console` | function | `gui/browser_ui.c:20931` | `static void freebug_copy_console(browser_window *w)` |
+| `freebug_destroy` | function | `gui/browser_ui.c:19935` | `static void freebug_destroy(browser_window *w)` |
+| `freebug_ensure_buffer` | function | `gui/browser_ui.c:19491` | `static int freebug_ensure_buffer(freebug_window *fb)` |
+| `freebug_eval` | function | `gui/browser_ui.c:20059` | `static void freebug_eval(browser_window *w)` |
+| `freebug_handle_key` | function | `gui/browser_ui.c:20140` | `static void freebug_handle_key(browser_window *w, xkb_keysym_t sym,                              ...` |
+| `freebug_hide` | function | `gui/browser_ui.c:19857` | `static void freebug_hide(browser_window *w)` |
+| `freebug_is_open` | function | `gui/browser_ui.c:19948` | `static int freebug_is_open(const browser_window *w)` |
+| `freebug_owns_surface` | function | `gui/browser_ui.c:19944` | `static int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)` |
+| `freebug_paint` | function | `gui/browser_ui.c:19632` | `static void freebug_paint(freebug_window *fb)` |
+| `freebug_pane_refresh` | function | `gui/browser_ui.c:19997` | `static void freebug_pane_refresh(browser_window *w)` |
+| `freebug_panes_invalidate` | function | `gui/browser_ui.c:20052` | `static void freebug_panes_invalidate(browser_window *w)` |
+| `freebug_pointer_axis` | function | `gui/browser_ui.c:20244` | `static void freebug_pointer_axis(browser_window *w, wl_fixed_t value)` |
+| `freebug_pointer_button` | function | `gui/browser_ui.c:20193` | `static void freebug_pointer_button(browser_window *w, uint32_t serial,                           ...` |
+| `freebug_pointer_motion` | function | `gui/browser_ui.c:20222` | `static void freebug_pointer_motion(browser_window *w)` |
+| `freebug_redraw` | function | `gui/browser_ui.c:19853` | `static void freebug_redraw(browser_window *w)` |
+| `freebug_redraw_fb` | function | `gui/browser_ui.c:19844` | `static void freebug_redraw_fb(freebug_window *fb)` |
+| `freebug_repl_worker` | function | `gui/browser_ui.c:19955` | `static tab *freebug_repl_worker(browser_window *w)` |
+| `freebug_set_editor` | function | `gui/browser_ui.c:20102` | `static void freebug_set_editor(freebug_window *fb, const char *s)` |
+| `freebug_set_tab` | function | `gui/browser_ui.c:20034` | `static void freebug_set_tab(browser_window *w, int which)` |
+| `freebug_show` | function | `gui/browser_ui.c:19900` | `static void freebug_show(browser_window *w)` |
+| `freebug_toggle` | function | `gui/browser_ui.c:19930` | `static void freebug_toggle(browser_window *w)` |
 | `freebug_window` | type_alias | `gui/browser_ui.c:746` | `typedef struct freebug_window freebug_window;` |
-| `freebug_window` | struct | `gui/browser_ui.c:19444` | `` |
+| `freebug_window` | struct | `gui/browser_ui.c:19453` | `` |
 | `freedom_write_dir` | function | `gui/browser_ui.c:947` | `static int freedom_write_dir(char *out, size_t cap)` |
-| `geom_from_layout` | function | `gui/browser_ui.c:15710` | `static void geom_from_layout(const rd_doc *doc, const rc_layout *L, double left,                 ...` |
-| `go_omnibox` | function | `gui/browser_ui.c:20343` | `static void go_omnibox(browser_window *w)` |
-| `grad_stop` | function | `gui/browser_ui.c:13287` | `static ui_rgb grad_stop(const int *cols, int nst, int k, double *alpha)` |
+| `geom_from_layout` | function | `gui/browser_ui.c:15719` | `static void geom_from_layout(const rd_doc *doc, const rc_layout *L, double left,                 ...` |
+| `go_omnibox` | function | `gui/browser_ui.c:20352` | `static void go_omnibox(browser_window *w)` |
+| `grad_stop` | function | `gui/browser_ui.c:13296` | `static ui_rgb grad_stop(const int *cols, int nst, int k, double *alpha)` |
 | `gui_async_fetch` | function | `gui/browser_ui.c:1932` | `static int gui_async_fetch(void *vctx, const char *method, const char *url,                      ...` |
 | `gui_css_sink` | function | `gui/browser_ui.c:1979` | `static void gui_css_sink(void *vctx, const char *url,                          const char *body, ...` |
-| `gui_frame_top_msg` | function | `gui/browser_ui.c:17937` | `static void gui_frame_top_msg(void *ctx, const char *data, size_t len)` |
-| `gui_is_idle` | function | `gui/browser_ui.c:21938` | `static int gui_is_idle(const browser_window *w)` |
-| `gui_navigate` | function | `gui/browser_ui.c:18089` | `static browser_status gui_navigate(browser_window *w, const char *url)` |
+| `gui_frame_top_msg` | function | `gui/browser_ui.c:17946` | `static void gui_frame_top_msg(void *ctx, const char *data, size_t len)` |
+| `gui_is_idle` | function | `gui/browser_ui.c:21947` | `static int gui_is_idle(const browser_window *w)` |
+| `gui_navigate` | function | `gui/browser_ui.c:18098` | `static browser_status gui_navigate(browser_window *w, const char *url)` |
 | `gui_net_ctx` | struct | `gui/browser_ui.c:1892` | `` |
 | `gui_net_ctx_free` | function | `gui/browser_ui.c:1900` | `static void gui_net_ctx_free(void *p)` |
 | `gui_net_ctx_new` | function | `gui/browser_ui.c:1908` | `static gui_net_ctx *gui_net_ctx_new(browser_window *w)` |
 | `gui_net_ctx_retire` | function | `gui/browser_ui.c:1925` | `static void gui_net_ctx_retire(gui_net_ctx *c)` |
-| `gui_prof_log` | function | `gui/browser_ui.c:16224` | `static void gui_prof_log(const char *what, double ms)` |
-| `gui_prof_now_ms` | function | `gui/browser_ui.c:16219` | `static double gui_prof_now_ms(void)` |
-| `gui_quiesce` | function | `gui/browser_ui.c:18212` | `static void gui_quiesce(browser_window *w)` |
+| `gui_prof_log` | function | `gui/browser_ui.c:16233` | `static void gui_prof_log(const char *what, double ms)` |
+| `gui_prof_now_ms` | function | `gui/browser_ui.c:16228` | `static double gui_prof_now_ms(void)` |
+| `gui_quiesce` | function | `gui/browser_ui.c:18221` | `static void gui_quiesce(browser_window *w)` |
 | `gui_sub_perform` | function | `gui/browser_ui.c:1846` | `static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...` |
 | `gui_sub_prep` | struct | `gui/browser_ui.c:1798` | `` |
 | `gui_sub_prepare` | function | `gui/browser_ui.c:1805` | `static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,     ...` |
 | `gui_subresource_fetch` | function | `gui/browser_ui.c:1875` | `static int gui_subresource_fetch(void *vctx, const char *method, const char *url,                ...` |
-| `gui_timing_step` | function | `gui/browser_ui.c:21949` | `static int gui_timing_step(browser_window *w, uint64_t now)` |
+| `gui_timing_step` | function | `gui/browser_ui.c:21958` | `static int gui_timing_step(browser_window *w, uint64_t now)` |
 | `gui_viewport_w` | function | `gui/browser_ui.c:2838` | `static int gui_viewport_w(const browser_window *w)` |
 | `gutter` | function | `gui/browser_ui.c:767` | `* gutter (content_margin) is intentionally left unzoomed, like a browser's text  * zoom. The PDF ...` |
 | `h` | type_alias | `gui/browser_ui.c:3918` | `typedef struct rc_box { double x, top, w, h;` |
-| `handle_key_press` | function | `gui/browser_ui.c:21365` | `static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *utf8,              ...` |
-| `have` | function | `gui/browser_ui.c:10882` | `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...` |
-| `hb_is_allowlisted` | function | `gui/browser_ui.c:2111` | `&& hb_is_allowlisted(w->hosts, ihost);` |
-| `history_step` | function | `gui/browser_ui.c:18032` | `static void history_step(browser_window *w, int steps)` |
 
 Next: [SYMBOLS_p2.md](SYMBOLS_p2.md)

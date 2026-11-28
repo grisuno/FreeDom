@@ -90,6 +90,7 @@ static size_t f_display(const ccm_input *in, char *out, size_t cap) {
     case CSS_DISP_TABLE_CELL:      return put(out, cap, "table-cell");
     case CSS_DISP_TABLE_CAPTION:   return put(out, cap, "table-caption");
     case CSS_DISP_TABLE_COLUMN:    return put(out, cap, "table-column");
+    case CSS_DISP_CONTENTS:        return put(out, cap, "contents");
     default:                       return put(out, cap, ua_display(in->tag));
     }
 }

@@ -1,6 +1,6 @@
 # `src/css_import.c`
 
-> Source: [src/css_import.c:1](../../src/css_import.c#L1) | language `c` | coverage 80.0% | [API index](../index.md)
+> Source: [src/css_import.c:1](../../src/css_import.c#L1) | language `c` | coverage 83.3% | [API index](../index.md)
 
 css_import -- @import prelude reader (spec/css_import.md).
 
@@ -8,7 +8,7 @@ Pure: no I/O, no allocation, no global state. Every read is bounded by len.
 
 ## Contents
 
-- **Functions:** [`ci_scan`](#ci_scan), [`ci_wrap`](#ci_wrap), [`ci_balanced`](#ci_balanced), [`ci_rebase_urls`](#ci_rebase_urls)
+- **Functions:** [`ci_scan`](#ci_scan), [`ci_wrap`](#ci_wrap), [`ci_link_media`](#ci_link_media), [`ci_balanced`](#ci_balanced), [`ci_rebase_urls`](#ci_rebase_urls)
 
 ## Call Graph
 
@@ -86,11 +86,40 @@ No condition => both empty. Returns 0, or -1 when an argument is NULL or a buffe
 
 ---
 
+<a id="ci_link_media"></a>
+
+### `ci_link_media`
+
+`function` | [src/css_import.c:220](../../src/css_import.c#L220)
+
+```c
+int ci_link_media(const char *m, size_t len, char *out, size_t cap)
+```
+
+Classifies a <link media> attribute m[0,len) and, for CI_LM_WRAP, copies the whitespace-trimmed list into out (NUL-terminated).
+
+Any brace, semicolon, backslash, quote, comment opener/closer, '@', NUL or control byte, or a list that does not fit out / CI_COND_MAX, is CI_LM_SKIP. out is "" on every other verdict. NULL out or cap 0 => CI_LM_SKIP.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `m` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`ci_link_media`](#ci_link_media) (include/css_import.h:53).
+
+---
+
 <a id="ci_balanced"></a>
 
 ### `ci_balanced`
 
-`function` | [src/css_import.c:220](../../src/css_import.c#L220)
+`function` | [src/css_import.c:245](../../src/css_import.c#L245)
 
 ```c
 int ci_balanced(const char *css, size_t len)
@@ -109,7 +138,7 @@ NULL => 0 (empty text => 1).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`ci_balanced`](#ci_balanced) (include/css_import.h:45).
+> **Inherited:** Documentation from [`ci_balanced`](#ci_balanced) (include/css_import.h:57).
 
 ---
 
@@ -117,7 +146,7 @@ NULL => 0 (empty text => 1).
 
 ### `ci_rebase_urls`
 
-`function` | [src/css_import.c:303](../../src/css_import.c#L303)
+`function` | [src/css_import.c:328](../../src/css_import.c#L328)
 
 ```c
 int ci_rebase_urls(const char *css, size_t len, const char *base, ci_resolve_fn resolve, void *rctx, ci_emit_fn emit, void *ectx)

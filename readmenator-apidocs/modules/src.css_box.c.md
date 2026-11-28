@@ -81,7 +81,7 @@ flowchart LR
 
 ### `calc_val`
 
-`struct` | [src/css_box.c:736](../../src/css_box.c#L736)
+`struct` | [src/css_box.c:773](../../src/css_box.c#L773)
 
 ```c
 typedef struct calc_val { double px; double em; double pct; int is_length; int bare0; } calc_val;
@@ -101,7 +101,7 @@ Under +/- it may stand for a length (lenient, like every engine's legacy path); 
 
 #### `calc_val.px`
 
-`type_alias` | [src/css_box.c:736](../../src/css_box.c#L736)
+`type_alias` | [src/css_box.c:773](../../src/css_box.c#L773)
 
 ```c
 typedef struct calc_val { double px;
@@ -117,7 +117,7 @@ Under +/- it may stand for a length (lenient, like every engine's legacy path); 
 
 ### `calc_parser`
 
-`struct` `const` | [src/css_box.c:737](../../src/css_box.c#L737)
+`struct` `const` | [src/css_box.c:774](../../src/css_box.c#L774)
 
 ```c
 typedef struct calc_parser { const char *s; size_t n, i; } calc_parser;
@@ -343,7 +343,7 @@ int cb_interp_display(const char *v)
 
 ### `cb_interp_gap`
 
-`function` | [src/css_box.c:313](../../src/css_box.c#L313)
+`function` | [src/css_box.c:315](../../src/css_box.c#L315)
 
 ```c
 int cb_interp_gap(const char *v)
@@ -369,7 +369,7 @@ Reuses interp_len (px / em / rem / bare 0 / calc() / math functions), so a `gap:
 
 ### `cb_interp_justify`
 
-`function` | [src/css_box.c:320](../../src/css_box.c#L320)
+`function` | [src/css_box.c:322](../../src/css_box.c#L322)
 
 ```c
 int cb_interp_justify(const char *v)
@@ -391,7 +391,7 @@ int cb_interp_justify(const char *v)
 
 ### `repeat`
 
-`function` | [src/css_box.c:341](../../src/css_box.c#L341)
+`function` | [src/css_box.c:343](../../src/css_box.c#L343)
 
 ```c
 * repeat(<positive-integer>, <track-list>) into (count * tracks-in-pattern). * repeat(auto-fill|...) / repeat(auto-fit|...) need an available width this pure * parser does not have, so they fail the W
@@ -412,7 +412,7 @@ int cb_interp_justify(const char *v)
 
 ### `cb_expand_grid_template_cols`
 
-`function` | [src/css_box.c:623](../../src/css_box.c#L623)
+`function` | [src/css_box.c:657](../../src/css_box.c#L657)
 
 ```c
 int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap)
@@ -438,7 +438,7 @@ grid-template-columns: track count PLUS the first CSS_GRID_TRACKS_MAX track size
 
 ### `cb_expand_grid_template_rows`
 
-`function` | [src/css_box.c:646](../../src/css_box.c#L646)
+`function` | [src/css_box.c:683](../../src/css_box.c#L683)
 
 ```c
 int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
@@ -462,7 +462,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
 
 ### `accepts`
 
-`function` | [src/css_box.c:706](../../src/css_box.c#L706)
+`function` | [src/css_box.c:743](../../src/css_box.c#L743)
 
 ```c
 * itself accepts (no %: this engine has no containing block to resolve it * against, so calc() cannot reach further than interp_len already can). Bounded: * the whole expression already lives inside o
@@ -483,7 +483,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
 
 ### `min`
 
-`function` | [src/css_box.c:807](../../src/css_box.c#L807)
+`function` | [src/css_box.c:844](../../src/css_box.c#L844)
 
 ```c
 * without the basis: min(50%, 600px) would compare a px half of 0 against 600 * and pick 0, i.e. collapse the element to zero width. Dropping the declaration * leaves the element at its content size,
@@ -504,7 +504,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
 
 ### `cb_math_length_px`
 
-`function` | [src/css_box.c:1033](../../src/css_box.c#L1033)
+`function` | [src/css_box.c:1070](../../src/css_box.c#L1070)
 
 ```c
 int cb_math_length_px(const char *v, double *px)
@@ -525,7 +525,7 @@ int cb_math_length_px(const char *v, double *px)
 
 ### `cb_interp_len`
 
-`function` | [src/css_box.c:1042](../../src/css_box.c#L1042)
+`function` | [src/css_box.c:1079](../../src/css_box.c#L1079)
 
 ```c
 int cb_interp_len(const char *v, int allow_auto, int *out)
@@ -551,7 +551,7 @@ int cb_interp_len(const char *v, int allow_auto, int *out)
 
 ### `cb_value_em_milli`
 
-`function` | [src/css_box.c:1121](../../src/css_box.c#L1121)
+`function` | [src/css_box.c:1158](../../src/css_box.c#L1158)
 
 ```c
 int cb_value_em_milli(const char *v)
@@ -584,7 +584,7 @@ its own sum via calc_eval; a bare token answers through cl_resolve_lp.
 
 ### `cb_clip_inset`
 
-`function` | [src/css_box.c:1141](../../src/css_box.c#L1141)
+`function` | [src/css_box.c:1178](../../src/css_box.c#L1178)
 
 ```c
 int cb_clip_inset(const char *val, int px[4], int pm[4])
@@ -608,7 +608,7 @@ int cb_clip_inset(const char *val, int px[4], int pm[4])
 
 ### `cb_interp_lp`
 
-`function` | [src/css_box.c:1175](../../src/css_box.c#L1175)
+`function` | [src/css_box.c:1212](../../src/css_box.c#L1212)
 
 ```c
 int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm)
@@ -636,7 +636,7 @@ int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int 
 
 ### `term`
 
-`function` | [src/css_box.c:1182](../../src/css_box.c#L1182)
+`function` | [src/css_box.c:1219](../../src/css_box.c#L1219)
 
 ```c
 * the same expression and failed closed on the percentage term (its property * may not accept one);
@@ -656,7 +656,7 @@ int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int 
 
 ### `interp_len`
 
-`function` | [src/css_box.c:1351](../../src/css_box.c#L1351)
+`function` | [src/css_box.c:1388](../../src/css_box.c#L1388)
 
 ```c
 * this file that might hand a token to interp_len (transitively: margin/padding/ * inset, flex-basis, border/outline width, text-shadow/box-shadow offsets) uses * this helper, so calc() works uniformly instead of only in single-value * properties. Returns 0 (tok untouched) when there is nothing left to read. */ int cb_next_ws_token(const char **p, char *tok, size_t cap)
@@ -683,7 +683,7 @@ int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int 
 
 ### `cb_expand_box2`
 
-`function` | [src/css_box.c:1422](../../src/css_box.c#L1422)
+`function` | [src/css_box.c:1459](../../src/css_box.c#L1459)
 
 ```c
 int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int cap)
@@ -717,7 +717,7 @@ Fail closed on zero, more than two, or any uninterpretable token.
 
 ### `CSS_CALC_MAX_DEPTH`
 
-`macro` | [src/css_box.c:714](../../src/css_box.c#L714)
+`macro` | [src/css_box.c:751](../../src/css_box.c#L751)
 
 ```c
 #define CSS_CALC_MAX_DEPTH
@@ -742,7 +742,7 @@ bare-number side; / requires a bare-number, non-zero divisor. A bare-number
 
 ### `CSS_MATHFN_MAX_ARGS`
 
-`macro` | [src/css_box.c:718](../../src/css_box.c#L718)
+`macro` | [src/css_box.c:755](../../src/css_box.c#L755)
 
 ```c
 #define CSS_MATHFN_MAX_ARGS
@@ -758,7 +758,7 @@ More fail the declaration (anti-DoS; the whole value already fits one CSS_TOK_MA
 
 ### `AUTO_REJECT`
 
-`macro` | [src/css_box.c:1248](../../src/css_box.c#L1248)
+`macro` | [src/css_box.c:1285](../../src/css_box.c#L1285)
 
 ```c
 #define AUTO_REJECT
@@ -781,7 +781,7 @@ before) left the 200px in place. 90 declarations in the measured corpus.
 
 ### `AUTO_VALUE`
 
-`macro` | [src/css_box.c:1249](../../src/css_box.c#L1249)
+`macro` | [src/css_box.c:1286](../../src/css_box.c#L1286)
 
 ```c
 #define AUTO_VALUE
@@ -795,7 +795,7 @@ before) left the 200px in place. 90 declarations in the measured corpus.
 
 ### `AUTO_RESET`
 
-`macro` | [src/css_box.c:1250](../../src/css_box.c#L1250)
+`macro` | [src/css_box.c:1287](../../src/css_box.c#L1287)
 
 ```c
 #define AUTO_RESET
@@ -809,7 +809,7 @@ before) left the 200px in place. 90 declarations in the measured corpus.
 
 ### `AUTO_RESET_NONE`
 
-`macro` | [src/css_box.c:1254](../../src/css_box.c#L1254)
+`macro` | [src/css_box.c:1291](../../src/css_box.c#L1291)
 
 ```c
 #define AUTO_RESET_NONE

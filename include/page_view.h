@@ -818,6 +818,7 @@ typedef struct pv_cont_def {
     int row_h[PV_GRID_TRACKS];  /* grid-template-rows sizes (encoded like col_w) */
     int direction;      /* css_flex_direction */
     int col_w[PV_GRID_TRACKS];  /* grid track sizes (0 auto / >0 px / <0 fr x100) */
+    int col_min[PV_GRID_TRACKS]; /* minmax() minimums: 0 none, N>0 = N-1 px (grid_minmax.md) */
     int wrap;           /* css_flex_wrap */
     int row_gap;        /* px, or -1 (unset -> falls back to gap) */
     int align_items;    /* css_align_kw */
