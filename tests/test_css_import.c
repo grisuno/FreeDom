@@ -130,6 +130,39 @@ static void test_cap_and_null(void **state) {
     assert_int_equal(ci_wrap(NULL, o, sizeof o, c, sizeof c), -1);
 }
 
+/* A stray top-level '}' is an author error the parser recovers from (CSS Syntax 5.4.3: it
+ * joins the NEXT rule's prelude, so that one rule is dropped); it must not cost the whole
+ * sheet. slashdot.org's classic.ssl.css has two, and since <link media> is wrapped it was
+ * discarded entire: the front page lost its main stylesheet. Repair turns each stray into a
+ * prelude-poisoning '!' and reports the closers an unterminated block needs at EOF. */
+/* A media list written over several lines (w3.org: one query per line) is ordinary white
+ * space in CSS; it travels as spaces, never as a reason to drop the sheet. */
+static void test_link_media_multiline(void **state) {
+    (void)state;
+    char out[128];
+    static const char M[] = "\n  only print,\n\tonly all and (pointer: fine)\r\n";
+    assert_int_equal(ci_link_media(M, sizeof M - 1, out, sizeof out), CI_LM_WRAP);
+    assert_string_equal(out, "only print,  only all and (pointer: fine)");
+    assert_int_equal(ci_link_media("a\x01b", 3, out, sizeof out), CI_LM_SKIP);
+}
+
+static void test_repair_braces(void **state) {
+    (void)state;
+    char a[] = "x{a:b}\ny,\nz:w;\n}\n#e{c:d}}";
+    size_t miss = 9;
+    assert_int_equal(ci_repair_braces(a, strlen(a), &miss), 0);
+    assert_int_equal(miss, 0);
+    assert_int_equal(ci_balanced(a, strlen(a)), 1);
+    assert_string_equal(a, "x{a:b}\ny,\nz:w;\n!\n#e{c:d}!");
+    char b[] = "a{content:\"}\"} @media q{p{c:d}";      /* string brace kept; one open */
+    assert_int_equal(ci_repair_braces(b, strlen(b), &miss), 0);
+    assert_int_equal(miss, 1);
+    assert_string_equal(b, "a{content:\"}\"} @media q{p{c:d}");
+    char c[] = "a{} /* } open";
+    assert_int_equal(ci_repair_braces(c, strlen(c), &miss), -1);   /* comment never ends */
+    assert_int_equal(ci_repair_braces(NULL, 0, &miss), -1);
+}
+
 static void test_balanced(void **state) {
     (void)state;
     assert_int_equal(ci_balanced("", 0), 1);
@@ -197,7 +230,7 @@ static void test_link_media(void **state) {
     assert_string_equal(o, "(min-width: 60em)");
     assert_int_equal(ci_link_media("print", 5, o, sizeof o), CI_LM_WRAP);
     static const char *bad[] = { "all{} *{color:red}", "screen;", "a}", "x\\7b",
-                                 "\"s\"", "'s'", "/*x*/screen", "@media", "a\tb" };
+                                 "\"s\"", "'s'", "/*x*/screen", "@media", "a\x01b" };
     for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) {
         assert_int_equal(ci_link_media(bad[i], strlen(bad[i]), o, sizeof o), CI_LM_SKIP);
         assert_string_equal(o, "");
@@ -257,6 +290,8 @@ int main(void) {
         cmocka_unit_test(test_rebase_relative),
         cmocka_unit_test(test_rebase_left_alone),
         cmocka_unit_test(test_rebase_args),
+        cmocka_unit_test(test_repair_braces),
+        cmocka_unit_test(test_link_media_multiline),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

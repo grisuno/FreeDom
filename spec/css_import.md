@@ -125,3 +125,18 @@ texto de la hoja en `@media <lista> {…}` y el parser aplica el gate de siempre
 ## Fuera de alcance
 
 - Hojas importadas en hosts sin `caps.css`: no se descargan, como cualquier hoja externa.
+
+## Reparación de llaves y listas `media` multilínea (tanda 108b)
+
+- **Un `}` suelto en el nivel superior es un error del autor que el parser recupera** (CSS Syntax
+  §5.4: se une al preludio de la regla SIGUIENTE, que se descarta). `ci_repair_braces` lo
+  convierte en `!` (byte de preludio inválido: misma regla perdida, ningún envoltorio cerrado
+  antes de tiempo) y devuelve los cierres que un bloque abierto necesita al final del texto.
+  Solo un comentario o una cadena sin terminar siguen descartando la hoja. Dado el
+  `classic.ssl.css` de slashdot.org (dos `}` sueltos), cuando se envuelve en su `@media`,
+  entonces se aplica entero salvo las dos reglas que Firefox también descarta.
+- **Tab, salto de línea, CR y form feed son blanco CSS en una lista `media`**: viajan como
+  espacios (w3.org escribe una consulta por línea). Un byte de control distinto sigue siendo
+  `CI_LM_SKIP`.
+- `make css-sweep` carga en vivo cada sitio de `allow.conf` y lista toda hoja/`@import`
+  descartado: el corpus de paridad inlinea las hojas y nunca ejercita este camino.

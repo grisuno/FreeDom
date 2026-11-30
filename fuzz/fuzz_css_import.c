@@ -52,6 +52,30 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     size_t n = ci_scan((const char *)data, size, ims, CI_MAX_PER_SHEET);
     if (n > CI_MAX_PER_SHEET) abort();
     (void)ci_balanced((const char *)data, size);
+    /* Repair oracle: a repaired text plus its missing closers is balanced, the repair
+     * only ever turns '}' into '!', and it fails exactly when ci_balanced would fail on an
+     * unterminated comment or string. */
+    {
+        char *rp = (char *)malloc(size + 1);
+        if (rp != NULL) {
+            memcpy(rp, data, size);
+            size_t miss = 0;
+            if (ci_repair_braces(rp, size, &miss) == 0) {
+                for (size_t k = 0; k < size; ++k)
+                    if (rp[k] != (char)data[k] && !(data[k] == '}' && rp[k] == '!')) abort();
+                char *full = (char *)malloc(size + miss + 1);
+                if (full != NULL) {
+                    memcpy(full, rp, size);
+                    memset(full + size, '}', miss);
+                    if (!ci_balanced(full, size + miss)) abort();
+                    free(full);
+                }
+            } else if (ci_balanced((const char *)data, size)) {
+                abort();
+            }
+            free(rp);
+        }
+    }
     for (size_t i = 0; i < n; ++i) {
         if (memchr(ims[i].url, '\0', sizeof ims[i].url) == NULL) abort();
         if (ims[i].url[0] == '\0') abort();

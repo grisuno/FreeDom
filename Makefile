@@ -130,7 +130,7 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
                $(BUILD_DIR)/test_mask_cache $(BUILD_DIR)/test_exact_key \
                $(BUILD_DIR)/test_find_text $(BUILD_DIR)/test_anchor $(BUILD_DIR)/test_scroll_req $(BUILD_DIR)/test_video_pick $(BUILD_DIR)/test_video_controls
 
-.PHONY: fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
+.PHONY: css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
         deps run deb docker view clean \
         parity parity-update layout-diff layout-update geom bench wpt wpt-update drops drops-update
 
@@ -1549,6 +1549,18 @@ GSCROLL_PAGES ?= site-github site-eswikipedia wikipedia hackernews huggingface j
 gscroll: $(BUILD_DIR)/freedom
 	@python3 tools/guiscroll.py --notches $(if $(NOTCHES),$(NOTCHES),20) \
 	  $(addprefix $(PARITY_DIR)/pages/,$(addsuffix .html,$(if $(PAGES),$(PAGES),$(GSCROLL_PAGES))))
+
+# make css-sweep [SITES="a.org b.com"]: loads every trusted site LIVE (config/allow.conf, or
+# SITES) exactly as the window would (--as-gui) and lists each stylesheet/@import the engine
+# DROPPED, with its reason. The offline corpus inlines every sheet, so it can never see a
+# <link> lost on the way in (tanda 107 dropped slashdot.org's and w3.org's main CSS unseen).
+# Any line it prints is a page rendering without part of its CSS.
+css-sweep: $(BUILD_DIR)/freedom
+	@sites='$(SITES)'; [ -n "$$sites" ] || sites=$$(grep -vE '^#|^$$|onion|i2p|localhost|example|^[0-9]' config/allow.conf); \
+	 for s in $$sites; do \
+	   timeout 60 ./$(BUILD_DIR)/freedom --as-gui --dump-console "https://$$s/" 2>&1 \
+	     | grep -iE '(stylesheet|@import).*dropped' | sed "s|^|$$s: |" & \
+	 done; wait; echo "css-sweep: done"
 
 # make ghover [PAGES="a b"] [NOTCHES=n]: what moving the pointer over the page costs in the real
 # window (same harness as gscroll; column 5 = median "hover" hit-test ms per pointer move).

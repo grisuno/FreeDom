@@ -56,6 +56,14 @@ int ci_link_media(const char *m, size_t len, char *out, size_t cap);
  * them never go negative and end at zero; else 0. NULL => 0 (empty text => 1). */
 int ci_balanced(const char *css, size_t len);
 
+/* Recovers css[0,len) in place the way CSS Syntax 5.4 does, so it can be wrapped: every '}'
+ * outside comments and strings that would take the depth below zero (a stray closer, which
+ * the parser folds into the NEXT rule's prelude, dropping that one rule) becomes '!' (an
+ * invalid prelude byte: same rule dropped, no wrapper closed early), and *missing receives
+ * the closers an unterminated block needs at EOF (the parser auto-closes them). Returns 0,
+ * or -1 on NULL css/missing or an unterminated comment or string (then nothing is safe). */
+int ci_repair_braces(char *css, size_t len, size_t *missing);
+
 /* Resolver of a relative reference against a base URL: 0 and a NUL-terminated out,
  * or -1 (the reference is then left as written). */
 typedef int (*ci_resolve_fn)(void *ctx, const char *base, const char *ref,

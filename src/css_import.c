@@ -229,6 +229,9 @@ int ci_link_media(const char *m, size_t len, char *out, size_t cap) {
     if (n == 0) return CI_LM_ALL;
     for (size_t i = a; i < b; ++i) {
         unsigned char c = (unsigned char)m[i];
+        /* Tab, newline, CR and form feed are CSS white space (a list written one query
+         * per line); they are copied as spaces below. */
+        if (c == '\t' || c == '\n' || c == '\r' || c == '\f') continue;
         if (c < 0x20 || c == 0x7f || c == '{' || c == '}' || c == ';' || c == '\\' ||
             c == '"' || c == '\'' || c == '@') return CI_LM_SKIP;
         if (c == '/' && i + 1 < b && m[i + 1] == '*') return CI_LM_SKIP;
@@ -237,7 +240,10 @@ int ci_link_media(const char *m, size_t len, char *out, size_t cap) {
     if (n >= cap || n >= CI_COND_MAX) return CI_LM_SKIP;
     if (n == 3 && (m[a] | 0x20) == 'a' && (m[a + 1] | 0x20) == 'l' && (m[a + 2] | 0x20) == 'l')
         return CI_LM_ALL;
-    memcpy(out, m + a, n);
+    for (size_t i = 0; i < n; ++i) {
+        char c = m[a + i];
+        out[i] = (c == '\t' || c == '\n' || c == '\r' || c == '\f') ? ' ' : c;
+    }
     out[n] = '\0';
     return CI_LM_WRAP;
 }
@@ -263,6 +269,31 @@ int ci_balanced(const char *css, size_t len) {
         }
     }
     return depth == 0;
+}
+
+int ci_repair_braces(char *css, size_t len, size_t *missing) {
+    if (css == NULL || missing == NULL) return -1;
+    size_t depth = 0;
+    for (size_t i = 0; i < len; ++i) {
+        char c = css[i];
+        if (c == '/' && i + 1 < len && css[i + 1] == '*') {
+            size_t j = i + 2;
+            while (j + 1 < len && !(css[j] == '*' && css[j + 1] == '/')) ++j;
+            if (j + 1 >= len) return -1;
+            i = j + 1;
+        } else if (c == '"' || c == '\'') {
+            size_t j = skip_string(css, i, len);
+            if (j == (size_t)-1) return -1;
+            i = j - 1;
+        } else if (c == '{') {
+            ++depth;
+        } else if (c == '}') {
+            if (depth == 0) css[i] = '!';
+            else --depth;
+        }
+    }
+    *missing = depth;
+    return 0;
 }
 
 static int is_ident_ch(char c) {

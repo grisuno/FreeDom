@@ -1615,11 +1615,19 @@ static char *child_get_sheet(child_state *cs, const char *kind, const char *url,
 
 /* Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper.
  * A stray '}' or an open comment would close the wrapper early and leak rules
- * past their gate, so an unbalanced text fails. Returns 0, or -1 (t untouched). */
+ * past their gate: strays are repaired first, an unterminated comment or string fails.
+ * Returns 0, or -1. */
 static int css_text_wrap(css_text *t, const ci_import *cond) {
     char open[3 * CI_COND_MAX + 64], close[8];
     if (ci_wrap(cond, open, sizeof open, close, sizeof close) != 0) return -1;
     if (open[0] == '\0') return 0;
+    /* An author's stray '}' or unclosed block is repaired the way the parser recovers
+     * (ci_repair_braces), never allowed to close the wrapper; only an unterminated
+     * comment or string still drops the sheet. */
+    size_t missing = 0;
+    if (t->p != NULL && ci_repair_braces(t->p, t->n, &missing) != 0) return -1;
+    for (; missing > 0; --missing)
+        if (css_text_put(t, "}", 1) != 0) return -1;
     if (!ci_balanced(t->p != NULL ? t->p : "", t->n)) return -1;
     css_text w = { NULL, 0, 0 };
     if (css_text_put(&w, open, strlen(open)) != 0 || css_text_put(&w, t->p, t->n) != 0
