@@ -210,7 +210,7 @@
         "tools/prune.py",
         "tools/snapshot.py"
       ],
-      "mentions": 785,
+      "mentions": 796,
       "confidence": "EXTRACTED"
     },
     {
@@ -419,7 +419,7 @@
         "tests/test_wl_guard.c",
         "tools/gen_psl.c"
       ],
-      "mentions": 1385,
+      "mentions": 1386,
       "confidence": "EXTRACTED"
     },
     {
@@ -597,7 +597,7 @@
         "tools/mutate.py",
         "tools/snapshot_age.py"
       ],
-      "mentions": 837,
+      "mentions": 842,
       "confidence": "EXTRACTED"
     },
     {
@@ -765,7 +765,7 @@
         "tools/guitime.py",
         "tools/snapshot.py"
       ],
-      "mentions": 377,
+      "mentions": 384,
       "confidence": "EXTRACTED"
     },
     {
@@ -932,7 +932,7 @@
         "tools/pngdiff.c",
         "tools/prune.py"
       ],
-      "mentions": 845,
+      "mentions": 848,
       "confidence": "EXTRACTED"
     },
     {
@@ -1265,7 +1265,7 @@
         "tools/pngprof.py",
         "tools/prune.py"
       ],
-      "mentions": 747,
+      "mentions": 754,
       "confidence": "EXTRACTED"
     },
     {
@@ -1429,7 +1429,7 @@
         "tools/snapshot.py",
         "tools/snapshot_age.py"
       ],
-      "mentions": 595,
+      "mentions": 605,
       "confidence": "EXTRACTED"
     },
     {
@@ -1589,7 +1589,7 @@
         "tools/gen_psl.c",
         "tools/pngdiff.c"
       ],
-      "mentions": 834,
+      "mentions": 842,
       "confidence": "EXTRACTED"
     },
     {
@@ -2036,7 +2036,7 @@
         "tests/test_ws_hub.c",
         "tools/gen_psl.c"
       ],
-      "mentions": 722,
+      "mentions": 724,
       "confidence": "EXTRACTED"
     },
     {
@@ -2178,7 +2178,7 @@
         "tests/test_ws_hub.c",
         "tools/gen_psl.c"
       ],
-      "mentions": 735,
+      "mentions": 734,
       "confidence": "EXTRACTED"
     },
     {
@@ -2320,7 +2320,7 @@
         "tools/guitime.py",
         "tools/pngdiff.c"
       ],
-      "mentions": 366,
+      "mentions": 370,
       "confidence": "EXTRACTED"
     },
     {
@@ -2385,6 +2385,7 @@
         "src/css_import.c",
         "src/css_index.c",
         "src/css_nest.c",
+        "src/css_select.c",
         "src/css_vars.c",
         "src/disk_store.c",
         "src/dom.c",
@@ -2460,7 +2461,7 @@
         "tests/test_webfont_load.c",
         "tests/test_ws_hub.c"
       ],
-      "mentions": 554,
+      "mentions": 556,
       "confidence": "EXTRACTED"
     },
     {
@@ -2599,7 +2600,7 @@
         "tools/pngdiff.c",
         "tools/prune.py"
       ],
-      "mentions": 758,
+      "mentions": 767,
       "confidence": "EXTRACTED"
     },
     {
@@ -2736,7 +2737,7 @@
         "tools/mutate.py",
         "tools/pngprof.py"
       ],
-      "mentions": 404,
+      "mentions": 407,
       "confidence": "EXTRACTED"
     },
     {
@@ -2893,6 +2894,7 @@
         "include/css_import.h",
         "include/css_length.h",
         "include/css_nest.h",
+        "include/css_select.h",
         "include/css_text.h",
         "include/css_vars.h",
         "include/data_url.h",
@@ -2936,6 +2938,7 @@
         "src/css_chain.c",
         "src/css_computed.c",
         "src/css_counter.c",
+        "src/css_select.c",
         "src/css_text.c",
         "src/css_values.c",
         "src/css_vars.c",
@@ -2994,7 +2997,7 @@
         "tools/ffq.py",
         "tools/snapshot.py"
       ],
-      "mentions": 849,
+      "mentions": 863,
       "confidence": "EXTRACTED"
     },
     {
@@ -3121,7 +3124,7 @@
         "tools/pngprof.py",
         "tools/prune.py"
       ],
-      "mentions": 453,
+      "mentions": 456,
       "confidence": "EXTRACTED"
     },
     {
@@ -3246,7 +3249,7 @@
         "tools/prune.py",
         "tools/snapshot.py"
       ],
-      "mentions": 393,
+      "mentions": 396,
       "confidence": "EXTRACTED"
     },
     {
@@ -3371,6 +3374,125 @@
       "confidence": "EXTRACTED"
     },
     {
+      "name": "void",
+      "files": [
+        "gui/browser_ui.c",
+        "gui/browser_ui_internal.h",
+        "gui/bui_chrome.c",
+        "gui/ui_render.c",
+        "include/anti_fp.h",
+        "include/browser.h",
+        "include/cached_fetch.h",
+        "include/css_atrule.h",
+        "include/css_index.h",
+        "include/css_select.h",
+        "include/css_vars.h",
+        "include/dom.h",
+        "include/exact_key.h",
+        "include/fb_cmdline.h",
+        "include/fb_panes.h",
+        "include/frame_broker.h",
+        "include/freebug.h",
+        "include/host_conf.h",
+        "include/hostblock.h",
+        "include/html_parse.h",
+        "include/http_cache.h",
+        "include/identity.h",
+        "include/image_decode.h",
+        "include/import_map.h",
+        "include/js_geom.h",
+        "include/js_sandbox.h",
+        "include/mask_cache.h",
+        "include/os_sandbox.h",
+        "include/page_view.h",
+        "include/perf_trace.h",
+        "include/pq_seal.h",
+        "include/prefs.h",
+        "include/pres_hints.h",
+        "include/render_doc.h",
+        "include/secure_fetch.h",
+        "include/sheet_cache.h",
+        "include/shm_slots.h",
+        "include/subreq_batch.h",
+        "include/tab.h",
+        "include/text_shape.h",
+        "include/textfield.h",
+        "include/ui.h",
+        "include/web_storage.h",
+        "include/ws_hub.h",
+        "include/zoom.h",
+        "src/browser.c",
+        "src/cached_fetch.c",
+        "src/css.c",
+        "src/css_box.c",
+        "src/css_color.c",
+        "src/css_mq.c",
+        "src/css_nest.c",
+        "src/css_select.c",
+        "src/flex_layout.c",
+        "src/frame_host.c",
+        "src/freedom.c",
+        "src/host_conf.c",
+        "src/hostedit.c",
+        "src/http_cache.c",
+        "src/image_decode.c",
+        "src/import_map.c",
+        "src/js_dom.c",
+        "src/js_sandbox.c",
+        "src/js_trusted.c",
+        "src/link_nav.c",
+        "src/media_decoder.c",
+        "src/page_view.c",
+        "src/prefs.c",
+        "src/secure_fetch.c",
+        "src/svg_render.c",
+        "src/tab.c",
+        "src/table_layout.c",
+        "src/text_shape.c",
+        "src/tls_impersonate.c",
+        "src/web_storage.c",
+        "src/ws_hub.c",
+        "tests/test_block_flow.c",
+        "tests/test_box_style.c",
+        "tests/test_css.c",
+        "tests/test_css_color.c",
+        "tests/test_css_counter.c",
+        "tests/test_css_drops.c",
+        "tests/test_css_length.c",
+        "tests/test_css_nest.c",
+        "tests/test_dom_debug.c",
+        "tests/test_fb_panes.c",
+        "tests/test_flex_layout.c",
+        "tests/test_freedom.c",
+        "tests/test_hls.c",
+        "tests/test_html_parse.c",
+        "tests/test_js_dom.c",
+        "tests/test_js_env.c",
+        "tests/test_js_geom.c",
+        "tests/test_js_native.c",
+        "tests/test_media_decoder.c",
+        "tests/test_net_guard.c",
+        "tests/test_net_realm.c",
+        "tests/test_os_sandbox.c",
+        "tests/test_page_view.c",
+        "tests/test_pq_seal.c",
+        "tests/test_prefetch.c",
+        "tests/test_render_doc.c",
+        "tests/test_renderer.c",
+        "tests/test_request_policy.c",
+        "tests/test_svg_render.c",
+        "tests/test_tab.c",
+        "tests/test_table_layout.c",
+        "tests/test_text_shape.c",
+        "tests/test_url.c",
+        "tests/test_webcaps.c",
+        "tests/test_ws_hub.c",
+        "tools/gen_psl.c"
+      ],
+      "mentions": 722,
+      "confidence": "EXTRACTED"
+    },
+    {
       "name": "static",
       "files": [
         "gui/browser_ui.c",
@@ -3490,124 +3612,6 @@
       "confidence": "EXTRACTED"
     },
     {
-      "name": "void",
-      "files": [
-        "gui/browser_ui.c",
-        "gui/browser_ui_internal.h",
-        "gui/bui_chrome.c",
-        "gui/ui_render.c",
-        "include/anti_fp.h",
-        "include/browser.h",
-        "include/cached_fetch.h",
-        "include/css_atrule.h",
-        "include/css_index.h",
-        "include/css_select.h",
-        "include/css_vars.h",
-        "include/dom.h",
-        "include/exact_key.h",
-        "include/fb_cmdline.h",
-        "include/fb_panes.h",
-        "include/frame_broker.h",
-        "include/freebug.h",
-        "include/host_conf.h",
-        "include/hostblock.h",
-        "include/html_parse.h",
-        "include/http_cache.h",
-        "include/identity.h",
-        "include/image_decode.h",
-        "include/import_map.h",
-        "include/js_geom.h",
-        "include/js_sandbox.h",
-        "include/mask_cache.h",
-        "include/os_sandbox.h",
-        "include/page_view.h",
-        "include/perf_trace.h",
-        "include/pq_seal.h",
-        "include/prefs.h",
-        "include/pres_hints.h",
-        "include/render_doc.h",
-        "include/secure_fetch.h",
-        "include/sheet_cache.h",
-        "include/shm_slots.h",
-        "include/subreq_batch.h",
-        "include/tab.h",
-        "include/text_shape.h",
-        "include/textfield.h",
-        "include/ui.h",
-        "include/web_storage.h",
-        "include/ws_hub.h",
-        "include/zoom.h",
-        "src/browser.c",
-        "src/cached_fetch.c",
-        "src/css.c",
-        "src/css_box.c",
-        "src/css_color.c",
-        "src/css_mq.c",
-        "src/css_nest.c",
-        "src/flex_layout.c",
-        "src/frame_host.c",
-        "src/freedom.c",
-        "src/host_conf.c",
-        "src/hostedit.c",
-        "src/http_cache.c",
-        "src/image_decode.c",
-        "src/import_map.c",
-        "src/js_dom.c",
-        "src/js_sandbox.c",
-        "src/js_trusted.c",
-        "src/link_nav.c",
-        "src/media_decoder.c",
-        "src/page_view.c",
-        "src/prefs.c",
-        "src/secure_fetch.c",
-        "src/svg_render.c",
-        "src/tab.c",
-        "src/table_layout.c",
-        "src/text_shape.c",
-        "src/tls_impersonate.c",
-        "src/web_storage.c",
-        "src/ws_hub.c",
-        "tests/test_block_flow.c",
-        "tests/test_box_style.c",
-        "tests/test_css.c",
-        "tests/test_css_color.c",
-        "tests/test_css_counter.c",
-        "tests/test_css_drops.c",
-        "tests/test_css_length.c",
-        "tests/test_css_nest.c",
-        "tests/test_dom_debug.c",
-        "tests/test_fb_panes.c",
-        "tests/test_flex_layout.c",
-        "tests/test_freedom.c",
-        "tests/test_hls.c",
-        "tests/test_html_parse.c",
-        "tests/test_js_dom.c",
-        "tests/test_js_env.c",
-        "tests/test_js_geom.c",
-        "tests/test_js_native.c",
-        "tests/test_media_decoder.c",
-        "tests/test_net_guard.c",
-        "tests/test_net_realm.c",
-        "tests/test_os_sandbox.c",
-        "tests/test_page_view.c",
-        "tests/test_pq_seal.c",
-        "tests/test_prefetch.c",
-        "tests/test_render_doc.c",
-        "tests/test_renderer.c",
-        "tests/test_request_policy.c",
-        "tests/test_svg_render.c",
-        "tests/test_tab.c",
-        "tests/test_table_layout.c",
-        "tests/test_text_shape.c",
-        "tests/test_url.c",
-        "tests/test_webcaps.c",
-        "tests/test_ws_hub.c",
-        "tools/gen_psl.c"
-      ],
-      "mentions": 722,
-      "confidence": "EXTRACTED"
-    },
-    {
       "name": "empty",
       "files": [
         "gui/browser_ui.c",
@@ -3722,7 +3726,7 @@
         "tests/test_video_pick.c",
         "tests/test_web_storage.c"
       ],
-      "mentions": 301,
+      "mentions": 302,
       "confidence": "EXTRACTED"
     },
     {
@@ -3946,7 +3950,7 @@
         "tests/test_wl_display.c",
         "tools/gen_psl.c"
       ],
-      "mentions": 282,
+      "mentions": 284,
       "confidence": "EXTRACTED"
     },
     {
@@ -4157,7 +4161,7 @@
         "tools/gen_psl.c",
         "tools/pngdiff.c"
       ],
-      "mentions": 963,
+      "mentions": 968,
       "confidence": "EXTRACTED"
     },
     {
@@ -4415,6 +4419,7 @@
         "src/css_chain.c",
         "src/css_gradient.c",
         "src/css_index.c",
+        "src/css_select.c",
         "src/css_text.c",
         "src/dom.c",
         "src/download.c",
@@ -4469,7 +4474,7 @@
         "tools/guishot.py",
         "tools/mutate.py"
       ],
-      "mentions": 287,
+      "mentions": 291,
       "confidence": "EXTRACTED"
     },
     {
@@ -4570,7 +4575,7 @@
         "tools/pngdiff.c",
         "tools/pngprof.py"
       ],
-      "mentions": 255,
+      "mentions": 257,
       "confidence": "EXTRACTED"
     },
     {
@@ -4669,7 +4674,7 @@
         "tests/test_video_pick.c",
         "tests/test_wl_guard.c"
       ],
-      "mentions": 244,
+      "mentions": 243,
       "confidence": "EXTRACTED"
     },
     {
@@ -5062,6 +5067,100 @@
       "confidence": "EXTRACTED"
     },
     {
+      "name": "none",
+      "files": [
+        "gui/browser_ui.c",
+        "gui/browser_ui_internal.h",
+        "gui/bui_theme.c",
+        "include/anchor.h",
+        "include/anti_fp.h",
+        "include/box_style.h",
+        "include/box_tree.h",
+        "include/browser.h",
+        "include/chrome_layout.h",
+        "include/compositor.h",
+        "include/css.h",
+        "include/css_box.h",
+        "include/css_counter.h",
+        "include/css_gradient.h",
+        "include/css_select.h",
+        "include/dom.h",
+        "include/fb_cmdline.h",
+        "include/frame_host.h",
+        "include/html_parse.h",
+        "include/interp.h",
+        "include/js_dom.h",
+        "include/js_geom.h",
+        "include/js_location.h",
+        "include/js_trusted.h",
+        "include/link_nav.h",
+        "include/os_sandbox.h",
+        "include/page_view.h",
+        "include/perf_trace.h",
+        "include/prefetch.h",
+        "include/render_doc.h",
+        "include/scroll_req.h",
+        "include/secure_fetch.h",
+        "include/svg_render.h",
+        "include/tab.h",
+        "include/text_shape.h",
+        "include/url.h",
+        "include/video_pick.h",
+        "include/wl_display.h",
+        "include/zoom.h",
+        "src/anchor.c",
+        "src/box_style.c",
+        "src/box_tree.c",
+        "src/browser.c",
+        "src/css.c",
+        "src/css_box.c",
+        "src/css_color.c",
+        "src/css_computed.c",
+        "src/css_counter.c",
+        "src/css_import.c",
+        "src/css_mask.c",
+        "src/css_mq.c",
+        "src/css_nest.c",
+        "src/css_select.c",
+        "src/css_text.c",
+        "src/dom.c",
+        "src/find_text.c",
+        "src/html_parse.c",
+        "src/js_dom.c",
+        "src/local_store.c",
+        "src/page_view.c",
+        "src/svg_paint.c",
+        "src/tab.c",
+        "src/table_layout.c",
+        "tests/test_anchor.c",
+        "tests/test_box_style.c",
+        "tests/test_box_tree.c",
+        "tests/test_compositor.c",
+        "tests/test_css.c",
+        "tests/test_css_drops.c",
+        "tests/test_css_mask.c",
+        "tests/test_css_nest.c",
+        "tests/test_dom.c",
+        "tests/test_fb_panes.c",
+        "tests/test_frame_host.c",
+        "tests/test_freedom.c",
+        "tests/test_html_parse.c",
+        "tests/test_js_dom.c",
+        "tests/test_js_geom.c",
+        "tests/test_os_sandbox.c",
+        "tests/test_page_view.c",
+        "tests/test_prefetch.c",
+        "tests/test_render_doc.c",
+        "tests/test_svg_render.c",
+        "tests/test_tab.c",
+        "tools/guitime.py",
+        "tools/pngdiff.c",
+        "tools/prune.py"
+      ],
+      "mentions": 425,
+      "confidence": "EXTRACTED"
+    },
+    {
       "name": "count",
       "files": [
         "gui/browser_ui.c",
@@ -5156,99 +5255,6 @@
       "confidence": "EXTRACTED"
     },
     {
-      "name": "none",
-      "files": [
-        "gui/browser_ui.c",
-        "gui/browser_ui_internal.h",
-        "gui/bui_theme.c",
-        "include/anchor.h",
-        "include/anti_fp.h",
-        "include/box_style.h",
-        "include/box_tree.h",
-        "include/browser.h",
-        "include/chrome_layout.h",
-        "include/compositor.h",
-        "include/css.h",
-        "include/css_box.h",
-        "include/css_counter.h",
-        "include/css_gradient.h",
-        "include/css_select.h",
-        "include/dom.h",
-        "include/fb_cmdline.h",
-        "include/frame_host.h",
-        "include/html_parse.h",
-        "include/interp.h",
-        "include/js_dom.h",
-        "include/js_geom.h",
-        "include/js_location.h",
-        "include/js_trusted.h",
-        "include/link_nav.h",
-        "include/os_sandbox.h",
-        "include/page_view.h",
-        "include/perf_trace.h",
-        "include/prefetch.h",
-        "include/render_doc.h",
-        "include/scroll_req.h",
-        "include/secure_fetch.h",
-        "include/svg_render.h",
-        "include/tab.h",
-        "include/text_shape.h",
-        "include/url.h",
-        "include/video_pick.h",
-        "include/wl_display.h",
-        "include/zoom.h",
-        "src/anchor.c",
-        "src/box_style.c",
-        "src/box_tree.c",
-        "src/browser.c",
-        "src/css.c",
-        "src/css_box.c",
-        "src/css_color.c",
-        "src/css_computed.c",
-        "src/css_counter.c",
-        "src/css_import.c",
-        "src/css_mask.c",
-        "src/css_mq.c",
-        "src/css_nest.c",
-        "src/css_text.c",
-        "src/dom.c",
-        "src/find_text.c",
-        "src/html_parse.c",
-        "src/js_dom.c",
-        "src/local_store.c",
-        "src/page_view.c",
-        "src/svg_paint.c",
-        "src/tab.c",
-        "src/table_layout.c",
-        "tests/test_anchor.c",
-        "tests/test_box_style.c",
-        "tests/test_box_tree.c",
-        "tests/test_compositor.c",
-        "tests/test_css.c",
-        "tests/test_css_drops.c",
-        "tests/test_css_mask.c",
-        "tests/test_css_nest.c",
-        "tests/test_dom.c",
-        "tests/test_fb_panes.c",
-        "tests/test_frame_host.c",
-        "tests/test_freedom.c",
-        "tests/test_html_parse.c",
-        "tests/test_js_dom.c",
-        "tests/test_js_geom.c",
-        "tests/test_os_sandbox.c",
-        "tests/test_page_view.c",
-        "tests/test_prefetch.c",
-        "tests/test_render_doc.c",
-        "tests/test_svg_render.c",
-        "tests/test_tab.c",
-        "tools/guitime.py",
-        "tools/pngdiff.c",
-        "tools/prune.py"
-      ],
-      "mentions": 424,
-      "confidence": "EXTRACTED"
-    },
-    {
       "name": "source",
       "files": [
         "docker_run.sh",
@@ -5337,7 +5343,7 @@
         "tools/gen_psl.c",
         "tools/mutate.py"
       ],
-      "mentions": 176,
+      "mentions": 178,
       "confidence": "EXTRACTED"
     },
     {
@@ -5428,7 +5434,7 @@
         "tools/guitime.py",
         "tools/snapshot.py"
       ],
-      "mentions": 306,
+      "mentions": 308,
       "confidence": "EXTRACTED"
     },
     {
@@ -5939,7 +5945,7 @@
         "tools/guitime.py",
         "tools/mutate.py"
       ],
-      "mentions": 399,
+      "mentions": 410,
       "confidence": "EXTRACTED"
     },
     {
@@ -6022,7 +6028,7 @@
         "tests/test_page_view.c",
         "tests/test_tab.c"
       ],
-      "mentions": 191,
+      "mentions": 193,
       "confidence": "EXTRACTED"
     },
     {
@@ -6833,6 +6839,25 @@
     },
     {
       "source": "text",
+      "target": "freedom",
+      "verb": "depends_on",
+      "strength": 0.78,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_css_import.c->include/css_import.h",
+        "fuzz/fuzz_find_text.c->include/find_text.h",
+        "fuzz/fuzz_hls.c->include/hls.h",
+        "fuzz/fuzz_hls.c->include/request_policy.h",
+        "fuzz/fuzz_link_preview.c->include/link_nav.h",
+        "fuzz/fuzz_link_preview.c->include/link_preview.h",
+        "fuzz/fuzz_net_guard.c->include/net_guard.h",
+        "fuzz/fuzz_text_case.c->include/css.h",
+        "fuzz/fuzz_text_case.c->include/text_case.h",
+        "fuzz/fuzz_text_shape.c->include/text_shape.h"
+      ]
+    },
+    {
+      "source": "text",
       "target": "include",
       "verb": "depends_on",
       "strength": 0.78,
@@ -6905,25 +6930,6 @@
         "gui/browser_ui.c->include/cached_fetch.h",
         "gui/browser_ui.c->include/compositor.h",
         "gui/browser_ui.c->include/css.h"
-      ]
-    },
-    {
-      "source": "text",
-      "target": "freedom",
-      "verb": "depends_on",
-      "strength": 0.77,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_css_import.c->include/css_import.h",
-        "fuzz/fuzz_find_text.c->include/find_text.h",
-        "fuzz/fuzz_hls.c->include/hls.h",
-        "fuzz/fuzz_hls.c->include/request_policy.h",
-        "fuzz/fuzz_link_preview.c->include/link_nav.h",
-        "fuzz/fuzz_link_preview.c->include/link_preview.h",
-        "fuzz/fuzz_net_guard.c->include/net_guard.h",
-        "fuzz/fuzz_text_case.c->include/css.h",
-        "fuzz/fuzz_text_case.c->include/text_case.h",
-        "fuzz/fuzz_text_shape.c->include/text_shape.h"
       ]
     },
     {
@@ -7953,6 +7959,25 @@
       ]
     },
     {
+      "source": "text",
+      "target": "max",
+      "verb": "depends_on",
+      "strength": 0.63,
+      "confidence": "INFERRED",
+      "evidence": [
+        "fuzz/fuzz_css_import.c->include/css_import.h",
+        "fuzz/fuzz_find_text.c->include/find_text.h",
+        "fuzz/fuzz_hls.c->include/hls.h",
+        "fuzz/fuzz_hls.c->include/request_policy.h",
+        "fuzz/fuzz_link_preview.c->include/link_nav.h",
+        "fuzz/fuzz_link_preview.c->include/link_preview.h",
+        "fuzz/fuzz_text_case.c->include/css.h",
+        "fuzz/fuzz_text_shape.c->include/text_shape.h",
+        "gui/browser_ui.c->include/anchor.h",
+        "gui/browser_ui.c->include/box_blur.h"
+      ]
+    },
+    {
       "source": "value",
       "target": "freedom",
       "verb": "depends_on",
@@ -7989,30 +8014,11 @@
         "gui/browser_ui.c->include/compositor.h",
         "gui/browser_ui.c->include/css.h"
       ]
-    },
-    {
-      "source": "when",
-      "target": "null",
-      "verb": "depends_on",
-      "strength": 0.63,
-      "confidence": "INFERRED",
-      "evidence": [
-        "fuzz/fuzz_box_tree.c->include/box_tree.h",
-        "fuzz/fuzz_box_tree.c->include/page_view.h",
-        "gui/browser_ui.c->gui/browser_ui_internal.h",
-        "gui/browser_ui.c->include/anchor.h",
-        "gui/browser_ui.c->include/box_style.h",
-        "gui/browser_ui.c->include/box_tree.h",
-        "gui/browser_ui.c->include/browser.h",
-        "gui/browser_ui.c->include/cached_fetch.h",
-        "gui/browser_ui.c->include/compositor.h",
-        "gui/browser_ui.c->include/css.h"
-      ]
     }
   ],
   "dialectic": [
     "Thesis: `any` centralizes 78 files; Antithesis: `caller` pulls 76 files with 38 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
-    "Thesis: `any` centralizes 78 files; Antithesis: `first` pulls 95 files with 43 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
+    "Thesis: `any` centralizes 78 files; Antithesis: `first` pulls 96 files with 44 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
     "Thesis: `any` centralizes 78 files; Antithesis: `its` pulls 132 files with 52 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
     "Thesis: `any` centralizes 78 files; Antithesis: `never` pulls 130 files with 50 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",
     "Thesis: `any` centralizes 78 files; Antithesis: `not` pulls 159 files with 56 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?",

@@ -97,7 +97,7 @@ def inline_css(html, base)
 
 ### `main`
 
-`function` | [tools/snapshot.py:70](../../tools/snapshot.py#L70)
+`function` | [tools/snapshot.py:74](../../tools/snapshot.py#L74)
 
 ```python
 def main()

@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `through` | function | `src/css.c:220` | `* at the two SHARED chokepoints every property funnels through (the generic  * dispatch tail, and...` |
+| `tr_decompose` | function | `src/css.c:2853` | `static int tr_decompose(const double m[6], int *tx, int *ty, int *rot,                         in...` |
+| `tr_mul` | function | `src/css.c:2833` | `static void tr_mul(double out[6], const double l[6], const double r[6])` |
+| `translate3d` | function | `src/css.c:2942` | `* translate3d()/translateZ() flatten to their 2D projection (a 2D engine  * renders z as nothing,...` |
+| `translateX` | function | `src/css.c:3253` | `* translateX()/translateY() offsets in px via interp_len (allow_auto=0 -- %, * viewport units and bare non-calc...` |
+| `translateZ` | function | `src/css.c:3262` | `* translateZ(), rotateX(0) and rotateY(0) emit the identity (with the stacking * context Firefox builds);` |
+| `var` | function | `src/css.c:2625` | `* cvr_resolve then substitutes var() references when a declaration's value is  * interpreted (par...` |
+| `var` | function | `src/css.c:6077` | `* collected and forty var() declarations -- font sizes, widths, radii, the      * whole theme -- ...` |
+| `wide_claim` | function | `src/css.c:4821` | `static int wide_claim(const char *prop, css_decl *dst, int cap,                       char (*urlt...` |
 | `writing` | function | `src/css.c:3751` | `* Wide keywords claim BOTH slots without writing (inheritance then flows, as  * the tail does for...` |
 | `written` | function | `src/css.c:3976` | `* sides must parse or nothing is written (a shorthand is atomic). */ static int expand_scroll_box...` |
 | `CAR_TEXT_MAX` | macro | `src/css_atrule.c:13` | `#define CAR_TEXT_MAX` |
@@ -374,9 +383,14 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `skip_quoted` | function | `src/css_nest.c:50` | `static size_t skip_quoted(const char *s, size_t i, size_t n)` |
 | `split_list` | function | `src/css_nest.c:181` | `static int split_list(const char *s, size_t a, size_t b, size_t *sa, size_t *sb, int max)` |
 | `HAS_MAX_DEPTH` | macro | `src/css_select.c:940` | `#define HAS_MAX_DEPTH` |
+| `arg_is_complex` | function | `src/css_select.c:1297` | `static int arg_is_complex(const char *s, size_t x, size_t y)` |
 | `attr_matches` | function | `src/css_select.c:788` | `static int attr_matches(const css_attr_match *am, const css_element *el)` |
 | `between` | function | `src/css_select.c:384` | `* between ( and ) is split on commas (not inside [] or ());` |
 | `built` | function | `src/css_select.c:1116` | `* chains the caller built (an element without parent/prev links never matches  * through that com...` |
+| `ce` | type_alias | `src/css_select.c:1289` | `typedef struct is_site { size_t cs, ce;` |
+| `close_paren` | function | `src/css_select.c:1228` | `static size_t close_paren(const char *s, size_t i, size_t b)` |
+| `complex_alt` | function | `src/css_select.c:1429` | `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,           ...` |
+| `compound_end` | function | `src/css_select.c:1211` | `static size_t compound_end(const char *s, size_t i, size_t b)` |
 | `compound_matches` | function | `src/css_select.c:1081` | `static int compound_matches(const css_compound *c, const css_element *el,                        ...` |
 | `compound_req` | function | `src/css_select.c:709` | `static unsigned long long compound_req(const css_compound *c)` |
 | `compute_anc_req` | function | `src/css_select.c:602` | `static unsigned long long compute_anc_req(const css_sel *sel)` |
@@ -387,6 +401,7 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `csel_element_feature_bits` | function | `src/css_select.c:587` | `unsigned long long csel_element_feature_bits(const css_element *e)` |
 | `csel_emit_utf8` | function | `src/css_select.c:32` | `size_t csel_emit_utf8(unsigned int cp, char *out)` |
 | `csel_escape_len` | function | `src/css_select.c:93` | `size_t csel_escape_len(const char *s, size_t i, size_t b)` |
+| `csel_expand_is` | function | `src/css_select.c:1551` | `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,              ...` |
 | `csel_hex_val` | function | `src/css_select.c:25` | `int csel_hex_val(char c)` |
 | `csel_ident_eq` | function | `src/css_select.c:144` | `int csel_ident_eq(const char *stored, const char *tok, size_t tlen)` |
 | `csel_ident_fold` | function | `src/css_select.c:129` | `void csel_ident_fold(const char *src, size_t len, char *dst)` |
@@ -398,9 +413,13 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `csel_unescape` | function | `src/css_select.c:54` | `void csel_unescape(char *dst, size_t cap, const char *src, size_t n)` |
 | `el_attr_value` | function | `src/css_select.c:755` | `static const char *el_attr_value(const css_element *el, const char *name)` |
 | `ends_with` | function | `src/css_select.c:765` | `static int ends_with(const char *v, const char *suf, int ci)` |
+| `expand_is_depth` | function | `src/css_select.c:1480` | `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,      ...` |
+| `find_is_site` | function | `src/css_select.c:1306` | `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)` |
 | `has_word` | function | `src/css_select.c:773` | `static int has_word(const char *v, const char *w, int ci)` |
 | `ident_hash` | function | `src/css_select.c:123` | `static unsigned long long ident_hash(const char *s, size_t n)` |
 | `is_form_control` | function | `src/css_select.c:817` | `static int is_form_control(const char *tag)` |
+| `is_sel_ws` | function | `src/css_select.c:1207` | `static int is_sel_ws(char c)` |
+| `is_site` | struct | `src/css_select.c:1290` | `` |
 | `nth_matches` | function | `src/css_select.c:808` | `static int nth_matches(int A, int B, int idx)` |
 | `parse_attr_sel` | function | `src/css_select.c:186` | `static int parse_attr_sel(const char *s, size_t *ip, size_t b, css_attr_match *am)` |
 | `parse_compound` | function | `src/css_select.c:525` | `static int parse_compound(const char *s, size_t a, size_t b, css_compound *cp,                   ...` |
@@ -408,11 +427,18 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `parse_sub_compound` | function | `src/css_select.c:460` | `static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub)` |
 | `pseudo_is_local` | function | `src/css_select.c:1161` | `static int pseudo_is_local(int kind)` |
 | `pseudo_matches` | function | `src/css_select.c:826` | `static int pseudo_matches(const css_pseudo_match *pm, const css_element *el, const css_sel *sel, const char...` |
+| `push_alt` | function | `src/css_select.c:1455` | `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,          ...` |
+| `sb_put` | function | `src/css_select.c:1282` | `static void sb_put(sel_buf *w, const char *t, size_t n)` |
+| `sel_buf` | struct | `src/css_select.c:1280` | `` |
 | `selector` | function | `src/css_select.c:567` | `* the whole selector (fail closed). A chain deeper than CSS_MAX_COMPOUNDS is  * dropped. Whitespa...` |
 | `seven` | function | `src/css_select.c:621` | `* pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));` |
 | `simple_pseudo_kind` | function | `src/css_select.c:439` | `static int simple_pseudo_kind(const char *nm)` |
+| `site_spec` | function | `src/css_select.c:1368` | `static int site_spec(const char *s, size_t b, const is_site *st, int depth)` |
 | `sub_sel_matches` | function | `src/css_select.c:830` | `static int sub_sel_matches(const css_sub_sel *sub, const css_element *el)` |
 | `take_sub_arg` | function | `src/css_select.c:295` | `static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict);` |
+| `text_spec` | function | `src/css_select.c:1409` | `static int text_spec(const char *t, size_t n, int depth)` |
+| `trim_span` | function | `src/css_select.c:1258` | `static void trim_span(const char *s, size_t *x, size_t *y)` |
+| `type_len` | function | `src/css_select.c:1264` | `static size_t type_len(const char *t, size_t n)` |
 | `ct_emit_spacing` | function | `src/css_text.c:344` | `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)` |
 | `ct_expand_shadow` | function | `src/css_text.c:357` | `int ct_expand_shadow(const char *val, css_decl *dst, int cap)` |
 | `ct_expand_valign` | function | `src/css_text.c:122` | `int ct_expand_valign(const char *val, css_decl *dst, int cap)` |
@@ -470,31 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `b64_val` | function | `src/data_url.c:70` | `static int b64_val(unsigned char c)` |
 | `ci_starts_with` | function | `src/data_url.c:20` | `static int ci_starts_with(const char *s, const char *prefix)` |
 | `du_base64_decode` | function | `src/data_url.c:79` | `du_status du_base64_decode(const char *b64, size_t b64_len, uint8_t **out, size_t *out_len)` |
-| `du_base64_payload` | function | `src/data_url.c:32` | `du_status du_base64_payload(const char *url, const char **payload, size_t *payload_len)` |
-| `du_decode` | function | `src/data_url.c:140` | `du_status du_decode(const char *url, char *mime, size_t mime_cap, uint8_t **out, size_t *out_len)` |
-| `du_is_data_url` | function | `src/data_url.c:28` | `int du_is_data_url(const char *url)` |
-| `du_shape_ok` | function | `src/data_url.c:59` | `du_status du_shape_ok(const char *url)` |
-| `ends_ci` | function | `src/data_url.c:129` | `static int ends_ci(const char *s, size_t n, const char *suf)` |
-| `hexval` | function | `src/data_url.c:117` | `static int hexval(char c)` |
-| `lower` | function | `src/data_url.c:16` | `static int lower(char c)` |
-| `_POSIX_C_SOURCE` | macro | `src/disk_store.c:11` | `#define _POSIX_C_SOURCE` |
-| `ds_free` | function | `src/disk_store.c:136` | `void ds_free(uint8_t *buf, size_t len)` |
-| `ds_read` | function | `src/disk_store.c:103` | `ds_status ds_read(const char *path, const uint8_t key[LS_KEY_LEN],                   uint8_t **ou...` |
-| `ds_write` | function | `src/disk_store.c:66` | `ds_status ds_write(const char *path, const uint8_t key[LS_KEY_LEN], ls_aead aead,                ...` |
-| `fsync_dir` | function | `src/disk_store.c:32` | `static void fsync_dir(const char *path)` |
-| `map_ls` | function | `src/disk_store.c:50` | `static ds_status map_ls(ls_status s)` |
-| `DT_MAX_CP` | macro | `src/doc_title.c:9` | `#define DT_MAX_CP` |
-| `DT_REF_DIGITS` | macro | `src/doc_title.c:10` | `#define DT_REF_DIGITS` |
-| `DT_REPLACEMENT` | macro | `src/doc_title.c:8` | `#define DT_REPLACEMENT` |
-| `at_end_tag` | function | `src/doc_title.c:116` | `static int at_end_tag(const unsigned char *s, size_t i, size_t n, const char *name)` |
-| `char_ref` | function | `src/doc_title.c:83` | `static size_t char_ref(const unsigned char *s, size_t n, uint32_t *cp)` |
-| `dt_scan` | function | `src/doc_title.c:131` | `int dt_scan(const char *html, size_t len, char *out, size_t cap)` |
-| `dt_writer` | struct | `src/doc_title.c:12` | `` |
-| `find_end_tag` | function | `src/doc_title.c:125` | `static size_t find_end_tag(const unsigned char *s, size_t i, size_t n, const char *name)` |
-| `is_ascii_space` | function | `src/doc_title.c:19` | `static int is_ascii_space(unsigned c)` |
-| `is_bidi_control` | function | `src/doc_title.c:23` | `static int is_bidi_control(uint32_t cp)` |
-| `lower` | function | `src/doc_title.c:28` | `static unsigned lower(unsigned c)` |
-| `utf8_next` | function | `src/doc_title.c:62` | `static size_t utf8_next(const unsigned char *s, size_t n, uint32_t *cp)` |
-| `DOM_QS_MAX_SELECTORS` | macro | `src/dom.c:422` | `#define DOM_QS_MAX_SELECTORS` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

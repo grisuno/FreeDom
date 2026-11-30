@@ -103,7 +103,7 @@ Imported by: `tools/guiscroll.py`, `tools/guishot.py`
 - `repl` (function) `tools/snapshot.py:35` `def repl(m)`
 - `inline_css` (function) `tools/snapshot.py:49` `def inline_css(html, base)`
 - `repl` (function) `tools/snapshot.py:50` `def repl(m)`
-- `main` (function) `tools/snapshot.py:70` `def main()`
+- `main` (function) `tools/snapshot.py:74` `def main()`
 
 ## tools/snapshot_age.py
 - `main` (function) `tools/snapshot_age.py:16` `def main()`

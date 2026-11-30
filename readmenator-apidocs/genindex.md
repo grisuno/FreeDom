@@ -457,6 +457,8 @@
 - [`ccm_property_name`](modules/include.css_computed.h.md#ccm_property_name) function in `include/css_computed.h`
 - [`ccm_property_name`](modules/src.css_computed.c.md#ccm_property_name) function in `src/css_computed.c`
 - [`CCM_VALUE_MAX`](modules/include.css_computed.h.md#ccm_value_max) macro in `include/css_computed.h`
+- [`ce`](modules/src.css_select.c.md#ce) type_alias in `src/css_select.c`
+- [`centred`](modules/gui.browser_ui.c.md#centred) function in `gui/browser_ui.c`
 - [`cf_attach_redirect_memory`](modules/include.cached_fetch.h.md#cf_attach_redirect_memory) function in `include/cached_fetch.h`
 - [`cf_attach_redirect_memory`](modules/src.cached_fetch.c.md#cf_attach_redirect_memory) function in `src/cached_fetch.c`
 - [`cf_get`](modules/src.cached_fetch.c.md#cf_get) function in `src/cached_fetch.c`
@@ -731,6 +733,8 @@
 - [`csel_emit_utf8`](modules/src.css_select.c.md#csel_emit_utf8) function in `src/css_select.c`
 - [`csel_escape_len`](modules/include.css_select.h.md#csel_escape_len) function in `include/css_select.h`
 - [`csel_escape_len`](modules/src.css_select.c.md#csel_escape_len) function in `src/css_select.c`
+- [`csel_expand_is`](modules/include.css_select.h.md#csel_expand_is) function in `include/css_select.h`
+- [`csel_expand_is`](modules/src.css_select.c.md#csel_expand_is) function in `src/css_select.c`
 - [`CSEL_FOLD_MARK`](modules/include.css_select.h.md#csel_fold_mark) macro in `include/css_select.h`
 - [`CSEL_FOLD_PREFIX`](modules/include.css_select.h.md#csel_fold_prefix) macro in `include/css_select.h`
 - [`csel_hex_val`](modules/src.css_select.c.md#csel_hex_val) function in `src/css_select.c`
@@ -740,6 +744,9 @@
 - [`csel_ident_fold`](modules/include.css_select.h.md#csel_ident_fold) function in `include/css_select.h`
 - [`csel_ident_fold`](modules/src.css_select.c.md#csel_ident_fold) function in `src/css_select.c`
 - [`CSEL_IDENT_SCRATCH`](modules/include.css_select.h.md#csel_ident_scratch) macro in `include/css_select.h`
+- [`csel_is_alt`](modules/include.css_select.h.md#csel_is_alt) struct in `include/css_select.h`
+- [`CSEL_IS_MAX_ALT`](modules/include.css_select.h.md#csel_is_max_alt) macro in `include/css_select.h`
+- [`CSEL_IS_TEXT_MAX`](modules/include.css_select.h.md#csel_is_text_max) macro in `include/css_select.h`
 - [`csel_lower_ch`](modules/include.css_select.h.md#csel_lower_ch) function in `include/css_select.h`
 - [`csel_matches`](modules/include.css_select.h.md#csel_matches) function in `include/css_select.h`
 - [`csel_matches`](modules/src.css_select.c.md#csel_matches) function in `src/css_select.c`
@@ -1944,6 +1951,7 @@
 - [`ip_lerp_color`](modules/src.interp.c.md#ip_lerp_color) function in `src/interp.c`
 - [`IP_MAX_KEYFRAMES`](modules/include.interp.h.md#ip_max_keyframes) macro in `include/interp.h`
 - [`ip_val_kind`](modules/include.interp.h.md#ip_val_kind) enum in `include/interp.h`
+- [`is_site`](modules/src.css_select.c.md#is_site) struct in `src/css_select.c`
 - [`it`](modules/gui.browser_ui.c.md#it) function in `gui/browser_ui.c`
 - [`it`](modules/include.flex_layout.h.md#it) function in `include/flex_layout.h`
 - [`it`](modules/include.frame_host.h.md#it) function in `include/frame_host.h`
@@ -3035,6 +3043,7 @@
 - [`RC_FLOAT_MAX`](modules/gui.browser_ui.c.md#rc_float_max) macro in `gui/browser_ui.c`
 - [`rc_frag`](modules/gui.browser_ui.c.md#rc_frag) struct in `gui/browser_ui.c`
 - [`rc_ibox`](modules/gui.browser_ui.c.md#rc_ibox) struct in `gui/browser_ui.c`
+- [`RC_IBOX_ALIGN_SLACK`](modules/gui.browser_ui.c.md#rc_ibox_align_slack) macro in `gui/browser_ui.c`
 - [`RC_IBOX_MAX`](modules/gui.browser_ui.c.md#rc_ibox_max) macro in `gui/browser_ui.c`
 - [`rc_layout`](modules/gui.browser_ui.c.md#rc_layout) struct in `gui/browser_ui.c`
 - [`RC_MAX_OUT_OF_FLOW`](modules/gui.browser_ui.c.md#rc_max_out_of_flow) macro in `gui/browser_ui.c`
@@ -3182,6 +3191,7 @@
 - [`scripts`](modules/src.js_dom.c.md#scripts) function in `src/js_dom.c`
 - [`scroll`](modules/include.scroll_req.h.md#scroll) type_alias in `include/scroll_req.h`
 - [`secure_fetch`](modules/gui.browser_ui.c.md#secure_fetch) function in `gui/browser_ui.c`
+- [`sel_buf`](modules/src.css_select.c.md#sel_buf) struct in `src/css_select.c`
 - [`selector`](modules/src.css_select.c.md#selector) function in `src/css_select.c`
 - [`send`](modules/src.js_fetch.c.md#send) function in `src/js_fetch.c`
 - [`sentinel`](modules/src.css.c.md#sentinel) function in `src/css.c`
@@ -3612,6 +3622,7 @@
 - [`tc_upper`](modules/src.text_case.c.md#tc_upper) function in `src/text_case.c`
 - [`term`](modules/src.css_box.c.md#term) function in `src/css_box.c`
 - [`tests`](modules/src.tab.c.md#tests) function in `src/tab.c`
+- [`text`](modules/include.css_select.h.md#csel_is_alt-text) type_alias of `csel_is_alt` in `include/css_select.h`
 - [`text`](modules/gui.browser_ui.c.md#text) function in `gui/browser_ui.c`
 - [`text`](modules/src.css.c.md#text) function in `src/css.c`
 - [`tf_backspace`](modules/include.textfield.h.md#tf_backspace) function in `include/textfield.h`

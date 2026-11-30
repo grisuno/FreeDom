@@ -3,6 +3,37 @@ Previous: [SYMBOLS_p18.md](SYMBOLS_p18.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_without_async_fetcher_load_waits_for_all` | function | `tests/test_tab.c:2118` | `static void test_without_async_fetcher_load_waits_for_all(void **state)` |
+| `test_worker_args_malformed` | function | `tests/test_tab.c:4096` | `static void test_worker_args_malformed(void **state)` |
+| `test_worker_args_not_worker` | function | `tests/test_tab.c:4089` | `static void test_worker_args_not_worker(void **state)` |
+| `test_worker_args_null_safe` | function | `tests/test_tab.c:4111` | `static void test_worker_args_null_safe(void **state)` |
+| `test_worker_args_valid` | function | `tests/test_tab.c:4080` | `static void test_worker_args_valid(void **state)` |
+| `test_worker_deep_recursion_and_runaway` | function | `tests/test_tab.c:1855` | `static void test_worker_deep_recursion_and_runaway(void **state)` |
+| `test_xhr_undefined_when_net_not_allowed` | function | `tests/test_tab.c:2210` | `static void test_xhr_undefined_when_net_not_allowed(void **state)` |
+| `test_xhr_works_when_net_allowed` | function | `tests/test_tab.c:2182` | `static void test_xhr_works_when_net_allowed(void **state)` |
+| `tick_page` | function | `tests/test_tab.c:3480` | `static const pv_run *tick_page(const char *html, size_t len, tab **t, tab_page *p2,              ...` |
+| `view_find_text` | function | `tests/test_tab.c:2406` | `static const pv_run *view_find_text(const pv_view *v, const char *needle)` |
+| `view_has_bg` | function | `tests/test_tab.c:2533` | `static int view_has_bg(const pv_view *v, const char *url)` |
+| `view_has_text` | function | `tests/test_tab.c:826` | `static int view_has_text(const pv_view *v, const char *want)` |
+| `EPS` | macro | `tests/test_table_layout.c:11` | `#define EPS` |
+| `assert_near` | function | `tests/test_table_layout.c:13` | `static void assert_near(double got, double want)` |
+| `main` | function | `tests/test_table_layout.c:235` | `int main(void)` |
+| `test_auto_table_takes_max_content` | function | `tests/test_table_layout.c:18` | `static void test_auto_table_takes_max_content(void **state)` |
+| `test_declared_cell_width` | function | `tests/test_table_layout.c:141` | `static void test_declared_cell_width(void **state)` |
+| `test_declared_table_width_distributes_surplus` | function | `tests/test_table_layout.c:32` | `static void test_declared_table_width_distributes_surplus(void **state)` |
+| `test_declared_width_never_below_min` | function | `tests/test_table_layout.c:130` | `static void test_declared_width_never_below_min(void **state)` |
+| `test_fail_closed` | function | `tests/test_table_layout.c:204` | `static void test_fail_closed(void **state)` |
+| `test_gap_counts` | function | `tests/test_table_layout.c:115` | `static void test_gap_counts(void **state)` |
+| `test_intrinsic` | function | `tests/test_table_layout.c:191` | `static void test_intrinsic(void **state)` |
+| `test_percent_columns` | function | `tests/test_table_layout.c:155` | `static void test_percent_columns(void **state)` |
+| `test_span_narrower_is_inert` | function | `tests/test_table_layout.c:94` | `static void test_span_narrower_is_inert(void **state)` |
+| `test_span_over_empty_columns_splits_evenly` | function | `tests/test_table_layout.c:105` | `static void test_span_over_empty_columns_splits_evenly(void **state)` |
+| `test_surplus_with_no_auto_column` | function | `tests/test_table_layout.c:44` | `static void test_surplus_with_no_auto_column(void **state)` |
+| `main` | function | `tests/test_text_case.c:73` | `int main(void)` |
+| `test_smallcaps_runs` | function | `tests/test_text_case.c:55` | `static void test_smallcaps_runs(void **state)` |
+| `test_transform_keeps_length` | function | `tests/test_text_case.c:33` | `static void test_transform_keeps_length(void **state)` |
+| `test_upper_lower_ascii_latin` | function | `tests/test_text_case.c:10` | `static void test_upper_lower_ascii_latin(void **state)` |
+| `fake_cover` | function | `tests/test_text_shape.c:490` | `static int fake_cover(unsigned cp, void *ctx)` |
 | `inked_pixels` | function | `tests/test_text_shape.c:149` | `static int inked_pixels(cairo_surface_t *s)` |
 | `main` | function | `tests/test_text_shape.c:557` | `int main(void)` |
 | `read_host_font` | function | `tests/test_text_shape.c:202` | `static unsigned char *read_host_font(const char *path, size_t *out_n)` |
@@ -282,7 +313,7 @@ Previous: [SYMBOLS_p18.md](SYMBOLS_p18.md)
 | `expand_imports` | function | `tools/snapshot.py:32` | `def expand_imports(css, base, depth)` |
 | `fetch` | function | `tools/snapshot.py:18` | `def fetch(url)` |
 | `inline_css` | function | `tools/snapshot.py:49` | `def inline_css(html, base)` |
-| `main` | function | `tools/snapshot.py:70` | `def main()` |
+| `main` | function | `tools/snapshot.py:74` | `def main()` |
 | `repl` | function | `tools/snapshot.py:35` | `def repl(m)` |
 | `repl` | function | `tools/snapshot.py:50` | `def repl(m)` |
 | `main` | function | `tools/snapshot_age.py:16` | `def main()` |

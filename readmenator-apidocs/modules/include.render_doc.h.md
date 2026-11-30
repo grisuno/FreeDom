@@ -76,7 +76,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 #### `rd_block.default`
 
-`method` | [include/render_doc.h:153](../../include/render_doc.h#L153)
+`method` | [include/render_doc.h:154](../../include/render_doc.h#L154)
 
 ```c
 * default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer can lay it out with box_tree/flex_layout. * cont_id groups blocks of one container (-1
@@ -96,7 +96,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 #### `rd_block.to`
 
-`method` | [include/render_doc.h:253](../../include/render_doc.h#L253)
+`method` | [include/render_doc.h:254](../../include/render_doc.h#L254)
 
 ```c
 * belongs to (-1 = none);
@@ -116,7 +116,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 ### `rd_doc`
 
-`struct` | [include/render_doc.h:267](../../include/render_doc.h#L267)
+`struct` | [include/render_doc.h:268](../../include/render_doc.h#L268)
 
 ```c
 typedef struct rd_doc
@@ -158,7 +158,7 @@ typedef enum rd_kind
 
 ### `rd_status`
 
-`enum` | [include/render_doc.h:302](../../include/render_doc.h#L302)
+`enum` | [include/render_doc.h:303](../../include/render_doc.h#L303)
 
 ```c
 typedef enum rd_status
@@ -246,7 +246,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 ### `rdp_images_warning`
 
-`function` | [include/render_doc.h:311](../../include/render_doc.h#L311)
+`function` | [include/render_doc.h:312](../../include/render_doc.h#L312)
 
 ```c
 * rdp_images_warning() is prepended so the user is always told. Each image * becomes an RD_IMAGE block whose img_decision is computed with * rdp_image_decision(caps, top_level_url, src, img_w, img_h)
@@ -268,7 +268,7 @@ Never NULL or empty.
 
 ### `rd_free`
 
-`function` | [include/render_doc.h:321](../../include/render_doc.h#L321)
+`function` | [include/render_doc.h:322](../../include/render_doc.h#L322)
 
 ```c
 void rd_free(rd_doc *d);
@@ -288,7 +288,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `rd_count`
 
-`function` | [include/render_doc.h:324](../../include/render_doc.h#L324)
+`function` | [include/render_doc.h:325](../../include/render_doc.h#L325)
 
 ```c
 size_t rd_count(const rd_doc *d);
@@ -314,7 +314,7 @@ NULL-safe.
 
 ### `rd_at`
 
-`function` `const` | [include/render_doc.h:325](../../include/render_doc.h#L325)
+`function` `const` | [include/render_doc.h:326](../../include/render_doc.h#L326)
 
 ```c
 const rd_block *rd_at(const rd_doc *d, size_t i);
@@ -337,7 +337,7 @@ const rd_block *rd_at(const rd_doc *d, size_t i);
 
 ### `rd_box_count`
 
-`function` | [include/render_doc.h:329](../../include/render_doc.h#L329)
+`function` | [include/render_doc.h:330](../../include/render_doc.h#L330)
 
 ```c
 size_t rd_box_count(const rd_doc *d);
@@ -361,7 +361,7 @@ Box tree accessors (Step D). rd_box_count is the number of box definitions (0 wh
 
 ### `rd_box_at`
 
-`function` `const` | [include/render_doc.h:330](../../include/render_doc.h#L330)
+`function` `const` | [include/render_doc.h:331](../../include/render_doc.h#L331)
 
 ```c
 const pv_box_def *rd_box_at(const rd_doc *d, size_t i);
@@ -384,7 +384,7 @@ const pv_box_def *rd_box_at(const rd_doc *d, size_t i);
 
 ### `rd_cont_count`
 
-`function` | [include/render_doc.h:334](../../include/render_doc.h#L334)
+`function` | [include/render_doc.h:335](../../include/render_doc.h#L335)
 
 ```c
 size_t rd_cont_count(const rd_doc *d);
@@ -406,7 +406,7 @@ Container table accessors. rd_cont_count is the number of containers; rd_cont_at
 
 ### `rd_cont_at`
 
-`function` `const` | [include/render_doc.h:335](../../include/render_doc.h#L335)
+`function` `const` | [include/render_doc.h:336](../../include/render_doc.h#L336)
 
 ```c
 const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);
@@ -427,7 +427,7 @@ const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);
 
 ### `rd_kind_name`
 
-`function` `const` | [include/render_doc.h:339](../../include/render_doc.h#L339)
+`function` `const` | [include/render_doc.h:340](../../include/render_doc.h#L340)
 
 ```c
 const char *rd_kind_name(rd_kind k);
@@ -451,7 +451,7 @@ Never NULL; an unknown enum value yields "block".
 
 ### `rd_block_tag`
 
-`function` `const` | [include/render_doc.h:347](../../include/render_doc.h#L347)
+`function` `const` | [include/render_doc.h:348](../../include/render_doc.h#L348)
 
 ```c
 const char *rd_block_tag(const rd_block *b);
@@ -475,7 +475,7 @@ RD_HEADING -> "h1".."h6" (heading_level clamped to 1..6), RD_PARAGRAPH -> "p", R
 
 ### `rd_block_heading_level`
 
-`function` | [include/render_doc.h:354](../../include/render_doc.h#L354)
+`function` | [include/render_doc.h:355](../../include/render_doc.h#L355)
 
 ```c
 int rd_block_heading_level(const rd_block *b);
@@ -499,7 +499,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `decision`
 
-`function` | [include/render_doc.h:357](../../include/render_doc.h#L357)
+`function` | [include/render_doc.h:358](../../include/render_doc.h#L358)
 
 ```c
 * decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char *rd_image_label(rdp_img_decision d);
@@ -519,7 +519,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `IMG_FAIL_OK`
 
-`function` | [include/render_doc.h:363](../../include/render_doc.h#L363)
+`function` | [include/render_doc.h:364](../../include/render_doc.h#L364)
 
 ```c
 * IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);
@@ -539,7 +539,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `rd_input_label`
 
-`function` `const` | [include/render_doc.h:368](../../include/render_doc.h#L368)
+`function` `const` | [include/render_doc.h:369](../../include/render_doc.h#L369)
 
 ```c
 const char *rd_input_label(int input_type);
@@ -563,7 +563,7 @@ Stable, short English name of a form control type (a pv_input_type value), e.g.
 
 ### `rd_input_invisible`
 
-`function` | [include/render_doc.h:373](../../include/render_doc.h#L373)
+`function` | [include/render_doc.h:374](../../include/render_doc.h#L374)
 
 ```c
 int rd_input_invisible(int input_type);

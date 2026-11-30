@@ -129,7 +129,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.family`
 
-`method` | [include/css.h:734](../../include/css.h#L734)
+`method` | [include/css.h:739](../../include/css.h#L739)
 
 ```c
 * LOCAL family (spec/text_shape.md section 7);
@@ -147,7 +147,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.translate`
 
-`method` | [include/css.h:908](../../include/css.h#L908)
+`method` | [include/css.h:913](../../include/css.h#L913)
 
 ```c
 * translate()/translateX()/translateY();
@@ -161,7 +161,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.scaleY`
 
-`method` | [include/css.h:909](../../include/css.h#L909)
+`method` | [include/css.h:914](../../include/css.h#L914)
 
 ```c
 * scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);
@@ -173,7 +173,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.declared`
 
-`method` | [include/css.h:913](../../include/css.h#L913)
+`method` | [include/css.h:918](../../include/css.h#L918)
 
 ```c
 * function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not supported (the whole declaration * fails closed to unset -- see expand_transform in css.c
@@ -191,7 +191,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.element`
 
-`method` | [include/css.h:918](../../include/css.h#L918)
+`method` | [include/css.h:923](../../include/css.h#L923)
 
 ```c
 * so two different rules matching the same element (e.g. one setting * translate, a more specific one setting rotate) can still combine -- see * expand_transform's comment. A box with any field set (e
@@ -212,7 +212,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.slots`
 
-`method` | [include/css.h:925](../../include/css.h#L925)
+`method` | [include/css.h:930](../../include/css.h#L930)
 
 ```c
 * parse time into ALL seven slots (singular matrices fail closed);
@@ -230,7 +230,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.CSS_MAX_KF_STOPS`
 
-`macro` | [include/css.h:948](../../include/css.h#L948)
+`macro` | [include/css.h:953](../../include/css.h#L953)
 
 ```c
 #define CSS_MAX_KF_STOPS
@@ -244,7 +244,7 @@ Resolved @keyframes data (Phase R1c): the keyframe stops from the matching @keyf
 
 ### `css_sel`
 
-`struct` | [include/css.h:1040](../../include/css.h#L1040)
+`struct` | [include/css.h:1045](../../include/css.h#L1045)
 
 ```c
 struct css_sel; /* css_select.h */
@@ -263,7 +263,7 @@ Render-time media context for evaluating @media at parse time. width_px is a fix
 
 #### `css_sel.prefers_dark`
 
-`type_alias` | [include/css.h:1041](../../include/css.h#L1041)
+`type_alias` | [include/css.h:1046](../../include/css.h#L1046)
 
 ```c
 typedef struct css_media { int prefers_dark;
@@ -275,7 +275,7 @@ css_select.h
 
 #### `css_sel.css_media`
 
-`struct` | [include/css.h:1042](../../include/css.h#L1042)
+`struct` | [include/css.h:1047](../../include/css.h#L1047)
 
 ```c
 typedef struct css_media
@@ -287,7 +287,7 @@ typedef struct css_media
 
 ### `css_drop`
 
-`struct` | [include/css.h:1114](../../include/css.h#L1114)
+`struct` | [include/css.h:1119](../../include/css.h#L1119)
 
 ```c
 typedef struct css_drop
@@ -307,7 +307,7 @@ One coalesced drop: every occurrence of the same (property, cause) pair folds in
 
 #### `css_drop.prop`
 
-`type_alias` | [include/css.h:1114](../../include/css.h#L1114)
+`type_alias` | [include/css.h:1119](../../include/css.h#L1119)
 
 ```c
 typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];
@@ -323,7 +323,7 @@ One coalesced drop: every occurrence of the same (property, cause) pair folds in
 
 ### `css_drop_log`
 
-`struct` | [include/css.h:1126](../../include/css.h#L1126)
+`struct` | [include/css.h:1131](../../include/css.h#L1131)
 
 ```c
 typedef struct css_drop_log
@@ -339,7 +339,7 @@ Optional write-only sink the parser fills while parsing.
 
 ### `css_attr`
 
-`struct` | [include/css.h:1155](../../include/css.h#L1155)
+`struct` | [include/css.h:1160](../../include/css.h#L1160)
 
 ```c
 typedef struct css_attr
@@ -355,7 +355,7 @@ Both alias caller storage (nothing is copied/owned).
 
 ### `css_element`
 
-`struct` | [include/css.h:1165](../../include/css.h#L1165)
+`struct` | [include/css.h:1170](../../include/css.h#L1170)
 
 ```c
 typedef struct css_element
@@ -371,7 +371,7 @@ Each field aliases caller storage (nothing is copied/owned). parent walks toward
 
 ### `cvr_table`
 
-`struct` | [include/css.h:1237](../../include/css.h#L1237)
+`struct` | [include/css.h:1242](../../include/css.h#L1242)
 
 ```c
 struct cvr_table;
@@ -1309,7 +1309,7 @@ typedef enum css_pct_slot
 
 ### `css_drop_cause`
 
-`enum` | [include/css.h:1101](../../include/css.h#L1101)
+`enum` | [include/css.h:1106](../../include/css.h#L1106)
 
 ```c
 typedef enum css_drop_cause
@@ -1343,7 +1343,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 ### `css_sheet`
 
-`type_alias` | [include/css.h:1034](../../include/css.h#L1034)
+`type_alias` | [include/css.h:1039](../../include/css.h#L1039)
 
 ```c
 typedef struct css_sheet css_sheet;
@@ -1397,7 +1397,7 @@ typedef struct css_sheet css_sheet;
 
 ### `css_sheet_uses_counters`
 
-`function` | [include/css.h:1070](../../include/css.h#L1070)
+`function` | [include/css.h:1075](../../include/css.h#L1075)
 
 ```c
 int css_sheet_uses_counters(const css_sheet *sheet);
@@ -1419,7 +1419,7 @@ int css_sheet_uses_counters(const css_sheet *sheet);
 
 ### `css_sheet_uses_containers`
 
-`function` | [include/css.h:1074](../../include/css.h#L1074)
+`function` | [include/css.h:1079](../../include/css.h#L1079)
 
 ```c
 int css_sheet_uses_containers(const css_sheet *sheet);
@@ -1443,7 +1443,7 @@ int css_sheet_uses_containers(const css_sheet *sheet);
 
 ### `palette`
 
-`function` | [include/css.h:1091](../../include/css.h#L1091)
+`function` | [include/css.h:1096](../../include/css.h#L1096)
 
 ```c
 * so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. * css_parse/css_parse_media delegate here with root_scope == NULL. */ css_status css_parse_scoped(
@@ -1463,7 +1463,7 @@ int css_sheet_uses_containers(const css_sheet *sheet);
 
 ### `css_free`
 
-`function` | [include/css.h:1141](../../include/css.h#L1141)
+`function` | [include/css.h:1146](../../include/css.h#L1146)
 
 ```c
 void css_free(css_sheet *s);
@@ -1485,7 +1485,7 @@ Idempotent; NULL-safe.
 
 ### `order`
 
-`function` | [include/css.h:1144](../../include/css.h#L1144)
+`function` | [include/css.h:1149](../../include/css.h#L1149)
 
 ```c
 * cascade order (specificity, then document order), then the element's own * inline_style (which wins). sheet/tag/classes/inline_style may be NULL. Pure, * allocates nothing, reentrant. Inheritance is
@@ -1505,7 +1505,7 @@ Idempotent; NULL-safe.
 
 ### `inherited_px`
 
-`function` | [include/css.h:1261](../../include/css.h#L1261)
+`function` | [include/css.h:1266](../../include/css.h#L1266)
 
 ```c
 * whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that walks the DOM is the one that can supply the * inherited value, and it needs the same
@@ -1525,7 +1525,7 @@ Idempotent; NULL-safe.
 
 ### `css_ua_heading_em`
 
-`function` | [include/css.h:1273](../../include/css.h#L1273)
+`function` | [include/css.h:1278](../../include/css.h#L1278)
 
 ```c
 double css_ua_heading_em(int level);
@@ -1551,7 +1551,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `name`
 
-`function` | [include/css.h:1278](../../include/css.h#L1278)
+`function` | [include/css.h:1283](../../include/css.h#L1283)
 
 ```c
 * name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag);
@@ -1565,7 +1565,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `css_font_face_count`
 
-`function` | [include/css.h:1288](../../include/css.h#L1288)
+`function` | [include/css.h:1293](../../include/css.h#L1293)
 
 ```c
 size_t css_font_face_count(const css_sheet *sheet);
@@ -1589,7 +1589,7 @@ Returns 0 on success, -1 if i is out of range.
 
 ### `css_font_face_at`
 
-`function` | [include/css.h:1289](../../include/css.h#L1289)
+`function` | [include/css.h:1294](../../include/css.h#L1294)
 
 ```c
 int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);
@@ -1614,7 +1614,7 @@ int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_
 
 ### `css_resolve_anim_keyframes`
 
-`function` | [include/css.h:1297](../../include/css.h#L1297)
+`function` | [include/css.h:1302](../../include/css.h#L1302)
 
 ```c
 void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);
@@ -2321,7 +2321,7 @@ Bound on the A/B coefficients of :nth-child(An+B) (anti-DoS; larger drops the se
 
 ### `CSS_MEDIA_DEFAULT_WIDTH`
 
-`macro` | [include/css.h:1054](../../include/css.h#L1054)
+`macro` | [include/css.h:1059](../../include/css.h#L1059)
 
 ```c
 #define CSS_MEDIA_DEFAULT_WIDTH
@@ -2333,7 +2333,7 @@ Bound on the A/B coefficients of :nth-child(An+B) (anti-DoS; larger drops the se
 
 ### `CSS_MEDIA_DEFAULT_HEIGHT`
 
-`macro` | [include/css.h:1059](../../include/css.h#L1059)
+`macro` | [include/css.h:1064](../../include/css.h#L1064)
 
 ```c
 #define CSS_MEDIA_DEFAULT_HEIGHT
@@ -2347,7 +2347,7 @@ Normalized viewport height paired with CSS_MEDIA_DEFAULT_WIDTH (16:9 desktop, th
 
 ### `CSS_DROP_PROP_MAX`
 
-`macro` | [include/css.h:1106](../../include/css.h#L1106)
+`macro` | [include/css.h:1111](../../include/css.h#L1111)
 
 ```c
 #define CSS_DROP_PROP_MAX
@@ -2359,7 +2359,7 @@ Normalized viewport height paired with CSS_MEDIA_DEFAULT_WIDTH (16:9 desktop, th
 
 ### `CSS_DROP_VAL_MAX`
 
-`macro` | [include/css.h:1107](../../include/css.h#L1107)
+`macro` | [include/css.h:1112](../../include/css.h#L1112)
 
 ```c
 #define CSS_DROP_VAL_MAX
@@ -2371,7 +2371,7 @@ Normalized viewport height paired with CSS_MEDIA_DEFAULT_WIDTH (16:9 desktop, th
 
 ### `CSS_PSEUDO_BEFORE`
 
-`macro` | [include/css.h:1247](../../include/css.h#L1247)
+`macro` | [include/css.h:1252](../../include/css.h#L1252)
 
 ```c
 #define CSS_PSEUDO_BEFORE
@@ -2385,7 +2385,7 @@ Which generated box css_resolve_pseudo resolves (CSS 2.1 12.1).
 
 ### `CSS_PSEUDO_AFTER`
 
-`macro` | [include/css.h:1248](../../include/css.h#L1248)
+`macro` | [include/css.h:1253](../../include/css.h#L1253)
 
 ```c
 #define CSS_PSEUDO_AFTER
@@ -2397,7 +2397,7 @@ Which generated box css_resolve_pseudo resolves (CSS 2.1 12.1).
 
 ### `CSS_PSEUDO_PLACEHOLDER`
 
-`macro` | [include/css.h:1249](../../include/css.h#L1249)
+`macro` | [include/css.h:1254](../../include/css.h#L1254)
 
 ```c
 #define CSS_PSEUDO_PLACEHOLDER

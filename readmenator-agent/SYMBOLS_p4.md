@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `out` | function | `include/css_gradient.h:36` | `* Returns 1 and fills *out (defaults first) when seg is a valid prelude, 0 when seg is not * one (it is a colour...` |
+| `shape` | type_alias | `include/css_gradient.h:28` | `typedef struct cg_radial { int shape;` |
+| `width` | function | `include/css_gradient.h:21` | `* width (x, rx) or height (y, ry);` |
+| `zero` | function | `include/css_gradient.h:45` | `* floored at a hair above zero (the spec paints the last colour for a degenerate size) and * never non-finite. Pure....` |
 | `CI_COND_MAX` | macro | `include/css_import.h:20` | `#define CI_COND_MAX` |
 | `CI_LM_ALL` | macro | `include/css_import.h:44` | `#define CI_LM_ALL` |
 | `CI_LM_SKIP` | macro | `include/css_import.h:46` | `#define CI_LM_SKIP` |
@@ -76,9 +80,11 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `FREEDOM_CSS_NEST_H` | macro | `include/css_nest.h:10` | `#define FREEDOM_CSS_NEST_H` |
 | `cn_has_nesting` | function | `include/css_nest.h:27` | `int cn_has_nesting(const char *css, size_t len);` |
 | `cn_status` | enum | `include/css_nest.h:23` | `` |
-| `CSEL_FOLD_MARK` | macro | `include/css_select.h:217` | `#define CSEL_FOLD_MARK` |
-| `CSEL_FOLD_PREFIX` | macro | `include/css_select.h:216` | `#define CSEL_FOLD_PREFIX` |
-| `CSEL_IDENT_SCRATCH` | macro | `include/css_select.h:218` | `#define CSEL_IDENT_SCRATCH` |
+| `CSEL_FOLD_MARK` | macro | `include/css_select.h:238` | `#define CSEL_FOLD_MARK` |
+| `CSEL_FOLD_PREFIX` | macro | `include/css_select.h:237` | `#define CSEL_FOLD_PREFIX` |
+| `CSEL_IDENT_SCRATCH` | macro | `include/css_select.h:239` | `#define CSEL_IDENT_SCRATCH` |
+| `CSEL_IS_MAX_ALT` | macro | `include/css_select.h:193` | `#define CSEL_IS_MAX_ALT` |
+| `CSEL_IS_TEXT_MAX` | macro | `include/css_select.h:192` | `#define CSEL_IS_TEXT_MAX` |
 | `CSS_MAX_CLASSES_PER_SEL` | macro | `include/css_select.h:28` | `#define CSS_MAX_CLASSES_PER_SEL` |
 | `CSS_MAX_SUB_SELS` | macro | `include/css_select.h:84` | `#define CSS_MAX_SUB_SELS` |
 | `CSS_SUB_MAX_ATTRS` | macro | `include/css_select.h:85` | `#define CSS_SUB_MAX_ATTRS` |
@@ -86,36 +92,39 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `CSS_TOK_MAX` | macro | `include/css_select.h:27` | `#define CSS_TOK_MAX` |
 | `FREEDOM_CSS_SELECT_H` | macro | `include/css_select.h:2` | `#define FREEDOM_CSS_SELECT_H` |
 | `comb` | type_alias | `include/css_select.h:140` | `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];` |
-| `conservative` | function | `include/css_select.h:203` | `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...` |
-| `csel_anc_reject` | function | `include/css_select.h:196` | `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)` |
-| `csel_ci_eq` | function | `include/css_select.h:245` | `static inline int csel_ci_eq(const char *a, const char *b)` |
-| `csel_ci_starts` | function | `include/css_select.h:254` | `static inline int csel_ci_starts(const char *a, const char *p)` |
+| `conservative` | function | `include/css_select.h:224` | `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...` |
+| `csel_anc_reject` | function | `include/css_select.h:217` | `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)` |
+| `csel_ci_eq` | function | `include/css_select.h:266` | `static inline int csel_ci_eq(const char *a, const char *b)` |
+| `csel_ci_starts` | function | `include/css_select.h:275` | `static inline int csel_ci_starts(const char *a, const char *p)` |
 | `csel_compact_dup` | function | `include/css_select.h:174` | `css_sel *csel_compact_dup(const css_sel *sel);` |
 | `csel_compact_size` | function | `include/css_select.h:169` | `size_t csel_compact_size(int nparts);` |
-| `csel_decl_end` | function | `include/css_select.h:237` | `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);` |
-| `csel_element_feature_bits` | function | `include/css_select.h:195` | `unsigned long long csel_element_feature_bits(const css_element *e);` |
-| `csel_emit_utf8` | function | `include/css_select.h:221` | `size_t csel_emit_utf8(unsigned int cp, char *out);` |
-| `csel_escape_len` | function | `include/css_select.h:225` | `size_t csel_escape_len(const char *s, size_t i, size_t b);` |
-| `csel_ident_ch` | function | `include/css_select.h:282` | `static inline int csel_ident_ch(char c)` |
-| `csel_ident_eq` | function | `include/css_select.h:229` | `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);` |
-| `csel_ident_fold` | function | `include/css_select.h:227` | `void csel_ident_fold(const char *src, size_t len, char *dst);` |
-| `csel_lower_ch` | function | `include/css_select.h:241` | `static inline char csel_lower_ch(char c)` |
-| `csel_matches` | function | `include/css_select.h:187` | `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...` |
+| `csel_decl_end` | function | `include/css_select.h:258` | `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);` |
+| `csel_element_feature_bits` | function | `include/css_select.h:216` | `unsigned long long csel_element_feature_bits(const css_element *e);` |
+| `csel_emit_utf8` | function | `include/css_select.h:242` | `size_t csel_emit_utf8(unsigned int cp, char *out);` |
+| `csel_escape_len` | function | `include/css_select.h:246` | `size_t csel_escape_len(const char *s, size_t i, size_t b);` |
+| `csel_expand_is` | function | `include/css_select.h:198` | `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);` |
+| `csel_ident_ch` | function | `include/css_select.h:303` | `static inline int csel_ident_ch(char c)` |
+| `csel_ident_eq` | function | `include/css_select.h:250` | `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);` |
+| `csel_ident_fold` | function | `include/css_select.h:248` | `void csel_ident_fold(const char *src, size_t len, char *dst);` |
+| `csel_is_alt` | struct | `include/css_select.h:194` | `` |
+| `csel_lower_ch` | function | `include/css_select.h:262` | `static inline char csel_lower_ch(char c)` |
+| `csel_matches` | function | `include/css_select.h:208` | `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...` |
 | `csel_parse` | function | `include/css_select.h:178` | `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);` |
-| `csel_read_ident` | function | `include/css_select.h:232` | `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);` |
-| `csel_span_eq` | function | `include/css_select.h:263` | `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)` |
-| `csel_substr` | function | `include/css_select.h:274` | `static inline int csel_substr(const char *hay, const char *needle, int ci)` |
-| `csel_unescape` | function | `include/css_select.h:223` | `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);` |
+| `csel_read_ident` | function | `include/css_select.h:253` | `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);` |
+| `csel_span_eq` | function | `include/css_select.h:284` | `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)` |
+| `csel_substr` | function | `include/css_select.h:295` | `static inline int csel_substr(const char *hay, const char *needle, int ci)` |
+| `csel_unescape` | function | `include/css_select.h:244` | `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);` |
 | `css_attr_match` | struct | `include/css_select.h:89` | `` |
 | `css_compound` | struct | `include/css_select.h:123` | `` |
 | `css_pseudo_match` | struct | `include/css_select.h:113` | `` |
 | `css_sel` | struct | `include/css_select.h:140` | `` |
 | `css_sub_sel` | struct | `include/css_select.h:96` | `` |
-| `identifier` | function | `include/css_select.h:209` | `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...` |
+| `identifier` | function | `include/css_select.h:230` | `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...` |
 | `kind` | type_alias | `include/css_select.h:113` | `typedef struct css_pseudo_match { int kind;` |
 | `name` | type_alias | `include/css_select.h:89` | `typedef struct css_attr_match { char name[CSS_TOK_MAX];` |
 | `tag` | type_alias | `include/css_select.h:95` | `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];` |
 | `tag` | type_alias | `include/css_select.h:123` | `typedef struct css_compound { char tag[CSS_TOK_MAX];` |
+| `text` | type_alias | `include/css_select.h:194` | `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];` |
 | `FREEDOM_CSS_TEXT_H` | macro | `include/css_text.h:2` | `#define FREEDOM_CSS_TEXT_H` |
 | `ct_emit_spacing` | function | `include/css_text.h:24` | `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);` |
 | `ct_expand_shadow` | function | `include/css_text.h:25` | `int ct_expand_shadow(const char *val, css_decl *dst, int cap);` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `src` | function | `include/html_parse.h:90` | `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...` |
 | `FREEDOM_HTTP_CACHE_H` | macro | `include/http_cache.h:2` | `#define FREEDOM_HTTP_CACHE_H` |
 | `HC_HEURISTIC_CAP` | macro | `include/http_cache.h:26` | `#define HC_HEURISTIC_CAP` |
-| `HC_MAX_ENTRY` | macro | `include/http_cache.h:23` | `#define HC_MAX_ENTRY` |
-| `HC_MAX_TOTAL` | macro | `include/http_cache.h:24` | `#define HC_MAX_TOTAL` |
-| `HC_REDIRECT_TTL` | macro | `include/http_cache.h:25` | `#define HC_REDIRECT_TTL` |
-| `HC_TYPE_MAX` | macro | `include/http_cache.h:22` | `#define HC_TYPE_MAX` |
-| `HC_URL_MAX` | macro | `include/http_cache.h:21` | `#define HC_URL_MAX` |
-| `HC_VAL_MAX` | macro | `include/http_cache.h:20` | `#define HC_VAL_MAX` |
-| `by` | function | `include/http_cache.h:59` | `* something to reuse it by (validator, max-age or Expires). */ int hc_storable(long http_code, const hc_meta *m...` |
-| `final_url` | type_alias | `include/http_cache.h:43` | `typedef struct hc_meta { char final_url[HC_URL_MAX];` |
-| `hc_body_free` | function | `include/http_cache.h:78` | `void hc_body_free(uint8_t *body, size_t len);` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

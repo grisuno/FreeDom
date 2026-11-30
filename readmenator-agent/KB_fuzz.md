@@ -60,8 +60,8 @@
 - Layer: utility
 - Language: c
 - Symbols:
-  - `fuzz_root_match` (function, line 77) `static int fuzz_root_match(void *ctx, const css_sel *sel)`
-  - `LLVMFuzzerTestOneInput` (function, line 91) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `fuzz_root_match` (function, line 80) `static int fuzz_root_match(void *ctx, const css_sel *sel)`
+  - `LLVMFuzzerTestOneInput` (function, line 94) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/css.h`, `include/css_mq.h`, `include/css_select.h`, `include/flex_layout.h`
 
 ## fuzz/fuzz_css_counter.c

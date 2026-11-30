@@ -1,12 +1,12 @@
 # GraphRAG Community Reports
 
-Entities: 9743 | Relationships: 17598 | Communities: 19 | Themes: 7 | Text units: 9194
+Entities: 9774 | Relationships: 17637 | Communities: 19 | Themes: 7 | Text units: 9224
 
 Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank; global: map-reduce over these reports) or the MCP tool `readmenator.graphrag`.
 
 ## Project overview (`root`, root, rating 7.0)
 
-432 files in 19 communities and 7 themes. Highest-impact communities: src: css (7.0), src: tab (6.3), include: browser_ui (5.2). God nodes: gui/browser_ui.c, include/css.h, src/tab.c, src/css.c, src/page_view.c.
+432 files in 19 communities and 7 themes. Highest-impact communities: src: css (7.0), src: tab (6.3), include: browser_ui (5.2). God nodes: gui/browser_ui.c, include/css.h, src/tab.c, src/page_view.c, src/css.c.
 
 - [src: css] rating 7.0: `include/css.h` ranks 1 by PageRank, 42 importers, 148 symbols: css_style: A resolved presentation.
 - [src: tab] rating 6.3: `include/html_parse.h` ranks 1 by PageRank, 26 importers, 25 symbols: hp_script: One executable <script>.
@@ -125,7 +125,7 @@ Theme of 1 communities and 3 files: tools (3 files, rating 0.2).
 - Hotspot `tests/test_css.c`: 374 symbols, 19 connections (score 0.26).
 - 1 layer violations, e.g. test_css.c (testing) -> flex_layout.h (presentation).
 - Dataflow: 6 INFERRED issues (first: DEAD_STORE in layout_grid).
-- Key entities: file:tests/test_css.c, file:src/css.c, file:include/css.h, file:src/css_box.c, file:include/css_select.h, file:src/css_computed.c, file:src/css_select.c, file:src/css_mq.c
+- Key entities: file:tests/test_css.c, file:src/css.c, file:include/css.h, file:src/css_select.c, file:include/css_select.h, file:src/css_box.c, file:src/css_computed.c, file:src/css_mq.c
 - Rating 7.0/10 = 7 x PageRank share 1.00 + 3 x risk 0.00. Internal imports: 113.
 
 ## src: tab (`c1`, community, rating 6.3)
@@ -149,7 +149,7 @@ Theme of 1 communities and 3 files: tools (3 files, rating 0.2).
 - `include/scroll_req.h` ranks 1 by PageRank, 6 importers, 14 symbols: srq_encode: Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom, n, nsub.
 - `include/frame_broker.h` ranks 2 by PageRank, 4 importers, 17 symbols: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-https/unparseable. * 0 on success, -1 if out does not fit or args are NULL.
 - `include/tls_impersonate.h` ranks 3 by PageRank, 5 importers, 23 symbols: ti_req: Request: parent -> helper.
-- Hotspot `gui/browser_ui.c`: 780 symbols, 168 connections (score 1.00).
+- Hotspot `gui/browser_ui.c`: 784 symbols, 168 connections (score 1.00).
 - Hotspot `include/tab.h`: 62 symbols, 17 connections (score 0.09).
 - 2 layer violations, e.g. browser_ui.c (presentation) -> data_url.h (data_access).
 - Dataflow: 41 INFERRED issues (first: UNCHECKED_ALLOC in gui_sub_perform).
@@ -164,7 +164,7 @@ Theme of 1 communities and 3 files: tools (3 files, rating 0.2).
 - `include/page_view.h` ranks 1 by PageRank, 16 importers, 103 symbols: pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt text for PV_IMAGE, possibly empty). href is owned and NUL-terminated for PV_LINK runs, NULL otherwise. src is owned and NUL-terminated for...
 - `include/flex_layout.h` ranks 2 by PageRank, 13 importers, 47 symbols: fx_item: Upper bound on items per flex line / grid columns.
 - `include/render_policy.h` ranks 3 by PageRank, 9 importers, 9 symbols: rdp_caps: Render capabilities for a page.
-- Hotspot `src/page_view.c`: 295 symbols, 44 connections (score 0.31).
+- Hotspot `src/page_view.c`: 297 symbols, 44 connections (score 0.31).
 - Hotspot `src/freedom.c`: 50 symbols, 64 connections (score 0.25).
 - 14 layer violations, e.g. render_doc.c (presentation) -> data_url.h (data_access).
 - Key entities: file:src/page_view.c, file:tests/test_page_view.c, file:include/page_view.h, file:tests/test_box_tree.c, file:tests/test_flex_layout.c, file:src/freedom.c, file:include/flex_layout.h, file:tests/test_box_style.c
@@ -257,7 +257,7 @@ Theme of 1 communities and 3 files: tools (3 files, rating 0.2).
 - Hotspot `tests/test_site_panel.c`: 13 symbols, 7 connections (score 0.03).
 - Hotspot `tools/fftime.py`: 1 symbols, 8 connections (score 0.03).
 - Taint: 5 paths reach this group via subprocess, urllib.request.
-- Key entities: file:tools/pngdiff.c, file:tests/test_site_panel.c, file:tools/gen_psl.c, file:tools/ffgeom.py, file:tools/fbench.py, file:tools/mutate.py, file:fuzz/fuzz_site_panel.c, file:tools/snapshot.py
+- Key entities: file:tools/pngdiff.c, file:tests/test_site_panel.c, file:tools/gen_psl.c, file:tools/ffgeom.py, file:tools/fbench.py, file:fuzz/fuzz_site_panel.c, file:tools/mutate.py, file:tools/snapshot.py
 - Rating 0.9/10 = 7 x PageRank share 0.13 + 3 x risk 0.00. Internal imports: 0.
 
 ## include: css_counter (`c14`, community, rating 0.8)

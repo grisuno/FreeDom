@@ -1,6 +1,6 @@
 # Second Brain
 
-*Last synthesized: 2026-11-28 | 432 files | 19 concept pages | offline, zero tokens*
+*Last synthesized: 2026-11-30 | 432 files | 19 concept pages | offline, zero tokens*
 
 > Raw sources -> readmenator wiki -> links (Karpathy LLM Wiki Pattern, deterministic).
 > Start here, then open one community page. Prefer grep over full reads.
@@ -18,13 +18,13 @@ Open work clusters around documentation (27% file coverage), 0 security findings
 | Metric | Value |
 |--------|-------|
 | Files | 432 |
-| Symbols | 9157 |
+| Symbols | 9188 |
 | Resolved imports | 779 |
 | Languages | c, h, py, sh |
 | Communities | 19 |
 | Doc coverage | 27% (115/432 files) |
 | Security findings | 0 |
-| Estimated read cost | ~273402 tokens (chars/4, offline so $0) |
+| Estimated read cost | ~274878 tokens (chars/4, offline so $0) |
 | Large files (>256KB, maybe generated) | 6: `browser_ui.c`, `css.c`, `page_view.c`, `tab.c`, `test_css.c` (+1 more) |
 
 ## Reading Order
@@ -64,11 +64,11 @@ readmenator query "<question>" --target freedom-0.0.3
 
 | File | Score |
 |------|-------|
-| `gui/browser_ui.c` | 218.0 (large, maybe generated) |
+| `gui/browser_ui.c` | 218.4 (large, maybe generated) |
 | `include/css.h` | 104.8 |
 | `src/tab.c` | 92.0 (large, maybe generated) |
+| `src/page_view.c` | 63.7 (large, maybe generated) |
 | `src/css.c` | 63.6 (large, maybe generated) |
-| `src/page_view.c` | 63.5 (large, maybe generated) |
 
 ## Strongest Connections
 

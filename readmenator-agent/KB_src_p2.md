@@ -9,12 +9,12 @@ Previous: [KB_src.md](KB_src.md)
   - `css_sheet` (struct, line 105)
   - `css_cq` (struct, line 142)
   - `css_keyframe_stop` (struct, line 152)
-  - `len_rebase_ctx` (struct, line 5879)
-  - `css_match` (struct, line 6766)
-  - `css_cand` (struct, line 6772)
+  - `len_rebase_ctx` (struct, line 5891)
+  - `css_match` (struct, line 6778)
+  - `css_cand` (struct, line 6784)
   - `css_rule` (struct, line 103)
-  - `rem_px` (type_alias, line 5879) `typedef struct len_rebase_ctx { double rem_px;`
-  - `idx` (type_alias, line 6772) `typedef struct css_cand { int imp, espec, ord, idx;`
+  - `rem_px` (type_alias, line 5891) `typedef struct len_rebase_ctx { double rem_px;`
+  - `idx` (type_alias, line 6784) `typedef struct css_cand { int imp, espec, ord, idx;`
   - `parse_num` (function, line 189) `static int parse_num(const char *s, double *out, const char **endp)`
   - `parse_color` (function, line 200) `static int parse_color(const char *v)`
   - `interp_color` (function, line 204) `static int interp_color(const char *v)`
@@ -223,77 +223,77 @@ static int expand_scroll_box...`
   - `sheet_pools_reserve` (function, line 5112) `static void sheet_pools_reserve(css_sheet *sh)`
   - `add_rule` (function, line 5118) `static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
                      siz...`
-  - `skip_at_rule` (function, line 5232) `static size_t skip_at_rule(const char *s, size_t i, size_t n)`
-  - `block_end` (function, line 5248) `static size_t block_end(const char *s, size_t open, size_t n)`
-  - `at_is_media` (function, line 5270) `static int at_is_media(const char *s, size_t i, size_t n)`
-  - `at_keyword` (function, line 5281) `static int at_keyword(const char *s, size_t i, size_t n, const char *kw)`
-  - `supports_selector_ok` (function, line 5306) `static int supports_selector_ok(void *ctx, const char *sel)`
-  - `supports_matches` (function, line 5315) `static int supports_matches(const char *s, size_t a, size_t b)`
-  - `cq_register` (function, line 5373) `static int cq_register(css_sheet *sh, const char *text, size_t len, int max_w)`
-  - `cq_holds` (function, line 5395) `static int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)`
-  - `layer_register` (function, line 5409) `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,
+  - `skip_at_rule` (function, line 5244) `static size_t skip_at_rule(const char *s, size_t i, size_t n)`
+  - `block_end` (function, line 5260) `static size_t block_end(const char *s, size_t open, size_t n)`
+  - `at_is_media` (function, line 5282) `static int at_is_media(const char *s, size_t i, size_t n)`
+  - `at_keyword` (function, line 5293) `static int at_keyword(const char *s, size_t i, size_t n, const char *kw)`
+  - `supports_selector_ok` (function, line 5318) `static int supports_selector_ok(void *ctx, const char *sel)`
+  - `supports_matches` (function, line 5327) `static int supports_matches(const char *s, size_t a, size_t b)`
+  - `cq_register` (function, line 5385) `static int cq_register(css_sheet *sh, const char *text, size_t len, int max_w)`
+  - `cq_holds` (function, line 5407) `static int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)`
+  - `layer_register` (function, line 5421) `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,
                      ...`
-  - `collect_custom_props_scoped` (function, line 5452) `static void collect_custom_props_scoped(const char *s, size_t start, size_t end,
+  - `collect_custom_props_scoped` (function, line 5464) `static void collect_custom_props_scoped(const char *s, size_t start, size_t end,
                 ...`
-  - `parse_block` (function, line 5534) `static void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
+  - `parse_block` (function, line 5546) `static void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
                  ...`
-  - `download` (function, line 5711) `* the download (spec/webfont.md b3b). An empty src_url
+  - `download` (function, line 5723) `* the download (spec/webfont.md b3b). An empty src_url
                      * simply never resolv...`
-  - `rem_ident_ch` (function, line 5843) `static int rem_ident_ch(char c)`
-  - `rem_num_starts_after` (function, line 5851) `static int rem_num_starts_after(char prev)`
-  - `rem_emit_px` (function, line 5861) `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)`
-  - `len_unit_px` (function, line 5891) `static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c)`
-  - `len_rebase` (function, line 5921) `static char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)`
-  - `rem_rebase` (function, line 5987) `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)`
-  - `sheet_index` (function, line 5995) `static void sheet_index(css_sheet *sh)`
-  - `sheet_rewind` (function, line 6000) `static void sheet_rewind(css_sheet *sh)`
-  - `sheet_root_font_px` (function, line 6047) `static double sheet_root_font_px(const css_sheet *sh)`
-  - `strip_comments` (function, line 6055) `static char *strip_comments(const char *text, size_t len, size_t *outlen)`
-  - `var` (function, line 6065) `* collected and forty var() declarations -- font sizes, widths, radii, the
+  - `rem_ident_ch` (function, line 5855) `static int rem_ident_ch(char c)`
+  - `rem_num_starts_after` (function, line 5863) `static int rem_num_starts_after(char prev)`
+  - `rem_emit_px` (function, line 5873) `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)`
+  - `len_unit_px` (function, line 5903) `static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c)`
+  - `len_rebase` (function, line 5933) `static char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)`
+  - `rem_rebase` (function, line 5999) `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)`
+  - `sheet_index` (function, line 6007) `static void sheet_index(css_sheet *sh)`
+  - `sheet_rewind` (function, line 6012) `static void sheet_rewind(css_sheet *sh)`
+  - `sheet_root_font_px` (function, line 6059) `static double sheet_root_font_px(const css_sheet *sh)`
+  - `strip_comments` (function, line 6067) `static char *strip_comments(const char *text, size_t len, size_t *outlen)`
+  - `var` (function, line 6077) `* collected and forty var() declarations -- font sizes, widths, radii, the
      * whole theme -- ...`
-  - `css_parse` (function, line 6090) `css_status css_parse(const char *text, size_t len, css_sheet **out)`
-  - `css_parse_media` (function, line 6094) `css_status css_parse_media(const char *text, size_t len, const css_media *media,
+  - `css_parse` (function, line 6102) `css_status css_parse(const char *text, size_t len, css_sheet **out)`
+  - `css_parse_media` (function, line 6106) `css_status css_parse_media(const char *text, size_t len, const css_media *media,
                 ...`
-  - `css_parse_scoped` (function, line 6099) `css_status css_parse_scoped(const char *text, size_t len, const css_media *media,
+  - `css_parse_scoped` (function, line 6111) `css_status css_parse_scoped(const char *text, size_t len, const css_media *media,
                ...`
-  - `css_parse_logged` (function, line 6104) `css_status css_parse_logged(const char *text, size_t len, const css_media *media,
+  - `css_parse_logged` (function, line 6116) `css_status css_parse_logged(const char *text, size_t len, const css_media *media,
                ...`
-  - `consumer` (function, line 6151) `* consumer (shorthands, calc(), var() values) gets it with no context
+  - `consumer` (function, line 6163) `* consumer (shorthands, calc(), var() values) gets it with no context
          * threaded through...`
-  - `css_free` (function, line 6209) `void css_free(css_sheet *s)`
-  - `content_attr_of` (function, line 6234) `static const char *content_attr_of(const css_element *el, const char *name)`
-  - `apply_decl` (function, line 6243) `static void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
+  - `css_free` (function, line 6221) `void css_free(css_sheet *s)`
+  - `content_attr_of` (function, line 6246) `static const char *content_attr_of(const css_element *el, const char *name)`
+  - `apply_decl` (function, line 6255) `static void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
               ...`
-  - `parent` (function, line 6283) `* property from the parent (`inherit`), and an unset non-inherited one
+  - `parent` (function, line 6295) `* property from the parent (`inherit`), and an unset non-inherited one
          * stands at its i...`
-  - `css_ua_heading_em` (function, line 6747) `double css_ua_heading_em(int level)`
-  - `css_computed_font_size_for_tag` (function, line 6752) `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
-  - `computed_font_size` (function, line 6760) `static double computed_font_size(const css_style *o, const css_element *el)`
-  - `cand_cmp` (function, line 6777) `static int cand_cmp(const void *pa, const void *pb)`
-  - `apply_var_source` (function, line 6842) `static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
+  - `css_ua_heading_em` (function, line 6759) `double css_ua_heading_em(int level)`
+  - `css_computed_font_size_for_tag` (function, line 6764) `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
+  - `computed_font_size` (function, line 6772) `static double computed_font_size(const css_style *o, const css_element *el)`
+  - `cand_cmp` (function, line 6789) `static int cand_cmp(const void *pa, const void *pb)`
+  - `apply_var_source` (function, line 6854) `static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
         ...`
-  - `apply_rule` (function, line 6869) `static void apply_rule(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
+  - `apply_rule` (function, line 6881) `static void apply_rule(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
               ...`
-  - `fold_font_relative` (function, line 6907) `static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
+  - `fold_font_relative` (function, line 6919) `static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
                          ...`
-  - `css_resolve_el` (function, line 6938) `css_style css_resolve_el(const css_sheet *sheet, const css_element *el,
+  - `css_resolve_el` (function, line 6950) `css_style css_resolve_el(const css_sheet *sheet, const css_element *el,
                          ...`
-  - `css_resolve_el_ex` (function, line 6947) `css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,
+  - `css_resolve_el_ex` (function, line 6959) `css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,
                       ...`
-  - `pseudo_of` (function, line 6954) `static int pseudo_of(int which)`
-  - `css_resolve_pseudo` (function, line 6963) `css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)`
-  - `resolve_core` (function, line 6974) `static css_style resolve_core(const css_sheet *sheet, const css_element *el,
+  - `pseudo_of` (function, line 6966) `static int pseudo_of(int which)`
+  - `css_resolve_pseudo` (function, line 6975) `css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)`
+  - `resolve_core` (function, line 6986) `static css_style resolve_core(const css_sheet *sheet, const css_element *el,
                     ...`
-  - `css_resolve` (function, line 7239) `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
+  - `css_resolve` (function, line 7251) `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
                   ...`
-  - `NULL` (function, line 7263) `* Sheet can be NULL (inline style, no @keyframes). */
+  - `NULL` (function, line 7275) `* Sheet can be NULL (inline style, no @keyframes). */
 void css_resolve_anim_keyframes(css_style *...`
-  - `css_font_face_count` (function, line 7295) `size_t css_font_face_count(const css_sheet *sheet)`
-  - `css_font_face_at` (function, line 7299) `int css_font_face_at(const css_sheet *sheet, size_t i,
+  - `css_font_face_count` (function, line 7307) `size_t css_font_face_count(const css_sheet *sheet)`
+  - `css_font_face_at` (function, line 7311) `int css_font_face_at(const css_sheet *sheet, size_t i,
                      char *family, size_t ...`
-  - `css_parse_inline` (function, line 7309) `css_style css_parse_inline(const char *style, size_t len)`
-  - `css_sheet_uses_containers` (function, line 7313) `int css_sheet_uses_containers(const css_sheet *sheet)`
-  - `css_sheet_uses_counters` (function, line 7317) `int css_sheet_uses_counters(const css_sheet *sheet)`
+  - `css_parse_inline` (function, line 7321) `css_style css_parse_inline(const char *style, size_t len)`
+  - `css_sheet_uses_containers` (function, line 7325) `int css_sheet_uses_containers(const css_sheet *sheet)`
+  - `css_sheet_uses_counters` (function, line 7329) `int css_sheet_uses_counters(const css_sheet *sheet)`
   - `emit` (function, line 65) `* * It must exceed the most slots ANY single declaration can emit (the widest today * is the `background` shorthand...`
   - `css_decl` (function, line 92) `* text and stores the INDEX in the css_decl (int-only, see P_BG_IMAGE_URL);`
   - `expand_bg_position` (function, line 261) `static int expand_bg_position(const char *val, css_decl *dst, int cap);`
@@ -314,8 +314,8 @@ void css_resolve_anim_keyframes(css_style *...`
   - `slots` (function, line 4200) `* expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return...`
   - `sentinel` (function, line 4340) `* cascade carries as the currentColor sentinel (in `color` the two are the * same thing);`
   - `here` (function, line 4553) `* servers have no form here (fail closed). */ int o = csel_ci_eq(val, "none") ? CSS_SVG_PAINT_NONE : interp_color(val);`
-  - `csel_substr` (function, line 5303) `return known && csel_substr(val, "var(", 1);`
-  - `page_view` (function, line 6250) `* the generated text reaches page_view (which materialises it as a synthetic * run);`
+  - `csel_substr` (function, line 5315) `return known && csel_substr(val, "var(", 1);`
+  - `page_view` (function, line 6262) `* the generated text reaches page_view (which materialises it as a synthetic * run);`
   - `CSS_INIT_SELS` (macro, line 52) `#define CSS_INIT_SELS`
   - `CSS_INIT_DECLS` (macro, line 53) `#define CSS_INIT_DECLS`
   - `CSS_DECL_SLOTS_MIN` (macro, line 68) `#define CSS_DECL_SLOTS_MIN`
@@ -334,10 +334,10 @@ void css_resolve_anim_keyframes(css_style *...`
   - `CSS_ANIM_ITERS_FINITE_MAX` (macro, line 334) `#define CSS_ANIM_ITERS_FINITE_MAX`
   - `CSS_ATTR_MARK` (macro, line 2002) `#define CSS_ATTR_MARK`
   - `CSS_ATTR_SEP` (macro, line 2003) `#define CSS_ATTR_SEP`
-  - `CSS_MAX_CQ` (macro, line 5368) `#define CSS_MAX_CQ`
-  - `CSS_CQ_TEXT_MAX` (macro, line 5369) `#define CSS_CQ_TEXT_MAX`
-  - `CSS_MEDIA_MAX_DEPTH` (macro, line 5443) `#define CSS_MEDIA_MAX_DEPTH`
-  - `CSS_VAR_POOL` (macro, line 6838) `#define CSS_VAR_POOL`
+  - `CSS_MAX_CQ` (macro, line 5380) `#define CSS_MAX_CQ`
+  - `CSS_CQ_TEXT_MAX` (macro, line 5381) `#define CSS_CQ_TEXT_MAX`
+  - `CSS_MEDIA_MAX_DEPTH` (macro, line 5455) `#define CSS_MEDIA_MAX_DEPTH`
+  - `CSS_VAR_POOL` (macro, line 6850) `#define CSS_VAR_POOL`
 - Depends on: `include/css.h`, `include/css_atrule.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_gradient.h`, `include/css_index.h`, `include/css_length.h`, `include/css_mask.h`, `include/css_mq.h`, `include/css_nest.h`, `include/css_select.h`, `include/css_text.h`, `include/css_values.h`, `include/css_vars.h`, `include/flex_layout.h`, `include/interp.h`, `include/webfont.h`
 
 ## src/css_atrule.c

@@ -1,6 +1,31 @@
 # API (page 9 of 14)
 Previous: [API_p8.md](API_p8.md)
 
+## src/download.c
+Depends on: `include/download.h`, `include/pdf_export.h`
+- `lc` (function) `src/download.c:13` `static int lc(int c)` -- download — pure helpers for "save this resource to disk".
+- `ci_find` (function) `src/download.c:19` `static const char *ci_find(const char *hay, const char *needle)` -- #include "download.h" #include "pdf_export.h"   /* pe_safe_basename: the single audited sanitizer #include <ctype.h>...
+- `media_type` (function) `src/download.c:33` `static void media_type(const char *content_type, char *buf, size_t bufsz)` -- Writes the lowercased media type of content_type (the part before ';', with * surrounding spaces trimmed) into buf.
+- `dl_should_download` (function) `src/download.c:47` `int dl_should_download(const char *content_type, const char *content_disposition)`
+- `dl_ext_for_type` (function) `src/download.c:58` `const char *dl_ext_for_type(const char *content_type)`
+- `copy_span` (function) `src/download.c:85` `static void copy_span(const char *src, const char *end, char *buf, size_t bufsz)` -- { "application/xhtml+xml",  ".html" }, { "text/plain",            ".txt"  }, { "image/png",             ".png"  }, {...
+- `extract_disposition_name` (function) `src/download.c:96` `static int extract_disposition_name(const char *cd, char *buf, size_t bufsz)` -- Extracts a filename candidate from a Content-Disposition value into buf.
+- `extract_url_name` (function) `src/download.c:134` `static int extract_url_name(const char *url, char *buf, size_t bufsz)` -- Extracts the last path segment of url (without ?query or #fragment) into buf. * Returns 1 if a non-empty candidate...
+- `has_extension` (function) `src/download.c:148` `static int has_extension(const char *name)` -- Does name already carry an extension (a '.' past the first byte with at least * one character after it)?
+- `dl_pick_name` (function) `src/download.c:153` `dl_status dl_pick_name(const char *url, const char *content_disposition,
+                       c...`
+- `dl_build_path` (function) `src/download.c:195` `dl_status dl_build_path(const char *dir, const char *name, char *out, size_t outsz)`
+- `dl_check_size` (function) `src/download.c:213` `dl_status dl_check_size(size_t len)`
+
+## src/exact_key.c
+Depends on: `include/exact_key.h`
+- `ek_init` (function) `src/exact_key.c:6` `void ek_init(ek_key *k)`
+- `ek_reset` (function) `src/exact_key.c:13` `void ek_reset(ek_key *k)`
+- `ek_put` (function) `src/exact_key.c:19` `void ek_put(ek_key *k, const void *p, size_t len)`
+- `ek_equal` (function) `src/exact_key.c:36` `int ek_equal(const ek_key *a, const ek_key *b)`
+- `ek_swap` (function) `src/exact_key.c:41` `void ek_swap(ek_key *a, ek_key *b)`
+- `ek_free` (function) `src/exact_key.c:48` `void ek_free(ek_key *k)`
+
 ## src/fb_cmdline.c
 Depends on: `include/fb_cmdline.h`, `include/fb_panes.h`, `include/freebug.h`
 - `dup_n` (function) `src/fb_cmdline.c:10` `static char *dup_n(const char *s, size_t n)`
@@ -445,42 +470,6 @@ Depends on: `include/import_map.h`
                im_url_fn...`
 - `im_count` (function) `src/import_map.c:339` `size_t im_count(const im_map *m)`
 - `im_free` (function) `src/import_map.c:343` `void im_free(im_map *m)`
-
-## src/interp.c
-Depends on: `include/interp.h`
-- `sample_bezier_x` (function) `src/interp.c:18` `static double sample_bezier_x(double t, double cx1, double cx2)`
-- `sample_bezier_dx` (function) `src/interp.c:23` `static double sample_bezier_dx(double t, double cx1, double cx2)`
-- `sample_bezier_y` (function) `src/interp.c:29` `static double sample_bezier_y(double t, double cy1, double cy2)`
-- `solve_bezier_t` (function) `src/interp.c:35` `static double solve_bezier_t(double x, double cx1, double cx2)` -- } static double sample_bezier_dx(double t, double cx1, double cx2) { return 3.0 * cx1 * (1.0 - 4.0 * t + 3.0 * t *...
-- `ip_ease` (function) `src/interp.c:55` `double ip_ease(double t, const ip_ease_fn *fn)`
-- `ip_ease` (function) `src/interp.c:64` `case IP_EASE_EASE:
-        return ip_ease(t, &(ip_ease_fn)`
-- `ip_ease` (function) `src/interp.c:70` `case IP_EASE_EASE_IN:
-        return ip_ease(t, &(ip_ease_fn)`
-- `ip_ease` (function) `src/interp.c:76` `case IP_EASE_EASE_OUT:
-        return ip_ease(t, &(ip_ease_fn)`
-- `ip_ease` (function) `src/interp.c:82` `case IP_EASE_EASE_IN_OUT:
-        return ip_ease(t, &(ip_ease_fn)`
-- `ip_lerp` (function) `src/interp.c:134` `double ip_lerp(double a, double b, double t)`
-- `ip_lerp_color` (function) `src/interp.c:139` `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t)`
-- `ip_interp` (function) `src/interp.c:162` `double ip_interp(ip_val_kind kind, double a, double b, double t)`
-- `ip_kf_interp` (function) `src/interp.c:175` `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf,
-                    int n_kf, do...`
-- `ip_anim_init` (function) `src/interp.c:196` `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease,
-                  const ip_...`
-- `anim_effective_dir_for` (function) `src/interp.c:222` `static int anim_effective_dir_for(const ip_anim *a, int iter)`
-- `anim_effective_dir` (function) `src/interp.c:232` `static int anim_effective_dir(const ip_anim *a)`
-- `ip_anim_tick` (function) `src/interp.c:236` `int ip_anim_tick(ip_anim *a, double dt_ms)`
-- `ip_anim_current` (function) `src/interp.c:282` `double ip_anim_current(const ip_anim *a)`
-- `ip_anim_done` (function) `src/interp.c:320` `int ip_anim_done(const ip_anim *a)`
-
-## src/js_custom_elements.c
-Depends on: `src/js_custom_elements.h`, `src/js_native_internal.h`
-- `jdce_install` (function) `src/js_custom_elements.c:200` `int jdce_install(JSContext *ctx)`
-
-## src/js_custom_elements.h
-Imported by: `src/js_custom_elements.c`, `src/js_dom.c`
-- `jdce_install` (function) `src/js_custom_elements.h:9` `int jdce_install(JSContext *ctx);`
 
 
 Next: [API_p10.md](API_p10.md)

@@ -372,6 +372,9 @@ int cg_expand_bg_imag...`
 - Layer: utility
 - Language: c
 - Symbols:
+  - `sel_buf` (struct, line 1280)
+  - `is_site` (struct, line 1290)
+  - `ce` (type_alias, line 1289) `typedef struct is_site { size_t cs, ce;`
   - `csel_hex_val` (function, line 25) `int csel_hex_val(char c)`
   - `csel_emit_utf8` (function, line 32) `size_t csel_emit_utf8(unsigned int cp, char *out)`
   - `csel_unescape` (function, line 54) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n)`
@@ -412,6 +415,24 @@ int cg_expand_bg_imag...`
   - `csel_needs_structure` (function, line 1174) `int csel_needs_structure(const css_sel *sel)`
   - `csel_matches` (function, line 1197) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
               ...`
+  - `is_sel_ws` (function, line 1207) `static int is_sel_ws(char c)`
+  - `compound_end` (function, line 1211) `static size_t compound_end(const char *s, size_t i, size_t b)`
+  - `close_paren` (function, line 1228) `static size_t close_paren(const char *s, size_t i, size_t b)`
+  - `trim_span` (function, line 1258) `static void trim_span(const char *s, size_t *x, size_t *y)`
+  - `type_len` (function, line 1264) `static size_t type_len(const char *t, size_t n)`
+  - `sb_put` (function, line 1282) `static void sb_put(sel_buf *w, const char *t, size_t n)`
+  - `arg_is_complex` (function, line 1297) `static int arg_is_complex(const char *s, size_t x, size_t y)`
+  - `find_is_site` (function, line 1306) `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)`
+  - `site_spec` (function, line 1368) `static int site_spec(const char *s, size_t b, const is_site *st, int depth)`
+  - `text_spec` (function, line 1409) `static int text_spec(const char *t, size_t n, int depth)`
+  - `complex_alt` (function, line 1429) `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
+          ...`
+  - `push_alt` (function, line 1455) `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
+         ...`
+  - `expand_is_depth` (function, line 1480) `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+     ...`
+  - `csel_expand_is` (function, line 1551) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+             ...`
   - `take_sub_arg` (function, line 295) `static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict);`
   - `between` (function, line 384) `* between ( and ) is split on commas (not inside [] or ());`
   - `seven` (function, line 621) `* pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));`
@@ -467,32 +488,6 @@ int cg_expand_bg_imag...`
   - `cv_filter_scale` (function, line 445) `double cv_filter_scale(int pct)`
   - `CV_LD_MAX` (macro, line 18) `#define CV_LD_MAX`
 - Depends on: `include/css.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
-
-## src/css_vars.c
-- Doc: find_slot: Index into t->slot where name lives, or the empty slot where it would go. * Requires...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `name_hash` (function, line 12) `static size_t name_hash(const char *s, size_t n)`
-  - `dup_n` (function, line 21) `static char *dup_n(const char *s, size_t n)`
-  - `find_slot` (function, line 32) `static size_t find_slot(const cvr_table *t, const char *name, size_t nlen)`
-  - `grow` (function, line 45) `static int grow(cvr_table *t)`
-  - `cvr_set` (function, line 67) `int cvr_set(cvr_table *t, const char *name, size_t nlen, const char *value, size_t vlen)`
-  - `cvr_get` (function, line 94) `const char *cvr_get(const cvr_table *t, const char *name, size_t nlen)`
-  - `cvr_count` (function, line 100) `size_t cvr_count(const cvr_table *t)`
-  - `cvr_reset` (function, line 102) `void cvr_reset(cvr_table *t)`
-  - `cvr_free` (function, line 112) `void cvr_free(cvr_table *t)`
-  - `is_ws` (function, line 120) `static int is_ws(char c)`
-  - `without_important` (function, line 124) `static size_t without_important(const char *val, size_t n)`
-  - `cvr_collect_decls` (function, line 139) `void cvr_collect_decls(cvr_table *t, const char *s, size_t a, size_t b)`
-  - `wide_keyword` (function, line 168) `static int wide_keyword(const char *v)`
-  - `scope_get` (function, line 179) `static const char *scope_get(const cvr_scope *sc, const char *name, size_t nlen)`
-  - `env_value` (function, line 204) `static const char *env_value(const char *name, size_t n)`
-  - `resolve_rec` (function, line 214) `static int resolve_rec(const char *val, size_t vlen, char *out, size_t outcap,
-                  ...`
-  - `cvr_resolve` (function, line 303) `int cvr_resolve(const char *val, char *out, size_t outcap, const cvr_scope *sc)`
-  - `cvr_lookup` (function, line 312) `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen)`
-- Depends on: `include/css_select.h`, `include/css_vars.h`
 
 
 Next: [KB_src_p4.md](KB_src_p4.md)

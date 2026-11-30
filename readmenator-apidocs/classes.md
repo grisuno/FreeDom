@@ -55,6 +55,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`cch_path`](modules/src.css_chain.c.md#cch_path) struct in `src/css_chain.c`
 - [`ccm_input`](modules/include.css_computed.h.md#ccm_input) struct in `include/css_computed.h`
 - [`ccm_prop`](modules/src.css_computed.c.md#ccm_prop) struct in `src/css_computed.c`
+- [`ce`](modules/src.css_select.c.md#ce) type_alias in `src/css_select.c`
 - [`cg_radial`](modules/include.css_gradient.h.md#cg_radial) struct in `include/css_gradient.h`
 - [`cg_radial_shape`](modules/include.css_gradient.h.md#cg_radial_shape) enum in `include/css_gradient.h`
 - [`cg_radial_size`](modules/include.css_gradient.h.md#cg_radial_size) enum in `include/css_gradient.h`
@@ -97,6 +98,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`cols`](modules/include.flex_layout.h.md#cols) type_alias in `include/flex_layout.h`
 - [`cols`](modules/src.page_view.c.md#cols) type_alias in `src/page_view.c`
 - [`comb`](modules/include.css_select.h.md#comb) type_alias in `include/css_select.h`
+- [`csel_is_alt`](modules/include.css_select.h.md#csel_is_alt) struct in `include/css_select.h`
 - [`css_align`](modules/include.css.h.md#css_align) enum in `include/css.h`
 - [`css_align_kw`](modules/include.css.h.md#css_align_kw) enum in `include/css.h`
 - [`css_appearance`](modules/include.css.h.md#css_appearance) enum in `include/css.h`
@@ -326,6 +328,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`ip_fill_mode`](modules/include.interp.h.md#ip_fill_mode) enum in `include/interp.h`
 - [`ip_keyframe`](modules/include.interp.h.md#ip_keyframe) struct in `include/interp.h`
 - [`ip_val_kind`](modules/include.interp.h.md#ip_val_kind) enum in `include/interp.h`
+- [`is_site`](modules/src.css_select.c.md#is_site) struct in `src/css_select.c`
 - [`item_sides`](modules/gui.browser_ui.c.md#item_sides) struct in `gui/browser_ui.c`
 - [`jd_click_state`](modules/include.js_dom.h.md#jd_click_state) type_alias in `include/js_dom.h`
 - [`jd_click_state`](modules/src.js_events.c.md#jd_click_state) struct in `src/js_events.c`
@@ -531,6 +534,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`scope`](modules/src.import_map.c.md#scope) type_alias in `src/import_map.c`
 - [`screen_flow_ctx`](modules/gui.browser_ui.c.md#screen_flow_ctx) struct in `gui/browser_ui.c`
 - [`scroll`](modules/include.scroll_req.h.md#scroll) type_alias in `include/scroll_req.h`
+- [`sel_buf`](modules/src.css_select.c.md#sel_buf) struct in `src/css_select.c`
 - [`sf_chain_info`](modules/include.secure_fetch.h.md#sf_chain_info) struct in `include/secure_fetch.h`
 - [`sf_config`](modules/include.secure_fetch.h.md#sf_config) struct in `include/secure_fetch.h`
 - [`sf_policy`](modules/include.secure_fetch.h.md#sf_policy) enum in `include/secure_fetch.h`
@@ -606,6 +610,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`cch_node.tag`](modules/src.css_chain.c.md#cch_node-tag) type_alias in `src/css_chain.c`
 - [`tag_row`](modules/src.box_style.c.md#tag_row) struct in `src/box_style.c`
 - [`tc_run`](modules/include.text_case.h.md#tc_run) struct in `include/text_case.h`
+- [`csel_is_alt.text`](modules/include.css_select.h.md#csel_is_alt-text) type_alias in `include/css_select.h`
 - [`tf_field`](modules/include.textfield.h.md#tf_field) struct in `include/textfield.h`
 - [`tf_status`](modules/include.textfield.h.md#tf_status) enum in `include/textfield.h`
 - [`theme_mode`](modules/include.prefs.h.md#theme_mode) type_alias in `include/prefs.h`

@@ -1,11 +1,26 @@
 # `src/css_select.c`
 
-> Source: [src/css_select.c:1](../../src/css_select.c#L1) | language `c` | coverage 65.0% | [API index](../index.md)
+> Source: [src/css_select.c:1](../../src/css_select.c#L1) | language `c` | coverage 54.2% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`csel_hex_val`](#csel_hex_val), [`csel_emit_utf8`](#csel_emit_utf8), [`csel_unescape`](#csel_unescape), [`csel_escape_len`](#csel_escape_len), [`csel_decl_end`](#csel_decl_end), [`csel_ident_fold`](#csel_ident_fold), [`csel_ident_eq`](#csel_ident_eq), [`csel_read_ident`](#csel_read_ident), [`between`](#between), [`selector`](#selector), [`csel_element_feature_bits`](#csel_element_feature_bits), [`seven`](#seven), [`csel_compact_size`](#csel_compact_size), [`csel_compact_dup`](#csel_compact_dup), [`csel_parse`](#csel_parse), [`built`](#built), [`csel_needs_structure`](#csel_needs_structure), [`csel_matches`](#csel_matches)
+- **Structs:** [`sel_buf`](#sel_buf), [`is_site`](#is_site)
+- **Type Aliases:** [`ce`](#ce)
+- **Functions:** [`csel_hex_val`](#csel_hex_val), [`csel_emit_utf8`](#csel_emit_utf8), [`csel_unescape`](#csel_unescape), [`csel_escape_len`](#csel_escape_len), [`csel_decl_end`](#csel_decl_end), [`csel_ident_fold`](#csel_ident_fold), [`csel_ident_eq`](#csel_ident_eq), [`csel_read_ident`](#csel_read_ident), [`between`](#between), [`selector`](#selector), [`csel_element_feature_bits`](#csel_element_feature_bits), [`seven`](#seven), [`csel_compact_size`](#csel_compact_size), [`csel_compact_dup`](#csel_compact_dup), [`csel_parse`](#csel_parse), [`built`](#built), [`csel_needs_structure`](#csel_needs_structure), [`csel_matches`](#csel_matches), [`csel_expand_is`](#csel_expand_is)
 - **Macros:** [`HAS_MAX_DEPTH`](#has_max_depth)
+
+## Type Diagram
+
+```mermaid
+classDiagram
+    direction LR
+    class sel_buf
+    <<struct>> sel_buf
+    class ce
+    <<type_alias>> ce
+    class is_site
+    <<struct>> is_site
+```
 
 ## Call Graph
 
@@ -39,6 +54,46 @@ flowchart LR
     n_src_css_select_c__csel_read_ident -.-> n_include_css_select_h__csel_ident_ch
     n_src_css_select_c__csel_read_ident -.-> n_include_css_select_h__csel_lower_ch
 ```
+
+## Structs
+
+<a id="sel_buf"></a>
+
+### `sel_buf`
+
+`struct` | [src/css_select.c:1280](../../src/css_select.c#L1280)
+
+```c
+typedef struct sel_buf { char *p; size_t n, cap; int bad; } sel_buf;
+```
+
+---
+
+<a id="is_site"></a>
+
+### `is_site`
+
+`struct` | [src/css_select.c:1290](../../src/css_select.c#L1290)
+
+```c
+typedef struct is_site
+```
+
+---
+
+## Type Aliases
+
+<a id="ce"></a>
+
+### `ce`
+
+`type_alias` | [src/css_select.c:1289](../../src/css_select.c#L1289)
+
+```c
+typedef struct is_site { size_t cs, ce;
+```
+
+---
 
 ## Functions
 
@@ -112,7 +167,7 @@ Decodes CSS escapes in src[0,n) into dst (cap bytes, NUL-terminated, truncates).
 | `src` | `char *` |  |  |
 | `n` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`csel_unescape`](#csel_unescape) (include/css_select.h:223).
+> **Inherited:** Documentation from [`csel_unescape`](#csel_unescape) (include/css_select.h:244).
 
 *Calls:* [`csel_emit_utf8`](#csel_emit_utf8), [`csel_hex_val`](#csel_hex_val)
 
@@ -142,7 +197,7 @@ Bytes the escape starting at s[i] occupies (0 when s[i] does not start one).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`csel_escape_len`](#csel_escape_len) (include/css_select.h:225).
+> **Inherited:** Documentation from [`csel_escape_len`](#csel_escape_len) (include/css_select.h:246).
 
 *Calls:* [`csel_hex_val`](#csel_hex_val)
 
@@ -173,7 +228,7 @@ Index of the ';' ending the declaration that starts at s[i] (or of a '}' when st
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`csel_decl_end`](#csel_decl_end) (include/css_select.h:237).
+> **Inherited:** Documentation from [`csel_decl_end`](#csel_decl_end) (include/css_select.h:258).
 
 ---
 
@@ -197,7 +252,7 @@ dst (CSS_TOK_MAX bytes) receives src[0,len) as-is, or folded when too long.
 | `len` | `size_t` |  |  |
 | `dst` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`csel_ident_fold`](#csel_ident_fold) (include/css_select.h:227).
+> **Inherited:** Documentation from [`csel_ident_fold`](#csel_ident_fold) (include/css_select.h:248).
 
 *Called by:* [`csel_ident_eq`](#csel_ident_eq), [`csel_read_ident`](#csel_read_ident), [`selector`](#selector)
 
@@ -225,7 +280,7 @@ A stored (possibly folded) identifier against an element token of tlen bytes.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`csel_ident_eq`](#csel_ident_eq) (include/css_select.h:229).
+> **Inherited:** Documentation from [`csel_ident_eq`](#csel_ident_eq) (include/css_select.h:250).
 
 *Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`csel_ident_fold`](#csel_ident_fold)
 
@@ -257,7 +312,7 @@ Returns 0, *ip untouched, when none.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`csel_read_ident`](#csel_read_ident) (include/css_select.h:232).
+> **Inherited:** Documentation from [`csel_read_ident`](#csel_read_ident) (include/css_select.h:253).
 
 *Calls:* [`csel_ident_ch`](include.css_select.h.md#csel_ident_ch), [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch), [`csel_escape_len`](#csel_escape_len), [`csel_ident_fold`](#csel_ident_fold), [`csel_unescape`](#csel_unescape)
 
@@ -321,7 +376,7 @@ Conservative by construction: no bloom (anc_bloom_valid == 0) or no requirement 
 
 **Returns:** `unsigned long long`
 
-> **Inherited:** Documentation from [`csel_element_feature_bits`](#csel_element_feature_bits) (include/css_select.h:195).
+> **Inherited:** Documentation from [`csel_element_feature_bits`](#csel_element_feature_bits) (include/css_select.h:216).
 
 ---
 
@@ -496,7 +551,32 @@ True if *sel matches element *el against its ancestor chain. target_id (optional
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`csel_matches`](#csel_matches) (include/css_select.h:187).
+> **Inherited:** Documentation from [`csel_matches`](#csel_matches) (include/css_select.h:208).
+
+---
+
+<a id="csel_expand_is"></a>
+
+### `csel_expand_is`
+
+`function` | [src/css_select.c:1551](../../src/css_select.c#L1551)
+
+```c
+int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `a` | `size_t` |  |  |
+| `b` | `size_t` |  |  |
+| `out` | `csel_is_alt *` |  |  |
+| `cap` | `size_t` |  |  |
+| `nout` | `size_t *` |  |  |
+
+**Returns:** `int`
 
 ---
 

@@ -1,6 +1,6 @@
 # freedom-0.0.3
 
-> Static analysis knowledge base for freedom-0.0.3: 18 communities, 432 files, 2421 imports, 4 languages, 9157 symbols.
+> Static analysis knowledge base for freedom-0.0.3: 18 communities, 432 files, 2421 imports, 4 languages, 9188 symbols.
 
 Generated offline by readmenator (zero LLM tokens). Start with the wiki index for the big picture, then the agent INDEX for file lookup.
 
@@ -9,26 +9,26 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/INDEX.md](md/readmenator-agent/INDEX.md)
 - [readmenator-agent/GOTCHAS.md](md/readmenator-agent/GOTCHAS.md): These files have the most connections. Changes here have high blast radius.
 - [readmenator-agent/API.md](md/readmenator-agent/API.md): readfuzzstats (function) app.py:30 def readfuzzstats() -- Reads the current status of the active AFL++ fuzzing session.
-- [readmenator-agent/API_p10.md](md/readmenator-agent/API_p10.md): Depends on: include/dom.h, include/freebug.h, include/htmlparse.h, include/jsdom.h, include/jsintl.h, include/jssandbox.h, include/webstorage.h...
-- [readmenator-agent/API_p11.md](md/readmenator-agent/API_p11.md): Depends on: include/ossandbox.h
-- [readmenator-agent/API_p12.md](md/readmenator-agent/API_p12.md): Depends on: include/diskstore.h, include/profile.h
+- [readmenator-agent/API_p10.md](md/readmenator-agent/API_p10.md): Depends on: include/interp.h
+- [readmenator-agent/API_p11.md](md/readmenator-agent/API_p11.md): Depends on: include/netguard.h
+- [readmenator-agent/API_p12.md](md/readmenator-agent/API_p12.md): Depends on: include/prefs.h, include/zoom.h
 - [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/anchor.h, include/antifp.h, include/boxtree.h, include/css.h, include/csschain.h, include/csscomputed.h, include/cssgradient.h...
 - [readmenator-agent/API_p14.md](md/readmenator-agent/API_p14.md): Depends on: include/zoom.h
 - [readmenator-agent/API_p2.md](md/readmenator-agent/API_p2.md): Depends on: gui/browseruiinternal.h, include/anchor.h, include/blockflow.h, include/boxblur.h, include/boxstyle.h, include/boxtree.h, include/browser.h...
-- [readmenator-agent/API_p3.md](md/readmenator-agent/API_p3.md): boxformsstackingcontext (function) gui/browserui.c:14434 static int boxformsstackingcontext(const pvboxdef def) -- Does this box need its own offscreen...
+- [readmenator-agent/API_p3.md](md/readmenator-agent/API_p3.md): ovcontentrect (function) gui/browserui.c:14476 static void ovcontentrect(const rcbox bx, const pvboxdef d,
 - [readmenator-agent/API_p4.md](md/readmenator-agent/API_p4.md): Depends on: include/css.h
 - [readmenator-agent/API_p5.md](md/readmenator-agent/API_p5.md): Depends on: include/hostblock.h
 - [readmenator-agent/API_p6.md](md/readmenator-agent/API_p6.md): Imported by: src/subreqbatch.c, src/tab.c, tests/testsubreqbatch.c
 - [readmenator-agent/API_p7.md](md/readmenator-agent/API_p7.md): Depends on: include/compositor.h, include/css.h
 - [readmenator-agent/API_p8.md](md/readmenator-agent/API_p8.md): Depends on: include/csscounter.h
-- [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Depends on: include/fbcmdline.h, include/fbpanes.h, include/freebug.h
+- [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Depends on: include/download.h, include/pdfexport.h
 - [readmenator-agent/ARCHITECTURE.md](md/readmenator-agent/ARCHITECTURE.md): fuzz/fuzzanchor.c -> include/anchor.h
 - [readmenator-agent/ARCHITECTURE_p2.md](md/readmenator-agent/ARCHITECTURE_p2.md): src/renderdoc.c -> include/boxstyle.h
 - [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): app.py -> logging, mcp.server.fastmcp, os, subprocess, sys
 - [readmenator-agent/CONCEPTS.md](md/readmenator-agent/CONCEPTS.md): Nouns map atomically to file sets (EXTRACTED); verbs aggregate structural edges (INFERRED).
 - [readmenator-agent/KB_fuzz.md](md/readmenator-agent/KB_fuzz.md): Doc: Fuzzer for anchor (spec/anchor.md) and urlsplitlocation: a hostile document x a
 - [readmenator-agent/KB_gui.md](md/readmenator-agent/KB_gui.md): Doc: uiinputstate: Live editable state for one form text control, aliasing a block of the current...
-- [readmenator-agent/KB_gui_p2.md](md/readmenator-agent/KB_gui_p2.md): pinneddyat (function, line 15382) static double pinneddyat(const browserwindow w, int boxindex, double pin)
+- [readmenator-agent/KB_gui_p2.md](md/readmenator-agent/KB_gui_p2.md): paintboxanddirectrows (function, line 15362) static void paintboxanddirectrows(cairot cr, browserwindow w, const rclayout L,
 - [readmenator-agent/KB_gui_p3.md](md/readmenator-agent/KB_gui_p3.md): Doc: buichromeview: uitheme uithemefor(int mode); / maps a uithememode to a palette...
 - [readmenator-agent/KB_include.md](md/readmenator-agent/KB_include.md): Doc: anccollect: Writes target and its element subtree in preorder (nsub handles), then the...
 - [readmenator-agent/KB_include_p2.md](md/readmenator-agent/KB_include_p2.md): Doc: cchelementmatches: Nonzero iff the parsed selector sel matches element el, built against...
@@ -42,7 +42,7 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/KB_src_p11.md](md/readmenator-agent/KB_src_p11.md): finite4 (function, line 7) static int finite4(double a, double b, double c, double d)
 - [readmenator-agent/KB_src_p2.md](md/readmenator-agent/KB_src_p2.md): Doc: csscq: @container conditions (spec/cssmq.md): a rule inside one is kept and gated per element....
 - [readmenator-agent/KB_src_p3.md](md/readmenator-agent/KB_src_p3.md): Doc: normalize: Trims surrounding ASCII spaces and lowercases into out (CCTOKENMAX bytes). ...
-- [readmenator-agent/KB_src_p4.md](md/readmenator-agent/KB_src_p4.md): Doc: b64val: 0-63 for a base64 alphabet character, -1 otherwise.
+- [readmenator-agent/KB_src_p4.md](md/readmenator-agent/KB_src_p4.md): Doc: findslot: Index into t->slot where name lives, or the empty slot where it would go. Requires...
 - [readmenator-agent/KB_src_p5.md](md/readmenator-agent/KB_src_p5.md): Doc: hlframes: Frames of a trusted page, headless: the same framehost the window drives, so the...
 - [readmenator-agent/KB_src_p6.md](md/readmenator-agent/KB_src_p6.md): Doc: jdhandle: Coerces a JS argument to a node handle.
 - [readmenator-agent/KB_src_p7.md](md/readmenator-agent/KB_src_p7.md): cipherfor (function, line 69) static const EVPCIPHER cipherfor(lsaead aead)
@@ -58,7 +58,7 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/KB_tests_p8.md](md/readmenator-agent/KB_tests_p8.md): Doc: testrenderbinarydoesnotcrashparent: (void)state; rdresult r...
 - [readmenator-agent/KB_tests_p9.md](md/readmenator-agent/KB_tests_p9.md): Doc: testtablelayout -- automatic table layout (spec/tablelayout.md).
 - [readmenator-agent/KB_tools.md](md/readmenator-agent/KB_tools.md): Doc: fbench -- turn the PNG pairs make parity leaves behind into something you can act on.
-- [readmenator-agent/MEMORY.md](md/readmenator-agent/MEMORY.md): Generated from 432 files at commit eddb3f0862e7. Read this first, then readmenator-wiki/index.md, then readmenator . ask "<question>" for anything specific.
+- [readmenator-agent/MEMORY.md](md/readmenator-agent/MEMORY.md): Generated from 432 files at commit 5479fe045df7. Read this first, then readmenator-wiki/index.md, then readmenator . ask "<question>" for anything specific.
 - [readmenator-agent/SECURITY.md](md/readmenator-agent/SECURITY.md)
 - [readmenator-agent/SYMBOLS.md](md/readmenator-agent/SYMBOLS.md)
 - [readmenator-agent/SYMBOLS_p10.md](md/readmenator-agent/SYMBOLS_p10.md)

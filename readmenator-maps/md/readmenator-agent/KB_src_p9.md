@@ -82,29 +82,29 @@ Previous: [KB_src_p8.md](KB_src_p8.md)
   - `utf8_sanitized_dup` (function, line 28) `static char *utf8_sanitized_dup(const char *s)`
   - `rd_push` (function, line 60) `static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
                  ...`
-  - `rd_push_input` (function, line 214) `static int rd_push_input(rd_doc *d, int block_break, const pv_run *r)`
-  - `resolve_image_decision` (function, line 250) `static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_level_url,
+  - `rd_push_input` (function, line 215) `static int rd_push_input(rd_doc *d, int block_break, const pv_run *r)`
+  - `resolve_image_decision` (function, line 251) `static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_level_url,
         ...`
-  - `too` (function, line 281) `* that would not fit is cleared too (never truncated-and-fetched). */
+  - `too` (function, line 282) `* that would not fit is cleared too (never truncated-and-fetched). */
 static void gate_box_image_...`
-  - `rd_build` (function, line 293) `rd_status rd_build(const pv_view *view, rdp_caps caps,
+  - `rd_build` (function, line 294) `rd_status rd_build(const pv_view *view, rdp_caps caps,
                    const char *top_level_u...`
-  - `rd_free` (function, line 747) `void rd_free(rd_doc *d)`
-  - `rd_count` (function, line 764) `size_t rd_count(const rd_doc *d)`
-  - `rd_at` (function, line 768) `const rd_block *rd_at(const rd_doc *d, size_t i)`
-  - `rd_box_count` (function, line 773) `size_t rd_box_count(const rd_doc *d)`
-  - `rd_box_at` (function, line 777) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
-  - `rd_cont_count` (function, line 782) `size_t rd_cont_count(const rd_doc *d)`
-  - `rd_cont_at` (function, line 786) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
-  - `rd_kind_name` (function, line 791) `const char *rd_kind_name(rd_kind k)`
-  - `rd_block_heading_level` (function, line 805) `int rd_block_heading_level(const rd_block *b)`
-  - `rd_block_tag` (function, line 816) `const char *rd_block_tag(const rd_block *b)`
-  - `rd_input_label` (function, line 847) `const char *rd_input_label(int input_type)`
-  - `rd_input_invisible` (function, line 867) `int rd_input_invisible(int input_type)`
-  - `rd_image_label` (function, line 871) `const char *rd_image_label(rdp_img_decision d)`
-  - `rd_image_fail_label` (function, line 882) `const char *rd_image_fail_label(img_fail_reason reason)`
-  - `place` (function, line 240) `* judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never...`
-  - `unset` (function, line 709) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
+  - `rd_free` (function, line 749) `void rd_free(rd_doc *d)`
+  - `rd_count` (function, line 766) `size_t rd_count(const rd_doc *d)`
+  - `rd_at` (function, line 770) `const rd_block *rd_at(const rd_doc *d, size_t i)`
+  - `rd_box_count` (function, line 775) `size_t rd_box_count(const rd_doc *d)`
+  - `rd_box_at` (function, line 779) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
+  - `rd_cont_count` (function, line 784) `size_t rd_cont_count(const rd_doc *d)`
+  - `rd_cont_at` (function, line 788) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
+  - `rd_kind_name` (function, line 793) `const char *rd_kind_name(rd_kind k)`
+  - `rd_block_heading_level` (function, line 807) `int rd_block_heading_level(const rd_block *b)`
+  - `rd_block_tag` (function, line 818) `const char *rd_block_tag(const rd_block *b)`
+  - `rd_input_label` (function, line 849) `const char *rd_input_label(int input_type)`
+  - `rd_input_invisible` (function, line 869) `int rd_input_invisible(int input_type)`
+  - `rd_image_label` (function, line 873) `const char *rd_image_label(rdp_img_decision d)`
+  - `rd_image_fail_label` (function, line 884) `const char *rd_image_fail_label(img_fail_reason reason)`
+  - `place` (function, line 241) `* judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never...`
+  - `unset` (function, line 711) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
 - Depends on: `include/box_style.h`, `include/css.h`, `include/data_url.h`, `include/render_doc.h`, `include/url.h`, `include/util.h`
 
 ## src/render_policy.c

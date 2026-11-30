@@ -1,6 +1,6 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 320 modules, 4295 documented entities, documentation coverage 44.9% (1912/4257 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 320 modules, 4306 documented entities, documentation coverage 44.9% (1916/4268 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
@@ -79,7 +79,7 @@ Languages: c (177), h (124), py (14), sh (5)
 
 | Module | Summary | Types | Callables | Coverage |
 |---|---|---|---|---|
-| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) |  | 52 | 222 | 31.3% |
+| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) |  | 52 | 224 | 31.4% |
 | [`gui/browser_ui_internal.h`](modules/gui.browser_ui_internal.h.md) |  | 7 | 18 | 57.7% |
 | [`gui/bui_chrome.c`](modules/gui.bui_chrome.c.md) |  | 0 | 35 | 52.8% |
 | [`gui/bui_mask_img.c`](modules/gui.bui_mask_img.c.md) | bui_mask_img -- paints a mask-image: url() layer into a mask surface. | 0 | 1 | 50.0% |
@@ -116,7 +116,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | [`include/css_mask.h`](modules/include.css_mask.h.md) | CSS Masking 1, alpha gradients only (spec/css_mask.md). | 4 | 5 | 50.0% |
 | [`include/css_mq.h`](modules/include.css_mq.h.md) |  | 4 | 7 | 75.0% |
 | [`include/css_nest.h`](modules/include.css_nest.h.md) |  | 1 | 5 | 57.1% |
-| [`include/css_select.h`](modules/include.css_select.h.md) |  | 10 | 29 | 62.5% |
+| [`include/css_select.h`](modules/include.css_select.h.md) |  | 12 | 32 | 62.2% |
 | [`include/css_text.h`](modules/include.css_text.h.md) |  | 0 | 16 | 0.0% |
 | [`include/css_values.h`](modules/include.css_values.h.md) | Single owner of CSS value interpretation for colors and backgrounds. | 0 | 8 | 33.3% |
 | [`include/css_vars.h`](modules/include.css_vars.h.md) |  | 4 | 14 | 73.7% |
@@ -238,7 +238,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | [`src/css_mask.c`](modules/src.css_mask.c.md) |  | 0 | 6 | 42.9% |
 | [`src/css_mq.c`](modules/src.css_mq.c.md) |  | 3 | 11 | 33.3% |
 | [`src/css_nest.c`](modules/src.css_nest.c.md) |  | 4 | 4 | 33.3% |
-| [`src/css_select.c`](modules/src.css_select.c.md) |  | 0 | 19 | 65.0% |
+| [`src/css_select.c`](modules/src.css_select.c.md) |  | 3 | 20 | 54.2% |
 | [`src/css_text.c`](modules/src.css_text.c.md) | --- text-presentation extensions (Hito 23b-6) --- | 0 | 13 | 71.4% |
 | [`src/css_values.c`](modules/src.css_values.c.md) |  | 0 | 9 | 20.0% |
 | [`src/css_vars.c`](modules/src.css_vars.c.md) |  | 0 | 8 | 55.6% |

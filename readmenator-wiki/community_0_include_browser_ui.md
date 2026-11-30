@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 72 file(s) rooted at `include` with dominant language c (cohesion 0.54). Central symbols: `AA_QUEUE_MAX`, `ABSENT`, `ALIVE`, `BALANCE_MAX_LINES`, `BB_BOX_MAX`, `BB_MAX_PIXELS`, `BUI_CONIC_SLICES`, `DT_MAX_CP`. Core file: `gui/browser_ui.c` (780 symbols). Documented purpose: libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma.
+This community groups 72 file(s) rooted at `include` with dominant language c (cohesion 0.54). Central symbols: `AA_QUEUE_MAX`, `ABSENT`, `ALIVE`, `BALANCE_MAX_LINES`, `BB_BOX_MAX`, `BB_MAX_PIXELS`, `BUI_CONIC_SLICES`, `DT_MAX_CP`. Core file: `gui/browser_ui.c` (784 symbols). Documented purpose: libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma.
 
 ## Files
 
@@ -51,7 +51,7 @@ This community groups 72 file(s) rooted at `include` with dominant language c (c
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `gui/browser_ui.c` | c | presentation | 780 | no |
+| `gui/browser_ui.c` | c | presentation | 784 | no |
 
 *... and 52 more files in this community.*
 
@@ -111,19 +111,19 @@ This community groups 72 file(s) rooted at `include` with dominant language c (c
 
 - [layer strict] `gui/browser_ui.c` (presentation) -> `include/data_url.h` (data_access)
 - [layer strict] `gui/browser_ui.c` (presentation) -> `include/web_storage.h` (data_access)
-- [dataflow UNCHECKED_ALLOC] `gui/browser_ui.c:1869` `gui_sub_perform` `out_ctype`: Result of allocator stored in `out_ctype` is never checked against NULL.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:2108` `first` `dg`: `dg` assigned at line 2108 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:5090` `flow_text` `space_w`: `space_w` assigned at line 5090 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:5092` `flow_text` `i`: `i` assigned at line 5092 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:6164` `table` `parent`: `parent` assigned at line 6164 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:6165` `table` `seen`: `seen` assigned at line 6165 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:6167` `table` `j`: `j` assigned at line 6167 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:6340` `measure_item_w_at` `atom_line_max`: `atom_line_max` assigned at line 6340 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:6361` `measure_item_w_at` `rw`: `rw` assigned at line 6361 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:6572` `nested_cont_basis` `total`: `total` assigned at line 6572 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:6573` `nested_cont_basis` `n_items`: `n_items` assigned at line 6573 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:7850` `descriptor` `sb`: `sb` assigned at line 7850 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/browser_ui.c:7851` `descriptor` `sr`: `sr` assigned at line 7851 but never read afterwards.
+- [dataflow UNCHECKED_ALLOC] `gui/browser_ui.c:1879` `gui_sub_perform` `out_ctype`: Result of allocator stored in `out_ctype` is never checked against NULL.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:2118` `first` `dg`: `dg` assigned at line 2118 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:5112` `flow_text` `space_w`: `space_w` assigned at line 5112 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:5114` `flow_text` `i`: `i` assigned at line 5114 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:6215` `table` `parent`: `parent` assigned at line 6215 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:6216` `table` `seen`: `seen` assigned at line 6216 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:6218` `table` `j`: `j` assigned at line 6218 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:6391` `measure_item_w_at` `atom_line_max`: `atom_line_max` assigned at line 6391 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:6422` `measure_item_w_at` `rw`: `rw` assigned at line 6422 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:6642` `nested_cont_basis` `total`: `total` assigned at line 6642 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:6643` `nested_cont_basis` `n_items`: `n_items` assigned at line 6643 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:7924` `descriptor` `sb`: `sb` assigned at line 7924 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/browser_ui.c:7925` `descriptor` `sr`: `sr` assigned at line 7925 but never read afterwards.
 
 ## Open Questions
 

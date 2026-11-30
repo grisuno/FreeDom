@@ -163,7 +163,7 @@ No I/O, no network — the caller resolves and downloads the URL against the pag
 
 ### `len_rebase_ctx`
 
-`struct` | [src/css.c:5879](../../src/css.c#L5879)
+`struct` | [src/css.c:5891](../../src/css.c#L5891)
 
 ```c
 typedef struct len_rebase_ctx
@@ -181,7 +181,7 @@ Unit scales for len_rebase; a scale <= 0 leaves that unit family untouched.
 
 #### `len_rebase_ctx.rem_px`
 
-`type_alias` | [src/css.c:5879](../../src/css.c#L5879)
+`type_alias` | [src/css.c:5891](../../src/css.c#L5891)
 
 ```c
 typedef struct len_rebase_ctx { double rem_px;
@@ -195,7 +195,7 @@ Unit scales for len_rebase; a scale <= 0 leaves that unit family untouched.
 
 ### `css_match`
 
-`struct` | [src/css.c:6766](../../src/css.c#L6766)
+`struct` | [src/css.c:6778](../../src/css.c#L6778)
 
 ```c
 typedef struct css_match
@@ -209,7 +209,7 @@ One matched selector, remembered between the passes of the element cascade.
 
 ### `css_cand`
 
-`struct` | [src/css.c:6772](../../src/css.c#L6772)
+`struct` | [src/css.c:6784](../../src/css.c#L6784)
 
 ```c
 typedef struct css_cand
@@ -227,7 +227,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 #### `css_cand.idx`
 
-`type_alias` | [src/css.c:6772](../../src/css.c#L6772)
+`type_alias` | [src/css.c:6784](../../src/css.c#L6784)
 
 ```c
 typedef struct css_cand { int imp, espec, ord, idx;
@@ -896,7 +896,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `csel_substr`
 
-`function` | [src/css.c:5303](../../src/css.c#L5303)
+`function` | [src/css.c:5315](../../src/css.c#L5315)
 
 ```c
 return known && csel_substr(val, "var(", 1);
@@ -915,7 +915,7 @@ A non-empty needle only; an empty one never matches.
 
 **Returns:** `return known &&`
 
-> **Inherited:** Documentation from [`csel_substr`](#csel_substr) (include/css_select.h:274).
+> **Inherited:** Documentation from [`csel_substr`](#csel_substr) (include/css_select.h:295).
 
 *Called by:* [`blur`](#blur), [`declaration`](#declaration)
 
@@ -925,7 +925,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `download`
 
-`function` | [src/css.c:5711](../../src/css.c#L5711)
+`function` | [src/css.c:5723](../../src/css.c#L5723)
 
 ```c
 * the download (spec/webfont.md b3b). An empty src_url * simply never resolv...
@@ -945,7 +945,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `var`
 
-`function` | [src/css.c:6065](../../src/css.c#L6065)
+`function` | [src/css.c:6077](../../src/css.c#L6077)
 
 ```c
 * collected and forty var() declarations -- font sizes, widths, radii, the * whole theme -- ...
@@ -959,7 +959,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `css_parse`
 
-`function` | [src/css.c:6090](../../src/css.c#L6090)
+`function` | [src/css.c:6102](../../src/css.c#L6102)
 
 ```c
 css_status css_parse(const char *text, size_t len, css_sheet **out)
@@ -983,7 +983,7 @@ css_status css_parse(const char *text, size_t len, css_sheet **out)
 
 ### `css_parse_media`
 
-`function` | [src/css.c:6094](../../src/css.c#L6094)
+`function` | [src/css.c:6106](../../src/css.c#L6106)
 
 ```c
 css_status css_parse_media(const char *text, size_t len, const css_media *media, css_sheet **out)
@@ -1008,7 +1008,7 @@ css_status css_parse_media(const char *text, size_t len, const css_media *media,
 
 ### `css_parse_scoped`
 
-`function` | [src/css.c:6099](../../src/css.c#L6099)
+`function` | [src/css.c:6111](../../src/css.c#L6111)
 
 ```c
 css_status css_parse_scoped(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out)
@@ -1034,7 +1034,7 @@ css_status css_parse_scoped(const char *text, size_t len, const css_media *media
 
 ### `css_parse_logged`
 
-`function` | [src/css.c:6104](../../src/css.c#L6104)
+`function` | [src/css.c:6116](../../src/css.c#L6116)
 
 ```c
 css_status css_parse_logged(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out, css_drop_log *log)
@@ -1059,7 +1059,7 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
 
 ### `consumer`
 
-`function` | [src/css.c:6151](../../src/css.c#L6151)
+`function` | [src/css.c:6163](../../src/css.c#L6163)
 
 ```c
 * consumer (shorthands, calc(), var() values) gets it with no context * threaded through...
@@ -1080,7 +1080,7 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
 
 ### `css_free`
 
-`function` | [src/css.c:6209](../../src/css.c#L6209)
+`function` | [src/css.c:6221](../../src/css.c#L6221)
 
 ```c
 void css_free(css_sheet *s)
@@ -1094,7 +1094,7 @@ Idempotent; NULL-safe.
 |---|---|---|---|
 | `s` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1141).
+> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1146).
 
 ---
 
@@ -1102,7 +1102,7 @@ Idempotent; NULL-safe.
 
 ### `page_view`
 
-`function` | [src/css.c:6250](../../src/css.c#L6250)
+`function` | [src/css.c:6262](../../src/css.c#L6262)
 
 ```c
 * the generated text reaches page_view (which materialises it as a synthetic * run);
@@ -1122,7 +1122,7 @@ Idempotent; NULL-safe.
 
 ### `parent`
 
-`function` | [src/css.c:6283](../../src/css.c#L6283)
+`function` | [src/css.c:6295](../../src/css.c#L6295)
 
 ```c
 * property from the parent (`inherit`), and an unset non-inherited one * stands at its i...
@@ -1142,7 +1142,7 @@ Idempotent; NULL-safe.
 
 ### `css_ua_heading_em`
 
-`function` | [src/css.c:6747](../../src/css.c#L6747)
+`function` | [src/css.c:6759](../../src/css.c#L6759)
 
 ```c
 double css_ua_heading_em(int level)
@@ -1160,7 +1160,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1273).
+> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1278).
 
 ---
 
@@ -1168,7 +1168,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `css_computed_font_size_for_tag`
 
-`function` | [src/css.c:6752](../../src/css.c#L6752)
+`function` | [src/css.c:6764](../../src/css.c#L6764)
 
 ```c
 double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)
@@ -1190,7 +1190,7 @@ double css_computed_font_size_for_tag(const css_style *o, double inherited_px, c
 
 ### `css_resolve_el`
 
-`function` | [src/css.c:6938](../../src/css.c#L6938)
+`function` | [src/css.c:6950](../../src/css.c#L6950)
 
 ```c
 css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len)
@@ -1215,7 +1215,7 @@ css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const ch
 
 ### `css_resolve_el_ex`
 
-`function` | [src/css.c:6947](../../src/css.c#L6947)
+`function` | [src/css.c:6959](../../src/css.c#L6959)
 
 ```c
 css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len, cvr_table *own_out)
@@ -1241,7 +1241,7 @@ css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const
 
 ### `css_resolve_pseudo`
 
-`function` | [src/css.c:6963](../../src/css.c#L6963)
+`function` | [src/css.c:6975](../../src/css.c#L6975)
 
 ```c
 css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)
@@ -1265,7 +1265,7 @@ css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int 
 
 ### `css_resolve`
 
-`function` | [src/css.c:7239](../../src/css.c#L7239)
+`function` | [src/css.c:7251](../../src/css.c#L7251)
 
 ```c
 css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, const char *const *classes, size_t nclasses, const char *inline_style, size_t inline_len)
@@ -1293,7 +1293,7 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 ### `NULL`
 
-`function` | [src/css.c:7263](../../src/css.c#L7263)
+`function` | [src/css.c:7275](../../src/css.c#L7275)
 
 ```c
 * Sheet can be NULL (inline style, no @keyframes). */ void css_resolve_anim_keyframes(css_style *...
@@ -1314,7 +1314,7 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 ### `css_font_face_count`
 
-`function` | [src/css.c:7295](../../src/css.c#L7295)
+`function` | [src/css.c:7307](../../src/css.c#L7307)
 
 ```c
 size_t css_font_face_count(const css_sheet *sheet)
@@ -1332,7 +1332,7 @@ Returns 0 on success, -1 if i is out of range.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1288).
+> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1293).
 
 ---
 
@@ -1340,7 +1340,7 @@ Returns 0 on success, -1 if i is out of range.
 
 ### `css_font_face_at`
 
-`function` | [src/css.c:7299](../../src/css.c#L7299)
+`function` | [src/css.c:7311](../../src/css.c#L7311)
 
 ```c
 int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap)
@@ -1365,7 +1365,7 @@ int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_
 
 ### `css_parse_inline`
 
-`function` | [src/css.c:7309](../../src/css.c#L7309)
+`function` | [src/css.c:7321](../../src/css.c#L7321)
 
 ```c
 css_style css_parse_inline(const char *style, size_t len)
@@ -1388,7 +1388,7 @@ css_style css_parse_inline(const char *style, size_t len)
 
 ### `css_sheet_uses_containers`
 
-`function` | [src/css.c:7313](../../src/css.c#L7313)
+`function` | [src/css.c:7325](../../src/css.c#L7325)
 
 ```c
 int css_sheet_uses_containers(const css_sheet *sheet)
@@ -1404,7 +1404,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1074).
+> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1079).
 
 ---
 
@@ -1412,7 +1412,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 ### `css_sheet_uses_counters`
 
-`function` | [src/css.c:7317](../../src/css.c#L7317)
+`function` | [src/css.c:7329](../../src/css.c#L7329)
 
 ```c
 int css_sheet_uses_counters(const css_sheet *sheet)
@@ -1428,7 +1428,7 @@ int css_sheet_uses_counters(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1070).
+> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1075).
 
 ---
 
@@ -1687,7 +1687,7 @@ Stored as "\x01attr:" + lowercased name + optional "\x1f" + fallback (unescaped)
 
 ### `CSS_MAX_CQ`
 
-`macro` | [src/css.c:5368](../../src/css.c#L5368)
+`macro` | [src/css.c:5380](../../src/css.c#L5380)
 
 ```c
 #define CSS_MAX_CQ
@@ -1701,7 +1701,7 @@ Anti-DoS bounds of the @container condition table.
 
 ### `CSS_CQ_TEXT_MAX`
 
-`macro` | [src/css.c:5369](../../src/css.c#L5369)
+`macro` | [src/css.c:5381](../../src/css.c#L5381)
 
 ```c
 #define CSS_CQ_TEXT_MAX
@@ -1713,7 +1713,7 @@ Anti-DoS bounds of the @container condition table.
 
 ### `CSS_MEDIA_MAX_DEPTH`
 
-`macro` | [src/css.c:5443](../../src/css.c#L5443)
+`macro` | [src/css.c:5455](../../src/css.c#L5455)
 
 ```c
 #define CSS_MEDIA_MAX_DEPTH
@@ -1727,7 +1727,7 @@ Nesting bound for conditional group rules (@media, @supports, @layer) -- they ne
 
 ### `CSS_VAR_POOL`
 
-`macro` | [src/css.c:6838](../../src/css.c#L6838)
+`macro` | [src/css.c:6850](../../src/css.c#L6850)
 
 ```c
 #define CSS_VAR_POOL

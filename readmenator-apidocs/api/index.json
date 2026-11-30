@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 320,
-  "entities": 4295,
+  "entities": 4306,
   "languages": {
    "c": 177,
    "h": 124,
@@ -13,12 +13,12 @@
   "kinds": {
    "constant": 31,
    "enum": 176,
-   "function": 2365,
-   "macro": 868,
+   "function": 2368,
+   "macro": 871,
    "method": 28,
    "module": 320,
-   "struct": 325,
-   "type_alias": 175,
+   "struct": 328,
+   "type_alias": 177,
    "variable": 7
   },
   "truncated": false,
@@ -27,8 +27,8 @@
  },
  "coverage": {
   "overall": {
-   "documented": 1912,
-   "total": 4257,
+   "documented": 1916,
+   "total": 4268,
    "percent": 44.9
   },
   "by_kind": {
@@ -39,12 +39,12 @@
    },
    "function": {
     "documented": 1072,
-    "total": 2365,
+    "total": 2368,
     "percent": 45.3
    },
    "macro": {
-    "documented": 412,
-    "total": 868,
+    "documented": 414,
+    "total": 871,
     "percent": 47.5
    },
    "method": {
@@ -58,14 +58,14 @@
     "percent": 25.0
    },
    "struct": {
-    "documented": 144,
-    "total": 325,
-    "percent": 44.3
+    "documented": 145,
+    "total": 328,
+    "percent": 44.2
    },
    "type_alias": {
-    "documented": 124,
-    "total": 175,
-    "percent": 70.9
+    "documented": 125,
+    "total": 177,
+    "percent": 70.6
    }
   },
   "by_module": {
@@ -345,9 +345,9 @@
     "percent": 0.0
    },
    "gui/browser_ui.c": {
-    "documented": 86,
-    "total": 275,
-    "percent": 31.3
+    "documented": 87,
+    "total": 277,
+    "percent": 31.4
    },
    "gui/browser_ui_internal.h": {
     "documented": 15,
@@ -505,9 +505,9 @@
     "percent": 57.1
    },
    "include/css_select.h": {
-    "documented": 25,
-    "total": 40,
-    "percent": 62.5
+    "documented": 28,
+    "total": 45,
+    "percent": 62.2
    },
    "include/css_text.h": {
     "documented": 0,
@@ -1101,8 +1101,8 @@
    },
    "src/css_select.c": {
     "documented": 13,
-    "total": 20,
-    "percent": 65.0
+    "total": 24,
+    "percent": 54.2
    },
    "src/css_text.c": {
     "documented": 10,
@@ -1950,7 +1950,7 @@
   {
    "uid": "gui/browser_ui.c",
    "path": "modules/gui.browser_ui.c.jsonl",
-   "entities": 275
+   "entities": 277
   },
   {
    "uid": "gui/browser_ui_internal.h",
@@ -2110,7 +2110,7 @@
   {
    "uid": "include/css_select.h",
    "path": "modules/include.css_select.h.jsonl",
-   "entities": 40
+   "entities": 45
   },
   {
    "uid": "include/css_text.h",
@@ -2705,7 +2705,7 @@
   {
    "uid": "src/css_select.c",
    "path": "modules/src.css_select.c.jsonl",
-   "entities": 20
+   "entities": 24
   },
   {
    "uid": "src/css_text.c",
@@ -3275,7 +3275,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 2346
+  "total": 2353
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

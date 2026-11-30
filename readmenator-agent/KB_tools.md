@@ -157,7 +157,7 @@
   - `fetch` (function, line 18) `def fetch(url)`
   - `expand_imports` (function, line 32) `def expand_imports(css, base, depth)`
   - `inline_css` (function, line 49) `def inline_css(html, base)`
-  - `main` (function, line 70) `def main()`
+  - `main` (function, line 74) `def main()`
   - `repl` (function, line 35) `def repl(m)`
   - `repl` (function, line 50) `def repl(m)`
 

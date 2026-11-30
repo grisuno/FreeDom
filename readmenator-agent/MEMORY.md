@@ -2,12 +2,12 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 432 files at commit `eddb3f0862e7`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 432 files at commit `5479fe045df7`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (206), `null` (202), `max` (171), `spec` (161), `out` (160), `include` (160), `not` (159), `size` (153), `freedom` (146), `char` (137), `const` (135), `free` (133), `its` (132), `css` (123), `text` (121)
+- Domain vocabulary (term, files): `one` (206), `null` (202), `max` (171), `spec` (161), `out` (160), `include` (160), `not` (159), `size` (153), `freedom` (146), `char` (137), `const` (135), `free` (134), `its` (132), `css` (123), `text` (123)
 - Subsystem `include: browser_ui`: 72 files, core `gui/browser_ui.c`: ui_input_state: Live editable state for one form text control, aliasing a block of the current...
 - Subsystem `src: tab`: 63 files, core `src/tab.c`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
 - Subsystem `src: css`: 59 files, core `src/css.c`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
@@ -68,8 +68,8 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 289 files, 7120 symbols; docstrings on 29% of symbols; functions snake_case (98%); types PascalCase (1%); median file 192 lines, max 22638.
-- h: 124 files, 1981 symbols; docstrings on 38% of symbols; functions snake_case (98%); types PascalCase (0%); median file 69 lines, max 1351.
+- c: 289 files, 7146 symbols; docstrings on 29% of symbols; functions snake_case (98%); types PascalCase (1%); median file 192 lines, max 22751.
+- h: 124 files, 1986 symbols; docstrings on 38% of symbols; functions snake_case (98%); types PascalCase (0%); median file 69 lines, max 1359.
 - py: 14 files, 56 symbols; docstrings on 21% of symbols; functions snake_case (100%); median file 123 lines, max 345.
 - sh: 5 files, 0 symbols; median file 11 lines, max 90.
 - Tests: 112 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
@@ -89,7 +89,7 @@ Measured baseline:
 
 ## 6. Risks to respect
 
-- God nodes (changes ripple widely): `gui/browser_ui.c`, `include/css.h`, `src/tab.c`, `src/css.c`, `src/page_view.c`
+- God nodes (changes ripple widely): `gui/browser_ui.c`, `include/css.h`, `src/tab.c`, `src/page_view.c`, `src/css.c`
 - Hotspots (complex and central): `gui/browser_ui.c`, `src/tab.c`, `src/page_view.c`, `src/css.c`, `tests/test_css.c`
 - Cycle: `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 - Full blast radius: `readmenator-agent/GOTCHAS.md`; findings: `readmenator-agent/SECURITY.md`.

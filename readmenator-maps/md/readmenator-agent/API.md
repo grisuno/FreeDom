@@ -38,8 +38,8 @@ Depends on: `include/chrome_layout.h`
 
 ## fuzz/fuzz_css.c
 Depends on: `include/css.h`, `include/css_mq.h`, `include/css_select.h`, `include/flex_layout.h`
-- `fuzz_root_match` (function) `fuzz/fuzz_css.c:77` `static int fuzz_root_match(void *ctx, const css_sel *sel)` -- Root matcher for the attribute-scoped custom-property path: a fixed <html class="theme-dark" data-color-mode="dark">...
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_css.c:91` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `fuzz_root_match` (function) `fuzz/fuzz_css.c:80` `static int fuzz_root_match(void *ctx, const css_sel *sel)` -- Root matcher for the attribute-scoped custom-property path: a fixed <html class="theme-dark" data-color-mode="dark">...
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_css.c:94` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_css_counter.c
 Depends on: `include/css_counter.h`
