@@ -1764,3 +1764,26 @@ resaltado de código (`<span class=gp>...</span>` tras cada salto) dependía de 
 El ancestro más cercano que la declara decide a la vez el cubo genérico, la cara `@font-face` y la
 lista de nombres (`family_locked`). Antes cada parte se heredaba por separado: un
 `pre{font-family:Consolas,monospace}` sin cara propia tomaba la webfont sans del `body` (python.org).
+
+## Tanda 108 — espacio preservado, flotantes que no abren línea, procedencia del fondo
+
+- **`white-space` se hereda dentro de `<pre>`** (`pre_ancestor`): un `<div class=line>` por
+  línea de código (React, CodeMirror, Shiki) conserva la sangría. Bajo `pre`/`pre-wrap` el
+  espacio no es colapsable (CSS Text 3 §4.1.1): un run solo de espacios que ABRE la línea es
+  contenido; directo en un contenedor flex/grid sigue sin generar ítem. Todo bloque pre-like
+  parte sus `\n` en líneas, no solo el `<pre>` mismo.
+- **Un `<img>` flotante no abre su línea** (CSS 2.1 §9.5): el salto que consumió sigue
+  pendiente, así el `\n` que lo sigue es blanco al inicio de línea y no genera caja (sqlite.org:
+  el `.tagline{float:right}` caía debajo del logo).
+- **`pv_run.bg_inline`**: el fondo del run es de un elemento INLINE entre el texto y su bloque
+  (`bg_from_inline`); el pintor lo pinta tras sus glifos, nunca como banda de ancho completo
+  (gnu.org: `<a style=background>` centrado pintaba una barra de 1000 px). Viaja en el bit 2 de
+  `b[59]` del códec.
+- **`pv_box_def.oof_inline`**: una caja absoluta/fija cuyo display ORIGINAL era inline-level;
+  su posición estática queda en la línea, en la pluma. Una de nivel bloque empieza bajo la
+  línea abierta, en el borde de contenido de su PADRE (CSS 2.1 §10.3.7). Campo 278 del códec
+  de cajas.
+- **`width:auto`/`height:auto` del autor ganan a los atributos** (`css_style.width_auto`/
+  `height_auto`; HTML §15.4.3: los atributos son pistas de especificidad cero). Un eje `auto`
+  con el otro declarado conserva la proporción de los atributos; los dos `auto` = tamaño
+  natural. `width="30%"` nunca es 30 px.

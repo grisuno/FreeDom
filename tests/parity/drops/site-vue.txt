@@ -1,0 +1,15 @@
+Vue.js - The Progressive JavaScript Framework | Vue.js
+CSS drops: 17 declaration(s) dropped, 12 distinct
+  count  cause         property                     first value
+      3  bad-value     animation-delay              -.45s
+      2  bad-value     outline                      5px auto -webkit-focus-ring-color
+      2  unknown-prop  break-inside                 avoid
+      2  bad-value     filter                       grayscale()invert()
+      1  bad-value     overflow-y                   overlay
+      1  bad-value     list-style-type              "» "
+      1  unknown-prop  font-synthesis               none
+      1  bad-value     background                   -webkit-linear-gradient(315deg,#42d392 25%,#647eff)
+      1  bad-value     content                      url(/logo-uwu.png)
+      1  unknown-prop  -webkit-font-variant-ligatures contextual
+      1  unknown-prop  font-variant-ligatures       contextual
+      1  bad-value     height                       calc(0px - 55px - 0px)

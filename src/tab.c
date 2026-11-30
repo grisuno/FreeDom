@@ -145,7 +145,7 @@ static void ignore_sigpipe(void);
 #define TAB_WIRE_HEAD_N 6
 #define TAB_WIRE_A_N 40
 #define TAB_WIRE_B_N 70
-#define TAB_WIRE_BOX_F_N 278
+#define TAB_WIRE_BOX_F_N 279
 #define TAB_WIRE_GRID_N (PV_GRID_TRACKS + 1)
 
 /* A clip-edge percentage off the wire: per-mille, bounded like CSS_PCT_MAX (a hostile
@@ -965,8 +965,9 @@ static int write_view_raw(int wfd, const pv_view *v) {
              * read_view mirrors this). See pv_run.ph_color. */
             (int32_t)r->ph_color,
             /* text-wrap-style: balance, tanda 43 (appended). */
-            /* bit 0 = text_balance; bit 1 = ctl_bare (the control's frame was cleared). */
-            (int32_t)(r->text_balance | (r->ctl_bare << 1)),
+            /* bit 0 = text_balance; bit 1 = ctl_bare (the control's frame was cleared);
+             * bit 2 = bg_inline (the background is an inline element's). */
+            (int32_t)(r->text_balance | (r->ctl_bare << 1) | ((r->bg_inline & 1) << 2)),
             /* the image's height is its CSS px height, tanda 43 (appended). */
             (int32_t)(r->img_h_css | (r->img_inline << 1) | (r->img_lazy << 2)),
             /* the float founder's own width halves, tanda 44 (appended). */
@@ -1208,6 +1209,8 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)bd->mask_geo[3], (int32_t)bd->mask_geo[4], (int32_t)bd->mask_geo[5],
             (int32_t)bd->mask_geo[6], (int32_t)bd->mask_geo[7], (int32_t)bd->mask_geo[8],
             (int32_t)bd->mask_geo[9],
+            /* static position of an inline-level out-of-flow box, tanda 108 */
+            (int32_t)bd->oof_inline,
         };
         if (write_full(wfd, f, sizeof f) != 0) return -1;
         /* background-image url() text, 2026-07-16: length-prefixed like the run
@@ -3289,6 +3292,7 @@ static int read_view_raw(int fd, pv_view **out) {
                 memcpy(e.font_list, fontl, fll + 1);
             pv_set_text_ext(v, &e);
             v->runs[v->count - 1].ctl_bare = (b[59] & 2) ? 1 : 0;
+            v->runs[v->count - 1].bg_inline = (b[59] & 4) ? 1 : 0;
             free(fontl);
             fontl = NULL;
             /* gradient text, 2026-07-19: already resolved at build time, so it
@@ -3540,6 +3544,7 @@ static int read_view_raw(int fd, pv_view **out) {
         /* mask image geometry from the confined worker: the enums are clamped here, the
          * lengths are bounded by bx_background_layer exactly like the background's. */
         for (int k = 0; k < PV_MASK_GEO_N; ++k) bd.mask_geo[k] = f[268 + k];
+        bd.oof_inline = (f[278] != 0);
         if (bd.mask_geo[CSS_MG_REPEAT] < CSS_BGR_UNSET || bd.mask_geo[CSS_MG_REPEAT] > CSS_BGR_ROUND)
             bd.mask_geo[CSS_MG_REPEAT] = CSS_BGR_UNSET;
         if (bd.mask_geo[CSS_MG_SIZE] < 0 || bd.mask_geo[CSS_MG_SIZE] > CSS_BGS_CONTAIN)

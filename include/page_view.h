@@ -452,6 +452,10 @@ typedef struct pv_run {
     /* The author cleared the control's frame on every side (border:0 / border:none): the
      * painter drops the native chrome, as Firefox does. 0 otherwise (UA frame). */
     int     ctl_bare;
+    /* The run's background (bg_rgb) is an INLINE element's (an `<a>`/`<mark>` with a
+     * background and no box of its own): it paints behind the run's glyphs only, never
+     * as the full-width band a block's background gives its lines (CSS 2.1 10.6.1). */
+    int     bg_inline;
     char   *select_opts;   /* NULL or "optval||lbl||optval||lbl" for <select> */
     /* Author font-family list, normalized (css_style.font_list), owned; NULL =
      * none. The painter resolves it to a local family (spec/text_shape.md 7). */
@@ -540,6 +544,10 @@ typedef struct pv_box_def {
      * PV_LEN_UNSET = opaque. The box background fill multiplies by it. */
     int bg_alpha;
     int bg_clip;  /* css_bg_clip: border-box (0/1), padding-box (2), content-box (3); text is handled by the run path */
+    /* An absolutely positioned / fixed box whose ORIGINAL display was inline-level: its static
+     * position (CSS 2.1 10.3.7) is on the current line, at the pen. A block-level one starts
+     * a new line at the containing block's left edge even when it follows inline text. */
+    int oof_inline;
     int box_sizing;
     int pad_t, pad_r, pad_b, pad_l;
     int bord_tw, bord_rw, bord_bw, bord_lw;

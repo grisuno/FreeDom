@@ -177,6 +177,27 @@ css_sel *csel_compact_dup(const css_sel *sel);
  * the caller). Returns 1 if supported, 0 to drop the selector (fail closed). */
 int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);
 
+/* :is()/:where() with a COMPLEX argument (spec/css_select.md "Argumentos complejos").
+ * When the FIRST compound of the complex selector s[a,b) holds `:is(...)` or `:where(...)`
+ * one of whose arguments has a combinator, the selector is rewritten as a list of plain
+ * selectors that together match exactly the same elements:
+ *   X:is(S1, P c Q) R  ->  X:is(S1) R ,  P c (X+Q) R
+ * (X+Q = one compound with both sets of conditions). Each alternative carries the
+ * specificity of the ORIGINAL selector (:is() = its most specific argument, :where() = 0),
+ * which the caller stores over what csel_parse computed for the rewritten text. Applied
+ * repeatedly while the result still qualifies (nested :is()).
+ * Returns 1 when the selector was rewritten: *nout alternatives are in out[0..cap) (each
+ * text NUL-terminated; 0 alternatives = it can never match, e.g. `b:is(.w i)`). Returns 0
+ * when it does not qualify or does not fit: parse it as written. */
+#define CSEL_IS_TEXT_MAX 512
+#define CSEL_IS_MAX_ALT  8
+typedef struct csel_is_alt {
+    char text[CSEL_IS_TEXT_MAX];
+    int  spec;
+} csel_is_alt;
+int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+                   size_t *nout);
+
 /* True if *sel matches element *el against its ancestor chain. target_id
  * (optional) is the URL fragment for :target matching; NULL -> never matches.
  * allow_pseudo_el: 1 = CSS cascade mode (::before/::after match), 0 = DOM

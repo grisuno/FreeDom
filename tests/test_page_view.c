@@ -895,6 +895,117 @@ static void test_build_pre_trailing_newline_breaks(void **state) {
     hp_document_free(doc);
 }
 
+/* white-space is INHERITED: a block inside a <pre> (one `<div class=line>` per source line,
+ * the shape of every editor-rendered code sample: React, CodeMirror, Shiki) keeps its
+ * indentation. The leading spaces that open the line are content, not a collapsible gap
+ * (CSS Text 3 4.1.1 applies to `normal`/`nowrap`/`pre-line` only). Measured on react.dev:
+ * every line of the hero sample started at column 0. An author `white-space:normal` on the
+ * line still collapses. */
+static void test_build_pre_inherited_by_child_blocks(void **state) {
+    (void)state;
+    static const char CSS[] = ".n{white-space:normal}";
+    hp_document *doc = parse("<body><pre><code><div>f() {</div><div>  <span>ret</span>  1;</div>"
+                             "<div class=n>  <span>coll</span></div></code></pre></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    const pv_run *ind = find_text(v, "  ");
+    assert_non_null(ind);
+    assert_true(ind->block_break);                       /* the indent OPENS the line */
+    assert_int_equal(ind->white_space, CSS_WS_PRE);
+    assert_non_null(find_text(v, "  1;"));               /* inner run spaces preserved */
+    const pv_run *ret = find_text(v, "ret");
+    assert_non_null(ret);
+    assert_false(ret->block_break);                      /* same line as its indent */
+    assert_int_equal(ret->white_space, CSS_WS_PRE);
+    const pv_run *coll = find_text(v, "coll");
+    assert_non_null(coll);
+    assert_true(coll->block_break);                      /* author normal: gap dropped */
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* A floated replaced element does not begin its line (CSS 2.1 9.5: it is out of flow), so
+ * the source newline after `<img style=float:left>` is white space at the START of the line
+ * and is removed (CSS Text 3 4.1.2). Emitted, it made an empty line box beside the float and
+ * the next float (`.tagline{float:right}`) was placed below the logo instead of beside it:
+ * sqlite.org's header. A float after real text still leaves the gap between words. */
+static void test_build_space_after_leading_float_img_dropped(void **state) {
+    (void)state;
+    static const char CSS[] = ".l{float:left;width:200px;height:100px}.r{float:right}";
+    hp_document *doc = parse("<body><img class=l alt=L src=a.png>\n<div class=r>T</div>"
+                             "<p>w1 <img class=l alt=M src=b.png> w2</p></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    for (size_t i = 0; i < v->count; ++i) {
+        const pv_run *r = &v->runs[i];
+        if (r->text != NULL && strcmp(r->text, " ") == 0) fail_msg("blank line box at run %zu", i);
+    }
+    const pv_run *w2 = find_text(v, " w2");
+    assert_non_null(w2);                                 /* the mid-line space survives */
+    assert_false(w2->block_break);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* An inline element's background is its OWN glyphs' fill, not a band across its block's
+ * line (CSS 2.1 10.6.1): `<p style=text-align:center><a style=background:orange>` painted a
+ * 1000px orange bar (gnu.org). The run says where its background came from. */
+static void test_build_bg_inline_flag(void **state) {
+    (void)state;
+    static const char CSS[] = ".o{background:#ffa500} .blk{background:#eeeeee}";
+    hp_document *doc = parse("<body><p><a class=o href=x>Donate</a></p>"
+                             "<div class=blk>band</div></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    const pv_run *a = find_text(v, "Donate"), *b = find_text(v, "band");
+    assert_non_null(a); assert_non_null(b);
+    assert_int_equal(a->bg_rgb, 0xffa500);
+    assert_int_equal(a->bg_inline, 1);
+    assert_int_equal(b->bg_inline, 0);                  /* the block's box paints it */
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* The static position of an absolutely positioned box comes from its hypothetical box with
+ * its OWN display (CSS 2.1 10.3.7): an inline `<span>` stays on the line, a `<p>` starts a
+ * new one. The box says which. */
+static void test_build_oof_inline_static_flag(void **state) {
+    (void)state;
+    static const char CSS[] = ".ab{position:absolute;top:0}";
+    hp_document *doc = parse("<body><p>text <span class=ab>s1</span></p><p class=ab>p1</p></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    const pv_run *sp = find_text(v, "s1"), *pp = find_text(v, "p1");
+    assert_non_null(sp); assert_non_null(pp);
+    assert_true(sp->block_id >= 0 && pp->block_id >= 0);
+    assert_int_equal(pv_box_at(v, (size_t)sp->block_id)->oof_inline, 1);
+    assert_int_equal(pv_box_at(v, (size_t)pp->block_id)->oof_inline, 0);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* An author `width:auto; height:auto` beats the <img width height> attributes (HTML 15.4.3
+ * maps them to zero-specificity hints), and a percentage attribute is never a px size:
+ * go.dev's `<img width="30%" height="48">` logos with `width:auto;height:auto` painted 30x48. */
+static void test_build_img_css_auto_beats_attributes(void **state) {
+    (void)state;
+    static const char CSS[] = ".a{width:auto;height:auto}";
+    hp_document *doc = parse("<body><img class=a width=40 height=48 src=a.png alt=A>"
+                             "<img width=30% height=20 src=b.png alt=B>"
+                             "<img width=40 height=48 src=c.png alt=C></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    const pv_run *a = find_text(v, "A"), *b = find_text(v, "B"), *c = find_text(v, "C");
+    assert_non_null(a); assert_non_null(b); assert_non_null(c);
+    assert_true(a->img_w <= 0 && a->img_h <= 0);        /* intrinsic size decides */
+    assert_true(b->img_w <= 0);                         /* 30% is not 30px */
+    assert_int_equal(b->img_h, 20);
+    assert_int_equal(c->img_w, 40);                     /* no CSS: the attributes */
+    assert_int_equal(c->img_h, 48);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 /* The source newlines of a <pre> are forced line breaks INSIDE one block: the first line
  * opens the block (its margins), the rest only start a new line (PV_BR_CONT), or the
  * <pre>'s 1em margins were laid out again between every two lines. */
@@ -6246,6 +6357,11 @@ int main(void) {
         cmocka_unit_test(test_build_ua_mono_and_italic_tags),
         cmocka_unit_test(test_build_generic_mono_default_size),
         cmocka_unit_test(test_build_pre_lines_are_one_block),
+        cmocka_unit_test(test_build_pre_inherited_by_child_blocks),
+        cmocka_unit_test(test_build_space_after_leading_float_img_dropped),
+        cmocka_unit_test(test_build_bg_inline_flag),
+        cmocka_unit_test(test_build_oof_inline_static_flag),
+        cmocka_unit_test(test_build_img_css_auto_beats_attributes),
         cmocka_unit_test(test_build_pre_trailing_newline_breaks),
         cmocka_unit_test(test_build_svg_fill_current_color_takes_text_color),
         cmocka_unit_test(test_build_svg_fills_narrow_ancestor),

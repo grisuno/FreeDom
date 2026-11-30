@@ -278,6 +278,7 @@ static void run_init_common(pv_run *r) {
     r->own_box_id = -1;
     r->ph_color = PV_PH_THEME;
     r->ctl_bare = 0;
+    r->bg_inline = 0;
     r->input_type = 0;
     r->name = NULL;
     r->value = NULL;
@@ -1132,6 +1133,21 @@ static int causes_block_break(lxb_tag_id_t t, css_display display) {
  * vacías"). Comment and other node types are ignored (they carry no content). */
 /* True iff a TEXT node carries nothing but HTML whitespace (so it contributes no
  * content of its own). */
+static lxb_tag_id_t node_tag(const lxb_dom_node_t *n);
+
+/* True when an ancestor element of `n` (inclusive) is one whose UA style is
+ * `white-space: pre` (HTML Rendering 15.3.3: pre, listing, xmp, plaintext). */
+static int pre_ancestor(const lxb_dom_node_t *n) {
+    for (int guard = 0; n != NULL && guard < 4096; ++guard, n = n->parent) {
+        if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        lxb_tag_id_t t = node_tag(n);
+        if (t == LXB_TAG_PRE || t == LXB_TAG_LISTING || t == LXB_TAG_XMP ||
+            t == LXB_TAG_PLAINTEXT)
+            return 1;
+    }
+    return 0;
+}
+
 static int text_node_is_blank(const lxb_dom_node_t *c) {
     lxb_dom_text_t *tx = lxb_dom_interface_text((lxb_dom_node_t *)c);
     const char *d = (const char *)tx->char_data.data.data;
@@ -2081,6 +2097,7 @@ static void boxdef_from_style(pv_box_def *d, const css_style *cs) {
               : -1;
     d->bg_alpha = cs->bg_alpha;
     d->bg_clip = (cs->bg_clip == CSS_BGC_PADDING_BOX || cs->bg_clip == CSS_BGC_CONTENT_BOX) ? cs->bg_clip : 0;
+    d->oof_inline = 0;
     d->box_sizing = cs->box_sizing;
     d->pad_t = (cs->pad_top    != CSS_LEN_UNSET) ? cs->pad_top    : 0;
     d->pad_r = (cs->pad_right  != CSS_LEN_UNSET) ? cs->pad_right  : 0;
@@ -3068,6 +3085,13 @@ static int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_st
         r->def[id].bg_rgb = inherited_text_color(node, sheet, cache);
     if (id >= 0 && r->count > before && cs->display == CSS_DISP_INLINE_BLOCK)
         r->def[id].line_align = inherited_line_align(node, sheet, cache);
+    /* The hypothetical box that decides an out-of-flow box's static position keeps the
+     * element's own display (CSS 2.1 10.3.7): inline-level stays on the line. */
+    if (id >= 0 && r->count > before && is_out_of_flow(cs))
+        r->def[id].oof_inline = cs->display == CSS_DISP_INLINE ||
+                                cs->display == CSS_DISP_INLINE_BLOCK ||
+                                is_inline_container_style(cs) ||
+                                (cs->display == CSS_DISP_UNSET && !is_block_tag(node_tag(node)));
     /* An inline-level flex/grid container with `width:auto` shrinks to fit like an
      * inline-block (CSS 2.1 10.3.9) -- unless it is a flex/grid ITEM, which is
      * blockified (Display 3 2.7) and sized by its container. */
@@ -3159,8 +3183,21 @@ static int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet,
 static void apply_css_replaced_size(lxb_dom_element_t *el, const css_sheet *sheet,
                                     pv_style_cache *cache, int *iw, int *ih) {
     const css_style *own = cached_element_style_ref(el, sheet, cache);
+    int aw = *iw, ah = *ih;                       /* the attributes (or -1) */
     if (own->width  > 0 && own->width  <= CSS_LEN_MAX) *iw = own->width;
     if (own->height > 0 && own->height <= CSS_LEN_MAX) *ih = own->height;
+    /* An author `auto` outranks the width/height attributes (zero-specificity hints,
+     * HTML 15.4.3). What the attributes still give is the aspect-ratio hint: one axis
+     * declared and the other auto keeps their ratio (`img{height:auto}` beside
+     * width=640 height=480 stays 480); both auto is the image's natural size. */
+    if (own->width_auto && own->height_auto) {
+        *iw = -1;
+        *ih = -1;
+    } else if (own->height_auto) {
+        *ih = (aw > 0 && ah > 0 && *iw > 0) ? (int)((long)*iw * ah / aw) : -1;
+    } else if (own->width_auto) {
+        *iw = (aw > 0 && ah > 0 && *ih > 0) ? (int)((long)*ih * aw / ah) : -1;
+    }
 }
 
 /* 1 when the element's height is a CSS px length (apply_css_replaced_size took it). */
@@ -4781,6 +4818,9 @@ static int parse_dim(const lxb_char_t *s, size_t len) {
         v = v * 10 + (s[i] - '0');
         if (v > PV_MAX_DIM) { v = PV_MAX_DIM; break; }
     }
+    /* `width="30%"` is a percentage of the containing block (HTML 2.4.4.5), never 30 px. */
+    while (i < len && ((s[i] >= '0' && s[i] <= '9') || s[i] == '.')) ++i;
+    if (i < len && s[i] == '%') return -1;
     return (int)v;
 }
 
@@ -6112,6 +6152,20 @@ pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
                            viewport_w, NULL, out);
 }
 
+/* True when the background a text run takes (resolve_context: the nearest ancestor's) is
+ * an INLINE element's: some element strictly between the text and its block declares one.
+ * Such a background covers the element's own glyphs, not its block's whole line. */
+static int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
+                          const css_sheet *sheet, pv_style_cache *cache) {
+    for (int guard = 0; p != NULL && p != block && guard < 4096; ++guard, p = p->parent) {
+        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        const css_style *cs = cached_element_style_ref(lxb_dom_interface_element(
+                                  (lxb_dom_node_t *)p), sheet, cache);
+        if (cs->background >= 0 || cs->background == CC_COLOR_CURRENT) return 1;
+    }
+    return 0;
+}
+
 pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
                           int prefers_dark, const char *extern_css, size_t extern_len,
                           int viewport_w, shc_cache *sheets, pv_view **out) {
@@ -6943,6 +6997,12 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                         (dcs->display == CSS_DISP_UNSET || dcs->display == CSS_DISP_INLINE)
                         && !is_out_of_flow(dcs) && dcs->float_side != CSS_FLOAT_LEFT
                         && dcs->float_side != CSS_FLOAT_RIGHT && !img_item;
+                    /* A float is out of flow (CSS 2.1 9.5): it does not begin the line, so
+                     * the break it consumed is still pending for what follows -- white
+                     * space after it is at the line's start and generates nothing. */
+                    if (brk && (dcs->float_side == CSS_FLOAT_LEFT ||
+                                dcs->float_side == CSS_FLOAT_RIGHT))
+                        pending_break = 1;
                 }
                 /* resolve_context tracks the innermost box-generating ANCESTOR, not
                  * the replaced element itself, so an <img> that carries its own box
@@ -7423,22 +7483,21 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
          * whitespace to a single space (the spec). A <pre> tag's UA default
          * of white-space:pre is honored too (a pre with no CSS still preserves
          * whitespace; otherwise the parser keeps tabs that we then collapse). */
-        int is_pre_like = (ext.white_space == CSS_WS_PRE ||
-                           ext.white_space == CSS_WS_PRE_WRAP ||
-                           ext.white_space == CSS_WS_PRE_LINE ||
-                           (block != NULL && node_tag(block) == LXB_TAG_PRE));
-        char *collapsed = is_pre_like ? dup_n(raw, raw_len) : collapse_ws(raw, raw_len);
-        if (collapsed == NULL) { rc = PV_ERR_OOM; goto cleanup; }
-        if (collapsed[0] == '\0' && !br_line) { free(collapsed); continue; }
-
         /* UA-defaults for <pre>: white-space:pre to preserve whitespace,
-         * font-family:monospace as required by the HTML spec. */
-        if (block != NULL && node_tag(block) == LXB_TAG_PRE) {
-            if (ext.white_space == 0)
-                ext.white_space = CSS_WS_PRE;
+         * font-family:monospace as required by the HTML spec. Both INHERIT: a
+         * `<div class=line>` inside the <pre> (editor-rendered code) keeps them,
+         * unless the author's cascade already decided white-space on the way. */
+        if (ext.white_space == CSS_WS_UNSET && pre_ancestor(n->parent)) {
+            ext.white_space = CSS_WS_PRE;
             if (ext.font_family == CSS_FF_UNSET)
                 ext.font_family = CSS_FF_MONO;
         }
+        int is_pre_like = (ext.white_space == CSS_WS_PRE ||
+                           ext.white_space == CSS_WS_PRE_WRAP ||
+                           ext.white_space == CSS_WS_PRE_LINE);
+        char *collapsed = is_pre_like ? dup_n(raw, raw_len) : collapse_ws(raw, raw_len);
+        if (collapsed == NULL) { rc = PV_ERR_OOM; goto cleanup; }
+        if (collapsed[0] == '\0' && !br_line) { free(collapsed); continue; }
         mono_generic_size(&ext, &font_scale);
 
         /* R8: ::before generated content. Emit once per element: check if the
@@ -7645,8 +7704,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
          * block_break, so ASCII art and code blocks render line-by-line.
          * The UA white-space:pre preserves the raw \n chars; here they become
          * structural breaks instead of flowing as one long nowrap line. */
-        int is_pre_tag = !br_line &&
-                         (is_pre_like && block != NULL && node_tag(block) == LXB_TAG_PRE);
+        int is_pre_tag = !br_line && is_pre_like && block != NULL;
         if (is_pre_tag) {
             char *start = collapsed;
             int first = 1;
@@ -7680,6 +7738,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 pv_set_indent(v, list_depth);
                 pv_set_color(v, fg);
                 pv_set_bgcolor(v, bg);
+                if (bg >= 0) v->runs[v->count - 1].bg_inline =
+                                 bg_from_inline(n->parent, block, sheet, &cache);
                 pv_set_text_style(v, align, font_scale, font_abs, line_scale, text_decoration);
                 pv_set_container(v, cont.id, cont.display, cont.gap, cont.justify, cont.cols,
                                  cont.wrap, cont.row_gap, cont.align_items);
@@ -7741,6 +7801,9 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
         for (const char *c = collapsed; *c != '\0'; ++c) {
             if (*c != ' ') { has_content = 1; break; }
         }
+        /* Preserved spaces are not collapsible (CSS Text 3 4.1.1): under pre/pre-wrap
+         * a line that opens with indentation keeps it. */
+        int ws_kept = (ext.white_space == CSS_WS_PRE || ext.white_space == CSS_WS_PRE_WRAP);
         /* Whitespace-only text inside a heading is source formatting, never content:
          * a heading's visual identity comes from its child elements (links, spans).
          * Emitting an empty heading block for a \n between <h2> and <a> creates
@@ -7772,7 +7835,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
         if (!has_content) {
             int direct_in_cont = cont.id >= 0 && (size_t)cont.id < reg.count &&
                                   n->parent == reg.node[cont.id];
-            if (brk || direct_in_cont || (own_oof && starts_block)) {
+            if (direct_in_cont || ((brk || (own_oof && starts_block)) && !ws_kept)) {
                 if (brk) pending_break = 1;
                 free(collapsed);
                 continue;
@@ -7815,6 +7878,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
         pv_set_indent(v, list_depth);
         pv_set_color(v, fg);
         pv_set_bgcolor(v, bg);
+        if (bg >= 0) v->runs[v->count - 1].bg_inline =
+                         bg_from_inline(n->parent, block, sheet, &cache);
         pv_set_text_style(v, align, font_scale, font_abs, line_scale, text_decoration);
         annotate_flow_run(v, &reg, &items, &cont, &box);
                 pv_set_text_ext(v, &ext);

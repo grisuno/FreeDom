@@ -49,7 +49,11 @@ def expand_imports(css, base, depth):
 def inline_css(html, base):
     def repl(m):
         tag = m.group(0)
-        if not re.search(r'rel\s*=\s*["\']?stylesheet', tag, re.I):
+        # rel is a token list: `preload stylesheet` (Vue/VitePress) is a stylesheet,
+        # `alternate stylesheet` is not applied by default.
+        rel = re.search(r'rel\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))', tag, re.I)
+        toks = (rel.group(1) or rel.group(2) or rel.group(3) or "").lower().split() if rel else []
+        if "stylesheet" not in toks or "alternate" in toks:
             return tag
         href = re.search(r'(?<![\w-])href\s*=\s*["\']([^"\']+)', tag, re.I)
         if not href:

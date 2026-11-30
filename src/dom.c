@@ -450,7 +450,16 @@ static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap) {
                 if (br == 0 && par == 0) {
                     if (n < cap) {
                         css_sel s;
-                        if (csel_parse(sel, start, i, &s)) {
+                        csel_is_alt alts[CSEL_IS_MAX_ALT];
+                        size_t nalt = 0;
+                        if (csel_expand_is(sel, start, i, alts, CSEL_IS_MAX_ALT, &nalt)) {
+                            for (size_t k = 0; k < nalt && n < cap; ++k) {
+                                if (!csel_parse(alts[k].text, 0, strlen(alts[k].text), &s))
+                                    continue;
+                                s.order = (int)n; s.rule = 0;
+                                out[n++] = s;
+                            }
+                        } else if (csel_parse(sel, start, i, &s)) {
                             s.order = (int)n; s.rule = 0;
                             out[n++] = s;
                         }

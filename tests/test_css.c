@@ -1865,6 +1865,58 @@ static void test_not_unreadable_argument_fails_closed(void **state) {
     css_free(sh);
 }
 
+/* :is()/:where() whose argument is a COMPLEX selector (Selectors 4 4.2/4.4), in the first
+ * compound: Tailwind v4 emits every `*:`, `**:`, `group-*`, `peer-*` and `dark:` variant in
+ * this shape (`:is(.\*\*\:x *).line`, `.y:where(.dark *)`). The argument was skipped, so
+ * none of them ever matched: tailwindcss.com's code sample lost its line blocks. The
+ * rewrite keeps the specificity of the original: :is() adds its most specific argument,
+ * :where() adds nothing. spec/css_select.md "Argumentos complejos". */
+static void test_is_where_complex_argument(void **state) {
+    (void)state;
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(":is(.w *).line{color:#111111}"
+                               ":is(.w > *).k{color:#222222}"
+                               ".t:where(.dark *){color:#333333} .t{color:#444444}"
+                               ".u:where(.dark, .dark *){color:#555555}"
+                               ".gh:is(:where(.group):hover *){color:#666666}"
+                               ":is(:is(.a *).ln *):not(.z){color:#777777}"
+                               ":is(#i *).m{color:#888888} .m.n{color:#999999}"
+                               "b:is(.w i){color:#121212}", 0, &sh), CSS_OK);
+    const char *w[] = { "w" }, *line[] = { "line" }, *k[] = { "k" }, *dark[] = { "dark" };
+    const char *t[] = { "t" }, *u[] = { "u" }, *grp[] = { "group" }, *gh[] = { "gh" };
+    const char *a[] = { "a" }, *ln[] = { "ln" }, *mn[] = { "m", "n" };
+    css_element root = el_node("div", NULL, w, 1, NULL);
+    css_element mid = el_node("p", NULL, NULL, 0, &root);
+    css_element l1 = el_node("span", NULL, line, 1, &mid);
+    assert_int_equal(css_resolve_el(sh, &l1, NULL, 0).color, 0x111111);
+    css_element lone = el_node("span", NULL, line, 1, NULL);
+    assert_int_equal(css_resolve_el(sh, &lone, NULL, 0).color, -1);
+    css_element kc = el_node("span", NULL, k, 1, &root);          /* child of .w */
+    assert_int_equal(css_resolve_el(sh, &kc, NULL, 0).color, 0x222222);
+    css_element kg = el_node("span", NULL, k, 1, &mid);           /* grandchild: no */
+    assert_int_equal(css_resolve_el(sh, &kg, NULL, 0).color, -1);
+    css_element dk = el_node("html", NULL, dark, 1, NULL);
+    css_element te = el_node("p", NULL, t, 1, &dk);
+    assert_int_equal(css_resolve_el(sh, &te, NULL, 0).color, 0x444444);  /* :where adds 0 */
+    css_element ue = el_node("p", NULL, u, 1, &dk);
+    assert_int_equal(css_resolve_el(sh, &ue, NULL, 0).color, 0x555555);
+    css_element g = el_node("a", NULL, grp, 1, NULL);
+    css_element ge = el_node("span", NULL, gh, 1, &g);
+    assert_int_equal(css_resolve_el(sh, &ge, NULL, 0).color, -1);
+    g.state = CSEL_STATE_HOVER;
+    assert_int_equal(css_resolve_el(sh, &ge, NULL, 0).color, 0x666666);
+    css_element ea = el_node("div", NULL, a, 1, NULL);
+    css_element eln = el_node("span", NULL, ln, 1, &ea);
+    css_element inner = el_node("i", NULL, NULL, 0, &eln);
+    assert_int_equal(css_resolve_el(sh, &inner, NULL, 0).color, 0x777777);
+    css_element idr = el_node("div", "i", NULL, 0, NULL);
+    css_element m = el_node("p", NULL, mn, 2, &idr);
+    assert_int_equal(css_resolve_el(sh, &m, NULL, 0).color, 0x888888);   /* 110 > 20 */
+    css_element bw = el_node("b", NULL, NULL, 0, &root);
+    assert_int_equal(css_resolve_el(sh, &bw, NULL, 0).color, -1);         /* b is not i */
+    css_free(sh);
+}
+
 static void test_pseudo_content_before_after_separate(void **state) {
     (void)state;
     css_sheet *sh = NULL;
@@ -6405,6 +6457,7 @@ int main(void) {
         cmocka_unit_test(test_media_query_length_honours_its_unit),
         cmocka_unit_test(test_selector_list_splits_top_level_commas_only),
         cmocka_unit_test(test_not_unreadable_argument_fails_closed),
+        cmocka_unit_test(test_is_where_complex_argument),
         cmocka_unit_test(test_not_with_pseudo_class),
         cmocka_unit_test(test_container_query_real_width),
     };

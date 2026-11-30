@@ -1497,6 +1497,16 @@ static int image_display_size(const browser_window *w, const rd_block *blk,
     double scale = (base_w > box_w) ? box_w / base_w : 1.0;
     *dw = base_w * scale;
     *dh = base_h * scale;
+    /* max-height caps the used height (CSS 2.1 10.7). With an auto width the ratio is
+     * kept (the constraint table of 10.4): go.dev's `img{height:auto;max-height:2rem}`
+     * logos are 32px tall at their own aspect, not 51px. */
+    const pv_box_def *od = (blk->own_box_id >= 0 && w->doc != NULL)
+                         ? rd_box_at(w->doc, (size_t)blk->own_box_id) : NULL;
+    if (od != NULL && od->box_max_h > 0 && *dh > (double)od->box_max_h) {
+        double mh = (double)od->box_max_h;
+        if (blk->video_w <= 0) *dw = *dw * mh / *dh;
+        *dh = mh;
+    }
     return 1;
 }
 
@@ -3917,6 +3927,9 @@ typedef struct rc_row {
  * resolved out-of-flow rect to the right ancestor). */
 typedef struct rc_box {
     double x, top, w, h;   /* border-box rect (layout space) */
+    /* 1-based index of the text row an inline-level box sits on (0 = not an inline box):
+     * the row's text-align shift moves the box with its glyphs. */
+    int    ibox_row;
     int    block_id;       /* pv_box_def index, -1 if none */
     int    bord_tw, bord_rw, bord_bw, bord_lw;
     int    bord_ts, bord_rs, bord_bs, bord_ls;
@@ -4169,6 +4182,7 @@ typedef struct rc_state {
     int    bg_rgb;       /* current block's author background-color, or -1 */
     int    line_bg;      /* background shared by the fragments of the open line, or -1 */
     int    line_bg_mixed;/* set when the open line's fragments disagree on background */
+    int    bg_inline;    /* bg_rgb is an inline element's (rd_block.bg_inline): never a band */
     double bg_w;         /* background width for the current rows; 0 = full content width */
     int    align;        /* current block's author text-align (css_align), 0 = left/unset */
     int    line_scale;   /* current block's author line-height percent, 0 = use theme spacing */
@@ -4657,6 +4671,9 @@ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double
         memset(bx, 0, sizeof *bx);
         bx->block_id = ib->id;
         bx->x = s->indent_px + x0;
+        /* The row this box closes with is the next one flush_line adds: its text-align
+         * shift is applied to the box too once the layout is final (align_inline_boxes). */
+        bx->ibox_row = (int)L->nrow + 1;
         bx->top = row_top;
         bx->w = x1 - x0;
         bx->h = row_h;
@@ -4756,6 +4773,8 @@ static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
     *baseline_off = above;
     *h = above + below;
 }
+
+static void align_inline_boxes(rc_layout *L, double content_w);
 
 static void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
     if (!s->line_open) return;
@@ -4915,6 +4934,9 @@ static void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
          * inline highlight across the whole line (they do not). */
         if (s->line_first == L->nfrag - 1) { s->line_bg = s->bg_rgb; s->line_bg_mixed = 0; }
         else if (s->bg_rgb != s->line_bg) s->line_bg_mixed = 1;
+        /* An inline element's background is its glyphs' own fill (the per-fragment
+         * paint), never the line's band, even when it is all the line holds. */
+        if (s->bg_inline && s->bg_rgb >= 0) s->line_bg_mixed = 1;
         f->family = x->family; f->webfont = x->webfont; f->localfont = x->localfont;
         f->transform = x->transform;
         f->letter_spacing = x->letter_spacing; f->valign_dy = x->valign_dy;
@@ -5105,7 +5127,10 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
              * start, so indenting first and opening after threw the indent away. */
             size_t k = i;
             while (k < n && src[k] == ' ') ++k;
-            if (k > i && k < n) open_line(L, s);
+            /* A run of preserved spaces alone (the indent of a highlighted code line,
+             * `  <span>return</span>`) is content of the line too: it must open it,
+             * or the next run's open_line put the pen back at the line start. */
+            if (k > i) open_line(L, s);
             while (i < n && src[i] == ' ') { ++i; s->pen_x += space_w; }
             if (i >= n) break;
         } else {
@@ -6028,6 +6053,32 @@ static int box_is_strict_descendant(const rd_doc *doc, int id, int anc) {
 
 static int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 
+/* The horizontal edges (padding + border + margin) of the boxes that sit BETWEEN a flex
+ * item's own box and the nested container it holds: the nested container's box and every
+ * wrapper up to, not including, the item box. item_sides_at_level_raw climbs from the
+ * container's box to the item box and reports only the item box's sides, and
+ * nested_cont_basis measures only the container's items, so the padding of a container
+ * wrapped in an undecorated item was counted by nobody: Vue's `div.vt-flyout >
+ * button{display:flex;padding:0 12px} > span{display:flex}` measured 24px short and its
+ * nowrap label broke one letter per line. 0 when the item box IS the container's box or
+ * the chain does not reach it. */
+static double nested_wrap_inset(const rd_doc *doc, int child_cid, int item_box) {
+    const pv_cont_def *ccd = (child_cid >= 0) ? rd_cont_at(doc, (size_t)child_cid) : NULL;
+    if (ccd == NULL || item_box < 0 || ccd->box_id < 0 || ccd->box_id == item_box) return 0.0;
+    double acc = 0.0;
+    int id = ccd->box_id;
+    for (int guard = 0; id >= 0 && guard < 256; ++guard) {
+        if (id == item_box) return acc;
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d == NULL) return 0.0;
+        item_sides es = item_sides_from_box(doc, id, 0.0);
+        acc += es.pl + es.pr + es.bl + es.br
+             + (es.ml > 0.0 ? es.ml : 0.0) + (es.mr > 0.0 ? es.mr : 0.0);
+        id = d->parent_id;
+    }
+    return 0.0;
+}
+
 /* The advance of one collapsed word space in the font of block `b`: what separates two
  * inline-level atoms written with white space between them (the worker has no fonts, so
  * the space travels as a marker). The caller's font state is preserved. */
@@ -6354,6 +6405,16 @@ static double measure_item_w_at(cairo_t *cr, const browser_window *w,
             if (bk->block_break || (tc != pc && (tc >= 0 || pc >= 0))) flush_line(&M, &si, th);
         }
         si.bg_rgb = -1;
+        /* An inline box's horizontal MARGINS are spent on the line around its content
+         * (reconcile_boxes_below adds them to the pen in the layout); the measure has to
+         * spend them too, or the label wraps inside an item sized without them: Vue's
+         * `Get Started <svg style=margin-left:2px>` button put its arrow on a 2nd line. */
+        const pv_box_def *ibd = (bk->block_id >= 0) ? rd_box_at(doc, (size_t)bk->block_id) : NULL;
+        if (ibd != NULL && ibd->display != CSS_DISP_INLINE_BOX) ibd = NULL;
+        if (ibd != NULL && (k == b0 || rd_at(doc, k - 1)->block_id != bk->block_id)) {
+            double ml = bx_lp_px(ibd->box_l, 0, 0.0) - box_pad_px(ibd->pad_l, ibd->pad_l_pct, 0.0);
+            if (ml > 0.0) { open_line(&M, &si); si.pen_x += ml; }
+        }
         /* A replaced element contributes its own intrinsic box, not the width of its
          * markup/alt flowed as text. An inline-level one is an atom of its line, so
          * it adds to that line's width exactly as the layout places it
@@ -6381,11 +6442,20 @@ static double measure_item_w_at(cairo_t *cr, const browser_window *w,
             if (si.pen_x > atom_line_max) atom_line_max = si.pen_x;
         } else if (rw >= 0.0) {
             if ((replaced_is_inline_level(&si, bk) || replaced_opens_inline_line(doc, k, b1) > 0)
-                && place_inline_replaced(cr, &M, &si, th, w, bk, measure_w))
-                continue;
-            if (rw > repl_max) repl_max = rw;
+                && place_inline_replaced(cr, &M, &si, th, w, bk, measure_w)) {
+                /* placed on the line as an atom */
+            } else if (rw > repl_max) {
+                repl_max = rw;
+            }
         } else {
             flow_text_block(cr, w, &M, &si, th, bk, measure_w);
+        }
+        if (ibd != NULL && (k + 1 >= b1 || rd_at(doc, k + 1)->block_id != bk->block_id)) {
+            double mr = bx_lp_px(ibd->box_r, 0, 0.0) - box_pad_px(ibd->pad_r, ibd->pad_r_pct, 0.0);
+            if (mr > 0.0 && si.line_open) {
+                si.pen_x += mr;
+                if (si.pen_x > atom_line_max) atom_line_max = si.pen_x;
+            }
         }
     }
     flush_line(&M, &si, th);
@@ -6599,6 +6669,7 @@ static double nested_cont_basis(cairo_t *cr, const browser_window *w,
             base = (decl > 0.0)
                  ? decl + isd.ml + isd.mr
                  : nested_cont_basis(cr, w, th, doc, k, e, child, content_w, depth + 1, cyclic)
+                   + nested_wrap_inset(doc, child, isd.box)
                    + isd.pl + isd.pr + isd.bl + isd.br + isd.ml + isd.mr;
         } else if (cyclic) {
             /* An intrinsic size contribution is the item's max-content, not its
@@ -6760,7 +6831,7 @@ static void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                                   size_t run_i, int stop_at);
 static int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at);
 static void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
-                          double *x, double *y);
+                          const pv_box_def *root, double *x, double *y);
 static int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id);
 
 /* Item index of run `bk` at container level `cid`: the run's own cont_item when it
@@ -7325,7 +7396,7 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                                         bk->block_id);
                 size_t sbid = (size_t)oroot;
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
-                    oof_static_xy(s, th, content_w, &L->oof_sx[sbid], &L->oof_sy[sbid]);
+                    oof_static_xy(s, th, content_w, rd_box_at(doc, sbid), &L->oof_sx[sbid], &L->oof_sy[sbid]);
                     L->oof_static_set[sbid] = 1;
                 }
                 continue;
@@ -7397,6 +7468,7 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             const rd_block *bk = rd_at(doc, k);
             if (bk->block_break) flush_line(L, s, th);
             s->bg_rgb = (!w->force_theme) ? bk->bg_rgb : -1;
+            s->bg_inline = bk->bg_inline;
             flow_text_block(cr, w, L, s, th, bk, content_w);
         }
         return;
@@ -7543,6 +7615,7 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                      * and its `justify-content:end` list landed mid-row. */
                     b = nested_cont_basis(cr, w, th, doc, gstart[j], gstart[j + 1],
                                           nb_child, content_w, 0, 1)
+                      + nested_wrap_inset(doc, nb_child, sd.box)
                       + sd.pl + sd.pr + sd.bl + sd.br + sd.ml + sd.mr;
                 }
                 if (b > content_w) b = content_w;
@@ -7774,6 +7847,7 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             const rd_block *bk = rd_at(doc, k);
             if (bk->block_break) flush_line(L, s, th);
             s->bg_rgb = (!w->force_theme) ? bk->bg_rgb : -1;
+            s->bg_inline = bk->bg_inline;
             flow_text_block(cr, w, L, s, th, bk, content_w);
         }
         return;
@@ -8017,6 +8091,7 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 reconcile_boxes_below(cr, w, L, &si, th, doc, inner_w, bk->block_id, m, stop_at);
                 int owns = (rb >= 0 && bk->block_id == rb);
                 si.bg_rgb = (owns || w->force_theme) ? -1 : bk->bg_rgb;
+                si.bg_inline = bk->bg_inline;
                 /* A replaced element (image/svg/form control/video) inside a flex item
                  * emits its atomic row here, sized to the element, rather than flowing
                  * as zero-width text -- the same row the top-level path produces, so the
@@ -8260,6 +8335,7 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 bx->w = (bw < 0.0) ? 0.0 : bw;
                 bx->h = (kid->h < 0.0) ? 0.0 : kid->h;
                 bx->block_id = item_box[j];
+                bx->ibox_row = 0;   /* placed by its container now, not by a line */
                 rc_box_copy_decoration(bx, def);
                 bx->hidden = (def->visibility == CSS_VIS_HIDDEN ||
                               def->visibility == CSS_VIS_COLLAPSE);
@@ -9296,14 +9372,26 @@ static int box_path_of(const rd_doc *doc, int block_id, int *out) {
  * pen (an inline-level `display:inline;position:absolute` byline beside its icon); met
  * between lines it sits below the content so far, at the context's left edge. */
 static void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
-                          double *x, double *y) {
+                          const pv_box_def *root, double *x, double *y) {
     double in_l, in_w;
     rc_box_context(s, content_w, &in_l, &in_w);
     (void)in_w;
-    if (s->line_open) {
+    /* A block-level box met mid-line starts BELOW the open line, at the left edge: its
+     * hypothetical static box is a block (CSS 2.1 10.3.7). gnu.org's `p.button` donate
+     * row (absolute, after a centred headline) started at the headline's last pen x. */
+    if (s->line_open && (root == NULL || root->oof_inline)) {
         *x = in_l + s->pen_x;
         *y = s->cur_top;
     } else {
+        /* A block starts at its PARENT's content edge: a box still open on the stack
+         * (the padded heading the text before it belongs to) is a sibling, not its
+         * container. */
+        for (int k = s->box_depth - 1; root != NULL && k >= 0; --k) {
+            if (s->box_stack[k].block_id == root->parent_id) {
+                in_l = s->box_stack[k].inner_left;
+                break;
+            }
+        }
         *x = in_l;
         *y = s->cur_top + s->pending_gap + open_line_height(s, th);
     }
@@ -10154,6 +10242,7 @@ static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L
             if (block_leaves_flow(doc, bk)) continue;
             if (bk->block_break) flush_line(L, s, th);
             s->bg_rgb = (!w->force_theme) ? bk->bg_rgb : -1;
+            s->bg_inline = bk->bg_inline;
             flow_text_block(cr, w, L, s, th, bk, ctx_w);
         }
         return;
@@ -10427,7 +10516,7 @@ static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L
                                         bk->block_id);
                 size_t sbid = (size_t)oroot;
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
-                    oof_static_xy(&si, th, cw, &L->oof_sx[sbid], &L->oof_sy[sbid]);
+                    oof_static_xy(&si, th, cw, rd_box_at(doc, sbid), &L->oof_sx[sbid], &L->oof_sy[sbid]);
                     L->oof_static_set[sbid] = 1;
                     if (getenv("FREEDOM_DEFER_DEBUG") != NULL)
                         fprintf(stderr, "[oof] band item: box=%d si_top=%.1f k=%zu fid=%d txt='%.30s'\n",
@@ -10496,6 +10585,7 @@ static void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L
                 si.prev_bottom = bmb;
             }
             si.bg_rgb = (!w->force_theme) ? bk->bg_rgb : -1;
+            si.bg_inline = bk->bg_inline;
             /* Column content width (spec/float.md §7c.3): the flat-path rule —
              * inside an open box the box's inner width (the block's own width
              * cap and margin:0 auto centring still apply, insets would
@@ -10674,7 +10764,7 @@ static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             if (oroot >= 0) {
                 size_t sbid = (size_t)oroot;
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
-                    oof_static_xy(&s, th, content_w, &L->oof_sx[sbid], &L->oof_sy[sbid]);
+                    oof_static_xy(&s, th, content_w, rd_box_at(doc, sbid), &L->oof_sx[sbid], &L->oof_sy[sbid]);
                     L->oof_static_set[sbid] = 1;
                 }
                 continue;
@@ -11033,6 +11123,7 @@ static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
         /* Author background travels on the row (unless the theme is forced); the
          * foreground tints the fragments inside flow_text_block. */
         s.bg_rgb = (!w->force_theme) ? b->bg_rgb : -1;
+        s.bg_inline = b->bg_inline;
         /* List items indent the whole block by their nesting depth; the marker text
          * was prepended by page_view. Non-list blocks have indent 0. The author box
          * model (left/right insets, a width cap and margin:0 auto centering, only
@@ -11140,6 +11231,7 @@ static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
      * context so total_h covers it (spec/float.md §6b.3). */
     rc_float_clear(&s);
     L->total_h = s.cur_top;
+    align_inline_boxes(L, content_w);
 }
 
 static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
@@ -13023,6 +13115,27 @@ static double row_align_offset(const rc_layout *L, const rc_row *r, double conte
     double slack = row_line_slack(L, r, content_w);
     if (slack <= 0.0) return 0.0;
     return (r->align == CSS_ALIGN_CENTER) ? slack / 2.0 : slack;
+}
+
+/* An inline-level box is placed at its fragments' pen position, but the painter shifts the
+ * fragments by their row's text-align offset at paint time: without the same shift the
+ * pill of a centred `<a style="background;padding">` stayed at the line start while its
+ * label was drawn centred (gnu.org's Donate buttons: empty pills on the left). */
+#define RC_IBOX_ALIGN_SLACK 96.0
+static void align_inline_boxes(rc_layout *L, double content_w) {
+    for (size_t k = 0; k < L->nbox; ++k) {
+        rc_box *bx = &L->boxes[k];
+        if (bx->ibox_row <= 0 || (size_t)bx->ibox_row > L->nrow) continue;
+        const rc_row *r = &L->rows[bx->ibox_row - 1];
+        bx->ibox_row = 0;
+        /* Row indices can go stale (rows are re-placed by containers and bands), and a
+         * box can grow past its line (an inline-block holding blocks): only a box that
+         * still sits on that row, as tall as a line plus its own vertical edges, moves. */
+        if (bx->top > r->top + r->height || bx->top + bx->h < r->top ||
+            bx->h > r->height + RC_IBOX_ALIGN_SLACK)
+            continue;
+        bx->x += row_align_offset(L, r, content_w);
+    }
 }
 
 /* For text-align: justify, returns the extra width to add per inter-word space

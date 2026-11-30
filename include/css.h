@@ -715,6 +715,11 @@ typedef struct css_style {
     int         pad_top, pad_right, pad_bottom, pad_left;
     int         width, max_width, min_width;
     int         height, min_height, max_height;
+    /* 1 when the winning width/height declaration is `auto` (or a CSS-wide keyword): the
+     * author SIZED the box as auto, which a presentational attribute (`<img width>`,
+     * `<table width>`) must not override (HTML 15.2: hints are zero-specificity author
+     * rules). The field above is CSS_LEN_UNSET either way. */
+    unsigned char width_auto, height_auto;
     /* The percentage component of every <length-percentage> property, in
      * per-mille of the containing block, indexed by css_pct_slot. 0 = none.
      * Resolved against the px field of the SAME property at layout time

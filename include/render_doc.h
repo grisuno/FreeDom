@@ -142,6 +142,7 @@ typedef struct rd_block {
     int              caret_color;     /* 0xRRGGBB; set only with caps.css, else -1 */
     int              ph_color;        /* pv_run.ph_color with caps.css, else PV_PH_THEME */
     int              ctl_bare;        /* pv_run.ctl_bare with caps.css, else 0 */
+    int              bg_inline;       /* pv_run.bg_inline with caps.css, else 0 */
     int              object_fit;      /* css_object_fit; set only with caps.css, else 0 */
     int              object_pos;      /* CSS_OBJPOS_PACK; set only with caps.css, else 0 */
     /* Gradient text (2026-07-19): glyph fill gradient from the nearest

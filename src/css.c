@@ -5120,9 +5120,21 @@ static void add_rule(css_sheet *sh, const char *s, size_t ss, size_t se,
     css_sel tmp[CSS_SELS_PER_GROUP];
     int got = 0;
     size_t i = ss;
+    csel_is_alt alts[CSEL_IS_MAX_ALT];
     while (i < se && got < CSS_SELS_PER_GROUP) {
         size_t j = sel_list_comma(s, i, se);
-        if (csel_parse(s, i, j, &tmp[got])) ++got;
+        size_t nalt = 0;
+        if (csel_expand_is(s, i, j, alts, CSEL_IS_MAX_ALT, &nalt)) {
+            /* :is()/:where() with a complex argument: its plain-selector rewrite, each
+             * alternative with the original's specificity (spec/css_select.md). */
+            for (size_t k = 0; k < nalt && got < CSS_SELS_PER_GROUP; ++k) {
+                if (!csel_parse(alts[k].text, 0, strlen(alts[k].text), &tmp[got])) continue;
+                tmp[got].spec = alts[k].spec;
+                ++got;
+            }
+        } else if (csel_parse(s, i, j, &tmp[got])) {
+            ++got;
+        }
         i = (j < se) ? j + 1 : j;
     }
     if (got == 0) return;  /* no supported selector: skip the whole rule */
@@ -6400,11 +6412,11 @@ static void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *w
             case P_PAD_RIGHT:  o->pad_right = d->ival; break;
             case P_PAD_BOTTOM: o->pad_bottom = d->ival; break;
             case P_PAD_LEFT:   o->pad_left = d->ival; break;
-            case P_WIDTH:      o->width = d->ival; break;
+            case P_WIDTH:      o->width = d->ival; o->width_auto = (d->wide != 0); break;
             case P_MAXWIDTH:   o->max_width = d->ival; break;
 
             case P_MINWIDTH:   o->min_width = d->ival; break;
-            case P_HEIGHT:     o->height = d->ival; break;
+            case P_HEIGHT:     o->height = d->ival; o->height_auto = (d->wide != 0); break;
             case P_MINHEIGHT:  o->min_height = d->ival; break;
             case P_MAXHEIGHT:  o->max_height = d->ival; break;
             case P_FONTFAMILY:    o->font_family = d->ival; break;

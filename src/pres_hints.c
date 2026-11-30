@@ -62,7 +62,7 @@ static css_align ph_align(ph_attr_fn get, void *ctx) {
 }
 
 static void ph_width(ph_attr_fn get, void *ctx, css_style *cs) {
-    if (cs->width != CSS_LEN_UNSET || cs->pct[CSS_PCT_WIDTH] != 0) return;
+    if (cs->width != CSS_LEN_UNSET || cs->pct[CSS_PCT_WIDTH] != 0 || cs->width_auto) return;
     size_t len = 0;
     const char *v = get(ctx, "width", &len);
     int px = 0, pm = 0;

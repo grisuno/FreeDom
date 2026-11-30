@@ -47,7 +47,10 @@ static void check_style(css_style s) {
     if (s.box_sizing < CSS_BOXS_UNSET || s.box_sizing > CSS_BOXS_BORDER) abort();
     if (s.flex_grow != -1 && (s.flex_grow < 0 || s.flex_grow > CSS_FLEX_FACTOR_MAX)) abort();
     if (s.flex_shrink != -1 && (s.flex_shrink < 0 || s.flex_shrink > CSS_FLEX_FACTOR_MAX)) abort();
-    if (s.flex_basis != CSS_LEN_UNSET && s.flex_basis != CSS_LEN_AUTO &&
+    /* A percentage basis travels per-mille encoded as -(1000000 + pm), pm in [0, 10000]
+     * (interp_flex_basis): `flex: 1 1 0%` is -1000000, not a negative length. */
+    int fb_pct = (s.flex_basis <= -1000000 && s.flex_basis >= -1010000);
+    if (s.flex_basis != CSS_LEN_UNSET && s.flex_basis != CSS_LEN_AUTO && !fb_pct &&
         (s.flex_basis < 0 || s.flex_basis > CSS_LEN_MAX)) abort();
     if (s.z_index != CSS_LEN_UNSET && (s.z_index < -CSS_LEN_MAX || s.z_index > CSS_LEN_MAX)) abort();
     if (s.order != CSS_LEN_UNSET && (s.order < -CSS_LEN_MAX || s.order > CSS_LEN_MAX)) abort();

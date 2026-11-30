@@ -115,3 +115,32 @@ Dado `.md\:flex{…}`, cuando un elemento tiene `class="md:flex"`, entonces coin
 Dado un nombre de 72 bytes, cuando otro elemento comparte sus primeros 63 bytes pero no la
 cola, entonces **no** coincide (el truncado viejo sí lo hacía coincidir con el prefijo).
 Fuera de alcance: escapes en valores de atributo sin comillas y en nombres de pseudo-clase.
+
+## Argumentos complejos en `:is()` / `:where()` (tanda 108)
+
+Tailwind v4 compila TODAS sus variantes de anidado como `:is()`/`:where()` con un selector
+complejo dentro: `*:` → `:is(.\*\:flex > *)`, `**:` → `:is(.x *).line`, `group-hover:` →
+`.y:is(:where(.group):hover *)`, `dark:` → `.y:where(.dark, .dark *)`. El argumento con
+combinador se descartaba (lista indulgente), así que ninguna coincidía: el bloque de código de
+tailwindcss.com salía en una sola línea.
+
+`csel_expand_is` (puro, sin estado) reescribe en TEXTO, antes de `csel_parse`, el primer
+compuesto que lleve un `:is()`/`:where()` con algún argumento complejo:
+
+    X:is(S1, S2, P c Q) R   ->   X:is(S1, S2) R ,  P c (X+Q) R
+
+- `X+Q` es UN compuesto con las condiciones de los dos (el selector de tipo va primero; dos
+  tipos distintos ⇒ esa alternativa no puede coincidir y se omite).
+- La equivalencia es exacta porque el pseudo está en el PRIMER compuesto (no hay cadena a la
+  izquierda que pueda cruzarse con `P`). Un `:is()` complejo en un compuesto posterior
+  (`.x :is(.y .z)`) queda fuera de alcance y sigue descartando ese argumento.
+- Especificidad: cada alternativa lleva la del selector ORIGINAL — `:is()` suma su argumento
+  más específico, `:where()` nada — y `add_rule`/`querySelectorAll` la escriben sobre la que
+  calculó `csel_parse` del texto reescrito.
+- Anidado (`:is(:is(.a *).ln *)`): se reaplica sobre cada alternativa, profundidad ≤ 3,
+  ≤ `CSEL_IS_MAX_ALT` alternativas de ≤ `CSEL_IS_TEXT_MAX` bytes. Lo que no cabe ⇒ 0 ⇒ el
+  selector se parsea como antes (fail-closed al comportamiento previo, nunca a uno más amplio).
+
+Dado `:is(.w *).line{…}`, cuando un `span.line` desciende de `.w`, entonces coincide; sin `.w`
+no. Dado `.t:where(.dark *){c1} .t{c2}`, cuando `.t` está bajo `.dark`, entonces gana `c2`
+(misma especificidad, orden). Dado `b:is(.w i)`, entonces nunca coincide (tipos distintos).

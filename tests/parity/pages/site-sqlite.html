@@ -1,0 +1,515 @@
+<!-- freedom-snapshot url=https://sqlite.org/ date=2026-11-30 -->
+<!DOCTYPE html>
+<html><head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<style>
+/* Style sheet for the SQLite Website and Documentation */
+* {box-sizing:border-box;}
+@media screen and (max-width: 800px){
+  body {margin: 2px;}
+}
+body {
+  margin-top: 0;
+  font-family: Verdana, sans-serif;
+}
+
+/* Horizonal rules */
+.xhr {
+  color: #044a64;
+  height: 2px;
+}
+
+/* Hyperlinks that look like buttons */
+.button {
+  background-color: #ddd;
+  border: 2px solid #aaa;
+  text-decoration: none;
+  border-radius: 4px;
+  padding: 0 1ex 0 1ex;
+  white-space: nowrap;
+  font-size: 90%;
+  line-height: 150%;
+  color: black;
+}
+.button:visited {
+  color: black;
+}
+
+/* Sidebars on the right-hand side of the screen */
+.rightsidebar {
+  padding-right: 1ex;
+  margin: 1ex;
+  float: right;
+}
+
+/* Border box */
+.border2px {
+  border: 2px solid #044a64;
+}
+
+.hdrfont {
+  font-weight:bold;
+  font-size:115%;
+}
+.nounderline a { text-decoration: none }
+
+a { color: #044a64 }
+a:visited { color: #734559 }
+
+.logo {
+  float: left;
+  margin:1px;
+  width: 200px;
+  height: 101px;
+}
+.tagline {
+  float:right;
+  text-align:right;
+  font-style:italic;
+  width:300px;
+  margin:12px;
+  margin-top:58px;
+}
+
+/* Style common to both the main and submenu */
+.menu::before {
+  content: "";
+  clear: both;     /* Clear the Logo and TagLine */
+  display: block;
+}
+.menu ul {
+  margin: 0;
+  list-style-type: none;
+  padding: 0;
+  overflow: hidden;
+}
+.menu ul li {
+  color: white;
+}
+.menu ul li a {
+  display: block;
+  color: white;
+  text-align: center;
+  padding: 0.7ex 1.4ex;
+  text-decoration: none;
+}
+
+/* Styling specific to the main menu */
+.mainmenu ul {
+  background-color: #044a64;
+  border-radius: 8px;
+}
+.mainmenu ul li {
+  float: left;
+}
+.mainmenu ul li.search {
+  float: right;
+}
+
+/* Styling specific to the submenu */
+.submenu {
+  display: none;
+}
+.submenu ul {
+  color: white;
+}
+.submenu ul li {
+  float: none;
+  border-radius: 8px;
+  background-color: #0482c4;
+  border-top: 2px solid white;
+}
+
+/* Styling for the search menu */
+.searchmenu {
+  width: 100%;
+  text-align: right;
+  display: none;
+  float: none;
+  padding: 1ex;
+  background-color: #0482c4;
+  border-radius: 8px;
+}
+
+/* Add the "mobileonly" class to any elements that should be visible
+** on narrow-screen mobile devices only */
+@media screen and (min-width: 600px){
+  /* Settings for wide desktop screens */
+  .mobileonly {display: none;}
+}
+/* Add the "desktoponly" class to any elements that should be visible
+** on desktops with at least 600 pixels of horizontal space. */
+@media screen and (max-width: 600px){
+  /* Settings for narrow mobile screens */
+  .desktoponly {display: none;}
+}
+/* Add the "wideonly" class to any elements that should be visible
+** on wide-screen desktops with  */
+@media screen and (max-width: 800px){
+  /* Settings for screens that are less than 800px wide */
+  .wideonly {display: none;}
+}
+
+.content    { margin: 5%; }
+.content dt { font-weight:bold; }
+.content dd { margin-bottom: 25px; margin-left:20%; }
+.content ul { padding:0px; padding-left: 15px; margin:0px; }
+
+/* Things for "fancyformat" documents start here. */
+.fancy img+p {font-style:italic}
+.fancy .codeblock {
+  display: table;
+  border: 1px solid #80a796;
+  padding: 1ex;
+  background-color: #eee;
+}
+.fancy .codeblock pre {
+  display: table-cell;
+  font-size: 1em;
+}
+.fancy .codeblock i { color: darkblue; }
+.fancy h1,.fancy h2,.fancy h3,.fancy h4 {font-weight:normal;color:#044a64}
+.fancy th {text-align:left;border-bottom:solid 1px #444}
+.fancy th, .fancy td {padding: 0.2em 1ex; vertical-align:top}
+.toct { color: #044a64 ! important; }
+#toc_sub a        { color: #044a64; text-decoration: none }
+#toc_sub { margin-top: 1em; }
+.fancy .todo         { color: #AA3333 ; font-style : italic }
+.fancy .todo:before  { content: 'TODO:' }
+.fancy p.todo        { border: solid #AA3333 1px; padding: 1ex }
+.fancy img { display:block; }
+.fancy :link:hover, .fancy :visited:hover { background: wheat }
+.fancy_title {
+  font-size: 2em;
+  text-align: center;
+  color: #044a64;
+}
+.fancy_toc {
+  margin-top: 1em;
+}
+.fancy_toc > a,
+.fancy_toc > summary {
+  margin: 1em;
+  margin-left: 0;
+  font-size: 1.5em;
+  color: #044a64;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media screen and (min-width: 600px){
+  /* Indentation amounts for non-mobile screens, 600 pixels or wider */
+  .fancy p,.fancy ul,.fancy ol,.fancy dl { margin: 1em 5ex }
+  .fancy li p { margin: 1em 0 }
+  .fancy blockquote { margin-left : 10ex }
+  .toct {margin-left:4ex;}
+  .fancy-toc1 {margin-left:6ex;}
+  .fancy-toc2 {margin-left:12ex;}
+  .fancy-toc3 {margin-left:18ex;}
+  .fancy-toc4 {margin-left:24ex;}
+  .fancy-toc5 {margin-left:30ex;}
+  .fancy-toc6 {margin-left:36ex;}
+  .fancy .codeblock {margin:0 10ex;}
+  .fancy ol .codeblock {margin:0 5ex;}
+  .fancy .imgcontainer {margin: 1em 5ex}
+}
+@media screen and (max-width: 600px){
+  /* Indentation amounts for narrow mobile screens */
+  .toct {margin-left:0;}
+  .fancy-toc1 {padding-left:4ex;text-indent:-2ex;}
+  .fancy-toc2 {padding-left:8ex;text-indent:-4ex;}
+  .fancy-toc3 {padding-left:12ex;text-indent:-6ex;}
+  .fancy-toc4 {padding-left:16ex;text-indent:-8ex;}
+  .fancy-toc5 {padding-left:20ex;text-indent:-10ex;}
+  .fancy-toc6 {padding-left:24ex;text-indent:-12ex;}
+  .lessindent {padding-left: 1em; margin-left: 0;}
+  .fancy .codeblock {margin:0 1ex;}
+}
+/* End of "fancyformat" specific rules. */
+
+/* <ul> elements used for multi-column lists */
+.multicol_list {padding-left:1em;margin-left:0;}
+
+.yyterm {
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 11px;
+  padding-left: 4px;
+  padding-right: 4px;
+  line-height: 125%;
+}
+.yynonterm {
+  background: #fff;
+  border: 1px solid #000;
+  padding-left: 2px;
+  padding-right: 2px;
+  line-height: 125%;
+}
+
+/* Container for an image */
+.imgcontainer img {
+  max-height: 100%;
+  max-width: 100%;
+}
+
+/* Default fill and stroke for SVG paths */
+polygon { fill: black; stroke:#111111; stroke-width:1 }
+path { fill: none; stroke:#111111; stroke-width:1 }
+
+.doccat a {
+  color: #044a64 ;
+  text-decoration: none;
+}
+.doccat h {
+  font-weight: bold;
+}
+.doccat h a {
+  font-size: smaller;
+  color: black;
+}
+.doccat {
+  padding-left: 2ex;
+  padding-right: 2ex;
+  white-space:nowrap;
+}
+.doccat li {
+  list-style-type: none;
+  font-size: smaller;
+  line-height: 150%; 
+}
+.doccat ul {
+  margin-top: 0.5em;
+}
+
+.footer {
+  padding-top: 2px;
+  padding-bottom: 1px;
+  border-top: 2px solid #044a64;
+}
+
+th.sort:after {
+  margin-left: .4em;
+  cursor: pointer;
+  text-shadow: 0 0 0 #000; /* Makes arrow darker */
+}
+th.sort.none:after {
+  content: '\2666';
+}
+th.sort.asc:after {
+  content: '\2193';
+}
+th.sort.desc:after {
+  content: '\2191'
+}
+
+div.columns {
+  padding: 0 2em 0 2em;
+  max-width: 2000px;
+}
+div.columns > ul {
+  margin: 0;
+  padding: 0 0 0 1em;
+  list-style-type: none;
+  padding: 10px;
+  margin: 0px;
+  white-space: nowrap;
+}
+div.columns > ul li:first-child {
+  margin-top:0px;
+}
+.columns li {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Simulate a terminal view, for CLI documentation, and similar */
+.terminal {
+    background-color: #444;
+    color: #fff;
+    padding: 15px;
+    border-radius: 9px;
+    border: 3px solid #000;
+    font-family: 'Courier New', Courier, monospace;
+    line-height: 1;
+    overflow-x: auto;
+    margin-left: 4em;
+    width: 80ch; 
+    max-width: 100%;
+    box-sizing: content-box;
+    white-space: pre;
+}
+/* ANSI Color Classes for .terminal */
+.ansi-red { color: #ff5555; font-weight: bold; }
+.ansi-green { color: #50fa7b; font-weight: bold; }
+.ansi-yellow { color: #f1fa8c; font-weight: bold; }
+.ansi-blue { color: #bd93f9; font-weight: bold; }
+.ansi-magenta { color: #ff79c6; font-weight: bold; }
+.ansi-cyan { color: #8be9fd; font-weight: bold; }
+.ansi-bold { font-weight: bold; }
+
+</style>
+<title>SQLite Home Page</title>
+<!-- path= -->
+</head>
+<body>
+<div class=nosearch>
+<a href="index.html">
+<img class="logo" src="images/sqlite370_banner.svg" alt="SQLite" border="0">
+</a>
+<div><!-- IE hack to prevent disappearing logo --></div>
+<div class="tagline desktoponly">
+Small. Fast. Reliable.<br>Choose any three.
+</div>
+<div class="menu mainmenu">
+<ul>
+<li><a href="index.html">Home</a>
+<li class='mobileonly'><a href="javascript:void(0)" onclick='toggle_div("submenu")'>Menu</a>
+<li class='wideonly'><a href='about.html'>About</a>
+<li class='desktoponly'><a href="docs.html">Documentation</a>
+<li class='desktoponly'><a href="download.html">Download</a>
+<li class='wideonly'><a href='copyright.html'>License</a>
+<li class='desktoponly'><a href="support.html">Support</a>
+<li class='desktoponly'><a href="prosupport.html">Purchase</a>
+<li class='search' id='search_menubutton'>
+<a href="javascript:void(0)" onclick='toggle_search()'>Search</a>
+</ul>
+</div>
+<div class="menu submenu" id="submenu">
+<ul>
+<li><a href='about.html'>About</a>
+<li><a href='docs.html'>Documentation</a>
+<li><a href='download.html'>Download</a>
+<li><a href='support.html'>Support</a>
+<li><a href='prosupport.html'>Purchase</a>
+</ul>
+</div>
+<div class="searchmenu" id="searchmenu">
+<form method="GET" action="search">
+<select name="s" id="searchtype">
+<option value="d">Search Documentation</option>
+<option value="c">Search Changelog</option>
+</select>
+<input type="text" name="q" id="searchbox" value="">
+<input type="submit" value="Go">
+</form>
+</div>
+</div>
+
+
+
+<div class="rightsidebar desktoponly border2px">
+<h3 align="center">Common Links</h3>
+<ul class=nounderline>
+<li> <a href="features.html">Features</a> </li>
+<li> <a href="whentouse.html">When to use SQLite</a> </li>
+<li> <a href="quickstart.html">Getting Started</a> </li>
+<li> <a href="https://sqlite.org/fiddle">Try it live!</li>
+<li> <a href="lang.html">SQL Syntax</a>
+<ul>
+<li> <a href="pragma.html#toc">Pragmas</a>
+<li> <a href="lang_corefunc.html">SQL functions</a>
+<li> <a href="lang_datefunc.html">Date &amp; time functions</a>
+<li> <a href="lang_aggfunc.html#aggfunclist">Aggregate functions</a>
+<li> <a href="windowfunctions.html#biwinfunc">Window functions</a>
+<li> <a href="lang_mathfunc.html">Math functions</a>
+<li> <a href="json1.html">JSON functions</a>
+</ul>
+</li>
+<li> <a href="c3ref/intro.html">C/C++ Interface Spec</a>
+<ul>
+<li> <a href="cintro.html">Introduction</a>
+<li> <a href="c3ref/funclist.html">List of C-language APIs</a>
+</ul>
+</li>
+<li> <a href="cli.html">The CLI (Command-Line Interface)</a>
+<li> <a href="tclsqlite.html">The TCL Interface Spec</a>
+<li> <a href="quirks.html">Quirks and Gotchas</a> </li>
+<li> <a href="faq.html">Frequently Asked Questions</a> </li>
+<li> <a href="https://www.sqlite.org/src/timeline">Commit History</a> </li>
+<li> <a href="chronology.html">Prior Releases</a>
+<li> <a href="https://www.sqlite.org/src/wiki?name=Bug+Reports">Bugs</a> </li>
+<li> <a href="news.html">News</a> </li>
+</ul>
+
+</div>
+
+<p>SQLite is a C-language library that implements a
+<a href="footprint.html">small</a>,
+<a href="fasterthanfs.html">fast</a>,
+<a href="selfcontained.html">self-contained</a>,
+<a href="hirely.html">high-reliability</a>,
+<a href="fullsql.html">full-featured</a>,
+SQL database engine.
+SQLite is the <a href="mostdeployed.html">most used</a> database engine in the world.
+SQLite is built into all mobile phones and most computers and
+comes bundled inside countless other applications that people
+use every day.
+<a href="about.html">More Information...</a>
+
+<p>
+SQLite <a href="https://sqlite.org/src">source code</a>
+is in the <a href="copyright.html">public-domain</a> and is free to
+everyone to use for any purpose.
+
+<h3>Latest Release</h3>
+<a href="releaselog/3_54_1.html">Version 3.54.1</a> (2026-10-16).
+<a class="button" href="download.html">Download</a>
+<a class="button" href="chronology.html">Prior Releases</a>
+
+<div class="mobileonly">
+<h3>Common Links</h3>
+<ul class=nounderline>
+<li> <a href="features.html">Features</a> </li>
+<li> <a href="whentouse.html">When to use SQLite</a> </li>
+<li> <a href="quickstart.html">Getting Started</a> </li>
+<li> <a href="https://sqlite.org/fiddle">Try it live!</li>
+<li> <a href="lang.html">SQL Syntax</a>
+<ul>
+<li> <a href="pragma.html#toc">Pragmas</a>
+<li> <a href="lang_corefunc.html">SQL functions</a>
+<li> <a href="lang_datefunc.html">Date &amp; time functions</a>
+<li> <a href="lang_aggfunc.html#aggfunclist">Aggregate functions</a>
+<li> <a href="windowfunctions.html#biwinfunc">Window functions</a>
+<li> <a href="lang_mathfunc.html">Math functions</a>
+<li> <a href="json1.html">JSON functions</a>
+</ul>
+</li>
+<li> <a href="c3ref/intro.html">C/C++ Interface Spec</a>
+<ul>
+<li> <a href="cintro.html">Introduction</a>
+<li> <a href="c3ref/funclist.html">List of C-language APIs</a>
+</ul>
+</li>
+<li> <a href="cli.html">The CLI (Command-Line Interface)</a>
+<li> <a href="tclsqlite.html">The TCL Interface Spec</a>
+<li> <a href="quirks.html">Quirks and Gotchas</a> </li>
+<li> <a href="faq.html">Frequently Asked Questions</a> </li>
+<li> <a href="https://www.sqlite.org/src/timeline">Commit History</a> </li>
+<li> <a href="chronology.html">Prior Releases</a>
+<li> <a href="https://www.sqlite.org/src/wiki?name=Bug+Reports">Bugs</a> </li>
+<li> <a href="news.html">News</a> </li>
+</ul>
+
+</div>
+
+<h3>Sponsors</h3>
+
+<p>SQLite is made possible in part by sponsors and
+<a href="consortium.html">SQLite Consortium</a> members, including:</p>
+<a name="sponsors"></a>
+<style>
+#sponsors {
+  margin:auto;
+  width:80%;
+}
+.onesponsor a img {
+  width:200px;
+  max-width:200px;
+  padding:1ex;
+}
+</style>
+<div id="sponsors"></div>
+
+<br clear="both">
+<p align="center"><small><i>This page was last updated on 2026-10-25 01:08:16Z </small></i></p>
+

@@ -1201,3 +1201,355 @@ int csel_matches(const css_sel *sel, const css_element *el, const char *target_i
     if (pseudo_kind != NULL) *pseudo_kind = pk;
     return ok;
 }
+
+/* ---- :is()/:where() with complex arguments (spec/css_select.md "Argumentos complejos") ---- */
+
+static int is_sel_ws(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f'; }
+
+/* End of the compound starting at i: the first whitespace or combinator at bracket and paren
+ * depth 0, or b. (size_t)-1 on unbalanced brackets/parentheses. */
+static size_t compound_end(const char *s, size_t i, size_t b) {
+    int br = 0, par = 0;
+    while (i < b) {
+        size_t esc = csel_escape_len(s, i, b);
+        if (esc > 0) { i += esc; continue; }
+        char c = s[i];
+        if (c == '[') ++br;
+        else if (c == ']') { if (br == 0) return (size_t)-1; --br; }
+        else if (!br && c == '(') ++par;
+        else if (!br && c == ')') { if (par == 0) return (size_t)-1; --par; }
+        else if (!br && par == 0 && (is_sel_ws(c) || c == '>' || c == '+' || c == '~')) break;
+        ++i;
+    }
+    return (br == 0 && par == 0) ? i : (size_t)-1;
+}
+
+/* Index of the ')' closing the '(' at s[i-1], or (size_t)-1. */
+static size_t close_paren(const char *s, size_t i, size_t b) {
+    int par = 0, br = 0;
+    while (i < b) {
+        size_t esc = csel_escape_len(s, i, b);
+        if (esc > 0) { i += esc; continue; }
+        char c = s[i];
+        if (c == '[') ++br;
+        else if (c == ']') { if (br > 0) --br; }
+        else if (!br && c == '(') ++par;
+        else if (!br && c == ')') { if (par == 0) return i; --par; }
+        ++i;
+    }
+    return (size_t)-1;
+}
+
+/* Start of the LAST compound of the trimmed complex selector s[x,y), or x when it has a single
+ * compound (no combinator at depth 0). */
+static size_t last_compound(const char *s, size_t x, size_t y) {
+    size_t q = x, i = x;
+    while (i < y) {
+        size_t e = compound_end(s, i, y);
+        if (e == (size_t)-1) return x;
+        if (e >= y) break;
+        i = e;
+        while (i < y && (is_sel_ws(s[i]) || s[i] == '>' || s[i] == '+' || s[i] == '~')) ++i;
+        q = i;
+    }
+    return q;
+}
+
+static void trim_span(const char *s, size_t *x, size_t *y) {
+    while (*x < *y && is_sel_ws(s[*x])) ++*x;
+    while (*y > *x && is_sel_ws(s[*y - 1])) --*y;
+}
+
+/* Length of the type selector that opens the compound t[0,n) (`*` included), 0 = none. */
+static size_t type_len(const char *t, size_t n) {
+    if (n == 0) return 0;
+    if (t[0] == '*') return 1;
+    unsigned char c0 = (unsigned char)t[0];
+    if (!((c0 >= 'a' && c0 <= 'z') || (c0 >= 'A' && c0 <= 'Z') || c0 == '_' || c0 >= 0x80))
+        return 0;
+    size_t i = 0;
+    while (i < n) {
+        size_t esc = csel_escape_len(t, i, n);
+        if (esc > 0) { i += esc; continue; }
+        if (!csel_ident_ch(t[i])) break;
+        ++i;
+    }
+    return i;
+}
+
+typedef struct sel_buf { char *p; size_t n, cap; int bad; } sel_buf;
+
+static void sb_put(sel_buf *w, const char *t, size_t n) {
+    if (w->bad) return;
+    if (n >= w->cap - w->n) { w->bad = 1; return; }
+    memcpy(w->p + w->n, t, n);
+    w->n += n;
+    w->p[w->n] = '\0';
+}
+
+typedef struct is_site {
+    size_t cs, ce;      /* the first compound */
+    size_t ps, pe;      /* the pseudo-class `:is(...)` inside it, pe past ')' */
+    size_t as, ae;      /* its argument list */
+    int    where;
+} is_site;
+
+static int arg_is_complex(const char *s, size_t x, size_t y) {
+    trim_span(s, &x, &y);
+    if (x >= y) return 0;
+    size_t e = compound_end(s, x, y);
+    return e != (size_t)-1 && e < y;
+}
+
+/* Finds, in the first compound of the trimmed s[a,b), an :is()/:where() with at least one
+ * complex argument. */
+static int find_is_site(const char *s, size_t a, size_t b, is_site *st) {
+    size_t ce = compound_end(s, a, b);
+    if (ce == (size_t)-1 || ce == a) return 0;
+    size_t i = a;
+    int br = 0;
+    while (i < ce) {
+        size_t esc = csel_escape_len(s, i, ce);
+        if (esc > 0) { i += esc; continue; }
+        char c = s[i];
+        if (c == '[') { ++br; ++i; continue; }
+        if (c == ']') { if (br > 0) --br; ++i; continue; }
+        if (br == 0 && c == '(') {                 /* skip any other functional argument */
+            size_t cp = close_paren(s, i + 1, ce);
+            if (cp == (size_t)-1) return 0;
+            i = cp + 1;
+            continue;
+        }
+        if (br == 0 && c == ':' && i + 1 < ce && s[i + 1] != ':') {
+            size_t n0 = i + 1, n1 = n0;
+            while (n1 < ce && csel_ident_ch(s[n1])) ++n1;
+            int is = (n1 - n0 == 2 && csel_span_eq(s + n0, "is", 2, 1));
+            int wh = (n1 - n0 == 5 && csel_span_eq(s + n0, "where", 5, 1));
+            if ((is || wh) && n1 < ce && s[n1] == '(') {
+                size_t cp = close_paren(s, n1 + 1, ce);
+                if (cp == (size_t)-1) return 0;
+                /* Any complex argument? */
+                size_t x = n1 + 1, k = x;
+                int complex = 0, par = 0, br2 = 0;
+                while (k <= cp) {
+                    size_t e2 = (k < cp) ? csel_escape_len(s, k, cp) : 0;
+                    if (e2 > 0) { k += e2; continue; }
+                    char d = (k < cp) ? s[k] : ',';
+                    if (d == '[') ++br2;
+                    else if (d == ']') { if (br2 > 0) --br2; }
+                    else if (!br2 && d == '(') ++par;
+                    else if (!br2 && d == ')') { if (par > 0) --par; }
+                    else if (!br2 && par == 0 && d == ',') {
+                        if (arg_is_complex(s, x, k)) complex = 1;
+                        x = k + 1;
+                    }
+                    ++k;
+                }
+                if (complex) {
+                    st->cs = a; st->ce = ce; st->ps = i; st->pe = cp + 1;
+                    st->as = n1 + 1; st->ae = cp; st->where = wh;
+                    return 1;
+                }
+                i = cp + 1;
+                continue;
+            }
+            i = n1;
+            continue;
+        }
+        ++i;
+    }
+    return 0;
+}
+
+static int text_spec(const char *t, size_t n, int depth);
+
+/* The specificity of the original selector: everything but the pseudo, plus (for :is) its
+ * most specific argument. */
+static int site_spec(const char *s, size_t b, const is_site *st, int depth) {
+    char buf[CSEL_IS_TEXT_MAX];
+    sel_buf w = { buf, 0, sizeof buf, 0 };
+    buf[0] = '\0';
+    size_t pre = st->ps - st->cs, post = st->ce - st->pe;
+    if (pre + post == 0) sb_put(&w, "*", 1);
+    sb_put(&w, s + st->cs, pre);
+    sb_put(&w, s + st->pe, post);
+    sb_put(&w, s + st->ce, b - st->ce);
+    if (w.bad) return -1;
+    int spec = text_spec(buf, w.n, depth);
+    if (spec < 0) return -1;
+    if (st->where) return spec;
+    int best = 0;
+    size_t x = st->as, k = st->as;
+    int par = 0, br = 0;
+    while (k <= st->ae) {
+        size_t e2 = (k < st->ae) ? csel_escape_len(s, k, st->ae) : 0;
+        if (e2 > 0) { k += e2; continue; }
+        char d = (k < st->ae) ? s[k] : ',';
+        if (d == '[') ++br;
+        else if (d == ']') { if (br > 0) --br; }
+        else if (!br && d == '(') ++par;
+        else if (!br && d == ')') { if (par > 0) --par; }
+        else if (!br && par == 0 && d == ',') {
+            size_t x0 = x, y0 = k;
+            trim_span(s, &x0, &y0);
+            int as = (y0 > x0) ? text_spec(s + x0, y0 - x0, depth) : -1;
+            if (as > best) best = as;
+            x = k + 1;
+        }
+        ++k;
+    }
+    return spec + best;
+}
+
+static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+                           int depth, size_t *nout);
+
+/* Specificity of a selector text as csel_parse sees it, or through its own :is() rewrite;
+ * -1 when it is not a supported selector. */
+static int text_spec(const char *t, size_t n, int depth) {
+    css_sel *tmp = (css_sel *)malloc(sizeof *tmp);
+    if (tmp == NULL) return -1;
+    int spec = -1;
+    if (csel_parse(t, 0, n, tmp)) {
+        spec = tmp->spec;
+    } else if (depth < 3) {
+        csel_is_alt *alts = (csel_is_alt *)malloc(CSEL_IS_MAX_ALT * sizeof *alts);
+        if (alts != NULL) {
+            size_t na = 0;
+            if (expand_is_depth(t, 0, n, alts, CSEL_IS_MAX_ALT, depth + 1, &na))
+                spec = (na > 0) ? alts[0].spec : 0;
+            free(alts);
+        }
+    }
+    free(tmp);
+    return spec;
+}
+
+/* One alternative for the complex argument s[x,y): prefix chain + merged subject + rest. */
+static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
+                       sel_buf *w) {
+    size_t q = last_compound(s, x, y);
+    if (q == x) return 0;
+    const char *Q = s + q;
+    size_t qn = y - q;
+    size_t qt = type_len(Q, qn);
+    /* The compound around the pseudo, with its own type selector split off. */
+    const char *X = s + st->cs;
+    size_t xb = st->ps - st->cs;                      /* bytes before the pseudo */
+    size_t xt = type_len(X, xb);
+    int qtag = (qt > 0 && !(qt == 1 && Q[0] == '*'));
+    int xtag = (xt > 0 && !(xt == 1 && X[0] == '*'));
+    if (qtag && xtag && (qt != xt || !csel_span_eq(X, Q, qt, 1))) return -1;  /* never matches */
+    sb_put(w, s + x, q - x);                          /* P c */
+    size_t mark = w->n;
+    if (xtag) sb_put(w, X, xt);
+    else if (qtag) sb_put(w, Q, qt);
+    sb_put(w, X + xt, xb - xt);
+    sb_put(w, Q + qt, qn - qt);
+    sb_put(w, s + st->pe, st->ce - st->pe);
+    if (w->n == mark) sb_put(w, "*", 1);
+    sb_put(w, s + st->ce, b - st->ce);
+    return w->bad ? 0 : 1;
+}
+
+static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
+                       size_t got, int depth, int *bad) {
+    if (depth < 3) {
+        csel_is_alt *sub = (csel_is_alt *)malloc(CSEL_IS_MAX_ALT * sizeof *sub);
+        if (sub == NULL) { *bad = 1; return got; }
+        size_t ns = 0;
+        if (expand_is_depth(t, 0, n, sub, CSEL_IS_MAX_ALT, depth + 1, &ns)) {
+            for (size_t k = 0; k < ns; ++k) {
+                if (got >= cap) { *bad = 1; break; }
+                memcpy(out[got].text, sub[k].text, strlen(sub[k].text) + 1);
+                out[got].spec = spec;
+                ++got;
+            }
+            free(sub);
+            return got;
+        }
+        free(sub);
+    }
+    if (got >= cap || n >= CSEL_IS_TEXT_MAX) { *bad = 1; return got; }
+    memcpy(out[got].text, t, n);
+    out[got].text[n] = '\0';
+    out[got].spec = spec;
+    return got + 1;
+}
+
+static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+                           int depth, size_t *nout) {
+    *nout = 0;
+    if (s == NULL || out == NULL || cap == 0 || depth > 3) return 0;
+    trim_span(s, &a, &b);
+    is_site st;
+    if (a >= b || !find_is_site(s, a, b, &st)) return 0;
+    int spec = site_spec(s, b, &st, depth);
+    if (spec < 0) return 0;
+
+    char buf[CSEL_IS_TEXT_MAX];
+    size_t got = 0;
+    int bad = 0;
+    /* The simple arguments stay together in the original pseudo. */
+    sel_buf ws = { buf, 0, sizeof buf, 0 };
+    buf[0] = '\0';
+    sb_put(&ws, s + a, st.as - a);
+    int nsimple = 0;
+    size_t x = st.as, k = st.as;
+    int par = 0, br = 0;
+    while (k <= st.ae) {
+        size_t e2 = (k < st.ae) ? csel_escape_len(s, k, st.ae) : 0;
+        if (e2 > 0) { k += e2; continue; }
+        char d = (k < st.ae) ? s[k] : ',';
+        if (d == '[') ++br;
+        else if (d == ']') { if (br > 0) --br; }
+        else if (!br && d == '(') ++par;
+        else if (!br && d == ')') { if (par > 0) --par; }
+        else if (!br && par == 0 && d == ',') {
+            size_t x0 = x, y0 = k;
+            trim_span(s, &x0, &y0);
+            if (y0 > x0 && !arg_is_complex(s, x0, y0)) {
+                if (nsimple++ > 0) sb_put(&ws, ",", 1);
+                sb_put(&ws, s + x0, y0 - x0);
+            }
+            x = k + 1;
+        }
+        ++k;
+    }
+    sb_put(&ws, s + st.ae, b - st.ae);
+    if (ws.bad) return 0;
+    if (nsimple > 0) got = push_alt(buf, ws.n, spec, out, cap, got, depth, &bad);
+
+    x = st.as; k = st.as; par = 0; br = 0;
+    while (k <= st.ae && !bad) {
+        size_t e2 = (k < st.ae) ? csel_escape_len(s, k, st.ae) : 0;
+        if (e2 > 0) { k += e2; continue; }
+        char d = (k < st.ae) ? s[k] : ',';
+        if (d == '[') ++br;
+        else if (d == ']') { if (br > 0) --br; }
+        else if (!br && d == '(') ++par;
+        else if (!br && d == ')') { if (par > 0) --par; }
+        else if (!br && par == 0 && d == ',') {
+            size_t x0 = x, y0 = k;
+            trim_span(s, &x0, &y0);
+            if (y0 > x0 && arg_is_complex(s, x0, y0)) {
+                sel_buf wc = { buf, 0, sizeof buf, 0 };
+                buf[0] = '\0';
+                int r = complex_alt(s, b, &st, x0, y0, &wc);
+                if (r == 0) return 0;                 /* did not fit: parse as written */
+                if (r > 0) got = push_alt(buf, wc.n, spec, out, cap, got, depth, &bad);
+            }
+            x = k + 1;
+        }
+        ++k;
+    }
+    if (bad) return 0;
+    *nout = got;
+    return 1;
+}
+
+int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+                   size_t *nout) {
+    size_t dummy = 0;
+    return expand_is_depth(s, a, b, out, cap, 0, (nout != NULL) ? nout : &dummy);
+}

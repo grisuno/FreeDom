@@ -1134,3 +1134,18 @@ the walk ends within nbox links and answers 0 (`fuzz-bt` oracle).
 
 Out of scope (open): the Stage-2d path (a positioned box with no sub-layout) is still not
 hit-testable; `getBoundingClientRect` of a pinned box reports its scroll-0 page position.
+
+## Tanda 108 — medidas y cajas inline
+
+- **Envoltorio entre ítem y contenedor anidado** (`nested_wrap_inset`): cuando la caja del ítem
+  flex (un `div.vt-flyout` posicionado) no es la del contenedor que contiene (`button{display:
+  flex;padding:0 12px}`), el padding/borde/margen de las cajas intermedias entra en la base. Sin
+  eso el botón medía 24 px de menos y su etiqueta `nowrap` se partía letra a letra (vuejs.org).
+- **La medida max-content gasta los márgenes de una caja inline** como lo hace el layout
+  (`reconcile_boxes_below`): `Get Started <svg style=margin-left:2px>` ya no baja la flecha.
+- **Una caja inline se desplaza con el `text-align` de su fila** (`align_inline_boxes`, al
+  cerrar `layout_doc`): el pintor movía los glifos y dejaba la píldora al inicio de la línea.
+  Solo cajas que siguen en su fila (índice de fila guardado al cerrarse, comprobado contra la
+  geometría final).
+- **`max-height` de un `<img>`** acota la altura usada; con ancho `auto` conserva la proporción
+  (CSS 2.1 §10.4): logos de go.dev 95×32 = Firefox.

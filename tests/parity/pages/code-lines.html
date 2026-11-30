@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:10px;font:16px sans-serif}
+pre{background:#f4f4f4;padding:12px;font:14px monospace}
+.f{display:flex}
+.line{display:block}
+:is(.w *).line{color:#a00}
+.tall{height:1100px}
+</style></head><body>
+<p>Editor-rendered code: one block per line, indentation as leading spaces.</p>
+<pre class="f"><code><div>function Video({ video }) {</div><div>  <span>return</span> (</div><div>    &lt;div&gt;</div><div>      &lt;Thumbnail /&gt;</div><div>    &lt;/div&gt;</div><div>  );</div><div>}</div></code></pre>
+<pre class="w"><code><span class="line">&lt;div class="flex"&gt;</span><span class="line"><span>  </span>&lt;img src="a.png" /&gt;</span><span class="line"><span>  </span>&lt;span&gt;x&lt;/span&gt;</span><span class="line">&lt;/div&gt;</span></code></pre>
+<pre><code><span>c</span>
+  <span>indented</span>
+    <span>more</span></code></pre>
+<div class="tall"></div></body></html>

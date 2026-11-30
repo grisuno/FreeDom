@@ -1,0 +1,5 @@
+SQLite Home Page
+CSS drops: 2 declaration(s) dropped, 2 distinct
+  count  cause         property                     first value
+      1  unknown-prop  break-inside                 avoid
+      1  unknown-prop  page-break-inside            avoid

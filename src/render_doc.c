@@ -206,6 +206,7 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     b->select_opts = NULL;
     b->ph_color = PV_PH_THEME;
     b->ctl_bare = 0;
+    b->bg_inline = 0;
     return 0;
 }
 
@@ -443,6 +444,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
          * text extensions. */
         if (caps.css && d->count > 0) {
             rd_block *nb = &d->blocks[d->count - 1];
+            nb->bg_inline = (bg >= 0) ? r->bg_inline : 0;
             if (r->kind == PV_IMAGE) nb->image_rendering = r->image_rendering;
             if (r->kind == PV_IMAGE) { nb->object_fit = r->object_fit; nb->object_pos = r->object_pos; }
             /* The element's own width % (used width, CSS 2.1 §10.3.2 -- not a
