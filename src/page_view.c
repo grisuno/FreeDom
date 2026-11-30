@@ -6536,8 +6536,16 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                  * face is walked as content): the proxy is never laid out, so it
                  * must not consume the pending break or claim the block. */
                 int is_btn = (t == LXB_TAG_BUTTON);
-                int brk = !is_btn && (pending_break || (block != prev_block));
-                if (!is_btn) {
+                /* Neither does a hidden field (display:none in the UA sheet): its run
+                 * exists for submission only. */
+                int no_box = is_btn;
+                if (t == LXB_TAG_INPUT) {
+                    char *ty = attr_dup(el, "type", 4);
+                    no_box = (ty != NULL && classify_input(ty) == PV_IN_HIDDEN);
+                    free(ty);
+                }
+                int brk = !no_box && (pending_break || (block != prev_block));
+                if (!no_box) {
                     pending_break = 0;
                     prev_block = block;
                 }
@@ -7529,9 +7537,23 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     if (fresh_pseudo) {
                         pps = cached_pseudo_style(pel, sheet, &cache, which);
                         if (pps.display == CSS_DISP_NONE) verdict = -2;
-                        else if (pseudo_generates_box(&pps))
+                        else if (pseudo_generates_box(&pps)) {
                             verdict = pseudo_box_reg(&box_reg, n->parent, which, &pps, bdeco,
                                                      pv_cached_font_px(&cache, n->parent));
+                            /* The generated text rides the pseudo's own run (below): the
+                             * host's box keeping it too painted a second copy (an absolute
+                             * list marker drawn twice). */
+                            if (verdict >= 0 && which == CSS_PSEUDO_BEFORE) {
+                                box_reg.def[verdict].content_str[0] = '\0';
+                                box_reg.def[verdict].content_before_str[0] = '\0';
+                                for (size_t bi = 0; bi < box_reg.count; ++bi)
+                                    if (box_reg.node[bi] == n->parent) {
+                                        box_reg.def[bi].content_str[0] = '\0';
+                                        box_reg.def[bi].content_before_str[0] = '\0';
+                                        break;
+                                    }
+                            }
+                        }
                         else if (which == CSS_PSEUDO_BEFORE && pcs->content_str[0] != '\0'
                                  && pseudo_inline_box(&pps)) {
                             verdict = pseudo_box_reg(&box_reg, n->parent, which, &pps, bdeco,

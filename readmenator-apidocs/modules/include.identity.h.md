@@ -1,14 +1,14 @@
 # `include/identity.h`
 
-> Source: [include/identity.h:1](../../include/identity.h#L1) | language `h` | coverage 45.8% | [API index](../index.md)
+> Source: [include/identity.h:1](../../include/identity.h#L1) | language `h` | coverage 40.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`idn_config`](#idn_config)
 - **Enums:** [`idn_geo_mode`](#idn_geo_mode)
 - **Type Aliases:** [`user_agent`](#user_agent)
-- **Functions:** [`idn_defaults`](#idn_defaults), [`idn_is_default`](#idn_is_default), [`idn_set_user_agent`](#idn_set_user_agent), [`idn_set_languages`](#idn_set_languages), [`idn_set_geo`](#idn_set_geo), [`idn_clear_geo`](#idn_clear_geo), [`idn_user_agent`](#idn_user_agent), [`idn_accept_language`](#idn_accept_language), [`idn_primary_language`](#idn_primary_language), [`idn_serialize`](#idn_serialize), [`idn_parse`](#idn_parse), [`idn_apply_query`](#idn_apply_query), [`idn_render_page`](#idn_render_page)
-- **Macros:** [`IDN_UA_MAX`](#idn_ua_max), [`IDN_LANG_MAX`](#idn_lang_max), [`IDN_LANG_TAGS_MAX`](#idn_lang_tags_max), [`IDN_SERIAL_MAX`](#idn_serial_max), [`IDN_PAGE_MAX`](#idn_page_max), [`IDN_GEO_ACC_MIN`](#idn_geo_acc_min), [`IDN_GEO_ACC_MAX`](#idn_geo_acc_max)
+- **Functions:** [`idn_defaults`](#idn_defaults), [`idn_is_default`](#idn_is_default), [`idn_set_user_agent`](#idn_set_user_agent), [`idn_set_languages`](#idn_set_languages), [`idn_set_geo`](#idn_set_geo), [`idn_clear_geo`](#idn_clear_geo), [`idn_user_agent`](#idn_user_agent), [`idn_accept_language`](#idn_accept_language), [`idn_primary_language`](#idn_primary_language), [`idn_serialize`](#idn_serialize), [`idn_parse`](#idn_parse), [`idn_apply_query`](#idn_apply_query)
+- **Macros:** [`IDN_UA_MAX`](#idn_ua_max), [`IDN_LANG_MAX`](#idn_lang_max), [`IDN_LANG_TAGS_MAX`](#idn_lang_tags_max), [`IDN_SERIAL_MAX`](#idn_serial_max), [`IDN_GEO_ACC_MIN`](#idn_geo_acc_min), [`IDN_GEO_ACC_MAX`](#idn_geo_acc_max)
 
 ## Type Diagram
 
@@ -29,7 +29,7 @@ classDiagram
 
 ### `idn_config`
 
-`struct` | [include/identity.h:37](../../include/identity.h#L37)
+`struct` | [include/identity.h:36](../../include/identity.h#L36)
 
 ```c
 typedef struct idn_config
@@ -43,7 +43,7 @@ typedef struct idn_config
 
 ### `idn_geo_mode`
 
-`enum` | [include/identity.h:25](../../include/identity.h#L25)
+`enum` | [include/identity.h:24](../../include/identity.h#L24)
 
 ```c
 typedef enum idn_geo_mode
@@ -57,7 +57,7 @@ typedef enum idn_geo_mode
 
 ### `user_agent`
 
-`type_alias` | [include/identity.h:36](../../include/identity.h#L36)
+`type_alias` | [include/identity.h:35](../../include/identity.h#L35)
 
 ```c
 typedef struct idn_config { char user_agent[IDN_UA_MAX];
@@ -71,7 +71,7 @@ typedef struct idn_config { char user_agent[IDN_UA_MAX];
 
 ### `idn_defaults`
 
-`function` | [include/identity.h:50](../../include/identity.h#L50)
+`function` | [include/identity.h:49](../../include/identity.h#L49)
 
 ```c
 void idn_defaults(idn_config *c);
@@ -95,7 +95,7 @@ NULL-safe.
 
 ### `idn_is_default`
 
-`function` | [include/identity.h:53](../../include/identity.h#L53)
+`function` | [include/identity.h:52](../../include/identity.h#L52)
 
 ```c
 int idn_is_default(const idn_config *c);
@@ -117,7 +117,7 @@ int idn_is_default(const idn_config *c);
 
 ### `idn_set_user_agent`
 
-`function` | [include/identity.h:56](../../include/identity.h#L56)
+`function` | [include/identity.h:55](../../include/identity.h#L55)
 
 ```c
 int idn_set_user_agent(idn_config *c, const char *ua);
@@ -140,7 +140,7 @@ Validated setters: 0 on success, -1 (c untouched) when the value is not represen
 
 ### `idn_set_languages`
 
-`function` | [include/identity.h:57](../../include/identity.h#L57)
+`function` | [include/identity.h:56](../../include/identity.h#L56)
 
 ```c
 int idn_set_languages(idn_config *c, const char *list);
@@ -161,7 +161,7 @@ int idn_set_languages(idn_config *c, const char *list);
 
 ### `idn_set_geo`
 
-`function` | [include/identity.h:58](../../include/identity.h#L58)
+`function` | [include/identity.h:57](../../include/identity.h#L57)
 
 ```c
 int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m);
@@ -184,7 +184,7 @@ int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m);
 
 ### `idn_clear_geo`
 
-`function` | [include/identity.h:59](../../include/identity.h#L59)
+`function` | [include/identity.h:58](../../include/identity.h#L58)
 
 ```c
 void idn_clear_geo(idn_config *c);
@@ -202,7 +202,7 @@ void idn_clear_geo(idn_config *c);
 
 ### `idn_user_agent`
 
-`function` `const` | [include/identity.h:62](../../include/identity.h#L62)
+`function` `const` | [include/identity.h:61](../../include/identity.h#L61)
 
 ```c
 const char *idn_user_agent(const idn_config *c);
@@ -226,7 +226,7 @@ Never NULL / always terminated.
 
 ### `idn_accept_language`
 
-`function` | [include/identity.h:63](../../include/identity.h#L63)
+`function` | [include/identity.h:62](../../include/identity.h#L62)
 
 ```c
 size_t idn_accept_language(const idn_config *c, char *out, size_t cap);
@@ -248,7 +248,7 @@ size_t idn_accept_language(const idn_config *c, char *out, size_t cap);
 
 ### `idn_primary_language`
 
-`function` | [include/identity.h:64](../../include/identity.h#L64)
+`function` | [include/identity.h:63](../../include/identity.h#L63)
 
 ```c
 size_t idn_primary_language(const idn_config *c, char *out, size_t cap);
@@ -270,7 +270,7 @@ size_t idn_primary_language(const idn_config *c, char *out, size_t cap);
 
 ### `idn_serialize`
 
-`function` | [include/identity.h:68](../../include/identity.h#L68)
+`function` | [include/identity.h:67](../../include/identity.h#L67)
 
 ```c
 size_t idn_serialize(const idn_config *c, char *out, size_t cap);
@@ -298,7 +298,7 @@ Returns the length (0 on cap overflow, out then "").
 
 ### `idn_parse`
 
-`function` | [include/identity.h:72](../../include/identity.h#L72)
+`function` | [include/identity.h:71](../../include/identity.h#L71)
 
 ```c
 void idn_parse(idn_config *c, const char *text);
@@ -323,7 +323,7 @@ Always leaves c valid.
 
 ### `idn_apply_query`
 
-`function` | [include/identity.h:75](../../include/identity.h#L75)
+`function` | [include/identity.h:74](../../include/identity.h#L74)
 
 ```c
 unsigned idn_apply_query(idn_config *c, const char *query);
@@ -342,35 +342,7 @@ Returns the IDN_REJ_* mask.
 
 **Returns:** `unsigned`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput), [`arrives`](gui.browser_ui.c.md#arrives)
-
----
-
-<a id="idn_render_page"></a>
-
-### `idn_render_page`
-
-`function` | [include/identity.h:78](../../include/identity.h#L78)
-
-```c
-size_t idn_render_page(const idn_config *c, char *out, size_t cap);
-```
-
-Writes the about:config HTML.
-
-Returns its length (0 when cap is too small, out "").
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `c` | `idn_config *` |  |  |
-| `out` | `char *` |  |  |
-| `cap` | `size_t` |  |  |
-
-**Returns:** `size_t`
-
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput), [`arrives`](gui.browser_ui.c.md#arrives)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -428,25 +400,11 @@ languages buffer, terminator included
 
 ---
 
-<a id="idn_page_max"></a>
-
-### `IDN_PAGE_MAX`
-
-`macro` | [include/identity.h:20](../../include/identity.h#L20)
-
-```c
-#define IDN_PAGE_MAX
-```
-
-longest idn_serialize output, terminator included
-
----
-
 <a id="idn_geo_acc_min"></a>
 
 ### `IDN_GEO_ACC_MIN`
 
-`macro` | [include/identity.h:22](../../include/identity.h#L22)
+`macro` | [include/identity.h:21](../../include/identity.h#L21)
 
 ```c
 #define IDN_GEO_ACC_MIN
@@ -458,7 +416,7 @@ longest idn_serialize output, terminator included
 
 ### `IDN_GEO_ACC_MAX`
 
-`macro` | [include/identity.h:23](../../include/identity.h#L23)
+`macro` | [include/identity.h:22](../../include/identity.h#L22)
 
 ```c
 #define IDN_GEO_ACC_MAX

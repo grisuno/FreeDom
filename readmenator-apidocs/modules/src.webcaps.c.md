@@ -53,15 +53,13 @@ wc_caps wc_derive(wc_input in)
 
 *Calls:* [`jsp_enabled`](src.js_policy.c.md#jsp_enabled)
 
-*Called by:* [`stylesheets`](gui.browser_ui.c.md#stylesheets)
-
 ---
 
 <a id="wc_from_flags"></a>
 
 ### `wc_from_flags`
 
-`function` | [src/webcaps.c:35](../../src/webcaps.c#L35)
+`function` | [src/webcaps.c:43](../../src/webcaps.c#L43)
 
 ```c
 wc_caps wc_from_flags(bool js, bool css, bool images)
@@ -83,7 +81,7 @@ wc_caps wc_from_flags(bool js, bool css, bool images)
 
 ### `wc_render_caps`
 
-`function` | [src/webcaps.c:46](../../src/webcaps.c#L46)
+`function` | [src/webcaps.c:54](../../src/webcaps.c#L54)
 
 ```c
 rdp_caps wc_render_caps(wc_caps c)

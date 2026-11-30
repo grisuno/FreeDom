@@ -1,5 +1,5 @@
-# Subsystem: tests (page 1 of 9)
-Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p3.md](KB_tests_p3.md), [KB_tests_p4.md](KB_tests_p4.md), [KB_tests_p5.md](KB_tests_p5.md), [KB_tests_p6.md](KB_tests_p6.md), [KB_tests_p7.md](KB_tests_p7.md), [KB_tests_p8.md](KB_tests_p8.md), [KB_tests_p9.md](KB_tests_p9.md)
+# Subsystem: tests (page 1 of 10)
+Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p3.md](KB_tests_p3.md), [KB_tests_p4.md](KB_tests_p4.md), [KB_tests_p5.md](KB_tests_p5.md), [KB_tests_p6.md](KB_tests_p6.md), [KB_tests_p7.md](KB_tests_p7.md), [KB_tests_p8.md](KB_tests_p8.md), [KB_tests_p9.md](KB_tests_p9.md), [KB_tests_p10.md](KB_tests_p10.md)
 
 ## tests/itest_secure_fetch.c
 - Layer: testing
@@ -9,6 +9,18 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `main` (function, line 28) `int main(void)`
   - `CHECK` (macro, line 18) `#define CHECK(cond, msg)`
 - Depends on: `include/secure_fetch.h`
+
+## tests/test_about_page.c
+- Doc: Suite for about_page (spec/about_page.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_names_and_aliases` (function, line 10) `static void test_names_and_aliases(void **state)`
+  - `test_rejects_loose_names` (function, line 21) `static void test_rejects_loose_names(void **state)`
+  - `test_query_and_fragment` (function, line 35) `static void test_query_and_fragment(void **state)`
+  - `test_canonical` (function, line 52) `static void test_canonical(void **state)`
+  - `main` (function, line 61) `int main(void)`
+- Depends on: `include/about_page.h`
 
 ## tests/test_anchor.c
 - Doc: — CMocka suite for the anchor module (spec/anchor.md).
@@ -54,6 +66,21 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `test_origin_key_unlinks_readback` (function, line 183) `static void test_origin_key_unlinks_readback(void **state)`
   - `main` (function, line 197) `int main(void)`
 - Depends on: `include/anti_fp.h`
+
+## tests/test_app_menu.c
+- Doc: Suite for app_menu (spec/app_menu.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `cx` (function, line 11) `static double cx(am_rect r)`
+  - `cy` (function, line 12) `static double cy(am_rect r)`
+  - `test_model_is_firefox_like` (function, line 14) `static void test_model_is_firefox_like(void **state)`
+  - `test_layout_right_aligned_and_stacked` (function, line 37) `static void test_layout_right_aligned_and_stacked(void **state)`
+  - `test_hit_matches_geometry` (function, line 62) `static void test_hit_matches_geometry(void **state)`
+  - `test_short_window_compresses_inside_panel` (function, line 90) `static void test_short_window_compresses_inside_panel(void **state)`
+  - `test_keyboard_step_skips_separators` (function, line 105) `static void test_keyboard_step_skips_separators(void **state)`
+  - `main` (function, line 122) `int main(void)`
+- Depends on: `include/app_menu.h`
 
 ## tests/test_block_flow.c
 - Doc: test_two_positive_collapse_to_max: Two positive margins collapse to the LARGER, never to their...

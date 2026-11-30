@@ -45,10 +45,14 @@ telemetry, mandatory API keys or hidden solver workers.
   memory only), Stop (`Esc` or the reload button, which cuts the transfer and leaves no
   ghost history entry), a built-in player bar for HLS video (pause, seek, time; `Space`,
   arrow keys), smooth scrolling (wheel and keys; touchpads scroll by pixel), a bookmark star in
-  the URL bar and Firefox's keyboard shortcuts.
+  the URL bar and Firefox's keyboard shortcuts. The hamburger menu works like Firefox's (zoom
+  row included, keyboard-driven), and **Settings is a page**: `about:preferences` (also
+  `about:config`) is an HTML/CSS/JS page of the browser's own, with categories, Find in
+  Settings and changes that apply at once. It runs sandboxed like any page, without network,
+  and only accepts submissions that carry a per-process random token.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
-- **Tested and fuzzed.** 109 CMocka suites, ASan/UBSan, 47 libFuzzer targets, and
+- **Tested and fuzzed.** 115 CMocka suites, ASan/UBSan, 50+ libFuzzer targets, and
   measured parity against Firefox (`make parity`, `make wpt`).
 
 ## Quick start

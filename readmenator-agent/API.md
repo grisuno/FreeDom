@@ -1,5 +1,5 @@
-# API (page 1 of 14)
-Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md)
+# API (page 1 of 15)
+Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md)
 
 ## app.py
 - `read_fuzz_stats` (function) `app.py:30` `def read_fuzz_stats()` -- Reads the current status of the active AFL++ fuzzing session.
@@ -11,6 +11,12 @@ Depends on: `include/anchor.h`, `include/dom.h`, `include/html_parse.h`, `includ
 - `check_decode` (function) `fuzz/fuzz_anchor.c:15` `static void check_decode(const char *frag)`
 - `check_location` (function) `fuzz/fuzz_anchor.c:23` `static void check_location(const char *frag)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_anchor.c:37` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_app_menu.c
+Depends on: `include/app_menu.h`
+- `take` (function) `fuzz/fuzz_app_menu.c:13` `static double take(const uint8_t **p, size_t *n)`
+- `finite_rect` (function) `fuzz/fuzz_app_menu.c:19` `static void finite_rect(am_rect r)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_app_menu.c:23` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_box_blur.c
 Depends on: `include/box_blur.h`
@@ -174,6 +180,10 @@ Depends on: `include/prefs.h`
 ## fuzz/fuzz_scroll_req.c
 Depends on: `include/scroll_req.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_scroll_req.c:11` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_settings_page.c
+Depends on: `include/about_page.h`, `include/settings_page.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_settings_page.c:18` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_site_panel.c
 - `take_double` (function) `fuzz/fuzz_site_panel.c:14` `static double take_double(const uint8_t **p, size_t *n)`

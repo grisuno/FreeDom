@@ -10,6 +10,16 @@
   - `LLVMFuzzerTestOneInput` (function, line 37) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/anchor.h`, `include/dom.h`, `include/html_parse.h`, `include/url.h`
 
+## fuzz/fuzz_app_menu.c
+- Doc: libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
+- Layer: utility
+- Language: c
+- Symbols:
+  - `take` (function, line 13) `static double take(const uint8_t **p, size_t *n)`
+  - `finite_rect` (function, line 19) `static void finite_rect(am_rect r)`
+  - `LLVMFuzzerTestOneInput` (function, line 23) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/app_menu.h`
+
 ## fuzz/fuzz_box_blur.c
 - Doc: libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
 - Layer: utility
@@ -332,6 +342,14 @@
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/scroll_req.h`
+
+## fuzz/fuzz_settings_page.c
+- Doc: libFuzzer harness for settings_page + about_page (spec/settings_page.md,
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/about_page.h`, `include/settings_page.h`
 
 ## fuzz/fuzz_site_panel.c
 - Doc: libFuzzer harness for site_panel (spec/site_panel.md): a hostile URL and KE-group text

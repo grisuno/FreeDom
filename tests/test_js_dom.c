@@ -1480,6 +1480,30 @@ static void test_event_input_handler_fires_with_value(void **state) {
     EXPECT(f, "document.getElementsByTagName('input')[0].dataset.lastVal", "hello");
 }
 
+/* The user's typing is the element's value when its input/change listener runs (HTML
+ * 4.10.5.5): a handler that reads `this.value` (search-as-you-type) sees the new text,
+ * also when the field was emptied. */
+static void test_event_input_updates_element_value(void **state) {
+    (void)state;
+    fixture *f = (fixture *)*state;
+
+    const char *src =
+        "var i = document.getElementsByTagName('input')[0];"
+        "i.addEventListener('input', function(){ i.dataset.seen = '[' + i.value + ']'; });"
+        "i._h;";
+    js_result r;
+    assert_int_equal(js_eval(f->ctx, src, strlen(src), &r), JS_OK);
+    dom_node_id h = (dom_node_id)strtoull(r.value, NULL, 10);
+    js_result_free(&r);
+    assert_int_not_equal(h, DOM_NODE_NONE);
+
+    assert_int_equal(jd_fire_event(f->ctx, h, "input", "r", 82, "tor"), 1);
+    EXPECT(f, "document.getElementsByTagName('input')[0].dataset.seen", "[tor]");
+    EXPECT(f, "document.getElementsByTagName('input')[0].value", "tor");
+    assert_int_equal(jd_fire_event(f->ctx, h, "input", "Backspace", 8, ""), 1);
+    EXPECT(f, "document.getElementsByTagName('input')[0].dataset.seen", "[]");
+}
+
 static void test_event_prevent_default_suppresses(void **state) {
     (void)state;
     fixture *f = (fixture *)*state;
@@ -3961,6 +3985,7 @@ int main(void) {
         cmocka_unit_test(test_console_null_ctx),
         cmocka_unit_test_setup_teardown(test_event_add_event_listener_fires, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_onkeydown_fires, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_event_input_updates_element_value, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_input_handler_fires_with_value, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_prevent_default_suppresses, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_no_handler_allows_default, setup, teardown),

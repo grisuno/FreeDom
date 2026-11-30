@@ -2,6 +2,18 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/pdf_export.c` -> `include/pdf_export.h`
+- `src/perf_trace.c` -> `include/perf_trace.h`
+- `src/pq_seal.c` -> `include/pq_seal.h`
+- `src/prefetch.c` -> `include/import_map.h`
+- `src/prefetch.c` -> `include/prefetch.h`
+- `src/prefetch.c` -> `include/url.h`
+- `src/prefs.c` -> `include/prefs.h`
+- `src/prefs.c` -> `include/zoom.h`
+- `src/pres_hints.c` -> `include/css_color.h`
+- `src/pres_hints.c` -> `include/pres_hints.h`
+- `src/profile.c` -> `include/disk_store.h`
+- `src/profile.c` -> `include/profile.h`
 - `src/render_doc.c` -> `include/box_style.h`
 - `src/render_doc.c` -> `include/css.h`
 - `src/render_doc.c` -> `include/data_url.h`
@@ -23,6 +35,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/secure_fetch.c` -> `include/request_policy.h`
 - `src/secure_fetch.c` -> `include/secure_fetch.h`
 - `src/secure_fetch.c` -> `include/url.h`
+- `src/settings_page.c` -> `include/settings_page.h`
 - `src/sha2.c` -> `include/sha2.h`
 - `src/sheet_cache.c` -> `include/css_select.h`
 - `src/sheet_cache.c` -> `include/freedom_config.h`
@@ -98,11 +111,13 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/ws_hub.c` -> `include/ws_hub.h`
 - `src/zoom.c` -> `include/zoom.h`
 - `tests/itest_secure_fetch.c` -> `include/secure_fetch.h`
+- `tests/test_about_page.c` -> `include/about_page.h`
 - `tests/test_anchor.c` -> `include/anchor.h`
 - `tests/test_anchor.c` -> `include/dom.h`
 - `tests/test_anchor.c` -> `include/html_parse.h`
 - `tests/test_anchor.c` -> `include/js_geom.h`
 - `tests/test_anti_fp.c` -> `include/anti_fp.h`
+- `tests/test_app_menu.c` -> `include/app_menu.h`
 - `tests/test_block_flow.c` -> `include/block_flow.h`
 - `tests/test_box_blur.c` -> `include/box_blur.h`
 - `tests/test_box_style.c` -> `include/box_style.h`
@@ -245,6 +260,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_request_policy.c` -> `include/request_policy.h`
 - `tests/test_scroll_req.c` -> `include/scroll_req.h`
 - `tests/test_secure_fetch.c` -> `include/secure_fetch.h`
+- `tests/test_settings_page.c` -> `include/settings_page.h`
 - `tests/test_sha2.c` -> `include/sha2.h`
 - `tests/test_sheet_cache.c` -> `include/freedom_config.h`
 - `tests/test_sheet_cache.c` -> `include/sheet_cache.h`

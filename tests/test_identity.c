@@ -157,28 +157,6 @@ static void test_apply_query(void **state) {
     assert_int_equal(idn_apply_query(NULL, "ua=x"), 0);
 }
 
-static void test_page_escapes_user_values_and_states_unavailable_apis(void **state) {
-    (void)state;
-    idn_config c;
-    idn_defaults(&c);
-    assert_int_equal(idn_set_user_agent(&c, "<script>alert(1)</script>\"'&"), 0);
-    char page[IDN_PAGE_MAX];
-    size_t n = idn_render_page(&c, page, sizeof page);
-    assert_true(n > 0 && n == strlen(page));
-    assert_null(strstr(page, "<script>"));
-    assert_non_null(strstr(page, "&lt;script&gt;"));
-    assert_non_null(strstr(page, "&quot;"));
-    assert_non_null(strstr(page, "<form"));
-    assert_non_null(strstr(page, "name=\"ua\""));
-    assert_non_null(strstr(page, "name=\"lat\""));
-    assert_null(strstr(page, "name=\"geo\""));                    /* no mode field: coordinates decide */
-    assert_non_null(strstr(page, "WebGL"));
-    assert_non_null(strstr(page, "Service Workers"));
-    assert_non_null(strstr(page, "not available"));
-    assert_int_equal(idn_render_page(&c, page, 64), 0);
-    assert_string_equal(page, "");
-}
-
 /* Auto-allow of CDN hosts (spec/identity.md): three opt-in switches, off by default. */
 static void test_auto_allow_defaults_off_and_counts_as_a_change(void **state) {
     (void)state;
@@ -208,7 +186,7 @@ static void test_auto_allow_query_needs_the_marker(void **state) {
     assert_int_equal((int)c.auto_allow, 0);
 }
 
-static void test_auto_allow_roundtrips_and_is_rendered(void **state) {
+static void test_auto_allow_roundtrips(void **state) {
     (void)state;
     idn_config c, d;
     idn_defaults(&c);
@@ -217,12 +195,6 @@ static void test_auto_allow_roundtrips_and_is_rendered(void **state) {
     assert_true(idn_serialize(&c, line, sizeof line) > 0);
     idn_parse(&d, line);
     assert_int_equal((int)d.auto_allow, IDN_AA_CSS | IDN_AA_JS);
-    char page[8192];
-    assert_true(idn_render_page(&c, page, sizeof page) > 0);
-    assert_non_null(strstr(page, "name=\"aa\""));
-    assert_non_null(strstr(page, "name=\"aacss\" checked"));
-    assert_non_null(strstr(page, "name=\"aajs\" checked"));
-    assert_null(strstr(page, "name=\"aares\" checked"));
     idn_parse(&d, "ua=|lang=|geo=|aa=99");
     assert_int_equal((int)d.auto_allow, 0);   /* out of range fails closed */
 }
@@ -236,10 +208,9 @@ int main(void) {
         cmocka_unit_test(test_serialize_roundtrip_and_escaping),
         cmocka_unit_test(test_parse_keeps_valid_fields_and_defaults_the_bad),
         cmocka_unit_test(test_apply_query),
-        cmocka_unit_test(test_page_escapes_user_values_and_states_unavailable_apis),
         cmocka_unit_test(test_auto_allow_defaults_off_and_counts_as_a_change),
         cmocka_unit_test(test_auto_allow_query_needs_the_marker),
-        cmocka_unit_test(test_auto_allow_roundtrips_and_is_rendered),
+        cmocka_unit_test(test_auto_allow_roundtrips),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

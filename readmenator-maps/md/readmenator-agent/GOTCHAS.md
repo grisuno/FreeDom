@@ -4,7 +4,7 @@
 
 These files have the most connections. Changes here have high blast radius.
 
-- `gui/browser_ui.c` (score: 218.40)
+- `gui/browser_ui.c` (score: 224.00)
 - `include/css.h` (score: 104.80, imported by 42 files)
 - `src/tab.c` (score: 92.00)
 - `src/page_view.c` (score: 63.70)
@@ -18,11 +18,11 @@ These files have the most connections. Changes here have high blast radius.
 
 Editing these files can break the listed number of dependents. Run their tests after any change.
 
-- `include/css_counter.h` -- 4 direct, 57 total dependents
-- `include/css_mq.h` -- 5 direct, 56 total dependents
-- `include/css.h` -- 42 direct, 53 total dependents
 - `include/css_color.h` -- 14 direct, 51 total dependents
-- `include/dom.h` -- 22 direct, 51 total dependents
+- `include/css_counter.h` -- 4 direct, 51 total dependents
+- `include/css.h` -- 42 direct, 50 total dependents
+- `include/css_mq.h` -- 5 direct, 50 total dependents
+- `include/dom.h` -- 22 direct, 50 total dependents
 - `include/html_parse.h` -- 26 direct, 50 total dependents
 - `include/css_select.h` -- 16 direct, 32 total dependents
 - `include/url.h` -- 19 direct, 31 total dependents
@@ -35,8 +35,8 @@ Editing these files can break the listed number of dependents. Run their tests a
 - `src/tab.c` -- complexity: 0.3, centrality: 0.5, combined: 0.4
 - `src/page_view.c` -- complexity: 0.4, centrality: 0.3, combined: 0.3
 - `src/css.c` -- complexity: 0.4, centrality: 0.2, combined: 0.3
-- `src/freedom.c` -- complexity: 0.1, centrality: 0.4, combined: 0.3
-- `include/css.h` -- complexity: 0.2, centrality: 0.3, combined: 0.3
+- `src/freedom.c` -- complexity: 0.1, centrality: 0.4, combined: 0.2
+- `include/css.h` -- complexity: 0.2, centrality: 0.3, combined: 0.2
 - `include/page_view.h` -- complexity: 0.1, centrality: 0.1, combined: 0.1
 - `src/js_dom.c` -- complexity: 0.1, centrality: 0.2, combined: 0.1
 - `src/secure_fetch.c` -- complexity: 0.1, centrality: 0.1, combined: 0.1
@@ -56,20 +56,20 @@ Circular dependencies. Refactor to break the cycle.
 - `src/http_cache.c` (presentation) -> `include/disk_store.h` (data_access): presentation must not import data_access
 - `src/render_doc.c` (presentation) -> `include/data_url.h` (data_access): presentation must not import data_access
 - `src/render_policy.c` (presentation) -> `include/data_url.h` (data_access): presentation must not import data_access
+- `tests/test_about_page.c` (testing) -> `include/about_page.h` (presentation): testing must not import presentation
 - `tests/test_box_tree.c` (testing) -> `include/page_view.h` (presentation): testing must not import presentation
 - `tests/test_chrome_layout.c` (testing) -> `include/chrome_layout.h` (presentation): testing must not import presentation
 - `tests/test_css.c` (testing) -> `include/flex_layout.h` (presentation): testing must not import presentation
-- `tests/test_dom_debug.c` (testing) -> `include/flex_layout.h` (presentation): testing must not import presentation
 
 ## Dataflow Issues (INFERRED, review each lead)
 
 - `fuzz/fuzz_fb_cmdline.c:7` `LLVMFuzzerTestOneInput` [UNCHECKED_ALLOC] `cut`: Result of allocator stored in `cut` is never checked against NULL.
 - `fuzz/fuzz_fb_cmdline.c:7` `LLVMFuzzerTestOneInput` [UNCHECKED_ALLOC] `t`: Result of allocator stored in `t` is never checked against NULL.
-- `gui/browser_ui.c:1879` `gui_sub_perform` [UNCHECKED_ALLOC] `out_ctype`: Result of allocator stored in `out_ctype` is never checked against NULL.
-- `gui/browser_ui.c:2118` `first` [DEAD_STORE] `dg`: `dg` assigned at line 2118 but never read afterwards.
-- `gui/browser_ui.c:5112` `flow_text` [DEAD_STORE] `space_w`: `space_w` assigned at line 5112 but never read afterwards.
-- `gui/browser_ui.c:5114` `flow_text` [DEAD_STORE] `i`: `i` assigned at line 5114 but never read afterwards.
-- `gui/browser_ui.c:6215` `table` [DEAD_STORE] `parent`: `parent` assigned at line 6215 but never read afterwards.
-- `gui/browser_ui.c:6216` `table` [DEAD_STORE] `seen`: `seen` assigned at line 6216 but never read afterwards.
-- `gui/browser_ui.c:6218` `table` [DEAD_STORE] `j`: `j` assigned at line 6218 but never read afterwards.
-- `gui/browser_ui.c:6391` `measure_item_w_at` [DEAD_STORE] `atom_line_max`: `atom_line_max` assigned at line 6391 but never read afterwards.
+- `gui/browser_ui.c:1818` `gui_sub_perform` [UNCHECKED_ALLOC] `out_ctype`: Result of allocator stored in `out_ctype` is never checked against NULL.
+- `gui/browser_ui.c:2057` `first` [DEAD_STORE] `dg`: `dg` assigned at line 2057 but never read afterwards.
+- `gui/browser_ui.c:5125` `flow_text` [DEAD_STORE] `space_w`: `space_w` assigned at line 5125 but never read afterwards.
+- `gui/browser_ui.c:5127` `flow_text` [DEAD_STORE] `i`: `i` assigned at line 5127 but never read afterwards.
+- `gui/browser_ui.c:6228` `table` [DEAD_STORE] `parent`: `parent` assigned at line 6228 but never read afterwards.
+- `gui/browser_ui.c:6229` `table` [DEAD_STORE] `seen`: `seen` assigned at line 6229 but never read afterwards.
+- `gui/browser_ui.c:6231` `table` [DEAD_STORE] `j`: `j` assigned at line 6231 but never read afterwards.
+- `gui/browser_ui.c:6404` `measure_item_w_at` [DEAD_STORE] `atom_line_max`: `atom_line_max` assigned at line 6404 but never read afterwards.

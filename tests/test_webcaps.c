@@ -123,6 +123,33 @@ static void test_reader_forces_css_images_off(void **state) {
     assert_true(c.persist);
 }
 
+/* The browser's own internal page (about:preferences): its script and style run
+ * whatever the global policy, but it never gets network, cookies, images or any
+ * privacy capability -- not even when the window would trust the (absent) host. */
+static void test_internal_page_js_css_no_network(void **state) {
+    (void)state;
+    wc_input in = mk(JSP_OFF, 0, 0);
+    in.internal = 1;
+    wc_caps c = wc_derive(in);
+    assert_true(c.js);
+    assert_true(c.css);
+    assert_false(c.images);
+    assert_false(c.net);
+    assert_false(c.cookies);
+    assert_false(c.persist);
+    assert_false(c.readback);
+    in = mk(JSP_ON, 1, 1);
+    in.internal = 1;
+    in.user_images = 1;
+    in.reader = 1;
+    c = wc_derive(in);
+    assert_true(c.js);
+    assert_true(c.css);      /* reader does not strip the browser's own page */
+    assert_false(c.images);
+    assert_false(c.net);
+    assert_false(c.cookies);
+}
+
 /* Fail-closed: an out-of-range mode never enables JS (delegates to jsp_enabled). */
 static void test_bad_mode_fails_closed(void **state) {
     (void)state;
@@ -188,6 +215,7 @@ int main(void) {
         cmocka_unit_test(test_user_toggles_grant_leakfree),
         cmocka_unit_test(test_reader_forces_css_images_off),
         cmocka_unit_test(test_bad_mode_fails_closed),
+        cmocka_unit_test(test_internal_page_js_css_no_network),
         cmocka_unit_test(test_render_caps_projection),
         cmocka_unit_test(test_from_flags_headless),
     };

@@ -1426,6 +1426,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "    if(!type) return 1; type=String(type);"
     "    var ev=mkEvent(type,{bubbles:!NOBUB[type],cancelable:true});"
     "    if(props) for(var p in props) if(Object.prototype.hasOwnProperty.call(props,p)) ev[p]=props[p];"
+    /* The user's text IS the control's value when its input/change listeners run. */
+    "    if(props&&typeof props.value==='string'&&(type==='input'||type==='change')){"
+    "      var tg=lsObj('n'+n); if(tg&&('value' in tg)){ try{ tg.value=props.value; }catch(e){} } }"
     "    ev.isTrusted=true;"
     "    return __G.__evDispatch('n'+n,ev)?1:0;"
     "  };"

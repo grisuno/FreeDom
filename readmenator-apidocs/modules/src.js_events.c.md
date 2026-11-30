@@ -156,7 +156,7 @@ Returns 0 if preventDefault() was called, 1 if the default action should proceed
 
 ### `jd_fire_mouse_event`
 
-`function` | [src/js_events.c:164](../../src/js_events.c#L164)
+`function` | [src/js_events.c:165](../../src/js_events.c#L165)
 
 ```c
 int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button)

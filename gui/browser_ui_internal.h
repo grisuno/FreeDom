@@ -195,6 +195,21 @@ double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *
  * last paint reported: the strip then paints on the right. */
 int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y);
 
+/* --- bui_menu.c: the application (hamburger) menu (geometry from app_menu) --- */
+
+#include "app_menu.h"
+
+typedef struct bui_menu_view {
+    const am_layout *layout;
+    int      hot_row;        /* row under the pointer or the keyboard focus, -1 none */
+    am_part  hot_part;       /* which part of the hot row (zoom buttons) */
+    int      zoom_pct;
+    int      bookmarked;     /* the bookmark row reads "Remove bookmark" */
+    unsigned checked;        /* bit per row index: checkable rows that are on */
+} bui_menu_view;
+
+void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);
+
 /* --- bui_mask_img.c: a mask-image url() layer into a mask surface --- */
 
 /* Paints the decoded image `img` (nat_w x nat_h) as an alpha source into `c`, placed and

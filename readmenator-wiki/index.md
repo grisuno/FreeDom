@@ -1,13 +1,13 @@
 # Second Brain
 
-*Last synthesized: 2026-11-30 | 432 files | 19 concept pages | offline, zero tokens*
+*Last synthesized: 2026-11-30 | 444 files | 19 concept pages | offline, zero tokens*
 
 > Raw sources -> readmenator wiki -> links (Karpathy LLM Wiki Pattern, deterministic).
 > Start here, then open one community page. Prefer grep over full reads.
 
 ## Vault Overview
 
-The codebase centres on `browser_ui.c`, `css.h`, `tab.c`. Architecturally it is 6 layers, dominant utility (266 files) across 19 import-based communities. Recorded risk surface: 0 security findings and 1 dependency cycles.
+The codebase centres on `browser_ui.c`, `css.h`, `tab.c`. Architecturally it is 6 layers, dominant utility (270 files) across 19 import-based communities. Recorded risk surface: 0 security findings and 1 dependency cycles.
 
 Surprising tissue lives between include: browser_ui, src: tab, src: css: 20 extracted cross-community imports and 0 inferred bridges. Follow `connections.json` sorted by strength before refactoring.
 
@@ -17,14 +17,14 @@ Open work clusters around documentation (27% file coverage), 0 security findings
 
 | Metric | Value |
 |--------|-------|
-| Files | 432 |
-| Symbols | 9192 |
-| Resolved imports | 779 |
+| Files | 444 |
+| Symbols | 9323 |
+| Resolved imports | 795 |
 | Languages | c, h, py, sh |
 | Communities | 19 |
-| Doc coverage | 27% (115/432 files) |
+| Doc coverage | 27% (120/444 files) |
 | Security findings | 0 |
-| Estimated read cost | ~274933 tokens (chars/4, offline so $0) |
+| Estimated read cost | ~277898 tokens (chars/4, offline so $0) |
 | Large files (>256KB, maybe generated) | 6: `browser_ui.c`, `css.c`, `page_view.c`, `tab.c`, `test_css.c` (+1 more) |
 
 ## Reading Order
@@ -40,14 +40,14 @@ readmenator query "<question>" --target freedom-0.0.3
 
 ## Concept Wiki
 
-- [include: browser_ui (72 files, cohesion 0.54)](./community_0_include_browser_ui.md)
+- [include: browser_ui (72 files, cohesion 0.53)](./community_0_include_browser_ui.md)
 - [src: tab (63 files, cohesion 0.71)](./community_1_src_tab.md)
 - [src: css (59 files, cohesion 0.68)](./community_2_src_css.md)
 - [include: page_view (43 files, cohesion 0.49)](./community_3_include_page_view.md)
-- [include: bui_chrome (30 files, cohesion 0.61)](./community_4_include_bui_chrome.md)
+- [include: bui_chrome (35 files, cohesion 0.63)](./community_4_include_bui_chrome.md)
 - [include: http_cache (28 files, cohesion 0.77)](./community_5_include_http_cache.md)
-- [include: secure_fetch (24 files, cohesion 0.64)](./community_6_include_secure_fetch.md)
-- [include: browser (20 files, cohesion 0.56)](./community_7_include_browser.md)
+- [include: browser (27 files, cohesion 0.59)](./community_6_include_browser.md)
+- [include: secure_fetch (24 files, cohesion 0.62)](./community_7_include_secure_fetch.md)
 - [include: text_shape (16 files, cohesion 0.55)](./community_8_include_text_shape.md)
 - [include: svg_render (14 files, cohesion 0.62)](./community_9_include_svg_render.md)
 - [include: download (8 files, cohesion 0.78)](./community_10_include_download.md)
@@ -64,7 +64,7 @@ readmenator query "<question>" --target freedom-0.0.3
 
 | File | Score |
 |------|-------|
-| `gui/browser_ui.c` | 218.4 (large, maybe generated) |
+| `gui/browser_ui.c` | 224.0 (large, maybe generated) |
 | `include/css.h` | 104.8 |
 | `src/tab.c` | 92.0 (large, maybe generated) |
 | `src/page_view.c` | 63.7 (large, maybe generated) |
@@ -76,7 +76,7 @@ readmenator query "<question>" --target freedom-0.0.3
 - 3 -> 1: depends_on (strength 0.9, EXTRACTED)
 - 4 -> 1: depends_on (strength 0.9, EXTRACTED)
 - 0 -> 1: depends_on (strength 0.9, EXTRACTED)
-- 0 -> 7: depends_on (strength 0.9, EXTRACTED)
+- 0 -> 6: depends_on (strength 0.9, EXTRACTED)
 - 0 -> 13: depends_on (strength 0.9, EXTRACTED)
 - 0 -> 3: depends_on (strength 0.9, EXTRACTED)
 - 0 -> 2: depends_on (strength 0.9, EXTRACTED)

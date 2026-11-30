@@ -60,8 +60,8 @@ Previous: [KB_src_p10.md](KB_src_p10.md)
 - Symbols:
   - `wc_safe` (function, line 10) `wc_caps wc_safe(void)`
   - `wc_derive` (function, line 15) `wc_caps wc_derive(wc_input in)`
-  - `wc_from_flags` (function, line 35) `wc_caps wc_from_flags(bool js, bool css, bool images)`
-  - `wc_render_caps` (function, line 46) `rdp_caps wc_render_caps(wc_caps c)`
+  - `wc_from_flags` (function, line 43) `wc_caps wc_from_flags(bool js, bool css, bool images)`
+  - `wc_render_caps` (function, line 54) `rdp_caps wc_render_caps(wc_caps c)`
 - Depends on: `include/webcaps.h`
 
 ## src/webfont.c

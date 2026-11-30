@@ -22,7 +22,7 @@ Previous: [KB_src_p7.md](KB_src_p7.md)
   - `form_rec` (struct, line 5122)
   - `form_table` (struct, line 5128)
   - `pv_flow_reg` (struct, line 5481)
-  - `pv_computed` (struct, line 8019)
+  - `pv_computed` (struct, line 8041)
   - `pv_def_h` (struct, line 2448)
   - `pv_cnt_attr_ctx` (struct, line 6056)
   - `cols` (type_alias, line 1303) `typedef struct pv_cont_info { int id, display, gap, justify, cols;`
@@ -332,19 +332,19 @@ static int root_els_match(void *ctx,...`
                       i...`
   - `pv_build_live` (function, line 6183) `pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                      ...`
-  - `px` (function, line 6790) `* the viewBox extent for intrinsic px (slashdot social-icon balloon). */
+  - `px` (function, line 6798) `* the viewBox extent for intrinsic px (slashdot social-icon balloon). */
                 if (iw <...`
-  - `engine` (function, line 7820) `* layout engine (contiguous item gather) drops every cell onto its own row and
+  - `engine` (function, line 7842) `* layout engine (contiguous item gather) drops every cell onto its own row and
          * a 2-col...`
-  - `pv_css_drops` (function, line 7990) `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
+  - `pv_css_drops` (function, line 8012) `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
                        const cha...`
-  - `pv_computed_new` (function, line 8024) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
+  - `pv_computed_new` (function, line 8046) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
   ...`
-  - `pv_computed_new_cached` (function, line 8029) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
+  - `pv_computed_new_cached` (function, line 8051) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
                    ...`
-  - `pv_computed_get` (function, line 8043) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
+  - `pv_computed_get` (function, line 8065) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
                     do...`
-  - `pv_computed_free` (function, line 8065) `void pv_computed_free(pv_computed *pc)`
+  - `pv_computed_free` (function, line 8087) `void pv_computed_free(pv_computed *pc)`
   - `positions` (function, line 145) `* positions (cp == 0) keep the legacy '?' fallback. */ unsigned int cp = cp1252_to_ucs(c);`
   - `paints` (function, line 1132) `* for it so its box reserves space and paints (spec/page_view.md §4 "Cajas * vacías"). Comment and other node types...`
   - `content` (function, line 1232) `* a <noscript> ancestor also suppresses content (the script would run, so the * fallback is hidden);`
@@ -360,14 +360,14 @@ static int root_els_match(void *ctx,...`
   - `outermost` (function, line 4133) `* nearest IS the outermost (single-level float, old path). */ cont->float_oid = container_id(float_reg, p);`
   - `url` (function, line 6208) `* fetches and drops url()/@-rules). A NULL sheet is treated as empty by the css * module, so OOM here degrades to...`
   - `inside` (function, line 6299) `* page inside (the top one collapses with the first child's margin), so a * margin-only body stays box-less. */...`
-  - `control` (function, line 6609) `* caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);`
-  - `band` (function, line 6856) `* run: without its float annotation it cut the band (the icon row of a * `float:right` social list became one float...`
-  - `height` (function, line 6883) `* times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
-  - `block_id` (function, line 7047) `* box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it...`
-  - `URL` (function, line 7188) `* path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
-  - `block` (function, line 7470) `* block (Gecko): it never resolves as its own block here. */ int opens_line = block != n && (pending_break || block...`
-  - `flow` (function, line 7689) `* it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through...`
-  - `line` (function, line 7829) `* to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);`
+  - `control` (function, line 6617) `* caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);`
+  - `band` (function, line 6864) `* run: without its float annotation it cut the band (the icon row of a * `float:right` social list became one float...`
+  - `height` (function, line 6891) `* times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+  - `block_id` (function, line 7055) `* box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it...`
+  - `URL` (function, line 7196) `* path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+  - `block` (function, line 7478) `* block (Gecko): it never resolves as its own block here. */ int opens_line = block != n && (pending_break || block...`
+  - `flow` (function, line 7711) `* it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through...`
+  - `line` (function, line 7851) `* to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);`
   - `_POSIX_C_SOURCE` (macro, line 10) `#define _POSIX_C_SOURCE`
   - `PV_MAX_DIM` (macro, line 57) `#define PV_MAX_DIM`
   - `PV_FONT_REL_MIN` (macro, line 62) `#define PV_FONT_REL_MIN`

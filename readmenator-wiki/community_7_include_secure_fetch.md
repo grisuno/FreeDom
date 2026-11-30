@@ -1,10 +1,10 @@
 # include: secure_fetch
 
-*Community 6 | 24 files | cohesion 0.64*
+*Community 7 | 24 files | cohesion 0.62*
 
 ## Definition
 
-This community groups 24 file(s) rooted at `tests` with dominant language c (cohesion 0.64). Central symbols: `CHECK`, `EXCLUDED`, `FP_ACCEPT_HEADER_NAV`, `FP_ACCEPT_LANGUAGE`, `FP_ACCEPT_LANGUAGE_HEADER`, `FP_SEC_FETCH_DEST_NAV`, `FP_SEC_FETCH_MODE_NAV`, `FP_SEC_FETCH_SITE_NONE`. Core file: `src/secure_fetch.c` (82 symbols). Documented purpose: libFuzzer harness for identity (spec/identity.md) and he_cdn_kind (spec/hostedit.md):.
+This community groups 24 file(s) rooted at `tests` with dominant language c (cohesion 0.62). Central symbols: `CHECK`, `EXCLUDED`, `FP_ACCEPT_HEADER_NAV`, `FP_ACCEPT_LANGUAGE`, `FP_ACCEPT_LANGUAGE_HEADER`, `FP_SEC_FETCH_DEST_NAV`, `FP_SEC_FETCH_MODE_NAV`, `FP_SEC_FETCH_SITE_NONE`. Core file: `src/secure_fetch.c` (82 symbols). Documented purpose: libFuzzer harness for identity (spec/identity.md) and he_cdn_kind (spec/hostedit.md):.
 
 ## Files
 
@@ -16,7 +16,7 @@ This community groups 24 file(s) rooted at `tests` with dominant language c (coh
 | `tests/test_anti_fp.c` | c | testing | 15 | no |
 | `tests/test_cached_fetch.c` | c | testing | 14 | no |
 | `tests/test_hostedit.c` | c | testing | 12 | no |
-| `tests/test_identity.c` | c | testing | 12 | no |
+| `tests/test_identity.c` | c | testing | 11 | no |
 | `tests/test_net_guard.c` | c | testing | 10 | yes |
 
 ### `include` (7 files)
@@ -26,7 +26,7 @@ This community groups 24 file(s) rooted at `tests` with dominant language c (coh
 | `include/anti_fp.h` | h | utility | 35 | no |
 | `include/cached_fetch.h` | h | infrastructure | 4 | no |
 | `include/hostedit.h` | h | utility | 7 | no |
-| `include/identity.h` | h | utility | 24 | no |
+| `include/identity.h` | h | utility | 22 | no |
 | `include/net_guard.h` | h | utility | 9 | no |
 | `include/secure_fetch.h` | h | utility | 48 | no |
 
@@ -37,7 +37,7 @@ This community groups 24 file(s) rooted at `tests` with dominant language c (coh
 | `src/anti_fp.c` | c | utility | 23 | no |
 | `src/cached_fetch.c` | c | infrastructure | 14 | no |
 | `src/hostedit.c` | c | utility | 14 | no |
-| `src/identity.c` | c | utility | 25 | no |
+| `src/identity.c` | c | utility | 23 | no |
 | `src/net_guard.c` | c | utility | 14 | yes |
 | `src/secure_fetch.c` | c | utility | 82 | no |
 
@@ -87,11 +87,11 @@ This community groups 24 file(s) rooted at `tests` with dominant language c (coh
 ## Internal vs External Edges
 
 - Internal resolved imports (EXTRACTED): 25
-- Cross-boundary resolved imports (EXTRACTED): 14
+- Cross-boundary resolved imports (EXTRACTED): 15
 
 ## Connections
 
-- [EXTRACTED] depends_on community 0 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/identity.h.
+- [EXTRACTED] depends_on community 0 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/identity.h.
 
 ## Risks
 
@@ -101,7 +101,7 @@ This community groups 24 file(s) rooted at `tests` with dominant language c (coh
 
 - Why do 20 file(s) lack file-level docs (e.g. `include/anti_fp.h`)? What purpose do they serve?
 - What would break if the most connected file in include: secure_fetch changed?
-- Should include: secure_fetch be split, given cohesion 0.64?
+- Should include: secure_fetch be split, given cohesion 0.62?
 
 ## Sources
 

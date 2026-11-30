@@ -435,7 +435,7 @@ emission code needs no counter awareness. It runs only when the sheet declares c
 
 ### `pv_computed`
 
-`struct` | [src/page_view.c:8019](../../src/page_view.c#L8019)
+`struct` | [src/page_view.c:8041](../../src/page_view.c#L8041)
 
 ```c
 struct pv_computed
@@ -2502,7 +2502,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `control`
 
-`function` | [src/page_view.c:6609](../../src/page_view.c#L6609)
+`function` | [src/page_view.c:6617](../../src/page_view.c#L6617)
 
 ```c
 * caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);
@@ -2524,7 +2524,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `px`
 
-`function` | [src/page_view.c:6790](../../src/page_view.c#L6790)
+`function` | [src/page_view.c:6798](../../src/page_view.c#L6798)
 
 ```c
 * the viewBox extent for intrinsic px (slashdot social-icon balloon). */ if (iw <...
@@ -2544,7 +2544,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `band`
 
-`function` | [src/page_view.c:6856](../../src/page_view.c#L6856)
+`function` | [src/page_view.c:6864](../../src/page_view.c#L6864)
 
 ```c
 * run: without its float annotation it cut the band (the icon row of a * `float:right` social list became one float of text plus loose icons). */ pv_set_float(v, svg_cont.float_side, svg_cont.float_id
@@ -2564,7 +2564,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `height`
 
-`function` | [src/page_view.c:6883](../../src/page_view.c#L6883)
+`function` | [src/page_view.c:6891](../../src/page_view.c#L6891)
 
 ```c
 * times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);
@@ -2584,7 +2584,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `block_id`
 
-`function` | [src/page_view.c:7047](../../src/page_view.c#L7047)
+`function` | [src/page_view.c:7055](../../src/page_view.c#L7055)
 
 ```c
 * box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it falls * into flow as a full-width row. Gated on img_oof, so every * in-flow image keep
@@ -2605,7 +2605,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `URL`
 
-`function` | [src/page_view.c:7188](../../src/page_view.c#L7188)
+`function` | [src/page_view.c:7196](../../src/page_view.c#L7196)
 
 ```c
 * path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);
@@ -2619,7 +2619,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `block`
 
-`function` | [src/page_view.c:7470](../../src/page_view.c#L7470)
+`function` | [src/page_view.c:7478](../../src/page_view.c#L7478)
 
 ```c
 * block (Gecko): it never resolves as its own block here. */ int opens_line = block != n && (pending_break || block != prev_block);
@@ -2633,7 +2633,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `flow`
 
-`function` | [src/page_view.c:7689](../../src/page_view.c#L7689)
+`function` | [src/page_view.c:7711](../../src/page_view.c#L7711)
 
 ```c
 * it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through it. Subtree-wide: the run * may sit deep inside an undecorated abspos wrapper, where
@@ -2653,7 +2653,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `engine`
 
-`function` | [src/page_view.c:7820](../../src/page_view.c#L7820)
+`function` | [src/page_view.c:7842](../../src/page_view.c#L7842)
 
 ```c
 * layout engine (contiguous item gather) drops every cell onto its own row and * a 2-col...
@@ -2673,7 +2673,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `line`
 
-`function` | [src/page_view.c:7829](../../src/page_view.c#L7829)
+`function` | [src/page_view.c:7851](../../src/page_view.c#L7851)
 
 ```c
 * to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);
@@ -2693,7 +2693,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `pv_css_drops`
 
-`function` | [src/page_view.c:7990](../../src/page_view.c#L7990)
+`function` | [src/page_view.c:8012](../../src/page_view.c#L8012)
 
 ```c
 pv_status pv_css_drops(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w, css_drop_log *log)
@@ -2722,7 +2722,7 @@ Nothing here can influence a render; see spec/css_drops.md for why the cause spl
 
 ### `pv_computed_new`
 
-`function` | [src/page_view.c:8024](../../src/page_view.c#L8024)
+`function` | [src/page_view.c:8046](../../src/page_view.c#L8046)
 
 ```c
 pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w)
@@ -2746,7 +2746,7 @@ pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const cha
 
 ### `pv_computed_new_cached`
 
-`function` | [src/page_view.c:8029](../../src/page_view.c#L8029)
+`function` | [src/page_view.c:8051](../../src/page_view.c#L8051)
 
 ```c
 pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w, shc_cache *sheets)
@@ -2775,7 +2775,7 @@ As pv_computed_new, sharing the parsed sheet with *sheets (NULL == pv_computed_n
 
 ### `pv_computed_get`
 
-`function` | [src/page_view.c:8043](../../src/page_view.c#L8043)
+`function` | [src/page_view.c:8065](../../src/page_view.c#L8065)
 
 ```c
 int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color)
@@ -2805,7 +2805,7 @@ Resolves native_el (a dom_native_node pointer of the SAME document) into *st; wh
 
 ### `pv_computed_free`
 
-`function` | [src/page_view.c:8065](../../src/page_view.c#L8065)
+`function` | [src/page_view.c:8087](../../src/page_view.c#L8087)
 
 ```c
 void pv_computed_free(pv_computed *pc)

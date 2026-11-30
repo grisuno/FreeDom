@@ -17,7 +17,6 @@
 #define IDN_LANG_MAX      128   /* languages buffer, terminator included */
 #define IDN_LANG_TAGS_MAX 8
 #define IDN_SERIAL_MAX    1024  /* longest idn_serialize output, terminator included */
-#define IDN_PAGE_MAX      16384 /* about:config page buffer the GUI provides */
 
 #define IDN_GEO_ACC_MIN 1.0
 #define IDN_GEO_ACC_MAX 100000.0
@@ -74,7 +73,5 @@ void idn_parse(idn_config *c, const char *text);
 /* Applies a GET-form query (spec/identity.md). Returns the IDN_REJ_* mask. */
 unsigned idn_apply_query(idn_config *c, const char *query);
 
-/* Writes the about:config HTML. Returns its length (0 when cap is too small, out ""). */
-size_t idn_render_page(const idn_config *c, char *out, size_t cap);
 
 #endif

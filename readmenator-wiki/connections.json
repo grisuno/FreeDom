@@ -33,7 +33,7 @@
   },
   {
     "community_a": 0,
-    "community_b": 7,
+    "community_b": 6,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/browser_ui.c imports include/browser.h.",
     "strength": 0.9,
@@ -97,7 +97,7 @@
   },
   {
     "community_a": 0,
-    "community_b": 6,
+    "community_b": 7,
     "connection_type": "depends_on",
     "explanation": "Extracted import edge crosses communities: gui/browser_ui.c imports include/identity.h.",
     "strength": 0.9,
@@ -107,7 +107,7 @@
     "community_a": 0,
     "community_b": 4,
     "connection_type": "depends_on",
-    "explanation": "Extracted import edge crosses communities: gui/browser_ui.c imports include/link_nav.h.",
+    "explanation": "Extracted import edge crosses communities: gui/browser_ui.c imports include/app_menu.h.",
     "strength": 0.9,
     "confidence": "EXTRACTED"
   },

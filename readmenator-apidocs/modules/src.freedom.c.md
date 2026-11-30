@@ -27,6 +27,7 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_freedom_c__EXIT_USAGE(["EXIT_USAGE"])
     n_gui_browser_ui_c__proxy["browser_ui.proxy"]
+    n_include_app_menu_h__panel["app_menu.panel"]
     n_include_js_dom_h__host["js_dom.host"]
     n_include_page_view_h__policy["page_view.policy"]
     n_include_page_view_h__pv_box_def_tree["page_view.pv_box_def.tree"]
@@ -51,8 +52,8 @@ flowchart LR
     n_src_freedom_c__HL_JS_NAV_MAX(["HL_JS_NAV_MAX"])
     n_include_net_realm_h__nr_realm_allows_http["net_realm.nr_realm_allows_http"]
     n_include_net_realm_h__nr_realm_name["net_realm.nr_realm_name"]
-    n_include_perf_trace_h__pt_elapsed_us["perf_trace.pt_elapsed_us"]
     n_src_freedom_c__EXIT_USAGE -.-> n_gui_browser_ui_c__proxy
+    n_src_freedom_c__EXIT_USAGE -.-> n_include_app_menu_h__panel
     n_src_freedom_c__EXIT_USAGE -.-> n_include_js_dom_h__host
     n_src_freedom_c__EXIT_USAGE -.-> n_include_page_view_h__policy
     n_src_freedom_c__EXIT_USAGE -.-> n_include_page_view_h__pv_box_def_tree
@@ -75,7 +76,6 @@ flowchart LR
     n_src_freedom_c__HL_JS_NAV_MAX -.-> n_include_hostblock_h__hb_is_allowlisted
     n_src_freedom_c__HL_JS_NAV_MAX -.-> n_include_net_realm_h__nr_realm_allows_http
     n_src_freedom_c__HL_JS_NAV_MAX -.-> n_include_net_realm_h__nr_realm_name
-    n_src_freedom_c__HL_JS_NAV_MAX -.-> n_include_perf_trace_h__pt_elapsed_us
 ```
 
 ## Structs
@@ -344,7 +344,7 @@ int main(int argc, char **argv)
 #define EXIT_USAGE
 ```
 
-*Calls:* [`proxy`](gui.browser_ui.c.md#proxy), [`host`](include.js_dom.h.md#host), [`policy`](include.page_view.h.md#policy), [`pv_box_def.tree`](include.page_view.h.md#pv_box_def-tree)
+*Calls:* [`proxy`](gui.browser_ui.c.md#proxy), [`panel`](include.app_menu.h.md#panel), [`host`](include.js_dom.h.md#host), [`policy`](include.page_view.h.md#policy), [`pv_box_def.tree`](include.page_view.h.md#pv_box_def-tree)
 
 ---
 

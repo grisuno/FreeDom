@@ -1,4 +1,4 @@
-# Subsystem: tests (page 6 of 9)
+# Subsystem: tests (page 6 of 10)
 Previous: [KB_tests_p5.md](KB_tests_p5.md)
 
 ## tests/test_js_geom.c

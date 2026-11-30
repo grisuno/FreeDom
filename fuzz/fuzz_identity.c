@@ -33,9 +33,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         char again[1024];
         if (idn_serialize(&d, again, sizeof again) != n || strcmp(line, again) != 0) abort();
     }
-    static char page[16384];
-    size_t pn = idn_render_page(&c, page, sizeof page);
-    if (pn >= sizeof page) abort();
     free(s);
     return 0;
 }

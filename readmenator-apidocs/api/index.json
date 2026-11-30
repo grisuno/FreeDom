@@ -2,50 +2,50 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 320,
-  "entities": 4308,
+  "modules": 329,
+  "entities": 4379,
   "languages": {
-   "c": 177,
-   "h": 124,
+   "c": 183,
+   "h": 127,
    "py": 14,
    "sh": 5
   },
   "kinds": {
    "constant": 31,
-   "enum": 176,
-   "function": 2370,
-   "macro": 871,
+   "enum": 181,
+   "function": 2399,
+   "macro": 885,
    "method": 28,
-   "module": 320,
-   "struct": 328,
-   "type_alias": 177,
+   "module": 329,
+   "struct": 337,
+   "type_alias": 182,
    "variable": 7
   },
   "truncated": false,
-  "skipped_files": 112,
+  "skipped_files": 115,
   "privacy_mode": false
  },
  "coverage": {
   "overall": {
-   "documented": 1916,
-   "total": 4270,
+   "documented": 1950,
+   "total": 4341,
    "percent": 44.9
   },
   "by_kind": {
    "enum": {
-    "documented": 80,
-    "total": 176,
-    "percent": 45.5
+    "documented": 79,
+    "total": 181,
+    "percent": 43.6
    },
    "function": {
-    "documented": 1072,
-    "total": 2370,
-    "percent": 45.2
+    "documented": 1094,
+    "total": 2399,
+    "percent": 45.6
    },
    "macro": {
-    "documented": 414,
-    "total": 871,
-    "percent": 47.5
+    "documented": 421,
+    "total": 885,
+    "percent": 47.6
    },
    "method": {
     "documented": 0,
@@ -53,19 +53,19 @@
     "percent": 0.0
    },
    "module": {
-    "documented": 80,
-    "total": 320,
-    "percent": 25.0
+    "documented": 82,
+    "total": 329,
+    "percent": 24.9
    },
    "struct": {
-    "documented": 145,
-    "total": 328,
-    "percent": 44.2
+    "documented": 147,
+    "total": 337,
+    "percent": 43.6
    },
    "type_alias": {
-    "documented": 125,
-    "total": 177,
-    "percent": 70.6
+    "documented": 127,
+    "total": 182,
+    "percent": 69.8
    }
   },
   "by_module": {
@@ -90,6 +90,11 @@
     "percent": 100.0
    },
    "fuzz/fuzz_anchor.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
+   "fuzz/fuzz_app_menu.c": {
     "documented": 1,
     "total": 2,
     "percent": 50.0
@@ -284,6 +289,11 @@
     "total": 2,
     "percent": 50.0
    },
+   "fuzz/fuzz_settings_page.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
    "fuzz/fuzz_site_panel.c": {
     "documented": 1,
     "total": 2,
@@ -345,14 +355,14 @@
     "percent": 0.0
    },
    "gui/browser_ui.c": {
-    "documented": 87,
-    "total": 277,
-    "percent": 31.4
+    "documented": 84,
+    "total": 268,
+    "percent": 31.3
    },
    "gui/browser_ui_internal.h": {
     "documented": 15,
-    "total": 26,
-    "percent": 57.7
+    "total": 28,
+    "percent": 53.6
    },
    "gui/bui_chrome.c": {
     "documented": 19,
@@ -363,6 +373,11 @@
     "documented": 1,
     "total": 2,
     "percent": 50.0
+   },
+   "gui/bui_menu.c": {
+    "documented": 3,
+    "total": 10,
+    "percent": 30.0
    },
    "gui/bui_theme.c": {
     "documented": 6,
@@ -379,6 +394,11 @@
     "total": 8,
     "percent": 37.5
    },
+   "include/about_page.h": {
+    "documented": 2,
+    "total": 4,
+    "percent": 50.0
+   },
    "include/anchor.h": {
     "documented": 5,
     "total": 9,
@@ -388,6 +408,11 @@
     "documented": 21,
     "total": 35,
     "percent": 60.0
+   },
+   "include/app_menu.h": {
+    "documented": 10,
+    "total": 21,
+    "percent": 47.6
    },
    "include/block_flow.h": {
     "documented": 2,
@@ -645,9 +670,9 @@
     "percent": 21.1
    },
    "include/identity.h": {
-    "documented": 11,
-    "total": 24,
-    "percent": 45.8
+    "documented": 9,
+    "total": 22,
+    "percent": 40.9
    },
    "include/image_decode.h": {
     "documented": 6,
@@ -834,6 +859,11 @@
     "total": 48,
     "percent": 52.1
    },
+   "include/settings_page.h": {
+    "documented": 10,
+    "total": 15,
+    "percent": 66.7
+   },
    "include/sha2.h": {
     "documented": 3,
     "total": 6,
@@ -979,6 +1009,11 @@
     "total": 1,
     "percent": 100.0
    },
+   "src/about_page.c": {
+    "documented": 2,
+    "total": 5,
+    "percent": 40.0
+   },
    "src/anchor.c": {
     "documented": 5,
     "total": 7,
@@ -988,6 +1023,11 @@
     "documented": 17,
     "total": 23,
     "percent": 73.9
+   },
+   "src/app_menu.c": {
+    "documented": 5,
+    "total": 8,
+    "percent": 62.5
    },
    "src/block_flow.c": {
     "documented": 2,
@@ -1240,9 +1280,9 @@
     "percent": 14.3
    },
    "src/identity.c": {
-    "documented": 8,
-    "total": 16,
-    "percent": 50.0
+    "documented": 7,
+    "total": 15,
+    "percent": 46.7
    },
    "src/image_decode.c": {
     "documented": 6,
@@ -1468,6 +1508,11 @@
     "documented": 15,
     "total": 52,
     "percent": 28.8
+   },
+   "src/settings_page.c": {
+    "documented": 6,
+    "total": 14,
+    "percent": 42.9
    },
    "src/sha2.c": {
     "documented": 3,
@@ -1698,6 +1743,11 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_app_menu.c",
+   "path": "modules/fuzz.fuzz_app_menu.c.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "fuzz/fuzz_box_blur.c",
    "path": "modules/fuzz.fuzz_box_blur.c.jsonl",
    "entities": 2
@@ -1888,6 +1938,11 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_settings_page.c",
+   "path": "modules/fuzz.fuzz_settings_page.c.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "fuzz/fuzz_site_panel.c",
    "path": "modules/fuzz.fuzz_site_panel.c.jsonl",
    "entities": 2
@@ -1950,12 +2005,12 @@
   {
    "uid": "gui/browser_ui.c",
    "path": "modules/gui.browser_ui.c.jsonl",
-   "entities": 277
+   "entities": 268
   },
   {
    "uid": "gui/browser_ui_internal.h",
    "path": "modules/gui.browser_ui_internal.h.jsonl",
-   "entities": 26
+   "entities": 28
   },
   {
    "uid": "gui/bui_chrome.c",
@@ -1966,6 +2021,11 @@
    "uid": "gui/bui_mask_img.c",
    "path": "modules/gui.bui_mask_img.c.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "gui/bui_menu.c",
+   "path": "modules/gui.bui_menu.c.jsonl",
+   "entities": 10
   },
   {
    "uid": "gui/bui_theme.c",
@@ -1983,6 +2043,11 @@
    "entities": 8
   },
   {
+   "uid": "include/about_page.h",
+   "path": "modules/include.about_page.h.jsonl",
+   "entities": 4
+  },
+  {
    "uid": "include/anchor.h",
    "path": "modules/include.anchor.h.jsonl",
    "entities": 9
@@ -1991,6 +2056,11 @@
    "uid": "include/anti_fp.h",
    "path": "modules/include.anti_fp.h.jsonl",
    "entities": 35
+  },
+  {
+   "uid": "include/app_menu.h",
+   "path": "modules/include.app_menu.h.jsonl",
+   "entities": 21
   },
   {
    "uid": "include/block_flow.h",
@@ -2250,7 +2320,7 @@
   {
    "uid": "include/identity.h",
    "path": "modules/include.identity.h.jsonl",
-   "entities": 24
+   "entities": 22
   },
   {
    "uid": "include/image_decode.h",
@@ -2438,6 +2508,11 @@
    "entities": 48
   },
   {
+   "uid": "include/settings_page.h",
+   "path": "modules/include.settings_page.h.jsonl",
+   "entities": 15
+  },
+  {
    "uid": "include/sha2.h",
    "path": "modules/include.sha2.h.jsonl",
    "entities": 6
@@ -2583,6 +2658,11 @@
    "entities": 1
   },
   {
+   "uid": "src/about_page.c",
+   "path": "modules/src.about_page.c.jsonl",
+   "entities": 5
+  },
+  {
    "uid": "src/anchor.c",
    "path": "modules/src.anchor.c.jsonl",
    "entities": 7
@@ -2591,6 +2671,11 @@
    "uid": "src/anti_fp.c",
    "path": "modules/src.anti_fp.c.jsonl",
    "entities": 23
+  },
+  {
+   "uid": "src/app_menu.c",
+   "path": "modules/src.app_menu.c.jsonl",
+   "entities": 8
   },
   {
    "uid": "src/block_flow.c",
@@ -2845,7 +2930,7 @@
   {
    "uid": "src/identity.c",
    "path": "modules/src.identity.c.jsonl",
-   "entities": 16
+   "entities": 15
   },
   {
    "uid": "src/image_decode.c",
@@ -3073,6 +3158,11 @@
    "entities": 52
   },
   {
+   "uid": "src/settings_page.c",
+   "path": "modules/src.settings_page.c.jsonl",
+   "entities": 14
+  },
+  {
    "uid": "src/sha2.c",
    "path": "modules/src.sha2.c.jsonl",
    "entities": 7
@@ -3275,7 +3365,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 2355
+  "total": 2392
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

@@ -285,8 +285,6 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `idn_parse` (function, line 241) `void idn_parse(idn_config *c, const char *text)`
   - `parse_number` (function, line 275) `static int parse_number(const char *s, double *out)`
   - `idn_apply_query` (function, line 282) `unsigned idn_apply_query(idn_config *c, const char *query)`
-  - `esc_append` (function, line 361) `static int esc_append(char *buf, size_t *n, size_t cap, const char *s)`
-  - `idn_render_page` (function, line 377) `size_t idn_render_page(const idn_config *c, char *out, size_t cap)`
   - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
   - `IDN_QUERY_FIELD_MAX` (macro, line 18) `#define IDN_QUERY_FIELD_MAX`
 - Depends on: `include/anti_fp.h`, `include/identity.h`

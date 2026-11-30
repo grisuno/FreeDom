@@ -1,10 +1,10 @@
 # `src/identity.c`
 
-> Source: [src/identity.c:1](../../src/identity.c#L1) | language `c` | coverage 50.0% | [API index](../index.md)
+> Source: [src/identity.c:1](../../src/identity.c#L1) | language `c` | coverage 46.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`idn_defaults`](#idn_defaults), [`idn_is_default`](#idn_is_default), [`idn_set_user_agent`](#idn_set_user_agent), [`idn_set_languages`](#idn_set_languages), [`idn_set_geo`](#idn_set_geo), [`idn_clear_geo`](#idn_clear_geo), [`idn_user_agent`](#idn_user_agent), [`idn_accept_language`](#idn_accept_language), [`idn_primary_language`](#idn_primary_language), [`idn_serialize`](#idn_serialize), [`idn_parse`](#idn_parse), [`idn_apply_query`](#idn_apply_query), [`idn_render_page`](#idn_render_page)
+- **Functions:** [`idn_defaults`](#idn_defaults), [`idn_is_default`](#idn_is_default), [`idn_set_user_agent`](#idn_set_user_agent), [`idn_set_languages`](#idn_set_languages), [`idn_set_geo`](#idn_set_geo), [`idn_clear_geo`](#idn_clear_geo), [`idn_user_agent`](#idn_user_agent), [`idn_accept_language`](#idn_accept_language), [`idn_primary_language`](#idn_primary_language), [`idn_serialize`](#idn_serialize), [`idn_parse`](#idn_parse), [`idn_apply_query`](#idn_apply_query)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`IDN_QUERY_FIELD_MAX`](#idn_query_field_max)
 
 ## Call Graph
@@ -20,16 +20,13 @@ flowchart LR
     n_src_identity_c__idn_set_user_agent(["idn_set_user_agent"])
     n_src_identity_c__idn_apply_query(["idn_apply_query"])
     n_src_identity_c__idn_clear_geo(["idn_clear_geo"])
-    n_src_identity_c__idn_render_page(["idn_render_page"])
-    n_src_identity_c__idn_primary_language(["idn_primary_language"])
     n_src_identity_c__idn_user_agent(["idn_user_agent"])
     n_include_anti_fp_h__fp_user_agent["anti_fp.fp_user_agent"]
     n_src_identity_c__idn_accept_language(["idn_accept_language"])
     n_include_anti_fp_h__fp_accept_language_header["anti_fp.fp_accept_language_header"]
+    n_src_identity_c__idn_primary_language(["idn_primary_language"])
     n_include_anti_fp_h__fp_accept_language["anti_fp.fp_accept_language"]
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
-    n_gui_browser_ui_c__stylesheets["browser_ui.stylesheets"]
-    n_src_js_dom_c__scripts["js_dom.scripts"]
     n_src_identity_c__idn_parse --> n_src_identity_c__idn_defaults
     n_src_identity_c__idn_parse --> n_src_identity_c__idn_set_geo
     n_src_identity_c__idn_parse --> n_src_identity_c__idn_set_languages
@@ -39,16 +36,10 @@ flowchart LR
     n_src_identity_c__idn_apply_query --> n_src_identity_c__idn_set_geo
     n_src_identity_c__idn_apply_query --> n_src_identity_c__idn_set_languages
     n_src_identity_c__idn_apply_query --> n_src_identity_c__idn_set_user_agent
-    n_src_identity_c__idn_render_page --> n_src_identity_c__idn_defaults
-    n_src_identity_c__idn_render_page --> n_src_identity_c__idn_primary_language
-    n_src_identity_c__idn_render_page --> n_src_identity_c__idn_user_agent
     n_src_identity_c__idn_user_agent -.-> n_include_anti_fp_h__fp_user_agent
     n_src_identity_c__idn_accept_language -.-> n_include_anti_fp_h__fp_accept_language_header
     n_src_identity_c__idn_primary_language -.-> n_include_anti_fp_h__fp_accept_language
     n_src_identity_c__idn_apply_query -.-> n_gui_browser_ui_c__strcmp
-    n_src_identity_c__idn_render_page -.-> n_gui_browser_ui_c__stylesheets
-    n_src_identity_c__idn_render_page -.-> n_include_anti_fp_h__fp_accept_language
-    n_src_identity_c__idn_render_page -.-> n_src_js_dom_c__scripts
 ```
 
 ## Functions
@@ -73,9 +64,9 @@ NULL-safe.
 |---|---|---|---|
 | `c` | `idn_config *` |  |  |
 
-> **Inherited:** Documentation from [`idn_defaults`](#idn_defaults) (include/identity.h:50).
+> **Inherited:** Documentation from [`idn_defaults`](#idn_defaults) (include/identity.h:49).
 
-*Called by:* [`idn_apply_query`](#idn_apply_query), [`idn_parse`](#idn_parse), [`idn_render_page`](#idn_render_page)
+*Called by:* [`idn_apply_query`](#idn_apply_query), [`idn_parse`](#idn_parse)
 
 ---
 
@@ -99,7 +90,7 @@ int idn_is_default(const idn_config *c)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`idn_is_default`](#idn_is_default) (include/identity.h:53).
+> **Inherited:** Documentation from [`idn_is_default`](#idn_is_default) (include/identity.h:52).
 
 ---
 
@@ -124,7 +115,7 @@ Validated setters: 0 on success, -1 (c untouched) when the value is not represen
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`idn_set_user_agent`](#idn_set_user_agent) (include/identity.h:56).
+> **Inherited:** Documentation from [`idn_set_user_agent`](#idn_set_user_agent) (include/identity.h:55).
 
 *Called by:* [`idn_apply_query`](#idn_apply_query), [`idn_parse`](#idn_parse)
 
@@ -220,11 +211,9 @@ Never NULL / always terminated.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`idn_user_agent`](#idn_user_agent) (include/identity.h:62).
+> **Inherited:** Documentation from [`idn_user_agent`](#idn_user_agent) (include/identity.h:61).
 
 *Calls:* [`fp_user_agent`](include.anti_fp.h.md#fp_user_agent)
-
-*Called by:* [`idn_render_page`](#idn_render_page)
 
 ---
 
@@ -274,8 +263,6 @@ size_t idn_primary_language(const idn_config *c, char *out, size_t cap)
 
 *Calls:* [`fp_accept_language`](include.anti_fp.h.md#fp_accept_language)
 
-*Called by:* [`idn_render_page`](#idn_render_page)
-
 ---
 
 <a id="idn_serialize"></a>
@@ -302,7 +289,7 @@ Returns the length (0 on cap overflow, out then "").
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`idn_serialize`](#idn_serialize) (include/identity.h:68).
+> **Inherited:** Documentation from [`idn_serialize`](#idn_serialize) (include/identity.h:67).
 
 ---
 
@@ -327,7 +314,7 @@ Always leaves c valid.
 | `c` | `idn_config *` |  |  |
 | `text` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`idn_parse`](#idn_parse) (include/identity.h:72).
+> **Inherited:** Documentation from [`idn_parse`](#idn_parse) (include/identity.h:71).
 
 *Calls:* [`idn_defaults`](#idn_defaults), [`idn_set_geo`](#idn_set_geo), [`idn_set_languages`](#idn_set_languages), [`idn_set_user_agent`](#idn_set_user_agent)
 
@@ -356,39 +343,9 @@ Returns the IDN_REJ_* mask.
 
 **Returns:** `unsigned`
 
-> **Inherited:** Documentation from [`idn_apply_query`](#idn_apply_query) (include/identity.h:75).
+> **Inherited:** Documentation from [`idn_apply_query`](#idn_apply_query) (include/identity.h:74).
 
 *Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`idn_clear_geo`](#idn_clear_geo), [`idn_defaults`](#idn_defaults), [`idn_set_geo`](#idn_set_geo), [`idn_set_languages`](#idn_set_languages), [`idn_set_user_agent`](#idn_set_user_agent)
-
----
-
-<a id="idn_render_page"></a>
-
-### `idn_render_page`
-
-`function` | [src/identity.c:377](../../src/identity.c#L377)
-
-```c
-size_t idn_render_page(const idn_config *c, char *out, size_t cap)
-```
-
-Writes the about:config HTML.
-
-Returns its length (0 when cap is too small, out "").
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `c` | `idn_config *` |  |  |
-| `out` | `char *` |  |  |
-| `cap` | `size_t` |  |  |
-
-**Returns:** `size_t`
-
-> **Inherited:** Documentation from [`idn_render_page`](#idn_render_page) (include/identity.h:78).
-
-*Calls:* [`stylesheets`](gui.browser_ui.c.md#stylesheets), [`fp_accept_language`](include.anti_fp.h.md#fp_accept_language), [`idn_defaults`](#idn_defaults), [`idn_primary_language`](#idn_primary_language), [`idn_user_agent`](#idn_user_agent), [`scripts`](src.js_dom.c.md#scripts)
 
 ---
 

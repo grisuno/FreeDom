@@ -1,63 +1,66 @@
 # include: bui_chrome
 
-*Community 4 | 30 files | cohesion 0.61*
+*Community 4 | 35 files | cohesion 0.63*
 
 ## Definition
 
-This community groups 30 file(s) rooted at `include` with dominant language c (cohesion 0.61). Central symbols: `BUI_CHROME_FONT`, `BUI_CHROME_FONT_SIZE`, `BUI_DISABLED`, `BUI_FOCUS_RING`, `BUI_ICON_LINE`, `BUI_INACTIVE_TEXT`, `BUI_LS_FONT`, `BUI_LS_MAX_FRAC`. Core file: `gui/bui_chrome.c` (71 symbols). Documented purpose: libFuzzer harness for chrome_layout (spec/chrome_layout.md): a hostile URL (a page.
+This community groups 35 file(s) rooted at `include` with dominant language c (cohesion 0.63). Central symbols: `AM_GAP_Y`, `AM_MAX_ROWS`, `AM_N`, `AM_PAD`, `AM_PANEL_W`, `AM_ROW_H`, `AM_ROW_MIN_H`, `AM_SEP_H`. Core file: `gui/bui_chrome.c` (71 symbols). Documented purpose: libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,.
 
 ## Files
 
-### `include` (7 files)
+### `include` (8 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
+| `include/app_menu.h` | h | utility | 25 | no |
 | `include/chrome_layout.h` | h | presentation | 44 | no |
 | `include/hls.h` | h | utility | 11 | no |
 | `include/link_nav.h` | h | utility | 11 | no |
-| `include/link_preview.h` | h | utility | 6 | no |
 
-### `src` (7 files)
+### `src` (8 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
+| `src/app_menu.c` | c | utility | 10 | no |
 | `src/chrome_layout.c` | c | presentation | 22 | yes |
 | `src/hls.c` | c | utility | 20 | no |
 | `src/link_nav.c` | c | utility | 10 | no |
-| `src/link_preview.c` | c | utility | 7 | yes |
 
-### `fuzz` (6 files)
+### `fuzz` (7 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
+| `fuzz/fuzz_app_menu.c` | c | utility | 3 | yes |
 | `fuzz/fuzz_chrome_layout.c` | c | presentation | 3 | yes |
 | `fuzz/fuzz_hls.c` | c | utility | 1 | yes |
 | `fuzz/fuzz_link_preview.c` | c | utility | 1 | yes |
-| `fuzz/fuzz_request_headers.c` | c | utility | 0 | no |
 
-### `tests` (6 files)
+### `tests` (7 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
+| `tests/test_app_menu.c` | c | testing | 8 | yes |
 | `tests/test_chrome_layout.c` | c | testing | 20 | yes |
 | `tests/test_hls.c` | c | testing | 25 | no |
 | `tests/test_link_nav.c` | c | testing | 22 | no |
-| `tests/test_link_preview.c` | c | testing | 13 | yes |
 
-### `gui` (4 files)
+### `gui` (5 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `gui/browser_ui_internal.h` | h | presentation | 26 | no |
+| `gui/browser_ui_internal.h` | h | presentation | 28 | no |
 | `gui/bui_chrome.c` | c | utility | 71 | no |
 | `gui/bui_mask_img.c` | c | utility | 1 | yes |
-| `gui/bui_theme.c` | c | utility | 6 | no |
+| `gui/bui_menu.c` | c | utility | 12 | no |
 
-*... and 10 more files in this community.*
+*... and 15 more files in this community.*
 
 
 ## Key Symbols
 
+- `take` (function, `fuzz/fuzz_app_menu.c:13`) `static double take(const uint8_t **p, size_t *n)`
+- `finite_rect` (function, `fuzz/fuzz_app_menu.c:19`) `static void finite_rect(am_rect r)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_app_menu.c:23`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `take_double` (function, `fuzz/fuzz_chrome_layout.c:15`) `static double take_double(const uint8_t **p, size_t *n)`
 - `check_rect` (function, `fuzz/fuzz_chrome_layout.c:25`) `static void check_rect(chl_rect r)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_chrome_layout.c:30`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -85,19 +88,16 @@ This community groups 30 file(s) rooted at `include` with dominant language c (c
 - `bui_paint_findbar` (function, `gui/browser_ui_internal.h:164`) `void bui_paint_findbar(cairo_t *cr, const bui_find_view *v);`
 - `bui_chrome_font` (function, `gui/browser_ui_internal.h:166`) `void bui_chrome_font(cairo_t *cr, double size);`
 - `bui_paint_chrome` (function, `gui/browser_ui_internal.h:168`) `void bui_paint_chrome(cairo_t *cr, const bui_chrome_view *v);` - const char        *text;        /* query size_t             len, cursor; int                focused;
-- `bui_url_text_x` (function, `gui/browser_ui_internal.h:171`) `double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift);` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
-- `bui_url_index_at` (function, `gui/browser_ui_internal.h:173`) `size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x);` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
-- `bui_round_rect` (function, `gui/browser_ui_internal.h:175`) `void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double` - X where URL text starts and the horizontal shift keeping the caret visible: * the single geometry th
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 31
-- Cross-boundary resolved imports (EXTRACTED): 20
+- Internal resolved imports (EXTRACTED): 36
+- Cross-boundary resolved imports (EXTRACTED): 21
 
 ## Connections
 
 - [EXTRACTED] depends_on community 4 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
-- [EXTRACTED] depends_on community 0 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/link_nav.h.
+- [EXTRACTED] depends_on community 0 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/app_menu.h.
 - [EXTRACTED] depends_on community 4 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
 - [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
 
@@ -108,12 +108,13 @@ This community groups 30 file(s) rooted at `include` with dominant language c (c
 
 ## Open Questions
 
-- Why do 22 file(s) lack file-level docs (e.g. `fuzz/fuzz_request_headers.c`)? What purpose do they serve?
+- Why do 25 file(s) lack file-level docs (e.g. `fuzz/fuzz_request_headers.c`)? What purpose do they serve?
 - What would break if the most connected file in include: bui_chrome changed?
-- Should include: bui_chrome be split, given cohesion 0.61?
+- Should include: bui_chrome be split, given cohesion 0.63?
 
 ## Sources
 
+- `fuzz/fuzz_app_menu.c`
 - `fuzz/fuzz_chrome_layout.c`
 - `fuzz/fuzz_hls.c`
 - `fuzz/fuzz_link_preview.c`
@@ -123,7 +124,9 @@ This community groups 30 file(s) rooted at `include` with dominant language c (c
 - `gui/browser_ui_internal.h`
 - `gui/bui_chrome.c`
 - `gui/bui_mask_img.c`
+- `gui/bui_menu.c`
 - `gui/bui_theme.c`
+- `include/app_menu.h`
 - `include/chrome_layout.h`
 - `include/hls.h`
 - `include/link_nav.h`
@@ -131,7 +134,4 @@ This community groups 30 file(s) rooted at `include` with dominant language c (c
 - `include/psl_data.h`
 - `include/request_policy.h`
 - `include/video_controls.h`
-- `src/chrome_layout.c`
-- `src/hls.c`
-- `src/link_nav.c`
-- *... and 10 more*
+- *... and 15 more*

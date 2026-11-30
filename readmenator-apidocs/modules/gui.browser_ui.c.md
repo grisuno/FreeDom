@@ -1,24 +1,20 @@
 # `gui/browser_ui.c`
 
-> Source: [gui/browser_ui.c:1](../../gui/browser_ui.c#L1) | language `c` | coverage 31.4% | [API index](../index.md)
+> Source: [gui/browser_ui.c:1](../../gui/browser_ui.c#L1) | language `c` | coverage 31.3% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`ui_menu_item`](#ui_menu_item), [`ui_input_state`](#ui_input_state), [`ui_image`](#ui_image), [`ui_bg_image`](#ui_bg_image), [`tab_ctx`](#tab_ctx), [`browser_window`](#browser_window), [`fip_hit`](#fip_hit), [`repl_edges`](#repl_edges), [`gui_sub_prep`](#gui_sub_prep), [`gui_net_ctx`](#gui_net_ctx), [`fetch_prep`](#fetch_prep), [`fetch_job`](#fetch_job), [`rc_frag`](#rc_frag), [`rc_row`](#rc_row), [`rc_box`](#rc_box), [`rc_oof_sub`](#rc_oof_sub), [`rc_table_ctx`](#rc_table_ctx), [`rc_layout`](#rc_layout), [`rc_oof_sub`](#rc_oof_sub), [`rc_open_box`](#rc_open_box), [`rc_ibox`](#rc_ibox), [`rc_state`](#rc_state), [`rc_ext`](#rc_ext), [`item_sides`](#item_sides), [`rc_defer_col`](#rc_defer_col), [`rc_defer`](#rc_defer), [`bui_mask_ctx`](#bui_mask_ctx), [`screen_flow_ctx`](#screen_flow_ctx), [`frame_undo`](#frame_undo), [`png_flow_ctx`](#png_flow_ctx), [`frag_hit`](#frag_hit), [`freebug_window`](#freebug_window)
-- **Enums:** [`ui_menu_action`](#ui_menu_action), [`rc_rowkind`](#rc_rowkind)
+- **Structs:** [`ui_input_state`](#ui_input_state), [`ui_image`](#ui_image), [`ui_bg_image`](#ui_bg_image), [`tab_ctx`](#tab_ctx), [`browser_window`](#browser_window), [`fip_hit`](#fip_hit), [`repl_edges`](#repl_edges), [`gui_sub_prep`](#gui_sub_prep), [`gui_net_ctx`](#gui_net_ctx), [`fetch_prep`](#fetch_prep), [`fetch_job`](#fetch_job), [`rc_frag`](#rc_frag), [`rc_row`](#rc_row), [`rc_box`](#rc_box), [`rc_oof_sub`](#rc_oof_sub), [`rc_table_ctx`](#rc_table_ctx), [`rc_layout`](#rc_layout), [`rc_oof_sub`](#rc_oof_sub), [`rc_open_box`](#rc_open_box), [`rc_ibox`](#rc_ibox), [`rc_state`](#rc_state), [`rc_ext`](#rc_ext), [`item_sides`](#item_sides), [`rc_defer_col`](#rc_defer_col), [`rc_defer`](#rc_defer), [`bui_mask_ctx`](#bui_mask_ctx), [`screen_flow_ctx`](#screen_flow_ctx), [`frame_undo`](#frame_undo), [`png_flow_ctx`](#png_flow_ctx), [`frag_hit`](#frag_hit), [`freebug_window`](#freebug_window)
+- **Enums:** [`rc_rowkind`](#rc_rowkind)
 - **Type Aliases:** [`ui_hot`](#ui_hot), [`bs`](#bs), [`addr`](#addr), [`freebug_window`](#freebug_window), [`pl`](#pl), [`allowlisted`](#allowlisted), [`font_size`](#font_size), [`kind`](#kind), [`h`](#h), [`cid`](#cid), [`block_id`](#block_id), [`col_founder_box`](#col_founder_box), [`family`](#family), [`key`](#key), [`col`](#col), [`node`](#node)
-- **Functions:** [`offset`](#offset), [`fields`](#fields), [`gutter`](#gutter), [`proxy`](#proxy), [`ui_set_operator_insecure`](#ui_set_operator_insecure), [`only`](#only), [`first`](#first), [`hb_is_allowlisted`](#hb_is_allowlisted), [`proceed`](#proceed), [`secure_fetch`](#secure_fetch), [`string`](#string), [`toggle`](#toggle), [`window`](#window), [`stylesheets`](#stylesheets), [`body`](#body), [`ALIVE`](#alive), [`arrives`](#arrives), [`strcmp`](#strcmp), [`resolve`](#resolve), [`HarfBuzz`](#harfbuzz), [`sites`](#sites), [`area`](#area), [`run`](#run), [`produced`](#produced), [`line`](#line), [`inlines`](#inlines), [`them`](#them), [`itself`](#itself), [`table`](#table), [`container`](#container), [`row`](#row), [`way`](#way), [`inside`](#inside), [`width`](#width), [`layout`](#layout), [`it`](#it), [`TABLE`](#table), [`axis`](#axis), [`slot`](#slot), [`struct`](#struct), [`descriptor`](#descriptor), [`builds`](#builds), [`flow`](#flow), [`own`](#own), [`items`](#items), [`wins`](#wins), [`children`](#children), [`behind`](#behind), [`column`](#column), [`columns`](#columns), [`treatment`](#treatment), [`context`](#context), [`path`](#path), [`beside`](#beside), [`x`](#x), [`yet`](#yet), [`chain`](#chain), [`anchor`](#anchor), [`key`](#key), [`inline`](#inline), [`have`](#have), [`standalone`](#standalone), [`count`](#count), [`approximation`](#approximation), [`margin`](#margin), [`page`](#page), [`one`](#one), [`rd_build`](#rd_build), [`dies`](#dies), [`descriptors`](#descriptors), [`again`](#again), [`blocking`](#blocking), [`video_stop`](#video_stop), [`centred`](#centred), [`upstream`](#upstream), [`rect`](#rect), [`text`](#text), [`spaced`](#spaced), [`layer`](#layer), [`widths`](#widths), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`convention`](#convention), [`set_rgb`](#set_rgb), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`identically`](#identically), [`exactly`](#exactly), [`bg`](#bg), [`rows`](#rows), [`fragment`](#fragment), [`made`](#made), [`the`](#the), [`limits`](#limits), [`fill`](#fill), [`overflow`](#overflow), [`bui_pop_group_composite`](#bui_pop_group_composite), [`compositing`](#compositing), [`box`](#box), [`bui_pop_group_composite`](#bui_pop_group_composite), [`bui_pop_group_composite`](#bui_pop_group_composite), [`once`](#once), [`ui_render_viewport_w`](#ui_render_viewport_w), [`caller`](#caller), [`ui_render_png`](#ui_render_png), [`origin`](#origin), [`ui_render_png_images`](#ui_render_png_images), [`ui_render_png_frames`](#ui_render_png_frames), [`ui_render_pdf_images`](#ui_render_pdf_images), [`ui_dump_layout`](#ui_dump_layout), [`in`](#in), [`Firefox`](#firefox), [`SRQ_SMOOTH`](#srq_smooth), [`started`](#started), [`reference`](#reference), [`load`](#load), [`sf_ws_url_check`](#sf_ws_url_check), [`wc_render_caps`](#wc_render_caps), [`memory`](#memory), [`vcl_layout`](#vcl_layout), [`GET`](#get), [`presentation`](#presentation), [`resizes`](#resizes), [`wl_array_for_each`](#wl_array_for_each), [`element`](#element), [`down`](#down), [`loop`](#loop), [`ui_run_browser`](#ui_run_browser), [`saving`](#saving), [`redraws`](#redraws), [`moves`](#moves), [`cost`](#cost)
-- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`UI_MARGIN`](#ui_margin), [`UI_BTN_LEFT`](#ui_btn_left), [`UI_BTN_MIDDLE`](#ui_btn_middle), [`UI_LIST_INDENT`](#ui_list_indent), [`UI_SCROLLBAR_W`](#ui_scrollbar_w), [`UI_SCROLLBAR_MIN`](#ui_scrollbar_min), [`UI_SCROLLBAR_PAD`](#ui_scrollbar_pad), [`UI_RESIZE_MARGIN`](#ui_resize_margin), [`UI_MENU_W`](#ui_menu_w), [`UI_MENU_PAD`](#ui_menu_pad), [`UI_MENU_RADIUS`](#ui_menu_radius), [`UI_CHECK_SZ`](#ui_check_sz), [`UI_HAMBURGER_W`](#ui_hamburger_w), [`UI_HAMBURGER_GAP`](#ui_hamburger_gap), [`UI_CURSOR_SIZE`](#ui_cursor_size), [`UI_TOAST_PAD`](#ui_toast_pad), [`OMNI_MAX_SUGG`](#omni_max_sugg), [`UI_TWO_PI`](#ui_two_pi), [`UI_INPUT_PAD`](#ui_input_pad), [`UI_CONTROL_FONT`](#ui_control_font), [`UI_INPUT_MEASURE_W`](#ui_input_measure_w), [`UI_INPUT_WIDTH`](#ui_input_width), [`UI_BUTTON_HPAD`](#ui_button_hpad), [`UI_FORM_FIELDS_MAX`](#ui_form_fields_max), [`UI_UNDERLINE_OFFSET`](#ui_underline_offset), [`UI_UNDERLINE_THICK`](#ui_underline_thick), [`UI_STRIKE_OFFSET`](#ui_strike_offset), [`UI_OVERLINE_OFFSET`](#ui_overline_offset), [`UI_SLICE_MAX`](#ui_slice_max), [`AA_QUEUE_MAX`](#aa_queue_max), [`UI_MENU_COUNT`](#ui_menu_count), [`UI_HOT_NONE`](#ui_hot_none), [`UI_HOT_PART`](#ui_hot_part), [`UI_HOT_TAB`](#ui_hot_tab), [`UI_IMAGE_MAX_BODY`](#ui_image_max_body), [`UI_MAX_TABS`](#ui_max_tabs), [`UI_READER_COLUMN_W`](#ui_reader_column_w), [`FONT_STASH_MAX_SHEETS`](#font_stash_max_sheets), [`FONT_STASH_MAX_BYTES`](#font_stash_max_bytes), [`JS_NAV_MAX`](#js_nav_max), [`HIST_STEP_DEPTH_MAX`](#hist_step_depth_max), [`JS_TICKS_PER_LOAD`](#js_ticks_per_load), [`RC_TABLE_SOLVED_N`](#rc_table_solved_n), [`RC_IBOX_MAX`](#rc_ibox_max), [`RC_BOX_STACK_MAX`](#rc_box_stack_max), [`RC_FLOAT_MAX`](#rc_float_max), [`RC_FLOAT_FIT_MIN`](#rc_float_fit_min), [`FLEX_MEASURE_W`](#flex_measure_w), [`FLEX_MIN_MEASURE_W`](#flex_min_measure_w), [`BALANCE_MAX_LINES`](#balance_max_lines), [`RC_ATOM_SCAN`](#rc_atom_scan), [`RC_COL_FREE_MAX`](#rc_col_free_max), [`RC_MAX_OUT_OF_FLOW`](#rc_max_out_of_flow), [`RC_DEFER_COLS`](#rc_defer_cols), [`RC_DEFER_RANGES`](#rc_defer_ranges), [`RC_DEFER_BAND_RUNS`](#rc_defer_band_runs), [`RC_IBOX_ALIGN_SLACK`](#rc_ibox_align_slack), [`BUI_CONIC_SLICES`](#bui_conic_slices), [`ROW_PAINT_ALL`](#row_paint_all), [`ROW_PAINT_BAND`](#row_paint_band), [`ROW_PAINT_CONTENT`](#row_paint_content), [`OV_MAX_DEPTH`](#ov_max_depth), [`H2R`](#h2r), [`UI_LAZY_PER_PASS`](#ui_lazy_per_pass), [`UI_LAZY_PASSES`](#ui_lazy_passes), [`PDF_PAGE_W`](#pdf_page_w), [`PDF_MARGIN`](#pdf_margin), [`PNG_PAGE_W`](#png_page_w), [`PNG_MARGIN`](#png_margin), [`FRAME_BOX_MAX`](#frame_box_max), [`FBW_W`](#fbw_w), [`FBW_HEADER`](#fbw_header), [`FBW_TABBAR`](#fbw_tabbar), [`FBW_TOP`](#fbw_top), [`FBW_TAB_PAD`](#fbw_tab_pad), [`FBW_PAD`](#fbw_pad), [`FBW_LINE`](#fbw_line), [`FBW_GUTTER`](#fbw_gutter), [`FBW_MIN_SPLIT`](#fbw_min_split), [`FBW_MAX_SPLIT`](#fbw_max_split), [`FBW_COPY_BTN_W`](#fbw_copy_btn_w), [`TIMING_QUIET_MS`](#timing_quiet_ms), [`GUI_EVAL_DEFAULT_AFTER_MS`](#gui_eval_default_after_ms)
+- **Functions:** [`fields`](#fields), [`gutter`](#gutter), [`proxy`](#proxy), [`ui_set_operator_insecure`](#ui_set_operator_insecure), [`only`](#only), [`first`](#first), [`hb_is_allowlisted`](#hb_is_allowlisted), [`proceed`](#proceed), [`secure_fetch`](#secure_fetch), [`string`](#string), [`toggle`](#toggle), [`wc_derive`](#wc_derive), [`window`](#window), [`stylesheets`](#stylesheets), [`body`](#body), [`ALIVE`](#alive), [`arrives`](#arrives), [`strcmp`](#strcmp), [`resolve`](#resolve), [`HarfBuzz`](#harfbuzz), [`sites`](#sites), [`area`](#area), [`run`](#run), [`produced`](#produced), [`line`](#line), [`inlines`](#inlines), [`them`](#them), [`itself`](#itself), [`table`](#table), [`container`](#container), [`row`](#row), [`way`](#way), [`inside`](#inside), [`width`](#width), [`layout`](#layout), [`it`](#it), [`TABLE`](#table), [`axis`](#axis), [`slot`](#slot), [`struct`](#struct), [`descriptor`](#descriptor), [`builds`](#builds), [`flow`](#flow), [`own`](#own), [`items`](#items), [`wins`](#wins), [`children`](#children), [`behind`](#behind), [`column`](#column), [`columns`](#columns), [`treatment`](#treatment), [`context`](#context), [`path`](#path), [`beside`](#beside), [`x`](#x), [`yet`](#yet), [`chain`](#chain), [`anchor`](#anchor), [`key`](#key), [`inline`](#inline), [`have`](#have), [`standalone`](#standalone), [`count`](#count), [`approximation`](#approximation), [`margin`](#margin), [`page`](#page), [`one`](#one), [`rd_build`](#rd_build), [`dies`](#dies), [`descriptors`](#descriptors), [`again`](#again), [`blocking`](#blocking), [`video_stop`](#video_stop), [`centred`](#centred), [`upstream`](#upstream), [`rect`](#rect), [`text`](#text), [`spaced`](#spaced), [`layer`](#layer), [`widths`](#widths), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`convention`](#convention), [`set_rgb`](#set_rgb), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`cairo_set_dash`](#cairo_set_dash), [`identically`](#identically), [`exactly`](#exactly), [`bg`](#bg), [`rows`](#rows), [`fragment`](#fragment), [`made`](#made), [`the`](#the), [`limits`](#limits), [`fill`](#fill), [`overflow`](#overflow), [`bui_pop_group_composite`](#bui_pop_group_composite), [`compositing`](#compositing), [`box`](#box), [`bui_pop_group_composite`](#bui_pop_group_composite), [`bui_pop_group_composite`](#bui_pop_group_composite), [`once`](#once), [`ui_render_viewport_w`](#ui_render_viewport_w), [`caller`](#caller), [`ui_render_png`](#ui_render_png), [`origin`](#origin), [`ui_render_png_images`](#ui_render_png_images), [`ui_render_png_frames`](#ui_render_png_frames), [`ui_render_pdf_images`](#ui_render_pdf_images), [`ui_dump_layout`](#ui_dump_layout), [`in`](#in), [`Firefox`](#firefox), [`SRQ_SMOOTH`](#srq_smooth), [`started`](#started), [`reference`](#reference), [`load`](#load), [`sf_ws_url_check`](#sf_ws_url_check), [`memory`](#memory), [`vcl_layout`](#vcl_layout), [`GET`](#get), [`resizes`](#resizes), [`wl_array_for_each`](#wl_array_for_each), [`element`](#element), [`sees`](#sees), [`down`](#down), [`loop`](#loop), [`ui_run_browser`](#ui_run_browser), [`saving`](#saving), [`redraws`](#redraws), [`moves`](#moves), [`cost`](#cost)
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`UI_MARGIN`](#ui_margin), [`UI_BTN_LEFT`](#ui_btn_left), [`UI_BTN_MIDDLE`](#ui_btn_middle), [`UI_LIST_INDENT`](#ui_list_indent), [`UI_SCROLLBAR_W`](#ui_scrollbar_w), [`UI_SCROLLBAR_MIN`](#ui_scrollbar_min), [`UI_SCROLLBAR_PAD`](#ui_scrollbar_pad), [`UI_RESIZE_MARGIN`](#ui_resize_margin), [`UI_CURSOR_SIZE`](#ui_cursor_size), [`UI_TOAST_PAD`](#ui_toast_pad), [`OMNI_MAX_SUGG`](#omni_max_sugg), [`UI_TWO_PI`](#ui_two_pi), [`UI_INPUT_PAD`](#ui_input_pad), [`UI_CONTROL_FONT`](#ui_control_font), [`UI_INPUT_MEASURE_W`](#ui_input_measure_w), [`UI_INPUT_WIDTH`](#ui_input_width), [`UI_BUTTON_HPAD`](#ui_button_hpad), [`UI_FORM_FIELDS_MAX`](#ui_form_fields_max), [`UI_UNDERLINE_OFFSET`](#ui_underline_offset), [`UI_UNDERLINE_THICK`](#ui_underline_thick), [`UI_STRIKE_OFFSET`](#ui_strike_offset), [`UI_OVERLINE_OFFSET`](#ui_overline_offset), [`UI_SLICE_MAX`](#ui_slice_max), [`AA_QUEUE_MAX`](#aa_queue_max), [`UI_HOT_NONE`](#ui_hot_none), [`UI_HOT_PART`](#ui_hot_part), [`UI_HOT_TAB`](#ui_hot_tab), [`UI_IMAGE_MAX_BODY`](#ui_image_max_body), [`UI_MAX_TABS`](#ui_max_tabs), [`UI_READER_COLUMN_W`](#ui_reader_column_w), [`FONT_STASH_MAX_SHEETS`](#font_stash_max_sheets), [`FONT_STASH_MAX_BYTES`](#font_stash_max_bytes), [`JS_NAV_MAX`](#js_nav_max), [`HIST_STEP_DEPTH_MAX`](#hist_step_depth_max), [`JS_TICKS_PER_LOAD`](#js_ticks_per_load), [`RC_TABLE_SOLVED_N`](#rc_table_solved_n), [`RC_IBOX_MAX`](#rc_ibox_max), [`RC_BOX_STACK_MAX`](#rc_box_stack_max), [`RC_FLOAT_MAX`](#rc_float_max), [`RC_FLOAT_FIT_MIN`](#rc_float_fit_min), [`FLEX_MEASURE_W`](#flex_measure_w), [`FLEX_MIN_MEASURE_W`](#flex_min_measure_w), [`BALANCE_MAX_LINES`](#balance_max_lines), [`RC_ATOM_SCAN`](#rc_atom_scan), [`RC_COL_FREE_MAX`](#rc_col_free_max), [`RC_MAX_OUT_OF_FLOW`](#rc_max_out_of_flow), [`RC_OOF_PENDING`](#rc_oof_pending), [`RC_DEFER_COLS`](#rc_defer_cols), [`RC_DEFER_RANGES`](#rc_defer_ranges), [`RC_DEFER_BAND_RUNS`](#rc_defer_band_runs), [`RC_IBOX_ALIGN_SLACK`](#rc_ibox_align_slack), [`BUI_CONIC_SLICES`](#bui_conic_slices), [`ROW_PAINT_ALL`](#row_paint_all), [`ROW_PAINT_BAND`](#row_paint_band), [`ROW_PAINT_CONTENT`](#row_paint_content), [`OV_MAX_DEPTH`](#ov_max_depth), [`H2R`](#h2r), [`UI_LAZY_PER_PASS`](#ui_lazy_per_pass), [`UI_LAZY_PASSES`](#ui_lazy_passes), [`PDF_PAGE_W`](#pdf_page_w), [`PDF_MARGIN`](#pdf_margin), [`PNG_PAGE_W`](#png_page_w), [`PNG_MARGIN`](#png_margin), [`FRAME_BOX_MAX`](#frame_box_max), [`FBW_W`](#fbw_w), [`FBW_HEADER`](#fbw_header), [`FBW_TABBAR`](#fbw_tabbar), [`FBW_TOP`](#fbw_top), [`FBW_TAB_PAD`](#fbw_tab_pad), [`FBW_PAD`](#fbw_pad), [`FBW_LINE`](#fbw_line), [`FBW_GUTTER`](#fbw_gutter), [`FBW_MIN_SPLIT`](#fbw_min_split), [`FBW_MAX_SPLIT`](#fbw_max_split), [`FBW_COPY_BTN_W`](#fbw_copy_btn_w), [`TIMING_QUIET_MS`](#timing_quiet_ms), [`GUI_EVAL_DEFAULT_AFTER_MS`](#gui_eval_default_after_ms)
 
 ## Type Diagram
 
 ```mermaid
 classDiagram
     direction LR
-    class ui_menu_action
-    <<enum>> ui_menu_action
-    class ui_menu_item
-    <<struct>> ui_menu_item
     class ui_hot
     <<type_alias>> ui_hot
     class ui_input_state
@@ -66,6 +62,10 @@ classDiagram
     <<enum>> rc_rowkind
     class kind
     <<type_alias>> kind
+    class rc_row
+    <<struct>> rc_row
+    class h
+    <<type_alias>> h
 ```
 
 ## Call Graph
@@ -74,8 +74,6 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_gui_browser_ui_c__offset(["offset"])
-    n_gui_browser_ui_c__page(["page"])
     n_gui_browser_ui_c__proxy(["proxy"])
     n_gui_browser_ui_c__strcmp(["strcmp"])
     n_gui_browser_ui_c__first(["first"])
@@ -83,14 +81,10 @@ flowchart LR
     n_gui_browser_ui_c__hb_is_allowlisted(["hb_is_allowlisted"])
     n_gui_browser_ui_c__string(["string"])
     n_gui_browser_ui_c__toggle(["toggle"])
-    n_gui_browser_ui_c__arrives(["arrives"])
     n_gui_browser_ui_c__RC_FLOAT_FIT_MIN(["RC_FLOAT_FIT_MIN"])
     n_gui_browser_ui_c__line(["line"])
     n_gui_browser_ui_c__margin(["margin"])
     n_gui_browser_ui_c__overflow(["overflow"])
-    n_include_link_nav_h__action["link_nav.action"]
-    n_include_prefs_h__free["prefs.free"]
-    n_include_secure_fetch_h__policy["secure_fetch.policy"]
     n_gui_browser_ui_c__UI_HOT_TAB(["UI_HOT_TAB"])
     n_include_box_style_h__block["box_style.block"]
     n_gui_browser_ui_c__UI_READER_COLUMN_W(["UI_READER_COLUMN_W"])
@@ -98,24 +92,25 @@ flowchart LR
     n_include_zoom_h__zm_apply["zoom.zm_apply"]
     n_include_zoom_h__zm_scale["zoom.zm_scale"]
     n_gui_browser_ui_c__FONT_STASH_MAX_BYTES(["FONT_STASH_MAX_BYTES"])
+    n_include_prefs_h__free["prefs.free"]
     n_gui_browser_ui_c__only(["only"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_link_nav_c__ln_resolve["link_nav.ln_resolve"]
     n_include_text_shape_h__tsh_webfont_clear["text_shape.tsh_webfont_clear"]
     n_src_webfont_load_c__wf_load_document["webfont_load.wf_load_document"]
-    n_gui_browser_ui_c__offset --> n_gui_browser_ui_c__page
+    n_include_browser_h__browser_is_exception["browser.browser_is_exception"]
+    n_include_hls_h__domain["hls.domain"]
+    n_include_net_realm_h__nr_realm_name["net_realm.nr_realm_name"]
+    n_include_tls_impersonate_h__ti_should_impersonate["tls_impersonate.ti_should_impersonate"]
+    n_src_hostblock_c__hb_check["hostblock.hb_check"]
     n_gui_browser_ui_c__proxy --> n_gui_browser_ui_c__strcmp
     n_gui_browser_ui_c__first --> n_gui_browser_ui_c__strcmp
     n_gui_browser_ui_c__proceed --> n_gui_browser_ui_c__hb_is_allowlisted
     n_gui_browser_ui_c__string --> n_gui_browser_ui_c__strcmp
     n_gui_browser_ui_c__toggle --> n_gui_browser_ui_c__hb_is_allowlisted
-    n_gui_browser_ui_c__arrives --> n_gui_browser_ui_c__strcmp
     n_gui_browser_ui_c__RC_FLOAT_FIT_MIN --> n_gui_browser_ui_c__line
     n_gui_browser_ui_c__RC_FLOAT_FIT_MIN --> n_gui_browser_ui_c__margin
     n_gui_browser_ui_c__RC_FLOAT_FIT_MIN --> n_gui_browser_ui_c__overflow
-    n_gui_browser_ui_c__offset -.-> n_include_link_nav_h__action
-    n_gui_browser_ui_c__offset -.-> n_include_prefs_h__free
-    n_gui_browser_ui_c__offset -.-> n_include_secure_fetch_h__policy
     n_gui_browser_ui_c__UI_HOT_TAB -.-> n_include_box_style_h__block
     n_gui_browser_ui_c__UI_READER_COLUMN_W -.-> n_gui_bui_theme_c__ui_theme_for
     n_gui_browser_ui_c__UI_READER_COLUMN_W -.-> n_include_zoom_h__zm_apply
@@ -127,27 +122,20 @@ flowchart LR
     n_gui_browser_ui_c__first -.-> n_include_prefs_h__free
     n_gui_browser_ui_c__first -.-> n_include_text_shape_h__tsh_webfont_clear
     n_gui_browser_ui_c__first -.-> n_src_webfont_load_c__wf_load_document
+    n_gui_browser_ui_c__proceed -.-> n_include_browser_h__browser_is_exception
+    n_gui_browser_ui_c__proceed -.-> n_include_hls_h__domain
+    n_gui_browser_ui_c__proceed -.-> n_include_net_realm_h__nr_realm_name
+    n_gui_browser_ui_c__proceed -.-> n_include_tls_impersonate_h__ti_should_impersonate
+    n_gui_browser_ui_c__proceed -.-> n_src_hostblock_c__hb_check
 ```
 
 ## Structs
-
-<a id="ui_menu_item"></a>
-
-### `ui_menu_item`
-
-`struct` | [gui/browser_ui.c:207](../../gui/browser_ui.c#L207)
-
-```c
-typedef struct ui_menu_item
-```
-
----
 
 <a id="ui_input_state"></a>
 
 ### `ui_input_state`
 
-`struct` | [gui/browser_ui.c:249](../../gui/browser_ui.c#L249)
+`struct` | [gui/browser_ui.c:191](../../gui/browser_ui.c#L191)
 
 ```c
 typedef struct ui_input_state
@@ -163,7 +151,7 @@ The field carries the value the user is editing; submission reads it back.
 
 ### `ui_image`
 
-`struct` | [gui/browser_ui.c:274](../../gui/browser_ui.c#L274)
+`struct` | [gui/browser_ui.c:216](../../gui/browser_ui.c#L216)
 
 ```c
 typedef struct ui_image
@@ -179,7 +167,7 @@ Matching by URL content instead is stable across a doc rebuild with no re-fetch 
 
 ### `ui_bg_image`
 
-`struct` | [gui/browser_ui.c:288](../../gui/browser_ui.c#L288)
+`struct` | [gui/browser_ui.c:230](../../gui/browser_ui.c#L230)
 
 ```c
 typedef struct ui_bg_image
@@ -195,7 +183,7 @@ Same shape as ui_image and the same reasoning applies: url is an OWNED copy (not
 
 ### `tab_ctx`
 
-`struct` | [gui/browser_ui.c:307](../../gui/browser_ui.c#L307)
+`struct` | [gui/browser_ui.c:249](../../gui/browser_ui.c#L249)
 
 ```c
 typedef struct tab_ctx
@@ -211,7 +199,7 @@ The browser_window keeps the ACTIVE tab's copy in its own fields (so the 200+ re
 
 ### `browser_window`
 
-`struct` | [gui/browser_ui.c:329](../../gui/browser_ui.c#L329)
+`struct` | [gui/browser_ui.c:271](../../gui/browser_ui.c#L271)
 
 ```c
 typedef struct browser_window
@@ -229,7 +217,7 @@ typedef struct browser_window
 
 #### `browser_window.landed`
 
-`method` | [gui/browser_ui.c:444](../../gui/browser_ui.c#L444)
+`method` | [gui/browser_ui.c:387](../../gui/browser_ui.c#L387)
 
 ```c
 * yet when the document landed (spec/anchor.md);
@@ -247,7 +235,7 @@ typedef struct browser_window
 
 #### `browser_window.delay`
 
-`method` | [gui/browser_ui.c:461](../../gui/browser_ui.c#L461)
+`method` | [gui/browser_ui.c:404](../../gui/browser_ui.c#L404)
 
 ```c
 * timer delay (tab_page.next_timer_ms);
@@ -265,7 +253,7 @@ typedef struct browser_window
 
 #### `browser_window.main`
 
-`method` | [gui/browser_ui.c:637](../../gui/browser_ui.c#L637)
+`method` | [gui/browser_ui.c:576](../../gui/browser_ui.c#L576)
 
 ```c
 * * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never blocks on HTTP. The thread is spawned by * video_play() and joined by video_stop();
@@ -279,7 +267,7 @@ typedef struct browser_window
 
 ### `fip_hit`
 
-`struct` | [gui/browser_ui.c:737](../../gui/browser_ui.c#L737)
+`struct` | [gui/browser_ui.c:676](../../gui/browser_ui.c#L676)
 
 ```c
 typedef struct fip_hit
@@ -291,7 +279,7 @@ typedef struct fip_hit
 
 ### `repl_edges`
 
-`struct` | [gui/browser_ui.c:1390](../../gui/browser_ui.c#L1390)
+`struct` | [gui/browser_ui.c:1329](../../gui/browser_ui.c#L1329)
 
 ```c
 typedef struct repl_edges
@@ -307,7 +295,7 @@ All zero without an own box.
 
 ### `gui_sub_prep`
 
-`struct` | [gui/browser_ui.c:1808](../../gui/browser_ui.c#L1808)
+`struct` | [gui/browser_ui.c:1747](../../gui/browser_ui.c#L1747)
 
 ```c
 typedef struct gui_sub_prep
@@ -327,7 +315,7 @@ The page it is asked for (top, trust) is an input, so a request that outlives it
 
 #### `gui_sub_prep.ln`
 
-`type_alias` | [gui/browser_ui.c:1808](../../gui/browser_ui.c#L1808)
+`type_alias` | [gui/browser_ui.c:1747](../../gui/browser_ui.c#L1747)
 
 ```c
 typedef struct gui_sub_prep { ln_result ln;
@@ -343,7 +331,7 @@ The page it is asked for (top, trust) is an input, so a request that outlives it
 
 ### `gui_net_ctx`
 
-`struct` | [gui/browser_ui.c:1902](../../gui/browser_ui.c#L1902)
+`struct` | [gui/browser_ui.c:1841](../../gui/browser_ui.c#L1841)
 
 ```c
 typedef struct gui_net_ctx
@@ -359,7 +347,7 @@ It snapshots the page it serves, and once the page is gone (retired) a request s
 
 ### `fetch_prep`
 
-`struct` | [gui/browser_ui.c:2162](../../gui/browser_ui.c#L2162)
+`struct` | [gui/browser_ui.c:2101](../../gui/browser_ui.c#L2101)
 
 ```c
 typedef struct fetch_prep
@@ -375,7 +363,7 @@ Both MUST pass through the SAME host filter, per-host exception, allowlist overr
 
 ### `fetch_job`
 
-`struct` | [gui/browser_ui.c:2243](../../gui/browser_ui.c#L2243)
+`struct` | [gui/browser_ui.c:2182](../../gui/browser_ui.c#L2182)
 
 ```c
 typedef struct fetch_job
@@ -391,7 +379,7 @@ It owns deep copies of every input string (the window's buffers may change while
 
 ### `rc_frag`
 
-`struct` | [gui/browser_ui.c:3838](../../gui/browser_ui.c#L3838)
+`struct` | [gui/browser_ui.c:3851](../../gui/browser_ui.c#L3851)
 
 ```c
 typedef struct rc_frag
@@ -403,7 +391,7 @@ typedef struct rc_frag
 
 ### `rc_row`
 
-`struct` | [gui/browser_ui.c:3905](../../gui/browser_ui.c#L3905)
+`struct` | [gui/browser_ui.c:3918](../../gui/browser_ui.c#L3918)
 
 ```c
 typedef struct rc_row
@@ -415,7 +403,7 @@ typedef struct rc_row
 
 ### `rc_box`
 
-`struct` | [gui/browser_ui.c:3928](../../gui/browser_ui.c#L3928)
+`struct` | [gui/browser_ui.c:3941](../../gui/browser_ui.c#L3941)
 
 ```c
 typedef struct rc_box
@@ -435,7 +423,7 @@ Built from a maximal run of rd_blocks sharing one block_id. block_id is stamped 
 
 #### `rc_box.smaller`
 
-`method` | [gui/browser_ui.c:3957](../../gui/browser_ui.c#L3957)
+`method` | [gui/browser_ui.c:3970](../../gui/browser_ui.c#L3970)
 
 ```c
 * size when the content is smaller (height) or wider (min-width);
@@ -449,7 +437,7 @@ Built from a maximal run of rd_blocks sharing one block_id. block_id is stamped 
 
 ### `rc_oof_sub`
 
-`struct` | [gui/browser_ui.c:3992](../../gui/browser_ui.c#L3992)
+`struct` | [gui/browser_ui.c:4005](../../gui/browser_ui.c#L4005)
 
 ```c
 struct rc_oof_sub;
@@ -461,7 +449,7 @@ struct rc_oof_sub;
 
 ### `rc_table_ctx`
 
-`struct` | [gui/browser_ui.c:3996](../../gui/browser_ui.c#L3996)
+`struct` | [gui/browser_ui.c:4009](../../gui/browser_ui.c#L4009)
 
 ```c
 typedef struct rc_table_ctx
@@ -475,7 +463,7 @@ The column tracks of the table being laid out row-chunk by row-chunk (layout_tab
 
 ### `rc_layout`
 
-`struct` | [gui/browser_ui.c:4005](../../gui/browser_ui.c#L4005)
+`struct` | [gui/browser_ui.c:4018](../../gui/browser_ui.c#L4018)
 
 ```c
 typedef struct rc_layout
@@ -487,7 +475,7 @@ typedef struct rc_layout
 
 ### `rc_oof_sub`
 
-`struct` | [gui/browser_ui.c:4063](../../gui/browser_ui.c#L4063)
+`struct` | [gui/browser_ui.c:4076](../../gui/browser_ui.c#L4076)
 
 ```c
 typedef struct rc_oof_sub
@@ -501,7 +489,7 @@ One out-of-flow subtree's own layout and where it lands on the page.
 
 ### `rc_open_box`
 
-`struct` | [gui/browser_ui.c:4073](../../gui/browser_ui.c#L4073)
+`struct` | [gui/browser_ui.c:4086](../../gui/browser_ui.c#L4086)
 
 ```c
 typedef struct rc_open_box
@@ -517,7 +505,7 @@ A box's content rect (inner_left/inner_w) is the coordinate context its children
 
 ### `rc_ibox`
 
-`struct` | [gui/browser_ui.c:4126](../../gui/browser_ui.c#L4126)
+`struct` | [gui/browser_ui.c:4139](../../gui/browser_ui.c#L4139)
 
 ```c
 typedef struct rc_ibox
@@ -531,7 +519,7 @@ One inline-level box of the open line (see rc_state.ibx).
 
 ### `rc_state`
 
-`struct` | [gui/browser_ui.c:4171](../../gui/browser_ui.c#L4171)
+`struct` | [gui/browser_ui.c:4184](../../gui/browser_ui.c#L4184)
 
 ```c
 typedef struct rc_state
@@ -543,7 +531,7 @@ typedef struct rc_state
 
 ### `rc_ext`
 
-`struct` | [gui/browser_ui.c:4886](../../gui/browser_ui.c#L4886)
+`struct` | [gui/browser_ui.c:4899](../../gui/browser_ui.c#L4899)
 
 ```c
 typedef struct rc_ext
@@ -557,7 +545,7 @@ Author text-presentation extensions for a block, derived from its rd_block (alre
 
 ### `item_sides`
 
-`struct` | [gui/browser_ui.c:6008](../../gui/browser_ui.c#L6008)
+`struct` | [gui/browser_ui.c:6021](../../gui/browser_ui.c#L6021)
 
 ```c
 typedef struct item_sides
@@ -577,7 +565,7 @@ Extracted so the auto-basis measuring pre-pass and the flow loop below cannot dr
 
 #### `item_sides.mr`
 
-`type_alias` | [gui/browser_ui.c:6008](../../gui/browser_ui.c#L6008)
+`type_alias` | [gui/browser_ui.c:6021](../../gui/browser_ui.c#L6021)
 
 ```c
 typedef struct item_sides { double ml, mr;
@@ -593,7 +581,7 @@ Extracted so the auto-basis measuring pre-pass and the flow loop below cannot dr
 
 ### `rc_defer_col`
 
-`struct` | [gui/browser_ui.c:9540](../../gui/browser_ui.c#L9540)
+`struct` | [gui/browser_ui.c:9565](../../gui/browser_ui.c#L9565)
 
 ```c
 typedef struct rc_defer_col
@@ -605,7 +593,7 @@ typedef struct rc_defer_col
 
 ### `rc_defer`
 
-`struct` | [gui/browser_ui.c:9547](../../gui/browser_ui.c#L9547)
+`struct` | [gui/browser_ui.c:9572](../../gui/browser_ui.c#L9572)
 
 ```c
 typedef struct rc_defer
@@ -617,7 +605,7 @@ typedef struct rc_defer
 
 ### `bui_mask_ctx`
 
-`struct` | [gui/browser_ui.c:14857](../../gui/browser_ui.c#L14857)
+`struct` | [gui/browser_ui.c:14897](../../gui/browser_ui.c#L14897)
 
 ```c
 typedef struct bui_mask_ctx
@@ -633,7 +621,7 @@ Either may be NULL.
 
 ### `screen_flow_ctx`
 
-`struct` | [gui/browser_ui.c:15998](../../gui/browser_ui.c#L15998)
+`struct` | [gui/browser_ui.c:16038](../../gui/browser_ui.c#L16038)
 
 ```c
 typedef struct screen_flow_ctx
@@ -647,7 +635,7 @@ The interactive painter's in-flow context: everything paint_structured has resol
 
 ### `frame_undo`
 
-`struct` | [gui/browser_ui.c:16495](../../gui/browser_ui.c#L16495)
+`struct` | [gui/browser_ui.c:16535](../../gui/browser_ui.c#L16535)
 
 ```c
 typedef struct frame_undo
@@ -661,7 +649,7 @@ What the painter changes on a layout during one frame, so a retained layout can 
 
 ### `png_flow_ctx`
 
-`struct` | [gui/browser_ui.c:16860](../../gui/browser_ui.c#L16860)
+`struct` | [gui/browser_ui.c:16900](../../gui/browser_ui.c#L16900)
 
 ```c
 typedef struct png_flow_ctx
@@ -675,7 +663,7 @@ The headless PNG painter's in-flow context, shared by the normal pass and the de
 
 ### `frag_hit`
 
-`struct` | [gui/browser_ui.c:17696](../../gui/browser_ui.c#L17696)
+`struct` | [gui/browser_ui.c:17736](../../gui/browser_ui.c#L17736)
 
 ```c
 typedef struct frag_hit
@@ -687,7 +675,7 @@ typedef struct frag_hit
 
 ### `freebug_window`
 
-`struct` | [gui/browser_ui.c:19566](../../gui/browser_ui.c#L19566)
+`struct` | [gui/browser_ui.c:19432](../../gui/browser_ui.c#L19432)
 
 ```c
 struct freebug_window
@@ -697,27 +685,11 @@ struct freebug_window
 
 ## Enums
 
-<a id="ui_menu_action"></a>
-
-### `ui_menu_action`
-
-`enum` | [gui/browser_ui.c:189](../../gui/browser_ui.c#L189)
-
-```c
-typedef enum ui_menu_action
-```
-
-The options-menu items.
-
-A capability item toggles a bool in rdp_caps by field offset (labels and the flag live in one place, no magic indices); a theme item selects a palette; the force item ignores author colours.
-
----
-
 <a id="rc_rowkind"></a>
 
 ### `rc_rowkind`
 
-`enum` | [gui/browser_ui.c:3903](../../gui/browser_ui.c#L3903)
+`enum` | [gui/browser_ui.c:3916](../../gui/browser_ui.c#L3916)
 
 ```c
 typedef enum rc_rowkind { RC_TEXT = 0, RC_IMAGE, RC_INPUT, RC_VIDEO, RC_SVG } rc_rowkind;
@@ -731,7 +703,7 @@ typedef enum rc_rowkind { RC_TEXT = 0, RC_IMAGE, RC_INPUT, RC_VIDEO, RC_SVG } rc
 
 ### `ui_hot`
 
-`type_alias` | [gui/browser_ui.c:241](../../gui/browser_ui.c#L241)
+`type_alias` | [gui/browser_ui.c:183](../../gui/browser_ui.c#L183)
 
 ```c
 typedef int ui_hot;
@@ -747,7 +719,7 @@ One integer so a hover that moves between tabs (same part) still repaints.
 
 ### `bs`
 
-`type_alias` | [gui/browser_ui.c:307](../../gui/browser_ui.c#L307)
+`type_alias` | [gui/browser_ui.c:249](../../gui/browser_ui.c#L249)
 
 ```c
 typedef struct tab_ctx { browser_state bs;
@@ -763,7 +735,7 @@ The browser_window keeps the ACTIVE tab's copy in its own fields (so the 200+ re
 
 ### `addr`
 
-`type_alias` | [gui/browser_ui.c:736](../../gui/browser_ui.c#L736)
+`type_alias` | [gui/browser_ui.c:675](../../gui/browser_ui.c#L675)
 
 ```c
 typedef struct fip_hit { uintptr_t addr;
@@ -775,7 +747,7 @@ typedef struct fip_hit { uintptr_t addr;
 
 ### `freebug_window`
 
-`type_alias` | [gui/browser_ui.c:746](../../gui/browser_ui.c#L746)
+`type_alias` | [gui/browser_ui.c:685](../../gui/browser_ui.c#L685)
 
 ```c
 typedef struct freebug_window freebug_window;
@@ -789,7 +761,7 @@ Freebug second-window forward declarations (defined further down, but referenced
 
 ### `pl`
 
-`type_alias` | [gui/browser_ui.c:1390](../../gui/browser_ui.c#L1390)
+`type_alias` | [gui/browser_ui.c:1329](../../gui/browser_ui.c#L1329)
 
 ```c
 typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;
@@ -805,7 +777,7 @@ All zero without an own box.
 
 ### `allowlisted`
 
-`type_alias` | [gui/browser_ui.c:2162](../../gui/browser_ui.c#L2162)
+`type_alias` | [gui/browser_ui.c:2101](../../gui/browser_ui.c#L2101)
 
 ```c
 typedef struct fetch_prep { int allowlisted;
@@ -821,7 +793,7 @@ Both MUST pass through the SAME host filter, per-host exception, allowlist overr
 
 ### `font_size`
 
-`type_alias` | [gui/browser_ui.c:3837](../../gui/browser_ui.c#L3837)
+`type_alias` | [gui/browser_ui.c:3850](../../gui/browser_ui.c#L3850)
 
 ```c
 typedef struct rc_frag { double x, width, font_size;
@@ -837,7 +809,7 @@ Layout runs once per frame into transient arrays so vertical scrolling can be a 
 
 ### `kind`
 
-`type_alias` | [gui/browser_ui.c:3904](../../gui/browser_ui.c#L3904)
+`type_alias` | [gui/browser_ui.c:3917](../../gui/browser_ui.c#L3917)
 
 ```c
 typedef struct rc_row { rc_rowkind kind;
@@ -849,7 +821,7 @@ typedef struct rc_row { rc_rowkind kind;
 
 ### `h`
 
-`type_alias` | [gui/browser_ui.c:3928](../../gui/browser_ui.c#L3928)
+`type_alias` | [gui/browser_ui.c:3941](../../gui/browser_ui.c#L3941)
 
 ```c
 typedef struct rc_box { double x, top, w, h;
@@ -865,7 +837,7 @@ Built from a maximal run of rd_blocks sharing one block_id. block_id is stamped 
 
 ### `cid`
 
-`type_alias` | [gui/browser_ui.c:3996](../../gui/browser_ui.c#L3996)
+`type_alias` | [gui/browser_ui.c:4009](../../gui/browser_ui.c#L4009)
 
 ```c
 typedef struct rc_table_ctx { int cid;
@@ -879,7 +851,7 @@ The column tracks of the table being laid out row-chunk by row-chunk (layout_tab
 
 ### `block_id`
 
-`type_alias` | [gui/browser_ui.c:4073](../../gui/browser_ui.c#L4073)
+`type_alias` | [gui/browser_ui.c:4086](../../gui/browser_ui.c#L4086)
 
 ```c
 typedef struct rc_open_box { int block_id;
@@ -895,7 +867,7 @@ A box's content rect (inner_left/inner_w) is the coordinate context its children
 
 ### `col_founder_box`
 
-`type_alias` | [gui/browser_ui.c:4170](../../gui/browser_ui.c#L4170)
+`type_alias` | [gui/browser_ui.c:4183](../../gui/browser_ui.c#L4183)
 
 ```c
 typedef struct rc_state { /* Inside a float band column whose width was SHRUNK TO FIT: the float * founder's own box (col_founder_set). The column already IS that box's * border box, so open_box must not apply the box's width/max-width again * -- against the column they resolve to a fraction of themselves. */ int col_founder_set, col_founder_box;
@@ -911,7 +883,7 @@ Below it the line is shifted under the float instead (CSS 2.1 9.5). It is a widt
 
 ### `family`
 
-`type_alias` | [gui/browser_ui.c:4886](../../gui/browser_ui.c#L4886)
+`type_alias` | [gui/browser_ui.c:4899](../../gui/browser_ui.c#L4899)
 
 ```c
 typedef struct rc_ext { int family;
@@ -925,7 +897,7 @@ Author text-presentation extensions for a block, derived from its rd_block (alre
 
 ### `key`
 
-`type_alias` | [gui/browser_ui.c:9540](../../gui/browser_ui.c#L9540)
+`type_alias` | [gui/browser_ui.c:9565](../../gui/browser_ui.c#L9565)
 
 ```c
 typedef struct rc_defer_col { int key;
@@ -937,7 +909,7 @@ typedef struct rc_defer_col { int key;
 
 ### `col`
 
-`type_alias` | [gui/browser_ui.c:9547](../../gui/browser_ui.c#L9547)
+`type_alias` | [gui/browser_ui.c:9572](../../gui/browser_ui.c#L9572)
 
 ```c
 typedef struct rc_defer { rc_defer_col col[RC_DEFER_COLS];
@@ -949,7 +921,7 @@ typedef struct rc_defer { rc_defer_col col[RC_DEFER_COLS];
 
 ### `node`
 
-`type_alias` | [gui/browser_ui.c:17695](../../gui/browser_ui.c#L17695)
+`type_alias` | [gui/browser_ui.c:17735](../../gui/browser_ui.c#L17735)
 
 ```c
 typedef struct frag_hit { dom_node_id node;
@@ -959,34 +931,11 @@ typedef struct frag_hit { dom_node_id node;
 
 ## Functions
 
-<a id="offset"></a>
-
-### `offset`
-
-`function` | [gui/browser_ui.c:187](../../gui/browser_ui.c#L187)
-
-```c
-* offset (labels and the flag live in one place, no magic indices);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `place` | `labels and the flag live in one` |  |  |
-| `indices` | `no magic` |  |  |
-
-**Returns:** `*`
-
-*Calls:* [`page`](#page), [`action`](include.link_nav.h.md#action), [`free`](include.prefs.h.md#free), [`policy`](include.secure_fetch.h.md#policy)
-
----
-
 <a id="fields"></a>
 
 ### `fields`
 
-`function` | [gui/browser_ui.c:303](../../gui/browser_ui.c#L303)
+`function` | [gui/browser_ui.c:245](../../gui/browser_ui.c#L245)
 
 ```c
 * fields (so the 200+ render/event call sites stay unchanged);
@@ -1006,7 +955,7 @@ typedef struct frag_hit { dom_node_id node;
 
 ### `gutter`
 
-`function` | [gui/browser_ui.c:767](../../gui/browser_ui.c#L767)
+`function` | [gui/browser_ui.c:706](../../gui/browser_ui.c#L706)
 
 ```c
 * gutter (content_margin) is intentionally left unzoomed, like a browser's text * zoom. The PDF ...
@@ -1020,7 +969,7 @@ typedef struct frag_hit { dom_node_id node;
 
 ### `proxy`
 
-`function` | [gui/browser_ui.c:1231](../../gui/browser_ui.c#L1231)
+`function` | [gui/browser_ui.c:1170](../../gui/browser_ui.c#L1170)
 
 ```c
 * and enable each proxy ("1" => the default port);
@@ -1044,7 +993,7 @@ typedef struct frag_hit { dom_node_id node;
 
 ### `ui_set_operator_insecure`
 
-`function` | [gui/browser_ui.c:1758](../../gui/browser_ui.c#L1758)
+`function` | [gui/browser_ui.c:1697](../../gui/browser_ui.c#L1697)
 
 ```c
 void ui_set_operator_insecure(int on)
@@ -1064,7 +1013,7 @@ void ui_set_operator_insecure(int on)
 
 ### `only`
 
-`function` | [gui/browser_ui.c:1984](../../gui/browser_ui.c#L1984)
+`function` | [gui/browser_ui.c:1923](../../gui/browser_ui.c#L1923)
 
 ```c
 * Trusted pages only (untrusted CSS is still applied by the worker, but its * fonts never reach the parent registry). The raw worker URL is resolved to an * absolute https sheet URL here (the loader's
@@ -1087,7 +1036,7 @@ void ui_set_operator_insecure(int on)
 
 ### `first`
 
-`function` | [gui/browser_ui.c:2057](../../gui/browser_ui.c#L2057)
+`function` | [gui/browser_ui.c:1996](../../gui/browser_ui.c#L1996)
 
 ```c
 * Navigation: clear the registry first (faces are per document). Untrusted: * no-op (fetch NULL)...
@@ -1109,7 +1058,7 @@ void ui_set_operator_insecure(int on)
 
 ### `hb_is_allowlisted`
 
-`function` | [gui/browser_ui.c:2121](../../gui/browser_ui.c#L2121)
+`function` | [gui/browser_ui.c:2060](../../gui/browser_ui.c#L2060)
 
 ```c
 && hb_is_allowlisted(w->hosts, ihost);
@@ -1137,7 +1086,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `proceed`
 
-`function` | [gui/browser_ui.c:2168](../../gui/browser_ui.c#L2168)
+`function` | [gui/browser_ui.c:2107](../../gui/browser_ui.c#L2107)
 
 ```c
 * may proceed (cfg and pr->allowlisted are then set);
@@ -1159,7 +1108,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `secure_fetch`
 
-`function` | [gui/browser_ui.c:2463](../../gui/browser_ui.c#L2463)
+`function` | [gui/browser_ui.c:2402](../../gui/browser_ui.c#L2402)
 
 ```c
 * through secure_fetch (Zero Trust);
@@ -1179,7 +1128,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `string`
 
-`function` | [gui/browser_ui.c:2631](../../gui/browser_ui.c#L2631)
+`function` | [gui/browser_ui.c:2570](../../gui/browser_ui.c#L2570)
 
 ```c
 * or an empty string (unset, blocked, or off by caps.images), so there is no * decision to re-check, unlike load_images which still reads b->img_decision (a * box def carries no decision field, only t
@@ -1201,7 +1150,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `toggle`
 
-`function` | [gui/browser_ui.c:2718](../../gui/browser_ui.c#L2718)
+`function` | [gui/browser_ui.c:2657](../../gui/browser_ui.c#L2657)
 
 ```c
 * No network: a capability toggle (images/CSS) re-renders from cache. Does nothing * when there is no cached source (start/error pages stay in plain-text mode). * * allow_js_nav: on a FRESH load (not
@@ -1219,11 +1168,31 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ---
 
+<a id="wc_derive"></a>
+
+### `wc_derive`
+
+`function` | [gui/browser_ui.c:2690](../../gui/browser_ui.c#L2690)
+
+```c
+return wc_derive((wc_input)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wc_input` |  |  |  |
+
+**Returns:** `return`
+
+---
+
 <a id="window"></a>
 
 ### `window`
 
-`function` | [gui/browser_ui.c:2883](../../gui/browser_ui.c#L2883)
+`function` | [gui/browser_ui.c:2837](../../gui/browser_ui.c#L2837)
 
 ```c
 * first paint and a hung one never holds the window (spec/subreq_async.md). */ gui_net_ctx *nctx = gui_net_ctx_new(w);
@@ -1243,7 +1212,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `stylesheets`
 
-`function` | [gui/browser_ui.c:2892](../../gui/browser_ui.c#L2892)
+`function` | [gui/browser_ui.c:2846](../../gui/browser_ui.c#L2846)
 
 ```c
 * External stylesheets (Hito 27) follow the author-styles opt-in -- or the * trusted-host doctrine (Hito 28) -- (GET-only at the parent gate);
@@ -1257,17 +1226,13 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 **Returns:** `* External`
 
-*Calls:* [`wc_derive`](src.webcaps.c.md#wc_derive)
-
-*Called by:* [`idn_render_page`](src.identity.c.md#idn_render_page)
-
 ---
 
 <a id="body"></a>
 
 ### `body`
 
-`function` | [gui/browser_ui.c:2925](../../gui/browser_ui.c#L2925)
+`function` | [gui/browser_ui.c:2872](../../gui/browser_ui.c#L2872)
 
 ```c
 * every served CSS body (serial and pool paths alike). */ font_stash_reset(w);
@@ -1287,7 +1252,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `ALIVE`
 
-`function` | [gui/browser_ui.c:3045](../../gui/browser_ui.c#L3045)
+`function` | [gui/browser_ui.c:2992](../../gui/browser_ui.c#L2992)
 
 ```c
 * keep the worker ALIVE (tab_worker) so the console REPL can tab_eval against this * live page. The next render (or a tab switch) closes it. */ fb_buffer_free(&w->console);
@@ -1301,7 +1266,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `arrives`
 
-`function` | [gui/browser_ui.c:3161](../../gui/browser_ui.c#L3161)
+`function` | [gui/browser_ui.c:3210](../../gui/browser_ui.c#L3210)
 
 ```c
 * on screen until the result arrives (deliver_fetch_result renders it). about:blank * and local ...
@@ -1315,7 +1280,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 **Returns:** `* on screen until the result`
 
-*Calls:* [`strcmp`](#strcmp), [`browser_commit_pending`](include.browser.h.md#browser_commit_pending), [`browser_set_page`](include.browser.h.md#browser_set_page), [`idn_apply_query`](include.identity.h.md#idn_apply_query), [`idn_render_page`](include.identity.h.md#idn_render_page), [`free`](include.prefs.h.md#free), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`url_file_path`](include.url.h.md#url_file_path), [`browser_set_status`](src.browser.c.md#browser_set_status), [`browser_set_url_bar`](src.browser.c.md#browser_set_url_bar), [`strncmp`](src.css_color.c.md#strncmp), [`prefs_bookmarks_page`](src.prefs.c.md#prefs_bookmarks_page) and 3 more
+*Calls:* [`browser_commit_pending`](include.browser.h.md#browser_commit_pending), [`browser_set_page`](include.browser.h.md#browser_set_page), [`free`](include.prefs.h.md#free), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`url_file_path`](include.url.h.md#url_file_path), [`ab_classify`](src.about_page.c.md#ab_classify), [`browser_set_url_bar`](src.browser.c.md#browser_set_url_bar), [`prefs_bookmarks_page`](src.prefs.c.md#prefs_bookmarks_page), [`url_extract_userinfo`](src.url.c.md#url_extract_userinfo), [`url_is_file`](src.url.c.md#url_is_file), [`url_search_rewrite`](src.url.c.md#url_search_rewrite)
 
 ---
 
@@ -1323,7 +1288,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `strcmp`
 
-`function` | [gui/browser_ui.c:3268](../../gui/browser_ui.c#L3268)
+`function` | [gui/browser_ui.c:3298](../../gui/browser_ui.c#L3298)
 
 ```c
 && strcmp(auth_host_buf, w->auth_host) != 0)
@@ -1339,7 +1304,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 *Calls:* [`free`](include.prefs.h.md#free)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_site_panel.c.md#llvmfuzzertestoneinput), [`arrives`](#arrives), [`first`](#first), [`proxy`](#proxy), [`string`](#string), [`anc_resolve`](src.anchor.c.md#anc_resolve), [`bx_ua_of_tag`](src.box_style.c.md#bx_ua_of_tag), [`shorthand`](src.css.c.md#shorthand), [`cc_parse`](src.css_color.c.md#cc_parse), [`strncmp`](src.css_color.c.md#strncmp) and 33 more
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_site_panel.c.md#llvmfuzzertestoneinput), [`first`](#first), [`proxy`](#proxy), [`string`](#string), [`anc_resolve`](src.anchor.c.md#anc_resolve), [`bx_ua_of_tag`](src.box_style.c.md#bx_ua_of_tag), [`shorthand`](src.css.c.md#shorthand), [`cc_parse`](src.css_color.c.md#cc_parse), [`strncmp`](src.css_color.c.md#strncmp), [`ccm_get`](src.css_computed.c.md#ccm_get) and 33 more
 
 ---
 
@@ -1347,7 +1312,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `resolve`
 
-`function` | [gui/browser_ui.c:3305](../../gui/browser_ui.c#L3305)
+`function` | [gui/browser_ui.c:3335](../../gui/browser_ui.c#L3335)
 
 ```c
 * origin so its relative references and local images resolve (confined to the * document's directory) -- a local page "acts like https" for resolution. */ clear_doc(w);
@@ -1369,7 +1334,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `HarfBuzz`
 
-`function` | [gui/browser_ui.c:4435](../../gui/browser_ui.c#L4435)
+`function` | [gui/browser_ui.c:4448](../../gui/browser_ui.c#L4448)
 
 ```c
 * descriptor via HarfBuzz (text_shape);
@@ -1383,7 +1348,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `sites`
 
-`function` | [gui/browser_ui.c:4459](../../gui/browser_ui.c#L4459)
+`function` | [gui/browser_ui.c:4472](../../gui/browser_ui.c#L4472)
 
 ```c
 * sites (wfh 0, local 0) get the bucket face, which is the toy face's twin. */ if (wfh != 0u ...
@@ -1406,7 +1371,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `area`
 
-`function` | [gui/browser_ui.c:4647](../../gui/browser_ui.c#L4647)
+`function` | [gui/browser_ui.c:4660](../../gui/browser_ui.c#L4660)
 
 ```c
 * box spans its CONTENT area (the font's ascent + descent plus its vertical padding * and border), centred on the baseline, as in CSS 2.1 10.6.1. A box that survived a * line wrap simply ends at the wrap -- multi-line inline boxes are out of scope. */ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double row_h, double baseline)
@@ -1426,7 +1391,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `run`
 
-`function` | [gui/browser_ui.c:4707](../../gui/browser_ui.c#L4707)
+`function` | [gui/browser_ui.c:4720](../../gui/browser_ui.c#L4720)
 
 ```c
 * continuation run (block_id < 0 with no block break) deliberately skips reconcile * to stay on the line, and that is exactly the run that follows a badge inside a * paragraph -- so hanging the close
@@ -1446,7 +1411,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `produced`
 
-`function` | [gui/browser_ui.c:5018](../../gui/browser_ui.c#L5018)
+`function` | [gui/browser_ui.c:5031](../../gui/browser_ui.c#L5031)
 
 ```c
 * href tags every fragment produced (NULL for non-link runs) so a later hit-test * can recover the click target without re-walking the document. node_id tags the * originating element for JS click dis
@@ -1466,7 +1431,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `line`
 
-`function` | [gui/browser_ui.c:5118](../../gui/browser_ui.c#L5118)
+`function` | [gui/browser_ui.c:5131](../../gui/browser_ui.c#L5131)
 
 ```c
 * its neighbours on the line (spec/page_view.md "Colapso de espacio en el borde * entre runs"). Read from src, the same buffer the loop scans, so a tab-expanded * <pre> agrees with itself. */ int star
@@ -1488,7 +1453,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `inlines`
 
-`function` | [gui/browser_ui.c:5413](../../gui/browser_ui.c#L5413)
+`function` | [gui/browser_ui.c:5426](../../gui/browser_ui.c#L5426)
 
 ```c
 * atomic inlines (`<img><img><img>`, collapsing blanks skipped) share one line * and wrap like words (CSS 2.1 9.2.2) instead of stacking one row each. Returns * that next run's index, or 0 when the element is not followed by inline flow. */ static size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end)
@@ -1511,7 +1476,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `them`
 
-`function` | [gui/browser_ui.c:5888](../../gui/browser_ui.c#L5888)
+`function` | [gui/browser_ui.c:5901](../../gui/browser_ui.c#L5901)
 
 ```c
 * to them (jkanime's badge-only tiles keep their box). */ static int item_root_box_in(const rd_do...
@@ -1531,7 +1496,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `itself`
 
-`function` | [gui/browser_ui.c:5917](../../gui/browser_ui.c#L5917)
+`function` | [gui/browser_ui.c:5930](../../gui/browser_ui.c#L5930)
 
 ```c
 * STRETCH itself (box_tree fills the line with it). */ static int css_align_to_bt(int align_kw)
@@ -1551,7 +1516,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `table`
 
-`function` | [gui/browser_ui.c:6213](../../gui/browser_ui.c#L6213)
+`function` | [gui/browser_ui.c:6226](../../gui/browser_ui.c#L6226)
 
 ```c
 * synthesised table (no descriptors to disagree) keeps the stamp. */ if (cd != NULL && !c...
@@ -1571,7 +1536,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `container`
 
-`function` | [gui/browser_ui.c:6223](../../gui/browser_ui.c#L6223)
+`function` | [gui/browser_ui.c:6236](../../gui/browser_ui.c#L6236)
 
 ```c
 * were the container (github's tab pill). */ int item = item_at_level(doc, rd_at(doc, k), cid);
@@ -1591,7 +1556,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `row`
 
-`function` | [gui/browser_ui.c:6278](../../gui/browser_ui.c#L6278)
+`function` | [gui/browser_ui.c:6291](../../gui/browser_ui.c#L6291)
 
 ```c
 * label beside them shrank to one word per row (spec/page_view.md, jkanime/slashdot). */ static d...
@@ -1612,7 +1577,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `way`
 
-`function` | [gui/browser_ui.c:6323](../../gui/browser_ui.c#L6323)
+`function` | [gui/browser_ui.c:6336](../../gui/browser_ui.c#L6336)
 
 ```c
 * intrinsic box either way (it does not wrap below its own size). */ static int block_leaves_flow(const rd_doc *doc, const rd_block *bk);
@@ -1632,7 +1597,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `inside`
 
-`function` | [gui/browser_ui.c:6367](../../gui/browser_ui.c#L6367)
+`function` | [gui/browser_ui.c:6380](../../gui/browser_ui.c#L6380)
 
 ```c
 * whatever its own items do inside (jkanime's fixed nav: one `<a display:flex>` per * entry, measured as one line "Inicio Directorio Comunidad" and three times too wide). */ static int top_block_cont(const rd_doc *doc, const rd_block *bk)
@@ -1652,7 +1617,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `width`
 
-`function` | [gui/browser_ui.c:6433](../../gui/browser_ui.c#L6433)
+`function` | [gui/browser_ui.c:6446](../../gui/browser_ui.c#L6446)
 
 ```c
 * the line: the layout spends its width (reconcile_boxes_below), so the * measure must too, or the label wraps inside a float sized without it. */ open_line(&M, &si);
@@ -1666,7 +1631,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `layout`
 
-`function` | [gui/browser_ui.c:6688](../../gui/browser_ui.c#L6688)
+`function` | [gui/browser_ui.c:6701](../../gui/browser_ui.c#L6701)
 
 ```c
 * hypothetical size in the real layout (Flexbox 9.2.3). */ if (ibd != NULL && ibd->box_min_w > 0) base = bx_flex_min_clamp(base, (double)ibd->box_min_w, ibd->box_sizing == CSS_BOXS_BORDER, isd.pl + is
@@ -1686,7 +1651,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `it`
 
-`function` | [gui/browser_ui.c:6803](../../gui/browser_ui.c#L6803)
+`function` | [gui/browser_ui.c:6816](../../gui/browser_ui.c#L6816)
 
 ```c
 * precedes it (CSS 2.1 9.2.2: inline-level wherever it sits);
@@ -1706,7 +1671,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `TABLE`
 
-`function` | [gui/browser_ui.c:6950](../../gui/browser_ui.c#L6950)
+`function` | [gui/browser_ui.c:6963](../../gui/browser_ui.c#L6963)
 
 ```c
 * container TABLE (rd_cont_at) rather than from the head run, because a container * whose children are all containers has no run of its own to read them from -- that * is the whole reason the table ex
@@ -1720,7 +1685,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `axis`
 
-`function` | [gui/browser_ui.c:7479](../../gui/browser_ui.c#L7479)
+`function` | [gui/browser_ui.c:7492](../../gui/browser_ui.c#L7492)
 
 ```c
 * differs: items stack on the vertical main axis (fx_column_place) and align on * the horizontal cross axis (fx_cross_offset). spec/flex_layout.md, tanda 40. */ int is_col = !is_grid && (cdv.direction
@@ -1734,7 +1699,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `slot`
 
-`function` | [gui/browser_ui.c:7532](../../gui/browser_ui.c#L7532)
+`function` | [gui/browser_ui.c:7545](../../gui/browser_ui.c#L7545)
 
 ```c
 * layout slot (item 0 → rightmost, last item → leftmost). */ if (use_flex && cdv.direction ==...
@@ -1755,7 +1720,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `struct`
 
-`function` | [gui/browser_ui.c:7685](../../gui/browser_ui.c#L7685)
+`function` | [gui/browser_ui.c:7698](../../gui/browser_ui.c#L7698)
 
 ```c
 * struct (0 = auto);
@@ -1775,7 +1740,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `descriptor`
 
-`function` | [gui/browser_ui.c:7694](../../gui/browser_ui.c#L7694)
+`function` | [gui/browser_ui.c:7707](../../gui/browser_ui.c#L7707)
 
 ```c
 * placement rides the nested descriptor (spec/grid_areas.md 6). */ int nbc = child_cont_at_level(doc, bk, cid);
@@ -1795,7 +1760,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `builds`
 
-`function` | [gui/browser_ui.c:7941](../../gui/browser_ui.c#L7941)
+`function` | [gui/browser_ui.c:7954](../../gui/browser_ui.c#L7954)
 
 ```c
 * wraps beside it: the same band the top level builds (spec/float.md). */ const rd_block *fk = rd_at(doc, k);
@@ -1815,7 +1780,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `flow`
 
-`function` | [gui/browser_ui.c:8037](../../gui/browser_ui.c#L8037)
+`function` | [gui/browser_ui.c:8050](../../gui/browser_ui.c#L8050)
 
 ```c
 * it collapse their vertical margins with each other exactly as in * the main flow (CSS 2.1 8.3.1), and none escapes the item. A run of * the item's own boxed block carries the item's margins, which *
@@ -1835,7 +1800,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `own`
 
-`function` | [gui/browser_ui.c:8085](../../gui/browser_ui.c#L8085)
+`function` | [gui/browser_ui.c:8098](../../gui/browser_ui.c#L8098)
 
 ```c
 * root box of its own (rb < 0) the walk must still stop at the * container's box, or it re-opens the container (and its ancestors) * INSIDE the item -- which is what painted a nested nav's own backdro
@@ -1855,7 +1820,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `items`
 
-`function` | [gui/browser_ui.c:8167](../../gui/browser_ui.c#L8167)
+`function` | [gui/browser_ui.c:8180](../../gui/browser_ui.c#L8180)
 
 ```c
 * items (Flexbox 4.2);
@@ -1875,7 +1840,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `wins`
 
-`function` | [gui/browser_ui.c:8480](../../gui/browser_ui.c#L8480)
+`function` | [gui/browser_ui.c:8493](../../gui/browser_ui.c#L8493)
 
 ```c
 * content taller than the ratio still wins (min-height:auto). */ if (bx->aspect_num > 0 &...
@@ -1895,7 +1860,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `children`
 
-`function` | [gui/browser_ui.c:8631](../../gui/browser_ui.c#L8631)
+`function` | [gui/browser_ui.c:8644](../../gui/browser_ui.c#L8644)
 
 ```c
 * own content rect onto the stack so its children (text or nested boxes) place inside * it. At t...
@@ -1917,7 +1882,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `behind`
 
-`function` | [gui/browser_ui.c:8640](../../gui/browser_ui.c#L8640)
+`function` | [gui/browser_ui.c:8653](../../gui/browser_ui.c#L8653)
 
 ```c
 * previous block left behind (CSS 2.1 8.3.1) -- read from the element's cascade, * never a theme constant. The old code used th->paragraph_gap as a floor here, * which gave a <div> the vertical rhythm
@@ -1937,7 +1902,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `column`
 
-`function` | [gui/browser_ui.c:8883](../../gui/browser_ui.c#L8883)
+`function` | [gui/browser_ui.c:8896](../../gui/browser_ui.c#L8896)
 
 ```c
 * * Returns the height of the tallest column (0 when there is nothing to fragment). */ static do...
@@ -1957,7 +1922,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `columns`
 
-`function` | [gui/browser_ui.c:8991](../../gui/browser_ui.c#L8991)
+`function` | [gui/browser_ui.c:9004](../../gui/browser_ui.c#L9004)
 
 ```c
 * each card made 1080px columns (huggingface, github). */ static int deepest_open_on_path(const r...
@@ -1973,7 +1938,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `treatment`
 
-`function` | [gui/browser_ui.c:9234](../../gui/browser_ui.c#L9234)
+`function` | [gui/browser_ui.c:9247](../../gui/browser_ui.c#L9247)
 
 ```c
 * block treatment (shrink-wrapped and placed by text-align), which is what a * standalone centred call-to-action button needs. A display:inline element * is inline-level wherever it sits: it never ope
@@ -1993,7 +1958,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `context`
 
-`function` | [gui/browser_ui.c:9493](../../gui/browser_ui.c#L9493)
+`function` | [gui/browser_ui.c:9518](../../gui/browser_ui.c#L9518)
 
 ```c
 * side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document order);
@@ -2013,7 +1978,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `path`
 
-`function` `inline` | [gui/browser_ui.c:9525](../../gui/browser_ui.c#L9525)
+`function` `inline` | [gui/browser_ui.c:9550](../../gui/browser_ui.c#L9550)
 
 ```c
 * overflow degrades to the old inline path (fail-open: content overlaps or * stacks instead of vanishing). With no nested float in the document the map * stays empty and every band lays out exactly as
@@ -2033,7 +1998,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `beside`
 
-`function` | [gui/browser_ui.c:9724](../../gui/browser_ui.c#L9724)
+`function` | [gui/browser_ui.c:9749](../../gui/browser_ui.c#L9749)
 
 ```c
 * margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They still lay out as columns -- the inline band path * does not nest -- but at the pen.
@@ -2053,7 +2018,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `x`
 
-`function` | [gui/browser_ui.c:9987](../../gui/browser_ui.c#L9987)
+`function` | [gui/browser_ui.c:10012](../../gui/browser_ui.c#L10012)
 
 ```c
 * reported x is already the BORDER x (the §7c.2 rule);
@@ -2073,7 +2038,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `yet`
 
-`function` | [gui/browser_ui.c:10690](../../gui/browser_ui.c#L10690)
+`function` | [gui/browser_ui.c:10715](../../gui/browser_ui.c#L10715)
 
 ```c
 * does not carry yet (WPT flex-abspos-staticpos-*). */ static int runs_share_float(const rd_doc *...
@@ -2093,7 +2058,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `chain`
 
-`function` | [gui/browser_ui.c:10759](../../gui/browser_ui.c#L10759)
+`function` | [gui/browser_ui.c:10786](../../gui/browser_ui.c#L10786)
 
 ```c
 * chain (the box that left the normal flow at this pen position);
@@ -2113,7 +2078,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `anchor`
 
-`function` | [gui/browser_ui.c:10874](../../gui/browser_ui.c#L10874)
+`function` | [gui/browser_ui.c:10905](../../gui/browser_ui.c#L10905)
 
 ```c
 * anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is a no-op * for it. Without this a flex header never anchored and pulled * columns te
@@ -2133,7 +2098,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `key`
 
-`function` | [gui/browser_ui.c:10943](../../gui/browser_ui.c#L10943)
+`function` | [gui/browser_ui.c:10974](../../gui/browser_ui.c#L10974)
 
 ```c
 * founders splits by key (stories, rail, footer nav each take * their column);
@@ -2153,7 +2118,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `inline`
 
-`function` `inline` | [gui/browser_ui.c:10945](../../gui/browser_ui.c#L10945)
+`function` `inline` | [gui/browser_ui.c:10976](../../gui/browser_ui.c#L10976)
 
 ```c
 * lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr, "[band] [%zu,%zu) cur=%.1f\n", i, j, s.cur_top);
@@ -2173,7 +2138,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `have`
 
-`function` | [gui/browser_ui.c:10980](../../gui/browser_ui.c#L10980)
+`function` | [gui/browser_ui.c:11011](../../gui/browser_ui.c#L11011)
 
 ```c
 * as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at its own top. */ flush_line(L, &s, th);
@@ -2193,7 +2158,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `standalone`
 
-`function` | [gui/browser_ui.c:11001](../../gui/browser_ui.c#L11001)
+`function` | [gui/browser_ui.c:11032](../../gui/browser_ui.c#L11032)
 
 ```c
 * must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */ size_t line_mate = replaced_opens_inline_line(doc, i, rd_count(doc));
@@ -2213,7 +2178,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `count`
 
-`function` | [gui/browser_ui.c:11243](../../gui/browser_ui.c#L11243)
+`function` | [gui/browser_ui.c:11283](../../gui/browser_ui.c#L11283)
 
 ```c
 * the box count (a hostile parent cycle terminates). */ static int oof_depth(const rd_doc *doc, s...
@@ -2233,7 +2198,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `approximation`
 
-`function` | [gui/browser_ui.c:11262](../../gui/browser_ui.c#L11262)
+`function` | [gui/browser_ui.c:11302](../../gui/browser_ui.c#L11302)
 
 ```c
 * anchors on the Stage 2d approximation (fail-open: content never vanishes). */ static void oof_s...
@@ -2253,7 +2218,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `margin`
 
-`function` | [gui/browser_ui.c:11434](../../gui/browser_ui.c#L11434)
+`function` | [gui/browser_ui.c:11474](../../gui/browser_ui.c#L11474)
 
 ```c
 * own left margin (the margin box starts at the anchor point), a right- * anchored one ends at it. Same for the vertical axis. */ int right_anchored = (bd->inset_left == PV_LEN_UNSET || bd->inset_left
@@ -2275,7 +2240,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `page`
 
-`function` | [gui/browser_ui.c:11492](../../gui/browser_ui.c#L11492)
+`function` | [gui/browser_ui.c:11532](../../gui/browser_ui.c#L11532)
 
 ```c
 * such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no * in-flo...
@@ -2289,15 +2254,13 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 **Returns:** `* such a`
 
-*Called by:* [`offset`](#offset)
-
 ---
 
 <a id="one"></a>
 
 ### `one`
 
-`function` | [gui/browser_ui.c:11609](../../gui/browser_ui.c#L11609)
+`function` | [gui/browser_ui.c:11649](../../gui/browser_ui.c#L11649)
 
 ```c
 * the padding of the boxes between the text and this one (a padded * `<a display:flex>` entry is as wide as its label PLUS its padding). */ double sw = box_shrink_width(cr, w, th, doc, i, anchor);
@@ -2317,7 +2280,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `rd_build`
 
-`function` | [gui/browser_ui.c:12156](../../gui/browser_ui.c#L12156)
+`function` | [gui/browser_ui.c:12196](../../gui/browser_ui.c#L12196)
 
 ```c
 * rd_build (-1 = auto/off -> theme caret). */ if (b->caret_color >= 0 && !w->force_theme) set_rgb(cr, rgb_from_packed(b->caret_color));
@@ -2337,7 +2300,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `dies`
 
-`function` | [gui/browser_ui.c:12400](../../gui/browser_ui.c#L12400)
+`function` | [gui/browser_ui.c:12440](../../gui/browser_ui.c#L12440)
 
 ```c
 * child dies (exec failed, device busy, daemon absent) is detected on the * next PCM write (EPIP...
@@ -2359,7 +2322,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `descriptors`
 
-`function` | [gui/browser_ui.c:12423](../../gui/browser_ui.c#L12423)
+`function` | [gui/browser_ui.c:12463](../../gui/browser_ui.c#L12463)
 
 ```c
 * descriptors (especially the Wayland display fd) so the sink does * not corrupt the Wayland protocol connection — the most common * cause of the "page flashes white and render loops" bug. */ close(p[
@@ -2379,7 +2342,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `again`
 
-`function` | [gui/browser_ui.c:12504](../../gui/browser_ui.c#L12504)
+`function` | [gui/browser_ui.c:12544](../../gui/browser_ui.c#L12544)
 
 ```c
 * before a respawn opens it again (the WNOHANG reap left the old * process alive long enough to make the new one fail with "Device * or resource busy"). Death is immediate, so the wait is too. */ kill
@@ -2399,7 +2362,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `blocking`
 
-`function` | [gui/browser_ui.c:12833](../../gui/browser_ui.c#L12833)
+`function` | [gui/browser_ui.c:12873](../../gui/browser_ui.c#L12873)
 
 ```c
 * are blocking (POLLIN guaranteed data is available). */ int flags = fcntl(out_fd, F_GETFL, 0);
@@ -2419,7 +2382,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `video_stop`
 
-`function` | [gui/browser_ui.c:12879](../../gui/browser_ui.c#L12879)
+`function` | [gui/browser_ui.c:12919](../../gui/browser_ui.c#L12919)
 
 ```c
 * each segment loop so a video_stop() in the main thread (which sets it to 0 * then calls pthrea...
@@ -2433,7 +2396,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `centred`
 
-`function` | [gui/browser_ui.c:13123](../../gui/browser_ui.c#L13123)
+`function` | [gui/browser_ui.c:13163](../../gui/browser_ui.c#L13163)
 
 ```c
 * label was drawn centred (gnu.org's Donate buttons: empty pills on the left). */ #define RC_IBOX...
@@ -2453,7 +2416,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `upstream`
 
-`function` | [gui/browser_ui.c:13162](../../gui/browser_ui.c#L13162)
+`function` | [gui/browser_ui.c:13202](../../gui/browser_ui.c#L13202)
 
 ```c
 * upstream (see spec/css.md). */ static void box_path4(cairo_t *cr, double x, double y, double w,...
@@ -2473,7 +2436,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `rect`
 
-`function` | [gui/browser_ui.c:13378](../../gui/browser_ui.c#L13378)
+`function` | [gui/browser_ui.c:13418](../../gui/browser_ui.c#L13418)
 
 ```c
 * across rect (x,y,w,h): the gradient line runs through the rect center, long * enough that the first/last stops land on the corners. Stops at explicit * 0-1000 positions (pos1000, -1 or NULL = evenly
@@ -2489,7 +2452,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `text`
 
-`function` | [gui/browser_ui.c:13382](../../gui/browser_ui.c#L13382)
+`function` | [gui/browser_ui.c:13422](../../gui/browser_ui.c#L13422)
 
 ```c
 * fill and gradient text (2026-07-19). */ static cairo_pattern_t *bui_linear_grad(double x, doubl...
@@ -2509,7 +2472,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `spaced`
 
-`function` | [gui/browser_ui.c:13457](../../gui/browser_ui.c#L13457)
+`function` | [gui/browser_ui.c:13497](../../gui/browser_ui.c#L13497)
 
 ```c
 * or evenly spaced (bui_grad_color_at). */ static void bui_paint_conic(cairo_t *cr, double x, dou...
@@ -2523,7 +2486,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `layer`
 
-`function` | [gui/browser_ui.c:13680](../../gui/browser_ui.c#L13680)
+`function` | [gui/browser_ui.c:13720](../../gui/browser_ui.c#L13720)
 
 ```c
 * first layer (CSS multi-background: the first declared URL is the topmost) * and OVER bg_rgb/gradient, UNDER the border. Same sizing/repeat/position * as the first layer, using the SAME rc_box fields
@@ -2543,7 +2506,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `widths`
 
-`function` | [gui/browser_ui.c:13728](../../gui/browser_ui.c#L13728)
+`function` | [gui/browser_ui.c:13768](../../gui/browser_ui.c#L13768)
 
 ```c
 * the outer minus the adjacent border widths (CSS Backgrounds 3 5.2). The straight * per-sid...
@@ -2563,7 +2526,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `cairo_set_dash`
 
-`function` | [gui/browser_ui.c:13764](../../gui/browser_ui.c#L13764)
+`function` | [gui/browser_ui.c:13804](../../gui/browser_ui.c#L13804)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -2581,7 +2544,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/browser_ui.c:13767](../../gui/browser_ui.c#L13767)
+`function` | [gui/browser_ui.c:13807](../../gui/browser_ui.c#L13807)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -2599,7 +2562,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/browser_ui.c:13813](../../gui/browser_ui.c#L13813)
+`function` | [gui/browser_ui.c:13853](../../gui/browser_ui.c#L13853)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -2617,7 +2580,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/browser_ui.c:13816](../../gui/browser_ui.c#L13816)
+`function` | [gui/browser_ui.c:13856](../../gui/browser_ui.c#L13856)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -2635,7 +2598,7 @@ cairo_set_dash(cr, (double[])
 
 ### `convention`
 
-`function` | [gui/browser_ui.c:13836](../../gui/browser_ui.c#L13836)
+`function` | [gui/browser_ui.c:13876](../../gui/browser_ui.c#L13876)
 
 ```c
 * on the 3D bevel convention (light top/left, dark right/bottom). */ int is_3d = (style == CSS_BST_GROOVE || style == CSS_BST_RIDGE || style == CSS_BST_INSET || style == CSS_BST_OUTSET);
@@ -2656,7 +2619,7 @@ cairo_set_dash(cr, (double[])
 
 ### `set_rgb`
 
-`function` | [gui/browser_ui.c:13850](../../gui/browser_ui.c#L13850)
+`function` | [gui/browser_ui.c:13890](../../gui/browser_ui.c#L13890)
 
 ```c
 set_rgb(cr, (ui_rgb)
@@ -2678,7 +2641,7 @@ set_rgb(cr, (ui_rgb)
 
 ### `cairo_set_dash`
 
-`function` | [gui/browser_ui.c:13874](../../gui/browser_ui.c#L13874)
+`function` | [gui/browser_ui.c:13914](../../gui/browser_ui.c#L13914)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -2696,7 +2659,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/browser_ui.c:13877](../../gui/browser_ui.c#L13877)
+`function` | [gui/browser_ui.c:13917](../../gui/browser_ui.c#L13917)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -2714,7 +2677,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/browser_ui.c:13969](../../gui/browser_ui.c#L13969)
+`function` | [gui/browser_ui.c:14009](../../gui/browser_ui.c#L14009)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -2732,7 +2695,7 @@ cairo_set_dash(cr, (double[])
 
 ### `cairo_set_dash`
 
-`function` | [gui/browser_ui.c:13971](../../gui/browser_ui.c#L13971)
+`function` | [gui/browser_ui.c:14011](../../gui/browser_ui.c#L14011)
 
 ```c
 cairo_set_dash(cr, (double[])
@@ -2750,7 +2713,7 @@ cairo_set_dash(cr, (double[])
 
 ### `identically`
 
-`function` | [gui/browser_ui.c:13982](../../gui/browser_ui.c#L13982)
+`function` | [gui/browser_ui.c:14022](../../gui/browser_ui.c#L14022)
 
 ```c
 * and the PDF exporter so both render identically (same fonts, colours, emphasis, * links and backgrounds). band_w is the full-bleed width for notice banners (the * window width on screen, the page wi
@@ -2771,7 +2734,7 @@ cairo_set_dash(cr, (double[])
 
 ### `exactly`
 
-`function` | [gui/browser_ui.c:14031](../../gui/browser_ui.c#L14031)
+`function` | [gui/browser_ui.c:14071](../../gui/browser_ui.c#L14071)
 
 ```c
 * the resolved size exactly (like the SVG path above): routing through * paint_image_row would re-resolve a % width and compound it (tanda 42). */ repl_edges ed = replaced_edges(w->doc, blk, 0.0);
@@ -2791,7 +2754,7 @@ cairo_set_dash(cr, (double[])
 
 ### `bg`
 
-`function` | [gui/browser_ui.c:14260](../../gui/browser_ui.c#L14260)
+`function` | [gui/browser_ui.c:14300](../../gui/browser_ui.c#L14300)
 
 ```c
 * its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);
@@ -2811,7 +2774,7 @@ cairo_set_dash(cr, (double[])
 
 ### `rows`
 
-`function` | [gui/browser_ui.c:14491](../../gui/browser_ui.c#L14491)
+`function` | [gui/browser_ui.c:14531](../../gui/browser_ui.c#L14531)
 
 ```c
 * RC_IMAGE rows (see its declaration);
@@ -2831,7 +2794,7 @@ cairo_set_dash(cr, (double[])
 
 ### `fragment`
 
-`function` | [gui/browser_ui.c:14492](../../gui/browser_ui.c#L14492)
+`function` | [gui/browser_ui.c:14532](../../gui/browser_ui.c#L14532)
 
 ```c
 * first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using * blk->block_id alo...
@@ -2854,7 +2817,7 @@ cairo_set_dash(cr, (double[])
 
 ### `made`
 
-`function` | [gui/browser_ui.c:15062](../../gui/browser_ui.c#L15062)
+`function` | [gui/browser_ui.c:15102](../../gui/browser_ui.c#L15102)
 
 ```c
 * its zero channels made (255,255,255,alpha 0) -- an invalid * premultiplied value Cairo composites as ADDITIVE white over * everything behind the group. Filter the straight colour of * the pixels tha
@@ -2877,7 +2840,7 @@ cairo_set_dash(cr, (double[])
 
 ### `the`
 
-`function` | [gui/browser_ui.c:15166](../../gui/browser_ui.c#L15166)
+`function` | [gui/browser_ui.c:15206](../../gui/browser_ui.c#L15206)
 
 ```c
 * the (already filtered) group with the shadow color, blur it, and * paint it under the group at the declared offset -- the shadow * follows the real content shape (PNG transparency, glyphs), not * th
@@ -2897,7 +2860,7 @@ cairo_set_dash(cr, (double[])
 
 ### `limits`
 
-`function` | [gui/browser_ui.c:15252](../../gui/browser_ui.c#L15252)
+`function` | [gui/browser_ui.c:15292](../../gui/browser_ui.c#L15292)
 
 ```c
 * documents narrower v1 limits (no overflow:hidden, no negative z-index). A box * grouped this w...
@@ -2918,7 +2881,7 @@ cairo_set_dash(cr, (double[])
 
 ### `fill`
 
-`function` | [gui/browser_ui.c:15351](../../gui/browser_ui.c#L15351)
+`function` | [gui/browser_ui.c:15391](../../gui/browser_ui.c#L15391)
 
 ```c
 * fill (paint_content_row's r->bg_rgb branch) cascades the SAME author * background-color as the box, but paints in the caller's separate row pass -- * left ungrouped, it shows as a solid, un-faded re
@@ -2938,7 +2901,7 @@ cairo_set_dash(cr, (double[])
 
 ### `overflow`
 
-`function` | [gui/browser_ui.c:15411](../../gui/browser_ui.c#L15411)
+`function` | [gui/browser_ui.c:15451](../../gui/browser_ui.c#L15451)
 
 ```c
 * adding two of them in int was signed overflow (UB, found by UBSan). */ double ox = left + bx->x + box_edge_px(bx->bord_lw);
@@ -2960,7 +2923,7 @@ cairo_set_dash(cr, (double[])
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/browser_ui.c:15438](../../gui/browser_ui.c#L15438)
+`function` | [gui/browser_ui.c:15478](../../gui/browser_ui.c#L15478)
 
 ```c
 bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin, ...
@@ -2979,7 +2942,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `compositing`
 
-`function` | [gui/browser_ui.c:15454](../../gui/browser_ui.c#L15454)
+`function` | [gui/browser_ui.c:15494](../../gui/browser_ui.c#L15494)
 
 ```c
 * * Group compositing (M1.1 increments 3-4): a box that forms a CSS stacking context * (box_forms_stacking_context: opacity<1, mix-blend != normal, isolation:isolate, * transform != none, or the posit
@@ -2999,7 +2962,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `box`
 
-`function` | [gui/browser_ui.c:15666](../../gui/browser_ui.c#L15666)
+`function` | [gui/browser_ui.c:15706](../../gui/browser_ui.c#L15706)
 
 ```c
 * content belongs to that box (painted by its own positioned entry). */ if (sub == NULL)
@@ -3019,7 +2982,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/browser_ui.c:15810](../../gui/browser_ui.c#L15810)
+`function` | [gui/browser_ui.c:15850](../../gui/browser_ui.c#L15850)
 
 ```c
 bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j], left, origin, ...
@@ -3039,7 +3002,7 @@ bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j],
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/browser_ui.c:16185](../../gui/browser_ui.c#L16185)
+`function` | [gui/browser_ui.c:16225](../../gui/browser_ui.c#L16225)
 
 ```c
 bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin, ...
@@ -3058,7 +3021,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `once`
 
-`function` | [gui/browser_ui.c:16300](../../gui/browser_ui.c#L16300)
+`function` | [gui/browser_ui.c:16340](../../gui/browser_ui.c#L16340)
 
 ```c
 * box the layout never placed loads at once (fail open);
@@ -3078,7 +3041,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `ui_render_viewport_w`
 
-`function` | [gui/browser_ui.c:16844](../../gui/browser_ui.c#L16844)
+`function` | [gui/browser_ui.c:16884](../../gui/browser_ui.c#L16884)
 
 ```c
 int ui_render_viewport_w(void)
@@ -3098,7 +3061,7 @@ The headless driver feeds it to tab_set_viewport_w so @media width queries match
 
 ### `caller`
 
-`function` | [gui/browser_ui.c:17180](../../gui/browser_ui.c#L17180)
+`function` | [gui/browser_ui.c:17220](../../gui/browser_ui.c#L17220)
 
 ```c
 * caller (freedom.c --download-pdf) owns the fetch/parse pipeline and supplies the * out_path ve...
@@ -3118,7 +3081,7 @@ The headless driver feeds it to tab_set_viewport_w so @media width queries match
 
 ### `ui_render_png`
 
-`function` | [gui/browser_ui.c:17203](../../gui/browser_ui.c#L17203)
+`function` | [gui/browser_ui.c:17243](../../gui/browser_ui.c#L17243)
 
 ```c
 ui_status ui_render_png(const rd_doc *doc, const char *out_path, long *out_h)
@@ -3144,7 +3107,7 @@ One full-height bitmap of the whole page, the cheapest artifact for visual revie
 
 ### `origin`
 
-`function` | [gui/browser_ui.c:17259](../../gui/browser_ui.c#L17259)
+`function` | [gui/browser_ui.c:17299](../../gui/browser_ui.c#L17299)
 
 ```c
 * top_url is the page origin (https or file://);
@@ -3164,7 +3127,7 @@ One full-height bitmap of the whole page, the cheapest artifact for visual revie
 
 ### `ui_render_png_images`
 
-`function` | [gui/browser_ui.c:17296](../../gui/browser_ui.c#L17296)
+`function` | [gui/browser_ui.c:17336](../../gui/browser_ui.c#L17336)
 
 ```c
 ui_status ui_render_png_images(const rd_doc *doc, tab *t, const char *top_url, tab_fetch_fn img_fetch, void *fetch_ctx, const char *out_path, long *out_h)
@@ -3190,7 +3153,7 @@ ui_status ui_render_png_images(const rd_doc *doc, tab *t, const char *top_url, t
 
 ### `ui_render_png_frames`
 
-`function` | [gui/browser_ui.c:17302](../../gui/browser_ui.c#L17302)
+`function` | [gui/browser_ui.c:17342](../../gui/browser_ui.c#L17342)
 
 ```c
 ui_status ui_render_png_frames(const rd_doc *doc, tab *t, const char *top_url, tab_fetch_fn img_fetch, void *fetch_ctx, struct fh_host *frames, const char *out_path, long *out_h)
@@ -3217,7 +3180,7 @@ ui_status ui_render_png_frames(const rd_doc *doc, tab *t, const char *top_url, t
 
 ### `ui_render_pdf_images`
 
-`function` | [gui/browser_ui.c:17308](../../gui/browser_ui.c#L17308)
+`function` | [gui/browser_ui.c:17348](../../gui/browser_ui.c#L17348)
 
 ```c
 ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url, tab_fetch_fn img_fetch, void *fetch_ctx, const char *out_path, long *out_pages)
@@ -3243,7 +3206,7 @@ ui_status ui_render_pdf_images(const rd_doc *doc, tab *t, const char *top_url, t
 
 ### `ui_dump_layout`
 
-`function` | [gui/browser_ui.c:17323](../../gui/browser_ui.c#L17323)
+`function` | [gui/browser_ui.c:17363](../../gui/browser_ui.c#L17363)
 
 ```c
 ui_status ui_dump_layout(const rd_doc *doc)
@@ -3267,7 +3230,7 @@ This is the layout-side counterpart to --dump-dom (which prints the pre-layout r
 
 ### `in`
 
-`function` | [gui/browser_ui.c:17345](../../gui/browser_ui.c#L17345)
+`function` | [gui/browser_ui.c:17385](../../gui/browser_ui.c#L17385)
 
 ```c
 * a line landed in (Stage 3), which no other dump shows. Text stays out (it is * --dump-dom's job);
@@ -3287,7 +3250,7 @@ This is the layout-side counterpart to --dump-dom (which prints the pre-layout r
 
 ### `Firefox`
 
-`function` | [gui/browser_ui.c:17677](../../gui/browser_ui.c#L17677)
+`function` | [gui/browser_ui.c:17717](../../gui/browser_ui.c#L17717)
 
 ```c
 * on its face does in Firefox (spec/page_view.md, tanda 40). */ static const rd_block *submit_pro...
@@ -3308,7 +3271,7 @@ This is the layout-side counterpart to --dump-dom (which prints the pre-layout r
 
 ### `SRQ_SMOOTH`
 
-`function` | [gui/browser_ui.c:17749](../../gui/browser_ui.c#L17749)
+`function` | [gui/browser_ui.c:17789](../../gui/browser_ui.c#L17789)
 
 ```c
 * lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when * the...
@@ -3328,7 +3291,7 @@ This is the layout-side counterpart to --dump-dom (which prints the pre-layout r
 
 ### `started`
 
-`function` | [gui/browser_ui.c:17799](../../gui/browser_ui.c#L17799)
+`function` | [gui/browser_ui.c:17839](../../gui/browser_ui.c#L17839)
 
 ```c
 * fragment navigation they started (the hash set again) supersedes this one. */ static void scrol...
@@ -3348,7 +3311,7 @@ This is the layout-side counterpart to --dump-dom (which prints the pre-layout r
 
 ### `reference`
 
-`function` | [gui/browser_ui.c:17973](../../gui/browser_ui.c#L17973)
+`function` | [gui/browser_ui.c:18013](../../gui/browser_ui.c#L18013)
 
 ```c
 * reference (downgrade, foreign scheme, no resolvable base) navigates nowhere: * hostile content...
@@ -3369,7 +3332,7 @@ This is the layout-side counterpart to --dump-dom (which prints the pre-layout r
 
 ### `load`
 
-`function` | [gui/browser_ui.c:17984](../../gui/browser_ui.c#L17984)
+`function` | [gui/browser_ui.c:18035](../../gui/browser_ui.c#L18035)
 
 ```c
 * without a load (spec/anchor.md);
@@ -3389,7 +3352,7 @@ This is the layout-side counterpart to --dump-dom (which prints the pre-layout r
 
 ### `sf_ws_url_check`
 
-`function` | [gui/browser_ui.c:18115](../../gui/browser_ui.c#L18115)
+`function` | [gui/browser_ui.c:18166](../../gui/browser_ui.c#L18166)
 
 ```c
 && sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 && hb_check_subresource(w->hosts, host, 1) != HB_BLOCK);
@@ -3405,31 +3368,11 @@ This is the layout-side counterpart to --dump-dom (which prints the pre-layout r
 
 ---
 
-<a id="wc_render_caps"></a>
-
-### `wc_render_caps`
-
-`function` | [gui/browser_ui.c:18220](../../gui/browser_ui.c#L18220)
-
-```c
-return wc_render_caps(wc_derive((wc_input)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `wc_input` | `wc_derive(( )` |  |  |
-
-**Returns:** `return`
-
----
-
 <a id="memory"></a>
 
 ### `memory`
 
-`function` | [gui/browser_ui.c:18342](../../gui/browser_ui.c#L18342)
+`function` | [gui/browser_ui.c:18386](../../gui/browser_ui.c#L18386)
 
 ```c
 * memory (the href pointer, not its contents, was all the old code preserved). */ static void dis...
@@ -3451,7 +3394,7 @@ return wc_render_caps(wc_derive((wc_input)
 
 ### `vcl_layout`
 
-`function` | [gui/browser_ui.c:18355](../../gui/browser_ui.c#L18355)
+`function` | [gui/browser_ui.c:18399](../../gui/browser_ui.c#L18399)
 
 ```c
 && vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);
@@ -3481,7 +3424,7 @@ Returns 1 and fills *g, or 0 (and zeroes *g) when the rect is too small or not f
 
 ### `GET`
 
-`function` | [gui/browser_ui.c:18460](../../gui/browser_ui.c#L18460)
+`function` | [gui/browser_ui.c:18504](../../gui/browser_ui.c#L18504)
 
 ```c
 * the network under weaker rules than a GET (Zero Trust). */ static void do_submit_post(browser_w...
@@ -3497,32 +3440,11 @@ Returns 1 and fills *g, or 0 (and zeroes *g) when the rect is too small or not f
 
 ---
 
-<a id="presentation"></a>
-
-### `presentation`
-
-`function` | [gui/browser_ui.c:18829](../../gui/browser_ui.c#L18829)
-
-```c
-* affect presentation (a repaint, which re-runs layout, suffices);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `repaint` | `a` |  |  |
-| `layout` | `which re-runs` |  |  |
-
-**Returns:** `* affect`
-
----
-
 <a id="resizes"></a>
 
 ### `resizes`
 
-`function` | [gui/browser_ui.c:19417](../../gui/browser_ui.c#L19417)
+`function` | [gui/browser_ui.c:19282](../../gui/browser_ui.c#L19282)
 
 ```c
 * when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);
@@ -3542,7 +3464,7 @@ Returns 1 and fills *g, or 0 (and zeroes *g) when the rect is too small or not f
 
 ### `wl_array_for_each`
 
-`function` | [gui/browser_ui.c:19425](../../gui/browser_ui.c#L19425)
+`function` | [gui/browser_ui.c:19290](../../gui/browser_ui.c#L19290)
 
 ```c
 wl_array_for_each(st, states)
@@ -3554,7 +3476,7 @@ wl_array_for_each(st, states)
 
 ### `element`
 
-`function` | [gui/browser_ui.c:19482](../../gui/browser_ui.c#L19482)
+`function` | [gui/browser_ui.c:19347](../../gui/browser_ui.c#L19347)
 
 ```c
 * cursor:pointer element (a JS-driven button/div, not just an <a>) shows the hand * even without...
@@ -3571,11 +3493,31 @@ wl_array_for_each(st, states)
 
 ---
 
+<a id="sees"></a>
+
+### `sees`
+
+`function` | [gui/browser_ui.c:19941](../../gui/browser_ui.c#L19941)
+
+```c
+* what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `included` | `present-trust` |  |  |
+
+**Returns:** `* what the user already`
+
+---
+
 <a id="down"></a>
 
 ### `down`
 
-`function` | [gui/browser_ui.c:20369](../../gui/browser_ui.c#L20369)
+`function` | [gui/browser_ui.c:20228](../../gui/browser_ui.c#L20228)
 
 ```c
 * defined further down (after dispatch_js_event) but called from ptr_enter/leave * /motion too. */ static void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *event_type, int
@@ -3595,7 +3537,7 @@ wl_array_for_each(st, states)
 
 ### `loop`
 
-`function` | [gui/browser_ui.c:21103](../../gui/browser_ui.c#L21103)
+`function` | [gui/browser_ui.c:20952](../../gui/browser_ui.c#L20952)
 
 ```c
 * we return to the event loop (without this, the clipboard offer stays queued * and a paste that follows immediately might miss it). */ wl_display_roundtrip(w->display);
@@ -3616,7 +3558,7 @@ wl_array_for_each(st, states)
 
 ### `ui_run_browser`
 
-`function` | [gui/browser_ui.c:22150](../../gui/browser_ui.c#L22150)
+`function` | [gui/browser_ui.c:22002](../../gui/browser_ui.c#L22002)
 
 ```c
 ui_status ui_run_browser(const char *start_url_arg)
@@ -3638,7 +3580,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `saving`
 
-`function` | [gui/browser_ui.c:22175](../../gui/browser_ui.c#L22175)
+`function` | [gui/browser_ui.c:22027](../../gui/browser_ui.c#L22027)
 
 ```c
 * disables saving (never clobber);
@@ -3658,7 +3600,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `redraws`
 
-`function` | [gui/browser_ui.c:22276](../../gui/browser_ui.c#L22276)
+`function` | [gui/browser_ui.c:22133](../../gui/browser_ui.c#L22133)
 
 ```c
 * so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A 4 KiB buffer overflows when * accumulated messages exceed that, since manual flushes
@@ -3679,7 +3621,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `moves`
 
-`function` | [gui/browser_ui.c:22289](../../gui/browser_ui.c#L22289)
+`function` | [gui/browser_ui.c:22146](../../gui/browser_ui.c#L22146)
 
 ```c
 * client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if (getenv("FREEDOM_NO_WL_GUARD") == NULL) w.wl_guard = wlg_start(w.display);
@@ -3699,7 +3641,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `cost`
 
-`function` | [gui/browser_ui.c:22645](../../gui/browser_ui.c#L22645)
+`function` | [gui/browser_ui.c:22502](../../gui/browser_ui.c#L22502)
 
 ```c
 * measured cost (floor 33 ms = the existing ~30 fps ceiling): * cheap pages paint at...
@@ -3733,7 +3675,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `UI_MARGIN`
 
-`macro` | [gui/browser_ui.c:110](../../gui/browser_ui.c#L110)
+`macro` | [gui/browser_ui.c:114](../../gui/browser_ui.c#L114)
 
 ```c
 #define UI_MARGIN
@@ -3745,7 +3687,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `UI_BTN_LEFT`
 
-`macro` | [gui/browser_ui.c:111](../../gui/browser_ui.c#L111)
+`macro` | [gui/browser_ui.c:115](../../gui/browser_ui.c#L115)
 
 ```c
 #define UI_BTN_LEFT
@@ -3757,7 +3699,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `UI_BTN_MIDDLE`
 
-`macro` | [gui/browser_ui.c:112](../../gui/browser_ui.c#L112)
+`macro` | [gui/browser_ui.c:116](../../gui/browser_ui.c#L116)
 
 ```c
 #define UI_BTN_MIDDLE
@@ -3771,7 +3713,7 @@ BTN_LEFT
 
 ### `UI_LIST_INDENT`
 
-`macro` | [gui/browser_ui.c:116](../../gui/browser_ui.c#L116)
+`macro` | [gui/browser_ui.c:120](../../gui/browser_ui.c#L120)
 
 ```c
 #define UI_LIST_INDENT
@@ -3787,7 +3729,7 @@ A level whose padding the author declared does not count (page_view), its paddin
 
 ### `UI_SCROLLBAR_W`
 
-`macro` | [gui/browser_ui.c:121](../../gui/browser_ui.c#L121)
+`macro` | [gui/browser_ui.c:125](../../gui/browser_ui.c#L125)
 
 ```c
 #define UI_SCROLLBAR_W
@@ -3803,7 +3745,7 @@ The gutter width is always reserved (subtracted from the content width) so the s
 
 ### `UI_SCROLLBAR_MIN`
 
-`macro` | [gui/browser_ui.c:122](../../gui/browser_ui.c#L122)
+`macro` | [gui/browser_ui.c:126](../../gui/browser_ui.c#L126)
 
 ```c
 #define UI_SCROLLBAR_MIN
@@ -3817,7 +3759,7 @@ reserved gutter width on the content's right edge
 
 ### `UI_SCROLLBAR_PAD`
 
-`macro` | [gui/browser_ui.c:123](../../gui/browser_ui.c#L123)
+`macro` | [gui/browser_ui.c:127](../../gui/browser_ui.c#L127)
 
 ```c
 #define UI_SCROLLBAR_PAD
@@ -3831,7 +3773,7 @@ minimum thumb height so it stays grabbable
 
 ### `UI_RESIZE_MARGIN`
 
-`macro` | [gui/browser_ui.c:127](../../gui/browser_ui.c#L127)
+`macro` | [gui/browser_ui.c:131](../../gui/browser_ui.c#L131)
 
 ```c
 #define UI_RESIZE_MARGIN
@@ -3841,97 +3783,17 @@ Border band (px) that starts an interactive window resize when dragged, used onl
 
 ---
 
-<a id="ui_menu_w"></a>
-
-### `UI_MENU_W`
-
-`macro` | [gui/browser_ui.c:132](../../gui/browser_ui.c#L132)
-
-```c
-#define UI_MENU_W
-```
-
-Options menu (gear) panel geometry and the pointer cursor size, gathered with the other chrome constants so no value is hardcoded at a call site.
-
-The panel is wide enough to edit a User-Agent string.
-
----
-
-<a id="ui_menu_pad"></a>
-
-### `UI_MENU_PAD`
-
-`macro` | [gui/browser_ui.c:134](../../gui/browser_ui.c#L134)
-
-```c
-#define UI_MENU_PAD
-```
-
----
-
-<a id="ui_menu_radius"></a>
-
-### `UI_MENU_RADIUS`
-
-`macro` | [gui/browser_ui.c:135](../../gui/browser_ui.c#L135)
-
-```c
-#define UI_MENU_RADIUS
-```
-
----
-
-<a id="ui_check_sz"></a>
-
-### `UI_CHECK_SZ`
-
-`macro` | [gui/browser_ui.c:136](../../gui/browser_ui.c#L136)
-
-```c
-#define UI_CHECK_SZ
-```
-
----
-
-<a id="ui_hamburger_w"></a>
-
-### `UI_HAMBURGER_W`
-
-`macro` | [gui/browser_ui.c:139](../../gui/browser_ui.c#L139)
-
-```c
-#define UI_HAMBURGER_W
-```
-
-height of the editable User-Agent box
-
----
-
-<a id="ui_hamburger_gap"></a>
-
-### `UI_HAMBURGER_GAP`
-
-`macro` | [gui/browser_ui.c:140](../../gui/browser_ui.c#L140)
-
-```c
-#define UI_HAMBURGER_GAP
-```
-
-width of the drawn menu-button icon
-
----
-
 <a id="ui_cursor_size"></a>
 
 ### `UI_CURSOR_SIZE`
 
-`macro` | [gui/browser_ui.c:141](../../gui/browser_ui.c#L141)
+`macro` | [gui/browser_ui.c:134](../../gui/browser_ui.c#L134)
 
 ```c
 #define UI_CURSOR_SIZE
 ```
 
-vertical gap between the three icon bars
+The pointer cursor size (the application menu geometry lives in app_menu.h).
 
 ---
 
@@ -3939,7 +3801,7 @@ vertical gap between the three icon bars
 
 ### `UI_TOAST_PAD`
 
-`macro` | [gui/browser_ui.c:142](../../gui/browser_ui.c#L142)
+`macro` | [gui/browser_ui.c:135](../../gui/browser_ui.c#L135)
 
 ```c
 #define UI_TOAST_PAD
@@ -3953,7 +3815,7 @@ themed cursor size in px (XCURSOR_SIZE default)
 
 ### `OMNI_MAX_SUGG`
 
-`macro` | [gui/browser_ui.c:143](../../gui/browser_ui.c#L143)
+`macro` | [gui/browser_ui.c:136](../../gui/browser_ui.c#L136)
 
 ```c
 #define OMNI_MAX_SUGG
@@ -3967,7 +3829,7 @@ padding inside the toast banner
 
 ### `UI_TWO_PI`
 
-`macro` | [gui/browser_ui.c:145](../../gui/browser_ui.c#L145)
+`macro` | [gui/browser_ui.c:138](../../gui/browser_ui.c#L138)
 
 ```c
 #define UI_TWO_PI
@@ -3981,7 +3843,7 @@ height of one omnibox suggestion row
 
 ### `UI_INPUT_PAD`
 
-`macro` | [gui/browser_ui.c:149](../../gui/browser_ui.c#L149)
+`macro` | [gui/browser_ui.c:142](../../gui/browser_ui.c#L142)
 
 ```c
 #define UI_INPUT_PAD
@@ -3995,7 +3857,7 @@ Form control geometry: inner padding of a text box, the preferred text-box width
 
 ### `UI_CONTROL_FONT`
 
-`macro` | [gui/browser_ui.c:152](../../gui/browser_ui.c#L152)
+`macro` | [gui/browser_ui.c:145](../../gui/browser_ui.c#L145)
 
 ```c
 #define UI_CONTROL_FONT
@@ -4009,7 +3871,7 @@ The form-control font: Firefox's `font: -moz-field` is 13.333px whatever the pag
 
 ### `UI_INPUT_MEASURE_W`
 
-`macro` | [gui/browser_ui.c:158](../../gui/browser_ui.c#L158)
+`macro` | [gui/browser_ui.c:151](../../gui/browser_ui.c#L151)
 
 ```c
 #define UI_INPUT_MEASURE_W
@@ -4025,7 +3887,7 @@ ONE value for both the width a flex item reserves and the width the field paints
 
 ### `UI_INPUT_WIDTH`
 
-`macro` | [gui/browser_ui.c:159](../../gui/browser_ui.c#L159)
+`macro` | [gui/browser_ui.c:152](../../gui/browser_ui.c#L152)
 
 ```c
 #define UI_INPUT_WIDTH
@@ -4037,7 +3899,7 @@ ONE value for both the width a flex item reserves and the width the field paints
 
 ### `UI_BUTTON_HPAD`
 
-`macro` | [gui/browser_ui.c:160](../../gui/browser_ui.c#L160)
+`macro` | [gui/browser_ui.c:153](../../gui/browser_ui.c#L153)
 
 ```c
 #define UI_BUTTON_HPAD
@@ -4049,7 +3911,7 @@ ONE value for both the width a flex item reserves and the width the field paints
 
 ### `UI_FORM_FIELDS_MAX`
 
-`macro` | [gui/browser_ui.c:161](../../gui/browser_ui.c#L161)
+`macro` | [gui/browser_ui.c:154](../../gui/browser_ui.c#L154)
 
 ```c
 #define UI_FORM_FIELDS_MAX
@@ -4063,7 +3925,7 @@ Firefox button: 6px padding + 1px border
 
 ### `UI_UNDERLINE_OFFSET`
 
-`macro` | [gui/browser_ui.c:166](../../gui/browser_ui.c#L166)
+`macro` | [gui/browser_ui.c:159](../../gui/browser_ui.c#L159)
 
 ```c
 #define UI_UNDERLINE_OFFSET
@@ -4079,7 +3941,7 @@ Underline offset is below the baseline; the line-through sits over the x-height 
 
 ### `UI_UNDERLINE_THICK`
 
-`macro` | [gui/browser_ui.c:167](../../gui/browser_ui.c#L167)
+`macro` | [gui/browser_ui.c:160](../../gui/browser_ui.c#L160)
 
 ```c
 #define UI_UNDERLINE_THICK
@@ -4091,7 +3953,7 @@ Underline offset is below the baseline; the line-through sits over the x-height 
 
 ### `UI_STRIKE_OFFSET`
 
-`macro` | [gui/browser_ui.c:168](../../gui/browser_ui.c#L168)
+`macro` | [gui/browser_ui.c:161](../../gui/browser_ui.c#L161)
 
 ```c
 #define UI_STRIKE_OFFSET
@@ -4103,7 +3965,7 @@ Underline offset is below the baseline; the line-through sits over the x-height 
 
 ### `UI_OVERLINE_OFFSET`
 
-`macro` | [gui/browser_ui.c:169](../../gui/browser_ui.c#L169)
+`macro` | [gui/browser_ui.c:162](../../gui/browser_ui.c#L162)
 
 ```c
 #define UI_OVERLINE_OFFSET
@@ -4117,7 +3979,7 @@ above the baseline (≈ through the x-height)
 
 ### `UI_SLICE_MAX`
 
-`macro` | [gui/browser_ui.c:173](../../gui/browser_ui.c#L173)
+`macro` | [gui/browser_ui.c:166](../../gui/browser_ui.c#L166)
 
 ```c
 #define UI_SLICE_MAX
@@ -4133,22 +3995,10 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `AA_QUEUE_MAX`
 
-`macro` | [gui/browser_ui.c:184](../../gui/browser_ui.c#L184)
+`macro` | [gui/browser_ui.c:177](../../gui/browser_ui.c#L177)
 
 ```c
 #define AA_QUEUE_MAX
-```
-
----
-
-<a id="ui_menu_count"></a>
-
-### `UI_MENU_COUNT`
-
-`macro` | [gui/browser_ui.c:235](../../gui/browser_ui.c#L235)
-
-```c
-#define UI_MENU_COUNT
 ```
 
 ---
@@ -4157,7 +4007,7 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `UI_HOT_NONE`
 
-`macro` | [gui/browser_ui.c:242](../../gui/browser_ui.c#L242)
+`macro` | [gui/browser_ui.c:184](../../gui/browser_ui.c#L184)
 
 ```c
 #define UI_HOT_NONE
@@ -4169,7 +4019,7 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `UI_HOT_PART`
 
-`macro` | [gui/browser_ui.c:243](../../gui/browser_ui.c#L243)
+`macro` | [gui/browser_ui.c:185](../../gui/browser_ui.c#L185)
 
 ```c
 #define UI_HOT_PART(h)
@@ -4181,7 +4031,7 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `UI_HOT_TAB`
 
-`macro` | [gui/browser_ui.c:244](../../gui/browser_ui.c#L244)
+`macro` | [gui/browser_ui.c:186](../../gui/browser_ui.c#L186)
 
 ```c
 #define UI_HOT_TAB(h)
@@ -4195,7 +4045,7 @@ Words longer than this are still placed, just measured up to the cap.
 
 ### `UI_IMAGE_MAX_BODY`
 
-`macro` | [gui/browser_ui.c:257](../../gui/browser_ui.c#L257)
+`macro` | [gui/browser_ui.c:199](../../gui/browser_ui.c#L199)
 
 ```c
 #define UI_IMAGE_MAX_BODY
@@ -4211,7 +4061,7 @@ Keeps a hostile server from streaming forever.
 
 ### `UI_MAX_TABS`
 
-`macro` | [gui/browser_ui.c:299](../../gui/browser_ui.c#L299)
+`macro` | [gui/browser_ui.c:241](../../gui/browser_ui.c#L241)
 
 ```c
 #define UI_MAX_TABS
@@ -4227,7 +4077,7 @@ Bounded so the per-tab snapshot array is a fixed, auditable size (no unbounded g
 
 ### `UI_READER_COLUMN_W`
 
-`macro` | [gui/browser_ui.c:771](../../gui/browser_ui.c#L771)
+`macro` | [gui/browser_ui.c:710](../../gui/browser_ui.c#L710)
 
 ```c
 #define UI_READER_COLUMN_W
@@ -4243,7 +4093,7 @@ Comfortable reading-column width (px) used by distraction-free mode: the text is
 
 ### `FONT_STASH_MAX_SHEETS`
 
-`macro` | [gui/browser_ui.c:1961](../../gui/browser_ui.c#L1961)
+`macro` | [gui/browser_ui.c:1900](../../gui/browser_ui.c#L1900)
 
 ```c
 #define FONT_STASH_MAX_SHEETS
@@ -4259,7 +4109,7 @@ Real pages name a handful of stylesheets; beyond the caps the pass still runs on
 
 ### `FONT_STASH_MAX_BYTES`
 
-`macro` | [gui/browser_ui.c:1962](../../gui/browser_ui.c#L1962)
+`macro` | [gui/browser_ui.c:1901](../../gui/browser_ui.c#L1901)
 
 ```c
 #define FONT_STASH_MAX_BYTES
@@ -4273,7 +4123,7 @@ Real pages name a handful of stylesheets; beyond the caps the pass still runs on
 
 ### `JS_NAV_MAX`
 
-`macro` | [gui/browser_ui.c:2713](../../gui/browser_ui.c#L2713)
+`macro` | [gui/browser_ui.c:2652](../../gui/browser_ui.c#L2652)
 
 ```c
 #define JS_NAV_MAX
@@ -4289,7 +4139,7 @@ Reset when a page settles.
 
 ### `HIST_STEP_DEPTH_MAX`
 
-`macro` | [gui/browser_ui.c:2715](../../gui/browser_ui.c#L2715)
+`macro` | [gui/browser_ui.c:2654](../../gui/browser_ui.c#L2654)
 
 ```c
 #define HIST_STEP_DEPTH_MAX
@@ -4303,7 +4153,7 @@ Nested history steps a page can chain (a popstate handler that calls back()).
 
 ### `JS_TICKS_PER_LOAD`
 
-`macro` | [gui/browser_ui.c:2841](../../gui/browser_ui.c#L2841)
+`macro` | [gui/browser_ui.c:2795](../../gui/browser_ui.c#L2795)
 
 ```c
 #define JS_TICKS_PER_LOAD
@@ -4317,7 +4167,7 @@ Cap on OP_TICKs per page load (anti battery-drain; the shared per-page JS budget
 
 ### `RC_TABLE_SOLVED_N`
 
-`macro` | [gui/browser_ui.c:4003](../../gui/browser_ui.c#L4003)
+`macro` | [gui/browser_ui.c:4016](../../gui/browser_ui.c#L4016)
 
 ```c
 #define RC_TABLE_SOLVED_N
@@ -4329,7 +4179,7 @@ Cap on OP_TICKs per page load (anti battery-drain; the shared per-page JS budget
 
 ### `RC_IBOX_MAX`
 
-`macro` | [gui/browser_ui.c:4156](../../gui/browser_ui.c#L4156)
+`macro` | [gui/browser_ui.c:4169](../../gui/browser_ui.c#L4169)
 
 ```c
 #define RC_IBOX_MAX
@@ -4341,7 +4191,7 @@ Cap on OP_TICKs per page load (anti battery-drain; the shared per-page JS budget
 
 ### `RC_BOX_STACK_MAX`
 
-`macro` | [gui/browser_ui.c:4158](../../gui/browser_ui.c#L4158)
+`macro` | [gui/browser_ui.c:4171](../../gui/browser_ui.c#L4171)
 
 ```c
 #define RC_BOX_STACK_MAX
@@ -4353,7 +4203,7 @@ Cap on OP_TICKs per page load (anti battery-drain; the shared per-page JS budget
 
 ### `RC_FLOAT_MAX`
 
-`macro` | [gui/browser_ui.c:4162](../../gui/browser_ui.c#L4162)
+`macro` | [gui/browser_ui.c:4175](../../gui/browser_ui.c#L4175)
 
 ```c
 #define RC_FLOAT_MAX
@@ -4369,7 +4219,7 @@ A ninth float is dropped, so a pathological page overlaps a float instead of los
 
 ### `RC_FLOAT_FIT_MIN`
 
-`macro` | [gui/browser_ui.c:4169](../../gui/browser_ui.c#L4169)
+`macro` | [gui/browser_ui.c:4182](../../gui/browser_ui.c#L4182)
 
 ```c
 #define RC_FLOAT_FIT_MIN
@@ -4387,7 +4237,7 @@ Below it the line is shifted under the float instead (CSS 2.1 9.5). It is a widt
 
 ### `FLEX_MEASURE_W`
 
-`macro` | [gui/browser_ui.c:6265](../../gui/browser_ui.c#L6265)
+`macro` | [gui/browser_ui.c:6278](../../gui/browser_ui.c#L6278)
 
 ```c
 #define FLEX_MEASURE_W
@@ -4401,7 +4251,7 @@ Wrap threshold used when measuring an item's MAX-CONTENT width: wide enough that
 
 ### `FLEX_MIN_MEASURE_W`
 
-`macro` | [gui/browser_ui.c:6270](../../gui/browser_ui.c#L6270)
+`macro` | [gui/browser_ui.c:6283](../../gui/browser_ui.c#L6283)
 
 ```c
 #define FLEX_MIN_MEASURE_W
@@ -4417,7 +4267,7 @@ Like FLEX_MEASURE_W it is a measurement device, not a layout value -- no rendere
 
 ### `BALANCE_MAX_LINES`
 
-`macro` | [gui/browser_ui.c:6493](../../gui/browser_ui.c#L6493)
+`macro` | [gui/browser_ui.c:6506](../../gui/browser_ui.c#L6506)
 
 ```c
 #define BALANCE_MAX_LINES
@@ -4433,7 +4283,7 @@ text-wrap: balance: the narrowest width (to 1px) that keeps the line count the b
 
 ### `RC_ATOM_SCAN`
 
-`macro` | [gui/browser_ui.c:6807](../../gui/browser_ui.c#L6807)
+`macro` | [gui/browser_ui.c:6820](../../gui/browser_ui.c#L6820)
 
 ```c
 #define RC_ATOM_SCAN
@@ -4449,7 +4299,7 @@ It is an atom of that line exactly as when text precedes it (CSS 2.1 9.2.2: inli
 
 ### `RC_COL_FREE_MAX`
 
-`macro` | [gui/browser_ui.c:8366](../../gui/browser_ui.c#L8366)
+`macro` | [gui/browser_ui.c:8379](../../gui/browser_ui.c#L8379)
 
 ```c
 #define RC_COL_FREE_MAX
@@ -4465,7 +4315,7 @@ Every claim inside this box is consumed here, so a grandchild's claim (its own c
 
 ### `RC_MAX_OUT_OF_FLOW`
 
-`macro` | [gui/browser_ui.c:9350](../../gui/browser_ui.c#L9350)
+`macro` | [gui/browser_ui.c:9363](../../gui/browser_ui.c#L9363)
 
 ```c
 #define RC_MAX_OUT_OF_FLOW
@@ -4477,11 +4327,25 @@ The cap mirrors PV's per-page container cap; a hostile page cannot exceed it.
 
 ---
 
+<a id="rc_oof_pending"></a>
+
+### `RC_OOF_PENDING`
+
+`macro` | [gui/browser_ui.c:9423](../../gui/browser_ui.c#L9423)
+
+```c
+#define RC_OOF_PENDING
+```
+
+An out-of-flow box met before its parent box has opened (`li::before{position:absolute}` is the first thing in its <li>): its static position is where the parent's first line starts, known only once the next in-flow run has opened that box.
+
+---
+
 <a id="rc_defer_cols"></a>
 
 ### `RC_DEFER_COLS`
 
-`macro` | [gui/browser_ui.c:9528](../../gui/browser_ui.c#L9528)
+`macro` | [gui/browser_ui.c:9553](../../gui/browser_ui.c#L9553)
 
 ```c
 #define RC_DEFER_COLS
@@ -4506,7 +4370,7 @@ stays empty and every band lays out exactly as before.
 
 ### `RC_DEFER_RANGES`
 
-`macro` | [gui/browser_ui.c:9529](../../gui/browser_ui.c#L9529)
+`macro` | [gui/browser_ui.c:9554](../../gui/browser_ui.c#L9554)
 
 ```c
 #define RC_DEFER_RANGES
@@ -4518,7 +4382,7 @@ stays empty and every band lays out exactly as before.
 
 ### `RC_DEFER_BAND_RUNS`
 
-`macro` | [gui/browser_ui.c:9613](../../gui/browser_ui.c#L9613)
+`macro` | [gui/browser_ui.c:9638](../../gui/browser_ui.c#L9638)
 
 ```c
 #define RC_DEFER_BAND_RUNS
@@ -4534,7 +4398,7 @@ Appends each key's maximal runs to its deferred column and returns the number of
 
 ### `RC_IBOX_ALIGN_SLACK`
 
-`macro` | [gui/browser_ui.c:13124](../../gui/browser_ui.c#L13124)
+`macro` | [gui/browser_ui.c:13164](../../gui/browser_ui.c#L13164)
 
 ```c
 #define RC_IBOX_ALIGN_SLACK
@@ -4548,7 +4412,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `BUI_CONIC_SLICES`
 
-`macro` | [gui/browser_ui.c:13451](../../gui/browser_ui.c#L13451)
+`macro` | [gui/browser_ui.c:13491](../../gui/browser_ui.c#L13491)
 
 ```c
 #define BUI_CONIC_SLICES
@@ -4560,7 +4424,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `ROW_PAINT_ALL`
 
-`macro` | [gui/browser_ui.c:14189](../../gui/browser_ui.c#L14189)
+`macro` | [gui/browser_ui.c:14229](../../gui/browser_ui.c#L14229)
 
 ```c
 #define ROW_PAINT_ALL
@@ -4572,7 +4436,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `ROW_PAINT_BAND`
 
-`macro` | [gui/browser_ui.c:14190](../../gui/browser_ui.c#L14190)
+`macro` | [gui/browser_ui.c:14230](../../gui/browser_ui.c#L14230)
 
 ```c
 #define ROW_PAINT_BAND
@@ -4584,7 +4448,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `ROW_PAINT_CONTENT`
 
-`macro` | [gui/browser_ui.c:14191](../../gui/browser_ui.c#L14191)
+`macro` | [gui/browser_ui.c:14231](../../gui/browser_ui.c#L14231)
 
 ```c
 #define ROW_PAINT_CONTENT
@@ -4596,7 +4460,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `OV_MAX_DEPTH`
 
-`macro` | [gui/browser_ui.c:14413](../../gui/browser_ui.c#L14413)
+`macro` | [gui/browser_ui.c:14453](../../gui/browser_ui.c#L14453)
 
 ```c
 #define OV_MAX_DEPTH
@@ -4610,7 +4474,7 @@ Max overflow:hidden nesting depth (anti-DoS).
 
 ### `H2R`
 
-`macro` | [gui/browser_ui.c:15118](../../gui/browser_ui.c#L15118)
+`macro` | [gui/browser_ui.c:15158](../../gui/browser_ui.c#L15158)
 
 ```c
 #define H2R(p,q,t)
@@ -4622,7 +4486,7 @@ Max overflow:hidden nesting depth (anti-DoS).
 
 ### `UI_LAZY_PER_PASS`
 
-`macro` | [gui/browser_ui.c:16231](../../gui/browser_ui.c#L16231)
+`macro` | [gui/browser_ui.c:16271](../../gui/browser_ui.c#L16271)
 
 ```c
 #define UI_LAZY_PER_PASS
@@ -4636,7 +4500,7 @@ Bounds per layout pass and number of re-layout passes (a loaded image changes th
 
 ### `UI_LAZY_PASSES`
 
-`macro` | [gui/browser_ui.c:16232](../../gui/browser_ui.c#L16232)
+`macro` | [gui/browser_ui.c:16272](../../gui/browser_ui.c#L16272)
 
 ```c
 #define UI_LAZY_PASSES
@@ -4648,7 +4512,7 @@ Bounds per layout pass and number of re-layout passes (a loaded image changes th
 
 ### `PDF_PAGE_W`
 
-`macro` | [gui/browser_ui.c:16663](../../gui/browser_ui.c#L16663)
+`macro` | [gui/browser_ui.c:16703](../../gui/browser_ui.c#L16703)
 
 ```c
 #define PDF_PAGE_W
@@ -4662,7 +4526,7 @@ PDF page geometry: US Letter at 72 dpi (Cairo's PDF user-space unit is 1 point =
 
 ### `PDF_MARGIN`
 
-`macro` | [gui/browser_ui.c:16665](../../gui/browser_ui.c#L16665)
+`macro` | [gui/browser_ui.c:16705](../../gui/browser_ui.c#L16705)
 
 ```c
 #define PDF_MARGIN
@@ -4674,7 +4538,7 @@ PDF page geometry: US Letter at 72 dpi (Cairo's PDF user-space unit is 1 point =
 
 ### `PNG_PAGE_W`
 
-`macro` | [gui/browser_ui.c:16831](../../gui/browser_ui.c#L16831)
+`macro` | [gui/browser_ui.c:16871](../../gui/browser_ui.c#L16871)
 
 ```c
 #define PNG_PAGE_W
@@ -4690,7 +4554,7 @@ The width fixes the wrap column; the height follows the content but is capped so
 
 ### `PNG_MARGIN`
 
-`macro` | [gui/browser_ui.c:16855](../../gui/browser_ui.c#L16855)
+`macro` | [gui/browser_ui.c:16895](../../gui/browser_ui.c#L16895)
 
 ```c
 #define PNG_MARGIN
@@ -4706,7 +4570,7 @@ Headless image padding.
 
 ### `FRAME_BOX_MAX`
 
-`macro` | [gui/browser_ui.c:17061](../../gui/browser_ui.c#L17061)
+`macro` | [gui/browser_ui.c:17101](../../gui/browser_ui.c#L17101)
 
 ```c
 #define FRAME_BOX_MAX
@@ -4718,7 +4582,7 @@ Headless image padding.
 
 ### `FBW_W`
 
-`macro` | [gui/browser_ui.c:19552](../../gui/browser_ui.c#L19552)
+`macro` | [gui/browser_ui.c:19418](../../gui/browser_ui.c#L19418)
 
 ```c
 #define FBW_W
@@ -4730,7 +4594,7 @@ Headless image padding.
 
 ### `FBW_HEADER`
 
-`macro` | [gui/browser_ui.c:19554](../../gui/browser_ui.c#L19554)
+`macro` | [gui/browser_ui.c:19420](../../gui/browser_ui.c#L19420)
 
 ```c
 #define FBW_HEADER
@@ -4742,7 +4606,7 @@ Headless image padding.
 
 ### `FBW_TABBAR`
 
-`macro` | [gui/browser_ui.c:19555](../../gui/browser_ui.c#L19555)
+`macro` | [gui/browser_ui.c:19421](../../gui/browser_ui.c#L19421)
 
 ```c
 #define FBW_TABBAR
@@ -4754,7 +4618,7 @@ Headless image padding.
 
 ### `FBW_TOP`
 
-`macro` | [gui/browser_ui.c:19556](../../gui/browser_ui.c#L19556)
+`macro` | [gui/browser_ui.c:19422](../../gui/browser_ui.c#L19422)
 
 ```c
 #define FBW_TOP
@@ -4766,7 +4630,7 @@ Headless image padding.
 
 ### `FBW_TAB_PAD`
 
-`macro` | [gui/browser_ui.c:19557](../../gui/browser_ui.c#L19557)
+`macro` | [gui/browser_ui.c:19423](../../gui/browser_ui.c#L19423)
 
 ```c
 #define FBW_TAB_PAD
@@ -4780,7 +4644,7 @@ y where the body starts, below the tab bar
 
 ### `FBW_PAD`
 
-`macro` | [gui/browser_ui.c:19558](../../gui/browser_ui.c#L19558)
+`macro` | [gui/browser_ui.c:19424](../../gui/browser_ui.c#L19424)
 
 ```c
 #define FBW_PAD
@@ -4794,7 +4658,7 @@ cells of padding each side of a tab label
 
 ### `FBW_LINE`
 
-`macro` | [gui/browser_ui.c:19559](../../gui/browser_ui.c#L19559)
+`macro` | [gui/browser_ui.c:19425](../../gui/browser_ui.c#L19425)
 
 ```c
 #define FBW_LINE
@@ -4806,7 +4670,7 @@ cells of padding each side of a tab label
 
 ### `FBW_GUTTER`
 
-`macro` | [gui/browser_ui.c:19560](../../gui/browser_ui.c#L19560)
+`macro` | [gui/browser_ui.c:19426](../../gui/browser_ui.c#L19426)
 
 ```c
 #define FBW_GUTTER
@@ -4818,7 +4682,7 @@ cells of padding each side of a tab label
 
 ### `FBW_MIN_SPLIT`
 
-`macro` | [gui/browser_ui.c:19561](../../gui/browser_ui.c#L19561)
+`macro` | [gui/browser_ui.c:19427](../../gui/browser_ui.c#L19427)
 
 ```c
 #define FBW_MIN_SPLIT
@@ -4830,7 +4694,7 @@ cells of padding each side of a tab label
 
 ### `FBW_MAX_SPLIT`
 
-`macro` | [gui/browser_ui.c:19562](../../gui/browser_ui.c#L19562)
+`macro` | [gui/browser_ui.c:19428](../../gui/browser_ui.c#L19428)
 
 ```c
 #define FBW_MAX_SPLIT
@@ -4842,7 +4706,7 @@ cells of padding each side of a tab label
 
 ### `FBW_COPY_BTN_W`
 
-`macro` | [gui/browser_ui.c:19563](../../gui/browser_ui.c#L19563)
+`macro` | [gui/browser_ui.c:19429](../../gui/browser_ui.c#L19429)
 
 ```c
 #define FBW_COPY_BTN_W
@@ -4854,7 +4718,7 @@ cells of padding each side of a tab label
 
 ### `TIMING_QUIET_MS`
 
-`macro` | [gui/browser_ui.c:22070](../../gui/browser_ui.c#L22070)
+`macro` | [gui/browser_ui.c:21922](../../gui/browser_ui.c#L21922)
 
 ```c
 #define TIMING_QUIET_MS
@@ -4870,7 +4734,7 @@ The page must stay idle with no new paint for TIMING_QUIET_MS before it counts; 
 
 ### `GUI_EVAL_DEFAULT_AFTER_MS`
 
-`macro` | [gui/browser_ui.c:22095](../../gui/browser_ui.c#L22095)
+`macro` | [gui/browser_ui.c:21947](../../gui/browser_ui.c#L21947)
 
 ```c
 #define GUI_EVAL_DEFAULT_AFTER_MS

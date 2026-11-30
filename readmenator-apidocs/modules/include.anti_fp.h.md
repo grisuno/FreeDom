@@ -71,7 +71,7 @@ const char *fp_accept_language(void);
 
 **Returns:** `char *`
 
-*Called by:* [`idn_primary_language`](src.identity.c.md#idn_primary_language), [`idn_render_page`](src.identity.c.md#idn_render_page)
+*Called by:* [`idn_primary_language`](src.identity.c.md#idn_primary_language)
 
 ---
 

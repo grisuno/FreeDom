@@ -27,7 +27,7 @@ flowchart LR
 
 ### `place`
 
-`function` | [src/render_doc.c:241](../../src/render_doc.c#L241)
+`function` | [src/render_doc.c:243](../../src/render_doc.c#L243)
 
 ```c
 * judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never resolved, never touches the network either way);
@@ -48,7 +48,7 @@ flowchart LR
 
 ### `too`
 
-`function` | [src/render_doc.c:282](../../src/render_doc.c#L282)
+`function` | [src/render_doc.c:284](../../src/render_doc.c#L284)
 
 ```c
 * that would not fit is cleared too (never truncated-and-fetched). */ static void gate_box_image_...
@@ -68,7 +68,7 @@ flowchart LR
 
 ### `rd_build`
 
-`function` | [src/render_doc.c:294](../../src/render_doc.c#L294)
+`function` | [src/render_doc.c:296](../../src/render_doc.c#L296)
 
 ```c
 rd_status rd_build(const pv_view *view, rdp_caps caps, const char *top_level_url, rd_doc **out)
@@ -93,7 +93,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps, const char *top_level_url
 
 ### `unset`
 
-`function` | [src/render_doc.c:711](../../src/render_doc.c#L711)
+`function` | [src/render_doc.c:713](../../src/render_doc.c#L713)
 
 ```c
 * background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not content * with alt text, matching real-browser behaviour. */ gate_box_image_url(caps,
@@ -115,7 +115,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps, const char *top_level_url
 
 ### `rd_free`
 
-`function` | [src/render_doc.c:749](../../src/render_doc.c#L749)
+`function` | [src/render_doc.c:751](../../src/render_doc.c#L751)
 
 ```c
 void rd_free(rd_doc *d)
@@ -139,7 +139,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `rd_count`
 
-`function` | [src/render_doc.c:766](../../src/render_doc.c#L766)
+`function` | [src/render_doc.c:768](../../src/render_doc.c#L768)
 
 ```c
 size_t rd_count(const rd_doc *d)
@@ -165,7 +165,7 @@ NULL-safe.
 
 ### `rd_at`
 
-`function` `const` | [src/render_doc.c:770](../../src/render_doc.c#L770)
+`function` `const` | [src/render_doc.c:772](../../src/render_doc.c#L772)
 
 ```c
 const rd_block *rd_at(const rd_doc *d, size_t i)
@@ -186,7 +186,7 @@ const rd_block *rd_at(const rd_doc *d, size_t i)
 
 ### `rd_box_count`
 
-`function` | [src/render_doc.c:775](../../src/render_doc.c#L775)
+`function` | [src/render_doc.c:777](../../src/render_doc.c#L777)
 
 ```c
 size_t rd_box_count(const rd_doc *d)
@@ -210,7 +210,7 @@ Box tree accessors (Step D). rd_box_count is the number of box definitions (0 wh
 
 ### `rd_box_at`
 
-`function` `const` | [src/render_doc.c:779](../../src/render_doc.c#L779)
+`function` `const` | [src/render_doc.c:781](../../src/render_doc.c#L781)
 
 ```c
 const pv_box_def *rd_box_at(const rd_doc *d, size_t i)
@@ -231,7 +231,7 @@ const pv_box_def *rd_box_at(const rd_doc *d, size_t i)
 
 ### `rd_cont_count`
 
-`function` | [src/render_doc.c:784](../../src/render_doc.c#L784)
+`function` | [src/render_doc.c:786](../../src/render_doc.c#L786)
 
 ```c
 size_t rd_cont_count(const rd_doc *d)
@@ -255,7 +255,7 @@ Container table accessors. rd_cont_count is the number of containers; rd_cont_at
 
 ### `rd_cont_at`
 
-`function` `const` | [src/render_doc.c:788](../../src/render_doc.c#L788)
+`function` `const` | [src/render_doc.c:790](../../src/render_doc.c#L790)
 
 ```c
 const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)
@@ -276,7 +276,7 @@ const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)
 
 ### `rd_kind_name`
 
-`function` `const` | [src/render_doc.c:793](../../src/render_doc.c#L793)
+`function` `const` | [src/render_doc.c:795](../../src/render_doc.c#L795)
 
 ```c
 const char *rd_kind_name(rd_kind k)
@@ -302,7 +302,7 @@ Never NULL; an unknown enum value yields "block".
 
 ### `rd_block_heading_level`
 
-`function` | [src/render_doc.c:807](../../src/render_doc.c#L807)
+`function` | [src/render_doc.c:809](../../src/render_doc.c#L809)
 
 ```c
 int rd_block_heading_level(const rd_block *b)
@@ -328,7 +328,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `rd_block_tag`
 
-`function` `const` | [src/render_doc.c:818](../../src/render_doc.c#L818)
+`function` `const` | [src/render_doc.c:820](../../src/render_doc.c#L820)
 
 ```c
 const char *rd_block_tag(const rd_block *b)
@@ -354,7 +354,7 @@ RD_HEADING -> "h1".."h6" (heading_level clamped to 1..6), RD_PARAGRAPH -> "p", R
 
 ### `rd_input_label`
 
-`function` `const` | [src/render_doc.c:849](../../src/render_doc.c#L849)
+`function` `const` | [src/render_doc.c:851](../../src/render_doc.c#L851)
 
 ```c
 const char *rd_input_label(int input_type)
@@ -380,7 +380,7 @@ Stable, short English name of a form control type (a pv_input_type value), e.g.
 
 ### `rd_input_invisible`
 
-`function` | [src/render_doc.c:869](../../src/render_doc.c#L869)
+`function` | [src/render_doc.c:871](../../src/render_doc.c#L871)
 
 ```c
 int rd_input_invisible(int input_type)
@@ -406,7 +406,7 @@ Its data still takes part in form submission.
 
 ### `rd_image_label`
 
-`function` `const` | [src/render_doc.c:873](../../src/render_doc.c#L873)
+`function` `const` | [src/render_doc.c:875](../../src/render_doc.c#L875)
 
 ```c
 const char *rd_image_label(rdp_img_decision d)
@@ -426,7 +426,7 @@ const char *rd_image_label(rdp_img_decision d)
 
 ### `rd_image_fail_label`
 
-`function` `const` | [src/render_doc.c:884](../../src/render_doc.c#L884)
+`function` `const` | [src/render_doc.c:886](../../src/render_doc.c#L886)
 
 ```c
 const char *rd_image_fail_label(img_fail_reason reason)

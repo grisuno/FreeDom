@@ -1,4 +1,4 @@
-# Subsystem: tests (page 4 of 9)
+# Subsystem: tests (page 4 of 10)
 Previous: [KB_tests_p3.md](KB_tests_p3.md)
 
 ## tests/test_fb_panes.c

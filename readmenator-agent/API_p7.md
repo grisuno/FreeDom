@@ -1,5 +1,99 @@
-# API (page 7 of 14)
+# API (page 7 of 15)
 Previous: [API_p6.md](API_p6.md)
+
+## src/browser.c
+Depends on: `include/about_page.h`, `include/browser.h`, `include/util.h`
+- `free_page` (function) `src/browser.c:17` `static void free_page(browser_state *bs)`
+- `clear_status` (function) `src/browser.c:27` `static void clear_status(browser_state *bs)` -- #include <stdlib.h> #include <math.h> #include <string.h> static void free_page(browser_state *bs) { if (bs == NULL)...
+- `free_history` (function) `src/browser.c:32` `static void free_history(browser_state *bs)`
+- `free_stash` (function) `src/browser.c:48` `static void free_stash(browser_state *bs)`
+- `free_pending` (function) `src/browser.c:60` `static void free_pending(browser_state *bs)` -- enum { PENDING_NONE = 0, PENDING_NEW = 1, PENDING_MOVE = 2 }; static void free_stash(browser_state *bs) { for...
+- `begin_pending` (function) `src/browser.c:73` `static void begin_pending(browser_state *bs, int kind)` -- Opens a pending navigation of kind: the committed position and page are saved * (the page moves, it is not copied)...
+- `free_exceptions` (function) `src/browser.c:84` `static void free_exceptions(browser_state *bs)`
+- `is_https_url` (function) `src/browser.c:93` `static int is_https_url(const char *s)`
+- `is_local_path` (function) `src/browser.c:97` `static int is_local_path(const char *s)`
+- `url_is_allowed` (function) `src/browser.c:102` `static int url_is_allowed(const char *url)`
+- `xstrdup` (function) `src/browser.c:116` `static char *xstrdup(const char *s)`
+- `cp1252_to_ucs` (function) `src/browser.c:130` `static unsigned int cp1252_to_ucs(unsigned char c)` -- Unicode scalar for a Windows-1252 byte (only meaningful for c >= 0x80).
+- `utf8_encode` (function) `src/browser.c:144` `static size_t utf8_encode(unsigned int cp, char *out)` -- Encodes a BMP scalar (<= 0xFFFF) as UTF-8 into out (up to 3 bytes); returns the * byte count written.
+- `browser_init` (function) `src/browser.c:198` `browser_status browser_init(browser_state *bs)`
+- `browser_free` (function) `src/browser.c:209` `void browser_free(browser_state *bs)`
+- `browser_set_url_bar` (function) `src/browser.c:221` `browser_status browser_set_url_bar(browser_state *bs, const char *url)`
+- `browser_commit_url_bar` (function) `src/browser.c:233` `browser_status browser_commit_url_bar(browser_state *bs)`
+- `browser_navigate` (function) `src/browser.c:289` `browser_status browser_navigate(browser_state *bs, const char *url)`
+- `browser_push_state` (function) `src/browser.c:321` `browser_status browser_push_state(browser_state *bs, const char *url)`
+- `browser_replace_state` (function) `src/browser.c:329` `browser_status browser_replace_state(browser_state *bs, const char *url)`
+- `browser_set_entry_scroll` (function) `src/browser.c:342` `void browser_set_entry_scroll(browser_state *bs, double scroll)`
+- `browser_entry_scroll` (function) `src/browser.c:347` `double browser_entry_scroll(const browser_state *bs)`
+- `browser_entry_doc` (function) `src/browser.c:352` `int browser_entry_doc(const browser_state *bs, size_t pos)`
+- `browser_doc_index` (function) `src/browser.c:357` `int browser_doc_index(const browser_state *bs)`
+- `browser_back` (function) `src/browser.c:365` `browser_status browser_back(browser_state *bs)`
+- `browser_forward` (function) `src/browser.c:378` `browser_status browser_forward(browser_state *bs)`
+- `browser_can_back` (function) `src/browser.c:391` `int browser_can_back(const browser_state *bs)`
+- `browser_can_forward` (function) `src/browser.c:395` `int browser_can_forward(const browser_state *bs)`
+- `browser_current_url` (function) `src/browser.c:399` `const char *browser_current_url(const browser_state *bs)`
+- `browser_url_bar_selection` (function) `src/browser.c:404` `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
+- `browser_url_bar_delete_selection` (function) `src/browser.c:415` `int browser_url_bar_delete_selection(browser_state *bs)`
+- `browser_url_bar_insert` (function) `src/browser.c:425` `browser_status browser_url_bar_insert(browser_state *bs, char c)`
+- `browser_url_bar_backspace` (function) `src/browser.c:440` `browser_status browser_url_bar_backspace(browser_state *bs)`
+- `browser_url_bar_delete` (function) `src/browser.c:454` `browser_status browser_url_bar_delete(browser_state *bs)`
+- `browser_url_bar_move_cursor` (function) `src/browser.c:465` `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
+- `browser_url_bar_extend_cursor` (function) `src/browser.c:475` `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
+- `browser_url_bar_set_cursor` (function) `src/browser.c:484` `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
+- `browser_url_bar_select_all` (function) `src/browser.c:492` `browser_status browser_url_bar_select_all(browser_state *bs)`
+- `browser_url_bar_clear` (function) `src/browser.c:499` `browser_status browser_url_bar_clear(browser_state *bs)`
+- `browser_set_page` (function) `src/browser.c:508` `browser_status browser_set_page(browser_state *bs, const char *title,
+                           ...`
+- `browser_set_status` (function) `src/browser.c:530` `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
+- `browser_status_text` (function) `src/browser.c:544` `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
+- `host_equal` (function) `src/browser.c:552` `static int host_equal(const char *a, const char *b)`
+- `browser_is_exception` (function) `src/browser.c:563` `int browser_is_exception(const browser_state *bs, const char *host)`
+- `browser_add_exception` (function) `src/browser.c:571` `browser_status browser_add_exception(browser_state *bs, const char *host)`
+- `browser_closed_push` (function) `src/browser.c:589` `browser_status browser_closed_push(browser_closed *c, const char *url)`
+- `browser_closed_pop` (function) `src/browser.c:604` `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
+- `browser_commit_pending` (function) `src/browser.c:616` `void browser_commit_pending(browser_state *bs)`
+- `browser_abort_pending` (function) `src/browser.c:621` `int browser_abort_pending(browser_state *bs)`
+- `browser_has_pending` (function) `src/browser.c:651` `int browser_has_pending(const browser_state *bs)`
+
+## src/cached_fetch.c
+Depends on: `include/cached_fetch.h`
+- `trace` (function) `src/cached_fetch.c:18` `static void trace(const char *what, const char *url)` -- fetcher, and so the same policy, as an uncached request.  #define _POSIX_C_SOURCE 200809L #include "cached_fetch.h"...
+- `cf_set_store` (function) `src/cached_fetch.c:22` `void cf_set_store(hc_store *store)`
+- `cf_store` (function) `src/cached_fetch.c:23` `hc_store *cf_store(void)`
+- `cacheable_request` (function) `src/cached_fetch.c:26` `static int cacheable_request(const sf_config *cfg, const char *url)` -- #include <stdlib.h> #include <string.h> static hc_store *g_store; /* FREEDOM_TRACE_FETCH=1: one line per cache...
+- `copy_val` (function) `src/cached_fetch.c:33` `static void copy_val(char *dst, size_t cap, const char *src)`
+- `meta_from_response` (function) `src/cached_fetch.c:40` `static void meta_from_response(hc_meta *m, const sf_response *r, const char *url, time_t now)`
+- `response_from_cache` (function) `src/cached_fetch.c:53` `static int response_from_cache(sf_response *out, const hc_meta *m, uint8_t *body, size_t len)` -- static void meta_from_response(hc_meta *m, const sf_response *r, const char *url, time_t now) { memset(m, 0, sizeof...
+- `remember` (function) `src/cached_fetch.c:77` `static void remember(hc_store *store, const char *partition, const char *url,
+                   ...`
+- `cf_get_with` (function) `src/cached_fetch.c:85` `sf_status cf_get_with(hc_store *store, cf_fetch_fn fetch, const char *partition, const char *url,...`
+- `cf_get` (function) `src/cached_fetch.c:133` `sf_status cf_get(const char *partition, const char *url, sf_config *cfg, sf_response *out,
+      ...`
+- `redirect_load` (function) `src/cached_fetch.c:140` `static int redirect_load(void *ctx, const char *from, time_t now, char *out, size_t cap)` -- } trace("miss", url); sf_status st = fetch(url, cfg, out, downgraded, allowlisted); if (st == SF_OK) remember(store...
+- `redirect_save` (function) `src/cached_fetch.c:144` `static void redirect_save(void *ctx, const char *from, const char *to, time_t now)`
+- `cf_attach_redirect_memory` (function) `src/cached_fetch.c:148` `void cf_attach_redirect_memory(hc_store *store)`
+
+## src/chrome_layout.c
+Depends on: `include/chrome_layout.h`
+- `rect` (function) `src/chrome_layout.c:17` `static chl_rect rect(double x, double y, double w, double h)`
+- `chl_rect_has` (function) `src/chrome_layout.c:26` `int chl_rect_has(chl_rect r, double x, double y)`
+- `chl_compute` (function) `src/chrome_layout.c:30` `chl_status chl_compute(double width, int csd, int tab_count, int active, chl_layout *out)`
+- `chl_tab_rect` (function) `src/chrome_layout.c:115` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r)`
+- `chl_tab_close_rect` (function) `src/chrome_layout.c:125` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r)`
+- `chl_hit` (function) `src/chrome_layout.c:135` `chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)`
+- `chl_tab_drop_index` (function) `src/chrome_layout.c:169` `int chl_tab_drop_index(const chl_layout *l, double x)`
+- `chl_move_index` (function) `src/chrome_layout.c:179` `int chl_move_index(int i, int from, int to)`
+- `chl_tab_for_digit` (function) `src/chrome_layout.c:186` `int chl_tab_for_digit(int digit, int tab_count)`
+- `lower` (function) `src/chrome_layout.c:194` `static int lower(int c)`
+- `has_prefix_ci` (function) `src/chrome_layout.c:197` `static int has_prefix_ci(const char *s, const char *prefix)` -- return i; } int chl_tab_for_digit(int digit, int tab_count) { if (tab_count < 1 || digit < 1 || digit > 9) return...
+- `host_ends_with` (function) `src/chrome_layout.c:204` `static int host_ends_with(const char *h, size_t n, const char *suffix)` -- } /* --- identity badge --- static int lower(int c) { return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c; } /* 1 if...
+- `url_host` (function) `src/chrome_layout.c:214` `static size_t url_host(const char *rest, const char **out)` -- Host of an authority-bearing URL after "scheme://": userinfo, port and one trailing * dot removed.
+- `chl_identity_of` (function) `src/chrome_layout.c:232` `chl_identity chl_identity_of(const char *url, int transport_known, int downgrade,
+               ...`
+- `chl_identity_label` (function) `src/chrome_layout.c:256` `const char *chl_identity_label(chl_identity id)`
+- `chl_findbar_compute` (function) `src/chrome_layout.c:273` `chl_status chl_findbar_compute(double width, double height, chl_findbar *out)` -- Find bar: the field at the left, prev/next right after it, the match count, and the * close button at the right edge.
+- `chl_findbar_hit` (function) `src/chrome_layout.c:309` `chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)`
+- `chl_tab_fallback_title` (function) `src/chrome_layout.c:321` `void chl_tab_fallback_title(const char *url, char *out, size_t cap)`
 
 ## src/compositor.c
 Depends on: `include/compositor.h`, `include/css.h`
@@ -381,105 +475,6 @@ Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `includ
  * inset, flex-b...`
 - `cb_expand_box2` (function) `src/css_box.c:1459` `int cb_expand_box2(const char *val, int slot_start, int slot_end,
                        int allo...` -- Expands a two-slot logical shorthand (margin-inline / padding-block / inset-inline: one value sets both sides, two...
-
-## src/css_chain.c
-Depends on: `include/css_chain.h`, `include/css_select.h`
-- `cls_space` (function) `src/css_chain.c:42` `static int cls_space(char c)`
-- `release_nodes` (function) `src/css_chain.c:90` `static void release_nodes(cch_node *nodes, int n)` -- memcpy(buf, v, n); buf[n] = '\0'; size_t nc = 0; for (size_t i = 0; i < n && nc < cap_tok; ) { while (i < n &&...
-- `fill_css_node` (function) `src/css_chain.c:99` `static void fill_css_node(lxb_dom_element_t *e, cch_node *node)` -- Fills *node with element e's tag/id/class tokens (no style=, no parent link yet). * Over-long tokens are simply...
-- `sibling_position` (function) `src/css_chain.c:183` `static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Computes the 1-based index of n among its ELEMENT siblings and the total element-sibling count (both walks bounded...
-- `sibling_type_position` (function) `src/css_chain.c:201` `static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Like sibling_position but only counts siblings with the SAME local name as n. * R2: for :nth-of-type() /...
-- `count_children` (function) `src/css_chain.c:229` `static int count_children(lxb_dom_node_t *n)` -- Counts ALL child nodes (elements, text, comments) of the DOM element n. * R2: for :empty matching.
-- `inputs` (function) `src/css_chain.c:243` `* identical inputs (single source of truth). */
-static const css_element *build_chain(lxb_dom_ele...`
-- `cch_element_style_vars` (function) `src/css_chain.c:312` `css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
-                 ...`
-- `cch_path_new` (function) `src/css_chain.c:355` `cch_path *cch_path_new(void)`
-- `path_truncate` (function) `src/css_chain.c:359` `static void path_truncate(cch_path *pa, int keep)`
-- `cch_path_free` (function) `src/css_chain.c:367` `void cch_path_free(cch_path *pa)`
-- `cch_element_style_path` (function) `src/css_chain.c:374` `css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
-   ...`
-- `cch_pseudo_style` (function) `src/css_chain.c:444` `css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
-            ...`
-- `cch_element_style` (function) `src/css_chain.c:463` `css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)`
-- `cch_element_matches` (function) `src/css_chain.c:467` `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)`
-- `cch_element_matches_any` (function) `src/css_chain.c:481` `int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)`
-- `cch_set_target` (function) `src/css_chain.c:494` `int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)`
-
-## src/css_color.c
-Depends on: `include/css_color.h`
-- `ascii_lower` (function) `src/css_color.c:119` `static int ascii_lower(int c)`
-- `hex_val` (function) `src/css_color.c:123` `static int hex_val(int c)`
-- `normalize` (function) `src/css_color.c:132` `static int normalize(const char *token, char *out)` -- Trims surrounding ASCII spaces and lowercases into out (CC_TOKEN_MAX bytes). * Returns 0, or -1 if the trimmed token...
-- `parse_hex` (function) `src/css_color.c:146` `static int parse_hex(const char *s, cc_rgb *out)` -- static int normalize(const char *token, char *out) { size_t start = 0; while (token[start] == ' ' || token[start] ==...
-- `cc_cws` (function) `src/css_color.c:226` `static void cc_cws(cc_cp *c)`
-- `cc_cfactor` (function) `src/css_color.c:229` `static int cc_cfactor(cc_cp *c, cc_cv *out, int depth)`
-- `cc_cterm` (function) `src/css_color.c:250` `static int cc_cterm(cc_cp *c, cc_cv *out, int depth)`
-- `cc_cexpr` (function) `src/css_color.c:269` `static int cc_cexpr(cc_cp *c, cc_cv *out, int depth)`
-- `cc_fold_calc` (function) `src/css_color.c:285` `static int cc_fold_calc(const char **b, const char **e, char *buf, size_t cap)` -- When [*b, *e) is exactly one calc(...), folds it into buf (cap bytes) and repoints the span there.
-- `cc_round` (function) `src/css_color.c:305` `static long cc_round(double v)` -- cc_cv r; if (cc_cfactor(&c, &r, 0) != 0) return -1; cc_cws(&c); if (c.p != y || r.v != r.v) return -1; if (r.v >...
-- `parse_component` (function) `src/css_color.c:310` `static int parse_component(const char *b, const char *e, int is_alpha, int *out)` -- Parses one rgb() component in [b, e).
-- `parse_hsl_comp` (function) `src/css_color.c:343` `static int parse_hsl_comp(const char *b, const char *e, int is_hue, int *out)` -- Parses one hsl() component: H is integer 0..360, S/L are 0%..100%. * Returns 0 / -1.
-- `span` (function) `src/css_color.c:431` `* span (when a slash is present) into ab/ae, and returns the component count,
- * or -1. Bounded: ...`
-- `parse_func` (function) `src/css_color.c:508` `static int parse_func(const char *s, cc_rgb *out)` -- Parses the functional rgb()/rgba()/hsl()/hsla() form (lowercased token).
-- `lab_comp` (function) `src/css_color.c:581` `static int lab_comp(const char *b, const char *e, double pct_ref, int is_hue, double *out)` -- One component: a <number>, a <percentage> (scaled so 100% == pct_ref), `none` * (0), or -- when is_hue -- an <angle>...
-- `srgb_encode` (function) `src/css_color.c:609` `static unsigned char srgb_encode(double lin)`
-- `oklab_to_rgb` (function) `src/css_color.c:616` `static void oklab_to_rgb(double L, double a, double b, cc_rgb *out)`
-- `lab_to_rgb` (function) `src/css_color.c:627` `static void lab_to_rgb(double L, double a, double b, cc_rgb *out)` -- return (unsigned char)cc_round(v * 255.0); } static void oklab_to_rgb(double L, double a, double b, cc_rgb *out) {...
-- `parse_lab_family` (function) `src/css_color.c:643` `static int parse_lab_family(const char *s, cc_rgb *out)` -- double fy = (L + 16.0) / 116.0, fx = a / 500.0 + fy, fz = fy - b / 200.0; double xr = (fx * fx * fx > e) ? fx * fx *...
-- `named_cmp` (function) `src/css_color.c:681` `static int named_cmp(const void *key, const void *element)`
-- `parse_named` (function) `src/css_color.c:715` `static int parse_named(const char *s, cc_rgb *out)`
-- `cc_parse` (function) `src/css_color.c:728` `cc_status cc_parse(const char *token, cc_rgb *out)`
-- `strncmp` (function) `src/css_color.c:743` `strncmp(buf, "oklab(", 6) == 0 || strncmp(buf, "oklch(", 6) == 0)`
-- `cc_pack` (function) `src/css_color.c:768` `int cc_pack(cc_rgb c)`
-- `cc_unpack` (function) `src/css_color.c:772` `cc_rgb cc_unpack(int packed)`
-
-## src/css_computed.c
-Depends on: `include/css_computed.h`
-- `put` (function) `src/css_computed.c:9` `static size_t put(char *out, size_t cap, const char *s)`
-- `putf` (function) `src/css_computed.c:17` `static size_t putf(char *out, size_t cap, const char *fmt, ...)`
-- `put_rgb` (function) `src/css_computed.c:26` `static size_t put_rgb(char *out, size_t cap, int rgb, int alpha_pct)`
-- `put_len` (function) `src/css_computed.c:37` `static size_t put_len(char *out, size_t cap, int v, const char *unset_text)`
-- `put_enum` (function) `src/css_computed.c:42` `static size_t put_enum(char *out, size_t cap, int v, const char *const *names, size_t n,
-        ...`
-- `ua_display` (function) `src/css_computed.c:49` `static const char *ua_display(const char *tag)` -- The HTML Rendering UA sheet's `display` for a tag when the cascade declared none * (the engine keeps block-ness of...
-- `f_display` (function) `src/css_computed.c:77` `static size_t f_display(const ccm_input *in, char *out, size_t cap)`
-- `f_position` (function) `src/css_computed.c:98` `static size_t f_position(const ccm_input *in, char *out, size_t cap)`
-- `f_visibility` (function) `src/css_computed.c:103` `static size_t f_visibility(const ccm_input *in, char *out, size_t cap)`
-- `f_float` (function) `src/css_computed.c:108` `static size_t f_float(const ccm_input *in, char *out, size_t cap)`
-- `f_clear` (function) `src/css_computed.c:113` `static size_t f_clear(const ccm_input *in, char *out, size_t cap)`
-- `f_overflow_x` (function) `src/css_computed.c:118` `static size_t f_overflow_x(const ccm_input *in, char *out, size_t cap)`
-- `f_overflow_y` (function) `src/css_computed.c:123` `static size_t f_overflow_y(const ccm_input *in, char *out, size_t cap)`
-- `f_text_align` (function) `src/css_computed.c:128` `static size_t f_text_align(const ccm_input *in, char *out, size_t cap)`
-- `f_box_sizing` (function) `src/css_computed.c:133` `static size_t f_box_sizing(const ccm_input *in, char *out, size_t cap)`
-- `f_flex_direction` (function) `src/css_computed.c:138` `static size_t f_flex_direction(const ccm_input *in, char *out, size_t cap)`
-- `f_flex_wrap` (function) `src/css_computed.c:143` `static size_t f_flex_wrap(const ccm_input *in, char *out, size_t cap)`
-- `f_justify` (function) `src/css_computed.c:148` `static size_t f_justify(const ccm_input *in, char *out, size_t cap)`
-- `f_align_items` (function) `src/css_computed.c:154` `static size_t f_align_items(const ccm_input *in, char *out, size_t cap)`
-- `f_cursor` (function) `src/css_computed.c:160` `static size_t f_cursor(const ccm_input *in, char *out, size_t cap)`
-- `f_white_space` (function) `src/css_computed.c:166` `static size_t f_white_space(const ccm_input *in, char *out, size_t cap)`
-- `f_text_transform` (function) `src/css_computed.c:171` `static size_t f_text_transform(const ccm_input *in, char *out, size_t cap)`
-- `f_font_style` (function) `src/css_computed.c:176` `static size_t f_font_style(const ccm_input *in, char *out, size_t cap)`
-- `f_font_weight` (function) `src/css_computed.c:180` `static size_t f_font_weight(const ccm_input *in, char *out, size_t cap)`
-- `f_font_size` (function) `src/css_computed.c:184` `static size_t f_font_size(const ccm_input *in, char *out, size_t cap)`
-- `f_line_height` (function) `src/css_computed.c:190` `static size_t f_line_height(const ccm_input *in, char *out, size_t cap)`
-- `f_color` (function) `src/css_computed.c:196` `static size_t f_color(const ccm_input *in, char *out, size_t cap)`
-- `f_background_color` (function) `src/css_computed.c:201` `static size_t f_background_color(const ccm_input *in, char *out, size_t cap)`
-- `f_opacity` (function) `src/css_computed.c:207` `static size_t f_opacity(const ccm_input *in, char *out, size_t cap)`
-- `f_z_index` (function) `src/css_computed.c:215` `static size_t f_z_index(const ccm_input *in, char *out, size_t cap)`
-- `f_border_style` (function) `src/css_computed.c:220` `static size_t f_border_style(int v, char *out, size_t cap)`
-- `NAME` (function) `src/css_computed.c:227` `static size_t NAME(const ccm_input *in, char *out, size_t cap)` -- define LEN_FIELD(NAME, FIELD, UNSET) \
-- `f_gap` (function) `src/css_computed.c:247` `static size_t f_gap(const ccm_input *in, char *out, size_t cap)`
-- `f_border_top_style` (function) `src/css_computed.c:259` `static size_t f_border_top_style(const ccm_input *in, char *out, size_t cap)`
-- `f_border_right_style` (function) `src/css_computed.c:262` `static size_t f_border_right_style(const ccm_input *in, char *out, size_t cap)`
-- `f_border_bottom_style` (function) `src/css_computed.c:265` `static size_t f_border_bottom_style(const ccm_input *in, char *out, size_t cap)`
-- `f_border_left_style` (function) `src/css_computed.c:268` `static size_t f_border_left_style(const ccm_input *in, char *out, size_t cap)`
-- `f_flex_grow` (function) `src/css_computed.c:272` `static size_t f_flex_grow(const ccm_input *in, char *out, size_t cap)`
-- `f_flex_shrink` (function) `src/css_computed.c:275` `static size_t f_flex_shrink(const ccm_input *in, char *out, size_t cap)`
-- `ccm_get` (function) `src/css_computed.c:313` `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)`
-- `ccm_property_count` (function) `src/css_computed.c:326` `size_t ccm_property_count(void)`
-- `ccm_property_name` (function) `src/css_computed.c:328` `const char *ccm_property_name(size_t i)`
 
 
 Next: [API_p8.md](API_p8.md)

@@ -3,6 +3,78 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `interp_print_color_adjust` | function | `src/css.c:910` | `static int interp_print_color_adjust(const char *v)` |
+| `interp_resize` | function | `src/css.c:1031` | `static int interp_resize(const char *v)` |
+| `interp_scroll_behavior` | function | `src/css.c:1039` | `static int interp_scroll_behavior(const char *v)` |
+| `interp_style` | function | `src/css.c:349` | `static int interp_style(const char *v)` |
+| `interp_table_layout` | function | `src/css.c:565` | `static int interp_table_layout(const char *v)` |
+| `interp_tabsize` | function | `src/css.c:381` | `static int interp_tabsize(const char *v)` |
+| `interp_text_overflow` | function | `src/css.c:495` | `static int interp_text_overflow(const char *v)` |
+| `interp_text_rendering` | function | `src/css.c:1010` | `static int interp_text_rendering(const char *v)` |
+| `interp_textdeco` | function | `src/css.c:353` | `static int interp_textdeco(const char *v)` |
+| `interp_textdeco_style` | function | `src/css.c:382` | `static int interp_textdeco_style(const char *v)` |
+| `interp_textdeco_thickness` | function | `src/css.c:383` | `static int interp_textdeco_thickness(const char *v)` |
+| `interp_texttransform` | function | `src/css.c:376` | `static int interp_texttransform(const char *v)` |
+| `interp_time_ms` | function | `src/css.c:1126` | `static int interp_time_ms(const char *v)` |
+| `interp_transition_property` | function | `src/css.c:379` | `static int interp_transition_property(const char *v)` |
+| `interp_user_select` | function | `src/css.c:588` | `static int interp_user_select(const char *v)` |
+| `interp_visibility` | function | `src/css.c:424` | `static int interp_visibility(const char *v)` |
+| `interp_weight` | function | `src/css.c:345` | `static int interp_weight(const char *v)` |
+| `interp_whitespace` | function | `src/css.c:380` | `static int interp_whitespace(const char *v)` |
+| `interp_word_break` | function | `src/css.c:501` | `static int interp_word_break(const char *v)` |
+| `interpret_decls` | function | `src/css.c:5054` | `static size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap,                ...` |
+| `interpret_prop` | function | `src/css.c:4861` | `static int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,             ...` |
+| `interpret_prop_dispatch` | function | `src/css.c:4010` | `static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *dst, int cap,    ...` |
+| `is_anim_ident` | function | `src/css.c:1514` | `static int is_anim_ident(const char *tok)` |
+| `is_inert_prop` | function | `src/css.c:3943` | `static int is_inert_prop(const char *prop)` |
+| `item` | function | `src/css.c:1404` | `* timing list takes its first item (CSS Animations/Transitions 1: with one  * transition/animatio...` |
+| `layer` | function | `src/css.c:671` | `* first layer (the one painted) -- so `background: url(x) no-repeat` stops tiling  * and a later ...` |
+| `layer_register` | function | `src/css.c:5421` | `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,                      ...` |
+| `len_rebase` | function | `src/css.c:5933` | `static char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)` |
+| `len_rebase_ctx` | struct | `src/css.c:5891` | `` |
+| `len_unit_px` | function | `src/css.c:5903` | `static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c)` |
+| `lp_can_be_nonneg` | function | `src/css.c:315` | `static int lp_can_be_nonneg(int px_val, int pct_pm)` |
+| `matrix` | function | `src/css.c:2846` | `* * Contract: the matrix() branch's math, shared so the single-function and * list paths cannot disagree. Skew lands...` |
+| `multiplying` | function | `src/css.c:3890` | `* instead of the two multiplying (no page measured needs both on one element).  * A third (z) com...` |
+| `next_ws_token` | function | `src/css.c:319` | `static int next_ws_token(const char **p, char *tok, size_t cap)` |
+| `number` | function | `src/css.c:526` | `* number (no unit) as px (common in shorthand context like "10 5"). */ static int interp_border_s...` |
+| `order` | function | `src/css.c:1756` | `* declaration order (dx, dy, optional blur >= 0);` |
+| `origin_component` | function | `src/css.c:3465` | `static int origin_component(const char *tok, int axis, int *out)` |
+| `page_view` | function | `src/css.c:6262` | `* the generated text reaches page_view (which materialises it as a synthetic * run);` |
+| `parent` | function | `src/css.c:6295` | `* property from the parent (`inherit`), and an unset non-inherited one          * stands at its i...` |
+| `parse_angle_deg` | function | `src/css.c:3257` | `* parse_angle_deg (any of deg/grad/rad/turn, fractional allowed, rounded to * whole degrees);` |
+| `parse_block` | function | `src/css.c:5546` | `static void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,                  ...` |
+| `parse_color` | function | `src/css.c:200` | `static int parse_color(const char *v)` |
+| `parse_matrix6` | function | `src/css.c:2899` | `static int parse_matrix6(const char *p, size_t argn, double m6[6])` |
+| `parse_num` | function | `src/css.c:189` | `static int parse_num(const char *s, double *out, const char **endp)` |
+| `parse_numlist` | function | `src/css.c:2876` | `static int parse_numlist(const char *p, size_t argn, double *m6, int count)` |
+| `property` | function | `src/css.c:3582` | `* error drops the whole property (fail closed). */ static int expand_clip(const char *val, css_de...` |
+| `pseudo_of` | function | `src/css.c:6966` | `static int pseudo_of(int which)` |
+| `raw_add` | function | `src/css.c:4935` | `static int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)` |
+| `rem_emit_px` | function | `src/css.c:5873` | `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)` |
+| `rem_ident_ch` | function | `src/css.c:5855` | `static int rem_ident_ch(char c)` |
+| `rem_num_starts_after` | function | `src/css.c:5863` | `static int rem_num_starts_after(char prev)` |
+| `rem_px` | type_alias | `src/css.c:5891` | `typedef struct len_rebase_ctx { double rem_px;` |
+| `rem_rebase` | function | `src/css.c:5999` | `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)` |
+| `remap_to_mask` | function | `src/css.c:770` | `static int remap_to_mask(css_decl *dst, int n)` |
+| `resolve_core` | function | `src/css.c:6986` | `static css_style resolve_core(const css_sheet *sheet, const css_element *el,                     ...` |
+| `sel_list_comma` | function | `src/css.c:2308` | `static size_t sel_list_comma(const char *s, size_t i, size_t end);` |
+| `selector_matches_root` | function | `src/css.c:2704` | `static int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,          ...` |
+| `sentinel` | function | `src/css.c:4340` | `* cascade carries as the currentColor sentinel (in `color` the two are the * same thing);` |
+| `sheet_index` | function | `src/css.c:6007` | `static void sheet_index(css_sheet *sh)` |
+| `sheet_pools_reserve` | function | `src/css.c:5112` | `static void sheet_pools_reserve(css_sheet *sh)` |
+| `sheet_rewind` | function | `src/css.c:6012` | `static void sheet_rewind(css_sheet *sh)` |
+| `sheet_root_font_px` | function | `src/css.c:6059` | `static double sheet_root_font_px(const css_sheet *sh)` |
+| `shorthand` | function | `src/css.c:3547` | `* An uninterpretable token drops the whole shorthand (fail closed). */ static int expand_place(co...` |
+| `shorthand` | function | `src/css.c:3793` | `* generic bucket keeps the rest of the shorthand (same net effect as the  * font-family longhand ...` |
+| `skip_at_rule` | function | `src/css.c:5244` | `static size_t skip_at_rule(const char *s, size_t i, size_t n)` |
+| `slots` | function | `src/css.c:4200` | `* expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return...` |
+| `split_top_args` | function | `src/css.c:2912` | `static int split_top_args(const char *s, size_t n, size_t *starts, size_t *stops,                ...` |
+| `strip_comments` | function | `src/css.c:6067` | `static char *strip_comments(const char *text, size_t len, size_t *outlen)` |
+| `strip_important` | function | `src/css.c:2600` | `static int strip_important(char *val)` |
+| `subject_may_be_root` | function | `src/css.c:2656` | `static int subject_may_be_root(const char *s, size_t a, size_t b, const char *root_scope)` |
+| `supports_matches` | function | `src/css.c:5327` | `static int supports_matches(const char *s, size_t a, size_t b)` |
+| `supports_selector_ok` | function | `src/css.c:5318` | `static int supports_selector_ok(void *ctx, const char *sel)` |
 | `text` | function | `src/css.c:276` | `* source text (rem_rebase, see below) rather than by threading a context here.  *  * Viewport uni...` |
 | `through` | function | `src/css.c:220` | `* at the two SHARED chokepoints every property funnels through (the generic  * dispatch tail, and...` |
 | `tr_decompose` | function | `src/css.c:2853` | `static int tr_decompose(const double m[6], int *tx, int *ty, int *rot,                         in...` |
@@ -424,77 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `is_site` | struct | `src/css_select.c:1290` | `` |
 | `nth_matches` | function | `src/css_select.c:808` | `static int nth_matches(int A, int B, int idx)` |
 | `parse_attr_sel` | function | `src/css_select.c:186` | `static int parse_attr_sel(const char *s, size_t *ip, size_t b, css_attr_match *am)` |
-| `parse_compound` | function | `src/css_select.c:525` | `static int parse_compound(const char *s, size_t a, size_t b, css_compound *cp,                   ...` |
-| `parse_nth_arg` | function | `src/css_select.c:243` | `static int parse_nth_arg(const char *s, size_t a, size_t b, int *A, int *B)` |
-| `parse_sub_compound` | function | `src/css_select.c:460` | `static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub)` |
-| `pseudo_is_local` | function | `src/css_select.c:1161` | `static int pseudo_is_local(int kind)` |
-| `pseudo_matches` | function | `src/css_select.c:826` | `static int pseudo_matches(const css_pseudo_match *pm, const css_element *el, const css_sel *sel, const char...` |
-| `push_alt` | function | `src/css_select.c:1455` | `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,          ...` |
-| `sb_put` | function | `src/css_select.c:1282` | `static void sb_put(sel_buf *w, const char *t, size_t n)` |
-| `sel_buf` | struct | `src/css_select.c:1280` | `` |
-| `selector` | function | `src/css_select.c:567` | `* the whole selector (fail closed). A chain deeper than CSS_MAX_COMPOUNDS is  * dropped. Whitespa...` |
-| `seven` | function | `src/css_select.c:621` | `* pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));` |
-| `simple_pseudo_kind` | function | `src/css_select.c:439` | `static int simple_pseudo_kind(const char *nm)` |
-| `site_spec` | function | `src/css_select.c:1368` | `static int site_spec(const char *s, size_t b, const is_site *st, int depth)` |
-| `sub_sel_matches` | function | `src/css_select.c:830` | `static int sub_sel_matches(const css_sub_sel *sub, const css_element *el)` |
-| `take_sub_arg` | function | `src/css_select.c:295` | `static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict);` |
-| `text_spec` | function | `src/css_select.c:1409` | `static int text_spec(const char *t, size_t n, int depth)` |
-| `trim_span` | function | `src/css_select.c:1258` | `static void trim_span(const char *s, size_t *x, size_t *y)` |
-| `type_len` | function | `src/css_select.c:1264` | `static size_t type_len(const char *t, size_t n)` |
-| `ct_emit_spacing` | function | `src/css_text.c:344` | `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)` |
-| `ct_expand_shadow` | function | `src/css_text.c:357` | `int ct_expand_shadow(const char *val, css_decl *dst, int cap)` |
-| `ct_expand_valign` | function | `src/css_text.c:122` | `int ct_expand_valign(const char *val, css_decl *dst, int cap)` |
-| `ct_family_of` | function | `src/css_text.c:18` | `static int ct_family_of(const char *name)` |
-| `ct_interp_aspect_ratio` | function | `src/css_text.c:229` | `int ct_interp_aspect_ratio(const char *v, int *num, int *den)` |
-| `ct_interp_direction` | function | `src/css_text.c:271` | `int ct_interp_direction(const char *v)` |
-| `ct_interp_fontfamily` | function | `src/css_text.c:47` | `int ct_interp_fontfamily(const char *v)` |
-| `ct_interp_liststyle` | function | `src/css_text.c:309` | `int ct_interp_liststyle(const char *v)` |
-| `ct_interp_tabsize` | function | `src/css_text.c:195` | `int ct_interp_tabsize(const char *v)` |
-| `ct_interp_textdeco_style` | function | `src/css_text.c:206` | `int ct_interp_textdeco_style(const char *v)` |
-| `ct_interp_textdeco_thickness` | function | `src/css_text.c:217` | `int ct_interp_textdeco_thickness(const char *v)` |
-| `ct_interp_texttransform` | function | `src/css_text.c:69` | `int ct_interp_texttransform(const char *v)` |
-| `ct_interp_valign` | function | `src/css_text.c:91` | `int ct_interp_valign(const char *v)` |
-| `ct_interp_whitespace` | function | `src/css_text.c:182` | `int ct_interp_whitespace(const char *v)` |
-| `ct_liststyle_kw` | function | `src/css_text.c:277` | `static int ct_liststyle_kw(const char *t)` |
-| `ct_liststyle_unknown_name` | function | `src/css_text.c:298` | `static int ct_liststyle_unknown_name(const char *t)` |
-| `transition_prop_one` | function | `src/css_text.c:139` | `static int transition_prop_one(const char *v)` |
-| `CV_LD_MAX` | macro | `src/css_values.c:18` | `#define CV_LD_MAX` |
-| `alpha_of_depth` | function | `src/css_values.c:249` | `static int alpha_of_depth(const char *v, int depth)` |
-| `cv_bg_alpha_of` | function | `src/css_values.c:244` | `int cv_bg_alpha_of(const char *v)` |
-| `cv_color_ok` | function | `src/css_values.c:97` | `int cv_color_ok(int c)` |
-| `cv_filter_scale` | function | `src/css_values.c:445` | `double cv_filter_scale(int pct)` |
-| `cv_interp_bg` | function | `src/css_values.c:374` | `int cv_interp_bg(const char *v)` |
-| `cv_interp_color` | function | `src/css_values.c:92` | `int cv_interp_color(const char *v)` |
-| `cv_parse_color` | function | `src/css_values.c:87` | `int cv_parse_color(const char *v)` |
-| `cv_parse_color_t7` | function | `src/css_values.c:419` | `int cv_parse_color_t7(const char *v)` |
-| `cv_parse_num` | function | `src/css_values.c:11` | `static int cv_parse_num(const char *s, double *out, const char **endp)` |
-| `cv_text_color` | function | `src/css_values.c:436` | `int cv_text_color(const char *v)` |
-| `is_light_dark` | function | `src/css_values.c:47` | `static int is_light_dark(const char *v)` |
-| `light_dark_arg` | function | `src/css_values.c:24` | `static int light_dark_arg(const char *v, char *buf, size_t cap, const char **end)` |
-| `mix_alpha` | function | `src/css_values.c:224` | `static int mix_alpha(const char *v, int depth)` |
-| `mix_arg` | function | `src/css_values.c:106` | `static int mix_arg(const char *s, size_t n, double *pct, double *alpha, int *rgb, int depth)` |
-| `mix_color` | function | `src/css_values.c:216` | `static int mix_color(const char *v, int depth)` |
-| `mix_solve` | function | `src/css_values.c:155` | `static int mix_solve(const char *v, int depth, int *rgb_out, double *alpha_out)` |
-| `parse_color_depth` | function | `src/css_values.c:55` | `static int parse_color_depth(const char *v, int depth)` |
-| `cvr_collect_decls` | function | `src/css_vars.c:139` | `void cvr_collect_decls(cvr_table *t, const char *s, size_t a, size_t b)` |
-| `cvr_count` | function | `src/css_vars.c:100` | `size_t cvr_count(const cvr_table *t)` |
-| `cvr_free` | function | `src/css_vars.c:112` | `void cvr_free(cvr_table *t)` |
-| `cvr_get` | function | `src/css_vars.c:94` | `const char *cvr_get(const cvr_table *t, const char *name, size_t nlen)` |
-| `cvr_lookup` | function | `src/css_vars.c:312` | `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen)` |
-| `cvr_reset` | function | `src/css_vars.c:102` | `void cvr_reset(cvr_table *t)` |
-| `cvr_resolve` | function | `src/css_vars.c:303` | `int cvr_resolve(const char *val, char *out, size_t outcap, const cvr_scope *sc)` |
-| `cvr_set` | function | `src/css_vars.c:67` | `int cvr_set(cvr_table *t, const char *name, size_t nlen, const char *value, size_t vlen)` |
-| `dup_n` | function | `src/css_vars.c:21` | `static char *dup_n(const char *s, size_t n)` |
-| `env_value` | function | `src/css_vars.c:204` | `static const char *env_value(const char *name, size_t n)` |
-| `find_slot` | function | `src/css_vars.c:32` | `static size_t find_slot(const cvr_table *t, const char *name, size_t nlen)` |
-| `grow` | function | `src/css_vars.c:45` | `static int grow(cvr_table *t)` |
-| `is_ws` | function | `src/css_vars.c:120` | `static int is_ws(char c)` |
-| `name_hash` | function | `src/css_vars.c:12` | `static size_t name_hash(const char *s, size_t n)` |
-| `resolve_rec` | function | `src/css_vars.c:214` | `static int resolve_rec(const char *val, size_t vlen, char *out, size_t outcap,                   ...` |
-| `scope_get` | function | `src/css_vars.c:179` | `static const char *scope_get(const cvr_scope *sc, const char *name, size_t nlen)` |
-| `wide_keyword` | function | `src/css_vars.c:168` | `static int wide_keyword(const char *v)` |
-| `without_important` | function | `src/css_vars.c:124` | `static size_t without_important(const char *val, size_t n)` |
-| `ascii_ws` | function | `src/data_url.c:124` | `static int ascii_ws(char c)` |
-| `b64_val` | function | `src/data_url.c:70` | `static int b64_val(unsigned char c)` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

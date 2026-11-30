@@ -83,28 +83,28 @@ Previous: [KB_src_p8.md](KB_src_p8.md)
   - `rd_push` (function, line 60) `static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
                  ...`
   - `rd_push_input` (function, line 215) `static int rd_push_input(rd_doc *d, int block_break, const pv_run *r)`
-  - `resolve_image_decision` (function, line 251) `static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_level_url,
+  - `resolve_image_decision` (function, line 253) `static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_level_url,
         ...`
-  - `too` (function, line 282) `* that would not fit is cleared too (never truncated-and-fetched). */
+  - `too` (function, line 284) `* that would not fit is cleared too (never truncated-and-fetched). */
 static void gate_box_image_...`
-  - `rd_build` (function, line 294) `rd_status rd_build(const pv_view *view, rdp_caps caps,
+  - `rd_build` (function, line 296) `rd_status rd_build(const pv_view *view, rdp_caps caps,
                    const char *top_level_u...`
-  - `rd_free` (function, line 749) `void rd_free(rd_doc *d)`
-  - `rd_count` (function, line 766) `size_t rd_count(const rd_doc *d)`
-  - `rd_at` (function, line 770) `const rd_block *rd_at(const rd_doc *d, size_t i)`
-  - `rd_box_count` (function, line 775) `size_t rd_box_count(const rd_doc *d)`
-  - `rd_box_at` (function, line 779) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
-  - `rd_cont_count` (function, line 784) `size_t rd_cont_count(const rd_doc *d)`
-  - `rd_cont_at` (function, line 788) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
-  - `rd_kind_name` (function, line 793) `const char *rd_kind_name(rd_kind k)`
-  - `rd_block_heading_level` (function, line 807) `int rd_block_heading_level(const rd_block *b)`
-  - `rd_block_tag` (function, line 818) `const char *rd_block_tag(const rd_block *b)`
-  - `rd_input_label` (function, line 849) `const char *rd_input_label(int input_type)`
-  - `rd_input_invisible` (function, line 869) `int rd_input_invisible(int input_type)`
-  - `rd_image_label` (function, line 873) `const char *rd_image_label(rdp_img_decision d)`
-  - `rd_image_fail_label` (function, line 884) `const char *rd_image_fail_label(img_fail_reason reason)`
-  - `place` (function, line 241) `* judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never...`
-  - `unset` (function, line 711) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
+  - `rd_free` (function, line 751) `void rd_free(rd_doc *d)`
+  - `rd_count` (function, line 768) `size_t rd_count(const rd_doc *d)`
+  - `rd_at` (function, line 772) `const rd_block *rd_at(const rd_doc *d, size_t i)`
+  - `rd_box_count` (function, line 777) `size_t rd_box_count(const rd_doc *d)`
+  - `rd_box_at` (function, line 781) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
+  - `rd_cont_count` (function, line 786) `size_t rd_cont_count(const rd_doc *d)`
+  - `rd_cont_at` (function, line 790) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
+  - `rd_kind_name` (function, line 795) `const char *rd_kind_name(rd_kind k)`
+  - `rd_block_heading_level` (function, line 809) `int rd_block_heading_level(const rd_block *b)`
+  - `rd_block_tag` (function, line 820) `const char *rd_block_tag(const rd_block *b)`
+  - `rd_input_label` (function, line 851) `const char *rd_input_label(int input_type)`
+  - `rd_input_invisible` (function, line 871) `int rd_input_invisible(int input_type)`
+  - `rd_image_label` (function, line 875) `const char *rd_image_label(rdp_img_decision d)`
+  - `rd_image_fail_label` (function, line 886) `const char *rd_image_fail_label(img_fail_reason reason)`
+  - `place` (function, line 243) `* judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never...`
+  - `unset` (function, line 713) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
 - Depends on: `include/box_style.h`, `include/css.h`, `include/data_url.h`, `include/render_doc.h`, `include/url.h`, `include/util.h`
 
 ## src/render_policy.c
@@ -278,6 +278,46 @@ static void sf_guard_init(fetch_ctx *ctx, cons...`
   - `SF_RCACHE_SLOTS` (macro, line 1273) `#define SF_RCACHE_SLOTS`
   - `SF_RCACHE_TTL_S` (macro, line 1274) `#define SF_RCACHE_TTL_S`
 - Depends on: `include/anti_fp.h`, `include/net_guard.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`
+
+## src/settings_page.c
+- Doc: decode: Percent-decodes s[0..n) into out (cap bytes, terminated); '+' is a space.
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `stp_buf` (struct, line 18)
+  - `stp_cat_info` (struct, line 60)
+  - `stp_box` (struct, line 458)
+  - `put` (function, line 24) `static void put(stp_buf *o, const char *s)`
+  - `putf` (function, line 33) `static void putf(stp_buf *o, const char *fmt, ...)`
+  - `put_esc` (function, line 44) `static void put_esc(stp_buf *o, const char *s)`
+  - `stp_cat_from_name` (function, line 85) `stp_cat stp_cat_from_name(const char *name, size_t n)`
+  - `stp_cat_name` (function, line 92) `const char *stp_cat_name(stp_cat c)`
+  - `is_lower_hex` (function, line 98) `static int is_lower_hex(char c)`
+  - `token_shape` (function, line 100) `static int token_shape(const char *t)`
+  - `stp_token_ok` (function, line 107) `int stp_token_ok(const char *a, const char *b)`
+  - `stp_token_from_bytes` (function, line 114) `void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1])`
+  - `open_form` (function, line 202) `static void open_form(stp_buf *o, const stp_state *s, const char *marker)`
+  - `checkbox` (function, line 209) `static void checkbox(stp_buf *o, const char *name, int on, const char *label, const char *sub)`
+  - `radio` (function, line 216) `static void radio(stp_buf *o, const char *name, const char *value, int on, const char *label,
+   ...`
+  - `open_section` (function, line 224) `static void open_section(stp_buf *o, const stp_state *s, stp_cat c)`
+  - `section_general` (function, line 230) `static void section_general(stp_buf *o, const stp_state *s)`
+  - `section_privacy` (function, line 255) `static void section_privacy(stp_buf *o, const stp_state *s, const idn_config *id)`
+  - `section_network` (function, line 306) `static void section_network(stp_buf *o, const stp_state *s)`
+  - `text_field` (function, line 319) `static void text_field(stp_buf *o, const char *label, const char *name, const char *value)`
+  - `section_identity` (function, line 325) `static void section_identity(stp_buf *o, const stp_state *s, const idn_config *id)`
+  - `section_about` (function, line 362) `static void section_about(stp_buf *o, const stp_state *s)`
+  - `stp_render` (function, line 389) `size_t stp_render(const stp_state *s, char *out, size_t cap)`
+  - `hexval` (function, line 430) `static int hexval(char c)`
+  - `decode` (function, line 439) `static int decode(const char *s, size_t n, char *out, size_t cap)`
+  - `box_field` (function, line 475) `static int *box_field(stp_changes *c, unsigned bit)`
+  - `is_identity_key` (function, line 487) `static int is_identity_key(const char *k)`
+  - `stp_parse` (function, line 498) `void stp_parse(const char *query, const char *token, stp_changes *out)`
+  - `STP_OK` (macro, line 199) `#define STP_OK`
+  - `STP_NBOX` (macro, line 473) `#define STP_NBOX`
+  - `STP_KEY_MAX` (macro, line 495) `#define STP_KEY_MAX`
+  - `STP_VAL_MAX` (macro, line 496) `#define STP_VAL_MAX`
+- Depends on: `include/settings_page.h`
 
 ## src/sha2.c
 - Doc: pad_tail: Pads the tail of a message into at most two blocks of `bs` bytes with a...

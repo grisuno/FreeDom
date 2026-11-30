@@ -5,6 +5,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 - `app.py` -> logging, mcp.server.fastmcp, os, subprocess, sys
 - `fuzz/fuzz_anchor.c` -> stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_app_menu.c` -> math.h, stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_box_blur.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_box_tree.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_browser.c` -> stddef.h, stdint.h, stdio.h, stdlib.h, string.h
@@ -43,6 +44,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `fuzz/fuzz_prefs.c` -> stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `fuzz/fuzz_request_headers.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_scroll_req.c` -> math.h, stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_settings_page.c` -> stddef.h, stdint.h, stdlib.h, string.h, strings.h
 - `fuzz/fuzz_site_panel.c` -> math.h, site_panel.h, stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_smooth_scroll.c` -> math.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_svg_render.c` -> math.h, stdint.h, stdlib.h, string.h
@@ -55,10 +57,11 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `fuzz/fuzz_web_storage.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_webfont.c` -> stddef.h, stdint.h
 - `fuzz/fuzz_webfont_register.c` -> stddef.h, stdint.h, stdlib.h
-- `gui/browser_ui.c` -> cairo/cairo-pdf.h, cairo/cairo.h, errno.h, fcntl.h, fontconfig/fontconfig.h, limits.h, math.h, poll.h, pthread.h, signal.h, site_panel.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/mman.h, sys/stat.h, sys/timerfd.h, sys/wait.h, time.h, unistd.h, wayland-client.h, wayland-cursor.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h, xkbcommon/xkbcommon.h
+- `gui/browser_ui.c` -> cairo/cairo-pdf.h, cairo/cairo.h, errno.h, fcntl.h, fontconfig/fontconfig.h, limits.h, math.h, poll.h, pthread.h, signal.h, site_panel.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/mman.h, sys/random.h, sys/stat.h, sys/timerfd.h, sys/wait.h, time.h, unistd.h, wayland-client.h, wayland-cursor.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h, xkbcommon/xkbcommon.h
 - `gui/browser_ui_internal.h` -> cairo/cairo.h, site_panel.h, stddef.h
 - `gui/bui_chrome.c` -> math.h, stdio.h, string.h
 - `gui/bui_mask_img.c` -> cairo.h
+- `gui/bui_menu.c` -> stdio.h, string.h
 - `gui/freedom_view.c` -> stdio.h, stdlib.h, string.h
 - `gui/ui_render.c` -> cairo/cairo.h, stdio.h, stdlib.h, string.h, sys/mman.h, unistd.h, wayland-client.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h
 - `include/anchor.h` -> stddef.h
@@ -136,6 +139,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `include/request_policy.h` -> stddef.h
 - `include/scroll_req.h` -> stddef.h, stdint.h
 - `include/secure_fetch.h` -> stddef.h, stdint.h, time.h
+- `include/settings_page.h` -> stddef.h
 - `include/sha2.h` -> stddef.h, stdint.h
 - `include/sheet_cache.h` -> stddef.h
 - `include/subreq_batch.h` -> stddef.h
@@ -158,7 +162,9 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `include/webfont_load.h` -> stddef.h
 - `include/wl_display.h` -> stddef.h
 - `include/ws_hub.h` -> poll.h, stddef.h
+- `src/about_page.c` -> stddef.h
 - `src/anchor.c` -> math.h, stdlib.h, string.h
+- `src/app_menu.c` -> math.h, stddef.h
 - `src/block_flow.c` -> math.h
 - `src/box_blur.c` -> math.h, stdint.h, stdlib.h, string.h
 - `src/box_style.c` -> math.h, stddef.h, stdlib.h, string.h
@@ -251,6 +257,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/request_policy.c` -> stdlib.h, string.h
 - `src/scroll_req.c` -> math.h, string.h
 - `src/secure_fetch.c` -> curl/curl.h, inttypes.h, netinet/in.h, openssl/objects.h, openssl/ssl.h, openssl/x509.h, pthread.h, stdio.h, stdlib.h, string.h, strings.h, sys/socket.h, time.h
+- `src/settings_page.c` -> stdarg.h, stdio.h, string.h
 - `src/sha2.c` -> string.h
 - `src/sheet_cache.c` -> stdint.h, stdlib.h, string.h
 - `src/smooth_scroll.c` -> math.h, stddef.h
@@ -274,8 +281,10 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/wl_guard.c` -> poll.h, pthread.h, stdatomic.h, stdlib.h, unistd.h, wayland-client.h
 - `src/ws_hub.c` -> curl/curl.h, errno.h, fcntl.h, pthread.h, stdint.h, stdlib.h, string.h, sys/socket.h, unistd.h
 - `tests/itest_secure_fetch.c` -> stdio.h, string.h
+- `tests/test_about_page.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_anchor.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_anti_fp.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
+- `tests/test_app_menu.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_block_flow.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_box_blur.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_box_style.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
@@ -359,6 +368,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_request_policy.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, string.h
 - `tests/test_scroll_req.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_secure_fetch.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
+- `tests/test_settings_page.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdio.h, stdlib.h, string.h
 - `tests/test_sha2.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_sheet_cache.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_shm_slots.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h

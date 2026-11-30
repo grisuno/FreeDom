@@ -9,10 +9,18 @@
 ## A
 
 - [`AA_QUEUE_MAX`](modules/gui.browser_ui.c.md#aa_queue_max) macro in `gui/browser_ui.c`
+- [`ab_canonical`](modules/include.about_page.h.md#ab_canonical) function in `include/about_page.h`
+- [`ab_canonical`](modules/src.about_page.c.md#ab_canonical) function in `src/about_page.c`
+- [`ab_classify`](modules/src.about_page.c.md#ab_classify) function in `src/about_page.c`
+- [`ab_name`](modules/src.about_page.c.md#ab_name) struct in `src/about_page.c`
+- [`ab_page`](modules/include.about_page.h.md#ab_page) enum in `include/about_page.h`
+- [`ab_query_len`](modules/include.about_page.h.md#ab_query_len) function in `include/about_page.h`
+- [`ab_query_len`](modules/src.about_page.c.md#ab_query_len) function in `src/about_page.c`
 - [`ABSENT`](modules/include.block_flow.h.md#absent) function in `include/block_flow.h`
 - [`absent`](modules/include.profile.h.md#absent) function in `include/profile.h`
 - [`accepts`](modules/src.css_box.c.md#accepts) function in `src/css_box.c`
 - [`acting`](modules/include.js_location.h.md#acting) function in `include/js_location.h`
+- [`action`](modules/include.app_menu.h.md#action) type_alias in `include/app_menu.h`
 - [`action`](modules/include.link_nav.h.md#action) type_alias in `include/link_nav.h`
 - [`active`](modules/include.frame_clock.h.md#active) type_alias in `include/frame_clock.h`
 - [`addr`](modules/gui.browser_ui.c.md#addr) type_alias in `gui/browser_ui.c`
@@ -25,6 +33,29 @@
 - [`allowlist`](modules/include.js_policy.h.md#allowlist) function in `include/js_policy.h`
 - [`allowlisted`](modules/gui.browser_ui.c.md#allowlisted) type_alias in `gui/browser_ui.c`
 - [`alpha`](modules/include.box_blur.h.md#alpha) function in `include/box_blur.h`
+- [`am_action`](modules/include.app_menu.h.md#am_action) enum in `include/app_menu.h`
+- [`am_compute`](modules/src.app_menu.c.md#am_compute) function in `src/app_menu.c`
+- [`am_count`](modules/include.app_menu.h.md#am_count) function in `include/app_menu.h`
+- [`am_count`](modules/src.app_menu.c.md#am_count) function in `src/app_menu.c`
+- [`AM_GAP_Y`](modules/include.app_menu.h.md#am_gap_y) macro in `include/app_menu.h`
+- [`am_hit`](modules/include.app_menu.h.md#am_hit) function in `include/app_menu.h`
+- [`am_hit`](modules/src.app_menu.c.md#am_hit) function in `src/app_menu.c`
+- [`am_item`](modules/include.app_menu.h.md#am_item) struct in `include/app_menu.h`
+- [`am_item_at`](modules/include.app_menu.h.md#am_item_at) function in `include/app_menu.h`
+- [`am_item_at`](modules/src.app_menu.c.md#am_item_at) function in `src/app_menu.c`
+- [`am_layout`](modules/include.app_menu.h.md#am_layout) struct in `include/app_menu.h`
+- [`AM_MAX_ROWS`](modules/include.app_menu.h.md#am_max_rows) macro in `include/app_menu.h`
+- [`AM_N`](modules/src.app_menu.c.md#am_n) macro in `src/app_menu.c`
+- [`AM_PAD`](modules/include.app_menu.h.md#am_pad) macro in `include/app_menu.h`
+- [`AM_PANEL_W`](modules/include.app_menu.h.md#am_panel_w) macro in `include/app_menu.h`
+- [`am_part`](modules/include.app_menu.h.md#am_part) enum in `include/app_menu.h`
+- [`am_rect`](modules/include.app_menu.h.md#am_rect) struct in `include/app_menu.h`
+- [`am_row_of`](modules/include.app_menu.h.md#am_row_of) function in `include/app_menu.h`
+- [`am_row_of`](modules/src.app_menu.c.md#am_row_of) function in `src/app_menu.c`
+- [`am_step`](modules/include.app_menu.h.md#am_step) function in `include/app_menu.h`
+- [`am_step`](modules/src.app_menu.c.md#am_step) function in `src/app_menu.c`
+- [`AM_ZOOM_BTN_W`](modules/include.app_menu.h.md#am_zoom_btn_w) macro in `include/app_menu.h`
+- [`AM_ZOOM_LABEL_W`](modules/include.app_menu.h.md#am_zoom_label_w) macro in `include/app_menu.h`
 - [`anc_collect`](modules/include.anchor.h.md#anc_collect) function in `include/anchor.h`
 - [`anc_collect`](modules/src.anchor.c.md#anc_collect) function in `src/anchor.c`
 - [`anc_kind`](modules/include.anchor.h.md#anc_kind) enum in `include/anchor.h`
@@ -236,6 +267,15 @@
 - [`BUI_LS_PAD_Y`](modules/gui.bui_chrome.c.md#bui_ls_pad_y) macro in `gui/bui_chrome.c`
 - [`BUI_LS_RADIUS`](modules/gui.bui_chrome.c.md#bui_ls_radius) macro in `gui/bui_chrome.c`
 - [`bui_mask_ctx`](modules/gui.browser_ui.c.md#bui_mask_ctx) struct in `gui/browser_ui.c`
+- [`BUI_MENU_CHECK_W`](modules/gui.bui_menu.c.md#bui_menu_check_w) macro in `gui/bui_menu.c`
+- [`BUI_MENU_DIM`](modules/gui.bui_menu.c.md#bui_menu_dim) macro in `gui/bui_menu.c`
+- [`BUI_MENU_GLYPH`](modules/gui.bui_menu.c.md#bui_menu_glyph) macro in `gui/bui_menu.c`
+- [`BUI_MENU_RADIUS`](modules/gui.bui_menu.c.md#bui_menu_radius) macro in `gui/bui_menu.c`
+- [`BUI_MENU_ROW_RADIUS`](modules/gui.bui_menu.c.md#bui_menu_row_radius) macro in `gui/bui_menu.c`
+- [`BUI_MENU_SHADOW`](modules/gui.bui_menu.c.md#bui_menu_shadow) macro in `gui/bui_menu.c`
+- [`BUI_MENU_SHADOW_A`](modules/gui.bui_menu.c.md#bui_menu_shadow_a) macro in `gui/bui_menu.c`
+- [`BUI_MENU_TEXT_PAD`](modules/gui.bui_menu.c.md#bui_menu_text_pad) macro in `gui/bui_menu.c`
+- [`bui_menu_view`](modules/gui.browser_ui_internal.h.md#bui_menu_view) struct in `gui/browser_ui_internal.h`
 - [`bui_paint_chrome`](modules/gui.browser_ui_internal.h.md#bui_paint_chrome) function in `gui/browser_ui_internal.h`
 - [`bui_paint_chrome`](modules/gui.bui_chrome.c.md#bui_paint_chrome) function in `gui/bui_chrome.c`
 - [`bui_paint_findbar`](modules/gui.browser_ui_internal.h.md#bui_paint_findbar) function in `gui/browser_ui_internal.h`
@@ -243,6 +283,8 @@
 - [`bui_paint_link_status`](modules/gui.browser_ui_internal.h.md#bui_paint_link_status) function in `gui/browser_ui_internal.h`
 - [`bui_paint_link_status`](modules/gui.bui_chrome.c.md#bui_paint_link_status) function in `gui/bui_chrome.c`
 - [`bui_paint_mask_image`](modules/gui.bui_mask_img.c.md#bui_paint_mask_image) function in `gui/bui_mask_img.c`
+- [`bui_paint_menu`](modules/gui.browser_ui_internal.h.md#bui_paint_menu) function in `gui/browser_ui_internal.h`
+- [`bui_paint_menu`](modules/gui.bui_menu.c.md#bui_paint_menu) function in `gui/bui_menu.c`
 - [`bui_paint_site_panel`](modules/gui.browser_ui_internal.h.md#bui_paint_site_panel) function in `gui/browser_ui_internal.h`
 - [`bui_paint_site_panel`](modules/gui.bui_chrome.c.md#bui_paint_site_panel) function in `gui/bui_chrome.c`
 - [`bui_paint_video_bar`](modules/gui.browser_ui_internal.h.md#bui_paint_video_bar) function in `gui/browser_ui_internal.h`
@@ -361,6 +403,7 @@
 - [`car_supports`](modules/include.css_atrule.h.md#car_supports) function in `include/css_atrule.h`
 - [`car_supports`](modules/src.css_atrule.c.md#car_supports) function in `src/css_atrule.c`
 - [`CAR_TEXT_MAX`](modules/src.css_atrule.c.md#car_text_max) macro in `src/css_atrule.c`
+- [`cat`](modules/include.settings_page.h.md#cat) type_alias in `include/settings_page.h`
 - [`cause`](modules/include.page_view.h.md#cause) function in `include/page_view.h`
 - [`CB_AUTO_REJECT`](modules/include.css_box.h.md#cb_auto_reject) macro in `include/css_box.h`
 - [`CB_AUTO_RESET`](modules/include.css_box.h.md#cb_auto_reset) macro in `include/css_box.h`
@@ -1655,6 +1698,7 @@
 ## H
 
 - [`h`](modules/gui.browser_ui.c.md#h) type_alias in `gui/browser_ui.c`
+- [`h`](modules/include.app_menu.h.md#h) type_alias in `include/app_menu.h`
 - [`h`](modules/include.chrome_layout.h.md#h) type_alias in `include/chrome_layout.h`
 - [`h`](modules/include.mask_cache.h.md#h) type_alias in `include/mask_cache.h`
 - [`h`](modules/include.video_controls.h.md#h) type_alias in `include/video_controls.h`
@@ -1744,6 +1788,7 @@
 - [`he_text_has_host`](modules/src.hostedit.c.md#he_text_has_host) function in `src/hostedit.c`
 - [`header`](modules/src.js_location_internal.h.md#header) function in `src/js_location_internal.h`
 - [`headroom`](modules/src.os_sandbox.c.md#headroom) function in `src/os_sandbox.c`
+- [`height`](modules/include.app_menu.h.md#height) function in `include/app_menu.h`
 - [`height`](modules/include.flex_layout.h.md#height) function in `include/flex_layout.h`
 - [`height`](modules/include.svg_render.h.md#height) type_alias in `include/svg_render.h`
 - [`height`](modules/src.box_tree.c.md#height) function in `src/box_tree.c`
@@ -1842,14 +1887,11 @@
 - [`idn_is_default`](modules/src.identity.c.md#idn_is_default) function in `src/identity.c`
 - [`IDN_LANG_MAX`](modules/include.identity.h.md#idn_lang_max) macro in `include/identity.h`
 - [`IDN_LANG_TAGS_MAX`](modules/include.identity.h.md#idn_lang_tags_max) macro in `include/identity.h`
-- [`IDN_PAGE_MAX`](modules/include.identity.h.md#idn_page_max) macro in `include/identity.h`
 - [`idn_parse`](modules/include.identity.h.md#idn_parse) function in `include/identity.h`
 - [`idn_parse`](modules/src.identity.c.md#idn_parse) function in `src/identity.c`
 - [`idn_primary_language`](modules/include.identity.h.md#idn_primary_language) function in `include/identity.h`
 - [`idn_primary_language`](modules/src.identity.c.md#idn_primary_language) function in `src/identity.c`
 - [`IDN_QUERY_FIELD_MAX`](modules/src.identity.c.md#idn_query_field_max) macro in `src/identity.c`
-- [`idn_render_page`](modules/include.identity.h.md#idn_render_page) function in `include/identity.h`
-- [`idn_render_page`](modules/src.identity.c.md#idn_render_page) function in `src/identity.c`
 - [`IDN_SERIAL_MAX`](modules/include.identity.h.md#idn_serial_max) macro in `include/identity.h`
 - [`idn_serialize`](modules/include.identity.h.md#idn_serialize) function in `include/identity.h`
 - [`idn_serialize`](modules/src.identity.c.md#idn_serialize) function in `src/identity.c`
@@ -2238,6 +2280,7 @@
 - [`literal`](modules/include.pdf_export.h.md#literal) function in `include/pdf_export.h`
 - [`LL_FS_BASE`](modules/src.os_sandbox.c.md#ll_fs_base) macro in `src/os_sandbox.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_anchor.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_app_menu.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_app_menu.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_box_blur.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_box_blur.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_box_tree.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_box_tree.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_browser.c`
@@ -2269,6 +2312,7 @@
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_prefetch.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_prefetch.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_prefs.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_scroll_req.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_scroll_req.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_settings_page.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_site_panel.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_site_panel.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_smooth_scroll.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_smooth_scroll.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_svg_render.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_svg_render.c`
@@ -2512,7 +2556,6 @@
 - [`OFF_NONCE`](modules/src.local_store.c.md#off_nonce) macro in `src/local_store.c`
 - [`OFF_SALT`](modules/src.local_store.c.md#off_salt) macro in `src/local_store.c`
 - [`OFF_VERSION`](modules/src.local_store.c.md#off_version) macro in `src/local_store.c`
-- [`offset`](modules/gui.browser_ui.c.md#offset) function in `gui/browser_ui.c`
 - [`offset`](modules/include.flex_layout.h.md#offset) function in `include/flex_layout.h`
 - [`offset`](modules/include.ui.h.md#offset) type_alias in `include/ui.h`
 - [`ok`](modules/include.subreq_batch.h.md#ok) type_alias in `include/subreq_batch.h`
@@ -2601,6 +2644,7 @@
 - [`PAINT_WAIT_S`](modules/tools.fftime.py.md#paint_wait_s) constant in `tools.fftime`
 - [`paints`](modules/src.page_view.c.md#paints) function in `src/page_view.c`
 - [`palette`](modules/include.css.h.md#palette) function in `include/css.h`
+- [`panel`](modules/include.app_menu.h.md#panel) type_alias in `include/app_menu.h`
 - [`parent`](modules/include.dom.h.md#parent) function in `include/dom.h`
 - [`parent`](modules/include.js_trusted.h.md#parent) function in `include/js_trusted.h`
 - [`parent`](modules/src.css.c.md#parent) function in `src/css.c`
@@ -2776,7 +2820,6 @@
 - [`prelude`](modules/include.css_length.h.md#prelude) function in `include/css_length.h`
 - [`preorder`](modules/include.tab.h.md#preorder) function in `include/tab.h`
 - [`present`](modules/src.page_view.c.md#present) function in `src/page_view.c`
-- [`presentation`](modules/gui.browser_ui.c.md#presentation) function in `gui/browser_ui.c`
 - [`preventDefault`](modules/include.js_dom.h.md#preventdefault) function in `include/js_dom.h`
 - [`primitives`](modules/src.js_env.c.md#primitives) function in `src/js_env.c`
 - [`probability`](modules/include.anti_fp.h.md#probability) function in `include/anti_fp.h`
@@ -3048,6 +3091,7 @@
 - [`RC_IBOX_MAX`](modules/gui.browser_ui.c.md#rc_ibox_max) macro in `gui/browser_ui.c`
 - [`rc_layout`](modules/gui.browser_ui.c.md#rc_layout) struct in `gui/browser_ui.c`
 - [`RC_MAX_OUT_OF_FLOW`](modules/gui.browser_ui.c.md#rc_max_out_of_flow) macro in `gui/browser_ui.c`
+- [`RC_OOF_PENDING`](modules/gui.browser_ui.c.md#rc_oof_pending) macro in `gui/browser_ui.c`
 - [`rc_oof_sub`](modules/gui.browser_ui.c.md#rc_oof_sub) struct in `gui/browser_ui.c`
 - [`rc_oof_sub`](modules/gui.browser_ui.c.md#rc_oof_sub) struct in `gui/browser_ui.c`
 - [`rc_open_box`](modules/gui.browser_ui.c.md#rc_open_box) struct in `gui/browser_ui.c`
@@ -3192,6 +3236,7 @@
 - [`scripts`](modules/src.js_dom.c.md#scripts) function in `src/js_dom.c`
 - [`scroll`](modules/include.scroll_req.h.md#scroll) type_alias in `include/scroll_req.h`
 - [`secure_fetch`](modules/gui.browser_ui.c.md#secure_fetch) function in `gui/browser_ui.c`
+- [`sees`](modules/gui.browser_ui.c.md#sees) function in `gui/browser_ui.c`
 - [`sel_buf`](modules/src.css_select.c.md#sel_buf) struct in `src/css_select.c`
 - [`selector`](modules/src.css_select.c.md#selector) function in `src/css_select.c`
 - [`send`](modules/src.js_fetch.c.md#send) function in `src/js_fetch.c`
@@ -3427,6 +3472,31 @@
 - [`status`](modules/include.secure_fetch.h.md#status) type_alias in `include/secure_fetch.h`
 - [`status`](modules/include.tls_impersonate.h.md#status) type_alias in `include/tls_impersonate.h`
 - [`stored`](modules/include.flex_layout.h.md#stored) function in `include/flex_layout.h`
+- [`stp_box`](modules/src.settings_page.c.md#stp_box) struct in `src/settings_page.c`
+- [`stp_buf`](modules/src.settings_page.c.md#stp_buf) struct in `src/settings_page.c`
+- [`stp_cat`](modules/include.settings_page.h.md#stp_cat) enum in `include/settings_page.h`
+- [`stp_cat_from_name`](modules/src.settings_page.c.md#stp_cat_from_name) function in `src/settings_page.c`
+- [`stp_cat_info`](modules/src.settings_page.c.md#stp_cat_info) struct in `src/settings_page.c`
+- [`stp_cat_name`](modules/include.settings_page.h.md#stp_cat_name) function in `include/settings_page.h`
+- [`stp_cat_name`](modules/src.settings_page.c.md#stp_cat_name) function in `src/settings_page.c`
+- [`stp_changes`](modules/include.settings_page.h.md#stp_changes) struct in `include/settings_page.h`
+- [`stp_js`](modules/include.settings_page.h.md#stp_js) enum in `include/settings_page.h`
+- [`STP_KEY_MAX`](modules/src.settings_page.c.md#stp_key_max) macro in `src/settings_page.c`
+- [`STP_NBOX`](modules/src.settings_page.c.md#stp_nbox) macro in `src/settings_page.c`
+- [`STP_OK`](modules/src.settings_page.c.md#stp_ok) macro in `src/settings_page.c`
+- [`STP_PAGE_MAX`](modules/include.settings_page.h.md#stp_page_max) macro in `include/settings_page.h`
+- [`stp_parse`](modules/include.settings_page.h.md#stp_parse) function in `include/settings_page.h`
+- [`stp_parse`](modules/src.settings_page.c.md#stp_parse) function in `src/settings_page.c`
+- [`stp_render`](modules/include.settings_page.h.md#stp_render) function in `include/settings_page.h`
+- [`stp_render`](modules/src.settings_page.c.md#stp_render) function in `src/settings_page.c`
+- [`stp_state`](modules/include.settings_page.h.md#stp_state) struct in `include/settings_page.h`
+- [`stp_theme`](modules/include.settings_page.h.md#stp_theme) enum in `include/settings_page.h`
+- [`stp_token_from_bytes`](modules/include.settings_page.h.md#stp_token_from_bytes) function in `include/settings_page.h`
+- [`stp_token_from_bytes`](modules/src.settings_page.c.md#stp_token_from_bytes) function in `src/settings_page.c`
+- [`STP_TOKEN_LEN`](modules/include.settings_page.h.md#stp_token_len) macro in `include/settings_page.h`
+- [`stp_token_ok`](modules/include.settings_page.h.md#stp_token_ok) function in `include/settings_page.h`
+- [`stp_token_ok`](modules/src.settings_page.c.md#stp_token_ok) function in `src/settings_page.c`
+- [`STP_VAL_MAX`](modules/src.settings_page.c.md#stp_val_max) macro in `src/settings_page.c`
 - [`strcmp`](modules/gui.browser_ui.c.md#strcmp) function in `gui/browser_ui.c`
 - [`string`](modules/gui.browser_ui.c.md#string) function in `gui/browser_ui.c`
 - [`string`](modules/include.tab.h.md#string) function in `include/tab.h`
@@ -3700,6 +3770,7 @@
 - [`tls_capture`](modules/src.secure_fetch.c.md#tls_capture) struct in `src/secure_fetch.c`
 - [`to`](modules/include.render_doc.h.md#rd_block-to) method of `rd_block` in `include/render_doc.h`
 - [`toggle`](modules/gui.browser_ui.c.md#toggle) function in `gui/browser_ui.c`
+- [`token_ok`](modules/include.settings_page.h.md#stp_changes-token_ok) type_alias of `stp_changes` in `include/settings_page.h`
 - [`too`](modules/src.render_doc.c.md#too) function in `src/render_doc.c`
 - [`tor_enabled`](modules/include.net_realm.h.md#tor_enabled) type_alias in `include/net_realm.h`
 - [`translate`](modules/include.css.h.md#css_style-translate) method of `css_style` in `include/css.h`
@@ -3779,7 +3850,6 @@
 - [`UI_BTN_MIDDLE`](modules/gui.browser_ui.c.md#ui_btn_middle) macro in `gui/browser_ui.c`
 - [`UI_BTN_W`](modules/gui.ui_render.c.md#ui_btn_w) macro in `gui/ui_render.c`
 - [`UI_BUTTON_HPAD`](modules/gui.browser_ui.c.md#ui_button_hpad) macro in `gui/browser_ui.c`
-- [`UI_CHECK_SZ`](modules/gui.browser_ui.c.md#ui_check_sz) macro in `gui/browser_ui.c`
 - [`ui_clamp_scroll`](modules/include.ui.h.md#ui_clamp_scroll) function in `include/ui.h`
 - [`ui_clamp_scroll`](modules/src.ui_layout.c.md#ui_clamp_scroll) function in `src/ui_layout.c`
 - [`UI_CONTROL_FONT`](modules/gui.browser_ui.c.md#ui_control_font) macro in `gui/browser_ui.c`
@@ -3788,8 +3858,6 @@
 - [`UI_FONT_SIZE`](modules/gui.browser_ui_internal.h.md#ui_font_size) macro in `gui/browser_ui_internal.h`
 - [`UI_FONT_SIZE`](modules/gui.ui_render.c.md#ui_font_size) macro in `gui/ui_render.c`
 - [`UI_FORM_FIELDS_MAX`](modules/gui.browser_ui.c.md#ui_form_fields_max) macro in `gui/browser_ui.c`
-- [`UI_HAMBURGER_GAP`](modules/gui.browser_ui.c.md#ui_hamburger_gap) macro in `gui/browser_ui.c`
-- [`UI_HAMBURGER_W`](modules/gui.browser_ui.c.md#ui_hamburger_w) macro in `gui/browser_ui.c`
 - [`UI_HEADING_LEVELS`](modules/gui.browser_ui_internal.h.md#ui_heading_levels) macro in `gui/browser_ui_internal.h`
 - [`ui_hot`](modules/gui.browser_ui.c.md#ui_hot) type_alias in `gui/browser_ui.c`
 - [`UI_HOT_NONE`](modules/gui.browser_ui.c.md#ui_hot_none) macro in `gui/browser_ui.c`
@@ -3811,12 +3879,6 @@
 - [`UI_MARGIN`](modules/gui.browser_ui.c.md#ui_margin) macro in `gui/browser_ui.c`
 - [`UI_MARGIN`](modules/gui.ui_render.c.md#ui_margin) macro in `gui/ui_render.c`
 - [`UI_MAX_TABS`](modules/gui.browser_ui.c.md#ui_max_tabs) macro in `gui/browser_ui.c`
-- [`ui_menu_action`](modules/gui.browser_ui.c.md#ui_menu_action) enum in `gui/browser_ui.c`
-- [`UI_MENU_COUNT`](modules/gui.browser_ui.c.md#ui_menu_count) macro in `gui/browser_ui.c`
-- [`ui_menu_item`](modules/gui.browser_ui.c.md#ui_menu_item) struct in `gui/browser_ui.c`
-- [`UI_MENU_PAD`](modules/gui.browser_ui.c.md#ui_menu_pad) macro in `gui/browser_ui.c`
-- [`UI_MENU_RADIUS`](modules/gui.browser_ui.c.md#ui_menu_radius) macro in `gui/browser_ui.c`
-- [`UI_MENU_W`](modules/gui.browser_ui.c.md#ui_menu_w) macro in `gui/browser_ui.c`
 - [`UI_OVERLINE_OFFSET`](modules/gui.browser_ui.c.md#ui_overline_offset) macro in `gui/browser_ui.c`
 - [`ui_persisted_prefs`](modules/include.ui.h.md#ui_persisted_prefs) function in `include/ui.h`
 - [`UI_READER_COLUMN_W`](modules/gui.browser_ui.c.md#ui_reader_column_w) macro in `gui/browser_ui.c`
@@ -3949,10 +4011,10 @@
 - [`way`](modules/gui.browser_ui.c.md#way) function in `gui/browser_ui.c`
 - [`way`](modules/include.svg_paint.h.md#way) function in `include/svg_paint.h`
 - [`wc_caps`](modules/include.webcaps.h.md#wc_caps) struct in `include/webcaps.h`
+- [`wc_derive`](modules/gui.browser_ui.c.md#wc_derive) function in `gui/browser_ui.c`
 - [`wc_derive`](modules/src.webcaps.c.md#wc_derive) function in `src/webcaps.c`
 - [`wc_from_flags`](modules/src.webcaps.c.md#wc_from_flags) function in `src/webcaps.c`
 - [`wc_input`](modules/include.webcaps.h.md#wc_input) struct in `include/webcaps.h`
-- [`wc_render_caps`](modules/gui.browser_ui.c.md#wc_render_caps) function in `gui/browser_ui.c`
 - [`wc_render_caps`](modules/src.webcaps.c.md#wc_render_caps) function in `src/webcaps.c`
 - [`wc_safe`](modules/src.webcaps.c.md#wc_safe) function in `src/webcaps.c`
 - [`WD_MAX_NAMES`](modules/src.wl_display.c.md#wd_max_names) macro in `src/wl_display.c`

@@ -54,7 +54,7 @@ flowchart LR
 
 ### `browser_init`
 
-`function` | [src/browser.c:197](../../src/browser.c#L197)
+`function` | [src/browser.c:198](../../src/browser.c#L198)
 
 ```c
 browser_status browser_init(browser_state *bs)
@@ -78,7 +78,7 @@ browser_status browser_init(browser_state *bs)
 
 ### `browser_free`
 
-`function` | [src/browser.c:208](../../src/browser.c#L208)
+`function` | [src/browser.c:209](../../src/browser.c#L209)
 
 ```c
 void browser_free(browser_state *bs)
@@ -104,7 +104,7 @@ Safe on NULL and zero-initialised.
 
 ### `browser_set_url_bar`
 
-`function` | [src/browser.c:220](../../src/browser.c#L220)
+`function` | [src/browser.c:221](../../src/browser.c#L221)
 
 ```c
 browser_status browser_set_url_bar(browser_state *bs, const char *url)
@@ -127,7 +127,7 @@ browser_status browser_set_url_bar(browser_state *bs, const char *url)
 
 ### `browser_commit_url_bar`
 
-`function` | [src/browser.c:232](../../src/browser.c#L232)
+`function` | [src/browser.c:233](../../src/browser.c#L233)
 
 ```c
 browser_status browser_commit_url_bar(browser_state *bs)
@@ -149,7 +149,7 @@ browser_status browser_commit_url_bar(browser_state *bs)
 
 ### `browser_navigate`
 
-`function` | [src/browser.c:288](../../src/browser.c#L288)
+`function` | [src/browser.c:289](../../src/browser.c#L289)
 
 ```c
 browser_status browser_navigate(browser_state *bs, const char *url)
@@ -174,7 +174,7 @@ browser_status browser_navigate(browser_state *bs, const char *url)
 
 ### `browser_push_state`
 
-`function` | [src/browser.c:320](../../src/browser.c#L320)
+`function` | [src/browser.c:321](../../src/browser.c#L321)
 
 ```c
 browser_status browser_push_state(browser_state *bs, const char *url)
@@ -197,7 +197,7 @@ browser_status browser_push_state(browser_state *bs, const char *url)
 
 ### `browser_replace_state`
 
-`function` | [src/browser.c:328](../../src/browser.c#L328)
+`function` | [src/browser.c:329](../../src/browser.c#L329)
 
 ```c
 browser_status browser_replace_state(browser_state *bs, const char *url)
@@ -222,7 +222,7 @@ browser_status browser_replace_state(browser_state *bs, const char *url)
 
 ### `browser_set_entry_scroll`
 
-`function` | [src/browser.c:341](../../src/browser.c#L341)
+`function` | [src/browser.c:342](../../src/browser.c#L342)
 
 ```c
 void browser_set_entry_scroll(browser_state *bs, double scroll)
@@ -247,7 +247,7 @@ A new entry starts at 0; a non-finite value is ignored and a negative one is sto
 
 ### `browser_entry_scroll`
 
-`function` | [src/browser.c:346](../../src/browser.c#L346)
+`function` | [src/browser.c:347](../../src/browser.c#L347)
 
 ```c
 double browser_entry_scroll(const browser_state *bs)
@@ -267,7 +267,7 @@ double browser_entry_scroll(const browser_state *bs)
 
 ### `browser_entry_doc`
 
-`function` | [src/browser.c:351](../../src/browser.c#L351)
+`function` | [src/browser.c:352](../../src/browser.c#L352)
 
 ```c
 int browser_entry_doc(const browser_state *bs, size_t pos)
@@ -292,7 +292,7 @@ Document id of entry pos, or -1 when out of range / NULL.
 
 ### `browser_doc_index`
 
-`function` | [src/browser.c:356](../../src/browser.c#L356)
+`function` | [src/browser.c:357](../../src/browser.c#L357)
 
 ```c
 int browser_doc_index(const browser_state *bs)
@@ -316,7 +316,7 @@ Index of the current entry within its document's contiguous run of entries (0 fo
 
 ### `browser_back`
 
-`function` | [src/browser.c:364](../../src/browser.c#L364)
+`function` | [src/browser.c:365](../../src/browser.c#L365)
 
 ```c
 browser_status browser_back(browser_state *bs)
@@ -340,7 +340,7 @@ browser_status browser_back(browser_state *bs)
 
 ### `browser_forward`
 
-`function` | [src/browser.c:377](../../src/browser.c#L377)
+`function` | [src/browser.c:378](../../src/browser.c#L378)
 
 ```c
 browser_status browser_forward(browser_state *bs)
@@ -364,7 +364,7 @@ browser_status browser_forward(browser_state *bs)
 
 ### `browser_can_back`
 
-`function` | [src/browser.c:390](../../src/browser.c#L390)
+`function` | [src/browser.c:391](../../src/browser.c#L391)
 
 ```c
 int browser_can_back(const browser_state *bs)
@@ -388,7 +388,7 @@ Query helpers.
 
 ### `browser_can_forward`
 
-`function` | [src/browser.c:394](../../src/browser.c#L394)
+`function` | [src/browser.c:395](../../src/browser.c#L395)
 
 ```c
 int browser_can_forward(const browser_state *bs)
@@ -408,7 +408,7 @@ int browser_can_forward(const browser_state *bs)
 
 ### `browser_current_url`
 
-`function` `const` | [src/browser.c:398](../../src/browser.c#L398)
+`function` `const` | [src/browser.c:399](../../src/browser.c#L399)
 
 ```c
 const char *browser_current_url(const browser_state *bs)
@@ -430,7 +430,7 @@ const char *browser_current_url(const browser_state *bs)
 
 ### `browser_url_bar_selection`
 
-`function` | [src/browser.c:403](../../src/browser.c#L403)
+`function` | [src/browser.c:404](../../src/browser.c#L404)
 
 ```c
 int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)
@@ -460,7 +460,7 @@ Lets the GUI copy/cut the selected text and paint the highlight. NULL-safe.
 
 ### `browser_url_bar_delete_selection`
 
-`function` | [src/browser.c:414](../../src/browser.c#L414)
+`function` | [src/browser.c:415](../../src/browser.c#L415)
 
 ```c
 int browser_url_bar_delete_selection(browser_state *bs)
@@ -490,7 +490,7 @@ Used by cut and by an edit over a selection.
 
 ### `browser_url_bar_insert`
 
-`function` | [src/browser.c:424](../../src/browser.c#L424)
+`function` | [src/browser.c:425](../../src/browser.c#L425)
 
 ```c
 browser_status browser_url_bar_insert(browser_state *bs, char c)
@@ -513,7 +513,7 @@ browser_status browser_url_bar_insert(browser_state *bs, char c)
 
 ### `browser_url_bar_backspace`
 
-`function` | [src/browser.c:439](../../src/browser.c#L439)
+`function` | [src/browser.c:440](../../src/browser.c#L440)
 
 ```c
 browser_status browser_url_bar_backspace(browser_state *bs)
@@ -535,7 +535,7 @@ browser_status browser_url_bar_backspace(browser_state *bs)
 
 ### `browser_url_bar_delete`
 
-`function` | [src/browser.c:453](../../src/browser.c#L453)
+`function` | [src/browser.c:454](../../src/browser.c#L454)
 
 ```c
 browser_status browser_url_bar_delete(browser_state *bs)
@@ -557,7 +557,7 @@ browser_status browser_url_bar_delete(browser_state *bs)
 
 ### `browser_url_bar_move_cursor`
 
-`function` | [src/browser.c:464](../../src/browser.c#L464)
+`function` | [src/browser.c:465](../../src/browser.c#L465)
 
 ```c
 browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)
@@ -578,7 +578,7 @@ browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)
 
 ### `browser_url_bar_extend_cursor`
 
-`function` | [src/browser.c:474](../../src/browser.c#L474)
+`function` | [src/browser.c:475](../../src/browser.c#L475)
 
 ```c
 browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)
@@ -599,7 +599,7 @@ browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)
 
 ### `browser_url_bar_set_cursor`
 
-`function` | [src/browser.c:483](../../src/browser.c#L483)
+`function` | [src/browser.c:484](../../src/browser.c#L484)
 
 ```c
 browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)
@@ -621,7 +621,7 @@ browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int ext
 
 ### `browser_url_bar_select_all`
 
-`function` | [src/browser.c:491](../../src/browser.c#L491)
+`function` | [src/browser.c:492](../../src/browser.c#L492)
 
 ```c
 browser_status browser_url_bar_select_all(browser_state *bs)
@@ -641,7 +641,7 @@ browser_status browser_url_bar_select_all(browser_state *bs)
 
 ### `browser_url_bar_clear`
 
-`function` | [src/browser.c:498](../../src/browser.c#L498)
+`function` | [src/browser.c:499](../../src/browser.c#L499)
 
 ```c
 browser_status browser_url_bar_clear(browser_state *bs)
@@ -661,7 +661,7 @@ browser_status browser_url_bar_clear(browser_state *bs)
 
 ### `browser_set_page`
 
-`function` | [src/browser.c:507](../../src/browser.c#L507)
+`function` | [src/browser.c:508](../../src/browser.c#L508)
 
 ```c
 browser_status browser_set_page(browser_state *bs, const char *title, const char *text, int error)
@@ -684,7 +684,7 @@ browser_status browser_set_page(browser_state *bs, const char *title, const char
 
 ### `browser_set_status`
 
-`function` | [src/browser.c:529](../../src/browser.c#L529)
+`function` | [src/browser.c:530](../../src/browser.c#L530)
 
 ```c
 browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)
@@ -700,15 +700,13 @@ browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t n
 
 **Returns:** `browser_status`
 
-*Called by:* [`arrives`](gui.browser_ui.c.md#arrives)
-
 ---
 
 <a id="browser_status_text"></a>
 
 ### `browser_status_text`
 
-`function` `const` | [src/browser.c:543](../../src/browser.c#L543)
+`function` `const` | [src/browser.c:544](../../src/browser.c#L544)
 
 ```c
 const char *browser_status_text(const browser_state *bs, uint64_t now_ms)
@@ -733,7 +731,7 @@ The active status text, or NULL when there is none or it has expired at now_ms.
 
 ### `browser_is_exception`
 
-`function` | [src/browser.c:562](../../src/browser.c#L562)
+`function` | [src/browser.c:563](../../src/browser.c#L563)
 
 ```c
 int browser_is_exception(const browser_state *bs, const char *host)
@@ -760,7 +758,7 @@ Exception list: hosts explicitly allowed to use weak TLS.
 
 ### `browser_add_exception`
 
-`function` | [src/browser.c:570](../../src/browser.c#L570)
+`function` | [src/browser.c:571](../../src/browser.c#L571)
 
 ```c
 browser_status browser_add_exception(browser_state *bs, const char *host)
@@ -783,7 +781,7 @@ browser_status browser_add_exception(browser_state *bs, const char *host)
 
 ### `browser_closed_push`
 
-`function` | [src/browser.c:588](../../src/browser.c#L588)
+`function` | [src/browser.c:589](../../src/browser.c#L589)
 
 ```c
 browser_status browser_closed_push(browser_closed *c, const char *url)
@@ -804,7 +802,7 @@ browser_status browser_closed_push(browser_closed *c, const char *url)
 
 ### `browser_closed_pop`
 
-`function` | [src/browser.c:603](../../src/browser.c#L603)
+`function` | [src/browser.c:604](../../src/browser.c#L604)
 
 ```c
 int browser_closed_pop(browser_closed *c, char *out, size_t cap)
@@ -832,7 +830,7 @@ Takes the most recently closed URL into out[cap].
 
 ### `browser_commit_pending`
 
-`function` | [src/browser.c:615](../../src/browser.c#L615)
+`function` | [src/browser.c:616](../../src/browser.c#L616)
 
 ```c
 void browser_commit_pending(browser_state *bs)
@@ -856,7 +854,7 @@ A navigate while pending first aborts the pending one (the new one replaces it);
 
 ### `browser_abort_pending`
 
-`function` | [src/browser.c:620](../../src/browser.c#L620)
+`function` | [src/browser.c:621](../../src/browser.c#L621)
 
 ```c
 int browser_abort_pending(browser_state *bs)
@@ -880,7 +878,7 @@ int browser_abort_pending(browser_state *bs)
 
 ### `browser_has_pending`
 
-`function` | [src/browser.c:650](../../src/browser.c#L650)
+`function` | [src/browser.c:651](../../src/browser.c#L651)
 
 ```c
 int browser_has_pending(const browser_state *bs)

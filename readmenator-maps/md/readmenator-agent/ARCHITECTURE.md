@@ -7,6 +7,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_anchor.c` -> `include/dom.h`
 - `fuzz/fuzz_anchor.c` -> `include/html_parse.h`
 - `fuzz/fuzz_anchor.c` -> `include/url.h`
+- `fuzz/fuzz_app_menu.c` -> `include/app_menu.h`
 - `fuzz/fuzz_box_blur.c` -> `include/box_blur.h`
 - `fuzz/fuzz_box_tree.c` -> `include/box_tree.h`
 - `fuzz/fuzz_box_tree.c` -> `include/page_view.h`
@@ -70,6 +71,8 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_prefs.c` -> `include/prefs.h`
 - `fuzz/fuzz_request_headers.c` -> `include/request_policy.h`
 - `fuzz/fuzz_scroll_req.c` -> `include/scroll_req.h`
+- `fuzz/fuzz_settings_page.c` -> `include/about_page.h`
+- `fuzz/fuzz_settings_page.c` -> `include/settings_page.h`
 - `fuzz/fuzz_smooth_scroll.c` -> `include/smooth_scroll.h`
 - `fuzz/fuzz_svg_render.c` -> `include/svg_render.h`
 - `fuzz/fuzz_table_layout.c` -> `include/pres_hints.h`
@@ -86,7 +89,9 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_webfont_register.c` -> `include/text_shape.h`
 - `fuzz/fuzz_webfont_register.c` -> `include/webfont.h`
 - `gui/browser_ui.c` -> `gui/browser_ui_internal.h`
+- `gui/browser_ui.c` -> `include/about_page.h`
 - `gui/browser_ui.c` -> `include/anchor.h`
+- `gui/browser_ui.c` -> `include/app_menu.h`
 - `gui/browser_ui.c` -> `include/block_flow.h`
 - `gui/browser_ui.c` -> `include/box_blur.h`
 - `gui/browser_ui.c` -> `include/box_style.h`
@@ -134,6 +139,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/browser_ui.c` -> `include/request_policy.h`
 - `gui/browser_ui.c` -> `include/scroll_req.h`
 - `gui/browser_ui.c` -> `include/secure_fetch.h`
+- `gui/browser_ui.c` -> `include/settings_page.h`
 - `gui/browser_ui.c` -> `include/shm_slots.h`
 - `gui/browser_ui.c` -> `include/smooth_scroll.h`
 - `gui/browser_ui.c` -> `include/svg_paint.h`
@@ -155,6 +161,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/browser_ui.c` -> `include/wl_guard.h`
 - `gui/browser_ui.c` -> `include/ws_hub.h`
 - `gui/browser_ui.c` -> `include/zoom.h`
+- `gui/browser_ui_internal.h` -> `include/app_menu.h`
 - `gui/browser_ui_internal.h` -> `include/chrome_layout.h`
 - `gui/browser_ui_internal.h` -> `include/freedom_config.h`
 - `gui/browser_ui_internal.h` -> `include/link_preview.h`
@@ -163,6 +170,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_mask_img.c` -> `gui/browser_ui_internal.h`
 - `gui/bui_mask_img.c` -> `include/box_style.h`
 - `gui/bui_mask_img.c` -> `include/css.h`
+- `gui/bui_menu.c` -> `gui/browser_ui_internal.h`
 - `gui/bui_theme.c` -> `gui/browser_ui_internal.h`
 - `gui/bui_theme.c` -> `include/css.h`
 - `gui/bui_theme.c` -> `include/css_color.h`
@@ -225,6 +233,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/render_doc.h` -> `include/page_view.h`
 - `include/render_doc.h` -> `include/render_policy.h`
 - `include/secure_fetch.h` -> `include/anti_fp.h`
+- `include/settings_page.h` -> `include/identity.h`
 - `include/sheet_cache.h` -> `include/css.h`
 - `include/svg_paint.h` -> `include/svg_render.h`
 - `include/svg_raster.h` -> `include/image_decode.h`
@@ -238,8 +247,10 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/webcaps.h` -> `include/js_policy.h`
 - `include/webcaps.h` -> `include/render_policy.h`
 - `include/ws_hub.h` -> `include/secure_fetch.h`
+- `src/about_page.c` -> `include/about_page.h`
 - `src/anchor.c` -> `include/anchor.h`
 - `src/anti_fp.c` -> `include/anti_fp.h`
+- `src/app_menu.c` -> `include/app_menu.h`
 - `src/block_flow.c` -> `include/block_flow.h`
 - `src/box_blur.c` -> `include/box_blur.h`
 - `src/box_style.c` -> `include/box_style.h`
@@ -247,6 +258,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/box_tree.c` -> `include/box_tree.h`
 - `src/box_tree.c` -> `include/compositor.h`
 - `src/box_tree.c` -> `include/css.h`
+- `src/browser.c` -> `include/about_page.h`
 - `src/browser.c` -> `include/browser.h`
 - `src/browser.c` -> `include/util.h`
 - `src/cached_fetch.c` -> `include/cached_fetch.h`
@@ -484,17 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/page_view.c` -> `include/sheet_cache.h`
 - `src/page_view.c` -> `include/svg_render.h`
 - `src/page_view.c` -> `include/util.h`
-- `src/pdf_export.c` -> `include/pdf_export.h`
-- `src/perf_trace.c` -> `include/perf_trace.h`
-- `src/pq_seal.c` -> `include/pq_seal.h`
-- `src/prefetch.c` -> `include/import_map.h`
-- `src/prefetch.c` -> `include/prefetch.h`
-- `src/prefetch.c` -> `include/url.h`
-- `src/prefs.c` -> `include/prefs.h`
-- `src/prefs.c` -> `include/zoom.h`
-- `src/pres_hints.c` -> `include/css_color.h`
-- `src/pres_hints.c` -> `include/pres_hints.h`
-- `src/profile.c` -> `include/disk_store.h`
-- `src/profile.c` -> `include/profile.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

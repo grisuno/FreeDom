@@ -1,5 +1,16 @@
-# Subsystem: include (page 1 of 6)
-Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB_include_p3.md](KB_include_p3.md), [KB_include_p4.md](KB_include_p4.md), [KB_include_p5.md](KB_include_p5.md), [KB_include_p6.md](KB_include_p6.md)
+# Subsystem: include (page 1 of 7)
+Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB_include_p3.md](KB_include_p3.md), [KB_include_p4.md](KB_include_p4.md), [KB_include_p5.md](KB_include_p5.md), [KB_include_p6.md](KB_include_p6.md), [KB_include_p7.md](KB_include_p7.md)
+
+## include/about_page.h
+- Doc: ab_query_len: Classifies url (case-insensitive name).
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `ab_page` (enum, line 14)
+  - `ab_query_len` (function, line 28) `unsigned long ab_query_len(const char *query);`
+  - `ab_canonical` (function, line 31) `const char *ab_canonical(ab_page p);`
+  - `FREEDOM_ABOUT_PAGE_H` (macro, line 2) `#define FREEDOM_ABOUT_PAGE_H`
+- Imported by: `fuzz/fuzz_settings_page.c`, `gui/browser_ui.c`, `src/about_page.c`, `src/browser.c`, `tests/test_about_page.c`
 
 ## include/anchor.h
 - Doc: anc_collect: Writes target and its element subtree in preorder (*nsub handles), then the...
@@ -59,6 +70,38 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `FP_SEC_FETCH_SITE_NONE` (macro, line 47) `#define FP_SEC_FETCH_SITE_NONE`
   - `FP_SEC_FETCH_USER_ON` (macro, line 48) `#define FP_SEC_FETCH_USER_ON`
 - Imported by: `include/secure_fetch.h`, `src/anti_fp.c`, `src/identity.c`, `src/js_env.c`, `src/secure_fetch.c`, `src/tab.c`, `tests/test_anti_fp.c`, `tests/test_identity.c`
+
+## include/app_menu.h
+- Doc: am_count: const char *shortcut;   /* "" when none int         checkable;  /* draws a check mark...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `am_item` (struct, line 51)
+  - `am_rect` (struct, line 58)
+  - `am_layout` (struct, line 60)
+  - `am_action` (enum, line 26)
+  - `am_part` (enum, line 43)
+  - `action` (type_alias, line 50) `typedef struct am_item { am_action action;`
+  - `h` (type_alias, line 57) `typedef struct am_rect { double x, y, w, h;`
+  - `panel` (type_alias, line 59) `typedef struct am_layout { am_rect panel;`
+  - `am_count` (function, line 68) `int am_count(void);`
+  - `am_item_at` (function, line 71) `const am_item *am_item_at(int row);`
+  - `am_row_of` (function, line 74) `int am_row_of(am_action a);`
+  - `height` (function, line 77) `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...`
+  - `am_hit` (function, line 84) `int am_hit(const am_layout *l, double x, double y, am_part *part);`
+  - `am_step` (function, line 88) `int am_step(int row, int dir);`
+  - `FREEDOM_APP_MENU_H` (macro, line 2) `#define FREEDOM_APP_MENU_H`
+  - `AM_PANEL_W` (macro, line 15) `#define AM_PANEL_W`
+  - `AM_ROW_H` (macro, line 16) `#define AM_ROW_H`
+  - `AM_ROW_MIN_H` (macro, line 17) `#define AM_ROW_MIN_H`
+  - `AM_ZOOM_H` (macro, line 18) `#define AM_ZOOM_H`
+  - `AM_SEP_H` (macro, line 19) `#define AM_SEP_H`
+  - `AM_PAD` (macro, line 20) `#define AM_PAD`
+  - `AM_GAP_Y` (macro, line 21) `#define AM_GAP_Y`
+  - `AM_ZOOM_BTN_W` (macro, line 22) `#define AM_ZOOM_BTN_W`
+  - `AM_ZOOM_LABEL_W` (macro, line 23) `#define AM_ZOOM_LABEL_W`
+  - `AM_MAX_ROWS` (macro, line 24) `#define AM_MAX_ROWS`
+- Imported by: `fuzz/fuzz_app_menu.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `src/app_menu.c`, `tests/test_app_menu.c`
 
 ## include/block_flow.h
 - Doc: block_flow (bf_) -- vertical margin collapsing for block-level boxes.
@@ -436,58 +479,6 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `CSS_PSEUDO_PLACEHOLDER` (macro, line 1254) `#define CSS_PSEUDO_PLACEHOLDER`
 - Depends on: `include/css_color.h`, `include/css_counter.h`, `include/css_mq.h`
 - Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_text_case.c`, `gui/browser_ui.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/box_tree.c`, `src/compositor.c`, `src/css.c`, `src/css_box.c`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/js_native.c`, `src/page_view.c`, `src/render_doc.c`, `src/tab.c`, `src/text_case.c`, `src/text_shape.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
-
-## include/css_atrule.h
-- Doc: car_ops: The questions @supports asks the caller's own engine. prop is lowercased and * both...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `car_ops` (struct, line 22)
-  - `car_layers` (struct, line 31)
-  - `car_supports` (function, line 29) `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);`
-  - `car_layer_rank` (function, line 40) `int car_layer_rank(car_layers *L, const char *name, size_t len);`
-  - `car_effective_spec` (function, line 44) `int car_effective_spec(int spec, int layer, int important);`
-  - `FREEDOM_CSS_ATRULE_H` (macro, line 2) `#define FREEDOM_CSS_ATRULE_H`
-  - `CAR_MAX_DEPTH` (macro, line 15) `#define CAR_MAX_DEPTH`
-  - `CAR_MAX_LAYERS` (macro, line 16) `#define CAR_MAX_LAYERS`
-  - `CAR_LAYER_NAME_MAX` (macro, line 17) `#define CAR_LAYER_NAME_MAX`
-  - `CAR_INLINE_SPEC` (macro, line 18) `#define CAR_INLINE_SPEC`
-- Imported by: `src/css.c`, `src/css_atrule.c`, `tests/test_css_atrule.c`
-
-## include/css_box.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `cb_length_px` (function, line 15) `int cb_length_px(const char *v, double *px);`
-  - `block` (function, line 19) `* For contexts with no element and no containing block (media query values). */ int cb_math_length_px(const char *v...`
-  - `cb_interp_len` (function, line 21) `int cb_interp_len(const char *v, int allow_auto, int *out);`
-  - `cb_emit_len` (function, line 22) `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
-  - `cb_expand_box4` (function, line 24) `int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
-  - `cb_expand_box2` (function, line 26) `int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int...`
-  - `cb_interp_lp` (function, line 28) `int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
-  - `cb_value_em_milli` (function, line 30) `int cb_value_em_milli(const char *v);`
-  - `rectangle` (function, line 32) `* rectangle (top, right, bottom, left): px[i] + pm[i]/1000 of the border box (height for * top/bottom, width for...`
-  - `cb_lp_can_be_nonneg` (function, line 36) `int cb_lp_can_be_nonneg(int px_val, int pct_pm);`
-  - `cb_next_ws_token` (function, line 37) `int cb_next_ws_token(const char **p, char *tok, size_t cap);`
-  - `cb_interp_align` (function, line 38) `int cb_interp_align(const char *v);`
-  - `cb_interp_fontsize_ex` (function, line 39) `int cb_interp_fontsize_ex(const char *v, int *abs_out);`
-  - `cb_interp_lineheight` (function, line 40) `int cb_interp_lineheight(const char *v);`
-  - `cb_interp_weight` (function, line 41) `int cb_interp_weight(const char *v);`
-  - `cb_interp_style` (function, line 42) `int cb_interp_style(const char *v);`
-  - `cb_interp_textdeco` (function, line 43) `int cb_interp_textdeco(const char *v);`
-  - `cb_interp_display` (function, line 44) `int cb_interp_display(const char *v);`
-  - `cb_interp_gap` (function, line 45) `int cb_interp_gap(const char *v);`
-  - `cb_interp_justify` (function, line 46) `int cb_interp_justify(const char *v);`
-  - `cb_interp_gridcols` (function, line 47) `int cb_interp_gridcols(const char *v);`
-  - `cb_expand_grid_template_cols` (function, line 48) `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
-  - `strings` (function, line 50) `* Quoted area strings (the grid-template shorthand's row half) are skipped. */ int...`
-  - `FREEDOM_CSS_BOX_H` (macro, line 2) `#define FREEDOM_CSS_BOX_H`
-  - `CB_AUTO_REJECT` (macro, line 10) `#define CB_AUTO_REJECT`
-  - `CB_AUTO_VALUE` (macro, line 11) `#define CB_AUTO_VALUE`
-  - `CB_AUTO_RESET` (macro, line 12) `#define CB_AUTO_RESET`
-  - `CB_AUTO_RESET_NONE` (macro, line 13) `#define CB_AUTO_RESET_NONE`
-- Depends on: `include/css_decl.h`
-- Imported by: `src/css.c`, `src/css_box.c`, `src/css_mq.c`, `src/css_text.c`, `tests/test_css_box.c`
 
 
 Next: [KB_include_p2.md](KB_include_p2.md)

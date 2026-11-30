@@ -10,6 +10,7 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `ui_theme` (struct, line 43)
   - `bui_chrome_view` (struct, line 132)
   - `bui_find_view` (struct, line 151)
+  - `bui_menu_view` (struct, line 202)
   - `ui_theme_mode` (enum, line 107)
   - `b` (type_alias, line 40) `typedef struct ui_rgb { double r, g, b;`
   - `body_font` (type_alias, line 42) `typedef struct ui_theme { double body_font;`
@@ -24,7 +25,8 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `bui_paint_site_panel` (function, line 184) `void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g, int hot_action);`
   - `bui_paint_link_status` (function, line 191) `double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left, double right, double...`
   - `bui_link_status_flips` (function, line 196) `int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y);`
-  - `area` (function, line 201) `* tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*, * resolved by...`
+  - `bui_paint_menu` (function, line 211) `void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);`
+  - `area` (function, line 216) `* tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*, * resolved by...`
   - `FREEDOM_BROWSER_UI_INTERNAL_H` (macro, line 2) `#define FREEDOM_BROWSER_UI_INTERNAL_H`
   - `UI_FONT_SIZE` (macro, line 30) `#define UI_FONT_SIZE`
   - `UI_TEXT_MARGIN` (macro, line 31) `#define UI_TEXT_MARGIN`
@@ -32,8 +34,8 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `BUI_CHROME_FONT` (macro, line 127) `#define BUI_CHROME_FONT`
   - `BUI_CHROME_FONT_SIZE` (macro, line 128) `#define BUI_CHROME_FONT_SIZE`
   - `BUI_URL_FONT_SIZE` (macro, line 129) `#define BUI_URL_FONT_SIZE`
-- Depends on: `include/chrome_layout.h`, `include/freedom_config.h`, `include/link_preview.h`, `include/video_controls.h`
-- Imported by: `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`
+- Depends on: `include/app_menu.h`, `include/chrome_layout.h`, `include/freedom_config.h`, `include/link_preview.h`, `include/video_controls.h`
+- Imported by: `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_mask_img.c`, `gui/bui_menu.c`, `gui/bui_theme.c`
 
 ## gui/bui_chrome.c
 - Doc: tab_path: void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {...
@@ -127,6 +129,24 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `bui_paint_mask_image` (function, line 17) `int bui_paint_mask_image(cairo_t *c, cairo_surface_t *img, int nat_w, int nat_h,
                 ...`
 - Depends on: `gui/browser_ui_internal.h`, `include/box_style.h`, `include/css.h`
+
+## gui/bui_menu.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `text_baseline` (function, line 31) `static void text_baseline(cairo_t *cr, const am_rect *r, double *base)`
+  - `zoom_button` (function, line 37) `static void zoom_button(cairo_t *cr, const ui_theme *th, const am_rect *b, int hot)`
+  - `paint_zoom_row` (function, line 43) `static void paint_zoom_row(cairo_t *cr, const ui_theme *th, const bui_menu_view *v, const am_rect...`
+  - `bui_paint_menu` (function, line 79) `void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v)`
+  - `BUI_MENU_RADIUS` (macro, line 12) `#define BUI_MENU_RADIUS`
+  - `BUI_MENU_ROW_RADIUS` (macro, line 13) `#define BUI_MENU_ROW_RADIUS`
+  - `BUI_MENU_CHECK_W` (macro, line 14) `#define BUI_MENU_CHECK_W`
+  - `BUI_MENU_TEXT_PAD` (macro, line 15) `#define BUI_MENU_TEXT_PAD`
+  - `BUI_MENU_SHADOW` (macro, line 16) `#define BUI_MENU_SHADOW`
+  - `BUI_MENU_SHADOW_A` (macro, line 17) `#define BUI_MENU_SHADOW_A`
+  - `BUI_MENU_DIM` (macro, line 18) `#define BUI_MENU_DIM`
+  - `BUI_MENU_GLYPH` (macro, line 19) `#define BUI_MENU_GLYPH`
+- Depends on: `gui/browser_ui_internal.h`
 
 ## gui/bui_theme.c
 - Doc: ui_theme_default: bui_theme — presentation palettes for the Wayland/Cairo GUI.

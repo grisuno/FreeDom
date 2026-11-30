@@ -1,5 +1,49 @@
-# Subsystem: include (page 3 of 6)
+# Subsystem: include (page 3 of 7)
 Previous: [KB_include_p2.md](KB_include_p2.md)
+
+## include/dom_debug.h
+- Doc: dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `dd_format` (function, line 36) `size_t dd_format(const rd_doc *doc, char *out, size_t cap);`
+  - `dd_format_css` (function, line 41) `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap);`
+  - `FREEDOM_DOM_DEBUG_H` (macro, line 2) `#define FREEDOM_DOM_DEBUG_H`
+  - `DD_FIELD_MAX` (macro, line 28) `#define DD_FIELD_MAX`
+- Depends on: `include/render_doc.h`
+- Imported by: `fuzz/fuzz_dom_debug.c`, `src/dom_debug.c`, `src/freedom.c`, `tests/test_dom_debug.c`
+
+## include/download.h
+- Doc: dl_should_download: 1 if the response should be saved (attachment, or a non-renderable media...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `dl_status` (enum, line 33)
+  - `dl_should_download` (function, line 43) `int dl_should_download(const char *content_type, const char *content_disposition);`
+  - `literal` (function, line 47) `* a static string literal (never freed). */ const char *dl_ext_for_type(const char *content_type);`
+  - `DL_ERR_OVERFLOW` (function, line 56) `* DL_ERR_OVERFLOW (out left empty). url/content_disposition NULL => absent. */ dl_status dl_pick_name(const char...`
+  - `basename` (function, line 61) `* sanitized basename (a name still containing '/' is rejected => DL_ERR_OVERFLOW, * so the path can never escape...`
+  - `FREEDOM_DOWNLOAD_H` (macro, line 2) `#define FREEDOM_DOWNLOAD_H`
+  - `DL_NAME_MAX` (macro, line 29) `#define DL_NAME_MAX`
+  - `DL_FALLBACK_NAME` (macro, line 30) `#define DL_FALLBACK_NAME`
+  - `DL_MAX_BYTES` (macro, line 31) `#define DL_MAX_BYTES`
+- Imported by: `fuzz/fuzz_download.c`, `gui/browser_ui.c`, `src/download.c`, `tests/test_download.c`
+
+## include/exact_key.h
+- Doc: exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ek_key` (struct, line 17)
+  - `ek_init` (function, line 24) `void ek_init(ek_key *k);`
+  - `ek_reset` (function, line 27) `void ek_reset(ek_key *k);`
+  - `ek_put` (function, line 31) `void ek_put(ek_key *k, const void *p, size_t len);`
+  - `ek_equal` (function, line 34) `int ek_equal(const ek_key *a, const ek_key *b);`
+  - `ek_swap` (function, line 37) `void ek_swap(ek_key *a, ek_key *b);`
+  - `ek_free` (function, line 40) `void ek_free(ek_key *k);`
+  - `FREEDOM_EXACT_KEY_H` (macro, line 2) `#define FREEDOM_EXACT_KEY_H`
+  - `EK_MAX_BYTES` (macro, line 15) `#define EK_MAX_BYTES`
+- Imported by: `fuzz/fuzz_exact_key.c`, `gui/browser_ui.c`, `src/exact_key.c`, `tests/test_exact_key.c`
 
 ## include/fb_cmdline.h
 - Doc: fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define...
@@ -403,31 +447,29 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `idn_config` (struct, line 37)
-  - `idn_geo_mode` (enum, line 25)
-  - `user_agent` (type_alias, line 36) `typedef struct idn_config { char user_agent[IDN_UA_MAX];`
-  - `idn_defaults` (function, line 50) `void idn_defaults(idn_config *c);`
-  - `idn_is_default` (function, line 53) `int idn_is_default(const idn_config *c);`
-  - `idn_set_user_agent` (function, line 56) `int idn_set_user_agent(idn_config *c, const char *ua);`
-  - `idn_set_languages` (function, line 57) `int idn_set_languages(idn_config *c, const char *list);`
-  - `idn_set_geo` (function, line 58) `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m);`
-  - `idn_clear_geo` (function, line 59) `void idn_clear_geo(idn_config *c);`
-  - `idn_user_agent` (function, line 62) `const char *idn_user_agent(const idn_config *c);`
-  - `idn_accept_language` (function, line 63) `size_t idn_accept_language(const idn_config *c, char *out, size_t cap);`
-  - `idn_primary_language` (function, line 64) `size_t idn_primary_language(const idn_config *c, char *out, size_t cap);`
-  - `idn_serialize` (function, line 68) `size_t idn_serialize(const idn_config *c, char *out, size_t cap);`
-  - `idn_parse` (function, line 72) `void idn_parse(idn_config *c, const char *text);`
-  - `idn_apply_query` (function, line 75) `unsigned idn_apply_query(idn_config *c, const char *query);`
-  - `idn_render_page` (function, line 78) `size_t idn_render_page(const idn_config *c, char *out, size_t cap);`
+  - `idn_config` (struct, line 36)
+  - `idn_geo_mode` (enum, line 24)
+  - `user_agent` (type_alias, line 35) `typedef struct idn_config { char user_agent[IDN_UA_MAX];`
+  - `idn_defaults` (function, line 49) `void idn_defaults(idn_config *c);`
+  - `idn_is_default` (function, line 52) `int idn_is_default(const idn_config *c);`
+  - `idn_set_user_agent` (function, line 55) `int idn_set_user_agent(idn_config *c, const char *ua);`
+  - `idn_set_languages` (function, line 56) `int idn_set_languages(idn_config *c, const char *list);`
+  - `idn_set_geo` (function, line 57) `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m);`
+  - `idn_clear_geo` (function, line 58) `void idn_clear_geo(idn_config *c);`
+  - `idn_user_agent` (function, line 61) `const char *idn_user_agent(const idn_config *c);`
+  - `idn_accept_language` (function, line 62) `size_t idn_accept_language(const idn_config *c, char *out, size_t cap);`
+  - `idn_primary_language` (function, line 63) `size_t idn_primary_language(const idn_config *c, char *out, size_t cap);`
+  - `idn_serialize` (function, line 67) `size_t idn_serialize(const idn_config *c, char *out, size_t cap);`
+  - `idn_parse` (function, line 71) `void idn_parse(idn_config *c, const char *text);`
+  - `idn_apply_query` (function, line 74) `unsigned idn_apply_query(idn_config *c, const char *query);`
   - `FREEDOM_IDENTITY_H` (macro, line 2) `#define FREEDOM_IDENTITY_H`
   - `IDN_UA_MAX` (macro, line 16) `#define IDN_UA_MAX`
   - `IDN_LANG_MAX` (macro, line 17) `#define IDN_LANG_MAX`
   - `IDN_LANG_TAGS_MAX` (macro, line 18) `#define IDN_LANG_TAGS_MAX`
   - `IDN_SERIAL_MAX` (macro, line 19) `#define IDN_SERIAL_MAX`
-  - `IDN_PAGE_MAX` (macro, line 20) `#define IDN_PAGE_MAX`
-  - `IDN_GEO_ACC_MIN` (macro, line 22) `#define IDN_GEO_ACC_MIN`
-  - `IDN_GEO_ACC_MAX` (macro, line 23) `#define IDN_GEO_ACC_MAX`
-- Imported by: `fuzz/fuzz_identity.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/identity.c`, `src/tab.c`, `tests/test_identity.c`
+  - `IDN_GEO_ACC_MIN` (macro, line 21) `#define IDN_GEO_ACC_MIN`
+  - `IDN_GEO_ACC_MAX` (macro, line 22) `#define IDN_GEO_ACC_MAX`
+- Imported by: `fuzz/fuzz_identity.c`, `gui/browser_ui.c`, `include/settings_page.h`, `src/freedom.c`, `src/identity.c`, `src/tab.c`, `tests/test_identity.c`
 
 ## include/image_decode.h
 - Doc: img_pixels: A decoded bitmap that owns its pixel buffer.
@@ -449,52 +491,6 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `IMG_MAX_DIM` (macro, line 71) `#define IMG_MAX_DIM`
   - `IMG_MAX_PIXELS` (macro, line 72) `#define IMG_MAX_PIXELS`
 - Imported by: `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `include/svg_raster.h`, `src/image_decode.c`, `src/tab.c`, `tests/test_freedom.c`, `tests/test_image_decode.c`
-
-## include/import_map.h
-- Doc: im_resolve: Resolves specifier as imported from base (the importing module's URL).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `im_map` (type_alias, line 23) `typedef struct im_map im_map;`
-  - `algorithm` (function, line 13) `* resolution algorithm (scopes, exact and prefix matches). URL resolution is the * caller's (the same resolver the...`
-  - `map` (function, line 28) `* map (fail closed = no mapping). NULL only on OOM. */ im_map *im_parse(const char *json, size_t len, const char...`
-  - `im_resolve` (function, line 33) `int im_resolve(const im_map *m, const char *base, const char *specifier, im_url_fn resolve, void *ctx, char *out...`
-  - `im_count` (function, line 37) `size_t im_count(const im_map *m);`
-  - `im_free` (function, line 40) `void im_free(im_map *m);`
-  - `FREEDOM_IMPORT_MAP_H` (macro, line 2) `#define FREEDOM_IMPORT_MAP_H`
-  - `IM_MAX_TEXT` (macro, line 17) `#define IM_MAX_TEXT`
-  - `IM_MAX_ENTRIES` (macro, line 18) `#define IM_MAX_ENTRIES`
-  - `IM_MAX_SCOPES` (macro, line 19) `#define IM_MAX_SCOPES`
-- Imported by: `fuzz/fuzz_import_map.c`, `src/import_map.c`, `src/prefetch.c`, `src/tab.c`, `tests/test_import_map.c`
-
-## include/interp.h
-- Doc: ip_ease: Compute eased t for normalized t ∈ [0,1].
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ip_ease_fn` (struct, line 38)
-  - `ip_keyframe` (struct, line 70)
-  - `ip_anim` (struct, line 101)
-  - `ip_easing` (enum, line 25)
-  - `ip_val_kind` (enum, line 54)
-  - `ip_direction` (enum, line 87)
-  - `ip_fill_mode` (enum, line 94)
-  - `kind` (type_alias, line 37) `typedef struct ip_ease_fn { ip_easing kind;`
-  - `pct` (type_alias, line 69) `typedef struct ip_keyframe { double pct;`
-  - `val_kind` (type_alias, line 100) `typedef struct ip_anim { ip_val_kind val_kind;`
-  - `ip_ease` (function, line 48) `double ip_ease(double t, const ip_ease_fn *fn);`
-  - `ip_lerp` (function, line 60) `double ip_lerp(double a, double b, double t);`
-  - `ip_lerp_color` (function, line 61) `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t);`
-  - `ip_interp` (function, line 62) `double ip_interp(ip_val_kind kind, double a, double b, double t);`
-  - `ip_kf_interp` (function, line 78) `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf, int n_kf, double pct);`
-  - `ip_anim_init` (function, line 121) `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease, const ip_keyframe *kf, int n_kf, double...`
-  - `ip_anim_tick` (function, line 128) `int ip_anim_tick(ip_anim *a, double dt_ms);`
-  - `ip_anim_current` (function, line 131) `double ip_anim_current(const ip_anim *a);`
-  - `ip_anim_done` (function, line 134) `int ip_anim_done(const ip_anim *a);`
-  - `FREEDOM_INTERP_H` (macro, line 2) `#define FREEDOM_INTERP_H`
-  - `IP_MAX_KEYFRAMES` (macro, line 68) `#define IP_MAX_KEYFRAMES`
-  - `IP_ITERATION_INFINITE` (macro, line 85) `#define IP_ITERATION_INFINITE`
-- Imported by: `gui/browser_ui.c`, `src/css.c`, `src/interp.c`, `tests/test_interp.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

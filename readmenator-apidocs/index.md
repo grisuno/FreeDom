@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 320 modules, 4308 documented entities, documentation coverage 44.9% (1916/4270 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 329 modules, 4379 documented entities, documentation coverage 44.9% (1950/4341 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (177), h (124), py (14), sh (5)
+Languages: c (183), h (127), py (14), sh (5)
 
 ## Modules
 
@@ -24,6 +24,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | Module | Summary | Types | Callables | Coverage |
 |---|---|---|---|---|
 | [`fuzz/fuzz_anchor.c`](modules/fuzz.fuzz_anchor.c.md) | Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a | 0 | 1 | 50.0% |
+| [`fuzz/fuzz_app_menu.c`](modules/fuzz.fuzz_app_menu.c.md) | libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes, | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_box_blur.c`](modules/fuzz.fuzz_box_blur.c.md) | libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_box_tree.c`](modules/fuzz.fuzz_box_tree.c.md) | Hostile box trees (any parent graph, cycles included) through the positioned paint | 0 | 3 | 50.0% |
 | [`fuzz/fuzz_browser.c`](modules/fuzz.fuzz_browser.c.md) |  | 2 | 3 | 33.3% |
@@ -62,6 +63,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | [`fuzz/fuzz_prefs.c`](modules/fuzz.fuzz_prefs.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_request_headers.c`](modules/fuzz.fuzz_request_headers.c.md) |  | 0 | 0 | 0.0% |
 | [`fuzz/fuzz_scroll_req.c`](modules/fuzz.fuzz_scroll_req.c.md) | fuzz_scroll_req -- spec/scroll_req.md: a hostile wire record either decodes to an | 0 | 1 | 50.0% |
+| [`fuzz/fuzz_settings_page.c`](modules/fuzz.fuzz_settings_page.c.md) | libFuzzer harness for settings_page + about_page (spec/settings_page.md, | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_site_panel.c`](modules/fuzz.fuzz_site_panel.c.md) | libFuzzer harness for site_panel (spec/site_panel.md): a hostile URL and KE-group text | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_smooth_scroll.c`](modules/fuzz.fuzz_smooth_scroll.c.md) | libFuzzer harness for smooth_scroll (spec/smooth_scroll.md): drives random sequences of | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_svg_render.c`](modules/fuzz.fuzz_svg_render.c.md) |  | 0 | 1 | 0.0% |
@@ -79,10 +81,11 @@ Languages: c (177), h (124), py (14), sh (5)
 
 | Module | Summary | Types | Callables | Coverage |
 |---|---|---|---|---|
-| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) |  | 52 | 224 | 31.4% |
-| [`gui/browser_ui_internal.h`](modules/gui.browser_ui_internal.h.md) |  | 7 | 18 | 57.7% |
+| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) |  | 50 | 217 | 31.3% |
+| [`gui/browser_ui_internal.h`](modules/gui.browser_ui_internal.h.md) |  | 8 | 19 | 53.6% |
 | [`gui/bui_chrome.c`](modules/gui.bui_chrome.c.md) |  | 0 | 35 | 52.8% |
 | [`gui/bui_mask_img.c`](modules/gui.bui_mask_img.c.md) | bui_mask_img -- paints a mask-image: url() layer into a mask surface. | 0 | 1 | 50.0% |
+| [`gui/bui_menu.c`](modules/gui.bui_menu.c.md) |  | 0 | 9 | 30.0% |
 | [`gui/bui_theme.c`](modules/gui.bui_theme.c.md) |  | 0 | 6 | 85.7% |
 | [`gui/freedom_view.c`](modules/gui.freedom_view.c.md) |  | 0 | 2 | 0.0% |
 | [`gui/ui_render.c`](modules/gui.ui_render.c.md) |  | 1 | 6 | 37.5% |
@@ -91,8 +94,10 @@ Languages: c (177), h (124), py (14), sh (5)
 
 | Module | Summary | Types | Callables | Coverage |
 |---|---|---|---|---|
+| [`include/about_page.h`](modules/include.about_page.h.md) |  | 1 | 2 | 50.0% |
 | [`include/anchor.h`](modules/include.anchor.h.md) |  | 1 | 7 | 55.6% |
 | [`include/anti_fp.h`](modules/include.anti_fp.h.md) |  | 0 | 34 | 60.0% |
+| [`include/app_menu.h`](modules/include.app_menu.h.md) |  | 8 | 12 | 47.6% |
 | [`include/block_flow.h`](modules/include.block_flow.h.md) | block_flow (bf_) -- vertical margin collapsing for block-level boxes. | 0 | 3 | 50.0% |
 | [`include/box_blur.h`](modules/include.box_blur.h.md) | Gaussian blur of an 8-bit alpha mask by three box passes per axis (spec/box_blur.md). | 0 | 4 | 60.0% |
 | [`include/box_style.h`](modules/include.box_style.h.md) |  | 12 | 18 | 64.5% |
@@ -144,7 +149,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | [`include/hostedit.h`](modules/include.hostedit.h.md) |  | 2 | 4 | 57.1% |
 | [`include/html_parse.h`](modules/include.html_parse.h.md) |  | 6 | 18 | 48.0% |
 | [`include/http_cache.h`](modules/include.http_cache.h.md) |  | 5 | 13 | 21.1% |
-| [`include/identity.h`](modules/include.identity.h.md) |  | 3 | 20 | 45.8% |
+| [`include/identity.h`](modules/include.identity.h.md) |  | 3 | 18 | 40.9% |
 | [`include/image_decode.h`](modules/include.image_decode.h.md) |  | 4 | 9 | 42.9% |
 | [`include/import_map.h`](modules/include.import_map.h.md) |  | 1 | 8 | 30.0% |
 | [`include/interp.h`](modules/include.interp.h.md) |  | 10 | 11 | 31.8% |
@@ -182,6 +187,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | [`include/request_policy.h`](modules/include.request_policy.h.md) |  | 1 | 9 | 54.5% |
 | [`include/scroll_req.h`](modules/include.scroll_req.h.md) |  | 7 | 6 | 35.7% |
 | [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) |  | 9 | 38 | 52.1% |
+| [`include/settings_page.h`](modules/include.settings_page.h.md) |  | 7 | 7 | 66.7% |
 | [`include/sha2.h`](modules/include.sha2.h.md) |  | 1 | 4 | 50.0% |
 | [`include/sheet_cache.h`](modules/include.sheet_cache.h.md) |  | 5 | 6 | 66.7% |
 | [`include/shm_slots.h`](modules/include.shm_slots.h.md) |  | 2 | 4 | 42.9% |
@@ -214,8 +220,10 @@ Languages: c (177), h (124), py (14), sh (5)
 
 | Module | Summary | Types | Callables | Coverage |
 |---|---|---|---|---|
+| [`src/about_page.c`](modules/src.about_page.c.md) |  | 1 | 3 | 40.0% |
 | [`src/anchor.c`](modules/src.anchor.c.md) | anchor.c — the indicated part of a document and where it sits (spec/anchor.md). | 0 | 6 | 71.4% |
 | [`src/anti_fp.c`](modules/src.anti_fp.c.md) |  | 0 | 22 | 73.9% |
+| [`src/app_menu.c`](modules/src.app_menu.c.md) |  | 0 | 7 | 62.5% |
 | [`src/block_flow.c`](modules/src.block_flow.c.md) | block_flow (bf_) -- vertical margin collapsing. | 0 | 3 | 50.0% |
 | [`src/box_blur.c`](modules/src.box_blur.c.md) |  | 0 | 5 | 33.3% |
 | [`src/box_style.c`](modules/src.box_style.c.md) |  | 2 | 42 | 31.1% |
@@ -266,7 +274,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | [`src/hostedit.c`](modules/src.hostedit.c.md) |  | 1 | 4 | 33.3% |
 | [`src/html_parse.c`](modules/src.html_parse.c.md) |  | 1 | 17 | 42.1% |
 | [`src/http_cache.c`](modules/src.http_cache.c.md) |  | 2 | 18 | 14.3% |
-| [`src/identity.c`](modules/src.identity.c.md) |  | 0 | 15 | 50.0% |
+| [`src/identity.c`](modules/src.identity.c.md) |  | 0 | 14 | 46.7% |
 | [`src/image_decode.c`](modules/src.image_decode.c.md) |  | 3 | 13 | 35.3% |
 | [`src/import_map.c`](modules/src.import_map.c.md) |  | 4 | 6 | 45.5% |
 | [`src/interp.c`](modules/src.interp.c.md) |  | 0 | 13 | 71.4% |
@@ -312,6 +320,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | [`src/request_policy.c`](modules/src.request_policy.c.md) |  | 0 | 7 | 62.5% |
 | [`src/scroll_req.c`](modules/src.scroll_req.c.md) |  | 0 | 4 | 80.0% |
 | [`src/secure_fetch.c`](modules/src.secure_fetch.c.md) |  | 6 | 45 | 28.8% |
+| [`src/settings_page.c`](modules/src.settings_page.c.md) |  | 3 | 10 | 42.9% |
 | [`src/sha2.c`](modules/src.sha2.c.md) |  | 0 | 6 | 42.9% |
 | [`src/sheet_cache.c`](modules/src.sheet_cache.c.md) | sheet_cache -- see include/sheet_cache.h and spec/sheet_cache.md. | 4 | 6 | 81.8% |
 | [`src/smooth_scroll.c`](modules/src.smooth_scroll.c.md) | smooth_scroll (sms_) -- spec/smooth_scroll.md. | 0 | 6 | 14.3% |

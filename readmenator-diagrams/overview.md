@@ -6,8 +6,8 @@ graph LR
     include_page_view["include: page_view"]
     include_bui_chrome["include: bui_chrome"]
     include_http_cache["include: http_cache"]
-    include_secure_fetch["include: secure_fetch"]
     include_browser["include: browser"]
+    include_secure_fetch["include: secure_fetch"]
     include_text_shape["include: text_shape"]
     include_svg_render["include: svg_render"]
     include_download["include: download"]
@@ -18,7 +18,7 @@ graph LR
     include_sha2["include: sha2"]
     include_subreq_batch["include: subreq_batch"]
     tools["tools"]
-    include_browser_ui -- "calls into" --> include_svg_render
+    include_browser_ui -- "depends on" --> include_svg_render
     include_browser_ui -- "depends on" --> include_download
     include_browser_ui -- "calls into" --> include_prefetch
     include_browser_ui -- "calls into" --> include_fb_cmdline
@@ -28,8 +28,8 @@ graph LR
     include_browser_ui -- "calls into" --> include_page_view
     include_browser_ui -- "calls into" --> include_bui_chrome
     include_browser_ui -- "calls into" --> include_http_cache
-    include_browser_ui -- "calls into" --> include_secure_fetch
     include_browser_ui -- "calls into" --> include_browser
+    include_browser_ui -- "calls into" --> include_secure_fetch
     include_browser_ui -- "calls into" --> include_text_shape
     include_svg_render -- "calls into" --> include_fb_cmdline
     include_svg_render -- "calls into" --> src_tab
@@ -73,8 +73,8 @@ graph LR
     src_tab -- "calls into" --> src_css
     src_tab -- "calls into" --> include_page_view
     src_tab -- "calls into" --> include_bui_chrome
-    src_tab -- "calls into" --> include_secure_fetch
     src_tab -- "calls into" --> include_browser
+    src_tab -- "calls into" --> include_secure_fetch
     src_tab -- "calls into" --> include_text_shape
     src_css -- "calls into" --> include_browser_ui
     src_css -- "calls into" --> include_prefetch
@@ -95,8 +95,8 @@ graph LR
     include_page_view -- "calls into" --> src_css
     include_page_view -- "calls into" --> include_bui_chrome
     include_page_view -- "calls into" --> include_http_cache
-    include_page_view -- "calls into" --> include_secure_fetch
     include_page_view -- "calls into" --> include_browser
+    include_page_view -- "calls into" --> include_secure_fetch
     include_page_view -- "calls into" --> include_text_shape
     include_bui_chrome -- "calls into" --> include_browser_ui
     include_bui_chrome -- "calls into" --> include_fb_cmdline
@@ -112,6 +112,14 @@ graph LR
     include_http_cache -- "calls into" --> include_bui_chrome
     include_http_cache -- "calls into" --> include_browser
     include_http_cache -- "calls into" --> include_text_shape
+    include_browser -- "calls into" --> include_browser_ui
+    include_browser -- "calls into" --> include_download
+    include_browser -- "calls into" --> include_fb_cmdline
+    include_browser -- "calls into" --> src_tab
+    include_browser -- "calls into" --> src_css
+    include_browser -- "calls into" --> include_page_view
+    include_browser -- "calls into" --> include_bui_chrome
+    include_browser -- "depends on" --> include_secure_fetch
     include_secure_fetch -- "calls into" --> include_browser_ui
     include_secure_fetch -- "calls into" --> include_fb_cmdline
     include_secure_fetch -- "calls into" --> src_tab
@@ -119,13 +127,6 @@ graph LR
     include_secure_fetch -- "calls into" --> include_page_view
     include_secure_fetch -- "calls into" --> include_bui_chrome
     include_secure_fetch -- "calls into" --> include_http_cache
-    include_secure_fetch -- "calls into" --> include_browser
-    include_browser -- "calls into" --> include_browser_ui
-    include_browser -- "calls into" --> include_fb_cmdline
-    include_browser -- "calls into" --> src_tab
-    include_browser -- "calls into" --> src_css
-    include_browser -- "calls into" --> include_page_view
-    include_browser -- "calls into" --> include_bui_chrome
     include_text_shape -- "calls into" --> include_browser_ui
     include_text_shape -- "calls into" --> include_prefetch
     include_text_shape -- "calls into" --> include_fb_cmdline
@@ -139,8 +140,8 @@ graph LR
     click include_page_view href "./include_page_view.md" "Details"
     click include_bui_chrome href "./include_bui_chrome.md" "Details"
     click include_http_cache href "./include_http_cache.md" "Details"
-    click include_secure_fetch href "./include_secure_fetch.md" "Details"
     click include_browser href "./include_browser.md" "Details"
+    click include_secure_fetch href "./include_secure_fetch.md" "Details"
     click include_text_shape href "./include_text_shape.md" "Details"
     click include_svg_render href "./include_svg_render.md" "Details"
     click include_download href "./include_download.md" "Details"
@@ -151,7 +152,7 @@ graph LR
 
 ## Details
 
-Static architecture map of 432 files (c, h, py, sh) in 18 components: include: browser_ui, src: tab, src: css, include: page_view, include: bui_chrome, include: http_cache, include: secure_fetch, include: browser. Structure is extracted statically without LLM calls; component prose may be enriched locally.
+Static architecture map of 444 files (c, h, py, sh) in 18 components: include: browser_ui, src: tab, src: css, include: page_view, include: bui_chrome, include: http_cache, include: browser, include: secure_fetch. Structure is extracted statically without LLM calls; component prose may be enriched locally.
 
 ### include: browser_ui (1)
 
@@ -215,7 +216,7 @@ include: page_view groups 43 files (c, h) around FREEDOM_PAGE_VIEW_H, pv_status,
 
 ### include: bui_chrome (5)
 
-include: bui_chrome groups 30 files (c, h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. libFuzzer harness for chrome_layout (spec/chrome_layout.md): a hostile URL (a page
+include: bui_chrome groups 35 files (c, h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
 
 **Related Classes/Methods**:
 
@@ -243,7 +244,22 @@ include: http_cache groups 28 files (c, h) around FREEDOM_LOCAL_STORE_H, LS_KEY_
 - <a href="../include/local_store.h">include/local_store.h::LS_OVERHEAD</a>
 - <a href="../include/local_store.h#L32-L33">include/local_store.h::LS_MAX_PLAINTEXT</a>
 
-### include: secure_fetch (7)
+### include: browser (7)
+
+include: browser groups 27 files (c, h) around FREEDOM_HOSTBLOCK_H, hb_set, hb_list, hb_decision, hb_status. pos: define SNAP_MAX 512
+
+**Related Classes/Methods**:
+
+- <a href="../include/hostblock.h#L2-L28">include/hostblock.h::FREEDOM_HOSTBLOCK_H</a>
+- <a href="../include/hostblock.h#L29-L31">include/hostblock.h::hb_set</a>
+- <a href="../include/hostblock.h#L32-L36">include/hostblock.h::hb_list</a>
+- <a href="../include/hostblock.h#L37-L41">include/hostblock.h::hb_decision</a>
+- <a href="../include/hostblock.h#L42-L48">include/hostblock.h::hb_status</a>
+- <a href="../include/hostblock.h#L49-L51">include/hostblock.h::hb_new</a>
+- <a href="../include/hostblock.h#L52-L64">include/hostblock.h::hb_free</a>
+- <a href="../include/hostblock.h#L65-L74">include/hostblock.h::walked</a>
+
+### include: secure_fetch (8)
 
 include: secure_fetch groups 24 files (c, h) around FREEDOM_ANTI_FP_H, FP_TIMER_RESOLUTION_MS, FP_USER_AGENT, FP_ACCEPT_LANGUAGE, FP_ACCEPT_LANGUAGE_HEADER. libFuzzer harness for identity (spec/identity.md) and he_cdn_kind (spec/hostedit.md):
 
@@ -257,21 +273,6 @@ include: secure_fetch groups 24 files (c, h) around FREEDOM_ANTI_FP_H, FP_TIMER_
 - <a href="../include/anti_fp.h#L40-L44">include/anti_fp.h::FP_ACCEPT_HEADER_NAV</a>
 - <a href="../include/anti_fp.h">include/anti_fp.h::FP_SEC_FETCH_DEST_NAV</a>
 - <a href="../include/anti_fp.h">include/anti_fp.h::FP_SEC_FETCH_MODE_NAV</a>
-
-### include: browser (8)
-
-include: browser groups 20 files (c, h) around FREEDOM_HOSTBLOCK_H, hb_set, hb_list, hb_decision, hb_status. pos: define SNAP_MAX 512
-
-**Related Classes/Methods**:
-
-- <a href="../include/hostblock.h#L2-L28">include/hostblock.h::FREEDOM_HOSTBLOCK_H</a>
-- <a href="../include/hostblock.h#L29-L31">include/hostblock.h::hb_set</a>
-- <a href="../include/hostblock.h#L32-L36">include/hostblock.h::hb_list</a>
-- <a href="../include/hostblock.h#L37-L41">include/hostblock.h::hb_decision</a>
-- <a href="../include/hostblock.h#L42-L48">include/hostblock.h::hb_status</a>
-- <a href="../include/hostblock.h#L49-L51">include/hostblock.h::hb_new</a>
-- <a href="../include/hostblock.h#L52-L64">include/hostblock.h::hb_free</a>
-- <a href="../include/hostblock.h#L65-L74">include/hostblock.h::walked</a>
 
 ### include: text_shape (9)
 

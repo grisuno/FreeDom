@@ -29,6 +29,14 @@ wc_caps wc_derive(wc_input in) {
     c.images = (in.user_images != 0 || present) && not_reader;
     /* privacy-sensitive: the allow.conf AND js.conf double-consent. */
     c.net = c.cookies = c.persist = c.readback = c.gpu = c.sw = c.rtc = trusted;
+    /* The browser's own page: its script and style are ours, so they run under any
+     * policy and in reader mode; it has no host, so no trust and nothing remote. */
+    if (in.internal != 0) {
+        wc_caps own = {0};
+        own.js  = true;
+        own.css = true;
+        return own;
+    }
     return c;
 }
 

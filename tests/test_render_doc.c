@@ -870,8 +870,26 @@ static void test_node_id_carried_by_default(void **state) {
     pv_free(v);
 }
 
+/* A form control is an element too: its node_id is the handle the GUI sends its
+ * focus/input/change events to. Without it every listener on an <input> was deaf. */
+static void test_node_id_carried_on_input(void **state) {
+    (void)state;
+    pv_view *v = pv_new();
+    assert_int_equal(pv_append_input(v, 0, 1, PV_IN_TEXT, "Find", "q", "", NULL, -1,
+                                     PV_METHOD_GET), PV_OK);
+    pv_set_node_id(v, 77);
+    rd_doc *d = NULL;
+    assert_int_equal(rd_build(v, rdp_caps_safe(), TOP, &d), RD_OK);
+    const rd_block *in = first_kind(d, RD_INPUT);
+    assert_non_null(in);
+    assert_int_equal(in->node_id, 77);
+    rd_free(d);
+    pv_free(v);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_node_id_carried_on_input),
         cmocka_unit_test(test_build_null_out),
         cmocka_unit_test(test_frame_scheme_is_never_fetched_and_gated_by_images),
         cmocka_unit_test(test_container_carried_by_default),

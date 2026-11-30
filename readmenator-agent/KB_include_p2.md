@@ -1,5 +1,57 @@
-# Subsystem: include (page 2 of 6)
+# Subsystem: include (page 2 of 7)
 Previous: [KB_include.md](KB_include.md)
+
+## include/css_atrule.h
+- Doc: car_ops: The questions @supports asks the caller's own engine. prop is lowercased and * both...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `car_ops` (struct, line 22)
+  - `car_layers` (struct, line 31)
+  - `car_supports` (function, line 29) `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);`
+  - `car_layer_rank` (function, line 40) `int car_layer_rank(car_layers *L, const char *name, size_t len);`
+  - `car_effective_spec` (function, line 44) `int car_effective_spec(int spec, int layer, int important);`
+  - `FREEDOM_CSS_ATRULE_H` (macro, line 2) `#define FREEDOM_CSS_ATRULE_H`
+  - `CAR_MAX_DEPTH` (macro, line 15) `#define CAR_MAX_DEPTH`
+  - `CAR_MAX_LAYERS` (macro, line 16) `#define CAR_MAX_LAYERS`
+  - `CAR_LAYER_NAME_MAX` (macro, line 17) `#define CAR_LAYER_NAME_MAX`
+  - `CAR_INLINE_SPEC` (macro, line 18) `#define CAR_INLINE_SPEC`
+- Imported by: `src/css.c`, `src/css_atrule.c`, `tests/test_css_atrule.c`
+
+## include/css_box.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cb_length_px` (function, line 15) `int cb_length_px(const char *v, double *px);`
+  - `block` (function, line 19) `* For contexts with no element and no containing block (media query values). */ int cb_math_length_px(const char *v...`
+  - `cb_interp_len` (function, line 21) `int cb_interp_len(const char *v, int allow_auto, int *out);`
+  - `cb_emit_len` (function, line 22) `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);`
+  - `cb_expand_box4` (function, line 24) `int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);`
+  - `cb_expand_box2` (function, line 26) `int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int...`
+  - `cb_interp_lp` (function, line 28) `int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm);`
+  - `cb_value_em_milli` (function, line 30) `int cb_value_em_milli(const char *v);`
+  - `rectangle` (function, line 32) `* rectangle (top, right, bottom, left): px[i] + pm[i]/1000 of the border box (height for * top/bottom, width for...`
+  - `cb_lp_can_be_nonneg` (function, line 36) `int cb_lp_can_be_nonneg(int px_val, int pct_pm);`
+  - `cb_next_ws_token` (function, line 37) `int cb_next_ws_token(const char **p, char *tok, size_t cap);`
+  - `cb_interp_align` (function, line 38) `int cb_interp_align(const char *v);`
+  - `cb_interp_fontsize_ex` (function, line 39) `int cb_interp_fontsize_ex(const char *v, int *abs_out);`
+  - `cb_interp_lineheight` (function, line 40) `int cb_interp_lineheight(const char *v);`
+  - `cb_interp_weight` (function, line 41) `int cb_interp_weight(const char *v);`
+  - `cb_interp_style` (function, line 42) `int cb_interp_style(const char *v);`
+  - `cb_interp_textdeco` (function, line 43) `int cb_interp_textdeco(const char *v);`
+  - `cb_interp_display` (function, line 44) `int cb_interp_display(const char *v);`
+  - `cb_interp_gap` (function, line 45) `int cb_interp_gap(const char *v);`
+  - `cb_interp_justify` (function, line 46) `int cb_interp_justify(const char *v);`
+  - `cb_interp_gridcols` (function, line 47) `int cb_interp_gridcols(const char *v);`
+  - `cb_expand_grid_template_cols` (function, line 48) `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap);`
+  - `strings` (function, line 50) `* Quoted area strings (the grid-template shorthand's row half) are skipped. */ int...`
+  - `FREEDOM_CSS_BOX_H` (macro, line 2) `#define FREEDOM_CSS_BOX_H`
+  - `CB_AUTO_REJECT` (macro, line 10) `#define CB_AUTO_REJECT`
+  - `CB_AUTO_VALUE` (macro, line 11) `#define CB_AUTO_VALUE`
+  - `CB_AUTO_RESET` (macro, line 12) `#define CB_AUTO_RESET`
+  - `CB_AUTO_RESET_NONE` (macro, line 13) `#define CB_AUTO_RESET_NONE`
+- Depends on: `include/css_decl.h`
+- Imported by: `src/css.c`, `src/css_box.c`, `src/css_mq.c`, `src/css_text.c`, `tests/test_css_box.c`
 
 ## include/css_chain.h
 - Doc: cch_element_matches: Nonzero iff the parsed selector *sel matches element `el`, built against...
@@ -434,50 +486,6 @@ Previous: [KB_include.md](KB_include.md)
   - `DOM_MAX_HANDLES` (macro, line 220) `#define DOM_MAX_HANDLES`
 - Depends on: `include/html_parse.h`
 - Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view.c`, `src/tab.c`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_page_view.c`
-
-## include/dom_debug.h
-- Doc: dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `dd_format` (function, line 36) `size_t dd_format(const rd_doc *doc, char *out, size_t cap);`
-  - `dd_format_css` (function, line 41) `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap);`
-  - `FREEDOM_DOM_DEBUG_H` (macro, line 2) `#define FREEDOM_DOM_DEBUG_H`
-  - `DD_FIELD_MAX` (macro, line 28) `#define DD_FIELD_MAX`
-- Depends on: `include/render_doc.h`
-- Imported by: `fuzz/fuzz_dom_debug.c`, `src/dom_debug.c`, `src/freedom.c`, `tests/test_dom_debug.c`
-
-## include/download.h
-- Doc: dl_should_download: 1 if the response should be saved (attachment, or a non-renderable media...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `dl_status` (enum, line 33)
-  - `dl_should_download` (function, line 43) `int dl_should_download(const char *content_type, const char *content_disposition);`
-  - `literal` (function, line 47) `* a static string literal (never freed). */ const char *dl_ext_for_type(const char *content_type);`
-  - `DL_ERR_OVERFLOW` (function, line 56) `* DL_ERR_OVERFLOW (out left empty). url/content_disposition NULL => absent. */ dl_status dl_pick_name(const char...`
-  - `basename` (function, line 61) `* sanitized basename (a name still containing '/' is rejected => DL_ERR_OVERFLOW, * so the path can never escape...`
-  - `FREEDOM_DOWNLOAD_H` (macro, line 2) `#define FREEDOM_DOWNLOAD_H`
-  - `DL_NAME_MAX` (macro, line 29) `#define DL_NAME_MAX`
-  - `DL_FALLBACK_NAME` (macro, line 30) `#define DL_FALLBACK_NAME`
-  - `DL_MAX_BYTES` (macro, line 31) `#define DL_MAX_BYTES`
-- Imported by: `fuzz/fuzz_download.c`, `gui/browser_ui.c`, `src/download.c`, `tests/test_download.c`
-
-## include/exact_key.h
-- Doc: exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ek_key` (struct, line 17)
-  - `ek_init` (function, line 24) `void ek_init(ek_key *k);`
-  - `ek_reset` (function, line 27) `void ek_reset(ek_key *k);`
-  - `ek_put` (function, line 31) `void ek_put(ek_key *k, const void *p, size_t len);`
-  - `ek_equal` (function, line 34) `int ek_equal(const ek_key *a, const ek_key *b);`
-  - `ek_swap` (function, line 37) `void ek_swap(ek_key *a, ek_key *b);`
-  - `ek_free` (function, line 40) `void ek_free(ek_key *k);`
-  - `FREEDOM_EXACT_KEY_H` (macro, line 2) `#define FREEDOM_EXACT_KEY_H`
-  - `EK_MAX_BYTES` (macro, line 15) `#define EK_MAX_BYTES`
-- Imported by: `fuzz/fuzz_exact_key.c`, `gui/browser_ui.c`, `src/exact_key.c`, `tests/test_exact_key.c`
 
 
 Next: [KB_include_p3.md](KB_include_p3.md)

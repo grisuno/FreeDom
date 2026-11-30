@@ -104,7 +104,6 @@ This community groups 59 file(s) rooted at `src` with dominant language c (cohes
 - [dataflow DEAD_STORE] `src/box_tree.c:334` `layout_grid` `tracked`: `tracked` assigned at line 334 but never read afterwards.
 - [dataflow DEAD_STORE] `src/box_tree.c:337` `layout_grid` `jx`: `jx` assigned at line 337 but never read afterwards.
 - [dataflow DEAD_STORE] `src/box_tree.c:565` `bt_containing_block` `ancestor`: `ancestor` assigned at line 565 but never read afterwards.
-- [dataflow DEAD_STORE] `src/box_tree.c:831` `bt_resolve_positioning_ex` `z_auto`: `z_auto` assigned at line 831 but never read afterwards.
 
 ## Open Questions
 

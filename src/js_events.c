@@ -139,7 +139,8 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id,
     /* Build: __dispatchEvent(NODE_ID, "event_type", {key: "...", keyCode: N, value: "..."}) */
     char src[1536];
     int n;
-    if (key != NULL && key[0] != '\0' && value != NULL && value[0] != '\0') {
+    /* An empty value is a value (the field was emptied); only NULL means "none". */
+    if (key != NULL && key[0] != '\0' && value != NULL) {
         n = snprintf(src, sizeof src,
             "__dispatchEvent(%u,\"%s\",{key:\"%s\",keyCode:%d,value:\"%s\"})",
             (unsigned)node_id, event_type, escaped_key, key_code, escaped_val);
@@ -147,7 +148,7 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id,
         n = snprintf(src, sizeof src,
             "__dispatchEvent(%u,\"%s\",{key:\"%s\",keyCode:%d})",
             (unsigned)node_id, event_type, escaped_key, key_code);
-    } else if (value != NULL && value[0] != '\0') {
+    } else if (value != NULL) {
         n = snprintf(src, sizeof src,
             "__dispatchEvent(%u,\"%s\",{value:\"%s\"})",
             (unsigned)node_id, event_type, escaped_val);

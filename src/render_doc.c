@@ -228,6 +228,8 @@ static int rd_push_input(rd_doc *d, int block_break, const pv_run *r) {
         if (b->value == NULL) return -1;
     }
     b->checked = r->checked;
+    /* Structure, like a text run's: the handle the GUI sends the control's events to. */
+    b->node_id = r->node_id;
     b->own_box_id = r->own_box_id;   /* the control's own decoration (native-chrome test) */
     if (r->select_opts != NULL) {
         b->select_opts = utf8_sanitized_dup(r->select_opts);

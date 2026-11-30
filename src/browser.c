@@ -7,6 +7,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "browser.h"
+#include "about_page.h"
 #include "util.h"
 
 #include <stdlib.h>
@@ -100,7 +101,7 @@ static int is_local_path(const char *s) {
 
 static int url_is_allowed(const char *url) {
     if (url == NULL || url[0] == '\0') return 0;
-    if (strcmp(url, "about:blank") == 0) return 1;
+    if (ab_classify(url, NULL) != AB_NONE) return 1;   /* the browser's own pages */
     if (is_https_url(url)) return 1;
 
     /* Any colon before the first slash means a non-https scheme (http:,

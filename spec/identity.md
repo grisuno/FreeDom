@@ -2,7 +2,7 @@
 
 Modulo PURO (sin I/O, sin estado global, reentrante). Modela lo que el usuario puede decidir
 sobre la identidad que Freedom presenta, la valida (fail-closed), la serializa para las prefs y
-el IPC del worker, y genera la pagina interna `about:config`.
+el IPC del worker, y sus campos se editan en la pagina interna `about:preferences` (categoria Identity, `spec/settings_page.md`).
 
 ## Doctrina
 - **Por defecto nada cambia**: `idn_defaults` = la identidad normalizada de `anti_fp` (la misma
@@ -37,17 +37,18 @@ el IPC del worker, y genera la pagina interna `about:config`.
   apagada; los tres llenos = fija; parcial = rechazado; `geo=off|fixed` explicito tambien se acepta),
   `reset=1` (query estilo formulario GET, `+`/`%XX` decodificados). Devuelve una mascara
   `IDN_REJ_*` de los campos rechazados (0 = todo aplicado); un campo rechazado no altera nada.
-- `idn_render_page(c, out, cap)`: HTML escapado de `about:config` (formulario GET con los campos,
-  estado de cada API, advertencia de anonimato). Todo valor del usuario sale escapado.
+- La página que edita estos campos es `about:preferences` (`settings_page`, tanda 109); el antiguo
+  `idn_render_page` se retiró con ella.
 
 ## Fuera de alcance
 Zona horaria, hardware (`hardwareConcurrency`, `deviceMemory`), pantalla: siguen normalizados.
 WebGL/Service Workers hasta que existan en el motor.
 
 ## Frontera de confianza del formulario
-`about:config` se envia a si misma: la GUI convierte los campos en `about:config?<query>` SOLO si la
-pagina actual es la interna (bandera puesta por la propia ruta `about:config` de `do_load` y
-`cur_top == NULL`). Un formulario de una pagina web cuyo `action` apunte a `about:config?...` NO
+`about:preferences` (alias `about:config`) se envia a si misma: la GUI convierte los campos en
+`about:preferences?<query>` SOLO si la pagina actual es la interna (bandera puesta por la propia ruta
+de `do_load` y `cur_top == NULL`), y la consulta solo se aplica con el token por proceso
+(`spec/settings_page.md`). Un formulario de una pagina web cuyo `action` apunte a `about:config?...` NO
 cambia nada (seria una pagina remota reescribiendo la identidad del usuario); sigue el camino normal
 y `fm_build` lo bloquea por no ser https.
 

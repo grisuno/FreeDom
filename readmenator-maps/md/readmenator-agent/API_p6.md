@@ -1,5 +1,73 @@
-# API (page 6 of 14)
+# API (page 6 of 15)
 Previous: [API_p5.md](API_p5.md)
+
+## include/secure_fetch.h
+Depends on: `include/anti_fp.h`
+Imported by: `gui/browser_ui.c`, `include/cached_fetch.h`, `include/ws_hub.h`, `src/freedom.c`, `src/secure_fetch.c`, `src/tab.c`, `tests/itest_secure_fetch.c`, `tests/test_secure_fetch.c`
+- `validators` (function) `include/secure_fetch.h:18` `* The security logic lives in pure validators (no I/O);`
+- `rp_sanitize_request_headers` (function) `include/secure_fetch.h:115` `* rp_sanitize_request_headers ("Name: value\n" lines);`
+- `sf_global_init` (function) `include/secure_fetch.h:242` `void sf_global_init(void);` -- Initialises process-global transport state (libcurl/OpenSSL) once, from the main thread, before any concurrent...
+- `EXCLUDED` (function) `include/secure_fetch.h:248` `* cookies are EXCLUDED (network-only, never exposed to JS) and expired cookies skipped. * Only for a TRUSTED host...`
+- `sf_cookie_put` (function) `include/secure_fetch.h:255` `void sf_cookie_put(const char *url, const char *namevalue);` -- Injects a JS-set cookie ("name=value") into the shared jar, scoped to url's host, as if it arrived via Set-Cookie...
+- `sf_cookie_line_matches` (function) `include/secure_fetch.h:260` `int sf_cookie_line_matches(const char *line, const char *host, const char *path, long now, char *out, size_t outsz);` -- Pure: parses one CURLINFO_COOKIELIST Netscape line ("domain\\tflag\\tpath\\tsecure\\t expiry\\tname\\tvalue"); if...
+- `sf_user_agent_or_default` (function) `include/secure_fetch.h:269` `const char *sf_user_agent_or_default(const char *ua);` -- Returns ua when it is a non-empty string, else SF_DEFAULT_USER_AGENT.
+- `sf_accept_language_or_default` (function) `include/secure_fetch.h:273` `const char *sf_accept_language_or_default(const char *lang);` -- As sf_user_agent_or_default for Accept-Language.
+- `sf_impersonate_kex_groups` (function) `include/secure_fetch.h:277` `const char *sf_impersonate_kex_groups(void);` -- The interim impersonation ClientHello strings (pure; single source of truth so the * shaping is unit-testable...
+- `sf_impersonate_tls13_ciphers` (function) `include/secure_fetch.h:278` `const char *sf_impersonate_tls13_ciphers(void);`
+- `skipped` (function) `include/secure_fetch.h:298` `* skipped (a classical key exchange is accepted);`
+- `sf_is_redirect_code` (function) `include/secure_fetch.h:309` `int sf_is_redirect_code(long http_code);` -- Enforces the full connection policy in order: TLS version, then KE group, then certificate chain.
+- `sf_header_value` (function) `include/secure_fetch.h:320` `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);` -- Generic header-line reader for the cache validators: when header_line is `name:` (matched case-insensitively, name...
+- `bits` (function) `include/secure_fetch.h:357` `* *flags receives CURLWS_* bits (text/binary/close/cont);`
+- `sf_ws_fd` (function) `include/secure_fetch.h:364` `int sf_ws_fd(const sf_ws *ws);` -- Non-blocking: reads one frame chunk into buf. *got == 0 when nothing is pending. *flags receives CURLWS_* bits...
+- `sf_ws_close` (function) `include/secure_fetch.h:367` `void sf_ws_close(sf_ws *ws);` -- Non-blocking: reads one frame chunk into buf. *got == 0 when nothing is pending. *flags receives CURLWS_* bits...
+- `connection` (function) `include/secure_fetch.h:371` `* on each connection (Zero Trust). Each target is re-validated and a downgrade * to http:// is refused. Exceeding...`
+- `sf_get` (function) `include/secure_fetch.h:380` `* sf_get (Zero Trust): an insecure POST is not representable. Does not follow * redirects (the caller inspects...`
+- `sf_response_free` (function) `include/secure_fetch.h:391` `void sf_response_free(sf_response *resp);` -- Performs an HTTPS POST under the given policy, sending body (body_len bytes) with the given Content-Type.
+- `exhausted` (function) `include/secure_fetch.h:402` `* is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */ int sf_fallback_policy(sf_status...`
+- `sf_rcache_put` (function) `include/secure_fetch.h:415` `int sf_rcache_put(const char *from, const char *to, time_t now);` -- Permanent-redirect memory: a 301/308 seen by sf_get_follow is remembered in RAM only (never on disk) for a day, so...
+- `sf_rcache_get` (function) `include/secure_fetch.h:416` `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);`
+- `sf_rcache_clear` (function) `include/secure_fetch.h:417` `void sf_rcache_clear(void);` -- Permanent-redirect memory: a 301/308 seen by sf_get_follow is remembered in RAM only (never on disk) for a day, so...
+- `sf_rcache_set_backing` (function) `include/secure_fetch.h:426` `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx);`
+
+## include/settings_page.h
+Depends on: `include/identity.h`
+Imported by: `fuzz/fuzz_settings_page.c`, `gui/browser_ui.c`, `src/settings_page.c`, `tests/test_settings_page.c`
+- `stp_render` (function) `include/settings_page.h:81` `size_t stp_render(const stp_state *s, char *out, size_t cap);` -- Builds the page into out (cap bytes).
+- `stp_parse` (function) `include/settings_page.h:85` `void stp_parse(const char *query, const char *token, stp_changes *out);` -- Decodes a submitted query (the text after '?', may be NULL). token is the expected * form token; without an exact...
+- `stp_cat_name` (function) `include/settings_page.h:91` `const char *stp_cat_name(stp_cat c);` -- Decodes a submitted query (the text after '?', may be NULL). token is the expected * form token; without an exact...
+- `stp_token_ok` (function) `include/settings_page.h:95` `int stp_token_ok(const char *a, const char *b);` -- 1 when a and b are equal tokens of exactly STP_TOKEN_LEN lowercase hex characters, * compared in constant time; 0...
+- `stp_token_from_bytes` (function) `include/settings_page.h:99` `void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1]);` -- Writes the hex form of 16 random bytes (caller supplies them) into out * (STP_TOKEN_LEN + 1 bytes).
+
+## include/sha2.h
+Imported by: `src/js_env.c`, `src/sha2.c`, `tests/test_sha2.c`
+- `sha_digest_len` (function) `include/sha2.h:21` `size_t sha_digest_len(sha_alg alg);` -- sha2 -- one-shot SHA-1 / SHA-256 / SHA-384 / SHA-512 (FIPS 180-4), pure and allocation-free.
+- `sha_alg_from_name` (function) `include/sha2.h:24` `int sha_alg_from_name(const char *name, sha_alg *out);` -- sha2 -- one-shot SHA-1 / SHA-256 / SHA-384 / SHA-512 (FIPS 180-4), pure and allocation-free.
+- `sha_digest` (function) `include/sha2.h:28` `int sha_digest(sha_alg alg, const void *data, size_t len, uint8_t *out);` -- Hashes data[0..len) into out (>= sha_digest_len(alg) bytes).
+
+## include/sheet_cache.h
+Depends on: `include/css.h`
+Imported by: `fuzz/fuzz_page_view.c`, `src/page_view.c`, `src/sheet_cache.c`, `src/tab.c`, `tests/test_page_view.c`, `tests/test_sheet_cache.c`
+- `shc_new` (function) `include/sheet_cache.h:52` `shc_cache *shc_new(size_t max_text_bytes);` -- max_text_bytes: texts longer than this are parsed but never retained; 0 selects * FC_SHC_MAX_TEXT_BYTES.
+- `shc_free` (function) `include/sheet_cache.h:55` `void shc_free(shc_cache *c);` -- max_text_bytes: texts longer than this are parsed but never retained; 0 selects * FC_SHC_MAX_TEXT_BYTES.
+- `shc_acquire` (function) `include/sheet_cache.h:60` `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key);` -- The parsed sheet for *key: the retained one when every input matches, a fresh parse otherwise. cache == NULL parses...
+- `shc_css` (function) `include/sheet_cache.h:64` `const css_sheet *shc_css(const shc_sheet *s);` -- The read-only sheet behind a handle; NULL when the parse itself failed (the css * module treats a NULL sheet as...
+- `shc_release` (function) `include/sheet_cache.h:67` `void shc_release(shc_sheet *s);` -- The read-only sheet behind a handle; NULL when the parse itself failed (the css * module treats a NULL sheet as...
+- `shc_stats_get` (function) `include/sheet_cache.h:70` `void shc_stats_get(const shc_cache *c, shc_stats *out);` -- The read-only sheet behind a handle; NULL when the parse itself failed (the css * module treats a NULL sheet as...
+
+## include/shm_slots.h
+Imported by: `gui/browser_ui.c`, `tests/test_shm_slots.c`
+- `ss_init` (function) `include/shm_slots.h:24` `static inline void ss_init(ss_state *s)`
+- `ss_committed` (function) `include/shm_slots.h:41` `static inline void ss_committed(ss_state *s, int i)` -- Chooses the slot to paint into: the current one if free, else the other free one.
+- `ss_released` (function) `include/shm_slots.h:49` `static inline int ss_released(ss_state *s, int i)` -- if (!s->busy[i]) { s->back = i; return i; } } return -1; } /* The painted slot was attached and committed. static...
+
+## include/smooth_scroll.h
+Imported by: `fuzz/fuzz_smooth_scroll.c`, `gui/browser_ui.c`, `src/smooth_scroll.c`, `tests/test_smooth_scroll.c`
+- `sms_init` (function) `include/smooth_scroll.h:27` `void sms_init(sms_state *s, double pos);`
+- `sms_jump` (function) `include/smooth_scroll.h:28` `void sms_jump(sms_state *s, double pos);`
+- `sms_retarget` (function) `include/smooth_scroll.h:29` `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms);`
+- `sms_sample` (function) `include/smooth_scroll.h:30` `double sms_sample(sms_state *s, double now_ms);`
+- `sms_goal` (function) `include/smooth_scroll.h:31` `double sms_goal(const sms_state *s);`
+- `sms_active` (function) `include/smooth_scroll.h:32` `int sms_active(const sms_state *s);`
 
 ## include/subreq_batch.h
 Imported by: `src/subreq_batch.c`, `src/tab.c`, `tests/test_subreq_batch.c`
@@ -248,6 +316,14 @@ Imported by: `gui/browser_ui.c`, `src/prefs.c`, `src/zoom.c`, `tests/test_prefs.
 - `zm_scale` (function) `include/zoom.h:38` `double zm_scale(int pct);` -- /* Clamp pct to [ZM_MIN_PCT, ZM_MAX_PCT]. int zm_clamp(int pct); /* Smallest ladder stop strictly greater than...
 - `zm_apply` (function) `include/zoom.h:42` `double zm_apply(double base_px, int pct);` -- base_px * zm_scale(pct), floored to 1.0 when base_px > 0 so a font can never * scale away to nothing. base_px <= 0...
 
+## src/about_page.c
+Depends on: `include/about_page.h`
+- `lower` (function) `src/about_page.c:26` `static char lower(char c)`
+- `match_ci` (function) `src/about_page.c:30` `static size_t match_ci(const char *s, const char *lit)` -- Length of the case-insensitive match of the literal lit at s, or 0 when s does not * start with it.
+- `ab_classify` (function) `src/about_page.c:37` `ab_page ab_classify(const char *url, const char **query)`
+- `ab_query_len` (function) `src/about_page.c:54` `unsigned long ab_query_len(const char *query)`
+- `ab_canonical` (function) `src/about_page.c:61` `const char *ab_canonical(ab_page p)`
+
 ## src/anchor.c
 Depends on: `include/anchor.h`
 - `hex_val` (function) `src/anchor.c:8` `static int hex_val(int c)`
@@ -291,6 +367,18 @@ Depends on: `include/anti_fp.h`
 - `splitmix64` (function) `src/anti_fp.c:121` `static uint64_t splitmix64(uint64_t *state)`
 - `fp_perturb` (function) `src/anti_fp.c:128` `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key)`
 - `fp_origin_key` (function) `src/anti_fp.c:139` `uint64_t fp_origin_key(uint64_t session_key, const char *registrable_domain)`
+
+## src/app_menu.c
+Depends on: `include/app_menu.h`
+- `am_count` (function) `src/app_menu.c:35` `int am_count(void)`
+- `am_item_at` (function) `src/app_menu.c:37` `const am_item *am_item_at(int row)`
+- `am_row_of` (function) `src/app_menu.c:41` `int am_row_of(am_action a)`
+- `finite_or_zero` (function) `src/app_menu.c:47` `static double finite_or_zero(double v)`
+- `natural_h` (function) `src/app_menu.c:49` `static double natural_h(am_action a)`
+- `am_compute` (function) `src/app_menu.c:55` `void am_compute(double right, double top, double max_h, am_layout *out)`
+- `inside` (function) `src/app_menu.c:106` `static int inside(am_rect r, double x, double y)`
+- `am_hit` (function) `src/app_menu.c:110` `int am_hit(const am_layout *l, double x, double y, am_part *part)`
+- `am_step` (function) `src/app_menu.c:131` `int am_step(int row, int dir)`
 
 ## src/block_flow.c
 Depends on: `include/block_flow.h`
@@ -396,100 +484,6 @@ Depends on: `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`,
 - `bt_oof_avail` (function) `src/box_tree.c:937` `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
 - `bt_defer_roots` (function) `src/box_tree.c:945` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positi...`
-
-## src/browser.c
-Depends on: `include/browser.h`, `include/util.h`
-- `free_page` (function) `src/browser.c:16` `static void free_page(browser_state *bs)`
-- `clear_status` (function) `src/browser.c:26` `static void clear_status(browser_state *bs)` -- #include <stdlib.h> #include <math.h> #include <string.h> static void free_page(browser_state *bs) { if (bs == NULL)...
-- `free_history` (function) `src/browser.c:31` `static void free_history(browser_state *bs)`
-- `free_stash` (function) `src/browser.c:47` `static void free_stash(browser_state *bs)`
-- `free_pending` (function) `src/browser.c:59` `static void free_pending(browser_state *bs)` -- enum { PENDING_NONE = 0, PENDING_NEW = 1, PENDING_MOVE = 2 }; static void free_stash(browser_state *bs) { for...
-- `begin_pending` (function) `src/browser.c:72` `static void begin_pending(browser_state *bs, int kind)` -- Opens a pending navigation of kind: the committed position and page are saved * (the page moves, it is not copied)...
-- `free_exceptions` (function) `src/browser.c:83` `static void free_exceptions(browser_state *bs)`
-- `is_https_url` (function) `src/browser.c:92` `static int is_https_url(const char *s)`
-- `is_local_path` (function) `src/browser.c:96` `static int is_local_path(const char *s)`
-- `url_is_allowed` (function) `src/browser.c:101` `static int url_is_allowed(const char *url)`
-- `xstrdup` (function) `src/browser.c:115` `static char *xstrdup(const char *s)`
-- `cp1252_to_ucs` (function) `src/browser.c:129` `static unsigned int cp1252_to_ucs(unsigned char c)` -- Unicode scalar for a Windows-1252 byte (only meaningful for c >= 0x80).
-- `utf8_encode` (function) `src/browser.c:143` `static size_t utf8_encode(unsigned int cp, char *out)` -- Encodes a BMP scalar (<= 0xFFFF) as UTF-8 into out (up to 3 bytes); returns the * byte count written.
-- `browser_init` (function) `src/browser.c:197` `browser_status browser_init(browser_state *bs)`
-- `browser_free` (function) `src/browser.c:208` `void browser_free(browser_state *bs)`
-- `browser_set_url_bar` (function) `src/browser.c:220` `browser_status browser_set_url_bar(browser_state *bs, const char *url)`
-- `browser_commit_url_bar` (function) `src/browser.c:232` `browser_status browser_commit_url_bar(browser_state *bs)`
-- `browser_navigate` (function) `src/browser.c:288` `browser_status browser_navigate(browser_state *bs, const char *url)`
-- `browser_push_state` (function) `src/browser.c:320` `browser_status browser_push_state(browser_state *bs, const char *url)`
-- `browser_replace_state` (function) `src/browser.c:328` `browser_status browser_replace_state(browser_state *bs, const char *url)`
-- `browser_set_entry_scroll` (function) `src/browser.c:341` `void browser_set_entry_scroll(browser_state *bs, double scroll)`
-- `browser_entry_scroll` (function) `src/browser.c:346` `double browser_entry_scroll(const browser_state *bs)`
-- `browser_entry_doc` (function) `src/browser.c:351` `int browser_entry_doc(const browser_state *bs, size_t pos)`
-- `browser_doc_index` (function) `src/browser.c:356` `int browser_doc_index(const browser_state *bs)`
-- `browser_back` (function) `src/browser.c:364` `browser_status browser_back(browser_state *bs)`
-- `browser_forward` (function) `src/browser.c:377` `browser_status browser_forward(browser_state *bs)`
-- `browser_can_back` (function) `src/browser.c:390` `int browser_can_back(const browser_state *bs)`
-- `browser_can_forward` (function) `src/browser.c:394` `int browser_can_forward(const browser_state *bs)`
-- `browser_current_url` (function) `src/browser.c:398` `const char *browser_current_url(const browser_state *bs)`
-- `browser_url_bar_selection` (function) `src/browser.c:403` `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
-- `browser_url_bar_delete_selection` (function) `src/browser.c:414` `int browser_url_bar_delete_selection(browser_state *bs)`
-- `browser_url_bar_insert` (function) `src/browser.c:424` `browser_status browser_url_bar_insert(browser_state *bs, char c)`
-- `browser_url_bar_backspace` (function) `src/browser.c:439` `browser_status browser_url_bar_backspace(browser_state *bs)`
-- `browser_url_bar_delete` (function) `src/browser.c:453` `browser_status browser_url_bar_delete(browser_state *bs)`
-- `browser_url_bar_move_cursor` (function) `src/browser.c:464` `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
-- `browser_url_bar_extend_cursor` (function) `src/browser.c:474` `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
-- `browser_url_bar_set_cursor` (function) `src/browser.c:483` `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
-- `browser_url_bar_select_all` (function) `src/browser.c:491` `browser_status browser_url_bar_select_all(browser_state *bs)`
-- `browser_url_bar_clear` (function) `src/browser.c:498` `browser_status browser_url_bar_clear(browser_state *bs)`
-- `browser_set_page` (function) `src/browser.c:507` `browser_status browser_set_page(browser_state *bs, const char *title,
-                           ...`
-- `browser_set_status` (function) `src/browser.c:529` `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
-- `browser_status_text` (function) `src/browser.c:543` `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
-- `host_equal` (function) `src/browser.c:551` `static int host_equal(const char *a, const char *b)`
-- `browser_is_exception` (function) `src/browser.c:562` `int browser_is_exception(const browser_state *bs, const char *host)`
-- `browser_add_exception` (function) `src/browser.c:570` `browser_status browser_add_exception(browser_state *bs, const char *host)`
-- `browser_closed_push` (function) `src/browser.c:588` `browser_status browser_closed_push(browser_closed *c, const char *url)`
-- `browser_closed_pop` (function) `src/browser.c:603` `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
-- `browser_commit_pending` (function) `src/browser.c:615` `void browser_commit_pending(browser_state *bs)`
-- `browser_abort_pending` (function) `src/browser.c:620` `int browser_abort_pending(browser_state *bs)`
-- `browser_has_pending` (function) `src/browser.c:650` `int browser_has_pending(const browser_state *bs)`
-
-## src/cached_fetch.c
-Depends on: `include/cached_fetch.h`
-- `trace` (function) `src/cached_fetch.c:18` `static void trace(const char *what, const char *url)` -- fetcher, and so the same policy, as an uncached request.  #define _POSIX_C_SOURCE 200809L #include "cached_fetch.h"...
-- `cf_set_store` (function) `src/cached_fetch.c:22` `void cf_set_store(hc_store *store)`
-- `cf_store` (function) `src/cached_fetch.c:23` `hc_store *cf_store(void)`
-- `cacheable_request` (function) `src/cached_fetch.c:26` `static int cacheable_request(const sf_config *cfg, const char *url)` -- #include <stdlib.h> #include <string.h> static hc_store *g_store; /* FREEDOM_TRACE_FETCH=1: one line per cache...
-- `copy_val` (function) `src/cached_fetch.c:33` `static void copy_val(char *dst, size_t cap, const char *src)`
-- `meta_from_response` (function) `src/cached_fetch.c:40` `static void meta_from_response(hc_meta *m, const sf_response *r, const char *url, time_t now)`
-- `response_from_cache` (function) `src/cached_fetch.c:53` `static int response_from_cache(sf_response *out, const hc_meta *m, uint8_t *body, size_t len)` -- static void meta_from_response(hc_meta *m, const sf_response *r, const char *url, time_t now) { memset(m, 0, sizeof...
-- `remember` (function) `src/cached_fetch.c:77` `static void remember(hc_store *store, const char *partition, const char *url,
-                   ...`
-- `cf_get_with` (function) `src/cached_fetch.c:85` `sf_status cf_get_with(hc_store *store, cf_fetch_fn fetch, const char *partition, const char *url,...`
-- `cf_get` (function) `src/cached_fetch.c:133` `sf_status cf_get(const char *partition, const char *url, sf_config *cfg, sf_response *out,
-      ...`
-- `redirect_load` (function) `src/cached_fetch.c:140` `static int redirect_load(void *ctx, const char *from, time_t now, char *out, size_t cap)` -- } trace("miss", url); sf_status st = fetch(url, cfg, out, downgraded, allowlisted); if (st == SF_OK) remember(store...
-- `redirect_save` (function) `src/cached_fetch.c:144` `static void redirect_save(void *ctx, const char *from, const char *to, time_t now)`
-- `cf_attach_redirect_memory` (function) `src/cached_fetch.c:148` `void cf_attach_redirect_memory(hc_store *store)`
-
-## src/chrome_layout.c
-Depends on: `include/chrome_layout.h`
-- `rect` (function) `src/chrome_layout.c:17` `static chl_rect rect(double x, double y, double w, double h)`
-- `chl_rect_has` (function) `src/chrome_layout.c:26` `int chl_rect_has(chl_rect r, double x, double y)`
-- `chl_compute` (function) `src/chrome_layout.c:30` `chl_status chl_compute(double width, int csd, int tab_count, int active, chl_layout *out)`
-- `chl_tab_rect` (function) `src/chrome_layout.c:115` `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r)`
-- `chl_tab_close_rect` (function) `src/chrome_layout.c:125` `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r)`
-- `chl_hit` (function) `src/chrome_layout.c:135` `chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)`
-- `chl_tab_drop_index` (function) `src/chrome_layout.c:169` `int chl_tab_drop_index(const chl_layout *l, double x)`
-- `chl_move_index` (function) `src/chrome_layout.c:179` `int chl_move_index(int i, int from, int to)`
-- `chl_tab_for_digit` (function) `src/chrome_layout.c:186` `int chl_tab_for_digit(int digit, int tab_count)`
-- `lower` (function) `src/chrome_layout.c:194` `static int lower(int c)`
-- `has_prefix_ci` (function) `src/chrome_layout.c:197` `static int has_prefix_ci(const char *s, const char *prefix)` -- return i; } int chl_tab_for_digit(int digit, int tab_count) { if (tab_count < 1 || digit < 1 || digit > 9) return...
-- `host_ends_with` (function) `src/chrome_layout.c:204` `static int host_ends_with(const char *h, size_t n, const char *suffix)` -- } /* --- identity badge --- static int lower(int c) { return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c; } /* 1 if...
-- `url_host` (function) `src/chrome_layout.c:214` `static size_t url_host(const char *rest, const char **out)` -- Host of an authority-bearing URL after "scheme://": userinfo, port and one trailing * dot removed.
-- `chl_identity_of` (function) `src/chrome_layout.c:232` `chl_identity chl_identity_of(const char *url, int transport_known, int downgrade,
-               ...`
-- `chl_identity_label` (function) `src/chrome_layout.c:256` `const char *chl_identity_label(chl_identity id)`
-- `chl_findbar_compute` (function) `src/chrome_layout.c:273` `chl_status chl_findbar_compute(double width, double height, chl_findbar *out)` -- Find bar: the field at the left, prev/next right after it, the match count, and the * close button at the right edge.
-- `chl_findbar_hit` (function) `src/chrome_layout.c:309` `chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)`
-- `chl_tab_fallback_title` (function) `src/chrome_layout.c:321` `void chl_tab_fallback_title(const char *url, char *out, size_t cap)`
 
 
 Next: [API_p7.md](API_p7.md)

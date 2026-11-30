@@ -1,5 +1,51 @@
-# Subsystem: include (page 4 of 6)
+# Subsystem: include (page 4 of 7)
 Previous: [KB_include_p3.md](KB_include_p3.md)
+
+## include/import_map.h
+- Doc: im_resolve: Resolves specifier as imported from base (the importing module's URL).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `im_map` (type_alias, line 23) `typedef struct im_map im_map;`
+  - `algorithm` (function, line 13) `* resolution algorithm (scopes, exact and prefix matches). URL resolution is the * caller's (the same resolver the...`
+  - `map` (function, line 28) `* map (fail closed = no mapping). NULL only on OOM. */ im_map *im_parse(const char *json, size_t len, const char...`
+  - `im_resolve` (function, line 33) `int im_resolve(const im_map *m, const char *base, const char *specifier, im_url_fn resolve, void *ctx, char *out...`
+  - `im_count` (function, line 37) `size_t im_count(const im_map *m);`
+  - `im_free` (function, line 40) `void im_free(im_map *m);`
+  - `FREEDOM_IMPORT_MAP_H` (macro, line 2) `#define FREEDOM_IMPORT_MAP_H`
+  - `IM_MAX_TEXT` (macro, line 17) `#define IM_MAX_TEXT`
+  - `IM_MAX_ENTRIES` (macro, line 18) `#define IM_MAX_ENTRIES`
+  - `IM_MAX_SCOPES` (macro, line 19) `#define IM_MAX_SCOPES`
+- Imported by: `fuzz/fuzz_import_map.c`, `src/import_map.c`, `src/prefetch.c`, `src/tab.c`, `tests/test_import_map.c`
+
+## include/interp.h
+- Doc: ip_ease: Compute eased t for normalized t ∈ [0,1].
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ip_ease_fn` (struct, line 38)
+  - `ip_keyframe` (struct, line 70)
+  - `ip_anim` (struct, line 101)
+  - `ip_easing` (enum, line 25)
+  - `ip_val_kind` (enum, line 54)
+  - `ip_direction` (enum, line 87)
+  - `ip_fill_mode` (enum, line 94)
+  - `kind` (type_alias, line 37) `typedef struct ip_ease_fn { ip_easing kind;`
+  - `pct` (type_alias, line 69) `typedef struct ip_keyframe { double pct;`
+  - `val_kind` (type_alias, line 100) `typedef struct ip_anim { ip_val_kind val_kind;`
+  - `ip_ease` (function, line 48) `double ip_ease(double t, const ip_ease_fn *fn);`
+  - `ip_lerp` (function, line 60) `double ip_lerp(double a, double b, double t);`
+  - `ip_lerp_color` (function, line 61) `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t);`
+  - `ip_interp` (function, line 62) `double ip_interp(ip_val_kind kind, double a, double b, double t);`
+  - `ip_kf_interp` (function, line 78) `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf, int n_kf, double pct);`
+  - `ip_anim_init` (function, line 121) `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease, const ip_keyframe *kf, int n_kf, double...`
+  - `ip_anim_tick` (function, line 128) `int ip_anim_tick(ip_anim *a, double dt_ms);`
+  - `ip_anim_current` (function, line 131) `double ip_anim_current(const ip_anim *a);`
+  - `ip_anim_done` (function, line 134) `int ip_anim_done(const ip_anim *a);`
+  - `FREEDOM_INTERP_H` (macro, line 2) `#define FREEDOM_INTERP_H`
+  - `IP_MAX_KEYFRAMES` (macro, line 68) `#define IP_MAX_KEYFRAMES`
+  - `IP_ITERATION_INFINITE` (macro, line 85) `#define IP_ITERATION_INFINITE`
+- Imported by: `gui/browser_ui.c`, `src/css.c`, `src/interp.c`, `tests/test_interp.c`
 
 ## include/js_dom.h
 - Doc: jd_iframe_track: Tracks iframes already processed by jd_process_iframes, to avoid re-fetching...
@@ -350,134 +396,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `os_landlock_abi` (function, line 114) `int os_landlock_abi(void);`
   - `FREEDOM_OS_SANDBOX_H` (macro, line 2) `#define FREEDOM_OS_SANDBOX_H`
 - Imported by: `src/os_sandbox.c`, `src/renderer.c`, `src/tab.c`, `tests/test_os_sandbox.c`
-
-## include/page_view.h
-- Doc: pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `pv_run` (struct, line 131)
-  - `pv_box_def` (struct, line 476)
-  - `pv_cont_def` (struct, line 818)
-  - `pv_view` (struct, line 869)
-  - `shc_cache` (struct, line 949)
-  - `pv_cq_src` (struct, line 960)
-  - `pv_node_ids` (struct, line 980)
-  - `pv_text_ext` (struct, line 1118)
-  - `pv_status` (enum, line 34)
-  - `pv_kind` (enum, line 81)
-  - `pv_input_type` (enum, line 97)
-  - `pv_form_method` (enum, line 117)
-  - `kind` (type_alias, line 131) `typedef struct pv_run { pv_kind kind;`
-  - `parent_id` (type_alias, line 476) `typedef struct pv_box_def { int parent_id;`
-  - `parent_id` (type_alias, line 817) `typedef struct pv_cont_def { int parent_id;`
-  - `pv_computed` (type_alias, line 996) `typedef struct pv_computed pv_computed;`
-  - `word_spacing` (type_alias, line 1118) `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;`
-  - `container` (function, line 242) `* cont_id groups runs of one container (-1 = none);`
-  - `bx_display` (function, line 243) `* bx_display (flex/grid);`
-  - `order` (function, line 307) `* groups the runs of ONE floated element in document order (-1 = not in a float);`
-  - `itself` (function, line 371) `* by itself (bx_width_cap2);`
-  - `CSS_LEN_UNSET` (function, line 578) `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...`
-  - `scale` (function, line 653) `* scale(1)) and rotate in whole degrees (transform_rotate);`
-  - `tree` (function, line 698) `* box tree (a mask covers its whole subtree);`
-  - `declare` (function, line 901) `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...`
-  - `nonzero` (function, line 913) `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...`
-  - `resolved` (function, line 920) `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...`
-  - `policy` (function, line 928) `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...`
-  - `pv_computed_new` (function, line 997) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...`
-  - `pv_computed_new_cached` (function, line 1000) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...`
-  - `pv_computed_get` (function, line 1008) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color);`
-  - `pv_computed_free` (function, line 1011) `void pv_computed_free(pv_computed *pc);`
-  - `cause` (function, line 1015) `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...`
-  - `pv_new` (function, line 1027) `pv_view *pv_new(void);`
-  - `form` (function, line 1046) `* form (-1 if none);`
-  - `pv_set_emphasis` (function, line 1078) `void pv_set_emphasis(pv_view *v, int bold, int italic);`
-  - `default` (function, line 1083) `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);`
-  - `pv_set_color` (function, line 1086) `void pv_set_color(pv_view *v, int fg_rgb);`
-  - `pv_set_bgcolor` (function, line 1093) `void pv_set_bgcolor(pv_view *v, int bg_rgb);`
-  - `pv_set_text_style` (function, line 1102) `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);`
-  - `pv_text_ext_reset` (function, line 1165) `void pv_text_ext_reset(pv_text_ext *e);`
-  - `ancestors` (function, line 1170) `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...`
-  - `pv_set_text_ext` (function, line 1180) `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
-  - `pv_set_grad_text` (function, line 1186) `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);`
-  - `run` (function, line 1189) `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...`
-  - `pv_set_row_span` (function, line 1202) `void pv_set_row_span(pv_view *v, int row_span);`
-  - `pv_set_grid_area` (function, line 1206) `void pv_set_grid_area(pv_view *v, int row_start, int col_start);`
-  - `pv_set_grid_rows` (function, line 1207) `void pv_set_grid_rows(pv_view *v, int grid_rows);`
-  - `pv_set_ua_tag` (function, line 1212) `void pv_set_ua_tag(pv_view *v, int ua_tag);`
-  - `pv_set_cont_box` (function, line 1216) `void pv_set_cont_box(pv_view *v, int cont_box_id);`
-  - `pv_set_grid` (function, line 1217) `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
-  - `pv_set_flex` (function, line 1225) `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...`
-  - `pv_set_flex_mauto` (function, line 1228) `void pv_set_flex_mauto(pv_view *v, int mauto);`
-  - `pv_set_cont_item` (function, line 1232) `void pv_set_cont_item(pv_view *v, int cont_item);`
-  - `pv_set_float_w` (function, line 1243) `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...`
-  - `pv_set_float` (function, line 1246) `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
-  - `pv_set_box` (function, line 1256) `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);`
-  - `pv_set_box_pct` (function, line 1262) `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);`
-  - `pv_set_box_maxw` (function, line 1267) `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);`
-  - `pv_set_node_id` (function, line 1272) `void pv_set_node_id(pv_view *v, dom_node_id node_id);`
-  - `pv_set_block_id` (function, line 1277) `void pv_set_block_id(pv_view *v, int block_id);`
-  - `pv_set_own_box` (function, line 1281) `void pv_set_own_box(pv_view *v, int box_id);`
-  - `pv_set_oof` (function, line 1285) `void pv_set_oof(pv_view *v, int oof);`
-  - `pv_set_justify_self` (function, line 1288) `void pv_set_justify_self(pv_view *v, int justify_self);`
-  - `pv_set_block_node` (function, line 1291) `void pv_set_block_node(pv_view *v, dom_node_id id);`
-  - `pv_set_br_line` (function, line 1303) `void pv_set_br_line(pv_view *v, int br_line);`
-  - `pv_cont_count` (function, line 1318) `size_t pv_cont_count(const pv_view *v);`
-  - `pv_cont_at` (function, line 1319) `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);`
-  - `pv_set_input_checked` (function, line 1323) `void pv_set_input_checked(pv_view *v, int checked);`
-  - `pv_set_input_placeholder` (function, line 1327) `void pv_set_input_placeholder(pv_view *v, int ph_color);`
-  - `pv_svg_append_root_attrs` (function, line 1333) `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);`
-  - `pv_placeholder_color` (function, line 1336) `int pv_placeholder_color(const css_style *ph);`
-  - `pv_set_input_select_opts` (function, line 1340) `void pv_set_input_select_opts(pv_view *v, const char *select_opts);`
-  - `pv_free` (function, line 1343) `void pv_free(pv_view *v);`
-  - `pv_count` (function, line 1346) `size_t pv_count(const pv_view *v);`
-  - `pv_at` (function, line 1347) `const pv_run *pv_at(const pv_view *v, size_t i);`
-  - `pv_box_count` (function, line 1351) `size_t pv_box_count(const pv_view *v);`
-  - `pv_box_at` (function, line 1352) `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
-  - `FREEDOM_PAGE_VIEW_H` (macro, line 2) `#define FREEDOM_PAGE_VIEW_H`
-  - `PV_BSHADOW_LAYERS` (macro, line 44) `#define PV_BSHADOW_LAYERS`
-  - `PV_MAUTO_LEFT` (macro, line 46) `#define PV_MAUTO_LEFT`
-  - `PV_MAUTO_RIGHT` (macro, line 47) `#define PV_MAUTO_RIGHT`
-  - `PV_MAUTO_TOP` (macro, line 48) `#define PV_MAUTO_TOP`
-  - `PV_MAUTO_BOTTOM` (macro, line 49) `#define PV_MAUTO_BOTTOM`
-  - `PV_LEN_UNSET` (macro, line 53) `#define PV_LEN_UNSET`
-  - `PV_LEN_AUTO` (macro, line 54) `#define PV_LEN_AUTO`
-  - `PV_LEN_END` (macro, line 55) `#define PV_LEN_END`
-  - `PV_GRID_TRACKS` (macro, line 58) `#define PV_GRID_TRACKS`
-  - `PV_MAX_CONTAINERS` (macro, line 65) `#define PV_MAX_CONTAINERS`
-  - `PV_MAX_FLOATS` (macro, line 67) `#define PV_MAX_FLOATS`
-  - `PV_CONT_DEPTH` (macro, line 72) `#define PV_CONT_DEPTH`
-  - `PV_BG_URL_MAX` (macro, line 78) `#define PV_BG_URL_MAX`
-  - `PV_MASK_GEO_N` (macro, line 79) `#define PV_MASK_GEO_N`
-  - `PV_GAP_WORD_SPACE` (macro, line 816) `#define PV_GAP_WORD_SPACE`
-  - `PV_UA_BODY_MARGIN` (macro, line 896) `#define PV_UA_BODY_MARGIN`
-  - `PV_UA_FIELD_BG` (macro, line 898) `#define PV_UA_FIELD_BG`
-  - `PV_CQ_MAX` (macro, line 959) `#define PV_CQ_MAX`
-  - `PV_BR_EMPTY` (macro, line 1294) `#define PV_BR_EMPTY`
-  - `PV_BR_CONT` (macro, line 1295) `#define PV_BR_CONT`
-  - `PV_BR_ATOM_SPACE` (macro, line 1299) `#define PV_BR_ATOM_SPACE`
-  - `PV_PH_THEME` (macro, line 1324) `#define PV_PH_THEME`
-  - `PV_PH_HIDDEN` (macro, line 1325) `#define PV_PH_HIDDEN`
-  - `PV_FRAME_SCHEME` (macro, line 1357) `#define PV_FRAME_SCHEME`
-- Depends on: `include/css.h`, `include/dom.h`, `include/html_parse.h`
-- Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_view.c`, `include/box_tree.h`, `include/frame_host.h`, `include/render_doc.h`, `include/tab.h`, `include/video_pick.h`, `src/dom_debug.c`, `src/freedom.c`, `src/page_view.c`, `src/tab.c`, `tests/test_box_tree.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
-
-## include/pdf_export.h
-- Doc: pe_paginate: Deterministic pagination: lays the rows (document-space tops + heights, in order)...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `pe_status` (enum, line 33)
-  - `fallback` (function, line 46) `* fallback (PE_ERR_OVERFLOW, out left empty). title == NULL is treated as empty. * Does NOT append the extension...`
-  - `trusted` (function, line 51) `* dir is trusted (chosen by the app from XDG/$HOME);`
-  - `literal` (function, line 52) `* trusted literal (e.g. PE_EXT / PE_EXT_PNG);`
-  - `pe_paginate` (function, line 70) `size_t pe_paginate(const double *tops, const double *heights, size_t n, double page_h, int *out_page, double...`
-  - `FREEDOM_PDF_EXPORT_H` (macro, line 2) `#define FREEDOM_PDF_EXPORT_H`
-  - `PE_NAME_MAX` (macro, line 28) `#define PE_NAME_MAX`
-  - `PE_EXT` (macro, line 29) `#define PE_EXT`
-  - `PE_EXT_PNG` (macro, line 30) `#define PE_EXT_PNG`
-  - `PE_FALLBACK_NAME` (macro, line 31) `#define PE_FALLBACK_NAME`
-- Imported by: `fuzz/fuzz_pdf_export.c`, `gui/browser_ui.c`, `src/download.c`, `src/pdf_export.c`, `tests/test_pdf_export.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

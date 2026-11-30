@@ -20,14 +20,12 @@ flowchart LR
     n_include_identity_h__idn_apply_query["identity.idn_apply_query"]
     n_include_identity_h__idn_defaults["identity.idn_defaults"]
     n_include_identity_h__idn_parse["identity.idn_parse"]
-    n_include_identity_h__idn_render_page["identity.idn_render_page"]
     n_include_identity_h__idn_serialize["identity.idn_serialize"]
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_gui_browser_ui_c__strcmp
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_include_hostedit_h__he_cdn_kind
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_include_identity_h__idn_apply_query
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_include_identity_h__idn_defaults
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_include_identity_h__idn_parse
-    n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_include_identity_h__idn_render_page
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_include_identity_h__idn_serialize
 ```
 
@@ -52,6 +50,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`he_cdn_kind`](include.hostedit.h.md#he_cdn_kind), [`idn_apply_query`](include.identity.h.md#idn_apply_query), [`idn_defaults`](include.identity.h.md#idn_defaults), [`idn_parse`](include.identity.h.md#idn_parse), [`idn_render_page`](include.identity.h.md#idn_render_page), [`idn_serialize`](include.identity.h.md#idn_serialize)
+*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`he_cdn_kind`](include.hostedit.h.md#he_cdn_kind), [`idn_apply_query`](include.identity.h.md#idn_apply_query), [`idn_defaults`](include.identity.h.md#idn_defaults), [`idn_parse`](include.identity.h.md#idn_parse), [`idn_serialize`](include.identity.h.md#idn_serialize)
 
 ---

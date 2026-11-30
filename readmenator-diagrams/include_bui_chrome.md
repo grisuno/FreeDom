@@ -1,6 +1,6 @@
 # include: bui_chrome
 
-include: bui_chrome groups 30 files (c, h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. libFuzzer harness for chrome_layout (spec/chrome_layout.md): a hostile URL (a page
+include: bui_chrome groups 35 files (c, h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
 
 ```mermaid
 graph LR
@@ -21,26 +21,27 @@ graph LR
 
 ## fuzz (5.1)
 
-fuzz groups 6 files (c) around take_double, check_rect, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput. libFuzzer harness for chrome_layout (spec/chrome_layout.md): a hostile URL (a page
+fuzz groups 7 files (c) around take, finite_rect, LLVMFuzzerTestOneInput, take_double, check_rect. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
 
 ## gui (5.2)
 
-gui groups 4 files (c, h) around FREEDOM_BROWSER_UI_INTERNAL_H, UI_FONT_SIZE, UI_TEXT_MARGIN, UI_HEADING_LEVELS, b. bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to...
+gui groups 5 files (c, h) around FREEDOM_BROWSER_UI_INTERNAL_H, UI_FONT_SIZE, UI_TEXT_MARGIN, UI_HEADING_LEVELS, b. bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to...
 
 ## include (5.3)
 
-include groups 7 files (h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. chl_tab_rect: Computes the layout. tab_count >= 1 and 0 <= active < tab_count, else...
+include groups 8 files (h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. am_count: const char *shortcut;   /* "" when none int         checkable;  /* draws a...
 
 ## src (5.4)
 
-src groups 7 files (c) around CHL_TAB_CLOSE_INSET, CHL_URL_GAP, CHL_ID_INSET, CHL_WIDTH_MAX, rect. chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md
+src groups 8 files (c) around AM_N, am_count, am_item_at, am_row_of, finite_or_zero. chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md
 
 ## tests (5.5)
 
-tests groups 6 files (c) around overlaps, cx, cy, test_rejects_bad_input, test_csd_single_tab. Suite for chrome_layout (spec/chrome_layout.md).
+tests groups 7 files (c) around cx, cy, test_model_is_firefox_like, test_layout_right_aligned_and_stacked, test_hit_matches_geometry. Suite for app_menu (spec/app_menu.md).
 
 **Files**:
 
+- fuzz/fuzz_app_menu.c
 - fuzz/fuzz_chrome_layout.c
 - fuzz/fuzz_hls.c
 - fuzz/fuzz_link_preview.c
@@ -50,7 +51,9 @@ tests groups 6 files (c) around overlaps, cx, cy, test_rejects_bad_input, test_c
 - gui/browser_ui_internal.h
 - gui/bui_chrome.c
 - gui/bui_mask_img.c
+- gui/bui_menu.c
 - gui/bui_theme.c
+- include/app_menu.h
 - include/chrome_layout.h
 - include/hls.h
 - include/link_nav.h
@@ -58,6 +61,7 @@ tests groups 6 files (c) around overlaps, cx, cy, test_rejects_bad_input, test_c
 - include/psl_data.h
 - include/request_policy.h
 - include/video_controls.h
+- src/app_menu.c
 - src/chrome_layout.c
 - src/hls.c
 - src/link_nav.c
@@ -65,6 +69,7 @@ tests groups 6 files (c) around overlaps, cx, cy, test_rejects_bad_input, test_c
 - src/render_policy.c
 - src/request_policy.c
 - src/video_controls.c
+- tests/test_app_menu.c
 - tests/test_chrome_layout.c
 - tests/test_hls.c
 - tests/test_link_nav.c

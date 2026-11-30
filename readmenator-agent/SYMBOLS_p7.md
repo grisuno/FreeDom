@@ -3,12 +3,74 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `wc_caps` | struct | `include/webcaps.h:38` | `` |
+| `wc_input` | struct | `include/webcaps.h:57` | `` |
+| `FREEDOM_WEBFONT_H` | macro | `include/webfont.h:2` | `#define FREEDOM_WEBFONT_H` |
+| `WF_DATA_URL_MAX` | macro | `include/webfont.h:29` | `#define WF_DATA_URL_MAX` |
+| `WF_FAMILY_MAX` | macro | `include/webfont.h:20` | `#define WF_FAMILY_MAX` |
+| `WF_FORMAT_MAX` | macro | `include/webfont.h:22` | `#define WF_FORMAT_MAX` |
+| `WF_MAX_FACE_BYTES` | macro | `include/webfont.h:24` | `#define WF_MAX_FACE_BYTES` |
+| `WF_MAX_REFS` | macro | `include/webfont.h:23` | `#define WF_MAX_REFS` |
+| `WF_MAX_TOTAL_BYTES` | macro | `include/webfont.h:25` | `#define WF_MAX_TOTAL_BYTES` |
+| `WF_URL_MAX` | macro | `include/webfont.h:21` | `#define WF_URL_MAX` |
+| `boundaries` | function | `include/webfont.h:57` | `* boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);` |
+| `family` | type_alias | `include/webfont.h:30` | `typedef struct wf_ref { char family[WF_FAMILY_MAX];` |
+| `here` | function | `include/webfont.h:38` | `* set with the decoded bytes owned here (freed by wf_list_free);` |
+| `wf_list` | struct | `include/webfont.h:46` | `` |
+| `wf_list_free` | function | `include/webfont.h:53` | `void wf_list_free(wf_list *l);` |
+| `wf_name_hash` | function | `include/webfont.h:69` | `static inline unsigned wf_name_hash(const char *s, size_t n)` |
+| `wf_ref` | struct | `include/webfont.h:31` | `` |
+| `wf_scan` | function | `include/webfont.h:52` | `int wf_scan(const char *css, size_t len, wf_list *out);` |
+| `wf_supported_format` | function | `include/webfont.h:60` | `int wf_supported_format(const char *fmt);` |
+| `FREEDOM_WEBFONT_LOAD_H` | macro | `include/webfont_load.h:2` | `#define FREEDOM_WEBFONT_LOAD_H` |
+| `WF_LOAD_MAX_FETCHES` | macro | `include/webfont_load.h:54` | `#define WF_LOAD_MAX_FETCHES` |
+| `WF_LOAD_MAX_KEYS` | macro | `include/webfont_load.h:53` | `#define WF_LOAD_MAX_KEYS` |
+| `WF_LOAD_TRIES_PER_KEY` | macro | `include/webfont_load.h:52` | `#define WF_LOAD_TRIES_PER_KEY` |
+| `free` | function | `include/webfont_load.h:31` | `* free()), *out_status the HTTP status. Nonzero on refusal/error (fail-closed: * the face is skipped, never the...` |
+| `skipped` | function | `include/webfont_load.h:47` | `* URLs are skipped (no base). Returns faces registered (>= 0) otherwise. */ int wf_load_document(wf_fetch_fn fetch...` |
+| `wf_sheet` | struct | `include/webfont_load.h:24` | `` |
+| `FREEDOM_WL_DISPLAY_H` | macro | `include/wl_display.h:6` | `#define FREEDOM_WL_DISPLAY_H` |
+| `WD_NONE` | macro | `include/wl_display.h:11` | `#define WD_NONE` |
+| `WD_OK` | macro | `include/wl_display.h:10` | `#define WD_OK` |
+| `pure` | function | `include/wl_display.h:3` | `* wd_pick is pure (no I/O);` |
+| `wd_pick` | function | `include/wl_display.h:16` | `int wd_pick(const char *const *names, size_t n, char *out, size_t cap);` |
+| `wd_resolve_env` | function | `include/wl_display.h:20` | `int wd_resolve_env(void);` |
+| `FREEDOM_WL_GUARD_H` | macro | `include/wl_guard.h:2` | `#define FREEDOM_WL_GUARD_H` |
+| `wl_display` | struct | `include/wl_guard.h:8` | `` |
+| `wl_guard` | type_alias | `include/wl_guard.h:21` | `typedef struct wl_guard wl_guard;` |
+| `wlg_start` | function | `include/wl_guard.h:25` | `wl_guard *wlg_start(struct wl_display *display);` |
+| `wlg_stop` | function | `include/wl_guard.h:28` | `void wlg_stop(wl_guard *g);` |
+| `FREEDOM_WS_HUB_H` | macro | `include/ws_hub.h:2` | `#define FREEDOM_WS_HUB_H` |
+| `WH_CLOSE_ABNORMAL` | macro | `include/ws_hub.h:27` | `#define WH_CLOSE_ABNORMAL` |
+| `WH_MAX` | macro | `include/ws_hub.h:21` | `#define WH_MAX` |
+| `generation` | function | `include/ws_hub.h:50` | `* previous generation (before wh_close_all) are closed and dropped silently. */ void wh_on_notify(wh_hub *h...` |
+| `wh_close` | function | `include/ws_hub.h:58` | `void wh_close(wh_hub *h, int id);` |
+| `wh_close_all` | function | `include/ws_hub.h:61` | `void wh_close_all(wh_hub *h);` |
+| `wh_count` | function | `include/ws_hub.h:73` | `size_t wh_count(const wh_hub *h);` |
+| `wh_free` | function | `include/ws_hub.h:38` | `void wh_free(wh_hub *h);` |
+| `wh_hub` | type_alias | `include/ws_hub.h:30` | `typedef struct wh_hub wh_hub;` |
+| `wh_new` | function | `include/ws_hub.h:34` | `wh_hub *wh_new(void);` |
+| `wh_notify_fd` | function | `include/ws_hub.h:41` | `int wh_notify_fd(const wh_hub *h);` |
+| `wh_on_readable` | function | `include/ws_hub.h:70` | `void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx);` |
+| `wh_open_async` | function | `include/ws_hub.h:46` | `int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg);` |
+| `wh_poll_fds` | function | `include/ws_hub.h:65` | `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap);` |
+| `wh_send` | function | `include/ws_hub.h:54` | `int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary);` |
+| `FREEDOM_ZOOM_H` | macro | `include/zoom.h:2` | `#define FREEDOM_ZOOM_H` |
+| `ZM_DEFAULT_PCT` | macro | `include/zoom.h:23` | `#define ZM_DEFAULT_PCT` |
+| `ZM_MAX_PCT` | macro | `include/zoom.h:22` | `#define ZM_MAX_PCT` |
+| `ZM_MIN_PCT` | macro | `include/zoom.h:21` | `#define ZM_MIN_PCT` |
 | `zm_apply` | function | `include/zoom.h:42` | `double zm_apply(double base_px, int pct);` |
 | `zm_clamp` | function | `include/zoom.h:26` | `int zm_clamp(int pct);` |
 | `zm_reset` | function | `include/zoom.h:35` | `int zm_reset(void);` |
 | `zm_scale` | function | `include/zoom.h:38` | `double zm_scale(int pct);` |
 | `zm_zoom_in` | function | `include/zoom.h:29` | `int zm_zoom_in(int pct);` |
 | `zm_zoom_out` | function | `include/zoom.h:32` | `int zm_zoom_out(int pct);` |
+| `ab_canonical` | function | `src/about_page.c:61` | `const char *ab_canonical(ab_page p)` |
+| `ab_classify` | function | `src/about_page.c:37` | `ab_page ab_classify(const char *url, const char **query)` |
+| `ab_name` | struct | `src/about_page.c:10` | `` |
+| `ab_query_len` | function | `src/about_page.c:54` | `unsigned long ab_query_len(const char *query)` |
+| `lower` | function | `src/about_page.c:26` | `static char lower(char c)` |
+| `match_ci` | function | `src/about_page.c:30` | `static size_t match_ci(const char *s, const char *lit)` |
 | `anc_collect` | function | `src/anchor.c:93` | `size_t anc_collect(const dom_index *idx, dom_node_id target, dom_node_id *out, size_t cap,       ...` |
 | `anc_percent_decode` | function | `src/anchor.c:15` | `size_t anc_percent_decode(const char *in, char *out, size_t cap)` |
 | `anc_resolve` | function | `src/anchor.c:63` | `anc_kind anc_resolve(const dom_index *idx, const char *fragment, dom_node_id *out)` |
@@ -43,6 +105,16 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `fp_user_agent` | function | `src/anti_fp.c:23` | `const char *fp_user_agent(void)` |
 | `fp_vendor` | function | `src/anti_fp.c:43` | `const char *fp_vendor(void)` |
 | `splitmix64` | function | `src/anti_fp.c:121` | `static uint64_t splitmix64(uint64_t *state)` |
+| `AM_N` | macro | `src/app_menu.c:32` | `#define AM_N` |
+| `am_compute` | function | `src/app_menu.c:55` | `void am_compute(double right, double top, double max_h, am_layout *out)` |
+| `am_count` | function | `src/app_menu.c:35` | `int am_count(void)` |
+| `am_hit` | function | `src/app_menu.c:110` | `int am_hit(const am_layout *l, double x, double y, am_part *part)` |
+| `am_item_at` | function | `src/app_menu.c:37` | `const am_item *am_item_at(int row)` |
+| `am_row_of` | function | `src/app_menu.c:41` | `int am_row_of(am_action a)` |
+| `am_step` | function | `src/app_menu.c:131` | `int am_step(int row, int dir)` |
+| `finite_or_zero` | function | `src/app_menu.c:47` | `static double finite_or_zero(double v)` |
+| `inside` | function | `src/app_menu.c:106` | `static int inside(am_rect r, double x, double y)` |
+| `natural_h` | function | `src/app_menu.c:49` | `static double natural_h(am_action a)` |
 | `bf_collapse` | function | `src/block_flow.c:30` | `double bf_collapse(double a, double b)` |
 | `bf_collapse_n` | function | `src/block_flow.c:15` | `double bf_collapse_n(const double *m, size_t n)` |
 | `bf_margins_adjoin` | function | `src/block_flow.c:35` | `int bf_margins_adjoin(double border_px, double padding_px)` |
@@ -139,56 +211,56 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `sc_forms` | function | `src/box_tree.c:624` | `static int sc_forms(const pv_box_def *b)` |
 | `sized` | function | `src/box_tree.c:353` | `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);` |
 | `_POSIX_C_SOURCE` | macro | `src/browser.c:7` | `#define _POSIX_C_SOURCE` |
-| `begin_pending` | function | `src/browser.c:72` | `static void begin_pending(browser_state *bs, int kind)` |
-| `browser_abort_pending` | function | `src/browser.c:620` | `int browser_abort_pending(browser_state *bs)` |
-| `browser_add_exception` | function | `src/browser.c:570` | `browser_status browser_add_exception(browser_state *bs, const char *host)` |
-| `browser_back` | function | `src/browser.c:364` | `browser_status browser_back(browser_state *bs)` |
-| `browser_can_back` | function | `src/browser.c:390` | `int browser_can_back(const browser_state *bs)` |
-| `browser_can_forward` | function | `src/browser.c:394` | `int browser_can_forward(const browser_state *bs)` |
-| `browser_closed_pop` | function | `src/browser.c:603` | `int browser_closed_pop(browser_closed *c, char *out, size_t cap)` |
-| `browser_closed_push` | function | `src/browser.c:588` | `browser_status browser_closed_push(browser_closed *c, const char *url)` |
-| `browser_commit_pending` | function | `src/browser.c:615` | `void browser_commit_pending(browser_state *bs)` |
-| `browser_commit_url_bar` | function | `src/browser.c:232` | `browser_status browser_commit_url_bar(browser_state *bs)` |
-| `browser_current_url` | function | `src/browser.c:398` | `const char *browser_current_url(const browser_state *bs)` |
-| `browser_doc_index` | function | `src/browser.c:356` | `int browser_doc_index(const browser_state *bs)` |
-| `browser_entry_doc` | function | `src/browser.c:351` | `int browser_entry_doc(const browser_state *bs, size_t pos)` |
-| `browser_entry_scroll` | function | `src/browser.c:346` | `double browser_entry_scroll(const browser_state *bs)` |
-| `browser_forward` | function | `src/browser.c:377` | `browser_status browser_forward(browser_state *bs)` |
-| `browser_free` | function | `src/browser.c:208` | `void browser_free(browser_state *bs)` |
-| `browser_has_pending` | function | `src/browser.c:650` | `int browser_has_pending(const browser_state *bs)` |
-| `browser_init` | function | `src/browser.c:197` | `browser_status browser_init(browser_state *bs)` |
-| `browser_is_exception` | function | `src/browser.c:562` | `int browser_is_exception(const browser_state *bs, const char *host)` |
-| `browser_navigate` | function | `src/browser.c:288` | `browser_status browser_navigate(browser_state *bs, const char *url)` |
-| `browser_push_state` | function | `src/browser.c:320` | `browser_status browser_push_state(browser_state *bs, const char *url)` |
-| `browser_replace_state` | function | `src/browser.c:328` | `browser_status browser_replace_state(browser_state *bs, const char *url)` |
-| `browser_set_entry_scroll` | function | `src/browser.c:341` | `void browser_set_entry_scroll(browser_state *bs, double scroll)` |
-| `browser_set_page` | function | `src/browser.c:507` | `browser_status browser_set_page(browser_state *bs, const char *title,                            ...` |
-| `browser_set_status` | function | `src/browser.c:529` | `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)` |
-| `browser_set_url_bar` | function | `src/browser.c:220` | `browser_status browser_set_url_bar(browser_state *bs, const char *url)` |
-| `browser_status_text` | function | `src/browser.c:543` | `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)` |
-| `browser_url_bar_backspace` | function | `src/browser.c:439` | `browser_status browser_url_bar_backspace(browser_state *bs)` |
-| `browser_url_bar_clear` | function | `src/browser.c:498` | `browser_status browser_url_bar_clear(browser_state *bs)` |
-| `browser_url_bar_delete` | function | `src/browser.c:453` | `browser_status browser_url_bar_delete(browser_state *bs)` |
-| `browser_url_bar_delete_selection` | function | `src/browser.c:414` | `int browser_url_bar_delete_selection(browser_state *bs)` |
-| `browser_url_bar_extend_cursor` | function | `src/browser.c:474` | `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)` |
-| `browser_url_bar_insert` | function | `src/browser.c:424` | `browser_status browser_url_bar_insert(browser_state *bs, char c)` |
-| `browser_url_bar_move_cursor` | function | `src/browser.c:464` | `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)` |
-| `browser_url_bar_select_all` | function | `src/browser.c:491` | `browser_status browser_url_bar_select_all(browser_state *bs)` |
-| `browser_url_bar_selection` | function | `src/browser.c:403` | `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)` |
-| `browser_url_bar_set_cursor` | function | `src/browser.c:483` | `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)` |
-| `clear_status` | function | `src/browser.c:26` | `static void clear_status(browser_state *bs)` |
-| `cp1252_to_ucs` | function | `src/browser.c:129` | `static unsigned int cp1252_to_ucs(unsigned char c)` |
-| `free_exceptions` | function | `src/browser.c:83` | `static void free_exceptions(browser_state *bs)` |
-| `free_history` | function | `src/browser.c:31` | `static void free_history(browser_state *bs)` |
-| `free_page` | function | `src/browser.c:16` | `static void free_page(browser_state *bs)` |
-| `free_pending` | function | `src/browser.c:59` | `static void free_pending(browser_state *bs)` |
-| `free_stash` | function | `src/browser.c:47` | `static void free_stash(browser_state *bs)` |
-| `host_equal` | function | `src/browser.c:551` | `static int host_equal(const char *a, const char *b)` |
-| `is_https_url` | function | `src/browser.c:92` | `static int is_https_url(const char *s)` |
-| `is_local_path` | function | `src/browser.c:96` | `static int is_local_path(const char *s)` |
-| `url_is_allowed` | function | `src/browser.c:101` | `static int url_is_allowed(const char *url)` |
-| `utf8_encode` | function | `src/browser.c:143` | `static size_t utf8_encode(unsigned int cp, char *out)` |
-| `xstrdup` | function | `src/browser.c:115` | `static char *xstrdup(const char *s)` |
+| `begin_pending` | function | `src/browser.c:73` | `static void begin_pending(browser_state *bs, int kind)` |
+| `browser_abort_pending` | function | `src/browser.c:621` | `int browser_abort_pending(browser_state *bs)` |
+| `browser_add_exception` | function | `src/browser.c:571` | `browser_status browser_add_exception(browser_state *bs, const char *host)` |
+| `browser_back` | function | `src/browser.c:365` | `browser_status browser_back(browser_state *bs)` |
+| `browser_can_back` | function | `src/browser.c:391` | `int browser_can_back(const browser_state *bs)` |
+| `browser_can_forward` | function | `src/browser.c:395` | `int browser_can_forward(const browser_state *bs)` |
+| `browser_closed_pop` | function | `src/browser.c:604` | `int browser_closed_pop(browser_closed *c, char *out, size_t cap)` |
+| `browser_closed_push` | function | `src/browser.c:589` | `browser_status browser_closed_push(browser_closed *c, const char *url)` |
+| `browser_commit_pending` | function | `src/browser.c:616` | `void browser_commit_pending(browser_state *bs)` |
+| `browser_commit_url_bar` | function | `src/browser.c:233` | `browser_status browser_commit_url_bar(browser_state *bs)` |
+| `browser_current_url` | function | `src/browser.c:399` | `const char *browser_current_url(const browser_state *bs)` |
+| `browser_doc_index` | function | `src/browser.c:357` | `int browser_doc_index(const browser_state *bs)` |
+| `browser_entry_doc` | function | `src/browser.c:352` | `int browser_entry_doc(const browser_state *bs, size_t pos)` |
+| `browser_entry_scroll` | function | `src/browser.c:347` | `double browser_entry_scroll(const browser_state *bs)` |
+| `browser_forward` | function | `src/browser.c:378` | `browser_status browser_forward(browser_state *bs)` |
+| `browser_free` | function | `src/browser.c:209` | `void browser_free(browser_state *bs)` |
+| `browser_has_pending` | function | `src/browser.c:651` | `int browser_has_pending(const browser_state *bs)` |
+| `browser_init` | function | `src/browser.c:198` | `browser_status browser_init(browser_state *bs)` |
+| `browser_is_exception` | function | `src/browser.c:563` | `int browser_is_exception(const browser_state *bs, const char *host)` |
+| `browser_navigate` | function | `src/browser.c:289` | `browser_status browser_navigate(browser_state *bs, const char *url)` |
+| `browser_push_state` | function | `src/browser.c:321` | `browser_status browser_push_state(browser_state *bs, const char *url)` |
+| `browser_replace_state` | function | `src/browser.c:329` | `browser_status browser_replace_state(browser_state *bs, const char *url)` |
+| `browser_set_entry_scroll` | function | `src/browser.c:342` | `void browser_set_entry_scroll(browser_state *bs, double scroll)` |
+| `browser_set_page` | function | `src/browser.c:508` | `browser_status browser_set_page(browser_state *bs, const char *title,                            ...` |
+| `browser_set_status` | function | `src/browser.c:530` | `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)` |
+| `browser_set_url_bar` | function | `src/browser.c:221` | `browser_status browser_set_url_bar(browser_state *bs, const char *url)` |
+| `browser_status_text` | function | `src/browser.c:544` | `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)` |
+| `browser_url_bar_backspace` | function | `src/browser.c:440` | `browser_status browser_url_bar_backspace(browser_state *bs)` |
+| `browser_url_bar_clear` | function | `src/browser.c:499` | `browser_status browser_url_bar_clear(browser_state *bs)` |
+| `browser_url_bar_delete` | function | `src/browser.c:454` | `browser_status browser_url_bar_delete(browser_state *bs)` |
+| `browser_url_bar_delete_selection` | function | `src/browser.c:415` | `int browser_url_bar_delete_selection(browser_state *bs)` |
+| `browser_url_bar_extend_cursor` | function | `src/browser.c:475` | `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)` |
+| `browser_url_bar_insert` | function | `src/browser.c:425` | `browser_status browser_url_bar_insert(browser_state *bs, char c)` |
+| `browser_url_bar_move_cursor` | function | `src/browser.c:465` | `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)` |
+| `browser_url_bar_select_all` | function | `src/browser.c:492` | `browser_status browser_url_bar_select_all(browser_state *bs)` |
+| `browser_url_bar_selection` | function | `src/browser.c:404` | `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)` |
+| `browser_url_bar_set_cursor` | function | `src/browser.c:484` | `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)` |
+| `clear_status` | function | `src/browser.c:27` | `static void clear_status(browser_state *bs)` |
+| `cp1252_to_ucs` | function | `src/browser.c:130` | `static unsigned int cp1252_to_ucs(unsigned char c)` |
+| `free_exceptions` | function | `src/browser.c:84` | `static void free_exceptions(browser_state *bs)` |
+| `free_history` | function | `src/browser.c:32` | `static void free_history(browser_state *bs)` |
+| `free_page` | function | `src/browser.c:17` | `static void free_page(browser_state *bs)` |
+| `free_pending` | function | `src/browser.c:60` | `static void free_pending(browser_state *bs)` |
+| `free_stash` | function | `src/browser.c:48` | `static void free_stash(browser_state *bs)` |
+| `host_equal` | function | `src/browser.c:552` | `static int host_equal(const char *a, const char *b)` |
+| `is_https_url` | function | `src/browser.c:93` | `static int is_https_url(const char *s)` |
+| `is_local_path` | function | `src/browser.c:97` | `static int is_local_path(const char *s)` |
+| `url_is_allowed` | function | `src/browser.c:102` | `static int url_is_allowed(const char *url)` |
+| `utf8_encode` | function | `src/browser.c:144` | `static size_t utf8_encode(unsigned int cp, char *out)` |
+| `xstrdup` | function | `src/browser.c:116` | `static char *xstrdup(const char *s)` |
 | `_POSIX_C_SOURCE` | macro | `src/cached_fetch.c:7` | `#define _POSIX_C_SOURCE` |
 | `cacheable_request` | function | `src/cached_fetch.c:26` | `static int cacheable_request(const sf_config *cfg, const char *url)` |
 | `cf_attach_redirect_memory` | function | `src/cached_fetch.c:148` | `void cf_attach_redirect_memory(hc_store *store)` |
@@ -424,77 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `interp_overscroll_behavior` | function | `src/css.c:1061` | `static int interp_overscroll_behavior(const char *v)` |
 | `interp_pointer_events` | function | `src/css.c:627` | `static int interp_pointer_events(const char *v)` |
 | `interp_position` | function | `src/css.c:392` | `static int interp_position(const char *v)` |
-| `interp_print_color_adjust` | function | `src/css.c:910` | `static int interp_print_color_adjust(const char *v)` |
-| `interp_resize` | function | `src/css.c:1031` | `static int interp_resize(const char *v)` |
-| `interp_scroll_behavior` | function | `src/css.c:1039` | `static int interp_scroll_behavior(const char *v)` |
-| `interp_style` | function | `src/css.c:349` | `static int interp_style(const char *v)` |
-| `interp_table_layout` | function | `src/css.c:565` | `static int interp_table_layout(const char *v)` |
-| `interp_tabsize` | function | `src/css.c:381` | `static int interp_tabsize(const char *v)` |
-| `interp_text_overflow` | function | `src/css.c:495` | `static int interp_text_overflow(const char *v)` |
-| `interp_text_rendering` | function | `src/css.c:1010` | `static int interp_text_rendering(const char *v)` |
-| `interp_textdeco` | function | `src/css.c:353` | `static int interp_textdeco(const char *v)` |
-| `interp_textdeco_style` | function | `src/css.c:382` | `static int interp_textdeco_style(const char *v)` |
-| `interp_textdeco_thickness` | function | `src/css.c:383` | `static int interp_textdeco_thickness(const char *v)` |
-| `interp_texttransform` | function | `src/css.c:376` | `static int interp_texttransform(const char *v)` |
-| `interp_time_ms` | function | `src/css.c:1126` | `static int interp_time_ms(const char *v)` |
-| `interp_transition_property` | function | `src/css.c:379` | `static int interp_transition_property(const char *v)` |
-| `interp_user_select` | function | `src/css.c:588` | `static int interp_user_select(const char *v)` |
-| `interp_visibility` | function | `src/css.c:424` | `static int interp_visibility(const char *v)` |
-| `interp_weight` | function | `src/css.c:345` | `static int interp_weight(const char *v)` |
-| `interp_whitespace` | function | `src/css.c:380` | `static int interp_whitespace(const char *v)` |
-| `interp_word_break` | function | `src/css.c:501` | `static int interp_word_break(const char *v)` |
-| `interpret_decls` | function | `src/css.c:5054` | `static size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap,                ...` |
-| `interpret_prop` | function | `src/css.c:4861` | `static int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,             ...` |
-| `interpret_prop_dispatch` | function | `src/css.c:4010` | `static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *dst, int cap,    ...` |
-| `is_anim_ident` | function | `src/css.c:1514` | `static int is_anim_ident(const char *tok)` |
-| `is_inert_prop` | function | `src/css.c:3943` | `static int is_inert_prop(const char *prop)` |
-| `item` | function | `src/css.c:1404` | `* timing list takes its first item (CSS Animations/Transitions 1: with one  * transition/animatio...` |
-| `layer` | function | `src/css.c:671` | `* first layer (the one painted) -- so `background: url(x) no-repeat` stops tiling  * and a later ...` |
-| `layer_register` | function | `src/css.c:5421` | `static int layer_register(css_sheet *sh, const char *s, size_t a, size_t b,                      ...` |
-| `len_rebase` | function | `src/css.c:5933` | `static char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)` |
-| `len_rebase_ctx` | struct | `src/css.c:5891` | `` |
-| `len_unit_px` | function | `src/css.c:5903` | `static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c)` |
-| `lp_can_be_nonneg` | function | `src/css.c:315` | `static int lp_can_be_nonneg(int px_val, int pct_pm)` |
-| `matrix` | function | `src/css.c:2846` | `* * Contract: the matrix() branch's math, shared so the single-function and * list paths cannot disagree. Skew lands...` |
-| `multiplying` | function | `src/css.c:3890` | `* instead of the two multiplying (no page measured needs both on one element).  * A third (z) com...` |
-| `next_ws_token` | function | `src/css.c:319` | `static int next_ws_token(const char **p, char *tok, size_t cap)` |
-| `number` | function | `src/css.c:526` | `* number (no unit) as px (common in shorthand context like "10 5"). */ static int interp_border_s...` |
-| `order` | function | `src/css.c:1756` | `* declaration order (dx, dy, optional blur >= 0);` |
-| `origin_component` | function | `src/css.c:3465` | `static int origin_component(const char *tok, int axis, int *out)` |
-| `page_view` | function | `src/css.c:6262` | `* the generated text reaches page_view (which materialises it as a synthetic * run);` |
-| `parent` | function | `src/css.c:6295` | `* property from the parent (`inherit`), and an unset non-inherited one          * stands at its i...` |
-| `parse_angle_deg` | function | `src/css.c:3257` | `* parse_angle_deg (any of deg/grad/rad/turn, fractional allowed, rounded to * whole degrees);` |
-| `parse_block` | function | `src/css.c:5546` | `static void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,                  ...` |
-| `parse_color` | function | `src/css.c:200` | `static int parse_color(const char *v)` |
-| `parse_matrix6` | function | `src/css.c:2899` | `static int parse_matrix6(const char *p, size_t argn, double m6[6])` |
-| `parse_num` | function | `src/css.c:189` | `static int parse_num(const char *s, double *out, const char **endp)` |
-| `parse_numlist` | function | `src/css.c:2876` | `static int parse_numlist(const char *p, size_t argn, double *m6, int count)` |
-| `property` | function | `src/css.c:3582` | `* error drops the whole property (fail closed). */ static int expand_clip(const char *val, css_de...` |
-| `pseudo_of` | function | `src/css.c:6966` | `static int pseudo_of(int which)` |
-| `raw_add` | function | `src/css.c:4935` | `static int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)` |
-| `rem_emit_px` | function | `src/css.c:5873` | `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)` |
-| `rem_ident_ch` | function | `src/css.c:5855` | `static int rem_ident_ch(char c)` |
-| `rem_num_starts_after` | function | `src/css.c:5863` | `static int rem_num_starts_after(char prev)` |
-| `rem_px` | type_alias | `src/css.c:5891` | `typedef struct len_rebase_ctx { double rem_px;` |
-| `rem_rebase` | function | `src/css.c:5999` | `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)` |
-| `remap_to_mask` | function | `src/css.c:770` | `static int remap_to_mask(css_decl *dst, int n)` |
-| `resolve_core` | function | `src/css.c:6986` | `static css_style resolve_core(const css_sheet *sheet, const css_element *el,                     ...` |
-| `sel_list_comma` | function | `src/css.c:2308` | `static size_t sel_list_comma(const char *s, size_t i, size_t end);` |
-| `selector_matches_root` | function | `src/css.c:2704` | `static int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,          ...` |
-| `sentinel` | function | `src/css.c:4340` | `* cascade carries as the currentColor sentinel (in `color` the two are the * same thing);` |
-| `sheet_index` | function | `src/css.c:6007` | `static void sheet_index(css_sheet *sh)` |
-| `sheet_pools_reserve` | function | `src/css.c:5112` | `static void sheet_pools_reserve(css_sheet *sh)` |
-| `sheet_rewind` | function | `src/css.c:6012` | `static void sheet_rewind(css_sheet *sh)` |
-| `sheet_root_font_px` | function | `src/css.c:6059` | `static double sheet_root_font_px(const css_sheet *sh)` |
-| `shorthand` | function | `src/css.c:3547` | `* An uninterpretable token drops the whole shorthand (fail closed). */ static int expand_place(co...` |
-| `shorthand` | function | `src/css.c:3793` | `* generic bucket keeps the rest of the shorthand (same net effect as the  * font-family longhand ...` |
-| `skip_at_rule` | function | `src/css.c:5244` | `static size_t skip_at_rule(const char *s, size_t i, size_t n)` |
-| `slots` | function | `src/css.c:4200` | `* expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return...` |
-| `split_top_args` | function | `src/css.c:2912` | `static int split_top_args(const char *s, size_t n, size_t *starts, size_t *stops,                ...` |
-| `strip_comments` | function | `src/css.c:6067` | `static char *strip_comments(const char *text, size_t len, size_t *outlen)` |
-| `strip_important` | function | `src/css.c:2600` | `static int strip_important(char *val)` |
-| `subject_may_be_root` | function | `src/css.c:2656` | `static int subject_may_be_root(const char *s, size_t a, size_t b, const char *root_scope)` |
-| `supports_matches` | function | `src/css.c:5327` | `static int supports_matches(const char *s, size_t a, size_t b)` |
-| `supports_selector_ok` | function | `src/css.c:5318` | `static int supports_selector_ok(void *ctx, const char *sel)` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

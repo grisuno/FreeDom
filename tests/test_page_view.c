@@ -4017,6 +4017,34 @@ static void test_build_form_post_and_hidden(void **state) {
     hp_document_free(doc);
 }
 
+/* A hidden control generates no box (HTML 15.5.x: input[type=hidden] is display:none):
+ * its run exists only for submission, so it must not swallow the block break the next
+ * visible content needs -- a second <form> opening with a hidden field put its button on
+ * the previous form's line. */
+static void test_hidden_input_keeps_block_break(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<form><p>Group</p><button>Save</button></form>"
+        "<form><input type=\"hidden\" name=\"reset\" value=\"1\"><button>Restore</button></form>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const pv_run *h = find_input(v, "reset");
+    assert_non_null(h);
+    assert_int_equal(h->block_break, 0);
+    int seen_hidden = 0, restore_break = -1;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r == h) seen_hidden = 1;
+        if (seen_hidden && r->kind == PV_TEXT && r->text != NULL && strstr(r->text, "Restore") != NULL) {
+            restore_break = r->block_break;
+            break;
+        }
+    }
+    assert_int_equal(restore_break, 1);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 static void test_build_textarea_value(void **state) {
     (void)state;
     hp_document *doc = parse(
@@ -4785,6 +4813,31 @@ static void test_before_box_of_hidden_only_host_emitted_once(void **state) {
         if (r->block_id >= 0 && pv_box_at(v, (size_t)r->block_id) == d) ++n;
     }
     assert_int_equal(n, 1);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* An absolute ::before marker (custom list bullets) is painted once, by its own box:
+ * the host <li>'s box must not keep the generated text too, or the painter draws a
+ * second copy inside the li. */
+static void test_oof_before_text_not_left_on_host_box(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><ul><li class='m'>First</li></ul></body>");
+    static const char CSS[] = ".m{position:relative;padding-left:22px}"
+        ".m::before{content:\"*\";position:absolute;left:2px;color:#00aa00}";
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    int marker_runs = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind == PV_TEXT && r->text != NULL && strcmp(r->text, "*") == 0) ++marker_runs;
+    }
+    assert_int_equal(marker_runs, 1);
+    for (size_t b = 0; b < pv_box_count(v); ++b) {
+        const pv_box_def *d = pv_box_at(v, b);
+        assert_int_equal(d->content_str[0], '\0');
+        assert_int_equal(d->content_before_str[0], '\0');
+    }
     pv_free(v);
     hp_document_free(doc);
 }
@@ -6322,6 +6375,8 @@ int main(void) {
         cmocka_unit_test(test_build_iframe_emits_navigable_link),
         cmocka_unit_test(test_build_iframe_without_src_ignored),
         cmocka_unit_test(test_build_iframe_display_none_hidden),
+        cmocka_unit_test(test_hidden_input_keeps_block_break),
+        cmocka_unit_test(test_oof_before_text_not_left_on_host_box),
         cmocka_unit_test(test_build_live_iframe_is_a_sized_replaced_run),
         cmocka_unit_test(test_append_transcodes_latin1),
         cmocka_unit_test(test_append_transcodes_word),

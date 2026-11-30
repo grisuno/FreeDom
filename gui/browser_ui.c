@@ -36,6 +36,9 @@
 #include "fb_panes.h"
 #include "fb_cmdline.h"
 #include "identity.h"
+#include "about_page.h"
+#include "app_menu.h"
+#include "settings_page.h"
 #include "hostblock.h"
 #include "hostedit.h"
 #include "image_decode.h"
@@ -73,6 +76,7 @@
 #include "zoom.h"
 
 #include <math.h>
+#include <sys/random.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -126,18 +130,7 @@
  * only with client-side decorations (the compositor handles edges under SSD). */
 #define UI_RESIZE_MARGIN 6.0
 
-/* Options menu (gear) panel geometry and the pointer cursor size, gathered with
- * the other chrome constants so no value is hardcoded at a call site. The panel is
- * wide enough to edit a User-Agent string. */
-#define UI_MENU_W       340.0
-#define UI_MENU_ITEM_H  28.0
-#define UI_MENU_PAD     6.0
-#define UI_MENU_RADIUS  8.0
-#define UI_CHECK_SZ     16.0
-#define UI_MENU_LABEL_H 22.0   /* height of the "User-Agent" section label row */
-#define UI_MENU_INPUT_H 26.0   /* height of the editable User-Agent box */
-#define UI_HAMBURGER_W  18.0   /* width of the drawn menu-button icon */
-#define UI_HAMBURGER_GAP 5.0   /* vertical gap between the three icon bars */
+/* The pointer cursor size (the application menu geometry lives in app_menu.h). */
 #define UI_CURSOR_SIZE  24     /* themed cursor size in px (XCURSOR_SIZE default) */
 #define UI_TOAST_PAD    8.0    /* padding inside the toast banner */
 #define OMNI_MAX_SUGG   6      /* max omnibox autocomplete rows shown */
@@ -182,57 +175,6 @@ static uint64_t now_ms(void) {
 /* Which host list a UI_MENU_HOSTADD item edits (carried in the item's theme_val). */
 enum { HOSTLIST_BLOCK = 0, HOSTLIST_ALLOW = 1, HOSTLIST_JS = 2 };
 #define AA_QUEUE_MAX 32   /* hosts queued per load; the rest are caught on the next one */
-
-/* The options-menu items. A capability item toggles a bool in rdp_caps by field
- * offset (labels and the flag live in one place, no magic indices); a theme item
- * selects a palette; the force item ignores author colours. */
-typedef enum ui_menu_action {
-    UI_MENU_CAP = 0,  /* toggles w->caps.<offset>; needs a re-render from cache */
-    UI_MENU_THEME,    /* selects w->theme_mode (theme_val); needs only a repaint */
-    UI_MENU_FORCE,    /* toggles w->force_theme; needs only a repaint */
-    UI_MENU_TOR,      /* toggles Tor routing (tor_enabled + torify clearnet) */
-    UI_MENU_I2P,      /* toggles I2P routing for .i2p */
-    UI_MENU_JS,       /* cycles the JS policy (off -> allowlist -> on) */
-    UI_MENU_READER,   /* toggles distraction-free (reader) mode; re-renders from cache */
-    UI_MENU_PDF,      /* action (not a toggle): export the page to a vector PDF */
-    UI_MENU_PNG,      /* action (not a toggle): export the page to a raster PNG */
-    UI_MENU_FREEBUG,  /* toggles the Freebug developer console (second window) */
-    UI_MENU_HOSTADD,  /* action: add the current host to a .conf list (theme_val selects which) */
-    UI_MENU_BOOKMARK, /* action: toggle a bookmark for the current page (Ctrl+B) */
-    UI_MENU_BOOKMARKS,/* action: open the internal about:bookmarks page */
-    UI_MENU_REMHIST,  /* toggles persistent history (off also forgets it) */
-    UI_MENU_CONFIG    /* action: open the internal about:config page (identity, geolocation) */
-} ui_menu_action;
-
-typedef struct ui_menu_item {
-    const char    *label;
-    ui_menu_action action;
-    size_t         cap_offset; /* offset of a bool field within rdp_caps (UI_MENU_CAP) */
-    int            theme_val;  /* the ui_theme_mode this item selects (UI_MENU_THEME) */
-} ui_menu_item;
-
-static const ui_menu_item UI_MENU_ITEMS[] = {
-    { "Dark mode",            UI_MENU_THEME, 0,                          UI_THEME_DARK },
-    { "Reading mode (sepia)", UI_MENU_THEME, 0,                          UI_THEME_SEPIA },
-    { "Force theme colors",   UI_MENU_FORCE, 0,                          0 },
-    { "Load images",          UI_MENU_CAP,   offsetof(rdp_caps, images), 0 },
-    { "Author styles (CSS)",  UI_MENU_CAP,   offsetof(rdp_caps, css),    0 },
-    { "Distraction-free (Ctrl+D)", UI_MENU_READER, 0,                    0 },
-    { "Bookmark page (Ctrl+B)", UI_MENU_BOOKMARK, 0,                     0 },
-    { "Bookmarks & history",  UI_MENU_BOOKMARKS, 0,                      0 },
-    { "Config: identity & APIs", UI_MENU_CONFIG, 0,                      0 },
-    { "Remember history",     UI_MENU_REMHIST, 0,                        0 },
-    { "Tor routing (.onion)", UI_MENU_TOR,   0,                          0 },
-    { "I2P routing (.i2p)",   UI_MENU_I2P,   0,                          0 },
-    { "JavaScript",           UI_MENU_JS,    0,                          0 },
-    { "Freebug console (F12)", UI_MENU_FREEBUG, 0,                       0 },
-    { "Block this site (Ctrl+Shift+B)", UI_MENU_HOSTADD, 0,             HOSTLIST_BLOCK },
-    { "Allow this site (Ctrl+Shift+A)", UI_MENU_HOSTADD, 0,             HOSTLIST_ALLOW },
-    { "Allow JS here (Ctrl+Shift+J)",   UI_MENU_HOSTADD, 0,             HOSTLIST_JS },
-    { "Save as PDF (Ctrl+P)", UI_MENU_PDF,   0,                          0 },
-    { "Save as PNG (Ctrl+Shift+P)", UI_MENU_PNG, 0,                      0 },
-};
-#define UI_MENU_COUNT (sizeof UI_MENU_ITEMS / sizeof UI_MENU_ITEMS[0])
 
 /* Toolbar control under the pointer, for the hover highlight (the same affordance
  * links already get). */
@@ -419,7 +361,8 @@ typedef struct browser_window {
      * tab they came from, how many so far, and the tab count right after the last one (any
      * other open/close/switch in between restarts the run). */
     int       bg_open_from, bg_open_n, bg_open_count;
-    int       menu_hot_row; /* options-menu row under the pointer, or -1 */
+    int       menu_hot_row; /* application-menu row under the pointer / keyboard focus, or -1 */
+    am_part   menu_hot_part; /* which part of that row (the zoom buttons) */
     rd_doc   *doc;      /* structured render of the current page; NULL => text mode */
     rdp_caps  caps;     /* per-page render capabilities (images off by default) */
     hb_set   *hosts;    /* /etc/hosts-format blocklist + allowlist; consulted pre-fetch */
@@ -488,13 +431,9 @@ typedef struct browser_window {
     ui_bg_image    *bg_images;
     size_t          bg_image_count;
 
-    /* Configurable network User-Agent (session only; empty => SF_DEFAULT_USER_AGENT,
-     * which IS the anti_fp normalized identity, matching navigator.userAgent). A custom
-     * value overrides only the wire header; the JS identity stays normalised. Edited in
-     * the options menu with the shared textfield primitive. */
-    tf_field    ua_field;
-    int         ua_field_focused;
-    int         config_page;     /* the page on screen IS the internal about:config (set only by do_load) */
+    int         config_page;     /* the page on screen IS the internal about:preferences (set only by do_load) */
+    stp_cat     prefs_cat;       /* the settings category last shown */
+    char        prefs_token[STP_TOKEN_LEN + 1]; /* per-process form token of about:preferences ("" = none) */
     idn_config  identity;        /* user identity override (spec/identity.md), one source for wire + navigator */
     char        accept_lang[160]; /* idn_accept_language of identity, for sf_config.accept_language */
     /* Auto-allow of CDN hosts (spec/identity.md): the fetch threads only QUEUE a host here
@@ -2744,6 +2683,21 @@ static int page_trusted(const browser_window *w) {
     return jsp_trusted(compute_page_js(w), page_host_allowlisted(w));
 }
 
+/* The capabilities of THIS page (webcaps): the user's toggles widened by the host's trust,
+ * or the browser's own internal page (js + css, never network). One derivation for the
+ * load, every re-render and the Freebug REPL worker. */
+static wc_caps page_wc(const browser_window *w) {
+    return wc_derive((wc_input){
+        .js_mode       = w->js_mode,
+        .host_in_js    = page_js_host_allowlisted(w),
+        .host_in_allow = page_host_allowlisted(w),
+        .reader        = w->reader,
+        .user_css      = w->caps.css,
+        .user_images   = w->caps.images,
+        .internal      = w->config_page,
+    });
+}
+
 /* Seeds document.cookie for the next load from the ephemeral network jar (trusted host
  * only); reset to none otherwise so a persistent worker never leaks stale cookies. */
 static void seed_session_cookies(tab *t, int trusted, const char *url) {
@@ -2872,7 +2826,7 @@ static void render_current_ex(browser_window *w, int allow_js_nav) {
     close_page_worker(w);
 
     /* caps.js drives the worker's <noscript> handling and inline-script execution. */
-    w->caps.js = compute_page_js(w);
+    w->caps.js = page_wc(w).js;
 
     tab *t = NULL;
     if (tab_open(&t) != TAB_OK) {
@@ -2892,14 +2846,7 @@ static void render_current_ex(browser_window *w, int allow_js_nav) {
      * External stylesheets (Hito 27) follow the author-styles opt-in -- or the
      * trusted-host doctrine (Hito 28) -- (GET-only at the parent gate); reader mode
      * ignores author styling, so it fetches none. */
-    wc_caps wc = wc_derive((wc_input){
-        .js_mode       = w->js_mode,
-        .host_in_js    = page_js_host_allowlisted(w),
-        .host_in_allow = page_host_allowlisted(w),
-        .reader        = w->reader,
-        .user_css      = w->caps.css,
-        .user_images   = w->caps.images,
-    });
+    wc_caps wc = page_wc(w);
     int trusted   = wc.net;   /* privacy caps (net/cookies) == the double-consent */
     int css_grant = wc.css;   /* external-stylesheet prefetch + author CSS apply */
     int js_grant  = wc.net;   /* external-script prefetch (was caps.js && trusted) */
@@ -3141,8 +3088,6 @@ static void identity_commit(browser_window *w) {
     } else if (idn_serialize(&w->identity, w->prefs.identity, sizeof w->prefs.identity) == 0) {
         w->prefs.identity[0] = '\0';           /* does not fit: no override rather than a cut one */
     }
-    tf_clear(&w->ua_field);
-    for (const char *c = w->identity.user_agent; *c != '\0'; ++c) tf_insert(&w->ua_field, *c);
     if (w->tab_worker != NULL) tab_set_identity(w->tab_worker, w->prefs.identity);
     profile_sync(w);
 }
@@ -3151,8 +3096,112 @@ static void identity_commit(browser_window *w) {
 static void identity_load(browser_window *w) {
     idn_parse(&w->identity, w->prefs.identity);
     (void)idn_accept_language(&w->identity, w->accept_lang, sizeof w->accept_lang);
-    tf_clear(&w->ua_field);
-    for (const char *c = w->identity.user_agent; *c != '\0'; ++c) tf_insert(&w->ua_field, *c);
+}
+
+/* --- about:preferences (spec/settings_page.md) --- */
+
+_Static_assert((int)STP_THEME_LIGHT == (int)UI_THEME_LIGHT && (int)STP_THEME_DARK == (int)UI_THEME_DARK
+               && (int)STP_THEME_SEPIA == (int)UI_THEME_SEPIA, "settings theme values mirror ui_theme_mode");
+_Static_assert((int)STP_JS_OFF == (int)JSP_OFF && (int)STP_JS_ALLOWLIST == (int)JSP_ALLOWLIST
+               && (int)STP_JS_ON == (int)JSP_ON, "settings JS values mirror jsp_mode");
+
+/* Forgets the persistent history (the bookmarks stay). */
+static void forget_history(browser_window *w) {
+    for (size_t h = 0; h < w->prefs.history_len; ++h) free(w->prefs.history[h]);
+    free(w->prefs.history);
+    w->prefs.history = NULL;
+    w->prefs.history_len = 0;
+}
+
+/* Applies a decoded settings submission (only ever with a matching token) and persists it. */
+static void apply_settings(browser_window *w, const stp_changes *c) {
+    if (c->set & STP_SET_THEME)  w->theme_mode = (int)c->theme;
+    if (c->set & STP_SET_FORCE)  w->force_theme = c->force_colors;
+    if (c->set & STP_SET_IMAGES) w->caps.images = (c->images != 0);
+    if (c->set & STP_SET_CSS)    w->caps.css = (c->author_css != 0);
+    if (c->set & STP_SET_READER) w->reader = c->reader;
+    if (c->set & STP_SET_JS)     w->js_mode = (jsp_mode)c->js;
+    if (c->set & STP_SET_TOR) {   /* one switch: Tor for .onion and for the clearnet */
+        w->net_cfg.tor_enabled = c->tor;
+        w->net_cfg.torify_clearnet = c->tor;
+    }
+    if (c->set & STP_SET_I2P)    w->net_cfg.i2p_enabled = c->i2p;
+    if (c->set & STP_SET_HISTORY) {
+        w->prefs.remember_history = c->remember_history;
+        if (!c->remember_history) forget_history(w);   /* Zero Knowledge: off also forgets */
+    }
+    if (c->clear_history) forget_history(w);
+    apply_theme(w);
+    profile_sync(w);
+}
+
+/* The snapshot about:preferences is built from. */
+static void settings_state_of(const browser_window *w, stp_state *st) {
+    memset(st, 0, sizeof *st);
+    st->cat = w->prefs_cat;
+    memcpy(st->token, w->prefs_token, sizeof st->token);
+    st->theme = (stp_theme)w->theme_mode;
+    st->force_colors = w->force_theme;
+    st->images = w->caps.images;
+    st->author_css = w->caps.css;
+    st->reader = w->reader;
+    st->js = (stp_js)w->js_mode;
+    st->remember_history = w->prefs.remember_history;
+    st->history_len = w->prefs.history_len;
+    st->bookmarks_len = w->prefs.bookmarks_len;
+    st->tor = w->net_cfg.tor_enabled;
+    st->i2p = w->net_cfg.i2p_enabled;
+    st->zoom_pct = w->zoom_pct;
+    st->n_allow = (w->hosts != NULL) ? hb_count(w->hosts, HB_LIST_ALLOW) : 0;
+    st->n_block = (w->hosts != NULL) ? hb_count(w->hosts, HB_LIST_BLOCK) : 0;
+    st->n_js = (w->js_hosts != NULL) ? hb_count(w->js_hosts, HB_LIST_ALLOW) : 0;
+    st->identity = &w->identity;
+}
+
+/* Shows about:preferences, first applying a submission whose token matches. keep_scroll >= 0
+ * is the scroll of the settings page being re-submitted (an instant apply stays in place). */
+static void load_settings_page(browser_window *w, const char *query, double keep_scroll) {
+    stp_changes ch;
+    unsigned long ql = ab_query_len(query);
+    char *q = NULL;
+    if (query != NULL) {
+        if (ql == (unsigned long)-1) return;
+        q = (char *)malloc((size_t)ql + 1);
+        if (q == NULL) return;
+        memcpy(q, query, (size_t)ql);
+        q[ql] = '\0';
+    }
+    stp_parse(q, w->prefs_token, &ch);
+    w->prefs_cat = ch.cat;
+    unsigned rej = 0;
+    if (ch.token_ok) {
+        apply_settings(w, &ch);
+        if (ch.identity) {
+            rej = idn_apply_query(&w->identity, q);
+            identity_commit(w);
+        }
+    }
+    free(q);
+
+    clear_doc(w);
+    w->scroll = 0.0; w->focused_input = -1;
+    w->loading = 0;
+    w->config_page = 1;
+    stp_state st;
+    settings_state_of(w, &st);
+    char *html = (char *)malloc(STP_PAGE_MAX);
+    size_t hlen = (html != NULL) ? stp_render(&st, html, STP_PAGE_MAX) : 0;
+    if (hlen == 0) {
+        free(html);
+        set_cache(w, NULL, 0, NULL);
+        browser_set_page(&w->bs, NULL, "Could not build the settings page.", 1);
+        return;
+    }
+    set_cache(w, html, hlen, NULL);
+    browser_set_url_bar(&w->bs, "about:preferences");
+    render_current(w);
+    if (ch.token_ok && keep_scroll >= 0.0) w->scroll = keep_scroll;
+    if (rej != 0) browser_set_status(&w->bs, "Some values were not valid and were ignored.", now_ms());
 }
 
 /* Starts a navigation. Network loads are ASYNCHRONOUS: prepare_fetch (pure, fast)
@@ -3168,58 +3217,39 @@ static void do_load(browser_window *w, const char *url) {
     w->net_gen++;        /* new navigation: supersede any in-flight fetch */
     nav_supersede(w);
     w->menu_open = 0;
+    int was_settings = w->config_page;
+    double settings_scroll = w->scroll;
     w->config_page = 0;
     /* Only a network fetch keeps the history entry provisional (spec/browser.md 3c);
      * every other load lands before do_load returns. */
     if (!is_https_url(url) && !is_overlay_http_url(url)) browser_commit_pending(&w->bs);
 
-    if (strcmp(url, "about:blank") == 0) {
+    const char *ab_query = NULL;
+    ab_page internal = ab_classify(url, &ab_query);
+    if (internal == AB_BLANK) {
         clear_doc(w);
-        w->scroll = 0.0; w->ua_field_focused = 0; w->focused_input = -1;
+        w->scroll = 0.0; w->focused_input = -1;
         w->loading = 0;
         set_cache(w, NULL, 0, NULL);
         browser_set_page(&w->bs, "Freedom", "", 0);
         return;
     }
 
-    /* Internal configuration page (spec/identity.md): identity, languages, fixed geolocation.
-     * about:config?<query> applies the form's values (validated, fail-closed), persists them and
-     * re-renders; the page is built pure and escaped, then rendered by the confined pipeline. */
-    if (strncmp(url, "about:config", 12) == 0 && (url[12] == '\0' || url[12] == '?')) {
-        clear_doc(w);
-        w->scroll = 0.0; w->ua_field_focused = 0; w->focused_input = -1;
-        w->loading = 0;
-        w->config_page = 1;
-        unsigned rej = 0;
-        if (url[12] == '?') {
-            rej = idn_apply_query(&w->identity, url + 13);
-            identity_commit(w);
-        }
-        char *html = (char *)malloc(IDN_PAGE_MAX);
-        size_t hlen = (html != NULL) ? idn_render_page(&w->identity, html, IDN_PAGE_MAX) : 0;
-        if (hlen == 0) {
-            free(html);
-            set_cache(w, NULL, 0, NULL);
-            browser_set_page(&w->bs, NULL, "Could not build the configuration page.", 1);
-            return;
-        }
-        set_cache(w, html, hlen, NULL);
-        browser_set_url_bar(&w->bs, "about:config");
-        render_current(w);
-        if (url[12] == '?') {
-            browser_set_status(&w->bs, rej != 0 ? "Some values were not valid and were ignored."
-                                                : "Configuration saved. Reload other pages to apply.",
-                               now_ms());
-        }
+    /* Internal settings page (spec/settings_page.md): HTML/CSS/JS of the browser's own, built
+     * pure and escaped and rendered by the confined pipeline like any page, with js + css and
+     * no network (webcaps internal). A submission carries the per-process form token; without
+     * it nothing is applied. An applied submission re-renders in place (same scroll). */
+    if (internal == AB_PREFERENCES) {
+        load_settings_page(w, ab_query, was_settings ? settings_scroll : -1.0);
         return;
     }
 
     /* Internal bookmarks + recent-history page (Hito 10). Generated pure and
      * escaped (prefs_bookmarks_page), then rendered by the normal confined
      * pipeline like any other page -- never interpreted on the trusted side. */
-    if (strcmp(url, "about:bookmarks") == 0) {
+    if (internal == AB_BOOKMARKS) {
         clear_doc(w);
-        w->scroll = 0.0; w->ua_field_focused = 0; w->focused_input = -1;
+        w->scroll = 0.0; w->focused_input = -1;
         w->loading = 0;
         char *html = NULL;
         size_t hlen = 0;
@@ -3280,7 +3310,7 @@ static void do_load(browser_window *w, const char *url) {
         if (!prepare_fetch(w, fetch_url, &cfg, &pr)) {
             browser_commit_pending(&w->bs);   /* the refusal page is this entry's document */
             clear_doc(w);
-            w->scroll = 0.0; w->ua_field_focused = 0; w->focused_input = -1;
+            w->scroll = 0.0; w->focused_input = -1;
             w->loading = 0;
             set_cache(w, NULL, 0, NULL);
             browser_set_page(&w->bs, NULL, pr.err, 1);
@@ -3305,7 +3335,7 @@ static void do_load(browser_window *w, const char *url) {
      * origin so its relative references and local images resolve (confined to the
      * document's directory) -- a local page "acts like https" for resolution. */
     clear_doc(w);
-    w->scroll = 0.0; w->ua_field_focused = 0; w->focused_input = -1;
+    w->scroll = 0.0; w->focused_input = -1;
     w->loading = 0;
     /* A fragment names a place in the document, not part of its path (spec/anchor.md);
      * a file whose name really contains '#' still opens. */
@@ -3797,31 +3827,14 @@ static int hot_actionable(const browser_window *w, ui_hot hot) {
     }
 }
 
-/* The options-menu panel rectangle (below the gear button), and its per-item row
- * height. The single source of truth for drawing and hit-testing the panel. */
-static void menu_panel_rect(const browser_window *w, double *x, double *y,
-                            double *width, double *height, double *item_h) {
+/* The application menu's geometry (spec/app_menu.md): one am_layout for the painter,
+ * the pointer and the keyboard, right-aligned under the menu button. */
+static am_layout menu_layout_of(const browser_window *w) {
     chl_layout l = chrome_of(w);
-    *width  = UI_MENU_W;
-    *x      = l.menu.x + l.menu.w - UI_MENU_W; /* right-aligned under the menu button */
-    if (*x < 0.0) *x = 0.0;
-    *y      = l.content_top;
-    *item_h = UI_MENU_ITEM_H;
-    /* Checkbox rows, then the User-Agent section (label + editable box). */
-    *height = 2.0 * UI_MENU_PAD + (double)UI_MENU_COUNT * UI_MENU_ITEM_H
-            + UI_MENU_LABEL_H + UI_MENU_INPUT_H + UI_MENU_PAD;
-}
-
-/* The editable User-Agent box rectangle inside the options panel. The single
- * source of truth for drawing and hit-testing the field. */
-static void ua_box_rect(const browser_window *w, double *x, double *y,
-                        double *width, double *height) {
-    double mx, my, mw, mh, ih;
-    menu_panel_rect(w, &mx, &my, &mw, &mh, &ih);
-    *x      = mx + UI_MENU_PAD;
-    *width  = mw - 2.0 * UI_MENU_PAD;
-    *y      = my + UI_MENU_PAD + (double)UI_MENU_COUNT * UI_MENU_ITEM_H + UI_MENU_LABEL_H;
-    *height = UI_MENU_INPUT_H;
+    double top = l.menu.y + l.menu.h;
+    am_layout m;
+    am_compute(l.menu.x + l.menu.w, top, (double)w->height - top - AM_GAP_Y, &m);
+    return m;
 }
 
 /* ===================== structured content layout + paint ==================== */
@@ -9397,6 +9410,18 @@ static void oof_static_xy(const rc_state *s, const ui_theme *th, double content_
     }
 }
 
+/* True when box `bid` is open on the flow's box stack. */
+static int rc_box_is_open(const rc_state *s, int bid) {
+    for (int k = s->box_depth - 1; k >= 0; --k)
+        if (s->box_stack[k].block_id == bid) return 1;
+    return 0;
+}
+
+/* An out-of-flow box met before its parent box has opened (`li::before{position:absolute}`
+ * is the first thing in its <li>): its static position is where the parent's first line
+ * starts, known only once the next in-flow run has opened that box. */
+#define RC_OOF_PENDING 32
+
 /* The box a run's OUTERMOST float founder sits in (its parent box), or -2 when the
  * founder carries no box of its own and so says nothing about its wrapper. */
 static int band_parent_box(const rd_doc *doc, const rd_block *bk) {
@@ -10733,6 +10758,8 @@ static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
     }
     rc_defer df;
     memset(&df, 0, sizeof df);
+    int oof_pend[RC_OOF_PENDING];
+    int noof_pend = 0;
 
     for (size_t i = 0; i < rd_count(doc); ++i) {
         const rd_block *b = rd_at(doc, i);
@@ -10764,8 +10791,12 @@ static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             if (oroot >= 0) {
                 size_t sbid = (size_t)oroot;
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
-                    oof_static_xy(&s, th, content_w, rd_box_at(doc, sbid), &L->oof_sx[sbid], &L->oof_sy[sbid]);
+                    const pv_box_def *od = rd_box_at(doc, sbid);
+                    oof_static_xy(&s, th, content_w, od, &L->oof_sx[sbid], &L->oof_sy[sbid]);
                     L->oof_static_set[sbid] = 1;
+                    if (od != NULL && od->parent_id >= 0 && !rc_box_is_open(&s, od->parent_id)
+                        && noof_pend < RC_OOF_PENDING)
+                        oof_pend[noof_pend++] = oroot;
                 }
                 continue;
             }
@@ -11063,6 +11094,15 @@ static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             s.pending_gap = bf_collapse(s.prev_bottom, mt);
             s.prev_bottom = mb;
         }
+        /* The in-flow run after out-of-flow boxes whose parent had not opened: when it
+         * opened that parent, their static position is the start of its first line. */
+        for (int k = 0; k < noof_pend; ++k) {
+            size_t pb = (size_t)oof_pend[k];
+            const pv_box_def *od = rd_box_at(doc, pb);
+            if (od != NULL && rc_box_is_open(&s, od->parent_id))
+                oof_static_xy(&s, th, content_w, od, &L->oof_sx[pb], &L->oof_sy[pb]);
+        }
+        noof_pend = 0;
 
         /* An unavailable inline image with an alt IS its alt text: an inline
          * non-replaced box in the line, in the element's font (HTML Rendering
@@ -17972,7 +18012,18 @@ static const char *js_same_doc_fragment(browser_window *w, const tab_page *p) {
  * the navigation and performs the load. A same-document fragment or a blocked
  * reference (downgrade, foreign scheme, no resolvable base) navigates nowhere:
  * hostile content cannot drive an unsafe load. */
+/* Navigates to an internal page (spec/about_page.md) with a history entry, like any page. */
+static void open_internal(browser_window *w, const char *url) {
+    if (gui_navigate(w, url) == BROWSER_OK) do_load(w, url);
+}
+
 static void follow_link(browser_window *w, const char *href) {
+    /* The settings page's own category links; a remote page never gets here (ln_resolve
+     * blocks about:), and only the internal page itself is on screen when this runs. */
+    if (w->config_page && w->cur_top == NULL && ab_classify(href, NULL) == AB_PREFERENCES) {
+        open_internal(w, href);
+        return;
+    }
     ln_result res;
     if (ln_resolve(browser_current_url(&w->bs), href, &res) != LN_OK) return;
     if (res.action == LN_BLOCKED) {
@@ -18217,14 +18268,7 @@ static browser_status gui_navigate(browser_window *w, const char *url) {
 /* The caps a document of THIS page is rendered with: the user's toggles widened by the host's trust
  * (webcaps), identical for the first load and for every later re-render. */
 static rdp_caps page_render_caps(const browser_window *w) {
-    return wc_render_caps(wc_derive((wc_input){
-        .js_mode       = w->js_mode,
-        .host_in_js    = page_js_host_allowlisted(w),
-        .host_in_allow = page_host_allowlisted(w),
-        .reader        = w->reader,
-        .user_css      = w->caps.css,
-        .user_images   = w->caps.images,
-    }));
+    return wc_render_caps(page_wc(w));
 }
 
 /* Applies a click/event/timer result returned by the worker: rebuild the rendered
@@ -18467,7 +18511,7 @@ static void do_submit_post(browser_window *w, const fm_plan *plan) {
     fetch_prep pr;
     if (!prepare_fetch(w, plan->url, &cfg, &pr)) {
         clear_doc(w);
-        w->scroll = 0.0; w->ua_field_focused = 0; w->focused_input = -1; w->loading = 0;
+        w->scroll = 0.0; w->focused_input = -1; w->loading = 0;
         set_cache(w, NULL, 0, NULL);
         browser_set_page(&w->bs, NULL, pr.err, 1);
         return;
@@ -18580,7 +18624,7 @@ static void deliver_fetch_result(browser_window *w, fetch_job *j) {
     if (j->status != SF_OK) {
         browser_commit_pending(&w->bs);   /* the error page is this entry's document */
         show_fetch_error(w, j->url, j->status, j->allowlisted);
-        w->scroll = 0.0; w->ua_field_focused = 0; w->focused_input = -1;
+        w->scroll = 0.0; w->focused_input = -1;
         redraw(w);
         return;
     }
@@ -18611,7 +18655,7 @@ static void deliver_fetch_result(browser_window *w, fetch_job *j) {
 
     browser_commit_pending(&w->bs);   /* the document landed: its entry is real now */
     clear_doc(w);
-    w->scroll = 0.0; w->ua_field_focused = 0; w->focused_input = -1;
+    w->scroll = 0.0; w->focused_input = -1;
 
     char *html = j->html;
     size_t len = j->html_len;
@@ -18754,7 +18798,7 @@ static void submit_form(browser_window *w, const rd_block *rep) {
                 return;
             }
             char target[3200];
-            snprintf(target, sizeof target, "about:config?%s", q);
+            snprintf(target, sizeof target, "about:preferences?%s", q);
             do_load(w, target);
             return;
         }
@@ -18762,7 +18806,7 @@ static void submit_form(browser_window *w, const rd_block *rep) {
 
     /* Dispatch submit event to JS before proceeding. If the handler calls
      * preventDefault(), abort the native form submission. */
-    if (w->js_mode != JSP_OFF && w->tab_worker != NULL && rep->node_id != DOM_NODE_NONE) {
+    if (w->caps.js && w->tab_worker != NULL && rep->node_id != DOM_NODE_NONE) {
         int prevented = 0;
         if (tab_submit(w->tab_worker, rep->node_id, &prevented) == TAB_OK && prevented) {
             return;
@@ -18805,260 +18849,78 @@ static void toggle_reader(browser_window *w) {
     render_current(w);
 }
 
-/* True when options-menu item i is currently enabled (drives its checkmark). */
-static int menu_item_checked(const browser_window *w, size_t i) {
-    const ui_menu_item *it = &UI_MENU_ITEMS[i];
-    if (it->action == UI_MENU_THEME) return w->theme_mode == it->theme_val;
-    if (it->action == UI_MENU_FORCE) return w->force_theme;
-    if (it->action == UI_MENU_TOR)   return w->net_cfg.tor_enabled;
-    if (it->action == UI_MENU_I2P)   return w->net_cfg.i2p_enabled;
-    if (it->action == UI_MENU_JS)    return w->js_mode != JSP_OFF;
-    if (it->action == UI_MENU_READER) return w->reader;
-    if (it->action == UI_MENU_FREEBUG) return freebug_is_open(w);
-    if (it->action == UI_MENU_PDF)   return 0; /* an action, never "checked" */
-    if (it->action == UI_MENU_PNG)   return 0; /* an action, never "checked" */
-    if (it->action == UI_MENU_HOSTADD) return 0; /* an action, never "checked" */
-    if (it->action == UI_MENU_BOOKMARK)
-        return prefs_bookmark_index(&w->prefs, browser_current_url(&w->bs)) >= 0;
-    if (it->action == UI_MENU_BOOKMARKS || it->action == UI_MENU_CONFIG) return 0; /* actions, never "checked" */
-    if (it->action == UI_MENU_REMHIST) return w->prefs.remember_history;
-    return *(const bool *)((const char *)&w->caps + it->cap_offset);
+/* Ctrl+Shift+T and the menu: reopens the most recently closed tab. */
+static void reopen_closed_tab(browser_window *w) {
+    char u[BROWSER_URL_MAX];
+    if (browser_closed_pop(&w->closed_tabs, u, sizeof u)) tab_new(w, u);
+    else browser_set_status(&w->bs, "No recently closed tabs.", now_ms());
 }
 
-/* Toggles options-menu item i and applies its effect. Theme and force-colors only
- * affect presentation (a repaint, which re-runs layout, suffices); a capability
- * change re-renders from cache. */
-static void menu_item_toggle(browser_window *w, size_t i) {
-    const ui_menu_item *it = &UI_MENU_ITEMS[i];
-    if (it->action == UI_MENU_THEME) {
-        /* Clicking the active palette returns to light; otherwise select it. */
-        w->theme_mode = (w->theme_mode == it->theme_val) ? UI_THEME_LIGHT : it->theme_val;
-        apply_theme(w);
-        profile_sync(w);
-        /* With author styles on (session toggle or trusted-host doctrine), the
-         * color scheme drives the page's own @media(prefers-color-scheme) CSS, so
-         * re-render from cache (no network) to pick up its dark/light rules.
-         * Otherwise a repaint suffices. */
-        if ((w->caps.css || page_trusted(w)) && w->cur_html != NULL) render_current(w);
-        return;
-    }
-    if (it->action == UI_MENU_FORCE) {
-        w->force_theme = !w->force_theme;
-        profile_sync(w);
-        return;  /* layout re-applies author colors (or not) on the next paint */
-    }
-    if (it->action == UI_MENU_TOR) {
-        /* One switch: enable Tor and route clearnet through it too (so the whole
-         * session is anonymized and .onion becomes reachable). Takes effect on the
-         * next navigation; warn the user, who must have a Tor proxy running. */
-        w->net_cfg.tor_enabled = !w->net_cfg.tor_enabled;
-        w->net_cfg.torify_clearnet = w->net_cfg.tor_enabled;
-        browser_set_status(&w->bs, w->net_cfg.tor_enabled
-            ? "Tor routing ON (needs a Tor proxy on the configured port). Reload to apply."
-            : "Tor routing OFF.", now_ms());
-        profile_sync(w);
-        return;
-    }
-    if (it->action == UI_MENU_I2P) {
-        w->net_cfg.i2p_enabled = !w->net_cfg.i2p_enabled;
-        browser_set_status(&w->bs, w->net_cfg.i2p_enabled
-            ? "I2P routing ON for .i2p (needs an I2P HTTP proxy). Reload to apply."
-            : "I2P routing OFF.", now_ms());
-        profile_sync(w);
-        return;
-    }
-    if (it->action == UI_MENU_JS) {
-        /* Cycle the global policy: off -> allowlist -> on -> off. ALLOWLIST runs JS
-         * only for hosts in js.conf; ON runs it everywhere (least safe). Re-render so
-         * <noscript> handling reflects the new policy for the current page. */
-        w->js_mode = (w->js_mode == JSP_OFF)       ? JSP_ALLOWLIST
-                   : (w->js_mode == JSP_ALLOWLIST) ? JSP_ON
-                                                   : JSP_OFF;
-        char msg[96];
-        snprintf(msg, sizeof msg, "JavaScript policy: %s.", jsp_mode_str(w->js_mode));
-        browser_set_status(&w->bs, msg, now_ms());
-        profile_sync(w);
-        render_current(w);
-        return;
-    }
-    if (it->action == UI_MENU_READER) {
-        toggle_reader(w);
-        return;
-    }
-    if (it->action == UI_MENU_PDF) {
-        w->menu_open = 0; /* dismiss the menu, then export */
-        export_pdf(w);
-        return;
-    }
-    if (it->action == UI_MENU_PNG) {
-        w->menu_open = 0; /* dismiss the menu, then export */
-        export_png(w);
-        return;
-    }
-    if (it->action == UI_MENU_FREEBUG) {
-        w->menu_open = 0; /* dismiss the menu, then open/close the console window */
-        freebug_toggle(w);
-        return;
-    }
-    if (it->action == UI_MENU_HOSTADD) {
-        (void)add_current_host_to_list(w, it->theme_val);  /* theme_val = HOSTLIST_* */
-        return;
-    }
-    if (it->action == UI_MENU_BOOKMARK) {
-        w->menu_open = 0;
-        bookmark_toggle_current(w);
-        return;
-    }
-    if (it->action == UI_MENU_BOOKMARKS) {
-        w->menu_open = 0;
-        do_load(w, "about:bookmarks");
-        return;
-    }
-    if (it->action == UI_MENU_CONFIG) {
-        w->menu_open = 0;
-        do_load(w, "about:config");
-        return;
-    }
-    if (it->action == UI_MENU_REMHIST) {
-        /* Zero Knowledge bias: opting out also forgets what was retained. */
-        w->prefs.remember_history = !w->prefs.remember_history;
-        if (!w->prefs.remember_history) {
-            for (size_t h = 0; h < w->prefs.history_len; ++h) free(w->prefs.history[h]);
-            free(w->prefs.history);
-            w->prefs.history = NULL;
-            w->prefs.history_len = 0;
-        }
-        browser_set_status(&w->bs, w->prefs.remember_history
-            ? "History will be remembered (encrypted at rest)."
-            : "History OFF and forgotten.", now_ms());
-        if (w->profile_rw) profile_save(&w->profile, &w->prefs);
-        return;
-    }
-    bool *flag = (bool *)((char *)&w->caps + it->cap_offset);
-    *flag = !*flag;
-    profile_sync(w);
-    render_current(w);
+/* The identity badge and the menu: opens the site information panel (spec/site_panel.md). */
+static void open_site_panel(browser_window *w) {
+    w->site_panel_open = 1;
+    w->site_panel_hot = -1;
+    w->menu_open = 0;
+    w->url_bar_focused = 0;
 }
 
+/* Rows of the application menu that show a check mark (bit per row). */
+static unsigned menu_checked_bits(const browser_window *w) {
+    unsigned b = 0;
+    int r;
+    if ((r = am_row_of(AM_READER)) >= 0 && w->reader) b |= 1u << (unsigned)r;
+    if ((r = am_row_of(AM_FREEBUG)) >= 0 && freebug_is_open(w)) b |= 1u << (unsigned)r;
+    if ((r = am_row_of(AM_BOOKMARK_PAGE)) >= 0
+        && prefs_bookmark_index(&w->prefs, browser_current_url(&w->bs)) >= 0) b |= 1u << (unsigned)r;
+    return b;
+}
 
-/* Draws the options-menu panel (checkbox per capability) when open. */
+static void fip_open_bar(browser_window *w);
+
+/* Runs a row of the application menu (spec/app_menu.md). The zoom buttons keep the menu
+ * open, showing the new level (Firefox); every other action closes it first. */
+static void menu_activate(browser_window *w, int row, am_part part) {
+    const am_item *it = am_item_at(row);
+    if (it == NULL || it->action == AM_SEPARATOR) return;
+    if (it->action == AM_ZOOM) {
+        if (part == AM_PART_ZOOM_IN)         w->zoom_pct = zm_zoom_in(w->zoom_pct);
+        else if (part == AM_PART_ZOOM_OUT)   w->zoom_pct = zm_zoom_out(w->zoom_pct);
+        else if (part == AM_PART_ZOOM_RESET) w->zoom_pct = zm_reset();
+        else return;
+        apply_zoom(w);
+        return;
+    }
+    w->menu_open = 0;
+    switch (it->action) {
+        case AM_NEW_TAB:       tab_new(w, NULL); break;
+        case AM_REOPEN_TAB:    reopen_closed_tab(w); break;
+        case AM_BOOKMARK_PAGE: bookmark_toggle_current(w); break;
+        case AM_BOOKMARKS:     open_internal(w, "about:bookmarks"); break;
+        case AM_FIND:          fip_open_bar(w); break;
+        case AM_READER:        toggle_reader(w); break;
+        case AM_SAVE_PDF:      export_pdf(w); break;
+        case AM_SAVE_PNG:      export_png(w); break;
+        case AM_SITE_INFO:     open_site_panel(w); break;
+        case AM_FREEBUG:       freebug_toggle(w); break;
+        case AM_SETTINGS:      open_internal(w, "about:preferences"); break;
+        case AM_QUIT:          w->running = 0; break;
+        default:               break;
+    }
+}
+
+/* Draws the application menu when open (gui/bui_menu.c, geometry from app_menu). */
 static void draw_menu(cairo_t *cr, browser_window *w) {
     if (!w->menu_open) return;
-    const ui_theme *th = &w->theme;
-    double mx, my, mw, mh, ih;
-    menu_panel_rect(w, &mx, &my, &mw, &mh, &ih);
-
-    /* A soft drop shadow, then the rounded panel. */
-    for (int k = 3; k >= 1; --k) {
-        cairo_set_source_rgba(cr, 0.0, 0.0, 0.0, 0.07);
-        bui_round_rect(cr, mx - (double)k, my - (double)k + 2.0, mw + 2.0 * (double)k,
-                       mh + 2.0 * (double)k, UI_MENU_RADIUS + (double)k);
-        cairo_fill(cr);
-    }
-    set_rgb(cr, th->menu_bg);
-    bui_round_rect(cr, mx, my, mw, mh, UI_MENU_RADIUS);
-    cairo_fill(cr);
-    set_rgb(cr, th->menu_border);
-    cairo_set_line_width(cr, 1.0);
-    bui_round_rect(cr, mx + 0.5, my + 0.5, mw - 1.0, mh - 1.0, UI_MENU_RADIUS);
-    cairo_stroke(cr);
-
-    bui_chrome_font(cr, BUI_URL_FONT_SIZE);
-    cairo_font_extents_t fe;
-    cairo_font_extents(cr, &fe);
-
-    for (size_t i = 0; i < UI_MENU_COUNT; ++i) {
-        double row_y = my + UI_MENU_PAD + (double)i * ih;
-        double box_y = row_y + (ih - UI_CHECK_SZ) / 2.0;
-        double box_x = mx + UI_MENU_PAD + UI_MENU_PAD;
-        if (w->menu_hot_row == (int)i) {
-            set_rgb(cr, th->link_hover_bg);
-            bui_round_rect(cr, mx + UI_MENU_PAD / 2.0, row_y, mw - UI_MENU_PAD, ih, 4.0);
-            cairo_fill(cr);
-        }
-
-        set_rgb(cr, th->check_border);
-        cairo_set_line_width(cr, 1.5);
-        cairo_rectangle(cr, box_x, box_y, UI_CHECK_SZ, UI_CHECK_SZ);
-        cairo_stroke(cr);
-
-        if (menu_item_checked(w, i)) {
-            set_rgb(cr, th->check_mark);
-            cairo_set_line_width(cr, 2.0);
-            cairo_move_to(cr, box_x + UI_CHECK_SZ * 0.2, box_y + UI_CHECK_SZ * 0.55);
-            cairo_line_to(cr, box_x + UI_CHECK_SZ * 0.42, box_y + UI_CHECK_SZ * 0.78);
-            cairo_line_to(cr, box_x + UI_CHECK_SZ * 0.8, box_y + UI_CHECK_SZ * 0.25);
-            cairo_stroke(cr);
-        }
-
-        set_rgb(cr, th->menu_text);
-        double tx = box_x + UI_CHECK_SZ + UI_MENU_PAD;
-        double ty = row_y + (ih + fe.ascent - fe.descent) / 2.0;
-        cairo_move_to(cr, tx, ty);
-        /* The JS row shows its tri-state mode inline (off/allowlist/on). */
-        if (UI_MENU_ITEMS[i].action == UI_MENU_JS) {
-            char jl[64];
-            snprintf(jl, sizeof jl, "JavaScript: %s", jsp_mode_str(w->js_mode));
-            cairo_show_text(cr, jl);
-        } else {
-            cairo_show_text(cr, UI_MENU_ITEMS[i].label);
-        }
-    }
-
-    /* User-Agent section: a label and an editable box. The box uses a monospace
-     * face for stable caret math (same convention as the URL bar). */
-    double label_y = my + UI_MENU_PAD + (double)UI_MENU_COUNT * ih;
-    set_rgb(cr, th->menu_text);
-    cairo_move_to(cr, mx + UI_MENU_PAD, label_y + (UI_MENU_LABEL_H + fe.ascent - fe.descent) / 2.0);
-    cairo_show_text(cr, "User-Agent (network):");
-
-    double bx, by, bw, bh;
-    ua_box_rect(w, &bx, &by, &bw, &bh);
-    set_rgb(cr, w->ua_field_focused ? th->input_bg_focused : th->input_bg);
-    cairo_rectangle(cr, bx, by, bw, bh);
-    cairo_fill(cr);
-    set_rgb(cr, w->ua_field_focused ? th->link : th->input_border);
-    cairo_set_line_width(cr, 1.0);
-    cairo_rectangle(cr, bx, by, bw, bh);
-    cairo_stroke(cr);
-
-    cairo_select_font_face(cr, "monospace", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
-    cairo_set_font_size(cr, th->body_font);
-    cairo_font_extents_t mfe;
-    cairo_font_extents(cr, &mfe);
-
-    cairo_save(cr);
-    cairo_rectangle(cr, bx + 2.0, by + 1.0, bw - 4.0, bh - 2.0);
-    cairo_clip(cr);
-
-    const char *ua = tf_text(&w->ua_field);
-    double tx = bx + UI_MARGIN;
-    double ty = by + (bh + mfe.ascent - mfe.descent) / 2.0;
-    if (ua[0] == '\0' && !w->ua_field_focused) {
-        /* Empty field => the normalized anti-fingerprint identity (a shared Firefox
-         * string) is sent. The placeholder names that intent rather than the long UA
-         * literal; "Freedom" is deliberately never sent on the wire. */
-        set_rgb(cr, th->chrome_text_dim);
-        cairo_move_to(cr, tx, ty);
-        cairo_show_text(cr, "anti-fingerprint default (shared Firefox identity)");
-    } else {
-        set_rgb(cr, th->menu_text);
-        cairo_move_to(cr, tx, ty);
-        cairo_show_text(cr, ua);
-    }
-    if (w->ua_field_focused) {
-        double cx = tx;
-        for (size_t i = 0; i < tf_cursor(&w->ua_field); ++i) {
-            char tmp[2] = { ua[i], '\0' };
-            cairo_text_extents_t te;
-            cairo_text_extents(cr, tmp, &te);
-            cx += te.x_advance;
-        }
-        set_rgb(cr, th->caret);
-        cairo_rectangle(cr, cx, ty - mfe.ascent, 1.5, mfe.height);
-        cairo_fill(cr);
-    }
-    cairo_restore(cr);
+    am_layout ml = menu_layout_of(w);
+    bui_menu_view v = {
+        .layout = &ml,
+        .hot_row = w->menu_hot_row,
+        .hot_part = w->menu_hot_part,
+        .zoom_pct = w->zoom_pct,
+        .bookmarked = prefs_bookmark_index(&w->prefs, browser_current_url(&w->bs)) >= 0,
+        .checked = menu_checked_bits(w),
+    };
+    bui_paint_menu(cr, &w->theme, &v);
 }
 
 /* Persistent bottom strip showing where a click on the link under the pointer goes:
@@ -19067,6 +18929,9 @@ static void draw_menu(cairo_t *cr, browser_window *w) {
  * strip height (0 when nothing is hovered) so the toast can stack above it. */
 static double draw_hover_url(cairo_t *cr, browser_window *w) {
     if (w->hover_href == NULL) return 0.0;
+    /* The settings page's category links are followed internally (follow_link), never
+     * judged by ln_resolve: no strip rather than a false "Blocked". */
+    if (w->config_page && ab_classify(w->hover_href, NULL) == AB_PREFERENCES) return 0.0;
     lp_preview p;
     if (lp_describe(browser_current_url(&w->bs), w->hover_href, &p) != LP_OK) return 0.0;
     double bottom = (double)w->height - (w->fip_open ? CHL_FIND_H : 0.0);
@@ -19501,14 +19366,15 @@ static void update_hover(browser_window *w) {
 
 static void update_hover_inner(browser_window *w) {
     if (w->menu_open) {
-        double mx, my, mw, mh, ih;
-        menu_panel_rect(w, &mx, &my, &mw, &mh, &ih);
-        int row = -1;
-        if (w->ptr_x >= mx && w->ptr_x < mx + mw && w->ptr_y >= my + UI_MENU_PAD) {
-            double r = (w->ptr_y - (my + UI_MENU_PAD)) / ih;
-            if (r < (double)UI_MENU_COUNT) row = (int)r;
+        am_layout ml = menu_layout_of(w);
+        am_part part = AM_PART_NONE;
+        int row = am_hit(&ml, w->ptr_x, w->ptr_y, &part);
+        if (part == AM_PART_NONE && row != am_row_of(AM_ZOOM)) row = -1;   /* separators, padding */
+        if (row != w->menu_hot_row || part != w->menu_hot_part) {
+            w->menu_hot_row = row;
+            w->menu_hot_part = part;
+            redraw(w);
         }
-        if (row != w->menu_hot_row) { w->menu_hot_row = row; redraw(w); }
     }
     const char *h = (w->doc != NULL && !w->menu_open)
                     ? link_at_point(w, w->ptr_x, w->ptr_y) : NULL;
@@ -20073,14 +19939,7 @@ static tab *freebug_repl_worker(browser_window *w) {
     /* Same unified per-host caps as the visible render (webcaps): the REPL worker
      * evaluates against THIS page, so its network / author-CSS / cookie grants match
      * what the user already sees (present-trust included). */
-    wc_caps wc = wc_derive((wc_input){
-        .js_mode       = w->js_mode,
-        .host_in_js    = page_js_host_allowlisted(w),
-        .host_in_allow = page_host_allowlisted(w),
-        .reader        = w->reader,
-        .user_css      = w->caps.css,
-        .user_images   = w->caps.images,
-    });
+    wc_caps wc = page_wc(w);
     tab_set_fetcher(t, gui_subresource_fetch, w);
     tab_set_net_allowed(t, wc.net);
     tab_set_identity(t, w->prefs.identity);
@@ -20417,7 +20276,7 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
     if (w->tab_press >= 0) { tab_drag_motion(w); return; }
     update_hover(w);
     /* Track hovered-node changes for JS mouseover/mouseout events. */
-    if (w->js_mode != JSP_OFF && w->tab_worker != NULL) {
+    if (w->caps.js && w->tab_worker != NULL) {
         dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
         if (nid != w->mouse_hover_node) {
             if (w->mouse_hover_node != DOM_NODE_NONE) {
@@ -20469,8 +20328,10 @@ static void go_omnibox(browser_window *w) {
     /* Internal pages navigate directly (url_omnibox would fail-closed a foreign
      * scheme into a web search, which is right for javascript:/file: but not for
      * the browser's own about: pages). */
-    if (strcmp(raw, "about:bookmarks") == 0 || strcmp(raw, "about:blank") == 0) {
-        do_load(w, raw);
+    if (ab_classify(raw, NULL) != AB_NONE) {
+        char typed[BROWSER_URL_MAX];
+        snprintf(typed, sizeof typed, "%s", raw);   /* the bar is rewritten by the load */
+        open_internal(w, typed);
         return;
     }
 
@@ -20548,7 +20409,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
         if (w->dragging_scroll) { w->dragging_scroll = 0; redraw(w); }
         if (w->tab_press >= 0) { w->tab_press = -1; w->tab_dragging = 0; update_hover(w); }
         /* Dispatch mouseup on the element under the pointer. */
-        if (w->js_mode != JSP_OFF && w->tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)) {
+        if (w->caps.js && w->tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)) {
             dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
             if (nid != DOM_NODE_NONE)
                 dispatch_mouse_event(w, nid, "mouseup", (int)w->ptr_x, (int)w->ptr_y, 0);
@@ -20559,7 +20420,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
     /* Dispatch mousedown before any chrome logic so JS handlers see the press even
      * when the UI consumes the release (e.g. toolbar click). Only content-area
      * presses get dispatched (chrome has no DOM element). */
-    if (w->js_mode != JSP_OFF && w->tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)) {
+    if (w->caps.js && w->tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)) {
         if (w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H && !w->site_panel_open
             && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE) {
             dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
@@ -20604,31 +20465,16 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
 
     if (fip_click(w, w->ptr_x, w->ptr_y)) return;
 
-    /* While the options menu is open it captures the click: a hit on a row toggles
-     * that capability and re-renders from cache (no network); any click elsewhere
-     * dismisses the menu. */
+    /* While the application menu is open it captures the click: a row runs its action,
+     * a click elsewhere in the panel does nothing, a click outside closes it. */
     if (w->menu_open) {
-        double mx, my, mw, mh, ih;
-        menu_panel_rect(w, &mx, &my, &mw, &mh, &ih);
-        int inside = (w->ptr_x >= mx && w->ptr_x < mx + mw
-                   && w->ptr_y >= my && w->ptr_y < my + mh);
-        if (inside) {
-            double bx, by, bw, bh;
-            ua_box_rect(w, &bx, &by, &bw, &bh);
-            if (w->ptr_x >= bx && w->ptr_x < bx + bw && w->ptr_y >= by && w->ptr_y < by + bh) {
-                w->ua_field_focused = 1; /* edit the User-Agent */
-                w->url_bar_focused = 0;
-            } else {
-                w->ua_field_focused = 0;
-                if (w->ptr_y >= my + UI_MENU_PAD) {
-                    size_t row = (size_t)((w->ptr_y - (my + UI_MENU_PAD)) / ih);
-                    if (row < UI_MENU_COUNT) menu_item_toggle(w, row);
-                }
-            }
-        } else {
-            w->menu_open = 0;
-            w->ua_field_focused = 0;
-        }
+        am_layout ml = menu_layout_of(w);
+        am_part mpart = AM_PART_NONE;
+        int row = am_hit(&ml, w->ptr_x, w->ptr_y, &mpart);
+        int inside = (w->ptr_x >= ml.panel.x && w->ptr_x < ml.panel.x + ml.panel.w
+                   && w->ptr_y >= ml.panel.y && w->ptr_y < ml.panel.y + ml.panel.h);
+        if (!inside) w->menu_open = 0;
+        else if (row >= 0 && mpart != AM_PART_NONE) menu_activate(w, row, mpart);
         redraw(w);
         return;
     }
@@ -20680,7 +20526,12 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
 
     if (w->ptr_y < cl.content_top) {
         switch (part) {
-            case CHL_PART_MENU:   w->menu_open = 1; w->menu_hot_row = -1; break;
+            case CHL_PART_MENU:
+                w->menu_open = 1;
+                w->menu_hot_row = -1;
+                w->menu_hot_part = AM_PART_NONE;
+                w->url_bar_focused = 0;
+                break;
             case CHL_PART_RELOAD: /* the button is Stop while loading (Firefox) */
                 if (!stop_loading(w)) load_current(w); /* full TLS/PQ policy re-applied (F5/Ctrl+R) */
                 break;
@@ -20690,10 +20541,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
                 bookmark_toggle_current(w);
                 break;
             case CHL_PART_IDENTITY:     /* the site identity panel (spec/site_panel.md) */
-                w->site_panel_open = 1;
-                w->site_panel_hot = -1;
-                w->menu_open = 0;
-                w->url_bar_focused = 0;
+                open_site_panel(w);
                 break;
             case CHL_PART_URL: {
                 if (!w->url_bar_focused) {
@@ -20757,6 +20605,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
                 submit_form(w, ctl);
             } else if (ctl->input_type == PV_IN_CHECKBOX || ctl->input_type == PV_IN_RADIO) {
                 toggle_choice(w, ctl);
+                if (w->config_page) submit_form(w, ctl);   /* settings apply at once (Firefox) */
             } else if (input_is_editable(ctl->input_type)) {
                 for (size_t i = 0; i < w->input_count; ++i) {
                     if (w->inputs[i].blk == ctl) {
@@ -20884,7 +20733,7 @@ static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
     }
 
     /* Dispatch wheel + scroll events to the element under the pointer. */
-    if (w->js_mode != JSP_OFF && w->tab_worker != NULL) {
+    if (w->caps.js && w->tab_worker != NULL) {
         dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
         if (nid != DOM_NODE_NONE) {
             dispatch_mouse_event(w, nid, "wheel", (int)w->ptr_x, (int)w->ptr_y, -1);
@@ -21115,8 +20964,6 @@ static void insert_pasted_text(browser_window *w, const char *text, size_t len) 
         if (c < 0x20 || c == 0x7f) continue;
         if (w->fip_focused && w->fip_open) {
             fip_type(w, (const char *)&text[i], 1);
-        } else if (w->ua_field_focused) {
-            tf_insert(&w->ua_field, (char)c);
         } else if (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count) {
             tf_insert(&w->inputs[w->focused_input].field, (char)c);
         } else if (w->url_bar_focused) {
@@ -21134,7 +20981,7 @@ static void insert_pasted_text(browser_window *w, const char *text, size_t len) 
 static void clipboard_paste(browser_window *w) {
     if (w->selection_offer == NULL || !w->selection_offer_has_text) return;
     /* Only paste when a text field is focused, else the bytes have nowhere to go. */
-    if (!w->ua_field_focused && w->url_bar_focused == 0 && !(w->fip_open && w->fip_focused) &&
+    if (w->url_bar_focused == 0 && !(w->fip_open && w->fip_focused) &&
         !(w->focused_input >= 0 && (size_t)w->focused_input < w->input_count))
         return;
 
@@ -21182,8 +21029,6 @@ static void clipboard_copy(browser_window *w) {
     char selbuf[BROWSER_URL_MAX];
     if (w->fip_open && w->fip_focused) {
         text = tf_text(&w->fip_field);
-    } else if (w->ua_field_focused) {
-        text = tf_text(&w->ua_field);
     } else if (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count) {
         text = tf_text(&w->inputs[w->focused_input].field);
     } else if (w->url_bar_focused) {
@@ -21315,8 +21160,20 @@ static int key_sym_to_keycode(xkb_keysym_t sym) {
 static void dispatch_js_event(browser_window *w, dom_node_id node_id,
                               const char *event_type, const char *key,
                               int key_code, const char *value) {
-    if (w->js_mode == JSP_OFF || w->tab_worker == NULL) return;
+    if (!w->caps.js || w->tab_worker == NULL) return;
     if (node_id == DOM_NODE_NONE || event_type == NULL) return;
+
+    /* value usually IS the focused field's text (tf_text), and apply_click_result rebuilds
+     * w->inputs, freeing it: own a copy before anything can rebuild. */
+    char *own = NULL;
+    if (value != NULL) {
+        size_t vl = strlen(value);
+        if (vl == (size_t)-1) return;
+        own = (char *)malloc(vl + 1);
+        if (own == NULL) return;
+        memcpy(own, value, vl + 1);
+        value = own;
+    }
 
     /* Clear focus before apply_click_result (which rebuilds w->inputs). */
     int old_focus = w->focused_input;
@@ -21327,24 +21184,28 @@ static void dispatch_js_event(browser_window *w, dom_node_id node_id,
     if (tab_dispatch_event(w->tab_worker, node_id, event_type,
                            key, key_code, value, &page) != TAB_OK) {
         tab_page_free(&page);
+        w->focused_input = old_focus;   /* nothing was rebuilt: the field keeps its caret */
+        free(own);
         return;
     }
     int navigated = apply_click_result(w, &page);
     tab_page_free(&page);
-    if (navigated) return;
+    if (navigated) { free(own); return; }
 
-    /* Restore focus and value: the fresh inputs have default values from the HTML
-     * value attribute; re-set from the saved copy so live typing survives. */
-    if (value != NULL && old_focus >= 0) {
+    /* Restore focus (a focus/keydown event carries no value, and still must not drop the
+     * caret) and the live value: the fresh inputs have the defaults of the HTML value
+     * attribute, so typing survives only if re-set from the saved copy. */
+    if (old_focus >= 0) {
         for (size_t i = 0; i < w->input_count; ++i) {
             if (w->inputs[i].blk != NULL && w->inputs[i].blk->node_id == node_id
                 && input_is_editable(w->inputs[i].blk->input_type)) {
-                tf_set(&w->inputs[i].field, value);
+                if (value != NULL) tf_set(&w->inputs[i].field, value);
                 w->focused_input = (int)i;
                 break;
             }
         }
     }
+    free(own);
 }
 
 /* Dispatches a mouse DOM event to the live JS worker. Like dispatch_js_event but
@@ -21353,7 +21214,7 @@ static void dispatch_js_event(browser_window *w, dom_node_id node_id,
 static void dispatch_mouse_event(browser_window *w, dom_node_id node_id,
                                  const char *event_type,
                                  int client_x, int client_y, int button) {
-    if (w->js_mode == JSP_OFF || w->tab_worker == NULL) return;
+    if (!w->caps.js || w->tab_worker == NULL) return;
     if (node_id == DOM_NODE_NONE || event_type == NULL) return;
 
     tab_page page;
@@ -21372,7 +21233,7 @@ static void dispatch_mouse_event(browser_window *w, dom_node_id node_id,
 static void fip_focus(browser_window *w) {
     w->fip_focused = 1;
     w->url_bar_focused = 0;
-    w->ua_field_focused = 0;
+   
     w->focused_input = -1;
     w->menu_open = 0;
 }
@@ -21683,9 +21544,13 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
     }
     /* Ctrl+Shift+T reopens the most recently closed tab. */
     if (ctrl && shift && (sym == XKB_KEY_t || sym == XKB_KEY_T)) {
-        char u[BROWSER_URL_MAX];
-        if (browser_closed_pop(&w->closed_tabs, u, sizeof u)) tab_new(w, u);
-        else browser_set_status(&w->bs, "No recently closed tabs.", now_ms());
+        reopen_closed_tab(w);
+        redraw(w);
+        return;
+    }
+    if (ctrl && !shift && (sym == XKB_KEY_q || sym == XKB_KEY_Q)) { w->running = 0; return; }
+    if (ctrl && shift && (sym == XKB_KEY_o || sym == XKB_KEY_O)) {
+        open_internal(w, "about:bookmarks");
         redraw(w);
         return;
     }
@@ -21698,43 +21563,27 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         return;
     }
 
-    if (w->menu_open && !w->ua_field_focused && sym == XKB_KEY_Escape) {
-        w->menu_open = 0;
-        redraw(w);
-        return;
-    }
-
-    /* Editing the configurable User-Agent in the options menu takes priority over
-     * the URL bar and page scroll. Enter applies it (used on the next load). */
-    if (w->ua_field_focused) {
+    /* The application menu takes the keyboard while open (spec/app_menu.md): Up/Down move
+     * the focus, Enter runs the row, Left/Right step the zoom on its row, Escape closes. */
+    if (w->menu_open) {
+        int zr = am_row_of(AM_ZOOM), handled = 1;
         if (sym == XKB_KEY_Escape) {
-            w->ua_field_focused = 0;
-        } else if (sym == XKB_KEY_Return || sym == XKB_KEY_KP_Enter) {
-            w->ua_field_focused = 0;
-            if (idn_set_user_agent(&w->identity, tf_text(&w->ua_field)) == 0) {
-                identity_commit(w);
-                browser_set_status(&w->bs, "User-Agent set; reload to apply.", now_ms());
-            } else {
-                identity_commit(w);                    /* restore the editor to the valid value */
-                browser_set_status(&w->bs, "That User-Agent is not valid (printable ASCII only).", now_ms());
-            }
-        } else if (sym == XKB_KEY_BackSpace) {
-            tf_backspace(&w->ua_field);
-        } else if (sym == XKB_KEY_Delete || sym == XKB_KEY_KP_Delete) {
-            tf_delete(&w->ua_field);
-        } else if (sym == XKB_KEY_Left) {
-            tf_move(&w->ua_field, -1);
-        } else if (sym == XKB_KEY_Right) {
-            tf_move(&w->ua_field, 1);
-        } else if (sym == XKB_KEY_Home) {
-            tf_home(&w->ua_field);
-        } else if (sym == XKB_KEY_End) {
-            tf_end(&w->ua_field);
-        } else if (n > 0) {
-            for (int i = 0; i < n; ++i) tf_insert(&w->ua_field, utf8[i]);
+            w->menu_open = 0;
+        } else if (sym == XKB_KEY_Down || sym == XKB_KEY_Up) {
+            w->menu_hot_row = am_step(w->menu_hot_row, sym == XKB_KEY_Down ? 1 : -1);
+            w->menu_hot_part = AM_PART_ROW;
+        } else if ((sym == XKB_KEY_Return || sym == XKB_KEY_KP_Enter) && w->menu_hot_row >= 0
+                   && w->menu_hot_row != zr) {
+            menu_activate(w, w->menu_hot_row, AM_PART_ROW);
+        } else if ((sym == XKB_KEY_Left || sym == XKB_KEY_Right) && w->menu_hot_row == zr) {
+            menu_activate(w, zr, sym == XKB_KEY_Left ? AM_PART_ZOOM_OUT : AM_PART_ZOOM_IN);
+        } else {
+            handled = 0;
         }
-        redraw(w);
-        return;
+        if (handled) {
+            redraw(w);
+            return;
+        }
     }
 
     /* A focused page text control (e.g. a search box) captures the keyboard before
@@ -21758,9 +21607,12 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         } else if (sym == XKB_KEY_Return || sym == XKB_KEY_KP_Enter) {
             /* Dispatch change event with current value before submit. */
             dispatch_js_event(w, nid, "change", js_key, kc, old_val);
-            const rd_block *blk = w->inputs[w->focused_input].blk;
-            w->focused_input = -1;
-            submit_form(w, blk);
+            /* The handler may have navigated or removed the field: focus is then gone. */
+            if (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count) {
+                const rd_block *blk = w->inputs[w->focused_input].blk;
+                w->focused_input = -1;
+                submit_form(w, blk);
+            }
         } else if (sym == XKB_KEY_BackSpace) {
             tf_backspace(field);
             const char *new_val = tf_text(field);
@@ -21818,7 +21670,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         if (scrolled) scroll_animate_to(w, goal);
         else redraw(w);
         /* Dispatch scroll event if the page actually scrolled. */
-        if (scrolled && w->js_mode != JSP_OFF && w->tab_worker != NULL) {
+        if (scrolled && w->caps.js && w->tab_worker != NULL) {
             dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
             if (nid != DOM_NODE_NONE)
                 dispatch_js_event(w, nid, "scroll", NULL, 0, NULL);
@@ -22205,7 +22057,12 @@ ui_status ui_run_browser(const char *start_url_arg) {
     w.tab_press = -1;
     w.site_panel_hot = -1;
     w.active_tab = 0;
-    tf_init(&w.ua_field);       /* empty => SF_DEFAULT_USER_AGENT */
+    {   /* about:preferences form token: without randomness no submission ever applies */
+        unsigned char tb[STP_TOKEN_LEN / 2];
+        if (getrandom(tb, sizeof tb, 0) == (ssize_t)sizeof tb) stp_token_from_bytes(tb, w.prefs_token);
+        else w.prefs_token[0] = '\0';
+        explicit_bzero(tb, sizeof tb);
+    }
     idn_defaults(&w.identity);
     identity_load(&w);          /* the persisted identity override ("" => anti_fp default) */
     fc_init(&w.fc);             /* animation frame scheduler (Phase R1) */

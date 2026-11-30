@@ -61,6 +61,7 @@ typedef struct wc_input {
     int      reader;
     int      user_css;
     int      user_images;
+    int      internal;   /* the browser's own about: page: js + css, never net/images */
 } wc_input;
 
 /* The safe default: every capability off. Identical to (wc_caps){0}. */
