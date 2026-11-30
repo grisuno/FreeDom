@@ -2,7 +2,7 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 432 files at commit `5479fe045df7`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 432 files at commit `6bf8d015165f`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
@@ -68,8 +68,8 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 289 files, 7146 symbols; docstrings on 29% of symbols; functions snake_case (98%); types PascalCase (1%); median file 192 lines, max 22751.
-- h: 124 files, 1986 symbols; docstrings on 38% of symbols; functions snake_case (98%); types PascalCase (0%); median file 69 lines, max 1359.
+- c: 289 files, 7149 symbols; docstrings on 29% of symbols; functions snake_case (98%); types PascalCase (1%); median file 192 lines, max 22751.
+- h: 124 files, 1987 symbols; docstrings on 38% of symbols; functions snake_case (98%); types PascalCase (0%); median file 69 lines, max 1359.
 - py: 14 files, 56 symbols; docstrings on 21% of symbols; functions snake_case (100%); median file 123 lines, max 345.
 - sh: 5 files, 0 symbols; median file 11 lines, max 90.
 - Tests: 112 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).

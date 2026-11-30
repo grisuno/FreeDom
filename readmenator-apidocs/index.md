@@ -1,6 +1,6 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 320 modules, 4306 documented entities, documentation coverage 44.9% (1916/4268 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 320 modules, 4308 documented entities, documentation coverage 44.9% (1916/4270 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
@@ -110,7 +110,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | [`include/css_counter.h`](modules/include.css_counter.h.md) |  | 4 | 15 | 35.0% |
 | [`include/css_decl.h`](modules/include.css_decl.h.md) |  | 2 | 12 | 13.3% |
 | [`include/css_gradient.h`](modules/include.css_gradient.h.md) |  | 4 | 9 | 35.7% |
-| [`include/css_import.h`](modules/include.css_import.h.md) |  | 2 | 13 | 75.0% |
+| [`include/css_import.h`](modules/include.css_import.h.md) |  | 2 | 14 | 70.6% |
 | [`include/css_index.h`](modules/include.css_index.h.md) |  | 3 | 4 | 50.0% |
 | [`include/css_length.h`](modules/include.css_length.h.md) |  | 5 | 14 | 60.0% |
 | [`include/css_mask.h`](modules/include.css_mask.h.md) | CSS Masking 1, alpha gradients only (spec/css_mask.md). | 4 | 5 | 50.0% |
@@ -232,7 +232,7 @@ Languages: c (177), h (124), py (14), sh (5)
 | [`src/css_computed.c`](modules/src.css_computed.c.md) |  | 1 | 5 | 28.6% |
 | [`src/css_counter.c`](modules/src.css_counter.c.md) |  | 3 | 17 | 28.6% |
 | [`src/css_gradient.c`](modules/src.css_gradient.c.md) |  | 0 | 17 | 22.2% |
-| [`src/css_import.c`](modules/src.css_import.c.md) | css_import -- @import prelude reader (spec/css_import.md). | 0 | 5 | 83.3% |
+| [`src/css_import.c`](modules/src.css_import.c.md) | css_import -- @import prelude reader (spec/css_import.md). | 0 | 6 | 71.4% |
 | [`src/css_index.c`](modules/src.css_index.c.md) | css_index -- see include/css_index.h and spec/css_index.md. | 1 | 4 | 100.0% |
 | [`src/css_length.c`](modules/src.css_length.c.md) |  | 0 | 11 | 25.0% |
 | [`src/css_mask.c`](modules/src.css_mask.c.md) |  | 0 | 6 | 42.9% |

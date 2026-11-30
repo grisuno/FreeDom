@@ -1,15 +1,15 @@
 {
   "tool": "readmenator",
   "schema_version": 2,
-  "generated_at": "2026-11-30T03:52:59Z",
+  "generated_at": "2026-11-30T04:18:01Z",
   "project_root": ".",
   "project_name": "freedom-0.0.3",
-  "git_commit": "5479fe045df74d1f03233275b0005a9800061d53",
+  "git_commit": "6bf8d015165f6a099767b2cf3742f8ccd8283855",
   "git_branch": "main",
-  "source_fingerprint": "9886f760ae64dbfefd153dfdc5a0afabd8e2fcdcf0a02d2a535df923965c6e06",
+  "source_fingerprint": "b712e616e2cf8e39cf34b9c314a5eb28d440e1dcfb383cd73b02ead89ac3f62c",
   "freshness_check": "readmenator . fresh  # exit 0 = docs match sources, exit 1 = run: readmenator . --rebuild",
   "files": 432,
-  "symbols": 9188,
+  "symbols": 9192,
   "imports": 2421,
   "calls": 788,
   "inherits": 0,
@@ -91,8 +91,8 @@
     },
     {
       "path": "API_p4.md",
-      "lines": 496,
-      "approx_tokens": 17668
+      "lines": 497,
+      "approx_tokens": 17709
     },
     {
       "path": "API_p5.md",
@@ -111,8 +111,8 @@
     },
     {
       "path": "API_p8.md",
-      "lines": 485,
-      "approx_tokens": 14696
+      "lines": 486,
+      "approx_tokens": 14725
     },
     {
       "path": "API_p9.md",
@@ -142,7 +142,7 @@
     {
       "path": "GOTCHAS.md",
       "lines": 75,
-      "approx_tokens": 1143
+      "approx_tokens": 1146
     },
     {
       "path": "INDEX.md",
@@ -176,8 +176,8 @@
     },
     {
       "path": "KB_include_p2.md",
-      "lines": 482,
-      "approx_tokens": 8435
+      "lines": 483,
+      "approx_tokens": 8473
     },
     {
       "path": "KB_include_p3.md",
@@ -226,8 +226,8 @@
     },
     {
       "path": "KB_src_p3.md",
-      "lines": 493,
-      "approx_tokens": 9599
+      "lines": 494,
+      "approx_tokens": 9626
     },
     {
       "path": "KB_src_p4.md",
@@ -271,8 +271,8 @@
     },
     {
       "path": "KB_tests_p3.md",
-      "lines": 485,
-      "approx_tokens": 9427
+      "lines": 487,
+      "approx_tokens": 9477
     },
     {
       "path": "KB_tests_p4.md",
@@ -327,52 +327,52 @@
     {
       "path": "SYMBOLS_p10.md",
       "lines": 500,
-      "approx_tokens": 14494
+      "approx_tokens": 14490
     },
     {
       "path": "SYMBOLS_p11.md",
       "lines": 500,
-      "approx_tokens": 15519
+      "approx_tokens": 15512
     },
     {
       "path": "SYMBOLS_p12.md",
       "lines": 500,
-      "approx_tokens": 13680
+      "approx_tokens": 13679
     },
     {
       "path": "SYMBOLS_p13.md",
       "lines": 500,
-      "approx_tokens": 15281
+      "approx_tokens": 15282
     },
     {
       "path": "SYMBOLS_p14.md",
       "lines": 500,
-      "approx_tokens": 16070
+      "approx_tokens": 16075
     },
     {
       "path": "SYMBOLS_p15.md",
       "lines": 500,
-      "approx_tokens": 16460
+      "approx_tokens": 16456
     },
     {
       "path": "SYMBOLS_p16.md",
       "lines": 500,
-      "approx_tokens": 16433
+      "approx_tokens": 16445
     },
     {
       "path": "SYMBOLS_p17.md",
       "lines": 500,
-      "approx_tokens": 16931
+      "approx_tokens": 16910
     },
     {
       "path": "SYMBOLS_p18.md",
       "lines": 500,
-      "approx_tokens": 16570
+      "approx_tokens": 16548
     },
     {
       "path": "SYMBOLS_p19.md",
-      "lines": 320,
-      "approx_tokens": 9067
+      "lines": 324,
+      "approx_tokens": 9228
     },
     {
       "path": "SYMBOLS_p2.md",
@@ -387,22 +387,22 @@
     {
       "path": "SYMBOLS_p4.md",
       "lines": 500,
-      "approx_tokens": 12833
+      "approx_tokens": 12854
     },
     {
       "path": "SYMBOLS_p5.md",
       "lines": 500,
-      "approx_tokens": 12767
+      "approx_tokens": 12758
     },
     {
       "path": "SYMBOLS_p6.md",
       "lines": 500,
-      "approx_tokens": 12610
+      "approx_tokens": 12618
     },
     {
       "path": "SYMBOLS_p7.md",
       "lines": 500,
-      "approx_tokens": 14250
+      "approx_tokens": 14237
     },
     {
       "path": "SYMBOLS_p8.md",
@@ -412,7 +412,7 @@
     {
       "path": "SYMBOLS_p9.md",
       "lines": 500,
-      "approx_tokens": 14019
+      "approx_tokens": 14029
     },
     {
       "path": "recipes/add-function.md",

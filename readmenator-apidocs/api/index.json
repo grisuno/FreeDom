@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 320,
-  "entities": 4306,
+  "entities": 4308,
   "languages": {
    "c": 177,
    "h": 124,
@@ -13,7 +13,7 @@
   "kinds": {
    "constant": 31,
    "enum": 176,
-   "function": 2368,
+   "function": 2370,
    "macro": 871,
    "method": 28,
    "module": 320,
@@ -28,7 +28,7 @@
  "coverage": {
   "overall": {
    "documented": 1916,
-   "total": 4268,
+   "total": 4270,
    "percent": 44.9
   },
   "by_kind": {
@@ -39,8 +39,8 @@
    },
    "function": {
     "documented": 1072,
-    "total": 2368,
-    "percent": 45.3
+    "total": 2370,
+    "percent": 45.2
    },
    "macro": {
     "documented": 414,
@@ -476,8 +476,8 @@
    },
    "include/css_import.h": {
     "documented": 12,
-    "total": 16,
-    "percent": 75.0
+    "total": 17,
+    "percent": 70.6
    },
    "include/css_index.h": {
     "documented": 4,
@@ -1071,8 +1071,8 @@
    },
    "src/css_import.c": {
     "documented": 5,
-    "total": 6,
-    "percent": 83.3
+    "total": 7,
+    "percent": 71.4
    },
    "src/css_index.c": {
     "documented": 6,
@@ -2080,7 +2080,7 @@
   {
    "uid": "include/css_import.h",
    "path": "modules/include.css_import.h.jsonl",
-   "entities": 16
+   "entities": 17
   },
   {
    "uid": "include/css_index.h",
@@ -2675,7 +2675,7 @@
   {
    "uid": "src/css_import.c",
    "path": "modules/src.css_import.c.jsonl",
-   "entities": 6
+   "entities": 7
   },
   {
    "uid": "src/css_index.c",
@@ -3275,7 +3275,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 2353
+  "total": 2355
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

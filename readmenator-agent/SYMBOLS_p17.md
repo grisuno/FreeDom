@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p16.md](SYMBOLS_p16.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_collator_and_rest` | function | `tests/test_js_intl.c:189` | `static void test_collator_and_rest(void **state)` |
+| `test_date_components` | function | `tests/test_js_intl.c:126` | `static void test_date_components(void **state)` |
+| `test_date_styles_parts` | function | `tests/test_js_intl.c:150` | `static void test_date_styles_parts(void **state)` |
+| `test_install_null` | function | `tests/test_js_intl.c:39` | `static void test_install_null(void **state)` |
 | `test_number_compact` | function | `tests/test_js_intl.c:90` | `static void test_number_compact(void **state)` |
 | `test_number_decimal` | function | `tests/test_js_intl.c:44` | `static void test_number_decimal(void **state)` |
 | `test_number_parts_and_options` | function | `tests/test_js_intl.c:99` | `static void test_number_parts_and_options(void **state)` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p16.md](SYMBOLS_p16.md)
 | `test_stage_out_of_range_is_noop` | function | `tests/test_perf_trace.c:72` | `static void test_stage_out_of_range_is_noop(void **state)` |
 | `_GNU_SOURCE` | macro | `tests/test_pq_seal.c:1` | `#define _GNU_SOURCE` |
 | `main` | function | `tests/test_pq_seal.c:95` | `int main(void)` |
-| `test_each_seal_is_fresh` | function | `tests/test_pq_seal.c:31` | `static void test_each_seal_is_fresh(void **state)` |
-| `test_export_import_keeps_decapsulation` | function | `tests/test_pq_seal.c:77` | `static void test_export_import_keeps_decapsulation(void **state)` |
-| `test_format_errors` | function | `tests/test_pq_seal.c:65` | `static void test_format_errors(void **state)` |
-| `test_requires_both_secrets_and_detects_tamper` | function | `tests/test_pq_seal.c:44` | `static void test_requires_both_secrets_and_detects_tamper(void **state)` |
 
 Next: [SYMBOLS_p18.md](SYMBOLS_p18.md)

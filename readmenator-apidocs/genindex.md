@@ -560,6 +560,7 @@
 - [`CI_MAX_PER_PAGE`](modules/include.css_import.h.md#ci_max_per_page) macro in `include/css_import.h`
 - [`CI_MAX_PER_SHEET`](modules/include.css_import.h.md#ci_max_per_sheet) macro in `include/css_import.h`
 - [`ci_rebase_urls`](modules/src.css_import.c.md#ci_rebase_urls) function in `src/css_import.c`
+- [`ci_repair_braces`](modules/src.css_import.c.md#ci_repair_braces) function in `src/css_import.c`
 - [`ci_scan`](modules/include.css_import.h.md#ci_scan) function in `include/css_import.h`
 - [`ci_scan`](modules/src.css_import.c.md#ci_scan) function in `src/css_import.c`
 - [`CI_URL_MAX`](modules/include.css_import.h.md#ci_url_max) macro in `include/css_import.h`
@@ -4098,6 +4099,7 @@
 
 - [`ZERO`](modules/src.box_style.c.md#zero) macro in `src/box_style.c`
 - [`zero`](modules/include.css_gradient.h.md#zero) function in `include/css_gradient.h`
+- [`zero`](modules/include.css_import.h.md#zero) function in `include/css_import.h`
 - [`zm_apply`](modules/include.zoom.h.md#zm_apply) function in `include/zoom.h`
 - [`zm_apply`](modules/src.zoom.c.md#zm_apply) function in `src/zoom.c`
 - [`zm_clamp`](modules/include.zoom.h.md#zm_clamp) function in `include/zoom.h`

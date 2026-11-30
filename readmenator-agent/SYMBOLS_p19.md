@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p18.md](SYMBOLS_p18.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_websocket_absent_for_untrusted_host` | function | `tests/test_tab.c:3247` | `static void test_websocket_absent_for_untrusted_host(void **state)` |
+| `test_websocket_ops_and_events_cross_the_worker` | function | `tests/test_tab.c:3220` | `static void test_websocket_ops_and_events_cross_the_worker(void **state)` |
+| `test_window_open_absent_for_untrusted_host` | function | `tests/test_tab.c:3123` | `static void test_window_open_absent_for_untrusted_host(void **state)` |
+| `test_window_open_on_gesture_for_trusted_host` | function | `tests/test_tab.c:3102` | `static void test_window_open_on_gesture_for_trusted_host(void **state)` |
 | `test_without_async_fetcher_load_waits_for_all` | function | `tests/test_tab.c:2118` | `static void test_without_async_fetcher_load_waits_for_all(void **state)` |
 | `test_worker_args_malformed` | function | `tests/test_tab.c:4096` | `static void test_worker_args_malformed(void **state)` |
 | `test_worker_args_not_worker` | function | `tests/test_tab.c:4089` | `static void test_worker_args_not_worker(void **state)` |

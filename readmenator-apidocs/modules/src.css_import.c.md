@@ -1,6 +1,6 @@
 # `src/css_import.c`
 
-> Source: [src/css_import.c:1](../../src/css_import.c#L1) | language `c` | coverage 83.3% | [API index](../index.md)
+> Source: [src/css_import.c:1](../../src/css_import.c#L1) | language `c` | coverage 71.4% | [API index](../index.md)
 
 css_import -- @import prelude reader (spec/css_import.md).
 
@@ -8,7 +8,7 @@ Pure: no I/O, no allocation, no global state. Every read is bounded by len.
 
 ## Contents
 
-- **Functions:** [`ci_scan`](#ci_scan), [`ci_wrap`](#ci_wrap), [`ci_link_media`](#ci_link_media), [`ci_balanced`](#ci_balanced), [`ci_rebase_urls`](#ci_rebase_urls)
+- **Functions:** [`ci_scan`](#ci_scan), [`ci_wrap`](#ci_wrap), [`ci_link_media`](#ci_link_media), [`ci_balanced`](#ci_balanced), [`ci_repair_braces`](#ci_repair_braces), [`ci_rebase_urls`](#ci_rebase_urls)
 
 ## Call Graph
 
@@ -119,7 +119,7 @@ Any brace, semicolon, backslash, quote, comment opener/closer, '@', NUL or contr
 
 ### `ci_balanced`
 
-`function` | [src/css_import.c:245](../../src/css_import.c#L245)
+`function` | [src/css_import.c:251](../../src/css_import.c#L251)
 
 ```c
 int ci_balanced(const char *css, size_t len)
@@ -142,11 +142,35 @@ NULL => 0 (empty text => 1).
 
 ---
 
+<a id="ci_repair_braces"></a>
+
+### `ci_repair_braces`
+
+`function` | [src/css_import.c:274](../../src/css_import.c#L274)
+
+```c
+int ci_repair_braces(char *css, size_t len, size_t *missing)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `css` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `missing` | `size_t *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css_import.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="ci_rebase_urls"></a>
 
 ### `ci_rebase_urls`
 
-`function` | [src/css_import.c:328](../../src/css_import.c#L328)
+`function` | [src/css_import.c:359](../../src/css_import.c#L359)
 
 ```c
 int ci_rebase_urls(const char *css, size_t len, const char *base, ci_resolve_fn resolve, void *rctx, ci_emit_fn emit, void *ectx)

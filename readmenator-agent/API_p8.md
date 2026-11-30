@@ -86,12 +86,13 @@ Depends on: `include/css_import.h`
 - `ci_scan` (function) `src/css_import.c:156` `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap)`
 - `ci_wrap` (function) `src/css_import.c:194` `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap)`
 - `ci_link_media` (function) `src/css_import.c:220` `int ci_link_media(const char *m, size_t len, char *out, size_t cap)`
-- `ci_balanced` (function) `src/css_import.c:245` `int ci_balanced(const char *css, size_t len)`
-- `is_ident_ch` (function) `src/css_import.c:268` `static int is_ident_ch(char c)`
-- `has_scheme` (function) `src/css_import.c:275` `static int has_scheme(const char *r)` -- } else if (c == '}') { if (--depth < 0) return 0; } } return depth == 0; } static int is_ident_ch(char c) { unsigned...
-- `url_arg` (function) `src/css_import.c:291` `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)` -- Reads the argument of the url( whose '(' ends at s[a-1]: the raw reference into ref and the index past ')' into...
-- `abs_ok` (function) `src/css_import.c:322` `static int abs_ok(const char *u)`
-- `ci_rebase_urls` (function) `src/css_import.c:328` `int ci_rebase_urls(const char *css, size_t len, const char *base,
+- `ci_balanced` (function) `src/css_import.c:251` `int ci_balanced(const char *css, size_t len)`
+- `ci_repair_braces` (function) `src/css_import.c:274` `int ci_repair_braces(char *css, size_t len, size_t *missing)`
+- `is_ident_ch` (function) `src/css_import.c:299` `static int is_ident_ch(char c)`
+- `has_scheme` (function) `src/css_import.c:306` `static int has_scheme(const char *r)` -- else --depth; } } missing = depth; return 0; } static int is_ident_ch(char c) { unsigned char u = (unsigned char)c...
+- `url_arg` (function) `src/css_import.c:322` `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)` -- Reads the argument of the url( whose '(' ends at s[a-1]: the raw reference into ref and the index past ')' into...
+- `abs_ok` (function) `src/css_import.c:353` `static int abs_ok(const char *u)`
+- `ci_rebase_urls` (function) `src/css_import.c:359` `int ci_rebase_urls(const char *css, size_t len, const char *base,
                    ci_resolve_f...`
 
 ## src/css_index.c

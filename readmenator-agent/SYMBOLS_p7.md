@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `zm_apply` | function | `include/zoom.h:42` | `double zm_apply(double base_px, int pct);` |
 | `zm_clamp` | function | `include/zoom.h:26` | `int zm_clamp(int pct);` |
 | `zm_reset` | function | `include/zoom.h:35` | `int zm_reset(void);` |
 | `zm_scale` | function | `include/zoom.h:38` | `double zm_scale(int pct);` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `subject_may_be_root` | function | `src/css.c:2656` | `static int subject_may_be_root(const char *s, size_t a, size_t b, const char *root_scope)` |
 | `supports_matches` | function | `src/css.c:5327` | `static int supports_matches(const char *s, size_t a, size_t b)` |
 | `supports_selector_ok` | function | `src/css.c:5318` | `static int supports_selector_ok(void *ctx, const char *sel)` |
-| `text` | function | `src/css.c:276` | `* source text (rem_rebase, see below) rather than by threading a context here.  *  * Viewport uni...` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

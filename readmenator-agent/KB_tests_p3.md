@@ -100,7 +100,7 @@ static void test_leading_b...`
 - Layer: testing
 - Language: c
 - Symbols:
-  - `rb_out` (struct, line 147)
+  - `rb_out` (struct, line 180)
   - `scan` (function, line 14) `static size_t scan(const char *s)`
   - `test_plain_url` (function, line 16) `static void test_plain_url(void **state)`
   - `test_url_forms` (function, line 29) `static void test_url_forms(void **state)`
@@ -113,15 +113,17 @@ static void test_leading_b...`
   - `test_malformed_fail_closed` (function, line 90) `static void test_malformed_fail_closed(void **state)`
   - `test_oversize` (function, line 106) `static void test_oversize(void **state)`
   - `test_cap_and_null` (function, line 121) `static void test_cap_and_null(void **state)`
-  - `test_balanced` (function, line 133) `static void test_balanced(void **state)`
-  - `rb_emit` (function, line 148) `static int rb_emit(void *ctx, const char *s, size_t n)`
-  - `rb_resolve` (function, line 158) `static int rb_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
-  - `rebase` (function, line 175) `static const char *rebase(const char *css, int fail)`
-  - `test_link_media` (function, line 186) `static void test_link_media(void **state)`
-  - `test_rebase_relative` (function, line 213) `static void test_rebase_relative(void **state)`
-  - `test_rebase_left_alone` (function, line 223) `static void test_rebase_left_alone(void **state)`
-  - `test_rebase_args` (function, line 235) `static void test_rebase_args(void **state)`
-  - `main` (function, line 244) `int main(void)`
+  - `test_link_media_multiline` (function, line 140) `static void test_link_media_multiline(void **state)`
+  - `test_repair_braces` (function, line 149) `static void test_repair_braces(void **state)`
+  - `test_balanced` (function, line 166) `static void test_balanced(void **state)`
+  - `rb_emit` (function, line 181) `static int rb_emit(void *ctx, const char *s, size_t n)`
+  - `rb_resolve` (function, line 191) `static int rb_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
+  - `rebase` (function, line 208) `static const char *rebase(const char *css, int fail)`
+  - `test_link_media` (function, line 219) `static void test_link_media(void **state)`
+  - `test_rebase_relative` (function, line 246) `static void test_rebase_relative(void **state)`
+  - `test_rebase_left_alone` (function, line 256) `static void test_rebase_left_alone(void **state)`
+  - `test_rebase_args` (function, line 268) `static void test_rebase_args(void **state)`
+  - `main` (function, line 277) `int main(void)`
 - Depends on: `include/css_import.h`
 
 ## tests/test_css_index.c

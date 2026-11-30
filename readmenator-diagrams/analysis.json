@@ -1,7 +1,7 @@
 {
  "metadata": {
-  "generated_at": "2026-11-30T03:56:47.592110+00:00",
-  "source_tree_hash": "9886f760ae64dbfefd153dfdc5a0afabd8e2fcdcf0a02d2a535df923965c6e06",
+  "generated_at": "2026-11-30T04:21:39.252144+00:00",
+  "source_tree_hash": "b712e616e2cf8e39cf34b9c314a5eb28d440e1dcfb383cd73b02ead89ac3f62c",
   "repo_name": "freedom-0.0.3",
   "depth_level": 2,
   "depth_cap": 3,
@@ -341,7 +341,7 @@
   },
   "include/css_import.h": {
    "language": "h",
-   "symbols": 16
+   "symbols": 17
   },
   "include/css_index.h": {
    "language": "h",
@@ -817,7 +817,7 @@
   },
   "src/css_import.c": {
    "language": "c",
-   "symbols": 18
+   "symbols": 19
   },
   "src/css_index.c": {
    "language": "c",
@@ -1313,7 +1313,7 @@
   },
   "tests/test_css_import.c": {
    "language": "c",
-   "symbols": 21
+   "symbols": 23
   },
   "tests/test_css_index.c": {
    "language": "c",
@@ -1981,7 +1981,7 @@
    "file_path": "fuzz/fuzz_css_import.c",
    "qualified_name": "fuzz/fuzz_css_import.c::LLVMFuzzerTestOneInput",
    "start_line": 50,
-   "end_line": 68,
+   "end_line": 92,
    "type": "FUNCTION",
    "content_hash": "ee634c5e912d534d"
   },
@@ -13548,10 +13548,10 @@
   "include/css_import.h|include/css_import.h::url": {
    "file_path": "include/css_import.h",
    "qualified_name": "include/css_import.h::url",
-   "start_line": 67,
-   "end_line": 73,
+   "start_line": 75,
+   "end_line": 81,
    "type": "FUNCTION",
-   "content_hash": "dc59d2adc7ebfa5e"
+   "content_hash": "c536c0490d5f1647"
   },
   "include/css_import.h|include/css_import.h::ci_import": {
    "file_path": "include/css_import.h",
@@ -13613,9 +13613,17 @@
    "file_path": "include/css_import.h",
    "qualified_name": "include/css_import.h::ci_balanced",
    "start_line": 57,
-   "end_line": 66,
+   "end_line": 59,
    "type": "FUNCTION",
    "content_hash": "272277d9d9e9587e"
+  },
+  "include/css_import.h|include/css_import.h::zero": {
+   "file_path": "include/css_import.h",
+   "qualified_name": "include/css_import.h::zero",
+   "start_line": 60,
+   "end_line": 74,
+   "type": "FUNCTION",
+   "content_hash": "ad40e5c9a9105063"
   },
   "include/css_index.h|include/css_index.h::FREEDOM_CSS_INDEX_H": {
    "file_path": "include/css_index.h",
@@ -31293,57 +31301,65 @@
    "file_path": "src/css_import.c",
    "qualified_name": "src/css_import.c::ci_link_media",
    "start_line": 220,
-   "end_line": 244,
+   "end_line": 250,
    "type": "FUNCTION",
    "content_hash": "c6d1e6852b9b3f11"
   },
   "src/css_import.c|src/css_import.c::ci_balanced": {
    "file_path": "src/css_import.c",
    "qualified_name": "src/css_import.c::ci_balanced",
-   "start_line": 245,
-   "end_line": 267,
+   "start_line": 251,
+   "end_line": 273,
    "type": "FUNCTION",
-   "content_hash": "bf2ec71dea766ba1"
+   "content_hash": "ca96f09b2498900d"
+  },
+  "src/css_import.c|src/css_import.c::ci_repair_braces": {
+   "file_path": "src/css_import.c",
+   "qualified_name": "src/css_import.c::ci_repair_braces",
+   "start_line": 274,
+   "end_line": 298,
+   "type": "FUNCTION",
+   "content_hash": "94858fb1dd9f6965"
   },
   "src/css_import.c|src/css_import.c::is_ident_ch": {
    "file_path": "src/css_import.c",
    "qualified_name": "src/css_import.c::is_ident_ch",
-   "start_line": 268,
-   "end_line": 274,
+   "start_line": 299,
+   "end_line": 305,
    "type": "FUNCTION",
-   "content_hash": "209194203ed47a12"
+   "content_hash": "1a7c7c3131c88a4b"
   },
   "src/css_import.c|src/css_import.c::has_scheme": {
    "file_path": "src/css_import.c",
    "qualified_name": "src/css_import.c::has_scheme",
-   "start_line": 275,
-   "end_line": 290,
+   "start_line": 306,
+   "end_line": 321,
    "type": "FUNCTION",
-   "content_hash": "c5363c65b644fbb7"
+   "content_hash": "63a2647bd18ba95e"
   },
   "src/css_import.c|src/css_import.c::url_arg": {
    "file_path": "src/css_import.c",
    "qualified_name": "src/css_import.c::url_arg",
-   "start_line": 291,
-   "end_line": 321,
+   "start_line": 322,
+   "end_line": 352,
    "type": "FUNCTION",
-   "content_hash": "d97f6bd3b98988fd"
+   "content_hash": "256387eec5cadcd8"
   },
   "src/css_import.c|src/css_import.c::abs_ok": {
    "file_path": "src/css_import.c",
    "qualified_name": "src/css_import.c::abs_ok",
-   "start_line": 322,
-   "end_line": 327,
+   "start_line": 353,
+   "end_line": 358,
    "type": "FUNCTION",
-   "content_hash": "ee29c519cd247e3d"
+   "content_hash": "38042cbb71e21752"
   },
   "src/css_import.c|src/css_import.c::ci_rebase_urls": {
    "file_path": "src/css_import.c",
    "qualified_name": "src/css_import.c::ci_rebase_urls",
-   "start_line": 328,
-   "end_line": 366,
+   "start_line": 359,
+   "end_line": 397,
    "type": "FUNCTION",
-   "content_hash": "9579d944b344108c"
+   "content_hash": "9c1c5d47292dc950"
   },
   "src/css_index.c|src/css_index.c::key_of": {
    "file_path": "src/css_index.c",
@@ -45876,10 +45892,10 @@
   "src/tab.c|src/tab.c::write_full": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::write_full",
-   "start_line": 2243,
-   "end_line": 2267,
+   "start_line": 2251,
+   "end_line": 2275,
    "type": "FUNCTION",
-   "content_hash": "a9f6c4efbe8dc70e"
+   "content_hash": "1915f31cd0daad34"
   },
   "src/tab.c|src/tab.c::read_full": {
    "file_path": "src/tab.c",
@@ -46445,1121 +46461,1121 @@
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::css_text_emit",
    "start_line": 1584,
-   "end_line": 1618,
+   "end_line": 1619,
    "type": "FUNCTION",
    "content_hash": "c59358072e39da8d"
   },
   "src/tab.c|src/tab.c::css_text_wrap": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::css_text_wrap",
-   "start_line": 1619,
-   "end_line": 1640,
+   "start_line": 1620,
+   "end_line": 1648,
    "type": "FUNCTION",
-   "content_hash": "60575d6dcc1d3bca"
+   "content_hash": "7cb71544f081676f"
   },
   "src/tab.c|src/tab.c::sheet_expand": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::sheet_expand",
-   "start_line": 1641,
-   "end_line": 1707,
+   "start_line": 1649,
+   "end_line": 1715,
    "type": "FUNCTION",
-   "content_hash": "7c349542ea33ce50"
+   "content_hash": "d5f943cb90a3b0c5"
   },
   "src/tab.c|src/tab.c::sheets": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::sheets",
-   "start_line": 1708,
-   "end_line": 1773,
+   "start_line": 1716,
+   "end_line": 1781,
    "type": "FUNCTION",
-   "content_hash": "1394b23dd6a16ec7"
+   "content_hash": "b7ffd787c3efa4f6"
   },
   "src/tab.c|src/tab.c::child_prescript_view": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_prescript_view",
-   "start_line": 1774,
-   "end_line": 1803,
+   "start_line": 1782,
+   "end_line": 1811,
    "type": "FUNCTION",
-   "content_hash": "1cd0c68612e25041"
+   "content_hash": "bd4360a2534e75ea"
   },
   "src/tab.c|src/tab.c::child_handle_load": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_load",
-   "start_line": 1804,
-   "end_line": 1895,
+   "start_line": 1812,
+   "end_line": 1903,
    "type": "FUNCTION",
-   "content_hash": "b6aed5961a174767"
+   "content_hash": "2a81d4dc634351c1"
   },
   "src/tab.c|src/tab.c::does": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::does",
-   "start_line": 1896,
-   "end_line": 1912,
+   "start_line": 1904,
+   "end_line": 1920,
    "type": "FUNCTION",
-   "content_hash": "6bdc625bdd68a744"
+   "content_hash": "4ad5896413ba4f8b"
   },
   "src/tab.c|src/tab.c::libraries": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::libraries",
-   "start_line": 1913,
-   "end_line": 2082,
+   "start_line": 1921,
+   "end_line": 2090,
    "type": "FUNCTION",
-   "content_hash": "9fd77cf6f1c6189d"
+   "content_hash": "2f7fafe05cd78abf"
   },
   "src/tab.c|src/tab.c::WHERE": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::WHERE",
-   "start_line": 2083,
-   "end_line": 2159,
+   "start_line": 2091,
+   "end_line": 2167,
    "type": "FUNCTION",
-   "content_hash": "4d0cc244e73e0280"
+   "content_hash": "7f775ee9489cf542"
   },
   "src/tab.c|src/tab.c::content": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::content",
-   "start_line": 2160,
-   "end_line": 2212,
+   "start_line": 2168,
+   "end_line": 2220,
    "type": "FUNCTION",
-   "content_hash": "62c0ff185d7e8c50"
+   "content_hash": "b711296582d86f05"
   },
   "src/tab.c|src/tab.c::once": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::once",
-   "start_line": 2213,
-   "end_line": 2221,
+   "start_line": 2221,
+   "end_line": 2229,
    "type": "FUNCTION",
-   "content_hash": "af3972b56416646a"
+   "content_hash": "e5455d34cdaf2249"
   },
   "src/tab.c|src/tab.c::swap": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::swap",
-   "start_line": 2222,
-   "end_line": 2242,
+   "start_line": 2230,
+   "end_line": 2250,
    "type": "FUNCTION",
-   "content_hash": "c98daa60f4f21639"
+   "content_hash": "3832271c369b3192"
   },
   "src/tab.c|src/tab.c::write_ws": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::write_ws",
-   "start_line": 2268,
-   "end_line": 2284,
+   "start_line": 2276,
+   "end_line": 2292,
    "type": "FUNCTION",
-   "content_hash": "982ac163ec67debc"
+   "content_hash": "b7800a10f8c66772"
   },
   "src/tab.c|src/tab.c::write_storage": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::write_storage",
-   "start_line": 2285,
-   "end_line": 2298,
+   "start_line": 2293,
+   "end_line": 2306,
    "type": "FUNCTION",
-   "content_hash": "23e77e3cacb84cd1"
+   "content_hash": "da117e759c53df4c"
   },
   "src/tab.c|src/tab.c::write_opens": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::write_opens",
-   "start_line": 2299,
-   "end_line": 2310,
+   "start_line": 2307,
+   "end_line": 2318,
    "type": "FUNCTION",
-   "content_hash": "0f34820e53afcfce"
+   "content_hash": "461a8e8f2023f538"
   },
   "src/tab.c|src/tab.c::child_next_timer_ms": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_next_timer_ms",
-   "start_line": 2311,
-   "end_line": 2329,
+   "start_line": 2319,
+   "end_line": 2337,
    "type": "FUNCTION",
-   "content_hash": "b563534e5d3300ce"
+   "content_hash": "b7df31a17e719bba"
   },
   "src/tab.c|src/tab.c::child_handle_mutation": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_mutation",
-   "start_line": 2330,
-   "end_line": 2336,
+   "start_line": 2338,
+   "end_line": 2344,
    "type": "FUNCTION",
-   "content_hash": "7ce70cf202aa447b"
+   "content_hash": "4a7c77c8254b55cd"
   },
   "src/tab.c|src/tab.c::child_handle_mutation_ex": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_mutation_ex",
-   "start_line": 2337,
-   "end_line": 2448,
+   "start_line": 2345,
+   "end_line": 2456,
    "type": "FUNCTION",
-   "content_hash": "5aead612399eb344"
+   "content_hash": "6ac89860aa1f4d24"
   },
   "src/tab.c|src/tab.c::child_handle_click": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_click",
-   "start_line": 2449,
-   "end_line": 2454,
+   "start_line": 2457,
+   "end_line": 2462,
    "type": "FUNCTION",
-   "content_hash": "0b7ee2039f49c7d8"
+   "content_hash": "19b5619d56565710"
   },
   "src/tab.c|src/tab.c::navigation": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::navigation",
-   "start_line": 2455,
-   "end_line": 2502,
+   "start_line": 2463,
+   "end_line": 2510,
    "type": "FUNCTION",
-   "content_hash": "08d7af6423ff1d30"
+   "content_hash": "bf04924ca6370047"
   },
   "src/tab.c|src/tab.c::child_handle_event": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_event",
-   "start_line": 2503,
-   "end_line": 2550,
+   "start_line": 2511,
+   "end_line": 2558,
    "type": "FUNCTION",
-   "content_hash": "35bf5ad5c227076f"
+   "content_hash": "ce9b70de2db2ca5e"
   },
   "src/tab.c|src/tab.c::child_handle_mouse": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_mouse",
-   "start_line": 2551,
-   "end_line": 2580,
+   "start_line": 2559,
+   "end_line": 2588,
    "type": "FUNCTION",
-   "content_hash": "01c2de2a11326ace"
+   "content_hash": "380f1b3f6db7fa9b"
   },
   "src/tab.c|src/tab.c::geom_parent": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::geom_parent",
-   "start_line": 2581,
-   "end_line": 2588,
+   "start_line": 2589,
+   "end_line": 2596,
    "type": "FUNCTION",
-   "content_hash": "1da85261b965a8c8"
+   "content_hash": "87ea2040c05e22fb"
   },
   "src/tab.c|src/tab.c::child_handle_geom": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_geom",
-   "start_line": 2589,
-   "end_line": 2615,
+   "start_line": 2597,
+   "end_line": 2623,
    "type": "FUNCTION",
-   "content_hash": "3949ad939e9fac2b"
+   "content_hash": "f74a3ac867306c0e"
   },
   "src/tab.c|src/tab.c::child_handle_submit": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_submit",
-   "start_line": 2616,
-   "end_line": 2649,
+   "start_line": 2624,
+   "end_line": 2657,
    "type": "FUNCTION",
-   "content_hash": "fe18ac9e1d832b18"
+   "content_hash": "7b5bbab3282eec45"
   },
   "src/tab.c|src/tab.c::child_handle_eval": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_eval",
-   "start_line": 2650,
-   "end_line": 2690,
+   "start_line": 2658,
+   "end_line": 2698,
    "type": "FUNCTION",
-   "content_hash": "9415a791189fb42a"
+   "content_hash": "17894ee46bfb40ed"
   },
   "src/tab.c|src/tab.c::child_handle_decode_image": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_decode_image",
-   "start_line": 2691,
-   "end_line": 2717,
+   "start_line": 2699,
+   "end_line": 2725,
    "type": "FUNCTION",
-   "content_hash": "04c7d9173c92619a"
+   "content_hash": "b6997029a1ff701a"
   },
   "src/tab.c|src/tab.c::child_handle_decode_image_data": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::child_handle_decode_image_data",
-   "start_line": 2718,
-   "end_line": 2737,
+   "start_line": 2726,
+   "end_line": 2745,
    "type": "FUNCTION",
-   "content_hash": "da4d5fd453885744"
+   "content_hash": "486860cf63b6295b"
   },
   "src/tab.c|src/tab.c::gen_session_key": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::gen_session_key",
-   "start_line": 2738,
-   "end_line": 2757,
+   "start_line": 2746,
+   "end_line": 2765,
    "type": "FUNCTION",
-   "content_hash": "6d5b324d5f80268f"
+   "content_hash": "9573f4aadd8ec293"
   },
   "src/tab.c|src/tab.c::tab_worker_run": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_worker_run",
-   "start_line": 2758,
-   "end_line": 2759,
+   "start_line": 2766,
+   "end_line": 2767,
    "type": "FUNCTION",
-   "content_hash": "45452b6daa8fc323"
+   "content_hash": "9340f48271c779a1"
   },
   "src/tab.c|src/tab.c::EPIPE": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::EPIPE",
-   "start_line": 2760,
-   "end_line": 2775,
+   "start_line": 2768,
+   "end_line": 2783,
    "type": "FUNCTION",
-   "content_hash": "d4ae3a2076d8041d"
+   "content_hash": "2525baddfde556dc"
   },
   "src/tab.c|src/tab.c::tzset": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tzset",
-   "start_line": 2776,
-   "end_line": 2789,
+   "start_line": 2784,
+   "end_line": 2797,
    "type": "FUNCTION",
-   "content_hash": "55e6f2d38a74fe32"
+   "content_hash": "d7eedccafc00a8bf"
   },
   "src/tab.c|src/tab.c::depth": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::depth",
-   "start_line": 2790,
-   "end_line": 3008,
+   "start_line": 2798,
+   "end_line": 3016,
    "type": "FUNCTION",
-   "content_hash": "c769edd9a9827351"
+   "content_hash": "1ca2e473c51f6de8"
   },
   "src/tab.c|src/tab.c::parse_worker_fd": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::parse_worker_fd",
-   "start_line": 3009,
-   "end_line": 3020,
+   "start_line": 3017,
+   "end_line": 3028,
    "type": "FUNCTION",
-   "content_hash": "2d615fa82bdedab1"
+   "content_hash": "f1ab9a9f33810387"
   },
   "src/tab.c|src/tab.c::tab_parse_worker_args": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_parse_worker_args",
-   "start_line": 3021,
-   "end_line": 3030,
+   "start_line": 3029,
+   "end_line": 3038,
    "type": "FUNCTION",
-   "content_hash": "6ae82a2556d4862d"
+   "content_hash": "0cc97fe9d53ea3d1"
   },
   "src/tab.c|src/tab.c::tab_worker_dispatch": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_worker_dispatch",
-   "start_line": 3031,
-   "end_line": 3040,
+   "start_line": 3039,
+   "end_line": 3048,
    "type": "FUNCTION",
-   "content_hash": "f24c4ec0b9477c99"
+   "content_hash": "07fbb76b9eef062a"
   },
   "src/tab.c|src/tab.c::tab": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab",
-   "start_line": 3041,
-   "end_line": 3047,
+   "start_line": 3049,
+   "end_line": 3055,
    "type": "CLASS",
-   "content_hash": "c20d9701c3ca748a"
+   "content_hash": "ff47902448116e0b"
   },
   "src/tab.c|src/tab.c::load": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::load",
-   "start_line": 3048,
-   "end_line": 3095,
+   "start_line": 3056,
+   "end_line": 3103,
    "type": "FUNCTION",
-   "content_hash": "35659a7b18f4456b"
+   "content_hash": "c271ae8f0d18dc4c"
   },
   "src/tab.c|src/tab.c::ignore_sigpipe": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::ignore_sigpipe",
-   "start_line": 3096,
-   "end_line": 3102,
+   "start_line": 3104,
+   "end_line": 3110,
    "type": "FUNCTION",
-   "content_hash": "62bb1a29632db986"
+   "content_hash": "fa58504dfc5bd396"
   },
   "src/tab.c|src/tab.c::tab_refresh_alive": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_refresh_alive",
-   "start_line": 3103,
-   "end_line": 3121,
+   "start_line": 3111,
+   "end_line": 3129,
    "type": "FUNCTION",
-   "content_hash": "23a1e683c0d92ec1"
+   "content_hash": "1f0a40e13a986b71"
   },
   "src/tab.c|src/tab.c::read_field": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::read_field",
-   "start_line": 3122,
-   "end_line": 3138,
+   "start_line": 3130,
+   "end_line": 3146,
    "type": "FUNCTION",
-   "content_hash": "f6ea9e39add96223"
+   "content_hash": "b59f5d2a115a2ebc"
   },
   "src/tab.c|src/tab.c::read_view": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::read_view",
-   "start_line": 3139,
-   "end_line": 3146,
+   "start_line": 3147,
+   "end_line": 3154,
    "type": "FUNCTION",
-   "content_hash": "97e83ca0cb5187c6"
+   "content_hash": "a4f7552019b70fdf"
   },
   "src/tab.c|src/tab.c::read_view_raw": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::read_view_raw",
-   "start_line": 3147,
-   "end_line": 3221,
+   "start_line": 3155,
+   "end_line": 3229,
    "type": "FUNCTION",
-   "content_hash": "f1d80149d8216353"
+   "content_hash": "e7e6f4e39a03c561"
   },
   "src/tab.c|src/tab.c::tests": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tests",
-   "start_line": 3222,
-   "end_line": 3335,
+   "start_line": 3230,
+   "end_line": 3343,
    "type": "FUNCTION",
-   "content_hash": "86798323f0474888"
+   "content_hash": "90cdb16bc0ad6dca"
   },
   "src/tab.c|src/tab.c::layout": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::layout",
-   "start_line": 3336,
-   "end_line": 3346,
+   "start_line": 3344,
+   "end_line": 3354,
    "type": "FUNCTION",
-   "content_hash": "234366f52bde3e8b"
+   "content_hash": "0ca6b2fd963ce919"
   },
   "src/tab.c|src/tab.c::column": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::column",
-   "start_line": 3347,
-   "end_line": 3708,
+   "start_line": 3355,
+   "end_line": 3716,
    "type": "FUNCTION",
-   "content_hash": "c287a000549d9742"
+   "content_hash": "9a33a1d93d9a950f"
   },
   "src/tab.c|src/tab.c::read_console": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::read_console",
-   "start_line": 3709,
-   "end_line": 3745,
+   "start_line": 3717,
+   "end_line": 3753,
    "type": "FUNCTION",
-   "content_hash": "4341f5546f7f9921"
+   "content_hash": "cf1eba2b775f16ca"
   },
   "src/tab.c|src/tab.c::send_request": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::send_request",
-   "start_line": 3746,
-   "end_line": 3755,
+   "start_line": 3754,
+   "end_line": 3763,
    "type": "FUNCTION",
-   "content_hash": "1d1dbe32e47d5d0e"
+   "content_hash": "8f23e34afa1e3898"
   },
   "src/tab.c|src/tab.c::io_failure": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::io_failure",
-   "start_line": 3756,
-   "end_line": 3763,
+   "start_line": 3764,
+   "end_line": 3771,
    "type": "FUNCTION",
-   "content_hash": "38394990c6354c02"
+   "content_hash": "b2cf852ea8e56244"
   },
   "src/tab.c|src/tab.c::exec_worker_child": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::exec_worker_child",
-   "start_line": 3764,
-   "end_line": 3783,
+   "start_line": 3772,
+   "end_line": 3791,
    "type": "FUNCTION",
-   "content_hash": "2d9298c784e59e41"
+   "content_hash": "c0f0c5009cfa5c44"
   },
   "src/tab.c|src/tab.c::tab_spawned": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_spawned",
-   "start_line": 3784,
-   "end_line": 3795,
+   "start_line": 3792,
+   "end_line": 3803,
    "type": "CLASS",
-   "content_hash": "edaa7853321897cb"
+   "content_hash": "144bdafc33fb8e5e"
   },
   "src/tab.c|src/tab.c::spawn_worker": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::spawn_worker",
-   "start_line": 3796,
-   "end_line": 3825,
+   "start_line": 3804,
+   "end_line": 3833,
    "type": "FUNCTION",
-   "content_hash": "3050a239b9500fae"
+   "content_hash": "4c230efa8e2173bc"
   },
   "src/tab.c|src/tab.c::reap_spawned": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::reap_spawned",
-   "start_line": 3826,
-   "end_line": 3834,
+   "start_line": 3834,
+   "end_line": 3842,
    "type": "FUNCTION",
-   "content_hash": "c68d1c6c795c9621"
+   "content_hash": "e62fa6199075b862"
   },
   "src/tab.c|src/tab.c::adopt_worker": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::adopt_worker",
-   "start_line": 3835,
-   "end_line": 3856,
+   "start_line": 3843,
+   "end_line": 3864,
    "type": "FUNCTION",
-   "content_hash": "fec8dafd3482b548"
+   "content_hash": "9fd48ae72690ceb5"
   },
   "src/tab.c|src/tab.c::tab_prewarm": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_prewarm",
-   "start_line": 3857,
-   "end_line": 3862,
+   "start_line": 3865,
+   "end_line": 3870,
    "type": "FUNCTION",
-   "content_hash": "ec4bf3e920a05997"
+   "content_hash": "8ba5fcb18eb3c7d8"
   },
   "src/tab.c|src/tab.c::tab_prewarmed": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_prewarmed",
-   "start_line": 3863,
-   "end_line": 3869,
+   "start_line": 3871,
+   "end_line": 3877,
    "type": "FUNCTION",
-   "content_hash": "07fc3e62f729e6f0"
+   "content_hash": "f6fe5a4c4adf7766"
   },
   "src/tab.c|src/tab.c::tab_prewarmed_pid": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_prewarmed_pid",
-   "start_line": 3870,
-   "end_line": 3876,
+   "start_line": 3878,
+   "end_line": 3884,
    "type": "FUNCTION",
-   "content_hash": "65c9a357ccb1190f"
+   "content_hash": "1af709fa8b4676ea"
   },
   "src/tab.c|src/tab.c::tab_shutdown_spare": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_shutdown_spare",
-   "start_line": 3877,
-   "end_line": 3885,
+   "start_line": 3885,
+   "end_line": 3893,
    "type": "FUNCTION",
-   "content_hash": "37a2c8ab0be93e44"
+   "content_hash": "0325763fc96df1a0"
   },
   "src/tab.c|src/tab.c::tab_open": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_open",
-   "start_line": 3886,
-   "end_line": 3908,
+   "start_line": 3894,
+   "end_line": 3916,
    "type": "FUNCTION",
-   "content_hash": "bd7555423ac9c33f"
+   "content_hash": "e05d9a5a71ba0060"
   },
   "src/tab.c|src/tab.c::tab_set_fetcher": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_fetcher",
-   "start_line": 3909,
-   "end_line": 3914,
+   "start_line": 3917,
+   "end_line": 3922,
    "type": "FUNCTION",
-   "content_hash": "35d48ad23ff20ae2"
+   "content_hash": "2b9d180669c6f0be"
   },
   "src/tab.c|src/tab.c::tab_retire_batch": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_retire_batch",
-   "start_line": 3915,
-   "end_line": 3925,
+   "start_line": 3923,
+   "end_line": 3933,
    "type": "FUNCTION",
-   "content_hash": "b044502808e64480"
+   "content_hash": "d78452b62eb6890b"
   },
   "src/tab.c|src/tab.c::tab_set_async_fetcher": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_async_fetcher",
-   "start_line": 3926,
-   "end_line": 3933,
+   "start_line": 3934,
+   "end_line": 3941,
    "type": "FUNCTION",
-   "content_hash": "36693baecc7cf6a3"
+   "content_hash": "dfee2814f25be72e"
   },
   "src/tab.c|src/tab.c::tab_set_css_sink": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_css_sink",
-   "start_line": 3934,
-   "end_line": 3939,
+   "start_line": 3942,
+   "end_line": 3947,
    "type": "FUNCTION",
-   "content_hash": "c009fdf8052020c8"
+   "content_hash": "6eb7a94188034d4b"
   },
   "src/tab.c|src/tab.c::tab_set_op_net_budget_ms": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_op_net_budget_ms",
-   "start_line": 3940,
-   "end_line": 3943,
+   "start_line": 3948,
+   "end_line": 3951,
    "type": "FUNCTION",
-   "content_hash": "0a66eb94728a9ff9"
+   "content_hash": "ba9fca399e1c342a"
   },
   "src/tab.c|src/tab.c::tab_set_net_allowed": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_net_allowed",
-   "start_line": 3944,
-   "end_line": 3948,
+   "start_line": 3952,
+   "end_line": 3956,
    "type": "FUNCTION",
-   "content_hash": "315a8a98b1ef6801"
+   "content_hash": "81070a1103624fbf"
   },
   "src/tab.c|src/tab.c::tab_set_lazy_ticks": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_lazy_ticks",
-   "start_line": 3949,
-   "end_line": 3953,
+   "start_line": 3957,
+   "end_line": 3961,
    "type": "FUNCTION",
-   "content_hash": "630859a1f08ea2a6"
+   "content_hash": "f1c14cecb2dc4906"
   },
   "src/tab.c|src/tab.c::tab_page_keep_view": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_page_keep_view",
-   "start_line": 3954,
-   "end_line": 3964,
+   "start_line": 3962,
+   "end_line": 3972,
    "type": "FUNCTION",
-   "content_hash": "c1a07f32c00cc639"
+   "content_hash": "ea0f1b9349358213"
   },
   "src/tab.c|src/tab.c::tab_set_css_allowed": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_css_allowed",
-   "start_line": 3965,
-   "end_line": 3969,
+   "start_line": 3973,
+   "end_line": 3977,
    "type": "FUNCTION",
-   "content_hash": "43100999b46b5d68"
+   "content_hash": "55809f0c65834460"
   },
   "src/tab.c|src/tab.c::tab_last_subreq_stats": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_last_subreq_stats",
-   "start_line": 3970,
-   "end_line": 3974,
+   "start_line": 3978,
+   "end_line": 3982,
    "type": "FUNCTION",
-   "content_hash": "8b3fd4f880c6c883"
+   "content_hash": "bc6c3b8f9b312327"
   },
   "src/tab.c|src/tab.c::tab_set_identity": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_identity",
-   "start_line": 3975,
-   "end_line": 3982,
+   "start_line": 3983,
+   "end_line": 3990,
    "type": "FUNCTION",
-   "content_hash": "2ba4164cfe39135c"
+   "content_hash": "642c98dbb30b94a6"
   },
   "src/tab.c|src/tab.c::tab_set_frame_id": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_frame_id",
-   "start_line": 3983,
-   "end_line": 3987,
+   "start_line": 3991,
+   "end_line": 3995,
    "type": "FUNCTION",
-   "content_hash": "0817aac7f2a14bac"
+   "content_hash": "0d427dd68d033611"
   },
   "src/tab.c|src/tab.c::tab_set_viewport_w": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_viewport_w",
-   "start_line": 3988,
-   "end_line": 3992,
+   "start_line": 3996,
+   "end_line": 4000,
    "type": "FUNCTION",
-   "content_hash": "eb2803d52e09462f"
+   "content_hash": "ffccfdcf282e9fa8"
   },
   "src/tab.c|src/tab.c::tab_set_cookies": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_cookies",
-   "start_line": 3993,
-   "end_line": 3998,
+   "start_line": 4001,
+   "end_line": 4006,
    "type": "FUNCTION",
-   "content_hash": "bb7de6a194603ee6"
+   "content_hash": "940dedfc3f7ed230"
   },
   "src/tab.c|src/tab.c::tab_subreq_permitted": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_subreq_permitted",
-   "start_line": 3999,
-   "end_line": 4012,
+   "start_line": 4007,
+   "end_line": 4020,
    "type": "FUNCTION",
-   "content_hash": "7096947c075048fd"
+   "content_hash": "4c798e10cb044ec8"
   },
   "src/tab.c|src/tab.c::tab_report_response_headers": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_report_response_headers",
-   "start_line": 4013,
-   "end_line": 4024,
+   "start_line": 4021,
+   "end_line": 4032,
    "type": "FUNCTION",
-   "content_hash": "d28bf4fedcf9aad3"
+   "content_hash": "ac04cc4fe747ef20"
   },
   "src/tab.c|src/tab.c::tab_inflight_request_headers": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_inflight_request_headers",
-   "start_line": 4025,
-   "end_line": 4030,
+   "start_line": 4033,
+   "end_line": 4038,
    "type": "FUNCTION",
-   "content_hash": "99e8dc533dd6ac6f"
+   "content_hash": "9a25ec8ac7434691"
   },
   "src/tab.c|src/tab.c::tab_write_reply": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_write_reply",
-   "start_line": 4031,
-   "end_line": 4066,
+   "start_line": 4039,
+   "end_line": 4074,
    "type": "FUNCTION",
-   "content_hash": "6ab70ad01bbe85bd"
+   "content_hash": "bfaa46c8d2278d62"
   },
   "src/tab.c|src/tab.c::fn": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::fn",
-   "start_line": 4142,
-   "end_line": 4142,
+   "start_line": 4150,
+   "end_line": 4150,
    "type": "FUNCTION",
-   "content_hash": "289fb11f3a2f0753"
+   "content_hash": "04e7e8256dd8ec3e"
   },
   "src/tab.c|src/tab.c::tab_fetch_one": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_fetch_one",
-   "start_line": 4075,
-   "end_line": 4082,
+   "start_line": 4083,
+   "end_line": 4090,
    "type": "FUNCTION",
-   "content_hash": "45b55ba9963cdbd0"
+   "content_hash": "2c2f20f3bb527989"
   },
   "src/tab.c|src/tab.c::tab_read_subreq_fields": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_read_subreq_fields",
-   "start_line": 4083,
-   "end_line": 4093,
+   "start_line": 4091,
+   "end_line": 4101,
    "type": "FUNCTION",
-   "content_hash": "b4e25318e4eb4302"
+   "content_hash": "ad51eb8874e39ced"
   },
   "src/tab.c|src/tab.c::tab_op_budget_us": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_op_budget_us",
-   "start_line": 4094,
-   "end_line": 4097,
+   "start_line": 4102,
+   "end_line": 4105,
    "type": "FUNCTION",
-   "content_hash": "fe27b7ba03526ce1"
+   "content_hash": "83369067e93176bd"
   },
   "src/tab.c|src/tab.c::tab_note_css_served": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_note_css_served",
-   "start_line": 4098,
-   "end_line": 4113,
+   "start_line": 4106,
+   "end_line": 4121,
    "type": "FUNCTION",
-   "content_hash": "e2b474e46712ccdc"
+   "content_hash": "d0e63ad1053cd4ee"
   },
   "src/tab.c|src/tab.c::tab_serve_subreq": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_serve_subreq",
-   "start_line": 4114,
-   "end_line": 4141,
+   "start_line": 4122,
+   "end_line": 4149,
    "type": "FUNCTION",
-   "content_hash": "4a9701e0d6fff561"
+   "content_hash": "2d01d633b5c3a2d8"
   },
   "src/tab.c|src/tab.c::tab_net_fn": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_net_fn",
-   "start_line": 4142,
-   "end_line": 4143,
+   "start_line": 4150,
+   "end_line": 4151,
    "type": "CLASS",
-   "content_hash": "ea328a22e5b944df"
+   "content_hash": "9fd212ee194301ff"
   },
   "src/tab.c|src/tab.c::tab_net_fn_free": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_net_fn_free",
-   "start_line": 4144,
-   "end_line": 4150,
+   "start_line": 4152,
+   "end_line": 4158,
    "type": "FUNCTION",
-   "content_hash": "2f7653abc47ff824"
+   "content_hash": "b557945d772b48f9"
   },
   "src/tab.c|src/tab.c::tab_batch_fill": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_batch_fill",
-   "start_line": 4151,
-   "end_line": 4158,
+   "start_line": 4159,
+   "end_line": 4166,
    "type": "FUNCTION",
-   "content_hash": "b0f0bb0b3113c15a"
+   "content_hash": "7b9043dc8757e39f"
   },
   "src/tab.c|src/tab.c::tab_batch_run_stable": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_batch_run_stable",
-   "start_line": 4159,
-   "end_line": 4166,
+   "start_line": 4167,
+   "end_line": 4174,
    "type": "FUNCTION",
-   "content_hash": "620c2ea21bb74b6a"
+   "content_hash": "cd30e9656abce580"
   },
   "src/tab.c|src/tab.c::tab_batch_run": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_batch_run",
-   "start_line": 4167,
-   "end_line": 4176,
+   "start_line": 4175,
+   "end_line": 4184,
    "type": "FUNCTION",
-   "content_hash": "d99d026bbde3e855"
+   "content_hash": "9438d3dca248c109"
   },
   "src/tab.c|src/tab.c::tab_batch": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_batch",
-   "start_line": 4177,
-   "end_line": 4199,
+   "start_line": 4185,
+   "end_line": 4207,
    "type": "FUNCTION",
-   "content_hash": "5b74251f4ad4cb88"
+   "content_hash": "82359e9acd33d3cc"
   },
   "src/tab.c|src/tab.c::tab_submit_async": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_submit_async",
-   "start_line": 4200,
-   "end_line": 4223,
+   "start_line": 4208,
+   "end_line": 4231,
    "type": "FUNCTION",
-   "content_hash": "3265034ecaa6d2d6"
+   "content_hash": "180dc4d0d178bdc7"
   },
   "src/tab.c|src/tab.c::tab_serve_netwait": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_serve_netwait",
-   "start_line": 4224,
-   "end_line": 4254,
+   "start_line": 4232,
+   "end_line": 4262,
    "type": "FUNCTION",
-   "content_hash": "20eaa3988f26260e"
+   "content_hash": "34bedacdccd50241"
   },
   "src/tab.c|src/tab.c::tab_serve_tag": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_serve_tag",
-   "start_line": 4255,
-   "end_line": 4262,
+   "start_line": 4263,
+   "end_line": 4270,
    "type": "FUNCTION",
-   "content_hash": "3b90ab79df9e0e8d"
+   "content_hash": "e7102f230a227ac0"
   },
   "src/tab.c|src/tab.c::tab_batch_discard": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_batch_discard",
-   "start_line": 4263,
-   "end_line": 4270,
+   "start_line": 4271,
+   "end_line": 4278,
    "type": "FUNCTION",
-   "content_hash": "9d5e531c215f7a6f"
+   "content_hash": "4abdc9252301afe1"
   },
   "src/tab.c|src/tab.c::hist_ops_free": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::hist_ops_free",
-   "start_line": 4271,
-   "end_line": 4335,
+   "start_line": 4279,
+   "end_line": 4343,
    "type": "FUNCTION",
-   "content_hash": "a0dbf418b18afca4"
+   "content_hash": "bd8768e51a65b393"
   },
   "src/tab.c|src/tab.c::is_activation_event": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::is_activation_event",
-   "start_line": 4336,
-   "end_line": 4344,
+   "start_line": 4344,
+   "end_line": 4352,
    "type": "FUNCTION",
-   "content_hash": "b5eaaa0bdc22501a"
+   "content_hash": "7a40d9548b3452c1"
   },
   "src/tab.c|src/tab.c::open_urls_free": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::open_urls_free",
-   "start_line": 4345,
-   "end_line": 4355,
+   "start_line": 4353,
+   "end_line": 4363,
    "type": "FUNCTION",
-   "content_hash": "d45312fe3db950d9"
+   "content_hash": "d5a55321c4c7b0b1"
   },
   "src/tab.c|src/tab.c::read_opens": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::read_opens",
-   "start_line": 4356,
-   "end_line": 4386,
+   "start_line": 4364,
+   "end_line": 4394,
    "type": "FUNCTION",
-   "content_hash": "a53db7b7938fa6f3"
+   "content_hash": "6408409770f984dc"
   },
   "src/tab.c|src/tab.c::ws_ops_free": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::ws_ops_free",
-   "start_line": 4387,
-   "end_line": 4395,
+   "start_line": 4395,
+   "end_line": 4403,
    "type": "FUNCTION",
-   "content_hash": "6e964df497893b77"
+   "content_hash": "490bb9339c387547"
   },
   "src/tab.c|src/tab.c::read_ws": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::read_ws",
-   "start_line": 4396,
-   "end_line": 4462,
+   "start_line": 4404,
+   "end_line": 4470,
    "type": "FUNCTION",
-   "content_hash": "5da09cc76a88741a"
+   "content_hash": "0dbfc15d2ff134d5"
   },
   "src/tab.c|src/tab.c::read_scroll": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::read_scroll",
-   "start_line": 4463,
-   "end_line": 4488,
+   "start_line": 4471,
+   "end_line": 4496,
    "type": "FUNCTION",
-   "content_hash": "9c966e421f95b3c6"
+   "content_hash": "6501c16551edfe18"
   },
   "src/tab.c|src/tab.c::gate_js_nav": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::gate_js_nav",
-   "start_line": 4489,
-   "end_line": 4510,
+   "start_line": 4497,
+   "end_line": 4518,
    "type": "FUNCTION",
-   "content_hash": "062c4d265d32f4af"
+   "content_hash": "2a9fdd92547e82ba"
   },
   "src/tab.c|src/tab.c::tab_load": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_load",
-   "start_line": 4511,
-   "end_line": 4514,
+   "start_line": 4519,
+   "end_line": 4522,
    "type": "FUNCTION",
-   "content_hash": "593bb3ee6dacb0aa"
+   "content_hash": "cf0a023ff6112182"
   },
   "src/tab.c|src/tab.c::tab_load_ex": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_load_ex",
-   "start_line": 4515,
-   "end_line": 4518,
+   "start_line": 4523,
+   "end_line": 4526,
    "type": "FUNCTION",
-   "content_hash": "4007f35cbb9d161b"
+   "content_hash": "a3441e887cec6638"
   },
   "src/tab.c|src/tab.c::tab_load_full": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_load_full",
-   "start_line": 4519,
-   "end_line": 4733,
+   "start_line": 4527,
+   "end_line": 4741,
    "type": "FUNCTION",
-   "content_hash": "3fce585d686e653c"
+   "content_hash": "c28df52117eedad4"
   },
   "src/tab.c|src/tab.c::tab_click": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_click",
-   "start_line": 4734,
-   "end_line": 4741,
+   "start_line": 4742,
+   "end_line": 4749,
    "type": "FUNCTION",
-   "content_hash": "497f1cae2f7a9a6b"
+   "content_hash": "0b13f361323f01ec"
   },
   "src/tab.c|src/tab.c::tab_tick": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_tick",
-   "start_line": 4742,
-   "end_line": 4751,
+   "start_line": 4750,
+   "end_line": 4759,
    "type": "FUNCTION",
-   "content_hash": "8cbf85dadeb0cc50"
+   "content_hash": "617b7164f22e6ccd"
   },
   "src/tab.c|src/tab.c::tab_submit": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_submit",
-   "start_line": 4752,
-   "end_line": 4859,
+   "start_line": 4760,
+   "end_line": 4867,
    "type": "FUNCTION",
-   "content_hash": "2365d7333e55b43e"
+   "content_hash": "1c0b9ec15e360acc"
   },
   "src/tab.c|src/tab.c::tab_read_view": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_read_view",
-   "start_line": 4860,
-   "end_line": 4865,
+   "start_line": 4868,
+   "end_line": 4873,
    "type": "FUNCTION",
-   "content_hash": "8051fe7b5c994281"
+   "content_hash": "dd4b54b99b505944"
   },
   "src/tab.c|src/tab.c::frames": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::frames",
-   "start_line": 4866,
-   "end_line": 4868,
+   "start_line": 4874,
+   "end_line": 4876,
    "type": "FUNCTION",
-   "content_hash": "1db074712c34a462"
+   "content_hash": "7d85bb52bb917fb9"
   },
   "src/tab.c|src/tab.c::tab_await_result": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_await_result",
-   "start_line": 4869,
-   "end_line": 4876,
+   "start_line": 4877,
+   "end_line": 4884,
    "type": "FUNCTION",
-   "content_hash": "05069ee8461a184a"
+   "content_hash": "b437a11cdea9c085"
   },
   "src/tab.c|src/tab.c::tab_await_result_inner": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_await_result_inner",
-   "start_line": 4877,
-   "end_line": 4885,
+   "start_line": 4885,
+   "end_line": 4893,
    "type": "FUNCTION",
-   "content_hash": "8a16e05eba543be5"
+   "content_hash": "a27d965c26c51b51"
   },
   "src/tab.c|src/tab.c::tab_read_view_ex": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_read_view_ex",
-   "start_line": 4886,
-   "end_line": 5001,
+   "start_line": 4894,
+   "end_line": 5009,
    "type": "FUNCTION",
-   "content_hash": "bd675e808a93026f"
+   "content_hash": "5c627d45a70e646d"
   },
   "src/tab.c|src/tab.c::tab_eval": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_eval",
-   "start_line": 5002,
-   "end_line": 5042,
+   "start_line": 5010,
+   "end_line": 5050,
    "type": "FUNCTION",
-   "content_hash": "5a83515297bb1538"
+   "content_hash": "868423e715f29ca1"
   },
   "src/tab.c|src/tab.c::tab_decode_image_op": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_decode_image_op",
-   "start_line": 5043,
-   "end_line": 5089,
+   "start_line": 5051,
+   "end_line": 5097,
    "type": "FUNCTION",
-   "content_hash": "e82aa503c0181802"
+   "content_hash": "ad2f9624eacf35c7"
   },
   "src/tab.c|src/tab.c::tab_decode_image": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_decode_image",
-   "start_line": 5090,
-   "end_line": 5096,
+   "start_line": 5098,
+   "end_line": 5104,
    "type": "FUNCTION",
-   "content_hash": "6366564954e54cc2"
+   "content_hash": "2c3da54ee09962b5"
   },
   "src/tab.c|src/tab.c::tab_decode_image_data_url": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_decode_image_data_url",
-   "start_line": 5097,
-   "end_line": 5110,
+   "start_line": 5105,
+   "end_line": 5118,
    "type": "FUNCTION",
-   "content_hash": "25f0f578eeda8c12"
+   "content_hash": "8d2dd3c37e18c9d5"
   },
   "src/tab.c|src/tab.c::tab_alive": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_alive",
-   "start_line": 5111,
-   "end_line": 5116,
+   "start_line": 5119,
+   "end_line": 5124,
    "type": "FUNCTION",
-   "content_hash": "2c8f789677cb24b6"
+   "content_hash": "58fd45968774c2c7"
   },
   "src/tab.c|src/tab.c::tab_child_pid": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_child_pid",
-   "start_line": 5117,
-   "end_line": 5120,
+   "start_line": 5125,
+   "end_line": 5128,
    "type": "FUNCTION",
-   "content_hash": "494f4214a22af8be"
+   "content_hash": "09abf5027f13be2e"
   },
   "src/tab.c|src/tab.c::tab_close": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_close",
-   "start_line": 5121,
-   "end_line": 5138,
+   "start_line": 5129,
+   "end_line": 5146,
    "type": "FUNCTION",
-   "content_hash": "f6c09c261f7da614"
+   "content_hash": "53d694ae393fa322"
   },
   "src/tab.c|src/tab.c::tab_page_free": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_page_free",
-   "start_line": 5139,
-   "end_line": 5174,
+   "start_line": 5147,
+   "end_line": 5182,
    "type": "FUNCTION",
-   "content_hash": "9e12e73741d0bdf2"
+   "content_hash": "0377569465cf9e91"
   },
   "src/tab.c|src/tab.c::tab_eval_result_free": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_eval_result_free",
-   "start_line": 5175,
-   "end_line": 5183,
+   "start_line": 5183,
+   "end_line": 5191,
    "type": "FUNCTION",
-   "content_hash": "96c3d5fd4101ad63"
+   "content_hash": "225c6f5a8b0b2e51"
   },
   "src/tab.c|src/tab.c::tab_image_free": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_image_free",
-   "start_line": 5184,
-   "end_line": 5195,
+   "start_line": 5192,
+   "end_line": 5203,
    "type": "FUNCTION",
-   "content_hash": "2f60ce813cfeb273"
+   "content_hash": "ac39dfb9875bf70d"
   },
   "src/tab.c|src/tab.c::tab_geometry_send": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_geometry_send",
-   "start_line": 5196,
-   "end_line": 5213,
+   "start_line": 5204,
+   "end_line": 5221,
    "type": "FUNCTION",
-   "content_hash": "71e8377c97341689"
+   "content_hash": "b7a1ef1357b1ac1b"
   },
   "src/tab.c|src/tab.c::geometry_encode": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::geometry_encode",
-   "start_line": 5214,
-   "end_line": 5223,
+   "start_line": 5222,
+   "end_line": 5231,
    "type": "FUNCTION",
-   "content_hash": "27dbc549618907e3"
+   "content_hash": "09b63630fe5e32c3"
   },
   "src/tab.c|src/tab.c::tab_set_geometry": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_geometry",
-   "start_line": 5224,
-   "end_line": 5237,
+   "start_line": 5232,
+   "end_line": 5245,
    "type": "FUNCTION",
-   "content_hash": "c310a4dbc288a264"
+   "content_hash": "c813ad76a074c3ba"
   },
   "src/tab.c|src/tab.c::job_discard": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::job_discard",
-   "start_line": 5238,
-   "end_line": 5250,
+   "start_line": 5246,
+   "end_line": 5258,
    "type": "FUNCTION",
-   "content_hash": "74bff6cbc6c7a2ed"
+   "content_hash": "865f6d77195ad454"
   },
   "src/tab.c|src/tab.c::tab_async_sync": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_async_sync",
-   "start_line": 5251,
-   "end_line": 5260,
+   "start_line": 5259,
+   "end_line": 5268,
    "type": "FUNCTION",
-   "content_hash": "56589bf024d2867a"
+   "content_hash": "318ff628dccbd560"
   },
   "src/tab.c|src/tab.c::job_main": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::job_main",
-   "start_line": 5261,
-   "end_line": 5276,
+   "start_line": 5269,
+   "end_line": 5284,
    "type": "FUNCTION",
-   "content_hash": "08c8becd887d938c"
+   "content_hash": "63766b41bdf0debb"
   },
   "src/tab.c|src/tab.c::tab_async_fd": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_async_fd",
-   "start_line": 5277,
-   "end_line": 5285,
+   "start_line": 5285,
+   "end_line": 5293,
    "type": "FUNCTION",
-   "content_hash": "a601043a9300dd87"
+   "content_hash": "5bc2d0ea37e216d6"
   },
   "src/tab.c|src/tab.c::tab_async_busy": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_async_busy",
-   "start_line": 5286,
-   "end_line": 5289,
+   "start_line": 5294,
+   "end_line": 5297,
    "type": "FUNCTION",
-   "content_hash": "de5528715a6c0de2"
+   "content_hash": "109c5cffb7d1dd1f"
   },
   "src/tab.c|src/tab.c::job_start": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::job_start",
-   "start_line": 5290,
-   "end_line": 5302,
+   "start_line": 5298,
+   "end_line": 5310,
    "type": "FUNCTION",
-   "content_hash": "acd6b4e8cf3908fa"
+   "content_hash": "e0506b56e428049a"
   },
   "src/tab.c|src/tab.c::tab_tick_async": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_tick_async",
-   "start_line": 5303,
-   "end_line": 5312,
+   "start_line": 5311,
+   "end_line": 5320,
    "type": "FUNCTION",
-   "content_hash": "0862734974ab1e85"
+   "content_hash": "3bf243a52588bc8e"
   },
   "src/tab.c|src/tab.c::tab_geometry_async": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_geometry_async",
-   "start_line": 5313,
-   "end_line": 5327,
+   "start_line": 5321,
+   "end_line": 5335,
    "type": "FUNCTION",
-   "content_hash": "a2979af4652a469e"
+   "content_hash": "60dc2148b2fd0416"
   },
   "src/tab.c|src/tab.c::tab_async_finish": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_async_finish",
-   "start_line": 5328,
-   "end_line": 5349,
+   "start_line": 5336,
+   "end_line": 5357,
    "type": "FUNCTION",
-   "content_hash": "9f233d03f99ca732"
+   "content_hash": "74f044007fe1d8cf"
   },
   "src/tab.c|src/tab.c::tab_popstate": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_popstate",
-   "start_line": 5350,
-   "end_line": 5356,
+   "start_line": 5358,
+   "end_line": 5364,
    "type": "FUNCTION",
-   "content_hash": "3789d60b3e98413c"
+   "content_hash": "e680cf6d046fa7b7"
   },
   "src/tab.c|src/tab.c::tab_ws_event": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_ws_event",
-   "start_line": 5357,
-   "end_line": 5376,
+   "start_line": 5365,
+   "end_line": 5384,
    "type": "FUNCTION",
-   "content_hash": "ebe8f0e1b7ddae48"
+   "content_hash": "b894edf0e4cc223c"
   },
   "src/tab.c|src/tab.c::tab_set_storage": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_set_storage",
-   "start_line": 5377,
-   "end_line": 5389,
+   "start_line": 5385,
+   "end_line": 5397,
    "type": "FUNCTION",
-   "content_hash": "aacb538cf55694fa"
+   "content_hash": "2bf6ee87e4e97b10"
   },
   "src/tab.c|src/tab.c::tab_anchor_free": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_anchor_free",
-   "start_line": 5390,
-   "end_line": 5395,
+   "start_line": 5398,
+   "end_line": 5403,
    "type": "FUNCTION",
-   "content_hash": "07e50a2bfd3fb6ec"
+   "content_hash": "c86797170e0c4b94"
   },
   "src/tab.c|src/tab.c::tab_anchor_query": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_anchor_query",
-   "start_line": 5396,
-   "end_line": 5400,
+   "start_line": 5404,
+   "end_line": 5408,
    "type": "FUNCTION",
-   "content_hash": "333271bdeaece6af"
+   "content_hash": "df00eaac7e9cedb8"
   },
   "src/tab.c|src/tab.c::tab_anchor_query_ex": {
    "file_path": "src/tab.c",
    "qualified_name": "src/tab.c::tab_anchor_query_ex",
-   "start_line": 5401,
-   "end_line": 5460,
+   "start_line": 5409,
+   "end_line": 5468,
    "type": "FUNCTION",
-   "content_hash": "2883df05081b8e85"
+   "content_hash": "4e2114570e66948f"
   },
   "src/table_layout.c|src/table_layout.c::tl_spread": {
    "file_path": "src/table_layout.c",
@@ -55773,89 +55789,105 @@
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::test_cap_and_null",
    "start_line": 121,
-   "end_line": 132,
+   "end_line": 139,
    "type": "FUNCTION",
    "content_hash": "4b06250c716c9ff0"
+  },
+  "tests/test_css_import.c|tests/test_css_import.c::test_link_media_multiline": {
+   "file_path": "tests/test_css_import.c",
+   "qualified_name": "tests/test_css_import.c::test_link_media_multiline",
+   "start_line": 140,
+   "end_line": 148,
+   "type": "FUNCTION",
+   "content_hash": "2c8682b90b212789"
+  },
+  "tests/test_css_import.c|tests/test_css_import.c::test_repair_braces": {
+   "file_path": "tests/test_css_import.c",
+   "qualified_name": "tests/test_css_import.c::test_repair_braces",
+   "start_line": 149,
+   "end_line": 165,
+   "type": "FUNCTION",
+   "content_hash": "320515b3ec3511fa"
   },
   "tests/test_css_import.c|tests/test_css_import.c::test_balanced": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::test_balanced",
-   "start_line": 133,
-   "end_line": 146,
+   "start_line": 166,
+   "end_line": 179,
    "type": "FUNCTION",
-   "content_hash": "5a2fbf036b8820d4"
+   "content_hash": "ea54cac9fed8d2be"
   },
   "tests/test_css_import.c|tests/test_css_import.c::rb_out": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::rb_out",
-   "start_line": 147,
-   "end_line": 147,
+   "start_line": 180,
+   "end_line": 180,
    "type": "CLASS",
-   "content_hash": "73b89ffea8121966"
+   "content_hash": "04f5e3cc898577e2"
   },
   "tests/test_css_import.c|tests/test_css_import.c::rb_emit": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::rb_emit",
-   "start_line": 148,
-   "end_line": 157,
+   "start_line": 181,
+   "end_line": 190,
    "type": "FUNCTION",
-   "content_hash": "5b65f8e4e6238e33"
+   "content_hash": "04d2f8dfba5de3e7"
   },
   "tests/test_css_import.c|tests/test_css_import.c::rb_resolve": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::rb_resolve",
-   "start_line": 158,
-   "end_line": 174,
+   "start_line": 191,
+   "end_line": 207,
    "type": "FUNCTION",
-   "content_hash": "439bb1f1b56749cd"
+   "content_hash": "510308a35aacb603"
   },
   "tests/test_css_import.c|tests/test_css_import.c::rebase": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::rebase",
-   "start_line": 175,
-   "end_line": 185,
+   "start_line": 208,
+   "end_line": 218,
    "type": "FUNCTION",
-   "content_hash": "4b96a7797b64e7b8"
+   "content_hash": "6b48b142c88af298"
   },
   "tests/test_css_import.c|tests/test_css_import.c::test_link_media": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::test_link_media",
-   "start_line": 186,
-   "end_line": 212,
+   "start_line": 219,
+   "end_line": 245,
    "type": "FUNCTION",
-   "content_hash": "de0f6bb2bbf841b6"
+   "content_hash": "5a157ab2cb8ee19c"
   },
   "tests/test_css_import.c|tests/test_css_import.c::test_rebase_relative": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::test_rebase_relative",
-   "start_line": 213,
-   "end_line": 222,
+   "start_line": 246,
+   "end_line": 255,
    "type": "FUNCTION",
-   "content_hash": "20091eaea3ed380f"
+   "content_hash": "b6f0db5e6355ca77"
   },
   "tests/test_css_import.c|tests/test_css_import.c::test_rebase_left_alone": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::test_rebase_left_alone",
-   "start_line": 223,
-   "end_line": 234,
+   "start_line": 256,
+   "end_line": 267,
    "type": "FUNCTION",
-   "content_hash": "1d8efd67b26ccd89"
+   "content_hash": "b7bb7ee1ca87baf4"
   },
   "tests/test_css_import.c|tests/test_css_import.c::test_rebase_args": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::test_rebase_args",
-   "start_line": 235,
-   "end_line": 243,
+   "start_line": 268,
+   "end_line": 276,
    "type": "FUNCTION",
-   "content_hash": "7e902933edbb413b"
+   "content_hash": "74c0111565b8fc2a"
   },
   "tests/test_css_import.c|tests/test_css_import.c::main": {
    "file_path": "tests/test_css_import.c",
    "qualified_name": "tests/test_css_import.c::main",
-   "start_line": 244,
-   "end_line": 262,
+   "start_line": 277,
+   "end_line": 297,
    "type": "FUNCTION",
-   "content_hash": "dbe39a6e9f3f9d90"
+   "content_hash": "6844614c78afc39c"
   },
   "tests/test_css_index.c|tests/test_css_index.c::parse_all": {
    "file_path": "tests/test_css_index.c",
@@ -82549,6 +82581,7 @@
       "include/css_import.h::CI_LM_SKIP",
       "include/css_import.h::ci_link_media",
       "include/css_import.h::ci_balanced",
+      "include/css_import.h::zero",
       "include/css_import.h::url"
      ]
     },
@@ -82865,6 +82898,7 @@
       "src/css_import.c::ci_wrap",
       "src/css_import.c::ci_link_media",
       "src/css_import.c::ci_balanced",
+      "src/css_import.c::ci_repair_braces",
       "src/css_import.c::is_ident_ch",
       "src/css_import.c::has_scheme",
       "src/css_import.c::url_arg",
@@ -83666,6 +83700,8 @@
       "tests/test_css_import.c::test_malformed_fail_closed",
       "tests/test_css_import.c::test_oversize",
       "tests/test_css_import.c::test_cap_and_null",
+      "tests/test_css_import.c::test_link_media_multiline",
+      "tests/test_css_import.c::test_repair_braces",
       "tests/test_css_import.c::test_balanced",
       "tests/test_css_import.c::rb_out",
       "tests/test_css_import.c::rb_emit",
@@ -84536,7 +84572,7 @@
        "qualified_name": "fuzz/fuzz_css_import.c::LLVMFuzzerTestOneInput",
        "reference_file": "fuzz/fuzz_css_import.c",
        "reference_start_line": 50,
-       "reference_end_line": 68
+       "reference_end_line": 92
       },
       {
        "qualified_name": "fuzz/fuzz_dom.c::ensure_built",
@@ -84721,6 +84757,7 @@
         "include/css_import.h::CI_LM_SKIP",
         "include/css_import.h::ci_link_media",
         "include/css_import.h::ci_balanced",
+        "include/css_import.h::zero",
         "include/css_import.h::url"
        ]
       },
@@ -85011,7 +85048,7 @@
      "components": [],
      "components_relations": [],
      "layer": "utility",
-     "symbol_count": 241,
+     "symbol_count": 242,
      "top_symbols": [
       {
        "n": "FREEDOM_HTML_PARSE_H",
@@ -85026,7 +85063,7 @@
        "k": "type_alias"
       }
      ],
-     "top_symbols_more": 232
+     "top_symbols_more": 233
     },
     {
      "name": "src",
@@ -85115,6 +85152,7 @@
         "src/css_import.c::ci_wrap",
         "src/css_import.c::ci_link_media",
         "src/css_import.c::ci_balanced",
+        "src/css_import.c::ci_repair_braces",
         "src/css_import.c::is_ident_ch",
         "src/css_import.c::has_scheme",
         "src/css_import.c::url_arg",
@@ -85887,7 +85925,7 @@
      "components": [],
      "components_relations": [],
      "layer": "utility",
-     "symbol_count": 673,
+     "symbol_count": 674,
      "top_symbols": [
       {
        "n": "FREEDOM_JS_NATIVE_INTERNAL_H",
@@ -85902,7 +85940,7 @@
        "k": "function"
       }
      ],
-     "top_symbols_more": 651
+     "top_symbols_more": 652
     },
     {
      "name": "tests",
@@ -85994,6 +86032,8 @@
         "tests/test_css_import.c::test_malformed_fail_closed",
         "tests/test_css_import.c::test_oversize",
         "tests/test_css_import.c::test_cap_and_null",
+        "tests/test_css_import.c::test_link_media_multiline",
+        "tests/test_css_import.c::test_repair_braces",
         "tests/test_css_import.c::test_balanced",
         "tests/test_css_import.c::rb_out",
         "tests/test_css_import.c::rb_emit",
@@ -86822,7 +86862,7 @@
      "components": [],
      "components_relations": [],
      "layer": "testing",
-     "symbol_count": 787,
+     "symbol_count": 789,
      "top_symbols": [
       {
        "n": "fixture",
@@ -86837,7 +86877,7 @@
        "k": "function"
       }
      ],
-     "top_symbols_more": 698
+     "top_symbols_more": 700
     }
    ],
    "components_relations": [
@@ -86845,9 +86885,9 @@
      "relation": "calls into",
      "src_name": "fuzz",
      "dst_name": "include",
-     "evidence": "22 imports, 84 calls across the boundary",
+     "evidence": "22 imports, 86 calls across the boundary",
      "import_count": 22,
-     "call_count": 84,
+     "call_count": 86,
      "key_edges": [
       {
        "source": "fuzz/fuzz_anchor.c|fuzz/fuzz_anchor.c::LLVMFuzzerTestOneInput",
@@ -87054,10 +87094,32 @@
       },
       {
        "source": "fuzz/fuzz_css_import.c|fuzz/fuzz_css_import.c::LLVMFuzzerTestOneInput",
+       "target": "include/css_import.h|include/css_import.h::ci_balanced",
+       "call_sites": [
+        {
+         "line": 70,
+         "column": 25
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "fuzz/fuzz_css_import.c|fuzz/fuzz_css_import.c::LLVMFuzzerTestOneInput",
+       "target": "include/css_import.h|include/css_import.h::ci_balanced",
+       "call_sites": [
+        {
+         "line": 73,
+         "column": 23
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "fuzz/fuzz_css_import.c|fuzz/fuzz_css_import.c::LLVMFuzzerTestOneInput",
        "target": "include/css_import.h|include/css_import.h::ci_wrap",
        "call_sites": [
         {
-         "line": 60,
+         "line": 84,
          "column": 12
         }
        ],
@@ -87068,7 +87130,7 @@
        "target": "include/css_import.h|include/css_import.h::ci_balanced",
        "call_sites": [
         {
-         "line": 64,
+         "line": 88,
          "column": 13
         }
        ],
@@ -87469,28 +87531,6 @@
         }
        ],
        "description": ""
-      },
-      {
-       "source": "fuzz/fuzz_js_dom.c|fuzz/fuzz_js_dom.c::LLVMFuzzerTestOneInput",
-       "target": "include/js_trusted.h|include/js_trusted.h::jt_ws_event",
-       "call_sites": [
-        {
-         "line": 127,
-         "column": 18
-        }
-       ],
-       "description": ""
-      },
-      {
-       "source": "fuzz/fuzz_js_dom.c|fuzz/fuzz_js_dom.c::LLVMFuzzerTestOneInput",
-       "target": "include/js_trusted.h|include/js_trusted.h::jt_ws_event",
-       "call_sites": [
-        {
-         "line": 128,
-         "column": 18
-        }
-       ],
-       "description": ""
       }
      ]
     },
@@ -87498,9 +87538,9 @@
      "relation": "calls into",
      "src_name": "fuzz",
      "dst_name": "src",
-     "evidence": "0 imports, 40 calls across the boundary",
+     "evidence": "0 imports, 41 calls across the boundary",
      "import_count": 0,
-     "call_count": 40,
+     "call_count": 41,
      "key_edges": [
       {
        "source": "fuzz/fuzz_anchor.c|fuzz/fuzz_anchor.c::check_decode",
@@ -87580,12 +87620,12 @@
        "description": ""
       },
       {
-       "source": "fuzz/fuzz_dom.c|fuzz/fuzz_dom.c::ensure_built",
-       "target": "src/html_parse.c|src/html_parse.c::hp_parse",
+       "source": "fuzz/fuzz_css_import.c|fuzz/fuzz_css_import.c::LLVMFuzzerTestOneInput",
+       "target": "src/css_import.c|src/css_import.c::ci_repair_braces",
        "call_sites": [
         {
-         "line": 43,
-         "column": 8
+         "line": 63,
+         "column": 16
         }
        ],
        "description": ""
@@ -87668,6 +87708,17 @@
         {
          "line": 44,
          "column": 8
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "fuzz/fuzz_css_import.c|fuzz/fuzz_css_import.c::LLVMFuzzerTestOneInput",
+       "target": "src/css_import.c|src/css_import.c::ci_repair_braces",
+       "call_sites": [
+        {
+         "line": 63,
+         "column": 16
         }
        ],
        "description": ""
@@ -88041,9 +88092,9 @@
      "relation": "calls into",
      "src_name": "include",
      "dst_name": "src",
-     "evidence": "0 imports, 96 calls across the boundary",
+     "evidence": "0 imports, 97 calls across the boundary",
      "import_count": 0,
-     "call_count": 96,
+     "call_count": 97,
      "key_edges": [
       {
        "source": "include/anchor.h|include/anchor.h::fit",
@@ -88068,11 +88119,22 @@
        "description": ""
       },
       {
+       "source": "include/css_import.h|include/css_import.h::zero",
+       "target": "src/css_import.c|src/css_import.c::ci_repair_braces",
+       "call_sites": [
+        {
+         "line": 65,
+         "column": 4
+        }
+       ],
+       "description": ""
+      },
+      {
        "source": "include/css_import.h|include/css_import.h::url",
        "target": "src/css_import.c|src/css_import.c::ci_rebase_urls",
        "call_sites": [
         {
-         "line": 70,
+         "line": 78,
          "column": 4
         }
        ],
@@ -88121,17 +88183,6 @@
         }
        ],
        "description": ""
-      },
-      {
-       "source": "include/dom.h|include/dom.h::dom_get_by_class",
-       "target": "src/dom.c|src/dom.c::dom_query_selector",
-       "call_sites": [
-        {
-         "line": 91,
-         "column": 12
-        }
-       ],
-       "description": ""
       }
      ],
      "src_id": "2.2",
@@ -88161,11 +88212,22 @@
        "description": ""
       },
       {
+       "source": "include/css_import.h|include/css_import.h::zero",
+       "target": "src/css_import.c|src/css_import.c::ci_repair_braces",
+       "call_sites": [
+        {
+         "line": 65,
+         "column": 4
+        }
+       ],
+       "description": ""
+      },
+      {
        "source": "include/css_import.h|include/css_import.h::url",
        "target": "src/css_import.c|src/css_import.c::ci_rebase_urls",
        "call_sites": [
         {
-         "line": 70,
+         "line": 78,
          "column": 4
         }
        ],
@@ -88676,17 +88738,6 @@
         }
        ],
        "description": ""
-      },
-      {
-       "source": "include/js_dom.h|include/js_dom.h::preventDefault",
-       "target": "src/js_events.c|src/js_events.c::jd_fire_submit",
-       "call_sites": [
-        {
-         "line": 143,
-         "column": 4
-        }
-       ],
-       "description": ""
       }
      ]
     },
@@ -88714,7 +88765,7 @@
        "target": "include/css_import.h|include/css_import.h::url",
        "call_sites": [
         {
-         "line": 353,
+         "line": 384,
          "column": 73
         }
        ],
@@ -88807,7 +88858,7 @@
        "target": "include/css_import.h|include/css_import.h::url",
        "call_sites": [
         {
-         "line": 353,
+         "line": 384,
          "column": 73
         }
        ],
@@ -89384,9 +89435,9 @@
      "relation": "calls into",
      "src_name": "tests",
      "dst_name": "include",
-     "evidence": "40 imports, 680 calls across the boundary",
+     "evidence": "40 imports, 683 calls across the boundary",
      "import_count": 40,
-     "call_count": 680,
+     "call_count": 683,
      "key_edges": [
       {
        "source": "tests/test_anchor.c|tests/test_anchor.c::load",
@@ -90037,9 +90088,9 @@
      "relation": "calls into",
      "src_name": "tests",
      "dst_name": "src",
-     "evidence": "0 imports, 909 calls across the boundary",
+     "evidence": "0 imports, 913 calls across the boundary",
      "import_count": 0,
-     "call_count": 909,
+     "call_count": 913,
      "key_edges": [
       {
        "source": "tests/test_anchor.c|tests/test_anchor.c::load",
@@ -90498,11 +90549,55 @@
        "description": ""
       },
       {
+       "source": "tests/test_css_import.c|tests/test_css_import.c::test_repair_braces",
+       "target": "src/css_import.c|src/css_import.c::ci_repair_braces",
+       "call_sites": [
+        {
+         "line": 153,
+         "column": 21
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "tests/test_css_import.c|tests/test_css_import.c::test_repair_braces",
+       "target": "src/css_import.c|src/css_import.c::ci_repair_braces",
+       "call_sites": [
+        {
+         "line": 158,
+         "column": 21
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "tests/test_css_import.c|tests/test_css_import.c::test_repair_braces",
+       "target": "src/css_import.c|src/css_import.c::ci_repair_braces",
+       "call_sites": [
+        {
+         "line": 162,
+         "column": 21
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "tests/test_css_import.c|tests/test_css_import.c::test_repair_braces",
+       "target": "src/css_import.c|src/css_import.c::ci_repair_braces",
+       "call_sites": [
+        {
+         "line": 163,
+         "column": 21
+        }
+       ],
+       "description": ""
+      },
+      {
        "source": "tests/test_css_import.c|tests/test_css_import.c::rebase",
        "target": "src/css_import.c|src/css_import.c::ci_rebase_urls",
        "call_sites": [
         {
-         "line": 179,
+         "line": 212,
          "column": 13
         }
        ],
@@ -90513,7 +90608,7 @@
        "target": "src/css_import.c|src/css_import.c::ci_rebase_urls",
        "call_sites": [
         {
-         "line": 238,
+         "line": 271,
          "column": 21
         }
        ],
@@ -90524,7 +90619,7 @@
        "target": "src/css_import.c|src/css_import.c::ci_rebase_urls",
        "call_sites": [
         {
-         "line": 239,
+         "line": 272,
          "column": 21
         }
        ],
@@ -90535,7 +90630,7 @@
        "target": "src/css_import.c|src/css_import.c::ci_rebase_urls",
        "call_sites": [
         {
-         "line": 240,
+         "line": 273,
          "column": 21
         }
        ],
@@ -90546,7 +90641,7 @@
        "target": "src/css_import.c|src/css_import.c::ci_rebase_urls",
        "call_sites": [
         {
-         "line": 241,
+         "line": 274,
          "column": 21
         }
        ],
@@ -90639,56 +90734,12 @@
         }
        ],
        "description": ""
-      },
-      {
-       "source": "tests/test_dom.c|tests/test_dom.c::test_get_by_id",
-       "target": "src/dom.c|src/dom.c::dom_get_element_by_id",
-       "call_sites": [
-        {
-         "line": 100,
-         "column": 21
-        }
-       ],
-       "description": ""
-      },
-      {
-       "source": "tests/test_dom.c|tests/test_dom.c::test_get_by_id_absent",
-       "target": "src/dom.c|src/dom.c::dom_get_element_by_id",
-       "call_sites": [
-        {
-         "line": 106,
-         "column": 21
-        }
-       ],
-       "description": ""
-      },
-      {
-       "source": "tests/test_dom.c|tests/test_dom.c::test_get_by_id_absent",
-       "target": "src/dom.c|src/dom.c::dom_get_element_by_id",
-       "call_sites": [
-        {
-         "line": 107,
-         "column": 21
-        }
-       ],
-       "description": ""
-      },
-      {
-       "source": "tests/test_dom.c|tests/test_dom.c::test_by_tag",
-       "target": "src/dom.c|src/dom.c::dom_get_by_tag",
-       "call_sites": [
-        {
-         "line": 124,
-         "column": 21
-        }
-       ],
-       "description": ""
       }
      ]
     }
    ],
    "layer": "utility",
-   "symbol_count": 1722,
+   "symbol_count": 1726,
    "top_symbols": [
     {
      "n": "FREEDOM_HTML_PARSE_H",
@@ -90703,7 +90754,7 @@
      "k": "type_alias"
     }
    ],
-   "top_symbols_more": 1501,
+   "top_symbols_more": 1505,
    "hub": false
   },
   {
@@ -145079,7 +145130,7 @@
      "target": "gui/browser_ui.c|gui/browser_ui.c::resolve",
      "call_sites": [
       {
-       "line": 351,
+       "line": 382,
        "column": 39
       }
      ],
@@ -145172,7 +145223,7 @@
      "target": "gui/browser_ui.c|gui/browser_ui.c::resolve",
      "call_sites": [
       {
-       "line": 351,
+       "line": 382,
        "column": 39
       }
      ],
@@ -145688,7 +145739,7 @@
      "target": "src/image_decode.c|src/image_decode.c::img_decode",
      "call_sites": [
       {
-       "line": 2694,
+       "line": 2702,
        "column": 14
       }
      ],
@@ -145699,7 +145750,7 @@
      "target": "include/svg_raster.h|include/svg_raster.h::sr_sniff",
      "call_sites": [
       {
-       "line": 2697,
+       "line": 2705,
        "column": 15
       }
      ],
@@ -145710,7 +145761,7 @@
      "target": "src/svg_raster.c|src/svg_raster.c::sr_rasterize",
      "call_sites": [
       {
-       "line": 2698,
+       "line": 2706,
        "column": 14
       }
      ],
@@ -145721,7 +145772,7 @@
      "target": "include/image_decode.h|include/image_decode.h::img_pixels_free",
      "call_sites": [
       {
-       "line": 2711,
+       "line": 2719,
        "column": 4
       }
      ],
@@ -145737,7 +145788,7 @@
      "target": "src/image_decode.c|src/image_decode.c::img_decode",
      "call_sites": [
       {
-       "line": 2694,
+       "line": 2702,
        "column": 14
       }
      ],
@@ -145748,7 +145799,7 @@
      "target": "include/svg_raster.h|include/svg_raster.h::sr_sniff",
      "call_sites": [
       {
-       "line": 2697,
+       "line": 2705,
        "column": 15
       }
      ],
@@ -145759,7 +145810,7 @@
      "target": "src/svg_raster.c|src/svg_raster.c::sr_rasterize",
      "call_sites": [
       {
-       "line": 2698,
+       "line": 2706,
        "column": 14
       }
      ],
@@ -145770,7 +145821,7 @@
      "target": "include/image_decode.h|include/image_decode.h::img_pixels_free",
      "call_sites": [
       {
-       "line": 2711,
+       "line": 2719,
        "column": 4
       }
      ],
@@ -145994,7 +146045,7 @@
      "target": "src/import_map.c|src/import_map.c::im_parse",
      "call_sites": [
       {
-       "line": 1926,
+       "line": 1934,
        "column": 27
       }
      ],
@@ -146826,7 +146877,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_reset",
      "call_sites": [
       {
-       "line": 3917,
+       "line": 3925,
        "column": 30
       }
      ],
@@ -146837,7 +146888,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_free",
      "call_sites": [
       {
-       "line": 3918,
+       "line": 3926,
        "column": 8
       }
      ],
@@ -146848,7 +146899,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_new_owned",
      "call_sites": [
       {
-       "line": 4185,
+       "line": 4193,
        "column": 19
       }
      ],
@@ -146859,7 +146910,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_new",
      "call_sites": [
       {
-       "line": 4190,
+       "line": 4198,
        "column": 19
       }
      ],
@@ -146870,7 +146921,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_submit",
      "call_sites": [
       {
-       "line": 4214,
+       "line": 4222,
        "column": 13
       }
      ],
@@ -146881,7 +146932,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_wait_all",
      "call_sites": [
       {
-       "line": 4233,
+       "line": 4241,
        "column": 26
       }
      ],
@@ -146892,7 +146943,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_wait_ready",
      "call_sites": [
       {
-       "line": 4234,
+       "line": 4242,
        "column": 15
       }
      ],
@@ -146903,7 +146954,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_result",
      "call_sites": [
       {
-       "line": 4243,
+       "line": 4251,
        "column": 27
       }
      ],
@@ -146919,7 +146970,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_reset",
      "call_sites": [
       {
-       "line": 3917,
+       "line": 3925,
        "column": 30
       }
      ],
@@ -146930,7 +146981,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_free",
      "call_sites": [
       {
-       "line": 3918,
+       "line": 3926,
        "column": 8
       }
      ],
@@ -146941,7 +146992,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_new_owned",
      "call_sites": [
       {
-       "line": 4185,
+       "line": 4193,
        "column": 19
       }
      ],
@@ -146952,7 +147003,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_new",
      "call_sites": [
       {
-       "line": 4190,
+       "line": 4198,
        "column": 19
       }
      ],
@@ -146963,7 +147014,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_submit",
      "call_sites": [
       {
-       "line": 4214,
+       "line": 4222,
        "column": 13
       }
      ],
@@ -146974,7 +147025,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_wait_all",
      "call_sites": [
       {
-       "line": 4233,
+       "line": 4241,
        "column": 26
       }
      ],
@@ -146985,7 +147036,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_wait_ready",
      "call_sites": [
       {
-       "line": 4234,
+       "line": 4242,
        "column": 15
       }
      ],
@@ -146996,7 +147047,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_result",
      "call_sites": [
       {
-       "line": 4243,
+       "line": 4251,
        "column": 27
       }
      ],
@@ -147007,7 +147058,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_remove",
      "call_sites": [
       {
-       "line": 4249,
+       "line": 4257,
        "column": 4
       }
      ],
@@ -147018,7 +147069,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_abandon",
      "call_sites": [
       {
-       "line": 4265,
+       "line": 4273,
        "column": 29
       }
      ],
@@ -147029,7 +147080,7 @@
      "target": "include/subreq_batch.h|include/subreq_batch.h::sqb_reset",
      "call_sites": [
       {
-       "line": 4266,
+       "line": 4274,
        "column": 13
       }
      ],
@@ -148115,7 +148166,7 @@
      "target": "src/page_view.c|src/page_view.c::pv_build_cq",
      "call_sites": [
       {
-       "line": 1797,
+       "line": 1805,
        "column": 8
       }
      ],
@@ -148126,7 +148177,7 @@
      "target": "src/page_view.c|src/page_view.c::pv_build_live",
      "call_sites": [
       {
-       "line": 2189,
+       "line": 2197,
        "column": 15
       }
      ],
@@ -148137,7 +148188,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 2203,
+       "line": 2211,
        "column": 16
       }
      ],
@@ -148148,7 +148199,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_count",
      "call_sites": [
       {
-       "line": 2225,
+       "line": 2233,
        "column": 11
       }
      ],
@@ -148159,7 +148210,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_count",
      "call_sites": [
       {
-       "line": 2225,
+       "line": 2233,
        "column": 42
       }
      ],
@@ -148170,7 +148221,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 2263,
+       "line": 2271,
        "column": 4
       }
      ],
@@ -148181,7 +148232,7 @@
      "target": "src/page_view.c|src/page_view.c::pv_build_live",
      "call_sites": [
       {
-       "line": 2352,
+       "line": 2360,
        "column": 15
       }
      ],
@@ -148192,7 +148243,7 @@
      "target": "src/page_view.c|src/page_view.c::pv_build_live",
      "call_sites": [
       {
-       "line": 2385,
+       "line": 2393,
        "column": 19
       }
      ],
@@ -148203,7 +148254,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_count",
      "call_sites": [
       {
-       "line": 2412,
+       "line": 2420,
        "column": 11
       }
      ],
@@ -148214,7 +148265,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_count",
      "call_sites": [
       {
-       "line": 2412,
+       "line": 2420,
        "column": 42
       }
      ],
@@ -148225,7 +148276,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 2446,
+       "line": 2454,
        "column": 4
       }
      ],
@@ -148236,7 +148287,7 @@
      "target": "include/sheet_cache.h|include/sheet_cache.h::shc_free",
      "call_sites": [
       {
-       "line": 3000,
+       "line": 3008,
        "column": 4
       }
      ],
@@ -148247,7 +148298,7 @@
      "target": "src/page_view.c|src/page_view.c::URL",
      "call_sites": [
       {
-       "line": 3084,
+       "line": 3092,
        "column": 50
       }
      ],
@@ -148258,7 +148309,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_new",
      "call_sites": [
       {
-       "line": 3153,
+       "line": 3161,
        "column": 17
       }
      ],
@@ -148269,7 +148320,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 3158,
+       "line": 3166,
        "column": 53
       }
      ],
@@ -148280,7 +148331,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 3163,
+       "line": 3171,
        "column": 47
       }
      ],
@@ -148291,7 +148342,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 3164,
+       "line": 3172,
        "column": 59
       }
      ],
@@ -148302,7 +148353,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 3165,
+       "line": 3173,
        "column": 70
       }
      ],
@@ -148313,7 +148364,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 3166,
+       "line": 3174,
        "column": 84
       }
      ],
@@ -148324,7 +148375,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 3176,
+       "line": 3184,
        "column": 61
       }
      ],
@@ -148335,7 +148386,7 @@
      "target": "include/page_view.h|include/page_view.h::pv_free",
      "call_sites": [
       {
-       "line": 3199,
+       "line": 3207,
        "column": 61
       }
      ],
@@ -148378,28 +148429,6 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3800,
-       "column": 8
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/tab.c|src/tab.c::spawn_worker",
-     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
-     "call_sites": [
-      {
-       "line": 3800,
-       "column": 23
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/tab.c|src/tab.c::spawn_worker",
-     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
-     "call_sites": [
-      {
        "line": 3808,
        "column": 8
       }
@@ -148422,7 +148451,29 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3808,
+       "line": 3816,
+       "column": 8
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/tab.c|src/tab.c::spawn_worker",
+     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
+     "call_sites": [
+      {
+       "line": 3816,
+       "column": 23
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/tab.c|src/tab.c::spawn_worker",
+     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
+     "call_sites": [
+      {
+       "line": 3816,
        "column": 38
       }
      ],
@@ -148433,7 +148484,7 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3808,
+       "line": 3816,
        "column": 54
       }
      ],
@@ -148471,28 +148522,6 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3800,
-       "column": 8
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/tab.c|src/tab.c::spawn_worker",
-     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
-     "call_sites": [
-      {
-       "line": 3800,
-       "column": 23
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/tab.c|src/tab.c::spawn_worker",
-     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
-     "call_sites": [
-      {
        "line": 3808,
        "column": 8
       }
@@ -148515,7 +148544,29 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3808,
+       "line": 3816,
+       "column": 8
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/tab.c|src/tab.c::spawn_worker",
+     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
+     "call_sites": [
+      {
+       "line": 3816,
+       "column": 23
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/tab.c|src/tab.c::spawn_worker",
+     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
+     "call_sites": [
+      {
+       "line": 3816,
        "column": 38
       }
      ],
@@ -148526,7 +148577,7 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3808,
+       "line": 3816,
        "column": 54
       }
      ],
@@ -148537,7 +148588,7 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3812,
+       "line": 3820,
        "column": 8
       }
      ],
@@ -148548,7 +148599,7 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3812,
+       "line": 3820,
        "column": 23
       }
      ],
@@ -148559,7 +148610,7 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3818,
+       "line": 3826,
        "column": 4
       }
      ],
@@ -148567,17 +148618,6 @@
     },
     {
      "source": "src/tab.c|src/tab.c::spawn_worker",
-     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
-     "call_sites": [
-      {
-       "line": 3819,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/tab.c|src/tab.c::reap_spawned",
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
@@ -148592,7 +148632,18 @@
      "target": "include/chrome_layout.h|include/chrome_layout.h::close",
      "call_sites": [
       {
-       "line": 3828,
+       "line": 3835,
+       "column": 4
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/tab.c|src/tab.c::reap_spawned",
+     "target": "include/chrome_layout.h|include/chrome_layout.h::close",
+     "call_sites": [
+      {
+       "line": 3836,
        "column": 4
       }
      ],
@@ -148603,7 +148654,7 @@
      "target": "include/request_policy.h|include/request_policy.h::rp_sanitize_request_headers",
      "call_sites": [
       {
-       "line": 4061,
+       "line": 4069,
        "column": 14
       }
      ],
@@ -148614,7 +148665,7 @@
      "target": "include/request_policy.h|include/request_policy.h::rp_sanitize_request_headers",
      "call_sites": [
       {
-       "line": 4212,
+       "line": 4220,
        "column": 44
       }
      ],
@@ -149091,7 +149142,7 @@
      "target": "include/secure_fetch.h|include/secure_fetch.h::skipped",
      "call_sites": [
       {
-       "line": 1956,
+       "line": 1964,
        "column": 21
       }
      ],
@@ -149102,7 +149153,7 @@
      "target": "include/secure_fetch.h|include/secure_fetch.h::skipped",
      "call_sites": [
       {
-       "line": 2015,
+       "line": 2023,
        "column": 25
       }
      ],
@@ -149113,7 +149164,7 @@
      "target": "src/secure_fetch.c|src/secure_fetch.c::refused",
      "call_sites": [
       {
-       "line": 2034,
+       "line": 2042,
        "column": 59
       }
      ],
@@ -149403,7 +149454,7 @@
      "target": "src/os_sandbox.c|src/os_sandbox.c::os_isolate_namespaces",
      "call_sites": [
       {
-       "line": 2795,
+       "line": 2803,
        "column": 4
       }
      ],
@@ -149414,7 +149465,7 @@
      "target": "src/os_sandbox.c|src/os_sandbox.c::os_no_dump",
      "call_sites": [
       {
-       "line": 2796,
+       "line": 2804,
        "column": 4
       }
      ],
@@ -149425,7 +149476,7 @@
      "target": "src/os_sandbox.c|src/os_sandbox.c::os_landlock_restrict",
      "call_sites": [
       {
-       "line": 2797,
+       "line": 2805,
        "column": 4
       }
      ],
@@ -149436,7 +149487,7 @@
      "target": "src/os_sandbox.c|src/os_sandbox.c::os_harden",
      "call_sites": [
       {
-       "line": 2798,
+       "line": 2806,
        "column": 18
       }
      ],

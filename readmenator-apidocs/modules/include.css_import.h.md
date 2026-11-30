@@ -1,12 +1,12 @@
 # `include/css_import.h`
 
-> Source: [include/css_import.h:1](../../include/css_import.h#L1) | language `h` | coverage 75.0% | [API index](../index.md)
+> Source: [include/css_import.h:1](../../include/css_import.h#L1) | language `h` | coverage 70.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`ci_import`](#ci_import)
 - **Type Aliases:** [`url`](#url)
-- **Functions:** [`ci_scan`](#ci_scan), [`ci_wrap`](#ci_wrap), [`ci_link_media`](#ci_link_media), [`ci_balanced`](#ci_balanced), [`url`](#url)
+- **Functions:** [`ci_scan`](#ci_scan), [`ci_wrap`](#ci_wrap), [`ci_link_media`](#ci_link_media), [`ci_balanced`](#ci_balanced), [`zero`](#zero), [`url`](#url)
 - **Macros:** [`CI_URL_MAX`](#ci_url_max), [`CI_COND_MAX`](#ci_cond_max), [`CI_MAX_DEPTH`](#ci_max_depth), [`CI_MAX_PER_PAGE`](#ci_max_per_page), [`CI_MAX_PER_SHEET`](#ci_max_per_sheet), [`CI_LM_ALL`](#ci_lm_all), [`CI_LM_WRAP`](#ci_lm_wrap), [`CI_LM_SKIP`](#ci_lm_skip)
 
 ## Type Diagram
@@ -167,11 +167,32 @@ NULL => 0 (empty text => 1).
 
 ---
 
+<a id="zero"></a>
+
+### `zero`
+
+`function` | [include/css_import.h:60](../../include/css_import.h#L60)
+
+```c
+* outside comments and strings that would take the depth below zero (a stray closer, which * the parser folds into the NEXT rule's prelude, dropping that one rule) becomes '!' (an * invalid prelude by
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `closer` | `a stray` |  |  |
+| `rule` | `which * the parser folds into the NEXT rule's prelude, dropping that one` |  |  |
+
+**Returns:** `* outside comments and strings that would take the depth below`
+
+---
+
 <a id="url"></a>
 
 ### `url`
 
-`function` | [include/css_import.h:67](../../include/css_import.h#L67)
+`function` | [include/css_import.h:75](../../include/css_import.h#L75)
 
 ```c
 * rewritten to url("ABS"), ABS = resolve(base, ref) (spec/css_import.md, "Rebase"). * Fragment-only, schemed, empty, escaped, unterminated or unresolvable references * are emitted unchanged. Returns 0

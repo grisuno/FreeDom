@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p17.md](SYMBOLS_p17.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_each_seal_is_fresh` | function | `tests/test_pq_seal.c:31` | `static void test_each_seal_is_fresh(void **state)` |
+| `test_export_import_keeps_decapsulation` | function | `tests/test_pq_seal.c:77` | `static void test_export_import_keeps_decapsulation(void **state)` |
+| `test_format_errors` | function | `tests/test_pq_seal.c:65` | `static void test_format_errors(void **state)` |
+| `test_requires_both_secrets_and_detects_tamper` | function | `tests/test_pq_seal.c:44` | `static void test_requires_both_secrets_and_detects_tamper(void **state)` |
 | `test_seal_open_roundtrip` | function | `tests/test_pq_seal.c:12` | `static void test_seal_open_roundtrip(void **state)` |
 | `_POSIX_C_SOURCE` | macro | `tests/test_prefetch.c:5` | `#define _POSIX_C_SOURCE` |
 | `bare_fetch` | function | `tests/test_prefetch.c:354` | `static int bare_fetch(void *ctx, const char *method, const char *url,                       const...` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p17.md](SYMBOLS_p17.md)
 | `test_tick_interval_rearms` | function | `tests/test_tab.c:1018` | `static void test_tick_interval_rearms(void **state)` |
 | `test_timer_navigation_reaches_parent` | function | `tests/test_tab.c:2994` | `static void test_timer_navigation_reaches_parent(void **state)` |
 | `test_view_ids_survive_script_insertion` | function | `tests/test_tab.c:2798` | `static void test_view_ids_survive_script_insertion(void **state)` |
-| `test_websocket_absent_for_untrusted_host` | function | `tests/test_tab.c:3247` | `static void test_websocket_absent_for_untrusted_host(void **state)` |
-| `test_websocket_ops_and_events_cross_the_worker` | function | `tests/test_tab.c:3220` | `static void test_websocket_ops_and_events_cross_the_worker(void **state)` |
-| `test_window_open_absent_for_untrusted_host` | function | `tests/test_tab.c:3123` | `static void test_window_open_absent_for_untrusted_host(void **state)` |
-| `test_window_open_on_gesture_for_trusted_host` | function | `tests/test_tab.c:3102` | `static void test_window_open_on_gesture_for_trusted_host(void **state)` |
 
 Next: [SYMBOLS_p19.md](SYMBOLS_p19.md)

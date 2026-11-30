@@ -4,7 +4,7 @@ Second-brain semantic layer: nouns map atomically to file sets (EXTRACTED); verb
 
 | Concept | Files | Mentions | Top Files |
 |---------|-------|----------|-----------|
-| `one` | 206 | 796 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_chrome_layout.c` |
+| `one` | 206 | 797 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_chrome_layout.c` |
 | `null` | 202 | 1386 | `fuzz/fuzz_css_import.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anchor.h`, `include/anti_fp.h` |
 | `max` | 171 | 842 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_js_dom.c`, `gui/browser_ui.c`, `gui/bui_chrome.c` |
 | `spec` | 161 | 384 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css_counter.c` |
@@ -20,9 +20,9 @@ Second-brain semantic layer: nouns map atomically to file sets (EXTRACTED); verb
 | `returns` | 135 | 370 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anchor.h`, `include/block_flow.h`, `include/box_blur.h` |
 | `free` | 134 | 556 | `app.py`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `include/browser.h` |
 | `its` | 132 | 767 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `include/anchor.h`, `include/anti_fp.h` |
-| `never` | 130 | 407 | `fuzz.sh`, `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anti_fp.h` |
-| `css` | 123 | 2215 | `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_css_nest.c`, `gui/browser_ui.c` |
-| `text` | 123 | 863 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_find_text.c`, `fuzz/fuzz_hls.c`, `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_net_guard.c` |
+| `never` | 131 | 408 | `fuzz.sh`, `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anti_fp.h` |
+| `css` | 123 | 2216 | `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_css_nest.c`, `gui/browser_ui.c` |
+| `text` | 123 | 862 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_find_text.c`, `fuzz/fuzz_hls.c`, `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_net_guard.c` |
 | `only` | 120 | 456 | `gui/browser_ui.c`, `gui/bui_theme.c`, `include/anti_fp.h`, `include/block_flow.h`, `include/box_style.h` |
 | `every` | 118 | 396 | `fuzz/fuzz_image_decode.c`, `fuzz/fuzz_js_sandbox.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c` |
 | `url` | 114 | 688 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_data_url.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_url.c` |
@@ -32,11 +32,11 @@ Second-brain semantic layer: nouns map atomically to file sets (EXTRACTED); verb
 | `name` | 110 | 426 | `gui/browser_ui.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/box_style.h`, `include/chrome_layout.h` |
 | `cap` | 100 | 284 | `fuzz/fuzz_text_shape.c`, `gui/browser_ui.c`, `include/anchor.h`, `include/box_style.h`, `include/browser.h` |
 | `page` | 99 | 628 | `fuzz.sh`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_page_view.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h` |
-| `return` | 98 | 968 | `fuzz/fuzz_css_import.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `include/box_blur.h` |
+| `return` | 98 | 967 | `fuzz/fuzz_css_import.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `include/box_blur.h` |
 | `len` | 98 | 441 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/anti_fp.h`, `include/box_style.h` |
 | `closed` | 98 | 213 | `gui/browser_ui.c`, `include/block_flow.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h` |
-| `first` | 96 | 291 | `gui/browser_ui.c`, `gui/ui_render.c`, `include/anchor.h`, `include/box_tree.h`, `include/browser.h` |
-| `per` | 94 | 257 | `fuzz/fuzz_group_index.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/box_blur.h`, `include/box_style.h` |
+| `first` | 96 | 292 | `gui/browser_ui.c`, `gui/ui_render.c`, `include/anchor.h`, `include/box_tree.h`, `include/browser.h` |
+| `per` | 95 | 258 | `fuzz/fuzz_group_index.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/box_blur.h`, `include/box_style.h` |
 | `non` | 92 | 243 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `include/anchor.h`, `include/anti_fp.h`, `include/block_flow.h` |
 | `input` | 92 | 234 | `app.py`, `fuzz/fuzz_anchor.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c` |
 | `bytes` | 91 | 240 | `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/css.h`, `include/css_computed.h` |
@@ -50,10 +50,10 @@ Second-brain semantic layer: nouns map atomically to file sets (EXTRACTED); verb
 | `state` | 79 | 453 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c`, `include/browser.h`, `include/css.h` |
 | `case` | 78 | 186 | `fuzz/fuzz_text_case.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `include/box_style.h` |
 | `any` | 78 | 152 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/box_tree.h` |
+| `line` | 77 | 411 | `fuzz/fuzz_box_blur.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/anti_fp.h` |
 | `without` | 77 | 166 | `gui/browser_ui.c`, `include/box_style.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_length.h` |
-| `line` | 76 | 410 | `fuzz/fuzz_box_blur.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/anti_fp.h` |
 | `caller` | 76 | 193 | `gui/browser_ui.c`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h` |
-| `string` | 75 | 207 | `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/box_style.h` |
+| `string` | 75 | 208 | `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/box_style.h` |
 
 ## Verb Edges
 
@@ -115,10 +115,10 @@ Second-brain semantic layer: nouns map atomically to file sets (EXTRACTED); verb
 - Thesis: `any` centralizes 78 files; Antithesis: `caller` pulls 76 files with 38 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
 - Thesis: `any` centralizes 78 files; Antithesis: `first` pulls 96 files with 44 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
 - Thesis: `any` centralizes 78 files; Antithesis: `its` pulls 132 files with 52 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 78 files; Antithesis: `never` pulls 130 files with 50 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 78 files; Antithesis: `never` pulls 131 files with 50 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
 - Thesis: `any` centralizes 78 files; Antithesis: `not` pulls 159 files with 56 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
 - Thesis: `any` centralizes 78 files; Antithesis: `only` pulls 120 files with 52 shared (Jaccard 0.36); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 78 files; Antithesis: `per` pulls 94 files with 49 shared (Jaccard 0.40); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 78 files; Antithesis: `per` pulls 95 files with 49 shared (Jaccard 0.40); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
 - Thesis: `any` centralizes 78 files; Antithesis: `same` pulls 84 files with 40 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
 - Thesis: `any` centralizes 78 files; Antithesis: `set` pulls 88 files with 40 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
 - Thesis: `bytes` centralizes 91 files; Antithesis: `cap` pulls 100 files with 45 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?

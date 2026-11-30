@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `text` | function | `src/css.c:276` | `* source text (rem_rebase, see below) rather than by threading a context here.  *  * Viewport uni...` |
 | `through` | function | `src/css.c:220` | `* at the two SHARED chokepoints every property funnels through (the generic  * dispatch tail, and...` |
 | `tr_decompose` | function | `src/css.c:2853` | `static int tr_decompose(const double m[6], int *tx, int *ty, int *rot,                         in...` |
 | `tr_mul` | function | `src/css.c:2833` | `static void tr_mul(double out[6], const double l[6], const double r[6])` |
@@ -254,15 +255,16 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `rad_parse_position` | function | `src/css_gradient.c:722` | `static int rad_parse_position(char (*tok)[CSS_TOK_MAX], int n, int *cx, int *cy)` |
 | `rad_pos_kw` | function | `src/css_gradient.c:713` | `static int rad_pos_kw(const char *t, int *axis)` |
 | `sRGB` | function | `src/css_gradient.c:154` | `* sRGB (spec/css_gradient.md §3b). */ static int strip_interp(char *seg)` |
-| `abs_ok` | function | `src/css_import.c:322` | `static int abs_ok(const char *u)` |
-| `ci_balanced` | function | `src/css_import.c:245` | `int ci_balanced(const char *css, size_t len)` |
+| `abs_ok` | function | `src/css_import.c:353` | `static int abs_ok(const char *u)` |
+| `ci_balanced` | function | `src/css_import.c:251` | `int ci_balanced(const char *css, size_t len)` |
 | `ci_link_media` | function | `src/css_import.c:220` | `int ci_link_media(const char *m, size_t len, char *out, size_t cap)` |
-| `ci_rebase_urls` | function | `src/css_import.c:328` | `int ci_rebase_urls(const char *css, size_t len, const char *base,                    ci_resolve_f...` |
+| `ci_rebase_urls` | function | `src/css_import.c:359` | `int ci_rebase_urls(const char *css, size_t len, const char *base,                    ci_resolve_f...` |
+| `ci_repair_braces` | function | `src/css_import.c:274` | `int ci_repair_braces(char *css, size_t len, size_t *missing)` |
 | `ci_scan` | function | `src/css_import.c:156` | `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap)` |
 | `ci_wrap` | function | `src/css_import.c:194` | `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap)` |
 | `copy_trim` | function | `src/css_import.c:53` | `static int copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)` |
-| `has_scheme` | function | `src/css_import.c:275` | `static int has_scheme(const char *r)` |
-| `is_ident_ch` | function | `src/css_import.c:268` | `static int is_ident_ch(char c)` |
+| `has_scheme` | function | `src/css_import.c:306` | `static int has_scheme(const char *r)` |
+| `is_ident_ch` | function | `src/css_import.c:299` | `static int is_ident_ch(char c)` |
 | `is_ident_char` | function | `src/css_import.c:21` | `static int is_ident_char(char c)` |
 | `is_ws` | function | `src/css_import.c:8` | `static int is_ws(char c)` |
 | `kw_at` | function | `src/css_import.c:13` | `static int kw_at(const char *s, size_t i, size_t e, const char *kw)` |
@@ -271,7 +273,7 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `parse_prelude` | function | `src/css_import.c:97` | `static int parse_prelude(const char *s, size_t a, size_t b, ci_import *im)` |
 | `read_string` | function | `src/css_import.c:64` | `static size_t read_string(const char *s, size_t a, size_t e, char *dst, size_t cap)` |
 | `skip_ws` | function | `src/css_import.c:27` | `static size_t skip_ws(const char *s, size_t i, size_t e)` |
-| `url_arg` | function | `src/css_import.c:291` | `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)` |
+| `url_arg` | function | `src/css_import.c:322` | `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)` |
 | `add_bucket` | function | `src/css_index.c:106` | `static void add_bucket(const cix_index *idx, uint64_t k, cix_run *runs, size_t *nr)` |
 | `build` | function | `src/css_index.c:47` | `static void build(const css_sel *arr, css_sel *const *ptrs, size_t n, cix_index *idx)` |
 | `cix_build` | function | `src/css_index.c:166` | `void cix_build(const css_sel *sels, size_t n, cix_index *idx)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `without_important` | function | `src/css_vars.c:124` | `static size_t without_important(const char *val, size_t n)` |
 | `ascii_ws` | function | `src/data_url.c:124` | `static int ascii_ws(char c)` |
 | `b64_val` | function | `src/data_url.c:70` | `static int b64_val(unsigned char c)` |
-| `ci_starts_with` | function | `src/data_url.c:20` | `static int ci_starts_with(const char *s, const char *prefix)` |
-| `du_base64_decode` | function | `src/data_url.c:79` | `du_status du_base64_decode(const char *b64, size_t b64_len, uint8_t **out, size_t *out_len)` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

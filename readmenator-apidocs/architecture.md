@@ -33,7 +33,7 @@ flowchart TB
     end
     subgraph lane_3["Tier 4"]
         direction LR
-        n_c1["src: tab<br/>49 files, 935 symbols<br/>Core / utility"]:::cycle
+        n_c1["src: tab<br/>49 files, 937 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_4["Tier 5"]
         direction LR

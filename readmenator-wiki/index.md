@@ -18,13 +18,13 @@ Open work clusters around documentation (27% file coverage), 0 security findings
 | Metric | Value |
 |--------|-------|
 | Files | 432 |
-| Symbols | 9188 |
+| Symbols | 9192 |
 | Resolved imports | 779 |
 | Languages | c, h, py, sh |
 | Communities | 19 |
 | Doc coverage | 27% (115/432 files) |
 | Security findings | 0 |
-| Estimated read cost | ~274878 tokens (chars/4, offline so $0) |
+| Estimated read cost | ~274933 tokens (chars/4, offline so $0) |
 | Large files (>256KB, maybe generated) | 6: `browser_ui.c`, `css.c`, `page_view.c`, `tab.c`, `test_css.c` (+1 more) |
 
 ## Reading Order

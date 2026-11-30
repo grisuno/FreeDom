@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `gr_u8` | function | `src/image_decode.c:260` | `static int gr_u8(gif_reader *r, uint8_t *out)` |
+| `img_decode` | function | `src/image_decode.c:553` | `img_status img_decode(const uint8_t *bytes, size_t len, img_pixels *out)` |
 | `img_decode_gif` | function | `src/image_decode.c:354` | `img_status img_decode_gif(const uint8_t *bytes, size_t len, img_pixels *out)` |
 | `img_decode_jpeg` | function | `src/image_decode.c:166` | `img_status img_decode_jpeg(const uint8_t *bytes, size_t len, img_pixels *out)` |
 | `img_decode_png` | function | `src/image_decode.c:102` | `img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `PV_STYLE_RETIRE_MAX` | macro | `src/page_view.c:2460` | `#define PV_STYLE_RETIRE_MAX` |
 | `PV_TEXTLESS_DEPTH_MAX` | macro | `src/page_view.c:3732` | `#define PV_TEXTLESS_DEPTH_MAX` |
 | `URL` | function | `src/page_view.c:7188` | `* path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);` |
-| `_POSIX_C_SOURCE` | macro | `src/page_view.c:10` | `#define _POSIX_C_SOURCE` |
-| `acquire_page_sheet` | function | `src/page_view.c:5081` | `static shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css,               ...` |
 
 Next: [SYMBOLS_p11.md](SYMBOLS_p11.md)

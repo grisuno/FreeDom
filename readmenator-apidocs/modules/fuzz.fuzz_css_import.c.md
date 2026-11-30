@@ -19,9 +19,11 @@ flowchart LR
     n_include_css_import_h__ci_balanced["css_import.ci_balanced"]
     n_include_css_import_h__ci_scan["css_import.ci_scan"]
     n_include_css_import_h__ci_wrap["css_import.ci_wrap"]
+    n_src_css_import_c__ci_repair_braces["css_import.ci_repair_braces"]
     n_fuzz_fuzz_css_import_c__LLVMFuzzerTestOneInput -.-> n_include_css_import_h__ci_balanced
     n_fuzz_fuzz_css_import_c__LLVMFuzzerTestOneInput -.-> n_include_css_import_h__ci_scan
     n_fuzz_fuzz_css_import_c__LLVMFuzzerTestOneInput -.-> n_include_css_import_h__ci_wrap
+    n_fuzz_fuzz_css_import_c__LLVMFuzzerTestOneInput -.-> n_src_css_import_c__ci_repair_braces
 ```
 
 ## Structs
@@ -59,6 +61,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`ci_balanced`](include.css_import.h.md#ci_balanced), [`ci_scan`](include.css_import.h.md#ci_scan), [`ci_wrap`](include.css_import.h.md#ci_wrap)
+*Calls:* [`ci_balanced`](include.css_import.h.md#ci_balanced), [`ci_scan`](include.css_import.h.md#ci_scan), [`ci_wrap`](include.css_import.h.md#ci_wrap), [`ci_repair_braces`](src.css_import.c.md#ci_repair_braces)
 
 ---

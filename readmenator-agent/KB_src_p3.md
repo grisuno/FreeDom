@@ -207,12 +207,13 @@ int cg_expand_bg_imag...`
   - `ci_scan` (function, line 156) `size_t ci_scan(const char *css, size_t len, ci_import *out, size_t cap)`
   - `ci_wrap` (function, line 194) `int ci_wrap(const ci_import *im, char *open, size_t ocap, char *close, size_t ccap)`
   - `ci_link_media` (function, line 220) `int ci_link_media(const char *m, size_t len, char *out, size_t cap)`
-  - `ci_balanced` (function, line 245) `int ci_balanced(const char *css, size_t len)`
-  - `is_ident_ch` (function, line 268) `static int is_ident_ch(char c)`
-  - `has_scheme` (function, line 275) `static int has_scheme(const char *r)`
-  - `url_arg` (function, line 291) `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)`
-  - `abs_ok` (function, line 322) `static int abs_ok(const char *u)`
-  - `ci_rebase_urls` (function, line 328) `int ci_rebase_urls(const char *css, size_t len, const char *base,
+  - `ci_balanced` (function, line 251) `int ci_balanced(const char *css, size_t len)`
+  - `ci_repair_braces` (function, line 274) `int ci_repair_braces(char *css, size_t len, size_t *missing)`
+  - `is_ident_ch` (function, line 299) `static int is_ident_ch(char c)`
+  - `has_scheme` (function, line 306) `static int has_scheme(const char *r)`
+  - `url_arg` (function, line 322) `static int url_arg(const char *s, size_t a, size_t e, char *ref, size_t cap, size_t *end)`
+  - `abs_ok` (function, line 353) `static int abs_ok(const char *u)`
+  - `ci_rebase_urls` (function, line 359) `int ci_rebase_urls(const char *css, size_t len, const char *base,
                    ci_resolve_f...`
 - Depends on: `include/css_import.h`
 

@@ -18,12 +18,12 @@ These files have the most connections. Changes here have high blast radius.
 
 Editing these files can break the listed number of dependents. Run their tests after any change.
 
-- `include/css_counter.h` -- 4 direct, 55 total dependents
-- `include/css_mq.h` -- 5 direct, 54 total dependents
-- `include/html_parse.h` -- 26 direct, 53 total dependents
-- `include/css_color.h` -- 14 direct, 52 total dependents
-- `include/css.h` -- 42 direct, 51 total dependents
-- `include/dom.h` -- 22 direct, 50 total dependents
+- `include/css_counter.h` -- 4 direct, 57 total dependents
+- `include/css_mq.h` -- 5 direct, 56 total dependents
+- `include/css.h` -- 42 direct, 53 total dependents
+- `include/css_color.h` -- 14 direct, 51 total dependents
+- `include/dom.h` -- 22 direct, 51 total dependents
+- `include/html_parse.h` -- 26 direct, 50 total dependents
 - `include/css_select.h` -- 16 direct, 32 total dependents
 - `include/url.h` -- 19 direct, 31 total dependents
 - `include/js_geom.h` -- 10 direct, 30 total dependents
@@ -63,7 +63,6 @@ Circular dependencies. Refactor to break the cycle.
 
 ## Dataflow Issues (INFERRED, review each lead)
 
-- `fuzz/fuzz_css_import.c:37` `fz_resolve` [UNCHECKED_ALLOC] `o`: Result of allocator stored in `o` is never checked against NULL.
 - `fuzz/fuzz_fb_cmdline.c:7` `LLVMFuzzerTestOneInput` [UNCHECKED_ALLOC] `cut`: Result of allocator stored in `cut` is never checked against NULL.
 - `fuzz/fuzz_fb_cmdline.c:7` `LLVMFuzzerTestOneInput` [UNCHECKED_ALLOC] `t`: Result of allocator stored in `t` is never checked against NULL.
 - `gui/browser_ui.c:1879` `gui_sub_perform` [UNCHECKED_ALLOC] `out_ctype`: Result of allocator stored in `out_ctype` is never checked against NULL.
@@ -73,3 +72,4 @@ Circular dependencies. Refactor to break the cycle.
 - `gui/browser_ui.c:6215` `table` [DEAD_STORE] `parent`: `parent` assigned at line 6215 but never read afterwards.
 - `gui/browser_ui.c:6216` `table` [DEAD_STORE] `seen`: `seen` assigned at line 6216 but never read afterwards.
 - `gui/browser_ui.c:6218` `table` [DEAD_STORE] `j`: `j` assigned at line 6218 but never read afterwards.
+- `gui/browser_ui.c:6391` `measure_item_w_at` [DEAD_STORE] `atom_line_max`: `atom_line_max` assigned at line 6391 but never read afterwards.

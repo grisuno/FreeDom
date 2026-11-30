@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `url_omnibox` | function | `src/url.c:309` | `url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz)` |
+| `url_remove_dot_segments` | function | `src/url.c:109` | `url_status url_remove_dot_segments(const char *path, char *out, size_t outsz)` |
 | `url_resolve_file` | function | `src/url.c:535` | `url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz)` |
 | `url_resolve_https` | function | `src/url.c:170` | `url_status url_resolve_https(const char *base, const char *ref,                              char...` |
 | `url_search_rewrite` | function | `src/url.c:411` | `url_status url_search_rewrite(const char *url, char *out, size_t outsz)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `test_conic_gradient_basic` | function | `tests/test_css.c:5387` | `static void test_conic_gradient_basic(void **state)` |
 | `test_conic_gradient_deg_positions` | function | `tests/test_css.c:5428` | `static void test_conic_gradient_deg_positions(void **state)` |
 | `test_conic_gradient_fails_closed` | function | `tests/test_css.c:5438` | `static void test_conic_gradient_fails_closed(void **state)` |
-| `test_conic_gradient_from_angle` | function | `tests/test_css.c:5399` | `static void test_conic_gradient_from_angle(void **state)` |
-| `test_conic_gradient_pie_hard_stop` | function | `tests/test_css.c:5413` | `static void test_conic_gradient_pie_hard_stop(void **state)` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

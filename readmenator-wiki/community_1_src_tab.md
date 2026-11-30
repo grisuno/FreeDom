@@ -13,7 +13,7 @@ This community groups 63 file(s) rooted at `src` with dominant language c (cohes
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/anchor.c` | c | utility | 11 | yes |
-| `src/css_import.c` | c | utility | 18 | yes |
+| `src/css_import.c` | c | utility | 19 | yes |
 | `src/dom.c` | c | utility | 78 | no |
 | `src/freebug.c` | c | utility | 9 | no |
 | `src/html_parse.c` | c | utility | 29 | no |
@@ -23,7 +23,7 @@ This community groups 63 file(s) rooted at `src` with dominant language c (cohes
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/anchor.h` | h | utility | 9 | no |
-| `include/css_import.h` | h | utility | 16 | no |
+| `include/css_import.h` | h | utility | 17 | no |
 | `include/dom.h` | h | utility | 33 | no |
 | `include/freebug.h` | h | utility | 18 | no |
 | `include/html_parse.h` | h | utility | 25 | no |
@@ -33,7 +33,7 @@ This community groups 63 file(s) rooted at `src` with dominant language c (cohes
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_anchor.c` | c | testing | 16 | yes |
-| `tests/test_css_import.c` | c | testing | 21 | yes |
+| `tests/test_css_import.c` | c | testing | 23 | yes |
 | `tests/test_dom.c` | c | testing | 45 | no |
 | `tests/test_freebug.c` | c | testing | 13 | no |
 | `tests/test_html_parse.c` | c | testing | 25 | no |
@@ -100,7 +100,6 @@ This community groups 63 file(s) rooted at `src` with dominant language c (cohes
 
 - [cycle] `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 - [layer strict] `gui/browser_ui.c` (presentation) -> `include/web_storage.h` (data_access)
-- [dataflow UNCHECKED_ALLOC] `fuzz/fuzz_css_import.c:37` `fz_resolve` `o`: Result of allocator stored in `o` is never checked against NULL.
 
 ## Open Questions
 

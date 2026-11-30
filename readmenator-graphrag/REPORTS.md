@@ -1,6 +1,6 @@
 # GraphRAG Community Reports
 
-Entities: 9774 | Relationships: 17637 | Communities: 19 | Themes: 7 | Text units: 9224
+Entities: 9778 | Relationships: 17644 | Communities: 19 | Themes: 7 | Text units: 9228
 
 Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank; global: map-reduce over these reports) or the MCP tool `readmenator.graphrag`.
 
@@ -124,7 +124,7 @@ Theme of 1 communities and 3 files: tools (3 files, rating 0.2).
 - Hotspot `src/css.c`: 276 symbols, 42 connections (score 0.29).
 - Hotspot `tests/test_css.c`: 374 symbols, 19 connections (score 0.26).
 - 1 layer violations, e.g. test_css.c (testing) -> flex_layout.h (presentation).
-- Dataflow: 6 INFERRED issues (first: DEAD_STORE in layout_grid).
+- Dataflow: 7 INFERRED issues (first: DEAD_STORE in layout_grid).
 - Key entities: file:tests/test_css.c, file:src/css.c, file:include/css.h, file:src/css_select.c, file:include/css_select.h, file:src/css_box.c, file:src/css_computed.c, file:src/css_mq.c
 - Rating 7.0/10 = 7 x PageRank share 1.00 + 3 x risk 0.00. Internal imports: 113.
 
@@ -138,7 +138,6 @@ Theme of 1 communities and 3 files: tools (3 files, rating 0.2).
 - Hotspot `src/tab.c`: 220 symbols, 85 connections (score 0.42).
 - Hotspot `tests/test_js_dom.c`: 280 symbols, 30 connections (score 0.25).
 - Dependency cycle: js_dom.h -> js_location.h -> js_dom.h.
-- Dataflow: 1 INFERRED issues (first: UNCHECKED_ALLOC in fz_resolve).
 - Key entities: file:tests/test_js_dom.c, file:src/tab.c, file:tests/test_tab.c, file:src/dom.c, file:src/js_dom.c, file:src/js_sandbox.c, file:tests/test_url.c, file:include/js_sandbox.h
 - Rating 6.3/10 = 7 x PageRank share 0.89 + 3 x risk 0.00. Internal imports: 156.
 
@@ -194,7 +193,7 @@ Theme of 1 communities and 3 files: tools (3 files, rating 0.2).
 - Hotspot `gui/browser_ui_internal.h`: 26 symbols, 15 connections (score 0.07).
 - Hotspot `gui/bui_chrome.c`: 71 symbols, 5 connections (score 0.05).
 - 2 layer violations, e.g. render_policy.c (presentation) -> data_url.h (data_access).
-- Key entities: file:gui/bui_chrome.c, file:include/chrome_layout.h, file:gui/browser_ui_internal.h, file:include/video_controls.h, file:tests/test_hls.c, file:src/hls.c, file:src/chrome_layout.c, file:tests/test_link_nav.c
+- Key entities: file:gui/bui_chrome.c, file:include/chrome_layout.h, file:gui/browser_ui_internal.h, file:include/video_controls.h, file:tests/test_hls.c, file:src/chrome_layout.c, file:src/hls.c, file:tests/test_link_nav.c
 - Rating 2.3/10 = 7 x PageRank share 0.33 + 3 x risk 0.00. Internal imports: 31.
 
 ## include: secure_fetch (`c6`, community, rating 2.1)
@@ -281,7 +280,7 @@ Theme of 1 communities and 3 files: tools (3 files, rating 0.2).
 - `fuzz/fuzz_download.c` ranks 3 by PageRank, 0 importers, 1 symbols.
 - Hotspot `tests/test_pdf_export.c`: 30 symbols, 8 connections (score 0.04).
 - Hotspot `tests/test_download.c`: 21 symbols, 8 connections (score 0.04).
-- Key entities: file:tests/test_pdf_export.c, file:tests/test_download.c, file:src/download.c, file:include/pdf_export.h, file:include/download.h, file:src/pdf_export.c, file:fuzz/fuzz_pdf_export.c, file:fuzz/fuzz_download.c
+- Key entities: file:tests/test_pdf_export.c, file:tests/test_download.c, file:src/download.c, file:include/pdf_export.h, file:include/download.h, file:src/pdf_export.c, file:fuzz/fuzz_download.c, file:fuzz/fuzz_pdf_export.c
 - Rating 0.6/10 = 7 x PageRank share 0.08 + 3 x risk 0.00. Internal imports: 7.
 
 ## include: prefetch (`c11`, community, rating 0.6)

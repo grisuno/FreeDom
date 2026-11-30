@@ -1,6 +1,6 @@
 # Documentation Coverage
 
-Overall: **44.9%** (1916 of 4268 public modules, types, and callables). Data members are excluded from the ratio.
+Overall: **44.9%** (1916 of 4270 public modules, types, and callables). Data members are excluded from the ratio.
 
 [Back to index](index.md)
 
@@ -9,7 +9,7 @@ Overall: **44.9%** (1916 of 4268 public modules, types, and callables). Data mem
 | Kind | Documented | Total | Coverage |
 |---|---|---|---|
 | enum | 80 | 176 | 45.5% |
-| function | 1072 | 2368 | 45.3% |
+| function | 1072 | 2370 | 45.2% |
 | macro | 414 | 871 | 47.5% |
 | method | 0 | 28 | 0.0% |
 | module | 80 | 320 | 25.0% |
@@ -287,8 +287,10 @@ Overall: **44.9%** (1916 of 4268 public modules, types, and callables). Data mem
 | [`src/freebug.c`](modules/src.freebug.c.md) | 7 | 10 | 70.0% |
 | [`src/video_controls.c`](modules/src.video_controls.c.md) | 7 | 10 | 70.0% |
 | [`src/ws_hub.c`](modules/src.ws_hub.c.md) | 14 | 20 | 70.0% |
+| [`include/css_import.h`](modules/include.css_import.h.md) | 12 | 17 | 70.6% |
 | [`src/anchor.c`](modules/src.anchor.c.md) | 5 | 7 | 71.4% |
 | [`src/compositor.c`](modules/src.compositor.c.md) | 5 | 7 | 71.4% |
+| [`src/css_import.c`](modules/src.css_import.c.md) | 5 | 7 | 71.4% |
 | [`src/css_text.c`](modules/src.css_text.c.md) | 10 | 14 | 71.4% |
 | [`src/find_text.c`](modules/src.find_text.c.md) | 5 | 7 | 71.4% |
 | [`src/frame_broker.c`](modules/src.frame_broker.c.md) | 5 | 7 | 71.4% |
@@ -302,7 +304,6 @@ Overall: **44.9%** (1916 of 4268 public modules, types, and callables). Data mem
 | [`include/ws_hub.h`](modules/include.ws_hub.h.md) | 11 | 15 | 73.3% |
 | [`include/css_vars.h`](modules/include.css_vars.h.md) | 14 | 19 | 73.7% |
 | [`src/anti_fp.c`](modules/src.anti_fp.c.md) | 17 | 23 | 73.9% |
-| [`include/css_import.h`](modules/include.css_import.h.md) | 12 | 16 | 75.0% |
 | [`include/css_mq.h`](modules/include.css_mq.h.md) | 9 | 12 | 75.0% |
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) | 3 | 4 | 75.0% |
 | [`include/fb_panes.h`](modules/include.fb_panes.h.md) | 9 | 12 | 75.0% |
@@ -321,7 +322,6 @@ Overall: **44.9%** (1916 of 4268 public modules, types, and callables). Data mem
 | [`src/scroll_req.c`](modules/src.scroll_req.c.md) | 4 | 5 | 80.0% |
 | [`include/mask_cache.h`](modules/include.mask_cache.h.md) | 9 | 11 | 81.8% |
 | [`src/sheet_cache.c`](modules/src.sheet_cache.c.md) | 9 | 11 | 81.8% |
-| [`src/css_import.c`](modules/src.css_import.c.md) | 5 | 6 | 83.3% |
 | [`src/js_geom.c`](modules/src.js_geom.c.md) | 11 | 13 | 84.6% |
 | [`include/freedom_config.h`](modules/include.freedom_config.h.md) | 23 | 27 | 85.2% |
 | [`gui/bui_theme.c`](modules/gui.bui_theme.c.md) | 6 | 7 | 85.7% |
@@ -345,7 +345,7 @@ Overall: **44.9%** (1916 of 4268 public modules, types, and callables). Data mem
 
 DOC001 undocumented public item, DOC002 parameter not documented, DOC003 documented parameter missing from the signature (stale doc), DOC004 return value not documented, DOC005 raised exception not documented.
 
-DOC001: 2352, DOC004: 1
+DOC001: 2354, DOC004: 1
 
 - DOC004 `app.py:47` return value of run_freedom_headless is not documented
 - DOC001 `docker-entrypoint.sh:1` module docker-entrypoint.sh is not documented
@@ -847,4 +847,4 @@ DOC001: 2352, DOC004: 1
 - DOC001 `include/css_counter.h:18` macro CNT_MAX_INSTANCES is not documented
 - DOC001 `include/css_counter.h:19` macro CNT_NAME_MAX is not documented
 - DOC001 `include/css_counter.h:21` struct cnt_decl is not documented
-- ... 1853 more in `api/warnings.jsonl`
+- ... 1855 more in `api/warnings.jsonl`
