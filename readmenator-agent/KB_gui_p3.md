@@ -1,6 +1,41 @@
 # Subsystem: gui (page 3 of 3)
 Previous: [KB_gui_p2.md](KB_gui_p2.md)
 
+## gui/browser_ui.c (continued)
+  - `RC_IBOX_ALIGN_SLACK` (macro, line 13371) `#define RC_IBOX_ALIGN_SLACK`
+  - `BUI_CONIC_SLICES` (macro, line 13698) `#define BUI_CONIC_SLICES`
+  - `ROW_PAINT_ALL` (macro, line 14436) `#define ROW_PAINT_ALL`
+  - `ROW_PAINT_BAND` (macro, line 14437) `#define ROW_PAINT_BAND`
+  - `ROW_PAINT_CONTENT` (macro, line 14438) `#define ROW_PAINT_CONTENT`
+  - `OV_MAX_DEPTH` (macro, line 14660) `#define OV_MAX_DEPTH`
+  - `H2R` (macro, line 15365) `#define H2R(p,q,t)`
+  - `UI_LAZY_PER_PASS` (macro, line 16585) `#define UI_LAZY_PER_PASS`
+  - `UI_LAZY_PASSES` (macro, line 16586) `#define UI_LAZY_PASSES`
+  - `PDF_PAGE_W` (macro, line 17017) `#define PDF_PAGE_W`
+  - `PDF_PAGE_H` (macro, line 17018) `#define PDF_PAGE_H`
+  - `PDF_MARGIN` (macro, line 17019) `#define PDF_MARGIN`
+  - `PNG_PAGE_W` (macro, line 17185) `#define PNG_PAGE_W`
+  - `PNG_MARGIN` (macro, line 17209) `#define PNG_MARGIN`
+  - `PNG_MAX_H` (macro, line 17210) `#define PNG_MAX_H`
+  - `FRAME_BOX_MAX` (macro, line 17442) `#define FRAME_BOX_MAX`
+  - `BOX_HIT_MAX` (macro, line 18186) `#define BOX_HIT_MAX`
+  - `FBW_W` (macro, line 20407) `#define FBW_W`
+  - `FBW_H` (macro, line 20408) `#define FBW_H`
+  - `FBW_HEADER` (macro, line 20409) `#define FBW_HEADER`
+  - `FBW_TABBAR` (macro, line 20410) `#define FBW_TABBAR`
+  - `FBW_TOP` (macro, line 20411) `#define FBW_TOP`
+  - `FBW_TAB_PAD` (macro, line 20412) `#define FBW_TAB_PAD`
+  - `FBW_PAD` (macro, line 20413) `#define FBW_PAD`
+  - `FBW_LINE` (macro, line 20414) `#define FBW_LINE`
+  - `FBW_GUTTER` (macro, line 20415) `#define FBW_GUTTER`
+  - `FBW_MIN_SPLIT` (macro, line 20416) `#define FBW_MIN_SPLIT`
+  - `FBW_MAX_SPLIT` (macro, line 20417) `#define FBW_MAX_SPLIT`
+  - `FBW_COPY_BTN_W` (macro, line 20418) `#define FBW_COPY_BTN_W`
+  - `FBW_COPY_BTN_H` (macro, line 20419) `#define FBW_COPY_BTN_H`
+  - `TIMING_QUIET_MS` (macro, line 22991) `#define TIMING_QUIET_MS`
+  - `GUI_EVAL_DEFAULT_AFTER_MS` (macro, line 23016) `#define GUI_EVAL_DEFAULT_AFTER_MS`
+- Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
+
 ## gui/browser_ui_internal.h
 - Doc: bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to a palette...
 - Layer: presentation

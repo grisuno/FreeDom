@@ -369,6 +369,7 @@ static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *p
     else if (csel_ci_eq(name, "before"))           pm->kind = PSEUDO_BEFORE;
     else if (csel_ci_eq(name, "after"))            pm->kind = PSEUDO_AFTER;
     else if (csel_ci_eq(name, "target"))           pm->kind = PSEUDO_TARGET;
+    else if (csel_ci_eq(name, "scope"))            pm->kind = PSEUDO_SCOPE;
     else if (csel_ci_eq(name, "lang"))             { pm->kind = PSEUDO_LANG; wants_arg = 3; }
     else return 0;   /* unknown pseudo-class: drop the selector */
 
@@ -446,7 +447,7 @@ static int simple_pseudo_kind(const char *nm) {
         { "checked", PSEUDO_CHECKED }, { "disabled", PSEUDO_DISABLED },
         { "enabled", PSEUDO_ENABLED }, { "first-of-type", PSEUDO_FIRST_OF_TYPE },
         { "last-of-type", PSEUDO_LAST_OF_TYPE }, { "only-of-type", PSEUDO_ONLY_OF_TYPE },
-        { "empty", PSEUDO_EMPTY }, { "target", PSEUDO_TARGET },
+        { "empty", PSEUDO_EMPTY }, { "target", PSEUDO_TARGET }, { "scope", PSEUDO_SCOPE },
     };
     for (size_t k = 0; k < sizeof T / sizeof T[0]; ++k)
         if (strcmp(nm, T[k].n) == 0) return T[k].k;
@@ -917,6 +918,7 @@ static int pseudo_matches(const css_pseudo_match *pm, const css_element *el,
                    nth_matches(pm->a, pm->b, el->nsib_of_type - el->nth_of_type + 1);
         /* R2: element-state pseudos */
         case PSEUDO_EMPTY:          return el->child_count == 0;
+        case PSEUDO_SCOPE:          return (el->state & CSEL_STATE_SCOPE) != 0;
         case PSEUDO_TARGET:         return (el->state & CSEL_STATE_TARGET) != 0 ||
                                            (target_id != NULL && el->id != NULL &&
                                             strcmp(el->id, target_id) == 0);
@@ -1164,7 +1166,7 @@ static int pseudo_is_local(int kind) {
         case PSEUDO_CHECKED: case PSEUDO_DISABLED: case PSEUDO_ENABLED:
         case PSEUDO_TARGET: case PSEUDO_LANG: case PSEUDO_BEFORE: case PSEUDO_AFTER:
         case PSEUDO_ACTIVE: case PSEUDO_FOCUS: case PSEUDO_FOCUS_WITHIN:
-        case PSEUDO_FOCUS_VISIBLE: case PSEUDO_PLACEHOLDER:
+        case PSEUDO_FOCUS_VISIBLE: case PSEUDO_PLACEHOLDER: case PSEUDO_SCOPE:
             return 1;
         default:
             return 0;   /* nth-*, first/last/only-*, :empty, :has(), :not/:is/:where handled apart */

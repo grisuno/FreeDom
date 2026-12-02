@@ -17,8 +17,11 @@ flowchart LR
     n_src_wl_display_c__wd_pick(["wd_pick"])
     n_src_wl_display_c__WD_NAME_MAX(["WD_NAME_MAX"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_wl_display_c__wd_resolve_env --> n_src_wl_display_c__wd_pick
     n_src_wl_display_c__WD_NAME_MAX -.-> n_src_css_color_c__strncmp
+    n_src_wl_display_c__wd_pick -.-> n_src_wamr_glue_c__memcpy
+    n_src_wl_display_c__wd_resolve_env -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -50,6 +53,8 @@ Writes it NUL-terminated into out; returns WD_NONE (out untouched) if none quali
 
 > **Inherited:** Documentation from [`wd_pick`](#wd_pick) (include/wl_display.h:16).
 
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
 *Called by:* [`wd_resolve_env`](#wd_resolve_env)
 
 ---
@@ -72,7 +77,7 @@ Returns WD_OK if the variable is set on return, WD_NONE otherwise.
 
 > **Inherited:** Documentation from [`wd_resolve_env`](#wd_resolve_env) (include/wl_display.h:20).
 
-*Calls:* [`wd_pick`](#wd_pick)
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy), [`wd_pick`](#wd_pick)
 
 ---
 

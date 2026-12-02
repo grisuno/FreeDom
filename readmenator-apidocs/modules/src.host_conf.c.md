@@ -17,8 +17,10 @@ flowchart LR
     n_src_host_conf_c__hcf_search_dirs(["hcf_search_dirs"])
     n_src_host_conf_c__HCF_REPO_DIR(["HCF_REPO_DIR"])
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_host_conf_c__hcf_search_dirs_from_env --> n_src_host_conf_c__hcf_search_dirs
     n_src_host_conf_c__HCF_REPO_DIR -.-> n_gui_browser_ui_c__strcmp
+    n_src_host_conf_c__HCF_REPO_DIR -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -152,6 +154,6 @@ NULL only on OOM or a NULL argument.
 #define HCF_REPO_DIR
 ```
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

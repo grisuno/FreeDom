@@ -19,12 +19,14 @@ flowchart LR
     n_include_freebug_h__fb_buffer_push_loc["freebug.fb_buffer_push_loc"]
     n_include_freebug_h__fb_buffer_reset["freebug.fb_buffer_reset"]
     n_src_freebug_c__fb_buffer_push["freebug.fb_buffer_push"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_freebug_c__LLVMFuzzerTestOneInput -.-> n_include_freebug_h__fb_buffer_count
     n_fuzz_fuzz_freebug_c__LLVMFuzzerTestOneInput -.-> n_include_freebug_h__fb_buffer_free
     n_fuzz_fuzz_freebug_c__LLVMFuzzerTestOneInput -.-> n_include_freebug_h__fb_buffer_init
     n_fuzz_fuzz_freebug_c__LLVMFuzzerTestOneInput -.-> n_include_freebug_h__fb_buffer_push_loc
     n_fuzz_fuzz_freebug_c__LLVMFuzzerTestOneInput -.-> n_include_freebug_h__fb_buffer_reset
     n_fuzz_fuzz_freebug_c__LLVMFuzzerTestOneInput -.-> n_src_freebug_c__fb_buffer_push
+    n_fuzz_fuzz_freebug_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -48,6 +50,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`fb_buffer_count`](include.freebug.h.md#fb_buffer_count), [`fb_buffer_free`](include.freebug.h.md#fb_buffer_free), [`fb_buffer_init`](include.freebug.h.md#fb_buffer_init), [`fb_buffer_push_loc`](include.freebug.h.md#fb_buffer_push_loc), [`fb_buffer_reset`](include.freebug.h.md#fb_buffer_reset), [`fb_buffer_push`](src.freebug.c.md#fb_buffer_push)
+*Calls:* [`fb_buffer_count`](include.freebug.h.md#fb_buffer_count), [`fb_buffer_free`](include.freebug.h.md#fb_buffer_free), [`fb_buffer_init`](include.freebug.h.md#fb_buffer_init), [`fb_buffer_push_loc`](include.freebug.h.md#fb_buffer_push_loc), [`fb_buffer_reset`](include.freebug.h.md#fb_buffer_reset), [`fb_buffer_push`](src.freebug.c.md#fb_buffer_push), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

@@ -33,14 +33,19 @@ flowchart LR
     n_src_css_counter_c__cnt_format(["cnt_format"])
     n_src_css_counter_c__cnt_is_marker(["cnt_is_marker"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_css_nest_c__put_357["css_nest.put"]
+    n_src_css_counter_c__cnt_parse_content(["cnt_parse_content"])
     n_src_css_counter_c__cnt_parse_decls --> n_src_css_counter_c__cnt_hash
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_format
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_hash
     n_src_css_counter_c__cnt_resolve --> n_src_css_counter_c__cnt_is_marker
     n_src_css_counter_c__cnt_parse_decls -.-> n_src_css_color_c__strncmp
+    n_src_css_counter_c__cnt_parse_decls -.-> n_src_wamr_glue_c__memcpy
     n_src_css_counter_c__cnt_format -.-> n_src_css_nest_c__put_357
     n_src_css_counter_c__cnt_is_marker -.-> n_src_css_color_c__strncmp
+    n_src_css_counter_c__cnt_parse_content -.-> n_src_wamr_glue_c__memcpy
+    n_src_css_counter_c__cnt_resolve -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Structs
@@ -132,7 +137,7 @@ int cnt_parse_decls(const char *val, int dflt, cnt_decl out[CNT_MAX_DECL])
 
 **Returns:** `int`
 
-*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`cnt_hash`](#cnt_hash)
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`cnt_hash`](#cnt_hash), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css_counter.c.md#llvmfuzzertestoneinput)
 
@@ -220,6 +225,8 @@ Writes a marker into `out` and returns 1; returns 0 when the value has no counte
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`cnt_parse_content`](#cnt_parse_content) (include/css_counter.h:44).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -374,7 +381,7 @@ A string that is not a marker is copied verbatim. Returns the length written, NU
 
 > **Inherited:** Documentation from [`cnt_resolve`](#cnt_resolve) (include/css_counter.h:70).
 
-*Calls:* [`cnt_format`](#cnt_format), [`cnt_hash`](#cnt_hash), [`cnt_is_marker`](#cnt_is_marker)
+*Calls:* [`cnt_format`](#cnt_format), [`cnt_hash`](#cnt_hash), [`cnt_is_marker`](#cnt_is_marker), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

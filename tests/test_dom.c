@@ -417,6 +417,32 @@ static void test_query_selector_all_is_linear_on_wide_flat_documents(void **stat
     hp_document_free(doc);
 }
 
+/* :scope (Selectors 4 8.4): the query's root element for el.querySelectorAll / matches / closest,
+ * :root for a document query. jQuery's .find('> .x') rides on it (MediaWiki's collapsibles). */
+static void test_query_selector_scope(void **state) {
+    (void)state;
+    static const char html[] =
+        "<html><body><div id=\"a\" class=\"box\"><div class=\"c\" id=\"c1\"><div class=\"c\" id=\"c2\"></div></div>"
+        "<p class=\"c\" id=\"c3\"></p></div><div class=\"c\" id=\"c4\"></div></body></html>";
+    hp_document *doc = NULL;
+    dom_index *idx = NULL;
+    assert_int_equal(hp_parse(html, sizeof html - 1, NULL, &doc), HP_OK);
+    assert_int_equal(dom_build(doc, &idx), DOM_OK);
+    dom_node_id a = dom_get_element_by_id(idx, "a"), o[8];
+    assert_int_equal(dom_query_selector_all(idx, a, ":scope > .c", o, 8), 2);
+    assert_int_equal(o[0], dom_get_element_by_id(idx, "c1"));
+    assert_int_equal(o[1], dom_get_element_by_id(idx, "c3"));
+    assert_int_equal(dom_query_selector_all(idx, a, ":scope .c", o, 8), 3);
+    assert_int_equal(dom_query_selector_all(idx, a, ":scope", o, 8), 0);          /* descendants only */
+    assert_int_equal(dom_query_selector_all(idx, DOM_NODE_NONE, ":scope > body", o, 8), 1);
+    assert_int_equal(dom_query_selector_all(idx, DOM_NODE_NONE, ":scope", o, 8), 1);
+    assert_true(dom_matches(idx, a, ":scope.box"));
+    assert_int_equal(dom_closest(idx, dom_get_element_by_id(idx, "c2"), ":scope"),
+                     dom_get_element_by_id(idx, "c2"));
+    dom_free(idx);
+    hp_document_free(doc);
+}
+
 static void test_query_selector_type_class_id(void **state) {
     dom_index *idx = IDX(state);
     /* First p.text in document order == the "Hello" p == first result of getByTag. */
@@ -818,6 +844,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_query_selector_all_counts, setup_doc, teardown_doc),
         cmocka_unit_test_setup_teardown(test_query_selector_combinators, setup_doc, teardown_doc),
         cmocka_unit_test(test_query_selector_deep_descendant_chain),
+        cmocka_unit_test(test_query_selector_scope),
         cmocka_unit_test_setup_teardown(test_query_selector_nth_and_structural, setup_doc, teardown_doc),
         cmocka_unit_test_setup_teardown(test_query_selector_scope_is_descendants_only, setup_doc, teardown_doc),
         cmocka_unit_test_setup_teardown(test_matches_and_closest, setup_doc, teardown_doc),

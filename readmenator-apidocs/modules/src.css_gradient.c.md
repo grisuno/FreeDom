@@ -26,6 +26,7 @@ flowchart LR
     n_include_css_select_h__csel_lower_ch["css_select.csel_lower_ch"]
     n_src_css_gradient_c__sRGB(["sRGB"])
     n_include_css_values_h__cv_parse_color_t7["css_values.cv_parse_color_t7"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_include_css_gradient_h__cg_expand_bg_image["css_gradient.cg_expand_bg_image"]
     n_src_css_gradient_c__declaration(["declaration"])
     n_include_css_values_h__cv_bg_alpha_of["css_values.cv_bg_alpha_of"]
@@ -43,13 +44,17 @@ flowchart LR
     n_src_css_gradient_c__sRGB -.-> n_gui_browser_ui_c__strcmp
     n_src_css_gradient_c__sRGB -.-> n_include_css_select_h__csel_lower_ch
     n_src_css_gradient_c__CSS_GRAD_STOPS_MAX -.-> n_include_css_values_h__cv_parse_color_t7
+    n_src_css_gradient_c__CSS_GRAD_STOPS_MAX -.-> n_src_wamr_glue_c__memcpy
     n_src_css_gradient_c__downstream -.-> n_include_css_gradient_h__cg_expand_bg_image
+    n_src_css_gradient_c__downstream -.-> n_src_wamr_glue_c__memcpy
     n_src_css_gradient_c__declaration -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_gradient_c__cg_expand_background -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_gradient_c__cg_expand_background -.-> n_include_css_values_h__cv_bg_alpha_of
     n_src_css_gradient_c__cg_expand_background -.-> n_include_css_values_h__cv_color_ok
     n_src_css_gradient_c__cg_expand_background -.-> n_include_css_values_h__cv_interp_bg
+    n_src_css_gradient_c__cg_expand_background -.-> n_src_wamr_glue_c__memcpy
     n_src_css_gradient_c__CG_RAD_PX_MAX -.-> n_include_css_select_h__csel_lower_ch
+    n_src_css_gradient_c__cg_parse_radial_prelude -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -119,7 +124,7 @@ flowchart LR
 
 **Returns:** `*`
 
-*Calls:* [`cv_parse_color_t7`](include.css_values.h.md#cv_parse_color_t7), [`cg_parse_radial_prelude`](#cg_parse_radial_prelude)
+*Calls:* [`cv_parse_color_t7`](include.css_values.h.md#cv_parse_color_t7), [`cg_parse_radial_prelude`](#cg_parse_radial_prelude), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -189,7 +194,7 @@ The first url(...) token of val, unquoted and trimmed, into out.
 
 **Returns:** `* happens`
 
-*Calls:* [`cg_expand_bg_image`](include.css_gradient.h.md#cg_expand_bg_image), [`gradient`](#gradient)
+*Calls:* [`cg_expand_bg_image`](include.css_gradient.h.md#cg_expand_bg_image), [`gradient`](#gradient), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -238,7 +243,7 @@ int cg_expand_background(const char *val, css_decl *dst, int cap, char (*urltab)
 
 **Returns:** `int`
 
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`cv_bg_alpha_of`](include.css_values.h.md#cv_bg_alpha_of), [`cv_color_ok`](include.css_values.h.md#cv_color_ok), [`cv_interp_bg`](include.css_values.h.md#cv_interp_bg), [`gradient`](#gradient)
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`cv_bg_alpha_of`](include.css_values.h.md#cv_bg_alpha_of), [`cv_color_ok`](include.css_values.h.md#cv_color_ok), [`cv_interp_bg`](include.css_values.h.md#cv_interp_bg), [`gradient`](#gradient), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -260,6 +265,8 @@ int cg_parse_radial_prelude(const char *seg, cg_radial *out)
 | `out` | `cg_radial *` |  |  |
 
 **Returns:** `int`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`CSS_GRAD_STOPS_MAX`](#css_grad_stops_max)
 

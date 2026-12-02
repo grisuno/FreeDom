@@ -20,4 +20,12 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 struct js_context;
 JSValue *js_host_slot(struct js_context *ctx);
 
+/* Class ids for the host's native classes. QuickJS numbers classes per RUNTIME, and a worker
+ * creates one runtime per load: a static id taken from one runtime's counter is a different
+ * class's number in the next (an untrusted load registers canvas, a trusted one then gave
+ * WebAssembly the same numbers). This hands each static id out once per process, past every id
+ * already handed out, so it never names another class in any runtime. Single-threaded (the
+ * worker); *id stays as given when nonzero. */
+JSClassID jn_class_id(JSRuntime *rt, JSClassID *id);
+
 #endif /* FREEDOM_JS_NATIVE_INTERNAL_H */

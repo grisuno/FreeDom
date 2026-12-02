@@ -16,9 +16,11 @@ flowchart LR
     n_include_url_h__url_has_scheme["url.url_has_scheme"]
     n_include_url_h__url_is_https["url.url_is_https"]
     n_src_url_c__url_resolve_https["url.url_resolve_https"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_link_nav_c__ln_resolve -.-> n_include_url_h__url_has_scheme
     n_src_link_nav_c__ln_resolve -.-> n_include_url_h__url_is_https
     n_src_link_nav_c__ln_resolve -.-> n_src_url_c__url_resolve_https
+    n_src_link_nav_c__ln_resolve -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -43,7 +45,7 @@ ln_status ln_resolve(const char *base, const char *href, ln_result *out)
 
 **Returns:** `ln_status`
 
-*Calls:* [`url_has_scheme`](include.url.h.md#url_has_scheme), [`url_is_https`](include.url.h.md#url_is_https), [`url_resolve_https`](src.url.c.md#url_resolve_https)
+*Calls:* [`url_has_scheme`](include.url.h.md#url_has_scheme), [`url_is_https`](include.url.h.md#url_is_https), [`url_resolve_https`](src.url.c.md#url_resolve_https), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_link_preview.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`only`](gui.browser_ui.c.md#only), [`gets`](src.freedom.c.md#gets), [`lp_describe`](src.link_preview.c.md#lp_describe)
 

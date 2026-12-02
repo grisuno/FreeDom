@@ -1,6 +1,45 @@
 # Subsystem: tests (page 6 of 10)
 Previous: [KB_tests_p5.md](KB_tests_p5.md)
 
+## tests/test_js_env.c
+- Doc: test_install_identity_override: /* --- install --- static void test_install_null_args(void...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `fixture` (struct, line 25)
+  - `setup` (function, line 29) `static int setup(void **state)`
+  - `teardown` (function, line 38) `static int teardown(void **state)`
+  - `run` (function, line 47) `static js_status run(fixture *f, const char *src, js_result *r)`
+  - `test_install_null_args` (function, line 62) `static void test_install_null_args(void **state)`
+  - `test_install_identity_override` (function, line 73) `static void test_install_identity_override(void **state)`
+  - `test_navigator_identity` (function, line 93) `static void test_navigator_identity(void **state)`
+  - `test_legacy_nav_props` (function, line 111) `static void test_legacy_nav_props(void **state)`
+  - `test_bool_nav_props` (function, line 122) `static void test_bool_nav_props(void **state)`
+  - `test_navigator_plugins` (function, line 131) `static void test_navigator_plugins(void **state)`
+  - `test_navigator_mime_types` (function, line 139) `static void test_navigator_mime_types(void **state)`
+  - `test_crypto_present` (function, line 148) `static void test_crypto_present(void **state)`
+  - `test_crypto_random_uuid` (function, line 156) `static void test_crypto_random_uuid(void **state)`
+  - `test_crypto_random_values` (function, line 165) `static void test_crypto_random_values(void **state)`
+  - `EXPECT` (function, line 186) `EXPECT(f, "(function()`
+  - `test_screen_orientation` (function, line 191) `static void test_screen_orientation(void **state)`
+  - `test_screen_bucketed` (function, line 201) `static void test_screen_bucketed(void **state)`
+  - `test_clocks_coarse` (function, line 213) `static void test_clocks_coarse(void **state)`
+  - `test_performance_timing_identity_safe` (function, line 225) `static void test_performance_timing_identity_safe(void **state)`
+  - `test_unforgeable` (function, line 241) `static void test_unforgeable(void **state)`
+  - `test_screen_edges` (function, line 259) `static void test_screen_edges(void **state)`
+  - `test_trusted_fidelity_clock_is_millisecond_and_consistent` (function, line 279) `static void test_trusted_fidelity_clock_is_millisecond_and_consistent(void **state)`
+  - `test_canvas_readback_exact_for_trusted` (function, line 308) `static void test_canvas_readback_exact_for_trusted(void **state)`
+  - `test_subtle_digest_resolves_known_vectors` (function, line 329) `static void test_subtle_digest_resolves_known_vectors(void **state)`
+  - `test_subtle_digest_rejects_bad_input` (function, line 344) `static void test_subtle_digest_rejects_bad_input(void **state)`
+  - `test_canvas_readback` (function, line 355) `static void test_canvas_readback(void **state)`
+  - `readback_checksum` (function, line 395) `static void readback_checksum(uint64_t key, char *out, size_t out_size)`
+  - `test_canvas_unlinkable` (function, line 411) `static void test_canvas_unlinkable(void **state)`
+  - `test_canvas_unforgeable` (function, line 419) `static void test_canvas_unforgeable(void **state)`
+  - `test_coexists_with_dom` (function, line 442) `static void test_coexists_with_dom(void **state)`
+  - `main` (function, line 471) `int main(void)`
+  - `EXPECT` (macro, line 51) `#define EXPECT(f, src, expected)`
+- Depends on: `include/dom.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_sandbox.h`
+
 ## tests/test_js_geom.c
 - Doc: test_same_node_unions: assert_int_equal(jg_add(&t, 2, 0, 0, 5, 5), 0)...
 - Layer: testing
@@ -70,7 +109,10 @@ Previous: [KB_tests_p5.md](KB_tests_p5.md)
   - `EXPECT` (function, line 180) `EXPECT(f, "Array.prototype.map.call(navigator.plugins,function(p)`
   - `EXPECT` (function, line 184) `EXPECT(f, "Array.prototype.map.call(navigator.mimeTypes,function(m)`
   - `test_css_supports` (function, line 190) `static void test_css_supports(void **state)`
-  - `main` (function, line 199) `int main(void)`
+  - `test_document_shape` (function, line 201) `static void test_document_shape(void **state)`
+  - `EXPECT` (function, line 203) `EXPECT(f, "Object.getOwnPropertyNames(document).filter(function(k)`
+  - `EXPECT` (function, line 205) `EXPECT(f, "['getElementById','querySelector','querySelectorAll','getElementsByTagName','getElemen...`
+  - `main` (function, line 223) `int main(void)`
   - `EXPECT` (macro, line 61) `#define EXPECT(f, src, expected)`
   - `NATIVE` (macro, line 70) `#define NATIVE(n)`
 - Depends on: `include/dom.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_native.h`, `include/js_sandbox.h`
@@ -141,6 +183,29 @@ Previous: [KB_tests_p5.md](KB_tests_p5.md)
   - `test_realm_shares_time_budget` (function, line 708) `static void test_realm_shares_time_budget(void **state)`
   - `main` (function, line 722) `int main(void)`
 - Depends on: `include/js_sandbox.h`
+
+## tests/test_js_wasm.c
+- Doc: test_huge_declared_count_is_refused: A few bytes declaring 2^32-1 functions made WAMR's loader...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `open_page` (function, line 34) `static tab *open_page(int net)`
+  - `expect` (function, line 44) `static void expect(tab *t, const char *js, const char *want)`
+  - `test_add_and_validate` (function, line 52) `static void test_add_and_validate(void **state)`
+  - `test_imports_and_errors` (function, line 66) `static void test_imports_and_errors(void **state)`
+  - `test_memory_aliases_and_detaches_on_grow` (function, line 81) `static void test_memory_aliases_and_detaches_on_grow(void **state)`
+  - `test_spin_is_bounded_and_i64` (function, line 93) `static void test_spin_is_bounded_and_i64(void **state)`
+  - `test_promise_api` (function, line 104) `static void test_promise_api(void **state)`
+  - `test_huge_declared_count_is_refused` (function, line 119) `static void test_huge_declared_count_is_refused(void **state)`
+  - `test_absent_for_untrusted` (function, line 129) `static void test_absent_for_untrusted(void **state)`
+  - `main` (function, line 136) `int main(int argc, char **argv)`
+  - `HDR` (macro, line 16) `#define HDR`
+  - `WASM_ADD` (macro, line 18) `#define WASM_ADD`
+  - `WASM_IMP` (macro, line 20) `#define WASM_IMP`
+  - `WASM_MEM` (macro, line 24) `#define WASM_MEM`
+  - `WASM_SPIN` (macro, line 28) `#define WASM_SPIN`
+  - `WASM_BIG` (macro, line 30) `#define WASM_BIG`
+- Depends on: `include/tab.h`
 
 ## tests/test_link_nav.c
 - Doc: test_resolve_long_bundle_target: Modern bundle URLs exceed the old 4096 target cap (google's xjs...
@@ -243,6 +308,51 @@ Previous: [KB_tests_p5.md](KB_tests_p5.md)
   - `test_pacer_null_safe` (function, line 84) `static void test_pacer_null_safe(void **state)`
   - `main` (function, line 89) `int main(void)`
 - Depends on: `include/media_decoder.h`
+
+## tests/test_media_frames.c
+- Doc: test_media_frames -- spec/media_frames.md.
+- Layer: testing
+- Language: c
+- Symbols:
+  - `mem` (struct, line 65)
+  - `px` (function, line 15) `static uint8_t *px(uint32_t w, uint32_t h, uint8_t v)`
+  - `test_admit_push_at` (function, line 21) `static void test_admit_push_at(void **state)`
+  - `test_byte_budget_and_count` (function, line 48) `static void test_byte_budget_and_count(void **state)`
+  - `mem_wr` (function, line 66) `static int mem_wr(void *c, void *buf, size_t n)`
+  - `mem_rd` (function, line 76) `static int mem_rd(void *c, void *buf, size_t n)`
+  - `test_wire_roundtrip_and_hostile` (function, line 82) `static void test_wire_roundtrip_and_hostile(void **state)`
+  - `test_decode_real_mp4` (function, line 114) `static void test_decode_real_mp4(void **state)`
+  - `main` (function, line 133) `int main(int argc, char **argv)`
+- Depends on: `include/media_decoder.h`, `include/media_frames.h`, `tests/tiny_mp4.h`
+
+## tests/test_media_probe.c
+- Doc: make_mp4: #include <cmocka.h> #include "media_probe.h" static size_t put32(uint8_t *p, uint32_t...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `put32` (function, line 14) `static size_t put32(uint8_t *p, uint32_t v)`
+  - `box` (function, line 15) `static size_t box(uint8_t *p, const char *type, const uint8_t *payload, size_t n)`
+  - `make_mp4` (function, line 23) `static size_t make_mp4(uint8_t *out, int v1, uint32_t w, uint32_t h, const char *handler)`
+  - `test_mp4_v0_and_v1` (function, line 53) `static void test_mp4_v0_and_v1(void **state)`
+  - `test_mp4_hostile_sizes` (function, line 76) `static void test_mp4_hostile_sizes(void **state)`
+  - `ebml` (function, line 91) `static size_t ebml(uint8_t *p, uint32_t id, const uint8_t *payload, size_t n)`
+  - `test_webm` (function, line 103) `static void test_webm(void **state)`
+  - `test_not_media` (function, line 143) `static void test_not_media(void **state)`
+  - `main` (function, line 152) `int main(void)`
+- Depends on: `include/media_probe.h`
+
+## tests/test_msg_port.c
+- Doc: test_msg_port -- CMocka suite for the pure cross-window MessagePort registry (spec/msg_port.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_transfer_then_route_both_ways` (function, line 12) `static void test_transfer_then_route_both_ways(void **state)`
+  - `test_retransfer_only_by_holder` (function, line 29) `static void test_retransfer_only_by_holder(void **state)`
+  - `test_rejects` (function, line 45) `static void test_rejects(void **state)`
+  - `test_close_and_gone` (function, line 59) `static void test_close_and_gone(void **state)`
+  - `test_parse` (function, line 75) `static void test_parse(void **state)`
+  - `main` (function, line 94) `int main(void)`
+- Depends on: `include/msg_port.h`
 
 ## tests/test_nav_token.c
 - Doc: Suite for nav_token (spec/nav_token.md).

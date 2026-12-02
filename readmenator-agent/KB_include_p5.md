@@ -1,6 +1,267 @@
 # Subsystem: include (page 5 of 7)
 Previous: [KB_include_p4.md](KB_include_p4.md)
 
+## include/js_trusted.h
+- Doc: jt_take_opens: Drains the recorded window.open targets as "token\turl\n" lines (token 0 =...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jt_ws_op` (struct, line 70)
+  - `jt_ws_kind` (enum, line 51)
+  - `jt_ws_event_kind` (enum, line 77)
+  - `kind` (type_alias, line 69) `typedef struct jt_ws_op { int kind;`
+  - `null` (function, line 24) `* noopener semantics: it returns null (no cross-window reference, so no same-origin * channel) and only records up...`
+  - `jt_take_opens` (function, line 43) `char *jt_take_opens(js_context *ctx);`
+  - `parent` (function, line 98) `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);`
+  - `jt_take_ws` (function, line 104) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);`
+  - `jt_ws_ops_free` (function, line 105) `void jt_ws_ops_free(jt_ws_op *ops, size_t n);`
+  - `jt_ws_event` (function, line 110) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);`
+  - `jt_take_storage` (function, line 122) `int jt_take_storage(js_context *ctx, char **out, size_t *len);`
+  - `realm` (function, line 125) `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...`
+  - `FREEDOM_JS_TRUSTED_H` (macro, line 2) `#define FREEDOM_JS_TRUSTED_H`
+  - `JT_WS_MAX` (macro, line 47) `#define JT_WS_MAX`
+  - `JT_WS_MAX_OPS` (macro, line 48) `#define JT_WS_MAX_OPS`
+  - `JT_WS_MAX_BYTES` (macro, line 49) `#define JT_WS_MAX_BYTES`
+- Depends on: `include/js_dom.h`, `include/js_sandbox.h`
+- Imported by: `fuzz/fuzz_js_dom.c`, `src/js_trusted.c`, `src/tab.c`, `tests/test_js_dom.c`
+
+## include/js_wasm.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `page` (function, line 12) `* Installed for a trusted page (allow.conf AND js.conf) only, before the page's scripts. */ /* Installs...`
+  - `FREEDOM_JS_WASM_H` (macro, line 2) `#define FREEDOM_JS_WASM_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_wasm.c`, `src/tab.c`
+
+## include/lazy_load.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `FREEDOM_LAZY_LOAD_H` (macro, line 2) `#define FREEDOM_LAZY_LOAD_H`
+- Imported by: `gui/browser_ui.c`, `tests/test_ui.c`
+
+## include/link_nav.h
+- Doc: ln_block_reason: Why a reference was blocked, for a precise user-facing notice and for *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ln_result` (struct, line 62)
+  - `ln_action` (enum, line 40)
+  - `ln_target_kind` (enum, line 46)
+  - `ln_block_reason` (enum, line 54)
+  - `ln_status` (enum, line 70)
+  - `action` (type_alias, line 61) `typedef struct ln_result { ln_action action;`
+  - `dropped` (function, line 36) `* A longer fragment is dropped (stored as "");`
+  - `ln_block_reason_text` (function, line 85) `const char *ln_block_reason_text(ln_block_reason reason);`
+  - `FREEDOM_LINK_NAV_H` (macro, line 2) `#define FREEDOM_LINK_NAV_H`
+  - `LN_MAX_TARGET` (macro, line 33) `#define LN_MAX_TARGET`
+  - `LN_MAX_FRAGMENT` (macro, line 38) `#define LN_MAX_FRAGMENT`
+- Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/tab.c`, `tests/test_link_nav.c`
+
+## include/link_preview.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `lp_preview` (struct, line 29)
+  - `lp_kind` (enum, line 23)
+  - `lp_status` (enum, line 36)
+  - `kind` (type_alias, line 28) `typedef struct lp_preview { lp_kind kind;`
+  - `FREEDOM_LINK_PREVIEW_H` (macro, line 2) `#define FREEDOM_LINK_PREVIEW_H`
+  - `LP_TEXT_MAX` (macro, line 21) `#define LP_TEXT_MAX`
+- Imported by: `fuzz/fuzz_link_preview.c`, `gui/browser_ui_internal.h`, `src/link_preview.c`, `tests/test_link_preview.c`
+
+## include/local_store.h
+- Doc: ls_free: Passphrase variant: generates a random salt, derives the key with Argon2id, * and...
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `ls_aead` (enum, line 34)
+  - `ls_status` (enum, line 39)
+  - `ls_free` (function, line 80) `void ls_free(uint8_t *buf, size_t len);`
+  - `FREEDOM_LOCAL_STORE_H` (macro, line 2) `#define FREEDOM_LOCAL_STORE_H`
+  - `LS_KEY_LEN` (macro, line 26) `#define LS_KEY_LEN`
+  - `LS_SALT_LEN` (macro, line 27) `#define LS_SALT_LEN`
+  - `LS_NONCE_LEN` (macro, line 28) `#define LS_NONCE_LEN`
+  - `LS_TAG_LEN` (macro, line 29) `#define LS_TAG_LEN`
+  - `LS_HEADER_LEN` (macro, line 30) `#define LS_HEADER_LEN`
+  - `LS_OVERHEAD` (macro, line 31) `#define LS_OVERHEAD`
+  - `LS_MAX_PLAINTEXT` (macro, line 32) `#define LS_MAX_PLAINTEXT`
+- Imported by: `include/disk_store.h`, `include/http_cache.h`, `include/pq_seal.h`, `include/profile.h`, `src/disk_store.c`, `src/local_store.c`, `tests/test_disk_store.c`, `tests/test_local_store.c`
+
+## include/mask_cache.h
+- Doc: mask_cache (mkc_) -- 8-bit alpha masks retained across frames (spec/mask_cache.md).
+- Layer: infrastructure
+- Language: h
+- Symbols:
+  - `mkc_key` (struct, line 17)
+  - `h` (type_alias, line 17) `typedef struct mkc_key { int w, h;`
+  - `mkc_cache` (type_alias, line 24) `typedef struct mkc_cache mkc_cache;`
+  - `mkc_new` (function, line 29) `mkc_cache *mkc_new(size_t byte_budget, size_t max_entries);`
+  - `mkc_free` (function, line 32) `void mkc_free(mkc_cache *c);`
+  - `mkc_clear` (function, line 35) `void mkc_clear(mkc_cache *c);`
+  - `mkc_get` (function, line 39) `const unsigned char *mkc_get(mkc_cache *c, const mkc_key *k, int *stride);`
+  - `mkc_put` (function, line 45) `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride);`
+  - `mkc_bytes` (function, line 48) `size_t mkc_bytes(const mkc_cache *c);`
+  - `mkc_count` (function, line 49) `size_t mkc_count(const mkc_cache *c);`
+  - `FREEDOM_MASK_CACHE_H` (macro, line 2) `#define FREEDOM_MASK_CACHE_H`
+- Imported by: `fuzz/fuzz_mask_cache.c`, `gui/browser_ui.c`, `src/mask_cache.c`, `tests/test_mask_cache.c`
+
+## include/media_decoder.h
+- Doc: md_cmd: Communicates with the parent over two pipes: out_fd: decoder → parent (frames, stream...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `md_pacer` (struct, line 67)
+  - `md_cmd` (enum, line 29)
+  - `md_resp` (enum, line 38)
+  - `epoch_ms` (type_alias, line 66) `typedef struct md_pacer { uint64_t epoch_ms;`
+  - `md_pace_due_ms` (function, line 79) `static inline uint64_t md_pace_due_ms(md_pacer *p, uint64_t now_ms,
+                             ...`
+  - `media_decoder_run` (function, line 99) `void media_decoder_run(int out_fd, int cmd_fd);`
+  - `media_decoder_spawn` (function, line 104) `int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd);`
+  - `FREEDOM_MEDIA_DECODER_H` (macro, line 2) `#define FREEDOM_MEDIA_DECODER_H`
+  - `MD_MAX_SEGMENT_BYTES` (macro, line 46) `#define MD_MAX_SEGMENT_BYTES`
+  - `MD_PACE_MAX_LAG_MS` (macro, line 58) `#define MD_PACE_MAX_LAG_MS`
+  - `MD_PACE_MAX_STEP_MS` (macro, line 62) `#define MD_PACE_MAX_STEP_MS`
+  - `MD_MAX_CATCHUP_READS` (macro, line 65) `#define MD_MAX_CATCHUP_READS`
+- Imported by: `gui/browser_ui.c`, `src/freedom.c`, `src/media_decoder.c`, `src/media_frames_run.c`, `tests/test_media_decoder.c`, `tests/test_media_frames.c`
+
+## include/media_frames.h
+- Doc: mf_frame: media_frames -- bounded decoded video frames for drawImage(video) on trusted pages...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `mf_frame` (struct, line 26)
+  - `mf_set` (struct, line 32)
+  - `pts_us` (type_alias, line 26) `typedef struct mf_frame { int64_t pts_us;`
+  - `f` (type_alias, line 31) `typedef struct mf_set { mf_frame f[MF_MAX_FRAMES];`
+  - `mf_init` (function, line 38) `void mf_init(mf_set *s);`
+  - `mf_free` (function, line 40) `void mf_free(mf_set *s);`
+  - `mf_admit` (function, line 45) `int mf_admit(const mf_set *s, int64_t pts_us, uint32_t w, uint32_t h);`
+  - `mf_push` (function, line 49) `int mf_push(mf_set *s, int64_t pts_us, uint32_t w, uint32_t h, uint8_t *argb);`
+  - `mf_at` (function, line 53) `int mf_at(const mf_set *s, int64_t t_us);`
+  - `mf_write` (function, line 57) `int mf_write(mf_io_fn wr, void *ctx, const mf_set *s);`
+  - `mf_read` (function, line 60) `int mf_read(mf_io_fn rd, void *ctx, mf_set *out);`
+  - `mf_decode_media` (function, line 64) `int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out);`
+  - `FREEDOM_MEDIA_FRAMES_H` (macro, line 2) `#define FREEDOM_MEDIA_FRAMES_H`
+  - `MF_MAX_INPUT` (macro, line 17) `#define MF_MAX_INPUT`
+  - `MF_MAX_FRAMES` (macro, line 18) `#define MF_MAX_FRAMES`
+  - `MF_STEP_US` (macro, line 19) `#define MF_STEP_US`
+  - `MF_MAX_SIDE` (macro, line 20) `#define MF_MAX_SIDE`
+  - `MF_MAX_TOTAL_BYTES` (macro, line 21) `#define MF_MAX_TOTAL_BYTES`
+  - `MF_DEADLINE_MS` (macro, line 22) `#define MF_DEADLINE_MS`
+  - `MF_MAX_PTS_US` (macro, line 23) `#define MF_MAX_PTS_US`
+- Imported by: `fuzz/fuzz_media_frames.c`, `gui/browser_ui.c`, `include/js_media.h`, `src/media_frames.c`, `src/media_frames_run.c`, `src/tab.c`, `tests/test_frame_host.c`, `tests/test_media_frames.c`, `tests/test_tab.c`
+
+## include/media_probe.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `mpr_info` (struct, line 23)
+  - `mpr_container` (enum, line 21)
+  - `mpr_status` (enum, line 30)
+  - `container` (type_alias, line 22) `typedef struct mpr_info { mpr_container container;`
+  - `FREEDOM_MEDIA_PROBE_H` (macro, line 2) `#define FREEDOM_MEDIA_PROBE_H`
+  - `MPR_MAX_DEPTH` (macro, line 16) `#define MPR_MAX_DEPTH`
+  - `MPR_MAX_BOXES` (macro, line 17) `#define MPR_MAX_BOXES`
+  - `MPR_MAX_DIM` (macro, line 18) `#define MPR_MAX_DIM`
+  - `MPR_MAX_DURATION_S` (macro, line 19) `#define MPR_MAX_DURATION_S`
+- Imported by: `fuzz/fuzz_media_probe.c`, `src/js_media.c`, `src/media_probe.c`, `tests/test_media_probe.c`
+
+## include/msg_port.h
+- Doc: mp_transfer: End `side` of channel gid moves from window `from` to window `to` (registers a new...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `mp_chan` (struct, line 21)
+  - `mp_table` (struct, line 26)
+  - `mp_ref` (struct, line 28)
+  - `gid` (type_alias, line 20) `typedef struct mp_chan { uint64_t gid;`
+  - `c` (type_alias, line 25) `typedef struct mp_table { mp_chan c[MP_MAX_CHANNELS];`
+  - `gid` (type_alias, line 27) `typedef struct mp_ref { uint64_t gid;`
+  - `mp_init` (function, line 30) `void mp_init(mp_table *t);`
+  - `mp_transfer` (function, line 34) `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side);`
+  - `mp_route` (function, line 37) `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest);`
+  - `mp_close` (function, line 40) `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side);`
+  - `mp_gone` (function, line 43) `void mp_gone(mp_table *t, uint32_t uid);`
+  - `mp_parse` (function, line 48) `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap);`
+  - `FREEDOM_MSG_PORT_H` (macro, line 2) `#define FREEDOM_MSG_PORT_H`
+  - `MP_MAX_CHANNELS` (macro, line 17) `#define MP_MAX_CHANNELS`
+  - `MP_MAX_PER_MSG` (macro, line 18) `#define MP_MAX_PER_MSG`
+  - `MP_GID_MAX` (macro, line 19) `#define MP_GID_MAX`
+- Imported by: `fuzz/fuzz_msg_port.c`, `gui/browser_ui.c`, `src/msg_port.c`, `tests/test_frame_host.c`, `tests/test_msg_port.c`
+
+## include/nav_token.h
+- Doc: nt_token: include <stdint.h>
+- Layer: utility
+- Language: h
+- Symbols:
+  - `nt_route_kind` (enum, line 18)
+  - `nt_token` (type_alias, line 15) `typedef struct nt_token nt_token;`
+  - `nt_new` (function, line 20) `nt_token *nt_new(void);`
+  - `nt_ref` (function, line 21) `nt_token *nt_ref(nt_token *t);`
+  - `nt_unref` (function, line 22) `void nt_unref(nt_token **t);`
+  - `nt_cancel` (function, line 23) `void nt_cancel(nt_token *t);`
+  - `nt_cancelled` (function, line 24) `int nt_cancelled(const nt_token *t);`
+  - `nt_set_foreground` (function, line 25) `void nt_set_foreground(nt_token *t, int on);`
+  - `nt_foreground` (function, line 26) `int nt_foreground(const nt_token *t);`
+  - `nt_id` (function, line 27) `uint64_t nt_id(const nt_token *t);`
+  - `FREEDOM_NAV_TOKEN_H` (macro, line 2) `#define FREEDOM_NAV_TOKEN_H`
+- Imported by: `fuzz/fuzz_nav_token.c`, `gui/browser_ui.c`, `src/nav_token.c`, `tests/test_nav_token.c`
+
+## include/net_guard.h
+- Doc: ng_request: #ifndef __STDC_VERSION__ #error "net_guard requires C11" #endif #ifdef __cplusplus...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ng_request` (struct, line 26)
+  - `ng_verdict` (enum, line 20)
+  - `ng_addr_is_private` (function, line 38) `int ng_addr_is_private(int family, const unsigned char *addr, size_t len);`
+  - `ng_text_is_private` (function, line 42) `int ng_text_is_private(const char *ip_text);`
+  - `ng_host_is_ip` (function, line 46) `int ng_host_is_ip(const char *host);`
+  - `ng_host_is_local` (function, line 50) `int ng_host_is_local(const char *host);`
+  - `FREEDOM_NET_GUARD_H` (macro, line 9) `#define FREEDOM_NET_GUARD_H`
+  - `NG_FAMILY_V4` (macro, line 22) `#define NG_FAMILY_V4`
+  - `NG_FAMILY_V6` (macro, line 23) `#define NG_FAMILY_V6`
+- Imported by: `fuzz/fuzz_net_guard.c`, `src/net_guard.c`, `src/secure_fetch.c`, `tests/test_net_guard.c`
+
+## include/net_realm.h
+- Doc: nr_realm_allows_http: 1 iff plain http:// is acceptable for this realm.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `nr_config` (struct, line 42)
+  - `nr_realm` (enum, line 29)
+  - `nr_route` (enum, line 35)
+  - `tor_enabled` (type_alias, line 41) `typedef struct nr_config { int tor_enabled;`
+  - `NR_ROUTE_BLOCKED` (function, line 57) `* NR_ROUTE_BLOCKED (fail closed: never route what cannot be classified). A realm * whose proxy is not enabled =>...`
+  - `address` (function, line 62) `* and encrypts by its address (the I2P destination / onion key), so http over it is * not a downgrade. Currently...`
+  - `nr_realm_allows_http` (function, line 66) `int nr_realm_allows_http(nr_realm r);`
+  - `nr_realm_name` (function, line 69) `const char *nr_realm_name(nr_realm r);`
+  - `nr_route_name` (function, line 70) `const char *nr_route_name(nr_route r);`
+  - `FREEDOM_NET_REALM_H` (macro, line 2) `#define FREEDOM_NET_REALM_H`
+- Imported by: `gui/browser_ui.c`, `src/freedom.c`, `src/net_realm.c`, `tests/test_net_realm.c`
+
+## include/os_sandbox.h
+- Doc: os_violation: function (os_policy_allows) that mirrors the installed BPF program.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `os_fs_rule` (struct, line 108)
+  - `os_status` (enum, line 21)
+  - `os_violation` (enum, line 30)
+  - `os_fs_access` (enum, line 102)
+  - `flags` (function, line 39) `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
+  - `os_policy_size` (function, line 43) `size_t os_policy_size(void);`
+  - `os_prot_allowed` (function, line 52) `int os_prot_allowed(long syscall_nr, unsigned long prot);`
+  - `denied` (function, line 59) `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
+  - `namespace` (function, line 75) `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
+  - `os_namespace_flags` (function, line 81) `int os_namespace_flags(void);`
+  - `os_landlock_abi` (function, line 114) `int os_landlock_abi(void);`
+  - `FREEDOM_OS_SANDBOX_H` (macro, line 2) `#define FREEDOM_OS_SANDBOX_H`
+- Imported by: `src/os_sandbox.c`, `src/renderer.c`, `src/tab.c`, `tests/test_os_sandbox.c`
+
 ## include/page_view.h
 - Doc: pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt...
 - Layer: presentation
@@ -10,10 +271,11 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `pv_box_def` (struct, line 476)
   - `pv_cont_def` (struct, line 818)
   - `pv_view` (struct, line 869)
-  - `shc_cache` (struct, line 949)
-  - `pv_cq_src` (struct, line 960)
-  - `pv_node_ids` (struct, line 980)
-  - `pv_text_ext` (struct, line 1118)
+  - `shc_cache` (struct, line 954)
+  - `pv_cq_src` (struct, line 965)
+  - `pv_node_ids` (struct, line 985)
+  - `pv_text_ext` (struct, line 1123)
+  - `pv_canvas` (struct, line 1371)
   - `pv_status` (enum, line 34)
   - `pv_kind` (enum, line 81)
   - `pv_input_type` (enum, line 97)
@@ -21,8 +283,9 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `kind` (type_alias, line 131) `typedef struct pv_run { pv_kind kind;`
   - `parent_id` (type_alias, line 476) `typedef struct pv_box_def { int parent_id;`
   - `parent_id` (type_alias, line 817) `typedef struct pv_cont_def { int parent_id;`
-  - `pv_computed` (type_alias, line 996) `typedef struct pv_computed pv_computed;`
-  - `word_spacing` (type_alias, line 1118) `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;`
+  - `pv_computed` (type_alias, line 1001) `typedef struct pv_computed pv_computed;`
+  - `word_spacing` (type_alias, line 1123) `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;`
+  - `node` (type_alias, line 1371) `typedef struct pv_canvas { int32_t node;`
   - `container` (function, line 242) `* cont_id groups runs of one container (-1 = none);`
   - `bx_display` (function, line 243) `* bx_display (flex/grid);`
   - `order` (function, line 307) `* groups the runs of ONE floated element in document order (-1 = not in a float);`
@@ -30,60 +293,65 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `CSS_LEN_UNSET` (function, line 578) `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...`
   - `scale` (function, line 653) `* scale(1)) and rotate in whole degrees (transform_rotate);`
   - `tree` (function, line 698) `* box tree (a mask covers its whole subtree);`
-  - `declare` (function, line 901) `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...`
-  - `nonzero` (function, line 913) `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...`
-  - `resolved` (function, line 920) `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...`
-  - `policy` (function, line 928) `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...`
-  - `pv_computed_new` (function, line 997) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...`
-  - `pv_computed_new_cached` (function, line 1000) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...`
-  - `pv_computed_get` (function, line 1008) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color);`
-  - `pv_computed_free` (function, line 1011) `void pv_computed_free(pv_computed *pc);`
-  - `cause` (function, line 1015) `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...`
-  - `pv_new` (function, line 1027) `pv_view *pv_new(void);`
-  - `form` (function, line 1046) `* form (-1 if none);`
-  - `pv_set_emphasis` (function, line 1078) `void pv_set_emphasis(pv_view *v, int bold, int italic);`
-  - `default` (function, line 1083) `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);`
-  - `pv_set_color` (function, line 1086) `void pv_set_color(pv_view *v, int fg_rgb);`
-  - `pv_set_bgcolor` (function, line 1093) `void pv_set_bgcolor(pv_view *v, int bg_rgb);`
-  - `pv_set_text_style` (function, line 1102) `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);`
-  - `pv_text_ext_reset` (function, line 1165) `void pv_text_ext_reset(pv_text_ext *e);`
-  - `ancestors` (function, line 1170) `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...`
-  - `pv_set_text_ext` (function, line 1180) `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
-  - `pv_set_grad_text` (function, line 1186) `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);`
-  - `run` (function, line 1189) `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...`
-  - `pv_set_row_span` (function, line 1202) `void pv_set_row_span(pv_view *v, int row_span);`
-  - `pv_set_grid_area` (function, line 1206) `void pv_set_grid_area(pv_view *v, int row_start, int col_start);`
-  - `pv_set_grid_rows` (function, line 1207) `void pv_set_grid_rows(pv_view *v, int grid_rows);`
-  - `pv_set_ua_tag` (function, line 1212) `void pv_set_ua_tag(pv_view *v, int ua_tag);`
-  - `pv_set_cont_box` (function, line 1216) `void pv_set_cont_box(pv_view *v, int cont_box_id);`
-  - `pv_set_grid` (function, line 1217) `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
-  - `pv_set_flex` (function, line 1225) `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...`
-  - `pv_set_flex_mauto` (function, line 1228) `void pv_set_flex_mauto(pv_view *v, int mauto);`
-  - `pv_set_cont_item` (function, line 1232) `void pv_set_cont_item(pv_view *v, int cont_item);`
-  - `pv_set_float_w` (function, line 1243) `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...`
-  - `pv_set_float` (function, line 1246) `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
-  - `pv_set_box` (function, line 1256) `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);`
-  - `pv_set_box_pct` (function, line 1262) `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);`
-  - `pv_set_box_maxw` (function, line 1267) `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);`
-  - `pv_set_node_id` (function, line 1272) `void pv_set_node_id(pv_view *v, dom_node_id node_id);`
-  - `pv_set_block_id` (function, line 1277) `void pv_set_block_id(pv_view *v, int block_id);`
-  - `pv_set_own_box` (function, line 1281) `void pv_set_own_box(pv_view *v, int box_id);`
-  - `pv_set_oof` (function, line 1285) `void pv_set_oof(pv_view *v, int oof);`
-  - `pv_set_justify_self` (function, line 1288) `void pv_set_justify_self(pv_view *v, int justify_self);`
-  - `pv_set_block_node` (function, line 1291) `void pv_set_block_node(pv_view *v, dom_node_id id);`
-  - `pv_set_br_line` (function, line 1303) `void pv_set_br_line(pv_view *v, int br_line);`
-  - `pv_cont_count` (function, line 1318) `size_t pv_cont_count(const pv_view *v);`
-  - `pv_cont_at` (function, line 1319) `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);`
-  - `pv_set_input_checked` (function, line 1323) `void pv_set_input_checked(pv_view *v, int checked);`
-  - `pv_set_input_placeholder` (function, line 1327) `void pv_set_input_placeholder(pv_view *v, int ph_color);`
-  - `pv_svg_append_root_attrs` (function, line 1333) `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);`
-  - `pv_placeholder_color` (function, line 1336) `int pv_placeholder_color(const css_style *ph);`
-  - `pv_set_input_select_opts` (function, line 1340) `void pv_set_input_select_opts(pv_view *v, const char *select_opts);`
-  - `pv_free` (function, line 1343) `void pv_free(pv_view *v);`
-  - `pv_count` (function, line 1346) `size_t pv_count(const pv_view *v);`
-  - `pv_at` (function, line 1347) `const pv_run *pv_at(const pv_view *v, size_t i);`
-  - `pv_box_count` (function, line 1351) `size_t pv_box_count(const pv_view *v);`
-  - `pv_box_at` (function, line 1352) `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
+  - `declare` (function, line 906) `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...`
+  - `nonzero` (function, line 918) `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...`
+  - `resolved` (function, line 925) `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...`
+  - `policy` (function, line 933) `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...`
+  - `pv_computed_new` (function, line 1002) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...`
+  - `pv_computed_new_cached` (function, line 1005) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...`
+  - `pv_computed_get` (function, line 1013) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color);`
+  - `pv_computed_free` (function, line 1016) `void pv_computed_free(pv_computed *pc);`
+  - `cause` (function, line 1020) `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...`
+  - `pv_new` (function, line 1032) `pv_view *pv_new(void);`
+  - `form` (function, line 1051) `* form (-1 if none);`
+  - `pv_set_emphasis` (function, line 1083) `void pv_set_emphasis(pv_view *v, int bold, int italic);`
+  - `default` (function, line 1088) `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);`
+  - `pv_set_color` (function, line 1091) `void pv_set_color(pv_view *v, int fg_rgb);`
+  - `pv_set_bgcolor` (function, line 1098) `void pv_set_bgcolor(pv_view *v, int bg_rgb);`
+  - `pv_set_text_style` (function, line 1107) `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);`
+  - `pv_text_ext_reset` (function, line 1170) `void pv_text_ext_reset(pv_text_ext *e);`
+  - `ancestors` (function, line 1175) `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...`
+  - `pv_set_text_ext` (function, line 1185) `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
+  - `pv_set_grad_text` (function, line 1191) `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);`
+  - `run` (function, line 1194) `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...`
+  - `pv_set_row_span` (function, line 1207) `void pv_set_row_span(pv_view *v, int row_span);`
+  - `pv_set_grid_area` (function, line 1211) `void pv_set_grid_area(pv_view *v, int row_start, int col_start);`
+  - `pv_set_grid_rows` (function, line 1212) `void pv_set_grid_rows(pv_view *v, int grid_rows);`
+  - `pv_set_ua_tag` (function, line 1217) `void pv_set_ua_tag(pv_view *v, int ua_tag);`
+  - `pv_set_cont_box` (function, line 1221) `void pv_set_cont_box(pv_view *v, int cont_box_id);`
+  - `pv_set_grid` (function, line 1222) `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
+  - `pv_set_flex` (function, line 1230) `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...`
+  - `pv_set_flex_mauto` (function, line 1233) `void pv_set_flex_mauto(pv_view *v, int mauto);`
+  - `pv_set_cont_item` (function, line 1237) `void pv_set_cont_item(pv_view *v, int cont_item);`
+  - `pv_set_float_w` (function, line 1248) `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...`
+  - `pv_set_float` (function, line 1251) `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
+  - `pv_set_box` (function, line 1261) `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);`
+  - `pv_set_box_pct` (function, line 1267) `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);`
+  - `pv_set_box_maxw` (function, line 1272) `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);`
+  - `pv_set_node_id` (function, line 1277) `void pv_set_node_id(pv_view *v, dom_node_id node_id);`
+  - `pv_set_block_id` (function, line 1282) `void pv_set_block_id(pv_view *v, int block_id);`
+  - `pv_set_own_box` (function, line 1286) `void pv_set_own_box(pv_view *v, int box_id);`
+  - `pv_set_oof` (function, line 1290) `void pv_set_oof(pv_view *v, int oof);`
+  - `pv_set_justify_self` (function, line 1293) `void pv_set_justify_self(pv_view *v, int justify_self);`
+  - `pv_set_block_node` (function, line 1296) `void pv_set_block_node(pv_view *v, dom_node_id id);`
+  - `pv_set_br_line` (function, line 1308) `void pv_set_br_line(pv_view *v, int br_line);`
+  - `pv_cont_count` (function, line 1323) `size_t pv_cont_count(const pv_view *v);`
+  - `pv_cont_at` (function, line 1324) `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);`
+  - `pv_set_input_checked` (function, line 1328) `void pv_set_input_checked(pv_view *v, int checked);`
+  - `pv_set_input_placeholder` (function, line 1332) `void pv_set_input_placeholder(pv_view *v, int ph_color);`
+  - `pv_svg_append_root_attrs` (function, line 1338) `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);`
+  - `pv_placeholder_color` (function, line 1341) `int pv_placeholder_color(const css_style *ph);`
+  - `pv_set_input_select_opts` (function, line 1345) `void pv_set_input_select_opts(pv_view *v, const char *select_opts);`
+  - `pv_free` (function, line 1348) `void pv_free(pv_view *v);`
+  - `pv_count` (function, line 1351) `size_t pv_count(const pv_view *v);`
+  - `pv_at` (function, line 1352) `const pv_run *pv_at(const pv_view *v, size_t i);`
+  - `pv_box_count` (function, line 1356) `size_t pv_box_count(const pv_view *v);`
+  - `pv_box_at` (function, line 1357) `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
+  - `pv_canvas_find` (function, line 1380) `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
+  - `pv_canvas_count` (function, line 1381) `size_t pv_canvas_count(const pv_view *v);`
+  - `pv_canvas_at` (function, line 1382) `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
+  - `pv_canvas_clear` (function, line 1383) `void pv_canvas_clear(pv_view *v);`
+  - `pv_canvas_src_node` (function, line 1385) `int32_t pv_canvas_src_node(const char *src);`
   - `FREEDOM_PAGE_VIEW_H` (macro, line 2) `#define FREEDOM_PAGE_VIEW_H`
   - `PV_BSHADOW_LAYERS` (macro, line 44) `#define PV_BSHADOW_LAYERS`
   - `PV_MAUTO_LEFT` (macro, line 46) `#define PV_MAUTO_LEFT`
@@ -100,17 +368,20 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `PV_BG_URL_MAX` (macro, line 78) `#define PV_BG_URL_MAX`
   - `PV_MASK_GEO_N` (macro, line 79) `#define PV_MASK_GEO_N`
   - `PV_GAP_WORD_SPACE` (macro, line 816) `#define PV_GAP_WORD_SPACE`
-  - `PV_UA_BODY_MARGIN` (macro, line 896) `#define PV_UA_BODY_MARGIN`
-  - `PV_UA_FIELD_BG` (macro, line 898) `#define PV_UA_FIELD_BG`
-  - `PV_CQ_MAX` (macro, line 959) `#define PV_CQ_MAX`
-  - `PV_BR_EMPTY` (macro, line 1294) `#define PV_BR_EMPTY`
-  - `PV_BR_CONT` (macro, line 1295) `#define PV_BR_CONT`
-  - `PV_BR_ATOM_SPACE` (macro, line 1299) `#define PV_BR_ATOM_SPACE`
-  - `PV_PH_THEME` (macro, line 1324) `#define PV_PH_THEME`
-  - `PV_PH_HIDDEN` (macro, line 1325) `#define PV_PH_HIDDEN`
-  - `PV_FRAME_SCHEME` (macro, line 1357) `#define PV_FRAME_SCHEME`
+  - `PV_UA_BODY_MARGIN` (macro, line 901) `#define PV_UA_BODY_MARGIN`
+  - `PV_UA_FIELD_BG` (macro, line 903) `#define PV_UA_FIELD_BG`
+  - `PV_CQ_MAX` (macro, line 964) `#define PV_CQ_MAX`
+  - `PV_BR_EMPTY` (macro, line 1299) `#define PV_BR_EMPTY`
+  - `PV_BR_CONT` (macro, line 1300) `#define PV_BR_CONT`
+  - `PV_BR_ATOM_SPACE` (macro, line 1304) `#define PV_BR_ATOM_SPACE`
+  - `PV_PH_THEME` (macro, line 1329) `#define PV_PH_THEME`
+  - `PV_PH_HIDDEN` (macro, line 1330) `#define PV_PH_HIDDEN`
+  - `PV_FRAME_SCHEME` (macro, line 1362) `#define PV_FRAME_SCHEME`
+  - `PV_CANVAS_SCHEME` (macro, line 1366) `#define PV_CANVAS_SCHEME`
+  - `PV_CANVAS_DEF_W` (macro, line 1367) `#define PV_CANVAS_DEF_W`
+  - `PV_CANVAS_DEF_H` (macro, line 1368) `#define PV_CANVAS_DEF_H`
 - Depends on: `include/css.h`, `include/dom.h`, `include/html_parse.h`
-- Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_view.c`, `include/box_tree.h`, `include/frame_host.h`, `include/render_doc.h`, `include/tab.h`, `include/video_pick.h`, `src/dom_debug.c`, `src/freedom.c`, `src/page_view.c`, `src/tab.c`, `tests/test_box_tree.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
+- Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_view.c`, `include/box_tree.h`, `include/frame_host.h`, `include/render_doc.h`, `include/tab.h`, `include/video_pick.h`, `src/dom_debug.c`, `src/freedom.c`, `src/page_view.c`, `src/pv_canvas.c`, `src/tab.c`, `tests/test_box_tree.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
 ## include/pdf_export.h
 - Doc: pe_paginate: Deterministic pagination: lays the rows (document-space tops + heights, in order)...
@@ -153,6 +424,29 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `PT_MAX_SAMPLES` (macro, line 32) `#define PT_MAX_SAMPLES`
 - Imported by: `src/freedom.c`, `src/perf_trace.c`, `tests/test_perf_trace.c`
 
+## include/popup_link.h
+- Doc: pl_note: #define PL_MAX_LINKS 32 #define PL_MAX_TOKEN 65535 #define PL_REL_MAX   8      /*...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `pl_link_entry` (struct, line 21)
+  - `pl_table` (struct, line 27)
+  - `pl_note` (struct, line 30)
+  - `opener` (type_alias, line 20) `typedef struct pl_link_entry { uint32_t opener;`
+  - `e` (type_alias, line 26) `typedef struct pl_table { pl_link_entry e[PL_MAX_LINKS];`
+  - `dest` (type_alias, line 30) `typedef struct pl_note { uint32_t dest;`
+  - `pl_init` (function, line 32) `void pl_init(pl_table *t);`
+  - `pl_link` (function, line 36) `int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token);`
+  - `pl_opener_of` (function, line 39) `int pl_opener_of(const pl_table *t, uint32_t popup_uid, uint32_t *opener_uid, int *token);`
+  - `pl_popup_of` (function, line 42) `uint32_t pl_popup_of(const pl_table *t, uint32_t opener_uid, int token);`
+  - `pl_route` (function, line 46) `int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t cap);`
+  - `pl_gone` (function, line 51) `size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap);`
+  - `FREEDOM_POPUP_LINK_H` (macro, line 2) `#define FREEDOM_POPUP_LINK_H`
+  - `PL_MAX_LINKS` (macro, line 17) `#define PL_MAX_LINKS`
+  - `PL_MAX_TOKEN` (macro, line 18) `#define PL_MAX_TOKEN`
+  - `PL_REL_MAX` (macro, line 19) `#define PL_REL_MAX`
+- Imported by: `fuzz/fuzz_popup_link.c`, `gui/browser_ui.c`, `src/popup_link.c`, `tests/test_popup_link.c`
+
 ## include/pq_seal.h
 - Doc: pqs_buf_free: DER of the PRIVATE key: secret, the caller seals it before it touches disk. *der...
 - Layer: utility
@@ -168,330 +462,6 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `PQS_CT_LEN` (macro, line 22) `#define PQS_CT_LEN`
 - Depends on: `include/local_store.h`
 - Imported by: `src/http_cache.c`, `src/pq_seal.c`, `tests/test_pq_seal.c`
-
-## include/prefetch.h
-- Doc: pf_ref: One scanned reference. url is the RAW attribute value (the policy-gated fetcher *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `pf_ref` (struct, line 42)
-  - `pf_list` (struct, line 53)
-  - `pf_job` (struct, line 80)
-  - `pf_pool` (struct, line 90)
-  - `pf_gated_fetch` (struct, line 159)
-  - `pf_kind` (enum, line 35)
-  - `pf_job_state` (enum, line 73)
-  - `kind` (type_alias, line 42) `typedef struct pf_ref { pf_kind kind;`
-  - `refs` (type_alias, line 52) `typedef struct pf_list { pf_ref refs[PF_MAX_REFS];`
-  - `jobs` (type_alias, line 89) `typedef struct pf_pool { pf_job jobs[PF_MAX_JOBS];`
-  - `inner` (type_alias, line 159) `typedef struct pf_gated_fetch { pf_fetch_fn inner;`
-  - `pf_scan` (function, line 62) `int pf_scan(const char *html, size_t len, pf_list *out);`
-  - `pf_list_free` (function, line 63) `void pf_list_free(pf_list *l);`
-  - `specifiers` (function, line 110) `* specifiers (each < PF_SPEC_MAX) into out[k] and returns how many. Pure. */ size_t pf_scan_imports(const char *js...`
-  - `pf_find_importmap` (function, line 115) `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n);`
-  - `started` (function, line 121) `* to fetch or no thread started (the caller fetches serially). */ int pf_pool_start_page(pf_pool *p, const char...`
-  - `pf_pool_add` (function, line 127) `int pf_pool_add(pf_pool *p, const char *url);`
-  - `fetch` (function, line 132) `* claiming jobs and running fetch(ctx, "GET", url, ...). Returns 0 on success or * -1 when no thread could start...`
-  - `pf_pool_take` (function, line 145) `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype);`
-  - `pf_pool_finish` (function, line 151) `void pf_pool_finish(pf_pool *p);`
-  - `pool` (function, line 155) `* whose URL is pooled is served from the pool (a failed prefetch propagates the * failure -- never refetched);`
-  - `pf_pooled_fetch` (function, line 165) `int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
-  - `FREEDOM_PREFETCH_H` (macro, line 2) `#define FREEDOM_PREFETCH_H`
-  - `PF_MAX_REFS` (macro, line 47) `#define PF_MAX_REFS`
-  - `PF_MAX_THREADS` (macro, line 48) `#define PF_MAX_THREADS`
-  - `PF_MAX_JOBS` (macro, line 49) `#define PF_MAX_JOBS`
-  - `PF_MAX_IMPORTS` (macro, line 50) `#define PF_MAX_IMPORTS`
-  - `PF_SPEC_MAX` (macro, line 51) `#define PF_SPEC_MAX`
-- Imported by: `fuzz/fuzz_prefetch.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/prefetch.c`, `tests/test_prefetch.c`
-
-## include/prefs.h
-- Doc: prefs_init: Safe defaults (a virgin session: everything private/off, zoom 100%, *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `prefs_entry` (struct, line 45)
-  - `prefs_state` (struct, line 50)
-  - `prefs_status` (enum, line 36)
-  - `theme_mode` (type_alias, line 49) `typedef struct prefs_state { int theme_mode;`
-  - `prefs_init` (function, line 66) `void prefs_init(prefs_state *p);`
-  - `prefs_free` (function, line 69) `void prefs_free(prefs_state *p);`
-  - `free` (function, line 72) `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
-  - `prefs_bookmark_index` (function, line 82) `int prefs_bookmark_index(const prefs_state *p, const char *url);`
-  - `prefs_suggest` (function, line 101) `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);`
-  - `anyway` (function, line 106) `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());`
-  - `FREEDOM_PREFS_H` (macro, line 2) `#define FREEDOM_PREFS_H`
-  - `PREFS_VERSION` (macro, line 26) `#define PREFS_VERSION`
-  - `PREFS_MAX_URL` (macro, line 27) `#define PREFS_MAX_URL`
-  - `PREFS_MAX_TITLE` (macro, line 28) `#define PREFS_MAX_TITLE`
-  - `PREFS_MAX_BOOKMARKS` (macro, line 29) `#define PREFS_MAX_BOOKMARKS`
-  - `PREFS_MAX_HISTORY` (macro, line 30) `#define PREFS_MAX_HISTORY`
-  - `PREFS_MAX_TEXT` (macro, line 31) `#define PREFS_MAX_TEXT`
-  - `PREFS_PAGE_HISTORY` (macro, line 34) `#define PREFS_PAGE_HISTORY`
-- Imported by: `fuzz/fuzz_prefs.c`, `gui/browser_ui.c`, `include/profile.h`, `include/ui.h`, `src/prefs.c`, `tests/test_prefs.c`, `tests/test_profile.c`
-
-## include/pres_hints.h
-- Doc: pres_hints (ph_) -- HTML presentational attributes as zero-specificity style.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ph_parse_dimension` (function, line 24) `int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille);`
-  - `ph_apply` (function, line 31) `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs);`
-  - `ph_parse_nonneg` (function, line 34) `int ph_parse_nonneg(const char *s, size_t len, int *out);`
-  - `ph_table_cellpadding` (function, line 37) `int ph_table_cellpadding(ph_attr_fn get, void *ctx);`
-  - `ph_cell_padding` (function, line 41) `void ph_cell_padding(int cellpad, css_style *cs);`
-  - `FREEDOM_PRES_HINTS_H` (macro, line 8) `#define FREEDOM_PRES_HINTS_H`
-  - `PH_ATTR_MAX` (macro, line 17) `#define PH_ATTR_MAX`
-  - `PH_DIM_MAX_PX` (macro, line 18) `#define PH_DIM_MAX_PX`
-  - `PH_CENTERED` (macro, line 26) `#define PH_CENTERED`
-  - `PH_QUIRKS` (macro, line 27) `#define PH_QUIRKS`
-- Depends on: `include/css.h`
-- Imported by: `fuzz/fuzz_table_layout.c`, `src/page_view.c`, `src/pres_hints.c`, `tests/test_pres_hints.c`
-
-## include/profile.h
-- Doc: profile_close: Loads and decrypts prefs.bin over an out ALREADY initialised (prefs_init).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `profile_ctx` (struct, line 46)
-  - `profile_status` (enum, line 35)
-  - `dir` (type_alias, line 45) `typedef struct profile_ctx { char dir[1024];`
-  - `absent` (function, line 53) `* the keyfile when absent (0600, atomic write);`
-  - `closed` (function, line 54) `* wrong size fails closed (PROFILE_ERR_KEY, never overwritten). Derives the * AEAD key (Argon2id, per-device salt)...`
-  - `profile_close` (function, line 67) `void profile_close(profile_ctx *ctx);`
-  - `FREEDOM_PROFILE_H` (macro, line 2) `#define FREEDOM_PROFILE_H`
-  - `PROFILE_KEY_FILE` (macro, line 32) `#define PROFILE_KEY_FILE`
-  - `PROFILE_PREFS_FILE` (macro, line 33) `#define PROFILE_PREFS_FILE`
-- Depends on: `include/local_store.h`, `include/prefs.h`
-- Imported by: `gui/browser_ui.c`, `src/profile.c`, `tests/test_profile.c`
-
-## include/psl_data.h
-- Layer: data_access
-- Language: h
-- Symbols:
-  - `psl_rules` (variable, line 21) `extern const char *const psl_rules[];`
-  - `psl_rules_n` (variable, line 22) `extern const size_t psl_rules_n;`
-  - `psl_wildcards` (variable, line 23) `extern const char *const psl_wildcards[];`
-  - `psl_wildcards_n` (variable, line 24) `extern const size_t psl_wildcards_n;`
-  - `psl_exceptions` (variable, line 25) `extern const char *const psl_exceptions[];`
-  - `psl_exceptions_n` (variable, line 26) `extern const size_t psl_exceptions_n;`
-  - `FREEDOM_PSL_DATA_H` (macro, line 2) `#define FREEDOM_PSL_DATA_H`
-- Imported by: `src/request_policy.c`
-
-## include/render_doc.h
-- Doc: rd_block: One paint-ready block in document order. text is owned, NUL-terminated and valid...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `rd_block` (struct, line 64)
-  - `rd_doc` (struct, line 268)
-  - `img_fail_reason` (enum, line 34)
-  - `rd_kind` (enum, line 42)
-  - `rd_status` (enum, line 303)
-  - `kind` (type_alias, line 64) `typedef struct rd_block { rd_kind kind;`
-  - `list` (function, line 18) `* inert display list (page_view) and the presentation orchestrator (the GUI and * the --headless writer). It decides...`
-  - `RD_IMAGE` (function, line 59) `* RD_IMAGE (image src) and RD_INPUT (the owning form's action);`
-  - `form` (function, line 63) `* form (-1 = none);`
-  - `default` (function, line 154) `* default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer...`
-  - `to` (function, line 254) `* belongs to (-1 = none);`
-  - `rdp_images_warning` (function, line 312) `* rdp_images_warning() is prepended so the user is always told. Each image * becomes an RD_IMAGE block whose...`
-  - `rd_free` (function, line 322) `void rd_free(rd_doc *d);`
-  - `rd_count` (function, line 325) `size_t rd_count(const rd_doc *d);`
-  - `rd_at` (function, line 326) `const rd_block *rd_at(const rd_doc *d, size_t i);`
-  - `rd_box_count` (function, line 330) `size_t rd_box_count(const rd_doc *d);`
-  - `rd_box_at` (function, line 331) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i);`
-  - `rd_cont_count` (function, line 335) `size_t rd_cont_count(const rd_doc *d);`
-  - `rd_cont_at` (function, line 336) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);`
-  - `rd_kind_name` (function, line 340) `const char *rd_kind_name(rd_kind k);`
-  - `rd_block_tag` (function, line 348) `const char *rd_block_tag(const rd_block *b);`
-  - `rd_block_heading_level` (function, line 355) `int rd_block_heading_level(const rd_block *b);`
-  - `decision` (function, line 358) `* decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char...`
-  - `IMG_FAIL_OK` (function, line 364) `* IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);`
-  - `rd_input_label` (function, line 369) `const char *rd_input_label(int input_type);`
-  - `rd_input_invisible` (function, line 374) `int rd_input_invisible(int input_type);`
-  - `FREEDOM_RENDER_DOC_H` (macro, line 2) `#define FREEDOM_RENDER_DOC_H`
-- Depends on: `include/page_view.h`, `include/render_policy.h`
-- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/browser_ui.c`, `include/dom_debug.h`, `src/freedom.c`, `src/render_doc.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`
-
-## include/render_policy.h
-- Doc: rdp_caps: Render capabilities for a page.
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `rdp_caps` (struct, line 32)
-  - `rdp_img_decision` (enum, line 39)
-  - `images` (type_alias, line 32) `typedef struct rdp_caps { bool images;`
-  - `rdp_is_tracking_pixel` (function, line 53) `int rdp_is_tracking_pixel(int w, int h);`
-  - `size` (function, line 56) `* announced size (e.g. <img width height>);`
-  - `rdp_img_reason` (function, line 66) `const char *rdp_img_reason(rdp_img_decision d);`
-  - `rdp_images_warning` (function, line 69) `const char *rdp_images_warning(void);`
-  - `FREEDOM_RENDER_POLICY_H` (macro, line 2) `#define FREEDOM_RENDER_POLICY_H`
-  - `RDP_TRACKER_MAX_DIM` (macro, line 27) `#define RDP_TRACKER_MAX_DIM`
-- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/browser_ui.c`, `include/render_doc.h`, `include/webcaps.h`, `src/freedom.c`, `src/render_policy.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`, `tests/test_render_policy.c`
-
-## include/renderer.h
-- Doc: rd_result_free: Renders untrusted HTML out-of-process and returns an inert title + text. html ==...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `rd_result` (struct, line 29)
-  - `rd_status` (enum, line 20)
-  - `status` (type_alias, line 28) `typedef struct rd_result { rd_status status;`
-  - `rd_result_free` (function, line 46) `void rd_result_free(rd_result *out);`
-  - `FREEDOM_RENDERER_H` (macro, line 2) `#define FREEDOM_RENDERER_H`
-  - `RD_MAX_INPUT` (macro, line 37) `#define RD_MAX_INPUT`
-  - `RD_MAX_FIELD` (macro, line 38) `#define RD_MAX_FIELD`
-- Imported by: `src/renderer.c`, `tests/test_renderer.c`
-
-## include/request_policy.h
-- Doc: rp_headers_have: 1 when the sanitized block `lines` carries a header called `name`...
-- Layer: business_logic
-- Language: h
-- Symbols:
-  - `rp_decision` (enum, line 21)
-  - `rp_headers_have` (function, line 61) `static inline int rp_headers_have(const char *lines, const char *name)`
-  - `rp_host_of` (function, line 30) `int rp_host_of(const char *url, char *out, size_t out_size);`
-  - `rp_site_of` (function, line 34) `int rp_site_of(const char *host, char *out, size_t out_size);`
-  - `rp_same_site` (function, line 37) `int rp_same_site(const char *top_level_url, const char *request_url);`
-  - `rp_sanitize_request_headers` (function, line 57) `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap);`
-  - `FREEDOM_REQUEST_POLICY_H` (macro, line 2) `#define FREEDOM_REQUEST_POLICY_H`
-  - `RP_HDR_MAX_COUNT` (macro, line 43) `#define RP_HDR_MAX_COUNT`
-  - `RP_HDR_MAX_BYTES` (macro, line 44) `#define RP_HDR_MAX_BYTES`
-  - `RP_HDR_NAME_MAX` (macro, line 45) `#define RP_HDR_NAME_MAX`
-  - `RP_HDR_VALUE_MAX` (macro, line 46) `#define RP_HDR_VALUE_MAX`
-- Imported by: `fuzz/fuzz_hls.c`, `fuzz/fuzz_request_headers.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/hls.c`, `src/render_policy.c`, `src/request_policy.c`, `src/secure_fetch.c`, `src/tab.c`, `tests/test_request_policy.c`
-
-## include/scroll_req.h
-- Doc: srq_encode: Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `srq_req` (struct, line 37)
-  - `srq_view` (struct, line 47)
-  - `srq_kind` (enum, line 24)
-  - `srq_behavior` (enum, line 31)
-  - `srq_block` (enum, line 33)
-  - `kind` (type_alias, line 36) `typedef struct srq_req { int kind;`
-  - `scroll` (type_alias, line 46) `typedef struct srq_view { double scroll;`
-  - `srq_encode` (function, line 58) `void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N]);`
-  - `srq_decode` (function, line 64) `int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out);`
-  - `srq_target` (function, line 71) `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom, double *out);`
-  - `srq_smooth` (function, line 76) `int srq_smooth(const srq_req *r, int root_smooth);`
-  - `FREEDOM_SCROLL_REQ_H` (macro, line 2) `#define FREEDOM_SCROLL_REQ_H`
-  - `SRQ_MAX_COORD` (macro, line 21) `#define SRQ_MAX_COORD`
-  - `SRQ_WIRE_N` (macro, line 22) `#define SRQ_WIRE_N`
-- Imported by: `fuzz/fuzz_scroll_req.c`, `gui/browser_ui.c`, `include/tab.h`, `src/scroll_req.c`, `src/tab.c`, `tests/test_scroll_req.c`
-
-## include/secure_fetch.h
-- Doc: sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `sf_chain_info` (struct, line 67)
-  - `sf_config` (struct, line 86)
-  - `sf_response` (struct, line 145)
-  - `sf_status` (enum, line 24)
-  - `sf_policy` (enum, line 47)
-  - `sf_proxy_type` (enum, line 76)
-  - `policy` (type_alias, line 85) `typedef struct sf_config { sf_policy policy;`
-  - `status` (type_alias, line 144) `typedef struct sf_response { sf_status status;`
-  - `sf_ws` (type_alias, line 340) `typedef struct sf_ws sf_ws;`
-  - `validators` (function, line 18) `* The security logic lives in pure validators (no I/O);`
-  - `rp_sanitize_request_headers` (function, line 115) `* rp_sanitize_request_headers ("Name: value\n" lines);`
-  - `sf_global_init` (function, line 242) `void sf_global_init(void);`
-  - `EXCLUDED` (function, line 248) `* cookies are EXCLUDED (network-only, never exposed to JS) and expired cookies skipped. * Only for a TRUSTED host...`
-  - `sf_cookie_put` (function, line 255) `void sf_cookie_put(const char *url, const char *namevalue);`
-  - `sf_cookie_line_matches` (function, line 260) `int sf_cookie_line_matches(const char *line, const char *host, const char *path, long now, char *out, size_t outsz);`
-  - `sf_user_agent_or_default` (function, line 269) `const char *sf_user_agent_or_default(const char *ua);`
-  - `sf_accept_language_or_default` (function, line 273) `const char *sf_accept_language_or_default(const char *lang);`
-  - `sf_impersonate_kex_groups` (function, line 277) `const char *sf_impersonate_kex_groups(void);`
-  - `sf_impersonate_tls13_ciphers` (function, line 278) `const char *sf_impersonate_tls13_ciphers(void);`
-  - `skipped` (function, line 298) `* skipped (a classical key exchange is accepted);`
-  - `sf_is_redirect_code` (function, line 309) `int sf_is_redirect_code(long http_code);`
-  - `sf_header_value` (function, line 320) `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);`
-  - `bits` (function, line 357) `* *flags receives CURLWS_* bits (text/binary/close/cont);`
-  - `sf_ws_fd` (function, line 364) `int sf_ws_fd(const sf_ws *ws);`
-  - `sf_ws_close` (function, line 367) `void sf_ws_close(sf_ws *ws);`
-  - `connection` (function, line 371) `* on each connection (Zero Trust). Each target is re-validated and a downgrade * to http:// is refused. Exceeding...`
-  - `sf_get` (function, line 380) `* sf_get (Zero Trust): an insecure POST is not representable. Does not follow * redirects (the caller inspects...`
-  - `sf_response_free` (function, line 391) `void sf_response_free(sf_response *resp);`
-  - `exhausted` (function, line 402) `* is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */ int sf_fallback_policy(sf_status...`
-  - `sf_rcache_put` (function, line 415) `int sf_rcache_put(const char *from, const char *to, time_t now);`
-  - `sf_rcache_get` (function, line 416) `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);`
-  - `sf_rcache_clear` (function, line 417) `void sf_rcache_clear(void);`
-  - `sf_rcache_set_backing` (function, line 426) `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx);`
-  - `FREEDOM_SECURE_FETCH_H` (macro, line 2) `#define FREEDOM_SECURE_FETCH_H`
-  - `SF_META_MAX` (macro, line 83) `#define SF_META_MAX`
-  - `SF_RESPONSE_HEADERS_MAX` (macro, line 84) `#define SF_RESPONSE_HEADERS_MAX`
-  - `SF_DEFAULT_KEX_GROUPS` (macro, line 181) `#define SF_DEFAULT_KEX_GROUPS`
-  - `SF_IMPERSONATE_KEX_GROUPS` (macro, line 190) `#define SF_IMPERSONATE_KEX_GROUPS`
-  - `SF_IMPERSONATE_TLS13_CIPHERS` (macro, line 191) `#define SF_IMPERSONATE_TLS13_CIPHERS`
-  - `SF_IMPERSONATE_TLS12_CIPHERS` (macro, line 195) `#define SF_IMPERSONATE_TLS12_CIPHERS`
-  - `SF_DEFAULT_USER_AGENT` (macro, line 206) `#define SF_DEFAULT_USER_AGENT`
-  - `SF_DEFAULT_MAX_BODY` (macro, line 207) `#define SF_DEFAULT_MAX_BODY`
-  - `SF_DEFAULT_TIMEOUT_MS` (macro, line 208) `#define SF_DEFAULT_TIMEOUT_MS`
-  - `SF_CONNECT_TIMEOUT_MS` (macro, line 231) `#define SF_CONNECT_TIMEOUT_MS`
-  - `SF_SUBRESOURCE_TIMEOUT_MS` (macro, line 232) `#define SF_SUBRESOURCE_TIMEOUT_MS`
-  - `SF_DEFAULT_MAX_REDIRECTS` (macro, line 233) `#define SF_DEFAULT_MAX_REDIRECTS`
-  - `SF_MAX_URL` (macro, line 234) `#define SF_MAX_URL`
-  - `SF_WS_MAX_MESSAGE` (macro, line 339) `#define SF_WS_MAX_MESSAGE`
-- Depends on: `include/anti_fp.h`
-- Imported by: `gui/browser_ui.c`, `include/cached_fetch.h`, `include/ws_hub.h`, `src/freedom.c`, `src/secure_fetch.c`, `src/tab.c`, `tests/itest_secure_fetch.c`, `tests/test_secure_fetch.c`
-
-## include/settings_page.h
-- Doc: stp_state: typedef enum stp_cat { STP_CAT_GENERAL = 0, STP_CAT_PRIVACY, STP_CAT_NETWORK...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `stp_state` (struct, line 35)
-  - `stp_changes` (struct, line 68)
-  - `stp_cat` (enum, line 22)
-  - `stp_theme` (enum, line 31)
-  - `stp_js` (enum, line 32)
-  - `cat` (type_alias, line 35) `typedef struct stp_state { stp_cat cat;`
-  - `token_ok` (type_alias, line 68) `typedef struct stp_changes { int token_ok;`
-  - `stp_render` (function, line 81) `size_t stp_render(const stp_state *s, char *out, size_t cap);`
-  - `stp_parse` (function, line 85) `void stp_parse(const char *query, const char *token, stp_changes *out);`
-  - `stp_cat_name` (function, line 91) `const char *stp_cat_name(stp_cat c);`
-  - `stp_token_ok` (function, line 95) `int stp_token_ok(const char *a, const char *b);`
-  - `stp_token_from_bytes` (function, line 99) `void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1]);`
-  - `FREEDOM_SETTINGS_PAGE_H` (macro, line 2) `#define FREEDOM_SETTINGS_PAGE_H`
-  - `STP_TOKEN_LEN` (macro, line 19) `#define STP_TOKEN_LEN`
-  - `STP_PAGE_MAX` (macro, line 20) `#define STP_PAGE_MAX`
-- Depends on: `include/identity.h`
-- Imported by: `fuzz/fuzz_settings_page.c`, `gui/browser_ui.c`, `src/settings_page.c`, `tests/test_settings_page.c`
-
-## include/sha2.h
-- Doc: sha_digest_len: sha2 -- one-shot SHA-1 / SHA-256 / SHA-384 / SHA-512 (FIPS 180-4), pure and...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `sha_alg` (enum, line 16)
-  - `sha_digest_len` (function, line 21) `size_t sha_digest_len(sha_alg alg);`
-  - `sha_alg_from_name` (function, line 24) `int sha_alg_from_name(const char *name, sha_alg *out);`
-  - `sha_digest` (function, line 28) `int sha_digest(sha_alg alg, const void *data, size_t len, uint8_t *out);`
-  - `FREEDOM_SHA2_H` (macro, line 2) `#define FREEDOM_SHA2_H`
-  - `SHA_MAX_DIGEST` (macro, line 18) `#define SHA_MAX_DIGEST`
-- Imported by: `src/js_env.c`, `src/sha2.c`, `tests/test_sha2.c`
-
-## include/sheet_cache.h
-- Doc: shc_key: Every input of the parse.
-- Layer: infrastructure
-- Language: h
-- Symbols:
-  - `shc_key` (struct, line 36)
-  - `shc_stats` (struct, line 43)
-  - `shc_cache` (type_alias, line 26) `typedef struct shc_cache shc_cache;`
-  - `shc_sheet` (type_alias, line 28) `typedef struct shc_sheet shc_sheet;`
-  - `hits` (type_alias, line 42) `typedef struct shc_stats { unsigned long hits;`
-  - `shc_new` (function, line 52) `shc_cache *shc_new(size_t max_text_bytes);`
-  - `shc_free` (function, line 55) `void shc_free(shc_cache *c);`
-  - `shc_acquire` (function, line 60) `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key);`
-  - `shc_css` (function, line 64) `const css_sheet *shc_css(const shc_sheet *s);`
-  - `shc_release` (function, line 67) `void shc_release(shc_sheet *s);`
-  - `shc_stats_get` (function, line 70) `void shc_stats_get(const shc_cache *c, shc_stats *out);`
-  - `FREEDOM_SHEET_CACHE_H` (macro, line 14) `#define FREEDOM_SHEET_CACHE_H`
-- Depends on: `include/css.h`
-- Imported by: `fuzz/fuzz_page_view.c`, `src/page_view.c`, `src/sheet_cache.c`, `src/tab.c`, `tests/test_page_view.c`, `tests/test_sheet_cache.c`
 
 
 Next: [KB_include_p6.md](KB_include_p6.md)

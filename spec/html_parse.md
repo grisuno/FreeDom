@@ -191,3 +191,11 @@ Semántica (Dado-Cuando-Entonces), todo **fail-closed** (ante la duda el `<link>
 
 Matriz de pruebas: básico (2 hojas + ruido `rel=icon`/sin-href), `rel` case-insensitive por token,
 `alternate` excluido, gate de `media`, tope, documento sin links, args NULL.
+
+## Scripting flag (tanda 111, 2026-11-30)
+
+`hp_config.scripting` (por defecto 0) parsea con el flag de scripting de HTML §13.2.6.4.4: con los
+scripts de la página activos, `<noscript>` es texto crudo y su `<style>`/`<link>`/marcado no existen.
+El worker lo pone exactamente cuando `run_js`. Caso real: `accounts.google.com` trae
+`<noscript><style>body{opacity:0}</style></noscript>`; aplicarlo dejaba la página de login en blanco.
+Con JS apagado el fallback (y su estilo) se sigue aplicando.

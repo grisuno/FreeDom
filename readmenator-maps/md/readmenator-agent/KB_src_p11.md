@@ -1,6 +1,57 @@
 # Subsystem: src (page 11 of 11)
 Previous: [KB_src_p10.md](KB_src_p10.md)
 
+## src/ui_layout.c
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `layout_push` (function, line 13) `static int layout_push(ui_layout *lay, size_t offset, size_t len)`
+  - `ui_wrap_text` (function, line 27) `ui_status ui_wrap_text(const char *text, size_t len, size_t max_cols, ui_layout *out)`
+  - `ui_layout_free` (function, line 91) `void ui_layout_free(ui_layout *lay)`
+  - `ui_clamp_scroll` (function, line 99) `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines)`
+- Depends on: `include/ui.h`
+
+## src/url.c
+- Doc: ci_prefix: produced; every assembly is bounded and reports overflow rather than truncate....
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ci_prefix` (function, line 20) `static int ci_prefix(const char *haystack, const char *prefix)`
+  - `copy_checked` (function, line 32) `static int copy_checked(char *out, size_t outsz, const char *src)`
+  - `cat_checked` (function, line 40) `static int cat_checked(char *out, size_t outsz, const char *src)`
+  - `ncat_checked` (function, line 49) `static int ncat_checked(char *out, size_t outsz, const char *src, size_t n)`
+  - `url_has_scheme` (function, line 59) `int url_has_scheme(const char *s)`
+  - `url_is_https` (function, line 73) `int url_is_https(const char *s)`
+  - `url_validate_https` (function, line 80) `url_status url_validate_https(const char *url)`
+  - `url_authority_len` (function, line 91) `size_t url_authority_len(const char *url)`
+  - `out_pop_segment` (function, line 102) `static void out_pop_segment(char *out, size_t *olen)`
+  - `url_remove_dot_segments` (function, line 109) `url_status url_remove_dot_segments(const char *path, char *out, size_t outsz)`
+  - `dir_len` (function, line 159) `static size_t dir_len(const char *base)`
+  - `url_resolve_https` (function, line 170) `url_status url_resolve_https(const char *base, const char *ref,
+                             char...`
+  - `is_space` (function, line 218) `static int is_space(int c)`
+  - `is_unreserved` (function, line 222) `static int is_unreserved(int c)`
+  - `append_query_encoded` (function, line 229) `static int append_query_encoded(char *out, size_t outsz, const char *src)`
+  - `assumed` (function, line 254) `* assumed (the caller already routed whitespace to search). */
+static int looks_like_host(const c...`
+  - `build_search` (function, line 303) `static url_status build_search(const char *query, char *out, size_t outsz)`
+  - `url_omnibox` (function, line 309) `url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz)`
+  - `host_equals` (function, line 378) `static int host_equals(const url_parts *p, const char *want)`
+  - `query_find_q` (function, line 393) `static const char *query_find_q(const char *search, size_t len, size_t *vlen)`
+  - `url_search_rewrite` (function, line 411) `url_status url_search_rewrite(const char *url, char *out, size_t outsz)`
+  - `url_extract_userinfo` (function, line 431) `url_status url_extract_userinfo(const char *url, char *out, size_t outsz,
+                       ...`
+  - `url_is_file` (function, line 525) `int url_is_file(const char *s)`
+  - `url_file_path` (function, line 531) `const char *url_file_path(const char *s)`
+  - `url_resolve_file` (function, line 535) `url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz)`
+  - `url_split` (function, line 584) `url_status url_split(const char *url, url_parts *out)`
+  - `copy_bounded` (function, line 645) `static url_status copy_bounded(char *out, size_t outsz, const char *a, size_t alen,
+             ...`
+  - `url_history_target` (function, line 654) `url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz)`
+  - `url_split_location` (function, line 688) `url_status url_split_location(const char *url, url_parts *out)`
+  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
+- Depends on: `include/url.h`
+
 ## src/video_controls.c
 - Layer: utility
 - Language: c
@@ -27,6 +78,27 @@ Previous: [KB_src_p10.md](KB_src_p10.md)
   - `vpk_first_video` (function, line 15) `const char *vpk_first_video(const pv_view *v)`
   - `vpk_for_frame` (function, line 26) `const char *vpk_for_frame(const pv_view *frame_view, const char *top_video)`
 - Depends on: `include/video_pick.h`
+
+## src/wamr_glue.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `rt_of` (function, line 16) `static wasm_module_inst_t rt_of(struct wasm_instance_t *inst)`
+  - `wg_set_budget` (function, line 20) `int wg_set_budget(struct wasm_instance_t *inst, int instructions)`
+  - `wg_memory` (function, line 29) `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size)`
+  - `wg_memory_grow` (function, line 42) `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta)`
+  - `wg_quiet` (function, line 53) `void wg_quiet(void)`
+  - `wg_prime_stack` (function, line 57) `void wg_prime_stack(void)`
+  - `wg_malloc` (function, line 67) `static void *wg_malloc(unsigned int size)`
+  - `memcpy` (function, line 71) `memcpy(p, &(size_t)`
+  - `wg_free` (function, line 76) `static void wg_free(void *ptr)`
+  - `wg_realloc` (function, line 85) `static void *wg_realloc(void *ptr, unsigned int size)`
+  - `memcpy` (function, line 94) `memcpy(q, &(size_t)`
+  - `wg_engine_new` (function, line 99) `struct wasm_engine_t *wg_engine_new(size_t budget)`
+  - `wg_heap_used` (function, line 109) `size_t wg_heap_used(void)`
+  - `configuration` (function, line 3) `* configuration (WAMR_CFLAGS);`
+  - `WG_HDR` (macro, line 65) `#define WG_HDR`
+- Depends on: `include/wamr_glue.h`
 
 ## src/web_storage.c
 - Doc: utf8_ok: Well-formed UTF-8, allowing encoded surrogates (WTF-8): a JS string may hold a lone...
@@ -58,10 +130,11 @@ Previous: [KB_src_p10.md](KB_src_p10.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `wc_safe` (function, line 10) `wc_caps wc_safe(void)`
-  - `wc_derive` (function, line 15) `wc_caps wc_derive(wc_input in)`
-  - `wc_from_flags` (function, line 43) `wc_caps wc_from_flags(bool js, bool css, bool images)`
-  - `wc_render_caps` (function, line 54) `rdp_caps wc_render_caps(wc_caps c)`
+  - `wc_safe` (function, line 12) `wc_caps wc_safe(void)`
+  - `wc_derive` (function, line 17) `wc_caps wc_derive(wc_input in)`
+  - `wc_from_flags` (function, line 45) `wc_caps wc_from_flags(bool js, bool css, bool images)`
+  - `wc_render_caps` (function, line 56) `rdp_caps wc_render_caps(wc_caps c)`
+  - `wc_tick_quota` (function, line 63) `int wc_tick_quota(const wc_caps *c)`
 - Depends on: `include/webcaps.h`
 
 ## src/webfont.c

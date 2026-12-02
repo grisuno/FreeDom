@@ -20,6 +20,7 @@ flowchart LR
     n_src_url_c__url_history_target["url.url_history_target"]
     n_src_url_c__url_is_file["url.url_is_file"]
     n_src_url_c__url_validate_https["url.url_validate_https"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_url_c__LLVMFuzzerTestOneInput -.-> n_include_url_h__url_is_https
     n_fuzz_fuzz_url_c__LLVMFuzzerTestOneInput -.-> n_include_url_h__url_split
     n_fuzz_fuzz_url_c__LLVMFuzzerTestOneInput -.-> n_src_css_color_c__strncmp
@@ -27,6 +28,7 @@ flowchart LR
     n_fuzz_fuzz_url_c__LLVMFuzzerTestOneInput -.-> n_src_url_c__url_history_target
     n_fuzz_fuzz_url_c__LLVMFuzzerTestOneInput -.-> n_src_url_c__url_is_file
     n_fuzz_fuzz_url_c__LLVMFuzzerTestOneInput -.-> n_src_url_c__url_validate_https
+    n_fuzz_fuzz_url_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -50,6 +52,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`url_is_https`](include.url.h.md#url_is_https), [`url_split`](include.url.h.md#url_split), [`strncmp`](src.css_color.c.md#strncmp), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`url_history_target`](src.url.c.md#url_history_target), [`url_is_file`](src.url.c.md#url_is_file), [`url_validate_https`](src.url.c.md#url_validate_https)
+*Calls:* [`url_is_https`](include.url.h.md#url_is_https), [`url_split`](include.url.h.md#url_split), [`strncmp`](src.css_color.c.md#strncmp), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`url_history_target`](src.url.c.md#url_history_target), [`url_is_file`](src.url.c.md#url_is_file), [`url_validate_https`](src.url.c.md#url_validate_https), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

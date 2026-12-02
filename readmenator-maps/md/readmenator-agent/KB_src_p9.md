@@ -1,6 +1,49 @@
 # Subsystem: src (page 9 of 11)
 Previous: [KB_src_p8.md](KB_src_p8.md)
 
+## src/prefetch.c
+- Doc: ci_starts: static int is_ws(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' ||...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `attr_span` (struct, line 65)
+  - `is_ws` (function, line 26) `static int is_ws(char c)`
+  - `is_name_char` (function, line 30) `static int is_name_char(char c)`
+  - `lower` (function, line 35) `static int lower(int c)`
+  - `ci_starts` (function, line 40) `static int ci_starts(const char *p, const char *end, const char *kw)`
+  - `ci_find` (function, line 49) `static const char *ci_find(const char *p, const char *end, const char *kw)`
+  - `ci_eq_span` (function, line 58) `static int ci_eq_span(const char *s, size_t n, const char *kw)`
+  - `emit` (function, line 120) `static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen)`
+  - `pf_scan` (function, line 133) `int pf_scan(const char *html, size_t len, pf_list *out)`
+  - `pf_list_free` (function, line 202) `void pf_list_free(pf_list *l)`
+  - `js_ident_ch` (function, line 213) `static int js_ident_ch(char c)`
+  - `js_skip_ws` (function, line 218) `static size_t js_skip_ws(const char *s, size_t i, size_t n)`
+  - `js_skip_string` (function, line 225) `static size_t js_skip_string(const char *s, size_t i, size_t n)`
+  - `js_take_spec` (function, line 232) `static void js_take_spec(const char *s, size_t i, size_t n,
+                         char (*out)[...`
+  - `pf_scan_imports` (function, line 247) `size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap)`
+  - `pf_pool_add` (function, line 294) `int pf_pool_add(pf_pool *p, const char *url)`
+  - `pf_is_js` (function, line 317) `static int pf_is_js(const char *url, const char *ctype)`
+  - `pf_url_cb` (function, line 325) `static int pf_url_cb(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
+  - `pf_url_shaped` (function, line 330) `static int pf_url_shaped(const char *sp)`
+  - `pf_follow_imports` (function, line 339) `static void pf_follow_imports(pf_pool *p, const char *base, const char *body, size_t len)`
+  - `pf_worker` (function, line 355) `static void *pf_worker(void *arg)`
+  - `pf_pool_start` (function, line 393) `int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls,
+                  pf_fetch_f...`
+  - `pool_start` (function, line 400) `static int pool_start(pf_pool *p, const char *const *urls, size_t nurls,
+                      pf...`
+  - `pf_pool_take` (function, line 450) `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status,
+                 char **body,...`
+  - `pf_find_importmap` (function, line 489) `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n)`
+  - `pf_pool_start_page` (function, line 510) `int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url,
+          ...`
+  - `pf_pool_finish` (function, line 546) `void pf_pool_finish(pf_pool *p)`
+  - `pf_pooled_fetch` (function, line 567) `int pf_pooled_fetch(void *vctx, const char *method, const char *url,
+                    const ch...`
+  - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
+  - `PF_MAX_URL` (macro, line 24) `#define PF_MAX_URL`
+- Depends on: `include/import_map.h`, `include/prefetch.h`, `include/url.h`
+
 ## src/prefs.c
 - Doc: url_valid: A representable URL: 1..PREFS_MAX_URL-1 bytes, no control bytes, no DEL. * Space is...
 - Layer: utility
@@ -74,6 +117,18 @@ Previous: [KB_src_p8.md](KB_src_p8.md)
   - `PROFILE_KEYFILE_LEN` (macro, line 27) `#define PROFILE_KEYFILE_LEN`
 - Depends on: `include/disk_store.h`, `include/profile.h`
 
+## src/pv_canvas.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `pv_canvas_add` (function, line 12) `pv_status pv_canvas_add(pv_view *v, int32_t node, uint32_t w, uint32_t h, const uint8_t *argb)`
+  - `pv_canvas_find` (function, line 37) `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node)`
+  - `pv_canvas_count` (function, line 43) `size_t pv_canvas_count(const pv_view *v)`
+  - `pv_canvas_at` (function, line 45) `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i)`
+  - `pv_canvas_clear` (function, line 49) `void pv_canvas_clear(pv_view *v)`
+  - `pv_canvas_src_node` (function, line 58) `int32_t pv_canvas_src_node(const char *src)`
+- Depends on: `include/freedom_config.h`, `include/page_view.h`
+
 ## src/render_doc.c
 - Doc: rd_push: Appends one block, taking owned copies of text (required) and href (optional). *...
 - Layer: presentation
@@ -85,26 +140,27 @@ Previous: [KB_src_p8.md](KB_src_p8.md)
   - `rd_push_input` (function, line 215) `static int rd_push_input(rd_doc *d, int block_break, const pv_run *r)`
   - `resolve_image_decision` (function, line 253) `static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_level_url,
         ...`
-  - `too` (function, line 284) `* that would not fit is cleared too (never truncated-and-fetched). */
+  - `too` (function, line 287) `* that would not fit is cleared too (never truncated-and-fetched). */
 static void gate_box_image_...`
-  - `rd_build` (function, line 296) `rd_status rd_build(const pv_view *view, rdp_caps caps,
+  - `rd_build` (function, line 299) `rd_status rd_build(const pv_view *view, rdp_caps caps,
                    const char *top_level_u...`
-  - `rd_free` (function, line 751) `void rd_free(rd_doc *d)`
-  - `rd_count` (function, line 768) `size_t rd_count(const rd_doc *d)`
-  - `rd_at` (function, line 772) `const rd_block *rd_at(const rd_doc *d, size_t i)`
-  - `rd_box_count` (function, line 777) `size_t rd_box_count(const rd_doc *d)`
-  - `rd_box_at` (function, line 781) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
-  - `rd_cont_count` (function, line 786) `size_t rd_cont_count(const rd_doc *d)`
-  - `rd_cont_at` (function, line 790) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
-  - `rd_kind_name` (function, line 795) `const char *rd_kind_name(rd_kind k)`
-  - `rd_block_heading_level` (function, line 809) `int rd_block_heading_level(const rd_block *b)`
-  - `rd_block_tag` (function, line 820) `const char *rd_block_tag(const rd_block *b)`
-  - `rd_input_label` (function, line 851) `const char *rd_input_label(int input_type)`
-  - `rd_input_invisible` (function, line 871) `int rd_input_invisible(int input_type)`
-  - `rd_image_label` (function, line 875) `const char *rd_image_label(rdp_img_decision d)`
-  - `rd_image_fail_label` (function, line 886) `const char *rd_image_fail_label(img_fail_reason reason)`
+  - `rd_free` (function, line 761) `void rd_free(rd_doc *d)`
+  - `rd_canvas_find` (function, line 779) `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)`
+  - `rd_count` (function, line 784) `size_t rd_count(const rd_doc *d)`
+  - `rd_at` (function, line 788) `const rd_block *rd_at(const rd_doc *d, size_t i)`
+  - `rd_box_count` (function, line 793) `size_t rd_box_count(const rd_doc *d)`
+  - `rd_box_at` (function, line 797) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
+  - `rd_cont_count` (function, line 802) `size_t rd_cont_count(const rd_doc *d)`
+  - `rd_cont_at` (function, line 806) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
+  - `rd_kind_name` (function, line 811) `const char *rd_kind_name(rd_kind k)`
+  - `rd_block_heading_level` (function, line 825) `int rd_block_heading_level(const rd_block *b)`
+  - `rd_block_tag` (function, line 836) `const char *rd_block_tag(const rd_block *b)`
+  - `rd_input_label` (function, line 867) `const char *rd_input_label(int input_type)`
+  - `rd_input_invisible` (function, line 887) `int rd_input_invisible(int input_type)`
+  - `rd_image_label` (function, line 891) `const char *rd_image_label(rdp_img_decision d)`
+  - `rd_image_fail_label` (function, line 902) `const char *rd_image_fail_label(img_fail_reason reason)`
   - `place` (function, line 243) `* judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never...`
-  - `unset` (function, line 713) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
+  - `unset` (function, line 723) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
 - Depends on: `include/box_style.h`, `include/css.h`, `include/data_url.h`, `include/render_doc.h`, `include/url.h`, `include/util.h`
 
 ## src/render_policy.c
@@ -430,53 +486,6 @@ static void sf_guard_init(fetch_ctx *ctx, cons...`
   - `sr_sniff` (function, line 25) `int sr_sniff(const uint8_t *bytes, size_t len)`
   - `sr_rasterize` (function, line 50) `img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out)`
 - Depends on: `include/svg_paint.h`, `include/svg_raster.h`, `include/svg_render.h`
-
-## src/svg_render.c
-- Doc: svg_render — inline <svg> markup -> a bounded list of geometric shapes.
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `sv_attr` (struct, line 91)
-  - `sv_ctx` (struct, line 151)
-  - `stroke` (type_alias, line 151) `typedef struct sv_ctx { int fill, stroke;`
-  - `sv_is_space` (function, line 21) `static int sv_is_space(char c)`
-  - `sv_is_digit` (function, line 25) `static int sv_is_digit(char c)`
-  - `sv_lower` (function, line 27) `static char sv_lower(char c)`
-  - `sv_span_eq` (function, line 32) `static int sv_span_eq(const char *s, size_t n, const char *lit)`
-  - `sv_sep` (function, line 82) `static void sv_sep(const char *s, size_t n, size_t *i)`
-  - `sv_attr_get` (function, line 99) `static const char *sv_attr_get(const sv_attr *at, size_t nat, const char *name, size_t *len)`
-  - `sv_attr_num` (function, line 108) `static double sv_attr_num(const sv_attr *at, size_t nat, const char *name, double dflt)`
-  - `sv_mat_identity` (function, line 161) `static void sv_mat_identity(double *m)`
-  - `sv_mat_mul` (function, line 166) `static void sv_mat_mul(const double *a, const double *b, double *out)`
-  - `sv_parse_transform` (function, line 179) `static void sv_parse_transform(const char *s, size_t n, double *m)`
-  - `sv_style_next` (function, line 238) `static int sv_style_next(const char *s, size_t n, size_t *i,
-                         const char ...`
-  - `sv_apply_prop` (function, line 260) `static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
-                          const...`
-  - `sv_ctx_from_attrs` (function, line 307) `static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat)`
-  - `sv_new_shape` (function, line 324) `static sv_shape *sv_new_shape(sv_image *im, int kind, const sv_ctx *ctx)`
-  - `sv_parse_points` (function, line 343) `static void sv_parse_points(sv_image *im, sv_shape *sh, const char *s, size_t n)`
-  - `sv_new_seg` (function, line 363) `static sv_seg *sv_new_seg(sv_image *im, sv_shape *sh)`
-  - `sv_seg_move` (function, line 371) `static int sv_seg_move(sv_image *im, sv_shape *sh, double x, double y)`
-  - `sv_seg_line` (function, line 378) `static int sv_seg_line(sv_image *im, sv_shape *sh, double x, double y)`
-  - `sv_seg_cubic` (function, line 385) `static int sv_seg_cubic(sv_image *im, sv_shape *sh,
-                        double x1, double y1,...`
-  - `sv_arc_to_cubics` (function, line 399) `static int sv_arc_to_cubics(sv_image *im, sv_shape *sh,
-                            double x0, do...`
-  - `sv_flag` (function, line 477) `static int sv_flag(const char *s, size_t n, size_t *i, double *out)`
-  - `sv_parse_path` (function, line 488) `static void sv_parse_path(sv_image *im, sv_shape *sh, const char *s, size_t n)`
-  - `sv_is_dropped_element` (function, line 646) `static int sv_is_dropped_element(const char *name, size_t n)`
-  - `sv_scan_attrs` (function, line 658) `static void sv_scan_attrs(const char *s, size_t n, size_t *i,
-                          sv_attr *...`
-  - `sv_skip_subtree` (function, line 704) `static void sv_skip_subtree(const char *s, size_t n, size_t *i, const char *name, size_t nlen)`
-  - `sv_collect_text` (function, line 736) `static void sv_collect_text(const char *s, size_t n, size_t *i, char *dst, size_t cap)`
-  - `sv_fit` (function, line 754) `void sv_fit(const sv_image *img, double dw, double dh,
-            double *scale, double *off_x, ...`
-  - `sv_parse` (function, line 774) `sv_status sv_parse(const char *markup, size_t len, sv_image *out)`
-  - `sv_parse_ex` (function, line 778) `sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill)`
-  - `point` (function, line 567) `* current point (SVG 8.3.6). */ int had = (prev == 'C' || prev == 'c' || prev == 'S' || prev == 's');`
-  - `SV_MAX_ATTRS` (macro, line 96) `#define SV_MAX_ATTRS`
-- Depends on: `include/css_color.h`, `include/svg_render.h`
 
 
 Next: [KB_src_p10.md](KB_src_p10.md)

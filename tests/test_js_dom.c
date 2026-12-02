@@ -232,6 +232,37 @@ static void test_classlist_backs_class_attr(void **state) {
     EXPECT(f, "var e=document.getElementById('go'); e.classList.toggle('on'); e.classList.contains('on')", "true");
 }
 
+/* The other reflected DOMTokenLists (HTML 2.6.2.1): iframe.sandbox and relList, with supports()
+ * answering from the attribute's supported tokens. accounts.google.com probes
+ * iframe.sandbox.supports() and aborted its sign-in flow on "cannot read property 'supports'". */
+static void test_sandbox_and_rellist_token_lists(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var i=document.createElement('iframe'); i.sandbox.add('allow-scripts');"
+              "[i.getAttribute('sandbox'), i.sandbox.supports('allow-popups'), i.sandbox.supports('bogus'),"
+              " i.sandbox.contains('allow-scripts'), i.sandbox.length].join()",
+           "allow-scripts,true,false,true,1");
+    EXPECT(f, "var l=document.createElement('link'); l.relList.value='preload stylesheet';"
+              "[l.rel, l.relList.supports('modulepreload'), l.relList.supports('noopener'), l.relList.length].join()",
+           "preload stylesheet,true,false,2");
+    EXPECT(f, "var a=document.createElement('a'); [a.relList.supports('noopener'), a.relList.supports('preload')].join()",
+           "true,false");
+    EXPECT(f, "typeof document.createElement('div').sandbox", "undefined");
+    EXPECT(f, "try{ document.createElement('div').classList.supports('x'); 'no-throw' }catch(e){ e.name }",
+           "TypeError");
+}
+
+/* The document node contains its tree (DOM 4.4): Google's jsmodel cancels every component whose
+ * element "is not in document" by asking document.contains(el). */
+static void test_document_contains_and_position(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var e=document.getElementById('go');"
+              "[document.contains(e), document.contains(document), document.contains(null),"
+              " document.contains(document.createElement('p')),"
+              " document.compareDocumentPosition(e), e.compareDocumentPosition(document),"
+              " document.compareDocumentPosition(document), document.documentElement.contains(document)].join()",
+           "true,true,false,false,20,10,0,false");
+}
+
 static void test_classlist_is_iterable_like_domtokenlist(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "var o=[]; for (var c of document.getElementById('go').classList) o.push(c); o.join()", "btn");
@@ -2890,9 +2921,9 @@ static void test_frames_child_document_posts_to_parent_and_top(void **state) {
     assert_int_equal(n, 2);
     assert_int_equal(ops[0].kind, JT_WS_FRAME_POST);
     assert_int_equal(ops[0].id, -1);
-    assert_string_equal(ops[0].data, "https://top.test\n{\"a\":1}");
+    assert_string_equal(ops[0].data, "https://top.test\n\n{\"a\":1}");
     assert_int_equal(ops[1].id, -2);
-    assert_string_equal(ops[1].data, "*\n\"x\"");
+    assert_string_equal(ops[1].data, "*\n\n\"x\"");
     jt_ws_ops_free(ops, n);
 }
 
@@ -2944,7 +2975,7 @@ static void test_frames_iframe_discovery_and_child_post(void **state) {
     assert_int_equal(n, 1);
     assert_int_equal(ops[0].kind, JT_WS_FRAME_POST);
     assert_int_equal(ops[0].id, tok);
-    assert_string_equal(ops[0].data, "*\n[1,2]");
+    assert_string_equal(ops[0].data, "*\n\n[1,2]");
     jt_ws_ops_free(ops, n);
 
     EXPECT(f, "i.parentNode.removeChild(i); 'gone'", "gone");
@@ -2961,11 +2992,11 @@ static void test_frames_message_delivery_sets_origin_and_source(void **state) {
     assert_int_equal(jt_enable_frames(f->ctx, 3), JD_OK);
     EXPECT(f, "var got=[]; window.addEventListener('message',function(e){"
               "got.push(e.data.k+'|'+e.origin+'|'+(e.source===window.parent)); }); 'armed'", "armed");
-    const char *m = "https://top.test\np\n{\"k\":2}";
+    const char *m = "https://top.test\np\n\n{\"k\":2}";
     assert_int_equal(jt_ws_event(f->ctx, 0, JT_WSE_FRAME_MSG, 0, m, strlen(m)), 1);
     EXPECT(f, "got.join(',')", "2|https://top.test|true");
     /* a hostile payload is parsed as data, never evaluated */
-    const char *bad = "https://top.test\np\nglobalThis.pwn=1";
+    const char *bad = "https://top.test\np\n\nglobalThis.pwn=1";
     assert_int_equal(jt_ws_event(f->ctx, 0, JT_WSE_FRAME_MSG, 0, bad, strlen(bad)), 0);
     EXPECT(f, "typeof globalThis.pwn", "undefined");
 }
@@ -4125,6 +4156,8 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_video_from_scripts_jkanime_style, setup, teardown),
         cmocka_unit_test_setup_teardown(test_video_from_scripts_video_data_is_variable, setup, teardown),
         cmocka_unit_test_setup_teardown(test_video_from_scripts_relative_resolved, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_sandbox_and_rellist_token_lists, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_document_contains_and_position, setup, teardown),
         cmocka_unit_test_setup_teardown(test_classlist_is_iterable_like_domtokenlist, setup, teardown),
         cmocka_unit_test_setup_teardown(test_canvas_element_inherits_html_element, setup, teardown),
         cmocka_unit_test_setup_teardown(test_frames_blank_iframe_has_writable_document, setup, teardown),

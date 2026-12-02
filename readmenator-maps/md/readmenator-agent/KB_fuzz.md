@@ -1,4 +1,5 @@
-# Subsystem: fuzz
+# Subsystem: fuzz (page 1 of 2)
+Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 
 ## fuzz/fuzz_anchor.c
 - Doc: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
@@ -29,6 +30,15 @@
   - `LLVMFuzzerTestOneInput` (function, line 25) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/box_blur.h`
 
+## fuzz/fuzz_box_hit.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `valid_in` (function, line 15) `static int valid_in(const bh_rect *b, double px, double py)`
+  - `LLVMFuzzerTestOneInput` (function, line 22) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `MAXR` (macro, line 13) `#define MAXR`
+- Depends on: `include/box_hit.h`
+
 ## fuzz/fuzz_box_tree.c
 - Doc: Hostile box trees (any parent graph, cycles included) through the positioned paint
 - Layer: utility
@@ -54,6 +64,14 @@
   - `_POSIX_C_SOURCE` (macro, line 8) `#define _POSIX_C_SOURCE`
   - `SNAP_MAX` (macro, line 17) `#define SNAP_MAX`
 - Depends on: `include/browser.h`
+
+## fuzz/fuzz_canvas2d.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `num` (function, line 13) `static double num(const uint8_t **p, const uint8_t *end)`
+  - `LLVMFuzzerTestOneInput` (function, line 26) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/canvas2d.h`
 
 ## fuzz/fuzz_chrome_layout.c
 - Doc: libFuzzer harness for chrome_layout (spec/chrome_layout.md): a hostile URL (a page
@@ -228,6 +246,14 @@
   - `LLVMFuzzerTestOneInput` (function, line 33) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/image_decode.h`, `include/svg_raster.h`
 
+## fuzz/fuzz_img_memo.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fr` (function, line 12) `static void fr(void *v)`
+  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/img_memo.h`
+
 ## fuzz/fuzz_import_map.c
 - Layer: utility
 - Language: c
@@ -285,6 +311,33 @@
   - `KEYS` (macro, line 13) `#define KEYS`
 - Depends on: `include/mask_cache.h`
 
+## fuzz/fuzz_media_frames.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `src` (struct, line 12)
+  - `sink` (struct, line 20)
+  - `rd` (function, line 13) `static int rd(void *c, void *buf, size_t n)`
+  - `wr` (function, line 21) `static int wr(void *c, void *buf, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 34) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/media_frames.h`
+
+## fuzz/fuzz_media_probe.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/media_probe.h`
+
+## fuzz/fuzz_msg_port.c
+- Doc: fuzz_msg_port -- random transfer/route/close/gone against a naive model, plus mp_parse.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `mch` (struct, line 9)
+  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/msg_port.h`
+
 ## fuzz/fuzz_nav_token.c
 - Doc: libFuzzer harness for nav_token (spec/nav_token.md): a byte program of new / ref
 - Layer: utility
@@ -314,6 +367,15 @@
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 30) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/pdf_export.h`
+
+## fuzz/fuzz_popup_link.c
+- Doc: fuzz_popup_link -- random link/route/gone sequences against a naive model (spec/popup_link.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `mlink` (struct, line 10)
+  - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/frame_broker.h`, `include/popup_link.h`
 
 ## fuzz/fuzz_prefetch.c
 - Doc: libFuzzer harness for the prefetch lookahead scanner (Hito 29).
@@ -426,23 +488,13 @@
   - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/video_controls.h`
 
-## fuzz/fuzz_web_storage.c
-- Layer: data_access
-- Language: c
-- Depends on: `include/web_storage.h`
-
-## fuzz/fuzz_webfont.c
-- Doc: libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
+## fuzz/fuzz_wasm.c
+- Doc: fuzz_wasm -- hostile bytes into WAMR's loader, then instantiate and run every nullary export...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/webfont.h`
+  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/freedom_config.h`, `include/wamr_glue.h`
 
-## fuzz/fuzz_webfont_register.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 26) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `FZ_GLYPHS` (macro, line 24) `#define FZ_GLYPHS`
-- Depends on: `include/text_shape.h`, `include/webfont.h`
+
+Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

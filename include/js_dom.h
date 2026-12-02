@@ -135,6 +135,9 @@ jd_status jd_install_events(js_context *ctx, jd_click_state *state);
  * and 0 if a handler called preventDefault(). ctx == NULL => 1 (fail-open for the
  * default action, since no script can prevent it). */
 int jd_fire_click(js_context *ctx, dom_node_id node_id);
+/* jd_fire_click with the pointer's viewport position (CSS px): a MouseEvent whose client/screen
+ * point is (client_x, client_y). The caller zeroes it for an untrusted page (spec/js_geom.md). */
+int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int client_y);
 
 /* Fires the submit event on the form with node_id. Walks up the DOM from the given
  * node to find the form; dispatches any registered submit handler and returns 0 if

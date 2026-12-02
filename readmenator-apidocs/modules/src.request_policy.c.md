@@ -17,6 +17,7 @@ flowchart LR
     n_src_request_policy_c__rp_host_of(["rp_host_of"])
     n_src_request_policy_c__rp_site_of(["rp_site_of"])
     n_src_request_policy_c__rp_evaluate(["rp_evaluate"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
     n_src_request_policy_c__rp_sanitize_request_headers(["rp_sanitize_request_headers"])
     n_include_request_policy_h__rp_headers_have["request_policy.rp_headers_have"]
@@ -24,9 +25,11 @@ flowchart LR
     n_src_request_policy_c__rp_same_site --> n_src_request_policy_c__rp_site_of
     n_src_request_policy_c__rp_evaluate --> n_src_request_policy_c__rp_host_of
     n_src_request_policy_c__rp_evaluate --> n_src_request_policy_c__rp_site_of
+    n_src_request_policy_c__rp_site_of -.-> n_src_wamr_glue_c__memcpy
     n_src_request_policy_c__rp_same_site -.-> n_gui_browser_ui_c__strcmp
     n_src_request_policy_c__rp_evaluate -.-> n_gui_browser_ui_c__strcmp
     n_src_request_policy_c__rp_sanitize_request_headers -.-> n_include_request_policy_h__rp_headers_have
+    n_src_request_policy_c__rp_sanitize_request_headers -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -86,6 +89,8 @@ Returns 0 on success, -1 on empty host or insufficient buffer.
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`rp_site_of`](#rp_site_of) (include/request_policy.h:34).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`rp_evaluate`](#rp_evaluate), [`rp_same_site`](#rp_same_site)
 
@@ -169,7 +174,7 @@ A repeated name keeps its first occurrence. Pure; fail-closed (anything doubtful
 
 > **Inherited:** Documentation from [`rp_sanitize_request_headers`](#rp_sanitize_request_headers) (include/request_policy.h:57).
 
-*Calls:* [`rp_headers_have`](include.request_policy.h.md#rp_headers_have)
+*Calls:* [`rp_headers_have`](include.request_policy.h.md#rp_headers_have), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

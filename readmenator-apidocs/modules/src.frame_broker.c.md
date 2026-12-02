@@ -1,10 +1,10 @@
 # `src/frame_broker.c`
 
-> Source: [src/frame_broker.c:1](../../src/frame_broker.c#L1) | language `c` | coverage 71.4% | [API index](../index.md)
+> Source: [src/frame_broker.c:1](../../src/frame_broker.c#L1) | language `c` | coverage 75.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`fbk_origin_of`](#fbk_origin_of), [`fbk_init`](#fbk_init), [`fbk_add`](#fbk_add), [`fbk_remove`](#fbk_remove), [`fbk_origin`](#fbk_origin), [`fbk_route`](#fbk_route)
+- **Functions:** [`fbk_origin_of`](#fbk_origin_of), [`fbk_init`](#fbk_init), [`fbk_add`](#fbk_add), [`fbk_remove`](#fbk_remove), [`fbk_origin`](#fbk_origin), [`fbk_target_admits`](#fbk_target_admits), [`fbk_route`](#fbk_route)
 
 ## Call Graph
 
@@ -15,8 +15,16 @@ flowchart LR
     n_src_frame_broker_c__fbk_init(["fbk_init"])
     n_src_frame_broker_c__fbk_origin_of(["fbk_origin_of"])
     n_src_frame_broker_c__fbk_add(["fbk_add"])
+    n_src_frame_broker_c__fbk_target_admits(["fbk_target_admits"])
+    n_src_frame_broker_c__fbk_route(["fbk_route"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
     n_src_frame_broker_c__fbk_init --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_add --> n_src_frame_broker_c__fbk_origin_of
+    n_src_frame_broker_c__fbk_target_admits --> n_src_frame_broker_c__fbk_origin_of
+    n_src_frame_broker_c__fbk_route --> n_src_frame_broker_c__fbk_target_admits
+    n_src_frame_broker_c__fbk_origin_of -.-> n_src_wamr_glue_c__memcpy
+    n_src_frame_broker_c__fbk_target_admits -.-> n_gui_browser_ui_c__strcmp
 ```
 
 ## Functions
@@ -47,7 +55,9 @@ Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-ht
 
 > **Inherited:** Documentation from [`fbk_origin_of`](#fbk_origin_of) (include/frame_broker.h:42).
 
-*Called by:* [`fbk_add`](#fbk_add), [`fbk_init`](#fbk_init)
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`fbk_add`](#fbk_add), [`fbk_init`](#fbk_init), [`fbk_target_admits`](#fbk_target_admits)
 
 ---
 
@@ -161,11 +171,43 @@ Origin of a live frame or NULL.
 
 ---
 
+<a id="fbk_target_admits"></a>
+
+### `fbk_target_admits`
+
+`function` | [src/frame_broker.c:100](../../src/frame_broker.c#L100)
+
+```c
+int fbk_target_admits(const char *target, const char *snd, const char *recv)
+```
+
+1 when the page-supplied targetOrigin admits a receiver of origin `recv` from a sender of origin `snd` (HTML postMessage): "*" always, "/" same origin, else an exact serialized origin (a trailing "/" tolerated, case-insensitive).
+
+An opaque receiver ("null") matches only "*". NULL => 0. Shared by iframes and script-opened windows (spec/popup_link.md).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `target` | `char *` |  |  |
+| `snd` | `char *` |  |  |
+| `recv` | `char *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`fbk_target_admits`](#fbk_target_admits) (include/frame_broker.h:61).
+
+*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`fbk_origin_of`](#fbk_origin_of)
+
+*Called by:* [`fbk_route`](#fbk_route)
+
+---
+
 <a id="fbk_route"></a>
 
 ### `fbk_route`
 
-`function` | [src/frame_broker.c:118](../../src/frame_broker.c#L118)
+`function` | [src/frame_broker.c:117](../../src/frame_broker.c#L117)
 
 ```c
 fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child, const char *target_origin, size_t size, int *dest)
@@ -184,5 +226,7 @@ fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child, cons
 | `dest` | `int *` |  |  |
 
 **Returns:** `fbk_verdict`
+
+*Calls:* [`fbk_target_admits`](#fbk_target_admits)
 
 ---

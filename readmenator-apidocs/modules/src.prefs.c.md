@@ -24,6 +24,7 @@ flowchart LR
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
     n_src_prefs_c__prefs_history_add(["prefs_history_add"])
     n_src_prefs_c__prefs_format(["prefs_format"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_prefs_c__prefs_bookmarks_page(["prefs_bookmarks_page"])
     n_src_prefs_c__prefs_bookmark_toggle --> n_src_prefs_c__prefs_bookmark_index
     n_src_prefs_c__prefs_parse --> n_src_prefs_c__prefs_free
@@ -35,6 +36,7 @@ flowchart LR
     n_src_prefs_c__prefs_history_add -.-> n_gui_browser_ui_c__strcmp
     n_src_prefs_c__prefs_history_add -.-> n_include_prefs_h__free
     n_src_prefs_c__prefs_format -.-> n_include_prefs_h__free
+    n_src_prefs_c__prefs_parse -.-> n_src_wamr_glue_c__memcpy
     n_src_prefs_c__prefs_bookmarks_page -.-> n_include_prefs_h__free
 ```
 
@@ -239,7 +241,7 @@ prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)
 
 **Returns:** `prefs_status`
 
-*Calls:* [`prefs_free`](#prefs_free), [`prefs_init`](#prefs_init)
+*Calls:* [`prefs_free`](#prefs_free), [`prefs_init`](#prefs_init), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`profile_load`](src.profile.c.md#profile_load)
 

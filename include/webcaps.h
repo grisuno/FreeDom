@@ -82,4 +82,11 @@ wc_caps wc_from_flags(bool js, bool css, bool images);
  * completeness.) */
 rdp_caps wc_render_caps(wc_caps c);
 
+/* JS timer ticks a page load may run (the window's OP_TICK budget). A trusted page (js AND net,
+ * allow∩js) is unlimited, as in Firefox: its timers, rAF and media clocks keep running while it
+ * lives. Any other JS page keeps WC_TICKS_UNTRUSTED (anti battery-drain); no JS = 0. */
+#define WC_TICKS_UNTRUSTED 240
+#define WC_TICKS_UNLIMITED 2147483647
+int wc_tick_quota(const wc_caps *c);
+
 #endif /* FREEDOM_WEBCAPS_H */

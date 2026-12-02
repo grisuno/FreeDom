@@ -12,6 +12,16 @@
 /* Longest `property: value` CSS.supports() answers for; anything longer is unsupported. */
 #define JN_SUPPORTS_MAX 512
 
+JSClassID jn_class_id(JSRuntime *rt, JSClassID *id) {
+    static JSClassID hi;   /* the highest id handed out in this process */
+    if (*id != 0) return *id;
+    JSClassID t;
+    do { t = 0; JS_NewClassID(rt, &t); } while (t <= hi);
+    hi = t;
+    *id = t;
+    return t;
+}
+
 JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name) {
     JSRuntime *rt = JS_GetRuntime(c);
     bool prev = JS_SetHideSource(rt, true);
@@ -53,6 +63,7 @@ static const char JN_SEAL[] =
 "(function(g,cssOk){'use strict';"
 " var FT=Function.prototype.toString, OP=Object.prototype, TAG=Symbol.toStringTag;"
 " var def=Object.defineProperty, gopd=Object.getOwnPropertyDescriptor, names=Object.getOwnPropertyNames;"
+" var DM=new WeakMap(), PM=Object.create(null);"
 " var NATIVE=/\\{\\n    \\[native code\\]\\n\\}$/;"
 " function host(f){ try{ return NATIVE.test(FT.call(f)); }catch(e){ return false; } }"
 " function setName(f,n){ try{ def(f,'name',{value:n,configurable:true}); }catch(e){} }"
@@ -123,6 +134,26 @@ static const char JN_SEAL[] =
 "  ['customElements','CustomElementRegistry'],['visualViewport','VisualViewport'],['indexedDB','IDBFactory'],"
 "  ['document','HTMLDocument']];"
 " for(var j=0;j<S.length;j++){ var v; try{ v=g[S[j][0]]; }catch(e){ continue; } bind(v,S[j][1]); }"
+/* document carries only location, as in Firefox: every other member moves to Document.prototype and
+ * dispatches to the receiver's own implementation (spec/js_native.md). */
+" function docImpl(self,k){ var r=(self!==null&&typeof self==='object')?DM.get(self):undefined, x=r&&r[k];"
+"  if(!x) throw new TypeError(\"'\"+k+\"' called on an object that does not implement interface Document.\"); return x; }"
+" function docMember(P,k,ds){"
+"  if(typeof ds.value==='function'){ var f=ds.value, m=function(){ return docImpl(this,k).value.apply(this,arguments); };"
+"   setName(m,k); try{ def(m,'length',{value:f.length,configurable:true}); }catch(e){}"
+"   def(P,k,{value:m,writable:true,enumerable:true,configurable:true}); return; }"
+"  var gt, st;"
+"  if(ds.get||ds.set){ gt=function(){ var x=docImpl(this,k); return x.get?x.get.call(this):undefined; };"
+"   st=ds.set?function(v){ var x=docImpl(this,k); if(x.set) x.set.call(this,v); }:undefined; }"
+"  else { gt=function(){ return docImpl(this,k).value; }; st=function(v){ var x=docImpl(this,k); if(x.writable) x.value=v; }; }"
+"  setName(gt,'get '+k); if(st) setName(st,'set '+k);"
+"  def(P,k,{get:gt,set:st,enumerable:true,configurable:true}); }"
+" function hoistDoc(d,P){ if(!d||typeof d!=='object'||!P||DM.has(d)) return; var rec={}; DM.set(d,rec); var ks=names(d);"
+"  for(var i=0;i<ks.length;i++){ var k=ks[i]; if(k==='location'||k.slice(0,2)==='__') continue;"
+"   var ds=gopd(d,k); if(!ds||!ds.configurable) continue;"
+"   if(Object.prototype.hasOwnProperty.call(P,k)&&!PM[k]) continue;"
+"   rec[k]=ds; if(!PM[k]){ docMember(P,k,ds); PM[k]=1; } try{ delete d[k]; }catch(e){ delete rec[k]; } } }"
+" try{ hoistDoc(g.document, typeof g.Document==='function'?g.Document.prototype:null); }catch(e){}"
 " try{ bind(g.crypto&&g.crypto.subtle,'SubtleCrypto'); }catch(e){}"
 " try{ bind(g.screen&&g.screen.orientation,'ScreenOrientation'); }catch(e){}"
 " try{ bind(g.performance&&g.performance.timing,'PerformanceTiming'); }catch(e){}"

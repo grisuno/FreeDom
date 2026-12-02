@@ -9,8 +9,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "frame_broker.h"
+#include "freebug.h"
 
 /* One frame load: fetch + confined worker + its first load. Run inline (headless) or on its own
  * thread (fh_set_async); `done`/`orphan` are guarded by mu. An orphaned job (frame closed or host
@@ -20,6 +22,7 @@ typedef struct fh_job {
     pthread_t    th;
     int          threaded, done, orphan;
     tab_fetch_fn fetch;
+    tab_media_fn media;
     void        *fetch_ctx;
     int          id;
     char        *url;
@@ -35,6 +38,12 @@ typedef struct fh_slot {
     int  next_timer_ms;  /* -1 when none */
     pv_view *view;       /* the frame document as its worker last built it (owned) */
     char    *url;        /* the URL it was loaded from (owned) */
+    uint32_t uid;        /* window uid from the owner's hook (0 = none), spec section 6 */
+    size_t   con_seen;   /* worker transcript entries already copied to the host console (section 7) */
+    int      owed_ms;    /* timer ms that passed while an async tick was in flight (section 8) */
+    jg_table geom;       /* the painter's layout of this frame, waiting for delivery (section 9) */
+    int      geom_pending;
+    uint64_t geom_hash;  /* of the last table handed over; 0 = none yet */
 } fh_slot;
 
 struct fh_host {
@@ -42,14 +51,65 @@ struct fh_host {
     fh_slot       slot[FBK_MAX_FRAMES];
     tab_fetch_fn  fetch;
     void         *fetch_ctx;
+    tab_media_fn  media;   /* video frames for drawImage(video) (spec/media_frames.md) */
     fh_top_msg_fn top_msg;
     void         *top_ctx;
     int           depth;
     int           async; /* fh_set_async: FRAME_OPEN loads on a background thread */
     unsigned      gen;   /* bumped whenever a frame's view changes: the painter's refresh cue */
+    fh_uid_fn     uid_fn;  /* window hooks (spec/frame_broker.md section 6) */
+    fh_win_fn     sink;
+    void         *win_ctx;
+    fb_buffer     console; /* every frame's console, append-only (spec section 7) */
+    fh_port_fn    port_fn; /* transferred MessagePorts (spec/msg_port.md) */
+    void         *port_ctx;
+    uint32_t      top_uid;
 };
 
 static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n);
+
+/* The result of ANY operation of frame id (load, tick, message, click, event): timers, the view it
+ * carries (the painter's refresh cue), its frame ops, then the owner's window sink. */
+/* The worker returns its whole (cumulative) transcript with every response: copy only what is new. A
+ * shorter transcript is a fresh document in the same worker. */
+static void take_console(fh_host *h, fh_slot *sl, const fb_buffer *log) {
+    size_t n = fb_buffer_count(log);
+    if (n < sl->con_seen) sl->con_seen = 0;
+    for (size_t i = sl->con_seen; i < n; ++i) {
+        const fb_entry *e = fb_buffer_at(log, i);
+        const char *file = (e->file != NULL && e->file[0] != '\0') ? e->file : sl->url;
+        (void)fb_buffer_push_loc(&h->console, e->level, e->text, e->len, file, e->line, e->col);
+    }
+    sl->con_seen = n;
+}
+
+static void frame_result(fh_host *h, int id, tab_page *pg) {
+    fh_slot *sl = &h->slot[id];
+    take_console(h, sl, &pg->console);
+    sl->next_timer_ms = pg->next_timer_ms;
+    if (pg->view != NULL) {
+        pv_free(sl->view);
+        sl->view = pg->view;
+        pg->view = NULL;
+        h->gen++;
+    }
+    if (fbk_origin(&h->tbl, id) != NULL) apply_ops(h, id, pg->ws, pg->nws);
+    if (h->sink != NULL && sl->t != NULL && sl->uid != 0 && sl->url != NULL)
+        h->sink(h->win_ctx, sl->uid, sl->url, pg);
+}
+
+/* Claims a frame's in-flight async tick before another operation uses its worker: the worker pipe
+ * is one channel and tab would otherwise DISCARD that tick's result (its posts, opens, console). */
+static void settle_frame(fh_host *h, int id) {
+    tab *t = h->slot[id].t;
+    if (t == NULL || !tab_async_busy(t)) return;
+    tab_page pg;
+    tab_status st = TAB_ERR_IO;
+    int was_tick = 0;
+    if (tab_async_finish(t, &pg, &st, &was_tick) == TAB_OK && was_tick && st == TAB_OK)
+        frame_result(h, id, &pg);
+    tab_page_free(&pg);
+}
 
 fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
                 fh_top_msg_fn top_msg, void *top_ctx) {
@@ -60,14 +120,24 @@ fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
     h->fetch = fetch; h->fetch_ctx = fetch_ctx;
     h->top_msg = top_msg; h->top_ctx = top_ctx;
     for (int i = 0; i < FBK_MAX_FRAMES; ++i) h->slot[i].next_timer_ms = -1;
+    fb_buffer_init(&h->console);
     return h;
 }
 
+void fh_set_media_decoder(fh_host *h, tab_media_fn fn) {
+    if (h != NULL) h->media = fn;
+}
+
 static void slot_release_view(fh_slot *sl) {
+    jg_free(&sl->geom);
+    sl->geom_pending = 0;
+    sl->geom_hash = 0;
     pv_free(sl->view);
     sl->view = NULL;
     free(sl->url);
     sl->url = NULL;
+    sl->con_seen = 0;
+    sl->owed_ms = 0;
 }
 
 static void job_destroy(fh_job *j) {
@@ -96,6 +166,7 @@ static void job_run(fh_job *j) {
     tab_set_net_allowed(j->t, 1);
     tab_set_css_allowed(j->t, 1);
     tab_set_fetcher(j->t, j->fetch, j->fetch_ctx);
+    tab_set_media_decoder(j->t, j->media);
     tab_set_frame_id(j->t, j->id);
     memset(&j->pg, 0, sizeof j->pg);
     j->ok = (tab_load_full(j->t, body, blen, j->url, 1, 0, 0, &j->pg) == TAB_OK);
@@ -133,6 +204,9 @@ static void reap(fh_host *h) {
             h->slot[i].job = NULL;
         }
         if (h->slot[i].t != NULL && fbk_origin(&h->tbl, i) == NULL) {
+            if (h->sink != NULL && h->slot[i].uid != 0)
+                h->sink(h->win_ctx, h->slot[i].uid, h->slot[i].url != NULL ? h->slot[i].url : "", NULL);
+            h->slot[i].uid = 0;
             tab_close(h->slot[i].t);
             h->slot[i].t = NULL;
             h->slot[i].next_timer_ms = -1;
@@ -145,11 +219,15 @@ static void reap(fh_host *h) {
 void fh_free(fh_host *h) {
     if (h == NULL) return;
     for (int i = 1; i < FBK_MAX_FRAMES; ++i) {
+        /* the owner forgets the window (its popups' opener, its ports): spec section 6 */
+        if (h->sink != NULL && h->slot[i].t != NULL && h->slot[i].uid != 0)
+            h->sink(h->win_ctx, h->slot[i].uid, h->slot[i].url != NULL ? h->slot[i].url : "", NULL);
         job_abandon(h->slot[i].job);
         h->slot[i].job = NULL;
         if (h->slot[i].t != NULL) tab_close(h->slot[i].t);
         slot_release_view(&h->slot[i]);
     }
+    fb_buffer_free(&h->console);
     free(h);
 }
 
@@ -160,28 +238,41 @@ int fh_count(const fh_host *h) {
     return n;
 }
 
+static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);
+
+/* HTML 7.3.1: the <iframe> element fires `load` once its document finished loading, also when the
+ * load failed (an error page loads too). The owner learns it as a relation `l<token>` message from
+ * the frame's origin (spec/frame_broker.md section 9). */
+static void notify_loaded(fh_host *h, int id) {
+    if (id <= 0 || id >= FBK_MAX_FRAMES || !h->tbl.f[id].used) return;
+    const char *origin = fbk_origin(&h->tbl, id);
+    char msg[FBK_ORIGIN_MAX + 48];
+    int n = snprintf(msg, sizeof msg, "%s\nl%d\n\nnull", origin != NULL ? origin : "null", h->slot[id].token);
+    if (n < 0 || (size_t)n >= sizeof msg) return;
+    deliver_to(h, h->tbl.f[id].parent, msg, (size_t)n);
+}
+
 /* Installs a finished load into slot `id` and processes the ops of its load. A failed load, or a
  * frame no longer in the table, leaves no frame (fail-closed, no hole in the tree). */
 static void integrate(fh_host *h, fh_job *j) {
     int id = j->id;
     if (!j->ok || j->t == NULL || fbk_origin(&h->tbl, id) == NULL) {
-        if (fbk_origin(&h->tbl, id) != NULL) fbk_remove(&h->tbl, id);
+        if (fbk_origin(&h->tbl, id) != NULL) { notify_loaded(h, id); fbk_remove(&h->tbl, id); }
         job_destroy(j);
         reap(h);
         return;
     }
     h->slot[id].t = j->t;
     j->t = NULL;
-    h->slot[id].next_timer_ms = j->pg.next_timer_ms;
     /* Keep the document the worker built: the painter renders it into the <iframe> box. */
     slot_release_view(&h->slot[id]);
-    h->slot[id].view = j->pg.view;
-    j->pg.view = NULL;
     h->slot[id].url = j->url;
     j->url = NULL;
+    h->slot[id].uid = (h->uid_fn != NULL) ? h->uid_fn(h->win_ctx) : 0;
     h->gen++;
-    if (fbk_origin(&h->tbl, id) != NULL) apply_ops(h, id, j->pg.ws, j->pg.nws);
+    frame_result(h, id, &j->pg);
     job_destroy(j);
+    if (h->slot[id].t != NULL) notify_loaded(h, id);
 }
 
 /* Loads the document of frame `id` (already registered in the table): inline, or on a thread
@@ -196,6 +287,7 @@ static void load_frame(fh_host *h, int id, const char *url) {
     if (j->url == NULL) { pthread_mutex_destroy(&j->mu); free(j); fbk_remove(&h->tbl, id); return; }
     memcpy(j->url, url, ul + 1);
     j->fetch = h->fetch;
+    j->media = h->media;
     j->fetch_ctx = h->fetch_ctx;
     j->id = id;
     if (h->async) {
@@ -242,7 +334,28 @@ static int token_seen_by(const fh_host *h, int dest, int from) {
     return (cur > 0 && h->tbl.f[cur].used) ? h->slot[cur].token : -1;
 }
 
+static uint32_t uid_of(const fh_host *h, int id) {
+    return (id == 0) ? h->top_uid : h->slot[id].uid;
+}
+
+/* A frame message to window `dest`: the top document through the owner, a frame through its
+ * worker (settled first: the pipe is one channel). */
+static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml) {
+    if (dest == 0) {
+        h->top_msg(h->top_ctx, msg, ml);
+    } else if (dest > 0 && dest < FBK_MAX_FRAMES && h->slot[dest].t != NULL && h->depth < FH_MAX_DEPTH) {
+        tab_page pg;
+        memset(&pg, 0, sizeof pg);
+        settle_frame(h, dest);
+        if (h->slot[dest].t != NULL
+            && tab_ws_event(h->slot[dest].t, 0, TAB_WSE_FRAME_MSG, 0, msg, ml, &pg) == TAB_OK)
+            frame_result(h, dest, &pg);
+        tab_page_free(&pg);
+    }
+}
+
 static void post_op(fh_host *h, int from, const tab_ws_op *op) {
+    /* "targetOrigin\nports\nJSON" (spec/msg_port.md 3) */
     const char *nl = memchr(op->data, '\n', op->len);
     if (nl == NULL) return;
     char target[FBK_ORIGIN_MAX + 8];
@@ -250,8 +363,12 @@ static void post_op(fh_host *h, int from, const tab_ws_op *op) {
     if (tl >= sizeof target) return;
     memcpy(target, op->data, tl);
     target[tl] = '\0';
-    const char *json = nl + 1;
-    size_t jl = op->len - tl - 1;
+    const char *pstart = nl + 1;
+    const char *nl2 = memchr(pstart, '\n', op->len - tl - 1);
+    if (nl2 == NULL) return;
+    size_t pl = (size_t)(nl2 - pstart);
+    const char *json = nl2 + 1;
+    size_t jl = op->len - tl - 1 - pl - 1;
 
     fbk_rel rel;
     int child = 0;
@@ -274,26 +391,23 @@ static void post_op(fh_host *h, int from, const tab_ws_op *op) {
         if (tok < 0) return;
         snprintf(relstr, sizeof relstr, "c%d", tok);
     }
+    char ports[256];
+    size_t pn = 0;
+    ports[0] = '\0';
+    if (pl > 0 && h->port_fn != NULL && uid_of(h, from) != 0 && uid_of(h, dest) != 0)
+        pn = h->port_fn(h->port_ctx, uid_of(h, from), uid_of(h, dest), pstart, pl, ports, sizeof ports);
+    if (pn >= sizeof ports) pn = 0;
     size_t sl = strlen(sender_origin), rl = strlen(relstr);
-    char *msg = (char *)malloc(sl + 1 + rl + 1 + jl + 1);
+    size_t ml = sl + 1 + rl + 1 + pn + 1 + jl;
+    char *msg = (char *)malloc(ml + 1);
     if (msg == NULL) return;
     memcpy(msg, sender_origin, sl); msg[sl] = '\n';
     memcpy(msg + sl + 1, relstr, rl); msg[sl + 1 + rl] = '\n';
-    memcpy(msg + sl + rl + 2, json, jl);
-    size_t ml = sl + rl + 2 + jl;
+    memcpy(msg + sl + rl + 2, ports, pn); msg[sl + rl + 2 + pn] = '\n';
+    memcpy(msg + sl + rl + 3 + pn, json, jl);
     msg[ml] = '\0';
 
-    if (dest == 0) {
-        h->top_msg(h->top_ctx, msg, ml);
-    } else if (h->slot[dest].t != NULL && h->depth < FH_MAX_DEPTH) {
-        tab_page pg;
-        memset(&pg, 0, sizeof pg);
-        if (tab_ws_event(h->slot[dest].t, 0, TAB_WSE_FRAME_MSG, 0, msg, ml, &pg) == TAB_OK) {
-            h->slot[dest].next_timer_ms = pg.next_timer_ms;
-            apply_ops(h, dest, pg.ws, pg.nws);
-        }
-        tab_page_free(&pg);
-    }
+    deliver_to(h, dest, msg, ml);
     free(msg);
 }
 
@@ -325,32 +439,78 @@ void fh_apply_top(fh_host *h, const tab_page *page) {
     apply_ops(h, 0, page->ws, page->nws);
 }
 
+/* One frame's timers. Async host (spec section 8): start the tick on the tab's job thread, or claim
+ * a finished one; the elapsed time of a call that finds the frame busy is carried to its next tick.
+ * Sync host: tick inline. Returns the frame's own wake-up (-1 none). */
+static int tick_frame(fh_host *h, int i, int elapsed_ms) {
+    fh_slot *sl = &h->slot[i];
+    tab_page pg;
+    memset(&pg, 0, sizeof pg);
+    if (!h->async) {
+        if (sl->geom_pending) { sl->geom_pending = 0; (void)tab_set_geometry(sl->t, &sl->geom); }
+        if (tab_tick(sl->t, elapsed_ms, &pg) == TAB_OK) frame_result(h, i, &pg);
+        tab_page_free(&pg);
+        return sl->t != NULL ? sl->next_timer_ms : -1;
+    }
+    sl->owed_ms = (elapsed_ms > INT32_MAX - sl->owed_ms) ? INT32_MAX : sl->owed_ms + elapsed_ms;
+    if (tab_async_busy(sl->t)) {
+        if (!tab_async_done(sl->t)) return FH_POLL_MS;
+        tab_status st = TAB_ERR_IO;
+        int was_tick = 0;
+        if (tab_async_finish(sl->t, &pg, &st, &was_tick) == TAB_OK && was_tick && st == TAB_OK)
+            frame_result(h, i, &pg);
+        tab_page_free(&pg);
+        if (sl->t == NULL) return -1;
+        return sl->next_timer_ms;
+    }
+    /* New geometry first (a background job like a tick; its result carries nothing to apply). */
+    if (sl->geom_pending && tab_geometry_async(sl->t, &sl->geom) == TAB_OK) {
+        sl->geom_pending = 0;
+        return FH_POLL_MS;
+    }
+    if (tab_tick_async(sl->t, sl->owed_ms) != TAB_OK) return sl->next_timer_ms;
+    sl->owed_ms = 0;
+    return FH_POLL_MS;
+}
+
+int fh_set_geometry(fh_host *h, const char *url, const jg_table *g) {
+    if (h == NULL || url == NULL || g == NULL) return -1;
+    for (int i = 1; i < FBK_MAX_FRAMES; ++i) {
+        fh_slot *sl = &h->slot[i];
+        if (sl->t == NULL || sl->url == NULL || strcmp(sl->url, url) != 0) continue;
+        uint64_t hh = jg_hash(g);
+        if (sl->geom_hash != 0 && hh == sl->geom_hash) return 0;
+        size_t n = jg_wire_len(g);
+        int32_t *buf = (n > 0) ? (int32_t *)calloc(n, sizeof *buf) : NULL;
+        jg_table copy;
+        jg_init(&copy);
+        int ok = buf != NULL && jg_encode(g, buf, n) == 0 && jg_decode(buf, n, &copy) == 0;
+        free(buf);
+        if (!ok) { jg_free(&copy); return -1; }
+        jg_free(&sl->geom);
+        sl->geom = copy;
+        sl->geom_hash = hh;
+        sl->geom_pending = 1;
+        return 1;
+    }
+    return -1;
+}
+
 int fh_tick(fh_host *h, int elapsed_ms) {
     if (h == NULL) return -1;
     int pending = collect_jobs(h);
     int next = pending > 0 ? FH_POLL_MS : -1;
     for (int i = 1; i < FBK_MAX_FRAMES; ++i) {
         if (h->slot[i].t == NULL) continue;
-        tab_page pg;
-        memset(&pg, 0, sizeof pg);
-        if (tab_tick(h->slot[i].t, elapsed_ms, &pg) == TAB_OK) {
-            h->slot[i].next_timer_ms = pg.next_timer_ms;
-            if (pg.view != NULL) {
-                pv_free(h->slot[i].view);
-                h->slot[i].view = pg.view;
-                pg.view = NULL;
-                h->gen++;
-            }
-            if (fbk_origin(&h->tbl, i) != NULL) apply_ops(h, i, pg.ws, pg.nws);
-        }
-        tab_page_free(&pg);
-        int t = h->slot[i].t != NULL ? h->slot[i].next_timer_ms : -1;
+        int t = tick_frame(h, i, elapsed_ms);
         if (t >= 0 && (next < 0 || t < next)) next = t;
     }
     return next;
 }
 
 unsigned fh_generation(const fh_host *h) { return h != NULL ? h->gen : 0; }
+
+const fb_buffer *fh_console(const fh_host *h) { return h != NULL ? &h->console : NULL; }
 
 const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out) {
     if (t_out != NULL) *t_out = NULL;
@@ -363,4 +523,100 @@ const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out) {
         }
     }
     return NULL;
+}
+
+
+/* --- frames as windows (spec/frame_broker.md section 6) --- */
+
+void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx) {
+    if (h == NULL) return;
+    h->uid_fn = uid;
+    h->sink = sink;
+    h->win_ctx = ctx;
+}
+
+static int slot_of_uid(const fh_host *h, uint32_t uid) {
+    if (h == NULL || uid == 0) return -1;
+    for (int i = 1; i < FBK_MAX_FRAMES; ++i)
+        if (h->slot[i].t != NULL && h->slot[i].uid == uid) return i;
+    return -1;
+}
+
+uint32_t fh_frame_uid(const fh_host *h, const char *url) {
+    if (h == NULL || url == NULL) return 0;
+    for (int i = 1; i < FBK_MAX_FRAMES; ++i)
+        if (h->slot[i].t != NULL && h->slot[i].url != NULL && strcmp(h->slot[i].url, url) == 0)
+            return h->slot[i].uid;
+    return 0;
+}
+
+const char *fh_window_url(const fh_host *h, uint32_t uid) {
+    int i = slot_of_uid(h, uid);
+    return (i > 0) ? h->slot[i].url : NULL;
+}
+
+int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node) {
+    return fh_window_click_at(h, uid, node, 0, 0);
+}
+
+int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y) {
+    int i = slot_of_uid(h, uid);
+    if (i < 0) return -1;
+    tab_page pg;
+    memset(&pg, 0, sizeof pg);
+    settle_frame(h, i);
+    if (h->slot[i].t == NULL) return -1;
+    int ok = (tab_click_at(h->slot[i].t, node, client_x, client_y, &pg) == TAB_OK);
+    if (ok) frame_result(h, i, &pg);
+    tab_page_free(&pg);
+    return ok ? 0 : -1;
+}
+
+int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
+                    int client_x, int client_y, int button) {
+    int i = slot_of_uid(h, uid);
+    if (i < 0 || types == NULL) return -1;
+    tab_page pg;
+    memset(&pg, 0, sizeof pg);
+    settle_frame(h, i);
+    if (h->slot[i].t == NULL) return -1;
+    int ok = (tab_dispatch_mouse(h->slot[i].t, node, types, client_x, client_y, button, &pg) == TAB_OK);
+    if (ok) frame_result(h, i, &pg);
+    tab_page_free(&pg);
+    return ok ? 0 : -1;
+}
+
+int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text) {
+    int i = slot_of_uid(h, uid);
+    if (i < 0 || key == NULL) return -1;
+    tab_page pg;
+    memset(&pg, 0, sizeof pg);
+    settle_frame(h, i);
+    if (h->slot[i].t == NULL) return -1;
+    int ok = (tab_dispatch_event(h->slot[i].t, DOM_NODE_NONE, "hostkey", key, key_code,
+                                 text != NULL ? text : "", &pg) == TAB_OK);
+    if (ok) frame_result(h, i, &pg);
+    tab_page_free(&pg);
+    return ok ? 0 : -1;
+}
+
+void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid) {
+    if (h == NULL) return;
+    h->port_fn = fn;
+    h->port_ctx = ctx;
+    h->top_uid = top_uid;
+}
+
+int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len) {
+    int i = slot_of_uid(h, uid);
+    if (i < 0 || (kind != TAB_WSE_WIN_MSG && kind != TAB_WSE_WIN_CLOSED && kind != TAB_WSE_PORT_MSG))
+        return -1;
+    tab_page pg;
+    memset(&pg, 0, sizeof pg);
+    settle_frame(h, i);
+    if (h->slot[i].t == NULL) return -1;
+    int ok = (tab_ws_event(h->slot[i].t, id, kind, 0, data, len, &pg) == TAB_OK);
+    if (ok) frame_result(h, i, &pg);
+    tab_page_free(&pg);
+    return ok ? 0 : -1;
 }

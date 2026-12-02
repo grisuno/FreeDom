@@ -431,6 +431,11 @@ int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);
   pública (`tab_load*`, `click`, `tick`, `eval`, `decode`, `popstate`, `ws`, `set_geometry`, `close`...) espera
   primero al trabajo en vuelo (`tab_async_sync`) y DESCARTA su resultado, que quedó obsoleto. El sitio que
   llama no pierde nada: la vista siguiente ya incluye lo que el tick hizo.
+- **Excepción: decodificar una imagen no cambia la página** (tanda 115). `tab_decode_image*` esperan al
+  trabajo en vuelo y CONSERVAN su resultado (`tab_async_join`) para el `tab_async_finish` del dueño. Al
+  descartarlo se perdían los `postMessage` del tick: el pintor decodifica las imágenes de un iframe con el
+  worker de ese iframe en cada repintado, y con un lienzo animado el `challenge-ready` de hCaptcha no
+  llegaba nunca al padre.
 - **Invariante del llamador:** mientras `tab_async_busy`, lo que lee el fetcher (URL de la página, listas de
   hosts, credenciales) no cambia. La GUI lo asegura con `gui_quiesce` al inicio de las funciones que lo mutan
   (navegación, ediciones de listas, pestañas). El sumidero de CSS (`css_sink`) no se invoca desde el hilo.
@@ -495,3 +500,17 @@ hostil que mienta "sin cambios" solo consigue que SU pagina no se repinte.
 - **`tab_page.default_prevented`**: la respuesta de mutación lleva un int32 tras `nav_replace`
   (1 si un oyente de clic llamó `preventDefault()`); la GUI no sigue el enlace pulsado. Antes un
   `<a href="…">` con un manejador que cancelaba navegaba igual.
+
+## `TAG_MEDIA` (5) — fotogramas de vídeo (spec/media_frames.md)
+Worker → padre: `[size_t len][bytes]` (≤ `MF_MAX_INPUT`). El padre responde con el cable de
+`mf_write`; decodifica solo si concedió red a la carga y tiene `tab_set_media_decoder` (la GUI
+instala `mf_decode_media` en la pestaña y en cada frame vía `fh_set_media_decoder`); si no, cero
+fotogramas. Cuenta en `TAB_MAX_SUBREQ` y en el presupuesto de red de la operación; el worker
+valida cada fotograma con `mf_read`.
+
+## IDs de clase nativos (`jn_class_id`)
+QuickJS numera las clases por runtime y un worker crea un runtime por carga: un ID estático tomado
+del contador de un runtime nombraba otra clase en el siguiente (una carga no confiable registraba
+el canvas, una confiable le daba los mismos números a WebAssembly: doble liberación en el worker).
+`jn_class_id` reparte cada ID estático una vez por proceso, por encima de todo ID ya repartido.
+Test: `test_native_classes_survive_mixed_loads`.

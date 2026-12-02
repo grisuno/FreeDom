@@ -97,9 +97,8 @@ const char *fbk_origin(const fbk_table *t, int id) {
     return live(t, id) ? t->f[id].origin : NULL;
 }
 
-/* 1 when the page-supplied targetOrigin admits a receiver of origin `recv` from a sender of origin `snd`. */
-static int target_admits(const char *target, const char *snd, const char *recv) {
-    if (target == NULL) return 0;
+int fbk_target_admits(const char *target, const char *snd, const char *recv) {
+    if (target == NULL || snd == NULL || recv == NULL) return 0;
     if (strcmp(target, "*") == 0) return 1;
     if (strcmp(recv, "null") == 0) return 0;            /* an opaque origin matches nothing but "*" */
     if (strcmp(target, "/") == 0) return strcmp(snd, recv) == 0;
@@ -129,7 +128,7 @@ fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child,
     }
     if (!live(t, to)) return FBK_ERR_FRAME;
     if (size > FBK_MAX_MSG) return FBK_ERR_SIZE;
-    if (!target_admits(target_origin, t->f[from].origin, t->f[to].origin)) return FBK_DROP_ORIGIN;
+    if (!fbk_target_admits(target_origin, t->f[from].origin, t->f[to].origin)) return FBK_DROP_ORIGIN;
     *dest = to;
     return FBK_DELIVER;
 }

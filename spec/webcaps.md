@@ -103,6 +103,14 @@ completitud y estabilidad futura.)
 
 Todas las capacidades en `false` (línea base). Idéntico a `(wc_caps){0}`.
 
+### `wc_tick_quota(const wc_caps *c)` — ticks de JS por carga
+Cuántos `OP_TICK` puede pedir la ventana para una carga: sin JS, 0; JS sin red (no confiable),
+`WC_TICKS_UNTRUSTED` (240, anti consumo de batería); **allow∩js** (`js && net`),
+`WC_TICKS_UNLIMITED`: sus temporizadores, `requestAnimationFrame` y relojes de medios corren mientras
+la página viva, como en Firefox. Antes el tope era 240 para todas: ~4 s de animación a 60 fps y
+después todo temporizador de la página moría (un `<video>` dibujado en un lienzo quedaba congelado).
+Dado `js` y `net`, cuando se pregunta la cuota, entonces es ilimitada; dado `net` sin `js`, 0.
+
 ## Fuera de alcance
 
 - Membership de hosts (la resuelve `hostblock`).

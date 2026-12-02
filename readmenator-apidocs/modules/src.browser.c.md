@@ -30,6 +30,10 @@ flowchart LR
     n_src_browser_c__browser_add_exception(["browser_add_exception"])
     n_src_browser_c__browser_is_exception(["browser_is_exception"])
     n_src_browser_c__browser_current_url(["browser_current_url"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_browser_c__browser_set_status(["browser_set_status"])
+    n_src_browser_c__browser_closed_push(["browser_closed_push"])
+    n_src_browser_c__browser_closed_pop(["browser_closed_pop"])
     n_src_browser_c__browser_init --> n_src_browser_c__browser_free
     n_src_browser_c__browser_init --> n_src_browser_c__browser_set_url_bar
     n_src_browser_c__browser_commit_url_bar --> n_src_browser_c__browser_navigate
@@ -46,6 +50,10 @@ flowchart LR
     n_src_browser_c__browser_add_exception --> n_src_browser_c__browser_is_exception
     n_src_browser_c__browser_abort_pending --> n_src_browser_c__browser_current_url
     n_src_browser_c__browser_abort_pending --> n_src_browser_c__browser_set_url_bar
+    n_src_browser_c__browser_set_url_bar -.-> n_src_wamr_glue_c__memcpy
+    n_src_browser_c__browser_set_status -.-> n_src_wamr_glue_c__memcpy
+    n_src_browser_c__browser_closed_push -.-> n_src_wamr_glue_c__memcpy
+    n_src_browser_c__browser_closed_pop -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -118,6 +126,8 @@ browser_status browser_set_url_bar(browser_state *bs, const char *url)
 | `url` | `char *` |  |  |
 
 **Returns:** `browser_status`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`arrives`](gui.browser_ui.c.md#arrives), [`browser_abort_pending`](#browser_abort_pending), [`browser_back`](#browser_back), [`browser_forward`](#browser_forward), [`browser_init`](#browser_init), [`browser_replace_state`](#browser_replace_state)
 
@@ -700,6 +710,8 @@ browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t n
 
 **Returns:** `browser_status`
 
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
 ---
 
 <a id="browser_status_text"></a>
@@ -796,6 +808,8 @@ browser_status browser_closed_push(browser_closed *c, const char *url)
 
 **Returns:** `browser_status`
 
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
 ---
 
 <a id="browser_closed_pop"></a>
@@ -823,6 +837,8 @@ Takes the most recently closed URL into out[cap].
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`browser_closed_pop`](#browser_closed_pop) (include/browser.h:197).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

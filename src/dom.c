@@ -346,6 +346,10 @@ uint64_t dom_mutation_count(const dom_index *idx) {
     return (idx != NULL) ? idx->mutations : 0;
 }
 
+void dom_note_repaint(dom_index *idx) {
+    if (idx != NULL) idx->mutations++;
+}
+
 size_t dom_node_count(const dom_index *idx) {
     return (idx != NULL) ? idx->count : 0;
 }
@@ -474,9 +478,10 @@ static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap) {
 }
 
 /* Nonzero iff element node `cn` matches any selector in the parsed list. */
-static int node_matches_any(const lxb_dom_node_t *cn,
-                            const css_sel *sels, size_t nsel) {
-    return cch_element_matches_any(lxb_dom_interface_element((lxb_dom_node_t *)cn), sels, nsel);
+static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
+                            const lxb_dom_node_t *scope) {
+    return cch_element_matches_any_in(lxb_dom_interface_element((lxb_dom_node_t *)cn), sels, nsel,
+                                      scope != NULL ? lxb_dom_interface_element((lxb_dom_node_t *)scope) : NULL);
 }
 
 /* Walks candidate elements under `root` (DOM_NODE_NONE = whole document) in
@@ -501,7 +506,7 @@ static dom_node_id qs_walk(const dom_index *idx, dom_node_id root,
     size_t cnt = 0;
     for (lxb_dom_node_t *cn = start; cn != NULL; cn = node_next(cn, walk_root)) {
         if (cn->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
-        if (!node_matches_any(cn, sels, nsel)) continue;
+        if (!node_matches_any(cn, sels, nsel, root == DOM_NODE_NONE ? NULL : walk_root)) continue;
         dom_node_id id = id_of(idx, cn);
         if (id == DOM_NODE_NONE) continue;         /* unindexed: no handle to expose */
         if (find_first) return id;
@@ -538,7 +543,7 @@ int dom_matches(const dom_index *idx, dom_node_id node, const char *selector) {
     if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) return 0;
     css_sel sels[DOM_QS_MAX_SELECTORS];
     size_t nsel = parse_selector_list(selector, sels, DOM_QS_MAX_SELECTORS);
-    return node_matches_any(n, sels, nsel);
+    return node_matches_any(n, sels, nsel, n);
 }
 
 dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
@@ -549,7 +554,7 @@ dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
     if (nsel == 0) return DOM_NODE_NONE;
     for (lxb_dom_node_t *p = idx->nodes[node];
          p != NULL && p->type == LXB_DOM_NODE_TYPE_ELEMENT; p = p->parent) {
-        if (node_matches_any(p, sels, nsel)) {
+        if (node_matches_any(p, sels, nsel, idx->nodes[node])) {
             dom_node_id id = id_of(idx, p);
             if (id != DOM_NODE_NONE) return id;
         }

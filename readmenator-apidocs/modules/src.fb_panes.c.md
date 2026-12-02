@@ -17,11 +17,14 @@ flowchart LR
     n_src_fb_panes_c__fbp_expr(["fbp_expr"])
     n_src_fb_panes_c__fbp_is_pane(["fbp_is_pane"])
     n_src_fb_panes_c__fbp_js_quote(["fbp_js_quote"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_css_c__function["css.function"]
     n_src_fb_panes_c__fbp_tab_at --> n_src_fb_panes_c__fbp_tab_span
     n_src_fb_panes_c__fbp_expr --> n_src_fb_panes_c__fbp_is_pane
     n_src_fb_panes_c__fbp_expr --> n_src_fb_panes_c__fbp_js_quote
+    n_src_fb_panes_c__fbp_js_quote -.-> n_src_wamr_glue_c__memcpy
     n_src_fb_panes_c__fbp_expr -.-> n_src_css_c__function
+    n_src_fb_panes_c__fbp_expr -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -212,6 +215,8 @@ Returns its length, or 0 on failure (n too long, embedded NUL, cap too small).
 
 > **Inherited:** Documentation from [`fbp_js_quote`](#fbp_js_quote) (include/fb_panes.h:53).
 
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
 *Called by:* [`fbp_expr`](#fbp_expr)
 
 ---
@@ -244,6 +249,6 @@ Returns its length, or 0 for the console, a hostile/oversized argument or a smal
 
 > **Inherited:** Documentation from [`fbp_expr`](#fbp_expr) (include/fb_panes.h:57).
 
-*Calls:* [`function`](src.css.c.md#function), [`fbp_is_pane`](#fbp_is_pane), [`fbp_js_quote`](#fbp_js_quote)
+*Calls:* [`function`](src.css.c.md#function), [`fbp_is_pane`](#fbp_is_pane), [`fbp_js_quote`](#fbp_js_quote), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

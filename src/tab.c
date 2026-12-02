@@ -14,6 +14,7 @@
 #define _GNU_SOURCE
 
 #include "tab.h"
+#include "media_frames.h"
 #include "anchor.h"
 #include "scroll_req.h"
 #include "css_chain.h"
@@ -33,8 +34,12 @@
 #include "html_parse.h"
 #include "image_decode.h"
 #include "svg_raster.h"
+#include "js_canvas.h"
+#include "js_media.h"
 #include "js_dom.h"
 #include "js_trusted.h"
+#include "js_wasm.h"
+#include "wamr_glue.h"
 #include "identity.h"
 #include "js_env.h"
 #include "js_native.h"
@@ -126,6 +131,7 @@ static int tab_read_full(int fd, void *buf, size_t n) {
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <poll.h>
 #include <pthread.h>
 #include <sys/eventfd.h>
 #include <unistd.h>
@@ -197,8 +203,8 @@ enum { VIEW_REPLY_FAIL = 0, VIEW_REPLY_FULL = 1, VIEW_REPLY_UNCHANGED = 2 };
 #define TAB_MAX_HIST_OPS   (2u * JD_HIST_MAX)
 #define TAB_MAX_HIST_BYTES (TAB_MAX_HIST_OPS * (URL_MAX_LEN + 3u))
 /* window.open targets one response may carry (the shim records at most 4). */
-#define TAB_MAX_OPENS      4u
-#define TAB_MAX_OPEN_BYTES (TAB_MAX_OPENS * (URL_MAX_LEN + 1u))
+#define TAB_FRAME_OPENER_BIT 0x40u   /* OP_LOAD frame byte: the load has a live opener */
+#define TAB_MAX_OPEN_BYTES (TAB_MAX_OPENS * (URL_MAX_LEN + 8u))
 
 /* OP_GEOM payload bound in int32 words: a full js_geom table. */
 #define TAB_MAX_GEOM_WORDS (JG_HEADER_N + 1u + (size_t)JG_MAX_RECTS * JG_RECT_N)
@@ -211,7 +217,9 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
        /* Deferred subrequests (spec/subreq_async.md): TAG_SUBREQ_ASYNC carries the TAG_SUBREQ
         * fields but the worker does not wait for the reply; TAG_NETWAIT asks the parent for the
         * replies of every deferred request issued so far, in issue order. */
-       TAG_SUBREQ_ASYNC = 3, TAG_NETWAIT = 4 };
+       TAG_SUBREQ_ASYNC = 3, TAG_NETWAIT = 4,
+       /* [size_t len][media bytes] -> mf wire of decoded frames (spec/media_frames.md) */
+       TAG_MEDIA = 5 };
 
 #define TAB_MAX_ASYNC_PENDING SQB_MAX_JOBS            /* deferred requests outstanding */
 #define TAB_MAX_NET_ROUNDS    32                      /* drain rounds per operation */
@@ -242,6 +250,7 @@ typedef struct child_state {
     jd_click_state *click;  /* owned by child_state, freed on reset */
     uint64_t        session_key;
     fb_buffer       log; /* console capture (Freebug); persists across loads/evals */
+    int32_t         click_x, click_y; /* OP_CLICK viewport point (0 unless the page is trusted) */
     int             rfd;        /* worker read fd  (parent -> child): for subresource replies */
     int             wfd;        /* worker write fd (child -> parent): for subresource requests */
     int             net_active; /* 1 only during a page-load script window (XHR allowed) */
@@ -252,6 +261,7 @@ typedef struct child_state {
     int             last_prefers_dark;
     int             last_viewport_w;   /* @media render width (0 => normalized default) */
     int             frame_id;          /* 0 = top document, 1..15 = iframe document (frame_broker id) */
+    int             has_opener;        /* a script-opened window: window.opener exists (spec/popup_link.md) */
     char           *extern_css;        /* fetched <link rel=stylesheet> bodies (Hito 27); */
     size_t          extern_css_len;    /* kept so click/re-derive restyles without refetch */
     pv_view        *preserved_view;    /* pre-script DOM snapshot (fallback when jQuery */
@@ -291,7 +301,9 @@ static int write_opens(int wfd, child_state *cs);
 static int write_ws(int wfd, child_state *cs);
 static int write_storage(int wfd, child_state *cs);
 static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture);
+static void child_attach_canvases(js_context *js, pv_view *v);
 static void tab_async_sync(tab *t);
+static void tab_async_join(tab *t);
 
 /* The worker's sheet cache, created on first use. NULL on OOM: every consumer then
  * parses afresh, exactly as without a cache. */
@@ -461,6 +473,10 @@ static int child_computed(void *ctx, dom_node_id h, const char *prop, char *out,
     double font_px = 0.0;
     int inherited = -1;
     if (child_computed_style(cs, h, &st, &font_px, &inherited) != 0) return 0;
+    /* HTML 15.3.1: `[hidden]{display:none}` is a UA rule -- an author display wins over it,
+     * exactly as the renderer applies it (page_view in_hidden_subtree). */
+    if (st.display == CSS_DISP_UNSET && dom_get_attribute(cs->idx, h, "hidden", NULL) != NULL)
+        st.display = CSS_DISP_NONE;
     size_t tl = 0;
     const char *tag = dom_tag_name(cs->idx, h, &tl);
     char tagbuf[32];
@@ -555,6 +571,25 @@ static int child_fetch(void *vctx, const char *method, const char *url,
     *out_status = (int)r.status; *out_body = r.body; *out_body_len = r.body_len; *out_ctype = r.ctype;
     if (out_headers != NULL) *out_headers = r.hdrs; else free(r.hdrs);
     return 0;
+}
+
+static int fd_read_io(void *c, void *buf, size_t n) { return read_full(*(int *)c, buf, n); }
+static int fd_write_io(void *c, void *buf, size_t n) { return write_full(*(int *)c, buf, n); }
+
+/* jm_frames_fn: the media bytes go to the trusted parent, which decodes them in the isolated
+ * decoder process; the reply is validated frame by frame (mf_read). Same window and quota as a
+ * subrequest. */
+static int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out) {
+    child_state *cs = (child_state *)vctx;
+    mf_init(out);
+    if (cs == NULL || !cs->net_active || cs->subreq_used >= TAB_MAX_SUBREQ
+        || bytes == NULL || len == 0 || len > MF_MAX_INPUT) return -1;
+    cs->subreq_used++;
+    uint8_t tag = TAG_MEDIA;
+    if (write_full(cs->wfd, &tag, 1) != 0 || write_full(cs->wfd, &len, sizeof len) != 0
+        || write_full(cs->wfd, bytes, len) != 0)
+        return -1;
+    return mf_read(fd_read_io, &cs->rfd, out);
 }
 
 /* Deferred request (jd_fetch_async_fn): the frame goes out, the reply is read by child_net_drain. */
@@ -710,6 +745,7 @@ static int child_load(child_state *cs, const char *html, size_t len, int run_js,
 
     hp_config cfg = hp_config_default();
     cfg.strip_scripts = run_js ? 0 : 1; /* keep scripts only when JS will run */
+    cfg.scripting = run_js ? 1 : 0;     /* scripts run => <noscript> is text, never styles */
 
     hp_document *doc = NULL;
     if (hp_parse(html, len, &cfg, &doc) != HP_OK) return -1;
@@ -1291,6 +1327,17 @@ static int write_view_raw(int wfd, const pv_view *v) {
         };
         if (write_full(wfd, view_hdr, sizeof view_hdr) != 0) return -1;
     }
+    /* Scripted canvas pixels (spec/js_canvas.md 4): count, then per canvas node/w/h + bytes. */
+    {
+        uint32_t ncanv = (uint32_t)pv_canvas_count(v);
+        if (write_full(wfd, &ncanv, sizeof ncanv) != 0) return -1;
+        for (uint32_t i = 0; i < ncanv; ++i) {
+            const pv_canvas *c = pv_canvas_at(v, i);
+            int32_t hdr[3] = { c->node, (int32_t)c->w, (int32_t)c->h };
+            if (write_full(wfd, hdr, sizeof hdr) != 0
+                || write_full(wfd, c->data, (size_t)c->stride * c->h) != 0) return -1;
+        }
+    }
     return 0;
 }
 
@@ -1375,7 +1422,7 @@ static void log_external_skip(fb_buffer *log, const char *kind, const char *why,
 /* Injects PV_VIDEO runs from DOM-index video elements directly into the view,
  * bypassing the Lexbor tree walk which may miss them due to jQuery corruption
  * of sibling/child pointers. Scans cs->idx for <video> elements with non-empty
- * src and appends the first one found via pv_append_video. Skips if the view
+ * src, connected to the document, and appends the first one found via pv_append_video. Skips if the view
  * already contains a PV_VIDEO run (avoids duplicates on repeated injection).
  * Call after every pv_build_styled so video survives both the initial load and
  * timer ticks. */
@@ -1394,6 +1441,8 @@ static void inject_video_into_view(child_state *cs, pv_view **vp) {
     size_t filled = dom_get_by_tag(cs->idx, "video", vids, nvids);
     for (size_t i = 0; i < filled; i++) {
         size_t sl = 0;
+        /* A media element outside the document has no box (script-made, never inserted). */
+        if (!dom_is_connected(cs->idx, vids[i])) continue;
         const char *src = dom_get_attribute(cs->idx, vids[i], "src", &sl);
         if (src != NULL && sl > 0) {
             pv_append_video(*vp, 0, 1, NULL, src, NULL, -1, -1);
@@ -1784,6 +1833,7 @@ static pv_view *child_prescript_view(child_state *cs, const char *html, size_t l
                                      int prefers_dark) {
     hp_config cfg = hp_config_default();
     cfg.strip_scripts = run_js ? 0 : 1;
+    cfg.scripting = run_js ? 1 : 0;
     hp_document *doc = NULL;
     if (hp_parse(html, len, &cfg, &doc) != HP_OK) return NULL;
     dom_index *idx = NULL;
@@ -1897,11 +1947,16 @@ static void child_handle_load(int wfd, child_state *cs, const char *html, size_t
         if (net) { (void)jt_enable_open(cs->js); prof_lap("en-open", &ph);
                      (void)jt_enable_ws(cs->js); prof_lap("en-ws", &ph);
                      (void)jt_enable_frames(cs->js, cs->frame_id); prof_lap("en-frames", &ph);
+                     (void)jt_enable_windows(cs->js, cs->frame_id == 0 && cs->has_opener);
+                     (void)jw_install(cs->js); prof_lap("en-wasm", &ph);
                      (void)jt_enable_worker(cs->js); prof_lap("en-worker", &ph);
                      (void)jt_enable_observers(cs->js); prof_lap("en-observers", &ph);
                      (void)jd_set_computed(cs->js, child_computed, cs); }
         /* Last install step, before any page script: the host surface describes itself as a
          * native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */
+        (void)jc_install(cs->js, net);   /* 2D canvas; script images on a trusted page */
+        if (net) (void)jm_install(cs->js, child_media_frames, cs);   /* <video>/<audio> that load (spec/media_probe.md) */
+        prof_lap("en-canvas", &ph);
         (void)jn_seal(cs->js);
         prof_lap("js-seal", &ph);
         /* Open the network window: XHR/fetch (if installed) may now reach the parent.
@@ -2172,8 +2227,9 @@ static void child_handle_load(int wfd, child_state *cs, const char *html, size_t
             jd_process_iframes(cs->js, cs->idx, child_fetch, cs);
         /* Close the network window: no XHR/fetch outside the load script phase. */
         cs->net_active = 0;
-        /* Restore the full per-eval budget for any REPL (tab_eval) on this context. */
-        js_set_time_budget(cs->js, JS_DEFAULT_TIME_BUDGET);
+        /* Every later task (timer, handler, REPL) gets its own budget: Firefox's slow-script
+         * threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */
+        js_set_time_budget(cs->js, cs->last_net ? (uint64_t)FC_TRUSTED_TASK_BUDGET_MS : JS_DEFAULT_TIME_BUDGET);
         /* Capture any navigation the script requested (location.href=/assign/replace/
          * reload). Raw and unresolved: the parent gates it (Zero Trust). */
         int rep = 0;
@@ -2197,7 +2253,9 @@ static void child_handle_load(int wfd, child_state *cs, const char *html, size_t
             || pv_build_live(cs->doc, run_js, reader, prefers_dark,
                                cs->extern_css, cs->extern_css_len,
                                cs->last_viewport_w, child_sheets(cs), child_cq(cs), &(pv_node_ids){ child_node_id, cs }, &view) != PV_OK);
-        if (pv_ok) { cs->view_gen = gen_at_build; cs->view_gen_ok = 1; }
+        if (pv_ok) { cs->view_gen = gen_at_build; cs->view_gen_ok = 1;
+                     if (cs->js != NULL) (void)jc_take_dirty(cs->js);
+                     child_attach_canvases(cs->js, view); }
         prof_lap("pv-build-styled", &pt2);
         if (!pv_ok) {
             ok = 0;
@@ -2334,22 +2392,34 @@ static int32_t child_next_timer_ms(child_state *cs) {
  * [title_len][title][text_len][text][view][nav_len][nav][nav_replace][console]
  * [next_timer_ms:int32]. A navigation the handlers/timers requested travels raw. */
 static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
-                                     dom_node_id node_id, int32_t elapsed_ms, int lazy);
+                                     dom_node_id node_id, int32_t elapsed_ms, int lazy,
+                                     int32_t prevented_in);
 static void child_handle_mutation(int wfd, child_state *cs, int is_tick,
                                   dom_node_id node_id, int32_t elapsed_ms) {
-    child_handle_mutation_ex(wfd, cs, is_tick, node_id, elapsed_ms, 0);
+    child_handle_mutation_ex(wfd, cs, is_tick, node_id, elapsed_ms, 0, 0);
+}
+
+/* The reply of an operation that already fired ITS OWN event (OP_EVENT / OP_MOUSE): re-derive
+ * only. Going through the click path fired a click on the node after every hover, press and
+ * keystroke. default_action is the event's own (0 = a listener called preventDefault()). */
+/* default_action: 0 cancelled, nonzero proceeds; 2 (a host key) = taken by a focused text control,
+ * reported as default_prevented 2 (tab.h). */
+static void child_reply_after_event(int wfd, child_state *cs, int default_action) {
+    child_handle_mutation_ex(wfd, cs, 0, DOM_NODE_NONE, 0, 0,
+                             default_action == 0 ? 1 : (default_action == 2 ? 2 : 0));
 }
 
 /* lazy != 0 (OP_TICK_LAZY only): when the tree still has the mutation count the last derived
  * view was built at, the reply says VIEW_REPLY_UNCHANGED and omits title, text and view. */
 static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
-                                     dom_node_id node_id, int32_t elapsed_ms, int lazy) {
+                                     dom_node_id node_id, int32_t elapsed_ms, int lazy,
+                                     int32_t prevented_in) {
     char  *title = NULL, *text = NULL;
     size_t tl = 0, xl = 0;
     pv_view *view = NULL;
     int ok = 0;
     int unchanged = 0;
-    int32_t default_prevented = 0;
+    int32_t default_prevented = (prevented_in == 2) ? 2 : (prevented_in ? 1 : 0);
     uint64_t gen0 = dom_mutation_count(cs->idx);
     double tp0 = prof_now_ms();
     if (cs->js == NULL && cs->static_rederive && cs->doc != NULL && cs->idx != NULL) {
@@ -2377,11 +2447,17 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
                 js_result_free(&r);
                 (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
             }
-        } else if (jd_fire_click(cs->js, node_id) == 0 && node_id != DOM_NODE_NONE) {
+        } else if (jd_fire_click_at(cs->js, node_id, cs->click_x, cs->click_y) == 0
+                   && node_id != DOM_NODE_NONE) {
             default_prevented = 1;   /* a handler called preventDefault(): no link follow */
         }
+        /* Microtask checkpoint after the callback (HTML 8.1.7.3): whatever the event that brought us
+         * here (click, message, socket, popstate) resolved settles now, not at a timer tick that a
+         * page without timers never gets. */
+        if (!is_tick && cs->js != NULL) (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
         child_net_drain(cs, FC_NET_TICK_SETTLE_MS);
         if (cs->js != NULL) jd_flush_custom_elements(cs->js);
+        if (cs->js != NULL && jc_take_dirty(cs->js)) dom_note_repaint(cs->idx);  /* canvas pixels */
         uint64_t gen_now = dom_mutation_count(cs->idx);
         if (lazy && cs->view_gen_ok && gen_now == cs->view_gen) {
             unchanged = 1;                 /* the view the parent holds is still the page */
@@ -2396,6 +2472,7 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
                 ok = 1;
                 cs->view_gen = gen_now;
                 cs->view_gen_ok = 1;
+                child_attach_canvases(cs->js, view);
             } else {
                 cs->view_gen_ok = 0;
             }
@@ -2546,11 +2623,9 @@ static void child_handle_event(int wfd, child_state *cs) {
         return;
     }
 
-    (void)jd_fire_event(cs->js, (dom_node_id)nid, etype, key, (int)key_code, value);
+    int da = jd_fire_event(cs->js, (dom_node_id)nid, etype, key, (int)key_code, value);
     free(etype); free(key); free(value);
-
-    /* Re-derive the view (same as mutation path). */
-    child_handle_mutation(wfd, cs, 0, (dom_node_id)nid, 0);
+    child_reply_after_event(wfd, cs, da);
 }
 
 /* Handles a mouse DOM event (OP_MOUSE). Reads: node_id:int32,
@@ -2581,9 +2656,10 @@ static void child_handle_mouse(int wfd, child_state *cs) {
         child_handle_mutation(wfd, cs, 0, DOM_NODE_NONE, 0);
         return;
     }
-    (void)jd_fire_mouse_event(cs->js, (dom_node_id)nid, etype, (int)cx, (int)cy, (int)btn);
+    if (!cs->last_net) cx = cy = 0;   /* the pointer point is geometry (spec/js_geom.md) */
+    int da = jd_fire_mouse_event(cs->js, (dom_node_id)nid, etype, (int)cx, (int)cy, (int)btn);
     free(etype);
-    child_handle_mutation(wfd, cs, 0, (dom_node_id)nid, 0);
+    child_reply_after_event(wfd, cs, da);
 }
 
 static dom_node_id geom_parent(void *ctx, dom_node_id n) {
@@ -2696,6 +2772,20 @@ static void child_handle_eval(int wfd, child_state *cs, const char *js, size_t l
 /* Response: [ok:int32] then, when ok, [w:u32][h:u32][stride:u32][len:size_t][data].
  * Decoding hostile image bytes happens here, inside the confinement; ok==0 means
  * the bytes were not a decodable PNG/JPEG (no partial pixels are sent). */
+/* Attaches the pixels of every scripted canvas the view emitted (spec/js_canvas.md 4). */
+static void child_attach_canvases(js_context *js, pv_view *v) {
+    if (js == NULL || v == NULL) return;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind != PV_IMAGE) continue;
+        int32_t node = pv_canvas_src_node(r->src);
+        if (node < 0 || pv_canvas_find(v, node) != NULL) continue;
+        uint32_t w = 0, h = 0;
+        const uint8_t *px = jc_canvas_pixels(js, node, &w, &h);
+        if (px != NULL) (void)pv_canvas_add(v, node, w, h, px);
+    }
+}
+
 static void child_handle_decode_image(int wfd, const char *bytes, size_t len) {
     img_pixels px;
     memset(&px, 0, sizeof px);
@@ -2785,6 +2875,7 @@ static void tab_worker_run(int rfd, int wfd) {
     setenv("TZ", "UTC0", 1);
     tzset();
     js_prime_stack_limit();   /* getrlimit is not allowed once seccomp is on */
+    wg_prime_stack();         /* nor is WAMR's /proc/self/maps + getrlimit probe (spec/js_wasm.md) */
     {   /* operator debugging prelude: open() is not allowed once seccomp is on either */
         const char *pre = getenv("FREEDOM_JS_PRELUDE");
         FILE *pf = (pre != NULL && pre[0] != '\0') ? fopen(pre, "rb") : NULL;
@@ -2893,11 +2984,16 @@ static void tab_worker_run(int rfd, int wfd) {
             continue;
         }
 
-        /* OP_CLICK is a short command: just the target node id. */
+        /* OP_CLICK: [node][client x][client y]. The point is geometry: only a trusted page sees it
+         * (spec/js_geom.md); every other page gets 0, 0. */
         if (op == OP_CLICK) {
-            int32_t nid = (int32_t)DOM_NODE_NONE;
-            if (read_full(rfd, &nid, sizeof nid) != 0) break;
+            int32_t nid = (int32_t)DOM_NODE_NONE, cx = 0, cy = 0;
+            if (read_full(rfd, &nid, sizeof nid) != 0 || read_full(rfd, &cx, sizeof cx) != 0
+             || read_full(rfd, &cy, sizeof cy) != 0) break;
+            cs.click_x = cs.last_net ? cx : 0;
+            cs.click_y = cs.last_net ? cy : 0;
             child_handle_click(wfd, &cs, (dom_node_id)nid);
+            cs.click_x = cs.click_y = 0;
             continue;
         }
 
@@ -2905,7 +3001,7 @@ static void tab_worker_run(int rfd, int wfd) {
         if (op == OP_TICK || op == OP_TICK_LAZY) {
             int32_t elapsed = 0;
             if (read_full(rfd, &elapsed, sizeof elapsed) != 0) break;
-            child_handle_mutation_ex(wfd, &cs, 1, DOM_NODE_NONE, elapsed, op == OP_TICK_LAZY);
+            child_handle_mutation_ex(wfd, &cs, 1, DOM_NODE_NONE, elapsed, op == OP_TICK_LAZY, 0);
             continue;
         }
 
@@ -2946,9 +3042,10 @@ static void tab_worker_run(int rfd, int wfd) {
              || read_full(rfd, &dark, 1) != 0
              || read_full(rfd, &css, 1) != 0
              || read_full(rfd, &fid, 1) != 0
-             || fid > 15
+             || (fid & (uint8_t)~(TAB_FRAME_OPENER_BIT | 0x0fu)) != 0
              || read_full(rfd, &vpw, sizeof vpw) != 0) break;
-            cs.frame_id = fid;
+            cs.frame_id = fid & 0x0f;
+            cs.has_opener = (fid & TAB_FRAME_OPENER_BIT) != 0;
             size_t ulen = 0;
             if (read_full(rfd, &ulen, sizeof ulen) != 0) break;
             if (ulen > TAB_MAX_URL) break; /* defensive: URLs are small */
@@ -3083,6 +3180,7 @@ struct tab {
     int64_t        op_net_us;       /* network time spent in the current operation */
     int            viewport_w;    /* @media render width for the next load (0 => default) */
     int            frame_id;      /* iframe id for the next load (0 => top document) */
+    int            has_opener;    /* next loads are a script-opened window (spec/popup_link.md) */
     char           identity[IDN_SERIAL_MAX]; /* idn_serialize text sent with every load ("" = default) */
     size_t         subreq_n;      /* subresources served during the last load */
     uint64_t       subreq_us;     /* wall time spent serving them (microseconds) */
@@ -3094,6 +3192,7 @@ struct tab {
     sqb           *batch;        /* deferred subrequests in flight (spec/subreq_async.md), lazily made */
     size_t         batch_bytes;  /* reply bytes already handed to the worker from this batch */
     tab_fetch_fn   fetcher;
+    tab_media_fn   media_dec;      /* video frames for drawImage(video) (spec/media_frames.md) */
     void          *fetcher_ctx;
     tab_css_sink_fn css_sink;    /* served-stylesheet observer, NULL = none */
     void          *css_sink_ctx;
@@ -3706,6 +3805,26 @@ static int read_view_raw(int fd, pv_view **out) {
             }
         }
     }
+    /* Canvas pixels: every size re-validated by pv_canvas_add; anything malformed fails the read. */
+    {
+        uint32_t nc = 0;
+        if (read_full(fd, &nc, sizeof nc) != 0 || nc > FC_CANVAS_MAX_LIVE) { pv_free(v); return -1; }
+        for (uint32_t i = 0; i < nc; ++i) {
+            int32_t hdr[3];
+            if (read_full(fd, hdr, sizeof hdr) != 0 || hdr[1] <= 0 || hdr[2] <= 0
+                || (uint64_t)hdr[1] * (uint64_t)hdr[2] > (uint64_t)FC_CANVAS_MAX_PIXELS
+                || (uint64_t)hdr[1] * (uint64_t)hdr[2] * 4u > (uint64_t)FC_CANVAS_VIEW_BYTES) {
+                pv_free(v);
+                return -1;
+            }
+            size_t bytes = (size_t)hdr[1] * (size_t)hdr[2] * 4u;
+            uint8_t *buf = (uint8_t *)malloc(bytes);
+            int bad = (buf == NULL || read_full(fd, buf, bytes) != 0
+                       || pv_canvas_add(v, hdr[0], (uint32_t)hdr[1], (uint32_t)hdr[2], buf) != PV_OK);
+            free(buf);
+            if (bad) { pv_free(v); return -1; }
+        }
+    }
 
     *out = v;
     return 0;
@@ -3914,6 +4033,10 @@ tab_status tab_open(tab **out) {
     return adopt_worker(&sp, out);
 }
 
+void tab_set_media_decoder(tab *t, tab_media_fn fn) {
+    if (t != NULL) t->media_dec = fn;
+}
+
 void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx) {
     if (t == NULL) return;
     t->fetcher = fn;
@@ -3986,6 +4109,10 @@ void tab_set_identity(tab *t, const char *serialized) {
     if (n >= sizeof t->identity) n = 0;               /* too long: no override, never truncated */
     if (n != 0) memcpy(t->identity, serialized, n);
     t->identity[n] = '\0';
+}
+
+void tab_set_has_opener(tab *t, int on) {
+    if (t != NULL) t->has_opener = (on != 0);
 }
 
 void tab_set_frame_id(tab *t, int id) {
@@ -4258,12 +4385,34 @@ static int tab_serve_netwait(tab *t) {
     return rc;
 }
 
+/* TAG_MEDIA: decodes the worker's media bytes only on a load the parent granted network to and
+ * with a decoder installed; otherwise answers zero frames (the protocol stays in step). */
+static int tab_serve_media(tab *t, int net_granted) {
+    size_t len = 0;
+    if (read_full(t->resp_fd, &len, sizeof len) != 0 || len == 0 || len > MF_MAX_INPUT) return -1;
+    uint8_t *b = (uint8_t *)malloc(len);
+    if (b == NULL || read_full(t->resp_fd, b, len) != 0) { free(b); return -1; }
+    mf_set fr;
+    mf_init(&fr);
+    int over = t->in_op && t->op_net_us >= tab_op_budget_us(t);
+    struct timespec f0, f1;
+    clock_gettime(CLOCK_MONOTONIC, &f0);
+    if (net_granted && !over && t->media_dec != NULL && t->media_dec(b, len, &fr) != 0) mf_free(&fr);
+    clock_gettime(CLOCK_MONOTONIC, &f1);
+    if (t->in_op) t->op_net_us += (int64_t)(f1.tv_sec - f0.tv_sec) * 1000000 + (f1.tv_nsec - f0.tv_nsec) / 1000;
+    free(b);
+    int rc = mf_write(fd_write_io, &t->req_fd, &fr);
+    mf_free(&fr);
+    return rc;
+}
+
 /* Serves the frame kinds the worker may send while it runs: 1 = served, 0 = not a subrequest
  * tag, -1 = pipe/protocol error. */
 static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted) {
     if (tag == TAG_SUBREQ)       return tab_serve_subreq(t, net_granted, css_granted) == 0 ? 1 : -1;
     if (tag == TAG_SUBREQ_ASYNC) return tab_submit_async(t, net_granted, css_granted) == 0 ? 1 : -1;
     if (tag == TAG_NETWAIT)      return tab_serve_netwait(t) == 0 ? 1 : -1;
+    if (tag == TAG_MEDIA)        return tab_serve_media(t, net_granted) == 0 ? 1 : -1;
     return 0;
 }
 
@@ -4359,30 +4508,48 @@ static void open_urls_free(char **u, size_t n) {
 static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,
                          char **frag_out);
 
-/* Reads the window.open block (see write_opens). Targets survive only when the
- * operation was a user gesture, each gated exactly like a JS navigation. */
+/* Reads the window.open block (see write_opens): "token\turl" lines. Targets survive only when
+ * the operation was a user gesture, each gated exactly like a JS navigation; "" is about:blank
+ * (spec/popup_link.md). Outside a gesture (or when the gate refuses the target) the WindowProxy
+ * token lands in dropped[], so the caller can tell the page its window is closed. A token
+ * outside 0..65535 or a line without one drops the line. */
 static tab_status read_opens(tab *t, const char *page_url, int gesture,
-                             char ***urls, size_t *nurl) {
+                             char ***urls, int *tokens, size_t *nurl,
+                             int *dropped, size_t *ndropped) {
     *urls = NULL;
     *nurl = 0;
+    *ndropped = 0;
     char *o = NULL;
     size_t n = 0;
     if (read_field(t->resp_fd, &o, &n) != 0) return io_failure(t);
     if (n > TAB_MAX_OPEN_BYTES) { free(o); return io_failure(t); }
-    if (!gesture || n == 0) { free(o); return TAB_OK; }
+    if (n == 0) { free(o); return TAB_OK; }
     char **out = (char **)calloc(TAB_MAX_OPENS, sizeof *out);
     if (out == NULL) { free(o); return TAB_ERR_OOM; }
     size_t k = 0;
-    for (size_t i = 0; i < n && k < TAB_MAX_OPENS; ) {
+    for (size_t i = 0; i < n && k < TAB_MAX_OPENS && *ndropped < TAB_MAX_OPENS; ) {
         size_t e = i;
         while (e < n && o[e] != '\n') ++e;
         if (e < n) o[e] = '\0';   /* read_field already NUL-terminates o[n] */
-        int oom = 0;
-        char *gfrag = NULL;
-        char *g = (e > i) ? gate_js_nav(page_url, o + i, e - i, &oom, &gfrag) : NULL;
-        free(gfrag);
-        if (oom) { open_urls_free(out, k); free(o); return TAB_ERR_OOM; }
-        if (g != NULL) out[k++] = g;
+        long tok = -1;
+        size_t u = i;
+        if (u < e && o[u] >= '0' && o[u] <= '9') {
+            tok = 0;
+            while (u < e && o[u] >= '0' && o[u] <= '9' && tok <= 65535) tok = tok * 10 + (o[u++] - '0');
+        }
+        if (tok >= 0 && tok <= 65535 && u < e && o[u] == '\t') {
+            ++u;
+            char *g = NULL;
+            if (gesture) {
+                int oom = 0;
+                char *gfrag = NULL;
+                g = (e > u) ? gate_js_nav(page_url, o + u, e - u, &oom, &gfrag) : strdup("");
+                free(gfrag);
+                if (oom || (e == u && g == NULL)) { open_urls_free(out, k); free(o); return TAB_ERR_OOM; }
+            }
+            if (g != NULL) { tokens[k] = (int)tok; out[k++] = g; }
+            else if (tok > 0) dropped[(*ndropped)++] = (int)tok;
+        }
         i = e + 1;
     }
     free(o);
@@ -4429,7 +4596,7 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
         }
         d[len] = '\0';
         bytes += len;
-        if (kind < TAB_WS_OPEN || kind > TAB_WS_FRAME_CLOSE || !t->last_net_granted) {
+        if (kind < TAB_WS_OPEN || kind > TAB_WS_PORT_CLOSE || !t->last_net_granted) {
             free(d);
             continue;
         }
@@ -4547,7 +4714,8 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
             nflag = (run_js && t->net_allowed) ? 1 : 0,
             rflag = reader ? 1 : 0, dflag = prefers_dark ? 1 : 0,
             cflag = t->css_allowed ? 1 : 0,
-            fflag = (nflag && t->frame_id > 0 && t->frame_id <= 15) ? (uint8_t)t->frame_id : 0;
+            fflag = (uint8_t)(((nflag && t->frame_id > 0 && t->frame_id <= 15) ? t->frame_id : 0)
+                              | ((nflag && t->has_opener) ? TAB_FRAME_OPENER_BIT : 0));
     int32_t vpw = (int32_t)t->viewport_w;
     const char *ck = (nflag && t->cookies_in != NULL) ? t->cookies_in : "";
     size_t cklen = strlen(ck);
@@ -4632,7 +4800,9 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     if (hs != TAB_OK) { free(title); free(text); free(navreq); pv_free(view); return hs; }
     char **no_opens = NULL;
     size_t no_nopen = 0;
-    hs = read_opens(t, page_url, 0, &no_opens, &no_nopen);   /* a load is no gesture */
+    int no_tokens[TAB_MAX_OPENS];
+    hs = read_opens(t, page_url, 0, &no_opens, no_tokens, &no_nopen,
+                    out->open_dropped, &out->ndropped);   /* a load is no gesture */
     if (hs != TAB_OK) {
         free(title); free(text); free(navreq); pv_free(view);
         hist_ops_free(hist, nhist);
@@ -4721,8 +4891,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     return TAB_OK;
 }
 
-/* Shared request/response for the two short mutation commands (OP_CLICK with the
- * node id / OP_TICK with the elapsed ms): the worker fires handlers, re-derives
+/* Request/response for the short mutation command OP_TICK (elapsed ms): the worker fires handlers, re-derives
  * the view and answers with the OP_LOAD tail (no navigation) + next_timer_ms. */
 static tab_status tab_mutation_request(tab *t, uint8_t op, int32_t arg, tab_page *out) {
     tab_refresh_alive(t);
@@ -4736,15 +4905,27 @@ static tab_status tab_mutation_request(tab *t, uint8_t op, int32_t arg, tab_page
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
 
-    return tab_read_view_ex(t, out, op == OP_CLICK);   /* a click is a user gesture */
+    return tab_read_view_ex(t, out, 0);
 }
 
 tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out) {
+    return tab_click_at(t, node_id, 0, 0, out);
+}
+
+tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out) {
     tab_async_sync(t);
     if (t == NULL || out == NULL) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
-
-    return tab_mutation_request(t, OP_CLICK, (int32_t)node_id, out);
+    tab_refresh_alive(t);
+    if (!t->alive) return TAB_ERR_DEAD;
+    uint8_t op = OP_CLICK;
+    int32_t nid = (int32_t)node_id, cx = client_x, cy = client_y;
+    if (write_full(t->req_fd, &op, 1) != 0 || write_full(t->req_fd, &nid, sizeof nid) != 0
+     || write_full(t->req_fd, &cx, sizeof cx) != 0 || write_full(t->req_fd, &cy, sizeof cy) != 0) {
+        tab_refresh_alive(t);
+        return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
+    }
+    return tab_read_view_ex(t, out, 1);   /* a click is a user gesture */
 }
 
 tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out) {
@@ -4797,7 +4978,8 @@ tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
     tab_async_sync(t);
     if (t == NULL || out == NULL || event_type == NULL) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
-    if (node_id == DOM_NODE_NONE) return TAB_ERR_NULL_ARG;
+    /* "hostkey" names no node: it goes to the document's focused element (spec/js_dom.md 7d). */
+    if (node_id == DOM_NODE_NONE && strcmp(event_type, "hostkey") != 0) return TAB_ERR_NULL_ARG;
 
     tab_refresh_alive(t);
     if (!t->alive) return TAB_ERR_DEAD;
@@ -4859,7 +5041,6 @@ tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
         tab_refresh_alive(t);
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
-
     return tab_read_view_ex(t, out, is_activation_event(event_type));
 }
 
@@ -4941,7 +5122,9 @@ static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture) {
     if (hs != TAB_OK) { free(title); free(text); pv_free(view); free(nav_url); free(nav_frag); return hs; }
     char **opens = NULL;
     size_t nopen = 0;
-    hs = read_opens(t, t->page_url, gesture, &opens, &nopen);
+    int otok[TAB_MAX_OPENS] = {0}, odrop[TAB_MAX_OPENS] = {0};
+    size_t ndrop = 0;
+    hs = read_opens(t, t->page_url, gesture, &opens, otok, &nopen, odrop, &ndrop);
     if (hs != TAB_OK) {
         free(title); free(text); pv_free(view); free(nav_url); free(nav_frag);
         hist_ops_free(hist, nhist);
@@ -4990,6 +5173,9 @@ static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture) {
     }
     out->hist = hist; out->nhist = nhist; out->hist_go = hist_go;
     out->open_urls = opens; out->nopen = nopen;
+    memcpy(out->open_tokens, otok, sizeof out->open_tokens);
+    memcpy(out->open_dropped, odrop, sizeof out->open_dropped);
+    out->ndropped = ndrop;
     out->ws = wsops; out->nws = nws;
     out->storage = stor; out->storage_len = stor_len;
 
@@ -5000,7 +5186,7 @@ static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture) {
     out->nav_url = nav_url;
     out->nav_fragment = nav_frag;
     out->nav_replace = (nav_url != NULL || nav_frag != NULL) ? (nav_replace ? 1 : 0) : 0;
-    out->default_prevented = (default_prevented == 1) ? 1 : 0;
+    out->default_prevented = (default_prevented == 1 || default_prevented == 2) ? default_prevented : 0;
     out->console = console;
     out->next_timer_ms = (next_ms >= 0) ? (int)next_ms : -1;
     t->lazy_ok = 1;                    /* the caller now holds (or kept) the current view */
@@ -5096,14 +5282,14 @@ static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, siz
 }
 
 tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out) {
-    tab_async_sync(t);
+    tab_async_join(t);   /* decoding does not change the page: the job's result stays collectable */
     if (t == NULL || out == NULL || (bytes == NULL && len != 0)) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     return tab_decode_image_op(t, OP_DECODE_IMAGE, (const char *)bytes, len, out);
 }
 
 tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out) {
-    tab_async_sync(t);
+    tab_async_join(t);
     if (t == NULL || data_url == NULL || out == NULL) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
 
@@ -5266,6 +5452,16 @@ static void tab_async_sync(tab *t) {
     if (t->job_ready) job_discard(t);
 }
 
+/* Waits for a running job and KEEPS its result for tab_async_finish: for a call that leaves the
+ * page as it is (decoding an image), so the job's posts, opens and console are not lost. */
+static void tab_async_join(tab *t) {
+    if (t != NULL && t->job_running) {
+        pthread_join(t->job_th, NULL);
+        t->job_running = 0;
+        t->job_ready = 1;
+    }
+}
+
 static void *job_main(void *arg) {
     tab *t = (tab *)arg;
     tab_page pg;
@@ -5293,6 +5489,13 @@ int tab_async_fd(tab *t) {
 
 int tab_async_busy(const tab *t) {
     return t != NULL && (t->job_running || t->job_ready);
+}
+
+int tab_async_done(const tab *t) {
+    if (t == NULL || (!t->job_running && !t->job_ready)) return 0;
+    if (t->job_ready) return 1;
+    struct pollfd p = { t->job_efd, POLLIN, 0 };   /* the job signals its end before returning */
+    return t->job_efd >= 0 && poll(&p, 1, 0) > 0;
 }
 
 static tab_status job_start(tab *t) {

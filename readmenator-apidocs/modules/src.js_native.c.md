@@ -1,10 +1,10 @@
 # `src/js_native.c`
 
-> Source: [src/js_native.c:1](../../src/js_native.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
+> Source: [src/js_native.c:1](../../src/js_native.c#L1) | language `c` | coverage 20.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`jn_host_eval`](#jn_host_eval), [`jn_seal`](#jn_seal)
+- **Functions:** [`jn_class_id`](#jn_class_id), [`jn_host_eval`](#jn_host_eval), [`jn_seal`](#jn_seal)
 - **Macros:** [`JN_SUPPORTS_MAX`](#jn_supports_max)
 
 ## Call Graph
@@ -24,11 +24,34 @@ flowchart LR
 
 ## Functions
 
+<a id="jn_class_id"></a>
+
+### `jn_class_id`
+
+`function` | [src/js_native.c:15](../../src/js_native.c#L15)
+
+```c
+JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `rt` | `JSRuntime *` |  |  |
+| `id` | `JSClassID *` |  |  |
+
+**Returns:** `JSClassID`
+
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jw_install`](src.js_wasm.c.md#jw_install)
+
+---
+
 <a id="jn_host_eval"></a>
 
 ### `jn_host_eval`
 
-`function` | [src/js_native.c:15](../../src/js_native.c#L15)
+`function` | [src/js_native.c:25](../../src/js_native.c#L25)
 
 ```c
 JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name)
@@ -45,7 +68,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 **Returns:** `JSValue`
 
-*Called by:* [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jd_pop_state`](src.js_location.c.md#jd_pop_state), [`jd_set_location`](src.js_location.c.md#jd_set_location), [`jd_take_history`](src.js_location.c.md#jd_take_history), [`jd_take_scroll`](src.js_location.c.md#jd_take_scroll), [`jn_seal`](#jn_seal), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_observers`](src.js_trusted.c.md#jt_enable_observers), [`jt_enable_open`](src.js_trusted.c.md#jt_enable_open), [`jt_enable_storage`](src.js_trusted.c.md#jt_enable_storage) and 5 more
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jd_pop_state`](src.js_location.c.md#jd_pop_state), [`jd_set_location`](src.js_location.c.md#jd_set_location), [`jd_take_history`](src.js_location.c.md#jd_take_history), [`jd_take_scroll`](src.js_location.c.md#jd_take_scroll), [`jm_install`](src.js_media.c.md#jm_install), [`jn_seal`](#jn_seal), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_observers`](src.js_trusted.c.md#jt_enable_observers) and 9 more
 
 ---
 
@@ -53,7 +76,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 ### `jn_seal`
 
-`function` | [src/js_native.c:144](../../src/js_native.c#L144)
+`function` | [src/js_native.c:175](../../src/js_native.c#L175)
 
 ```c
 int jn_seal(js_context *ctx)

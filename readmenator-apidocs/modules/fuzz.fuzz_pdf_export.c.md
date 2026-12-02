@@ -16,9 +16,11 @@ flowchart LR
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_pdf_export_c__pe_build_path["pdf_export.pe_build_path"]
     n_src_pdf_export_c__pe_safe_basename["pdf_export.pe_safe_basename"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_pdf_export_c__LLVMFuzzerTestOneInput -.-> n_src_css_color_c__strncmp
     n_fuzz_fuzz_pdf_export_c__LLVMFuzzerTestOneInput -.-> n_src_pdf_export_c__pe_build_path
     n_fuzz_fuzz_pdf_export_c__LLVMFuzzerTestOneInput -.-> n_src_pdf_export_c__pe_safe_basename
+    n_fuzz_fuzz_pdf_export_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -42,6 +44,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`pe_build_path`](src.pdf_export.c.md#pe_build_path), [`pe_safe_basename`](src.pdf_export.c.md#pe_safe_basename)
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`pe_build_path`](src.pdf_export.c.md#pe_build_path), [`pe_safe_basename`](src.pdf_export.c.md#pe_safe_basename), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

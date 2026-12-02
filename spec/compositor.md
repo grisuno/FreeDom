@@ -291,3 +291,10 @@ Pruebas: `test_positioned_nests_in_ancestor_context`, `test_nested_context_order
 `test_relative_context_does_not_capture`, `test_child_of_negative_context_follows_it`
 (`tests/test_box_tree.c`); `make fuzz-bt` (árboles hostiles con ciclos: la salida es una
 permutación y toda caja sigue a sus contextos fuera de flujo).
+
+## Apilamiento dentro de sub-layouts fuera de flujo (`sub_defer`, tanda 116)
+Dentro del sub-layout de una caja absoluta/fija, un subárbol `relative`/`sticky` con `z-index`
+positivo se difiere y se pinta en el orden posicionado del contexto, no en el flujo: el fondo
+`opacity:.05` de hCaptcha (z 0) quedaba encima del desafío (z 1). La diferición se desactiva solo
+si el grupo altera la composición (opacity < 100, blend, blur, transform). `examples/stacking-oof-sub.html`
+= Firefox.

@@ -15,8 +15,10 @@ flowchart LR
     n_src_form_c__fm_build(["fm_build"])
     n_src_form_c__fm_encode(["fm_encode"])
     n_src_url_c__url_validate_https["url.url_validate_https"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_form_c__fm_build --> n_src_form_c__fm_encode
     n_src_form_c__fm_build -.-> n_src_url_c__url_validate_https
+    n_src_form_c__fm_build -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -70,6 +72,6 @@ fm_status fm_build(const char *base, const char *action, fm_method method, const
 
 **Returns:** `fm_status`
 
-*Calls:* [`fm_encode`](#fm_encode), [`url_validate_https`](src.url.c.md#url_validate_https)
+*Calls:* [`fm_encode`](#fm_encode), [`url_validate_https`](src.url.c.md#url_validate_https), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

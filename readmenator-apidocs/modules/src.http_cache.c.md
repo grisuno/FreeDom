@@ -37,6 +37,7 @@ flowchart LR
     n_src_pq_seal_c__pqs_export["pq_seal.pqs_export"]
     n_src_pq_seal_c__pqs_generate["pq_seal.pqs_generate"]
     n_src_pq_seal_c__pqs_import["pq_seal.pqs_import"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_http_cache_c__hc_close(["hc_close"])
     n_src_http_cache_c__hc_lifetime --> n_src_http_cache_c__hc_parse_http_date
     n_src_http_cache_c__hc_classify --> n_src_http_cache_c__hc_lifetime
@@ -48,6 +49,7 @@ flowchart LR
     n_src_http_cache_c__hc_open -.-> n_src_pq_seal_c__pqs_export
     n_src_http_cache_c__hc_open -.-> n_src_pq_seal_c__pqs_generate
     n_src_http_cache_c__hc_open -.-> n_src_pq_seal_c__pqs_import
+    n_src_http_cache_c__hc_open -.-> n_src_wamr_glue_c__memcpy
     n_src_http_cache_c__hc_close -.-> n_include_pq_seal_h__pqs_free
 ```
 
@@ -200,7 +202,7 @@ hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN
 
 **Returns:** `hc_status`
 
-*Calls:* [`ds_free`](include.disk_store.h.md#ds_free), [`pqs_buf_free`](include.pq_seal.h.md#pqs_buf_free), [`pqs_free`](include.pq_seal.h.md#pqs_free), [`ds_read`](src.disk_store.c.md#ds_read), [`ds_write`](src.disk_store.c.md#ds_write), [`pqs_export`](src.pq_seal.c.md#pqs_export), [`pqs_generate`](src.pq_seal.c.md#pqs_generate), [`pqs_import`](src.pq_seal.c.md#pqs_import)
+*Calls:* [`ds_free`](include.disk_store.h.md#ds_free), [`pqs_buf_free`](include.pq_seal.h.md#pqs_buf_free), [`pqs_free`](include.pq_seal.h.md#pqs_free), [`ds_read`](src.disk_store.c.md#ds_read), [`ds_write`](src.disk_store.c.md#ds_write), [`pqs_export`](src.pq_seal.c.md#pqs_export), [`pqs_generate`](src.pq_seal.c.md#pqs_generate), [`pqs_import`](src.pq_seal.c.md#pqs_import), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

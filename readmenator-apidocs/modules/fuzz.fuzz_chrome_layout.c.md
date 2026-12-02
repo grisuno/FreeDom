@@ -26,6 +26,7 @@ flowchart LR
     n_src_chrome_layout_c__chl_findbar_hit["chrome_layout.chl_findbar_hit"]
     n_src_chrome_layout_c__chl_hit["chrome_layout.chl_hit"]
     n_src_chrome_layout_c__chl_identity_of["chrome_layout.chl_identity_of"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_chrome_layout_c__LLVMFuzzerTestOneInput -.-> n_include_chrome_layout_h__chl_identity_label
     n_fuzz_fuzz_chrome_layout_c__LLVMFuzzerTestOneInput -.-> n_include_chrome_layout_h__chl_move_index
     n_fuzz_fuzz_chrome_layout_c__LLVMFuzzerTestOneInput -.-> n_include_chrome_layout_h__chl_rect_has
@@ -37,6 +38,7 @@ flowchart LR
     n_fuzz_fuzz_chrome_layout_c__LLVMFuzzerTestOneInput -.-> n_src_chrome_layout_c__chl_findbar_hit
     n_fuzz_fuzz_chrome_layout_c__LLVMFuzzerTestOneInput -.-> n_src_chrome_layout_c__chl_hit
     n_fuzz_fuzz_chrome_layout_c__LLVMFuzzerTestOneInput -.-> n_src_chrome_layout_c__chl_identity_of
+    n_fuzz_fuzz_chrome_layout_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -60,6 +62,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`chl_identity_label`](include.chrome_layout.h.md#chl_identity_label), [`chl_move_index`](include.chrome_layout.h.md#chl_move_index), [`chl_rect_has`](include.chrome_layout.h.md#chl_rect_has), [`chl_tab_drop_index`](include.chrome_layout.h.md#chl_tab_drop_index), [`chl_tab_fallback_title`](include.chrome_layout.h.md#chl_tab_fallback_title), [`chl_tab_rect`](include.chrome_layout.h.md#chl_tab_rect), [`chl_compute`](src.chrome_layout.c.md#chl_compute), [`chl_findbar_compute`](src.chrome_layout.c.md#chl_findbar_compute), [`chl_findbar_hit`](src.chrome_layout.c.md#chl_findbar_hit), [`chl_hit`](src.chrome_layout.c.md#chl_hit), [`chl_identity_of`](src.chrome_layout.c.md#chl_identity_of)
+*Calls:* [`chl_identity_label`](include.chrome_layout.h.md#chl_identity_label), [`chl_move_index`](include.chrome_layout.h.md#chl_move_index), [`chl_rect_has`](include.chrome_layout.h.md#chl_rect_has), [`chl_tab_drop_index`](include.chrome_layout.h.md#chl_tab_drop_index), [`chl_tab_fallback_title`](include.chrome_layout.h.md#chl_tab_fallback_title), [`chl_tab_rect`](include.chrome_layout.h.md#chl_tab_rect), [`chl_compute`](src.chrome_layout.c.md#chl_compute), [`chl_findbar_compute`](src.chrome_layout.c.md#chl_findbar_compute), [`chl_findbar_hit`](src.chrome_layout.c.md#chl_findbar_hit), [`chl_hit`](src.chrome_layout.c.md#chl_hit), [`chl_identity_of`](src.chrome_layout.c.md#chl_identity_of), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

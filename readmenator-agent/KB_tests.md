@@ -119,6 +119,17 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `main` (function, line 181) `int main(void)`
 - Depends on: `include/box_blur.h`
 
+## tests/test_box_hit.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_innermost_wins` (function, line 14) `static void test_innermost_wins(void **state)`
+  - `test_half_open_edges` (function, line 28) `static void test_half_open_edges(void **state)`
+  - `test_ties_layer_then_order` (function, line 37) `static void test_ties_layer_then_order(void **state)`
+  - `test_degenerate_skipped` (function, line 50) `static void test_degenerate_skipped(void **state)`
+  - `main` (function, line 66) `int main(void)`
+- Depends on: `include/box_hit.h`
+
 ## tests/test_box_style.c
 - Doc: dbl_eq: #include <setjmp.h> #include <stdarg.h> #include <stddef.h> #include <stdint.h> #include...
 - Layer: testing
@@ -313,6 +324,34 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
   - `NOW` (macro, line 12) `#define NOW`
 - Depends on: `include/cached_fetch.h`
+
+## tests/test_canvas2d.c
+- Doc: test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not explode...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `px` (function, line 18) `static void px(c2d_canvas *c, int x, int y, uint8_t out[4])`
+  - `assert_px` (function, line 22) `static void assert_px(c2d_canvas *c, int x, int y, int r, int g, int b, int a)`
+  - `mk` (function, line 29) `static c2d_canvas *mk(uint32_t w, uint32_t h)`
+  - `set_fill` (function, line 36) `static void set_fill(c2d_canvas *c, const char *css)`
+  - `test_fill_rect_and_readback` (function, line 42) `static void test_fill_rect_and_readback(void **state)`
+  - `test_global_alpha_unpremultiplied` (function, line 56) `static void test_global_alpha_unpremultiplied(void **state)`
+  - `test_arc_fill` (function, line 71) `static void test_arc_fill(void **state)`
+  - `test_transform_and_state` (function, line 84) `static void test_transform_and_state(void **state)`
+  - `test_clip` (function, line 106) `static void test_clip(void **state)`
+  - `test_draw_image_scaled` (function, line 120) `static void test_draw_image_scaled(void **state)`
+  - `test_put_image_data_replaces` (function, line 156) `static void test_put_image_data_replaces(void **state)`
+  - `test_clear_rect_and_composite` (function, line 174) `static void test_clear_rect_and_composite(void **state)`
+  - `test_non_finite_is_noop` (function, line 191) `static void test_non_finite_is_noop(void **state)`
+  - `test_bounds_and_resize` (function, line 216) `static void test_bounds_and_resize(void **state)`
+  - `test_colors` (function, line 238) `static void test_colors(void **state)`
+  - `test_gradient_and_dash` (function, line 261) `static void test_gradient_and_dash(void **state)`
+  - `test_point_in_path` (function, line 279) `static void test_point_in_path(void **state)`
+  - `test_dash_work_is_bounded` (function, line 291) `static void test_dash_work_is_bounded(void **state)`
+  - `test_path_work_is_bounded` (function, line 311) `static void test_path_work_is_bounded(void **state)`
+  - `main` (function, line 402) `int main(void)`
+  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
+- Depends on: `include/canvas2d.h`
 
 ## tests/test_chrome_layout.c
 - Doc: Suite for chrome_layout (spec/chrome_layout.md).

@@ -18,10 +18,12 @@ flowchart LR
     n_src_pq_seal_c__pqs_buf_free(["pqs_buf_free"])
     n_src_pq_seal_c__pqs_seal(["pqs_seal"])
     n_src_local_store_c__ls_seal["local_store.ls_seal"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_pq_seal_c__pqs_open(["pqs_open"])
     n_src_local_store_c__ls_open["local_store.ls_open"]
     n_src_pq_seal_c__pqs_export --> n_src_pq_seal_c__pqs_buf_free
     n_src_pq_seal_c__pqs_seal -.-> n_src_local_store_c__ls_seal
+    n_src_pq_seal_c__pqs_seal -.-> n_src_wamr_glue_c__memcpy
     n_src_pq_seal_c__pqs_open -.-> n_src_local_store_c__ls_open
 ```
 
@@ -179,7 +181,7 @@ pqs_status pqs_seal(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN], const uin
 
 **Returns:** `pqs_status`
 
-*Calls:* [`ls_seal`](src.local_store.c.md#ls_seal)
+*Calls:* [`ls_seal`](src.local_store.c.md#ls_seal), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

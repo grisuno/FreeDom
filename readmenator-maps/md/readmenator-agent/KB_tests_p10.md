@@ -1,6 +1,49 @@
 # Subsystem: tests (page 10 of 10)
 Previous: [KB_tests_p9.md](KB_tests_p9.md)
 
+## tests/test_webfont.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_scan_basic_two_formats` (function, line 36) `static void test_scan_basic_two_formats(void **state)`
+  - `test_scan_weight_style` (function, line 55) `static void test_scan_weight_style(void **state)`
+  - `test_scan_local_only_yields_nothing` (function, line 81) `static void test_scan_local_only_yields_nothing(void **state)`
+  - `test_scan_quoted_family_variants` (function, line 92) `static void test_scan_quoted_family_variants(void **state)`
+  - `test_scan_case_and_ws` (function, line 106) `static void test_scan_case_and_ws(void **state)`
+  - `test_scan_hostile_truncations` (function, line 120) `static void test_scan_hostile_truncations(void **state)`
+  - `test_scan_overlong_url_dropped` (function, line 140) `static void test_scan_overlong_url_dropped(void **state)`
+  - `test_supported_format` (function, line 155) `static void test_supported_format(void **state)`
+  - `test_scan_ignores_other_at_rules` (function, line 174) `static void test_scan_ignores_other_at_rules(void **state)`
+  - `test_data_url_decodes_at_scan` (function, line 187) `static void test_data_url_decodes_at_scan(void **state)`
+  - `test_ref_move_transfers_bytes` (function, line 204) `static void test_ref_move_transfers_bytes(void **state)`
+  - `test_name_hash` (function, line 224) `static void test_name_hash(void **state)`
+  - `main` (function, line 251) `int main(void)`
+- Depends on: `include/webfont.h`
+
+## tests/test_webfont_load.c
+- Doc: test_b64: if (b == NULL) { fclose(f); return NULL; } if (fread(b, 1, (size_t)sz, f) !=...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `stub` (struct, line 30)
+  - `stub_fetch` (function, line 38) `static int stub_fetch(void *ctx, const char *url,
+                      int *out_status, char **o...`
+  - `read_host_font` (function, line 64) `static unsigned char *read_host_font(size_t *out_n)`
+  - `test_b64` (function, line 92) `static char *test_b64(const unsigned char *in, size_t n)`
+  - `test_null_args` (function, line 113) `static void test_null_args(void **state)`
+  - `test_https_stub_registers` (function, line 126) `static void test_https_stub_registers(void **state)`
+  - `test_woff2_fetched_and_validated` (function, line 155) `static void test_woff2_fetched_and_validated(void **state)`
+  - `test_fallback_second_url` (function, line 195) `static void test_fallback_second_url(void **state)`
+  - `test_first_wins` (function, line 219) `static void test_first_wins(void **state)`
+  - `test_extern_sheet_relative_url` (function, line 242) `static void test_extern_sheet_relative_url(void **state)`
+  - `test_data_url_bad_bytes_skipped` (function, line 265) `static void test_data_url_bad_bytes_skipped(void **state)`
+  - `test_data_url_registers` (function, line 280) `static void test_data_url_registers(void **state)`
+  - `test_null_page_data_only` (function, line 313) `static void test_null_page_data_only(void **state)`
+  - `teardown` (function, line 343) `static int teardown(void **state)`
+  - `main` (function, line 350) `int main(void)`
+  - `_POSIX_C_SOURCE` (macro, line 13) `#define _POSIX_C_SOURCE`
+- Depends on: `include/css.h`, `include/text_shape.h`, `include/webfont.h`, `include/webfont_load.h`
+
 ## tests/test_wl_display.c
 - Doc: test_wl_display — CMocka suite for the pure Wayland socket picker.
 - Layer: testing
@@ -61,4 +104,10 @@ Previous: [KB_tests_p9.md](KB_tests_p9.md)
   - `test_apply_scales_and_floors` (function, line 100) `static void test_apply_scales_and_floors(void **state)`
   - `main` (function, line 112) `int main(void)`
 - Depends on: `include/zoom.h`
+
+## tests/tiny_mp4.h
+- Doc: 64x48, 2 s H.264 test clip (ffmpeg testsrc, faststart): the <video> load tests...
+- Layer: testing
+- Language: h
+- Imported by: `tests/test_frame_host.c`, `tests/test_media_frames.c`, `tests/test_tab.c`
 

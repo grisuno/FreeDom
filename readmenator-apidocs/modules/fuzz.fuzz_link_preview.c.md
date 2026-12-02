@@ -19,8 +19,10 @@ flowchart LR
     n_fuzz_fuzz_link_preview_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
     n_src_link_nav_c__ln_resolve["link_nav.ln_resolve"]
     n_src_link_preview_c__lp_describe["link_preview.lp_describe"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_link_preview_c__LLVMFuzzerTestOneInput -.-> n_src_link_nav_c__ln_resolve
     n_fuzz_fuzz_link_preview_c__LLVMFuzzerTestOneInput -.-> n_src_link_preview_c__lp_describe
+    n_fuzz_fuzz_link_preview_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -44,6 +46,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`lp_describe`](src.link_preview.c.md#lp_describe)
+*Calls:* [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`lp_describe`](src.link_preview.c.md#lp_describe), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

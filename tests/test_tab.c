@@ -32,6 +32,8 @@
 
 #include "css.h"
 #include "tab.h"
+#include "media_frames.h"
+#include "tiny_mp4.h"
 #include "anchor.h"
 #include "freedom_config.h"
 #include "css_import.h"
@@ -2896,6 +2898,14 @@ static void test_computed_style_follows_dom_mutation(void **state) {
     char v[160];
     cs_eval(t, "getComputedStyle(document.getElementById('a')).display", v, sizeof v);
     assert_string_equal(v, "block");
+    /* [hidden] is the UA's display:none when the author set no display (HTML 15.3.1) */
+    cs_eval(t, "var q=document.getElementById('a'); q.setAttribute('hidden','');"
+               "var r=getComputedStyle(q).display; q.removeAttribute('hidden');"
+               "var b=document.getElementById('b'); b.setAttribute('hidden','');"
+               "r+'|'+getComputedStyle(b).display", v, sizeof v);
+    assert_string_equal(v, "none|flex");   /* the author's display:flex wins over the UA rule */
+    cs_eval(t, "document.getElementById('b').removeAttribute('hidden'); 1", v, sizeof v);
+    assert_string_equal(v, "1");
     cs_eval(t, "document.getElementById('b').className='box hide';"
                "getComputedStyle(document.getElementById('a')).display", v, sizeof v);
     assert_string_equal(v, "none");
@@ -3080,16 +3090,19 @@ static void test_history_ops_reach_parent_and_popstate_returns(void **state) {
     tab_close(t);
 }
 
-/* window.open for a trusted host (plan B4c): noopener semantics (returns null, no
- * cross-window reference), gated like a navigation, honoured only on a user gesture. */
+/* window.open for a trusted host (spec/popup_link.md): a WindowProxy on a user gesture, gated like
+ * a navigation; outside a gesture the proxy is refused (its token comes back in open_dropped). */
 static const char OPEN_PAGE[] =
     "<html><body><button id=\"b\">pop</button><p id=\"o\">idle</p><script>"
-    "var r0 = (typeof open==='function') ? String(open('/at-load')) : 'none';"
+    "var r0w = (typeof open==='function') ? open('/at-load') : 'none';"
+    "var r0 = String(r0w);"
     "setTimeout(function(){ open('/from-timer'); }, 10);"
     "document.getElementById('b').addEventListener('click',function(){"
     "  var w = window.open('/popup?x=1','_blank');"
     "  window.open('javascript:alert(1)');"
-    "  document.getElementById('o').textContent = 'ret ' + String(w) + ' ' + r0; });"
+    "  var n = window.open('/np','_blank','noopener');"
+    "  document.getElementById('o').textContent = 'ret ' + String(w) + ' ' + r0 + ' ' + String(n)"
+    "    + ' ' + w.closed + ' ' + typeof w.postMessage; });"
     "</script></body></html>";
 
 static void open_page(int net, tab **t, tab_page *p) {
@@ -3105,18 +3118,589 @@ static void test_window_open_on_gesture_for_trusted_host(void **state) {
     tab_page p;
     open_page(1, &t, &p);
     assert_int_equal(p.nopen, 0);                       /* no gesture at load */
+    assert_int_equal(p.ndropped, 1);                    /* ... so its proxy is refused */
+    assert_int_equal(p.open_dropped[0], 1);
     int ms = p.next_timer_ms;
     dom_node_id nid = view_find_text(p.view, "pop")->node_id;
     tab_page_free(&p);
     tab_page c;
+    assert_int_equal(tab_ws_event(t, 1, TAB_WSE_WIN_CLOSED, 0, NULL, 0, &c), TAB_OK);
+    tab_page_free(&c);
+    expect_eval(t, "String(r0w.closed)", "true");
     assert_int_equal(tab_tick(t, ms, &c), TAB_OK);
     assert_int_equal(c.nopen, 0);                       /* no gesture in a timer */
     tab_page_free(&c);
     assert_int_equal(tab_click(t, nid, &c), TAB_OK);
-    assert_int_equal(c.nopen, 1);                       /* javascript: dropped */
+    assert_int_equal(c.nopen, 2);                       /* javascript: dropped */
     assert_string_equal(c.open_urls[0], "https://site.test/popup?x=1");
-    assert_non_null(view_find_text(c.view, "ret null null"));
+    assert_int_equal(c.open_tokens[0], 3);
+    assert_string_equal(c.open_urls[1], "https://site.test/np");
+    assert_int_equal(c.open_tokens[1], 0);              /* noopener: no proxy */
+    assert_non_null(view_find_text(c.view, "ret [object Window] [object Window] null false function"));
     tab_page_free(&c);
+    tab_close(t);
+}
+
+/* With scripting enabled <noscript> is raw text (HTML 13.2.6.4.4): its <style> must not apply.
+ * accounts.google.com ships <noscript><style>body{opacity:0}</style></noscript> -- applying it
+ * blanked the whole sign-in page. With JS off the fallback (and its style) still applies. */
+static const char NOSCRIPT_STYLE_PAGE[] =
+    "<html><head><noscript><style>p.t{display:none}</style></noscript></head>"
+    "<body><p class=\"t\">visible-text</p><noscript><p>fallback-text</p></noscript>"
+    "<script>var x=1;</script></body></html>";
+
+static void test_noscript_style_ignored_when_js_runs(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    assert_int_equal(tab_load_full(t, NOSCRIPT_STYLE_PAGE, sizeof NOSCRIPT_STYLE_PAGE - 1,
+                                   "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    assert_non_null(view_find_text(p.view, "visible-text"));
+    assert_null(view_find_text(p.view, "fallback-text"));
+    tab_page_free(&p);
+    assert_int_equal(tab_load_full(t, NOSCRIPT_STYLE_PAGE, sizeof NOSCRIPT_STYLE_PAGE - 1,
+                                   "https://site.test/", 0, 0, 0, &p), TAB_OK);
+    assert_null(view_find_text(p.view, "visible-text"));   /* JS off: the fallback CSS applies */
+    assert_non_null(view_find_text(p.view, "fallback-text"));
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+/* A mouse or keyboard DOM event fires ITS type only: hovering a button or typing into a field
+ * never clicks it (both paths used to re-derive through the click path and fire a click). */
+static const char NOCLICK_PAGE[] =
+    "<html><body><button id=\"b\">btn</button><p id=\"o\">c0</p><script>"
+    "var n=0, seen=[]; var b=document.getElementById('b');"
+    "b.addEventListener('click',function(){ n++; document.getElementById('o').textContent='c'+n; });"
+    "['mouseover','mousedown','mouseup','keydown'].forEach(function(t){"
+    "  b.addEventListener(t,function(e){ seen.push(e.type); if(t==='keydown') e.preventDefault(); }); });"
+    "</script></body></html>";
+
+static void test_mouse_and_key_events_do_not_click(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    assert_int_equal(tab_load_full(t, NOCLICK_PAGE, sizeof NOCLICK_PAGE - 1,
+                                   "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    dom_node_id nid = view_find_text(p.view, "btn")->node_id;
+    tab_page_free(&p);
+    tab_page c;
+    assert_int_equal(tab_dispatch_mouse(t, nid, "mouseover", 1, 1, 0, &c), TAB_OK);
+    tab_page_free(&c);
+    assert_int_equal(tab_dispatch_mouse(t, nid, "mousedown", 1, 1, 0, &c), TAB_OK);
+    tab_page_free(&c);
+    assert_int_equal(tab_dispatch_mouse(t, nid, "mouseup", 1, 1, 0, &c), TAB_OK);
+    tab_page_free(&c);
+    assert_int_equal(tab_dispatch_event(t, nid, "keydown", "a", 65, NULL, &c), TAB_OK);
+    assert_int_equal(c.default_prevented, 1);   /* the keydown's own preventDefault */
+    tab_page_free(&c);
+    expect_eval(t, "String(n)+' '+seen.join(',')", "0 mouseover,mousedown,mouseup,keydown");
+    assert_int_equal(tab_click(t, nid, &c), TAB_OK);
+    tab_page_free(&c);
+    expect_eval(t, "String(n)", "1");
+    tab_close(t);
+}
+
+/* A host click is a MouseEvent (UI Events 3.4): its interface, detail 1, which 1, view, and -- for
+ * a trusted page only, like all geometry -- the real client point (hCaptcha's checkbox reads it). */
+static const char CLICKEV_PAGE[] =
+    "<html><body><button id=\"b\">btn</button><script>var got='';"
+    "document.getElementById('b').addEventListener('click',function(e){"
+    "  got=[e.constructor.name, e instanceof MouseEvent, e.detail, e.which, e.button, e.clientX, e.clientY,"
+    "       e.pageX, e.view===window, e.isTrusted].join(' '); });"
+    "</script></body></html>";
+
+static void click_event_case(int net, const char *want) {
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, net);
+    assert_int_equal(tab_load_full(t, CLICKEV_PAGE, sizeof CLICKEV_PAGE - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    dom_node_id nid = view_find_text(p.view, "btn")->node_id;
+    tab_page_free(&p);
+    tab_page c;
+    assert_int_equal(tab_click_at(t, nid, 12, 34, &c), TAB_OK);
+    tab_page_free(&c);
+    expect_eval(t, "got", want);
+    tab_close(t);
+}
+
+static void test_host_click_is_a_mouse_event(void **state) {
+    (void)state;
+    click_event_case(1, "MouseEvent true 1 1 0 12 34 12 true true");
+    click_event_case(0, "MouseEvent true 1 1 0 0 0 0 true true");
+}
+
+/* A drag from the host: one dispatch fires the pointer event and its compatibility mouse event,
+ * with `buttons` kept by the worker across down/move/up (spec/js_dom.md 7d). */
+static void test_pointer_drag_sequence(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><body><p id=\"k\">knob</p><script>var log=[];"
+        "['pointerdown','mousedown','pointermove','mousemove','pointerup','mouseup'].forEach(function(t){"
+        " document.addEventListener(t,function(e){ log.push(t+':'+e.buttons+':'+e.constructor.name+':'+e.clientX"
+        "  +(t.indexOf('pointer')===0?':'+e.pointerId+':'+e.pointerType:'')); }); });"
+        "</script></body></html>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    dom_node_id nid = view_find_text(p.view, "knob")->node_id;
+    tab_page_free(&p);
+    tab_page q;
+    assert_int_equal(tab_dispatch_mouse(t, nid, "pointerdown,mousedown", 5, 6, 0, &q), TAB_OK);
+    tab_page_free(&q);
+    assert_int_equal(tab_dispatch_mouse(t, nid, "pointermove,mousemove", 9, 6, 0, &q), TAB_OK);
+    tab_page_free(&q);
+    assert_int_equal(tab_dispatch_mouse(t, nid, "pointerup,mouseup", 12, 6, 0, &q), TAB_OK);
+    tab_page_free(&q);
+    expect_eval(t, "log.join(' ')",
+                "pointerdown:1:PointerEvent:5:1:mouse mousedown:1:MouseEvent:5 "
+                "pointermove:1:PointerEvent:9:1:mouse mousemove:1:MouseEvent:9 "
+                "pointerup:0:PointerEvent:12:1:mouse mouseup:0:MouseEvent:12");
+    tab_close(t);
+}
+
+/* Keyboard for a frame (spec/js_dom.md 7d): a press focuses the nearest focusable element, keys
+ * go to document.activeElement as keydown/keypress/keyup, and an uncancelled key edits a text
+ * control (its default action) with an `input` event. */
+static void test_host_keys_reach_focused_control(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><body><p id=\"lbl\">name</p><input id=\"i\" value=\"\"><script>var log=[];"
+        "var i=document.getElementById('i');"
+        "i.addEventListener('focus',function(){ log.push('focus'); });"
+        "i.addEventListener('keydown',function(e){ log.push('kd:'+e.key+':'+e.constructor.name); if(e.key==='x') e.preventDefault(); });"
+        "i.addEventListener('input',function(e){ log.push('in:'+i.value); });"
+        "document.addEventListener('keyup',function(e){ log.push('ku:'+e.key); });"
+        "</script></body></html>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "String(document.activeElement===document.body)", "true");
+    tab_eval_result r;
+    static const char hq[] = "String(document.getElementById('i')._h)";
+    assert_int_equal(tab_eval(t, hq, sizeof hq - 1, &r), TAB_OK);
+    dom_node_id nid = (dom_node_id)strtol(r.value, NULL, 10);
+    tab_eval_result_free(&r);
+    tab_page q;
+    assert_int_equal(tab_dispatch_mouse(t, nid, "pointerdown,mousedown", 2, 2, 0, &q), TAB_OK);
+    tab_page_free(&q);
+    expect_eval(t, "String(document.activeElement===i)", "true");
+    const char *keys[] = { "h", "x", "i", "Backspace", "!" };
+    for (size_t k = 0; k < sizeof keys / sizeof keys[0]; ++k) {
+        const char *txt = strlen(keys[k]) == 1 ? keys[k] : "";
+        assert_int_equal(tab_dispatch_event(t, DOM_NODE_NONE, "hostkey", keys[k], 0, txt, &q), TAB_OK);
+        tab_page_free(&q);
+    }
+    expect_eval(t, "i.value", "h!");
+    expect_eval(t, "log.join(' ')",
+                "focus kd:h:KeyboardEvent in:h ku:h kd:x:KeyboardEvent ku:x kd:i:KeyboardEvent in:hi ku:i "
+                "kd:Backspace:KeyboardEvent in:h ku:Backspace kd:!:KeyboardEvent in:h! ku:!");
+    /* the reply says the key was consumed by an editable (2), cancelled (1) or not (0), so the
+     * window knows whether Space/arrows still scroll */
+    assert_int_equal(tab_dispatch_event(t, DOM_NODE_NONE, "hostkey", "y", 0, "y", &q), TAB_OK);
+    assert_int_equal(q.default_prevented, 2);
+    tab_page_free(&q);
+    assert_int_equal(tab_dispatch_event(t, DOM_NODE_NONE, "hostkey", "x", 0, "x", &q), TAB_OK);
+    assert_int_equal(q.default_prevented, 1);
+    tab_page_free(&q);
+    expect_eval(t, "i.blur(); 'ok'", "ok");
+    assert_int_equal(tab_dispatch_event(t, DOM_NODE_NONE, "hostkey", "z", 0, "z", &q), TAB_OK);
+    assert_int_equal(q.default_prevented, 0);
+    tab_page_free(&q);
+    expect_eval(t, "i.value", "h!y");
+    /* focus() / blur() are real; a press on a non-focusable element blurs */
+    expect_eval(t, "i.blur(); String(document.activeElement===document.body)", "true");
+    expect_eval(t, "i.focus(); String(document.activeElement===i)", "true");
+    tab_close(t);
+}
+
+/* An iframe with no src, about:blank or srcdoc is same-origin: its contentWindow has a location
+ * (HTML 7.3.1). BotGuard reads f.contentWindow.location.href and failed on undefined, so Google's
+ * sign-in RPC carried no attestation. */
+static void test_blank_iframe_window_has_location(void **state) {
+    (void)state;
+    static const char H[] = "<html><body><p>x</p></body></html>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://site.test/x", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "var f=document.createElement('iframe'); String(f.contentWindow)", "null");
+    expect_eval(t, "document.body.appendChild(f); f.contentWindow.location.href", "about:blank");
+    expect_eval(t, "var g=document.createElement('iframe'); g.src='about:blank'; document.body.appendChild(g);"
+                   " g.contentWindow.location.href+'|'+(g.contentWindow.document?'doc':'nodoc')", "about:blank|doc");
+    /* a blank frame's window is a whole Window (BotGuard runs O.eval(...) on it): eval, the
+     * builtins and timers are there, its own document and location stay its own */
+    expect_eval(t, "var bw=g.contentWindow; [bw.eval('1+1'), typeof bw.Array, typeof bw.setTimeout, typeof bw.JSON.parse,"
+                   " bw.document===g.contentDocument, bw.location.href, bw.window===bw, bw.self===bw].join('|')",
+                   "2|function|function|function|true|about:blank|true|true");
+    /* a blank frame fires `load` in a task once it is in the document (HTML 7.3.1) */
+    expect_eval(t, "var lz=0; var b=document.createElement('iframe'); b.onload=function(){ lz++; };"
+                   " document.body.appendChild(b); String(lz)", "0");
+    { tab_page q; assert_int_equal(tab_tick(t, 10, &q), TAB_OK); tab_page_free(&q); }
+    { tab_page q; assert_int_equal(tab_tick(t, 10, &q), TAB_OK); tab_page_free(&q); }
+    expect_eval(t, "String(lz)", "1");
+    /* a live frame: same origin reads its URL; another origin throws SecurityError (Firefox) */
+    expect_eval(t, "var s=document.createElement('iframe'); s.src='https://site.test/inner'; document.body.appendChild(s);"
+                   " s.contentWindow.location.href", "https://site.test/inner");
+    /* same-origin: a whole Window synchronously (Google's BotGuard runs win.eval(code) on /_/bscframe) */
+    expect_eval(t, "var sw=s.contentWindow; [sw.eval('2*3'), typeof sw.Array, typeof sw.postMessage, sw===s.contentWindow,"
+                   " sw.location.pathname, typeof sw.document].join('|')", "6|function|function|true|/inner|object");
+    expect_eval(t, "var c=document.createElement('iframe'); c.src='https://other.test/x'; document.body.appendChild(c);"
+                   " (function(){ try{ return c.contentWindow.location.href; }catch(e){ return e.name; } })()+'|'+typeof c.contentWindow.eval", "SecurityError|undefined");
+    tab_close(t);
+}
+
+/* Headers (Fetch 5.2): iterable in sorted name order with combined values; Google's sign-in reads
+ * response headers through entries() and failed with "not a function". */
+static void test_headers_iterate_like_fetch(void **state) {
+    (void)state;
+    static const char H[] = "<html><body><p>h</p></body></html>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t,
+        "var h=new Headers([['X-B','2'],['x-a','1']]); h.append('x-b','3');"
+        "var o=[]; for(var e of h.entries()) o.push(e[0]+'='+e[1]);"
+        "[o.join('&'), Array.from(h.keys()).join(','), Array.from(h.values()).join('|'),"
+        " h.get('X-B'), Array.from(h).length, typeof h[Symbol.iterator]].join(' ')",
+        "x-a=1&x-b=2, 3 x-a,x-b 1|2, 3 2, 3 2 function");
+    tab_close(t);
+}
+
+/* After the load, a trusted page's task (timer, handler) gets a Firefox-like slow-script budget, not
+ * the untrusted 1 s: hCaptcha's proof-of-work runs ~1-3 s in a timer and was interrupted. */
+static const char LONGTASK_PAGE[] =
+    "<html><body><script>var done='no';"
+    "setTimeout(function(){ var t=Date.now(); while(Date.now()-t<1300){} done='yes'; }, 5);"
+    "</script></body></html>";
+
+static void long_task_case(int net, const char *want) {
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, net);
+    assert_int_equal(tab_load_full(t, LONGTASK_PAGE, sizeof LONGTASK_PAGE - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    tab_page c;
+    assert_int_equal(tab_tick(t, 10, &c), TAB_OK);
+    tab_page_free(&c);
+    expect_eval(t, "done", want);
+    tab_close(t);
+}
+
+/* --- canvas 2D + script images (spec/canvas2d.md, spec/js_canvas.md) --- */
+
+/* 3x2 opaque blue PNG. */
+static const unsigned char BLUE_PNG[] = {
+    0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0x00,0x00,0x00,0x0d,0x49,0x48,0x44,0x52,0x00,0x00,0x00,0x03,
+    0x00,0x00,0x00,0x02,0x08,0x06,0x00,0x00,0x00,0x9d,0x74,0x66,0x1a,0x00,0x00,0x00,0x10,0x49,0x44,0x41,
+    0x54,0x78,0x9c,0x63,0x60,0x60,0xf8,0xff,0x1f,0x81,0x91,0x38,0x00,0x8f,0x8a,0x0b,0xf5,0xd7,0xcb,0x9a,
+    0x72,0x00,0x00,0x00,0x00,0x49,0x45,0x4e,0x44,0xae,0x42,0x60,0x82 };
+
+static int g_img_fetches;
+static int image_fetch(void *ctx, const char *method, const char *url,
+                       const char *body, size_t body_len,
+                       int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)body_len;
+    if (url == NULL) return -1;
+    g_img_fetches++;
+    if (strstr(url, "/blue.png") != NULL) {
+        *ob = (char *)malloc(sizeof BLUE_PNG);
+        if (*ob == NULL) return -1;
+        memcpy(*ob, BLUE_PNG, sizeof BLUE_PNG);
+        *ol = sizeof BLUE_PNG;
+        *oct = strdup("image/png");
+    } else {
+        *ob = strdup("not an image");
+        *ol = 12;
+        *oct = strdup("text/plain");
+    }
+    *st = 200;
+    return 0;
+}
+
+/* The canvas element of a view, as the painter sees it. */
+static const pv_run *view_canvas_run(const pv_view *v) {
+    for (size_t i = 0; v != NULL && i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind == PV_IMAGE && r->src != NULL && strncmp(r->src, PV_CANVAS_SCHEME, sizeof PV_CANVAS_SCHEME - 1) == 0)
+            return r;
+    }
+    return NULL;
+}
+
+static void test_canvas_draws_and_reaches_view(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><title>T</title></head><body><canvas id=\"c\" width=\"4\" height=\"3\">fallback text</canvas><script>"
+        "var c=document.getElementById('c'), x=c.getContext('2d');"
+        "x.fillStyle='rgb(255,0,0)'; x.fillRect(0,0,4,3);"
+        "x.fillStyle='nonsense';"
+        "document.title=[x.fillStyle, x.getImageData(1,1,1,1).data.join(','),"
+        "  x instanceof CanvasRenderingContext2D, c.getContext('2d')===x, x.canvas===c,"
+        "  typeof x.arc, Object.getOwnPropertyNames(x).length].join('|');"
+        "</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);   /* trusted: readback is exact (untrusted pages read poisoned bytes) */
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    assert_non_null(p.title);
+    assert_string_equal(p.title, "#ff0000|255,0,0,255|true|true|true|function|0");
+    /* the canvas is a replaced element: its fallback is not painted, its pixels travel */
+    assert_false(view_has_text(p.view, "fallback text"));
+    const pv_run *cr = view_canvas_run(p.view);
+    assert_non_null(cr);
+    assert_int_equal(cr->img_w, 4);
+    assert_int_equal(cr->img_h, 3);
+    const pv_canvas *cv = pv_canvas_find(p.view, (int32_t)strtol(cr->src + sizeof PV_CANVAS_SCHEME - 1, NULL, 10));
+    assert_non_null(cv);
+    assert_int_equal(cv->w, 4);
+    assert_int_equal(cv->h, 3);
+    uint32_t px0;
+    memcpy(&px0, cv->data + cv->stride + 4, 4);
+    assert_int_equal(px0, 0xFFFF0000u);
+    tab_page_free(&p);
+    /* width= clears the canvas and resets the state */
+    expect_eval(t, "c.width=4; [x.getImageData(1,1,1,1).data[3], x.fillStyle].join(',')", "0,#000000");
+    tab_close(t);
+}
+
+static void test_canvas_draw_in_timer_is_not_unchanged(void **state) {
+    (void)state;
+    static const char H[] = LAZY_PAGE(
+        "var cv=document.createElement('canvas'); cv.width=2; cv.height=2; document.body.appendChild(cv);"
+        "var g=cv.getContext('2d');"
+        "setTimeout(function(){ g.fillStyle='#00ff00'; g.fillRect(0,0,2,2); }, 10);");
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_lazy_ticks(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+    int step = p.next_timer_ms;
+    assert_true(step > 0);
+    tab_page_free(&p);
+    tab_page q;
+    assert_int_equal(tab_tick(t, step, &q), TAB_OK);
+    assert_int_equal(q.unchanged, 0);   /* only pixels changed, and they must reach the window */
+    const pv_run *cr = view_canvas_run(q.view);
+    assert_non_null(cr);
+    const pv_canvas *cv = pv_canvas_find(q.view, (int32_t)strtol(cr->src + sizeof PV_CANVAS_SCHEME - 1, NULL, 10));
+    assert_non_null(cv);
+    uint32_t px0;
+    memcpy(&px0, cv->data, 4);
+    assert_int_equal(px0, 0xFF00FF00u);
+    tab_page_free(&q);
+    tab_close(t);
+}
+
+/* Settles the page's pending work (async fetches, load events) a few ticks at a time. */
+static void settle_title(tab *t, const char *want) {
+    for (int i = 0; i < 40; ++i) {
+        tab_page q;
+        assert_int_equal(tab_tick(t, 20, &q), TAB_OK);
+        int done = q.title != NULL && strcmp(q.title, want) == 0;
+        tab_page_free(&q);
+        if (done) return;
+    }
+    expect_eval(t, "document.title", want);
+}
+
+static void test_script_image_loads_and_draws(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><title>T</title></head><body><script>"
+        "var i=new Image(); i.crossOrigin='anonymous';"
+        "i.onload=function(){ var c=document.createElement('canvas'); c.width=3; c.height=2;"
+        "  var x=c.getContext('2d'); x.drawImage(i,0,0);"
+        "  document.title='L'+i.naturalWidth+'x'+i.naturalHeight+':'+i.complete+':'+i.width+':'+x.getImageData(2,1,1,1).data.join(','); };"
+        "i.onerror=function(){ document.title='E'; };"
+        "i.src='https://img.test/blue.png';"
+        "var b=document.createElement('img'); b.addEventListener('error',function(){ document.body.setAttribute('data-bad','1'); });"
+        "b.src='https://img.test/text.txt';"
+        "</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, image_fetch, NULL);
+    tab_set_net_allowed(t, 1);
+    g_img_fetches = 0;
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    settle_title(t, "L3x2:true:3:0,0,255,255");
+    expect_eval(t, "document.body.getAttribute('data-bad')", "1");
+    assert_int_equal(g_img_fetches, 2);
+    /* a data: image decodes in the worker, with no fetch at all */
+    static const char D[] =
+        "var d=new Image(); d.onload=function(){ document.title='D'+d.naturalWidth; };"
+        "d.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAYAAACddGYaAAAAEElEQVR4nGNgYPj/H4GROACPigv118uacgAAAABJRU5ErkJggg=='; 'ok'";
+    expect_eval(t, D, "ok");
+    settle_title(t, "D3");
+    assert_int_equal(g_img_fetches, 2);
+    tab_close(t);
+}
+
+static void test_script_image_fetches_nothing_untrusted(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><title>T</title></head><body><script>"
+        "var i=document.createElement('img'); i.src='https://img.test/blue.png';"
+        "document.title=String(i.complete)+':'+i.naturalWidth+':'+i.width;"
+        "</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, image_fetch, NULL);
+    g_img_fetches = 0;
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    assert_string_equal(p.title, "true:0:0");
+    tab_page_free(&p);
+    assert_int_equal(g_img_fetches, 0);
+    tab_close(t);
+}
+
+static void test_trusted_task_budget_after_load(void **state) {
+    (void)state;
+    long_task_case(1, "yes");
+    long_task_case(0, "no");
+}
+
+/* Cross-window messaging (spec/popup_link.md 3): the opener posts through the proxy, receives
+ * the popup's messages with event.source === that proxy, and sees closed after WIN_CLOSED. */
+static const char OPENER_PAGE[] =
+    "<html><body><button id=\"b\">login</button><p id=\"o\">idle</p><script>"
+    "var pop=null;"
+    "window.addEventListener('message',function(e){"
+    "  document.getElementById('o').textContent='got '+e.data.token+' '+e.origin+' '+(e.source===pop);"
+    "  pop.postMessage({ack:1},'https://idp.test'); pop.close(); });"
+    "document.getElementById('b').addEventListener('click',function(){"
+    "  pop = window.open('https://idp.test/auth','auth','width=500,height=600'); });"
+    "</script></body></html>";
+
+static void test_window_proxy_messages_and_close(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, OPENER_PAGE, sizeof OPENER_PAGE - 1,
+                                   "https://app.test/", 1, 0, 0, &p), TAB_OK);
+    dom_node_id nid = view_find_text(p.view, "login")->node_id;
+    tab_page_free(&p);
+    tab_page c;
+    assert_int_equal(tab_click(t, nid, &c), TAB_OK);
+    assert_int_equal(c.nopen, 1);
+    assert_int_equal(c.open_tokens[0], 1);
+    tab_page_free(&c);
+    static const char msg[] = "https://idp.test\nw1\n\n{\"token\":\"abc\"}";
+    assert_int_equal(tab_ws_event(t, 0, TAB_WSE_WIN_MSG, 0, msg, sizeof msg - 1, &c), TAB_OK);
+    assert_non_null(view_find_text(c.view, "got abc https://idp.test true"));
+    int post = 0, close = 0;
+    for (size_t i = 0; i < c.nws; ++i) {
+        if (c.ws[i].kind == TAB_WS_WIN_POST && c.ws[i].id == 1
+            && strcmp(c.ws[i].data, "https://idp.test\n\n{\"ack\":1}") == 0) post = 1;
+        if (c.ws[i].kind == TAB_WS_WIN_CLOSE && c.ws[i].id == 1) close = 1;
+    }
+    assert_true(post && close);
+    tab_page_free(&c);
+    assert_int_equal(tab_ws_event(t, 1, TAB_WSE_WIN_CLOSED, 0, NULL, 0, &c), TAB_OK);
+    tab_page_free(&c);
+    expect_eval(t, "String(pop.closed)", "true");
+    tab_close(t);
+}
+
+/* HTML 8.1.7.3: a microtask checkpoint follows every callback. A promise a message handler resolves
+ * settles in the same delivery -- the page has no timer that would otherwise drain it (hCaptcha's
+ * checkbox waits on exactly this). */
+static const char MICRO_PAGE[] =
+    "<html><body><p id=\"o\">idle</p><script>"
+    "window.addEventListener('message',function(e){"
+    "  Promise.resolve(e.data).then(function(v){ document.getElementById('o').textContent='settled '+v; }); });"
+    "</script></body></html>";
+
+static void test_message_handler_microtasks_settle_in_delivery(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, MICRO_PAGE, sizeof MICRO_PAGE - 1, "https://app.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    static const char msg[] = "https://idp.test\nw1\n\n\"hi\"";
+    tab_page c;
+    assert_int_equal(tab_ws_event(t, 0, TAB_WSE_WIN_MSG, 0, msg, sizeof msg - 1, &c), TAB_OK);
+    assert_non_null(c.view);
+    assert_non_null(view_find_text(c.view, "settled hi"));
+    tab_page_free(&c);
+    tab_close(t);
+}
+
+/* The popup side: window.opener exists only for a load flagged with an opener; it posts with
+ * id 0, window.close() records a self-close, and WIN_CLOSED(0) makes opener null. */
+static const char POPUP_PAGE[] =
+    "<html><body><p id=\"o\">x</p><script>"
+    "document.getElementById('o').textContent = 'op ' + (window.opener ? 'yes' : 'no');"
+    "if (window.opener) { window.opener.postMessage({token:'t1'}, 'https://app.test'); window.close(); }"
+    "</script></body></html>";
+
+/* A blank iframe's window has a location (Google's sign-in probes contentWindow.location.href). */
+static const char BLANK_FRAME_PAGE[] =
+    "<html><body><p id=\"o\">x</p><script>"
+    "var f=document.createElement('iframe'); document.body.appendChild(f);"
+    "document.getElementById('o').textContent='loc '+f.contentWindow.location.href;"
+    "</script></body></html>";
+
+static void test_blank_frame_has_location(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, BLANK_FRAME_PAGE, sizeof BLANK_FRAME_PAGE - 1,
+                                   "https://site.test/", 1, 0, 0, &p), TAB_OK);
+    assert_non_null(view_find_text(p.view, "loc about:blank"));
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+static void test_popup_has_opener_only_when_flagged(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, POPUP_PAGE, sizeof POPUP_PAGE - 1,
+                                   "https://idp.test/cb", 1, 0, 0, &p), TAB_OK);
+    assert_non_null(view_find_text(p.view, "op no"));
+    tab_page_free(&p);
+    tab_set_has_opener(t, 1);
+    assert_int_equal(tab_load_full(t, POPUP_PAGE, sizeof POPUP_PAGE - 1,
+                                   "https://idp.test/cb", 1, 0, 0, &p), TAB_OK);
+    assert_non_null(view_find_text(p.view, "op yes"));
+    int post = 0, close = 0;
+    for (size_t i = 0; i < p.nws; ++i) {
+        if (p.ws[i].kind == TAB_WS_WIN_POST && p.ws[i].id == 0
+            && strcmp(p.ws[i].data, "https://app.test\n\n{\"token\":\"t1\"}") == 0) post = 1;
+        if (p.ws[i].kind == TAB_WS_WIN_CLOSE && p.ws[i].id == 0) close = 1;
+    }
+    assert_true(post && close);
+    tab_page_free(&p);
+    tab_page c;
+    assert_int_equal(tab_ws_event(t, 0, TAB_WSE_WIN_CLOSED, 0, NULL, 0, &c), TAB_OK);
+    tab_page_free(&c);
+    expect_eval(t, "String(window.opener)", "null");
     tab_close(t);
 }
 
@@ -3298,15 +3882,15 @@ static void test_frames_cross_the_worker(void **state) {
     assert_int_equal(p.nws, 1);
     assert_int_equal(p.ws[0].kind, TAB_WS_FRAME_POST);
     assert_int_equal(p.ws[0].id, -1);
-    assert_string_equal(p.ws[0].data, "https://top.test\n{\"v\":7}");
+    assert_string_equal(p.ws[0].data, "https://top.test\n\n{\"v\":7}");
     tab_page_free(&p);
 
-    const char *m = "https://top.test\nc1\n{\"v\":7}";
+    const char *m = "https://top.test\nc1\n\n{\"v\":7}";
     tab_page c;
     assert_int_equal(tab_ws_event(top, 0, TAB_WSE_FRAME_MSG, 0, m, strlen(m), &c), TAB_OK);
     assert_non_null(view_find_text(c.view, "top got 7 from https://top.test"));
     tab_page_free(&c);
-    const char *r = "https://top.test\np\n\"hi\"";
+    const char *r = "https://top.test\np\n\n\"hi\"";
     assert_int_equal(tab_ws_event(kid, 0, TAB_WSE_FRAME_MSG, 0, r, strlen(r), &c), TAB_OK);
     assert_non_null(view_find_text(c.view, "child got hi"));
     tab_page_free(&c);
@@ -3324,7 +3908,7 @@ static void test_frames_absent_for_untrusted_host(void **state) {
                                    "https://top.test/", 1, 0, 0, &p), TAB_OK);
     assert_int_equal(p.nws, 0);
     tab_page_free(&p);
-    const char *m = "https://top.test\nc1\n{\"v\":7}";
+    const char *m = "https://top.test\nc1\n\n{\"v\":7}";
     tab_page c;
     assert_int_equal(tab_ws_event(t, 0, TAB_WSE_FRAME_MSG, 0, m, strlen(m), &c), TAB_OK);
     assert_non_null(view_find_text(c.view, "idle"));
@@ -3617,6 +4201,217 @@ static void test_other_worker_calls_wait_for_the_job_and_discard_its_view(void *
     tab_page p;
     tab_status st;
     assert_int_equal(tab_async_finish(t, &p, &st, NULL), TAB_ERR_NULL_ARG);   /* stale view discarded */
+    tab_close(t);
+}
+
+/* <video> of a trusted page really loads (spec/media_probe.md): metadata from the container, the
+ * HTML event sequence, autoplay advancing on timers to `ended`. */
+static int media_fetch(void *ctx, const char *method, const char *url,
+                       const char *body, size_t body_len,
+                       int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)body_len;
+    if (url == NULL) return -1;
+    if (strstr(url, "/clip.mp4") != NULL) {
+        *ob = (char *)malloc(TINY_MP4_len);
+        if (*ob == NULL) return -1;
+        memcpy(*ob, TINY_MP4, TINY_MP4_len);
+        *ol = TINY_MP4_len;
+        *oct = strdup("video/mp4");
+    } else {
+        *ob = strdup("<html>404</html>");
+        *ol = 16;
+        *oct = strdup("text/html");
+    }
+    *st = 200;
+    return 0;
+}
+
+static void test_video_loads_metadata_and_plays(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><title>T</title></head><body><script>var log=[];"
+        "var v=document.createElement('video'); v.muted=true; v.autoplay=true; document.body.appendChild(v);"
+        "['loadstart','durationchange','loadedmetadata','loadeddata','canplay','canplaythrough','play','playing','pause','ended','error']"
+        ".forEach(function(t){ v.addEventListener(t,function(){ log.push(t); }); });"
+        "v.addEventListener('loadedmetadata',function(){ document.title=[v.duration,v.videoWidth,v.videoHeight,v.readyState].join(','); });"
+        "v.src='https://cdn.test/clip.mp4';"
+        "var b=document.createElement('video'); b.addEventListener('error',function(){ document.body.setAttribute('data-err',String(b.error&&b.error.code)); });"
+        "b.src='https://cdn.test/page.html';"
+        "</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, media_fetch, NULL);
+    tab_set_net_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    settle_title(t, "2,64,48,1");   /* readyState is HAVE_METADATA at loadedmetadata */
+    expect_eval(t, "document.body.getAttribute('data-err')", "4");
+    /* autoplay runs on the page's timers to the end of the 2 s clip */
+    for (int i = 0; i < 40; ++i) {
+        tab_page q;
+        assert_int_equal(tab_tick(t, 250, &q), TAB_OK);
+        tab_page_free(&q);
+    }
+    expect_eval(t, "log.join(' ')+'|'+v.ended+'|'+v.paused+'|'+v.currentTime",
+                "loadstart durationchange loadedmetadata loadeddata canplay canplaythrough play playing pause ended|true|true|2");
+    tab_close(t);
+}
+
+/* One worker serves many loads. Native class ids are per JS runtime: an untrusted page registers
+ * the canvas classes, a later trusted page registers WebAssembly's; both must keep their own
+ * class (a shared number gave a wasm Module the canvas image finalizer: worker crash). */
+static void test_native_classes_survive_mixed_loads(void **state) {
+    (void)state;
+    static const char U[] =
+        "<html><head><title>t</title></head><body><script>"
+        "var c=document.createElement('canvas'); var x=c.getContext('2d'); x.fillRect(0,0,4,4);"
+        "document.title='u'+(x instanceof CanvasRenderingContext2D);</script></body></html>";
+    static const char T[] =
+        "<html><head><title>t</title></head><body><script>"
+        "var m=new WebAssembly.Module(new Uint8Array([0,97,115,109,1,0,0,0]));"
+        "var i=new WebAssembly.Instance(m,{});"
+        "var c=document.createElement('canvas'); c.width=4; c.height=4; var x=c.getContext('2d');"
+        "x.fillStyle='#0f0'; x.fillRect(0,0,4,4); var d=x.getImageData(1,1,1,1).data;"
+        "var v=document.createElement('video');"
+        "document.title='t'+d[1]+(m instanceof WebAssembly.Module)+(i instanceof WebAssembly.Instance);</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_page p;
+    for (int round = 0; round < 3; ++round) {
+        tab_set_net_allowed(t, 0);
+        assert_int_equal(tab_load_full(t, U, sizeof U - 1, "https://u.test/", 1, 0, 0, &p), TAB_OK);
+        assert_string_equal(p.title, "utrue");
+        tab_page_free(&p);
+        tab_set_net_allowed(t, 1);
+        assert_int_equal(tab_load_full(t, T, sizeof T - 1, "https://t.test/", 1, 0, 0, &p), TAB_OK);
+        assert_string_equal(p.title, "t255truetrue");
+        tab_page_free(&p);
+    }
+    tab_close(t);
+}
+
+/* A <video> script made but never inserted is not rendered (a media element outside the document
+ * has no box): drawing it into a canvas used to leave a phantom player row under the page. An
+ * inserted one still is. */
+static void test_detached_video_has_no_row(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><title>t</title></head><body><p>x</p><script>"
+        "var v=document.createElement('video'); v.src='https://cdn.test/clip.mp4';"
+        "</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, media_fetch, NULL);
+    tab_set_net_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    for (size_t i = 0; i < pv_count(p.view); ++i) assert_int_not_equal(pv_at(p.view, i)->kind, PV_VIDEO);
+    tab_page_free(&p);
+    tab_eval_result er;
+    assert_int_equal(tab_eval(t, "document.body.appendChild(v); 1", 30, &er), TAB_OK);
+    tab_eval_result_free(&er);
+    assert_int_equal(tab_tick(t, 16, &p), TAB_OK);
+    int seen = 0;
+    for (size_t i = 0; i < pv_count(p.view); ++i) seen |= pv_at(p.view, i)->kind == PV_VIDEO;
+    assert_true(seen);
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+/* requestAnimationFrame runs once per frame (HTML 8.10: the rendering update, ~16 ms), never as a
+ * 0 ms timer: a page looping on rAF made the window tick at once with ~0 ms elapsed, so the virtual
+ * clock never advanced and a setInterval(250) beside it never fired (a playing <video> froze). */
+static void test_raf_is_frame_paced(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><title>t</title></head><body><script>var n=0, f=0;"
+        "setInterval(function(){ n++; },250);"
+        "function loop(){ f++; requestAnimationFrame(loop); } requestAnimationFrame(loop);"
+        "</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    assert_int_equal(p.next_timer_ms, 16);
+    tab_page_free(&p);
+    for (int i = 0; i < 64; ++i) {            /* one second of frames */
+        assert_int_equal(tab_tick(t, 16, &p), TAB_OK);
+        assert_true(p.next_timer_ms > 0);
+        tab_page_free(&p);
+    }
+    expect_eval(t, "(n>=4&&n<=5)+'|'+(f>=60&&f<=66)", "true|true");
+    tab_close(t);
+}
+
+/* drawImage(video) paints the frame at currentTime (spec/media_frames.md). The decoder is a fake
+ * here (the real one is tests/test_media_frames.c): red until 1 s, blue after. */
+static int fake_media(const uint8_t *b, size_t n, mf_set *out) {
+    mf_init(out);
+    if (b == NULL || n != TINY_MP4_len) return -1;
+    for (int i = 0; i < 2; ++i) {
+        uint8_t *px = (uint8_t *)malloc(8 * 6 * 4);
+        if (px == NULL) return -1;
+        for (int k = 0; k < 8 * 6; ++k) {
+            uint32_t c = i == 0 ? 0xFFFF0000u : 0xFF0000FFu;
+            memcpy(px + k * 4, &c, 4);
+        }
+        if (mf_push(out, (int64_t)i * 1000000, 8, 6, px) != 0) { free(px); return -1; }
+    }
+    return 0;
+}
+
+static void test_video_frames_draw_into_canvas(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><title>T</title></head><body><script>"
+        "var v=document.createElement('video'), c=document.createElement('canvas'); c.width=8; c.height=6;"
+        "var x=c.getContext('2d');"
+        "function px(){ x.clearRect(0,0,8,6); x.drawImage(v,0,0,8,6); var d=x.getImageData(4,3,1,1).data; return d[0]+','+d[2]+','+d[3]; }"
+        "v.addEventListener('loadeddata',function(){ document.title='at0='+px(); });"
+        "v.src='https://cdn.test/clip.mp4';"
+        "</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, media_fetch, NULL);
+    tab_set_media_decoder(t, fake_media);
+    tab_set_net_allowed(t, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    settle_title(t, "at0=255,0,255");
+    expect_eval(t, "v.currentTime=1.5; px()", "0,255,255");
+    expect_eval(t, "v.currentTime=0.2; px()", "255,0,255");
+    tab_close(t);
+    /* without a decoder in the parent (or on an untrusted host) nothing is drawn, as before */
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_fetcher(t, media_fetch, NULL);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    settle_title(t, "at0=0,0,0");
+    tab_close(t);
+}
+
+/* Decoding an image does not change the page: a tick in flight is waited for and KEPT, so the
+ * caller still collects it (its posts, opens, console). Discarding it lost a frame's
+ * postMessage whenever the painter decoded the frame's images (hCaptcha "challenge-ready"). */
+static void test_image_decode_keeps_the_job_in_flight(void **state) {
+    (void)state;
+    tab *t = slow_tab();
+    assert_int_equal(tab_tick_async(t, 100), TAB_OK);
+    tab_image img;
+    assert_int_equal(tab_decode_image(t, BLUE_PNG, sizeof BLUE_PNG, &img), TAB_OK);
+    assert_int_equal(img.width, 3);
+    tab_image_free(&img);
+    tab_page p;
+    tab_status st = TAB_ERR_IO;
+    int was_tick = 0;
+    assert_int_equal(tab_async_finish(t, &p, &st, &was_tick), TAB_OK);
+    assert_int_equal(st, TAB_OK);
+    assert_int_equal(was_tick, 1);
+    assert_non_null(view_find_text(p.view, "ok=3"));
+    tab_page_free(&p);
     tab_close(t);
 }
 
@@ -4824,6 +5619,28 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_history_ops_reach_parent_and_popstate_returns),
         cmocka_unit_test(test_window_open_on_gesture_for_trusted_host),
         cmocka_unit_test(test_window_open_absent_for_untrusted_host),
+        cmocka_unit_test(test_window_proxy_messages_and_close),
+        cmocka_unit_test(test_message_handler_microtasks_settle_in_delivery),
+        cmocka_unit_test(test_mouse_and_key_events_do_not_click),
+        cmocka_unit_test(test_host_click_is_a_mouse_event),
+        cmocka_unit_test(test_pointer_drag_sequence),
+        cmocka_unit_test(test_host_keys_reach_focused_control),
+        cmocka_unit_test(test_headers_iterate_like_fetch),
+        cmocka_unit_test(test_blank_iframe_window_has_location),
+        cmocka_unit_test(test_trusted_task_budget_after_load),
+        cmocka_unit_test(test_canvas_draws_and_reaches_view),
+        cmocka_unit_test(test_canvas_draw_in_timer_is_not_unchanged),
+        cmocka_unit_test(test_script_image_loads_and_draws),
+        cmocka_unit_test(test_script_image_fetches_nothing_untrusted),
+        cmocka_unit_test(test_image_decode_keeps_the_job_in_flight),
+        cmocka_unit_test(test_video_loads_metadata_and_plays),
+        cmocka_unit_test(test_video_frames_draw_into_canvas),
+        cmocka_unit_test(test_native_classes_survive_mixed_loads),
+        cmocka_unit_test(test_raf_is_frame_paced),
+        cmocka_unit_test(test_detached_video_has_no_row),
+        cmocka_unit_test(test_noscript_style_ignored_when_js_runs),
+        cmocka_unit_test(test_popup_has_opener_only_when_flagged),
+        cmocka_unit_test(test_blank_frame_has_location),
         cmocka_unit_test(test_self_postmessage_and_document_domain_trusted),
         cmocka_unit_test(test_postmessage_absent_for_untrusted_host),
         cmocka_unit_test(test_prototype_accessor_without_own_member_does_not_recurse),

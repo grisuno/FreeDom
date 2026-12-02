@@ -88,7 +88,11 @@ static const char JDX_SHIM[] =
     "  function chain(h){ var a=[h], p=dom.parent(h), n=0;"
     "    while(p!==null&&n++<100000){ a.push(p); p=dom.parent(p); } return a.reverse(); }"
     "  var NPp=(g.Node&&g.Node.prototype)||null;"
-    "  EP.compareDocumentPosition=function(o){ if(!o||o._h===undefined) return 1|32;"
+    "  EP.compareDocumentPosition=function(o){ if(o===this) return 0;"
+    /* the document node (no handle) precedes and contains every node of its tree */
+    "    if(this.nodeType===9&&o&&o._h!==undefined) return this.contains(o)?(16|4):(1|32|2);"
+    "    if(o&&o.nodeType===9&&this._h!==undefined) return o.contains(this)?(8|2):(1|32|4);"
+    "    if(!o||o._h===undefined) return 1|32;"
     "    var a=this._h, b=o._h; if(a===b) return 0;"
     "    var ca=chain(a), cb=chain(b); if(ca[0]!==cb[0]) return 1|32|(a<b?4:2);"
     "    var i=0; while(i<ca.length&&i<cb.length&&ca[i]===cb[i]) i++;"
@@ -452,14 +456,46 @@ static const char JDX_DATA_SHIM[] =
     "    seen.set(v,r); return r; }"
     "  g.structuredClone=function(v){ return clone(v,new Map()); };"
     /* MessageChannel / BroadcastChannel: in-page, async, cloned payloads. */
-    "  function Port(){ this.onmessage=null; this._other=null; this._l=[]; this._closed=false; }"
-    "  Port.prototype.postMessage=function(d){ var o=this._other; if(!o||this._closed||o._closed) return;"
+    /* A port whose other end lives in ANOTHER window (spec/msg_port.md) is remote: _gid/_side name
+     * its end, its posts are ops the parent routes to the holder of the other end. */
+    "  function Port(){ this.onmessage=null; this._other=null; this._l=[]; this._closed=false;"
+    "    this._gid=0; this._side=0; this._gone=false; }"
+    "  var RP={}, NPORT=0, MAXP=256;"
+    "  function gid(){ var a=new Uint32Array(2); g.crypto.getRandomValues(a);"
+    "    var v=(a[0]&0x1fffff)*4294967296+a[1]; return v||1; }"
+    "  function fire(o,data,ports){ var ev={type:'message',data:data,ports:ports||[],origin:'',lastEventId:'',source:null};"
+    "    if(typeof o.onmessage==='function') o.onmessage(ev); o._l.forEach(function(f){ f.call(o,ev); }); }"
+    /* "gid:side,..." for the ports of a transfer list; each transferred end leaves this realm. */
+    "  g.__portsOut=function(tr){ if(!tr||typeof tr.length!=='number') return ''; var out=[];"
+    "    for(var i=0;i<tr.length&&out.length<8;i++){ var p=tr[i]; if(!(p instanceof Port)||p._gone||p._closed) continue;"
+    "      if(!p._gid){ var q=p._other; if(!q) continue; var id=gid();"
+    "        p._gid=id; p._side=0; q._gid=id; q._side=1; q._other=null; p._other=null;"
+    "        if(NPORT<MAXP){ RP[id+':1']=q; NPORT++; } }"
+    "      else if(RP[p._gid+':'+p._side]===p){ delete RP[p._gid+':'+p._side]; NPORT--; }"
+    "      p._gone=true; out.push(p._gid+':'+p._side); }"
+    "    return out.join(','); };"
+    "  g.__portsIn=function(str){ var out=[]; if(!str) return out;"
+    "    String(str).split(',').forEach(function(r){ var m=/^([0-9]{1,16}):([01])$/.exec(r); if(!m||NPORT>=MAXP) return;"
+    "      var p=new Port(); p._gid=+m[1]; p._side=+m[2]; RP[r]=p; NPORT++; out.push(p); });"
+    "    return out; };"
+    "  g.__portMsg=function(ref,portsStr,json){ var p=RP[ref]; if(!p||p._closed) return 0;"
+    "    var v; try{ v=JSON.parse(json); }catch(e){ return 0; }"
+    "    var ps=g.__portsIn(portsStr); g.setTimeout(function(){ fire(p,v,ps); },0); return 1; };"
+    "  function dce(){ var e=new Error('The object could not be cloned.'); e.name='DataCloneError'; return e; }"
+    "  Port.prototype.postMessage=function(d,tr){ if(this._closed||this._gone) return;"
+    "    if(tr&&!Array.isArray(tr)&&typeof tr==='object') tr=tr.transfer;"
+    "    if(this._gid){ var s; try{ s=JSON.stringify(d); }catch(e){ throw dce(); } if(s===undefined) s='null';"
+    "      if(s.length>1048576) throw dce(); var ps=g.__portsOut(tr);"
+    "      if(g.__wsOps&&g.__wsOps.length<256) g.__wsOps.push([12,0,this._gid+':'+this._side+'\\n'+ps+'\\n'+s]); return; }"
+    "    var o=this._other; if(!o||o._closed) return;"
     "    var data=g.structuredClone(d);"
-    "    g.setTimeout(function(){ var ev={type:'message',data:data,ports:[],origin:''};"
-    "      if(typeof o.onmessage==='function') o.onmessage(ev); o._l.forEach(function(f){ f.call(o,ev); }); },0); };"
+    "    g.setTimeout(function(){ fire(o,data,[]); },0); };"
     "  Port.prototype.addEventListener=function(t,f){ if(t==='message'&&typeof f==='function') this._l.push(f); };"
     "  Port.prototype.removeEventListener=function(t,f){ var i=this._l.indexOf(f); if(i>=0) this._l.splice(i,1); };"
-    "  Port.prototype.start=function(){}; Port.prototype.close=function(){ this._closed=true; };"
+    "  Port.prototype.start=function(){};"
+    "  Port.prototype.close=function(){ if(this._closed) return; this._closed=true;"
+    "    if(this._gid&&!this._gone){ var k=this._gid+':'+this._side; if(RP[k]===this){ delete RP[k]; NPORT--; }"
+    "      if(g.__wsOps&&g.__wsOps.length<256) g.__wsOps.push([13,0,k]); } };"
     "  g.MessagePort=Port;"
     "  g.MessageChannel=function(){ this.port1=new Port(); this.port2=new Port();"
     "    this.port1._other=this.port2; this.port2._other=this.port1; };"
@@ -761,6 +797,20 @@ static const char JDX_PLATFORM_SHIM[] =
     "    mkCtor('MediaQueryListEvent',E,{media:'',matches:false});\n"
     "    /* Events the host builds itself (clicks, popstate, ...) are Events too. */\n"
     "    g.__mkEvent=function(t,o){ var e=mk0(t,o); Object.setPrototypeOf(e,E.prototype); return e; };\n"
+    /* A host-fired event carries its interface (UI Events): a click is a MouseEvent with detail 1,
+     * which 1 and the window as view; keys are KeyboardEvents, focus a FocusEvent... */
+    "    var HOSTEV={click:'MouseEvent',dblclick:'MouseEvent',auxclick:'MouseEvent',contextmenu:'MouseEvent',\n"
+    "      mousedown:'MouseEvent',mouseup:'MouseEvent',mousemove:'MouseEvent',mouseover:'MouseEvent',mouseout:'MouseEvent',\n"
+    "      mouseenter:'MouseEvent',mouseleave:'MouseEvent',wheel:'WheelEvent',pointerdown:'PointerEvent',pointerup:'PointerEvent',\n"
+    "      pointermove:'PointerEvent',pointerover:'PointerEvent',pointerout:'PointerEvent',pointerenter:'PointerEvent',\n"
+    "      pointerleave:'PointerEvent',keydown:'KeyboardEvent',keyup:'KeyboardEvent',keypress:'KeyboardEvent',\n"
+    "      focus:'FocusEvent',blur:'FocusEvent',focusin:'FocusEvent',focusout:'FocusEvent',input:'InputEvent',\n"
+    "      beforeinput:'InputEvent',popstate:'PopStateEvent',hashchange:'HashChangeEvent'};\n"
+    "    var CLICKY={click:1,dblclick:2,auxclick:1,contextmenu:1,mousedown:1,mouseup:1};\n"
+    "    g.__hostEvent=function(t,init){ var C=ctors[HOSTEV[t]]; if(!C) return g.__mkEvent(t,init);\n"
+    "      var o={bubbles:init.bubbles,cancelable:init.cancelable,view:g}; if(CLICKY[t]) o.detail=CLICKY[t];\n"
+    "      var e=new C(t,o); if(C===ctors.MouseEvent||C===ctors.PointerEvent||C===ctors.WheelEvent) e.which=(e.button|0)+1;\n"
+    "      return e; };\n"
     "  }\n"
     "  if(typeof g.AbortController==='function'&&g.AbortSignal){\n"
     "    defv(g.AbortSignal,'timeout',function(ms){ var c=new g.AbortController();\n"
@@ -1428,12 +1478,48 @@ static const char JDX_DYNSCRIPT_SHIM[] =
     "  g.__scriptsInserted=function(nodes){ if(!nodes) return; for(var i=0;i<nodes.length;i++) scan(nodes[i],0); };"
     "})()";
 
+/* Focus (HTML 6.6): one focused element per document. focus()/blur() move it with
+ * focus/focusin and blur/focusout (relatedTarget set), document.activeElement reads it (the body
+ * when none or when it left the tree), and __focusFromPointer focuses the nearest focusable
+ * ancestor of a pressed element -- or the body -- like a click in a browser. Until this,
+ * focus() did nothing and activeElement was always <body>. */
+static const char JDX_FOCUS_SHIM[] =
+    "(function(){ var g=__G, d=g.document, EB=g.__elBase; if(!d||!EB) return;"
+    "  var cur=null;"
+    "  function body(){ return d.body||d.documentElement||null; }"
+    "  function live(el){ try{ var r=d.documentElement; return !!(el&&r&&(el===r||r.contains(el))); }catch(e){ return false; } }"
+    "  function attr(el,n){ try{ return el.getAttribute(n); }catch(e){ return null; } }"
+    "  function focusable(el){ if(!el||el.nodeType!==1||!el.tagName) return false;"
+    "    var t=String(el.tagName).toLowerCase(); if(attr(el,'disabled')!==null&&/^(input|select|textarea|button)$/.test(t)) return false;"
+    "    if(t==='input') return String(attr(el,'type')||'').toLowerCase()!=='hidden';"
+    "    if(/^(select|textarea|button|iframe|summary)$/.test(t)) return true;"
+    "    if(t==='a'&&attr(el,'href')!==null) return true;"
+    "    if(attr(el,'tabindex')!==null) return true;"
+    "    var ce=attr(el,'contenteditable'); return ce!==null&&String(ce).toLowerCase()!=='false'; }"
+    "  function fire(el,type,rel){ if(el&&el._h!==undefined) g.__dispatchEvent(el._h,type,{relatedTarget:rel||null}); }"
+    "  function moveTo(el){ var old=(cur&&live(cur))?cur:null; if(old===el) return; cur=el;"
+    "    if(old){ fire(old,'blur',el); fire(old,'focusout',el); }"
+    "    if(el){ fire(el,'focus',old); fire(el,'focusin',old); } }"
+    "  Object.defineProperty(d,'activeElement',{get:function(){ return (cur&&live(cur))?cur:body(); },enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'hasFocus',{value:function(){ return true; },writable:true,configurable:true});"
+    "  g.__elFocus=function(el){ if(focusable(el)&&live(el)) moveTo(el); };"
+    "  g.__elBlur=function(el){ if(cur===el) moveTo(null); };"
+    "  g.__focusFromPointer=function(el){ var f=el; for(var i=0;f&&i<256;i++){ if(focusable(f)) break; f=f.parentNode; }"
+    "    moveTo(f&&focusable(f)?f:null); };"
+    "  g.__isTextControl=function(el){ if(!el||!el.tagName) return false; var t=String(el.tagName).toLowerCase();"
+    "    if(attr(el,'readonly')!==null||attr(el,'disabled')!==null) return false;"
+    "    if(t==='textarea') return true; if(t!=='input') return false;"
+    "    var ty=String(attr(el,'type')||'text').toLowerCase();"
+    "    return /^(text|search|email|url|tel|password|number)$/.test(ty); };"
+    "})()";
+
 int jdx_install(JSContext *ctx) {
     if (run(ctx, JDX_SHIM, sizeof JDX_SHIM - 1, "<dom-ext>") != 0) return -1;
     if (run(ctx, JDX_DATA_SHIM, sizeof JDX_DATA_SHIM - 1, "<data-ext>") != 0) return -1;
     if (run(ctx, JDX_MUTATION_SHIM, sizeof JDX_MUTATION_SHIM - 1, "<mutation-observer>") != 0) return -1;
     if (run(ctx, JDX_PLATFORM_SHIM, sizeof JDX_PLATFORM_SHIM - 1, "<platform>") != 0) return -1;
     if (run(ctx, JDX_DYNSCRIPT_SHIM, sizeof JDX_DYNSCRIPT_SHIM - 1, "<dyn-script>") != 0) return -1;
+    if (run(ctx, JDX_FOCUS_SHIM, sizeof JDX_FOCUS_SHIM - 1, "<focus>") != 0) return -1;
     return 0;
 }
 

@@ -316,6 +316,20 @@ static void t...`
   - `main` (function, line 174) `int main(void)`
 - Depends on: `include/perf_trace.h`
 
+## tests/test_popup_link.c
+- Doc: test_popup_link -- CMocka suite for the pure opener/popup registry (spec/popup_link.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_route_both_ways` (function, line 13) `static void test_route_both_ways(void **state)`
+  - `test_unlinked_routes_fail` (function, line 33) `static void test_unlinked_routes_fail(void **state)`
+  - `test_link_rejects` (function, line 49) `static void test_link_rejects(void **state)`
+  - `test_gone_notifies_both_sides` (function, line 67) `static void test_gone_notifies_both_sides(void **state)`
+  - `test_gone_cap_still_removes` (function, line 91) `static void test_gone_cap_still_removes(void **state)`
+  - `test_target_admits_shared_rule` (function, line 102) `static void test_target_admits_shared_rule(void **state)`
+  - `main` (function, line 115) `int main(void)`
+- Depends on: `include/frame_broker.h`, `include/popup_link.h`
+
 ## tests/test_pq_seal.c
 - Doc: test_requires_both_secrets_and_detects_tamper: static void test_each_seal_is_fresh(void **state)...
 - Layer: testing

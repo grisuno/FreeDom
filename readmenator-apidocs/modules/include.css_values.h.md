@@ -142,7 +142,7 @@ Sentinels (-1 invalid, CC_COLOR_CURRENT, CC_COLOR_TRANSPARENT) pass through unch
 
 **Returns:** `int`
 
-*Called by:* [`CSS_GRAD_STOPS_MAX`](src.css_gradient.c.md#css_grad_stops_max)
+*Called by:* [`c2d_parse_color`](src.canvas2d.c.md#c2d_parse_color), [`CSS_GRAD_STOPS_MAX`](src.css_gradient.c.md#css_grad_stops_max)
 
 ---
 

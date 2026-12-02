@@ -112,6 +112,8 @@ static void fill_css_node(lxb_dom_element_t *e, cch_node *node) {
     node->el = (css_element){ 0 };
     lxb_dom_document_t *owner = lxb_dom_interface_node(e)->owner_document;
     if (owner != NULL && owner->user == (void *)e) node->el.state |= CSEL_STATE_TARGET;
+    lxb_dom_node_t *up = lxb_dom_interface_node(e)->parent;   /* unscoped :scope is :root */
+    if (up != NULL && up->type == LXB_DOM_NODE_TYPE_DOCUMENT) node->el.state |= CSEL_STATE_SCOPE;
     size_t nl = 0;
     const lxb_char_t *ln = lxb_dom_element_local_name(e, &nl);
     size_t tn = (ln != NULL && nl > 0 && nl < sizeof node->tag) ? nl : 0;
@@ -464,7 +466,8 @@ css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet) {
     return cch_element_style_fs(el, sheet, 0.0);
 }
 
-int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel) {
+/* scope != NULL: :scope is that element only (a scoped query), never the document root. */
+static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope) {
     if (el == NULL || sel == NULL) return 0;
     cch_node chain[CCH_CHAIN_MAX];
     cch_node sibs[CCH_SIB_MAX];
@@ -472,13 +475,27 @@ int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel) {
     int nfill = 0, nsfill = 0;
     const css_element *subject = build_chain(el, chain, sibs, nodes, &nfill, &nsfill,
                                              csel_needs_structure(sel));
+    for (int i = 0; scope != NULL && i < nfill; ++i) {
+        chain[i].el.state &= ~(unsigned)CSEL_STATE_SCOPE;
+        if (nodes[i] == lxb_dom_interface_node(scope)) chain[i].el.state |= CSEL_STATE_SCOPE;
+    }
+    for (int i = 0; scope != NULL && i < nsfill; ++i) sibs[i].el.state &= ~(unsigned)CSEL_STATE_SCOPE;
     int m = (subject != NULL) ? csel_matches(sel, subject, NULL, 0, NULL) : 0;
     release_nodes(chain, nfill);
     release_nodes(sibs, nsfill);
     return m;
 }
 
+int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel) {
+    return matches_in(el, sel, NULL);
+}
+
 int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n) {
+    return cch_element_matches_any_in(el, sels, n, NULL);
+}
+
+int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
+                               lxb_dom_element_t *scope) {
     if (el == NULL || sels == NULL || n == 0) return 0;
     cch_node self;
     fill_css_node(el, &self);
@@ -486,7 +503,7 @@ int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n
     free(self.spill);
     for (size_t k = 0; k < n; ++k) {
         if ((sels[k].subj_req & ~own) != 0ull) continue;
-        if (cch_element_matches(el, &sels[k])) return 1;
+        if (matches_in(el, &sels[k], scope)) return 1;
     }
     return 0;
 }

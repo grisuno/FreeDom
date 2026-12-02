@@ -4,7 +4,7 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 ## Suggested
 
-### Q: What does browser_ui.c depend on, and what depends on it? (73 connections)
+### Q: What does browser_ui.c depend on, and what depends on it? (79 connections)
 
 - Status: unanswered
 
@@ -12,15 +12,15 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: What does tab.c depend on, and what depends on it? (35 connections)
+### Q: What does tab.c depend on, and what depends on it? (40 connections)
 
 - Status: unanswered
 
-### Q: How are the 72 files in 'include: browser_ui' related to each other?
+### Q: How are the 77 files in 'include: browser_ui' related to each other?
 
 - Status: unanswered
 
-### Q: Why are fuzz_frame_broker.c and sha2.c connected through 9 hops across 4 communities?
+### Q: Why are fuzz_media_probe.c and pq_seal.c connected through 9 hops across 5 communities?
 
 - Status: unanswered
 

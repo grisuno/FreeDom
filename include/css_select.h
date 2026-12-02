@@ -50,7 +50,8 @@ enum {
     CSEL_STATE_FOCUS          = 1u << 2,
     CSEL_STATE_FOCUS_WITHIN   = 1u << 3,
     CSEL_STATE_FOCUS_VISIBLE  = 1u << 4,
-    CSEL_STATE_TARGET         = 1u << 5   /* the document's indicated element (spec/anchor.md 3c) */
+    CSEL_STATE_TARGET         = 1u << 5,  /* the document's indicated element (spec/anchor.md 3c) */
+    CSEL_STATE_SCOPE          = 1u << 6   /* the query's scoping root; :root otherwise (spec/css_select.md) */
 };
 
 /* Pseudo-class kind (Hito 23b-9). NEVER covers :visited (Zero Knowledge: no
@@ -76,7 +77,9 @@ enum { PSEUDO_LINK = 0, PSEUDO_NEVER, PSEUDO_HOVER, PSEUDO_ROOT,
         PSEUDO_ACTIVE, PSEUDO_FOCUS, PSEUDO_FOCUS_WITHIN, PSEUDO_FOCUS_VISIBLE,
         /* ::placeholder (CSS Pseudo 4 4.5): styles a text control's placeholder,
          * never the control itself. */
-        PSEUDO_PLACEHOLDER };
+        PSEUDO_PLACEHOLDER,
+        /* :scope (Selectors 4 8.4), driven by CSEL_STATE_SCOPE. */
+        PSEUDO_SCOPE };
 
 /* Sub-selector for :not()/:is()/:where(): a simple compound with only
  * tag/.class/#id/[attr] (no combinators, no pseudo-classes inside

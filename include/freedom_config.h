@@ -50,6 +50,12 @@
  * window runs the load off the UI thread, so a heavy app is slow, never frozen. */
 #define FC_TRUSTED_JS_BUDGET_MS 60000
 
+/* Per-task budget (ms) AFTER the load for a trusted page: each timer round, handler or message
+ * delivery. Firefox's slow-script threshold (dom.max_script_run_time). A proof-of-work captcha
+ * (hCaptcha's hsw) runs seconds in one task and was interrupted at the untrusted 1 s. The tab's and
+ * the frames' ticks run off the window's thread, so a long task is slow, not a frozen window. */
+#define FC_TRUSTED_TASK_BUDGET_MS 10000
+
 /* Padding around the PNG export canvas (px): the document's content box is
  * FC_PNG_PAGE_W minus twice this. A page's own <html> margin overrides it. */
 #define FC_PNG_MARGIN 24.0
@@ -139,5 +145,22 @@
 /* Widest column track (px) a table hands the grid engine: far past any real page, and small
  * enough that TL_MAX_COLS of them sum inside an int. */
 #define FC_TABLE_TRACK_MAX_PX 1000000
+
+/* WebAssembly in the confined worker (spec/js_wasm.md): anti-DoS bounds. */
+#define FC_WASM_MAX_MODULE_BYTES ((size_t)(32u * 1024u * 1024u))  /* one module's bytes */
+#define FC_WASM_MAX_PAGES        16384u                           /* 1 GiB of linear memory */
+#define FC_WASM_STACK_BYTES      (256u * 1024u)                   /* interpreter operand stack */
+#define FC_WASM_INSN_PER_CALL    1000000000                       /* metered instructions per call */
+#define FC_WASM_MAX_IMPORTS      4096u                            /* imports resolved per instance */
+#define FC_WASM_HEAP_BYTES       ((size_t)512u * 1024u * 1024u)   /* WAMR's own allocations, live */
+
+/* Canvas 2D and script images (spec/canvas2d.md, spec/js_canvas.md). */
+#define FC_CANVAS_MAX_PIXELS     (4096u * 4096u)                  /* one canvas (Firefox-class) */
+#define FC_CANVAS_TOTAL_BYTES    ((size_t)256u * 1024u * 1024u)   /* all live canvases of a worker */
+#define FC_CANVAS_MAX_LIVE       256u                             /* canvases with a context per worker */
+#define FC_CANVAS_VIEW_BYTES     ((size_t)64u * 1024u * 1024u)    /* canvas pixels carried by one view */
+#define FC_FRAME_IMG_MEMO_ENTRIES 256u                            /* decoded frame images kept per page */
+#define FC_FRAME_IMG_MEMO_BYTES  ((size_t)128u * 1024u * 1024u)
+#define FC_JS_IMAGE_BYTES        ((size_t)256u * 1024u * 1024u)   /* decoded script images per worker */
 
 #endif /* FREEDOM_CONFIG_H */

@@ -49,6 +49,74 @@ static void send_error(int fd, const char *msg) {
     write_full(fd, msg, len);
 }
 
+/* --- In-memory input with seek (MP4 needs it: its index points anywhere in the file) --- */
+
+typedef struct mem_src { uint8_t *d; size_t len, pos; } mem_src;
+
+static int mem_read(void *o, uint8_t *buf, int n) {
+    mem_src *m = (mem_src *)o;
+    size_t left = m->len - m->pos;
+    if (left == 0 || n <= 0) return AVERROR_EOF;
+    if ((size_t)n > left) n = (int)left;
+    memcpy(buf, m->d + m->pos, (size_t)n);
+    m->pos += (size_t)n;
+    return n;
+}
+
+static int64_t mem_seek(void *o, int64_t off, int whence) {
+    mem_src *m = (mem_src *)o;
+    whence &= ~AVSEEK_FORCE;
+    if (whence == AVSEEK_SIZE) return (int64_t)m->len;
+    int64_t base = whence == SEEK_SET ? 0 : whence == SEEK_CUR ? (int64_t)m->pos
+                 : whence == SEEK_END ? (int64_t)m->len : -1;
+    if (base < 0 || off < -base || off > (int64_t)m->len - base) return -1;
+    m->pos = (size_t)(base + off);
+    return (int64_t)m->pos;
+}
+
+/* Frees what mem_open attached to a context (the copy and the AVIO); the context itself is the
+ * caller's (avformat never frees a custom pb). */
+static void mem_pb_free(AVIOContext *pb) {
+    if (pb == NULL) return;
+    mem_src *m = (mem_src *)pb->opaque;
+    if (m != NULL) { free(m->d); free(m); }
+    av_freep(&pb->buffer);
+    avio_context_free(&pb);
+}
+
+static void mem_close(AVFormatContext **f) {
+    if (f == NULL || *f == NULL) return;
+    AVIOContext *pb = (*f)->pb;
+    avformat_close_input(f);
+    mem_pb_free(pb);
+}
+
+/* Opens an in-memory copy of data; NULL on failure (nothing leaks). */
+static AVFormatContext *mem_open(const uint8_t *data, size_t len) {
+    if (data == NULL || len == 0 || len > MD_MAX_SEGMENT_BYTES) return NULL;
+    AVFormatContext *f = avformat_alloc_context();
+    mem_src *m = (mem_src *)calloc(1, sizeof *m);
+    unsigned char *buf = (unsigned char *)av_malloc(32768);
+    if (m != NULL) m->d = (uint8_t *)malloc(len);
+    if (f == NULL || m == NULL || m->d == NULL || buf == NULL) {
+        avformat_free_context(f);
+        if (m != NULL) free(m->d);
+        free(m); av_free(buf);
+        return NULL;
+    }
+    memcpy(m->d, data, len);
+    m->len = len;
+    AVIOContext *pb = avio_alloc_context(buf, 32768, 0, m, mem_read, NULL, mem_seek);
+    if (pb == NULL) { avformat_free_context(f); free(m->d); free(m); av_free(buf); return NULL; }
+    f->pb = pb;
+    f->flags |= AVFMT_FLAG_CUSTOM_IO;
+    if (avformat_open_input(&f, "", NULL, NULL) != 0) {   /* frees f, never a custom pb */
+        mem_pb_free(pb);
+        return NULL;
+    }
+    return f;
+}
+
 /* --- The decoder context (state lives across segments) --- */
 
 typedef struct decoder_ctx {
@@ -82,7 +150,7 @@ static void decoder_close(decoder_ctx *dc) {
     av_frame_free(&dc->audio_frame);
     avcodec_free_context(&dc->video_codec_ctx);
     avcodec_free_context(&dc->audio_codec_ctx);
-    avformat_close_input(&dc->fmt_ctx);
+    mem_close(&dc->fmt_ctx);
     av_packet_free(&dc->pkt);
     memset(dc, 0, sizeof *dc);
     dc->stream_idx = -1;
@@ -94,37 +162,8 @@ static void decoder_close(decoder_ctx *dc) {
  * the complete segment data so avformat can probe it. On success the
  * decoder context is ready for decode_segment calls. */
 static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len) {
-    /* Create an AVIOContext that reads from the in-memory buffer. */
-    dc->fmt_ctx = avformat_alloc_context();
-    if (dc->fmt_ctx == NULL) { send_error(dc->out_fd, "OOM avformat_alloc"); return -1; }
-
-    /* Custom AVIOContext: no callbacks to the filesystem. The buffer is the
-     * data we already have, so we use a simple read-packet callback. */
-    unsigned char *avio_buf = (unsigned char *)av_malloc(len + AV_INPUT_BUFFER_PADDING_SIZE);
-    if (avio_buf == NULL) { send_error(dc->out_fd, "OOM avio buf"); return -1; }
-    memcpy(avio_buf, data, len);
-    memset(avio_buf + len, 0, AV_INPUT_BUFFER_PADDING_SIZE);
-
-    /* We use a custom AVIOContext with no seek wrapper for simplicity: the
-     * first segment IS the entire stream for probing purposes. For multi-segment
-     * HLS, each segment is a separate avformat_open_input/close cycle. */
-    dc->fmt_ctx->pb = avio_alloc_context(avio_buf, (int)len, 0, NULL,
-                                          NULL, NULL, NULL);
-    if (dc->fmt_ctx->pb == NULL) {
-        av_free(avio_buf);
-        avformat_free_context(dc->fmt_ctx);
-        dc->fmt_ctx = NULL;
-        send_error(dc->out_fd, "OOM avio_alloc");
-        return -1;
-    }
-
-    /* Probe and open. */
-    if (avformat_open_input(&dc->fmt_ctx, "", NULL, NULL) != 0) {
-        /* avformat_open_input may free pb on failure */
-        dc->fmt_ctx = NULL;
-        send_error(dc->out_fd, "avformat_open_input failed");
-        return -1;
-    }
+    dc->fmt_ctx = mem_open(data, len);
+    if (dc->fmt_ctx == NULL) { send_error(dc->out_fd, "open failed"); return -1; }
 
     if (avformat_find_stream_info(dc->fmt_ctx, NULL) < 0) {
         send_error(dc->out_fd, "avformat_find_stream_info failed");
@@ -293,22 +332,8 @@ static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len) {
     /* We need to re-mux the segment into a new format context (each TS segment
      * is self-contained for HLS). We create a temporary AVFormatContext using
      * the same io buffer pattern. */
-    AVFormatContext *seg_fmt = avformat_alloc_context();
-    if (seg_fmt == NULL) { send_error(dc->out_fd, "OOM seg fmt"); return -1; }
-
-    unsigned char *buf = (unsigned char *)av_malloc(len + AV_INPUT_BUFFER_PADDING_SIZE);
-    if (buf == NULL) { avformat_free_context(seg_fmt); send_error(dc->out_fd, "OOM buf"); return -1; }
-    memcpy(buf, data, len);
-    memset(buf + len, 0, AV_INPUT_BUFFER_PADDING_SIZE);
-
-    seg_fmt->pb = avio_alloc_context(buf, (int)len, 0, NULL, NULL, NULL, NULL);
-    if (seg_fmt->pb == NULL) { av_free(buf); avformat_free_context(seg_fmt); return -1; }
-
-    if (avformat_open_input(&seg_fmt, "", NULL, NULL) != 0) {
-        seg_fmt = NULL; /* freed by avformat_open_input on error */
-        send_error(dc->out_fd, "segment open failed");
-        return -1;
-    }
+    AVFormatContext *seg_fmt = mem_open(data, len);
+    if (seg_fmt == NULL) { send_error(dc->out_fd, "segment open failed"); return -1; }
 
     int nframes = 0;
     int seg_vstream = -1, seg_astream = -1;
@@ -319,7 +344,7 @@ static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len) {
         if (t == AVMEDIA_TYPE_AUDIO && seg_astream < 0) seg_astream = (int)i;
     }
     if (seg_vstream < 0) {
-        avformat_close_input(&seg_fmt);
+        mem_close(&seg_fmt);
         return 0; /* no video in this segment, not an error */
     }
 
@@ -370,7 +395,7 @@ static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len) {
      * Reorder-buffered frames flush with the next segment's packets, or on
      * the final MD_FLUSH command. */
 
-    avformat_close_input(&seg_fmt);
+    mem_close(&seg_fmt);
     return nframes;
 }
 

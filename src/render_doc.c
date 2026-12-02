@@ -259,6 +259,9 @@ static rdp_img_decision resolve_image_decision(rdp_caps caps, const char *top_le
      * heuristic, and with images off it stays blocked like any other replaced element. */
     if (raw_src != NULL && strncmp(raw_src, PV_FRAME_SCHEME, sizeof PV_FRAME_SCHEME - 1) == 0)
         return caps.images ? RDP_IMG_ALLOW : RDP_IMG_BLOCK_DISABLED;
+    /* A scripted canvas is pixels the page drew in the worker, carried by the view: nothing to
+     * fetch, so no image policy applies (spec/js_canvas.md 4). */
+    if (pv_canvas_src_node(raw_src) >= 0) return RDP_IMG_ALLOW;
     if (raw_src != NULL && du_is_data_url(raw_src))
         return rdp_image_decision(caps, top_level_url, raw_src, w, h);
     if (top_level_url != NULL && url_is_file(top_level_url)) {
@@ -310,6 +313,13 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
     d->scroll_pad_top = (view != NULL) ? (double)view->scroll_pad_top : 0.0;
     d->scroll_pad_bottom = (view != NULL) ? (double)view->scroll_pad_bottom : 0.0;
     d->author_css = caps.css ? 1 : 0;
+    if (pv_canvas_count(view) > 0) {
+        d->canv = pv_new();
+        for (size_t i = 0; d->canv != NULL && i < pv_canvas_count(view); ++i) {
+            const pv_canvas *c = pv_canvas_at(view, i);
+            (void)pv_canvas_add(d->canv, c->node, c->w, c->h, c->data);
+        }
+    }
 
     size_t n = pv_count(view);
     for (size_t i = 0; i < n; ++i) {
@@ -762,7 +772,13 @@ void rd_free(rd_doc *d) {
     free(d->blocks);
     free(d->boxes);
     free(d->conts);
+    pv_free(d->canv);
     free(d);
+}
+
+const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href) {
+    int32_t node = pv_canvas_src_node(href);
+    return (d != NULL && node >= 0) ? pv_canvas_find(d->canv, node) : NULL;
 }
 
 size_t rd_count(const rd_doc *d) {

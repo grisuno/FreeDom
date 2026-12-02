@@ -62,12 +62,19 @@ typedef struct tab_hist_op {
 typedef enum tab_ws_kind {
     TAB_WS_OPEN = 1, TAB_WS_SEND_TEXT = 2, TAB_WS_SEND_BIN = 3, TAB_WS_CLOSE = 4,
     /* frame traffic on the same parent-mediated queue (spec/frame_broker.md); mirrors jt_ws_kind */
-    TAB_WS_FRAME_POST = 5, TAB_WS_FRAME_OPEN = 6, TAB_WS_FRAME_CLOSE = 7
+    TAB_WS_FRAME_POST = 5, TAB_WS_FRAME_OPEN = 6, TAB_WS_FRAME_CLOSE = 7,
+    /* script-opened windows (spec/popup_link.md); mirrors jt_ws_kind */
+    TAB_WS_WIN_POST = 8, TAB_WS_WIN_CLOSE = 9, TAB_WS_WIN_FOCUS = 10, TAB_WS_WIN_NAV = 11,
+    /* transferred MessagePort ends (spec/msg_port.md); mirrors jt_ws_kind */
+    TAB_WS_PORT_POST = 12, TAB_WS_PORT_CLOSE = 13
 } tab_ws_kind;
 
 typedef enum tab_ws_event_kind {
     TAB_WSE_OPEN = 1, TAB_WSE_TEXT = 2, TAB_WSE_BINARY = 3, TAB_WSE_CLOSE = 4, TAB_WSE_ERROR = 5,
-    TAB_WSE_FRAME_MSG = 6   /* data "senderOrigin\nrelation\nJSON": a message the parent routed in */
+    TAB_WSE_FRAME_MSG = 6,  /* data "senderOrigin\nrelation\nports\nJSON": a message the parent routed in */
+    TAB_WSE_WIN_MSG = 7,    /* same shape, between script-opened windows (relation o|w<token>) */
+    TAB_WSE_WIN_CLOSED = 8, /* id: the popup token that closed, or 0: the opener is gone */
+    TAB_WSE_PORT_MSG = 9    /* data "gid:side\nports\nJSON" for the receiving end */
 } tab_ws_event_kind;
 
 typedef struct tab_ws_op {
@@ -76,6 +83,8 @@ typedef struct tab_ws_op {
     char  *data;   /* NUL-terminated; binary may contain NULs (use len) */
     size_t len;
 } tab_ws_op;
+
+#define TAB_MAX_OPENS 4u   /* window.open targets kept per operation */
 
 typedef struct tab_page {
     char    *title;     /* NUL-terminated; may be NULL */
@@ -100,7 +109,9 @@ typedef struct tab_page {
      * decides whether it is THIS document's fragment. Owned; freed by tab_page_free. */
     char    *nav_fragment;
     /* 1 when a click handler called preventDefault() (mutation replies to tab_click only):
-     * the caller must not follow the clicked link (HTML 4.6.4 activation behavior). */
+     * the caller must not follow the clicked link (HTML 4.6.4 activation behavior). For a
+     * "hostkey" event: 1 = a handler cancelled the key, 2 = a focused text control took it; either
+     * way the window does not run its own action (scroll, shortcut) for that key. */
     int      default_prevented;
     /* Console output (console.* calls + any uncaught script exception) captured
      * while loading the page, for the Freebug devtools. Owned; drained from the
@@ -127,8 +138,13 @@ typedef struct tab_page {
     /* window.open targets (trusted host only, noopener): resolved and gated like a
      * navigation, and kept ONLY for a user-gesture operation (click, DOM/mouse event)
      * -- a load or a timer cannot open windows. Owned; freed by tab_page_free. */
-    char       **open_urls;
+    char       **open_urls;   /* "" = about:blank */
+    int          open_tokens[TAB_MAX_OPENS]; /* parallel: the WindowProxy token (0 = noopener) */
     size_t       nopen;
+    /* WindowProxy tokens whose open was refused (no gesture, gate): the caller sends each one
+     * TAB_WSE_WIN_CLOSED so `popup.closed` is true, like a blocked popup (spec/popup_link.md). */
+    int          open_dropped[TAB_MAX_OPENS];
+    size_t       ndropped;
     /* WebSocket operations (trusted load only; empty otherwise), in order. The caller
      * opens/sends/closes the real connection under the full network policy. */
     tab_ws_op   *ws;
@@ -219,6 +235,13 @@ typedef int (*tab_fetch_fn)(void *ctx, const char *method, const char *url,
                             int *out_status, char **out_body, size_t *out_body_len,
                             char **out_ctype);
 
+/* Video frames for drawImage(video) on a trusted page (spec/media_frames.md): decodes the media
+ * bytes the worker sends into bounded frames, in the trusted parent (mf_decode_media runs the
+ * isolated decoder process). NULL (the default) = the worker gets no frames. */
+struct mf_set;
+typedef int (*tab_media_fn)(const uint8_t *bytes, size_t len, struct mf_set *out);
+void tab_set_media_decoder(tab *t, tab_media_fn fn);
+
 /* Installs the subresource fetcher used for XHR/fetch (NULL clears it: requests are then
  * refused). fn/ctx must outlive any tab_load_full call that may trigger a subresource. */
 void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);
@@ -286,6 +309,7 @@ int  tab_async_fd(tab *t);                       /* eventfd, -1 on failure */
 tab_status tab_tick_async(tab *t, int elapsed_ms);   /* TAB_ERR_BUSY if a job is in flight */
 tab_status tab_geometry_async(tab *t, const jg_table *g);
 int  tab_async_busy(const tab *t);               /* running, or finished and not yet claimed */
+int  tab_async_done(const tab *t);               /* a job is in flight and has finished (claim won't block) */
 /* Joins the job and moves its result out. TAB_ERR_NULL_ARG when there is none to claim (it
  * was discarded by another call). *job_status is the operation's own status; `out` holds the
  * refreshed page only for a tick that returned TAB_OK. *was_tick tells the two kinds apart. */
@@ -321,6 +345,10 @@ void tab_set_viewport_w(tab *t, int px);
  * window.parent/top as message proxies; 0 (default) is a top document. Meaningful only for a
  * trusted load (net granted). */
 void tab_set_frame_id(tab *t, int id);
+
+/* on != 0: the NEXT loads of this worker are a script-opened window with a live opener, so a
+ * trusted page gets window.opener (spec/popup_link.md). Survives navigations until turned off. */
+void tab_set_has_opener(tab *t, int on);
 
 /* The user's identity override (idn_serialize text, spec/identity.md) for the NEXT loads: the
  * worker applies it to navigator and, for a trusted host with a fixed place, installs
@@ -367,7 +395,10 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
  * event_type is a JS event type string (e.g. "keydown", "input", "change").
  * key is the keyboard key value (may be NULL).
  * key_code is the numeric keyCode/key value.
- * value is the element's current value for input/change events (may be NULL). */
+ * value is the element's current value for input/change events (may be NULL).
+ * event_type "hostkey" is one key from the user to document.activeElement (node_id may be
+ * DOM_NODE_NONE): keydown/keypress/keyup, and the text control's edit with `input` as the default
+ * action; value is the character typed ("" for a named key). */
 tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
                               const char *event_type,
                               const char *key, int key_code,
@@ -395,6 +426,11 @@ tab_status tab_read_view(tab *t, tab_page *out);
  * caller can repaint DOM mutations caused by the handler. On TAB_OK, *out is
  * populated and must be released with tab_page_free. */
 tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out);
+
+/* tab_click with the pointer's position in the page viewport (CSS px): the event is a MouseEvent
+ * whose clientX/clientY/pageX/... carry it for a trusted page (allow.conf AND js.conf); any other
+ * page sees 0, like the rest of its geometry (spec/js_geom.md). tab_click == tab_click_at(.., 0, 0). */
+tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out);
 
 /* Dispatches a submit event on the form that contains the element with node_id.
  * The worker walks up the DOM to find the enclosing <form>, fires any JS submit

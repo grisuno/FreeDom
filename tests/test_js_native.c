@@ -196,9 +196,34 @@ static void test_css_supports(void **state) {
               " CSS.supports('-webkit-box-reflect','below')].join()", "false,false,false,false");
 }
 
+/* document carries only location (spec/js_native.md): members live on Document.prototype and
+ * dispatch to the receiver's implementation; a probe may wrap them in a Proxy (hCaptcha). */
+static void test_document_shape(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "Object.getOwnPropertyNames(document).filter(function(k){return k.slice(0,2)!=='__'&&k!=='location';}).length",
+           "0");
+    EXPECT(f, "['getElementById','querySelector','querySelectorAll','getElementsByTagName','getElementsByClassName',"
+              "'createElement','addEventListener'].every(function(k){"
+              " var d=Object.getOwnPropertyDescriptor(Document.prototype,k);"
+              " return d&&typeof d.value==='function'&&d.writable&&d.enumerable&&d.configurable;})", "true");
+    EXPECT(f, "typeof Object.getOwnPropertyDescriptor(Document.prototype,'body').get", "function");
+    EXPECT(f, "document.getElementById('main').id+'|'+document.querySelector('p').textContent+'|'+document.title"
+              "+'|'+document.body.tagName+'|'+document.nodeType", "main|Hi|T|BODY|9");
+    EXPECT(f, "document.title='U'; document.title", "U");
+    EXPECT(f, "Document.prototype.getElementById.name+'|'+Document.prototype.getElementById.length", "getElementById|1");
+    EXPECT(f, "try{ Document.prototype.querySelector.call({},'p'); 'no' }catch(e){ e instanceof TypeError }", "true");
+    EXPECT(f, "var o=Document.prototype.querySelector;"
+              "Object.defineProperty(Document.prototype,'querySelector',{configurable:true,writable:true,"
+              " value:new Proxy(o,{apply:function(t,s,a){ return Reflect.apply(t,s,a); }})});"
+              "var r=document.querySelector('a').getAttribute('href');"
+              "Object.defineProperty(Document.prototype,'querySelector',{configurable:true,writable:true,value:o}); r", "/x");
+    EXPECT(f, "document.foo=1; Object.prototype.hasOwnProperty.call(document,'foo')", "true");
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test_setup_teardown(test_null_and_idempotent, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_document_shape, setup, teardown),
         cmocka_unit_test_setup_teardown(test_host_functions_look_native, setup, teardown),
         cmocka_unit_test_setup_teardown(test_no_global_leaks_source, setup, teardown),
         cmocka_unit_test_setup_teardown(test_page_functions_keep_source, setup, teardown),

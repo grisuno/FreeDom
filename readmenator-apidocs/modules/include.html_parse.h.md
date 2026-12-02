@@ -47,7 +47,7 @@ typedef struct hp_config
 
 ### `hp_script`
 
-`struct` | [include/html_parse.h:76](../../include/html_parse.h#L76)
+`struct` | [include/html_parse.h:79](../../include/html_parse.h#L79)
 
 ```c
 typedef struct hp_script
@@ -63,7 +63,7 @@ Inline: text is a NUL-terminated buffer of [`len`](src.box_tree.c.md#len) bytes 
 
 ### `hp_stylesheet`
 
-`struct` | [include/html_parse.h:119](../../include/html_parse.h#L119)
+`struct` | [include/html_parse.h:122](../../include/html_parse.h#L122)
 
 ```c
 typedef struct hp_stylesheet
@@ -105,7 +105,7 @@ typedef struct hp_config { size_t max_bytes;
 
 ### `hp_document`
 
-`type_alias` | [include/html_parse.h:39](../../include/html_parse.h#L39)
+`type_alias` | [include/html_parse.h:42](../../include/html_parse.h#L42)
 
 ```c
 typedef struct hp_document hp_document;
@@ -121,7 +121,7 @@ Opaque parsed document.
 
 ### `dropped`
 
-`function` | [include/html_parse.h:47](../../include/html_parse.h#L47)
+`function` | [include/html_parse.h:50](../../include/html_parse.h#L50)
 
 ```c
 * dropped (not executed). */ #define HP_MAX_SCRIPTS ((size_t)4096) /* Returns a configuration with the secure defaults applied. */ hp_config hp_config_default(void);
@@ -143,7 +143,7 @@ Opaque parsed document.
 
 ### `cfg`
 
-`function` | [include/html_parse.h:57](../../include/html_parse.h#L57)
+`function` | [include/html_parse.h:60](../../include/html_parse.h#L60)
 
 ```c
 * policy in cfg (cfg == NULL => secure defaults). No script is ever executed. * html == NULL or out == NULL => HP_ERR_NULL_ARG. * On HP_OK, *out is set and must be released with hp_document_free. */ h
@@ -163,7 +163,7 @@ Opaque parsed document.
 
 ### `hp_element_count`
 
-`function` | [include/html_parse.h:63](../../include/html_parse.h#L63)
+`function` | [include/html_parse.h:66](../../include/html_parse.h#L66)
 
 ```c
 size_t hp_element_count(const hp_document *doc);
@@ -187,7 +187,7 @@ NULL doc => 0.
 
 ### `hp_script_count`
 
-`function` | [include/html_parse.h:64](../../include/html_parse.h#L64)
+`function` | [include/html_parse.h:67](../../include/html_parse.h#L67)
 
 ```c
 size_t hp_script_count(const hp_document *doc);
@@ -207,7 +207,7 @@ size_t hp_script_count(const hp_document *doc);
 
 ### `hp_event_handler_count`
 
-`function` | [include/html_parse.h:65](../../include/html_parse.h#L65)
+`function` | [include/html_parse.h:68](../../include/html_parse.h#L68)
 
 ```c
 size_t hp_event_handler_count(const hp_document *doc);
@@ -227,7 +227,7 @@ size_t hp_event_handler_count(const hp_document *doc);
 
 ### `hp_extract_text`
 
-`function` | [include/html_parse.h:69](../../include/html_parse.h#L69)
+`function` | [include/html_parse.h:72](../../include/html_parse.h#L72)
 
 ```c
 char *hp_extract_text(const hp_document *doc, size_t *out_len);
@@ -254,7 +254,7 @@ Returns NULL on allocation failure or NULL doc.
 
 ### `hp_get_title`
 
-`function` | [include/html_parse.h:70](../../include/html_parse.h#L70)
+`function` | [include/html_parse.h:73](../../include/html_parse.h#L73)
 
 ```c
 char *hp_get_title(const hp_document *doc, size_t *out_len);
@@ -277,7 +277,7 @@ char *hp_get_title(const hp_document *doc, size_t *out_len);
 
 ### `src`
 
-`function` | [include/html_parse.h:90](../../include/html_parse.h#L90)
+`function` | [include/html_parse.h:93](../../include/html_parse.h#L93)
 
 ```c
 * carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present the content is ignored). A script executes * only when its type is absent/empty or a
@@ -297,7 +297,7 @@ char *hp_get_title(const hp_document *doc, size_t *out_len);
 
 ### `modules`
 
-`function` | [include/html_parse.h:94](../../include/html_parse.h#L94)
+`function` | [include/html_parse.h:97](../../include/html_parse.h#L97)
 
 ```c
 * ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html, text/template), whose markup would throw a * SyntaxError if evaluated as JS. Each ent
@@ -317,7 +317,7 @@ char *hp_get_title(const hp_document *doc, size_t *out_len);
 
 ### `hp_free_scripts`
 
-`function` | [include/html_parse.h:111](../../include/html_parse.h#L111)
+`function` | [include/html_parse.h:114](../../include/html_parse.h#L114)
 
 ```c
 void hp_free_scripts(hp_script *scripts, size_t count);
@@ -340,7 +340,7 @@ Idempotent on NULL.
 
 ### `NULL`
 
-`function` | [include/html_parse.h:129](../../include/html_parse.h#L129)
+`function` | [include/html_parse.h:132](../../include/html_parse.h#L132)
 
 ```c
 * NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */ hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count);
@@ -360,7 +360,7 @@ Idempotent on NULL.
 
 ### `hp_free_stylesheets`
 
-`function` | [include/html_parse.h:134](../../include/html_parse.h#L134)
+`function` | [include/html_parse.h:137](../../include/html_parse.h#L137)
 
 ```c
 void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);
@@ -385,7 +385,7 @@ Idempotent on NULL.
 
 ### `hp_free`
 
-`function` | [include/html_parse.h:137](../../include/html_parse.h#L137)
+`function` | [include/html_parse.h:140](../../include/html_parse.h#L140)
 
 ```c
 void hp_free(char *buf);
@@ -407,7 +407,7 @@ Release a buffer returned by hp_extract_text / hp_get_title.
 
 ### `hp_document_free`
 
-`function` | [include/html_parse.h:140](../../include/html_parse.h#L140)
+`function` | [include/html_parse.h:143](../../include/html_parse.h#L143)
 
 ```c
 void hp_document_free(hp_document *doc);
@@ -429,7 +429,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `hp_document_root`
 
-`function` `const` | [include/html_parse.h:146](../../include/html_parse.h#L146)
+`function` `const` | [include/html_parse.h:149](../../include/html_parse.h#L149)
 
 ```c
 const void *hp_document_root(const hp_document *doc);
@@ -457,7 +457,7 @@ The returned pointer is owned by doc and valid only while doc is alive. The dom 
 
 ### `HP_DEFAULT_MAX_BYTES`
 
-`macro` | [include/html_parse.h:41](../../include/html_parse.h#L41)
+`macro` | [include/html_parse.h:44](../../include/html_parse.h#L44)
 
 ```c
 #define HP_DEFAULT_MAX_BYTES
@@ -469,7 +469,7 @@ The returned pointer is owned by doc and valid only while doc is alive. The dom 
 
 ### `HP_MAX_SCRIPTS`
 
-`macro` | [include/html_parse.h:48](../../include/html_parse.h#L48)
+`macro` | [include/html_parse.h:51](../../include/html_parse.h#L51)
 
 ```c
 #define HP_MAX_SCRIPTS
@@ -485,7 +485,7 @@ A real page has a handful; the cap is a fail-closed, anti-DoS limit so a hostile
 
 ### `HP_MAX_STYLESHEETS`
 
-`macro` | [include/html_parse.h:115](../../include/html_parse.h#L115)
+`macro` | [include/html_parse.h:118](../../include/html_parse.h#L118)
 
 ```c
 #define HP_MAX_STYLESHEETS

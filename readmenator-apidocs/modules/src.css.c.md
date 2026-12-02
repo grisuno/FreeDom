@@ -55,13 +55,14 @@ flowchart LR
     n_src_css_c__number(["number"])
     n_src_css_box_c__interp_len["css_box.interp_len"]
     n_src_css_c__layer(["layer"])
+    n_src_css_c__item(["item"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_css_c__axis(["axis"])
     n_src_css_c__CSS_ATTR_SEP(["CSS_ATTR_SEP"])
     n_include_css_select_h__csel_unescape["css_select.csel_unescape"]
     n_include_css_h__css_style_translate["css.css_style.translate"]
     n_include_css_select_h__csel_span_eq["css_select.csel_span_eq"]
-    n_include_page_view_h__pv_box_def_scale["page_view.pv_box_def.scale"]
     n_src_css_c__shorthand(["shorthand"])
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
     n_src_css_c__blur --> n_src_css_c__csel_substr
@@ -74,16 +75,17 @@ flowchart LR
     n_src_css_c__AUTO_RESET_NONE -.-> n_include_css_box_h__cb_emit_len
     n_src_css_c__number -.-> n_src_css_box_c__interp_len
     n_src_css_c__layer -.-> n_include_css_select_h__csel_ci_eq
+    n_src_css_c__item -.-> n_src_wamr_glue_c__memcpy
     n_src_css_c__blur -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_c__blur -.-> n_src_css_box_c__interp_len
     n_src_css_c__blur -.-> n_src_css_color_c__strncmp
     n_src_css_c__axis -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_c__CSS_ATTR_SEP -.-> n_include_css_select_h__csel_unescape
+    n_src_css_c__CSS_ATTR_SEP -.-> n_src_wamr_glue_c__memcpy
     n_src_css_c__declaration -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_c__function -.-> n_include_css_h__css_style_translate
     n_src_css_c__function -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_c__function -.-> n_include_css_select_h__csel_span_eq
-    n_src_css_c__function -.-> n_include_page_view_h__pv_box_def_scale
     n_src_css_c__shorthand -.-> n_gui_browser_ui_c__strcmp
 ```
 
@@ -386,6 +388,8 @@ A competing `--name` declaration: cascade key, then its text.
 
 **Returns:** `* timing list takes its first`
 
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
 ---
 
 <a id="order"></a>
@@ -683,9 +687,9 @@ A competing `--name` declaration: cascade key, then its text.
 
 **Returns:** `* transform`
 
-*Calls:* [`css_style.translate`](include.css.h.md#css_style-translate), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`pv_box_def.scale`](include.page_view.h.md#pv_box_def-scale), [`expand_transform_list`](#expand_transform_list), [`matrix`](#matrix), [`parse_angle_deg`](#parse_angle_deg), [`translate3d`](#translate3d)
+*Calls:* [`css_style.translate`](include.css.h.md#css_style-translate), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`expand_transform_list`](#expand_transform_list), [`matrix`](#matrix), [`parse_angle_deg`](#parse_angle_deg), [`translate3d`](#translate3d)
 
-*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames)
+*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows)
 
 ---
 
@@ -915,7 +919,7 @@ A non-empty needle only; an empty one never matches.
 
 **Returns:** `return known &&`
 
-> **Inherited:** Documentation from [`csel_substr`](#csel_substr) (include/css_select.h:295).
+> **Inherited:** Documentation from [`csel_substr`](#csel_substr) (include/css_select.h:298).
 
 *Called by:* [`blur`](#blur), [`declaration`](#declaration)
 
@@ -1679,7 +1683,7 @@ Stored as "\x01attr:" + lowercased name + optional "\x1f" + fallback (unescaped)
 #define CSS_ATTR_SEP
 ```
 
-*Calls:* [`csel_unescape`](include.css_select.h.md#csel_unescape)
+*Calls:* [`csel_unescape`](include.css_select.h.md#csel_unescape), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

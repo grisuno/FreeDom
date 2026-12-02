@@ -20,12 +20,15 @@ flowchart LR
     n_src_perf_trace_c__pt_median_us(["pt_median_us"])
     n_src_perf_trace_c__pt_min_us(["pt_min_us"])
     n_src_perf_trace_c__pt_stage_name(["pt_stage_name"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_perf_trace_c__pt_format --> n_src_perf_trace_c__pt_count
     n_src_perf_trace_c__pt_format --> n_src_perf_trace_c__pt_last_us
     n_src_perf_trace_c__pt_format --> n_src_perf_trace_c__pt_max_us
     n_src_perf_trace_c__pt_format --> n_src_perf_trace_c__pt_median_us
     n_src_perf_trace_c__pt_format --> n_src_perf_trace_c__pt_min_us
     n_src_perf_trace_c__pt_format --> n_src_perf_trace_c__pt_stage_name
+    n_src_perf_trace_c__pt_median_us -.-> n_src_wamr_glue_c__memcpy
+    n_src_perf_trace_c__pt_format -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -232,6 +235,8 @@ uint64_t pt_median_us(const pt_trace *t, pt_stage stage)
 
 **Returns:** `uint64_t`
 
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
 *Called by:* [`pt_format`](#pt_format)
 
 ---
@@ -290,7 +295,7 @@ Returns bytes written (excluding the NUL). buf==NULL or cap==0 returns 0 without
 
 > **Inherited:** Documentation from [`pt_format`](#pt_format) (include/perf_trace.h:76).
 
-*Calls:* [`pt_count`](#pt_count), [`pt_last_us`](#pt_last_us), [`pt_max_us`](#pt_max_us), [`pt_median_us`](#pt_median_us), [`pt_min_us`](#pt_min_us), [`pt_stage_name`](#pt_stage_name)
+*Calls:* [`pt_count`](#pt_count), [`pt_last_us`](#pt_last_us), [`pt_max_us`](#pt_max_us), [`pt_median_us`](#pt_median_us), [`pt_min_us`](#pt_min_us), [`pt_stage_name`](#pt_stage_name), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

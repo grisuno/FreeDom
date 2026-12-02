@@ -126,6 +126,17 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `BB_MAX_PIXELS` (macro, line 12) `#define BB_MAX_PIXELS`
 - Imported by: `fuzz/fuzz_box_blur.c`, `gui/browser_ui.c`, `src/box_blur.c`, `tests/test_box_blur.c`
 
+## include/box_hit.h
+- Doc: h: box_hit -- which element a point targets when no text fragment is under it (spec/box_hit.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `bh_rect` (struct, line 17)
+  - `h` (type_alias, line 16) `typedef struct bh_rect { double x, y, w, h;`
+  - `FREEDOM_BOX_HIT_H` (macro, line 2) `#define FREEDOM_BOX_HIT_H`
+- Depends on: `include/dom.h`
+- Imported by: `fuzz/fuzz_box_hit.c`, `gui/browser_ui.c`, `src/box_hit.c`, `tests/test_box_hit.c`
+
 ## include/box_style.h
 - Doc: bx_edges: anything longer fails closed instead of truncating into a wrong match. #define...
 - Layer: utility
@@ -255,6 +266,66 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Depends on: `include/http_cache.h`, `include/secure_fetch.h`
 - Imported by: `gui/browser_ui.c`, `src/cached_fetch.c`, `tests/test_cached_fetch.c`
 
+## include/canvas2d.h
+- Doc: c2d_save: Setting width/height: cleared to transparent and the context state reset (also for the...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `c2d_status` (enum, line 38)
+  - `c2d_cap` (enum, line 46)
+  - `c2d_join` (enum, line 47)
+  - `c2d_canvas` (type_alias, line 35) `typedef struct c2d_canvas c2d_canvas;`
+  - `c2d_free` (function, line 51) `void c2d_free(c2d_canvas *c);`
+  - `c2d_width` (function, line 55) `uint32_t c2d_width(const c2d_canvas *c);`
+  - `c2d_height` (function, line 56) `uint32_t c2d_height(const c2d_canvas *c);`
+  - `c2d_save` (function, line 59) `void c2d_save(c2d_canvas *c);`
+  - `c2d_restore` (function, line 60) `void c2d_restore(c2d_canvas *c);`
+  - `c2d_set_transform` (function, line 61) `void c2d_set_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f);`
+  - `c2d_transform` (function, line 62) `void c2d_transform(c2d_canvas *c, double a, double b, double cc, double d, double e, double f);`
+  - `c2d_get_transform` (function, line 63) `void c2d_get_transform(const c2d_canvas *c, double m[6]);`
+  - `c2d_set_global_alpha` (function, line 64) `void c2d_set_global_alpha(c2d_canvas *c, double a);`
+  - `c2d_global_alpha` (function, line 65) `double c2d_global_alpha(const c2d_canvas *c);`
+  - `c2d_composite` (function, line 69) `const char *c2d_composite(const c2d_canvas *c);`
+  - `c2d_set_line_width` (function, line 70) `void c2d_set_line_width(c2d_canvas *c, double w);`
+  - `c2d_set_line_cap` (function, line 71) `void c2d_set_line_cap(c2d_canvas *c, c2d_cap cap);`
+  - `c2d_set_line_join` (function, line 72) `void c2d_set_line_join(c2d_canvas *c, c2d_join join);`
+  - `c2d_set_miter_limit` (function, line 73) `void c2d_set_miter_limit(c2d_canvas *c, double m);`
+  - `c2d_set_smoothing` (function, line 76) `void c2d_set_smoothing(c2d_canvas *c, int on);`
+  - `c2d_set_color` (function, line 79) `void c2d_set_color(c2d_canvas *c, int which, const double rgba[4]);`
+  - `c2d_set_none` (function, line 85) `void c2d_set_none(c2d_canvas *c, int which);`
+  - `c2d_begin_path` (function, line 88) `void c2d_begin_path(c2d_canvas *c);`
+  - `c2d_move_to` (function, line 89) `void c2d_move_to(c2d_canvas *c, double x, double y);`
+  - `c2d_line_to` (function, line 90) `void c2d_line_to(c2d_canvas *c, double x, double y);`
+  - `c2d_close_path` (function, line 91) `void c2d_close_path(c2d_canvas *c);`
+  - `c2d_quad_to` (function, line 92) `void c2d_quad_to(c2d_canvas *c, double cx, double cy, double x, double y);`
+  - `c2d_bezier_to` (function, line 93) `void c2d_bezier_to(c2d_canvas *c, double c1x, double c1y, double c2x, double c2y, double x, double y);`
+  - `c2d_rect` (function, line 99) `void c2d_rect(c2d_canvas *c, double x, double y, double w, double h);`
+  - `c2d_fill` (function, line 100) `void c2d_fill(c2d_canvas *c, int evenodd);`
+  - `c2d_stroke` (function, line 101) `void c2d_stroke(c2d_canvas *c);`
+  - `c2d_clip` (function, line 102) `void c2d_clip(c2d_canvas *c, int evenodd);`
+  - `c2d_is_point_in_path` (function, line 103) `int c2d_is_point_in_path(c2d_canvas *c, double x, double y, int evenodd);`
+  - `c2d_path_stash` (function, line 107) `void c2d_path_stash(c2d_canvas *c);`
+  - `c2d_path_unstash` (function, line 108) `void c2d_path_unstash(c2d_canvas *c);`
+  - `c2d_fill_rect` (function, line 111) `void c2d_fill_rect(c2d_canvas *c, double x, double y, double w, double h);`
+  - `c2d_stroke_rect` (function, line 112) `void c2d_stroke_rect(c2d_canvas *c, double x, double y, double w, double h);`
+  - `c2d_clear_rect` (function, line 113) `void c2d_clear_rect(c2d_canvas *c, double x, double y, double w, double h);`
+  - `c2d_pixels` (function, line 135) `const uint8_t *c2d_pixels(c2d_canvas *c, uint32_t *w, uint32_t *h, uint32_t *stride);`
+  - `c2d_take_dirty` (function, line 137) `int c2d_take_dirty(c2d_canvas *c);`
+  - `c2d_parse_color` (function, line 141) `int c2d_parse_color(const char *s, double rgba[4]);`
+  - `written` (function, line 143) `* written (cap >= 32 always suffices) or 0 when it does not fit. */ size_t c2d_serialize_color(const double rgba[4]...`
+  - `FREEDOM_CANVAS2D_H` (macro, line 2) `#define FREEDOM_CANVAS2D_H`
+  - `C2D_MAX_PIXELS` (macro, line 22) `#define C2D_MAX_PIXELS`
+  - `C2D_MAX_SIDE` (macro, line 23) `#define C2D_MAX_SIDE`
+  - `C2D_MAX_STATE` (macro, line 24) `#define C2D_MAX_STATE`
+  - `C2D_MAX_DASH` (macro, line 25) `#define C2D_MAX_DASH`
+  - `C2D_MAX_STOPS` (macro, line 26) `#define C2D_MAX_STOPS`
+  - `C2D_MAX_SCALE` (macro, line 28) `#define C2D_MAX_SCALE`
+  - `C2D_MAX_DASH_SEGMENTS` (macro, line 30) `#define C2D_MAX_DASH_SEGMENTS`
+  - `C2D_MAX_CLIPS` (macro, line 33) `#define C2D_MAX_CLIPS`
+  - `C2D_MAX_CLIP_DATA` (macro, line 34) `#define C2D_MAX_CLIP_DATA`
+- Depends on: `include/freedom_config.h`
+- Imported by: `fuzz/fuzz_canvas2d.c`, `src/canvas2d.c`, `src/js_canvas.c`, `tests/test_canvas2d.c`
+
 ## include/chrome_layout.h
 - Doc: chl_tab_rect: Computes the layout. tab_count >= 1 and 0 <= active < tab_count, else CHL_EINVAL *...
 - Layer: presentation
@@ -323,162 +394,6 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `cx_span_visible` (function, line 95) `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);`
   - `FREEDOM_COMPOSITOR_H` (macro, line 2) `#define FREEDOM_COMPOSITOR_H`
 - Imported by: `gui/browser_ui.c`, `src/box_tree.c`, `src/compositor.c`, `tests/test_compositor.c`
-
-## include/css.h
-- Doc: css_style: A resolved presentation.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `css_style` (struct, line 614)
-  - `css_sel` (struct, line 1045)
-  - `css_media` (struct, line 1047)
-  - `css_drop` (struct, line 1119)
-  - `css_drop_log` (struct, line 1131)
-  - `css_attr` (struct, line 1160)
-  - `css_element` (struct, line 1170)
-  - `cvr_table` (struct, line 1242)
-  - `css_status` (enum, line 30)
-  - `css_align` (enum, line 36)
-  - `css_display` (enum, line 44)
-  - `css_justify` (enum, line 85)
-  - `css_font_family` (enum, line 134)
-  - `css_text_transform` (enum, line 140)
-  - `css_valign` (enum, line 145)
-  - `css_white_space` (enum, line 151)
-  - `css_list_style` (enum, line 157)
-  - `css_position` (enum, line 169)
-  - `css_box_sizing` (enum, line 176)
-  - `css_border_style` (enum, line 183)
-  - `css_flex_direction` (enum, line 190)
-  - `css_flex_wrap` (enum, line 196)
-  - `css_align_kw` (enum, line 202)
-  - `css_grid_flow` (enum, line 209)
-  - `css_float` (enum, line 215)
-  - `css_clear` (enum, line 221)
-  - `css_visibility` (enum, line 229)
-  - `css_overflow` (enum, line 238)
-  - `css_cursor` (enum, line 248)
-  - `css_text_overflow` (enum, line 261)
-  - `css_word_break` (enum, line 275)
-  - `css_text_decoration_style` (enum, line 282)
-  - `css_direction` (enum, line 289)
-  - `css_border_collapse` (enum, line 295)
-  - `css_empty_cells` (enum, line 301)
-  - `css_caption_side` (enum, line 307)
-  - `css_table_layout` (enum, line 313)
-  - `css_font_variant` (enum, line 319)
-  - `css_hyphens` (enum, line 325)
-  - `css_user_select` (enum, line 331)
-  - `css_appearance` (enum, line 337)
-  - `css_pointer_events` (enum, line 343)
-  - `css_bg_repeat` (enum, line 348)
-  - `css_bg_size` (enum, line 353)
-  - `css_bg_clip` (enum, line 357)
-  - `css_bg_origin` (enum, line 362)
-  - `css_bg_attachment` (enum, line 366)
-  - `css_isolation` (enum, line 370)
-  - `css_content_visibility` (enum, line 379)
-  - `css_image_rendering` (enum, line 383)
-  - `css_color_scheme` (enum, line 387)
-  - `css_print_color_adjust` (enum, line 391)
-  - `css_forced_color_adjust` (enum, line 395)
-  - `css_mix_blend` (enum, line 400)
-  - `css_object_fit` (enum, line 408)
-  - `css_list_pos` (enum, line 420)
-  - `css_font_kerning` (enum, line 424)
-  - `css_text_rendering` (enum, line 428)
-  - `css_font_stretch` (enum, line 433)
-  - `css_resize` (enum, line 439)
-  - `css_scroll_behavior` (enum, line 443)
-  - `css_touch_action` (enum, line 447)
-  - `css_overscroll` (enum, line 451)
-  - `css_column_fill` (enum, line 456)
-  - `css_column_span` (enum, line 461)
-  - `css_backface` (enum, line 465)
-  - `css_pct_slot` (enum, line 542)
-  - `css_drop_cause` (enum, line 1106)
-  - `color` (type_alias, line 614) `typedef struct css_style { int color;`
-  - `css_sheet` (type_alias, line 1039) `typedef struct css_sheet css_sheet;`
-  - `prefers_dark` (type_alias, line 1046) `typedef struct css_media { int prefers_dark;`
-  - `prop` (type_alias, line 1119) `typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];`
-  - `verbatim` (function, line 100) `* the quoted row strings verbatim (flex_layout parses them);`
-  - `POINTER` (function, line 243) `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);`
-  - `container` (function, line 686) `* container (Display 3 section 2);`
-  - `family` (function, line 739) `* LOCAL family (spec/text_shape.md section 7);`
-  - `translate` (function, line 913) `* translate()/translateX()/translateY();`
-  - `scaleY` (function, line 914) `* scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);`
-  - `declared` (function, line 918) `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
-  - `element` (function, line 923) `* so two different rules matching the same element (e.g. one setting * translate, a more specific one setting...`
-  - `slots` (function, line 930) `* parse time into ALL seven slots (singular matrices fail closed);`
-  - `css_sheet_uses_counters` (function, line 1075) `int css_sheet_uses_counters(const css_sheet *sheet);`
-  - `css_sheet_uses_containers` (function, line 1079) `int css_sheet_uses_containers(const css_sheet *sheet);`
-  - `palette` (function, line 1096) `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
-  - `css_free` (function, line 1146) `void css_free(css_sheet *s);`
-  - `order` (function, line 1149) `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
-  - `inherited_px` (function, line 1266) `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
-  - `css_ua_heading_em` (function, line 1278) `double css_ua_heading_em(int level);`
-  - `name` (function, line 1283) `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
-  - `css_font_face_count` (function, line 1293) `size_t css_font_face_count(const css_sheet *sheet);`
-  - `css_font_face_at` (function, line 1294) `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
-  - `css_resolve_anim_keyframes` (function, line 1302) `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);`
-  - `FREEDOM_CSS_H` (macro, line 2) `#define FREEDOM_CSS_H`
-  - `CSS_DISP_INLINE_OUTER` (macro, line 82) `#define CSS_DISP_INLINE_OUTER`
-  - `CSS_DISP_INNER_MASK` (macro, line 83) `#define CSS_DISP_INNER_MASK`
-  - `CSS_GAP_MAX` (macro, line 96) `#define CSS_GAP_MAX`
-  - `CSS_GRID_COLS_MAX` (macro, line 97) `#define CSS_GRID_COLS_MAX`
-  - `CSS_GRID_TRACKS_MAX` (macro, line 98) `#define CSS_GRID_TRACKS_MAX`
-  - `CSS_GRID_AREAS_MAX` (macro, line 104) `#define CSS_GRID_AREAS_MAX`
-  - `CSS_GRAD_STOPS_MAX` (macro, line 105) `#define CSS_GRAD_STOPS_MAX`
-  - `CSS_LINE_MIN` (macro, line 106) `#define CSS_LINE_MIN`
-  - `CSS_LINE_MAX` (macro, line 107) `#define CSS_LINE_MAX`
-  - `CSS_LINE_ABS_BASE` (macro, line 112) `#define CSS_LINE_ABS_BASE`
-  - `CSS_LINE_ABS_MAX_PX` (macro, line 113) `#define CSS_LINE_ABS_MAX_PX`
-  - `CSS_SVG_PAINT_NONE` (macro, line 114) `#define CSS_SVG_PAINT_NONE`
-  - `CSS_FONT_LIST_MAX` (macro, line 115) `#define CSS_FONT_LIST_MAX`
-  - `CSS_URL_MAX` (macro, line 116) `#define CSS_URL_MAX`
-  - `CSS_DECO_UNDERLINE` (macro, line 128) `#define CSS_DECO_UNDERLINE`
-  - `CSS_DECO_LINE_THROUGH` (macro, line 129) `#define CSS_DECO_LINE_THROUGH`
-  - `CSS_DECO_OVERLINE` (macro, line 130) `#define CSS_DECO_OVERLINE`
-  - `CSS_CONTAIN_SIZE` (macro, line 374) `#define CSS_CONTAIN_SIZE`
-  - `CSS_CONTAIN_LAYOUT` (macro, line 375) `#define CSS_CONTAIN_LAYOUT`
-  - `CSS_CONTAIN_STYLE` (macro, line 376) `#define CSS_CONTAIN_STYLE`
-  - `CSS_CONTAIN_PAINT` (macro, line 377) `#define CSS_CONTAIN_PAINT`
-  - `CSS_OBJPOS_PACK` (macro, line 416) `#define CSS_OBJPOS_PACK(x_pm, y_pm)`
-  - `CSS_OBJPOS_X` (macro, line 417) `#define CSS_OBJPOS_X(p)`
-  - `CSS_OBJPOS_Y` (macro, line 418) `#define CSS_OBJPOS_Y(p)`
-  - `CSS_BORDER_W_MAX` (macro, line 472) `#define CSS_BORDER_W_MAX`
-  - `CSS_BORDER_SPACING_MAX` (macro, line 473) `#define CSS_BORDER_SPACING_MAX`
-  - `CSS_FLEX_FACTOR_MAX` (macro, line 474) `#define CSS_FLEX_FACTOR_MAX`
-  - `CSS_GRID_SPAN_MAX` (macro, line 475) `#define CSS_GRID_SPAN_MAX`
-  - `CSS_SPACING_MAX` (macro, line 479) `#define CSS_SPACING_MAX`
-  - `CSS_SHADOW_MAX` (macro, line 480) `#define CSS_SHADOW_MAX`
-  - `CSS_BSHADOW_LAYERS` (macro, line 481) `#define CSS_BSHADOW_LAYERS`
-  - `CSS_LEN_MAX` (macro, line 486) `#define CSS_LEN_MAX`
-  - `CSS_LEN_UNSET` (macro, line 487) `#define CSS_LEN_UNSET`
-  - `CSS_LEN_AUTO` (macro, line 488) `#define CSS_LEN_AUTO`
-  - `CSS_LEN_END` (macro, line 489) `#define CSS_LEN_END`
-  - `CSS_LEN_MIN_CONTENT` (macro, line 496) `#define CSS_LEN_MIN_CONTENT`
-  - `CSS_LEN_MAX_CONTENT` (macro, line 497) `#define CSS_LEN_MAX_CONTENT`
-  - `CSS_LEN_FIT_CONTENT` (macro, line 498) `#define CSS_LEN_FIT_CONTENT`
-  - `CSS_LEN_IS_INTRINSIC` (macro, line 501) `#define CSS_LEN_IS_INTRINSIC(v)`
-  - `CSS_PCT_MAX` (macro, line 524) `#define CSS_PCT_MAX`
-  - `CSS_EM_MILLI_MAX` (macro, line 530) `#define CSS_EM_MILLI_MAX`
-  - `CSS_FONT_SIZE_MAX` (macro, line 536) `#define CSS_FONT_SIZE_MAX`
-  - `CSS_COLUMN_COUNT_MAX` (macro, line 540) `#define CSS_COLUMN_COUNT_MAX`
-  - `CSS_MAX_COMPOUNDS` (macro, line 595) `#define CSS_MAX_COMPOUNDS`
-  - `CSS_MAX_ATTR_SEL` (macro, line 599) `#define CSS_MAX_ATTR_SEL`
-  - `CSS_MAX_PSEUDO_SEL` (macro, line 603) `#define CSS_MAX_PSEUDO_SEL`
-  - `CSS_NTH_MAX` (macro, line 607) `#define CSS_NTH_MAX`
-  - `CSS_MAX_KF_STOPS` (macro, line 953) `#define CSS_MAX_KF_STOPS`
-  - `CSS_MEDIA_DEFAULT_WIDTH` (macro, line 1059) `#define CSS_MEDIA_DEFAULT_WIDTH`
-  - `CSS_MEDIA_DEFAULT_HEIGHT` (macro, line 1064) `#define CSS_MEDIA_DEFAULT_HEIGHT`
-  - `CSS_DROP_PROP_MAX` (macro, line 1111) `#define CSS_DROP_PROP_MAX`
-  - `CSS_DROP_VAL_MAX` (macro, line 1112) `#define CSS_DROP_VAL_MAX`
-  - `CSS_PSEUDO_BEFORE` (macro, line 1252) `#define CSS_PSEUDO_BEFORE`
-  - `CSS_PSEUDO_AFTER` (macro, line 1253) `#define CSS_PSEUDO_AFTER`
-  - `CSS_PSEUDO_PLACEHOLDER` (macro, line 1254) `#define CSS_PSEUDO_PLACEHOLDER`
-- Depends on: `include/css_color.h`, `include/css_counter.h`, `include/css_mq.h`
-- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_text_case.c`, `gui/browser_ui.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/box_tree.c`, `src/compositor.c`, `src/css.c`, `src/css_box.c`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/js_native.c`, `src/page_view.c`, `src/render_doc.c`, `src/tab.c`, `src/text_case.c`, `src/text_shape.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
 
 
 Next: [KB_include_p2.md](KB_include_p2.md)

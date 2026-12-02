@@ -1,14 +1,14 @@
 # `include/tab.h`
 
-> Source: [include/tab.h:1](../../include/tab.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [include/tab.h:1](../../include/tab.h#L1) | language `h` | coverage 50.7% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`tab_hist_op`](#tab_hist_op), [`tab_ws_op`](#tab_ws_op), [`tab_page`](#tab_page), [`tab_eval_result`](#tab_eval_result), [`tab_image`](#tab_image), [`tab_anchor`](#tab_anchor)
+- **Structs:** [`tab_hist_op`](#tab_hist_op), [`tab_ws_op`](#tab_ws_op), [`tab_page`](#tab_page), [`tab_eval_result`](#tab_eval_result), [`tab_image`](#tab_image), [`mf_set`](#mf_set), [`tab_anchor`](#tab_anchor)
 - **Enums:** [`tab_status`](#tab_status), [`tab_ws_kind`](#tab_ws_kind), [`tab_ws_event_kind`](#tab_ws_event_kind)
 - **Type Aliases:** [`tab`](#tab), [`replace`](#replace), [`kind`](#kind), [`kind`](#kind)
-- **Functions:** [`tab_worker_dispatch`](#tab_worker_dispatch), [`tab_open`](#tab_open), [`tab_parse_worker_args`](#tab_parse_worker_args), [`tab_prewarm`](#tab_prewarm), [`tab_prewarmed`](#tab_prewarmed), [`tab_prewarmed_pid`](#tab_prewarmed_pid), [`tab_shutdown_spare`](#tab_shutdown_spare), [`out_status`](#out_status), [`tab_set_fetcher`](#tab_set_fetcher), [`tab_inflight_request_headers`](#tab_inflight_request_headers), [`tab_report_response_headers`](#tab_report_response_headers), [`bytes`](#bytes), [`tab_set_css_sink`](#tab_set_css_sink), [`free_ctx`](#free_ctx), [`tab_set_net_allowed`](#tab_set_net_allowed), [`none`](#none), [`tab_page_keep_view`](#tab_page_keep_view), [`tab_set_op_net_budget_ms`](#tab_set_op_net_budget_ms), [`tab_async_fd`](#tab_async_fd), [`tab_async_busy`](#tab_async_busy), [`jar`](#jar), [`tab_set_cookies`](#tab_set_cookies), [`origin`](#origin), [`tab_set_storage`](#tab_set_storage), [`exclusively`](#exclusively), [`tab_set_viewport_w`](#tab_set_viewport_w), [`load`](#load), [`tab_set_identity`](#tab_set_identity), [`tab_last_subreq_stats`](#tab_last_subreq_stats), [`tab_subreq_permitted`](#tab_subreq_permitted), [`view`](#view), [`string`](#string), [`granted`](#granted), [`returned`](#returned), [`popstate`](#popstate), [`preorder`](#preorder), [`one`](#one), [`tab_anchor_free`](#tab_anchor_free), [`decode`](#decode), [`tab_alive`](#tab_alive), [`tab_child_pid`](#tab_child_pid), [`tab_close`](#tab_close), [`tab_page_free`](#tab_page_free), [`tab_eval_result_free`](#tab_eval_result_free), [`tab_image_free`](#tab_image_free)
-- **Macros:** [`TAB_MAX_INPUT`](#tab_max_input), [`TAB_ANCHOR_REPLACE`](#tab_anchor_replace)
+- **Functions:** [`tab_worker_dispatch`](#tab_worker_dispatch), [`tab_open`](#tab_open), [`tab_parse_worker_args`](#tab_parse_worker_args), [`tab_prewarm`](#tab_prewarm), [`tab_prewarmed`](#tab_prewarmed), [`tab_prewarmed_pid`](#tab_prewarmed_pid), [`tab_shutdown_spare`](#tab_shutdown_spare), [`out_status`](#out_status), [`tab_set_media_decoder`](#tab_set_media_decoder), [`tab_set_fetcher`](#tab_set_fetcher), [`tab_inflight_request_headers`](#tab_inflight_request_headers), [`tab_report_response_headers`](#tab_report_response_headers), [`bytes`](#bytes), [`tab_set_css_sink`](#tab_set_css_sink), [`free_ctx`](#free_ctx), [`tab_set_net_allowed`](#tab_set_net_allowed), [`none`](#none), [`tab_page_keep_view`](#tab_page_keep_view), [`tab_set_op_net_budget_ms`](#tab_set_op_net_budget_ms), [`tab_async_fd`](#tab_async_fd), [`tab_async_busy`](#tab_async_busy), [`tab_async_done`](#tab_async_done), [`jar`](#jar), [`tab_set_cookies`](#tab_set_cookies), [`origin`](#origin), [`tab_set_storage`](#tab_set_storage), [`exclusively`](#exclusively), [`tab_set_viewport_w`](#tab_set_viewport_w), [`load`](#load), [`tab_set_has_opener`](#tab_set_has_opener), [`tab_set_identity`](#tab_set_identity), [`tab_last_subreq_stats`](#tab_last_subreq_stats), [`tab_subreq_permitted`](#tab_subreq_permitted), [`view`](#view), [`string`](#string), [`granted`](#granted), [`returned`](#returned), [`popstate`](#popstate), [`preorder`](#preorder), [`one`](#one), [`tab_anchor_free`](#tab_anchor_free), [`decode`](#decode), [`tab_alive`](#tab_alive), [`tab_child_pid`](#tab_child_pid), [`tab_close`](#tab_close), [`tab_page_free`](#tab_page_free), [`tab_eval_result_free`](#tab_eval_result_free), [`tab_image_free`](#tab_image_free)
+- **Macros:** [`TAB_MAX_OPENS`](#tab_max_opens), [`TAB_MAX_INPUT`](#tab_max_input), [`TAB_ANCHOR_REPLACE`](#tab_anchor_replace)
 
 ## Type Diagram
 
@@ -39,6 +39,8 @@ classDiagram
     <<struct>> tab_image
     class tab_image_width
     <<type_alias>> tab_image_width
+    class mf_set
+    <<struct>> mf_set
     class kind
     <<type_alias>> kind
     class tab_anchor
@@ -67,7 +69,7 @@ Owned by the tab_page.
 
 ### `tab_ws_op`
 
-`struct` | [include/tab.h:73](../../include/tab.h#L73)
+`struct` | [include/tab.h:80](../../include/tab.h#L80)
 
 ```c
 typedef struct tab_ws_op
@@ -79,7 +81,7 @@ typedef struct tab_ws_op
 
 ### `tab_page`
 
-`struct` | [include/tab.h:80](../../include/tab.h#L80)
+`struct` | [include/tab.h:89](../../include/tab.h#L89)
 
 ```c
 typedef struct tab_page
@@ -91,7 +93,7 @@ typedef struct tab_page
 
 ### `tab_eval_result`
 
-`struct` | [include/tab.h:150](../../include/tab.h#L150)
+`struct` | [include/tab.h:166](../../include/tab.h#L166)
 
 ```c
 typedef struct tab_eval_result
@@ -105,7 +107,7 @@ Result of evaluating script: the value, or a JS error message.
 
 ### `tab_image`
 
-`struct` | [include/tab.h:163](../../include/tab.h#L163)
+`struct` | [include/tab.h:179](../../include/tab.h#L179)
 
 ```c
 typedef struct tab_image
@@ -123,7 +125,7 @@ Pixels of a decoded image, produced inside the confined worker. data is owned an
 
 #### `tab_image.width`
 
-`type_alias` | [include/tab.h:163](../../include/tab.h#L163)
+`type_alias` | [include/tab.h:179](../../include/tab.h#L179)
 
 ```c
 typedef struct tab_image { uint32_t width;
@@ -133,11 +135,27 @@ Pixels of a decoded image, produced inside the confined worker. data is owned an
 
 ---
 
+<a id="mf_set"></a>
+
+### `mf_set`
+
+`struct` | [include/tab.h:241](../../include/tab.h#L241)
+
+```c
+struct mf_set;
+```
+
+Video frames for drawImage(video) on a trusted page (spec/media_frames.md): decodes the media bytes the worker sends into bounded frames, in the trusted parent (mf_decode_media runs the isolated decoder process).
+
+NULL (the default) = the worker gets no frames.
+
+---
+
 <a id="tab_anchor"></a>
 
 ### `tab_anchor`
 
-`struct` | [include/tab.h:435](../../include/tab.h#L435)
+`struct` | [include/tab.h:471](../../include/tab.h#L471)
 
 ```c
 typedef struct tab_anchor
@@ -183,7 +201,7 @@ Kinds mirror jd_ws_kind. Owned by the tab_page.
 
 ### `tab_ws_event_kind`
 
-`enum` | [include/tab.h:68](../../include/tab.h#L68)
+`enum` | [include/tab.h:72](../../include/tab.h#L72)
 
 ```c
 typedef enum tab_ws_event_kind
@@ -227,7 +245,7 @@ Owned by the tab_page.
 
 ### `kind`
 
-`type_alias` | [include/tab.h:72](../../include/tab.h#L72)
+`type_alias` | [include/tab.h:79](../../include/tab.h#L79)
 
 ```c
 typedef struct tab_ws_op { int kind;
@@ -239,7 +257,7 @@ typedef struct tab_ws_op { int kind;
 
 ### `kind`
 
-`type_alias` | [include/tab.h:435](../../include/tab.h#L435)
+`type_alias` | [include/tab.h:471](../../include/tab.h#L471)
 
 ```c
 typedef struct tab_anchor { int kind;
@@ -257,7 +275,7 @@ A fragment of ANC_MAX_FRAGMENT bytes or more resolves to ANC_NONE without asking
 
 ### `tab_worker_dispatch`
 
-`function` | [include/tab.h:176](../../include/tab.h#L176)
+`function` | [include/tab.h:192](../../include/tab.h#L192)
 
 ```c
 * Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd> <wfd>" invocation it runs the confined worker loop on * those pipe fds and never retu
@@ -273,7 +291,7 @@ A fragment of ANC_MAX_FRAGMENT bytes or more resolves to ANC_NONE without asking
 
 ### `tab_open`
 
-`function` | [include/tab.h:180](../../include/tab.h#L180)
+`function` | [include/tab.h:196](../../include/tab.h#L196)
 
 ```c
 * and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc, char **argv);
@@ -293,7 +311,7 @@ A fragment of ANC_MAX_FRAGMENT bytes or more resolves to ANC_NONE without asking
 
 ### `tab_parse_worker_args`
 
-`function` | [include/tab.h:187](../../include/tab.h#L187)
+`function` | [include/tab.h:203](../../include/tab.h#L203)
 
 ```c
 int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);
@@ -320,7 +338,7 @@ No side effects; fail-closed (any malformation => 0).
 
 ### `tab_prewarm`
 
-`function` | [include/tab.h:196](../../include/tab.h#L196)
+`function` | [include/tab.h:212](../../include/tab.h#L212)
 
 ```c
 void tab_prewarm(void);
@@ -336,7 +354,7 @@ Idempotent; best-effort (a failed spawn just means tab_open spawns on demand). T
 
 ### `tab_prewarmed`
 
-`function` | [include/tab.h:199](../../include/tab.h#L199)
+`function` | [include/tab.h:215](../../include/tab.h#L215)
 
 ```c
 int tab_prewarmed(void);
@@ -352,7 +370,7 @@ int tab_prewarmed(void);
 
 ### `tab_prewarmed_pid`
 
-`function` | [include/tab.h:202](../../include/tab.h#L202)
+`function` | [include/tab.h:218](../../include/tab.h#L218)
 
 ```c
 int tab_prewarmed_pid(void);
@@ -368,7 +386,7 @@ Process id of that spare, 0 when there is none (diagnostics and tests).
 
 ### `tab_shutdown_spare`
 
-`function` | [include/tab.h:205](../../include/tab.h#L205)
+`function` | [include/tab.h:221](../../include/tab.h#L221)
 
 ```c
 void tab_shutdown_spare(void);
@@ -384,7 +402,7 @@ Safe to call when there is none.
 
 ### `out_status`
 
-`function` | [include/tab.h:213](../../include/tab.h#L213)
+`function` | [include/tab.h:229](../../include/tab.h#L229)
 
 ```c
 * On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab frees with free()), *out_ctype (malloc'd Content-Type, * may be NULL). Return non-zer
@@ -400,11 +418,30 @@ Safe to call when there is none.
 
 ---
 
+<a id="tab_set_media_decoder"></a>
+
+### `tab_set_media_decoder`
+
+`function` | [include/tab.h:243](../../include/tab.h#L243)
+
+```c
+void tab_set_media_decoder(tab *t, tab_media_fn fn);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+| `fn` | `tab_media_fn` |  |  |
+
+---
+
 <a id="tab_set_fetcher"></a>
 
 ### `tab_set_fetcher`
 
-`function` | [include/tab.h:224](../../include/tab.h#L224)
+`function` | [include/tab.h:247](../../include/tab.h#L247)
 
 ```c
 void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);
@@ -426,7 +463,7 @@ Installs the subresource fetcher used for XHR/fetch (NULL clears it: requests ar
 
 ### `tab_inflight_request_headers`
 
-`function` `const` | [include/tab.h:229](../../include/tab.h#L229)
+`function` `const` | [include/tab.h:252](../../include/tab.h#L252)
 
 ```c
 const char *tab_inflight_request_headers(void);
@@ -446,7 +483,7 @@ Valid only for the duration of that call, on the calling thread; NULL anywhere e
 
 ### `tab_report_response_headers`
 
-`function` | [include/tab.h:234](../../include/tab.h#L234)
+`function` | [include/tab.h:257](../../include/tab.h#L257)
 
 ```c
 void tab_report_response_headers(const char *lines);
@@ -470,7 +507,7 @@ Copied (bounded); the fetcher keeps ownership of `lines`. Outside a fetcher call
 
 ### `bytes`
 
-`function` | [include/tab.h:238](../../include/tab.h#L238)
+`function` | [include/tab.h:261](../../include/tab.h#L261)
 
 ```c
 * so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets). url is the RAW worker-requested URL * (possibly relative: resolve it against the page
@@ -490,7 +527,7 @@ Copied (bounded); the fetcher keeps ownership of `lines`. Outside a fetcher call
 
 ### `tab_set_css_sink`
 
-`function` | [include/tab.h:247](../../include/tab.h#L247)
+`function` | [include/tab.h:270](../../include/tab.h#L270)
 
 ```c
 void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);
@@ -510,7 +547,7 @@ void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);
 
 ### `free_ctx`
 
-`function` | [include/tab.h:254](../../include/tab.h#L254)
+`function` | [include/tab.h:277](../../include/tab.h#L277)
 
 ```c
 * free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may use ctx until then. ctx describes ONE page: a tab reused for another page * sets a
@@ -526,7 +563,7 @@ void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);
 
 ### `tab_set_net_allowed`
 
-`function` | [include/tab.h:262](../../include/tab.h#L262)
+`function` | [include/tab.h:285](../../include/tab.h#L285)
 
 ```c
 void tab_set_net_allowed(tab *t, int allowed);
@@ -549,7 +586,7 @@ Set it true ONLY when the page's host is in BOTH allow.conf AND js.conf (the sov
 
 ### `none`
 
-`function` | [include/tab.h:266](../../include/tab.h#L266)
+`function` | [include/tab.h:289](../../include/tab.h#L289)
 
 ```c
 * worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then keep its current view. Safe against lost results: the parent only * asks for a lazy
@@ -569,7 +606,7 @@ Set it true ONLY when the page's host is in BOTH allow.conf AND js.conf (the sov
 
 ### `tab_page_keep_view`
 
-`function` | [include/tab.h:273](../../include/tab.h#L273)
+`function` | [include/tab.h:296](../../include/tab.h#L296)
 
 ```c
 void tab_page_keep_view(tab_page *prev, tab_page *next);
@@ -592,7 +629,7 @@ No-op otherwise or on NULL.
 
 ### `tab_set_op_net_budget_ms`
 
-`function` | [include/tab.h:277](../../include/tab.h#L277)
+`function` | [include/tab.h:300](../../include/tab.h#L300)
 
 ```c
 void tab_set_op_net_budget_ms(tab *t, int ms);
@@ -615,7 +652,7 @@ Tests lower it.
 
 ### `tab_async_fd`
 
-`function` | [include/tab.h:282](../../include/tab.h#L282)
+`function` | [include/tab.h:305](../../include/tab.h#L305)
 
 ```c
 * the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY other worker call first waits for the job and DISCARDS its (now stale) * result. Everyt
@@ -629,7 +666,7 @@ Tests lower it.
 
 ### `tab_async_busy`
 
-`function` | [include/tab.h:288](../../include/tab.h#L288)
+`function` | [include/tab.h:311](../../include/tab.h#L311)
 
 ```c
 int tab_async_busy(const tab *t);
@@ -645,11 +682,33 @@ int tab_async_busy(const tab *t);
 
 ---
 
+<a id="tab_async_done"></a>
+
+### `tab_async_done`
+
+`function` | [include/tab.h:312](../../include/tab.h#L312)
+
+```c
+int tab_async_done(const tab *t);
+```
+
+running, or finished and not yet claimed
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="jar"></a>
 
 ### `jar`
 
-`function` | [include/tab.h:295](../../include/tab.h#L295)
+`function` | [include/tab.h:319](../../include/tab.h#L319)
 
 ```c
 * the trusted parent read from its ephemeral network jar (sf_cookie_header_for). Only * meaningful for a trusted host (allow.conf AND js.conf);
@@ -663,7 +722,7 @@ int tab_async_busy(const tab *t);
 
 ### `tab_set_cookies`
 
-`function` | [include/tab.h:299](../../include/tab.h#L299)
+`function` | [include/tab.h:323](../../include/tab.h#L323)
 
 ```c
 void tab_set_cookies(tab *t, const char *cookies);
@@ -686,7 +745,7 @@ Only meaningful for a trusted host (allow.conf AND js.conf); pass NULL/"" otherw
 
 ### `origin`
 
-`function` | [include/tab.h:302](../../include/tab.h#L302)
+`function` | [include/tab.h:326](../../include/tab.h#L326)
 
 ```c
 * page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);
@@ -706,7 +765,7 @@ Only meaningful for a trusted host (allow.conf AND js.conf); pass NULL/"" otherw
 
 ### `tab_set_storage`
 
-`function` | [include/tab.h:304](../../include/tab.h#L304)
+`function` | [include/tab.h:328](../../include/tab.h#L328)
 
 ```c
 void tab_set_storage(tab *t, const char *blob, size_t len);
@@ -730,7 +789,7 @@ Used only when the load is trusted (net granted); NULL/0 clears it. See spec/web
 
 ### `exclusively`
 
-`function` | [include/tab.h:310](../../include/tab.h#L310)
+`function` | [include/tab.h:334](../../include/tab.h#L334)
 
 ```c
 * exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab *t, int allowed);
@@ -744,7 +803,7 @@ Used only when the load is trusted (net granted); NULL/0 clears it. See spec/web
 
 ### `tab_set_viewport_w`
 
-`function` | [include/tab.h:318](../../include/tab.h#L318)
+`function` | [include/tab.h:342](../../include/tab.h#L342)
 
 ```c
 void tab_set_viewport_w(tab *t, int px);
@@ -767,7 +826,7 @@ Only the @media width query sees it; viewport UNITS (vw/vh) still resolve agains
 
 ### `load`
 
-`function` | [include/tab.h:322](../../include/tab.h#L322)
+`function` | [include/tab.h:346](../../include/tab.h#L346)
 
 ```c
 * trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);
@@ -783,11 +842,34 @@ Only the @media width query sees it; viewport UNITS (vw/vh) still resolve agains
 
 ---
 
+<a id="tab_set_has_opener"></a>
+
+### `tab_set_has_opener`
+
+`function` | [include/tab.h:351](../../include/tab.h#L351)
+
+```c
+void tab_set_has_opener(tab *t, int on);
+```
+
+on != 0: the NEXT loads of this worker are a script-opened window with a live opener, so a trusted page gets window.opener (spec/popup_link.md).
+
+Survives navigations until turned off.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+| `on` | `int` |  |  |
+
+---
+
 <a id="tab_set_identity"></a>
 
 ### `tab_set_identity`
 
-`function` | [include/tab.h:328](../../include/tab.h#L328)
+`function` | [include/tab.h:356](../../include/tab.h#L356)
 
 ```c
 void tab_set_identity(tab *t, const char *serialized);
@@ -810,7 +892,7 @@ The user's identity override (idn_serialize text, spec/identity.md) for the NEXT
 
 ### `tab_last_subreq_stats`
 
-`function` | [include/tab.h:334](../../include/tab.h#L334)
+`function` | [include/tab.h:362](../../include/tab.h#L362)
 
 ```c
 void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);
@@ -834,7 +916,7 @@ A diagnostic (FREEDOM_PERF): it separates "the page's JS is slow" from "the page
 
 ### `tab_subreq_permitted`
 
-`function` | [include/tab.h:339](../../include/tab.h#L339)
+`function` | [include/tab.h:367](../../include/tab.h#L367)
 
 ```c
 int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);
@@ -858,7 +940,7 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 ### `view`
 
-`function` | [include/tab.h:347](../../include/tab.h#L347)
+`function` | [include/tab.h:375](../../include/tab.h#L375)
 
 ```c
 * <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted page-script execution will hook in (live-DOM milestone). * tab_load is tab_load_ex with run
@@ -881,19 +963,22 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 ### `string`
 
-`function` | [include/tab.h:367](../../include/tab.h#L367)
+`function` | [include/tab.h:410](../../include/tab.h#L410)
 
 ```c
-* event_type is a JS event type string (e.g. "keydown", "input", "change"). * key is the keyboard key value (may be NULL). * key_code is the numeric keyCode/key value. * value is the element's current
+* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave", "wheel"). * client_x and client_y are viewport-relative coordinates. * button is the mo
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `keydown` | `e.g. " "` |  |  |
-| `input` |  |  |  |
-| `change` |  |  |  |
+| `mouseover` | `e.g. " "` |  |  |
+| `mouseout` |  |  |  |
+| `mousemove` |  |  |  |
+| `mouseenter` |  |  |  |
+| `mouseleave` |  |  |  |
+| `wheel` |  |  |  |
 
 **Returns:** `* event_type is a JS event`
 
@@ -903,7 +988,7 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 ### `granted`
 
-`function` | [include/tab.h:416](../../include/tab.h#L416)
+`function` | [include/tab.h:452](../../include/tab.h#L452)
 
 ```c
 * granted (allow.conf AND js.conf);
@@ -923,7 +1008,7 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 ### `returned`
 
-`function` | [include/tab.h:417](../../include/tab.h#L417)
+`function` | [include/tab.h:453](../../include/tab.h#L453)
 
 ```c
 * returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */ tab_status tab_set_geometry(tab *t, const jg_table *g);
@@ -943,7 +1028,7 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 ### `popstate`
 
-`function` | [include/tab.h:423](../../include/tab.h#L423)
+`function` | [include/tab.h:459](../../include/tab.h#L459)
 
 ```c
 * popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index, tab_page *out);
@@ -963,7 +1048,7 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 ### `preorder`
 
-`function` | [include/tab.h:428](../../include/tab.h#L428)
+`function` | [include/tab.h:464](../../include/tab.h#L464)
 
 ```c
 * preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the same ids the view carries. push_url (NULL or * "" for none) is the same-document UR
@@ -983,7 +1068,7 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 ### `one`
 
-`function` | [include/tab.h:445](../../include/tab.h#L445)
+`function` | [include/tab.h:481](../../include/tab.h#L481)
 
 ```c
 * history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document loads: spec/anchor.md 3b). */ #define TAB_ANCHOR_REPLACE 1u tab_status tab_anchor_query
@@ -1004,7 +1089,7 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 ### `tab_anchor_free`
 
-`function` | [include/tab.h:450](../../include/tab.h#L450)
+`function` | [include/tab.h:486](../../include/tab.h#L486)
 
 ```c
 void tab_anchor_free(tab_anchor *a);
@@ -1022,7 +1107,7 @@ void tab_anchor_free(tab_anchor *a);
 
 ### `decode`
 
-`function` | [include/tab.h:468](../../include/tab.h#L468)
+`function` | [include/tab.h:504](../../include/tab.h#L504)
 
 ```c
 * could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for transport/worker failures. */ tab_status tab_decode_image(tab *t, const uint8_t *bytes, s
@@ -1042,7 +1127,7 @@ void tab_anchor_free(tab_anchor *a);
 
 ### `tab_alive`
 
-`function` | [include/tab.h:481](../../include/tab.h#L481)
+`function` | [include/tab.h:517](../../include/tab.h#L517)
 
 ```c
 int tab_alive(const tab *t);
@@ -1064,7 +1149,7 @@ Nonzero while the worker process is believed alive.
 
 ### `tab_child_pid`
 
-`function` | [include/tab.h:484](../../include/tab.h#L484)
+`function` | [include/tab.h:520](../../include/tab.h#L520)
 
 ```c
 pid_t tab_child_pid(const tab *t);
@@ -1086,7 +1171,7 @@ The worker's process id (for monitoring), or -1.
 
 ### `tab_close`
 
-`function` | [include/tab.h:487](../../include/tab.h#L487)
+`function` | [include/tab.h:523](../../include/tab.h#L523)
 
 ```c
 void tab_close(tab *t);
@@ -1108,7 +1193,7 @@ Safe on NULL.
 
 ### `tab_page_free`
 
-`function` | [include/tab.h:490](../../include/tab.h#L490)
+`function` | [include/tab.h:526](../../include/tab.h#L526)
 
 ```c
 void tab_page_free(tab_page *p);
@@ -1130,7 +1215,7 @@ Safe on NULL / zeroed structs.
 
 ### `tab_eval_result_free`
 
-`function` | [include/tab.h:491](../../include/tab.h#L491)
+`function` | [include/tab.h:527](../../include/tab.h#L527)
 
 ```c
 void tab_eval_result_free(tab_eval_result *r);
@@ -1148,7 +1233,7 @@ void tab_eval_result_free(tab_eval_result *r);
 
 ### `tab_image_free`
 
-`function` | [include/tab.h:492](../../include/tab.h#L492)
+`function` | [include/tab.h:528](../../include/tab.h#L528)
 
 ```c
 void tab_image_free(tab_image *img);
@@ -1164,11 +1249,23 @@ void tab_image_free(tab_image *img);
 
 ## Macros
 
+<a id="tab_max_opens"></a>
+
+### `TAB_MAX_OPENS`
+
+`macro` | [include/tab.h:87](../../include/tab.h#L87)
+
+```c
+#define TAB_MAX_OPENS
+```
+
+---
+
 <a id="tab_max_input"></a>
 
 ### `TAB_MAX_INPUT`
 
-`macro` | [include/tab.h:172](../../include/tab.h#L172)
+`macro` | [include/tab.h:188](../../include/tab.h#L188)
 
 ```c
 #define TAB_MAX_INPUT
@@ -1180,7 +1277,7 @@ void tab_image_free(tab_image *img);
 
 ### `TAB_ANCHOR_REPLACE`
 
-`macro` | [include/tab.h:447](../../include/tab.h#L447)
+`macro` | [include/tab.h:483](../../include/tab.h#L483)
 
 ```c
 #define TAB_ANCHOR_REPLACE

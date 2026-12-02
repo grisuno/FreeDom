@@ -1,10 +1,10 @@
 # `include/freedom_config.h`
 
-> Source: [include/freedom_config.h:1](../../include/freedom_config.h#L1) | language `h` | coverage 85.2% | [API index](../index.md)
+> Source: [include/freedom_config.h:1](../../include/freedom_config.h#L1) | language `h` | coverage 87.8% | [API index](../index.md)
 
 ## Contents
 
-- **Macros:** [`FC_PNG_PAGE_W`](#fc_png_page_w), [`FC_MONO_DEFAULT_PX`](#fc_mono_default_px), [`FC_SMOOTH_SCROLL_MS`](#fc_smooth_scroll_ms), [`FC_SMOOTH_SCROLL_FRAME_MS`](#fc_smooth_scroll_frame_ms), [`FC_SMOOTH_SCROLL_ANCHOR_MS`](#fc_smooth_scroll_anchor_ms), [`FC_ANCHOR_HOLD_MS`](#fc_anchor_hold_ms), [`FC_JS_FRAGMENT_DEPTH`](#fc_js_fragment_depth), [`FC_TRUSTED_JS_BUDGET_MS`](#fc_trusted_js_budget_ms), [`FC_PNG_MARGIN`](#fc_png_margin), [`FC_FLEX_MEASURE_W`](#fc_flex_measure_w), [`FC_FLEX_MIN_MEASURE_W`](#fc_flex_min_measure_w), [`FC_FONT_CHAIN_MAX`](#fc_font_chain_max), [`FC_MAX_BOXES`](#fc_max_boxes), [`FC_FONT_FALLBACK_PX`](#fc_font_fallback_px), [`FC_UI_FONT_SIZE`](#fc_ui_font_size), [`FC_MAX_AUTHOR_CSS_BYTES`](#fc_max_author_css_bytes), [`FC_SHC_MAX_TEXT_BYTES`](#fc_shc_max_text_bytes), [`FC_SHC_MAX_QUERIES`](#fc_shc_max_queries), [`FC_MASK_CACHE_BYTES`](#fc_mask_cache_bytes), [`FC_MASK_CACHE_ENTRIES`](#fc_mask_cache_entries), [`FC_LAZY_IMAGE_MARGIN_PX`](#fc_lazy_image_margin_px), [`FC_TAB_OP_NET_BUDGET_MS`](#fc_tab_op_net_budget_ms), [`FC_NET_LOAD_SETTLE_MS`](#fc_net_load_settle_ms), [`FC_NET_POLL_MS`](#fc_net_poll_ms), [`FC_NET_TICK_SETTLE_MS`](#fc_net_tick_settle_ms), [`FC_TABLE_TRACK_MAX_PX`](#fc_table_track_max_px)
+- **Macros:** [`FC_PNG_PAGE_W`](#fc_png_page_w), [`FC_MONO_DEFAULT_PX`](#fc_mono_default_px), [`FC_SMOOTH_SCROLL_MS`](#fc_smooth_scroll_ms), [`FC_SMOOTH_SCROLL_FRAME_MS`](#fc_smooth_scroll_frame_ms), [`FC_SMOOTH_SCROLL_ANCHOR_MS`](#fc_smooth_scroll_anchor_ms), [`FC_ANCHOR_HOLD_MS`](#fc_anchor_hold_ms), [`FC_JS_FRAGMENT_DEPTH`](#fc_js_fragment_depth), [`FC_TRUSTED_JS_BUDGET_MS`](#fc_trusted_js_budget_ms), [`FC_TRUSTED_TASK_BUDGET_MS`](#fc_trusted_task_budget_ms), [`FC_PNG_MARGIN`](#fc_png_margin), [`FC_FLEX_MEASURE_W`](#fc_flex_measure_w), [`FC_FLEX_MIN_MEASURE_W`](#fc_flex_min_measure_w), [`FC_FONT_CHAIN_MAX`](#fc_font_chain_max), [`FC_MAX_BOXES`](#fc_max_boxes), [`FC_FONT_FALLBACK_PX`](#fc_font_fallback_px), [`FC_UI_FONT_SIZE`](#fc_ui_font_size), [`FC_MAX_AUTHOR_CSS_BYTES`](#fc_max_author_css_bytes), [`FC_SHC_MAX_TEXT_BYTES`](#fc_shc_max_text_bytes), [`FC_SHC_MAX_QUERIES`](#fc_shc_max_queries), [`FC_MASK_CACHE_BYTES`](#fc_mask_cache_bytes), [`FC_MASK_CACHE_ENTRIES`](#fc_mask_cache_entries), [`FC_LAZY_IMAGE_MARGIN_PX`](#fc_lazy_image_margin_px), [`FC_TAB_OP_NET_BUDGET_MS`](#fc_tab_op_net_budget_ms), [`FC_NET_LOAD_SETTLE_MS`](#fc_net_load_settle_ms), [`FC_NET_POLL_MS`](#fc_net_poll_ms), [`FC_NET_TICK_SETTLE_MS`](#fc_net_tick_settle_ms), [`FC_TABLE_TRACK_MAX_PX`](#fc_table_track_max_px), [`FC_WASM_MAX_MODULE_BYTES`](#fc_wasm_max_module_bytes), [`FC_WASM_MAX_PAGES`](#fc_wasm_max_pages), [`FC_WASM_STACK_BYTES`](#fc_wasm_stack_bytes), [`FC_WASM_INSN_PER_CALL`](#fc_wasm_insn_per_call), [`FC_WASM_MAX_IMPORTS`](#fc_wasm_max_imports), [`FC_WASM_HEAP_BYTES`](#fc_wasm_heap_bytes), [`FC_CANVAS_MAX_PIXELS`](#fc_canvas_max_pixels), [`FC_CANVAS_TOTAL_BYTES`](#fc_canvas_total_bytes), [`FC_CANVAS_MAX_LIVE`](#fc_canvas_max_live), [`FC_CANVAS_VIEW_BYTES`](#fc_canvas_view_bytes), [`FC_FRAME_IMG_MEMO_ENTRIES`](#fc_frame_img_memo_entries), [`FC_FRAME_IMG_MEMO_BYTES`](#fc_frame_img_memo_bytes), [`FC_JS_IMAGE_BYTES`](#fc_js_image_bytes)
 
 ## Macros
 
@@ -124,11 +124,27 @@ The user consented to this host; the per-task interrupt still applies. 60 s: the
 
 ---
 
+<a id="fc_trusted_task_budget_ms"></a>
+
+### `FC_TRUSTED_TASK_BUDGET_MS`
+
+`macro` | [include/freedom_config.h:57](../../include/freedom_config.h#L57)
+
+```c
+#define FC_TRUSTED_TASK_BUDGET_MS
+```
+
+Per-task budget (ms) AFTER the load for a trusted page: each timer round, handler or message delivery.
+
+Firefox's slow-script threshold (dom.max_script_run_time). A proof-of-work captcha (hCaptcha's hsw) runs seconds in one task and was interrupted at the untrusted 1 s. The tab's and the frames' ticks run off the window's thread, so a long task is slow, not a frozen window.
+
+---
+
 <a id="fc_png_margin"></a>
 
 ### `FC_PNG_MARGIN`
 
-`macro` | [include/freedom_config.h:55](../../include/freedom_config.h#L55)
+`macro` | [include/freedom_config.h:61](../../include/freedom_config.h#L61)
 
 ```c
 #define FC_PNG_MARGIN
@@ -144,7 +160,7 @@ A page's own <html> margin overrides it.
 
 ### `FC_FLEX_MEASURE_W`
 
-`macro` | [include/freedom_config.h:66](../../include/freedom_config.h#L66)
+`macro` | [include/freedom_config.h:72](../../include/freedom_config.h#L72)
 
 ```c
 #define FC_FLEX_MEASURE_W
@@ -160,7 +176,7 @@ A measurement device, not a layout value -- no rendered geometry is ever placed 
 
 ### `FC_FLEX_MIN_MEASURE_W`
 
-`macro` | [include/freedom_config.h:72](../../include/freedom_config.h#L72)
+`macro` | [include/freedom_config.h:78](../../include/freedom_config.h#L78)
 
 ```c
 #define FC_FLEX_MIN_MEASURE_W
@@ -176,7 +192,7 @@ Like FC_FLEX_MEASURE_W it is a measurement device, not a layout value.
 
 ### `FC_FONT_CHAIN_MAX`
 
-`macro` | [include/freedom_config.h:77](../../include/freedom_config.h#L77)
+`macro` | [include/freedom_config.h:83](../../include/freedom_config.h#L83)
 
 ```c
 #define FC_FONT_CHAIN_MAX
@@ -192,7 +208,7 @@ The chain depth is chosen by the attacker, so this is an anti-DoS bound: the wal
 
 ### `FC_MAX_BOXES`
 
-`macro` | [include/freedom_config.h:82](../../include/freedom_config.h#L82)
+`macro` | [include/freedom_config.h:88](../../include/freedom_config.h#L88)
 
 ```c
 #define FC_MAX_BOXES
@@ -208,7 +224,7 @@ Coupled to the out-of-flow resolver's indexed storage by _Static_assert in page_
 
 ### `FC_FONT_FALLBACK_PX`
 
-`macro` | [include/freedom_config.h:87](../../include/freedom_config.h#L87)
+`macro` | [include/freedom_config.h:93](../../include/freedom_config.h#L93)
 
 ```c
 #define FC_FONT_FALLBACK_PX
@@ -224,7 +240,7 @@ Single source for the former scattered 16.0 literals in painters and harnesses; 
 
 ### `FC_UI_FONT_SIZE`
 
-`macro` | [include/freedom_config.h:91](../../include/freedom_config.h#L91)
+`macro` | [include/freedom_config.h:97](../../include/freedom_config.h#L97)
 
 ```c
 #define FC_UI_FONT_SIZE
@@ -240,7 +256,7 @@ Formerly duplicated as UI_FONT_SIZE in gui/ui_render.c and gui/browser_ui_intern
 
 ### `FC_MAX_AUTHOR_CSS_BYTES`
 
-`macro` | [include/freedom_config.h:99](../../include/freedom_config.h#L99)
+`macro` | [include/freedom_config.h:105](../../include/freedom_config.h#L105)
 
 ```c
 #define FC_MAX_AUTHOR_CSS_BYTES
@@ -256,7 +272,7 @@ It is an anti-DoS bound on parser memory and time, and it must sit ABOVE what re
 
 ### `FC_SHC_MAX_TEXT_BYTES`
 
-`macro` | [include/freedom_config.h:105](../../include/freedom_config.h#L105)
+`macro` | [include/freedom_config.h:111](../../include/freedom_config.h#L111)
 
 ```c
 #define FC_SHC_MAX_TEXT_BYTES
@@ -272,7 +288,7 @@ The retained copy of the text is the cache key, so this bounds that copy; a long
 
 ### `FC_SHC_MAX_QUERIES`
 
-`macro` | [include/freedom_config.h:111](../../include/freedom_config.h#L111)
+`macro` | [include/freedom_config.h:117](../../include/freedom_config.h#L117)
 
 ```c
 #define FC_SHC_MAX_QUERIES
@@ -288,7 +304,7 @@ Each is a compact selector copy re-asked on every later derivation, so the bound
 
 ### `FC_MASK_CACHE_BYTES`
 
-`macro` | [include/freedom_config.h:116](../../include/freedom_config.h#L116)
+`macro` | [include/freedom_config.h:122](../../include/freedom_config.h#L122)
 
 ```c
 #define FC_MASK_CACHE_BYTES
@@ -304,7 +320,7 @@ A mask is a function of its geometry alone, so it stays valid across scrolls, fr
 
 ### `FC_MASK_CACHE_ENTRIES`
 
-`macro` | [include/freedom_config.h:117](../../include/freedom_config.h#L117)
+`macro` | [include/freedom_config.h:123](../../include/freedom_config.h#L123)
 
 ```c
 #define FC_MASK_CACHE_ENTRIES
@@ -316,7 +332,7 @@ A mask is a function of its geometry alone, so it stays valid across scrolls, fr
 
 ### `FC_LAZY_IMAGE_MARGIN_PX`
 
-`macro` | [include/freedom_config.h:120](../../include/freedom_config.h#L120)
+`macro` | [include/freedom_config.h:126](../../include/freedom_config.h#L126)
 
 ```c
 #define FC_LAZY_IMAGE_MARGIN_PX
@@ -330,7 +346,7 @@ Distance (px) beyond the viewport at which a loading="lazy" image starts loading
 
 ### `FC_TAB_OP_NET_BUDGET_MS`
 
-`macro` | [include/freedom_config.h:126](../../include/freedom_config.h#L126)
+`macro` | [include/freedom_config.h:132](../../include/freedom_config.h#L132)
 
 ```c
 #define FC_TAB_OP_NET_BUDGET_MS
@@ -346,7 +362,7 @@ The fetch is synchronous in the GUI thread, so this bounds how long a slow serve
 
 ### `FC_NET_LOAD_SETTLE_MS`
 
-`macro` | [include/freedom_config.h:133](../../include/freedom_config.h#L133)
+`macro` | [include/freedom_config.h:139](../../include/freedom_config.h#L139)
 
 ```c
 #define FC_NET_LOAD_SETTLE_MS
@@ -362,7 +378,7 @@ The first view of a page waits at most FC_NET_LOAD_SETTLE_MS for its in-flight r
 
 ### `FC_NET_POLL_MS`
 
-`macro` | [include/freedom_config.h:134](../../include/freedom_config.h#L134)
+`macro` | [include/freedom_config.h:140](../../include/freedom_config.h#L140)
 
 ```c
 #define FC_NET_POLL_MS
@@ -374,7 +390,7 @@ The first view of a page waits at most FC_NET_LOAD_SETTLE_MS for its in-flight r
 
 ### `FC_NET_TICK_SETTLE_MS`
 
-`macro` | [include/freedom_config.h:137](../../include/freedom_config.h#L137)
+`macro` | [include/freedom_config.h:143](../../include/freedom_config.h#L143)
 
 ```c
 #define FC_NET_TICK_SETTLE_MS
@@ -388,12 +404,192 @@ A tick or click waits this long for the requests its handlers issued: a typical 
 
 ### `FC_TABLE_TRACK_MAX_PX`
 
-`macro` | [include/freedom_config.h:141](../../include/freedom_config.h#L141)
+`macro` | [include/freedom_config.h:147](../../include/freedom_config.h#L147)
 
 ```c
 #define FC_TABLE_TRACK_MAX_PX
 ```
 
 Widest column track (px) a table hands the grid engine: far past any real page, and small enough that TL_MAX_COLS of them sum inside an int.
+
+---
+
+<a id="fc_wasm_max_module_bytes"></a>
+
+### `FC_WASM_MAX_MODULE_BYTES`
+
+`macro` | [include/freedom_config.h:150](../../include/freedom_config.h#L150)
+
+```c
+#define FC_WASM_MAX_MODULE_BYTES
+```
+
+WebAssembly in the confined worker (spec/js_wasm.md): anti-DoS bounds.
+
+---
+
+<a id="fc_wasm_max_pages"></a>
+
+### `FC_WASM_MAX_PAGES`
+
+`macro` | [include/freedom_config.h:151](../../include/freedom_config.h#L151)
+
+```c
+#define FC_WASM_MAX_PAGES
+```
+
+one module's bytes
+
+---
+
+<a id="fc_wasm_stack_bytes"></a>
+
+### `FC_WASM_STACK_BYTES`
+
+`macro` | [include/freedom_config.h:152](../../include/freedom_config.h#L152)
+
+```c
+#define FC_WASM_STACK_BYTES
+```
+
+1 GiB of linear memory
+
+---
+
+<a id="fc_wasm_insn_per_call"></a>
+
+### `FC_WASM_INSN_PER_CALL`
+
+`macro` | [include/freedom_config.h:153](../../include/freedom_config.h#L153)
+
+```c
+#define FC_WASM_INSN_PER_CALL
+```
+
+interpreter operand stack
+
+---
+
+<a id="fc_wasm_max_imports"></a>
+
+### `FC_WASM_MAX_IMPORTS`
+
+`macro` | [include/freedom_config.h:154](../../include/freedom_config.h#L154)
+
+```c
+#define FC_WASM_MAX_IMPORTS
+```
+
+metered instructions per call
+
+---
+
+<a id="fc_wasm_heap_bytes"></a>
+
+### `FC_WASM_HEAP_BYTES`
+
+`macro` | [include/freedom_config.h:155](../../include/freedom_config.h#L155)
+
+```c
+#define FC_WASM_HEAP_BYTES
+```
+
+imports resolved per instance
+
+---
+
+<a id="fc_canvas_max_pixels"></a>
+
+### `FC_CANVAS_MAX_PIXELS`
+
+`macro` | [include/freedom_config.h:158](../../include/freedom_config.h#L158)
+
+```c
+#define FC_CANVAS_MAX_PIXELS
+```
+
+Canvas 2D and script images (spec/canvas2d.md, spec/js_canvas.md).
+
+---
+
+<a id="fc_canvas_total_bytes"></a>
+
+### `FC_CANVAS_TOTAL_BYTES`
+
+`macro` | [include/freedom_config.h:159](../../include/freedom_config.h#L159)
+
+```c
+#define FC_CANVAS_TOTAL_BYTES
+```
+
+one canvas (Firefox-class)
+
+---
+
+<a id="fc_canvas_max_live"></a>
+
+### `FC_CANVAS_MAX_LIVE`
+
+`macro` | [include/freedom_config.h:160](../../include/freedom_config.h#L160)
+
+```c
+#define FC_CANVAS_MAX_LIVE
+```
+
+all live canvases of a worker
+
+---
+
+<a id="fc_canvas_view_bytes"></a>
+
+### `FC_CANVAS_VIEW_BYTES`
+
+`macro` | [include/freedom_config.h:161](../../include/freedom_config.h#L161)
+
+```c
+#define FC_CANVAS_VIEW_BYTES
+```
+
+canvases with a context per worker
+
+---
+
+<a id="fc_frame_img_memo_entries"></a>
+
+### `FC_FRAME_IMG_MEMO_ENTRIES`
+
+`macro` | [include/freedom_config.h:162](../../include/freedom_config.h#L162)
+
+```c
+#define FC_FRAME_IMG_MEMO_ENTRIES
+```
+
+canvas pixels carried by one view
+
+---
+
+<a id="fc_frame_img_memo_bytes"></a>
+
+### `FC_FRAME_IMG_MEMO_BYTES`
+
+`macro` | [include/freedom_config.h:163](../../include/freedom_config.h#L163)
+
+```c
+#define FC_FRAME_IMG_MEMO_BYTES
+```
+
+decoded frame images kept per page
+
+---
+
+<a id="fc_js_image_bytes"></a>
+
+### `FC_JS_IMAGE_BYTES`
+
+`macro` | [include/freedom_config.h:164](../../include/freedom_config.h#L164)
+
+```c
+#define FC_JS_IMAGE_BYTES
+```
 
 ---

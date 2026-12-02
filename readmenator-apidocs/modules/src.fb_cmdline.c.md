@@ -12,11 +12,16 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_fb_cmdline_c__fbc_complete_split(["fbc_complete_split"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_fb_cmdline_c__fbc_names_expr(["fbc_names_expr"])
     n_include_fb_panes_h__fbp_js_quote["fb_panes.fbp_js_quote"]
     n_src_css_c__function["css.function"]
+    n_src_fb_cmdline_c__fbc_complete_pick(["fbc_complete_pick"])
+    n_src_fb_cmdline_c__fbc_complete_split -.-> n_src_wamr_glue_c__memcpy
     n_src_fb_cmdline_c__fbc_names_expr -.-> n_include_fb_panes_h__fbp_js_quote
     n_src_fb_cmdline_c__fbc_names_expr -.-> n_src_css_c__function
+    n_src_fb_cmdline_c__fbc_complete_pick -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -167,6 +172,8 @@ Returns the prefix length, or -1 when nothing is completable.
 
 > **Inherited:** Documentation from [`fbc_complete_split`](#fbc_complete_split) (include/fb_cmdline.h:42).
 
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
 ---
 
 <a id="fbc_names_expr"></a>
@@ -229,6 +236,8 @@ Returns the length of the insertion.
 **Returns:** `size_t`
 
 > **Inherited:** Documentation from [`fbc_complete_pick`](#fbc_complete_pick) (include/fb_cmdline.h:51).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

@@ -20,10 +20,12 @@ flowchart LR
     n_include_pres_hints_h__ph_parse_dimension["pres_hints.ph_parse_dimension"]
     n_include_table_layout_h__tl_intrinsic["table_layout.tl_intrinsic"]
     n_src_table_layout_c__tl_columns["table_layout.tl_columns"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_table_layout_c__LLVMFuzzerTestOneInput -.-> n_include_pres_hints_h__ph_apply
     n_fuzz_fuzz_table_layout_c__LLVMFuzzerTestOneInput -.-> n_include_pres_hints_h__ph_parse_dimension
     n_fuzz_fuzz_table_layout_c__LLVMFuzzerTestOneInput -.-> n_include_table_layout_h__tl_intrinsic
     n_fuzz_fuzz_table_layout_c__LLVMFuzzerTestOneInput -.-> n_src_table_layout_c__tl_columns
+    n_fuzz_fuzz_table_layout_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Structs
@@ -61,6 +63,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`ph_apply`](include.pres_hints.h.md#ph_apply), [`ph_parse_dimension`](include.pres_hints.h.md#ph_parse_dimension), [`tl_intrinsic`](include.table_layout.h.md#tl_intrinsic), [`tl_columns`](src.table_layout.c.md#tl_columns)
+*Calls:* [`ph_apply`](include.pres_hints.h.md#ph_apply), [`ph_parse_dimension`](include.pres_hints.h.md#ph_parse_dimension), [`tl_intrinsic`](include.table_layout.h.md#tl_intrinsic), [`tl_columns`](src.table_layout.c.md#tl_columns), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

@@ -984,6 +984,7 @@ void pv_free(pv_view *v) {
     free(v->runs);
     free(v->boxes);
     free(v->conts);
+    pv_canvas_clear(v);
     free(v);
 }
 
@@ -1239,6 +1240,9 @@ static int in_skipped_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *bas
             lxb_tag_id_t t = node_tag(p);
             if (is_skipped_tag(t)) return 1;
             if (t == LXB_TAG_NOSCRIPT && js_enabled) return 1;
+            /* With scripting the <canvas> is a replaced element: its content is fallback
+             * that is not rendered (HTML 4.12.5), like <noscript>. */
+            if (t == LXB_TAG_CANVAS && js_enabled) return 1;
         }
         if (p == base) break;
     }
@@ -6877,7 +6881,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 continue;
             }
 
-            if ((t == LXB_TAG_IMG || pv_frame_marked(n)) && !in_skipped_subtree(n, base, js_enabled)
+            const int is_canvas = (t == LXB_TAG_CANVAS && js_enabled);
+            if ((t == LXB_TAG_IMG || pv_frame_marked(n) || is_canvas) && !in_skipped_subtree(n, base, js_enabled)
                 && !in_hidden_subtree(n, base, sheet, &cache, js_enabled)
                 && !(reader && in_boilerplate_subtree(n, base))) {
                 /* `in_hidden_subtree` IS checked here (display:none is structural,
@@ -6905,6 +6910,10 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     if (iw <= 0) iw = PV_FRAME_DEF_W;
                     if (ih <= 0) ih = PV_FRAME_DEF_H;
                 }
+                if (is_canvas) {   /* HTML 4.12.5: 300x150 unless the attributes say otherwise */
+                    if (iw < 0) iw = PV_CANVAS_DEF_W;
+                    if (ih < 0) ih = PV_CANVAS_DEF_H;
+                }
                 apply_css_replaced_size(el, sheet, &cache, &iw, &ih);
                 size_t sl = 0;
                 const lxb_char_t *src =
@@ -6912,7 +6921,18 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 const char *img_src = (const char *)src;
                 size_t img_src_len = sl;
                 char frame_src[PV_FRAME_URL_MAX + sizeof PV_FRAME_SCHEME + 1];
-                if (is_frame) {
+                char canvas_src[sizeof PV_CANVAS_SCHEME + 16];
+                if (is_canvas) {
+                    /* The pixels travel with the view (pv_canvas_find): an internal scheme no
+                     * <img> can resolve, never fetched (spec/js_canvas.md 4). */
+                    int cr = snprintf(canvas_src, sizeof canvas_src, PV_CANVAS_SCHEME "%d",
+                                      (int)pv_node_map_id(&node_map, n));
+                    if (cr < 0 || (size_t)cr >= sizeof canvas_src) continue;
+                    img_src = canvas_src;
+                    img_src_len = (size_t)cr;
+                    al = 0;
+                    alt = NULL;
+                } else if (is_frame) {
                     /* The src rides behind an internal scheme no <img> can resolve: the image
                      * pipeline never fetches it (render_doc/the painter look the frame up). */
                     int fr = snprintf(frame_src, sizeof frame_src, PV_FRAME_SCHEME "%.*s",

@@ -164,6 +164,8 @@ On success stores child pid in *pid, the read-end of the child's output pipe in 
 
 **Returns:** `int`
 
+*Called by:* [`mf_decode_media`](src.media_frames_run.c.md#mf_decode_media)
+
 ---
 
 ## Macros

@@ -23,6 +23,7 @@ flowchart LR
     n_src_anchor_c__anc_resolve["anchor.anc_resolve"]
     n_src_dom_c__dom_build["dom.dom_build"]
     n_src_html_parse_c__hp_parse["html_parse.hp_parse"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_anchor_c__LLVMFuzzerTestOneInput -.-> n_include_anchor_h__anc_collect
     n_fuzz_fuzz_anchor_c__LLVMFuzzerTestOneInput -.-> n_include_dom_h__dom_free
     n_fuzz_fuzz_anchor_c__LLVMFuzzerTestOneInput -.-> n_include_dom_h__dom_get_attribute
@@ -31,6 +32,7 @@ flowchart LR
     n_fuzz_fuzz_anchor_c__LLVMFuzzerTestOneInput -.-> n_src_anchor_c__anc_resolve
     n_fuzz_fuzz_anchor_c__LLVMFuzzerTestOneInput -.-> n_src_dom_c__dom_build
     n_fuzz_fuzz_anchor_c__LLVMFuzzerTestOneInput -.-> n_src_html_parse_c__hp_parse
+    n_fuzz_fuzz_anchor_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -54,6 +56,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`anc_collect`](include.anchor.h.md#anc_collect), [`dom_free`](include.dom.h.md#dom_free), [`dom_get_attribute`](include.dom.h.md#dom_get_attribute), [`dom_is_connected`](include.dom.h.md#dom_is_connected), [`hp_document_free`](include.html_parse.h.md#hp_document_free), [`anc_resolve`](src.anchor.c.md#anc_resolve), [`dom_build`](src.dom.c.md#dom_build), [`hp_parse`](src.html_parse.c.md#hp_parse)
+*Calls:* [`anc_collect`](include.anchor.h.md#anc_collect), [`dom_free`](include.dom.h.md#dom_free), [`dom_get_attribute`](include.dom.h.md#dom_get_attribute), [`dom_is_connected`](include.dom.h.md#dom_is_connected), [`hp_document_free`](include.html_parse.h.md#hp_document_free), [`anc_resolve`](src.anchor.c.md#anc_resolve), [`dom_build`](src.dom.c.md#dom_build), [`hp_parse`](src.html_parse.c.md#hp_parse), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

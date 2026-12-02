@@ -1,6 +1,6 @@
 # src: css
 
-src: css groups 59 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
+src: css groups 60 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
 
 ```mermaid
 graph LR
@@ -27,7 +27,7 @@ include groups 19 files (h) around FREEDOM_CSS_H, css_status, css_align, css_dis
 
 ## src (3.3)
 
-src groups 20 files (c) around BT_LEN_AUTO, layout_block, bt_nn, BT_WRAP_EPS, height. layout_block: Block container: stack non-none children vertically, collapsing each...
+src groups 21 files (c) around BT_LEN_AUTO, layout_block, bt_nn, BT_WRAP_EPS, height. layout_block: Block container: stack non-none children vertically, collapsing each...
 
 ## tests (3.4)
 
@@ -58,6 +58,7 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - include/css_vars.h
 - include/text_case.h
 - src/box_tree.c
+- src/canvas2d.c
 - src/compositor.c
 - src/css.c
 - src/css_atrule.c
@@ -75,7 +76,7 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - src/css_text.c
 - src/css_values.c
 - src/css_vars.c
-- src/js_native.c
+- src/dom.c
 - src/text_case.c
 - tests/test_compositor.c
 - tests/test_css.c

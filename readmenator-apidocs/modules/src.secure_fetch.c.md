@@ -52,7 +52,10 @@ flowchart LR
     n_src_secure_fetch_c__sf_validate_url(["sf_validate_url"])
     n_src_secure_fetch_c__sf_ws_open(["sf_ws_open"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_url_c__url_validate_https["url.url_validate_https"]
+    n_src_secure_fetch_c__sf_header_value(["sf_header_value"])
+    n_src_secure_fetch_c__sf_parse_location_header(["sf_parse_location_header"])
     n_src_url_c__url_resolve_https["url.url_resolve_https"]
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
     n_src_secure_fetch_c__sf_cookie_header_for --> n_src_secure_fetch_c__sf_cookie_line_matches
@@ -71,9 +74,14 @@ flowchart LR
     n_src_secure_fetch_c__sf_ws_open --> n_src_secure_fetch_c__sf_enforce_policy
     n_src_secure_fetch_c__sf_ws_open --> n_src_secure_fetch_c__sf_ws_url_check
     n_src_secure_fetch_c__sf_cookie_line_matches -.-> n_src_css_color_c__strncmp
+    n_src_secure_fetch_c__sf_cookie_line_matches -.-> n_src_wamr_glue_c__memcpy
+    n_src_secure_fetch_c__sf_cookie_header_for -.-> n_src_wamr_glue_c__memcpy
     n_src_secure_fetch_c__sf_validate_url -.-> n_src_url_c__url_validate_https
+    n_src_secure_fetch_c__sf_header_value -.-> n_src_wamr_glue_c__memcpy
+    n_src_secure_fetch_c__sf_parse_location_header -.-> n_src_wamr_glue_c__memcpy
     n_src_secure_fetch_c__sf_resolve_redirect -.-> n_src_url_c__url_resolve_https
     n_src_secure_fetch_c__sf_rcache_get -.-> n_gui_browser_ui_c__strcmp
+    n_src_secure_fetch_c__sf_rcache_get -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Structs
@@ -205,7 +213,7 @@ Pure: parses one CURLINFO_COOKIELIST Netscape line ("domain\\tflag\\tpath\\tsecu
 
 > **Inherited:** Documentation from [`sf_cookie_line_matches`](#sf_cookie_line_matches) (include/secure_fetch.h:260).
 
-*Calls:* [`strncmp`](src.css_color.c.md#strncmp)
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`sf_cookie_header_for`](#sf_cookie_header_for)
 
@@ -231,7 +239,7 @@ size_t sf_cookie_header_for(const char *url, char *out, size_t outsz)
 
 **Returns:** `size_t`
 
-*Calls:* [`sf_cookie_line_matches`](#sf_cookie_line_matches)
+*Calls:* [`sf_cookie_line_matches`](#sf_cookie_line_matches), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -533,6 +541,8 @@ No I/O.
 
 > **Inherited:** Documentation from [`sf_header_value`](#sf_header_value) (include/secure_fetch.h:320).
 
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
 ---
 
 <a id="sf_parse_location_header"></a>
@@ -554,6 +564,8 @@ sf_status sf_parse_location_header(const char *header_line, char *out, size_t ou
 | `outsz` | `size_t` |  |  |
 
 **Returns:** `sf_status`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -859,7 +871,7 @@ int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`sf_get_follow`](#sf_get_follow)
 
@@ -886,7 +898,7 @@ sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
 
 **Returns:** `sf_status`
 
-*Calls:* [`sf_config_default`](#sf_config_default), [`sf_get`](#sf_get), [`sf_is_redirect_code`](#sf_is_redirect_code), [`sf_rcache_get`](#sf_rcache_get), [`sf_rcache_put`](#sf_rcache_put), [`sf_resolve_redirect`](#sf_resolve_redirect), [`sf_response_free`](#sf_response_free)
+*Calls:* [`sf_config_default`](#sf_config_default), [`sf_get`](#sf_get), [`sf_is_redirect_code`](#sf_is_redirect_code), [`sf_rcache_get`](#sf_rcache_get), [`sf_rcache_put`](#sf_rcache_put), [`sf_resolve_redirect`](#sf_resolve_redirect), [`sf_response_free`](#sf_response_free), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max)
 
@@ -910,7 +922,7 @@ sf_status sf_ws_url_check(const char *url)
 
 **Returns:** `sf_status`
 
-*Calls:* [`sf_validate_url`](#sf_validate_url)
+*Calls:* [`sf_validate_url`](#sf_validate_url), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`sf_ws_open`](#sf_ws_open)
 

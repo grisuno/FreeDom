@@ -18,6 +18,17 @@ classDiagram
     <<struct>> ti_rd
 ```
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_tls_impersonate_c__ti_decode_resp(["ti_decode_resp"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_tls_impersonate_c__ti_decode_resp -.-> n_src_wamr_glue_c__memcpy
+```
+
 ## Structs
 
 <a id="ti_wr"></a>
@@ -177,6 +188,8 @@ int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out)
 | `out` | `ti_resp *` |  |  |
 
 **Returns:** `int`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

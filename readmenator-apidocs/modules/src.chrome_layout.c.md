@@ -29,6 +29,7 @@ flowchart LR
     n_src_chrome_layout_c__chl_findbar_compute(["chl_findbar_compute"])
     n_src_chrome_layout_c__chl_tab_fallback_title(["chl_tab_fallback_title"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_chrome_layout_c__chl_tab_close_rect --> n_src_chrome_layout_c__chl_tab_rect
     n_src_chrome_layout_c__chl_hit --> n_src_chrome_layout_c__chl_rect_has
     n_src_chrome_layout_c__chl_hit --> n_src_chrome_layout_c__chl_tab_close_rect
@@ -40,6 +41,7 @@ flowchart LR
     n_src_chrome_layout_c__chl_identity_label -.-> n_src_text_shape_c__file
     n_src_chrome_layout_c__chl_findbar_compute -.-> n_gui_browser_ui_c__rect
     n_src_chrome_layout_c__chl_tab_fallback_title -.-> n_src_css_color_c__strncmp
+    n_src_chrome_layout_c__chl_tab_fallback_title -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -392,7 +394,7 @@ Writes "" for NULL/empty. Truncates on a UTF-8 boundary; out is always NUL-termi
 
 > **Inherited:** Documentation from [`chl_tab_fallback_title`](#chl_tab_fallback_title) (include/chrome_layout.h:111).
 
-*Calls:* [`strncmp`](src.css_color.c.md#strncmp)
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

@@ -38,7 +38,8 @@ jd_status jt_enable_observers(js_context *ctx);
  * no-op when jt_enable_observers was never called. Bounded by JT_IO_MAX targets. */
 jd_status jt_geometry_changed(js_context *ctx);
 
-/* Drains the recorded window.open targets as "url\n" lines, or NULL when none. */
+/* Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noopener, url
+ * "" = about:blank), or NULL when none. */
 char *jt_take_opens(js_context *ctx);
 
 /* --- WebSocket (spec/js_dom.md 7f): trusted host only --- */
@@ -53,9 +54,17 @@ typedef enum jt_ws_kind {
     JT_WS_SEND_BIN = 3,   /* data = raw bytes */
     JT_WS_CLOSE = 4,      /* data empty */
     /* Frame traffic (spec/frame_broker.md) rides the same parent-mediated queue. */
-    JT_WS_FRAME_POST = 5, /* id: -1 parent, -2 top, >0 child token; data "targetOrigin\nJSON" */
+    JT_WS_FRAME_POST = 5, /* id: -1 parent, -2 top, >0 child token; data "targetOrigin\nports\nJSON" */
     JT_WS_FRAME_OPEN = 6, /* id: child token; data = absolute https URL of the <iframe src> */
-    JT_WS_FRAME_CLOSE = 7 /* id: child token; the <iframe> left the document or changed src */
+    JT_WS_FRAME_CLOSE = 7, /* id: child token; the <iframe> left the document or changed src */
+    /* Script-opened windows (spec/popup_link.md): id 0 = my opener / myself, >0 = popup token. */
+    JT_WS_WIN_POST = 8,   /* data "targetOrigin\nports\nJSON" */
+    JT_WS_WIN_CLOSE = 9,  /* id 0: window.close(); >0: popup.close() */
+    JT_WS_WIN_FOCUS = 10, /* id: popup token (0: the opener) */
+    JT_WS_WIN_NAV = 11,   /* data: raw URL (popup.location = u / opener.location = u) */
+    /* MessagePort ends living in another window (spec/msg_port.md) */
+    JT_WS_PORT_POST = 12, /* data "gid:side\nports\nJSON" */
+    JT_WS_PORT_CLOSE = 13 /* data "gid:side" */
 } jt_ws_kind;
 
 typedef struct jt_ws_op {
@@ -67,8 +76,17 @@ typedef struct jt_ws_op {
 
 typedef enum jt_ws_event_kind {
     JT_WSE_OPEN = 1, JT_WSE_TEXT = 2, JT_WSE_BINARY = 3, JT_WSE_CLOSE = 4, JT_WSE_ERROR = 5,
-    JT_WSE_FRAME_MSG = 6  /* data "senderOrigin\nrelation\nJSON"; relation p|t|c<token> */
+    JT_WSE_FRAME_MSG = 6, /* data "senderOrigin\nrelation\nports\nJSON"; relation p|t|c<token> */
+    JT_WSE_WIN_MSG = 7,   /* data "senderOrigin\nrelation\nports\nJSON"; relation o|w<token> */
+    JT_WSE_WIN_CLOSED = 8, /* id: popup token that closed, or 0 when the opener is gone */
+    JT_WSE_PORT_MSG = 9   /* data "gid:side\nports\nJSON": side is the RECEIVING end */
 } jt_ws_event_kind;
+
+/* Installs the script-opened window surface for a TRUSTED page (spec/popup_link.md): window.open
+ * returning a WindowProxy (postMessage/close/closed/focus/location), window.close(), and, when
+ * has_opener, window.opener. Must run after jt_enable_frames (it chains the event hook). The
+ * worker only records ops; the parent links the windows and routes every message. */
+jd_status jt_enable_windows(js_context *ctx, int has_opener);
 
 /* Installs window.parent/window.top, iframe.contentWindow and cross-window postMessage for a
  * trusted page. frame_id is 0 for the top document and >0 for a document the parent loaded into

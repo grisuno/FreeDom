@@ -1,5 +1,5 @@
-# API (page 1 of 15)
-Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md)
+# API (page 1 of 16)
+Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md)
 
 ## app.py
 - `read_fuzz_stats` (function) `app.py:30` `def read_fuzz_stats()` -- Reads the current status of the active AFL++ fuzzing session.
@@ -23,6 +23,11 @@ Depends on: `include/box_blur.h`
 - `ref_line` (function) `fuzz/fuzz_box_blur.c:12` `static void ref_line(unsigned char *p, int n, int step, int bw, unsigned char *tmp)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_box_blur.c:25` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_box_hit.c
+Depends on: `include/box_hit.h`
+- `valid_in` (function) `fuzz/fuzz_box_hit.c:15` `static int valid_in(const bh_rect *b, double px, double py)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_box_hit.c:22` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_box_tree.c
 Depends on: `include/box_tree.h`, `include/page_view.h`
 - `order` (function) `fuzz/fuzz_box_tree.c:11` `* order (spec/compositor.md "Anidado"): the output is a permutation of the positioned * boxes, and a non-negative...`
@@ -35,6 +40,11 @@ Depends on: `include/browser.h`
 - `snap_check` (function) `fuzz/fuzz_browser.c:41` `static void snap_check(const snap *s, const browser_state *bs)`
 - `invariants` (function) `fuzz/fuzz_browser.c:48` `static void invariants(const browser_state *bs)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_browser.c:53` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_canvas2d.c
+Depends on: `include/canvas2d.h`
+- `num` (function) `fuzz/fuzz_canvas2d.c:13` `static double num(const uint8_t **p, const uint8_t *end)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_canvas2d.c:26` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_chrome_layout.c
 Depends on: `include/chrome_layout.h`
@@ -125,6 +135,11 @@ Depends on: `include/image_decode.h`, `include/svg_raster.h`
 - `poke_and_free` (function) `fuzz/fuzz_image_decode.c:22` `static void poke_and_free(img_pixels *px)` -- Touch every claimed pixel corner so the sanitizer flags an out-of-bounds extent, * then release.
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_image_decode.c:33` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_img_memo.c
+Depends on: `include/img_memo.h`
+- `fr` (function) `fuzz/fuzz_img_memo.c:12` `static void fr(void *v)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_img_memo.c:14` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_import_map.c
 Depends on: `include/import_map.h`
 - `fres` (function) `fuzz/fuzz_import_map.c:17` `static int fres(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
@@ -156,6 +171,20 @@ Depends on: `include/mask_cache.h`
 - `key_for` (function) `fuzz/fuzz_mask_cache.c:15` `static mkc_key key_for(unsigned id, int w, int h)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_mask_cache.c:21` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_media_frames.c
+Depends on: `include/media_frames.h`
+- `rd` (function) `fuzz/fuzz_media_frames.c:13` `static int rd(void *c, void *buf, size_t n)`
+- `wr` (function) `fuzz/fuzz_media_frames.c:21` `static int wr(void *c, void *buf, size_t n)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_media_frames.c:34` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_media_probe.c
+Depends on: `include/media_probe.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_media_probe.c:28` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_msg_port.c
+Depends on: `include/msg_port.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_msg_port.c:11` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+
 ## fuzz/fuzz_nav_token.c
 Depends on: `include/nav_token.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_nav_token.c:13` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -168,6 +197,10 @@ Depends on: `include/net_guard.h`
 ## fuzz/fuzz_pdf_export.c
 Depends on: `include/pdf_export.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_pdf_export.c:30` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_popup_link.c
+Depends on: `include/frame_broker.h`, `include/popup_link.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_popup_link.c:12` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 
 ## fuzz/fuzz_prefetch.c
 Depends on: `include/prefetch.h`
@@ -224,6 +257,10 @@ Depends on: `include/link_nav.h`, `include/url.h`
 Depends on: `include/video_controls.h`
 - `take` (function) `fuzz/fuzz_video_controls.c:8` `static double take(const uint8_t **p, size_t *n)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_video_controls.c:14` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_wasm.c
+Depends on: `include/freedom_config.h`, `include/wamr_glue.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_wasm.c:14` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 
 ## fuzz/fuzz_webfont.c
 Depends on: `include/webfont.h`

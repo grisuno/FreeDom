@@ -23,6 +23,7 @@ flowchart LR
     n_src_js_sandbox_c__js_eval_module["js_sandbox.js_eval_module"]
     n_src_js_sandbox_c__js_eval_once["js_sandbox.js_eval_once"]
     n_src_js_sandbox_c__js_limits_default["js_sandbox.js_limits_default"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_js_sandbox_c__LLVMFuzzerTestOneInput -.-> n_include_js_sandbox_h__js_context_free
     n_fuzz_fuzz_js_sandbox_c__LLVMFuzzerTestOneInput -.-> n_include_js_sandbox_h__js_loc_from_stack
     n_fuzz_fuzz_js_sandbox_c__LLVMFuzzerTestOneInput -.-> n_include_js_sandbox_h__js_pump_jobs
@@ -32,6 +33,7 @@ flowchart LR
     n_fuzz_fuzz_js_sandbox_c__LLVMFuzzerTestOneInput -.-> n_src_js_sandbox_c__js_eval_module
     n_fuzz_fuzz_js_sandbox_c__LLVMFuzzerTestOneInput -.-> n_src_js_sandbox_c__js_eval_once
     n_fuzz_fuzz_js_sandbox_c__LLVMFuzzerTestOneInput -.-> n_src_js_sandbox_c__js_limits_default
+    n_fuzz_fuzz_js_sandbox_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Structs
@@ -91,6 +93,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`js_context_free`](include.js_sandbox.h.md#js_context_free), [`js_loc_from_stack`](include.js_sandbox.h.md#js_loc_from_stack), [`js_pump_jobs`](include.js_sandbox.h.md#js_pump_jobs), [`js_result_free`](include.js_sandbox.h.md#js_result_free), [`js_set_module_host`](include.js_sandbox.h.md#js_set_module_host), [`js_context_new`](src.js_sandbox.c.md#js_context_new), [`js_eval_module`](src.js_sandbox.c.md#js_eval_module), [`js_eval_once`](src.js_sandbox.c.md#js_eval_once), [`js_limits_default`](src.js_sandbox.c.md#js_limits_default)
+*Calls:* [`js_context_free`](include.js_sandbox.h.md#js_context_free), [`js_loc_from_stack`](include.js_sandbox.h.md#js_loc_from_stack), [`js_pump_jobs`](include.js_sandbox.h.md#js_pump_jobs), [`js_result_free`](include.js_sandbox.h.md#js_result_free), [`js_set_module_host`](include.js_sandbox.h.md#js_set_module_host), [`js_context_new`](src.js_sandbox.c.md#js_context_new), [`js_eval_module`](src.js_sandbox.c.md#js_eval_module), [`js_eval_once`](src.js_sandbox.c.md#js_eval_once), [`js_limits_default`](src.js_sandbox.c.md#js_limits_default), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

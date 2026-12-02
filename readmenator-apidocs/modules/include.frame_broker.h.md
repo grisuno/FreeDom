@@ -1,13 +1,13 @@
 # `include/frame_broker.h`
 
-> Source: [include/frame_broker.h:1](../../include/frame_broker.h#L1) | language `h` | coverage 29.4% | [API index](../index.md)
+> Source: [include/frame_broker.h:1](../../include/frame_broker.h#L1) | language `h` | coverage 33.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`fbk_frame`](#fbk_frame), [`fbk_table`](#fbk_table)
 - **Enums:** [`fbk_rel`](#fbk_rel), [`fbk_verdict`](#fbk_verdict)
 - **Type Aliases:** [`used`](#used), [`f`](#f)
-- **Functions:** [`fbk_origin_of`](#fbk_origin_of), [`fbk_init`](#fbk_init), [`fbk_add`](#fbk_add), [`fbk_remove`](#fbk_remove), [`fbk_origin`](#fbk_origin)
+- **Functions:** [`fbk_origin_of`](#fbk_origin_of), [`fbk_init`](#fbk_init), [`fbk_add`](#fbk_add), [`fbk_remove`](#fbk_remove), [`fbk_origin`](#fbk_origin), [`fbk_target_admits`](#fbk_target_admits)
 - **Macros:** [`FBK_MAX_FRAMES`](#fbk_max_frames), [`FBK_MAX_DEPTH`](#fbk_max_depth), [`FBK_MAX_MSG`](#fbk_max_msg), [`FBK_ORIGIN_MAX`](#fbk_origin_max), [`FBK_URL_MAX`](#fbk_url_max)
 
 ## Type Diagram
@@ -233,7 +233,33 @@ Origin of a live frame or NULL.
 
 **Returns:** `char *`
 
-*Called by:* [`fh_tick`](src.frame_host.c.md#fh_tick)
+---
+
+<a id="fbk_target_admits"></a>
+
+### `fbk_target_admits`
+
+`function` | [include/frame_broker.h:61](../../include/frame_broker.h#L61)
+
+```c
+int fbk_target_admits(const char *target, const char *snd, const char *recv);
+```
+
+1 when the page-supplied targetOrigin admits a receiver of origin `recv` from a sender of origin `snd` (HTML postMessage): "*" always, "/" same origin, else an exact serialized origin (a trailing "/" tolerated, case-insensitive).
+
+An opaque receiver ("null") matches only "*". NULL => 0. Shared by iframes and script-opened windows (spec/popup_link.md).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `target` | `char *` |  |  |
+| `snd` | `char *` |  |  |
+| `recv` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_popup_link.c.md#llvmfuzzertestoneinput)
 
 ---
 

@@ -16,7 +16,9 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_fuzz_fuzz_doc_title_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
     n_include_doc_title_h__dt_scan["doc_title.dt_scan"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_doc_title_c__LLVMFuzzerTestOneInput -.-> n_include_doc_title_h__dt_scan
+    n_fuzz_fuzz_doc_title_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -40,6 +42,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`dt_scan`](include.doc_title.h.md#dt_scan)
+*Calls:* [`dt_scan`](include.doc_title.h.md#dt_scan), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

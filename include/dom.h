@@ -157,6 +157,10 @@ const char *dom_document_title(const dom_index *idx, size_t *len);
  * NULL => 0. */
 uint64_t dom_mutation_count(const dom_index *idx);
 
+/* Moves the mutation counter without touching the tree: what the view shows changed outside the
+ * DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */
+void dom_note_repaint(dom_index *idx);
+
 /* Replaces node's children with a single text node carrying text[0..len) (an empty
  * text clears the children). node invalid => DOM_ERR_NULL_ARG; OOM => DOM_ERR_OOM. */
 dom_status dom_set_text_content(dom_index *idx, dom_node_id node,

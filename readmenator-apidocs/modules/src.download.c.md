@@ -18,11 +18,15 @@ flowchart LR
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_pdf_export_c__pe_safe_basename["pdf_export.pe_safe_basename"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_download_c__dl_build_path(["dl_build_path"])
     n_src_download_c__dl_pick_name --> n_src_download_c__dl_ext_for_type
     n_src_download_c__dl_should_download -.-> n_gui_browser_ui_c__strcmp
     n_src_download_c__dl_should_download -.-> n_src_css_color_c__strncmp
     n_src_download_c__dl_ext_for_type -.-> n_gui_browser_ui_c__strcmp
     n_src_download_c__dl_pick_name -.-> n_src_pdf_export_c__pe_safe_basename
+    n_src_download_c__dl_pick_name -.-> n_src_wamr_glue_c__memcpy
+    n_src_download_c__dl_build_path -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -102,7 +106,7 @@ dl_status dl_pick_name(const char *url, const char *content_disposition, const c
 
 **Returns:** `dl_status`
 
-*Calls:* [`dl_ext_for_type`](#dl_ext_for_type), [`pe_safe_basename`](src.pdf_export.c.md#pe_safe_basename)
+*Calls:* [`dl_ext_for_type`](#dl_ext_for_type), [`pe_safe_basename`](src.pdf_export.c.md#pe_safe_basename), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput)
 
@@ -128,6 +132,8 @@ dl_status dl_build_path(const char *dir, const char *name, char *out, size_t out
 | `outsz` | `size_t` |  |  |
 
 **Returns:** `dl_status`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput)
 

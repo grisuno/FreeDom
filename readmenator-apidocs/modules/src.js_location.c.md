@@ -19,6 +19,7 @@ flowchart LR
     n_src_js_native_c__jn_host_eval["js_native.jn_host_eval"]
     n_src_js_sandbox_c__js_context_raw["js_sandbox.js_context_raw"]
     n_src_js_location_c__jd_take_nav_request(["jd_take_nav_request"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_js_location_c__jd_take_scroll(["jd_take_scroll"])
     n_src_js_location_c__jd_take_history(["jd_take_history"])
     n_src_js_location_c__jd_frag_push(["jd_frag_push"])
@@ -28,10 +29,12 @@ flowchart LR
     n_src_js_location_c__jd_set_location -.-> n_src_js_native_c__jn_host_eval
     n_src_js_location_c__jd_set_location -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_location_c__jd_take_nav_request -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_location_c__jd_take_nav_request -.-> n_src_wamr_glue_c__memcpy
     n_src_js_location_c__jd_take_scroll -.-> n_src_js_native_c__jn_host_eval
     n_src_js_location_c__jd_take_scroll -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_location_c__jd_take_history -.-> n_src_js_native_c__jn_host_eval
     n_src_js_location_c__jd_take_history -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_location_c__jd_take_history -.-> n_src_wamr_glue_c__memcpy
     n_src_js_location_c__jd_frag_push -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_location_c__jd_pop_state -.-> n_src_js_native_c__jn_host_eval
     n_src_js_location_c__jd_pop_state -.-> n_src_js_sandbox_c__js_context_raw
@@ -115,7 +118,7 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 
 **Returns:** `int`
 
-*Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+*Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -185,7 +188,7 @@ Drains the history operations page JS performed since the last call: an owned st
 
 > **Inherited:** Documentation from [`jd_take_history`](#jd_take_history) (include/js_location.h:38).
 
-*Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+*Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

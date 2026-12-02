@@ -2,20 +2,20 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 444 files at commit `4f132633d929`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 485 files at commit `8165ff104378`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (208), `null` (206), `max` (175), `spec` (166), `not` (164), `out` (163), `include` (163), `size` (155), `freedom` (149), `char` (141), `const` (139), `its` (137), `free` (134), `text` (128), `css` (124)
-- Subsystem `include: browser_ui`: 72 files, core `gui/browser_ui.c`: ui_input_state: Live editable state for one form text control, aliasing a block of the current...
-- Subsystem `src: tab`: 63 files, core `src/tab.c`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
-- Subsystem `src: css`: 59 files, core `src/css.c`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
-- Subsystem `include: page_view`: 43 files, core `src/page_view.c`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
+- Domain vocabulary (term, files): `one` (226), `null` (219), `max` (186), `spec` (182), `include` (176), `out` (172), `not` (170), `size` (164), `freedom` (160), `const` (149), `free` (146), `char` (145), `its` (144), `text` (131), `css` (128)
+- Subsystem `include: browser_ui`: 77 files, core `gui/browser_ui.c`: ui_input_state: Live editable state for one form text control, aliasing a block of the current...
+- Subsystem `src: tab`: 62 files, core `src/tab.c`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
+- Subsystem `src: css`: 60 files, core `src/css.c`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
+- Subsystem `include: page_view`: 52 files, core `include/page_view.h`: pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt...
 - Subsystem `include: bui_chrome`: 35 files, core `gui/bui_chrome.c`: tab_path: void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {...
+- Subsystem `src: page_view`: 28 files, core `src/page_view.c`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
 - Subsystem `include: http_cache`: 28 files, core `src/http_cache.c`: days_from_civil: #define HC_MAGIC      "FHC1\n" #define HC_NAME_HEX   64u #define HC_EVICT_EVERY...
-- Subsystem `include: browser`: 27 files, core `src/browser.c`: clear_status: #include <stdlib.h> #include <math.h> #include <string.h> static void...
-- Subsystem `include: secure_fetch`: 24 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
+- Subsystem `include: browser`: 24 files, core `src/browser.c`: clear_status: #include <stdlib.h> #include <math.h> #include <string.h> static void...
 - Business rules that the code cannot show live in section 7: record them there.
 
 ## 2. Workflow
@@ -68,11 +68,11 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 298 files, 7236 symbols; docstrings on 29% of symbols; functions snake_case (98%); types PascalCase (1%); median file 189 lines, max 22608.
-- h: 127 files, 2031 symbols; docstrings on 38% of symbols; functions snake_case (98%); types PascalCase (0%); median file 69 lines, max 1359.
+- c: 327 files, 7728 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (1%); median file 179 lines, max 23696.
+- h: 139 files, 2225 symbols; docstrings on 37% of symbols; functions snake_case (98%); types PascalCase (0%); median file 69 lines, max 1387.
 - py: 14 files, 56 symbols; docstrings on 21% of symbols; functions snake_case (100%); median file 123 lines, max 345.
 - sh: 5 files, 0 symbols; median file 11 lines, max 90.
-- Tests: 115 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
+- Tests: 124 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
 
 ## 5. Minimum deliverables
 
@@ -81,7 +81,7 @@ Declared:
 
 Measured baseline:
 - Tests pass: `python -m pytest -q`.
-- Docstring coverage stays at or above 31%.
+- Docstring coverage stays at or above 30%.
 - No new security findings at medium or above (current: 0).
 - No new dependency cycles (current: 1).
 - Files stay under 300 lines where possible (`readmenator . lint`).

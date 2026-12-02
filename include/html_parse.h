@@ -33,6 +33,9 @@ typedef struct hp_config {
     size_t max_bytes;            /* hard cap on input; 0 => HP_DEFAULT_MAX_BYTES */
     int    strip_scripts;        /* nonzero (default): remove <script> nodes */
     int    strip_event_handlers; /* nonzero (default): remove inline on* attributes */
+    int    scripting;            /* nonzero: parse with the scripting flag set (HTML 13.2.6.4.4):
+                                  * <noscript> is raw text, so its <style>/<link>/markup never
+                                  * apply. Set exactly when the page's scripts will run. Default 0. */
 } hp_config;
 
 /* Opaque parsed document. */

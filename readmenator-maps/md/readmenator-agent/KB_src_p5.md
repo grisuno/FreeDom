@@ -194,16 +194,16 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `hp_free_stylesheets` (function, line 320) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
   - `strip_event_handlers` (function, line 326) `static void strip_event_handlers(lxb_html_document_t *document)`
   - `hp_config_default` (function, line 349) `hp_config hp_config_default(void)`
-  - `hp_validate_input` (function, line 357) `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
-  - `hp_parse` (function, line 367) `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
-  - `hp_element_count` (function, line 401) `size_t hp_element_count(const hp_document *doc)`
-  - `hp_script_count` (function, line 411) `size_t hp_script_count(const hp_document *doc)`
-  - `hp_event_handler_count` (function, line 421) `size_t hp_event_handler_count(const hp_document *doc)`
-  - `hp_extract_text` (function, line 437) `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
-  - `hp_get_title` (function, line 456) `char *hp_get_title(const hp_document *doc, size_t *out_len)`
-  - `hp_free` (function, line 471) `void hp_free(char *buf)`
-  - `hp_document_free` (function, line 475) `void hp_document_free(hp_document *doc)`
-  - `hp_document_root` (function, line 481) `const void *hp_document_root(const hp_document *doc)`
+  - `hp_validate_input` (function, line 358) `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
+  - `hp_parse` (function, line 368) `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
+  - `hp_element_count` (function, line 404) `size_t hp_element_count(const hp_document *doc)`
+  - `hp_script_count` (function, line 414) `size_t hp_script_count(const hp_document *doc)`
+  - `hp_event_handler_count` (function, line 424) `size_t hp_event_handler_count(const hp_document *doc)`
+  - `hp_extract_text` (function, line 440) `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
+  - `hp_get_title` (function, line 459) `char *hp_get_title(const hp_document *doc, size_t *out_len)`
+  - `hp_free` (function, line 474) `void hp_free(char *buf)`
+  - `hp_document_free` (function, line 478) `void hp_document_free(hp_document *doc)`
+  - `hp_document_root` (function, line 484) `const void *hp_document_root(const hp_document *doc)`
   - `lxb_dom_element_has_attribute` (function, line 230) `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
   - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
 - Depends on: `include/dom.h`, `include/html_parse.h`, `include/util.h`
@@ -326,6 +326,25 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `GIF_LZW_MAX_CODES` (macro, line 253) `#define GIF_LZW_MAX_CODES`
 - Depends on: `include/image_decode.h`
 
+## src/img_memo.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `imc_entry` (struct, line 11)
+  - `imc_cache` (struct, line 19)
+  - `imc_new` (function, line 26) `imc_cache *imc_new(size_t max_entries, size_t max_bytes, imc_free_fn free_fn)`
+  - `drop` (function, line 38) `static void drop(imc_cache *c, size_t i)`
+  - `imc_clear` (function, line 46) `void imc_clear(imc_cache *c)`
+  - `imc_free` (function, line 51) `void imc_free(imc_cache *c)`
+  - `find` (function, line 58) `static long find(const imc_cache *c, const char *key)`
+  - `imc_get` (function, line 64) `void *imc_get(imc_cache *c, const char *key, int *w, int *h)`
+  - `evict_lru` (function, line 74) `static void evict_lru(imc_cache *c)`
+  - `imc_put` (function, line 81) `int imc_put(imc_cache *c, const char *key, void *value, int w, int h, size_t bytes)`
+  - `imc_count` (function, line 102) `size_t imc_count(const imc_cache *c)`
+  - `imc_bytes` (function, line 103) `size_t imc_bytes(const imc_cache *c)`
+  - `_POSIX_C_SOURCE` (macro, line 4) `#define _POSIX_C_SOURCE`
+- Depends on: `include/img_memo.h`
+
 ## src/import_map.c
 - Doc: str: A JSON string into an owned UTF-8 buffer (escapes decoded; a lone surrogate or a * raw...
 - Layer: utility
@@ -389,6 +408,56 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `ip_anim_current` (function, line 282) `double ip_anim_current(const ip_anim *a)`
   - `ip_anim_done` (function, line 320) `int ip_anim_done(const ip_anim *a)`
 - Depends on: `include/interp.h`
+
+## src/js_canvas.c
+- Doc: canvas_alloc: return cv; } static double arg_num(JSContext *ctx, int argc, JSValueConst *argv...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jc_state` (struct, line 26)
+  - `jc_canvas` (struct, line 36)
+  - `jc_image` (struct, line 43)
+  - `jc_canvas` (type_alias, line 25) `typedef struct jc_canvas jc_canvas;`
+  - `refs` (type_alias, line 26) `typedef struct jc_state { int refs;`
+  - `state_unref` (function, line 50) `static void state_unref(jc_state *s)`
+  - `unbind` (function, line 54) `static void unbind(jc_canvas *cv)`
+  - `canvas_release` (function, line 61) `static void canvas_release(jc_canvas *cv)`
+  - `state_finalizer` (function, line 71) `static void state_finalizer(JSRuntime *rt, JSValue val)`
+  - `canvas_finalizer` (function, line 75) `static void canvas_finalizer(JSRuntime *rt, JSValue val)`
+  - `image_finalizer` (function, line 84) `static void image_finalizer(JSRuntime *rt, JSValue val)`
+  - `state_of` (function, line 98) `static jc_state *state_of(JSValueConst this_val)`
+  - `canvas_of` (function, line 101) `static jc_canvas *canvas_of(JSValueConst v)`
+  - `arg_num` (function, line 105) `static double arg_num(JSContext *ctx, int argc, JSValueConst *argv, int i)`
+  - `dim_of` (function, line 110) `static uint32_t dim_of(double d)`
+  - `canvas_alloc` (function, line 117) `static void canvas_alloc(jc_canvas *cv, uint32_t w, uint32_t h)`
+  - `n_create` (function, line 135) `static JSValue n_create(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_resize` (function, line 152) `static JSValue n_resize(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_bind` (function, line 160) `static JSValue n_bind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_op` (function, line 176) `static JSValue n_op(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_dims` (function, line 222) `static JSValue n_dims(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_get_transform` (function, line 240) `static JSValue n_get_transform(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_composite` (function, line 250) `static JSValue n_composite(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_norm` (function, line 262) `static JSValue n_norm(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_color` (function, line 276) `static JSValue n_color(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `array_len` (function, line 292) `static int array_len(JSContext *ctx, JSValueConst a, uint32_t *n)`
+  - `n_grad` (function, line 300) `static JSValue n_grad(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_dash` (function, line 337) `static JSValue n_dash(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_draw` (function, line 357) `static JSValue n_draw(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_get_data` (function, line 386) `static JSValue n_get_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_put_data` (function, line 405) `static JSValue n_put_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `new_image` (function, line 425) `static JSValue new_image(JSContext *ctx, jc_state *s, img_pixels *px)`
+  - `decode_bytes` (function, line 445) `static JSValue decode_bytes(JSContext *ctx, jc_state *s, const uint8_t *b, size_t n)`
+  - `n_decode` (function, line 454) `static JSValue n_decode(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_decode_data` (function, line 463) `static JSValue n_decode_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_from_rgba` (function, line 479) `static JSValue n_from_rgba(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_from_argb` (function, line 501) `static JSValue n_from_argb(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `n_snap` (function, line 516) `static JSValue n_snap(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `jc_install` (function, line 823) `jd_status jc_install(js_context *ctx, int load_images)`
+  - `state_from` (function, line 863) `static jc_state *state_from(js_context *ctx)`
+  - `jc_take_dirty` (function, line 874) `int jc_take_dirty(js_context *ctx)`
+  - `jc_canvas_pixels` (function, line 882) `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h)`
+  - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
+- Depends on: `include/canvas2d.h`, `include/data_url.h`, `include/freedom_config.h`, `include/image_decode.h`, `include/js_canvas.h`, `include/js_sandbox.h`, `include/svg_raster.h`, `src/js_native_internal.h`
 
 ## src/js_custom_elements.c
 - Layer: utility

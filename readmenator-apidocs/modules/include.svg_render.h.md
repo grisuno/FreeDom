@@ -59,7 +59,7 @@ typedef struct sv_seg
 typedef struct sv_shape
 ```
 
-One paintable shape, already resolved: presentation attributes inherited from the <g> chain, and `m` the flattened affine transform of that chain (a,b,c,d,e,f in Cairo order).
+One paintable shape, already resolved: presentation attributes inherited from the <g> chain, and [`m`](src.canvas2d.c.md#m) the flattened affine transform of that chain (a,b,c,d,e,f in Cairo order).
 
 Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) = currentColor (the painter substitutes the inherited text colour).
 
@@ -147,7 +147,7 @@ typedef struct sv_seg { int verb;
 typedef struct sv_shape { int kind;
 ```
 
-One paintable shape, already resolved: presentation attributes inherited from the <g> chain, and `m` the flattened affine transform of that chain (a,b,c,d,e,f in Cairo order).
+One paintable shape, already resolved: presentation attributes inherited from the <g> chain, and [`m`](src.canvas2d.c.md#m) the flattened affine transform of that chain (a,b,c,d,e,f in Cairo order).
 
 Colours are packed 0xRRGGBB, -1 = none, CC_COLOR_CURRENT (-2) = currentColor (the painter substitutes the inherited text colour).
 

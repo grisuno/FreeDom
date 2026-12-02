@@ -56,6 +56,14 @@ dentro de esa llamada no conserva su fuente.
   tiene propiedades propias. Los valores siguen siendo los de `anti_fp`/`identity`, y asignarlos
   no los cambia (getter sin setter). La lista de plugins y tipos MIME es la de Firefox
   (5 visores PDF, `application/pdf` + `text/pdf`) y `pdfViewerEnabled` es `true`.
+- **`document` (tanda 114).** Como en Firefox, `document` solo tiene `location` como propiedad
+  propia; los métodos y atributos (`getElementById`, `querySelector`, `body`, `title`,
+  `readyState`, ...) viven en `Document.prototype` (enumerables, configurables; los métodos
+  `writable`). Cada miembro del prototipo despacha a la implementación del documento sobre el que
+  se invoca (registro privado por documento, `WeakMap`); invocado sobre un objeto que no es un
+  documento sellado lanza `TypeError` (como WebIDL). Las claves internas `__*` del host no se
+  mueven. Caso real: el integrity probe de hCaptcha envuelve `Document.prototype.querySelector`
+  con un `Proxy`; con el prototipo vacío lanzaba y el widget nunca se construía.
 - **`CSS.supports`.** `CSS.supports(prop, valor)` y `CSS.supports('(prop: valor)')` responden
   `true` solo si la propiedad es una que el motor implementa (lista cerrada espejo de la cascada)
   y el valor no esta vacio; lo desconocido es `false` (fail-closed: una pagina que cree que algo

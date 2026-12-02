@@ -25,6 +25,7 @@ flowchart LR
     n_src_hls_c__hls_parse["hls.hls_parse"]
     n_src_hls_c__hls_resolve_url["hls.hls_resolve_url"]
     n_src_hls_c__hls_segment_payload["hls.hls_segment_payload"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_hls_c__LLVMFuzzerTestOneInput -.-> n_gui_browser_ui_c__strcmp
     n_fuzz_fuzz_hls_c__LLVMFuzzerTestOneInput -.-> n_include_hls_h__hls_playlist_free
     n_fuzz_fuzz_hls_c__LLVMFuzzerTestOneInput -.-> n_include_hls_h__hls_select_variant
@@ -35,6 +36,7 @@ flowchart LR
     n_fuzz_fuzz_hls_c__LLVMFuzzerTestOneInput -.-> n_src_hls_c__hls_parse
     n_fuzz_fuzz_hls_c__LLVMFuzzerTestOneInput -.-> n_src_hls_c__hls_resolve_url
     n_fuzz_fuzz_hls_c__LLVMFuzzerTestOneInput -.-> n_src_hls_c__hls_segment_payload
+    n_fuzz_fuzz_hls_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -58,6 +60,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`hls_playlist_free`](include.hls.h.md#hls_playlist_free), [`hls_select_variant`](include.hls.h.md#hls_select_variant), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`rp_site_of`](include.request_policy.h.md#rp_site_of), [`strncmp`](src.css_color.c.md#strncmp), [`hls_mirror_url`](src.hls.c.md#hls_mirror_url), [`hls_parse`](src.hls.c.md#hls_parse), [`hls_resolve_url`](src.hls.c.md#hls_resolve_url), [`hls_segment_payload`](src.hls.c.md#hls_segment_payload)
+*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`hls_playlist_free`](include.hls.h.md#hls_playlist_free), [`hls_select_variant`](include.hls.h.md#hls_select_variant), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`rp_site_of`](include.request_policy.h.md#rp_site_of), [`strncmp`](src.css_color.c.md#strncmp), [`hls_mirror_url`](src.hls.c.md#hls_mirror_url), [`hls_parse`](src.hls.c.md#hls_parse), [`hls_resolve_url`](src.hls.c.md#hls_resolve_url), [`hls_segment_payload`](src.hls.c.md#hls_segment_payload), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

@@ -82,3 +82,108 @@ Verificado en la GUI (Xvfb+weston, `FREEDOM_AS_HOST`, `FREEDOM_JS=allowlist`): e
 El `<iframe>` se marca tras construir la primera vista, asi que la GUI registra la ranura de imagen del frame al
 llegar sus operaciones (`ensure_frame_slots`), y todo re-render de la pagina usa las mismas capacidades que la
 primera carga (`page_render_caps`), no las del toggle del usuario.
+
+## 6. El frame como ventana: clic, `window.open` y popups (tanda 111, 2026-11-30)
+
+Caso: el botón "Sign in with Google" es un `<iframe>` de `accounts.google.com`; el clic ocurre
+DENTRO del frame y es el frame quien llama `window.open`. El popup habla con su `opener` (el frame),
+y el frame con su padre por `postMessage` (§4). Doctrina: allow∩js recibe todo (`spec/popup_link.md`).
+
+- **Uid de ventana por frame.** `fh_set_window_hooks(h, uid_fn, sink_fn, ctx)`: cada frame que se
+  integra recibe un uid de `uid_fn` (el mismo espacio de uids que las pestañas: `popup_link` no
+  distingue pestaña de frame). 0 = sin uid (headless, tests sin hooks).
+- **Sumidero.** Tras CADA operación de un frame (carga, tick, mensaje, clic, evento) el host llama
+  `sink_fn(ctx, uid, url, page)` con el `tab_page` del frame: el dueño lee de ahí las ops `WIN_*`
+  (8..11), los `open_urls`/`open_tokens` (solo en gesto) y `open_dropped`. Con `page == NULL` el frame
+  dejó de existir (el dueño hace `pl_gone`). El sumidero solo ENCOLA: nunca re-entra al host.
+- **Vista viva.** Toda respuesta con vista (no solo el tick) reemplaza la vista del frame y sube la
+  generación (antes un `postMessage` que mutaba el frame no se repintaba).
+- `fh_window_click(h, uid, node)`: `tab_click` en el worker del frame (es un gesto: `open` válido),
+  procesa sus ops. `fh_window_event(h, uid, kind, id, data, len)`: `tab_ws_event` (mensajes
+  `WIN_MSG`/`WIN_CLOSED` del popup al frame). `fh_window_url(h, uid)`: URL actual del frame.
+  `fh_frame_uid(h, url)`: el uid del frame cargado desde `url` (el pintor nombra frames por URL).
+  Uid desconocido => -1, nada se ejecuta.
+- **GUI.** Un clic dentro de la caja pintada de un frame se traduce a coordenadas del frame (escala
+  caja/superficie), se hace el hit-test sobre el MISMO layout con que se pintó (`paint_doc_surface`:
+  ancho de la caja, margen 0) y va a `fh_window_click`. El frame no recibe hover ni teclado todavía.
+
+## 7. Consola del frame (tanda 114, 2026-12-01)
+
+Firefox muestra en la misma consola los `console.*` y las excepciones de cada iframe; antes Freedom
+los descartaba (el `tab_page.console` del frame se liberaba sin leer) y un widget como hCaptcha
+fallaba en silencio.
+
+- `const fb_buffer *fh_console(const fh_host *h)`: transcripción de TODOS los frames de este host,
+  en orden de llegada, solo-anexar. NULL si `h` es NULL.
+- **Dado** un frame cuyo worker escribe `console.log('x')` **cuando** el host procesa ese resultado
+  **entonces** `fh_console` tiene una entrada más con ese texto; las entradas sin ubicación llevan
+  como `file` la URL del frame (para saber DE QUÉ ventana vino).
+- **Dado** el mismo resultado procesado otra vez (el worker devuelve su transcripción acumulada en
+  cada respuesta) **entonces** no se duplica: cada slot recuerda cuántas entradas ya copió.
+- **Dado** un frame que se cierra **entonces** sus líneas permanecen (como en Firefox) hasta que el
+  host se libera (navegación del padre).
+- Topes: los de `fb_buffer` (8192 entradas, 4 MiB); al llenarse marca `overflow`, nunca crece.
+- GUI: Freebug lista la consola de la página y, a continuación, la de sus frames.
+
+## 8. Ticks de frame fuera del hilo de la ventana (tanda 114, 2026-12-01)
+
+Antes `fh_tick` hacía `tab_tick` SÍNCRONO de cada frame: un widget que calcula (la prueba de trabajo
+de hCaptcha en su frame de desafío) congelaba la ventana entera mientras duraba.
+
+- **Dado** un host asíncrono (`fh_set_async(h, 1)`, la GUI) **cuando** `fh_tick` encuentra un frame
+  libre **entonces** lanza su tick con `tab_tick_async` y vuelve sin esperar; un tick en curso no
+  se toca (los ms transcurridos se acumulan y van en el siguiente).
+- **Dado** un tick terminado (`tab_async_done`: el evento de fin ya está señalado, sin bloquear)
+  **cuando** llega el siguiente `fh_tick` **entonces** su resultado se procesa como cualquier otro
+  (`frame_result`: vista, ops, consola, sumidero).
+- Mientras haya un tick en vuelo, `fh_tick` devuelve a lo sumo `FH_POLL_MS` (sigue sondeando).
+- Una operación síncrona sobre ese frame (mensaje, clic) espera el tick y descarta su resultado
+  viejo (`tab_async_sync`, contrato de `tab`), como ya ocurre en la pestaña.
+- Host síncrono (tests, headless): sin cambios.
+
+## 9. Geometría y puntero del frame (tanda 115, 2026-12-01)
+
+- **Geometría.** El pintor maqueta el documento del frame para pintarlo; de ESA maquetación sale su tabla
+  de geometría (`paint_doc_surface` con `paint_geom`) y `fh_set_geometry` la entrega al worker del frame
+  antes de su siguiente tick (job asíncrono, como el documento principal), solo cuando cambió (hash). Sin
+  ella todo `offsetWidth`/`getBoundingClientRect` del frame era 0 y hCaptcha calculaba `drawImage(icono,
+  NaN, …)`. Mismo doble gate que la página: el worker solo la acepta con red concedida.
+- **Puntero.** Una pulsación dentro de la caja pintada de un frame CAPTURA el puntero en ese frame hasta
+  soltar (Firefox): `pointerdown,mousedown` al nodo bajo el puntero, cada movimiento `pointermove,mousemove`
+  al mismo nodo (burbujea a los listeners de `document`/`window` que usa un arrastre) aunque el puntero salga
+  de la caja, y al soltar `pointerup,mouseup` y un `click` solo si no hubo desplazamiento (> 3 px). Las
+  coordenadas son locales al frame. El documento de arriba no ve nada de esa pulsación (`fh_window_mouse`).
+- **Frames posicionados.** El hit-test recorre la capa posicionada de arriba abajo antes del flujo (como el
+  de texto); un frame dentro de una caja `absolute` se encuentra en su sub-maquetación. Si una caja
+  posicionada lo cubre, decide el `z-index` del ancestro del frame que es hermano del oclusor en su
+  contexto común (el envoltorio `relative; z-index:1` del desafío de hCaptcha sobre su fondo `fixed;
+  z-index:0; opacity:.05`).
+- **Imágenes del frame.** Se cargan también sus `background-image` CSS, y las superficies decodificadas se
+  reutilizan entre repintados por URL (`img_memo`, `spec/img_memo.md`), vaciadas al cambiar de página.
+
+
+## 10. Teclado, hover, `load` y ventanas de frames (tanda 116, 2026-12-02)
+- **Hover:** mover el puntero sobre la caja pintada de un frame entrega `pointerover,mouseover,
+  pointermove,mousemove` al nodo bajo el puntero (cada 30 ms como mucho) y `pointerout,mouseout`
+  al salir (`frame_hover` en la ventana, `fh_window_mouse`).
+- **Teclado:** un clic en un frame le da el teclado (`fkey_uid`, quita el foco de los controles de la
+  ventana); cada tecla va a `fh_window_key` → `document.activeElement` del frame: `keydown`,
+  `keypress` si es carácter, la edición del control de texto con su `input` (salvo
+  `preventDefault`), `keyup`. La página principal recibe lo mismo (`hostkey`) si ningún control de la
+  GUI tiene el foco; `default_prevented` 2 = lo tomó un control de texto (la ventana no desplaza
+  ni ejecuta atajos).
+- **Foco:** `activeElement`/`hasFocus()` reales: `mousedown` no cancelado enfoca el elemento
+  enfocable más cercano (o `body`), `focus()`/`blur()` lo mueven y disparan `focus`/`blur`/
+  `focusin`/`focusout`.
+- **`load` del iframe:** el padre avisa al documento padre cuando el frame termina de cargar (o
+  falla): `origin\nl<token>\n\nnull`, y el shim dispara `load` en el `<iframe>` con ese token. Un
+  iframe en blanco dispara `load` en una tarea al conectarse (HTML 7.3.1).
+- **`contentWindow`:** `null` si el iframe no está conectado. Mismo origen = una **Window entera**
+  (Proxy): `eval`, constructores y temporizadores de este reino, su `document`, `location` del frame,
+  `parent`/`top`, `window===self`. BotGuard de Google evalúa su programa con
+  `iframe.contentWindow.eval(...)` sobre `/_/bscframe`; sin eso devolvía `not a function` y
+  `MI613e` llevaba ese diagnóstico. Otro origen = solo `postMessage`/`location` (cuyos getters
+  lanzan `SecurityError`). Tests: `test_blank_iframe_window_has_location`,
+  `test_frame_load_event_reaches_parent`, `test_frame_keyboard`.
+- **Vídeo en frames:** cada worker de frame recibe el decodificador del padre
+  (`fh_set_media_decoder`, spec/media_frames.md). Test: `test_frame_draws_its_video`.

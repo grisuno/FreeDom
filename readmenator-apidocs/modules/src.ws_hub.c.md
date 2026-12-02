@@ -43,6 +43,7 @@ flowchart LR
     n_src_secure_fetch_c__sf_ws_send["secure_fetch.sf_ws_send"]
     n_src_ws_hub_c__wh_on_readable(["wh_on_readable"])
     n_src_secure_fetch_c__sf_ws_recv["secure_fetch.sf_ws_recv"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_ws_hub_c__wh_free --> n_src_ws_hub_c__wh_close_all
     n_src_ws_hub_c__wh_free -.-> n_include_chrome_layout_h__close
     n_src_ws_hub_c__wh_open_async -.-> n_include_chrome_layout_h__close
@@ -51,6 +52,7 @@ flowchart LR
     n_src_ws_hub_c__wh_send -.-> n_src_secure_fetch_c__sf_ws_send
     n_src_ws_hub_c__wh_on_readable -.-> n_src_css_c__emit
     n_src_ws_hub_c__wh_on_readable -.-> n_src_secure_fetch_c__sf_ws_recv
+    n_src_ws_hub_c__wh_on_readable -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Structs
@@ -383,7 +385,7 @@ The connection is freed on close.
 
 > **Inherited:** Documentation from [`wh_on_readable`](#wh_on_readable) (include/ws_hub.h:70).
 
-*Calls:* [`emit`](src.css.c.md#emit), [`sf_ws_recv`](src.secure_fetch.c.md#sf_ws_recv)
+*Calls:* [`emit`](src.css.c.md#emit), [`sf_ws_recv`](src.secure_fetch.c.md#sf_ws_recv), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

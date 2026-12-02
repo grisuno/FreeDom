@@ -19,11 +19,14 @@ flowchart LR
     n_src_css_values_c__cv_parse_color_t7(["cv_parse_color_t7"])
     n_src_css_values_c__cv_bg_alpha_of(["cv_bg_alpha_of"])
     n_src_css_values_c__cv_text_color(["cv_text_color"])
+    n_src_css_values_c__CV_LD_MAX(["CV_LD_MAX"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_css_values_c__cv_interp_color --> n_src_css_values_c__cv_parse_color
     n_src_css_values_c__cv_interp_bg --> n_src_css_values_c__cv_parse_color
     n_src_css_values_c__cv_parse_color_t7 --> n_src_css_values_c__cv_bg_alpha_of
     n_src_css_values_c__cv_parse_color_t7 --> n_src_css_values_c__cv_parse_color
     n_src_css_values_c__cv_text_color --> n_src_css_values_c__cv_parse_color_t7
+    n_src_css_values_c__CV_LD_MAX -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -225,5 +228,7 @@ The style stores 0 for "not declared" and 100 is the identity: both are exactly 
 ```c
 #define CV_LD_MAX
 ```
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

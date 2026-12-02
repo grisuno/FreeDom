@@ -1,6 +1,202 @@
 # Subsystem: include (page 3 of 7)
 Previous: [KB_include_p2.md](KB_include_p2.md)
 
+## include/css_select.h
+- Doc: css_attr_match: Sub-selector for :not()/:is()/:where(): a simple compound with only...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `css_attr_match` (struct, line 92)
+  - `css_sub_sel` (struct, line 99)
+  - `css_pseudo_match` (struct, line 116)
+  - `css_compound` (struct, line 126)
+  - `css_sel` (struct, line 143)
+  - `csel_is_alt` (struct, line 197)
+  - `name` (type_alias, line 92) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
+  - `tag` (type_alias, line 98) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
+  - `kind` (type_alias, line 116) `typedef struct css_pseudo_match { int kind;`
+  - `tag` (type_alias, line 126) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
+  - `comb` (type_alias, line 143) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
+  - `text` (type_alias, line 197) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
+  - `csel_anc_reject` (function, line 220) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
+  - `csel_lower_ch` (function, line 265) `static inline char csel_lower_ch(char c)`
+  - `csel_ci_eq` (function, line 269) `static inline int csel_ci_eq(const char *a, const char *b)`
+  - `csel_ci_starts` (function, line 278) `static inline int csel_ci_starts(const char *a, const char *p)`
+  - `csel_span_eq` (function, line 287) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
+  - `csel_substr` (function, line 298) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
+  - `csel_ident_ch` (function, line 306) `static inline int csel_ident_ch(char c)`
+  - `csel_compact_size` (function, line 172) `size_t csel_compact_size(int nparts);`
+  - `csel_compact_dup` (function, line 177) `css_sel *csel_compact_dup(const css_sel *sel);`
+  - `csel_parse` (function, line 181) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
+  - `csel_expand_is` (function, line 201) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
+  - `csel_matches` (function, line 211) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
+  - `csel_element_feature_bits` (function, line 219) `unsigned long long csel_element_feature_bits(const css_element *e);`
+  - `conservative` (function, line 227) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
+  - `identifier` (function, line 233) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
+  - `csel_emit_utf8` (function, line 245) `size_t csel_emit_utf8(unsigned int cp, char *out);`
+  - `csel_unescape` (function, line 247) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
+  - `csel_escape_len` (function, line 249) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
+  - `csel_ident_fold` (function, line 251) `void csel_ident_fold(const char *src, size_t len, char *dst);`
+  - `csel_ident_eq` (function, line 253) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
+  - `csel_read_ident` (function, line 256) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
+  - `csel_decl_end` (function, line 261) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
+  - `FREEDOM_CSS_SELECT_H` (macro, line 2) `#define FREEDOM_CSS_SELECT_H`
+  - `CSS_TOK_MAX` (macro, line 27) `#define CSS_TOK_MAX`
+  - `CSS_MAX_CLASSES_PER_SEL` (macro, line 28) `#define CSS_MAX_CLASSES_PER_SEL`
+  - `CSS_MAX_SUB_SELS` (macro, line 87) `#define CSS_MAX_SUB_SELS`
+  - `CSS_SUB_MAX_ATTRS` (macro, line 88) `#define CSS_SUB_MAX_ATTRS`
+  - `CSS_SUB_MAX_PSEUDOS` (macro, line 89) `#define CSS_SUB_MAX_PSEUDOS`
+  - `CSEL_IS_TEXT_MAX` (macro, line 195) `#define CSEL_IS_TEXT_MAX`
+  - `CSEL_IS_MAX_ALT` (macro, line 196) `#define CSEL_IS_MAX_ALT`
+  - `CSEL_FOLD_PREFIX` (macro, line 240) `#define CSEL_FOLD_PREFIX`
+  - `CSEL_FOLD_MARK` (macro, line 241) `#define CSEL_FOLD_MARK`
+  - `CSEL_IDENT_SCRATCH` (macro, line 242) `#define CSEL_IDENT_SCRATCH`
+- Depends on: `include/css.h`
+- Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
+
+## include/css_text.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ct_interp_fontfamily` (function, line 10) `int ct_interp_fontfamily(const char *v);`
+  - `ct_interp_texttransform` (function, line 11) `int ct_interp_texttransform(const char *v);`
+  - `ct_interp_opacity` (function, line 12) `int ct_interp_opacity(const char *v);`
+  - `ct_interp_valign` (function, line 13) `int ct_interp_valign(const char *v);`
+  - `ct_expand_valign` (function, line 14) `int ct_expand_valign(const char *val, css_decl *dst, int cap);`
+  - `ct_interp_transition_property` (function, line 15) `int ct_interp_transition_property(const char *v);`
+  - `ct_interp_whitespace` (function, line 16) `int ct_interp_whitespace(const char *v);`
+  - `ct_interp_tabsize` (function, line 17) `int ct_interp_tabsize(const char *v);`
+  - `ct_interp_textdeco_style` (function, line 18) `int ct_interp_textdeco_style(const char *v);`
+  - `ct_interp_textdeco_thickness` (function, line 19) `int ct_interp_textdeco_thickness(const char *v);`
+  - `ct_interp_aspect_ratio` (function, line 20) `int ct_interp_aspect_ratio(const char *v, int *num, int *den);`
+  - `ct_interp_direction` (function, line 21) `int ct_interp_direction(const char *v);`
+  - `ct_interp_liststyle` (function, line 22) `int ct_interp_liststyle(const char *v);`
+  - `ct_interp_spacing` (function, line 23) `int ct_interp_spacing(const char *v, int *out);`
+  - `ct_emit_spacing` (function, line 24) `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);`
+  - `ct_expand_shadow` (function, line 25) `int ct_expand_shadow(const char *val, css_decl *dst, int cap);`
+  - `FREEDOM_CSS_TEXT_H` (macro, line 2) `#define FREEDOM_CSS_TEXT_H`
+- Depends on: `include/css_decl.h`
+- Imported by: `src/css.c`, `src/css_text.c`, `tests/test_css_text.c`
+
+## include/css_values.h
+- Doc: Single owner of CSS value interpretation for colors and backgrounds.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cv_parse_color` (function, line 12) `int cv_parse_color(const char *v);`
+  - `cv_interp_color` (function, line 13) `int cv_interp_color(const char *v);`
+  - `cv_color_ok` (function, line 14) `int cv_color_ok(int c);`
+  - `cv_bg_alpha_of` (function, line 15) `int cv_bg_alpha_of(const char *v);`
+  - `cv_filter_scale` (function, line 20) `double cv_filter_scale(int pct);`
+  - `cv_parse_color_t7` (function, line 24) `int cv_parse_color_t7(const char *v);`
+  - `black` (function, line 27) `* transparent black (127 << 24) -- text that paints nothing, not an absent * value. CC_COLOR_CURRENT and -1...`
+  - `cv_interp_bg` (function, line 30) `int cv_interp_bg(const char *v);`
+  - `FREEDOM_CSS_VALUES_H` (macro, line 2) `#define FREEDOM_CSS_VALUES_H`
+- Imported by: `gui/browser_ui.c`, `src/canvas2d.c`, `src/css.c`, `src/css_box.c`, `src/css_gradient.c`, `src/css_text.c`, `src/css_values.c`, `tests/test_css_values.c`
+
+## include/css_vars.h
+- Doc: cvr_table: Zero-initialise ({0}) before first use.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `cvr_ent` (struct, line 28)
+  - `cvr_table` (struct, line 35)
+  - `cvr_chain` (struct, line 46)
+  - `cvr_scope` (struct, line 54)
+  - `name` (function, line 62) `* name (last declaration wins). Returns 1 when stored, 0 when dropped: a name that * is not "--" + at least one...`
+  - `cvr_get` (function, line 69) `const char *cvr_get(const cvr_table *t, const char *name, size_t nlen);`
+  - `cvr_count` (function, line 71) `size_t cvr_count(const cvr_table *t);`
+  - `cvr_reset` (function, line 75) `void cvr_reset(cvr_table *t);`
+  - `cvr_free` (function, line 78) `void cvr_free(cvr_table *t);`
+  - `cvr_collect_decls` (function, line 83) `void cvr_collect_decls(cvr_table *t, const char *s, size_t a, size_t b);`
+  - `declaration` (function, line 91) `* then drops the whole declaration (CSS Variables 1: invalid at computed time). */ int cvr_resolve(const char *val...`
+  - `cvr_lookup` (function, line 96) `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen);`
+  - `FREEDOM_CSS_VARS_H` (macro, line 2) `#define FREEDOM_CSS_VARS_H`
+  - `CVR_NAME_MAX` (macro, line 19) `#define CVR_NAME_MAX`
+  - `CVR_VALUE_MAX` (macro, line 20) `#define CVR_VALUE_MAX`
+  - `CVR_MAX_ENTRIES` (macro, line 21) `#define CVR_MAX_ENTRIES`
+  - `CVR_MAX_DEPTH` (macro, line 22) `#define CVR_MAX_DEPTH`
+  - `CVR_MAX_LOOKUPS` (macro, line 26) `#define CVR_MAX_LOOKUPS`
+  - `CVR_CHAIN_MAX` (macro, line 45) `#define CVR_CHAIN_MAX`
+- Imported by: `src/css.c`, `src/css_vars.c`, `src/page_view.c`, `tests/test_css.c`, `tests/test_css_vars.c`
+
+## include/data_url.h
+- Doc: du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/...
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `du_status` (enum, line 27)
+  - `allocation` (function, line 21) `* * du_base64_payload does no allocation (it only slices the caller's url string);`
+  - `du_is_data_url` (function, line 46) `int du_is_data_url(const char *url);`
+  - `worker` (function, line 59) `* the confined worker (du_decode). */ du_status du_shape_ok(const char *url);`
+  - `closed` (function, line 65) `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
+  - `FREEDOM_DATA_URL_H` (macro, line 2) `#define FREEDOM_DATA_URL_H`
+  - `DU_MAX_ENCODED_LEN` (macro, line 43) `#define DU_MAX_ENCODED_LEN`
+- Imported by: `fuzz/fuzz_data_url.c`, `gui/browser_ui.c`, `src/data_url.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/tab.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
+
+## include/disk_store.h
+- Doc: ds_free: Reads and decrypts path.
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `ds_status` (enum, line 25)
+  - `ds_free` (function, line 47) `void ds_free(uint8_t *buf, size_t len);`
+  - `FREEDOM_DISK_STORE_H` (macro, line 2) `#define FREEDOM_DISK_STORE_H`
+- Depends on: `include/local_store.h`
+- Imported by: `src/disk_store.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
+
+## include/doc_title.h
+- Doc: doc_title -- the <title> of a received document that has not been laid out yet
+- Layer: utility
+- Language: h
+- Symbols:
+  - `dt_scan` (function, line 20) `int dt_scan(const char *html, size_t len, char *out, size_t cap);`
+  - `FREEDOM_DOC_TITLE_H` (macro, line 5) `#define FREEDOM_DOC_TITLE_H`
+  - `DT_SCAN_MAX` (macro, line 14) `#define DT_SCAN_MAX`
+- Imported by: `fuzz/fuzz_doc_title.c`, `gui/browser_ui.c`, `src/doc_title.c`, `tests/test_doc_title.c`
+
+## include/dom.h
+- Doc: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `dom_status` (enum, line 26)
+  - `dom_place` (enum, line 202)
+  - `dom_node_id` (type_alias, line 34) `typedef uint32_t dom_node_id;`
+  - `dom_index` (type_alias, line 40) `typedef struct dom_index dom_index;`
+  - `dom_free` (function, line 48) `void dom_free(dom_index *idx);`
+  - `dom_node_count` (function, line 51) `size_t dom_node_count(const dom_index *idx);`
+  - `tree` (function, line 59) `* tree (the index only grows, so a node a script removed is still registered and must not be * found);`
+  - `dom_is_connected` (function, line 65) `int dom_is_connected(const dom_index *idx, dom_node_id node);`
+  - `count` (function, line 68) `* match count (which may exceed cap, so the caller can size a buffer). */ size_t dom_get_by_tag(const dom_index...`
+  - `dom_get_by_class` (function, line 71) `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);`
+  - `dom_matches` (function, line 100) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);`
+  - `dom_document_position` (function, line 110) `size_t dom_document_position(const dom_index *idx, dom_node_id node);`
+  - `dom_precedes` (function, line 113) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);`
+  - `dom_tag_name` (function, line 127) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
+  - `dom_get_attribute` (function, line 130) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);`
+  - `dom_attribute_names` (function, line 137) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);`
+  - `dom_text_content` (function, line 142) `const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len);`
+  - `dom_document_title` (function, line 145) `const char *dom_document_title(const dom_index *idx, size_t *len);`
+  - `valid` (function, line 150) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
+  - `DOM` (function, line 161) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
+  - `cycle` (function, line 184) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+  - `parent` (function, line 211) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `dom_node_kind` (function, line 227) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
+  - `index` (function, line 243) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `length` (function, line 268) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+  - `process` (function, line 275) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+  - `sight` (function, line 280) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+  - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
+  - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
+  - `DOM_KIND_NONE` (macro, line 218) `#define DOM_KIND_NONE`
+  - `DOM_KIND_ELEMENT` (macro, line 219) `#define DOM_KIND_ELEMENT`
+  - `DOM_KIND_TEXT` (macro, line 220) `#define DOM_KIND_TEXT`
+  - `DOM_KIND_COMMENT` (macro, line 221) `#define DOM_KIND_COMMENT`
+  - `DOM_MAX_HANDLES` (macro, line 224) `#define DOM_MAX_HANDLES`
+- Depends on: `include/html_parse.h`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view.c`, `src/tab.c`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_page_view.c`
+
 ## include/dom_debug.h
 - Doc: dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec...
 - Layer: utility
@@ -204,13 +400,14 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `fbk_add` (function, line 49) `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id);`
   - `fbk_remove` (function, line 52) `void fbk_remove(fbk_table *t, int id);`
   - `fbk_origin` (function, line 55) `const char *fbk_origin(const fbk_table *t, int id);`
+  - `fbk_target_admits` (function, line 61) `int fbk_target_admits(const char *target, const char *snd, const char *recv);`
   - `FREEDOM_FRAME_BROKER_H` (macro, line 2) `#define FREEDOM_FRAME_BROKER_H`
   - `FBK_MAX_FRAMES` (macro, line 16) `#define FBK_MAX_FRAMES`
   - `FBK_MAX_DEPTH` (macro, line 17) `#define FBK_MAX_DEPTH`
   - `FBK_MAX_MSG` (macro, line 18) `#define FBK_MAX_MSG`
   - `FBK_ORIGIN_MAX` (macro, line 19) `#define FBK_ORIGIN_MAX`
   - `FBK_URL_MAX` (macro, line 20) `#define FBK_URL_MAX`
-- Imported by: `fuzz/fuzz_frame_broker.c`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`
+- Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/browser_ui.c`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_popup_link.c`
 
 ## include/frame_clock.h
 - Doc: active: frame_clock (fc_) — pure animation frame scheduler.
@@ -227,24 +424,38 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Imported by: `gui/browser_ui.c`, `src/frame_clock.c`, `tests/test_frame_clock.c`
 
 ## include/frame_host.h
-- Doc: fh_new: top_url: the trusted top document; fetch/fetch_ctx: the page's policy-gated subresource...
+- Doc: fb_buffer: Every frame's console.* output and uncaught exceptions, in arrival order, append-only...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `fh_host` (type_alias, line 20) `typedef struct fh_host fh_host;`
-  - `fh_new` (function, line 29) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);`
-  - `fh_set_async` (function, line 35) `void fh_set_async(fh_host *h, int on);`
-  - `fh_free` (function, line 39) `void fh_free(fh_host *h);`
-  - `fh_apply_top` (function, line 43) `void fh_apply_top(fh_host *h, const tab_page *page);`
-  - `fh_tick` (function, line 47) `int fh_tick(fh_host *h, int elapsed_ms);`
-  - `fh_count` (function, line 50) `int fh_count(const fh_host *h);`
-  - `it` (function, line 53) `* confined worker last built it (NULL when no live frame has that URL);`
-  - `fh_frame_view` (function, line 56) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);`
-  - `fh_generation` (function, line 59) `unsigned fh_generation(const fh_host *h);`
+  - `fb_buffer` (struct, line 121)
+  - `fh_host` (type_alias, line 22) `typedef struct fh_host fh_host;`
+  - `fh_new` (function, line 31) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);`
+  - `fh_set_async` (function, line 37) `void fh_set_async(fh_host *h, int on);`
+  - `fh_set_media_decoder` (function, line 41) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);`
+  - `fh_free` (function, line 45) `void fh_free(fh_host *h);`
+  - `fh_apply_top` (function, line 49) `void fh_apply_top(fh_host *h, const tab_page *page);`
+  - `fh_tick` (function, line 53) `int fh_tick(fh_host *h, int elapsed_ms);`
+  - `fh_set_geometry` (function, line 58) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);`
+  - `fh_count` (function, line 61) `int fh_count(const fh_host *h);`
+  - `it` (function, line 64) `* confined worker last built it (NULL when no live frame has that URL);`
+  - `fh_frame_view` (function, line 67) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);`
+  - `fh_set_window_hooks` (function, line 78) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
+  - `fh_frame_uid` (function, line 81) `uint32_t fh_frame_uid(const fh_host *h, const char *url);`
+  - `fh_window_url` (function, line 84) `const char *fh_window_url(const fh_host *h, uint32_t uid);`
+  - `fh_window_click` (function, line 87) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);`
+  - `fh_window_click_at` (function, line 89) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);`
+  - `fh_window_mouse` (function, line 94) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...`
+  - `fh_window_key` (function, line 100) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);`
+  - `fh_window_event` (function, line 104) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);`
+  - `written` (function, line 108) `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
+  - `fh_set_port_hook` (function, line 113) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);`
+  - `fh_generation` (function, line 116) `unsigned fh_generation(const fh_host *h);`
+  - `fh_console` (function, line 122) `const struct fb_buffer *fh_console(const fh_host *h);`
   - `FREEDOM_FRAME_HOST_H` (macro, line 2) `#define FREEDOM_FRAME_HOST_H`
-  - `FH_MAX_DEPTH` (macro, line 18) `#define FH_MAX_DEPTH`
-  - `FH_POLL_MS` (macro, line 19) `#define FH_POLL_MS`
-- Depends on: `include/page_view.h`, `include/tab.h`
+  - `FH_MAX_DEPTH` (macro, line 20) `#define FH_MAX_DEPTH`
+  - `FH_POLL_MS` (macro, line 21) `#define FH_POLL_MS`
+- Depends on: `include/js_geom.h`, `include/page_view.h`, `include/tab.h`
 - Imported by: `gui/browser_ui.c`, `src/frame_host.c`, `src/freedom.c`, `tests/test_frame_host.c`
 
 ## include/freebug.h
@@ -270,227 +481,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FB_MAX_ENTRY_BYTES` (macro, line 57) `#define FB_MAX_ENTRY_BYTES`
   - `FB_MAX_TOTAL_BYTES` (macro, line 58) `#define FB_MAX_TOTAL_BYTES`
   - `FB_MAX_FILE_BYTES` (macro, line 62) `#define FB_MAX_FILE_BYTES`
-- Imported by: `fuzz/fuzz_freebug.c`, `gui/browser_ui.c`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/freebug.c`, `src/freedom.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab.c`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
-
-## include/freedom_config.h
-- Layer: infrastructure
-- Language: h
-- Symbols:
-  - `FREEDOM_CONFIG_H` (macro, line 14) `#define FREEDOM_CONFIG_H`
-  - `FC_PNG_PAGE_W` (macro, line 20) `#define FC_PNG_PAGE_W`
-  - `FC_MONO_DEFAULT_PX` (macro, line 26) `#define FC_MONO_DEFAULT_PX`
-  - `FC_SMOOTH_SCROLL_MS` (macro, line 31) `#define FC_SMOOTH_SCROLL_MS`
-  - `FC_SMOOTH_SCROLL_FRAME_MS` (macro, line 32) `#define FC_SMOOTH_SCROLL_FRAME_MS`
-  - `FC_SMOOTH_SCROLL_ANCHOR_MS` (macro, line 35) `#define FC_SMOOTH_SCROLL_ANCHOR_MS`
-  - `FC_ANCHOR_HOLD_MS` (macro, line 38) `#define FC_ANCHOR_HOLD_MS`
-  - `FC_JS_FRAGMENT_DEPTH` (macro, line 41) `#define FC_JS_FRAGMENT_DEPTH`
-  - `FC_HEADLESS_VIEW_H` (macro, line 45) `#define FC_HEADLESS_VIEW_H`
-  - `FC_TRUSTED_JS_BUDGET_MS` (macro, line 51) `#define FC_TRUSTED_JS_BUDGET_MS`
-  - `FC_PNG_MARGIN` (macro, line 55) `#define FC_PNG_MARGIN`
-  - `FC_PNG_MAX_H` (macro, line 60) `#define FC_PNG_MAX_H`
-  - `FC_FLEX_MEASURE_W` (macro, line 66) `#define FC_FLEX_MEASURE_W`
-  - `FC_FLEX_MIN_MEASURE_W` (macro, line 72) `#define FC_FLEX_MIN_MEASURE_W`
-  - `FC_FONT_CHAIN_MAX` (macro, line 77) `#define FC_FONT_CHAIN_MAX`
-  - `FC_MAX_BOXES` (macro, line 82) `#define FC_MAX_BOXES`
-  - `FC_FONT_FALLBACK_PX` (macro, line 87) `#define FC_FONT_FALLBACK_PX`
-  - `FC_UI_FONT_SIZE` (macro, line 91) `#define FC_UI_FONT_SIZE`
-  - `FC_MAX_AUTHOR_CSS_BYTES` (macro, line 99) `#define FC_MAX_AUTHOR_CSS_BYTES`
-  - `FC_SHC_MAX_TEXT_BYTES` (macro, line 105) `#define FC_SHC_MAX_TEXT_BYTES`
-  - `FC_SHC_MAX_QUERIES` (macro, line 111) `#define FC_SHC_MAX_QUERIES`
-  - `FC_MASK_CACHE_BYTES` (macro, line 116) `#define FC_MASK_CACHE_BYTES`
-  - `FC_MASK_CACHE_ENTRIES` (macro, line 117) `#define FC_MASK_CACHE_ENTRIES`
-  - `FC_LAZY_IMAGE_MARGIN_PX` (macro, line 120) `#define FC_LAZY_IMAGE_MARGIN_PX`
-  - `FC_TAB_OP_NET_BUDGET_MS` (macro, line 126) `#define FC_TAB_OP_NET_BUDGET_MS`
-  - `FC_NET_LOAD_SETTLE_MS` (macro, line 133) `#define FC_NET_LOAD_SETTLE_MS`
-  - `FC_NET_POLL_MS` (macro, line 134) `#define FC_NET_POLL_MS`
-  - `FC_NET_TICK_SETTLE_MS` (macro, line 137) `#define FC_NET_TICK_SETTLE_MS`
-  - `FC_TABLE_TRACK_MAX_PX` (macro, line 141) `#define FC_TABLE_TRACK_MAX_PX`
-- Imported by: `fuzz/fuzz_page_view.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `src/page_view.c`, `src/sheet_cache.c`, `src/svg_paint.c`, `src/tab.c`, `tests/test_sheet_cache.c`, `tests/test_tab.c`
-
-## include/group_index.h
-- Doc: gi_build: Groups item i under keys[i] when 0 <= keys[i] < nkeys (other keys are left out).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `group_index` (function, line 9) `* group_index (gi_) -- stable group-by of n items by an integer key, in CSR form, so a * per-group pass visits only...`
-  - `gi_build` (function, line 20) `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items);`
-  - `FREEDOM_GROUP_INDEX_H` (macro, line 2) `#define FREEDOM_GROUP_INDEX_H`
-- Imported by: `fuzz/fuzz_group_index.c`, `gui/browser_ui.c`, `src/group_index.c`, `tests/test_group_index.c`
-
-## include/hls.h
-- Doc: hls_segment: or variant info.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `hls_segment` (struct, line 29)
-  - `hls_variant` (struct, line 36)
-  - `hls_playlist` (struct, line 45)
-  - `hls_status` (enum, line 21)
-  - `hls_select_variant` (function, line 65) `size_t hls_select_variant(const hls_playlist *pl, int max_w, int max_h);`
-  - `resolved` (function, line 68) `* Writes the absolute URL into resolved (bounded by resolved_sz). Returns the * written length, or 0 on failure. */...`
-  - `hls_playlist_free` (function, line 74) `void hls_playlist_free(hls_playlist *pl);`
-  - `media` (function, line 77) `* media (non-2xx status, HTML/text error body, empty). Recognises MPEG-TS (also * behind a fake image prefix, probed...`
-  - `domain` (function, line 87) `* domain (everything after the first label). Writes NUL-terminated into out and * returns the length, or 0 when...`
-  - `FREEDOM_HLS_H` (macro, line 2) `#define FREEDOM_HLS_H`
-  - `HLS_MAX_MIRRORS` (macro, line 83) `#define HLS_MAX_MIRRORS`
-- Imported by: `fuzz/fuzz_hls.c`, `gui/browser_ui.c`, `include/video_controls.h`, `src/freedom.c`, `src/hls.c`, `tests/test_hls.c`
-
-## include/host_conf.h
-- Doc: hcf_search_dirs: Pure.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `hcf_dirs` (struct, line 20)
-  - `hcf_search_dirs` (function, line 28) `void hcf_search_dirs(const char *env, const char *home, hcf_dirs *out);`
-  - `hcf_search_dirs_from_env` (function, line 31) `void hcf_search_dirs_from_env(hcf_dirs *out);`
-  - `hcf_load_filter` (function, line 35) `hb_set *hcf_load_filter(const hcf_dirs *dirs);`
-  - `hcf_load_allowlist` (function, line 39) `hb_set *hcf_load_allowlist(const hcf_dirs *dirs, const char *fname);`
-  - `FREEDOM_HOST_CONF_H` (macro, line 2) `#define FREEDOM_HOST_CONF_H`
-  - `HCF_MAX_DIRS` (macro, line 15) `#define HCF_MAX_DIRS`
-  - `HCF_PATH_MAX` (macro, line 16) `#define HCF_PATH_MAX`
-  - `HCF_MAX_FILE_BYTES` (macro, line 18) `#define HCF_MAX_FILE_BYTES`
-- Depends on: `include/hostblock.h`
-- Imported by: `gui/browser_ui.c`, `src/freedom.c`, `src/host_conf.c`, `tests/test_host_conf.c`
-
-## include/hostblock.h
-- Doc: hb_new: } hb_list; typedef enum hb_decision { HB_ALLOW = 0,  /* the host may be contacted...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `hb_list` (enum, line 32)
-  - `hb_decision` (enum, line 37)
-  - `hb_status` (enum, line 42)
-  - `hb_set` (type_alias, line 29) `typedef struct hb_set hb_set;`
-  - `hb_new` (function, line 49) `hb_set *hb_new(void);`
-  - `hb_free` (function, line 52) `void hb_free(hb_set *s);`
-  - `walked` (function, line 65) `* walked (the host, then without its first label, ...): any suffix on the allowlist * => HB_ALLOW (allow wins...`
-  - `hb_is_allowlisted` (function, line 75) `int hb_is_allowlisted(const hb_set *s, const char *host);`
-  - `hb_count` (function, line 85) `size_t hb_count(const hb_set *s, hb_list list);`
-  - `FREEDOM_HOSTBLOCK_H` (macro, line 2) `#define FREEDOM_HOSTBLOCK_H`
-- Imported by: `gui/browser_ui.c`, `include/host_conf.h`, `src/freedom.c`, `src/hostblock.c`, `tests/test_hostblock.c`
-
-## include/hostedit.h
-- Doc: he_cdn_kind_t: Which auto-allow switch (config page) a subresource falls under, decided from the...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `he_status` (enum, line 24)
-  - `he_cdn_kind_t` (enum, line 61)
-  - `he_text_has_host` (function, line 46) `int he_text_has_host(const char *text, const char *host);`
-  - `he_suggest` (function, line 55) `int he_suggest(const char *text, const char *query, char results[][HE_MAX_HOST + 1], int max);`
-  - `he_cdn_kind` (function, line 62) `he_cdn_kind_t he_cdn_kind(const char *url);`
-  - `FREEDOM_HOSTEDIT_H` (macro, line 2) `#define FREEDOM_HOSTEDIT_H`
-  - `HE_MAX_HOST` (macro, line 32) `#define HE_MAX_HOST`
-- Imported by: `fuzz/fuzz_identity.c`, `gui/browser_ui.c`, `src/hostedit.c`, `tests/test_hostedit.c`
-
-## include/html_parse.h
-- Doc: hp_script: One executable <script>.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `hp_config` (struct, line 32)
-  - `hp_script` (struct, line 76)
-  - `hp_stylesheet` (struct, line 119)
-  - `hp_status` (enum, line 22)
-  - `max_bytes` (type_alias, line 31) `typedef struct hp_config { size_t max_bytes;`
-  - `hp_document` (type_alias, line 39) `typedef struct hp_document hp_document;`
-  - `dropped` (function, line 47) `* dropped (not executed). */ #define HP_MAX_SCRIPTS ((size_t)4096) /* Returns a configuration with the secure...`
-  - `cfg` (function, line 57) `* policy in cfg (cfg == NULL => secure defaults). No script is ever executed. * html == NULL or out == NULL =>...`
-  - `hp_element_count` (function, line 63) `size_t hp_element_count(const hp_document *doc);`
-  - `hp_script_count` (function, line 64) `size_t hp_script_count(const hp_document *doc);`
-  - `hp_event_handler_count` (function, line 65) `size_t hp_event_handler_count(const hp_document *doc);`
-  - `hp_extract_text` (function, line 69) `char *hp_extract_text(const hp_document *doc, size_t *out_len);`
-  - `hp_get_title` (function, line 70) `char *hp_get_title(const hp_document *doc, size_t *out_len);`
-  - `src` (function, line 90) `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...`
-  - `modules` (function, line 94) `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...`
-  - `hp_free_scripts` (function, line 111) `void hp_free_scripts(hp_script *scripts, size_t count);`
-  - `NULL` (function, line 129) `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...`
-  - `hp_free_stylesheets` (function, line 134) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);`
-  - `hp_free` (function, line 137) `void hp_free(char *buf);`
-  - `hp_document_free` (function, line 140) `void hp_document_free(hp_document *doc);`
-  - `hp_document_root` (function, line 146) `const void *hp_document_root(const hp_document *doc);`
-  - `FREEDOM_HTML_PARSE_H` (macro, line 2) `#define FREEDOM_HTML_PARSE_H`
-  - `HP_DEFAULT_MAX_BYTES` (macro, line 41) `#define HP_DEFAULT_MAX_BYTES`
-  - `HP_MAX_SCRIPTS` (macro, line 48) `#define HP_MAX_SCRIPTS`
-  - `HP_MAX_STYLESHEETS` (macro, line 115) `#define HP_MAX_STYLESHEETS`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_html_parse.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_page_view.c`, `gui/freedom_view.c`, `include/dom.h`, `include/page_view.h`, `src/dom.c`, `src/freedom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view.c`, `src/renderer.c`, `src/tab.c`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_html_parse.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_page_view.c`
-
-## include/http_cache.h
-- Doc: hc_parse_http_date: } hc_class; typedef struct hc_meta { char   final_url[HC_URL_MAX]; char...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `hc_meta` (struct, line 44)
-  - `hc_status` (enum, line 28)
-  - `hc_class` (enum, line 38)
-  - `final_url` (type_alias, line 43) `typedef struct hc_meta { char final_url[HC_URL_MAX];`
-  - `hc_store` (type_alias, line 66) `typedef struct hc_store hc_store;`
-  - `hc_parse_http_date` (function, line 56) `time_t hc_parse_http_date(const char *s);`
-  - `by` (function, line 59) `* something to reuse it by (validator, max-age or Expires). */ int hc_storable(long http_code, const hc_meta *m...`
-  - `hc_lifetime` (function, line 63) `long hc_lifetime(const hc_meta *m);`
-  - `hc_close` (function, line 72) `void hc_close(hc_store *s);`
-  - `hc_body_free` (function, line 78) `void hc_body_free(uint8_t *body, size_t len);`
-  - `hc_clear` (function, line 84) `void hc_clear(hc_store *s);`
-  - `FREEDOM_HTTP_CACHE_H` (macro, line 2) `#define FREEDOM_HTTP_CACHE_H`
-  - `HC_VAL_MAX` (macro, line 20) `#define HC_VAL_MAX`
-  - `HC_URL_MAX` (macro, line 21) `#define HC_URL_MAX`
-  - `HC_TYPE_MAX` (macro, line 22) `#define HC_TYPE_MAX`
-  - `HC_MAX_ENTRY` (macro, line 23) `#define HC_MAX_ENTRY`
-  - `HC_MAX_TOTAL` (macro, line 24) `#define HC_MAX_TOTAL`
-  - `HC_REDIRECT_TTL` (macro, line 25) `#define HC_REDIRECT_TTL`
-  - `HC_HEURISTIC_CAP` (macro, line 26) `#define HC_HEURISTIC_CAP`
-- Depends on: `include/local_store.h`
-- Imported by: `include/cached_fetch.h`, `src/http_cache.c`, `tests/test_http_cache.c`
-
-## include/identity.h
-- Doc: idn_defaults: typedef struct idn_config { char   user_agent[IDN_UA_MAX];  /* "" = FP_USER_AGENT...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `idn_config` (struct, line 36)
-  - `idn_geo_mode` (enum, line 24)
-  - `user_agent` (type_alias, line 35) `typedef struct idn_config { char user_agent[IDN_UA_MAX];`
-  - `idn_defaults` (function, line 49) `void idn_defaults(idn_config *c);`
-  - `idn_is_default` (function, line 52) `int idn_is_default(const idn_config *c);`
-  - `idn_set_user_agent` (function, line 55) `int idn_set_user_agent(idn_config *c, const char *ua);`
-  - `idn_set_languages` (function, line 56) `int idn_set_languages(idn_config *c, const char *list);`
-  - `idn_set_geo` (function, line 57) `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m);`
-  - `idn_clear_geo` (function, line 58) `void idn_clear_geo(idn_config *c);`
-  - `idn_user_agent` (function, line 61) `const char *idn_user_agent(const idn_config *c);`
-  - `idn_accept_language` (function, line 62) `size_t idn_accept_language(const idn_config *c, char *out, size_t cap);`
-  - `idn_primary_language` (function, line 63) `size_t idn_primary_language(const idn_config *c, char *out, size_t cap);`
-  - `idn_serialize` (function, line 67) `size_t idn_serialize(const idn_config *c, char *out, size_t cap);`
-  - `idn_parse` (function, line 71) `void idn_parse(idn_config *c, const char *text);`
-  - `idn_apply_query` (function, line 74) `unsigned idn_apply_query(idn_config *c, const char *query);`
-  - `FREEDOM_IDENTITY_H` (macro, line 2) `#define FREEDOM_IDENTITY_H`
-  - `IDN_UA_MAX` (macro, line 16) `#define IDN_UA_MAX`
-  - `IDN_LANG_MAX` (macro, line 17) `#define IDN_LANG_MAX`
-  - `IDN_LANG_TAGS_MAX` (macro, line 18) `#define IDN_LANG_TAGS_MAX`
-  - `IDN_SERIAL_MAX` (macro, line 19) `#define IDN_SERIAL_MAX`
-  - `IDN_GEO_ACC_MIN` (macro, line 21) `#define IDN_GEO_ACC_MIN`
-  - `IDN_GEO_ACC_MAX` (macro, line 22) `#define IDN_GEO_ACC_MAX`
-- Imported by: `fuzz/fuzz_identity.c`, `gui/browser_ui.c`, `include/settings_page.h`, `src/freedom.c`, `src/identity.c`, `src/tab.c`, `tests/test_identity.c`
-
-## include/image_decode.h
-- Doc: img_pixels: A decoded bitmap that owns its pixel buffer.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `img_pixels` (struct, line 56)
-  - `img_format` (enum, line 33)
-  - `img_status` (enum, line 41)
-  - `width` (type_alias, line 56) `typedef struct img_pixels { uint32_t width;`
-  - `guards` (function, line 25) `* guards (in-memory source only, longjmp error manager so a bad stream never * calls exit(), dimension caps before...`
-  - `img_dimensions_ok` (function, line 84) `int img_dimensions_ok(uint32_t w, uint32_t h);`
-  - `inputs` (function, line 87) `* Degenerate inputs (<= 0) yield (0,0). Pure. */ void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h...`
-  - `decode` (function, line 98) `* the declared dimensions BEFORE the full decode (anti-bomb), decodes to RGB and * expands to BGRA. Rejects non-JPEG...`
-  - `img_pixels_free` (function, line 127) `void img_pixels_free(img_pixels *p);`
-  - `img_format_name` (function, line 130) `const char *img_format_name(img_format f);`
-  - `FREEDOM_IMAGE_DECODE_H` (macro, line 2) `#define FREEDOM_IMAGE_DECODE_H`
-  - `IMG_MAX_SCALE` (macro, line 67) `#define IMG_MAX_SCALE`
-  - `IMG_MAX_DIM` (macro, line 71) `#define IMG_MAX_DIM`
-  - `IMG_MAX_PIXELS` (macro, line 72) `#define IMG_MAX_PIXELS`
-- Imported by: `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `include/svg_raster.h`, `src/image_decode.c`, `src/tab.c`, `tests/test_freedom.c`, `tests/test_image_decode.c`
+- Imported by: `fuzz/fuzz_freebug.c`, `gui/browser_ui.c`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab.c`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

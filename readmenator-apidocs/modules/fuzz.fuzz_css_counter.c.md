@@ -24,6 +24,7 @@ flowchart LR
     n_include_css_counter_h__cnt_state_free["css_counter.cnt_state_free"]
     n_include_css_counter_h__cnt_state_new["css_counter.cnt_state_new"]
     n_src_css_counter_c__cnt_parse_decls["css_counter.cnt_parse_decls"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_css_counter_c__LLVMFuzzerTestOneInput -.-> n_include_css_counter_h__cnt_format
     n_fuzz_fuzz_css_counter_c__LLVMFuzzerTestOneInput -.-> n_include_css_counter_h__cnt_increment
     n_fuzz_fuzz_css_counter_c__LLVMFuzzerTestOneInput -.-> n_include_css_counter_h__cnt_leave
@@ -33,6 +34,7 @@ flowchart LR
     n_fuzz_fuzz_css_counter_c__LLVMFuzzerTestOneInput -.-> n_include_css_counter_h__cnt_state_free
     n_fuzz_fuzz_css_counter_c__LLVMFuzzerTestOneInput -.-> n_include_css_counter_h__cnt_state_new
     n_fuzz_fuzz_css_counter_c__LLVMFuzzerTestOneInput -.-> n_src_css_counter_c__cnt_parse_decls
+    n_fuzz_fuzz_css_counter_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -56,6 +58,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`cnt_format`](include.css_counter.h.md#cnt_format), [`cnt_increment`](include.css_counter.h.md#cnt_increment), [`cnt_leave`](include.css_counter.h.md#cnt_leave), [`cnt_parse_content`](include.css_counter.h.md#cnt_parse_content), [`cnt_reset`](include.css_counter.h.md#cnt_reset), [`cnt_resolve`](include.css_counter.h.md#cnt_resolve), [`cnt_state_free`](include.css_counter.h.md#cnt_state_free), [`cnt_state_new`](include.css_counter.h.md#cnt_state_new), [`cnt_parse_decls`](src.css_counter.c.md#cnt_parse_decls)
+*Calls:* [`cnt_format`](include.css_counter.h.md#cnt_format), [`cnt_increment`](include.css_counter.h.md#cnt_increment), [`cnt_leave`](include.css_counter.h.md#cnt_leave), [`cnt_parse_content`](include.css_counter.h.md#cnt_parse_content), [`cnt_reset`](include.css_counter.h.md#cnt_reset), [`cnt_resolve`](include.css_counter.h.md#cnt_resolve), [`cnt_state_free`](include.css_counter.h.md#cnt_state_free), [`cnt_state_new`](include.css_counter.h.md#cnt_state_new), [`cnt_parse_decls`](src.css_counter.c.md#cnt_parse_decls), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

@@ -18,11 +18,13 @@ flowchart LR
     n_src_download_c__dl_build_path["download.dl_build_path"]
     n_src_download_c__dl_ext_for_type["download.dl_ext_for_type"]
     n_src_download_c__dl_pick_name["download.dl_pick_name"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_download_c__LLVMFuzzerTestOneInput -.-> n_include_download_h__dl_should_download
     n_fuzz_fuzz_download_c__LLVMFuzzerTestOneInput -.-> n_src_css_color_c__strncmp
     n_fuzz_fuzz_download_c__LLVMFuzzerTestOneInput -.-> n_src_download_c__dl_build_path
     n_fuzz_fuzz_download_c__LLVMFuzzerTestOneInput -.-> n_src_download_c__dl_ext_for_type
     n_fuzz_fuzz_download_c__LLVMFuzzerTestOneInput -.-> n_src_download_c__dl_pick_name
+    n_fuzz_fuzz_download_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -46,6 +48,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`dl_should_download`](include.download.h.md#dl_should_download), [`strncmp`](src.css_color.c.md#strncmp), [`dl_build_path`](src.download.c.md#dl_build_path), [`dl_ext_for_type`](src.download.c.md#dl_ext_for_type), [`dl_pick_name`](src.download.c.md#dl_pick_name)
+*Calls:* [`dl_should_download`](include.download.h.md#dl_should_download), [`strncmp`](src.css_color.c.md#strncmp), [`dl_build_path`](src.download.c.md#dl_build_path), [`dl_ext_for_type`](src.download.c.md#dl_ext_for_type), [`dl_pick_name`](src.download.c.md#dl_pick_name), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

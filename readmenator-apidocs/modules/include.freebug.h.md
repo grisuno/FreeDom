@@ -112,7 +112,7 @@ Zero-initialise b (no allocation).
 |---|---|---|---|
 | `b` | `fb_buffer *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput), [`fh_new`](src.frame_host.c.md#fh_new)
 
 ---
 
@@ -232,7 +232,7 @@ Idempotent; safe on NULL.
 |---|---|---|---|
 | `b` | `fb_buffer *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput), [`fh_free`](src.frame_host.c.md#fh_free)
 
 ---
 

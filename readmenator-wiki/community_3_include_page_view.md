@@ -1,14 +1,14 @@
 # include: page_view
 
-*Community 3 | 43 files | cohesion 0.49*
+*Community 3 | 52 files | cohesion 0.52*
 
 ## Definition
 
-This community groups 43 file(s) rooted at `include` with dominant language c (cohesion 0.49). Central symbols: `BLOCK`, `BLOCKED`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_MAUTO_LEFT`, `BT_MAUTO_RIGHT`. Core file: `src/page_view.c` (297 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 52 file(s) rooted at `include` with dominant language c (cohesion 0.52). Central symbols: `BLOCK`, `BLOCKED`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_MAUTO_LEFT`, `BT_MAUTO_RIGHT`. Core file: `tests/test_page_view.c` (244 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
-### `include` (14 files)
+### `include` (17 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -16,10 +16,9 @@ This community groups 43 file(s) rooted at `include` with dominant language c (c
 | `include/box_tree.h` | h | utility | 35 | no |
 | `include/dom_debug.h` | h | utility | 4 | no |
 | `include/flex_layout.h` | h | presentation | 47 | no |
-| `include/freedom_config.h` | h | infrastructure | 29 | no |
-| `include/js_policy.h` | h | business_logic | 7 | no |
+| `include/frame_host.h` | h | utility | 27 | no |
 
-### `tests` (13 files)
+### `tests` (17 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -27,9 +26,9 @@ This community groups 43 file(s) rooted at `include` with dominant language c (c
 | `tests/test_box_tree.c` | c | testing | 76 | no |
 | `tests/test_dom_debug.c` | c | testing | 11 | no |
 | `tests/test_flex_layout.c` | c | testing | 76 | no |
-| `tests/test_js_policy.c` | c | testing | 5 | no |
+| `tests/test_frame_host.c` | c | testing | 37 | no |
 
-### `src` (12 files)
+### `src` (13 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -39,16 +38,17 @@ This community groups 43 file(s) rooted at `include` with dominant language c (c
 | `src/freedom.c` | c | utility | 50 | no |
 | `src/js_policy.c` | c | business_logic | 6 | no |
 
-### `fuzz` (4 files)
+### `fuzz` (5 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_box_tree.c` | c | utility | 3 | yes |
 | `fuzz/fuzz_dom_debug.c` | c | utility | 1 | no |
 | `fuzz/fuzz_grid_minmax.c` | c | utility | 3 | yes |
-| `fuzz/fuzz_page_view.c` | c | presentation | 0 | no |
+| `fuzz/fuzz_msg_port.c` | c | utility | 2 | yes |
+| `fuzz/fuzz_tls_impersonate.c` | c | utility | 0 | no |
 
-*... and 23 more files in this community.*
+*... and 32 more files in this community.*
 
 
 ## Key Symbols
@@ -60,6 +60,8 @@ This community groups 43 file(s) rooted at `include` with dominant language c (c
 - `NMAX` (macro, `fuzz/fuzz_grid_minmax.c:12`) `#define NMAX`
 - `rd_i32` (function, `fuzz/fuzz_grid_minmax.c:14`) `static int rd_i32(const uint8_t **p, size_t *n)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_grid_minmax.c:22`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `mch` (struct, `fuzz/fuzz_msg_port.c:9`)
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_msg_port.c:11`) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - `FREEDOM_BOX_STYLE_H` (macro, `include/box_style.h:2`) `#define FREEDOM_BOX_STYLE_H`
 - `BX_TAG_NAME_MAX` (macro, `include/box_style.h:33`) `#define BX_TAG_NAME_MAX`
 - `bx_display` (enum, `include/box_style.h:35`)
@@ -81,21 +83,18 @@ This community groups 43 file(s) rooted at `include` with dominant language c (c
 - `bx_border_box_h` (function, `include/box_style.h:220`) `double bx_border_box_h(double declared_h, int border_box, double pad_t, double p` - Border-box height for a DECLARED height under box-sizing (CSS 2.1 10.6.3, CSS Box Sizing 3 section 4
 - `block` (function, `include/box_style.h:226`) `* indefinite containing block (cb_h < 0) the value behaves as auto: -1. * Withou`
 - `bx_line_height_px` (function, `include/box_style.h:239`) `double bx_line_height_px(int line_scale, double font_px);` - The used line-height in px of text at font_px for a css line_scale value (spec/box_style.md 4c): 0 =
-- `bx_definite_content_h` (function, `include/box_style.h:241`) `double bx_definite_content_h(double h, double min_h, double max_h, int border_bo`
-- `page` (function, `include/box_style.h:245`) `* instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That *`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 75
-- Cross-boundary resolved imports (EXTRACTED): 78
+- Internal resolved imports (EXTRACTED): 80
+- Cross-boundary resolved imports (EXTRACTED): 73
 
 ## Connections
 
 - [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
 - [EXTRACTED] depends_on community 3 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 5 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/page_view.h.
 - [EXTRACTED] depends_on community 0 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/box_style.h.
-- [EXTRACTED] depends_on community 4 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
-- [EXTRACTED] depends_on community 5 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/ui_render.c imports include/freedom_config.h.
 
 ## Risks
 
@@ -117,30 +116,30 @@ This community groups 43 file(s) rooted at `include` with dominant language c (c
 
 ## Open Questions
 
-- Why do 36 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom_debug.c`)? What purpose do they serve?
+- Why do 45 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom_debug.c`)? What purpose do they serve?
 - What would break if the most connected file in include: page_view changed?
-- Should include: page_view be split, given cohesion 0.49?
+- Should include: page_view be split, given cohesion 0.52?
 
 ## Sources
 
 - `fuzz/fuzz_box_tree.c`
 - `fuzz/fuzz_dom_debug.c`
 - `fuzz/fuzz_grid_minmax.c`
-- `fuzz/fuzz_page_view.c`
+- `fuzz/fuzz_msg_port.c`
+- `fuzz/fuzz_tls_impersonate.c`
 - `include/box_style.h`
 - `include/box_tree.h`
 - `include/dom_debug.h`
 - `include/flex_layout.h`
-- `include/freedom_config.h`
+- `include/frame_host.h`
 - `include/js_policy.h`
+- `include/msg_port.h`
+- `include/net_realm.h`
 - `include/page_view.h`
 - `include/perf_trace.h`
 - `include/render_doc.h`
 - `include/render_policy.h`
-- `include/sheet_cache.h`
+- `include/tab.h`
+- `include/tls_impersonate.h`
 - `include/video_pick.h`
-- `include/webcaps.h`
-- `include/wl_display.h`
-- `src/box_style.c`
-- `src/dom_debug.c`
-- *... and 23 more*
+- *... and 32 more*

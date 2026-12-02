@@ -6,6 +6,7 @@
 #include "js_trusted.h"
 
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -13,16 +14,11 @@
 #include "web_storage.h"
 #include "js_native_internal.h"
 
-/* window.open for a trusted host (plan B4c): noopener semantics -- returns null, so
- * no cross-window reference (and no SOP channel) ever exists; the raw target is only
- * RECORDED (bounded, control characters dropped: it travels as one line) for the
- * parent, which gates it like a navigation and honours it on a user gesture only. */
+/* Trusted-host page surfaces installed before the scripts. window.open itself is installed by
+ * jt_enable_windows (spec/popup_link.md), after the frame shim it chains onto; until then a
+ * placeholder records nothing and opens nothing. */
 static const char JT_OPEN_SHIM[] =
-    "(function(){ var q=[]; __G.__openReq=q;"
-    "  __G.open=function(u){"
-    "    if(u!==undefined&&u!==null&&q.length<4){ var s=String(u);"
-    "      if(!/[\\x00-\\x1f\\x7f]/.test(s)) q.push(s); }"
-    "    return null; };"
+    "(function(){ __G.__openReq=[]; __G.open=function(){ return null; };"
     /* new Image(w, h): an <img> element with the optional size attributes (HTML 4.8.4.1.1).
      * Trusted hosts only: an untrusted page keeps `typeof Image === 'undefined'`. Creating it
      * fetches nothing. */
@@ -35,9 +31,9 @@ static const char JT_OPEN_SHIM[] =
      * boundary (deprecated for that reason), so the setter is a silent no-op. */
     "  try{ Object.defineProperty(__G.document,'domain',{configurable:true,"
     "    get:function(){ return (__G.location&&__G.location.hostname)||''; }, set:function(){} }); }catch(e){}"
-    /* window.postMessage to THIS window only (macrotask idiom: schedulers, polyfills). No
-     * other window is reachable (open returns null, no frames, no opener), so there is no
-     * channel: the event is delivered back to the same realm with a structured clone. */
+    /* window.postMessage to THIS window (macrotask idiom: schedulers, polyfills): the event is
+     * delivered back to the same realm with a structured clone. Other windows are reached only
+     * through their proxies (frames, popups, opener), which the parent mediates. */
     "  __G.postMessage=function(d){ var c;"
     "    try{ c=(typeof __G.structuredClone==='function')?__G.structuredClone(d):d; }catch(e){ return; }"
     "    setTimeout(function(){"
@@ -144,6 +140,84 @@ jd_status jt_geometry_changed(js_context *ctx) {
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return JD_ERR_INTERNAL;
     JSValue r = jn_host_eval(jsctx, JT_IO_TICK, sizeof JT_IO_TICK - 1, "<io-tick>");
+    int ok = !JS_IsException(r);
+    if (!ok) JS_FreeValue(jsctx, JS_GetException(jsctx));
+    JS_FreeValue(jsctx, r);
+    return ok ? JD_OK : JD_ERR_INTERNAL;
+}
+
+/* Script-opened windows (spec/popup_link.md). open() returns a WindowProxy and records
+ * "token\turl" for the parent (token 0 = noopener: null is returned); every cross-window action is
+ * an op on the parent-mediated queue, and messages arrive as JSON DATA. OPENER is substituted. */
+static const char JT_WINDOWS_BODY[] =
+    "  var q=__G.__openReq||(__G.__openReq=[]), seq=0, wins={}, MAXMSG=1048576, MAXQ=256, MAXU=8192;"
+    "  if(!g.__wsOps) g.__wsOps=[];"
+    "  function room(){ return g.__wsOps.length<MAXQ; }"
+    "  function err(n,m){ var e=new Error(m); e.name=n; return e; }"
+    "  function bad(s){ return s.length>MAXU||/[\\x00-\\x1f\\x7f]/.test(s); }"
+    "  function post(id,d,t,tr){"
+    "    if(t&&typeof t==='object'){ tr=t.transfer; t=t.targetOrigin; }"
+    "    if(t===undefined||t===null) t='/'; t=String(t);"
+    "    var s; try{ s=JSON.stringify(d); }catch(e){ throw err('DataCloneError','The object could not be cloned.'); }"
+    "    if(s===undefined) s='null';"
+    "    if(s.length>MAXMSG) throw err('DataCloneError','The object could not be cloned.');"
+    "    if(!room()) return; var ps=(typeof g.__portsOut==='function')?g.__portsOut(tr):'';"
+    "    g.__wsOps.push([8,id,t+'\\n'+ps+'\\n'+s]); }"
+    "  function nav(id,u){ var s=String(u); if(!bad(s)&&room()) g.__wsOps.push([11,id,s]); }"
+    "  function Win(id){ var st={closed:false}, self=this, loc={};"
+    "    function sec(){ return err('SecurityError','Permission denied to access property \"href\" on cross-origin object'); }"
+    "    Object.defineProperty(loc,'href',{get:function(){ throw sec(); },set:function(u){ if(!st.closed) nav(id,u); }});"
+    "    loc.assign=function(u){ if(!st.closed) nav(id,u); }; loc.replace=loc.assign;"
+    "    this.postMessage=function(d,t,tr){ if(!st.closed) post(id,d,t,tr); };"
+    "    this.close=function(){ if(id!==0&&!st.closed&&room()) g.__wsOps.push([9,id,'']); };"
+    "    this.focus=function(){ if(!st.closed&&room()) g.__wsOps.push([10,id,'']); };"
+    "    this.blur=function(){};"
+    "    Object.defineProperty(this,'closed',{get:function(){ return st.closed; }});"
+    "    Object.defineProperty(this,'location',{get:function(){ return loc; },set:function(u){ if(!st.closed) nav(id,u); }});"
+    "    this.window=this; this.self=this; this.opener=null; this.__st=st; }"
+    "  try{ Object.defineProperty(Win.prototype,Symbol.toStringTag,{value:'Window'}); }catch(e){}"
+    "  var opener=OPENER?new Win(0):null;"
+    "  try{ Object.defineProperty(g,'opener',{configurable:true,"
+    "    get:function(){ return opener; },set:function(v){ if(v===null) opener=null; }}); }catch(e){}"
+    "  g.close=function(){ if(room()) g.__wsOps.push([9,0,'']); };"
+    "  g.open=function(u,n,f){"
+    "    var s=(u===undefined||u===null)?'':String(u);"
+    "    if(bad(s)||q.length>=4) return null;"
+    "    var nm=(n===undefined||n===null)?'':String(n).toLowerCase();"
+    "    if(s&&(nm==='_self'||nm==='_top'||nm==='_parent')){ g.location.assign(s); return g; }"
+    "    var fs=(typeof f==='string')?f.toLowerCase():'';"
+    "    if(/(^|[\\s,])(noopener|noreferrer)(\\s*=\\s*(yes|1|true))?\\s*($|,)/.test(fs)){ q.push('0\\t'+s); return null; }"
+    "    if(seq>=65535) return null;"
+    "    var t=++seq, w=new Win(t); wins[t]=w; q.push(t+'\\t'+s); return w; };"
+    "  var prev=(typeof g.__wsEvent==='function')?g.__wsEvent:null;"
+    "  g.__wsEvent=function(id,kind,code,data){"
+    "    if(kind===8){ if(id===0){ if(opener) opener.__st.closed=true; opener=null; }"
+    "      else if(wins[id]){ wins[id].__st.closed=true; delete wins[id]; } return 1; }"
+    "    if(kind===9){ var b=String(data).split('\\n'); if(b.length<3||typeof g.__portMsg!=='function') return 0;"
+    "      return g.__portMsg(b[0],b[1],b.slice(2).join('\\n')); }"
+    "    if(kind!==7) return prev?prev.apply(this,arguments):0;"
+    "    var a=String(data).split('\\n'); if(a.length<4) return 0;"
+    "    var v; try{ v=JSON.parse(a.slice(3).join('\\n')); }catch(e){ return 0; }"
+    "    var rel=a[1], src=null, ps=(typeof g.__portsIn==='function')?g.__portsIn(a[2]):[];"
+    "    if(rel==='o') src=opener; else if(rel.charAt(0)==='w') src=wins[Number(rel.slice(1))]||null;"
+    "    var ev=new g.Event('message'); ev.data=v; ev.origin=a[0]; ev.source=src; ev.ports=ps; ev.lastEventId='';"
+    "    g.dispatchEvent(ev); return 1; };"
+    " })()";
+
+jd_status jt_enable_windows(js_context *ctx, int has_opener) {
+    if (ctx == NULL) return JD_ERR_NULL_ARG;
+    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
+    if (jsctx == NULL) return JD_ERR_INTERNAL;
+    char head[64];
+    int hn = snprintf(head, sizeof head, "(function(){ var g=__G, OPENER=%d;", has_opener ? 1 : 0);
+    if (hn < 0 || (size_t)hn >= sizeof head) return JD_ERR_INTERNAL;
+    size_t bl = sizeof JT_WINDOWS_BODY - 1;
+    char *src = (char *)malloc((size_t)hn + bl + 1);
+    if (src == NULL) return JD_ERR_OOM;
+    memcpy(src, head, (size_t)hn);
+    memcpy(src + hn, JT_WINDOWS_BODY, bl + 1);
+    JSValue r = jn_host_eval(jsctx, src, (size_t)hn + bl, "<windows-shim>");
+    free(src);
     int ok = !JS_IsException(r);
     if (!ok) JS_FreeValue(jsctx, JS_GetException(jsctx));
     JS_FreeValue(jsctx, r);
@@ -306,7 +380,7 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
             size_t n = 0;
             const char *str = NULL;
             if (JS_ToInt32(jsctx, &kind, kv) == 0 && JS_ToInt32(jsctx, &id, iv) == 0
-                && kind >= JT_WS_OPEN && kind <= JT_WS_FRAME_CLOSE)
+                && kind >= JT_WS_OPEN && kind <= JT_WS_PORT_CLOSE)
                 str = JS_ToCStringLen(jsctx, &n, dv);
             if (str != NULL) {
                 size_t plen = 0;
@@ -330,7 +404,7 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
 }
 
 int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len) {
-    if (ctx == NULL || kind < JT_WSE_OPEN || kind > JT_WSE_FRAME_MSG) return 0;
+    if (ctx == NULL || kind < JT_WSE_OPEN || kind > JT_WSE_PORT_MSG) return 0;
     if (data == NULL) len = 0;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return 0;
@@ -367,16 +441,44 @@ static const char JT_FRAMES_BODY[] =
     "  if(!g.__wsOps) g.__wsOps=[];"
     "  var prev=(typeof g.__wsEvent==='function')?g.__wsEvent:null;"
     "  function dce(){ var e=new Error('The object could not be cloned.'); e.name='DataCloneError'; return e; }"
-    "  function send(rel,d,t){"
-    "    if(t&&typeof t==='object') t=t.targetOrigin;"
+    "  function send(rel,d,t,tr){"
+    "    if(t&&typeof t==='object'){ tr=t.transfer; t=t.targetOrigin; }"
     "    if(t===undefined||t===null) t='/'; t=String(t);"
     "    var s; try{ s=JSON.stringify(d); }catch(e){ throw dce(); }"
     "    if(s===undefined) s='null';"
     "    if(s.length>MAXMSG) throw dce();"
     "    if(g.__wsOps.length>=MAXQ) return;"
-    "    g.__wsOps.push([5,rel,t+'\\n'+s]); }"
+    "    var ps=(typeof g.__portsOut==='function')?g.__portsOut(tr):'';"
+    "    g.__wsOps.push([5,rel,t+'\\n'+ps+'\\n'+s]); }"
+    /* A frame window's location (HTML 7.2.3): the frame's URL when it is same-origin; across
+     * origins every read is a SecurityError, as in Firefox (BotGuard probes exactly this). */
+    "  var LOCN=['href','protocol','host','hostname','port','pathname','search','hash','origin'];"
+    "  function locOf(url){ var u=null; try{ u=url?new g.URL(url):null; }catch(e){}"
+    "    if(u&&g.location&&u.origin===g.location.origin){ var L={ toString:function(){ return u.href; },"
+    "        assign:function(){}, replace:function(){}, reload:function(){} };"
+    "      LOCN.forEach(function(n){ L[n]=u[n]; }); return L; }"
+    "    var X={ replace:function(){}, assign:function(){} };"
+    "    LOCN.concat(['toString']).forEach(function(n){ Object.defineProperty(X,n,{enumerable:n!=='toString',get:function(){"
+    "      throw new g.DOMException('Permission denied to get property \"'+n+'\" on cross-origin object','SecurityError'); },set:function(){}}); });"
+    "    return X; }"
+    "  function sameOrigin(url){ try{ return !!url&&!!g.location&&new g.URL(url).origin===g.location.origin; }catch(e){ return false; } }"
     "  function mk(rel){ if(wins[rel]) return wins[rel];"
-    "    var w={ postMessage:function(d,t){ send(rel,d,t); }, closed:false };"
+    "    var w={ postMessage:function(d,t,tr){ send(rel,d,t,tr); }, closed:false };"
+    "    Object.defineProperty(w,'location',{enumerable:true,get:function(){ return locOf(rel>0&&live[rel]?live[rel].url:null); },set:function(){}});"
+    /* A same-origin child frame is reachable synchronously in a browser: its window is a whole Window.
+     * Its document lives in its own worker, so what script asks of it beyond messaging -- eval, the
+     * builtins, timers -- runs here, in this same origin's realm (Google's BotGuard evaluates its
+     * program with frame.contentWindow.eval). Cross-origin windows keep only postMessage/location. */
+    "    if(rel>0&&live[rel]&&sameOrigin(live[rel].url)&&typeof Proxy==='function'){"
+    "      var fd=null; w.parent=g; w.top=g.top||g; w.opener=null;"
+    "      var pw=new Proxy(w,{"
+    "        get:function(t,k){ if(k==='window'||k==='self'||k==='frames'||k==='globalThis') return pw;"
+    "          if(k==='document'){ if(fd===null) fd=g.document.implementation.createHTMLDocument(''); return fd; }"
+    "          if(Object.prototype.hasOwnProperty.call(t,k)) return t[k]; var v=g[k];"
+    "          return (typeof v==='function'&&(k==='eval'||k==='setTimeout'||k==='setInterval'||k==='clearTimeout'||k==='clearInterval'))?v.bind(g):v; },"
+    "        has:function(t,k){ return (k in t)||(k in g); },"
+    "        set:function(t,k,v){ t[k]=v; return true; } });"
+    "      return (wins[rel]=pw); }"
     "    return (wins[rel]=w); }"
     "  function def(o,n,v){ try{ Object.defineProperty(o,n,{configurable:true,get:function(){ return v; },set:function(){}}); }catch(e){} }"
     "  if(SELF===0){ def(g,'parent',g); def(g,'top',g); }"
@@ -384,6 +486,9 @@ static const char JT_FRAMES_BODY[] =
     "  g.__fzScan=function(){ var d=g.document; if(!d||!d.querySelectorAll) return;"
     "    var list=d.querySelectorAll('iframe'), seen={};"
     "    for(var i=0;i<list.length;i++){ var el=list[i], t=Number(el.getAttribute('data-fzf'))||0, src=el.getAttribute('src'), abs=null;"
+    /* A blank frame (no src, about:blank) is loaded once connected: its load fires in a task. */
+    "      if((!src||src==='about:blank')&&!el.__fzl){ try{ Object.defineProperty(el,'__fzl',{value:1}); }catch(e){}"
+    "        (function(f){ setTimeout(function(){ try{ f.dispatchEvent(new g.Event('load')); }catch(e){} },0); })(el); }"
     "      if(src){ try{ var u=new g.URL(src,(g.location&&g.location.href)||undefined); if(u.protocol==='https:') abs=u.href; }catch(e){} }"
     "      if(t&&live[t]&&live[t].url===abs){ seen[t]=1; continue; }"
     "      if(t&&live[t]){ g.__wsOps.push([7,t,'']); delete live[t]; delete wins[t]; nlive--; el.removeAttribute('data-fzf'); t=0; }"
@@ -406,22 +511,41 @@ static const char JT_FRAMES_BODY[] =
     "        o.removeEventListener=function(t,fn){ var a=L[t]; if(!a) return; var i=a.indexOf(fn); if(i>=0) a.splice(i,1); };"
     "        o.dispatchEvent=function(ev){ var a=(L[ev&&ev.type]||[]).slice(); for(var i=0;i<a.length;i++){ var f=a[i]; try{ if(typeof f==='function') f.call(o,ev); else f.handleEvent(ev); }catch(e){} } return !(ev&&ev.defaultPrevented); }; }"
     "      if(typeof d.addEventListener!=='function') evTarget(d);"
-    "      var w={ document:d, parent:g, top:g, frameElement:el, closed:false, postMessage:function(){}, getComputedStyle:function(e){ return g.getComputedStyle(e); } };"
-    "      evTarget(w); try{ d.defaultView=w; }catch(e){}"
-    "      try{ Object.defineProperty(el,'__fzb',{value:w}); }catch(e){} return w; }"
+    "      var w={ document:d, parent:g, top:g, frameElement:el, closed:false, postMessage:function(){}, getComputedStyle:function(e){ return g.getComputedStyle(e); },"
+    /* an about:blank frame's location (HTML 7.1.3: its origin is its creator's) */
+    "        location:{ href:'about:blank', protocol:'about:', host:'', hostname:'', port:'', pathname:'blank', search:'', hash:'',"
+    "          origin:(g.location&&g.location.origin)||'null', toString:function(){ return 'about:blank'; },"
+    "          assign:function(){}, replace:function(){}, reload:function(){} } };"
+    "      evTarget(w);"
+    /* A same-origin blank frame is a whole Window (HTML 7.3.1): what it does not own -- eval, the
+     * builtins, timers -- comes from this realm, so `win.eval(src)` runs (BotGuard does exactly that). */
+    "      var pw=(typeof Proxy==='function')?new Proxy(w,{"
+    "        get:function(t,k){ if(k==='window'||k==='self'||k==='frames'||k==='globalThis') return pw;"
+    "          if(Object.prototype.hasOwnProperty.call(t,k)) return t[k]; var v=g[k];"
+    "          return (typeof v==='function'&&(k==='eval'||k==='setTimeout'||k==='setInterval'||k==='clearTimeout'||k==='clearInterval'))?v.bind(g):v; },"
+    "        has:function(t,k){ return (k in t)||(k in g); },"
+    "        set:function(t,k,v){ t[k]=v; return true; } }):w;"
+    "      try{ d.defaultView=pw; }catch(e){}"
+    "      try{ Object.defineProperty(el,'__fzb',{value:pw}); }catch(e){} return pw; }"
     "    try{ Object.defineProperty(P,'contentWindow',{configurable:true,get:function(){"
+    "      if(!g.document.documentElement||!g.document.documentElement.contains(this)) return null;"
     "      if(blank(this)) return blankWin(this);"
     "      g.__fzScan(); var t=Number(this.getAttribute('data-fzf'))||0; return (t&&live[t])?mk(t):null; }}); }catch(e){}"
     "    try{ Object.defineProperty(P,'contentDocument',{configurable:true,get:function(){"
+    "      if(!g.document.documentElement||!g.document.documentElement.contains(this)) return null;"
     "      return blank(this)?blankWin(this).document:null; }}); }catch(e){} }"
     "  g.__wsEvent=function(id,kind,code,data){"
     "    if(kind!==6) return prev?prev.apply(this,arguments):0;"
-    "    var a=String(data).split('\\n'); if(a.length<3) return 0;"
-    "    var v; try{ v=JSON.parse(a.slice(2).join('\\n')); }catch(e){ return 0; }"
-    "    var rel=a[1], src=null;"
+    "    var a=String(data).split('\\n'); if(a.length<4) return 0;"
+    "    var v; try{ v=JSON.parse(a.slice(3).join('\\n')); }catch(e){ return 0; }"
+    "    var rel=a[1], src=null, ps=(typeof g.__portsIn==='function')?g.__portsIn(a[2]):[];"
+    /* `l<token>`: that child frame's document finished loading -- its <iframe> fires load. */
+    "    if(rel.charAt(0)==='l'){ var lt=String(Number(rel.slice(1))), fl=g.document.querySelectorAll('iframe');"
+    "      for(var q=0;q<fl.length;q++) if(fl[q].getAttribute('data-fzf')===lt){ try{ fl[q].dispatchEvent(new g.Event('load')); }catch(e){} }"
+    "      return 1; }"
     "    if(rel==='p') src=(SELF===0)?null:mk(-1); else if(rel==='t') src=(SELF===0)?null:mk(-2);"
     "    else if(rel.charAt(0)==='c'){ var t=Number(rel.slice(1)); if(t&&live[t]) src=mk(t); }"
-    "    var ev=new g.Event('message'); ev.data=v; ev.origin=a[0]; ev.source=src; ev.ports=[]; ev.lastEventId='';"
+    "    var ev=new g.Event('message'); ev.data=v; ev.origin=a[0]; ev.source=src; ev.ports=ps; ev.lastEventId='';"
     "    g.dispatchEvent(ev); return 1; };"
     " })()";
 

@@ -1,11 +1,11 @@
 # `src/js_events.c`
 
-> Source: [src/js_events.c:1](../../src/js_events.c#L1) | language `c` | coverage 22.2% | [API index](../index.md)
+> Source: [src/js_events.c:1](../../src/js_events.c#L1) | language `c` | coverage 18.2% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jd_click_state`](#jd_click_state)
-- **Functions:** [`jd_click_state_new`](#jd_click_state_new), [`jd_click_state_free`](#jd_click_state_free), [`jd_install_events`](#jd_install_events), [`jd_fire_click`](#jd_fire_click), [`jd_fire_submit`](#jd_fire_submit), [`jd_fire_mouse_event`](#jd_fire_mouse_event)
+- **Functions:** [`jd_click_state_new`](#jd_click_state_new), [`jd_click_state_free`](#jd_click_state_free), [`jd_install_events`](#jd_install_events), [`jd_fire_click`](#jd_fire_click), [`jd_fire_click_at`](#jd_fire_click_at), [`jd_fire_submit`](#jd_fire_submit), [`jd_fire_event`](#jd_fire_event), [`jd_fire_mouse_event`](#jd_fire_mouse_event)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -14,16 +14,24 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_src_js_events_c__jd_fire_click(["jd_fire_click"])
+    n_src_js_events_c__jd_fire_click_at(["jd_fire_click_at"])
     n_src_js_events_c__jd_install_events(["jd_install_events"])
     n_src_js_dom_internal_h__jd_opaque_get["js_dom_internal.jd_opaque_get"]
     n_src_js_sandbox_c__js_context_raw["js_sandbox.js_context_raw"]
-    n_src_js_events_c__jd_fire_click(["jd_fire_click"])
     n_src_js_events_c__jd_fire_submit(["jd_fire_submit"])
+    n_src_js_events_c__jd_fire_event(["jd_fire_event"])
+    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
     n_src_js_events_c__jd_fire_mouse_event(["jd_fire_mouse_event"])
+    n_src_css_c__function["css.function"]
+    n_src_js_events_c__jd_fire_click --> n_src_js_events_c__jd_fire_click_at
     n_src_js_events_c__jd_install_events -.-> n_src_js_dom_internal_h__jd_opaque_get
     n_src_js_events_c__jd_install_events -.-> n_src_js_sandbox_c__js_context_raw
-    n_src_js_events_c__jd_fire_click -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_events_c__jd_fire_click_at -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_submit -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_events_c__jd_fire_event -.-> n_gui_browser_ui_c__strcmp
+    n_src_js_events_c__jd_fire_event -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_events_c__jd_fire_mouse_event -.-> n_src_css_c__function
     n_src_js_events_c__jd_fire_mouse_event -.-> n_src_js_sandbox_c__js_context_raw
 ```
 
@@ -117,9 +125,36 @@ int jd_fire_click(js_context *ctx, dom_node_id node_id)
 
 **Returns:** `int`
 
-*Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+*Calls:* [`jd_fire_click_at`](#jd_fire_click_at)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="jd_fire_click_at"></a>
+
+### `jd_fire_click_at`
+
+`function` | [src/js_events.c:71](../../src/js_events.c#L71)
+
+```c
+int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int client_y)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `node_id` | `dom_node_id` |  |  |
+| `client_x` | `int` |  |  |
+| `client_y` | `int` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+*Called by:* [`jd_fire_click`](#jd_fire_click)
 
 ---
 
@@ -127,7 +162,7 @@ int jd_fire_click(js_context *ctx, dom_node_id node_id)
 
 ### `jd_fire_submit`
 
-`function` | [src/js_events.c:79](../../src/js_events.c#L79)
+`function` | [src/js_events.c:85](../../src/js_events.c#L85)
 
 ```c
 int jd_fire_submit(js_context *ctx, dom_node_id form_node_id)
@@ -152,11 +187,40 @@ Returns 0 if preventDefault() was called, 1 if the default action should proceed
 
 ---
 
+<a id="jd_fire_event"></a>
+
+### `jd_fire_event`
+
+`function` | [src/js_events.c:155](../../src/js_events.c#L155)
+
+```c
+int jd_fire_event(js_context *ctx, dom_node_id node_id, const char *event_type, const char *key, int key_code, const char *value)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `node_id` | `dom_node_id` |  |  |
+| `event_type` | `char *` |  |  |
+| `key` | `char *` |  |  |
+| `key_code` | `int` |  |  |
+| `value` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="jd_fire_mouse_event"></a>
 
 ### `jd_fire_mouse_event`
 
-`function` | [src/js_events.c:165](../../src/js_events.c#L165)
+`function` | [src/js_events.c:204](../../src/js_events.c#L204)
 
 ```c
 int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button)
@@ -175,7 +239,7 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_
 
 **Returns:** `int`
 
-*Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+*Calls:* [`function`](src.css.c.md#function), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
 

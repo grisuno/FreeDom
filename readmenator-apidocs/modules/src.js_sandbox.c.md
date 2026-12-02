@@ -39,6 +39,8 @@ flowchart LR
     n_src_js_sandbox_c__js_context_free(["js_context_free"])
     n_src_js_sandbox_c__js_context_new(["js_context_new"])
     n_src_js_sandbox_c__js_eval_module(["js_eval_module"])
+    n_src_js_sandbox_c__js_loc_from_stack(["js_loc_from_stack"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
     n_src_js_sandbox_c__js_devtools_enable --> n_src_js_sandbox_c__js_profile_enable
     n_src_js_sandbox_c__js_devtools_enable --> n_src_js_sandbox_c__js_throws_enable
@@ -49,6 +51,7 @@ flowchart LR
     n_src_js_sandbox_c__js_eval_once --> n_src_js_sandbox_c__js_context_new
     n_src_js_sandbox_c__js_eval_once --> n_src_js_sandbox_c__js_eval
     n_src_js_sandbox_c__js_eval_module --> n_src_js_sandbox_c__js_validate_source
+    n_src_js_sandbox_c__js_loc_from_stack -.-> n_src_wamr_glue_c__memcpy
     n_src_js_sandbox_c__js_eval_module -.-> n_gui_browser_ui_c__strcmp
 ```
 
@@ -285,6 +288,8 @@ Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> W
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`js_loc_from_stack`](#js_loc_from_stack) (include/js_sandbox.h:150).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -643,7 +648,7 @@ void *js_context_raw(js_context *ctx)
 
 **Returns:** `void *`
 
-*Called by:* [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jd_fire_click`](src.js_events.c.md#jd_fire_click), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jd_fire_submit`](src.js_events.c.md#jd_fire_submit), [`jd_install_events`](src.js_events.c.md#jd_install_events), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jd_net_deliver`](src.js_fetch.c.md#jd_net_deliver), [`ji_install`](src.js_intl.c.md#ji_install), [`jd_frag_push`](src.js_location.c.md#jd_frag_push) and 17 more
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jd_fire_click_at`](src.js_events.c.md#jd_fire_click_at), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jd_fire_submit`](src.js_events.c.md#jd_fire_submit), [`jd_install_events`](src.js_events.c.md#jd_install_events), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jd_net_deliver`](src.js_fetch.c.md#jd_net_deliver) and 22 more
 
 ---
 

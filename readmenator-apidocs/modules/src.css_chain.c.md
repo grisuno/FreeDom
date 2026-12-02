@@ -1,11 +1,11 @@
 # `src/css_chain.c`
 
-> Source: [src/css_chain.c:1](../../src/css_chain.c#L1) | language `c` | coverage 38.1% | [API index](../index.md)
+> Source: [src/css_chain.c:1](../../src/css_chain.c#L1) | language `c` | coverage 40.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cch_node`](#cch_node), [`cch_path`](#cch_path)
-- **Functions:** [`inputs`](#inputs), [`cch_element_style_vars`](#cch_element_style_vars), [`cch_path_new`](#cch_path_new), [`cch_path_free`](#cch_path_free), [`cch_element_style_path`](#cch_element_style_path), [`cch_pseudo_style`](#cch_pseudo_style), [`cch_element_style`](#cch_element_style), [`cch_element_matches`](#cch_element_matches), [`cch_element_matches_any`](#cch_element_matches_any), [`cch_set_target`](#cch_set_target)
+- **Functions:** [`inputs`](#inputs), [`cch_element_style_vars`](#cch_element_style_vars), [`cch_path_new`](#cch_path_new), [`cch_path_free`](#cch_path_free), [`cch_element_style_path`](#cch_element_style_path), [`cch_pseudo_style`](#cch_pseudo_style), [`cch_element_style`](#cch_element_style), [`cch_element_matches`](#cch_element_matches), [`cch_element_matches_any`](#cch_element_matches_any), [`cch_element_matches_any_in`](#cch_element_matches_any_in), [`cch_set_target`](#cch_set_target)
 - **Macros:** [`CCH_TAG_MAX`](#cch_tag_max), [`CCH_ID_MAX`](#cch_id_max), [`CCH_CLASS_BUF`](#cch_class_buf), [`CCH_MAX_CLASSES`](#cch_max_classes), [`CCH_CLASS_SPILL_MAX`](#cch_class_spill_max), [`CCH_MAX_ATTRS`](#cch_max_attrs), [`CCH_ATTR_BUF`](#cch_attr_buf)
 
 ## Type Diagram
@@ -30,24 +30,20 @@ flowchart LR
     n_src_css_chain_c__cch_element_style_path(["cch_element_style_path"])
     n_src_css_chain_c__cch_element_style_vars(["cch_element_style_vars"])
     n_src_css_chain_c__cch_element_matches_any(["cch_element_matches_any"])
-    n_src_css_chain_c__cch_element_matches(["cch_element_matches"])
+    n_src_css_chain_c__cch_element_matches_any_in(["cch_element_matches_any_in"])
     n_src_css_chain_c__inputs(["inputs"])
     n_include_css_select_h__csel_element_feature_bits["css_select.csel_element_feature_bits"]
     n_src_css_c__css_resolve_el_ex["css.css_resolve_el_ex"]
     n_src_css_chain_c__cch_pseudo_style(["cch_pseudo_style"])
     n_src_css_c__css_resolve_pseudo["css.css_resolve_pseudo"]
-    n_include_css_select_h__csel_matches["css_select.csel_matches"]
-    n_src_css_select_c__csel_needs_structure["css_select.csel_needs_structure"]
     n_src_css_chain_c__cch_element_style_path --> n_src_css_chain_c__cch_element_style_vars
-    n_src_css_chain_c__cch_element_matches_any --> n_src_css_chain_c__cch_element_matches
+    n_src_css_chain_c__cch_element_matches_any --> n_src_css_chain_c__cch_element_matches_any_in
     n_src_css_chain_c__inputs -.-> n_include_css_select_h__csel_element_feature_bits
     n_src_css_chain_c__cch_element_style_vars -.-> n_src_css_c__css_resolve_el_ex
     n_src_css_chain_c__cch_element_style_path -.-> n_include_css_select_h__csel_element_feature_bits
     n_src_css_chain_c__cch_element_style_path -.-> n_src_css_c__css_resolve_el_ex
     n_src_css_chain_c__cch_pseudo_style -.-> n_src_css_c__css_resolve_pseudo
-    n_src_css_chain_c__cch_element_matches -.-> n_include_css_select_h__csel_matches
-    n_src_css_chain_c__cch_element_matches -.-> n_src_css_select_c__csel_needs_structure
-    n_src_css_chain_c__cch_element_matches_any -.-> n_include_css_select_h__csel_element_feature_bits
+    n_src_css_chain_c__cch_element_matches_any_in -.-> n_include_css_select_h__csel_element_feature_bits
 ```
 
 ## Structs
@@ -88,7 +84,7 @@ One element's selector inputs (tag/id/classes) plus its css_element view, with b
 
 ### `cch_path`
 
-`struct` | [src/css_chain.c:349](../../src/css_chain.c#L349)
+`struct` | [src/css_chain.c:351](../../src/css_chain.c#L351)
 
 ```c
 struct cch_path
@@ -106,7 +102,7 @@ A cascade walks the document in tree order, so consecutive elements share all bu
 
 ### `inputs`
 
-`function` | [src/css_chain.c:243](../../src/css_chain.c#L243)
+`function` | [src/css_chain.c:245](../../src/css_chain.c#L245)
 
 ```c
 * identical inputs (single source of truth). */ static const css_element *build_chain(lxb_dom_ele...
@@ -128,7 +124,7 @@ A cascade walks the document in tree order, so consecutive elements share all bu
 
 ### `cch_element_style_vars`
 
-`function` | [src/css_chain.c:312](../../src/css_chain.c#L312)
+`function` | [src/css_chain.c:314](../../src/css_chain.c#L314)
 
 ```c
 css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet, double parent_font_size, const struct cvr_chain *inherited, struct cvr_table *own_out)
@@ -156,7 +152,7 @@ css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet, 
 
 ### `cch_path_new`
 
-`function` | [src/css_chain.c:355](../../src/css_chain.c#L355)
+`function` | [src/css_chain.c:357](../../src/css_chain.c#L357)
 
 ```c
 cch_path *cch_path_new(void)
@@ -170,7 +166,7 @@ cch_path *cch_path_new(void)
 
 ### `cch_path_free`
 
-`function` | [src/css_chain.c:367](../../src/css_chain.c#L367)
+`function` | [src/css_chain.c:369](../../src/css_chain.c#L369)
 
 ```c
 void cch_path_free(cch_path *pa)
@@ -188,7 +184,7 @@ void cch_path_free(cch_path *pa)
 
 ### `cch_element_style_path`
 
-`function` | [src/css_chain.c:374](../../src/css_chain.c#L374)
+`function` | [src/css_chain.c:376](../../src/css_chain.c#L376)
 
 ```c
 css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet, double parent_font_size, const struct cvr_chain *inherited, const struct cmq_container *containers, struct cvr_table *own_out)
@@ -216,7 +212,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
 
 ### `cch_pseudo_style`
 
-`function` | [src/css_chain.c:444](../../src/css_chain.c#L444)
+`function` | [src/css_chain.c:446](../../src/css_chain.c#L446)
 
 ```c
 css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which, double font_size, const struct cvr_chain *inherited)
@@ -242,7 +238,7 @@ css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int wh
 
 ### `cch_element_style`
 
-`function` | [src/css_chain.c:463](../../src/css_chain.c#L463)
+`function` | [src/css_chain.c:465](../../src/css_chain.c#L465)
 
 ```c
 css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)
@@ -265,7 +261,7 @@ css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)
 
 ### `cch_element_matches`
 
-`function` | [src/css_chain.c:467](../../src/css_chain.c#L467)
+`function` | [src/css_chain.c:489](../../src/css_chain.c#L489)
 
 ```c
 int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)
@@ -286,17 +282,13 @@ This is the single source of truth for selector matching: the DOM's querySelecto
 
 > **Inherited:** Documentation from [`cch_element_matches`](#cch_element_matches) (include/css_chain.h:82).
 
-*Calls:* [`csel_matches`](include.css_select.h.md#csel_matches), [`csel_needs_structure`](src.css_select.c.md#csel_needs_structure)
-
-*Called by:* [`cch_element_matches_any`](#cch_element_matches_any)
-
 ---
 
 <a id="cch_element_matches_any"></a>
 
 ### `cch_element_matches_any`
 
-`function` | [src/css_chain.c:481](../../src/css_chain.c#L481)
+`function` | [src/css_chain.c:493](../../src/css_chain.c#L493)
 
 ```c
 int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)
@@ -312,7 +304,38 @@ int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n
 
 **Returns:** `int`
 
-*Calls:* [`csel_element_feature_bits`](include.css_select.h.md#csel_element_feature_bits), [`cch_element_matches`](#cch_element_matches)
+*Calls:* [`cch_element_matches_any_in`](#cch_element_matches_any_in)
+
+---
+
+<a id="cch_element_matches_any_in"></a>
+
+### `cch_element_matches_any_in`
+
+`function` | [src/css_chain.c:497](../../src/css_chain.c#L497)
+
+```c
+int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n, lxb_dom_element_t *scope)
+```
+
+As cch_element_matches_any, with :scope bound to [`scope`](src.import_map.c.md#scope) (Element.querySelector/matches/closest); NULL keeps the unscoped meaning, :root (spec/css_select.md).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `el` | `lxb_dom_element_t *` |  |  |
+| `sels` | `css_sel *` |  |  |
+| `n` | `size_t` |  |  |
+| `scope` | `lxb_dom_element_t *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`cch_element_matches_any_in`](#cch_element_matches_any_in) (include/css_chain.h:93).
+
+*Calls:* [`csel_element_feature_bits`](include.css_select.h.md#csel_element_feature_bits)
+
+*Called by:* [`cch_element_matches_any`](#cch_element_matches_any)
 
 ---
 
@@ -320,7 +343,7 @@ int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n
 
 ### `cch_set_target`
 
-`function` | [src/css_chain.c:494](../../src/css_chain.c#L494)
+`function` | [src/css_chain.c:511](../../src/css_chain.c#L511)
 
 ```c
 int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)

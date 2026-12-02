@@ -335,6 +335,14 @@ no se entera. Dado `focus` **entonces** no burbujea, pero una captura en un ance
 `document` y `window`; no hay nuevos nativos (al contrario, se eliminan tres). La cota del camino
 limita el costo por evento frente a un DOM hostil profundo.
 
+
+**Secuencias de puntero del host (tanda 115).** `tab_dispatch_mouse` acepta una lista separada por comas
+(`"pointerdown,mousedown"`): una acción del usuario dispara el evento de puntero y su evento de ratón de
+compatibilidad, como Firefox. `buttons` es estado del worker (1 desde un `down` hasta el `up`); los
+`pointer*` llevan `pointerId` 1, `pointerType` `mouse`, `isPrimary`; `pointermove` tiene `button` −1. La
+acción por defecto sobrevive solo si ningún evento de la lista la canceló. Las coordenadas siguen la
+doctrina de geometría (solo allow∩js).
+
 ## 7e. `history` real y navegación JS después de la carga (2026-09-30)
 
 **Navegación posterior a la carga (B4a).** Una navegación que un handler, un timer o un
@@ -719,3 +727,24 @@ Medido barriendo los sitios de `js.conf` (reddit, x.com, OSM):
   JustPaste: 0 errores de consola y la app monta.
 - Abierto: `PAGE_TOKEN` en YouTube (un observer de `ytd-app` resuelve el token antes de que el hijo
   `ytd-page-manager` ejecute `ready`).
+
+## DOMTokenList reflejados y el nodo documento (tanda 111, 2026-11-30)
+
+- `classList`, `iframe.sandbox` y `relList` (`<link>`; `<a>`/`<area>`/`<form>`) salen de UNA fábrica
+  (`__tokList(attr, soportados)`). `supports()` responde con los tokens soportados de HTML; en
+  `classList` lanza `TypeError` (no tiene tokens soportados). `rel` refleja su atributo.
+- `document.contains(n)` es cierto si la cadena de ancestros de `n` llega a `documentElement`;
+  `document.compareDocumentPosition(n)` = 20 (contiene, sigue) y `n.compareDocumentPosition(document)`
+  = 10. El documento no tiene handle (`_h`): antes los dos lo trataban como nodo suelto y el
+  `jsmodel` de Google cancelaba sus componentes ("element not in document").
+- La ventana de un iframe `about:blank` tiene `location` (`href` = `about:blank`, origen del creador).
+
+## `requestAnimationFrame` a ritmo de cuadro
+rAF es un temporizador de **16 ms** (un cuadro), no de 0 ms: como 0 ms, un bucle rAF hacía que la
+ventana volviera a pedir tick enseguida con ~0 ms transcurridos, el reloj virtual no avanzaba y un
+`setInterval(250)` al lado nunca vencía. La marca de tiempo sigue siendo 0 (anti-fingerprinting).
+Test: `test_raf_is_frame_paced`.
+
+## `Headers` según Fetch
+Nombres en minúscula, iteración ordenada por nombre, valores repetidos unidos por `", "`,
+`getSetCookie()`, `entries`/`keys`/`values`/`forEach`/iterador. Test: `test_headers_iterate_like_fetch`.

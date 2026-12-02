@@ -81,6 +81,15 @@
 - El contenido de un selector es **remoto hostil**: se fuzzea vía `make fuzz-css`
   (la hoja completa) con elementos sintéticos que poblan `nth`/`nsib`/`prev`.
 
+## `:scope` (tanda 114, 2026-12-01)
+
+`:scope` (Selectors 4 §8.4) matchea el elemento raíz de la consulta: el elemento sobre el que se
+llamó `querySelector(All)`/`matches`/`closest`; en una consulta del documento y en una hoja de estilo
+es `:root`. Es un bit de estado (`CSEL_STATE_SCOPE`) que el armador de la cadena pone en ese elemento,
+igual que `:target`. Caso real: jQuery resuelve `.find('> .x')` como `:scope > .x`; sin `:scope`
+devolvía vacío y MediaWiki ocultaba el contenedor equivocado (menús «mostrar» de es.wikipedia
+abiertos sobre el contenido).
+
 ## Fuera de alcance
 
 `:not()`/`:is()`/`:where()`/`:has()`, familia of-type, `:empty`/`:target`/

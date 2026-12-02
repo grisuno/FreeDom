@@ -15,7 +15,9 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_sha2_c__sha_digest(["sha_digest"])
     n_src_sha2_c__sha_digest_len(["sha_digest_len"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_sha2_c__sha_digest --> n_src_sha2_c__sha_digest_len
+    n_src_sha2_c__sha_digest -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -100,7 +102,7 @@ Hashes data[0..len) into out (>= sha_digest_len(alg) bytes).
 
 > **Inherited:** Documentation from [`sha_digest`](#sha_digest) (include/sha2.h:28).
 
-*Calls:* [`sha_digest_len`](#sha_digest_len)
+*Calls:* [`sha_digest_len`](#sha_digest_len), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

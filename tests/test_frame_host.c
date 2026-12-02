@@ -16,6 +16,9 @@
 #include <cmocka.h>
 
 #include "frame_host.h"
+#include "media_frames.h"
+#include "tiny_mp4.h"
+#include "msg_port.h"
 #include "tab.h"
 
 static const char TOP_PAGE[] =
@@ -36,8 +39,11 @@ static char  g_log[4][256];
 static int   g_nlog;
 static int   g_fetches;
 
+static int   g_keep_loads;   /* load notifications (relation l<token>) are kept only when set */
 static void on_top_msg(void *ctx, const char *data, size_t len) {
     (void)ctx;
+    const char *nl = memchr(data, '\n', len);
+    if (!g_keep_loads && nl != NULL && (size_t)(nl - data) + 1 < len && nl[1] == 'l') return;
     if (g_nlog < 4 && len < sizeof g_log[0]) { memcpy(g_log[g_nlog], data, len); g_log[g_nlog][len] = '\0'; g_nlog++; }
 }
 
@@ -52,6 +58,191 @@ static int stub_fetch(void *ctx, const char *method, const char *url, const char
     *oct = strdup("text/html");
     *st = 200;
     return 0;
+}
+
+/* A frame that opens a popup on a click (the "Sign in with Google" button shape, spec/frame_broker.md
+ * section 6) and relays what its popup tells it to its parent. */
+static const char BTN_PAGE[] =
+    "<html><body><button id=\"g\">Sign in</button><script>"
+    "var pop=null;"
+    "document.getElementById('g').addEventListener('click',function(){ pop=window.open('https://idp.test/select'); });"
+    "window.addEventListener('message',function(e){"
+    "  if(e.source===pop) parent.postMessage({credential:e.data.c},'https://top.test'); });"
+    "</script></body></html>";
+static const char BTN_TOP[] =
+    "<html><body><iframe src=\"https://btn.test/b\"></iframe></body></html>";
+
+static int btn_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                     int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
+    if (strcmp(url, "https://btn.test/b") != 0) return -1;
+    *ob = strdup(BTN_PAGE);
+    *ol = sizeof BTN_PAGE - 1;
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static uint32_t g_next_uid, g_sink_uid, g_gone_uid;
+static int g_sink_tok, g_sink_nopen;
+static char g_sink_url[128];
+
+static uint32_t uid_src(void *ctx) { (void)ctx; return ++g_next_uid; }
+static int g_port_echo_seen;
+static void win_sink(void *ctx, uint32_t uid, const char *url, const tab_page *page) {
+    (void)ctx;
+    if (page == NULL) { g_gone_uid = uid; return; }
+    for (size_t i = 0; i < page->nws; ++i)
+        if (page->ws[i].kind == TAB_WS_PORT_POST && strstr(page->ws[i].data, ":1\n\n{\"echo\":\"ping\"}") != NULL)
+            g_port_echo_seen = 1;
+    if (page->nopen > 0) {
+        g_sink_uid = uid; g_sink_nopen = (int)page->nopen; g_sink_tok = page->open_tokens[0];
+        snprintf(g_sink_url, sizeof g_sink_url, "%s|%s", url, page->open_urls[0]);
+    }
+}
+
+static void test_frame_window_click_open_and_message(void **state) {
+    (void)state;
+    g_nlog = 0; g_next_uid = 100; g_sink_uid = 0; g_gone_uid = 0; g_sink_nopen = 0;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", btn_fetch, NULL, on_top_msg, NULL);
+    assert_non_null(h);
+    fh_set_window_hooks(h, uid_src, win_sink, NULL);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, BTN_TOP, sizeof BTN_TOP - 1, "https://top.test/",
+                                   1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    uint32_t uid = fh_frame_uid(h, "https://btn.test/b");
+    assert_int_equal(uid, 101);
+    assert_string_equal(fh_window_url(h, uid), "https://btn.test/b");
+    tab *ft = NULL;
+    const pv_view *v = fh_frame_view(h, "https://btn.test/b", &ft);
+    assert_non_null(v);
+    dom_node_id nid = DOM_NODE_NONE;
+    for (size_t i = 0; i < v->count; ++i)
+        if (v->runs[i].text != NULL && strstr(v->runs[i].text, "Sign in") != NULL) nid = v->runs[i].node_id;
+    assert_true(nid != DOM_NODE_NONE);
+    assert_int_equal(fh_window_click(h, uid, nid), 0);
+    assert_int_equal(g_sink_uid, uid);                 /* the frame opened a popup on the click */
+    assert_int_equal(g_sink_nopen, 1);
+    assert_int_equal(g_sink_tok, 1);
+    assert_string_equal(g_sink_url, "https://btn.test/b|https://idp.test/select");
+    /* the popup answers its opener (the frame); the frame relays to the top */
+    static const char m[] = "https://idp.test\nw1\n\n{\"c\":\"jwt\"}";
+    assert_int_equal(fh_window_event(h, uid, TAB_WSE_WIN_MSG, 0, m, sizeof m - 1), 0);
+    assert_int_equal(g_nlog, 1);
+    assert_string_equal(g_log[0], "https://btn.test\nc1\n\n{\"credential\":\"jwt\"}");
+    assert_int_equal(fh_window_click(h, 999, nid), -1);
+    fh_free(h);
+    assert_int_equal(g_gone_uid, uid);                 /* teardown tells the owner the window is gone */
+    tab_close(top);
+}
+
+/* The bscframe shape (spec/msg_port.md): the frame hands its parent one end of a MessageChannel and
+ * the parent talks back over e.ports[0]; the frame answers through the channel too. */
+static const char PORT_FRAME[] =
+    "<html><body><script>"
+    "var ch=new MessageChannel();"
+    "ch.port1.onmessage=function(e){ ch.port1.postMessage({echo:e.data}); };"
+    "parent.postMessage({hello:'port'},'https://top.test',[ch.port2]);"
+    "</script></body></html>";
+static const char PORT_TOP[] =
+    "<html><body><p id=\"o\">idle</p><iframe src=\"https://bsc.test/f\"></iframe><script>"
+    "var port=null;"
+    "window.addEventListener('message',function(e){ port=e.ports[0];"
+    "  document.getElementById('o').textContent='ports '+e.ports.length;"
+    "  port.onmessage=function(m){ document.getElementById('o').textContent='echo '+m.data.echo; };"
+    "  port.postMessage('ping'); });"
+    "</script></body></html>";
+
+static int port_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                      int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
+    if (strcmp(url, "https://bsc.test/f") != 0) return -1;
+    *ob = strdup(PORT_FRAME);
+    *ol = sizeof PORT_FRAME - 1;
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static mp_table g_ports;
+static size_t port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,
+                        char *out, size_t cap) {
+    (void)ctx;
+    mp_ref r[MP_MAX_PER_MSG];
+    int k = mp_parse(ports, len, r, MP_MAX_PER_MSG);
+    size_t n = 0;
+    out[0] = '\0';
+    for (int i = 0; i < k; ++i) {
+        if (mp_transfer(&g_ports, from, to, r[i].gid, r[i].side) != 0) continue;
+        int w = snprintf(out + n, cap - n, "%s%llu:%d", n ? "," : "", (unsigned long long)r[i].gid, r[i].side);
+        if (w < 0 || (size_t)w >= cap - n) { out[n] = '\0'; break; }
+        n += (size_t)w;
+    }
+    return n;
+}
+
+static void test_transferred_port_round_trip(void **state) {
+    (void)state;
+    g_nlog = 0; g_next_uid = 200;
+    mp_init(&g_ports);
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", port_fetch, NULL, on_top_msg, NULL);
+    assert_non_null(h);
+    fh_set_window_hooks(h, uid_src, win_sink, NULL);
+    fh_set_port_hook(h, port_hook, NULL, 1);   /* the top document is window 1 */
+    tab_page p;
+    assert_int_equal(tab_load_full(top, PORT_TOP, sizeof PORT_TOP - 1, "https://top.test/",
+                                   1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    uint32_t fuid = fh_frame_uid(h, "https://bsc.test/f");
+    assert_int_equal(fuid, 201);
+    assert_int_equal(g_nlog, 1);
+    /* "https://bsc.test\nc1\n<gid>:0\n{...}": one validated port, now held by the top */
+    char *nl1 = strchr(g_log[0], '\n'), *nl2 = nl1 ? strchr(nl1 + 1, '\n') : NULL, *nl3 = nl2 ? strchr(nl2 + 1, '\n') : NULL;
+    assert_non_null(nl3);
+    assert_true(nl3 > nl2 + 1);
+    assert_memory_equal(nl3 - 2, ":0", 2);
+    unsigned long long gid = strtoull(nl2 + 1, NULL, 10);
+    uint32_t d = 0;
+    assert_int_equal(mp_route(&g_ports, 1, gid, 0, &d), 0);
+    assert_int_equal(d, fuid);
+    /* the top receives it and pings over the port */
+    tab_page c;
+    assert_int_equal(tab_ws_event(top, 0, TAB_WSE_FRAME_MSG, 0, g_log[0], strlen(g_log[0]), &c), TAB_OK);
+    const tab_ws_op *ping = NULL;
+    for (size_t i = 0; i < c.nws; ++i) if (c.ws[i].kind == TAB_WS_PORT_POST) ping = &c.ws[i];
+    assert_non_null(ping);
+    char want[64];
+    snprintf(want, sizeof want, "%llu:0\n\n\"ping\"", gid);
+    assert_string_equal(ping->data, want);
+    tab_page_free(&c);
+    /* the parent delivers it to the frame's end (side 1); the frame echoes over the same channel */
+    char in[64];
+    snprintf(in, sizeof in, "%llu:1\n\n\"ping\"", gid);
+    assert_int_equal(fh_window_event(h, fuid, TAB_WSE_PORT_MSG, 0, in, strlen(in)), 0);
+    (void)fh_tick(h, 10);   /* the port message is a macrotask */
+    assert_int_equal(g_port_echo_seen, 1);
+    snprintf(in, sizeof in, "%llu:0\n\n{\"echo\":\"ping\"}", gid);
+    assert_int_equal(tab_ws_event(top, 0, TAB_WSE_PORT_MSG, 0, in, strlen(in), &c), TAB_OK);
+    tab_page_free(&c);
+    assert_int_equal(tab_tick(top, 10, &c), TAB_OK);
+    tab_page_free(&c);
+    tab_eval_result e;
+    assert_int_equal(tab_eval(top, "document.getElementById('o').textContent", 40, &e), TAB_OK);
+    assert_string_equal(e.value, "echo ping");
+    tab_eval_result_free(&e);
+    fh_free(h);
+    tab_close(top);
 }
 
 static void test_open_route_both_ways_and_drop_mismatch(void **state) {
@@ -72,7 +263,7 @@ static void test_open_route_both_ways_and_drop_mismatch(void **state) {
     assert_int_equal(fh_count(h), 1);
     /* the frame's {hello} reached the top; its {leak} to evil.test was dropped */
     assert_int_equal(g_nlog, 1);
-    assert_string_equal(g_log[0], "https://rc.test\nc1\n{\"hello\":1}");
+    assert_string_equal(g_log[0], "https://rc.test\nc1\n\n{\"hello\":1}");
 
     /* top answers: delivered to the frame, which answers back */
     tab_page c;
@@ -80,7 +271,7 @@ static void test_open_route_both_ways_and_drop_mismatch(void **state) {
     fh_apply_top(h, &c);
     tab_page_free(&c);
     assert_int_equal(g_nlog, 2);
-    assert_string_equal(g_log[1], "https://rc.test\nc1\n{\"done\":\"ack:1\",\"origin\":\"https://top.test\"}");
+    assert_string_equal(g_log[1], "https://rc.test\nc1\n\n{\"done\":\"ack:1\",\"origin\":\"https://top.test\"}");
 
     fh_free(h);
     tab_close(top);
@@ -194,7 +385,7 @@ static void test_async_frames_load_off_thread(void **state) {
     assert_int_equal(fh_count(h), 1);
     assert_non_null(fh_frame_view(h, "https://rc.test/anchor", NULL));
     assert_int_equal(g_nlog, 1);                      /* its load ops were routed once integrated */
-    assert_string_equal(g_log[0], "https://rc.test\nc1\n{\"hello\":1}");
+    assert_string_equal(g_log[0], "https://rc.test\nc1\n\n{\"hello\":1}");
     fh_free(h);
 
     /* freed while loading: no wait */
@@ -220,6 +411,381 @@ static void test_bad_args(void **state) {
     assert_int_equal(fh_tick(NULL, 10), -1);
 }
 
+/* spec/frame_broker.md section 7: the frame's console reaches its host once, tagged with the frame
+ * URL, and outlives the frame. */
+static const char LOG_PAGE[] =
+    "<html><body><script>console.log('hello-from-frame');"
+    "setTimeout(function(){ console.warn('later'); }, 1);</script></body></html>";
+static const char LOG_TOP[] =
+    "<html><body><iframe id=\"f\" src=\"https://log.test/f\"></iframe></body></html>";
+
+static int log_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                     int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
+    if (strcmp(url, "https://log.test/f") != 0) return -1;
+    *ob = strdup(LOG_PAGE);
+    *ol = sizeof LOG_PAGE - 1;
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static size_t count_text(const fb_buffer *b, const char *needle, const char *file) {
+    size_t n = 0;
+    for (size_t i = 0; b != NULL && i < fb_buffer_count(b); ++i) {
+        const fb_entry *e = fb_buffer_at(b, i);
+        if (strstr(e->text, needle) != NULL && (file == NULL || (e->file != NULL && strcmp(e->file, file) == 0)))
+            ++n;
+    }
+    return n;
+}
+
+static void test_frame_console_reaches_host_once(void **state) {
+    (void)state;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    assert_null(fh_console(NULL));
+    fh_host *h = fh_new("https://top.test/", log_fetch, NULL, on_top_msg, NULL);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, LOG_TOP, sizeof LOG_TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    assert_int_equal(count_text(fh_console(h), "hello-from-frame", "https://log.test/f"), 1);
+    for (int i = 0; i < 3; ++i) {
+        struct timespec ts = { 0, 5 * 1000000L };
+        nanosleep(&ts, NULL);
+        (void)fh_tick(h, 5);
+    }
+    assert_int_equal(count_text(fh_console(h), "hello-from-frame", NULL), 1);
+    assert_int_equal(count_text(fh_console(h), "later", NULL), 1);
+    const char rm[] = "document.getElementById('f').remove(); 1";
+    tab_eval_result e;
+    assert_int_equal(tab_eval(top, rm, sizeof rm - 1, &e), TAB_OK);
+    tab_eval_result_free(&e);
+    tab_page t;
+    assert_int_equal(tab_tick(top, 0, &t), TAB_OK);
+    fh_apply_top(h, &t);
+    tab_page_free(&t);
+    assert_int_equal(fh_count(h), 0);
+    assert_int_equal(count_text(fh_console(h), "hello-from-frame", NULL), 1);
+    fh_free(h);
+    tab_close(top);
+}
+
+/* spec/frame_broker.md section 8: on an async host a frame's heavy timer runs off the caller's
+ * thread; its result (console line) arrives on a later fh_tick. */
+static const char BUSY_PAGE[] =
+    "<html><body><script>setTimeout(function(){ var t=Date.now(); while(Date.now()-t<400){} console.log('busy-done'); }, 300);"
+    "</script></body></html>";
+static const char BUSY_TOP[] = "<html><body><iframe src=\"https://busy.test/f\"></iframe></body></html>";
+
+static int busy_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                      int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
+    if (strcmp(url, "https://busy.test/f") != 0) return -1;
+    *ob = strdup(BUSY_PAGE);
+    *ol = sizeof BUSY_PAGE - 1;
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static void test_async_frame_ticks_do_not_block(void **state) {
+    (void)state;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", busy_fetch, NULL, on_top_msg, NULL);
+    fh_set_async(h, 1);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, BUSY_TOP, sizeof BUSY_TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    for (int i = 0; i < 200 && fh_count(h) == 0; ++i) { sleep_ms(10); (void)fh_tick(h, 10); }
+    assert_int_equal(fh_count(h), 1);
+    long worst = 0;
+    struct timespec a;
+    for (int i = 0; i < 300 && count_text(fh_console(h), "busy-done", NULL) == 0; ++i) {
+        clock_gettime(CLOCK_MONOTONIC, &a);
+        (void)fh_tick(h, 10);
+        long d = ms_since(&a);
+        if (d > worst) worst = d;
+        sleep_ms(10);
+    }
+    assert_int_equal(count_text(fh_console(h), "busy-done", NULL), 1);
+    assert_true(worst < 200);                         /* the 400 ms timer never ran on this thread */
+    fh_free(h);
+    tab_close(top);
+}
+
+/* spec/frame_broker.md section 9: the painter's layout of a frame reaches the frame's own JS as
+ * real geometry (a trusted frame measures itself like the top document does). */
+static const char GEOM_PAGE[] =
+    "<html><body><div id=\"d\">x</div><script>setInterval(function(){"
+    " console.log('iw='+window.innerWidth+' dw='+document.getElementById('d').getBoundingClientRect().width); }, 20);"
+    "</script></body></html>";
+static const char GEOM_TOP[] = "<html><body><iframe src=\"https://geom.test/f\"></iframe></body></html>";
+
+static int geom_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                      int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
+    if (strcmp(url, "https://geom.test/f") != 0) return -1;
+    *ob = strdup(GEOM_PAGE);
+    *ol = sizeof GEOM_PAGE - 1;
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static void geometry_case(int async) {
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", geom_fetch, NULL, on_top_msg, NULL);
+    fh_set_async(h, async);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, GEOM_TOP, sizeof GEOM_TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    for (int i = 0; i < 200 && fh_count(h) == 0; ++i) { sleep_ms(10); (void)fh_tick(h, 10); }
+    assert_int_equal(fh_count(h), 1);
+    tab *ft = NULL;
+    const pv_view *v = fh_frame_view(h, "https://geom.test/f", &ft);
+    assert_non_null(v);
+    dom_node_id d = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(v); ++i)
+        if (pv_at(v, i)->text != NULL && strcmp(pv_at(v, i)->text, "x") == 0) d = pv_at(v, i)->node_id;
+    assert_true(d != DOM_NODE_NONE);
+    jg_table g;
+    jg_init(&g);
+    g.view_w = 321; g.view_h = 150; g.doc_w = 321; g.doc_h = 150;
+    assert_int_equal(jg_add(&g, d, 0, 0, 77, 18), 0);
+    assert_int_equal(jg_finish(&g), 0);
+    assert_int_equal(fh_set_geometry(h, "https://geom.test/f", &g), 1);
+    assert_int_equal(fh_set_geometry(h, "https://geom.test/f", &g), 0);   /* unchanged: not resent */
+    assert_int_equal(fh_set_geometry(h, "https://other.test/", &g), -1);
+    jg_free(&g);
+    for (int i = 0; i < 300 && count_text(fh_console(h), "iw=321 dw=77", NULL) == 0; ++i) {
+        sleep_ms(5);
+        (void)fh_tick(h, 20);
+    }
+    assert_true(count_text(fh_console(h), "iw=321 dw=77", NULL) >= 1);
+    fh_free(h);
+    tab_close(top);
+}
+
+static void test_frame_geometry_reaches_frame_js(void **state) {
+    (void)state;
+    geometry_case(0);
+    geometry_case(1);
+}
+
+/* A drag inside a frame (spec/frame_broker.md section 6): the host's pointer events reach the
+ * frame's own listeners with frame-local coordinates. */
+static const char DRAG_PAGE[] =
+    "<html><body><p id=\"k\">knob</p><script>var path=[];"
+    "document.addEventListener('pointermove',function(e){ path.push(e.clientX+','+e.buttons); });"
+    "document.addEventListener('mouseup',function(e){ parent.postMessage({drag:path.join(' ')},'*'); });"
+    "</script></body></html>";
+static const char DRAG_TOP[] = "<html><body><iframe src=\"https://drag.test/f\"></iframe></body></html>";
+
+static int drag_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                      int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
+    if (strcmp(url, "https://drag.test/f") != 0) return -1;
+    *ob = strdup(DRAG_PAGE);
+    *ol = sizeof DRAG_PAGE - 1;
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static void test_frame_pointer_drag(void **state) {
+    (void)state;
+    g_nlog = 0; g_next_uid = 300;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", drag_fetch, NULL, on_top_msg, NULL);
+    fh_set_window_hooks(h, uid_src, win_sink, NULL);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, DRAG_TOP, sizeof DRAG_TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    uint32_t uid = fh_frame_uid(h, "https://drag.test/f");
+    assert_true(uid != 0);
+    const pv_view *v = fh_frame_view(h, "https://drag.test/f", NULL);
+    assert_non_null(v);
+    dom_node_id nid = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(v); ++i)
+        if (pv_at(v, i)->text != NULL && strcmp(pv_at(v, i)->text, "knob") == 0) nid = pv_at(v, i)->node_id;
+    assert_true(nid != DOM_NODE_NONE);
+    assert_int_equal(fh_window_mouse(h, uid, nid, "pointerdown,mousedown", 3, 4, 0), 0);
+    assert_int_equal(fh_window_mouse(h, uid, nid, "pointermove,mousemove", 20, 4, 0), 0);
+    assert_int_equal(fh_window_mouse(h, uid, nid, "pointermove,mousemove", 40, 4, 0), 0);
+    assert_int_equal(fh_window_mouse(h, uid, nid, "pointerup,mouseup", 40, 4, 0), 0);
+    assert_int_equal(g_nlog, 1);
+    assert_non_null(strstr(g_log[0], "{\"drag\":\"20,1 40,1\"}"));
+    assert_int_equal(fh_window_mouse(h, 999, nid, "pointerdown", 0, 0, 0), -1);
+    fh_free(h);
+    tab_close(top);
+}
+
+/* A frame draws its own <video> into a canvas (spec/media_frames.md): the host hands each frame
+ * worker the parent-side decoder (hCaptcha's "where the dots come from" challenge). */
+static const char VID_PAGE[] =
+    "<html><body><script>var v=document.createElement('video'), c=document.createElement('canvas');"
+    "c.width=4; c.height=4; var x=c.getContext('2d');"
+    "v.addEventListener('loadeddata',function(){ x.drawImage(v,0,0,4,4); var d=x.getImageData(1,1,1,1).data;"
+    "  parent.postMessage({px:d[0]+','+d[1]+','+d[3]},'*'); });"
+    "v.src='https://vid.test/clip.mp4';</script></body></html>";
+static const char VID_TOP[] = "<html><body><iframe src=\"https://vid.test/f\"></iframe></body></html>";
+
+static int vid_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                     int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
+    const void *src = NULL; size_t n = 0; const char *ct = NULL;
+    if (strcmp(url, "https://vid.test/f") == 0) { src = VID_PAGE; n = sizeof VID_PAGE - 1; ct = "text/html"; }
+    else if (strcmp(url, "https://vid.test/clip.mp4") == 0) { src = TINY_MP4; n = TINY_MP4_len; ct = "video/mp4"; }
+    else return -1;
+    *ob = (char *)malloc(n);
+    if (*ob == NULL) return -1;
+    memcpy(*ob, src, n);
+    *ol = n;
+    *oct = strdup(ct);
+    *st = 200;
+    return 0;
+}
+
+static int red_frames(const uint8_t *b, size_t n, mf_set *out) {
+    (void)b; (void)n;
+    mf_init(out);
+    uint8_t *px = (uint8_t *)malloc(4 * 4 * 4);
+    if (px == NULL) return -1;
+    for (int k = 0; k < 16; ++k) { uint32_t c = 0xFFFF0000u; memcpy(px + k * 4, &c, 4); }
+    if (mf_push(out, 0, 4, 4, px) != 0) { free(px); return -1; }
+    return 0;
+}
+
+static void video_frame_case(tab_media_fn dec, const char *want) {
+    g_nlog = 0; g_next_uid = 400;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", vid_fetch, NULL, on_top_msg, NULL);
+    fh_set_window_hooks(h, uid_src, win_sink, NULL);
+    fh_set_media_decoder(h, dec);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, VID_TOP, sizeof VID_TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    for (int i = 0; i < 20 && g_nlog == 0; ++i) (void)fh_tick(h, 50);
+    assert_int_equal(g_nlog, 1);
+    assert_non_null(strstr(g_log[0], want));
+    fh_free(h);
+    tab_close(top);
+}
+
+static void test_frame_draws_its_video(void **state) {
+    (void)state;
+    video_frame_case(red_frames, "{\"px\":\"255,0,255\"}");
+    video_frame_case(NULL, "{\"px\":\"0,0,0\"}");           /* no decoder: nothing drawn */
+}
+
+/* Typing into a frame (spec/frame_broker.md section 9): the press focuses the frame's input, keys
+ * edit it there and the frame tells its parent. */
+static const char KEY_PAGE[] =
+    "<html><body><input id=\"q\"><script>var q=document.getElementById('q');"
+    "q.addEventListener('input',function(){ parent.postMessage({v:q.value},'*'); });"
+    "</script></body></html>";
+static const char KEY_TOP[] = "<html><body><iframe src=\"https://key.test/f\"></iframe></body></html>";
+
+static int key_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                     int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
+    if (strcmp(url, "https://key.test/f") != 0) return -1;
+    *ob = strdup(KEY_PAGE);
+    *ol = sizeof KEY_PAGE - 1;
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static void test_frame_keyboard(void **state) {
+    (void)state;
+    g_nlog = 0; g_next_uid = 400;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", key_fetch, NULL, on_top_msg, NULL);
+    fh_set_window_hooks(h, uid_src, win_sink, NULL);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, KEY_TOP, sizeof KEY_TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    uint32_t uid = fh_frame_uid(h, "https://key.test/f");
+    const pv_view *v = fh_frame_view(h, "https://key.test/f", NULL);
+    assert_non_null(v);
+    dom_node_id nid = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(v); ++i)
+        if (pv_at(v, i)->kind == PV_INPUT) nid = pv_at(v, i)->node_id;
+    assert_true(nid != DOM_NODE_NONE);
+    assert_int_equal(fh_window_mouse(h, uid, nid, "pointerdown,mousedown", 2, 2, 0), 0);
+    assert_int_equal(fh_window_key(h, uid, "o", 79, "o"), 0);
+    assert_int_equal(fh_window_key(h, uid, "k", 75, "k"), 0);
+    assert_int_equal(g_nlog, 2);
+    assert_non_null(strstr(g_log[1], "{\"v\":\"ok\"}"));
+    assert_int_equal(fh_window_key(h, 999, "a", 65, "a"), -1);
+    fh_free(h);
+    tab_close(top);
+}
+
+/* HTML 7.3.1: the <iframe> fires `load` when its document finished loading (BotGuard waits for it
+ * with a 5 s timeout). The parent learns it from the frame host as a relation `l<token>` message. */
+static const char LOADEV_TOP[] =
+    "<html><body><script>var f=document.createElement('iframe'); f.src='https://geom.test/f';"
+    "f.onload=function(){ document.title='loaded'; }; document.body.appendChild(f);</script></body></html>";
+
+static void test_frame_load_event_reaches_parent(void **state) {
+    (void)state;
+    g_nlog = 0;
+    g_keep_loads = 1;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", geom_fetch, NULL, on_top_msg, NULL);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, LOADEV_TOP, sizeof LOADEV_TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    assert_int_equal(fh_count(h), 1);
+    assert_true(g_nlog >= 1);
+    int seen = 0;
+    for (int i = 0; i < g_nlog; ++i) {
+        if (strstr(g_log[i], "\nl1\n") == NULL) continue;
+        seen = 1;
+        tab_page q;
+        assert_int_equal(tab_ws_event(top, 0, TAB_WSE_FRAME_MSG, 0, g_log[i], strlen(g_log[i]), &q), TAB_OK);
+        tab_page_free(&q);
+    }
+    assert_true(seen);
+    tab_page q;
+    assert_int_equal(tab_tick(top, 10, &q), TAB_OK);
+    assert_non_null(q.title);
+    assert_string_equal(q.title, "loaded");
+    tab_page_free(&q);
+    g_keep_loads = 0;
+    fh_free(h);
+    tab_close(top);
+}
+
 int main(int argc, char **argv) {
     tab_worker_dispatch(argc, argv);   /* the re-exec'd worker entry: must be first */
     const struct CMUnitTest tests[] = {
@@ -229,6 +795,15 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_failed_fetch_leaves_no_frame),
         cmocka_unit_test(test_async_frames_load_off_thread),
         cmocka_unit_test(test_bad_args),
+        cmocka_unit_test(test_frame_window_click_open_and_message),
+        cmocka_unit_test(test_transferred_port_round_trip),
+        cmocka_unit_test(test_frame_console_reaches_host_once),
+        cmocka_unit_test(test_async_frame_ticks_do_not_block),
+        cmocka_unit_test(test_frame_geometry_reaches_frame_js),
+        cmocka_unit_test(test_frame_pointer_drag),
+        cmocka_unit_test(test_frame_draws_its_video),
+        cmocka_unit_test(test_frame_keyboard),
+        cmocka_unit_test(test_frame_load_event_reaches_parent),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

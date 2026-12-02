@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Canvas 2D</title>
+<style>body{font-family:sans-serif;margin:16px} canvas{border:1px solid #888;margin:4px}</style></head>
+<body>
+<h1>Canvas 2D</h1>
+<p>Shapes, gradient, path, clip, transform and a canvas drawn into another.</p>
+<canvas id="a" width="220" height="160">fallback: no canvas</canvas>
+<canvas id="b" width="160" height="160"></canvas>
+<p id="out">pending</p>
+<script>
+var a=document.getElementById('a').getContext('2d');
+a.fillStyle='#3366cc'; a.fillRect(10,10,80,60);
+a.strokeStyle='red'; a.lineWidth=4; a.strokeRect(100,10,100,60);
+var g=a.createLinearGradient(10,0,210,0); g.addColorStop(0,'#ff8800'); g.addColorStop(1,'rgba(0,160,0,0.6)');
+a.fillStyle=g; a.fillRect(10,85,200,30);
+a.beginPath(); a.arc(50,140,15,0,Math.PI*2); a.fillStyle='purple'; a.fill();
+a.save(); a.translate(150,140); a.rotate(Math.PI/4); a.fillStyle='rgba(0,0,0,0.5)'; a.fillRect(-12,-12,24,24); a.restore();
+var b=document.getElementById('b').getContext('2d');
+b.beginPath(); b.arc(80,80,70,0,Math.PI*2); b.clip();
+b.drawImage(document.getElementById('a'),0,0,220,160,0,0,160,160);
+b.setLineDash([6,4]); b.strokeStyle='#000'; b.lineWidth=2; b.beginPath(); b.moveTo(10,150); b.bezierCurveTo(40,10,120,10,150,150); b.stroke();
+var px=a.getImageData(20,20,1,1).data;
+document.getElementById('out').textContent='pixel(20,20)='+Array.prototype.join.call(px,',');
+</script>
+</body></html>

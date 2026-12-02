@@ -46,6 +46,7 @@
 #include "js_policy.h"
 #include "link_nav.h"
 #include "media_decoder.h"
+#include "media_frames.h"
 #include "net_realm.h"
 #include "pdf_export.h"
 #include "prefetch.h"
@@ -65,6 +66,11 @@
 #include "find_text.h"
 #include "site_panel.h"
 #include "nav_token.h"
+#include "popup_link.h"
+#include "box_hit.h"
+#include "img_memo.h"
+#include "msg_port.h"
+#include "frame_broker.h"
 #include "doc_title.h"
 #include "webcaps.h"
 #include "host_conf.h"
@@ -246,6 +252,46 @@ typedef struct ui_bg_image {
  * move this set in and out of the slot array on a switch. All owned pointers are
  * transferred by value (no deep copy, no free): exactly one of {live window field,
  * inactive slot} owns each allocation at any time. */
+/* The live page of a tab (spec/popup_link.md 1): its confined JS worker and everything that
+ * belongs to that realm. The foreground tab's lives in browser_window.live; a parked tab keeps its
+ * own in tab_ctx.live, so leaving a tab no longer kills its scripts (an OAuth opener must still
+ * be alive when its popup answers). */
+typedef struct page_live {
+    struct tab        *tab_worker; /* forward-declared; tab.h is included further down */
+    struct gui_net_ctx *net_ctx;   /* the live page's deferred-XHR context (owned by tab_worker) */
+    fb_buffer          console;    /* captured console.* output + uncaught errors (Freebug) */
+    uint64_t    js_tick_due_ms;   /* absolute now_ms() deadline, 0 = none */
+    int         js_tick_elapsed;  /* virtual ms to advance when the tick fires */
+    int         js_ticks_left;    /* remaining ticks for this page load */
+    /* Mouse event dispatch (Phase 1.2): the DOM node under the pointer, DOM_NODE_NONE = none. */
+    dom_node_id mouse_hover_node;
+    /* Last geometry handed to the page's JS (spec/js_geom.md). */
+    uint64_t geom_hash;
+    uint64_t geom_page_ms;
+    /* The page's WebSockets (trusted host only), held on this side (spec/ws_hub.md). */
+    struct wh_hub *ws_hub;   /* forward-declared; ws_hub.h is included further down */
+    /* The page's iframes (trusted host only), routed by frame_host (spec/frame_broker.md).
+     * Messages bound for the top document wait in frame_q until the call that produced them
+     * returns. */
+    struct fh_host *frames;
+    uint64_t        frames_due_ms;   /* absolute now_ms() of the next frame tick, 0 = none */
+    unsigned        frames_gen;      /* fh_generation the <iframe> boxes were last painted at */
+    size_t          frames_con;      /* frame console entries Freebug last saw */
+    uint64_t        frames_last_ms;  /* when the frames were last ticked */
+    /* A press that began inside a frame captures the pointer there until the release (as in
+     * Firefox): its moves and its release go to that frame, frame-local. */
+    struct { int active, moved; uint32_t uid; dom_node_id node;
+             double x0, y0, sx, sy, px, py; } fcap;
+    imc_cache      *frame_imgs;      /* decoded images of this page's frames (spec/img_memo.md) */
+    uint32_t        fkey_uid;        /* the frame holding the keyboard (its last press), 0 = none */
+    int             js_edit_focus;   /* the page's focused element is a text control (last key echo) */
+    struct { uint32_t uid; dom_node_id node; uint64_t last_ms; } fhov;   /* frame under the pointer */
+    char           *frame_q[32];
+    size_t          frame_qn;
+    uint32_t        uid;             /* stable tab identity (tabs reorder; spec/popup_link.md) */
+    int             script_opened;   /* opened by window.open: window.close() may close it */
+} page_live;
+
 typedef struct tab_ctx {
     browser_state   bs;          /* history, URL bar, page text/title, exceptions */
     rd_doc         *doc;         /* structured render, or NULL (text mode) */
@@ -263,6 +309,7 @@ typedef struct tab_ctx {
     char            ready_title[256]; /* <title> of `ready` (spec/doc_title.md), "" = none */
     const char     *hover_href; /* aliases doc; moves with it */
     int             hover_cursor; /* css_cursor resolved at the pointer, moves with hover_href */
+    page_live       live;        /* its JS realm, alive while parked */
 } tab_ctx;
 
 #include "hls.h"
@@ -405,9 +452,6 @@ typedef struct browser_window {
      * OP_TICK from it via the event-loop poll timeout. js_ticks_left caps the
      * ticks per page load (anti battery-drain; the shared per-page JS budget
      * bounds the work itself). js_tick_due_ms 0 = no tick pending. */
-    uint64_t    js_tick_due_ms;   /* absolute now_ms() deadline, 0 = none */
-    int         js_tick_elapsed;  /* virtual ms to advance when the tick fires */
-    int         js_ticks_left;    /* remaining ticks for this page load */
 
     int         menu_open;     /* the options (gear) panel is showing */
     const char *hover_href;    /* link target under the pointer (aliases doc), or NULL */
@@ -421,6 +465,19 @@ typedef struct browser_window {
     ui_input_state *inputs;
     size_t          input_count;
     int             focused_input; /* index into inputs, or -1 */
+    jg_table       *paint_geom;    /* painter scratch: paint_doc_surface fills it from its layout */
+    imc_cache      *img_memo;      /* painter scratch: decoded images reused by URL (borrowed) */
+    /* Painter scratch (paint_positioned_layer): subtrees of a positioned box's sub-layout that
+     * form a positive z-index stacking level, painted at their turn among the positioned boxes. */
+    int             sub_defer_on;
+    struct sub_defer_item {
+        const struct rc_oof_sub *sub;
+        int    anchor, root, z;
+        double left, origin, page_w, ct, ch;
+        int    clip;
+        double clx, cly, clw, clh;
+    } sub_defer[16];
+    int             nsub_defer;
 
     /* Decoded images of the current page (rebuilt with the doc; one per RD_IMAGE). */
     ui_image       *images;
@@ -545,6 +602,15 @@ typedef struct browser_window {
     /* Tabs. The active tab's state lives in the fields above; the other tabs are
      * parked in tab_slots. tab_count >= 1 always; active_tab is in [0, tab_count). */
     tab_ctx tab_slots[UI_MAX_TABS];
+    page_live live;          /* the foreground tab's live page (worker, sockets, frames) */
+    uint32_t  next_tab_uid;  /* last uid handed out; 0 is never a tab */
+    pl_table  popups;        /* script-opened windows: opener <-> popup (spec/popup_link.md) */
+    mp_table  ports;         /* transferred MessagePort ends: which window holds each (spec/msg_port.md) */
+    /* Cross-window actions recorded while a page operation is being applied, run from the event
+     * loop (win_drain) so a delivery never closes or swaps the tab a caller is still using. */
+    struct win_act { int act; uint32_t dest; int kind, id; char *data; size_t len; } win_q[64];
+    size_t    win_qn;
+    int       win_draining;
     int     tab_count;
     int     active_tab;
 
@@ -562,9 +628,6 @@ typedef struct browser_window {
      * errors of the active page; freebug is the second Wayland toplevel (NULL until
      * first opened). kbd_focus/ptr_focus track which surface holds input focus, so the
      * shared seat listeners route keys/pointer to the right window. */
-    struct tab        *tab_worker; /* forward-declared; tab.h is included further down */
-    struct gui_net_ctx *net_ctx;   /* the live page's deferred-XHR context (owned by tab_worker) */
-    fb_buffer          console;
     struct freebug_window *freebug;
     struct wl_surface *kbd_focus;
     struct wl_surface *ptr_focus;
@@ -617,7 +680,6 @@ typedef struct browser_window {
 
     /* Mouse event dispatch (Phase 1.2). Caches the DOM node under the pointer for
      * mouseover/mouseout detection between motion events. DOM_NODE_NONE = no hover. */
-    dom_node_id mouse_hover_node;
 
     /* Animation frame clock (Phase R1). page_load_mono_ms is the monotonic timestamp
      * when the current page finished rendering. Animation state is derived from
@@ -627,21 +689,12 @@ typedef struct browser_window {
     fc_clock fc;
     /* Last geometry handed to the page's JS (spec/js_geom.md): the table hash and
      * the page it was sent for, so an unchanged frame sends nothing. */
-    uint64_t geom_hash;
-    uint64_t geom_page_ms;
     int      hist_depth;   /* nested history.go() steps (popstate handlers that step again) */
     /* The page's WebSocket connections (trusted host only), held on this side: the
      * worker never touches a socket (spec/ws_hub.md). Closed with the page worker. */
-    struct wh_hub *ws_hub;   /* forward-declared; ws_hub.h is included further down */
     /* The page's iframes (trusted host only): one confined worker per frame, routed by frame_host.
      * Lives and dies with the page worker (spec/frame_broker.md). Messages bound for the top
      * document wait in frame_q until the call that produced them returns. */
-    struct fh_host *frames;
-    uint64_t        frames_due_ms;   /* absolute now_ms() of the next frame tick, 0 = none */
-    unsigned        frames_gen;      /* fh_generation the <iframe> boxes were last painted at */
-    uint64_t        frames_last_ms;  /* when the frames were last ticked */
-    char           *frame_q[32];
-    size_t          frame_qn;
     int             frame_draining;
     /* In-memory localStorage of trusted origins, shared by every tab of the window and
      * never written to disk (owner decision; spec/web_storage.md). */
@@ -698,6 +751,18 @@ static void freebug_pointer_axis(browser_window *w, wl_fixed_t value);
 
 static void redraw(browser_window *w);
 static void gui_quiesce(browser_window *w);   /* settle the background tab job (see on_tab_async) */
+enum { WIN_ACT_EVENT = 1, WIN_ACT_CLOSE, WIN_ACT_FOCUS, WIN_ACT_NAV, WIN_ACT_TICK, WIN_ACT_OPEN };   /* spec/popup_link.md */
+static void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
+                        const char *data, size_t len);
+static int tab_index_of_uid(const browser_window *w, uint32_t uid);
+static void popup_open(browser_window *w, uint32_t opener, const char *url, int token);
+static void frames_drain(browser_window *w);
+static void refresh_frame_images(browser_window *w);
+static uint32_t gui_frame_uid(void *ctx);
+struct tab_page;
+static void gui_frame_win(void *ctx, uint32_t uid, const char *url, const struct tab_page *page);
+static size_t gui_port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,
+                            char *out, size_t cap);
 static void profile_sync(browser_window *w);  /* persists preference changes (Hito 10) */
 
 /* Rebuilds the live theme for the current mode and scales the font-driven metrics
@@ -1867,8 +1932,8 @@ static gui_net_ctx *gui_net_ctx_new(browser_window *w) {
     return c;
 }
 
-static void net_ctx_lock(browser_window *w)   { if (w->net_ctx != NULL) pthread_mutex_lock(&w->net_ctx->mu); }
-static void net_ctx_unlock(browser_window *w) { if (w->net_ctx != NULL) pthread_mutex_unlock(&w->net_ctx->mu); }
+static void net_ctx_lock(browser_window *w)   { if (w->live.net_ctx != NULL) pthread_mutex_lock(&w->live.net_ctx->mu); }
+static void net_ctx_unlock(browser_window *w) { if (w->live.net_ctx != NULL) pthread_mutex_unlock(&w->live.net_ctx->mu); }
 
 /* GUI thread: the page is leaving; requests still in flight are on their own from now on. */
 static void gui_net_ctx_retire(gui_net_ctx *c) {
@@ -2416,6 +2481,13 @@ static int fetch_launch(browser_window *w, const char *url, const sf_config *cfg
  * background-image caller can ignore the reason and just skip painting: a
  * blocked/failed decorative background has no natural placeholder, matching
  * real-browser behaviour, unlike an <img> which shows why via its alt text). */
+static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fetch_fn img_fetch,
+                                              void *fetch_ctx, const char *href,
+                                              pf_pool *pool, int pooled,
+                                              cairo_surface_t **out_surface,
+                                              int *out_w, int *out_h);
+static void memo_surface_free(void *v) { cairo_surface_destroy((cairo_surface_t *)v); }
+
 static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_fn img_fetch,
                                           void *fetch_ctx, const char *href,
                                           pf_pool *pool, int pooled,
@@ -2424,6 +2496,31 @@ static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_f
     *out_surface = NULL;
     *out_w = 0;
     *out_h = 0;
+    if (w->img_memo != NULL) {   /* decoded on an earlier repaint of this page (spec/img_memo.md) */
+        int mw = 0, mh = 0;
+        cairo_surface_t *ms = (cairo_surface_t *)imc_get(w->img_memo, href, &mw, &mh);
+        if (ms != NULL) {
+            *out_surface = cairo_surface_reference(ms);
+            *out_w = mw;
+            *out_h = mh;
+            return IMG_FAIL_OK;
+        }
+    }
+    img_fail_reason r = fetch_decode_image_now(w, t, img_fetch, fetch_ctx, href, pool, pooled,
+                                               out_surface, out_w, out_h);
+    if (r == IMG_FAIL_OK && w->img_memo != NULL && *out_surface != NULL) {
+        size_t bytes = (size_t)cairo_image_surface_get_stride(*out_surface)
+                       * (size_t)cairo_image_surface_get_height(*out_surface);
+        (void)imc_put(w->img_memo, href, cairo_surface_reference(*out_surface), *out_w, *out_h, bytes);
+    }
+    return r;
+}
+
+static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fetch_fn img_fetch,
+                                              void *fetch_ctx, const char *href,
+                                              pf_pool *pool, int pooled,
+                                              cairo_surface_t **out_surface,
+                                              int *out_w, int *out_h) {
     tab_image img;
     tab_status ds;
 
@@ -2481,6 +2578,27 @@ static int image_is_deferred(const browser_window *w, const rd_block *b, int def
 static int is_frame_href(const char *href) {
     return href != NULL && strncmp(href, PV_FRAME_SCHEME, sizeof PV_FRAME_SCHEME - 1) == 0;
 }
+static int is_canvas_href(const char *href) { return pv_canvas_src_node(href) >= 0; }
+
+/* A scripted canvas's slot takes the pixels its document carries (spec/js_canvas.md 4): no
+ * fetch, no decode. A canvas without pixels keeps no surface and paints nothing. */
+static void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot) {
+    const pv_canvas *pc = rd_canvas_find(doc, b->href);
+    if (slot->surface != NULL) cairo_surface_destroy(slot->surface);
+    slot->surface = NULL;
+    if (pc == NULL) return;
+    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, (int)pc->w, (int)pc->h);
+    if (cairo_surface_status(s) != CAIRO_STATUS_SUCCESS) { cairo_surface_destroy(s); return; }
+    cairo_surface_flush(s);
+    unsigned char *d = cairo_image_surface_get_data(s);
+    int st = cairo_image_surface_get_stride(s);
+    for (uint32_t y = 0; y < pc->h; ++y)
+        memcpy(d + (size_t)y * (size_t)st, pc->data + (size_t)y * pc->stride, (size_t)pc->w * 4u);
+    cairo_surface_mark_dirty(s);
+    slot->surface = s;
+    slot->nat_w = (int)pc->w;
+    slot->nat_h = (int)pc->h;
+}
 static void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
                             tab_fetch_fn img_fetch, void *fetch_ctx);
 
@@ -2514,6 +2632,7 @@ static void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void 
              * could perform. */
             if (b->kind == RD_IMAGE && b->img_decision == RDP_IMG_ALLOW
                 && b->href != NULL && !du_is_data_url(b->href) && !is_frame_href(b->href)
+                && !is_canvas_href(b->href)
                 && !image_is_deferred(w, b, defer))
                 purls[np++] = b->href;
         }
@@ -2549,6 +2668,7 @@ static void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void 
         } else {
             if (b->img_decision != RDP_IMG_ALLOW) continue;
             if (is_frame_href(b->href)) { fill_frame_slot(w, b, slot, img_fetch, fetch_ctx); continue; }
+            if (is_canvas_href(b->href)) { fill_canvas_slot(w->doc, b, slot); continue; }
             if (w->cur_top == NULL && !du_is_data_url(b->href)) continue;
             if (image_is_deferred(w, b, defer)) { slot->deferred = 1; continue; }
             img_fail_reason reason = fetch_decode_image(w, t, img_fetch, fetch_ctx, target_url,
@@ -2770,29 +2890,43 @@ static void foldback_session_cookies(const char *url, const char *jar) {
  * a later eval lazily rebinds the worker to the now-active page. */
 /* Closes the page worker and, with it, every WebSocket the page owned: a socket must
  * never outlive the document that opened it (spec/js_dom.md 7f). */
+static void live_close(page_live *l) {
+    wh_close_all(l->ws_hub);
+    fh_free(l->frames);
+    l->frames = NULL;
+    l->frames_due_ms = 0;
+    imc_free(l->frame_imgs);
+    l->frame_imgs = NULL;
+    l->fcap.active = 0;
+    l->fkey_uid = 0;
+    memset(&l->fhov, 0, sizeof l->fhov);
+    for (size_t i = 0; i < l->frame_qn; ++i) free(l->frame_q[i]);
+    l->frame_qn = 0;
+    gui_net_ctx_retire(l->net_ctx);   /* in-flight requests never touch the window again */
+    l->net_ctx = NULL;
+    if (l->tab_worker != NULL) { tab_close(l->tab_worker); l->tab_worker = NULL; }
+    l->js_tick_due_ms = 0;
+}
+
+/* The tab itself goes away: its worker, sockets, frames and console with it. */
+static void live_release(page_live *l) {
+    live_close(l);
+    wh_free(l->ws_hub);
+    l->ws_hub = NULL;
+    fb_buffer_free(&l->console);
+}
+
 static void close_page_worker(browser_window *w) {
-    wh_close_all(w->ws_hub);
-    fh_free(w->frames);
-    w->frames = NULL;
-    w->frames_due_ms = 0;
-    for (size_t i = 0; i < w->frame_qn; ++i) free(w->frame_q[i]);
-    w->frame_qn = 0;
-    gui_net_ctx_retire(w->net_ctx);   /* in-flight requests never touch the window again */
-    w->net_ctx = NULL;
-    if (w->tab_worker != NULL) { tab_close(w->tab_worker); w->tab_worker = NULL; }
+    mp_gone(&w->ports, w->live.uid);   /* the document's ports die with it (spec/msg_port.md) */
+    live_close(&w->live);
 }
 
 static void drop_repl_worker(browser_window *w) {
     close_page_worker(w);
-    fb_buffer_reset(&w->console);
+    fb_buffer_reset(&w->live.console);
     freebug_panes_invalidate(w);
     if (w->freebug != NULL) freebug_redraw(w);
 }
-
-/* Cap on OP_TICKs per page load (anti battery-drain; the shared per-page JS
- * budget already bounds the total script time). ~240 ticks at the 16 ms floor is
- * a few seconds of animation, plenty for progressive-render patterns. */
-#define JS_TICKS_PER_LOAD 240
 
 /* The viewport width @media and the viewport units see: the WINDOW width, scrollbar
  * gutter included (Media Queries 4 §4.1 "including the size of a rendered scroll bar";
@@ -2807,19 +2941,19 @@ static int gui_viewport_w(const browser_window *w) {
  * delay (tab_page.next_timer_ms; < 0 = nothing pending). The event loop fires it
  * through the poll timeout; a 16 ms floor keeps a 0 ms chain from busy-spinning. */
 static void schedule_js_tick(browser_window *w, int next_ms) {
-    if (next_ms < 0 || w->js_ticks_left <= 0) {
-        w->js_tick_due_ms = 0;
+    if (next_ms < 0 || w->live.js_ticks_left <= 0) {
+        w->live.js_tick_due_ms = 0;
         return;
     }
     int delay = (next_ms < 16) ? 16 : next_ms;
-    w->js_tick_elapsed = next_ms;
-    w->js_tick_due_ms = now_ms() + (uint64_t)delay;
+    w->live.js_tick_elapsed = next_ms;
+    w->live.js_tick_due_ms = now_ms() + (uint64_t)delay;
 }
 
 static void render_current_ex(browser_window *w, int allow_js_nav) {
     clear_doc(w);
     if (w->cur_html == NULL) return;
-    w->js_tick_due_ms = 0;   /* a new render cancels any pending JS tick */
+    w->live.js_tick_due_ms = 0;   /* a new render cancels any pending JS tick */
 
     /* A fresh render replaces the page: drop the previous tab's still-alive worker
      * (kept for the Freebug REPL) so a new one binds to the new page. */
@@ -2840,6 +2974,8 @@ static void render_current_ex(browser_window *w, int allow_js_nav) {
     /* A timer tick that left the document untouched sends no view (spec/tab.md): the window
      * keeps its laid-out document instead of rebuilding and repainting it. */
     tab_set_lazy_ticks(t, 1);
+    /* A script-opened window keeps window.opener across its navigations (spec/popup_link.md 3). */
+    tab_set_has_opener(t, pl_opener_of(&w->popups, w->live.uid, NULL, NULL));
 
     /* Page-JS network (XHR/fetch) is granted only for a host in allow.conf AND js.conf
      * (the sovereignty boundary): the fetcher re-applies the full network policy.
@@ -2868,6 +3004,7 @@ static void render_current_ex(browser_window *w, int allow_js_nav) {
                            css_grant, js_grant, gui_subresource_fetch, w) == 0)
         gated.pool = &subpool;
     tab_set_fetcher(t, pf_pooled_fetch, &gated);
+    tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */
     /* @font-face stash (spec/webfont.md b3b): fresh per load; the sink observes
      * every served CSS body (serial and pool paths alike). */
     font_stash_reset(w);
@@ -2991,18 +3128,20 @@ static void render_current_ex(browser_window *w, int allow_js_nav) {
     /* Move the page's captured console transcript into the window for Freebug, then
      * keep the worker ALIVE (tab_worker) so the console REPL can tab_eval against this
      * live page. The next render (or a tab switch) closes it. */
-    fb_buffer_free(&w->console);
-    w->console = page.console;
+    fb_buffer_free(&w->live.console);
+    w->live.console = page.console;
     fb_buffer_init(&page.console); /* ownership moved; tab_page_free frees an empty buffer */
 
     /* Real async timers: a fresh load resets the per-page tick budget and schedules
      * the first OP_TICK from the worker's reported smallest pending delay. */
-    w->js_ticks_left = JS_TICKS_PER_LOAD;
+    { wc_caps wc_tick = page_wc(w); w->live.js_ticks_left = wc_tick_quota(&wc_tick); }   /* trusted: as long as the page lives */
     schedule_js_tick(w, page.next_timer_ms);
 
-    w->tab_worker = t;
-    w->net_ctx = nctx;
+    w->live.tab_worker = t;
+    w->live.net_ctx = nctx;
     collect_local_storage(w, &page);
+    for (size_t i = 0; i < page.ndropped; ++i)   /* window.open at load: a blocked popup */
+        win_enqueue(w, WIN_ACT_EVENT, w->live.uid, TAB_WSE_WIN_CLOSED, page.open_dropped[i], NULL, 0);
     ws_apply_ops(w, &page);   /* sockets the load scripts opened (needs the live worker) */
     tab_page_free(&page);
     freebug_panes_invalidate(w);               /* the HTML/CSS/Script/Net panels describe the old page */
@@ -3088,7 +3227,7 @@ static void identity_commit(browser_window *w) {
     } else if (idn_serialize(&w->identity, w->prefs.identity, sizeof w->prefs.identity) == 0) {
         w->prefs.identity[0] = '\0';           /* does not fit: no override rather than a cut one */
     }
-    if (w->tab_worker != NULL) tab_set_identity(w->tab_worker, w->prefs.identity);
+    if (w->live.tab_worker != NULL) tab_set_identity(w->live.tab_worker, w->prefs.identity);
     profile_sync(w);
 }
 
@@ -3389,6 +3528,11 @@ static void tab_save(browser_window *w) {
     nt_set_foreground(c->nav, 0);
     c->hover_href = w->hover_href;
     c->hover_cursor = w->hover_cursor;
+    /* The page's JS realm moves with its tab (spec/popup_link.md 1): a full move, the window
+     * keeps none of it. Its timers freeze (the virtual clock only advances in the foreground). */
+    c->live = w->live;
+    memset(&w->live, 0, sizeof w->live);
+    w->live.mouse_hover_node = DOM_NODE_NONE;
 }
 
 /* Loads the active tab's slot into the live fields (the inverse move). */
@@ -3412,6 +3556,8 @@ static void tab_restore(browser_window *w) {
     nt_set_foreground(w->nav, 1);
     w->hover_href = c->hover_href;
     w->hover_cursor = c->hover_cursor;
+    w->live = c->live;
+    memset(&c->live, 0, sizeof c->live);
 }
 
 /* Frees the LIVE page's owned state (used when closing the foreground tab). */
@@ -3430,6 +3576,7 @@ static void free_live_page(browser_window *w) {
 
 /* Frees a parked (inactive) tab's owned state. */
 static void tab_ctx_release(tab_ctx *c) {
+    live_release(&c->live);       /* its worker, sockets and frames */
     nt_cancel(c->nav);            /* a closed tab's load stops */
     nt_unref(&c->nav);
     fetch_job_free(c->ready);
@@ -3474,10 +3621,11 @@ static void tab_switch(browser_window *w, int idx) {
     /* Leaving a tab does NOT abandon its load (spec/nav_token.md): its navigation moves
      * into the slot with its provisional history entry and keeps downloading; a result
      * that lands meanwhile is kept and shown when the tab comes back. */
-    drop_repl_worker(w); /* active page changes without a render; rebind on next eval */
-    tab_save(w);
+    tab_save(w);         /* the leaving tab keeps its live worker (spec/popup_link.md 1) */
     w->active_tab = idx;
     tab_restore(w);
+    freebug_panes_invalidate(w);
+    if (w->freebug != NULL) freebug_redraw(w);
     stream_discard(w);
     w->menu_open = 0;
     w->site_panel_open = 0;
@@ -3512,6 +3660,8 @@ static void tab_new(browser_window *w, const char *url) {
 
     /* Blank live page, then load. */
     drop_repl_worker(w); /* the previous tab's worker/console must not bleed into the new one */
+    w->live.uid = ++w->next_tab_uid;
+    if (w->live.uid == 0) w->live.uid = ++w->next_tab_uid;
     set_doc(w, NULL); w->hover_href = NULL; w->hover_cursor = CSS_CUR_UNSET;
     w->inputs = NULL; w->input_count = 0; w->focused_input = -1;
     w->images = NULL; w->image_count = 0;
@@ -3534,8 +3684,22 @@ static void tab_new(browser_window *w, const char *url) {
 }
 
 /* Closes tab idx. Never closes the last tab (always keeps one). */
+
 static void uitab_close(browser_window *w, int idx) {
     if (w->tab_count <= 1 || idx < 0 || idx >= w->tab_count) return;
+    /* Script-opened windows (spec/popup_link.md): the closing tab's links go away and the other
+     * side learns it (popup.closed / opener = null), after anything it already posted. Closing the
+     * foreground popup returns to its opener, like Firefox with popups in tabs. */
+    uint32_t gone_uid = (idx == w->active_tab) ? w->live.uid : w->tab_slots[idx].live.uid;
+    mp_gone(&w->ports, gone_uid);
+    uint32_t back_to = 0;
+    if (idx == w->active_tab) (void)pl_opener_of(&w->popups, gone_uid, &back_to, NULL);
+    {
+        pl_note notes[PL_MAX_LINKS];
+        size_t nn = pl_gone(&w->popups, gone_uid, notes, PL_MAX_LINKS);
+        for (size_t i = 0; i < nn; ++i)
+            win_enqueue(w, WIN_ACT_EVENT, notes[i].dest, TAB_WSE_WIN_CLOSED, notes[i].id, NULL, 0);
+    }
     {
         const char *u = browser_current_url(idx == w->active_tab ? &w->bs : &w->tab_slots[idx].bs);
         if (u != NULL) (void)browser_closed_push(&w->closed_tabs, u);
@@ -3548,6 +3712,7 @@ static void uitab_close(browser_window *w, int idx) {
          * leaves the active tab's load untouched (its generation still matches). */
         w->net_gen++;
         drop_repl_worker(w); /* the active page is going away; rebind on next eval */
+        live_release(&w->live);
         free_live_page(w);   /* cancels its navigation */
         w->tab_slots[idx].nav = NULL;   /* the slot held a stale alias of the live one */
         w->tab_slots[idx].ready = NULL;
@@ -3568,6 +3733,10 @@ static void uitab_close(browser_window *w, int idx) {
         tab_show_ready(w);
     } else if (idx < w->active_tab) {
         w->active_tab--;
+    }
+    if (back_to != 0) {
+        int b = tab_index_of_uid(w, back_to);
+        if (b >= 0 && b != w->active_tab) tab_switch(w, b);
     }
     redraw(w);
 }
@@ -9097,6 +9266,18 @@ static double table_box_shrink_width(cairo_t *cr, const browser_window *w, const
  * the real flow so it cannot drift from the width the content lays out at. Returns
  * 0.0 when the box encloses no measurable run. Only meaningful for a shrink-wrapped
  * (inline-level) box; block boxes fill their containing block and never call it. */
+/* Whether run box `id` sits inside an out-of-flow (absolute/fixed) box below `box_id`: such
+ * content sizes its own box, never the shrink-to-fit width of box_id (CSS 2.1 10.3.7). */
+static int run_out_of_flow_below(const rd_doc *doc, int id, int box_id) {
+    size_t nbox = rd_box_count(doc);
+    for (size_t steps = 0; id >= 0 && id != box_id && (size_t)id < nbox && steps <= nbox; ++steps) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d->position == CSS_POS_ABSOLUTE || d->position == CSS_POS_FIXED) return 1;
+        id = d->parent_id;
+    }
+    return 0;
+}
+
 static double box_shrink_width(cairo_t *cr, const browser_window *w,
                                const ui_theme *th, const rd_doc *doc,
                                size_t start, int box_id) {
@@ -9133,7 +9314,25 @@ static double box_shrink_width(cairo_t *cr, const browser_window *w,
         if (nb > 0.0) return nb;
         break;
     }
-    double tw = measure_item_content_w(cr, w, th, doc, start, j);
+    /* Text wraps inside a descendant with a declared width, so it can never make this box wider
+     * than that descendant (Sizing 3 5.1): when every run sits under such a box, the text measure
+     * does not count (a `width:300px` panel inside an absolute shrink-to-fit box measured its
+     * unwrapped title, 26 px too wide). */
+    int all_sized = 1;
+    {
+        size_t nb0 = rd_box_count(doc);
+        for (size_t k = start; k < j && all_sized; ++k) {
+            int id = rd_at(doc, k)->block_id, sized = 0;
+            if (run_out_of_flow_below(doc, id, box_id)) continue;
+            for (size_t steps = 0; id >= 0 && id != box_id && (size_t)id < nb0 && steps <= nb0; ++steps) {
+                const pv_box_def *d = rd_box_at(doc, (size_t)id);
+                if (d->box_w > 0) { sized = 1; break; }
+                id = d->parent_id;
+            }
+            if (!sized) all_sized = 0;
+        }
+    }
+    double tw = all_sized ? 0.0 : measure_item_content_w(cr, w, th, doc, start, j);
     /* Boxes contribute too (CSS Sizing 3 5.1): a descendant with a declared px
      * width adds that width plus the horizontal padding/border/margin of every box
      * between it and this one. Without it a max-content wrapper around a sized
@@ -9149,6 +9348,7 @@ static double box_shrink_width(cairo_t *cr, const browser_window *w,
     for (size_t k = start; k < j; ++k) {
         double ins = 0.0;
         int iid = rd_at(doc, k)->block_id;
+        if (run_out_of_flow_below(doc, iid, box_id)) continue;
         for (size_t steps = 0; iid >= 0 && iid != box_id && (size_t)iid < nbox && steps <= nbox;
              ++steps) {
             const pv_box_def *d = rd_box_at(doc, (size_t)iid);
@@ -9158,11 +9358,12 @@ static double box_shrink_width(cairo_t *cr, const browser_window *w,
         }
         if (ins > inset_max) inset_max = ins;
     }
-    tw += inset_max;
+    if (!all_sized) tw += inset_max;
     for (size_t k = start; k < j; ++k) {
         double acc = 0.0;
         int seen_w = 0;
         int id = rd_at(doc, k)->block_id;
+        if (run_out_of_flow_below(doc, id, box_id)) continue;
         for (size_t steps = 0; id >= 0 && id != box_id && (size_t)id < nbox && steps <= nbox;
              ++steps) {
             const pv_box_def *d = rd_box_at(doc, (size_t)id);
@@ -9192,6 +9393,19 @@ static void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                                   size_t run_i, int stop_at) {
     int path[RC_BOX_STACK_MAX];
     int n = 0;
+    /* An inline image's OWN box (margin/border/padding of the <img>) is drawn by the replaced
+     * painter around the picture (paint_replaced_frame): opening it here too as an inline box
+     * left two empty fragments of its border, a dot after the previous line and a bar under
+     * the image. */
+    /* The caller may name that box from a neighbouring run (a shared box of a range), so the
+     * runs around run_i are asked, bounded. */
+    for (size_t q = (run_i > 2 ? run_i - 2 : 0); q < rd_count(doc) && q <= run_i + 4; ++q) {
+        const rd_block *rb = rd_at(doc, q);
+        if (rb->kind != RD_IMAGE || rb->own_box_id < 0 || rb->own_box_id != block_id) continue;
+        const pv_box_def *od = rd_box_at(doc, (size_t)block_id);
+        if (od != NULL && od->display == CSS_DISP_INLINE_BOX) block_id = od->parent_id;
+        break;
+    }
     for (int id = block_id; id >= 0 && n < RC_BOX_STACK_MAX; ) {
         path[n++] = id;
         const pv_box_def *d = rd_box_at(doc, (size_t)id);
@@ -13120,16 +13334,9 @@ static int blit_video_frame(cairo_t *cr, browser_window *w,
      cairo_close_path(cr);
      cairo_fill(cr);
 
-     /* Label: video URL or alt text */
-     content_font(cr, th->body_font, 0, 0, CSS_FF_UNSET, 0);
-     cairo_font_extents_t fe;
-     cairo_font_extents(cr, &fe);
-     const char *label = (blk->text != NULL && blk->text[0] != '\0')
-                         ? blk->text
-                         : (blk->href != NULL ? blk->href : "video");
-     cairo_move_to(cr, draw_left + pad, draw_top + draw_h - pad);
-     set_rgb(cr, th->chrome_text_dim);
-     cairo_show_text(cr, label);
+     /* No label: the URL is not page content (no engine string enters the page, CLAUDE.md
+      * 7.2), and a <video>'s fallback content is not rendered by a browser that plays it. */
+     (void)pad;
  }
 
 /* Free space left on a row's LINE BOX after its last fragment, or a negative/zero
@@ -15541,15 +15748,62 @@ static double pinned_dy(const browser_window *w, int box_index) {
     return pinned_dy_at(w, box_index, w->pin_dy);
 }
 
+/* The outermost box between `box` (inclusive) and `anchor` (exclusive) that is an in-flow
+ * positioned box with a positive z-index: a stacking level of its own inside the anchor's context
+ * (CSS 2.1 App E step 9), painted above the anchor's z:0 positioned children. -1 when none. */
+static int sub_defer_root(const rd_doc *doc, int box, int anchor) {
+    size_t nbox = rd_box_count(doc);
+    int found = -1;
+    for (size_t guard = 0; box >= 0 && (size_t)box < nbox && box != anchor && guard < nbox; ++guard) {
+        const pv_box_def *d = &doc->boxes[box];
+        if ((d->position == CSS_POS_RELATIVE || d->position == CSS_POS_STICKY)
+            && d->z_index != CSS_LEN_UNSET && d->z_index > 0) found = box;
+        box = d->parent_id;
+    }
+    return (box == anchor) ? found : -1;
+}
+
+static int box_within(const rd_doc *doc, int box, int root) {
+    size_t nbox = rd_box_count(doc);
+    for (size_t guard = 0; box >= 0 && (size_t)box < nbox && guard < nbox; ++guard) {
+        if (box == root) return 1;
+        box = doc->boxes[box].parent_id;
+    }
+    return 0;
+}
+
+/* only_root < 0: the whole sub-layout, except (when the layer is collecting, sub_defer_on) the
+ * positive-z subtrees, which are queued in w->sub_defer. only_root >= 0: that subtree only. */
 static void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
                           int anchor, double left, double origin, double page_w,
-                          double content_top, double content_h) {
+                          double content_top, double content_h, int only_root) {
     const rc_layout *Ls = sub->L;
     const ui_theme *th = &w->theme;
     double sl = left + sub->dx, so = origin + sub->dy;
     char *row_done = (Ls->nrow > 0) ? (char *)calloc(Ls->nrow, 1) : NULL;
+    int collect = (only_root < 0 && w->sub_defer_on);
     for (size_t bi = 0; bi < Ls->nbox; ++bi) {
         const rc_box *bx = &Ls->boxes[bi];
+        if (only_root >= 0) {
+            if (!box_within(w->doc, bx->block_id, only_root)) continue;
+        } else if (collect) {
+            int dr = sub_defer_root(w->doc, bx->block_id, anchor);
+            if (dr >= 0) {
+                int have = 0;
+                for (int k = 0; k < w->nsub_defer; ++k)
+                    if (w->sub_defer[k].sub == sub && w->sub_defer[k].root == dr) have = 1;
+                if (!have && w->nsub_defer < (int)(sizeof w->sub_defer / sizeof w->sub_defer[0])) {
+                    struct sub_defer_item *it = &w->sub_defer[w->nsub_defer++];
+                    memset(it, 0, sizeof *it);
+                    it->sub = sub; it->anchor = anchor; it->root = dr;
+                    it->z = w->doc->boxes[dr].z_index;
+                    it->left = left; it->origin = origin; it->page_w = page_w;
+                    it->ct = content_top; it->ch = content_h;
+                    have = 1;
+                }
+                if (have) continue;   /* a full queue paints in place (old order) */
+            }
+        }
         if (bx->block_id == anchor) {
             const pv_box_def *def = rd_box_at(w->doc, (size_t)anchor);
             rc_box ba = *bx;
@@ -15569,6 +15823,14 @@ static void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
     for (size_t i = 0; i < Ls->nrow; ++i) {
         if (row_done != NULL && row_done[i]) continue;
         const rc_row *r = &Ls->rows[i];
+        int owner = row_owner_block_id(Ls, r);
+        if (only_root >= 0 && !box_within(w->doc, owner, only_root)) continue;
+        if (collect) {
+            int dr = sub_defer_root(w->doc, owner, anchor), queued = 0;
+            for (int k = 0; dr >= 0 && k < w->nsub_defer; ++k)
+                if (w->sub_defer[k].sub == sub && w->sub_defer[k].root == dr) queued = 1;
+            if (queued) continue;
+        }
         double ry = so + r->top;
         if (ry + r->height < content_top || ry > content_top + content_h) continue;
         ov_reconcile(cr, ov_stack, &ov_depth, w->doc, row_owner_block_id(Ls, r), Ls,
@@ -15695,8 +15957,26 @@ static void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme 
     /* Stage 2f: the subtree's real layout, when it was built. */
     if (sub != NULL) {
         if (needs_group) { cairo_save(cr); cairo_transform(cr, &m); }
+        int first = w->nsub_defer;
+        int was_on = w->sub_defer_on;
+        /* A group that changes how the box composites (opacity, blend, filter, transform) keeps
+         * its subtree inside it; a context made only by z-index does not change pixels. */
+        int alters = (def->opacity >= 0 && def->opacity < 100) || def->mix_blend != 0
+                     || (def->filter_blur != 0 && def->filter_blur != PV_LEN_UNSET)
+                     || def->transform_tx != PV_LEN_UNSET || def->transform_ty != PV_LEN_UNSET
+                     || def->transform_sx != PV_LEN_UNSET || def->transform_tx_pct != 0
+                     || def->transform_ty_pct != 0;
+        if (needs_group && alters) w->sub_defer_on = 0;
         paint_oof_sub(cr, w, sub, (int)pb->box_index, left, origin, page_w,
-                      content_top - cull_ty, content_h);
+                      content_top - cull_ty, content_h, -1);
+        w->sub_defer_on = was_on;
+        for (int k = first; k < w->nsub_defer && own_clip; ++k) {   /* deferred, still clipped */
+            double obl = box_edge_px(def->bord_lw), obr = box_edge_px(def->bord_rw);
+            double obt = box_edge_px(def->bord_tw), obb = box_edge_px(def->bord_bw);
+            w->sub_defer[k].clip = 1;
+            w->sub_defer[k].clx = left + pb->x + obl; w->sub_defer[k].cly = origin + pb->y + obt;
+            w->sub_defer[k].clw = pb->w - obl - obr;  w->sub_defer[k].clh = pb->h - obt - obb;
+        }
         if (needs_group) cairo_restore(cr);
     }
     /* Stage 2d: paint every block of the box's out-of-flow SUBTREE (nearest
@@ -15905,7 +16185,7 @@ static void geom_from_layout(const rd_doc *doc, const rc_layout *L, double left,
  * the table, the scroll or the page changed. */
 static void publish_geometry(browser_window *w, const rc_layout *L, double left,
                              double content_w, double content_h) {
-    if (w->tab_worker == NULL || !page_trusted(w)) return;
+    if (w->live.tab_worker == NULL || !page_trusted(w)) return;
     double top0 = page_gutter(w);
     jg_table g;
     jg_init(&g);
@@ -15916,18 +16196,18 @@ static void publish_geometry(browser_window *w, const rc_layout *L, double left,
     g.doc_h = (int32_t)lround(L->total_h + 2.0 * top0);
     geom_from_layout(w->doc, L, left, top0, content_w, w->pin_dy, &g);
     uint64_t h = jg_hash(&g);
-    if (h != w->geom_hash || w->geom_page_ms != w->page_load_mono_ms) {
+    if (h != w->live.geom_hash || w->live.geom_page_ms != w->page_load_mono_ms) {
         /* Background job: the observer callbacks it fires (lazy loaders) may fetch, and a slow
          * server must not freeze the window. BUSY (a tick is running) = try again next paint. */
-        if (tab_geometry_async(w->tab_worker, &g) == TAB_OK) {
-            w->geom_hash = h;
-            w->geom_page_ms = w->page_load_mono_ms;
+        if (tab_geometry_async(w->live.tab_worker, &g) == TAB_OK) {
+            w->live.geom_hash = h;
+            w->live.geom_page_ms = w->page_load_mono_ms;
             /* Observer callbacks (lazy loaders) may have mutated the DOM: pull the
              * refreshed view on the next loop pass without advancing the virtual clock. */
-            if (w->js_tick_due_ms == 0) {
-                w->js_tick_due_ms = now_ms() + 30;
-                w->js_tick_elapsed = 0;
-                if (w->js_ticks_left < 1) w->js_ticks_left = 1;
+            if (w->live.js_tick_due_ms == 0) {
+                w->live.js_tick_due_ms = now_ms() + 30;
+                w->live.js_tick_elapsed = 0;
+                if (w->live.js_ticks_left < 1) w->live.js_ticks_left = 1;
             }
         }
     }
@@ -15977,6 +16257,33 @@ static int defer_root_before(const rd_doc *doc, const rc_layout *L, size_t a, si
     return L->defer_order[a] < L->defer_order[b];
 }
 
+/* Paints the queued positive-z sub-layout subtrees that come before positioned box `next` in
+ * paint order (all of them when next == NULL): a subtree goes once `next` leaves its anchor's
+ * context or stacks at or above it. Returns how many were painted. */
+static int flush_sub_defer(cairo_t *cr, browser_window *w, const bt_positioned *next) {
+    int painted = 0;
+    for (int k = 0; k < w->nsub_defer; ) {
+        struct sub_defer_item it = w->sub_defer[k];
+        int go = (next == NULL);
+        if (!go) {
+            const pv_box_def *nd = rd_box_at(w->doc, next->box_index);
+            int nz = (nd == NULL || nd->z_index == CSS_LEN_UNSET) ? 0 : nd->z_index;
+            go = !box_within(w->doc, (int)next->box_index, it.anchor) || nz >= it.z;
+        }
+        if (!go) { ++k; continue; }
+        w->sub_defer[k] = w->sub_defer[--w->nsub_defer];
+        cairo_save(cr);
+        if (it.clip) {
+            cairo_rectangle(cr, it.clx, it.cly, it.clw > 0 ? it.clw : 0, it.clh > 0 ? it.clh : 0);
+            cairo_clip(cr);
+        }
+        paint_oof_sub(cr, w, it.sub, it.anchor, it.left, it.origin, it.page_w, it.ct, it.ch, it.root);
+        cairo_restore(cr);
+        painted++;
+    }
+    return painted;
+}
+
 static void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
                                    rc_layout *L, double left, double origin,
                                    double content_top, double content_h, double view_w,
@@ -16013,10 +16320,17 @@ static void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_them
             painted[best] = 1;
             paint_deferred(dctx, (int)best);
         }
+        if (w->nsub_defer > 0) {
+            while (pos_ov_depth > 0) { cairo_restore(cr); pos_ov_depth--; }
+            (void)flush_sub_defer(cr, w, pb);
+        }
+        w->sub_defer_on = 1;
         paint_positioned_one(cr, w, th, pb, left, origin, content_top, content_h,
                              view_w, pos_ov_stack, &pos_ov_depth, L);
+        w->sub_defer_on = 0;
     }
     while (pos_ov_depth > 0) { cairo_restore(cr); pos_ov_depth--; }
+    (void)flush_sub_defer(cr, w, NULL);
     if (painted != NULL) {
         for (;;) {
             size_t best = (size_t)-1;
@@ -16284,8 +16598,8 @@ static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx) {
 /* Loads one deferred image now: the same gated fetch + worker decode as load_images. */
 static void lazy_load_one(browser_window *w, ui_image *slot, const rd_block *b) {
     slot->deferred = 0;
-    if (w->tab_worker == NULL) return;
-    img_fail_reason r = fetch_decode_image(w, w->tab_worker, gui_image_fetch, w, b->href,
+    if (w->live.tab_worker == NULL) return;
+    img_fail_reason r = fetch_decode_image(w, w->live.tab_worker, gui_image_fetch, w, b->href,
                                            NULL, 0, &slot->surface, &slot->nat_w, &slot->nat_h);
     if (r != IMG_FAIL_OK) ((rd_block *)b)->img_fail = r;
 }
@@ -16301,7 +16615,7 @@ static int load_lazy_images(browser_window *w, const rc_layout *L, double origin
     if (!any_deferred) return 0;
     /* The decode goes through the worker: with a background job running that would wait for it.
      * Try again on the next paint (the job's completion repaints). */
-    if (w->tab_worker != NULL && tab_async_busy(w->tab_worker)) return 0;
+    if (w->live.tab_worker != NULL && tab_async_busy(w->live.tab_worker)) return 0;
     unsigned char *seen = (unsigned char *)calloc(w->image_count, 1);
     if (seen == NULL) return 0;
     int loaded = 0;
@@ -16342,7 +16656,7 @@ static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double or
                                 double content_top, double content_h) {
     int any = 0;
     for (size_t i = 0; i < w->bg_image_count; ++i) if (w->bg_images[i].deferred) { any = 1; break; }
-    if (!any || w->tab_worker == NULL || tab_async_busy(w->tab_worker)) return;
+    if (!any || w->live.tab_worker == NULL || tab_async_busy(w->live.tab_worker)) return;
     int loaded = 0;
     for (size_t i = 0; i < w->bg_image_count && loaded < UI_LAZY_PER_PASS; ++i) {
         ui_bg_image *slot = &w->bg_images[i];
@@ -16367,7 +16681,7 @@ static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double or
             slot->nat_w = twin->nat_w; slot->nat_h = twin->nat_h;
             continue;
         }
-        fetch_decode_image(w, w->tab_worker, gui_image_fetch, w, slot->url, NULL, 0,
+        fetch_decode_image(w, w->live.tab_worker, gui_image_fetch, w, slot->url, NULL, 0,
                            &slot->surface, &slot->nat_w, &slot->nat_h);
         loaded++;
     }
@@ -16960,6 +17274,24 @@ static void paint_png_deferred(void *ctx, int root) {
  * tall as the content (capped at max_h). The one painter behind the PNG export and the live
  * <iframe> boxes. *out_h is the surface height in px, 0 when the document lays out to nothing, -1
  * on a Cairo error (NULL is returned for both). No Wayland state is touched. */
+/* Where an exported page (and a frame box) lays its content: the root insets, then the root's
+ * max-width cap. One geometry for the painter and the frame hit-test (spec/frame_broker.md 6). */
+static void png_content_box(const browser_window *w, double page_w, double png_margin,
+                            double *left, double *content_w) {
+    double l = png_margin + ((w->doc != NULL) ? (double)w->doc->root_m[3] : 0.0);
+    double cw = page_w - 2.0 * png_margin
+              - ((w->doc != NULL) ? (double)(w->doc->root_m[1] + w->doc->root_m[3]) : 0.0);
+    if (w->doc != NULL && w->doc->html_max_width > 0) {
+        double cap = (double)w->doc->html_max_width;
+        if (cap < cw) {
+            if (w->doc->html_center) l += (cw - cap) / 2.0;
+            cw = cap;
+        }
+    }
+    *left = l;
+    *content_w = cw;
+}
+
 static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, double png_margin,
                                           double view_h, long max_h, long *out_h) {
     *out_h = 0;
@@ -16970,16 +17302,8 @@ static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, doub
      * sides); the author's body margin is the body box's own. html_margin_top used
      * to be taken here as a margin on all four sides, which doubled a declared
      * body margin horizontally. */
-    double png_left = png_margin + ((w->doc != NULL) ? (double)w->doc->root_m[3] : 0.0);
-    double content_w = page_w - 2.0 * png_margin
-                     - ((w->doc != NULL) ? (double)(w->doc->root_m[1] + w->doc->root_m[3]) : 0.0);
-    if (w->doc != NULL && w->doc->html_max_width > 0) {
-        double cap = (double)w->doc->html_max_width;
-        if (cap < content_w) {
-            if (w->doc->html_center) png_left += (content_w - cap) / 2.0;
-            content_w = cap;
-        }
-    }
+    double png_left = 0.0, content_w = 0.0;
+    png_content_box(w, page_w, png_margin, &png_left, &content_w);
 
     /* layout_doc needs a live Cairo context to measure text (font extents), but the
      * image height is unknown until after layout. Measure on a scratch 1x1 surface
@@ -16995,6 +17319,16 @@ static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, doub
     double content_h = L.total_h;   /* position_doc folded the overflow extent in */
     cairo_destroy(mcr);
     cairo_surface_destroy(meas);
+    if (w->paint_geom != NULL) {   /* a live frame measures itself on this very layout (section 9) */
+        jg_table *g = w->paint_geom;
+        g->scroll_x = 0;
+        g->scroll_y = 0;
+        g->view_w = (int32_t)page_w;
+        g->view_h = (int32_t)view_h;
+        g->doc_w = (int32_t)page_w;
+        g->doc_h = (int32_t)lround(content_h + 2.0 * png_margin);
+        geom_from_layout(w->doc, &L, png_left, png_margin, content_w, 0.0, g);
+    }
 
     if (content_h <= 0.0) { rc_free(&L); w->theme = saved; return NULL; }
 
@@ -17061,7 +17395,8 @@ static long write_doc_png(browser_window *w, const char *path) {
  * that width from the top-left, clipped to the box (what an <iframe> with no scrolling shows). */
 static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const char *url,
                                              int bw, int bh,
-                                             tab_fetch_fn img_fetch, void *fetch_ctx) {
+                                             tab_fetch_fn img_fetch, void *fetch_ctx,
+                                             jg_table *geom, imc_cache *memo) {
     cairo_surface_t *out = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, bw, bh);
     if (cairo_surface_status(out) != CAIRO_STATUS_SUCCESS) {
         cairo_surface_destroy(out);
@@ -17081,8 +17416,13 @@ static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const
         fw.theme = ui_theme_for(UI_THEME_LIGHT);
         fw.doc = doc;
         fw.focused_input = -1;
+        fw.paint_geom = geom;
+        fw.img_memo = memo;
         fw.cur_top = strdup(url);
-        if (ft != NULL && img_fetch != NULL) load_images(&fw, ft, img_fetch, fetch_ctx, 0);
+        if (ft != NULL && img_fetch != NULL) {
+            load_images(&fw, ft, img_fetch, fetch_ctx, 0);
+            load_bg_images(&fw, ft, img_fetch, fetch_ctx, 0);   /* a frame's CSS backgrounds too */
+        }
         long h = 0;
         cairo_surface_t *page = paint_doc_surface(&fw, (double)bw, 0.0, (double)bh, bh, &h);
         if (page != NULL) {
@@ -17091,6 +17431,7 @@ static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const
             cairo_surface_destroy(page);
         }
         free_images(&fw);
+        free_bg_images(&fw);
         free(fw.cur_top);
     }
     rd_free(doc);
@@ -17104,7 +17445,7 @@ static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const
  * resolves against the top document like any subresource. */
 static const pv_view *live_frame_view(const browser_window *w, const char *href, tab **ft,
                                       char abs[URL_MAX_LEN + 1]) {
-    if (w->frames == NULL || w->cur_top == NULL || !is_frame_href(href)) return NULL;
+    if (w->live.frames == NULL || w->cur_top == NULL || !is_frame_href(href)) return NULL;
     const char *raw = href + sizeof PV_FRAME_SCHEME - 1;
     if (url_resolve_https(w->cur_top, raw, abs, URL_MAX_LEN + 1) != URL_OK) {
         /* A local (file://) page has no https base to resolve against: an absolute https src is
@@ -17113,7 +17454,7 @@ static const pv_view *live_frame_view(const browser_window *w, const char *href,
         if (strncmp(raw, "https://", 8) != 0 || rl > URL_MAX_LEN) return NULL;
         memcpy(abs, raw, rl + 1);
     }
-    return fh_frame_view(w->frames, abs, ft);
+    return fh_frame_view(w->live.frames, abs, ft);
 }
 
 static void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
@@ -17126,12 +17467,38 @@ static void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot
     int bh = b->video_h > 0 ? b->video_h : 150;
     if (bw > FRAME_BOX_MAX) bw = FRAME_BOX_MAX;
     if (bh > FRAME_BOX_MAX) bh = FRAME_BOX_MAX;
-    cairo_surface_t *surf = render_frame_surface(v, ft, abs, bw, bh, img_fetch, fetch_ctx);
+    jg_table g;
+    jg_init(&g);
+    if (w->live.frames != NULL && w->live.frame_imgs == NULL)
+        w->live.frame_imgs = imc_new(FC_FRAME_IMG_MEMO_ENTRIES, FC_FRAME_IMG_MEMO_BYTES, memo_surface_free);
+    cairo_surface_t *surf = render_frame_surface(v, ft, abs, bw, bh, img_fetch, fetch_ctx, &g,
+                                                 w->live.frame_imgs);
+    /* The frame's JS measures itself on the layout just painted (spec/frame_broker.md 9): a new
+     * table is delivered on the frames' next tick, which is brought forward. */
+    if (fh_set_geometry(w->live.frames, abs, &g) == 1) {
+        uint64_t soon = now_ms() + 16;
+        if (w->live.frames_due_ms == 0 || w->live.frames_due_ms > soon) w->live.frames_due_ms = soon;
+    }
+    jg_free(&g);
     if (surf == NULL) return;
     if (slot->surface != NULL) cairo_surface_destroy(slot->surface);
     slot->surface = surf;
     slot->nat_w = bw;
     slot->nat_h = bh;
+}
+
+/* A script tick rebuilt the document: its canvases carry new pixels (spec/js_canvas.md 4). */
+static int ensure_frame_slots(browser_window *w);
+static void refresh_canvas_slots(browser_window *w) {
+    if (w->doc == NULL) return;
+    (void)ensure_frame_slots(w);
+    size_t n = rd_count(w->doc);
+    for (size_t i = 0; i < n; ++i) {
+        const rd_block *b = rd_at(w->doc, i);
+        if (b->kind != RD_IMAGE || !is_canvas_href(b->href)) continue;
+        ui_image *slot = (ui_image *)find_image(w, b->href);
+        if (slot != NULL) fill_canvas_slot(w->doc, b, slot);
+    }
 }
 
 /* Repaints every live-frame box from the frames' current documents; called when the frame host's
@@ -17142,7 +17509,8 @@ static int ensure_frame_slots(browser_window *w) {
     size_t n = rd_count(w->doc), need = 0;
     for (size_t i = 0; i < n; ++i) {
         const rd_block *b = rd_at(w->doc, i);
-        if (b->kind == RD_IMAGE && b->img_decision == RDP_IMG_ALLOW && is_frame_href(b->href)
+        if (b->kind == RD_IMAGE && b->img_decision == RDP_IMG_ALLOW
+            && (is_frame_href(b->href) || is_canvas_href(b->href))
             && find_image(w, b->href) == NULL) need++;
     }
     if (need == 0) return 0;
@@ -17153,7 +17521,8 @@ static int ensure_frame_slots(browser_window *w) {
     int added = 0;
     for (size_t i = 0; i < n; ++i) {
         const rd_block *b = rd_at(w->doc, i);
-        if (b->kind != RD_IMAGE || b->img_decision != RDP_IMG_ALLOW || !is_frame_href(b->href)
+        if (b->kind != RD_IMAGE || b->img_decision != RDP_IMG_ALLOW
+            || !(is_frame_href(b->href) || is_canvas_href(b->href))
             || find_image(w, b->href) != NULL) continue;
         ui_image *slot = &w->images[w->image_count];
         memset(slot, 0, sizeof *slot);
@@ -17166,12 +17535,18 @@ static int ensure_frame_slots(browser_window *w) {
 }
 
 static void refresh_frame_images(browser_window *w) {
-    if (w->frames == NULL || w->doc == NULL) return;
+    if (w->live.frames == NULL) return;
+    size_t fcon = fb_buffer_count(fh_console(w->live.frames));
+    if (fcon != w->live.frames_con) {  /* a frame logged: Freebug lists it (spec/frame_broker.md section 7) */
+        w->live.frames_con = fcon;
+        if (w->freebug != NULL) freebug_redraw(w);
+    }
+    if (w->doc == NULL) return;
     int fresh = ensure_frame_slots(w);
     if (w->images == NULL) return;
-    unsigned gen = fh_generation(w->frames);
-    if (gen == w->frames_gen && !fresh) return;
-    w->frames_gen = gen;
+    unsigned gen = fh_generation(w->live.frames);
+    if (gen == w->live.frames_gen && !fresh) return;
+    w->live.frames_gen = gen;
     size_t n = rd_count(w->doc);
     for (size_t i = 0; i < n; ++i) {
         const rd_block *b = rd_at(w->doc, i);
@@ -17312,7 +17687,7 @@ static ui_status render_doc_images(const rd_doc *doc, tab *t, const char *top_ur
     w.doc = (rd_doc *)doc;
     w.focused_input = -1;
     w.cur_top = (top_url != NULL) ? strdup(top_url) : NULL;
-    w.frames = frames;   /* borrowed: the caller owns and frees the host */
+    w.live.frames = frames;   /* borrowed: the caller owns and frees the host */
 
     /* Decode allowed images into w.images (fetch/read + worker decode); a failure per
      * image just leaves surface == NULL and its placeholder is drawn. Background-images
@@ -17327,7 +17702,7 @@ static ui_status render_doc_images(const rd_doc *doc, tab *t, const char *top_ur
     free_images(&w);
     free_bg_images(&w);
     free(w.cur_top);
-    w.frames = NULL;
+    w.live.frames = NULL;
     if (metric < 0) return UI_ERR_INTERNAL;
     if (out_metric != NULL) *out_metric = metric;
     return UI_OK;
@@ -17705,6 +18080,8 @@ static int cursor_at_point(browser_window *w, double px, double py) {
  * exactly so the hit matches the painted frame. */
 static dom_node_id frag_at_point(browser_window *w, double px, double py,
                                  int *out_block_id);
+static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, double px, double py,
+                               double origin, double left, double scroll);
 
 static dom_node_id node_at_point(browser_window *w, double px, double py) {
     return frag_at_point(w, px, py, NULL);
@@ -17771,10 +18148,283 @@ static dom_node_id frag_at_point(browser_window *w, double px, double py,
     (void)hit_text_frags(w, Lp, px, py, origin, left, content_w, scroll, hit_node, &fh);
     dom_node_id hit = fh.node;
     if (out_block_id != NULL) *out_block_id = fh.block_id;
+    if (hit == DOM_NODE_NONE) hit = box_node_at(w, Lp, px, py, origin, left, scroll);
 
     hit_layout_done(&Lown, Lowned);
     cairo_destroy(cr);
     return hit;
+}
+
+/* Collects the placed boxes of one layout (flow boxes, then positioned ones with their own
+ * sub-layouts) as bh_rects in the point's coordinates. Returns the new count. */
+static size_t box_rects(const browser_window *w, const rc_layout *L, double origin, double left,
+                        double scroll, int layer, bh_rect *r, size_t n, size_t cap) {
+    size_t nbox = rd_box_count(w->doc);
+    for (size_t i = 0; i < L->nbox && n < cap; ++i) {
+        int bid = L->boxes[i].block_id;
+        if (bid < 0 || (size_t)bid >= nbox || bt_box_hidden(w->doc->boxes, nbox, (size_t)bid)) continue;
+        const pv_box_def *bd = rd_box_at(w->doc, (size_t)bid);
+        if (bd == NULL) continue;
+        r[n++] = (bh_rect){ left + L->boxes[i].x, origin + L->boxes[i].top, L->boxes[i].w,
+                            L->boxes[i].h, bd->node_id, layer };
+    }
+    for (size_t i = 0; i < L->npositioned && n < cap; ++i) {
+        const bt_positioned *pb = &L->positioned[i];
+        if (pb->box_index >= nbox || bt_box_hidden(w->doc->boxes, nbox, pb->box_index)) continue;
+        const pv_box_def *bd = rd_box_at(w->doc, pb->box_index);
+        double o = origin + pinned_dy_at(w, (int)pb->box_index, scroll);
+        int pl = pb->z_index < 0 ? -1 : 1;
+        if (bd != NULL) r[n++] = (bh_rect){ left + pb->x, o + pb->y, pb->w, pb->h, bd->node_id, pl };
+        const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub)
+                                ? &L->oof_sub[pb->box_index] : NULL;
+        if (sub != NULL && sub->L != NULL && sub->L != L)
+            n = box_rects(w, sub->L, o + sub->dy, left + sub->dx, 0.0, pl, r, n, cap);
+    }
+    return n;
+}
+
+#define BOX_HIT_MAX 8192u
+
+/* The element whose laid-out box holds the point when no text fragment does (spec/box_hit.md): an
+ * empty decorated box (a custom checkbox, a toggle) is a click target in Firefox too. */
+static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, double px, double py,
+                               double origin, double left, double scroll) {
+    if (w->doc == NULL || L == NULL) return DOM_NODE_NONE;
+    bh_rect *r = (bh_rect *)calloc(BOX_HIT_MAX, sizeof *r);
+    if (r == NULL) return DOM_NODE_NONE;
+    size_t n = box_rects(w, L, origin, left, scroll, 0, r, 0, BOX_HIT_MAX);
+    dom_node_id hit = bh_pick(r, n, px, py);
+    free(r);
+    return hit;
+}
+
+/* The DOM node of a frame document at frame-local (lx, ly), laid out exactly as
+ * render_frame_surface paints it (box width, no margin, box height viewport). */
+static const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_layout *Lp,
+                                       double px, double py, double origin, double left,
+                                       double content_w);
+static dom_node_id frame_node_at(const pv_view *view, const char *url, int bw, int bh,
+                                 double lx, double ly) {
+    rdp_caps caps = rdp_caps_safe();
+    caps.images = true;
+    caps.css = true;
+    rd_doc *doc = NULL;
+    dom_node_id hit = DOM_NODE_NONE;
+    if (rd_build(view, caps, url, &doc) != RD_OK || rd_count(doc) == 0) { rd_free(doc); return hit; }
+    browser_window fw;
+    memset(&fw, 0, sizeof fw);
+    fw.theme = ui_theme_for(UI_THEME_LIGHT);
+    fw.doc = doc;
+    fw.focused_input = -1;
+    double left = 0.0, content_w = 0.0;
+    png_content_box(&fw, (double)bw, 0.0, &left, &content_w);
+    cairo_surface_t *meas = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 1, 1);
+    cairo_t *mcr = cairo_create(meas);
+    rc_layout L;
+    layout_doc(mcr, &fw, content_w, &L);
+    position_doc(mcr, &fw, content_w, (double)bh, &L);
+    frag_hit fh = { DOM_NODE_NONE, -1 };
+    const rd_block *ctl = input_in_layout(mcr, &fw, &L, lx, ly, 0.0, left, content_w);
+    if (ctl != NULL) hit = ctl->node_id;   /* a form control: its own node (it takes focus) */
+    if (hit == DOM_NODE_NONE) (void)hit_text_frags(&fw, &L, lx, ly, 0.0, left, content_w, 0.0, hit_node, &fh);
+    if (hit == DOM_NODE_NONE) hit = fh.node;
+    if (hit == DOM_NODE_NONE) hit = box_node_at(&fw, &L, lx, ly, 0.0, left, 0.0);
+    rc_free(&L);
+    cairo_destroy(mcr);
+    cairo_surface_destroy(meas);
+    rd_free(doc);
+    return hit;
+}
+
+/* The live frame under window point (px, py), with the mapping to its frame-local coordinates and
+ * the node there. 0 when the point is not on a frame box. */
+typedef struct frame_tgt {
+    uint32_t    uid;
+    dom_node_id node;
+    double      x0, y0, sx, sy;   /* local = ((px - x0) * sx, (py - y0) * sy) */
+    int         box;              /* the frame row's box, -1 none */
+} frame_tgt;
+
+/* The frame row of layout L under (px, py), placed at (left, origin) with width content_w. */
+static int frame_row_hit(browser_window *w, const rc_layout *L, double px, double py,
+                         double origin, double left, double content_w, frame_tgt *out) {
+    for (size_t i = 0; i < L->nrow; ++i) {
+        const rc_row *r = &L->rows[i];
+        if (r->blk == NULL || r->kind != RC_IMAGE || !is_frame_href(r->blk->href)) continue;
+        double ry = origin + r->top, x0 = left + r->x_off;
+        double cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
+        if (py < ry || py > ry + r->height || px < x0 || px > x0 + cw || r->height <= 0.0) continue;
+        char abs[URL_MAX_LEN + 1];
+        const pv_view *v = live_frame_view(w, r->blk->href, NULL, abs);
+        if (v == NULL) continue;
+        out->uid = fh_frame_uid(w->live.frames, abs);
+        out->box = (int)r->blk->block_id;
+        int bw = r->blk->video_w > 0 ? r->blk->video_w : 300;
+        int bh = r->blk->video_h > 0 ? r->blk->video_h : 150;
+        if (bw > FRAME_BOX_MAX) bw = FRAME_BOX_MAX;
+        if (bh > FRAME_BOX_MAX) bh = FRAME_BOX_MAX;
+        out->x0 = x0;
+        out->y0 = ry;
+        out->sx = (double)bw / cw;
+        out->sy = (double)bh / r->height;
+        out->node = frame_node_at(v, abs, bw, bh, (px - x0) * out->sx, (py - ry) * out->sy);
+        return 1;
+    }
+    return 0;
+}
+
+/* Whether the frame in box `fbox` paints above box `occ` that covers it: their order inside the
+ * stacking context they share is decided by the z-index of the frame's ancestor that is occ's
+ * sibling (a `position:relative; z-index:1` wrapper above a `z-index:0` backdrop, hCaptcha). */
+static int frame_box_above(const rd_doc *doc, int fbox, int occ) {
+    size_t nbox = rd_box_count(doc);
+    if (fbox < 0 || occ < 0 || (size_t)fbox >= nbox || (size_t)occ >= nbox) return 0;
+    int root = doc->boxes[occ].parent_id;
+    int a = fbox;
+    for (size_t guard = 0; guard < nbox && a >= 0; ++guard) {
+        int p = doc->boxes[a].parent_id;
+        if (p == root) break;
+        a = p;
+    }
+    if (a < 0 || a == occ || doc->boxes[a].parent_id != root) return 0;
+    const pv_box_def *ab = &doc->boxes[a], *ob = &doc->boxes[occ];
+    if (ab->position == CSS_POS_UNSET || ab->position == CSS_POS_STATIC || ab->z_index == CSS_LEN_UNSET)
+        return 0;
+    int oz = (ob->z_index == CSS_LEN_UNSET) ? 0 : ob->z_index;
+    return ab->z_index > oz;
+}
+
+/* Same walk as hit_text_frags: the positioned layer top-down (an absolutely positioned
+ * challenge overlay is an iframe there), an occluding box stops it, then the flow. */
+static int frame_target_at(browser_window *w, double px, double py, frame_tgt *out) {
+    memset(out, 0, sizeof *out);
+    out->node = DOM_NODE_NONE;
+    if (w->live.frames == NULL || w->doc == NULL || w->cairo_surface == NULL) return 0;
+    double content_top, content_h;
+    content_geometry(w, &content_top, &content_h);
+    if (py < content_top || py > content_top + content_h) return 0;
+    double left = content_margin_x(w);
+    double content_w = content_width(w);
+    cairo_t *cr = cairo_create(w->cairo_surface);
+    rc_layout Lown;
+    int Lowned = 0;
+    const rc_layout *L = hit_layout(cr, w, content_w, content_h, &Lown, &Lowned);
+    double scroll = hit_scroll(w, L, content_h);
+    double origin = content_top + page_gutter(w) - scroll;
+    int found = 0, occluder = -1;
+    size_t nbox = rd_box_count(w->doc);
+    for (size_t i = L->npositioned; i > 0 && !found; --i) {
+        const bt_positioned *pb = &L->positioned[i - 1];
+        if (pb->z_index < 0) break;
+        if (pb->box_index >= nbox || bt_box_hidden(w->doc->boxes, nbox, pb->box_index)) continue;
+        double o = origin + pinned_dy_at(w, (int)pb->box_index, scroll);
+        const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub
+                                 && L->oof_sub[pb->box_index].L != NULL)
+                                ? &L->oof_sub[pb->box_index] : NULL;
+        if (sub != NULL) found = frame_row_hit(w, sub->L, px, py, o + sub->dy, left + sub->dx, sub->w, out);
+        if (!found && occluder < 0 && positioned_occludes(w, pb, px, py, left, o))
+            occluder = (int)pb->box_index;
+    }
+    if (found && occluder >= 0 && !frame_box_above(w->doc, out->box, occluder)) found = 0;
+    if (!found && occluder < 0) found = frame_row_hit(w, L, px, py, origin, left, content_w, out);
+    hit_layout_done(&Lown, Lowned);
+    cairo_destroy(cr);
+    return found;
+}
+
+/* After a worker call into a frame: its timers may be armed (hCaptcha: setTimeout(send, 1)), its
+ * posts are queued, its view changed. */
+static void frames_after_input(browser_window *w) {
+    uint64_t soon = now_ms() + 16;
+    if (w->live.frames_due_ms == 0 || w->live.frames_due_ms > soon) w->live.frames_due_ms = soon;
+    frames_drain(w);
+    refresh_frame_images(w);
+    redraw(w);
+}
+
+/* A press inside the painted box of a live frame goes to THAT frame's worker and captures the
+ * pointer there (the "Sign in with Google" button and the hCaptcha challenge are iframes).
+ * Returns 1 when the press landed on a frame box (consumed: the top document never sees it). */
+static const char *video_at_point(browser_window *w, double px, double py, const char **host_out);
+static int frame_press(browser_window *w, double px, double py) {
+    /* A frame whose video the window plays (an embedded player, spec/video_pick.md) keeps the
+     * click-to-play path of dispatch_click (tanda 99). */
+    const char *vhost = NULL;
+    if (!w->video_active && video_at_point(w, px, py, &vhost) != NULL) return 0;
+    frame_tgt ft;
+    if (!frame_target_at(w, px, py, &ft)) { w->live.fkey_uid = 0; return 0; }
+    if (ft.uid == 0 || ft.node == DOM_NODE_NONE) return 1;
+    w->live.fkey_uid = ft.uid;    /* the frame takes the keyboard, the page's control loses it */
+    w->live.js_edit_focus = 0;
+    w->focused_input = -1;
+    w->live.fcap.active = 1;
+    w->live.fcap.moved = 0;
+    w->live.fcap.uid = ft.uid;
+    w->live.fcap.node = ft.node;
+    w->live.fcap.x0 = ft.x0; w->live.fcap.y0 = ft.y0;
+    w->live.fcap.sx = ft.sx; w->live.fcap.sy = ft.sy;
+    w->live.fcap.px = px; w->live.fcap.py = py;
+    (void)fh_window_mouse(w->live.frames, ft.uid, ft.node, "pointerdown,mousedown",
+                          (int)lround((px - ft.x0) * ft.sx), (int)lround((py - ft.y0) * ft.sy), 0);
+    frames_after_input(w);
+    return 1;
+}
+
+/* A move while a frame holds the pointer: frame-local, to the pressed node (it bubbles to the
+ * document and window listeners a drag uses), also when the pointer has left the box. */
+static int frame_capture_move(browser_window *w, double px, double py) {
+    if (!w->live.fcap.active || w->live.frames == NULL) return 0;
+    if (fabs(px - w->live.fcap.px) > 3.0 || fabs(py - w->live.fcap.py) > 3.0) w->live.fcap.moved = 1;
+    (void)fh_window_mouse(w->live.frames, w->live.fcap.uid, w->live.fcap.node, "pointermove,mousemove",
+                          (int)lround((px - w->live.fcap.x0) * w->live.fcap.sx),
+                          (int)lround((py - w->live.fcap.y0) * w->live.fcap.sy), 0);
+    frames_after_input(w);
+    return 1;
+}
+
+/* The pointer over a frame without a press (spec/frame_broker.md 9): pointerover/mouseover and
+ * pointerout/mouseout when the node under it changes, pointermove/mousemove while it moves, all
+ * frame-local -- the same events the top document gets. Throttled to one worker call per 30 ms:
+ * each one re-lays out the frame for its hit-test. */
+static void frame_hover(browser_window *w, double px, double py) {
+    if (w->live.frames == NULL || !w->caps.js || fh_count(w->live.frames) == 0) return;
+    uint64_t now = now_ms();
+    if (now - w->live.fhov.last_ms < 30) return;
+    w->live.fhov.last_ms = now;
+    frame_tgt ft;
+    int on = frame_target_at(w, px, py, &ft) && ft.uid != 0 && ft.node != DOM_NODE_NONE;
+    int lx = on ? (int)lround((px - ft.x0) * ft.sx) : 0, ly = on ? (int)lround((py - ft.y0) * ft.sy) : 0;
+    int sent = 0;
+    int changed = !on || ft.uid != w->live.fhov.uid || ft.node != w->live.fhov.node;
+    if (w->live.fhov.uid != 0 && changed) {
+        (void)fh_window_mouse(w->live.frames, w->live.fhov.uid, w->live.fhov.node,
+                              "pointerout,mouseout", lx, ly, 0);
+        sent = 1;
+    }
+    if (on) {
+        (void)fh_window_mouse(w->live.frames, ft.uid, ft.node,
+                              changed ? "pointerover,mouseover,pointermove,mousemove" : "pointermove,mousemove",
+                              lx, ly, 0);
+        sent = 1;
+    }
+    w->live.fhov.uid = on ? ft.uid : 0;
+    w->live.fhov.node = on ? ft.node : DOM_NODE_NONE;
+    if (sent) frames_after_input(w);
+}
+
+/* The release ends the capture: pointerup/mouseup, then a click when the pointer did not travel
+ * (a drag is not a click). */
+static int frame_capture_release(browser_window *w, double px, double py) {
+    if (!w->live.fcap.active) return 0;
+    w->live.fcap.active = 0;
+    if (w->live.frames == NULL) return 1;
+    int lx = (int)lround((px - w->live.fcap.x0) * w->live.fcap.sx);
+    int ly = (int)lround((py - w->live.fcap.y0) * w->live.fcap.sy);
+    (void)fh_window_mouse(w->live.frames, w->live.fcap.uid, w->live.fcap.node, "pointerup,mouseup", lx, ly, 0);
+    if (!w->live.fcap.moved)
+        (void)fh_window_click_at(w->live.frames, w->live.fcap.uid, w->live.fcap.node, lx, ly);
+    frames_after_input(w);
+    return 1;
 }
 
 static void scroll_animate_to_ms(browser_window *w, double target, double dur_ms);
@@ -17839,10 +18489,10 @@ static int scroll_apply_request(browser_window *w, const srq_req *r, const dom_n
  * fragment navigation they started (the hash set again) supersedes this one. */
 static void scroll_to_fragment_ex(browser_window *w, const char *fragment, const char *push_url,
                                   unsigned flags, int animate) {
-    if (w->tab_worker == NULL || w->doc == NULL || w->cairo_surface == NULL) return;
+    if (w->live.tab_worker == NULL || w->doc == NULL || w->cairo_surface == NULL) return;
     tab_anchor a;
     tab_page page;
-    if (tab_anchor_query_ex(w->tab_worker, fragment, push_url, flags, &a, &page) != TAB_OK) return;
+    if (tab_anchor_query_ex(w->live.tab_worker, fragment, push_url, flags, &a, &page) != TAB_OK) return;
     srq_req later = page.scroll;
     dom_node_id *later_h = page.scroll_handles;
     page.scroll_handles = NULL;
@@ -18092,10 +18742,10 @@ static void set_page_url(browser_window *w, const char *url) {
  * applied like a click (handlers may mutate the DOM, send, navigate). */
 static void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len) {
     browser_window *w = (browser_window *)ctx;
-    if (w->tab_worker == NULL) return;
+    if (w->live.tab_worker == NULL) return;
     tab_page page;
     memset(&page, 0, sizeof page);
-    if (tab_ws_event(w->tab_worker, id, kind, code, data, len, &page) == TAB_OK)
+    if (tab_ws_event(w->live.tab_worker, id, kind, code, data, len, &page) == TAB_OK)
         (void)apply_click_result(w, &page);
     tab_page_free(&page);
     redraw(w);
@@ -18109,13 +18759,13 @@ static void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data,
  * page script and may navigate, which would free the host that is mid-call. */
 static void gui_frame_top_msg(void *ctx, const char *data, size_t len) {
     browser_window *w = (browser_window *)ctx;
-    if (w == NULL || data == NULL || w->frame_qn >= sizeof w->frame_q / sizeof w->frame_q[0]) return;
+    if (w == NULL || data == NULL || w->live.frame_qn >= sizeof w->live.frame_q / sizeof w->live.frame_q[0]) return;
     if (len == (size_t)-1) return;
     char *c = (char *)malloc(len + 1);
     if (c == NULL) return;
     memcpy(c, data, len);
     c[len] = '\0';
-    w->frame_q[w->frame_qn++] = c;
+    w->live.frame_q[w->live.frame_qn++] = c;
 }
 
 /* Delivers the queued frame messages to the top document, one at a time. A delivery can queue more
@@ -18123,13 +18773,13 @@ static void gui_frame_top_msg(void *ctx, const char *data, size_t len) {
 static void frames_drain(browser_window *w) {
     if (w->frame_draining) return;
     w->frame_draining = 1;
-    while (w->frame_qn > 0 && w->tab_worker != NULL) {
-        char *m = w->frame_q[0];
-        memmove(&w->frame_q[0], &w->frame_q[1], (w->frame_qn - 1) * sizeof w->frame_q[0]);
-        w->frame_qn--;
+    while (w->live.frame_qn > 0 && w->live.tab_worker != NULL) {
+        char *m = w->live.frame_q[0];
+        memmove(&w->live.frame_q[0], &w->live.frame_q[1], (w->live.frame_qn - 1) * sizeof w->live.frame_q[0]);
+        w->live.frame_qn--;
         tab_page page;
         memset(&page, 0, sizeof page);
-        if (tab_ws_event(w->tab_worker, 0, TAB_WSE_FRAME_MSG, 0, m, strlen(m), &page) == TAB_OK)
+        if (tab_ws_event(w->live.tab_worker, 0, TAB_WSE_FRAME_MSG, 0, m, strlen(m), &page) == TAB_OK)
             (void)apply_click_result(w, &page);
         tab_page_free(&page);
         free(m);
@@ -18140,29 +18790,38 @@ static void frames_drain(browser_window *w) {
 /* Frame ops (iframe open/close, cross-window postMessage) of a TRUSTED page go to the frame host. */
 static void frames_apply(browser_window *w, const tab_page *page) {
     int any = 0;
-    for (size_t i = 0; i < page->nws; ++i) if (page->ws[i].kind >= TAB_WS_FRAME_POST) any = 1;
+    for (size_t i = 0; i < page->nws; ++i)
+        if (page->ws[i].kind >= TAB_WS_FRAME_POST && page->ws[i].kind <= TAB_WS_FRAME_CLOSE) any = 1;
     if (!any || !page_trusted(w) || w->cur_top == NULL) return;
-    if (w->frames == NULL)
-        w->frames = fh_new(w->cur_top, gui_subresource_fetch, w, gui_frame_top_msg, w);
-    if (w->frames == NULL) return;
-    fh_set_async(w->frames, 1);   /* iframes load off the GUI thread: the page paints first */
-    fh_apply_top(w->frames, page);
-    w->frames_last_ms = now_ms();
-    w->frames_due_ms = w->frames_last_ms + 50;
+    if (w->live.frames == NULL) {
+        w->live.frames = fh_new(w->cur_top, gui_subresource_fetch, w, gui_frame_top_msg, w);
+        fh_set_media_decoder(w->live.frames, mf_decode_media);
+        fh_set_window_hooks(w->live.frames, gui_frame_uid, gui_frame_win, w);
+        fh_set_port_hook(w->live.frames, gui_port_hook, w, w->live.uid);
+        w->live.frames_con = 0;
+    }
+    if (w->live.frames == NULL) return;
+    fh_set_async(w->live.frames, 1);   /* iframes load off the GUI thread: the page paints first */
+    fh_apply_top(w->live.frames, page);
+    w->live.frames_last_ms = now_ms();
+    w->live.frames_due_ms = w->live.frames_last_ms + 50;
     frames_drain(w);
     refresh_frame_images(w);
 }
 
+static void win_apply_ops(browser_window *w, const tab_page *page);
+
 static void ws_apply_ops(browser_window *w, const tab_page *page) {
     if (page->nws == 0) return;
+    win_apply_ops(w, page);
     frames_apply(w, page);
-    if (w->tab_worker == NULL) return;   /* a delivered message navigated away */
-    if (w->ws_hub == NULL) w->ws_hub = wh_new();
+    if (w->live.tab_worker == NULL) return;   /* a delivered message navigated away */
+    if (w->live.ws_hub == NULL) w->live.ws_hub = wh_new();
     for (size_t i = 0; i < page->nws; ++i) {
         const tab_ws_op *op = &page->ws[i];
         if (op->kind == TAB_WS_OPEN) {
             char host[256];
-            int ok = (w->ws_hub != NULL && page_trusted(w)
+            int ok = (w->live.ws_hub != NULL && page_trusted(w)
                       && sf_ws_url_check(op->data) == SF_OK
                       && rp_host_of(op->data, host, sizeof host) == 0
                       && hb_check_subresource(w->hosts, host, 1) != HB_BLOCK);
@@ -18172,16 +18831,16 @@ static void ws_apply_ops(browser_window *w, const tab_page *page) {
                  * still verified (same rule as its other subresources). */
                 cfg.policy = SF_POLICY_ALLOWLISTED_INSECURE;
                 ok = (apply_route(w, op->data, &cfg) != NR_ROUTE_BLOCKED)
-                     && wh_open_async(w->ws_hub, op->id, op->data, &cfg) == 0;
+                     && wh_open_async(w->live.ws_hub, op->id, op->data, &cfg) == 0;
             }
             if (!ok) {
                 gui_ws_emit(w, op->id, WH_EV_ERROR, 0, NULL, 0);
                 gui_ws_emit(w, op->id, WH_EV_CLOSE, WH_CLOSE_ABNORMAL, NULL, 0);
             }
         } else if (op->kind == TAB_WS_SEND_TEXT || op->kind == TAB_WS_SEND_BIN) {
-            (void)wh_send(w->ws_hub, op->id, op->data, op->len, op->kind == TAB_WS_SEND_BIN);
+            (void)wh_send(w->live.ws_hub, op->id, op->data, op->len, op->kind == TAB_WS_SEND_BIN);
         } else if (op->kind == TAB_WS_CLOSE) {
-            wh_close(w->ws_hub, op->id);
+            wh_close(w->live.ws_hub, op->id);
             gui_ws_emit(w, op->id, WH_EV_CLOSE, 1000, NULL, 0);
         }
     }
@@ -18214,19 +18873,19 @@ static void history_step(browser_window *w, int steps) {
         if (st != BROWSER_OK) break;
     }
     if (w->bs.history_pos == from) return;
-    if (w->tab_worker != NULL && from_doc >= 0
+    if (w->live.tab_worker != NULL && from_doc >= 0
         && browser_entry_doc(&w->bs, w->bs.history_pos) == from_doc) {
         tab_page page;
         memset(&page, 0, sizeof page);
         /* TAB_ERR_RENDER: a page without JS has no history of its own to move. */
-        tab_status ps = tab_popstate(w->tab_worker, browser_doc_index(&w->bs), &page);
+        tab_status ps = tab_popstate(w->live.tab_worker, browser_doc_index(&w->bs), &page);
         if (ps == TAB_OK || ps == TAB_ERR_RENDER) {
             browser_commit_pending(&w->bs);   /* same document: nothing to wait for */
             set_page_url(w, browser_current_url(&w->bs));
             int navigated = (ps == TAB_OK) ? apply_click_result(w, &page) : 0;
             tab_page_free(&page);
             if (!navigated) refresh_fragment_target(w);   /* :target follows (spec 3c) */
-            if (!navigated && w->tab_worker != NULL) {   /* spec/anchor.md 3: its own scroll */
+            if (!navigated && w->live.tab_worker != NULL) {   /* spec/anchor.md 3: its own scroll */
                 double sc = browser_entry_scroll(&w->bs);
                 sms_jump(&w->sscroll, sc);
                 w->scroll = sc;
@@ -18244,11 +18903,11 @@ static void history_step(browser_window *w, int steps) {
 /* Re-points :target at the current entry's fragment after Back/Forward within a document
  * (spec/anchor.md 3c): the worker answers with a re-derived view only when it changed. */
 static void refresh_fragment_target(browser_window *w) {
-    if (w->tab_worker == NULL || w->doc == NULL) return;
+    if (w->live.tab_worker == NULL || w->doc == NULL) return;
     const char *f = url_fragment(browser_current_url(&w->bs));
     tab_anchor a;
     tab_page page;
-    if (tab_anchor_query(w->tab_worker, (f != NULL) ? f : "", NULL, &a, &page) == TAB_OK
+    if (tab_anchor_query(w->live.tab_worker, (f != NULL) ? f : "", NULL, &a, &page) == TAB_OK
         && page.view != NULL) {
         page.scroll.kind = SRQ_NONE;   /* the entry's saved scroll is what comes back */
         (void)apply_click_result(w, &page);
@@ -18269,6 +18928,329 @@ static browser_status gui_navigate(browser_window *w, const char *url) {
  * (webcaps), identical for the first load and for every later re-render. */
 static rdp_caps page_render_caps(const browser_window *w) {
     return wc_render_caps(page_wc(w));
+}
+
+/* --- script-opened windows (spec/popup_link.md) --- */
+
+static int tab_index_of_uid(const browser_window *w, uint32_t uid) {
+    if (uid == 0) return -1;
+    for (int i = 0; i < w->tab_count; ++i) {
+        uint32_t u = (i == w->active_tab) ? w->live.uid : w->tab_slots[i].live.uid;
+        if (u == uid) return i;
+    }
+    return -1;
+}
+
+/* The current URL of tab idx (its document's base). */
+static const char *tab_top_url(const browser_window *w, int idx) {
+    return (idx == w->active_tab) ? w->cur_top : w->tab_slots[idx].cur_top;
+}
+
+/* Records a cross-window action for win_drain. Bounded: past the cap the action is dropped (a page
+ * cannot grow the queue without limit). */
+static void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
+                        const char *data, size_t len) {
+    if (w->win_qn >= sizeof w->win_q / sizeof w->win_q[0] || dest == 0) return;
+    char *c = NULL;
+    if (data != NULL) {
+        if (len == (size_t)-1) return;
+        c = (char *)malloc(len + 1);
+        if (c == NULL) return;
+        memcpy(c, data, len);
+        c[len] = '\0';
+    }
+    struct win_act *a = &w->win_q[w->win_qn++];
+    a->act = act; a->dest = dest; a->kind = kind; a->id = id; a->data = c; a->len = (c != NULL) ? len : 0;
+}
+
+/* Opens a WindowProxy target in a new tab and links it to its opener (token 0 = noopener). "" is
+ * about:blank. A link that cannot be recorded leaves the proxy closed. */
+static void popup_open(browser_window *w, uint32_t opener, const char *url, int token) {
+    int before = w->tab_count;
+    tab_new(w, (url != NULL && url[0] != '\0') ? url : "about:blank");
+    if (w->tab_count == before) {   /* tab limit: the page sees a blocked popup */
+        if (token > 0) win_enqueue(w, WIN_ACT_EVENT, opener, TAB_WSE_WIN_CLOSED, token, NULL, 0);
+        return;
+    }
+    w->live.script_opened = 1;
+    if (token > 0 && pl_link(&w->popups, opener, w->live.uid, token) != 0)
+        win_enqueue(w, WIN_ACT_EVENT, opener, TAB_WSE_WIN_CLOSED, token, NULL, 0);
+}
+
+/* The WIN_* ops a page recorded: each is routed by popup_link and becomes a queued action. The
+ * sender's origin is the parent's view of its URL (the worker cannot forge it) and targetOrigin is
+ * matched against the receiver's CURRENT origin with the iframe rule. */
+/* The current URL of window uid: a tab's document, or a live frame of any tab's page. */
+static const char *window_url(const browser_window *w, uint32_t uid) {
+    int ti = tab_index_of_uid(w, uid);
+    if (ti >= 0) return tab_top_url(w, ti);
+    for (int i = 0; i < w->tab_count; ++i) {
+        const page_live *l = (i == w->active_tab) ? &w->live : &w->tab_slots[i].live;
+        const char *u = fh_window_url(l->frames, uid);
+        if (u != NULL) return u;
+    }
+    return NULL;
+}
+
+/* The tab whose page holds frame uid, or -1. */
+static int frame_owner_tab(const browser_window *w, uint32_t uid) {
+    for (int i = 0; i < w->tab_count; ++i) {
+        const page_live *l = (i == w->active_tab) ? &w->live : &w->tab_slots[i].live;
+        if (fh_window_url(l->frames, uid) != NULL) return i;
+    }
+    return -1;
+}
+
+static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable,
+                             const tab_page *page);
+
+static void win_apply_ops(browser_window *w, const tab_page *page) {
+    if (w->live.uid == 0 || !page_trusted(w)) return;
+    win_apply_ops_as(w, w->live.uid, w->cur_top, w->live.script_opened, page);
+}
+
+/* fh_uid_fn: a frame is a window in the same uid space as the tabs (spec/frame_broker.md 6). */
+static uint32_t gui_frame_uid(void *ctx) {
+    browser_window *w = (browser_window *)ctx;
+    uint32_t u = ++w->next_tab_uid;
+    return (u != 0) ? u : ++w->next_tab_uid;
+}
+
+/* fh_win_fn: what a frame operation asked of other windows, recorded for win_drain (never run
+ * here: the frame host is mid-call). page == NULL: the frame is gone. */
+static void gui_frame_win(void *ctx, uint32_t uid, const char *url, const tab_page *page) {
+    browser_window *w = (browser_window *)ctx;
+    if (page == NULL) {
+        mp_gone(&w->ports, uid);
+        pl_note notes[PL_MAX_LINKS];
+        size_t nn = pl_gone(&w->popups, uid, notes, PL_MAX_LINKS);
+        for (size_t i = 0; i < nn; ++i)
+            win_enqueue(w, WIN_ACT_EVENT, notes[i].dest, TAB_WSE_WIN_CLOSED, notes[i].id, NULL, 0);
+        return;
+    }
+    for (size_t i = 0; i < page->ndropped; ++i)
+        win_enqueue(w, WIN_ACT_EVENT, uid, TAB_WSE_WIN_CLOSED, page->open_dropped[i], NULL, 0);
+    for (size_t i = 0; i < page->nopen; ++i) {
+        const char *u = page->open_urls[i];
+        win_enqueue(w, WIN_ACT_OPEN, uid, 0, page->open_tokens[i], u, strlen(u));
+    }
+    win_apply_ops_as(w, uid, url, 0, page);
+}
+
+/* Moves the MessagePort ends a message transfers ("gid:side,...") from window `from` to `to` and
+ * writes the ones the registry accepted: a window can only hand over an end it holds. */
+static size_t gui_port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,
+                            char *out, size_t cap) {
+    browser_window *w = (browser_window *)ctx;
+    if (cap == 0) return 0;
+    out[0] = '\0';
+    mp_ref r[MP_MAX_PER_MSG];
+    int k = mp_parse(ports, len, r, MP_MAX_PER_MSG);
+    size_t n = 0;
+    for (int i = 0; i < k; ++i) {
+        if (mp_transfer(&w->ports, from, to, r[i].gid, r[i].side) != 0) continue;
+        int wr = snprintf(out + n, cap - n, "%s%llu:%d", n != 0 ? "," : "",
+                          (unsigned long long)r[i].gid, r[i].side);
+        if (wr < 0 || (size_t)wr >= cap - n) { out[n] = '\0'; break; }
+        n += (size_t)wr;
+    }
+    return n;
+}
+
+/* Splits "head\nports\nrest" in place-free form: head/ports lengths and the rest pointer. */
+static int split3(const char *d, size_t n, size_t *hl, const char **pp, size_t *pl,
+                  const char **rest, size_t *rl) {
+    const char *a = memchr(d, '\n', n);
+    if (a == NULL) return -1;
+    *hl = (size_t)(a - d);
+    const char *b = memchr(a + 1, '\n', n - *hl - 1);
+    if (b == NULL) return -1;
+    *pp = a + 1;
+    *pl = (size_t)(b - (a + 1));
+    *rest = b + 1;
+    *rl = n - *hl - 1 - *pl - 1;
+    return 0;
+}
+
+/* "a\nb\nc\nd" into a fresh buffer and onto the action queue as an event for dest. */
+static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char *b,
+                            const char *c, const char *d, size_t dl) {
+    size_t al = strlen(a), bl = (b != NULL) ? strlen(b) : 0, cl = strlen(c);
+    size_t ml = al + 1 + (b != NULL ? bl + 1 : 0) + cl + 1 + dl;
+    char *m = (char *)malloc(ml + 1);
+    if (m == NULL) return;
+    size_t o = 0;
+    memcpy(m + o, a, al); o += al; m[o++] = '\n';
+    if (b != NULL) { memcpy(m + o, b, bl); o += bl; m[o++] = '\n'; }
+    memcpy(m + o, c, cl); o += cl; m[o++] = '\n';
+    memcpy(m + o, d, dl); o += dl;
+    m[o] = '\0';
+    win_enqueue(w, WIN_ACT_EVENT, dest, kind, 0, m, ml);
+    free(m);
+}
+
+static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable,
+                             const tab_page *page) {
+    if (self == 0 || self_url == NULL) return;
+    for (size_t i = 0; i < page->nws; ++i) {
+        const tab_ws_op *pop = &page->ws[i];
+        if (pop->kind == TAB_WS_PORT_POST) {   /* spec/msg_port.md: capability, no origin check */
+            size_t hl, pl, jl;
+            const char *pp, *json;
+            mp_ref ref[1];
+            uint32_t dest = 0;
+            if (pop->len > FBK_MAX_MSG || split3(pop->data, pop->len, &hl, &pp, &pl, &json, &jl) != 0
+                || mp_parse(pop->data, hl, ref, 1) != 1
+                || mp_route(&w->ports, self, ref[0].gid, ref[0].side, &dest) != 0) continue;
+            char ports[256], head[32];
+            (void)gui_port_hook(w, self, dest, pp, pl, ports, sizeof ports);
+            snprintf(head, sizeof head, "%llu:%d", (unsigned long long)ref[0].gid, 1 - ref[0].side);
+            win_enqueue_msg(w, dest, TAB_WSE_PORT_MSG, head, NULL, ports, json, jl);
+            continue;
+        }
+        if (pop->kind == TAB_WS_PORT_CLOSE) {
+            mp_ref ref[1];
+            if (mp_parse(pop->data, pop->len, ref, 1) == 1) mp_close(&w->ports, self, ref[0].gid, ref[0].side);
+            continue;
+        }
+    }
+    for (size_t i = 0; i < page->nws; ++i) {
+        const tab_ws_op *op = &page->ws[i];
+        if (op->kind < TAB_WS_WIN_POST || op->kind > TAB_WS_WIN_NAV || op->id < 0) continue;   /* 12/13: above */
+        if (op->kind == TAB_WS_WIN_CLOSE && op->id == 0) {
+            if (closable) win_enqueue(w, WIN_ACT_CLOSE, self, 0, 0, NULL, 0);
+            continue;
+        }
+        uint32_t dest = 0;
+        char rel[PL_REL_MAX];
+        if (pl_route(&w->popups, self, op->id, &dest, rel, sizeof rel) != 0) continue;
+        const char *rtop = window_url(w, dest);
+        if (rtop == NULL) continue;
+        if (op->kind == TAB_WS_WIN_POST) {
+            size_t tl, pl, jl;
+            const char *pp, *json;
+            if (op->len > FBK_MAX_MSG || split3(op->data, op->len, &tl, &pp, &pl, &json, &jl) != 0)
+                continue;
+            char target[FBK_ORIGIN_MAX + 8], snd[FBK_ORIGIN_MAX], rcv[FBK_ORIGIN_MAX];
+            if (tl >= sizeof target) continue;
+            memcpy(target, op->data, tl);
+            target[tl] = '\0';
+            if (fbk_origin_of(self_url, snd, sizeof snd) != 0
+                || fbk_origin_of(rtop, rcv, sizeof rcv) != 0
+                || !fbk_target_admits(target, snd, rcv)) continue;
+            char ports[256];
+            (void)gui_port_hook(w, self, dest, pp, pl, ports, sizeof ports);
+            win_enqueue_msg(w, dest, TAB_WSE_WIN_MSG, snd, rel, ports, json, jl);
+        } else if (op->kind == TAB_WS_WIN_CLOSE) {
+            if (op->id > 0) win_enqueue(w, WIN_ACT_CLOSE, dest, 0, 0, NULL, 0);
+        } else if (op->kind == TAB_WS_WIN_FOCUS) {
+            win_enqueue(w, WIN_ACT_FOCUS, dest, 0, 0, NULL, 0);
+        } else {   /* TAB_WS_WIN_NAV: gated like any JS navigation of the sender's page */
+            ln_result ln;
+            if (ln_resolve(self_url, op->data, &ln) != LN_OK
+                || ln.action != LN_NAVIGATE
+                || (ln.kind != LN_TARGET_HTTPS && ln.kind != LN_TARGET_FILE)) continue;
+            win_enqueue(w, WIN_ACT_NAV, dest, 0, 0, ln.target, strlen(ln.target));
+        }
+    }
+}
+
+/* Runs one action with tab idx in the foreground: a parked tab is brought in WITHOUT a repaint, its
+ * worker gets the event (handlers run, the view is rebuilt, a navigation starts in that tab), and
+ * the tab that was in front comes back -- unless the action closed it (then the receiver stays). */
+static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
+    uint32_t back = w->live.uid;
+    if (idx != w->active_tab) {
+        gui_quiesce(w);
+        tab_save(w);
+        w->active_tab = idx;
+        tab_restore(w);
+    }
+    if (a->act == WIN_ACT_EVENT && a->dest != w->live.uid) {   /* a frame of this tab's page */
+        if (fh_window_event(w->live.frames, a->dest, a->kind, a->id, a->data, a->len) == 0) {
+            frames_drain(w);
+            refresh_frame_images(w);
+            /* what the handler queued (a port message is a task) runs on the next frame tick */
+            uint64_t soon = now_ms() + 16;
+            if (w->live.frames != NULL && (w->live.frames_due_ms == 0 || w->live.frames_due_ms > soon))
+                w->live.frames_due_ms = soon;
+        }
+    } else if (a->act == WIN_ACT_EVENT && w->live.tab_worker != NULL) {
+        tab_page page;
+        memset(&page, 0, sizeof page);
+        if (tab_ws_event(w->live.tab_worker, a->id, a->kind, 0, a->data, a->len, &page) == TAB_OK)
+            (void)apply_click_result(w, &page);
+        tab_page_free(&page);
+    } else if (a->act == WIN_ACT_NAV && a->data != NULL) {
+        if (gui_navigate(w, a->data) == BROWSER_OK) do_load(w, a->data);
+    } else if (a->act == WIN_ACT_TICK && w->live.tab_worker != NULL && w->live.js_ticks_left > 0) {
+        w->live.js_ticks_left--;
+        tab_page page;
+        memset(&page, 0, sizeof page);
+        if (tab_tick(w->live.tab_worker, w->live.js_tick_elapsed, &page) == TAB_OK)
+            (void)apply_click_result(w, &page);   /* schedules its next tick */
+        tab_page_free(&page);
+    }
+    int b = tab_index_of_uid(w, back);
+    if (b >= 0 && b != w->active_tab) {
+        gui_quiesce(w);
+        tab_save(w);
+        w->active_tab = b;
+        tab_restore(w);
+    }
+}
+
+/* 1 when tab uid opened a popup that is still open. */
+static int has_live_popup(const browser_window *w, uint32_t uid) {
+    for (size_t i = 0; i < PL_MAX_LINKS; ++i)
+        if (uid != 0 && w->popups.e[i].opener == uid) return 1;
+    return 0;
+}
+
+/* A parked tab waiting on its popup keeps its timers (an OAuth opener closes the popup from a
+ * setTimeout, polls popup.closed): due ticks of such tabs become queued actions. Every other
+ * parked tab stays frozen. Returns the ms until the next such tick, or -1. */
+static int win_background_ticks(browser_window *w, uint64_t now) {
+    int next = -1;
+    for (int i = 0; i < w->tab_count; ++i) {
+        if (i == w->active_tab) continue;
+        page_live *l = &w->tab_slots[i].live;
+        if (l->js_tick_due_ms == 0 || l->tab_worker == NULL || !has_live_popup(w, l->uid)) continue;
+        if (now >= l->js_tick_due_ms) {
+            l->js_tick_due_ms = 0;
+            win_enqueue(w, WIN_ACT_TICK, l->uid, 0, 0, NULL, 0);
+        } else {
+            int d = (int)(l->js_tick_due_ms - now);
+            if (next < 0 || d < next) next = d;
+        }
+    }
+    return next;
+}
+
+/* Runs the queued cross-window actions from the event loop, oldest first. An action may queue
+ * more (a reply, a close); the loop is bounded by the queue cap per call. */
+static void win_drain(browser_window *w) {
+    if (w->win_draining || w->win_qn == 0) return;
+    w->win_draining = 1;
+    for (int budget = 64; budget > 0 && w->win_qn > 0; --budget) {
+        struct win_act a = w->win_q[0];
+        memmove(&w->win_q[0], &w->win_q[1], (w->win_qn - 1) * sizeof w->win_q[0]);
+        w->win_qn--;
+        int idx = tab_index_of_uid(w, a.dest);
+        if (a.act == WIN_ACT_OPEN) {   /* a frame's window.open: the frame is the opener */
+            if (frame_owner_tab(w, a.dest) >= 0) popup_open(w, a.dest, a.data, a.id);
+        } else if (idx >= 0) {
+            if (a.act == WIN_ACT_CLOSE) uitab_close(w, idx);
+            else if (a.act == WIN_ACT_FOCUS) tab_switch(w, idx);
+            else win_run_in(w, idx, &a);
+        } else if ((idx = frame_owner_tab(w, a.dest)) >= 0) {
+            if (a.act == WIN_ACT_FOCUS) tab_switch(w, idx);
+            else if (a.act == WIN_ACT_EVENT) win_run_in(w, idx, &a);
+        }
+        free(a.data);
+    }
+    w->win_draining = 0;
+    redraw(w);
 }
 
 /* Applies a click/event/timer result returned by the worker: rebuild the rendered
@@ -18308,6 +19290,7 @@ static int apply_click_result(browser_window *w, tab_page *page) {
         if (rd_build(page->view, eff, w->cur_top, &doc) == RD_OK) {
             set_doc(w, doc);
         }
+        refresh_canvas_slots(w);
         rebuild_inputs(w);
         browser_set_page(&w->bs, page->title, page->text, 0);
         /* The pointer has not moved but what is under it may have: re-resolve now, or the
@@ -18318,8 +19301,8 @@ static int apply_click_result(browser_window *w, tab_page *page) {
             if (w->hover_href == NULL) redraw(w);
         }
     }
-    fb_buffer_free(&w->console);
-    w->console = page->console;
+    fb_buffer_free(&w->live.console);
+    w->live.console = page->console;
     fb_buffer_init(&page->console);
     /* Handlers may have (re)armed timers: schedule the next tick from the report. */
     schedule_js_tick(w, page->next_timer_ms);
@@ -18327,12 +19310,15 @@ static int apply_click_result(browser_window *w, tab_page *page) {
     collect_local_storage(w, page);
     ws_apply_ops(w, page);
     /* window.scrollTo/scrollBy/scrollIntoView (spec/scroll_req.md), on the view just built. */
-    if (w->tab_worker != NULL) (void)scroll_apply_request(w, &page->scroll, page->scroll_handles, 1);
+    if (w->live.tab_worker != NULL) (void)scroll_apply_request(w, &page->scroll, page->scroll_handles, 1);
     /* window.open on a user gesture (trusted host, noopener): each target in a new
      * tab. Last, because tab_new parks this tab and switches the window to the new
      * one -- the caller must not touch the (now background) document afterwards. */
+    for (size_t i = 0; i < page->ndropped; ++i)   /* blocked popups: their proxies read closed */
+        win_enqueue(w, WIN_ACT_EVENT, w->live.uid, TAB_WSE_WIN_CLOSED, page->open_dropped[i], NULL, 0);
     if (page->nopen > 0) {
-        for (size_t i = 0; i < page->nopen; ++i) tab_new(w, page->open_urls[i]);
+        uint32_t opener = w->live.uid;
+        for (size_t i = 0; i < page->nopen; ++i) popup_open(w, opener, page->open_urls[i], page->open_tokens[i]);
         return 1;
     }
     if (page->hist_go != 0 && w->hist_depth < HIST_STEP_DEPTH_MAX) {
@@ -18356,16 +19342,16 @@ static int apply_click_result(browser_window *w, tab_page *page) {
  * view is applied exactly like a synchronous one; a geometry job has nothing to apply. A result
  * another worker call already discarded as stale is simply not there. */
 static void on_tab_async(browser_window *w) {
-    if (w->tab_worker == NULL) return;
+    if (w->live.tab_worker == NULL) return;
     tab_page tp;
     tab_status st = TAB_ERR_IO;
     int was_tick = 0;
-    if (tab_async_finish(w->tab_worker, &tp, &st, &was_tick) != TAB_OK) return;
+    if (tab_async_finish(w->live.tab_worker, &tp, &st, &was_tick) != TAB_OK) return;
     int repaint = 1;
     if (was_tick && st == TAB_OK) {
         /* Nothing on screen moved when the document is untouched and the console (shown by
          * Freebug) did not grow; a navigation or a new tab repaints on its own path. */
-        size_t lines_before = fb_buffer_count(&w->console);
+        size_t lines_before = fb_buffer_count(&w->live.console);
         int same_doc = tp.unchanged;
         size_t lines_after = fb_buffer_count(&tp.console);
         int handled = apply_click_result(w, &tp);
@@ -18376,7 +19362,7 @@ static void on_tab_async(browser_window *w) {
 }
 
 static void gui_quiesce(browser_window *w) {
-    if (w->tab_worker != NULL && tab_async_busy(w->tab_worker)) on_tab_async(w);
+    if (w->live.tab_worker != NULL && tab_async_busy(w->live.tab_worker)) on_tab_async(w);
 }
 
 /* Dispatches a click to the live worker for the node under the cursor. If the node
@@ -18423,7 +19409,7 @@ static void dispatch_click(browser_window *w, double px, double py) {
         return;
     }
 
-    if (w->tab_worker == NULL) return;
+    if (w->live.tab_worker == NULL) return;
     dom_node_id nid = node_at_point(w, px, py);
     if (nid == DOM_NODE_NONE) return;
 
@@ -18432,7 +19418,9 @@ static void dispatch_click(browser_window *w, double px, double py) {
 
     tab_page page;
     memset(&page, 0, sizeof page);
-    if (tab_click(w->tab_worker, nid, &page) != TAB_OK) {
+    double ctop, ch;
+    content_geometry(w, &ctop, &ch);
+    if (tab_click_at(w->live.tab_worker, nid, (int)lround(px), (int)lround(py - ctop), &page) != TAB_OK) {
         browser_set_status(&w->bs, "Click handler failed.", now_ms());
         free(href);
         return;
@@ -18448,27 +19436,12 @@ static void dispatch_click(browser_window *w, double px, double py) {
 /* Returns the painted form control under (px, py), or NULL. Mirrors the layout and
  * scroll clamping of paint_structured so the hit matches what is on screen. The
  * returned block aliases the current rd_doc (not owned). */
-static const rd_block *input_at_point(browser_window *w, double px, double py) {
-    if (w->doc == NULL || w->cairo_surface == NULL) return NULL;
-
-    double content_top, content_h;
-    content_geometry(w, &content_top, &content_h);
-    if (py < content_top || py > content_top + content_h) return NULL;
-
+/* The form control of layout L under (px, py), placed at (left, origin) with width content_w. */
+static const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_layout *Lp,
+                                       double px, double py, double origin, double left,
+                                       double content_w) {
     const ui_theme *th = &w->theme;
-    double left = content_margin_x(w);
-    double content_w = content_width(w);
-
-    cairo_t *cr = cairo_create(w->cairo_surface);
-    rc_layout Lown;
-    int Lowned = 0;
-    const rc_layout *Lp = hit_layout(cr, w, content_w, content_h, &Lown, &Lowned);
-
-    double scroll = hit_scroll(w, Lp, content_h);
-    double origin = content_top + page_gutter(w) - scroll;
-
-    const rd_block *hit = NULL;
-    for (size_t i = 0; i < Lp->nrow && hit == NULL; ++i) {
+    for (size_t i = 0; i < Lp->nrow; ++i) {
         const rc_row *r = &Lp->rows[i];
         double ry = origin + r->top;
         if (py < ry || py > ry + r->height) continue;
@@ -18477,7 +19450,7 @@ static const rd_block *input_at_point(browser_window *w, double px, double py) {
             const rc_frag *f = &Lp->frags[k];
             if (f->repl == NULL || f->repl->kind != RD_INPUT) continue;
             double fx = left + r->x_off + f->x;
-            if (px >= fx && px <= fx + f->repl_w) { hit = f->repl; break; }
+            if (px >= fx && px <= fx + f->repl_w) return f->repl;
         }
         if (r->kind != RC_INPUT || r->blk == NULL) continue;
         const rd_block *b = r->blk;
@@ -18488,9 +19461,25 @@ static const rd_block *input_at_point(browser_window *w, double px, double py) {
         /* The row's own x offset: a control re-seated inside a box is there, not
          * at the page's left edge. */
         double bx = left + r->x_off;
-        if (px >= bx && px <= bx + bw) hit = b;
+        if (px >= bx && px <= bx + bw) return b;
     }
+    return NULL;
+}
 
+static const rd_block *input_at_point(browser_window *w, double px, double py) {
+    if (w->doc == NULL || w->cairo_surface == NULL) return NULL;
+    double content_top, content_h;
+    content_geometry(w, &content_top, &content_h);
+    if (py < content_top || py > content_top + content_h) return NULL;
+    double left = content_margin_x(w);
+    double content_w = content_width(w);
+    cairo_t *cr = cairo_create(w->cairo_surface);
+    rc_layout Lown;
+    int Lowned = 0;
+    const rc_layout *Lp = hit_layout(cr, w, content_w, content_h, &Lown, &Lowned);
+    double scroll = hit_scroll(w, Lp, content_h);
+    double origin = content_top + page_gutter(w) - scroll;
+    const rd_block *hit = input_in_layout(cr, w, Lp, px, py, origin, left, content_w);
     hit_layout_done(&Lown, Lowned);
     cairo_destroy(cr);
     return hit;
@@ -18806,9 +19795,9 @@ static void submit_form(browser_window *w, const rd_block *rep) {
 
     /* Dispatch submit event to JS before proceeding. If the handler calls
      * preventDefault(), abort the native form submission. */
-    if (w->caps.js && w->tab_worker != NULL && rep->node_id != DOM_NODE_NONE) {
+    if (w->caps.js && w->live.tab_worker != NULL && rep->node_id != DOM_NODE_NONE) {
         int prevented = 0;
-        if (tab_submit(w->tab_worker, rep->node_id, &prevented) == TAB_OK && prevented) {
+        if (tab_submit(w->live.tab_worker, rep->node_id, &prevented) == TAB_OK && prevented) {
             return;
         }
     }
@@ -19504,11 +20493,27 @@ static void fbw_level_rgb(int level, double *r, double *g, double *b) {
     }
 }
 
-/* Counts the visual lines a console buffer occupies (entries split on '\n'). */
-static size_t fbw_console_lines(const fb_buffer *log, int filter) {
+/* The console Freebug shows: the page's transcript, then its frames' (spec/frame_broker.md
+ * section 7), one index space. */
+static size_t con_count(const browser_window *w) {
+    return fb_buffer_count(&w->live.console) + fb_buffer_count(fh_console(w->live.frames));
+}
+
+static const fb_entry *con_at(const browser_window *w, size_t i) {
+    size_t top = fb_buffer_count(&w->live.console);
+    return (i < top) ? fb_buffer_at(&w->live.console, i) : fb_buffer_at(fh_console(w->live.frames), i - top);
+}
+
+static int con_overflow(const browser_window *w) {
+    const fb_buffer *fc = fh_console(w->live.frames);
+    return w->live.console.overflow || (fc != NULL && fc->overflow);
+}
+
+/* Counts the visual lines the console occupies (entries split on '\n'). */
+static size_t fbw_console_lines(const browser_window *w, int filter) {
     size_t lines = 0;
-    for (size_t i = 0; i < fb_buffer_count(log); ++i) {
-        const fb_entry *e = fb_buffer_at(log, i);
+    for (size_t i = 0; i < con_count(w); ++i) {
+        const fb_entry *e = con_at(w, i);
         if (!fbc_filter_passes(filter, e->level)) continue;
         lines += 1;
         for (size_t k = 0; k < e->len; ++k) if (e->text[k] == '\n') lines++;
@@ -19667,7 +20672,7 @@ static void freebug_paint(freebug_window *fb) {
     double logh = split_y - FBW_TOP;
 
     /* clamp the scroll against the content height */
-    double total = (double)((fb->tab == FBP_CONSOLE) ? fbw_console_lines(&w->console, fb->filter)
+    double total = (double)((fb->tab == FBP_CONSOLE) ? fbw_console_lines(w, fb->filter)
                                                      : fbw_text_lines(fb->pane_text[fb->tab])) * FBW_LINE;
     double view = logh - 2 * FBW_PAD;
     double maxs = (total > view) ? (total - view) : 0.0;
@@ -19684,8 +20689,8 @@ static void freebug_paint(freebug_window *fb) {
         cairo_restore(cr);
         goto divider;
     }
-    for (size_t i = 0; i < fb_buffer_count(&w->console); ++i) {
-        const fb_entry *e = fb_buffer_at(&w->console, i);
+    for (size_t i = 0; i < con_count(w); ++i) {
+        const fb_entry *e = con_at(w, i);
         if (!fbc_filter_passes(fb->filter, e->level)) continue;
         double r, g, b; fbw_level_rgb(e->level, &r, &g, &b);
         cairo_set_source_rgb(cr, r, g, b);
@@ -19735,7 +20740,7 @@ static void freebug_paint(freebug_window *fb) {
             p = nl + 1;
         }
     }
-    if (w->console.overflow) {
+    if (con_overflow(w)) {
         static const char notice[] = "[console output was truncated]";
         cairo_set_source_rgb(cr, 0.55, 0.58, 0.64);
         cairo_move_to(cr, FBW_PAD, y);
@@ -19932,7 +20937,7 @@ static int freebug_is_open(const browser_window *w) {
  * active page's cache if none is kept alive (e.g. just after a tab switch). NULL if
  * there is no page to bind to. */
 static tab *freebug_repl_worker(browser_window *w) {
-    if (w->tab_worker != NULL) return w->tab_worker;
+    if (w->live.tab_worker != NULL) return w->live.tab_worker;
     if (w->cur_html == NULL) return NULL;
     tab *t = NULL;
     if (tab_open(&t) != TAB_OK) return NULL;
@@ -19941,6 +20946,7 @@ static tab *freebug_repl_worker(browser_window *w) {
      * what the user already sees (present-trust included). */
     wc_caps wc = page_wc(w);
     tab_set_fetcher(t, gui_subresource_fetch, w);
+    tab_set_media_decoder(t, mf_decode_media);
     tab_set_net_allowed(t, wc.net);
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, wc.css);
@@ -19955,11 +20961,11 @@ static tab *freebug_repl_worker(browser_window *w) {
         tab_close(t);
         return NULL;
     }
-    fb_buffer_free(&w->console);
-    w->console = page.console;
+    fb_buffer_free(&w->live.console);
+    w->live.console = page.console;
     fb_buffer_init(&page.console);
     tab_page_free(&page);
-    w->tab_worker = t;
+    w->live.tab_worker = t;
     return t;
 }
 
@@ -19985,7 +20991,7 @@ static void freebug_pane_refresh(browser_window *w) {
         } else {
             tab_eval_result r;
             if (tab_eval(t, expr, strlen(expr), &r) != TAB_OK) {
-                if (w->tab_worker == t) close_page_worker(w);
+                if (w->live.tab_worker == t) close_page_worker(w);
                 msg = "(the page worker is gone: reload the page)";
             } else {
                 text = strdup(r.value != NULL ? r.value : "");
@@ -20025,7 +21031,7 @@ static void freebug_panes_invalidate(browser_window *w) {
     freebug_window *fb = w->freebug;
     if (fb == NULL) return;
     for (int t = 0; t < FBP_COUNT; ++t) { free(fb->pane_text[t]); fb->pane_text[t] = NULL; }
-    if (fb->visible && fbp_is_pane(fb->tab) && w->tab_worker != NULL) freebug_pane_refresh(w);
+    if (fb->visible && fbp_is_pane(fb->tab) && w->live.tab_worker != NULL) freebug_pane_refresh(w);
 }
 
 static void freebug_eval(browser_window *w) {
@@ -20039,28 +21045,28 @@ static void freebug_eval(browser_window *w) {
     (void)fbc_history_push(&fb->hist, code, clen);
     char line[1100];
     int n = snprintf(line, sizeof line, "> %.1000s", code);
-    if (n > 0) fb_buffer_push(&w->console, FB_LOG, line, strlen(line));
+    if (n > 0) fb_buffer_push(&w->live.console, FB_LOG, line, strlen(line));
 
     tab *t = freebug_repl_worker(w);
     if (t == NULL) {
-        fb_buffer_push(&w->console, FB_ERROR,
+        fb_buffer_push(&w->live.console, FB_ERROR,
                        "Freebug: no live page to evaluate (reload the page first).", 56);
     } else {
         tab_eval_result r;
         if (tab_eval(t, code, clen, &r) != TAB_OK) {
-            if (w->tab_worker == t) close_page_worker(w);
-            fb_buffer_push(&w->console, FB_ERROR,
+            if (w->live.tab_worker == t) close_page_worker(w);
+            fb_buffer_push(&w->live.console, FB_ERROR,
                            "Freebug: evaluation failed (the page worker is gone).", 52);
         } else {
             for (size_t i = 0; i < fb_buffer_count(&r.console); ++i) {
                 const fb_entry *e = fb_buffer_at(&r.console, i);
-                fb_buffer_push_loc(&w->console, e->level, e->text, e->len,
+                fb_buffer_push_loc(&w->live.console, e->level, e->text, e->len,
                                    e->file, e->line, e->col);
             }
             char out[1100];
             int m = snprintf(out, sizeof out, "%s %.1000s",
                              r.is_exception ? "x" : "=", r.value ? r.value : "undefined");
-            if (m > 0) fb_buffer_push(&w->console, r.is_exception ? FB_ERROR : FB_INFO,
+            if (m > 0) fb_buffer_push(&w->live.console, r.is_exception ? FB_ERROR : FB_INFO,
                                       out, strlen(out));
             tab_eval_result_free(&r);
         }
@@ -20093,7 +21099,7 @@ static void freebug_complete(browser_window *w) {
     if (t == NULL) return;
     tab_eval_result r;
     if (tab_eval(t, expr, strlen(expr), &r) != TAB_OK) {
-        if (w->tab_worker == t) close_page_worker(w);
+        if (w->live.tab_worker == t) close_page_worker(w);
         return;
     }
     char ins[256], list[1024];
@@ -20103,7 +21109,7 @@ static void freebug_complete(browser_window *w) {
     tab_eval_result_free(&r);
     for (size_t i = 0; i < n; ++i) tf_insert(&fb->editor, ins[i]);
     if (count > 1 && list[0] != '\0') {
-        fb_buffer_push(&w->console, FB_INFO, list, strlen(list));
+        fb_buffer_push(&w->live.console, FB_INFO, list, strlen(list));
         fb->scroll = 1e9;
     }
     freebug_redraw_fb(fb);
@@ -20245,7 +21251,7 @@ static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
     /* Dispatch mouseenter on the element under the pointer. */
     dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
     if (nid != DOM_NODE_NONE) {
-        w->mouse_hover_node = nid;
+        w->live.mouse_hover_node = nid;
         dispatch_mouse_event(w, nid, "mouseenter", (int)w->ptr_x, (int)w->ptr_y, 0);
     }
 }
@@ -20254,10 +21260,10 @@ static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surfa
     browser_window *w = (browser_window *)d;
     if (w->ptr_focus == sf) w->ptr_focus = NULL;
     /* Dispatch mouseleave on the last hovered node before clearing. */
-    if (w->mouse_hover_node != DOM_NODE_NONE) {
-        dispatch_mouse_event(w, w->mouse_hover_node, "mouseleave",
+    if (w->live.mouse_hover_node != DOM_NODE_NONE) {
+        dispatch_mouse_event(w, w->live.mouse_hover_node, "mouseleave",
                              (int)w->ptr_x, (int)w->ptr_y, 0);
-        w->mouse_hover_node = DOM_NODE_NONE;
+        w->live.mouse_hover_node = DOM_NODE_NONE;
     }
     if (w->hover_href != NULL || w->hot != UI_HOT_NONE) {
         w->hover_href = NULL;
@@ -20274,20 +21280,22 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
     if (freebug_owns_surface(w, w->ptr_focus)) { freebug_pointer_motion(w); return; }
     if (w->dragging_scroll) { scrollbar_drag_to(w); return; }
     if (w->tab_press >= 0) { tab_drag_motion(w); return; }
+    if (frame_capture_move(w, w->ptr_x, w->ptr_y)) return;   /* a drag inside an iframe */
+    frame_hover(w, w->ptr_x, w->ptr_y);
     update_hover(w);
     /* Track hovered-node changes for JS mouseover/mouseout events. */
-    if (w->caps.js && w->tab_worker != NULL) {
+    if (w->caps.js && w->live.tab_worker != NULL) {
         dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
-        if (nid != w->mouse_hover_node) {
-            if (w->mouse_hover_node != DOM_NODE_NONE) {
-                dispatch_mouse_event(w, w->mouse_hover_node, "mouseout",
+        if (nid != w->live.mouse_hover_node) {
+            if (w->live.mouse_hover_node != DOM_NODE_NONE) {
+                dispatch_mouse_event(w, w->live.mouse_hover_node, "mouseout",
                                      (int)w->ptr_x, (int)w->ptr_y, 0);
             }
             if (nid != DOM_NODE_NONE) {
                 dispatch_mouse_event(w, nid, "mouseover",
                                      (int)w->ptr_x, (int)w->ptr_y, 0);
             }
-            w->mouse_hover_node = nid;
+            w->live.mouse_hover_node = nid;
         }
     }
 }
@@ -20408,8 +21416,12 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
     if (state == WL_POINTER_BUTTON_STATE_RELEASED) {
         if (w->dragging_scroll) { w->dragging_scroll = 0; redraw(w); }
         if (w->tab_press >= 0) { w->tab_press = -1; w->tab_dragging = 0; update_hover(w); }
-        /* Dispatch mouseup on the element under the pointer. */
-        if (w->caps.js && w->tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)) {
+        if (frame_capture_release(w, w->ptr_x, w->ptr_y)) return;
+        /* Dispatch mouseup on the element under the pointer -- content area only, like
+         * mousedown: a release on the tab strip or the toolbar has no DOM element. */
+        if (w->caps.js && w->live.tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)
+            && w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H && !w->site_panel_open
+            && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE) {
             dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
             if (nid != DOM_NODE_NONE)
                 dispatch_mouse_event(w, nid, "mouseup", (int)w->ptr_x, (int)w->ptr_y, 0);
@@ -20420,7 +21432,10 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
     /* Dispatch mousedown before any chrome logic so JS handlers see the press even
      * when the UI consumes the release (e.g. toolbar click). Only content-area
      * presses get dispatched (chrome has no DOM element). */
-    if (w->caps.js && w->tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)) {
+    if (w->caps.js && w->live.tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)) {
+        if (w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H && !w->site_panel_open && !w->menu_open
+            && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE
+            && frame_press(w, w->ptr_x, w->ptr_y)) return;   /* the frame's, never the top's */
         if (w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H && !w->site_panel_open
             && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE) {
             dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
@@ -20733,7 +21748,7 @@ static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,
     }
 
     /* Dispatch wheel + scroll events to the element under the pointer. */
-    if (w->caps.js && w->tab_worker != NULL) {
+    if (w->caps.js && w->live.tab_worker != NULL) {
         dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
         if (nid != DOM_NODE_NONE) {
             dispatch_mouse_event(w, nid, "wheel", (int)w->ptr_x, (int)w->ptr_y, -1);
@@ -20908,10 +21923,10 @@ static void freebug_copy_console(browser_window *w) {
         w->copy_text = pbuf;
         goto offer;
     }
-    size_t n = fb_buffer_count(&w->console);
+    size_t n = con_count(w);
     size_t est = 128;
     for (size_t i = 0; i < n; ++i) {
-        const fb_entry *e = fb_buffer_at(&w->console, i);
+        const fb_entry *e = con_at(w, i);
         est += e->len + 96;
     }
     if (est > 4u * 1024u * 1024u) est = 4u * 1024u * 1024u;
@@ -20923,7 +21938,7 @@ static void freebug_copy_console(browser_window *w) {
                      "=== Freebug console (%zu) ===\n", n);
     if (m > 0 && m < rem) { pos += (size_t)m; rem -= m; }
     for (size_t i = 0; i < n && rem > 0; ++i) {
-        const fb_entry *e = fb_buffer_at(&w->console, i);
+        const fb_entry *e = con_at(w, i);
         if (e->file != NULL && e->file[0] != '\0')
             m = snprintf(buf + pos, (size_t)rem > 0 ? (size_t)rem : 0,
                          "[%s] %s:%d:%d  %s\n", fb_level_name(e->level),
@@ -20933,7 +21948,7 @@ static void freebug_copy_console(browser_window *w) {
                          "[%s] %s\n", fb_level_name(e->level), e->text);
         if (m > 0 && m < rem) { pos += (size_t)m; rem -= m; }
     }
-    if (w->console.overflow && rem > 0) {
+    if (con_overflow(w) && rem > 0) {
         m = snprintf(buf + pos, (size_t)rem > 0 ? (size_t)rem : 0,
                      "[notice] console output was truncated (buffer full)\n");
         if (m > 0 && m < rem) pos += (size_t)m;
@@ -21160,7 +22175,7 @@ static int key_sym_to_keycode(xkb_keysym_t sym) {
 static void dispatch_js_event(browser_window *w, dom_node_id node_id,
                               const char *event_type, const char *key,
                               int key_code, const char *value) {
-    if (!w->caps.js || w->tab_worker == NULL) return;
+    if (!w->caps.js || w->live.tab_worker == NULL) return;
     if (node_id == DOM_NODE_NONE || event_type == NULL) return;
 
     /* value usually IS the focused field's text (tf_text), and apply_click_result rebuilds
@@ -21181,7 +22196,7 @@ static void dispatch_js_event(browser_window *w, dom_node_id node_id,
 
     tab_page page;
     memset(&page, 0, sizeof page);
-    if (tab_dispatch_event(w->tab_worker, node_id, event_type,
+    if (tab_dispatch_event(w->live.tab_worker, node_id, event_type,
                            key, key_code, value, &page) != TAB_OK) {
         tab_page_free(&page);
         w->focused_input = old_focus;   /* nothing was rebuilt: the field keeps its caret */
@@ -21214,12 +22229,15 @@ static void dispatch_js_event(browser_window *w, dom_node_id node_id,
 static void dispatch_mouse_event(browser_window *w, dom_node_id node_id,
                                  const char *event_type,
                                  int client_x, int client_y, int button) {
-    if (!w->caps.js || w->tab_worker == NULL) return;
+    if (!w->caps.js || w->live.tab_worker == NULL) return;
     if (node_id == DOM_NODE_NONE || event_type == NULL) return;
 
     tab_page page;
     memset(&page, 0, sizeof page);
-    if (tab_dispatch_mouse(w->tab_worker, node_id, event_type,
+    double ctop, ch;
+    content_geometry(w, &ctop, &ch);     /* window pixels -> the page viewport (clientX/Y) */
+    client_y -= (int)lround(ctop);
+    if (tab_dispatch_mouse(w->live.tab_worker, node_id, event_type,
                            client_x, client_y, button, &page) != TAB_OK) {
         tab_page_free(&page);
         return;
@@ -21586,6 +22604,25 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         }
     }
 
+    /* A frame the user pressed in holds the keyboard (spec/frame_broker.md 9): the key goes to
+     * that frame's focused element, which edits itself; the page's own controls and scrolling do
+     * not see it. Ctrl chords stay the browser's. */
+    if (w->live.fkey_uid != 0 && w->live.frames != NULL && !ctrl && !w->url_bar_focused
+        && !w->fip_focused) {
+        char txt[16] = "";
+        if (n > 0 && (unsigned char)utf8[0] >= 0x20 && (size_t)n < sizeof txt) {
+            memcpy(txt, utf8, (size_t)n);
+            txt[n] = '\0';
+        }
+        const char *jk = key_sym_to_js_key(sym);
+        const char *k = (txt[0] != '\0') ? txt : jk;
+        if (k != NULL && k[0] != '\0'
+            && fh_window_key(w->live.frames, w->live.fkey_uid, k, key_sym_to_keycode(sym), txt) == 0) {
+            frames_after_input(w);
+            return;
+        }
+    }
+
     /* A focused page text control (e.g. a search box) captures the keyboard before
      * scroll: typing edits its live value, Enter submits the owning form (the load
      * re-applies the full TLS/PQ policy, Zero Trust), Escape releases focus. Same
@@ -21637,6 +22674,38 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         return;
     }
 
+    /* No control of the window holds the keyboard: the key goes to the page's focused element
+     * (spec/js_dom.md 7d), so a field the page focused itself (Google's sign-in) takes typing and
+     * keydown listeners run, as in Firefox. Navigation keys go only while a page text control has
+     * focus; the window scrolls unless the page took or cancelled the key. */
+    if (w->focused_input < 0 && !ctrl && !w->url_bar_focused && !w->fip_focused && !w->menu_open
+        && w->caps.js && w->live.tab_worker != NULL && sym != XKB_KEY_Escape) {
+        int printable = (n > 0 && (unsigned char)utf8[0] >= 0x20);
+        int editing = (sym == XKB_KEY_BackSpace || sym == XKB_KEY_Delete || sym == XKB_KEY_Return
+                       || sym == XKB_KEY_KP_Enter || sym == XKB_KEY_Tab);
+        int nav = (sym == XKB_KEY_Left || sym == XKB_KEY_Right || sym == XKB_KEY_Up
+                   || sym == XKB_KEY_Down || sym == XKB_KEY_Home || sym == XKB_KEY_End);
+        if (printable || editing || (nav && w->live.js_edit_focus)) {
+            char txt[16] = "";
+            if (printable && (size_t)n < sizeof txt) { memcpy(txt, utf8, (size_t)n); txt[n] = '\0'; }
+            const char *jk = key_sym_to_js_key(sym);
+            const char *k = (txt[0] != '\0') ? txt : jk;
+            tab_page page;
+            memset(&page, 0, sizeof page);
+            if (k != NULL && k[0] != '\0'
+                && tab_dispatch_event(w->live.tab_worker, DOM_NODE_NONE, "hostkey", k,
+                                      key_sym_to_keycode(sym), txt, &page) == TAB_OK) {
+                int taken = page.default_prevented;
+                w->live.js_edit_focus = (taken == 2);
+                int nav_away = apply_click_result(w, &page);
+                tab_page_free(&page);
+                if (nav_away || taken) { redraw(w); return; }
+            } else {
+                tab_page_free(&page);
+            }
+        }
+    }
+
     /* Player keys while the pointer is over a playing video (spec/video_controls.md):
      * they win over page scrolling only there, as in Firefox with a focused <video>. */
     if (!w->url_bar_focused && !ctrl && w->video_active && w->video_rect_ok
@@ -21670,7 +22739,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         if (scrolled) scroll_animate_to(w, goal);
         else redraw(w);
         /* Dispatch scroll event if the page actually scrolled. */
-        if (scrolled && w->caps.js && w->tab_worker != NULL) {
+        if (scrolled && w->caps.js && w->live.tab_worker != NULL) {
             dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
             if (nid != DOM_NODE_NONE)
                 dispatch_js_event(w, nid, "scroll", NULL, 0, NULL);
@@ -21911,8 +22980,8 @@ static const struct wl_registry_listener registry_listener = {
  * "finished rendering"). */
 static int gui_is_idle(const browser_window *w) {
     if (w->loading || w->doc == NULL || w->redraw_wanted) return 0;
-    if (w->tab_worker != NULL && tab_async_busy(w->tab_worker)) return 0;
-    if (w->js_tick_due_ms != 0) return 0;
+    if (w->live.tab_worker != NULL && tab_async_busy(w->live.tab_worker)) return 0;
+    if (w->live.js_tick_due_ms != 0) return 0;
     return w->last_paint_ms >= w->nav_start_ms;
 }
 
@@ -21942,7 +23011,7 @@ static int gui_timing_step(browser_window *w, uint64_t now) {
  * FREEDOM_GUI_EVAL=<js expression> is evaluated once against the live page worker
  * FREEDOM_GUI_EVAL_AFTER_MS (default 15000) after the page loaded -- with the
  * geometry, fonts and timers of a real session, which `--eval` cannot have -- and its value
- * is written to FREEDOM_GUI_EVAL_OUT. An operator affordance like FREEDOM_GUI_SHOT: the
+ * is written to FREEDOM_GUI_EVAL_OUT, followed by the frames' console lines. An operator affordance like FREEDOM_GUI_SHOT: the
  * expression comes from the environment, never from content. Returns the wake-up or -1. */
 #define GUI_EVAL_DEFAULT_AFTER_MS 15000u
 static int gui_eval_step(browser_window *w, uint64_t now) {
@@ -21960,17 +23029,25 @@ static int gui_eval_step(browser_window *w, uint64_t now) {
         unsigned long v = strtoul(am, &end, 10);
         if (end != am && *end == '\0' && v <= 600000ul) after = (uint64_t)v;
     }
-    if (w->page_load_mono_ms == 0 || w->tab_worker == NULL) return 100;
+    if (w->page_load_mono_ms == 0 || w->live.tab_worker == NULL) return 100;
     if (now < w->page_load_mono_ms || now - w->page_load_mono_ms < after) return 100;
     w->gui_eval_done = 1;
     tab_eval_result r;
     FILE *fp = fopen(out, "w");
     if (fp == NULL) return -1;
-    if (tab_eval(w->tab_worker, expr, strlen(expr), &r) == TAB_OK) {
+    if (tab_eval(w->live.tab_worker, expr, strlen(expr), &r) == TAB_OK) {
         fprintf(fp, "%s%s\n", r.is_exception ? "EXCEPTION: " : "", r.value != NULL ? r.value : "");
         tab_eval_result_free(&r);
     } else {
         fprintf(fp, "(the page worker is gone)\n");
+    }
+    /* The frames' console follows (spec/frame_broker.md section 7): a widget's error is otherwise
+     * invisible from the top page. */
+    const fb_buffer *fc = fh_console(w->live.frames);
+    for (size_t i = 0; i < fb_buffer_count(fc); ++i) {
+        const fb_entry *e = fb_buffer_at(fc, i);
+        fprintf(fp, "frame [%s] %s:%d:%d  %s\n", fb_level_name(e->level), e->file != NULL ? e->file : "",
+                e->line, e->col, e->text);
     }
     fclose(fp);
     return -1;
@@ -22054,6 +23131,10 @@ ui_status ui_run_browser(const char *start_url_arg) {
     w.scroll = 0.0;
     w.focused_input = -1;       /* no form control focused */
     w.tab_count = 1;            /* the foreground tab lives in the window's own fields */
+    w.live.uid = ++w.next_tab_uid;
+    w.live.mouse_hover_node = DOM_NODE_NONE;
+    pl_init(&w.popups);
+    mp_init(&w.ports);
     w.tab_press = -1;
     w.site_panel_hot = -1;
     w.active_tab = 0;
@@ -22291,13 +23372,13 @@ ui_status ui_run_browser(const char *start_url_arg) {
             if (tw >= 0 && (timeout < 0 || tw < timeout)) { timeout = tw; timing_wake_only = 1; }
         }
         /* Frame timers (hidden iframe documents of a trusted page) bound the wait too. */
-        if (w.frames != NULL && w.frames_due_ms != 0) {
-            int tk = (w.frames_due_ms > t) ? (int)(w.frames_due_ms - t) : 0;
+        if (w.live.frames != NULL && w.live.frames_due_ms != 0) {
+            int tk = (w.live.frames_due_ms > t) ? (int)(w.live.frames_due_ms - t) : 0;
             if (timeout < 0 || tk < timeout) timeout = tk;
         }
         /* A pending JS timer tick bounds the wait too (real async timers). */
-        if (w.js_tick_due_ms != 0) {
-            int tk = (w.js_tick_due_ms > t) ? (int)(w.js_tick_due_ms - t) : 0;
+        if (w.live.js_tick_due_ms != 0) {
+            int tk = (w.live.js_tick_due_ms > t) ? (int)(w.live.js_tick_due_ms - t) : 0;
             if (timeout < 0 || tk < timeout) timeout = tk;
         }
         /* While video is playing, wake at ~30 fps to check for new frames —
@@ -22318,6 +23399,13 @@ ui_status ui_run_browser(const char *start_url_arg) {
         /* An animated scroll in flight wakes the loop for its next frame. */
         if (sms_active(&w.sscroll) && (timeout < 0 || FC_SMOOTH_SCROLL_FRAME_MS < timeout))
             timeout = FC_SMOOTH_SCROLL_FRAME_MS;
+        /* Cross-window actions recorded by the last page operation run now (spec/popup_link.md). */
+        {
+            int bt = win_background_ticks(&w, now_ms());
+            if (bt >= 0 && (timeout < 0 || bt < timeout)) timeout = bt;
+        }
+        win_drain(&w);
+        if (w.win_qn > 0) timeout = 0;
 
         /* Poll the Wayland fd, the key-repeat timer, the async-fetch result pipe,
          * and the video decoder + feeder-thread eventfds together. */
@@ -22327,8 +23415,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
         pfds[nfds].fd = wl_display_get_fd(w.display); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0; nfds++;
         int timer_idx = -1, fetch_idx = -1, stream_idx = -1,
             video_idx = -1, video_ev_idx = -1, async_idx = -1;
-        if (w.tab_worker != NULL) {
-            int afd = tab_async_fd(w.tab_worker);
+        if (w.live.tab_worker != NULL) {
+            int afd = tab_async_fd(w.live.tab_worker);
             if (afd >= 0) {
                 async_idx = nfds;
                 pfds[nfds].fd = afd; pfds[nfds].events = POLLIN; pfds[nfds].revents = 0; nfds++;
@@ -22359,11 +23447,11 @@ ui_status ui_run_browser(const char *start_url_arg) {
         }
         int ws_notify_idx = -1, ws_first = nfds;
         size_t ws_n = 0;
-        if (w.ws_hub != NULL) {
-            pfds[nfds].fd = wh_notify_fd(w.ws_hub); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
+        if (w.live.ws_hub != NULL) {
+            pfds[nfds].fd = wh_notify_fd(w.live.ws_hub); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
             ws_notify_idx = nfds++;
             ws_first = nfds;
-            ws_n = wh_poll_fds(w.ws_hub, &pfds[nfds], ws_ids, WH_MAX);
+            ws_n = wh_poll_fds(w.live.ws_hub, &pfds[nfds], ws_ids, WH_MAX);
             nfds += (int)ws_n;
         }
         int pr = poll(pfds, (nfds_t)nfds, timeout);
@@ -22394,10 +23482,10 @@ ui_status ui_run_browser(const char *start_url_arg) {
          * were captured before poll; wh_on_readable re-looks each one up, so a socket
          * a handler closed meanwhile is simply skipped. */
         if (pr > 0 && ws_notify_idx >= 0 && (pfds[ws_notify_idx].revents & POLLIN))
-            wh_on_notify(w.ws_hub, gui_ws_emit, &w);
+            wh_on_notify(w.live.ws_hub, gui_ws_emit, &w);
         for (size_t k = 0; pr > 0 && k < ws_n; ++k)
             if (pfds[ws_first + (int)k].revents & (POLLIN | POLLHUP | POLLERR))
-                wh_on_readable(w.ws_hub, ws_ids[k], gui_ws_emit, &w);
+                wh_on_readable(w.live.ws_hub, ws_ids[k], gui_ws_emit, &w);
 
         /* The background tick/geometry job finished: apply it on this (main) thread. */
         if (pr > 0 && async_idx >= 0 && (pfds[async_idx].revents & POLLIN)) on_tab_async(&w);
@@ -22409,16 +23497,16 @@ ui_status ui_run_browser(const char *start_url_arg) {
         /* A JS timer came due: advance the worker's virtual clock (OP_TICK), apply
          * the refreshed view and schedule the next tick from its report. Bounded
          * per load by js_ticks_left; skipped while a page load is in flight. */
-        if (w.js_tick_due_ms != 0 && now_ms() >= w.js_tick_due_ms &&
-            !w.loading && w.tab_worker != NULL) {
-            w.js_tick_due_ms = 0;
-            if (w.js_ticks_left > 0) {
-                w.js_ticks_left--;
+        if (w.live.js_tick_due_ms != 0 && now_ms() >= w.live.js_tick_due_ms &&
+            !w.loading && w.live.tab_worker != NULL) {
+            w.live.js_tick_due_ms = 0;
+            if (w.live.js_ticks_left > 0) {
+                w.live.js_ticks_left--;
                 /* Runs on a background thread: the window keeps painting and scrolling while a
                  * script's XHR waits on the network; the result lands in on_tab_async. */
-                if (tab_tick_async(w.tab_worker, w.js_tick_elapsed) == TAB_ERR_BUSY) {
-                    w.js_ticks_left++;                      /* a job is running: retry shortly */
-                    w.js_tick_due_ms = now_ms() + 30;
+                if (tab_tick_async(w.live.tab_worker, w.live.js_tick_elapsed) == TAB_ERR_BUSY) {
+                    w.live.js_ticks_left++;                      /* a job is running: retry shortly */
+                    w.live.js_tick_due_ms = now_ms() + 30;
                 }
             }
         }
@@ -22426,15 +23514,15 @@ ui_status ui_run_browser(const char *start_url_arg) {
         smooth_scroll_step(&w); /* animated scroll: next frame (no-op when idle) */
 
         /* Frame timers: advance each iframe worker's virtual clock, route what they posted. */
-        if (w.frames != NULL && w.frames_due_ms != 0 && now_ms() >= w.frames_due_ms && !w.loading) {
+        if (w.live.frames != NULL && w.live.frames_due_ms != 0 && now_ms() >= w.live.frames_due_ms && !w.loading) {
             uint64_t nowv = now_ms();
-            int el = (nowv > w.frames_last_ms) ? (int)(nowv - w.frames_last_ms) : 0;
-            w.frames_last_ms = nowv;
-            int nx = fh_tick(w.frames, el);
+            int el = (nowv > w.live.frames_last_ms) ? (int)(nowv - w.live.frames_last_ms) : 0;
+            w.live.frames_last_ms = nowv;
+            int nx = fh_tick(w.live.frames, el);
             frames_drain(&w);
             refresh_frame_images(&w);
-            if (w.frames != NULL)
-                w.frames_due_ms = (nx < 0) ? 0 : nowv + (uint64_t)(nx < 20 ? 20 : nx);
+            if (w.live.frames != NULL)
+                w.live.frames_due_ms = (nx < 0) ? 0 : nowv + (uint64_t)(nx < 20 ? 20 : nx);
         }
 
         /* Streaming fetch: new body data arrived. Drain the eventfd counter,
@@ -22520,12 +23608,12 @@ ui_status ui_run_browser(const char *start_url_arg) {
 
     destroy_buffer(&w);
     freebug_destroy(&w);                       /* tear down the console window if open */
-    gui_net_ctx_retire(w.net_ctx);   /* abandoned requests never touch the closing window */
-    w.net_ctx = NULL;
-    if (w.tab_worker) tab_close(w.tab_worker); /* the kept-alive REPL worker */
-    wh_free(w.ws_hub);
+    gui_net_ctx_retire(w.live.net_ctx);   /* abandoned requests never touch the closing window */
+    w.live.net_ctx = NULL;
+    if (w.live.tab_worker) tab_close(w.live.tab_worker); /* the kept-alive REPL worker */
+    wh_free(w.live.ws_hub);
     wst_free(w.web_store);
-    fb_buffer_free(&w.console);                /* captured console transcript */
+    fb_buffer_free(&w.live.console);                /* captured console transcript */
     if (w.copy_source) wl_data_source_destroy(w.copy_source);
     free(w.copy_text);
     if (w.selection_offer) wl_data_offer_destroy(w.selection_offer);

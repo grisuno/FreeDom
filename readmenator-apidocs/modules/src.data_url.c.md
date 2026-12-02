@@ -17,10 +17,12 @@ flowchart LR
     n_src_data_url_c__du_shape_ok(["du_shape_ok"])
     n_src_data_url_c__du_decode(["du_decode"])
     n_src_data_url_c__du_base64_decode(["du_base64_decode"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_data_url_c__du_base64_payload --> n_src_data_url_c__du_is_data_url
     n_src_data_url_c__du_shape_ok --> n_src_data_url_c__du_is_data_url
     n_src_data_url_c__du_decode --> n_src_data_url_c__du_base64_decode
     n_src_data_url_c__du_decode --> n_src_data_url_c__du_is_data_url
+    n_src_data_url_c__du_decode -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -148,6 +150,6 @@ du_status du_decode(const char *url, char *mime, size_t mime_cap, uint8_t **out,
 
 **Returns:** `du_status`
 
-*Calls:* [`du_base64_decode`](#du_base64_decode), [`du_is_data_url`](#du_is_data_url)
+*Calls:* [`du_base64_decode`](#du_base64_decode), [`du_is_data_url`](#du_is_data_url), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

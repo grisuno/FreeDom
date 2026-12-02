@@ -7,6 +7,17 @@
 - **Functions:** [`car_supports`](#car_supports), [`car_layer_rank`](#car_layer_rank), [`car_effective_spec`](#car_effective_spec)
 - **Macros:** [`CAR_TEXT_MAX`](#car_text_max)
 
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_css_atrule_c__car_layer_rank(["car_layer_rank"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_css_atrule_c__car_layer_rank -.-> n_src_wamr_glue_c__memcpy
+```
+
 ## Functions
 
 <a id="car_supports"></a>
@@ -63,6 +74,8 @@ A name at/over CAR_LAYER_NAME_MAX, or a full registry, maps to CAR_MAX_LAYERS.
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`car_layer_rank`](#car_layer_rank) (include/css_atrule.h:40).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

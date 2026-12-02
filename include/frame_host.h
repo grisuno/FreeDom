@@ -2,8 +2,10 @@
 #define FREEDOM_FRAME_HOST_H
 
 #include <stddef.h>
+#include <stdint.h>
 
 #include "tab.h"
+#include "js_geom.h"
 #include "page_view.h"
 
 #ifdef __cplusplus
@@ -34,6 +36,10 @@ fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
  * synchronous. Set before the first fh_apply_top. */
 void fh_set_async(fh_host *h, int on);
 
+/* Each frame worker's video-frame decoder (tab_set_media_decoder); NULL = none. Set before the
+ * first fh_apply_top. */
+void fh_set_media_decoder(fh_host *h, tab_media_fn fn);
+
 /* Closes every frame worker and frees the host; a frame still loading is abandoned (its thread
  * closes its own worker when it ends), never waited for. Idempotent on NULL. */
 void fh_free(fh_host *h);
@@ -46,6 +52,11 @@ void fh_apply_top(fh_host *h, const tab_page *page);
  * smallest pending frame timer in ms, or -1 when none. */
 int fh_tick(fh_host *h, int elapsed_ms);
 
+/* The painter's layout of the frame at url, as geometry for that frame's JS (spec/frame_broker.md
+ * section 9): copied and delivered before the frame's next tick, only when it changed. Returns 1
+ * when queued, 0 when identical to the last one, -1 when no live frame has that url. */
+int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);
+
 /* Number of live frame workers (excludes the top). */
 int fh_count(const fh_host *h);
 
@@ -55,7 +66,59 @@ int fh_count(const fh_host *h);
  * next fh_apply_top/fh_tick/fh_free. */
 const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);
 
+/* --- frames as windows (spec/frame_broker.md section 6) --- */
+
+/* Hands out a window uid for a frame that just loaded (0 = none). */
+typedef uint32_t (*fh_uid_fn)(void *ctx);
+/* Called after every operation of frame `uid` with its result page (WIN_* ops, window.open targets,
+ * refused opens); page == NULL when the frame went away. Must only record: never call back into
+ * the host. url is the frame's URL. */
+typedef void (*fh_win_fn)(void *ctx, uint32_t uid, const char *url, const tab_page *page);
+
+void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);
+
+/* The uid of the live frame loaded from url, or 0. */
+uint32_t fh_frame_uid(const fh_host *h, const char *url);
+
+/* The URL of live frame uid, or NULL. */
+const char *fh_window_url(const fh_host *h, uint32_t uid);
+
+/* A user click on node inside frame uid (a gesture). 0, or -1 for an unknown frame / dead worker. */
+int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);
+/* fh_window_click with the point in the frame's viewport (CSS px). */
+int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);
+
+/* Pointer events on node inside frame uid at frame-local (client_x, client_y): `types` is the
+ * comma-separated sequence one user action fires ("pointerdown,mousedown"; spec/js_dom.md 7d).
+ * 0, or -1 for an unknown frame / dead worker. */
+int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
+                    int client_x, int client_y, int button);
+
+/* One key typed while frame uid holds the keyboard: to its document.activeElement (keydown,
+ * keypress, keyup; a text control edits itself). text is the character typed, "" for a named key.
+ * 0, or -1 for an unknown frame / dead worker. */
+int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);
+
+/* Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_PORT_MSG) into
+ * frame uid. 0 / -1. */
+int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);
+
+/* Validates the MessagePort ends a message transfers from window `from` to window `to`
+ * ("gid:side,..." of len bytes) and writes the accepted ones (same grammar, NUL-terminated) to out.
+ * Returns the length written (0 = none). Without a hook every transferred port is dropped. */
+typedef size_t (*fh_port_fn)(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,
+                             char *out, size_t cap);
+
+/* top_uid is the window uid of the top document (frames get theirs from the uid hook). */
+void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);
+
 /* Changes whenever any frame view appears, is replaced or goes away: repaint the frames then. */
 unsigned fh_generation(const fh_host *h);
+
+/* Every frame's console.* output and uncaught exceptions, in arrival order, append-only (spec/
+ * frame_broker.md section 7). An entry without a source location carries the frame URL as file.
+ * Lines survive their frame and live until fh_free. NULL when h is NULL. */
+struct fb_buffer;
+const struct fb_buffer *fh_console(const fh_host *h);
 
 #endif /* FREEDOM_FRAME_HOST_H */

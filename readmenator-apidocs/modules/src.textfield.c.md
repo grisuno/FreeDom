@@ -15,8 +15,11 @@ flowchart LR
     n_src_textfield_c__whole(["whole"])
     n_include_textfield_h__tf_init["textfield.tf_init"]
     n_src_textfield_c__tf_clear(["tf_clear"])
+    n_src_textfield_c__tf_set(["tf_set"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_textfield_c__whole -.-> n_include_textfield_h__tf_init
     n_src_textfield_c__tf_clear -.-> n_include_textfield_h__tf_init
+    n_src_textfield_c__tf_set -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -87,6 +90,8 @@ tf_status tf_set(tf_field *f, const char *s)
 | `s` | `char *` |  |  |
 
 **Returns:** `tf_status`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

@@ -54,6 +54,12 @@ void fbk_remove(fbk_table *t, int id);
 /* Origin of a live frame or NULL. */
 const char *fbk_origin(const fbk_table *t, int id);
 
+/* 1 when the page-supplied targetOrigin admits a receiver of origin `recv` from a sender of origin
+ * `snd` (HTML postMessage): "*" always, "/" same origin, else an exact serialized origin (a trailing
+ * "/" tolerated, case-insensitive). An opaque receiver ("null") matches only "*". NULL => 0. Shared
+ * by iframes and script-opened windows (spec/popup_link.md). */
+int fbk_target_admits(const char *target, const char *snd, const char *recv);
+
 /* Routes a postMessage from `from`. For FBK_REL_CHILD `child` must be a direct child of `from`.
  * target_origin is the page-supplied string ("*", "/", or an origin). On FBK_DELIVER *dest is the
  * receiving frame. size is the serialized payload length. */

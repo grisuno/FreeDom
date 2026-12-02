@@ -7,6 +7,8 @@
 
 #include "webcaps.h"
 
+#include <stddef.h>
+
 wc_caps wc_safe(void) {
     wc_caps c = {0};
     return c;
@@ -57,4 +59,8 @@ rdp_caps wc_render_caps(wc_caps c) {
     r.css    = c.css;
     r.js     = c.js;
     return r;
+}
+int wc_tick_quota(const wc_caps *c) {
+    if (c == NULL || !c->js) return 0;
+    return c->net ? WC_TICKS_UNLIMITED : WC_TICKS_UNTRUSTED;
 }

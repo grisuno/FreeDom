@@ -15,9 +15,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
+    n_fuzz_fuzz_grid_minmax_c__NMAX(["NMAX"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_grid_minmax_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
     n_src_flex_layout_c__fx_grid_columns_minmax["flex_layout.fx_grid_columns_minmax"]
     n_src_flex_layout_c__fx_grid_columns_weighted["flex_layout.fx_grid_columns_weighted"]
+    n_fuzz_fuzz_grid_minmax_c__NMAX -.-> n_src_wamr_glue_c__memcpy
     n_fuzz_fuzz_grid_minmax_c__LLVMFuzzerTestOneInput -.-> n_src_flex_layout_c__fx_grid_columns_minmax
     n_fuzz_fuzz_grid_minmax_c__LLVMFuzzerTestOneInput -.-> n_src_flex_layout_c__fx_grid_columns_weighted
 ```
@@ -58,5 +61,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 ```c
 #define NMAX
 ```
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

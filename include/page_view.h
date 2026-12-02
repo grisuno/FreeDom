@@ -890,6 +890,11 @@ typedef struct pv_view {
     /* The root <html>'s scroll-padding-top/bottom in px, 0 when undeclared: the optimal
      * viewing region of an anchor or scrollIntoView (spec/scroll_req.md 3). */
     int         scroll_pad_top, scroll_pad_bottom;
+    /* Pixels of the scripted <canvas> elements of this view (spec/js_canvas.md 4), attached by
+     * the worker after the derivation and carried by the view codec. Owned. */
+    struct pv_canvas *canv;
+    size_t      ncanv;
+    size_t      canv_bytes;
 } pv_view;
 
 /* The UA stylesheet's body margin (HTML Rendering 15.3.1). */
@@ -1355,5 +1360,28 @@ const pv_box_def *pv_box_at(const pv_view *v, size_t i);
 /* Internal scheme of the src of a live <iframe> run (a PV_IMAGE): the frame's own document is its
  * pixels, never a fetched image (spec/frame_broker.md section 5). No <img> can resolve it. */
 #define PV_FRAME_SCHEME "freedom-frame:"
+
+/* Internal scheme of a scripted <canvas> run (a PV_IMAGE): "freedom-canvas:<node id>". Its pixels
+ * are the pv_canvas of that node in the same view, never a fetched image (spec/js_canvas.md 4). */
+#define PV_CANVAS_SCHEME "freedom-canvas:"
+#define PV_CANVAS_DEF_W 300
+#define PV_CANVAS_DEF_H 150
+
+/* One canvas bitmap: premultiplied ARGB32, stride == w*4, data owned. */
+typedef struct pv_canvas {
+    int32_t  node;
+    uint32_t w, h, stride;
+    uint8_t *data;
+} pv_canvas;
+
+/* Attaches a copy of a canvas bitmap (src/pv_canvas.c). Refused (PV_ERR_*) past
+ * FC_CANVAS_VIEW_BYTES for the view, for a duplicate node, or a malformed size. */
+pv_status pv_canvas_add(pv_view *v, int32_t node, uint32_t w, uint32_t h, const uint8_t *argb);
+const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);
+size_t           pv_canvas_count(const pv_view *v);
+const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);
+void             pv_canvas_clear(pv_view *v);
+/* The node id a canvas src names, or -1 when src is not a well-formed PV_CANVAS_SCHEME. */
+int32_t          pv_canvas_src_node(const char *src);
 
 #endif /* FREEDOM_PAGE_VIEW_H */

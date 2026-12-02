@@ -24,6 +24,7 @@ flowchart LR
     n_include_js_geom_h__jg_hash["js_geom.jg_hash"]
     n_include_js_geom_h__jg_init["js_geom.jg_init"]
     n_include_js_geom_h__jg_wire_len["js_geom.jg_wire_len"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_js_geom_c__LLVMFuzzerTestOneInput -.-> n_include_js_geom_h__jg_add
     n_fuzz_fuzz_js_geom_c__LLVMFuzzerTestOneInput -.-> n_include_js_geom_h__jg_aggregate
     n_fuzz_fuzz_js_geom_c__LLVMFuzzerTestOneInput -.-> n_include_js_geom_h__jg_decode
@@ -34,6 +35,7 @@ flowchart LR
     n_fuzz_fuzz_js_geom_c__LLVMFuzzerTestOneInput -.-> n_include_js_geom_h__jg_hash
     n_fuzz_fuzz_js_geom_c__LLVMFuzzerTestOneInput -.-> n_include_js_geom_h__jg_init
     n_fuzz_fuzz_js_geom_c__LLVMFuzzerTestOneInput -.-> n_include_js_geom_h__jg_wire_len
+    n_fuzz_fuzz_js_geom_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Structs
@@ -71,6 +73,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`jg_add`](include.js_geom.h.md#jg_add), [`jg_aggregate`](include.js_geom.h.md#jg_aggregate), [`jg_decode`](include.js_geom.h.md#jg_decode), [`jg_encode`](include.js_geom.h.md#jg_encode), [`jg_find`](include.js_geom.h.md#jg_find), [`jg_finish`](include.js_geom.h.md#jg_finish), [`jg_free`](include.js_geom.h.md#jg_free), [`jg_hash`](include.js_geom.h.md#jg_hash), [`jg_init`](include.js_geom.h.md#jg_init), [`jg_wire_len`](include.js_geom.h.md#jg_wire_len)
+*Calls:* [`jg_add`](include.js_geom.h.md#jg_add), [`jg_aggregate`](include.js_geom.h.md#jg_aggregate), [`jg_decode`](include.js_geom.h.md#jg_decode), [`jg_encode`](include.js_geom.h.md#jg_encode), [`jg_find`](include.js_geom.h.md#jg_find), [`jg_finish`](include.js_geom.h.md#jg_finish), [`jg_free`](include.js_geom.h.md#jg_free), [`jg_hash`](include.js_geom.h.md#jg_hash), [`jg_init`](include.js_geom.h.md#jg_init), [`jg_wire_len`](include.js_geom.h.md#jg_wire_len), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

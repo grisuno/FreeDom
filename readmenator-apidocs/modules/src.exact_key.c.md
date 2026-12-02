@@ -14,7 +14,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_exact_key_c__ek_free(["ek_free"])
     n_src_exact_key_c__ek_init(["ek_init"])
+    n_src_exact_key_c__ek_put(["ek_put"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_exact_key_c__ek_free --> n_src_exact_key_c__ek_init
+    n_src_exact_key_c__ek_put -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -92,6 +95,8 @@ A failed or oversized append, or p == NULL with len > 0, marks the key bad. NULL
 | `len` | `size_t` |  |  |
 
 > **Inherited:** Documentation from [`ek_put`](#ek_put) (include/exact_key.h:31).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

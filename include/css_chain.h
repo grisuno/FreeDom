@@ -88,6 +88,11 @@ int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel);
  * pays O(depth) attribute captures per element. */
 int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n);
 
+/* As cch_element_matches_any, with :scope bound to `scope` (Element.querySelector/matches/closest);
+ * NULL keeps the unscoped meaning, :root (spec/css_select.md). */
+int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
+                               lxb_dom_element_t *scope);
+
 /* :target (spec/anchor.md 3c): records el (NULL = none) as the indicated element of the
  * document that owns doc_node. Per document, kept in the lexbor document's `user` slot (no
  * global state); every later selector match gives that element CSEL_STATE_TARGET. The

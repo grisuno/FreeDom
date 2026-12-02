@@ -351,6 +351,7 @@ hp_config hp_config_default(void) {
     c.max_bytes = HP_DEFAULT_MAX_BYTES;
     c.strip_scripts = 1;
     c.strip_event_handlers = 1;
+    c.scripting = 0;
     return c;
 }
 
@@ -377,6 +378,8 @@ hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_docume
     lxb_html_document_t *document = lxb_html_document_create();
     if (document == NULL) return HP_ERR_OOM;
 
+    /* The scripting flag (HTML 13.2.6.4.4): when the page's scripts run, <noscript> is raw text. */
+    lxb_html_document_scripting_set(document, local.scripting != 0);
     lxb_status_t st = lxb_html_document_parse(document, (const lxb_char_t *)html, len);
     if (st != LXB_STATUS_OK) {
         lxb_html_document_destroy(document);

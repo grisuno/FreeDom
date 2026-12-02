@@ -1,10 +1,10 @@
 # `src/media_decoder.c`
 
-> Source: [src/media_decoder.c:1](../../src/media_decoder.c#L1) | language `c` | coverage 30.0% | [API index](../index.md)
+> Source: [src/media_decoder.c:1](../../src/media_decoder.c#L1) | language `c` | coverage 27.3% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`decoder_ctx`](#decoder_ctx)
+- **Structs:** [`mem_src`](#mem_src), [`decoder_ctx`](#decoder_ctx)
 - **Type Aliases:** [`out_fd`](#out_fd)
 - **Functions:** [`open`](#open), [`av_rescale_q`](#av_rescale_q), [`dropped`](#dropped), [`media_decoder_run`](#media_decoder_run), [`media_decoder_spawn`](#media_decoder_spawn), [`fd`](#fd)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
@@ -14,6 +14,8 @@
 ```mermaid
 classDiagram
     direction LR
+    class mem_src
+    <<struct>> mem_src
     class out_fd
     <<type_alias>> out_fd
     class decoder_ctx
@@ -39,11 +41,23 @@ flowchart LR
 
 ## Structs
 
+<a id="mem_src"></a>
+
+### `mem_src`
+
+`struct` | [src/media_decoder.c:54](../../src/media_decoder.c#L54)
+
+```c
+typedef struct mem_src { uint8_t *d; size_t len, pos; } mem_src;
+```
+
+---
+
 <a id="decoder_ctx"></a>
 
 ### `decoder_ctx`
 
-`struct` | [src/media_decoder.c:54](../../src/media_decoder.c#L54)
+`struct` | [src/media_decoder.c:122](../../src/media_decoder.c#L122)
 
 ```c
 typedef struct decoder_ctx
@@ -57,7 +71,7 @@ typedef struct decoder_ctx
 
 ### `out_fd`
 
-`type_alias` | [src/media_decoder.c:53](../../src/media_decoder.c#L53)
+`type_alias` | [src/media_decoder.c:121](../../src/media_decoder.c#L121)
 
 ```c
 typedef struct decoder_ctx { int out_fd;
@@ -87,7 +101,7 @@ typedef struct decoder_ctx { int out_fd;
 
 ### `av_rescale_q`
 
-`function` | [src/media_decoder.c:217](../../src/media_decoder.c#L217)
+`function` | [src/media_decoder.c:256](../../src/media_decoder.c#L256)
 
 ```c
 return av_rescale_q(f->pts, tb, (AVRational)
@@ -108,7 +122,7 @@ return av_rescale_q(f->pts, tb, (AVRational)
 
 ### `dropped`
 
-`function` | [src/media_decoder.c:369](../../src/media_decoder.c#L369)
+`function` | [src/media_decoder.c:394](../../src/media_decoder.c#L394)
 
 ```c
 * the codec in permanent EOF state: every segment after the first decoded * one was silently dropped ("plays a couple of seconds then stops"). * Reorder-buffered frames flush with the next segment's p
@@ -128,7 +142,7 @@ return av_rescale_q(f->pts, tb, (AVRational)
 
 ### `media_decoder_run`
 
-`function` | [src/media_decoder.c:379](../../src/media_decoder.c#L379)
+`function` | [src/media_decoder.c:404](../../src/media_decoder.c#L404)
 
 ```c
 void media_decoder_run(int out_fd, int cmd_fd)
@@ -157,7 +171,7 @@ Called from main() when argv matches "--media-decoder <out_fd> <cmd_fd>". Reads 
 
 ### `media_decoder_spawn`
 
-`function` | [src/media_decoder.c:449](../../src/media_decoder.c#L449)
+`function` | [src/media_decoder.c:474](../../src/media_decoder.c#L474)
 
 ```c
 int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd)
@@ -187,7 +201,7 @@ On success stores child pid in *pid, the read-end of the child's output pipe in 
 
 ### `fd`
 
-`function` | [src/media_decoder.c:469](../../src/media_decoder.c#L469)
+`function` | [src/media_decoder.c:494](../../src/media_decoder.c#L494)
 
 ```c
 * prevent the Wayland display fd (inherited from the parent) from * surviving the exec. An inherited Wayland fd would be leaked to the * decoder child and, if accidentally written to (e.g. by an FFmpe

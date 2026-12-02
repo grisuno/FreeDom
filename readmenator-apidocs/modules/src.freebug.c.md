@@ -14,7 +14,9 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_freebug_c__fb_buffer_push(["fb_buffer_push"])
     n_src_freebug_c__fb_buffer_push_loc(["fb_buffer_push_loc"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_freebug_c__fb_buffer_push --> n_src_freebug_c__fb_buffer_push_loc
+    n_src_freebug_c__fb_buffer_push_loc -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -118,6 +120,8 @@ Caps and fail-closed behaviour are identical to fb_buffer_push; the file copy is
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`fb_buffer_push_loc`](#fb_buffer_push_loc) (include/freebug.h:78).
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`fb_buffer_push`](#fb_buffer_push)
 

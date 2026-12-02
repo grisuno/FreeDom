@@ -37,6 +37,7 @@ flowchart LR
     n_src_browser_c__browser_navigate["browser.browser_navigate"]
     n_src_browser_c__browser_push_state["browser.browser_push_state"]
     n_src_browser_c__browser_replace_state["browser.browser_replace_state"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_fuzz_fuzz_browser_c__LLVMFuzzerTestOneInput -.-> n_include_browser_h__browser_abort_pending
     n_fuzz_fuzz_browser_c__LLVMFuzzerTestOneInput -.-> n_include_browser_h__browser_commit_pending
     n_fuzz_fuzz_browser_c__LLVMFuzzerTestOneInput -.-> n_include_browser_h__browser_free
@@ -47,6 +48,7 @@ flowchart LR
     n_fuzz_fuzz_browser_c__LLVMFuzzerTestOneInput -.-> n_src_browser_c__browser_navigate
     n_fuzz_fuzz_browser_c__LLVMFuzzerTestOneInput -.-> n_src_browser_c__browser_push_state
     n_fuzz_fuzz_browser_c__LLVMFuzzerTestOneInput -.-> n_src_browser_c__browser_replace_state
+    n_fuzz_fuzz_browser_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Structs
@@ -100,7 +102,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`browser_abort_pending`](include.browser.h.md#browser_abort_pending), [`browser_commit_pending`](include.browser.h.md#browser_commit_pending), [`browser_free`](include.browser.h.md#browser_free), [`browser_has_pending`](include.browser.h.md#browser_has_pending), [`browser_back`](src.browser.c.md#browser_back), [`browser_forward`](src.browser.c.md#browser_forward), [`browser_init`](src.browser.c.md#browser_init), [`browser_navigate`](src.browser.c.md#browser_navigate), [`browser_push_state`](src.browser.c.md#browser_push_state), [`browser_replace_state`](src.browser.c.md#browser_replace_state)
+*Calls:* [`browser_abort_pending`](include.browser.h.md#browser_abort_pending), [`browser_commit_pending`](include.browser.h.md#browser_commit_pending), [`browser_free`](include.browser.h.md#browser_free), [`browser_has_pending`](include.browser.h.md#browser_has_pending), [`browser_back`](src.browser.c.md#browser_back), [`browser_forward`](src.browser.c.md#browser_forward), [`browser_init`](src.browser.c.md#browser_init), [`browser_navigate`](src.browser.c.md#browser_navigate), [`browser_push_state`](src.browser.c.md#browser_push_state), [`browser_replace_state`](src.browser.c.md#browser_replace_state), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

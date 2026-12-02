@@ -1,6 +1,162 @@
 # Subsystem: include (page 2 of 7)
 Previous: [KB_include.md](KB_include.md)
 
+## include/css.h
+- Doc: css_style: A resolved presentation.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `css_style` (struct, line 614)
+  - `css_sel` (struct, line 1045)
+  - `css_media` (struct, line 1047)
+  - `css_drop` (struct, line 1119)
+  - `css_drop_log` (struct, line 1131)
+  - `css_attr` (struct, line 1160)
+  - `css_element` (struct, line 1170)
+  - `cvr_table` (struct, line 1242)
+  - `css_status` (enum, line 30)
+  - `css_align` (enum, line 36)
+  - `css_display` (enum, line 44)
+  - `css_justify` (enum, line 85)
+  - `css_font_family` (enum, line 134)
+  - `css_text_transform` (enum, line 140)
+  - `css_valign` (enum, line 145)
+  - `css_white_space` (enum, line 151)
+  - `css_list_style` (enum, line 157)
+  - `css_position` (enum, line 169)
+  - `css_box_sizing` (enum, line 176)
+  - `css_border_style` (enum, line 183)
+  - `css_flex_direction` (enum, line 190)
+  - `css_flex_wrap` (enum, line 196)
+  - `css_align_kw` (enum, line 202)
+  - `css_grid_flow` (enum, line 209)
+  - `css_float` (enum, line 215)
+  - `css_clear` (enum, line 221)
+  - `css_visibility` (enum, line 229)
+  - `css_overflow` (enum, line 238)
+  - `css_cursor` (enum, line 248)
+  - `css_text_overflow` (enum, line 261)
+  - `css_word_break` (enum, line 275)
+  - `css_text_decoration_style` (enum, line 282)
+  - `css_direction` (enum, line 289)
+  - `css_border_collapse` (enum, line 295)
+  - `css_empty_cells` (enum, line 301)
+  - `css_caption_side` (enum, line 307)
+  - `css_table_layout` (enum, line 313)
+  - `css_font_variant` (enum, line 319)
+  - `css_hyphens` (enum, line 325)
+  - `css_user_select` (enum, line 331)
+  - `css_appearance` (enum, line 337)
+  - `css_pointer_events` (enum, line 343)
+  - `css_bg_repeat` (enum, line 348)
+  - `css_bg_size` (enum, line 353)
+  - `css_bg_clip` (enum, line 357)
+  - `css_bg_origin` (enum, line 362)
+  - `css_bg_attachment` (enum, line 366)
+  - `css_isolation` (enum, line 370)
+  - `css_content_visibility` (enum, line 379)
+  - `css_image_rendering` (enum, line 383)
+  - `css_color_scheme` (enum, line 387)
+  - `css_print_color_adjust` (enum, line 391)
+  - `css_forced_color_adjust` (enum, line 395)
+  - `css_mix_blend` (enum, line 400)
+  - `css_object_fit` (enum, line 408)
+  - `css_list_pos` (enum, line 420)
+  - `css_font_kerning` (enum, line 424)
+  - `css_text_rendering` (enum, line 428)
+  - `css_font_stretch` (enum, line 433)
+  - `css_resize` (enum, line 439)
+  - `css_scroll_behavior` (enum, line 443)
+  - `css_touch_action` (enum, line 447)
+  - `css_overscroll` (enum, line 451)
+  - `css_column_fill` (enum, line 456)
+  - `css_column_span` (enum, line 461)
+  - `css_backface` (enum, line 465)
+  - `css_pct_slot` (enum, line 542)
+  - `css_drop_cause` (enum, line 1106)
+  - `color` (type_alias, line 614) `typedef struct css_style { int color;`
+  - `css_sheet` (type_alias, line 1039) `typedef struct css_sheet css_sheet;`
+  - `prefers_dark` (type_alias, line 1046) `typedef struct css_media { int prefers_dark;`
+  - `prop` (type_alias, line 1119) `typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];`
+  - `verbatim` (function, line 100) `* the quoted row strings verbatim (flex_layout parses them);`
+  - `POINTER` (function, line 243) `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);`
+  - `container` (function, line 686) `* container (Display 3 section 2);`
+  - `family` (function, line 739) `* LOCAL family (spec/text_shape.md section 7);`
+  - `translate` (function, line 913) `* translate()/translateX()/translateY();`
+  - `scaleY` (function, line 914) `* scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);`
+  - `declared` (function, line 918) `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...`
+  - `element` (function, line 923) `* so two different rules matching the same element (e.g. one setting * translate, a more specific one setting...`
+  - `slots` (function, line 930) `* parse time into ALL seven slots (singular matrices fail closed);`
+  - `css_sheet_uses_counters` (function, line 1075) `int css_sheet_uses_counters(const css_sheet *sheet);`
+  - `css_sheet_uses_containers` (function, line 1079) `int css_sheet_uses_containers(const css_sheet *sheet);`
+  - `palette` (function, line 1096) `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
+  - `css_free` (function, line 1146) `void css_free(css_sheet *s);`
+  - `order` (function, line 1149) `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
+  - `inherited_px` (function, line 1266) `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
+  - `css_ua_heading_em` (function, line 1278) `double css_ua_heading_em(int level);`
+  - `name` (function, line 1283) `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
+  - `css_font_face_count` (function, line 1293) `size_t css_font_face_count(const css_sheet *sheet);`
+  - `css_font_face_at` (function, line 1294) `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
+  - `css_resolve_anim_keyframes` (function, line 1302) `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);`
+  - `FREEDOM_CSS_H` (macro, line 2) `#define FREEDOM_CSS_H`
+  - `CSS_DISP_INLINE_OUTER` (macro, line 82) `#define CSS_DISP_INLINE_OUTER`
+  - `CSS_DISP_INNER_MASK` (macro, line 83) `#define CSS_DISP_INNER_MASK`
+  - `CSS_GAP_MAX` (macro, line 96) `#define CSS_GAP_MAX`
+  - `CSS_GRID_COLS_MAX` (macro, line 97) `#define CSS_GRID_COLS_MAX`
+  - `CSS_GRID_TRACKS_MAX` (macro, line 98) `#define CSS_GRID_TRACKS_MAX`
+  - `CSS_GRID_AREAS_MAX` (macro, line 104) `#define CSS_GRID_AREAS_MAX`
+  - `CSS_GRAD_STOPS_MAX` (macro, line 105) `#define CSS_GRAD_STOPS_MAX`
+  - `CSS_LINE_MIN` (macro, line 106) `#define CSS_LINE_MIN`
+  - `CSS_LINE_MAX` (macro, line 107) `#define CSS_LINE_MAX`
+  - `CSS_LINE_ABS_BASE` (macro, line 112) `#define CSS_LINE_ABS_BASE`
+  - `CSS_LINE_ABS_MAX_PX` (macro, line 113) `#define CSS_LINE_ABS_MAX_PX`
+  - `CSS_SVG_PAINT_NONE` (macro, line 114) `#define CSS_SVG_PAINT_NONE`
+  - `CSS_FONT_LIST_MAX` (macro, line 115) `#define CSS_FONT_LIST_MAX`
+  - `CSS_URL_MAX` (macro, line 116) `#define CSS_URL_MAX`
+  - `CSS_DECO_UNDERLINE` (macro, line 128) `#define CSS_DECO_UNDERLINE`
+  - `CSS_DECO_LINE_THROUGH` (macro, line 129) `#define CSS_DECO_LINE_THROUGH`
+  - `CSS_DECO_OVERLINE` (macro, line 130) `#define CSS_DECO_OVERLINE`
+  - `CSS_CONTAIN_SIZE` (macro, line 374) `#define CSS_CONTAIN_SIZE`
+  - `CSS_CONTAIN_LAYOUT` (macro, line 375) `#define CSS_CONTAIN_LAYOUT`
+  - `CSS_CONTAIN_STYLE` (macro, line 376) `#define CSS_CONTAIN_STYLE`
+  - `CSS_CONTAIN_PAINT` (macro, line 377) `#define CSS_CONTAIN_PAINT`
+  - `CSS_OBJPOS_PACK` (macro, line 416) `#define CSS_OBJPOS_PACK(x_pm, y_pm)`
+  - `CSS_OBJPOS_X` (macro, line 417) `#define CSS_OBJPOS_X(p)`
+  - `CSS_OBJPOS_Y` (macro, line 418) `#define CSS_OBJPOS_Y(p)`
+  - `CSS_BORDER_W_MAX` (macro, line 472) `#define CSS_BORDER_W_MAX`
+  - `CSS_BORDER_SPACING_MAX` (macro, line 473) `#define CSS_BORDER_SPACING_MAX`
+  - `CSS_FLEX_FACTOR_MAX` (macro, line 474) `#define CSS_FLEX_FACTOR_MAX`
+  - `CSS_GRID_SPAN_MAX` (macro, line 475) `#define CSS_GRID_SPAN_MAX`
+  - `CSS_SPACING_MAX` (macro, line 479) `#define CSS_SPACING_MAX`
+  - `CSS_SHADOW_MAX` (macro, line 480) `#define CSS_SHADOW_MAX`
+  - `CSS_BSHADOW_LAYERS` (macro, line 481) `#define CSS_BSHADOW_LAYERS`
+  - `CSS_LEN_MAX` (macro, line 486) `#define CSS_LEN_MAX`
+  - `CSS_LEN_UNSET` (macro, line 487) `#define CSS_LEN_UNSET`
+  - `CSS_LEN_AUTO` (macro, line 488) `#define CSS_LEN_AUTO`
+  - `CSS_LEN_END` (macro, line 489) `#define CSS_LEN_END`
+  - `CSS_LEN_MIN_CONTENT` (macro, line 496) `#define CSS_LEN_MIN_CONTENT`
+  - `CSS_LEN_MAX_CONTENT` (macro, line 497) `#define CSS_LEN_MAX_CONTENT`
+  - `CSS_LEN_FIT_CONTENT` (macro, line 498) `#define CSS_LEN_FIT_CONTENT`
+  - `CSS_LEN_IS_INTRINSIC` (macro, line 501) `#define CSS_LEN_IS_INTRINSIC(v)`
+  - `CSS_PCT_MAX` (macro, line 524) `#define CSS_PCT_MAX`
+  - `CSS_EM_MILLI_MAX` (macro, line 530) `#define CSS_EM_MILLI_MAX`
+  - `CSS_FONT_SIZE_MAX` (macro, line 536) `#define CSS_FONT_SIZE_MAX`
+  - `CSS_COLUMN_COUNT_MAX` (macro, line 540) `#define CSS_COLUMN_COUNT_MAX`
+  - `CSS_MAX_COMPOUNDS` (macro, line 595) `#define CSS_MAX_COMPOUNDS`
+  - `CSS_MAX_ATTR_SEL` (macro, line 599) `#define CSS_MAX_ATTR_SEL`
+  - `CSS_MAX_PSEUDO_SEL` (macro, line 603) `#define CSS_MAX_PSEUDO_SEL`
+  - `CSS_NTH_MAX` (macro, line 607) `#define CSS_NTH_MAX`
+  - `CSS_MAX_KF_STOPS` (macro, line 953) `#define CSS_MAX_KF_STOPS`
+  - `CSS_MEDIA_DEFAULT_WIDTH` (macro, line 1059) `#define CSS_MEDIA_DEFAULT_WIDTH`
+  - `CSS_MEDIA_DEFAULT_HEIGHT` (macro, line 1064) `#define CSS_MEDIA_DEFAULT_HEIGHT`
+  - `CSS_DROP_PROP_MAX` (macro, line 1111) `#define CSS_DROP_PROP_MAX`
+  - `CSS_DROP_VAL_MAX` (macro, line 1112) `#define CSS_DROP_VAL_MAX`
+  - `CSS_PSEUDO_BEFORE` (macro, line 1252) `#define CSS_PSEUDO_BEFORE`
+  - `CSS_PSEUDO_AFTER` (macro, line 1253) `#define CSS_PSEUDO_AFTER`
+  - `CSS_PSEUDO_PLACEHOLDER` (macro, line 1254) `#define CSS_PSEUDO_PLACEHOLDER`
+- Depends on: `include/css_color.h`, `include/css_counter.h`, `include/css_mq.h`
+- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_text_case.c`, `gui/browser_ui.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/box_tree.c`, `src/compositor.c`, `src/css.c`, `src/css_box.c`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/js_native.c`, `src/page_view.c`, `src/render_doc.c`, `src/tab.c`, `src/text_case.c`, `src/text_shape.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
+
 ## include/css_atrule.h
 - Doc: car_ops: The questions @supports asks the caller's own engine. prop is lowercased and * both...
 - Layer: utility
@@ -65,8 +221,9 @@ Previous: [KB_include.md](KB_include.md)
   - `cch_path_free` (function, line 71) `void cch_path_free(cch_path *pa);`
   - `cch_element_matches` (function, line 82) `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel);`
   - `lacks` (function, line 86) `* the element lacks (csel's subj_req) is rejected before the ancestor chain is built: on a * query that scans a...`
-  - `COMPARED` (function, line 94) `* pointer is only ever COMPARED (a detached element is never freed while the document * lives). Returns 1 when the...`
-  - `box` (function, line 99) `* generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size...`
+  - `cch_element_matches_any_in` (function, line 93) `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n, lxb_dom_element_t *scope);`
+  - `COMPARED` (function, line 99) `* pointer is only ever COMPARED (a detached element is never freed while the document * lives). Returns 1 when the...`
+  - `box` (function, line 104) `* generated box (css_resolve_pseudo) against the same element context. * font_size is el's own COMPUTED font-size...`
   - `FREEDOM_CSS_CHAIN_H` (macro, line 2) `#define FREEDOM_CSS_CHAIN_H`
   - `CCH_CHAIN_MAX` (macro, line 26) `#define CCH_CHAIN_MAX`
   - `CCH_SIB_MAX` (macro, line 27) `#define CCH_SIB_MAX`
@@ -86,7 +243,7 @@ Previous: [KB_include.md](KB_include.md)
   - `FREEDOM_CSS_COLOR_H` (macro, line 2) `#define FREEDOM_CSS_COLOR_H`
   - `CC_COLOR_CURRENT` (macro, line 59) `#define CC_COLOR_CURRENT`
   - `CC_COLOR_TRANSPARENT` (macro, line 60) `#define CC_COLOR_TRANSPARENT`
-- Imported by: `gui/browser_ui.c`, `gui/bui_theme.c`, `include/css.h`, `src/css.c`, `src/css_box.c`, `src/css_color.c`, `src/css_gradient.c`, `src/css_text.c`, `src/css_values.c`, `src/page_view.c`, `src/pres_hints.c`, `src/svg_paint.c`, `src/svg_render.c`, `tests/test_css_color.c`
+- Imported by: `gui/browser_ui.c`, `gui/bui_theme.c`, `include/css.h`, `src/canvas2d.c`, `src/css.c`, `src/css_box.c`, `src/css_color.c`, `src/css_gradient.c`, `src/css_text.c`, `src/css_values.c`, `src/page_view.c`, `src/pres_hints.c`, `src/svg_paint.c`, `src/svg_render.c`, `tests/test_css_color.c`
 
 ## include/css_computed.h
 - Doc: ccm_get: Writes the computed value of the kebab-case property `prop` into out (cap bytes, NUL...
@@ -291,201 +448,6 @@ Previous: [KB_include.md](KB_include.md)
   - `CN_MAX_OUT_FACTOR` (macro, line 20) `#define CN_MAX_OUT_FACTOR`
   - `CN_OUT_SLACK` (macro, line 21) `#define CN_OUT_SLACK`
 - Imported by: `fuzz/fuzz_css_nest.c`, `src/css.c`, `src/css_nest.c`, `tests/test_css_nest.c`
-
-## include/css_select.h
-- Doc: css_attr_match: Sub-selector for :not()/:is()/:where(): a simple compound with only...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `css_attr_match` (struct, line 89)
-  - `css_sub_sel` (struct, line 96)
-  - `css_pseudo_match` (struct, line 113)
-  - `css_compound` (struct, line 123)
-  - `css_sel` (struct, line 140)
-  - `csel_is_alt` (struct, line 194)
-  - `name` (type_alias, line 89) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
-  - `tag` (type_alias, line 95) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
-  - `kind` (type_alias, line 113) `typedef struct css_pseudo_match { int kind;`
-  - `tag` (type_alias, line 123) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
-  - `comb` (type_alias, line 140) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
-  - `text` (type_alias, line 194) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
-  - `csel_anc_reject` (function, line 217) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
-  - `csel_lower_ch` (function, line 262) `static inline char csel_lower_ch(char c)`
-  - `csel_ci_eq` (function, line 266) `static inline int csel_ci_eq(const char *a, const char *b)`
-  - `csel_ci_starts` (function, line 275) `static inline int csel_ci_starts(const char *a, const char *p)`
-  - `csel_span_eq` (function, line 284) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
-  - `csel_substr` (function, line 295) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
-  - `csel_ident_ch` (function, line 303) `static inline int csel_ident_ch(char c)`
-  - `csel_compact_size` (function, line 169) `size_t csel_compact_size(int nparts);`
-  - `csel_compact_dup` (function, line 174) `css_sel *csel_compact_dup(const css_sel *sel);`
-  - `csel_parse` (function, line 178) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
-  - `csel_expand_is` (function, line 198) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
-  - `csel_matches` (function, line 208) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
-  - `csel_element_feature_bits` (function, line 216) `unsigned long long csel_element_feature_bits(const css_element *e);`
-  - `conservative` (function, line 224) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
-  - `identifier` (function, line 230) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
-  - `csel_emit_utf8` (function, line 242) `size_t csel_emit_utf8(unsigned int cp, char *out);`
-  - `csel_unescape` (function, line 244) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
-  - `csel_escape_len` (function, line 246) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
-  - `csel_ident_fold` (function, line 248) `void csel_ident_fold(const char *src, size_t len, char *dst);`
-  - `csel_ident_eq` (function, line 250) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
-  - `csel_read_ident` (function, line 253) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
-  - `csel_decl_end` (function, line 258) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
-  - `FREEDOM_CSS_SELECT_H` (macro, line 2) `#define FREEDOM_CSS_SELECT_H`
-  - `CSS_TOK_MAX` (macro, line 27) `#define CSS_TOK_MAX`
-  - `CSS_MAX_CLASSES_PER_SEL` (macro, line 28) `#define CSS_MAX_CLASSES_PER_SEL`
-  - `CSS_MAX_SUB_SELS` (macro, line 84) `#define CSS_MAX_SUB_SELS`
-  - `CSS_SUB_MAX_ATTRS` (macro, line 85) `#define CSS_SUB_MAX_ATTRS`
-  - `CSS_SUB_MAX_PSEUDOS` (macro, line 86) `#define CSS_SUB_MAX_PSEUDOS`
-  - `CSEL_IS_TEXT_MAX` (macro, line 192) `#define CSEL_IS_TEXT_MAX`
-  - `CSEL_IS_MAX_ALT` (macro, line 193) `#define CSEL_IS_MAX_ALT`
-  - `CSEL_FOLD_PREFIX` (macro, line 237) `#define CSEL_FOLD_PREFIX`
-  - `CSEL_FOLD_MARK` (macro, line 238) `#define CSEL_FOLD_MARK`
-  - `CSEL_IDENT_SCRATCH` (macro, line 239) `#define CSEL_IDENT_SCRATCH`
-- Depends on: `include/css.h`
-- Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
-
-## include/css_text.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ct_interp_fontfamily` (function, line 10) `int ct_interp_fontfamily(const char *v);`
-  - `ct_interp_texttransform` (function, line 11) `int ct_interp_texttransform(const char *v);`
-  - `ct_interp_opacity` (function, line 12) `int ct_interp_opacity(const char *v);`
-  - `ct_interp_valign` (function, line 13) `int ct_interp_valign(const char *v);`
-  - `ct_expand_valign` (function, line 14) `int ct_expand_valign(const char *val, css_decl *dst, int cap);`
-  - `ct_interp_transition_property` (function, line 15) `int ct_interp_transition_property(const char *v);`
-  - `ct_interp_whitespace` (function, line 16) `int ct_interp_whitespace(const char *v);`
-  - `ct_interp_tabsize` (function, line 17) `int ct_interp_tabsize(const char *v);`
-  - `ct_interp_textdeco_style` (function, line 18) `int ct_interp_textdeco_style(const char *v);`
-  - `ct_interp_textdeco_thickness` (function, line 19) `int ct_interp_textdeco_thickness(const char *v);`
-  - `ct_interp_aspect_ratio` (function, line 20) `int ct_interp_aspect_ratio(const char *v, int *num, int *den);`
-  - `ct_interp_direction` (function, line 21) `int ct_interp_direction(const char *v);`
-  - `ct_interp_liststyle` (function, line 22) `int ct_interp_liststyle(const char *v);`
-  - `ct_interp_spacing` (function, line 23) `int ct_interp_spacing(const char *v, int *out);`
-  - `ct_emit_spacing` (function, line 24) `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);`
-  - `ct_expand_shadow` (function, line 25) `int ct_expand_shadow(const char *val, css_decl *dst, int cap);`
-  - `FREEDOM_CSS_TEXT_H` (macro, line 2) `#define FREEDOM_CSS_TEXT_H`
-- Depends on: `include/css_decl.h`
-- Imported by: `src/css.c`, `src/css_text.c`, `tests/test_css_text.c`
-
-## include/css_values.h
-- Doc: Single owner of CSS value interpretation for colors and backgrounds.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `cv_parse_color` (function, line 12) `int cv_parse_color(const char *v);`
-  - `cv_interp_color` (function, line 13) `int cv_interp_color(const char *v);`
-  - `cv_color_ok` (function, line 14) `int cv_color_ok(int c);`
-  - `cv_bg_alpha_of` (function, line 15) `int cv_bg_alpha_of(const char *v);`
-  - `cv_filter_scale` (function, line 20) `double cv_filter_scale(int pct);`
-  - `cv_parse_color_t7` (function, line 24) `int cv_parse_color_t7(const char *v);`
-  - `black` (function, line 27) `* transparent black (127 << 24) -- text that paints nothing, not an absent * value. CC_COLOR_CURRENT and -1...`
-  - `cv_interp_bg` (function, line 30) `int cv_interp_bg(const char *v);`
-  - `FREEDOM_CSS_VALUES_H` (macro, line 2) `#define FREEDOM_CSS_VALUES_H`
-- Imported by: `gui/browser_ui.c`, `src/css.c`, `src/css_box.c`, `src/css_gradient.c`, `src/css_text.c`, `src/css_values.c`, `tests/test_css_values.c`
-
-## include/css_vars.h
-- Doc: cvr_table: Zero-initialise ({0}) before first use.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `cvr_ent` (struct, line 28)
-  - `cvr_table` (struct, line 35)
-  - `cvr_chain` (struct, line 46)
-  - `cvr_scope` (struct, line 54)
-  - `name` (function, line 62) `* name (last declaration wins). Returns 1 when stored, 0 when dropped: a name that * is not "--" + at least one...`
-  - `cvr_get` (function, line 69) `const char *cvr_get(const cvr_table *t, const char *name, size_t nlen);`
-  - `cvr_count` (function, line 71) `size_t cvr_count(const cvr_table *t);`
-  - `cvr_reset` (function, line 75) `void cvr_reset(cvr_table *t);`
-  - `cvr_free` (function, line 78) `void cvr_free(cvr_table *t);`
-  - `cvr_collect_decls` (function, line 83) `void cvr_collect_decls(cvr_table *t, const char *s, size_t a, size_t b);`
-  - `declaration` (function, line 91) `* then drops the whole declaration (CSS Variables 1: invalid at computed time). */ int cvr_resolve(const char *val...`
-  - `cvr_lookup` (function, line 96) `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen);`
-  - `FREEDOM_CSS_VARS_H` (macro, line 2) `#define FREEDOM_CSS_VARS_H`
-  - `CVR_NAME_MAX` (macro, line 19) `#define CVR_NAME_MAX`
-  - `CVR_VALUE_MAX` (macro, line 20) `#define CVR_VALUE_MAX`
-  - `CVR_MAX_ENTRIES` (macro, line 21) `#define CVR_MAX_ENTRIES`
-  - `CVR_MAX_DEPTH` (macro, line 22) `#define CVR_MAX_DEPTH`
-  - `CVR_MAX_LOOKUPS` (macro, line 26) `#define CVR_MAX_LOOKUPS`
-  - `CVR_CHAIN_MAX` (macro, line 45) `#define CVR_CHAIN_MAX`
-- Imported by: `src/css.c`, `src/css_vars.c`, `src/page_view.c`, `tests/test_css.c`, `tests/test_css_vars.c`
-
-## include/data_url.h
-- Doc: du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/...
-- Layer: data_access
-- Language: h
-- Symbols:
-  - `du_status` (enum, line 27)
-  - `allocation` (function, line 21) `* * du_base64_payload does no allocation (it only slices the caller's url string);`
-  - `du_is_data_url` (function, line 46) `int du_is_data_url(const char *url);`
-  - `worker` (function, line 59) `* the confined worker (du_decode). */ du_status du_shape_ok(const char *url);`
-  - `closed` (function, line 65) `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
-  - `FREEDOM_DATA_URL_H` (macro, line 2) `#define FREEDOM_DATA_URL_H`
-  - `DU_MAX_ENCODED_LEN` (macro, line 43) `#define DU_MAX_ENCODED_LEN`
-- Imported by: `fuzz/fuzz_data_url.c`, `gui/browser_ui.c`, `src/data_url.c`, `src/render_doc.c`, `src/render_policy.c`, `src/tab.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
-
-## include/disk_store.h
-- Doc: ds_free: Reads and decrypts path.
-- Layer: data_access
-- Language: h
-- Symbols:
-  - `ds_status` (enum, line 25)
-  - `ds_free` (function, line 47) `void ds_free(uint8_t *buf, size_t len);`
-  - `FREEDOM_DISK_STORE_H` (macro, line 2) `#define FREEDOM_DISK_STORE_H`
-- Depends on: `include/local_store.h`
-- Imported by: `src/disk_store.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
-
-## include/doc_title.h
-- Doc: doc_title -- the <title> of a received document that has not been laid out yet
-- Layer: utility
-- Language: h
-- Symbols:
-  - `dt_scan` (function, line 20) `int dt_scan(const char *html, size_t len, char *out, size_t cap);`
-  - `FREEDOM_DOC_TITLE_H` (macro, line 5) `#define FREEDOM_DOC_TITLE_H`
-  - `DT_SCAN_MAX` (macro, line 14) `#define DT_SCAN_MAX`
-- Imported by: `fuzz/fuzz_doc_title.c`, `gui/browser_ui.c`, `src/doc_title.c`, `tests/test_doc_title.c`
-
-## include/dom.h
-- Doc: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `dom_status` (enum, line 26)
-  - `dom_place` (enum, line 198)
-  - `dom_node_id` (type_alias, line 34) `typedef uint32_t dom_node_id;`
-  - `dom_index` (type_alias, line 40) `typedef struct dom_index dom_index;`
-  - `dom_free` (function, line 48) `void dom_free(dom_index *idx);`
-  - `dom_node_count` (function, line 51) `size_t dom_node_count(const dom_index *idx);`
-  - `tree` (function, line 59) `* tree (the index only grows, so a node a script removed is still registered and must not be * found);`
-  - `dom_is_connected` (function, line 65) `int dom_is_connected(const dom_index *idx, dom_node_id node);`
-  - `count` (function, line 68) `* match count (which may exceed cap, so the caller can size a buffer). */ size_t dom_get_by_tag(const dom_index...`
-  - `dom_get_by_class` (function, line 71) `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);`
-  - `dom_matches` (function, line 100) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);`
-  - `dom_document_position` (function, line 110) `size_t dom_document_position(const dom_index *idx, dom_node_id node);`
-  - `dom_precedes` (function, line 113) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);`
-  - `dom_tag_name` (function, line 127) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
-  - `dom_get_attribute` (function, line 130) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);`
-  - `dom_attribute_names` (function, line 137) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);`
-  - `dom_text_content` (function, line 142) `const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len);`
-  - `dom_document_title` (function, line 145) `const char *dom_document_title(const dom_index *idx, size_t *len);`
-  - `valid` (function, line 150) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
-  - `cycle` (function, line 180) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-  - `parent` (function, line 207) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `dom_node_kind` (function, line 223) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
-  - `index` (function, line 239) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `length` (function, line 264) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-  - `process` (function, line 271) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-  - `sight` (function, line 276) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
-  - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
-  - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
-  - `DOM_KIND_NONE` (macro, line 214) `#define DOM_KIND_NONE`
-  - `DOM_KIND_ELEMENT` (macro, line 215) `#define DOM_KIND_ELEMENT`
-  - `DOM_KIND_TEXT` (macro, line 216) `#define DOM_KIND_TEXT`
-  - `DOM_KIND_COMMENT` (macro, line 217) `#define DOM_KIND_COMMENT`
-  - `DOM_MAX_HANDLES` (macro, line 220) `#define DOM_MAX_HANDLES`
-- Depends on: `include/html_parse.h`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view.c`, `src/tab.c`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_page_view.c`
 
 
 Next: [KB_include_p3.md](KB_include_p3.md)

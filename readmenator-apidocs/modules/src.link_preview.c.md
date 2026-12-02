@@ -20,10 +20,12 @@ flowchart LR
     n_include_link_nav_h__ln_block_reason_text["link_nav.ln_block_reason_text"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_link_nav_c__ln_resolve["link_nav.ln_resolve"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_link_preview_c__lp_describe -.-> n_include_anchor_h__fit
     n_src_link_preview_c__lp_describe -.-> n_include_link_nav_h__ln_block_reason_text
     n_src_link_preview_c__lp_describe -.-> n_src_css_color_c__strncmp
     n_src_link_preview_c__lp_describe -.-> n_src_link_nav_c__ln_resolve
+    n_src_link_preview_c__lp_describe -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Structs
@@ -64,7 +66,7 @@ lp_status lp_describe(const char *base, const char *href, lp_preview *out)
 
 **Returns:** `lp_status`
 
-*Calls:* [`fit`](include.anchor.h.md#fit), [`ln_block_reason_text`](include.link_nav.h.md#ln_block_reason_text), [`strncmp`](src.css_color.c.md#strncmp), [`ln_resolve`](src.link_nav.c.md#ln_resolve)
+*Calls:* [`fit`](include.anchor.h.md#fit), [`ln_block_reason_text`](include.link_nav.h.md#ln_block_reason_text), [`strncmp`](src.css_color.c.md#strncmp), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_link_preview.c.md#llvmfuzzertestoneinput)
 

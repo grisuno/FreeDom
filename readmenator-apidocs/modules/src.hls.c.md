@@ -15,15 +15,19 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_hls_c__hls_parse(["hls_parse"])
     n_src_hls_c__hls_playlist_free(["hls_playlist_free"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_hls_c__hls_resolve_url(["hls_resolve_url"])
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_hls_c__HLS_HOST_MAX(["HLS_HOST_MAX"])
     n_src_hls_c__hls_mirror_url(["hls_mirror_url"])
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
     n_src_hls_c__hls_parse --> n_src_hls_c__hls_playlist_free
+    n_src_hls_c__hls_parse -.-> n_src_wamr_glue_c__memcpy
     n_src_hls_c__hls_resolve_url -.-> n_src_css_color_c__strncmp
+    n_src_hls_c__hls_resolve_url -.-> n_src_wamr_glue_c__memcpy
     n_src_hls_c__HLS_HOST_MAX -.-> n_src_css_color_c__strncmp
     n_src_hls_c__hls_mirror_url -.-> n_gui_browser_ui_c__strcmp
+    n_src_hls_c__hls_mirror_url -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -68,7 +72,7 @@ hls_status hls_parse(const char *text, size_t len, hls_playlist **out)
 
 **Returns:** `hls_status`
 
-*Calls:* [`hls_playlist_free`](#hls_playlist_free)
+*Calls:* [`hls_playlist_free`](#hls_playlist_free), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput)
 
@@ -123,7 +127,7 @@ size_t hls_resolve_url(const char *base_url, const char *segment_url, char *reso
 
 **Returns:** `size_t`
 
-*Calls:* [`strncmp`](src.css_color.c.md#strncmp)
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput)
 
@@ -201,7 +205,7 @@ size_t hls_mirror_url(const hls_playlist *pl, const char *seg_abs, size_t k, cha
 
 **Returns:** `size_t`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput)
 

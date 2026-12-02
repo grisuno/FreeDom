@@ -179,24 +179,49 @@ static void test_floa...`
 - Depends on: `include/frame_clock.h`
 
 ## tests/test_frame_host.c
-- Doc: test_frame_view_is_exposed_for_painting: The painter asks the host for the document of the frame...
+- Doc: on_top_msg: static const char FRAME_PAGE[] = "<html><body><script>"...
 - Layer: testing
 - Language: c
 - Symbols:
-  - `on_top_msg` (function, line 39) `static void on_top_msg(void *ctx, const char *data, size_t len)`
-  - `stub_fetch` (function, line 44) `static int stub_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
-  - `test_open_route_both_ways_and_drop_mismatch` (function, line 57) `static void test_open_route_both_ways_and_drop_mismatch(void **state)`
-  - `test_frame_view_is_exposed_for_painting` (function, line 91) `static void test_frame_view_is_exposed_for_painting(void **state)`
-  - `test_removing_iframe_closes_worker` (function, line 113) `static void test_removing_iframe_closes_worker(void **state)`
-  - `test_failed_fetch_leaves_no_frame` (function, line 138) `static void test_failed_fetch_leaves_no_frame(void **state)`
-  - `sleep_ms` (function, line 157) `static void sleep_ms(long ms)`
-  - `slow_stub_fetch` (function, line 162) `static int slow_stub_fetch(void *ctx, const char *method, const char *url, const char *body, size...`
-  - `ms_since` (function, line 168) `static long ms_since(const struct timespec *a)`
-  - `test_async_frames_load_off_thread` (function, line 174) `static void test_async_frames_load_off_thread(void **state)`
-  - `test_bad_args` (function, line 214) `static void test_bad_args(void **state)`
-  - `main` (function, line 223) `int main(int argc, char **argv)`
+  - `on_top_msg` (function, line 43) `static void on_top_msg(void *ctx, const char *data, size_t len)`
+  - `stub_fetch` (function, line 50) `static int stub_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
+  - `btn_fetch` (function, line 75) `static int btn_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
+  - `uid_src` (function, line 91) `static uint32_t uid_src(void *ctx)`
+  - `win_sink` (function, line 93) `static void win_sink(void *ctx, uint32_t uid, const char *url, const tab_page *page)`
+  - `test_frame_window_click_open_and_message` (function, line 105) `static void test_frame_window_click_open_and_message(void **state)`
+  - `port_fetch` (function, line 162) `static int port_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
+  - `port_hook` (function, line 175) `static size_t port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,
+   ...`
+  - `test_transferred_port_round_trip` (function, line 191) `static void test_transferred_port_round_trip(void **state)`
+  - `test_open_route_both_ways_and_drop_mismatch` (function, line 248) `static void test_open_route_both_ways_and_drop_mismatch(void **state)`
+  - `test_frame_view_is_exposed_for_painting` (function, line 282) `static void test_frame_view_is_exposed_for_painting(void **state)`
+  - `test_removing_iframe_closes_worker` (function, line 304) `static void test_removing_iframe_closes_worker(void **state)`
+  - `test_failed_fetch_leaves_no_frame` (function, line 329) `static void test_failed_fetch_leaves_no_frame(void **state)`
+  - `sleep_ms` (function, line 348) `static void sleep_ms(long ms)`
+  - `slow_stub_fetch` (function, line 353) `static int slow_stub_fetch(void *ctx, const char *method, const char *url, const char *body, size...`
+  - `ms_since` (function, line 359) `static long ms_since(const struct timespec *a)`
+  - `test_async_frames_load_off_thread` (function, line 365) `static void test_async_frames_load_off_thread(void **state)`
+  - `test_bad_args` (function, line 405) `static void test_bad_args(void **state)`
+  - `log_fetch` (function, line 422) `static int log_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
+  - `count_text` (function, line 434) `static size_t count_text(const fb_buffer *b, const char *needle, const char *file)`
+  - `test_frame_console_reaches_host_once` (function, line 444) `static void test_frame_console_reaches_host_once(void **state)`
+  - `busy_fetch` (function, line 484) `static int busy_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
+  - `test_async_frame_ticks_do_not_block` (function, line 496) `static void test_async_frame_ticks_do_not_block(void **state)`
+  - `geom_fetch` (function, line 532) `static int geom_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
+  - `geometry_case` (function, line 544) `static void geometry_case(int async)`
+  - `test_frame_geometry_reaches_frame_js` (function, line 581) `static void test_frame_geometry_reaches_frame_js(void **state)`
+  - `drag_fetch` (function, line 596) `static int drag_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
+  - `test_frame_pointer_drag` (function, line 608) `static void test_frame_pointer_drag(void **state)`
+  - `vid_fetch` (function, line 649) `static int vid_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
+  - `red_frames` (function, line 666) `static int red_frames(const uint8_t *b, size_t n, mf_set *out)`
+  - `video_frame_case` (function, line 676) `static void video_frame_case(tab_media_fn dec, const char *want)`
+  - `test_frame_draws_its_video` (function, line 695) `static void test_frame_draws_its_video(void **state)`
+  - `key_fetch` (function, line 709) `static int key_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
+  - `test_frame_keyboard` (function, line 721) `static void test_frame_keyboard(void **state)`
+  - `test_frame_load_event_reaches_parent` (function, line 756) `static void test_frame_load_event_reaches_parent(void **state)`
+  - `main` (function, line 789) `int main(int argc, char **argv)`
   - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
-- Depends on: `include/frame_host.h`, `include/tab.h`
+- Depends on: `include/frame_host.h`, `include/media_frames.h`, `include/msg_port.h`, `include/tab.h`, `tests/tiny_mp4.h`
 
 ## tests/test_freebug.c
 - Layer: testing
@@ -461,38 +486,6 @@ static void tes...`
   - `test_cdn_kind_from_url_path` (function, line 116) `static void test_cdn_kind_from_url_path(void **state)`
   - `main` (function, line 130) `int main(void)`
 - Depends on: `include/hostedit.h`
-
-## tests/test_html_parse.c
-- Doc: test_extract_script_list_external_semantics: External-script semantics (Hito 24 EXT): a <script...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_config_default_is_secure` (function, line 37) `static void test_config_default_is_secure(void **state)`
-  - `test_validate_rejects_null` (function, line 45) `static void test_validate_rejects_null(void **state)`
-  - `test_validate_rejects_empty` (function, line 51) `static void test_validate_rejects_empty(void **state)`
-  - `test_validate_rejects_oversize` (function, line 57) `static void test_validate_rejects_oversize(void **state)`
-  - `test_validate_accepts_within_cap` (function, line 64) `static void test_validate_accepts_within_cap(void **state)`
-  - `test_parse_rejects_null_args` (function, line 72) `static void test_parse_rejects_null_args(void **state)`
-  - `test_parse_rejects_oversize` (function, line 80) `static void test_parse_rejects_oversize(void **state)`
-  - `test_parse_simple_document` (function, line 91) `static void test_parse_simple_document(void **state)`
-  - `test_scripts_stripped_by_default` (function, line 116) `static void test_scripts_stripped_by_default(void **state)`
-  - `test_scripts_kept_when_disabled` (function, line 131) `static void test_scripts_kept_when_disabled(void **state)`
-  - `test_event_handlers_stripped_by_default` (function, line 141) `static void test_event_handlers_stripped_by_default(void **state)`
-  - `test_event_handlers_kept_when_disabled` (function, line 150) `static void test_event_handlers_kept_when_disabled(void **state)`
-  - `test_extract_script_list_external_semantics` (function, line 200) `static void test_extract_script_list_external_semantics(void **state)`
-  - `test_extract_script_list_skips_non_js_type` (function, line 234) `static void test_extract_script_list_skips_non_js_type(void **state)`
-  - `test_extract_script_list_empty` (function, line 263) `static void test_extract_script_list_empty(void **state)`
-  - `test_extract_stylesheets_basic` (function, line 310) `static void test_extract_stylesheets_basic(void **state)`
-  - `test_extract_stylesheets_rel_tokens` (function, line 337) `static void test_extract_stylesheets_rel_tokens(void **state)`
-  - `test_extract_stylesheets_media_kept` (function, line 364) `static void test_extract_stylesheets_media_kept(void **state)`
-  - `test_extract_stylesheets_none_and_null` (function, line 394) `static void test_extract_stylesheets_none_and_null(void **state)`
-  - `test_extract_stylesheets_caps` (function, line 411) `static void test_extract_stylesheets_caps(void **state)`
-  - `test_parse_malformed_does_not_crash` (function, line 438) `static void test_parse_malformed_does_not_crash(void **state)`
-  - `test_free_null_and_double` (function, line 450) `static void test_free_null_and_double(void **state)`
-  - `test_extract_script_list_module_flags` (function, line 461) `static void test_extract_script_list_module_flags(void **state)`
-  - `main` (function, line 514) `int main(void)`
-  - `LIT` (macro, line 21) `#define LIT(s)`
-- Depends on: `include/html_parse.h`
 
 
 Next: [KB_tests_p5.md](KB_tests_p5.md)

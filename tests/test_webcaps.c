@@ -205,6 +205,22 @@ static void test_from_flags_headless(void **state) {
     assert_false(n.net);
 }
 
+/* JS timer ticks per page load (spec/webcaps.md "Ticks"): a trusted page runs its timers as long
+ * as it lives, like Firefox (a 240-tick cap froze every video and animation after ~4 s); any
+ * other JS page keeps the anti battery-drain cap. */
+static void test_tick_quota(void **state) {
+    (void)state;
+    wc_caps c = wc_safe();
+    assert_int_equal(wc_tick_quota(&c), 0);                 /* no JS: no ticks */
+    c.js = true;
+    assert_int_equal(wc_tick_quota(&c), WC_TICKS_UNTRUSTED);
+    c.net = true;
+    assert_int_equal(wc_tick_quota(&c), WC_TICKS_UNLIMITED);
+    c.js = false;                                           /* net without js cannot run timers */
+    assert_int_equal(wc_tick_quota(&c), 0);
+    assert_int_equal(wc_tick_quota(NULL), 0);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_safe_is_all_off),
@@ -218,6 +234,7 @@ int main(void) {
         cmocka_unit_test(test_internal_page_js_css_no_network),
         cmocka_unit_test(test_render_caps_projection),
         cmocka_unit_test(test_from_flags_headless),
+        cmocka_unit_test(test_tick_quota),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

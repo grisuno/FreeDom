@@ -20,6 +20,7 @@ flowchart LR
     n_src_identity_c__idn_set_user_agent(["idn_set_user_agent"])
     n_src_identity_c__idn_apply_query(["idn_apply_query"])
     n_src_identity_c__idn_clear_geo(["idn_clear_geo"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_identity_c__idn_user_agent(["idn_user_agent"])
     n_include_anti_fp_h__fp_user_agent["anti_fp.fp_user_agent"]
     n_src_identity_c__idn_accept_language(["idn_accept_language"])
@@ -36,9 +37,14 @@ flowchart LR
     n_src_identity_c__idn_apply_query --> n_src_identity_c__idn_set_geo
     n_src_identity_c__idn_apply_query --> n_src_identity_c__idn_set_languages
     n_src_identity_c__idn_apply_query --> n_src_identity_c__idn_set_user_agent
+    n_src_identity_c__idn_set_user_agent -.-> n_src_wamr_glue_c__memcpy
+    n_src_identity_c__idn_set_languages -.-> n_src_wamr_glue_c__memcpy
     n_src_identity_c__idn_user_agent -.-> n_include_anti_fp_h__fp_user_agent
     n_src_identity_c__idn_accept_language -.-> n_include_anti_fp_h__fp_accept_language_header
+    n_src_identity_c__idn_accept_language -.-> n_src_wamr_glue_c__memcpy
     n_src_identity_c__idn_primary_language -.-> n_include_anti_fp_h__fp_accept_language
+    n_src_identity_c__idn_primary_language -.-> n_src_wamr_glue_c__memcpy
+    n_src_identity_c__idn_parse -.-> n_src_wamr_glue_c__memcpy
     n_src_identity_c__idn_apply_query -.-> n_gui_browser_ui_c__strcmp
 ```
 
@@ -117,6 +123,8 @@ Validated setters: 0 on success, -1 (c untouched) when the value is not represen
 
 > **Inherited:** Documentation from [`idn_set_user_agent`](#idn_set_user_agent) (include/identity.h:55).
 
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
 *Called by:* [`idn_apply_query`](#idn_apply_query), [`idn_parse`](#idn_parse)
 
 ---
@@ -139,6 +147,8 @@ int idn_set_languages(idn_config *c, const char *list)
 | `list` | `char *` |  |  |
 
 **Returns:** `int`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`idn_apply_query`](#idn_apply_query), [`idn_parse`](#idn_parse)
 
@@ -237,7 +247,7 @@ size_t idn_accept_language(const idn_config *c, char *out, size_t cap)
 
 **Returns:** `size_t`
 
-*Calls:* [`fp_accept_language_header`](include.anti_fp.h.md#fp_accept_language_header)
+*Calls:* [`fp_accept_language_header`](include.anti_fp.h.md#fp_accept_language_header), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -261,7 +271,7 @@ size_t idn_primary_language(const idn_config *c, char *out, size_t cap)
 
 **Returns:** `size_t`
 
-*Calls:* [`fp_accept_language`](include.anti_fp.h.md#fp_accept_language)
+*Calls:* [`fp_accept_language`](include.anti_fp.h.md#fp_accept_language), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -316,7 +326,7 @@ Always leaves c valid.
 
 > **Inherited:** Documentation from [`idn_parse`](#idn_parse) (include/identity.h:71).
 
-*Calls:* [`idn_defaults`](#idn_defaults), [`idn_set_geo`](#idn_set_geo), [`idn_set_languages`](#idn_set_languages), [`idn_set_user_agent`](#idn_set_user_agent)
+*Calls:* [`idn_defaults`](#idn_defaults), [`idn_set_geo`](#idn_set_geo), [`idn_set_languages`](#idn_set_languages), [`idn_set_user_agent`](#idn_set_user_agent), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

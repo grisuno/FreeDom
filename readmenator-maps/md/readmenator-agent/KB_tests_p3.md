@@ -388,23 +388,24 @@ static void test_leading_b...`
   - `test_set_inner_html` (function, line 314) `static void test_set_inner_html(void **state)`
   - `test_construction_invalid_args` (function, line 330) `static void test_construction_invalid_args(void **state)`
   - `test_get_inner_html` (function, line 338) `static void test_get_inner_html(void **state)`
-  - `test_query_selector_type_class_id` (function, line 420) `static void test_query_selector_type_class_id(void **state)`
-  - `test_query_selector_all_counts` (function, line 434) `static void test_query_selector_all_counts(void **state)`
-  - `test_query_selector_combinators` (function, line 445) `static void test_query_selector_combinators(void **state)`
-  - `rule` (function, line 462) `* silently drops the whole rule (fail closed), so the title read black-on-teal
+  - `test_query_selector_scope` (function, line 422) `static void test_query_selector_scope(void **state)`
+  - `test_query_selector_type_class_id` (function, line 446) `static void test_query_selector_type_class_id(void **state)`
+  - `test_query_selector_all_counts` (function, line 460) `static void test_query_selector_all_counts(void **state)`
+  - `test_query_selector_combinators` (function, line 471) `static void test_query_selector_combinators(void **state)`
+  - `rule` (function, line 488) `* silently drops the whole rule (fail closed), so the title read black-on-teal
  * instead of the ...`
-  - `test_query_selector_nth_and_structural` (function, line 492) `static void test_query_selector_nth_and_structural(void **state)`
-  - `test_query_selector_scope_is_descendants_only` (function, line 505) `static void test_query_selector_scope_is_descendants_only(void **state)`
-  - `test_matches_and_closest` (function, line 517) `static void test_matches_and_closest(void **state)`
-  - `test_query_selector_fail_closed` (function, line 530) `static void test_query_selector_fail_closed(void **state)`
-  - `test_insert_before` (function, line 550) `static void test_insert_before(void **state)`
-  - `test_clone_node` (function, line 582) `static void test_clone_node(void **state)`
-  - `test_move_children` (function, line 605) `static void test_move_children(void **state)`
-  - `test_mutation_count` (function, line 648) `static void test_mutation_count(void **state)`
-  - `test_char_nodes` (function, line 680) `static void test_char_nodes(void **state)`
-  - `test_qs_subject_prefilter_is_exact` (function, line 729) `static void test_qs_subject_prefilter_is_exact(void **state)`
-  - `test_get_element_by_id_ignores_detached_nodes` (function, line 755) `static void test_get_element_by_id_ignores_detached_nodes(void **state)`
-  - `main` (function, line 788) `int main(void)`
+  - `test_query_selector_nth_and_structural` (function, line 518) `static void test_query_selector_nth_and_structural(void **state)`
+  - `test_query_selector_scope_is_descendants_only` (function, line 531) `static void test_query_selector_scope_is_descendants_only(void **state)`
+  - `test_matches_and_closest` (function, line 543) `static void test_matches_and_closest(void **state)`
+  - `test_query_selector_fail_closed` (function, line 556) `static void test_query_selector_fail_closed(void **state)`
+  - `test_insert_before` (function, line 576) `static void test_insert_before(void **state)`
+  - `test_clone_node` (function, line 608) `static void test_clone_node(void **state)`
+  - `test_move_children` (function, line 631) `static void test_move_children(void **state)`
+  - `test_mutation_count` (function, line 674) `static void test_mutation_count(void **state)`
+  - `test_char_nodes` (function, line 706) `static void test_char_nodes(void **state)`
+  - `test_qs_subject_prefilter_is_exact` (function, line 755) `static void test_qs_subject_prefilter_is_exact(void **state)`
+  - `test_get_element_by_id_ignores_detached_nodes` (function, line 781) `static void test_get_element_by_id_ignores_detached_nodes(void **state)`
+  - `main` (function, line 814) `int main(void)`
   - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
   - `DOC` (macro, line 58) `#define DOC(state)`
   - `IDX` (macro, line 59) `#define IDX(state)`

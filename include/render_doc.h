@@ -298,6 +298,9 @@ typedef struct rd_doc {
     pv_cont_def *conts;
     size_t       ncont;
     size_t      boxcap;
+    /* The view's canvas bitmaps (spec/js_canvas.md 4), copied: a freedom-canvas: block finds
+     * its pixels with rd_canvas_find. NULL when the view had none. */
+    pv_view    *canv;
 } rd_doc;
 
 typedef enum rd_status {
@@ -327,6 +330,8 @@ const rd_block *rd_at(const rd_doc *d, size_t i);
 
 /* Box tree accessors (Step D). rd_box_count is the number of box definitions (0 when
  * caps.css is off); rd_box_at returns boxes[i] (i == a block_id) or NULL. */
+/* The pixels of the canvas a freedom-canvas: block names, or NULL. */
+const pv_canvas  *rd_canvas_find(const rd_doc *d, const char *href);
 size_t            rd_box_count(const rd_doc *d);
 const pv_box_def *rd_box_at(const rd_doc *d, size_t i);
 

@@ -454,7 +454,7 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
 
 **Returns:** `int`
 
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_substr`](include.css_select.h.md#csel_substr)
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_substr`](include.css_select.h.md#csel_substr), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -600,7 +600,7 @@ int cb_clip_inset(const char *val, int px[4], int pm[4])
 
 **Returns:** `int`
 
-*Calls:* [`cb_next_ws_token`](include.css_box.h.md#cb_next_ws_token), [`cb_interp_lp`](#cb_interp_lp), [`strncmp`](src.css_color.c.md#strncmp)
+*Calls:* [`cb_next_ws_token`](include.css_box.h.md#cb_next_ws_token), [`cb_interp_lp`](#cb_interp_lp), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -707,7 +707,7 @@ Fail closed on zero, more than two, or any uninterpretable token.
 
 **Returns:** `int`
 
-*Calls:* [`cb_emit_len`](include.css_box.h.md#cb_emit_len), [`cb_next_ws_token`](include.css_box.h.md#cb_next_ws_token)
+*Calls:* [`cb_emit_len`](include.css_box.h.md#cb_emit_len), [`cb_next_ws_token`](include.css_box.h.md#cb_next_ws_token), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
