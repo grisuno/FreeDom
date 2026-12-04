@@ -1,6 +1,6 @@
 # src: tab
 
-src: tab groups 62 files (c, h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab groups 71 files (c, h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 ```mermaid
 graph LR
@@ -12,36 +12,41 @@ graph LR
     fuzz -- "calls into" --> src
     include -- "calls into" --> src
     src -- "calls into" --> include
+    src -- "calls into" --> tests
     tests -- "calls into" --> include
     tests -- "calls into" --> src
 ```
 
 ## fuzz (2.1)
 
-fuzz groups 7 files (c) around check_decode, check_location, LLVMFuzzerTestOneInput, ensure_built, LLVMFuzzerTestOneInput. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+fuzz groups 10 files (c) around check_decode, check_location, LLVMFuzzerTestOneInput, fz_out, fz_emit. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 ## include (2.2)
 
-include groups 17 files (h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
+include groups 19 files (h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
 
 ## src (2.3)
 
-src groups 26 files (c, h) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_JS_CUSTOM_ELEMENTS_H, jdce_install. — the indicated part of a document and where it sits (spec/anchor.md).
+src groups 28 files (c, h) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_JS_CUSTOM_ELEMENTS_H, jdce_install. — the indicated part of a document and where it sits (spec/anchor.md).
 
 ## tests (2.4)
 
-tests groups 12 files (c) around fixture, load, unload, tag, attr. — CMocka suite for the anchor module (spec/anchor.md).
+tests groups 14 files (c) around fixture, load, unload, tag, attr. — CMocka suite for the anchor module (spec/anchor.md).
 
 **Files**:
 
 - fuzz/fuzz_anchor.c
+- fuzz/fuzz_css_import.c
 - fuzz/fuzz_dom.c
 - fuzz/fuzz_freebug.c
+- fuzz/fuzz_html_parse.c
 - fuzz/fuzz_js_dom.c
 - fuzz/fuzz_js_geom.c
 - fuzz/fuzz_js_sandbox.c
+- fuzz/fuzz_wasm.c
 - fuzz/fuzz_web_storage.c
 - include/anchor.h
+- include/css_import.h
 - include/dom.h
 - include/freebug.h
 - include/html_parse.h
@@ -57,8 +62,10 @@ tests groups 12 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/js_trusted.h
 - include/js_wasm.h
 - include/url.h
+- include/wamr_glue.h
 - include/web_storage.h
 - src/anchor.c
+- src/css_import.c
 - src/freebug.c
 - src/html_parse.c
 - src/js_custom_elements.c
@@ -83,8 +90,10 @@ tests groups 12 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/js_wasm.c
 - src/tab.c
 - src/url.c
+- src/wamr_glue.c
 - src/web_storage.c
 - tests/test_anchor.c
+- tests/test_css_import.c
 - tests/test_dom.c
 - tests/test_freebug.c
 - tests/test_html_parse.c
@@ -94,5 +103,6 @@ tests groups 12 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - tests/test_js_intl.c
 - tests/test_js_native.c
 - tests/test_js_sandbox.c
+- tests/test_tab.c
 - tests/test_url.c
 - tests/test_web_storage.c

@@ -1,5 +1,5 @@
-# Subsystem: tests (page 1 of 10)
-Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p3.md](KB_tests_p3.md), [KB_tests_p4.md](KB_tests_p4.md), [KB_tests_p5.md](KB_tests_p5.md), [KB_tests_p6.md](KB_tests_p6.md), [KB_tests_p7.md](KB_tests_p7.md), [KB_tests_p8.md](KB_tests_p8.md), [KB_tests_p9.md](KB_tests_p9.md), [KB_tests_p10.md](KB_tests_p10.md)
+# Subsystem: tests (page 1 of 11)
+Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p3.md](KB_tests_p3.md), [KB_tests_p4.md](KB_tests_p4.md), [KB_tests_p5.md](KB_tests_p5.md), [KB_tests_p6.md](KB_tests_p6.md), [KB_tests_p7.md](KB_tests_p7.md), [KB_tests_p8.md](KB_tests_p8.md), [KB_tests_p9.md](KB_tests_p9.md), [KB_tests_p10.md](KB_tests_p10.md), [KB_tests_p11.md](KB_tests_p11.md)
 
 ## tests/itest_secure_fetch.c
 - Layer: testing
@@ -265,7 +265,9 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `test_defer_nested_higher_z_keeps_own_turn` (function, line 1305) `static void test_defer_nested_higher_z_keeps_own_turn(void **state)`
   - `test_defer_uses_tree_order_not_index` (function, line 1327) `static void test_defer_uses_tree_order_not_index(void **state)`
   - `test_defer_fails_open` (function, line 1343) `static void test_defer_fails_open(void **state)`
-  - `main` (function, line 1357) `int main(void)`
+  - `naive_order` (function, line 1358) `static void naive_order(const pv_box_def *b, size_t n, size_t i, char *seen, size_t *rank, size_t...`
+  - `test_tree_order_matches_recursive_walk` (function, line 1365) `static void test_tree_order_matches_recursive_walk(void **state)`
+  - `main` (function, line 1390) `int main(void)`
   - `card` (function, line 769) `* containing block climbs the unplaced card(1) → placed ancestor(0, x=100). */ assert_true(dbl_eq(out[2].x, 100));`
   - `UNSET4` (macro, line 630) `#define UNSET4`
 - Depends on: `include/box_tree.h`, `include/css.h`, `include/page_view.h`
@@ -385,29 +387,30 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
 - Layer: testing
 - Language: c
 - Symbols:
-  - `test_sc_opacity` (function, line 26) `static void test_sc_opacity(void **state)`
-  - `test_sc_mix_blend` (function, line 35) `static void test_sc_mix_blend(void **state)`
-  - `test_sc_isolation` (function, line 43) `static void test_sc_isolation(void **state)`
-  - `test_sc_transform` (function, line 51) `static void test_sc_transform(void **state)`
-  - `test_sc_positioned_z` (function, line 58) `static void test_sc_positioned_z(void **state)`
-  - `test_sc_fixed_sticky_always` (function, line 70) `static void test_sc_fixed_sticky_always(void **state)`
-  - `test_sc_static_none` (function, line 77) `static void test_sc_static_none(void **state)`
-  - `test_layer_negative_z` (function, line 86) `static void test_layer_negative_z(void **state)`
-  - `test_layer_positive_z` (function, line 93) `static void test_layer_positive_z(void **state)`
-  - `test_layer_zero_z_context` (function, line 100) `static void test_layer_zero_z_context(void **state)`
-  - `test_layer_zero_z_positioned_auto` (function, line 109) `static void test_layer_zero_z_positioned_auto(void **state)`
-  - `test_layer_float` (function, line 116) `static void test_layer_float(void **state)`
-  - `test_layer_inline_and_block` (function, line 123) `static void test_layer_inline_and_block(void **state)`
-  - `mk` (function, line 133) `static cx_item mk(cx_layer layer, int z, int z_auto, size_t doc, size_t ref)`
-  - `test_compare_layer_then_z_then_doc` (function, line 139) `static void test_compare_layer_then_z_then_doc(void **state)`
-  - `test_sort_full_paint_order` (function, line 160) `static void test_sort_full_paint_order(void **state)`
-  - `test_sort_z_within_layer` (function, line 177) `static void test_sort_z_within_layer(void **state)`
-  - `test_sort_stability` (function, line 193) `static void test_sort_stability(void **state)`
-  - `test_sort_noop_guards` (function, line 207) `static void test_sort_noop_guards(void **state)`
-  - `test_sort_matches_zindex_only_ordering` (function, line 218) `static void test_sort_matches_zindex_only_ordering(void **state)`
-  - `test_ink_reach` (function, line 232) `static void test_ink_reach(void **state)`
-  - `test_span_visible` (function, line 251) `static void test_span_visible(void **state)`
-  - `main` (function, line 265) `int main(void)`
+  - `test_sc_opacity` (function, line 27) `static void test_sc_opacity(void **state)`
+  - `test_sc_mix_blend` (function, line 36) `static void test_sc_mix_blend(void **state)`
+  - `test_sc_isolation` (function, line 44) `static void test_sc_isolation(void **state)`
+  - `test_sc_transform` (function, line 52) `static void test_sc_transform(void **state)`
+  - `test_sc_positioned_z` (function, line 59) `static void test_sc_positioned_z(void **state)`
+  - `test_sc_fixed_sticky_always` (function, line 71) `static void test_sc_fixed_sticky_always(void **state)`
+  - `test_sc_static_none` (function, line 78) `static void test_sc_static_none(void **state)`
+  - `test_layer_negative_z` (function, line 87) `static void test_layer_negative_z(void **state)`
+  - `test_layer_positive_z` (function, line 94) `static void test_layer_positive_z(void **state)`
+  - `test_layer_zero_z_context` (function, line 101) `static void test_layer_zero_z_context(void **state)`
+  - `test_layer_zero_z_positioned_auto` (function, line 110) `static void test_layer_zero_z_positioned_auto(void **state)`
+  - `test_layer_float` (function, line 117) `static void test_layer_float(void **state)`
+  - `test_layer_inline_and_block` (function, line 124) `static void test_layer_inline_and_block(void **state)`
+  - `mk` (function, line 134) `static cx_item mk(cx_layer layer, int z, int z_auto, size_t doc, size_t ref)`
+  - `test_compare_layer_then_z_then_doc` (function, line 140) `static void test_compare_layer_then_z_then_doc(void **state)`
+  - `test_sort_full_paint_order` (function, line 161) `static void test_sort_full_paint_order(void **state)`
+  - `test_sort_z_within_layer` (function, line 178) `static void test_sort_z_within_layer(void **state)`
+  - `test_sort_stability` (function, line 194) `static void test_sort_stability(void **state)`
+  - `test_sort_noop_guards` (function, line 208) `static void test_sort_noop_guards(void **state)`
+  - `test_sort_matches_zindex_only_ordering` (function, line 219) `static void test_sort_matches_zindex_only_ordering(void **state)`
+  - `test_ink_reach` (function, line 233) `static void test_ink_reach(void **state)`
+  - `test_span_visible` (function, line 252) `static void test_span_visible(void **state)`
+  - `test_sort_large_matches_insertion` (function, line 267) `static void test_sort_large_matches_insertion(void **state)`
+  - `main` (function, line 297) `int main(void)`
 - Depends on: `include/compositor.h`, `include/css.h`
 
 

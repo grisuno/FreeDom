@@ -90,6 +90,18 @@
   - `main` (function, line 43) `def main()`
 - Depends on: `tools/guitime.py`
 
+## tools/guistall.py
+- Doc: guistall -- how long the REAL Freedom window stops answering while the user interacts....
+- Layer: utility
+- Language: py
+- Symbols:
+  - `phases_of` (function, line 37) `def phases_of(lines)`
+  - `drive` (function, line 49) `def drive(xenv)`
+  - `one_page` (function, line 66) `def one_page(a, url, env, tmp)`
+  - `main` (function, line 95) `def main()`
+  - `xdo` (function, line 50) `def xdo()`
+- Depends on: `tools/guitime.py`
+
 ## tools/guitime.py
 - Doc: guitime -- how long the REAL Freedom window takes from "navigate" to "painted and idle".
 - Layer: utility
@@ -98,7 +110,7 @@
   - `start_display` (function, line 34) `def start_display(workdir)`
   - `one_run` (function, line 67) `def one_run(binary, page, env, hosts_dir, tmp)`
   - `main` (function, line 96) `def main()`
-- Imported by: `tools/guiscroll.py`, `tools/guishot.py`
+- Imported by: `tools/guiscroll.py`, `tools/guishot.py`, `tools/guistall.py`
 
 ## tools/mutate.py
 - Doc: mutate -- compile-time mutation testing for the CMocka suites.

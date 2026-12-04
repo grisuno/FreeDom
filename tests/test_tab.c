@@ -28,6 +28,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <cmocka.h>
 
 #include "css.h"
@@ -836,6 +837,129 @@ static int view_has_text(const pv_view *v, const char *want) {
 #define LAZY_PAGE(body_script) \
     "<html><head><title>T</title></head><body><p id=\"t\">waiting</p>" \
     "<script>" body_script "</script></body></html>"
+
+/* An event that mutated nothing carries no view either (spec/tab.md, tanda 117). */
+static void test_lazy_event_without_mutation_sends_no_view(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_lazy_ticks(t, 1);
+    static const char H[] = "<p id=a>x</p><script>document.getElementById('a').addEventListener("
+        "'click',function(){ this.textContent='clicked'; });</script>";
+    assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+    dom_node_id a = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(p.view); ++i)
+        if (pv_at(p.view, i)->node_id != DOM_NODE_NONE) a = pv_at(p.view, i)->node_id;
+    assert_true(a != DOM_NODE_NONE);
+    tab_page_free(&p);
+    assert_int_equal(tab_dispatch_mouse(t, a, "mouseover", 1, 1, 0, &p), TAB_OK);
+    assert_int_equal(p.unchanged, 1);
+    assert_null(p.view);
+    tab_page_free(&p);
+    assert_int_equal(tab_dispatch_event(t, a, "keydown", "a", 65, NULL, &p), TAB_OK);
+    assert_int_equal(p.unchanged, 1);
+    tab_page_free(&p);
+    assert_int_equal(tab_click(t, a, &p), TAB_OK);
+    assert_int_equal(p.unchanged, 0);
+    assert_non_null(strstr(p.text, "clicked"));
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+/* A form's submit listener runs and can cancel it (the form was looked up by an upper-case tag). */
+static void test_submit_event_reaches_the_form(void **state) {
+    (void)state;
+    static const char H[] = "<form action='/x'><p><input name=q></p></form><p id=o>no</p><script>"
+        "document.forms[0].addEventListener('submit',function(e){ e.preventDefault();"
+        " document.getElementById('o').textContent='submitted'; });</script>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+    dom_node_id q = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(p.view); ++i)
+        if (pv_at(p.view, i)->kind == PV_INPUT) q = pv_at(p.view, i)->node_id;
+    assert_true(q != DOM_NODE_NONE);
+    tab_page_free(&p);
+    int prevented = 0;
+    assert_int_equal(tab_submit(t, q, &prevented), TAB_OK);
+    assert_int_equal(prevented, 1);
+    assert_int_equal(tab_tick(t, 0, &p), TAB_OK);
+    assert_non_null(strstr(p.text, "submitted"));
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+/* A listener that never returns is interrupted like any over-budget script; the worker lives. */
+static void test_endless_listener_is_interrupted(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    static const char H[] = "<p id=a>x</p><script>document.getElementById('a').addEventListener("
+        "'mouseover',function(){ for(;;){} });</script>";
+    assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
+    dom_node_id a = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(p.view); ++i)
+        if (pv_at(p.view, i)->node_id != DOM_NODE_NONE) a = pv_at(p.view, i)->node_id;
+    tab_page_free(&p);
+    alarm(30);                         /* the bug is a hang: fail, do not wait forever */
+    assert_int_equal(tab_dispatch_mouse(t, a, "mouseover", 1, 1, 0, &p), TAB_OK);
+    alarm(0);
+    tab_page_free(&p);
+    assert_true(tab_alive(t));
+    tab_close(t);
+}
+
+/* A worker that is computing when its parent is SIGKILLed dies with it (it never reads the EOF).
+ * The forking THREAD ending first must not kill it: frames and loads open workers from threads. */
+static void *open_in_thread(void *out) { (void)tab_open((tab **)out); return NULL; }
+
+static void test_busy_worker_dies_with_its_parent(void **state) {
+    (void)state;
+    int pp[2];
+    assert_int_equal(pipe(pp), 0);
+    pid_t mid = fork();
+    assert_true(mid >= 0);
+    if (mid == 0) {
+        tab *t = NULL;
+        tab_page p;
+        pthread_t th;
+        static const char H[] = "<p>x</p><script>document.addEventListener('mouseover',"
+            "function(){ var e=Date.now; for(;;){} });</script>";
+        if (pthread_create(&th, NULL, open_in_thread, &t) != 0 || pthread_join(th, NULL) != 0
+            || t == NULL || tab_load_ex(t, H, sizeof H - 1, 1, &p) != TAB_OK) _exit(1);
+        tab_set_net_allowed(t, 1);
+        pid_t w = tab_child_pid(t);
+        if (write(pp[1], &w, sizeof w) != (ssize_t)sizeof w) _exit(1);
+        static const char SPIN[] = "for(;;){}";
+        for (;;) {                                 /* each round is budgeted; keep it busy */
+            tab_eval_result r;
+            (void)tab_eval(t, SPIN, sizeof SPIN - 1, &r);
+            tab_eval_result_free(&r);
+        }
+    }
+    close(pp[1]);
+    pid_t w = 0;
+    assert_int_equal(read(pp[0], &w, sizeof w), (ssize_t)sizeof w);
+    close(pp[0]);
+    usleep(200 * 1000);
+    assert_int_equal(kill(w, 0), 0);               /* outlived the thread that opened it */
+    assert_int_equal(kill(mid, SIGKILL), 0);
+    int st;
+    (void)waitpid(mid, &st, 0);
+    int gone = 0;
+    for (int i = 0; i < 50 && !gone; ++i) {        /* well under one JS budget */
+        char path[64], stat[256] = "";
+        snprintf(path, sizeof path, "/proc/%d/stat", (int)w);
+        FILE *f = fopen(path, "r");
+        if (f == NULL || fgets(stat, sizeof stat, f) == NULL || strstr(stat, ") Z") != NULL) gone = 1;
+        if (f != NULL) fclose(f);
+        if (!gone) usleep(10 * 1000);
+    }
+    assert_true(gone);
+}
 
 /* Default (lazy off): a tick that changed nothing still carries the whole view. */
 static void test_tick_default_always_carries_view(void **state) {
@@ -5542,6 +5666,10 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_focus_ipc_round_trip),
         cmocka_unit_test(test_tick_fires_delayed_timer),
         cmocka_unit_test(test_tick_default_always_carries_view),
+        cmocka_unit_test(test_lazy_event_without_mutation_sends_no_view),
+        cmocka_unit_test(test_submit_event_reaches_the_form),
+        cmocka_unit_test(test_endless_listener_is_interrupted),
+        cmocka_unit_test(test_busy_worker_dies_with_its_parent),
         cmocka_unit_test(test_lazy_tick_without_mutation_sends_no_view),
         cmocka_unit_test(test_lazy_tick_with_mutation_sends_view),
         cmocka_unit_test(test_lazy_tick_after_viewless_mutation_sends_view),
@@ -5691,5 +5819,6 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_prewarm_dead_spare_falls_back),
         cmocka_unit_test(test_shutdown_spare_is_safe_without_one),
     };
+    if (getenv("FREEDOM_TEST_FILTER") != NULL) cmocka_set_test_filter(getenv("FREEDOM_TEST_FILTER"));
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

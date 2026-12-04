@@ -1,6 +1,7 @@
 #ifndef FREEDOM_TAB_H
 #define FREEDOM_TAB_H
 
+#include "input_queue.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/types.h>
@@ -310,6 +311,12 @@ tab_status tab_tick_async(tab *t, int elapsed_ms);   /* TAB_ERR_BUSY if a job is
 tab_status tab_geometry_async(tab *t, const jg_table *g);
 int  tab_async_busy(const tab *t);               /* running, or finished and not yet claimed */
 int  tab_async_done(const tab *t);               /* a job is in flight and has finished (claim won't block) */
+/* Delivers one input event as a background job (spec/input_queue.md), like tab_tick_async. Takes
+ * in->value on success or failure past the argument checks; TAB_ERR_BUSY leaves it. Its result has
+ * *was_tick == TAB_JOB_INPUT: a page, or for IQ_SUBMIT only default_prevented. */
+#define TAB_JOB_INPUT 2
+tab_status tab_input_async(tab *t, iq_item *in);
+
 /* Joins the job and moves its result out. TAB_ERR_NULL_ARG when there is none to claim (it
  * was discarded by another call). *job_status is the operation's own status; `out` holds the
  * refreshed page only for a tick that returned TAB_OK. *was_tick tells the two kinds apart. */
@@ -518,6 +525,20 @@ int tab_alive(const tab *t);
 
 /* The worker's process id (for monitoring), or -1. */
 pid_t tab_child_pid(const tab *t);
+
+/* While a load waits for the worker, cancelled(ctx) is polled (~10 Hz, on the loading thread):
+ * nonzero kills the worker and the load fails. NULL disarms. */
+void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);
+
+/* The page as its HTML and CSS make it, sent once before the first script runs when the scripts may
+ * take long (spec/page_load.md). Called on the loading thread; takes title (may be NULL) and view. */
+typedef void (*tab_preview_fn)(void *ctx, char *title, pv_view *view);
+void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);
+
+/* tab_close without waiting: the worker is killed now, and whatever a background job still holds
+ * is joined and freed on another thread. t is gone for the caller. */
+void tab_dispose(tab *t);
+
 
 /* Terminates the worker and frees the handle. Safe on NULL. */
 void tab_close(tab *t);

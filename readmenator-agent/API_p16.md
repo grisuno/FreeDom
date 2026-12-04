@@ -1,6 +1,43 @@
 # API (page 16 of 16)
 Previous: [API_p15.md](API_p15.md)
 
+## src/webfont.c
+Depends on: `include/data_url.h`, `include/webfont.h`
+- `candidates` (function) `src/webfont.c:7` `* understanding just far enough to find candidates (family + first url() per * src entry + weight/style descriptors);`
+- `is_ws` (function) `src/webfont.c:19` `static int is_ws(char c)`
+- `lower_ch` (function) `src/webfont.c:23` `static int lower_ch(char c)`
+- `ci_eq_span` (function) `src/webfont.c:28` `static int ci_eq_span(const char *s, size_t n, const char *kw)` -- #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c) { return c == ' ' || c == '\t'...
+- `wf_list_free` (function) `src/webfont.c:49` `void wf_list_free(wf_list *l)`
+- `wf_ref_move` (function) `src/webfont.c:64` `void wf_ref_move(wf_ref *dst, wf_ref *src)`
+- `wf_supported_format` (function) `src/webfont.c:74` `int wf_supported_format(const char *fmt)`
+- `emit_slot` (function) `src/webfont.c:86` `static wf_ref *emit_slot(wf_list *out)` -- The base token: `woff2-variations` and `woff2 supports variations` (which the * scanner may have truncated) name the...
+- `emit_family_format` (function) `src/webfont.c:101` `static void emit_family_format(wf_ref *r, const char *family, const char *format)`
+- `span_is_data` (function) `src/webfont.c:117` `static int span_is_data(const char *span, size_t slen)` -- if (fl >= WF_FAMILY_MAX) fl = WF_FAMILY_MAX - 1; memcpy(r->family, family, fl); r->family[fl] = '\0'; if (format !=...
+- `emit` (function) `src/webfont.c:129` `static void emit(wf_list *out, const char *family,
+                 const char *url, size_t ulen,...` -- /* True when span[0,slen) is a data: URL (case-insensitive scheme). static int span_is_data(const char *span, size_t...
+- `emit_data` (function) `src/webfont.c:145` `static void emit_data(wf_list *out, const char *family,
+                      const char *span, s...` -- Appends one data: ref, decoding the bytes NOW (a data: URL never fits url[]; * the bytes ride the ref instead).
+- `scan_face_block` (function) `src/webfont.c:182` `static void scan_face_block(const char *s, size_t bstart, size_t bend,
+                          ...` -- Parses one @font-face {...} body (bstart..bend, braces excluded) into the block's family/weight/style, then emits...
+- `lower_ch` (function) `src/webfont.c:313` `&& lower_ch(s[k]) == 's' && k + 3 < bend
+                && lower_ch(s[k + 1]) == 'r' && lower_ch...`
+- `wf_scan` (function) `src/webfont.c:429` `int wf_scan(const char *css, size_t len, wf_list *out)`
+
+## src/webfont_load.c
+Depends on: `include/data_url.h`, `include/text_shape.h`, `include/url.h`, `include/webfont.h`, `include/webfont_load.h`
+- `here` (function) `src/webfont_load.c:22` `* filtered here (a "" hint may still name one);`
+- `ctype_ok` (function) `src/webfont_load.c:24` `static int ctype_ok(const char *ct)` -- Content types worth downloading as fonts.
+- `key_find` (function) `src/webfont_load.c:67` `static int key_find(wf_key *keys, size_t nkeys, unsigned h, int b, int i)`
+- `ref` (function) `src/webfont_load.c:168` `* their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);`
+- `scan_inline` (function) `src/webfont_load.c:179` `static void scan_inline(const char *html, size_t len, const char *page_url,
+                     ...` -- Finds inline <style>...</style> bodies in html (case-insensitive tags) and processes each sheet's refs against the...
+- `document_pass` (function) `src/webfont_load.c:230` `static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                   ...`
+- `wf_load_document` (function) `src/webfont_load.c:265` `int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                     co...`
+- `wf_prefetch_document` (function) `src/webfont_load.c:271` `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                   ...`
+
 ## src/wl_display.c
 Depends on: `include/wl_display.h`
 - `wd_index` (function) `src/wl_display.c:13` `static int wd_index(const char *name, unsigned long *idx)`
@@ -98,8 +135,16 @@ Depends on: `tools/guitime.py`
 - `xdo` (function) `tools/guishot.py:38` `def xdo(env)`
 - `main` (function) `tools/guishot.py:43` `def main()`
 
+## tools/guistall.py
+Depends on: `tools/guitime.py`
+- `phases_of` (function) `tools/guistall.py:37` `def phases_of(lines)`
+- `drive` (function) `tools/guistall.py:49` `def drive(xenv)`
+- `xdo` (function) `tools/guistall.py:50` `def xdo()`
+- `one_page` (function) `tools/guistall.py:66` `def one_page(a, url, env, tmp)`
+- `main` (function) `tools/guistall.py:95` `def main()`
+
 ## tools/guitime.py
-Imported by: `tools/guiscroll.py`, `tools/guishot.py`
+Imported by: `tools/guiscroll.py`, `tools/guishot.py`, `tools/guistall.py`
 - `start_display` (function) `tools/guitime.py:34` `def start_display(workdir)` -- Starts Xvfb and a nested weston; returns (env, processes) or None when unavailable.
 - `one_run` (function) `tools/guitime.py:67` `def one_run(binary, page, env, hosts_dir, tmp)`
 - `main` (function) `tools/guitime.py:96` `def main()`

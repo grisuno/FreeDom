@@ -49,6 +49,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_image_decode.c` -> `include/svg_raster.h`
 - `fuzz/fuzz_img_memo.c` -> `include/img_memo.h`
 - `fuzz/fuzz_import_map.c` -> `include/import_map.h`
+- `fuzz/fuzz_input_queue.c` -> `include/input_queue.h`
 - `fuzz/fuzz_js_dom.c` -> `include/dom.h`
 - `fuzz/fuzz_js_dom.c` -> `include/html_parse.h`
 - `fuzz/fuzz_js_dom.c` -> `include/js_dom.h`
@@ -134,6 +135,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/browser_ui.c` -> `include/hostedit.h`
 - `gui/browser_ui.c` -> `include/identity.h`
 - `gui/browser_ui.c` -> `include/image_decode.h`
+- `gui/browser_ui.c` -> `include/image_loader.h`
 - `gui/browser_ui.c` -> `include/img_memo.h`
 - `gui/browser_ui.c` -> `include/interp.h`
 - `gui/browser_ui.c` -> `include/js_policy.h`
@@ -145,6 +147,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/browser_ui.c` -> `include/msg_port.h`
 - `gui/browser_ui.c` -> `include/nav_token.h`
 - `gui/browser_ui.c` -> `include/net_realm.h`
+- `gui/browser_ui.c` -> `include/page_load.h`
 - `gui/browser_ui.c` -> `include/pdf_export.h`
 - `gui/browser_ui.c` -> `include/popup_link.h`
 - `gui/browser_ui.c` -> `include/prefetch.h`
@@ -227,6 +230,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/frame_host.h` -> `include/tab.h`
 - `include/host_conf.h` -> `include/hostblock.h`
 - `include/http_cache.h` -> `include/local_store.h`
+- `include/image_loader.h` -> `include/tab.h`
 - `include/js_canvas.h` -> `include/js_dom.h`
 - `include/js_dom.h` -> `include/dom.h`
 - `include/js_dom.h` -> `include/freebug.h`
@@ -246,6 +250,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/js_trusted.h` -> `include/js_dom.h`
 - `include/js_trusted.h` -> `include/js_sandbox.h`
 - `include/js_wasm.h` -> `include/js_dom.h`
+- `include/page_load.h` -> `include/tab.h`
 - `include/page_view.h` -> `include/css.h`
 - `include/page_view.h` -> `include/dom.h`
 - `include/page_view.h` -> `include/html_parse.h`
@@ -261,6 +266,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/svg_paint.h` -> `include/svg_render.h`
 - `include/svg_raster.h` -> `include/image_decode.h`
 - `include/tab.h` -> `include/freebug.h`
+- `include/tab.h` -> `include/input_queue.h`
 - `include/tab.h` -> `include/js_geom.h`
 - `include/tab.h` -> `include/page_view.h`
 - `include/tab.h` -> `include/scroll_req.h`
@@ -433,8 +439,12 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/identity.c` -> `include/anti_fp.h`
 - `src/identity.c` -> `include/identity.h`
 - `src/image_decode.c` -> `include/image_decode.h`
+- `src/image_loader.c` -> `include/data_url.h`
+- `src/image_loader.c` -> `include/freedom_config.h`
+- `src/image_loader.c` -> `include/image_loader.h`
 - `src/img_memo.c` -> `include/img_memo.h`
 - `src/import_map.c` -> `include/import_map.h`
+- `src/input_queue.c` -> `include/input_queue.h`
 - `src/interp.c` -> `include/interp.h`
 - `src/js_canvas.c` -> `include/canvas2d.h`
 - `src/js_canvas.c` -> `include/data_url.h`
@@ -486,15 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/js_fetch.c` -> `include/dom.h`
 - `src/js_fetch.c` -> `include/freebug.h`
 - `src/js_fetch.c` -> `include/html_parse.h`
-- `src/js_fetch.c` -> `include/js_dom.h`
-- `src/js_fetch.c` -> `include/js_sandbox.h`
-- `src/js_fetch.c` -> `src/js_dom_internal.h`
-- `src/js_fetch.c` -> `src/js_native_internal.h`
-- `src/js_geom.c` -> `include/js_geom.h`
-- `src/js_intl.c` -> `include/js_intl.h`
-- `src/js_location.c` -> `include/js_dom.h`
-- `src/js_location.c` -> `include/url.h`
-- `src/js_location.c` -> `src/js_location_internal.h`
-- `src/js_location.c` -> `src/js_native_internal.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

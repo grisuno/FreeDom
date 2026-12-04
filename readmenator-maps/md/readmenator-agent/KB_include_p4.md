@@ -10,45 +10,50 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FC_MONO_DEFAULT_PX` (macro, line 26) `#define FC_MONO_DEFAULT_PX`
   - `FC_SMOOTH_SCROLL_MS` (macro, line 31) `#define FC_SMOOTH_SCROLL_MS`
   - `FC_SMOOTH_SCROLL_FRAME_MS` (macro, line 32) `#define FC_SMOOTH_SCROLL_FRAME_MS`
-  - `FC_SMOOTH_SCROLL_ANCHOR_MS` (macro, line 35) `#define FC_SMOOTH_SCROLL_ANCHOR_MS`
-  - `FC_ANCHOR_HOLD_MS` (macro, line 38) `#define FC_ANCHOR_HOLD_MS`
-  - `FC_JS_FRAGMENT_DEPTH` (macro, line 41) `#define FC_JS_FRAGMENT_DEPTH`
-  - `FC_HEADLESS_VIEW_H` (macro, line 45) `#define FC_HEADLESS_VIEW_H`
-  - `FC_TRUSTED_JS_BUDGET_MS` (macro, line 51) `#define FC_TRUSTED_JS_BUDGET_MS`
-  - `FC_TRUSTED_TASK_BUDGET_MS` (macro, line 57) `#define FC_TRUSTED_TASK_BUDGET_MS`
-  - `FC_PNG_MARGIN` (macro, line 61) `#define FC_PNG_MARGIN`
-  - `FC_PNG_MAX_H` (macro, line 66) `#define FC_PNG_MAX_H`
-  - `FC_FLEX_MEASURE_W` (macro, line 72) `#define FC_FLEX_MEASURE_W`
-  - `FC_FLEX_MIN_MEASURE_W` (macro, line 78) `#define FC_FLEX_MIN_MEASURE_W`
-  - `FC_FONT_CHAIN_MAX` (macro, line 83) `#define FC_FONT_CHAIN_MAX`
-  - `FC_MAX_BOXES` (macro, line 88) `#define FC_MAX_BOXES`
-  - `FC_FONT_FALLBACK_PX` (macro, line 93) `#define FC_FONT_FALLBACK_PX`
-  - `FC_UI_FONT_SIZE` (macro, line 97) `#define FC_UI_FONT_SIZE`
-  - `FC_MAX_AUTHOR_CSS_BYTES` (macro, line 105) `#define FC_MAX_AUTHOR_CSS_BYTES`
-  - `FC_SHC_MAX_TEXT_BYTES` (macro, line 111) `#define FC_SHC_MAX_TEXT_BYTES`
-  - `FC_SHC_MAX_QUERIES` (macro, line 117) `#define FC_SHC_MAX_QUERIES`
-  - `FC_MASK_CACHE_BYTES` (macro, line 122) `#define FC_MASK_CACHE_BYTES`
-  - `FC_MASK_CACHE_ENTRIES` (macro, line 123) `#define FC_MASK_CACHE_ENTRIES`
-  - `FC_LAZY_IMAGE_MARGIN_PX` (macro, line 126) `#define FC_LAZY_IMAGE_MARGIN_PX`
-  - `FC_TAB_OP_NET_BUDGET_MS` (macro, line 132) `#define FC_TAB_OP_NET_BUDGET_MS`
-  - `FC_NET_LOAD_SETTLE_MS` (macro, line 139) `#define FC_NET_LOAD_SETTLE_MS`
-  - `FC_NET_POLL_MS` (macro, line 140) `#define FC_NET_POLL_MS`
-  - `FC_NET_TICK_SETTLE_MS` (macro, line 143) `#define FC_NET_TICK_SETTLE_MS`
-  - `FC_TABLE_TRACK_MAX_PX` (macro, line 147) `#define FC_TABLE_TRACK_MAX_PX`
-  - `FC_WASM_MAX_MODULE_BYTES` (macro, line 150) `#define FC_WASM_MAX_MODULE_BYTES`
-  - `FC_WASM_MAX_PAGES` (macro, line 151) `#define FC_WASM_MAX_PAGES`
-  - `FC_WASM_STACK_BYTES` (macro, line 152) `#define FC_WASM_STACK_BYTES`
-  - `FC_WASM_INSN_PER_CALL` (macro, line 153) `#define FC_WASM_INSN_PER_CALL`
-  - `FC_WASM_MAX_IMPORTS` (macro, line 154) `#define FC_WASM_MAX_IMPORTS`
-  - `FC_WASM_HEAP_BYTES` (macro, line 155) `#define FC_WASM_HEAP_BYTES`
-  - `FC_CANVAS_MAX_PIXELS` (macro, line 158) `#define FC_CANVAS_MAX_PIXELS`
-  - `FC_CANVAS_TOTAL_BYTES` (macro, line 159) `#define FC_CANVAS_TOTAL_BYTES`
-  - `FC_CANVAS_MAX_LIVE` (macro, line 160) `#define FC_CANVAS_MAX_LIVE`
-  - `FC_CANVAS_VIEW_BYTES` (macro, line 161) `#define FC_CANVAS_VIEW_BYTES`
-  - `FC_FRAME_IMG_MEMO_ENTRIES` (macro, line 162) `#define FC_FRAME_IMG_MEMO_ENTRIES`
-  - `FC_FRAME_IMG_MEMO_BYTES` (macro, line 163) `#define FC_FRAME_IMG_MEMO_BYTES`
-  - `FC_JS_IMAGE_BYTES` (macro, line 164) `#define FC_JS_IMAGE_BYTES`
-- Imported by: `fuzz/fuzz_page_view.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/canvas2d.h`, `src/js_canvas.c`, `src/js_wasm.c`, `src/page_view.c`, `src/pv_canvas.c`, `src/sheet_cache.c`, `src/svg_paint.c`, `src/tab.c`, `tests/test_sheet_cache.c`, `tests/test_tab.c`
+  - `FC_GUI_STALL_LOG_MS` (macro, line 35) `#define FC_GUI_STALL_LOG_MS`
+  - `FC_IMG_THREADS` (macro, line 37) `#define FC_IMG_THREADS`
+  - `FC_KEY_RESPONSE_MS` (macro, line 40) `#define FC_KEY_RESPONSE_MS`
+  - `FC_PREVIEW_SCRIPT_BYTES` (macro, line 43) `#define FC_PREVIEW_SCRIPT_BYTES`
+  - `FC_PREVIEW_HOLD_MS` (macro, line 44) `#define FC_PREVIEW_HOLD_MS`
+  - `FC_SMOOTH_SCROLL_ANCHOR_MS` (macro, line 47) `#define FC_SMOOTH_SCROLL_ANCHOR_MS`
+  - `FC_ANCHOR_HOLD_MS` (macro, line 50) `#define FC_ANCHOR_HOLD_MS`
+  - `FC_JS_FRAGMENT_DEPTH` (macro, line 53) `#define FC_JS_FRAGMENT_DEPTH`
+  - `FC_HEADLESS_VIEW_H` (macro, line 57) `#define FC_HEADLESS_VIEW_H`
+  - `FC_TRUSTED_JS_BUDGET_MS` (macro, line 63) `#define FC_TRUSTED_JS_BUDGET_MS`
+  - `FC_TRUSTED_TASK_BUDGET_MS` (macro, line 69) `#define FC_TRUSTED_TASK_BUDGET_MS`
+  - `FC_PNG_MARGIN` (macro, line 73) `#define FC_PNG_MARGIN`
+  - `FC_PNG_MAX_H` (macro, line 78) `#define FC_PNG_MAX_H`
+  - `FC_FLEX_MEASURE_W` (macro, line 84) `#define FC_FLEX_MEASURE_W`
+  - `FC_FLEX_MIN_MEASURE_W` (macro, line 90) `#define FC_FLEX_MIN_MEASURE_W`
+  - `FC_FONT_CHAIN_MAX` (macro, line 95) `#define FC_FONT_CHAIN_MAX`
+  - `FC_MAX_BOXES` (macro, line 100) `#define FC_MAX_BOXES`
+  - `FC_FONT_FALLBACK_PX` (macro, line 105) `#define FC_FONT_FALLBACK_PX`
+  - `FC_UI_FONT_SIZE` (macro, line 109) `#define FC_UI_FONT_SIZE`
+  - `FC_MAX_AUTHOR_CSS_BYTES` (macro, line 117) `#define FC_MAX_AUTHOR_CSS_BYTES`
+  - `FC_SHC_MAX_TEXT_BYTES` (macro, line 123) `#define FC_SHC_MAX_TEXT_BYTES`
+  - `FC_SHC_MAX_QUERIES` (macro, line 129) `#define FC_SHC_MAX_QUERIES`
+  - `FC_MASK_CACHE_BYTES` (macro, line 134) `#define FC_MASK_CACHE_BYTES`
+  - `FC_MASK_CACHE_ENTRIES` (macro, line 135) `#define FC_MASK_CACHE_ENTRIES`
+  - `FC_LAZY_IMAGE_MARGIN_PX` (macro, line 138) `#define FC_LAZY_IMAGE_MARGIN_PX`
+  - `FC_TAB_OP_NET_BUDGET_MS` (macro, line 144) `#define FC_TAB_OP_NET_BUDGET_MS`
+  - `FC_NET_LOAD_SETTLE_MS` (macro, line 151) `#define FC_NET_LOAD_SETTLE_MS`
+  - `FC_NET_POLL_MS` (macro, line 152) `#define FC_NET_POLL_MS`
+  - `FC_NET_TICK_SETTLE_MS` (macro, line 155) `#define FC_NET_TICK_SETTLE_MS`
+  - `FC_TABLE_TRACK_MAX_PX` (macro, line 159) `#define FC_TABLE_TRACK_MAX_PX`
+  - `FC_WASM_MAX_MODULE_BYTES` (macro, line 162) `#define FC_WASM_MAX_MODULE_BYTES`
+  - `FC_WASM_MAX_PAGES` (macro, line 163) `#define FC_WASM_MAX_PAGES`
+  - `FC_WASM_STACK_BYTES` (macro, line 164) `#define FC_WASM_STACK_BYTES`
+  - `FC_WASM_INSN_PER_CALL` (macro, line 165) `#define FC_WASM_INSN_PER_CALL`
+  - `FC_WASM_MAX_IMPORTS` (macro, line 166) `#define FC_WASM_MAX_IMPORTS`
+  - `FC_WASM_HEAP_BYTES` (macro, line 167) `#define FC_WASM_HEAP_BYTES`
+  - `FC_CANVAS_MAX_PIXELS` (macro, line 170) `#define FC_CANVAS_MAX_PIXELS`
+  - `FC_CANVAS_TOTAL_BYTES` (macro, line 171) `#define FC_CANVAS_TOTAL_BYTES`
+  - `FC_CANVAS_MAX_LIVE` (macro, line 172) `#define FC_CANVAS_MAX_LIVE`
+  - `FC_CANVAS_VIEW_BYTES` (macro, line 173) `#define FC_CANVAS_VIEW_BYTES`
+  - `FC_FRAME_IMG_MEMO_ENTRIES` (macro, line 174) `#define FC_FRAME_IMG_MEMO_ENTRIES`
+  - `FC_FRAME_IMG_MEMO_BYTES` (macro, line 175) `#define FC_FRAME_IMG_MEMO_BYTES`
+  - `FC_JS_IMAGE_BYTES` (macro, line 176) `#define FC_JS_IMAGE_BYTES`
+- Imported by: `fuzz/fuzz_page_view.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/canvas2d.h`, `src/image_loader.c`, `src/js_canvas.c`, `src/js_wasm.c`, `src/page_view.c`, `src/pv_canvas.c`, `src/sheet_cache.c`, `src/svg_paint.c`, `src/tab.c`, `tests/test_sheet_cache.c`, `tests/test_tab.c`
 
 ## include/group_index.h
 - Doc: gi_build: Groups item i under keys[i] when 0 <= keys[i] < nkeys (other keys are left out).
@@ -235,6 +240,24 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `IMG_MAX_PIXELS` (macro, line 72) `#define IMG_MAX_PIXELS`
 - Imported by: `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `include/svg_raster.h`, `src/image_decode.c`, `src/js_canvas.c`, `src/tab.c`, `tests/test_freedom.c`, `tests/test_image_decode.c`
 
+## include/image_loader.h
+- Doc: il_result: #ifdef __cplusplus #error "Freedom is pure C (C11).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `il_result` (struct, line 22)
+  - `il_loader` (type_alias, line 18) `typedef struct il_loader il_loader;`
+  - `uid` (type_alias, line 22) `typedef struct il_result { uint64_t uid;`
+  - `il_new` (function, line 30) `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd);`
+  - `il_request` (function, line 33) `int il_request(il_loader *l, const char *href);`
+  - `il_uid` (function, line 34) `uint64_t il_uid(const il_loader *l);`
+  - `il_close` (function, line 37) `void il_close(il_loader *l);`
+  - `il_result_free` (function, line 38) `void il_result_free(il_result *r);`
+  - `FREEDOM_IMAGE_LOADER_H` (macro, line 6) `#define FREEDOM_IMAGE_LOADER_H`
+  - `IL_MAX_PENDING` (macro, line 17) `#define IL_MAX_PENDING`
+- Depends on: `include/tab.h`
+- Imported by: `gui/browser_ui.c`, `src/image_loader.c`, `tests/test_page_load.c`
+
 ## include/img_memo.h
 - Doc: imc_new: img_memo -- a bounded LRU of decoded images by URL, reused across repaints of one page...
 - Layer: utility
@@ -268,6 +291,27 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `IM_MAX_ENTRIES` (macro, line 18) `#define IM_MAX_ENTRIES`
   - `IM_MAX_SCOPES` (macro, line 19) `#define IM_MAX_SCOPES`
 - Imported by: `fuzz/fuzz_import_map.c`, `src/import_map.c`, `src/prefetch.c`, `src/tab.c`, `tests/test_import_map.c`
+
+## include/input_queue.h
+- Doc: iq_push: char    *href;          /* owned: the link under a click int      submit_node;   /* the...
+- Layer: infrastructure
+- Language: h
+- Symbols:
+  - `iq_item` (struct, line 19)
+  - `iq_queue` (struct, line 35)
+  - `iq_kind` (enum, line 17)
+  - `kind` (type_alias, line 18) `typedef struct iq_item { iq_kind kind;`
+  - `iq_item_init` (function, line 40) `void iq_item_init(iq_item *it, iq_kind kind, int node);`
+  - `iq_item_free` (function, line 41) `void iq_item_free(iq_item *it);`
+  - `iq_push` (function, line 44) `int iq_push(iq_queue *q, iq_item *it);`
+  - `iq_pop` (function, line 46) `int iq_pop(iq_queue *q, iq_item *out);`
+  - `iq_has_text` (function, line 48) `int iq_has_text(const iq_queue *q, int node);`
+  - `iq_take_key` (function, line 50) `unsigned iq_take_key(iq_queue *q);`
+  - `iq_clear` (function, line 51) `void iq_clear(iq_queue *q);`
+  - `FREEDOM_INPUT_QUEUE_H` (macro, line 6) `#define FREEDOM_INPUT_QUEUE_H`
+  - `IQ_MAX` (macro, line 14) `#define IQ_MAX`
+  - `IQ_MAX_BYTES` (macro, line 15) `#define IQ_MAX_BYTES`
+- Imported by: `fuzz/fuzz_input_queue.c`, `include/tab.h`, `src/input_queue.c`, `tests/test_input_queue.c`
 
 ## include/interp.h
 - Doc: ip_ease: Compute eased t for normalized t ∈ [0,1].
@@ -437,50 +481,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `jsp_mode_str` (function, line 64) `const char *jsp_mode_str(jsp_mode mode);`
   - `FREEDOM_JS_POLICY_H` (macro, line 2) `#define FREEDOM_JS_POLICY_H`
 - Imported by: `gui/browser_ui.c`, `include/webcaps.h`, `src/freedom.c`, `src/js_policy.c`, `tests/test_js_policy.c`
-
-## include/js_sandbox.h
-- Doc: js_limits: Per-evaluation resource limits.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `js_limits` (struct, line 39)
-  - `js_result` (struct, line 49)
-  - `js_status` (enum, line 24)
-  - `max_source_bytes` (type_alias, line 39) `typedef struct js_limits { size_t max_source_bytes;`
-  - `js_context` (type_alias, line 47) `typedef struct js_context js_context;`
-  - `status` (type_alias, line 48) `typedef struct js_result { js_status status;`
-  - `js_stack_limit_for` (function, line 75) `size_t js_stack_limit_for(size_t soft_stack);`
-  - `js_prime_stack_limit` (function, line 79) `void js_prime_stack_limit(void);`
-  - `js_context_free` (function, line 96) `void js_context_free(js_context *ctx);`
-  - `loaded` (function, line 124) `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
-  - `js_set_module_host` (function, line 129) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);`
-  - `js_loc_from_stack` (function, line 150) `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);`
-  - `js_set_time_budget` (function, line 158) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);`
-  - `out` (function, line 163) `* into out (NUL-terminated, truncated at cap);`
-  - `js_profile_enable` (function, line 166) `void js_profile_enable(js_context *ctx);`
-  - `js_profile_report` (function, line 167) `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
-  - `silently` (function, line 171) `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
-  - `js_throws_report` (function, line 176) `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
-  - `global` (function, line 181) `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
-  - `js_result_free` (function, line 187) `void js_result_free(js_result *res);`
-  - `js_pump_jobs` (function, line 195) `int js_pump_jobs(js_context *ctx, int max_jobs);`
-  - `handle` (function, line 198) `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
-  - `js_set_current_script` (function, line 207) `void js_set_current_script(js_context *ctx, const char *src, const char *type);`
-  - `FREEDOM_JS_SANDBOX_H` (macro, line 2) `#define FREEDOM_JS_SANDBOX_H`
-  - `JS_LOC_FILE_MAX` (macro, line 64) `#define JS_LOC_FILE_MAX`
-  - `JS_DEFAULT_MAX_SOURCE` (macro, line 66) `#define JS_DEFAULT_MAX_SOURCE`
-  - `JS_DEFAULT_MEM_LIMIT` (macro, line 67) `#define JS_DEFAULT_MEM_LIMIT`
-  - `JS_MIN_STACK_LIMIT` (macro, line 68) `#define JS_MIN_STACK_LIMIT`
-  - `JS_MAX_STACK_LIMIT` (macro, line 69) `#define JS_MAX_STACK_LIMIT`
-  - `JS_DEFAULT_STACK_LIMIT` (macro, line 70) `#define JS_DEFAULT_STACK_LIMIT`
-  - `JS_DEFAULT_TIME_BUDGET` (macro, line 71) `#define JS_DEFAULT_TIME_BUDGET`
-  - `JS_MODULE_MAX` (macro, line 115) `#define JS_MODULE_MAX`
-  - `JS_MODULE_BYTES_MAX` (macro, line 116) `#define JS_MODULE_BYTES_MAX`
-  - `JS_PROFILE_PERIOD_MS` (macro, line 165) `#define JS_PROFILE_PERIOD_MS`
-  - `JS_THROW_SLOTS` (macro, line 174) `#define JS_THROW_SLOTS`
-  - `JS_REALM_MAX` (macro, line 215) `#define JS_REALM_MAX`
-  - `JS_REJECT_MAX` (macro, line 218) `#define JS_REJECT_MAX`
-- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_dom.h`, `include/js_env.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_trusted.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_media.c`, `src/js_sandbox.c`, `src/tab.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_sandbox.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

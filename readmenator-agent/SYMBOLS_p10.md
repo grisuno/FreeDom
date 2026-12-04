@@ -3,6 +3,85 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `name_hash` | function | `src/css_vars.c:12` | `static size_t name_hash(const char *s, size_t n)` |
+| `resolve_rec` | function | `src/css_vars.c:214` | `static int resolve_rec(const char *val, size_t vlen, char *out, size_t outcap,                   ...` |
+| `scope_get` | function | `src/css_vars.c:179` | `static const char *scope_get(const cvr_scope *sc, const char *name, size_t nlen)` |
+| `wide_keyword` | function | `src/css_vars.c:168` | `static int wide_keyword(const char *v)` |
+| `without_important` | function | `src/css_vars.c:124` | `static size_t without_important(const char *val, size_t n)` |
+| `ascii_ws` | function | `src/data_url.c:124` | `static int ascii_ws(char c)` |
+| `b64_val` | function | `src/data_url.c:70` | `static int b64_val(unsigned char c)` |
+| `ci_starts_with` | function | `src/data_url.c:20` | `static int ci_starts_with(const char *s, const char *prefix)` |
+| `du_base64_decode` | function | `src/data_url.c:79` | `du_status du_base64_decode(const char *b64, size_t b64_len, uint8_t **out, size_t *out_len)` |
+| `du_base64_payload` | function | `src/data_url.c:32` | `du_status du_base64_payload(const char *url, const char **payload, size_t *payload_len)` |
+| `du_decode` | function | `src/data_url.c:140` | `du_status du_decode(const char *url, char *mime, size_t mime_cap, uint8_t **out, size_t *out_len)` |
+| `du_is_data_url` | function | `src/data_url.c:28` | `int du_is_data_url(const char *url)` |
+| `du_shape_ok` | function | `src/data_url.c:59` | `du_status du_shape_ok(const char *url)` |
+| `ends_ci` | function | `src/data_url.c:129` | `static int ends_ci(const char *s, size_t n, const char *suf)` |
+| `hexval` | function | `src/data_url.c:117` | `static int hexval(char c)` |
+| `lower` | function | `src/data_url.c:16` | `static int lower(char c)` |
+| `_POSIX_C_SOURCE` | macro | `src/disk_store.c:11` | `#define _POSIX_C_SOURCE` |
+| `ds_free` | function | `src/disk_store.c:136` | `void ds_free(uint8_t *buf, size_t len)` |
+| `ds_read` | function | `src/disk_store.c:103` | `ds_status ds_read(const char *path, const uint8_t key[LS_KEY_LEN],                   uint8_t **ou...` |
+| `ds_write` | function | `src/disk_store.c:66` | `ds_status ds_write(const char *path, const uint8_t key[LS_KEY_LEN], ls_aead aead,                ...` |
+| `fsync_dir` | function | `src/disk_store.c:32` | `static void fsync_dir(const char *path)` |
+| `map_ls` | function | `src/disk_store.c:50` | `static ds_status map_ls(ls_status s)` |
+| `DT_MAX_CP` | macro | `src/doc_title.c:9` | `#define DT_MAX_CP` |
+| `DT_REF_DIGITS` | macro | `src/doc_title.c:10` | `#define DT_REF_DIGITS` |
+| `DT_REPLACEMENT` | macro | `src/doc_title.c:8` | `#define DT_REPLACEMENT` |
+| `at_end_tag` | function | `src/doc_title.c:116` | `static int at_end_tag(const unsigned char *s, size_t i, size_t n, const char *name)` |
+| `char_ref` | function | `src/doc_title.c:83` | `static size_t char_ref(const unsigned char *s, size_t n, uint32_t *cp)` |
+| `dt_scan` | function | `src/doc_title.c:131` | `int dt_scan(const char *html, size_t len, char *out, size_t cap)` |
+| `dt_writer` | struct | `src/doc_title.c:12` | `` |
+| `find_end_tag` | function | `src/doc_title.c:125` | `static size_t find_end_tag(const unsigned char *s, size_t i, size_t n, const char *name)` |
+| `is_ascii_space` | function | `src/doc_title.c:19` | `static int is_ascii_space(unsigned c)` |
+| `is_bidi_control` | function | `src/doc_title.c:23` | `static int is_bidi_control(uint32_t cp)` |
+| `lower` | function | `src/doc_title.c:28` | `static unsigned lower(unsigned c)` |
+| `utf8_next` | function | `src/doc_title.c:62` | `static size_t utf8_next(const unsigned char *s, size_t n, uint32_t *cp)` |
+| `DOM_QS_MAX_SELECTORS` | macro | `src/dom.c:426` | `#define DOM_QS_MAX_SELECTORS` |
+| `IH_BLOCK_SIZE` | macro | `src/dom.c:878` | `#define IH_BLOCK_SIZE` |
+| `_POSIX_C_SOURCE` | macro | `src/dom.c:11` | `#define _POSIX_C_SOURCE` |
+| `char_kind` | function | `src/dom.c:1043` | `static int char_kind(const lxb_dom_node_t *n)` |
+| `copy_ids` | function | `src/dom.c:400` | `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)` |
+| `count` | function | `src/dom.c:490` | `* count (may exceed cap), and returns DOM_NODE_NONE. */ static dom_node_id qs_walk(const dom_inde...` |
+| `dom_append_child` | function | `src/dom.c:765` | `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
+| `dom_attribute_names` | function | `src/dom.c:639` | `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,                            con...` |
+| `dom_build` | function | `src/dom.c:292` | `dom_status dom_build(const hp_document *doc, dom_index **out)` |
+| `dom_child_node` | function | `src/dom.c:1066` | `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)` |
+| `dom_clone_node` | function | `src/dom.c:995` | `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)` |
+| `dom_closest` | function | `src/dom.c:549` | `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,                         const cha...` |
+| `dom_create_char_node` | function | `src/dom.c:1080` | `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,          ...` |
+| `dom_create_element` | function | `src/dom.c:745` | `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)` |
+| `dom_document_position` | function | `src/dom.c:565` | `size_t dom_document_position(const dom_index *idx, dom_node_id node)` |
+| `dom_document_title` | function | `src/dom.c:667` | `const char *dom_document_title(const dom_index *idx, size_t *len)` |
+| `dom_first_child` | function | `src/dom.c:590` | `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)` |
+| `dom_free` | function | `src/dom.c:333` | `void dom_free(dom_index *idx)` |
+| `dom_get_attribute` | function | `src/dom.c:617` | `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,                            ...` |
+| `dom_get_by_class` | function | `src/dom.c:416` | `size_t dom_get_by_class(const dom_index *idx, const char *cls,                         dom_node_i...` |
+| `dom_get_by_tag` | function | `src/dom.c:407` | `size_t dom_get_by_tag(const dom_index *idx, const char *tag,                       dom_node_id *o...` |
+| `dom_get_connected_by_id` | function | `src/dom.c:377` | `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)` |
+| `dom_get_element_by_id` | function | `src/dom.c:367` | `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)` |
+| `dom_get_inner_html` | function | `src/dom.c:947` | `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,                            ...` |
+| `dom_handle_of_native` | function | `src/dom.c:1094` | `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)` |
+| `dom_index` | struct | `src/dom.c:220` | `` |
+| `dom_insert_before` | function | `src/dom.c:977` | `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,              ...` |
+| `dom_is_connected` | function | `src/dom.c:373` | `int dom_is_connected(const dom_index *idx, dom_node_id node)` |
+| `dom_matches` | function | `src/dom.c:540` | `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)` |
+| `dom_move_children` | function | `src/dom.c:1009` | `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,                ...` |
+| `dom_mutation_count` | function | `src/dom.c:345` | `uint64_t dom_mutation_count(const dom_index *idx)` |
+| `dom_native_node` | function | `src/dom.c:1100` | `const void *dom_native_node(const dom_index *idx, dom_node_id node)` |
+| `dom_next_sibling` | function | `src/dom.c:598` | `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)` |
+| `dom_node_at` | function | `src/dom.c:575` | `dom_node_id dom_node_at(const dom_index *idx, size_t position)` |
+| `dom_node_count` | function | `src/dom.c:353` | `size_t dom_node_count(const dom_index *idx)` |
+| `dom_node_kind` | function | `src/dom.c:1062` | `int dom_node_kind(const dom_index *idx, dom_node_id node)` |
+| `dom_note_repaint` | function | `src/dom.c:349` | `void dom_note_repaint(dom_index *idx)` |
+| `dom_parent` | function | `src/dom.c:580` | `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)` |
+| `dom_precedes` | function | `src/dom.c:570` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)` |
+| `dom_query_selector` | function | `src/dom.c:520` | `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,                           ...` |
+| `dom_query_selector_all` | function | `src/dom.c:529` | `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,                            ...` |
+| `dom_remove_attribute` | function | `src/dom.c:819` | `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)` |
+| `dom_remove_child` | function | `src/dom.c:780` | `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
+| `dom_set_attribute` | function | `src/dom.c:789` | `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,                              const...` |
+| `dom_set_document_title` | function | `src/dom.c:715` | `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)` |
 | `dom_set_inner_html` | function | `src/dom.c:839` | `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,                               con...` |
 | `dom_set_text_content` | function | `src/dom.c:680` | `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,                                ...` |
 | `dom_sibling_node` | function | `src/dom.c:1073` | `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)` |
@@ -417,84 +496,5 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `idn_clear_geo` | function | `src/identity.c:104` | `void idn_clear_geo(idn_config *c)` |
 | `idn_defaults` | function | `src/identity.c:23` | `void idn_defaults(idn_config *c)` |
 | `idn_is_default` | function | `src/identity.c:29` | `int idn_is_default(const idn_config *c)` |
-| `idn_parse` | function | `src/identity.c:241` | `void idn_parse(idn_config *c, const char *text)` |
-| `idn_primary_language` | function | `src/identity.c:144` | `size_t idn_primary_language(const idn_config *c, char *out, size_t cap)` |
-| `idn_serialize` | function | `src/identity.c:207` | `size_t idn_serialize(const idn_config *c, char *out, size_t cap)` |
-| `idn_set_geo` | function | `src/identity.c:92` | `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m)` |
-| `idn_set_languages` | function | `src/identity.c:64` | `int idn_set_languages(idn_config *c, const char *list)` |
-| `idn_set_user_agent` | function | `src/identity.c:35` | `int idn_set_user_agent(idn_config *c, const char *ua)` |
-| `idn_user_agent` | function | `src/identity.c:110` | `const char *idn_user_agent(const idn_config *c)` |
-| `is_alnum` | function | `src/identity.c:21` | `static int is_alnum(char c)` |
-| `is_alpha` | function | `src/identity.c:20` | `static int is_alpha(char c)` |
-| `parse_geo` | function | `src/identity.c:228` | `static int parse_geo(const char *s, double *lat, double *lon, double *acc)` |
-| `parse_number` | function | `src/identity.c:275` | `static int parse_number(const char *s, double *out)` |
-| `pct_decode` | function | `src/identity.c:167` | `static long pct_decode(const char *s, size_t n, char *out, size_t cap, int plus)` |
-| `tag_valid` | function | `src/identity.c:51` | `static int tag_valid(const char *s, size_t n)` |
-| `GIF_LZW_MAX_CODES` | macro | `src/image_decode.c:253` | `#define GIF_LZW_MAX_CODES` |
-| `PNG_IHDR_MIN` | macro | `src/image_decode.c:34` | `#define PNG_IHDR_MIN` |
-| `exit` | function | `src/image_decode.c:6` | `* malformed stream fails closed instead of calling exit(). GIF uses an own pure-C * bounded LZW decoder (no giflib)....` |
-| `gb_next_code` | function | `src/image_decode.c:298` | `static int gb_next_code(gif_bits *b, unsigned width, unsigned *out)` |
-| `gif_bits` | struct | `src/image_decode.c:290` | `` |
-| `gif_deinterlace_row` | function | `src/image_decode.c:319` | `static uint32_t gif_deinterlace_row(uint32_t r, uint32_t fh)` |
-| `gif_put_pixel` | function | `src/image_decode.c:334` | `static void gif_put_pixel(uint32_t *canvas, uint32_t cw, uint32_t ch,                           u...` |
-| `gif_reader` | struct | `src/image_decode.c:255` | `` |
-| `gr_skip` | function | `src/image_decode.c:273` | `static int gr_skip(gif_reader *r, size_t n)` |
-| `gr_skip_subblocks` | function | `src/image_decode.c:280` | `static int gr_skip_subblocks(gif_reader *r)` |
-| `gr_u16le` | function | `src/image_decode.c:266` | `static int gr_u16le(gif_reader *r, uint16_t *out)` |
-| `gr_u8` | function | `src/image_decode.c:260` | `static int gr_u8(gif_reader *r, uint8_t *out)` |
-| `img_decode` | function | `src/image_decode.c:553` | `img_status img_decode(const uint8_t *bytes, size_t len, img_pixels *out)` |
-| `img_decode_gif` | function | `src/image_decode.c:354` | `img_status img_decode_gif(const uint8_t *bytes, size_t len, img_pixels *out)` |
-| `img_decode_jpeg` | function | `src/image_decode.c:166` | `img_status img_decode_jpeg(const uint8_t *bytes, size_t len, img_pixels *out)` |
-| `img_decode_png` | function | `src/image_decode.c:102` | `img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out)` |
-| `img_decode_webp` | function | `src/image_decode.c:520` | `img_status img_decode_webp(const uint8_t *bytes, size_t len, img_pixels *out)` |
-| `img_dimensions_ok` | function | `src/image_decode.c:68` | `int img_dimensions_ok(uint32_t w, uint32_t h)` |
-| `img_fit` | function | `src/image_decode.c:76` | `void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h,              double *out_w, do...` |
-| `img_format_name` | function | `src/image_decode.c:575` | `const char *img_format_name(img_format f)` |
-| `img_pixels_free` | function | `src/image_decode.c:566` | `void img_pixels_free(img_pixels *p)` |
-| `img_png_dimensions` | function | `src/image_decode.c:57` | `img_status img_png_dimensions(const uint8_t *bytes, size_t len,                               uin...` |
-| `jpeg_err_ctx` | struct | `src/image_decode.c:153` | `` |
-| `jpeg_error_longjmp` | function | `src/image_decode.c:158` | `static void jpeg_error_longjmp(j_common_ptr cinfo)` |
-| `jpeg_silence` | function | `src/image_decode.c:164` | `static void jpeg_silence(j_common_ptr cinfo)` |
-| `premultiply` | function | `src/image_decode.c:90` | `static void premultiply(uint8_t *data, size_t pixels)` |
-| `read_be32` | function | `src/image_decode.c:52` | `static uint32_t read_be32(const uint8_t *p)` |
-| `_POSIX_C_SOURCE` | macro | `src/img_memo.c:4` | `#define _POSIX_C_SOURCE` |
-| `drop` | function | `src/img_memo.c:38` | `static void drop(imc_cache *c, size_t i)` |
-| `evict_lru` | function | `src/img_memo.c:74` | `static void evict_lru(imc_cache *c)` |
-| `find` | function | `src/img_memo.c:58` | `static long find(const imc_cache *c, const char *key)` |
-| `imc_bytes` | function | `src/img_memo.c:103` | `size_t imc_bytes(const imc_cache *c)` |
-| `imc_cache` | struct | `src/img_memo.c:19` | `` |
-| `imc_clear` | function | `src/img_memo.c:46` | `void imc_clear(imc_cache *c)` |
-| `imc_count` | function | `src/img_memo.c:102` | `size_t imc_count(const imc_cache *c)` |
-| `imc_entry` | struct | `src/img_memo.c:11` | `` |
-| `imc_free` | function | `src/img_memo.c:51` | `void imc_free(imc_cache *c)` |
-| `imc_get` | function | `src/img_memo.c:64` | `void *imc_get(imc_cache *c, const char *key, int *w, int *h)` |
-| `imc_new` | function | `src/img_memo.c:26` | `imc_cache *imc_new(size_t max_entries, size_t max_bytes, imc_free_fn free_fn)` |
-| `imc_put` | function | `src/img_memo.c:81` | `int imc_put(imc_cache *c, const char *key, void *value, int w, int h, size_t bytes)` |
-| `IM_MAX_DEPTH` | macro | `src/import_map.c:16` | `#define IM_MAX_DEPTH` |
-| `IM_URL_MAX` | macro | `src/import_map.c:17` | `#define IM_URL_MAX` |
-| `add` | function | `src/import_map.c:185` | `static int add(im_map *m, int scope, const char *key, const char *addr, const char *doc_url,     ...` |
-| `clear` | function | `src/import_map.c:175` | `static void clear(im_map *m)` |
-| `dup_s` | function | `src/import_map.c:168` | `static char *dup_s(const char *s)` |
-| `eat` | function | `src/import_map.c:44` | `static int eat(jr *r, char c)` |
-| `hex4` | function | `src/import_map.c:50` | `static int hex4(const char *s, uint32_t *out)` |
-| `im_count` | function | `src/import_map.c:339` | `size_t im_count(const im_map *m)` |
-| `im_entry` | struct | `src/import_map.c:19` | `` |
-| `im_free` | function | `src/import_map.c:343` | `void im_free(im_map *m)` |
-| `im_map` | struct | `src/import_map.c:25` | `` |
-| `im_parse` | function | `src/import_map.c:225` | `im_map *im_parse(const char *json, size_t len, const char *doc_url, im_url_fn resolve, void *ctx)` |
-| `im_resolve` | function | `src/import_map.c:301` | `int im_resolve(const im_map *m, const char *base, const char *specifier,                im_url_fn...` |
-| `jr` | struct | `src/import_map.c:34` | `` |
-| `match` | function | `src/import_map.c:272` | `static int match(const im_map *m, int scope, const char *key, char *out, size_t outsz)` |
-| `put_utf8` | function | `src/import_map.c:64` | `static size_t put_utf8(char *o, uint32_t cp)` |
-| `scope` | type_alias | `src/import_map.c:18` | `typedef struct im_entry { int scope;` |
-| `skip` | function | `src/import_map.c:128` | `static void skip(jr *r, int depth)` |
-| `specifier_map` | function | `src/import_map.c:209` | `static void specifier_map(jr *r, im_map *m, int scope, const char *doc_url,                      ...` |
-| `str` | function | `src/import_map.c:78` | `static char *str(jr *r)` |
-| `url_like` | function | `src/import_map.c:156` | `static int url_like(const char *s)` |
-| `ws` | function | `src/import_map.c:39` | `static void ws(jr *r)` |
-| `anim_effective_dir` | function | `src/interp.c:232` | `static int anim_effective_dir(const ip_anim *a)` |
-| `anim_effective_dir_for` | function | `src/interp.c:222` | `static int anim_effective_dir_for(const ip_anim *a, int iter)` |
-| `ip_anim_current` | function | `src/interp.c:282` | `double ip_anim_current(const ip_anim *a)` |
-| `ip_anim_done` | function | `src/interp.c:320` | `int ip_anim_done(const ip_anim *a)` |
 
 Next: [SYMBOLS_p11.md](SYMBOLS_p11.md)

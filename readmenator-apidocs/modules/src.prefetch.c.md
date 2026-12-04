@@ -277,6 +277,8 @@ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *pag
 
 *Calls:* [`im_free`](include.import_map.h.md#im_free), [`im_parse`](src.import_map.c.md#im_parse), [`pf_find_importmap`](#pf_find_importmap), [`pf_list_free`](#pf_list_free), [`pf_scan`](#pf_scan)
 
+*Called by:* [`pgl_run`](src.page_load.c.md#pgl_run)
+
 ---
 
 <a id="pf_pool_finish"></a>

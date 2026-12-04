@@ -1,6 +1,36 @@
 # API (page 7 of 16)
 Previous: [API_p6.md](API_p6.md)
 
+## include/web_storage.h
+Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_web_storage.c`, `gui/browser_ui.c`, `src/js_dom.c`, `src/js_trusted.c`, `src/tab.c`, `src/web_storage.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_web_storage.c`
+- `wst_new` (function) `include/web_storage.h:25` `wst_db *wst_new(void);` -- web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing persists to disk).
+- `wst_free` (function) `include/web_storage.h:28` `void wst_free(wst_db *db);` -- before it may touch the database.
+- `wst_encode` (function) `include/web_storage.h:33` `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len);` -- Snapshot of origin's pairs ([n:u32]([klen:u32][key][vlen:u32][val])*, little-endian) into an owned *out of *len bytes.
+- `wst_decode_check` (function) `include/web_storage.h:37` `int wst_decode_check(const char *blob, size_t len);` -- Pure validation of a snapshot: 0 when it is complete and well-formed (counts and * lengths fit, total <= WST_QUOTA...
+- `wst_replace` (function) `include/web_storage.h:42` `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len);` -- Replaces origin's contents with the snapshot after wst_decode_check.
+- `full` (function) `include/web_storage.h:45` `* validating it in full (wst_decode_check). Returns 0, or -1 when invalid (fn is then * never called). The one...`
+- `wst_origin_bytes` (function) `include/web_storage.h:59` `size_t wst_origin_bytes(const wst_db *db, const char *origin);` -- Builds a snapshot from n pairs into an owned *out.
+
+## include/webcaps.h
+Depends on: `include/js_policy.h`, `include/render_policy.h`
+Imported by: `gui/browser_ui.c`, `src/freedom.c`, `src/webcaps.c`, `tests/test_webcaps.c`
+- `wc_tick_quota` (function) `include/webcaps.h:90` `int wc_tick_quota(const wc_caps *c);` -- JS timer ticks a page load may run (the window's OP_TICK budget).
+
+## include/webfont.h
+Imported by: `fuzz/fuzz_webfont.c`, `fuzz/fuzz_webfont_register.c`, `gui/browser_ui.c`, `src/css.c`, `src/freedom.c`, `src/text_shape.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_css.c`, `tests/test_page_view.c`, `tests/test_text_shape.c`, `tests/test_webfont.c`, `tests/test_webfont_load.c`
+- `here` (function) `include/webfont.h:38` `* set with the decoded bytes owned here (freed by wf_list_free);`
+- `wf_scan` (function) `include/webfont.h:52` `int wf_scan(const char *css, size_t len, wf_list *out);`
+- `wf_list_free` (function) `include/webfont.h:53` `void wf_list_free(wf_list *l);`
+- `boundaries` (function) `include/webfont.h:57` `* boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);`
+- `wf_supported_format` (function) `include/webfont.h:60` `int wf_supported_format(const char *fmt);`
+- `wf_name_hash` (function) `include/webfont.h:69` `static inline unsigned wf_name_hash(const char *s, size_t n)` -- FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
+
+## include/webfont_load.h
+Imported by: `gui/browser_ui.c`, `src/freedom.c`, `src/page_load.c`, `src/webfont_load.c`, `tests/test_webfont_load.c`
+- `free` (function) `include/webfont_load.h:31` `* free()), *out_status the HTTP status. Nonzero on refusal/error (fail-closed: * the face is skipped, never the...`
+- `skipped` (function) `include/webfont_load.h:47` `* URLs are skipped (no base). Returns faces registered (>= 0) otherwise. */ int wf_load_document(wf_fetch_fn fetch...`
+- `wf_prefetch_document` (function) `include/webfont_load.h:58` `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t...` -- The same pass, only calling fetch for each face wf_load_document would register (nothing is * registered): the...
+
 ## include/wl_display.h
 Imported by: `src/freedom.c`, `src/wl_display.c`, `tests/test_wl_display.c`
 - `pure` (function) `include/wl_display.h:3` `* wd_pick is pure (no I/O);`
@@ -179,34 +209,35 @@ Depends on: `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`,
 - `sized` (function) `src/box_tree.c:353` `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);`
 - `layout_node` (function) `src/box_tree.c:423` `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)`
 - `bt_layout` (function) `src/box_tree.c:468` `bt_status bt_layout(bt_node *root, double avail_w)`
-- `assign_doc_order` (function) `src/box_tree.c:508` `static void assign_doc_order(const pv_box_def *boxes, size_t nbox, size_t idx,
-                  ...` -- Recursive doc_order assignment.
-- `find_positioned_ancestor` (function) `src/box_tree.c:525` `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
+- `tree_order` (function) `src/box_tree.c:510` `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)` -- The box tree's depth-first order: order[i] is the rank of box i, children in index order, roots (parent_id == -1)...
+- `find_positioned_ancestor` (function) `src/box_tree.c:540` `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
                        ...` -- Walk the parent_id chain from `start` to find the nearest ancestor with position != STATIC.
-- `resolve_inset` (function) `src/box_tree.c:545` `static double resolve_inset(int v, int pct_pm, double basis)` -- Resolves an inset <length-percentage>: PV_LEN_UNSET or BT_LEN_AUTO with no percentage half → 0 (anchor at the...
-- `inset_unset` (function) `src/box_tree.c:554` `static int inset_unset(int v, int pct_pm)` -- Stage 2b: an inset axis the author left undeclared (UNSET) or `auto`.
-- `bt_containing_block` (function) `src/box_tree.c:558` `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
+- `resolve_inset` (function) `src/box_tree.c:560` `static double resolve_inset(int v, int pct_pm, double basis)` -- Resolves an inset <length-percentage>: PV_LEN_UNSET or BT_LEN_AUTO with no percentage half → 0 (anchor at the...
+- `inset_unset` (function) `src/box_tree.c:569` `static int inset_unset(int v, int pct_pm)` -- Stage 2b: an inset axis the author left undeclared (UNSET) or `auto`.
+- `bt_containing_block` (function) `src/box_tree.c:573` `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
                         ...`
-- `block` (function) `src/box_tree.c:569` `* true block (same flow neighbourhood), strictly better than zeros. NULL
+- `block` (function) `src/box_tree.c:584` `* true block (same flow neighbourhood), strictly better than zeros. NULL
      * placed keeps lega...`
-- `bt_resolve_positioning` (function) `src/box_tree.c:588` `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
+- `bt_resolve_positioning` (function) `src/box_tree.c:603` `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
                           ...`
-- `box_has_transform` (function) `src/box_tree.c:617` `static int box_has_transform(const pv_box_def *b)` -- their own (layer, z, tree order) inside it.
-- `sc_forms` (function) `src/box_tree.c:624` `static int sc_forms(const pv_box_def *b)`
-- `sc_chain_compare` (function) `src/box_tree.c:634` `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
-- `nest_in_contexts` (function) `src/box_tree.c:643` `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
+- `box_has_transform` (function) `src/box_tree.c:632` `static int box_has_transform(const pv_box_def *b)` -- their own (layer, z, tree order) inside it.
+- `sc_forms` (function) `src/box_tree.c:639` `static int sc_forms(const pv_box_def *b)`
+- `sc_chain_compare` (function) `src/box_tree.c:649` `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
+- `nest_in_contexts` (function) `src/box_tree.c:658` `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
     ...`
-- `bt_resolve_positioning_ex` (function) `src/box_tree.c:711` `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
+- `bt_position_of` (function) `src/box_tree.c:728` `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
+                   const doubl...` -- Where box i goes once it is out of (or offset in) the flow: its border-box origin.
+- `bt_resolve_positioning_ex` (function) `src/box_tree.c:795` `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
                        ...`
-- `oof_walk` (function) `src/box_tree.c:861` `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)` -- Shared walk for the Stage 2d classifiers: nearest==1 stops at the first * ABSOLUTE/FIXED box, nearest==0 remembers...
-- `bt_oof_anchor` (function) `src/box_tree.c:878` `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
-- `bt_oof_root` (function) `src/box_tree.c:882` `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
-- `box_captures_fixed` (function) `src/box_tree.c:888` `static int box_captures_fixed(const pv_box_def *b)` -- A transform, a translate percentage or any filter makes a box the containing block of * its fixed descendants.
-- `bt_fixed_pinned` (function) `src/box_tree.c:896` `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
-- `bt_box_hidden` (function) `src/box_tree.c:913` `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
-- `bt_in_subtree` (function) `src/box_tree.c:926` `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
-- `bt_oof_avail` (function) `src/box_tree.c:937` `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
-- `bt_defer_roots` (function) `src/box_tree.c:945` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
+- `oof_walk` (function) `src/box_tree.c:877` `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)` -- Shared walk for the Stage 2d classifiers: nearest==1 stops at the first * ABSOLUTE/FIXED box, nearest==0 remembers...
+- `bt_oof_anchor` (function) `src/box_tree.c:894` `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
+- `bt_oof_root` (function) `src/box_tree.c:898` `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
+- `box_captures_fixed` (function) `src/box_tree.c:904` `static int box_captures_fixed(const pv_box_def *b)` -- A transform, a translate percentage or any filter makes a box the containing block of * its fixed descendants.
+- `bt_fixed_pinned` (function) `src/box_tree.c:912` `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
+- `bt_box_hidden` (function) `src/box_tree.c:929` `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
+- `bt_in_subtree` (function) `src/box_tree.c:942` `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
+- `bt_oof_avail` (function) `src/box_tree.c:953` `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
+- `bt_defer_roots` (function) `src/box_tree.c:961` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positi...`
 
 ## src/browser.c
@@ -385,13 +416,18 @@ Depends on: `include/chrome_layout.h`
 
 ## src/compositor.c
 Depends on: `include/compositor.h`, `include/css.h`
-- `cx_forms_stacking_context` (function) `src/compositor.c:18` `int cx_forms_stacking_context(const cx_style *s)`
-- `cx_box_layer` (function) `src/compositor.c:36` `cx_layer cx_box_layer(const cx_style *s)`
-- `eff_z` (function) `src/compositor.c:52` `static int eff_z(const cx_item *it)` -- Not a stacking context: a positioned box with z:auto still paints in the * positioned/zero layer (CSS 2.1 App E...
-- `cx_item_compare` (function) `src/compositor.c:56` `int cx_item_compare(const cx_item *a, const cx_item *b)`
-- `cx_sort` (function) `src/compositor.c:72` `void cx_sort(cx_item *items, size_t n)` -- Stable insertion sort: n is bounded by the caller (BT_MAX_POSITIONED), so O(n^2) is fine, and stability keeps...
-- `cx_ink_reach` (function) `src/compositor.c:87` `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset)`
-- `cx_span_visible` (function) `src/compositor.c:104` `int cx_span_visible(double top, double h, double reach, double view_top, double view_h)`
+- `cx_forms_stacking_context` (function) `src/compositor.c:19` `int cx_forms_stacking_context(const cx_style *s)`
+- `cx_box_layer` (function) `src/compositor.c:37` `cx_layer cx_box_layer(const cx_style *s)`
+- `eff_z` (function) `src/compositor.c:53` `static int eff_z(const cx_item *it)` -- Not a stacking context: a positioned box with z:auto still paints in the * positioned/zero layer (CSS 2.1 App E...
+- `cx_item_compare` (function) `src/compositor.c:57` `int cx_item_compare(const cx_item *a, const cx_item *b)`
+- `insertion` (function) `src/compositor.c:72` `* falls back to insertion (correct, only slower). */
+#define CX_RUN 16u
+#define CX_BUF 1024u
+
+sta...`
+- `cx_sort` (function) `src/compositor.c:88` `void cx_sort(cx_item *items, size_t n)`
+- `cx_ink_reach` (function) `src/compositor.c:106` `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset)`
+- `cx_span_visible` (function) `src/compositor.c:123` `int cx_span_visible(double top, double h, double reach, double view_top, double view_h)`
 
 
 Next: [API_p8.md](API_p8.md)

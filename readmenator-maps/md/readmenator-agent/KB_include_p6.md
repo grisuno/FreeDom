@@ -1,6 +1,45 @@
 # Subsystem: include (page 6 of 7)
 Previous: [KB_include_p5.md](KB_include_p5.md)
 
+## include/popup_link.h
+- Doc: pl_note: #define PL_MAX_LINKS 32 #define PL_MAX_TOKEN 65535 #define PL_REL_MAX   8      /*...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `pl_link_entry` (struct, line 21)
+  - `pl_table` (struct, line 27)
+  - `pl_note` (struct, line 30)
+  - `opener` (type_alias, line 20) `typedef struct pl_link_entry { uint32_t opener;`
+  - `e` (type_alias, line 26) `typedef struct pl_table { pl_link_entry e[PL_MAX_LINKS];`
+  - `dest` (type_alias, line 30) `typedef struct pl_note { uint32_t dest;`
+  - `pl_init` (function, line 32) `void pl_init(pl_table *t);`
+  - `pl_link` (function, line 36) `int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token);`
+  - `pl_opener_of` (function, line 39) `int pl_opener_of(const pl_table *t, uint32_t popup_uid, uint32_t *opener_uid, int *token);`
+  - `pl_popup_of` (function, line 42) `uint32_t pl_popup_of(const pl_table *t, uint32_t opener_uid, int token);`
+  - `pl_route` (function, line 46) `int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t cap);`
+  - `pl_gone` (function, line 51) `size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap);`
+  - `FREEDOM_POPUP_LINK_H` (macro, line 2) `#define FREEDOM_POPUP_LINK_H`
+  - `PL_MAX_LINKS` (macro, line 17) `#define PL_MAX_LINKS`
+  - `PL_MAX_TOKEN` (macro, line 18) `#define PL_MAX_TOKEN`
+  - `PL_REL_MAX` (macro, line 19) `#define PL_REL_MAX`
+- Imported by: `fuzz/fuzz_popup_link.c`, `gui/browser_ui.c`, `src/popup_link.c`, `tests/test_popup_link.c`
+
+## include/pq_seal.h
+- Doc: pqs_buf_free: DER of the PRIVATE key: secret, the caller seals it before it touches disk. *der...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `pqs_status` (enum, line 24)
+  - `pqs_keys` (type_alias, line 33) `typedef struct pqs_keys pqs_keys;`
+  - `pqs_free` (function, line 41) `void pqs_free(pqs_keys *k);`
+  - `pqs_buf_free` (function, line 51) `void pqs_buf_free(uint8_t *buf, size_t len);`
+  - `FREEDOM_PQ_SEAL_H` (macro, line 2) `#define FREEDOM_PQ_SEAL_H`
+  - `PQS_MAGIC` (macro, line 20) `#define PQS_MAGIC`
+  - `PQS_MAGIC_LEN` (macro, line 21) `#define PQS_MAGIC_LEN`
+  - `PQS_CT_LEN` (macro, line 22) `#define PQS_CT_LEN`
+- Depends on: `include/local_store.h`
+- Imported by: `src/http_cache.c`, `src/pq_seal.c`, `tests/test_pq_seal.c`
+
 ## include/prefetch.h
 - Doc: pf_ref: One scanned reference. url is the RAW attribute value (the policy-gated fetcher *...
 - Layer: utility
@@ -34,7 +73,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `PF_MAX_JOBS` (macro, line 49) `#define PF_MAX_JOBS`
   - `PF_MAX_IMPORTS` (macro, line 50) `#define PF_MAX_IMPORTS`
   - `PF_SPEC_MAX` (macro, line 51) `#define PF_SPEC_MAX`
-- Imported by: `fuzz/fuzz_prefetch.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/prefetch.c`, `tests/test_prefetch.c`
+- Imported by: `fuzz/fuzz_prefetch.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/page_load.c`, `src/prefetch.c`, `tests/test_prefetch.c`
 
 ## include/prefs.h
 - Doc: prefs_init: Safe defaults (a virgin session: everything private/off, zoom 100%, *...

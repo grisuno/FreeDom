@@ -1,6 +1,14 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_wasm.c
+- Doc: fuzz_wasm -- hostile bytes into WAMR's loader, then instantiate and run every nullary export...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/freedom_config.h`, `include/wamr_glue.h`
+
 ## fuzz/fuzz_web_storage.c
 - Layer: data_access
 - Language: c

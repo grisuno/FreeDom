@@ -69,6 +69,9 @@
 #include "popup_link.h"
 #include "box_hit.h"
 #include "img_memo.h"
+#include "image_loader.h"
+#include "page_load.h"
+#include "page_load.h"
 #include "msg_port.h"
 #include "frame_broker.h"
 #include "doc_title.h"
@@ -208,6 +211,8 @@ typedef struct ui_input_state {
  * pixels (ARGB32) and is NULL when the image was blocked, not fetched, or could
  * not be decoded (the placeholder is drawn instead). nat_w/nat_h are the natural
  * pixel dimensions. The block aliases w->doc (not owned). */
+enum { IMG_SETTLED = 0, IMG_DEFERRED = 1, IMG_ASKED = 2 };   /* ui_image / ui_bg_image.deferred */
+
 /* href is an OWNED copy of the image's URL, not a pointer into w->doc (fixed
  * 2026-07-16): a worker result applied outside a fresh navigation (a click, or a
  * JS timer firing via OP_TICK -- see apply_click_result) rebuilds w->doc WHOLESALE
@@ -223,7 +228,7 @@ typedef struct ui_image {
     char            *href;
     cairo_surface_t *surface;
     int              nat_w, nat_h;
-    int              deferred;   /* loading="lazy": not fetched yet (load_lazy_images) */
+    int              deferred;   /* IMG_DEFERRED: not asked for yet; IMG_ASKED: image_loader has it */
 } ui_image;
 
 /* A decoded CSS background-image for one box of the current doc (2026-07-16).
@@ -237,7 +242,7 @@ typedef struct ui_bg_image {
     char             *url;
     cairo_surface_t  *surface;
     int               nat_w, nat_h;
-    int               deferred;   /* GUI: not fetched yet; load_lazy_bg_images fetches it near the viewport */
+    int               deferred;   /* as ui_image; a background waits for its box to near the viewport */
     int               box;        /* pv_box_def index that names this image (for the near-viewport test) */
 } ui_bg_image;
 
@@ -258,6 +263,12 @@ typedef struct ui_bg_image {
  * be alive when its popup answers). */
 typedef struct page_live {
     struct tab        *tab_worker; /* forward-declared; tab.h is included further down */
+    iq_queue        inputs;        /* events the page has not seen yet (spec/input_queue.md) */
+    uint64_t        key_wait_ms;   /* when the page was last asked about a key, 0 = answered */
+    iq_item         input_now;     /* the one its worker is handling, for its default action */
+    pgl_fonts      *fonts;         /* the page's web fonts, re-registered when it comes back on screen */
+    struct il_loader *imgs;        /* this page's images, fetched and decoded off this thread */
+    size_t          imgs_pending;
     struct gui_net_ctx *net_ctx;   /* the live page's deferred-XHR context (owned by tab_worker) */
     fb_buffer          console;    /* captured console.* output + uncaught errors (Freebug) */
     uint64_t    js_tick_due_ms;   /* absolute now_ms() deadline, 0 = none */
@@ -282,6 +293,8 @@ typedef struct page_live {
      * Firefox): its moves and its release go to that frame, frame-local. */
     struct { int active, moved; uint32_t uid; dom_node_id node;
              double x0, y0, sx, sy, px, py; } fcap;
+    char           *frame_want[FC_FRAME_IMG_MEMO_ENTRIES];  /* images of frames already asked for, landed or not */
+    size_t          frame_wantn;
     imc_cache      *frame_imgs;      /* decoded images of this page's frames (spec/img_memo.md) */
     uint32_t        fkey_uid;        /* the frame holding the keyboard (its last press), 0 = none */
     int             js_edit_focus;   /* the page's focused element is a text control (last key echo) */
@@ -467,6 +480,7 @@ typedef struct browser_window {
     int             focused_input; /* index into inputs, or -1 */
     jg_table       *paint_geom;    /* painter scratch: paint_doc_surface fills it from its layout */
     imc_cache      *img_memo;      /* painter scratch: decoded images reused by URL (borrowed) */
+    struct browser_window *painter;   /* set on a frame's private window: who fetches its images */
     /* Painter scratch (paint_positioned_layer): subtrees of a positioned box's sub-layout that
      * form a positive z-index stacking level, painted at their turn among the positioned boxes. */
     int             sub_defer_on;
@@ -512,16 +526,10 @@ typedef struct browser_window {
     char   conn_tls[24];    /* TLS version and KE group that fetch negotiated (site panel) */
     char   conn_group[48];
 
-    /* @font-face pass (spec/webfont.md b3b): stash of served external CSS
-     * (rebuilt every load via the tab css sink, freed after the font pass),
-     * plus font_done_for naming the URL whose faces sit registered in the
-     * text shaper (NULL = none; a re-render for the same URL skips the pass
-     * and reuses the registry, a navigation clears and re-runs it). */
-    char   **font_css_url;    /* owned absolute sheet URLs ("" = no base) */
-    char   **font_css_text;   /* owned sheet bodies */
-    size_t  *font_css_len;
-    size_t   nfont_css, font_css_bytes;
-    char    *font_done_for;
+    struct fetch_job *preview;  /* a first paint held back a moment in case the page completes */
+    uint64_t  preview_due_ms;
+    uint64_t  previewed_nav;  /* nt_id of the navigation whose first paint is on screen */
+    int      fonts_pending;   /* their download runs behind the first paint */
 
     uint32_t            pointer_serial; /* last pointer-enter serial, for set_cursor */
     struct wl_cursor_theme *cursor_theme;
@@ -568,6 +576,7 @@ typedef struct browser_window {
      * thread (Cairo/Wayland are single-threaded). net_gen is bumped on every new
      * navigation and every tab context change, so a result whose gen no longer matches
      * is discarded -- the active tab is then guaranteed unchanged since the launch. */
+    int      img_pipe[2];    /* il_result pointers, same shape as fetch_pipe */
     int      fetch_pipe[2];  /* [0] read end (polled), [1] write end (threads) */
     uint64_t net_gen;        /* current navigation generation */
     nt_token *nav;           /* the active tab's network navigation (spec/nav_token.md): a
@@ -587,17 +596,6 @@ typedef struct browser_window {
     srq_req      load_scroll;
     dom_node_id *load_scroll_h;
 
-    /* Streaming progressive render: the fetch thread copies accumulated body here
-     * as data downloads, then signals the main loop via stream_evfd (eventfd). The
-     * main handler reads under stream_lock, copies to cur_html, and re-renders, so
-     * the page appears BEFORE the full response arrives. The final deliver_fetch_result
-     * supersedes this with the complete body. */
-    pthread_mutex_t stream_lock;
-    char           *stream_body;
-    size_t          stream_body_len;
-    int             stream_evfd;
-    uint64_t        stream_nav_id;     /* nt_id of the navigation stream_body belongs to */
-    uint64_t        last_stream_render;/* timestamp of last streaming render (rate limit) */
 
     /* Tabs. The active tab's state lives in the fields above; the other tabs are
      * parked in tab_slots. tab_count >= 1 always; active_tab is in [0, tab_count). */
@@ -750,7 +748,6 @@ static void freebug_pointer_motion(browser_window *w);
 static void freebug_pointer_axis(browser_window *w, wl_fixed_t value);
 
 static void redraw(browser_window *w);
-static void gui_quiesce(browser_window *w);   /* settle the background tab job (see on_tab_async) */
 enum { WIN_ACT_EVENT = 1, WIN_ACT_CLOSE, WIN_ACT_FOCUS, WIN_ACT_NAV, WIN_ACT_TICK, WIN_ACT_OPEN };   /* spec/popup_link.md */
 static void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
                         const char *data, size_t len);
@@ -1036,7 +1033,6 @@ static void aa_commit(browser_window *w) {
     if (getenv("FREEDOM_TRACE_FETCH") != NULL && n != 0)
         fprintf(stderr, "aa[commit] %zu queued\n", n);
     if (n == 0) return;
-    gui_quiesce(w);
     size_t added = 0;
     char names[200];
     names[0] = '\0';
@@ -1062,7 +1058,6 @@ static void aa_commit(browser_window *w) {
 /* Appends the current page's host to one of the user's .conf lists (block/allow/js),
  * then reloads the in-memory filter so it applies. Feedback goes through the status toast. */
 static int add_current_host_to_list(browser_window *w, int sel) {
-    gui_quiesce(w);   /* a background tick reads what this changes */
     const char *filename = (sel == HOSTLIST_BLOCK) ? "block.conf"
                          : (sel == HOSTLIST_ALLOW) ? "allow.conf" : "js.conf";
     w->menu_open = 0;
@@ -1592,6 +1587,38 @@ static void rebuild_inputs(browser_window *w) {
     w->input_count = k;
 }
 
+/* The controls of a document a script rebuilt. A text field is the user's while an event carrying
+ * its text is still on the way, or while the page left its value alone; otherwise the page's value
+ * stands. Focus and caret stay where they were (spec/input_queue.md). */
+static void refresh_inputs(browser_window *w, const rd_doc *old_doc) {
+    ui_input_state *was = w->inputs;
+    size_t nwas = w->input_count;
+    int focus = w->focused_input;
+    w->inputs = NULL;
+    w->input_count = 0;
+    w->focused_input = -1;
+    rebuild_inputs(w);
+    size_t at = 0;
+    for (size_t i = 0; i < w->input_count && old_doc != NULL; ++i) {
+        ui_input_state *st = &w->inputs[i];
+        dom_node_id id = st->blk->node_id;
+        if (id == DOM_NODE_NONE) continue;
+        size_t k = 0;                               /* document order: usually the next one */
+        while (k < nwas && was[(at + k) % nwas].blk->node_id != id) ++k;
+        if (k == nwas) continue;
+        size_t o = (at + k) % nwas;
+        at = o + 1;
+        const char *v0 = was[o].blk->value, *v1 = st->blk->value;
+        int same = strcmp(v0 != NULL ? v0 : "", v1 != NULL ? v1 : "") == 0;
+        if (same || iq_has_text(&w->live.inputs, (int)id)
+            || strcmp(tf_text(&was[o].field), tf_text(&st->field)) == 0)
+            st->field = was[o].field;               /* caret included */
+        if (was[o].blk->checked == st->blk->checked) st->checked = was[o].checked;
+        if (focus >= 0 && (size_t)focus == o) w->focused_input = (int)i;
+    }
+    free(was);
+}
+
 /* The live state for a given doc block, or NULL when it has none. */
 static ui_input_state *find_input_state(browser_window *w, const rd_block *blk) {
     for (size_t i = 0; i < w->input_count; ++i)
@@ -1627,7 +1654,6 @@ static void load_requests_reset(browser_window *w) {
 
 /* Replaces the cached page source. Takes ownership of html; copies top. */
 static void set_cache(browser_window *w, char *html, size_t len, const char *top) {
-    gui_quiesce(w);   /* a background tick reads what this changes */
     load_requests_reset(w);   /* a previous document's pending script scroll/hash */
     free(w->cur_html);
     free(w->cur_top);
@@ -1716,16 +1742,6 @@ static sf_status fetch_follow_navigable(const char *url, sf_config *cfg,
     return sf_get_follow_navigable(url, cfg, out, downgraded, allowlisted);
 }
 
-/* GET through the sealed HTTP cache (spec/http_cache.md), partitioned by the top-level
- * site. With no store open this is exactly fetch_follow_navigable. */
-static sf_status fetch_get_cached(const browser_window *w, const char *url, sf_config *cfg,
-                                  sf_response *out, int *downgraded, int allowlisted) {
-    char part[256];
-    if (w == NULL || w->cur_top == NULL || rp_host_of(w->cur_top, part, sizeof part) != 0)
-        return fetch_follow_navigable(url, cfg, out, downgraded, allowlisted);
-    return cf_get(part, url, cfg, out, downgraded, allowlisted);
-}
-
 static sf_status fetch_post_navigable(const char *url, sf_config *cfg,
                                        const void *body, size_t body_len,
                                        const char *content_type, sf_response *out,
@@ -1809,12 +1825,32 @@ static int page_trusted(const browser_window *w);
 /* Everything a subresource fetch decides from the window, taken BEFORE the network: the
  * resolved URL, its policy and the cache partition. The page it is asked for (top, trust) is
  * an input, so a request that outlives its page is still judged as that page's. */
+static pthread_mutex_t g_net_mu = PTHREAD_MUTEX_INITIALIZER;   /* lists, identity, routes vs. fetch threads */
+static int g_net_closed;                                       /* the window is gone (under g_net_mu) */
+static void net_ctx_lock(browser_window *w)   { (void)w; pthread_mutex_lock(&g_net_mu); }
+static void net_ctx_unlock(browser_window *w) { (void)w; pthread_mutex_unlock(&g_net_mu); }
+
 typedef struct gui_sub_prep {
     ln_result  ln;                 /* ln.target = absolute URL */
     sf_config  cfg;
     int        relaxed;
     char       part[256];          /* cache partition (page host); "" = uncached */
+    char       own[5][512];        /* what cfg points at: the window may change it meanwhile */
 } gui_sub_prep;
+
+/* Repoints cfg's strings at copies the request owns. Nonzero when one does not fit (refused). */
+static int gui_sub_own(gui_sub_prep *p) {
+    const char **f[5] = { &p->cfg.user_agent, &p->cfg.accept_language, &p->cfg.username,
+                          &p->cfg.password, &p->cfg.proxy_address };
+    for (size_t i = 0; i < 5; ++i) {
+        if (*f[i] == NULL) continue;
+        size_t n = strlen(*f[i]);
+        if (n >= sizeof p->own[i]) return -1;
+        memcpy(p->own[i], *f[i], n + 1);
+        *f[i] = p->own[i];
+    }
+    return 0;
+}
 
 static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
                            const char *url, gui_sub_prep *p) {
@@ -1853,7 +1889,7 @@ static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int 
         hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);
     p->cfg = cfg;
     if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
-    return 0;
+    return gui_sub_own(p);
 }
 
 /* The network half: touches no window state (the cache is module-level and locked). */
@@ -1902,19 +1938,17 @@ static int gui_subresource_fetch(void *vctx, const char *method, const char *url
 
 /* The page's DEFERRED XHR/fetch (tab_set_async_fetcher, spec/subreq_async.md): one per page,
  * owned by its tab. It snapshots the page it serves, and once the page is gone (retired) a
- * request still in flight never touches the window again. `mu` covers the window reads. */
+ * request still in flight never touches the window again. g_net_mu covers the window reads. */
 typedef struct gui_net_ctx {
     browser_window *w;
     char           *top;
     int             trusted, top_allowed;
     int             alive;
-    pthread_mutex_t mu;
 } gui_net_ctx;
 
 static void gui_net_ctx_free(void *p) {
     gui_net_ctx *c = (gui_net_ctx *)p;
     if (c == NULL) return;
-    pthread_mutex_destroy(&c->mu);
     free(c->top);
     free(c);
 }
@@ -1924,7 +1958,7 @@ static gui_net_ctx *gui_net_ctx_new(browser_window *w) {
     gui_net_ctx *c = (gui_net_ctx *)calloc(1, sizeof *c);
     if (c == NULL) return NULL;
     c->top = strdup(w->cur_top);
-    if (c->top == NULL || pthread_mutex_init(&c->mu, NULL) != 0) { free(c->top); free(c); return NULL; }
+    if (c->top == NULL) { free(c); return NULL; }
     c->w = w;
     c->trusted = page_trusted(w);
     c->top_allowed = page_host_allowlisted(w);
@@ -1932,15 +1966,12 @@ static gui_net_ctx *gui_net_ctx_new(browser_window *w) {
     return c;
 }
 
-static void net_ctx_lock(browser_window *w)   { if (w->live.net_ctx != NULL) pthread_mutex_lock(&w->live.net_ctx->mu); }
-static void net_ctx_unlock(browser_window *w) { if (w->live.net_ctx != NULL) pthread_mutex_unlock(&w->live.net_ctx->mu); }
-
 /* GUI thread: the page is leaving; requests still in flight are on their own from now on. */
 static void gui_net_ctx_retire(gui_net_ctx *c) {
     if (c == NULL) return;
-    pthread_mutex_lock(&c->mu);
+    pthread_mutex_lock(&g_net_mu);
     c->alive = 0;
-    pthread_mutex_unlock(&c->mu);
+    pthread_mutex_unlock(&g_net_mu);
 }
 
 static int gui_async_fetch(void *vctx, const char *method, const char *url,
@@ -1952,141 +1983,12 @@ static int gui_async_fetch(void *vctx, const char *method, const char *url,
     if (c == NULL) return -1;
     gui_sub_prep p;
     memset(&p, 0, sizeof p);
-    pthread_mutex_lock(&c->mu);
-    int rc = c->alive ? gui_sub_prepare(c->w, c->top, c->trusted, c->top_allowed, url, &p) : -1;
-    pthread_mutex_unlock(&c->mu);
+    pthread_mutex_lock(&g_net_mu);
+    int rc = (c->alive && !g_net_closed)
+           ? gui_sub_prepare(c->w, c->top, c->trusted, c->top_allowed, url, &p) : -1;
+    pthread_mutex_unlock(&g_net_mu);
     if (rc != 0) return -1;
     return gui_sub_perform(&p, method, body, body_len, out_status, out_body, out_body_len, out_ctype);
-}
-
-/* @font-face stash bounds (spec/webfont.md b3b, anti-DoS): at most 16 served
- * sheets and 2 MiB retained per load. Real pages name a handful of stylesheets;
- * beyond the caps the pass still runs on what fit (fail-visible, never the page). */
-#define FONT_STASH_MAX_SHEETS 16
-#define FONT_STASH_MAX_BYTES  ((size_t)(2u * 1024u * 1024u))
-
-/* Frees the served-CSS stash (every render frees what its load retained). The
- * registry guard (font_done_for) survives: a same-URL re-render skips the pass
- * and keeps painting with the registered faces. */
-static void font_stash_reset(browser_window *w) {
-    if (w == NULL) return;
-    for (size_t i = 0; i < w->nfont_css; ++i) {
-        free(w->font_css_url[i]);
-        free(w->font_css_text[i]);
-    }
-    free(w->font_css_url);
-    free(w->font_css_text);
-    free(w->font_css_len);
-    w->font_css_url = NULL;
-    w->font_css_text = NULL;
-    w->font_css_len = NULL;
-    w->nfont_css = 0;
-    w->font_css_bytes = 0;
-}
-
-/* tab_css_sink_fn: retains each served 2xx CSS body for the @font-face pass.
- * Trusted pages only (untrusted CSS is still applied by the worker, but its
- * fonts never reach the parent registry). The raw worker URL is resolved to an
- * absolute https sheet URL here (the loader's resolution base); unresolvable
- * keeps "" (only absolute/data: font URLs stay usable). Bounded: over the caps
- * the sheet is dropped, the pass still runs on the rest. */
-static void gui_css_sink(void *vctx, const char *url,
-                         const char *body, size_t len,
-                         const char *ctype) {
-    browser_window *w = (browser_window *)vctx;
-    (void)ctype;   /* tab_serve_subreq only calls us for 2xx CSS bodies */
-    if (w == NULL || url == NULL || body == NULL || len == 0) return;
-    if (!page_trusted(w) || w->cur_top == NULL) return;
-    if (w->nfont_css >= FONT_STASH_MAX_SHEETS) return;
-    if (len > FONT_STASH_MAX_BYTES - w->font_css_bytes) return;
-
-    char abs[URL_MAX_LEN];
-    abs[0] = '\0';
-    if (strncmp(url, "https://", 8) == 0) {
-        size_t ul = strlen(url);
-        if (ul >= sizeof abs) return;
-        memcpy(abs, url, ul + 1);
-    } else if (strncmp(url, "data:", 5) != 0) {
-        ln_result ln;
-        if (ln_resolve(w->cur_top, url, &ln) != LN_OK
-            || ln.action != LN_NAVIGATE || ln.kind != LN_TARGET_HTTPS) return;
-        size_t tl = strlen(ln.target);
-        if (tl >= sizeof abs) return;
-        memcpy(abs, ln.target, tl + 1);
-    }
-    char *ucopy = strdup(abs);
-    char *bcopy = (char *)malloc(len + 1);
-    if (ucopy == NULL || bcopy == NULL) { free(ucopy); free(bcopy); return; }
-    memcpy(bcopy, body, len);
-    bcopy[len] = '\0';
-
-    size_t n = w->nfont_css + 1;
-    char **nu = (char **)realloc(w->font_css_url, n * sizeof *nu);
-    char **nt = (char **)realloc(w->font_css_text, n * sizeof *nt);
-    size_t *nl = (size_t *)realloc(w->font_css_len, n * sizeof *nl);
-    if (nu == NULL || nt == NULL || nl == NULL) {
-        /* realloc failure leaves the old arrays valid: only release the custody
-         * of the slot we failed to append (never touch w->font_css_* here). */
-        if (nu != NULL) w->font_css_url = nu;
-        if (nt != NULL) w->font_css_text = nt;
-        if (nl != NULL) w->font_css_len = nl;
-        free(ucopy);
-        free(bcopy);
-        return;
-    }
-    w->font_css_url = nu;
-    w->font_css_text = nt;
-    w->font_css_len = nl;
-    w->font_css_url[w->nfont_css] = ucopy;
-    w->font_css_text[w->nfont_css] = bcopy;
-    w->font_css_len[w->nfont_css] = len;
-    w->nfont_css = n;
-    w->font_css_bytes += len;
-}
-
-/* wf_fetch_fn around the page's own policy gate: font bytes download exactly
- * like any other subresource of this page (blocklist, realm, TLS). data: faces
- * never reach here (the loader decodes them in place). */
-static int gui_font_fetch(void *vctx, const char *url,
-                          int *out_status, char **out_body, size_t *out_len,
-                          char **out_ctype) {
-    browser_window *w = (browser_window *)vctx;
-    return gui_subresource_fetch(w, "GET", url, NULL, 0,
-                                 out_status, out_body, out_len, out_ctype);
-}
-
-/* Runs the @font-face pass after a successful load, before layout: registers
- * the page's faces from the stashed extern sheets + the retained inline HTML,
- * then drops the stash. Same-URL re-render: skip (registry still valid).
- * Navigation: clear the registry first (faces are per document). Untrusted:
- * no-op (fetch NULL) -- the render stays byte-identical. */
-static void run_font_pass(browser_window *w) {
-    if (w == NULL) return;
-    if (!page_trusted(w)) { font_stash_reset(w); return; }
-    const char *key = (w->cur_top != NULL) ? w->cur_top : "";
-    if (w->font_done_for != NULL && strcmp(w->font_done_for, key) == 0) {
-        font_stash_reset(w);
-        return;
-    }
-    tsh_webfont_clear();
-    wf_sheet *sheets = NULL;
-    if (w->nfont_css != 0) {
-        sheets = (wf_sheet *)calloc(w->nfont_css, sizeof *sheets);
-        if (sheets != NULL) {
-            for (size_t i = 0; i < w->nfont_css; ++i) {
-                sheets[i].text = w->font_css_text[i];
-                sheets[i].len = w->font_css_len[i];
-                sheets[i].url = w->font_css_url[i];
-            }
-        }
-    }
-    (void)wf_load_document(gui_font_fetch, w, w->cur_top,
-                           sheets, (sheets != NULL) ? w->nfont_css : 0,
-                           w->cur_html, w->cur_html_len);
-    free(sheets);
-    font_stash_reset(w);
-    free(w->font_done_for);
-    w->font_done_for = strdup(key);
 }
 
 /* pf_fetch_fn for page images (Hito 29): resolves the raw src against the page
@@ -2094,6 +1996,32 @@ static void run_font_pass(browser_window *w) {
  * applied (auth, realm routing fail-closed, body cap, per-host allowlist
  * override). Runs on prefetch-pool threads too: it only READS window state,
  * which is stable while the image pass runs on the GUI thread. */
+static int gui_image_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p) {
+    if (w == NULL || url == NULL || top == NULL) return -1;
+    if (url_resolve_https(top, url, p->ln.target, sizeof p->ln.target) != URL_OK) return -1;
+    const char *abs = p->ln.target;
+    p->cfg = sf_config_default();
+    apply_operator_override(&p->cfg);
+    p->cfg.max_body_bytes = UI_IMAGE_MAX_BODY;
+    /* Same reasoning as gui_sub_prepare, and it matters most here: a page names dozens of images. */
+    p->cfg.timeout_ms = SF_SUBRESOURCE_TIMEOUT_MS;
+    apply_auth(w, abs, &p->cfg);
+    /* Route the image like the page: a .onion/.i2p image with its proxy off is
+     * skipped, never leaked over clearnet (fail closed). */
+    if (apply_route(w, abs, &p->cfg) == NR_ROUTE_BLOCKED) return -1;
+    char host[256], phost[256];
+    if (!host_from_url(abs, host, sizeof host)) host[0] = '\0';
+    if (host[0] != '\0') aa_note(w, abs, host);
+    /* An image of a page the user put on allow.conf gets the page's own relaxed strength (a CDN
+     * the user never named); authenticity is never relaxed. */
+    p->relaxed = (host[0] != '\0' && hb_is_allowlisted(w->hosts, host))
+              || (rp_host_of(top, phost, sizeof phost) == 0 && hb_is_allowlisted(w->hosts, phost));
+    p->cfg.impersonate = ti_should_impersonate(p->relaxed, hb_is_allowlisted(w->js_hosts, host),
+                                               w->impersonate_optin);
+    if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
+    return gui_sub_own(p);
+}
+
 static int gui_image_fetch(void *vctx, const char *method, const char *url,
                            const char *body, size_t body_len,
                            int *out_status, char **out_body, size_t *out_len,
@@ -2101,62 +2029,34 @@ static int gui_image_fetch(void *vctx, const char *method, const char *url,
     browser_window *w = (browser_window *)vctx;
     (void)method; (void)body; (void)body_len;
     *out_status = 0; *out_body = NULL; *out_len = 0; *out_ctype = NULL;
-    if (w == NULL || url == NULL || w->cur_top == NULL) return -1;
+    gui_sub_prep p;
+    memset(&p, 0, sizeof p);
+    if (w == NULL || gui_image_prepare(w, w->cur_top, url, &p) != 0) return -1;
+    return gui_sub_perform(&p, "GET", NULL, 0, out_status, out_body, out_len, out_ctype);
+}
 
-    char abs[URL_MAX_LEN];
-    if (url_resolve_https(w->cur_top, url, abs, sizeof abs) != URL_OK) return -1;
-
-    sf_config cfg = sf_config_default();
-    apply_operator_override(&cfg);
-    cfg.max_body_bytes = UI_IMAGE_MAX_BODY;
-    /* Same reasoning as gui_subresource_fetch, and it matters most here: a page
-     * names dozens of images, and every unreachable one used to cost the full
-     * document timeout. That is what turned a slow page into a minutes-long one. */
-    cfg.timeout_ms = SF_SUBRESOURCE_TIMEOUT_MS;
-    apply_auth(w, abs, &cfg);
-
-    /* Route the image like the page: a .onion/.i2p image with its proxy off is
-     * skipped, never leaked over clearnet (fail closed). */
-    if (apply_route(w, abs, &cfg) == NR_ROUTE_BLOCKED) return -1;
-
-    int dg = 0; /* page-level toast already warns; per-image is moot */
-    char ihost[256];
-    int img_allow = host_from_url(abs, ihost, sizeof ihost)
-                    && hb_is_allowlisted(w->hosts, ihost);
-    if (ihost[0] != '\0') aa_note(w, abs, ihost);
-    /* EXTENSION: also check if the PAGE's host is on the allowlist. This means
-     * CDN-hosted images on an allowlisted page get the same sovereign TLS fallback
-     * as the page itself: without it, many websites with images on cdn.example.com
-     * (which the user never explicitly allowlisted) display all images as placeholders
-     * because strict TLS is the only policy tier available. The page's host already
-     * passed the user's trust check, so relax the image host too. */
-    if (!img_allow) {
-        char phost[256];
-        if (rp_host_of(w->cur_top, phost, sizeof phost) == 0
-            && hb_is_allowlisted(w->hosts, phost))
-            img_allow = 1;
+/* The same fetch for the page's image_loader threads: a gui_net_ctx names the page. A local page's
+ * images are files, confined to its directory by rd_build. */
+static int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
+                              const char *body, size_t body_len,
+                              int *out_status, char **out_body, size_t *out_len,
+                              char **out_ctype) {
+    gui_net_ctx *c = (gui_net_ctx *)vctx;
+    (void)method; (void)body; (void)body_len;
+    *out_status = 0; *out_body = NULL; *out_len = 0; *out_ctype = NULL;
+    if (c == NULL) return -1;
+    if (url_is_file(c->top)) {
+        const char *path = url_file_path(url);
+        if (path != NULL) *out_body = (char *)read_file_bounded(path, UI_IMAGE_MAX_BODY, out_len);
+        return (*out_body != NULL) ? 0 : -1;
     }
-    /* An image from a double-trust + user-flag host uses the same TLS-blend as its page. */
-    cfg.impersonate = ti_should_impersonate(img_allow,
-        hb_is_allowlisted(w->js_hosts, ihost), w->impersonate_optin);
-    sf_response resp;
-    memset(&resp, 0, sizeof resp);
-    sf_status img_s = fetch_get_cached(w, abs, &cfg, &resp, &dg, img_allow);
-    if (getenv("FREEDOM_TRACE_FETCH") != NULL)
-        fprintf(stderr, "fetch[image] %s -> %s\n", abs, img_s == SF_OK ? "ok" : "FAIL");
-    if (img_s != SF_OK) {
-        sf_response_free(&resp);
-        return -1;
-    }
-    char *rb = (char *)malloc(resp.body_len + 1);
-    if (rb == NULL) { sf_response_free(&resp); return -1; }
-    if (resp.body_len != 0) memcpy(rb, resp.body, resp.body_len);
-    rb[resp.body_len] = '\0';
-    *out_status = (int)resp.http_code;
-    *out_body = rb;
-    *out_len = resp.body_len;
-    sf_response_free(&resp);
-    return 0;
+    gui_sub_prep p;
+    memset(&p, 0, sizeof p);
+    pthread_mutex_lock(&g_net_mu);
+    int rc = (c->alive && !g_net_closed) ? gui_image_prepare(c->w, c->top, url, &p) : -1;
+    pthread_mutex_unlock(&g_net_mu);
+    if (rc != 0) return -1;
+    return gui_sub_perform(&p, "GET", NULL, 0, out_status, out_body, out_len, out_ctype);
 }
 
 /* Outcome of the pre-fetch gates shared by GET (do_load) and POST (do_submit_post).
@@ -2242,10 +2142,11 @@ static int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
 /* A network request handed to the fetch thread. It owns deep copies of every input
  * string (the window's buffers may change while the fetch runs), and is filled with
  * the result before being posted back to the main thread, which owns it from then on.
- * The thread ONLY accesses the browser_window's stream_* fields (under stream_lock)
- * and the fetch_pipe/stream_evfd for I/O -- never any other field. */
+ * The thread never touches the window: it posts the job through write_fd. */
+struct gui_load;
+static void gui_load_free(struct gui_load *g);
+
 typedef struct fetch_job {
-    browser_window *window;  /* for streaming progress; the thread is disciplined */
     int       write_fd;     /* fetch_pipe[1]: where the thread posts itself when done */
     nt_token *nav;          /* the tab navigation this job serves (one reference) */
     int       is_post;
@@ -2276,7 +2177,14 @@ typedef struct fetch_job {
     long      http_code;
     char     *location;          /* POST redirect target (owned), or NULL */
     char     *resp_ctype;        /* response Content-Type (owned), or NULL */
-    char     *resp_disp;         /* response Content-Disposition (owned, hostile), or NULL */
+    char         *resp_disp;     /* response Content-Disposition (owned, hostile), or NULL */
+
+    /* Later stages of the same navigation (spec/page_load.md), posted through the same pipe. */
+    struct gui_load *load;       /* the document, rendered by its worker */
+    int              rerender;   /* load re-renders the page on screen (a toggle): same entry, same scroll */
+    pgl_fonts       *fonts;      /* its web fonts, downloaded */
+    pv_view         *preview;    /* the document before its scripts (first paint) */
+    char            *preview_title;
 } fetch_job;
 
 static void fetch_job_free(fetch_job *j) {
@@ -2294,38 +2202,16 @@ static void fetch_job_free(fetch_job *j) {
     free(j->location);
     free(j->resp_ctype);
     free(j->resp_disp);
+    gui_load_free(j->load);
+    pgl_fonts_free(j->fonts);
+    pv_free(j->preview);
+    free(j->preview_title);
     free(j);
-}
-
-/* Called by the fetch thread (~1/sec) with the downloaded body so far. Copies
- * the data to the window's thread-safe streaming buffer and signals the main
- * loop via eventfd, which triggers a progressive re-render. Runs under the
- * curl transfer thread, not the main thread: only touches stream_* fields. */
-static void stream_progress_cb(const uint8_t *body, size_t body_len, void *userdata) {
-    const fetch_job *j = (const fetch_job *)userdata;
-    browser_window *w = (j != NULL) ? j->window : NULL;
-    if (w == NULL || w->stream_evfd < 0) return;
-    /* Only the navigation of the tab on screen streams (spec/nav_token.md): a superseded
-     * or parked one keeps downloading silently. The consumer re-checks the id. */
-    if (nt_cancelled(j->nav) || !nt_foreground(j->nav)) return;
-    pthread_mutex_lock(&w->stream_lock);
-    w->stream_nav_id = nt_id(j->nav);
-    free(w->stream_body);
-    w->stream_body = (char *)malloc(body_len + 1);
-    if (w->stream_body != NULL) {
-        memcpy(w->stream_body, body, body_len);
-        w->stream_body[body_len] = '\0';
-    }
-    w->stream_body_len = body_len;
-    pthread_mutex_unlock(&w->stream_lock);
-    uint64_t one = 1;
-    ssize_t wr = write(w->stream_evfd, &one, sizeof one);
-    (void)wr; /* signal best-effort */
 }
 
 /* Polled by libcurl on the fetch thread: a job whose navigation was superseded (Stop,
  * a new navigation, a tab switch) stops its transfer instead of finishing a download
- * nobody will see. Same benign read of net_gen as stream_progress_cb. */
+ * nobody will see. */
 static int fetch_job_cancelled(void *ctx) {
     const fetch_job *j = (const fetch_job *)ctx;
     return nt_cancelled(j->nav);
@@ -2336,7 +2222,6 @@ static int fetch_job_cancelled(void *ctx) {
  * job and writes one pointer to the pipe. */
 static void *fetch_thread(void *arg) {
     fetch_job *j = (fetch_job *)arg;
-    browser_window *w = j->window;
 
     sf_config cfg = sf_config_default();
     cfg.user_agent = j->user_agent; /* NULL => sf default */
@@ -2349,13 +2234,6 @@ static void *fetch_thread(void *arg) {
     cfg.username = j->username;
     cfg.password = j->password;
     cfg.redirect_from = j->redirect_from;
-    /* Enable streaming progress so the page renders before the full download
-     * finishes. Only for GET (not POST); the callback copies data under the
-     * window's stream_lock and signals the main loop via eventfd. */
-    if (!j->is_post && w != NULL) {
-        cfg.progress_cb = stream_progress_cb;
-        cfg.progress_ctx = j;
-    }
     cfg.cancel_cb = fetch_job_cancelled;
     cfg.cancel_ctx = j;
 
@@ -2388,16 +2266,6 @@ static void *fetch_thread(void *arg) {
     return NULL;
 }
 
-/* Drops any streamed partial body: it belongs to the tab that was on screen. */
-static void stream_discard(browser_window *w) {
-    pthread_mutex_lock(&w->stream_lock);
-    free(w->stream_body);
-    w->stream_body = NULL;
-    w->stream_body_len = 0;
-    w->stream_nav_id = 0;
-    pthread_mutex_unlock(&w->stream_lock);
-}
-
 /* Cancels the active tab's network navigation (its transfer stops at the next libcurl
  * poll, its result is dropped) and lets go of it. Idempotent. */
 static void nav_supersede(browser_window *w) {
@@ -2415,7 +2283,6 @@ static int fetch_launch(browser_window *w, const char *url, const sf_config *cfg
     fetch_job *j = (fetch_job *)calloc(1, sizeof *j);
     if (j == NULL) return 0;
 
-    j->window = w;
     j->write_fd = w->fetch_pipe[1];
     /* A launch supersedes this tab's previous navigation and opens its own. */
     nav_supersede(w);
@@ -2488,6 +2355,7 @@ static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fet
                                               int *out_w, int *out_h);
 static void memo_surface_free(void *v) { cairo_surface_destroy((cairo_surface_t *)v); }
 
+static void frame_image_ask(browser_window *w, const char *href);
 static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_fn img_fetch,
                                           void *fetch_ctx, const char *href,
                                           pf_pool *pool, int pooled,
@@ -2496,6 +2364,11 @@ static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_f
     *out_surface = NULL;
     *out_w = 0;
     *out_h = 0;
+    char key[URL_MAX_LEN + 1];
+    if (w->painter != NULL && !du_is_data_url(href)) {      /* frames of one page share the memo */
+        if (url_resolve_https(w->cur_top, href, key, sizeof key) != URL_OK) return IMG_FAIL_FETCH;
+        href = key;
+    }
     if (w->img_memo != NULL) {   /* decoded on an earlier repaint of this page (spec/img_memo.md) */
         int mw = 0, mh = 0;
         cairo_surface_t *ms = (cairo_surface_t *)imc_get(w->img_memo, href, &mw, &mh);
@@ -2505,6 +2378,10 @@ static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_f
             *out_h = mh;
             return IMG_FAIL_OK;
         }
+    }
+    if (w->painter != NULL) {              /* a frame is painted on the window's thread: never wait */
+        frame_image_ask(w->painter, href);
+        return IMG_FAIL_FETCH;
     }
     img_fail_reason r = fetch_decode_image_now(w, t, img_fetch, fetch_ctx, href, pool, pooled,
                                                out_surface, out_w, out_h);
@@ -2602,6 +2479,39 @@ static void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slo
 static void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
                             tab_fetch_fn img_fetch, void *fetch_ctx);
 
+static il_loader *page_images(browser_window *w) {
+    if (w->live.imgs == NULL)
+        w->live.imgs = il_new(gui_image_fetch_bg, gui_net_ctx_new(w), gui_net_ctx_free, w->img_pipe[1]);
+    return w->live.imgs;
+}
+
+/* An image inside an iframe of this page: asked for once; the frame repaints when it lands. */
+static void frame_image_ask(browser_window *w, const char *href) {
+    page_live *l = &w->live;
+    for (size_t i = 0; i < l->frame_wantn; ++i) if (strcmp(l->frame_want[i], href) == 0) return;
+    if (l->frame_wantn >= sizeof l->frame_want / sizeof l->frame_want[0]) return;
+    char *own = strdup(href);
+    if (own == NULL) return;
+    if (il_request(page_images(w), href) != 0) { free(own); return; }
+    l->frame_want[l->frame_wantn++] = own;
+    l->imgs_pending++;
+}
+
+/* Hands one image to the page's loader (spec/page_load.md); the slot settles in images_land. A URL
+ * already on its way is not asked for twice: images_land fills every slot that names it. */
+static void image_ask(browser_window *w, const char *href, int *state) {
+    for (size_t i = 0; i < w->image_count; ++i)
+        if (w->images[i].deferred == IMG_ASKED && strcmp(w->images[i].href, href) == 0) { *state = IMG_ASKED; return; }
+    for (size_t i = 0; i < w->bg_image_count; ++i)
+        if (w->bg_images[i].deferred == IMG_ASKED && strcmp(w->bg_images[i].url, href) == 0) { *state = IMG_ASKED; return; }
+    if (il_request(page_images(w), href) == 0) {
+        *state = IMG_ASKED;
+        w->live.imgs_pending++;
+    } else {
+        *state = IMG_SETTLED;      /* refused: the alt text, like any image that is not available */
+    }
+}
+
 static void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx,
                         int defer) {
     if (w->doc == NULL) return;
@@ -2616,6 +2526,7 @@ static void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void 
 
     w->images = (ui_image *)calloc(nimg, sizeof *w->images);
     if (w->images == NULL) return; /* fail closed: no images, page still shows */
+    if (defer) w->image_count = nimg;   /* image_ask looks for a URL already on its way */
 
     /* Hito 29: fetch the page's network images IN PARALLEL through the same
      * per-image gates (gui_image_fetch); decoding stays serial in the confined
@@ -2638,7 +2549,7 @@ static void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void 
         }
     }
     pf_pool imgpool;
-    int pooled = np > 1
+    int pooled = np > 1 && !defer
                  && pf_pool_start(&imgpool, purls, np, img_fetch, fetch_ctx) == 0;
 
     size_t k = 0;
@@ -2662,6 +2573,7 @@ static void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void 
         if (is_poster) {
             /* Poster: always ALLOW (the video block itself was gated by caps.images
              * in rd_build). No fail reason to set on the block. */
+            if (defer) { if (slot->href != NULL) image_ask(w, slot->href, &slot->deferred); continue; }
             fetch_decode_image(w, t, img_fetch, fetch_ctx, target_url,
                                &imgpool, pooled,
                                &slot->surface, &slot->nat_w, &slot->nat_h);
@@ -2670,7 +2582,8 @@ static void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void 
             if (is_frame_href(b->href)) { fill_frame_slot(w, b, slot, img_fetch, fetch_ctx); continue; }
             if (is_canvas_href(b->href)) { fill_canvas_slot(w->doc, b, slot); continue; }
             if (w->cur_top == NULL && !du_is_data_url(b->href)) continue;
-            if (image_is_deferred(w, b, defer)) { slot->deferred = 1; continue; }
+            if (image_is_deferred(w, b, defer)) { slot->deferred = IMG_DEFERRED; continue; }
+            if (defer) { if (slot->href != NULL) image_ask(w, slot->href, &slot->deferred); continue; }
             img_fail_reason reason = fetch_decode_image(w, t, img_fetch, fetch_ctx, target_url,
                                                          &imgpool, pooled,
                                                          &slot->surface, &slot->nat_w, &slot->nat_h);
@@ -2726,7 +2639,7 @@ static void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, vo
             /* data: costs no network, but a data: MASK still costs a worker round trip and
              * a raster per URL (GitHub: 30 icon masks): in the window it waits for its box
              * to near the viewport like any lazy image. */
-            if (lazy && (!du_is_data_url(u) || layer == 2)) { slot->deferred = 1; continue; }
+            if (lazy) { slot->deferred = (slot->url != NULL) ? IMG_DEFERRED : IMG_SETTLED; continue; }
             /* Many boxes share one image (GitHub: 30 masked icons over a handful of
              * data: SVGs): decode each URL once and share the surface by reference,
              * so free_bg_images' per-slot destroy stays balanced. */
@@ -2749,6 +2662,7 @@ static void load_bg_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, vo
 }
 
 static void do_load(browser_window *w, const char *url); /* JS navigation re-enters it */
+static void settle_page(browser_window *w);
 static void scroll_to_url_fragment(browser_window *w);
 static const char *js_same_doc_fragment(browser_window *w, const tab_page *p);
 static void navigate_fragment_ex(browser_window *w, const char *fragment, int replace);
@@ -2890,11 +2804,14 @@ static void foldback_session_cookies(const char *url, const char *jar) {
  * a later eval lazily rebinds the worker to the now-active page. */
 /* Closes the page worker and, with it, every WebSocket the page owned: a socket must
  * never outlive the document that opened it (spec/js_dom.md 7f). */
+static void fonts_drop(pgl_fonts *f);
 static void live_close(page_live *l) {
     wh_close_all(l->ws_hub);
     fh_free(l->frames);
     l->frames = NULL;
     l->frames_due_ms = 0;
+    for (size_t i = 0; i < l->frame_wantn; ++i) free(l->frame_want[i]);
+    l->frame_wantn = 0;
     imc_free(l->frame_imgs);
     l->frame_imgs = NULL;
     l->fcap.active = 0;
@@ -2902,9 +2819,17 @@ static void live_close(page_live *l) {
     memset(&l->fhov, 0, sizeof l->fhov);
     for (size_t i = 0; i < l->frame_qn; ++i) free(l->frame_q[i]);
     l->frame_qn = 0;
+    iq_clear(&l->inputs);
+    iq_item_free(&l->input_now);
+    fonts_drop(l->fonts);
+    l->fonts = NULL;
+    il_close(l->imgs);
+    l->imgs = NULL;
+    l->imgs_pending = 0;
     gui_net_ctx_retire(l->net_ctx);   /* in-flight requests never touch the window again */
     l->net_ctx = NULL;
-    if (l->tab_worker != NULL) { tab_close(l->tab_worker); l->tab_worker = NULL; }
+    tab_dispose(l->tab_worker);       /* its running job, if any, is not waited for */
+    l->tab_worker = NULL;
     l->js_tick_due_ms = 0;
 }
 
@@ -2950,98 +2875,176 @@ static void schedule_js_tick(browser_window *w, int next_ms) {
     w->live.js_tick_due_ms = now_ms() + (uint64_t)delay;
 }
 
-static void render_current_ex(browser_window *w, int allow_js_nav) {
-    clear_doc(w);
-    if (w->cur_html == NULL) return;
-    w->live.js_tick_due_ms = 0;   /* a new render cancels any pending JS tick */
+/* One page's load (spec/page_load.md): prepared and applied on this thread, run on any. */
+typedef struct gui_load {
+    pgl_load     l;
+    gui_net_ctx *nctx;          /* owned by l.t */
+    wc_caps      wc;
+    char        *url;
+} gui_load;
 
-    /* A fresh render replaces the page: drop the previous tab's still-alive worker
-     * (kept for the Freebug REPL) so a new one binds to the new page. */
-    close_page_worker(w);
+/* Lets go of a load that was not applied; never waits for its worker. */
+static void gui_load_free(gui_load *g) {
+    if (g == NULL) return;
+    tab_page_free(&g->l.page);
+    pgl_css_free(&g->l.css);
+    gui_net_ctx_retire(g->nctx);
+    tab_dispose(g->l.t);
+    free(g->url);
+    free(g);
+}
 
-    /* caps.js drives the worker's <noscript> handling and inline-script execution. */
-    w->caps.js = page_wc(w).js;
-
-    tab *t = NULL;
-    if (tab_open(&t) != TAB_OK) {
-        browser_set_page(&w->bs, NULL, "Failed to spawn sandboxed tab.", 1);
-        return;
-    }
-    /* Deferred XHR/fetch run on a per-page context the tab owns, so a reply may land after the
-     * first paint and a hung one never holds the window (spec/subreq_async.md). */
-    gui_net_ctx *nctx = gui_net_ctx_new(w);
-    if (nctx != NULL) tab_set_async_fetcher(t, gui_async_fetch, nctx, gui_net_ctx_free);
-    /* A timer tick that left the document untouched sends no view (spec/tab.md): the window
-     * keeps its laid-out document instead of rebuilding and repainting it. */
+/* Spawns and configures the worker for `html` as the document of `top`. html stays the caller's
+ * until the load ran. NULL when no worker could be had. */
+static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top) {
+    gui_load *g = (gui_load *)calloc(1, sizeof *g);
+    if (g == NULL) return NULL;
+    if (top != NULL && (g->url = strdup(top)) == NULL) { free(g); return NULL; }
+    if (tab_open(&g->l.t) != TAB_OK) { free(g->url); free(g); return NULL; }
+    tab *t = g->l.t;
+    /* Every policy question is asked for THIS document, which is not yet the page on screen. */
+    char *shown = w->cur_top;
+    w->cur_top = g->url;
+    /* Every subresource, immediate or deferred, runs on a context of its own: a reply may land
+     * after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */
+    g->nctx = gui_net_ctx_new(w);
+    if (g->nctx != NULL) tab_set_async_fetcher(t, gui_async_fetch, g->nctx, gui_net_ctx_free);
+    /* An operation that left the document untouched sends no view (spec/tab.md). */
     tab_set_lazy_ticks(t, 1);
     /* A script-opened window keeps window.opener across its navigations (spec/popup_link.md 3). */
     tab_set_has_opener(t, pl_opener_of(&w->popups, w->live.uid, NULL, NULL));
-
-    /* Page-JS network (XHR/fetch) is granted only for a host in allow.conf AND js.conf
-     * (the sovereignty boundary): the fetcher re-applies the full network policy.
-     * External stylesheets (Hito 27) follow the author-styles opt-in -- or the
-     * trusted-host doctrine (Hito 28) -- (GET-only at the parent gate); reader mode
-     * ignores author styling, so it fetches none. */
-    wc_caps wc = page_wc(w);
-    int trusted   = wc.net;   /* privacy caps (net/cookies) == the double-consent */
-    int css_grant = wc.css;   /* external-stylesheet prefetch + author CSS apply */
-    int js_grant  = wc.net;   /* external-script prefetch (was caps.js && trusted) */
-    tab_set_net_allowed(t, wc.net);
+    /* Page-JS network is granted only for a host in allow.conf AND js.conf; stylesheets follow the
+     * author-styles opt-in or the trusted-host doctrine (webcaps). */
+    g->wc = page_wc(w);
+    tab_set_net_allowed(t, g->wc.net);
     tab_set_identity(t, w->prefs.identity);
-    tab_set_css_allowed(t, wc.css);
-    seed_session_cookies(t, wc.cookies, w->cur_top);
-    seed_local_storage(w, t, wc.cookies);
-
-    /* Hito 29 (lookahead prefetch): scan the raw HTML for the external
-     * stylesheets/scripts the worker will request over TAG_SUBREQ and download
-     * them in parallel through the SAME policy-gated fetcher while the worker
-     * parses. Protocol and policy are unchanged: a pool hit only changes WHEN
-     * the bytes were fetched; a miss falls back to the serial path. Each kind
-     * is queued only under the grant that would let the worker request it. */
-    pf_pool subpool;
-    pf_gated_fetch gated = { gui_subresource_fetch, w, NULL };
-    if (pf_pool_start_page(&subpool, w->cur_html, w->cur_html_len, w->cur_top,
-                           css_grant, js_grant, gui_subresource_fetch, w) == 0)
-        gated.pool = &subpool;
-    tab_set_fetcher(t, pf_pooled_fetch, &gated);
+    tab_set_css_allowed(t, g->wc.css);
+    seed_session_cookies(t, g->wc.cookies, w->cur_top);
+    seed_local_storage(w, t, g->wc.cookies);
     tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */
-    /* @font-face stash (spec/webfont.md b3b): fresh per load; the sink observes
-     * every served CSS body (serial and pool paths alike). */
-    font_stash_reset(w);
-    tab_set_css_sink(t, gui_css_sink, w);
-
-    tab_page page;
-    memset(&page, 0, sizeof page);
-    /* Distraction-free mode drops boilerplate in the worker (reader flag); the dark
-     * theme makes the author's @media(prefers-color-scheme:dark) rules apply (auto
-     * dark mode). Reader forces a clean view, so it never reports a dark preference. */
-    int prefers_dark = (!w->reader && w->theme_mode == UI_THEME_DARK);
     tab_set_viewport_w(t, gui_viewport_w(w));
-    tab_status load_ts = tab_load_full(t, w->cur_html, w->cur_html_len, w->cur_top,
-                                       w->caps.js, w->reader, prefers_dark, &page);
+    g->l.keep_css = page_trusted(w);             /* for the @font-face pass */
+    w->cur_top = shown;
 
-    /* The prefetch window ends with the load: rebind the direct fetcher (the
-     * kept-alive REPL worker must never point at this stack frame) and drop the
-     * pool -- unconsumed results are freed, in-flight fetches are joined. */
-    tab_set_fetcher(t, gui_subresource_fetch, w);
-    if (gated.pool != NULL) pf_pool_finish(&subpool);
+    g->l.html = html;
+    g->l.html_len = len;
+    g->l.url = g->url;
+    g->l.run_js = g->wc.js;
+    g->l.reader = w->reader;
+    /* The dark theme makes the author's prefers-color-scheme rules apply; reader forces a clean view. */
+    g->l.dark = (!w->reader && w->theme_mode == UI_THEME_DARK);
+    g->l.css_grant = g->wc.css;
+    g->l.js_grant = g->wc.net;
+    g->l.fetch = gui_async_fetch;
+    g->l.fetch_ctx = g->nctx;
+    return g;
+}
 
-    if (load_ts != TAB_OK) {
-        browser_set_page(&w->bs, NULL, "Failed to render page in sandbox.", 1);
-        gui_net_ctx_retire(nctx);
-        tab_close(t);
-        font_stash_reset(w);
+/* Runs a stage on its own thread and posts the job back through the fetch pipe. */
+static void *stage_thread(void *arg) {
+    fetch_job *j = (fetch_job *)arg;
+    if (j->load != NULL) pgl_run(&j->load->l);
+    if (j->fonts != NULL) pgl_fonts_run(j->fonts);
+    if (write(j->write_fd, &j, sizeof j) != (ssize_t)sizeof j) fetch_job_free(j);   /* shutdown */
+    return NULL;
+}
+
+static int stage_launch(browser_window *w, fetch_job *j) {
+    pthread_t th;
+    j->write_fd = w->fetch_pipe[1];
+    if (j->write_fd < 0 || j->nav == NULL || pthread_create(&th, NULL, stage_thread, j) != 0) return 0;
+    pthread_detach(th);
+    return 1;
+}
+
+/* The page whose faces the text shaper holds: the registry is one per process, the pages are many. */
+static const pgl_fonts *g_fonts_in;
+
+static void fonts_drop(pgl_fonts *f) {
+    if (f != NULL && f == g_fonts_in) {
+        tsh_webfont_clear();
+        g_fonts_in = NULL;
+    }
+    pgl_fonts_free(f);
+}
+
+/* Before a frame: the shaper holds the faces of the page on screen. Never opens the network. */
+static void fonts_sync(browser_window *w) {
+    if (g_fonts_in == w->live.fonts) return;
+    tsh_webfont_clear();
+    (void)pgl_fonts_apply(w->live.fonts);
+    g_fonts_in = w->live.fonts;
+}
+
+/* Downloads the page's web fonts behind the first paint (font-display: swap, spec/page_load.md).
+ * A page with no navigation (a local file) has data: faces only, and runs here. */
+static void start_fonts(browser_window *w, gui_load *g) {
+    if (!page_trusted(w) || w->live.fonts != NULL) {   /* a re-render keeps the ones it has */
+        pgl_css_free(&g->l.css);
         return;
     }
+    pgl_fonts *f = pgl_fonts_new(&g->l.css, w->cur_html, w->cur_html_len, w->cur_top,
+                                 gui_async_fetch, gui_net_ctx_new(w), gui_net_ctx_free);
+    if (f == NULL) return;
+    fetch_job *j = (w->nav != NULL) ? (fetch_job *)calloc(1, sizeof *j) : NULL;
+    if (j != NULL) {
+        j->nav = nt_ref(w->nav);
+        j->fonts = f;
+        w->fonts_pending = 1;
+        if (stage_launch(w, j)) return;
+        w->fonts_pending = 0;
+        j->fonts = NULL;
+        fetch_job_free(j);
+    }
+    pgl_fonts_run(f);
+    w->live.fonts = f;
+}
 
-    /* Author webfonts (spec/webfont.md b3b): register the page's faces from
-     * the stashed extern sheets + retained inline HTML, before layout/paint.
-     * Trusted pages only; untrusted renders byte-identical. */
-    run_font_pass(w);
+/* The document on screen ends here: its controls, images and JS realm. Web fonts stay when the next
+ * document is the same URL (a re-render). */
+static void page_leave(browser_window *w) {
+    clear_doc(w);
+    pgl_fonts *fonts = w->live.fonts;
+    const char *fu = pgl_fonts_url(fonts);
+    if (fu != NULL && w->cur_top != NULL && strcmp(fu, w->cur_top) == 0) w->live.fonts = NULL;
+    else fonts = NULL;
+    close_page_worker(w);
+    w->live.fonts = fonts;
+}
+
+static void refresh_canvas_slots(browser_window *w);
+
+/* Asks for the page's images; they land as they arrive, backgrounds near the viewport. */
+static void show_images(browser_window *w) {
+    load_images(w, w->live.tab_worker, gui_image_fetch, w, 1);
+    load_bg_images(w, w->live.tab_worker, gui_image_fetch, w, 1);
+}
+
+/* Puts a finished load on screen: it becomes the window's document. Consumes g. allow_js_nav: a
+ * fresh load may honor a JS-requested navigation; a re-render from cache may not. keep: this page's
+ * first paint is on screen (spec/page_load.md) -- its scroll, controls and images carry over. */
+static void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
+    w->live.js_tick_due_ms = 0;   /* a new render cancels any pending JS tick */
+    if (keep && g->l.status != TAB_OK) {
+        browser_set_status(&w->bs, "This page's scripts stopped responding; it is shown without them.", now_ms());
+        gui_load_free(g);
+        return;
+    }
+    if (!keep) page_leave(w);
+    w->caps.js = g->wc.js;        /* drives <noscript> handling and the event dispatch */
+    if (g->l.status != TAB_OK) {
+        browser_set_page(&w->bs, NULL, "Failed to render page in sandbox.", 1);
+        gui_load_free(g);
+        return;
+    }
+    wc_caps wc = g->wc;
+    tab_page page = g->l.page;
+    memset(&g->l.page, 0, sizeof g->l.page);
+    start_fonts(w, g);
 
     /* Fold JS-set session cookies back into the ephemeral network jar before any
      * JS-driven navigation, so a consent/redirect hop carries them (trusted host only). */
-    if (trusted && page.set_cookies != NULL)
+    if (wc.net && page.set_cookies != NULL)
         foldback_session_cookies(w->cur_top, page.set_cookies);
 
     /* JS-requested navigation (location.href=/assign/replace). page.nav_url is already
@@ -3066,8 +3069,7 @@ static void render_current_ex(browser_window *w, int allow_js_nav) {
             snprintf(target, sizeof target, "%s", page.nav_url);
             w->js_nav_depth++;
             tab_page_free(&page);
-            gui_net_ctx_retire(nctx);
-            tab_close(t);
+            gui_load_free(g);
             if (gui_navigate(w, target) == BROWSER_OK) do_load(w, target);
             return;
         }
@@ -3083,20 +3085,14 @@ static void render_current_ex(browser_window *w, int allow_js_nav) {
 
     browser_set_page(&w->bs, page.title, page.text, 0);
 
-    /* Trusted-host doctrine (Hito 28) + presentation-trust (2026-07-11): a host
-     * explicitly on allow.conf gets author PRESENTATION (CSS + images) without
-     * session toggles -- presentation is lower risk than script/network, which stay
-     * double-gated (allow.conf AND js.conf) via `trusted`. Distraction-free mode
-     * still ignores author styling and images (a clean reading view) and wins over
-     * both; neither disturbs the user's persistent toggles: gate a local copy, not
-     * w->caps. */
-    rdp_caps eff = wc_render_caps(wc);
-
-    /* The top-level URL is the https origin (per-image policy) or NULL for a local
-     * file, which fails image loads closed. On failure doc stays NULL and the
-     * plain-text painter still shows the extracted text. */
+    /* Author presentation follows the page's grants (webcaps), never w->caps: the user's
+     * persistent toggles are not disturbed. The top-level URL is the https origin (per-image
+     * policy) or NULL for a page without one, which fails image loads closed. On failure doc
+     * stays NULL and the plain-text painter still shows the extracted text. */
     rd_doc *doc = NULL;
-    if (rd_build(page.view, eff, w->cur_top, &doc) == RD_OK) {
+    rd_doc *shown = w->doc;           /* NULL unless keep */
+    set_doc(w, NULL);
+    if (rd_build(page.view, wc_render_caps(wc), w->cur_top, &doc) == RD_OK) {
         set_doc(w, doc);
     }
     w->page_load_mono_ms = now_ms();  /* Phase R1: animation frame clock baseline */
@@ -3111,45 +3107,134 @@ static void render_current_ex(browser_window *w, int allow_js_nav) {
         }
         fc_set_active(&w->fc, has_anim);
     }
-    rebuild_inputs(w); /* seed live editable state for this page's controls */
-    load_images(w, t, gui_image_fetch, w, 1); /* fetch + decode allowed images in the still-open worker; lazy ones wait */
-    load_bg_images(w, t, gui_image_fetch, w, 1); /* register CSS background-images; they load lazily near the viewport */
-    aa_commit(w);   /* hosts the page pulled that the user asked to auto-allow (no fetch thread alive here) */
-
-    /* Video playback is user-initiated (click), not auto-played. The auto-play
-     * via video_play() would block the Wayland event loop with a synchronous
-     * sf_get() to the .m3u8 URL, freezing the GUI. The placeholder (play
-     * button + URL label) is painted by paint_video_row; clicking it triggers
-     * the video frame pipeline through the normal pointer dispatch. */
-    video_stop(w);
-    (void)w->doc; /* keep - video detection via block scan is deferred to click */
-
+    if (keep) {
+        w->hover_href = NULL;         /* aliased the document it was found in */
+        w->hover_cursor = CSS_CUR_UNSET;
+        refresh_inputs(w, shown);
+        if (shown != NULL) rd_free(shown);
+    } else {
+        rebuild_inputs(w);            /* live editable state for this page's controls */
+    }
+    video_stop(w);     /* playback is user-initiated (a click on the placeholder), never auto-played */
 
     /* Move the page's captured console transcript into the window for Freebug, then
-     * keep the worker ALIVE (tab_worker) so the console REPL can tab_eval against this
-     * live page. The next render (or a tab switch) closes it. */
+     * keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */
     fb_buffer_free(&w->live.console);
     w->live.console = page.console;
     fb_buffer_init(&page.console); /* ownership moved; tab_page_free frees an empty buffer */
 
     /* Real async timers: a fresh load resets the per-page tick budget and schedules
      * the first OP_TICK from the worker's reported smallest pending delay. */
-    { wc_caps wc_tick = page_wc(w); w->live.js_ticks_left = wc_tick_quota(&wc_tick); }   /* trusted: as long as the page lives */
+    w->live.js_ticks_left = wc_tick_quota(&wc);   /* trusted: as long as the page lives */
     schedule_js_tick(w, page.next_timer_ms);
 
-    w->live.tab_worker = t;
-    w->live.net_ctx = nctx;
+    w->live.tab_worker = g->l.t;
+    w->live.net_ctx = g->nctx;
+    g->l.t = NULL;
+    g->nctx = NULL;
+    if (keep) refresh_canvas_slots(w);   /* what the first paint loaded stays; new images join it */
+    else show_images(w);
     collect_local_storage(w, &page);
     for (size_t i = 0; i < page.ndropped; ++i)   /* window.open at load: a blocked popup */
         win_enqueue(w, WIN_ACT_EVENT, w->live.uid, TAB_WSE_WIN_CLOSED, page.open_dropped[i], NULL, 0);
     ws_apply_ops(w, &page);   /* sockets the load scripts opened (needs the live worker) */
     tab_page_free(&page);
+    gui_load_free(g);
     freebug_panes_invalidate(w);               /* the HTML/CSS/Script/Net panels describe the old page */
     if (w->freebug != NULL) freebug_redraw(w); /* refresh the console pane if open */
 }
 
-/* Re-render from cache without honoring JS navigation (capability/theme toggles). */
+/* Renders the cached source here and now. For a page without network (about:, a local file): it
+ * lands before the call returns. */
+static void render_current_ex(browser_window *w, int allow_js_nav) {
+    if (w->cur_html == NULL) { clear_doc(w); return; }
+    gui_load *g = gui_load_new(w, w->cur_html, w->cur_html_len, w->cur_top);
+    if (g == NULL) {
+        clear_doc(w);
+        browser_set_page(&w->bs, NULL, "Failed to spawn sandboxed tab.", 1);
+        return;
+    }
+    pgl_run(&g->l);
+    render_apply(w, g, allow_js_nav, 0);
+}
+
+/* tab_preview_fn, on the loading thread: posts the first paint as its own job of the navigation. */
+static void post_preview(void *ctx, char *title, pv_view *view) {
+    const fetch_job *lj = (const fetch_job *)ctx;
+    fetch_job *j = (fetch_job *)calloc(1, sizeof *j);
+    if (j == NULL) { free(title); pv_free(view); return; }
+    j->preview = view;
+    j->preview_title = title;
+    j->nav = nt_ref(lj->nav);
+    j->url = strdup(lj->url);
+    j->html = (lj->html_len != (size_t)-1) ? (char *)malloc(lj->html_len + 1) : NULL;
+    if (j->html != NULL) {
+        memcpy(j->html, lj->html, lj->html_len);
+        j->html[lj->html_len] = '\0';
+        j->html_len = lj->html_len;
+    }
+    j->downgraded = lj->downgraded;
+    j->is_post = lj->is_post;
+    memcpy(j->tls, lj->tls, sizeof j->tls);
+    memcpy(j->group, lj->group, sizeof j->group);
+    if (j->url == NULL || j->html == NULL || j->nav == NULL
+        || write(lj->write_fd, &j, sizeof j) != (ssize_t)sizeof j) fetch_job_free(j);
+}
+
+/* Starts rendering a document on its own thread: j carries the source and the navigation it serves,
+ * and is consumed (its shell stays the caller's). 0 = not started, j untouched. */
+static int load_launch(browser_window *w, fetch_job *j) {
+    if (j->html == NULL || j->nav == NULL) return 0;
+    fetch_job *lj = (fetch_job *)calloc(1, sizeof *lj);
+    gui_load *g = (lj != NULL) ? gui_load_new(w, j->html, j->html_len, j->url) : NULL;
+    if (g == NULL) { free(lj); return 0; }
+    *lj = *j;
+    lj->load = g;
+    g->l.cancelled = fetch_job_cancelled;
+    g->l.cancel_ctx = lj;
+    if (!lj->rerender) {              /* a re-render has the page on screen already */
+        g->l.preview = post_preview;
+        g->l.preview_ctx = lj;
+    }
+    if (!stage_launch(w, lj)) {
+        gui_load_free(g);
+        free(lj);
+        return 0;
+    }
+    memset(j, 0, sizeof *j);
+    w->loading = 1;
+    return 1;
+}
+
+/* Re-renders the page on screen from its cached source (a toggle changed what it may show). A
+ * network page re-runs off this thread and swaps in when ready, keeping its scroll. */
 static void render_current(browser_window *w) {
+    if (w->cur_html != NULL && w->cur_top != NULL && !w->loading && !url_is_file(w->cur_top)
+        && w->cur_html_len != (size_t)-1) {
+        fetch_job j;
+        memset(&j, 0, sizeof j);
+        j.rerender = 1;
+        j.html = (char *)malloc(w->cur_html_len + 1);
+        j.url = strdup(w->cur_top);
+        nt_token *was = w->nav;
+        w->nav = nt_new();
+        j.nav = nt_ref(w->nav);
+        if (j.html != NULL && j.url != NULL) {
+            memcpy(j.html, w->cur_html, w->cur_html_len);
+            j.html[w->cur_html_len] = '\0';
+            j.html_len = w->cur_html_len;
+            if (load_launch(w, &j)) {
+                nt_cancel(was);
+                nt_unref(&was);
+                return;
+            }
+        }
+        free(j.html);
+        free(j.url);
+        nt_unref(&j.nav);
+        nt_unref(&w->nav);
+        w->nav = was;
+    }
     render_current_ex(w, 0);
 }
 
@@ -3350,7 +3435,6 @@ static void load_settings_page(browser_window *w, const char *query, double keep
  * and local files are synchronous (no network). Every call bumps net_gen so an older
  * in-flight fetch is discarded when it completes. */
 static void do_load(browser_window *w, const char *url) {
-    gui_quiesce(w);   /* a background tick reads what this changes */
     if (w->timing_path[0] != '\0' && w->nav_start_ms == 0) w->nav_start_ms = now_ms();
     if (url == NULL) return;
     w->net_gen++;        /* new navigation: supersede any in-flight fetch */
@@ -3509,7 +3593,6 @@ static void do_load(browser_window *w, const char *url) {
  * live fields briefly alias the same allocations; the live fields are overwritten
  * by tab_restore before anything is freed). */
 static void tab_save(browser_window *w) {
-    gui_quiesce(w);   /* a background tick reads what this changes */
     tab_ctx *c = &w->tab_slots[w->active_tab];
     c->bs = w->bs;
     c->doc = w->doc;
@@ -3537,7 +3620,6 @@ static void tab_save(browser_window *w) {
 
 /* Loads the active tab's slot into the live fields (the inverse move). */
 static void tab_restore(browser_window *w) {
-    gui_quiesce(w);   /* a background tick reads what this changes */
     tab_ctx *c = &w->tab_slots[w->active_tab];
     w->bs = c->bs;
     set_doc(w, c->doc);
@@ -3562,11 +3644,8 @@ static void tab_restore(browser_window *w) {
 
 /* Frees the LIVE page's owned state (used when closing the foreground tab). */
 static void free_live_page(browser_window *w) {
-    gui_quiesce(w);   /* a background tick reads what this changes */
     nav_supersede(w);             /* a closed tab's load stops */
     clear_doc(w);                 /* inputs, images, doc, hover_href */
-    font_stash_reset(w);          /* served-CSS stash never outlives its load */
-    free(w->font_done_for); w->font_done_for = NULL;
     free(w->cur_html); w->cur_html = NULL;
     free(w->cur_top);  w->cur_top = NULL;
     load_requests_reset(w);
@@ -3616,7 +3695,6 @@ static void tab_show_ready(browser_window *w) {
 
 /* Brings tab idx to the foreground (no network: the cached doc is restored). */
 static void tab_switch(browser_window *w, int idx) {
-    gui_quiesce(w);   /* a background tick reads what this changes */
     if (idx < 0 || idx >= w->tab_count || idx == w->active_tab) return;
     /* Leaving a tab does NOT abandon its load (spec/nav_token.md): its navigation moves
      * into the slot with its provisional history entry and keeps downloading; a result
@@ -3626,7 +3704,6 @@ static void tab_switch(browser_window *w, int idx) {
     tab_restore(w);
     freebug_panes_invalidate(w);
     if (w->freebug != NULL) freebug_redraw(w);
-    stream_discard(w);
     w->menu_open = 0;
     w->site_panel_open = 0;
     fip_close_bar(w);
@@ -3643,7 +3720,6 @@ static void tab_switch(browser_window *w, int idx) {
 static void tab_new(browser_window *w, const char *url) {
     fip_close_bar(w);
     w->site_panel_open = 0;
-    gui_quiesce(w);   /* a background tick reads what this changes */
     if (w->tab_count >= UI_MAX_TABS) {
         browser_set_status(&w->bs, "Tab limit reached.", now_ms());
         redraw(w);
@@ -3651,7 +3727,6 @@ static void tab_new(browser_window *w, const char *url) {
     }
     tab_save(w);   /* the current tab keeps loading in the background (spec/nav_token.md) */
     w->nav = NULL; /* the new tab has no navigation yet; the slot owns the old one */
-    stream_discard(w);
     int idx = w->active_tab + 1;
     for (int i = w->tab_count; i > idx; --i) w->tab_slots[i] = w->tab_slots[i - 1];
     memset(&w->tab_slots[idx], 0, sizeof w->tab_slots[idx]); /* drop the stale duplicate */
@@ -3726,8 +3801,7 @@ static void uitab_close(browser_window *w, int idx) {
     if (idx == w->active_tab) {
         if (w->active_tab >= w->tab_count) w->active_tab = w->tab_count - 1;
         tab_restore(w);
-        stream_discard(w);
-        const char *u = browser_current_url(&w->bs);
+            const char *u = browser_current_url(&w->bs);
         browser_set_url_bar(&w->bs, (u != NULL) ? u : "");
         w->menu_open = 0; w->url_bar_focused = 0;
         tab_show_ready(w);
@@ -11525,11 +11599,9 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
     size_t *endb = (size_t *)calloc(nbox, sizeof *endb);
     pv_box_def *vboxes = (pv_box_def *)malloc(nbox * sizeof *vboxes);
     browser_window *vw = (browser_window *)malloc(sizeof *vw);
-    bt_positioned *tmp = (bt_positioned *)malloc(BT_MAX_POSITIONED * sizeof *tmp);
     rc_oof_sub *subs = (rc_oof_sub *)calloc(nbox, sizeof *subs);
-    if (first == NULL || endb == NULL || vboxes == NULL || vw == NULL || tmp == NULL
-        || subs == NULL) {
-        free(first); free(endb); free(vboxes); free(vw); free(tmp); free(subs);
+    if (first == NULL || endb == NULL || vboxes == NULL || vw == NULL || subs == NULL) {
+        free(first); free(endb); free(vboxes); free(vw); free(subs);
         return;
     }
     for (size_t a = 0; a < nbox; ++a) first[a] = (size_t)-1;
@@ -11677,13 +11749,9 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
             gw[a] = (bx1 - bx0 > 0.0) ? bx1 - bx0 : 1.0;
             gh[a] = (by1 - by0 > 0.0) ? by1 - by0 : 1.0;
 
-            size_t n = 0;
-            (void)bt_resolve_positioning_ex(doc->boxes, nbox, gx, gy, gw, gh,
-                                            L->oof_sx, L->oof_sy, placed,
-                                            content_w, vp_h, tmp, BT_MAX_POSITIONED, &n);
             double px = 0.0, py = 0.0;
-            for (size_t k = 0; k < n && k < BT_MAX_POSITIONED; ++k)
-                if (tmp[k].box_index == a) { px = tmp[k].x; py = tmp[k].y; break; }
+            (void)bt_position_of(doc->boxes, nbox, a, gx, gy, gw, gh, L->oof_sx, L->oof_sy, placed,
+                                 content_w, vp_h, &px, &py);
             /* The solver places the border box; a left/static-anchored box keeps its
              * own left margin (the margin box starts at the anchor point), a right-
              * anchored one ends at it. Same for the vertical axis. */
@@ -11728,7 +11796,7 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
 
     L->oof_sub = subs;
     L->noof_sub = nbox;
-    free(first); free(endb); free(vboxes); free(vw); free(tmp);
+    free(first); free(endb); free(vboxes); free(vw);
 }
 
 /* Stage 2: resolves out-of-flow positioning for every absolute/fixed block in the
@@ -16581,10 +16649,6 @@ static void paint_screen_inflow(const screen_flow_ctx *c, int only_root) {
 
 }
 
-/* Bounds per layout pass and number of re-layout passes (a loaded image changes the flow). */
-#define UI_LAZY_PER_PASS 16
-#define UI_LAZY_PASSES 4
-
 static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx) {
     if (href == NULL) return NULL;
     for (size_t i = 0; i < w->image_count; ++i)
@@ -16595,30 +16659,17 @@ static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx) {
     return NULL;
 }
 
-/* Loads one deferred image now: the same gated fetch + worker decode as load_images. */
-static void lazy_load_one(browser_window *w, ui_image *slot, const rd_block *b) {
-    slot->deferred = 0;
-    if (w->live.tab_worker == NULL) return;
-    img_fail_reason r = fetch_decode_image(w, w->live.tab_worker, gui_image_fetch, w, b->href,
-                                           NULL, 0, &slot->surface, &slot->nat_w, &slot->nat_h);
-    if (r != IMG_FAIL_OK) ((rd_block *)b)->img_fail = r;
-}
-
 /* Fetches the deferred images whose row is within FC_LAZY_IMAGE_MARGIN_PX of the viewport. A
  * deferred image the layout never placed in a row (out-of-flow subtree) loads at once:
- * fail open, content must never stay missing. Returns how many loaded (the caller
- * re-lays-out, since they change the flow). */
-static int load_lazy_images(browser_window *w, const rc_layout *L, double origin,
+ * fail open, content must never stay missing. Only ASKS: the frame never waits for an image, and
+ * the one that lands repaints. */
+static void load_lazy_images(browser_window *w, const rc_layout *L, double origin,
                             double content_top, double content_h) {
     int any_deferred = 0;
-    for (size_t i = 0; i < w->image_count; ++i) if (w->images[i].deferred) { any_deferred = 1; break; }
-    if (!any_deferred) return 0;
-    /* The decode goes through the worker: with a background job running that would wait for it.
-     * Try again on the next paint (the job's completion repaints). */
-    if (w->live.tab_worker != NULL && tab_async_busy(w->live.tab_worker)) return 0;
+    for (size_t i = 0; i < w->image_count; ++i) if (w->images[i].deferred == IMG_DEFERRED) { any_deferred = 1; break; }
+    if (!any_deferred) return;
     unsigned char *seen = (unsigned char *)calloc(w->image_count, 1);
-    if (seen == NULL) return 0;
-    int loaded = 0;
+    if (seen == NULL) return;
     for (size_t i = 0; i < L->nrow; ++i) {
         const rc_row *r = &L->rows[i];
         int near = ll_near_viewport(origin + r->top, r->height, content_top, content_h,
@@ -16632,9 +16683,9 @@ static int load_lazy_images(browser_window *w, const rc_layout *L, double origin
         for (size_t c = 0; c < nc; ++c) {
             size_t idx = 0;
             ui_image *slot = (cand[c]->kind == RD_IMAGE) ? lazy_slot(w, cand[c]->href, &idx) : NULL;
-            if (slot == NULL || !slot->deferred) continue;
+            if (slot == NULL || slot->deferred != IMG_DEFERRED) continue;
             seen[idx] = 1;
-            if (near && loaded < UI_LAZY_PER_PASS) { lazy_load_one(w, slot, cand[c]); loaded++; }
+            if (near) image_ask(w, slot->href, &slot->deferred);
         }
     }
     size_t n = rd_count(w->doc);
@@ -16643,10 +16694,9 @@ static int load_lazy_images(browser_window *w, const rc_layout *L, double origin
         size_t idx = 0;
         if (bk->kind != RD_IMAGE || bk->href == NULL) continue;
         ui_image *slot = lazy_slot(w, bk->href, &idx);
-        if (slot != NULL && slot->deferred && !seen[idx]) { lazy_load_one(w, slot, bk); loaded++; }
+        if (slot != NULL && slot->deferred == IMG_DEFERRED && !seen[idx]) image_ask(w, slot->href, &slot->deferred);
     }
     free(seen);
-    return loaded;
 }
 
 /* Fetches the deferred CSS background-images whose box is near the viewport (spec/lazy_load.md).
@@ -16655,12 +16705,11 @@ static int load_lazy_images(browser_window *w, const rc_layout *L, double origin
 static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double origin,
                                 double content_top, double content_h) {
     int any = 0;
-    for (size_t i = 0; i < w->bg_image_count; ++i) if (w->bg_images[i].deferred) { any = 1; break; }
-    if (!any || w->live.tab_worker == NULL || tab_async_busy(w->live.tab_worker)) return;
-    int loaded = 0;
-    for (size_t i = 0; i < w->bg_image_count && loaded < UI_LAZY_PER_PASS; ++i) {
+    for (size_t i = 0; i < w->bg_image_count; ++i) if (w->bg_images[i].deferred == IMG_DEFERRED) { any = 1; break; }
+    if (!any) return;
+    for (size_t i = 0; i < w->bg_image_count; ++i) {
         ui_bg_image *slot = &w->bg_images[i];
-        if (!slot->deferred || slot->url == NULL) continue;
+        if (slot->deferred != IMG_DEFERRED || slot->url == NULL) continue;
         int near = 1;                                  /* unplaced => near */
         for (size_t b = 0; b < L->nbox; ++b) {
             if (L->boxes[b].block_id != slot->box) continue;
@@ -16669,7 +16718,7 @@ static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double or
             break;
         }
         if (!near) continue;
-        slot->deferred = 0;
+        slot->deferred = IMG_SETTLED;
         const ui_bg_image *twin = NULL;
         for (size_t j = 0; j < w->bg_image_count; ++j)
             if (j != i && !w->bg_images[j].deferred && w->bg_images[j].surface != NULL
@@ -16681,9 +16730,7 @@ static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double or
             slot->nat_w = twin->nat_w; slot->nat_h = twin->nat_h;
             continue;
         }
-        fetch_decode_image(w, w->live.tab_worker, gui_image_fetch, w, slot->url, NULL, 0,
-                           &slot->surface, &slot->nat_w, &slot->nat_h);
-        loaded++;
+        image_ask(w, slot->url, &slot->deferred);
     }
 }
 
@@ -16876,7 +16923,7 @@ static void paint_structured(cairo_t *cr, browser_window *w, double content_top,
     rc_layout *Lp = NULL;
     int owned = 0;
     double origin;
-    for (int lazy_pass = 0;; ++lazy_pass) {
+    {
         Lp = layout_for_frame(cr, w, content_w, content_h);
         if (Lp == NULL) {
             layout_doc(cr, w, content_w, &Lown);
@@ -16894,12 +16941,7 @@ static void paint_structured(cairo_t *cr, browser_window *w, double content_top,
         if (w->scroll < 0.0) w->scroll = 0.0;
         if (w->scroll > max_scroll) w->scroll = max_scroll;
         origin = content_top + page_gutter(w) - w->scroll;
-        /* Lazy images that just came near the viewport load now, then the flow is re-laid
-         * out with their real size (bounded passes). */
-        if (lazy_pass >= UI_LAZY_PASSES ||
-            load_lazy_images(w, Lp, origin, content_top, content_h) == 0)
-            break;
-        if (owned) { rc_free(&Lown); owned = 0; }   /* a retained one is re-keyed next pass */
+        load_lazy_images(w, Lp, origin, content_top, content_h);
     }
     frame_undo undo = { NULL, { 0 }, 0 };
     w->pin_dy = w->scroll;
@@ -17396,7 +17438,7 @@ static long write_doc_png(browser_window *w, const char *path) {
 static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const char *url,
                                              int bw, int bh,
                                              tab_fetch_fn img_fetch, void *fetch_ctx,
-                                             jg_table *geom, imc_cache *memo) {
+                                             jg_table *geom, imc_cache *memo, browser_window *painter) {
     cairo_surface_t *out = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, bw, bh);
     if (cairo_surface_status(out) != CAIRO_STATUS_SUCCESS) {
         cairo_surface_destroy(out);
@@ -17418,6 +17460,7 @@ static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const
         fw.focused_input = -1;
         fw.paint_geom = geom;
         fw.img_memo = memo;
+        fw.painter = painter;
         fw.cur_top = strdup(url);
         if (ft != NULL && img_fetch != NULL) {
             load_images(&fw, ft, img_fetch, fetch_ctx, 0);
@@ -17472,7 +17515,7 @@ static void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot
     if (w->live.frames != NULL && w->live.frame_imgs == NULL)
         w->live.frame_imgs = imc_new(FC_FRAME_IMG_MEMO_ENTRIES, FC_FRAME_IMG_MEMO_BYTES, memo_surface_free);
     cairo_surface_t *surf = render_frame_surface(v, ft, abs, bw, bh, img_fetch, fetch_ctx, &g,
-                                                 w->live.frame_imgs);
+                                                 w->live.frame_imgs, (w->display != NULL) ? w : NULL);
     /* The frame's JS measures itself on the layout just painted (spec/frame_broker.md 9): a new
      * table is delivered on the frames' next tick, which is brought forward. */
     if (fh_set_geometry(w->live.frames, abs, &g) == 1) {
@@ -17488,10 +17531,12 @@ static void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot
 }
 
 /* A script tick rebuilt the document: its canvases carry new pixels (spec/js_canvas.md 4). */
-static int ensure_frame_slots(browser_window *w);
+static int ensure_image_slots(browser_window *w);
+static void ensure_bg_slots(browser_window *w);
 static void refresh_canvas_slots(browser_window *w) {
     if (w->doc == NULL) return;
-    (void)ensure_frame_slots(w);
+    (void)ensure_image_slots(w);
+    ensure_bg_slots(w);
     size_t n = rd_count(w->doc);
     for (size_t i = 0; i < n; ++i) {
         const rd_block *b = rd_at(w->doc, i);
@@ -17503,15 +17548,15 @@ static void refresh_canvas_slots(browser_window *w) {
 
 /* Repaints every live-frame box from the frames' current documents; called when the frame host's
  * generation moved (a frame loaded, ran a timer, or closed). */
-/* A frame is only marked after the first view is built (its scan runs with the page's scripts), so
- * the load that sized w->images never saw it: register one slot per live-frame block that has none. */
-static int ensure_frame_slots(browser_window *w) {
+/* The document changed after the load that sized w->images: a script inserted an image, or a live
+ * frame was marked by its scan. One slot per block that has none; an image is fetched when its row
+ * nears the viewport, like any lazy one. */
+static int ensure_image_slots(browser_window *w) {
     size_t n = rd_count(w->doc), need = 0;
     for (size_t i = 0; i < n; ++i) {
         const rd_block *b = rd_at(w->doc, i);
         if (b->kind == RD_IMAGE && b->img_decision == RDP_IMG_ALLOW
-            && (is_frame_href(b->href) || is_canvas_href(b->href))
-            && find_image(w, b->href) == NULL) need++;
+            && b->href != NULL && find_image(w, b->href) == NULL) need++;
     }
     if (need == 0) return 0;
     if (w->image_count > SIZE_MAX / sizeof *w->images - need) return 0;
@@ -17522,16 +17567,114 @@ static int ensure_frame_slots(browser_window *w) {
     for (size_t i = 0; i < n; ++i) {
         const rd_block *b = rd_at(w->doc, i);
         if (b->kind != RD_IMAGE || b->img_decision != RDP_IMG_ALLOW
-            || !(is_frame_href(b->href) || is_canvas_href(b->href))
-            || find_image(w, b->href) != NULL) continue;
+            || b->href == NULL || find_image(w, b->href) != NULL) continue;
         ui_image *slot = &w->images[w->image_count];
         memset(slot, 0, sizeof *slot);
         slot->href = strdup(b->href);
         if (slot->href == NULL) continue;
         w->image_count++;
+        if (!is_frame_href(b->href) && !is_canvas_href(b->href)) slot->deferred = IMG_DEFERRED;
         added = 1;
     }
     return added;
+}
+
+/* The same for CSS backgrounds: a class a script set can name an image nothing asked for yet. Box
+ * ids are the new document's, so the slots still waiting are re-aimed. */
+static void ensure_bg_slots(browser_window *w) {
+    size_t nb = rd_box_count(w->doc);
+    for (size_t k = 0; k < w->bg_image_count; ++k)
+        if (w->bg_images[k].deferred == IMG_DEFERRED) w->bg_images[k].box = -1;
+    for (size_t i = 0; i < nb; ++i) {
+        const pv_box_def *bx = rd_box_at(w->doc, i);
+        const char *urls[3] = { bx->bg_image_url, bx->bg_image_url2, bx->mask_url };
+        for (int q = 0; q < 3; ++q) {
+            const char *u = urls[q];
+            if (u[0] == '\0' || (w->cur_top == NULL && !du_is_data_url(u))) continue;
+            size_t k = 0;
+            while (k < w->bg_image_count && strcmp(w->bg_images[k].url != NULL ? w->bg_images[k].url : "", u) != 0) ++k;
+            if (k < w->bg_image_count) {
+                if (w->bg_images[k].box < 0) w->bg_images[k].box = (int)i;
+                continue;
+            }
+            if (w->bg_image_count >= SIZE_MAX / sizeof *w->bg_images - 1) return;
+            ui_bg_image *g = (ui_bg_image *)realloc(w->bg_images, (w->bg_image_count + 1) * sizeof *g);
+            if (g == NULL) return;
+            w->bg_images = g;
+            memset(&g[k], 0, sizeof g[k]);
+            g[k].url = strdup(u);
+            g[k].box = (int)i;
+            if (g[k].url == NULL) return;
+            g[k].deferred = IMG_DEFERRED;
+            w->bg_image_count++;
+        }
+    }
+}
+
+/* Settles every slot of one page that waits for r. */
+static void image_fill(const il_result *r, cairo_surface_t *surf, ui_image *im, size_t nim,
+                       ui_bg_image *bg, size_t nbg, const rd_doc *doc) {
+    int iw = (int)img_css_w(&r->pixels), ih = (int)img_css_h(&r->pixels);
+    for (size_t i = 0; i < nim; ++i) {
+        if (im[i].deferred != IMG_ASKED || strcmp(im[i].href, r->href) != 0) continue;
+        im[i].deferred = IMG_SETTLED;
+        if (surf == NULL) continue;
+        im[i].surface = cairo_surface_reference(surf);
+        im[i].nat_w = iw;
+        im[i].nat_h = ih;
+    }
+    for (size_t i = 0; i < nbg; ++i) {
+        if (bg[i].deferred != IMG_ASKED || strcmp(bg[i].url, r->href) != 0) continue;
+        bg[i].deferred = IMG_SETTLED;
+        if (surf == NULL) continue;
+        bg[i].surface = cairo_surface_reference(surf);
+        bg[i].nat_w = iw;
+        bg[i].nat_h = ih;
+    }
+    for (size_t i = 0; surf == NULL && doc != NULL && i < rd_count(doc); ++i) {
+        rd_block *b = (rd_block *)rd_at(doc, i);          /* why devtools says it is missing */
+        if (b->kind == RD_IMAGE && b->href != NULL && strcmp(b->href, r->href) == 0) b->img_fail = IMG_FAIL_FETCH;
+    }
+}
+
+/* Keeps an image a frame of this page is waiting for. 1 when its frames must repaint. */
+static int frame_image_land(page_live *l, const il_result *r, cairo_surface_t *surf) {
+    size_t i = 0;
+    while (i < l->frame_wantn && strcmp(l->frame_want[i], r->href) != 0) ++i;
+    if (i == l->frame_wantn || surf == NULL || l->frame_imgs == NULL) return 0;
+    size_t bytes = (size_t)cairo_image_surface_get_stride(surf) * (size_t)cairo_image_surface_get_height(surf);
+    (void)imc_put(l->frame_imgs, r->href, cairo_surface_reference(surf), (int)img_css_w(&r->pixels),
+                  (int)img_css_h(&r->pixels), bytes);
+    l->frames_gen = ~fh_generation(l->frames);   /* the boxes on screen predate it */
+    return 1;
+}
+
+static void refresh_frame_images(browser_window *w);
+
+/* Images that arrived decoded: each belongs to the page whose loader asked, on screen or parked. */
+static void images_land(browser_window *w) {
+    il_result *r;
+    int shown = 0, frames = 0;
+    while (read(w->img_pipe[0], &r, sizeof r) == (ssize_t)sizeof r) {
+        cairo_surface_t *surf = surface_from_pixels(&r->pixels);
+        if (w->live.imgs != NULL && il_uid(w->live.imgs) == r->uid) {
+            if (w->live.imgs_pending > 0) w->live.imgs_pending--;
+            image_fill(r, surf, w->images, w->image_count, w->bg_images, w->bg_image_count, w->doc);
+            frames |= frame_image_land(&w->live, r, surf);
+            shown = 1;
+        }
+        for (int i = 0; i < w->tab_count; ++i) {
+            tab_ctx *c = &w->tab_slots[i];
+            if (i == w->active_tab || c->live.imgs == NULL || il_uid(c->live.imgs) != r->uid) continue;
+            if (c->live.imgs_pending > 0) c->live.imgs_pending--;
+            image_fill(r, surf, c->images, c->image_count, c->bg_images, c->bg_image_count, c->doc);
+            (void)frame_image_land(&c->live, r, surf);
+        }
+        if (surf != NULL) cairo_surface_destroy(surf);
+        il_result_free(r);
+    }
+    if (frames) refresh_frame_images(w);
+    if (shown) redraw(w);
 }
 
 static void refresh_frame_images(browser_window *w) {
@@ -17542,7 +17685,7 @@ static void refresh_frame_images(browser_window *w) {
         if (w->freebug != NULL) freebug_redraw(w);
     }
     if (w->doc == NULL) return;
-    int fresh = ensure_frame_slots(w);
+    int fresh = ensure_image_slots(w);
     if (w->images == NULL) return;
     unsigned gen = fh_generation(w->live.frames);
     if (gen == w->live.frames_gen && !fresh) return;
@@ -18492,6 +18635,7 @@ static void scroll_to_fragment_ex(browser_window *w, const char *fragment, const
     if (w->live.tab_worker == NULL || w->doc == NULL || w->cairo_surface == NULL) return;
     tab_anchor a;
     tab_page page;
+    settle_page(w);
     if (tab_anchor_query_ex(w->live.tab_worker, fragment, push_url, flags, &a, &page) != TAB_OK) return;
     srq_req later = page.scroll;
     dom_node_id *later_h = page.scroll_handles;
@@ -18730,7 +18874,6 @@ static void open_link_background(browser_window *w, const char *href) {
 /* Makes url the page's base (link/image resolution) without touching the cached
  * source: after pushState the document's URL changes in place, like Firefox. */
 static void set_page_url(browser_window *w, const char *url) {
-    gui_quiesce(w);   /* a background tick reads what this changes */
     if (url == NULL) return;
     char *copy = strdup(url);
     if (copy == NULL) return;
@@ -18740,15 +18883,30 @@ static void set_page_url(browser_window *w, const char *url) {
 
 /* A socket event from the hub goes to the page as OP_WS_EVENT; the refreshed view is
  * applied like a click (handlers may mutate the DOM, send, navigate). */
+static void input_pump(browser_window *w);
 static void gui_ws_emit(void *ctx, int id, int kind, int code, const char *data, size_t len) {
     browser_window *w = (browser_window *)ctx;
-    if (w->live.tab_worker == NULL) return;
-    tab_page page;
-    memset(&page, 0, sizeof page);
-    if (tab_ws_event(w->live.tab_worker, id, kind, code, data, len, &page) == TAB_OK)
-        (void)apply_click_result(w, &page);
-    tab_page_free(&page);
-    redraw(w);
+    if (w->live.tab_worker == NULL || len == (size_t)-1) return;
+    iq_item it;
+    iq_item_init(&it, IQ_MESSAGE, 0);
+    it.msg_id = id;
+    it.msg_kind = kind;
+    it.msg_code = code;
+    it.value = (char *)malloc(len + 1);
+    if (it.value == NULL) return;
+    if (len != 0) memcpy(it.value, data, len);
+    it.value[len] = '\0';
+    it.value_len = len;
+    if (iq_push(&w->live.inputs, &it) != 0) {    /* flooded: deliver in order, now, as a last resort */
+        settle_page(w);
+        tab_page page;
+        memset(&page, 0, sizeof page);
+        if (tab_ws_event(w->live.tab_worker, id, kind, code, data, len, &page) == TAB_OK)
+            (void)apply_click_result(w, &page);
+        tab_page_free(&page);
+        redraw(w);
+    }
+    input_pump(w);
 }
 
 /* Opens/sends/closes the page's WebSockets (trusted host only; spec/js_dom.md 7f).
@@ -18777,11 +18935,7 @@ static void frames_drain(browser_window *w) {
         char *m = w->live.frame_q[0];
         memmove(&w->live.frame_q[0], &w->live.frame_q[1], (w->live.frame_qn - 1) * sizeof w->live.frame_q[0]);
         w->live.frame_qn--;
-        tab_page page;
-        memset(&page, 0, sizeof page);
-        if (tab_ws_event(w->live.tab_worker, 0, TAB_WSE_FRAME_MSG, 0, m, strlen(m), &page) == TAB_OK)
-            (void)apply_click_result(w, &page);
-        tab_page_free(&page);
+        gui_ws_emit(w, 0, TAB_WSE_FRAME_MSG, 0, m, strlen(m));
         free(m);
     }
     w->frame_draining = 0;
@@ -18794,7 +18948,7 @@ static void frames_apply(browser_window *w, const tab_page *page) {
         if (page->ws[i].kind >= TAB_WS_FRAME_POST && page->ws[i].kind <= TAB_WS_FRAME_CLOSE) any = 1;
     if (!any || !page_trusted(w) || w->cur_top == NULL) return;
     if (w->live.frames == NULL) {
-        w->live.frames = fh_new(w->cur_top, gui_subresource_fetch, w, gui_frame_top_msg, w);
+        w->live.frames = fh_new(w->cur_top, gui_async_fetch, w->live.net_ctx, gui_frame_top_msg, w);
         fh_set_media_decoder(w->live.frames, mf_decode_media);
         fh_set_window_hooks(w->live.frames, gui_frame_uid, gui_frame_win, w);
         fh_set_port_hook(w->live.frames, gui_port_hook, w, w->live.uid);
@@ -18878,6 +19032,7 @@ static void history_step(browser_window *w, int steps) {
         tab_page page;
         memset(&page, 0, sizeof page);
         /* TAB_ERR_RENDER: a page without JS has no history of its own to move. */
+        settle_page(w);
         tab_status ps = tab_popstate(w->live.tab_worker, browser_doc_index(&w->bs), &page);
         if (ps == TAB_OK || ps == TAB_ERR_RENDER) {
             browser_commit_pending(&w->bs);   /* same document: nothing to wait for */
@@ -18907,6 +19062,7 @@ static void refresh_fragment_target(browser_window *w) {
     const char *f = url_fragment(browser_current_url(&w->bs));
     tab_anchor a;
     tab_page page;
+    settle_page(w);
     if (tab_anchor_query(w->live.tab_worker, (f != NULL) ? f : "", NULL, &a, &page) == TAB_OK
         && page.view != NULL) {
         page.scroll.kind = SRQ_NONE;   /* the entry's saved scroll is what comes back */
@@ -19161,7 +19317,6 @@ static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_
 static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
     uint32_t back = w->live.uid;
     if (idx != w->active_tab) {
-        gui_quiesce(w);
         tab_save(w);
         w->active_tab = idx;
         tab_restore(w);
@@ -19193,7 +19348,6 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
     }
     int b = tab_index_of_uid(w, back);
     if (b >= 0 && b != w->active_tab) {
-        gui_quiesce(w);
         tab_save(w);
         w->active_tab = b;
         tab_restore(w);
@@ -19281,7 +19435,8 @@ static int apply_click_result(browser_window *w, tab_page *page) {
     /* A lazy tick that found the document untouched carries no view: the laid-out document,
      * the hover state and the page title/text all stay exactly as they are. */
     if (!page->unchanged) {
-        if (w->doc != NULL) { rd_free(w->doc); set_doc(w, NULL); }
+        rd_doc *old = w->doc;
+        set_doc(w, NULL);
         int had_hover = (w->hover_href != NULL);
         w->hover_href = NULL; /* aliased the doc we just freed; re-resolved below */
         w->hover_cursor = CSS_CUR_UNSET;
@@ -19291,7 +19446,8 @@ static int apply_click_result(browser_window *w, tab_page *page) {
             set_doc(w, doc);
         }
         refresh_canvas_slots(w);
-        rebuild_inputs(w);
+        refresh_inputs(w, old);
+        if (old != NULL) rd_free(old);
         browser_set_page(&w->bs, page->title, page->text, 0);
         /* The pointer has not moved but what is under it may have: re-resolve now, or the
          * status strip keeps naming a link of the old document until the next motion (and
@@ -19338,39 +19494,118 @@ static int apply_click_result(browser_window *w, tab_page *page) {
     return 0;
 }
 
-/* Completion of the tab's background job (tab_tick_async / tab_geometry_async). A tick's refreshed
- * view is applied exactly like a synchronous one; a geometry job has nothing to apply. A result
+static void follow_link(browser_window *w, const char *href);
+static void submit_form(browser_window *w, const rd_block *rep);
+static void submit_form_now(browser_window *w, const rd_block *rep);
+static void page_key_default(browser_window *w, xkb_keysym_t sym);
+
+/* The control the current document paints for a node, or NULL: a handler may have rebuilt it. */
+static const rd_block *control_of_node(const browser_window *w, int node, int type) {
+    for (size_t i = 0; w->doc != NULL && i < rd_count(w->doc); ++i) {
+        const rd_block *b = rd_at(w->doc, i);
+        if (b->kind == RD_INPUT && (int)b->node_id == node && (type < 0 || (int)b->input_type == type)) return b;
+    }
+    return NULL;
+}
+
+/* Starts the next queued event on the page's worker, unless it is busy. */
+static void input_pump(browser_window *w) {
+    if (w->live.tab_worker == NULL) { iq_clear(&w->live.inputs); return; }
+    if (w->live.inputs.n == 0 || tab_async_busy(w->live.tab_worker)) return;
+    iq_item_free(&w->live.input_now);
+    if (!iq_pop(&w->live.inputs, &w->live.input_now)) return;
+    if (tab_input_async(w->live.tab_worker, &w->live.input_now) != TAB_OK)
+        iq_item_free(&w->live.input_now);
+}
+
+/* Queues one event for the page; its default action waits for the page's verdict. */
+static void input_post(browser_window *w, iq_item *it) {
+    if (!w->caps.js || w->live.tab_worker == NULL) { iq_item_free(it); return; }
+    (void)iq_push(&w->live.inputs, it);
+    input_pump(w);
+}
+
+/* What the window does after the page saw the event (activation behavior). navigated: a handler
+ * already left this document. Returns 1 when it did something the window must show. */
+static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated) {
+    if (it->kind == IQ_EVENT && strcmp(it->type, "hostkey") == 0) {
+        w->live.js_edit_focus = (prevented == 2);
+        w->live.key_wait_ms = (w->live.inputs.n != 0) ? now_ms() : 0;
+        if (!prevented && !navigated && it->sym != 0) page_key_default(w, (xkb_keysym_t)it->sym);   /* repaints itself */
+        return 0;
+    }
+    if (navigated || prevented) return 0;
+    if (it->kind == IQ_CLICK && it->href != NULL) {
+        follow_link(w, it->href);
+        return 1;
+    }
+    const rd_block *b = NULL;
+    if (it->kind == IQ_CLICK && it->submit_node >= 0) b = control_of_node(w, it->submit_node, PV_IN_SUBMIT_BOX);
+    else if (it->kind == IQ_SUBMIT) b = control_of_node(w, it->node, -1);
+    if (b == NULL) return 0;
+    if (it->kind == IQ_SUBMIT) submit_form_now(w, b);
+    else submit_form(w, b);
+    return 1;
+}
+
+/* Keys a busy page did not answer in time act on the window anyway (spec/input_queue.md). Returns the
+ * ms until that happens, or -1. */
+static int key_wait_step(browser_window *w, uint64_t now) {
+    page_live *l = &w->live;
+    if (l->key_wait_ms == 0) return -1;
+    uint64_t due = l->key_wait_ms + FC_KEY_RESPONSE_MS;
+    if (now < due) return (int)(due - now);
+    l->key_wait_ms = 0;
+    if (l->js_edit_focus) return -1;             /* the page is taking text: its key to answer */
+    unsigned sym = l->input_now.sym;
+    l->input_now.sym = 0;
+    for (; sym != 0; sym = iq_take_key(&l->inputs)) page_key_default(w, (xkb_keysym_t)sym);
+    return -1;
+}
+
+/* Completion of the tab's background job (a tick, geometry or an input event). The refreshed view is
+ * applied exactly like a synchronous one; a geometry job has nothing to apply. A result
  * another worker call already discarded as stale is simply not there. */
 static void on_tab_async(browser_window *w) {
     if (w->live.tab_worker == NULL) return;
     tab_page tp;
     tab_status st = TAB_ERR_IO;
-    int was_tick = 0;
-    if (tab_async_finish(w->live.tab_worker, &tp, &st, &was_tick) != TAB_OK) return;
+    int kind = 0;
+    if (tab_async_finish(w->live.tab_worker, &tp, &st, &kind) != TAB_OK) return;
+    iq_item it = w->live.input_now;
+    if (kind == TAB_JOB_INPUT) memset(&w->live.input_now, 0, sizeof w->live.input_now);
+    else memset(&it, 0, sizeof it);
     int repaint = 1;
-    if (was_tick && st == TAB_OK) {
+    if (kind == TAB_JOB_INPUT && it.kind == IQ_SUBMIT) {
+        /* The handlers' mutations travel with a tick: ask for one now. */
+        if (w->live.js_ticks_left > 0) { w->live.js_tick_elapsed = 0; w->live.js_tick_due_ms = now_ms(); }
+        (void)input_default(w, &it, (st == TAB_OK) ? tp.default_prevented : 0, 0);
+    } else if (kind != 0 && st == TAB_OK) {
         /* Nothing on screen moved when the document is untouched and the console (shown by
          * Freebug) did not grow; a navigation or a new tab repaints on its own path. */
         size_t lines_before = fb_buffer_count(&w->live.console);
-        int same_doc = tp.unchanged;
+        int same_doc = tp.unchanged, prevented = tp.default_prevented;
         size_t lines_after = fb_buffer_count(&tp.console);
         int handled = apply_click_result(w, &tp);
-        tab_page_free(&tp);
         if (same_doc && !handled && lines_after == lines_before) repaint = 0;
+        if (kind == TAB_JOB_INPUT && input_default(w, &it, prevented, handled)) repaint = 1;
+    } else if (kind == TAB_JOB_INPUT) {
+        (void)input_default(w, &it, 0, 0);      /* the page could not answer: a dead page stays navigable */
     }
+    tab_page_free(&tp);
+    iq_item_free(&it);
+    input_pump(w);
     if (repaint) redraw(w);
 }
 
-static void gui_quiesce(browser_window *w) {
+/* Collects a finished (or running) job before a call that would discard it. */
+static void settle_page(browser_window *w) {
     if (w->live.tab_worker != NULL && tab_async_busy(w->live.tab_worker)) on_tab_async(w);
 }
 
-/* Dispatches a click to the live worker for the node under the cursor. If the node
- * is a link and the handler does not prevent the default, the link is followed.
- * The link target aliases w->doc, which apply_click_result frees when it rebuilds
- * the view; own a copy up front so following the link afterward never reads freed
- * memory (the href pointer, not its contents, was all the old code preserved). */
-static void dispatch_click(browser_window *w, double px, double py) {
+/* Sends a click on the node under the cursor to the page. Its default action -- following the link,
+ * or submitting through submit_node (a styled submit control, -1 = none) -- waits for the handlers. */
+static void dispatch_click(browser_window *w, double px, double py, int submit_node) {
     /* Check video click (play button / placeholder) before dispatching to the
      * worker, since video blocks have no text fragments for node_at_point. */
     /* Prevent re-entrant clicks while video is already playing: the feeder
@@ -19409,28 +19644,22 @@ static void dispatch_click(browser_window *w, double px, double py) {
         return;
     }
 
-    if (w->live.tab_worker == NULL) return;
     dom_node_id nid = node_at_point(w, px, py);
-    if (nid == DOM_NODE_NONE) return;
-
-    const char *href_alias = link_at_point(w, px, py);
-    char *href = (href_alias != NULL) ? strdup(href_alias) : NULL;
-
-    tab_page page;
-    memset(&page, 0, sizeof page);
-    double ctop, ch;
-    content_geometry(w, &ctop, &ch);
-    if (tab_click_at(w->live.tab_worker, nid, (int)lround(px), (int)lround(py - ctop), &page) != TAB_OK) {
-        browser_set_status(&w->bs, "Click handler failed.", now_ms());
-        free(href);
+    const char *href = link_at_point(w, px, py);
+    if (!w->caps.js || w->live.tab_worker == NULL || nid == DOM_NODE_NONE) {
+        if (href != NULL) { char *own = strdup(href); if (own != NULL) follow_link(w, own); free(own); }
+        else if (submit_node >= 0) submit_form(w, control_of_node(w, submit_node, PV_IN_SUBMIT_BOX));
         return;
     }
-
-    int navigated = apply_click_result(w, &page);
-    int prevented = page.default_prevented;
-    tab_page_free(&page);
-    if (href != NULL && !navigated && !prevented) follow_link(w, href);
-    free(href);
+    double ctop, ch;
+    content_geometry(w, &ctop, &ch);
+    iq_item it;
+    iq_item_init(&it, IQ_CLICK, (int)nid);
+    it.x = (int)lround(px);
+    it.y = (int)lround(py - ctop);
+    it.href = (href != NULL) ? strdup(href) : NULL;
+    it.submit_node = submit_node;
+    input_post(w, &it);
 }
 
 /* Returns the painted form control under (px, py), or NULL. Mirrors the layout and
@@ -19605,10 +19834,113 @@ static void save_current_page(browser_window *w) {
     save_download(w, url, w->cur_html, w->cur_html_len, "text/html", NULL);
 }
 
+/* The document of j becomes the window's: its entry, source, origin and connection. */
+static void adopt_document(browser_window *w, fetch_job *j) {
+    browser_commit_pending(&w->bs);   /* the document landed: its entry is real now */
+    clear_doc(w);
+    w->scroll = 0.0; w->focused_input = -1;
+
+    char *html = j->html;
+    size_t len = j->html_len;
+    j->html = NULL; /* ownership moves into the page cache */
+    if (html == NULL) { html = strdup(""); len = 0; }
+
+    /* Image policy resolves srcs against this origin (the requested URL, as before). */
+    set_cache(w, html, len, j->url);
+    w->conn_known = 1;               /* this document is exactly what this fetch delivered */
+    w->conn_downgrade = j->downgraded;
+    memcpy(w->conn_tls, j->tls, sizeof w->conn_tls);
+    memcpy(w->conn_group, j->group, sizeof w->conn_group);
+    if (j->is_post) browser_set_url_bar(&w->bs, j->url); /* reflect action URL; no history push */
+}
+
+/* The first paint of a navigation whose scripts are still running (spec/page_load.md). */
+static void show_preview(browser_window *w, fetch_job *j) {
+    adopt_document(w, j);
+    page_leave(w);
+    w->previewed_nav = nt_id(j->nav);
+    w->caps.js = page_wc(w).js;
+    browser_set_page(&w->bs, j->preview_title, "", 0);
+    rd_doc *doc = NULL;
+    if (rd_build(j->preview, wc_render_caps(page_wc(w)), w->cur_top, &doc) == RD_OK) set_doc(w, doc);
+    w->page_load_mono_ms = now_ms();
+    rebuild_inputs(w);
+    show_images(w);
+    redraw(w);
+}
+
+static void preview_drop(browser_window *w) {
+    fetch_job_free(w->preview);
+    w->preview = NULL;
+}
+
+/* Shows a held first paint once the page had its chance to complete. Returns the ms left, or -1. */
+static int preview_step(browser_window *w, uint64_t now) {
+    if (w->preview == NULL) return -1;
+    if (w->preview->nav != w->nav || nt_cancelled(w->nav)) { preview_drop(w); return -1; }
+    if (now < w->preview_due_ms) return (int)(w->preview_due_ms - now);
+    fetch_job *j = w->preview;
+    w->preview = NULL;
+    show_preview(w, j);
+    fetch_job_free(j);
+    return -1;
+}
+
+/* The document of a navigation replaces the page on screen. g = its finished load, or NULL to render
+ * here (no thread or worker could be had). */
+static void show_loaded(browser_window *w, fetch_job *j, gui_load *g) {
+    preview_drop(w);
+    int keep = (g != NULL && w->previewed_nav != 0 && w->previewed_nav == nt_id(j->nav));
+    w->previewed_nav = 0;
+    if (!keep) adopt_document(w, j);
+    if (g != NULL) render_apply(w, g, 1, keep);
+    else render_current_ex(w, 1);
+    if (!keep || w->scroll == 0.0) scroll_to_url_fragment(w);   /* the user may be reading already */
+
+    if (j->downgraded == DOWNGRADE_ALLOWLISTED) {
+        browser_set_status(&w->bs,
+            "Warning: allowlisted host loaded below Freedom's standard "
+            "(possibly TLS 1.2 / weak crypto).", now_ms());
+    } else if (j->downgraded == DOWNGRADE_CLASSICAL_KE) {
+        browser_set_status(&w->bs,
+            "Warning: connection is not post-quantum (classical TLS 1.3).", now_ms());
+    }
+    redraw(w);
+}
+
 static void deliver_fetch_result(browser_window *w, fetch_job *j) {
     if (j->nav == NULL || j->nav != w->nav || nt_cancelled(j->nav))
         return;                       /* superseded or abandoned navigation */
+    if (j->fonts != NULL) {           /* font-display: swap */
+        w->fonts_pending = 0;
+        fonts_drop(w->live.fonts);
+        w->live.fonts = j->fonts;
+        j->fonts = NULL;
+        redraw(w);
+        return;
+    }
+    if (j->preview != NULL) {         /* held a moment: a page that completes now never flashes */
+        fetch_job *pj = (fetch_job *)malloc(sizeof *pj);
+        if (pj == NULL) return;
+        *pj = *j;
+        memset(j, 0, sizeof *j);
+        preview_drop(w);
+        w->preview = pj;
+        w->preview_due_ms = now_ms() + FC_PREVIEW_HOLD_MS;
+        return;
+    }
     w->loading = 0;
+    if (j->load != NULL) {
+        gui_load *g = j->load;
+        j->load = NULL;
+        if (j->rerender) {
+            render_apply(w, g, 0, 0);
+            redraw(w);
+        } else {
+            show_loaded(w, j, g);
+        }
+        return;
+    }
 
     if (j->status != SF_OK) {
         browser_commit_pending(&w->bs);   /* the error page is this entry's document */
@@ -19642,34 +19974,9 @@ static void deliver_fetch_result(browser_window *w, fetch_job *j) {
         return;
     }
 
-    browser_commit_pending(&w->bs);   /* the document landed: its entry is real now */
-    clear_doc(w);
-    w->scroll = 0.0; w->focused_input = -1;
-
-    char *html = j->html;
-    size_t len = j->html_len;
-    j->html = NULL; /* ownership moves into the page cache */
-    if (html == NULL) { html = strdup(""); len = 0; }
-
-    /* Image policy resolves srcs against this origin (the requested URL, as before). */
-    set_cache(w, html, len, j->url);
-    w->conn_known = 1;               /* this document is exactly what this fetch delivered */
-    w->conn_downgrade = j->downgraded;
-    memcpy(w->conn_tls, j->tls, sizeof w->conn_tls);
-    memcpy(w->conn_group, j->group, sizeof w->conn_group);
-    if (j->is_post) browser_set_url_bar(&w->bs, j->url); /* reflect action URL; no history push */
-    render_current_ex(w, 1); /* a fresh load may honor a JS-requested navigation */
-    scroll_to_url_fragment(w);
-
-    if (j->downgraded == DOWNGRADE_ALLOWLISTED) {
-        browser_set_status(&w->bs,
-            "Warning: allowlisted host loaded below Freedom's standard "
-            "(possibly TLS 1.2 / weak crypto).", now_ms());
-    } else if (j->downgraded == DOWNGRADE_CLASSICAL_KE) {
-        browser_set_status(&w->bs,
-            "Warning: connection is not post-quantum (classical TLS 1.3).", now_ms());
-    }
-    redraw(w);
+    /* The document is in; its scripts run on another thread and the page on screen stays alive until
+     * the new one can replace it (spec/page_load.md). */
+    if (!load_launch(w, j)) show_loaded(w, j, NULL);
 }
 
 /* Drains every completed fetch the worker threads have posted (the read end is
@@ -19694,7 +20001,7 @@ static void drain_fetch_results(browser_window *w) {
                 if (j->html == NULL || !dt_scan(j->html, j->html_len, c->ready_title,
                                                 sizeof c->ready_title))
                     c->ready_title[0] = '\0';
-                c->loading = 0;
+                if (j->preview == NULL) c->loading = 0;      /* a first paint: the page still loads */
                 j = NULL;
                 redraw(w);
                 break;
@@ -19733,6 +20040,18 @@ static void toggle_choice(browser_window *w, const rd_block *ctl) {
  * pure form module (fail closed to https), and dispatches GET (navigate) or POST.
  * The caller is responsible for the follow-up redraw. */
 static void submit_form(browser_window *w, const rd_block *rep) {
+    if (w->doc == NULL || rep == NULL) return;
+    if (w->caps.js && w->live.tab_worker != NULL && rep->node_id != DOM_NODE_NONE && rep->form_id >= 0
+        && !w->config_page) {
+        iq_item it;
+        iq_item_init(&it, IQ_SUBMIT, (int)rep->node_id);   /* the submit event, then submit_form_now */
+        input_post(w, &it);
+        return;
+    }
+    submit_form_now(w, rep);
+}
+
+static void submit_form_now(browser_window *w, const rd_block *rep) {
     if (w->doc == NULL || rep == NULL) return;
     if (rep->form_id < 0) {
         browser_set_status(&w->bs, "This control is not part of a form.", now_ms());
@@ -19789,15 +20108,6 @@ static void submit_form(browser_window *w, const rd_block *rep) {
             char target[3200];
             snprintf(target, sizeof target, "about:preferences?%s", q);
             do_load(w, target);
-            return;
-        }
-    }
-
-    /* Dispatch submit event to JS before proceeding. If the handler calls
-     * preventDefault(), abort the native form submission. */
-    if (w->caps.js && w->live.tab_worker != NULL && rep->node_id != DOM_NODE_NONE) {
-        int prevented = 0;
-        if (tab_submit(w->live.tab_worker, rep->node_id, &prevented) == TAB_OK && prevented) {
             return;
         }
     }
@@ -20201,6 +20511,7 @@ static void redraw(browser_window *w) {
     if (!w->configured) return;
     if (ensure_buffer(w) != 0) return;
     double prof_p0 = gui_prof_now_ms();
+    fonts_sync(w);
     paint(w);
     gui_prof_log("paint(total)", gui_prof_now_ms() - prof_p0);
     /* FREEDOM_GUI_SHOT=path: write what the window just painted (the real on-screen
@@ -21305,7 +21616,6 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
  * and the history returns to the page on screen. Returns 1 if a load was stopped. */
 static int stop_loading(browser_window *w) {
     if (!w->loading) return 0;
-    gui_quiesce(w);
     w->net_gen++;
     nav_supersede(w);
     w->loading = 0;
@@ -21642,21 +21952,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             int hit_bid = -1;
             (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid);
             const rd_block *proxy = submit_proxy_for_box(w->doc, hit_bid);
-            /* A click that navigated (link, handler) supersedes the submit; the
-             * navigation generation says so without comparing freed pointers. */
-            unsigned long gen_before = (unsigned long)w->net_gen;
-            dom_node_id proxy_nid = (proxy != NULL) ? proxy->node_id : DOM_NODE_NONE;
-            dispatch_click(w, w->ptr_x, w->ptr_y);
-            if (proxy_nid != DOM_NODE_NONE && (unsigned long)w->net_gen == gen_before) {
-                /* Re-find it: the click handler may have rebuilt the document. */
-                const rd_block *again = NULL;
-                for (size_t i = 0; w->doc != NULL && i < rd_count(w->doc); ++i) {
-                    const rd_block *b = rd_at(w->doc, i);
-                    if (b->kind == RD_INPUT && b->input_type == PV_IN_SUBMIT_BOX
-                        && b->node_id == proxy_nid) { again = b; break; }
-                }
-                if (again != NULL) submit_form(w, again);
-            }
+            dispatch_click(w, w->ptr_x, w->ptr_y, (proxy != NULL) ? (int)proxy->node_id : -1);
         }
     }
     redraw(w);
@@ -22167,83 +22463,38 @@ static int key_sym_to_keycode(xkb_keysym_t sym) {
     }
 }
 
-/* Dispatches a JS DOM event to the worker for the given node_id. The worker
- * returns a re-derived view which is applied via apply_click_result. Since that
- * replaces w->doc and rebuilds w->inputs, focus is cleared before the call and
- * restored afterward if the input still exists. The text value is saved before
- * dispatch and restored after, so live typed content is not lost. */
+/* Queues a DOM event for node_id (spec/input_queue.md); value is the control's text after it. */
 static void dispatch_js_event(browser_window *w, dom_node_id node_id,
                               const char *event_type, const char *key,
                               int key_code, const char *value) {
-    if (!w->caps.js || w->live.tab_worker == NULL) return;
     if (node_id == DOM_NODE_NONE || event_type == NULL) return;
-
-    /* value usually IS the focused field's text (tf_text), and apply_click_result rebuilds
-     * w->inputs, freeing it: own a copy before anything can rebuild. */
-    char *own = NULL;
+    iq_item it;
+    iq_item_init(&it, IQ_EVENT, (int)node_id);
+    snprintf(it.type, sizeof it.type, "%s", event_type);
+    if (key != NULL) snprintf(it.key, sizeof it.key, "%s", key);
+    it.key_code = key_code;
     if (value != NULL) {
-        size_t vl = strlen(value);
-        if (vl == (size_t)-1) return;
-        own = (char *)malloc(vl + 1);
-        if (own == NULL) return;
-        memcpy(own, value, vl + 1);
-        value = own;
+        it.value = strdup(value);
+        if (it.value == NULL) return;
+        it.value_len = strlen(value);
     }
-
-    /* Clear focus before apply_click_result (which rebuilds w->inputs). */
-    int old_focus = w->focused_input;
-    w->focused_input = -1;
-
-    tab_page page;
-    memset(&page, 0, sizeof page);
-    if (tab_dispatch_event(w->live.tab_worker, node_id, event_type,
-                           key, key_code, value, &page) != TAB_OK) {
-        tab_page_free(&page);
-        w->focused_input = old_focus;   /* nothing was rebuilt: the field keeps its caret */
-        free(own);
-        return;
-    }
-    int navigated = apply_click_result(w, &page);
-    tab_page_free(&page);
-    if (navigated) { free(own); return; }
-
-    /* Restore focus (a focus/keydown event carries no value, and still must not drop the
-     * caret) and the live value: the fresh inputs have the defaults of the HTML value
-     * attribute, so typing survives only if re-set from the saved copy. */
-    if (old_focus >= 0) {
-        for (size_t i = 0; i < w->input_count; ++i) {
-            if (w->inputs[i].blk != NULL && w->inputs[i].blk->node_id == node_id
-                && input_is_editable(w->inputs[i].blk->input_type)) {
-                if (value != NULL) tf_set(&w->inputs[i].field, value);
-                w->focused_input = (int)i;
-                break;
-            }
-        }
-    }
-    free(own);
+    input_post(w, &it);
 }
 
-/* Dispatches a mouse DOM event to the live JS worker. Like dispatch_js_event but
- * for mouse events (mouseover/mouseout/mousemove/etc.) via tab_dispatch_mouse.
- * The refreshed view is applied with apply_click_result (same as click). */
+/* Queues a mouse DOM event; the point is in window pixels. */
 static void dispatch_mouse_event(browser_window *w, dom_node_id node_id,
                                  const char *event_type,
                                  int client_x, int client_y, int button) {
-    if (!w->caps.js || w->live.tab_worker == NULL) return;
     if (node_id == DOM_NODE_NONE || event_type == NULL) return;
-
-    tab_page page;
-    memset(&page, 0, sizeof page);
     double ctop, ch;
     content_geometry(w, &ctop, &ch);     /* window pixels -> the page viewport (clientX/Y) */
-    client_y -= (int)lround(ctop);
-    if (tab_dispatch_mouse(w->live.tab_worker, node_id, event_type,
-                           client_x, client_y, button, &page) != TAB_OK) {
-        tab_page_free(&page);
-        return;
-    }
-    apply_click_result(w, &page);
-    tab_page_free(&page);
+    iq_item it;
+    iq_item_init(&it, IQ_MOUSE, (int)node_id);
+    snprintf(it.type, sizeof it.type, "%s", event_type);
+    it.x = client_x;
+    it.y = client_y - (int)lround(ctop);
+    it.button = button;
+    input_post(w, &it);
 }
 
 /* --- Find bar control (spec/find_text.md) --- */
@@ -22358,6 +22609,49 @@ static chl_find_part fip_hot_at(const browser_window *w, double x, double y) {
     chl_findbar f;
     if (chl_findbar_compute((double)w->width, (double)w->height, &f) != CHL_OK) return CHL_FIND_NONE;
     return chl_findbar_hit(&f, x, y);
+}
+
+/* What a key does when no control of the window and no handler of the page took it. */
+static void page_key_default(browser_window *w, xkb_keysym_t sym) {
+    /* Player keys while the pointer is over a playing video (spec/video_controls.md):
+     * they win over page scrolling only there, as in Firefox with a focused <video>. */
+    if (w->video_active && w->video_rect_ok
+        && vcl_hit(NULL, &w->video_rect, w->ptr_x, w->ptr_y, NULL) != VCL_HIT_NONE) {
+        if (sym == XKB_KEY_space || sym == XKB_KEY_k) { video_toggle_pause(w); redraw(w); return; }
+        if (sym == XKB_KEY_Left || sym == XKB_KEY_Right) {
+            double step = (sym == XKB_KEY_Left) ? -VCL_SEEK_STEP_S : VCL_SEEK_STEP_S;
+            video_seek_to(w, video_position_s(w) + step);
+            redraw(w);
+            return;
+        }
+    }
+
+    {
+        /* Page scroll plus vim-style keys: j/k by line, space/b by page, gg to the
+         * top, G to the bottom. pending_g remembers a lone 'g' for the gg sequence. */
+        double line = scroll_line_px(w);
+        double page = w->theme.page_step_lines * line;
+        int was_g = w->pending_g;
+        w->pending_g = 0;
+        int scrolled = 1;
+        double goal = scroll_goal(w);
+        if (sym == XKB_KEY_Up || sym == XKB_KEY_k) { goal -= line; }
+        else if (sym == XKB_KEY_Down || sym == XKB_KEY_j) { goal += line; }
+        else if (sym == XKB_KEY_Page_Up || sym == XKB_KEY_b) { goal -= page; }
+        else if (sym == XKB_KEY_Page_Down || sym == XKB_KEY_space) { goal += page; }
+        else if (sym == XKB_KEY_Home) { goal = 0.0; }
+        else if (sym == XKB_KEY_End || sym == XKB_KEY_G) { goal = w->content_total_h; }
+        else if (sym == XKB_KEY_g) { if (was_g) goal = 0.0; else w->pending_g = 1; scrolled = was_g; }
+        else { scrolled = 0; }
+        if (scrolled) scroll_animate_to(w, goal);
+        else redraw(w);
+        /* Dispatch scroll event if the page actually scrolled. */
+        if (scrolled && w->caps.js && w->live.tab_worker != NULL) {
+            dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
+            if (nid != DOM_NODE_NONE)
+                dispatch_js_event(w, nid, "scroll", NULL, 0, NULL);
+        }
+    }
 }
 
 /* Performs the effect of a single key press. Factored out of keyboard_key so a held
@@ -22646,9 +22940,8 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
             dispatch_js_event(w, nid, "change", js_key, kc, old_val);
             /* The handler may have navigated or removed the field: focus is then gone. */
             if (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count) {
-                const rd_block *blk = w->inputs[w->focused_input].blk;
-                w->focused_input = -1;
-                submit_form(w, blk);
+                /* Focus stays in the field (Firefox): a page that cancels the submit keeps typing. */
+                submit_form(w, w->inputs[w->focused_input].blk);
             }
         } else if (sym == XKB_KEY_BackSpace) {
             tf_backspace(field);
@@ -22690,60 +22983,24 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
             if (printable && (size_t)n < sizeof txt) { memcpy(txt, utf8, (size_t)n); txt[n] = '\0'; }
             const char *jk = key_sym_to_js_key(sym);
             const char *k = (txt[0] != '\0') ? txt : jk;
-            tab_page page;
-            memset(&page, 0, sizeof page);
-            if (k != NULL && k[0] != '\0'
-                && tab_dispatch_event(w->live.tab_worker, DOM_NODE_NONE, "hostkey", k,
-                                      key_sym_to_keycode(sym), txt, &page) == TAB_OK) {
-                int taken = page.default_prevented;
-                w->live.js_edit_focus = (taken == 2);
-                int nav_away = apply_click_result(w, &page);
-                tab_page_free(&page);
-                if (nav_away || taken) { redraw(w); return; }
-            } else {
-                tab_page_free(&page);
+            if (k != NULL && k[0] != '\0') {
+                iq_item it;
+                iq_item_init(&it, IQ_EVENT, (int)DOM_NODE_NONE);
+                snprintf(it.type, sizeof it.type, "hostkey");
+                snprintf(it.key, sizeof it.key, "%s", k);
+                it.key_code = key_sym_to_keycode(sym);
+                it.value = strdup(txt);
+                it.value_len = (it.value != NULL) ? strlen(txt) : 0;
+                it.sym = (unsigned)sym;
+                if (w->live.key_wait_ms == 0) w->live.key_wait_ms = now_ms();
+                input_post(w, &it);      /* page_key_default runs unless the page took the key */
+                return;
             }
         }
     }
 
-    /* Player keys while the pointer is over a playing video (spec/video_controls.md):
-     * they win over page scrolling only there, as in Firefox with a focused <video>. */
-    if (!w->url_bar_focused && !ctrl && w->video_active && w->video_rect_ok
-        && vcl_hit(NULL, &w->video_rect, w->ptr_x, w->ptr_y, NULL) != VCL_HIT_NONE) {
-        if (sym == XKB_KEY_space || sym == XKB_KEY_k) { video_toggle_pause(w); redraw(w); return; }
-        if (sym == XKB_KEY_Left || sym == XKB_KEY_Right) {
-            double step = (sym == XKB_KEY_Left) ? -VCL_SEEK_STEP_S : VCL_SEEK_STEP_S;
-            video_seek_to(w, video_position_s(w) + step);
-            redraw(w);
-            return;
-        }
-    }
-
     if (!w->url_bar_focused) {
-        /* Page scroll plus vim-style keys: j/k by line, space/b by page, gg to the
-         * top, G to the bottom. pending_g remembers a lone 'g' for the gg sequence. */
-        double line = scroll_line_px(w);
-        double page = w->theme.page_step_lines * line;
-        int was_g = w->pending_g;
-        w->pending_g = 0;
-        int scrolled = 1;
-        double goal = scroll_goal(w);
-        if (sym == XKB_KEY_Up || sym == XKB_KEY_k) { goal -= line; }
-        else if (sym == XKB_KEY_Down || sym == XKB_KEY_j) { goal += line; }
-        else if (sym == XKB_KEY_Page_Up || sym == XKB_KEY_b) { goal -= page; }
-        else if (sym == XKB_KEY_Page_Down || sym == XKB_KEY_space) { goal += page; }
-        else if (sym == XKB_KEY_Home) { goal = 0.0; }
-        else if (sym == XKB_KEY_End || sym == XKB_KEY_G) { goal = w->content_total_h; }
-        else if (sym == XKB_KEY_g) { if (was_g) goal = 0.0; else w->pending_g = 1; scrolled = was_g; }
-        else { scrolled = 0; }
-        if (scrolled) scroll_animate_to(w, goal);
-        else redraw(w);
-        /* Dispatch scroll event if the page actually scrolled. */
-        if (scrolled && w->caps.js && w->live.tab_worker != NULL) {
-            dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
-            if (nid != DOM_NODE_NONE)
-                dispatch_js_event(w, nid, "scroll", NULL, 0, NULL);
-        }
+        page_key_default(w, sym);
         return;
     }
 
@@ -22981,7 +23238,7 @@ static const struct wl_registry_listener registry_listener = {
 static int gui_is_idle(const browser_window *w) {
     if (w->loading || w->doc == NULL || w->redraw_wanted) return 0;
     if (w->live.tab_worker != NULL && tab_async_busy(w->live.tab_worker)) return 0;
-    if (w->live.js_tick_due_ms != 0) return 0;
+    if (w->live.js_tick_due_ms != 0 || w->live.imgs_pending != 0 || w->fonts_pending) return 0;
     return w->last_paint_ms >= w->nav_start_ms;
 }
 
@@ -23170,6 +23427,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
      * worker), and the non-blocking result pipe the loop polls. If the pipe cannot be
      * created, fetch_launch fails closed and loads report an error rather than block. */
     sf_global_init();
+    w.img_pipe[0] = w.img_pipe[1] = -1;
+    if (pipe2(w.img_pipe, O_CLOEXEC) == 0) fcntl(w.img_pipe[0], F_SETFL, O_NONBLOCK);
     w.fetch_pipe[0] = w.fetch_pipe[1] = -1;
     if (pipe(w.fetch_pipe) == 0) {
         fcntl(w.fetch_pipe[0], F_SETFL, O_NONBLOCK); /* drain without blocking the loop */
@@ -23178,13 +23437,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     }
     /* Streaming progressive render: eventfd the fetch thread signals when new
      * body data arrives; the main loop picks it up and re-renders the page. */
-    pthread_mutex_init(&w.stream_lock, NULL);
     pthread_mutex_init(&w.aa_lock, NULL);
-    w.stream_body = NULL;
-    w.stream_body_len = 0;
-    w.stream_evfd = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
-    w.stream_nav_id = 0;
-    w.last_stream_render = 0;
     w.video_evfd = -1;
     w.video_thread = 0;
 
@@ -23337,6 +23590,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     /* Event loop using the prepare_read/read_events pattern so a poll timeout can
      * fire the toast's auto-hide without racing the Wayland queue. The timeout is
      * the remaining lifetime of an active toast, or infinite when there is none. */
+    double busy_from = 0.0;
     while (w.running) {
         /* The render that consumed the spare is under way; start the next one now so a re-render
          * (zoom, theme, reload, a link) does not wait for a fork either. Cheap when one exists. */
@@ -23361,6 +23615,11 @@ ui_status ui_run_browser(const char *start_url_arg) {
         if (browser_status_text(&w.bs, t) != NULL) {
             uint64_t exp = w.bs.status_expiry_ms;
             timeout = (exp > t) ? (int)(exp - t) : 0;
+        }
+        {
+            int pv = preview_step(&w, t), kw = key_wait_step(&w, t);
+            if (pv >= 0 && (timeout < 0 || pv < timeout)) timeout = pv;
+            if (kw >= 0 && (timeout < 0 || kw < timeout)) timeout = kw;
         }
         /* While a fetch is in flight, wake ~12 fps to animate the spinner. */
         if (w.loading && (timeout < 0 || timeout > 80)) timeout = 80;
@@ -23413,7 +23672,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
         int ws_ids[WH_MAX];
         int nfds = 0;
         pfds[nfds].fd = wl_display_get_fd(w.display); pfds[nfds].events = POLLIN; pfds[nfds].revents = 0; nfds++;
-        int timer_idx = -1, fetch_idx = -1, stream_idx = -1,
+        int timer_idx = -1, fetch_idx = -1, img_idx = -1,
             video_idx = -1, video_ev_idx = -1, async_idx = -1;
         if (w.live.tab_worker != NULL) {
             int afd = tab_async_fd(w.live.tab_worker);
@@ -23430,9 +23689,9 @@ ui_status ui_run_browser(const char *start_url_arg) {
             pfds[nfds].fd = w.fetch_pipe[0]; pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
             fetch_idx = nfds++;
         }
-        if (w.stream_evfd >= 0) {
-            pfds[nfds].fd = w.stream_evfd; pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
-            stream_idx = nfds++;
+        if (w.img_pipe[0] >= 0) {
+            pfds[nfds].fd = w.img_pipe[0]; pfds[nfds].events = POLLIN; pfds[nfds].revents = 0;
+            img_idx = nfds++;
         }
         /* The decoder fd only enters the poll set once the frame already read
          * is due on screen: not reading is what throttles the pipeline (pipe
@@ -23454,7 +23713,12 @@ ui_status ui_run_browser(const char *start_url_arg) {
             ws_n = wh_poll_fds(w.live.ws_hub, &pfds[nfds], ws_ids, WH_MAX);
             nfds += (int)ws_n;
         }
+        if (busy_from > 0.0) {   /* how long the window did not answer (make gstall) */
+            double busy = gui_prof_now_ms() - busy_from;
+            if (busy >= FC_GUI_STALL_LOG_MS) gui_prof_log("stall", busy);
+        }
         int pr = poll(pfds, (nfds_t)nfds, timeout);
+        busy_from = gui_prof_now_ms();
 
         if (pr > 0 && (pfds[0].revents & POLLIN)) {
             if (wl_display_read_events(w.display) == -1) break;
@@ -23494,6 +23758,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
         if (pr > 0 && fetch_idx >= 0 && (pfds[fetch_idx].revents & POLLIN))
             drain_fetch_results(&w);
 
+        input_pump(&w);   /* the user's events go before the page's timers */
+
         /* A JS timer came due: advance the worker's virtual clock (OP_TICK), apply
          * the refreshed view and schedule the next tick from its report. Bounded
          * per load by js_ticks_left; skipped while a page load is in flight. */
@@ -23525,34 +23791,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
                 w.live.frames_due_ms = (nx < 0) ? 0 : nowv + (uint64_t)(nx < 20 ? 20 : nx);
         }
 
-        /* Streaming fetch: new body data arrived. Drain the eventfd counter,
-         * copy the accumulated page to cur_html, and re-render progressively.
-         * Guarded: only when configured, loading, and rate-limited to ~4 fps
-         * (250ms min interval) to avoid overwhelming the tab worker + fork. */
-        if (pr > 0 && stream_idx >= 0 && (pfds[stream_idx].revents & POLLIN)) {
-            uint64_t cnt = 0;
-            ssize_t rd = read(w.stream_evfd, &cnt, sizeof cnt); /* drain counter */
-            (void)rd;
-            uint64_t now = now_ms();
-            if (w.configured && w.loading &&
-                now - w.last_stream_render >= 250) {
-                pthread_mutex_lock(&w.stream_lock);
-                if (w.stream_body != NULL && w.stream_body_len > 0
-                    && w.stream_nav_id == nt_id(w.nav) && w.stream_nav_id != 0) {
-                    free(w.cur_html);
-                    w.cur_html = w.stream_body;
-                    w.cur_html_len = w.stream_body_len;
-                    w.stream_body = NULL;
-                    w.stream_body_len = 0;
-                }
-                pthread_mutex_unlock(&w.stream_lock);
-                if (w.cur_html != NULL && w.cur_html_len > 0) {
-                    browser_commit_pending(&w.bs);   /* the new page is on screen */
-                    render_current(&w);
-                    w.last_stream_render = now;
-                }
-            }
-        }
+        /* Images of the page (or of a parked tab's) arrived decoded. */
+        if (pr > 0 && img_idx >= 0 && (pfds[img_idx].revents & POLLIN)) images_land(&w);
 
         /* A decoded video frame arrived from the media decoder process, or the
          * feeder thread signalled that it sent one or more new TS segments.
@@ -23608,12 +23848,12 @@ ui_status ui_run_browser(const char *start_url_arg) {
 
     destroy_buffer(&w);
     freebug_destroy(&w);                       /* tear down the console window if open */
-    gui_net_ctx_retire(w.live.net_ctx);   /* abandoned requests never touch the closing window */
-    w.live.net_ctx = NULL;
-    if (w.live.tab_worker) tab_close(w.live.tab_worker); /* the kept-alive REPL worker */
-    wh_free(w.live.ws_hub);
+    net_ctx_lock(&w);
+    g_net_closed = 1;                          /* no fetch thread touches the closing window */
+    net_ctx_unlock(&w);
+    preview_drop(&w);
+    live_release(&w.live);
     wst_free(w.web_store);
-    fb_buffer_free(&w.live.console);                /* captured console transcript */
     if (w.copy_source) wl_data_source_destroy(w.copy_source);
     free(w.copy_text);
     if (w.selection_offer) wl_data_offer_destroy(w.selection_offer);
@@ -23643,13 +23883,9 @@ ui_status ui_run_browser(const char *start_url_arg) {
      * this gets a write error (SIGPIPE ignored) and frees its own job; the process is
      * exiting, so the OS reclaims the rest. */
     if (w.fetch_pipe[0] >= 0) close(w.fetch_pipe[0]);
-    if (w.fetch_pipe[1] >= 0) close(w.fetch_pipe[1]);
-    if (w.stream_evfd >= 0) close(w.stream_evfd);
-    pthread_mutex_lock(&w.stream_lock);
-    free(w.stream_body);
-    w.stream_body = NULL;
-    pthread_mutex_unlock(&w.stream_lock);
-    pthread_mutex_destroy(&w.stream_lock);
+    /* The write ends stay open until the process ends: a thread still running must never find its
+     * descriptor number naming another file. */
+    if (w.img_pipe[0] >= 0) close(w.img_pipe[0]);
     if (w.xkb_keymap) xkb_keymap_unref(w.xkb_keymap);
     if (w.xkb_state) xkb_state_unref(w.xkb_state);
     xkb_context_unref(w.xkb_ctx);
@@ -23662,8 +23898,6 @@ ui_status ui_run_browser(const char *start_url_arg) {
     nav_supersede(&w);
 
     clear_doc(&w);
-    font_stash_reset(&w);
-    free(w.font_done_for);
     hb_free(w.hosts);
     hb_free(w.js_hosts);
     /* impersonate_optin is a plain int flag: nothing to free. */

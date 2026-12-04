@@ -18,8 +18,8 @@ Un `nt_token` es la identidad de UNA navegación de red de UNA pestaña.
 - `nt_ref(t)` / `nt_unref(&t)` — conteo atómico; `nt_unref` pone el puntero a NULL
   (liberador idempotente) y libera al llegar a 0. NULL-seguros.
 - `nt_cancel(t)` — irreversible. `nt_cancelled(NULL) == 1` (falla cerrado).
-- `nt_set_foreground(t, on)` / `nt_foreground(t)` — `NULL` ⇒ 0. Solo una navegación en
-  primer plano escribe en el búfer de streaming de la ventana.
+- `nt_set_foreground(t, on)` / `nt_foreground(t)` — `NULL` ⇒ 0. Dice si la navegación es la de la
+  pestaña a la vista.
 - `nt_id(t)` — 0 para NULL. Se compara por id, no por puntero (un token liberado y otro
   nuevo en la misma dirección no se confunden).
 - `nt_route(job, active, parked, n, &slot)` — qué hacer con un resultado que llegó:
@@ -53,6 +53,5 @@ Puros salvo los contadores atómicos (C11 `stdatomic`). Sin I/O.
 
 ## Fuera de alcance
 
-Renderizar la pestaña aparcada en segundo plano (el worker confinado y el pipeline de pintado
-son de la pestaña visible): el documento llega por la red en paralelo y se maqueta al
-mostrarla. Streaming progresivo de una pestaña oculta.
+Ejecutar los scripts de un documento que llegó con su pestaña ya oculta: se cargan al mostrarla. Una
+carga que ya había empezado sigue y se entrega al volver (`spec/page_load.md`).

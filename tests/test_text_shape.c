@@ -554,6 +554,48 @@ static void test_face_generation_moves_with_faces(void **state) {
     free(bytes);
 }
 
+/* A page's faces are re-registered every time its tab comes back (spec/page_load.md): the glyphs
+ * drawn before the registry was cleared must not leak into, or blank, the ones drawn after. Cairo
+ * keeps scaled fonts of a dropped face alive, so the face must live as long as cairo's reference. */
+static long web_ink(const char *family, double px) {
+    cairo_surface_t *sf = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 400, 80);
+    cairo_t *cr = cairo_create(sf);
+    tsh_font f;
+    memset(&f, 0, sizeof f);
+    f.wfh = wf_name_hash(family, strlen(family));
+    assert_int_equal(tsh_draw(cr, &f, px, 4.0, 50.0, "abc", 3), TSH_OK);
+    cairo_destroy(cr);
+    cairo_surface_flush(sf);
+    const unsigned char *d = cairo_image_surface_get_data(sf);
+    long ink = 0;
+    for (int i = 0; i < 80 * cairo_image_surface_get_stride(sf); ++i) ink += d[i];
+    cairo_surface_destroy(sf);
+    return ink;
+}
+
+static void test_reregistered_faces_still_draw(void **state) {
+    (void)state;
+    static const char *F[2] = { "tests/fonts/dejavu-subset.woff2", "tests/fonts/robotoslab-wght-subset.woff2" };
+    unsigned char *b[2];
+    size_t n[2];
+    long want[2] = { 0, 0 };
+    for (int k = 0; k < 2; ++k) assert_non_null(b[k] = read_host_font(F[k], &n[k]));
+    for (int round = 0; round < 12; ++round) {
+        for (int k = 0; k < 2; ++k) {              /* two tabs taking turns */
+            tsh_webfont_clear();
+            assert_int_equal(tsh_webfont_register("TurnFace", b[k], n[k], 0, 0), 0);
+            long ink = web_ink("TurnFace", 32.0);
+            if (round == 0) want[k] = ink;
+            assert_true(ink > 0);
+            assert_int_equal(ink, want[k]);
+        }
+    }
+    assert_int_not_equal(want[0], want[1]);
+    tsh_webfont_clear();
+    free(b[0]);
+    free(b[1]);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_null_and_bad_inputs),
@@ -578,6 +620,7 @@ int main(void) {
         cmocka_unit_test(test_local_handle_exact_full_name),
         cmocka_unit_test(test_segment_runs),
         cmocka_unit_test(test_measure_uses_fallback_face),
+        cmocka_unit_test(test_reregistered_faces_still_draw),
     };
     return cmocka_run_group_tests(tests, NULL, teardown);
 }

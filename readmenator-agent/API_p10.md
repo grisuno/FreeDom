@@ -466,6 +466,18 @@ Depends on: `include/image_decode.h`
 - `img_pixels_free` (function) `src/image_decode.c:566` `void img_pixels_free(img_pixels *p)`
 - `img_format_name` (function) `src/image_decode.c:575` `const char *img_format_name(img_format f)`
 
+## src/image_loader.c
+Depends on: `include/data_url.h`, `include/freedom_config.h`, `include/image_loader.h`
+- `il_result_free` (function) `src/image_loader.c:38` `void il_result_free(il_result *r)`
+- `il_uid` (function) `src/image_loader.c:45` `uint64_t il_uid(const il_loader *l)`
+- `il_new` (function) `src/image_loader.c:47` `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)`
+- `destroy` (function) `src/image_loader.c:64` `static void destroy(il_loader *l)` -- if (free_ctx != NULL) free_ctx(fetch_ctx); return NULL; } (void)pthread_mutex_init(&l->mu, NULL)...
+- `decode` (function) `src/image_loader.c:72` `static void decode(il_loader *l, const char *href, const char *body, size_t len, tab_image *out)`
+- `serve` (function) `src/image_loader.c:87` `static void serve(il_loader *l, char *href)`
+- `thread_main` (function) `src/image_loader.c:106` `static void *thread_main(void *arg)`
+- `il_request` (function) `src/image_loader.c:126` `int il_request(il_loader *l, const char *href)`
+- `il_close` (function) `src/image_loader.c:151` `void il_close(il_loader *l)`
+
 ## src/img_memo.c
 Depends on: `include/img_memo.h`
 - `imc_new` (function) `src/img_memo.c:26` `imc_cache *imc_new(size_t max_entries, size_t max_bytes, imc_free_fn free_fn)`

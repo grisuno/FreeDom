@@ -1,10 +1,10 @@
 # include: bui_chrome
 
-*Community 4 | 35 files | cohesion 0.63*
+*Community 4 | 35 files | cohesion 0.62*
 
 ## Definition
 
-This community groups 35 file(s) rooted at `include` with dominant language c (cohesion 0.63). Central symbols: `AM_GAP_Y`, `AM_MAX_ROWS`, `AM_N`, `AM_PAD`, `AM_PANEL_W`, `AM_ROW_H`, `AM_ROW_MIN_H`, `AM_SEP_H`. Core file: `gui/bui_chrome.c` (71 symbols). Documented purpose: libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,.
+This community groups 35 file(s) rooted at `include` with dominant language c (cohesion 0.62). Central symbols: `AM_GAP_Y`, `AM_MAX_ROWS`, `AM_N`, `AM_PAD`, `AM_PANEL_W`, `AM_ROW_H`, `AM_ROW_MIN_H`, `AM_SEP_H`. Core file: `gui/bui_chrome.c` (71 symbols). Documented purpose: libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,.
 
 ## Files
 
@@ -92,12 +92,14 @@ This community groups 35 file(s) rooted at `include` with dominant language c (c
 ## Internal vs External Edges
 
 - Internal resolved imports (EXTRACTED): 36
-- Cross-boundary resolved imports (EXTRACTED): 21
+- Cross-boundary resolved imports (EXTRACTED): 22
 
 ## Connections
 
 - [EXTRACTED] depends_on community 4 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
 - [EXTRACTED] depends_on community 0 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/app_menu.h.
+- [EXTRACTED] depends_on community 4 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
+- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
 
 ## Risks
 
@@ -108,7 +110,7 @@ This community groups 35 file(s) rooted at `include` with dominant language c (c
 
 - Why do 25 file(s) lack file-level docs (e.g. `fuzz/fuzz_request_headers.c`)? What purpose do they serve?
 - What would break if the most connected file in include: bui_chrome changed?
-- Should include: bui_chrome be split, given cohesion 0.63?
+- Should include: bui_chrome be split, given cohesion 0.62?
 
 ## Sources
 

@@ -502,20 +502,35 @@ bt_status bt_layout(bt_node *root, double avail_w) {
  * pass for that frame rather than painting garbage).
  */
 
-/* Recursive doc_order assignment. The box tree is acyclic (each box has at most
- * one parent_id), so the visited bitmap is just a guard against the degenerate
- * case of a cycle from a hostile document. */
-static void assign_doc_order(const pv_box_def *boxes, size_t nbox, size_t idx,
-                             char *visited, size_t *next_order,
-                             size_t *doc_orders) {
-    if (idx >= nbox || visited[idx]) return;
-    visited[idx] = 1;
-    doc_orders[idx] = (*next_order)++;
-    for (size_t i = 0; i < nbox; ++i) {
-        if ((size_t)boxes[i].parent_id == idx) {
-            assign_doc_order(boxes, nbox, i, visited, next_order, doc_orders);
+/* The box tree's depth-first order: order[i] is the rank of box i, children in index order,
+ * roots (parent_id == -1) first; a box no root reaches (a cycle, a dangling parent) ranks after
+ * them in index order. Linear and iterative: GitHub resolves this once per out-of-flow
+ * sub-layout, hundreds of times per frame, and the depth is the page's choice.
+ * nbox <= BT_MAX_POSITIONED (the callers check). */
+static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order) {
+    int first[BT_MAX_POSITIONED], next[BT_MAX_POSITIONED];
+    char visited[BT_MAX_POSITIONED] = {0};
+    size_t rank = 0;
+    for (size_t i = 0; i < nbox; ++i) first[i] = next[i] = -1;
+    for (size_t i = nbox; i-- > 0;) {        /* descending, so each child list ascends */
+        int p = boxes[i].parent_id;
+        if (p < 0 || (size_t)p >= nbox) continue;
+        next[i] = first[p];
+        first[p] = (int)i;
+    }
+    for (size_t r = 0; r < nbox; ++r) {
+        if (boxes[r].parent_id != -1) continue;
+        int cur = (int)r;                    /* a tree: one parent each, so no node repeats */
+        while (cur >= 0) {
+            visited[cur] = 1;
+            order[cur] = rank++;
+            if (first[cur] >= 0) { cur = first[cur]; continue; }
+            while (cur >= 0 && cur != (int)r && next[cur] < 0) cur = boxes[cur].parent_id;
+            cur = (cur == (int)r) ? -1 : next[cur];
         }
     }
+    for (size_t i = 0; i < nbox; ++i)
+        if (!visited[i]) order[i] = rank++;
 }
 
 /* Walk the parent_id chain from `start` to find the nearest ancestor with
@@ -708,6 +723,75 @@ out:
     free(cbuf);
 }
 
+/* Where box i goes once it is out of (or offset in) the flow: its border-box origin. 0 when it is not
+ * positioned. Reads only i's own insets and its containing block. */
+int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
+                   const double *box_x, const double *box_y,
+                   const double *box_w, const double *box_h,
+                   const double *static_x, const double *static_y, const char *placed,
+                   double viewport_w, double viewport_h, double *out_x, double *out_y) {
+    if (boxes == NULL || i >= nbox || out_x == NULL || out_y == NULL) return 0;
+    int pos = boxes[i].position;
+    /* Only the four non-static values are positioned. 0/1/garbage → skip. */
+    if (pos != BT_POS_RELATIVE && pos != BT_POS_ABSOLUTE &&
+        pos != BT_POS_FIXED    && pos != BT_POS_STICKY) {
+        return 0;
+    }
+
+    double cb_x, cb_y, cb_w, cb_h;
+    bt_containing_block(boxes, nbox, i, box_x, box_y, box_w, box_h, placed,
+                        viewport_w, viewport_h, &cb_x, &cb_y, &cb_w, &cb_h);
+    /* FIXED → viewport (default). RELATIVE/STICKY → in-flow. */
+
+    double x, y;
+    double inset_l = resolve_inset(boxes[i].inset_left,   boxes[i].inset_left_pct,   cb_w);
+    double inset_r = resolve_inset(boxes[i].inset_right,  boxes[i].inset_right_pct,  cb_w);
+    double inset_t = resolve_inset(boxes[i].inset_top,    boxes[i].inset_top_pct,    cb_h);
+    double inset_b = resolve_inset(boxes[i].inset_bottom, boxes[i].inset_bottom_pct, cb_h);
+
+    double bw = (box_w != NULL) ? box_w[i] : 0.0;
+    double bh = (box_h != NULL) ? box_h[i] : 0.0;
+
+    if (pos == BT_POS_RELATIVE || pos == BT_POS_STICKY) {
+        x = (box_x != NULL) ? box_x[i] : 0.0;
+        y = (box_y != NULL) ? box_y[i] : 0.0;
+        /* R8: honour right/bottom for relative/sticky. right pushes
+         * LEFT (←) and bottom pushes UP (↑) per CSS 2.2 §9.4.3.
+         * left beats right when both are set, matching absolute/fixed
+         * convention (spec says left wins for relative too). An AUTO inset
+         * counts as unset (Stage 2b inset_unset). */
+        if (!inset_unset(boxes[i].inset_right, boxes[i].inset_right_pct) && inset_unset(boxes[i].inset_left, boxes[i].inset_left_pct))
+            x -= inset_r;
+        else
+            x += inset_l;
+        if (!inset_unset(boxes[i].inset_bottom, boxes[i].inset_bottom_pct) && inset_unset(boxes[i].inset_top, boxes[i].inset_top_pct))
+            y -= inset_b;
+        else
+            y += inset_t;
+    } else {
+        /* R4: honour right/bottom insets for absolute/fixed.
+         * Stage 2b: an axis left UNSET/AUTO uses the STATIC position (the
+         * hypothetical in-flow spot, CSS 2.2 §10.3.7/§10.6.4) when the
+         * caller provides it; the containing-block edge is the fallback.
+         * An explicit inset always wins; right/bottom keep their anchor. */
+        if (!inset_unset(boxes[i].inset_right, boxes[i].inset_right_pct) && inset_unset(boxes[i].inset_left, boxes[i].inset_left_pct))
+            x = cb_x + cb_w - bw - inset_r;
+        else if (inset_unset(boxes[i].inset_left, boxes[i].inset_left_pct) && static_x != NULL)
+            x = static_x[i];
+        else
+            x = cb_x + inset_l;
+        if (!inset_unset(boxes[i].inset_bottom, boxes[i].inset_bottom_pct) && inset_unset(boxes[i].inset_top, boxes[i].inset_top_pct))
+            y = cb_y + cb_h - bh - inset_b;
+        else if (inset_unset(boxes[i].inset_top, boxes[i].inset_top_pct) && static_y != NULL)
+            y = static_y[i];
+        else
+            y = cb_y + inset_t;
+    }
+    *out_x = x;
+    *out_y = y;
+    return 1;
+}
+
 bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
                                     const double *box_x, const double *box_y,
                                     const double *box_w, const double *box_h,
@@ -723,24 +807,8 @@ bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
     *out_count = 0;
     if (nbox == 0) return BT_OK;
 
-    /* Assign doc_order via depth-first walk from every root box. */
-    char visited[BT_MAX_POSITIONED] = {0};
-    size_t doc_orders[BT_MAX_POSITIONED] = {0};
-    size_t next_order = 0;
-    for (size_t i = 0; i < nbox; ++i) {
-        if (!visited[i] && boxes[i].parent_id == -1) {
-            assign_doc_order(boxes, nbox, i, visited, &next_order, doc_orders);
-        }
-    }
-    /* Orphan boxes (parent_id >= 0 but the chain never reached a root — should
-     * not happen for a well-formed box tree, but be safe: assign in document
-     * order so they still get a stable doc_order). */
-    for (size_t i = 0; i < nbox; ++i) {
-        if (!visited[i]) {
-            visited[i] = 1;
-            doc_orders[i] = next_order++;
-        }
-    }
+    size_t doc_orders[BT_MAX_POSITIONED];
+    tree_order(boxes, nbox, doc_orders);
 
     /* Collect positioned boxes. We fill a stack-local buffer of the full count
      * (bounded by BT_MAX_POSITIONED), sort it, then copy the top out_cap
@@ -749,64 +817,12 @@ bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
     bt_positioned tmp[BT_MAX_POSITIONED];
     size_t tmp_count = 0;
     for (size_t i = 0; i < nbox; ++i) {
-        int pos = boxes[i].position;
-        /* Only the four non-static values are positioned. 0/1/garbage → skip. */
-        if (pos != BT_POS_RELATIVE && pos != BT_POS_ABSOLUTE &&
-            pos != BT_POS_FIXED    && pos != BT_POS_STICKY) {
-            continue;
-        }
-
-        double cb_x, cb_y, cb_w, cb_h;
-        bt_containing_block(boxes, nbox, i, box_x, box_y, box_w, box_h, placed,
-                            viewport_w, viewport_h, &cb_x, &cb_y, &cb_w, &cb_h);
-        /* FIXED → viewport (default). RELATIVE/STICKY → in-flow. */
-
         double x, y;
-        double inset_l = resolve_inset(boxes[i].inset_left,   boxes[i].inset_left_pct,   cb_w);
-        double inset_r = resolve_inset(boxes[i].inset_right,  boxes[i].inset_right_pct,  cb_w);
-        double inset_t = resolve_inset(boxes[i].inset_top,    boxes[i].inset_top_pct,    cb_h);
-        double inset_b = resolve_inset(boxes[i].inset_bottom, boxes[i].inset_bottom_pct, cb_h);
-
+        if (!bt_position_of(boxes, nbox, i, box_x, box_y, box_w, box_h, static_x, static_y, placed,
+                            viewport_w, viewport_h, &x, &y)) continue;
         int z = (boxes[i].z_index == PV_LEN_UNSET) ? 0 : boxes[i].z_index;
         double bw = (box_w != NULL) ? box_w[i] : 0.0;
         double bh = (box_h != NULL) ? box_h[i] : 0.0;
-
-        if (pos == BT_POS_RELATIVE || pos == BT_POS_STICKY) {
-            x = (box_x != NULL) ? box_x[i] : 0.0;
-            y = (box_y != NULL) ? box_y[i] : 0.0;
-            /* R8: honour right/bottom for relative/sticky. right pushes
-             * LEFT (←) and bottom pushes UP (↑) per CSS 2.2 §9.4.3.
-             * left beats right when both are set, matching absolute/fixed
-             * convention (spec says left wins for relative too). An AUTO inset
-             * counts as unset (Stage 2b inset_unset). */
-            if (!inset_unset(boxes[i].inset_right, boxes[i].inset_right_pct) && inset_unset(boxes[i].inset_left, boxes[i].inset_left_pct))
-                x -= inset_r;
-            else
-                x += inset_l;
-            if (!inset_unset(boxes[i].inset_bottom, boxes[i].inset_bottom_pct) && inset_unset(boxes[i].inset_top, boxes[i].inset_top_pct))
-                y -= inset_b;
-            else
-                y += inset_t;
-        } else {
-            /* R4: honour right/bottom insets for absolute/fixed.
-             * Stage 2b: an axis left UNSET/AUTO uses the STATIC position (the
-             * hypothetical in-flow spot, CSS 2.2 §10.3.7/§10.6.4) when the
-             * caller provides it; the containing-block edge is the fallback.
-             * An explicit inset always wins; right/bottom keep their anchor. */
-            if (!inset_unset(boxes[i].inset_right, boxes[i].inset_right_pct) && inset_unset(boxes[i].inset_left, boxes[i].inset_left_pct))
-                x = cb_x + cb_w - bw - inset_r;
-            else if (inset_unset(boxes[i].inset_left, boxes[i].inset_left_pct) && static_x != NULL)
-                x = static_x[i];
-            else
-                x = cb_x + inset_l;
-            if (!inset_unset(boxes[i].inset_bottom, boxes[i].inset_bottom_pct) && inset_unset(boxes[i].inset_top, boxes[i].inset_top_pct))
-                y = cb_y + cb_h - bh - inset_b;
-            else if (inset_unset(boxes[i].inset_top, boxes[i].inset_top_pct) && static_y != NULL)
-                y = static_y[i];
-            else
-                y = cb_y + inset_t;
-        }
-
         tmp[tmp_count].box_index = i;
         tmp[tmp_count].z_index = z;
         tmp[tmp_count].doc_order = doc_orders[i];
@@ -956,14 +972,8 @@ size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
     /* TREE order, not index order: a child box can be registered before its parent
      * (a nested positioned box reserves its id first), so only the depth-first walk
      * says which of two boxes comes first in the document. */
-    char visited[BT_MAX_POSITIONED] = {0};
     size_t order[BT_MAX_POSITIONED] = {0};
-    size_t next_order = 0;
-    for (size_t i = 0; i < nbox; ++i)
-        if (!visited[i] && boxes[i].parent_id == -1)
-            assign_doc_order(boxes, nbox, i, visited, &next_order, order);
-    for (size_t i = 0; i < nbox; ++i)
-        if (!visited[i]) { visited[i] = 1; order[i] = next_order++; }
+    tree_order(boxes, nbox, order);
     if (order_of != NULL)
         for (size_t i = 0; i < nbox; ++i) order_of[i] = order[i];
 

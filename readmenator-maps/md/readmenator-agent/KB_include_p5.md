@@ -1,6 +1,51 @@
 # Subsystem: include (page 5 of 7)
 Previous: [KB_include_p4.md](KB_include_p4.md)
 
+## include/js_sandbox.h
+- Doc: js_limits: Per-evaluation resource limits.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `js_limits` (struct, line 39)
+  - `js_result` (struct, line 49)
+  - `js_status` (enum, line 24)
+  - `max_source_bytes` (type_alias, line 39) `typedef struct js_limits { size_t max_source_bytes;`
+  - `js_context` (type_alias, line 47) `typedef struct js_context js_context;`
+  - `status` (type_alias, line 48) `typedef struct js_result { js_status status;`
+  - `js_stack_limit_for` (function, line 75) `size_t js_stack_limit_for(size_t soft_stack);`
+  - `js_prime_stack_limit` (function, line 79) `void js_prime_stack_limit(void);`
+  - `js_context_free` (function, line 96) `void js_context_free(js_context *ctx);`
+  - `loaded` (function, line 124) `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
+  - `js_set_module_host` (function, line 129) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);`
+  - `js_loc_from_stack` (function, line 150) `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);`
+  - `js_task_begin` (function, line 156) `void js_task_begin(js_context *ctx);`
+  - `js_set_time_budget` (function, line 163) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);`
+  - `out` (function, line 168) `* into out (NUL-terminated, truncated at cap);`
+  - `js_profile_enable` (function, line 171) `void js_profile_enable(js_context *ctx);`
+  - `js_profile_report` (function, line 172) `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+  - `silently` (function, line 176) `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
+  - `js_throws_report` (function, line 181) `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+  - `global` (function, line 186) `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
+  - `js_result_free` (function, line 192) `void js_result_free(js_result *res);`
+  - `js_pump_jobs` (function, line 200) `int js_pump_jobs(js_context *ctx, int max_jobs);`
+  - `handle` (function, line 203) `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
+  - `js_set_current_script` (function, line 212) `void js_set_current_script(js_context *ctx, const char *src, const char *type);`
+  - `FREEDOM_JS_SANDBOX_H` (macro, line 2) `#define FREEDOM_JS_SANDBOX_H`
+  - `JS_LOC_FILE_MAX` (macro, line 64) `#define JS_LOC_FILE_MAX`
+  - `JS_DEFAULT_MAX_SOURCE` (macro, line 66) `#define JS_DEFAULT_MAX_SOURCE`
+  - `JS_DEFAULT_MEM_LIMIT` (macro, line 67) `#define JS_DEFAULT_MEM_LIMIT`
+  - `JS_MIN_STACK_LIMIT` (macro, line 68) `#define JS_MIN_STACK_LIMIT`
+  - `JS_MAX_STACK_LIMIT` (macro, line 69) `#define JS_MAX_STACK_LIMIT`
+  - `JS_DEFAULT_STACK_LIMIT` (macro, line 70) `#define JS_DEFAULT_STACK_LIMIT`
+  - `JS_DEFAULT_TIME_BUDGET` (macro, line 71) `#define JS_DEFAULT_TIME_BUDGET`
+  - `JS_MODULE_MAX` (macro, line 115) `#define JS_MODULE_MAX`
+  - `JS_MODULE_BYTES_MAX` (macro, line 116) `#define JS_MODULE_BYTES_MAX`
+  - `JS_PROFILE_PERIOD_MS` (macro, line 170) `#define JS_PROFILE_PERIOD_MS`
+  - `JS_THROW_SLOTS` (macro, line 179) `#define JS_THROW_SLOTS`
+  - `JS_REALM_MAX` (macro, line 220) `#define JS_REALM_MAX`
+  - `JS_REJECT_MAX` (macro, line 223) `#define JS_REJECT_MAX`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_dom.h`, `include/js_env.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_trusted.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_media.c`, `src/js_sandbox.c`, `src/tab.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_sandbox.c`
+
 ## include/js_trusted.h
 - Doc: jt_take_opens: Drains the recorded window.open targets as "token\turl\n" lines (token 0 =...
 - Layer: utility
@@ -57,7 +102,7 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `FREEDOM_LINK_NAV_H` (macro, line 2) `#define FREEDOM_LINK_NAV_H`
   - `LN_MAX_TARGET` (macro, line 33) `#define LN_MAX_TARGET`
   - `LN_MAX_FRAGMENT` (macro, line 38) `#define LN_MAX_FRAGMENT`
-- Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/tab.c`, `tests/test_link_nav.c`
+- Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/page_load.c`, `src/tab.c`, `tests/test_link_nav.c`
 
 ## include/link_preview.h
 - Layer: utility
@@ -262,6 +307,26 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `FREEDOM_OS_SANDBOX_H` (macro, line 2) `#define FREEDOM_OS_SANDBOX_H`
 - Imported by: `src/os_sandbox.c`, `src/renderer.c`, `src/tab.c`, `tests/test_os_sandbox.c`
 
+## include/page_load.h
+- Doc: pgl_css: Contract: spec/page_load.md.
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `pgl_css` (struct, line 17)
+  - `pgl_load` (struct, line 26)
+  - `caller` (type_alias, line 25) `typedef struct pgl_load { /* In. t is configured (grants, identity, cookies, viewport) by the caller;`
+  - `pgl_fonts` (type_alias, line 51) `typedef struct pgl_fonts pgl_fonts;`
+  - `pgl_css_free` (function, line 24) `void pgl_css_free(pgl_css *c);`
+  - `pgl_run` (function, line 48) `void pgl_run(pgl_load *l);`
+  - `scan` (function, line 54) `* there is nothing to scan (css and fetch_ctx are then released too). */ pgl_fonts *pgl_fonts_new(pgl_css *css...`
+  - `pgl_fonts_run` (function, line 57) `void pgl_fonts_run(pgl_fonts *f);`
+  - `pgl_fonts_apply` (function, line 58) `int pgl_fonts_apply(pgl_fonts *f);`
+  - `pgl_fonts_url` (function, line 59) `const char *pgl_fonts_url(const pgl_fonts *f);`
+  - `pgl_fonts_free` (function, line 60) `void pgl_fonts_free(pgl_fonts *f);`
+  - `FREEDOM_PAGE_LOAD_H` (macro, line 6) `#define FREEDOM_PAGE_LOAD_H`
+- Depends on: `include/tab.h`
+- Imported by: `gui/browser_ui.c`, `src/page_load.c`, `tests/test_page_load.c`
+
 ## include/page_view.h
 - Doc: pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt...
 - Layer: presentation
@@ -423,45 +488,6 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `FREEDOM_PERF_TRACE_H` (macro, line 2) `#define FREEDOM_PERF_TRACE_H`
   - `PT_MAX_SAMPLES` (macro, line 32) `#define PT_MAX_SAMPLES`
 - Imported by: `src/freedom.c`, `src/perf_trace.c`, `tests/test_perf_trace.c`
-
-## include/popup_link.h
-- Doc: pl_note: #define PL_MAX_LINKS 32 #define PL_MAX_TOKEN 65535 #define PL_REL_MAX   8      /*...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `pl_link_entry` (struct, line 21)
-  - `pl_table` (struct, line 27)
-  - `pl_note` (struct, line 30)
-  - `opener` (type_alias, line 20) `typedef struct pl_link_entry { uint32_t opener;`
-  - `e` (type_alias, line 26) `typedef struct pl_table { pl_link_entry e[PL_MAX_LINKS];`
-  - `dest` (type_alias, line 30) `typedef struct pl_note { uint32_t dest;`
-  - `pl_init` (function, line 32) `void pl_init(pl_table *t);`
-  - `pl_link` (function, line 36) `int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token);`
-  - `pl_opener_of` (function, line 39) `int pl_opener_of(const pl_table *t, uint32_t popup_uid, uint32_t *opener_uid, int *token);`
-  - `pl_popup_of` (function, line 42) `uint32_t pl_popup_of(const pl_table *t, uint32_t opener_uid, int token);`
-  - `pl_route` (function, line 46) `int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t cap);`
-  - `pl_gone` (function, line 51) `size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap);`
-  - `FREEDOM_POPUP_LINK_H` (macro, line 2) `#define FREEDOM_POPUP_LINK_H`
-  - `PL_MAX_LINKS` (macro, line 17) `#define PL_MAX_LINKS`
-  - `PL_MAX_TOKEN` (macro, line 18) `#define PL_MAX_TOKEN`
-  - `PL_REL_MAX` (macro, line 19) `#define PL_REL_MAX`
-- Imported by: `fuzz/fuzz_popup_link.c`, `gui/browser_ui.c`, `src/popup_link.c`, `tests/test_popup_link.c`
-
-## include/pq_seal.h
-- Doc: pqs_buf_free: DER of the PRIVATE key: secret, the caller seals it before it touches disk. *der...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `pqs_status` (enum, line 24)
-  - `pqs_keys` (type_alias, line 33) `typedef struct pqs_keys pqs_keys;`
-  - `pqs_free` (function, line 41) `void pqs_free(pqs_keys *k);`
-  - `pqs_buf_free` (function, line 51) `void pqs_buf_free(uint8_t *buf, size_t len);`
-  - `FREEDOM_PQ_SEAL_H` (macro, line 2) `#define FREEDOM_PQ_SEAL_H`
-  - `PQS_MAGIC` (macro, line 20) `#define PQS_MAGIC`
-  - `PQS_MAGIC_LEN` (macro, line 21) `#define PQS_MAGIC_LEN`
-  - `PQS_CT_LEN` (macro, line 22) `#define PQS_CT_LEN`
-- Depends on: `include/local_store.h`
-- Imported by: `src/http_cache.c`, `src/pq_seal.c`, `tests/test_pq_seal.c`
 
 
 Next: [KB_include_p6.md](KB_include_p6.md)

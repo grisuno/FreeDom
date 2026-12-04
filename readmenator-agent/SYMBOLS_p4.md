@@ -3,6 +3,34 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `css_align` | enum | `include/css.h:36` | `` |
+| `css_align_kw` | enum | `include/css.h:202` | `` |
+| `css_appearance` | enum | `include/css.h:337` | `` |
+| `css_attr` | struct | `include/css.h:1160` | `` |
+| `css_backface` | enum | `include/css.h:465` | `` |
+| `css_bg_attachment` | enum | `include/css.h:366` | `` |
+| `css_bg_clip` | enum | `include/css.h:357` | `` |
+| `css_bg_origin` | enum | `include/css.h:362` | `` |
+| `css_bg_repeat` | enum | `include/css.h:348` | `` |
+| `css_bg_size` | enum | `include/css.h:353` | `` |
+| `css_border_collapse` | enum | `include/css.h:295` | `` |
+| `css_border_style` | enum | `include/css.h:183` | `` |
+| `css_box_sizing` | enum | `include/css.h:176` | `` |
+| `css_caption_side` | enum | `include/css.h:307` | `` |
+| `css_clear` | enum | `include/css.h:221` | `` |
+| `css_color_scheme` | enum | `include/css.h:387` | `` |
+| `css_column_fill` | enum | `include/css.h:456` | `` |
+| `css_column_span` | enum | `include/css.h:461` | `` |
+| `css_content_visibility` | enum | `include/css.h:379` | `` |
+| `css_cursor` | enum | `include/css.h:248` | `` |
+| `css_direction` | enum | `include/css.h:289` | `` |
+| `css_display` | enum | `include/css.h:44` | `` |
+| `css_drop` | struct | `include/css.h:1119` | `` |
+| `css_drop_cause` | enum | `include/css.h:1106` | `` |
+| `css_drop_log` | struct | `include/css.h:1131` | `` |
+| `css_element` | struct | `include/css.h:1170` | `` |
+| `css_empty_cells` | enum | `include/css.h:301` | `` |
+| `css_flex_direction` | enum | `include/css.h:190` | `` |
 | `css_flex_wrap` | enum | `include/css.h:196` | `` |
 | `css_float` | enum | `include/css.h:215` | `` |
 | `css_font_face_at` | function | `include/css.h:1294` | `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);` |
@@ -468,33 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `FX_FLOAT_MIN_LINE` | macro | `include/flex_layout.h:240` | `#define FX_FLOAT_MIN_LINE` |
 | `FX_GL_AUTO` | macro | `include/flex_layout.h:119` | `#define FX_GL_AUTO` |
 | `FX_GL_LINE_MAX` | macro | `include/flex_layout.h:122` | `#define FX_GL_LINE_MAX` |
-| `FX_GL_SPAN_BASE` | macro | `include/flex_layout.h:120` | `#define FX_GL_SPAN_BASE` |
-| `FX_GL_SPAN_MAX` | macro | `include/flex_layout.h:121` | `#define FX_GL_SPAN_MAX` |
-| `FX_GRID_COLS_MAX` | macro | `include/flex_layout.h:144` | `#define FX_GRID_COLS_MAX` |
-| `FX_MAUTO_BOTTOM` | macro | `include/flex_layout.h:370` | `#define FX_MAUTO_BOTTOM` |
-| `FX_MAUTO_TOP` | macro | `include/flex_layout.h:369` | `#define FX_MAUTO_TOP` |
-| `FX_MAX_COLUMNS` | macro | `include/flex_layout.h:302` | `#define FX_MAX_COLUMNS` |
-| `FX_MAX_ITEMS` | macro | `include/flex_layout.h:28` | `#define FX_MAX_ITEMS` |
-| `basis` | type_alias | `include/flex_layout.h:40` | `typedef struct fx_item { double basis;` |
-| `bottom` | type_alias | `include/flex_layout.h:246` | `typedef struct fx_float_rect { double top, bottom;` |
-| `cols` | type_alias | `include/flex_layout.h:166` | `typedef struct fx_area_map { int rows, cols;` |
-| `fx_area_map` | struct | `include/flex_layout.h:166` | `` |
-| `fx_auto_min_size` | function | `include/flex_layout.h:297` | `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);` |
-| `fx_autofill_count` | function | `include/flex_layout.h:141` | `size_t fx_autofill_count(double avail, double gap, double minw);` |
-| `fx_cross_offset` | function | `include/flex_layout.h:386` | `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);` |
-| `fx_float_rect` | struct | `include/flex_layout.h:246` | `` |
-| `fx_grid_area_hash` | function | `include/flex_layout.h:175` | `unsigned fx_grid_area_hash(const char *name);` |
-| `fx_grid_cell` | function | `include/flex_layout.h:74` | `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);` |
-| `fx_grid_column_count` | function | `include/flex_layout.h:151` | `int fx_grid_column_count(int flow, int cols, int rows, size_t items);` |
-| `fx_grid_line_parse` | function | `include/flex_layout.h:129` | `int fx_grid_line_parse(const char *v, int *start, int *end);` |
-| `fx_grid_line_resolve` | function | `include/flex_layout.h:134` | `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);` |
-| `fx_item` | struct | `include/flex_layout.h:40` | `` |
-| `fx_justify` | enum | `include/flex_layout.h:30` | `` |
-| `fx_justify_name` | function | `include/flex_layout.h:353` | `const char *fx_justify_name(fx_justify j);` |
-| `fx_result` | struct | `include/flex_layout.h:48` | `` |
-| `fx_status` | enum | `include/flex_layout.h:53` | `` |
-| `height` | function | `include/flex_layout.h:359` | `* used height (h_out);` |
-| `it` | function | `include/flex_layout.h:376` | `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...` |
-| `number` | function | `include/flex_layout.h:118` | `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

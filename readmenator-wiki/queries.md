@@ -4,11 +4,7 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 ## Suggested
 
-### Q: What does browser_ui.c depend on, and what depends on it? (79 connections)
-
-- Status: unanswered
-
-### Q: What does css.h depend on, and what depends on it? (45 connections)
+### Q: What does browser_ui.c depend on, and what depends on it? (81 connections)
 
 - Status: unanswered
 
@@ -16,7 +12,11 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: How are the 77 files in 'include: browser_ui' related to each other?
+### Q: What does css.h depend on, and what depends on it? (45 connections)
+
+- Status: unanswered
+
+### Q: How are the 84 files in 'include: browser_ui' related to each other?
 
 - Status: unanswered
 

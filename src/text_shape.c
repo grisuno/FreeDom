@@ -100,6 +100,22 @@ static const char *generic_name(int family) {
     }
 }
 
+/* A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo keeps the
+ * scaled fonts of a dropped face cached, and a face freed under it left a dangling FT_Face there --
+ * or, once the address was reused, drew the new font with the old one's blanks. The library outlives
+ * its last face for the same reason. */
+typedef struct ft_lib {
+    FT_Library ft;
+    int        refs;
+} ft_lib;
+static ft_lib *g_lib;
+
+static void lib_unref(ft_lib *l) {
+    if (l == NULL || --l->refs > 0) return;
+    FT_Done_FreeType(l->ft);
+    free(l);
+}
+
 static int backend_init(void) {
     if (g_init_attempted) return g_backend_ok;
     g_init_attempted = 1;
@@ -113,6 +129,9 @@ static int backend_init(void) {
         g_backend_ok = 0;
         return 0;
     }
+    g_lib = (ft_lib *)calloc(1, sizeof *g_lib);
+    if (g_lib == NULL) { FT_Done_FreeType(g_ft); g_backend_ok = 0; return 0; }
+    *g_lib = (ft_lib){ g_ft, 1 };
     g_backend_ok = 1;
     return 1;
 }
@@ -131,6 +150,39 @@ static unsigned char *read_font_file(const char *path, long *out_n) {
     if (rd != (size_t)sz) { free(b); return NULL; }
     *out_n = sz;
     return b;
+}
+
+typedef struct ft_owned {
+    FT_Face        face;
+    unsigned char *bytes;
+    ft_lib        *lib;
+} ft_owned;
+
+static void ft_owned_free(void *p) {
+    ft_owned *o = (ft_owned *)p;
+    FT_Done_Face(o->face);
+    free(o->bytes);
+    lib_unref(o->lib);
+    free(o);
+}
+
+/* The cairo face that owns ft and bytes from here on, or NULL (both released). */
+static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes) {
+    static const cairo_user_data_key_t key;
+    ft_owned *o = (ft_owned *)calloc(1, sizeof *o);
+    cairo_font_face_t *cf = (o != NULL) ? cairo_ft_font_face_create_for_ft_face(ft, 0) : NULL;
+    if (cf != NULL && cairo_font_face_status(cf) == CAIRO_STATUS_SUCCESS) {
+        *o = (ft_owned){ ft, bytes, g_lib };
+        if (cairo_font_face_set_user_data(cf, &key, o, ft_owned_free) == CAIRO_STATUS_SUCCESS) {
+            g_lib->refs++;
+            return cf;
+        }
+    }
+    if (cf != NULL) cairo_font_face_destroy(cf);
+    FT_Done_Face(ft);
+    free(bytes);
+    free(o);
+    return NULL;
 }
 
 /* Loads the face fontconfig matches for family name fam (a generic keyword or
@@ -178,13 +230,8 @@ static int load_entry_file(tsh_entry *e, const char *path, int index) {
         free(bytes);
         return 0;
     }
-    cairo_font_face_t *cf = cairo_ft_font_face_create_for_ft_face(ft, 0);
-    if (cf == NULL || cairo_font_face_status(cf) != CAIRO_STATUS_SUCCESS) {
-        if (cf != NULL) cairo_font_face_destroy(cf);
-        FT_Done_Face(ft);
-        free(bytes);
-        return 0;
-    }
+    cairo_font_face_t *cf = cairo_owning(ft, bytes);
+    if (cf == NULL) return 0;
     hb_blob_t *blob = hb_blob_create((const char *)bytes, (unsigned)nbytes,
                                      HB_MEMORY_MODE_READONLY, NULL, NULL);
     hb_face_t *hf = hb_face_create(blob, (unsigned)index);
@@ -194,8 +241,6 @@ static int load_entry_file(tsh_entry *e, const char *path, int index) {
         if (hf != NULL) hb_face_destroy(hf);
         hb_blob_destroy(blob);
         cairo_font_face_destroy(cf);
-        FT_Done_Face(ft);
-        free(bytes);
         return 0;
     }
 
@@ -240,9 +285,7 @@ static void web_entry_free(tsh_web *w) {
     if (w->e.hbfont != NULL) hb_font_destroy(w->e.hbfont);
     if (w->e.hbface != NULL) hb_face_destroy(w->e.hbface);
     if (w->e.blob != NULL) hb_blob_destroy(w->e.blob);
-    if (w->e.cface != NULL) cairo_font_face_destroy(w->e.cface);
-    if (w->e.ftface != NULL) FT_Done_Face(w->e.ftface);
-    free(w->e.bytes);
+    if (w->e.cface != NULL) cairo_font_face_destroy(w->e.cface);   /* owns the FT face and its bytes */
     memset(w, 0, sizeof *w);
 }
 
@@ -320,13 +363,8 @@ static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbyte
     int has_opsz = 0, opsz_min = 0, opsz_max = 0;
     int var = web_instance_weight(ft, bold, &wght, &has_opsz, &opsz_min, &opsz_max);
     if (variable != NULL) *variable = var;
-    cairo_font_face_t *cf = cairo_ft_font_face_create_for_ft_face(ft, 0);
-    if (cf == NULL || cairo_font_face_status(cf) != CAIRO_STATUS_SUCCESS) {
-        if (cf != NULL) cairo_font_face_destroy(cf);
-        FT_Done_Face(ft);
-        free(copy);
-        return 0;
-    }
+    cairo_font_face_t *cf = cairo_owning(ft, copy);
+    if (cf == NULL) return 0;
     hb_blob_t *blob = hb_blob_create((const char *)copy, (unsigned)nbytes,
                                      HB_MEMORY_MODE_READONLY, NULL, NULL);
     /* A WOFF/WOFF2 container holds compressed tables HarfBuzz cannot read from the
@@ -340,8 +378,6 @@ static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbyte
         if (hf != NULL) hb_face_destroy(hf);
         hb_blob_destroy(blob);
         cairo_font_face_destroy(cf);
-        FT_Done_Face(ft);
-        free(copy);
         return 0;
     }
     if (var) {
@@ -450,9 +486,7 @@ static void entry_free(tsh_entry *e) {
     if (e->hbfont != NULL) hb_font_destroy(e->hbfont);
     if (e->hbface != NULL) hb_face_destroy(e->hbface);
     if (e->blob != NULL) hb_blob_destroy(e->blob);
-    if (e->cface != NULL) cairo_font_face_destroy(e->cface);
-    if (e->ftface != NULL) FT_Done_Face(e->ftface);
-    free(e->bytes);
+    if (e->cface != NULL) cairo_font_face_destroy(e->cface);       /* owns the FT face and its bytes */
     memset(e, 0, sizeof *e);
 }
 
@@ -1126,7 +1160,8 @@ void tsh_shutdown(void) {
     for (int i = 0; i < TSH_CACHE_SLOTS; ++i) entry_free(&g_cache[i]);
     local_clear();
     if (g_buf != NULL) { hb_buffer_destroy(g_buf); g_buf = NULL; }
-    if (g_backend_ok) FT_Done_FreeType(g_ft);
+    lib_unref(g_lib);      /* faces cairo still holds keep it */
+    g_lib = NULL;
     g_backend_ok = 0;
     g_init_attempted = 0;
 }

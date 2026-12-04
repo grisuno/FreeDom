@@ -408,6 +408,8 @@ Blocks until in-flight fetches end (bounded by the fetcher's timeouts). Idempote
 |---|---|---|---|
 | `p` | `pf_pool *` |  |  |
 
+*Called by:* [`pgl_run`](src.page_load.c.md#pgl_run)
+
 ---
 
 <a id="pool"></a>

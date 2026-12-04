@@ -23,6 +23,21 @@ Depends on: `include/import_map.h`
 - `im_count` (function) `src/import_map.c:339` `size_t im_count(const im_map *m)`
 - `im_free` (function) `src/import_map.c:343` `void im_free(im_map *m)`
 
+## src/input_queue.c
+Depends on: `include/input_queue.h`
+- `iq_item_init` (function) `src/input_queue.c:9` `void iq_item_init(iq_item *it, iq_kind kind, int node)`
+- `iq_item_free` (function) `src/input_queue.c:16` `void iq_item_free(iq_item *it)`
+- `at` (function) `src/input_queue.c:24` `static iq_item *at(const iq_queue *q, size_t i)`
+- `is_motion` (function) `src/input_queue.c:27` `static int is_motion(const iq_item *it)` -- it->submit_node = -1; } void iq_item_free(iq_item *it) { if (it == NULL) return; free(it->value); free(it->href)...
+- `is_type` (function) `src/input_queue.c:32` `static int is_type(const iq_item *it, const char *type)`
+- `drop_tail` (function) `src/input_queue.c:36` `static void drop_tail(iq_queue *q)`
+- `coalesce` (function) `src/input_queue.c:44` `static int coalesce(iq_queue *q, const iq_item *it)` -- } static int is_type(const iq_item *it, const char *type) { return it->kind == IQ_MOUSE && strcmp(it->type, type) ==...
+- `iq_push` (function) `src/input_queue.c:62` `int iq_push(iq_queue *q, iq_item *it)`
+- `iq_pop` (function) `src/input_queue.c:78` `int iq_pop(iq_queue *q, iq_item *out)`
+- `iq_has_text` (function) `src/input_queue.c:88` `int iq_has_text(const iq_queue *q, int node)`
+- `iq_take_key` (function) `src/input_queue.c:94` `unsigned iq_take_key(iq_queue *q)`
+- `iq_clear` (function) `src/input_queue.c:104` `void iq_clear(iq_queue *q)`
+
 ## src/interp.c
 Depends on: `include/interp.h`
 - `sample_bezier_x` (function) `src/interp.c:18` `static double sample_bezier_x(double t, double cx1, double cx2)`
@@ -390,70 +405,73 @@ Depends on: `include/js_policy.h`
 
 ## src/js_sandbox.c
 Depends on: `include/js_sandbox.h`
-- `js_host_slot` (function) `src/js_sandbox.c:76` `JSValue *js_host_slot(struct js_context *ctx)` -- int                  prof_on; struct timespec      prof_last; unsigned             prof_total; size_t...
-- `rej_remove` (function) `src/js_sandbox.c:82` `static void rej_remove(js_context *c, size_t i)`
-- `js_rejection_cb` (function) `src/js_sandbox.c:90` `static void js_rejection_cb(JSContext *jc, JSValueConst promise, JSValueConst reason,
+- `js_host_slot` (function) `src/js_sandbox.c:78` `JSValue *js_host_slot(struct js_context *ctx)` -- int                  prof_on; struct timespec      prof_last; unsigned             prof_total; size_t...
+- `rej_remove` (function) `src/js_sandbox.c:84` `static void rej_remove(js_context *c, size_t i)`
+- `js_rejection_cb` (function) `src/js_sandbox.c:92` `static void js_rejection_cb(JSContext *jc, JSValueConst promise, JSValueConst reason,
            ...`
-- `rej_report` (function) `src/js_sandbox.c:109` `static void rej_report(js_context *c)` -- Hands each still-unhandled rejection to the page, oldest first.
-- `jm_malloc` (function) `src/js_sandbox.c:134` `static void *jm_malloc(void *opaque, size_t size)`
-- `jm_calloc` (function) `src/js_sandbox.c:142` `static void *jm_calloc(void *opaque, size_t count, size_t size)`
-- `jm_free` (function) `src/js_sandbox.c:152` `static void jm_free(void *opaque, void *ptr)`
-- `jm_realloc` (function) `src/js_sandbox.c:158` `static void *jm_realloc(void *opaque, void *ptr, size_t size)`
-- `jm_usable_size` (function) `src/js_sandbox.c:168` `static size_t jm_usable_size(const void *ptr)`
-- `host_dup` (function) `src/js_sandbox.c:178` `static char *host_dup(const char *src, size_t len)`
-- `timespec_reached` (function) `src/js_sandbox.c:187` `static int timespec_reached(const struct timespec *now, const struct timespec *deadline)`
-- `timespec_diff_ms` (function) `src/js_sandbox.c:192` `static long timespec_diff_ms(const struct timespec *a, const struct timespec *b)`
-- `profile_sample` (function) `src/js_sandbox.c:197` `static void profile_sample(js_context *c, unsigned weight_ms)` -- out[len] = '\0'; return out; } static int timespec_reached(const struct timespec *now, const struct timespec...
-- `js_profile_enable` (function) `src/js_sandbox.c:229` `void js_profile_enable(js_context *ctx)`
-- `js_profile_report` (function) `src/js_sandbox.c:235` `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n)`
-- `throw_key` (function) `src/js_sandbox.c:258` `static void throw_key(JSContext *ctx, JSValueConst obj, char *key, size_t cap)` -- if (!used[i] && (best == ctx->prof_n || ctx->prof[i].hits > ctx->prof[best].hits)) best = i; if (best ==...
-- `throw_hook_cb` (function) `src/js_sandbox.c:315` `static void throw_hook_cb(JSContext *ctx, JSValueConst obj, void *opaque)`
-- `js_throws_enable` (function) `src/js_sandbox.c:335` `void js_throws_enable(js_context *ctx)`
-- `js_throws_report` (function) `src/js_sandbox.c:341` `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n)`
-- `m_fb_report` (function) `src/js_sandbox.c:363` `static JSValue m_fb_report(JSContext *jsctx, JSValueConst this_val, int argc, JSValueConst *argv,...` -- for (size_t i = 0; i < ctx->thr_n; i++) if (!used[i] && (best == ctx->thr_n || ctx->thr[i].hits >...
-- `js_devtools_enable` (function) `src/js_sandbox.c:379` `void js_devtools_enable(js_context *ctx)`
-- `js_devtools_expose` (function) `src/js_sandbox.c:385` `js_status js_devtools_expose(js_context *ctx)`
-- `js_interrupt_cb` (function) `src/js_sandbox.c:401` `static int js_interrupt_cb(JSRuntime *rt, void *opaque)` -- uint64_t u = (uint64_t)(uintptr_t)ctx; static const char *const names[2] = { "__fbProfile", "__fbThrows" }; JSValue...
-- `is_ascii_digit` (function) `src/js_sandbox.c:425` `static int is_ascii_digit(char c)`
-- `js_loc_from_stack` (function) `src/js_sandbox.c:427` `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap,
+- `rej_report` (function) `src/js_sandbox.c:111` `static void rej_report(js_context *c)` -- Hands each still-unhandled rejection to the page, oldest first.
+- `jm_malloc` (function) `src/js_sandbox.c:136` `static void *jm_malloc(void *opaque, size_t size)`
+- `jm_calloc` (function) `src/js_sandbox.c:144` `static void *jm_calloc(void *opaque, size_t count, size_t size)`
+- `jm_free` (function) `src/js_sandbox.c:154` `static void jm_free(void *opaque, void *ptr)`
+- `jm_realloc` (function) `src/js_sandbox.c:160` `static void *jm_realloc(void *opaque, void *ptr, size_t size)`
+- `jm_usable_size` (function) `src/js_sandbox.c:170` `static size_t jm_usable_size(const void *ptr)`
+- `host_dup` (function) `src/js_sandbox.c:180` `static char *host_dup(const char *src, size_t len)`
+- `timespec_reached` (function) `src/js_sandbox.c:189` `static int timespec_reached(const struct timespec *now, const struct timespec *deadline)`
+- `timespec_diff_ms` (function) `src/js_sandbox.c:194` `static long timespec_diff_ms(const struct timespec *a, const struct timespec *b)`
+- `profile_sample` (function) `src/js_sandbox.c:199` `static void profile_sample(js_context *c, unsigned weight_ms)` -- out[len] = '\0'; return out; } static int timespec_reached(const struct timespec *now, const struct timespec...
+- `js_profile_enable` (function) `src/js_sandbox.c:231` `void js_profile_enable(js_context *ctx)`
+- `js_profile_report` (function) `src/js_sandbox.c:237` `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n)`
+- `throw_key` (function) `src/js_sandbox.c:260` `static void throw_key(JSContext *ctx, JSValueConst obj, char *key, size_t cap)` -- if (!used[i] && (best == ctx->prof_n || ctx->prof[i].hits > ctx->prof[best].hits)) best = i; if (best ==...
+- `throw_hook_cb` (function) `src/js_sandbox.c:317` `static void throw_hook_cb(JSContext *ctx, JSValueConst obj, void *opaque)`
+- `js_throws_enable` (function) `src/js_sandbox.c:337` `void js_throws_enable(js_context *ctx)`
+- `js_throws_report` (function) `src/js_sandbox.c:343` `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n)`
+- `m_fb_report` (function) `src/js_sandbox.c:365` `static JSValue m_fb_report(JSContext *jsctx, JSValueConst this_val, int argc, JSValueConst *argv,...` -- for (size_t i = 0; i < ctx->thr_n; i++) if (!used[i] && (best == ctx->thr_n || ctx->thr[i].hits >...
+- `js_devtools_enable` (function) `src/js_sandbox.c:381` `void js_devtools_enable(js_context *ctx)`
+- `js_devtools_expose` (function) `src/js_sandbox.c:387` `js_status js_devtools_expose(js_context *ctx)`
+- `js_interrupt_cb` (function) `src/js_sandbox.c:403` `static int js_interrupt_cb(JSRuntime *rt, void *opaque)` -- uint64_t u = (uint64_t)(uintptr_t)ctx; static const char *const names[2] = { "__fbProfile", "__fbThrows" }; JSValue...
+- `is_ascii_digit` (function) `src/js_sandbox.c:427` `static int is_ascii_digit(char c)`
+- `js_loc_from_stack` (function) `src/js_sandbox.c:429` `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap,
                       i...`
-- `undefined` (function) `src/js_sandbox.c:519` `* yields undefined (or a getter throws), in which case we leave it unknown. */ JSValue st = JS_GetPropertyStr(ctx...`
-- `js_stack_limit_for` (function) `src/js_sandbox.c:546` `size_t js_stack_limit_for(size_t soft_stack)`
-- `process_soft_stack` (function) `src/js_sandbox.c:557` `static size_t process_soft_stack(void)`
-- `js_prime_stack_limit` (function) `src/js_sandbox.c:567` `void js_prime_stack_limit(void)`
-- `js_limits_default` (function) `src/js_sandbox.c:569` `js_limits js_limits_default(void)`
-- `limits_resolve` (function) `src/js_sandbox.c:578` `static js_limits limits_resolve(const js_limits *lim)`
-- `js_validate_source` (function) `src/js_sandbox.c:587` `js_status js_validate_source(const char *src, size_t len, const js_limits *lim)`
-- `js_context_new` (function) `src/js_sandbox.c:598` `js_status js_context_new(const js_limits *lim, js_context **out)`
-- `js_context_free` (function) `src/js_sandbox.c:639` `void js_context_free(js_context *ctx)`
-- `arm_deadline` (function) `src/js_sandbox.c:652` `static void arm_deadline(js_context *ctx, uint64_t budget_ms)`
-- `js_set_time_budget` (function) `src/js_sandbox.c:667` `void js_set_time_budget(js_context *ctx, uint64_t budget_ms)`
-- `js_eval` (function) `src/js_sandbox.c:672` `js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)`
-- `js_eval_named` (function) `src/js_sandbox.c:676` `js_status js_eval_named(js_context *ctx, const char *src, size_t len,
+- `undefined` (function) `src/js_sandbox.c:521` `* yields undefined (or a getter throws), in which case we leave it unknown. */ JSValue st = JS_GetPropertyStr(ctx...`
+- `js_stack_limit_for` (function) `src/js_sandbox.c:548` `size_t js_stack_limit_for(size_t soft_stack)`
+- `process_soft_stack` (function) `src/js_sandbox.c:559` `static size_t process_soft_stack(void)`
+- `js_prime_stack_limit` (function) `src/js_sandbox.c:569` `void js_prime_stack_limit(void)`
+- `js_limits_default` (function) `src/js_sandbox.c:571` `js_limits js_limits_default(void)`
+- `limits_resolve` (function) `src/js_sandbox.c:580` `static js_limits limits_resolve(const js_limits *lim)`
+- `js_validate_source` (function) `src/js_sandbox.c:589` `js_status js_validate_source(const char *src, size_t len, const js_limits *lim)`
+- `js_context_new` (function) `src/js_sandbox.c:600` `js_status js_context_new(const js_limits *lim, js_context **out)`
+- `js_context_free` (function) `src/js_sandbox.c:641` `void js_context_free(js_context *ctx)`
+- `deadline_in` (function) `src/js_sandbox.c:654` `static struct timespec deadline_in(uint64_t ms)`
+- `arm_deadline` (function) `src/js_sandbox.c:666` `static void arm_deadline(js_context *ctx, uint64_t budget_ms)`
+- `js_task_begin` (function) `src/js_sandbox.c:672` `void js_task_begin(js_context *ctx)`
+- `disarm_deadline` (function) `src/js_sandbox.c:681` `static void disarm_deadline(js_context *ctx)` -- ctx->deadline = deadline_in(budget_ms); ctx->interrupted = 0; ctx->has_deadline = 1; } void js_task_begin(js_context...
+- `js_set_time_budget` (function) `src/js_sandbox.c:690` `void js_set_time_budget(js_context *ctx, uint64_t budget_ms)`
+- `js_eval` (function) `src/js_sandbox.c:695` `js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)`
+- `js_eval_named` (function) `src/js_sandbox.c:699` `js_status js_eval_named(js_context *ctx, const char *src, size_t len,
                         con...`
-- `js_pump_jobs` (function) `src/js_sandbox.c:759` `int js_pump_jobs(js_context *ctx, int max_jobs)`
-- `js_eval_once` (function) `src/js_sandbox.c:778` `js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)`
-- `js_result_free` (function) `src/js_sandbox.c:791` `void js_result_free(js_result *res)`
-- `js_set_current_script` (function) `src/js_sandbox.c:819` `void js_set_current_script(js_context *ctx, const char *src, const char *type)`
-- `js_context_raw` (function) `src/js_sandbox.c:855` `void *js_context_raw(js_context *ctx)`
-- `mod_set_meta` (function) `src/js_sandbox.c:887` `static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url)` -- size_t cap = nlen + JS_MODULE_URL_MAX; char *out = (char *)calloc(cap, 1); if (out == NULL) {...
-- `mod_loader` (function) `src/js_sandbox.c:896` `static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque)` -- free(out); return r; } /* Sets import.meta.url of a compiled module to its absolute URL. static void...
-- `mod_normalize` (function) `src/js_sandbox.c:932` `static char *mod_normalize(JSContext *jc, const char *base, const char *name, void *opaque);`
-- `js_set_module_host` (function) `src/js_sandbox.c:935` `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve,
+- `js_pump_jobs` (function) `src/js_sandbox.c:782` `int js_pump_jobs(js_context *ctx, int max_jobs)`
+- `js_eval_once` (function) `src/js_sandbox.c:801` `js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)`
+- `js_result_free` (function) `src/js_sandbox.c:814` `void js_result_free(js_result *res)`
+- `js_set_current_script` (function) `src/js_sandbox.c:842` `void js_set_current_script(js_context *ctx, const char *src, const char *type)`
+- `js_context_raw` (function) `src/js_sandbox.c:878` `void *js_context_raw(js_context *ctx)`
+- `mod_set_meta` (function) `src/js_sandbox.c:910` `static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url)` -- size_t cap = nlen + JS_MODULE_URL_MAX; char *out = (char *)calloc(cap, 1); if (out == NULL) {...
+- `mod_loader` (function) `src/js_sandbox.c:919` `static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque)` -- free(out); return r; } /* Sets import.meta.url of a compiled module to its absolute URL. static void...
+- `mod_normalize` (function) `src/js_sandbox.c:955` `static char *mod_normalize(JSContext *jc, const char *base, const char *name, void *opaque);`
+- `js_set_module_host` (function) `src/js_sandbox.c:958` `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve,
                         js...`
-- `mod_fail` (function) `src/js_sandbox.c:950` `static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int use_reason,
+- `mod_fail` (function) `src/js_sandbox.c:973` `static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int use_reason,
       ...` -- Fills res from the pending exception (or the given rejection value, which is * thrown first so the one capture path...
-- `js_eval_module` (function) `src/js_sandbox.c:965` `js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name,
+- `js_eval_module` (function) `src/js_sandbox.c:988` `js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name,
         ...`
-- `realm_of` (function) `src/js_sandbox.c:1032` `static JSContext *realm_of(js_context *c, JSValueConst g)` -- The owning js_context rides in each native's closure data, split into 32-bit * halves (no assumption about JS number...
-- `throw_named` (function) `src/js_sandbox.c:1045` `static JSValue throw_named(JSContext *ctx, const char *name, const char *msg)`
-- `m_realm_new` (function) `src/js_sandbox.c:1055` `static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,
+- `realm_of` (function) `src/js_sandbox.c:1055` `static JSContext *realm_of(js_context *c, JSValueConst g)` -- The owning js_context rides in each native's closure data, split into 32-bit * halves (no assumption about JS number...
+- `throw_named` (function) `src/js_sandbox.c:1068` `static JSValue throw_named(JSContext *ctx, const char *name, const char *msg)`
+- `m_realm_new` (function) `src/js_sandbox.c:1078` `static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,
                      ...`
-- `m_realm_eval` (function) `src/js_sandbox.c:1069` `static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,
+- `m_realm_eval` (function) `src/js_sandbox.c:1092` `static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,
                     ...` -- __realmEval(global, code, name): a classic script in that realm.
-- `m_realm_clone` (function) `src/js_sandbox.c:1105` `static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,
+- `m_realm_clone` (function) `src/js_sandbox.c:1128` `static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,
                    ...` -- __realmClone(value, global): structured copy into global's realm through the * serializer WITHOUT bytecode -- a...
-- `js_install_realms` (function) `src/js_sandbox.c:1127` `js_status js_install_realms(js_context *ctx)`
+- `js_install_realms` (function) `src/js_sandbox.c:1150` `js_status js_install_realms(js_context *ctx)`
 
 ## src/js_trusted.c
 Depends on: `include/js_trusted.h`, `include/web_storage.h`, `src/js_native_internal.h`

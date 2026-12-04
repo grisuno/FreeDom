@@ -1,23 +1,23 @@
 # src: css
 
-*Community 2 | 60 files | cohesion 0.69*
+*Community 2 | 61 files | cohesion 0.69*
 
 ## Definition
 
-This community groups 60 file(s) rooted at `src` with dominant language c (cohesion 0.69). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `BT_LEN_AUTO`, `BT_SC_DEPTH`, `BT_WRAP_EPS`, `C2D_COORD_LIMIT`. Core file: `tests/test_css.c` (374 symbols). Documented purpose: libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets..
+This community groups 61 file(s) rooted at `src` with dominant language c (cohesion 0.69). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `C2D_COORD_LIMIT`, `CAR_INLINE_SPEC`, `CAR_LAYER_NAME_MAX`, `CAR_MAX_DEPTH`. Core file: `tests/test_css.c` (374 symbols). Documented purpose: libFuzzer harness for css_counter (spec/css_counter.md): hostile `content` and counter.
 
 ## Files
 
-### `src` (21 files)
+### `src` (20 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `src/box_tree.c` | c | utility | 34 | no |
 | `src/canvas2d.c` | c | utility | 80 | no |
-| `src/compositor.c` | c | utility | 7 | no |
+| `src/compositor.c` | c | utility | 10 | no |
 | `src/css.c` | c | utility | 276 | no |
 | `src/css_atrule.c` | c | utility | 11 | no |
 | `src/css_box.c` | c | utility | 53 | no |
+| `src/css_chain.c` | c | utility | 29 | no |
 
 ### `include` (19 files)
 
@@ -27,34 +27,35 @@ This community groups 60 file(s) rooted at `src` with dominant language c (cohes
 | `include/css.h` | h | utility | 148 | no |
 | `include/css_atrule.h` | h | utility | 10 | no |
 | `include/css_box.h` | h | utility | 28 | no |
-| `include/css_chain.h` | h | utility | 14 | no |
 | `include/css_color.h` | h | utility | 7 | no |
 
-### `tests` (17 files)
+### `tests` (18 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `tests/test_compositor.c` | c | testing | 23 | no |
+| `tests/test_compositor.c` | c | testing | 24 | no |
 | `tests/test_css.c` | c | testing | 374 | no |
 | `tests/test_css_atrule.c` | c | testing | 10 | yes |
 | `tests/test_css_box.c` | c | testing | 15 | no |
 | `tests/test_css_color.c` | c | testing | 37 | no |
 
-### `fuzz` (3 files)
+### `fuzz` (4 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `fuzz/fuzz_css.c` | c | utility | 2 | no |
+| `fuzz/fuzz_css_counter.c` | c | utility | 1 | yes |
 | `fuzz/fuzz_css_nest.c` | c | utility | 1 | yes |
 | `fuzz/fuzz_text_case.c` | c | utility | 1 | yes |
 
-*... and 40 more files in this community.*
+*... and 41 more files in this community.*
 
 
 ## Key Symbols
 
 - `fuzz_root_match` (function, `fuzz/fuzz_css.c:80`) `static int fuzz_root_match(void *ctx, const css_sel *sel)` - Root matcher for the attribute-scoped custom-property path: a fixed <html class="theme-dark" data-co
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_css.c:94`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_css_counter.c:11`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `there` (function, `fuzz/fuzz_css_nest.c:7`) `* safety and the bound are required there (spec/css_nest.md). */ #include <stdde`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_text_case.c:13`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `FREEDOM_COMPOSITOR_H` (macro, `include/compositor.h:2`) `#define FREEDOM_COMPOSITOR_H`
@@ -82,45 +83,45 @@ This community groups 60 file(s) rooted at `src` with dominant language c (cohes
 - `CSS_GRID_AREAS_MAX` (macro, `include/css.h:104`) `#define CSS_GRID_AREAS_MAX`
 - `CSS_GRAD_STOPS_MAX` (macro, `include/css.h:105`) `#define CSS_GRAD_STOPS_MAX`
 - `CSS_LINE_MIN` (macro, `include/css.h:106`) `#define CSS_LINE_MIN`
-- `CSS_LINE_MAX` (macro, `include/css.h:107`) `#define CSS_LINE_MAX`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 116
-- Cross-boundary resolved imports (EXTRACTED): 54
+- Internal resolved imports (EXTRACTED): 113
+- Cross-boundary resolved imports (EXTRACTED): 50
 
 ## Connections
 
-- [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
+- [EXTRACTED] depends_on community 2 <-> 5 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/flex_layout.h.
 - [EXTRACTED] depends_on community 0 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui.c imports include/compositor.h.
+- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports include/css.h.
 
 ## Risks
 
+- [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
+- [taint medium] `include/tab.h` -> `include/css_counter.h` via `input` (3 hops)
+- [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 - [layer strict] `tests/test_css.c` (testing) -> `include/flex_layout.h` (presentation)
-- [dataflow DEAD_STORE] `src/box_tree.c:289` `layout_grid` `rgap`: `rgap` assigned at line 289 but never read afterwards.
-- [dataflow UNINIT_USE] `src/box_tree.c:294` `layout_grid` `col_x`: `col_x` may be read before initialization (declared line 291).
-- [dataflow UNINIT_USE] `src/box_tree.c:294` `layout_grid` `col_w`: `col_w` may be read before initialization (declared line 292).
-- [dataflow DEAD_STORE] `src/box_tree.c:334` `layout_grid` `tracked`: `tracked` assigned at line 334 but never read afterwards.
-- [dataflow DEAD_STORE] `src/box_tree.c:337` `layout_grid` `jx`: `jx` assigned at line 337 but never read afterwards.
 
 ## Open Questions
 
-- Why do 43 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
+- Why do 42 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
 - What would break if the most connected file in src: css changed?
 - Should src: css be split, given cohesion 0.69?
 
 ## Sources
 
 - `fuzz/fuzz_css.c`
+- `fuzz/fuzz_css_counter.c`
 - `fuzz/fuzz_css_nest.c`
 - `fuzz/fuzz_text_case.c`
 - `include/compositor.h`
 - `include/css.h`
 - `include/css_atrule.h`
 - `include/css_box.h`
-- `include/css_chain.h`
 - `include/css_color.h`
 - `include/css_computed.h`
+- `include/css_counter.h`
 - `include/css_decl.h`
 - `include/css_gradient.h`
 - `include/css_index.h`
@@ -130,5 +131,4 @@ This community groups 60 file(s) rooted at `src` with dominant language c (cohes
 - `include/css_nest.h`
 - `include/css_select.h`
 - `include/css_text.h`
-- `include/css_values.h`
-- *... and 40 more*
+- *... and 41 more*

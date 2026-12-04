@@ -326,6 +326,25 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `GIF_LZW_MAX_CODES` (macro, line 253) `#define GIF_LZW_MAX_CODES`
 - Depends on: `include/image_decode.h`
 
+## src/image_loader.c
+- Doc: destroy: if (free_ctx != NULL) free_ctx(fetch_ctx); return NULL; }...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `il_req` (struct, line 17)
+  - `il_loader` (struct, line 22)
+  - `il_result_free` (function, line 38) `void il_result_free(il_result *r)`
+  - `il_uid` (function, line 45) `uint64_t il_uid(const il_loader *l)`
+  - `il_new` (function, line 47) `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)`
+  - `destroy` (function, line 64) `static void destroy(il_loader *l)`
+  - `decode` (function, line 72) `static void decode(il_loader *l, const char *href, const char *body, size_t len, tab_image *out)`
+  - `serve` (function, line 87) `static void serve(il_loader *l, char *href)`
+  - `thread_main` (function, line 106) `static void *thread_main(void *arg)`
+  - `il_request` (function, line 126) `int il_request(il_loader *l, const char *href)`
+  - `il_close` (function, line 151) `void il_close(il_loader *l)`
+  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
+- Depends on: `include/data_url.h`, `include/freedom_config.h`, `include/image_loader.h`
+
 ## src/img_memo.c
 - Layer: utility
 - Language: c
@@ -377,6 +396,25 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `IM_URL_MAX` (macro, line 17) `#define IM_URL_MAX`
 - Depends on: `include/import_map.h`
 
+## src/input_queue.c
+- Doc: is_motion: it->submit_node = -1; } void iq_item_free(iq_item *it) { if (it == NULL) return...
+- Layer: infrastructure
+- Language: c
+- Symbols:
+  - `iq_item_init` (function, line 9) `void iq_item_init(iq_item *it, iq_kind kind, int node)`
+  - `iq_item_free` (function, line 16) `void iq_item_free(iq_item *it)`
+  - `at` (function, line 24) `static iq_item *at(const iq_queue *q, size_t i)`
+  - `is_motion` (function, line 27) `static int is_motion(const iq_item *it)`
+  - `is_type` (function, line 32) `static int is_type(const iq_item *it, const char *type)`
+  - `drop_tail` (function, line 36) `static void drop_tail(iq_queue *q)`
+  - `coalesce` (function, line 44) `static int coalesce(iq_queue *q, const iq_item *it)`
+  - `iq_push` (function, line 62) `int iq_push(iq_queue *q, iq_item *it)`
+  - `iq_pop` (function, line 78) `int iq_pop(iq_queue *q, iq_item *out)`
+  - `iq_has_text` (function, line 88) `int iq_has_text(const iq_queue *q, int node)`
+  - `iq_take_key` (function, line 94) `unsigned iq_take_key(iq_queue *q)`
+  - `iq_clear` (function, line 104) `void iq_clear(iq_queue *q)`
+- Depends on: `include/input_queue.h`
+
 ## src/interp.c
 - Doc: solve_bezier_t: } static double sample_bezier_dx(double t, double cx1, double cx2) { return 3.0...
 - Layer: utility
@@ -408,72 +446,6 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `ip_anim_current` (function, line 282) `double ip_anim_current(const ip_anim *a)`
   - `ip_anim_done` (function, line 320) `int ip_anim_done(const ip_anim *a)`
 - Depends on: `include/interp.h`
-
-## src/js_canvas.c
-- Doc: canvas_alloc: return cv; } static double arg_num(JSContext *ctx, int argc, JSValueConst *argv...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jc_state` (struct, line 26)
-  - `jc_canvas` (struct, line 36)
-  - `jc_image` (struct, line 43)
-  - `jc_canvas` (type_alias, line 25) `typedef struct jc_canvas jc_canvas;`
-  - `refs` (type_alias, line 26) `typedef struct jc_state { int refs;`
-  - `state_unref` (function, line 50) `static void state_unref(jc_state *s)`
-  - `unbind` (function, line 54) `static void unbind(jc_canvas *cv)`
-  - `canvas_release` (function, line 61) `static void canvas_release(jc_canvas *cv)`
-  - `state_finalizer` (function, line 71) `static void state_finalizer(JSRuntime *rt, JSValue val)`
-  - `canvas_finalizer` (function, line 75) `static void canvas_finalizer(JSRuntime *rt, JSValue val)`
-  - `image_finalizer` (function, line 84) `static void image_finalizer(JSRuntime *rt, JSValue val)`
-  - `state_of` (function, line 98) `static jc_state *state_of(JSValueConst this_val)`
-  - `canvas_of` (function, line 101) `static jc_canvas *canvas_of(JSValueConst v)`
-  - `arg_num` (function, line 105) `static double arg_num(JSContext *ctx, int argc, JSValueConst *argv, int i)`
-  - `dim_of` (function, line 110) `static uint32_t dim_of(double d)`
-  - `canvas_alloc` (function, line 117) `static void canvas_alloc(jc_canvas *cv, uint32_t w, uint32_t h)`
-  - `n_create` (function, line 135) `static JSValue n_create(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_resize` (function, line 152) `static JSValue n_resize(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_bind` (function, line 160) `static JSValue n_bind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_op` (function, line 176) `static JSValue n_op(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_dims` (function, line 222) `static JSValue n_dims(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_get_transform` (function, line 240) `static JSValue n_get_transform(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_composite` (function, line 250) `static JSValue n_composite(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_norm` (function, line 262) `static JSValue n_norm(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_color` (function, line 276) `static JSValue n_color(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `array_len` (function, line 292) `static int array_len(JSContext *ctx, JSValueConst a, uint32_t *n)`
-  - `n_grad` (function, line 300) `static JSValue n_grad(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_dash` (function, line 337) `static JSValue n_dash(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_draw` (function, line 357) `static JSValue n_draw(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_get_data` (function, line 386) `static JSValue n_get_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_put_data` (function, line 405) `static JSValue n_put_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `new_image` (function, line 425) `static JSValue new_image(JSContext *ctx, jc_state *s, img_pixels *px)`
-  - `decode_bytes` (function, line 445) `static JSValue decode_bytes(JSContext *ctx, jc_state *s, const uint8_t *b, size_t n)`
-  - `n_decode` (function, line 454) `static JSValue n_decode(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_decode_data` (function, line 463) `static JSValue n_decode_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_from_rgba` (function, line 479) `static JSValue n_from_rgba(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_from_argb` (function, line 501) `static JSValue n_from_argb(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `n_snap` (function, line 516) `static JSValue n_snap(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `jc_install` (function, line 823) `jd_status jc_install(js_context *ctx, int load_images)`
-  - `state_from` (function, line 863) `static jc_state *state_from(js_context *ctx)`
-  - `jc_take_dirty` (function, line 874) `int jc_take_dirty(js_context *ctx)`
-  - `jc_canvas_pixels` (function, line 882) `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h)`
-  - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
-- Depends on: `include/canvas2d.h`, `include/data_url.h`, `include/freedom_config.h`, `include/image_decode.h`, `include/js_canvas.h`, `include/js_sandbox.h`, `include/svg_raster.h`, `src/js_native_internal.h`
-
-## src/js_custom_elements.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jdce_install` (function, line 200) `int jdce_install(JSContext *ctx)`
-- Depends on: `src/js_custom_elements.h`, `src/js_native_internal.h`
-
-## src/js_custom_elements.h
-- Doc: Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jdce_install` (function, line 9) `int jdce_install(JSContext *ctx);`
-  - `FREEDOM_JS_CUSTOM_ELEMENTS_H` (macro, line 2) `#define FREEDOM_JS_CUSTOM_ELEMENTS_H`
-- Imported by: `src/js_custom_elements.c`, `src/js_dom.c`
 
 
 Next: [KB_src_p6.md](KB_src_p6.md)

@@ -262,6 +262,13 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/import_map.h`
 
+## fuzz/fuzz_input_queue.c
+- Layer: infrastructure
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/input_queue.h`
+
 ## fuzz/fuzz_js_dom.c
 - Layer: utility
 - Language: c
@@ -487,14 +494,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `take` (function, line 8) `static double take(const uint8_t **p, size_t *n)`
   - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/video_controls.h`
-
-## fuzz/fuzz_wasm.c
-- Doc: fuzz_wasm -- hostile bytes into WAMR's loader, then instantiate and run every nullary export...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
-- Depends on: `include/freedom_config.h`, `include/wamr_glue.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

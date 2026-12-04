@@ -2,119 +2,119 @@
 
 Nouns map atomically to file sets (EXTRACTED); verbs aggregate structural edges (INFERRED).
 
-- `one` | files=226 | mentions=840 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_canvas2d.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`
-- `null` | files=219 | mentions=1486 | `fuzz/fuzz_css_import.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`
-- `max` | files=186 | mentions=949 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_js_dom.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_blur.h`, `include/box_style.h`
-- `spec` | files=182 | mentions=431 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_nest.c`, `fuzz/fuzz_doc_title.c`, `fuzz/fuzz_exact_key.c`, `fuzz/fuzz_find_text.c`
-- `include` | files=176 | mentions=338 | `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/block_flow.h`
-- `out` | files=172 | mentions=861 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_group_index.c`, `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_hit.h`
-- `when` | files=172 | mentions=662 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`
-- `not` | files=170 | mentions=783 | `gui/browser_ui.c`, `gui/ui_render.c`, `include/about_page.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`
-- `size` | files=164 | mentions=904 | `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/box_style.h`, `include/canvas2d.h`
-- `freedom` | files=160 | mentions=230 | `app.py`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/freedom_view.c`, `gui/ui_render.c`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/block_flow.h`
-- `int` | files=155 | mentions=1433 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/app_menu.h`, `include/browser.h`, `include/cached_fetch.h`, `include/canvas2d.h`
-- `const` | files=149 | mentions=820 | `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/about_page.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/browser.h`, `include/cached_fetch.h`
-- `free` | files=146 | mentions=603 | `app.py`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `include/browser.h`, `include/canvas2d.h`, `include/css.h`, `include/css_chain.h`, `include/css_counter.h`, `include/css_index.h`
-- `char` | files=145 | mentions=754 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/about_page.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/browser.h`, `include/cached_fetch.h`, `include/canvas2d.h`, `include/chrome_layout.h`
-- `its` | files=144 | mentions=828 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`
-- `returns` | files=143 | mentions=381 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anchor.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/compositor.h`, `include/css.h`
-- `never` | files=137 | mentions=428 | `fuzz.sh`, `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/chrome_layout.h`, `include/compositor.h`
-- `text` | files=131 | mentions=881 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_find_text.c`, `fuzz/fuzz_hls.c`, `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_net_guard.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_text_case.c`, `fuzz/fuzz_text_shape.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`
-- `css` | files=128 | mentions=2231 | `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_css_nest.c`, `gui/browser_ui.c`, `gui/bui_theme.c`, `include/block_flow.h`, `include/box_style.h`, `include/box_tree.h`, `include/canvas2d.h`
-- `every` | files=127 | mentions=419 | `fuzz/fuzz_image_decode.c`, `fuzz/fuzz_js_sandbox.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/canvas2d.h`
-- `only` | files=126 | mentions=478 | `gui/browser_ui.c`, `gui/bui_theme.c`, `include/about_page.h`, `include/anti_fp.h`, `include/block_flow.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/compositor.h`, `include/css.h`
-- `void` | files=125 | mentions=788 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/app_menu.h`, `include/browser.h`, `include/cached_fetch.h`, `include/canvas2d.h`, `include/css_atrule.h`
-- `static` | files=121 | mentions=525 | `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/box_tree.h`, `include/chrome_layout.h`, `include/compositor.h`, `include/css.h`, `include/css_select.h`, `include/form.h`, `include/js_dom.h`
-- `empty` | files=117 | mentions=311 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anchor.h`, `include/browser.h`, `include/canvas2d.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_import.h`, `include/css_mq.h`, `include/css_select.h`
-- `url` | files=116 | mentions=726 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_data_url.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_url.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_mask_img.c`, `include/about_page.h`
+- `one` | files=232 | mentions=862 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_canvas2d.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`
+- `null` | files=226 | mentions=1569 | `fuzz/fuzz_css_import.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`
+- `max` | files=190 | mentions=964 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_js_dom.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_blur.h`, `include/box_style.h`
+- `spec` | files=186 | mentions=444 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_nest.c`, `fuzz/fuzz_doc_title.c`, `fuzz/fuzz_exact_key.c`, `fuzz/fuzz_find_text.c`
+- `include` | files=179 | mentions=349 | `fuzz/fuzz_fb_cmdline.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/block_flow.h`
+- `when` | files=177 | mentions=690 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`
+- `out` | files=176 | mentions=864 | `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_group_index.c`, `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_hit.h`
+- `not` | files=175 | mentions=795 | `gui/browser_ui.c`, `gui/ui_render.c`, `include/about_page.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`
+- `size` | files=168 | mentions=917 | `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/box_style.h`, `include/canvas2d.h`
+- `freedom` | files=164 | mentions=241 | `app.py`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/freedom_view.c`, `gui/ui_render.c`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/block_flow.h`
+- `int` | files=163 | mentions=1515 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/app_menu.h`, `include/browser.h`, `include/cached_fetch.h`, `include/canvas2d.h`
+- `const` | files=154 | mentions=841 | `fuzz/fuzz_js_geom.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/about_page.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/browser.h`, `include/cached_fetch.h`
+- `free` | files=153 | mentions=661 | `app.py`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_image_decode.c`, `gui/browser_ui.c`, `include/browser.h`, `include/canvas2d.h`, `include/css.h`, `include/css_chain.h`, `include/css_counter.h`, `include/css_index.h`
+- `its` | files=151 | mentions=864 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`
+- `char` | files=150 | mentions=772 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/about_page.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/browser.h`, `include/cached_fetch.h`, `include/canvas2d.h`, `include/chrome_layout.h`
+- `returns` | files=144 | mentions=388 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anchor.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/compositor.h`, `include/css.h`
+- `never` | files=141 | mentions=439 | `fuzz.sh`, `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/chrome_layout.h`, `include/compositor.h`
+- `text` | files=137 | mentions=902 | `fuzz/fuzz_css_import.c`, `fuzz/fuzz_find_text.c`, `fuzz/fuzz_hls.c`, `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_net_guard.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_text_case.c`, `fuzz/fuzz_text_shape.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`
+- `void` | files=134 | mentions=865 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/app_menu.h`, `include/browser.h`, `include/cached_fetch.h`, `include/canvas2d.h`, `include/css_atrule.h`
+- `css` | files=131 | mentions=2267 | `fuzz/fuzz_css.c`, `fuzz/fuzz_css_counter.c`, `fuzz/fuzz_css_import.c`, `fuzz/fuzz_css_nest.c`, `gui/browser_ui.c`, `gui/bui_theme.c`, `include/block_flow.h`, `include/box_style.h`, `include/box_tree.h`, `include/canvas2d.h`
+- `only` | files=129 | mentions=477 | `gui/browser_ui.c`, `gui/bui_theme.c`, `include/about_page.h`, `include/anti_fp.h`, `include/block_flow.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/compositor.h`, `include/css.h`
+- `every` | files=129 | mentions=428 | `fuzz/fuzz_image_decode.c`, `fuzz/fuzz_js_sandbox.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/canvas2d.h`
+- `static` | files=124 | mentions=561 | `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/box_tree.h`, `include/chrome_layout.h`, `include/compositor.h`, `include/css.h`, `include/css_select.h`, `include/form.h`, `include/js_dom.h`
+- `page` | files=121 | mentions=798 | `fuzz.sh`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_page_view.c`, `fuzz/fuzz_settings_page.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/about_page.h`, `include/box_style.h`
+- `url` | files=119 | mentions=762 | `fuzz/fuzz_anchor.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_data_url.c`, `fuzz/fuzz_site_panel.c`, `fuzz/fuzz_url.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_mask_img.c`, `include/about_page.h`
+- `empty` | files=119 | mentions=315 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anchor.h`, `include/browser.h`, `include/canvas2d.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_import.h`, `include/css_mq.h`, `include/css_select.h`
 - `name` | files=116 | mentions=447 | `gui/browser_ui.c`, `gui/ui_render.c`, `include/about_page.h`, `include/anti_fp.h`, `include/box_style.h`, `include/canvas2d.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_atrule.h`, `include/css_computed.h`
-- `page` | files=114 | mentions=720 | `fuzz.sh`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_page_view.c`, `fuzz/fuzz_settings_page.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/about_page.h`, `include/box_style.h`
-- `cap` | files=110 | mentions=304 | `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `include/anchor.h`, `include/box_style.h`, `include/browser.h`, `include/canvas2d.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_computed.h`
-- `return` | files=106 | mentions=1048 | `fuzz/fuzz_css_import.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `include/box_blur.h`, `include/box_tree.h`, `include/browser.h`, `include/css_chain.h`, `include/css_select.h`, `include/prefetch.h`
-- `bytes` | files=106 | mentions=287 | `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/css.h`, `include/css_computed.h`, `include/css_counter.h`, `include/css_mq.h`, `include/css_select.h`, `include/dom_debug.h`
-- `input` | files=105 | mentions=258 | `app.py`, `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_canvas2d.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css.c`
-- `len` | files=104 | mentions=462 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/about_page.h`, `include/anti_fp.h`, `include/box_style.h`, `include/css.h`, `include/css_atrule.h`, `include/css_box.h`, `include/css_counter.h`
-- `closed` | files=104 | mentions=239 | `gui/browser_ui.c`, `include/block_flow.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/css.h`, `include/css_chain.h`, `include/css_color.h`, `include/css_mq.h`, `include/css_select.h`
-- `per` | files=101 | mentions=267 | `fuzz/fuzz_group_index.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/box_blur.h`, `include/box_style.h`, `include/box_tree.h`, `include/chrome_layout.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`
-- `count` | files=100 | mentions=283 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `include/anchor.h`, `include/app_menu.h`, `include/box_style.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_computed.h`, `include/css_gradient.h`
-- `first` | files=99 | mentions=298 | `gui/browser_ui.c`, `gui/ui_render.c`, `include/anchor.h`, `include/app_menu.h`, `include/box_tree.h`, `include/browser.h`, `include/compositor.h`, `include/css.h`, `include/css_atrule.h`, `include/css_gradient.h`
-- `set` | files=98 | mentions=530 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `gui/ui_render.c`, `include/box_style.h`, `include/browser.h`, `include/cached_fetch.h`, `include/canvas2d.h`, `include/compositor.h`
-- `value` | files=95 | mentions=374 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anti_fp.h`, `include/box_style.h`, `include/browser.h`, `include/compositor.h`, `include/css.h`, `include/css_atrule.h`, `include/css_box.h`, `include/css_computed.h`
-- `non` | files=95 | mentions=243 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `include/anchor.h`, `include/anti_fp.h`, `include/block_flow.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/chrome_layout.h`
-- `none` | files=92 | mentions=444 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`
-- `source` | files=92 | mentions=189 | `docker_run.sh`, `fuzz.sh`, `fuzz/fuzz_browser.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `gui/freedom_view.c`, `gui/ui_render.c`, `include/box_style.h`
-- `same` | files=90 | mentions=322 | `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/compositor.h`, `include/css.h`, `include/css_chain.h`
-- `state` | files=85 | mentions=476 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c`, `include/browser.h`, `include/canvas2d.h`, `include/css.h`, `include/css_counter.h`, `include/css_import.h`, `include/css_length.h`, `include/dom.h`
-- `fail` | files=85 | mentions=166 | `fuzz/fuzz_css_import.c`, `gui/browser_ui.c`, `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`, `include/css.h`, `include/css_chain.h`, `include/css_mq.h`, `include/css_select.h`, `include/dom_debug.h`
-- `case` | files=84 | mentions=203 | `fuzz/fuzz_text_case.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `include/about_page.h`, `include/box_style.h`, `include/browser.h`, `include/css_computed.h`, `include/css_counter.h`, `include/css_length.h`
-- `any` | files=84 | mentions=163 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/compositor.h`, `include/css.h`, `include/css_chain.h`
-- `caller` | files=81 | mentions=202 | `gui/browser_ui.c`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/compositor.h`, `include/css.h`, `include/css_atrule.h`
-- `define` | files=80 | mentions=288 | `fuzz/fuzz_browser.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/css.h`
-- `without` | files=80 | mentions=177 | `gui/browser_ui.c`, `include/box_style.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_length.h`, `include/css_mq.h`, `include/dom.h`, `include/exact_key.h`, `include/frame_host.h`, `include/image_decode.h`
-- `line` | files=79 | mentions=428 | `fuzz/fuzz_box_blur.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/css.h`
+- `cap` | files=111 | mentions=306 | `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `include/anchor.h`, `include/box_style.h`, `include/browser.h`, `include/canvas2d.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_computed.h`
+- `input` | files=111 | mentions=293 | `app.py`, `fuzz/fuzz_anchor.c`, `fuzz/fuzz_app_menu.c`, `fuzz/fuzz_box_blur.c`, `fuzz/fuzz_box_hit.c`, `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_browser.c`, `fuzz/fuzz_canvas2d.c`, `fuzz/fuzz_chrome_layout.c`, `fuzz/fuzz_css.c`
+- `return` | files=110 | mentions=1096 | `fuzz/fuzz_css_import.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `include/box_blur.h`, `include/box_tree.h`, `include/browser.h`, `include/css_chain.h`, `include/css_select.h`, `include/prefetch.h`
+- `bytes` | files=110 | mentions=302 | `fuzz/fuzz_js_geom.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/css.h`, `include/css_computed.h`, `include/css_counter.h`, `include/css_mq.h`, `include/css_select.h`, `include/dom_debug.h`
+- `len` | files=108 | mentions=491 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/about_page.h`, `include/anti_fp.h`, `include/box_style.h`, `include/css.h`, `include/css_atrule.h`, `include/css_box.h`, `include/css_counter.h`
+- `closed` | files=105 | mentions=241 | `gui/browser_ui.c`, `include/block_flow.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/css.h`, `include/css_chain.h`, `include/css_color.h`, `include/css_mq.h`, `include/css_select.h`
+- `per` | files=103 | mentions=271 | `fuzz/fuzz_group_index.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/box_blur.h`, `include/box_style.h`, `include/box_tree.h`, `include/chrome_layout.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`
+- `first` | files=102 | mentions=310 | `gui/browser_ui.c`, `gui/ui_render.c`, `include/anchor.h`, `include/app_menu.h`, `include/box_tree.h`, `include/browser.h`, `include/compositor.h`, `include/css.h`, `include/css_atrule.h`, `include/css_gradient.h`
+- `count` | files=100 | mentions=285 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `include/anchor.h`, `include/app_menu.h`, `include/box_style.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_computed.h`, `include/css_gradient.h`
+- `set` | files=98 | mentions=541 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `gui/ui_render.c`, `include/box_style.h`, `include/browser.h`, `include/cached_fetch.h`, `include/canvas2d.h`, `include/compositor.h`
+- `value` | files=97 | mentions=389 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `include/anti_fp.h`, `include/box_style.h`, `include/browser.h`, `include/compositor.h`, `include/css.h`, `include/css_atrule.h`, `include/css_box.h`, `include/css_computed.h`
+- `non` | files=97 | mentions=251 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `include/anchor.h`, `include/anti_fp.h`, `include/block_flow.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/chrome_layout.h`
+- `source` | files=96 | mentions=197 | `docker_run.sh`, `fuzz.sh`, `fuzz/fuzz_browser.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `gui/freedom_view.c`, `gui/ui_render.c`, `include/box_style.h`
+- `none` | files=94 | mentions=451 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c`, `include/about_page.h`, `include/anchor.h`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`
+- `same` | files=93 | mentions=325 | `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/compositor.h`, `include/css.h`, `include/css_chain.h`
+- `state` | files=89 | mentions=481 | `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_theme.c`, `include/browser.h`, `include/canvas2d.h`, `include/css.h`, `include/css_counter.h`, `include/css_import.h`, `include/css_length.h`, `include/dom.h`
+- `any` | files=86 | mentions=172 | `fuzz/fuzz_box_tree.c`, `gui/browser_ui.c`, `gui/ui_render.c`, `include/anti_fp.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/compositor.h`, `include/css.h`, `include/css_chain.h`
+- `fail` | files=85 | mentions=168 | `fuzz/fuzz_css_import.c`, `gui/browser_ui.c`, `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`, `include/css.h`, `include/css_chain.h`, `include/css_mq.h`, `include/css_select.h`, `include/dom_debug.h`
+- `case` | files=83 | mentions=215 | `fuzz/fuzz_text_case.c`, `gui/browser_ui.c`, `gui/bui_chrome.c`, `gui/bui_theme.c`, `include/about_page.h`, `include/box_style.h`, `include/browser.h`, `include/css_computed.h`, `include/css_counter.h`, `include/css_length.h`
+- `without` | files=83 | mentions=186 | `gui/browser_ui.c`, `include/box_style.h`, `include/box_tree.h`, `include/chrome_layout.h`, `include/css.h`, `include/css_length.h`, `include/css_mq.h`, `include/dom.h`, `include/exact_key.h`, `include/frame_host.h`
+- `define` | files=82 | mentions=291 | `fuzz/fuzz_browser.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/bui_chrome.c`, `include/anti_fp.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/css.h`
+- `caller` | files=82 | mentions=208 | `gui/browser_ui.c`, `include/anti_fp.h`, `include/app_menu.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/canvas2d.h`, `include/compositor.h`, `include/css.h`, `include/css_atrule.h`
+- `then` | files=82 | mentions=205 | `fuzz/fuzz_image_decode.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/anchor.h`, `include/box_tree.h`, `include/canvas2d.h`, `include/compositor.h`, `include/css.h`
 
 ## Verb Edges
 
 - `one` --depends_on--> `freedom` (strength 1.00)
 - `one` --depends_on--> `include` (strength 1.00)
-- `null` --depends_on--> `freedom` (strength 0.95)
-- `null` --depends_on--> `include` (strength 0.95)
-- `int` --depends_on--> `freedom` (strength 0.85)
-- `not` --depends_on--> `freedom` (strength 0.85)
-- `not` --depends_on--> `include` (strength 0.85)
-- `int` --depends_on--> `include` (strength 0.84)
+- `null` --depends_on--> `freedom` (strength 0.97)
+- `null` --depends_on--> `include` (strength 0.96)
+- `int` --depends_on--> `freedom` (strength 0.86)
+- `int` --depends_on--> `include` (strength 0.86)
+- `not` --depends_on--> `freedom` (strength 0.86)
+- `not` --depends_on--> `include` (strength 0.86)
+- `css` --depends_on--> `freedom` (strength 0.83)
+- `free` --depends_on--> `include` (strength 0.83)
 - `static` --depends_on--> `freedom` (strength 0.83)
 - `static` --depends_on--> `include` (strength 0.83)
-- `css` --depends_on--> `freedom` (strength 0.82)
+- `char` --depends_on--> `freedom` (strength 0.82)
+- `char` --depends_on--> `include` (strength 0.82)
 - `css` --depends_on--> `include` (strength 0.82)
+- `free` --depends_on--> `freedom` (strength 0.82)
+- `out` --depends_on--> `freedom` (strength 0.82)
 - `out` --depends_on--> `include` (strength 0.82)
 - `when` --depends_on--> `freedom` (strength 0.82)
-- `char` --depends_on--> `freedom` (strength 0.81)
-- `char` --depends_on--> `include` (strength 0.81)
 - `const` --depends_on--> `freedom` (strength 0.81)
 - `const` --depends_on--> `include` (strength 0.81)
-- `free` --depends_on--> `include` (strength 0.81)
 - `max` --depends_on--> `freedom` (strength 0.81)
 - `max` --depends_on--> `include` (strength 0.81)
 - `one` --depends_on--> `max` (strength 0.81)
-- `out` --depends_on--> `freedom` (strength 0.81)
-- `when` --depends_on--> `include` (strength 0.81)
-- `free` --depends_on--> `freedom` (strength 0.80)
+- `its` --depends_on--> `freedom` (strength 0.80)
+- `its` --depends_on--> `include` (strength 0.80)
+- `return` --depends_on--> `freedom` (strength 0.80)
+- `return` --depends_on--> `include` (strength 0.80)
 - `spec` --depends_on--> `freedom` (strength 0.80)
 - `spec` --depends_on--> `include` (strength 0.80)
+- `when` --depends_on--> `include` (strength 0.80)
 - `never` --depends_on--> `freedom` (strength 0.79)
 - `never` --depends_on--> `include` (strength 0.79)
-- `return` --depends_on--> `freedom` (strength 0.79)
-- `return` --depends_on--> `include` (strength 0.79)
-- `its` --depends_on--> `freedom` (strength 0.78)
-- `its` --depends_on--> `include` (strength 0.78)
 - `returns` --depends_on--> `freedom` (strength 0.78)
-- `returns` --depends_on--> `include` (strength 0.78)
 - `size` --depends_on--> `freedom` (strength 0.78)
 - `size` --depends_on--> `include` (strength 0.78)
-- `text` --depends_on--> `include` (strength 0.77)
-- `null` --depends_on--> `max` (strength 0.76)
+- `text` --depends_on--> `include` (strength 0.78)
+- `null` --depends_on--> `max` (strength 0.77)
+- `returns` --depends_on--> `include` (strength 0.77)
+- `text` --depends_on--> `freedom` (strength 0.77)
 - `one` --depends_on--> `null` (strength 0.76)
-- `text` --depends_on--> `freedom` (strength 0.76)
+- `url` --depends_on--> `freedom` (strength 0.76)
+- `url` --depends_on--> `include` (strength 0.76)
 - `only` --depends_on--> `freedom` (strength 0.75)
 - `only` --depends_on--> `include` (strength 0.75)
-- `url` --depends_on--> `freedom` (strength 0.75)
-- `url` --depends_on--> `include` (strength 0.75)
-- `source` --depends_on--> `include` (strength 0.74)
-- `source` --depends_on--> `freedom` (strength 0.73)
-- `set` --depends_on--> `freedom` (strength 0.72)
-- `void` --depends_on--> `freedom` (strength 0.72)
-- `set` --depends_on--> `include` (strength 0.71)
+- `source` --depends_on--> `freedom` (strength 0.75)
+- `source` --depends_on--> `include` (strength 0.75)
+- `void` --depends_on--> `freedom` (strength 0.74)
+- `void` --depends_on--> `include` (strength 0.73)
+- `page` --depends_on--> `freedom` (strength 0.72)
 
 ## Dialectic
 
-- Thesis: `any` centralizes 84 files; Antithesis: `caller` pulls 81 files with 39 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 84 files; Antithesis: `every` pulls 127 files with 51 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 84 files; Antithesis: `first` pulls 99 files with 45 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 84 files; Antithesis: `its` pulls 144 files with 55 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 84 files; Antithesis: `never` pulls 137 files with 51 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 84 files; Antithesis: `only` pulls 126 files with 55 shared (Jaccard 0.35); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 84 files; Antithesis: `per` pulls 101 files with 52 shared (Jaccard 0.39); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 84 files; Antithesis: `same` pulls 90 files with 43 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `any` centralizes 84 files; Antithesis: `set` pulls 98 files with 42 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
-- Thesis: `bytes` centralizes 106 files; Antithesis: `cap` pulls 110 files with 51 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 86 files; Antithesis: `caller` pulls 82 files with 40 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 86 files; Antithesis: `every` pulls 129 files with 51 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 86 files; Antithesis: `first` pulls 102 files with 45 shared (Jaccard 0.31); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 86 files; Antithesis: `its` pulls 151 files with 58 shared (Jaccard 0.32); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 86 files; Antithesis: `only` pulls 129 files with 56 shared (Jaccard 0.35); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 86 files; Antithesis: `per` pulls 103 files with 53 shared (Jaccard 0.39); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `any` centralizes 86 files; Antithesis: `same` pulls 93 files with 45 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 110 files; Antithesis: `cap` pulls 111 files with 51 shared (Jaccard 0.30); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 110 files; Antithesis: `char` pulls 150 files with 66 shared (Jaccard 0.34); Synthesis: should they merge, split by layer, or keep `bridges` explicit?
+- Thesis: `bytes` centralizes 110 files; Antithesis: `const` pulls 154 files with 65 shared (Jaccard 0.33); Synthesis: should they merge, split by layer, or keep `bridges` explicit?

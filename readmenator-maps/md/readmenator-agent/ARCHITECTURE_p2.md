@@ -2,6 +2,16 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/js_fetch.c` -> `include/js_dom.h`
+- `src/js_fetch.c` -> `include/js_sandbox.h`
+- `src/js_fetch.c` -> `src/js_dom_internal.h`
+- `src/js_fetch.c` -> `src/js_native_internal.h`
+- `src/js_geom.c` -> `include/js_geom.h`
+- `src/js_intl.c` -> `include/js_intl.h`
+- `src/js_location.c` -> `include/js_dom.h`
+- `src/js_location.c` -> `include/url.h`
+- `src/js_location.c` -> `src/js_location_internal.h`
+- `src/js_location.c` -> `src/js_native_internal.h`
 - `src/js_media.c` -> `include/js_media.h`
 - `src/js_media.c` -> `include/js_sandbox.h`
 - `src/js_media.c` -> `include/media_probe.h`
@@ -35,6 +45,11 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/net_guard.c` -> `include/net_guard.h`
 - `src/net_realm.c` -> `include/net_realm.h`
 - `src/os_sandbox.c` -> `include/os_sandbox.h`
+- `src/page_load.c` -> `include/link_nav.h`
+- `src/page_load.c` -> `include/page_load.h`
+- `src/page_load.c` -> `include/prefetch.h`
+- `src/page_load.c` -> `include/url.h`
+- `src/page_load.c` -> `include/webfont_load.h`
 - `src/page_view.c` -> `include/box_style.h`
 - `src/page_view.c` -> `include/box_tree.h`
 - `src/page_view.c` -> `include/css.h`
@@ -259,6 +274,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_image_decode.c` -> `include/image_decode.h`
 - `tests/test_img_memo.c` -> `include/img_memo.h`
 - `tests/test_import_map.c` -> `include/import_map.h`
+- `tests/test_input_queue.c` -> `include/input_queue.h`
 - `tests/test_interp.c` -> `include/interp.h`
 - `tests/test_js_dom.c` -> `include/dom.h`
 - `tests/test_js_dom.c` -> `include/fb_cmdline.h`
@@ -302,6 +318,9 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_net_guard.c` -> `include/net_guard.h`
 - `tests/test_net_realm.c` -> `include/net_realm.h`
 - `tests/test_os_sandbox.c` -> `include/os_sandbox.h`
+- `tests/test_page_load.c` -> `include/image_loader.h`
+- `tests/test_page_load.c` -> `include/page_load.h`
+- `tests/test_page_load.c` -> `include/tab.h`
 - `tests/test_page_view.c` -> `include/box_style.h`
 - `tests/test_page_view.c` -> `include/css.h`
 - `tests/test_page_view.c` -> `include/css_chain.h`
@@ -378,6 +397,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_zoom.c` -> `include/zoom.h`
 - `tools/guiscroll.py` -> `tools/guitime.py`
 - `tools/guishot.py` -> `tools/guitime.py`
+- `tools/guistall.py` -> `tools/guitime.py`
 
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

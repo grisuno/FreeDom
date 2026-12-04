@@ -20,23 +20,23 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (7.1)
+## fuzz (8.1)
 
 fuzz groups 1 files (c) around LLVMFuzzerTestOneInput.
 
-## gui (7.2)
+## gui (8.2)
 
 gui groups 2 files (c) around _POSIX_C_SOURCE, main, _GNU_SOURCE, UI_FONT_SIZE, UI_MARGIN. sanitize_utf8_inplace: Rewrites s in place to well-formed UTF-8, replacing any byte...
 
-## include (7.3)
+## include (8.3)
 
 include groups 9 files (h) around FREEDOM_LOCAL_STORE_H, LS_KEY_LEN, LS_SALT_LEN, LS_NONCE_LEN, LS_TAG_LEN. ds_free: Reads and decrypts path.
 
-## src (7.4)
+## src (8.4)
 
 src groups 8 files (c) around _POSIX_C_SOURCE, fsync_dir, map_ls, ds_write, ds_read. fsync_dir: Best-effort fsync of the directory holding path, for crash durability of...
 
-## tests (7.5)
+## tests (8.5)
 
 tests groups 8 files (c) around _POSIX_C_SOURCE, dir, fixture, setup, teardown.
 

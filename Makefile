@@ -151,7 +151,7 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
              $(BUILD_DIR)/test_textfield $(BUILD_DIR)/test_form \
              $(BUILD_DIR)/test_image_decode $(BUILD_DIR)/test_box_style \
              $(BUILD_DIR)/test_flex_layout $(BUILD_DIR)/test_box_tree \
-             $(BUILD_DIR)/test_hostblock $(BUILD_DIR)/test_frame_broker $(BUILD_DIR)/test_js_wasm $(BUILD_DIR)/test_popup_link $(BUILD_DIR)/test_box_hit $(BUILD_DIR)/test_canvas2d $(BUILD_DIR)/test_img_memo $(BUILD_DIR)/test_media_probe $(BUILD_DIR)/test_media_frames $(BUILD_DIR)/test_msg_port $(BUILD_DIR)/test_sha2 $(BUILD_DIR)/test_frame_host $(BUILD_DIR)/test_host_conf $(BUILD_DIR)/test_net_realm \
+             $(BUILD_DIR)/test_hostblock $(BUILD_DIR)/test_frame_broker $(BUILD_DIR)/test_js_wasm $(BUILD_DIR)/test_popup_link $(BUILD_DIR)/test_box_hit $(BUILD_DIR)/test_canvas2d $(BUILD_DIR)/test_img_memo $(BUILD_DIR)/test_input_queue $(BUILD_DIR)/test_page_load $(BUILD_DIR)/test_media_probe $(BUILD_DIR)/test_media_frames $(BUILD_DIR)/test_msg_port $(BUILD_DIR)/test_sha2 $(BUILD_DIR)/test_frame_host $(BUILD_DIR)/test_host_conf $(BUILD_DIR)/test_net_realm \
              $(BUILD_DIR)/test_pdf_export $(BUILD_DIR)/test_js_policy \
              $(BUILD_DIR)/test_zoom $(BUILD_DIR)/test_identity $(BUILD_DIR)/test_download $(BUILD_DIR)/test_wl_display \
              $(BUILD_DIR)/test_webcaps $(BUILD_DIR)/test_compositor \
@@ -178,7 +178,7 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
                $(BUILD_DIR)/test_find_text $(BUILD_DIR)/test_anchor $(BUILD_DIR)/test_scroll_req $(BUILD_DIR)/test_video_pick $(BUILD_DIR)/test_video_controls \
                $(BUILD_DIR)/test_about_page $(BUILD_DIR)/test_app_menu $(BUILD_DIR)/test_settings_page
 
-.PHONY: fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
+.PHONY: gstall fuzz-iq fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
         deps run deb docker view clean \
         parity parity-update layout-diff layout-update geom bench wpt wpt-update drops drops-update
 
@@ -684,6 +684,10 @@ $(BUILD_DIR)/media_frames_run.o: $(SRC_DIR)/media_frames_run.c include/media_fra
 $(BUILD_DIR)/test_media_frames: $(TEST_DIR)/test_media_frames.c $(BUILD_DIR)/media_frames.o $(BUILD_DIR)/media_frames_run.o $(BUILD_DIR)/media_decoder.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(AV_CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(AV_LIBS) $(CMOCKA_LIBS)
 
+# Pending input events of a page (spec/input_queue.md). Pure.
+$(BUILD_DIR)/test_input_queue: $(TEST_DIR)/test_input_queue.c $(BUILD_DIR)/input_queue.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(INC) $^ -o $@ $(LDFLAGS) -lcmocka
+
 # Decoded images reused across a page's repaints (spec/img_memo.md). Pure.
 $(BUILD_DIR)/test_img_memo: $(TEST_DIR)/test_img_memo.c $(BUILD_DIR)/img_memo.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
@@ -809,9 +813,8 @@ $(BUILD_DIR)/test_pq_seal: $(TEST_DIR)/test_pq_seal.c $(BUILD_DIR)/pq_seal.o $(B
 $(BUILD_DIR)/test_disk_store: $(TEST_DIR)/test_disk_store.c $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/local_store.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(LS_LIBS) $(CMOCKA_LIBS)
 
-# Long-lived per-tab worker: links the whole hostile-content pipeline that runs
-# inside the confined child (parse + DOM + JS sandbox + bindings) plus os_sandbox.
-$(BUILD_DIR)/test_tab: $(TEST_DIR)/test_tab.c $(BUILD_DIR)/tab.o $(WASM_LINK) $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/css_import.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
+# Everything a tab worker links: the hostile-content pipeline that runs inside the confined child.
+TAB_OBJS = $(BUILD_DIR)/tab.o $(BUILD_DIR)/input_queue.o $(WASM_LINK) $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/css_import.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
                        $(BUILD_DIR)/os_sandbox.o $(BUILD_DIR)/html_parse.o \
                        $(BUILD_DIR)/dom.o $(BUILD_DIR)/js_sandbox.o \
                        $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/sha2.o \
@@ -822,11 +825,21 @@ $(BUILD_DIR)/test_tab: $(TEST_DIR)/test_tab.c $(BUILD_DIR)/tab.o $(WASM_LINK) $(
                        $(BUILD_DIR)/request_policy.o $(PSL_OBJ) \
                        $(BUILD_DIR)/url.o $(BUILD_DIR)/link_nav.o \
                        $(BUILD_DIR)/freebug.o \
-                       $(QJS_OBJ) | $(BUILD_DIR)
+                       $(QJS_OBJ)
+
+# Long-lived per-tab worker: links the whole hostile-content pipeline that runs
+# inside the confined child (parse + DOM + JS sandbox + bindings) plus os_sandbox.
+$(BUILD_DIR)/test_tab: $(TEST_DIR)/test_tab.c $(TAB_OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(IMG_LIBS) $(CAIRO_LIBS) $(CMOCKA_LIBS)
 
+# Page loads, images and input off the window's thread (spec/page_load.md).
+$(BUILD_DIR)/test_page_load: $(TEST_DIR)/test_page_load.c $(BUILD_DIR)/page_load.o $(BUILD_DIR)/image_loader.o \
+                       $(BUILD_DIR)/prefetch.o $(BUILD_DIR)/webfont.o $(BUILD_DIR)/webfont_load.o $(BUILD_DIR)/text_shape.o \
+                       $(TAB_OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(IMG_LIBS) $(CAIRO_LIBS) $(TSH_LIBS) $(CMOCKA_LIBS)
+
 # WebAssembly in the confined worker (spec/js_wasm.md): real sandboxed tab workers.
-$(BUILD_DIR)/test_js_wasm: $(TEST_DIR)/test_js_wasm.c $(BUILD_DIR)/tab.o $(WASM_LINK) $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/css_import.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
+$(BUILD_DIR)/test_js_wasm: $(TEST_DIR)/test_js_wasm.c $(BUILD_DIR)/tab.o $(BUILD_DIR)/input_queue.o $(WASM_LINK) $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/css_import.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
                        $(BUILD_DIR)/os_sandbox.o $(BUILD_DIR)/html_parse.o \
                        $(BUILD_DIR)/dom.o $(BUILD_DIR)/js_sandbox.o \
                        $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/sha2.o \
@@ -841,7 +854,7 @@ $(BUILD_DIR)/test_js_wasm: $(TEST_DIR)/test_js_wasm.c $(BUILD_DIR)/tab.o $(WASM_
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(IMG_LIBS) $(CAIRO_LIBS) $(CMOCKA_LIBS)
 
 # Trusted-parent iframe host over real confined workers.
-$(BUILD_DIR)/test_frame_host: $(TEST_DIR)/test_frame_host.c $(WASM_LINK) $(BUILD_DIR)/frame_host.o $(BUILD_DIR)/frame_broker.o $(BUILD_DIR)/msg_port.o $(BUILD_DIR)/tab.o $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/css_import.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
+$(BUILD_DIR)/test_frame_host: $(TEST_DIR)/test_frame_host.c $(WASM_LINK) $(BUILD_DIR)/frame_host.o $(BUILD_DIR)/frame_broker.o $(BUILD_DIR)/msg_port.o $(BUILD_DIR)/tab.o $(BUILD_DIR)/input_queue.o $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/css_import.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
                        $(BUILD_DIR)/os_sandbox.o $(BUILD_DIR)/html_parse.o \
                        $(BUILD_DIR)/dom.o $(BUILD_DIR)/js_sandbox.o \
                        $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/sha2.o \
@@ -866,12 +879,12 @@ FREEDOM_GUI_OBJ = $(GUI_DIR)/browser_ui.c \
                   $(BUILD_DIR)/xdg-shell-protocol.c \
                   $(BUILD_DIR)/xdg-decoration-protocol.c
 
-$(BUILD_DIR)/freedom: $(SRC_DIR)/freedom.c $(BUILD_DIR)/tab.o $(WASM_LINK) $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/css_import.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
+$(BUILD_DIR)/freedom: $(SRC_DIR)/freedom.c $(BUILD_DIR)/tab.o $(BUILD_DIR)/input_queue.o $(WASM_LINK) $(BUILD_DIR)/anchor.o $(BUILD_DIR)/scroll_req.o $(BUILD_DIR)/css_import.o $(BUILD_DIR)/subreq_batch.o $(BUILD_DIR)/identity.o $(BUILD_DIR)/css_computed.o \
                       $(BUILD_DIR)/os_sandbox.o $(BUILD_DIR)/html_parse.o \
                       $(BUILD_DIR)/dom.o $(BUILD_DIR)/js_sandbox.o \
                       $(BUILD_DIR)/js_dom.o $(BUILD_DIR)/js_dom_ext.o $(BUILD_DIR)/js_custom_elements.o $(BUILD_DIR)/js_native.o $(BUILD_DIR)/js_intl.o $(BUILD_DIR)/js_fetch.o $(BUILD_DIR)/js_events.o $(BUILD_DIR)/js_embed.o $(BUILD_DIR)/js_location.o $(BUILD_DIR)/js_trusted.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/web_storage.o $(BUILD_DIR)/import_map.o $(BUILD_DIR)/js_env.o $(BUILD_DIR)/sha2.o \
                       $(BUILD_DIR)/anti_fp.o $(BUILD_DIR)/page_view.o $(BUILD_DIR)/pv_canvas.o $(BUILD_DIR)/pres_hints.o $(BUILD_DIR)/sheet_cache.o $(BUILD_DIR)/css_chain.o $(QJS_OBJ) \
-                      $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/chrome_layout.o $(BUILD_DIR)/about_page.o $(BUILD_DIR)/app_menu.o $(BUILD_DIR)/settings_page.o $(BUILD_DIR)/site_panel.o $(BUILD_DIR)/link_preview.o $(BUILD_DIR)/doc_title.o $(BUILD_DIR)/smooth_scroll.o $(BUILD_DIR)/group_index.o $(BUILD_DIR)/nav_token.o $(BUILD_DIR)/find_text.o $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_controls.o $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/frame_host.o $(BUILD_DIR)/frame_broker.o $(BUILD_DIR)/popup_link.o $(BUILD_DIR)/box_hit.o $(BUILD_DIR)/img_memo.o $(BUILD_DIR)/media_frames_run.o $(BUILD_DIR)/msg_port.o $(BUILD_DIR)/url.o \
+                      $(BUILD_DIR)/secure_fetch.o $(BUILD_DIR)/net_guard.o $(BUILD_DIR)/chrome_layout.o $(BUILD_DIR)/about_page.o $(BUILD_DIR)/app_menu.o $(BUILD_DIR)/settings_page.o $(BUILD_DIR)/site_panel.o $(BUILD_DIR)/link_preview.o $(BUILD_DIR)/doc_title.o $(BUILD_DIR)/smooth_scroll.o $(BUILD_DIR)/group_index.o $(BUILD_DIR)/nav_token.o $(BUILD_DIR)/find_text.o $(BUILD_DIR)/video_pick.o $(BUILD_DIR)/video_controls.o $(BUILD_DIR)/ws_hub.o $(BUILD_DIR)/frame_host.o $(BUILD_DIR)/frame_broker.o $(BUILD_DIR)/popup_link.o $(BUILD_DIR)/box_hit.o $(BUILD_DIR)/img_memo.o $(BUILD_DIR)/page_load.o $(BUILD_DIR)/image_loader.o $(BUILD_DIR)/media_frames_run.o $(BUILD_DIR)/msg_port.o $(BUILD_DIR)/url.o \
                       $(BUILD_DIR)/link_nav.o $(BUILD_DIR)/css_color.o \
                       $(BUILD_DIR)/css.o $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o \
                       $(BUILD_DIR)/request_policy.o \
@@ -987,6 +1000,12 @@ fuzz-mp: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 	  $(FUZZ_DIR)/fuzz_msg_port.c $(SRC_DIR)/msg_port.c -o $(BUILD_DIR)/fuzz_msg_port
 	./$(BUILD_DIR)/fuzz_msg_port -max_total_time=60 -rss_limit_mb=2048
+
+# Pending input events (spec/input_queue.md): nothing but motion is merged, order and bytes hold.
+fuzz-iq: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_input_queue.c $(SRC_DIR)/input_queue.c -o $(BUILD_DIR)/fuzz_input_queue
+	./$(BUILD_DIR)/fuzz_input_queue -max_total_time=30 -rss_limit_mb=2048
 
 fuzz-pl: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
@@ -1750,6 +1769,13 @@ GSCROLL_PAGES ?= site-github site-eswikipedia wikipedia hackernews huggingface j
 gscroll: $(BUILD_DIR)/freedom
 	@python3 tools/guiscroll.py --notches $(if $(NOTCHES),$(NOTCHES),20) \
 	  $(addprefix $(PARITY_DIR)/pages/,$(addsuffix .html,$(if $(PAGES),$(PAGES),$(GSCROLL_PAGES))))
+
+# make gstall [URLS="https://a https://b"]: how long the REAL window stops answering while a live
+# page loads and while the user moves, scrolls, clicks and types (tools/guistall.py). A main-loop
+# turn over FC_GUI_STALL_LOG_MS is a stall: the number that says whether the browser feels slow.
+GSTALL_URLS ?= https://github.com https://en.wikipedia.org/wiki/Free_software https://jkanime.net https://news.ycombinator.com
+gstall: $(BUILD_DIR)/freedom
+	@python3 tools/guistall.py $(if $(PHASES),--phases) $(if $(URLS),$(URLS),$(GSTALL_URLS))
 
 # make css-sweep [SITES="a.org b.com"]: loads every trusted site LIVE (config/allow.conf, or
 # SITES) exactly as the window would (--as-gui) and lists each stylesheet/@import the engine

@@ -3,6 +3,128 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `pt_max_us` | function | `src/perf_trace.c:60` | `uint64_t pt_max_us(const pt_trace *t, pt_stage stage)` |
+| `pt_median_us` | function | `src/perf_trace.c:79` | `uint64_t pt_median_us(const pt_trace *t, pt_stage stage)` |
+| `pt_min_us` | function | `src/perf_trace.c:49` | `uint64_t pt_min_us(const pt_trace *t, pt_stage stage)` |
+| `pt_record` | function | `src/perf_trace.c:26` | `void pt_record(pt_trace *t, pt_stage stage, uint64_t elapsed_us)` |
+| `pt_stage_name` | function | `src/perf_trace.c:89` | `const char *pt_stage_name(pt_stage stage)` |
+| `find_popup` | function | `src/popup_link.c:14` | `static const pl_link_entry *find_popup(const pl_table *t, uint32_t popup)` |
+| `find_token` | function | `src/popup_link.c:21` | `static const pl_link_entry *find_token(const pl_table *t, uint32_t opener, int token)` |
+| `pl_gone` | function | `src/popup_link.c:65` | `size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap)` |
+| `pl_init` | function | `src/popup_link.c:10` | `void pl_init(pl_table *t)` |
+| `pl_link` | function | `src/popup_link.c:28` | `int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token)` |
+| `pl_opener_of` | function | `src/popup_link.c:42` | `int pl_opener_of(const pl_table *t, uint32_t popup_uid, uint32_t *opener_uid, int *token)` |
+| `pl_popup_of` | function | `src/popup_link.c:50` | `uint32_t pl_popup_of(const pl_table *t, uint32_t opener_uid, int token)` |
+| `pl_route` | function | `src/popup_link.c:55` | `int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t ...` |
+| `PQS_SS_LEN` | macro | `src/pq_seal.c:17` | `#define PQS_SS_LEN` |
+| `derive_key` | function | `src/pq_seal.c:81` | `static int derive_key(const uint8_t ss[PQS_SS_LEN], const uint8_t wrap[LS_KEY_LEN],              ...` |
+| `keys_wrap` | function | `src/pq_seal.c:35` | `static pqs_keys *keys_wrap(EVP_PKEY *pkey)` |
+| `pqs_buf_free` | function | `src/pq_seal.c:23` | `void pqs_buf_free(uint8_t *buf, size_t len)` |
+| `pqs_export` | function | `src/pq_seal.c:55` | `pqs_status pqs_export(const pqs_keys *k, uint8_t **der, size_t *len)` |
+| `pqs_free` | function | `src/pq_seal.c:29` | `void pqs_free(pqs_keys *k)` |
+| `pqs_generate` | function | `src/pq_seal.c:42` | `pqs_status pqs_generate(pqs_keys **out)` |
+| `pqs_import` | function | `src/pq_seal.c:68` | `pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out)` |
+| `pqs_keys` | struct | `src/pq_seal.c:19` | `` |
+| `pqs_open` | function | `src/pq_seal.c:147` | `pqs_status pqs_open(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],                     const ...` |
+| `pqs_seal` | function | `src/pq_seal.c:106` | `pqs_status pqs_seal(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],                     const ...` |
+| `PF_MAX_URL` | macro | `src/prefetch.c:24` | `#define PF_MAX_URL` |
+| `_POSIX_C_SOURCE` | macro | `src/prefetch.c:12` | `#define _POSIX_C_SOURCE` |
+| `attr_span` | struct | `src/prefetch.c:65` | `` |
+| `ci_eq_span` | function | `src/prefetch.c:58` | `static int ci_eq_span(const char *s, size_t n, const char *kw)` |
+| `ci_find` | function | `src/prefetch.c:49` | `static const char *ci_find(const char *p, const char *end, const char *kw)` |
+| `ci_starts` | function | `src/prefetch.c:40` | `static int ci_starts(const char *p, const char *end, const char *kw)` |
+| `emit` | function | `src/prefetch.c:120` | `static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen)` |
+| `is_name_char` | function | `src/prefetch.c:30` | `static int is_name_char(char c)` |
+| `is_ws` | function | `src/prefetch.c:26` | `static int is_ws(char c)` |
+| `js_ident_ch` | function | `src/prefetch.c:213` | `static int js_ident_ch(char c)` |
+| `js_skip_string` | function | `src/prefetch.c:225` | `static size_t js_skip_string(const char *s, size_t i, size_t n)` |
+| `js_skip_ws` | function | `src/prefetch.c:218` | `static size_t js_skip_ws(const char *s, size_t i, size_t n)` |
+| `js_take_spec` | function | `src/prefetch.c:232` | `static void js_take_spec(const char *s, size_t i, size_t n,                          char (*out)[...` |
+| `lower` | function | `src/prefetch.c:35` | `static int lower(int c)` |
+| `pf_find_importmap` | function | `src/prefetch.c:489` | `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n)` |
+| `pf_follow_imports` | function | `src/prefetch.c:339` | `static void pf_follow_imports(pf_pool *p, const char *base, const char *body, size_t len)` |
+| `pf_is_js` | function | `src/prefetch.c:317` | `static int pf_is_js(const char *url, const char *ctype)` |
+| `pf_list_free` | function | `src/prefetch.c:202` | `void pf_list_free(pf_list *l)` |
+| `pf_pool_add` | function | `src/prefetch.c:294` | `int pf_pool_add(pf_pool *p, const char *url)` |
+| `pf_pool_finish` | function | `src/prefetch.c:546` | `void pf_pool_finish(pf_pool *p)` |
+| `pf_pool_start` | function | `src/prefetch.c:393` | `int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls,                   pf_fetch_f...` |
+| `pf_pool_start_page` | function | `src/prefetch.c:510` | `int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url,           ...` |
+| `pf_pool_take` | function | `src/prefetch.c:450` | `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status,                  char **body,...` |
+| `pf_pooled_fetch` | function | `src/prefetch.c:567` | `int pf_pooled_fetch(void *vctx, const char *method, const char *url,                     const ch...` |
+| `pf_scan` | function | `src/prefetch.c:133` | `int pf_scan(const char *html, size_t len, pf_list *out)` |
+| `pf_scan_imports` | function | `src/prefetch.c:247` | `size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap)` |
+| `pf_url_cb` | function | `src/prefetch.c:325` | `static int pf_url_cb(void *ctx, const char *base, const char *ref, char *out, size_t outsz)` |
+| `pf_url_shaped` | function | `src/prefetch.c:330` | `static int pf_url_shaped(const char *sp)` |
+| `pf_worker` | function | `src/prefetch.c:355` | `static void *pf_worker(void *arg)` |
+| `pool_start` | function | `src/prefetch.c:400` | `static int pool_start(pf_pool *p, const char *const *urls, size_t nurls,                       pf...` |
+| `PREFS_MAGIC` | macro | `src/prefs.c:20` | `#define PREFS_MAGIC` |
+| `_POSIX_C_SOURCE` | macro | `src/prefs.c:11` | `#define _POSIX_C_SOURCE` |
+| `apply_kv` | function | `src/prefs.c:231` | `static void apply_kv(prefs_state *out, const char *key, long val)` |
+| `bookmark_push` | function | `src/prefs.c:91` | `static prefs_status bookmark_push(prefs_state *p, const char *url, const char *title)` |
+| `ci_contains` | function | `src/prefs.c:327` | `static int ci_contains(const char *s, const char *q)` |
+| `ci_eq` | function | `src/prefs.c:313` | `static int ci_eq(char a, char b)` |
+| `ci_starts` | function | `src/prefs.c:319` | `static int ci_starts(const char *s, const char *q)` |
+| `history_push_back` | function | `src/prefs.c:109` | `static prefs_status history_push_back(prefs_state *p, const char *url)` |
+| `prefs_bookmark_index` | function | `src/prefs.c:125` | `int prefs_bookmark_index(const prefs_state *p, const char *url)` |
+| `prefs_bookmark_toggle` | function | `src/prefs.c:132` | `prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url,                              ...` |
+| `prefs_bookmarks_page` | function | `src/prefs.c:421` | `prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_len)` |
+| `prefs_format` | function | `src/prefs.c:183` | `prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len)` |
+| `prefs_free` | function | `src/prefs.c:74` | `void prefs_free(prefs_state *p)` |
+| `prefs_history_add` | function | `src/prefs.c:152` | `prefs_status prefs_history_add(prefs_state *p, const char *url)` |
+| `prefs_init` | function | `src/prefs.c:66` | `void prefs_init(prefs_state *p)` |
+| `prefs_parse` | function | `src/prefs.c:247` | `prefs_status prefs_parse(const char *text, size_t len, prefs_state *out)` |
+| `prefs_suggest` | function | `src/prefs.c:357` | `int prefs_suggest(const prefs_state *p, const char *query,                   char *out, size_t ro...` |
+| `sb_esc` | function | `src/prefs.c:400` | `static void sb_esc(sbuf *b, const char *s)` |
+| `sb_link_item` | function | `src/prefs.c:413` | `static void sb_link_item(sbuf *b, const char *url, const char *label)` |
+| `sb_put` | function | `src/prefs.c:382` | `static void sb_put(sbuf *b, const char *s, size_t n)` |
+| `sb_str` | function | `src/prefs.c:397` | `static void sb_str(sbuf *b, const char *s)` |
+| `sbuf` | struct | `src/prefs.c:380` | `` |
+| `sugg_push` | function | `src/prefs.c:348` | `static void sugg_push(char *out, size_t row_len, int max_rows, int *n,                       cons...` |
+| `title_clean` | function | `src/prefs.c:39` | `static char *title_clean(const char *src)` |
+| `url_prefix_match` | function | `src/prefs.c:336` | `static int url_prefix_match(const char *url, const char *q)` |
+| `url_valid` | function | `src/prefs.c:26` | `static int url_valid(const char *url)` |
+| `PH_PER_MILLE_MAX` | macro | `src/pres_hints.c:8` | `#define PH_PER_MILLE_MAX` |
+| `ph_align` | function | `src/pres_hints.c:53` | `static css_align ph_align(ph_attr_fn get, void *ctx)` |
+| `ph_apply` | function | `src/pres_hints.c:93` | `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs)` |
+| `ph_bgcolor` | function | `src/pres_hints.c:81` | `static void ph_bgcolor(ph_attr_fn get, void *ctx, css_style *cs)` |
+| `ph_cell_padding` | function | `src/pres_hints.c:164` | `void ph_cell_padding(int cellpad, css_style *cs)` |
+| `ph_ci_eq` | function | `src/pres_hints.c:42` | `static int ph_ci_eq(const char *s, size_t len, const char *word)` |
+| `ph_is_heading` | function | `src/pres_hints.c:76` | `static int ph_is_heading(const char *tag)` |
+| `ph_is_space` | function | `src/pres_hints.c:10` | `static int ph_is_space(char c)` |
+| `ph_parse_dimension` | function | `src/pres_hints.c:14` | `int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille)` |
+| `ph_parse_nonneg` | function | `src/pres_hints.c:140` | `int ph_parse_nonneg(const char *s, size_t len, int *out)` |
+| `ph_table_cellpadding` | function | `src/pres_hints.c:156` | `int ph_table_cellpadding(ph_attr_fn get, void *ctx)` |
+| `ph_width` | function | `src/pres_hints.c:64` | `static void ph_width(ph_attr_fn get, void *ctx, css_style *cs)` |
+| `PROFILE_KEYFILE_LEN` | macro | `src/profile.c:27` | `#define PROFILE_KEYFILE_LEN` |
+| `_POSIX_C_SOURCE` | macro | `src/profile.c:11` | `#define _POSIX_C_SOURCE` |
+| `join_path` | function | `src/profile.c:29` | `static int join_path(const profile_ctx *ctx, const char *name,                      char *out, si...` |
+| `keyfile_create` | function | `src/profile.c:36` | `static profile_status keyfile_create(const char *dir, const char *path,                          ...` |
+| `map_ds` | function | `src/profile.c:98` | `static profile_status map_ds(ds_status ds)` |
+| `profile_close` | function | `src/profile.c:149` | `void profile_close(profile_ctx *ctx)` |
+| `profile_load` | function | `src/profile.c:112` | `profile_status profile_load(const profile_ctx *ctx, prefs_state *out)` |
+| `profile_open` | function | `src/profile.c:59` | `profile_status profile_open(profile_ctx *ctx, const char *dir)` |
+| `profile_save` | function | `src/profile.c:133` | `profile_status profile_save(const profile_ctx *ctx, const prefs_state *p)` |
+| `pv_canvas_add` | function | `src/pv_canvas.c:12` | `pv_status pv_canvas_add(pv_view *v, int32_t node, uint32_t w, uint32_t h, const uint8_t *argb)` |
+| `pv_canvas_at` | function | `src/pv_canvas.c:45` | `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i)` |
+| `pv_canvas_clear` | function | `src/pv_canvas.c:49` | `void pv_canvas_clear(pv_view *v)` |
+| `pv_canvas_count` | function | `src/pv_canvas.c:43` | `size_t pv_canvas_count(const pv_view *v)` |
+| `pv_canvas_find` | function | `src/pv_canvas.c:37` | `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node)` |
+| `pv_canvas_src_node` | function | `src/pv_canvas.c:58` | `int32_t pv_canvas_src_node(const char *src)` |
+| `place` | function | `src/render_doc.c:243` | `* judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never...` |
+| `rd_at` | function | `src/render_doc.c:788` | `const rd_block *rd_at(const rd_doc *d, size_t i)` |
+| `rd_block_heading_level` | function | `src/render_doc.c:825` | `int rd_block_heading_level(const rd_block *b)` |
+| `rd_block_tag` | function | `src/render_doc.c:836` | `const char *rd_block_tag(const rd_block *b)` |
+| `rd_box_at` | function | `src/render_doc.c:797` | `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)` |
+| `rd_box_count` | function | `src/render_doc.c:793` | `size_t rd_box_count(const rd_doc *d)` |
+| `rd_build` | function | `src/render_doc.c:299` | `rd_status rd_build(const pv_view *view, rdp_caps caps,                    const char *top_level_u...` |
+| `rd_canvas_find` | function | `src/render_doc.c:779` | `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)` |
+| `rd_cont_at` | function | `src/render_doc.c:806` | `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)` |
+| `rd_cont_count` | function | `src/render_doc.c:802` | `size_t rd_cont_count(const rd_doc *d)` |
+| `rd_count` | function | `src/render_doc.c:784` | `size_t rd_count(const rd_doc *d)` |
+| `rd_free` | function | `src/render_doc.c:761` | `void rd_free(rd_doc *d)` |
+| `rd_image_fail_label` | function | `src/render_doc.c:902` | `const char *rd_image_fail_label(img_fail_reason reason)` |
+| `rd_image_label` | function | `src/render_doc.c:891` | `const char *rd_image_label(rdp_img_decision d)` |
+| `rd_input_invisible` | function | `src/render_doc.c:887` | `int rd_input_invisible(int input_type)` |
 | `rd_input_label` | function | `src/render_doc.c:867` | `const char *rd_input_label(int input_type)` |
 | `rd_kind_name` | function | `src/render_doc.c:811` | `const char *rd_kind_name(rd_kind k)` |
 | `rd_push` | function | `src/render_doc.c:60` | `static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,                  ...` |
@@ -262,16 +384,17 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `sv_skip_subtree` | function | `src/svg_render.c:704` | `static void sv_skip_subtree(const char *s, size_t n, size_t *i, const char *name, size_t nlen)` |
 | `sv_span_eq` | function | `src/svg_render.c:32` | `static int sv_span_eq(const char *s, size_t n, const char *lit)` |
 | `sv_style_next` | function | `src/svg_render.c:238` | `static int sv_style_next(const char *s, size_t n, size_t *i,                          const char ...` |
-| `EPIPE` | function | `src/tab.c:2858` | `* surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();` |
-| `FB_MAX_FILE_BYTES` | function | `src/tab.c:1347` | `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify  * the stream. ...` |
+| `EPIPE` | function | `src/tab.c:2884` | `* surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();` |
+| `FB_MAX_FILE_BYTES` | function | `src/tab.c:1349` | `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify  * the stream. ...` |
 | `PV_MAX_CONTAINERS_WIRE` | macro | `src/tab.c:178` | `#define PV_MAX_CONTAINERS_WIRE` |
 | `TAB_ASYNC_THREADS` | macro | `src/tab.c:226` | `#define TAB_ASYNC_THREADS` |
-| `TAB_CQ_REDERIVE_MAX` | macro | `src/tab.c:311` | `#define TAB_CQ_REDERIVE_MAX` |
+| `TAB_CANCEL_POLL_MS` | macro | `src/tab.c:4805` | `#define TAB_CANCEL_POLL_MS` |
+| `TAB_CQ_REDERIVE_MAX` | macro | `src/tab.c:313` | `#define TAB_CQ_REDERIVE_MAX` |
 | `TAB_FRAME_OPENER_BIT` | macro | `src/tab.c:206` | `#define TAB_FRAME_OPENER_BIT` |
 | `TAB_IOBUF_BYTES` | macro | `src/tab.c:68` | `#define TAB_IOBUF_BYTES` |
 | `TAB_MAX_ASYNC_PENDING` | macro | `src/tab.c:224` | `#define TAB_MAX_ASYNC_PENDING` |
 | `TAB_MAX_BATCH_BYTES` | macro | `src/tab.c:227` | `#define TAB_MAX_BATCH_BYTES` |
-| `TAB_MAX_EXTERN_CSS` | macro | `src/tab.c:1420` | `#define TAB_MAX_EXTERN_CSS` |
+| `TAB_MAX_EXTERN_CSS` | macro | `src/tab.c:1422` | `#define TAB_MAX_EXTERN_CSS` |
 | `TAB_MAX_GEOM_WORDS` | macro | `src/tab.c:210` | `#define TAB_MAX_GEOM_WORDS` |
 | `TAB_MAX_HIST_BYTES` | macro | `src/tab.c:204` | `#define TAB_MAX_HIST_BYTES` |
 | `TAB_MAX_HIST_OPS` | macro | `src/tab.c:203` | `#define TAB_MAX_HIST_OPS` |
@@ -291,210 +414,87 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `TAB_WIRE_B_N` | macro | `src/tab.c:153` | `#define TAB_WIRE_B_N` |
 | `TAB_WIRE_GRID_N` | macro | `src/tab.c:155` | `#define TAB_WIRE_GRID_N` |
 | `TAB_WIRE_HEAD_N` | macro | `src/tab.c:151` | `#define TAB_WIRE_HEAD_N` |
-| `WHERE` | function | `src/tab.c:2146` | `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...` |
+| `WHERE` | function | `src/tab.c:2173` | `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...` |
 | `_GNU_SOURCE` | macro | `src/tab.c:14` | `#define _GNU_SOURCE` |
-| `adopt_worker` | function | `src/tab.c:3962` | `static tab_status adopt_worker(const tab_spawned *sp, tab **out)` |
-| `blocks` | function | `src/tab.c:878` | `* * The scalar fields are marshalled as bulk int32 blocks (head[6], block A[36], the * grid array, block B[26])...` |
-| `budget_remaining_ms` | function | `src/tab.c:1377` | `static uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)` |
-| `buffer` | function | `src/tab.c:808` | `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...` |
-| `child_attach_canvases` | function | `src/tab.c:2776` | `static void child_attach_canvases(js_context *js, pv_view *v)` |
-| `child_computed_style` | function | `src/tab.c:433` | `static int child_computed_style(child_state *cs, dom_node_id h, css_style *st,                   ...` |
-| `child_cq` | function | `src/tab.c:329` | `static pv_cq_src *child_cq(child_state *cs)` |
-| `child_cq_width` | function | `src/tab.c:315` | `static int child_cq_width(void *ctx, dom_node_id node)` |
-| `child_fetch` | function | `src/tab.c:561` | `static int child_fetch(void *vctx, const char *method, const char *url,                        co...` |
-| `child_fetch_async` | function | `src/tab.c:596` | `static int child_fetch_async(void *vctx, const char *method, const char *url,                    ...` |
-| `child_handle_click` | function | `src/tab.c:2534` | `static void child_handle_click(int wfd, child_state *cs, dom_node_id node_id)` |
-| `child_handle_decode_image` | function | `src/tab.c:2789` | `static void child_handle_decode_image(int wfd, const char *bytes, size_t len)` |
-| `child_handle_decode_image_data` | function | `src/tab.c:2816` | `static void child_handle_decode_image_data(int wfd, const char *url, size_t len)` |
-| `child_handle_eval` | function | `src/tab.c:2734` | `static void child_handle_eval(int wfd, child_state *cs, const char *js, size_t len)` |
-| `child_handle_event` | function | `src/tab.c:2588` | `static void child_handle_event(int wfd, child_state *cs)` |
-| `child_handle_geom` | function | `src/tab.c:2673` | `static void child_handle_geom(int wfd, child_state *cs, const int32_t *words, size_t n)` |
-| `child_handle_load` | function | `src/tab.c:1862` | `static void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,            ...` |
-| `child_handle_mouse` | function | `src/tab.c:2634` | `static void child_handle_mouse(int wfd, child_state *cs)` |
-| `child_handle_mutation` | function | `src/tab.c:2397` | `static void child_handle_mutation(int wfd, child_state *cs, int is_tick,                         ...` |
-| `child_handle_mutation_ex` | function | `src/tab.c:2414` | `static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,                      ...` |
-| `child_handle_submit` | function | `src/tab.c:2700` | `static void child_handle_submit(int wfd, child_state *cs, dom_node_id node_id)` |
-| `child_load` | function | `src/tab.c:739` | `static int child_load(child_state *cs, const char *html, size_t len, int run_js,                 ...` |
-| `child_media_frames` | function | `src/tab.c:582` | `static int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out)` |
-| `child_net_drain` | function | `src/tab.c:612` | `static void child_net_drain(child_state *cs, int settle_ms)` |
-| `child_next_timer_ms` | function | `src/tab.c:2377` | `static int32_t child_next_timer_ms(child_state *cs)` |
-| `child_prescript_view` | function | `src/tab.c:1831` | `static pv_view *child_prescript_view(child_state *cs, const char *html, size_t len,              ...` |
-| `child_read_reply` | function | `src/tab.c:533` | `static int child_read_reply(child_state *cs, net_reply *out)` |
-| `child_reply_after_event` | function | `src/tab.c:2407` | `static void child_reply_after_event(int wfd, child_state *cs, int default_action)` |
-| `child_reset_page` | function | `src/tab.c:360` | `static void child_reset_page(child_state *cs)` |
-| `child_sheets` | function | `src/tab.c:355` | `static shc_cache *child_sheets(child_state *cs)` |
-| `child_start_parser_async` | function | `src/tab.c:656` | `static int child_start_parser_async(child_state *cs, const char *src)` |
+| `adopt_worker` | function | `src/tab.c:4050` | `static tab_status adopt_worker(const tab_spawned *sp, tab **out)` |
+| `blocks` | function | `src/tab.c:880` | `* * The scalar fields are marshalled as bulk int32 blocks (head[6], block A[36], the * grid array, block B[26])...` |
+| `budget_remaining_ms` | function | `src/tab.c:1379` | `static uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)` |
+| `buffer` | function | `src/tab.c:810` | `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...` |
+| `child_attach_canvases` | function | `src/tab.c:2802` | `static void child_attach_canvases(js_context *js, pv_view *v)` |
+| `child_computed_style` | function | `src/tab.c:435` | `static int child_computed_style(child_state *cs, dom_node_id h, css_style *st,                   ...` |
+| `child_cq` | function | `src/tab.c:331` | `static pv_cq_src *child_cq(child_state *cs)` |
+| `child_cq_width` | function | `src/tab.c:317` | `static int child_cq_width(void *ctx, dom_node_id node)` |
+| `child_fetch` | function | `src/tab.c:563` | `static int child_fetch(void *vctx, const char *method, const char *url,                        co...` |
+| `child_fetch_async` | function | `src/tab.c:598` | `static int child_fetch_async(void *vctx, const char *method, const char *url,                    ...` |
+| `child_handle_click` | function | `src/tab.c:2561` | `static void child_handle_click(int wfd, child_state *cs, dom_node_id node_id)` |
+| `child_handle_decode_image` | function | `src/tab.c:2815` | `static void child_handle_decode_image(int wfd, const char *bytes, size_t len)` |
+| `child_handle_decode_image_data` | function | `src/tab.c:2842` | `static void child_handle_decode_image_data(int wfd, const char *url, size_t len)` |
+| `child_handle_eval` | function | `src/tab.c:2760` | `static void child_handle_eval(int wfd, child_state *cs, const char *js, size_t len)` |
+| `child_handle_event` | function | `src/tab.c:2615` | `static void child_handle_event(int wfd, child_state *cs)` |
+| `child_handle_geom` | function | `src/tab.c:2700` | `static void child_handle_geom(int wfd, child_state *cs, const int32_t *words, size_t n)` |
+| `child_handle_load` | function | `src/tab.c:1887` | `static void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,            ...` |
+| `child_handle_mouse` | function | `src/tab.c:2661` | `static void child_handle_mouse(int wfd, child_state *cs)` |
+| `child_handle_mutation` | function | `src/tab.c:2424` | `static void child_handle_mutation(int wfd, child_state *cs, int is_tick,                         ...` |
+| `child_handle_mutation_ex` | function | `src/tab.c:2441` | `static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,                      ...` |
+| `child_handle_submit` | function | `src/tab.c:2727` | `static void child_handle_submit(int wfd, child_state *cs, dom_node_id node_id)` |
+| `child_load` | function | `src/tab.c:741` | `static int child_load(child_state *cs, const char *html, size_t len, int run_js,                 ...` |
+| `child_media_frames` | function | `src/tab.c:584` | `static int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out)` |
+| `child_net_drain` | function | `src/tab.c:614` | `static void child_net_drain(child_state *cs, int settle_ms)` |
+| `child_next_timer_ms` | function | `src/tab.c:2404` | `static int32_t child_next_timer_ms(child_state *cs)` |
+| `child_prescript_view` | function | `src/tab.c:1833` | `static pv_view *child_prescript_view(child_state *cs, const char *html, size_t len,              ...` |
+| `child_read_reply` | function | `src/tab.c:535` | `static int child_read_reply(child_state *cs, net_reply *out)` |
+| `child_reply_after_event` | function | `src/tab.c:2434` | `static void child_reply_after_event(int wfd, child_state *cs, int default_action)` |
+| `child_reset_page` | function | `src/tab.c:362` | `static void child_reset_page(child_state *cs)` |
+| `child_send_preview` | function | `src/tab.c:1865` | `static void child_send_preview(int wfd, child_state *cs, const hp_script *scripts, size_t n)` |
+| `child_sheets` | function | `src/tab.c:357` | `static shc_cache *child_sheets(child_state *cs)` |
+| `child_start_parser_async` | function | `src/tab.c:658` | `static int child_start_parser_async(child_state *cs, const char *src)` |
 | `child_state` | struct | `src/tab.c:244` | `` |
-| `child_write_subreq` | function | `src/tab.c:508` | `static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, const char *url, ...` |
+| `child_write_subreq` | function | `src/tab.c:510` | `static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, const char *url, ...` |
 | `clip_pm_ok` | function | `src/tab.c:159` | `static int clip_pm_ok(int32_t v)` |
-| `column` | function | `src/tab.c:3454` | `* a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation...` |
-| `computed_signature` | function | `src/tab.c:390` | `static uint64_t computed_signature(const dom_index *idx)` |
-| `content` | function | `src/tab.c:2223` | `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...` |
-| `css_text` | struct | `src/tab.c:1610` | `` |
-| `css_text_emit` | function | `src/tab.c:1633` | `static int css_text_emit(void *ctx, const char *s, size_t n)` |
-| `css_text_put` | function | `src/tab.c:1616` | `static int css_text_put(css_text *t, const char *s, size_t n)` |
-| `css_text_wrap` | function | `src/tab.c:1669` | `static int css_text_wrap(css_text *t, const ci_import *cond)` |
-| `ctype_is_css` | function | `src/tab.c:1400` | `static int ctype_is_css(const char *ctype)` |
-| `ctype_is_javascript` | function | `src/tab.c:1391` | `static int ctype_is_javascript(const char *ctype)` |
-| `depth` | function | `src/tab.c:2889` | `* defense in depth (seccomp already excludes open/socket/exec);` |
-| `does` | function | `src/tab.c:1956` | `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);` |
-| `exec_worker_child` | function | `src/tab.c:3891` | `static void exec_worker_child(int rfd, int wfd)` |
+| `column` | function | `src/tab.c:3496` | `* a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation...` |
+| `computed_signature` | function | `src/tab.c:392` | `static uint64_t computed_signature(const dom_index *idx)` |
+| `content` | function | `src/tab.c:2250` | `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...` |
+| `css_text` | struct | `src/tab.c:1612` | `` |
+| `css_text_emit` | function | `src/tab.c:1635` | `static int css_text_emit(void *ctx, const char *s, size_t n)` |
+| `css_text_put` | function | `src/tab.c:1618` | `static int css_text_put(css_text *t, const char *s, size_t n)` |
+| `css_text_wrap` | function | `src/tab.c:1671` | `static int css_text_wrap(css_text *t, const ci_import *cond)` |
+| `ctype_is_css` | function | `src/tab.c:1402` | `static int ctype_is_css(const char *ctype)` |
+| `ctype_is_javascript` | function | `src/tab.c:1393` | `static int ctype_is_javascript(const char *ctype)` |
+| `deliver_input` | function | `src/tab.c:5631` | `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)` |
+| `depth` | function | `src/tab.c:2915` | `* defense in depth (seccomp already excludes open/socket/exec);` |
+| `dispose_main` | function | `src/tab.c:5484` | `static void *dispose_main(void *arg)` |
+| `do_click_at` | function | `src/tab.c:5042` | `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...` |
+| `do_submit` | function | `src/tab.c:5072` | `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)` |
+| `do_ws_event` | function | `src/tab.c:5770` | `static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,  ...` |
+| `does` | function | `src/tab.c:1981` | `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);` |
+| `exec_worker_child` | function | `src/tab.c:3976` | `static void exec_worker_child(int rfd, int wfd)` |
 | `fd` | type_alias | `src/tab.c:69` | `typedef struct tab_iobuf { int fd;` |
-| `fd_read_io` | function | `src/tab.c:576` | `static int fd_read_io(void *c, void *buf, size_t n)` |
-| `fd_write_io` | function | `src/tab.c:577` | `static int fd_write_io(void *c, void *buf, size_t n)` |
-| `fn` | function | `src/tab.c:4202` | `&& fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);` |
-| `fn` | type_alias | `src/tab.c:4277` | `typedef struct tab_net_fn { tab_fetch_fn fn;` |
-| `frames` | function | `src/tab.c:5055` | `* TAG_SUBREQ frames (XHR/fetch/import()/script src) on the way: the same gated fetcher as the * load, net grant of...` |
-| `gate_js_nav` | function | `src/tab.c:4664` | `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,        ...` |
-| `gen_session_key` | function | `src/tab.c:2836` | `static uint64_t gen_session_key(void)` |
-| `geom_parent` | function | `src/tab.c:2665` | `static dom_node_id geom_parent(void *ctx, dom_node_id n)` |
-| `geometry_encode` | function | `src/tab.c:5408` | `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)` |
-| `here` | function | `src/tab.c:2455` | `* here (click, message, socket, popstate) resolved settles now, not at a timer tick that a * page without timers...` |
-| `hist_ops_free` | function | `src/tab.c:4428` | `static void hist_ops_free(tab_hist_op *ops, size_t n)` |
-| `ignore_sigpipe` | function | `src/tab.c:3203` | `static void ignore_sigpipe(void)` |
-| `io_failure` | function | `src/tab.c:3883` | `static tab_status io_failure(tab *t)` |
-| `is_activation_event` | function | `src/tab.c:4493` | `static int is_activation_event(const char *type)` |
-| `job_discard` | function | `src/tab.c:5432` | `static void job_discard(tab *t)` |
-| `job_main` | function | `src/tab.c:5465` | `static void *job_main(void *arg)` |
-| `job_start` | function | `src/tab.c:5501` | `static tab_status job_start(tab *t)` |
-| `layout` | function | `src/tab.c:3443` | `* only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property....` |
-| `libraries` | function | `src/tab.c:1976` | `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...` |
-| `load` | function | `src/tab.c:3153` | `* subresource requests this load (set per page: host in allow.conf AND js.conf);` |
-| `log_external_skip` | function | `src/tab.c:1408` | `static void log_external_skip(fb_buffer *log, const char *kind, const char *why,                 ...` |
-| `navigation` | function | `src/tab.c:2540` | `* the navigation (HTML 7.4.6.4: scroll, then queue hashchange), and the header is written  * befo...` |
-| `net_reply` | struct | `src/tab.c:497` | `` |
-| `net_reply_free` | function | `src/tab.c:505` | `static void net_reply_free(net_reply *r)` |
-| `once` | function | `src/tab.c:2279` | `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);` |
-| `open_urls_free` | function | `src/tab.c:4502` | `static void open_urls_free(char **u, size_t n)` |
-| `page` | function | `src/tab.c:2231` | `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...` |
-| `parse_worker_fd` | function | `src/tab.c:3114` | `static int parse_worker_fd(const char *s, int *out)` |
-| `prof_lap` | function | `src/tab.c:701` | `static void prof_lap(const char *what, double *t0)` |
-| `prof_now_ms` | function | `src/tab.c:691` | `static double prof_now_ms(void)` |
-| `prof_on` | function | `src/tab.c:696` | `static int prof_on(void)` |
-| `rad_len_ok` | function | `src/tab.c:165` | `static int rad_len_ok(int32_t v, int dflt)` |
-| `read_console` | function | `src/tab.c:3836` | `static int read_console(int fd, fb_buffer *out)` |
-| `read_field` | function | `src/tab.c:3229` | `static int read_field(int fd, char **out, size_t *out_len)` |
-| `read_full` | macro | `src/tab.c:123` | `#define read_full(fd, buf, n)` |
-| `read_opens` | function | `src/tab.c:4516` | `static tab_status read_opens(tab *t, const char *page_url, int gesture,                          ...` |
-| `read_scroll` | function | `src/tab.c:4638` | `static tab_status read_scroll(tab *t, tab_page *out)` |
-| `read_view` | function | `src/tab.c:3246` | `static int read_view(int fd, pv_view **out)` |
-| `read_view_raw` | function | `src/tab.c:3254` | `static int read_view_raw(int fd, pv_view **out)` |
-| `read_ws` | function | `src/tab.c:4571` | `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)` |
-| `reap_spawned` | function | `src/tab.c:3953` | `static void reap_spawned(const tab_spawned *sp, int kill_it)` |
-| `run` | function | `src/tab.c:1426` | `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).  * Call after every ...` |
-| `run_js` | function | `src/tab.c:712` | `* regardless of run_js (a no-JS load simply never records a request). */ /* Installs the page-ind...` |
-| `send_request` | function | `src/tab.c:3873` | `static tab_status send_request(tab *t, uint8_t op, const char *payload, size_t len)` |
-| `sheet_expand` | function | `src/tab.c:1698` | `static int sheet_expand(child_state *cs, const char *base, const char *body, size_t blen,        ...` |
-| `sheets` | function | `src/tab.c:1765` | `* sheets (their own text is read from the DOM by page_view). Every failure is  * fail-open for th...` |
-| `sig_mix` | function | `src/tab.c:382` | `static uint64_t sig_mix(uint64_t h, const char *s, size_t n)` |
-| `spawn_worker` | function | `src/tab.c:3923` | `static tab_status spawn_worker(tab_spawned *sp)` |
-| `status` | type_alias | `src/tab.c:497` | `typedef struct net_reply { int32_t status;` |
-| `swap` | function | `src/tab.c:2288` | `* display:none hiding an element via class swap (CSS, not      * DOM removal). */     if (ok && v...` |
-| `tab` | struct | `src/tab.c:3146` | `` |
-| `tab_alive` | function | `src/tab.c:5305` | `int tab_alive(const tab *t)` |
-| `tab_anchor_free` | function | `src/tab.c:5601` | `void tab_anchor_free(tab_anchor *a)` |
-| `tab_anchor_query` | function | `src/tab.c:5607` | `tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url,                  ...` |
-| `tab_anchor_query_ex` | function | `src/tab.c:5612` | `tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url,               ...` |
-| `tab_async_busy` | function | `src/tab.c:5490` | `int tab_async_busy(const tab *t)` |
-| `tab_async_done` | function | `src/tab.c:5494` | `int tab_async_done(const tab *t)` |
-| `tab_async_fd` | function | `src/tab.c:5481` | `int tab_async_fd(tab *t)` |
-| `tab_async_finish` | function | `src/tab.c:5539` | `tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)` |
-| `tab_async_join` | function | `src/tab.c:306` | `static void tab_async_join(tab *t);` |
-| `tab_async_sync` | function | `src/tab.c:5445` | `static void tab_async_sync(tab *t)` |
-| `tab_await_result` | function | `src/tab.c:5058` | `static tab_status tab_await_result(tab *t)` |
-| `tab_await_result_inner` | function | `src/tab.c:5066` | `static tab_status tab_await_result_inner(tab *t)` |
-| `tab_batch` | function | `src/tab.c:4312` | `static sqb *tab_batch(tab *t)` |
-| `tab_batch_discard` | function | `src/tab.c:4420` | `static void tab_batch_discard(tab *t)` |
-| `tab_batch_fill` | function | `src/tab.c:4286` | `static int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs...` |
-| `tab_batch_run` | function | `src/tab.c:4302` | `static int tab_batch_run(void *vt, const sqb_req *rq, sqb_res *out)` |
-| `tab_batch_run_stable` | function | `src/tab.c:4294` | `static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out)` |
-| `tab_child_pid` | function | `src/tab.c:5311` | `pid_t tab_child_pid(const tab *t)` |
-| `tab_click` | function | `src/tab.c:4911` | `tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)` |
-| `tab_click_at` | function | `src/tab.c:4915` | `tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out)` |
-| `tab_close` | function | `src/tab.c:5315` | `void tab_close(tab *t)` |
-| `tab_decode_image` | function | `src/tab.c:5284` | `tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out)` |
-| `tab_decode_image_data_url` | function | `src/tab.c:5291` | `tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out)` |
-| `tab_decode_image_op` | function | `src/tab.c:5237` | `static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, size_t len,         ...` |
-| `tab_eval` | function | `src/tab.c:5196` | `tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)` |
-| `tab_eval_result_free` | function | `src/tab.c:5369` | `void tab_eval_result_free(tab_eval_result *r)` |
-| `tab_fetch_one` | function | `src/tab.c:4210` | `static int tab_fetch_one(tab *t, const char *method, const char *url, const char *body, size_t bl...` |
-| `tab_geometry_async` | function | `src/tab.c:5524` | `tab_status tab_geometry_async(tab *t, const jg_table *g)` |
-| `tab_geometry_send` | function | `src/tab.c:5390` | `static tab_status tab_geometry_send(tab *t, const int32_t *buf, size_t words)` |
-| `tab_image_free` | function | `src/tab.c:5378` | `void tab_image_free(tab_image *img)` |
-| `tab_inflight_request_headers` | function | `src/tab.c:4160` | `const char *tab_inflight_request_headers(void)` |
-| `tab_iobuf` | struct | `src/tab.c:69` | `` |
-| `tab_last_subreq_stats` | function | `src/tab.c:4101` | `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us)` |
-| `tab_load` | function | `src/tab.c:4686` | `tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)` |
-| `tab_load_ex` | function | `src/tab.c:4690` | `tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out)` |
-| `tab_load_full` | function | `src/tab.c:4694` | `tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url,             ...` |
-| `tab_mod_fetch` | function | `src/tab.c:1516` | `static char *tab_mod_fetch(void *host, const char *url, size_t *len)` |
-| `tab_mod_resolve` | function | `src/tab.c:1486` | `static int tab_mod_resolve(void *host, const char *base, const char *spec,                       ...` |
-| `tab_net_fn` | struct | `src/tab.c:4277` | `` |
-| `tab_net_fn_free` | function | `src/tab.c:4279` | `static void tab_net_fn_free(void *p)` |
-| `tab_note_css_served` | function | `src/tab.c:4233` | `static void tab_note_css_served(tab *t, int ok, int status, const char *url, const char *rbody,  ...` |
-| `tab_op_budget_us` | function | `src/tab.c:4229` | `static int64_t tab_op_budget_us(const tab *t)` |
-| `tab_open` | function | `src/tab.c:4013` | `tab_status tab_open(tab **out)` |
-| `tab_page_free` | function | `src/tab.c:5333` | `void tab_page_free(tab_page *p)` |
-| `tab_page_keep_view` | function | `src/tab.c:4085` | `void tab_page_keep_view(tab_page *prev, tab_page *next)` |
-| `tab_parse_worker_args` | function | `src/tab.c:3126` | `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd)` |
-| `tab_popstate` | function | `src/tab.c:5561` | `tab_status tab_popstate(tab *t, int index, tab_page *out)` |
-| `tab_prewarm` | function | `src/tab.c:3984` | `void tab_prewarm(void)` |
-| `tab_prewarmed` | function | `src/tab.c:3990` | `int tab_prewarmed(void)` |
-| `tab_prewarmed_pid` | function | `src/tab.c:3997` | `int tab_prewarmed_pid(void)` |
-| `tab_read_full` | function | `src/tab.c:97` | `static int tab_read_full(int fd, void *buf, size_t n)` |
-| `tab_read_subreq_fields` | function | `src/tab.c:4218` | `static int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen,  ...` |
-| `tab_read_view` | function | `src/tab.c:5049` | `tab_status tab_read_view(tab *t, tab_page *out)` |
-| `tab_read_view_ex` | function | `src/tab.c:5075` | `static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture)` |
-| `tab_refresh_alive` | function | `src/tab.c:3210` | `static void tab_refresh_alive(tab *t)` |
-| `tab_report_response_headers` | function | `src/tab.c:4148` | `void tab_report_response_headers(const char *lines)` |
-| `tab_retire_batch` | function | `src/tab.c:4046` | `static void tab_retire_batch(tab *t)` |
-| `tab_serve_media` | function | `src/tab.c:4390` | `static int tab_serve_media(tab *t, int net_granted)` |
-| `tab_serve_netwait` | function | `src/tab.c:4359` | `static int tab_serve_netwait(tab *t)` |
-| `tab_serve_subreq` | function | `src/tab.c:4249` | `static int tab_serve_subreq(tab *t, int net_granted, int css_granted)` |
-| `tab_serve_tag` | function | `src/tab.c:4411` | `static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted)` |
-| `tab_set_async_fetcher` | function | `src/tab.c:4057` | `void tab_set_async_fetcher(tab *t, tab_fetch_fn fn, void *ctx, void (*free_ctx)(void *))` |
-| `tab_set_cookies` | function | `src/tab.c:4128` | `void tab_set_cookies(tab *t, const char *cookies)` |
-| `tab_set_css_allowed` | function | `src/tab.c:4096` | `void tab_set_css_allowed(tab *t, int allowed)` |
-| `tab_set_css_sink` | function | `src/tab.c:4065` | `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx)` |
-| `tab_set_fetcher` | function | `src/tab.c:4040` | `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx)` |
-| `tab_set_frame_id` | function | `src/tab.c:4118` | `void tab_set_frame_id(tab *t, int id)` |
-| `tab_set_geometry` | function | `src/tab.c:5418` | `tab_status tab_set_geometry(tab *t, const jg_table *g)` |
-| `tab_set_has_opener` | function | `src/tab.c:4114` | `void tab_set_has_opener(tab *t, int on)` |
-| `tab_set_identity` | function | `src/tab.c:4106` | `void tab_set_identity(tab *t, const char *serialized)` |
-| `tab_set_lazy_ticks` | function | `src/tab.c:4080` | `void tab_set_lazy_ticks(tab *t, int on)` |
-| `tab_set_media_decoder` | function | `src/tab.c:4036` | `void tab_set_media_decoder(tab *t, tab_media_fn fn)` |
-| `tab_set_net_allowed` | function | `src/tab.c:4075` | `void tab_set_net_allowed(tab *t, int allowed)` |
-| `tab_set_op_net_budget_ms` | function | `src/tab.c:4071` | `void tab_set_op_net_budget_ms(tab *t, int ms)` |
-| `tab_set_storage` | function | `src/tab.c:5588` | `void tab_set_storage(tab *t, const char *blob, size_t len)` |
-| `tab_set_viewport_w` | function | `src/tab.c:4123` | `void tab_set_viewport_w(tab *t, int px)` |
-| `tab_shutdown_spare` | function | `src/tab.c:4004` | `void tab_shutdown_spare(void)` |
-| `tab_spawned` | struct | `src/tab.c:3911` | `` |
-| `tab_submit` | function | `src/tab.c:4941` | `tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)` |
-| `tab_submit_async` | function | `src/tab.c:4335` | `static int tab_submit_async(tab *t, int net_granted, int css_granted)` |
-| `tab_subreq_permitted` | function | `src/tab.c:4134` | `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method)` |
-| `tab_tick` | function | `src/tab.c:4931` | `tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)` |
-| `tab_tick_async` | function | `src/tab.c:5514` | `tab_status tab_tick_async(tab *t, int elapsed_ms)` |
-| `tab_url_resolve` | function | `src/tab.c:1477` | `static int tab_url_resolve(void *ctx, const char *base, const char *ref,                         ...` |
-| `tab_wflush` | function | `src/tab.c:78` | `static int tab_wflush(void)` |
-| `tab_worker_dispatch` | function | `src/tab.c:3136` | `void tab_worker_dispatch(int argc, char **argv)` |
-| `tab_worker_run` | function | `src/tab.c:2856` | `static void tab_worker_run(int rfd, int wfd)` |
-| `tab_write_full` | function | `src/tab.c:85` | `static int tab_write_full(int fd, const void *buf, size_t n)` |
-| `tab_write_reply` | function | `src/tab.c:4166` | `static int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,           ...` |
-| `tab_ws_event` | function | `src/tab.c:5568` | `tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,        ...` |
-| `tests` | function | `src/tab.c:3329` | `* here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed...` |
-| `tzset` | function | `src/tab.c:2874` | `* tzset() caches it while syscalls are still unrestricted. */ setenv("TZ", "UTC0", 1);` |
-| `unchanged` | function | `src/tab.c:286` | `* is unchanged (spec/sheet_cache.md);` |
-| `write_field` | function | `src/tab.c:844` | `static int write_field(int fd, const char *s)` |
-| `write_full` | macro | `src/tab.c:122` | `#define write_full(fd, buf, n)` |
-| `write_full` | function | `src/tab.c:2309` | `&& write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 \|\| write_full(wfd, text, xl) == 0) && write_view(wfd...` |
-| `write_history` | function | `src/tab.c:1538` | `static int write_history(int wfd, child_state *cs)` |
-| `write_opens` | function | `src/tab.c:2365` | `static int write_opens(int wfd, child_state *cs)` |
-| `write_scroll` | function | `src/tab.c:1569` | `static int write_scroll(int wfd, child_state *cs)` |
-| `write_storage` | function | `src/tab.c:2351` | `static int write_storage(int wfd, child_state *cs)` |
-| `write_view` | function | `src/tab.c:886` | `static int write_view(int wfd, const pv_view *v)` |
-| `write_view_raw` | function | `src/tab.c:897` | `static int write_view_raw(int wfd, const pv_view *v)` |
-| `write_ws` | function | `src/tab.c:2334` | `static int write_ws(int wfd, child_state *cs)` |
-| `ws_ops_free` | function | `src/tab.c:4562` | `static void ws_ops_free(tab_ws_op *ops, size_t n)` |
-| `tl_columns` | function | `src/table_layout.c:134` | `double tl_columns(const tl_cell *cells, size_t n, size_t ncols, double gap,                   dou...` |
+| `fd_read_io` | function | `src/tab.c:578` | `static int fd_read_io(void *c, void *buf, size_t n)` |
+| `fd_write_io` | function | `src/tab.c:579` | `static int fd_write_io(void *c, void *buf, size_t n)` |
+| `fn` | function | `src/tab.c:4290` | `&& fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);` |
+| `fn` | type_alias | `src/tab.c:4365` | `typedef struct tab_net_fn { tab_fetch_fn fn;` |
+| `frames` | function | `src/tab.c:5205` | `* TAG_SUBREQ frames (XHR/fetch/import()/script src) on the way: the same gated fetcher as the * load, net grant of...` |
+| `gate_js_nav` | function | `src/tab.c:4766` | `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,        ...` |
+| `gen_session_key` | function | `src/tab.c:2862` | `static uint64_t gen_session_key(void)` |
+| `geom_parent` | function | `src/tab.c:2692` | `static dom_node_id geom_parent(void *ctx, dom_node_id n)` |
+| `geometry_encode` | function | `src/tab.c:5569` | `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)` |
+| `here` | function | `src/tab.c:2482` | `* here (click, message, socket, popstate) resolved settles now, not at a timer tick that a * page without timers...` |
+| `hist_ops_free` | function | `src/tab.c:4530` | `static void hist_ops_free(tab_hist_op *ops, size_t n)` |
+| `ignore_sigpipe` | function | `src/tab.c:3245` | `static void ignore_sigpipe(void)` |
+| `io_failure` | function | `src/tab.c:3933` | `static tab_status io_failure(tab *t)` |
+| `is_activation_event` | function | `src/tab.c:4595` | `static int is_activation_event(const char *type)` |
+| `job_discard` | function | `src/tab.c:5593` | `static void job_discard(tab *t)` |
+| `job_main` | function | `src/tab.c:5649` | `static void *job_main(void *arg)` |
+| `job_start` | function | `src/tab.c:5688` | `static tab_status job_start(tab *t)` |
+| `layout` | function | `src/tab.c:3485` | `* only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property....` |
+| `libraries` | function | `src/tab.c:2003` | `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...` |
+| `lifeline_forked` | function | `src/tab.c:3943` | `static void lifeline_forked(void)` |
+| `lifeline_hold` | function | `src/tab.c:3961` | `static void lifeline_hold(void)` |
+| `lifeline_open` | function | `src/tab.c:3947` | `static void lifeline_open(void)` |
+| `load` | function | `src/tab.c:3189` | `* subresource requests this load (set per page: host in allow.conf AND js.conf);` |
+| `log_external_skip` | function | `src/tab.c:1410` | `static void log_external_skip(fb_buffer *log, const char *kind, const char *why,                 ...` |
+| `navigation` | function | `src/tab.c:2567` | `* the navigation (HTML 7.4.6.4: scroll, then queue hashchange), and the header is written  * befo...` |
+| `net_reply` | struct | `src/tab.c:499` | `` |
+| `net_reply_free` | function | `src/tab.c:507` | `static void net_reply_free(net_reply *r)` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

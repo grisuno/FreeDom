@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <setjmp.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <cmocka.h>
 
 #include "compositor.h"
@@ -262,6 +263,37 @@ static void test_span_visible(void **state) {
     assert_int_equal(cx_span_visible(900, 1.0 / 0.0, 0, 0, 800), 1);
 }
 
+/* Large sorts take the merge path: same result as the insertion sort it replaced, stable. */
+static void test_sort_large_matches_insertion(void **state) {
+    (void)state;
+    unsigned seed = 7;
+    static const size_t sizes[] = { 17, 31, 64, 513, 1000, 1024, 1500 };
+    for (size_t s = 0; s < sizeof sizes / sizeof sizes[0]; ++s) {
+        size_t n = sizes[s];
+        cx_item *a = calloc(n, sizeof *a), *b = calloc(n, sizeof *b);
+        assert_non_null(a);
+        assert_non_null(b);
+        for (size_t i = 0; i < n; ++i) {
+            seed = seed * 1103515245u + 12345u;
+            a[i].layer = (cx_layer)((seed >> 16) % 7);
+            a[i].z_index = (int)((seed >> 20) % 5) - 2;
+            a[i].doc_order = (seed >> 8) % 40;      /* many key collisions: stability shows */
+            a[i].ref = i;
+            b[i] = a[i];
+        }
+        for (size_t i = 1; i < n; ++i) {
+            cx_item key = b[i];
+            size_t j = i;
+            while (j > 0 && cx_item_compare(&b[j - 1], &key) > 0) { b[j] = b[j - 1]; --j; }
+            b[j] = key;
+        }
+        cx_sort(a, n);
+        for (size_t i = 0; i < n; ++i) assert_int_equal(a[i].ref, b[i].ref);
+        free(a);
+        free(b);
+    }
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_sc_opacity),
@@ -285,6 +317,7 @@ int main(void) {
         cmocka_unit_test(test_sort_matches_zindex_only_ordering),
         cmocka_unit_test(test_ink_reach),
         cmocka_unit_test(test_span_visible),
+        cmocka_unit_test(test_sort_large_matches_insertion),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

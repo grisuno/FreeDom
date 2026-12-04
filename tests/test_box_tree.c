@@ -1354,6 +1354,39 @@ static void test_defer_fails_open(void **state) {
     (void)bt_defer_roots(bx, 2, pos, 1, in_flow, root, NULL);
 }
 
+/* The walk tree_order replaced: the oracle for its ranks. */
+static void naive_order(const pv_box_def *b, size_t n, size_t i, char *seen, size_t *rank, size_t *out) {
+    if (seen[i]) return;
+    seen[i] = 1;
+    out[i] = (*rank)++;
+    for (size_t k = 0; k < n; ++k) if (b[k].parent_id == (int)i) naive_order(b, n, k, seen, rank, out);
+}
+
+static void test_tree_order_matches_recursive_walk(void **state) {
+    (void)state;
+    enum { N = 300 };
+    unsigned seed = 11;
+    static pv_box_def b[N];
+    static bt_positioned out[N];
+    for (int round = 0; round < 40; ++round) {
+        for (size_t i = 0; i < N; ++i) {
+            seed = seed * 1103515245u + 12345u;
+            memset(&b[i], 0, sizeof b[i]);
+            b[i].parent_id = ((seed >> 16) % 9 == 0) ? -1 : (int)((seed >> 12) % (N + 3)) - 1;  /* cycles, dangling */
+            if (round % 2 == 0 && b[i].parent_id >= (int)i) b[i].parent_id = (int)i - 1;         /* a proper tree */
+            b[i].position = BT_POS_RELATIVE;
+            b[i].z_index = PV_LEN_UNSET;
+        }
+        char seen[N] = {0};
+        size_t want[N], rank = 0, n = 0;
+        for (size_t i = 0; i < N; ++i) if (b[i].parent_id == -1) naive_order(b, N, i, seen, &rank, want);
+        for (size_t i = 0; i < N; ++i) if (!seen[i]) want[i] = rank++;
+        assert_int_equal(bt_resolve_positioning(b, N, NULL, NULL, NULL, NULL, 800, 600, out, N, &n), BT_OK);
+        assert_int_equal(n, N);
+        for (size_t i = 0; i < n; ++i) assert_int_equal(out[i].doc_order, want[out[i].box_index]);
+    }
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_grid_justify_self),
@@ -1429,6 +1462,7 @@ int main(void) {
         cmocka_unit_test(test_fixed_pinned_absolute_is_not),
         cmocka_unit_test(test_fixed_pinned_captured_by_transform_or_filter),
         cmocka_unit_test(test_fixed_pinned_fails_open),
+        cmocka_unit_test(test_tree_order_matches_recursive_walk),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

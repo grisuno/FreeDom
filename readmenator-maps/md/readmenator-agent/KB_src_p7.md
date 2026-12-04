@@ -1,6 +1,114 @@
 # Subsystem: src (page 7 of 11)
 Previous: [KB_src_p6.md](KB_src_p6.md)
 
+## src/js_sandbox.c
+- Doc: js_mem_state: We enforce the heap cap ourselves (not via JS_SetMemoryLimit, whose check runs...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `js_mem_state` (struct, line 29)
+  - `js_context` (struct, line 38)
+  - `limit` (type_alias, line 29) `typedef struct js_mem_state { size_t limit;`
+  - `js_host_slot` (function, line 78) `JSValue *js_host_slot(struct js_context *ctx)`
+  - `rej_remove` (function, line 84) `static void rej_remove(js_context *c, size_t i)`
+  - `js_rejection_cb` (function, line 92) `static void js_rejection_cb(JSContext *jc, JSValueConst promise, JSValueConst reason,
+           ...`
+  - `rej_report` (function, line 111) `static void rej_report(js_context *c)`
+  - `jm_malloc` (function, line 136) `static void *jm_malloc(void *opaque, size_t size)`
+  - `jm_calloc` (function, line 144) `static void *jm_calloc(void *opaque, size_t count, size_t size)`
+  - `jm_free` (function, line 154) `static void jm_free(void *opaque, void *ptr)`
+  - `jm_realloc` (function, line 160) `static void *jm_realloc(void *opaque, void *ptr, size_t size)`
+  - `jm_usable_size` (function, line 170) `static size_t jm_usable_size(const void *ptr)`
+  - `host_dup` (function, line 180) `static char *host_dup(const char *src, size_t len)`
+  - `timespec_reached` (function, line 189) `static int timespec_reached(const struct timespec *now, const struct timespec *deadline)`
+  - `timespec_diff_ms` (function, line 194) `static long timespec_diff_ms(const struct timespec *a, const struct timespec *b)`
+  - `profile_sample` (function, line 199) `static void profile_sample(js_context *c, unsigned weight_ms)`
+  - `js_profile_enable` (function, line 231) `void js_profile_enable(js_context *ctx)`
+  - `js_profile_report` (function, line 237) `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n)`
+  - `throw_key` (function, line 260) `static void throw_key(JSContext *ctx, JSValueConst obj, char *key, size_t cap)`
+  - `throw_hook_cb` (function, line 317) `static void throw_hook_cb(JSContext *ctx, JSValueConst obj, void *opaque)`
+  - `js_throws_enable` (function, line 337) `void js_throws_enable(js_context *ctx)`
+  - `js_throws_report` (function, line 343) `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n)`
+  - `m_fb_report` (function, line 365) `static JSValue m_fb_report(JSContext *jsctx, JSValueConst this_val, int argc, JSValueConst *argv,...`
+  - `js_devtools_enable` (function, line 381) `void js_devtools_enable(js_context *ctx)`
+  - `js_devtools_expose` (function, line 387) `js_status js_devtools_expose(js_context *ctx)`
+  - `js_interrupt_cb` (function, line 403) `static int js_interrupt_cb(JSRuntime *rt, void *opaque)`
+  - `is_ascii_digit` (function, line 427) `static int is_ascii_digit(char c)`
+  - `js_loc_from_stack` (function, line 429) `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap,
+                      i...`
+  - `js_stack_limit_for` (function, line 548) `size_t js_stack_limit_for(size_t soft_stack)`
+  - `process_soft_stack` (function, line 559) `static size_t process_soft_stack(void)`
+  - `js_prime_stack_limit` (function, line 569) `void js_prime_stack_limit(void)`
+  - `js_limits_default` (function, line 571) `js_limits js_limits_default(void)`
+  - `limits_resolve` (function, line 580) `static js_limits limits_resolve(const js_limits *lim)`
+  - `js_validate_source` (function, line 589) `js_status js_validate_source(const char *src, size_t len, const js_limits *lim)`
+  - `js_context_new` (function, line 600) `js_status js_context_new(const js_limits *lim, js_context **out)`
+  - `js_context_free` (function, line 641) `void js_context_free(js_context *ctx)`
+  - `deadline_in` (function, line 654) `static struct timespec deadline_in(uint64_t ms)`
+  - `arm_deadline` (function, line 666) `static void arm_deadline(js_context *ctx, uint64_t budget_ms)`
+  - `js_task_begin` (function, line 672) `void js_task_begin(js_context *ctx)`
+  - `disarm_deadline` (function, line 681) `static void disarm_deadline(js_context *ctx)`
+  - `js_set_time_budget` (function, line 690) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms)`
+  - `js_eval` (function, line 695) `js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)`
+  - `js_eval_named` (function, line 699) `js_status js_eval_named(js_context *ctx, const char *src, size_t len,
+                        con...`
+  - `js_pump_jobs` (function, line 782) `int js_pump_jobs(js_context *ctx, int max_jobs)`
+  - `js_eval_once` (function, line 801) `js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)`
+  - `js_result_free` (function, line 814) `void js_result_free(js_result *res)`
+  - `js_set_current_script` (function, line 842) `void js_set_current_script(js_context *ctx, const char *src, const char *type)`
+  - `js_context_raw` (function, line 878) `void *js_context_raw(js_context *ctx)`
+  - `mod_set_meta` (function, line 910) `static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url)`
+  - `mod_loader` (function, line 919) `static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque)`
+  - `js_set_module_host` (function, line 958) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve,
+                        js...`
+  - `mod_fail` (function, line 973) `static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int use_reason,
+      ...`
+  - `js_eval_module` (function, line 988) `js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name,
+        ...`
+  - `realm_of` (function, line 1055) `static JSContext *realm_of(js_context *c, JSValueConst g)`
+  - `throw_named` (function, line 1068) `static JSValue throw_named(JSContext *ctx, const char *name, const char *msg)`
+  - `m_realm_new` (function, line 1078) `static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,
+                     ...`
+  - `m_realm_eval` (function, line 1092) `static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,
+                    ...`
+  - `m_realm_clone` (function, line 1128) `static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,
+                   ...`
+  - `js_install_realms` (function, line 1150) `js_status js_install_realms(js_context *ctx)`
+  - `undefined` (function, line 521) `* yields undefined (or a getter throws), in which case we leave it unknown. */ JSValue st = JS_GetPropertyStr(ctx...`
+  - `mod_normalize` (function, line 955) `static char *mod_normalize(JSContext *jc, const char *base, const char *name, void *opaque);`
+  - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
+  - `JS_PROFILE_SLOTS` (macro, line 35) `#define JS_PROFILE_SLOTS`
+  - `JS_PROFILE_KEY_MAX` (macro, line 36) `#define JS_PROFILE_KEY_MAX`
+  - `JS_MODULE_URL_MAX` (macro, line 883) `#define JS_MODULE_URL_MAX`
+- Depends on: `include/js_sandbox.h`
+
+## src/js_trusted.c
+- Doc: ws_payload: } void jt_ws_ops_free(jt_ws_op *ops, size_t n) { if (ops == NULL) return; for...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jt_seed_ctx` (struct, line 596)
+  - `jt_enable_open` (function, line 45) `jd_status jt_enable_open(js_context *ctx)`
+  - `jt_enable_observers` (function, line 125) `jd_status jt_enable_observers(js_context *ctx)`
+  - `jt_geometry_changed` (function, line 138) `jd_status jt_geometry_changed(js_context *ctx)`
+  - `jt_enable_windows` (function, line 207) `jd_status jt_enable_windows(js_context *ctx, int has_opener)`
+  - `jt_take_opens` (function, line 231) `char *jt_take_opens(js_context *ctx)`
+  - `jt_enable_ws` (function, line 308) `jd_status jt_enable_ws(js_context *ctx)`
+  - `jt_ws_ops_free` (function, line 319) `void jt_ws_ops_free(jt_ws_op *ops, size_t n)`
+  - `hex_nibble` (function, line 324) `static int hex_nibble(char c)`
+  - `ws_payload` (function, line 331) `static char *ws_payload(int kind, const char *s, size_t n, size_t *out_len)`
+  - `jt_take_ws` (function, line 355) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)`
+  - `jt_ws_event` (function, line 406) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)`
+  - `jt_enable_frames` (function, line 552) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
+  - `jt_seed_pair` (function, line 598) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
+  - `jt_enable_storage` (function, line 608) `jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)`
+  - `jt_take_storage` (function, line 628) `int jt_take_storage(js_context *ctx, char **out, size_t *len)`
+  - `explicitly` (function, line 676) `* explicitly (no window, no document). Delivery is always a timer task. */
+static const char JT_W...`
+  - `jt_enable_worker` (function, line 757) `jd_status jt_enable_worker(js_context *ctx)`
+  - `JT_IO_MAX_STR` (macro, line 58) `#define JT_IO_MAX_STR`
+- Depends on: `include/js_trusted.h`, `include/web_storage.h`, `src/js_native_internal.h`
+
 ## src/js_wasm.c
 - Doc: name_js: } } static JSValue to_js(JSContext *ctx, const wasm_val_t *v) { switch (v->kind) { case...
 - Layer: utility
@@ -330,6 +438,30 @@ int os_namespac...`
   - `OS_SECCOMP_ARCH` (macro, line 142) `#  define OS_SECCOMP_ARCH`
   - `LL_FS_BASE` (macro, line 254) `#define LL_FS_BASE`
 - Depends on: `include/os_sandbox.h`
+
+## src/page_load.c
+- Doc: css_sink: c[n] = '\0'; return c; } void pgl_css_free(pgl_css *c) { if (c == NULL) return; for...
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `pgl_fonts` (struct, line 96)
+  - `dup_n` (function, line 21) `static char *dup_n(const char *s, size_t n)`
+  - `pgl_css_free` (function, line 30) `void pgl_css_free(pgl_css *c)`
+  - `css_sink` (function, line 40) `static void css_sink(void *ctx, const char *url, const char *body, size_t len, const char *ctype)`
+  - `pgl_run` (function, line 70) `void pgl_run(pgl_load *l)`
+  - `pgl_fonts_new` (function, line 108) `pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const char *url,
+      ...`
+  - `fetch_keep` (function, line 130) `static int fetch_keep(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype)`
+  - `fetch_kept` (function, line 144) `static int fetch_kept(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype)`
+  - `pgl_fonts_run` (function, line 157) `void pgl_fonts_run(pgl_fonts *f)`
+  - `pgl_fonts_apply` (function, line 162) `int pgl_fonts_apply(pgl_fonts *f)`
+  - `pgl_fonts_url` (function, line 167) `const char *pgl_fonts_url(const pgl_fonts *f)`
+  - `pgl_fonts_free` (function, line 169) `void pgl_fonts_free(pgl_fonts *f)`
+  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
+  - `PGL_CSS_MAX_SHEETS` (macro, line 17) `#define PGL_CSS_MAX_SHEETS`
+  - `PGL_CSS_MAX_BYTES` (macro, line 18) `#define PGL_CSS_MAX_BYTES`
+  - `PGL_FONTS_MAX` (macro, line 19) `#define PGL_FONTS_MAX`
+- Depends on: `include/link_nav.h`, `include/page_load.h`, `include/prefetch.h`, `include/url.h`, `include/webfont_load.h`
 
 
 Next: [KB_src_p8.md](KB_src_p8.md)

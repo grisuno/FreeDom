@@ -56,7 +56,7 @@ def xdo(env, *args)
 | `env` |  |  |  |
 | `*args` |  |  |  |
 
-*Called by:* [`main`](#main)
+*Called by:* [`main`](#main), [`drive`](tools.guistall.py.md#drive)
 
 ---
 

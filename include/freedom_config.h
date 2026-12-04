@@ -30,6 +30,18 @@
  * one is in flight (the paint itself paces the frames). */
 #define FC_SMOOTH_SCROLL_MS 150.0
 #define FC_SMOOTH_SCROLL_FRAME_MS 8
+/* A main-loop turn longer than this is reported by FREEDOM_JS_PROFILE as a "stall" (make gstall):
+ * past this a keystroke or a pointer move is visibly late. */
+#define FC_GUI_STALL_LOG_MS 50.0
+/* Parallel image transfers of one page (spec/page_load.md): Firefox's per-host connection count. */
+#define FC_IMG_THREADS 6
+/* A key the page may still cancel scrolls the window anyway once the page took this long to answer
+ * (Firefox: apz.content_response_timeout). */
+#define FC_KEY_RESPONSE_MS 400
+/* First paint before the scripts (spec/page_load.md): a page with less inline script than this and no
+ * external one is not worth a second derivation, and a page complete within the hold never flashes. */
+#define FC_PREVIEW_SCRIPT_BYTES (64u * 1024u)
+#define FC_PREVIEW_HOLD_MS 120
 /* A fragment jump under `scroll-behavior: smooth` crosses a whole page, not a wheel
  * notch: longer, like Firefox's smooth scrollIntoView (spec/anchor.md). */
 #define FC_SMOOTH_SCROLL_ANCHOR_MS 320.0

@@ -3,6 +3,33 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `UI_TEXT_MARGIN` | macro | `gui/browser_ui_internal.h:31` | `#define UI_TEXT_MARGIN` |
+| `area` | function | `gui/browser_ui_internal.h:216` | `* tiled over the mask area (ax, ay, aw, ah) by the layer geometry `geo` (css.h CSS_MG_*, * resolved by...` |
+| `b` | type_alias | `gui/browser_ui_internal.h:40` | `typedef struct ui_rgb { double r, g, b;` |
+| `body_font` | type_alias | `gui/browser_ui_internal.h:42` | `typedef struct ui_theme { double body_font;` |
+| `bui_chrome_font` | function | `gui/browser_ui_internal.h:166` | `void bui_chrome_font(cairo_t *cr, double size);` |
+| `bui_chrome_view` | struct | `gui/browser_ui_internal.h:132` | `` |
+| `bui_find_view` | struct | `gui/browser_ui_internal.h:151` | `` |
+| `bui_link_status_flips` | function | `gui/browser_ui_internal.h:196` | `int bui_link_status_flips(const double zone[3], double ptr_x, double ptr_y);` |
+| `bui_menu_view` | struct | `gui/browser_ui_internal.h:202` | `` |
+| `bui_paint_chrome` | function | `gui/browser_ui_internal.h:168` | `void bui_paint_chrome(cairo_t *cr, const bui_chrome_view *v);` |
+| `bui_paint_findbar` | function | `gui/browser_ui_internal.h:164` | `void bui_paint_findbar(cairo_t *cr, const bui_find_view *v);` |
+| `bui_paint_link_status` | function | `gui/browser_ui_internal.h:191` | `double bui_paint_link_status(cairo_t *cr, const ui_theme *th, const lp_preview *p, double left, double right, double...` |
+| `bui_paint_menu` | function | `gui/browser_ui_internal.h:211` | `void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v);` |
+| `bui_paint_site_panel` | function | `gui/browser_ui_internal.h:184` | `void bui_paint_site_panel(cairo_t *cr, const ui_theme *th, const sp_panel *p, const sp_geom *g, int hot_action);` |
+| `bui_paint_video_bar` | function | `gui/browser_ui_internal.h:180` | `void bui_paint_video_bar(cairo_t *cr, const vcl_geom *g, int paused, double pos, double total);` |
+| `bui_round_rect` | function | `gui/browser_ui_internal.h:175` | `void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r);` |
+| `bui_url_index_at` | function | `gui/browser_ui_internal.h:173` | `size_t bui_url_index_at(cairo_t *cr, const bui_chrome_view *v, double x);` |
+| `bui_url_text_x` | function | `gui/browser_ui_internal.h:171` | `double bui_url_text_x(const bui_chrome_view *v, cairo_t *cr, double *shift);` |
+| `set_rgb` | function | `gui/browser_ui_internal.h:120` | `void set_rgb(cairo_t *cr, ui_rgb c);` |
+| `ui_rgb` | struct | `gui/browser_ui_internal.h:41` | `` |
+| `ui_theme` | struct | `gui/browser_ui_internal.h:43` | `` |
+| `ui_theme_mode` | enum | `gui/browser_ui_internal.h:107` | `` |
+| `BUI_DISABLED` | macro | `gui/bui_chrome.c:30` | `#define BUI_DISABLED` |
+| `BUI_FOCUS_RING` | macro | `gui/bui_chrome.c:28` | `#define BUI_FOCUS_RING` |
+| `BUI_ICON_LINE` | macro | `gui/bui_chrome.c:19` | `#define BUI_ICON_LINE` |
+| `BUI_INACTIVE_TEXT` | macro | `gui/bui_chrome.c:29` | `#define BUI_INACTIVE_TEXT` |
+| `BUI_LS_FONT` | macro | `gui/bui_chrome.c:962` | `#define BUI_LS_FONT` |
 | `BUI_LS_MAX_FRAC` | macro | `gui/bui_chrome.c:961` | `#define BUI_LS_MAX_FRAC` |
 | `BUI_LS_PAD_X` | macro | `gui/bui_chrome.c:958` | `#define BUI_LS_PAD_X` |
 | `BUI_LS_PAD_Y` | macro | `gui/bui_chrome.c:959` | `#define BUI_LS_PAD_Y` |
@@ -250,26 +277,27 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `BT_POS_STATIC` | macro | `include/box_tree.h:47` | `#define BT_POS_STATIC` |
 | `BT_POS_STICKY` | macro | `include/box_tree.h:51` | `#define BT_POS_STICKY` |
 | `FREEDOM_BOX_TREE_H` | macro | `include/box_tree.h:2` | `#define FREEDOM_BOX_TREE_H` |
-| `bottom` | function | `include/box_tree.h:210` | `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...` |
+| `bottom` | function | `include/box_tree.h:219` | `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...` |
 | `box_index` | type_alias | `include/box_tree.h:148` | `typedef struct bt_positioned { size_t box_index;` |
-| `bt_box_hidden` | function | `include/box_tree.h:235` | `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);` |
-| `bt_containing_block` | function | `include/box_tree.h:282` | `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...` |
-| `bt_defer_roots` | function | `include/box_tree.h:305` | `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...` |
-| `bt_fixed_pinned` | function | `include/box_tree.h:268` | `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);` |
-| `bt_in_subtree` | function | `include/box_tree.h:241` | `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);` |
+| `bt_box_hidden` | function | `include/box_tree.h:244` | `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);` |
+| `bt_containing_block` | function | `include/box_tree.h:291` | `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...` |
+| `bt_defer_roots` | function | `include/box_tree.h:314` | `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...` |
+| `bt_fixed_pinned` | function | `include/box_tree.h:277` | `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);` |
+| `bt_in_subtree` | function | `include/box_tree.h:250` | `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);` |
 | `bt_node` | struct | `include/box_tree.h:67` | `` |
-| `bt_oof_anchor` | function | `include/box_tree.h:255` | `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);` |
-| `bt_oof_root` | function | `include/box_tree.h:256` | `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);` |
+| `bt_oof_anchor` | function | `include/box_tree.h:264` | `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);` |
+| `bt_oof_root` | function | `include/box_tree.h:265` | `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);` |
+| `bt_position_of` | function | `include/box_tree.h:204` | `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const...` |
 | `bt_positioned` | struct | `include/box_tree.h:148` | `` |
 | `bt_status` | enum | `include/box_tree.h:155` | `` |
 | `closed` | function | `include/box_tree.h:34` | `* fails closed (BT_ERR_RANGE) instead of overflowing the stack. */ #define BT_MAX_DEPTH 64u #define BT_MAX_CHILDREN...` |
 | `display` | type_alias | `include/box_tree.h:66` | `typedef struct bt_node { bx_display display;` |
-| `flow` | function | `include/box_tree.h:203` | `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);` |
-| `insets` | function | `include/box_tree.h:272` | `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...` |
+| `flow` | function | `include/box_tree.h:212` | `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);` |
+| `insets` | function | `include/box_tree.h:281` | `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...` |
 | `line` | function | `include/box_tree.h:117` | `* its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a...` |
 | `node` | function | `include/box_tree.h:164` | `* node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller...` |
 | `one` | function | `include/box_tree.h:101` | `* of forcing them all onto one (flex-wrap);` |
-| `placed` | function | `include/box_tree.h:217` | `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....` |
+| `placed` | function | `include/box_tree.h:226` | `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....` |
 | `BROWSER_CLOSED_MAX` | macro | `include/browser.h:185` | `#define BROWSER_CLOSED_MAX` |
 | `BROWSER_STATUS_DURATION_MS` | macro | `include/browser.h:25` | `#define BROWSER_STATUS_DURATION_MS` |
 | `BROWSER_STATUS_MAX` | macro | `include/browser.h:24` | `#define BROWSER_STATUS_MAX` |
@@ -468,33 +496,5 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `POINTER` | function | `include/css.h:243` | `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);` |
 | `color` | type_alias | `include/css.h:614` | `typedef struct css_style { int color;` |
 | `container` | function | `include/css.h:686` | `* container (Display 3 section 2);` |
-| `css_align` | enum | `include/css.h:36` | `` |
-| `css_align_kw` | enum | `include/css.h:202` | `` |
-| `css_appearance` | enum | `include/css.h:337` | `` |
-| `css_attr` | struct | `include/css.h:1160` | `` |
-| `css_backface` | enum | `include/css.h:465` | `` |
-| `css_bg_attachment` | enum | `include/css.h:366` | `` |
-| `css_bg_clip` | enum | `include/css.h:357` | `` |
-| `css_bg_origin` | enum | `include/css.h:362` | `` |
-| `css_bg_repeat` | enum | `include/css.h:348` | `` |
-| `css_bg_size` | enum | `include/css.h:353` | `` |
-| `css_border_collapse` | enum | `include/css.h:295` | `` |
-| `css_border_style` | enum | `include/css.h:183` | `` |
-| `css_box_sizing` | enum | `include/css.h:176` | `` |
-| `css_caption_side` | enum | `include/css.h:307` | `` |
-| `css_clear` | enum | `include/css.h:221` | `` |
-| `css_color_scheme` | enum | `include/css.h:387` | `` |
-| `css_column_fill` | enum | `include/css.h:456` | `` |
-| `css_column_span` | enum | `include/css.h:461` | `` |
-| `css_content_visibility` | enum | `include/css.h:379` | `` |
-| `css_cursor` | enum | `include/css.h:248` | `` |
-| `css_direction` | enum | `include/css.h:289` | `` |
-| `css_display` | enum | `include/css.h:44` | `` |
-| `css_drop` | struct | `include/css.h:1119` | `` |
-| `css_drop_cause` | enum | `include/css.h:1106` | `` |
-| `css_drop_log` | struct | `include/css.h:1131` | `` |
-| `css_element` | struct | `include/css.h:1170` | `` |
-| `css_empty_cells` | enum | `include/css.h:301` | `` |
-| `css_flex_direction` | enum | `include/css.h:190` | `` |
 
 Next: [SYMBOLS_p4.md](SYMBOLS_p4.md)

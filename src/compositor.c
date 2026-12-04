@@ -6,6 +6,7 @@
 #include "compositor.h"
 
 #include <math.h>
+#include <string.h>
 #include "css.h" /* css_position / css_mix_blend / css_isolation constants */
 
 /* A box is "positioned" for stacking purposes when position is anything but static
@@ -65,22 +66,40 @@ int cx_item_compare(const cx_item *a, const cx_item *b) {
     return 0;
 }
 
-/* Stable insertion sort: n is bounded by the caller (BT_MAX_POSITIONED), so O(n^2)
- * is fine, and stability keeps equal-key boxes in their original relative order
- * (document order is already the final tie-break, so this only matters on true
- * key collisions). No allocation. */
-void cx_sort(cx_item *items, size_t n) {
-    if (items == NULL || n < 2) return;
-    for (size_t i = 1; i < n; ++i) {
+/* Stable: equal keys keep their relative order. Runs of CX_RUN by insertion, then bottom-up
+ * merges through a fixed buffer in blocks -- no allocation -- so a page with hundreds of
+ * positioned boxes, sorted once per sub-layout, is not quadratic. A run longer than the buffer
+ * falls back to insertion (correct, only slower). */
+#define CX_RUN 16u
+#define CX_BUF 1024u
+
+static void insertion(cx_item *items, size_t lo, size_t hi) {
+    for (size_t i = lo + 1; i < hi; ++i) {
         cx_item key = items[i];
         size_t j = i;
-        /* Shift strictly-greater elements up; `>= 0` compare keeps equal keys stable
-         * because we stop as soon as items[j-1] is not greater than key. */
-        while (j > 0 && cx_item_compare(&items[j - 1], &key) > 0) {
+        while (j > lo && cx_item_compare(&items[j - 1], &key) > 0) {
             items[j] = items[j - 1];
             --j;
         }
         items[j] = key;
+    }
+}
+
+void cx_sort(cx_item *items, size_t n) {
+    if (items == NULL || n < 2) return;
+    if (n <= CX_RUN || n > CX_BUF) { insertion(items, 0, n); return; }
+    for (size_t lo = 0; lo < n; lo += CX_RUN) insertion(items, lo, (lo + CX_RUN < n) ? lo + CX_RUN : n);
+    cx_item left[CX_BUF];
+    for (size_t width = CX_RUN; width < n; width *= 2) {
+        for (size_t lo = 0; lo + width < n; lo += 2 * width) {
+            size_t mid = lo + width, hi = (mid + width < n) ? mid + width : n;
+            if (cx_item_compare(&items[mid - 1], &items[mid]) <= 0) continue;   /* in order */
+            memcpy(left, items + lo, width * sizeof *left);
+            size_t a = 0, b = mid, o = lo;
+            while (a < width && b < hi)
+                items[o++] = (cx_item_compare(&items[b], &left[a]) < 0) ? items[b++] : left[a++];
+            while (a < width) items[o++] = left[a++];
+        }
     }
 }
 

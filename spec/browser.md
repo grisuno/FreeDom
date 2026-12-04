@@ -116,7 +116,7 @@ Dado-Cuando-Entonces:
   no escribe sobre la entrada provisional).
 - `browser_free`/`browser_init` liberan también las entradas guardadas (sin fugas).
 
-La GUI llama a confirmar en la entrega de la carga (éxito, error o primer render en streaming) y
+La GUI llama a confirmar en la entrega de la carga (éxito, error o primera pintura, `spec/page_load.md`) y
 en toda carga síncrona (archivo, `about:`), y a detener desde el botón (recarga ⇄ X mientras
 carga), `Esc` fuera de la barra de URL, al abandonar la pestaña y cuando la respuesta es una
 descarga. Detener también sube la generación de red: el resultado en vuelo se descarta.

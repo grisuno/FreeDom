@@ -186,8 +186,8 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Layer: utility
 - Language: c
 - Symbols:
-  - `sc_chain` (struct, line 611)
-  - `len` (type_alias, line 610) `typedef struct sc_chain { uint16_t len;`
+  - `sc_chain` (struct, line 626)
+  - `len` (type_alias, line 625) `typedef struct sc_chain { uint16_t len;`
   - `layout_block` (function, line 40) `static bt_status layout_block(bt_node *node, bt_node *const *kids, size_t nk,
                    ...`
   - `bt_nn` (function, line 61) `static double bt_nn(double v)`
@@ -200,39 +200,40 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
                     ...`
   - `layout_node` (function, line 423) `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)`
   - `bt_layout` (function, line 468) `bt_status bt_layout(bt_node *root, double avail_w)`
-  - `assign_doc_order` (function, line 508) `static void assign_doc_order(const pv_box_def *boxes, size_t nbox, size_t idx,
-                  ...`
-  - `find_positioned_ancestor` (function, line 525) `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
+  - `tree_order` (function, line 510) `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)`
+  - `find_positioned_ancestor` (function, line 540) `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
                        ...`
-  - `resolve_inset` (function, line 545) `static double resolve_inset(int v, int pct_pm, double basis)`
-  - `inset_unset` (function, line 554) `static int inset_unset(int v, int pct_pm)`
-  - `bt_containing_block` (function, line 558) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
+  - `resolve_inset` (function, line 560) `static double resolve_inset(int v, int pct_pm, double basis)`
+  - `inset_unset` (function, line 569) `static int inset_unset(int v, int pct_pm)`
+  - `bt_containing_block` (function, line 573) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
                         ...`
-  - `block` (function, line 569) `* true block (same flow neighbourhood), strictly better than zeros. NULL
+  - `block` (function, line 584) `* true block (same flow neighbourhood), strictly better than zeros. NULL
      * placed keeps lega...`
-  - `bt_resolve_positioning` (function, line 588) `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
+  - `bt_resolve_positioning` (function, line 603) `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
                           ...`
-  - `box_has_transform` (function, line 617) `static int box_has_transform(const pv_box_def *b)`
-  - `sc_forms` (function, line 624) `static int sc_forms(const pv_box_def *b)`
-  - `sc_chain_compare` (function, line 634) `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
-  - `nest_in_contexts` (function, line 643) `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
+  - `box_has_transform` (function, line 632) `static int box_has_transform(const pv_box_def *b)`
+  - `sc_forms` (function, line 639) `static int sc_forms(const pv_box_def *b)`
+  - `sc_chain_compare` (function, line 649) `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
+  - `nest_in_contexts` (function, line 658) `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
     ...`
-  - `bt_resolve_positioning_ex` (function, line 711) `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
+  - `bt_position_of` (function, line 728) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
+                   const doubl...`
+  - `bt_resolve_positioning_ex` (function, line 795) `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
                        ...`
-  - `oof_walk` (function, line 861) `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)`
-  - `bt_oof_anchor` (function, line 878) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `bt_oof_root` (function, line 882) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `box_captures_fixed` (function, line 888) `static int box_captures_fixed(const pv_box_def *b)`
-  - `bt_fixed_pinned` (function, line 896) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `bt_box_hidden` (function, line 913) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
-  - `bt_in_subtree` (function, line 926) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
-  - `bt_oof_avail` (function, line 937) `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
-  - `bt_defer_roots` (function, line 945) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
+  - `oof_walk` (function, line 877) `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)`
+  - `bt_oof_anchor` (function, line 894) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `bt_oof_root` (function, line 898) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `box_captures_fixed` (function, line 904) `static int box_captures_fixed(const pv_box_def *b)`
+  - `bt_fixed_pinned` (function, line 912) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `bt_box_hidden` (function, line 929) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
+  - `bt_in_subtree` (function, line 942) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
+  - `bt_oof_avail` (function, line 953) `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
+  - `bt_defer_roots` (function, line 961) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positi...`
   - `sized` (function, line 353) `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);`
   - `BT_LEN_AUTO` (macro, line 34) `#define BT_LEN_AUTO`
   - `BT_WRAP_EPS` (macro, line 65) `#define BT_WRAP_EPS`
-  - `BT_SC_DEPTH` (macro, line 609) `#define BT_SC_DEPTH`
+  - `BT_SC_DEPTH` (macro, line 624) `#define BT_SC_DEPTH`
 - Depends on: `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`, `include/css.h`
 
 ## src/browser.c
@@ -444,13 +445,20 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Layer: utility
 - Language: c
 - Symbols:
-  - `cx_forms_stacking_context` (function, line 18) `int cx_forms_stacking_context(const cx_style *s)`
-  - `cx_box_layer` (function, line 36) `cx_layer cx_box_layer(const cx_style *s)`
-  - `eff_z` (function, line 52) `static int eff_z(const cx_item *it)`
-  - `cx_item_compare` (function, line 56) `int cx_item_compare(const cx_item *a, const cx_item *b)`
-  - `cx_sort` (function, line 72) `void cx_sort(cx_item *items, size_t n)`
-  - `cx_ink_reach` (function, line 87) `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset)`
-  - `cx_span_visible` (function, line 104) `int cx_span_visible(double top, double h, double reach, double view_top, double view_h)`
+  - `cx_forms_stacking_context` (function, line 19) `int cx_forms_stacking_context(const cx_style *s)`
+  - `cx_box_layer` (function, line 37) `cx_layer cx_box_layer(const cx_style *s)`
+  - `eff_z` (function, line 53) `static int eff_z(const cx_item *it)`
+  - `cx_item_compare` (function, line 57) `int cx_item_compare(const cx_item *a, const cx_item *b)`
+  - `insertion` (function, line 72) `* falls back to insertion (correct, only slower). */
+#define CX_RUN 16u
+#define CX_BUF 1024u
+
+sta...`
+  - `cx_sort` (function, line 88) `void cx_sort(cx_item *items, size_t n)`
+  - `cx_ink_reach` (function, line 106) `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset)`
+  - `cx_span_visible` (function, line 123) `int cx_span_visible(double top, double h, double reach, double view_top, double view_h)`
+  - `CX_RUN` (macro, line 73) `#define CX_RUN`
+  - `CX_BUF` (macro, line 74) `#define CX_BUF`
 - Depends on: `include/compositor.h`, `include/css.h`
 
 

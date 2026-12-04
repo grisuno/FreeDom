@@ -34,6 +34,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `fuzz/fuzz_image_decode.c` -> stddef.h, stdint.h
 - `fuzz/fuzz_img_memo.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_import_map.c` -> stdint.h, stdio.h, stdlib.h, string.h
+- `fuzz/fuzz_input_queue.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_js_dom.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_js_geom.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_js_sandbox.c` -> stddef.h, stdint.h, stdlib.h, string.h
@@ -119,8 +120,10 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `include/http_cache.h` -> stddef.h, stdint.h, time.h
 - `include/identity.h` -> stddef.h
 - `include/image_decode.h` -> stddef.h, stdint.h
+- `include/image_loader.h` -> stddef.h, stdint.h
 - `include/img_memo.h` -> stddef.h
 - `include/import_map.h` -> stddef.h
+- `include/input_queue.h` -> stddef.h
 - `include/interp.h` -> stdint.h
 - `include/js_canvas.h` -> stdint.h
 - `include/js_geom.h` -> stddef.h, stdint.h
@@ -140,6 +143,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `include/nav_token.h` -> stdint.h
 - `include/net_guard.h` -> stddef.h
 - `include/os_sandbox.h` -> stddef.h
+- `include/page_load.h` -> stddef.h
 - `include/page_view.h` -> stddef.h, stdint.h
 - `include/pdf_export.h` -> stddef.h
 - `include/perf_trace.h` -> stddef.h, stdint.h
@@ -192,7 +196,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/cached_fetch.c` -> stdio.h, stdlib.h, string.h
 - `src/canvas2d.c` -> cairo.h, ctype.h, math.h, stdio.h, stdlib.h, string.h
 - `src/chrome_layout.c` -> math.h, stddef.h, string.h
-- `src/compositor.c` -> math.h
+- `src/compositor.c` -> math.h, string.h
 - `src/css.c` -> limits.h, math.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/css_atrule.c` -> string.h
 - `src/css_box.c` -> math.h, stdlib.h, string.h
@@ -235,8 +239,10 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/http_cache.c` -> ctype.h, dirent.h, errno.h, fcntl.h, openssl/crypto.h, openssl/evp.h, openssl/hmac.h, pthread.h, stdio.h, stdlib.h, string.h, strings.h, sys/stat.h, unistd.h
 - `src/identity.c` -> math.h, stdarg.h, stdio.h, stdlib.h, string.h
 - `src/image_decode.c` -> jpeglib.h, png.h, setjmp.h, stdlib.h, string.h, webp/decode.h
+- `src/image_loader.c` -> pthread.h, stdatomic.h, stdlib.h, string.h, unistd.h
 - `src/img_memo.c` -> stdint.h, stdlib.h, string.h
 - `src/import_map.c` -> stdint.h, stdlib.h, string.h
+- `src/input_queue.c` -> stdlib.h, string.h
 - `src/interp.c` -> float.h, math.h
 - `src/js_canvas.c` -> math.h, quickjs.h, stdio.h, stdlib.h, string.h
 - `src/js_custom_elements.h` -> quickjs.h
@@ -272,6 +278,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/net_guard.c` -> arpa/inet.h, string.h, sys/socket.h
 - `src/net_realm.c` -> stddef.h, string.h
 - `src/os_sandbox.c` -> errno.h, fcntl.h, linux/audit.h, linux/filter.h, linux/landlock.h, linux/seccomp.h, sched.h, stddef.h, stdint.h, string.h, sys/mman.h, sys/prctl.h, sys/resource.h, sys/syscall.h, unistd.h
+- `src/page_load.c` -> stdlib.h, string.h
 - `src/page_view.c` -> ctype.h, lexbor/html/html.h, lexbor/tag/const.h, limits.h, stdint.h, stdio.h, stdlib.h, string.h, strings.h, time.h
 - `src/pdf_export.c` -> string.h
 - `src/perf_trace.c` -> stdio.h, stdlib.h, string.h
@@ -326,7 +333,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_cached_fetch.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdio.h, stdlib.h, string.h
 - `tests/test_canvas2d.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h, unistd.h
 - `tests/test_chrome_layout.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, string.h
-- `tests/test_compositor.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
+- `tests/test_compositor.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h
 - `tests/test_css.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_css_atrule.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_css_box.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h
@@ -372,6 +379,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_image_decode.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_img_memo.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_import_map.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, string.h
+- `tests/test_input_queue.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_interp.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_js_dom.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_js_env.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
@@ -393,6 +401,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_net_guard.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_net_realm.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_os_sandbox.c` -> cmocka.h, errno.h, fcntl.h, linux/audit.h, sched.h, setjmp.h, signal.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/mman.h, sys/prctl.h, sys/resource.h, sys/socket.h, sys/stat.h, sys/syscall.h, sys/wait.h, unistd.h
+- `tests/test_page_load.c` -> cmocka.h, poll.h, setjmp.h, signal.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, time.h, unistd.h
 - `tests/test_page_view.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_pdf_export.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_perf_trace.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
@@ -417,7 +426,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_subreq_batch.c` -> cmocka.h, pthread.h, setjmp.h, stdarg.h, stddef.h, stdio.h, stdlib.h, string.h, time.h, unistd.h
 - `tests/test_svg_raster.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_svg_render.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tests/test_tab.c` -> cmocka.h, poll.h, pthread.h, setjmp.h, signal.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/types.h, time.h, unistd.h
+- `tests/test_tab.c` -> cmocka.h, poll.h, pthread.h, setjmp.h, signal.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/types.h, sys/wait.h, time.h, unistd.h
 - `tests/test_table_layout.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_text_case.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_text_shape.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
@@ -443,6 +452,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tools/gen_psl.c` -> stdio.h, stdlib.h, string.h
 - `tools/guiscroll.py` -> os, shutil, statistics, subprocess, sys, tempfile, time
 - `tools/guishot.py` -> argparse, os, shutil, subprocess, sys, tempfile, time
+- `tools/guistall.py` -> argparse, os, shutil, statistics, subprocess, sys, tempfile, time
 - `tools/guitime.py` -> json, os, shutil, statistics, subprocess, sys, tempfile, time
 - `tools/mutate.py` -> os, re, shutil, subprocess, sys
 - `tools/pngdiff.c` -> math.h, png.h, stdint.h, stdio.h, stdlib.h, string.h

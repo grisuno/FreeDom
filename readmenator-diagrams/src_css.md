@@ -1,6 +1,6 @@
 # src: css
 
-src: css groups 60 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
+src: css groups 61 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
 
 ```mermaid
 graph LR
@@ -19,7 +19,7 @@ graph LR
 
 ## fuzz (3.1)
 
-fuzz groups 3 files (c) around fuzz_root_match, LLVMFuzzerTestOneInput, there, LLVMFuzzerTestOneInput. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
+fuzz groups 4 files (c) around fuzz_root_match, LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, there, LLVMFuzzerTestOneInput. fuzz_root_match: Root matcher for the attribute-scoped custom-property path: a fixed...
 
 ## include (3.2)
 
@@ -27,24 +27,25 @@ include groups 19 files (h) around FREEDOM_CSS_H, css_status, css_align, css_dis
 
 ## src (3.3)
 
-src groups 21 files (c) around BT_LEN_AUTO, layout_block, bt_nn, BT_WRAP_EPS, height. layout_block: Block container: stack non-none children vertically, collapsing each...
+src groups 20 files (c) around _GNU_SOURCE, C2D_COORD_LIMIT, kind, c2d_style, m. singular: Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE...
 
 ## tests (3.4)
 
-tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_isolation, test_sc_transform, test_sc_positioned_z. test_sort_matches_zindex_only_ordering: The positioned subset the painter already...
+tests groups 18 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_isolation, test_sc_transform, test_sc_positioned_z. test_sort_matches_zindex_only_ordering: The positioned subset the painter already...
 
 **Files**:
 
 - fuzz/fuzz_css.c
+- fuzz/fuzz_css_counter.c
 - fuzz/fuzz_css_nest.c
 - fuzz/fuzz_text_case.c
 - include/compositor.h
 - include/css.h
 - include/css_atrule.h
 - include/css_box.h
-- include/css_chain.h
 - include/css_color.h
 - include/css_computed.h
+- include/css_counter.h
 - include/css_decl.h
 - include/css_gradient.h
 - include/css_index.h
@@ -57,7 +58,6 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - include/css_values.h
 - include/css_vars.h
 - include/text_case.h
-- src/box_tree.c
 - src/canvas2d.c
 - src/compositor.c
 - src/css.c
@@ -66,6 +66,7 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - src/css_chain.c
 - src/css_color.c
 - src/css_computed.c
+- src/css_counter.c
 - src/css_gradient.c
 - src/css_index.c
 - src/css_length.c
@@ -76,7 +77,6 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - src/css_text.c
 - src/css_values.c
 - src/css_vars.c
-- src/dom.c
 - src/text_case.c
 - tests/test_compositor.c
 - tests/test_css.c
@@ -84,6 +84,7 @@ tests groups 17 files (c) around test_sc_opacity, test_sc_mix_blend, test_sc_iso
 - tests/test_css_box.c
 - tests/test_css_color.c
 - tests/test_css_computed.c
+- tests/test_css_counter.c
 - tests/test_css_drops.c
 - tests/test_css_gradient.c
 - tests/test_css_index.c

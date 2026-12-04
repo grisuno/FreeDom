@@ -1,10 +1,11 @@
 # `src/compositor.c`
 
-> Source: [src/compositor.c:1](../../src/compositor.c#L1) | language `c` | coverage 71.4% | [API index](../index.md)
+> Source: [src/compositor.c:1](../../src/compositor.c#L1) | language `c` | coverage 60.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`cx_forms_stacking_context`](#cx_forms_stacking_context), [`cx_box_layer`](#cx_box_layer), [`cx_item_compare`](#cx_item_compare), [`cx_sort`](#cx_sort), [`cx_ink_reach`](#cx_ink_reach), [`cx_span_visible`](#cx_span_visible)
+- **Functions:** [`cx_forms_stacking_context`](#cx_forms_stacking_context), [`cx_box_layer`](#cx_box_layer), [`cx_item_compare`](#cx_item_compare), [`insertion`](#insertion), [`cx_sort`](#cx_sort), [`cx_ink_reach`](#cx_ink_reach), [`cx_span_visible`](#cx_span_visible)
+- **Macros:** [`CX_RUN`](#cx_run), [`CX_BUF`](#cx_buf)
 
 ## Call Graph
 
@@ -14,10 +15,16 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_compositor_c__cx_box_layer(["cx_box_layer"])
     n_src_compositor_c__cx_forms_stacking_context(["cx_forms_stacking_context"])
-    n_src_compositor_c__cx_sort(["cx_sort"])
+    n_src_compositor_c__CX_BUF(["CX_BUF"])
     n_src_compositor_c__cx_item_compare(["cx_item_compare"])
+    n_src_compositor_c__cx_sort(["cx_sort"])
+    n_src_compositor_c__insertion(["insertion"])
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_compositor_c__cx_box_layer --> n_src_compositor_c__cx_forms_stacking_context
+    n_src_compositor_c__CX_BUF --> n_src_compositor_c__cx_item_compare
     n_src_compositor_c__cx_sort --> n_src_compositor_c__cx_item_compare
+    n_src_compositor_c__cx_sort --> n_src_compositor_c__insertion
+    n_src_compositor_c__cx_sort -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -26,7 +33,7 @@ flowchart LR
 
 ### `cx_forms_stacking_context`
 
-`function` | [src/compositor.c:18](../../src/compositor.c#L18)
+`function` | [src/compositor.c:19](../../src/compositor.c#L19)
 
 ```c
 int cx_forms_stacking_context(const cx_style *s)
@@ -54,7 +61,7 @@ Does this box establish a stacking context?
 
 ### `cx_box_layer`
 
-`function` | [src/compositor.c:36](../../src/compositor.c#L36)
+`function` | [src/compositor.c:37](../../src/compositor.c#L37)
 
 ```c
 cx_layer cx_box_layer(const cx_style *s)
@@ -78,7 +85,7 @@ cx_layer cx_box_layer(const cx_style *s)
 
 ### `cx_item_compare`
 
-`function` | [src/compositor.c:56](../../src/compositor.c#L56)
+`function` | [src/compositor.c:57](../../src/compositor.c#L57)
 
 ```c
 int cx_item_compare(const cx_item *a, const cx_item *b)
@@ -99,6 +106,28 @@ Returns <0, 0 or >0 like a qsort comparator. NULL-safe (a NULL operand sorts fir
 
 > **Inherited:** Documentation from [`cx_item_compare`](#cx_item_compare) (include/compositor.h:80).
 
+*Called by:* [`CX_BUF`](#cx_buf), [`cx_sort`](#cx_sort)
+
+---
+
+<a id="insertion"></a>
+
+### `insertion`
+
+`function` | [src/compositor.c:72](../../src/compositor.c#L72)
+
+```c
+* falls back to insertion (correct, only slower). */ #define CX_RUN 16u #define CX_BUF 1024u sta...
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `slower` | `only` |  |  |
+
+**Returns:** `* falls back to`
+
 *Called by:* [`cx_sort`](#cx_sort)
 
 ---
@@ -107,15 +136,15 @@ Returns <0, 0 or >0 like a qsort comparator. NULL-safe (a NULL operand sorts fir
 
 ### `cx_sort`
 
-`function` | [src/compositor.c:72](../../src/compositor.c#L72)
+`function` | [src/compositor.c:88](../../src/compositor.c#L88)
 
 ```c
 void cx_sort(cx_item *items, size_t n)
 ```
 
-Stable insertion sort: n is bounded by the caller (BT_MAX_POSITIONED), so O(n^2) is fine, and stability keeps equal-key boxes in their original relative order (document order is already the final tie-break, so this only matters on true key collisions).
+Stable in-place sort of [`items`](gui.browser_ui.c.md#items) into paint order (uses cx_item_compare).
 
-No allocation.
+Stable: equal keys keep their original relative order. NULL or n == 0 is a no-op.
 
 **Parameters**
 
@@ -124,7 +153,9 @@ No allocation.
 | `items` | `cx_item *` |  |  |
 | `n` | `size_t` |  |  |
 
-*Calls:* [`cx_item_compare`](#cx_item_compare)
+> **Inherited:** Documentation from [`cx_sort`](#cx_sort) (include/compositor.h:84).
+
+*Calls:* [`cx_item_compare`](#cx_item_compare), [`insertion`](#insertion), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -132,7 +163,7 @@ No allocation.
 
 ### `cx_ink_reach`
 
-`function` | [src/compositor.c:87](../../src/compositor.c#L87)
+`function` | [src/compositor.c:106](../../src/compositor.c#L106)
 
 ```c
 double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset)
@@ -161,7 +192,7 @@ The max. layers NULL or n <= 0 counts only the outline.
 
 ### `cx_span_visible`
 
-`function` | [src/compositor.c:104](../../src/compositor.c#L104)
+`function` | [src/compositor.c:123](../../src/compositor.c#L123)
 
 ```c
 int cx_span_visible(double top, double h, double reach, double view_top, double view_h)
@@ -184,5 +215,37 @@ Any non-finite input is visible (fail-open: content never vanishes).
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`cx_span_visible`](#cx_span_visible) (include/compositor.h:95).
+
+---
+
+## Macros
+
+<a id="cx_run"></a>
+
+### `CX_RUN`
+
+`macro` | [src/compositor.c:73](../../src/compositor.c#L73)
+
+```c
+#define CX_RUN
+```
+
+Stable: equal keys keep their relative order.
+
+Runs of CX_RUN by insertion, then bottom-up merges through a fixed buffer in blocks -- no allocation -- so a page with hundreds of positioned boxes, sorted once per sub-layout, is not quadratic. A run longer than the buffer falls back to insertion (correct, only slower).
+
+---
+
+<a id="cx_buf"></a>
+
+### `CX_BUF`
+
+`macro` | [src/compositor.c:74](../../src/compositor.c#L74)
+
+```c
+#define CX_BUF
+```
+
+*Calls:* [`cx_item_compare`](#cx_item_compare)
 
 ---

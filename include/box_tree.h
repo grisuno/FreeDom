@@ -198,6 +198,15 @@ bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
                                  bt_positioned *out, size_t out_cap,
                                  size_t *out_count);
 
+/* Border-box origin of the single positioned box i, by the rules of bt_resolve_positioning_ex and
+ * without its paint order: what a caller placing one box at a time needs. Returns 0 (outputs
+ * untouched) when the box is not positioned. */
+int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
+                   const double *box_x, const double *box_y,
+                   const double *box_w, const double *box_h,
+                   const double *static_x, const double *static_y, const char *placed,
+                   double viewport_w, double viewport_h, double *out_x, double *out_y);
+
 /* Stage 2b: bt_resolve_positioning plus the STATIC position of each out-of-flow
  * box (static_x/static_y, indexed by box_index; either may be NULL). The static
  * position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);

@@ -475,8 +475,7 @@ no hubieran tocado el DOM. En sitios vivos eso es casi todos los ticks: HuggingF
   vista (REPL, evento de WebSocket)—, **entonces** el tick lleva la vista completa: el
   contador se compara contra el de la ultima vista DERIVADA, no contra el del inicio del tick.
 - **Dado** que el padre descarto el resultado de un trabajo en segundo plano
-  (`tab_async_sync`), **entonces** el siguiente tick se pide completo (`OP_TICK`, no
-  `OP_TICK_LAZY`): la vista nueva pudo haberse perdido con el resultado descartado. El padre
+  (`tab_async_sync`), **entonces** la siguiente operación se pide completa (sin `OP_LAZY`): la vista nueva pudo haberse perdido con el resultado descartado. El padre
   solo pide un tick perezoso mientras la ultima respuesta con vista llego a su llamador.
 - **Apagado por defecto**: sin `tab_set_lazy_ticks` el protocolo y cada respuesta son
   identicos a antes.
@@ -514,3 +513,27 @@ del contador de un runtime nombraba otra clase en el siguiente (una carga no con
 el canvas, una confiable le daba los mismos números a WebAssembly: doble liberación en el worker).
 `jn_class_id` reparte cada ID estático una vez por proceso, por encima de todo ID ya repartido.
 Test: `test_native_classes_survive_mixed_loads`.
+
+## El worker muere con su padre y ningún JS corre sin plazo (tanda 117, 2026-12-03)
+
+**Problema medido.** Siete `--tab-worker` huérfanos llevaban 2-3 días al 100 % de CPU cada uno. Un worker
+que espera en `read` ve el EOF cuando el padre muere; uno que está COMPUTANDO no vuelve a leer nunca. Y los
+manejadores de eventos entraban a QuickJS por `jn_host_eval`, sin plazo armado: un `while(1)` en un
+`onclick` colgaba el worker para siempre.
+
+- **Dado** un worker en un bucle, **cuando** su proceso padre muere por la causa que sea (`SIGKILL`
+  incluido), **entonces** el kernel mata al worker. Mecanismo: una tubería de vida cuyo extremo de escritura
+  solo tiene el padre; el hijo reabre el de lectura (descripción propia) con `O_ASYNC` + `F_SETSIG=SIGKILL`.
+  No es `PR_SET_PDEATHSIG` porque esa señal sigue al HILO que hizo `fork`, y los frames y las cargas abren
+  workers desde hilos que terminan antes. Se arma antes del `exec` y del confinamiento: el worker no gana
+  ninguna syscall. Si no se puede armar, el worker arranca igual (defensa en profundidad, no frontera).
+- **Dado** JS que entra por cualquier vía sin plazo propio (evento, reacción CE, observador, popstate),
+  **cuando** supera `FC_JS_GUARD_MS` desde el inicio de la operación o desde el último tramo con plazo,
+  **entonces** se interrumpe como cualquier script fuera de presupuesto y el worker sigue vivo.
+
+## Respuestas sin vista para TODA operación (tanda 117)
+
+`OP_LAZY` (un byte, sin respuesta) precede a una operación y dice «tengo la última vista». Sustituye a
+`OP_TICK_LAZY`: vale para tick, clic, evento, ratón, popstate y mensaje. Un `mouseover` que no tocó el DOM
+re-derivaba la vista entera (GitHub: ~400 ms por movimiento de puntero). `OP_ANCHOR` nunca es perezoso:
+`:target` cambia la cascada sin mutar el árbol. Las garantías son las de «Tick sin cambios».

@@ -185,7 +185,7 @@ enum { OP_LOAD = 1, OP_EVAL = 2, OP_QUIT = 3, OP_DECODE_IMAGE = 4, OP_CLICK = 5,
        OP_TICK = 6, OP_SUBMIT = 7, OP_EVENT = 8, OP_MOUSE = 9,
        OP_DECODE_IMAGE_DATA = 10, OP_GEOM = 11, OP_POPSTATE = 12, OP_WS_EVENT = 13,
        /* OP_TICK whose reply may omit the view when the document is untouched (spec/tab.md). */
-       OP_TICK_LAZY = 14, OP_ANCHOR = 15 };
+       OP_LAZY = 14, OP_ANCHOR = 15 };
 
 /* The ok word of a view reply: 0 failed, 1 a full view follows, 2 unchanged (lazy tick). */
 enum { VIEW_REPLY_FAIL = 0, VIEW_REPLY_FULL = 1, VIEW_REPLY_UNCHANGED = 2 };
@@ -219,7 +219,7 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
         * replies of every deferred request issued so far, in issue order. */
        TAG_SUBREQ_ASYNC = 3, TAG_NETWAIT = 4,
        /* [size_t len][media bytes] -> mf wire of decoded frames (spec/media_frames.md) */
-       TAG_MEDIA = 5 };
+       TAG_MEDIA = 5, TAG_PREVIEW = 6 };   /* [title_len][title][view]: before the scripts run */
 
 #define TAB_MAX_ASYNC_PENDING SQB_MAX_JOBS            /* deferred requests outstanding */
 #define TAB_MAX_NET_ROUNDS    32                      /* drain rounds per operation */
@@ -275,6 +275,8 @@ typedef struct child_state {
      * is one: a lazy tick whose tree still has that count sends no view (spec/tab.md). */
     uint64_t        view_gen;
     int             view_gen_ok;
+    int      preview;          /* this load's parent wants the pre-script view (OP_LOAD) */
+    int      op_lazy;          /* this operation may answer "unchanged" (OP_LAZY) */
     int             static_rederive; /* one mutation reply may rebuild a no-JS page (:target) */
     /* Query containers of the last derived view and the widths it evaluated with
      * (spec/css_mq.md). cq_gen/cq_rederives bound the re-derivations a geometry
@@ -1859,6 +1861,29 @@ static pv_view *child_prescript_view(child_state *cs, const char *html, size_t l
     return view;
 }
 
+/* TAG_PREVIEW: what the page looks like before its scripts, when running them may take long. */
+static void child_send_preview(int wfd, child_state *cs, const hp_script *scripts, size_t n) {
+    size_t bytes = 0;
+    int slow = 0;
+    for (size_t i = 0; i < n && !slow; ++i) {
+        bytes += scripts[i].len;
+        slow = scripts[i].src != NULL || bytes >= FC_PREVIEW_SCRIPT_BYTES;
+    }
+    if (!cs->preview || !slow) return;
+    pv_view *v = NULL;
+    if (pv_build_live(cs->doc, cs->last_run_js, cs->last_reader, cs->last_prefers_dark,
+                      cs->extern_css, cs->extern_css_len, cs->last_viewport_w, child_sheets(cs),
+                      child_cq(cs), &(pv_node_ids){ child_node_id, cs }, &v) != PV_OK) return;
+    size_t tl = 0;
+    char *title = hp_get_title(cs->doc, &tl);
+    if (title == NULL) tl = 0;
+    uint8_t tag = TAG_PREVIEW;
+    (void)(write_full(wfd, &tag, 1) == 0 && write_full(wfd, &tl, sizeof tl) == 0
+           && (tl == 0 || write_full(wfd, title, tl) == 0) && write_view(wfd, v) == 0);
+    hp_free(title);
+    pv_free(v);
+}
+
 static void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                               int run_js, int net, int reader, int prefers_dark,
                               int css, int viewport_w, const char *page_url,
@@ -1959,6 +1984,8 @@ static void child_handle_load(int wfd, child_state *cs, const char *html, size_t
         prof_lap("en-canvas", &ph);
         (void)jn_seal(cs->js);
         prof_lap("js-seal", &ph);
+        child_send_preview(wfd, cs, scripts, nscripts);
+        prof_lap("preview", &ph);
         /* Open the network window: XHR/fetch (if installed) may now reach the parent.
          * Closed again before deriving the view so a later REPL eval cannot use it. */
         cs->net_active = 1;
@@ -2392,11 +2419,11 @@ static int32_t child_next_timer_ms(child_state *cs) {
  * [title_len][title][text_len][text][view][nav_len][nav][nav_replace][console]
  * [next_timer_ms:int32]. A navigation the handlers/timers requested travels raw. */
 static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
-                                     dom_node_id node_id, int32_t elapsed_ms, int lazy,
+                                     dom_node_id node_id, int32_t elapsed_ms,
                                      int32_t prevented_in);
 static void child_handle_mutation(int wfd, child_state *cs, int is_tick,
                                   dom_node_id node_id, int32_t elapsed_ms) {
-    child_handle_mutation_ex(wfd, cs, is_tick, node_id, elapsed_ms, 0, 0);
+    child_handle_mutation_ex(wfd, cs, is_tick, node_id, elapsed_ms, 0);
 }
 
 /* The reply of an operation that already fired ITS OWN event (OP_EVENT / OP_MOUSE): re-derive
@@ -2405,14 +2432,14 @@ static void child_handle_mutation(int wfd, child_state *cs, int is_tick,
 /* default_action: 0 cancelled, nonzero proceeds; 2 (a host key) = taken by a focused text control,
  * reported as default_prevented 2 (tab.h). */
 static void child_reply_after_event(int wfd, child_state *cs, int default_action) {
-    child_handle_mutation_ex(wfd, cs, 0, DOM_NODE_NONE, 0, 0,
+    child_handle_mutation_ex(wfd, cs, 0, DOM_NODE_NONE, 0,
                              default_action == 0 ? 1 : (default_action == 2 ? 2 : 0));
 }
 
-/* lazy != 0 (OP_TICK_LAZY only): when the tree still has the mutation count the last derived
+/* cs->op_lazy (the parent said OP_LAZY): when the tree still has the mutation count the last derived
  * view was built at, the reply says VIEW_REPLY_UNCHANGED and omits title, text and view. */
 static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
-                                     dom_node_id node_id, int32_t elapsed_ms, int lazy,
+                                     dom_node_id node_id, int32_t elapsed_ms,
                                      int32_t prevented_in) {
     char  *title = NULL, *text = NULL;
     size_t tl = 0, xl = 0;
@@ -2459,7 +2486,7 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
         if (cs->js != NULL) jd_flush_custom_elements(cs->js);
         if (cs->js != NULL && jc_take_dirty(cs->js)) dom_note_repaint(cs->idx);  /* canvas pixels */
         uint64_t gen_now = dom_mutation_count(cs->idx);
-        if (lazy && cs->view_gen_ok && gen_now == cs->view_gen) {
+        if (cs->op_lazy && cs->view_gen_ok && gen_now == cs->view_gen) {
             unchanged = 1;                 /* the view the parent holds is still the page */
             ok = 1;
         } else {
@@ -2707,8 +2734,7 @@ static void child_handle_submit(int wfd, child_state *cs, dom_node_id node_id) {
         while (cur != DOM_NODE_NONE) {
             size_t tlen = 0;
             const char *tag = dom_tag_name(cs->idx, cur, &tlen);
-            if (tag != NULL && tlen == 4
-                && tag[0] == 'F' && tag[1] == 'O' && tag[2] == 'R' && tag[3] == 'M') {
+            if (tag != NULL && tlen == 4 && strncasecmp(tag, "form", 4) == 0) {
                 form_id = cur;
                 break;
             }
@@ -2903,13 +2929,21 @@ static void tab_worker_run(int rfd, int wfd) {
      * page-independent JS shims. Not repeated between requests -- poll(2) is not on the seccomp
      * allowlist and a prepare in front of a pending click would only add latency. */
     child_prepare_js(&cs);
+    int lazy_next = 0;
     for (;;) {
         uint8_t op;
         if (read_full(rfd, &op, 1) != 0) break; /* EOF / error => quit */
         if (op == OP_QUIT) break;
+        if (op == OP_LAZY) {             /* prefix: the parent holds the last view (spec/tab.md) */
+            lazy_next = 1;
+            continue;
+        }
+        cs.op_lazy = lazy_next && op != OP_ANCHOR;   /* :target moves the cascade, not the tree */
+        lazy_next = 0;
+        js_task_begin(cs.js);
         if (op != OP_LOAD && op != OP_EVAL && op != OP_DECODE_IMAGE &&
             op != OP_DECODE_IMAGE_DATA &&
-            op != OP_CLICK && op != OP_TICK && op != OP_TICK_LAZY && op != OP_SUBMIT &&
+            op != OP_CLICK && op != OP_TICK && op != OP_SUBMIT &&
             op != OP_EVENT && op != OP_MOUSE && op != OP_GEOM && op != OP_POPSTATE &&
             op != OP_WS_EVENT && op != OP_ANCHOR)
             break; /* desync */
@@ -2919,7 +2953,7 @@ static void tab_worker_run(int rfd, int wfd) {
          * TAG_SUBREQ the parent serves (tab_await_result) under the full policy. Every other
          * op (eval, decode, submit) keeps it closed. Fresh budget per operation. */
         cs.net_active = (cs.last_net && cs.js != NULL
-                         && (op == OP_CLICK || op == OP_TICK || op == OP_TICK_LAZY || op == OP_EVENT
+                         && (op == OP_CLICK || op == OP_TICK || op == OP_EVENT
                              || op == OP_MOUSE
                              || op == OP_GEOM || op == OP_POPSTATE || op == OP_WS_EVENT
                              || op == OP_ANCHOR)) ? 1 : 0;
@@ -2998,10 +3032,10 @@ static void tab_worker_run(int rfd, int wfd) {
         }
 
         /* OP_TICK is a short command: the elapsed virtual ms to advance. */
-        if (op == OP_TICK || op == OP_TICK_LAZY) {
+        if (op == OP_TICK) {
             int32_t elapsed = 0;
             if (read_full(rfd, &elapsed, sizeof elapsed) != 0) break;
-            child_handle_mutation_ex(wfd, &cs, 1, DOM_NODE_NONE, elapsed, op == OP_TICK_LAZY, 0);
+            child_handle_mutation(wfd, &cs, 1, DOM_NODE_NONE, elapsed);
             continue;
         }
 
@@ -3043,7 +3077,9 @@ static void tab_worker_run(int rfd, int wfd) {
              || read_full(rfd, &css, 1) != 0
              || read_full(rfd, &fid, 1) != 0
              || (fid & (uint8_t)~(TAB_FRAME_OPENER_BIT | 0x0fu)) != 0
-             || read_full(rfd, &vpw, sizeof vpw) != 0) break;
+             || run_js > 3 || read_full(rfd, &vpw, sizeof vpw) != 0) break;
+            cs.preview = run_js >> 1;
+            run_js &= 1u;
             cs.frame_id = fid & 0x0f;
             cs.has_opener = (fid & TAB_FRAME_OPENER_BIT) != 0;
             size_t ulen = 0;
@@ -3165,6 +3201,12 @@ struct tab {
      * the caller -- cleared by a load, a failed read and a discarded background result. */
     int            lazy_ticks;
     int            lazy_ok;
+    int          (*cancel)(void *);  /* tab_set_cancel */
+    void          *cancel_ctx;
+    tab_preview_fn preview;          /* tab_set_preview */
+    void          *preview_ctx;
+    iq_item        job_in;           /* the input event a job delivers (job_kind JOB_INPUT) */
+    int            lazy_asked;       /* the operation in flight may answer "unchanged" */
     int            job_elapsed;
     int32_t       *job_words;       /* geometry job: encoded table (owned until done) */
     size_t         job_nwords;
@@ -3869,6 +3911,14 @@ static int read_console(int fd, fb_buffer *out) {
     return 0;
 }
 
+/* Writes the opcode of an operation answered with a view, after OP_LAZY while the last
+ * view-carrying reply reached its caller: the worker may then omit an unchanged view. */
+static int write_op(tab *t, uint8_t op) {
+    uint8_t b[2] = { OP_LAZY, op };
+    t->lazy_asked = (t->lazy_ticks && t->lazy_ok);
+    return write_full(t->req_fd, t->lazy_asked ? b : b + 1, t->lazy_asked ? 2 : 1);
+}
+
 /* Sends [op][len][payload]; classifies a transport failure as dead vs io. */
 static tab_status send_request(tab *t, uint8_t op, const char *payload, size_t len) {
     if (write_full(t->req_fd, &op, 1) != 0
@@ -3885,6 +3935,41 @@ static tab_status io_failure(tab *t) {
     return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
 }
 
+/* The lifeline (spec/tab.md, tanda 117): a pipe whose only write end is this process's, so the
+ * kernel closes it when the process dies, however it dies. */
+static pthread_mutex_t g_life_mu = PTHREAD_MUTEX_INITIALIZER;
+static int g_life_r = -1, g_life_w = -1, g_life_atfork;
+/* A child that forked without exec (the media decoder) must not keep the line alive. */
+static void lifeline_forked(void) {
+    if (g_life_w >= 0) close(g_life_w);
+    g_life_w = -1;
+}
+static void lifeline_open(void) {
+    pthread_mutex_lock(&g_life_mu);
+    if (!g_life_atfork) g_life_atfork = (pthread_atfork(NULL, NULL, lifeline_forked) == 0);
+    int p[2];
+    if (g_life_w < 0 && pipe2(p, O_CLOEXEC) == 0) {
+        if (g_life_r >= 0) close(g_life_r);
+        g_life_r = p[0];
+        g_life_w = p[1];             /* stays open for the process's life */
+    }
+    pthread_mutex_unlock(&g_life_mu);
+}
+
+/* Child, before exec: SIGKILL me when the lifeline's writer is gone. Reopened because O_ASYNC and
+ * its owner belong to the open file DESCRIPTION, which every worker would otherwise share. */
+static void lifeline_hold(void) {
+    char path[32];
+    int n = snprintf(path, sizeof path, "/proc/self/fd/%d", g_life_r);
+    if (g_life_r < 0 || n < 0 || (size_t)n >= sizeof path) return;
+    int fd = open(path, O_RDONLY | O_NONBLOCK);      /* not CLOEXEC: it must survive the exec */
+    if (fd < 0) return;
+    if (fcntl(fd, F_SETSIG, SIGKILL) != 0 || fcntl(fd, F_SETOWN, getpid()) != 0
+        || fcntl(fd, F_SETFL, O_RDONLY | O_NONBLOCK | O_ASYNC) != 0) { close(fd); return; }
+    struct pollfd pf = { fd, POLLIN, 0 };            /* the parent died before it was armed */
+    if (poll(&pf, 1, 0) > 0 && (pf.revents & POLLHUP)) _exit(0);
+}
+
 /* Child half of the fork: re-exec a fresh worker image so it inherits NONE of the
  * parent's address space (no other tabs' content from tab_slots[], fresh ASLR) and
  * none of its descriptors except the two pipe ends. Never returns on success. */
@@ -3895,6 +3980,8 @@ static void exec_worker_child(int rfd, int wfd) {
     close_range(3, ~0U, CLOSE_RANGE_CLOEXEC);
     int rf = fcntl(rfd, F_GETFD); if (rf >= 0) fcntl(rfd, F_SETFD, rf & ~FD_CLOEXEC);
     int wf = fcntl(wfd, F_GETFD); if (wf >= 0) fcntl(wfd, F_SETFD, wf & ~FD_CLOEXEC);
+
+    lifeline_hold();
 
     char rbuf[16], wbuf[16];
     int rn = snprintf(rbuf, sizeof rbuf, "%d", rfd);
@@ -3929,6 +4016,7 @@ static tab_status spawn_worker(tab_spawned *sp) {
     }
 
     ignore_sigpipe();
+    lifeline_open();
 
     pid_t pid = fork();
     if (pid < 0) {
@@ -4406,12 +4494,26 @@ static int tab_serve_media(tab *t, int net_granted) {
     return rc;
 }
 
+static int tab_take_preview(tab *t) {
+    char *title = NULL;
+    size_t tl = 0;
+    pv_view *v = NULL;
+    if (read_field(t->resp_fd, &title, &tl) != 0 || read_view(t->resp_fd, &v) != 0) {
+        free(title);
+        return -1;
+    }
+    if (t->preview != NULL) t->preview(t->preview_ctx, title, v);
+    else { free(title); pv_free(v); }
+    return 0;
+}
+
 /* Serves the frame kinds the worker may send while it runs: 1 = served, 0 = not a subrequest
  * tag, -1 = pipe/protocol error. */
 static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted) {
     if (tag == TAG_SUBREQ)       return tab_serve_subreq(t, net_granted, css_granted) == 0 ? 1 : -1;
     if (tag == TAG_SUBREQ_ASYNC) return tab_submit_async(t, net_granted, css_granted) == 0 ? 1 : -1;
     if (tag == TAG_NETWAIT)      return tab_serve_netwait(t) == 0 ? 1 : -1;
+    if (tag == TAG_PREVIEW)      return tab_take_preview(t) == 0 ? 1 : -1;
     if (tag == TAG_MEDIA)        return tab_serve_media(t, net_granted) == 0 ? 1 : -1;
     return 0;
 }
@@ -4687,6 +4789,32 @@ tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out) {
     return tab_load_ex(t, html, len, 0, out); /* JS off by default */
 }
 
+void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx) {
+    if (t == NULL) return;
+    t->preview = fn;
+    t->preview_ctx = ctx;
+}
+
+void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx) {
+    if (t == NULL) return;
+    t->cancel = cancelled;
+    t->cancel_ctx = ctx;
+}
+
+/* Waits for the worker's next frame while the load may still be wanted; -1 = cancelled. */
+#define TAB_CANCEL_POLL_MS 100
+static int wait_reply(tab *t) {
+    if (t->cancel == NULL || (tl_rbuf.fd == t->resp_fd && tl_rbuf.pos < tl_rbuf.len)) return 0;
+    for (;;) {
+        if (t->cancel(t->cancel_ctx)) {
+            if (!t->reaped) kill(t->pid, SIGKILL);
+            return -1;
+        }
+        struct pollfd p = { t->resp_fd, POLLIN, 0 };
+        if (poll(&p, 1, TAB_CANCEL_POLL_MS) != 0) return 0;   /* a frame, or an error read_full reports */
+    }
+}
+
 tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out) {
     return tab_load_full(t, html, len, NULL, run_js, 0, 0, out);
 }
@@ -4710,7 +4838,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
      * precede the payload so the html stays zero-copy). net grants XHR/fetch and is only
      * meaningful with JS on; css grants GET-only external stylesheet fetches (Hito 27);
      * vpw is the @media render width; cookies seed document.cookie for a trusted host. */
-    uint8_t op = OP_LOAD, jflag = run_js ? 1 : 0,
+    uint8_t op = OP_LOAD, jflag = run_js ? (uint8_t)(t->preview != NULL ? 3 : 1) : 0,   /* bit 1: preview */
             nflag = (run_js && t->net_allowed) ? 1 : 0,
             rflag = reader ? 1 : 0, dflag = prefers_dark ? 1 : 0,
             cflag = t->css_allowed ? 1 : 0,
@@ -4755,7 +4883,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     t->subreq_us = 0;
     for (;;) {
         uint8_t tag = 0;
-        if (read_full(t->resp_fd, &tag, 1) != 0) return io_failure(t);
+        if (wait_reply(t) != 0 || read_full(t->resp_fd, &tag, 1) != 0) return io_failure(t);
         if (tag == TAG_RESULT) break;
         struct timespec s0, s1;
         clock_gettime(CLOCK_MONOTONIC, &s0);
@@ -4898,8 +5026,7 @@ static tab_status tab_mutation_request(tab *t, uint8_t op, int32_t arg, tab_page
     if (!t->alive) return TAB_ERR_DEAD;
 
     /* Only while the last view-carrying reply reached the caller may the worker omit one. */
-    if (op == OP_TICK && t->lazy_ticks && t->lazy_ok) op = OP_TICK_LAZY;
-    if (write_full(t->req_fd, &op, 1) != 0
+    if (write_op(t, op) != 0
      || write_full(t->req_fd, &arg, sizeof arg) != 0) {
         tab_refresh_alive(t);
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
@@ -4912,20 +5039,24 @@ tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out) {
     return tab_click_at(t, node_id, 0, 0, out);
 }
 
-tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out) {
-    tab_async_sync(t);
+static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out) {
     if (t == NULL || out == NULL) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     tab_refresh_alive(t);
     if (!t->alive) return TAB_ERR_DEAD;
     uint8_t op = OP_CLICK;
     int32_t nid = (int32_t)node_id, cx = client_x, cy = client_y;
-    if (write_full(t->req_fd, &op, 1) != 0 || write_full(t->req_fd, &nid, sizeof nid) != 0
+    if (write_op(t, op) != 0 || write_full(t->req_fd, &nid, sizeof nid) != 0
      || write_full(t->req_fd, &cx, sizeof cx) != 0 || write_full(t->req_fd, &cy, sizeof cy) != 0) {
         tab_refresh_alive(t);
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
     return tab_read_view_ex(t, out, 1);   /* a click is a user gesture */
+}
+
+tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out) {
+    tab_async_sync(t);
+    return do_click_at(t, node_id, client_x, client_y, out);
 }
 
 tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out) {
@@ -4938,8 +5069,7 @@ tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out) {
 
 /* Dispatches a submit event on the form enclosing node_id. Simple response:
  * [TAG_RESULT][ok:int32][prevented:int32]. No view re-derivation. */
-tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented) {
-    tab_async_sync(t);
+static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented) {
     if (t == NULL || prevented == NULL) return TAB_ERR_NULL_ARG;
     *prevented = 0;
     tab_refresh_alive(t);
@@ -4964,18 +5094,22 @@ tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented) {
     return TAB_OK;
 }
 
+tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented) {
+    tab_async_sync(t);
+    return do_submit(t, node_id, prevented);
+}
+
 /* Sends a generic DOM event to the worker. Wire format:
  * OP_EVENT(1) + node_id:int32 + event_type_len:size_t + event_type +
  * key_len:size_t + key + key_code:int32 + value_len:size_t + value.
  * Returns TAB_OK if the event was dispatched and the worker replied (which
  * includes a re-derived view for repainting). If *out is populated on TAB_OK,
  * it must be released with tab_page_free. */
-tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
+static tab_status do_dispatch_event(tab *t, dom_node_id node_id,
                               const char *event_type,
                               const char *key, int key_code,
                               const char *value,
                               tab_page *out) {
-    tab_async_sync(t);
     if (t == NULL || out == NULL || event_type == NULL) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     /* "hostkey" names no node: it goes to the document's focused element (spec/js_dom.md 7d). */
@@ -4991,7 +5125,7 @@ tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
     uint8_t op = OP_EVENT;
     int32_t nid = (int32_t)node_id;
     int32_t kc = key_code;
-    if (write_full(t->req_fd, &op, 1) != 0
+    if (write_op(t, op) != 0
      || write_full(t->req_fd, &nid, sizeof nid) != 0
      || write_full(t->req_fd, &tlen, sizeof tlen) != 0
      || (tlen > 0 && write_full(t->req_fd, event_type, tlen) != 0)
@@ -5008,16 +5142,24 @@ tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
     return tab_read_view_ex(t, out, is_activation_event(event_type));
 }
 
+tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
+                              const char *event_type,
+                              const char *key, int key_code,
+                              const char *value,
+                              tab_page *out) {
+    tab_async_sync(t);
+    return do_dispatch_event(t, node_id, event_type, key, key_code, value, out);
+}
+
 /* Sends a mouse DOM event to the worker. Wire format:
  * OP_MOUSE(1) + node_id:int32 + event_type_len:size_t + event_type +
  * client_x:int32 + client_y:int32 + button:int32.
  * Returns TAB_OK if the event was dispatched and the worker replied (which
  * includes a re-derived view for repainting). */
-tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
+static tab_status do_dispatch_mouse(tab *t, dom_node_id node_id,
                               const char *event_type,
                               int client_x, int client_y, int button,
                               tab_page *out) {
-    tab_async_sync(t);
     if (t == NULL || out == NULL || event_type == NULL) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     if (node_id == DOM_NODE_NONE) return TAB_ERR_NULL_ARG;
@@ -5031,7 +5173,7 @@ tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
     uint8_t op = OP_MOUSE;
     int32_t nid = (int32_t)node_id;
     int32_t cx = client_x, cy = client_y, btn = button;
-    if (write_full(t->req_fd, &op, 1) != 0
+    if (write_op(t, op) != 0
      || write_full(t->req_fd, &nid, sizeof nid) != 0
      || write_full(t->req_fd, &tlen, sizeof tlen) != 0
      || write_full(t->req_fd, event_type, tlen) != 0
@@ -5042,6 +5184,14 @@ tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
     return tab_read_view_ex(t, out, is_activation_event(event_type));
+}
+
+tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
+                              const char *event_type,
+                              int client_x, int client_y, int button,
+                              tab_page *out) {
+    tab_async_sync(t);
+    return do_dispatch_mouse(t, node_id, event_type, client_x, client_y, button, out);
 }
 
 /* Reads the TAG_RESULT + TAG_VIEW response into *out (titles + view + console).
@@ -5075,17 +5225,18 @@ static tab_status tab_await_result_inner(tab *t) {
 static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture) {
     if (t == NULL || out == NULL) return TAB_ERR_NULL_ARG;
     /* Until this reply is read whole, the caller is not known to hold the current view. */
-    int could_be_lazy = t->lazy_ok;
+    int could_be_lazy = t->lazy_asked;
     t->lazy_ok = 0;
+    t->lazy_asked = 0;
     tab_status aw = tab_await_result(t);
     if (aw != TAB_OK) return aw;
 
     int32_t ok = 0;
     if (read_full(t->resp_fd, &ok, sizeof ok) != 0) return io_failure(t);
     if (ok == VIEW_REPLY_FAIL) return TAB_ERR_RENDER;
-    /* "Unchanged" is only an answer to a lazy tick; from anything else it is a desync. */
+    /* "Unchanged" only answers an operation that followed OP_LAZY; from anything else it is a desync. */
     int unchanged = (ok == VIEW_REPLY_UNCHANGED);
-    if (ok != VIEW_REPLY_FULL && !(unchanged && could_be_lazy && t->lazy_ticks)) return io_failure(t);
+    if (ok != VIEW_REPLY_FULL && !(unchanged && could_be_lazy)) return io_failure(t);
 
     char *title = NULL, *text = NULL;
     size_t tl = 0, xl = 0;
@@ -5330,6 +5481,16 @@ void tab_close(tab *t) {
     free(t);
 }
 
+static void *dispose_main(void *arg) { tab_close((tab *)arg); return NULL; }
+
+void tab_dispose(tab *t) {
+    if (t == NULL) return;
+    if (t->pid > 0 && !t->reaped) kill(t->pid, SIGKILL);   /* a running job now sees the EOF */
+    pthread_t th;
+    if (pthread_create(&th, NULL, dispose_main, t) == 0) pthread_detach(th);
+    else tab_close(t);
+}
+
 void tab_page_free(tab_page *p) {
     if (p == NULL) return;
     free(p->title);
@@ -5462,12 +5623,38 @@ static void tab_async_join(tab *t) {
     }
 }
 
+static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
+                              tab_page *out);
+
+/* One queued event, on the job's thread. A submit carries no view: its verdict travels alone, and
+ * what its handlers did to the page comes with the next tick. */
+static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out) {
+    dom_node_id node = (dom_node_id)in->node;
+    switch (in->kind) {
+        case IQ_MOUSE:
+            return do_dispatch_mouse(t, node, in->type, in->x, in->y, in->button, out);
+        case IQ_EVENT:
+            return do_dispatch_event(t, node, in->type, in->key[0] != '\0' ? in->key : NULL,
+                                     in->key_code, in->value, out);
+        case IQ_CLICK:
+            return do_click_at(t, node, in->x, in->y, out);
+        case IQ_MESSAGE:
+            return do_ws_event(t, in->msg_id, in->msg_kind, in->msg_code, in->value, in->value_len, out);
+        case IQ_SUBMIT:
+        default:
+            return do_submit(t, node, &out->default_prevented);
+    }
+}
+
 static void *job_main(void *arg) {
     tab *t = (tab *)arg;
     tab_page pg;
     memset(&pg, 0, sizeof pg);
     tab_status st;
-    if (t->job_is_tick) st = tab_mutation_request(t, OP_TICK, (int32_t)(t->job_elapsed >= 0 ? t->job_elapsed : 0), &pg);
+    if (t->job_is_tick == TAB_JOB_INPUT) {
+        st = deliver_input(t, &t->job_in, &pg);
+        iq_item_free(&t->job_in);
+    } else if (t->job_is_tick) st = tab_mutation_request(t, OP_TICK, (int32_t)(t->job_elapsed >= 0 ? t->job_elapsed : 0), &pg);
     else st = tab_geometry_send(t, t->job_words, t->job_nwords);
     t->job_page = pg;
     t->job_st = st;
@@ -5521,6 +5708,21 @@ tab_status tab_tick_async(tab *t, int elapsed_ms) {
     return job_start(t);
 }
 
+tab_status tab_input_async(tab *t, iq_item *in) {
+    if (t == NULL || in == NULL) return TAB_ERR_NULL_ARG;
+    if (tab_async_busy(t)) return TAB_ERR_BUSY;
+    tab_refresh_alive(t);
+    if (!t->alive) return TAB_ERR_DEAD;
+    t->job_is_tick = TAB_JOB_INPUT;
+    t->job_in = *in;
+    t->job_in.href = NULL;              /* the window's own continuation stays with it */
+    in->value = NULL;
+    in->value_len = 0;
+    tab_status st = job_start(t);
+    if (st != TAB_OK) iq_item_free(&t->job_in);
+    return st;
+}
+
 tab_status tab_geometry_async(tab *t, const jg_table *g) {
     if (t == NULL || g == NULL) return TAB_ERR_NULL_ARG;
     if (!t->last_net_granted) return TAB_OK;   /* untrusted page: never sent */
@@ -5565,9 +5767,8 @@ tab_status tab_popstate(tab *t, int index, tab_page *out) {
     return tab_mutation_request(t, OP_POPSTATE, (int32_t)index, out);
 }
 
-tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
+static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
                         tab_page *out) {
-    tab_async_sync(t);
     if (t == NULL || out == NULL || (data == NULL && len != 0)) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     if (len > TAB_MAX_WS_MSG) return TAB_ERR_TOO_LARGE;
@@ -5575,7 +5776,7 @@ tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, si
     if (!t->alive) return TAB_ERR_DEAD;
     uint8_t op = OP_WS_EVENT;
     int32_t a[3] = { (int32_t)id, (int32_t)kind, (int32_t)code };
-    if (write_full(t->req_fd, &op, 1) != 0
+    if (write_op(t, op) != 0
      || write_full(t->req_fd, a, sizeof a) != 0
      || write_full(t->req_fd, &len, sizeof len) != 0
      || (len != 0 && write_full(t->req_fd, data, len) != 0)) {
@@ -5583,6 +5784,12 @@ tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, si
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
     return tab_read_view_ex(t, out, 0);   /* a socket event is no user gesture */
+}
+
+tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
+                        tab_page *out) {
+    tab_async_sync(t);
+    return do_ws_event(t, id, kind, code, data, len, out);
 }
 
 void tab_set_storage(tab *t, const char *blob, size_t len) {

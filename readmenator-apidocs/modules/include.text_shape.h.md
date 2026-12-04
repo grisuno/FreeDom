@@ -370,7 +370,7 @@ Drops every registered webfont (document teardown / navigation).
 
 Idempotent, NULL-safe by construction (no args). tsh_shutdown also clears the table.
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont_register.c.md#llvmfuzzertestoneinput), [`first`](gui.browser_ui.c.md#first), [`first`](src.freedom.c.md#first)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webfont_register.c.md#llvmfuzzertestoneinput), [`first`](src.freedom.c.md#first)
 
 ---
 

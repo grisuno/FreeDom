@@ -145,6 +145,10 @@ Depends on: `include/import_map.h`
 - `fres` (function) `fuzz/fuzz_import_map.c:17` `static int fres(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_import_map.c:24` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_input_queue.c
+Depends on: `include/input_queue.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_input_queue.c:12` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+
 ## fuzz/fuzz_js_dom.c
 Depends on: `include/dom.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_geom.h`, `include/js_native.h`, `include/js_sandbox.h`, `include/js_trusted.h`, `include/url.h`, `include/web_storage.h`
 - `fz_dom_parent` (function) `fuzz/fuzz_js_dom.c:34` `static dom_node_id fz_dom_parent(void *ctx, dom_node_id n)`

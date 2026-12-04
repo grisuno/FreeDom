@@ -150,6 +150,11 @@ js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_res
 int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap,
                       int *line, int *col);
 
+/* Starts one host task (an event, a message, a tick): JS the host enters without a deadline of
+ * its own -- a listener, a custom-element reaction, an observer callback -- is interrupted once
+ * it outlives the context's time budget (never under JS_DEFAULT_TIME_BUDGET). */
+void js_task_begin(js_context *ctx);
+
 /* Adjusts the wall-clock budget armed on each subsequent js_eval. Used to enforce
  * a single page-wide budget across a sequence of evaluations (e.g. a page's inline
  * scripts run one by one): the caller lowers the budget to the time remaining before

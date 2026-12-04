@@ -1,0 +1,21 @@
+<!doctype html><title>Busy page</title>
+<style>body{font:16px sans-serif;margin:20px}input{width:300px;font-size:16px}p{margin:12px 0}#hot{padding:6px;background:#eee}#hot.on{background:#8f8}</style>
+<h2>The window answers while the page is busy</h2>
+<p><input id="t" placeholder="type here"> <span id="n">0 events</span></p>
+<p><input id="up" placeholder="upper-cased by the page"></p>
+<p><a id="stay" href="flex.html">cancelled link</a> <span id="s"></span></p>
+<p><span id="hot">hover me</span></p>
+<form action="flex.html"><p><input name="q" id="q" placeholder="chat box: Enter clears it"></p></form>
+<p id="log">log:</p>
+<p id="tick">0</p>
+<p><a id="go" href="flex.html">real link</a></p>
+<script>
+var n=0,$=function(i){return document.getElementById(i)};
+$('t').addEventListener('input',function(e){ $('n').textContent=(++n)+' events, value='+e.target.value; });
+$('up').addEventListener('input',function(e){ e.target.value=e.target.value.toUpperCase(); });
+$('stay').addEventListener('click',function(e){ e.preventDefault(); $('s').textContent='stayed'; });
+$('hot').addEventListener('mouseover',function(){ this.className='on'; });
+$('hot').addEventListener('mouseout',function(){ this.className=''; });
+document.forms[0].addEventListener('submit',function(e){ e.preventDefault(); $('log').textContent+=' ['+$('q').value+']'; $('q').value=''; });
+var k=0; setInterval(function(){ var e=Date.now()+700; while(Date.now()<e){} $('tick').textContent=++k; },900);
+</script>

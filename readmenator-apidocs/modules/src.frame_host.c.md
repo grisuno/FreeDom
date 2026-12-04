@@ -40,6 +40,10 @@ flowchart LR
     n_src_frame_host_c__fh_frame_view(["fh_frame_view"])
     n_src_frame_host_c__fh_frame_uid(["fh_frame_uid"])
     n_src_tab_c__tab_click_at["tab.tab_click_at"]
+    n_src_frame_host_c__fh_window_mouse(["fh_window_mouse"])
+    n_src_tab_c__tab_dispatch_mouse["tab.tab_dispatch_mouse"]
+    n_src_frame_host_c__fh_window_key(["fh_window_key"])
+    n_src_tab_c__tab_dispatch_event["tab.tab_dispatch_event"]
     n_src_frame_host_c__fh_window_event(["fh_window_event"])
     n_src_tab_c__tab_ws_event["tab.tab_ws_event"]
     n_src_frame_host_c__fh_window_click --> n_src_frame_host_c__fh_window_click_at
@@ -50,6 +54,8 @@ flowchart LR
     n_src_frame_host_c__fh_frame_view -.-> n_gui_browser_ui_c__strcmp
     n_src_frame_host_c__fh_frame_uid -.-> n_gui_browser_ui_c__strcmp
     n_src_frame_host_c__fh_window_click_at -.-> n_src_tab_c__tab_click_at
+    n_src_frame_host_c__fh_window_mouse -.-> n_src_tab_c__tab_dispatch_mouse
+    n_src_frame_host_c__fh_window_key -.-> n_src_tab_c__tab_dispatch_event
     n_src_frame_host_c__fh_window_event -.-> n_src_tab_c__tab_ws_event
 ```
 
@@ -582,6 +588,8 @@ Pointer events on node inside frame uid at frame-local (client_x, client_y): `ty
 
 > **Inherited:** Documentation from [`fh_window_mouse`](#fh_window_mouse) (include/frame_host.h:94).
 
+*Calls:* [`tab_dispatch_mouse`](src.tab.c.md#tab_dispatch_mouse)
+
 ---
 
 <a id="fh_window_key"></a>
@@ -611,6 +619,8 @@ One key typed while frame uid holds the keyboard: to its document.activeElement 
 **Returns:** `int`
 
 > **Inherited:** Documentation from [`fh_window_key`](#fh_window_key) (include/frame_host.h:100).
+
+*Calls:* [`tab_dispatch_event`](src.tab.c.md#tab_dispatch_event)
 
 ---
 

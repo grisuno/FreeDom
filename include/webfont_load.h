@@ -53,4 +53,10 @@ int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
 #define WF_LOAD_MAX_KEYS      256
 #define WF_LOAD_MAX_FETCHES   32
 
+/* The same pass, only calling fetch for each face wf_load_document would register (nothing is
+ * registered): the download half, safe on any thread (spec/page_load.md). */
+int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                         const wf_sheet *extern_sheets, size_t nextern,
+                         const char *html, size_t html_len);
+
 #endif /* FREEDOM_WEBFONT_LOAD_H */

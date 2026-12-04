@@ -42,6 +42,8 @@ struct js_context {
     js_limits       limits;    /* resolved limits in effect for this context */
     struct timespec deadline;  /* armed per-eval when has_deadline != 0 */
     int             has_deadline;
+    struct timespec guard;     /* bound of JS entered without a deadline (js_task_begin) */
+    int             has_guard;
     int             interrupted; /* set by the interrupt handler on timeout */
     /* ES module host (spec/js_sandbox.md 7b): the caller's resolver and loader, and
      * the per-context caps every load is counted against. */
@@ -413,9 +415,9 @@ static int js_interrupt_cb(JSRuntime *rt, void *opaque) {
             profile_sample(c, dt > 1000 ? 1000u : (unsigned)dt);
         }
     }
-    if (!c->has_deadline) return 0;
+    if (!c->has_deadline && !c->has_guard) return 0;
     clock_gettime(CLOCK_MONOTONIC, &now);
-    if (timespec_reached(&now, &c->deadline)) {
+    if (timespec_reached(&now, c->has_deadline ? &c->deadline : &c->guard)) {
         c->interrupted = 1;
         return 1;
     }
@@ -649,19 +651,40 @@ void js_context_free(js_context *ctx) {
 
 /* --- public: evaluation --- */
 
-static void arm_deadline(js_context *ctx, uint64_t budget_ms) {
-    struct timespec now;
-    clock_gettime(CLOCK_MONOTONIC, &now);
-    long add_ns = (long)(budget_ms % 1000u) * 1000000L;
-    now.tv_sec += (time_t)(budget_ms / 1000u);
-    now.tv_nsec += add_ns;
-    if (now.tv_nsec >= 1000000000L) {
-        now.tv_sec += 1;
-        now.tv_nsec -= 1000000000L;
+static struct timespec deadline_in(uint64_t ms) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    t.tv_sec += (time_t)(ms / 1000u);
+    t.tv_nsec += (long)(ms % 1000u) * 1000000L;
+    if (t.tv_nsec >= 1000000000L) {
+        t.tv_sec += 1;
+        t.tv_nsec -= 1000000000L;
     }
-    ctx->deadline = now;
+    return t;
+}
+
+static void arm_deadline(js_context *ctx, uint64_t budget_ms) {
+    ctx->deadline = deadline_in(budget_ms);
     ctx->interrupted = 0;
     ctx->has_deadline = 1;
+}
+
+void js_task_begin(js_context *ctx) {
+    if (ctx == NULL) return;
+    uint64_t ms = ctx->limits.time_budget_ms;
+    ctx->guard = deadline_in(ms > JS_DEFAULT_TIME_BUDGET ? ms : JS_DEFAULT_TIME_BUDGET);
+    ctx->has_guard = 1;
+    ctx->interrupted = 0;
+}
+
+/* Ends a deadlined run. What the same operation still runs without one starts a fresh guard. */
+static void disarm_deadline(js_context *ctx) {
+    ctx->has_deadline = 0;
+    if (ctx->has_guard) {
+        int hit = ctx->interrupted;
+        js_task_begin(ctx);
+        ctx->interrupted = hit;        /* the caller reads it to name the timeout */
+    }
 }
 
 void js_set_time_budget(js_context *ctx, uint64_t budget_ms) {
@@ -697,7 +720,7 @@ js_status js_eval_named(js_context *ctx, const char *src, size_t len,
                                JS_EVAL_FLAG_COMPILE_ONLY | JS_EVAL_TYPE_GLOBAL);
     if (JS_IsException(compiled)) {
         int was_interrupted = ctx->interrupted;
-        ctx->has_deadline = 0; /* disarm before formatting the message */
+        disarm_deadline(ctx); /* disarm before formatting the message */
         size_t mlen = 0;
         char *msg = capture_exception(ctx->ctx, &mlen, &res->file, &res->line, &res->col);
         res->value = msg;
@@ -715,7 +738,7 @@ js_status js_eval_named(js_context *ctx, const char *src, size_t len,
     /* Phase 2: run the compiled program (consumes `compiled`). */
     JSValue result = JS_EvalFunction(ctx->ctx, compiled);
     int was_interrupted = ctx->interrupted;
-    ctx->has_deadline = 0; /* disarm before any further JS (toString etc.) */
+    disarm_deadline(ctx); /* disarm before any further JS (toString etc.) */
 
     if (JS_IsException(result)) {
         size_t mlen = 0;
@@ -771,7 +794,7 @@ int js_pump_jobs(js_context *ctx, int max_jobs) {
         if (ctx->interrupted) break;          /* time budget hit */
     }
     if (!ctx->interrupted && !JS_IsJobPending(ctx->rt)) rej_report(ctx);
-    ctx->has_deadline = 0;
+    disarm_deadline(ctx);
     return ran;
 }
 
@@ -951,7 +974,7 @@ static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int u
                           js_status kind) {
     if (use_reason) JS_Throw(ctx->ctx, reason);
     int was_interrupted = ctx->interrupted;
-    ctx->has_deadline = 0;
+    disarm_deadline(ctx);
     size_t mlen = 0;
     char *msg = capture_exception(ctx->ctx, &mlen, &res->file, &res->line, &res->col);
     res->value = msg;
@@ -1013,7 +1036,7 @@ js_status js_eval_module(js_context *ctx, const char *src, size_t len, const cha
     }
     int timed_out = ctx->interrupted && ps == JS_PROMISE_PENDING;
     JS_FreeValue(ctx->ctx, result);
-    ctx->has_deadline = 0;
+    disarm_deadline(ctx);
     res->status = timed_out ? JS_ERR_TIMEOUT : JS_OK;
     return res->status;
 }

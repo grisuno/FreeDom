@@ -61,6 +61,7 @@ typedef struct wf_cursor {
     int         registered;
     size_t      total_bytes;
     int         fetches;
+    int dry;                      /* download only: nothing is registered */
 } wf_cursor;
 
 static int key_find(wf_key *keys, size_t nkeys, unsigned h, int b, int i) {
@@ -158,7 +159,7 @@ static void process_refs(wf_cursor *cur, const wf_ref *refs, size_t nrefs,
             if (!is_data) free(fbytes);
             continue;
         }
-        if (tsh_webfont_register(ref->family, fbytes, fn, bb, it) == 0) {
+        if (cur->dry || tsh_webfont_register(ref->family, fbytes, fn, bb, it) == 0) {
             cur->keys[ki].done = 1;
             cur->registered++;
             cur->total_bytes += fn;
@@ -226,9 +227,9 @@ static void scan_inline(const char *html, size_t len, const char *page_url,
     }
 }
 
-int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                     const wf_sheet *extern_sheets, size_t nextern,
-                     const char *html, size_t html_len) {
+static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                         const wf_sheet *extern_sheets, size_t nextern,
+                         const char *html, size_t html_len, int dry) {
     /* Untrusted pages pass no fetcher: no-op. A NULL page (local file) still
      * runs in data:-only mode: data: faces decode locally while relative URLs
      * have no base and absolute https still goes through the fetch gate. */
@@ -240,6 +241,7 @@ int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
     cur.registered = 0;
     cur.total_bytes = 0;
     cur.fetches = 0;
+    cur.dry = dry;
     /* Worker sheet order is extern-then-inline (collect_page_css): scan the
      * same way so first-wins agrees on duplicate families. */
     if (extern_sheets != NULL) {
@@ -258,4 +260,16 @@ int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
     }
     scan_inline(html, html_len, page_url, &cur);
     return cur.registered;
+}
+
+int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                     const wf_sheet *extern_sheets, size_t nextern,
+                     const char *html, size_t html_len) {
+    return document_pass(fetch, fctx, page_url, extern_sheets, nextern, html, html_len, 0);
+}
+
+int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
+                         const wf_sheet *extern_sheets, size_t nextern,
+                         const char *html, size_t html_len) {
+    return document_pass(fetch, fctx, page_url, extern_sheets, nextern, html, html_len, 1);
 }
