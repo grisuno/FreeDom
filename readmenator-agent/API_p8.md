@@ -374,30 +374,32 @@ Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `includ
 
 ## src/css_chain.c
 Depends on: `include/css_chain.h`, `include/css_select.h`
-- `cls_space` (function) `src/css_chain.c:42` `static int cls_space(char c)`
-- `release_nodes` (function) `src/css_chain.c:90` `static void release_nodes(cch_node *nodes, int n)` -- memcpy(buf, v, n); buf[n] = '\0'; size_t nc = 0; for (size_t i = 0; i < n && nc < cap_tok; ) { while (i < n &&...
-- `fill_css_node` (function) `src/css_chain.c:99` `static void fill_css_node(lxb_dom_element_t *e, cch_node *node)` -- Fills *node with element e's tag/id/class tokens (no style=, no parent link yet). * Over-long tokens are simply...
-- `sibling_position` (function) `src/css_chain.c:185` `static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Computes the 1-based index of n among its ELEMENT siblings and the total element-sibling count (both walks bounded...
-- `sibling_type_position` (function) `src/css_chain.c:203` `static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Like sibling_position but only counts siblings with the SAME local name as n. * R2: for :nth-of-type() /...
-- `count_children` (function) `src/css_chain.c:231` `static int count_children(lxb_dom_node_t *n)` -- Counts ALL child nodes (elements, text, comments) of the DOM element n. * R2: for :empty matching.
-- `inputs` (function) `src/css_chain.c:245` `* identical inputs (single source of truth). */
+- `cls_space` (function) `src/css_chain.c:44` `static int cls_space(char c)`
+- `release_node` (function) `src/css_chain.c:91` `static void release_node(cch_node *node)`
+- `release_nodes` (function) `src/css_chain.c:99` `static void release_nodes(cch_node *nodes, int n)` -- while (i < n && !cls_space(buf[i])) ++i; } node->el.classes = ptr; node->el.nclasses = nc; } static void...
+- `capture_attrs` (function) `src/css_chain.c:106` `static void capture_attrs(cch_node *node, lxb_dom_element_t *e)` -- Captures every attribute (name lowercased) for [attr] selectors. id/class/style are attributes too, so [id=...]...
+- `fill_css_node` (function) `src/css_chain.c:161` `static void fill_css_node(lxb_dom_element_t *e, cch_node *node)` -- Fills *node with element e's tag/id/class tokens (no style=, no parent link yet). * Over-long tokens are simply...
+- `sibling_position` (function) `src/css_chain.c:221` `static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Computes the 1-based index of n among its ELEMENT siblings and the total element-sibling count (both walks bounded...
+- `sibling_type_position` (function) `src/css_chain.c:239` `static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Like sibling_position but only counts siblings with the SAME local name as n. * R2: for :nth-of-type() /...
+- `count_children` (function) `src/css_chain.c:267` `static int count_children(lxb_dom_node_t *n)` -- Counts ALL child nodes (elements, text, comments) of the DOM element n. * R2: for :empty matching.
+- `inputs` (function) `src/css_chain.c:281` `* identical inputs (single source of truth). */
 static const css_element *build_chain(lxb_dom_ele...`
-- `cch_element_style_vars` (function) `src/css_chain.c:314` `css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
+- `cch_element_style_vars` (function) `src/css_chain.c:350` `css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
                  ...`
-- `cch_path_new` (function) `src/css_chain.c:357` `cch_path *cch_path_new(void)`
-- `path_truncate` (function) `src/css_chain.c:361` `static void path_truncate(cch_path *pa, int keep)`
-- `cch_path_free` (function) `src/css_chain.c:369` `void cch_path_free(cch_path *pa)`
-- `cch_element_style_path` (function) `src/css_chain.c:376` `css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
+- `cch_path_new` (function) `src/css_chain.c:393` `cch_path *cch_path_new(void)`
+- `path_truncate` (function) `src/css_chain.c:397` `static void path_truncate(cch_path *pa, int keep)`
+- `cch_path_free` (function) `src/css_chain.c:404` `void cch_path_free(cch_path *pa)`
+- `cch_element_style_path` (function) `src/css_chain.c:411` `css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
    ...`
-- `cch_pseudo_style` (function) `src/css_chain.c:446` `css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
+- `cch_pseudo_style` (function) `src/css_chain.c:481` `css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
             ...`
-- `cch_element_style` (function) `src/css_chain.c:465` `css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)`
-- `matches_in` (function) `src/css_chain.c:470` `static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope)` -- chain[0].el.font_size = font_size; chain[0].el.vars = inherited; } css_style out = css_resolve_pseudo(sheet...
-- `cch_element_matches` (function) `src/css_chain.c:489` `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)`
-- `cch_element_matches_any` (function) `src/css_chain.c:493` `int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)`
-- `cch_element_matches_any_in` (function) `src/css_chain.c:497` `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
+- `cch_element_style` (function) `src/css_chain.c:500` `css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)`
+- `matches_in` (function) `src/css_chain.c:505` `static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope)` -- chain[0].el.font_size = font_size; chain[0].el.vars = inherited; } css_style out = css_resolve_pseudo(sheet...
+- `cch_element_matches` (function) `src/css_chain.c:524` `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)`
+- `cch_element_matches_any` (function) `src/css_chain.c:528` `int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)`
+- `cch_element_matches_any_in` (function) `src/css_chain.c:532` `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
             ...`
-- `cch_set_target` (function) `src/css_chain.c:511` `int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)`
+- `cch_set_target` (function) `src/css_chain.c:546` `int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)`
 
 ## src/css_color.c
 Depends on: `include/css_color.h`

@@ -1,6 +1,28 @@
 # API (page 12 of 16)
 Previous: [API_p11.md](API_p11.md)
 
+## src/js_trusted.c
+Depends on: `include/js_trusted.h`, `include/web_storage.h`, `src/js_native_internal.h`
+- `jt_enable_open` (function) `src/js_trusted.c:44` `jd_status jt_enable_open(js_context *ctx)`
+- `jt_enable_observers` (function) `src/js_trusted.c:124` `jd_status jt_enable_observers(js_context *ctx)`
+- `jt_viewport_hint` (function) `src/js_trusted.c:137` `jd_status jt_viewport_hint(js_context *ctx, int width)`
+- `jt_geometry_changed` (function) `src/js_trusted.c:151` `jd_status jt_geometry_changed(js_context *ctx)`
+- `jt_enable_windows` (function) `src/js_trusted.c:219` `jd_status jt_enable_windows(js_context *ctx, int has_opener)`
+- `jt_take_opens` (function) `src/js_trusted.c:243` `char *jt_take_opens(js_context *ctx)`
+- `jt_enable_ws` (function) `src/js_trusted.c:320` `jd_status jt_enable_ws(js_context *ctx)`
+- `jt_ws_ops_free` (function) `src/js_trusted.c:331` `void jt_ws_ops_free(jt_ws_op *ops, size_t n)`
+- `hex_nibble` (function) `src/js_trusted.c:336` `static int hex_nibble(char c)`
+- `ws_payload` (function) `src/js_trusted.c:343` `static char *ws_payload(int kind, const char *s, size_t n, size_t *out_len)` -- } void jt_ws_ops_free(jt_ws_op *ops, size_t n) { if (ops == NULL) return; for (size_t i = 0; i < n; ++i) {...
+- `jt_take_ws` (function) `src/js_trusted.c:367` `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)`
+- `jt_ws_event` (function) `src/js_trusted.c:418` `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)`
+- `jt_enable_frames` (function) `src/js_trusted.c:589` `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
+- `jt_seed_pair` (function) `src/js_trusted.c:635` `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
+- `jt_enable_storage` (function) `src/js_trusted.c:645` `jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)`
+- `jt_take_storage` (function) `src/js_trusted.c:665` `int jt_take_storage(js_context *ctx, char **out, size_t *len)`
+- `explicitly` (function) `src/js_trusted.c:713` `* explicitly (no window, no document). Delivery is always a timer task. */
+static const char JT_W...`
+- `jt_enable_worker` (function) `src/js_trusted.c:795` `jd_status jt_enable_worker(js_context *ctx)`
+
 ## src/js_wasm.c
 Depends on: `include/freedom_config.h`, `include/js_wasm.h`, `include/wamr_glue.h`, `src/js_native_internal.h`
 - `jw_throw` (function) `src/js_wasm.c:64` `static JSValue jw_throw(JSContext *ctx, const char *name, const char *msg)`

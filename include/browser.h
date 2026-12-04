@@ -18,7 +18,7 @@
  * See spec/browser.md for the contract.
  */
 
-#define BROWSER_URL_MAX 1024
+#define BROWSER_URL_MAX 8192   /* == URL_MAX_LEN: an OAuth redirect easily passes 1 KiB */
 
 /* Transient status line (toast): capacity and how long it stays visible. */
 #define BROWSER_STATUS_MAX 256

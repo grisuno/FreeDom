@@ -670,7 +670,7 @@ void *js_context_raw(js_context *ctx)
 
 **Returns:** `void *`
 
-*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jd_fire_click_at`](src.js_events.c.md#jd_fire_click_at), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jd_fire_submit`](src.js_events.c.md#jd_fire_submit), [`jd_install_events`](src.js_events.c.md#jd_install_events), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jd_net_deliver`](src.js_fetch.c.md#jd_net_deliver) and 22 more
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jd_fire_click_at`](src.js_events.c.md#jd_fire_click_at), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jd_fire_submit`](src.js_events.c.md#jd_fire_submit), [`jd_fire_submit_from`](src.js_events.c.md#jd_fire_submit_from), [`jd_install_events`](src.js_events.c.md#jd_install_events), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex) and 24 more
 
 ---
 

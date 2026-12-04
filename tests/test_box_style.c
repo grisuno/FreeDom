@@ -709,6 +709,20 @@ static void test_line_height_px(void **state) {
     assert_true(fabs(bx_line_height_px(99999, 10.0) - CSS_LINE_MAX / 10.0) < 1e-9);
 }
 
+/* CSS 2.1 9.4.3. The reCAPTCHA tile is an <img style="left:-200%"> of a 126px wrapper. */
+static void test_rel_shift(void **state) {
+    (void)state;
+    const int U = CSS_LEN_UNSET;
+    assert_true(bx_rel_shift(5, 0, 9, 0, 100.0) == 5.0);
+    assert_true(bx_rel_shift(U, 0, 9, 0, 100.0) == -9.0);
+    assert_true(bx_rel_shift(CSS_LEN_AUTO, 0, U, 0, 100.0) == 0.0);
+    assert_true(bx_rel_shift(U, -2000, U, 0, 126.0) == -252.0);
+    assert_true(bx_rel_shift(0, -1000, U, 0, 126.0) == -126.0);
+    assert_true(bx_rel_shift(U, 0, U, 500, 126.0) == -63.0);
+    assert_true(bx_rel_shift(U, 500, 7, 0, 0.0) == -7.0);    /* % of an indefinite size = auto */
+    assert_true(bx_rel_shift(0, 0, 7, 0, 0.0) == 0.0);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_flex_min_clamp),
@@ -760,6 +774,7 @@ int main(void) {
         cmocka_unit_test(test_pct_block_size),
         cmocka_unit_test(test_definite_content_h),
         cmocka_unit_test(test_line_height_px),
+        cmocka_unit_test(test_rel_shift),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

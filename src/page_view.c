@@ -6184,6 +6184,34 @@ pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
                          viewport_w, sheets, cq, NULL, out);
 }
 
+/* display:none keeps a control out of the page, not out of its form (HTML 4.10.21.4): a CSRF token in a
+ * hidden <div>, a captcha's answer. Each one is a hidden field at the END of the view, where it takes no
+ * part in any line, item or container. A <select> is left to the DOM submission (spec/form.md 6). */
+static int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
+                                  pv_style_cache *cache, const form_table *forms, pv_node_map *node_map,
+                                  int js_enabled) {
+    for (lxb_dom_node_t *n = (lxb_dom_node_t *)base; n != NULL; n = node_next(n, (lxb_dom_node_t *)base)) {
+        if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        lxb_tag_id_t t = node_tag(n);
+        if ((t != LXB_TAG_INPUT && t != LXB_TAG_TEXTAREA) || in_skipped_subtree(n, base, js_enabled)) continue;
+        int fidx = form_for(forms, n, base);
+        if (fidx < 0 || !in_hidden_subtree(n, base, sheet, cache, js_enabled)) continue;
+        pv_input_type itype;
+        char *label = NULL, *name = NULL, *value = NULL, *opts = NULL;
+        int checked = -1, rc = 0;
+        if (describe_control(lxb_dom_interface_element(n), t, n, &itype, &label, &name, &value, &checked, &opts) != 0)
+            rc = -1;
+        else if (name != NULL && name[0] != '\0' && checked != 0 && itype != PV_IN_SUBMIT && itype != PV_IN_BUTTON) {
+            rc = (pv_append_input(v, 0, 0, PV_IN_HIDDEN, "", name, (checked == 1 && value == NULL) ? "on" : value,
+                                  forms->recs[fidx].action, fidx, forms->recs[fidx].method) == PV_OK) ? 0 : -1;
+            if (rc == 0) pv_set_node_id(v, pv_node_map_id(node_map, n));
+        }
+        free(label); free(name); free(value); free(opts);
+        if (rc != 0) return -1;
+    }
+    return 0;
+}
+
 pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                         int prefers_dark, const char *extern_css, size_t extern_len,
                         int viewport_w, shc_cache *sheets, pv_cq_src *cq,
@@ -6568,7 +6596,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 }
                 if (is_btn && (itype != PV_IN_SUBMIT_BOX || fidx < 0)) {
                     free(label); free(name); free(value); free(ictl_opts);
-                    continue;
+                    goto control_done;
                 }
                 if (is_btn) bdeco = -1;
                 pv_status st = pv_append_input(v, heading, brk, itype, label,
@@ -6643,7 +6671,11 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                         ua_field_background(&box_reg.def[bdeco], v->runs[v->count - 1].ctl_bare);
                 }
                 pv_set_node_id(v, pv_node_map_id(&node_map, n));
-                continue;
+            control_done:
+                /* A <button> is an ordinary box whose content is walked: an empty one (an icon
+                 * button: a size, a background image, a ::before glyph) still has to reach the
+                 * empty-box path below, like any other element. */
+                if (!is_btn) continue;
             }
 
             /* <progress> and <meter> — native bar widgets */
@@ -7345,8 +7377,12 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     int eleaf_oof = subtree_is_oof(n, sheet, &cache);
                     int ebrk = (pending_break || (eblock != prev_block))
                         && !eleaf_oof;
-                    pending_break = 0;
-                    prev_block = eblock;
+                    /* Out of flow: the line it sits in, and the break that line owes, are untouched
+                     * (Slashdot's absolute search button pushed the Login links a row down). */
+                    if (!eleaf_oof) {
+                        pending_break = 0;
+                        prev_block = eblock;
+                    }
                     const char *leaf_text = "";
                     if (ecs->content_str[0] != '\0' && !before_hidden) leaf_text = ecs->content_str;
                     double efpx = pv_cached_font_px(&cache, n);
@@ -7371,7 +7407,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     pv_status st = pv_append(v, PV_TEXT, 0, ebrk, main_text, NULL);
                     if (st != PV_OK) { rc = st; goto cleanup; }
                     pv_set_oof(v, eleaf_oof);
-                    last_was_gap = 0;
+                    if (!eleaf_oof) last_was_gap = 0;   /* out of flow: the space before it is still the last thing */
                     pv_set_emphasis(v, ebold, eitalic);
                     pv_set_indent(v, edepth);
                     pv_set_color(v, efg);
@@ -7993,6 +8029,11 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
         pv_status st = after_pending_emit(v, &reg, &items, &after_p,
                                           pv_node_map_id(&node_map, after_p.el), acs, NULL);
         if (st != PV_OK) { rc = st; goto cleanup; }
+    }
+
+    if (forms.count > 0 && append_hidden_controls(v, base, sheet, &cache, &forms, &node_map, js_enabled) != 0) {
+        rc = PV_ERR_OOM;
+        goto cleanup;
     }
 
     *out = v;

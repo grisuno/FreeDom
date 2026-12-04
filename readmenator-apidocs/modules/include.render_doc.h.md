@@ -37,12 +37,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_include_render_doc_h__form(["form"])
-    n_gui_browser_ui_c__overflow["browser_ui.overflow"]
     n_include_page_view_h__pv_box_def_CSS_LEN_UNSET["page_view.pv_box_def.CSS_LEN_UNSET"]
     n_include_page_view_h__pv_run_bx_display["page_view.pv_run.bx_display"]
     n_src_css_c__cap["css.cap"]
     n_src_tab_c__depth["tab.depth"]
-    n_include_render_doc_h__form -.-> n_gui_browser_ui_c__overflow
     n_include_render_doc_h__form -.-> n_include_page_view_h__pv_box_def_CSS_LEN_UNSET
     n_include_render_doc_h__form -.-> n_include_page_view_h__pv_run_bx_display
     n_include_render_doc_h__form -.-> n_src_css_c__cap
@@ -238,7 +236,7 @@ The input_* fields are meaningful only for RD_INPUT: input_type is a pv_input_ty
 
 **Returns:** `*`
 
-*Calls:* [`overflow`](gui.browser_ui.c.md#overflow), [`pv_box_def.CSS_LEN_UNSET`](include.page_view.h.md#pv_box_def-css_len_unset), [`pv_run.bx_display`](include.page_view.h.md#pv_run-bx_display), [`cap`](src.css.c.md#cap), [`depth`](src.tab.c.md#depth)
+*Calls:* [`pv_box_def.CSS_LEN_UNSET`](include.page_view.h.md#pv_box_def-css_len_unset), [`pv_run.bx_display`](include.page_view.h.md#pv_run-bx_display), [`cap`](src.css.c.md#cap), [`depth`](src.tab.c.md#depth)
 
 ---
 

@@ -1,13 +1,13 @@
 # `include/js_dom.h`
 
-> Source: [include/js_dom.h:1](../../include/js_dom.h#L1) | language `h` | coverage 33.3% | [API index](../index.md)
+> Source: [include/js_dom.h:1](../../include/js_dom.h#L1) | language `h` | coverage 36.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jd_iframe_track`](#jd_iframe_track), [`jd_opaque`](#jd_opaque)
 - **Enums:** [`jd_status`](#jd_status)
 - **Type Aliases:** [`jd_click_state`](#jd_click_state)
-- **Functions:** [`opaque`](#opaque), [`global`](#global), [`jd_install_repl_api`](#jd_install_repl_api), [`place`](#place), [`getComputedStyle`](#getcomputedstyle), [`jd_click_state_free`](#jd_click_state_free), [`run`](#run), [`is`](#is), [`preventDefault`](#preventdefault), [`host`](#host), [`jd_get_cookies`](#jd_get_cookies), [`out_status`](#out_status), [`jd_process_iframes`](#jd_process_iframes), [`URLs`](#urls), [`jd_video_from_scripts`](#jd_video_from_scripts), [`jd_flush_custom_elements`](#jd_flush_custom_elements)
+- **Functions:** [`opaque`](#opaque), [`global`](#global), [`jd_install_repl_api`](#jd_install_repl_api), [`place`](#place), [`getComputedStyle`](#getcomputedstyle), [`jd_click_state_free`](#jd_click_state_free), [`run`](#run), [`is`](#is), [`preventDefault`](#preventdefault), [`jd_fire_submit_from`](#jd_fire_submit_from), [`host`](#host), [`jd_get_cookies`](#jd_get_cookies), [`out_status`](#out_status), [`jd_process_iframes`](#jd_process_iframes), [`URLs`](#urls), [`jd_video_from_scripts`](#jd_video_from_scripts), [`jd_flush_custom_elements`](#jd_flush_custom_elements)
 - **Macros:** [`JD_IFRAME_TRACK_MAX`](#jd_iframe_track_max), [`JD_REPL_CSS_MAX`](#jd_repl_css_max)
 
 ## Type Diagram
@@ -275,11 +275,37 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ---
 
+<a id="jd_fire_submit_from"></a>
+
+### `jd_fire_submit_from`
+
+`function` | [include/js_dom.h:151](../../include/js_dom.h#L151)
+
+```c
+int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);
+```
+
+A submission the user started on control [`from`](include.smooth_scroll.h.md#from) (Enter in a field, a press on a submit input): the form's button gets its click, then submit fires with its submitter.
+
+On a trusted page an uncancelled one is sent by the page itself (spec/form.md) and this returns 0; 1 = the host submits natively.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `form_node_id` | `dom_node_id` |  |  |
+| `from` | `dom_node_id` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="host"></a>
 
 ### `host`
 
-`function` | [include/js_dom.h:173](../../include/js_dom.h#L173)
+`function` | [include/js_dom.h:178](../../include/js_dom.h#L178)
 
 ```c
 * for a trusted host (allow.conf AND js.conf);
@@ -301,7 +327,7 @@ Lives in the caller's stack (or struct) and must outlive ctx. The caller zero-in
 
 ### `jd_get_cookies`
 
-`function` | [include/js_dom.h:184](../../include/js_dom.h#L184)
+`function` | [include/js_dom.h:189](../../include/js_dom.h#L189)
 
 ```c
 int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz);
@@ -327,7 +353,7 @@ Returns 0 when the jar is disabled/empty or on any error. Never throws into the 
 
 ### `out_status`
 
-`function` | [include/js_dom.h:192](../../include/js_dom.h#L192)
+`function` | [include/js_dom.h:197](../../include/js_dom.h#L197)
 
 ```c
 * On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response bytes, malloc'd -- the bridge frees with free()), and * *out_ctype (Content-Type, malloc'
@@ -348,7 +374,7 @@ Returns 0 when the jar is disabled/empty or on any error. Never throws into the 
 
 ### `jd_process_iframes`
 
-`function` | [include/js_dom.h:234](../../include/js_dom.h#L234)
+`function` | [include/js_dom.h:239](../../include/js_dom.h#L239)
 
 ```c
 * BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */ jd_status jd_inject_video_shim(js_context *ctx);
@@ -362,7 +388,7 @@ Returns 0 when the jar is disabled/empty or on any error. Never throws into the 
 
 ### `URLs`
 
-`function` | [include/js_dom.h:241](../../include/js_dom.h#L241)
+`function` | [include/js_dom.h:246](../../include/js_dom.h#L246)
 
 ```c
 * video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT re-process iframes already processed (tracks them by node_id in * jd_opaque.iframe_track
@@ -382,7 +408,7 @@ Returns 0 when the jar is disabled/empty or on any error. Never throws into the 
 
 ### `jd_video_from_scripts`
 
-`function` | [include/js_dom.h:255](../../include/js_dom.h#L255)
+`function` | [include/js_dom.h:260](../../include/js_dom.h#L260)
 
 ```c
 size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t nscripts, const char *page_url);
@@ -410,7 +436,7 @@ Runs before the pre-script preserve_view snapshot so video elements survive jQue
 
 ### `jd_flush_custom_elements`
 
-`function` | [include/js_dom.h:266](../../include/js_dom.h#L266)
+`function` | [include/js_dom.h:271](../../include/js_dom.h#L271)
 
 ```c
 void jd_flush_custom_elements(js_context *ctx);

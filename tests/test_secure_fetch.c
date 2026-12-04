@@ -467,6 +467,27 @@ static void test_location_rejects_overflow(void **state) {
                                               small, sizeof small), SF_ERR_INVALID_URL);
 }
 
+/* --- sf_document_url: a redirected document belongs to where it came from --- */
+
+static void test_document_url_after_redirect(void **state) {
+    (void)state;
+    char o[SF_MAX_URL];
+    assert_int_equal(sf_document_url("https://a.com/x", "https://a.com/x", o, sizeof o), 0);
+    assert_string_equal(o, "https://a.com/x");
+    assert_int_equal(sf_document_url("https://a.com/x#frag", "https://a.com/x", o, sizeof o), 0);
+    assert_string_equal(o, "https://a.com/x#frag");
+    assert_int_equal(sf_document_url("https://trusted.com/out?u=1", "https://evil.com/", o, sizeof o), 1);
+    assert_string_equal(o, "https://evil.com/");
+    /* the requested fragment survives a redirect that has none (Fetch 4.4 step "location URL") */
+    assert_int_equal(sf_document_url("https://a.com/x#f", "https://b.com/y", o, sizeof o), 1);
+    assert_string_equal(o, "https://b.com/y#f");
+    assert_int_equal(sf_document_url("https://a.com/x#f", "https://b.com/y#g", o, sizeof o), 1);
+    assert_string_equal(o, "https://b.com/y#g");
+    /* unknown or too long: never the wrong origin */
+    assert_int_equal(sf_document_url("https://a.com/x", NULL, o, sizeof o), -1);
+    assert_int_equal(sf_document_url("https://a.com/x", "https://b.com/yyyyyy", o, 10), -1);
+}
+
 /* --- sf_resolve_redirect --- */
 
 static void test_resolve_absolute_https(void **state) {
@@ -785,6 +806,7 @@ int main(void) {
         cmocka_unit_test(test_location_is_case_insensitive_and_trims),
         cmocka_unit_test(test_location_rejects_non_location_and_empty),
         cmocka_unit_test(test_location_rejects_overflow),
+        cmocka_unit_test(test_document_url_after_redirect),
         cmocka_unit_test(test_resolve_absolute_https),
         cmocka_unit_test(test_resolve_refuses_http_downgrade),
         cmocka_unit_test(test_resolve_refuses_dangerous_schemes),

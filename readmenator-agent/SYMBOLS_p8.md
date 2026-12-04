@@ -3,17 +3,33 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `T_CELL` | macro | `src/box_style.c:79` | `#define T_CELL` |
+| `T_COL` | macro | `src/box_style.c:81` | `#define T_COL` |
+| `T_GRP` | macro | `src/box_style.c:77` | `#define T_GRP` |
+| `T_NO` | macro | `src/box_style.c:75` | `#define T_NO` |
+| `T_ROW` | macro | `src/box_style.c:78` | `#define T_ROW` |
+| `T_TBL` | macro | `src/box_style.c:76` | `#define T_TBL` |
+| `ZERO` | macro | `src/box_style.c:73` | `#define ZERO` |
+| `bg_size_component` | function | `src/box_style.c:419` | `static double bg_size_component(int px_val, int pct_pm, double area)` |
+| `bx_background_layer` | function | `src/box_style.c:426` | `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,                     ...` |
+| `bx_block_ua_box` | function | `src/box_style.c:225` | `bx_box bx_block_ua_box(int heading_level, int in_list, bx_ua_tag ua)` |
+| `bx_border_box_h` | function | `src/box_style.c:335` | `double bx_border_box_h(double declared_h, int border_box,                        double pad_t, do...` |
+| `bx_border_span` | function | `src/box_style.c:407` | `double bx_border_span(double width_cap, int border_box,                       double pad_l, doubl...` |
+| `bx_content_cap` | function | `src/box_style.c:389` | `double bx_content_cap(double width_cap, int border_box,                       double pad_l, doubl...` |
+| `bx_content_clipped` | function | `src/box_style.c:361` | `int bx_content_clipped(int overflow_x, int overflow_y)` |
+| `bx_default_for_tag` | function | `src/box_style.c:163` | `bx_box bx_default_for_tag(const char *tag)` |
 | `bx_default_for_ua` | function | `src/box_style.c:219` | `bx_box bx_default_for_ua(bx_ua_tag id)` |
 | `bx_definite_content_h` | function | `src/box_style.c:352` | `double bx_definite_content_h(double h, double min_h, double max_h,                              i...` |
-| `bx_display_name` | function | `src/box_style.c:454` | `const char *bx_display_name(bx_display d)` |
-| `bx_flex_max_clamp` | function | `src/box_style.c:467` | `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,                      ...` |
-| `bx_flex_min_clamp` | function | `src/box_style.c:389` | `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,                       ...` |
-| `bx_line_height_px` | function | `src/box_style.c:484` | `double bx_line_height_px(int line_scale, double font_px)` |
-| `bx_lp_px` | function | `src/box_style.c:367` | `double bx_lp_px(int px_val, int pct_pm, double basis)` |
+| `bx_display_name` | function | `src/box_style.c:465` | `const char *bx_display_name(bx_display d)` |
+| `bx_flex_max_clamp` | function | `src/box_style.c:478` | `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,                      ...` |
+| `bx_flex_min_clamp` | function | `src/box_style.c:400` | `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,                       ...` |
+| `bx_line_height_px` | function | `src/box_style.c:495` | `double bx_line_height_px(int line_scale, double font_px)` |
+| `bx_lp_px` | function | `src/box_style.c:378` | `double bx_lp_px(int px_val, int pct_pm, double basis)` |
 | `bx_parse_display` | function | `src/box_style.c:261` | `bx_status bx_parse_display(const char *token, bx_display *out)` |
 | `bx_pct_block_size` | function | `src/box_style.c:346` | `double bx_pct_block_size(int px_val, int pct_pm, double cb_h)` |
 | `bx_place` | function | `src/box_style.c:271` | `bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,                 ...` |
-| `bx_place_ex` | function | `src/box_style.c:474` | `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,              ...` |
+| `bx_place_ex` | function | `src/box_style.c:485` | `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,              ...` |
+| `bx_rel_shift` | function | `src/box_style.c:372` | `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)` |
 | `bx_replaced_box` | function | `src/box_style.c:321` | `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den,                     doub...` |
 | `bx_table_role_of` | function | `src/box_style.c:171` | `bx_table_role bx_table_role_of(const char *tag, css_display display)` |
 | `bx_ua_of_tag` | function | `src/box_style.c:210` | `bx_ua_tag bx_ua_of_tag(const char *tag)` |
@@ -23,6 +39,7 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `disp_row` | struct | `src/box_style.c:241` | `` |
 | `is_ws` | function | `src/box_style.c:31` | `static int is_ws(char c)` |
 | `name_cmp` | function | `src/box_style.c:50` | `static int name_cmp(const void *key, const void *elem)` |
+| `rel_auto` | function | `src/box_style.c:367` | `static int rel_auto(int px, int pct, double basis)` |
 | `tag_row` | struct | `src/box_style.c:61` | `` |
 | `take` | function | `src/box_style.c:295` | `* caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read...` |
 | `BT_LEN_AUTO` | macro | `src/box_tree.c:34` | `#define BT_LEN_AUTO` |
@@ -479,22 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `raw_add` | function | `src/css.c:4935` | `static int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)` |
 | `rem_emit_px` | function | `src/css.c:5873` | `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)` |
 | `rem_ident_ch` | function | `src/css.c:5855` | `static int rem_ident_ch(char c)` |
-| `rem_num_starts_after` | function | `src/css.c:5863` | `static int rem_num_starts_after(char prev)` |
-| `rem_px` | type_alias | `src/css.c:5891` | `typedef struct len_rebase_ctx { double rem_px;` |
-| `rem_rebase` | function | `src/css.c:5999` | `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)` |
-| `remap_to_mask` | function | `src/css.c:770` | `static int remap_to_mask(css_decl *dst, int n)` |
-| `resolve_core` | function | `src/css.c:6986` | `static css_style resolve_core(const css_sheet *sheet, const css_element *el,                     ...` |
-| `sel_list_comma` | function | `src/css.c:2308` | `static size_t sel_list_comma(const char *s, size_t i, size_t end);` |
-| `selector_matches_root` | function | `src/css.c:2704` | `static int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,          ...` |
-| `sentinel` | function | `src/css.c:4340` | `* cascade carries as the currentColor sentinel (in `color` the two are the * same thing);` |
-| `sheet_index` | function | `src/css.c:6007` | `static void sheet_index(css_sheet *sh)` |
-| `sheet_pools_reserve` | function | `src/css.c:5112` | `static void sheet_pools_reserve(css_sheet *sh)` |
-| `sheet_rewind` | function | `src/css.c:6012` | `static void sheet_rewind(css_sheet *sh)` |
-| `sheet_root_font_px` | function | `src/css.c:6059` | `static double sheet_root_font_px(const css_sheet *sh)` |
-| `shorthand` | function | `src/css.c:3547` | `* An uninterpretable token drops the whole shorthand (fail closed). */ static int expand_place(co...` |
-| `shorthand` | function | `src/css.c:3793` | `* generic bucket keeps the rest of the shorthand (same net effect as the  * font-family longhand ...` |
-| `skip_at_rule` | function | `src/css.c:5244` | `static size_t skip_at_rule(const char *s, size_t i, size_t n)` |
-| `slots` | function | `src/css.c:4200` | `* expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return...` |
-| `split_top_args` | function | `src/css.c:2912` | `static int split_top_args(const char *s, size_t n, size_t *starts, size_t *stops,                ...` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

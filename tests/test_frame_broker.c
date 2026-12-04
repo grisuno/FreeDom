@@ -42,6 +42,29 @@ static void test_parent_top_child_routes(void **state) {
     assert_int_equal(d, a);
 }
 
+/* HTML 7.3.3: any window of the tree is reachable by navigation (parent.frames[name]); the target's
+ * origin check is what protects it. Serials are never reused, so a dead frame's is dead for good. */
+static void test_any_frame_by_serial(void **state) {
+    (void)state;
+    fbk_table t; int a, b, d;
+    build(&t, &a, &b);
+    int sb = fbk_serial(&t, b);
+    assert_true(sb > 0 && sb != fbk_serial(&t, a));
+    assert_int_equal(fbk_route(&t, a, FBK_REL_SERIAL, sb, "*", 1, &d), FBK_DELIVER);
+    assert_int_equal(d, b);
+    assert_int_equal(fbk_route(&t, a, FBK_REL_SERIAL, sb, "https://nope.com", 1, &d), FBK_DROP_ORIGIN);
+    assert_int_equal(fbk_route(&t, b, FBK_REL_SERIAL, sb, "*", 1, &d), FBK_ERR_FRAME);   /* itself */
+    assert_int_equal(fbk_route(&t, a, FBK_REL_SERIAL, 0, "*", 1, &d), FBK_ERR_FRAME);    /* not the top */
+    fbk_remove(&t, b);
+    int c;
+    assert_int_equal(fbk_add(&t, 0, "https://c.com/", &c), 0);
+    assert_int_equal(c, b);                                                              /* slot reused */
+    assert_int_equal(fbk_route(&t, a, FBK_REL_SERIAL, sb, "*", 1, &d), FBK_ERR_FRAME);
+    assert_int_equal(fbk_serial(&t, 0), 0);
+    assert_int_equal(fbk_serial(&t, 99), 0);
+}
+
+/* A child token only names a direct child. */
 static void test_siblings_not_addressable(void **state) {
     (void)state;
     fbk_table t; int a, b, d;
@@ -118,6 +141,7 @@ int main(void) {
         cmocka_unit_test(test_origin_of),
         cmocka_unit_test(test_parent_top_child_routes),
         cmocka_unit_test(test_siblings_not_addressable),
+        cmocka_unit_test(test_any_frame_by_serial),
         cmocka_unit_test(test_target_origin),
         cmocka_unit_test(test_opaque_never_matches_exact),
         cmocka_unit_test(test_size_and_dead_frames),

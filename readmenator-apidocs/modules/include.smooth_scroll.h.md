@@ -50,7 +50,7 @@ smooth_scroll (sms_) -- pure arithmetic of the page's animated scroll: a cubic e
 No I/O, no clock of its own (the caller passes milliseconds). Contract: spec/smooth_scroll.md.
 
 Guarantees: pos is always finite and between from and to (never overshoots), monotone
-within one animation, continuous across a retarget, and exactly [`to`](include.render_doc.h.md#rd_block-to) once finished.
+within one animation, continuous across a retarget, and exactly [`to`](include.frame_broker.h.md#to) once finished.
 Non-finite inputs leave the state unchanged; NULL is a no-op.
 
 ---

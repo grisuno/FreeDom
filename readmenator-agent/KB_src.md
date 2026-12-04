@@ -144,22 +144,24 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
   - `bx_definite_content_h` (function, line 352) `double bx_definite_content_h(double h, double min_h, double max_h,
                              i...`
   - `bx_content_clipped` (function, line 361) `int bx_content_clipped(int overflow_x, int overflow_y)`
-  - `bx_lp_px` (function, line 367) `double bx_lp_px(int px_val, int pct_pm, double basis)`
-  - `bx_content_cap` (function, line 378) `double bx_content_cap(double width_cap, int border_box,
+  - `rel_auto` (function, line 367) `static int rel_auto(int px, int pct, double basis)`
+  - `bx_rel_shift` (function, line 372) `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)`
+  - `bx_lp_px` (function, line 378) `double bx_lp_px(int px_val, int pct_pm, double basis)`
+  - `bx_content_cap` (function, line 389) `double bx_content_cap(double width_cap, int border_box,
                       double pad_l, doubl...`
-  - `bx_flex_min_clamp` (function, line 389) `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,
+  - `bx_flex_min_clamp` (function, line 400) `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,
                       ...`
-  - `bx_border_span` (function, line 396) `double bx_border_span(double width_cap, int border_box,
+  - `bx_border_span` (function, line 407) `double bx_border_span(double width_cap, int border_box,
                       double pad_l, doubl...`
-  - `bg_size_component` (function, line 408) `static double bg_size_component(int px_val, int pct_pm, double area)`
-  - `bx_background_layer` (function, line 415) `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,
+  - `bg_size_component` (function, line 419) `static double bg_size_component(int px_val, int pct_pm, double area)`
+  - `bx_background_layer` (function, line 426) `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,
                     ...`
-  - `bx_display_name` (function, line 454) `const char *bx_display_name(bx_display d)`
-  - `bx_flex_max_clamp` (function, line 467) `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,
+  - `bx_display_name` (function, line 465) `const char *bx_display_name(bx_display d)`
+  - `bx_flex_max_clamp` (function, line 478) `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,
                      ...`
-  - `bx_place_ex` (function, line 474) `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,
+  - `bx_place_ex` (function, line 485) `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,
              ...`
-  - `bx_line_height_px` (function, line 484) `double bx_line_height_px(int line_scale, double font_px)`
+  - `bx_line_height_px` (function, line 495) `double bx_line_height_px(int line_scale, double font_px)`
   - `take` (function, line 295) `* caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read...`
   - `BX_TAG_MAX` (macro, line 24) `#define BX_TAG_MAX`
   - `BX_DISPLAY_MAX` (macro, line 25) `#define BX_DISPLAY_MAX`

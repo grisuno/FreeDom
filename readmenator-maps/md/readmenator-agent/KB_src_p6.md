@@ -144,26 +144,27 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `jd_freeze_mutators` (function, line 611) `static int jd_freeze_mutators(JSContext *jsctx)`
   - `attrNames` (function, line 697) `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
      * a missing '...`
-  - `js_env` (function, line 1479) `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
+  - `js_env` (function, line 1495) `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
  * document shim (uses...`
-  - `jd_install` (function, line 2047) `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
-  - `jd_rebind` (function, line 2131) `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
-  - `jd_flush_custom_elements` (function, line 2141) `void jd_flush_custom_elements(js_context *ctx)`
-  - `fails` (function, line 2155) `* cap is reached or an allocation fails (caller stops), else 0. */
+  - `jd_install` (function, line 2072) `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
+  - `jd_rebind` (function, line 2156) `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
+  - `jd_flush_custom_elements` (function, line 2166) `void jd_flush_custom_elements(js_context *ctx)`
+  - `fails` (function, line 2180) `* cap is reached or an allocation fails (caller stops), else 0. */
 static int cb_append(char **bu...`
-  - `jd_install_console` (function, line 2269) `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
-  - `jd_set_cookies` (function, line 2306) `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
-  - `jd_get_cookies` (function, line 2326) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
-  - `jd_set_computed` (function, line 2349) `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
-  - `jd_set_geometry` (function, line 2360) `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
+  - `jd_install_console` (function, line 2294) `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
+  - `jd_set_cookies` (function, line 2331) `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
+  - `jd_get_cookies` (function, line 2351) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
+  - `jd_set_computed` (function, line 2374) `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
+  - `jd_set_geometry` (function, line 2385) `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
   - `table` (function, line 645) `* a table (dom.viewport() non-null);`
-  - `scripts` (function, line 938) `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
-  - `context` (function, line 975) `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
-  - `enough` (function, line 1113) `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
-  - `ms` (function, line 1260) `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
-  - `empty` (function, line 1471) `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
-  - `geometry` (function, line 1473) `* constant geometry (zero real leak);`
-  - `size` (function, line 1476) `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
+  - `scripts` (function, line 939) `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
+  - `context` (function, line 976) `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
+  - `enough` (function, line 1116) `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
+  - `ms` (function, line 1263) `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
+  - `cancels` (function, line 1470) `* cancels (HTML 4.10.5.4 legacy pre-activation);`
+  - `empty` (function, line 1487) `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
+  - `geometry` (function, line 1489) `* constant geometry (zero real leak);`
+  - `size` (function, line 1492) `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
   - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
   - `JD_COMPUTED_VALUE_MAX` (macro, line 414) `#define JD_COMPUTED_VALUE_MAX`
   - `JD_QSA_INLINE` (macro, line 477) `#define JD_QSA_INLINE`
@@ -173,20 +174,20 @@ static int cb_append(char **bu...`
 - Layer: utility
 - Language: c
 - Symbols:
-  - `registration` (function, line 518) `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
+  - `registration` (function, line 556) `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
  * observer...`
-  - `run` (function, line 1400) `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
-  - `order` (function, line 1415) `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
+  - `run` (function, line 1457) `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
+  - `order` (function, line 1472) `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
  * possib...`
-  - `focus` (function, line 1485) `* focus() did nothing and activeElement was always <body>. */
+  - `focus` (function, line 1542) `* focus() did nothing and activeElement was always <body>. */
 static const char JDX_FOCUS_SHIM[] ...`
-  - `jdx_install` (function, line 1516) `int jdx_install(JSContext *ctx)`
-  - `jd_install_repl_api` (function, line 1526) `jd_status jd_install_repl_api(js_context *ctx)`
-  - `jd_set_repl_css` (function, line 1534) `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
-  - `jd_install_geolocation` (function, line 1547) `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
-  - `jd_install_indexeddb` (function, line 1566) `jd_status jd_install_indexeddb(js_context *ctx)`
+  - `jdx_install` (function, line 1573) `int jdx_install(JSContext *ctx)`
+  - `jd_install_repl_api` (function, line 1583) `jd_status jd_install_repl_api(js_context *ctx)`
+  - `jd_set_repl_css` (function, line 1591) `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
+  - `jd_install_geolocation` (function, line 1604) `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
+  - `jd_install_indexeddb` (function, line 1623) `jd_status jd_install_indexeddb(js_context *ctx)`
   - `identity` (function, line 109) `* identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*...`
-  - `cancels` (function, line 1051) `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
+  - `cancels` (function, line 1108) `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
 - Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_ext.h`, `src/js_native_internal.h`
 
 ## src/js_dom_ext.h
@@ -297,11 +298,12 @@ static const char JDX_FOCUS_SHIM[] ...`
                   ...`
   - `jd_fire_click` (function, line 67) `int jd_fire_click(js_context *ctx, dom_node_id node_id)`
   - `jd_fire_click_at` (function, line 71) `int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int client_y)`
-  - `jd_fire_submit` (function, line 85) `int jd_fire_submit(js_context *ctx, dom_node_id form_node_id)`
-  - `jd_escape_js_str` (function, line 98) `static size_t jd_escape_js_str(const char *src, char *dst, size_t dstsz)`
-  - `jd_fire_event` (function, line 155) `int jd_fire_event(js_context *ctx, dom_node_id node_id,
+  - `jd_fire_submit_from` (function, line 85) `int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from)`
+  - `jd_fire_submit` (function, line 97) `int jd_fire_submit(js_context *ctx, dom_node_id form_node_id)`
+  - `jd_escape_js_str` (function, line 110) `static size_t jd_escape_js_str(const char *src, char *dst, size_t dstsz)`
+  - `jd_fire_event` (function, line 167) `int jd_fire_event(js_context *ctx, dom_node_id node_id,
                   const char *event_type,...`
-  - `jd_fire_mouse_event` (function, line 204) `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,
+  - `jd_fire_mouse_event` (function, line 216) `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,
                         const char ...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
@@ -315,16 +317,17 @@ static const char JDX_FOCUS_SHIM[] ...`
   - `jd_unpack_ptr` (function, line 34) `static void *jd_unpack_ptr(JSContext *ctx, JSValueConst lo, JSValueConst hi)`
   - `jd_reply_object` (function, line 44) `static JSValue jd_reply_object(JSContext *ctx, int rc, int status, const char *rbody,
            ...`
-  - `m_host_fetch` (function, line 74) `static JSValue m_host_fetch(JSContext *ctx, JSValueConst this_val,
+  - `jd_body_arg` (function, line 71) `static const char *jd_body_arg(JSContext *ctx, JSValueConst v, size_t *len, const char **owned)`
+  - `m_host_fetch` (function, line 83) `static JSValue m_host_fetch(JSContext *ctx, JSValueConst this_val,
                             in...`
-  - `m_host_fetch_async` (function, line 105) `static JSValue m_host_fetch_async(JSContext *ctx, JSValueConst this_val,
+  - `m_host_fetch_async` (function, line 114) `static JSValue m_host_fetch_async(JSContext *ctx, JSValueConst this_val,
                         ...`
-  - `jd_install_xhr` (function, line 336) `jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)`
-  - `jd_net_deliver` (function, line 340) `jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const char *body, size_t l...`
-  - `jd_install_xhr_ex` (function, line 363) `jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx,
+  - `jd_install_xhr` (function, line 366) `jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)`
+  - `jd_net_deliver` (function, line 370) `jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const char *body, size_t l...`
+  - `jd_install_xhr_ex` (function, line 393) `jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx,
                    ...`
-  - `send` (function, line 128) `* callbacks fire right after send();`
-  - `task` (function, line 312) `* current task (the page never waits on it);`
+  - `send` (function, line 137) `* callbacks fire right after send();`
+  - `task` (function, line 342) `* current task (the page never waits on it);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
 

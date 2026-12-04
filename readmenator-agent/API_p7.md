@@ -177,22 +177,24 @@ Depends on: `include/box_style.h`
 - `bx_definite_content_h` (function) `src/box_style.c:352` `double bx_definite_content_h(double h, double min_h, double max_h,
                              i...`
 - `bx_content_clipped` (function) `src/box_style.c:361` `int bx_content_clipped(int overflow_x, int overflow_y)`
-- `bx_lp_px` (function) `src/box_style.c:367` `double bx_lp_px(int px_val, int pct_pm, double basis)`
-- `bx_content_cap` (function) `src/box_style.c:378` `double bx_content_cap(double width_cap, int border_box,
+- `rel_auto` (function) `src/box_style.c:367` `static int rel_auto(int px, int pct, double basis)`
+- `bx_rel_shift` (function) `src/box_style.c:372` `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)`
+- `bx_lp_px` (function) `src/box_style.c:378` `double bx_lp_px(int px_val, int pct_pm, double basis)`
+- `bx_content_cap` (function) `src/box_style.c:389` `double bx_content_cap(double width_cap, int border_box,
                       double pad_l, doubl...`
-- `bx_flex_min_clamp` (function) `src/box_style.c:389` `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,
+- `bx_flex_min_clamp` (function) `src/box_style.c:400` `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,
                       ...`
-- `bx_border_span` (function) `src/box_style.c:396` `double bx_border_span(double width_cap, int border_box,
+- `bx_border_span` (function) `src/box_style.c:407` `double bx_border_span(double width_cap, int border_box,
                       double pad_l, doubl...`
-- `bg_size_component` (function) `src/box_style.c:408` `static double bg_size_component(int px_val, int pct_pm, double area)` -- One background-size component in px, or -1 when it is `auto` (Backgrounds 3 section 3.9).
-- `bx_background_layer` (function) `src/box_style.c:415` `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,
+- `bg_size_component` (function) `src/box_style.c:419` `static double bg_size_component(int px_val, int pct_pm, double area)` -- One background-size component in px, or -1 when it is `auto` (Backgrounds 3 section 3.9).
+- `bx_background_layer` (function) `src/box_style.c:426` `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,
                     ...`
-- `bx_display_name` (function) `src/box_style.c:454` `const char *bx_display_name(bx_display d)`
-- `bx_flex_max_clamp` (function) `src/box_style.c:467` `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,
+- `bx_display_name` (function) `src/box_style.c:465` `const char *bx_display_name(bx_display d)`
+- `bx_flex_max_clamp` (function) `src/box_style.c:478` `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,
                      ...`
-- `bx_place_ex` (function) `src/box_style.c:474` `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,
+- `bx_place_ex` (function) `src/box_style.c:485` `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,
              ...`
-- `bx_line_height_px` (function) `src/box_style.c:484` `double bx_line_height_px(int line_scale, double font_px)`
+- `bx_line_height_px` (function) `src/box_style.c:495` `double bx_line_height_px(int line_scale, double font_px)`
 
 ## src/box_tree.c
 Depends on: `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`, `include/css.h`

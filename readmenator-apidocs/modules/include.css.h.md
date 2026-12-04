@@ -206,7 +206,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 **Returns:** `* so two different rules matching the same`
 
-*Called by:* [`PV_GAP_WORD_SPACE`](include.page_view.h.md#pv_gap_word_space), [`pv_build_live`](src.page_view.c.md#pv_build_live)
+*Called by:* [`PV_GAP_WORD_SPACE`](include.page_view.h.md#pv_gap_word_space)
 
 <a id="css_style-slots"></a>
 
@@ -1434,8 +1434,6 @@ int css_sheet_uses_containers(const css_sheet *sheet);
 | `sheet` | `css_sheet *` |  |  |
 
 **Returns:** `int`
-
-*Called by:* [`pv_build_live`](src.page_view.c.md#pv_build_live)
 
 ---
 

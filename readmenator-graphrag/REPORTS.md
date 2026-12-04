@@ -1,6 +1,6 @@
 # GraphRAG Community Reports
 
-Entities: 10856 | Relationships: 19648 | Communities: 19 | Themes: 5 | Text units: 10231
+Entities: 10916 | Relationships: 19732 | Communities: 19 | Themes: 5 | Text units: 10291
 
 Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank; global: map-reduce over these reports) or the MCP tool `readmenator.graphrag`.
 
@@ -10,7 +10,7 @@ Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank
 
 - [src: css] rating 7.0: `include/css.h` ranks 1 by PageRank, 42 importers, 148 symbols: css_style: A resolved presentation.
 - [src: tab] rating 6.8: `include/html_parse.h` ranks 1 by PageRank, 26 importers, 25 symbols: hp_script: One executable <script>.
-- [include: browser_ui] rating 5.7: `include/tab.h` ranks 1 by PageRank, 10 importers, 71 symbols: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState (replace == 0) or replaceState (replace == 1) to url, an absolute same-origin URL * the parent re-validated against the page URL.
+- [include: browser_ui] rating 5.7: `include/tab.h` ranks 1 by PageRank, 10 importers, 75 symbols: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState (replace == 0) or replaceState (replace == 1) to url, an absolute same-origin URL * the parent re-validated against the page URL.
 - [src: text_shape] rating 3.5: `include/data_url.h` ranks 1 by PageRank, 11 importers, 7 symbols: du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/ logo/image, bounding the allocation before decoding a payload whose size a * remote, hostile document controls. #define DU_MAX_ENCODED_LEN...
 - [include: page_view] rating 2.8: `include/page_view.h` ranks 1 by PageRank, 17 importers, 113 symbols: pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt text for PV_IMAGE, possibly empty). href is owned and NUL-terminated for PV_LINK runs, NULL otherwise. src is owned and NUL-terminated for...
 - [include: secure_fetch] rating 2.7: `include/anti_fp.h` ranks 1 by PageRank, 8 importers, 35 symbols: fp_accept_language_header: #define FP_SEC_FETCH_DEST_NAV  "document" #define FP_SEC_FETCH_MODE_NAV  "navigate" #define FP_SEC_FETCH_SITE_NONE "none" #define FP_SEC_FETCH_USER_ON   "?1" /* --- clocks: coarse granularity against...
@@ -41,7 +41,7 @@ Theme of 4 communities and 121 files: src: css (61 files, rating 7.0); include: 
 Theme of 5 communities and 87 files: src: tab (71 files, rating 6.8); include: os_sandbox (6 files, rating 0.4); include: media_probe (4 files, rating 0.3); include: sha2 (3 files, rating 0.2); include: subreq_batch (3 files, rating 0.2).
 
 - [src: tab] `include/html_parse.h` ranks 1 by PageRank, 26 importers, 25 symbols: hp_script: One executable <script>.
-- [src: tab] `include/dom.h` ranks 2 by PageRank, 24 importers, 34 symbols: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: * "after this node" and "first" cannot be expressed by an element-only reference).
+- [src: tab] `include/dom.h` ranks 2 by PageRank, 24 importers, 35 symbols: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: * "after this node" and "first" cannot be expressed by an element-only reference).
 - [include: os_sandbox] `include/os_sandbox.h` ranks 1 by PageRank, 4 importers, 12 symbols: os_violation: function (os_policy_allows) that mirrors the installed BPF program.
 - [include: os_sandbox] `include/renderer.h` ranks 2 by PageRank, 2 importers, 7 symbols: rd_result_free: Renders untrusted HTML out-of-process and returns an inert title + text. html == NULL or out == NULL => RD_ERR_NULL_ARG.
 - [include: media_probe] `include/media_probe.h` ranks 1 by PageRank, 4 importers, 9 symbols.
@@ -56,12 +56,12 @@ Theme of 5 communities and 87 files: src: tab (71 files, rating 6.8); include: o
 
 Theme of 8 communities and 263 files: include: browser_ui (84 files, rating 5.7); src: text_shape (52 files, rating 3.5); include: secure_fetch (35 files, rating 2.7); include: bui_chrome (35 files, rating 2.5); include: http_cache (28 files, rating 2.3); src: media_decoder (14 files, rating 0.9); include: download (8 files, rating 0.5); include: fb_cmdline (7 files, rating 0.4).
 
-- [include: browser_ui] `include/tab.h` ranks 1 by PageRank, 10 importers, 71 symbols: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState (replace == 0) or replaceState (replace == 1) to url, an absolute same-origin URL * the parent re-validated against the page URL.
-- [include: browser_ui] `include/frame_broker.h` ranks 2 by PageRank, 7 importers, 18 symbols: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-https/unparseable. * 0 on success, -1 if out does not fit or args are NULL.
+- [include: browser_ui] `include/tab.h` ranks 1 by PageRank, 10 importers, 75 symbols: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState (replace == 0) or replaceState (replace == 1) to url, an absolute same-origin URL * the parent re-validated against the page URL.
+- [include: browser_ui] `include/frame_broker.h` ranks 2 by PageRank, 7 importers, 22 symbols: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-https/unparseable. * 0 on success, -1 if out does not fit or args are NULL.
 - [src: text_shape] `include/data_url.h` ranks 1 by PageRank, 11 importers, 7 symbols: du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/ logo/image, bounding the allocation before decoding a payload whose size a * remote, hostile document controls. #define DU_MAX_ENCODED_LEN...
 - [src: text_shape] `include/webfont.h` ranks 2 by PageRank, 13 importers, 17 symbols: wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
 - [include: secure_fetch] `include/anti_fp.h` ranks 1 by PageRank, 8 importers, 35 symbols: fp_accept_language_header: #define FP_SEC_FETCH_DEST_NAV  "document" #define FP_SEC_FETCH_MODE_NAV  "navigate" #define FP_SEC_FETCH_SITE_NONE "none" #define FP_SEC_FETCH_USER_ON   "?1" /* --- clocks: coarse granularity against...
-- [include: secure_fetch] `include/secure_fetch.h` ranks 2 by PageRank, 8 importers, 48 symbols: sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. * Kept as plain data so the policy check is a pure, directly testable function.
+- [include: secure_fetch] `include/secure_fetch.h` ranks 2 by PageRank, 8 importers, 49 symbols: sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. * Kept as plain data so the policy check is a pure, directly testable function.
 - [include: bui_chrome] `include/hls.h` ranks 1 by PageRank, 6 importers, 11 symbols: hls_segment: or variant info.
 - [include: bui_chrome] `include/request_policy.h` ranks 2 by PageRank, 10 importers, 11 symbols: rp_headers_have: 1 when the sanitized block `lines` carries a header called `name` (case-insensitive).
 - Key entities: file:gui/browser_ui.c, file:include/tab.h, file:src/text_shape.c, file:src/freedom.c, file:src/secure_fetch.c, file:tests/test_secure_fetch.c, file:gui/bui_chrome.c, file:include/chrome_layout.h
@@ -107,28 +107,28 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.3).
 71 files under src (c 47, h 24), mostly utility. Core file include/html_parse.h (PageRank 0.0251, imported by 26 files): hp_script: One executable <script>. Key abstractions: hp_status, hp_config, hp_script, hp_stylesheet, FREEDOM_HTML_PARSE_H, max_bytes. Depends on include: page_view (11), src: css (5), include: secure_fetch (4). Used by include: page_view (12), include: browser_ui (10), src: text_shape (6).
 
 - `include/html_parse.h` ranks 1 by PageRank, 26 importers, 25 symbols: hp_script: One executable <script>.
-- `include/dom.h` ranks 2 by PageRank, 24 importers, 34 symbols: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: * "after this node" and "first" cannot be expressed by an element-only reference).
+- `include/dom.h` ranks 2 by PageRank, 24 importers, 35 symbols: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: * "after this node" and "first" cannot be expressed by an element-only reference).
 - `include/js_sandbox.h` ranks 3 by PageRank, 23 importers, 38 symbols: js_limits: Per-evaluation resource limits.
-- Hotspot `src/tab.c`: 252 symbols, 96 connections (score 0.42).
-- Hotspot `tests/test_js_dom.c`: 283 symbols, 30 connections (score 0.23).
+- Hotspot `src/tab.c`: 255 symbols, 96 connections (score 0.42).
+- Hotspot `tests/test_js_dom.c`: 291 symbols, 30 connections (score 0.23).
 - Dependency cycle: js_dom.h -> js_location.h -> js_dom.h.
 - Taint: 4 paths reach this group via input.
-- Key entities: file:tests/test_js_dom.c, file:src/tab.c, file:tests/test_tab.c, file:src/js_dom.c, file:src/js_sandbox.c, file:include/js_sandbox.h, file:tests/test_url.c, file:tests/test_js_sandbox.c
+- Key entities: file:tests/test_js_dom.c, file:src/tab.c, file:tests/test_tab.c, file:src/js_dom.c, file:src/js_sandbox.c, file:include/js_sandbox.h, file:tests/test_url.c, file:include/dom.h
 - Rating 6.8/10 = 7 x PageRank share 0.97 + 3 x risk 0.00. Internal imports: 170.
 
 ## include: browser_ui (`c0`, community, rating 5.7)
 
 84 files under include (c 59, h 25), mostly utility. Core file include/tab.h (PageRank 0.0057, imported by 10 files): tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState (replace == 0) or replaceState (replace == 1) to url, an absolute same-origin URL * the parent re-validated against the page URL. Key abstractions: tab_status, tab_hist_op, tab_ws_kind, tab_ws_event_kind, tab_ws_op, tab_page. Depends on src: text_shape (11), src: tab (10), include: secure_fetch (8). Used by src: text_shape (4), src: tab (3), src: media_decoder (2).
 
-- `include/tab.h` ranks 1 by PageRank, 10 importers, 71 symbols: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState (replace == 0) or replaceState (replace == 1) to url, an absolute same-origin URL * the parent re-validated against the page URL.
-- `include/frame_broker.h` ranks 2 by PageRank, 7 importers, 18 symbols: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-https/unparseable. * 0 on success, -1 if out does not fit or args are NULL.
+- `include/tab.h` ranks 1 by PageRank, 10 importers, 75 symbols: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState (replace == 0) or replaceState (replace == 1) to url, an absolute same-origin URL * the parent re-validated against the page URL.
+- `include/frame_broker.h` ranks 2 by PageRank, 7 importers, 22 symbols: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-https/unparseable. * 0 on success, -1 if out does not fit or args are NULL.
 - `include/scroll_req.h` ranks 3 by PageRank, 6 importers, 14 symbols: srq_encode: Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom, n, nsub.
-- Hotspot `gui/browser_ui.c`: 860 symbols, 191 connections (score 1.00).
-- Hotspot `include/tab.h`: 71 symbols, 23 connections (score 0.11).
+- Hotspot `gui/browser_ui.c`: 862 symbols, 191 connections (score 1.00).
+- Hotspot `include/tab.h`: 75 symbols, 23 connections (score 0.11).
 - 3 layer violations, e.g. browser_ui.c (presentation) -> data_url.h (data_access).
 - Taint: 9 paths reach this group via input.
-- Dataflow: 42 INFERRED issues (first: UNCHECKED_ALLOC in gui_sub_perform).
-- Key entities: file:gui/browser_ui.c, file:include/tab.h, file:src/frame_host.c, file:tests/test_interp.c, file:include/frame_host.h, file:tests/test_page_load.c, file:include/interp.h, file:include/frame_broker.h
+- Dataflow: 39 INFERRED issues (first: UNCHECKED_ALLOC in gui_sub_perform).
+- Key entities: file:gui/browser_ui.c, file:include/tab.h, file:src/frame_host.c, file:tests/test_interp.c, file:include/frame_host.h, file:include/frame_broker.h, file:tests/test_page_load.c, file:include/interp.h
 - Rating 5.7/10 = 7 x PageRank share 0.81 + 3 x risk 0.00. Internal imports: 92.
 
 ## src: text_shape (`c3`, community, rating 3.5)
@@ -150,11 +150,11 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.3).
 - `include/page_view.h` ranks 1 by PageRank, 17 importers, 113 symbols: pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt text for PV_IMAGE, possibly empty). href is owned and NUL-terminated for PV_LINK runs, NULL otherwise. src is owned and NUL-terminated for...
 - `include/freedom_config.h` ranks 2 by PageRank, 15 importers, 48 symbols.
 - `include/flex_layout.h` ranks 3 by PageRank, 13 importers, 47 symbols: fx_item: Upper bound on items per flex line / grid columns.
-- Hotspot `src/page_view.c`: 297 symbols, 44 connections (score 0.28).
-- Hotspot `tests/test_page_view.c`: 244 symbols, 26 connections (score 0.20).
+- Hotspot `src/page_view.c`: 298 symbols, 44 connections (score 0.28).
+- Hotspot `tests/test_page_view.c`: 246 symbols, 26 connections (score 0.20).
 - 14 layer violations, e.g. render_doc.c (presentation) -> data_url.h (data_access).
 - Taint: 1 paths reach this group via input.
-- Dataflow: 6 INFERRED issues (first: DEAD_STORE in layout_grid).
+- Dataflow: 9 INFERRED issues (first: DEAD_STORE in layout_grid).
 - Key entities: file:src/page_view.c, file:tests/test_page_view.c, file:include/page_view.h, file:src/dom.c, file:tests/test_box_tree.c, file:tests/test_flex_layout.c, file:include/flex_layout.h, file:include/freedom_config.h
 - Rating 2.8/10 = 7 x PageRank share 0.41 + 3 x risk 0.00. Internal imports: 67.
 
@@ -163,10 +163,10 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.3).
 35 files under tests (c 25, h 10), mostly utility. Core file include/anti_fp.h (PageRank 0.0098, imported by 8 files): fp_accept_language_header: #define FP_SEC_FETCH_DEST_NAV  "document" #define FP_SEC_FETCH_MODE_NAV  "navigate" #define FP_SEC_FETCH_SITE_NONE "none" #define FP_SEC_FETCH_USER_ON   "?1" /* --- clocks: coarse granularity against... Key abstractions: FREEDOM_ANTI_FP_H, FP_TIMER_RESOLUTION_MS, FP_USER_AGENT, FP_ACCEPT_LANGUAGE, FP_ACCEPT_LANGUAGE_HEADER, FP_ACCEPT_HEADER_NAV. Depends on src: tab (1), include: bui_chrome (1), include: page_view (1). Used by include: browser_ui (8), src: tab (4), src: text_shape (2).
 
 - `include/anti_fp.h` ranks 1 by PageRank, 8 importers, 35 symbols: fp_accept_language_header: #define FP_SEC_FETCH_DEST_NAV  "document" #define FP_SEC_FETCH_MODE_NAV  "navigate" #define FP_SEC_FETCH_SITE_NONE "none" #define FP_SEC_FETCH_USER_ON   "?1" /* --- clocks: coarse granularity against...
-- `include/secure_fetch.h` ranks 2 by PageRank, 8 importers, 48 symbols: sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. * Kept as plain data so the policy check is a pure, directly testable function.
+- `include/secure_fetch.h` ranks 2 by PageRank, 8 importers, 49 symbols: sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. * Kept as plain data so the policy check is a pure, directly testable function.
 - `include/identity.h` ranks 3 by PageRank, 7 importers, 22 symbols: idn_defaults: typedef struct idn_config { char   user_agent[IDN_UA_MAX];  /* "" = FP_USER_AGENT char   languages[IDN_LANG_MAX]; /* "" = the anti_fp default; comma-separated tags int    geo_mode;                /* idn_geo_mode double...
-- Hotspot `src/secure_fetch.c`: 82 symbols, 23 connections (score 0.11).
-- Hotspot `include/secure_fetch.h`: 48 symbols, 13 connections (score 0.06).
+- Hotspot `src/secure_fetch.c`: 83 symbols, 23 connections (score 0.11).
+- Hotspot `include/secure_fetch.h`: 49 symbols, 13 connections (score 0.06).
 - 2 layer violations, e.g. test_about_page.c (testing) -> about_page.h (presentation).
 - Key entities: file:src/secure_fetch.c, file:tests/test_secure_fetch.c, file:include/secure_fetch.h, file:src/browser.c, file:include/anti_fp.h, file:include/browser.h, file:src/settings_page.c, file:src/ws_hub.c
 - Rating 2.7/10 = 7 x PageRank share 0.39 + 3 x risk 0.00. Internal imports: 36.
@@ -218,7 +218,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.3).
 - `include/media_frames.h` ranks 1 by PageRank, 9 importers, 20 symbols: mf_frame: media_frames -- bounded decoded video frames for drawImage(video) on trusted pages (spec/media_frames.md).
 - `include/msg_port.h` ranks 2 by PageRank, 5 importers, 16 symbols: mp_transfer: End `side` of channel gid moves from window `from` to window `to` (registers a new channel whose * other end stays with `from`).
 - `include/media_decoder.h` ranks 3 by PageRank, 6 importers, 12 symbols: md_cmd: Communicates with the parent over two pipes: out_fd: decoder → parent (frames, stream info, errors) cmd_fd: parent → decoder (commands + segment data)  The decoder runs as a separate process (fork+exec, see media_decoder_spawn)...
-- Hotspot `tests/test_frame_host.c`: 37 symbols, 19 connections (score 0.08).
+- Hotspot `tests/test_frame_host.c`: 41 symbols, 19 connections (score 0.08).
 - Hotspot `src/media_decoder.c`: 21 symbols, 16 connections (score 0.06).
 - Key entities: file:tests/test_frame_host.c, file:src/media_decoder.c, file:include/media_frames.h, file:include/msg_port.h, file:include/media_decoder.h, file:tests/test_media_frames.c, file:src/media_frames_run.c, file:tests/test_media_decoder.c
 - Rating 0.9/10 = 7 x PageRank share 0.13 + 3 x risk 0.00. Internal imports: 15.
@@ -245,7 +245,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.3).
 - `fuzz/fuzz_download.c` ranks 3 by PageRank, 0 importers, 1 symbols.
 - Hotspot `tests/test_pdf_export.c`: 30 symbols, 8 connections (score 0.04).
 - Hotspot `tests/test_download.c`: 21 symbols, 8 connections (score 0.03).
-- Key entities: file:tests/test_pdf_export.c, file:tests/test_download.c, file:src/download.c, file:include/pdf_export.h, file:include/download.h, file:src/pdf_export.c, file:fuzz/fuzz_pdf_export.c, file:fuzz/fuzz_download.c
+- Key entities: file:tests/test_pdf_export.c, file:tests/test_download.c, file:src/download.c, file:include/pdf_export.h, file:include/download.h, file:src/pdf_export.c, file:fuzz/fuzz_download.c, file:fuzz/fuzz_pdf_export.c
 - Rating 0.5/10 = 7 x PageRank share 0.08 + 3 x risk 0.00. Internal imports: 7.
 
 ## include: fb_cmdline (`c11`, community, rating 0.4)
@@ -309,7 +309,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.3).
 - `tools/guishot.py` ranks 3 by PageRank, 0 importers, 2 symbols: guishot -- a picture of the REAL Freedom window for the README.
 - Hotspot `tools/guitime.py`: 3 symbols, 11 connections (score 0.04).
 - Hotspot `tools/guistall.py`: 5 symbols, 10 connections (score 0.03).
-- Key entities: file:tools/guitime.py, file:tools/guistall.py, file:tools/guiscroll.py, file:tools/guishot.py, sym:tools/guiscroll.py::one_page@48, sym:tools/guiscroll.py::main@95, sym:tools/guistall.py::main@95, sym:tools/guitime.py::main@96
+- Key entities: file:tools/guitime.py, file:tools/guistall.py, file:tools/guishot.py, file:tools/guiscroll.py, sym:tools/guiscroll.py::one_page@48, sym:tools/guiscroll.py::main@95, sym:tools/guistall.py::main@95, sym:tools/guitime.py::main@96
 - Rating 0.3/10 = 7 x PageRank share 0.04 + 3 x risk 0.00. Internal imports: 3.
 
 ## include: sha2 (`c16`, community, rating 0.2)

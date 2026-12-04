@@ -183,7 +183,8 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `test_pct_block_size` (function, line 672) `static void test_pct_block_size(void **state)`
   - `test_definite_content_h` (function, line 688) `static void test_definite_content_h(void **state)`
   - `test_line_height_px` (function, line 701) `static void test_line_height_px(void **state)`
-  - `main` (function, line 712) `int main(void)`
+  - `test_rel_shift` (function, line 713) `static void test_rel_shift(void **state)`
+  - `main` (function, line 726) `int main(void)`
   - `width` (function, line 553) `* a negative width (CSS Values 4 section 10.1: out-of-range calc() results are * clamped at used-value time). */...`
 - Depends on: `include/box_style.h`
 

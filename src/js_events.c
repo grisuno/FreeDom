@@ -82,6 +82,18 @@ int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int cli
 
 /* Fires the submit event for form_node_id. Returns 0 if preventDefault() was
  * called, 1 if the default action should proceed. */
+int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from) {
+    if (ctx == NULL || form_node_id == DOM_NODE_NONE || from == DOM_NODE_NONE) return 1;
+    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
+    if (jsctx == NULL) return 1;
+    char src[160];
+    int n = snprintf(src, sizeof src, "typeof __fireSubmit==='function'?__fireSubmit(%u,%u)"
+                     ":__dispatchEvent(%u,\"submit\",null)",
+                     (unsigned)form_node_id, (unsigned)from, (unsigned)form_node_id);
+    if (n < 0 || (size_t)n >= sizeof src) return 1;
+    return jd_eval_default_action(jsctx, src, (size_t)n, "<submit-fire>");
+}
+
 int jd_fire_submit(js_context *ctx, dom_node_id form_node_id) {
     if (ctx == NULL || form_node_id == DOM_NODE_NONE) return 1;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);

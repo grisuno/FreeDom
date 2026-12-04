@@ -267,6 +267,7 @@ typedef struct child_state {
     pv_view        *preserved_view;    /* pre-script DOM snapshot (fallback when jQuery */
                                         /* corrupts the tree on mutation re-derive) */
     int             last_net;          /* last OP_LOAD had net granted (trusted host) */
+    char            frame_names[TAB_MAX_FRAME_NAMES + 8];  /* "null\nn\n\n" + named windows (frame_broker 11) */
     char            identity[IDN_SERIAL_MAX]; /* the user's identity override (idn_serialize), "" = none */
     char           *page_url;          /* the loaded page's URL: base of module specifiers */
     im_map         *imap;              /* the page's first <script type=importmap>, or NULL */
@@ -1969,9 +1970,13 @@ static void child_handle_load(int wfd, child_state *cs, const char *html, size_t
     if (ok && run_js) {
         /* window.open exists only for a trusted host (plan B4c); installed before the
          * scripts so feature detection sees it. */
-        if (net) { (void)jt_enable_open(cs->js); prof_lap("en-open", &ph);
+        if (net) { if (viewport_w > 0) (void)jt_viewport_hint(cs->js, viewport_w);
+                     (void)jt_enable_open(cs->js); prof_lap("en-open", &ph);
                      (void)jt_enable_ws(cs->js); prof_lap("en-ws", &ph);
-                     (void)jt_enable_frames(cs->js, cs->frame_id); prof_lap("en-frames", &ph);
+                     (void)jt_enable_frames(cs->js, cs->frame_id);
+                     if (cs->frame_names[0] != '\0')
+                         (void)jt_ws_event(cs->js, 0, JT_WSE_FRAME_MSG, 0, cs->frame_names, strlen(cs->frame_names));
+                     prof_lap("en-frames", &ph);
                      (void)jt_enable_windows(cs->js, cs->frame_id == 0 && cs->has_opener);
                      (void)jw_install(cs->js); prof_lap("en-wasm", &ph);
                      (void)jt_enable_worker(cs->js); prof_lap("en-worker", &ph);
@@ -2741,7 +2746,7 @@ static void child_handle_submit(int wfd, child_state *cs, dom_node_id node_id) {
             cur = dom_parent(cs->idx, cur);
         }
         if (form_id != DOM_NODE_NONE) {
-            prevented = jd_fire_submit(cs->js, form_id);
+            prevented = jd_fire_submit_from(cs->js, form_id, node_id);
             ok = 1;
         }
     }
@@ -2951,9 +2956,9 @@ static void tab_worker_run(int rfd, int wfd) {
         /* The network window follows the operation, not just the load: a timer, a click or an
          * observer callback of a TRUSTED page may issue XHR/fetch/import()/script src, each a
          * TAG_SUBREQ the parent serves (tab_await_result) under the full policy. Every other
-         * op (eval, decode, submit) keeps it closed. Fresh budget per operation. */
+         * op (eval, decode) keeps it closed. Fresh budget per operation. */
         cs.net_active = (cs.last_net && cs.js != NULL
-                         && (op == OP_CLICK || op == OP_TICK || op == OP_EVENT
+                         && (op == OP_SUBMIT || op == OP_CLICK || op == OP_TICK || op == OP_EVENT
                              || op == OP_MOUSE
                              || op == OP_GEOM || op == OP_POPSTATE || op == OP_WS_EVENT
                              || op == OP_ANCHOR)) ? 1 : 0;
@@ -3115,6 +3120,19 @@ static void tab_worker_run(int rfd, int wfd) {
                 free(storage); free(cookies); free(url); break;
             }
             cs.identity[idlen] = '\0';
+            size_t fnlen = 0;
+            if (read_full(rfd, &fnlen, sizeof fnlen) != 0 || fnlen > TAB_MAX_FRAME_NAMES) {
+                free(storage); free(cookies); free(url); break;
+            }
+            static const char FN_HEAD[] = "null\nn\n\n";   /* the same message a later change arrives in */
+            cs.frame_names[0] = '\0';
+            if (fnlen != 0) {
+                memcpy(cs.frame_names, FN_HEAD, sizeof FN_HEAD - 1);
+                if (read_full(rfd, cs.frame_names + sizeof FN_HEAD - 1, fnlen) != 0) {
+                    free(storage); free(cookies); free(url); break;
+                }
+                cs.frame_names[sizeof FN_HEAD - 1 + fnlen] = '\0';
+            }
         }
 
         size_t len = 0;
@@ -3223,6 +3241,7 @@ struct tab {
     int            viewport_w;    /* @media render width for the next load (0 => default) */
     int            frame_id;      /* iframe id for the next load (0 => top document) */
     int            has_opener;    /* next loads are a script-opened window (spec/popup_link.md) */
+    char          *frame_names;   /* named windows the next iframe load can reach (owned) */
     char           identity[IDN_SERIAL_MAX]; /* idn_serialize text sent with every load ("" = default) */
     size_t         subreq_n;      /* subresources served during the last load */
     uint64_t       subreq_us;     /* wall time spent serving them (microseconds) */
@@ -4208,6 +4227,12 @@ void tab_set_frame_id(tab *t, int id) {
     t->frame_id = (id > 0 && id <= 15) ? id : 0;
 }
 
+void tab_set_frame_names(tab *t, const char *names) {
+    if (t == NULL) return;
+    free(t->frame_names);
+    t->frame_names = (names != NULL && strlen(names) <= TAB_MAX_FRAME_NAMES) ? strdup(names) : NULL;
+}
+
 void tab_set_viewport_w(tab *t, int px) {
     if (t == NULL) return;
     t->viewport_w = (px > 0) ? px : 0;   /* 0 => the worker uses the normalized default */
@@ -4243,6 +4268,19 @@ void tab_report_response_headers(const char *lines) {
     copy[n] = '\0';
     free(g_inflight_resp);
     g_inflight_resp = copy;
+}
+
+static _Thread_local char *g_final_url = NULL;
+
+void tab_report_final_url(const char *url) {
+    free(g_final_url);
+    g_final_url = (url != NULL) ? strdup(url) : NULL;
+}
+
+char *tab_take_final_url(void) {
+    char *u = g_final_url;
+    g_final_url = NULL;
+    return u;
 }
 
 const char *tab_inflight_request_headers(void) {
@@ -4698,7 +4736,7 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
         }
         d[len] = '\0';
         bytes += len;
-        if (kind < TAB_WS_OPEN || kind > TAB_WS_PORT_CLOSE || !t->last_net_granted) {
+        if (kind < TAB_WS_OPEN || kind > TAB_WS_FORM_POST || !t->last_net_granted) {
             free(d);
             continue;
         }
@@ -4834,7 +4872,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     t->lazy_ok = 0;
 
     /* OP_LOAD framing: [op][run_js:1][net:1][reader:1][dark:1][css:1][frame:1][vpw:4][url_len][url]
-     * [ck_len][cookies][st_len][storage][id_len][identity][len][html] (the flags, viewport width, URL and cookie seed
+     * [ck_len][cookies][st_len][storage][id_len][identity][fn_len][frame names][len][html] (the flags, viewport width, URL and cookie seed
      * precede the payload so the html stays zero-copy). net grants XHR/fetch and is only
      * meaningful with JS on; css grants GET-only external stylesheet fetches (Hito 27);
      * vpw is the @media render width; cookies seed document.cookie for a trusted host. */
@@ -4850,6 +4888,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     /* localStorage seed: a trusted load only (the worker also re-checks net). */
     size_t stlen = (nflag && t->storage_in != NULL) ? t->storage_in_len : 0;
     size_t idlen = strlen(t->identity);
+    size_t fnlen = (nflag && t->frame_names != NULL) ? strlen(t->frame_names) : 0;
     if (write_full(t->req_fd, &op, 1) != 0
      || write_full(t->req_fd, &jflag, 1) != 0
      || write_full(t->req_fd, &nflag, 1) != 0
@@ -4866,6 +4905,8 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
      || (stlen != 0 && write_full(t->req_fd, t->storage_in, stlen) != 0)
      || write_full(t->req_fd, &idlen, sizeof idlen) != 0
      || (idlen != 0 && write_full(t->req_fd, t->identity, idlen) != 0)
+     || write_full(t->req_fd, &fnlen, sizeof fnlen) != 0
+     || (fnlen != 0 && write_full(t->req_fd, t->frame_names, fnlen) != 0)
      || write_full(t->req_fd, &len, sizeof len) != 0
      || (len != 0 && write_full(t->req_fd, html, len) != 0)) {
         tab_refresh_alive(t);
@@ -5083,9 +5124,12 @@ static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented) {
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
 
-    uint8_t tag = 0;
-    if (read_full(t->resp_fd, &tag, 1) != 0) return io_failure(t);
-    if (tag != TAG_RESULT) return io_failure(t);
+    for (;;) {          /* the handlers may use the network, like any other event's */
+        uint8_t tag = 0;
+        if (read_full(t->resp_fd, &tag, 1) != 0) return io_failure(t);
+        if (tag == TAG_RESULT) break;
+        if (tab_serve_tag(t, tag, t->last_net_granted, 0) != 1) return io_failure(t);
+    }
 
     int32_t ok = 0, p = 1;
     if (read_full(t->resp_fd, &ok, sizeof ok) != 0) return io_failure(t);
@@ -5475,6 +5519,7 @@ void tab_close(tab *t) {
         while (waitpid(t->pid, &st, 0) < 0 && errno == EINTR) { /* retry */ }
     }
     tab_retire_batch(t);
+    free(t->frame_names);
     free(t->cookies_in);
     free(t->page_url);
     free(t->storage_in);

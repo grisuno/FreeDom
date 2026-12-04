@@ -120,6 +120,7 @@ img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out) {
         return IMG_ERR_DIMENSIONS;
     }
 
+    image.flags |= PNG_IMAGE_FLAG_16BIT_sRGB;   /* no gamma chunk: sRGB at any depth (PNG 13.13) */
     image.format = PNG_FORMAT_BGRA; /* memory bytes B,G,R,A; straight alpha */
 
     uint32_t w = image.width;

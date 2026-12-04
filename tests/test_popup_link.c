@@ -106,7 +106,13 @@ static void test_target_admits_shared_rule(void **state) {
     assert_int_equal(fbk_target_admits("/", "https://a.com", "https://b.com"), 0);
     assert_int_equal(fbk_target_admits("https://B.com", "https://a.com", "https://b.com"), 1);
     assert_int_equal(fbk_target_admits("https://b.com/", "https://a.com", "https://b.com"), 1);
-    assert_int_equal(fbk_target_admits("https://b.com/x", "https://a.com", "https://b.com"), 0);
+    /* HTML 9.4.3: targetOrigin is PARSED as a URL and its origin compared -- default port, path and
+     * query do not matter (reCAPTCHA sends "https://www.google.com:443") */
+    assert_int_equal(fbk_target_admits("https://b.com:443", "https://a.com", "https://b.com"), 1);
+    assert_int_equal(fbk_target_admits("https://b.com/x?y#z", "https://a.com", "https://b.com"), 1);
+    assert_int_equal(fbk_target_admits("https://b.com:8443", "https://a.com", "https://b.com"), 0);
+    assert_int_equal(fbk_target_admits("https://b.com\\@c.com", "https://a.com", "https://c.com"), 0);
+    assert_int_equal(fbk_target_admits("https://b.com.evil.com", "https://a.com", "https://b.com"), 0);
     assert_int_equal(fbk_target_admits("https://c.com", "https://a.com", "https://b.com"), 0);
     assert_int_equal(fbk_target_admits("https://b.com", "https://a.com", "null"), 0);
     assert_int_equal(fbk_target_admits(NULL, "https://a.com", "https://b.com"), 0);

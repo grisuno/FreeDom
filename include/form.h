@@ -27,7 +27,7 @@
  */
 
 #define FM_URL_MAX    URL_MAX_LEN /* 2048; bound on the resulting URL */
-#define FM_BODY_MAX   4096u       /* bound on the POST body / encoded GET query */
+#define FM_BODY_MAX   65536u      /* bound on the POST body / encoded GET query */
 #define FM_MAX_FIELDS 64u         /* bound on controls per submission (anti-amplification) */
 
 typedef enum fm_method { FM_GET = 0, FM_POST } fm_method;

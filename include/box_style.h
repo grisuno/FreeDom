@@ -266,6 +266,12 @@ int bx_content_clipped(int overflow_x, int overflow_y);
  * usable length contributes nothing while the absolute half survives. Pure. */
 double bx_lp_px(int px_val, int pct_pm, double basis);
 
+/* position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px + per-mille, the
+ * pair of a <length-percentage>; unset/auto px with no percentage = auto). `start` (left/top) wins over
+ * `end`. basis is the containing block's size on that axis; <= 0 = indefinite, where a percentage
+ * computes to auto. */
+double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis);
+
 /* Content-width cap adjusted for box-sizing (2026-07-11). With border_box set,
  * the declared width includes the horizontal padding and border, so the cap on
  * the CONTENT is width_cap minus those edges, clamped >= 1 (a border-box

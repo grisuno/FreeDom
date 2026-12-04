@@ -226,6 +226,7 @@ struct dom_index {
     strmap                by_tag;
     strmap                by_class;
     ptrmap                rev;      /* node pointer -> id */
+    size_t                built;    /* elements of the parsed document; later ids are not in order */
     uint64_t              mutations; /* dom_mutation_count: moved by every tree-changing call */
 };
 
@@ -306,6 +307,7 @@ dom_status dom_build(const hp_document *doc, dom_index **out) {
 
     idx->count = n;
     idx->cap = n;
+    idx->built = n;
     idx->nodes = (n > 0) ? (lxb_dom_node_t **)calloc(n, sizeof *idx->nodes) : NULL;
     if (n > 0 && idx->nodes == NULL) {
         free(idx);
@@ -402,6 +404,24 @@ static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap) {
     size_t n = e->count < cap ? e->count : cap;
     for (size_t i = 0; i < n; ++i) out[i] = e->ids[i];
     return e->count;
+}
+
+size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap) {
+    if (idx == NULL || tag == NULL || out == NULL) return 0;
+    size_t n = dom_get_by_tag(idx, tag, out, cap), kept = 0;
+    if (n > cap) n = cap;
+    int moved = 0;
+    for (size_t i = 0; i < n; ++i) {
+        if (!dom_is_connected(idx, out[i])) continue;
+        if (out[i] >= idx->built) moved = 1;
+        out[kept++] = out[i];
+    }
+    /* A script put elements in: tree order is only known by walking it. */
+    if (moved && strcspn(tag, " .#[]:>+~,*\\") == strlen(tag)) {
+        size_t m = dom_query_selector_all(idx, DOM_NODE_NONE, tag, out, cap);
+        if (m <= cap && m > 0) return m;
+    }
+    return kept;
 }
 
 size_t dom_get_by_tag(const dom_index *idx, const char *tag,
@@ -906,7 +926,7 @@ static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx) {
             a->cur = b;
             a->pos = 0;
         }
-        size_t room = IH_BLOCK_SIZE - a->pos - 1u; /* reserve 1 for NUL */
+        size_t room = IH_BLOCK_SIZE - a->pos;    /* > 0 here: every turn of the loop advances */
         size_t copy = (len < room) ? len : room;
         memcpy(a->cur->data + a->pos, src, copy);
         a->pos += copy;

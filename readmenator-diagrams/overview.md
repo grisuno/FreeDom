@@ -168,8 +168,8 @@ include: browser_ui groups 84 files (c, h) around FREEDOM_TAB_H, tab_status, tab
 - <a href="../include/tab.h#L48-L55">include/tab.h::tab</a>
 - <a href="../include/tab.h">include/tab.h::replace</a>
 - <a href="../include/tab.h#L56-L62">include/tab.h::tab_hist_op</a>
-- <a href="../include/tab.h#L63-L72">include/tab.h::tab_ws_kind</a>
-- <a href="../include/tab.h#L73-L79">include/tab.h::tab_ws_event_kind</a>
+- <a href="../include/tab.h#L63-L73">include/tab.h::tab_ws_kind</a>
+- <a href="../include/tab.h#L74-L80">include/tab.h::tab_ws_event_kind</a>
 - <a href="../include/tab.h">include/tab.h::kind</a>
 
 ### src: tab (2)

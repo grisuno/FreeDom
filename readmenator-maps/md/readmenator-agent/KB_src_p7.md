@@ -87,26 +87,27 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jt_seed_ctx` (struct, line 596)
-  - `jt_enable_open` (function, line 45) `jd_status jt_enable_open(js_context *ctx)`
-  - `jt_enable_observers` (function, line 125) `jd_status jt_enable_observers(js_context *ctx)`
-  - `jt_geometry_changed` (function, line 138) `jd_status jt_geometry_changed(js_context *ctx)`
-  - `jt_enable_windows` (function, line 207) `jd_status jt_enable_windows(js_context *ctx, int has_opener)`
-  - `jt_take_opens` (function, line 231) `char *jt_take_opens(js_context *ctx)`
-  - `jt_enable_ws` (function, line 308) `jd_status jt_enable_ws(js_context *ctx)`
-  - `jt_ws_ops_free` (function, line 319) `void jt_ws_ops_free(jt_ws_op *ops, size_t n)`
-  - `hex_nibble` (function, line 324) `static int hex_nibble(char c)`
-  - `ws_payload` (function, line 331) `static char *ws_payload(int kind, const char *s, size_t n, size_t *out_len)`
-  - `jt_take_ws` (function, line 355) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)`
-  - `jt_ws_event` (function, line 406) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)`
-  - `jt_enable_frames` (function, line 552) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
-  - `jt_seed_pair` (function, line 598) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
-  - `jt_enable_storage` (function, line 608) `jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)`
-  - `jt_take_storage` (function, line 628) `int jt_take_storage(js_context *ctx, char **out, size_t *len)`
-  - `explicitly` (function, line 676) `* explicitly (no window, no document). Delivery is always a timer task. */
+  - `jt_seed_ctx` (struct, line 633)
+  - `jt_enable_open` (function, line 44) `jd_status jt_enable_open(js_context *ctx)`
+  - `jt_enable_observers` (function, line 124) `jd_status jt_enable_observers(js_context *ctx)`
+  - `jt_viewport_hint` (function, line 137) `jd_status jt_viewport_hint(js_context *ctx, int width)`
+  - `jt_geometry_changed` (function, line 151) `jd_status jt_geometry_changed(js_context *ctx)`
+  - `jt_enable_windows` (function, line 219) `jd_status jt_enable_windows(js_context *ctx, int has_opener)`
+  - `jt_take_opens` (function, line 243) `char *jt_take_opens(js_context *ctx)`
+  - `jt_enable_ws` (function, line 320) `jd_status jt_enable_ws(js_context *ctx)`
+  - `jt_ws_ops_free` (function, line 331) `void jt_ws_ops_free(jt_ws_op *ops, size_t n)`
+  - `hex_nibble` (function, line 336) `static int hex_nibble(char c)`
+  - `ws_payload` (function, line 343) `static char *ws_payload(int kind, const char *s, size_t n, size_t *out_len)`
+  - `jt_take_ws` (function, line 367) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)`
+  - `jt_ws_event` (function, line 418) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)`
+  - `jt_enable_frames` (function, line 589) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
+  - `jt_seed_pair` (function, line 635) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
+  - `jt_enable_storage` (function, line 645) `jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)`
+  - `jt_take_storage` (function, line 665) `int jt_take_storage(js_context *ctx, char **out, size_t *len)`
+  - `explicitly` (function, line 713) `* explicitly (no window, no document). Delivery is always a timer task. */
 static const char JT_W...`
-  - `jt_enable_worker` (function, line 757) `jd_status jt_enable_worker(js_context *ctx)`
-  - `JT_IO_MAX_STR` (macro, line 58) `#define JT_IO_MAX_STR`
+  - `jt_enable_worker` (function, line 795) `jd_status jt_enable_worker(js_context *ctx)`
+  - `JT_IO_MAX_STR` (macro, line 57) `#define JT_IO_MAX_STR`
 - Depends on: `include/js_trusted.h`, `include/web_storage.h`, `src/js_native_internal.h`
 
 ## src/js_wasm.c

@@ -45,3 +45,17 @@ Google fallaba con "not a function" (`event.ports` siempre vacío).
 - Puertos anidados dentro de los datos (solo la lista de transferencia).
 - `close` no avisa al otro extremo (HTML tampoco lo garantizaba hasta `close` event, 2023).
 - Transferibles que no son puertos (`ArrayBuffer`, `OffscreenCanvas`): se copian por JSON.
+
+## 5. Puertos dentro de un mismo proceso (tanda 118, 2026-12-04)
+
+`window.postMessage` a la propia ventana, `Worker.postMessage` (ambos sentidos) y un puerto enviado por
+otro puerto transfieren los `MessagePort` de la lista (antes `event.ports` llegaba vacío y el canal
+`recaptcha-setup` no se abría nunca).
+
+- Dado un puerto sin arrancar, cuando le llegan mensajes, entonces esperan en su cola hasta `start()` u
+  `onmessage=` (`addEventListener` solo no lo arranca). Una tarea por mensaje.
+- Dado un puerto transferido, entonces el objeto original queda inerte y un objeto nuevo hereda el par, la
+  identidad remota y la cola. Si sale a otra ventana, lo que tenía en cola lo reenvía el extremo que se queda.
+- Transferir un puerto ya transferido, repetido o el propio emisor: `DataCloneError`.
+- Las tareas del host usan `__later` (el `setTimeout` nativo): una página puede reemplazar `setTimeout`
+  (Facebook lo hace) y un mensaje perdido detiene el planificador de React.

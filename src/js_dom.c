@@ -86,7 +86,7 @@ static JSValue jd_query_list(JSContext *ctx, JSValueConst arg, int by_class) {
             return JS_ThrowOutOfMemory(ctx);
         }
         size_t n = by_class ? dom_get_by_class(idx, s, buf, total)
-                            : dom_get_by_tag(idx, s, buf, total);
+                            : dom_live_by_tag(idx, s, buf, total);
         if (n > total) n = total;
         for (size_t i = 0; i < n; ++i) {
             JS_SetPropertyUint32(ctx, arr, (uint32_t)i, JS_NewInt64(ctx, (int64_t)buf[i]));
@@ -708,7 +708,8 @@ static const char JD_DOCUMENT_SHIM[] =
     "            if(typeof p==='symbol') return undefined;"
     "            if(/^[0-9]+$/.test(p)){ var ns=dom.attrNames(h); var i=+p; return i<ns.length?node(ns[i]):undefined; }"
     "            return node(String(p)); },"
-    "          has:function(t,p){ if(typeof p!=='string') return false; return dom.getAttribute(h,p)!==null; },"
+    "          has:function(t,p){ if(typeof p!=='string') return false; if(/^[0-9]+$/.test(p)) return +p<dom.attrNames(h).length;"
+    "            return p==='length'||p==='item'||p==='getNamedItem'||dom.getAttribute(h,p)!==null; },"
     "          ownKeys:function(){ var ns=dom.attrNames(h),k=[]; for(var i=0;i<ns.length;i++) k.push(String(i)); k.push('length'); return k; },"
     "          getOwnPropertyDescriptor:function(t,p){ return {enumerable:/^[0-9]+$/.test(p),configurable:true}; } }); },"
     /* dataset: data-* attributes via a Proxy, so reads like el.dataset.fooBar map to
@@ -988,7 +989,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "          c2=__G.__canvasFill(new __G.__CanvasCtx(w,hh)); c2.canvas=el; }"
     "        return c2; };"
     "      el.toDataURL=function(t){ var c=el.getContext('2d'); return c?c.toDataURL(t):'data:,'; };"
-    "      el.toBlob=function(cb){ if(typeof cb==='function') setTimeout(function(){ cb(null); },0); };"
+    "      el.toBlob=function(cb){ if(typeof cb==='function') __G.__later(function(){ cb(null); },0); };"
     "    })();"
     /* <template>.content: one DocumentFragment per template, stable identity. */
     /* The content lives in a detached holder element, so its nodes are REAL (sibling links,
@@ -1021,7 +1022,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "  var d={"
     "    getElementById: function(id){ return wrap(dom.getElementById(String(id))); },"
     "    getElementsByTagName: function(t){ return wrapList(dom.getByTag(String(t))); },"
-    "    getElementsByClassName: function(c){ return wrapList(dom.getByClass(String(c))); },"
+    "    getElementsByClassName: function(c){ c=String(c).trim().split(/\\s+/);"
+    "      if(c.length===1&&!/^[A-Za-z_][\\w-]*$/.test(c[0])) return wrapList(dom.getByClass(c[0]));"
+    "      return wrapList(dom.querySelectorAll(null,c.map(function(x){ return '.'+__G.CSS.escape(x); }).join(''))); },"
     "    createElement: function(t){ return wrap(dom.createElement(String(t))); },"
     "    createElementCustom: function(t){ var el=wrap(dom.createElement(String(t)));"
     "      var ce=g.customElements; if(ce && ce._defs && ce._defs[t]){"
@@ -1274,6 +1277,8 @@ static const char JD_DOCUMENT_SHIM[] =
     "    for(i=0;i<timers.length;i++) if(timers[i].id===id){ timers[i].dead=1; timers.splice(i,1); return; } }"
     "  function tmArgs(a){ return a.length>2?Array.prototype.slice.call(a,2):null; }"
     "  __G.setTimeout=function(fn,ms){ return tmAdd(fn,ms,0,tmArgs(arguments)); };"
+    /* The host's own tasks (port messages, load events, XHR): a page may replace setTimeout. */
+    "  Object.defineProperty(__G,'__later',{value:__G.setTimeout,configurable:true});"
     "  __G.setInterval=function(fn,ms){ return tmAdd(fn,ms,1,tmArgs(arguments)); };"
     "  __G.clearTimeout=tmDel; __G.clearInterval=tmDel;"
     /* rAF/rIC feed the same synthetic timer queue; the callback gets a fixed
@@ -1461,6 +1466,17 @@ static const char JD_DOCUMENT_SHIM[] =
     "    if(props&&typeof props.value==='string'&&(type==='input'||type==='change')){"
     "      var tg=lsObj('n'+n); if(tg&&('value' in tg)){ try{ tg.value=props.value; }catch(e){} } }"
     "    ev.isTrusted=true;"
+    /* A user's click on a checkbox/radio changes it BEFORE the listeners run and is undone when one
+     * cancels (HTML 4.10.5.4 legacy pre-activation); then input and change fire. */
+    "    var cb=(type==='click')?lsObj('n'+n):null, ty=(cb&&String(cb.tagName).toUpperCase()==='INPUT')?String(cb.getAttribute('type')||'').toLowerCase():'';"
+    "    if((ty==='checkbox'||ty==='radio')&&!cb.hasAttribute('disabled')){ var was=cb.checked, grp=[];"
+    "      if(ty==='radio'&&!was){ var nm=cb.getAttribute('name'), rt=cb.closest&&cb.closest('form')||__G.document;"
+    "        if(nm) Array.prototype.forEach.call(rt.querySelectorAll('input'),function(o){"
+    "          if(o!==cb&&o.checked&&String(o.getAttribute('type')).toLowerCase()==='radio'&&o.getAttribute('name')===nm){ grp.push(o); o.checked=false; } }); }"
+    "      cb.checked=(ty==='radio')?true:!was;"
+    "      if(!__G.__evDispatch('n'+n,ev)){ cb.checked=was; grp.forEach(function(o){ o.checked=true; }); return 0; }"
+    "      if(cb.checked!==was) ['input','change'].forEach(function(t){ __G.__evDispatch('n'+n,mkEvent(t,{bubbles:true,cancelable:false})); });"
+    "      return 1; }"
     "    return __G.__evDispatch('n'+n,ev)?1:0;"
     "  };"
     "})();";
@@ -1559,15 +1575,16 @@ static const char JD_MODERN_SHIM[] =
     "    var a=(g.document&&g.document.createElement)?g.document.createElement('audio'):{};"
     "    if(src!==undefined&&a&&a.setAttribute) a.setAttribute('src',String(src));"
     "    return a; };"
-    /* matchMedia evaluates for real (2026-07-19) against the normalized
-     * 1920x1080 desktop identity (the same one innerWidth and the CSS viewport
-     * units use). Identity signals are ALWAYS normalized: light color scheme,
-     * no-preference motion, hover-capable fine pointer (the Firefox-desktop
-     * identity already on the wire). Unknown features and junk are false,
-     * never a throw; listeners accept and never fire (the normalized identity
-     * never changes, so zero change events is correct and deterministic). */
+    /* matchMedia evaluates for real against the SAME viewport innerWidth reports: the laid-out one on
+     * a trusted page, the normalized 1920x1080 identity everywhere else. Identity signals are ALWAYS
+     * normalized: light color scheme, no-preference motion, hover-capable fine pointer. Unknown
+     * features and junk are false, never a throw. `matches` is live and `change` fires when a new
+     * layout flips it (a normalized viewport never does). Bounded: 1024 lists with listeners. */
+    "  var VW=0, MQ=[]; g.__setVW=function(n){ VW=n; };"
+    "  function vpt(i,d){ var v=dom.viewport(); return v?v[i]:((i===2&&VW)||d); }"
     "  if(typeof g.matchMedia==='undefined') g.matchMedia=function(q){"
     "    q=String(q||'');"
+    "    function ask(){ var WW=vpt(2,1920), HH=vpt(3,1080);"
     "    function mlen(v){ var n=parseFloat(v); if(!isFinite(n)) return NaN;"
     "      return v.indexOf('em')>=0 ? n*16 : n; }"
     "    function term(t){ t=t.trim();"
@@ -1576,13 +1593,13 @@ static const char JD_MODERN_SHIM[] =
     "      if(t.charAt(0)!=='('||t.charAt(t.length-1)!==')') return false;"
     "      var b=t.slice(1,-1), ci=b.indexOf(':'), k, v;"
     "      if(ci<0){ k=b.trim(); v=''; } else { k=b.slice(0,ci).trim(); v=b.slice(ci+1).trim(); }"
-    "      if(k==='min-width')  return 1920>=mlen(v);"
-    "      if(k==='max-width')  return 1920<=mlen(v);"
-    "      if(k==='width')      return mlen(v)===1920;"
-    "      if(k==='min-height') return 1080>=mlen(v);"
-    "      if(k==='max-height') return 1080<=mlen(v);"
-    "      if(k==='height')     return mlen(v)===1080;"
-    "      if(k==='orientation') return v==='landscape';"
+    "      if(k==='min-width')  return WW>=mlen(v);"
+    "      if(k==='max-width')  return WW<=mlen(v);"
+    "      if(k==='width')      return mlen(v)===WW;"
+    "      if(k==='min-height') return HH>=mlen(v);"
+    "      if(k==='max-height') return HH<=mlen(v);"
+    "      if(k==='height')     return mlen(v)===HH;"
+    "      if(k==='orientation') return v===(WW>=HH?'landscape':'portrait');"
     "      if(k==='prefers-color-scheme') return v==='light';"
     "      if(k==='prefers-reduced-motion'||k==='prefers-contrast') return v==='no-preference';"
     "      if(k==='hover'||k==='any-hover') return v==='hover';"
@@ -1594,11 +1611,19 @@ static const char JD_MODERN_SHIM[] =
     "        var r=term(p); if(neg) r=!r; if(!r) return false; }"
     "      return true; }"
     "    var m=false, cs=q.toLowerCase().replace(/\\s+/g,' ').split(',');"
-    "    for(var i=0;i<cs.length;i++){ if(clause(cs[i])){ m=true; break; } }"
-    "    return { matches:m, media:q, onchange:null,"
-    "      addListener:function(){}, removeListener:function(){},"
-    "      addEventListener:function(){}, removeEventListener:function(){},"
-    "      dispatchEvent:function(){ return false; } }; };"
+    "    for(var i=0;i<cs.length;i++){ if(clause(cs[i])){ m=true; break; } } return m; }"
+    "    var L=[], oc=null, last=ask(), o={ media:q, get matches(){ return ask(); },"
+    "      get onchange(){ return oc; }, set onchange(f){ oc=(typeof f==='function')?f:null; reg(); },"
+    "      addListener:function(f){ this.addEventListener('change',f); }, removeListener:function(f){ this.removeEventListener('change',f); },"
+    "      addEventListener:function(t,f){ if(t==='change'&&f&&L.indexOf(f)<0){ L.push(f); reg(); } },"
+    "      removeEventListener:function(t,f){ var i=L.indexOf(f); if(i>=0) L.splice(i,1); },"
+    "      dispatchEvent:function(e){ [oc].concat(L).forEach(function(f){ try{ if(typeof f==='function') f.call(o,e);"
+    "        else if(f&&f.handleEvent) f.handleEvent(e); }catch(x){ console.error(x); } }); return true; } };"
+    "    function tick(){ var n=ask(); if(n===last) return; last=n; var i={media:q,matches:n}, e;"
+    "      if(typeof g.MediaQueryListEvent==='function') e=new g.MediaQueryListEvent('change',i); else { e=i; e.type='change'; }"
+    "      e.target=o; e.currentTarget=o; o.dispatchEvent(e); }"
+    "    function reg(){ if(MQ.indexOf(tick)<0&&MQ.length<1024) MQ.push(tick); }"
+    "    return o; }; g.__mqTick=function(){ MQ.slice().forEach(function(f){ f(); }); };"
   "  /* --- Canvas 2D minimal (v1: fillRect, clearRect, fillStyle, toDataURL) --- */"
   "  function pngEnc(rgba,w,h){"
   "    var g_crc=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1?0xEDB88320^c>>>1:c>>>1);g_crc[n]=c;}"
@@ -1705,7 +1730,7 @@ static const char JD_MODERN_SHIM[] =
      * The other observers above stay never-fire (no observation, no leak). */
     "  (function(){ function IO(cb){ this._cb=cb; this._live=true; }"
     "    IO.prototype.observe=function(el){ var self=this; if(el===null||el===undefined) return;"
-    "      setTimeout(function(){ if(!self._live) return;"
+    "      __G.__later(function(){ if(!self._live) return;"
     "        var r={x:0,y:0,top:0,left:0,right:0,bottom:0,width:0,height:0};"
     "        try{ self._cb([{isIntersecting:true,intersectionRatio:1,target:el,time:0,"
     "          boundingClientRect:r,intersectionRect:r,"
@@ -1717,7 +1742,7 @@ static const char JD_MODERN_SHIM[] =
     "    g.IntersectionObserver=IO; })();"
     "  (function(){ function RO(cb){ this._cb=cb; this._live=true; }"
     "    RO.prototype.observe=function(el){ var self=this; if(el===null||el===undefined) return;"
-    "      setTimeout(function(){ if(!self._live) return;"
+    "      __G.__later(function(){ if(!self._live) return;"
     "        var r={x:0,y:0,top:0,left:0,right:0,bottom:0,width:0,height:0};"
     "        try{ self._cb([{target:el,contentRect:r,"
     "          borderBoxSize:[{inlineSize:0,blockSize:0}],"
@@ -1730,7 +1755,7 @@ static const char JD_MODERN_SHIM[] =
     "    g.ResizeObserver=RO; })();"
     "  (function(){ function MO(cb){ this._cb=cb; this._live=true; }"
     "    MO.prototype.observe=function(){ var self=this;"
-    "      setTimeout(function(){ if(!self._live) return;"
+    "      __G.__later(function(){ if(!self._live) return;"
     "        try{ self._cb([],self); }catch(e){} },0); };"
     "    MO.prototype.disconnect=function(){ this._live=false; };"
     "    MO.prototype.unobserve=function(){};"
@@ -1761,7 +1786,7 @@ static const char JD_MODERN_SHIM[] =
     /* Viewport/scroll: real only with installed geometry (trusted host), else the
      * normalized identity. outer* and devicePixelRatio stay normalized always. */
     "  function vro(name,i,val){ if(typeof g[name]==='undefined'){ try{ Object.defineProperty(g,name,"
-    "    {get:function(){ var v=dom.viewport(); return v?v[i]:val; },configurable:true}); }"
+    "    {get:function(){ return vpt(i,val); },configurable:true}); }"
     "    catch(e){ try{ g[name]=val; }catch(e2){} } } }"
     "  vro('innerWidth',2,1920); vro('innerHeight',3,1080); ro('outerWidth',1920); ro('outerHeight',1080);"
     "  ro('devicePixelRatio',1); vro('scrollX',0,0); vro('scrollY',1,0); vro('pageXOffset',0,0); vro('pageYOffset',1,0);"
@@ -1905,7 +1930,7 @@ static const char JD_MODERN_SHIM[] =
     "  if(typeof g.FormData==='undefined'){"
     "    g.FormData=function(form){this._e=[];if(form&&form.elements){var els=form.elements;"
     "      for(var i=0;i<els.length;i++){var el=els[i];if(el.name&&!el.disabled){"
-    "        if(el.type==='checkbox'||el.type==='radio'){if(el.checked)this.append(el.name,el.value);}"
+    "        if(el.type==='checkbox'||el.type==='radio'){if(el.checked)this.append(el.name,el.hasAttribute&&!el.hasAttribute('value')?'on':el.value);}"
     "        else if(el.type==='select-multiple'){for(var j=0;j<el.options.length;j++)if(el.options[j].selected)this.append(el.name,el.options[j].value);}"
     "        else if(el.type==='file'){for(var f=0;f<(el.files||[]).length;f++)this.append(el.name,el.files[f]);}"
     "        else if(el.type!=='submit'&&el.type!=='button'&&el.type!=='reset')this.append(el.name,el.value);}}}};"

@@ -1,11 +1,11 @@
 # `src/box_style.c`
 
-> Source: [src/box_style.c:1](../../src/box_style.c#L1) | language `c` | coverage 31.1% | [API index](../index.md)
+> Source: [src/box_style.c:1](../../src/box_style.c#L1) | language `c` | coverage 32.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`tag_row`](#tag_row), [`disp_row`](#disp_row)
-- **Functions:** [`bx_default_for_tag`](#bx_default_for_tag), [`bx_table_role_of`](#bx_table_role_of), [`bx_ua_of_tag`](#bx_ua_of_tag), [`bx_default_for_ua`](#bx_default_for_ua), [`bx_block_ua_box`](#bx_block_ua_box), [`bx_parse_display`](#bx_parse_display), [`bx_place`](#bx_place), [`bx_width_cap`](#bx_width_cap), [`take`](#take), [`bx_width_cap2`](#bx_width_cap2), [`bx_replaced_box`](#bx_replaced_box), [`bx_border_box_h`](#bx_border_box_h), [`bx_pct_block_size`](#bx_pct_block_size), [`bx_definite_content_h`](#bx_definite_content_h), [`bx_content_clipped`](#bx_content_clipped), [`bx_lp_px`](#bx_lp_px), [`bx_content_cap`](#bx_content_cap), [`bx_flex_min_clamp`](#bx_flex_min_clamp), [`bx_border_span`](#bx_border_span), [`bx_background_layer`](#bx_background_layer), [`bx_display_name`](#bx_display_name), [`bx_flex_max_clamp`](#bx_flex_max_clamp), [`bx_place_ex`](#bx_place_ex), [`bx_line_height_px`](#bx_line_height_px)
+- **Functions:** [`bx_default_for_tag`](#bx_default_for_tag), [`bx_table_role_of`](#bx_table_role_of), [`bx_ua_of_tag`](#bx_ua_of_tag), [`bx_default_for_ua`](#bx_default_for_ua), [`bx_block_ua_box`](#bx_block_ua_box), [`bx_parse_display`](#bx_parse_display), [`bx_place`](#bx_place), [`bx_width_cap`](#bx_width_cap), [`take`](#take), [`bx_width_cap2`](#bx_width_cap2), [`bx_replaced_box`](#bx_replaced_box), [`bx_border_box_h`](#bx_border_box_h), [`bx_pct_block_size`](#bx_pct_block_size), [`bx_definite_content_h`](#bx_definite_content_h), [`bx_content_clipped`](#bx_content_clipped), [`bx_rel_shift`](#bx_rel_shift), [`bx_lp_px`](#bx_lp_px), [`bx_content_cap`](#bx_content_cap), [`bx_flex_min_clamp`](#bx_flex_min_clamp), [`bx_border_span`](#bx_border_span), [`bx_background_layer`](#bx_background_layer), [`bx_display_name`](#bx_display_name), [`bx_flex_max_clamp`](#bx_flex_max_clamp), [`bx_place_ex`](#bx_place_ex), [`bx_line_height_px`](#bx_line_height_px)
 - **Macros:** [`BX_TAG_MAX`](#bx_tag_max), [`BX_DISPLAY_MAX`](#bx_display_max), [`BLOCK`](#block), [`INLINE`](#inline), [`IBLOCK`](#iblock), [`LITEM`](#litem), [`NONE`](#none), [`EDG`](#edg), [`ZERO`](#zero), [`T_NO`](#t_no), [`T_TBL`](#t_tbl), [`T_GRP`](#t_grp), [`T_ROW`](#t_row), [`T_CELL`](#t_cell), [`T_CAP`](#t_cap), [`T_COL`](#t_col), [`TAG_N`](#tag_n), [`DISP_N`](#disp_n)
 
 ## Type Diagram
@@ -34,6 +34,7 @@ flowchart LR
     n_src_box_style_c__bx_lp_px(["bx_lp_px"])
     n_src_box_style_c__bx_width_cap2(["bx_width_cap2"])
     n_src_box_style_c__bx_replaced_box(["bx_replaced_box"])
+    n_src_box_style_c__bx_rel_shift(["bx_rel_shift"])
     n_src_box_style_c__bx_border_span(["bx_border_span"])
     n_src_box_style_c__bx_content_cap(["bx_content_cap"])
     n_src_box_style_c__bx_background_layer(["bx_background_layer"])
@@ -48,6 +49,7 @@ flowchart LR
     n_src_box_style_c__bx_width_cap --> n_src_box_style_c__bx_lp_px
     n_src_box_style_c__bx_width_cap2 --> n_src_box_style_c__bx_width_cap
     n_src_box_style_c__bx_replaced_box --> n_src_box_style_c__bx_width_cap
+    n_src_box_style_c__bx_rel_shift --> n_src_box_style_c__bx_lp_px
     n_src_box_style_c__bx_border_span --> n_src_box_style_c__bx_content_cap
     n_src_box_style_c__bx_background_layer --> n_src_box_style_c__bx_lp_px
     n_src_box_style_c__bx_place_ex --> n_src_box_style_c__bx_place
@@ -482,11 +484,43 @@ int bx_content_clipped(int overflow_x, int overflow_y)
 
 ---
 
+<a id="bx_rel_shift"></a>
+
+### `bx_rel_shift`
+
+`function` | [src/box_style.c:372](../../src/box_style.c#L372)
+
+```c
+double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)
+```
+
+position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px + per-mille, the pair of a <length-percentage>; unset/auto px with no percentage = auto).
+
+[`start`](include.video_controls.h.md#start) (left/top) wins over `end`. basis is the containing block's size on that axis; <= 0 = indefinite, where a percentage computes to auto.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `start_px` | `int` |  |  |
+| `start_pct` | `int` |  |  |
+| `end_px` | `int` |  |  |
+| `end_pct` | `int` |  |  |
+| `basis` | `double` |  |  |
+
+**Returns:** `double`
+
+> **Inherited:** Documentation from [`bx_rel_shift`](#bx_rel_shift) (include/box_style.h:273).
+
+*Calls:* [`bx_lp_px`](#bx_lp_px)
+
+---
+
 <a id="bx_lp_px"></a>
 
 ### `bx_lp_px`
 
-`function` | [src/box_style.c:367](../../src/box_style.c#L367)
+`function` | [src/box_style.c:378](../../src/box_style.c#L378)
 
 ```c
 double bx_lp_px(int px_val, int pct_pm, double basis)
@@ -518,7 +552,7 @@ usable length contributes nothing while the absolute half survives. Pure.
 
 > **Inherited:** Documentation from [`bx_lp_px`](#bx_lp_px) (include/box_style.h:267).
 
-*Called by:* [`bx_background_layer`](#bx_background_layer), [`bx_width_cap`](#bx_width_cap)
+*Called by:* [`bx_background_layer`](#bx_background_layer), [`bx_rel_shift`](#bx_rel_shift), [`bx_width_cap`](#bx_width_cap)
 
 ---
 
@@ -526,7 +560,7 @@ usable length contributes nothing while the absolute half survives. Pure.
 
 ### `bx_content_cap`
 
-`function` | [src/box_style.c:378](../../src/box_style.c#L378)
+`function` | [src/box_style.c:389](../../src/box_style.c#L389)
 
 ```c
 double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r)
@@ -549,7 +583,7 @@ With border_box set, the declared width includes the horizontal padding and bord
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_content_cap`](#bx_content_cap) (include/box_style.h:275).
+> **Inherited:** Documentation from [`bx_content_cap`](#bx_content_cap) (include/box_style.h:281).
 
 *Called by:* [`bx_border_span`](#bx_border_span)
 
@@ -559,7 +593,7 @@ With border_box set, the declared width includes the horizontal padding and bord
 
 ### `bx_flex_min_clamp`
 
-`function` | [src/box_style.c:389](../../src/box_style.c#L389)
+`function` | [src/box_style.c:400](../../src/box_style.c#L400)
 
 ```c
 double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h)
@@ -581,7 +615,7 @@ Pure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_flex_min_clamp`](#bx_flex_min_clamp) (include/box_style.h:298).
+> **Inherited:** Documentation from [`bx_flex_min_clamp`](#bx_flex_min_clamp) (include/box_style.h:304).
 
 ---
 
@@ -589,7 +623,7 @@ Pure.
 
 ### `bx_border_span`
 
-`function` | [src/box_style.c:396](../../src/box_style.c#L396)
+`function` | [src/box_style.c:407](../../src/box_style.c#L407)
 
 ```c
 double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r)
@@ -612,7 +646,7 @@ CSS 2.1 10.3.3 / CSS Sizing 3 box-sizing: a content-box [`width`](include.chrome
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_border_span`](#bx_border_span) (include/box_style.h:286).
+> **Inherited:** Documentation from [`bx_border_span`](#bx_border_span) (include/box_style.h:292).
 
 *Calls:* [`bx_content_cap`](#bx_content_cap)
 
@@ -622,7 +656,7 @@ CSS 2.1 10.3.3 / CSS Sizing 3 box-sizing: a content-box [`width`](include.chrome
 
 ### `bx_background_layer`
 
-`function` | [src/box_style.c:415](../../src/box_style.c#L415)
+`function` | [src/box_style.c:426](../../src/box_style.c#L426)
 
 ```c
 int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y)
@@ -648,7 +682,7 @@ int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, dou
 
 ### `bx_display_name`
 
-`function` `const` | [src/box_style.c:454](../../src/box_style.c#L454)
+`function` `const` | [src/box_style.c:465](../../src/box_style.c#L465)
 
 ```c
 const char *bx_display_name(bx_display d)
@@ -674,7 +708,7 @@ Never NULL; an unknown enum value yields "inline".
 
 ### `bx_flex_max_clamp`
 
-`function` | [src/box_style.c:467](../../src/box_style.c#L467)
+`function` | [src/box_style.c:478](../../src/box_style.c#L478)
 
 ```c
 double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h)
@@ -694,7 +728,7 @@ Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hy
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_flex_max_clamp`](#bx_flex_max_clamp) (include/box_style.h:292).
+> **Inherited:** Documentation from [`bx_flex_max_clamp`](#bx_flex_max_clamp) (include/box_style.h:298).
 
 ---
 
@@ -702,7 +736,7 @@ Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hy
 
 ### `bx_place_ex`
 
-`function` | [src/box_style.c:474](../../src/box_style.c#L474)
+`function` | [src/box_style.c:485](../../src/box_style.c#L485)
 
 ```c
 bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center, double avail_w, int has_decl_width)
@@ -729,7 +763,7 @@ bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int cent
 
 ### `bx_line_height_px`
 
-`function` | [src/box_style.c:484](../../src/box_style.c#L484)
+`function` | [src/box_style.c:495](../../src/box_style.c#L495)
 
 ```c
 double bx_line_height_px(int line_scale, double font_px)

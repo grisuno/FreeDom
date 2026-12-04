@@ -134,7 +134,7 @@ static const char JM_SHIM[] =
     "    Object.defineProperty(el,'src',{configurable:true,get:function(){ var v=el.getAttribute('src'); return v===null?'':v; },"
     "      set:function(v){ sa('src',String(v)); load(); }});"
     "    el.setAttribute=function(n,v){ sa(n,v); if(String(n).toLowerCase()==='src') load(); };"
-    "    setTimeout(function(){ if(st.gen===0&&src()!==null) load(); },0);"
+    "    __G.__later(function(){ if(st.gen===0&&src()!==null) load(); },0);"
     "  };"
     "})()";
 

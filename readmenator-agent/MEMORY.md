@@ -2,12 +2,12 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 495 files at commit `97ea74d6b012`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 495 files at commit `bd62ae6a9a22`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (232), `null` (226), `max` (190), `spec` (186), `include` (179), `out` (176), `not` (175), `size` (168), `freedom` (164), `const` (154), `free` (153), `its` (151), `char` (150), `text` (137), `void` (134)
+- Domain vocabulary (term, files): `one` (233), `null` (227), `max` (192), `spec` (185), `include` (179), `out` (178), `not` (175), `size` (169), `freedom` (164), `const` (154), `free` (154), `its` (152), `char` (150), `text` (138), `void` (134)
 - Subsystem `include: browser_ui`: 84 files, core `gui/browser_ui.c`: ui_input_state: Live editable state for one form text control, aliasing a block of the current...
 - Subsystem `src: tab`: 71 files, core `src/tab.c`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
 - Subsystem `src: css`: 61 files, core `src/css.c`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
@@ -68,8 +68,8 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 333 files, 7869 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (1%); median file 177 lines, max 23930.
-- h: 142 files, 2273 symbols; docstrings on 38% of symbols; functions snake_case (98%); types PascalCase (0%); median file 68 lines, max 1387.
+- c: 333 files, 7916 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (1%); median file 177 lines, max 24063.
+- h: 142 files, 2286 symbols; docstrings on 38% of symbols; functions snake_case (98%); types PascalCase (0%); median file 68 lines, max 1387.
 - py: 15 files, 61 symbols; docstrings on 20% of symbols; functions snake_case (100%); median file 123 lines, max 345.
 - sh: 5 files, 0 symbols; median file 11 lines, max 90.
 - Tests: 126 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
@@ -96,7 +96,7 @@ Measured baseline:
 
 ## 7. Session log (preserved across rebuilds)
 
-Append with `readmenator . remember "<note>" --kind <kind> --sem "synonym, synonym"` (kinds: business, decision, rule, workflow, style, deliverable, gotcha, todo, note) or the MCP tool `readmenator.remember`. Record business rules, decisions and their reasons, workflow changes, and anything the next session must not rediscover. `--sem` seeds 3-5 synonyms at write time so `readmenator . recall` finds the note without embeddings.
+Append with `readmenator . remember "<note>" --kind <kind>` (kinds: business, decision, rule, workflow, style, deliverable, gotcha, todo, note) or the MCP tool `readmenator.remember`. Record business rules, decisions and their reasons, workflow changes, and anything the next session must not rediscover.
 
 <!-- readmenator:memory:notes:begin -->
 <!-- readmenator:memory:notes:end -->

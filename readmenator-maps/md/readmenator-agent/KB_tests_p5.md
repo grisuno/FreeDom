@@ -76,6 +76,7 @@ Previous: [KB_tests_p4.md](KB_tests_p4.md)
 - Depends on: `include/anti_fp.h`, `include/identity.h`
 
 ## tests/test_image_decode.c
+- Doc: test_png_16bit_is_srgb: A 16-bit PNG with no gamma chunk is sRGB like any other (PNG 13.13)...
 - Layer: testing
 - Language: c
 - Symbols:
@@ -115,7 +116,8 @@ Previous: [KB_tests_p4.md](KB_tests_p4.md)
   - `test_decode_webp_dimensions_and_pixels` (function, line 454) `static void test_decode_webp_dimensions_and_pixels(void **state)`
   - `test_decode_webp_fail_closed` (function, line 471) `static void test_decode_webp_fail_closed(void **state)`
   - `test_decode_dispatch_routes_webp` (function, line 483) `static void test_decode_dispatch_routes_webp(void **state)`
-  - `main` (function, line 492) `int main(void)`
+  - `test_png_16bit_is_srgb` (function, line 494) `static void test_png_16bit_is_srgb(void **state)`
+  - `main` (function, line 510) `int main(void)`
 - Depends on: `include/image_decode.h`
 
 ## tests/test_img_memo.c

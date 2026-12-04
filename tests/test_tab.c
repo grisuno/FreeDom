@@ -891,6 +891,84 @@ static void test_submit_event_reaches_the_form(void **state) {
     tab_close(t);
 }
 
+/* A submit handler that talks to the network (every modern login) is answered like any other event's:
+ * the worker used to die on it and the window then sent the form itself, password in the URL. */
+static int submit_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                        int *st, char **ob, size_t *ol, char **oct) {
+    (void)method; (void)url; (void)body; (void)bl;
+    ++*(int *)ctx;
+    *st = 200; *ob = strdup("ok"); *ol = 2; *oct = strdup("text/plain");
+    return 0;
+}
+
+static void test_submit_handler_may_use_the_network(void **state) {
+    (void)state;
+    static const char H[] = "<form action='/x'><p><input name=q></p></form><p id=o>no</p><script>"
+        "document.forms[0].addEventListener('submit',function(e){ e.preventDefault();"
+        " var x=new XMLHttpRequest(); x.open('POST','/login',false); x.send('a=1');"
+        " document.getElementById('o').textContent='answer '+x.responseText; });</script>";
+    tab *t = NULL;
+    tab_page p;
+    int calls = 0;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    tab_set_fetcher(t, submit_fetch, &calls);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    dom_node_id q = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(p.view); ++i)
+        if (pv_at(p.view, i)->kind == PV_INPUT) q = pv_at(p.view, i)->node_id;
+    tab_page_free(&p);
+    int prevented = 0;
+    assert_int_equal(tab_submit(t, q, &prevented), TAB_OK);
+    assert_int_equal(prevented, 1);
+    assert_int_equal(calls, 1);
+    assert_int_equal(tab_tick(t, 0, &p), TAB_OK);
+    assert_non_null(strstr(p.text, "answer ok"));
+    tab_page_free(&p);
+    tab_close(t);
+}
+
+/* What a captcha or an OAuth page ends with: form.submit() on a POST form. The data set is the DOM's
+ * (a display:none textarea counts), and Enter in a field clicks the form's button first. */
+static void test_post_form_is_sent_from_the_dom(void **state) {
+    (void)state;
+    static const char H[] = "<form id=f method=post action='/verify?x=1'><p><input name=q value='a b'>"
+        "<textarea name=g-recaptcha-response style='display:none'></textarea>"
+        "<input type=checkbox name=no><input type=checkbox name=yes checked>"
+        "<input type=submit name=go value=Go onclick='1'></form><p id=o>-</p><script>"
+        "var f=document.getElementById('f'); f.querySelector('textarea').value='tok\xc3\xa9&1';"
+        "f.querySelector('[name=go]').addEventListener('click',function(){ document.getElementById('o').textContent='clicked'; });"
+        "f.addEventListener('submit',function(e){ document.getElementById('o').textContent+=' '+e.submitter.name; });"
+        "</script>";
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/d/", 1, 0, 0, &p), TAB_OK);
+    dom_node_id q = DOM_NODE_NONE;
+    for (size_t i = 0; i < pv_count(p.view); ++i)
+        if (pv_at(p.view, i)->kind == PV_INPUT && q == DOM_NODE_NONE) q = pv_at(p.view, i)->node_id;
+    tab_page_free(&p);
+    int prevented = 0;
+    assert_int_equal(tab_submit(t, q, &prevented), TAB_OK);
+    assert_int_equal(prevented, 1);                         /* the page sends it, not the window */
+    assert_int_equal(tab_tick(t, 0, &p), TAB_OK);
+    assert_non_null(strstr(p.text, "clicked go"));
+    assert_int_equal(p.nws, 1);
+    assert_int_equal(p.ws[0].kind, TAB_WS_FORM_POST);
+    assert_string_equal(p.ws[0].data,
+        "/verify?x=1\nq=a+b&g-recaptcha-response=tok%C3%A9%261&yes=on&go=Go");
+    tab_page_free(&p);
+    tab_eval_result e;
+    assert_int_equal(tab_eval(t, "f.submit()", 10, &e), TAB_OK);   /* no events, no submitter */
+    tab_eval_result_free(&e);
+    assert_int_equal(tab_tick(t, 0, &p), TAB_OK);
+    assert_int_equal(p.nws, 1);
+    assert_string_equal(p.ws[0].data, "/verify?x=1\nq=a+b&g-recaptcha-response=tok%C3%A9%261&yes=on");
+    tab_page_free(&p);
+    tab_close(t);
+}
+
 /* A listener that never returns is interrupted like any over-budget script; the worker lives. */
 static void test_endless_listener_is_interrupted(void **state) {
     (void)state;
@@ -5668,6 +5746,8 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_tick_default_always_carries_view),
         cmocka_unit_test(test_lazy_event_without_mutation_sends_no_view),
         cmocka_unit_test(test_submit_event_reaches_the_form),
+        cmocka_unit_test(test_submit_handler_may_use_the_network),
+        cmocka_unit_test(test_post_form_is_sent_from_the_dom),
         cmocka_unit_test(test_endless_listener_is_interrupted),
         cmocka_unit_test(test_busy_worker_dies_with_its_parent),
         cmocka_unit_test(test_lazy_tick_without_mutation_sends_no_view),

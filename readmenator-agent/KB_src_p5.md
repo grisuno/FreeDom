@@ -7,7 +7,7 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
 - Language: c
 - Symbols:
   - `hl_frames` (struct, line 210)
-  - `hl_font_stash` (struct, line 636)
+  - `hl_font_stash` (struct, line 637)
   - `print_usage` (function, line 55) `static void print_usage(FILE *fp, const char *prog)`
   - `is_https_url` (function, line 84) `static int is_https_url(const char *s)`
   - `is_http_url` (function, line 88) `static int is_http_url(const char *s)`
@@ -29,41 +29,41 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `print_dom_css` (function, line 462) `static void print_dom_css(const rd_doc *doc)`
   - `headless_fetch` (function, line 486) `static int headless_fetch(void *ctx, const char *method, const char *url,
                        ...`
-  - `foldback_cookies` (function, line 575) `static void foldback_cookies(const char *url, const char *jar)`
-  - `print_css_drops` (function, line 599) `static void print_css_drops(const char *html, size_t len)`
-  - `hl_font_stash_free` (function, line 644) `static void hl_font_stash_free(hl_font_stash *s)`
-  - `hl_css_sink` (function, line 657) `static void hl_css_sink(void *vctx, const char *url,
+  - `foldback_cookies` (function, line 576) `static void foldback_cookies(const char *url, const char *jar)`
+  - `print_css_drops` (function, line 600) `static void print_css_drops(const char *html, size_t len)`
+  - `hl_font_stash_free` (function, line 645) `static void hl_font_stash_free(hl_font_stash *s)`
+  - `hl_css_sink` (function, line 658) `static void hl_css_sink(void *vctx, const char *url,
                         const char *body, si...`
-  - `hl_font_fetch` (function, line 694) `static int hl_font_fetch(void *vctx, const char *url,
+  - `hl_font_fetch` (function, line 695) `static int hl_font_fetch(void *vctx, const char *url,
                          int *out_status, c...`
-  - `render_page` (function, line 722) `static int render_page(const char *html, size_t len, const char *top_url,
+  - `render_page` (function, line 723) `static int render_page(const char *html, size_t len, const char *top_url,
                        ...`
-  - `first` (function, line 803) `* always cleared first (fetch_and_render may paint several pages per
+  - `first` (function, line 804) `* always cleared first (fetch_and_render may paint several pages per
      * process). A NULL top_...`
-  - `sf_reason` (function, line 1001) `static const char *sf_reason(sf_status ss)`
-  - `fetch_and_render_one` (function, line 1023) `static int fetch_and_render_one(const char *url, char **out_nav)`
-  - `elsewhere` (function, line 1086) `* page whose script immediately forwards elsewhere (e.g. a search engine's
+  - `sf_reason` (function, line 1002) `static const char *sf_reason(sf_status ss)`
+  - `fetch_and_render_one` (function, line 1024) `static int fetch_and_render_one(const char *url, char **out_nav)`
+  - `elsewhere` (function, line 1092) `* page whose script immediately forwards elsewhere (e.g. a search engine's
  * JS-capability inter...`
-  - `parent` (function, line 1112) `* gated by the parent (ln_resolve: a local target stays under the document's
+  - `parent` (function, line 1118) `* gated by the parent (ln_resolve: a local target stays under the document's
  * directory, a remo...`
-  - `run_headless` (function, line 1149) `static int run_headless(const char *target)`
-  - `video_fetch_with_fallback` (function, line 1186) `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
+  - `run_headless` (function, line 1155) `static int run_headless(const char *target)`
+  - `video_fetch_with_fallback` (function, line 1192) `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
                      ...`
-  - `run_dump_video` (function, line 1297) `static int run_dump_video(const char *url)`
-  - `main` (function, line 1316) `int main(int argc, char **argv)`
+  - `run_dump_video` (function, line 1303) `static int run_dump_video(const char *url)`
+  - `main` (function, line 1322) `int main(int argc, char **argv)`
   - `gets` (function, line 482) `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
-  - `pool` (function, line 789) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
-  - `only` (function, line 875) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
-  - `BLOCKED` (function, line 1051) `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
+  - `pool` (function, line 790) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
+  - `only` (function, line 876) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
+  - `BLOCKED` (function, line 1052) `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
   - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
   - `_DEFAULT_SOURCE` (macro, line 10) `#define _DEFAULT_SOURCE`
   - `EXIT_OK` (macro, line 51) `#define EXIT_OK`
   - `EXIT_ERROR` (macro, line 52) `#define EXIT_ERROR`
   - `EXIT_USAGE` (macro, line 53) `#define EXIT_USAGE`
   - `CSS_DROPS_REPORT_MAX` (macro, line 174) `#define CSS_DROPS_REPORT_MAX`
-  - `HL_FONT_MAX_SHEETS` (macro, line 633) `#define HL_FONT_MAX_SHEETS`
-  - `HL_FONT_MAX_BYTES` (macro, line 634) `#define HL_FONT_MAX_BYTES`
-  - `HL_JS_NAV_MAX` (macro, line 1019) `#define HL_JS_NAV_MAX`
+  - `HL_FONT_MAX_SHEETS` (macro, line 634) `#define HL_FONT_MAX_SHEETS`
+  - `HL_FONT_MAX_BYTES` (macro, line 635) `#define HL_FONT_MAX_BYTES`
+  - `HL_JS_NAV_MAX` (macro, line 1020) `#define HL_JS_NAV_MAX`
 - Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
 
 ## src/group_index.c
@@ -294,9 +294,9 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jpeg_err_ctx` (struct, line 153)
-  - `gif_reader` (struct, line 255)
-  - `gif_bits` (struct, line 290)
+  - `jpeg_err_ctx` (struct, line 154)
+  - `gif_reader` (struct, line 256)
+  - `gif_bits` (struct, line 291)
   - `read_be32` (function, line 52) `static uint32_t read_be32(const uint8_t *p)`
   - `img_png_dimensions` (function, line 57) `img_status img_png_dimensions(const uint8_t *bytes, size_t len,
                               uin...`
@@ -305,25 +305,25 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
              double *out_w, do...`
   - `premultiply` (function, line 90) `static void premultiply(uint8_t *data, size_t pixels)`
   - `img_decode_png` (function, line 102) `img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `jpeg_error_longjmp` (function, line 158) `static void jpeg_error_longjmp(j_common_ptr cinfo)`
-  - `jpeg_silence` (function, line 164) `static void jpeg_silence(j_common_ptr cinfo)`
-  - `img_decode_jpeg` (function, line 166) `img_status img_decode_jpeg(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `gr_u8` (function, line 260) `static int gr_u8(gif_reader *r, uint8_t *out)`
-  - `gr_u16le` (function, line 266) `static int gr_u16le(gif_reader *r, uint16_t *out)`
-  - `gr_skip` (function, line 273) `static int gr_skip(gif_reader *r, size_t n)`
-  - `gr_skip_subblocks` (function, line 280) `static int gr_skip_subblocks(gif_reader *r)`
-  - `gb_next_code` (function, line 298) `static int gb_next_code(gif_bits *b, unsigned width, unsigned *out)`
-  - `gif_deinterlace_row` (function, line 319) `static uint32_t gif_deinterlace_row(uint32_t r, uint32_t fh)`
-  - `gif_put_pixel` (function, line 334) `static void gif_put_pixel(uint32_t *canvas, uint32_t cw, uint32_t ch,
+  - `jpeg_error_longjmp` (function, line 159) `static void jpeg_error_longjmp(j_common_ptr cinfo)`
+  - `jpeg_silence` (function, line 165) `static void jpeg_silence(j_common_ptr cinfo)`
+  - `img_decode_jpeg` (function, line 167) `img_status img_decode_jpeg(const uint8_t *bytes, size_t len, img_pixels *out)`
+  - `gr_u8` (function, line 261) `static int gr_u8(gif_reader *r, uint8_t *out)`
+  - `gr_u16le` (function, line 267) `static int gr_u16le(gif_reader *r, uint16_t *out)`
+  - `gr_skip` (function, line 274) `static int gr_skip(gif_reader *r, size_t n)`
+  - `gr_skip_subblocks` (function, line 281) `static int gr_skip_subblocks(gif_reader *r)`
+  - `gb_next_code` (function, line 299) `static int gb_next_code(gif_bits *b, unsigned width, unsigned *out)`
+  - `gif_deinterlace_row` (function, line 320) `static uint32_t gif_deinterlace_row(uint32_t r, uint32_t fh)`
+  - `gif_put_pixel` (function, line 335) `static void gif_put_pixel(uint32_t *canvas, uint32_t cw, uint32_t ch,
                           u...`
-  - `img_decode_gif` (function, line 354) `img_status img_decode_gif(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_decode_webp` (function, line 520) `img_status img_decode_webp(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_decode` (function, line 553) `img_status img_decode(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_pixels_free` (function, line 566) `void img_pixels_free(img_pixels *p)`
-  - `img_format_name` (function, line 575) `const char *img_format_name(img_format f)`
+  - `img_decode_gif` (function, line 355) `img_status img_decode_gif(const uint8_t *bytes, size_t len, img_pixels *out)`
+  - `img_decode_webp` (function, line 521) `img_status img_decode_webp(const uint8_t *bytes, size_t len, img_pixels *out)`
+  - `img_decode` (function, line 554) `img_status img_decode(const uint8_t *bytes, size_t len, img_pixels *out)`
+  - `img_pixels_free` (function, line 567) `void img_pixels_free(img_pixels *p)`
+  - `img_format_name` (function, line 576) `const char *img_format_name(img_format f)`
   - `exit` (function, line 6) `* malformed stream fails closed instead of calling exit(). GIF uses an own pure-C * bounded LZW decoder (no giflib)....`
   - `PNG_IHDR_MIN` (macro, line 34) `#define PNG_IHDR_MIN`
-  - `GIF_LZW_MAX_CODES` (macro, line 253) `#define GIF_LZW_MAX_CODES`
+  - `GIF_LZW_MAX_CODES` (macro, line 254) `#define GIF_LZW_MAX_CODES`
 - Depends on: `include/image_decode.h`
 
 ## src/image_loader.c

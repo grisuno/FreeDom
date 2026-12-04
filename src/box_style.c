@@ -364,6 +364,17 @@ int bx_content_clipped(int overflow_x, int overflow_y) {
             overflow_y == CSS_OF_SCROLL || overflow_y == CSS_OF_AUTO) ? 1 : 0;
 }
 
+static int rel_auto(int px, int pct, double basis) {
+    if (pct != 0 && !(basis > 0.0)) return 1;
+    return pct == 0 && (px == CSS_LEN_UNSET || px == CSS_LEN_AUTO || px == CSS_LEN_END);
+}
+
+double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis) {
+    if (!rel_auto(start_px, start_pct, basis)) return bx_lp_px(start_px, start_pct, basis);
+    if (!rel_auto(end_px, end_pct, basis)) return -bx_lp_px(end_px, end_pct, basis);
+    return 0.0;
+}
+
 double bx_lp_px(int px_val, int pct_pm, double basis) {
     /* A sentinel is the absence of an absolute length, not a huge negative one.
      * Without this a `padding-left: 5%` (px half CSS_LEN_UNSET) would resolve to

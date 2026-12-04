@@ -66,10 +66,10 @@ typedef enum pv_status {
 /* Bound on distinct floated elements (float ids), unchanged. */
 #define PV_MAX_FLOATS 256u
 /* Depth of the flex/grid container chain page_view tracks and the presentation layer
- * walks. Real pages nest a few levels (header > nav > ul, or grid > flex card > flex
- * row); past this the outer levels are dropped and those containers lay out as top
- * level -- degrading to flat layout, never looping. */
-#define PV_CONT_DEPTH 8
+ * walks. A React application nests dozens (Facebook's login form sits under 26 flex columns: at
+ * the old 8 it fell apart); past this the outer levels are dropped and those containers lay out as
+ * top level -- degrading to flat layout, never looping. */
+#define PV_CONT_DEPTH 48
 /* Background-image url() buffer (2026-07-16). Mirrors CSS_URL_MAX in css.h
  * (page_view.c static-asserts they agree); page_view stays decoupled from
  * css.h in this header, like the rest of the css-enum-mirroring int fields.

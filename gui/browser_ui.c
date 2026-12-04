@@ -748,12 +748,15 @@ static void freebug_pointer_motion(browser_window *w);
 static void freebug_pointer_axis(browser_window *w, wl_fixed_t value);
 
 static void redraw(browser_window *w);
-enum { WIN_ACT_EVENT = 1, WIN_ACT_CLOSE, WIN_ACT_FOCUS, WIN_ACT_NAV, WIN_ACT_TICK, WIN_ACT_OPEN };   /* spec/popup_link.md */
+enum { WIN_ACT_EVENT = 1, WIN_ACT_CLOSE, WIN_ACT_FOCUS, WIN_ACT_NAV, WIN_ACT_TICK, WIN_ACT_OPEN,
+       WIN_ACT_POST };   /* spec/popup_link.md */
 static void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
                         const char *data, size_t len);
 static int tab_index_of_uid(const browser_window *w, uint32_t uid);
 static void popup_open(browser_window *w, uint32_t opener, const char *url, int token);
 static void frames_drain(browser_window *w);
+static void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len,
+                           const char *content_type);
 static void refresh_frame_images(browser_window *w);
 static uint32_t gui_frame_uid(void *ctx);
 struct tab_page;
@@ -1903,7 +1906,7 @@ static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body
     int is_post = (method != NULL && (strcmp(method, "POST") == 0 || strcmp(method, "post") == 0));
     sf_status s = is_post
         ? fetch_post_navigable(abs, &p->cfg, body, body_len,
-                               "application/x-www-form-urlencoded", &resp, &dg, p->relaxed)
+                               "", &resp, &dg, p->relaxed)
         : (p->part[0] != '\0' ? cf_get(p->part, abs, &p->cfg, &resp, &dg, p->relaxed)
                               : fetch_follow_navigable(abs, &p->cfg, &resp, &dg, p->relaxed));
     if (getenv("FREEDOM_TRACE_FETCH") != NULL)
@@ -1918,6 +1921,7 @@ static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body
     *out_body = rb; *out_body_len = resp.body_len;
     *out_ctype = (resp.content_type != NULL) ? strdup(resp.content_type) : NULL;
     tab_report_response_headers(resp.headers);   /* what the page's XHR/fetch may read */
+    tab_report_final_url(resp.final_url);
     sf_response_free(&resp);
     return 0;
 }
@@ -2171,6 +2175,7 @@ typedef struct fetch_job {
     /* Output (filled by the thread). */
     sf_status status;
     int       downgraded;        /* DOWNGRADE_* */
+    int       redirected;        /* url is now where the document came from, not what was asked */
     char      tls[24], group[48]; /* negotiated by the transfer that delivered html */
     char     *html;              /* response body (owned), or NULL */
     size_t    html_len;
@@ -2244,6 +2249,15 @@ static void *fetch_thread(void *arg) {
                                &resp, &j->downgraded, j->allowlisted)
         : fetch_follow_navigable(j->url, &cfg, &resp, &j->downgraded, j->allowlisted);
 
+    /* The document belongs to where it came from: its origin, trust, cookies and location are the
+     * final URL's. One whose origin is unknown is refused, never lent the requested one's. */
+    if (s == SF_OK && !j->is_post) {
+        char doc_url[SF_MAX_URL];
+        int rd = sf_document_url(j->url, resp.final_url, doc_url, sizeof doc_url);
+        char *u = (rd == 1) ? strdup(doc_url) : NULL;
+        if (rd < 0 || (rd == 1 && u == NULL)) s = SF_ERR_INVALID_URL;
+        if (u != NULL) { free(j->url); j->url = u; j->redirected = 1; }
+    }
     j->status = s;
     if (s == SF_OK) {
         j->html = (char *)resp.body; resp.body = NULL; /* move ownership to the job */
@@ -3174,6 +3188,7 @@ static void post_preview(void *ctx, char *title, pv_view *view) {
         j->html_len = lj->html_len;
     }
     j->downgraded = lj->downgraded;
+    j->redirected = lj->redirected;
     j->is_post = lj->is_post;
     memcpy(j->tls, lj->tls, sizeof j->tls);
     memcpy(j->group, lj->group, sizeof j->group);
@@ -4153,6 +4168,7 @@ typedef struct rc_frag {
      * three lines instead of one. */
     const rd_block *repl;
     double      repl_w, repl_h;
+    double      repl_dy;   /* position:relative shift of the picture */
     double      repl_asc;  /* part above the baseline; 0 = all of it (an image) */
 } rc_frag;
 
@@ -5797,6 +5813,42 @@ static int css_replaced_box(const rd_doc *doc, const rd_block *b, double avail_w
                            avail_w, dw, dh);
 }
 
+/* position:relative on an image (CSS 2.1 9.4.3): the picture moves, the flow keeps its place. Its own
+ * box never opens in the flow (own_box_id), so the shift is applied to what paints it: the row, or the
+ * fragment of an inline picture. The containing block is the box the image sits in. */
+static void shift_relative_images(rc_layout *L, const rd_doc *doc, double content_w) {
+    if (doc == NULL || rd_box_count(doc) == 0) return;
+    int last_id = -1;                      /* consecutive images usually share their parent box */
+    double cb_w = content_w, cb_h = 0.0;
+    for (size_t r = 0; r < L->nrow; ++r) {
+        rc_row *row = &L->rows[r];
+        size_t n = (row->kind == RC_IMAGE) ? 1 : (row->kind == RC_TEXT) ? row->count : 0;
+        for (size_t k = 0; k < n; ++k) {
+            rc_frag *f = (row->kind == RC_TEXT) ? &L->frags[row->first + k] : NULL;
+            const rd_block *b = (f != NULL) ? f->repl : row->blk;
+            if (b == NULL || b->kind != RD_IMAGE || b->own_box_id < 0) continue;
+            const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
+            if (d == NULL || d->position != BT_POS_RELATIVE) continue;
+            if (b->block_id != last_id) {
+                last_id = b->block_id;
+                cb_w = content_w;
+                cb_h = 0.0;
+                for (size_t i = 0; b->block_id >= 0 && i < L->nbox; ++i) {
+                    const rc_box *x = &L->boxes[i];
+                    if (x->block_id != b->block_id) continue;
+                    cb_w = x->w - box_edge_px(x->bord_lw) - box_edge_px(x->bord_rw);
+                    cb_h = (double)x->box_h;
+                    break;
+                }
+            }
+            double dx = bx_rel_shift(d->inset_left, d->inset_left_pct, d->inset_right, d->inset_right_pct, cb_w);
+            double dy = bx_rel_shift(d->inset_top, d->inset_top_pct, d->inset_bottom, d->inset_bottom_pct, cb_h);
+            if (f != NULL) { f->x += dx; f->repl_dy = dy; }
+            else { row->x_off += dx; row->top += dy; }
+        }
+    }
+}
+
 static int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
                              rc_state *s, const ui_theme *th, const rd_block *b,
                              double content_w, const rd_doc *doc) {
@@ -6581,15 +6633,14 @@ static int block_leaves_flow(const rd_doc *doc, const rd_block *bk);
 
 static int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
 
-/* Outer width of run k when it is an EMPTY inline-block with a declared width (an icon
+/* Outer width of a run that is an EMPTY inline-block with a declared width (an icon
  * atom), 0 otherwise -- the same edges reconcile_boxes_below spends placing it. */
-static double empty_atom_outer_w(const rd_doc *doc, size_t k, const rd_block *bk) {
+static double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk) {
     if (bk->kind != RD_PARAGRAPH || bk->block_id < 0 ||
         (bk->text != NULL && bk->text[0] != '\0'))
         return 0.0;
     const pv_box_def *d = rd_box_at(doc, (size_t)bk->block_id);
     if (d == NULL || d->display != CSS_DISP_INLINE_BLOCK || d->box_w <= 0) return 0.0;
-    if (!empty_atom_continues_line(doc, k, bk->block_id) && bk->block_break) return 0.0;
     double pl = box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_edge_px(d->bord_lw);
     double pr = box_pad_px(d->pad_r, d->pad_r_pct, 0.0) + box_edge_px(d->bord_rw);
     double ml = bx_lp_px(d->box_l, 0, 0.0) - box_pad_px(d->pad_l, d->pad_l_pct, 0.0);
@@ -6676,7 +6727,7 @@ static double measure_item_w_at(cairo_t *cr, const browser_window *w,
          * it adds to that line's width exactly as the layout places it
          * (flow_nested_block); one on its own row counts as max, not sum. */
         double rw = replaced_item_width(w, bk);
-        double aw = empty_atom_outer_w(doc, k, bk);
+        double aw = empty_atom_outer_w(doc, bk);
         double dw = sized_block_content_w(doc, bk);
         if (dw > 0.0) {
             /* A block with a definite width contributes that width to its container's
@@ -9066,16 +9117,15 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th,
          * own rows (and child boxes) move with it. Inset UNSET/AUTO → 0 offset
          * on that axis (the box anchors at its in-flow position). */
         if (def->position == BT_POS_RELATIVE || def->position == BT_POS_STICKY) {
+            double cb_h = 0.0;                       /* containing block height, 0 = indefinite */
+            if (s->box_depth > 0 && s->box_stack[s->box_depth - 1].box_idx < L->nbox)
+                cb_h = (double)L->boxes[s->box_stack[s->box_depth - 1].box_idx].box_h;
             /* R8: right pushes ← (negative x) and bottom pushes ↑ (negative top),
              * same semantics as box_tree.c R8. left beats right, top beats bottom. */
-            int l_unset = (def->inset_left == PV_LEN_UNSET || def->inset_left == (int)PV_LEN_UNSET + 1);
-            int t_unset = (def->inset_top  == PV_LEN_UNSET || def->inset_top  == (int)PV_LEN_UNSET + 1);
-            int r_unset = (def->inset_right == PV_LEN_UNSET || def->inset_right == (int)PV_LEN_UNSET + 1);
-            int b_unset = (def->inset_bottom == PV_LEN_UNSET || def->inset_bottom == (int)PV_LEN_UNSET + 1);
-            if (!l_unset) { bx->x += (double)def->inset_left; rel_dx = (double)def->inset_left; }
-            else if (!r_unset) { bx->x -= (double)def->inset_right; rel_dx = -(double)def->inset_right; }
-            if (!t_unset) { bx->top += (double)def->inset_top; rel_dy = (double)def->inset_top; }
-            else if (!b_unset) { bx->top -= (double)def->inset_bottom; rel_dy = -(double)def->inset_bottom; }
+            rel_dx = bx_rel_shift(def->inset_left, def->inset_left_pct, def->inset_right, def->inset_right_pct, ctx_w);
+            rel_dy = bx_rel_shift(def->inset_top, def->inset_top_pct, def->inset_bottom, def->inset_bottom_pct, cb_h);
+            bx->x += rel_dx;
+            bx->top += rel_dy;
         }
     }
     s->cur_top += bt + pt;       /* inner content starts below the top border + padding */
@@ -10422,6 +10472,10 @@ static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                         (bbox == inner ||
                          bt_in_subtree(doc->boxes, rd_box_count(doc), (size_t)inner, (size_t)bbox)))
                         bbox = col_fbx;
+                    /* The same for the founder's own single run: the button alone in its float. */
+                    else if (col_fbx >= 0 && inner == col_fbx && bbox >= 0 && bbox != col_fbx &&
+                             dc->re[r] == dc->rs[r] + 1 && bbox == f0->block_id)
+                        bbox = col_fbx;
                 }
                 if (bbox >= 0)
                     /* Boxes ALREADY OPEN on the parent state are what ctx_left/ctx_w (the
@@ -11009,7 +11063,7 @@ static int runs_share_float(const rd_doc *doc, size_t i, size_t j, int fid) {
         if (bk->float_id != fid) return 0;
         /* Content is text or a sized atom: an icon-and-caret toggle (two empty
          * inline-blocks in a flex `a`) is still the float's whole content. */
-        if ((bk->text != NULL && bk->text[0] != '\0') || empty_atom_outer_w(doc, k, bk) > 0.0)
+        if ((bk->text != NULL && bk->text[0] != '\0') || empty_atom_outer_w(doc, bk) > 0.0)
             text = 1;
     }
     return text;
@@ -11560,6 +11614,7 @@ static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
     rc_float_clear(&s);
     L->total_h = s.cur_top;
     align_inline_boxes(L, content_w);
+    shift_relative_images(L, doc, content_w);
 }
 
 static void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
@@ -14616,7 +14671,7 @@ static void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout
          * sitting on the baseline, instead of owning a row. */
         if (f->repl != NULL) {
             paint_inline_replaced(cr, w, f, fx,
-                                  baseline - ((f->repl_asc > 0.0) ? f->repl_asc : f->repl_h));
+                                  baseline - ((f->repl_asc > 0.0) ? f->repl_asc : f->repl_h) + f->repl_dy);
             continue;
         }
         /* Inline background (<code>, <mark>, a highlighted <span>): fills behind
@@ -15718,27 +15773,28 @@ static void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_l
      * so height:0 + overflow:hidden hides all content (CSS standard overflow
      * clipping). */
     int own_clip = 0;
-    if (def != NULL && (bx->box_h > 0 || bx->box_h_set)
-        && (def->overflow_y != CSS_OF_VISIBLE && def->overflow_y != CSS_OF_UNSET)) {
+    if (def != NULL && ov_box_clips(def)) {
+        double cy, cx, cw, ch;
+        rc_box whole = *bx;                      /* every fragment of the box, not just this one */
+        (void)ov_box_bounds(L, bx->block_id, &whole);
+        ov_content_rect(&whole, def, origin, left, &cy, &cx, &cw, &ch);
+        if (bx->box_h_set && whole.h <= 0.0) ch = 0.0;   /* height:0 + overflow:hidden hides it all */
         cairo_save(cr);
         own_clip = 1;
-        /* box_edge_px: an unset border width is the INT_MIN sentinel, and
-         * adding two of them in int was signed overflow (UB, found by UBSan). */
-        double ox = left + bx->x + box_edge_px(bx->bord_lw);
-        double oy = origin + bx->top + box_edge_px(bx->bord_tw);
-        double ow = bx->w - (box_edge_px(bx->bord_lw) + box_edge_px(bx->bord_rw));
-        double oh = bx->h - (box_edge_px(bx->bord_tw) + box_edge_px(bx->bord_bw));
-        if (ow < 0.0) ow = 0.0;
-        if (oh < 0.0) oh = 0.0;
-        cairo_rectangle(cr, ox, oy, ow, oh);
+        /* The box's own clip moves with its transform (Transforms 1 section 3): a selected tile
+         * `transform:scale(.8); overflow:hidden` showed its image over the unscaled rect. */
+        cairo_matrix_t ctm;
+        cairo_get_matrix(cr, &ctm);
+        cairo_transform(cr, &m);
+        cairo_rectangle(cr, cx, cy, cw, ch);
+        cairo_set_matrix(cr, &ctm);
         cairo_clip(cr);
     }
     for (size_t j = 0; j < L->nrow; ++j) {
         const rc_row *r = &L->rows[j];
         if (row_owner_block_id(L, r) != bx->block_id) continue;
-        /* Overflow-clip ancestor resolution stays at the UNTRANSFORMED position
-         * (untransformed layout geometry); only the painted content moves. */
-        ov_reconcile(cr, ov_stack, &ov_depth, w->doc, bx->block_id, L, origin, left);
+        /* The ANCESTORS' overflow clips stay where they are: only the box itself moves. */
+        ov_reconcile(cr, ov_stack, &ov_depth, w->doc, def->parent_id, L, origin, left);
         double ry = origin + r->top;
         if (!(ry + cull_ty + r->height < content_top || ry + cull_ty > content_top + content_h)) {
             cairo_save(cr);
@@ -18434,7 +18490,9 @@ static int frame_box_above(const rd_doc *doc, int fbox, int occ) {
     if (ab->position == CSS_POS_UNSET || ab->position == CSS_POS_STATIC || ab->z_index == CSS_LEN_UNSET)
         return 0;
     int oz = (ob->z_index == CSS_LEN_UNSET) ? 0 : ob->z_index;
-    return ab->z_index > oz;
+    /* Equal levels paint in tree order (CSS 2.1 App E): siblings' box ids follow the document
+     * (reCAPTCHA's backdrop and its frame wrapper both say z-index:2000000000). */
+    return ab->z_index > oz || (ab->z_index == oz && a > occ);
 }
 
 /* Same walk as hit_text_frags: the positioned layer top-down (an absolutely positioned
@@ -19162,6 +19220,28 @@ static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_
 
 static void win_apply_ops(browser_window *w, const tab_page *page) {
     if (w->live.uid == 0 || !page_trusted(w)) return;
+    /* The page submitted a POST form itself (spec/form.md): https only, resolved against its own URL,
+     * sent from the loop like every navigation a page asks for. The last one wins. */
+    const tab_ws_op *fp = NULL;
+    for (size_t i = 0; i < page->nws; ++i)
+        if (page->ws[i].kind == TAB_WS_FORM_POST) fp = &page->ws[i];
+    const char *nl = (fp != NULL) ? memchr(fp->data, '\n', fp->len) : NULL;
+    if (nl != NULL && w->cur_top != NULL) {
+        char *action = strndup(fp->data, (size_t)(nl - fp->data));
+        ln_result ln;
+        if (action != NULL && ln_resolve(w->cur_top, action, &ln) == LN_OK
+            && ln.action == LN_NAVIGATE && ln.kind == LN_TARGET_HTTPS) {
+            size_t ul = strlen(ln.target), bl = fp->len - (size_t)(nl - fp->data);   /* body with its \n */
+            char *m = (bl <= FBK_MAX_MSG * 4) ? (char *)malloc(ul + bl) : NULL;
+            if (m != NULL) {
+                memcpy(m, ln.target, ul);
+                memcpy(m + ul, nl, bl);
+                win_enqueue(w, WIN_ACT_POST, w->live.uid, 0, 0, m, ul + bl);
+                free(m);
+            }
+        }
+        free(action);
+    }
     win_apply_ops_as(w, w->live.uid, w->cur_top, w->live.script_opened, page);
 }
 
@@ -19338,6 +19418,12 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
         tab_page_free(&page);
     } else if (a->act == WIN_ACT_NAV && a->data != NULL) {
         if (gui_navigate(w, a->data) == BROWSER_OK) do_load(w, a->data);
+    } else if (a->act == WIN_ACT_POST && a->data != NULL) {   /* "url\nbody", gated when queued */
+        char *nl = strchr(a->data, '\n');
+        if (nl != NULL) {
+            *nl = '\0';
+            do_submit_post(w, a->data, nl + 1, a->len - (size_t)(nl + 1 - a->data), FM_CONTENT_TYPE_URLENCODED);
+        }
     } else if (a->act == WIN_ACT_TICK && w->live.tab_worker != NULL && w->live.js_ticks_left > 0) {
         w->live.js_ticks_left--;
         tab_page page;
@@ -19508,6 +19594,15 @@ static const rd_block *control_of_node(const browser_window *w, int node, int ty
     return NULL;
 }
 
+static int form_has_password(const browser_window *w, int node) {
+    const rd_block *b = control_of_node(w, node, -1);
+    for (size_t i = 0; b != NULL && b->form_id >= 0 && i < rd_count(w->doc); ++i) {
+        const rd_block *f = rd_at(w->doc, i);
+        if (f->kind == RD_INPUT && f->form_id == b->form_id && f->input_type == PV_IN_PASSWORD) return 1;
+    }
+    return 0;
+}
+
 /* Starts the next queued event on the page's worker, unless it is busy. */
 static void input_pump(browser_window *w) {
     if (w->live.tab_worker == NULL) { iq_clear(&w->live.inputs); return; }
@@ -19535,6 +19630,10 @@ static int input_default(browser_window *w, const iq_item *it, int prevented, in
         return 0;
     }
     if (navigated || prevented) return 0;
+    if (it->kind == IQ_EVENT && it->submit_node >= 0) {      /* Enter in a field: implicit submission */
+        submit_form(w, control_of_node(w, it->submit_node, -1));
+        return 1;
+    }
     if (it->kind == IQ_CLICK && it->href != NULL) {
         follow_link(w, it->href);
         return 1;
@@ -19579,7 +19678,14 @@ static void on_tab_async(browser_window *w) {
     if (kind == TAB_JOB_INPUT && it.kind == IQ_SUBMIT) {
         /* The handlers' mutations travel with a tick: ask for one now. */
         if (w->live.js_ticks_left > 0) { w->live.js_tick_elapsed = 0; w->live.js_tick_due_ms = now_ms(); }
-        (void)input_default(w, &it, (st == TAB_OK) ? tp.default_prevented : 0, 0);
+        int prevented = (st == TAB_OK) ? tp.default_prevented : 0;
+        /* A page that died in its submit handler was going to send this itself: its password never
+         * goes out through the form's own (often GET) action instead. */
+        if (st != TAB_OK && form_has_password(w, it.node)) {
+            prevented = 1;
+            browser_set_status(&w->bs, "The page stopped responding: the form was not sent.", now_ms());
+        }
+        (void)input_default(w, &it, prevented, 0);
     } else if (kind != 0 && st == TAB_OK) {
         /* Nothing on screen moved when the document is untouched and the console (shown by
          * Freebug) did not grow; a navigation or a new tab repaints on its own path. */
@@ -19720,14 +19826,15 @@ static const rd_block *input_at_point(browser_window *w, double px, double py) {
  * allowlist, Tor/I2P realm route) and the SAME navigability fallbacks: a POST to a
  * .onion is routed through Tor instead of failing SF_ERR_NETWORK, and never reaches
  * the network under weaker rules than a GET (Zero Trust). */
-static void do_submit_post(browser_window *w, const fm_plan *plan) {
+static void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len,
+                           const char *content_type) {
     w->net_gen++;        /* new navigation: supersede any in-flight fetch */
     nav_supersede(w);
     w->menu_open = 0;
 
     sf_config cfg;
     fetch_prep pr;
-    if (!prepare_fetch(w, plan->url, &cfg, &pr)) {
+    if (!prepare_fetch(w, url, &cfg, &pr)) {
         clear_doc(w);
         w->scroll = 0.0; w->focused_input = -1; w->loading = 0;
         set_cache(w, NULL, 0, NULL);
@@ -19735,8 +19842,7 @@ static void do_submit_post(browser_window *w, const fm_plan *plan) {
         return;
     }
 
-    if (!fetch_launch(w, plan->url, &cfg, pr.allowlisted, 1,
-                      plan->body, plan->body_len, plan->content_type)) {
+    if (!fetch_launch(w, url, &cfg, pr.allowlisted, 1, body, body_len, content_type)) {
         clear_doc(w);
         w->scroll = 0.0; w->loading = 0;
         set_cache(w, NULL, 0, NULL);
@@ -19851,6 +19957,7 @@ static void adopt_document(browser_window *w, fetch_job *j) {
     w->conn_downgrade = j->downgraded;
     memcpy(w->conn_tls, j->tls, sizeof w->conn_tls);
     memcpy(w->conn_group, j->group, sizeof w->conn_group);
+    if (j->redirected) (void)browser_replace_state(&w->bs, j->url);   /* same entry, its real address */
     if (j->is_post) browser_set_url_bar(&w->bs, j->url); /* reflect action URL; no history push */
 }
 
@@ -20017,6 +20124,18 @@ static void drain_fetch_results(browser_window *w) {
 /* A click on a checkbox flips it; on a radio it selects it and clears the others of the same
  * group (same form, same non-empty name) -- HTML 4.10.5.1.16 / .17. Only the live state changes:
  * the markup is never rewritten, and a submit reads this state. */
+/* The click event of a form control the window handled itself (focus, a toggle): the page hears it too. */
+static void click_control(browser_window *w, const rd_block *ctl) {
+    if (!w->caps.js || w->live.tab_worker == NULL || ctl->node_id == DOM_NODE_NONE) return;
+    double ctop, ch;
+    content_geometry(w, &ctop, &ch);
+    iq_item it;
+    iq_item_init(&it, IQ_CLICK, (int)ctl->node_id);
+    it.x = (int)lround(w->ptr_x);
+    it.y = (int)lround(w->ptr_y - ctop);
+    input_post(w, &it);
+}
+
 static void toggle_choice(browser_window *w, const rd_block *ctl) {
     ui_input_state *st = find_input_state(w, ctl);
     if (st == NULL) return;
@@ -20131,7 +20250,7 @@ static void submit_form_now(browser_window *w, const rd_block *rep) {
         return;
     }
     if (plan.kind == FM_POST_REQUEST) {
-        do_submit_post(w, &plan);
+        do_submit_post(w, plan.url, plan.body, plan.body_len, plan.content_type);
     }
 }
 
@@ -21931,6 +22050,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             } else if (ctl->input_type == PV_IN_CHECKBOX || ctl->input_type == PV_IN_RADIO) {
                 toggle_choice(w, ctl);
                 if (w->config_page) submit_form(w, ctl);   /* settings apply at once (Firefox) */
+                else click_control(w, ctl);      /* the page's own state and listeners */
             } else if (input_is_editable(ctl->input_type)) {
                 for (size_t i = 0; i < w->input_count; ++i) {
                     if (w->inputs[i].blk == ctl) {
@@ -21943,7 +22063,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
                     }
                 }
             }
-            /* PV_IN_BUTTON (reset/generic) is inert in v1. */
+            if (input_is_editable(ctl->input_type) || ctl->input_type == PV_IN_BUTTON) click_control(w, ctl);
         } else {
             /* Clicking non-input: dispatch blur on old if any. */
             if (old_nid != DOM_NODE_NONE)
@@ -22940,8 +23060,21 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
             dispatch_js_event(w, nid, "change", js_key, kc, old_val);
             /* The handler may have navigated or removed the field: focus is then gone. */
             if (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count) {
-                /* Focus stays in the field (Firefox): a page that cancels the submit keeps typing. */
-                submit_form(w, w->inputs[w->focused_input].blk);
+                /* Focus stays in the field (Firefox): a page that cancels the submit keeps typing.
+                 * The page sees the key first; submitting is what Enter does if it is not cancelled. */
+                const rd_block *fb = w->inputs[w->focused_input].blk;
+                if (w->caps.js && w->live.tab_worker != NULL && fb != NULL && fb->node_id != DOM_NODE_NONE
+                    && !w->config_page) {
+                    iq_item it;
+                    iq_item_init(&it, IQ_EVENT, (int)fb->node_id);
+                    snprintf(it.type, sizeof it.type, "keydown");
+                    snprintf(it.key, sizeof it.key, "Enter");
+                    it.key_code = 13;
+                    it.submit_node = (int)fb->node_id;
+                    input_post(w, &it);
+                } else {
+                    submit_form(w, fb);
+                }
             }
         } else if (sym == XKB_KEY_BackSpace) {
             tf_backspace(field);

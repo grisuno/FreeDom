@@ -1,11 +1,11 @@
 # `src/js_events.c`
 
-> Source: [src/js_events.c:1](../../src/js_events.c#L1) | language `c` | coverage 18.2% | [API index](../index.md)
+> Source: [src/js_events.c:1](../../src/js_events.c#L1) | language `c` | coverage 16.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jd_click_state`](#jd_click_state)
-- **Functions:** [`jd_click_state_new`](#jd_click_state_new), [`jd_click_state_free`](#jd_click_state_free), [`jd_install_events`](#jd_install_events), [`jd_fire_click`](#jd_fire_click), [`jd_fire_click_at`](#jd_fire_click_at), [`jd_fire_submit`](#jd_fire_submit), [`jd_fire_event`](#jd_fire_event), [`jd_fire_mouse_event`](#jd_fire_mouse_event)
+- **Functions:** [`jd_click_state_new`](#jd_click_state_new), [`jd_click_state_free`](#jd_click_state_free), [`jd_install_events`](#jd_install_events), [`jd_fire_click`](#jd_fire_click), [`jd_fire_click_at`](#jd_fire_click_at), [`jd_fire_submit_from`](#jd_fire_submit_from), [`jd_fire_submit`](#jd_fire_submit), [`jd_fire_event`](#jd_fire_event), [`jd_fire_mouse_event`](#jd_fire_mouse_event)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -19,6 +19,7 @@ flowchart LR
     n_src_js_events_c__jd_install_events(["jd_install_events"])
     n_src_js_dom_internal_h__jd_opaque_get["js_dom_internal.jd_opaque_get"]
     n_src_js_sandbox_c__js_context_raw["js_sandbox.js_context_raw"]
+    n_src_js_events_c__jd_fire_submit_from(["jd_fire_submit_from"])
     n_src_js_events_c__jd_fire_submit(["jd_fire_submit"])
     n_src_js_events_c__jd_fire_event(["jd_fire_event"])
     n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
@@ -28,6 +29,7 @@ flowchart LR
     n_src_js_events_c__jd_install_events -.-> n_src_js_dom_internal_h__jd_opaque_get
     n_src_js_events_c__jd_install_events -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_click_at -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_events_c__jd_fire_submit_from -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_submit -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_event -.-> n_gui_browser_ui_c__strcmp
     n_src_js_events_c__jd_fire_event -.-> n_src_js_sandbox_c__js_context_raw
@@ -158,19 +160,43 @@ int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int cli
 
 ---
 
-<a id="jd_fire_submit"></a>
+<a id="jd_fire_submit_from"></a>
 
-### `jd_fire_submit`
+### `jd_fire_submit_from`
 
 `function` | [src/js_events.c:85](../../src/js_events.c#L85)
 
 ```c
-int jd_fire_submit(js_context *ctx, dom_node_id form_node_id)
+int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from)
 ```
 
 Fires the submit event for form_node_id.
 
 Returns 0 if preventDefault() was called, 1 if the default action should proceed.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `form_node_id` | `dom_node_id` |  |  |
+| `from` | `dom_node_id` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+---
+
+<a id="jd_fire_submit"></a>
+
+### `jd_fire_submit`
+
+`function` | [src/js_events.c:97](../../src/js_events.c#L97)
+
+```c
+int jd_fire_submit(js_context *ctx, dom_node_id form_node_id)
+```
 
 **Parameters**
 
@@ -191,7 +217,7 @@ Returns 0 if preventDefault() was called, 1 if the default action should proceed
 
 ### `jd_fire_event`
 
-`function` | [src/js_events.c:155](../../src/js_events.c#L155)
+`function` | [src/js_events.c:167](../../src/js_events.c#L167)
 
 ```c
 int jd_fire_event(js_context *ctx, dom_node_id node_id, const char *event_type, const char *key, int key_code, const char *value)
@@ -220,7 +246,7 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id, const char *event_type, 
 
 ### `jd_fire_mouse_event`
 
-`function` | [src/js_events.c:204](../../src/js_events.c#L204)
+`function` | [src/js_events.c:216](../../src/js_events.c#L216)
 
 ```c
 int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button)

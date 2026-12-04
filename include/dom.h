@@ -66,6 +66,10 @@ int dom_is_connected(const dom_index *idx, dom_node_id node);
 
 /* Writes up to cap matching ids (in document order) into out; returns the total
  * match count (which may exceed cap, so the caller can size a buffer). */
+/* getElementsByTagName: the elements IN the document, in tree order (dom_get_by_tag also lists the ones
+ * a script created or removed). cap must hold dom_get_by_tag's total. Returns how many. */
+size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);
+
 size_t dom_get_by_tag(const dom_index *idx, const char *tag,
                       dom_node_id *out, size_t cap);
 size_t dom_get_by_class(const dom_index *idx, const char *cls,

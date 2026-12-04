@@ -382,80 +382,81 @@ Depends on: `include/css_chain.h`, `include/css_select.h`, `include/dom.h`, `inc
 - `pm_put` (function) `src/dom.c:183` `static int pm_put(ptrmap *m, const void *key, dom_node_id id)`
 - `pm_get` (function) `src/dom.c:200` `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)`
 - `pm_free` (function) `src/dom.c:211` `static void pm_free(ptrmap *m)`
-- `node_next` (function) `src/dom.c:233` `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` -- struct dom_index { lxb_dom_node_t      **nodes;    /* arena: id -> element node, in document order size_t...
-- `valid` (function) `src/dom.c:243` `static int valid(const dom_index *idx, dom_node_id n)`
-- `index_element` (function) `src/dom.c:255` `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)` -- A handle that is an ELEMENT: every element-only operation (tag, attributes, selectors, innerHTML, being a parent)...
-- `dom_build` (function) `src/dom.c:292` `dom_status dom_build(const hp_document *doc, dom_index **out)`
-- `dom_free` (function) `src/dom.c:333` `void dom_free(dom_index *idx)`
-- `dom_mutation_count` (function) `src/dom.c:345` `uint64_t dom_mutation_count(const dom_index *idx)`
-- `dom_note_repaint` (function) `src/dom.c:349` `void dom_note_repaint(dom_index *idx)`
-- `dom_node_count` (function) `src/dom.c:353` `size_t dom_node_count(const dom_index *idx)`
-- `node_in_document` (function) `src/dom.c:361` `static int node_in_document(const lxb_dom_node_t *node)` -- 1 when `node` is in the document tree (its topmost ancestor is the document node).
-- `dom_get_element_by_id` (function) `src/dom.c:367` `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
-- `dom_is_connected` (function) `src/dom.c:373` `int dom_is_connected(const dom_index *idx, dom_node_id node)`
-- `dom_get_connected_by_id` (function) `src/dom.c:377` `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
-- `copy_ids` (function) `src/dom.c:400` `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
-- `dom_get_by_tag` (function) `src/dom.c:407` `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
+- `node_next` (function) `src/dom.c:234` `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` -- struct dom_index { lxb_dom_node_t      **nodes;    /* arena: id -> element node, in document order size_t...
+- `valid` (function) `src/dom.c:244` `static int valid(const dom_index *idx, dom_node_id n)`
+- `index_element` (function) `src/dom.c:256` `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)` -- A handle that is an ELEMENT: every element-only operation (tag, attributes, selectors, innerHTML, being a parent)...
+- `dom_build` (function) `src/dom.c:293` `dom_status dom_build(const hp_document *doc, dom_index **out)`
+- `dom_free` (function) `src/dom.c:335` `void dom_free(dom_index *idx)`
+- `dom_mutation_count` (function) `src/dom.c:347` `uint64_t dom_mutation_count(const dom_index *idx)`
+- `dom_note_repaint` (function) `src/dom.c:351` `void dom_note_repaint(dom_index *idx)`
+- `dom_node_count` (function) `src/dom.c:355` `size_t dom_node_count(const dom_index *idx)`
+- `node_in_document` (function) `src/dom.c:363` `static int node_in_document(const lxb_dom_node_t *node)` -- 1 when `node` is in the document tree (its topmost ancestor is the document node).
+- `dom_get_element_by_id` (function) `src/dom.c:369` `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
+- `dom_is_connected` (function) `src/dom.c:375` `int dom_is_connected(const dom_index *idx, dom_node_id node)`
+- `dom_get_connected_by_id` (function) `src/dom.c:379` `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
+- `copy_ids` (function) `src/dom.c:402` `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
+- `dom_live_by_tag` (function) `src/dom.c:409` `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)`
+- `dom_get_by_tag` (function) `src/dom.c:427` `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
                       dom_node_id *o...`
-- `dom_get_by_class` (function) `src/dom.c:416` `size_t dom_get_by_class(const dom_index *idx, const char *cls,
+- `dom_get_by_class` (function) `src/dom.c:436` `size_t dom_get_by_class(const dom_index *idx, const char *cls,
                         dom_node_i...`
-- `id_of` (function) `src/dom.c:429` `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` -- Max complex selectors in one comma-separated list.
-- `parse_selector_list` (function) `src/dom.c:439` `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` -- Parses a selector list "a, b, c" into up to cap css_sel.
-- `node_matches_any` (function) `src/dom.c:481` `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
+- `id_of` (function) `src/dom.c:449` `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` -- Max complex selectors in one comma-separated list.
+- `parse_selector_list` (function) `src/dom.c:459` `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` -- Parses a selector list "a, b, c" into up to cap css_sel.
+- `node_matches_any` (function) `src/dom.c:501` `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
          ...` -- s.order = (int)n; s.rule = 0; out[n++] = s; } } start = i + 1; } break; default: break; } } return n; } /* Nonzero...
-- `count` (function) `src/dom.c:490` `* count (may exceed cap), and returns DOM_NODE_NONE. */
+- `count` (function) `src/dom.c:510` `* count (may exceed cap), and returns DOM_NODE_NONE. */
 static dom_node_id qs_walk(const dom_inde...`
-- `dom_query_selector` (function) `src/dom.c:520` `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
+- `dom_query_selector` (function) `src/dom.c:540` `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
                           ...`
-- `dom_query_selector_all` (function) `src/dom.c:529` `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
+- `dom_query_selector_all` (function) `src/dom.c:549` `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
                            ...`
-- `dom_matches` (function) `src/dom.c:540` `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
-- `dom_closest` (function) `src/dom.c:549` `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
+- `dom_matches` (function) `src/dom.c:560` `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
+- `dom_closest` (function) `src/dom.c:569` `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
                         const cha...`
-- `dom_document_position` (function) `src/dom.c:565` `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
-- `dom_precedes` (function) `src/dom.c:570` `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
-- `dom_node_at` (function) `src/dom.c:575` `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
-- `dom_parent` (function) `src/dom.c:580` `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
-- `dom_first_child` (function) `src/dom.c:590` `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
-- `dom_next_sibling` (function) `src/dom.c:598` `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
-- `dom_tag_name` (function) `src/dom.c:606` `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
-- `dom_get_attribute` (function) `src/dom.c:617` `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
+- `dom_document_position` (function) `src/dom.c:585` `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
+- `dom_precedes` (function) `src/dom.c:590` `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
+- `dom_node_at` (function) `src/dom.c:595` `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
+- `dom_parent` (function) `src/dom.c:600` `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
+- `dom_first_child` (function) `src/dom.c:610` `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
+- `dom_next_sibling` (function) `src/dom.c:618` `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
+- `dom_tag_name` (function) `src/dom.c:626` `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
+- `dom_get_attribute` (function) `src/dom.c:637` `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
                            ...`
-- `dom_attribute_names` (function) `src/dom.c:639` `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
+- `dom_attribute_names` (function) `src/dom.c:659` `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
                            con...`
-- `dom_text_content` (function) `src/dom.c:657` `const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len)`
-- `dom_document_title` (function) `src/dom.c:667` `const char *dom_document_title(const dom_index *idx, size_t *len)`
-- `dom_set_text_content` (function) `src/dom.c:680` `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
+- `dom_text_content` (function) `src/dom.c:677` `const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len)`
+- `dom_document_title` (function) `src/dom.c:687` `const char *dom_document_title(const dom_index *idx, size_t *len)`
+- `dom_set_text_content` (function) `src/dom.c:700` `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
                                ...`
-- `dom_set_document_title` (function) `src/dom.c:715` `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
-- `idx_push` (function) `src/dom.c:727` `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` -- } dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len) { if (idx != NULL)...
-- `dom_create_element` (function) `src/dom.c:745` `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
-- `dom_append_child` (function) `src/dom.c:765` `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-- `dom_remove_child` (function) `src/dom.c:780` `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-- `dom_set_attribute` (function) `src/dom.c:789` `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
+- `dom_set_document_title` (function) `src/dom.c:735` `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
+- `idx_push` (function) `src/dom.c:747` `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` -- } dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len) { if (idx != NULL)...
+- `dom_create_element` (function) `src/dom.c:765` `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
+- `dom_append_child` (function) `src/dom.c:785` `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+- `dom_remove_child` (function) `src/dom.c:800` `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+- `dom_set_attribute` (function) `src/dom.c:809` `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
                              const...`
-- `dom_remove_attribute` (function) `src/dom.c:819` `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
-- `index_subtree` (function) `src/dom.c:829` `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)` -- } return DOM_OK; } dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name) { if (idx !=...
-- `dom_set_inner_html` (function) `src/dom.c:839` `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
+- `dom_remove_attribute` (function) `src/dom.c:839` `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
+- `index_subtree` (function) `src/dom.c:849` `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)` -- } return DOM_OK; } dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name) { if (idx !=...
+- `dom_set_inner_html` (function) `src/dom.c:859` `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
                               con...`
-- `ih_append` (function) `src/dom.c:893` `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
-- `ih_free` (function) `src/dom.c:920` `static void ih_free(ih_acc *a)`
-- `dom_get_inner_html` (function) `src/dom.c:947` `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
+- `ih_append` (function) `src/dom.c:913` `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
+- `ih_free` (function) `src/dom.c:940` `static void ih_free(ih_acc *a)`
+- `dom_get_inner_html` (function) `src/dom.c:967` `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
                            ...`
-- `dom_insert_before` (function) `src/dom.c:977` `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
+- `dom_insert_before` (function) `src/dom.c:997` `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
              ...`
-- `dom_clone_node` (function) `src/dom.c:995` `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
-- `dom_move_children` (function) `src/dom.c:1009` `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
+- `dom_clone_node` (function) `src/dom.c:1015` `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
+- `dom_move_children` (function) `src/dom.c:1029` `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
                ...`
-- `char_kind` (function) `src/dom.c:1043` `static int char_kind(const lxb_dom_node_t *n)`
-- `handle_of` (function) `src/dom.c:1054` `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` -- /* --- text and comment nodes (spec/dom.md 9) --- static int char_kind(const lxb_dom_node_t *n) { switch (n->type) {...
-- `dom_node_kind` (function) `src/dom.c:1062` `int dom_node_kind(const dom_index *idx, dom_node_id node)`
-- `dom_child_node` (function) `src/dom.c:1066` `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
-- `dom_sibling_node` (function) `src/dom.c:1073` `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
-- `dom_create_char_node` (function) `src/dom.c:1080` `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
+- `char_kind` (function) `src/dom.c:1063` `static int char_kind(const lxb_dom_node_t *n)`
+- `handle_of` (function) `src/dom.c:1074` `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` -- /* --- text and comment nodes (spec/dom.md 9) --- static int char_kind(const lxb_dom_node_t *n) { switch (n->type) {...
+- `dom_node_kind` (function) `src/dom.c:1082` `int dom_node_kind(const dom_index *idx, dom_node_id node)`
+- `dom_child_node` (function) `src/dom.c:1086` `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
+- `dom_sibling_node` (function) `src/dom.c:1093` `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
+- `dom_create_char_node` (function) `src/dom.c:1100` `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
          ...`
-- `dom_handle_of_native` (function) `src/dom.c:1094` `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
-- `dom_native_node` (function) `src/dom.c:1100` `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
+- `dom_handle_of_native` (function) `src/dom.c:1114` `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
+- `dom_native_node` (function) `src/dom.c:1120` `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
 
 ## src/dom_debug.c
 Depends on: `include/box_style.h`, `include/css.h`, `include/dom_debug.h`, `include/flex_layout.h`, `include/page_view.h`

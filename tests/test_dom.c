@@ -16,6 +16,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <time.h>
+#include <unistd.h>
 #include <cmocka.h>
 
 #include "dom.h"
@@ -356,6 +357,59 @@ static void test_get_inner_html(void **state) {
     assert_int_equal(dom_get_inner_html(idx, DOM_NODE_NONE, &html, &len),
                      DOM_ERR_NULL_ARG);
     assert_int_equal(dom_get_inner_html(idx, main_id, NULL, &len), DOM_ERR_NULL_ARG);
+}
+
+/* The accumulator is a chain of 64 KiB blocks: content that filled one up to its last byte looped
+ * forever (reading document.body.innerHTML hung the page on any large site). */
+static void test_get_inner_html_over_one_block(void **state) {
+    (void)state;
+    static const size_t sizes[] = { 65534, 65535, 65536, 65537, 131072, 300000 };
+    for (size_t i = 0; i < sizeof sizes / sizeof sizes[0]; ++i) {
+        size_t n = sizes[i];
+        char *html = (char *)malloc(n + 64);
+        assert_non_null(html);
+        int h = snprintf(html, 64, "<body><div id=\"b\">");
+        for (size_t k = 0; k < n; ++k) html[(size_t)h + k] = (char)('a' + k % 26);
+        memcpy(html + h + n, "</div>", 7);
+        hp_document *doc = NULL;
+        dom_index *idx = NULL;
+        assert_int_equal(hp_parse(html, (size_t)h + n + 6, NULL, &doc), HP_OK);
+        assert_int_equal(dom_build(doc, &idx), DOM_OK);
+        char *out = NULL;
+        size_t len = 0;
+        alarm(20);                                      /* the bug is an endless loop */
+        assert_int_equal(dom_get_inner_html(idx, dom_get_element_by_id(idx, "b"), &out, &len), DOM_OK);
+        alarm(0);
+        assert_int_equal(len, n);
+        assert_memory_equal(out, html + h, n);
+        free(out);
+        dom_free(idx);
+        hp_document_free(doc);
+        free(html);
+    }
+}
+
+/* An attribute selector sees every attribute, whatever another one weighs: accounts.google.com's
+ * <c-wiz data-p="1 KB" ... jsname="nUpftc"> was invisible to [jsname=...] and its sign-in stopped. */
+static void test_attr_selector_behind_a_long_attribute(void **state) {
+    (void)state;
+    char html[6000];
+    int n = snprintf(html, sizeof html, "<body><div id=\"t\" a0=\"\" data-p=\"");
+    for (int i = 0; i < 3000; ++i) html[n++] = 'x';
+    n += snprintf(html + n, sizeof html - (size_t)n, "\"");
+    for (int i = 1; i < 40; ++i) n += snprintf(html + n, sizeof html - (size_t)n, " a%d=\"v%d\"", i, i);
+    n += snprintf(html + n, sizeof html - (size_t)n, " jsname=\"nUpftc\"></div>");
+    hp_document *doc = NULL;
+    dom_index *idx = NULL;
+    assert_int_equal(hp_parse(html, (size_t)n, NULL, &doc), HP_OK);
+    assert_int_equal(dom_build(doc, &idx), DOM_OK);
+    dom_node_id d = dom_get_element_by_id(idx, "t");
+    assert_int_equal(dom_query_selector(idx, DOM_NODE_NONE, "[jsname=\"nUpftc\"]"), d);
+    assert_int_equal(dom_matches(idx, d, "[a39=v39]"), 1);
+    assert_int_equal(dom_matches(idx, d, "[data-p^=xxx]"), 1);
+    assert_int_equal(dom_matches(idx, d, "[a40]"), 0);
+    dom_free(idx);
+    hp_document_free(doc);
 }
 
 /* --- CSS-selector queries (querySelector / matches / closest) --- */
@@ -815,6 +869,8 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_get_element_by_id_ignores_detached_nodes),
         cmocka_unit_test(test_qs_subject_prefilter_is_exact),
+        cmocka_unit_test(test_attr_selector_behind_a_long_attribute),
+        cmocka_unit_test(test_get_inner_html_over_one_block),
         cmocka_unit_test(test_build_null_args),
         cmocka_unit_test(test_free_null_and_double),
         cmocka_unit_test_setup_teardown(test_node_count, setup_doc, teardown_doc),

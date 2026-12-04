@@ -1313,7 +1313,7 @@ fuzz-vcl: | $(BUILD_DIR)
 # commit/abort sequences; Stop must restore exactly the committed history.
 fuzz-br: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-	  $(FUZZ_DIR)/fuzz_browser.c $(SRC_DIR)/browser.c \
+	  $(FUZZ_DIR)/fuzz_browser.c $(SRC_DIR)/browser.c $(SRC_DIR)/about_page.c $(SRC_DIR)/url.c \
 	  -o $(BUILD_DIR)/fuzz_browser
 	./$(BUILD_DIR)/fuzz_browser -max_total_time=30 -rss_limit_mb=2048
 

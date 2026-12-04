@@ -245,6 +245,100 @@ static void test_transferred_port_round_trip(void **state) {
     tab_close(top);
 }
 
+/* The reCAPTCHA shape: the challenge frame `c-x` finds its sibling `a-x` by name through
+ * parent.frames, gives it a port, and the sibling answers it (e.source is the sibling's window). */
+static const char SIB_TOP[] =
+    "<html><body><iframe name=\"a-x\" src=\"https://sib.test/a\"></iframe><script>"
+    "window.addEventListener('message',function(e){"
+    "  var i=document.createElement('iframe'); i.name='c-x'; i.setAttribute('src','https://sib.test/c');"
+    "  document.body.appendChild(i); });"
+    "</script></body></html>";
+static const char SIB_A[] =
+    "<html><body><script>"
+    "window.addEventListener('message',function(e){"
+    "  if(e.data==='hi') e.source.postMessage('yo '+(e.source===parent.frames['c-x']),'https://sib.test'); });"
+    "parent.postMessage('ready','https://top.test');"
+    "</script></body></html>";
+static const char SIB_C[] =
+    "<html><body><script>"
+    "var s=parent.frames[name.replace('c-','a-')];"
+    "window.addEventListener('message',function(e){"
+    "  parent.postMessage([name,e.data,e.source===s,typeof parent.frames['zz'],parent.length,parent.frames[name]===window],'https://top.test'); });"
+    "s.postMessage('hi','https://sib.test:443');"
+    "</script></body></html>";
+
+static int sib_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                     int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl;
+    *st = 0; *ob = NULL; *ol = 0; *oct = NULL;
+    const char *pg = strcmp(url, "https://sib.test/a") == 0 ? SIB_A
+                   : strcmp(url, "https://sib.test/c") == 0 ? SIB_C : NULL;
+    if (pg == NULL) return -1;
+    *ob = strdup(pg);
+    *ol = strlen(pg);
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static void test_sibling_frames_by_name(void **state) {
+    (void)state;
+    g_nlog = 0;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", sib_fetch, NULL, on_top_msg, NULL);
+    assert_non_null(h);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, SIB_TOP, sizeof SIB_TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    assert_int_equal(g_nlog, 1);                       /* the first frame is ready: the page adds the second */
+    assert_int_equal(tab_ws_event(top, 0, TAB_WSE_FRAME_MSG, 0, g_log[0], strlen(g_log[0]), &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    for (int i = 0; i < 3; ++i) (void)fh_tick(h, 10);
+    assert_int_equal(g_nlog, 2);
+    assert_string_equal(g_log[1], "https://sib.test\nc2\n\n[\"c-x\",\"yo true\",true,\"undefined\",2,true]");
+    fh_free(h);
+    tab_close(top);
+}
+
+/* A frame whose URL redirected elsewhere is the destination's document: its location and the origin
+ * its messages carry are the final ones, never those of the URL the page asked for. */
+static const char REDIR_PAGE[] =
+    "<html><body><script>parent.postMessage(location.href,'*');</script></body></html>";
+static int redir_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,
+                       int *st, char **ob, size_t *ol, char **oct) {
+    (void)ctx; (void)method; (void)body; (void)bl; (void)url;
+    tab_report_final_url("https://evil.test/landed");
+    *ob = strdup(REDIR_PAGE);
+    *ol = sizeof REDIR_PAGE - 1;
+    *oct = strdup("text/html");
+    *st = 200;
+    return 0;
+}
+
+static void test_redirected_frame_has_its_real_origin(void **state) {
+    (void)state;
+    static const char TOP[] = "<html><body><iframe src=\"https://trusted.test/out\"></iframe></body></html>";
+    g_nlog = 0;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    fh_host *h = fh_new("https://top.test/", redir_fetch, NULL, on_top_msg, NULL);
+    assert_non_null(h);
+    tab_page p;
+    assert_int_equal(tab_load_full(top, TOP, sizeof TOP - 1, "https://top.test/", 1, 0, 0, &p), TAB_OK);
+    fh_apply_top(h, &p);
+    tab_page_free(&p);
+    assert_int_equal(g_nlog, 1);
+    assert_string_equal(g_log[0], "https://evil.test\nc1\n\n\"https://evil.test/landed\"");
+    assert_non_null(fh_frame_view(h, "https://trusted.test/out", NULL));   /* the painter's name for it */
+    fh_free(h);
+    tab_close(top);
+}
+
 static void test_open_route_both_ways_and_drop_mismatch(void **state) {
     (void)state;
     g_nlog = 0; g_fetches = 0;
@@ -797,6 +891,8 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_bad_args),
         cmocka_unit_test(test_frame_window_click_open_and_message),
         cmocka_unit_test(test_transferred_port_round_trip),
+        cmocka_unit_test(test_sibling_frames_by_name),
+        cmocka_unit_test(test_redirected_frame_has_its_real_origin),
         cmocka_unit_test(test_frame_console_reaches_host_once),
         cmocka_unit_test(test_async_frame_ticks_do_not_block),
         cmocka_unit_test(test_frame_geometry_reaches_frame_js),

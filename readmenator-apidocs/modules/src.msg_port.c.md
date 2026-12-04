@@ -36,7 +36,7 @@ void mp_init(mp_table *t)
 int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side)
 ```
 
-End `side` of channel gid moves from window [`from`](include.smooth_scroll.h.md#from) to window [`to`](include.render_doc.h.md#rd_block-to) (registers a new channel whose other end stays with [`from`](include.smooth_scroll.h.md#from)).
+End `side` of channel gid moves from window [`from`](include.smooth_scroll.h.md#from) to window [`to`](include.frame_broker.h.md#to) (registers a new channel whose other end stays with [`from`](include.smooth_scroll.h.md#from)).
 
 0 / -1 (fail-closed).
 

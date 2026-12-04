@@ -66,6 +66,15 @@ static JSValue jd_reply_object(JSContext *ctx, int rc, int status, const char *r
     return o;
 }
 
+/* A request body: a Uint8Array crosses as its bytes (borrowed: valid while argv lives and no script
+ * runs), anything else as text (*owned, to free with JS_FreeCString). NULL = no body. */
+static const char *jd_body_arg(JSContext *ctx, JSValueConst v, size_t *len, const char **owned) {
+    if (JS_IsUndefined(v) || JS_IsNull(v)) return NULL;
+    if (JS_GetTypedArrayType(v) == JS_TYPED_ARRAY_UINT8) return (const char *)JS_GetUint8Array(ctx, len, v);
+    *owned = JS_ToCStringLen(ctx, len, v);
+    return *owned;
+}
+
 /* __hostFetch(method, url, body) -> { status, body, contentType }. The ONLY network
  * primitive exposed to script; it does NOT touch a socket -- it calls the host fetch
  * callback, which proxies to the trusted parent (full network policy re-applied there).
@@ -80,8 +89,8 @@ static JSValue m_host_fetch(JSContext *ctx, JSValueConst this_val,
     const char *method = (argc > 0) ? JS_ToCString(ctx, argv[0]) : NULL;
     const char *url    = (argc > 1) ? JS_ToCString(ctx, argv[1]) : NULL;
     size_t blen = 0;
-    const char *body   = (argc > 2 && !JS_IsUndefined(argv[2]) && !JS_IsNull(argv[2]))
-                         ? JS_ToCStringLen(ctx, &blen, argv[2]) : NULL;
+    const char *bstr   = NULL;
+    const char *body   = (argc > 2) ? jd_body_arg(ctx, argv[2], &blen, &bstr) : NULL;
 
     const char *rh = (argc > 3 && JS_IsString(argv[3])) ? JS_ToCString(ctx, argv[3]) : NULL;
 
@@ -95,7 +104,7 @@ static JSValue m_host_fetch(JSContext *ctx, JSValueConst this_val,
     free(rbody); free(rctype); free(rhdrs);
     if (method != NULL) JS_FreeCString(ctx, method);
     if (url != NULL)    JS_FreeCString(ctx, url);
-    if (body != NULL)   JS_FreeCString(ctx, body);
+    if (bstr != NULL)   JS_FreeCString(ctx, bstr);
     if (rh != NULL)     JS_FreeCString(ctx, rh);
     return o;
 }
@@ -110,15 +119,15 @@ static JSValue m_host_fetch_async(JSContext *ctx, JSValueConst this_val,
     const char *method = (argc > 0) ? JS_ToCString(ctx, argv[0]) : NULL;
     const char *url    = (argc > 1) ? JS_ToCString(ctx, argv[1]) : NULL;
     size_t blen = 0;
-    const char *body   = (argc > 2 && !JS_IsUndefined(argv[2]) && !JS_IsNull(argv[2]))
-                         ? JS_ToCStringLen(ctx, &blen, argv[2]) : NULL;
+    const char *bstr   = NULL;
+    const char *body   = (argc > 2) ? jd_body_arg(ctx, argv[2], &blen, &bstr) : NULL;
     const char *rh = (argc > 3 && JS_IsString(argv[3])) ? JS_ToCString(ctx, argv[3]) : NULL;
     int rc = -1;
     if (fn != NULL && url != NULL)
         rc = fn(fctx, method ? method : "GET", url, body ? body : "", blen, rh);
     if (method != NULL) JS_FreeCString(ctx, method);
     if (url != NULL)    JS_FreeCString(ctx, url);
-    if (body != NULL)   JS_FreeCString(ctx, body);
+    if (bstr != NULL)   JS_FreeCString(ctx, bstr);
     if (rh != NULL)     JS_FreeCString(ctx, rh);
     return JS_NewBool(ctx, rc == 0);
 }
@@ -147,7 +156,7 @@ static const char JD_XHR_SHIM[] =
     "var HAS_ASYNC=(typeof HFA0==='function');"
     "function HFA(m,u,b,h,cb){ var q=false; try{ q=HFA0(m,u,b,h||''); }catch(e){}"
     "  if(q){ NQ.push({cb:cb,m:m,u:u,h:String(h||'')}); return; }"
-    "  __G.setTimeout(function(){ cb(null); },0); }"
+    "  __G.__later(function(){ cb(null); },0); }"
     "if(HAS_ASYNC) Object.defineProperty(__G,'__netDeliver',{configurable:true,writable:true,enumerable:false,value:function(r){"
     "  var i=(r&&typeof r.pos==='number')?r.pos:0; if(i<0||i>=NQ.length) return; var e=NQ.splice(i,1)[0];"
     "  if(NLOG.length<512) NLOG.push({method:String(e.m),url:String(e.u),status:r?(r.status|0):0,"
@@ -213,7 +222,8 @@ static const char JD_XHR_SHIM[] =
     "    ie.name='InvalidStateError'; throw ie; }\n"
     "  var self=this, gen=++this._gen, hs='', o=this._rh; this._sent=true; this._done=false;\n"
     "  for(var k in o) hs+=o[k][0]+': '+o[k][1]+'\\n';\n"
-    "  var body=(b==null||this._m==='GET'||this._m==='HEAD')?'':bodyText(b);\n"
+    "  var bi=(b==null||this._m==='GET'||this._m==='HEAD')?['','']:bodyInit(b), body=bi[0];\n"
+    "  if(bi[1]&&!o['content-type']) hs+='Content-Type: '+bi[1]+'\\n';\n"
     "  var finish=function(r,inline){\n"
     "  var ok=!!r&&(r.status|0)!==0, n=0;\n"
     "  if(ok){ self.status=r.status|0; self.statusText=STATUS_TEXT[self.status]||'';\n"
@@ -239,7 +249,7 @@ static const char JD_XHR_SHIM[] =
     "    self.readyState=3; self.dispatchEvent(pev('readystatechange',0,0)); self.dispatchEvent(pev('progress',n,n));\n"
     "    self.readyState=4; self.dispatchEvent(pev('readystatechange',0,0));\n"
     "    self.dispatchEvent(pev('load',n,n)); self.dispatchEvent(pev('loadend',n,n)); };\n"
-    "  if(!inline&&self._async&&typeof __G.setTimeout==='function') __G.setTimeout(fire,0); else fire(); };\n"
+    "  if(!inline&&self._async&&typeof __G.setTimeout==='function') __G.__later(fire,0); else fire(); };\n"
     "  if(this._async&&HAS_ASYNC){ this._ev=true;\n"
     "    HFA(this._m,this._u,body,hs,function(r){ if(gen!==self._gen) return; finish(r,true); }); return; }\n"
     "  var r; try{ r=HF(this._m,this._u,body,hs); }catch(e){ r=null; }\n"
@@ -258,6 +268,24 @@ static const char JD_XHR_SHIM[] =
     "  if(typeof FormData!=='undefined'&&b instanceof FormData){ var q=new URLSearchParams();"
     "    b.forEach(function(v,k){ q.append(k,String(v)); }); return q.toString(); }"
     "  return String(b); }"
+    /* Fetch 2.2.5: the wire form of a body ([bytes or text, its default content type]). */
+    "function bodyInit(b){ var T='application/x-www-form-urlencoded;charset=UTF-8';"
+    "  if(b==null) return ['','']; if(typeof b==='string') return [b,'text/plain;charset=UTF-8'];"
+    "  if(typeof URLSearchParams!=='undefined'&&b instanceof URLSearchParams) return [b.toString(),T];"
+    "  if(typeof Blob!=='undefined'&&b instanceof Blob) return [new Uint8Array(b._b),b.type||''];"
+    "  if(b instanceof ArrayBuffer) return [new Uint8Array(b),''];"
+    "  if(ArrayBuffer.isView(b)) return [new Uint8Array(b.buffer,b.byteOffset,b.byteLength),''];"
+    "  if(typeof FormData!=='undefined'&&b instanceof FormData) return multipart(b);"
+    "  return [String(b),'text/plain;charset=UTF-8']; }"
+    "function multipart(fd){ var bd='----geckoformboundary', i, parts=[];"
+    "  var r=__G.crypto&&__G.crypto.getRandomValues?__G.crypto.getRandomValues(new Uint8Array(16)):[];"
+    "  for(i=0;i<r.length;i++) bd+=('0'+r[i].toString(16)).slice(-2);"
+    "  function q(s){ return String(s).replace(/\\r\\n|\\r|\\n/g,'%0D%0A').replace(/\"/g,'%22'); }"
+    "  fd._e.forEach(function(e){ var v=e[1], f=typeof Blob!=='undefined'&&v instanceof Blob;"
+    "    parts.push('--'+bd+'\\r\\nContent-Disposition: form-data; name=\"'+q(e[0])+'\"'"
+    "      +(f?'; filename=\"'+q(e[2]||v.name||'blob')+'\"\\r\\nContent-Type: '+(v.type||'application/octet-stream'):'')+'\\r\\n\\r\\n');"
+    "    parts.push(f?v:String(v).replace(/\\r\\n|\\r|\\n/g,'\\r\\n'),'\\r\\n'); });"
+    "  parts.push('--'+bd+'--\\r\\n'); return [new Blob(parts)._b,'multipart/form-data; boundary='+bd]; }"
     "function abortErr(){ var e=new Error('The operation was aborted.'); e.name='AbortError'; return e; }"
     "function Request(input,init){ init=init||{}; var src=(input instanceof Request)?input:null;"
     "  this.url=src?src.url:String(input&&input.href!==undefined?input.href:input);"
@@ -301,10 +329,12 @@ static const char JD_XHR_SHIM[] =
     "__G.fetch=function(input,opt){ var rq; try{ rq=new Request(input,opt); }catch(e){ return Promise.reject(e); }"
     "  if(rq.signal&&rq.signal.aborted) return Promise.reject(abortErr());"
     "  var hs=''; try{ rq.headers.forEach(function(v,k){ hs+=k+': '+v+'\\n'; }); }catch(e){}"
+    "  var bi=(rq.method==='GET'||rq.method==='HEAD')?['','']:bodyInit(rq._body);"
+    "  if(bi[1]&&!rq.headers.has('content-type')) hs+='content-type: '+bi[1]+'\\n';"
     "  if(HAS_ASYNC) return new Promise(function(res,rej){"
-    "    HFA(rq.method,rq.url,bodyText(rq._body),hs,function(r){ if(!r||(r.status|0)===0) return rej(new TypeError('Failed to fetch'));"
+    "    HFA(rq.method,rq.url,bi[0],hs,function(r){ if(!r||(r.status|0)===0) return rej(new TypeError('Failed to fetch'));"
     "      if(rq.signal&&rq.signal.aborted) return rej(abortErr()); res(mkResponse(r,rq)); }); });"
-    "  var r; try{ r=HF(rq.method,rq.url,bodyText(rq._body),hs); }catch(e){ r=null; }"
+    "  var r; try{ r=HF(rq.method,rq.url,bi[0],hs); }catch(e){ r=null; }"
     "  if(!r||(r.status|0)===0) return Promise.reject(new TypeError('Failed to fetch'));"
     "  if(rq.signal&&rq.signal.aborted) return Promise.reject(abortErr());"
     "  return Promise.resolve(mkResponse(r,rq)); };"
@@ -315,9 +345,9 @@ static const char JD_XHR_SHIM[] =
     "  var beacons=[];"
     "  var sendB=function(u,data){ var url=String(u==null?'':u); if(!/^https:[/][/]/i.test(url)&&!/^[/.]/.test(url)) return false;"
     "    if(beacons.length>=64) return false;"
-    "    beacons.push([url,bodyText(data)]);"
-    "    if(beacons.length===1) __G.setTimeout(function(){ var q=beacons.splice(0);"
-    "      q.forEach(function(b){ try{ if(HAS_ASYNC) HFA('POST',b[0],b[1],'',function(){}); else HF('POST',b[0],b[1]); }catch(e){} }); },0);"
+    "    var bi=bodyInit(data); beacons.push([url,bi[0],bi[1]?'Content-Type: '+bi[1]+'\\n':'']);"
+    "    if(beacons.length===1) __G.__later(function(){ var q=beacons.splice(0);"
+    "      q.forEach(function(b){ try{ if(HAS_ASYNC) HFA('POST',b[0],b[1],b[2],function(){}); else HF('POST',b[0],b[1],b[2]); }catch(e){} }); },0);"
     "    return true; };"
     /* navigator has no own properties (spec/js_native.md): the method goes on its own
      * prototype -- the future Navigator.prototype -- never on Object.prototype */

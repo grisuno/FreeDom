@@ -15,7 +15,7 @@ flowchart TB
     classDef entry fill:#0e7490,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
     subgraph lane_0["Tier 1 - entry / orchestration"]
         direction LR
-        n_c0["include: browser_ui<br/>61 files, 1438 symbols<br/>Core / utility"]:::cycle
+        n_c0["include: browser_ui<br/>61 files, 1455 symbols<br/>Core / utility"]:::cycle
         n_d_tools["tools<br/>12 files, 66 symbols<br/>Core / utility"]:::default
         n_d_fuzz["fuzz<br/>1 files, 4 symbols<br/>Core / utility"]:::default
         n_d__root_["(root)<br/>6 files, 3 symbols<br/>Core / utility"]:::entry
@@ -32,12 +32,12 @@ flowchart TB
     end
     subgraph lane_3["Tier 4"]
         direction LR
-        n_c1["src: tab<br/>57 files, 976 symbols<br/>Core / utility"]:::cycle
+        n_c1["src: tab<br/>57 files, 986 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_4["Tier 5"]
         direction LR
         n_c13["include: os_sandbox<br/>4 files, 56 symbols<br/>Presentation / entry"]:::cycle
-        n_c6["include: secure_fetch<br/>24 files, 486 symbols<br/>Core / utility"]:::cycle
+        n_c6["include: secure_fetch<br/>24 files, 488 symbols<br/>Core / utility"]:::cycle
         n_c9["src: media_decoder<br/>9 files, 98 symbols<br/>Core / utility"]:::cycle
         n_c17["include: subreq_batch<br/>2 files, 37 symbols<br/>Core / utility"]:::default
         n_c16["include: sha2<br/>2 files, 21 symbols<br/>Core / utility"]:::default
@@ -50,7 +50,7 @@ flowchart TB
     end
     subgraph lane_6["Tier 7"]
         direction LR
-        n_c5["include: page_view<br/>26 files, 927 symbols<br/>Core / utility"]:::cycle
+        n_c5["include: page_view<br/>26 files, 932 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_7["Tier 8"]
         direction LR
@@ -59,7 +59,7 @@ flowchart TB
     end
     subgraph lane_8["Tier 9 - foundation"]
         direction LR
-        n_c2["src: css<br/>43 files, 1256 symbols<br/>Core / utility"]:::cycle
+        n_c2["src: css<br/>43 files, 1259 symbols<br/>Core / utility"]:::cycle
     end
     n_c0 ==>|"2"| n_c10
     n_c0 ==>|"11"| n_c3
@@ -186,7 +186,7 @@ sequenceDiagram
 
 ### `freedom.main`
 
-`src/freedom.c:1316`, score 11: `main` in a compiled-language file; entry-style name `main`.
+`src/freedom.c:1322`, score 11: `main` in a compiled-language file; entry-style name `main`.
 
 Call tree:
 
@@ -194,8 +194,8 @@ Call tree:
 flowchart LR
     classDef entry fill:#0e7490,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
     classDef external fill:#1a1530,stroke:#a78bfa,color:#ede9fe;
-    n_src_freedom_c__main["freedom.main<br/>freedom.c:1316"]:::entry
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp<br/>browser_ui.c:3521"]:::external
+    n_src_freedom_c__main["freedom.main<br/>freedom.c:1322"]:::entry
+    n_gui_browser_ui_c__strcmp["browser_ui.strcmp<br/>browser_ui.c:3536"]:::external
     n_include_prefs_h__free["prefs.free<br/>prefs.h:72"]:::external
     n_src_prefs_c__prefs_format["prefs.prefs_format<br/>prefs.c:183"]:::external
     n_src_prefs_c__prefs_parse["prefs.prefs_parse<br/>prefs.c:247"]:::external
@@ -206,9 +206,9 @@ flowchart LR
     n_src_prefs_c__bookmark_push["prefs.bookmark_push<br/>Appends a cleaned bookmark.<br/>prefs.c:91"]:::external
     n_src_prefs_c__history_push_back["prefs.history_push_back<br/>Appends a history entry at the BACK preservin...<br/>prefs.c:109"]:::external
     n_src_prefs_c__apply_kv["prefs.apply_kv<br/>} for (size_t i = 0#59; i #lt; p-#gt;history_len#59; ++i)...<br/>prefs.c:231"]:::external
-    n_gui_browser_ui_c__prepare_fetch["browser_ui.prepare_fetch<br/>Builds cfg for url and applies the pre-fetch...<br/>browser_ui.c:2075"]:::external
-    n_gui_browser_ui_c__host_from_url["browser_ui.host_from_url<br/>A plain-http URL whose realm self-authenticat...<br/>browser_ui.c:1258"]:::external
-    n_gui_browser_ui_c__is_https_url["browser_ui.is_https_url<br/>browser_ui.c:1243"]:::external
+    n_gui_browser_ui_c__prepare_fetch["browser_ui.prepare_fetch<br/>Builds cfg for url and applies the pre-fetch...<br/>browser_ui.c:2079"]:::external
+    n_gui_browser_ui_c__host_from_url["browser_ui.host_from_url<br/>A plain-http URL whose realm self-authenticat...<br/>browser_ui.c:1261"]:::external
+    n_gui_browser_ui_c__is_https_url["browser_ui.is_https_url<br/>browser_ui.c:1246"]:::external
     n_src_hostblock_c__hb_check["hostblock.hb_check<br/>hostblock.c:193"]:::external
     n_src_hostblock_c__lower["hostblock.lower<br/>hostblock.c:107"]:::external
     n_src_hostblock_c__table_contains["hostblock.table_contains<br/>hostblock.c:92"]:::external
@@ -226,7 +226,7 @@ flowchart LR
     n_src_browser_c__browser_url_bar_extend_cursor["browser.browser_url_bar_extend_cursor<br/>browser.c:475"]:::external
     n_src_browser_c__browser_url_bar_set_cursor["browser.browser_url_bar_set_cursor<br/>browser.c:484"]:::external
     n_src_browser_c__browser_url_bar_select_all["browser.browser_url_bar_select_all<br/>browser.c:492"]:::external
-    n_gui_browser_ui_c__apply_operator_override["browser_ui.apply_operator_override<br/>browser_ui.c:1779"]:::external
+    n_gui_browser_ui_c__apply_operator_override["browser_ui.apply_operator_override<br/>browser_ui.c:1782"]:::external
     n_src_freedom_c__main -.->|"recursion"| n_src_freedom_c__main
     n_src_freedom_c__main -->|"1"| n_gui_browser_ui_c__strcmp
     n_gui_browser_ui_c__strcmp -.->|"recursion"| n_gui_browser_ui_c__strcmp
@@ -324,39 +324,39 @@ flowchart LR
     n_tools_gen_psl_c__ascii_lower["gen_psl.ascii_lower<br/>/* Sorts then drops adjacent duplicates in pl...<br/>gen_psl.c:55"]:::default
     n_tools_gen_psl_c__vec_push["gen_psl.vec_push<br/>gen_psl.c:27"]:::default
     n_tools_gen_psl_c__sort_unique["gen_psl.sort_unique<br/>v-#gt;cap = v-#gt;cap ?<br/>gen_psl.c:43"]:::default
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp<br/>browser_ui.c:3521"]:::external
+    n_gui_browser_ui_c__strcmp["browser_ui.strcmp<br/>browser_ui.c:3536"]:::external
     n_include_prefs_h__free["prefs.free<br/>prefs.h:72"]:::external
     n_src_prefs_c__prefs_format["prefs.prefs_format<br/>prefs.c:183"]:::external
     n_src_prefs_c__prefs_parse["prefs.prefs_parse<br/>prefs.c:247"]:::external
-    n_gui_browser_ui_c__prepare_fetch["browser_ui.prepare_fetch<br/>Builds cfg for url and applies the pre-fetch...<br/>browser_ui.c:2075"]:::external
-    n_gui_browser_ui_c__host_from_url["browser_ui.host_from_url<br/>A plain-http URL whose realm self-authenticat...<br/>browser_ui.c:1258"]:::external
+    n_gui_browser_ui_c__prepare_fetch["browser_ui.prepare_fetch<br/>Builds cfg for url and applies the pre-fetch...<br/>browser_ui.c:2079"]:::external
+    n_gui_browser_ui_c__host_from_url["browser_ui.host_from_url<br/>A plain-http URL whose realm self-authenticat...<br/>browser_ui.c:1261"]:::external
     n_src_hostblock_c__hb_check["hostblock.hb_check<br/>hostblock.c:193"]:::external
     n_include_hls_h__domain["hls.domain<br/>hls.h:87"]:::external
     n_include_browser_h__browser_is_exception["browser.browser_is_exception<br/>Scroll offset of the CURRENT entry (spec/anch...<br/>browser.h:131"]:::external
-    n_gui_browser_ui_c__apply_operator_override["browser_ui.apply_operator_override<br/>browser_ui.c:1779"]:::external
-    n_gui_browser_ui_c__hb_is_allowlisted["browser_ui.hb_is_allowlisted<br/>browser_ui.c:2115"]:::external
+    n_gui_browser_ui_c__apply_operator_override["browser_ui.apply_operator_override<br/>browser_ui.c:1782"]:::external
+    n_gui_browser_ui_c__hb_is_allowlisted["browser_ui.hb_is_allowlisted<br/>browser_ui.c:2119"]:::external
     n_include_tls_impersonate_h__ti_should_impersonate["tls_impersonate.ti_should_impersonate<br/>The double opt-in + user-flag gate (pure).<br/>tls_impersonate.h:56"]:::external
     n_include_browser_h__browser_commit_pending["browser.browser_commit_pending<br/>Provisional navigation (spec/browser.md 3c).<br/>browser.h:107"]:::external
-    n_gui_browser_ui_c__clear_doc["browser_ui.clear_doc<br/>Releases the structured render of the previou...<br/>browser_ui.c:1638"]:::external
-    n_gui_browser_ui_c__free_inputs["browser_ui.free_inputs<br/>are not text-editable -- they are tracked via...<br/>browser_ui.c:1323"]:::external
-    n_gui_browser_ui_c__free_images["browser_ui.free_images<br/>static int input_is_editable(int input_type)...<br/>browser_ui.c:1331"]:::external
-    n_gui_browser_ui_c__set_doc["browser_ui.set_doc<br/>The ONE way the window's document changes: ev...<br/>browser_ui.c:1631"]:::external
+    n_gui_browser_ui_c__clear_doc["browser_ui.clear_doc<br/>Releases the structured render of the previou...<br/>browser_ui.c:1641"]:::external
+    n_gui_browser_ui_c__free_inputs["browser_ui.free_inputs<br/>are not text-editable -- they are tracked via...<br/>browser_ui.c:1326"]:::external
+    n_gui_browser_ui_c__free_images["browser_ui.free_images<br/>static int input_is_editable(int input_type)...<br/>browser_ui.c:1334"]:::external
+    n_gui_browser_ui_c__set_doc["browser_ui.set_doc<br/>The ONE way the window's document changes: ev...<br/>browser_ui.c:1634"]:::external
     n_include_render_doc_h__rd_free["render_doc.rd_free<br/>Builds the paint-ready document from an inert...<br/>render_doc.h:325"]:::external
-    n_gui_browser_ui_c__set_cache["browser_ui.set_cache<br/>if (w-#gt;doc != NULL) { rd_free(w-#gt;doc)#59; set_do...<br/>browser_ui.c:1656"]:::external
-    n_gui_browser_ui_c__load_requests_reset["browser_ui.load_requests_reset<br/>Releases the structured render of the previou...<br/>browser_ui.c:1648"]:::external
+    n_gui_browser_ui_c__set_cache["browser_ui.set_cache<br/>if (w-#gt;doc != NULL) { rd_free(w-#gt;doc)#59; set_do...<br/>browser_ui.c:1659"]:::external
+    n_gui_browser_ui_c__load_requests_reset["browser_ui.load_requests_reset<br/>Releases the structured render of the previou...<br/>browser_ui.c:1651"]:::external
     n_include_browser_h__browser_set_page["browser.browser_set_page<br/>browser.h:85"]:::external
     n_src_browser_c__browser_navigate["browser.browser_navigate<br/>browser.c:289"]:::external
     n_src_browser_c__browser_back["browser.browser_back<br/>browser.c:365"]:::external
     n_src_browser_c__browser_forward["browser.browser_forward<br/>browser.c:378"]:::external
     n_src_browser_c__browser_push_state["browser.browser_push_state<br/>browser.c:321"]:::external
     n_src_browser_c__browser_replace_state["browser.browser_replace_state<br/>browser.c:329"]:::external
-    n_gui_browser_ui_c__fetch_launch["browser_ui.fetch_launch<br/>Spawns a detached worker to fetch url under c...<br/>browser_ui.c:2279"]:::external
-    n_gui_browser_ui_c__nav_supersede["browser_ui.nav_supersede<br/>Cancels the active tab's network navigation (...<br/>browser_ui.c:2271"]:::external
+    n_gui_browser_ui_c__fetch_launch["browser_ui.fetch_launch<br/>Spawns a detached worker to fetch url under c...<br/>browser_ui.c:2293"]:::external
+    n_gui_browser_ui_c__nav_supersede["browser_ui.nav_supersede<br/>Cancels the active tab's network navigation (...<br/>browser_ui.c:2285"]:::external
     n_include_nav_token_h__nt_new["nav_token.nt_new<br/>nav_token.h:20"]:::external
     n_include_nav_token_h__nt_ref["nav_token.nt_ref<br/>nav_token.h:21"]:::external
-    n_gui_browser_ui_c__fetch_job_free["browser_ui.fetch_job_free<br/>browser_ui.c:2190"]:::external
+    n_gui_browser_ui_c__fetch_job_free["browser_ui.fetch_job_free<br/>browser_ui.c:2195"]:::external
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy<br/>wamr_glue.c:71"]:::external
-    n_gui_browser_ui_c__remember_visit["browser_ui.remember_visit<br/>Records a committed navigation in the persist...<br/>browser_ui.c:1179"]:::external
+    n_gui_browser_ui_c__remember_visit["browser_ui.remember_visit<br/>Records a committed navigation in the persist...<br/>browser_ui.c:1182"]:::external
     n_tools_gen_psl_c__main -.->|"recursion"| n_tools_gen_psl_c__main
     n_tools_gen_psl_c__main -->|"1"| n_tools_gen_psl_c__ascii_lower
     n_tools_gen_psl_c__main -->|"2"| n_tools_gen_psl_c__vec_push

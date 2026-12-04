@@ -1,11 +1,11 @@
 # `src/js_trusted.c`
 
-> Source: [src/js_trusted.c:1](../../src/js_trusted.c#L1) | language `c` | coverage 29.4% | [API index](../index.md)
+> Source: [src/js_trusted.c:1](../../src/js_trusted.c#L1) | language `c` | coverage 27.8% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jt_seed_ctx`](#jt_seed_ctx)
-- **Functions:** [`jt_enable_open`](#jt_enable_open), [`jt_enable_observers`](#jt_enable_observers), [`jt_geometry_changed`](#jt_geometry_changed), [`jt_enable_windows`](#jt_enable_windows), [`jt_take_opens`](#jt_take_opens), [`jt_enable_ws`](#jt_enable_ws), [`jt_ws_ops_free`](#jt_ws_ops_free), [`jt_take_ws`](#jt_take_ws), [`jt_ws_event`](#jt_ws_event), [`jt_enable_frames`](#jt_enable_frames), [`jt_enable_storage`](#jt_enable_storage), [`jt_take_storage`](#jt_take_storage), [`explicitly`](#explicitly), [`jt_enable_worker`](#jt_enable_worker)
+- **Functions:** [`jt_enable_open`](#jt_enable_open), [`jt_enable_observers`](#jt_enable_observers), [`jt_viewport_hint`](#jt_viewport_hint), [`jt_geometry_changed`](#jt_geometry_changed), [`jt_enable_windows`](#jt_enable_windows), [`jt_take_opens`](#jt_take_opens), [`jt_enable_ws`](#jt_enable_ws), [`jt_ws_ops_free`](#jt_ws_ops_free), [`jt_take_ws`](#jt_take_ws), [`jt_ws_event`](#jt_ws_event), [`jt_enable_frames`](#jt_enable_frames), [`jt_enable_storage`](#jt_enable_storage), [`jt_take_storage`](#jt_take_storage), [`explicitly`](#explicitly), [`jt_enable_worker`](#jt_enable_worker)
 - **Macros:** [`JT_IO_MAX_STR`](#jt_io_max_str)
 
 ## Call Graph
@@ -18,6 +18,7 @@ flowchart LR
     n_src_js_native_c__jn_host_eval["js_native.jn_host_eval"]
     n_src_js_sandbox_c__js_context_raw["js_sandbox.js_context_raw"]
     n_src_js_trusted_c__jt_enable_observers(["jt_enable_observers"])
+    n_src_js_trusted_c__jt_viewport_hint(["jt_viewport_hint"])
     n_src_js_trusted_c__jt_geometry_changed(["jt_geometry_changed"])
     n_src_js_trusted_c__jt_enable_windows(["jt_enable_windows"])
     n_src_css_c__function["css.function"]
@@ -28,11 +29,12 @@ flowchart LR
     n_src_box_style_c__take["box_style.take"]
     n_src_js_trusted_c__jt_ws_event(["jt_ws_event"])
     n_src_js_trusted_c__jt_enable_frames(["jt_enable_frames"])
-    n_src_js_trusted_c__jt_enable_storage(["jt_enable_storage"])
     n_src_js_trusted_c__jt_enable_open -.-> n_src_js_native_c__jn_host_eval
     n_src_js_trusted_c__jt_enable_open -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_trusted_c__jt_enable_observers -.-> n_src_js_native_c__jn_host_eval
     n_src_js_trusted_c__jt_enable_observers -.-> n_src_js_sandbox_c__js_context_raw
+    n_src_js_trusted_c__jt_viewport_hint -.-> n_src_js_native_c__jn_host_eval
+    n_src_js_trusted_c__jt_viewport_hint -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_trusted_c__jt_geometry_changed -.-> n_src_js_native_c__jn_host_eval
     n_src_js_trusted_c__jt_geometry_changed -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_trusted_c__jt_enable_windows -.-> n_src_css_c__function
@@ -51,8 +53,6 @@ flowchart LR
     n_src_js_trusted_c__jt_enable_frames -.-> n_src_js_native_c__jn_host_eval
     n_src_js_trusted_c__jt_enable_frames -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_trusted_c__jt_enable_frames -.-> n_src_wamr_glue_c__memcpy
-    n_src_js_trusted_c__jt_enable_storage -.-> n_src_js_native_c__jn_host_eval
-    n_src_js_trusted_c__jt_enable_storage -.-> n_src_js_sandbox_c__js_context_raw
 ```
 
 ## Structs
@@ -61,7 +61,7 @@ flowchart LR
 
 ### `jt_seed_ctx`
 
-`struct` | [src/js_trusted.c:596](../../src/js_trusted.c#L596)
+`struct` | [src/js_trusted.c:633](../../src/js_trusted.c#L633)
 
 ```c
 typedef struct jt_seed_ctx { JSContext *js; JSValue fn; JSValue global; } jt_seed_ctx;
@@ -75,7 +75,7 @@ typedef struct jt_seed_ctx { JSContext *js; JSValue fn; JSValue global; } jt_see
 
 ### `jt_enable_open`
 
-`function` | [src/js_trusted.c:45](../../src/js_trusted.c#L45)
+`function` | [src/js_trusted.c:44](../../src/js_trusted.c#L44)
 
 ```c
 jd_status jt_enable_open(js_context *ctx)
@@ -99,7 +99,7 @@ jd_status jt_enable_open(js_context *ctx)
 
 ### `jt_enable_observers`
 
-`function` | [src/js_trusted.c:125](../../src/js_trusted.c#L125)
+`function` | [src/js_trusted.c:124](../../src/js_trusted.c#L124)
 
 ```c
 jd_status jt_enable_observers(js_context *ctx)
@@ -117,11 +117,34 @@ jd_status jt_enable_observers(js_context *ctx)
 
 ---
 
+<a id="jt_viewport_hint"></a>
+
+### `jt_viewport_hint`
+
+`function` | [src/js_trusted.c:137](../../src/js_trusted.c#L137)
+
+```c
+jd_status jt_viewport_hint(js_context *ctx, int width)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `width` | `int` |  |  |
+
+**Returns:** `jd_status`
+
+*Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+---
+
 <a id="jt_geometry_changed"></a>
 
 ### `jt_geometry_changed`
 
-`function` | [src/js_trusted.c:138](../../src/js_trusted.c#L138)
+`function` | [src/js_trusted.c:151](../../src/js_trusted.c#L151)
 
 ```c
 jd_status jt_geometry_changed(js_context *ctx)
@@ -143,7 +166,7 @@ jd_status jt_geometry_changed(js_context *ctx)
 
 ### `jt_enable_windows`
 
-`function` | [src/js_trusted.c:207](../../src/js_trusted.c#L207)
+`function` | [src/js_trusted.c:219](../../src/js_trusted.c#L219)
 
 ```c
 jd_status jt_enable_windows(js_context *ctx, int has_opener)
@@ -166,7 +189,7 @@ jd_status jt_enable_windows(js_context *ctx, int has_opener)
 
 ### `jt_take_opens`
 
-`function` | [src/js_trusted.c:231](../../src/js_trusted.c#L231)
+`function` | [src/js_trusted.c:243](../../src/js_trusted.c#L243)
 
 ```c
 char *jt_take_opens(js_context *ctx)
@@ -182,7 +205,7 @@ Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noope
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`jt_take_opens`](#jt_take_opens) (include/js_trusted.h:43).
+> **Inherited:** Documentation from [`jt_take_opens`](#jt_take_opens) (include/js_trusted.h:47).
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -192,7 +215,7 @@ Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noope
 
 ### `jt_enable_ws`
 
-`function` | [src/js_trusted.c:308](../../src/js_trusted.c#L308)
+`function` | [src/js_trusted.c:320](../../src/js_trusted.c#L320)
 
 ```c
 jd_status jt_enable_ws(js_context *ctx)
@@ -216,7 +239,7 @@ jd_status jt_enable_ws(js_context *ctx)
 
 ### `jt_ws_ops_free`
 
-`function` | [src/js_trusted.c:319](../../src/js_trusted.c#L319)
+`function` | [src/js_trusted.c:331](../../src/js_trusted.c#L331)
 
 ```c
 void jt_ws_ops_free(jt_ws_op *ops, size_t n)
@@ -235,7 +258,7 @@ void jt_ws_ops_free(jt_ws_op *ops, size_t n)
 
 ### `jt_take_ws`
 
-`function` | [src/js_trusted.c:355](../../src/js_trusted.c#L355)
+`function` | [src/js_trusted.c:367](../../src/js_trusted.c#L367)
 
 ```c
 size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)
@@ -255,7 +278,7 @@ Returns the count. Operations past JT_WS_MAX_OPS/JT_WS_MAX_BYTES are dropped and
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`jt_take_ws`](#jt_take_ws) (include/js_trusted.h:104).
+> **Inherited:** Documentation from [`jt_take_ws`](#jt_take_ws) (include/js_trusted.h:109).
 
 *Calls:* [`take`](src.box_style.c.md#take), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
@@ -265,7 +288,7 @@ Returns the count. Operations past JT_WS_MAX_OPS/JT_WS_MAX_BYTES are dropped and
 
 ### `jt_ws_event`
 
-`function` | [src/js_trusted.c:406](../../src/js_trusted.c#L406)
+`function` | [src/js_trusted.c:418](../../src/js_trusted.c#L418)
 
 ```c
 int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)
@@ -288,7 +311,7 @@ Returns 1 when a live socket with that id received it.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jt_ws_event`](#jt_ws_event) (include/js_trusted.h:110).
+> **Inherited:** Documentation from [`jt_ws_event`](#jt_ws_event) (include/js_trusted.h:115).
 
 *Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
@@ -298,7 +321,7 @@ Returns 1 when a live socket with that id received it.
 
 ### `jt_enable_frames`
 
-`function` | [src/js_trusted.c:552](../../src/js_trusted.c#L552)
+`function` | [src/js_trusted.c:589](../../src/js_trusted.c#L589)
 
 ```c
 jd_status jt_enable_frames(js_context *ctx, int frame_id)
@@ -321,7 +344,7 @@ jd_status jt_enable_frames(js_context *ctx, int frame_id)
 
 ### `jt_enable_storage`
 
-`function` | [src/js_trusted.c:608](../../src/js_trusted.c#L608)
+`function` | [src/js_trusted.c:645](../../src/js_trusted.c#L645)
 
 ```c
 jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)
@@ -347,7 +370,7 @@ jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)
 
 ### `jt_take_storage`
 
-`function` | [src/js_trusted.c:628](../../src/js_trusted.c#L628)
+`function` | [src/js_trusted.c:665](../../src/js_trusted.c#L665)
 
 ```c
 int jt_take_storage(js_context *ctx, char **out, size_t *len)
@@ -365,7 +388,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jt_take_storage`](#jt_take_storage) (include/js_trusted.h:122).
+> **Inherited:** Documentation from [`jt_take_storage`](#jt_take_storage) (include/js_trusted.h:127).
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`wst_pack`](src.web_storage.c.md#wst_pack)
 
@@ -375,7 +398,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 ### `explicitly`
 
-`function` | [src/js_trusted.c:676](../../src/js_trusted.c#L676)
+`function` | [src/js_trusted.c:713](../../src/js_trusted.c#L713)
 
 ```c
 * explicitly (no window, no document). Delivery is always a timer task. */ static const char JT_W...
@@ -396,7 +419,7 @@ When the store changed since the last call, returns 1 with an owned snapshot of 
 
 ### `jt_enable_worker`
 
-`function` | [src/js_trusted.c:757](../../src/js_trusted.c#L757)
+`function` | [src/js_trusted.c:795](../../src/js_trusted.c#L795)
 
 ```c
 jd_status jt_enable_worker(js_context *ctx)
@@ -422,7 +445,7 @@ jd_status jt_enable_worker(js_context *ctx)
 
 ### `JT_IO_MAX_STR`
 
-`macro` | [src/js_trusted.c:58](../../src/js_trusted.c#L58)
+`macro` | [src/js_trusted.c:57](../../src/js_trusted.c#L57)
 
 ```c
 #define JT_IO_MAX_STR

@@ -38,6 +38,10 @@ jd_status jt_enable_observers(js_context *ctx);
  * no-op when jt_enable_observers was never called. Bounded by JT_IO_MAX targets. */
 jd_status jt_geometry_changed(js_context *ctx);
 
+/* The width this document is about to be laid out at, for innerWidth/matchMedia of the load's own
+ * scripts (the first geometry table only exists after them). Trusted page only. */
+jd_status jt_viewport_hint(js_context *ctx, int width);
+
 /* Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noopener, url
  * "" = about:blank), or NULL when none. */
 char *jt_take_opens(js_context *ctx);
@@ -64,7 +68,8 @@ typedef enum jt_ws_kind {
     JT_WS_WIN_NAV = 11,   /* data: raw URL (popup.location = u / opener.location = u) */
     /* MessagePort ends living in another window (spec/msg_port.md) */
     JT_WS_PORT_POST = 12, /* data "gid:side\nports\nJSON" */
-    JT_WS_PORT_CLOSE = 13 /* data "gid:side" */
+    JT_WS_PORT_CLOSE = 13, /* data "gid:side" */
+    JT_WS_FORM_POST = 14   /* data "action\nurlencoded body" (spec/form.md) */
 } jt_ws_kind;
 
 typedef struct jt_ws_op {

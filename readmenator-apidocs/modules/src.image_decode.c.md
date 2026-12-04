@@ -33,6 +33,7 @@ flowchart LR
     n_src_image_decode_c__img_decode_gif(["img_decode_gif"])
     n_src_image_decode_c__img_decode_webp(["img_decode_webp"])
     n_src_image_decode_c__img_decode(["img_decode"])
+    n_src_tab_c__depth["tab.depth"]
     n_src_image_decode_c__img_decode_png --> n_src_image_decode_c__img_dimensions_ok
     n_src_image_decode_c__img_decode_jpeg --> n_src_image_decode_c__img_dimensions_ok
     n_src_image_decode_c__img_decode_gif --> n_src_image_decode_c__img_dimensions_ok
@@ -41,6 +42,7 @@ flowchart LR
     n_src_image_decode_c__img_decode --> n_src_image_decode_c__img_decode_jpeg
     n_src_image_decode_c__img_decode --> n_src_image_decode_c__img_decode_png
     n_src_image_decode_c__img_decode --> n_src_image_decode_c__img_decode_webp
+    n_src_image_decode_c__img_decode_png -.-> n_src_tab_c__depth
 ```
 
 ## Structs
@@ -49,7 +51,7 @@ flowchart LR
 
 ### `jpeg_err_ctx`
 
-`struct` | [src/image_decode.c:153](../../src/image_decode.c#L153)
+`struct` | [src/image_decode.c:154](../../src/image_decode.c#L154)
 
 ```c
 struct jpeg_err_ctx
@@ -63,7 +65,7 @@ libjpeg error manager that longjmps instead of calling exit(), so a hostile JPEG
 
 ### `gif_reader`
 
-`struct` | [src/image_decode.c:255](../../src/image_decode.c#L255)
+`struct` | [src/image_decode.c:256](../../src/image_decode.c#L256)
 
 ```c
 typedef struct gif_reader
@@ -75,7 +77,7 @@ typedef struct gif_reader
 
 ### `gif_bits`
 
-`struct` | [src/image_decode.c:290](../../src/image_decode.c#L290)
+`struct` | [src/image_decode.c:291](../../src/image_decode.c#L291)
 
 ```c
 typedef struct gif_bits
@@ -196,7 +198,7 @@ img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out)
 
 **Returns:** `img_status`
 
-*Calls:* [`img_dimensions_ok`](#img_dimensions_ok)
+*Calls:* [`img_dimensions_ok`](#img_dimensions_ok), [`depth`](src.tab.c.md#depth)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_image_decode.c.md#llvmfuzzertestoneinput), [`img_decode`](#img_decode)
 
@@ -206,7 +208,7 @@ img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out)
 
 ### `img_decode_jpeg`
 
-`function` | [src/image_decode.c:166](../../src/image_decode.c#L166)
+`function` | [src/image_decode.c:167](../../src/image_decode.c#L167)
 
 ```c
 img_status img_decode_jpeg(const uint8_t *bytes, size_t len, img_pixels *out)
@@ -232,7 +234,7 @@ img_status img_decode_jpeg(const uint8_t *bytes, size_t len, img_pixels *out)
 
 ### `img_decode_gif`
 
-`function` | [src/image_decode.c:354](../../src/image_decode.c#L354)
+`function` | [src/image_decode.c:355](../../src/image_decode.c#L355)
 
 ```c
 img_status img_decode_gif(const uint8_t *bytes, size_t len, img_pixels *out)
@@ -258,7 +260,7 @@ img_status img_decode_gif(const uint8_t *bytes, size_t len, img_pixels *out)
 
 ### `img_decode_webp`
 
-`function` | [src/image_decode.c:520](../../src/image_decode.c#L520)
+`function` | [src/image_decode.c:521](../../src/image_decode.c#L521)
 
 ```c
 img_status img_decode_webp(const uint8_t *bytes, size_t len, img_pixels *out)
@@ -284,7 +286,7 @@ img_status img_decode_webp(const uint8_t *bytes, size_t len, img_pixels *out)
 
 ### `img_decode`
 
-`function` | [src/image_decode.c:553](../../src/image_decode.c#L553)
+`function` | [src/image_decode.c:554](../../src/image_decode.c#L554)
 
 ```c
 img_status img_decode(const uint8_t *bytes, size_t len, img_pixels *out)
@@ -310,7 +312,7 @@ img_status img_decode(const uint8_t *bytes, size_t len, img_pixels *out)
 
 ### `img_pixels_free`
 
-`function` | [src/image_decode.c:566](../../src/image_decode.c#L566)
+`function` | [src/image_decode.c:567](../../src/image_decode.c#L567)
 
 ```c
 void img_pixels_free(img_pixels *p)
@@ -334,7 +336,7 @@ Idempotent; safe on NULL and on a zeroed struct.
 
 ### `img_format_name`
 
-`function` `const` | [src/image_decode.c:575](../../src/image_decode.c#L575)
+`function` `const` | [src/image_decode.c:576](../../src/image_decode.c#L576)
 
 ```c
 const char *img_format_name(img_format f)
@@ -376,7 +378,7 @@ Bytes needed to read width+height: signature(8) + IHDR len(4) + "IHDR"(4) + widt
 
 ### `GIF_LZW_MAX_CODES`
 
-`macro` | [src/image_decode.c:253](../../src/image_decode.c#L253)
+`macro` | [src/image_decode.c:254](../../src/image_decode.c#L254)
 
 ```c
 #define GIF_LZW_MAX_CODES

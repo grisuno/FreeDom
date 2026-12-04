@@ -546,7 +546,7 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
     int relaxed = host_allowed || page_allowed || g_headless_js;
     uint64_t t_req0 = now_us();
     sf_status s = is_post
-        ? sf_post_navigable(url, &cfg, body, body_len, "application/x-www-form-urlencoded",
+        ? sf_post_navigable(url, &cfg, body, body_len, "",
                             &resp, NULL, relaxed)
         : sf_get_follow_navigable(url, &cfg, &resp, NULL, relaxed);
     if (getenv("FREEDOM_TRACE_FETCH") != NULL)
@@ -562,6 +562,7 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
     *st = (int)resp.http_code; *ob = rb; *ol = resp.body_len;
     *oct = (resp.content_type != NULL) ? strdup(resp.content_type) : NULL;
     tab_report_response_headers(resp.headers);   /* what the page's XHR/fetch may read */
+    tab_report_final_url(resp.final_url);
     sf_response_free(&resp);
     return 0;
 }
@@ -1075,7 +1076,12 @@ static int fetch_and_render_one(const char *url, char **out_nav) {
         return EXIT_ERROR;
     }
 
-    int rc = render_page((const char *)resp.body, resp.body_len, url, out_nav);
+    char doc_url[SF_MAX_URL];        /* a redirected document is the destination's, not url's */
+    if (sf_document_url(url, resp.final_url, doc_url, sizeof doc_url) < 0) {
+        sf_response_free(&resp);
+        return EXIT_ERROR;
+    }
+    int rc = render_page((const char *)resp.body, resp.body_len, doc_url, out_nav);
     sf_response_free(&resp);
     return rc;
 }

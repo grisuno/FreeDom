@@ -33,10 +33,12 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
             int id;
             if (fbk_add(&t, ids[arg % n], s + i + 1, &id) == 0) ids[n++] = id;
         } else if (op % 4 == 1) {
-            fbk_remove(&t, ids[arg % n]);
+            if (arg & 0x80) (void)fbk_set_url(&t, ids[arg % n], s + i + 1);
+            else fbk_remove(&t, ids[arg % n]);
         } else {
             int dest = -1;
-            fbk_verdict v = fbk_route(&t, ids[op / 4 % n], (fbk_rel)(arg % 3), ids[arg / 3 % n],
+            fbk_verdict v = fbk_route(&t, ids[op / 4 % n], (fbk_rel)(arg % 4),
+                                      (arg % 4 == FBK_REL_SERIAL) ? arg / 4 : ids[arg / 4 % n],
                                       s + i + 1, (size_t)arg * 8192, &dest);
             if (v == FBK_DELIVER) {
                 const char *dorg = fbk_origin(&t, dest);

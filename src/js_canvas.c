@@ -755,7 +755,7 @@ static const char JC_SHIM[] =
     "      return cv.ctx; };"
     "    el.toDataURL=function(){ return pngOf(cv,el); };"
     "    el.toBlob=function(cb,type){ if(typeof cb!=='function') throw new TypeError('toBlob: callback required');"
-    "      var u=pngOf(cv,el); setTimeout(function(){ if(u==='data:,'){ cb(null); return; }"
+    "      var u=pngOf(cv,el); __G.__later(function(){ if(u==='data:,'){ cb(null); return; }"
     "        var bin=g.atob(u.slice(u.indexOf(',')+1)), a=new Uint8Array(bin.length);"
     "        for(var i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); cb(new g.Blob([a],{type:'image/png'})); },0); };"
     "    el.transferControlToOffscreen=function(){ throw dex('Not supported','InvalidStateError'); };"

@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 369,
-  "entities": 4880,
+  "entities": 4906,
   "languages": {
    "c": 208,
    "h": 141,
@@ -13,8 +13,8 @@
   "kinds": {
    "constant": 36,
    "enum": 187,
-   "function": 2699,
-   "macro": 952,
+   "function": 2719,
+   "macro": 958,
    "method": 28,
    "module": 369,
    "struct": 388,
@@ -27,9 +27,9 @@
  },
  "coverage": {
   "overall": {
-   "documented": 2145,
-   "total": 4837,
-   "percent": 44.3
+   "documented": 2157,
+   "total": 4863,
+   "percent": 44.4
   },
   "by_kind": {
    "enum": {
@@ -38,13 +38,13 @@
     "percent": 42.2
    },
    "function": {
-    "documented": 1229,
-    "total": 2699,
+    "documented": 1238,
+    "total": 2719,
     "percent": 45.5
    },
    "macro": {
-    "documented": 452,
-    "total": 952,
+    "documented": 455,
+    "total": 958,
     "percent": 47.5
    },
    "method": {
@@ -401,8 +401,8 @@
    },
    "gui/browser_ui.c": {
     "documented": 83,
-    "total": 275,
-    "percent": 30.2
+    "total": 274,
+    "percent": 30.3
    },
    "gui/browser_ui_internal.h": {
     "documented": 15,
@@ -475,9 +475,9 @@
     "percent": 33.3
    },
    "include/box_style.h": {
-    "documented": 20,
-    "total": 31,
-    "percent": 64.5
+    "documented": 21,
+    "total": 32,
+    "percent": 65.6
    },
    "include/box_tree.h": {
     "documented": 15,
@@ -621,8 +621,8 @@
    },
    "include/dom.h": {
     "documented": 19,
-    "total": 34,
-    "percent": 55.9
+    "total": 35,
+    "percent": 54.3
    },
    "include/dom_debug.h": {
     "documented": 3,
@@ -665,9 +665,9 @@
     "percent": 27.3
    },
    "include/frame_broker.h": {
-    "documented": 6,
-    "total": 18,
-    "percent": 33.3
+    "documented": 7,
+    "total": 22,
+    "percent": 31.8
    },
    "include/frame_clock.h": {
     "documented": 1,
@@ -765,9 +765,9 @@
     "percent": 66.7
    },
    "include/js_dom.h": {
-    "documented": 8,
-    "total": 24,
-    "percent": 33.3
+    "documented": 9,
+    "total": 25,
+    "percent": 36.0
    },
    "include/js_env.h": {
     "documented": 1,
@@ -811,8 +811,8 @@
    },
    "include/js_trusted.h": {
     "documented": 6,
-    "total": 16,
-    "percent": 37.5
+    "total": 17,
+    "percent": 35.3
    },
    "include/js_wasm.h": {
     "documented": 0,
@@ -965,9 +965,9 @@
     "percent": 35.7
    },
    "include/secure_fetch.h": {
-    "documented": 25,
-    "total": 48,
-    "percent": 52.1
+    "documented": 26,
+    "total": 49,
+    "percent": 53.1
    },
    "include/settings_page.h": {
     "documented": 10,
@@ -1015,9 +1015,9 @@
     "percent": 38.9
    },
    "include/tab.h": {
-    "documented": 37,
-    "total": 71,
-    "percent": 52.1
+    "documented": 40,
+    "total": 75,
+    "percent": 53.3
    },
    "include/table_layout.h": {
     "documented": 6,
@@ -1160,9 +1160,9 @@
     "percent": 0.0
    },
    "src/box_style.c": {
-    "documented": 14,
-    "total": 45,
-    "percent": 31.1
+    "documented": 15,
+    "total": 46,
+    "percent": 32.6
    },
    "src/box_tree.c": {
     "documented": 10,
@@ -1210,9 +1210,9 @@
     "percent": 44.1
    },
    "src/css_chain.c": {
-    "documented": 9,
-    "total": 22,
-    "percent": 40.9
+    "documented": 10,
+    "total": 23,
+    "percent": 43.5
    },
    "src/css_color.c": {
     "documented": 7,
@@ -1301,8 +1301,8 @@
    },
    "src/dom.c": {
     "documented": 14,
-    "total": 55,
-    "percent": 25.5
+    "total": 56,
+    "percent": 25.0
    },
    "src/dom_debug.c": {
     "documented": 3,
@@ -1346,8 +1346,8 @@
    },
    "src/frame_broker.c": {
     "documented": 6,
-    "total": 8,
-    "percent": 75.0
+    "total": 10,
+    "percent": 60.0
    },
    "src/frame_clock.c": {
     "documented": 0,
@@ -1356,8 +1356,8 @@
    },
    "src/frame_host.c": {
     "documented": 20,
-    "total": 26,
-    "percent": 76.9
+    "total": 28,
+    "percent": 71.4
    },
    "src/freebug.c": {
     "documented": 7,
@@ -1456,8 +1456,8 @@
    },
    "src/js_dom.c": {
     "documented": 3,
-    "total": 28,
-    "percent": 10.7
+    "total": 29,
+    "percent": 10.3
    },
    "src/js_dom_ext.c": {
     "documented": 0,
@@ -1486,8 +1486,8 @@
    },
    "src/js_events.c": {
     "documented": 2,
-    "total": 11,
-    "percent": 18.2
+    "total": 12,
+    "percent": 16.7
    },
    "src/js_fetch.c": {
     "documented": 1,
@@ -1541,8 +1541,8 @@
    },
    "src/js_trusted.c": {
     "documented": 5,
-    "total": 17,
-    "percent": 29.4
+    "total": 18,
+    "percent": 27.8
    },
    "src/js_wasm.c": {
     "documented": 0,
@@ -1695,9 +1695,9 @@
     "percent": 80.0
    },
    "src/secure_fetch.c": {
-    "documented": 15,
-    "total": 52,
-    "percent": 28.8
+    "documented": 16,
+    "total": 53,
+    "percent": 30.2
    },
    "src/settings_page.c": {
     "documented": 6,
@@ -1740,9 +1740,9 @@
     "percent": 55.6
    },
    "src/tab.c": {
-    "documented": 55,
-    "total": 128,
-    "percent": 43.0
+    "documented": 57,
+    "total": 131,
+    "percent": 43.5
    },
    "src/table_layout.c": {
     "documented": 2,
@@ -2250,7 +2250,7 @@
   {
    "uid": "gui/browser_ui.c",
    "path": "modules/gui.browser_ui.c.jsonl",
-   "entities": 275
+   "entities": 274
   },
   {
    "uid": "gui/browser_ui_internal.h",
@@ -2325,7 +2325,7 @@
   {
    "uid": "include/box_style.h",
    "path": "modules/include.box_style.h.jsonl",
-   "entities": 31
+   "entities": 32
   },
   {
    "uid": "include/box_tree.h",
@@ -2470,7 +2470,7 @@
   {
    "uid": "include/dom.h",
    "path": "modules/include.dom.h.jsonl",
-   "entities": 34
+   "entities": 35
   },
   {
    "uid": "include/dom_debug.h",
@@ -2515,7 +2515,7 @@
   {
    "uid": "include/frame_broker.h",
    "path": "modules/include.frame_broker.h.jsonl",
-   "entities": 18
+   "entities": 22
   },
   {
    "uid": "include/frame_clock.h",
@@ -2615,7 +2615,7 @@
   {
    "uid": "include/js_dom.h",
    "path": "modules/include.js_dom.h.jsonl",
-   "entities": 24
+   "entities": 25
   },
   {
    "uid": "include/js_env.h",
@@ -2660,7 +2660,7 @@
   {
    "uid": "include/js_trusted.h",
    "path": "modules/include.js_trusted.h.jsonl",
-   "entities": 16
+   "entities": 17
   },
   {
    "uid": "include/js_wasm.h",
@@ -2815,7 +2815,7 @@
   {
    "uid": "include/secure_fetch.h",
    "path": "modules/include.secure_fetch.h.jsonl",
-   "entities": 48
+   "entities": 49
   },
   {
    "uid": "include/settings_page.h",
@@ -2865,7 +2865,7 @@
   {
    "uid": "include/tab.h",
    "path": "modules/include.tab.h.jsonl",
-   "entities": 71
+   "entities": 75
   },
   {
    "uid": "include/table_layout.h",
@@ -3010,7 +3010,7 @@
   {
    "uid": "src/box_style.c",
    "path": "modules/src.box_style.c.jsonl",
-   "entities": 45
+   "entities": 46
   },
   {
    "uid": "src/box_tree.c",
@@ -3060,7 +3060,7 @@
   {
    "uid": "src/css_chain.c",
    "path": "modules/src.css_chain.c.jsonl",
-   "entities": 22
+   "entities": 23
   },
   {
    "uid": "src/css_color.c",
@@ -3150,7 +3150,7 @@
   {
    "uid": "src/dom.c",
    "path": "modules/src.dom.c.jsonl",
-   "entities": 55
+   "entities": 56
   },
   {
    "uid": "src/dom_debug.c",
@@ -3195,7 +3195,7 @@
   {
    "uid": "src/frame_broker.c",
    "path": "modules/src.frame_broker.c.jsonl",
-   "entities": 8
+   "entities": 10
   },
   {
    "uid": "src/frame_clock.c",
@@ -3205,7 +3205,7 @@
   {
    "uid": "src/frame_host.c",
    "path": "modules/src.frame_host.c.jsonl",
-   "entities": 26
+   "entities": 28
   },
   {
    "uid": "src/freebug.c",
@@ -3305,7 +3305,7 @@
   {
    "uid": "src/js_dom.c",
    "path": "modules/src.js_dom.c.jsonl",
-   "entities": 28
+   "entities": 29
   },
   {
    "uid": "src/js_dom_ext.c",
@@ -3335,7 +3335,7 @@
   {
    "uid": "src/js_events.c",
    "path": "modules/src.js_events.c.jsonl",
-   "entities": 11
+   "entities": 12
   },
   {
    "uid": "src/js_fetch.c",
@@ -3390,7 +3390,7 @@
   {
    "uid": "src/js_trusted.c",
    "path": "modules/src.js_trusted.c.jsonl",
-   "entities": 17
+   "entities": 18
   },
   {
    "uid": "src/js_wasm.c",
@@ -3545,7 +3545,7 @@
   {
    "uid": "src/secure_fetch.c",
    "path": "modules/src.secure_fetch.c.jsonl",
-   "entities": 52
+   "entities": 53
   },
   {
    "uid": "src/settings_page.c",
@@ -3590,7 +3590,7 @@
   {
    "uid": "src/tab.c",
    "path": "modules/src.tab.c.jsonl",
-   "entities": 128
+   "entities": 131
   },
   {
    "uid": "src/table_layout.c",
@@ -3765,7 +3765,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 2693
+  "total": 2707
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

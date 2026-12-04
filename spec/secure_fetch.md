@@ -421,3 +421,10 @@ Más cobertura de los validadores puros (URL, grupo KE híbrido vs. clásico/PQ-
 - `sf_rcache_set_backing(load, save, ctx)`: respaldo persistente de la memoria de 301/308. `save` oye cada
   redirección permanente recordada, `load` se consulta ante un fallo de RAM; devuelve un destino para
   VOLVER A PEDIR bajo la política completa, nada más. Los callbacks corren fuera del cerrojo.
+
+## La URL de un documento redirigido (tanda 118, 2026-12-04)
+
+`out->final_url` es la URL que produjo el cuerpo. `sf_document_url(pedida, final, out, cap)` (pura): 1 =
+redirigido, 0 = el pedido, -1 = desconocida o no cabe, y entonces el documento se **rechaza**. Origen, permisos
+(`allow.conf`/`js.conf`), cookies, `location` y la entrada del historial son los de la URL final. Antes eran
+los de la pedida: una redirección abierta en un sitio de confianza prestaba su identidad a cualquier otro.

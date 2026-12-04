@@ -17,8 +17,9 @@ todo mensaje. Este modulo es la parte pura: registro del arbol y decision de enr
 - Dado un frame `from`, cuando envia a `FBK_REL_PARENT` / `FBK_REL_TOP` / `FBK_REL_CHILD(child)`,
   entonces `dest` es ese frame; **hermanos y descendientes lejanos no son direccionables**.
 - Dado `target_origin`: `"*"` entrega; `"/"` entrega solo si el destino tiene el origen del emisor;
-  un origen exacto entrega solo si coincide con el del destino; cualquier otro texto (no
-  serializable) => `FBK_DROP_ORIGIN`. Un origen opaco (`"null"`) nunca coincide con un exacto.
+  cualquier otro texto se PARSEA como URL y entrega solo si su origen coincide con el del destino
+  (HTML §9.4.3: `https://a.com:443` y `https://a.com/x` son `https://a.com`; reCAPTCHA manda el
+  puerto y sin esto su canal nunca se abria); lo no parseable => `FBK_DROP_ORIGIN`. Un origen opaco (`"null"`) nunca coincide con un exacto.
 - Dado `size > FBK_MAX_MSG` (1 MiB) => `FBK_ERR_SIZE`. Frame inexistente/muerto => `FBK_ERR_FRAME`.
 - Dado un mensaje entregado, `out->sender_origin` es el origen real del emisor (lo fija el padre; el
   worker no puede falsearlo).
@@ -187,3 +188,20 @@ de hCaptcha en su frame de desafío) congelaba la ventana entera mientras duraba
   `test_frame_load_event_reaches_parent`, `test_frame_keyboard`.
 - **Vídeo en frames:** cada worker de frame recibe el decodificador del padre
   (`fh_set_media_decoder`, spec/media_frames.md). Test: `test_frame_draws_its_video`.
+
+## 11. Ventanas con nombre y origen tras una redirección (tanda 118, 2026-12-04)
+
+Caso: el desafío de reCAPTCHA (`bframe`, `name="c-x"`) hace `parent.frames["a-x"].postMessage(m, o, [port])`.
+
+- `FRAME_OPEN` lleva `url` o `url\nname`; el frame nace con ese `window.name`.
+- El padre dice a cada frame qué ventanas alcanza (`tab_set_frame_names`, antes de sus scripts): su
+  `serial nombre`, y `p|t serial nombre` por cada frame de su padre / del documento top. Si el conjunto
+  cambia, se le repite antes de su próximo mensaje o tick (mensaje de relación `n`).
+- `parent.frames[nombre]`, `parent[i]`, `parent.length`, `top...`: proxies. `window[nombre]`, `window[i]` y
+  `window.length` en el documento que los contiene.
+- `FBK_REL_SERIAL`: cualquier frame vivo del árbol por su **serial** (nunca reutilizado). En HTML toda
+  ventana del árbol es alcanzable navegando; lo que protege es `targetOrigin` y el origen del emisor, que
+  fija el padre. El receptor ve `e.source` con relación `s<serial>`.
+- **Origen real:** un frame cuya URL redirige es el documento del destino: `tab_report_final_url` lo
+  informa el fetcher y `fbk_set_url` corrige el origen antes de procesar ningún mensaje suyo. El pintor
+  sigue nombrándolo por el `src` que pidió la página.

@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 14 file(s) rooted at `tests` with dominant language c (cohesion 0.58). Central symbols: `FREEDOM_MEDIA_DECODER_H`, `FREEDOM_MEDIA_FRAMES_H`, `FREEDOM_MSG_PORT_H`, `LLVMFuzzerTestOneInput`, `MD_MAX_CATCHUP_READS`, `MD_MAX_SEGMENT_BYTES`, `MD_PACE_MAX_LAG_MS`, `MD_PACE_MAX_STEP_MS`. Core file: `tests/test_frame_host.c` (37 symbols). Documented purpose: fuzz_msg_port -- random transfer/route/close/gone against a naive model, plus mp_parse..
+This community groups 14 file(s) rooted at `tests` with dominant language c (cohesion 0.58). Central symbols: `FREEDOM_MEDIA_DECODER_H`, `FREEDOM_MEDIA_FRAMES_H`, `FREEDOM_MSG_PORT_H`, `LLVMFuzzerTestOneInput`, `MD_MAX_CATCHUP_READS`, `MD_MAX_SEGMENT_BYTES`, `MD_PACE_MAX_LAG_MS`, `MD_PACE_MAX_STEP_MS`. Core file: `tests/test_frame_host.c` (41 symbols). Documented purpose: fuzz_msg_port -- random transfer/route/close/gone against a naive model, plus mp_parse..
 
 ## Files
 
@@ -19,7 +19,7 @@ This community groups 14 file(s) rooted at `tests` with dominant language c (coh
 | `src/media_frames.c` | c | utility | 8 | no |
 | `src/media_frames_run.c` | c | utility | 6 | no |
 | `src/msg_port.c` | c | utility | 8 | no |
-| `tests/test_frame_host.c` | c | testing | 37 | no |
+| `tests/test_frame_host.c` | c | testing | 41 | no |
 | `tests/test_media_decoder.c` | c | testing | 6 | no |
 | `tests/test_media_frames.c` | c | testing | 9 | yes |
 | `tests/test_msg_port.c` | c | testing | 6 | yes |

@@ -145,6 +145,11 @@ int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int cli
  * ctx == NULL or no form found => 1 (fail-open: submission proceeds). */
 int jd_fire_submit(js_context *ctx, dom_node_id form_node_id);
 
+/* A submission the user started on control `from` (Enter in a field, a press on a submit input): the
+ * form's button gets its click, then submit fires with its submitter. On a trusted page an uncancelled
+ * one is sent by the page itself (spec/form.md) and this returns 0; 1 = the host submits natively. */
+int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);
+
 /* Fires a generic DOM event on node_id. event_type is the event name string
  * (e.g. "keydown", "input", "change", "focus", "blur", "mouseover", "mouseout").
  * key is the KeyboardEvent.key value (may be NULL for non-keyboard events).

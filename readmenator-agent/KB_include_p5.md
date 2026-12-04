@@ -51,22 +51,23 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `jt_ws_op` (struct, line 70)
-  - `jt_ws_kind` (enum, line 51)
-  - `jt_ws_event_kind` (enum, line 77)
-  - `kind` (type_alias, line 69) `typedef struct jt_ws_op { int kind;`
+  - `jt_ws_op` (struct, line 75)
+  - `jt_ws_kind` (enum, line 55)
+  - `jt_ws_event_kind` (enum, line 82)
+  - `kind` (type_alias, line 74) `typedef struct jt_ws_op { int kind;`
   - `null` (function, line 24) `* noopener semantics: it returns null (no cross-window reference, so no same-origin * channel) and only records up...`
-  - `jt_take_opens` (function, line 43) `char *jt_take_opens(js_context *ctx);`
-  - `parent` (function, line 98) `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);`
-  - `jt_take_ws` (function, line 104) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);`
-  - `jt_ws_ops_free` (function, line 105) `void jt_ws_ops_free(jt_ws_op *ops, size_t n);`
-  - `jt_ws_event` (function, line 110) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);`
-  - `jt_take_storage` (function, line 122) `int jt_take_storage(js_context *ctx, char **out, size_t *len);`
-  - `realm` (function, line 125) `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...`
+  - `scripts` (function, line 42) `* scripts (the first geometry table only exists after them). Trusted page only. */ jd_status...`
+  - `jt_take_opens` (function, line 47) `char *jt_take_opens(js_context *ctx);`
+  - `parent` (function, line 103) `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);`
+  - `jt_take_ws` (function, line 109) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);`
+  - `jt_ws_ops_free` (function, line 110) `void jt_ws_ops_free(jt_ws_op *ops, size_t n);`
+  - `jt_ws_event` (function, line 115) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);`
+  - `jt_take_storage` (function, line 127) `int jt_take_storage(js_context *ctx, char **out, size_t *len);`
+  - `realm` (function, line 130) `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...`
   - `FREEDOM_JS_TRUSTED_H` (macro, line 2) `#define FREEDOM_JS_TRUSTED_H`
-  - `JT_WS_MAX` (macro, line 47) `#define JT_WS_MAX`
-  - `JT_WS_MAX_OPS` (macro, line 48) `#define JT_WS_MAX_OPS`
-  - `JT_WS_MAX_BYTES` (macro, line 49) `#define JT_WS_MAX_BYTES`
+  - `JT_WS_MAX` (macro, line 51) `#define JT_WS_MAX`
+  - `JT_WS_MAX_OPS` (macro, line 52) `#define JT_WS_MAX_OPS`
+  - `JT_WS_MAX_BYTES` (macro, line 53) `#define JT_WS_MAX_BYTES`
 - Depends on: `include/js_dom.h`, `include/js_sandbox.h`
 - Imported by: `fuzz/fuzz_js_dom.c`, `src/js_trusted.c`, `src/tab.c`, `tests/test_js_dom.c`
 

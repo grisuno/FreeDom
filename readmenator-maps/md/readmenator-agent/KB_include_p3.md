@@ -161,39 +161,40 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Language: h
 - Symbols:
   - `dom_status` (enum, line 26)
-  - `dom_place` (enum, line 202)
+  - `dom_place` (enum, line 206)
   - `dom_node_id` (type_alias, line 34) `typedef uint32_t dom_node_id;`
   - `dom_index` (type_alias, line 40) `typedef struct dom_index dom_index;`
   - `dom_free` (function, line 48) `void dom_free(dom_index *idx);`
   - `dom_node_count` (function, line 51) `size_t dom_node_count(const dom_index *idx);`
   - `tree` (function, line 59) `* tree (the index only grows, so a node a script removed is still registered and must not be * found);`
   - `dom_is_connected` (function, line 65) `int dom_is_connected(const dom_index *idx, dom_node_id node);`
-  - `count` (function, line 68) `* match count (which may exceed cap, so the caller can size a buffer). */ size_t dom_get_by_tag(const dom_index...`
-  - `dom_get_by_class` (function, line 71) `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);`
-  - `dom_matches` (function, line 100) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);`
-  - `dom_document_position` (function, line 110) `size_t dom_document_position(const dom_index *idx, dom_node_id node);`
-  - `dom_precedes` (function, line 113) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);`
-  - `dom_tag_name` (function, line 127) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
-  - `dom_get_attribute` (function, line 130) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);`
-  - `dom_attribute_names` (function, line 137) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);`
-  - `dom_text_content` (function, line 142) `const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len);`
-  - `dom_document_title` (function, line 145) `const char *dom_document_title(const dom_index *idx, size_t *len);`
-  - `valid` (function, line 150) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
-  - `DOM` (function, line 161) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-  - `cycle` (function, line 184) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-  - `parent` (function, line 211) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `dom_node_kind` (function, line 227) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
-  - `index` (function, line 243) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-  - `length` (function, line 268) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-  - `process` (function, line 275) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-  - `sight` (function, line 280) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+  - `count` (function, line 68) `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...`
+  - `dom_get_by_tag` (function, line 73) `size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);`
+  - `dom_get_by_class` (function, line 75) `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);`
+  - `dom_matches` (function, line 104) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);`
+  - `dom_document_position` (function, line 114) `size_t dom_document_position(const dom_index *idx, dom_node_id node);`
+  - `dom_precedes` (function, line 117) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);`
+  - `dom_tag_name` (function, line 131) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);`
+  - `dom_get_attribute` (function, line 134) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);`
+  - `dom_attribute_names` (function, line 141) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);`
+  - `dom_text_content` (function, line 146) `const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len);`
+  - `dom_document_title` (function, line 149) `const char *dom_document_title(const dom_index *idx, size_t *len);`
+  - `valid` (function, line 154) `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
+  - `DOM` (function, line 165) `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
+  - `cycle` (function, line 188) `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+  - `parent` (function, line 215) `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `dom_node_kind` (function, line 231) `int dom_node_kind(const dom_index *idx, dom_node_id node);`
+  - `index` (function, line 247) `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+  - `length` (function, line 272) `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+  - `process` (function, line 279) `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+  - `sight` (function, line 284) `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
   - `FREEDOM_DOM_H` (macro, line 2) `#define FREEDOM_DOM_H`
   - `DOM_NODE_NONE` (macro, line 37) `#define DOM_NODE_NONE`
-  - `DOM_KIND_NONE` (macro, line 218) `#define DOM_KIND_NONE`
-  - `DOM_KIND_ELEMENT` (macro, line 219) `#define DOM_KIND_ELEMENT`
-  - `DOM_KIND_TEXT` (macro, line 220) `#define DOM_KIND_TEXT`
-  - `DOM_KIND_COMMENT` (macro, line 221) `#define DOM_KIND_COMMENT`
-  - `DOM_MAX_HANDLES` (macro, line 224) `#define DOM_MAX_HANDLES`
+  - `DOM_KIND_NONE` (macro, line 222) `#define DOM_KIND_NONE`
+  - `DOM_KIND_ELEMENT` (macro, line 223) `#define DOM_KIND_ELEMENT`
+  - `DOM_KIND_TEXT` (macro, line 224) `#define DOM_KIND_TEXT`
+  - `DOM_KIND_COMMENT` (macro, line 225) `#define DOM_KIND_COMMENT`
+  - `DOM_MAX_HANDLES` (macro, line 228) `#define DOM_MAX_HANDLES`
 - Depends on: `include/html_parse.h`
 - Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view.c`, `src/tab.c`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_page_view.c`
 
@@ -389,24 +390,28 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `fbk_frame` (struct, line 31)
-  - `fbk_table` (struct, line 38)
-  - `fbk_rel` (enum, line 22)
-  - `fbk_verdict` (enum, line 24)
-  - `used` (type_alias, line 30) `typedef struct fbk_frame { int used;`
-  - `f` (type_alias, line 37) `typedef struct fbk_table { fbk_frame f[FBK_MAX_FRAMES];`
-  - `fbk_origin_of` (function, line 42) `int fbk_origin_of(const char *url, char *out, size_t cap);`
-  - `fbk_init` (function, line 45) `int fbk_init(fbk_table *t, const char *top_url);`
-  - `fbk_add` (function, line 49) `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id);`
-  - `fbk_remove` (function, line 52) `void fbk_remove(fbk_table *t, int id);`
-  - `fbk_origin` (function, line 55) `const char *fbk_origin(const fbk_table *t, int id);`
-  - `fbk_target_admits` (function, line 61) `int fbk_target_admits(const char *target, const char *snd, const char *recv);`
+  - `fbk_frame` (struct, line 33)
+  - `fbk_table` (struct, line 41)
+  - `fbk_rel` (enum, line 24)
+  - `fbk_verdict` (enum, line 26)
+  - `used` (type_alias, line 32) `typedef struct fbk_frame { int used;`
+  - `f` (type_alias, line 40) `typedef struct fbk_table { fbk_frame f[FBK_MAX_FRAMES];`
+  - `fbk_origin_of` (function, line 45) `int fbk_origin_of(const char *url, char *out, size_t cap);`
+  - `fbk_init` (function, line 48) `int fbk_init(fbk_table *t, const char *top_url);`
+  - `fbk_add` (function, line 52) `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id);`
+  - `fbk_set_url` (function, line 55) `int fbk_set_url(fbk_table *t, int id, const char *url);`
+  - `fbk_remove` (function, line 58) `void fbk_remove(fbk_table *t, int id);`
+  - `it` (function, line 61) `* addresses any other live frame of the tree by it (parent.frames[name]). */ int fbk_serial(const fbk_table *t, int id);`
+  - `fbk_origin` (function, line 65) `const char *fbk_origin(const fbk_table *t, int id);`
+  - `to` (function, line 69) `* to (default port, path and query do not matter). An opaque receiver ("null") matches only "*". NULL => 0. Shared *...`
   - `FREEDOM_FRAME_BROKER_H` (macro, line 2) `#define FREEDOM_FRAME_BROKER_H`
   - `FBK_MAX_FRAMES` (macro, line 16) `#define FBK_MAX_FRAMES`
   - `FBK_MAX_DEPTH` (macro, line 17) `#define FBK_MAX_DEPTH`
   - `FBK_MAX_MSG` (macro, line 18) `#define FBK_MAX_MSG`
   - `FBK_ORIGIN_MAX` (macro, line 19) `#define FBK_ORIGIN_MAX`
   - `FBK_URL_MAX` (macro, line 20) `#define FBK_URL_MAX`
+  - `FBK_NAME_MAX` (macro, line 21) `#define FBK_NAME_MAX`
+  - `FBK_MAX_SERIAL` (macro, line 22) `#define FBK_MAX_SERIAL`
 - Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/browser_ui.c`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_popup_link.c`
 
 ## include/frame_clock.h

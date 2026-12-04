@@ -67,7 +67,8 @@ typedef enum tab_ws_kind {
     /* script-opened windows (spec/popup_link.md); mirrors jt_ws_kind */
     TAB_WS_WIN_POST = 8, TAB_WS_WIN_CLOSE = 9, TAB_WS_WIN_FOCUS = 10, TAB_WS_WIN_NAV = 11,
     /* transferred MessagePort ends (spec/msg_port.md); mirrors jt_ws_kind */
-    TAB_WS_PORT_POST = 12, TAB_WS_PORT_CLOSE = 13
+    TAB_WS_PORT_POST = 12, TAB_WS_PORT_CLOSE = 13,
+    TAB_WS_FORM_POST = 14   /* "action\nurlencoded body": the page submitted a POST form (spec/form.md) */
 } tab_ws_kind;
 
 typedef enum tab_ws_event_kind {
@@ -252,6 +253,12 @@ void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);
  * Valid only for the duration of that call, on the calling thread; NULL anywhere else. */
 const char *tab_inflight_request_headers(void);
 
+/* Where the body a tab_fetch_fn just delivered finally came from (redirects followed). The fetcher
+ * reports it on its thread; an iframe load takes it right after the call (owned, NULL = not reported)
+ * so the frame's origin is the document's, not the requested one. */
+void  tab_report_final_url(const char *url);
+char *tab_take_final_url(void);
+
 /* Inside a tab_fetch_fn call: reports the response header lines ("name: value\n", no Set-Cookie)
  * the page's XHR/fetch may read. Copied (bounded); the fetcher keeps ownership of `lines`. Outside
  * a fetcher call it is a no-op. */
@@ -352,6 +359,12 @@ void tab_set_viewport_w(tab *t, int px);
  * window.parent/top as message proxies; 0 (default) is a top document. Meaningful only for a
  * trusted load (net granted). */
 void tab_set_frame_id(tab *t, int id);
+
+/* The named windows an iframe document can reach (spec/frame_broker.md section 11): "<serial> <name>"
+ * of the frame itself on the first line, then "p <serial> <name>" / "t <serial> <name>" for the frames of its parent / of the
+ * top document. Copied; sent with the next trusted load. NULL or over TAB_MAX_FRAME_NAMES => none. */
+#define TAB_MAX_FRAME_NAMES 8192
+void tab_set_frame_names(tab *t, const char *names);
 
 /* on != 0: the NEXT loads of this worker are a script-opened window with a live opener, so a
  * trusted page gets window.opener (spec/popup_link.md). Survives navigations until turned off. */

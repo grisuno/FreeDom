@@ -308,6 +308,12 @@ sf_status sf_enforce_policy(const char *tls_version, const char *group,
 /* Nonzero only for HTTP redirect status codes (301, 302, 303, 307, 308). */
 int sf_is_redirect_code(long http_code);
 
+/* The URL a fetched document belongs to: where it finally came from, with the requested fragment when
+ * that URL has none. Its origin, its permissions and its location are this URL's, never the requested
+ * one's (a redirect on a trusted host would lend its identity to any site). 1 = redirected, 0 = the
+ * requested document, -1 = unknown or does not fit (*out is ""): the caller must refuse it. Pure. */
+int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap);
+
 /* Extracts the value of a "Location:" header line into out (NUL-terminated).
  * The header name is matched case-insensitively; leading whitespace and a
  * trailing CR/LF are stripped. SF_OK only when the line is a Location header

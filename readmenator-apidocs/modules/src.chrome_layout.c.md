@@ -220,7 +220,7 @@ Absolute index of the visible tab slot under x (clamped to the visible tabs): wh
 int chl_move_index(int i, int from, int to)
 ```
 
-Where element i ends up after the element at [`from`](include.smooth_scroll.h.md#from) moves to [`to`](include.render_doc.h.md#rd_block-to) (the others shift to close the gap and open the slot).
+Where element i ends up after the element at [`from`](include.smooth_scroll.h.md#from) moves to [`to`](include.frame_broker.h.md#to) (the others shift to close the gap and open the slot).
 
 The single remapping for every index the GUI keeps.
 

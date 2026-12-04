@@ -20,7 +20,8 @@ int fbk_origin_of(const char *url, char *out, size_t cap) {
     }
     const char *p = url + 8;
     size_t alen = 0;
-    while (p[alen] != '\0' && p[alen] != '/' && p[alen] != '?' && p[alen] != '#') ++alen;
+    while (p[alen] != '\0' && p[alen] != '/' && p[alen] != '?' && p[alen] != '#'
+           && p[alen] != '\\') ++alen;                    /* WHATWG: a backslash ends it like '/' */
     const char *auth = p;
     for (size_t i = 0; i < alen; ++i) {              /* drop userinfo: it is not part of an origin */
         if (auth[i] == '@') { auth += i + 1; alen -= i + 1; break; }
@@ -74,11 +75,18 @@ int fbk_add(fbk_table *t, int parent, const char *url, int *out_id) {
         fr.used = 1;
         fr.parent = parent;
         fr.depth = t->f[parent].depth + 1;
+        if (t->last_serial >= FBK_MAX_SERIAL) return -1;
+        fr.serial = ++t->last_serial;
         t->f[i] = fr;
         *out_id = i;
         return 0;
     }
     return -1;
+}
+
+int fbk_set_url(fbk_table *t, int id, const char *url) {
+    if (url == NULL || id <= 0 || !live(t, id)) return -1;
+    return fbk_origin_of(url, t->f[id].origin, sizeof t->f[id].origin);
 }
 
 void fbk_remove(fbk_table *t, int id) {
@@ -93,6 +101,10 @@ void fbk_remove(fbk_table *t, int id) {
     }
 }
 
+int fbk_serial(const fbk_table *t, int id) {
+    return live(t, id) ? t->f[id].serial : 0;
+}
+
 const char *fbk_origin(const fbk_table *t, int id) {
     return live(t, id) ? t->f[id].origin : NULL;
 }
@@ -102,15 +114,8 @@ int fbk_target_admits(const char *target, const char *snd, const char *recv) {
     if (strcmp(target, "*") == 0) return 1;
     if (strcmp(recv, "null") == 0) return 0;            /* an opaque origin matches nothing but "*" */
     if (strcmp(target, "/") == 0) return strcmp(snd, recv) == 0;
-    char norm[FBK_ORIGIN_MAX];
-    if (strlen(target) >= sizeof norm) return 0;
+    char norm[FBK_ORIGIN_MAX];                          /* HTML 9.4.3: the ORIGIN of the parsed URL */
     if (fbk_origin_of(target, norm, sizeof norm) != 0 || strcmp(norm, "null") == 0) return 0;
-    if (strlen(norm) != strlen(target)) {               /* must BE an origin: no path/query/userinfo, case aside */
-        size_t i = 0;
-        while (norm[i] != '\0' && lc(target[i]) == norm[i]) ++i;
-        if (norm[i] != '\0' || (target[i] != '\0' && target[i] != '/')) return 0;
-        if (target[i] == '/' && target[i + 1] != '\0') return 0;
-    }
     return strcmp(norm, recv) == 0;
 }
 
@@ -123,6 +128,11 @@ fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child,
         case FBK_REL_TOP:    to = (from == 0) ? -1 : 0; break;
         case FBK_REL_CHILD:
             to = (live(t, child) && t->f[child].parent == from) ? child : -1;
+            break;
+        case FBK_REL_SERIAL:
+            to = -1;
+            for (int i = 1; i < FBK_MAX_FRAMES; ++i)
+                if (live(t, i) && i != from && t->f[i].serial == child) to = i;
             break;
         default: return FBK_ERR_FRAME;
     }

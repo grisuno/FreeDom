@@ -1,6 +1,13 @@
 # API (page 4 of 16)
 Previous: [API_p3.md](API_p3.md)
 
+## gui/bui_menu.c
+Depends on: `gui/browser_ui_internal.h`
+- `text_baseline` (function) `gui/bui_menu.c:31` `static void text_baseline(cairo_t *cr, const am_rect *r, double *base)`
+- `zoom_button` (function) `gui/bui_menu.c:37` `static void zoom_button(cairo_t *cr, const ui_theme *th, const am_rect *b, int hot)`
+- `paint_zoom_row` (function) `gui/bui_menu.c:43` `static void paint_zoom_row(cairo_t *cr, const ui_theme *th, const bui_menu_view *v, const am_rect...`
+- `bui_paint_menu` (function) `gui/bui_menu.c:79` `void bui_paint_menu(cairo_t *cr, const ui_theme *th, const bui_menu_view *v)`
+
 ## gui/bui_theme.c
 Depends on: `gui/browser_ui_internal.h`, `include/css.h`, `include/css_color.h`
 - `ui_theme_default` (function) `gui/bui_theme.c:15` `ui_theme ui_theme_default(void)` -- bui_theme — presentation palettes for the Wayland/Cairo GUI.
@@ -122,11 +129,12 @@ Imported by: `gui/browser_ui.c`, `gui/bui_mask_img.c`, `include/box_tree.h`, `sr
 - `bx_definite_content_h` (function) `include/box_style.h:241` `double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges);`
 - `page` (function) `include/box_style.h:245` `* instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That * is the case unless BOTH overflow...`
 - `bx_lp_px` (function) `include/box_style.h:267` `double bx_lp_px(int px_val, int pct_pm, double basis);` -- half plus pct_pm per-mille of `basis`.
-- `bx_content_cap` (function) `include/box_style.h:275` `double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` -- Content-width cap adjusted for box-sizing (2026-07-11).
-- `bx_border_span` (function) `include/box_style.h:286` `double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` -- The border-inclusive span the painter lays a box out with (its content plus left/right border; padding sits outside it).
-- `bx_flex_max_clamp` (function) `include/box_style.h:292` `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);` -- Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hypothetical main size). mw_cap <= 0 =...
-- `bx_flex_min_clamp` (function) `include/box_style.h:298` `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);` -- The min-width half of the same clamp (Flexbox 9.2.3): an outer base below the item's min-width (converted to the...
-- `bx_background_layer` (function) `include/box_style.h:331` `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);`
+- `bx_rel_shift` (function) `include/box_style.h:273` `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis);` -- position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px + per-mille, the pair of a...
+- `bx_content_cap` (function) `include/box_style.h:281` `double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` -- Content-width cap adjusted for box-sizing (2026-07-11).
+- `bx_border_span` (function) `include/box_style.h:292` `double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` -- The border-inclusive span the painter lays a box out with (its content plus left/right border; padding sits outside it).
+- `bx_flex_max_clamp` (function) `include/box_style.h:298` `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);` -- Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hypothetical main size). mw_cap <= 0 =...
+- `bx_flex_min_clamp` (function) `include/box_style.h:304` `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);` -- The min-width half of the same clamp (Flexbox 9.2.3): an outer base below the item's min-width (converted to the...
+- `bx_background_layer` (function) `include/box_style.h:337` `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);`
 
 ## include/box_tree.h
 Depends on: `include/box_style.h`, `include/flex_layout.h`, `include/page_view.h`

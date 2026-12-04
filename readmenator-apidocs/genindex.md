@@ -359,6 +359,8 @@
 - [`bx_pct_block_size`](modules/src.box_style.c.md#bx_pct_block_size) function in `src/box_style.c`
 - [`bx_place`](modules/src.box_style.c.md#bx_place) function in `src/box_style.c`
 - [`bx_place_ex`](modules/src.box_style.c.md#bx_place_ex) function in `src/box_style.c`
+- [`bx_rel_shift`](modules/include.box_style.h.md#bx_rel_shift) function in `include/box_style.h`
+- [`bx_rel_shift`](modules/src.box_style.c.md#bx_rel_shift) function in `src/box_style.c`
 - [`bx_replaced_box`](modules/include.box_style.h.md#bx_replaced_box) function in `include/box_style.h`
 - [`bx_replaced_box`](modules/src.box_style.c.md#bx_replaced_box) function in `src/box_style.c`
 - [`bx_status`](modules/include.box_style.h.md#bx_status) enum in `include/box_style.h`
@@ -497,6 +499,7 @@
 - [`caller`](modules/gui.browser_ui.c.md#caller) function in `gui/browser_ui.c`
 - [`caller`](modules/include.page_load.h.md#caller) type_alias in `include/page_load.h`
 - [`caller`](modules/src.css.c.md#caller) function in `src/css.c`
+- [`cancels`](modules/src.js_dom.c.md#cancels) function in `src/js_dom.c`
 - [`cancels`](modules/src.js_dom_ext.c.md#cancels) function in `src/js_dom_ext.c`
 - [`candidates`](modules/src.webfont.c.md#candidates) function in `src/webfont.c`
 - [`cap`](modules/src.css.c.md#cap) function in `src/css.c`
@@ -576,6 +579,7 @@
 - [`CC_TOKEN_MAX`](modules/src.css_color.c.md#cc_token_max) macro in `src/css_color.c`
 - [`cc_unpack`](modules/src.css_color.c.md#cc_unpack) function in `src/css_color.c`
 - [`CCH_ATTR_BUF`](modules/src.css_chain.c.md#cch_attr_buf) macro in `src/css_chain.c`
+- [`CCH_ATTR_SPILL_MAX`](modules/src.css_chain.c.md#cch_attr_spill_max) macro in `src/css_chain.c`
 - [`CCH_CHAIN_MAX`](modules/include.css_chain.h.md#cch_chain_max) macro in `include/css_chain.h`
 - [`CCH_CLASS_BUF`](modules/src.css_chain.c.md#cch_class_buf) macro in `src/css_chain.c`
 - [`CCH_CLASS_SPILL_MAX`](modules/src.css_chain.c.md#cch_class_spill_max) macro in `src/css_chain.c`
@@ -1279,6 +1283,7 @@
 - [`dom_get_attribute`](modules/src.dom.c.md#dom_get_attribute) function in `src/dom.c`
 - [`dom_get_by_class`](modules/include.dom.h.md#dom_get_by_class) function in `include/dom.h`
 - [`dom_get_by_class`](modules/src.dom.c.md#dom_get_by_class) function in `src/dom.c`
+- [`dom_get_by_tag`](modules/include.dom.h.md#dom_get_by_tag) function in `include/dom.h`
 - [`dom_get_by_tag`](modules/src.dom.c.md#dom_get_by_tag) function in `src/dom.c`
 - [`dom_get_connected_by_id`](modules/src.dom.c.md#dom_get_connected_by_id) function in `src/dom.c`
 - [`dom_get_element_by_id`](modules/src.dom.c.md#dom_get_element_by_id) function in `src/dom.c`
@@ -1293,6 +1298,7 @@
 - [`DOM_KIND_ELEMENT`](modules/include.dom.h.md#dom_kind_element) macro in `include/dom.h`
 - [`DOM_KIND_NONE`](modules/include.dom.h.md#dom_kind_none) macro in `include/dom.h`
 - [`DOM_KIND_TEXT`](modules/include.dom.h.md#dom_kind_text) macro in `include/dom.h`
+- [`dom_live_by_tag`](modules/src.dom.c.md#dom_live_by_tag) function in `src/dom.c`
 - [`dom_matches`](modules/include.dom.h.md#dom_matches) function in `include/dom.h`
 - [`dom_matches`](modules/src.dom.c.md#dom_matches) function in `src/dom.c`
 - [`DOM_MAX_HANDLES`](modules/include.dom.h.md#dom_max_handles) macro in `include/dom.h`
@@ -1479,6 +1485,8 @@
 - [`FBK_MAX_DEPTH`](modules/include.frame_broker.h.md#fbk_max_depth) macro in `include/frame_broker.h`
 - [`FBK_MAX_FRAMES`](modules/include.frame_broker.h.md#fbk_max_frames) macro in `include/frame_broker.h`
 - [`FBK_MAX_MSG`](modules/include.frame_broker.h.md#fbk_max_msg) macro in `include/frame_broker.h`
+- [`FBK_MAX_SERIAL`](modules/include.frame_broker.h.md#fbk_max_serial) macro in `include/frame_broker.h`
+- [`FBK_NAME_MAX`](modules/include.frame_broker.h.md#fbk_name_max) macro in `include/frame_broker.h`
 - [`fbk_origin`](modules/include.frame_broker.h.md#fbk_origin) function in `include/frame_broker.h`
 - [`fbk_origin`](modules/src.frame_broker.c.md#fbk_origin) function in `src/frame_broker.c`
 - [`FBK_ORIGIN_MAX`](modules/include.frame_broker.h.md#fbk_origin_max) macro in `include/frame_broker.h`
@@ -1488,8 +1496,10 @@
 - [`fbk_remove`](modules/include.frame_broker.h.md#fbk_remove) function in `include/frame_broker.h`
 - [`fbk_remove`](modules/src.frame_broker.c.md#fbk_remove) function in `src/frame_broker.c`
 - [`fbk_route`](modules/src.frame_broker.c.md#fbk_route) function in `src/frame_broker.c`
+- [`fbk_serial`](modules/src.frame_broker.c.md#fbk_serial) function in `src/frame_broker.c`
+- [`fbk_set_url`](modules/include.frame_broker.h.md#fbk_set_url) function in `include/frame_broker.h`
+- [`fbk_set_url`](modules/src.frame_broker.c.md#fbk_set_url) function in `src/frame_broker.c`
 - [`fbk_table`](modules/include.frame_broker.h.md#fbk_table) struct in `include/frame_broker.h`
-- [`fbk_target_admits`](modules/include.frame_broker.h.md#fbk_target_admits) function in `include/frame_broker.h`
 - [`fbk_target_admits`](modules/src.frame_broker.c.md#fbk_target_admits) function in `src/frame_broker.c`
 - [`FBK_URL_MAX`](modules/include.frame_broker.h.md#fbk_url_max) macro in `include/frame_broker.h`
 - [`fbk_verdict`](modules/include.frame_broker.h.md#fbk_verdict) enum in `include/frame_broker.h`
@@ -1607,6 +1617,7 @@
 - [`fh_new`](modules/include.frame_host.h.md#fh_new) function in `include/frame_host.h`
 - [`fh_new`](modules/src.frame_host.c.md#fh_new) function in `src/frame_host.c`
 - [`FH_POLL_MS`](modules/include.frame_host.h.md#fh_poll_ms) macro in `include/frame_host.h`
+- [`FH_SERIAL_BASE`](modules/src.frame_host.c.md#fh_serial_base) macro in `src/frame_host.c`
 - [`fh_set_async`](modules/include.frame_host.h.md#fh_set_async) function in `include/frame_host.h`
 - [`fh_set_async`](modules/src.frame_host.c.md#fh_set_async) function in `src/frame_host.c`
 - [`fh_set_geometry`](modules/include.frame_host.h.md#fh_set_geometry) function in `include/frame_host.h`
@@ -2237,6 +2248,7 @@
 - [`is_site`](modules/src.css_select.c.md#is_site) struct in `src/css_select.c`
 - [`it`](modules/gui.browser_ui.c.md#it) function in `gui/browser_ui.c`
 - [`it`](modules/include.flex_layout.h.md#it) function in `include/flex_layout.h`
+- [`it`](modules/include.frame_broker.h.md#it) function in `include/frame_broker.h`
 - [`it`](modules/include.frame_host.h.md#it) function in `include/frame_host.h`
 - [`it`](modules/src.page_view.c.md#it) function in `src/page_view.c`
 - [`item`](modules/src.css.c.md#item) function in `src/css.c`
@@ -2270,6 +2282,8 @@
 - [`jd_fire_event`](modules/src.js_events.c.md#jd_fire_event) function in `src/js_events.c`
 - [`jd_fire_mouse_event`](modules/src.js_events.c.md#jd_fire_mouse_event) function in `src/js_events.c`
 - [`jd_fire_submit`](modules/src.js_events.c.md#jd_fire_submit) function in `src/js_events.c`
+- [`jd_fire_submit_from`](modules/include.js_dom.h.md#jd_fire_submit_from) function in `include/js_dom.h`
+- [`jd_fire_submit_from`](modules/src.js_events.c.md#jd_fire_submit_from) function in `src/js_events.c`
 - [`jd_flush_custom_elements`](modules/include.js_dom.h.md#jd_flush_custom_elements) function in `include/js_dom.h`
 - [`jd_flush_custom_elements`](modules/src.js_dom.c.md#jd_flush_custom_elements) function in `src/js_dom.c`
 - [`jd_frag_push`](modules/src.js_location.c.md#jd_frag_push) function in `src/js_location.c`
@@ -2463,6 +2477,7 @@
 - [`jt_take_storage`](modules/src.js_trusted.c.md#jt_take_storage) function in `src/js_trusted.c`
 - [`jt_take_ws`](modules/include.js_trusted.h.md#jt_take_ws) function in `include/js_trusted.h`
 - [`jt_take_ws`](modules/src.js_trusted.c.md#jt_take_ws) function in `src/js_trusted.c`
+- [`jt_viewport_hint`](modules/src.js_trusted.c.md#jt_viewport_hint) function in `src/js_trusted.c`
 - [`jt_ws_event`](modules/include.js_trusted.h.md#jt_ws_event) function in `include/js_trusted.h`
 - [`jt_ws_event`](modules/src.js_trusted.c.md#jt_ws_event) function in `src/js_trusted.c`
 - [`jt_ws_event_kind`](modules/include.js_trusted.h.md#jt_ws_event_kind) enum in `include/js_trusted.h`
@@ -2970,7 +2985,6 @@
 - [`out_status`](modules/include.tab.h.md#out_status) function in `include/tab.h`
 - [`outermost`](modules/src.page_view.c.md#outermost) function in `src/page_view.c`
 - [`OV_MAX_DEPTH`](modules/gui.browser_ui.c.md#ov_max_depth) macro in `gui/browser_ui.c`
-- [`overflow`](modules/gui.browser_ui.c.md#overflow) function in `gui/browser_ui.c`
 - [`own`](modules/gui.browser_ui.c.md#own) function in `gui/browser_ui.c`
 - [`own`](modules/include.text_shape.h.md#own) function in `include/text_shape.h`
 
@@ -3143,6 +3157,7 @@
 - [`_POSIX_C_SOURCE`](modules/src.cached_fetch.c.md#_posix_c_source) macro in `src/cached_fetch.c`
 - [`_POSIX_C_SOURCE`](modules/src.disk_store.c.md#_posix_c_source) macro in `src/disk_store.c`
 - [`_POSIX_C_SOURCE`](modules/src.dom.c.md#_posix_c_source) macro in `src/dom.c`
+- [`_POSIX_C_SOURCE`](modules/src.frame_host.c.md#_posix_c_source) macro in `src/frame_host.c`
 - [`_POSIX_C_SOURCE`](modules/src.freedom.c.md#_posix_c_source) macro in `src/freedom.c`
 - [`_POSIX_C_SOURCE`](modules/src.hls.c.md#_posix_c_source) macro in `src/hls.c`
 - [`_POSIX_C_SOURCE`](modules/src.html_parse.c.md#_posix_c_source) macro in `src/html_parse.c`
@@ -3640,6 +3655,7 @@
 - [`scan`](modules/include.page_load.h.md#scan) function in `include/page_load.h`
 - [`scope`](modules/src.import_map.c.md#scope) type_alias in `src/import_map.c`
 - [`screen_flow_ctx`](modules/gui.browser_ui.c.md#screen_flow_ctx) struct in `gui/browser_ui.c`
+- [`scripts`](modules/include.js_trusted.h.md#scripts) function in `include/js_trusted.h`
 - [`scripts`](modules/src.js_dom.c.md#scripts) function in `src/js_dom.c`
 - [`scroll`](modules/include.scroll_req.h.md#scroll) type_alias in `include/scroll_req.h`
 - [`secure_fetch`](modules/gui.browser_ui.c.md#secure_fetch) function in `gui/browser_ui.c`
@@ -3673,6 +3689,8 @@
 - [`SF_DEFAULT_MAX_REDIRECTS`](modules/include.secure_fetch.h.md#sf_default_max_redirects) macro in `include/secure_fetch.h`
 - [`SF_DEFAULT_TIMEOUT_MS`](modules/include.secure_fetch.h.md#sf_default_timeout_ms) macro in `include/secure_fetch.h`
 - [`SF_DEFAULT_USER_AGENT`](modules/include.secure_fetch.h.md#sf_default_user_agent) macro in `include/secure_fetch.h`
+- [`sf_document_url`](modules/include.secure_fetch.h.md#sf_document_url) function in `include/secure_fetch.h`
+- [`sf_document_url`](modules/src.secure_fetch.c.md#sf_document_url) function in `src/secure_fetch.c`
 - [`sf_enforce_policy`](modules/src.secure_fetch.c.md#sf_enforce_policy) function in `src/secure_fetch.c`
 - [`sf_fallback_policy`](modules/src.secure_fetch.c.md#sf_fallback_policy) function in `src/secure_fetch.c`
 - [`sf_get`](modules/include.secure_fetch.h.md#sf_get) function in `include/secure_fetch.h`
@@ -4016,6 +4034,7 @@
 - [`TAB_MAX_ASYNC_PENDING`](modules/src.tab.c.md#tab_max_async_pending) macro in `src/tab.c`
 - [`TAB_MAX_BATCH_BYTES`](modules/src.tab.c.md#tab_max_batch_bytes) macro in `src/tab.c`
 - [`TAB_MAX_EXTERN_CSS`](modules/src.tab.c.md#tab_max_extern_css) macro in `src/tab.c`
+- [`TAB_MAX_FRAME_NAMES`](modules/include.tab.h.md#tab_max_frame_names) macro in `include/tab.h`
 - [`TAB_MAX_GEOM_WORDS`](modules/src.tab.c.md#tab_max_geom_words) macro in `src/tab.c`
 - [`TAB_MAX_HIST_BYTES`](modules/src.tab.c.md#tab_max_hist_bytes) macro in `src/tab.c`
 - [`TAB_MAX_HIST_OPS`](modules/src.tab.c.md#tab_max_hist_ops) macro in `src/tab.c`
@@ -4049,6 +4068,8 @@
 - [`tab_prewarmed_pid`](modules/include.tab.h.md#tab_prewarmed_pid) function in `include/tab.h`
 - [`tab_prewarmed_pid`](modules/src.tab.c.md#tab_prewarmed_pid) function in `src/tab.c`
 - [`tab_read_view`](modules/src.tab.c.md#tab_read_view) function in `src/tab.c`
+- [`tab_report_final_url`](modules/include.tab.h.md#tab_report_final_url) function in `include/tab.h`
+- [`tab_report_final_url`](modules/src.tab.c.md#tab_report_final_url) function in `src/tab.c`
 - [`tab_report_response_headers`](modules/include.tab.h.md#tab_report_response_headers) function in `include/tab.h`
 - [`tab_report_response_headers`](modules/src.tab.c.md#tab_report_response_headers) function in `src/tab.c`
 - [`TAB_SCREEN_W`](modules/src.tab.c.md#tab_screen_w) macro in `src/tab.c`
@@ -4063,6 +4084,8 @@
 - [`tab_set_fetcher`](modules/include.tab.h.md#tab_set_fetcher) function in `include/tab.h`
 - [`tab_set_fetcher`](modules/src.tab.c.md#tab_set_fetcher) function in `src/tab.c`
 - [`tab_set_frame_id`](modules/src.tab.c.md#tab_set_frame_id) function in `src/tab.c`
+- [`tab_set_frame_names`](modules/include.tab.h.md#tab_set_frame_names) function in `include/tab.h`
+- [`tab_set_frame_names`](modules/src.tab.c.md#tab_set_frame_names) function in `src/tab.c`
 - [`tab_set_geometry`](modules/src.tab.c.md#tab_set_geometry) function in `src/tab.c`
 - [`tab_set_has_opener`](modules/include.tab.h.md#tab_set_has_opener) function in `include/tab.h`
 - [`tab_set_has_opener`](modules/src.tab.c.md#tab_set_has_opener) function in `src/tab.c`
@@ -4088,6 +4111,8 @@
 - [`tab_submit`](modules/src.tab.c.md#tab_submit) function in `src/tab.c`
 - [`tab_subreq_permitted`](modules/include.tab.h.md#tab_subreq_permitted) function in `include/tab.h`
 - [`tab_subreq_permitted`](modules/src.tab.c.md#tab_subreq_permitted) function in `src/tab.c`
+- [`tab_take_final_url`](modules/include.tab.h.md#tab_take_final_url) function in `include/tab.h`
+- [`tab_take_final_url`](modules/src.tab.c.md#tab_take_final_url) function in `src/tab.c`
 - [`tab_tick`](modules/src.tab.c.md#tab_tick) function in `src/tab.c`
 - [`tab_tick_async`](modules/src.tab.c.md#tab_tick_async) function in `src/tab.c`
 - [`TAB_WIRE_A_N`](modules/src.tab.c.md#tab_wire_a_n) macro in `src/tab.c`
@@ -4201,6 +4226,7 @@
 - [`TL_WIDTH_MAX`](modules/include.table_layout.h.md#tl_width_max) macro in `include/table_layout.h`
 - [`tls_capture`](modules/src.secure_fetch.c.md#tls_capture) struct in `src/secure_fetch.c`
 - [`to`](modules/include.render_doc.h.md#rd_block-to) method of `rd_block` in `include/render_doc.h`
+- [`to`](modules/include.frame_broker.h.md#to) function in `include/frame_broker.h`
 - [`toggle`](modules/gui.browser_ui.c.md#toggle) function in `gui/browser_ui.c`
 - [`token_ok`](modules/include.settings_page.h.md#stp_changes-token_ok) type_alias of `stp_changes` in `include/settings_page.h`
 - [`too`](modules/src.render_doc.c.md#too) function in `src/render_doc.c`

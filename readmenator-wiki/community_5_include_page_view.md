@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 35 file(s) rooted at `include` with dominant language c (cohesion 0.47). Central symbols: `BLOCK`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`, `BT_MAUTO_LEFT`, `BT_MAUTO_RIGHT`. Core file: `src/page_view.c` (297 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 35 file(s) rooted at `include` with dominant language c (cohesion 0.47). Central symbols: `BLOCK`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`, `BT_MAUTO_LEFT`, `BT_MAUTO_RIGHT`. Core file: `src/page_view.c` (298 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
@@ -12,7 +12,7 @@ This community groups 35 file(s) rooted at `include` with dominant language c (c
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `include/box_style.h` | h | utility | 31 | no |
+| `include/box_style.h` | h | utility | 32 | no |
 | `include/box_tree.h` | h | utility | 36 | no |
 | `include/css_chain.h` | h | utility | 14 | no |
 | `include/dom_debug.h` | h | utility | 4 | no |
@@ -23,9 +23,9 @@ This community groups 35 file(s) rooted at `include` with dominant language c (c
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `src/box_style.c` | c | utility | 48 | no |
+| `src/box_style.c` | c | utility | 50 | no |
 | `src/box_tree.c` | c | utility | 35 | no |
-| `src/dom.c` | c | utility | 79 | no |
+| `src/dom.c` | c | utility | 80 | no |
 | `src/dom_debug.c` | c | utility | 24 | no |
 | `src/flex_layout.c` | c | presentation | 38 | no |
 
@@ -33,11 +33,11 @@ This community groups 35 file(s) rooted at `include` with dominant language c (c
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `tests/test_box_style.c` | c | testing | 49 | no |
+| `tests/test_box_style.c` | c | testing | 50 | no |
 | `tests/test_box_tree.c` | c | testing | 78 | no |
 | `tests/test_dom_debug.c` | c | testing | 11 | no |
 | `tests/test_flex_layout.c` | c | testing | 76 | no |
-| `tests/test_page_view.c` | c | testing | 244 | no |
+| `tests/test_page_view.c` | c | testing | 246 | no |
 
 ### `fuzz` (4 files)
 

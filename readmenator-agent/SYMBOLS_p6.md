@@ -3,6 +3,16 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `FREEDOM_LINK_NAV_H` | macro | `include/link_nav.h:2` | `#define FREEDOM_LINK_NAV_H` |
+| `LN_MAX_FRAGMENT` | macro | `include/link_nav.h:38` | `#define LN_MAX_FRAGMENT` |
+| `LN_MAX_TARGET` | macro | `include/link_nav.h:33` | `#define LN_MAX_TARGET` |
+| `action` | type_alias | `include/link_nav.h:61` | `typedef struct ln_result { ln_action action;` |
+| `dropped` | function | `include/link_nav.h:36` | `* A longer fragment is dropped (stored as "");` |
+| `ln_action` | enum | `include/link_nav.h:40` | `` |
+| `ln_block_reason` | enum | `include/link_nav.h:54` | `` |
+| `ln_block_reason_text` | function | `include/link_nav.h:85` | `const char *ln_block_reason_text(ln_block_reason reason);` |
+| `ln_result` | struct | `include/link_nav.h:62` | `` |
+| `ln_status` | enum | `include/link_nav.h:70` | `` |
 | `ln_target_kind` | enum | `include/link_nav.h:46` | `` |
 | `FREEDOM_LINK_PREVIEW_H` | macro | `include/link_preview.h:2` | `#define FREEDOM_LINK_PREVIEW_H` |
 | `LP_TEXT_MAX` | macro | `include/link_preview.h:21` | `#define LP_TEXT_MAX` |
@@ -463,10 +473,10 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `SF_META_MAX` | macro | `include/secure_fetch.h:83` | `#define SF_META_MAX` |
 | `SF_RESPONSE_HEADERS_MAX` | macro | `include/secure_fetch.h:84` | `#define SF_RESPONSE_HEADERS_MAX` |
 | `SF_SUBRESOURCE_TIMEOUT_MS` | macro | `include/secure_fetch.h:232` | `#define SF_SUBRESOURCE_TIMEOUT_MS` |
-| `SF_WS_MAX_MESSAGE` | macro | `include/secure_fetch.h:339` | `#define SF_WS_MAX_MESSAGE` |
-| `bits` | function | `include/secure_fetch.h:357` | `* *flags receives CURLWS_* bits (text/binary/close/cont);` |
-| `connection` | function | `include/secure_fetch.h:371` | `* on each connection (Zero Trust). Each target is re-validated and a downgrade * to http:// is refused. Exceeding...` |
-| `exhausted` | function | `include/secure_fetch.h:402` | `* is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */ int sf_fallback_policy(sf_status...` |
+| `SF_WS_MAX_MESSAGE` | macro | `include/secure_fetch.h:345` | `#define SF_WS_MAX_MESSAGE` |
+| `bits` | function | `include/secure_fetch.h:363` | `* *flags receives CURLWS_* bits (text/binary/close/cont);` |
+| `connection` | function | `include/secure_fetch.h:377` | `* on each connection (Zero Trust). Each target is re-validated and a downgrade * to http:// is refused. Exceeding...` |
+| `exhausted` | function | `include/secure_fetch.h:408` | `* is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */ int sf_fallback_policy(sf_status...` |
 | `policy` | type_alias | `include/secure_fetch.h:85` | `typedef struct sf_config { sf_policy policy;` |
 | `rp_sanitize_request_headers` | function | `include/secure_fetch.h:115` | `* rp_sanitize_request_headers ("Name: value\n" lines);` |
 | `sf_accept_language_or_default` | function | `include/secure_fetch.h:273` | `const char *sf_accept_language_or_default(const char *lang);` |
@@ -474,27 +484,17 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `sf_config` | struct | `include/secure_fetch.h:86` | `` |
 | `sf_cookie_line_matches` | function | `include/secure_fetch.h:260` | `int sf_cookie_line_matches(const char *line, const char *host, const char *path, long now, char *out, size_t outsz);` |
 | `sf_cookie_put` | function | `include/secure_fetch.h:255` | `void sf_cookie_put(const char *url, const char *namevalue);` |
-| `sf_get` | function | `include/secure_fetch.h:380` | `* sf_get (Zero Trust): an insecure POST is not representable. Does not follow * redirects (the caller inspects...` |
+| `sf_document_url` | function | `include/secure_fetch.h:315` | `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap);` |
+| `sf_get` | function | `include/secure_fetch.h:386` | `* sf_get (Zero Trust): an insecure POST is not representable. Does not follow * redirects (the caller inspects...` |
 | `sf_global_init` | function | `include/secure_fetch.h:242` | `void sf_global_init(void);` |
-| `sf_header_value` | function | `include/secure_fetch.h:320` | `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);` |
+| `sf_header_value` | function | `include/secure_fetch.h:326` | `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);` |
 | `sf_impersonate_kex_groups` | function | `include/secure_fetch.h:277` | `const char *sf_impersonate_kex_groups(void);` |
 | `sf_impersonate_tls13_ciphers` | function | `include/secure_fetch.h:278` | `const char *sf_impersonate_tls13_ciphers(void);` |
 | `sf_is_redirect_code` | function | `include/secure_fetch.h:309` | `int sf_is_redirect_code(long http_code);` |
 | `sf_policy` | enum | `include/secure_fetch.h:47` | `` |
 | `sf_proxy_type` | enum | `include/secure_fetch.h:76` | `` |
-| `sf_rcache_clear` | function | `include/secure_fetch.h:417` | `void sf_rcache_clear(void);` |
-| `sf_rcache_get` | function | `include/secure_fetch.h:416` | `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);` |
-| `sf_rcache_put` | function | `include/secure_fetch.h:415` | `int sf_rcache_put(const char *from, const char *to, time_t now);` |
-| `sf_rcache_set_backing` | function | `include/secure_fetch.h:426` | `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx);` |
-| `sf_response` | struct | `include/secure_fetch.h:145` | `` |
-| `sf_response_free` | function | `include/secure_fetch.h:391` | `void sf_response_free(sf_response *resp);` |
-| `sf_status` | enum | `include/secure_fetch.h:24` | `` |
-| `sf_user_agent_or_default` | function | `include/secure_fetch.h:269` | `const char *sf_user_agent_or_default(const char *ua);` |
-| `sf_ws` | type_alias | `include/secure_fetch.h:340` | `typedef struct sf_ws sf_ws;` |
-| `sf_ws_close` | function | `include/secure_fetch.h:367` | `void sf_ws_close(sf_ws *ws);` |
-| `sf_ws_fd` | function | `include/secure_fetch.h:364` | `int sf_ws_fd(const sf_ws *ws);` |
-| `skipped` | function | `include/secure_fetch.h:298` | `* skipped (a classical key exchange is accepted);` |
-| `status` | type_alias | `include/secure_fetch.h:144` | `typedef struct sf_response { sf_status status;` |
-| `validators` | function | `include/secure_fetch.h:18` | `* The security logic lives in pure validators (no I/O);` |
+| `sf_rcache_clear` | function | `include/secure_fetch.h:423` | `void sf_rcache_clear(void);` |
+| `sf_rcache_get` | function | `include/secure_fetch.h:422` | `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);` |
+| `sf_rcache_put` | function | `include/secure_fetch.h:421` | `int sf_rcache_put(const char *from, const char *to, time_t now);` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

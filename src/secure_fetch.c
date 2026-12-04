@@ -374,6 +374,19 @@ int sf_is_redirect_code(long http_code) {
     }
 }
 
+int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap) {
+    if (out == NULL || cap == 0) return -1;
+    out[0] = '\0';
+    if (requested == NULL || final_url == NULL || final_url[0] == '\0') return -1;
+    size_t rl = strcspn(requested, "#"), fl = strcspn(final_url, "#");
+    const char *frag = (final_url[fl] != '\0') ? final_url + fl : requested + rl;
+    size_t gl = strlen(frag);
+    if (fl >= cap || gl >= cap - fl) return -1;
+    memcpy(out, final_url, fl);
+    memcpy(out + fl, frag, gl + 1);
+    return !(rl == fl && memcmp(requested, final_url, fl) == 0);
+}
+
 int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz) {
     if (header_line == NULL || name == NULL || out == NULL || outsz == 0) return 0;
     size_t nl = strlen(name);
@@ -1206,13 +1219,15 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
     curl_easy_getinfo(curl, CURLINFO_CONTENT_TYPE, &ct_raw);
     char *ctype = (ct_raw != NULL) ? strdup(ct_raw) : NULL;
     char *disp  = ctx.have_disposition ? strdup(ctx.disposition) : NULL;
-    if (ver == NULL || grp == NULL || (ctx.have_location && loc == NULL) ||
+    char *fin   = strdup(url);
+    if (fin == NULL || ver == NULL || grp == NULL || (ctx.have_location && loc == NULL) ||
         (ct_raw != NULL && ctype == NULL) || (ctx.have_disposition && disp == NULL)) {
         free(ver);
         free(grp);
         free(loc);
         free(ctype);
         free(disp);
+        free(fin);
         result = SF_ERR_OOM;
         goto done;
     }
@@ -1223,6 +1238,7 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
     out->location = loc;
     out->content_type = ctype;
     out->content_disposition = disp;
+    out->final_url = fin;
     if (ctx.hdr_len > 0) {
         out->headers = (char *)malloc(ctx.hdr_len + 1);
         if (out->headers != NULL) {

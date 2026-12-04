@@ -3451,6 +3451,49 @@ static void test_build_boxdeco_border_padding(void **state) {
  * browser. It has no text, so the text-node walk never reaches it; page_view must
  * still emit a placeholder run carrying its box so the layout reserves the height
  * and the painter draws the background. Nested empty boxes resolve via parent links. */
+/* display:none keeps a control out of the page, not out of its form (HTML 4.10.21.4): a Rails CSRF token
+ * lives in a hidden <div>. And an empty <button> (an icon button) is a box like any other. */
+static void test_hidden_controls_and_empty_button(void **state) {
+    (void)state;
+    static const char H[] = "<form action=\"https://a.test/x\" method=post><div style=\"display:none\">"
+        "<input name=token value=abc><textarea name=ans>r</textarea><input type=checkbox name=off>"
+        "<input type=checkbox name=on checked><input type=submit name=s><button name=b>x</button></div>"
+        "<button type=button style=\"width:48px;height:48px;background:#0a0;border:0\"></button></form>";
+    hp_document *doc = parse(H);
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    char got[128] = "";
+    size_t boxes = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind == PV_INPUT && r->input_type == PV_IN_HIDDEN) {
+            size_t n = strlen(got);
+            snprintf(got + n, sizeof got - n, "%s=%s;", r->name, r->value ? r->value : "");
+        } else if (r->kind == PV_TEXT && r->block_id >= 0 && r->text[0] == '\0') {
+            ++boxes;
+        } else {
+            assert_true(r->kind != PV_INPUT);
+        }
+    }
+    assert_string_equal(got, "token=abc;ans=r;on=on;");
+    assert_int_equal(boxes, 1);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* An empty out-of-flow element between two blocks leaves the source newlines around it collapsed. */
+static void test_empty_oof_button_keeps_blanks_collapsed(void **state) {
+    (void)state;
+    hp_document *doc = parse("<div style=\"position:relative\"><div>a</div>\n"
+        "<button style=\"position:absolute;width:9px;height:9px;background:#0a0\"></button>\n</div>\n<div>b</div>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    for (size_t i = 0; i < pv_count(v); ++i) assert_string_not_equal(pv_at(v, i)->text, " ");
+    assert_int_equal(pv_at(v, pv_count(v) - 1)->block_break, 1);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 static void test_build_empty_box_gets_run_and_box(void **state) {
     (void)state;
     hp_document *doc = parse(
@@ -6513,6 +6556,8 @@ int main(void) {
         cmocka_unit_test(test_build_boxdef_carries_node_id),
         cmocka_unit_test(test_build_boxdeco_min_content_height_is_auto),
         cmocka_unit_test(test_build_empty_box_gets_run_and_box),
+        cmocka_unit_test(test_empty_oof_button_keeps_blanks_collapsed),
+        cmocka_unit_test(test_hidden_controls_and_empty_button),
         cmocka_unit_test(test_build_zero_padding_is_not_a_box),
         cmocka_unit_test(test_build_flow_table_row_is_one_block),
         cmocka_unit_test(test_build_boxdeco_shadow_outline),

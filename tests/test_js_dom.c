@@ -2986,6 +2986,21 @@ static void test_frames_iframe_discovery_and_child_post(void **state) {
     jt_ws_ops_free(ops, n);
 }
 
+/* HTML 7.2.5/7.3.3: a named frame travels with its name and is a property of the window. */
+static void test_frames_named_access(void **state) {
+    fixture *f = (fixture *)*state;
+    set_loc(f, "https://top.test/p/");
+    assert_int_equal(jt_enable_frames(f->ctx, 0), JD_OK);
+    EXPECT(f, "var i=document.createElement('iframe'); i.name='kid'; i.setAttribute('src','/k');"
+              "document.body.appendChild(i); i.contentWindow;"
+              "[frames['kid']===i.contentWindow, window[0]===i.contentWindow, window.length].join()", "true,true,1");
+    jt_ws_op ops[8];
+    size_t n = jt_take_ws(f->ctx, ops, 8);
+    assert_int_equal(n, 1);
+    assert_string_equal(ops[0].data, "https://top.test/k\nkid");
+    jt_ws_ops_free(ops, n);
+}
+
 static void test_frames_message_delivery_sets_origin_and_source(void **state) {
     fixture *f = (fixture *)*state;
     set_loc(f, "https://c.test/anchor");
@@ -3266,6 +3281,52 @@ static void test_ext_blob_family(void **state) {
               "mc.port1.postMessage({k:7}); __tickTimers(0); got.join(',')", "7");
 }
 
+/* matchMedia answers for the viewport innerWidth reports, and says so when it changes (Facebook picked
+ * its wide layout in a 1012px window because the two disagreed). */
+static void test_match_media_follows_the_real_viewport(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "[innerWidth, matchMedia('(min-width:1100px)').matches].join()", "1920,true");
+    assert_int_equal(jt_viewport_hint(f->ctx, 1012), JD_OK);
+    EXPECT(f, "[innerWidth, matchMedia('(min-width:1100px)').matches, matchMedia('(max-width: 1012px)').matches].join()",
+              "1012,false,true");
+    EXPECT(f, "var ch=[], mq=matchMedia('(max-width: 800px)'); mq.addEventListener('change',function(e){ ch.push(e.matches); });"
+              "mq.addListener(function(e){ ch.push(e.media); }); __mqTick(); ch.length", "0");
+    assert_int_equal(jt_viewport_hint(f->ctx, 700), JD_OK);
+    EXPECT(f, "__mqTick(); __mqTick(); ch.join()+mq.matches", "true,(max-width: 800px)true");
+}
+
+/* Live collections hold the document's elements only: a form React replaced stayed document.forms[0]. */
+static void test_collections_hold_connected_elements_in_order(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var a=document.createElement('form'), b=document.createElement('form'); a.id='fa'; b.id='fb'; b.className='k z';"
+              "var n0=document.forms.length; document.body.appendChild(a); document.body.insertBefore(b,document.body.firstChild);"
+              "var o=[n0, document.forms.length, document.forms[0]===b, document.getElementsByClassName('z k')[0]===b];"
+              "document.body.removeChild(b); b.className=''; o.push(document.forms.length, document.forms[0]===a,"
+              " document.getElementsByClassName('k').length); o.join()", "1,3,true,true,2,false,0");
+}
+
+static void pump_ticks(fixture *f, int n);
+
+/* The host's own tasks never go through a timer the page replaced: Facebook swaps window.setTimeout and
+ * a MessageChannel post of React's scheduler was lost, which stopped the whole application. */
+static void test_host_tasks_survive_a_replaced_timer(void **state) {
+    fixture *f = (fixture *)*state;
+    assert_int_equal(jt_enable_open(f->ctx), JD_OK);
+    EXPECT(f, "var got=[]; window.setTimeout=function(){ return 0; };"
+              "var mc=new MessageChannel(); mc.port2.onmessage=function(e){ got.push(e.data); }; mc.port1.postMessage('port');"
+              "window.addEventListener('message',function(e){ got.push(e.data); }); window.postMessage('self','*'); 0", "0");
+    pump_ticks(f, 3);
+    EXPECT(f, "got.sort().join()", "port,self");
+}
+
+/* element.attributes is array-like: the generic Array methods ask `0 in attributes` first. */
+static void test_attributes_is_array_like(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var d=document.createElement('div'); d.setAttribute('a','1'); d.setAttribute('b','2');"
+              "[].map.call(d.attributes,function(x){ return x.name+x.value; }).join()+','+(2 in d.attributes)+','+('length' in d.attributes)",
+              "a1,b2,false,true");
+}
+
 /* insertAdjacent* at the four positions, text included (was a no-op stub). */
 static void test_ext_insert_adjacent(void **state) {
     fixture *f = (fixture *)*state;
@@ -3424,7 +3485,7 @@ static void test_anchor_url_decomposition(void **state) {
 }
 
 /* Fake host fetch: records what crossed to the parent and answers 200 JSON. */
-typedef struct { char method[16]; char url[256]; char body[256]; char headers[256]; int calls; } fake_net;
+typedef struct { char method[16]; char url[256]; char body[256]; char headers[256]; int calls; char raw[512]; size_t raw_len; } fake_net;
 static int fake_fetch(void *ctx, const char *method, const char *url, const char *body,
                       size_t body_len, const char *req_headers, int *out_status, char **out_body, size_t *out_len,
                       char **out_ctype, char **out_headers) {
@@ -3432,6 +3493,8 @@ static int fake_fetch(void *ctx, const char *method, const char *url, const char
     if (out_headers != NULL && (*out_headers = (char *)malloc(sizeof RH)) != NULL) memcpy(*out_headers, RH, sizeof RH);
     fake_net *n = (fake_net *)ctx;
     n->calls++;
+    n->raw_len = body_len < sizeof n->raw ? body_len : sizeof n->raw;
+    if (n->raw_len != 0) memcpy(n->raw, body, n->raw_len);
     snprintf(n->method, sizeof n->method, "%s", method);
     snprintf(n->url, sizeof n->url, "%s", url);
     snprintf(n->headers, sizeof n->headers, "%s", req_headers ? req_headers : "");
@@ -3468,6 +3531,44 @@ static void test_trusted_fetch_request_response(void **state) {
     assert_int_equal(net.calls, 1);
     assert_string_equal(net.method, "POST");
     assert_string_equal(net.body, "p=1");
+}
+
+/* Fetch 2.2.5 "extract a body": bytes cross untouched (a protobuf POST was decoded as UTF-8 text and
+ * reCAPTCHA answered "Invalid API parameter(s)"), FormData is multipart, and each kind has its type. */
+static void test_trusted_request_bodies(void **state) {
+    fixture *f = (fixture *)*state;
+    fake_net net; memset(&net, 0, sizeof net);
+    assert_int_equal(jd_install_xhr(f->ctx, fake_fetch, &net), JD_OK);
+    static const char bytes[] = { 1, 0, (char)0xff, (char)0x80, 'z' };
+    EXPECT(f, "var x=new XMLHttpRequest(); x.open('POST','https://a.test/p',false);"
+              "x.setRequestHeader('Content-Type','application/x-protobuffer');"
+              "x.send(new Uint8Array([9,1,0,255,128,122,9]).subarray(1,6)); x.status", "200");
+    assert_int_equal(net.raw_len, sizeof bytes);
+    assert_memory_equal(net.raw, bytes, sizeof bytes);
+    assert_string_equal(net.headers, "Content-Type: application/x-protobuffer\n");
+    EXPECT(f, "fetch('https://a.test/p',{method:'POST',body:new Uint8Array([1,0,255,128,122]).buffer}); 0", "0");
+    assert_int_equal(net.raw_len, sizeof bytes);
+    assert_memory_equal(net.raw, bytes, sizeof bytes);
+    EXPECT(f, "fetch('https://a.test/p',{method:'POST',body:new Blob([new Uint8Array([1,0,255,128,122])],{type:'a/b'})}); 0", "0");
+    assert_memory_equal(net.raw, bytes, sizeof bytes);
+    assert_string_equal(net.headers, "content-type: a/b\n");
+    EXPECT(f, "fetch('https://a.test/p',{method:'POST',body:'s'}); 0", "0");
+    assert_string_equal(net.headers, "content-type: text/plain;charset=UTF-8\n");
+    EXPECT(f, "fetch('https://a.test/p',{method:'POST',body:new URLSearchParams({a:'b'})}); 0", "0");
+    assert_string_equal(net.headers, "content-type: application/x-www-form-urlencoded;charset=UTF-8\n");
+    EXPECT(f, "var fd=new FormData(); fd.append('k','v'); fd.append('up',new File(['xy'],'n.txt',{type:'text/x'}));"
+              "fetch('https://a.test/p',{method:'POST',body:fd}); 0", "0");
+    net.raw[net.raw_len < sizeof net.raw ? net.raw_len : sizeof net.raw - 1] = '\0';
+    char *b = strstr(net.headers, "boundary=");
+    assert_non_null(b);
+    assert_non_null(strstr(net.headers, "content-type: multipart/form-data; boundary="));
+    char want[1024], bd[128];
+    snprintf(bd, sizeof bd, "%.*s", (int)strcspn(b + 9, "\n"), b + 9);
+    snprintf(want, sizeof want,
+             "--%s\r\nContent-Disposition: form-data; name=\"k\"\r\n\r\nv\r\n"
+             "--%s\r\nContent-Disposition: form-data; name=\"up\"; filename=\"n.txt\"\r\nContent-Type: text/x\r\n\r\nxy\r\n"
+             "--%s--\r\n", bd, bd, bd);
+    assert_string_equal(net.raw, want);
 }
 
 /* isEqualNode (DOM 4.4): same type, name, attribute SET (order-free) and equal
@@ -3724,6 +3825,52 @@ static void test_trusted_worker(void **state) {
     EXPECT(f, "log.slice().sort().join('|')",
               "data:7|err:true|imp5|module-err|scheme-err|"
               "{\"echo\":42,\"arr\":true,\"win\":\"undefined\",\"doc\":\"undefined\",\"me\":true}");
+}
+
+/* MessagePorts inside one worker process (spec/msg_port.md 5): a port holds its messages until it
+ * is started, and window/Worker/port postMessage all move the ports of the transfer list.
+ * reCAPTCHA's whole RPC ("recaptcha-setup" + port) is built on exactly this. */
+static void test_port_transfer_in_realm(void **state) {
+    fixture *f = (fixture *)*state;
+    assert_int_equal(jt_enable_open(f->ctx), JD_OK);
+    assert_int_equal(jt_enable_worker(f->ctx), JD_OK);
+    EXPECT(f, "var log=[]; var c0=new MessageChannel(); c0.port1.postMessage('a'); c0.port1.postMessage('b'); log.length", "0");
+    pump_ticks(f, 3);
+    EXPECT(f, "c0.port2.onmessage=function(e){ log.push(e.data+':'+(e.target===c0.port2)+':'+(e instanceof MessageEvent)); }; log.length", "0");
+    pump_ticks(f, 3);
+    EXPECT(f, "log.splice(0).join('|')", "a:true:true|b:true:true");
+    EXPECT(f, "var c1=new MessageChannel(); c1.port2.addEventListener('message',function(e){ log.push(e.data); });"
+              "c1.port1.postMessage(1); 0", "0");
+    pump_ticks(f, 3);
+    EXPECT(f, "log.length", "0");                             /* addEventListener alone does not start it */
+    EXPECT(f, "c1.port2.start(); 0", "0");
+    pump_ticks(f, 3);
+    EXPECT(f, "log.splice(0).join('|')", "1");
+
+    /* window.postMessage to itself: the port arrives, with the message it already held */
+    EXPECT(f, "var c2=new MessageChannel(); c2.port1.onmessage=function(e){ log.push('back:'+e.data); };"
+              "c2.port1.postMessage('early'); var c2p=c2.port2, self2=0;"
+              "window.addEventListener('message',function(e){ if(e.data!=='setup') return; var p=e.ports[0];"
+              "  log.push(e.ports.length+':'+(p instanceof MessagePort)+':'+(p!==c2p));"
+              "  p.onmessage=function(m){ log.push(m.data); p.postMessage('pong'); }; });"
+              "window.postMessage('setup','*',[c2p]); window.postMessage('setup','https://other.test'); 0", "0");
+    pump_ticks(f, 6);
+    EXPECT(f, "log.splice(0).join('|')", "1:true:true|early|back:pong");
+    EXPECT(f, "c2p.postMessage('detached'); var n='none'; try{ window.postMessage(1,'*',[c2p]); }catch(e){ n=e.name; } n",
+              "DataCloneError");
+
+    /* page -> worker and worker -> page, and a port sent through a port */
+    EXPECT(f, "var c3=new MessageChannel(); c3.port1.onmessage=function(e){ log.push('w:'+e.data); };"
+              "var pw=new Worker('data:text/javascript,onmessage=function(e){ var p=e.ports[0]; p.postMessage(\"hi\");"
+              " var c=new MessageChannel(); c.port1.onmessage=function(m){ c.port1.postMessage(m.data*2); };"
+              " postMessage(\"chan\",[c.port2]); }');"
+              "pw.onmessage=function(e){ var p=e.ports[0]; p.onmessage=function(m){ log.push('x2:'+m.data); }; p.postMessage(21); };"
+              "pw.postMessage('go',[c3.port2]);"
+              "var a=new MessageChannel(), b=new MessageChannel();"
+              "a.port2.onmessage=function(e){ e.ports[0].postMessage('via'); }; b.port1.onmessage=function(e){ log.push(e.data); };"
+              "a.port1.postMessage(0,[b.port2]); 0", "0");
+    pump_ticks(f, 8);
+    EXPECT(f, "log.sort().join('|')", "via|w:hi|x2:42");
 }
 
 /* --- video shim --- */
@@ -4102,6 +4249,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_frames_child_document_posts_to_parent_and_top, setup, teardown),
         cmocka_unit_test_setup_teardown(test_frames_iframe_discovery_and_child_post, setup, teardown),
         cmocka_unit_test_setup_teardown(test_frames_message_delivery_sets_origin_and_source, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_frames_named_access, setup, teardown),
         cmocka_unit_test_setup_teardown(test_frames_oversize_payload_rejected, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ws_lifecycle_records_ops_and_fires_events, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ws_rejects_plaintext_and_caps, setup, teardown),
@@ -4123,6 +4271,10 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_interfaces_window_and_canvas, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_blob_family, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_insert_adjacent, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_attributes_is_array_like, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_collections_hold_connected_elements_in_order, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_match_media_follows_the_real_viewport, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_host_tasks_survive_a_replaced_timer, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_prototype_delegation, setup, teardown),
         cmocka_unit_test_setup_teardown(test_intl_surface, setup, teardown),
         cmocka_unit_test_setup_teardown(test_lifecycle_listeners_get_event, setup, teardown),
@@ -4132,6 +4284,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_custom_element_found_in_subtree_with_many_definitions, setup, teardown),
         cmocka_unit_test_setup_teardown(test_anchor_url_decomposition, setup, teardown),
         cmocka_unit_test_setup_teardown(test_trusted_fetch_request_response, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_trusted_request_bodies, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ext_is_equal_node, setup, teardown),
         cmocka_unit_test_setup_teardown(test_text_nodes_are_real, setup, teardown),
         cmocka_unit_test_setup_teardown(test_xml_serializer_covers_fragments_and_text, setup, teardown),
@@ -4147,6 +4300,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_ce_define_validation, setup, teardown),
         cmocka_unit_test_setup_teardown(test_trusted_send_beacon, setup, teardown),
         cmocka_unit_test_setup_teardown(test_trusted_worker, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_port_transfer_in_realm, setup, teardown),
         cmocka_unit_test_setup_teardown(test_video_shim_no_video, setup, teardown),
         cmocka_unit_test_setup_teardown(test_video_shim_uses_index_1, setup, teardown),
         cmocka_unit_test_setup_teardown(test_video_shim_video_data_wins, setup, teardown),

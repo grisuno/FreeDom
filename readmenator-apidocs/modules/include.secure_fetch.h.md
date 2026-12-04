@@ -1,13 +1,13 @@
 # `include/secure_fetch.h`
 
-> Source: [include/secure_fetch.h:1](../../include/secure_fetch.h#L1) | language `h` | coverage 52.1% | [API index](../index.md)
+> Source: [include/secure_fetch.h:1](../../include/secure_fetch.h#L1) | language `h` | coverage 53.1% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`sf_chain_info`](#sf_chain_info), [`sf_config`](#sf_config), [`sf_response`](#sf_response)
 - **Enums:** [`sf_status`](#sf_status), [`sf_policy`](#sf_policy), [`sf_proxy_type`](#sf_proxy_type)
 - **Type Aliases:** [`policy`](#policy), [`status`](#status), [`sf_ws`](#sf_ws)
-- **Functions:** [`validators`](#validators), [`sf_global_init`](#sf_global_init), [`EXCLUDED`](#excluded), [`sf_cookie_put`](#sf_cookie_put), [`sf_cookie_line_matches`](#sf_cookie_line_matches), [`sf_user_agent_or_default`](#sf_user_agent_or_default), [`sf_accept_language_or_default`](#sf_accept_language_or_default), [`sf_impersonate_kex_groups`](#sf_impersonate_kex_groups), [`sf_impersonate_tls13_ciphers`](#sf_impersonate_tls13_ciphers), [`skipped`](#skipped), [`sf_is_redirect_code`](#sf_is_redirect_code), [`sf_header_value`](#sf_header_value), [`bits`](#bits), [`sf_ws_fd`](#sf_ws_fd), [`sf_ws_close`](#sf_ws_close), [`connection`](#connection), [`sf_get`](#sf_get), [`sf_response_free`](#sf_response_free), [`exhausted`](#exhausted), [`sf_rcache_put`](#sf_rcache_put), [`sf_rcache_get`](#sf_rcache_get), [`sf_rcache_clear`](#sf_rcache_clear), [`sf_rcache_set_backing`](#sf_rcache_set_backing)
+- **Functions:** [`validators`](#validators), [`sf_global_init`](#sf_global_init), [`EXCLUDED`](#excluded), [`sf_cookie_put`](#sf_cookie_put), [`sf_cookie_line_matches`](#sf_cookie_line_matches), [`sf_user_agent_or_default`](#sf_user_agent_or_default), [`sf_accept_language_or_default`](#sf_accept_language_or_default), [`sf_impersonate_kex_groups`](#sf_impersonate_kex_groups), [`sf_impersonate_tls13_ciphers`](#sf_impersonate_tls13_ciphers), [`skipped`](#skipped), [`sf_is_redirect_code`](#sf_is_redirect_code), [`sf_document_url`](#sf_document_url), [`sf_header_value`](#sf_header_value), [`bits`](#bits), [`sf_ws_fd`](#sf_ws_fd), [`sf_ws_close`](#sf_ws_close), [`connection`](#connection), [`sf_get`](#sf_get), [`sf_response_free`](#sf_response_free), [`exhausted`](#exhausted), [`sf_rcache_put`](#sf_rcache_put), [`sf_rcache_get`](#sf_rcache_get), [`sf_rcache_clear`](#sf_rcache_clear), [`sf_rcache_set_backing`](#sf_rcache_set_backing)
 - **Macros:** [`SF_META_MAX`](#sf_meta_max), [`SF_RESPONSE_HEADERS_MAX`](#sf_response_headers_max), [`SF_DEFAULT_KEX_GROUPS`](#sf_default_kex_groups), [`SF_IMPERSONATE_KEX_GROUPS`](#sf_impersonate_kex_groups), [`SF_IMPERSONATE_TLS13_CIPHERS`](#sf_impersonate_tls13_ciphers), [`SF_IMPERSONATE_TLS12_CIPHERS`](#sf_impersonate_tls12_ciphers), [`SF_DEFAULT_USER_AGENT`](#sf_default_user_agent), [`SF_DEFAULT_MAX_BODY`](#sf_default_max_body), [`SF_DEFAULT_TIMEOUT_MS`](#sf_default_timeout_ms), [`SF_CONNECT_TIMEOUT_MS`](#sf_connect_timeout_ms), [`SF_SUBRESOURCE_TIMEOUT_MS`](#sf_subresource_timeout_ms), [`SF_DEFAULT_MAX_REDIRECTS`](#sf_default_max_redirects), [`SF_MAX_URL`](#sf_max_url), [`SF_WS_MAX_MESSAGE`](#sf_ws_max_message)
 
 ## Type Diagram
@@ -195,7 +195,7 @@ typedef struct sf_response { sf_status status;
 
 ### `sf_ws`
 
-`type_alias` | [include/secure_fetch.h:340](../../include/secure_fetch.h#L340)
+`type_alias` | [include/secure_fetch.h:346](../../include/secure_fetch.h#L346)
 
 ```c
 typedef struct sf_ws sf_ws;
@@ -436,11 +436,40 @@ Nonzero only for HTTP redirect status codes (301, 302, 303, 307, 308).
 
 ---
 
+<a id="sf_document_url"></a>
+
+### `sf_document_url`
+
+`function` | [include/secure_fetch.h:315](../../include/secure_fetch.h#L315)
+
+```c
+int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap);
+```
+
+The URL a fetched document belongs to: where it finally came from, with the requested fragment when that URL has none.
+
+Its origin, its permissions and its location are this URL's, never the requested one's (a redirect on a trusted host would lend its identity to any site). 1 = redirected, 0 = the requested document, -1 = unknown or does not fit (*out is ""): the caller must refuse it. Pure.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `requested` | `char *` |  |  |
+| `final_url` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max)
+
+---
+
 <a id="sf_header_value"></a>
 
 ### `sf_header_value`
 
-`function` | [include/secure_fetch.h:320](../../include/secure_fetch.h#L320)
+`function` | [include/secure_fetch.h:326](../../include/secure_fetch.h#L326)
 
 ```c
 int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);
@@ -467,7 +496,7 @@ No I/O.
 
 ### `bits`
 
-`function` | [include/secure_fetch.h:357](../../include/secure_fetch.h#L357)
+`function` | [include/secure_fetch.h:363](../../include/secure_fetch.h#L363)
 
 ```c
 * *flags receives CURLWS_* bits (text/binary/close/cont);
@@ -487,7 +516,7 @@ No I/O.
 
 ### `sf_ws_fd`
 
-`function` | [include/secure_fetch.h:364](../../include/secure_fetch.h#L364)
+`function` | [include/secure_fetch.h:370](../../include/secure_fetch.h#L370)
 
 ```c
 int sf_ws_fd(const sf_ws *ws);
@@ -509,7 +538,7 @@ The connection's socket for poll(), or -1.
 
 ### `sf_ws_close`
 
-`function` | [include/secure_fetch.h:367](../../include/secure_fetch.h#L367)
+`function` | [include/secure_fetch.h:373](../../include/secure_fetch.h#L373)
 
 ```c
 void sf_ws_close(sf_ws *ws);
@@ -531,7 +560,7 @@ NULL is a no-op.
 
 ### `connection`
 
-`function` | [include/secure_fetch.h:371](../../include/secure_fetch.h#L371)
+`function` | [include/secure_fetch.h:377](../../include/secure_fetch.h#L377)
 
 ```c
 * on each connection (Zero Trust). Each target is re-validated and a downgrade * to http:// is refused. Exceeding max_redirects => SF_ERR_TOO_MANY_REDIRECTS. * On SF_OK, *out is the final response and
@@ -551,7 +580,7 @@ NULL is a no-op.
 
 ### `sf_get`
 
-`function` | [include/secure_fetch.h:380](../../include/secure_fetch.h#L380)
+`function` | [include/secure_fetch.h:386](../../include/secure_fetch.h#L386)
 
 ```c
 * sf_get (Zero Trust): an insecure POST is not representable. Does not follow * redirects (the caller inspects out->http_code / out->location and decides). * cfg == NULL => sf_config_default(). url ==
@@ -571,7 +600,7 @@ NULL is a no-op.
 
 ### `sf_response_free`
 
-`function` | [include/secure_fetch.h:391](../../include/secure_fetch.h#L391)
+`function` | [include/secure_fetch.h:397](../../include/secure_fetch.h#L397)
 
 ```c
 void sf_response_free(sf_response *resp);
@@ -593,7 +622,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `exhausted`
 
-`function` | [include/secure_fetch.h:402](../../include/secure_fetch.h#L402)
+`function` | [include/secure_fetch.h:408](../../include/secure_fetch.h#L408)
 
 ```c
 * is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */ int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next);
@@ -613,7 +642,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `sf_rcache_put`
 
-`function` | [include/secure_fetch.h:415](../../include/secure_fetch.h#L415)
+`function` | [include/secure_fetch.h:421](../../include/secure_fetch.h#L421)
 
 ```c
 int sf_rcache_put(const char *from, const char *to, time_t now);
@@ -639,7 +668,7 @@ Remembering changes WHEN a redirect is learned, never what policy the target is 
 
 ### `sf_rcache_get`
 
-`function` | [include/secure_fetch.h:416](../../include/secure_fetch.h#L416)
+`function` | [include/secure_fetch.h:422](../../include/secure_fetch.h#L422)
 
 ```c
 int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);
@@ -662,7 +691,7 @@ int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);
 
 ### `sf_rcache_clear`
 
-`function` | [include/secure_fetch.h:417](../../include/secure_fetch.h#L417)
+`function` | [include/secure_fetch.h:423](../../include/secure_fetch.h#L423)
 
 ```c
 void sf_rcache_clear(void);
@@ -676,7 +705,7 @@ void sf_rcache_clear(void);
 
 ### `sf_rcache_set_backing`
 
-`function` | [include/secure_fetch.h:426](../../include/secure_fetch.h#L426)
+`function` | [include/secure_fetch.h:432](../../include/secure_fetch.h#L432)
 
 ```c
 void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx);
@@ -894,7 +923,7 @@ SF_DEFAULT_TIMEOUT_MS: there is nothing to show without it.
 
 ### `SF_WS_MAX_MESSAGE`
 
-`macro` | [include/secure_fetch.h:339](../../include/secure_fetch.h#L339)
+`macro` | [include/secure_fetch.h:345](../../include/secure_fetch.h#L345)
 
 ```c
 #define SF_WS_MAX_MESSAGE

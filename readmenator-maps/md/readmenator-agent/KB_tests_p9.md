@@ -131,23 +131,24 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
   - `test_location_is_case_insensitive_and_trims` (function, line 441) `static void test_location_is_case_insensitive_and_trims(void **state)`
   - `test_location_rejects_non_location_and_empty` (function, line 451) `static void test_location_rejects_non_location_and_empty(void **state)`
   - `test_location_rejects_overflow` (function, line 463) `static void test_location_rejects_overflow(void **state)`
-  - `test_resolve_absolute_https` (function, line 472) `static void test_resolve_absolute_https(void **state)`
-  - `test_resolve_refuses_http_downgrade` (function, line 480) `static void test_resolve_refuses_http_downgrade(void **state)`
-  - `test_resolve_refuses_dangerous_schemes` (function, line 487) `static void test_resolve_refuses_dangerous_schemes(void **state)`
-  - `test_resolve_scheme_relative` (function, line 498) `static void test_resolve_scheme_relative(void **state)`
-  - `test_resolve_absolute_path` (function, line 506) `static void test_resolve_absolute_path(void **state)`
-  - `test_resolve_relative_path` (function, line 518) `static void test_resolve_relative_path(void **state)`
-  - `test_resolve_null_args` (function, line 530) `static void test_resolve_null_args(void **state)`
-  - `test_response_free_on_zeroed` (function, line 541) `static void test_response_free_on_zeroed(void **state)`
-  - `test_response_free_releases_location` (function, line 550) `static void test_response_free_releases_location(void **state)`
-  - `test_get_follow_null_args` (function, line 564) `static void test_get_follow_null_args(void **state)`
-  - `test_get_null_args` (function, line 573) `static void test_get_null_args(void **state)`
-  - `test_post_null_args` (function, line 582) `static void test_post_null_args(void **state)`
-  - `test_cookie_line_matches_pure` (function, line 608) `static void test_cookie_line_matches_pure(void **state)`
-  - `test_cookie_jar_put_and_header` (function, line 644) `static void test_cookie_jar_put_and_header(void **state)`
-  - `test_ws_url_check` (function, line 662) `static void test_ws_url_check(void **state)`
-  - `test_ws_open_rejects_before_any_io` (function, line 674) `static void test_ws_open_rejects_before_any_io(void **state)`
-  - `main` (function, line 748) `int main(void)`
+  - `test_document_url_after_redirect` (function, line 472) `static void test_document_url_after_redirect(void **state)`
+  - `test_resolve_absolute_https` (function, line 493) `static void test_resolve_absolute_https(void **state)`
+  - `test_resolve_refuses_http_downgrade` (function, line 501) `static void test_resolve_refuses_http_downgrade(void **state)`
+  - `test_resolve_refuses_dangerous_schemes` (function, line 508) `static void test_resolve_refuses_dangerous_schemes(void **state)`
+  - `test_resolve_scheme_relative` (function, line 519) `static void test_resolve_scheme_relative(void **state)`
+  - `test_resolve_absolute_path` (function, line 527) `static void test_resolve_absolute_path(void **state)`
+  - `test_resolve_relative_path` (function, line 539) `static void test_resolve_relative_path(void **state)`
+  - `test_resolve_null_args` (function, line 551) `static void test_resolve_null_args(void **state)`
+  - `test_response_free_on_zeroed` (function, line 562) `static void test_response_free_on_zeroed(void **state)`
+  - `test_response_free_releases_location` (function, line 571) `static void test_response_free_releases_location(void **state)`
+  - `test_get_follow_null_args` (function, line 585) `static void test_get_follow_null_args(void **state)`
+  - `test_get_null_args` (function, line 594) `static void test_get_null_args(void **state)`
+  - `test_post_null_args` (function, line 603) `static void test_post_null_args(void **state)`
+  - `test_cookie_line_matches_pure` (function, line 629) `static void test_cookie_line_matches_pure(void **state)`
+  - `test_cookie_jar_put_and_header` (function, line 665) `static void test_cookie_jar_put_and_header(void **state)`
+  - `test_ws_url_check` (function, line 683) `static void test_ws_url_check(void **state)`
+  - `test_ws_open_rejects_before_any_io` (function, line 695) `static void test_ws_open_rejects_before_any_io(void **state)`
+  - `main` (function, line 769) `int main(void)`
   - `allowlist` (function, line 324) `* allowlist (spec/browser.md 3c). */ assert_int_equal(sf_fallback_policy(SF_ERR_CANCELLED, SF_POLICY_PQ_HYBRID_KE...`
 - Depends on: `include/secure_fetch.h`
 

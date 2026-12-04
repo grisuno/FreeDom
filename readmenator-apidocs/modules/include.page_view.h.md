@@ -2010,7 +2010,7 @@ Bound on distinct floated elements (float ids), unchanged.
 
 Depth of the flex/grid container chain page_view tracks and the presentation layer walks.
 
-Real pages nest a few levels (header > nav > ul, or grid > flex card > flex row); past this the outer levels are dropped and those containers lay out as top level -- degrading to flat layout, never looping.
+A React application nests dozens (Facebook's login form sits under 26 flex columns: at the old 8 it fell apart); past this the outer levels are dropped and those containers lay out as top level -- degrading to flat layout, never looping.
 
 ---
 

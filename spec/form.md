@@ -123,3 +123,18 @@ fm_status fm_build(const char *base, const char *action, fm_method method,
 - La ejecución del plan (red): la hace `secure_fetch` (`sf_get_follow`/`sf_post`), que re-aplica
   TODA la política TLS/PQ/cadena (Zero Trust).
 - La extracción de los controles del DOM y su valor vivo: la hacen `page_view` y la GUI.
+
+## 6. Envío desde el DOM (tanda 118, 2026-12-04)
+
+En una página allow∩js el conjunto de datos lo reúne el DOM del worker, no lo pintado: un control en
+`display:none` cuenta (`g-recaptcha-response`, un token CSRF).
+
+- `form.submit()`, `requestSubmit()` y un envío del usuario no cancelado: GET = navegación gateada; POST =
+  op `FORM_POST` (`action\ncuerpo`), que el padre resuelve contra la URL de la página (solo https), envía
+  desde el bucle y somete a toda la política de red.
+- Envío del usuario (Enter en un campo, `<input type=submit>`): `keydown` → `click` en el botón por defecto →
+  `submit` con `submitter`. Un botón por defecto `disabled` o un `preventDefault()` lo cancelan.
+- El manejador de `submit` puede usar la red. Si la página muere en él y el formulario tiene contraseña, no se
+  envía nada: nunca sale por la `action` del formulario (a menudo GET: la contraseña en la URL).
+- Cuerpo del envío nativo: `FM_BODY_MAX` 64 KiB (antes 4 KiB: un token de captcha más un SAML no cabían).
+- Un formulario sin JS envía también los controles en `display:none` (CSRF de Rails/Django).

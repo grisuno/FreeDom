@@ -25,7 +25,7 @@ This community groups 18 file(s) rooted at `include` with dominant language c (c
 | `src/svg_render.c` | c | presentation | 34 | yes |
 | `tests/test_canvas2d.c` | c | testing | 21 | no |
 | `tests/test_freedom.c` | c | testing | 121 | no |
-| `tests/test_image_decode.c` | c | testing | 37 | no |
+| `tests/test_image_decode.c` | c | testing | 38 | no |
 | `tests/test_svg_raster.c` | c | testing | 10 | yes |
 | `tests/test_svg_render.c` | c | testing | 17 | yes |
 

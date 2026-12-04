@@ -19,8 +19,9 @@
 /* Anti-DoS bound on one element's class list once it spills: a real page tops out
  * in the low thousands of bytes (CSS Modules, Tailwind), never this. */
 #define CCH_CLASS_SPILL_MAX (64u * 1024u)
-#define CCH_MAX_ATTRS   16     /* attributes captured per element for [attr] selectors */
-#define CCH_ATTR_BUF    512u   /* bytes for all captured attr names+values of one element */
+#define CCH_MAX_ATTRS   16     /* inline attribute slots for [attr] selectors; more spill to the heap */
+#define CCH_ATTR_BUF    512u   /* inline bytes for attr names+values; a longer list spills */
+#define CCH_ATTR_SPILL_MAX ((size_t)4 * 1024 * 1024)   /* anti-DoS: one value past this is skipped alone */
 
 /* One element's selector inputs (tag/id/classes) plus its css_element view, with
  * backing storage so the css_element pointers stay valid for the chain's lifetime. */
@@ -34,6 +35,7 @@ typedef struct cch_node {
      * copy of the string. NULL when the inline storage sufficed. Freed by
      * cch_release once the resolve is done. */
     void       *spill;
+    void       *aspill;      /* the same for an attribute list too big for attrs/attrbuf */
     char        attrbuf[CCH_ATTR_BUF];
     css_attr    attrs[CCH_MAX_ATTRS];
     css_element el;
@@ -86,12 +88,72 @@ static void split_classes(cch_node *node, const char *v, size_t n) {
     node->el.nclasses = nc;
 }
 
+static void release_node(cch_node *node) {
+    free(node->spill);
+    free(node->aspill);
+    node->spill = NULL;
+    node->aspill = NULL;
+}
+
 /* Releases what fill_css_node spilled to the heap for the first n nodes. */
 static void release_nodes(cch_node *nodes, int n) {
-    for (int i = 0; i < n; ++i) {
-        free(nodes[i].spill);
-        nodes[i].spill = NULL;
+    for (int i = 0; i < n; ++i) release_node(&nodes[i]);
+}
+
+/* Captures every attribute (name lowercased) for [attr] selectors. id/class/style are attributes too,
+ * so [id=...] works alongside the dedicated #id/.class paths. A list that does not fit the inline
+ * storage takes ONE owned heap block: no attribute is dropped because an earlier one is long. */
+static void capture_attrs(cch_node *node, lxb_dom_element_t *e) {
+    size_t n = 0, bytes = 0;
+    for (lxb_dom_attr_t *at = lxb_dom_element_first_attribute(e); at != NULL;
+         at = lxb_dom_element_next_attribute(at)) {
+        size_t anl = 0, avl = 0;
+        if (lxb_dom_attr_local_name(at, &anl) == NULL || anl == 0) continue;
+        (void)lxb_dom_attr_value(at, &avl);
+        if (anl > CCH_ATTR_SPILL_MAX || avl > CCH_ATTR_SPILL_MAX - anl
+            || bytes > CCH_ATTR_SPILL_MAX - anl - avl) continue;
+        bytes += anl + avl + 2;
+        ++n;
     }
+    if (n == 0) return;
+    css_attr *slot = node->attrs;
+    char *buf = node->attrbuf;
+    size_t cap_n = CCH_MAX_ATTRS, cap_b = sizeof node->attrbuf;
+    if (n > CCH_MAX_ATTRS || bytes > sizeof node->attrbuf) {
+        void *blk = malloc(n * sizeof(css_attr) + bytes);
+        if (blk != NULL) {
+            node->aspill = blk;
+            slot = (css_attr *)blk;
+            buf = (char *)blk + n * sizeof(css_attr);
+            cap_n = n;
+            cap_b = bytes;
+        }
+    }
+    size_t nat = 0, off = 0;
+    for (lxb_dom_attr_t *at = lxb_dom_element_first_attribute(e); at != NULL && nat < cap_n;
+         at = lxb_dom_element_next_attribute(at)) {
+        size_t anl = 0, avl = 0;
+        const lxb_char_t *an = lxb_dom_attr_local_name(at, &anl);
+        const lxb_char_t *av = lxb_dom_attr_value(at, &avl);
+        if (an == NULL || anl == 0) continue;
+        if (anl >= cap_b - off || avl + 1 > cap_b - off - anl - 1) continue;   /* this one alone */
+        char *np = buf + off;
+        for (size_t k = 0; k < anl; ++k) {
+            char ch = (char)an[k];
+            np[k] = (ch >= 'A' && ch <= 'Z') ? (char)(ch + 32) : ch;
+        }
+        np[anl] = '\0';
+        off += anl + 1;
+        char *vp = buf + off;
+        if (av != NULL && avl > 0) memcpy(vp, av, avl);
+        vp[avl] = '\0';
+        off += avl + 1;
+        slot[nat].name = np;
+        slot[nat].value = vp;
+        ++nat;
+    }
+    node->el.attrs = (nat > 0) ? slot : NULL;
+    node->el.nattrs = nat;
 }
 
 /* Fills *node with element e's tag/id/class tokens (no style=, no parent link yet).
@@ -137,38 +199,12 @@ static void fill_css_node(lxb_dom_element_t *e, cch_node *node) {
     if (clv != NULL && cl > 0 && cl < CCH_CLASS_SPILL_MAX)
         split_classes(node, (const char *)clv, cl);
 
-    /* Capture all attributes (name lowercased) for [attr] selectors, packed into one
-     * bounded buffer. Over-long sets are truncated (anti-DoS): a missing attribute just
-     * fails to match (fail closed). id/class/style are attributes too, so [id=...] etc.
-     * work alongside the dedicated #id/.class paths. */
-    size_t nat = 0, off = 0;
-    for (lxb_dom_attr_t *at = lxb_dom_element_first_attribute(e);
-         at != NULL && nat < CCH_MAX_ATTRS;
-         at = lxb_dom_element_next_attribute(at)) {
-        size_t anl = 0, avl = 0;
-        const lxb_char_t *an = lxb_dom_attr_local_name(at, &anl);
-        const lxb_char_t *av = lxb_dom_attr_value(at, &avl);
-        if (an == NULL || anl == 0) continue;
-        if (off + anl + 1 + avl + 1 > sizeof node->attrbuf) break;  /* buffer full */
-        char *np = node->attrbuf + off;
-        for (size_t k = 0; k < anl; ++k) {
-            char ch = (char)an[k];
-            np[k] = (ch >= 'A' && ch <= 'Z') ? (char)(ch + 32) : ch;
-        }
-        np[anl] = '\0';
-        off += anl + 1;
-        char *vp = node->attrbuf + off;
-        if (av != NULL && avl > 0) memcpy(vp, av, avl);
-        vp[avl] = '\0';
-        off += avl + 1;
-        node->attrs[nat].name = np;
-        node->attrs[nat].value = vp;
-        ++nat;
-    }
+    node->el.attrs = NULL;
+    node->el.nattrs = 0;
+    node->aspill = NULL;
+    capture_attrs(node, e);
 
     node->el.tag = (tn > 0) ? node->tag : NULL;
-    node->el.attrs = (nat > 0) ? node->attrs : NULL;
-    node->el.nattrs = nat;
     node->el.parent = NULL;  /* linked by the caller once the chain is built */
     node->el.nth = 0;        /* sibling context filled by the caller (0 = unknown, */
     node->el.nsib = 0;       /* structural pseudo-classes then fail closed) */
@@ -360,8 +396,7 @@ cch_path *cch_path_new(void) {
 
 static void path_truncate(cch_path *pa, int keep) {
     for (int i = keep; i < pa->n; ++i) {
-        free(pa->nodes[i].spill);
-        pa->nodes[i].spill = NULL;
+        release_node(&pa->nodes[i]);
     }
     if (keep < pa->n) pa->n = keep;
 }
@@ -500,7 +535,7 @@ int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_
     cch_node self;
     fill_css_node(el, &self);
     unsigned long long own = csel_element_feature_bits(&self.el);
-    free(self.spill);
+    release_node(&self);
     for (size_t k = 0; k < n; ++k) {
         if ((sels[k].subj_req & ~own) != 0ull) continue;
         if (matches_in(el, &sels[k], scope)) return 1;

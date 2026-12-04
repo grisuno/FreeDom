@@ -7,7 +7,7 @@ Previous: [KB_tests_p5.md](KB_tests_p5.md)
 - Language: c
 - Symbols:
   - `fixture` (struct, line 45)
-  - `fake_net` (struct, line 3427)
+  - `fake_net` (struct, line 3488)
   - `setup` (function, line 52) `static int setup(void **state)`
   - `teardown` (function, line 63) `static int teardown(void **state)`
   - `run` (function, line 76) `static js_status run(fixture *f, const char *src, js_result *r)`
@@ -218,85 +218,93 @@ static void test_cookie_jar_enabled_for_trusted_hos...`
   - `test_frames_blank_iframe_has_writable_document` (function, line 2930) `static void test_frames_blank_iframe_has_writable_document(void **state)`
   - `test_frames_blank_iframe_document_and_window_are_event_targets` (function, line 2944) `static void test_frames_blank_iframe_document_and_window_are_event_targets(void **state)`
   - `test_frames_iframe_discovery_and_child_post` (function, line 2958) `static void test_frames_iframe_discovery_and_child_post(void **state)`
-  - `test_frames_message_delivery_sets_origin_and_source` (function, line 2989) `static void test_frames_message_delivery_sets_origin_and_source(void **state)`
-  - `test_frames_oversize_payload_rejected` (function, line 3004) `static void test_frames_oversize_payload_rejected(void **state)`
-  - `test_ws_rejects_plaintext_and_caps` (function, line 3014) `static void test_ws_rejects_plaintext_and_caps(void **state)`
-  - `test_storage_untrusted_stays_ephemeral` (function, line 3030) `static void test_storage_untrusted_stays_ephemeral(void **state)`
-  - `test_storage_seeded_and_dirty_snapshot` (function, line 3039) `static void test_storage_seeded_and_dirty_snapshot(void **state)`
-  - `test_storage_quota_exceeded` (function, line 3070) `static void test_storage_quota_exceeded(void **state)`
-  - `test_dom_ordered_insertion` (function, line 3080) `static void test_dom_ordered_insertion(void **state)`
-  - `test_dom_childnode_mixins` (function, line 3090) `static void test_dom_childnode_mixins(void **state)`
-  - `test_dom_interface_prototypes` (function, line 3102) `static void test_dom_interface_prototypes(void **state)`
-  - `test_dom_template_content` (function, line 3111) `static void test_dom_template_content(void **state)`
-  - `test_current_script_values_and_methods` (function, line 3124) `static void test_current_script_values_and_methods(void **state)`
-  - `test_current_script_is_the_real_element` (function, line 3138) `static void test_current_script_is_the_real_element(void **state)`
-  - `test_ext_tree_navigation` (function, line 3152) `static void test_ext_tree_navigation(void **state)`
-  - `test_ext_compare_document_position` (function, line 3163) `static void test_ext_compare_document_position(void **state)`
-  - `test_ext_shadow_root` (function, line 3172) `static void test_ext_shadow_root(void **state)`
-  - `test_ext_tree_walker_terminates` (function, line 3183) `static void test_ext_tree_walker_terminates(void **state)`
-  - `test_ext_document_helpers` (function, line 3193) `static void test_ext_document_helpers(void **state)`
-  - `test_shims_survive_globalthis_rebinding` (function, line 3207) `static void test_shims_survive_globalthis_rebinding(void **state)`
-  - `test_interfaces_window_and_canvas` (function, line 3234) `static void test_interfaces_window_and_canvas(void **state)`
-  - `EXPECT` (function, line 3236) `EXPECT(f, "['DocumentType','CDATASection','ProcessingInstruction','Window','NamedNodeMap',"
+  - `test_frames_named_access` (function, line 2990) `static void test_frames_named_access(void **state)`
+  - `test_frames_message_delivery_sets_origin_and_source` (function, line 3004) `static void test_frames_message_delivery_sets_origin_and_source(void **state)`
+  - `test_frames_oversize_payload_rejected` (function, line 3019) `static void test_frames_oversize_payload_rejected(void **state)`
+  - `test_ws_rejects_plaintext_and_caps` (function, line 3029) `static void test_ws_rejects_plaintext_and_caps(void **state)`
+  - `test_storage_untrusted_stays_ephemeral` (function, line 3045) `static void test_storage_untrusted_stays_ephemeral(void **state)`
+  - `test_storage_seeded_and_dirty_snapshot` (function, line 3054) `static void test_storage_seeded_and_dirty_snapshot(void **state)`
+  - `test_storage_quota_exceeded` (function, line 3085) `static void test_storage_quota_exceeded(void **state)`
+  - `test_dom_ordered_insertion` (function, line 3095) `static void test_dom_ordered_insertion(void **state)`
+  - `test_dom_childnode_mixins` (function, line 3105) `static void test_dom_childnode_mixins(void **state)`
+  - `test_dom_interface_prototypes` (function, line 3117) `static void test_dom_interface_prototypes(void **state)`
+  - `test_dom_template_content` (function, line 3126) `static void test_dom_template_content(void **state)`
+  - `test_current_script_values_and_methods` (function, line 3139) `static void test_current_script_values_and_methods(void **state)`
+  - `test_current_script_is_the_real_element` (function, line 3153) `static void test_current_script_is_the_real_element(void **state)`
+  - `test_ext_tree_navigation` (function, line 3167) `static void test_ext_tree_navigation(void **state)`
+  - `test_ext_compare_document_position` (function, line 3178) `static void test_ext_compare_document_position(void **state)`
+  - `test_ext_shadow_root` (function, line 3187) `static void test_ext_shadow_root(void **state)`
+  - `test_ext_tree_walker_terminates` (function, line 3198) `static void test_ext_tree_walker_terminates(void **state)`
+  - `test_ext_document_helpers` (function, line 3208) `static void test_ext_document_helpers(void **state)`
+  - `test_shims_survive_globalthis_rebinding` (function, line 3222) `static void test_shims_survive_globalthis_rebinding(void **state)`
+  - `test_interfaces_window_and_canvas` (function, line 3249) `static void test_interfaces_window_and_canvas(void **state)`
+  - `EXPECT` (function, line 3251) `EXPECT(f, "['DocumentType','CDATASection','ProcessingInstruction','Window','NamedNodeMap',"
      ...`
-  - `test_ext_blob_family` (function, line 3251) `static void test_ext_blob_family(void **state)`
-  - `test_ext_insert_adjacent` (function, line 3270) `static void test_ext_insert_adjacent(void **state)`
-  - `test_ext_prototype_delegation` (function, line 3285) `static void test_ext_prototype_delegation(void **state)`
-  - `test_intl_surface` (function, line 3301) `static void test_intl_surface(void **state)`
-  - `test_lifecycle_listeners_get_event` (function, line 3315) `static void test_lifecycle_listeners_get_event(void **state)`
-  - `test_ready_state_walks_loading_interactive_complete` (function, line 3329) `static void test_ready_state_walks_loading_interactive_complete(void **state)`
-  - `test_custom_element_reactions_through_template_fragment` (function, line 3357) `static void test_custom_element_reactions_through_template_fragment(void **state)`
-  - `test_fragment_proto_swap_native_reentry` (function, line 3374) `static void test_fragment_proto_swap_native_reentry(void **state)`
-  - `test_custom_element_found_in_subtree_with_many_definitions` (function, line 3406) `static void test_custom_element_found_in_subtree_with_many_definitions(void **state)`
-  - `test_anchor_url_decomposition` (function, line 3418) `static void test_anchor_url_decomposition(void **state)`
-  - `fake_fetch` (function, line 3428) `static int fake_fetch(void *ctx, const char *method, const char *url, const char *body,
+  - `test_ext_blob_family` (function, line 3266) `static void test_ext_blob_family(void **state)`
+  - `test_match_media_follows_the_real_viewport` (function, line 3286) `static void test_match_media_follows_the_real_viewport(void **state)`
+  - `test_collections_hold_connected_elements_in_order` (function, line 3299) `static void test_collections_hold_connected_elements_in_order(void **state)`
+  - `test_host_tasks_survive_a_replaced_timer` (function, line 3312) `static void test_host_tasks_survive_a_replaced_timer(void **state)`
+  - `test_attributes_is_array_like` (function, line 3323) `static void test_attributes_is_array_like(void **state)`
+  - `test_ext_insert_adjacent` (function, line 3331) `static void test_ext_insert_adjacent(void **state)`
+  - `test_ext_prototype_delegation` (function, line 3346) `static void test_ext_prototype_delegation(void **state)`
+  - `test_intl_surface` (function, line 3362) `static void test_intl_surface(void **state)`
+  - `test_lifecycle_listeners_get_event` (function, line 3376) `static void test_lifecycle_listeners_get_event(void **state)`
+  - `test_ready_state_walks_loading_interactive_complete` (function, line 3390) `static void test_ready_state_walks_loading_interactive_complete(void **state)`
+  - `test_custom_element_reactions_through_template_fragment` (function, line 3418) `static void test_custom_element_reactions_through_template_fragment(void **state)`
+  - `test_fragment_proto_swap_native_reentry` (function, line 3435) `static void test_fragment_proto_swap_native_reentry(void **state)`
+  - `test_custom_element_found_in_subtree_with_many_definitions` (function, line 3467) `static void test_custom_element_found_in_subtree_with_many_definitions(void **state)`
+  - `test_anchor_url_decomposition` (function, line 3479) `static void test_anchor_url_decomposition(void **state)`
+  - `fake_fetch` (function, line 3489) `static int fake_fetch(void *ctx, const char *method, const char *url, const char *body,
          ...`
-  - `test_trusted_fetch_request_response` (function, line 3454) `static void test_trusted_fetch_request_response(void **state)`
-  - `test_ext_is_equal_node` (function, line 3475) `static void test_ext_is_equal_node(void **state)`
-  - `EXPECT` (function, line 3477) `EXPECT(f, "function mk(h)`
-  - `test_trusted_send_beacon` (function, line 3516) `static void test_trusted_send_beacon(void **state)`
-  - `test_trusted_send_beacon_can_be_patched` (function, line 3537) `static void test_trusted_send_beacon_can_be_patched(void **state)`
-  - `EXPECT` (function, line 3542) `EXPECT(f, "(function()`
-  - `test_trusted_request_headers_cross_to_host` (function, line 3553) `static void test_trusted_request_headers_cross_to_host(void **state)`
-  - `EXPECT` (function, line 3557) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3561) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3565) `EXPECT(f, "(function()`
-  - `test_trusted_xhr_event_target_and_response_headers` (function, line 3573) `static void test_trusted_xhr_event_target_and_response_headers(void **state)`
-  - `EXPECT` (function, line 3577) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3588) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3592) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3595) `EXPECT(f, "(function()`
-  - `test_trusted_fetch_exposes_response_headers` (function, line 3599) `static void test_trusted_fetch_exposes_response_headers(void **state)`
-  - `EXPECT` (function, line 3603) `EXPECT(f, "(function()`
-  - `test_xml_serializer_covers_fragments_and_text` (function, line 3612) `static void test_xml_serializer_covers_fragments_and_text(void **state)`
-  - `EXPECT` (function, line 3614) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3616) `EXPECT(f, "(function()`
-  - `test_ce_create_runs_constructor` (function, line 3626) `static void test_ce_create_runs_constructor(void **state)`
-  - `EXPECT` (function, line 3628) `EXPECT(f, "(function()`
-  - `test_ce_define_upgrades_existing` (function, line 3636) `static void test_ce_define_upgrades_existing(void **state)`
-  - `EXPECT` (function, line 3638) `EXPECT(f, "(function()`
-  - `test_ce_connected_callbacks` (function, line 3647) `static void test_ce_connected_callbacks(void **state)`
-  - `EXPECT` (function, line 3649) `EXPECT(f, "(function()`
-  - `test_ce_attribute_changed` (function, line 3656) `static void test_ce_attribute_changed(void **state)`
+  - `test_trusted_fetch_request_response` (function, line 3517) `static void test_trusted_fetch_request_response(void **state)`
+  - `test_trusted_request_bodies` (function, line 3538) `static void test_trusted_request_bodies(void **state)`
+  - `test_ext_is_equal_node` (function, line 3576) `static void test_ext_is_equal_node(void **state)`
+  - `EXPECT` (function, line 3578) `EXPECT(f, "function mk(h)`
+  - `test_trusted_send_beacon` (function, line 3617) `static void test_trusted_send_beacon(void **state)`
+  - `test_trusted_send_beacon_can_be_patched` (function, line 3638) `static void test_trusted_send_beacon_can_be_patched(void **state)`
+  - `EXPECT` (function, line 3643) `EXPECT(f, "(function()`
+  - `test_trusted_request_headers_cross_to_host` (function, line 3654) `static void test_trusted_request_headers_cross_to_host(void **state)`
   - `EXPECT` (function, line 3658) `EXPECT(f, "(function()`
-  - `test_ce_sync_on_mutation` (function, line 3669) `static void test_ce_sync_on_mutation(void **state)`
-  - `EXPECT` (function, line 3671) `EXPECT(f, "(function()`
-  - `test_ce_define_validation` (function, line 3680) `static void test_ce_define_validation(void **state)`
-  - `EXPECT` (function, line 3682) `EXPECT(f, "(function()`
-  - `pump_ticks` (function, line 3692) `static void pump_ticks(fixture *f, int n)`
-  - `test_trusted_worker` (function, line 3699) `static void test_trusted_worker(void **state)`
-  - `test_video_shim_no_video` (function, line 3732) `static void test_video_shim_no_video(void **state)`
-  - `test_video_shim_uses_index_1` (function, line 3740) `static void test_video_shim_uses_index_1(void **state)`
-  - `test_video_shim_video_data_wins` (function, line 3764) `static void test_video_shim_video_data_wins(void **state)`
-  - `test_video_shim_relative_url_resolved` (function, line 3788) `static void test_video_shim_relative_url_resolved(void **state)`
-  - `test_video_shim_empty_html` (function, line 3806) `static void test_video_shim_empty_html(void **state)`
-  - `test_video_shim_null_ctx` (function, line 3818) `static void test_video_shim_null_ctx(void **state)`
-  - `test_video_from_scripts_video_data_is_variable` (function, line 3850) `static void test_video_from_scripts_video_data_is_variable(void **state)`
-  - `test_video_from_scripts_relative_resolved` (function, line 3865) `static void test_video_from_scripts_relative_resolved(void **state)`
-  - `test_video_from_scripts_video_data_string` (function, line 3883) `static void test_video_from_scripts_video_data_string(void **state)`
-  - `test_video_from_scripts_no_video` (function, line 3900) `static void test_video_from_scripts_no_video(void **state)`
-  - `test_video_from_scripts_null_args` (function, line 3911) `static void test_video_from_scripts_null_args(void **state)`
-  - `main` (function, line 3922) `int main(void)`
+  - `EXPECT` (function, line 3662) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3666) `EXPECT(f, "(function()`
+  - `test_trusted_xhr_event_target_and_response_headers` (function, line 3674) `static void test_trusted_xhr_event_target_and_response_headers(void **state)`
+  - `EXPECT` (function, line 3678) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3689) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3693) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3696) `EXPECT(f, "(function()`
+  - `test_trusted_fetch_exposes_response_headers` (function, line 3700) `static void test_trusted_fetch_exposes_response_headers(void **state)`
+  - `EXPECT` (function, line 3704) `EXPECT(f, "(function()`
+  - `test_xml_serializer_covers_fragments_and_text` (function, line 3713) `static void test_xml_serializer_covers_fragments_and_text(void **state)`
+  - `EXPECT` (function, line 3715) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3717) `EXPECT(f, "(function()`
+  - `test_ce_create_runs_constructor` (function, line 3727) `static void test_ce_create_runs_constructor(void **state)`
+  - `EXPECT` (function, line 3729) `EXPECT(f, "(function()`
+  - `test_ce_define_upgrades_existing` (function, line 3737) `static void test_ce_define_upgrades_existing(void **state)`
+  - `EXPECT` (function, line 3739) `EXPECT(f, "(function()`
+  - `test_ce_connected_callbacks` (function, line 3748) `static void test_ce_connected_callbacks(void **state)`
+  - `EXPECT` (function, line 3750) `EXPECT(f, "(function()`
+  - `test_ce_attribute_changed` (function, line 3757) `static void test_ce_attribute_changed(void **state)`
+  - `EXPECT` (function, line 3759) `EXPECT(f, "(function()`
+  - `test_ce_sync_on_mutation` (function, line 3770) `static void test_ce_sync_on_mutation(void **state)`
+  - `EXPECT` (function, line 3772) `EXPECT(f, "(function()`
+  - `test_ce_define_validation` (function, line 3781) `static void test_ce_define_validation(void **state)`
+  - `EXPECT` (function, line 3783) `EXPECT(f, "(function()`
+  - `pump_ticks` (function, line 3793) `static void pump_ticks(fixture *f, int n)`
+  - `test_trusted_worker` (function, line 3800) `static void test_trusted_worker(void **state)`
+  - `test_port_transfer_in_realm` (function, line 3833) `static void test_port_transfer_in_realm(void **state)`
+  - `EXPECT` (function, line 3839) `EXPECT(f, "c0.port2.onmessage=function(e)`
+  - `test_video_shim_no_video` (function, line 3879) `static void test_video_shim_no_video(void **state)`
+  - `test_video_shim_uses_index_1` (function, line 3887) `static void test_video_shim_uses_index_1(void **state)`
+  - `test_video_shim_video_data_wins` (function, line 3911) `static void test_video_shim_video_data_wins(void **state)`
+  - `test_video_shim_relative_url_resolved` (function, line 3935) `static void test_video_shim_relative_url_resolved(void **state)`
+  - `test_video_shim_empty_html` (function, line 3953) `static void test_video_shim_empty_html(void **state)`
+  - `test_video_shim_null_ctx` (function, line 3965) `static void test_video_shim_null_ctx(void **state)`
+  - `test_video_from_scripts_video_data_is_variable` (function, line 3997) `static void test_video_from_scripts_video_data_is_variable(void **state)`
+  - `test_video_from_scripts_relative_resolved` (function, line 4012) `static void test_video_from_scripts_relative_resolved(void **state)`
+  - `test_video_from_scripts_video_data_string` (function, line 4030) `static void test_video_from_scripts_video_data_string(void **state)`
+  - `test_video_from_scripts_no_video` (function, line 4047) `static void test_video_from_scripts_no_video(void **state)`
+  - `test_video_from_scripts_null_args` (function, line 4058) `static void test_video_from_scripts_null_args(void **state)`
+  - `main` (function, line 4069) `int main(void)`
   - `identity` (function, line 826) `* identity (the same one innerWidth and the CSS viewport units use);`
   - `it` (function, line 1013) `* itself no longer finds it (getElementById only answers with attached elements). */ assert_string_equal(r.value...`
   - `EXPECT` (macro, line 80) `#define EXPECT(f, src, expected)`

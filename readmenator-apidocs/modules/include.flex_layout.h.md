@@ -573,7 +573,7 @@ min_content  the item's min-content size (its longest unbreakable word, or a
   author_min   the author's own `min-width` in px when they set one (min-width is
                then NOT `auto` and wins outright, larger OR smaller), or < 0 when
                unset.
-  scroll_container  non-zero when the item's [`overflow`](gui.browser_ui.c.md#overflow) is anything but `visible`.
+  scroll_container  non-zero when the item's `overflow` is anything but `visible`.
                Such an item has an automatic minimum size of ZERO -- this is what
                makes the near-universal `overflow:hidden` truncation idiom work.
 

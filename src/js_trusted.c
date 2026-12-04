@@ -34,12 +34,11 @@ static const char JT_OPEN_SHIM[] =
     /* window.postMessage to THIS window (macrotask idiom: schedulers, polyfills): the event is
      * delivered back to the same realm with a structured clone. Other windows are reached only
      * through their proxies (frames, popups, opener), which the parent mediates. */
-    "  __G.postMessage=function(d){ var c;"
-    "    try{ c=(typeof __G.structuredClone==='function')?__G.structuredClone(d):d; }catch(e){ return; }"
-    "    setTimeout(function(){"
-    "      var ev=new __G.Event('message'); ev.data=c; ev.origin=(__G.location&&__G.location.origin)||'';"
-    "      ev.source=__G; ev.ports=[]; ev.lastEventId='';"
-    "      __G.dispatchEvent(ev); },0); };"
+    "  __G.postMessage=function(d,t,tr){"
+    "    if(t&&typeof t==='object'){ tr=t.transfer; t=t.targetOrigin; }"
+    "    t=__G.__targetOrigin(t); var own=(__G.location&&__G.location.origin)||'', ok=(t==='*'||t==='/'||t===own);"
+    "    var c=__G.structuredClone(d), ps=__G.__portsMove(tr);"
+    "    if(ok) __G.__later(function(){ __G.dispatchEvent(__G.__msgEvent(c,own,__G,ps)); },0); };"
     " })()";
 
 jd_status jt_enable_open(js_context *ctx) {
@@ -133,7 +132,21 @@ jd_status jt_enable_observers(js_context *ctx) {
     return ok ? JD_OK : JD_ERR_INTERNAL;
 }
 
-static const char JT_IO_TICK[] = "if(typeof __ioTick==='function')__ioTick();";
+static const char JT_IO_TICK[] = "if(typeof __mqTick==='function')__mqTick(); if(typeof __ioTick==='function')__ioTick();";
+
+jd_status jt_viewport_hint(js_context *ctx, int width) {
+    if (ctx == NULL || width <= 0) return JD_ERR_NULL_ARG;
+    JSContext *jsctx = (JSContext *)js_context_raw(ctx);
+    if (jsctx == NULL) return JD_ERR_INTERNAL;
+    char src[48];
+    int n = snprintf(src, sizeof src, "__setVW(%d)", width);
+    if (n < 0 || (size_t)n >= sizeof src) return JD_ERR_INTERNAL;
+    JSValue r = jn_host_eval(jsctx, src, (size_t)n, "<viewport>");
+    int ok = !JS_IsException(r);
+    if (!ok) JS_FreeValue(jsctx, JS_GetException(jsctx));
+    JS_FreeValue(jsctx, r);
+    return ok ? JD_OK : JD_ERR_INTERNAL;
+}
 
 jd_status jt_geometry_changed(js_context *ctx) {
     if (ctx == NULL) return JD_ERR_NULL_ARG;
@@ -157,7 +170,7 @@ static const char JT_WINDOWS_BODY[] =
     "  function bad(s){ return s.length>MAXU||/[\\x00-\\x1f\\x7f]/.test(s); }"
     "  function post(id,d,t,tr){"
     "    if(t&&typeof t==='object'){ tr=t.transfer; t=t.targetOrigin; }"
-    "    if(t===undefined||t===null) t='/'; t=String(t);"
+    "    t=g.__targetOrigin(t);"
     "    var s; try{ s=JSON.stringify(d); }catch(e){ throw err('DataCloneError','The object could not be cloned.'); }"
     "    if(s===undefined) s='null';"
     "    if(s.length>MAXMSG) throw err('DataCloneError','The object could not be cloned.');"
@@ -200,8 +213,7 @@ static const char JT_WINDOWS_BODY[] =
     "    var v; try{ v=JSON.parse(a.slice(3).join('\\n')); }catch(e){ return 0; }"
     "    var rel=a[1], src=null, ps=(typeof g.__portsIn==='function')?g.__portsIn(a[2]):[];"
     "    if(rel==='o') src=opener; else if(rel.charAt(0)==='w') src=wins[Number(rel.slice(1))]||null;"
-    "    var ev=new g.Event('message'); ev.data=v; ev.origin=a[0]; ev.source=src; ev.ports=ps; ev.lastEventId='';"
-    "    g.dispatchEvent(ev); return 1; };"
+    "    g.dispatchEvent(g.__msgEvent(v,a[0],src,ps)); return 1; };"
     " })()";
 
 jd_status jt_enable_windows(js_context *ctx, int has_opener) {
@@ -380,7 +392,7 @@ size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap) {
             size_t n = 0;
             const char *str = NULL;
             if (JS_ToInt32(jsctx, &kind, kv) == 0 && JS_ToInt32(jsctx, &id, iv) == 0
-                && kind >= JT_WS_OPEN && kind <= JT_WS_PORT_CLOSE)
+                && kind >= JT_WS_OPEN && kind <= JT_WS_FORM_POST)
                 str = JS_ToCStringLen(jsctx, &n, dv);
             if (str != NULL) {
                 size_t plen = 0;
@@ -437,13 +449,13 @@ int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, s
  * the sender origin. Payloads cross as JSON text and are parsed as DATA on arrival. Elements get
  * a data-fzf token attribute so the parent can map an <iframe> to its frame. */
 static const char JT_FRAMES_BODY[] =
-    "  var seq=0, live={}, wins={}, nlive=0, MAXF=15, MAXMSG=1048576, MAXQ=" "256" ";"
+    "  var seq=0, live={}, wins={}, nlive=0, named=false, MAXF=15, MAXMSG=1048576, MAXQ=" "256" ";"
     "  if(!g.__wsOps) g.__wsOps=[];"
     "  var prev=(typeof g.__wsEvent==='function')?g.__wsEvent:null;"
     "  function dce(){ var e=new Error('The object could not be cloned.'); e.name='DataCloneError'; return e; }"
     "  function send(rel,d,t,tr){"
     "    if(t&&typeof t==='object'){ tr=t.transfer; t=t.targetOrigin; }"
-    "    if(t===undefined||t===null) t='/'; t=String(t);"
+    "    t=g.__targetOrigin(t);"
     "    var s; try{ s=JSON.stringify(d); }catch(e){ throw dce(); }"
     "    if(s===undefined) s='null';"
     "    if(s.length>MAXMSG) throw dce();"
@@ -479,21 +491,45 @@ static const char JT_FRAMES_BODY[] =
     "        has:function(t,k){ return (k in t)||(k in g); },"
     "        set:function(t,k,v){ t[k]=v; return true; } });"
     "      return (wins[rel]=pw); }"
+    /* parent / top: their child windows are reachable by index and by name (HTML 7.3.3), which is how
+     * reCAPTCHA's challenge frame finds its checkbox frame. NM: what the parent told us (section 11). */
+    "    if((rel===-1||rel===-2)&&typeof Proxy==='function'){ var gk=rel===-1?'p':'t';"
+    "      var pp=new Proxy(w,{ get:function(t,k){"
+    "          if(k==='frames'||k==='window'||k==='self') return pp; if(k==='length') return NM[gk].length;"
+    "          if(Object.prototype.hasOwnProperty.call(t,k)||typeof k!=='string') return t[k];"
+    "          var l=NM[gk], e=/^[0-9]+$/.test(k)?l[+k]:null;"
+    "          for(var i=0;!e&&k&&i<l.length;i++) if(l[i][1]===k) e=l[i];"
+    "          return e?(e[0]===NM.self?g:mk(-1000-e[0])):t[k]; } });"
+    "      return (wins[rel]=pp); }"
     "    return (wins[rel]=w); }"
+    "  var NM={p:[],t:[],self:0}; if(typeof g.name!=='string') g.name='';"
+    "  function names(s){ var l=String(s).split('\\n'); NM={p:[],t:[],self:0};"
+    "    for(var i=1;i<l.length;i++){ var m=/^([pt]) ([0-9]+) (.*)$/.exec(l[i]); if(m) NM[m[1]].push([+m[2],m[3]]); }"
+    "    var me=/^([0-9]+) (.*)$/.exec(l[0]); NM.self=me?+me[1]:0; return me?me[2]:''; }"
     "  function def(o,n,v){ try{ Object.defineProperty(o,n,{configurable:true,get:function(){ return v; },set:function(){}}); }catch(e){} }"
     "  if(SELF===0){ def(g,'parent',g); def(g,'top',g); }"
     "  else { def(g,'parent',mk(-1)); def(g,'top',mk(-2)); }"
+    /* window[name], window[i], window.length: the child windows of this document. */
+    "  function kid(f){ var l=g.document.querySelectorAll('iframe'); for(var i=0;i<l.length;i++) if(f(l[i],i)) return l[i].contentWindow;"
+    "    return undefined; }"
+    "  function child(k,get){ if(k in g) return; try{ Object.defineProperty(g,k,{configurable:true,enumerable:false,get:get,"
+    "    set:function(v){ Object.defineProperty(g,k,{configurable:true,enumerable:true,writable:true,value:v}); }}); }catch(e){} }"
+    "  try{ Object.defineProperty(g,'length',{configurable:true,enumerable:true,get:function(){"
+    "    return g.document&&g.document.querySelectorAll?g.document.querySelectorAll('iframe').length:0; },set:function(){}}); }catch(e){}"
     "  g.__fzScan=function(){ var d=g.document; if(!d||!d.querySelectorAll) return;"
     "    var list=d.querySelectorAll('iframe'), seen={};"
     "    for(var i=0;i<list.length;i++){ var el=list[i], t=Number(el.getAttribute('data-fzf'))||0, src=el.getAttribute('src'), abs=null;"
     /* A blank frame (no src, about:blank) is loaded once connected: its load fires in a task. */
     "      if((!src||src==='about:blank')&&!el.__fzl){ try{ Object.defineProperty(el,'__fzl',{value:1}); }catch(e){}"
-    "        (function(f){ setTimeout(function(){ try{ f.dispatchEvent(new g.Event('load')); }catch(e){} },0); })(el); }"
+    "        (function(f){ __G.__later(function(){ try{ f.dispatchEvent(new g.Event('load')); }catch(e){} },0); })(el); }"
     "      if(src){ try{ var u=new g.URL(src,(g.location&&g.location.href)||undefined); if(u.protocol==='https:') abs=u.href; }catch(e){} }"
     "      if(t&&live[t]&&live[t].url===abs){ seen[t]=1; continue; }"
     "      if(t&&live[t]){ g.__wsOps.push([7,t,'']); delete live[t]; delete wins[t]; nlive--; el.removeAttribute('data-fzf'); t=0; }"
     "      if(!abs||nlive>=MAXF||g.__wsOps.length>=MAXQ) continue;"
-    "      t=++seq; el.setAttribute('data-fzf',String(t)); live[t]={url:abs}; nlive++; seen[t]=1; g.__wsOps.push([6,t,abs]); }"
+    "      t=++seq; el.setAttribute('data-fzf',String(t)); live[t]={url:abs}; nlive++; seen[t]=1;"
+    "      var nm=String(el.getAttribute('name')||'').replace(/[\\r\\n]/g,''); g.__wsOps.push([6,t,nm?abs+'\\n'+nm:abs]);"
+    "      if(nm) child(nm,function(){ return kid(function(e){ return e.getAttribute('name')===nm; }); }); }"
+    "    for(var x=0;x<list.length;x++) (function(n){ child(String(n),function(){ return kid(function(e,i){ return i===n; }); }); })(x);"
     "    for(var k in live){ if(!seen[k]){ g.__wsOps.push([7,Number(k),'']); delete live[k]; delete wins[k]; nlive--; } } };"
     "  var P=g.HTMLIFrameElement&&g.HTMLIFrameElement.prototype;"
     "  if(P){"
@@ -537,6 +573,7 @@ static const char JT_FRAMES_BODY[] =
     "  g.__wsEvent=function(id,kind,code,data){"
     "    if(kind!==6) return prev?prev.apply(this,arguments):0;"
     "    var a=String(data).split('\\n'); if(a.length<4) return 0;"
+    "    if(a[1]==='n'){ var me=names(a.slice(3).join('\\n')); if(!named){ named=true; if(me) g.name=me; } return 1; }"
     "    var v; try{ v=JSON.parse(a.slice(3).join('\\n')); }catch(e){ return 0; }"
     "    var rel=a[1], src=null, ps=(typeof g.__portsIn==='function')?g.__portsIn(a[2]):[];"
     /* `l<token>`: that child frame's document finished loading -- its <iframe> fires load. */
@@ -545,8 +582,8 @@ static const char JT_FRAMES_BODY[] =
     "      return 1; }"
     "    if(rel==='p') src=(SELF===0)?null:mk(-1); else if(rel==='t') src=(SELF===0)?null:mk(-2);"
     "    else if(rel.charAt(0)==='c'){ var t=Number(rel.slice(1)); if(t&&live[t]) src=mk(t); }"
-    "    var ev=new g.Event('message'); ev.data=v; ev.origin=a[0]; ev.source=src; ev.ports=ps; ev.lastEventId='';"
-    "    g.dispatchEvent(ev); return 1; };"
+    "    else if(rel.charAt(0)==='s') src=mk(-1000-Number(rel.slice(1)));"
+    "    g.dispatchEvent(g.__msgEvent(v,a[0],src,ps)); return 1; };"
     " })()";
 
 jd_status jt_enable_frames(js_context *ctx, int frame_id) {
@@ -712,18 +749,19 @@ static const char JT_WORKER_SHIM[] =
     "    W.removeEventListener=function(t,f){ var a=LW[t]; if(a){ var i=a.indexOf(f); if(i>=0) a.splice(i,1); } };"
     "    W.dispatchEvent=function(ev){ fireW(ev.type,ev); return true; };"
     "    W.terminate=function(){ dead=true; inbox.length=0; };"
-    "    if(opts&&opts.type==='module'){ g.setTimeout(function(){ fireW('error',errorEv('module workers are not supported')); },0); return; }"
-    "    var G=NEW(); if(G===null){ g.setTimeout(function(){ fireW('error',errorEv('too many workers')); },0); return; }"
-    "    function deliverToWorker(data){ if(dead||closed) return; var ev={type:'message',data:data,ports:[],origin:'',target:G,currentTarget:G};"
+    "    if(opts&&opts.type==='module'){ g.__later(function(){ fireW('error',errorEv('module workers are not supported')); },0); return; }"
+    "    var G=NEW(); if(G===null){ g.__later(function(){ fireW('error',errorEv('too many workers')); },0); return; }"
+    "    function deliverToWorker(m){ if(dead||closed) return; var ev=g.__msgEvent(m[0],'',null,m[1]); ev.target=G; ev.currentTarget=G;"
     "      try{ if(typeof G.onmessage==='function') G.onmessage.call(G,ev);"
     "        listeners(LG,'message').forEach(function(f){ f.call(G,ev); }); }"
     "      catch(e){ fireW('error',errorEv(e)); } }"
-    "    W.postMessage=function(d){ if(dead) return; var c=CLONE(d,G);"
-    "      g.setTimeout(function(){ if(!ready){ inbox.push(c); return; } deliverToWorker(c); },0); };"
+    "    function list(tr){ return (tr&&!Array.isArray(tr)&&typeof tr==='object')?tr.transfer:tr; }"
+    "    W.postMessage=function(d,tr){ if(dead) return; var c=[CLONE(d,G),g.__portsMove(list(tr))];"
+    "      g.__later(function(){ if(!ready){ inbox.push(c); return; } deliverToWorker(c); },0); };"
     /* the worker's global scope */
     "    G.self=G; G.onmessage=null; G.onerror=null; G.name=(opts&&opts.name)?String(opts.name):'';"
-    "    G.postMessage=function(d){ if(dead||closed) return; var c=CLONE(d,g);"
-    "      g.setTimeout(function(){ fireW('message',{data:c,ports:[],origin:'',lastEventId:''}); },0); };"
+    "    G.postMessage=function(d,tr){ if(dead||closed) return; var c=CLONE(d,g), ps=g.__portsMove(list(tr));"
+    "      g.__later(function(){ fireW('message',g.__msgEvent(c,'',null,ps)); },0); };"
     "    G.close=function(){ closed=true; };"
     "    G.addEventListener=function(t,f){ if(typeof f==='function') (LG[t]=LG[t]||[]).push(f); };"
     "    G.removeEventListener=function(t,f){ var a=LG[t]; if(a){ var i=a.indexOf(f); if(i>=0) a.splice(i,1); } };"
@@ -733,12 +771,12 @@ static const char JT_WORKER_SHIM[] =
     "    function guard(fn,args){ return function(){ if(dead||closed) return;"
     "      try{ if(typeof fn==='function') fn.apply(G,args); else EVAL(G,String(fn),'timer'); }"
     "      catch(e){ fireW('error',errorEv(e)); } }; }"
-    "    G.setTimeout=function(fn,ms){ return g.setTimeout(guard(fn,Array.prototype.slice.call(arguments,2)),ms); };"
+    "    G.setTimeout=function(fn,ms){ return g.__later(guard(fn,Array.prototype.slice.call(arguments,2)),ms); };"
     "    G.setInterval=function(fn,ms){ return g.setInterval(guard(fn,Array.prototype.slice.call(arguments,2)),ms); };"
     "    G.clearTimeout=g.clearTimeout; G.clearInterval=g.clearInterval; G.console=g.console;"
     "    ['TextEncoder','TextDecoder','Blob','File','FileReader','URL','URLSearchParams','atob','btoa',"
     "     'structuredClone','performance','crypto','fetch','Request','Response','Headers','AbortController',"
-    "     'AbortSignal','XMLHttpRequest','FormData','MessageChannel','BroadcastChannel','Event','EventTarget']"
+    "     'AbortSignal','XMLHttpRequest','FormData','MessageChannel','MessagePort','MessageEvent','BroadcastChannel','Event','EventTarget']"
     "    .forEach(function(n){ if(g[n]!==undefined) G[n]=g[n]; });"
     "    var loc; try{ loc=new g.URL(String(url),base); }catch(e){ loc=null; }"
     "    G.location={href:loc?loc.href:String(url),origin:loc?loc.origin:'null',protocol:loc?loc.protocol:'',"
@@ -748,7 +786,7 @@ static const char JT_WORKER_SHIM[] =
     "      languages:g.navigator.languages,hardwareConcurrency:g.navigator.hardwareConcurrency,"
     "      platform:g.navigator.platform,onLine:true};"
     "    EVAL(G,'self.queueMicrotask=function(f){ Promise.resolve().then(f); };','<worker-scope>');"
-    "    g.setTimeout(function(){ if(dead) return; var src;"
+    "    g.__later(function(){ if(dead) return; var src;"
     "      try{ src=loadText(url,base); }catch(e){ fireW('error',errorEv(e)); return; }"
     "      try{ EVAL(G,src,String(url)); }catch(e){ fireW('error',errorEv(e,String(url))); }"
     "      ready=true; var q=inbox.splice(0); q.forEach(deliverToWorker); },0); }"
