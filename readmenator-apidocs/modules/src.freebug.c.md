@@ -87,7 +87,7 @@ int fb_buffer_push(fb_buffer *b, int level, const char *text, size_t len)
 
 *Calls:* [`fb_buffer_push_loc`](#fb_buffer_push_loc)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput), [`log_external_skip`](src.tab_child.c.md#log_external_skip), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 

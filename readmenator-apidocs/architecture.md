@@ -4,9 +4,9 @@
 
 ## Architecture Overview
 
-21 components stacked in 9 dependency tiers (weighted Eades-Lin-Smyth ordering: arrows point from dependent to dependency, top to bottom). Labels are import counts, thick arrows the top quartile; 24 transitively implied edges are omitted. Dashed red arrows are upward dependencies: the smallest set of imports that closes every cycle and breaks the layering. Cyan components hold entry points. Interactive version: `readmenator-apidocs/index.html#/flows`.
+22 components stacked in 12 dependency tiers (weighted Eades-Lin-Smyth ordering: arrows point from dependent to dependency, top to bottom). Labels are import counts, thick arrows the top quartile; 28 transitively implied edges are omitted. Dashed red arrows are upward dependencies: the smallest set of imports that closes every cycle and breaks the layering. Cyan components hold entry points. Interactive version: `readmenator-apidocs/index.html#/flows`.
 
-Upward dependencies to fix first: `include: page_view` -> `src: tab` (10 imports); `src: text_shape` -> `include: browser_ui` (4 imports); `src: css` -> `include: page_view` (3 imports); `include: canvas2d` -> `src: tab` (3 imports); `include: canvas2d` -> `include: page_view` (3 imports); `src: tab` -> `include: browser_ui` (2 imports); `src: tab` -> `src: text_shape` (2 imports); `include: bui_chrome` -> `src: tab` (2 imports); `include: os_sandbox` -> `src: tab` (1 imports); `src: css` -> `include: browser_ui` (1 imports); `src: css` -> `src: text_shape` (1 imports); `src: css` -> `include: canvas2d` (1 imports); `include: bui_chrome` -> `src: text_shape` (1 imports); `include: page_view` -> `src: text_shape` (1 imports); `include: secure_fetch` -> `src: tab` (1 imports); `include: http_cache` -> `src: tab` (1 imports); `include: canvas2d` -> `src: text_shape` (1 imports)
+Upward dependencies to fix first: `src: css_internal` -> `src: page_view_internal` (9 imports); `src: page_view_internal` -> `src: tab_internal` (6 imports); `include: freedom_config` -> `src: tab_internal` (6 imports); `src: text_shape` -> `include: tab` (4 imports); `src: css_internal` -> `src: tab_internal` (3 imports); `include: freedom_config` -> `src: page_view_internal` (3 imports); `src: tab_internal` -> `include: tab` (2 imports); `src: tab_internal` -> `src: text_shape` (2 imports); `include: bui_chrome` -> `src: tab_internal` (2 imports); `include: browser` -> `src: tab_internal` (1 imports); `include: pres_hints` -> `src: page_view_internal` (1 imports); `src: css_internal` -> `src: text_shape` (1 imports); `src: css_internal` -> `include: freedom_config` (1 imports); `src: page_view_internal` -> `src: text_shape` (1 imports); `src: page_view_internal` -> `include: bui_chrome` (1 imports); `include: bui_chrome` -> `src: text_shape` (1 imports); `include: http_cache` -> `src: tab_internal` (1 imports); `include: http_cache` -> `include: browser` (1 imports); `include: http_cache` -> `include: freedom_config` (1 imports); `include: freedom_config` -> `src: text_shape` (1 imports); `include: secure_fetch` -> `src: tab_internal` (1 imports); `include: secure_fetch` -> `include: bui_chrome` (1 imports)
 
 ```mermaid
 flowchart TB
@@ -15,98 +15,115 @@ flowchart TB
     classDef entry fill:#0e7490,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
     subgraph lane_0["Tier 1 - entry / orchestration"]
         direction LR
-        n_c0["include: browser_ui<br/>61 files, 1461 symbols<br/>Core / utility"]:::cycle
-        n_d_tools["tools<br/>12 files, 66 symbols<br/>Core / utility"]:::default
+        n_c9["gui<br/>23 files, 1179 symbols<br/>Core / utility"]:::default
+        n_d_tools["tools<br/>13 files, 71 symbols<br/>Core / utility"]:::default
         n_d_fuzz["fuzz<br/>1 files, 4 symbols<br/>Core / utility"]:::default
         n_d__root_["(root)<br/>6 files, 3 symbols<br/>Core / utility"]:::entry
-        n_c15["tools<br/>4 files, 14 symbols<br/>Core / utility"]:::default
+        n_c16["tools<br/>4 files, 14 symbols<br/>Core / utility"]:::default
     end
     subgraph lane_1["Tier 2"]
         direction LR
-        n_c3["src: text_shape<br/>38 files, 536 symbols<br/>Core / utility"]:::cycle
-        n_c10["include: download<br/>6 files, 37 symbols<br/>Core / utility"]:::default
+        n_c0["include: tab<br/>61 files, 623 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_2["Tier 3"]
         direction LR
-        n_c11["include: fb_cmdline<br/>5 files, 54 symbols<br/>Core / utility"]:::cycle
+        n_c3["src: text_shape<br/>38 files, 536 symbols<br/>Core / utility"]:::cycle
+        n_c12["include: download<br/>6 files, 37 symbols<br/>Core / utility"]:::default
     end
     subgraph lane_3["Tier 4"]
         direction LR
-        n_c1["src: tab<br/>57 files, 986 symbols<br/>Core / utility"]:::cycle
+        n_c13["include: fb_cmdline<br/>5 files, 54 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_4["Tier 5"]
         direction LR
-        n_c13["include: os_sandbox<br/>4 files, 56 symbols<br/>Presentation / entry"]:::cycle
-        n_c6["include: secure_fetch<br/>24 files, 488 symbols<br/>Core / utility"]:::cycle
-        n_c9["src: media_decoder<br/>9 files, 98 symbols<br/>Core / utility"]:::cycle
-        n_c17["include: subreq_batch<br/>2 files, 37 symbols<br/>Core / utility"]:::default
-        n_c16["include: sha2<br/>2 files, 21 symbols<br/>Core / utility"]:::default
-        n_c14["include: media_probe<br/>3 files, 25 symbols<br/>Core / utility"]:::default
+        n_c1["src: tab_internal<br/>56 files, 983 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_5["Tier 6"]
         direction LR
-        n_c7["include: http_cache<br/>20 files, 263 symbols<br/>Core / utility"]:::cycle
-        n_c4["include: bui_chrome<br/>28 files, 370 symbols<br/>Core / utility"]:::cycle
+        n_c11["src: media_decoder<br/>9 files, 98 symbols<br/>Core / utility"]:::cycle
+        n_c5["include: bui_chrome<br/>27 files, 369 symbols<br/>Core / utility"]:::cycle
+        n_c18["include: subreq_batch<br/>2 files, 37 symbols<br/>Core / utility"]:::default
+        n_c17["include: sha2<br/>2 files, 21 symbols<br/>Core / utility"]:::default
+        n_c15["include: media_probe<br/>3 files, 25 symbols<br/>Core / utility"]:::default
     end
     subgraph lane_6["Tier 7"]
         direction LR
-        n_c5["include: page_view<br/>26 files, 932 symbols<br/>Core / utility"]:::cycle
+        n_c4["src: page_view_internal<br/>35 files, 1196 symbols<br/>Core / utility"]:::cycle
     end
     subgraph lane_7["Tier 8"]
         direction LR
-        n_c12["include: pres_hints<br/>5 files, 38 symbols<br/>Presentation / entry"]:::cycle
-        n_c8["include: canvas2d<br/>13 files, 212 symbols<br/>Core / utility"]:::cycle
+        n_c14["include: pres_hints<br/>5 files, 38 symbols<br/>Presentation / entry"]:::cycle
+        n_c7["include: freedom_config<br/>22 files, 302 symbols<br/>Core / utility"]:::cycle
     end
-    subgraph lane_8["Tier 9 - foundation"]
+    subgraph lane_8["Tier 9"]
         direction LR
-        n_c2["src: css<br/>43 files, 1259 symbols<br/>Core / utility"]:::cycle
+        n_c2["src: css_internal<br/>43 files, 1314 symbols<br/>Core / utility"]:::cycle
     end
-    n_c0 ==>|"2"| n_c10
+    subgraph lane_9["Tier 10"]
+        direction LR
+        n_c10["include: browser<br/>13 files, 208 symbols<br/>Presentation / entry"]:::cycle
+    end
+    subgraph lane_10["Tier 11"]
+        direction LR
+        n_c8["include: secure_fetch<br/>16 files, 342 symbols<br/>Core / utility"]:::cycle
+    end
+    subgraph lane_11["Tier 12 - foundation"]
+        direction LR
+        n_c6["include: http_cache<br/>20 files, 263 symbols<br/>Core / utility"]:::cycle
+    end
+    n_c0 ==>|"2"| n_c12
     n_c0 ==>|"11"| n_c3
-    n_c1 -->|"1"| n_c13
-    n_c1 -->|"1"| n_c14
-    n_c1 -->|"1"| n_c16
+    n_c1 ==>|"2"| n_c11
+    n_c1 -->|"1"| n_c15
     n_c1 -->|"1"| n_c17
-    n_c1 ==>|"4"| n_c6
-    n_c1 ==>|"2"| n_c9
-    n_c11 -->|"1"| n_c1
-    n_c12 ==>|"2"| n_c2
-    n_c13 -->|"1"| n_c5
-    n_c3 -->|"1"| n_c11
-    n_c4 ==>|"3"| n_c5
-    n_c5 -->|"1"| n_c12
-    n_c5 -->|"1"| n_c8
-    n_c6 -->|"1"| n_c4
-    n_c6 -->|"1"| n_c7
-    n_c7 ==>|"2"| n_c5
-    n_c8 ==>|"2"| n_c2
-    n_c9 -->|"1"| n_c5
+    n_c1 -->|"1"| n_c18
+    n_c1 ==>|"2"| n_c5
+    n_c10 -->|"1"| n_c8
+    n_c11 -->|"1"| n_c10
+    n_c13 -->|"1"| n_c1
+    n_c14 -->|"1"| n_c2
+    n_c2 -->|"1"| n_c10
+    n_c3 -->|"1"| n_c13
+    n_c4 -->|"1"| n_c14
+    n_c4 ==>|"3"| n_c7
+    n_c5 ==>|"2"| n_c4
+    n_c7 ==>|"4"| n_c2
+    n_c8 -->|"1"| n_c6
+    n_c9 -->|"1"| n_c0
     n_c0 <-.-|"2 upward"| n_c1
     n_c3 <-.-|"2 upward"| n_c1
-    n_c1 <-.-|"1 upward"| n_c13
-    n_c0 <-.-|"1 upward"| n_c2
+    n_c1 <-.-|"1 upward"| n_c10
+    n_c4 <-.-|"1 upward"| n_c14
+    n_c1 <-.-|"3 upward"| n_c2
     n_c3 <-.-|"1 upward"| n_c2
-    n_c5 <-.-|"3 upward"| n_c2
-    n_c8 <-.-|"1 upward"| n_c2
+    n_c4 <-.-|"9 upward"| n_c2
+    n_c7 <-.-|"1 upward"| n_c2
     n_c0 <-.-|"4 upward"| n_c3
-    n_c1 <-.-|"2 upward"| n_c4
+    n_c1 <-.-|"6 upward"| n_c4
     n_c3 <-.-|"1 upward"| n_c4
-    n_c1 <-.-|"10 upward"| n_c5
+    n_c5 <-.-|"1 upward"| n_c4
+    n_c1 <-.-|"2 upward"| n_c5
     n_c3 <-.-|"1 upward"| n_c5
     n_c1 <-.-|"1 upward"| n_c6
-    n_c1 <-.-|"1 upward"| n_c7
-    n_c1 <-.-|"3 upward"| n_c8
-    n_c3 <-.-|"1 upward"| n_c8
-    n_c5 <-.-|"3 upward"| n_c8
-    linkStyle 20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36 stroke:#f87171,stroke-width:2px;
+    n_c10 <-.-|"1 upward"| n_c6
+    n_c7 <-.-|"1 upward"| n_c6
+    n_c1 <-.-|"6 upward"| n_c7
+    n_c3 <-.-|"1 upward"| n_c7
+    n_c4 <-.-|"3 upward"| n_c7
+    n_c1 <-.-|"1 upward"| n_c8
+    n_c5 <-.-|"1 upward"| n_c8
+    linkStyle 19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40 stroke:#f87171,stroke-width:2px;
+    n_c9 ~~~ n_c0
     n_c0 ~~~ n_c3
-    n_c3 ~~~ n_c11
-    n_c11 ~~~ n_c1
-    n_c1 ~~~ n_c13
-    n_c13 ~~~ n_c7
-    n_c7 ~~~ n_c5
-    n_c5 ~~~ n_c12
-    n_c12 ~~~ n_c2
+    n_c3 ~~~ n_c13
+    n_c13 ~~~ n_c1
+    n_c1 ~~~ n_c11
+    n_c11 ~~~ n_c4
+    n_c4 ~~~ n_c14
+    n_c14 ~~~ n_c2
+    n_c2 ~~~ n_c10
+    n_c10 ~~~ n_c8
+    n_c8 ~~~ n_c6
 ```
 
 ---
@@ -192,82 +209,77 @@ Call tree:
 
 ```mermaid
 flowchart LR
+    classDef default fill:#111827,stroke:#38bdf8,color:#e5e7eb;
     classDef entry fill:#0e7490,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
     classDef external fill:#1a1530,stroke:#a78bfa,color:#ede9fe;
     n_src_freedom_c__main["freedom.main<br/>freedom.c:1322"]:::entry
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp<br/>browser_ui.c:3536"]:::external
-    n_include_prefs_h__free["prefs.free<br/>prefs.h:72"]:::external
-    n_src_prefs_c__prefs_format["prefs.prefs_format<br/>prefs.c:183"]:::external
-    n_src_prefs_c__prefs_parse["prefs.prefs_parse<br/>prefs.c:247"]:::external
-    n_src_prefs_c__prefs_free["prefs.prefs_free<br/>prefs.c:74"]:::external
-    n_src_prefs_c__prefs_init["prefs.prefs_init<br/>prefs.c:66"]:::external
-    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy<br/>wamr_glue.c:71"]:::external
-    n_src_prefs_c__url_valid["prefs.url_valid<br/>A representable URL: 1..PREFS_MAX_URL-1 bytes...<br/>prefs.c:26"]:::external
-    n_src_prefs_c__bookmark_push["prefs.bookmark_push<br/>Appends a cleaned bookmark.<br/>prefs.c:91"]:::external
-    n_src_prefs_c__history_push_back["prefs.history_push_back<br/>Appends a history entry at the BACK preservin...<br/>prefs.c:109"]:::external
-    n_src_prefs_c__apply_kv["prefs.apply_kv<br/>} for (size_t i = 0#59; i #lt; p-#gt;history_len#59; ++i)...<br/>prefs.c:231"]:::external
-    n_gui_browser_ui_c__prepare_fetch["browser_ui.prepare_fetch<br/>Builds cfg for url and applies the pre-fetch...<br/>browser_ui.c:2079"]:::external
-    n_gui_browser_ui_c__host_from_url["browser_ui.host_from_url<br/>A plain-http URL whose realm self-authenticat...<br/>browser_ui.c:1261"]:::external
-    n_gui_browser_ui_c__is_https_url["browser_ui.is_https_url<br/>browser_ui.c:1246"]:::external
-    n_src_hostblock_c__hb_check["hostblock.hb_check<br/>hostblock.c:193"]:::external
-    n_src_hostblock_c__lower["hostblock.lower<br/>hostblock.c:107"]:::external
-    n_src_hostblock_c__table_contains["hostblock.table_contains<br/>hostblock.c:92"]:::external
-    n_include_hls_h__domain["hls.domain<br/>hls.h:87"]:::external
-    n_src_hls_c__hls_mirror_url["hls.hls_mirror_url<br/>hls.c:348"]:::external
-    n_include_browser_h__browser_is_exception["browser.browser_is_exception<br/>Scroll offset of the CURRENT entry (spec/anch...<br/>browser.h:131"]:::external
-    n_src_browser_c__browser_add_exception["browser.browser_add_exception<br/>browser.c:571"]:::external
-    n_src_browser_c__browser_set_url_bar["browser.browser_set_url_bar<br/>browser.c:221"]:::external
-    n_src_browser_c__browser_commit_url_bar["browser.browser_commit_url_bar<br/>browser.c:233"]:::external
-    n_src_browser_c__browser_url_bar_insert["browser.browser_url_bar_insert<br/>browser.c:425"]:::external
-    n_src_browser_c__browser_url_bar_backspace["browser.browser_url_bar_backspace<br/>browser.c:440"]:::external
-    n_src_browser_c__browser_url_bar_delete["browser.browser_url_bar_delete<br/>browser.c:454"]:::external
-    n_src_browser_c__browser_url_bar_move_cursor["browser.browser_url_bar_move_cursor<br/>browser.c:465"]:::external
-    n_src_browser_c__browser_url_bar_clear["browser.browser_url_bar_clear<br/>browser.c:499"]:::external
-    n_src_browser_c__browser_url_bar_extend_cursor["browser.browser_url_bar_extend_cursor<br/>browser.c:475"]:::external
-    n_src_browser_c__browser_url_bar_set_cursor["browser.browser_url_bar_set_cursor<br/>browser.c:484"]:::external
-    n_src_browser_c__browser_url_bar_select_all["browser.browser_url_bar_select_all<br/>browser.c:492"]:::external
-    n_gui_browser_ui_c__apply_operator_override["browser_ui.apply_operator_override<br/>browser_ui.c:1782"]:::external
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp<br/>bui_tabs.c:207"]:::external
+    n_gui_bui_shared_h__prepare_fetch["bui_shared.prepare_fetch<br/>bui_shared.h:99"]:::external
+    n_gui_bui_shared_h__clear_doc["bui_shared.clear_doc<br/>bui_shared.h:58"]:::external
+    n_gui_bui_shared_h__set_cache["bui_shared.set_cache<br/>bui_shared.h:60"]:::external
+    n_gui_bui_shared_h__fetch_launch["bui_shared.fetch_launch<br/>bui_shared.h:103"]:::external
+    n_gui_bui_shared_h__remember_visit["bui_shared.remember_visit<br/>bui_shared.h:28"]:::external
+    n_gui_bui_shared_h__show_busy["bui_shared.show_busy<br/>bui_shared.h:135"]:::external
+    n_include_media_decoder_h__media_decoder_run["media_decoder.media_decoder_run<br/>Entry point for the decoder child process.<br/>media_decoder.h:99"]:::external
+    n_include_tab_h__tab_worker_dispatch["tab.tab_worker_dispatch<br/>tab.h:194"]:::external
+    n_src_freedom_c__print_usage["freedom.print_usage<br/>freedom.c:55"]:::default
+    n_tests_test_settings_page_c__render["test_settings_page.render<br/>test_settings_page.c:25"]:::external
+    n_include_settings_page_h__stp_render["settings_page.stp_render<br/>Builds the page into out (cap bytes).<br/>settings_page.h:81"]:::external
+    n_tests_test_fb_panes_c__assert_true["test_fb_panes.assert_true<br/>test_fb_panes.c:91"]:::external
+    n_src_css_color_c__strncmp["css_color.strncmp<br/>css_color.c:743"]:::external
+    n_src_css_expand_fx_c__function["css_expand_fx.function<br/>css_expand_fx.c:955"]:::external
+    n_tests_test_css_import_c__assert_string_equal["test_css_import.assert_string_equal<br/>test_css_import.c:52"]:::external
+    n_include_fb_panes_h__fbp_is_pane["fb_panes.fbp_is_pane<br/>/* Tab named #96;name#96; (case-insensitive), or -1...<br/>fb_panes.h:49"]:::external
+    n_include_js_dom_h__host["js_dom.host<br/>js_dom.h:178"]:::external
+    n_src_js_dom_c__jd_set_cookies["js_dom.jd_set_cookies<br/>js_dom.c:2369"]:::external
+    n_gui_bui_load_c__proxy["bui_load.proxy<br/>bui_load.c:365"]:::external
+    n_include_page_view_h__policy["page_view.policy<br/>page_view.h:933"]:::external
+    n_src_page_view_c__pv_build_styled["page_view.pv_build_styled<br/>page_view.c:1639"]:::external
+    n_src_page_view_c__pv_build_cached["page_view.pv_build_cached<br/>page_view.c:1660"]:::external
+    n_include_app_menu_h__panel["app_menu.panel<br/>app_menu.h:59"]:::external
+    n_include_page_view_h__tree["page_view.tree<br/>page_view.h:698"]:::external
+    n_tests_test_css_color_c__oklch["test_css_color.oklch<br/>test_css_color.c:176"]:::external
     n_src_freedom_c__main -.->|"recursion"| n_src_freedom_c__main
-    n_src_freedom_c__main -->|"1"| n_gui_browser_ui_c__strcmp
-    n_gui_browser_ui_c__strcmp -.->|"recursion"| n_gui_browser_ui_c__strcmp
-    n_gui_browser_ui_c__strcmp -->|"1"| n_include_prefs_h__free
-    n_include_prefs_h__free -->|"1"| n_src_prefs_c__prefs_format
-    n_src_prefs_c__prefs_format -.->|"recursion"| n_src_prefs_c__prefs_format
-    n_src_prefs_c__prefs_format -.->|"recursion"| n_include_prefs_h__free
-    n_include_prefs_h__free -->|"2"| n_src_prefs_c__prefs_parse
-    n_src_prefs_c__prefs_parse -.->|"recursion"| n_src_prefs_c__prefs_parse
-    n_src_prefs_c__prefs_parse -->|"1"| n_src_prefs_c__prefs_free
-    n_src_prefs_c__prefs_parse -->|"2"| n_src_prefs_c__prefs_init
-    n_src_prefs_c__prefs_parse -->|"3"| n_src_wamr_glue_c__memcpy
-    n_src_prefs_c__prefs_parse -->|"4"| n_src_prefs_c__url_valid
-    n_src_prefs_c__prefs_parse -->|"5"| n_src_prefs_c__bookmark_push
-    n_src_prefs_c__prefs_parse -->|"6"| n_src_prefs_c__history_push_back
-    n_src_prefs_c__prefs_parse -->|"7"| n_src_prefs_c__apply_kv
-    n_gui_browser_ui_c__strcmp -->|"2"| n_gui_browser_ui_c__prepare_fetch
-    n_gui_browser_ui_c__prepare_fetch -->|"1"| n_gui_browser_ui_c__host_from_url
-    n_gui_browser_ui_c__host_from_url -->|"1"| n_gui_browser_ui_c__is_https_url
-    n_gui_browser_ui_c__host_from_url -->|"2"| n_src_wamr_glue_c__memcpy
-    n_gui_browser_ui_c__prepare_fetch -->|"2"| n_src_hostblock_c__hb_check
-    n_src_hostblock_c__hb_check -.->|"recursion"| n_src_hostblock_c__hb_check
-    n_src_hostblock_c__hb_check -->|"1"| n_src_hostblock_c__lower
-    n_src_hostblock_c__hb_check -->|"2"| n_src_hostblock_c__table_contains
-    n_gui_browser_ui_c__prepare_fetch -->|"3"| n_include_hls_h__domain
-    n_include_hls_h__domain -->|"1"| n_src_hls_c__hls_mirror_url
-    n_gui_browser_ui_c__prepare_fetch -->|"4"| n_include_browser_h__browser_is_exception
-    n_include_browser_h__browser_is_exception -.->|"recursion"| n_include_browser_h__browser_is_exception
-    n_include_browser_h__browser_is_exception -->|"1"| n_src_browser_c__browser_add_exception
-    n_include_browser_h__browser_is_exception -->|"2"| n_src_browser_c__browser_set_url_bar
-    n_include_browser_h__browser_is_exception -->|"3"| n_src_browser_c__browser_commit_url_bar
-    n_include_browser_h__browser_is_exception -->|"4"| n_src_browser_c__browser_url_bar_insert
-    n_include_browser_h__browser_is_exception -->|"5"| n_src_browser_c__browser_url_bar_backspace
-    n_include_browser_h__browser_is_exception -->|"6"| n_src_browser_c__browser_url_bar_delete
-    n_include_browser_h__browser_is_exception -->|"7"| n_src_browser_c__browser_url_bar_move_cursor
-    n_include_browser_h__browser_is_exception -->|"8"| n_src_browser_c__browser_url_bar_clear
-    n_include_browser_h__browser_is_exception -->|"9"| n_src_browser_c__browser_url_bar_extend_cursor
-    n_include_browser_h__browser_is_exception -->|"10"| n_src_browser_c__browser_url_bar_set_cursor
-    n_include_browser_h__browser_is_exception -->|"11"| n_src_browser_c__browser_url_bar_select_all
-    n_gui_browser_ui_c__prepare_fetch -->|"5"| n_gui_browser_ui_c__apply_operator_override
-    linkStyle 0,2,5,6,8,21,27 stroke:#f87171,stroke-width:2px;
+    n_src_freedom_c__main -->|"1"| n_gui_bui_tabs_c__strcmp
+    n_gui_bui_tabs_c__strcmp -.->|"recursion"| n_gui_bui_tabs_c__strcmp
+    n_gui_bui_tabs_c__strcmp -->|"1"| n_gui_bui_shared_h__prepare_fetch
+    n_gui_bui_shared_h__prepare_fetch -.->|"recursion"| n_gui_bui_shared_h__prepare_fetch
+    n_gui_bui_tabs_c__strcmp -->|"2"| n_gui_bui_shared_h__clear_doc
+    n_gui_bui_shared_h__clear_doc -.->|"recursion"| n_gui_bui_shared_h__clear_doc
+    n_gui_bui_tabs_c__strcmp -->|"3"| n_gui_bui_shared_h__set_cache
+    n_gui_bui_shared_h__set_cache -.->|"recursion"| n_gui_bui_shared_h__set_cache
+    n_gui_bui_tabs_c__strcmp -->|"4"| n_gui_bui_shared_h__fetch_launch
+    n_gui_bui_shared_h__fetch_launch -.->|"recursion"| n_gui_bui_shared_h__fetch_launch
+    n_gui_bui_tabs_c__strcmp -->|"5"| n_gui_bui_shared_h__remember_visit
+    n_gui_bui_shared_h__remember_visit -.->|"recursion"| n_gui_bui_shared_h__remember_visit
+    n_gui_bui_tabs_c__strcmp -->|"6"| n_gui_bui_shared_h__show_busy
+    n_gui_bui_shared_h__show_busy -.->|"recursion"| n_gui_bui_shared_h__show_busy
+    n_src_freedom_c__main -->|"2"| n_include_media_decoder_h__media_decoder_run
+    n_include_media_decoder_h__media_decoder_run -.->|"recursion"| n_include_media_decoder_h__media_decoder_run
+    n_src_freedom_c__main -->|"3"| n_include_tab_h__tab_worker_dispatch
+    n_src_freedom_c__main -->|"4"| n_src_freedom_c__print_usage
+    n_src_freedom_c__print_usage -->|"1"| n_tests_test_settings_page_c__render
+    n_tests_test_settings_page_c__render -->|"1"| n_include_settings_page_h__stp_render
+    n_include_settings_page_h__stp_render -.->|"recursion"| n_include_settings_page_h__stp_render
+    n_tests_test_settings_page_c__render -->|"2"| n_tests_test_fb_panes_c__assert_true
+    n_tests_test_fb_panes_c__assert_true -->|"1"| n_src_css_color_c__strncmp
+    n_tests_test_fb_panes_c__assert_true -->|"2"| n_src_css_expand_fx_c__function
+    n_tests_test_fb_panes_c__assert_true -.->|"recursion"| n_tests_test_fb_panes_c__assert_true
+    n_tests_test_fb_panes_c__assert_true -->|"3"| n_tests_test_css_import_c__assert_string_equal
+    n_tests_test_fb_panes_c__assert_true -->|"4"| n_include_fb_panes_h__fbp_is_pane
+    n_src_freedom_c__print_usage -->|"2"| n_include_js_dom_h__host
+    n_include_js_dom_h__host -->|"1"| n_src_js_dom_c__jd_set_cookies
+    n_src_freedom_c__print_usage -->|"3"| n_gui_bui_load_c__proxy
+    n_src_freedom_c__print_usage -->|"4"| n_include_page_view_h__policy
+    n_include_page_view_h__policy -->|"1"| n_src_page_view_c__pv_build_styled
+    n_src_page_view_c__pv_build_styled -.->|"recursion"| n_src_page_view_c__pv_build_styled
+    n_src_page_view_c__pv_build_styled -->|"1"| n_src_page_view_c__pv_build_cached
+    n_src_freedom_c__print_usage -->|"5"| n_include_app_menu_h__panel
+    n_src_freedom_c__print_usage -->|"6"| n_include_page_view_h__tree
+    n_src_freedom_c__main -->|"5"| n_src_css_color_c__strncmp
+    n_src_css_color_c__strncmp -.->|"recursion"| n_src_css_color_c__strncmp
+    n_src_css_color_c__strncmp -->|"1"| n_tests_test_css_color_c__oklch
+    linkStyle 0,2,4,6,8,10,12,14,16,21,25,33,38 stroke:#f87171,stroke-width:2px;
 ```
 
 Cross-file sequence:
@@ -276,37 +288,49 @@ Cross-file sequence:
 sequenceDiagram
     autonumber
     participant p_src_freedom_c as freedom.c
-    participant p_gui_browser_ui_c as browser_ui.c
-    participant p_include_prefs_h as prefs.h
-    participant p_src_prefs_c as prefs.c
-    participant p_src_wamr_glue_c as wamr_glue.c
-    participant p_src_hostblock_c as hostblock.c
-    participant p_include_hls_h as hls.h
-    participant p_src_hls_c as hls.c
-    participant p_include_browser_h as browser.h
-    participant p_src_browser_c as browser.c
-    p_src_freedom_c->>p_gui_browser_ui_c: strcmp()
-    p_gui_browser_ui_c->>p_include_prefs_h: free()
-    p_include_prefs_h->>p_src_prefs_c: prefs_format()
-    p_src_prefs_c->>p_include_prefs_h: free()
-    p_include_prefs_h->>p_src_prefs_c: prefs_parse()
-    p_src_prefs_c->>p_src_wamr_glue_c: memcpy()
-    p_gui_browser_ui_c->>p_src_wamr_glue_c: memcpy()
-    p_gui_browser_ui_c->>p_src_hostblock_c: hb_check()
-    p_gui_browser_ui_c->>p_include_hls_h: domain()
-    p_include_hls_h->>p_src_hls_c: hls_mirror_url()
-    p_gui_browser_ui_c->>p_include_browser_h: browser_is_exception()
-    p_include_browser_h->>p_src_browser_c: browser_add_exception()
-    p_include_browser_h->>p_src_browser_c: browser_set_url_bar()
-    p_include_browser_h->>p_src_browser_c: browser_commit_url_bar()
-    p_include_browser_h->>p_src_browser_c: browser_url_bar_insert()
-    p_include_browser_h->>p_src_browser_c: browser_url_bar_backspace()
-    p_include_browser_h->>p_src_browser_c: browser_url_bar_delete()
-    p_include_browser_h->>p_src_browser_c: browser_url_bar_move_cursor()
-    p_include_browser_h->>p_src_browser_c: browser_url_bar_clear()
-    p_include_browser_h->>p_src_browser_c: browser_url_bar_extend_cursor()
-    p_include_browser_h->>p_src_browser_c: browser_url_bar_set_cursor()
-    p_include_browser_h->>p_src_browser_c: browser_url_bar_select_all()
+    participant p_gui_bui_tabs_c as bui_tabs.c
+    participant p_gui_bui_shared_h as bui_shared.h
+    participant p_include_media_decoder_h as media_decoder.h
+    participant p_include_tab_h as tab.h
+    participant p_tests_test_settings_page_c as test_settings_page.c
+    participant p_include_settings_page_h as settings_page.h
+    participant p_tests_test_fb_panes_c as test_fb_panes.c
+    participant p_src_css_color_c as css_color.c
+    participant p_src_css_expand_fx_c as css_expand_fx.c
+    participant p_tests_test_css_import_c as test_css_import.c
+    participant p_include_fb_panes_h as fb_panes.h
+    participant p_include_js_dom_h as js_dom.h
+    participant p_src_js_dom_c as js_dom.c
+    participant p_gui_bui_load_c as bui_load.c
+    participant p_include_page_view_h as page_view.h
+    participant p_src_page_view_c as page_view.c
+    participant p_include_app_menu_h as app_menu.h
+    participant p_tests_test_css_color_c as test_css_color.c
+    p_src_freedom_c->>p_gui_bui_tabs_c: strcmp()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: prepare_fetch()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: clear_doc()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: set_cache()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: fetch_launch()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: remember_visit()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: show_busy()
+    p_src_freedom_c->>p_include_media_decoder_h: media_decoder_run()
+    p_src_freedom_c->>p_include_tab_h: tab_worker_dispatch()
+    p_src_freedom_c->>p_tests_test_settings_page_c: render()
+    p_tests_test_settings_page_c->>p_include_settings_page_h: stp_render()
+    p_tests_test_settings_page_c->>p_tests_test_fb_panes_c: assert_true()
+    p_tests_test_fb_panes_c->>p_src_css_color_c: strncmp()
+    p_tests_test_fb_panes_c->>p_src_css_expand_fx_c: function()
+    p_tests_test_fb_panes_c->>p_tests_test_css_import_c: assert_string_equal()
+    p_tests_test_fb_panes_c->>p_include_fb_panes_h: fbp_is_pane()
+    p_src_freedom_c->>p_include_js_dom_h: host()
+    p_include_js_dom_h->>p_src_js_dom_c: jd_set_cookies()
+    p_src_freedom_c->>p_gui_bui_load_c: proxy()
+    p_src_freedom_c->>p_include_page_view_h: policy()
+    p_include_page_view_h->>p_src_page_view_c: pv_build_styled()
+    p_src_freedom_c->>p_include_app_menu_h: panel()
+    p_src_freedom_c->>p_include_page_view_h: tree()
+    p_src_freedom_c->>p_src_css_color_c: strncmp()
+    p_src_css_color_c->>p_tests_test_css_color_c: oklch()
 ```
 
 ### `gen_psl.main`
@@ -324,80 +348,34 @@ flowchart LR
     n_tools_gen_psl_c__ascii_lower["gen_psl.ascii_lower<br/>/* Sorts then drops adjacent duplicates in pl...<br/>gen_psl.c:55"]:::default
     n_tools_gen_psl_c__vec_push["gen_psl.vec_push<br/>gen_psl.c:27"]:::default
     n_tools_gen_psl_c__sort_unique["gen_psl.sort_unique<br/>v-#gt;cap = v-#gt;cap ?<br/>gen_psl.c:43"]:::default
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp<br/>browser_ui.c:3536"]:::external
-    n_include_prefs_h__free["prefs.free<br/>prefs.h:72"]:::external
-    n_src_prefs_c__prefs_format["prefs.prefs_format<br/>prefs.c:183"]:::external
-    n_src_prefs_c__prefs_parse["prefs.prefs_parse<br/>prefs.c:247"]:::external
-    n_gui_browser_ui_c__prepare_fetch["browser_ui.prepare_fetch<br/>Builds cfg for url and applies the pre-fetch...<br/>browser_ui.c:2079"]:::external
-    n_gui_browser_ui_c__host_from_url["browser_ui.host_from_url<br/>A plain-http URL whose realm self-authenticat...<br/>browser_ui.c:1261"]:::external
-    n_src_hostblock_c__hb_check["hostblock.hb_check<br/>hostblock.c:193"]:::external
-    n_include_hls_h__domain["hls.domain<br/>hls.h:87"]:::external
-    n_include_browser_h__browser_is_exception["browser.browser_is_exception<br/>Scroll offset of the CURRENT entry (spec/anch...<br/>browser.h:131"]:::external
-    n_gui_browser_ui_c__apply_operator_override["browser_ui.apply_operator_override<br/>browser_ui.c:1782"]:::external
-    n_gui_browser_ui_c__hb_is_allowlisted["browser_ui.hb_is_allowlisted<br/>browser_ui.c:2119"]:::external
-    n_include_tls_impersonate_h__ti_should_impersonate["tls_impersonate.ti_should_impersonate<br/>The double opt-in + user-flag gate (pure).<br/>tls_impersonate.h:56"]:::external
-    n_include_browser_h__browser_commit_pending["browser.browser_commit_pending<br/>Provisional navigation (spec/browser.md 3c).<br/>browser.h:107"]:::external
-    n_gui_browser_ui_c__clear_doc["browser_ui.clear_doc<br/>Releases the structured render of the previou...<br/>browser_ui.c:1641"]:::external
-    n_gui_browser_ui_c__free_inputs["browser_ui.free_inputs<br/>are not text-editable -- they are tracked via...<br/>browser_ui.c:1326"]:::external
-    n_gui_browser_ui_c__free_images["browser_ui.free_images<br/>static int input_is_editable(int input_type)...<br/>browser_ui.c:1334"]:::external
-    n_gui_browser_ui_c__set_doc["browser_ui.set_doc<br/>The ONE way the window's document changes: ev...<br/>browser_ui.c:1634"]:::external
-    n_include_render_doc_h__rd_free["render_doc.rd_free<br/>Builds the paint-ready document from an inert...<br/>render_doc.h:325"]:::external
-    n_gui_browser_ui_c__set_cache["browser_ui.set_cache<br/>if (w-#gt;doc != NULL) { rd_free(w-#gt;doc)#59; set_do...<br/>browser_ui.c:1659"]:::external
-    n_gui_browser_ui_c__load_requests_reset["browser_ui.load_requests_reset<br/>Releases the structured render of the previou...<br/>browser_ui.c:1651"]:::external
-    n_include_browser_h__browser_set_page["browser.browser_set_page<br/>browser.h:85"]:::external
-    n_src_browser_c__browser_navigate["browser.browser_navigate<br/>browser.c:289"]:::external
-    n_src_browser_c__browser_back["browser.browser_back<br/>browser.c:365"]:::external
-    n_src_browser_c__browser_forward["browser.browser_forward<br/>browser.c:378"]:::external
-    n_src_browser_c__browser_push_state["browser.browser_push_state<br/>browser.c:321"]:::external
-    n_src_browser_c__browser_replace_state["browser.browser_replace_state<br/>browser.c:329"]:::external
-    n_gui_browser_ui_c__fetch_launch["browser_ui.fetch_launch<br/>Spawns a detached worker to fetch url under c...<br/>browser_ui.c:2293"]:::external
-    n_gui_browser_ui_c__nav_supersede["browser_ui.nav_supersede<br/>Cancels the active tab's network navigation (...<br/>browser_ui.c:2285"]:::external
-    n_include_nav_token_h__nt_new["nav_token.nt_new<br/>nav_token.h:20"]:::external
-    n_include_nav_token_h__nt_ref["nav_token.nt_ref<br/>nav_token.h:21"]:::external
-    n_gui_browser_ui_c__fetch_job_free["browser_ui.fetch_job_free<br/>browser_ui.c:2195"]:::external
-    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy<br/>wamr_glue.c:71"]:::external
-    n_gui_browser_ui_c__remember_visit["browser_ui.remember_visit<br/>Records a committed navigation in the persist...<br/>browser_ui.c:1182"]:::external
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp<br/>bui_tabs.c:207"]:::external
+    n_gui_bui_shared_h__prepare_fetch["bui_shared.prepare_fetch<br/>bui_shared.h:99"]:::external
+    n_gui_bui_shared_h__clear_doc["bui_shared.clear_doc<br/>bui_shared.h:58"]:::external
+    n_gui_bui_shared_h__set_cache["bui_shared.set_cache<br/>bui_shared.h:60"]:::external
+    n_gui_bui_shared_h__fetch_launch["bui_shared.fetch_launch<br/>bui_shared.h:103"]:::external
+    n_gui_bui_shared_h__remember_visit["bui_shared.remember_visit<br/>bui_shared.h:28"]:::external
+    n_gui_bui_shared_h__show_busy["bui_shared.show_busy<br/>bui_shared.h:135"]:::external
+    n_tools_gen_psl_c__emit["gen_psl.emit<br/>gen_psl.c:61"]:::default
     n_tools_gen_psl_c__main -.->|"recursion"| n_tools_gen_psl_c__main
     n_tools_gen_psl_c__main -->|"1"| n_tools_gen_psl_c__ascii_lower
     n_tools_gen_psl_c__main -->|"2"| n_tools_gen_psl_c__vec_push
     n_tools_gen_psl_c__main -->|"3"| n_tools_gen_psl_c__sort_unique
-    n_tools_gen_psl_c__sort_unique -->|"1"| n_gui_browser_ui_c__strcmp
-    n_gui_browser_ui_c__strcmp -.->|"recursion"| n_gui_browser_ui_c__strcmp
-    n_gui_browser_ui_c__strcmp -->|"1"| n_include_prefs_h__free
-    n_include_prefs_h__free -->|"1"| n_src_prefs_c__prefs_format
-    n_include_prefs_h__free -->|"2"| n_src_prefs_c__prefs_parse
-    n_gui_browser_ui_c__strcmp -->|"2"| n_gui_browser_ui_c__prepare_fetch
-    n_gui_browser_ui_c__prepare_fetch -->|"1"| n_gui_browser_ui_c__host_from_url
-    n_gui_browser_ui_c__prepare_fetch -->|"2"| n_src_hostblock_c__hb_check
-    n_gui_browser_ui_c__prepare_fetch -->|"3"| n_include_hls_h__domain
-    n_gui_browser_ui_c__prepare_fetch -->|"4"| n_include_browser_h__browser_is_exception
-    n_gui_browser_ui_c__prepare_fetch -->|"5"| n_gui_browser_ui_c__apply_operator_override
-    n_gui_browser_ui_c__prepare_fetch -->|"6"| n_gui_browser_ui_c__hb_is_allowlisted
-    n_gui_browser_ui_c__prepare_fetch -->|"7"| n_include_tls_impersonate_h__ti_should_impersonate
-    n_gui_browser_ui_c__strcmp -->|"3"| n_include_browser_h__browser_commit_pending
-    n_include_browser_h__browser_commit_pending -.->|"recursion"| n_include_browser_h__browser_commit_pending
-    n_gui_browser_ui_c__strcmp -->|"4"| n_gui_browser_ui_c__clear_doc
-    n_gui_browser_ui_c__clear_doc -->|"1"| n_gui_browser_ui_c__free_inputs
-    n_gui_browser_ui_c__clear_doc -->|"2"| n_gui_browser_ui_c__free_images
-    n_gui_browser_ui_c__clear_doc -->|"3"| n_gui_browser_ui_c__set_doc
-    n_gui_browser_ui_c__clear_doc -->|"4"| n_include_render_doc_h__rd_free
-    n_gui_browser_ui_c__strcmp -->|"5"| n_gui_browser_ui_c__set_cache
-    n_gui_browser_ui_c__set_cache -->|"1"| n_gui_browser_ui_c__load_requests_reset
-    n_gui_browser_ui_c__set_cache -.-> n_include_prefs_h__free
-    n_gui_browser_ui_c__strcmp -->|"6"| n_include_browser_h__browser_set_page
-    n_include_browser_h__browser_set_page -->|"1"| n_src_browser_c__browser_navigate
-    n_include_browser_h__browser_set_page -->|"2"| n_src_browser_c__browser_back
-    n_include_browser_h__browser_set_page -->|"3"| n_src_browser_c__browser_forward
-    n_include_browser_h__browser_set_page -->|"4"| n_src_browser_c__browser_push_state
-    n_include_browser_h__browser_set_page -->|"5"| n_src_browser_c__browser_replace_state
-    n_gui_browser_ui_c__strcmp -->|"7"| n_gui_browser_ui_c__fetch_launch
-    n_gui_browser_ui_c__fetch_launch -->|"1"| n_gui_browser_ui_c__nav_supersede
-    n_gui_browser_ui_c__fetch_launch -->|"2"| n_include_nav_token_h__nt_new
-    n_gui_browser_ui_c__fetch_launch -->|"3"| n_include_nav_token_h__nt_ref
-    n_gui_browser_ui_c__fetch_launch -->|"4"| n_gui_browser_ui_c__fetch_job_free
-    n_gui_browser_ui_c__fetch_launch -->|"5"| n_src_wamr_glue_c__memcpy
-    n_gui_browser_ui_c__strcmp -->|"8"| n_gui_browser_ui_c__remember_visit
-    linkStyle 0,5,18 stroke:#f87171,stroke-width:2px;
+    n_tools_gen_psl_c__sort_unique -->|"1"| n_gui_bui_tabs_c__strcmp
+    n_gui_bui_tabs_c__strcmp -.->|"recursion"| n_gui_bui_tabs_c__strcmp
+    n_gui_bui_tabs_c__strcmp -->|"1"| n_gui_bui_shared_h__prepare_fetch
+    n_gui_bui_shared_h__prepare_fetch -.->|"recursion"| n_gui_bui_shared_h__prepare_fetch
+    n_gui_bui_tabs_c__strcmp -->|"2"| n_gui_bui_shared_h__clear_doc
+    n_gui_bui_shared_h__clear_doc -.->|"recursion"| n_gui_bui_shared_h__clear_doc
+    n_gui_bui_tabs_c__strcmp -->|"3"| n_gui_bui_shared_h__set_cache
+    n_gui_bui_shared_h__set_cache -.->|"recursion"| n_gui_bui_shared_h__set_cache
+    n_gui_bui_tabs_c__strcmp -->|"4"| n_gui_bui_shared_h__fetch_launch
+    n_gui_bui_shared_h__fetch_launch -.->|"recursion"| n_gui_bui_shared_h__fetch_launch
+    n_gui_bui_tabs_c__strcmp -->|"5"| n_gui_bui_shared_h__remember_visit
+    n_gui_bui_shared_h__remember_visit -.->|"recursion"| n_gui_bui_shared_h__remember_visit
+    n_gui_bui_tabs_c__strcmp -->|"6"| n_gui_bui_shared_h__show_busy
+    n_gui_bui_shared_h__show_busy -.->|"recursion"| n_gui_bui_shared_h__show_busy
+    n_tools_gen_psl_c__main -->|"4"| n_tools_gen_psl_c__emit
+    linkStyle 0,5,7,9,11,13,15,17 stroke:#f87171,stroke-width:2px;
 ```
 
 Cross-file sequence:
@@ -406,36 +384,15 @@ Cross-file sequence:
 sequenceDiagram
     autonumber
     participant p_tools_gen_psl_c as gen_psl.c
-    participant p_gui_browser_ui_c as browser_ui.c
-    participant p_include_prefs_h as prefs.h
-    participant p_src_prefs_c as prefs.c
-    participant p_src_hostblock_c as hostblock.c
-    participant p_include_hls_h as hls.h
-    participant p_include_browser_h as browser.h
-    participant p_include_tls_impersonate_h as tls_impersonate.h
-    participant p_include_render_doc_h as render_doc.h
-    participant p_src_browser_c as browser.c
-    participant p_include_nav_token_h as nav_token.h
-    participant p_src_wamr_glue_c as wamr_glue.c
-    p_tools_gen_psl_c->>p_gui_browser_ui_c: strcmp()
-    p_gui_browser_ui_c->>p_include_prefs_h: free()
-    p_include_prefs_h->>p_src_prefs_c: prefs_format()
-    p_include_prefs_h->>p_src_prefs_c: prefs_parse()
-    p_gui_browser_ui_c->>p_src_hostblock_c: hb_check()
-    p_gui_browser_ui_c->>p_include_hls_h: domain()
-    p_gui_browser_ui_c->>p_include_browser_h: browser_is_exception()
-    p_gui_browser_ui_c->>p_include_tls_impersonate_h: ti_should_impersonate()
-    p_gui_browser_ui_c->>p_include_browser_h: browser_commit_pending()
-    p_gui_browser_ui_c->>p_include_render_doc_h: rd_free()
-    p_gui_browser_ui_c->>p_include_browser_h: browser_set_page()
-    p_include_browser_h->>p_src_browser_c: browser_navigate()
-    p_include_browser_h->>p_src_browser_c: browser_back()
-    p_include_browser_h->>p_src_browser_c: browser_forward()
-    p_include_browser_h->>p_src_browser_c: browser_push_state()
-    p_include_browser_h->>p_src_browser_c: browser_replace_state()
-    p_gui_browser_ui_c->>p_include_nav_token_h: nt_new()
-    p_gui_browser_ui_c->>p_include_nav_token_h: nt_ref()
-    p_gui_browser_ui_c->>p_src_wamr_glue_c: memcpy()
+    participant p_gui_bui_tabs_c as bui_tabs.c
+    participant p_gui_bui_shared_h as bui_shared.h
+    p_tools_gen_psl_c->>p_gui_bui_tabs_c: strcmp()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: prepare_fetch()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: clear_doc()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: set_cache()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: fetch_launch()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: remember_visit()
+    p_gui_bui_tabs_c->>p_gui_bui_shared_h: show_busy()
 ```
 
 ---

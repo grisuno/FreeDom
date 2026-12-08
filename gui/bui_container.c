@@ -1,0 +1,1466 @@
+/*
+ * bui_container — flex/grid containers and tables: laying out a container's items and
+ * resolving a table's columns once over its cells (spec/table_layout.md).
+ */
+
+#define _GNU_SOURCE
+
+#include "bui_shared.h"
+
+
+/* Lays out container `cid` over the runs [start, end). The parameters come from the
+ * container TABLE (rd_cont_at) rather than from the head run, because a container
+ * whose children are all containers has no run of its own to read them from -- that
+ * is the whole reason the table exists. An absent entry falls back to the head run's
+ * legacy per-run fields, so a view from an older code path still lays out. */
+/* True iff the block lives inside an out-of-flow (absolute/fixed) subtree:
+ * Stage 2 positions it separately, so the in-flow passes (grouping, flow,
+ * measurement continuity) must treat it as invisible. Centralizes the
+ * bt_oof_root test shared by layout_container and the container scan.
+ * The explicit pv_run.oof_subtree flag is primary (boxes cannot carry this:
+ * an undecorated abspos element registers no box, so a box-chain walk
+ * misses the whole subtree); the box chain is the backstop for run kinds
+ * whose emission predates the flag. */
+static int block_is_oof(const rd_doc *doc, const rd_block *bk) {
+    if (bk->oof) return 1;
+    return bk->block_id >= 0
+        && bt_oof_root(doc->boxes, rd_box_count(doc), bk->block_id) >= 0;
+}
+
+/* True iff the block really LEAVES the flow: out-of-flow AND Stage 2 can
+ * anchor it (an absolute/fixed box on its chain). Without an anchor --
+ * only when the box budget is exhausted, since page_view boxes every
+ * abspos element -- the block stays in flow: positioned nowhere is worse
+ * than positioned in flow (fail-open, content never vanishes). */
+int block_leaves_flow(const rd_doc *doc, const rd_block *bk) {
+    /* A faceless control (hidden field, submit-button proxy) is in no flow at
+     * all: inside a flex form it used to become an item and paint a text box. */
+    if (bk->kind == RD_INPUT && rd_input_invisible(bk->input_type)) return 1;
+    if (!block_is_oof(doc, bk)) return 0;
+    return bk->block_id >= 0
+        && bt_oof_root(doc->boxes, rd_box_count(doc), bk->block_id) >= 0;
+}
+
+/* One maximal segment of an item's runs [k, end): the runs that belong to the same
+ * direct child container of cid (or to none: plain text, *seg_cont = -1). A run
+ * that leaves the flow carries no container annotation, and it belongs to the
+ * segment around it rather than cutting it: an sr-only label inside a nested row's
+ * first item split that row into two separate layouts, stacking the logo above
+ * lobste.rs' nav. Returns the index one past the segment. */
+static size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid,
+                               int *seg_cont) {
+    size_t f = k;
+    while (f < end && block_leaves_flow(doc, rd_at(doc, f))) ++f;
+    if (f >= end) { *seg_cont = -1; return end; }
+    int sc = child_cont_at_level(doc, rd_at(doc, f), cid);
+    size_t e = f + 1;
+    while (e < end && (block_leaves_flow(doc, rd_at(doc, e)) ||
+                       child_cont_at_level(doc, rd_at(doc, e), cid) == sc))
+        ++e;
+    *seg_cont = sc;
+    return e;
+}
+
+/* Max-content width of an item that holds nested containers, through its wrappers: the
+ * WIDEST of its segments (item_segment_end), each a block of its own stacked in the item.
+ * Measuring only the first one sized Facebook's login column by its heading's 180px while
+ * the form below it is 546px wide. Bounded by the nesting depth like nested_cont_basis. */
+double item_segments_basis(cairo_t *cr, const browser_window *w,
+                                  const ui_theme *th, const rd_doc *doc,
+                                  size_t b0, size_t b1, int cid, int item_box,
+                                  int outer_box, double content_w, int depth, int cyclic) {
+    double best = 0.0, line = 0.0;   /* line: consecutive inline-level atoms share it */
+    for (size_t k = b0; k < b1; ) {
+        int sc = -1;
+        size_t se = item_segment_end(doc, k, b1, cid, &sc);
+        if (se <= k) se = k + 1;
+        double v = (sc >= 0)
+            ? nested_wrap_outer(doc, sc, item_box, outer_box,
+                                nested_cont_basis(cr, w, th, doc, k, se, sc, content_w,
+                                                  depth, cyclic))
+            : measure_item_w_ex(cr, w, th, doc, k, se, FLEX_MEASURE_W, item_box)
+              + item_inner_inset_max(doc, k, se, item_box);
+        /* An anonymous inline-block row is inline-level: consecutive ones sit on ONE line
+         * and add up (MediaWiki's Read / View source / View history tabs). */
+        const pv_cont_def *scd = (sc >= 0) ? rd_cont_at(doc, (size_t)sc) : NULL;
+        if (scd != NULL && scd->anon_row) {
+            line += v;
+            v = line;
+        } else {
+            line = 0.0;
+        }
+        if (v > best) best = v;
+        k = se;
+    }
+    return best;
+}
+
+/* A flex/grid item's vertical margins: its root box's own (author, else the UA
+ * sheet's for its element). An item with no box has no author margin (a margin
+ * alone makes a box); the UA margins of the blocks inside it -- its own block's
+ * included -- are laid out INSIDE it by the item flow, which is the same space
+ * for a box that paints nothing, and the right place for a descendant's. */
+static void item_vmargins(const ui_theme *th, const rd_doc *doc, const pv_box_def *ib,
+                          const rd_block *first, double cb_w, double *mt, double *mb) {
+    (void)doc;
+    if (ib != NULL) {
+        bx_box ua = bx_block_ua_box(0, 0, (bx_ua_tag)ib->ua_tag);
+        double fpx = (ib->font_px > 0) ? (double)ib->font_px : th->body_font;
+        *mt = (ib->box_mt != PV_LEN_UNSET || ib->box_mt_pct != 0)
+              ? bx_lp_px(ib->box_mt, ib->box_mt_pct, cb_w) : ua.margin.top * fpx;
+        *mb = (ib->box_mb != PV_LEN_UNSET || ib->box_mb_pct != 0)
+              ? bx_lp_px(ib->box_mb, ib->box_mb_pct, cb_w) : ua.margin.bottom * fpx;
+    } else {
+        (void)th; (void)first; (void)cb_w;
+        *mt = 0.0;
+        *mb = 0.0;
+    }
+}
+
+/* A flex/grid container's definite inner (content-box) height: a declared
+ * height, or a min-height floor, of its OWN box. A borrowed enclosing box (a
+ * container with no decoration of its own) is some ancestor's, and its height is
+ * not this container's. 0 = indefinite. */
+static double container_inner_h(const rd_doc *doc, const pv_cont_def *cdv, double content_w) {
+    const pv_box_def *cbd = (cdv->box_id >= 0 && cdv->box_own)
+                          ? rd_box_at(doc, (size_t)cdv->box_id) : NULL;
+    if (cbd == NULL) return 0.0;
+    double inner_h = 0.0;
+    int bb = (cbd->box_sizing == CSS_BOXS_BORDER);
+    double cpt = box_pad_px(cbd->pad_t, cbd->pad_t_pct, content_w);
+    double cpb = box_pad_px(cbd->pad_b, cbd->pad_b_pct, content_w);
+    double cbt = box_edge_px(cbd->bord_tw), cbb = box_edge_px(cbd->bord_bw);
+    double edges = cpt + cpb + cbt + cbb;
+    if (cbd->box_h > 0 || cbd->box_h_set)
+        inner_h = bx_border_box_h((double)cbd->box_h, bb, cpt, cpb, cbt, cbb) - edges;
+    if (cbd->box_min_h > 0) {
+        double mn = bx_border_box_h((double)cbd->box_min_h, bb, cpt, cpb, cbt, cbb) - edges;
+        if (mn > inner_h) inner_h = mn;
+    }
+    return (inner_h > 0.0) ? inner_h : 0.0;
+}
+
+/* A float whose founder box is float_box starts a band inside a flex/grid item
+ * only when the founder lives INSIDE the item: not the item itself (`float` does
+ * not apply to a flex item, Flexbox 3), and not an ancestor of the container --
+ * a container laid out inside a float column carries that float's id on every
+ * run, and re-banding it recursed without end. A founder without a box cannot
+ * be placed and stays in flow (fail-safe: the old behaviour). */
+static int float_inside_item(const rd_doc *doc, int float_box, int item_box, int cont_box) {
+    if (float_box < 0 || (size_t)float_box >= rd_box_count(doc)) return 0;
+    if (float_box == item_box) return 0;
+    if (cont_box >= 0 && box_under(doc, cont_box, float_box)) return 0;
+    return 1;
+}
+
+/* The next item of container cid at or after *k in [*k, end): returns 1 with [*k, *e) its
+ * runs, 0 when none is left. Same grouping as layout_container: runs sharing an item
+ * ordinal are one item, an out-of-flow run forms none and rides with the item before it. */
+static int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e) {
+    size_t s0 = *k;
+    while (s0 < end && block_leaves_flow(doc, rd_at(doc, s0))) ++s0;
+    if (s0 >= end) return 0;
+    int it = item_at_level(doc, rd_at(doc, s0), cid);
+    size_t x = s0 + 1;
+    while (x < end) {
+        if (block_leaves_flow(doc, rd_at(doc, x))) { ++x; continue; }
+        if (it < 0 || item_at_level(doc, rd_at(doc, x), cid) != it) break;
+        ++x;
+    }
+    *k = s0; *e = x;
+    return 1;
+}
+
+/* The row/column/colspan page_view stamped on the cell that starts at run k (-1 = not
+ * stamped). A cell that is itself a container carries them on its descriptor. */
+static void table_item_slot(const rd_doc *doc, size_t k, int cid, int *row, int *col, int *span) {
+    const rd_block *bk = rd_at(doc, k);
+    int nbc = child_cont_at_level(doc, bk, cid);
+    const pv_cont_def *ncd = (nbc >= 0) ? rd_cont_at(doc, (size_t)nbc) : NULL;
+    if (ncd != NULL) {
+        *row = ncd->item_row_start; *col = ncd->item_col_start; *span = ncd->item_col_span;
+    } else {
+        *row = bk->grid_row_start; *col = bk->grid_col_start; *span = bk->grid_span;
+    }
+    if (*span < 1) *span = 1;
+}
+
+/* Measures every cell of table cid (runs [b0, b1)) and solves its columns (spec/
+ * table_layout.md). With out != NULL writes the used column widths for a table laid out in
+ * `avail` px with declared width table_w (< 0 = auto) and returns the table's width; with
+ * out == NULL only the intrinsic widths are wanted (min_out/max_out). item_cbox bounds each
+ * cell's box walk. A nested table contributes its own intrinsic widths (bounded depth). */
+double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                          const rd_doc *doc, size_t b0, size_t b1, int cid, int item_cbox,
+                          double avail, double table_w, double *out,
+                          double *min_out, double *max_out, int depth) {
+    if (min_out != NULL) *min_out = 0.0;
+    if (max_out != NULL) *max_out = 0.0;
+    const pv_cont_def *cd = rd_cont_at(doc, (size_t)cid);
+    if (cd == NULL) return 0.0;
+    size_t ncols = (cd->cols > 0) ? (size_t)cd->cols : 1;
+    if (ncols > TL_MAX_COLS) ncols = TL_MAX_COLS;
+    size_t n = 0;
+    for (size_t k = b0, e = b0; cont_next_item(doc, cid, b1, &k, &e); k = e)
+        if (item_at_level(doc, rd_at(doc, k), cid) >= 0) ++n;
+    tl_cell *cells = (n > 0) ? calloc(n, sizeof *cells) : NULL;
+    if (n > 0 && cells == NULL) return 0.0;
+    double gap = (cd->gap > 0) ? (double)cd->gap : 0.0;
+    size_t filled = 0;
+    /* Measuring a cell flows its text, and min-content is a second flow of the same text.
+     * Pass 0 measures max-content only (min = max); the minima are measured in pass 1 ONLY
+     * when they can change the answer: the caller asked for them, the table does not fit
+     * at max-content, a column is a percentage, or a cell is declared narrower than its
+     * content. A table that fits -- most of them -- costs one flow per cell, as before. */
+    int want_min = (min_out != NULL);
+    for (int pass = 0; pass < 2; ++pass) {
+        if (pass == 1 && !want_min) break;
+        size_t i = 0;
+        int seq_col = 0;
+        for (size_t k = b0, e = b0; i < n && cont_next_item(doc, cid, b1, &k, &e); k = e) {
+            /* A run that is not a cell of this table (the range may span the whole document). */
+            if (item_at_level(doc, rd_at(doc, k), cid) < 0) continue;
+            item_sides sd = item_sides_at_level(cr, w, th, doc, k, e, cid, item_cbox, avail);
+            double inner = sd.pl + sd.pr + sd.bl + sd.br;
+            double outer = inner + sd.ml + sd.mr;
+            int child = child_cont_at_level(doc, rd_at(doc, k), cid);
+            const pv_cont_def *ccd = (child >= 0) ? rd_cont_at(doc, (size_t)child) : NULL;
+            int nested_table = (ccd != NULL && ccd->is_table && depth < PV_CONT_DEPTH);
+            if (pass == 1) {
+                double mn = 0.0;
+                if (nested_table)
+                    (void)table_solve(cr, w, th, doc, k, e, child, sd.box, avail, -1.0, NULL,
+                                      &mn, NULL, depth + 1);
+                else
+                    mn = measure_item_w_at(cr, w, th, doc, k, e, 1.0);
+                if (mn + outer < cells[i].max_w) cells[i].min_w = mn + outer;
+                ++i;
+                continue;
+            }
+            int row, col, span;
+            table_item_slot(doc, k, cid, &row, &col, &span);
+            if (col < 0) {                       /* unstamped: cells fill the row in order */
+                if (seq_col + span > (int)ncols) seq_col = 0;
+                col = seq_col;
+                seq_col += span;
+            }
+            double mx = 0.0;
+            if (nested_table)
+                (void)table_solve(cr, w, th, doc, k, e, child, sd.box, avail, -1.0, NULL,
+                                  NULL, &mx, depth + 1);
+            else if (ccd != NULL)
+                mx = nested_cont_basis(cr, w, th, doc, k, e, child, avail, depth + 1, 1);
+            else
+                mx = measure_item_content_w(cr, w, th, doc, k, e);
+            cells[i].col = col;
+            cells[i].span = span;
+            cells[i].max_w = mx + outer;
+            cells[i].min_w = cells[i].max_w;
+            cells[i].decl_w = -1.0;
+            const pv_box_def *bd = (sd.box >= 0) ? rd_box_at(doc, (size_t)sd.box) : NULL;
+            /* A px width only: a percentage of a width still being solved is auto. */
+            double dw = (bd != NULL) ? def_declared_width(bd, 0.0) : 0.0;
+            if (dw > 0.0) {
+                cells[i].decl_w = dw + ((bd->box_sizing == CSS_BOXS_BORDER) ? 0.0 : inner)
+                                + sd.ml + sd.mr;
+                if (cells[i].decl_w < cells[i].max_w) want_min = 1;
+            } else if (bd != NULL && bd->box_w_pct > 0) {
+                cells[i].pct = bd->box_w_pct;       /* a share of the table (width: N%) */
+                if (table_w >= 0.0) want_min = 1;
+            }
+            ++i;
+        }
+        filled = i;
+        if (pass == 0 && out != NULL && !want_min) {
+            double smax = 0.0;
+            tl_intrinsic(cells, filled, ncols, gap, NULL, &smax);
+            if (smax > ((table_w >= 0.0) ? table_w : avail) + 0.01) want_min = 1;
+        }
+    }
+    double total = 0.0;
+    if (out != NULL) total = tl_columns(cells, filled, ncols, gap, avail, table_w, out);
+    if (min_out != NULL || max_out != NULL)
+        tl_intrinsic(cells, filled, ncols, gap, min_out, max_out);
+    /* The edge spacing layout_table insets the grid by is part of the table's width. */
+    if (min_out != NULL) *min_out += 2.0 * gap;
+    if (max_out != NULL) *max_out += 2.0 * gap;
+    free(cells);
+    return total;
+}
+
+/* Lays out a table: solves its columns ONCE over every cell, then hands its rows to the
+ * grid engine in chunks that fit it (BT_MAX_CHILDREN items), each with the same tracks. A
+ * table used to degrade to plain flow past 128 cells -- any real listing -- and to an equal
+ * split whenever a cell spanned columns. */
+static void layout_table(cairo_t *cr, const browser_window *w, rc_layout *L,
+                         rc_state *s, const ui_theme *th, double origin_x, double content_w,
+                         const rd_doc *doc, size_t start, size_t end, int cid,
+                         const pv_cont_def *cd) {
+    rc_table_ctx ctx;
+    memset(&ctx, 0, sizeof ctx);
+    ctx.cid = cid;
+    ctx.ncols = (cd->cols > 0) ? (size_t)cd->cols : 1;
+    if (ctx.ncols > TL_MAX_COLS) ctx.ncols = TL_MAX_COLS;
+    int item_cbox = (cd->box_id >= 0) ? cd->box_id : band_common_box(doc, start, end);
+    /* border-spacing also separates the cells from the table's edges (CSS 2.1 17.6.1):
+     * the grid is inset by it on all four sides. */
+    double edge = (cd->gap > 0) ? (double)cd->gap : 0.0;
+    if (edge > 0.0 && content_w > 2.0 * edge) {
+        flush_line(L, s, th);
+        s->pending_gap += edge;
+        origin_x += edge;
+        content_w -= 2.0 * edge;
+    } else {
+        edge = 0.0;
+    }
+
+    /* The table's own box, when it has one, says whether the author sized the table: then
+     * the box is already that wide and the columns fill it. */
+    double table_w = -1.0;
+    if (cd->node_id != DOM_NODE_NONE) {
+        size_t nb = rd_box_count(doc);
+        for (size_t b = 0; b < nb; ++b) {
+            const pv_box_def *bd = rd_box_at(doc, b);
+            if (bd == NULL || bd->node_id != cd->node_id) continue;
+            if (def_declared_width(bd, content_w) > 0.0) table_w = content_w;
+            break;
+        }
+    }
+    int sized = (table_w >= 0.0);
+    int hit = -1;
+    for (unsigned q = 0; q < RC_TABLE_SOLVED_N; ++q)
+        if (L->tbl_solved[q].ok && L->tbl_solved[q].ctx.cid == cid &&
+            L->tbl_solved[q].sized == sized && fabs(L->tbl_solved[q].w - content_w) < 0.01 &&
+            L->tbl_solved[q].ctx.ncols == ctx.ncols) { hit = (int)q; break; }
+    if (hit >= 0) {
+        memcpy(ctx.track, L->tbl_solved[hit].ctx.track, sizeof ctx.track);
+    } else {
+        double colw[TL_MAX_COLS];
+        for (size_t t = 0; t < TL_MAX_COLS; ++t) colw[t] = 0.0;
+        /* Over every run of the document: the cells of this table wherever its segments are. */
+        (void)table_solve(cr, w, th, doc, 0, rd_count(doc), cid, item_cbox, content_w, table_w,
+                          colw, NULL, NULL, 0);
+        /* Integer tracks. A sized table keeps its exact total (running rounding); an auto
+         * one rounds every column UP, since a track half a pixel short wraps its widest cell. */
+        double acc = 0.0;
+        int placed = 0;
+        for (size_t t = 0; t < ctx.ncols; ++t) {
+            int px;
+            if (sized) {
+                acc += colw[t];
+                px = (acc < (double)FC_TABLE_TRACK_MAX_PX * TL_MAX_COLS)
+                     ? (int)floor(acc + 0.5) - placed : FC_TABLE_TRACK_MAX_PX;
+            } else {
+                px = (colw[t] < (double)FC_TABLE_TRACK_MAX_PX) ? (int)ceil(colw[t] - 0.001)
+                                                              : FC_TABLE_TRACK_MAX_PX;
+            }
+            if (px < 1) px = 1;
+            if (px > FC_TABLE_TRACK_MAX_PX) px = FC_TABLE_TRACK_MAX_PX;   /* int sums stay in range */
+            placed += px;
+            ctx.track[t] = px;
+        }
+        unsigned slot = L->tbl_solved_next++ % RC_TABLE_SOLVED_N;
+        L->tbl_solved[slot].ctx = ctx;
+        L->tbl_solved[slot].w = content_w;
+        L->tbl_solved[slot].sized = sized;
+        L->tbl_solved[slot].ok = 1;
+    }
+
+    const rc_table_ctx *saved = L->tbl;
+    L->tbl = &ctx;
+    size_t chunk_start = start, row_start = start;
+    size_t count = 0, before_row = 0;
+    int prev_row = -2, chunk_row = -1, row_start_row = -1;
+    int seq_row = -1, seq_col = 0;
+    for (size_t k = start, e = start; cont_next_item(doc, cid, end, &k, &e); k = e) {
+        int row, col, span;
+        table_item_slot(doc, k, cid, &row, &col, &span);
+        if (row < 0) {                       /* unstamped: rows fill in document order */
+            if (seq_row < 0 || seq_col + span > (int)ctx.ncols) { ++seq_row; seq_col = 0; }
+            seq_col += span;
+            row = seq_row;
+        }
+        if (getenv("FREEDOM_MEASURE_DEBUG") != NULL)
+            fprintf(stderr, "[table] cid=%d run=%zu..%zu row=%d col=%d span=%d\n",
+                    cid, k, e, row, col, span);
+        if (row != prev_row) {
+            row_start = k; before_row = count; row_start_row = row;
+            if (chunk_row < 0) chunk_row = row;
+            prev_row = row;
+        }
+        if (count >= BT_MAX_CHILDREN - 1u ||
+            row - chunk_row >= (int)BT_MAX_CHILDREN - 1) {
+            /* Close the chunk at the last row boundary; a single row too long for the
+             * engine is cut where it stands. */
+            size_t cut = (row_start > chunk_start) ? row_start : k;
+            ctx.row_base = chunk_row;
+            layout_container(cr, w, L, s, th, origin_x, content_w, doc, chunk_start, cut, cid);
+            count = (cut == row_start) ? count - before_row : 0;
+            chunk_start = cut;
+            chunk_row = (cut == row_start) ? row_start_row : row;
+            row_start = cut; before_row = 0;
+        }
+        ++count;
+    }
+    if (chunk_start < end) {
+        ctx.row_base = (chunk_row >= 0) ? chunk_row : 0;
+        layout_container(cr, w, L, s, th, origin_x, content_w, doc, chunk_start, end, cid);
+    }
+    s->cur_top += edge;
+    L->tbl = saved;
+}
+
+void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
+                             rc_state *s, const ui_theme *th,
+                             double origin_x, double content_w,
+                             const rd_doc *doc, size_t start, size_t end, int cid) {
+    size_t nruns = end - start;
+    if (getenv("FREEDOM_MEASURE_DEBUG") != NULL)
+        fprintf(stderr, "[cont] cid=%d origin_x=%.1f content_w=%.1f start=%zu end=%zu\n",
+                cid, origin_x, content_w, start, end);
+    const rd_block *head = rd_at(doc, start);
+    pv_cont_def cdv;
+    {
+        const pv_cont_def *t = (cid >= 0) ? rd_cont_at(doc, (size_t)cid) : NULL;
+        if (t != NULL) {
+            cdv = *t;
+        } else {
+            memset(&cdv, 0, sizeof cdv);
+            cdv.parent_id = -1; cdv.parent_item = -1;
+            cdv.display = head->cont_display;
+            cdv.gap = head->cont_gap;
+            cdv.justify = head->cont_justify;
+            cdv.cols = head->cont_cols;
+            cdv.rows = head->cont_rows;
+            cdv.direction = head->flex_direction;
+            cdv.wrap = head->cont_wrap;
+            cdv.row_gap = head->cont_row_gap;
+            cdv.align_items = head->cont_align_items;
+            cdv.box_id = head->cont_box_id;
+            for (int gk = 0; gk < PV_GRID_TRACKS; ++gk)
+                cdv.col_w[gk] = head->cont_col_w[gk];
+        }
+    }
+    int is_grid = (cdv.display == BX_DISPLAY_GRID);
+    int tbl_chunk = (L->tbl != NULL && L->tbl->cid == cid);
+    if (is_grid && cdv.is_table && cid >= 0 && !tbl_chunk && nruns > 0) {
+        layout_table(cr, w, L, s, th, origin_x, content_w, doc, start, end, cid, &cdv);
+        return;
+    }
+
+    /* Group consecutive runs into ITEMS by cont_item: inline fragments of one
+     * direct child of the container share an ordinal and flow together in one
+     * cell ("the <a>free</a> web" is ONE item, not three columns). A run without
+     * an ordinal (-1: synthesized runs, old wire) is its own item — collected
+     * table cells carry one ordinal per cell, so cells never merge. */
+    size_t gstart[BT_MAX_CHILDREN + 1];
+    size_t g = 0;
+    int grp_overflow = 0;
+    {
+        int prev_item = -1;
+        int have_prev = 0;
+        for (size_t k = start; k < end; ++k) {
+            const rd_block *bk = rd_at(doc, k);
+            /* An out-of-flow run (absolute/fixed subtree) is invisible to the
+             * row (CSS 2.1 9.7): it forms no item, takes no space and flows no
+             * text -- Stage 2 positions it separately. Skipping (not grouping)
+             * is what keeps a badge inside one item from splitting the row
+             * into one line per item. Its static position is recorded here at
+             * the row top, exactly as the flat flow would before anything
+             * flows (first fragment wins, same guard). Anchorless (box budget
+             * exhausted) stays grouped: fail-open, see block_leaves_flow. */
+            if (block_leaves_flow(doc, bk)) {
+                int oroot = bt_oof_root(doc->boxes, rd_box_count(doc),
+                                        bk->block_id);
+                size_t sbid = (size_t)oroot;
+                if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
+                    oof_static_xy(s, th, content_w, rd_box_at(doc, sbid), &L->oof_sx[sbid], &L->oof_sy[sbid]);
+                    L->oof_static_set[sbid] = 1;
+                }
+                continue;
+            }
+            /* The ordinal is taken AT THIS LEVEL: a run inside a nested container
+             * reports the nested container's own item slot in cid, so every run of
+             * that container collapses into ONE item of this one. */
+            int it = item_at_level(doc, bk, cid);
+            if (!have_prev || it < 0 || it != prev_item) {
+                if (g >= BT_MAX_CHILDREN) { grp_overflow = 1; break; }
+                gstart[g++] = k;
+            }
+            prev_item = it;
+            have_prev = 1;
+        }
+        gstart[g] = end;
+    }
+    /* repeat(auto-fill, minmax(min, max)) (spec/css.md 2026-10-09): cdv.cols
+     * carries -min_px (never 0 here) and cdv.col_w[0] the single pattern track.
+     * The count fits min-wide tracks into this container's own content width;
+     * the pattern repeats over the carried slots (past PV_GRID_TRACKS, auto is
+     * an equal share -- exact for the dominant 1fr pattern). cdv.cols comes
+     * from the confined worker over IPC, so the minimum is range-checked
+     * (long long: negating INT_MIN is well-defined) and the count re-clamped
+     * to BT_MAX_CHILDREN like every other path below. */
+    size_t ncols;
+    if (is_grid && cdv.cols < 0) {
+        long long m = (long long)cdv.cols;
+        double minw = (m < 0 && m > -1000000LL) ? (double)(-m) : 1.0;
+        double agap = (cdv.gap >= 0) ? (double)cdv.gap : 0.0;
+        ncols = fx_autofill_count(content_w, agap, minw);
+        if (ncols > BT_MAX_CHILDREN) ncols = BT_MAX_CHILDREN;
+        {
+            size_t lim = (ncols < (size_t)PV_GRID_TRACKS) ? ncols
+                                                         : (size_t)PV_GRID_TRACKS;
+            for (size_t t = 1; t < lim; ++t) cdv.col_w[t] = cdv.col_w[0];
+        }
+    } else {
+        ncols = is_grid ? (size_t)fx_grid_column_count(cdv.grid_flow, cdv.cols, cdv.rows, g)
+                        : g;
+    }
+    if (ncols < 1) ncols = 1;
+
+    /* A table's grid is SYNTHESISED, so page_view stamps no container box on its cell
+     * runs. Left unbounded, each cell's item-box walk reaches the outermost box and
+     * the cell adopts it -- every row inheriting the <body> box's padding, which made
+     * a data table about twice as tall as Firefox's. The box every cell shares IS the
+     * table's enclosing box, so use it as the bound. Only tables take this path, so
+     * every author flex/grid container keeps its existing item boxes. */
+    int item_cbox = cdv.box_id;
+    /* Any container without a stamped box, not only a synthesised table: with no
+     * bound, the item-box walk climbs to the ROOT and <html> becomes "the item's
+     * box" -- re-opened inside every card with its min-height:100vh (1080px
+     * columns on huggingface/github). The box all the container's runs share is
+     * the context the container sits in. */
+    if (item_cbox < 0 && end > start) {
+        if (cdv.is_table)
+            item_cbox = band_common_box(doc, start, end);
+        else
+            item_cbox = deepest_open_on_path(s, doc, rd_at(doc, start)->block_id);
+    }
+
+    if (nruns == 0 || grp_overflow || ncols > BT_MAX_CHILDREN) {
+        /* Too many items for the grid engine: degrade to plain flow, but honor each
+         * run's block_break so a table that overflows the engine still lays out one
+         * ROW per line (page_view marks the first cell of every <tr>) instead of one
+         * continuous blob. This is the Hacker News case (>128 cells). */
+        for (size_t k = start; k < end; ++k) {
+            const rd_block *bk = rd_at(doc, k);
+            if (bk->block_break) flush_line(L, s, th);
+            s->bg_rgb = (!w->force_theme) ? bk->bg_rgb : -1;
+            s->bg_inline = bk->bg_inline;
+            flow_text_block(cr, w, L, s, th, bk, content_w);
+        }
+        return;
+    }
+
+    /* A flex COLUMN goes through the same per-item flow as a row (each item's own
+     * box, the boxes nested in it, nested containers, heights); only the placement
+     * differs: items stack on the vertical main axis (fx_column_place) and align on
+     * the horizontal cross axis (fx_cross_offset). spec/flex_layout.md, tanda 40. */
+    int is_col = !is_grid && (cdv.direction == CSS_FD_COLUMN ||
+                              cdv.direction == CSS_FD_COLUMN_REVERSE);
+    /* A column whose own box grows later (a `flex-grow` child of a column that flows as
+     * block) only learns its free space when its parent closes: record where its
+     * justify-content puts the content, so that space is spent the way it says
+     * (Facebook's login card sat at the top of a 590px centring column). */
+    if (is_col && cdv.box_id >= 0 && cdv.box_own &&
+        (cdv.justify == FX_JUSTIFY_CENTER || cdv.justify == FX_JUSTIFY_END) &&
+        container_inner_h(doc, &cdv, content_w) <= 0.0) {
+        for (int d = s->box_depth - 1; d >= 0; --d) {
+            if (s->box_stack[d].block_id != cdv.box_id) continue;
+            if (s->box_stack[d].box_idx < L->nbox)
+                L->boxes[s->box_stack[d].box_idx].col_justify =
+                    (cdv.justify == FX_JUSTIFY_CENTER) ? 1 : 2;
+            break;
+        }
+    }
+
+    flush_line(L, s, th);
+    double base_top = s->cur_top + s->pending_gap;
+    s->pending_gap = 0;
+
+    /* Stage 3: per-item flex. pos_of[j] is the layout slot of document item j —
+     * the identity map unless `order` reorders the main axis (stable insertion
+     * sort: equal order keeps document order, matching CSS). An item's flex
+     * values are read from its first run (fragments share them). */
+    /* Every flex container goes through the flex engine. It used to fall back to
+     * "g equal columns" unless an item declared a flex property, which made
+     * justify-content a no-op (equal columns leave no free space to distribute) and
+     * stretched every item to a full share -- a nav bar of three links filled the
+     * page instead of shrink-wrapping. Items now take their content size as base
+     * (flex_item_basis) and the leftover is justify-content's to place, matching
+     * the CSS flex model. */
+    int use_flex = !is_grid;
+    size_t pos_of[BT_MAX_CHILDREN];
+    for (size_t j = 0; j < g; ++j) pos_of[j] = j;
+    /* CSS order reorders flex AND grid main-axis items (stable insertion
+     * sort: equal order keeps document order). */
+    {
+        int has_order = 0;
+        for (size_t j = 0; j < g; ++j) {
+            if (item_order_at(doc, gstart[j], cid) != CSS_LEN_UNSET) { has_order = 1; break; }
+        }
+        if (has_order) {
+            size_t slot[BT_MAX_CHILDREN];
+            for (size_t j = 0; j < g; ++j) slot[j] = j;
+            for (size_t j = 1; j < g; ++j) {
+                size_t it = slot[j];
+                int oi_raw = item_order_at(doc, gstart[it], cid);
+                int oi = (oi_raw != CSS_LEN_UNSET) ? oi_raw : 0;
+                size_t m = j;
+                while (m > 0) {
+                    int oj_raw = item_order_at(doc, gstart[slot[m - 1]], cid);
+                    int oj = (oj_raw != CSS_LEN_UNSET) ? oj_raw : 0;
+                    if (oj <= oi) break;
+                    slot[m] = slot[m - 1];
+                    --m;
+                }
+                slot[m] = it;
+            }
+            for (size_t j = 0; j < g; ++j) pos_of[slot[j]] = j;
+        }
+    }
+    /* flex-direction: row-reverse reverses the visual order of flex items.
+     * After the order sort, the slot array has the visual order (slot[0] =
+     * leftmost item). Reversing pos_of maps each document item to its reversed
+     * layout slot (item 0 → rightmost, last item → leftmost). */
+    if (use_flex && cdv.direction == CSS_FD_ROW_REVERSE) {
+        for (size_t j = 0; j < g; ++j)
+            pos_of[j] = g - 1 - pos_of[j];
+    }
+
+    bt_node kids[BT_MAX_CHILDREN];
+    bt_node root;
+    /* Measured column widths for a synthesised table grid (automatic table layout);
+     * root.grid_track points here, so it must outlive the block that fills it. */
+    int table_track[PV_GRID_TRACKS];
+    memset(table_track, 0, sizeof table_track);
+    memset(&root, 0, sizeof root);
+    memset(kids, 0, sizeof kids[0] * g);
+    root.gap = cont_gap_px(cr, w, th, doc, &cdv, start);
+    root.justify = (fx_justify)cdv.justify;
+    root.children = kids;
+    root.child_count = g;
+    /* row-gap (author `row-gap`, distinct from `gap`/column-gap): applies to both
+     * the flex-wrap cross axis and grid row spacing below. Unset (-1) leaves
+     * has_row_gap at its zero-init 0, so `gap` keeps serving both axes exactly as
+     * before this property existed. */
+    if (cdv.row_gap >= 0) {
+        root.has_row_gap = 1;
+        root.row_gap = (double)cdv.row_gap;
+    }
+    if (use_flex) {
+        /* An item's base size is its content size unless the author sized it
+         * (flex_item_basis). That is what makes justify-content mean anything: the
+         * line's leftover space is content_w minus the sum of the base sizes. */
+        root.display = BX_DISPLAY_FLEX;
+        root.wrap = (cdv.wrap == CSS_FW_WRAP || cdv.wrap == CSS_FW_WRAP_REVERSE) ? 1 : 0;
+        root.wrap_reverse = (cdv.wrap == CSS_FW_WRAP_REVERSE) ? 1 : 0;
+        for (size_t j = 0; j < g; ++j) {
+            const rd_block *bk = rd_at(doc, gstart[j]);
+            bt_node *kid = &kids[pos_of[j]];
+            item_sides sd = item_sides_at_level(cr, w, th, doc, gstart[j], gstart[j + 1],
+                                                cid, item_cbox, content_w);
+            kid->display = BX_DISPLAY_BLOCK;
+            /* An item that is a nested container reads its flex props from that
+             * container's descriptor (item_*): bk is a run INSIDE the nested
+             * container and carries the nested level's item values, not this
+             * wrapper's. Without this a Bootstrap `.col{flex:1 0 0%}` that wraps a
+             * `.row` never grew -- it froze at the nested content's width. */
+            int nb_child = child_cont_at_level(doc, bk, cid);
+            const pv_cont_def *ncd = (nb_child >= 0) ? rd_cont_at(doc, (size_t)nb_child) : NULL;
+            int it_grow  = (ncd != NULL && ncd->item_grow  >= 0) ? ncd->item_grow  : bk->flex_grow;
+            int it_shrink= (ncd != NULL && ncd->item_shrink>= 0) ? ncd->item_shrink: bk->flex_shrink;
+            int it_align = (ncd != NULL && ncd->item_align_self != CSS_AK_UNSET)
+                           ? ncd->item_align_self : bk->flex_align_self;
+            kid->grow = (it_grow >= 0) ? (double)it_grow / 100.0 : 0.0;
+            kid->shrink = (it_shrink >= 0) ? (double)it_shrink / 100.0 : 1.0;
+            /* Main-axis auto margins (Flexbox 8.1): `margin-left:auto` pushes the
+             * item (and everything after it) to the end of the line. */
+            int it_mauto = (ncd != NULL && ncd->item_mauto != 0) ? ncd->item_mauto
+                                                                 : bk->flex_mauto;
+            kid->mauto = ((it_mauto & PV_MAUTO_LEFT) ? BT_MAUTO_LEFT : 0)
+                       | ((it_mauto & PV_MAUTO_RIGHT) ? BT_MAUTO_RIGHT : 0);
+            if (nb_child >= 0) {
+                /* An explicit item flex-basis/width (col-lg-9's 75%, `.col`'s 0) wins;
+                 * otherwise the nested container's OWN max-content width (items+gaps),
+                 * never its text flowed end to end. */
+                int ib = (ncd != NULL) ? ncd->item_basis : CSS_LEN_UNSET;
+                double ib_px = -1.0;
+                /* The item's flex-basis is a width only in a row (see flex_item_basis). */
+                if (is_col) ib_px = -1.0;
+                else if (ib >= 0) ib_px = (double)ib;
+                else if (ib <= -1000000 && ib > -2000000)
+                    ib_px = content_w * (double)(-ib - 1000000) / 1000.0;
+                double b;
+                double decl_w = item_declared_basis(doc, &sd, content_w);
+
+                if (ib_px >= 0.0) {
+                    b = ib_px + sd.ml + sd.mr;
+                } else if (decl_w > 0.0) {
+                    /* A definite width on the wrapper IS its flex base size, and it
+                     * outranks measuring what the nested container holds. */
+                    b = decl_w + sd.ml + sd.mr;
+                } else {
+                    /* The base is the item's MAX-CONTENT width, and a percentage
+                     * inside a max-content measurement is cyclic: it behaves as auto
+                     * (CSS Sizing 3 5.2.1) whatever the container's direction. Resolved
+                     * against the row instead, a `width:100%` wrapper inside an
+                     * auto-width item made that item claim the whole line -- the
+                     * left tab group of MediaWiki's toolbar took all the free space
+                     * and its `justify-content:end` list landed mid-row. */
+                    b = item_segments_basis(cr, w, th, doc, gstart[j], gstart[j + 1],
+                                            cid, sd.box, item_cbox, content_w, 0, 1)
+                      + sd.pl + sd.pr + sd.bl + sd.br + sd.ml + sd.mr;
+                }
+                if (b > content_w) b = content_w;
+                if (b < 1.0) b = 1.0;
+                kid->basis = b;
+            } else {
+                kid->basis = flex_item_basis(cr, w, th, doc, gstart[j], gstart[j + 1],
+                                             &sd, content_w, !is_col);
+            }
+            /* Hypothetical main size (Flexbox 9.2.3): the base clamped by the item's
+             * max-width, on BOTH branches -- a flex-shrink:0 sidebar with max-width:25%
+             * kept its max-content base and pushed the main column off the canvas. */
+            if (!is_col && sd.box >= 0) {
+                const pv_box_def *ibd = rd_box_at(doc, (size_t)sd.box);
+                if (ibd != NULL && (ibd->box_mw > 0 || ibd->box_mw_pct > 0))
+                    kid->basis = bx_flex_max_clamp(
+                        kid->basis, bx_width_cap(ibd->box_mw, ibd->box_mw_pct, content_w),
+                        ibd->box_sizing == CSS_BOXS_BORDER,
+                        sd.pl + sd.pr + sd.bl + sd.br, sd.ml + sd.mr);
+                if (ibd != NULL && ibd->box_min_w > 0)
+                    kid->basis = bx_flex_min_clamp(
+                        kid->basis, (double)ibd->box_min_w,
+                        ibd->box_sizing == CSS_BOXS_BORDER,
+                        sd.pl + sd.pr + sd.bl + sd.br, sd.ml + sd.mr);
+            }
+            kid->min_main = flex_item_min_main(cr, w, th, doc, gstart[j],
+                                               gstart[j + 1], &sd, content_w);
+            int akw = (it_align != CSS_AK_UNSET && it_align != CSS_AK_AUTO)
+                      ? it_align : cdv.align_items;
+            kid->align = css_align_to_bt(akw);
+            /* The initial `normal` behaves as `stretch` (Box Alignment 6.1): an
+             * unset alignment fills the line, in a row as in a column. */
+            if (akw == CSS_AK_UNSET || akw == CSS_AK_AUTO || akw == CSS_AK_STRETCH)
+                kid->align = BT_ALIGN_STRETCH;
+        }
+        /* A single-line row's line is the container's definite inner height
+         * (Flexbox 9.4 step 15): align-items centers/stretches against it. */
+        if (!is_col && !root.wrap)
+            root.inner_h = container_inner_h(doc, &cdv, content_w);
+    } else {
+        root.display = BX_DISPLAY_GRID;   /* flex row == grid with g columns, one row */
+        root.grid_cols = ncols;
+        /* Sized tracks + column spans (2026-07-11): only a real author grid carries
+         * them (the flex-degrade row keeps equal columns and 1-cell items). */
+        if (is_grid) {
+            root.grid_track = cdv.col_w;
+            root.grid_track_min = cdv.col_min;
+            root.grid_ntrack = PV_GRID_TRACKS;
+            root.grid_rows = (cdv.rows > 0) ? (size_t)cdv.rows : 0;
+            /* Row tracks, sized against the container's definite inner height
+             * (CSS Grid 1 11.7), and every item placed in its area by its
+             * block-axis alignment (stretch by default: equal-height cards). */
+            if (cdv.rows > 0) {
+                root.grid_row_track = cdv.row_h;
+                root.grid_nrow_track = PV_GRID_TRACKS;
+                root.inner_h = container_inner_h(doc, &cdv, content_w);
+            }
+            root.grid_align = 1;
+        }
+        for (size_t j = 0; j < g; ++j) {
+            kids[j].display = BX_DISPLAY_BLOCK;
+            if (is_grid) {
+                const rd_block *bk = rd_at(doc, gstart[j]);
+                kids[pos_of[j]].grid_span = bk->grid_span;
+                kids[pos_of[j]].grid_row_span = bk->row_span;
+                /* The cell `grid-area: <name>` resolved to, ONE-BASED on the box
+                 * struct (0 = auto); page_view did the name matching, so nothing
+                 * here needs to know the template. spec/grid_areas.md. */
+                int row_base = tbl_chunk ? L->tbl->row_base : 0;
+                kids[pos_of[j]].grid_row_start =
+                    (bk->grid_row_start >= row_base) ? bk->grid_row_start - row_base + 1 : 0;
+                kids[pos_of[j]].grid_col_start =
+                    (bk->grid_col_start >= 0) ? bk->grid_col_start + 1 : 0;
+                /* An item that is itself a container: bk is a run INSIDE it and
+                 * carries the inner level's placement; the wrapper's own line
+                 * placement rides the nested descriptor (spec/grid_areas.md 6). */
+                int nbc = child_cont_at_level(doc, bk, cid);
+                const pv_cont_def *ncd = (nbc >= 0) ? rd_cont_at(doc, (size_t)nbc) : NULL;
+                /* Even when the wrapper is auto-placed: bk's own placement then
+                 * belongs to the INNER grid (an area row of MDN's reference layout
+                 * pulled the whole page body above the banner and header). */
+                if (ncd != NULL) {
+                    kids[pos_of[j]].grid_span = ncd->item_col_span;
+                    kids[pos_of[j]].grid_row_span = ncd->item_row_span;
+                    kids[pos_of[j]].grid_col_start =
+                        (ncd->item_col_start >= 0) ? ncd->item_col_start + 1 : 0;
+                    kids[pos_of[j]].grid_row_start =
+                        (ncd->item_row_start >= row_base) ? ncd->item_row_start - row_base + 1 : 0;
+                }
+                int it_align = (ncd != NULL && ncd->item_align_self != CSS_AK_UNSET)
+                               ? ncd->item_align_self : bk->flex_align_self;
+                int akw = (it_align != CSS_AK_UNSET && it_align != CSS_AK_AUTO)
+                          ? it_align : cdv.align_items;
+                kids[pos_of[j]].align = (akw == CSS_AK_UNSET || akw == CSS_AK_AUTO ||
+                                         akw == CSS_AK_STRETCH)
+                                        ? BT_ALIGN_STRETCH : css_align_to_bt(akw);
+                /* justify-self, else the container's justify-items (CSS Box
+                 * Alignment 6.1): start/center/end make the item as wide as its
+                 * content (or its declared width) and place it in its area. */
+                int jself = (ncd != NULL && ncd->item_justify_self != CSS_AK_UNSET)
+                            ? ncd->item_justify_self : bk->justify_self;
+                int jkw = (jself != CSS_AK_UNSET && jself != CSS_AK_AUTO)
+                          ? jself : cdv.justify_items;
+                if (jkw == CSS_AK_START || jkw == CSS_AK_CENTER || jkw == CSS_AK_END) {
+                    item_sides jsd = item_sides_at_level(cr, w, th, doc, gstart[j], gstart[j + 1],
+                                                         cid, item_cbox, content_w);
+                    const pv_box_def *jbd = (jsd.box >= 0) ? rd_box_at(doc, (size_t)jsd.box) : NULL;
+                    double fw = (jbd != NULL) ? def_declared_width(jbd, content_w) : 0.0;
+                    if (fw <= 0.0)
+                        fw = measure_item_content_w(cr, w, th, doc, gstart[j], gstart[j + 1])
+                             + jsd.pl + jsd.pr + jsd.bl + jsd.br;
+                    kids[pos_of[j]].fit_w = (fw > 0.0) ? fw + jsd.ml + jsd.mr : 0.0;
+                    kids[pos_of[j]].justify_self = css_align_to_bt(jkw);
+                }
+            }
+        }
+        /* A table's columns were solved once, over all of its cells (layout_table,
+         * spec/table_layout.md): every chunk of rows uses the same tracks. */
+        if (is_grid && cdv.is_table && tbl_chunk) {
+            root.grid_track = L->tbl->track;
+            root.grid_ntrack = L->tbl->ncols;
+        }
+        /* Intrinsic tracks mixed with fr (CSS Grid §11.5): a track sized `min-content`
+         * / `max-content` / `auto` (encoded 0) must take its CONTENT width, and the fr
+         * tracks share the REMAINDER -- not an equal 1fr slice each. The equal split
+         * was the single dominant parity offender: Wikipedia's Vector body is
+         * `grid-template-columns:minmax(0,1fr) min-content` (article + rail), and giving
+         * the rail half the page squeezed the article's whole text into a ~248px column,
+         * wrapping it one word per line and making the page ~5x Firefox's height. Only
+         * fires when an fr track exists to absorb the remainder, so an all-auto author
+         * grid keeps its historical equal split byte-for-byte (spec/css.md, doctrine
+         * "author grid with auto tracks"). Tables took their own path above. */
+        if (is_grid && !cdv.is_table && ncols <= PV_GRID_TRACKS) {
+            int has_fr = 0, has_intrinsic = 0;
+            for (size_t t = 0; t < ncols; ++t) {
+                if (cdv.col_w[t] < 0) has_fr = 1;
+                else if (cdv.col_w[t] == 0) has_intrinsic = 1;
+            }
+            if (has_fr && has_intrinsic) {
+                /* Min-content width per intrinsic column: the longest unbreakable word,
+                 * so the fr track keeps every pixel the rail does not strictly need. */
+                double colw[PV_GRID_TRACKS];
+                for (size_t t = 0; t < PV_GRID_TRACKS; ++t) colw[t] = 0.0;
+                for (size_t j = 0; j < g; ++j) {
+                    size_t c = j % ncols;
+                    if (c >= ncols || cdv.col_w[c] != 0) continue;
+                    item_sides cs = item_sides_at_level(cr, w, th, doc, gstart[j], gstart[j + 1],
+                                                        cid, item_cbox, content_w);
+                    double mw = measure_item_w_at(cr, w, th, doc,
+                                                  gstart[j], gstart[j + 1], 1.0)
+                              + cs.pl + cs.pr + cs.bl + cs.br + cs.ml + cs.mr;
+                    if (mw > colw[c]) colw[c] = mw;
+                }
+                /* Reserve for the fr tracks: an intrinsic rail may never eat the space a
+                 * 1fr column needs, so cap the intrinsic total at the room left after
+                 * every fr track keeps a minimum usable line. */
+                double avail = content_w - (double)cdv.gap * (double)(ncols - 1);
+                if (avail < 1.0) avail = 1.0;
+                int fr_count = 0;
+                double intrinsic_sum = 0.0;
+                for (size_t t = 0; t < ncols; ++t) {
+                    if (cdv.col_w[t] < 0) ++fr_count;
+                    else if (cdv.col_w[t] == 0) intrinsic_sum += colw[t];
+                }
+                double fr_reserve = (double)fr_count * FX_FLOAT_MIN_LINE;
+                double cap = avail - fr_reserve;
+                if (cap < 0.0) cap = 0.0;
+                if (intrinsic_sum > cap && intrinsic_sum > 0.0) {
+                    double k = cap / intrinsic_sum;
+                    for (size_t t = 0; t < ncols; ++t)
+                        if (cdv.col_w[t] == 0) colw[t] *= k;
+                }
+                for (size_t t = 0; t < PV_GRID_TRACKS; ++t) {
+                    if (t < ncols && cdv.col_w[t] == 0) {
+                        double px = colw[t];
+                        if (px < 1.0) px = 1.0;
+                        /* CEIL, never round: a track half a pixel under its widest word
+                         * wraps that word, the very thing content-sizing prevents. */
+                        table_track[t] = (int)ceil(px - 0.001);
+                    } else {
+                        table_track[t] = cdv.col_w[t];   /* fr / fixed pass through */
+                    }
+                }
+                root.grid_track = table_track;
+                root.grid_ntrack = PV_GRID_TRACKS;
+            }
+        }
+    }
+
+    /* First pass: column widths (heights still 0). A column sizes each item on its
+     * CROSS axis instead: a declared width is the item's width, `stretch` (with no
+     * auto margin) fills the line, anything else shrinks to its content. */
+    if (is_col) {
+        for (size_t j = 0; j < g; ++j) {
+            bt_node *kid = &kids[pos_of[j]];
+            item_sides sd = item_sides_at_level(cr, w, th, doc, gstart[j], gstart[j + 1],
+                                                cid, item_cbox, content_w);
+            double decl = item_declared_basis(doc, &sd, content_w);
+            int ml_auto = (kid->mauto & BT_MAUTO_LEFT) != 0;
+            int mr_auto = (kid->mauto & BT_MAUTO_RIGHT) != 0;
+            double iw;
+            if (decl > 0.0)
+                iw = decl + sd.ml + sd.mr;
+            else if (kid->align == BT_ALIGN_STRETCH && !ml_auto && !mr_auto)
+                iw = content_w;
+            else
+                iw = kid->basis;
+            /* The item's max-width caps its cross size whichever way it was reached
+             * (CSS 2.1 10.4): a stretched or shrink-to-fit `p{max-width:600px}` in a
+             * centred column is 600px wide and centred, not the whole line. */
+            if (decl <= 0.0 && sd.box >= 0) {
+                const pv_box_def *ibd = rd_box_at(doc, (size_t)sd.box);
+                if (ibd != NULL && (ibd->box_mw > 0 || ibd->box_mw_pct > 0))
+                    iw = bx_flex_max_clamp(
+                        iw, bx_width_cap(ibd->box_mw, ibd->box_mw_pct, content_w),
+                        ibd->box_sizing == CSS_BOXS_BORDER,
+                        sd.pl + sd.pr + sd.bl + sd.br, sd.ml + sd.mr);
+            }
+            if (iw > content_w) iw = content_w;
+            if (iw < 1.0) iw = 1.0;
+            kid->w = iw;
+            kid->x = fx_cross_offset(content_w, iw,
+                                     (kid->align == BT_ALIGN_STRETCH) ? BT_ALIGN_START
+                                                                      : kid->align,
+                                     ml_auto, mr_auto);
+        }
+    } else if (bt_layout(&root, content_w) != BT_OK) {
+        for (size_t k = start; k < end; ++k) {
+            const rd_block *bk = rd_at(doc, k);
+            if (bk->block_break) flush_line(L, s, th);
+            s->bg_rgb = (!w->force_theme) ? bk->bg_rgb : -1;
+            s->bg_inline = bk->bg_inline;
+            flow_text_block(cr, w, L, s, th, bk, content_w);
+        }
+        return;
+    }
+
+    /* Flow each item into L at its column width; record its row range and height.
+     * A multi-run item flows its fragments inline, breaking a line only where a
+     * run inside the item starts a new block. */
+    size_t row_start[BT_MAX_CHILDREN], row_count[BT_MAX_CHILDREN];
+    int    item_box[BT_MAX_CHILDREN];
+    double item_ox[BT_MAX_CHILDREN], item_oy[BT_MAX_CHILDREN];
+    double item_ml[BT_MAX_CHILDREN], item_mx[BT_MAX_CHILDREN];
+    /* The item's own rc_box slot, RESERVED before its content flows so it paints
+     * UNDER the boxes nested inside it (the painter walks boxes in array order),
+     * plus the range of those nested boxes so the second pass can translate them
+     * into the item's column exactly like it translates the item's rows. Without
+     * this a box inside a card -- a badge pill, an icon chip, an avatar -- laid
+     * out but never painted (the documented v1 gap in spec/page_view.md §4). */
+    size_t item_root_idx[BT_MAX_CHILDREN];
+    /* Each item's vertical margins (Flexbox 4.2: outside its border box, never
+     * collapsing with a neighbour's) -- on the cross axis of a row, the main axis
+     * of a column. */
+    double item_mt[BT_MAX_CHILDREN], item_mb[BT_MAX_CHILDREN];
+    size_t item_box_start[BT_MAX_CHILDREN], item_box_count[BT_MAX_CHILDREN];
+    /* Which items were laid out by a NESTED container (their rows already carry an
+     * x of their own, so the translation pass adds instead of overwriting). */
+    int item_nested[BT_MAX_CHILDREN];
+    /* The nested container of such an item: its justify-content needs the item's final
+     * (cross-stretched) height, which only this level knows. */
+    int item_seg_cont[BT_MAX_CHILDREN];
+    /* The item's content as it flowed and its vertical padding+border: what a nested
+     * column that GROWS inside its wrapper has to justify within. */
+    double item_flow_h[BT_MAX_CHILDREN], item_vedge[BT_MAX_CHILDREN];
+    for (size_t jz = 0; jz < g; ++jz) {
+        item_nested[jz] = 0; item_seg_cont[jz] = -1;
+        item_flow_h[jz] = 0.0; item_vedge[jz] = 0.0;
+    }
+    for (size_t j = 0; j < g; ++j) {
+        rc_state si;
+        memset(&si, 0, sizeof si);
+        bt_node *kid = &kids[pos_of[j]];
+        double cw = (kid->w < 1.0) ? 1.0 : kid->w;
+        if (getenv("FREEDOM_MEASURE_DEBUG") != NULL)
+            fprintf(stderr, "[item] cid=%d j=%zu basis=%.1f w=%.1f grow=%.2f\n",
+                    cid, j, kid->basis, kid->w, kid->grow);
+        /* The item's ROOT box (its own element's card/tile decoration) reserves
+         * its box_h/min-height and insets the content by its padding+border; an
+         * rc_box painted below draws it. Without this an empty grid tile collapsed
+         * to zero height and a flex card lost its background/border/radius/shadow
+         * (spec/page_view.md §4 "Ítems flex/grid"). block_id < 0 (table cells,
+         * author CSS off) => no box => byte-identical to the pre-existing path. */
+        item_sides sd = item_sides_at_level(cr, w, th, doc, gstart[j], gstart[j + 1],
+                                            cid, item_cbox, content_w);
+        int rb = sd.box;
+        item_box[j] = rb;
+        const pv_box_def *rbd = (rb >= 0) ? rd_box_at(doc, (size_t)rb) : NULL;
+        double pl = sd.pl, pr = sd.pr, pt = sd.pt, pb = sd.pb;
+        double bl = sd.bl, br = sd.br, bt = sd.bt, bb = sd.bb;
+        item_ox[j] = sd.ml + pl + bl;
+        item_oy[j] = pt + bt;
+        item_ml[j] = sd.ml;
+        item_mx[j] = sd.ml + sd.mr;
+        double inner_w = cw - sd.ml - sd.mr - pl - pr - bl - br;
+        if (inner_w < 1.0) inner_w = 1.0;
+        /* The item's author background paints its own column rect (zebra rows in
+         * data tables via tr:nth-child(even), header bands...). The root box now
+         * paints its OWN bg via the rc_box, so suppress the row-level bg for runs
+         * that belong to it -- else a rectangular row bg would fill in a rounded
+         * box's corners over the decoration. Non-root (nested) runs keep their bg. */
+        si.bg_w = inner_w;
+        item_root_idx[j] = (size_t)-1;
+        if (rb >= 0) {
+            rc_box *slot = rc_add_box(L);
+            if (slot != NULL) {
+                memset(slot, 0, sizeof *slot);
+                slot->block_id = -1;   /* inert until the second pass fills it in */
+                item_root_idx[j] = L->nbox - 1;
+            }
+        }
+        size_t sb = L->nbox;
+        size_t sr = L->nrow;
+        /* An item's content is a sequence of segments: plain runs that flow as text,
+         * and nested flex/grid containers that recurse. The container a run belongs
+         * to (a direct child of cid, or -1 for plain) splits the item into maximal
+         * same-container segments -- so a col that holds [heading, nested .row,
+         * paragraph] lays the heading and paragraph as text and the .row as a real
+         * side-by-side row. Deciding by the FIRST run alone flowed the whole item flat
+         * whenever any plain content preceded a nested row, which stacked every
+         * Bootstrap sub-row (jkanime's player column). Both a recursed segment and a
+         * flat one emit item-local coordinates and advance si.cur_top, so the
+         * translation pass below just adds this item's origin. */
+        item_nested[j] = 0;
+        for (size_t k = gstart[j]; k < gstart[j + 1]; ) {
+            /* A float INSIDE the item (not the item itself: `float` does not apply
+             * to a flex item, CSS Flexbox 3) lays out as a float band in the item's
+             * own flow -- nested containers in it included -- so the item's text
+             * wraps beside it: the same band the top level builds (spec/float.md). */
+            const rd_block *fk = rd_at(doc, k);
+            if (fk->float_id >= 0 && !block_leaves_flow(doc, fk) &&
+                float_inside_item(doc, fk->float_box, rb, cdv.box_id)) {
+                size_t mj = k + 1;
+                while (mj < gstart[j + 1]) {
+                    const rd_block *bj = rd_at(doc, mj);
+                    if (block_leaves_flow(doc, bj)) { ++mj; continue; }
+                    if (bj->float_id < 0) break;
+                    if (bj->float_clear != 0 && bj->float_id != fk->float_id) break;
+                    ++mj;
+                }
+                flush_line(L, &si, th);
+                rc_float_clear(&si);
+                int shared = band_shared_box(doc, &si, k, mj);
+                int fstop = (rb >= 0) ? rb : nested_stop(s, doc, fk->block_id, item_cbox);
+                /* Only a box INSIDE the item can be the band's shared context here:
+                 * the item's own ancestors belong to the container level, and
+                 * re-opening one (a `height:100%` page wrapper) inside the item
+                 * pushed everything after the band a whole viewport down. */
+                if (shared >= 0 && (shared == fstop || fstop < 0 || !box_under(doc, shared, fstop)))
+                    shared = -1;
+                if (shared >= 0)
+                    reconcile_boxes_below(cr, w, L, &si, th, doc, inner_w, shared, k, fstop);
+                /* The columns reconcile below the shared box, or below the item's
+                 * own top: never re-open the boxes the container level owns. */
+                size_t band_r0 = L->nrow;
+                layout_float_band(cr, w, L, &si, th, inner_w, doc, k, mj,
+                                  (shared >= 0) ? shared : fstop, -1, 0, 0, 0, 0);
+                for (size_t r = band_r0; r < L->nrow; ++r) L->rows[r].x_local = 1;
+                k = mj;
+                continue;
+            }
+            int seg_cont;
+            size_t seg_end = item_segment_end(doc, k, gstart[j + 1], cid, &seg_cont);
+            /* A flat segment ends where a float inside the item begins: the band
+             * above takes it from its first block (its heading included). */
+            if (seg_cont < 0)
+                for (size_t m = k + 1; m < seg_end; ++m) {
+                    const rd_block *fm = rd_at(doc, m);
+                    if (fm->float_id >= 0 && !block_leaves_flow(doc, fm) &&
+                        float_inside_item(doc, fm->float_box, rb, cdv.box_id)) {
+                        seg_end = m;
+                        break;
+                    }
+                }
+            if (seg_cont >= 0) {
+                /* A nested flex/grid container is ONE run-range of this item: recurse
+                 * instead of flowing its runs as plain text. layout_container emits
+                 * rows/boxes into L in item-local coordinates and advances si.cur_top.
+                 * spec/page_view.md "Contenedores flex/grid ANIDADOS". */
+                /* Open the boxes between the item's root and the nested
+                 * container's own box first -- the same reconcile the top level
+                 * does before laying a container out -- so its padding, border
+                 * and background (a card's `.article-details{padding:25px}`) are
+                 * there, and lay the container out inside that box. Without it
+                 * the nested container's box never opened and its items sat on
+                 * the item's edge. */
+                const pv_cont_def *scd = rd_cont_at(doc, (size_t)seg_cont);
+                double sl = 0.0, sw = inner_w;
+                /* A container that opens no box of its own (undecorated, or its box is
+                 * one already open) cannot collapse the previous block's bottom margin
+                 * with anything: that margin is the gap before it (a heading's
+                 * `margin-bottom` above a `display:grid` list). */
+                /* A synthesised table grid stamps no container box: the box every
+                 * cell shares IS the table's enclosing box, exactly as the top level
+                 * derives it. Without it the boxes between the item's root and the
+                 * table never opened for the table -- it started on the item's edge --
+                 * and each cell's item-box walk re-opened them instead, one bordered,
+                 * padded copy of the wrapper per cell (Wikipedia's sister projects). */
+                int seg_box = (scd != NULL) ? scd->box_id : -1;
+                if (seg_box < 0 && scd != NULL && scd->is_table)
+                    seg_box = band_common_box(doc, k, seg_end);
+                int seg_box_open = (seg_box < 0 || seg_box == rb);
+                for (int bk = 0; !seg_box_open && bk < si.box_depth; ++bk)
+                    if (si.box_stack[bk].block_id == seg_box) seg_box_open = 1;
+                if (seg_box >= 0) {
+                    flush_line(L, &si, th);
+                    int stop_at = (rb >= 0) ? rb : nested_stop(s, doc, seg_box, item_cbox);
+                    reconcile_boxes_below(cr, w, L, &si, th, doc, inner_w, seg_box, k, stop_at);
+                    rc_box_context(&si, inner_w, &sl, &sw);
+                }
+                if (seg_box_open && si.prev_bottom > 0.0)
+                    si.pending_gap = bf_collapse(si.prev_bottom, 0.0);
+                layout_container(cr, w, L, &si, th, sl, sw, doc,
+                                 k, seg_end, seg_cont);
+                flush_line(L, &si, th);
+                item_nested[j] = 1;
+                item_seg_cont[j] = seg_cont;
+            } else
+            for (size_t m = k; m < seg_end; ++m) {
+                const rd_block *bk = rd_at(doc, m);
+                if (block_leaves_flow(doc, bk)) continue;  /* positioned separately */
+                if (m > gstart[j] && bk->block_break) flush_line(L, &si, th);
+                /* A flex/grid item is a block formatting context: the blocks inside
+                 * it collapse their vertical margins with each other exactly as in
+                 * the main flow (CSS 2.1 8.3.1), and none escapes the item. A run of
+                 * the item's own boxed block carries the item's margins, which
+                 * item_vmargins already placed outside it. */
+                int own_block = (rbd != NULL && bk->block_node != DOM_NODE_NONE)
+                              ? (bk->block_node == rbd->node_id)
+                              : (rb >= 0 && bk->block_id == rb);
+                /* A run directly in the item's root box whose element IS the box's
+                 * (same user-agent tag) is the box's own content even when it is not
+                 * the nearest block node -- an inline-block `<h2>` flattened into a
+                 * line of inline-blocks: its margin is the item's, already placed. */
+                if (!own_block && rbd != NULL && rb >= 0 && bk->block_id == rb &&
+                    rbd->display == CSS_DISP_INLINE_BLOCK &&
+                    ((bk->ua_tag != BX_UA_NONE && bk->ua_tag == rbd->ua_tag) ||
+                     (bk->kind == RD_HEADING && rbd->ua_tag >= BX_UA_H1 &&
+                      rbd->ua_tag <= BX_UA_H6)))
+                    own_block = 1;
+                /* A run whose nearest block element is the one that owns the CONTAINER's
+                 * box sits at or above the container: that block's margins are the
+                 * container's, placed once outside it, never the item's. Without this
+                 * every atom of an inline-block row inside a `<p>` or a heading grew by
+                 * the paragraph's bottom margin, and the margin was then added again
+                 * below the row. */
+                if (!own_block && cdv.box_id >= 0 && bk->block_node != DOM_NODE_NONE) {
+                    const pv_box_def *cbd = rd_box_at(doc, (size_t)cdv.box_id);
+                    if (cbd != NULL && cbd->node_id == bk->block_node) own_block = 1;
+                }
+                /* Same fact seen from the box side: an item with no root box whose run
+                 * still sits in the container's box has no margin-bearing block of its
+                 * own (a margin is enough to generate a box), so whatever margins the
+                 * run carries were stamped by the container's element or an ancestor. */
+                if (!own_block && rb < 0 && cdv.box_id >= 0 && bk->block_id == cdv.box_id)
+                    own_block = 1;
+                if ((bk->block_break || m == gstart[j]) && !(bk->br_line & PV_BR_CONT)
+                    && !own_block) {
+                    double bmt, bmb;
+                    block_margins(th, bk, inner_w, &bmt, &bmb);
+                    si.pending_gap = bf_collapse(si.prev_bottom, bmt);
+                    si.prev_bottom = bmb;
+                }
+                /* Boxes nested INSIDE the item open here, in item-local coordinates
+                 * (the second pass translates them into the column). rb bounds the
+                 * walk so the item's own root box is not reopened. */
+                /* Called for EVERY block, including those that belong to the item's
+                 * root box: reconciling is what CLOSES a nested box once the flow
+                 * leaves its subtree. Skipping those blocks left a badge's pill open
+                 * for the rest of the card and stretched it the card's full height. */
+                /* Boxes at or ABOVE the container belong to the container, not to this
+                 * item: the container level already opened them. When the item has no
+                 * root box of its own (rb < 0) the walk must still stop at the
+                 * container's box, or it re-opens the container (and its ancestors)
+                 * INSIDE the item -- which is what painted a nested nav's own backdrop a
+                 * second time, at item size, on top of itself. */
+                leave_inline_box(L, &si, doc, bk->block_id);
+                int stop_at = (rb >= 0) ? rb : nested_stop(s, doc, bk->block_id, item_cbox);
+                reconcile_boxes_below(cr, w, L, &si, th, doc, inner_w, bk->block_id, m, stop_at);
+                int owns = (rb >= 0 && bk->block_id == rb);
+                si.bg_rgb = (owns || w->force_theme) ? -1 : bk->bg_rgb;
+                si.bg_inline = bk->bg_inline;
+                /* A replaced element (image/svg/form control/video) inside a flex item
+                 * emits its atomic row here, sized to the element, rather than flowing
+                 * as zero-width text -- the same row the top-level path produces, so the
+                 * translation pass places it in the column and the painter blits it. */
+                /* A box opened inside the item already placed its content rect
+                 * (padding, border, its own width cap): the run flows there, as the
+                 * top-level loop does, or the text of every padded block nested in a
+                 * card hugs the box's edge instead of its padding. */
+                double nest_w = inner_w;
+                si.indent_px = 0.0;
+                if (si.box_depth > 0) {
+                    double nest_l, nest_cw;
+                    rc_box_context(&si, inner_w, &nest_l, &nest_cw);
+                    si.indent_px = nest_l;
+                    si.bg_w = nest_cw;
+                    nest_w = (nest_cw < 1.0) ? 1.0 : nest_cw;
+                }
+                flow_nested_block(cr, w, L, &si, th, doc, m, seg_end, nest_w);
+            }
+            k = seg_end;
+        }
+        /* close_all_boxes finalises any box still open inside the item; it is a
+         * no-op when none is, so the line flush stays explicit -- dropping it lost
+         * the last line of every wrapped paragraph in a card. */
+        close_all_boxes(L, &si, th);
+        flush_line(L, &si, th);
+        /* The last block's bottom margin stays inside the item (its own
+         * formatting context). */
+        if (si.prev_bottom > 0.0) si.cur_top += si.prev_bottom;
+        item_box_start[j] = sb;
+        item_box_count[j] = L->nbox - sb;
+        row_start[j] = sr;
+        row_count[j] = L->nrow - sr;
+        /* Item cell height = content + vertical padding/border, floored by the
+         * box's own height/min-height and capped by max-height (mirrors
+         * close_top_box so the flat and container paths agree). */
+        double ih = si.cur_top + pt + pb + bt + bb;
+        item_flow_h[j] = si.cur_top;
+        item_vedge[j] = pt + pb + bt + bb;
+        if (rbd != NULL) {
+            /* A declared height is a CONTENT height unless the box is border-box
+             * (CSS 2.1 10.6.3), so the vertical padding and border sit OUTSIDE it --
+             * the same conversion close_top_box does through bx_border_box_h. Taking
+             * the declared value as the border box (which this path used to do,
+             * despite the comment above claiming the two agreed) made every sized,
+             * padded grid or flex item exactly its own vertical padding too short.
+             * `height` + `padding` on a card is how every tile grid on the web is
+             * written, so the shortfall repeated once per item, per row. */
+            int bbox = (rbd->box_sizing == CSS_BOXS_BORDER);
+            if (rbd->box_h > 0 || rbd->box_h_set)
+                ih = bx_border_box_h((double)rbd->box_h, bbox, pt, pb, bt, bb);
+            if (rbd->box_min_h > 0) {
+                double mn = bx_border_box_h((double)rbd->box_min_h, bbox, pt, pb, bt, bb);
+                if (ih < mn) ih = mn;
+            }
+            if (rbd->box_max_h > 0) {
+                double mx = bx_border_box_h((double)rbd->box_max_h, bbox, pt, pb, bt, bb);
+                if (ih > mx) ih = mx;
+            }
+        }
+        kid->content_h = ih;
+        /* stretch only fills an item whose height is auto (Box Alignment 6.1). */
+        if ((is_grid || (use_flex && !is_col)) && kid->align == BT_ALIGN_STRETCH && rbd != NULL &&
+            (rbd->box_h > 0 || rbd->box_h_set))
+            kid->align = BT_ALIGN_START;
+        item_vmargins(th, doc, rbd, rd_at(doc, gstart[j]), content_w,
+                      &item_mt[j], &item_mb[j]);
+        /* A row's line is as tall as its items' MARGIN boxes. */
+        if (!is_col) kid->content_h += item_mt[j] + item_mb[j];
+    }
+
+    /* Second pass: final row packing + y now that the heights are known. */
+    if (is_col) {
+        /* Vertical margins sit OUTSIDE each item and never collapse between flex
+         * items (Flexbox 4.2); the item's own box declares them, or the UA sheet
+         * for its element, else its first block's. */
+        double hs[BT_MAX_CHILDREN], gs[BT_MAX_CHILDREN], ys[BT_MAX_CHILDREN];
+        double ho[BT_MAX_CHILDREN], mts[BT_MAX_CHILDREN], mbs[BT_MAX_CHILDREN];
+        for (size_t j = 0; j < g; ++j) {
+            size_t p = pos_of[j];
+            double mt = item_mt[j], mb = item_mb[j];
+            mts[p] = mt;
+            mbs[p] = mb;
+            hs[p] = kids[p].content_h + mt + mb;
+            gs[p] = kids[p].grow;
+        }
+        /* The container's definite inner height, when it has one: a declared (or,
+         * for an out-of-flow box between two insets, forced) height, or a
+         * min-height floor -- that is what justify-content and grow distribute. */
+        double inner_h = container_inner_h(doc, &cdv, content_w);
+        int ma[BT_MAX_CHILDREN];
+        for (size_t j = 0; j < g; ++j) {
+            const rd_block *bk0 = rd_at(doc, gstart[j]);
+            int nbc = child_cont_at_level(doc, bk0, cid);
+            const pv_cont_def *ncd0 = (nbc >= 0) ? rd_cont_at(doc, (size_t)nbc) : NULL;
+            int m = (ncd0 != NULL && ncd0->item_mauto != 0) ? ncd0->item_mauto : bk0->flex_mauto;
+            ma[pos_of[j]] = ((m & PV_MAUTO_TOP) ? FX_MAUTO_TOP : 0)
+                          | ((m & PV_MAUTO_BOTTOM) ? FX_MAUTO_BOTTOM : 0);
+        }
+        double extent = 0.0;
+        if (fx_column_place_m(hs, gs, ma, g, (double)(cdv.gap > 0 ? cdv.gap : 0), inner_h,
+                              cdv.justify, cdv.direction == CSS_FD_COLUMN_REVERSE,
+                              ys, ho, &extent) != FX_OK)
+            return;
+        for (size_t p = 0; p < g; ++p) {
+            kids[p].y = ys[p] + mts[p];
+            kids[p].h = ho[p] - mts[p] - mbs[p];
+            if (kids[p].h < kids[p].content_h) kids[p].h = kids[p].content_h;
+        }
+        root.h = extent;
+    } else {
+        if (bt_layout(&root, content_w) != BT_OK) return;
+        /* The line placed each item's MARGIN box; its border box (what the rows,
+         * the nested boxes and the root box are relative to) sits inside it. */
+        for (size_t j = 0; j < g; ++j) {
+            bt_node *kid = &kids[pos_of[j]];
+            kid->y += item_mt[j];
+            kid->h -= item_mt[j] + item_mb[j];
+            if (kid->h < 0.0) kid->h = 0.0;
+        }
+        /* The items of an anonymous inline-block row sit on their LINE's baseline
+         * (CSS 2.1 10.8.1), not stretched or top-packed like flex items: the box of
+         * an inline-block rides on the baseline of its last line of text, so a
+         * 35px heading and a 28px button with differently-padded labels line their
+         * TEXT up, and the line is as tall as the tallest above-baseline part plus
+         * the tallest below-baseline part (or any top/bottom-aligned item). */
+        if (cdv.anon_row) {
+            /* An item's baseline, measured from its border-box top. */
+            double base_of[BT_MAX_CHILDREN];
+            int    va_of[BT_MAX_CHILDREN];
+            for (size_t j = 0; j < g; ++j) {
+                /* Stretch is not an inline-block's business: it keeps its own height. */
+                bt_node *kn = &kids[pos_of[j]];
+                double nat = kn->content_h - item_mt[j] - item_mb[j];
+                kn->h = (nat > 0.0) ? nat : 0.0;   /* an empty atom is 0 tall, not line-stretched */
+                const bt_node *kd = &kids[pos_of[j]];
+                double bl = kd->h;                       /* no text: the bottom edge */
+                if (row_count[j] > 0) {
+                    const rc_row *r0 = &L->rows[row_start[j]];
+                    bl = item_oy[j] + r0->top + ((r0->ascent > 0.0) ? r0->ascent : r0->height);
+                }
+                base_of[j] = bl;
+                int va = rd_at(doc, gstart[j])->valign;
+                va_of[j] = (va == CSS_VA_TOP || va == CSS_VA_BOTTOM) ? va : 0;
+            }
+            /* Lines: items that bt_layout put at the same y. */
+            double shift = 0.0;               /* growth of the lines above */
+            size_t done[BT_MAX_CHILDREN];
+            size_t ndone = 0;
+            for (size_t guard = 0; guard < g && ndone < g; ++guard) {
+                double ly = 1e30;
+                for (size_t j = 0; j < g; ++j) {
+                    int seen = 0;
+                    for (size_t d = 0; d < ndone; ++d) if (done[d] == j) seen = 1;
+                    if (!seen && kids[pos_of[j]].y < ly) ly = kids[pos_of[j]].y;
+                }
+                if (ly > 1e29) break;
+                double above = 0.0, below = 0.0, tall = 0.0, old_h = 0.0;
+                size_t members[BT_MAX_CHILDREN];
+                size_t nm = 0;
+                for (size_t j = 0; j < g; ++j) {
+                    int seen = 0;
+                    for (size_t d = 0; d < ndone; ++d) if (done[d] == j) seen = 1;
+                    if (seen || kids[pos_of[j]].y > ly + 0.5) continue;
+                    members[nm++] = j;
+                    const bt_node *kd = &kids[pos_of[j]];
+                    if (kd->h > old_h) old_h = kd->h;
+                    if (va_of[j] != 0) { if (kd->h > tall) tall = kd->h; continue; }
+                    if (base_of[j] > above) above = base_of[j];
+                    if (kd->h - base_of[j] > below) below = kd->h - base_of[j];
+                }
+                double line_h = above + below;
+                if (tall > line_h) line_h = tall;
+                for (size_t m = 0; m < nm; ++m) {
+                    size_t j = members[m];
+                    bt_node *kd = &kids[pos_of[j]];
+                    double dy = 0.0;
+                    if (va_of[j] == CSS_VA_BOTTOM) dy = line_h - kd->h;
+                    else if (va_of[j] == 0) dy = above - base_of[j];
+                    kd->y = ly + shift + dy;
+                    done[ndone++] = j;
+                }
+                shift += line_h - old_h;
+            }
+            double bottom = 0.0;
+            for (size_t j = 0; j < g; ++j) {
+                const bt_node *kd = &kids[pos_of[j]];
+                if (kd->y + kd->h + item_mb[j] > bottom) bottom = kd->y + kd->h + item_mb[j];
+            }
+            if (bottom > root.h) root.h = bottom;
+        }
+    }
+
+    /* Translate each item's rows into its column rectangle (offset by the item's
+     * padding+border so the content sits inside the box) and add an rc_box for the
+     * item's root box so its decoration paints behind the content, through the same
+     * box loop the flat path uses. */
+    for (size_t j = 0; j < g; ++j) {
+        const bt_node *kid = &kids[pos_of[j]];
+        /* A nested flex COLUMN laid out at its content height and then stretched by its
+         * row (align-items:stretch) has free main space: justify-content places its
+         * content in it (Flexbox 8.2). Only start/center/end are positionable by one
+         * shift; the space-* modes need per-item distribution and stay at start. */
+        double jshift = 0.0;
+        int grown_box = -1;
+        double grown_h = 0.0;
+        if (item_nested[j] && item_seg_cont[j] >= 0) {
+            const pv_cont_def *ncd = rd_cont_at(doc, (size_t)item_seg_cont[j]);
+            double extra = kid->h - kid->content_h;
+            /* The nested column is not the item but a `flex-grow` child of the item's
+             * wrapper column: it fills the wrapper's content box, however tall a
+             * min-height made it, and justifies within THAT (Facebook's login card, a
+             * `justify-content:center` column under a `min-height:590px` hero). */
+            const pv_box_def *nbd = (ncd != NULL && ncd->box_id >= 0 && ncd->box_id != item_box[j])
+                                  ? rd_box_at(doc, (size_t)ncd->box_id) : NULL;
+            if (nbd != NULL && nbd->col_grow > 0 && nbd->parent_id == item_box[j]) {
+                double avail = kid->h - item_vedge[j];
+                if (avail - item_flow_h[j] > extra) {
+                    extra = avail - item_flow_h[j];
+                    grown_box = ncd->box_id;
+                    grown_h = avail;
+                }
+            }
+            if (ncd != NULL && extra > 0.0 &&
+                (ncd->direction == CSS_FD_COLUMN || ncd->direction == CSS_FD_COLUMN_REVERSE) &&
+                container_inner_h(doc, ncd, content_w) <= 0.0) {
+                if (ncd->justify == FX_JUSTIFY_CENTER) jshift = extra / 2.0;
+                else if (ncd->justify == FX_JUSTIFY_END) jshift = extra;
+            }
+        }
+        for (size_t r = row_start[j]; r < row_start[j] + row_count[j]; ++r) {
+            L->rows[r].top += jshift;
+            L->rows[r].top += base_top + kid->y + item_oy[j];
+            /* Every row is item-local: a recursed item's rows carry the nested
+             * container's placement and a flat item's rows carry the inset of the
+             * boxes opened inside it (a padded <pre> after a paragraph), so this
+             * level ADDS its column origin. Taking it outright dropped that inset
+             * and the text of every nested padded box hugged its edge. */
+            (void)item_nested;
+            L->rows[r].x_off += origin_x + kid->x + item_ox[j];
+        }
+        /* Translate the boxes that opened inside this item into its column. */
+        for (size_t bi = item_box_start[j]; bi < item_box_start[j] + item_box_count[j]
+                                            && bi < L->nbox; ++bi) {
+            L->boxes[bi].x += origin_x + kid->x + item_ox[j];
+            L->boxes[bi].top += base_top + kid->y + item_oy[j];
+            if (grown_box >= 0 && L->boxes[bi].block_id == grown_box) {
+                if (L->boxes[bi].h < grown_h) L->boxes[bi].h = grown_h;
+            } else if (bi != item_root_idx[j]) L->boxes[bi].top += jshift;
+        }
+        if (item_box[j] >= 0 && item_root_idx[j] < L->nbox) {
+            const pv_box_def *def = rd_box_at(doc, (size_t)item_box[j]);
+            rc_box *bx = &L->boxes[item_root_idx[j]];
+            if (def != NULL) {
+                /* The item's border box sits inside its margin box (kid->w spans
+                 * margin+border box, since the margin is part of the main-axis
+                 * space the item takes). */
+                double bw = kid->w - item_mx[j];
+                bx->x = origin_x + kid->x + item_ml[j];
+                bx->top = base_top + kid->y;
+                bx->w = (bw < 0.0) ? 0.0 : bw;
+                bx->h = (kid->h < 0.0) ? 0.0 : kid->h;
+                bx->block_id = item_box[j];
+                bx->ibox_row = 0;   /* placed by its container now, not by a line */
+                rc_box_copy_decoration(bx, def);
+                bx->hidden = (def->visibility == CSS_VIS_HIDDEN ||
+                              def->visibility == CSS_VIS_COLLAPSE);
+            }
+        }
+    }
+    s->cur_top = base_top + root.h;
+}

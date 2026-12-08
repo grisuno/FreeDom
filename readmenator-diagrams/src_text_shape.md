@@ -1,6 +1,6 @@
 # src: text_shape
 
-src: text_shape groups 52 files (c, h) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
+src: text_shape groups 52 files (c, h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
 
 ```mermaid
 graph LR
@@ -22,7 +22,7 @@ fuzz groups 7 files (c) around worker, fres, LLVMFuzzerTestOneInput, LLVMFuzzerT
 
 ## include (4.2)
 
-include groups 14 files (h) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real...
+include groups 14 files (h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real...
 
 ## src (4.3)
 

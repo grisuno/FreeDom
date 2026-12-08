@@ -16,11 +16,11 @@ flowchart LR
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_fb_cmdline_c__fbc_names_expr(["fbc_names_expr"])
     n_include_fb_panes_h__fbp_js_quote["fb_panes.fbp_js_quote"]
-    n_src_css_c__function["css.function"]
+    n_src_css_expand_fx_c__function["css_expand_fx.function"]
     n_src_fb_cmdline_c__fbc_complete_pick(["fbc_complete_pick"])
     n_src_fb_cmdline_c__fbc_complete_split -.-> n_src_wamr_glue_c__memcpy
     n_src_fb_cmdline_c__fbc_names_expr -.-> n_include_fb_panes_h__fbp_js_quote
-    n_src_fb_cmdline_c__fbc_names_expr -.-> n_src_css_c__function
+    n_src_fb_cmdline_c__fbc_names_expr -.-> n_src_css_expand_fx_c__function
     n_src_fb_cmdline_c__fbc_complete_pick -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -202,7 +202,7 @@ Returns its length, 0 on a bad path or small cap.
 
 > **Inherited:** Documentation from [`fbc_names_expr`](#fbc_names_expr) (include/fb_cmdline.h:46).
 
-*Calls:* [`fbp_js_quote`](include.fb_panes.h.md#fbp_js_quote), [`function`](src.css.c.md#function)
+*Calls:* [`fbp_js_quote`](include.fb_panes.h.md#fbp_js_quote), [`function`](src.css_expand_fx.c.md#function)
 
 ---
 

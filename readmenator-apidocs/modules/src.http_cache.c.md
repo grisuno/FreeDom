@@ -204,6 +204,8 @@ hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN
 
 *Calls:* [`ds_free`](include.disk_store.h.md#ds_free), [`pqs_buf_free`](include.pq_seal.h.md#pqs_buf_free), [`pqs_free`](include.pq_seal.h.md#pqs_free), [`ds_read`](src.disk_store.c.md#ds_read), [`ds_write`](src.disk_store.c.md#ds_write), [`pqs_export`](src.pq_seal.c.md#pqs_export), [`pqs_generate`](src.pq_seal.c.md#pqs_generate), [`pqs_import`](src.pq_seal.c.md#pqs_import), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
+
 ---
 
 <a id="hc_close"></a>

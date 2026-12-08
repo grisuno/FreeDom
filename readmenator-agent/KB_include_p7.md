@@ -82,7 +82,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `TAB_MAX_FRAME_NAMES` (macro, line 366) `#define TAB_MAX_FRAME_NAMES`
   - `TAB_ANCHOR_REPLACE` (macro, line 503) `#define TAB_ANCHOR_REPLACE`
 - Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/page_view.h`, `include/scroll_req.h`
-- Imported by: `gui/browser_ui.c`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/freedom.c`, `src/tab.c`, `tests/test_frame_host.c`, `tests/test_js_wasm.c`, `tests/test_page_load.c`, `tests/test_tab.c`
+- Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_frame_host.c`, `tests/test_js_wasm.c`, `tests/test_page_load.c`, `tests/test_tab.c`
 
 ## include/table_layout.h
 - Doc: table_layout (tl_) -- used column widths of a table (automatic table layout).
@@ -97,7 +97,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `TL_MAX_COLS` (macro, line 20) `#define TL_MAX_COLS`
   - `TL_WIDTH_MAX` (macro, line 23) `#define TL_WIDTH_MAX`
   - `TL_PER_MILLE` (macro, line 26) `#define TL_PER_MILLE`
-- Imported by: `fuzz/fuzz_table_layout.c`, `gui/browser_ui.c`, `src/table_layout.c`, `tests/test_table_layout.c`
+- Imported by: `fuzz/fuzz_table_layout.c`, `gui/bui_window.h`, `src/table_layout.c`, `tests/test_table_layout.c`
 
 ## include/text_case.h
 - Doc: Case mapping for text-transform and synthesized small caps (spec/text_case.md).
@@ -112,7 +112,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `tc_smallcaps_runs` (function, line 41) `size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap);`
   - `FREEDOM_TEXT_CASE_H` (macro, line 2) `#define FREEDOM_TEXT_CASE_H`
   - `TC_SMALLCAPS_SCALE` (macro, line 15) `#define TC_SMALLCAPS_SCALE`
-- Imported by: `fuzz/fuzz_text_case.c`, `gui/browser_ui.c`, `src/text_case.c`, `tests/test_text_case.c`
+- Imported by: `fuzz/fuzz_text_case.c`, `gui/bui_window.h`, `src/text_case.c`, `tests/test_text_case.c`
 
 ## include/text_shape.h
 - Doc: tsh_font: Font selector: a css_font_family bucket (CSS_FF_*) plus weight/slant flags.
@@ -144,7 +144,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `TSH_FAMILY_MAX` (macro, line 48) `#define TSH_FAMILY_MAX`
   - `TSH_MAX_GLYPHS` (macro, line 77) `#define TSH_MAX_GLYPHS`
   - `TSH_MAX_TEXT` (macro, line 78) `#define TSH_MAX_TEXT`
-- Imported by: `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_webfont_register.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/text_shape.c`, `src/webfont_load.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
+- Imported by: `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/freedom.c`, `src/text_shape.c`, `src/webfont_load.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
 
 ## include/textfield.h
 - Doc: tf_init: typedef struct tf_field { char   buf[TF_CAP]; /* content, always NUL-terminated at...
@@ -166,7 +166,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `tf_cursor` (function, line 68) `size_t tf_cursor(const tf_field *f);`
   - `FREEDOM_TEXTFIELD_H` (macro, line 2) `#define FREEDOM_TEXTFIELD_H`
   - `TF_CAP` (macro, line 23) `#define TF_CAP`
-- Imported by: `gui/browser_ui.c`, `src/textfield.c`, `tests/test_textfield.c`
+- Imported by: `gui/bui_window.h`, `src/textfield.c`, `tests/test_textfield.c`
 
 ## include/tls_impersonate.h
 - Doc: ti_req: Request: parent -> helper.
@@ -196,7 +196,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `TI_MAX_RESP_BODY` (macro, line 66) `#define TI_MAX_RESP_BODY`
   - `TI_MAX_CHAIN` (macro, line 67) `#define TI_MAX_CHAIN`
   - `TI_MAX_GROUP` (macro, line 68) `#define TI_MAX_GROUP`
-- Imported by: `fuzz/fuzz_tls_impersonate.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/tls_impersonate.c`, `tests/test_tls_impersonate.c`
+- Imported by: `fuzz/fuzz_tls_impersonate.c`, `gui/bui_window.h`, `src/freedom.c`, `src/tls_impersonate.c`, `tests/test_tls_impersonate.c`
 
 ## include/ui.h
 - Doc: ui_line: A laid-out line is a contiguous slice [offset, offset+len) of the source * text (no...
@@ -224,7 +224,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `ui_persisted_prefs` (function, line 161) `int ui_persisted_prefs(prefs_state *out);`
   - `FREEDOM_UI_H` (macro, line 2) `#define FREEDOM_UI_H`
 - Depends on: `include/prefs.h`
-- Imported by: `gui/browser_ui.c`, `gui/freedom_view.c`, `gui/ui_render.c`, `src/freedom.c`, `src/ui_layout.c`, `tests/test_ui.c`
+- Imported by: `gui/bui_window.h`, `gui/freedom_view.c`, `gui/ui_render.c`, `src/freedom.c`, `src/ui_layout.c`, `tests/test_ui.c`
 
 ## include/url.h
 - Doc: url_parts: Components of a validated absolute https URL, sliced for a JS location object.
@@ -246,7 +246,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `FREEDOM_URL_H` (macro, line 2) `#define FREEDOM_URL_H`
   - `URL_MAX_LEN` (macro, line 30) `#define URL_MAX_LEN`
   - `URL_SEARCH_ENDPOINT` (macro, line 76) `#define URL_SEARCH_ENDPOINT`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/browser_ui.c`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab.c`, `src/url.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_url.c`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_url.c`
 
 ## include/util.h
 - Doc: — shared pure helpers (no I/O except where noted).
@@ -259,7 +259,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `utf8_seq_len` (function, line 57) `static inline size_t utf8_seq_len(unsigned char c)`
   - `fnv1a` (function, line 67) `static inline uint64_t fnv1a(const char *s, size_t n)`
   - `UTIL_H` (macro, line 5) `#define UTIL_H`
-- Imported by: `src/browser.c`, `src/disk_store.c`, `src/dom.c`, `src/hostblock.c`, `src/html_parse.c`, `src/media_decoder.c`, `src/page_view.c`, `src/render_doc.c`, `src/renderer.c`, `src/tab.c`
+- Imported by: `src/browser.c`, `src/disk_store.c`, `src/dom.c`, `src/hostblock.c`, `src/html_parse.c`, `src/media_decoder.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/renderer.c`, `src/tab_internal.h`
 
 ## include/video_controls.h
 - Doc: vcl_layout: Lays out the bar inside the video rect (x,y,w,h).
@@ -290,7 +290,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `VCL_MAX_SEGMENT_S` (macro, line 24) `#define VCL_MAX_SEGMENT_S`
   - `VCL_SEEK_STEP_S` (macro, line 25) `#define VCL_SEEK_STEP_S`
 - Depends on: `include/hls.h`
-- Imported by: `fuzz/fuzz_video_controls.c`, `gui/browser_ui.c`, `gui/browser_ui_internal.h`, `src/video_controls.c`, `tests/test_video_controls.c`
+- Imported by: `fuzz/fuzz_video_controls.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/video_controls.c`, `tests/test_video_controls.c`
 
 ## include/video_pick.h
 - Doc: Which video a click plays (spec/video_pick.md).
@@ -302,7 +302,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `vpk_for_frame` (function, line 23) `const char *vpk_for_frame(const pv_view *frame_view, const char *top_video);`
   - `FREEDOM_VIDEO_PICK_H` (macro, line 2) `#define FREEDOM_VIDEO_PICK_H`
 - Depends on: `include/page_view.h`
-- Imported by: `gui/browser_ui.c`, `src/video_pick.c`, `tests/test_video_pick.c`
+- Imported by: `gui/bui_window.h`, `src/video_pick.c`, `tests/test_video_pick.c`
 
 ## include/wamr_glue.h
 - Doc: wg_engine_new: WAMR's engine over a BUDGETED allocator: at most budget bytes live (anti-DoS: a...
@@ -319,7 +319,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `wg_prime_stack` (function, line 42) `void wg_prime_stack(void);`
   - `wg_quiet` (function, line 45) `void wg_quiet(void);`
   - `FREEDOM_WAMR_GLUE_H` (macro, line 2) `#define FREEDOM_WAMR_GLUE_H`
-- Imported by: `fuzz/fuzz_wasm.c`, `src/js_wasm.c`, `src/tab.c`, `src/wamr_glue.c`
+- Imported by: `fuzz/fuzz_wasm.c`, `src/js_wasm.c`, `src/tab_internal.h`, `src/wamr_glue.c`
 
 ## include/web_storage.h
 - Doc: wst_new: web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing...
@@ -339,7 +339,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `WST_MAX_KEYS` (macro, line 18) `#define WST_MAX_KEYS`
   - `WST_QUOTA` (macro, line 19) `#define WST_QUOTA`
   - `WST_ORIGIN_MAX` (macro, line 20) `#define WST_ORIGIN_MAX`
-- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_web_storage.c`, `gui/browser_ui.c`, `src/js_dom.c`, `src/js_trusted.c`, `src/tab.c`, `src/web_storage.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_web_storage.c`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_web_storage.c`, `gui/bui_window.h`, `src/js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `src/web_storage.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_web_storage.c`
 
 ## include/webcaps.h
 - Doc: wc_caps: Full capability table for one page.
@@ -355,7 +355,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `WC_TICKS_UNTRUSTED` (macro, line 88) `#define WC_TICKS_UNTRUSTED`
   - `WC_TICKS_UNLIMITED` (macro, line 89) `#define WC_TICKS_UNLIMITED`
 - Depends on: `include/js_policy.h`, `include/render_policy.h`
-- Imported by: `gui/browser_ui.c`, `src/freedom.c`, `src/webcaps.c`, `tests/test_webcaps.c`
+- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/webcaps.c`, `tests/test_webcaps.c`
 
 ## include/webfont.h
 - Doc: wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
@@ -379,7 +379,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `WF_MAX_FACE_BYTES` (macro, line 24) `#define WF_MAX_FACE_BYTES`
   - `WF_MAX_TOTAL_BYTES` (macro, line 25) `#define WF_MAX_TOTAL_BYTES`
   - `WF_DATA_URL_MAX` (macro, line 29) `#define WF_DATA_URL_MAX`
-- Imported by: `fuzz/fuzz_webfont.c`, `fuzz/fuzz_webfont_register.c`, `gui/browser_ui.c`, `src/css.c`, `src/freedom.c`, `src/text_shape.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_css.c`, `tests/test_page_view.c`, `tests/test_text_shape.c`, `tests/test_webfont.c`, `tests/test_webfont_load.c`
+- Imported by: `fuzz/fuzz_webfont.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/css_internal.h`, `src/freedom.c`, `src/text_shape.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_css.c`, `tests/test_page_view.c`, `tests/test_text_shape.c`, `tests/test_webfont.c`, `tests/test_webfont_load.c`
 
 ## include/webfont_load.h
 - Doc: wf_sheet: One collected stylesheet: text plus the URL it was fetched from (the * resolution base...
@@ -394,7 +394,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `WF_LOAD_TRIES_PER_KEY` (macro, line 52) `#define WF_LOAD_TRIES_PER_KEY`
   - `WF_LOAD_MAX_KEYS` (macro, line 53) `#define WF_LOAD_MAX_KEYS`
   - `WF_LOAD_MAX_FETCHES` (macro, line 54) `#define WF_LOAD_MAX_FETCHES`
-- Imported by: `gui/browser_ui.c`, `src/freedom.c`, `src/page_load.c`, `src/webfont_load.c`, `tests/test_webfont_load.c`
+- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/webfont_load.c`, `tests/test_webfont_load.c`
 
 ## include/wl_display.h
 - Doc: wd_pick: Choose the lowest-numbered "wayland-N" (N = digits only) from names[0..n).
@@ -419,7 +419,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `wlg_start` (function, line 25) `wl_guard *wlg_start(struct wl_display *display);`
   - `wlg_stop` (function, line 28) `void wlg_stop(wl_guard *g);`
   - `FREEDOM_WL_GUARD_H` (macro, line 2) `#define FREEDOM_WL_GUARD_H`
-- Imported by: `gui/browser_ui.c`, `src/wl_guard.c`, `tests/test_wl_guard.c`
+- Imported by: `gui/bui_window.h`, `src/wl_guard.c`, `tests/test_wl_guard.c`
 
 ## include/ws_hub.h
 - Doc: wh_new: #define WH_MAX 8   /* == JD_WS_MAX: sockets per page /* Event kinds delivered to the...
@@ -442,7 +442,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `WH_MAX` (macro, line 21) `#define WH_MAX`
   - `WH_CLOSE_ABNORMAL` (macro, line 27) `#define WH_CLOSE_ABNORMAL`
 - Depends on: `include/secure_fetch.h`
-- Imported by: `gui/browser_ui.c`, `src/ws_hub.c`, `tests/test_ws_hub.c`
+- Imported by: `gui/bui_window.h`, `src/ws_hub.c`, `tests/test_ws_hub.c`
 
 ## include/zoom.h
 - Doc: zm_clamp: stops (50..300) so Ctrl + / Ctrl - land on predictable values, like a mainstream browser.
@@ -459,5 +459,5 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `ZM_MIN_PCT` (macro, line 21) `#define ZM_MIN_PCT`
   - `ZM_MAX_PCT` (macro, line 22) `#define ZM_MAX_PCT`
   - `ZM_DEFAULT_PCT` (macro, line 23) `#define ZM_DEFAULT_PCT`
-- Imported by: `gui/browser_ui.c`, `src/prefs.c`, `src/zoom.c`, `tests/test_prefs.c`, `tests/test_zoom.c`
+- Imported by: `gui/bui_window.h`, `src/prefs.c`, `src/zoom.c`, `tests/test_prefs.c`, `tests/test_zoom.c`
 

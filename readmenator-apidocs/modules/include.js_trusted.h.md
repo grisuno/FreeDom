@@ -32,8 +32,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_include_js_trusted_h__JT_WS_MAX_BYTES(["JT_WS_MAX_BYTES"])
-    n_src_page_view_c__URL["page_view.URL"]
-    n_include_js_trusted_h__JT_WS_MAX_BYTES -.-> n_src_page_view_c__URL
+    n_src_pv_live_c__URL["pv_live.URL"]
+    n_include_js_trusted_h__JT_WS_MAX_BYTES -.-> n_src_pv_live_c__URL
 ```
 
 ## Structs
@@ -331,6 +331,6 @@ sockets per page
 
 ops per response
 
-*Calls:* [`URL`](src.page_view.c.md#url)
+*Calls:* [`URL`](src.pv_live.c.md#url)
 
 ---

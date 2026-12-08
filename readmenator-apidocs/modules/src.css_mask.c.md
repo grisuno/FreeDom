@@ -14,10 +14,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_css_mask_c__cm_is_mask_prop(["cm_is_mask_prop"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_mask_c__cm_expand(["cm_expand"])
-    n_src_css_mask_c__cm_is_mask_prop -.-> n_gui_browser_ui_c__strcmp
-    n_src_css_mask_c__cm_expand -.-> n_gui_browser_ui_c__strcmp
+    n_src_css_mask_c__cm_is_mask_prop -.-> n_gui_bui_tabs_c__strcmp
+    n_src_css_mask_c__cm_expand -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Functions
@@ -44,7 +44,7 @@ True for every property name this module owns (after the vendor prefix is remove
 
 > **Inherited:** Documentation from [`cm_is_mask_prop`](#cm_is_mask_prop) (include/css_mask.h:28).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 
@@ -116,7 +116,7 @@ int cm_expand(const char *prop, const char *val, css_decl *dst, int cap, int web
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 

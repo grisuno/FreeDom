@@ -72,7 +72,7 @@ Returns the count written; 0 (and *nsub = 0) on NULL arguments, cap 0 or an inva
 
 **Returns:** `size_t`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`navigation`](src.tab.c.md#navigation)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput)
 
 ---
 

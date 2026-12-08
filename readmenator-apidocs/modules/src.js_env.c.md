@@ -123,7 +123,7 @@ je_status je_install_identity_trusted(js_context *ctx, int screen_w, int screen_
 
 *Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
-*Called by:* [`je_install_identity`](#je_install_identity)
+*Called by:* [`je_install_identity`](#je_install_identity), [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 
@@ -147,6 +147,8 @@ je_status je_install_canvas(js_context *ctx, uint64_t readback_key)
 **Returns:** `je_status`
 
 *Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+*Called by:* [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 

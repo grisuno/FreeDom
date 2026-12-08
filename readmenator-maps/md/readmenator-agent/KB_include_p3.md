@@ -52,7 +52,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `CSEL_FOLD_MARK` (macro, line 241) `#define CSEL_FOLD_MARK`
   - `CSEL_IDENT_SCRATCH` (macro, line 242) `#define CSEL_IDENT_SCRATCH`
 - Depends on: `include/css.h`
-- Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
+- Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
 
 ## include/css_text.h
 - Layer: utility
@@ -76,7 +76,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `ct_expand_shadow` (function, line 25) `int ct_expand_shadow(const char *val, css_decl *dst, int cap);`
   - `FREEDOM_CSS_TEXT_H` (macro, line 2) `#define FREEDOM_CSS_TEXT_H`
 - Depends on: `include/css_decl.h`
-- Imported by: `src/css.c`, `src/css_text.c`, `tests/test_css_text.c`
+- Imported by: `src/css_internal.h`, `src/css_text.c`, `tests/test_css_text.c`
 
 ## include/css_values.h
 - Doc: Single owner of CSS value interpretation for colors and backgrounds.
@@ -92,7 +92,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `black` (function, line 27) `* transparent black (127 << 24) -- text that paints nothing, not an absent * value. CC_COLOR_CURRENT and -1...`
   - `cv_interp_bg` (function, line 30) `int cv_interp_bg(const char *v);`
   - `FREEDOM_CSS_VALUES_H` (macro, line 2) `#define FREEDOM_CSS_VALUES_H`
-- Imported by: `gui/browser_ui.c`, `src/canvas2d.c`, `src/css.c`, `src/css_box.c`, `src/css_gradient.c`, `src/css_text.c`, `src/css_values.c`, `tests/test_css_values.c`
+- Imported by: `gui/bui_window.h`, `src/canvas2d.c`, `src/css_box.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_text.c`, `src/css_values.c`, `tests/test_css_values.c`
 
 ## include/css_vars.h
 - Doc: cvr_table: Zero-initialise ({0}) before first use.
@@ -118,7 +118,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `CVR_MAX_DEPTH` (macro, line 22) `#define CVR_MAX_DEPTH`
   - `CVR_MAX_LOOKUPS` (macro, line 26) `#define CVR_MAX_LOOKUPS`
   - `CVR_CHAIN_MAX` (macro, line 45) `#define CVR_CHAIN_MAX`
-- Imported by: `src/css.c`, `src/css_vars.c`, `src/page_view.c`, `tests/test_css.c`, `tests/test_css_vars.c`
+- Imported by: `src/css_internal.h`, `src/css_vars.c`, `src/page_view_internal.h`, `tests/test_css.c`, `tests/test_css_vars.c`
 
 ## include/data_url.h
 - Doc: du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/...
@@ -132,7 +132,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `closed` (function, line 65) `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
   - `FREEDOM_DATA_URL_H` (macro, line 2) `#define FREEDOM_DATA_URL_H`
   - `DU_MAX_ENCODED_LEN` (macro, line 43) `#define DU_MAX_ENCODED_LEN`
-- Imported by: `fuzz/fuzz_data_url.c`, `gui/browser_ui.c`, `src/data_url.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/tab.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
+- Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_window.h`, `src/data_url.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
 
 ## include/disk_store.h
 - Doc: ds_free: Reads and decrypts path.
@@ -153,7 +153,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `dt_scan` (function, line 20) `int dt_scan(const char *html, size_t len, char *out, size_t cap);`
   - `FREEDOM_DOC_TITLE_H` (macro, line 5) `#define FREEDOM_DOC_TITLE_H`
   - `DT_SCAN_MAX` (macro, line 14) `#define DT_SCAN_MAX`
-- Imported by: `fuzz/fuzz_doc_title.c`, `gui/browser_ui.c`, `src/doc_title.c`, `tests/test_doc_title.c`
+- Imported by: `fuzz/fuzz_doc_title.c`, `gui/bui_window.h`, `src/doc_title.c`, `tests/test_doc_title.c`
 
 ## include/dom.h
 - Doc: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: *...
@@ -196,7 +196,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `DOM_KIND_COMMENT` (macro, line 225) `#define DOM_KIND_COMMENT`
   - `DOM_MAX_HANDLES` (macro, line 228) `#define DOM_MAX_HANDLES`
 - Depends on: `include/html_parse.h`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view.c`, `src/tab.c`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_page_view.c`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_page_view.c`
 
 ## include/dom_debug.h
 - Doc: dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec...
@@ -224,7 +224,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `DL_NAME_MAX` (macro, line 29) `#define DL_NAME_MAX`
   - `DL_FALLBACK_NAME` (macro, line 30) `#define DL_FALLBACK_NAME`
   - `DL_MAX_BYTES` (macro, line 31) `#define DL_MAX_BYTES`
-- Imported by: `fuzz/fuzz_download.c`, `gui/browser_ui.c`, `src/download.c`, `tests/test_download.c`
+- Imported by: `fuzz/fuzz_download.c`, `gui/bui_window.h`, `src/download.c`, `tests/test_download.c`
 
 ## include/exact_key.h
 - Doc: exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared
@@ -240,7 +240,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `ek_free` (function, line 40) `void ek_free(ek_key *k);`
   - `FREEDOM_EXACT_KEY_H` (macro, line 2) `#define FREEDOM_EXACT_KEY_H`
   - `EK_MAX_BYTES` (macro, line 15) `#define EK_MAX_BYTES`
-- Imported by: `fuzz/fuzz_exact_key.c`, `gui/browser_ui.c`, `src/exact_key.c`, `tests/test_exact_key.c`
+- Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `tests/test_exact_key.c`
 
 ## include/fb_cmdline.h
 - Doc: fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define...
@@ -265,7 +265,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FBC_ENTRY_MAX` (macro, line 16) `#define FBC_ENTRY_MAX`
   - `FBC_BASE_MAX` (macro, line 17) `#define FBC_BASE_MAX`
   - `FBC_LIST_NAMES` (macro, line 18) `#define FBC_LIST_NAMES`
-- Imported by: `fuzz/fuzz_fb_cmdline.c`, `gui/browser_ui.c`, `src/fb_cmdline.c`, `tests/test_fb_cmdline.c`, `tests/test_js_dom.c`
+- Imported by: `fuzz/fuzz_fb_cmdline.c`, `gui/bui_window.h`, `src/fb_cmdline.c`, `tests/test_fb_cmdline.c`, `tests/test_js_dom.c`
 
 ## include/fb_panes.h
 - Doc: fbp_tab_label: FBP_CSS, FBP_SCRIPT, FBP_NET, FBP_PROFILE,   /* where the JS time went (sampling...
@@ -284,7 +284,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FREEDOM_FB_PANES_H` (macro, line 2) `#define FREEDOM_FB_PANES_H`
   - `FBP_SELECTOR_MAX` (macro, line 30) `#define FBP_SELECTOR_MAX`
   - `FBP_EXPR_MAX` (macro, line 31) `#define FBP_EXPR_MAX`
-- Imported by: `gui/browser_ui.c`, `src/fb_cmdline.c`, `src/fb_panes.c`, `src/freedom.c`, `tests/test_fb_panes.c`, `tests/test_js_dom.c`
+- Imported by: `gui/bui_window.h`, `src/fb_cmdline.c`, `src/fb_panes.c`, `src/freedom.c`, `tests/test_fb_panes.c`, `tests/test_js_dom.c`
 
 ## include/find_text.h
 - Doc: ft_piece: One laid-out text piece. gap_before = 1: white space separates it from the previous *...
@@ -309,7 +309,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FREEDOM_FIND_TEXT_H` (macro, line 8) `#define FREEDOM_FIND_TEXT_H`
   - `FT_QUERY_MAX` (macro, line 17) `#define FT_QUERY_MAX`
   - `FT_MATCH_MAX` (macro, line 18) `#define FT_MATCH_MAX`
-- Imported by: `fuzz/fuzz_find_text.c`, `gui/browser_ui.c`, `src/find_text.c`, `tests/test_find_text.c`
+- Imported by: `fuzz/fuzz_find_text.c`, `gui/bui_window.h`, `src/find_text.c`, `tests/test_find_text.c`
 
 ## include/flex_layout.h
 - Doc: fx_item: Upper bound on items per flex line / grid columns.
@@ -363,7 +363,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FX_MAX_COLUMNS` (macro, line 302) `#define FX_MAX_COLUMNS`
   - `FX_MAUTO_TOP` (macro, line 369) `#define FX_MAUTO_TOP`
   - `FX_MAUTO_BOTTOM` (macro, line 370) `#define FX_MAUTO_BOTTOM`
-- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `src/css.c`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view.c`, `src/tab.c`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
+- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `src/css_internal.h`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
 ## include/form.h
 - Doc: fm_field: One named control. value == NULL is treated as the empty value; name == NULL is *...
@@ -383,7 +383,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FM_BODY_MAX` (macro, line 30) `#define FM_BODY_MAX`
   - `FM_MAX_FIELDS` (macro, line 31) `#define FM_MAX_FIELDS`
 - Depends on: `include/url.h`
-- Imported by: `gui/browser_ui.c`, `src/form.c`, `tests/test_form.c`
+- Imported by: `gui/bui_window.h`, `src/form.c`, `tests/test_form.c`
 
 ## include/frame_broker.h
 - Doc: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for...
@@ -412,7 +412,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FBK_URL_MAX` (macro, line 20) `#define FBK_URL_MAX`
   - `FBK_NAME_MAX` (macro, line 21) `#define FBK_NAME_MAX`
   - `FBK_MAX_SERIAL` (macro, line 22) `#define FBK_MAX_SERIAL`
-- Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/browser_ui.c`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_popup_link.c`
+- Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_popup_link.c`
 
 ## include/frame_clock.h
 - Doc: active: frame_clock (fc_) — pure animation frame scheduler.
@@ -426,7 +426,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `fc_needs_tick` (function, line 22) `int fc_needs_tick(const fc_clock *c);`
   - `fc_interval_ms` (function, line 23) `int fc_interval_ms(const fc_clock *c);`
   - `FREEDOM_FRAME_CLOCK_H` (macro, line 2) `#define FREEDOM_FRAME_CLOCK_H`
-- Imported by: `gui/browser_ui.c`, `src/frame_clock.c`, `tests/test_frame_clock.c`
+- Imported by: `gui/bui_window.h`, `src/frame_clock.c`, `tests/test_frame_clock.c`
 
 ## include/frame_host.h
 - Doc: fb_buffer: Every frame's console.* output and uncaught exceptions, in arrival order, append-only...
@@ -461,7 +461,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FH_MAX_DEPTH` (macro, line 20) `#define FH_MAX_DEPTH`
   - `FH_POLL_MS` (macro, line 21) `#define FH_POLL_MS`
 - Depends on: `include/js_geom.h`, `include/page_view.h`, `include/tab.h`
-- Imported by: `gui/browser_ui.c`, `src/frame_host.c`, `src/freedom.c`, `tests/test_frame_host.c`
+- Imported by: `gui/bui_window.h`, `src/frame_host.c`, `src/freedom.c`, `tests/test_frame_host.c`
 
 ## include/freebug.h
 - Doc: fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated)....
@@ -486,7 +486,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FB_MAX_ENTRY_BYTES` (macro, line 57) `#define FB_MAX_ENTRY_BYTES`
   - `FB_MAX_TOTAL_BYTES` (macro, line 58) `#define FB_MAX_TOTAL_BYTES`
   - `FB_MAX_FILE_BYTES` (macro, line 62) `#define FB_MAX_FILE_BYTES`
-- Imported by: `fuzz/fuzz_freebug.c`, `gui/browser_ui.c`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab.c`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
+- Imported by: `fuzz/fuzz_freebug.c`, `gui/bui_window.h`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab_internal.h`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

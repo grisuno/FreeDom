@@ -88,4 +88,6 @@ jd_status jm_install(js_context *ctx, jm_frames_fn frames, void *frames_ctx)
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
 ---

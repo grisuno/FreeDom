@@ -155,7 +155,7 @@ Doubles are rounded and clamped to [-SRQ_MAX_COORD, SRQ_MAX_COORD] (NaN => 0); a
 | `r` | `srq_req *` |  |  |
 | `SRQ_WIRE_N` | `int32_t out[ ]` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_scroll_req.c.md#llvmfuzzertestoneinput), [`navigation`](src.tab.c.md#navigation)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_scroll_req.c.md#llvmfuzzertestoneinput)
 
 ---
 

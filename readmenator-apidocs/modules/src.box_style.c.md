@@ -41,7 +41,7 @@ flowchart LR
     n_src_box_style_c__bx_place_ex(["bx_place_ex"])
     n_src_box_style_c__bx_place(["bx_place"])
     n_src_box_style_c__bx_ua_of_tag(["bx_ua_of_tag"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_css_h__CSS_LEN_IS_INTRINSIC["css.CSS_LEN_IS_INTRINSIC"]
     n_src_box_style_c__T_COL --> n_src_box_style_c__EDG
     n_src_box_style_c__bx_default_for_ua --> n_src_box_style_c__bx_default_for_tag
@@ -53,7 +53,7 @@ flowchart LR
     n_src_box_style_c__bx_border_span --> n_src_box_style_c__bx_content_cap
     n_src_box_style_c__bx_background_layer --> n_src_box_style_c__bx_lp_px
     n_src_box_style_c__bx_place_ex --> n_src_box_style_c__bx_place
-    n_src_box_style_c__bx_ua_of_tag -.-> n_gui_browser_ui_c__strcmp
+    n_src_box_style_c__bx_ua_of_tag -.-> n_gui_bui_tabs_c__strcmp
     n_src_box_style_c__bx_width_cap -.-> n_include_css_h__CSS_LEN_IS_INTRINSIC
 ```
 
@@ -130,6 +130,8 @@ bx_table_role bx_table_role_of(const char *tag, css_display display)
 
 **Returns:** `bx_table_role`
 
+*Called by:* [`node_table_role`](src.page_view.c.md#node_table_role)
+
 ---
 
 <a id="bx_ua_of_tag"></a>
@@ -150,7 +152,7 @@ bx_ua_tag bx_ua_of_tag(const char *tag)
 
 **Returns:** `bx_ua_tag`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 
@@ -200,6 +202,8 @@ bx_box bx_block_ua_box(int heading_level, int in_list, bx_ua_tag ua)
 
 *Calls:* [`bx_default_for_ua`](#bx_default_for_ua)
 
+*Called by:* [`block_margins`](gui.bui_text.c.md#block_margins)
+
 ---
 
 <a id="bx_parse_display"></a>
@@ -245,7 +249,7 @@ bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,
 
 **Returns:** `bx_hplace`
 
-*Called by:* [`bx_place_ex`](#bx_place_ex)
+*Called by:* [`layout_doc`](gui.bui_oof.c.md#layout_doc), [`layout_float_band`](gui.bui_oof.c.md#layout_float_band), [`bx_place_ex`](#bx_place_ex)
 
 ---
 
@@ -481,6 +485,8 @@ int bx_content_clipped(int overflow_x, int overflow_y)
 | `overflow_y` | `int` |  |  |
 
 **Returns:** `int`
+
+*Called by:* [`children`](gui.bui_boxes.c.md#children), [`ov_box_clips`](gui.bui_paint.c.md#ov_box_clips)
 
 ---
 
@@ -756,6 +762,8 @@ bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int cent
 **Returns:** `bx_hplace`
 
 *Calls:* [`bx_place`](#bx_place)
+
+*Called by:* [`children`](gui.bui_boxes.c.md#children)
 
 ---
 

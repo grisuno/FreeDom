@@ -93,6 +93,8 @@ tf_status tf_set(tf_field *f, const char *s)
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
+*Called by:* [`rebuild_inputs`](gui.bui_load.c.md#rebuild_inputs)
+
 ---
 
 <a id="tf_insert"></a>
@@ -113,6 +115,8 @@ tf_status tf_insert(tf_field *f, char c)
 | `c` | `char` |  |  |
 
 **Returns:** `tf_status`
+
+*Called by:* [`freebug_handle_key`](gui.bui_freebug.c.md#freebug_handle_key)
 
 ---
 

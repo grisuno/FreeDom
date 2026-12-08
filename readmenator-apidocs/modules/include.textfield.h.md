@@ -89,7 +89,7 @@ NULL-safe.
 |---|---|---|---|
 | `f` | `tf_field *` |  |  |
 
-*Called by:* [`tf_clear`](src.textfield.c.md#tf_clear), [`whole`](src.textfield.c.md#whole)
+*Called by:* [`freebug_show`](gui.bui_freebug.c.md#freebug_show), [`rebuild_inputs`](gui.bui_load.c.md#rebuild_inputs), [`tf_clear`](src.textfield.c.md#tf_clear), [`whole`](src.textfield.c.md#whole)
 
 ---
 

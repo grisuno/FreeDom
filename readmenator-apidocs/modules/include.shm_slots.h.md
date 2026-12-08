@@ -89,6 +89,8 @@ The painted slot was attached and committed.
 | `s` | `ss_state *` |  |  |
 | `i` | `int` |  |  |
 
+*Called by:* [`redraw`](gui.bui_events.c.md#redraw)
+
 ---
 
 <a id="ss_released"></a>

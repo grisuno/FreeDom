@@ -106,7 +106,7 @@ struct tab;
 struct fh_host;
 ```
 
-ui_render_png_images, plus the live <iframe>s of a trusted page: [`frames`](src.tab.c.md#frames) (may be NULL) is the frame host whose documents are painted into the frame boxes, exactly as the window does.
+ui_render_png_images, plus the live <iframe>s of a trusted page: `frames` (may be NULL) is the frame host whose documents are painted into the frame boxes, exactly as the window does.
 
 ---
 

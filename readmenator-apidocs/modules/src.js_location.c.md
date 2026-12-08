@@ -93,7 +93,7 @@ jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *pa
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 
@@ -119,6 +119,8 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 **Returns:** `int`
 
 *Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -162,6 +164,8 @@ int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])
 **Returns:** `int`
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+*Called by:* [`write_scroll`](src.tab_child_js.c.md#write_scroll)
 
 ---
 
@@ -214,7 +218,7 @@ int jd_frag_push(js_context *ctx, const char *url, int replace)
 
 *Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
-*Called by:* [`navigation`](src.tab.c.md#navigation)
+*Called by:* [`navigation`](src.tab_child_ev.c.md#navigation)
 
 ---
 

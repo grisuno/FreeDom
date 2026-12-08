@@ -26,13 +26,13 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_freedom_c__EXIT_USAGE(["EXIT_USAGE"])
-    n_gui_browser_ui_c__proxy["browser_ui.proxy"]
+    n_gui_bui_load_c__proxy["bui_load.proxy"]
     n_include_app_menu_h__panel["app_menu.panel"]
     n_include_js_dom_h__host["js_dom.host"]
     n_include_page_view_h__policy["page_view.policy"]
     n_include_page_view_h__pv_box_def_tree["page_view.pv_box_def.tree"]
     n_src_freedom_c__gets(["gets"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_hostblock_h__hb_is_allowlisted["hostblock.hb_is_allowlisted"]
     n_include_request_policy_h__rp_host_of["request_policy.rp_host_of"]
     n_include_secure_fetch_h__sf_response_free["secure_fetch.sf_response_free"]
@@ -52,12 +52,12 @@ flowchart LR
     n_include_text_shape_h__tsh_webfont_clear["text_shape.tsh_webfont_clear"]
     n_src_webfont_load_c__wf_load_document["webfont_load.wf_load_document"]
     n_src_freedom_c__HL_JS_NAV_MAX(["HL_JS_NAV_MAX"])
-    n_src_freedom_c__EXIT_USAGE -.-> n_gui_browser_ui_c__proxy
+    n_src_freedom_c__EXIT_USAGE -.-> n_gui_bui_load_c__proxy
     n_src_freedom_c__EXIT_USAGE -.-> n_include_app_menu_h__panel
     n_src_freedom_c__EXIT_USAGE -.-> n_include_js_dom_h__host
     n_src_freedom_c__EXIT_USAGE -.-> n_include_page_view_h__policy
     n_src_freedom_c__EXIT_USAGE -.-> n_include_page_view_h__pv_box_def_tree
-    n_src_freedom_c__gets -.-> n_gui_browser_ui_c__strcmp
+    n_src_freedom_c__gets -.-> n_gui_bui_tabs_c__strcmp
     n_src_freedom_c__gets -.-> n_include_hostblock_h__hb_is_allowlisted
     n_src_freedom_c__gets -.-> n_include_request_policy_h__rp_host_of
     n_src_freedom_c__gets -.-> n_include_secure_fetch_h__sf_response_free
@@ -130,7 +130,7 @@ typedef struct
 
 **Returns:** `* gate a click`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`hb_is_allowlisted`](include.hostblock.h.md#hb_is_allowlisted), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`sf_response_free`](include.secure_fetch.h.md#sf_response_free), [`tab_inflight_request_headers`](include.tab.h.md#tab_inflight_request_headers), [`tab_report_final_url`](include.tab.h.md#tab_report_final_url), [`tab_report_response_headers`](include.tab.h.md#tab_report_response_headers), [`ti_should_impersonate`](include.tls_impersonate.h.md#ti_should_impersonate), [`strncmp`](src.css_color.c.md#strncmp), [`hb_check_subresource`](src.hostblock.c.md#hb_check_subresource), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`nr_route_for`](src.net_realm.c.md#nr_route_for) and 4 more
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`hb_is_allowlisted`](include.hostblock.h.md#hb_is_allowlisted), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`sf_response_free`](include.secure_fetch.h.md#sf_response_free), [`tab_inflight_request_headers`](include.tab.h.md#tab_inflight_request_headers), [`tab_report_final_url`](include.tab.h.md#tab_report_final_url), [`tab_report_response_headers`](include.tab.h.md#tab_report_response_headers), [`ti_should_impersonate`](include.tls_impersonate.h.md#ti_should_impersonate), [`strncmp`](src.css_color.c.md#strncmp), [`hb_check_subresource`](src.hostblock.c.md#hb_check_subresource), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`nr_route_for`](src.net_realm.c.md#nr_route_for) and 4 more
 
 ---
 
@@ -195,6 +195,8 @@ typedef struct
 
 **Returns:** `* styling for the render`
 
+*Called by:* [`interp_overflow_wrap`](src.css.c.md#interp_overflow_wrap)
+
 ---
 
 <a id="blocked"></a>
@@ -257,7 +259,7 @@ typedef struct
 
 **Returns:** `* gated by the`
 
-*Calls:* [`pt_elapsed_us`](include.perf_trace.h.md#pt_elapsed_us), [`pt_record`](include.perf_trace.h.md#pt_record), [`free`](include.webfont_load.h.md#free), [`strncmp`](src.css_color.c.md#strncmp)
+*Calls:* [`read_file`](gui.bui_shared.h.md#read_file), [`pt_elapsed_us`](include.perf_trace.h.md#pt_elapsed_us), [`pt_record`](include.perf_trace.h.md#pt_record), [`free`](include.webfont_load.h.md#free), [`strncmp`](src.css_color.c.md#strncmp)
 
 ---
 
@@ -280,7 +282,7 @@ int main(int argc, char **argv)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`ui_set_operator_insecure`](gui.browser_ui.c.md#ui_set_operator_insecure), [`fbp_expr`](include.fb_panes.h.md#fbp_expr), [`fbp_is_pane`](include.fb_panes.h.md#fbp_is_pane), [`fbp_tab_from_name`](include.fb_panes.h.md#fbp_tab_from_name), [`media_decoder_run`](include.media_decoder.h.md#media_decoder_run), [`tab_worker_dispatch`](include.tab.h.md#tab_worker_dispatch), [`start`](include.video_controls.h.md#start), [`wd_resolve_env`](include.wl_display.h.md#wd_resolve_env), [`strncmp`](src.css_color.c.md#strncmp), [`jsp_mode_from_str`](src.js_policy.c.md#jsp_mode_from_str) and 1 more
+*Calls:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`ui_set_operator_insecure`](gui.bui_load.c.md#ui_set_operator_insecure), [`strcmp`](gui.bui_tabs.c.md#strcmp), [`fbp_expr`](include.fb_panes.h.md#fbp_expr), [`fbp_is_pane`](include.fb_panes.h.md#fbp_is_pane), [`fbp_tab_from_name`](include.fb_panes.h.md#fbp_tab_from_name), [`media_decoder_run`](include.media_decoder.h.md#media_decoder_run), [`tab_worker_dispatch`](include.tab.h.md#tab_worker_dispatch), [`start`](include.video_controls.h.md#start), [`wd_resolve_env`](include.wl_display.h.md#wd_resolve_env), [`strncmp`](src.css_color.c.md#strncmp), [`jsp_mode_from_str`](src.js_policy.c.md#jsp_mode_from_str) and 1 more
 
 ---
 
@@ -344,7 +346,7 @@ int main(int argc, char **argv)
 #define EXIT_USAGE
 ```
 
-*Calls:* [`proxy`](gui.browser_ui.c.md#proxy), [`panel`](include.app_menu.h.md#panel), [`host`](include.js_dom.h.md#host), [`policy`](include.page_view.h.md#policy), [`pv_box_def.tree`](include.page_view.h.md#pv_box_def-tree)
+*Calls:* [`proxy`](gui.bui_load.c.md#proxy), [`panel`](include.app_menu.h.md#panel), [`host`](include.js_dom.h.md#host), [`policy`](include.page_view.h.md#policy), [`pv_box_def.tree`](include.page_view.h.md#pv_box_def-tree)
 
 ---
 

@@ -23,7 +23,7 @@ flowchart LR
     n_src_page_load_c__pgl_run(["pgl_run"])
     n_include_prefetch_h__pf_pool_finish["prefetch.pf_pool_finish"]
     n_src_prefetch_c__pf_pool_start_page["prefetch.pf_pool_start_page"]
-    n_src_tab_c__tab_load_full["tab.tab_load_full"]
+    n_src_tab_parent_c__tab_load_full["tab_parent.tab_load_full"]
     n_include_tab_h__free_ctx["tab.free_ctx"]
     n_src_page_load_c__pgl_fonts_run(["pgl_fonts_run"])
     n_include_webfont_load_h__wf_prefetch_document["webfont_load.wf_prefetch_document"]
@@ -36,7 +36,7 @@ flowchart LR
     n_src_page_load_c__pgl_css_free -.-> n_include_webfont_load_h__free
     n_src_page_load_c__pgl_run -.-> n_include_prefetch_h__pf_pool_finish
     n_src_page_load_c__pgl_run -.-> n_src_prefetch_c__pf_pool_start_page
-    n_src_page_load_c__pgl_run -.-> n_src_tab_c__tab_load_full
+    n_src_page_load_c__pgl_run -.-> n_src_tab_parent_c__tab_load_full
     n_src_page_load_c__pgl_fonts_new -.-> n_include_tab_h__free_ctx
     n_src_page_load_c__pgl_fonts_run -.-> n_include_webfont_load_h__wf_prefetch_document
     n_src_page_load_c__pgl_fonts_apply -.-> n_src_webfont_load_c__wf_load_document
@@ -97,7 +97,7 @@ void pgl_run(pgl_load *l)
 |---|---|---|---|
 | `l` | `pgl_load *` |  |  |
 
-*Calls:* [`pf_pool_finish`](include.prefetch.h.md#pf_pool_finish), [`pf_pool_start_page`](src.prefetch.c.md#pf_pool_start_page), [`tab_load_full`](src.tab.c.md#tab_load_full)
+*Calls:* [`pf_pool_finish`](include.prefetch.h.md#pf_pool_finish), [`pf_pool_start_page`](src.prefetch.c.md#pf_pool_start_page), [`tab_load_full`](src.tab_parent.c.md#tab_load_full)
 
 ---
 

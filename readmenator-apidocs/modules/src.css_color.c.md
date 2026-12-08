@@ -32,10 +32,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_css_color_c__cc_parse(["cc_parse"])
     n_src_css_color_c__strncmp(["strncmp"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_color_c__cc_parse --> n_src_css_color_c__strncmp
-    n_src_css_color_c__cc_parse -.-> n_gui_browser_ui_c__strcmp
-    n_src_css_color_c__strncmp -.-> n_gui_browser_ui_c__strcmp
+    n_src_css_color_c__cc_parse -.-> n_gui_bui_tabs_c__strcmp
+    n_src_css_color_c__strncmp -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -135,9 +135,7 @@ cc_status cc_parse(const char *token, cc_rgb *out)
 
 **Returns:** `cc_status`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`strncmp`](#strncmp)
-
-*Called by:* [`PV_COLOR_TOKEN_MAX`](src.page_view.c.md#pv_color_token_max)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`strncmp`](#strncmp)
 
 ---
 
@@ -158,9 +156,9 @@ strncmp(buf, "oklab(", 6) == 0 || strncmp(buf, "oklch(", 6) == 0)
 | `oklab` |  |  |  |
 | `6)` |  | `= 0 \|\| strncmp(buf, "oklch(", 6) == 0)` |  |
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_pdf_export.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`chl_tab_fallback_title`](src.chrome_layout.c.md#chl_tab_fallback_title), [`blur`](src.css.c.md#blur), [`cb_clip_inset`](src.css_box.c.md#cb_clip_inset), [`cc_parse`](#cc_parse), [`cnt_is_marker`](src.css_counter.c.md#cnt_is_marker), [`cnt_parse_decls`](src.css_counter.c.md#cnt_parse_decls), [`dl_should_download`](src.download.c.md#dl_should_download), [`gets`](src.freedom.c.md#gets) and 13 more
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_pdf_export.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`live_frame_view`](gui.bui_export.c.md#live_frame_view), [`is_frame_href`](gui.bui_fetch.c.md#is_frame_href), [`bookmark_star_state`](gui.bui_load.c.md#bookmark_star_state), [`bookmark_toggle_current`](gui.bui_load.c.md#bookmark_toggle_current), [`is_https_url`](gui.bui_load.c.md#is_https_url), [`remember_visit`](gui.bui_load.c.md#remember_visit), [`chl_tab_fallback_title`](src.chrome_layout.c.md#chl_tab_fallback_title), [`cb_clip_inset`](src.css_box.c.md#cb_clip_inset) and 21 more
 
 ---
 

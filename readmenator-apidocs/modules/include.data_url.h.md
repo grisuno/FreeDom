@@ -66,7 +66,7 @@ NULL => 0.
 
 **Returns:** `int`
 
-*Called by:* [`string`](gui.browser_ui.c.md#string), [`rdp_image_decision`](src.render_policy.c.md#rdp_image_decision)
+*Called by:* [`rdp_image_decision`](src.render_policy.c.md#rdp_image_decision)
 
 ---
 

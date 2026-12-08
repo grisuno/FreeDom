@@ -21,7 +21,7 @@ flowchart LR
     n_src_js_trusted_c__jt_viewport_hint(["jt_viewport_hint"])
     n_src_js_trusted_c__jt_geometry_changed(["jt_geometry_changed"])
     n_src_js_trusted_c__jt_enable_windows(["jt_enable_windows"])
-    n_src_css_c__function["css.function"]
+    n_src_css_expand_fx_c__function["css_expand_fx.function"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_js_trusted_c__jt_take_opens(["jt_take_opens"])
     n_src_js_trusted_c__jt_enable_ws(["jt_enable_ws"])
@@ -37,7 +37,7 @@ flowchart LR
     n_src_js_trusted_c__jt_viewport_hint -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_trusted_c__jt_geometry_changed -.-> n_src_js_native_c__jn_host_eval
     n_src_js_trusted_c__jt_geometry_changed -.-> n_src_js_sandbox_c__js_context_raw
-    n_src_js_trusted_c__jt_enable_windows -.-> n_src_css_c__function
+    n_src_js_trusted_c__jt_enable_windows -.-> n_src_css_expand_fx_c__function
     n_src_js_trusted_c__jt_enable_windows -.-> n_src_js_native_c__jn_host_eval
     n_src_js_trusted_c__jt_enable_windows -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_trusted_c__jt_enable_windows -.-> n_src_wamr_glue_c__memcpy
@@ -49,7 +49,7 @@ flowchart LR
     n_src_js_trusted_c__jt_take_ws -.-> n_src_box_style_c__take
     n_src_js_trusted_c__jt_take_ws -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_trusted_c__jt_ws_event -.-> n_src_js_sandbox_c__js_context_raw
-    n_src_js_trusted_c__jt_enable_frames -.-> n_src_css_c__function
+    n_src_js_trusted_c__jt_enable_frames -.-> n_src_css_expand_fx_c__function
     n_src_js_trusted_c__jt_enable_frames -.-> n_src_js_native_c__jn_host_eval
     n_src_js_trusted_c__jt_enable_frames -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_trusted_c__jt_enable_frames -.-> n_src_wamr_glue_c__memcpy
@@ -91,7 +91,7 @@ jd_status jt_enable_open(js_context *ctx)
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -115,6 +115,8 @@ jd_status jt_enable_observers(js_context *ctx)
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
 ---
 
 <a id="jt_viewport_hint"></a>
@@ -137,6 +139,8 @@ jd_status jt_viewport_hint(js_context *ctx, int width)
 **Returns:** `jd_status`
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -181,7 +185,9 @@ jd_status jt_enable_windows(js_context *ctx, int has_opener)
 
 **Returns:** `jd_status`
 
-*Calls:* [`function`](src.css.c.md#function), [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`function`](src.css_expand_fx.c.md#function), [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -231,7 +237,7 @@ jd_status jt_enable_ws(js_context *ctx)
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -336,7 +342,9 @@ jd_status jt_enable_frames(js_context *ctx, int frame_id)
 
 **Returns:** `jd_status`
 
-*Calls:* [`function`](src.css.c.md#function), [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`function`](src.css_expand_fx.c.md#function), [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -362,7 +370,7 @@ jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`wst_foreach`](src.web_storage.c.md#wst_foreach)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -435,7 +443,7 @@ jd_status jt_enable_worker(js_context *ctx)
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw), [`js_install_realms`](src.js_sandbox.c.md#js_install_realms)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 

@@ -15,14 +15,14 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_hostedit_h__he_cdn_kind["hostedit.he_cdn_kind"]
     n_include_identity_h__idn_apply_query["identity.idn_apply_query"]
     n_include_identity_h__idn_defaults["identity.idn_defaults"]
     n_include_identity_h__idn_parse["identity.idn_parse"]
     n_include_identity_h__idn_serialize["identity.idn_serialize"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_gui_browser_ui_c__strcmp
+    n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_gui_bui_tabs_c__strcmp
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_include_hostedit_h__he_cdn_kind
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_include_identity_h__idn_apply_query
     n_fuzz_fuzz_identity_c__LLVMFuzzerTestOneInput -.-> n_include_identity_h__idn_defaults
@@ -52,6 +52,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`he_cdn_kind`](include.hostedit.h.md#he_cdn_kind), [`idn_apply_query`](include.identity.h.md#idn_apply_query), [`idn_defaults`](include.identity.h.md#idn_defaults), [`idn_parse`](include.identity.h.md#idn_parse), [`idn_serialize`](include.identity.h.md#idn_serialize), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`he_cdn_kind`](include.hostedit.h.md#he_cdn_kind), [`idn_apply_query`](include.identity.h.md#idn_apply_query), [`idn_defaults`](include.identity.h.md#idn_defaults), [`idn_parse`](include.identity.h.md#idn_parse), [`idn_serialize`](include.identity.h.md#idn_serialize), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

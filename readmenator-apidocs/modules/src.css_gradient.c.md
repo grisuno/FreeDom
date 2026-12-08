@@ -21,7 +21,7 @@ flowchart LR
     n_src_css_gradient_c__cg_radial_geometry(["cg_radial_geometry"])
     n_src_css_gradient_c__cg_radial_len_px(["cg_radial_len_px"])
     n_src_css_gradient_c__cg_parse_linear(["cg_parse_linear"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_css_select_h__csel_ci_eq["css_select.csel_ci_eq"]
     n_include_css_select_h__csel_lower_ch["css_select.csel_lower_ch"]
     n_src_css_gradient_c__sRGB(["sRGB"])
@@ -38,10 +38,10 @@ flowchart LR
     n_src_css_gradient_c__cg_expand_background --> n_src_css_gradient_c__gradient
     n_src_css_gradient_c__cg_radial_geometry --> n_src_css_gradient_c__cg_radial_len_px
     n_src_css_gradient_c__cg_parse_linear --> n_src_css_gradient_c__gradient
-    n_src_css_gradient_c__gradient -.-> n_gui_browser_ui_c__strcmp
+    n_src_css_gradient_c__gradient -.-> n_gui_bui_tabs_c__strcmp
     n_src_css_gradient_c__gradient -.-> n_include_css_select_h__csel_ci_eq
     n_src_css_gradient_c__gradient -.-> n_include_css_select_h__csel_lower_ch
-    n_src_css_gradient_c__sRGB -.-> n_gui_browser_ui_c__strcmp
+    n_src_css_gradient_c__sRGB -.-> n_gui_bui_tabs_c__strcmp
     n_src_css_gradient_c__sRGB -.-> n_include_css_select_h__csel_lower_ch
     n_src_css_gradient_c__CSS_GRAD_STOPS_MAX -.-> n_include_css_values_h__cv_parse_color_t7
     n_src_css_gradient_c__CSS_GRAD_STOPS_MAX -.-> n_src_wamr_glue_c__memcpy
@@ -78,7 +78,7 @@ flowchart LR
 
 **Returns:** `* or fewer than 2 stops drop the`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch)
 
 *Called by:* [`cg_expand_background`](#cg_expand_background), [`cg_parse_linear`](#cg_parse_linear), [`downstream`](#downstream)
 
@@ -102,7 +102,7 @@ flowchart LR
 
 **Returns:** `*`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch)
 
 ---
 

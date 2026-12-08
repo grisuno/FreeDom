@@ -22,7 +22,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `PL_MAX_LINKS` (macro, line 17) `#define PL_MAX_LINKS`
   - `PL_MAX_TOKEN` (macro, line 18) `#define PL_MAX_TOKEN`
   - `PL_REL_MAX` (macro, line 19) `#define PL_REL_MAX`
-- Imported by: `fuzz/fuzz_popup_link.c`, `gui/browser_ui.c`, `src/popup_link.c`, `tests/test_popup_link.c`
+- Imported by: `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/popup_link.c`, `tests/test_popup_link.c`
 
 ## include/pq_seal.h
 - Doc: pqs_buf_free: DER of the PRIVATE key: secret, the caller seals it before it touches disk. *der...
@@ -73,7 +73,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `PF_MAX_JOBS` (macro, line 49) `#define PF_MAX_JOBS`
   - `PF_MAX_IMPORTS` (macro, line 50) `#define PF_MAX_IMPORTS`
   - `PF_SPEC_MAX` (macro, line 51) `#define PF_SPEC_MAX`
-- Imported by: `fuzz/fuzz_prefetch.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/page_load.c`, `src/prefetch.c`, `tests/test_prefetch.c`
+- Imported by: `fuzz/fuzz_prefetch.c`, `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/prefetch.c`, `tests/test_prefetch.c`
 
 ## include/prefs.h
 - Doc: prefs_init: Safe defaults (a virgin session: everything private/off, zoom 100%, *...
@@ -98,7 +98,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `PREFS_MAX_HISTORY` (macro, line 30) `#define PREFS_MAX_HISTORY`
   - `PREFS_MAX_TEXT` (macro, line 31) `#define PREFS_MAX_TEXT`
   - `PREFS_PAGE_HISTORY` (macro, line 34) `#define PREFS_PAGE_HISTORY`
-- Imported by: `fuzz/fuzz_prefs.c`, `gui/browser_ui.c`, `include/profile.h`, `include/ui.h`, `src/prefs.c`, `tests/test_prefs.c`, `tests/test_profile.c`
+- Imported by: `fuzz/fuzz_prefs.c`, `gui/bui_window.h`, `include/profile.h`, `include/ui.h`, `src/prefs.c`, `tests/test_prefs.c`, `tests/test_profile.c`
 
 ## include/pres_hints.h
 - Doc: pres_hints (ph_) -- HTML presentational attributes as zero-specificity style.
@@ -116,7 +116,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `PH_CENTERED` (macro, line 26) `#define PH_CENTERED`
   - `PH_QUIRKS` (macro, line 27) `#define PH_QUIRKS`
 - Depends on: `include/css.h`
-- Imported by: `fuzz/fuzz_table_layout.c`, `src/page_view.c`, `src/pres_hints.c`, `tests/test_pres_hints.c`
+- Imported by: `fuzz/fuzz_table_layout.c`, `src/page_view_internal.h`, `src/pres_hints.c`, `tests/test_pres_hints.c`
 
 ## include/profile.h
 - Doc: profile_close: Loads and decrypts prefs.bin over an out ALREADY initialised (prefs_init).
@@ -133,7 +133,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `PROFILE_KEY_FILE` (macro, line 32) `#define PROFILE_KEY_FILE`
   - `PROFILE_PREFS_FILE` (macro, line 33) `#define PROFILE_PREFS_FILE`
 - Depends on: `include/local_store.h`, `include/prefs.h`
-- Imported by: `gui/browser_ui.c`, `src/profile.c`, `tests/test_profile.c`
+- Imported by: `gui/bui_window.h`, `src/profile.c`, `tests/test_profile.c`
 
 ## include/psl_data.h
 - Layer: data_access
@@ -182,7 +182,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `rd_input_invisible` (function, line 379) `int rd_input_invisible(int input_type);`
   - `FREEDOM_RENDER_DOC_H` (macro, line 2) `#define FREEDOM_RENDER_DOC_H`
 - Depends on: `include/page_view.h`, `include/render_policy.h`
-- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/browser_ui.c`, `include/dom_debug.h`, `src/freedom.c`, `src/render_doc.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`
+- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/bui_window.h`, `include/dom_debug.h`, `src/freedom.c`, `src/render_doc.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`
 
 ## include/render_policy.h
 - Doc: rdp_caps: Render capabilities for a page.
@@ -198,7 +198,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `rdp_images_warning` (function, line 69) `const char *rdp_images_warning(void);`
   - `FREEDOM_RENDER_POLICY_H` (macro, line 2) `#define FREEDOM_RENDER_POLICY_H`
   - `RDP_TRACKER_MAX_DIM` (macro, line 27) `#define RDP_TRACKER_MAX_DIM`
-- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/browser_ui.c`, `include/render_doc.h`, `include/webcaps.h`, `src/freedom.c`, `src/render_policy.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`, `tests/test_render_policy.c`
+- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/bui_window.h`, `include/render_doc.h`, `include/webcaps.h`, `src/freedom.c`, `src/render_policy.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`, `tests/test_render_policy.c`
 
 ## include/renderer.h
 - Doc: rd_result_free: Renders untrusted HTML out-of-process and returns an inert title + text. html ==...
@@ -230,7 +230,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `RP_HDR_MAX_BYTES` (macro, line 44) `#define RP_HDR_MAX_BYTES`
   - `RP_HDR_NAME_MAX` (macro, line 45) `#define RP_HDR_NAME_MAX`
   - `RP_HDR_VALUE_MAX` (macro, line 46) `#define RP_HDR_VALUE_MAX`
-- Imported by: `fuzz/fuzz_hls.c`, `fuzz/fuzz_request_headers.c`, `gui/browser_ui.c`, `src/freedom.c`, `src/hls.c`, `src/render_policy.c`, `src/request_policy.c`, `src/secure_fetch.c`, `src/tab.c`, `tests/test_request_policy.c`
+- Imported by: `fuzz/fuzz_hls.c`, `fuzz/fuzz_request_headers.c`, `gui/bui_window.h`, `src/freedom.c`, `src/hls.c`, `src/render_policy.c`, `src/request_policy.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_request_policy.c`
 
 ## include/scroll_req.h
 - Doc: srq_encode: Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom...
@@ -251,7 +251,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `FREEDOM_SCROLL_REQ_H` (macro, line 2) `#define FREEDOM_SCROLL_REQ_H`
   - `SRQ_MAX_COORD` (macro, line 21) `#define SRQ_MAX_COORD`
   - `SRQ_WIRE_N` (macro, line 22) `#define SRQ_WIRE_N`
-- Imported by: `fuzz/fuzz_scroll_req.c`, `gui/browser_ui.c`, `include/tab.h`, `src/scroll_req.c`, `src/tab.c`, `tests/test_scroll_req.c`
+- Imported by: `fuzz/fuzz_scroll_req.c`, `gui/bui_window.h`, `include/tab.h`, `src/scroll_req.c`, `src/tab_internal.h`, `tests/test_scroll_req.c`
 
 ## include/secure_fetch.h
 - Doc: sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. *...
@@ -308,7 +308,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `SF_MAX_URL` (macro, line 234) `#define SF_MAX_URL`
   - `SF_WS_MAX_MESSAGE` (macro, line 345) `#define SF_WS_MAX_MESSAGE`
 - Depends on: `include/anti_fp.h`
-- Imported by: `gui/browser_ui.c`, `include/cached_fetch.h`, `include/ws_hub.h`, `src/freedom.c`, `src/secure_fetch.c`, `src/tab.c`, `tests/itest_secure_fetch.c`, `tests/test_secure_fetch.c`
+- Imported by: `gui/bui_window.h`, `include/cached_fetch.h`, `include/ws_hub.h`, `src/freedom.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/itest_secure_fetch.c`, `tests/test_secure_fetch.c`
 
 ## include/settings_page.h
 - Doc: stp_state: typedef enum stp_cat { STP_CAT_GENERAL = 0, STP_CAT_PRIVACY, STP_CAT_NETWORK...
@@ -331,7 +331,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `STP_TOKEN_LEN` (macro, line 19) `#define STP_TOKEN_LEN`
   - `STP_PAGE_MAX` (macro, line 20) `#define STP_PAGE_MAX`
 - Depends on: `include/identity.h`
-- Imported by: `fuzz/fuzz_settings_page.c`, `gui/browser_ui.c`, `src/settings_page.c`, `tests/test_settings_page.c`
+- Imported by: `fuzz/fuzz_settings_page.c`, `gui/bui_window.h`, `src/settings_page.c`, `tests/test_settings_page.c`
 
 ## include/sha2.h
 - Doc: sha_digest_len: sha2 -- one-shot SHA-1 / SHA-256 / SHA-384 / SHA-512 (FIPS 180-4), pure and...
@@ -364,7 +364,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `shc_stats_get` (function, line 70) `void shc_stats_get(const shc_cache *c, shc_stats *out);`
   - `FREEDOM_SHEET_CACHE_H` (macro, line 14) `#define FREEDOM_SHEET_CACHE_H`
 - Depends on: `include/css.h`
-- Imported by: `fuzz/fuzz_page_view.c`, `src/page_view.c`, `src/sheet_cache.c`, `src/tab.c`, `tests/test_page_view.c`, `tests/test_sheet_cache.c`
+- Imported by: `fuzz/fuzz_page_view.c`, `src/page_view_internal.h`, `src/sheet_cache.c`, `src/tab_internal.h`, `tests/test_page_view.c`, `tests/test_sheet_cache.c`
 
 ## include/shm_slots.h
 - Doc: ss_committed: Chooses the slot to paint into: the current one if free, else the other free one.
@@ -378,7 +378,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `ss_released` (function, line 49) `static inline int ss_released(ss_state *s, int i)`
   - `FREEDOM_SHM_SLOTS_H` (macro, line 2) `#define FREEDOM_SHM_SLOTS_H`
   - `SS_COUNT` (macro, line 17) `#define SS_COUNT`
-- Imported by: `gui/browser_ui.c`, `tests/test_shm_slots.c`
+- Imported by: `gui/bui_window.h`, `tests/test_shm_slots.c`
 
 ## include/smooth_scroll.h
 - Doc: from: smooth_scroll (sms_) -- pure arithmetic of the page's animated scroll: a cubic ease-out...
@@ -394,7 +394,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `sms_goal` (function, line 31) `double sms_goal(const sms_state *s);`
   - `sms_active` (function, line 32) `int sms_active(const sms_state *s);`
   - `FREEDOM_SMOOTH_SCROLL_H` (macro, line 2) `#define FREEDOM_SMOOTH_SCROLL_H`
-- Imported by: `fuzz/fuzz_smooth_scroll.c`, `gui/browser_ui.c`, `src/smooth_scroll.c`, `tests/test_smooth_scroll.c`
+- Imported by: `fuzz/fuzz_smooth_scroll.c`, `gui/bui_window.h`, `src/smooth_scroll.c`, `tests/test_smooth_scroll.c`
 
 ## include/subreq_batch.h
 - Doc: sqb_res: #ifndef SUBREQ_BATCH_H #define SUBREQ_BATCH_H #include <stddef.h> #define SQB_MAX_JOBS...
@@ -418,7 +418,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `sqb_free` (function, line 64) `void sqb_free(sqb *b);`
   - `SUBREQ_BATCH_H` (macro, line 10) `#define SUBREQ_BATCH_H`
   - `SQB_MAX_JOBS` (macro, line 14) `#define SQB_MAX_JOBS`
-- Imported by: `src/subreq_batch.c`, `src/tab.c`, `tests/test_subreq_batch.c`
+- Imported by: `src/subreq_batch.c`, `src/tab_internal.h`, `tests/test_subreq_batch.c`
 
 ## include/svg_paint.h
 - Doc: svp_draw: Paints `img` into the rect [x, y, w, h] of `cr`, scaled uniformly and centred...
@@ -429,7 +429,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `way` (function, line 35) `* worker rasterizes SVG images this way (spec/svg_raster.md section 3): drawing text * would open fontconfig, i.e....`
   - `FREEDOM_SVG_PAINT_H` (macro, line 2) `#define FREEDOM_SVG_PAINT_H`
 - Depends on: `include/svg_render.h`
-- Imported by: `gui/browser_ui.c`, `src/svg_paint.c`, `src/svg_raster.c`
+- Imported by: `gui/bui_window.h`, `src/svg_paint.c`, `src/svg_raster.c`
 
 ## include/svg_raster.h
 - Doc: sr_sniff: 1 when the first element of the document (after BOM, whitespace, the XML *...
@@ -442,7 +442,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `SR_MAX_DIM` (macro, line 24) `#define SR_MAX_DIM`
   - `SR_MIN_RASTER` (macro, line 25) `#define SR_MIN_RASTER`
 - Depends on: `include/image_decode.h`
-- Imported by: `fuzz/fuzz_image_decode.c`, `src/js_canvas.c`, `src/svg_raster.c`, `src/tab.c`, `tests/test_svg_raster.c`
+- Imported by: `fuzz/fuzz_image_decode.c`, `src/js_canvas.c`, `src/svg_raster.c`, `src/tab_internal.h`, `tests/test_svg_raster.c`
 
 ## include/svg_render.h
 - Doc: sv_shape: One paintable shape, already resolved: presentation attributes inherited from the <g>...
@@ -468,7 +468,7 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `SV_MAX_INPUT` (macro, line 37) `#define SV_MAX_INPUT`
   - `SV_DEFAULT_W` (macro, line 41) `#define SV_DEFAULT_W`
   - `SV_DEFAULT_H` (macro, line 42) `#define SV_DEFAULT_H`
-- Imported by: `fuzz/fuzz_svg_render.c`, `gui/browser_ui.c`, `include/svg_paint.h`, `src/page_view.c`, `src/svg_raster.c`, `src/svg_render.c`, `tests/test_svg_render.c`
+- Imported by: `fuzz/fuzz_svg_render.c`, `gui/bui_window.h`, `include/svg_paint.h`, `src/page_view_internal.h`, `src/svg_raster.c`, `src/svg_render.c`, `tests/test_svg_render.c`
 
 
 Next: [KB_include_p7.md](KB_include_p7.md)

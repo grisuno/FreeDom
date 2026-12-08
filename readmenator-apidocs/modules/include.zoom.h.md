@@ -113,8 +113,6 @@ Multiplicative factor: zm_clamp(pct) / 100.0.
 
 **Returns:** `double`
 
-*Called by:* [`UI_READER_COLUMN_W`](gui.browser_ui.c.md#ui_reader_column_w)
-
 ---
 
 <a id="zm_apply"></a>
@@ -137,8 +135,6 @@ base_px * zm_scale(pct), floored to 1.0 when base_px > 0 so a font can never sca
 | `pct` | `int` |  |  |
 
 **Returns:** `double`
-
-*Called by:* [`UI_READER_COLUMN_W`](gui.browser_ui.c.md#ui_reader_column_w)
 
 ---
 

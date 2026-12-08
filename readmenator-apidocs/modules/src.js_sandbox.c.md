@@ -41,7 +41,7 @@ flowchart LR
     n_src_js_sandbox_c__js_eval_module(["js_eval_module"])
     n_src_js_sandbox_c__js_loc_from_stack(["js_loc_from_stack"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_js_sandbox_c__js_devtools_enable --> n_src_js_sandbox_c__js_profile_enable
     n_src_js_sandbox_c__js_devtools_enable --> n_src_js_sandbox_c__js_throws_enable
     n_src_js_sandbox_c__js_limits_default --> n_src_js_sandbox_c__js_stack_limit_for
@@ -52,7 +52,7 @@ flowchart LR
     n_src_js_sandbox_c__js_eval_once --> n_src_js_sandbox_c__js_eval
     n_src_js_sandbox_c__js_eval_module --> n_src_js_sandbox_c__js_validate_source
     n_src_js_sandbox_c__js_loc_from_stack -.-> n_src_wamr_glue_c__memcpy
-    n_src_js_sandbox_c__js_eval_module -.-> n_gui_browser_ui_c__strcmp
+    n_src_js_sandbox_c__js_eval_module -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -194,7 +194,7 @@ void js_throws_enable(js_context *ctx)
 |---|---|---|---|
 | `ctx` | `js_context *` |  |  |
 
-*Called by:* [`js_devtools_enable`](#js_devtools_enable)
+*Called by:* [`js_devtools_enable`](#js_devtools_enable), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -238,6 +238,8 @@ void js_devtools_enable(js_context *ctx)
 | `ctx` | `js_context *` |  |  |
 
 *Calls:* [`js_profile_enable`](#js_profile_enable), [`js_throws_enable`](#js_throws_enable)
+
+*Called by:* [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 
@@ -420,7 +422,7 @@ js_status js_context_new(const js_limits *lim, js_context **out)
 
 **Returns:** `js_status`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`js_eval_once`](#js_eval_once), [`run_js`](src.tab.c.md#run_js)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`js_eval_once`](#js_eval_once), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js)
 
 ---
 
@@ -518,7 +520,7 @@ js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)
 
 *Calls:* [`js_eval_named`](#js_eval_named)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`js_eval_once`](#js_eval_once)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`js_eval_once`](#js_eval_once), [`child_start_parser_async`](src.tab_child.c.md#child_start_parser_async), [`child_next_timer_ms`](src.tab_child_ev.c.md#child_next_timer_ms), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -546,7 +548,7 @@ js_status js_eval_named(js_context *ctx, const char *src, size_t len, const char
 
 *Calls:* [`js_validate_source`](#js_validate_source)
 
-*Called by:* [`js_eval`](#js_eval)
+*Called by:* [`js_eval`](#js_eval), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -723,9 +725,9 @@ js_status js_eval_module(js_context *ctx, const char *src, size_t len, const cha
 
 **Returns:** `js_status`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`js_validate_source`](#js_validate_source)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`js_validate_source`](#js_validate_source)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 

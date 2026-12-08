@@ -33,7 +33,7 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_canvas2d_c__c2d_set_composite(["c2d_set_composite"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_canvas2d_c__c2d_set_color(["c2d_set_color"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_canvas2d_c__c2d_draw_image(["c2d_draw_image"])
@@ -41,12 +41,12 @@ flowchart LR
     n_src_canvas2d_c__c2d_put_image_data(["c2d_put_image_data"])
     n_src_canvas2d_c__c2d_parse_color(["c2d_parse_color"])
     n_include_css_values_h__cv_parse_color_t7["css_values.cv_parse_color_t7"]
-    n_src_canvas2d_c__c2d_set_composite -.-> n_gui_browser_ui_c__strcmp
+    n_src_canvas2d_c__c2d_set_composite -.-> n_gui_bui_tabs_c__strcmp
     n_src_canvas2d_c__c2d_set_color -.-> n_src_wamr_glue_c__memcpy
     n_src_canvas2d_c__c2d_draw_image -.-> n_src_wamr_glue_c__memcpy
     n_src_canvas2d_c__c2d_get_image_data -.-> n_src_wamr_glue_c__memcpy
     n_src_canvas2d_c__c2d_put_image_data -.-> n_src_wamr_glue_c__memcpy
-    n_src_canvas2d_c__c2d_parse_color -.-> n_gui_browser_ui_c__strcmp
+    n_src_canvas2d_c__c2d_parse_color -.-> n_gui_bui_tabs_c__strcmp
     n_src_canvas2d_c__c2d_parse_color -.-> n_include_css_values_h__cv_parse_color_t7
 ```
 
@@ -389,7 +389,7 @@ c2d_status c2d_set_composite(c2d_canvas *c, const char *op)
 
 **Returns:** `c2d_status`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_canvas2d.c.md#llvmfuzzertestoneinput)
 
@@ -1231,7 +1231,7 @@ Parses a CSS color into non-premultiplied rgba in [0,1].
 
 > **Inherited:** Documentation from [`c2d_parse_color`](#c2d_parse_color) (include/canvas2d.h:141).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`cv_parse_color_t7`](include.css_values.h.md#cv_parse_color_t7)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`cv_parse_color_t7`](include.css_values.h.md#cv_parse_color_t7)
 
 ---
 

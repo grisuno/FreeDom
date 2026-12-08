@@ -1,0 +1,1841 @@
+# `src/tab_internal.h`
+
+> Source: [src/tab_internal.h:1](../../src/tab_internal.h#L1) | language `h` | coverage 31.2% | [API index](../index.md)
+
+## Contents
+
+- **Structs:** [`tab_iobuf`](#tab_iobuf), [`child_state`](#child_state), [`net_reply`](#net_reply), [`css_text`](#css_text), [`tab`](#tab), [`tab_spawned`](#tab_spawned), [`tab_net_fn`](#tab_net_fn)
+- **Type Aliases:** [`fd`](#fd), [`fn`](#fn)
+- **Functions:** [`tab_wflush`](#tab_wflush), [`tab_write_full`](#tab_write_full), [`tab_read_full`](#tab_read_full), [`child_cq`](#child_cq), [`child_cq_geometry_changed`](#child_cq_geometry_changed), [`child_sheets`](#child_sheets), [`child_reset_page`](#child_reset_page), [`child_computed_style`](#child_computed_style), [`child_computed`](#child_computed), [`child_fetch`](#child_fetch), [`fd_write_io`](#fd_write_io), [`child_media_frames`](#child_media_frames), [`child_net_drain`](#child_net_drain), [`child_start_parser_async`](#child_start_parser_async), [`prof_now_ms`](#prof_now_ms), [`prof_on`](#prof_on), [`prof_lap`](#prof_lap), [`child_prepare_js`](#child_prepare_js), [`child_load`](#child_load), [`write_view`](#write_view), [`write_console`](#write_console), [`budget_remaining_ms`](#budget_remaining_ms), [`ctype_is_javascript`](#ctype_is_javascript), [`ctype_is_css`](#ctype_is_css), [`log_external_skip`](#log_external_skip), [`inject_video_into_view`](#inject_video_into_view), [`data_script`](#data_script), [`write_history`](#write_history), [`child_scroll_margins`](#child_scroll_margins), [`write_scroll`](#write_scroll), [`child_handle_load`](#child_handle_load), [`write_ws`](#write_ws), [`write_storage`](#write_storage), [`write_opens`](#write_opens), [`child_next_timer_ms`](#child_next_timer_ms), [`child_attach_canvases`](#child_attach_canvases), [`tab_worker_run`](#tab_worker_run), [`ignore_sigpipe`](#ignore_sigpipe), [`tab_refresh_alive`](#tab_refresh_alive), [`read_field`](#read_field), [`read_view`](#read_view), [`read_console`](#read_console), [`write_op`](#write_op), [`tab_retire_batch`](#tab_retire_batch), [`tab_subreq_permitted`](#tab_subreq_permitted), [`tab_write_reply`](#tab_write_reply), [`tab_fetch_with`](#tab_fetch_with), [`tab_fetch_one`](#tab_fetch_one), [`tab_read_subreq_fields`](#tab_read_subreq_fields), [`tab_op_budget_us`](#tab_op_budget_us), [`tab_serve_subreq`](#tab_serve_subreq), [`tab_net_fn_free`](#tab_net_fn_free), [`tab_batch_fill`](#tab_batch_fill)
+- **Macros:** [`TAB_IOBUF_BYTES`](#tab_iobuf_bytes), [`TAB_SCREEN_W`](#tab_screen_w), [`TAB_WIRE_HEAD_N`](#tab_wire_head_n), [`TAB_WIRE_A_N`](#tab_wire_a_n), [`TAB_WIRE_B_N`](#tab_wire_b_n), [`TAB_WIRE_BOX_F_N`](#tab_wire_box_f_n), [`TAB_WIRE_GRID_N`](#tab_wire_grid_n), [`TAB_MAX_RUNS`](#tab_max_runs), [`PV_MAX_CONTAINERS_WIRE`](#pv_max_containers_wire), [`TAB_MAX_URL`](#tab_max_url), [`TAB_MAX_WS_MSG`](#tab_max_ws_msg), [`TAB_MAX_STORAGE`](#tab_max_storage), [`TAB_MAX_HIST_OPS`](#tab_max_hist_ops), [`TAB_MAX_HIST_BYTES`](#tab_max_hist_bytes), [`TAB_FRAME_OPENER_BIT`](#tab_frame_opener_bit), [`TAB_MAX_OPEN_BYTES`](#tab_max_open_bytes), [`TAB_MAX_GEOM_WORDS`](#tab_max_geom_words), [`TAB_MAX_ASYNC_PENDING`](#tab_max_async_pending), [`TAB_MAX_NET_ROUNDS`](#tab_max_net_rounds), [`TAB_ASYNC_THREADS`](#tab_async_threads), [`TAB_MAX_BATCH_BYTES`](#tab_max_batch_bytes), [`TAB_MAX_SUBREQ`](#tab_max_subreq), [`TAB_MAX_SUBRESOURCE`](#tab_max_subresource), [`TAB_MAX_JS_JOBS`](#tab_max_js_jobs), [`TAB_CQ_REDERIVE_MAX`](#tab_cq_rederive_max), [`TAB_MAX_EXTERN_CSS`](#tab_max_extern_css), [`TAB_CANCEL_POLL_MS`](#tab_cancel_poll_ms)
+- **Variables:** [`tl_rbuf`](#tl_rbuf), [`tl_wbuf`](#tl_wbuf)
+
+## Type Diagram
+
+```mermaid
+classDiagram
+    direction LR
+    class fd
+    <<type_alias>> fd
+    class tab_iobuf
+    <<struct>> tab_iobuf
+    class child_state
+    <<struct>> child_state
+    child_state : unchanged()
+    class net_reply
+    <<struct>> net_reply
+    class net_reply_status
+    <<type_alias>> net_reply_status
+    class css_text
+    <<struct>> css_text
+    class tab
+    <<struct>> tab
+    tab : load()
+    class tab_spawned
+    <<struct>> tab_spawned
+    class fn
+    <<type_alias>> fn
+    class tab_net_fn
+    <<struct>> tab_net_fn
+```
+
+## Structs
+
+<a id="tab_iobuf"></a>
+
+### `tab_iobuf`
+
+`struct` | [src/tab_internal.h:63](../../src/tab_internal.h#L63)
+
+```c
+typedef struct tab_iobuf
+```
+
+Batched pipe I/O for the view codec. write_view/read_view move one int32 block and one length-prefixed string at a time: ~46 000 read(2) and as many write(2) calls for a single Wikipedia page, each a context switch for 4-64 bytes.
+
+Inside those two functions the traffic goes through a per-THREAD 64 KiB buffer instead (no state is shared: the async tick thread and the caller each have their own). The byte stream is unchanged. Writes are flushed before write_view returns. A read buffer may hold the bytes that follow the view in the same reply: they stay in it and the next read on that fd consumes them first, so no byte is ever lost; the protocol is request/response lockstep, so nothing beyond the reply can be in the pipe.  define TAB_IOBUF_BYTES (64u * 1024u)
+
+---
+
+<a id="child_state"></a>
+
+### `child_state`
+
+`struct` | [src/tab_internal.h:171](../../src/tab_internal.h#L171)
+
+```c
+typedef struct child_state
+```
+
+**Members**
+
+| Member | Kind | Summary |
+|---|---|---|
+| [`unchanged`](#child_state-unchanged) | method |  |
+
+<a id="child_state-unchanged"></a>
+
+#### `child_state.unchanged`
+
+`method` | [src/tab_internal.h:216](../../src/tab_internal.h#L216)
+
+```c
+* is unchanged (spec/sheet_cache.md);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `md` | `spec/sheet_cache.` |  |  |
+
+**Returns:** `* is`
+
+---
+
+<a id="net_reply"></a>
+
+### `net_reply`
+
+`struct` | [src/tab_internal.h:242](../../src/tab_internal.h#L242)
+
+```c
+typedef struct net_reply
+```
+
+jd_fetch_fn: the confined worker has NO network (CLONE_NEWNET + seccomp).
+
+An XHR/fetch from page script is proxied to the TRUSTED parent over the existing pipes: write a TAG_SUBREQ frame, block for the parent's reply. The parent re-applies the FULL network policy (host blocklist/tracker filter, realm routing, TLS-PQ) before fetching, so a compromised worker still cannot reach a blocked host. Refused/over-budget/IO-error => non-zero (XHR completes with status 0). Only callable inside a page-load script window (net_active) so it never desyncs the OP_EVAL/OP_DECODE_IMAGE response paths.
+
+**Members**
+
+| Member | Kind | Summary |
+|---|---|---|
+| [`status`](#net_reply-status) | type_alias | jd_fetch_fn: the confined worker has NO network (CLONE_NEWNET + seccomp). |
+
+<a id="net_reply-status"></a>
+
+#### `net_reply.status`
+
+`type_alias` | [src/tab_internal.h:242](../../src/tab_internal.h#L242)
+
+```c
+typedef struct net_reply { int32_t status;
+```
+
+jd_fetch_fn: the confined worker has NO network (CLONE_NEWNET + seccomp).
+
+An XHR/fetch from page script is proxied to the TRUSTED parent over the existing pipes: write a TAG_SUBREQ frame, block for the parent's reply. The parent re-applies the FULL network policy (host blocklist/tracker filter, realm routing, TLS-PQ) before fetching, so a compromised worker still cannot reach a blocked host. Refused/over-budget/IO-error => non-zero (XHR completes with status 0). Only callable inside a page-load script window (net_active) so it never desyncs the OP_EVAL/OP_DECODE_IMAGE response paths.
+
+---
+
+<a id="css_text"></a>
+
+### `css_text`
+
+`struct` | [src/tab_internal.h:257](../../src/tab_internal.h#L257)
+
+```c
+typedef struct css_text
+```
+
+A growable CSS text bounded by TAB_MAX_EXTERN_CSS (a protocol-level cap, so a realloc'd buffer is enough). put fails WHOLE when the text would not fit.
+
+---
+
+<a id="tab"></a>
+
+### `tab`
+
+`struct` | [src/tab_internal.h:265](../../src/tab_internal.h#L265)
+
+```c
+struct tab
+```
+
+**Members**
+
+| Member | Kind | Summary |
+|---|---|---|
+| [`load`](#tab-load) | method |  |
+
+<a id="tab-load"></a>
+
+#### `tab.load`
+
+`method` | [src/tab_internal.h:272](../../src/tab_internal.h#L272)
+
+```c
+* subresource requests this load (set per page: host in allow.conf AND js.conf);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `conf` | `set per page: host in allow.conf AND js.` |  |  |
+
+**Returns:** `* subresource requests this`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="tab_spawned"></a>
+
+### `tab_spawned`
+
+`struct` | [src/tab_internal.h:328](../../src/tab_internal.h#L328)
+
+```c
+typedef struct
+```
+
+An idle worker waiting for the next tab_open (spec/tab.md "Worker de repuesto").
+
+---
+
+<a id="tab_net_fn"></a>
+
+### `tab_net_fn`
+
+`struct` | [src/tab_internal.h:337](../../src/tab_internal.h#L337)
+
+```c
+typedef struct tab_net_fn { tab_fetch_fn fn; void *ctx; void (*free_ctx)(void *); } tab_net_fn;
+```
+
+The stable fetcher a batch owns (tab_set_async_fetcher): its requests may outlive the tab.
+
+---
+
+## Type Aliases
+
+<a id="fd"></a>
+
+### `fd`
+
+`type_alias` | [src/tab_internal.h:63](../../src/tab_internal.h#L63)
+
+```c
+typedef struct tab_iobuf { int fd;
+```
+
+Batched pipe I/O for the view codec. write_view/read_view move one int32 block and one length-prefixed string at a time: ~46 000 read(2) and as many write(2) calls for a single Wikipedia page, each a context switch for 4-64 bytes.
+
+Inside those two functions the traffic goes through a per-THREAD 64 KiB buffer instead (no state is shared: the async tick thread and the caller each have their own). The byte stream is unchanged. Writes are flushed before write_view returns. A read buffer may hold the bytes that follow the view in the same reply: they stay in it and the next read on that fd consumes them first, so no byte is ever lost; the protocol is request/response lockstep, so nothing beyond the reply can be in the pipe.  define TAB_IOBUF_BYTES (64u * 1024u)
+
+---
+
+<a id="fn"></a>
+
+### `fn`
+
+`type_alias` | [src/tab_internal.h:337](../../src/tab_internal.h#L337)
+
+```c
+typedef struct tab_net_fn { tab_fetch_fn fn;
+```
+
+The stable fetcher a batch owns (tab_set_async_fetcher): its requests may outlive the tab.
+
+---
+
+## Functions
+
+<a id="tab_wflush"></a>
+
+### `tab_wflush`
+
+`function` | [src/tab_internal.h:346](../../src/tab_internal.h#L346)
+
+```c
+int tab_wflush(void);
+```
+
+**Returns:** `int`
+
+*Called by:* [`write_view`](src.tab_child.c.md#write_view)
+
+---
+
+<a id="tab_write_full"></a>
+
+### `tab_write_full`
+
+`function` | [src/tab_internal.h:347](../../src/tab_internal.h#L347)
+
+```c
+int tab_write_full(int fd, const void *buf, size_t n);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `fd` | `int` |  |  |
+| `buf` | `void *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`FB_MAX_FILE_BYTES`](src.tab_child.c.md#fb_max_file_bytes), [`child_media_frames`](src.tab_child.c.md#child_media_frames), [`child_net_drain`](src.tab_child.c.md#child_net_drain), [`fd_write_io`](src.tab_child.c.md#fd_write_io)
+
+---
+
+<a id="tab_read_full"></a>
+
+### `tab_read_full`
+
+`function` | [src/tab_internal.h:348](../../src/tab_internal.h#L348)
+
+```c
+int tab_read_full(int fd, void *buf, size_t n);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `fd` | `int` |  |  |
+| `buf` | `void *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`child_net_drain`](src.tab_child.c.md#child_net_drain), [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run), [`tab_anchor_query_ex`](src.tab_parent.c.md#tab_anchor_query_ex), [`tab_eval`](src.tab_parent.c.md#tab_eval), [`tab_load_full`](src.tab_parent.c.md#tab_load_full)
+
+---
+
+<a id="child_cq"></a>
+
+### `child_cq`
+
+`function` | [src/tab_internal.h:350](../../src/tab_internal.h#L350)
+
+```c
+pv_cq_src *child_cq(child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `pv_cq_src *`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="child_cq_geometry_changed"></a>
+
+### `child_cq_geometry_changed`
+
+`function` | [src/tab_internal.h:351](../../src/tab_internal.h#L351)
+
+```c
+void child_cq_geometry_changed(child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+
+---
+
+<a id="child_sheets"></a>
+
+### `child_sheets`
+
+`function` | [src/tab_internal.h:352](../../src/tab_internal.h#L352)
+
+```c
+shc_cache *child_sheets(child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `shc_cache *`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="child_reset_page"></a>
+
+### `child_reset_page`
+
+`function` | [src/tab_internal.h:353](../../src/tab_internal.h#L353)
+
+```c
+void child_reset_page(child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+
+*Called by:* [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="child_computed_style"></a>
+
+### `child_computed_style`
+
+`function` | [src/tab_internal.h:354](../../src/tab_internal.h#L354)
+
+```c
+int child_computed_style(child_state *cs, dom_node_id h, css_style *st, double *font_px, int *inherited);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+| `h` | `dom_node_id` |  |  |
+| `st` | `css_style *` |  |  |
+| `font_px` | `double *` |  |  |
+| `inherited` | `int *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="child_computed"></a>
+
+### `child_computed`
+
+`function` | [src/tab_internal.h:356](../../src/tab_internal.h#L356)
+
+```c
+int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `void *` |  |  |
+| `h` | `dom_node_id` |  |  |
+| `prop` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="child_fetch"></a>
+
+### `child_fetch`
+
+`function` | [src/tab_internal.h:357](../../src/tab_internal.h#L357)
+
+```c
+int child_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, const char *req_headers, int *out_status, char **out_body, size_t *out_body_len, char **out_ctype, char **out_headers)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `vctx` | `void *` |  |  |
+| `method` | `char *` |  |  |
+| `url` | `char *` |  |  |
+| `body` | `char *` |  |  |
+| `body_len` | `size_t` |  |  |
+| `req_headers` | `char *` |  |  |
+| `out_status` | `int *` |  |  |
+| `out_body` | `char **` |  |  |
+| `out_body_len` | `size_t *` |  |  |
+| `out_ctype` | `char **` |  |  |
+| `out_headers` | `char **` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="fd_write_io"></a>
+
+### `fd_write_io`
+
+`function` | [src/tab_internal.h:361](../../src/tab_internal.h#L361)
+
+```c
+int fd_write_io(void *c, void *buf, size_t n);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `c` | `void *` |  |  |
+| `buf` | `void *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="child_media_frames"></a>
+
+### `child_media_frames`
+
+`function` | [src/tab_internal.h:362](../../src/tab_internal.h#L362)
+
+```c
+int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `vctx` | `void *` |  |  |
+| `bytes` | `uint8_t *` |  |  |
+| `len` | `size_t` |  |  |
+| `out` | `mf_set *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="child_net_drain"></a>
+
+### `child_net_drain`
+
+`function` | [src/tab_internal.h:363](../../src/tab_internal.h#L363)
+
+```c
+void child_net_drain(child_state *cs, int settle_ms);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+| `settle_ms` | `int` |  |  |
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="child_start_parser_async"></a>
+
+### `child_start_parser_async`
+
+`function` | [src/tab_internal.h:364](../../src/tab_internal.h#L364)
+
+```c
+int child_start_parser_async(child_state *cs, const char *src);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+| `src` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="prof_now_ms"></a>
+
+### `prof_now_ms`
+
+`function` | [src/tab_internal.h:365](../../src/tab_internal.h#L365)
+
+```c
+double prof_now_ms(void);
+```
+
+**Returns:** `double`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="prof_on"></a>
+
+### `prof_on`
+
+`function` | [src/tab_internal.h:366](../../src/tab_internal.h#L366)
+
+```c
+int prof_on(void);
+```
+
+**Returns:** `int`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="prof_lap"></a>
+
+### `prof_lap`
+
+`function` | [src/tab_internal.h:367](../../src/tab_internal.h#L367)
+
+```c
+void prof_lap(const char *what, double *t0);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `what` | `char *` |  |  |
+| `t0` | `double *` |  |  |
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="child_prepare_js"></a>
+
+### `child_prepare_js`
+
+`function` | [src/tab_internal.h:368](../../src/tab_internal.h#L368)
+
+```c
+void child_prepare_js(child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+
+*Called by:* [`run_js`](src.tab_child.c.md#run_js), [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
+
+---
+
+<a id="child_load"></a>
+
+### `child_load`
+
+`function` | [src/tab_internal.h:369](../../src/tab_internal.h#L369)
+
+```c
+int child_load(child_state *cs, const char *html, size_t len, int run_js, int net_allowed, const char *page_url);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+| `html` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `run_js` | `int` |  |  |
+| `net_allowed` | `int` |  |  |
+| `page_url` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="write_view"></a>
+
+### `write_view`
+
+`function` | [src/tab_internal.h:371](../../src/tab_internal.h#L371)
+
+```c
+int write_view(int wfd, const pv_view *v);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `v` | `pv_view *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="write_console"></a>
+
+### `write_console`
+
+`function` | [src/tab_internal.h:372](../../src/tab_internal.h#L372)
+
+```c
+int write_console(int wfd, const fb_buffer *log);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `log` | `fb_buffer *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`FB_MAX_FILE_BYTES`](src.tab_child.c.md#fb_max_file_bytes), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="budget_remaining_ms"></a>
+
+### `budget_remaining_ms`
+
+`function` | [src/tab_internal.h:373](../../src/tab_internal.h#L373)
+
+```c
+uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `start` | `struct timespec *` |  |  |
+| `budget_ms` | `uint64_t` |  |  |
+
+**Returns:** `uint64_t`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="ctype_is_javascript"></a>
+
+### `ctype_is_javascript`
+
+`function` | [src/tab_internal.h:374](../../src/tab_internal.h#L374)
+
+```c
+int ctype_is_javascript(const char *ctype);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctype` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="ctype_is_css"></a>
+
+### `ctype_is_css`
+
+`function` | [src/tab_internal.h:375](../../src/tab_internal.h#L375)
+
+```c
+int ctype_is_css(const char *ctype);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctype` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="log_external_skip"></a>
+
+### `log_external_skip`
+
+`function` | [src/tab_internal.h:376](../../src/tab_internal.h#L376)
+
+```c
+void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `log` | `fb_buffer *` |  |  |
+| `kind` | `char *` |  |  |
+| `why` | `char *` |  |  |
+| `src` | `char *` |  |  |
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load), [`sheets`](src.tab_child_js.c.md#sheets)
+
+---
+
+<a id="inject_video_into_view"></a>
+
+### `inject_video_into_view`
+
+`function` | [src/tab_internal.h:378](../../src/tab_internal.h#L378)
+
+```c
+void inject_video_into_view(child_state *cs, pv_view **vp);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+| `vp` | `pv_view **` |  |  |
+
+*Called by:* [`run`](src.tab_child.c.md#run), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="data_script"></a>
+
+### `data_script`
+
+`function` | [src/tab_internal.h:379](../../src/tab_internal.h#L379)
+
+```c
+char *data_script(const char *url, size_t *len);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `url` | `char *` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="write_history"></a>
+
+### `write_history`
+
+`function` | [src/tab_internal.h:380](../../src/tab_internal.h#L380)
+
+```c
+int write_history(int wfd, child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="child_scroll_margins"></a>
+
+### `child_scroll_margins`
+
+`function` | [src/tab_internal.h:381](../../src/tab_internal.h#L381)
+
+```c
+void child_scroll_margins(child_state *cs, dom_node_id h, double *top, double *bottom);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+| `h` | `dom_node_id` |  |  |
+| `top` | `double *` |  |  |
+| `bottom` | `double *` |  |  |
+
+*Called by:* [`navigation`](src.tab_child_ev.c.md#navigation), [`write_scroll`](src.tab_child_js.c.md#write_scroll)
+
+---
+
+<a id="write_scroll"></a>
+
+### `write_scroll`
+
+`function` | [src/tab_internal.h:382](../../src/tab_internal.h#L382)
+
+```c
+int write_scroll(int wfd, child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="child_handle_load"></a>
+
+### `child_handle_load`
+
+`function` | [src/tab_internal.h:383](../../src/tab_internal.h#L383)
+
+```c
+void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, int run_js, int net, int reader, int prefers_dark, int css, int viewport_w, const char *page_url, const char *cookies, const char *storage, size_t storage_len)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `cs` | `child_state *` |  |  |
+| `html` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `run_js` | `int` |  |  |
+| `net` | `int` |  |  |
+| `reader` | `int` |  |  |
+| `prefers_dark` | `int` |  |  |
+| `css` | `int` |  |  |
+| `viewport_w` | `int` |  |  |
+| `page_url` | `char *` |  |  |
+| `cookies` | `char *` |  |  |
+| `storage` | `char *` |  |  |
+| `storage_len` | `size_t` |  |  |
+
+*Called by:* [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
+
+---
+
+<a id="write_ws"></a>
+
+### `write_ws`
+
+`function` | [src/tab_internal.h:387](../../src/tab_internal.h#L387)
+
+```c
+int write_ws(int wfd, child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="write_storage"></a>
+
+### `write_storage`
+
+`function` | [src/tab_internal.h:388](../../src/tab_internal.h#L388)
+
+```c
+int write_storage(int wfd, child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="write_opens"></a>
+
+### `write_opens`
+
+`function` | [src/tab_internal.h:389](../../src/tab_internal.h#L389)
+
+```c
+int write_opens(int wfd, child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="child_next_timer_ms"></a>
+
+### `child_next_timer_ms`
+
+`function` | [src/tab_internal.h:390](../../src/tab_internal.h#L390)
+
+```c
+int32_t child_next_timer_ms(child_state *cs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int32_t`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="child_attach_canvases"></a>
+
+### `child_attach_canvases`
+
+`function` | [src/tab_internal.h:391](../../src/tab_internal.h#L391)
+
+```c
+void child_attach_canvases(js_context *js, pv_view *v);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `js` | `js_context *` |  |  |
+| `v` | `pv_view *` |  |  |
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="tab_worker_run"></a>
+
+### `tab_worker_run`
+
+`function` | [src/tab_internal.h:392](../../src/tab_internal.h#L392)
+
+```c
+void tab_worker_run(int rfd, int wfd);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `rfd` | `int` |  |  |
+| `wfd` | `int` |  |  |
+
+*Called by:* [`tab_worker_dispatch`](src.tab.c.md#tab_worker_dispatch)
+
+---
+
+<a id="ignore_sigpipe"></a>
+
+### `ignore_sigpipe`
+
+`function` | [src/tab_internal.h:393](../../src/tab_internal.h#L393)
+
+```c
+void ignore_sigpipe(void);
+```
+
+*Called by:* [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
+
+---
+
+<a id="tab_refresh_alive"></a>
+
+### `tab_refresh_alive`
+
+`function` | [src/tab_internal.h:394](../../src/tab_internal.h#L394)
+
+```c
+void tab_refresh_alive(tab *t);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+
+*Called by:* [`tab_alive`](src.tab_parent.c.md#tab_alive), [`tab_anchor_query_ex`](src.tab_parent.c.md#tab_anchor_query_ex), [`tab_eval`](src.tab_parent.c.md#tab_eval), [`tab_geometry_async`](src.tab_parent.c.md#tab_geometry_async), [`tab_input_async`](src.tab_parent.c.md#tab_input_async), [`tab_load_full`](src.tab_parent.c.md#tab_load_full), [`tab_tick_async`](src.tab_parent.c.md#tab_tick_async)
+
+---
+
+<a id="read_field"></a>
+
+### `read_field`
+
+`function` | [src/tab_internal.h:395](../../src/tab_internal.h#L395)
+
+```c
+int read_field(int fd, char **out, size_t *out_len);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `fd` | `int` |  |  |
+| `out` | `char **` |  |  |
+| `out_len` | `size_t *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`tab_eval`](src.tab_parent.c.md#tab_eval), [`tab_load_full`](src.tab_parent.c.md#tab_load_full)
+
+---
+
+<a id="read_view"></a>
+
+### `read_view`
+
+`function` | [src/tab_internal.h:396](../../src/tab_internal.h#L396)
+
+```c
+int read_view(int fd, pv_view **out);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `fd` | `int` |  |  |
+| `out` | `pv_view **` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`tab_load_full`](src.tab_parent.c.md#tab_load_full)
+
+---
+
+<a id="read_console"></a>
+
+### `read_console`
+
+`function` | [src/tab_internal.h:397](../../src/tab_internal.h#L397)
+
+```c
+int read_console(int fd, fb_buffer *out);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `fd` | `int` |  |  |
+| `out` | `fb_buffer *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`tab_eval`](src.tab_parent.c.md#tab_eval), [`tab_load_full`](src.tab_parent.c.md#tab_load_full)
+
+---
+
+<a id="write_op"></a>
+
+### `write_op`
+
+`function` | [src/tab_internal.h:398](../../src/tab_internal.h#L398)
+
+```c
+int write_op(tab *t, uint8_t op);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+| `op` | `uint8_t` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="tab_retire_batch"></a>
+
+### `tab_retire_batch`
+
+`function` | [src/tab_internal.h:401](../../src/tab_internal.h#L401)
+
+```c
+void tab_retire_batch(tab *t);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+
+*Called by:* [`tab_close`](src.tab_parent.c.md#tab_close)
+
+---
+
+<a id="tab_subreq_permitted"></a>
+
+### `tab_subreq_permitted`
+
+`function` | [src/tab_internal.h:402](../../src/tab_internal.h#L402)
+
+```c
+int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);
+```
+
+Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants for this load, never the worker's claims): net_allowed permits any well-formed method; css_allowed alone permits exactly "GET"; a NULL/empty method or no grant is refused.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `net_allowed` | `int` |  |  |
+| `css_allowed` | `int` |  |  |
+| `method` | `char *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`tab_subreq_permitted`](#tab_subreq_permitted) (include/tab.h:387).
+
+---
+
+<a id="tab_write_reply"></a>
+
+### `tab_write_reply`
+
+`function` | [src/tab_internal.h:403](../../src/tab_internal.h#L403)
+
+```c
+int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen, const char *rctype, const char *rhdrs, int ms);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+| `ok` | `int` |  |  |
+| `status` | `int` |  |  |
+| `rbody` | `char *` |  |  |
+| `rlen` | `size_t` |  |  |
+| `rctype` | `char *` |  |  |
+| `rhdrs` | `char *` |  |  |
+| `ms` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="tab_fetch_with"></a>
+
+### `tab_fetch_with`
+
+`function` | [src/tab_internal.h:405](../../src/tab_internal.h#L405)
+
+```c
+int tab_fetch_with(tab_fetch_fn fn, void *fctx, const char *method, const char *url, const char *body, size_t blen, const char *rawh, int *status, char **rbody, size_t *rlen, char **rctype, char **out_hdrs)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `fn` | `tab_fetch_fn` |  |  |
+| `fctx` | `void *` |  |  |
+| `method` | `char *` |  |  |
+| `url` | `char *` |  |  |
+| `body` | `char *` |  |  |
+| `blen` | `size_t` |  |  |
+| `rawh` | `char *` |  |  |
+| `status` | `int *` |  |  |
+| `rbody` | `char **` |  |  |
+| `rlen` | `size_t *` |  |  |
+| `rctype` | `char **` |  |  |
+| `out_hdrs` | `char **` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`tab_fetch_one`](src.tab.c.md#tab_fetch_one)
+
+---
+
+<a id="tab_fetch_one"></a>
+
+### `tab_fetch_one`
+
+`function` | [src/tab_internal.h:408](../../src/tab_internal.h#L408)
+
+```c
+int tab_fetch_one(tab *t, const char *method, const char *url, const char *body, size_t blen, const char *rawh, int *status, char **rbody, size_t *rlen, char **rctype, char **out_hdrs);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+| `method` | `char *` |  |  |
+| `url` | `char *` |  |  |
+| `body` | `char *` |  |  |
+| `blen` | `size_t` |  |  |
+| `rawh` | `char *` |  |  |
+| `status` | `int *` |  |  |
+| `rbody` | `char **` |  |  |
+| `rlen` | `size_t *` |  |  |
+| `rctype` | `char **` |  |  |
+| `out_hdrs` | `char **` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="tab_read_subreq_fields"></a>
+
+### `tab_read_subreq_fields`
+
+`function` | [src/tab_internal.h:411](../../src/tab_internal.h#L411)
+
+```c
+int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen, char **rawh, size_t *hlen);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+| `method` | `char **` |  |  |
+| `url` | `char **` |  |  |
+| `body` | `char **` |  |  |
+| `blen` | `size_t *` |  |  |
+| `rawh` | `char **` |  |  |
+| `hlen` | `size_t *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="tab_op_budget_us"></a>
+
+### `tab_op_budget_us`
+
+`function` | [src/tab_internal.h:413](../../src/tab_internal.h#L413)
+
+```c
+int64_t tab_op_budget_us(const tab *t);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+
+**Returns:** `int64_t`
+
+---
+
+<a id="tab_serve_subreq"></a>
+
+### `tab_serve_subreq`
+
+`function` | [src/tab_internal.h:414](../../src/tab_internal.h#L414)
+
+```c
+int tab_serve_subreq(tab *t, int net_granted, int css_granted);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `tab *` |  |  |
+| `net_granted` | `int` |  |  |
+| `css_granted` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="tab_net_fn_free"></a>
+
+### `tab_net_fn_free`
+
+`function` | [src/tab_internal.h:415](../../src/tab_internal.h#L415)
+
+```c
+void tab_net_fn_free(void *p);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `p` | `void *` |  |  |
+
+---
+
+<a id="tab_batch_fill"></a>
+
+### `tab_batch_fill`
+
+`function` | [src/tab_internal.h:416](../../src/tab_internal.h#L416)
+
+```c
+int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs, sqb_res *out);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ok` | `int` |  |  |
+| `status` | `int` |  |  |
+| `rbody` | `char *` |  |  |
+| `rlen` | `size_t` |  |  |
+| `rctype` | `char *` |  |  |
+| `rhdrs` | `char *` |  |  |
+| `out` | `sqb_res *` |  |  |
+
+**Returns:** `int`
+
+---
+
+## Macros
+
+<a id="tab_iobuf_bytes"></a>
+
+### `TAB_IOBUF_BYTES`
+
+`macro` | [src/tab_internal.h:62](../../src/tab_internal.h#L62)
+
+```c
+#define TAB_IOBUF_BYTES
+```
+
+Batched pipe I/O for the view codec. write_view/read_view move one int32 block and one length-prefixed string at a time: ~46 000 read(2) and as many write(2) calls for a single Wikipedia page, each a context switch for 4-64 bytes.
+
+Inside those two functions the traffic goes through a per-THREAD 64 KiB buffer instead (no state is shared: the async tick thread and the caller each have their own). The byte stream is unchanged. Writes are flushed before write_view returns. A read buffer may hold the bytes that follow the view in the same reply: they stay in it and the next read on that fd consumes them first, so no byte is ever lost; the protocol is request/response lockstep, so nothing beyond the reply can be in the pipe.
+
+---
+
+<a id="tab_screen_w"></a>
+
+### `TAB_SCREEN_W`
+
+`macro` | [src/tab_internal.h:88](../../src/tab_internal.h#L88)
+
+```c
+#define TAB_SCREEN_W
+```
+
+Fixed, normalized output size; fp_bucket_screen snaps it the same for all.
+
+---
+
+<a id="tab_wire_head_n"></a>
+
+### `TAB_WIRE_HEAD_N`
+
+`macro` | [src/tab_internal.h:93](../../src/tab_internal.h#L93)
+
+```c
+#define TAB_WIRE_HEAD_N
+```
+
+IPC wire block widths.
+
+Single source of truth for write_view/read_view. Change requires same-diff in both functions; _Static_assert below enforces.
+
+---
+
+<a id="tab_wire_a_n"></a>
+
+### `TAB_WIRE_A_N`
+
+`macro` | [src/tab_internal.h:94](../../src/tab_internal.h#L94)
+
+```c
+#define TAB_WIRE_A_N
+```
+
+---
+
+<a id="tab_wire_b_n"></a>
+
+### `TAB_WIRE_B_N`
+
+`macro` | [src/tab_internal.h:95](../../src/tab_internal.h#L95)
+
+```c
+#define TAB_WIRE_B_N
+```
+
+---
+
+<a id="tab_wire_box_f_n"></a>
+
+### `TAB_WIRE_BOX_F_N`
+
+`macro` | [src/tab_internal.h:96](../../src/tab_internal.h#L96)
+
+```c
+#define TAB_WIRE_BOX_F_N
+```
+
+---
+
+<a id="tab_wire_grid_n"></a>
+
+### `TAB_WIRE_GRID_N`
+
+`macro` | [src/tab_internal.h:97](../../src/tab_internal.h#L97)
+
+```c
+#define TAB_WIRE_GRID_N
+```
+
+---
+
+<a id="tab_max_runs"></a>
+
+### `TAB_MAX_RUNS`
+
+`macro` | [src/tab_internal.h:101](../../src/tab_internal.h#L101)
+
+```c
+#define TAB_MAX_RUNS
+```
+
+Anti-amplification cap on the number of display-list runs the parent will accept from the (possibly exploited) child.
+
+Plenty for any real page.
+
+---
+
+<a id="pv_max_containers_wire"></a>
+
+### `PV_MAX_CONTAINERS_WIRE`
+
+`macro` | [src/tab_internal.h:105](../../src/tab_internal.h#L105)
+
+```c
+#define PV_MAX_CONTAINERS_WIRE
+```
+
+Upper bound on the container table coming off the wire.
+
+Mirrors page_view's own PV_MAX_CONTAINERS: the worker can never register more than that, so a larger count is a corrupt or hostile stream and the whole view is rejected.
+
+---
+
+<a id="tab_max_url"></a>
+
+### `TAB_MAX_URL`
+
+`macro` | [src/tab_internal.h:108](../../src/tab_internal.h#L108)
+
+```c
+#define TAB_MAX_URL
+```
+
+Cap on the page URL carried by OP_LOAD (URLs are small; defensive vs a desync).
+
+---
+
+<a id="tab_max_ws_msg"></a>
+
+### `TAB_MAX_WS_MSG`
+
+`macro` | [src/tab_internal.h:122](../../src/tab_internal.h#L122)
+
+```c
+#define TAB_MAX_WS_MSG
+```
+
+A WebSocket message pushed to the page (OP_WS_EVENT) is bounded like the connection's own per-message cap.
+
+---
+
+<a id="tab_max_storage"></a>
+
+### `TAB_MAX_STORAGE`
+
+`macro` | [src/tab_internal.h:126](../../src/tab_internal.h#L126)
+
+```c
+#define TAB_MAX_STORAGE
+```
+
+A localStorage snapshot on the wire: the quota plus the per-pair framing of a store of WST_MAX_KEYS pairs (spec/web_storage.md).
+
+---
+
+<a id="tab_max_hist_ops"></a>
+
+### `TAB_MAX_HIST_OPS`
+
+`macro` | [src/tab_internal.h:130](../../src/tab_internal.h#L130)
+
+```c
+#define TAB_MAX_HIST_OPS
+```
+
+History ops one response may carry (2 x JD_HIST_MAX: every push can be followed by a coalesced replace) and the bytes of their serialised form.
+
+---
+
+<a id="tab_max_hist_bytes"></a>
+
+### `TAB_MAX_HIST_BYTES`
+
+`macro` | [src/tab_internal.h:131](../../src/tab_internal.h#L131)
+
+```c
+#define TAB_MAX_HIST_BYTES
+```
+
+---
+
+<a id="tab_frame_opener_bit"></a>
+
+### `TAB_FRAME_OPENER_BIT`
+
+`macro` | [src/tab_internal.h:133](../../src/tab_internal.h#L133)
+
+```c
+#define TAB_FRAME_OPENER_BIT
+```
+
+window.open targets one response may carry (the shim records at most 4).
+
+---
+
+<a id="tab_max_open_bytes"></a>
+
+### `TAB_MAX_OPEN_BYTES`
+
+`macro` | [src/tab_internal.h:134](../../src/tab_internal.h#L134)
+
+```c
+#define TAB_MAX_OPEN_BYTES
+```
+
+OP_LOAD frame byte: the load has a live opener
+
+---
+
+<a id="tab_max_geom_words"></a>
+
+### `TAB_MAX_GEOM_WORDS`
+
+`macro` | [src/tab_internal.h:137](../../src/tab_internal.h#L137)
+
+```c
+#define TAB_MAX_GEOM_WORDS
+```
+
+OP_GEOM payload bound in int32 words: a full js_geom table.
+
+---
+
+<a id="tab_max_async_pending"></a>
+
+### `TAB_MAX_ASYNC_PENDING`
+
+`macro` | [src/tab_internal.h:151](../../src/tab_internal.h#L151)
+
+```c
+#define TAB_MAX_ASYNC_PENDING
+```
+
+---
+
+<a id="tab_max_net_rounds"></a>
+
+### `TAB_MAX_NET_ROUNDS`
+
+`macro` | [src/tab_internal.h:152](../../src/tab_internal.h#L152)
+
+```c
+#define TAB_MAX_NET_ROUNDS
+```
+
+deferred requests outstanding
+
+---
+
+<a id="tab_async_threads"></a>
+
+### `TAB_ASYNC_THREADS`
+
+`macro` | [src/tab_internal.h:153](../../src/tab_internal.h#L153)
+
+```c
+#define TAB_ASYNC_THREADS
+```
+
+drain rounds per operation
+
+---
+
+<a id="tab_max_batch_bytes"></a>
+
+### `TAB_MAX_BATCH_BYTES`
+
+`macro` | [src/tab_internal.h:154](../../src/tab_internal.h#L154)
+
+```c
+#define TAB_MAX_BATCH_BYTES
+```
+
+overlapping fetches (Firefox per-host limit)
+
+---
+
+<a id="tab_max_subreq"></a>
+
+### `TAB_MAX_SUBREQ`
+
+`macro` | [src/tab_internal.h:158](../../src/tab_internal.h#L158)
+
+```c
+#define TAB_MAX_SUBREQ
+```
+
+Per-page subresource caps (anti-DoS): a hostile script cannot drive unbounded fetches or amplification through the parent.
+
+---
+
+<a id="tab_max_subresource"></a>
+
+### `TAB_MAX_SUBRESOURCE`
+
+`macro` | [src/tab_internal.h:159](../../src/tab_internal.h#L159)
+
+```c
+#define TAB_MAX_SUBRESOURCE
+```
+
+---
+
+<a id="tab_max_js_jobs"></a>
+
+### `TAB_MAX_JS_JOBS`
+
+`macro` | [src/tab_internal.h:160](../../src/tab_internal.h#L160)
+
+```c
+#define TAB_MAX_JS_JOBS
+```
+
+matches SF_DEFAULT_MAX_BODY; modern app bundles (e.g. youtube main) exceed 8 MiB
+
+---
+
+<a id="tab_cq_rederive_max"></a>
+
+### `TAB_CQ_REDERIVE_MAX`
+
+`macro` | [src/tab_internal.h:233](../../src/tab_internal.h#L233)
+
+```c
+#define TAB_CQ_REDERIVE_MAX
+```
+
+Re-derivations one DOM generation may spend on container widths that moved.
+
+---
+
+<a id="tab_max_extern_css"></a>
+
+### `TAB_MAX_EXTERN_CSS`
+
+`macro` | [src/tab_internal.h:253](../../src/tab_internal.h#L253)
+
+```c
+#define TAB_MAX_EXTERN_CSS
+```
+
+Cap on the accumulated external stylesheet text (same order as page_view's PV_MAX_STYLE_BYTES): a sheet that would overflow it is dropped WHOLE (fail closed, never truncated mid-rule).
+
+---
+
+<a id="tab_cancel_poll_ms"></a>
+
+### `TAB_CANCEL_POLL_MS`
+
+`macro` | [src/tab_internal.h:340](../../src/tab_internal.h#L340)
+
+```c
+#define TAB_CANCEL_POLL_MS
+```
+
+Waits for the worker's next frame while the load may still be wanted; -1 = cancelled.
+
+---
+
+## Variables
+
+<a id="tl_rbuf"></a>
+
+### `tl_rbuf`
+
+`variable` `extern` | [src/tab_internal.h:344](../../src/tab_internal.h#L344)
+
+```c
+extern _Thread_local tab_iobuf tl_rbuf;
+```
+
+---
+
+<a id="tl_wbuf"></a>
+
+### `tl_wbuf`
+
+`variable` `extern` | [src/tab_internal.h:345](../../src/tab_internal.h#L345)
+
+```c
+extern _Thread_local tab_iobuf tl_wbuf;
+```
+
+---

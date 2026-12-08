@@ -80,8 +80,6 @@ cch_path *cch_path_new(void);
 
 **Returns:** `cch_path *`
 
-*Called by:* [`PV_STYLE_RESERVE_MAX`](src.page_view.c.md#pv_style_reserve_max)
-
 ---
 
 <a id="cch_path_free"></a>
@@ -99,8 +97,6 @@ void cch_path_free(cch_path *pa);
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `pa` | `cch_path *` |  |  |
-
-*Called by:* [`PV_STYLE_RESERVE_MAX`](src.page_view.c.md#pv_style_reserve_max)
 
 ---
 
@@ -126,8 +122,6 @@ This is the single source of truth for selector matching: the DOM's querySelecto
 | `sel` | `css_sel *` |  |  |
 
 **Returns:** `int`
-
-*Called by:* [`attributes`](src.page_view.c.md#attributes)
 
 ---
 

@@ -74,4 +74,6 @@ fm_status fm_build(const char *base, const char *action, fm_method method, const
 
 *Calls:* [`fm_encode`](#fm_encode), [`url_validate_https`](src.url.c.md#url_validate_https), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
+*Called by:* [`submit_form_now`](gui.bui_events.c.md#submit_form_now)
+
 ---

@@ -48,7 +48,7 @@ pv_status pv_canvas_add(pv_view *v, int32_t node, uint32_t w, uint32_t h, const 
 
 *Calls:* [`pv_canvas_find`](#pv_canvas_find), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`rd_build`](src.render_doc.c.md#rd_build)
+*Called by:* [`rd_build`](src.render_doc.c.md#rd_build), [`child_attach_canvases`](src.tab_child_ev.c.md#child_attach_canvases)
 
 ---
 

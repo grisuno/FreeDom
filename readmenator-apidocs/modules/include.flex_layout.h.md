@@ -344,8 +344,6 @@ Never fails: anything unresolvable falls back to auto placement.
 | `pos0` | `int *` |  |  |
 | `span` | `int *` |  |  |
 
-*Called by:* [`walk`](src.page_view.c.md#walk)
-
 ---
 
 <a id="fx_autofill_count"></a>
@@ -386,7 +384,7 @@ int fx_grid_column_count(int flow, int cols, int rows, size_t items);
 
 Column count of a grid container (CSS Grid 1 8.5).
 
-With `grid-auto-flow: column` (flow == 2, css_grid_flow) and no explicit rows, items fill a single row and each one opens an implicit column, so the count is max(declared, items); every other case keeps [`cols`](#cols). Never below 1, never above FX_GRID_COLS_MAX: [`items`](gui.browser_ui.c.md#items) comes from the confined worker. Pure.
+With `grid-auto-flow: column` (flow == 2, css_grid_flow) and no explicit rows, items fill a single row and each one opens an implicit column, so the count is max(declared, items); every other case keeps [`cols`](#cols). Never below 1, never above FX_GRID_COLS_MAX: [`items`](gui.bui_container.c.md#items) comes from the confined worker. Pure.
 
 **Parameters**
 

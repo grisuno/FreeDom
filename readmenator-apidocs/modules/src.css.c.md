@@ -1,38 +1,10 @@
 # `src/css.c`
 
-> Source: [src/css.c:1](../../src/css.c#L1) | language `c` | coverage 27.3% | [API index](../index.md)
+> Source: [src/css.c:1](../../src/css.c#L1) | language `c` | coverage 43.8% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`css_rule`](#css_rule), [`css_sheet`](#css_sheet), [`len_rebase_ctx`](#len_rebase_ctx), [`css_match`](#css_match), [`css_cand`](#css_cand)
-- **Functions:** [`emit`](#emit), [`css_decl`](#css_decl), [`through`](#through), [`text`](#text), [`number`](#number), [`layer`](#layer), [`item`](#item), [`order`](#order), [`blur`](#blur), [`axis`](#axis), [`cap`](#cap), [`empty`](#empty), [`declaration`](#declaration), [`column`](#column), [`var`](#var), [`matrix`](#matrix), [`LIST`](#list), [`translate3d`](#translate3d), [`translateX`](#translatex), [`parse_angle_deg`](#parse_angle_deg), [`expand_transform_list`](#expand_transform_list), [`translateZ`](#translatez), [`function`](#function), [`shorthand`](#shorthand), [`property`](#property), [`writing`](#writing), [`shorthand`](#shorthand), [`caller`](#caller), [`multiplying`](#multiplying), [`written`](#written), [`slots`](#slots), [`sentinel`](#sentinel), [`here`](#here), [`csel_substr`](#csel_substr), [`download`](#download), [`var`](#var), [`css_parse`](#css_parse), [`css_parse_media`](#css_parse_media), [`css_parse_scoped`](#css_parse_scoped), [`css_parse_logged`](#css_parse_logged), [`consumer`](#consumer), [`css_free`](#css_free), [`page_view`](#page_view), [`parent`](#parent), [`css_ua_heading_em`](#css_ua_heading_em), [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag), [`css_resolve_el`](#css_resolve_el), [`css_resolve_el_ex`](#css_resolve_el_ex), [`css_resolve_pseudo`](#css_resolve_pseudo), [`css_resolve`](#css_resolve), [`NULL`](#null), [`css_font_face_count`](#css_font_face_count), [`css_font_face_at`](#css_font_face_at), [`css_parse_inline`](#css_parse_inline), [`css_sheet_uses_containers`](#css_sheet_uses_containers), [`css_sheet_uses_counters`](#css_sheet_uses_counters)
-- **Macros:** [`CSS_INIT_SELS`](#css_init_sels), [`CSS_INIT_DECLS`](#css_init_decls), [`CSS_DECL_SLOTS_MIN`](#css_decl_slots_min), [`CSS_INIT_RULES`](#css_init_rules), [`CSS_SELS_PER_GROUP`](#css_sels_per_group), [`CSS_INLINE_DECLS`](#css_inline_decls), [`P_META_CUSTOM`](#p_meta_custom), [`P_META_VARSRC`](#p_meta_varsrc), [`CSS_MAX_RAW`](#css_max_raw), [`CSS_WIDE_RESET`](#css_wide_reset), [`AUTO_REJECT`](#auto_reject), [`AUTO_VALUE`](#auto_value), [`AUTO_RESET`](#auto_reset), [`AUTO_RESET_NONE`](#auto_reset_none), [`CSS_ANIM_ITERS_FINITE_MAX`](#css_anim_iters_finite_max), [`CSS_ATTR_MARK`](#css_attr_mark), [`CSS_ATTR_SEP`](#css_attr_sep), [`CSS_MAX_CQ`](#css_max_cq), [`CSS_CQ_TEXT_MAX`](#css_cq_text_max), [`CSS_MEDIA_MAX_DEPTH`](#css_media_max_depth), [`CSS_VAR_POOL`](#css_var_pool)
-
-## Type Diagram
-
-```mermaid
-classDiagram
-    direction LR
-    class css_rule
-    <<struct>> css_rule
-    class css_sheet
-    <<struct>> css_sheet
-    css_sheet : CSS_MAX_FONT_FACES()
-    class css_sheet_css_cq
-    <<struct>> css_sheet_css_cq
-    class css_sheet_css_keyframe_stop
-    <<struct>> css_sheet_css_keyframe_stop
-    class len_rebase_ctx
-    <<struct>> len_rebase_ctx
-    class len_rebase_ctx_rem_px
-    <<type_alias>> len_rebase_ctx_rem_px
-    class css_match
-    <<struct>> css_match
-    class css_cand
-    <<struct>> css_cand
-    class css_cand_idx
-    <<type_alias>> css_cand_idx
-```
+- **Functions:** [`parse_num`](#parse_num), [`interp_color`](#interp_color), [`css_wide_keyword`](#css_wide_keyword), [`bg_alpha_of`](#bg_alpha_of), [`interp_bg`](#interp_bg), [`expand_bg_image`](#expand_bg_image), [`expand_background`](#expand_background), [`emit_len`](#emit_len), [`expand_box4`](#expand_box4), [`expand_box2`](#expand_box2), [`interp_len`](#interp_len), [`interp_lp`](#interp_lp), [`lp_can_be_nonneg`](#lp_can_be_nonneg), [`next_ws_token`](#next_ws_token), [`interp_align`](#interp_align), [`interp_fontsize_ex`](#interp_fontsize_ex), [`anim_iters`](#anim_iters), [`interp_lineheight`](#interp_lineheight), [`interp_weight`](#interp_weight), [`interp_style`](#interp_style), [`interp_textdeco`](#interp_textdeco), [`interp_display`](#interp_display), [`interp_gap`](#interp_gap), [`interp_justify`](#interp_justify), [`expand_grid_template_cols`](#expand_grid_template_cols), [`interp_fontfamily`](#interp_fontfamily), [`interp_texttransform`](#interp_texttransform), [`interp_opacity`](#interp_opacity), [`expand_valign`](#expand_valign), [`interp_transition_property`](#interp_transition_property), [`interp_whitespace`](#interp_whitespace), [`interp_tabsize`](#interp_tabsize), [`interp_textdeco_style`](#interp_textdeco_style), [`interp_textdeco_thickness`](#interp_textdeco_thickness), [`interp_aspect_ratio`](#interp_aspect_ratio), [`interp_direction`](#interp_direction), [`interp_liststyle`](#interp_liststyle), [`emit_spacing`](#emit_spacing), [`expand_shadow`](#expand_shadow), [`interp_position`](#interp_position), [`interp_boxsizing`](#interp_boxsizing), [`interp_float`](#interp_float), [`interp_clear`](#interp_clear), [`interp_visibility`](#interp_visibility), [`interp_overflow`](#interp_overflow), [`interp_cursor`](#interp_cursor), [`interp_text_overflow`](#interp_text_overflow), [`interp_word_break`](#interp_word_break), [`interp_overflow_wrap`](#interp_overflow_wrap), [`interp_border_collapse`](#interp_border_collapse), [`number`](#number), [`interp_empty_cells`](#interp_empty_cells), [`interp_caption_side`](#interp_caption_side), [`interp_table_layout`](#interp_table_layout), [`interp_font_variant`](#interp_font_variant), [`interp_hyphens`](#interp_hyphens), [`interp_user_select`](#interp_user_select), [`interp_caret_color`](#interp_caret_color), [`interp_appearance`](#interp_appearance), [`interp_pointer_events`](#interp_pointer_events), [`interp_bg_repeat2`](#interp_bg_repeat2), [`layer`](#layer), [`expand_background_layer`](#expand_background_layer), [`expand_mask_geometry`](#expand_mask_geometry), [`emit_mask_image`](#emit_mask_image), [`interp_bg_size`](#interp_bg_size), [`interp_bg_clip`](#interp_bg_clip), [`interp_bg_origin`](#interp_bg_origin), [`interp_bg_attachment`](#interp_bg_attachment), [`interp_isolation`](#interp_isolation), [`interp_contain`](#interp_contain), [`interp_content_visibility`](#interp_content_visibility), [`interp_image_rendering`](#interp_image_rendering), [`interp_color_scheme`](#interp_color_scheme), [`interp_accent_color`](#interp_accent_color), [`interp_print_color_adjust`](#interp_print_color_adjust), [`interp_forced_color_adjust`](#interp_forced_color_adjust), [`interp_mix_blend_mode`](#interp_mix_blend_mode), [`interp_object_pos`](#interp_object_pos), [`interp_object_fit`](#interp_object_fit), [`interp_list_style_pos`](#interp_list_style_pos), [`interp_font_kerning`](#interp_font_kerning), [`interp_text_rendering`](#interp_text_rendering), [`interp_font_stretch`](#interp_font_stretch), [`interp_resize`](#interp_resize), [`interp_scroll_behavior`](#interp_scroll_behavior), [`interp_overscroll_behavior`](#interp_overscroll_behavior), [`interp_backface_visibility`](#interp_backface_visibility), [`interp_border_style`](#interp_border_style), [`interpret_decls`](#interpret_decls), [`csel_substr`](#csel_substr), [`cq_holds`](#cq_holds), [`collect_custom_props_scoped`](#collect_custom_props_scoped), [`parse_block`](#parse_block), [`download`](#download)
 
 ## Call Graph
 
@@ -40,288 +12,1175 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_src_css_c__blur(["blur"])
-    n_src_css_c__csel_substr(["csel_substr"])
-    n_src_css_c__declaration(["declaration"])
-    n_src_css_c__function(["function"])
-    n_src_css_c__expand_transform_list(["expand_transform_list"])
-    n_src_css_c__matrix(["matrix"])
-    n_src_css_c__parse_angle_deg(["parse_angle_deg"])
-    n_src_css_c__translate3d(["translate3d"])
-    n_src_css_c__CSS_WIDE_RESET(["CSS_WIDE_RESET"])
-    n_include_css_select_h__csel_ci_eq["css_select.csel_ci_eq"]
-    n_src_css_c__AUTO_RESET_NONE(["AUTO_RESET_NONE"])
-    n_include_css_box_h__cb_emit_len["css_box.cb_emit_len"]
     n_src_css_c__number(["number"])
-    n_src_css_box_c__interp_len["css_box.interp_len"]
+    n_src_css_c__interp_len(["interp_len"])
+    n_src_css_c__parse_num(["parse_num"])
     n_src_css_c__layer(["layer"])
-    n_src_css_c__item(["item"])
-    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_css_color_c__strncmp["css_color.strncmp"]
-    n_src_css_c__axis(["axis"])
-    n_src_css_c__CSS_ATTR_SEP(["CSS_ATTR_SEP"])
-    n_include_css_select_h__csel_unescape["css_select.csel_unescape"]
-    n_include_css_h__css_style_translate["css.css_style.translate"]
-    n_include_css_select_h__csel_span_eq["css_select.csel_span_eq"]
-    n_src_css_c__shorthand(["shorthand"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
-    n_src_css_c__blur --> n_src_css_c__csel_substr
-    n_src_css_c__declaration --> n_src_css_c__csel_substr
-    n_src_css_c__function --> n_src_css_c__expand_transform_list
-    n_src_css_c__function --> n_src_css_c__matrix
-    n_src_css_c__function --> n_src_css_c__parse_angle_deg
-    n_src_css_c__function --> n_src_css_c__translate3d
-    n_src_css_c__CSS_WIDE_RESET -.-> n_include_css_select_h__csel_ci_eq
-    n_src_css_c__AUTO_RESET_NONE -.-> n_include_css_box_h__cb_emit_len
-    n_src_css_c__number -.-> n_src_css_box_c__interp_len
-    n_src_css_c__layer -.-> n_include_css_select_h__csel_ci_eq
-    n_src_css_c__item -.-> n_src_wamr_glue_c__memcpy
-    n_src_css_c__blur -.-> n_include_css_select_h__csel_ci_eq
-    n_src_css_c__blur -.-> n_src_css_box_c__interp_len
-    n_src_css_c__blur -.-> n_src_css_color_c__strncmp
-    n_src_css_c__axis -.-> n_include_css_select_h__csel_ci_eq
-    n_src_css_c__CSS_ATTR_SEP -.-> n_include_css_select_h__csel_unescape
-    n_src_css_c__CSS_ATTR_SEP -.-> n_src_wamr_glue_c__memcpy
-    n_src_css_c__declaration -.-> n_include_css_select_h__csel_ci_eq
-    n_src_css_c__function -.-> n_include_css_h__css_style_translate
-    n_src_css_c__function -.-> n_include_css_select_h__csel_ci_eq
-    n_src_css_c__function -.-> n_include_css_select_h__csel_span_eq
-    n_src_css_c__shorthand -.-> n_gui_browser_ui_c__strcmp
+    n_src_css_c__interp_lp(["interp_lp"])
+    n_src_css_c__expand_background_layer(["expand_background_layer"])
+    n_src_css_c__interp_bg_repeat2(["interp_bg_repeat2"])
+    n_src_css_c__next_ws_token(["next_ws_token"])
+    n_src_css_c__expand_mask_geometry(["expand_mask_geometry"])
+    n_src_css_c__emit_mask_image(["emit_mask_image"])
+    n_src_css_c__css_wide_keyword(["css_wide_keyword"])
+    n_src_css_c__interp_object_pos(["interp_object_pos"])
+    n_src_css_c__parse_block(["parse_block"])
+    n_src_css_c__interpret_decls(["interpret_decls"])
+    n_include_css_select_h__csel_ci_eq["css_select.csel_ci_eq"]
+    n_src_css_c__expand_bg_image(["expand_bg_image"])
+    n_include_css_gradient_h__cg_expand_bg_image["css_gradient.cg_expand_bg_image"]
+    n_src_css_c__emit_len(["emit_len"])
+    n_include_css_box_h__cb_emit_len["css_box.cb_emit_len"]
+    n_src_css_c__expand_box4(["expand_box4"])
+    n_include_css_box_h__cb_expand_box4["css_box.cb_expand_box4"]
+    n_src_css_c__lp_can_be_nonneg(["lp_can_be_nonneg"])
+    n_include_css_box_h__cb_lp_can_be_nonneg["css_box.cb_lp_can_be_nonneg"]
+    n_include_css_box_h__cb_next_ws_token["css_box.cb_next_ws_token"]
+    n_src_css_c__interp_opacity(["interp_opacity"])
+    n_include_css_text_h__ct_interp_opacity["css_text.ct_interp_opacity"]
+    n_src_css_c__interp_transition_property(["interp_transition_property"])
+    n_include_css_text_h__ct_interp_transition_property["css_text.ct_interp_transition_property"]
+    n_src_css_c__interp_position(["interp_position"])
+    n_src_css_c__interp_boxsizing(["interp_boxsizing"])
+    n_src_css_c__interp_float(["interp_float"])
+    n_src_css_c__interp_clear(["interp_clear"])
+    n_src_css_c__interp_visibility(["interp_visibility"])
+    n_src_css_c__number --> n_src_css_c__interp_len
+    n_src_css_c__number --> n_src_css_c__parse_num
+    n_src_css_c__layer --> n_src_css_c__interp_lp
+    n_src_css_c__expand_background_layer --> n_src_css_c__interp_bg_repeat2
+    n_src_css_c__expand_background_layer --> n_src_css_c__next_ws_token
+    n_src_css_c__expand_mask_geometry --> n_src_css_c__interp_bg_repeat2
+    n_src_css_c__emit_mask_image --> n_src_css_c__css_wide_keyword
+    n_src_css_c__emit_mask_image --> n_src_css_c__expand_background_layer
+    n_src_css_c__interp_object_pos --> n_src_css_c__next_ws_token
+    n_src_css_c__parse_block --> n_src_css_c__interpret_decls
+    n_src_css_c__parse_block --> n_src_css_c__parse_num
+    n_src_css_c__css_wide_keyword -.-> n_include_css_select_h__csel_ci_eq
+    n_src_css_c__expand_bg_image -.-> n_include_css_gradient_h__cg_expand_bg_image
+    n_src_css_c__emit_len -.-> n_include_css_box_h__cb_emit_len
+    n_src_css_c__expand_box4 -.-> n_include_css_box_h__cb_expand_box4
+    n_src_css_c__lp_can_be_nonneg -.-> n_include_css_box_h__cb_lp_can_be_nonneg
+    n_src_css_c__next_ws_token -.-> n_include_css_box_h__cb_next_ws_token
+    n_src_css_c__interp_opacity -.-> n_include_css_text_h__ct_interp_opacity
+    n_src_css_c__interp_transition_property -.-> n_include_css_text_h__ct_interp_transition_property
+    n_src_css_c__interp_position -.-> n_include_css_select_h__csel_ci_eq
+    n_src_css_c__interp_boxsizing -.-> n_include_css_select_h__csel_ci_eq
+    n_src_css_c__interp_float -.-> n_include_css_select_h__csel_ci_eq
+    n_src_css_c__interp_clear -.-> n_include_css_select_h__csel_ci_eq
+    n_src_css_c__interp_visibility -.-> n_include_css_select_h__csel_ci_eq
 ```
-
-## Structs
-
-<a id="css_rule"></a>
-
-### `css_rule`
-
-`struct` | [src/css.c:103](../../src/css.c#L103)
-
-```c
-typedef struct { size_t start, count; } css_rule;
-```
-
----
-
-<a id="css_sheet"></a>
-
-### `css_sheet`
-
-`struct` | [src/css.c:105](../../src/css.c#L105)
-
-```c
-struct css_sheet
-```
-
-**Members**
-
-| Member | Kind | Summary |
-|---|---|---|
-| [`css_cq`](#css_sheet-css_cq) | struct | @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element. cq[k].text is the prelude, parent the 1-based enclosing condition (0 =... |
-| [`css_keyframe_stop`](#css_sheet-css_keyframe_stop) | struct |  |
-| [`CSS_MAX_FONT_FACES`](#css_sheet-css_max_font_faces) | macro | @font-face declarations (v1: font-family name + src URL). |
-
-<a id="css_sheet-css_cq"></a>
-
-#### `css_sheet.css_cq`
-
-`struct` | [src/css.c:142](../../src/css.c#L142)
-
-```c
-struct css_cq { char *text; int parent; int max_w; } *cq;
-```
-
-@container conditions (spec/css_mq.md): a rule inside one is kept and gated per element. cq[k].text is the prelude, parent the 1-based enclosing condition (0 = none), max_w the render width its layout-free bound is taken against. cur_cq is the condition the parser is inside.
-
-Owned; emptied by sheet_rewind.
-
-<a id="css_sheet-css_keyframe_stop"></a>
-
-#### `css_sheet.css_keyframe_stop`
-
-`struct` | [src/css.c:152](../../src/css.c#L152)
-
-```c
-struct css_keyframe_stop
-```
-
-<a id="css_sheet-css_max_font_faces"></a>
-
-#### `css_sheet.CSS_MAX_FONT_FACES`
-
-`macro` | [src/css.c:173](../../src/css.c#L173)
-
-```c
-#define CSS_MAX_FONT_FACES
-```
-
-@font-face declarations (v1: font-family name + src URL).
-
-No I/O, no network — the caller resolves and downloads the URL against the page origin, same as background-image. url() is the only source format that is not discarded (other formats like local() are ignored). The family registers even with an empty src_url (data: URLs overflow the capture cap): element matching is by family hash, and only the trusted parent ever resolves a src (spec/webfont.md b3b).
-
----
-
-<a id="len_rebase_ctx"></a>
-
-### `len_rebase_ctx`
-
-`struct` | [src/css.c:5891](../../src/css.c#L5891)
-
-```c
-typedef struct len_rebase_ctx
-```
-
-Unit scales for len_rebase; a scale <= 0 leaves that unit family untouched.
-
-**Members**
-
-| Member | Kind | Summary |
-|---|---|---|
-| [`rem_px`](#len_rebase_ctx-rem_px) | type_alias | Unit scales for len_rebase; a scale <= 0 leaves that unit family untouched. |
-
-<a id="len_rebase_ctx-rem_px"></a>
-
-#### `len_rebase_ctx.rem_px`
-
-`type_alias` | [src/css.c:5891](../../src/css.c#L5891)
-
-```c
-typedef struct len_rebase_ctx { double rem_px;
-```
-
-Unit scales for len_rebase; a scale <= 0 leaves that unit family untouched.
-
----
-
-<a id="css_match"></a>
-
-### `css_match`
-
-`struct` | [src/css.c:6778](../../src/css.c#L6778)
-
-```c
-typedef struct css_match
-```
-
-One matched selector, remembered between the passes of the element cascade.
-
----
-
-<a id="css_cand"></a>
-
-### `css_cand`
-
-`struct` | [src/css.c:6784](../../src/css.c#L6784)
-
-```c
-typedef struct css_cand
-```
-
-A competing `--name` declaration: cascade key, then its text.
-
-**Members**
-
-| Member | Kind | Summary |
-|---|---|---|
-| [`idx`](#css_cand-idx) | type_alias | A competing `--name` declaration: cascade key, then its text. |
-
-<a id="css_cand-idx"></a>
-
-#### `css_cand.idx`
-
-`type_alias` | [src/css.c:6784](../../src/css.c#L6784)
-
-```c
-typedef struct css_cand { int imp, espec, ord, idx;
-```
-
-A competing `--name` declaration: cascade key, then its text.
-
----
 
 ## Functions
 
-<a id="emit"></a>
+<a id="parse_num"></a>
 
-### `emit`
+### `parse_num`
 
-`function` | [src/css.c:65](../../src/css.c#L65)
+`function` | [src/css.c:18](../../src/css.c#L18)
 
 ```c
-* * It must exceed the most slots ANY single declaration can emit (the widest today * is the `background` shorthand at 12), so that finishing with this much slack * proves no declaration in the rule w
+int parse_num(const char *s, double *out, const char **endp)
 ```
+
+Parses a leading non-negative number (digits + optional fraction).
+
+Returns 1 on success, setting *out and *endp to the first unconsumed char.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `at` | `` the widest today * is the `background` shorthand 12 `` |  |  |
+| `s` | `char *` |  |  |
+| `out` | `double *` |  |  |
+| `endp` | `char **` |  |  |
 
-**Returns:** `* * It must exceed the most slots ANY single declaration can`
+**Returns:** `int`
 
-*Called by:* [`ci_rebase_urls`](src.css_import.c.md#ci_rebase_urls), [`pf_scan`](src.prefetch.c.md#pf_scan), [`wh_on_notify`](src.ws_hub.c.md#wh_on_notify), [`wh_on_readable`](src.ws_hub.c.md#wh_on_readable), [`main`](tools.gen_psl.c.md#main)
+*Called by:* [`number`](#number), [`parse_block`](#parse_block)
 
 ---
 
-<a id="css_decl"></a>
+<a id="interp_color"></a>
 
-### `css_decl`
+### `interp_color`
 
-`function` | [src/css.c:92](../../src/css.c#L92)
+`function` | [src/css.c:33](../../src/css.c#L33)
 
 ```c
-* text and stores the INDEX in the css_decl (int-only, see P_BG_IMAGE_URL);
+int interp_color(const char *v)
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `only` | `int-` |  |  |
-| `P_BG_IMAGE_URL` | `see` |  |  |
+| `v` | `char *` |  |  |
 
-**Returns:** `* text and stores the INDEX in the`
+**Returns:** `int`
 
 ---
 
-<a id="through"></a>
+<a id="css_wide_keyword"></a>
 
-### `through`
+### `css_wide_keyword`
 
-`function` | [src/css.c:220](../../src/css.c#L220)
+`function` | [src/css.c:46](../../src/css.c#L46)
 
 ```c
-* at the two SHARED chokepoints every property funnels through (the generic * dispatch tail, and emit_len for the <length-percentage> family) rather than in a * per-property table that would go stale on the next property added. * * `revert`/`revert-layer` roll back to the previous cascade origin. With one author * origin and a UA sheet expressed as per-tag defaults rather than as declarations, * "the previous origin" IS the unset default here, so they collapse onto the same * handling -- correct by construction rather than by approximation. */ /* wv[] marker: a CSS-wide keyword won a slot some earlier declaration had already * won (and possibly written). Distinct from every length sentinel. */ #define CSS_WIDE_RESET (INT_MIN + 64) /* clear of CSS_LEN_* sentinels (INT_MIN..+5) */
+int css_wide_keyword(const char *v)
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `tail` | `the generic * dispatch` |  |  |
-| `family` | `and emit_len for the <length-percentage>` |  |  |
+| `v` | `char *` |  |  |
 
-**Returns:** `* at the two SHARED chokepoints every property funnels`
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+*Called by:* [`emit_mask_image`](#emit_mask_image)
 
 ---
 
-<a id="text"></a>
+<a id="bg_alpha_of"></a>
 
-### `text`
+### `bg_alpha_of`
 
-`function` | [src/css.c:276](../../src/css.c#L276)
+`function` | [src/css.c:58](../../src/css.c#L58)
 
 ```c
-* source text (rem_rebase, see below) rather than by threading a context here. * * Viewport uni...
+int bg_alpha_of(const char *v)
+```
+
+Alpha (4th) component of the first rgba()/hsla() call inside v, as a percent 0..100; CSS_LEN_UNSET when there is none.
+
+Accepts a bare 0..1 float or an N% form -- the same shapes css_color validates (it parses the channel and discards it; the color itself resolves there unchanged). A malformed alpha yields UNSET here AND an invalid color there, so the declaration still fails closed as a whole.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_bg"></a>
+
+### `interp_bg`
+
+`function` | [src/css.c:62](../../src/css.c#L62)
+
+```c
+int interp_bg(const char *v)
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `below` | `see` |  |  |
+| `v` | `char *` |  |  |
 
-**Returns:** `* source`
+**Returns:** `int`
+
+---
+
+<a id="expand_bg_image"></a>
+
+### `expand_bg_image`
+
+`function` | [src/css.c:70](../../src/css.c#L70)
+
+```c
+int expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+| `CSS_URL_MAX` | `char (*urltab)[ ]` |  |  |
+| `nurl` | `size_t *` |  |  |
+| `urlcap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`cg_expand_bg_image`](include.css_gradient.h.md#cg_expand_bg_image)
+
+---
+
+<a id="expand_background"></a>
+
+### `expand_background`
+
+`function` | [src/css.c:75](../../src/css.c#L75)
+
+```c
+int expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+| `CSS_URL_MAX` | `char (*urltab)[ ]` |  |  |
+| `nurl` | `size_t *` |  |  |
+| `urlcap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="emit_len"></a>
+
+### `emit_len`
+
+`function` | [src/css.c:80](../../src/css.c#L80)
+
+```c
+int emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+| `slot` | `int` |  |  |
+| `val` | `char *` |  |  |
+| `allow_auto` | `int` |  |  |
+| `allow_neg` | `int` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`cb_emit_len`](include.css_box.h.md#cb_emit_len)
+
+---
+
+<a id="expand_box4"></a>
+
+### `expand_box4`
+
+`function` | [src/css.c:85](../../src/css.c#L85)
+
+```c
+int expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `slot_top` | `int` |  |  |
+| `allow_auto` | `int` |  |  |
+| `allow_neg` | `int` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`cb_expand_box4`](include.css_box.h.md#cb_expand_box4)
+
+---
+
+<a id="expand_box2"></a>
+
+### `expand_box2`
+
+`function` | [src/css.c:90](../../src/css.c#L90)
+
+```c
+int expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `slot_start` | `int` |  |  |
+| `slot_end` | `int` |  |  |
+| `allow_auto` | `int` |  |  |
+| `allow_neg` | `int` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_len"></a>
+
+### `interp_len`
+
+`function` | [src/css.c:95](../../src/css.c#L95)
+
+```c
+int interp_len(const char *v, int allow_auto, int *out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+| `allow_auto` | `int` |  |  |
+| `out` | `int *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`number`](#number)
+
+---
+
+<a id="interp_lp"></a>
+
+### `interp_lp`
+
+`function` | [src/css.c:99](../../src/css.c#L99)
+
+```c
+int interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int *out_pm)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+| `allow_auto` | `int` |  |  |
+| `allow_pct` | `int` |  |  |
+| `out_px` | `int *` |  |  |
+| `out_pm` | `int *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`layer`](#layer)
+
+---
+
+<a id="lp_can_be_nonneg"></a>
+
+### `lp_can_be_nonneg`
+
+`function` | [src/css.c:104](../../src/css.c#L104)
+
+```c
+int lp_can_be_nonneg(int px_val, int pct_pm)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `px_val` | `int` |  |  |
+| `pct_pm` | `int` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`cb_lp_can_be_nonneg`](include.css_box.h.md#cb_lp_can_be_nonneg)
+
+---
+
+<a id="next_ws_token"></a>
+
+### `next_ws_token`
+
+`function` | [src/css.c:108](../../src/css.c#L108)
+
+```c
+int next_ws_token(const char **p, char *tok, size_t cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `p` | `char **` |  |  |
+| `tok` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`cb_next_ws_token`](include.css_box.h.md#cb_next_ws_token)
+
+*Called by:* [`expand_background_layer`](#expand_background_layer), [`interp_object_pos`](#interp_object_pos)
+
+---
+
+<a id="interp_align"></a>
+
+### `interp_align`
+
+`function` | [src/css.c:112](../../src/css.c#L112)
+
+```c
+int interp_align(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_fontsize_ex"></a>
+
+### `interp_fontsize_ex`
+
+`function` | [src/css.c:116](../../src/css.c#L116)
+
+```c
+int interp_fontsize_ex(const char *v, int *abs_out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+| `abs_out` | `int *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="anim_iters"></a>
+
+### `anim_iters`
+
+`function` | [src/css.c:119](../../src/css.c#L119)
+
+```c
+int anim_iters(double d)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `double` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_lineheight"></a>
+
+### `interp_lineheight`
+
+`function` | [src/css.c:125](../../src/css.c#L125)
+
+```c
+int interp_lineheight(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_weight"></a>
+
+### `interp_weight`
+
+`function` | [src/css.c:129](../../src/css.c#L129)
+
+```c
+int interp_weight(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_style"></a>
+
+### `interp_style`
+
+`function` | [src/css.c:133](../../src/css.c#L133)
+
+```c
+int interp_style(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_textdeco"></a>
+
+### `interp_textdeco`
+
+`function` | [src/css.c:137](../../src/css.c#L137)
+
+```c
+int interp_textdeco(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_display"></a>
+
+### `interp_display`
+
+`function` | [src/css.c:141](../../src/css.c#L141)
+
+```c
+int interp_display(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_gap"></a>
+
+### `interp_gap`
+
+`function` | [src/css.c:145](../../src/css.c#L145)
+
+```c
+int interp_gap(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_justify"></a>
+
+### `interp_justify`
+
+`function` | [src/css.c:149](../../src/css.c#L149)
+
+```c
+int interp_justify(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="expand_grid_template_cols"></a>
+
+### `expand_grid_template_cols`
+
+`function` | [src/css.c:153](../../src/css.c#L153)
+
+```c
+int expand_grid_template_cols(const char *val, css_decl *dst, int cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_fontfamily"></a>
+
+### `interp_fontfamily`
+
+`function` | [src/css.c:159](../../src/css.c#L159)
+
+```c
+int interp_fontfamily(const char *v)
+```
+
+Text-presentation family lives in css_text.c (single owner).
+
+Wrappers keep call sites stable. See spec/css_text.md.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_texttransform"></a>
+
+### `interp_texttransform`
+
+`function` | [src/css.c:160](../../src/css.c#L160)
+
+```c
+int interp_texttransform(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_opacity"></a>
+
+### `interp_opacity`
+
+`function` | [src/css.c:161](../../src/css.c#L161)
+
+```c
+int interp_opacity(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`ct_interp_opacity`](include.css_text.h.md#ct_interp_opacity)
+
+---
+
+<a id="expand_valign"></a>
+
+### `expand_valign`
+
+`function` | [src/css.c:162](../../src/css.c#L162)
+
+```c
+int expand_valign(const char *val, css_decl *dst, int cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_transition_property"></a>
+
+### `interp_transition_property`
+
+`function` | [src/css.c:163](../../src/css.c#L163)
+
+```c
+int interp_transition_property(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`ct_interp_transition_property`](include.css_text.h.md#ct_interp_transition_property)
+
+---
+
+<a id="interp_whitespace"></a>
+
+### `interp_whitespace`
+
+`function` | [src/css.c:164](../../src/css.c#L164)
+
+```c
+int interp_whitespace(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_tabsize"></a>
+
+### `interp_tabsize`
+
+`function` | [src/css.c:165](../../src/css.c#L165)
+
+```c
+int interp_tabsize(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_textdeco_style"></a>
+
+### `interp_textdeco_style`
+
+`function` | [src/css.c:166](../../src/css.c#L166)
+
+```c
+int interp_textdeco_style(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_textdeco_thickness"></a>
+
+### `interp_textdeco_thickness`
+
+`function` | [src/css.c:167](../../src/css.c#L167)
+
+```c
+int interp_textdeco_thickness(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_aspect_ratio"></a>
+
+### `interp_aspect_ratio`
+
+`function` | [src/css.c:168](../../src/css.c#L168)
+
+```c
+int interp_aspect_ratio(const char *v, int *num, int *den)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+| `num` | `int *` |  |  |
+| `den` | `int *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_direction"></a>
+
+### `interp_direction`
+
+`function` | [src/css.c:169](../../src/css.c#L169)
+
+```c
+int interp_direction(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_liststyle"></a>
+
+### `interp_liststyle`
+
+`function` | [src/css.c:170](../../src/css.c#L170)
+
+```c
+int interp_liststyle(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="emit_spacing"></a>
+
+### `emit_spacing`
+
+`function` | [src/css.c:171](../../src/css.c#L171)
+
+```c
+int emit_spacing(css_decl *dst, int cap, int slot, const char *val)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+| `slot` | `int` |  |  |
+| `val` | `char *` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="expand_shadow"></a>
+
+### `expand_shadow`
+
+`function` | [src/css.c:172](../../src/css.c#L172)
+
+```c
+int expand_shadow(const char *val, css_decl *dst, int cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="interp_position"></a>
+
+### `interp_position`
+
+`function` | [src/css.c:176](../../src/css.c#L176)
+
+```c
+int interp_position(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_boxsizing"></a>
+
+### `interp_boxsizing`
+
+`function` | [src/css.c:185](../../src/css.c#L185)
+
+```c
+int interp_boxsizing(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_float"></a>
+
+### `interp_float`
+
+`function` | [src/css.c:191](../../src/css.c#L191)
+
+```c
+int interp_float(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_clear"></a>
+
+### `interp_clear`
+
+`function` | [src/css.c:198](../../src/css.c#L198)
+
+```c
+int interp_clear(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_visibility"></a>
+
+### `interp_visibility`
+
+`function` | [src/css.c:208](../../src/css.c#L208)
+
+```c
+int interp_visibility(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_overflow"></a>
+
+### `interp_overflow`
+
+`function` | [src/css.c:215](../../src/css.c#L215)
+
+```c
+int interp_overflow(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_cursor"></a>
+
+### `interp_cursor`
+
+`function` | [src/css.c:247](../../src/css.c#L247)
+
+```c
+int interp_cursor(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_text_overflow"></a>
+
+### `interp_text_overflow`
+
+`function` | [src/css.c:279](../../src/css.c#L279)
+
+```c
+int interp_text_overflow(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_word_break"></a>
+
+### `interp_word_break`
+
+`function` | [src/css.c:285](../../src/css.c#L285)
+
+```c
+int interp_word_break(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_overflow_wrap"></a>
+
+### `interp_overflow_wrap`
+
+`function` | [src/css.c:293](../../src/css.c#L293)
+
+```c
+int interp_overflow_wrap(const char *v)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`only`](src.freedom.c.md#only)
+
+---
+
+<a id="interp_border_collapse"></a>
+
+### `interp_border_collapse`
+
+`function` | [src/css.c:301](../../src/css.c#L301)
+
+```c
+int interp_border_collapse(const char *v)
+```
+
+border-collapse: collapse/separate. -1 if unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
 
 ---
 
@@ -329,10 +1188,10 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `number`
 
-`function` | [src/css.c:526](../../src/css.c#L526)
+`function` | [src/css.c:310](../../src/css.c#L310)
 
 ```c
-* number (no unit) as px (common in shorthand context like "10 5"). */ static int interp_border_s...
+* number (no unit) as px (common in shorthand context like "10 5"). */ int interp_border_spacing(...
 ```
 
 **Parameters**
@@ -343,7 +1202,253 @@ A competing `--name` declaration: cascade key, then its text.
 
 **Returns:** `*`
 
-*Calls:* [`interp_len`](src.css_box.c.md#interp_len)
+*Calls:* [`interp_len`](#interp_len), [`parse_num`](#parse_num), [`interp_border_spacing`](src.css_internal.h.md#interp_border_spacing)
+
+---
+
+<a id="interp_empty_cells"></a>
+
+### `interp_empty_cells`
+
+`function` | [src/css.c:335](../../src/css.c#L335)
+
+```c
+int interp_empty_cells(const char *v)
+```
+
+empty-cells: show/hide. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_caption_side"></a>
+
+### `interp_caption_side`
+
+`function` | [src/css.c:342](../../src/css.c#L342)
+
+```c
+int interp_caption_side(const char *v)
+```
+
+caption-side: top/bottom. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_table_layout"></a>
+
+### `interp_table_layout`
+
+`function` | [src/css.c:349](../../src/css.c#L349)
+
+```c
+int interp_table_layout(const char *v)
+```
+
+table-layout: auto/fixed. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_font_variant"></a>
+
+### `interp_font_variant`
+
+`function` | [src/css.c:356](../../src/css.c#L356)
+
+```c
+int interp_font_variant(const char *v)
+```
+
+font-variant (subset: only small-caps). normal/small-caps. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_hyphens"></a>
+
+### `interp_hyphens`
+
+`function` | [src/css.c:364](../../src/css.c#L364)
+
+```c
+int interp_hyphens(const char *v)
+```
+
+hyphens: none/manual/auto. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_user_select"></a>
+
+### `interp_user_select`
+
+`function` | [src/css.c:372](../../src/css.c#L372)
+
+```c
+int interp_user_select(const char *v)
+```
+
+user-select: none/text/all/auto. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_caret_color"></a>
+
+### `interp_caret_color`
+
+`function` | [src/css.c:381](../../src/css.c#L381)
+
+```c
+int interp_caret_color(const char *v)
+```
+
+caret-color: auto -> CSS_LEN_AUTO sentinel; color -> 0xRRGGBB; -1 unset.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_appearance"></a>
+
+### `interp_appearance`
+
+`function` | [src/css.c:393](../../src/css.c#L393)
+
+```c
+int interp_appearance(const char *v)
+```
+
+appearance (CSS Basic UI 4 section 6.1).
+
+Beyond auto/none the property takes the "compat" keywords (button, textfield, checkbox, ...), every one of which names a NATIVE control look. This engine draws one chrome per control type from the element's own tag, so every compat keyword means the same thing it does: keep the native appearance. They resolve to AUTO rather than being dropped, because the declaration's real job on a page is to compete for the slot against a `none` that would strip the chrome.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_pointer_events"></a>
+
+### `interp_pointer_events`
+
+`function` | [src/css.c:411](../../src/css.c#L411)
+
+```c
+int interp_pointer_events(const char *v)
+```
+
+pointer-events.
+
+Beyond auto/none the property takes the SVG hit-testing keywords (visiblePainted, fill, stroke, all, ...), which differ only in WHICH part of an SVG shape is a hit target. This engine hit-tests a box, not a shape, so every one of them means "this element is a target" -- the same answer as `auto`. Only `none` is a different answer, and it is the one pages actually rely on.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_bg_repeat2"></a>
+
+### `interp_bg_repeat2`
+
+`function` | [src/css.c:434](../../src/css.c#L434)
+
+```c
+int interp_bg_repeat2(const char *v)
+```
+
+Two-value background-repeat (CSS Backgrounds 3 3.4): `repeat no-repeat` is repeat-x, `no-repeat repeat` is repeat-y, a matching pair is the one keyword.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`cb_next_ws_token`](include.css_box.h.md#cb_next_ws_token)
+
+*Called by:* [`expand_background_layer`](#expand_background_layer), [`expand_mask_geometry`](#expand_mask_geometry)
 
 ---
 
@@ -351,7 +1456,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `layer`
 
-`function` | [src/css.c:671](../../src/css.c#L671)
+`function` | [src/css.c:455](../../src/css.c#L455)
 
 ```c
 * first layer (the one painted) -- so `background: url(x) no-repeat` stops tiling * and a later ...
@@ -365,534 +1470,702 @@ A competing `--name` declaration: cascade key, then its text.
 
 **Returns:** `* first`
 
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`interp_lp`](#interp_lp)
+
+---
+
+<a id="expand_background_layer"></a>
+
+### `expand_background_layer`
+
+`function` | [src/css.c:464](../../src/css.c#L464)
+
+```c
+int expand_background_layer(const char *val, css_decl *dst, int cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`interp_bg_repeat2`](#interp_bg_repeat2), [`next_ws_token`](#next_ws_token), [`expand_bg_position`](src.css_internal.h.md#expand_bg_position), [`expand_bg_size`](src.css_internal.h.md#expand_bg_size), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`emit_mask_image`](#emit_mask_image)
+
+---
+
+<a id="expand_mask_geometry"></a>
+
+### `expand_mask_geometry`
+
+`function` | [src/css.c:557](../../src/css.c#L557)
+
+```c
+int expand_mask_geometry(const char *prop, const char *val, css_decl *dst, int cap)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `prop` | `char *` |  |  |
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`interp_bg_repeat2`](#interp_bg_repeat2), [`expand_bg_position`](src.css_internal.h.md#expand_bg_position), [`expand_bg_size`](src.css_internal.h.md#expand_bg_size), [`first_comma_item`](src.css_internal.h.md#first_comma_item)
+
+---
+
+<a id="emit_mask_image"></a>
+
+### `emit_mask_image`
+
+`function` | [src/css.c:576](../../src/css.c#L576)
+
+```c
+int emit_mask_image(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap)
+```
+
+mask / mask-image with a url(): the URL into the image pool (gated downstream like a background-image; a data: SVG is decoded by the worker, spec/svg_raster.md) and, for the shorthand, the layer's repeat/position/size.
+
+The longhand leaves the geometry to its own properties.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `prop` | `char *` |  |  |
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+| `CSS_URL_MAX` | `char (*urltab)[ ]` |  |  |
+| `nurl` | `size_t *` |  |  |
+| `urlcap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`css_wide_keyword`](#css_wide_keyword), [`expand_background_layer`](#expand_background_layer), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---
+
+<a id="interp_bg_size"></a>
+
+### `interp_bg_size`
+
+`function` | [src/css.c:595](../../src/css.c#L595)
+
+```c
+int interp_bg_size(const char *v)
+```
+
+background-size: auto/cover/contain. -1 unknown (lengths dropped).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
 *Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
 
 ---
 
-<a id="item"></a>
+<a id="interp_bg_clip"></a>
 
-### `item`
+### `interp_bg_clip`
 
-`function` | [src/css.c:1404](../../src/css.c#L1404)
+`function` | [src/css.c:602](../../src/css.c#L602)
 
 ```c
-* timing list takes its first item (CSS Animations/Transitions 1: with one * transition/animation running, extra items have nothing to apply to). */ static void first_comma_item(const char *val, char *buf, size_t cap)
+int interp_bg_clip(const char *v)
 ```
+
+background-clip: border-box/padding-box/content-box/text. -1 unknown.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `running` | `CSS Animations/Transitions 1: with one * transition/animation` |  |  |
-| `to` | `extra items have nothing to apply` |  |  |
+| `v` | `char *` |  |  |
 
-**Returns:** `* timing list takes its first`
-
-*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
-
----
-
-<a id="order"></a>
-
-### `order`
-
-`function` | [src/css.c:1756](../../src/css.c#L1756)
-
-```c
-* declaration order (dx, dy, optional blur >= 0);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `blur` | `optional >` | `0` |  |
-
-**Returns:** `* declaration`
-
----
-
-<a id="blur"></a>
-
-### `blur`
-
-`function` | [src/css.c:1792](../../src/css.c#L1792)
-
-```c
-* consumes ONLY blur(Npx);
-```
-
-**Returns:** `* consumes ONLY`
-
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_substr`](#csel_substr), [`interp_len`](src.css_box.c.md#interp_len), [`strncmp`](src.css_color.c.md#strncmp)
-
----
-
-<a id="axis"></a>
-
-### `axis`
-
-`function` | [src/css.c:1829](../../src/css.c#L1829)
-
-```c
-* bare center displaces it to the free axis (`center right` = x:right, y:center). * Any other co...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `right` | `` `center ` `` | `x:right` |  |
-| `center` | `y:` |  |  |
-
-**Returns:** `* bare center displaces it to the free`
+**Returns:** `int`
 
 *Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
 
 ---
 
-<a id="cap"></a>
+<a id="interp_bg_origin"></a>
 
-### `cap`
+### `interp_bg_origin`
 
-`function` | [src/css.c:2061](../../src/css.c#L2061)
+`function` | [src/css.c:610](../../src/css.c#L610)
 
 ```c
-* string past the cap (emit_content): a conforming declaration must not * count as a discard just because an icon font ate the pool. */ if (*ncontent >= contentcap) return emit_content(dst, cap, NULL,
+int interp_bg_origin(const char *v)
 ```
 
-**Returns:** `a conforming declaration must not * count as a discard just because an icon font ate the pool. */ if (*ncontent >`
+background-origin: padding-box/border-box/content-box. -1 unknown.
 
-*Called by:* [`form`](include.render_doc.h.md#form), [`TSH_MAX_TEXT`](include.text_shape.h.md#tsh_max_text)
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
 
 ---
 
-<a id="empty"></a>
+<a id="interp_bg_attachment"></a>
 
-### `empty`
+### `interp_bg_attachment`
 
-`function` | [src/css.c:2115](../../src/css.c#L2115)
+`function` | [src/css.c:617](../../src/css.c#L617)
 
 ```c
-* the slot with an explicit empty (ival -1) instead of dropping, or a * lower-priority string would leak through and the drops gate would count * a conforming declaration as a discard. */ if (csel_ci_
+int interp_bg_attachment(const char *v)
+```
+
+background-attachment: scroll/fixed/local. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_isolation"></a>
+
+### `interp_isolation`
+
+`function` | [src/css.c:624](../../src/css.c#L624)
+
+```c
+int interp_isolation(const char *v)
+```
+
+isolation: auto/isolate. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_contain"></a>
+
+### `interp_contain`
+
+`function` | [src/css.c:630](../../src/css.c#L630)
+
+```c
+int interp_contain(const char *v)
+```
+
+contain: none/strict/content / space-separated size layout style paint.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_content_visibility"></a>
+
+### `interp_content_visibility`
+
+`function` | [src/css.c:651](../../src/css.c#L651)
+
+```c
+int interp_content_visibility(const char *v)
+```
+
+content-visibility: visible/auto/hidden. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_image_rendering"></a>
+
+### `interp_image_rendering`
+
+`function` | [src/css.c:658](../../src/css.c#L658)
+
+```c
+int interp_image_rendering(const char *v)
+```
+
+image-rendering: auto/pixelated/crisp-edges. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_color_scheme"></a>
+
+### `interp_color_scheme`
+
+`function` | [src/css.c:665](../../src/css.c#L665)
+
+```c
+int interp_color_scheme(const char *v)
+```
+
+color-scheme: normal/light/dark; multi-keyword "light dark" -> first wins. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_accent_color"></a>
+
+### `interp_accent_color`
+
+`function` | [src/css.c:683](../../src/css.c#L683)
+
+```c
+int interp_accent_color(const char *v)
+```
+
+accent-color: auto -> CSS_LEN_AUTO; color -> 0xRRGGBB; -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_print_color_adjust"></a>
+
+### `interp_print_color_adjust`
+
+`function` | [src/css.c:688](../../src/css.c#L688)
+
+```c
+int interp_print_color_adjust(const char *v)
+```
+
+print-color-adjust: economy/exact. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_forced_color_adjust"></a>
+
+### `interp_forced_color_adjust`
+
+`function` | [src/css.c:694](../../src/css.c#L694)
+
+```c
+int interp_forced_color_adjust(const char *v)
+```
+
+forced-color-adjust: auto/none. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_mix_blend_mode"></a>
+
+### `interp_mix_blend_mode`
+
+`function` | [src/css.c:701](../../src/css.c#L701)
+
+```c
+int interp_mix_blend_mode(const char *v)
+```
+
+mix-blend-mode: normal/multiply/screen/… -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_object_pos"></a>
+
+### `interp_object_pos`
+
+`function` | [src/css.c:724](../../src/css.c#L724)
+
+```c
+int interp_object_pos(const char *v)
+```
+
+object-position: <position> restricted to keywords and percentages (a length would need the free space at paint time, so it fails closed).
+
+Returns a CSS_OBJPOS_PACK value or -1. One value sets one axis and centres the other; with two, a vertical keyword first (or a horizontal one second) swaps the axes.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`CSS_OBJPOS_PACK`](include.css.h.md#css_objpos_pack), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`next_ws_token`](#next_ws_token), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---
+
+<a id="interp_object_fit"></a>
+
+### `interp_object_fit`
+
+`function` | [src/css.c:766](../../src/css.c#L766)
+
+```c
+int interp_object_fit(const char *v)
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `ival` |  |  |  |
+| `v` | `char *` |  |  |
 
-**Returns:** `* the slot with an`
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
 
 ---
 
-<a id="declaration"></a>
+<a id="interp_list_style_pos"></a>
 
-### `declaration`
+### `interp_list_style_pos`
 
-`function` | [src/css.c:2351](../../src/css.c#L2351)
+`function` | [src/css.c:775](../../src/css.c#L775)
 
 ```c
-* invalid layer drops the whole declaration (fail closed). `none` is an explicit * no-shadow. ur...
+int interp_list_style_pos(const char *v)
+```
+
+list-style-position: inside/outside. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_font_kerning"></a>
+
+### `interp_font_kerning`
+
+`function` | [src/css.c:781](../../src/css.c#L781)
+
+```c
+int interp_font_kerning(const char *v)
+```
+
+font-kerning: auto/normal/none. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_text_rendering"></a>
+
+### `interp_text_rendering`
+
+`function` | [src/css.c:788](../../src/css.c#L788)
+
+```c
+int interp_text_rendering(const char *v)
+```
+
+text-rendering: auto/optimizeSpeed/optimizeLegibility/geometricPrecision. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_font_stretch"></a>
+
+### `interp_font_stretch`
+
+`function` | [src/css.c:796](../../src/css.c#L796)
+
+```c
+int interp_font_stretch(const char *v)
+```
+
+font-stretch: normal/condensed/expanded/etc. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_resize"></a>
+
+### `interp_resize`
+
+`function` | [src/css.c:809](../../src/css.c#L809)
+
+```c
+int interp_resize(const char *v)
+```
+
+resize: none/both/horizontal/vertical. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_scroll_behavior"></a>
+
+### `interp_scroll_behavior`
+
+`function` | [src/css.c:817](../../src/css.c#L817)
+
+```c
+int interp_scroll_behavior(const char *v)
+```
+
+scroll-behavior: auto/smooth. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_overscroll_behavior"></a>
+
+### `interp_overscroll_behavior`
+
+`function` | [src/css.c:839](../../src/css.c#L839)
+
+```c
+int interp_overscroll_behavior(const char *v)
+```
+
+overscroll-behavior: auto/contain/none. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_backface_visibility"></a>
+
+### `interp_backface_visibility`
+
+`function` | [src/css.c:846](../../src/css.c#L846)
+
+```c
+int interp_backface_visibility(const char *v)
+```
+
+backface-visibility: visible/hidden. -1 unknown.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `v` | `char *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+
+---
+
+<a id="interp_border_style"></a>
+
+### `interp_border_style`
+
+`function` | [src/css.c:869](../../src/css.c#L869)
+
+```c
+int interp_border_style(const char *v)
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `closed` | `fail` |  |  |
+| `v` | `char *` |  |  |
 
-**Returns:** `* invalid layer drops the whole`
+**Returns:** `int`
 
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_substr`](#csel_substr)
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
 
 ---
 
-<a id="column"></a>
+<a id="interpret_decls"></a>
 
-### `column`
+### `interpret_decls`
 
-`function` | [src/css.c:2416](../../src/css.c#L2416)
+`function` | [src/css.c:982](../../src/css.c#L982)
 
 ```c
-* column (`flex: 1 1 0%`);
+size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap, const cvr_scope *vs, css_sheet *rawsh, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap, css_drop_log *log)
 ```
+
+Splits a ';'-separated declaration block into dst (up to cap).
+
+Returns count. tab/ntab is the custom-property table var() resolves against (NULL/0 when none, e.g. an inline style resolved against a NULL sheet). urltab/nurl/urlcap is the background-image url() pool (see P_BG_IMAGE_URL).
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `flex` |  |  |  |
-
-**Returns:** `*`
-
----
-
-<a id="var"></a>
-
-### `var`
-
-`function` | [src/css.c:2625](../../src/css.c#L2625)
-
-```c
-* cvr_resolve then substitutes var() references when a declaration's value is * interpreted (par...
-```
-
-**Returns:** `* cvr_resolve then substitutes`
-
----
-
-<a id="matrix"></a>
-
-### `matrix`
-
-`function` | [src/css.c:2846](../../src/css.c#L2846)
-
-```c
-* * Contract: the matrix() branch's math, shared so the single-function and * list paths cannot disagree. Skew lands on skx only (the decomposition * convention: a shear pair has a family of factoriza
-```
-
-**Returns:** `* * Contract: the`
-
-*Called by:* [`function`](#function)
-
----
-
-<a id="list"></a>
-
-### `LIST`
-
-`function` | [src/css.c:2935](../../src/css.c#L2935)
-
-```c
-* transform FUNCTION LIST (CSS Transforms 1 3). * * Contract: space-separated functions apply in order and compose into one * affine matrix, QR-decomposed into the seven slots (shared with matrix()).
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `Transforms` | `CSS 1 3` |  |  |
-
-**Returns:** `* transform FUNCTION`
-
----
-
-<a id="translate3d"></a>
-
-### `translate3d`
-
-`function` | [src/css.c:2942](../../src/css.c#L2942)
-
-```c
-* translate3d()/translateZ() flatten to their 2D projection (a 2D engine * renders z as nothing,...
-```
-
-**Returns:** `*`
-
-*Called by:* [`function`](#function)
-
----
-
-<a id="translatex"></a>
-
-### `translateX`
-
-`function` | [src/css.c:3253](../../src/css.c#L3253)
-
-```c
-* translateX()/translateY() offsets in px via interp_len (allow_auto=0 -- %, * viewport units and bare non-calc numbers all fail closed, same as any other * box-model length here);
-```
-
-**Returns:** `*`
-
----
-
-<a id="parse_angle_deg"></a>
-
-### `parse_angle_deg`
-
-`function` | [src/css.c:3257](../../src/css.c#L3257)
-
-```c
-* parse_angle_deg (any of deg/grad/rad/turn, fractional allowed, rounded to * whole degrees);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `turn` | `any of deg/grad/rad/` |  |  |
-| `allowed` | `fractional` |  |  |
-| `degrees` | `rounded to * whole` |  |  |
-
-**Returns:** `*`
-
-*Called by:* [`function`](#function)
-
----
-
-<a id="expand_transform_list"></a>
-
-### `expand_transform_list`
-
-`function` | [src/css.c:3260](../../src/css.c#L3260)
-
-```c
-* LISTS compose in order through expand_transform_list (CSS Transforms 1 3);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `Transforms` | `CSS 1 3` |  |  |
-
-**Returns:** `* LISTS compose in order through`
-
-*Called by:* [`function`](#function)
-
----
-
-<a id="translatez"></a>
-
-### `translateZ`
-
-`function` | [src/css.c:3262](../../src/css.c#L3262)
-
-```c
-* translateZ(), rotateX(0) and rotateY(0) emit the identity (with the stacking * context Firefox builds);
-```
-
-**Returns:** `*`
-
----
-
-<a id="function"></a>
-
-### `function`
-
-`function` | [src/css.c:3264](../../src/css.c#L3264)
-
-```c
-* transform function (perspective/rotate3d/...), or unparseable syntax, * rejects the WHOLE decl...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `rotate3d` | `perspective/ /...` |  |  |
-
-**Returns:** `* transform`
-
-*Calls:* [`css_style.translate`](include.css.h.md#css_style-translate), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`expand_transform_list`](#expand_transform_list), [`matrix`](#matrix), [`parse_angle_deg`](#parse_angle_deg), [`translate3d`](#translate3d)
-
-*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows)
-
----
-
-<a id="shorthand"></a>
-
-### `shorthand`
-
-`function` | [src/css.c:3547](../../src/css.c#L3547)
-
-```c
-* An uninterpretable token drops the whole shorthand (fail closed). */ static int expand_place(co...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `closed` | `fail` |  |  |
-
-**Returns:** `* An uninterpretable token drops the whole`
-
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
-
----
-
-<a id="property"></a>
-
-### `property`
-
-`function` | [src/css.c:3582](../../src/css.c#L3582)
-
-```c
-* error drops the whole property (fail closed). */ static int expand_clip(const char *val, css_de...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `closed` | `fail` |  |  |
-
-**Returns:** `* error drops the whole`
-
----
-
-<a id="writing"></a>
-
-### `writing`
-
-`function` | [src/css.c:3751](../../src/css.c#L3751)
-
-```c
-* Wide keywords claim BOTH slots without writing (inheritance then flows, as * the tail does for single-slot properties). */ static int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `flows` | `inheritance then` |  |  |
-| `properties` | `as * the tail does for single-slot` |  |  |
-
-**Returns:** `* Wide keywords claim BOTH slots without`
-
----
-
-<a id="shorthand"></a>
-
-### `shorthand`
-
-`function` | [src/css.c:3793](../../src/css.c#L3793)
-
-```c
-* generic bucket keeps the rest of the shorthand (same net effect as the * font-family longhand dropping an unknown name). */ static int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `name` | `same net effect as the * font-family longhand dropping an unknown` |  |  |
-
-**Returns:** `* generic bucket keeps the rest of the`
-
----
-
-<a id="caller"></a>
-
-### `caller`
-
-`function` | [src/css.c:3873](../../src/css.c#L3873)
-
-```c
-* left to the caller (parse_one_decl stamps it). */ /* `known` (optional) reports whether the property NAME reached a branch of the * dispatch below, which is what separates "not implemented" from "im
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `it` | `parse_one_decl stamps` |  |  |
-
-**Returns:** `* left to the`
-
----
-
-<a id="multiplying"></a>
-
-### `multiplying`
-
-`function` | [src/css.c:3890](../../src/css.c#L3890)
-
-```c
-* instead of the two multiplying (no page measured needs both on one element). * A third (z) com...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `element` | `no page measured needs both on one` |  |  |
-
-**Returns:** `* instead of the two`
-
----
-
-<a id="written"></a>
-
-### `written`
-
-`function` | [src/css.c:3976](../../src/css.c#L3976)
-
-```c
-* sides must parse or nothing is written (a shorthand is atomic). */ static int expand_scroll_box...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `atomic` | `a shorthand is` |  |  |
-
-**Returns:** `* sides must parse or nothing is`
-
----
-
-<a id="slots"></a>
-
-### `slots`
-
-`function` | [src/css.c:4200](../../src/css.c#L4200)
-
-```c
-* expand to several slots (border / box-shadow / outline / flex). */ if (strcmp(prop, "top") == 0) return emit_len(dst, cap, P_INSET_TOP, val, 1, 1);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `flex` | `border / box-shadow / outline /` |  |  |
-
-**Returns:** `* expand to several`
-
----
-
-<a id="sentinel"></a>
-
-### `sentinel`
-
-`function` | [src/css.c:4340](../../src/css.c#L4340)
-
-```c
-* cascade carries as the currentColor sentinel (in `color` the two are the * same thing);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `thing` | `` `color` the two are the * same `` |  |  |
-
-**Returns:** `* cascade carries as the currentColor`
-
----
-
-<a id="here"></a>
-
-### `here`
-
-`function` | [src/css.c:4553](../../src/css.c#L4553)
-
-```c
-* servers have no form here (fail closed). */ int o = csel_ci_eq(val, "none") ? CSS_SVG_PAINT_NONE : interp_color(val);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `closed` | `fail` |  |  |
-
-**Returns:** `* servers have no form`
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `size_t` |  |  |
+| `vs` | `cvr_scope *` |  |  |
+| `rawsh` | `css_sheet *` |  |  |
+| `CSS_URL_MAX` | `char (*urltab)[ ]` |  |  |
+| `nurl` | `size_t *` |  |  |
+| `urlcap` | `size_t` |  |  |
+| `CSS_URL_MAX` | `char (*contenttab)[ ]` |  |  |
+| `ncontent` | `size_t *` |  |  |
+| `contentcap` | `size_t` |  |  |
+| `log` | `css_drop_log *` |  |  |
+
+**Returns:** `size_t`
+
+*Called by:* [`parse_block`](#parse_block)
 
 ---
 
@@ -900,7 +2173,7 @@ A competing `--name` declaration: cascade key, then its text.
 
 ### `csel_substr`
 
-`function` | [src/css.c:5315](../../src/css.c#L5315)
+`function` | [src/css.c:1243](../../src/css.c#L1243)
 
 ```c
 return known && csel_substr(val, "var(", 1);
@@ -921,7 +2194,96 @@ A non-empty needle only; an empty one never matches.
 
 > **Inherited:** Documentation from [`csel_substr`](#csel_substr) (include/css_select.h:298).
 
-*Called by:* [`blur`](#blur), [`declaration`](#declaration)
+*Calls:* [`var`](src.css_internal.h.md#var)
+
+---
+
+<a id="cq_holds"></a>
+
+### `cq_holds`
+
+`function` | [src/css.c:1330](../../src/css.c#L1330)
+
+```c
+int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)
+```
+
+Every @container condition from id outward holds for an element whose ancestor containers are [`scope`](src.import_map.c.md#scope).
+
+A parent id is always smaller than its child's, so the walk terminates.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sheet` | `css_sheet *` |  |  |
+| `id` | `int` |  |  |
+| `scope` | `cmq_container *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`cmq_container_holds`](src.css_mq.c.md#cmq_container_holds)
+
+---
+
+<a id="collect_custom_props_scoped"></a>
+
+### `collect_custom_props_scoped`
+
+`function` | [src/css.c:1383](../../src/css.c#L1383)
+
+```c
+void collect_custom_props_scoped(const char *s, size_t start, size_t end, const css_media *m, const char *root_scope, cvr_table *tab, cvr_table *initial, int depth)
+```
+
+Structure-aware custom-property collection (see the block comment above cvr_collect_decls): walks s[start,end) with the same @media gating as parse_block (a non-matching block — e.g. a dark palette in a light render — is skipped whole; other @-rules are opaque) and folds `--name: value` declarations into tab only from rules with a root-scoped selector (selector_is_root_scoped against root_scope).
+
+Runs BEFORE parse_block so every rule's var() references resolve against the complete applicable table regardless of document order.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `start` | `size_t` |  |  |
+| `end` | `size_t` |  |  |
+| `m` | `css_media *` |  |  |
+| `root_scope` | `char *` |  |  |
+| `tab` | `cvr_table *` |  |  |
+| `initial` | `cvr_table *` |  |  |
+| `depth` | `int` |  |  |
+
+*Calls:* [`has_double_dash`](src.css_internal.h.md#has_double_dash), [`sel_list_comma`](src.css_internal.h.md#sel_list_comma), [`selector_is_root_scoped`](src.css_internal.h.md#selector_is_root_scoped), [`selector_matches_root`](src.css_internal.h.md#selector_matches_root)
+
+---
+
+<a id="parse_block"></a>
+
+### `parse_block`
+
+`function` | [src/css.c:1465](../../src/css.c#L1465)
+
+```c
+void parse_block(css_sheet *sh, const char *s, size_t start, size_t end, const css_media *media, int depth, css_drop_log *log)
+```
+
+Parses rules in s[start,end).
+
+A matched @media block is descended into (bounded depth); @import/@font-face/other @-rules and a non-matching @media are skipped.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sh` | `css_sheet *` |  |  |
+| `s` | `char *` |  |  |
+| `start` | `size_t` |  |  |
+| `end` | `size_t` |  |  |
+| `media` | `css_media *` |  |  |
+| `depth` | `int` |  |  |
+| `log` | `css_drop_log *` |  |  |
+
+*Calls:* [`csel_ident_ch`](include.css_select.h.md#csel_ident_ch), [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch), [`interpret_decls`](#interpret_decls), [`parse_num`](#parse_num), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -929,7 +2291,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `download`
 
-`function` | [src/css.c:5723](../../src/css.c#L5723)
+`function` | [src/css.c:1642](../../src/css.c#L1642)
 
 ```c
 * the download (spec/webfont.md b3b). An empty src_url * simply never resolv...
@@ -943,800 +2305,6 @@ A non-empty needle only; an empty one never matches.
 
 **Returns:** `* the`
 
----
-
-<a id="var"></a>
-
-### `var`
-
-`function` | [src/css.c:6077](../../src/css.c#L6077)
-
-```c
-* collected and forty var() declarations -- font sizes, widths, radii, the * whole theme -- ...
-```
-
-**Returns:** `* collected and forty`
-
----
-
-<a id="css_parse"></a>
-
-### `css_parse`
-
-`function` | [src/css.c:6102](../../src/css.c#L6102)
-
-```c
-css_status css_parse(const char *text, size_t len, css_sheet **out)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `text` | `char *` |  |  |
-| `len` | `size_t` |  |  |
-| `out` | `css_sheet **` |  |  |
-
-**Returns:** `css_status`
-
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css.c.md#llvmfuzzertestoneinput)
-
----
-
-<a id="css_parse_media"></a>
-
-### `css_parse_media`
-
-`function` | [src/css.c:6106](../../src/css.c#L6106)
-
-```c
-css_status css_parse_media(const char *text, size_t len, const css_media *media, css_sheet **out)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `text` | `char *` |  |  |
-| `len` | `size_t` |  |  |
-| `media` | `css_media *` |  |  |
-| `out` | `css_sheet **` |  |  |
-
-**Returns:** `css_status`
-
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css.c.md#llvmfuzzertestoneinput)
-
----
-
-<a id="css_parse_scoped"></a>
-
-### `css_parse_scoped`
-
-`function` | [src/css.c:6111](../../src/css.c#L6111)
-
-```c
-css_status css_parse_scoped(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `text` | `char *` |  |  |
-| `len` | `size_t` |  |  |
-| `media` | `css_media *` |  |  |
-| `root_scope` | `char *` |  |  |
-| `out` | `css_sheet **` |  |  |
-
-**Returns:** `css_status`
-
-*Called by:* [`shc_acquire`](src.sheet_cache.c.md#shc_acquire)
-
----
-
-<a id="css_parse_logged"></a>
-
-### `css_parse_logged`
-
-`function` | [src/css.c:6116](../../src/css.c#L6116)
-
-```c
-css_status css_parse_logged(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out, css_drop_log *log)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `text` | `char *` |  |  |
-| `len` | `size_t` |  |  |
-| `media` | `css_media *` |  |  |
-| `root_scope` | `char *` |  |  |
-| `out` | `css_sheet **` |  |  |
-| `log` | `css_drop_log *` |  |  |
-
-**Returns:** `css_status`
-
----
-
-<a id="consumer"></a>
-
-### `consumer`
-
-`function` | [src/css.c:6163](../../src/css.c#L6163)
-
-```c
-* consumer (shorthands, calc(), var() values) gets it with no context * threaded through...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `calc` |  |  |  |
-| `values` | `var()` |  |  |
-
-**Returns:** `*`
-
----
-
-<a id="css_free"></a>
-
-### `css_free`
-
-`function` | [src/css.c:6221](../../src/css.c#L6221)
-
-```c
-void css_free(css_sheet *s)
-```
-
-Idempotent; NULL-safe.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `s` | `css_sheet *` |  |  |
-
-> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1146).
-
----
-
-<a id="page_view"></a>
-
-### `page_view`
-
-`function` | [src/css.c:6262](../../src/css.c#L6262)
-
-```c
-* the generated text reaches page_view (which materialises it as a synthetic * run);
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `run` | `which materialises it as a synthetic *` |  |  |
-
-**Returns:** `* the generated text reaches`
-
----
-
-<a id="parent"></a>
-
-### `parent`
-
-`function` | [src/css.c:6295](../../src/css.c#L6295)
-
-```c
-* property from the parent (`inherit`), and an unset non-inherited one * stands at its i...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `inherit` |  |  |  |
-
-**Returns:** `* property from the`
-
----
-
-<a id="css_ua_heading_em"></a>
-
-### `css_ua_heading_em`
-
-`function` | [src/css.c:6759](../../src/css.c#L6759)
-
-```c
-double css_ua_heading_em(int level)
-```
-
-The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HTML Rendering 15.3.6: 2em, 1.5em, 1.17em, 1em, .83em, .67em).
-
-1.0 for any other level. The ONE table: the painter's theme reads it too.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `level` | `int` |  |  |
-
-**Returns:** `double`
-
-> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1278).
-
----
-
-<a id="css_computed_font_size_for_tag"></a>
-
-### `css_computed_font_size_for_tag`
-
-`function` | [src/css.c:6764](../../src/css.c#L6764)
-
-```c
-double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `o` | `css_style *` |  |  |
-| `inherited_px` | `double` |  |  |
-| `tag` | `char *` |  |  |
-
-**Returns:** `double`
-
----
-
-<a id="css_resolve_el"></a>
-
-### `css_resolve_el`
-
-`function` | [src/css.c:6950](../../src/css.c#L6950)
-
-```c
-css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `sheet` | `css_sheet *` |  |  |
-| `el` | `css_element *` |  |  |
-| `inline_style` | `char *` |  |  |
-| `inline_len` | `size_t` |  |  |
-
-**Returns:** `css_style`
-
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css.c.md#llvmfuzzertestoneinput)
-
----
-
-<a id="css_resolve_el_ex"></a>
-
-### `css_resolve_el_ex`
-
-`function` | [src/css.c:6959](../../src/css.c#L6959)
-
-```c
-css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len, cvr_table *own_out)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `sheet` | `css_sheet *` |  |  |
-| `el` | `css_element *` |  |  |
-| `inline_style` | `char *` |  |  |
-| `inline_len` | `size_t` |  |  |
-| `own_out` | `cvr_table *` |  |  |
-
-**Returns:** `css_style`
-
-*Called by:* [`cch_element_style_path`](src.css_chain.c.md#cch_element_style_path), [`cch_element_style_vars`](src.css_chain.c.md#cch_element_style_vars)
-
----
-
-<a id="css_resolve_pseudo"></a>
-
-### `css_resolve_pseudo`
-
-`function` | [src/css.c:6975](../../src/css.c#L6975)
-
-```c
-css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `sheet` | `css_sheet *` |  |  |
-| `el` | `css_element *` |  |  |
-| `which` | `int` |  |  |
-
-**Returns:** `css_style`
-
-*Called by:* [`cch_pseudo_style`](src.css_chain.c.md#cch_pseudo_style)
-
----
-
-<a id="css_resolve"></a>
-
-### `css_resolve`
-
-`function` | [src/css.c:7251](../../src/css.c#L7251)
-
-```c
-css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, const char *const *classes, size_t nclasses, const char *inline_style, size_t inline_len)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `sheet` | `css_sheet *` |  |  |
-| `tag` | `char *` |  |  |
-| `id` | `char *` |  |  |
-| `classes` | `char *const *` |  |  |
-| `nclasses` | `size_t` |  |  |
-| `inline_style` | `char *` |  |  |
-| `inline_len` | `size_t` |  |  |
-
-**Returns:** `css_style`
-
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css.c.md#llvmfuzzertestoneinput)
-
----
-
-<a id="null"></a>
-
-### `NULL`
-
-`function` | [src/css.c:7275](../../src/css.c#L7275)
-
-```c
-* Sheet can be NULL (inline style, no @keyframes). */ void css_resolve_anim_keyframes(css_style *...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `style` | `inline` |  |  |
-| `keyframes` | `no @` |  |  |
-
-**Returns:** `* Sheet can be`
-
----
-
-<a id="css_font_face_count"></a>
-
-### `css_font_face_count`
-
-`function` | [src/css.c:7307](../../src/css.c#L7307)
-
-```c
-size_t css_font_face_count(const css_sheet *sheet)
-```
-
-Web font access: returns the number of @font-face declarations parsed into the sheet, and copies the i-th declaration's family and src URL into the caller's buffers (both sized CSS_TOK_MAX / CSS_URL_MAX).
-
-Returns 0 on success, -1 if i is out of range.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `sheet` | `css_sheet *` |  |  |
-
-**Returns:** `size_t`
-
-> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1293).
-
----
-
-<a id="css_font_face_at"></a>
-
-### `css_font_face_at`
-
-`function` | [src/css.c:7311](../../src/css.c#L7311)
-
-```c
-int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `sheet` | `css_sheet *` |  |  |
-| `i` | `size_t` |  |  |
-| `family` | `char *` |  |  |
-| `fam_cap` | `size_t` |  |  |
-| `src_url` | `char *` |  |  |
-| `url_cap` | `size_t` |  |  |
-
-**Returns:** `int`
-
----
-
-<a id="css_parse_inline"></a>
-
-### `css_parse_inline`
-
-`function` | [src/css.c:7321](../../src/css.c#L7321)
-
-```c
-css_style css_parse_inline(const char *style, size_t len)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `style` | `char *` |  |  |
-| `len` | `size_t` |  |  |
-
-**Returns:** `css_style`
-
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css.c.md#llvmfuzzertestoneinput)
-
----
-
-<a id="css_sheet_uses_containers"></a>
-
-### `css_sheet_uses_containers`
-
-`function` | [src/css.c:7325](../../src/css.c#L7325)
-
-```c
-int css_sheet_uses_containers(const css_sheet *sheet)
-```
-
-1 when the sheet holds any rule gated by an @container condition: only then does the engine need to track query containers and their widths.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `sheet` | `css_sheet *` |  |  |
-
-**Returns:** `int`
-
-> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1079).
-
----
-
-<a id="css_sheet_uses_counters"></a>
-
-### `css_sheet_uses_counters`
-
-`function` | [src/css.c:7329](../../src/css.c#L7329)
-
-```c
-int css_sheet_uses_counters(const css_sheet *sheet)
-```
-
-1 when any rule of the sheet declares counter-reset / counter-increment. page_view runs its document-order counter pass only then (it costs a second tree walk).
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `sheet` | `css_sheet *` |  |  |
-
-**Returns:** `int`
-
-> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1075).
-
----
-
-## Macros
-
-<a id="css_init_sels"></a>
-
-### `CSS_INIT_SELS`
-
-`macro` | [src/css.c:52](../../src/css.c#L52)
-
-```c
-#define CSS_INIT_SELS
-```
-
-Initial capacities (anti-DoS hint: start small, grow on demand).
-
-Every real browser does this; hardcoding an artificial ceiling is a bug, not a feature.
-
----
-
-<a id="css_init_decls"></a>
-
-### `CSS_INIT_DECLS`
-
-`macro` | [src/css.c:53](../../src/css.c#L53)
-
-```c
-#define CSS_INIT_DECLS
-```
-
----
-
-<a id="css_decl_slots_min"></a>
-
-### `CSS_DECL_SLOTS_MIN`
-
-`macro` | [src/css.c:68](../../src/css.c#L68)
-
-```c
-#define CSS_DECL_SLOTS_MIN
-```
-
-Free declaration slots guaranteed to be available before a rule's block is interpreted, and the slack that must REMAIN afterwards for the result to be trusted as complete.
-
-Without it, a rule parsed while the sheet's array happened to be nearly full lost
-every declaration after the first few, silently: the array doubled only once it
-was completely full, so the free space cycled down to 1 and whichever rules landed
-there were truncated. Measured with the drop log, which reported them as
-"bad-value" -- a plain `width: 70%` and `margin-left: 20px` appearing as invalid
-is what exposed it.
-
-It must exceed the most slots ANY single declaration can emit (the widest today
-is the `background` shorthand at 12), so that finishing with this much slack
-proves no declaration in the rule was refused for lack of room.
-
----
-
-<a id="css_init_rules"></a>
-
-### `CSS_INIT_RULES`
-
-`macro` | [src/css.c:69](../../src/css.c#L69)
-
-```c
-#define CSS_INIT_RULES
-```
-
----
-
-<a id="css_sels_per_group"></a>
-
-### `CSS_SELS_PER_GROUP`
-
-`macro` | [src/css.c:70](../../src/css.c#L70)
-
-```c
-#define CSS_SELS_PER_GROUP
-```
-
----
-
-<a id="css_inline_decls"></a>
-
-### `CSS_INLINE_DECLS`
-
-`macro` | [src/css.c:71](../../src/css.c#L71)
-
-```c
-#define CSS_INLINE_DECLS
-```
-
----
-
-<a id="p_meta_custom"></a>
-
-### `P_META_CUSTOM`
-
-`macro` | [src/css.c:84](../../src/css.c#L84)
-
-```c
-#define P_META_CUSTOM
-```
-
-Meta declarations (spec/css_vars.md, "Alcance por elemento").
-
-They live in a rule's declaration array but never claim a cascade slot: P_META_CUSTOM is a `--name: value` declaration, P_META_VARSRC the raw text of a declaration whose value holds var(), followed by the [`span`](src.css_color.c.md#span) declarations the page-global resolution produced. ival indexes the sheet's raw pool.
-
----
-
-<a id="p_meta_varsrc"></a>
-
-### `P_META_VARSRC`
-
-`macro` | [src/css.c:85](../../src/css.c#L85)
-
-```c
-#define P_META_VARSRC
-```
-
----
-
-<a id="css_max_raw"></a>
-
-### `CSS_MAX_RAW`
-
-`macro` | [src/css.c:88](../../src/css.c#L88)
-
-```c
-#define CSS_MAX_RAW
-```
-
-Raw-pool entries per sheet (anti-DoS); past it a declaration keeps only its page-global meaning.
-
----
-
-<a id="css_wide_reset"></a>
-
-### `CSS_WIDE_RESET`
-
-`macro` | [src/css.c:230](../../src/css.c#L230)
-
-```c
-#define CSS_WIDE_RESET
-```
-
-wv[] marker: a CSS-wide keyword won a slot some earlier declaration had already won (and possibly written).
-
-Distinct from every length sentinel.
-
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
-
----
-
-<a id="auto_reject"></a>
-
-### `AUTO_REJECT`
-
-`macro` | [src/css.c:286](../../src/css.c#L286)
-
-```c
-#define AUTO_REJECT
-```
-
-Length/box/grid/calc value family lives in css_box.c (single owner).
-
-Thin wrappers keep existing call sites stable while the cascade decomposes. See spec/css_box.md.
-
----
-
-<a id="auto_value"></a>
-
-### `AUTO_VALUE`
-
-`macro` | [src/css.c:287](../../src/css.c#L287)
-
-```c
-#define AUTO_VALUE
-```
-
----
-
-<a id="auto_reset"></a>
-
-### `AUTO_RESET`
-
-`macro` | [src/css.c:288](../../src/css.c#L288)
-
-```c
-#define AUTO_RESET
-```
-
----
-
-<a id="auto_reset_none"></a>
-
-### `AUTO_RESET_NONE`
-
-`macro` | [src/css.c:289](../../src/css.c#L289)
-
-```c
-#define AUTO_RESET_NONE
-```
-
-*Calls:* [`cb_emit_len`](include.css_box.h.md#cb_emit_len)
-
----
-
-<a id="css_anim_iters_finite_max"></a>
-
-### `CSS_ANIM_ITERS_FINITE_MAX`
-
-`macro` | [src/css.c:334](../../src/css.c#L334)
-
-```c
-#define CSS_ANIM_ITERS_FINITE_MAX
-```
-
-An <animation-iteration-count> number as the slot stores it.
-
-A count past CSS_ANIM_ITERS_FINITE_MAX outlasts any page session, so it IS `infinite` (-1): converting it to int was undefined behaviour (fuzz-css, 3.3e36).
-
----
-
-<a id="css_attr_mark"></a>
-
-### `CSS_ATTR_MARK`
-
-`macro` | [src/css.c:2002](../../src/css.c#L2002)
-
-```c
-#define CSS_ATTR_MARK
-```
-
-content: attr(name[, fallback]) marker.
-
-Stored as "\x01attr:" + lowercased name + optional "\x1f" + fallback (unescaped). The 0x01 prefix can never start a real quoted string value (a control char + literal), so the marker is unambiguous.
-
----
-
-<a id="css_attr_sep"></a>
-
-### `CSS_ATTR_SEP`
-
-`macro` | [src/css.c:2003](../../src/css.c#L2003)
-
-```c
-#define CSS_ATTR_SEP
-```
-
-*Calls:* [`csel_unescape`](include.css_select.h.md#csel_unescape), [`memcpy`](src.wamr_glue.c.md#memcpy)
-
----
-
-<a id="css_max_cq"></a>
-
-### `CSS_MAX_CQ`
-
-`macro` | [src/css.c:5380](../../src/css.c#L5380)
-
-```c
-#define CSS_MAX_CQ
-```
-
-Anti-DoS bounds of the @container condition table.
-
----
-
-<a id="css_cq_text_max"></a>
-
-### `CSS_CQ_TEXT_MAX`
-
-`macro` | [src/css.c:5381](../../src/css.c#L5381)
-
-```c
-#define CSS_CQ_TEXT_MAX
-```
-
----
-
-<a id="css_media_max_depth"></a>
-
-### `CSS_MEDIA_MAX_DEPTH`
-
-`macro` | [src/css.c:5455](../../src/css.c#L5455)
-
-```c
-#define CSS_MEDIA_MAX_DEPTH
-```
-
-Nesting bound for conditional group rules (@media, @supports, @layer) -- they nest in real sheets (a @layer holding @media holding @supports).
-
----
-
-<a id="css_var_pool"></a>
-
-### `CSS_VAR_POOL`
-
-`macro` | [src/css.c:6850](../../src/css.c#L6850)
-
-```c
-#define CSS_VAR_POOL
-```
-
-url()/content strings a re-resolved declaration may carry; they only need to live until apply_decl has copied them.
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

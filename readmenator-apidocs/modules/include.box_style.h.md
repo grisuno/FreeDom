@@ -48,8 +48,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_include_box_style_h__BX_TAG_NAME_MAX(["BX_TAG_NAME_MAX"])
-    n_src_page_view_c__dimensions["page_view.dimensions"]
-    n_include_box_style_h__BX_TAG_NAME_MAX -.-> n_src_page_view_c__dimensions
+    n_src_pv_media_c__dimensions["pv_media.dimensions"]
+    n_include_box_style_h__BX_TAG_NAME_MAX -.-> n_src_pv_media_c__dimensions
 ```
 
 ## Structs
@@ -487,7 +487,7 @@ capped and heights are set. Pure.
 
 **Returns:** `* indefinite containing`
 
-*Called by:* [`RC_FLOAT_FIT_MIN`](gui.browser_ui.c.md#rc_float_fit_min), [`UI_HOT_TAB`](gui.browser_ui.c.md#ui_hot_tab)
+*Called by:* [`UI_HOT_TAB`](gui.bui_window.h.md#ui_hot_tab)
 
 ---
 
@@ -511,8 +511,6 @@ The used line-height in px of text at font_px for a css line_scale value (spec/b
 | `font_px` | `double` |  |  |
 
 **Returns:** `double`
-
-*Called by:* [`RC_GLUE_TAIL_MAX`](gui.browser_ui.c.md#rc_glue_tail_max)
 
 ---
 
@@ -778,6 +776,6 @@ Buffer size a caller needs to hand a tag name to this module.
 
 Generous: the longest recognised tag is "blockquote" (10), so a real tag always fits and anything longer fails closed instead of truncating into a wrong match.
 
-*Calls:* [`dimensions`](src.page_view.c.md#dimensions)
+*Calls:* [`dimensions`](src.pv_media.c.md#dimensions)
 
 ---

@@ -141,6 +141,8 @@ bt_status bt_layout(bt_node *root, double avail_w)
 
 **Returns:** `bt_status`
 
+*Called by:* [`layout_container`](gui.bui_container.c.md#layout_container)
+
 ---
 
 <a id="bt_containing_block"></a>
@@ -471,6 +473,8 @@ double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)
 | `both` | `int *` |  |  |
 
 **Returns:** `double`
+
+*Called by:* [`approximation`](gui.bui_docflow.c.md#approximation)
 
 ---
 

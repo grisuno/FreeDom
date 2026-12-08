@@ -143,7 +143,7 @@ hb_decision hb_check(const hb_set *s, const char *host)
 
 **Returns:** `hb_decision`
 
-*Called by:* [`proceed`](gui.browser_ui.c.md#proceed), [`hb_check_subresource`](#hb_check_subresource)
+*Called by:* [`prepare_fetch`](gui.bui_load.c.md#prepare_fetch), [`hb_check_subresource`](#hb_check_subresource)
 
 ---
 
@@ -169,7 +169,7 @@ hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_tru
 
 *Calls:* [`hb_check`](#hb_check)
 
-*Called by:* [`gets`](src.freedom.c.md#gets)
+*Called by:* [`ws_apply_ops`](gui.bui_nav.c.md#ws_apply_ops), [`gets`](src.freedom.c.md#gets)
 
 ---
 

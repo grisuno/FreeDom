@@ -14,8 +14,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_hostedit_c__he_cdn_kind(["he_cdn_kind"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
-    n_src_hostedit_c__he_cdn_kind -.-> n_gui_browser_ui_c__strcmp
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
+    n_src_hostedit_c__he_cdn_kind -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -53,6 +53,8 @@ he_status he_make_line(const char *host, char *out, size_t cap)
 | `cap` | `size_t` |  |  |
 
 **Returns:** `he_status`
+
+*Called by:* [`site_panel_now`](gui.bui_events.c.md#site_panel_now)
 
 ---
 
@@ -128,6 +130,6 @@ he_cdn_kind_t he_cdn_kind(const char *url)
 |---|---|---|---|
 | `url` | `char *` |  |  |
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---

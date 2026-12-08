@@ -66,11 +66,11 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `fuzz/fuzz_web_storage.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_webfont.c` -> stddef.h, stdint.h
 - `fuzz/fuzz_webfont_register.c` -> stddef.h, stdint.h, stdlib.h
-- `gui/browser_ui.c` -> cairo/cairo-pdf.h, cairo/cairo.h, errno.h, fcntl.h, fontconfig/fontconfig.h, limits.h, math.h, poll.h, pthread.h, signal.h, site_panel.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/mman.h, sys/random.h, sys/stat.h, sys/timerfd.h, sys/wait.h, time.h, unistd.h, wayland-client.h, wayland-cursor.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h, xkbcommon/xkbcommon.h
 - `gui/browser_ui_internal.h` -> cairo/cairo.h, site_panel.h, stddef.h
 - `gui/bui_chrome.c` -> math.h, stdio.h, string.h
 - `gui/bui_mask_img.c` -> cairo.h
 - `gui/bui_menu.c` -> stdio.h, string.h
+- `gui/bui_window.h` -> cairo/cairo-pdf.h, cairo/cairo.h, errno.h, fcntl.h, fontconfig/fontconfig.h, limits.h, math.h, poll.h, pthread.h, signal.h, site_panel.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/mman.h, sys/random.h, sys/stat.h, sys/timerfd.h, sys/wait.h, time.h, unistd.h, wayland-client.h, wayland-cursor.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h, xkbcommon/xkbcommon.h
 - `gui/freedom_view.c` -> stdio.h, stdlib.h, string.h
 - `gui/ui_render.c` -> cairo/cairo.h, stdio.h, stdlib.h, string.h, sys/mman.h, unistd.h, wayland-client.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h
 - `include/anchor.h` -> stddef.h
@@ -197,7 +197,6 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/canvas2d.c` -> cairo.h, ctype.h, math.h, stdio.h, stdlib.h, string.h
 - `src/chrome_layout.c` -> math.h, stddef.h, string.h
 - `src/compositor.c` -> math.h, string.h
-- `src/css.c` -> limits.h, math.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/css_atrule.c` -> string.h
 - `src/css_box.c` -> math.h, stdlib.h, string.h
 - `src/css_chain.c` -> stdlib.h, string.h
@@ -207,6 +206,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/css_gradient.c` -> ctype.h, math.h, stdlib.h, string.h
 - `src/css_import.c` -> stdio.h, string.h
 - `src/css_index.c` -> stdlib.h, string.h
+- `src/css_internal.h` -> limits.h, math.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/css_length.c` -> math.h, string.h
 - `src/css_mask.c` -> ctype.h, string.h
 - `src/css_mq.c` -> string.h
@@ -279,7 +279,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/net_realm.c` -> stddef.h, string.h
 - `src/os_sandbox.c` -> errno.h, fcntl.h, linux/audit.h, linux/filter.h, linux/landlock.h, linux/seccomp.h, sched.h, stddef.h, stdint.h, string.h, sys/mman.h, sys/prctl.h, sys/resource.h, sys/syscall.h, unistd.h
 - `src/page_load.c` -> stdlib.h, string.h
-- `src/page_view.c` -> ctype.h, lexbor/html/html.h, lexbor/tag/const.h, limits.h, stdint.h, stdio.h, stdlib.h, string.h, strings.h, time.h
+- `src/page_view_internal.h` -> ctype.h, lexbor/html/html.h, lexbor/tag/const.h, limits.h, stdint.h, stdio.h, stdlib.h, string.h, strings.h, time.h
 - `src/pdf_export.c` -> string.h
 - `src/perf_trace.c` -> stdio.h, stdlib.h, string.h
 - `src/popup_link.c` -> stdio.h, string.h
@@ -302,7 +302,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/svg_paint.c` -> math.h, string.h
 - `src/svg_raster.c` -> cairo.h, math.h, stdlib.h, string.h
 - `src/svg_render.c` -> math.h, stddef.h, string.h
-- `src/tab.c` -> errno.h, fcntl.h, linux/close_range.h, math.h, poll.h, pthread.h, signal.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/random.h, sys/wait.h, time.h, unistd.h
+- `src/tab_internal.h` -> errno.h, fcntl.h, linux/close_range.h, math.h, poll.h, pthread.h, signal.h, stdint.h, stdio.h, stdlib.h, string.h, sys/eventfd.h, sys/random.h, sys/wait.h, time.h, unistd.h
 - `src/table_layout.c` -> math.h
 - `src/text_shape.c` -> cairo/cairo-ft.h, fontconfig/fontconfig.h, ft2build.h, harfbuzz/hb.h, hb-ft.h, hb-ot.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/textfield.c` -> string.h
@@ -444,6 +444,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_wl_guard.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, sys/socket.h, time.h, unistd.h, wayland-client.h
 - `tests/test_ws_hub.c` -> cmocka.h, poll.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h, time.h
 - `tests/test_zoom.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
+- `tools/csplit.py` -> json, re, sys
 - `tools/fbench.py` -> PIL, numpy, os, re, subprocess, sys
 - `tools/ffgeom.py` -> re, struct, subprocess, sys, zlib
 - `tools/ffq.py` -> os, selenium, selenium.webdriver.firefox.options, selenium.webdriver.firefox.service, shutil, sys

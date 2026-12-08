@@ -27,7 +27,7 @@ flowchart LR
     n_include_anti_fp_h__fp_accept_language_header["anti_fp.fp_accept_language_header"]
     n_src_identity_c__idn_primary_language(["idn_primary_language"])
     n_include_anti_fp_h__fp_accept_language["anti_fp.fp_accept_language"]
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_identity_c__idn_parse --> n_src_identity_c__idn_defaults
     n_src_identity_c__idn_parse --> n_src_identity_c__idn_set_geo
     n_src_identity_c__idn_parse --> n_src_identity_c__idn_set_languages
@@ -45,7 +45,7 @@ flowchart LR
     n_src_identity_c__idn_primary_language -.-> n_include_anti_fp_h__fp_accept_language
     n_src_identity_c__idn_primary_language -.-> n_src_wamr_glue_c__memcpy
     n_src_identity_c__idn_parse -.-> n_src_wamr_glue_c__memcpy
-    n_src_identity_c__idn_apply_query -.-> n_gui_browser_ui_c__strcmp
+    n_src_identity_c__idn_apply_query -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Functions
@@ -355,7 +355,7 @@ Returns the IDN_REJ_* mask.
 
 > **Inherited:** Documentation from [`idn_apply_query`](#idn_apply_query) (include/identity.h:74).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`idn_clear_geo`](#idn_clear_geo), [`idn_defaults`](#idn_defaults), [`idn_set_geo`](#idn_set_geo), [`idn_set_languages`](#idn_set_languages), [`idn_set_user_agent`](#idn_set_user_agent)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`idn_clear_geo`](#idn_clear_geo), [`idn_defaults`](#idn_defaults), [`idn_set_geo`](#idn_set_geo), [`idn_set_languages`](#idn_set_languages), [`idn_set_user_agent`](#idn_set_user_agent)
 
 ---
 

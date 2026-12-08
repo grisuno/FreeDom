@@ -19,8 +19,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_doc_title_c__dt_scan(["dt_scan"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
-    n_src_doc_title_c__dt_scan -.-> n_gui_browser_ui_c__strcmp
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
+    n_src_doc_title_c__dt_scan -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -66,7 +66,7 @@ Returns 1 when a non-empty title was written, 0 otherwise (out is "" whenever ca
 
 > **Inherited:** Documentation from [`dt_scan`](#dt_scan) (include/doc_title.h:20).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 

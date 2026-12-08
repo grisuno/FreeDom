@@ -69,7 +69,7 @@ void fc_init(fc_clock *c);
 |---|---|---|---|
 | `c` | `fc_clock *` |  |  |
 
-*Called by:* [`FC_DEFAULT_INTERVAL_MS`](src.frame_clock.c.md#fc_default_interval_ms)
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`FC_DEFAULT_INTERVAL_MS`](src.frame_clock.c.md#fc_default_interval_ms)
 
 ---
 

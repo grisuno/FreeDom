@@ -15,15 +15,15 @@ flowchart LR
     n_src_download_c__dl_pick_name(["dl_pick_name"])
     n_src_download_c__dl_ext_for_type(["dl_ext_for_type"])
     n_src_download_c__dl_should_download(["dl_should_download"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_pdf_export_c__pe_safe_basename["pdf_export.pe_safe_basename"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_download_c__dl_build_path(["dl_build_path"])
     n_src_download_c__dl_pick_name --> n_src_download_c__dl_ext_for_type
-    n_src_download_c__dl_should_download -.-> n_gui_browser_ui_c__strcmp
+    n_src_download_c__dl_should_download -.-> n_gui_bui_tabs_c__strcmp
     n_src_download_c__dl_should_download -.-> n_src_css_color_c__strncmp
-    n_src_download_c__dl_ext_for_type -.-> n_gui_browser_ui_c__strcmp
+    n_src_download_c__dl_ext_for_type -.-> n_gui_bui_tabs_c__strcmp
     n_src_download_c__dl_pick_name -.-> n_src_pdf_export_c__pe_safe_basename
     n_src_download_c__dl_pick_name -.-> n_src_wamr_glue_c__memcpy
     n_src_download_c__dl_build_path -.-> n_src_wamr_glue_c__memcpy
@@ -56,7 +56,7 @@ NULL/empty content_type renders (preserves behavior for servers that omit it); a
 
 > **Inherited:** Documentation from [`dl_should_download`](#dl_should_download) (include/download.h:43).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`strncmp`](src.css_color.c.md#strncmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`strncmp`](src.css_color.c.md#strncmp)
 
 ---
 
@@ -78,7 +78,7 @@ const char *dl_ext_for_type(const char *content_type)
 
 **Returns:** `char *`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_download.c.md#llvmfuzzertestoneinput), [`dl_pick_name`](#dl_pick_name)
 

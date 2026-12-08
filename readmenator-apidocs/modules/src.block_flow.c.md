@@ -67,6 +67,8 @@ double bf_collapse(double a, double b)
 
 *Calls:* [`bf_collapse_n`](#bf_collapse_n)
 
+*Called by:* [`children`](gui.bui_boxes.c.md#children), [`layout_container`](gui.bui_container.c.md#layout_container), [`layout_doc`](gui.bui_oof.c.md#layout_doc), [`layout_float_band`](gui.bui_oof.c.md#layout_float_band)
+
 ---
 
 <a id="bf_margins_adjoin"></a>

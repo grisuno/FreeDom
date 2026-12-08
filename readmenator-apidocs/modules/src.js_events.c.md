@@ -22,18 +22,18 @@ flowchart LR
     n_src_js_events_c__jd_fire_submit_from(["jd_fire_submit_from"])
     n_src_js_events_c__jd_fire_submit(["jd_fire_submit"])
     n_src_js_events_c__jd_fire_event(["jd_fire_event"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_js_events_c__jd_fire_mouse_event(["jd_fire_mouse_event"])
-    n_src_css_c__function["css.function"]
+    n_src_css_expand_fx_c__function["css_expand_fx.function"]
     n_src_js_events_c__jd_fire_click --> n_src_js_events_c__jd_fire_click_at
     n_src_js_events_c__jd_install_events -.-> n_src_js_dom_internal_h__jd_opaque_get
     n_src_js_events_c__jd_install_events -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_click_at -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_submit_from -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_events_c__jd_fire_submit -.-> n_src_js_sandbox_c__js_context_raw
-    n_src_js_events_c__jd_fire_event -.-> n_gui_browser_ui_c__strcmp
+    n_src_js_events_c__jd_fire_event -.-> n_gui_bui_tabs_c__strcmp
     n_src_js_events_c__jd_fire_event -.-> n_src_js_sandbox_c__js_context_raw
-    n_src_js_events_c__jd_fire_mouse_event -.-> n_src_css_c__function
+    n_src_js_events_c__jd_fire_mouse_event -.-> n_src_css_expand_fx_c__function
     n_src_js_events_c__jd_fire_mouse_event -.-> n_src_js_sandbox_c__js_context_raw
 ```
 
@@ -64,6 +64,8 @@ jd_click_state *jd_click_state_new(void)
 ```
 
 **Returns:** `jd_click_state *`
+
+*Called by:* [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 
@@ -105,6 +107,8 @@ jd_status jd_install_events(js_context *ctx, jd_click_state *state)
 **Returns:** `jd_status`
 
 *Calls:* [`jd_opaque_get`](src.js_dom_internal.h.md#jd_opaque_get), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+*Called by:* [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 
@@ -236,7 +240,7 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id, const char *event_type, 
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
 
@@ -265,7 +269,7 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_
 
 **Returns:** `int`
 
-*Calls:* [`function`](src.css.c.md#function), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+*Calls:* [`function`](src.css_expand_fx.c.md#function), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
 

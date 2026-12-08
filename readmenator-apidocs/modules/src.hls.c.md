@@ -20,13 +20,13 @@ flowchart LR
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_hls_c__HLS_HOST_MAX(["HLS_HOST_MAX"])
     n_src_hls_c__hls_mirror_url(["hls_mirror_url"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_hls_c__hls_parse --> n_src_hls_c__hls_playlist_free
     n_src_hls_c__hls_parse -.-> n_src_wamr_glue_c__memcpy
     n_src_hls_c__hls_resolve_url -.-> n_src_css_color_c__strncmp
     n_src_hls_c__hls_resolve_url -.-> n_src_wamr_glue_c__memcpy
     n_src_hls_c__HLS_HOST_MAX -.-> n_src_css_color_c__strncmp
-    n_src_hls_c__hls_mirror_url -.-> n_gui_browser_ui_c__strcmp
+    n_src_hls_c__hls_mirror_url -.-> n_gui_bui_tabs_c__strcmp
     n_src_hls_c__hls_mirror_url -.-> n_src_wamr_glue_c__memcpy
 ```
 
@@ -74,7 +74,7 @@ hls_status hls_parse(const char *text, size_t len, hls_playlist **out)
 
 *Calls:* [`hls_playlist_free`](#hls_playlist_free), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`video_play`](gui.bui_media.c.md#video_play)
 
 ---
 
@@ -129,7 +129,7 @@ size_t hls_resolve_url(const char *base_url, const char *segment_url, char *reso
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`video_play`](gui.bui_media.c.md#video_play), [`video_stop`](gui.bui_media.c.md#video_stop)
 
 ---
 
@@ -179,7 +179,7 @@ long hls_segment_payload(long http_code, const unsigned char *body, size_t len)
 
 **Returns:** `long`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`video_stop`](gui.bui_media.c.md#video_stop)
 
 ---
 
@@ -205,9 +205,9 @@ size_t hls_mirror_url(const hls_playlist *pl, const char *seg_abs, size_t k, cha
 
 **Returns:** `size_t`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`video_stop`](gui.bui_media.c.md#video_stop)
 
 ---
 

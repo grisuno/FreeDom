@@ -168,7 +168,7 @@ Returns <0, 0 or >0 like a qsort comparator. NULL-safe (a NULL operand sorts fir
 void cx_sort(cx_item *items, size_t n);
 ```
 
-Stable in-place sort of [`items`](gui.browser_ui.c.md#items) into paint order (uses cx_item_compare).
+Stable in-place sort of [`items`](gui.bui_container.c.md#items) into paint order (uses cx_item_compare).
 
 Stable: equal keys keep their original relative order. NULL or n == 0 is a no-op.
 

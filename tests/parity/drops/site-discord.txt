@@ -1,5 +1,5 @@
 Discord - Group Chat That’s All Fun & Games
-CSS drops: 219 declaration(s) dropped, 39 distinct
+CSS drops: 201 declaration(s) dropped, 37 distinct
   count  cause         property                     first value
      52  unknown-prop  -webkit-text-stroke-width    12px
      31  bad-value     content                      url("https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/62cb46f39e6ac4c46ce39566_ru...
@@ -7,12 +7,10 @@ CSS drops: 219 declaration(s) dropped, 39 distinct
      21  unknown-prop  perspective-origin           50%
      16  unknown-prop  transform-style              preserve-3d
      10  bad-value     transform                    translate(29px,7px)rotateX(19deg)rotateY(-29deg)rotate(9deg)
-      9  bad-value     -webkit-backdrop-filter      none
-      9  bad-value     backdrop-filter              none
       7  unknown-prop  -webkit-box-direction        normal
       5  bad-value     -webkit-text-fill-color      inherit
-      3  bad-value     grid-auto-rows               minmax(auto,420px)
       3  unknown-prop  perspective                  1000px
+      3  bad-value     grid-auto-rows               minmax(auto,420px)
       2  bad-value     background-attachment        scroll,scroll
       2  unknown-prop  -webkit-box-flex             1
       2  bad-value     -webkit-animation-delay      -.9s
@@ -30,8 +28,8 @@ CSS drops: 219 declaration(s) dropped, 39 distinct
       1  unknown-prop  @custom-media --xl-and-up (min-width 1536px)
       1  unknown-prop  @custom-media --xxl-and-up (min-width 1800px)
       1  unknown-prop  @custom-media --max-and-up (min-width 2500px)
-      1  bad-value     grid-auto-flow               dense
       1  bad-value     filter                       grayscale()brightness(10000%)
+      1  bad-value     grid-auto-flow               dense
       1  unknown-prop  position-anchor              none
       1  bad-value     grid-column-gap              15%
       1  unknown-prop  stroke-dasharray             1,200

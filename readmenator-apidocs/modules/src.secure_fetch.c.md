@@ -58,7 +58,7 @@ flowchart LR
     n_src_secure_fetch_c__sf_header_value(["sf_header_value"])
     n_src_secure_fetch_c__sf_parse_location_header(["sf_parse_location_header"])
     n_src_url_c__url_resolve_https["url.url_resolve_https"]
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_secure_fetch_c__sf_cookie_header_for --> n_src_secure_fetch_c__sf_cookie_line_matches
     n_src_secure_fetch_c__sf_enforce_policy --> n_src_secure_fetch_c__sf_check_chain_policy
     n_src_secure_fetch_c__sf_enforce_policy --> n_src_secure_fetch_c__sf_check_group_is_pq
@@ -82,7 +82,7 @@ flowchart LR
     n_src_secure_fetch_c__sf_header_value -.-> n_src_wamr_glue_c__memcpy
     n_src_secure_fetch_c__sf_parse_location_header -.-> n_src_wamr_glue_c__memcpy
     n_src_secure_fetch_c__sf_resolve_redirect -.-> n_src_url_c__url_resolve_https
-    n_src_secure_fetch_c__sf_rcache_get -.-> n_gui_browser_ui_c__strcmp
+    n_src_secure_fetch_c__sf_rcache_get -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -242,6 +242,8 @@ size_t sf_cookie_header_for(const char *url, char *out, size_t outsz)
 
 *Calls:* [`sf_cookie_line_matches`](#sf_cookie_line_matches), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
+*Called by:* [`seed_session_cookies`](gui.bui_fetch.c.md#seed_session_cookies)
+
 ---
 
 <a id="sf_cookie_put"></a>
@@ -281,7 +283,7 @@ sf_config sf_config_default(void)
 
 **Returns:** `sf_config`
 
-*Called by:* [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`gets`](src.freedom.c.md#gets), [`sf_get_follow`](#sf_get_follow), [`sf_ws_open`](#sf_ws_open), [`wh_open_async`](src.ws_hub.c.md#wh_open_async)
+*Called by:* [`ws_apply_ops`](gui.bui_nav.c.md#ws_apply_ops), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`gets`](src.freedom.c.md#gets), [`sf_get_follow`](#sf_get_follow), [`sf_ws_open`](#sf_ws_open), [`wh_open_async`](src.ws_hub.c.md#wh_open_async)
 
 ---
 
@@ -624,7 +626,7 @@ sf_status sf_resolve_redirect(const char *base_url, const char *location, char *
 
 *Calls:* [`url_resolve_https`](src.url.c.md#url_resolve_https)
 
-*Called by:* [`sf_get_follow`](#sf_get_follow)
+*Called by:* [`deliver_fetch_result`](gui.bui_events.c.md#deliver_fetch_result), [`sf_get_follow`](#sf_get_follow)
 
 ---
 
@@ -903,7 +905,7 @@ int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`sf_get_follow`](#sf_get_follow)
 
@@ -1129,7 +1131,7 @@ sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *
 
 **Returns:** `sf_status`
 
-*Called by:* [`gets`](src.freedom.c.md#gets)
+*Called by:* [`fetch_follow_navigable`](gui.bui_load.c.md#fetch_follow_navigable), [`gets`](src.freedom.c.md#gets)
 
 ---
 
@@ -1158,7 +1160,7 @@ sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body, s
 
 **Returns:** `sf_status`
 
-*Called by:* [`gets`](src.freedom.c.md#gets)
+*Called by:* [`fetch_post_navigable`](gui.bui_load.c.md#fetch_post_navigable), [`gets`](src.freedom.c.md#gets)
 
 ---
 

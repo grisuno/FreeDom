@@ -112,6 +112,8 @@ jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const cha
 
 *Calls:* [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
+*Called by:* [`child_net_drain`](src.tab_child.c.md#child_net_drain)
+
 ---
 
 <a id="jd_install_xhr_ex"></a>
@@ -138,7 +140,7 @@ jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx, jd
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
-*Called by:* [`jd_install_xhr`](#jd_install_xhr)
+*Called by:* [`jd_install_xhr`](#jd_install_xhr), [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 

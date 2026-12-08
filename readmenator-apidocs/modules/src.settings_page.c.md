@@ -34,14 +34,14 @@ flowchart LR
     n_src_settings_page_c__stp_cat_from_name(["stp_cat_from_name"])
     n_src_settings_page_c__stp_token_ok(["stp_token_ok"])
     n_src_css_nest_c__put_357["css_nest.put"]
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_settings_page_c__STP_OK --> n_src_settings_page_c__stp_cat_name
     n_src_settings_page_c__stp_render --> n_src_settings_page_c__stp_cat_name
     n_src_settings_page_c__stp_parse --> n_src_settings_page_c__stp_cat_from_name
     n_src_settings_page_c__stp_parse --> n_src_settings_page_c__stp_token_ok
     n_src_settings_page_c__STP_OK -.-> n_src_css_nest_c__put_357
     n_src_settings_page_c__stp_render -.-> n_src_css_nest_c__put_357
-    n_src_settings_page_c__stp_parse -.-> n_gui_browser_ui_c__strcmp
+    n_src_settings_page_c__stp_parse -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -235,7 +235,7 @@ Decodes a submitted query (the text after '?', may be NULL). token is the expect
 
 > **Inherited:** Documentation from [`stp_parse`](#stp_parse) (include/settings_page.h:85).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`stp_cat_from_name`](#stp_cat_from_name), [`stp_token_ok`](#stp_token_ok)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`stp_cat_from_name`](#stp_cat_from_name), [`stp_token_ok`](#stp_token_ok)
 
 ---
 

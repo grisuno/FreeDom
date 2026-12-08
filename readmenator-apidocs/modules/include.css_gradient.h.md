@@ -135,7 +135,7 @@ int cg_expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[C
 
 **Returns:** `int`
 
-*Called by:* [`downstream`](src.css_gradient.c.md#downstream)
+*Called by:* [`expand_bg_image`](src.css.c.md#expand_bg_image), [`downstream`](src.css_gradient.c.md#downstream)
 
 ---
 

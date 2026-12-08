@@ -255,6 +255,8 @@ JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)
 
 **Returns:** `* due is the remaining`
 
+*Called by:* [`acquire_page_sheet`](src.pv_media.c.md#acquire_page_sheet)
+
 ---
 
 <a id="cancels"></a>
@@ -372,7 +374,7 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)
 
 **Returns:** `jd_status`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`run_js`](src.tab.c.md#run_js)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js)
 
 ---
 
@@ -396,6 +398,8 @@ jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque 
 | `to` | `jd_opaque *` |  |  |
 
 **Returns:** `jd_status`
+
+*Called by:* [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 
@@ -462,6 +466,8 @@ jd_status jd_install_console(js_context *ctx, fb_buffer *log)
 
 **Returns:** `jd_status`
 
+*Called by:* [`child_load`](src.tab_child.c.md#child_load)
+
 ---
 
 <a id="jd_set_cookies"></a>
@@ -482,6 +488,8 @@ jd_status jd_set_cookies(js_context *ctx, const char *cookies)
 | `cookies` | `char *` |  |  |
 
 **Returns:** `jd_status`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -532,6 +540,8 @@ jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)
 | `fn_ctx` | `void *` |  |  |
 
 **Returns:** `jd_status`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 

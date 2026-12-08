@@ -92,7 +92,7 @@ int jn_seal(js_context *ctx)
 
 *Calls:* [`jn_host_eval`](#jn_host_eval), [`js_host_slot`](src.js_native_internal.h.md#js_host_slot), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`run_js`](src.tab.c.md#run_js)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 

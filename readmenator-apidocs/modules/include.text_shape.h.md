@@ -34,8 +34,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_include_text_shape_h__TSH_MAX_TEXT(["TSH_MAX_TEXT"])
-    n_src_css_c__cap["css.cap"]
-    n_include_text_shape_h__TSH_MAX_TEXT -.-> n_src_css_c__cap
+    n_src_css_expand_c__cap["css_expand.cap"]
+    n_include_text_shape_h__TSH_MAX_TEXT -.-> n_src_css_expand_c__cap
 ```
 
 ## Structs
@@ -396,8 +396,6 @@ Borrowed: owned by the cache, valid until tsh_shutdown / tsh_webfont_clear. The 
 
 **Returns:** `cairo_font_face_t *`
 
-*Called by:* [`sites`](gui.browser_ui.c.md#sites)
-
 ---
 
 <a id="own"></a>
@@ -508,6 +506,6 @@ distinct local families loaded (x4 styles)
 
 anti-DoS cap on one shaped slice
 
-*Calls:* [`cap`](src.css.c.md#cap)
+*Calls:* [`cap`](src.css_expand.c.md#cap)
 
 ---

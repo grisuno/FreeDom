@@ -1,0 +1,352 @@
+# `src/tab_child_ev.c`
+
+> Source: [src/tab_child_ev.c:1](../../src/tab_child_ev.c#L1) | language `c` | coverage 42.9% | [API index](../index.md)
+
+## Contents
+
+- **Functions:** [`write_ws`](#write_ws), [`write_storage`](#write_storage), [`write_opens`](#write_opens), [`child_next_timer_ms`](#child_next_timer_ms), [`here`](#here), [`tab_write_full`](#tab_write_full), [`navigation`](#navigation), [`child_attach_canvases`](#child_attach_canvases), [`tab_worker_run`](#tab_worker_run), [`EPIPE`](#epipe), [`tzset`](#tzset), [`depth`](#depth)
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source)
+
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_tab_child_ev_c__write_ws(["write_ws"])
+    n_src_tab_child_ev_c__tab_write_full(["tab_write_full"])
+    n_src_tab_child_ev_c__write_storage(["write_storage"])
+    n_src_tab_child_ev_c__write_opens(["write_opens"])
+    n_src_tab_child_ev_c__navigation(["navigation"])
+    n_src_tab_child_ev_c__tab_worker_run(["tab_worker_run"])
+    n_src_tab_child_ev_c__tzset(["tzset"])
+    n_src_tab_child_ev_c__child_next_timer_ms(["child_next_timer_ms"])
+    n_src_js_sandbox_c__js_eval["js_sandbox.js_eval"]
+    n_src_anchor_c__anc_resolve["anchor.anc_resolve"]
+    n_src_css_chain_c__cch_set_target["css_chain.cch_set_target"]
+    n_src_dom_c__dom_native_node["dom.dom_native_node"]
+    n_src_js_location_c__jd_frag_push["js_location.jd_frag_push"]
+    n_src_tab_internal_h__child_scroll_margins["tab_internal.child_scroll_margins"]
+    n_src_tab_child_ev_c__child_attach_canvases(["child_attach_canvases"])
+    n_src_pv_canvas_c__pv_canvas_add["pv_canvas.pv_canvas_add"]
+    n_include_tab_h__view["tab.view"]
+    n_src_os_sandbox_c__os_harden["os_sandbox.os_harden"]
+    n_src_os_sandbox_c__os_isolate_namespaces["os_sandbox.os_isolate_namespaces"]
+    n_src_os_sandbox_c__os_landlock_restrict["os_sandbox.os_landlock_restrict"]
+    n_src_os_sandbox_c__os_no_dump["os_sandbox.os_no_dump"]
+    n_src_tab_internal_h__child_handle_load["tab_internal.child_handle_load"]
+    n_src_tab_internal_h__child_prepare_js["tab_internal.child_prepare_js"]
+    n_src_tab_internal_h__child_reset_page["tab_internal.child_reset_page"]
+    n_src_tab_internal_h__ignore_sigpipe["tab_internal.ignore_sigpipe"]
+    n_src_tab_internal_h__tab_read_full["tab_internal.tab_read_full"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_tab_child_ev_c__write_ws --> n_src_tab_child_ev_c__tab_write_full
+    n_src_tab_child_ev_c__write_storage --> n_src_tab_child_ev_c__tab_write_full
+    n_src_tab_child_ev_c__write_opens --> n_src_tab_child_ev_c__tab_write_full
+    n_src_tab_child_ev_c__navigation --> n_src_tab_child_ev_c__tab_write_full
+    n_src_tab_child_ev_c__tab_worker_run --> n_src_tab_child_ev_c__tab_write_full
+    n_src_tab_child_ev_c__tab_worker_run --> n_src_tab_child_ev_c__tzset
+    n_src_tab_child_ev_c__child_next_timer_ms -.-> n_src_js_sandbox_c__js_eval
+    n_src_tab_child_ev_c__navigation -.-> n_src_anchor_c__anc_resolve
+    n_src_tab_child_ev_c__navigation -.-> n_src_css_chain_c__cch_set_target
+    n_src_tab_child_ev_c__navigation -.-> n_src_dom_c__dom_native_node
+    n_src_tab_child_ev_c__navigation -.-> n_src_js_location_c__jd_frag_push
+    n_src_tab_child_ev_c__navigation -.-> n_src_tab_internal_h__child_scroll_margins
+    n_src_tab_child_ev_c__child_attach_canvases -.-> n_src_pv_canvas_c__pv_canvas_add
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_include_tab_h__view
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_harden
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_isolate_namespaces
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_landlock_restrict
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_no_dump
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_handle_load
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_prepare_js
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_reset_page
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__ignore_sigpipe
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__tab_read_full
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_wamr_glue_c__memcpy
+```
+
+## Functions
+
+<a id="write_ws"></a>
+
+### `write_ws`
+
+`function` | [src/tab_child_ev.c:17](../../src/tab_child_ev.c#L17)
+
+```c
+int write_ws(int wfd, child_state *cs)
+```
+
+Writes the WebSocket block of a response: [n:int32] then per op [kind:int32][id:int32][len][bytes] (spec/js_dom.md 7f).
+
+Empty without JS.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`tab_write_full`](#tab_write_full)
+
+---
+
+<a id="write_storage"></a>
+
+### `write_storage`
+
+`function` | [src/tab_child_ev.c:34](../../src/tab_child_ev.c#L34)
+
+```c
+int write_storage(int wfd, child_state *cs)
+```
+
+Writes the localStorage block of a response: [dirty:int32][len][snapshot].
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`tab_write_full`](#tab_write_full)
+
+---
+
+<a id="write_opens"></a>
+
+### `write_opens`
+
+`function` | [src/tab_child_ev.c:48](../../src/tab_child_ev.c#L48)
+
+```c
+int write_opens(int wfd, child_state *cs)
+```
+
+Writes the window.open block of a response: [len][targets "url\n"...].
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfd` | `int` |  |  |
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`tab_write_full`](#tab_write_full)
+
+---
+
+<a id="child_next_timer_ms"></a>
+
+### `child_next_timer_ms`
+
+`function` | [src/tab_child_ev.c:60](../../src/tab_child_ev.c#L60)
+
+```c
+int32_t child_next_timer_ms(child_state *cs)
+```
+
+Smallest pending JS timer delay (__nextTimerMs), or -1 when JS is absent, the eval fails, or nothing is pending.
+
+Does NOT touch the console transcript.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+
+**Returns:** `int32_t`
+
+*Calls:* [`js_eval`](src.js_sandbox.c.md#js_eval)
+
+---
+
+<a id="here"></a>
+
+### `here`
+
+`function` | [src/tab_child_ev.c:129](../../src/tab_child_ev.c#L129)
+
+```c
+* here (click, message, socket, popstate) resolved settles now, not at a timer tick that a * page without timers never gets. */ if (!is_tick && cs->js != NULL) (void)js_pump_jobs(cs->js, TAB_MAX_JS_JO
+```
+
+**Returns:** `*`
+
+---
+
+<a id="tab_write_full"></a>
+
+### `tab_write_full`
+
+`function` | [src/tab_child_ev.c:188](../../src/tab_child_ev.c#L188)
+
+```c
+&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd, write_which) == 0)) && tab_write_full(wfd, &navlen, sizeof navlen) == 0 && (navlen ==
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `xl` |  |  |  |
+| `xl` | `sizeof` |  |  |
+
+**Returns:** `&&`
+
+*Called by:* [`navigation`](#navigation), [`tab_worker_run`](#tab_worker_run), [`write_opens`](#write_opens), [`write_storage`](#write_storage), [`write_ws`](#write_ws)
+
+---
+
+<a id="navigation"></a>
+
+### `navigation`
+
+`function` | [src/tab_child_ev.c:214](../../src/tab_child_ev.c#L214)
+
+```c
+* the navigation (HTML 7.4.6.4: scroll, then queue hashchange), and the header is written * befo...
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `scroll` | `HTML 7.4.6.4:` |  |  |
+| `hashchange` | `then queue` |  |  |
+
+**Returns:** `* the`
+
+*Calls:* [`anc_resolve`](src.anchor.c.md#anc_resolve), [`cch_set_target`](src.css_chain.c.md#cch_set_target), [`dom_native_node`](src.dom.c.md#dom_native_node), [`jd_frag_push`](src.js_location.c.md#jd_frag_push), [`tab_write_full`](#tab_write_full), [`child_scroll_margins`](src.tab_internal.h.md#child_scroll_margins)
+
+---
+
+<a id="child_attach_canvases"></a>
+
+### `child_attach_canvases`
+
+`function` | [src/tab_child_ev.c:443](../../src/tab_child_ev.c#L443)
+
+```c
+void child_attach_canvases(js_context *js, pv_view *v)
+```
+
+Attaches the pixels of every scripted canvas the view emitted (spec/js_canvas.md 4).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `js` | `js_context *` |  |  |
+| `v` | `pv_view *` |  |  |
+
+*Calls:* [`pv_canvas_add`](src.pv_canvas.c.md#pv_canvas_add)
+
+---
+
+<a id="tab_worker_run"></a>
+
+### `tab_worker_run`
+
+`function` | [src/tab_child_ev.c:523](../../src/tab_child_ev.c#L523)
+
+```c
+void tab_worker_run(int rfd, int wfd)
+```
+
+The confined request loop.
+
+Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to the caller (always _exit).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `rfd` | `int` |  |  |
+| `wfd` | `int` |  |  |
+
+*Calls:* [`view`](include.tab.h.md#view), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_handle_load`](src.tab_internal.h.md#child_handle_load), [`child_prepare_js`](src.tab_internal.h.md#child_prepare_js), [`child_reset_page`](src.tab_internal.h.md#child_reset_page), [`ignore_sigpipe`](src.tab_internal.h.md#ignore_sigpipe), [`tab_read_full`](src.tab_internal.h.md#tab_read_full) and 2 more
+
+---
+
+<a id="epipe"></a>
+
+### `EPIPE`
+
+`function` | [src/tab_child_ev.c:525](../../src/tab_child_ev.c#L525)
+
+```c
+* surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `exit` | `graceful loop` |  |  |
+
+**Returns:** `* surfaces as`
+
+---
+
+<a id="tzset"></a>
+
+### `tzset`
+
+`function` | [src/tab_child_ev.c:541](../../src/tab_child_ev.c#L541)
+
+```c
+* tzset() caches it while syscalls are still unrestricted. */ setenv("TZ", "UTC0", 1);
+```
+
+**Returns:** `*`
+
+*Called by:* [`tab_worker_run`](#tab_worker_run)
+
+---
+
+<a id="depth"></a>
+
+### `depth`
+
+`function` | [src/tab_child_ev.c:556](../../src/tab_child_ev.c#L556)
+
+```c
+* defense in depth (seccomp already excludes open/socket/exec);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `exec` | `seccomp already excludes open/socket/` |  |  |
+
+**Returns:** `* defense in`
+
+*Called by:* [`form`](include.render_doc.h.md#form), [`img_decode_png`](src.image_decode.c.md#img_decode_png)
+
+---
+
+## Macros
+
+<a id="_gnu_source"></a>
+
+### `_GNU_SOURCE`
+
+`macro` | [src/tab_child_ev.c:6](../../src/tab_child_ev.c#L6)
+
+```c
+#define _GNU_SOURCE
+```
+
+---

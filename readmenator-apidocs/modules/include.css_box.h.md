@@ -97,7 +97,7 @@ int cb_emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_aut
 
 **Returns:** `int`
 
-*Called by:* [`AUTO_RESET_NONE`](src.css.c.md#auto_reset_none), [`AUTO_RESET_NONE`](src.css_box.c.md#auto_reset_none), [`cb_expand_box2`](src.css_box.c.md#cb_expand_box2)
+*Called by:* [`emit_len`](src.css.c.md#emit_len), [`AUTO_RESET_NONE`](src.css_box.c.md#auto_reset_none), [`cb_expand_box2`](src.css_box.c.md#cb_expand_box2)
 
 ---
 
@@ -123,6 +123,8 @@ int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg,
 | `cap` | `int` |  |  |
 
 **Returns:** `int`
+
+*Called by:* [`expand_box4`](src.css.c.md#expand_box4)
 
 ---
 
@@ -233,7 +235,7 @@ int cb_lp_can_be_nonneg(int px_val, int pct_pm);
 
 **Returns:** `int`
 
-*Called by:* [`AUTO_RESET_NONE`](src.css_box.c.md#auto_reset_none)
+*Called by:* [`lp_can_be_nonneg`](src.css.c.md#lp_can_be_nonneg), [`AUTO_RESET_NONE`](src.css_box.c.md#auto_reset_none)
 
 ---
 
@@ -257,7 +259,7 @@ int cb_next_ws_token(const char **p, char *tok, size_t cap);
 
 **Returns:** `int`
 
-*Called by:* [`cb_clip_inset`](src.css_box.c.md#cb_clip_inset), [`cb_expand_box2`](src.css_box.c.md#cb_expand_box2), [`interp_len`](src.css_box.c.md#interp_len), [`ct_expand_shadow`](src.css_text.c.md#ct_expand_shadow)
+*Called by:* [`interp_bg_repeat2`](src.css.c.md#interp_bg_repeat2), [`next_ws_token`](src.css.c.md#next_ws_token), [`cb_clip_inset`](src.css_box.c.md#cb_clip_inset), [`cb_expand_box2`](src.css_box.c.md#cb_expand_box2), [`interp_len`](src.css_box.c.md#interp_len), [`ct_expand_shadow`](src.css_text.c.md#ct_expand_shadow)
 
 ---
 

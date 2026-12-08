@@ -33,16 +33,16 @@ flowchart LR
     n_src_css_chain_c__cch_element_matches_any_in(["cch_element_matches_any_in"])
     n_src_css_chain_c__inputs(["inputs"])
     n_include_css_select_h__csel_element_feature_bits["css_select.csel_element_feature_bits"]
-    n_src_css_c__css_resolve_el_ex["css.css_resolve_el_ex"]
+    n_src_css_cascade_c__css_resolve_el_ex["css_cascade.css_resolve_el_ex"]
     n_src_css_chain_c__cch_pseudo_style(["cch_pseudo_style"])
-    n_src_css_c__css_resolve_pseudo["css.css_resolve_pseudo"]
+    n_src_css_cascade_c__css_resolve_pseudo["css_cascade.css_resolve_pseudo"]
     n_src_css_chain_c__cch_element_style_path --> n_src_css_chain_c__cch_element_style_vars
     n_src_css_chain_c__cch_element_matches_any --> n_src_css_chain_c__cch_element_matches_any_in
     n_src_css_chain_c__inputs -.-> n_include_css_select_h__csel_element_feature_bits
-    n_src_css_chain_c__cch_element_style_vars -.-> n_src_css_c__css_resolve_el_ex
+    n_src_css_chain_c__cch_element_style_vars -.-> n_src_css_cascade_c__css_resolve_el_ex
     n_src_css_chain_c__cch_element_style_path -.-> n_include_css_select_h__csel_element_feature_bits
-    n_src_css_chain_c__cch_element_style_path -.-> n_src_css_c__css_resolve_el_ex
-    n_src_css_chain_c__cch_pseudo_style -.-> n_src_css_c__css_resolve_pseudo
+    n_src_css_chain_c__cch_element_style_path -.-> n_src_css_cascade_c__css_resolve_el_ex
+    n_src_css_chain_c__cch_pseudo_style -.-> n_src_css_cascade_c__css_resolve_pseudo
     n_src_css_chain_c__cch_element_matches_any_in -.-> n_include_css_select_h__csel_element_feature_bits
 ```
 
@@ -142,7 +142,7 @@ css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet, 
 
 **Returns:** `css_style`
 
-*Calls:* [`css_resolve_el_ex`](src.css.c.md#css_resolve_el_ex)
+*Calls:* [`css_resolve_el_ex`](src.css_cascade.c.md#css_resolve_el_ex)
 
 *Called by:* [`cch_element_style_path`](#cch_element_style_path)
 
@@ -204,7 +204,9 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
 
 **Returns:** `css_style`
 
-*Calls:* [`csel_element_feature_bits`](include.css_select.h.md#csel_element_feature_bits), [`css_resolve_el_ex`](src.css.c.md#css_resolve_el_ex), [`cch_element_style_vars`](#cch_element_style_vars)
+*Calls:* [`csel_element_feature_bits`](include.css_select.h.md#csel_element_feature_bits), [`css_resolve_el_ex`](src.css_cascade.c.md#css_resolve_el_ex), [`cch_element_style_vars`](#cch_element_style_vars)
+
+*Called by:* [`cached_element_style_ref`](src.pv_style.c.md#cached_element_style_ref)
 
 ---
 
@@ -230,7 +232,9 @@ css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int wh
 
 **Returns:** `css_style`
 
-*Calls:* [`css_resolve_pseudo`](src.css.c.md#css_resolve_pseudo)
+*Calls:* [`css_resolve_pseudo`](src.css_cascade.c.md#css_resolve_pseudo)
+
+*Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live), [`cached_pseudo_style`](src.pv_style.c.md#cached_pseudo_style)
 
 ---
 
@@ -252,6 +256,8 @@ css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)
 | `sheet` | `css_sheet *` |  |  |
 
 **Returns:** `css_style`
+
+*Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
 ---
 
@@ -356,7 +362,7 @@ int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)
 
 **Returns:** `int`
 
-*Called by:* [`navigation`](src.tab.c.md#navigation)
+*Called by:* [`navigation`](src.tab_child_ev.c.md#navigation)
 
 ---
 

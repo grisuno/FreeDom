@@ -116,7 +116,7 @@ The single place that maps the theme mode to a palette.
 
 *Calls:* [`ui_theme_dark`](#ui_theme_dark), [`ui_theme_default`](#ui_theme_default), [`ui_theme_sepia`](#ui_theme_sepia)
 
-*Called by:* [`UI_READER_COLUMN_W`](gui.browser_ui.c.md#ui_reader_column_w)
+*Called by:* [`apply_theme`](gui.browser_ui.c.md#apply_theme), [`caller`](gui.bui_export.c.md#caller), [`origin`](gui.bui_export.c.md#origin), [`ui_dump_layout`](gui.bui_export.c.md#ui_dump_layout), [`ui_render_png`](gui.bui_export.c.md#ui_render_png)
 
 ---
 
@@ -141,6 +141,8 @@ Converts a packed 0xRRGGBB author color into a theme RGB triple.
 **Returns:** `ui_rgb`
 
 *Calls:* [`cc_unpack`](src.css_color.c.md#cc_unpack)
+
+*Called by:* [`block_text_style`](gui.bui_flow.c.md#block_text_style), [`set_packed_rgba`](gui.bui_load.c.md#set_packed_rgba), [`paint_box_decoration`](gui.bui_paint.c.md#paint_box_decoration), [`paint_content_row_ex`](gui.bui_paint.c.md#paint_content_row_ex), [`bui_pop_group_composite`](gui.bui_stack.c.md#bui_pop_group_composite)
 
 ---
 

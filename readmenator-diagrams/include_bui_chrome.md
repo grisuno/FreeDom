@@ -1,6 +1,6 @@
 # include: bui_chrome
 
-include: bui_chrome groups 35 files (c, h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
+include: bui_chrome groups 34 files (c, h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
 
 ```mermaid
 graph LR
@@ -19,23 +19,23 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (5.1)
+## fuzz (6.1)
 
 fuzz groups 7 files (c) around take, finite_rect, LLVMFuzzerTestOneInput, take_double, check_rect. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
 
-## gui (5.2)
+## gui (6.2)
 
-gui groups 5 files (c, h) around FREEDOM_BROWSER_UI_INTERNAL_H, UI_FONT_SIZE, UI_TEXT_MARGIN, UI_HEADING_LEVELS, b. bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to...
+gui groups 4 files (c, h) around FREEDOM_BROWSER_UI_INTERNAL_H, UI_FONT_SIZE, UI_TEXT_MARGIN, UI_HEADING_LEVELS, b. bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to...
 
-## include (5.3)
+## include (6.3)
 
 include groups 8 files (h) around FREEDOM_HLS_H, hls_status, hls_segment, hls_variant, hls_playlist. am_count: const char *shortcut;   /* "" when none int         checkable;  /* draws a...
 
-## src (5.4)
+## src (6.4)
 
 src groups 8 files (c) around AM_N, am_count, am_item_at, am_row_of, finite_or_zero. chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md
 
-## tests (5.5)
+## tests (6.5)
 
 tests groups 7 files (c) around cx, cy, test_model_is_firefox_like, test_layout_right_aligned_and_stacked, test_hit_matches_geometry. Suite for app_menu (spec/app_menu.md).
 
@@ -50,7 +50,6 @@ tests groups 7 files (c) around cx, cy, test_model_is_firefox_like, test_layout_
 - fuzz/fuzz_video_controls.c
 - gui/browser_ui_internal.h
 - gui/bui_chrome.c
-- gui/bui_mask_img.c
 - gui/bui_menu.c
 - gui/bui_theme.c
 - include/app_menu.h

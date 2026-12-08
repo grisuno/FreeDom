@@ -1,0 +1,708 @@
+/*
+ * bui_text — text primitives of the content layout: fonts, shaped slices, fragments,
+ * the open line, float exclusions and inline-level boxes.
+ */
+
+#define _GNU_SOURCE
+
+#include "bui_shared.h"
+
+
+/* Bottom of the lowest live float exclusion, or 0.0 when there is none. */
+static double rc_float_bottom(const rc_state *s) {
+    double b = 0.0;
+    for (int i = 0; i < s->nfloats; ++i) if (s->floats[i].bottom > b) b = s->floats[i].bottom;
+    return b;
+}
+
+/* Ends the float context: drops every exclusion and moves cur_top below the tallest
+ * one. This is what puts a `clear:both` footer under the columns, and what keeps the
+ * page tall enough when a float outlives the text beside it. */
+void rc_float_clear(rc_state *s) {
+    if (s->nfloats == 0) return;
+    double b = rc_float_bottom(s);
+    if (b > s->cur_top) s->cur_top = b;
+    s->nfloats = 0;
+    s->float_l = 0.0;
+    s->float_r = 0.0;
+    s->float_line_avail = 0.0;
+}
+
+/* Recomputes the open line's float insets for its own cur_top, discarding exclusions
+ * the flow has already passed. Called once per line by open_line, so a paragraph
+ * narrows beside a float and widens again below it. */
+static void rc_float_refresh(rc_state *s, double line_h) {
+    if (s->nfloats == 0) { s->float_l = 0.0; s->float_r = 0.0; s->float_line_avail = 0.0; return; }
+    /* Leaving the context that registered the float ends the exclusion; ENTERING
+     * a box nested inside it does not. A float shortens the line boxes of every
+     * descendant in the same block formatting context (CSS 2.1 9.5), and
+     * requiring the exact same depth meant the very next paragraph -- which
+     * opens the article's own wrapper box -- dropped the exclusion and stacked
+     * under the float instead of wrapping beside it. */
+    if (s->box_depth < s->float_depth) { rc_float_clear(s); return; }
+    int keep = 0;
+    for (int i = 0; i < s->nfloats; ++i)
+        if (s->floats[i].bottom > s->cur_top) s->floats[keep++] = s->floats[i];
+    s->nfloats = keep;
+    double l = 0.0, r = 0.0;
+    if (fx_float_insets(s->floats, (size_t)s->nfloats, s->cur_top, line_h,
+                        s->float_avail, &l, &r) != FX_OK) { l = 0.0; r = 0.0; }
+    double avail = s->float_avail;
+    if (s->box_depth > s->float_depth) {
+        /* The exclusion is stated in the REGISTERING context's coordinates; a
+         * nested box has its own origin and width, so translate rather than
+         * reuse the numbers. Clamped at 0: a nested box entirely clear of the
+         * float loses the inset instead of gaining a negative one. */
+        const rc_open_box *ob = &s->box_stack[s->box_depth - 1];
+        double inner_l = ob->inner_left, inner_w = ob->inner_w;
+        double l2 = l - inner_l;
+        double r2 = r - (s->float_avail - inner_l - inner_w);
+        l = (l2 > 0.0) ? l2 : 0.0;
+        r = (r2 > 0.0) ? r2 : 0.0;
+        if (l > inner_w) l = inner_w;
+        if (r > inner_w) r = inner_w;
+        avail = inner_w;
+    }
+    s->float_l = l;
+    s->float_r = r;
+    s->float_line_avail = avail - l - r;
+}
+
+/* CSS 2.1 9.5: "if there is not enough horizontal room for the line box beside
+ * the float, it is shifted downward until either it fits or there are no more
+ * floats present". Without this a line beside a float that spans the whole
+ * context still painted -- clamped to a sliver by line_limit -- ON TOP of the
+ * float, which is how a full-width figure ended up with the next paragraph
+ * written across its caption.
+ *
+ * Bounded by the number of live floats: each step drops past at least one of
+ * them, so the loop cannot spin. */
+static void rc_float_fit_line(rc_state *s, double line_h) {
+    for (int guard = 0; guard <= RC_FLOAT_MAX; ++guard) {
+        rc_float_refresh(s, line_h);
+        if (s->nfloats == 0) return;
+        if (s->float_line_avail >= RC_FLOAT_FIT_MIN) return;
+        /* Drop to the bottom of the nearest float still in the way. */
+        double next = 0.0;
+        for (int i = 0; i < s->nfloats; ++i) {
+            double b = s->floats[i].bottom;
+            if (b > s->cur_top && (next == 0.0 || b < next)) next = b;
+        }
+        if (next <= s->cur_top) return;   /* nothing left to clear past */
+        s->cur_top = next;
+    }
+}
+
+/* The right edge available to the open line: the block's content width minus what a
+ * float steals from the right at this line's y. Never below FX_FLOAT_MIN_LINE, so a
+ * float wider than its container still leaves a line to wrap into. */
+double line_limit(const rc_state *s, double content_w) {
+    double lim = content_w - s->float_r;
+    /* text-wrap: balance narrows where lines BREAK, never the line box they are
+     * aligned in (balanced_wrap_width). */
+    if (s->wrap_cap > 0.0 && s->wrap_cap < lim) lim = s->wrap_cap;
+    return (lim < FX_FLOAT_MIN_LINE) ? FX_FLOAT_MIN_LINE : lim;
+}
+
+void rc_free(rc_layout *L) {
+    free(L->frags);
+    free(L->rows);
+    free(L->boxes);
+    /* Free every owned text buffer (2026-07-10: tab-expanded <pre> slices). */
+    for (size_t i = 0; i < L->n_text_bufs; ++i) free(L->text_bufs[i]);
+    free(L->text_bufs);
+    if (L->oof_sub != NULL) {
+        for (size_t i = 0; i < L->noof_sub; ++i) {
+            if (L->oof_sub[i].L == NULL) continue;
+            rc_free(L->oof_sub[i].L);
+            free(L->oof_sub[i].L);
+        }
+        free(L->oof_sub);
+    }
+    L->frags = NULL; L->rows = NULL; L->boxes = NULL; L->text_bufs = NULL;
+    L->oof_sub = NULL; L->noof_sub = 0;
+    L->nfrag = L->nrow = L->nbox = L->n_text_bufs = 0;
+}
+
+rc_box *rc_add_box(rc_layout *L) {
+    if (L->nbox == L->capbox) {
+        size_t nc = L->capbox ? L->capbox * 2 : 8;
+        rc_box *g = (rc_box *)realloc(L->boxes, nc * sizeof *g);
+        if (g == NULL) return NULL;
+        L->boxes = g; L->capbox = nc;
+    }
+    rc_box *b = &L->boxes[L->nbox++];
+    b->block_id = -1;  /* stamped by open_box; -1 = no associated pv_box_def */
+    b->col_justify = 0;
+    return b;
+}
+
+rc_frag *rc_add_frag(rc_layout *L) {
+    if (L->nfrag == L->capfrag) {
+        size_t nc = L->capfrag ? L->capfrag * 2 : 64;
+        rc_frag *g = (rc_frag *)realloc(L->frags, nc * sizeof *g);
+        if (g == NULL) return NULL;
+        L->frags = g; L->capfrag = nc;
+    }
+    rc_frag *f = &L->frags[L->nfrag++];
+    /* Zero by construction (V-002): realloc hands back uninitialised bytes, so
+     * any field a caller forgets is garbage the painter would act on. The named
+     * assignments below stay as documentation of what each input means. */
+    memset(f, 0, sizeof *f);
+    return f;
+}
+
+rc_row *rc_add_row(rc_layout *L) {
+    if (L->nrow == L->caprow) {
+        size_t nc = L->caprow ? L->caprow * 2 : 32;
+        rc_row *g = (rc_row *)realloc(L->rows, nc * sizeof *g);
+        if (g == NULL) return NULL;
+        L->rows = g; L->caprow = nc;
+    }
+    return &L->rows[L->nrow++];
+}
+
+/* Maps an author font-family bucket (css_font_family) to a Cairo toy-font family.
+ * The engine matches no exact families, only the generic groups. */
+static const char *family_face(int family) {
+    switch (family) {
+        case CSS_FF_SERIF:   return "serif";
+        case CSS_FF_MONO:    return "monospace";
+        case CSS_FF_CURSIVE: return "cursive";
+        case CSS_FF_FANTASY: return "fantasy";
+        default:             return "sans-serif";  /* CSS_FF_SANS / unset */
+    }
+}
+
+/* The font last selected by content_font. measure_slice/draw_slice shape with this
+ * descriptor via HarfBuzz (text_shape); the painter always selects the font before
+ * measuring/drawing a slice, so this single-threaded shadow is always current. The
+ * toy face is still selected so the fallback path and direct cairo_show_text users
+ * (chrome labels) keep working. */
+static tsh_font g_cur_font;
+static double    g_cur_px;
+
+/* Selects the slice font: the toy face (for the fallback path and chrome) plus
+ * the HarfBuzz descriptor the shapers measure/draw with. wfh names a registered
+ * @font-face (spec/webfont.md b3b), 0 = local bucket stack. Author call sites
+ * pass their frag/block hash; every chrome call site passes 0. */
+void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family,
+                            unsigned wfh, int local) {
+    cairo_select_font_face(cr, family_face(family),
+                           italic ? CAIRO_FONT_SLANT_ITALIC : CAIRO_FONT_SLANT_NORMAL,
+                           bold ? CAIRO_FONT_WEIGHT_BOLD : CAIRO_FONT_WEIGHT_NORMAL);
+    g_cur_font.family = family;
+    g_cur_font.bold = bold;
+    g_cur_font.italic = italic;
+    g_cur_font.wfh = wfh;
+    g_cur_font.local = local;
+    /* Metrics come from the face that is DRAWN (a named local family or a
+     * webfont), not the generic toy stand-in: line-height:normal of Arial is
+     * Liberation Sans' ascent+descent, not Noto's (CSS 2.1 10.8.1). Chrome call
+     * sites (wfh 0, local 0) get the bucket face, which is the toy face's twin. */
+    if (wfh != 0u || local > 0) {
+        cairo_font_face_t *ff = tsh_face(&g_cur_font);
+        if (ff != NULL) cairo_set_font_face(cr, ff);
+    }
+    cairo_set_font_size(cr, size);
+    g_cur_px = size;
+}
+
+void content_font(cairo_t *cr, double size, int bold, int italic, int family,
+                         unsigned wfh) {
+    content_font_ex(cr, size, bold, italic, family, wfh, 0);
+}
+
+/* Sets the source color, applying an author opacity (0..100) as an alpha when set
+ * (-1 = fully opaque). Used for author text and its shadow. */
+void set_rgb_alpha(cairo_t *cr, ui_rgb c, int opacity) {
+    if (opacity >= 0 && opacity < 100)
+        cairo_set_source_rgba(cr, c.r, c.g, c.b, (double)opacity / 100.0);
+    else
+        cairo_set_source_rgb(cr, c.r, c.g, c.b);
+}
+
+/* Bytes in the UTF-8 cluster starting at s[0] (1 for a stray/continuation byte),
+ * clamped to n. */
+size_t utf8_clen(const char *s, size_t n) {
+    unsigned char c = (unsigned char)s[0];
+    size_t l = (c < 0x80) ? 1 : ((c >> 5) == 0x6) ? 2 :
+               ((c >> 4) == 0xe) ? 3 : ((c >> 3) == 0x1e) ? 4 : 1;
+    return (l > n) ? n : l;
+}
+
+/* Copies one cluster s[0,cl) into out (>= 4 bytes), applying text-transform
+ * (text_case: length-preserving Unicode case mapping). first marks the word's
+ * first cluster (for capitalize). Returns cl. */
+static size_t xform_cluster(const char *s, size_t cl, int transform, int first, char *out) {
+    if (tc_transform(s, cl, transform, first, out, 8) != cl) memcpy(out, s, cl);
+    return cl;
+}
+
+/* Advance (px) of a text slice in the current content font. Shapes with HarfBuzz
+ * (text_shape) when the backend is available, otherwise falls back to the Cairo
+ * toy API (byte-identical to the pre-Hito-25 renderer). */
+double measure_slice(cairo_t *cr, const char *s, size_t n) {
+    double adv = tsh_measure(&g_cur_font, g_cur_px, s, n);
+    if (adv >= 0.0) return adv;
+    char buf[UI_SLICE_MAX];
+    if (n >= sizeof buf) n = sizeof buf - 1;
+    memcpy(buf, s, n);
+    buf[n] = '\0';
+    cairo_text_extents_t te;
+    cairo_text_extents(cr, buf, &te);
+    return te.x_advance;
+}
+
+/* Draws a text slice at (x, baseline) in the current content font/source. Shapes
+ * with HarfBuzz when available; otherwise the Cairo toy API. Mirrors measure_slice
+ * so layout and paint stay consistent for the same slice. */
+void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n) {
+    if (tsh_draw(cr, &g_cur_font, g_cur_px, x, baseline, s, n) == TSH_OK) return;
+    char buf[UI_SLICE_MAX];
+    if (n >= sizeof buf) n = sizeof buf - 1;
+    memcpy(buf, s, n);
+    buf[n] = '\0';
+    cairo_move_to(cr, x, baseline);
+    cairo_show_text(cr, buf);
+}
+
+/* True if a fragment needs the per-cluster path (text-transform other than
+ * none/unset, or a non-zero letter-spacing). Otherwise the fast whole-slice path is
+ * byte-identical to the pre-Hito-23b-6 renderer. */
+int frag_styled(const rc_frag *f) {
+    return f->transform > CSS_TT_NONE || f->letter_spacing != 0.0;
+}
+
+/* Advance (px) of a fragment's text under its text-transform + letter-spacing. The
+ * current Cairo font must already be selected. Mirrors styled_draw exactly so layout
+ * and paint stay consistent. */
+double styled_advance(cairo_t *cr, const rc_frag *f) {
+    if (!frag_styled(f)) return measure_slice(cr, f->text, f->len);
+    /* A transform alone keeps the word one shaped slice (kerning, ligatures), as a
+     * browser shapes the transformed text; only letter-spacing needs clusters. */
+    char whole[UI_SLICE_MAX];
+    if (f->letter_spacing == 0.0
+        && tc_transform(f->text, f->len, f->transform, 1, whole, sizeof whole) == f->len)
+        return measure_slice(cr, whole, f->len);
+    double adv = 0.0;
+    int first = 1;
+    char cl[8];
+    for (size_t i = 0; i < f->len; first = 0) {
+        size_t clen = utf8_clen(f->text + i, f->len - i);
+        size_t ol = xform_cluster(f->text + i, clen, f->transform, first, cl);
+        adv += measure_slice(cr, cl, ol) + f->letter_spacing;
+        i += clen;
+    }
+    return adv;
+}
+
+/* Draws a fragment's text starting at (x, baseline) under its text-transform +
+ * letter-spacing. The current Cairo font/source must already be set. */
+void styled_draw(cairo_t *cr, double x, double baseline, const rc_frag *f) {
+    if (!frag_styled(f)) {
+        draw_slice(cr, x, baseline, f->text, f->len);
+        return;
+    }
+    char whole[UI_SLICE_MAX];
+    if (f->letter_spacing == 0.0
+        && tc_transform(f->text, f->len, f->transform, 1, whole, sizeof whole) == f->len) {
+        draw_slice(cr, x, baseline, whole, f->len);
+        return;
+    }
+    double px = x;
+    int first = 1;
+    char cl[8];
+    for (size_t i = 0; i < f->len; first = 0) {
+        size_t clen = utf8_clen(f->text + i, f->len - i);
+        size_t ol = xform_cluster(f->text + i, clen, f->transform, first, cl);
+        draw_slice(cr, px, baseline, cl, ol);
+        px += measure_slice(cr, cl, ol) + f->letter_spacing;
+        i += clen;
+    }
+}
+
+void block_style(const ui_theme *th, const rd_block *b,
+                        double *size, int *bold, int *italic, int *underline, ui_rgb *color) {
+    *bold = 0; *italic = 0; *underline = 0; *size = th->body_font; *color = th->text;
+    int hl = rd_block_heading_level(b);
+    if (hl > 0) {
+        int lv = hl <= UI_HEADING_LEVELS ? hl : 1;
+        *size = th->body_font * th->heading_scale[lv];
+        /* The heading's user-agent bold rides the RESOLVED weight (is_bold_tag), not
+         * a force here: forcing it made `h1{font-weight:normal}` unrepresentable. */
+        *color = b->kind == RD_LINK ? th->link : th->heading;
+        if (b->kind == RD_LINK) *underline = 1;
+    } else if (b->kind == RD_LINK) {
+        *color = th->link; *underline = 1;
+    } else if (b->kind == RD_NOTICE) {
+        *color = th->notice_text;
+    }
+    /* Inline emphasis (b/strong/i/em) layers on top of the block's base style: a
+     * heading stays bold, a bold link stays a link. */
+    if (b->bold) *bold = 1;
+    if (b->italic) *italic = 1;
+}
+
+/* Vertical margins (px) of a block from the user-agent box model (box_style),
+ * resolved against the block's own font size (em -> px). The user-agent notice has
+ * no HTML tag, so it keeps the theme's paragraph gap as a separator and does not
+ * regress. The single place that turns "what tag is this" into block spacing. */
+/* cb_w is the containing block's content width: a PERCENTAGE vertical margin
+ * resolves against it, not against any height (CSS 2.1 8.3). */
+void block_margins(const ui_theme *th, const rd_block *b,
+                          double cb_w, double *top_px, double *bottom_px) {
+    const char *tag = rd_block_tag(b);
+    if (tag == NULL) { *top_px = th->paragraph_gap; *bottom_px = th->paragraph_gap; return; }
+    /* Which user-agent box applies is a question about the SOURCE ELEMENT, and
+     * rd_kind cannot answer it: every body-text block arrives as RD_PARAGRAPH, so
+     * asking rd_block_tag returns "p" for a <div>, a <section>, a <td> and a <nav>
+     * alike -- a phantom blank line before every block on every page -- and it
+     * returns "a"/"img"/"svg"/"input" for a block whose content happens to be one
+     * inline-level element, which has NO vertical margin to give and so silently
+     * deleted the containing block's (spec/box_style.md 4f). ua_tag carries the real
+     * answer from page_view for every kind alike; the three-way decision is the pure
+     * bx_block_ua_box, so the user-agent sheet keeps deciding it, not the painter. */
+    bx_box box = bx_block_ua_box(rd_block_heading_level(b),
+                                 b->indent > 0, (bx_ua_tag)b->ua_tag);
+    double size; int bold, italic, underline; ui_rgb color;
+    block_style(th, b, &size, &bold, &italic, &underline, &color);
+    /* The UA margins are in em of the block's COMPUTED font-size, author
+     * font-size included (`p{margin:1em 0}` on a 30px paragraph is 30px). */
+    if (b->font_scale > 0) {
+        double base = b->font_abs ? th->body_font : size;
+        size = base * (double)b->font_scale / 100.0;
+    }
+    /* An author margin-top/bottom (px, only with caps.css) overrides the UA margin;
+     * PV_LEN_UNSET keeps the UA value. */
+    *top_px = (b->box_mt != PV_LEN_UNSET || b->box_mt_pct != 0)
+            ? bx_lp_px(b->box_mt, b->box_mt_pct, cb_w) : box.margin.top * size;
+    *bottom_px = (b->box_mb != PV_LEN_UNSET || b->box_mb_pct != 0)
+               ? bx_lp_px(b->box_mb, b->box_mb_pct, cb_w) : box.margin.bottom * size;
+}
+
+/* Materialises every inline-level box of the line as an rc_box spanning the
+ * fragments it produced, then clears them. The rect is known only now: x/width come
+ * from the fragment extents, y/height from the row the caller is about to add
+ * (top/h/baseline passed in). An inline-block spans the whole row; a display:inline
+ * box spans its CONTENT area (the font's ascent + descent plus its vertical padding
+ * and border), centred on the baseline, as in CSS 2.1 10.6.1. A box that survived a
+ * line wrap simply ends at the wrap -- multi-line inline boxes are out of scope. */
+static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double row_h,
+                               double baseline) {
+    for (int bi = 0; bi < s->n_ibx; ++bi) {
+        const rc_ibox *ib = &s->ibx[bi];
+        const pv_box_def *d = ib->def;
+        if (d == NULL) continue;
+        double x0 = ib->pen0;
+        double x1 = x0 + ib->pad_l + ib->min_w;
+        size_t fend = (ib->frag1 != (size_t)-1) ? ib->frag1 : L->nfrag;
+        if (fend > L->nfrag) fend = L->nfrag;
+        for (size_t i = ib->frag0; i < fend; ++i) {
+            double e = L->frags[i].x + L->frags[i].width;
+            if (e > x1) x1 = e;
+        }
+        x1 += ib->pad_r;
+        if (x1 <= x0) continue;               /* produced nothing: no box to paint */
+        /* Border edges land on whole pixels, as Firefox snaps them: a 1px border at
+         * x = 47.5 painted as a 2px grey smear beside the text. */
+        x1 = x0 + round(x1 - x0);
+        rc_box *bx = rc_add_box(L);
+        if (bx == NULL) continue;
+        memset(bx, 0, sizeof *bx);
+        bx->block_id = ib->id;
+        bx->x = s->indent_px + x0;
+        /* The row this box closes with is the next one flush_line adds: its text-align
+         * shift is applied to the box too once the layout is final (align_inline_boxes). */
+        bx->ibox_row = (int)L->nrow + 1;
+        bx->top = row_top;
+        bx->w = x1 - x0;
+        bx->h = row_h;
+        if (d->display == CSS_DISP_INLINE_BOX) {
+            double pt = box_pad_px(d->pad_t, d->pad_t_pct, 0.0) + box_edge_px(d->bord_tw);
+            double pb = box_pad_px(d->pad_b, d->pad_b_pct, 0.0) + box_edge_px(d->bord_bw);
+            double asc = (ib->max_asc > 0.0) ? ib->max_asc : 0.0;
+            double desc = (ib->max_desc > 0.0) ? ib->max_desc : 0.0;
+            bx->top = row_top + baseline - asc - pt;
+            bx->h = asc + desc + pt + pb;
+        } else if (ib->up + ib->down > 0.0) {
+            /* An empty atom sits on the baseline, bottom edge first; one with text has
+             * its first line's baseline on the line's baseline (CSS 2.1 10.8.1). The
+             * extents were fixed by atoms_extend_line, which also sized the row. */
+            bx->top = row_top + baseline - ib->up;
+            bx->h = ib->up + ib->down;
+        }
+        rc_box_copy_decoration(bx, d);
+        bx->hidden = (s->hidden_from != 0) ||
+                     (d->visibility == CSS_VIS_HIDDEN || d->visibility == CSS_VIS_COLLAPSE);
+    }
+    s->n_ibx = 0;
+    s->ibx_open = 0;
+}
+
+void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id) {
+    /* Closes the open inline-level boxes, innermost first, until the block is inside
+     * the one left open: a run of a pill nested in an atom keeps the atom open. */
+    while (s->ibx_open > 0) {
+        rc_ibox *ib = &s->ibx[s->ibx_open - 1];
+        if (block_id == ib->id || (block_id >= 0 && box_path_has(doc, block_id, ib->id))) return;
+        if (ib->frag1 == (size_t)-1) {
+            ib->frag1 = L->nfrag;
+            /* A sized atom whose content was narrower still occupies its declared width. */
+            if (ib->min_w > 0.0 && s->pen_x < ib->pen0 + ib->pad_l + ib->min_w)
+                s->pen_x = ib->pen0 + ib->pad_l + ib->min_w;
+            s->pen_x += ib->pad_r + ib->mar_r;
+            if (ib->def != NULL && ib->def->display == CSS_DISP_INLINE_BLOCK) ++s->line_atoms;
+        }
+        s->ibx_open = ib->parent;
+    }
+}
+
+/* A sized inline-block is part of the line box (CSS 2.1 10.8): the line grows to hold
+ * it, above the baseline for an empty atom (it sits on the baseline, bottom edge
+ * first) and on both sides for one with text (its first baseline is the line's). The
+ * same placement close_inline_boxes paints, so the row and the box cannot disagree. */
+static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
+                              double *baseline_off) {
+    double above0 = *baseline_off, below0 = *h - *baseline_off;
+    double above = above0, below = below0;
+    for (int bi = 0; bi < s->n_ibx; ++bi) {
+        rc_ibox *ib = &s->ibx[bi];
+        const pv_box_def *d = ib->def;
+        ib->up = ib->down = 0.0;
+        if (d == NULL || d->display != CSS_DISP_INLINE_BLOCK) continue;
+        double pt = box_pad_px(d->pad_t, d->pad_t_pct, 0.0) + box_edge_px(d->bord_tw);
+        double pb = box_pad_px(d->pad_b, d->pad_b_pct, 0.0) + box_edge_px(d->bord_bw);
+        size_t fend = (ib->frag1 != (size_t)-1) ? ib->frag1 : L->nfrag;
+        int has_text = (fend > ib->frag0);
+        if (ib->min_h > 0.0) {
+            double bh = ib->min_h + pt + pb;
+            double asc = (ib->max_asc > 0.0) ? ib->max_asc : 0.0;
+            ib->up = (has_text && asc > 0.0) ? asc + pt : bh;
+            /* vertical-align of an empty atom (CSS 2.1 10.8.1): top/text-top hang it from
+             * the parent's ascent, bottom/text-bottom stand it on the descent, middle
+             * centres it a quarter em (half the x-height) above the baseline. */
+            if (!has_text) {
+                double lasc = s->line_asc, ldesc = s->line_desc;
+                if (ib->valign == CSS_VA_TOP && lasc > 0.0) ib->up = lasc;
+                else if (ib->valign == CSS_VA_BOTTOM) ib->up = bh - ldesc;
+                else if (ib->valign == CSS_VA_MIDDLE) ib->up = bh / 2.0 + lasc * 0.27;
+            }
+            ib->down = bh - ib->up;
+        } else if (has_text) {
+            /* Auto height: its content is one line with the parent's metrics, so the
+             * box is that line plus its vertical padding and border on each side. */
+            ib->up = above0 + pt;
+            ib->down = below0 + pb;
+        } else {
+            continue;
+        }
+        if (ib->up > above) above = ib->up;
+        if (ib->down > below) below = ib->down;
+    }
+    *baseline_off = above;
+    *h = above + below;
+}
+
+void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
+    if (!s->line_open) return;
+    /* The line takes the MAX leading of its fragments (CSS 2.1 §10.8): the last
+     * block's value must not shrink a taller earlier fragment's line. The two
+     * candidates are already in px and are NOT interchangeable factors --
+     * line_lead_px is a multiple of each fragment's font-size (what CSS
+     * `line-height` means), the theme default is a multiple of the font's natural
+     * line box. render_doc gates the author value behind caps.css (0 when off). */
+    double natural = (s->line_asc + s->line_desc) * th->line_spacing;
+    double h = s->line_any_theme ? natural : 0.0;
+    if (s->line_lead_px > h) h = s->line_lead_px;
+    /* A line that emitted no fragment at all (an empty block opening a line) still
+     * needs a height: fall back to the block's own leading, or the theme's. */
+    if (h <= 0.0) {
+        h = (s->line_scale >= CSS_LINE_ABS_BASE)
+            ? bx_line_height_px(s->line_scale, 0.0)
+            : (s->line_scale > 0)
+            ? (s->line_asc + s->line_desc) * (double)s->line_scale / 100.0
+            : natural;
+    }
+    /* CSS 2.1 10.8.1: the leading (line box height minus the glyphs' ascent +
+     * descent) is split in half above and below, so the baseline sits half the
+     * leading lower than the glyph ascent alone puts it. Negative when the
+     * line-height is tighter than the font: the glyphs overflow both sides. */
+    double half_leading = (h - (s->line_asc + s->line_desc)) / 2.0;
+    double baseline_off = s->line_asc + half_leading;
+    atoms_extend_line(L, s, &h, &baseline_off);
+    /* An inline-level box ends at the line end at the latest: its rect needs the
+     * row's top, height and baseline, which are only known now. */
+    close_inline_boxes(L, s, s->cur_top, h, baseline_off);
+    rc_row *r = rc_add_row(L);
+    if (r != NULL) {
+        r->kind = RC_TEXT; r->top = s->cur_top; r->height = h;
+        r->ascent = baseline_off;
+        r->first = s->line_first; r->count = L->nfrag - s->line_first;
+        r->banner = s->banner;
+        /* Only a line whose fragments all share one background gets a full-width
+         * band; a mixed line (body text with an inline <code>/<mark> highlight)
+         * leaves the painting to the per-fragment fills, instead of smearing the
+         * LAST run's colour across the whole line. The band is the colour the line's
+         * fragments SHARE, not the current run's: a line closed because an inline
+         * <code> wrapped to the next one took the <code>'s colour across all of it. */
+        r->bg_rgb = (r->count == 0) ? s->bg_rgb : (s->line_bg_mixed ? -1 : s->line_bg);
+        r->bg_w = s->bg_w;
+        r->x_off = s->indent_px;
+        r->align = s->align; r->blk = NULL;
+        /* Each fragment carries its own visibility gate, so the ROW only short-
+         * circuits when every one of them is hidden (an empty row inherits the box
+         * stack's answer). Short-circuiting on the box stack alone would bury a
+         * descendant that declared `visibility:visible` inside a hidden subtree. */
+        {
+            int all_hidden = (s->hidden_from != 0);
+            for (size_t fk = r->first; fk < r->first + r->count && fk < L->nfrag; ++fk) {
+                if (!L->frags[fk].hidden) { all_hidden = 0; break; }
+                all_hidden = 1;
+            }
+            r->hidden = all_hidden;
+        }
+    }
+    s->cur_top += h;
+    s->line_open = 0; s->pen_x = 0; s->line_asc = 0; s->line_desc = 0;
+    s->line_lead_px = 0.0; s->line_any_theme = 0;
+    s->line_first = L->nfrag;
+    s->line_atoms = 0;
+}
+
+/* Height the currently open line WILL have when it flushes (same formula
+ * flush_line uses): an out-of-flow static position recorded mid-line must sit
+ * below the whole line, not at its top — otherwise a badge/Posted bar whose
+ * block is skipped while its title line is still open lands ON the title
+ * instead of below it. 0 when no line is open. Pure reader, no state change. */
+double open_line_height(const rc_state *s, const ui_theme *th) {
+    if (!s->line_open) return 0.0;
+    double natural = (s->line_asc + s->line_desc) * th->line_spacing;
+    double h = s->line_any_theme ? natural : 0.0;
+    if (s->line_lead_px > h) h = s->line_lead_px;
+    if (h <= 0.0) {
+        h = (s->line_scale >= CSS_LINE_ABS_BASE)
+            ? bx_line_height_px(s->line_scale, 0.0)
+            : (s->line_scale > 0)
+            ? (s->line_asc + s->line_desc) * (double)s->line_scale / 100.0
+            : natural;
+    }
+    return (h > 0.0) ? h : 0.0;
+}
+
+void open_line(rc_layout *L, rc_state *s) {
+    if (s->line_open) return;
+    /* The first block's margin applies too: it collapses with the root top inset
+     * (the UA body margin) through prev_bottom, never with the canvas. */
+    s->cur_top += s->pending_gap;
+    s->pending_gap = 0;
+    s->line_open = 1;
+    /* This line's float insets, measured at its own top: a line overlapping a float
+     * starts past it, a line below it starts at 0 again (spec/float.md §6b). The
+     * height is not known until flush_line, so the line is probed as zero-height --
+     * fx_float_insets consults a float that starts exactly at this y for that reason. */
+    rc_float_fit_line(s, 0.0);
+    /* Author text-indent (px) offsets the first line a block opens; cleared so wrapped
+     * lines start at 0. Default pending_indent 0 -> identical to before. */
+    s->pen_x = s->pending_indent + s->float_l;
+    s->pending_indent = 0;
+    s->line_first = L->nfrag;
+}
+
+void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
+                           const char *text, size_t len, double width, double size,
+                           int bold, int italic, int underline, int strike, int overline,
+                           ui_rgb color, const char *href, dom_node_id node_id,
+                           int block_id, const rc_ext *x) {
+    rc_frag *f = rc_add_frag(L);
+    if (f != NULL) {
+        f->x = s->pen_x; f->width = width; f->font_size = size;
+        f->bold = bold; f->italic = italic; f->underline = underline;
+        f->strike = strike; f->overline = overline; f->color = color;
+        f->text = text; f->len = len; f->href = href; f->node_id = node_id;
+        f->block_id = block_id;
+        f->bg_rgb = s->bg_rgb;
+        /* Track whether this line's fragments all share one background, so flush_line
+         * knows if a full-width row band is right (they agree) or would smear an
+         * inline highlight across the whole line (they do not). */
+        if (s->line_first == L->nfrag - 1) { s->line_bg = s->bg_rgb; s->line_bg_mixed = 0; }
+        else if (s->bg_rgb != s->line_bg) s->line_bg_mixed = 1;
+        /* An inline element's background is its glyphs' own fill (the per-fragment
+         * paint), never the line's band, even when it is all the line holds. */
+        if (s->bg_inline && s->bg_rgb >= 0) s->line_bg_mixed = 1;
+        f->family = x->family; f->webfont = x->webfont; f->localfont = x->localfont;
+        f->transform = x->transform;
+        f->letter_spacing = x->letter_spacing; f->valign_dy = x->valign_dy;
+        f->shadow_dx = x->shadow_dx; f->shadow_dy = x->shadow_dy;
+        f->shadow_color = x->shadow_color; f->opacity = x->opacity;
+        f->deco_color = x->deco_color; f->deco_style = x->deco_style;
+        f->deco_thick = x->deco_thick;
+        f->deco_ul_on = (x->deco_ul_off != CSS_LEN_UNSET && x->deco_ul_off != CSS_LEN_AUTO);
+        f->deco_ul_px = f->deco_ul_on ? x->deco_ul_off : 0;
+        f->font_variant = x->font_variant;
+        f->grad_n = x->grad_n; f->grad_angle = x->grad_angle;
+        for (int gt = 0; gt < 4; ++gt) f->grad_c[gt] = x->grad_c[gt];
+        f->hidden = pv_content_hidden(s->hidden_from != 0, x->visibility);
+    }
+    s->pen_x += width;
+    for (int o = s->ibx_open, guard = 0; o > 0 && guard < RC_IBOX_MAX; o = s->ibx[o - 1].parent, ++guard) {
+        rc_ibox *ib = &s->ibx[o - 1];
+        if (fe->ascent > ib->max_asc) ib->max_asc = fe->ascent;
+        if (fe->descent > ib->max_desc) ib->max_desc = fe->descent;
+    }
+    /* line-height:normal is the face's ascent + descent + line gap (what Gecko
+     * uses), the gap split as half-leading above and below. Noto's gap is 0, so
+     * the generic faces are unchanged; Liberation Sans (Arial) has one. */
+    double half_gap = (fe->height - fe->ascent - fe->descent) / 2.0;
+    if (!(half_gap > 0.0)) half_gap = 0.0;
+    if (fe->ascent + half_gap  > s->line_asc)  s->line_asc  = fe->ascent + half_gap;
+    if (fe->descent + half_gap > s->line_desc) s->line_desc = fe->descent + half_gap;
+    /* CSS 2.1 10.8.1: an author `line-height` is a multiple of THIS fragment's
+     * font-size, so the leading it contributes is computed here, where that size is
+     * known, and carried in px. A fragment with no author value contributes the
+     * theme's multiple of the natural line box instead (flagged, resolved in
+     * flush_line, where the line's max ascent/descent are final). */
+    if (s->line_scale > 0) {
+        double lead = bx_line_height_px(s->line_scale, size);
+        if (lead > s->line_lead_px) s->line_lead_px = lead;
+    } else {
+        s->line_any_theme = 1;
+    }
+}
+
+/* One word under synthesized small caps (spec/text_case.md): its lowercase runs
+ * are capitals at TC_SMALLCAPS_SCALE of size, the rest stays at size. Measures
+ * only when L is NULL; otherwise also emits one fragment per run at the pen.
+ * Returns the word's advance. The current font is left at size. */
+double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s,
+                                  cairo_font_extents_t *fe, const char *w, size_t wl,
+                                  double size, int bold, int italic, int underline,
+                                  int strike, int overline, ui_rgb color,
+                                  const char *href, dom_node_id node_id, int block_id,
+                                  const rc_ext *x) {
+    tc_run runs[16];
+    size_t nr = tc_smallcaps_runs(w, wl, runs, sizeof runs / sizeof runs[0]);
+    rc_ext xr = *x;
+    double total = 0.0;
+    for (size_t k = 0; k < nr; ++k) {
+        double rs = runs[k].lowered ? size * TC_SMALLCAPS_SCALE : size;
+        xr.transform = runs[k].lowered ? CSS_TT_UPPERCASE : CSS_TT_UNSET;
+        content_font_ex(cr, rs, bold, italic, x->family, x->webfont, x->localfont);
+        rc_frag probe = (rc_frag){ 0 };
+        probe.text = w + runs[k].off; probe.len = runs[k].len;
+        probe.transform = xr.transform; probe.letter_spacing = x->letter_spacing;
+        double rw = styled_advance(cr, &probe);
+        if (L != NULL && s != NULL) {
+            flow_emit_frag(L, s, fe, w + runs[k].off, runs[k].len, rw, rs, bold, italic,
+                           underline, strike, overline, color, href, node_id, block_id,
+                           &xr);
+        }
+        total += rw;
+    }
+    content_font_ex(cr, size, bold, italic, x->family, x->webfont, x->localfont);
+    return total;
+}
+
+/* U+2026 HORIZONTAL ELLIPSIS, UTF-8. Static storage: safe for a zero-copy rc_frag.text
+ * (like every other frag, which aliases the source rd_block text). */
+const char FLOW_ELLIPSIS[] = "\xE2\x80\xA6";

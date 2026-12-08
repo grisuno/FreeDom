@@ -19,14 +19,14 @@ flowchart LR
     n_src_frame_broker_c__fbk_target_admits(["fbk_target_admits"])
     n_src_frame_broker_c__fbk_route(["fbk_route"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_frame_broker_c__fbk_init --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_add --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_set_url --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_target_admits --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_route --> n_src_frame_broker_c__fbk_target_admits
     n_src_frame_broker_c__fbk_origin_of -.-> n_src_wamr_glue_c__memcpy
-    n_src_frame_broker_c__fbk_target_admits -.-> n_gui_browser_ui_c__strcmp
+    n_src_frame_broker_c__fbk_target_admits -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Functions
@@ -244,7 +244,7 @@ int fbk_target_admits(const char *target, const char *snd, const char *recv)
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`fbk_origin_of`](#fbk_origin_of)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`fbk_origin_of`](#fbk_origin_of)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_popup_link.c.md#llvmfuzzertestoneinput), [`fbk_route`](#fbk_route)
 

@@ -319,7 +319,7 @@ On a trusted page an uncancelled one is sent by the page itself (spec/form.md) a
 
 **Returns:** `* for a trusted`
 
-*Called by:* [`membership`](include.js_policy.h.md#membership), [`EXIT_USAGE`](src.freedom.c.md#exit_usage), [`url_extract_userinfo`](src.url.c.md#url_extract_userinfo)
+*Called by:* [`show_fetch_error`](gui.bui_fetch.c.md#show_fetch_error), [`membership`](include.js_policy.h.md#membership), [`EXIT_USAGE`](src.freedom.c.md#exit_usage), [`url_extract_userinfo`](src.url.c.md#url_extract_userinfo)
 
 ---
 

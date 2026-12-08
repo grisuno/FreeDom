@@ -78,7 +78,7 @@ browser_status browser_init(browser_state *bs)
 
 *Calls:* [`browser_free`](#browser_free), [`browser_set_url_bar`](#browser_set_url_bar)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
 
 ---
 
@@ -129,7 +129,7 @@ browser_status browser_set_url_bar(browser_state *bs, const char *url)
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`arrives`](gui.browser_ui.c.md#arrives), [`browser_abort_pending`](#browser_abort_pending), [`browser_back`](#browser_back), [`browser_forward`](#browser_forward), [`browser_init`](#browser_init), [`browser_replace_state`](#browser_replace_state)
+*Called by:* [`load_current`](gui.browser_ui.c.md#load_current), [`arrives`](gui.bui_tabs.c.md#arrives), [`tab_switch`](gui.bui_tabs.c.md#tab_switch), [`uitab_close`](gui.bui_tabs.c.md#uitab_close), [`browser_abort_pending`](#browser_abort_pending), [`browser_back`](#browser_back), [`browser_forward`](#browser_forward), [`browser_init`](#browser_init), [`browser_replace_state`](#browser_replace_state)
 
 ---
 
@@ -152,6 +152,8 @@ browser_status browser_commit_url_bar(browser_state *bs)
 **Returns:** `browser_status`
 
 *Calls:* [`browser_navigate`](#browser_navigate)
+
+*Called by:* [`go_omnibox`](gui.browser_ui.c.md#go_omnibox)
 
 ---
 
@@ -176,7 +178,7 @@ browser_status browser_navigate(browser_state *bs, const char *url)
 
 *Calls:* [`browser_abort_pending`](#browser_abort_pending)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`browser_commit_url_bar`](#browser_commit_url_bar)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`browser_commit_url_bar`](#browser_commit_url_bar)
 
 ---
 
@@ -199,7 +201,7 @@ browser_status browser_push_state(browser_state *bs, const char *url)
 
 **Returns:** `browser_status`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`navigate_fragment_ex`](gui.bui_hit.c.md#navigate_fragment_ex), [`apply_history_ops`](gui.bui_nav.c.md#apply_history_ops)
 
 ---
 
@@ -224,7 +226,7 @@ browser_status browser_replace_state(browser_state *bs, const char *url)
 
 *Calls:* [`browser_set_url_bar`](#browser_set_url_bar)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`navigate_fragment_ex`](gui.bui_hit.c.md#navigate_fragment_ex), [`apply_history_ops`](gui.bui_nav.c.md#apply_history_ops)
 
 ---
 
@@ -342,7 +344,7 @@ browser_status browser_back(browser_state *bs)
 
 *Calls:* [`browser_abort_pending`](#browser_abort_pending), [`browser_set_url_bar`](#browser_set_url_bar)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`history_step`](gui.bui_nav.c.md#history_step)
 
 ---
 
@@ -366,7 +368,7 @@ browser_status browser_forward(browser_state *bs)
 
 *Calls:* [`browser_abort_pending`](#browser_abort_pending), [`browser_set_url_bar`](#browser_set_url_bar)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`history_step`](gui.bui_nav.c.md#history_step)
 
 ---
 
@@ -665,6 +667,8 @@ browser_status browser_url_bar_clear(browser_state *bs)
 
 **Returns:** `browser_status`
 
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
+
 ---
 
 <a id="browser_set_page"></a>
@@ -711,6 +715,8 @@ browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t n
 **Returns:** `browser_status`
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`apply_zoom`](gui.browser_ui.c.md#apply_zoom), [`reopen_closed_tab`](gui.bui_events.c.md#reopen_closed_tab), [`save_current_page`](gui.bui_events.c.md#save_current_page), [`submit_form_now`](gui.bui_events.c.md#submit_form_now), [`toggle_reader`](gui.bui_events.c.md#toggle_reader), [`export_pdf`](gui.bui_export.c.md#export_pdf), [`export_png`](gui.bui_export.c.md#export_png), [`add_current_host_to_list`](gui.bui_load.c.md#add_current_host_to_list), [`bookmark_toggle_current`](gui.bui_load.c.md#bookmark_toggle_current), [`apply_click_result`](gui.bui_nav.c.md#apply_click_result), [`on_tab_async`](gui.bui_nav.c.md#on_tab_async), [`open_link_background`](gui.bui_nav.c.md#open_link_background)
 
 ---
 
@@ -809,6 +815,8 @@ browser_status browser_closed_push(browser_closed *c, const char *url)
 **Returns:** `browser_status`
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`uitab_close`](gui.bui_tabs.c.md#uitab_close)
 
 ---
 

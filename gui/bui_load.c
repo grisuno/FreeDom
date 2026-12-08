@@ -1,0 +1,1200 @@
+/*
+ * bui_load — page loading: fetch preparation, the persisted profile, host lists and the
+ * network context the load threads read under g_net_mu (spec/page_load.md).
+ */
+
+#define _GNU_SOURCE
+
+#include "bui_shared.h"
+
+
+/* --- page loading --- */
+
+char *read_file(const char *path, size_t *out_len) {
+    FILE *f = fopen(path, "rb");
+    if (f == NULL) return NULL;
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
+    long sz = ftell(f);
+    if (sz < 0) { fclose(f); return NULL; }
+    rewind(f);
+    char *buf = (char *)malloc((size_t)sz + 1);
+    if (buf == NULL) { fclose(f); return NULL; }
+    size_t n = fread(buf, 1, (size_t)sz, f);
+    fclose(f);
+    buf[n] = '\0';
+    if (out_len != NULL) *out_len = n;
+    return buf;
+}
+
+/* Reads up to cap bytes of a local file; fails closed (NULL) if the file is larger
+ * than cap or unreadable. Used for local images, so a giant local file cannot be
+ * read whole into memory (anti-DoS, like the network image cap). */
+uint8_t *read_file_bounded(const char *path, size_t cap, size_t *out_len) {
+    FILE *f = fopen(path, "rb");
+    if (f == NULL) return NULL;
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
+    long sz = ftell(f);
+    if (sz < 0 || (size_t)sz > cap) { fclose(f); return NULL; }
+    rewind(f);
+    uint8_t *buf = (uint8_t *)malloc((size_t)sz > 0 ? (size_t)sz : 1);
+    if (buf == NULL) { fclose(f); return NULL; }
+    size_t n = fread(buf, 1, (size_t)sz, f);
+    fclose(f);
+    if (out_len != NULL) *out_len = n;
+    return buf;
+}
+
+/* Builds a "file:///<canonical absolute path>" origin from a local path (or passes
+ * through a file:// URL's path). realpath canonicalizes; on failure (file gone, too
+ * long) returns 0 and the caller proceeds with no origin (local images then simply
+ * do not resolve). This origin makes a local page "act like https": relative
+ * references and images resolve against it, confined to its own directory. */
+int build_file_origin(const char *path_or_url, char *out, size_t outsz) {
+    const char *path = url_is_file(path_or_url) ? url_file_path(path_or_url) : path_or_url;
+    char abs[PATH_MAX];
+    if (path == NULL || realpath(path, abs) == NULL) return 0;
+    int n = snprintf(out, outsz, "file://%s", abs);
+    return n > 0 && (size_t)n < outsz;
+}
+
+/* Builds the host filter from the user's .conf lists. Privacy by Default: block.conf
+ * (a /etc/hosts-format blocklist) blocks trackers/ads and their subdomains; allow.conf
+ * re-enables specific (sub)domains and wins over the blocklist. Directories are tried
+ * in order -- $FREEDOM_HOSTS_DIR, then ~/.config/freedom, then ./config (repo-local) --
+ * and each that exists is loaded cumulatively. Returns NULL only on OOM (hb_check
+ * then treats every host as allowed). */
+hb_set *build_host_filter(void) {
+    hcf_dirs dirs;
+    hcf_search_dirs_from_env(&dirs);
+    return hcf_load_filter(&dirs);
+}
+
+/* Builds the per-host JS allowlist from js.conf (same /etc/hosts format and search
+ * order as the host filter). Loaded as HB_LIST_ALLOW so hb_is_allowlisted reports
+ * membership (subdomains covered). Returns NULL on OOM (then no host is allowlisted,
+ * so under JSP_ALLOWLIST no page runs JS -- fail closed). */
+static hb_set *build_conf_allowlist(const char *fname) {
+    hcf_dirs dirs;
+    hcf_search_dirs_from_env(&dirs);
+    return hcf_load_allowlist(&dirs, fname);
+}
+
+hb_set *build_js_filter(void)          { return build_conf_allowlist("js.conf"); }
+/* No impersonate.conf: third signal is the user flag (FREEDOM_IMPERSONATE=1).
+ * allow.conf AND js.conf AND this flag => TLS blend. Default 0 = hardened fallback. */
+int build_impersonate_optin(void) {
+    const char *e = getenv("FREEDOM_IMPERSONATE");
+    if (e != NULL && e[0] != '\0' && !(e[0] == '0' && e[1] == '\0')) return 1;
+    return 0;
+}
+
+/* The writable Freedom config dir: $FREEDOM_HOSTS_DIR if set, else ~/.config/freedom
+ * (created if absent). Returns 0 on success. Mirrors the read search path so an edit
+ * lands where build_host_filter/build_js_filter will read it back. */
+int freedom_write_dir(char *out, size_t cap) {
+    const char *env = getenv("FREEDOM_HOSTS_DIR");
+    if (env != NULL && env[0] != '\0') {
+        int n = snprintf(out, cap, "%s", env);
+        return (n > 0 && (size_t)n < cap) ? 0 : -1;
+    }
+    const char *home = getenv("HOME");
+    if (home == NULL || home[0] == '\0') return -1;
+    char cfg[PATH_MAX];
+    int n = snprintf(cfg, sizeof cfg, "%s/.config", home);
+    if (n <= 0 || (size_t)n >= sizeof cfg) return -1;
+    mkdir(cfg, 0700);                            /* ignore EEXIST */
+    n = snprintf(out, cap, "%s/.config/freedom", home);
+    if (n <= 0 || (size_t)n >= cap) return -1;
+    mkdir(out, 0700);
+    return 0;
+}
+
+/* Appends `host` to one of the user's .conf lists in the writable config dir, skipping a
+ * duplicate. The host is hostile data with provenance: the pure hostedit validates it
+ * fail-closed and builds the line. Touches the file only; reloading the in-memory filter is
+ * the caller's job (the one place that knows when it is safe). */
+static int list_append_host(const char *filename, const char *host) {
+    char line[HE_MAX_HOST + 2];
+    if (he_make_line(host, line, sizeof line) != HE_OK) return LIST_ERR_HOST;
+    char dir[PATH_MAX], path[PATH_MAX];
+    if (freedom_write_dir(dir, sizeof dir) != 0) return LIST_ERR_DIR;
+    int pn = snprintf(path, sizeof path, "%s/%s", dir, filename);
+    if (pn <= 0 || (size_t)pn >= sizeof path) return LIST_ERR_PATH;
+    size_t cur_len = 0;
+    uint8_t *cur = read_file_bounded(path, 1u << 20, &cur_len);
+    if (cur != NULL) {
+        char *txt = (cur_len <= (1u << 20)) ? (char *)malloc(cur_len + 1) : NULL;
+        int dup = 0;
+        if (txt != NULL) {
+            memcpy(txt, cur, cur_len);
+            txt[cur_len] = '\0';
+            dup = he_text_has_host(txt, host);
+            free(txt);
+        }
+        free(cur);
+        if (dup) return LIST_DUPLICATE;
+    }
+    int fd = open(path, O_WRONLY | O_CREAT | O_APPEND, 0600);
+    if (fd < 0 || write(fd, line, strlen(line)) != (ssize_t)strlen(line)) {
+        if (fd >= 0) close(fd);
+        return LIST_ERR_WRITE;
+    }
+    close(fd);
+    return LIST_APPENDED;
+}
+
+static void reload_host_list(browser_window *w, int sel) {
+    net_ctx_lock(w);   /* the live page's deferred requests read the lists (gui_async_fetch) */
+    if (sel == HOSTLIST_JS) {
+        hb_free(w->js_hosts);
+        w->js_hosts = build_js_filter();
+    } else {
+        hb_free(w->hosts);
+        w->hosts = build_host_filter();
+    }
+    net_ctx_unlock(w);
+    if (sel == HOSTLIST_ALLOW) load_favorites(w);  /* refresh omnibox favorites */
+}
+
+/* Commits the queued auto-allow hosts to allow.conf and reloads the filter. GUI thread only, and
+ * only where no fetch thread is alive (after the page's image pass). */
+void aa_commit(browser_window *w) {
+    pthread_mutex_lock(&w->aa_lock);
+    size_t n = w->aa_n;
+    char batch[AA_QUEUE_MAX][HE_MAX_HOST + 1];
+    memcpy(batch, w->aa_host, n * sizeof batch[0]);
+    w->aa_n = 0;
+    pthread_mutex_unlock(&w->aa_lock);
+    if (getenv("FREEDOM_TRACE_FETCH") != NULL && n != 0)
+        fprintf(stderr, "aa[commit] %zu queued\n", n);
+    if (n == 0) return;
+    size_t added = 0;
+    char names[200];
+    names[0] = '\0';
+    for (size_t i = 0; i < n; ++i) {
+        if (list_append_host("allow.conf", batch[i]) != LIST_APPENDED) continue;
+        if (added < 3) {
+            size_t used = strlen(names);
+            size_t space = sizeof names - used;
+            int r = snprintf(names + used, space, "%s%.*s", added ? ", " : "",
+                             (int)(HE_MAX_HOST), batch[i]);
+            if (r < 0 || (size_t)r >= space) names[used] = '\0';   /* does not fit: leave it out */
+        }
+        ++added;
+    }
+    if (added == 0) return;
+    reload_host_list(w, HOSTLIST_ALLOW);
+    char msg[300];
+    snprintf(msg, sizeof msg, "Auto-allowed %zu host%s: %s%s", added, added == 1 ? "" : "s",
+             names, added > 3 ? ", ..." : "");
+    browser_set_status(&w->bs, msg, now_ms());
+}
+
+/* Appends the current page's host to one of the user's .conf lists (block/allow/js),
+ * then reloads the in-memory filter so it applies. Feedback goes through the status toast. */
+int add_current_host_to_list(browser_window *w, int sel) {
+    const char *filename = (sel == HOSTLIST_BLOCK) ? "block.conf"
+                         : (sel == HOSTLIST_ALLOW) ? "allow.conf" : "js.conf";
+    w->menu_open = 0;
+    char host[HE_MAX_HOST + 1];
+    if (rp_host_of(browser_current_url(&w->bs), host, sizeof host) != 0) {
+        browser_set_status(&w->bs, "Cannot edit lists: this page has no host.", now_ms());
+        return 0;
+    }
+    char msg[HE_MAX_HOST + 80];
+    int r = list_append_host(filename, host);
+    if (r == LIST_DUPLICATE) {
+        snprintf(msg, sizeof msg, "%s is already in %s.", host, filename);
+        browser_set_status(&w->bs, msg, now_ms());
+        return 0;
+    }
+    if (r != LIST_APPENDED) {
+        browser_set_status(&w->bs,
+            r == LIST_ERR_HOST ? "Cannot edit lists: invalid host."
+          : r == LIST_ERR_DIR  ? "Cannot edit lists: no writable config dir."
+          : r == LIST_ERR_PATH ? "Cannot edit lists: path too long."
+                               : "Cannot edit lists: write failed.", now_ms());
+        return 0;
+    }
+    reload_host_list(w, sel);
+    snprintf(msg, sizeof msg, "Added %s to %s. Reload to apply.", host, filename);
+    browser_set_status(&w->bs, msg, now_ms());
+    render_current(w);
+    return 1;
+}
+
+/* Concatenates the allow.conf bodies along the same search path build_host_filter
+ * uses into one string: the omnibox "favorites". Frees any previous value. Best-effort
+ * (a missing/oversized file is skipped); on OOM favorites stays NULL (no suggestions). */
+void load_favorites(browser_window *w) {
+    free(w->favorites);
+    w->favorites = NULL;
+    char *acc = (char *)malloc(1);
+    if (acc == NULL) return;
+    acc[0] = '\0';
+    size_t len = 0;
+
+    hcf_dirs hd;
+    hcf_search_dirs_from_env(&hd);
+    const int nd = (int)hd.n;
+    for (int i = 0; i < nd; ++i) {
+        char path[PATH_MAX];
+        int n = snprintf(path, sizeof path, "%s/allow.conf", hd.path[i]);
+        if (n <= 0 || (size_t)n >= sizeof path) continue;
+        size_t flen = 0;
+        char *txt = read_file(path, &flen);
+        if (txt == NULL) continue;
+        if (len + flen + 2 > len && len + flen + 2 <= (1u << 20)) {
+            char *na = (char *)realloc(acc, len + flen + 2);
+            if (na != NULL) {
+                acc = na;
+                memcpy(acc + len, txt, flen);
+                len += flen;
+                acc[len++] = '\n';
+                acc[len] = '\0';
+            }
+        }
+        free(txt);
+    }
+    w->favorites = acc;
+}
+
+/* Recomputes the omnibox autocomplete suggestions for the current URL-bar text. Shown
+ * only while the URL bar is focused and something is typed; otherwise cleared. Pure
+ * matching: the user's own bookmarks/history first (prefs_suggest), then the
+ * allow.conf favorites (he_suggest), deduplicated; no I/O. */
+void omni_refresh(browser_window *w) {
+    if (!w->url_bar_focused || w->bs.url_bar_len == 0) {
+        w->omni_sugg_n = 0;
+        w->omni_sel = -1;
+        return;
+    }
+    int n = prefs_suggest(&w->prefs, w->bs.url_bar, (char *)w->omni_sugg,
+                          sizeof w->omni_sugg[0], OMNI_MAX_SUGG);
+    if (n < OMNI_MAX_SUGG && w->favorites != NULL) {
+        char more[OMNI_MAX_SUGG][HE_MAX_HOST + 1];
+        int m = he_suggest(w->favorites, w->bs.url_bar, more, OMNI_MAX_SUGG);
+        for (int i = 0; i < m && n < OMNI_MAX_SUGG; ++i) {
+            int dup = 0;
+            for (int j = 0; j < n; ++j)
+                if (strcmp(w->omni_sugg[j], more[i]) == 0) { dup = 1; break; }
+            if (!dup) {
+                memcpy(w->omni_sugg[n], more[i], sizeof more[i]);
+                n++;
+            }
+        }
+    }
+    w->omni_sugg_n = n;
+    if (n == 0) w->omni_sel = -1;
+    else if (w->omni_sel >= n) w->omni_sel = n - 1;
+}
+
+/* --- persisted profile (Hito 10) --- */
+
+/* Mirrors the session's persistable choices into w->prefs and seals them to disk.
+ * Called after any preference change; with a read-only profile (absent config dir,
+ * foreign/corrupt prefs.bin) it is memory-only, so the session still works. */
+void profile_sync(browser_window *w) {
+    w->prefs.theme_mode  = w->theme_mode;
+    w->prefs.force_theme = w->force_theme;
+    w->prefs.images      = w->caps.images ? 1 : 0;
+    w->prefs.css         = w->caps.css ? 1 : 0;
+    w->prefs.reader      = w->reader;
+    w->prefs.js_mode     = (int)w->js_mode;
+    w->prefs.tor         = w->net_cfg.tor_enabled;
+    w->prefs.i2p         = w->net_cfg.i2p_enabled;
+    w->prefs.torify      = w->net_cfg.torify_clearnet;
+    w->prefs.zoom_pct    = w->zoom_pct;
+    if (w->profile_rw) profile_save(&w->profile, &w->prefs);
+}
+
+/* Records a committed navigation in the persistent history (dedup + cap live in
+ * prefs). Opt-out via the "Remember history" toggle; internal pages are never
+ * recorded. Only URLs that already passed the pre-fetch gates reach this. */
+void remember_visit(browser_window *w, const char *url) {
+    if (!w->prefs.remember_history || url == NULL) return;
+    if (strncmp(url, "about:", 6) == 0) return;
+    if (prefs_history_add(&w->prefs, url) == PREFS_OK && w->profile_rw)
+        profile_save(&w->profile, &w->prefs);
+}
+
+/* The pill's bookmark star: 0 hidden (nothing to bookmark: start page, about:), 1 the
+ * page is not bookmarked, 2 it is (spec/chrome_layout.md, tanda 102). */
+int bookmark_star_state(const browser_window *w) {
+    const char *url = browser_current_url(&w->bs);
+    if (url == NULL || url[0] == '\0' || strncmp(url, "about:", 6) == 0) return 0;
+    return (prefs_bookmark_index(&w->prefs, url) >= 0) ? 2 : 1;
+}
+
+/* Ctrl+B / menu: toggles a bookmark for the current page (title from the page). */
+void bookmark_toggle_current(browser_window *w) {
+    const char *url = browser_current_url(&w->bs);
+    if (url == NULL || url[0] == '\0' || strncmp(url, "about:", 6) == 0) {
+        browser_set_status(&w->bs, "Nothing to bookmark here.", now_ms());
+        redraw(w);
+        return;
+    }
+    int added = 0;
+    prefs_status ps = prefs_bookmark_toggle(&w->prefs, url, w->bs.page_title, &added);
+    if (ps == PREFS_ERR_FULL) {
+        browser_set_status(&w->bs, "Bookmark list is full.", now_ms());
+    } else if (ps != PREFS_OK) {
+        browser_set_status(&w->bs, "Cannot bookmark this URL.", now_ms());
+    } else {
+        if (w->profile_rw) profile_save(&w->profile, &w->prefs);
+        browser_set_status(&w->bs, added ? "Bookmarked. See Bookmarks & history in the menu."
+                                         : "Bookmark removed.", now_ms());
+    }
+    redraw(w);
+}
+
+/* Copies a proxy "host:port" into dst: if the env value is unset/empty the default is
+ * used; the literal "1" also means "use the default" (a convenient on-switch). Returns
+ * 1 if the env var was set non-empty (the proxy should be enabled), else 0. */
+static int proxy_addr_from_env(const char *envname, const char *deflt,
+                               char *dst, size_t dstsz) {
+    const char *v = getenv(envname);
+    int enabled = (v != NULL && v[0] != '\0');
+    const char *addr = (!enabled || strcmp(v, "1") == 0) ? deflt : v;
+    snprintf(dst, dstsz, "%s", addr);
+    return enabled;
+}
+
+/* Builds the Tor/I2P routing config from the environment (Privacy by Default: opt-in,
+ * everything off unless explicitly enabled). FREEDOM_TOR_PROXY / FREEDOM_I2P_PROXY set
+ * and enable each proxy ("1" => the default port); FREEDOM_TORIFY_CLEARNET=1 routes
+ * ordinary clearnet through Tor too. The addresses are always seeded with the defaults
+ * so the menu toggles work even when the env vars are absent. */
+void init_net_config(browser_window *w) {
+    memset(&w->net_cfg, 0, sizeof w->net_cfg);
+    w->net_cfg.tor_enabled = proxy_addr_from_env("FREEDOM_TOR_PROXY", "127.0.0.1:9050",
+                                                 w->tor_addr, sizeof w->tor_addr);
+    w->net_cfg.i2p_enabled = proxy_addr_from_env("FREEDOM_I2P_PROXY", "127.0.0.1:4444",
+                                                 w->i2p_addr, sizeof w->i2p_addr);
+    const char *t = getenv("FREEDOM_TORIFY_CLEARNET");
+    w->net_cfg.torify_clearnet = (t != NULL && strcmp(t, "1") == 0 && w->net_cfg.tor_enabled);
+}
+
+int is_https_url(const char *s) {
+    return strncmp(s, "https://", 8) == 0;
+}
+
+static int is_http_url(const char *s) {
+    return strncmp(s, "http://", 7) == 0;
+}
+
+/* A plain-http URL whose realm self-authenticates (an i2p eepsite today): it is
+ * fetched over the network (through the overlay proxy), not read as a local file. */
+int is_overlay_http_url(const char *s) {
+    return is_http_url(s) && nr_realm_allows_http(nr_classify_url(s));
+}
+
+/* Extract hostname from https://host[:port][/path]. Returns 0 on parse failure. */
+int host_from_url(const char *url, char *out, size_t outsz) {
+    if (!is_https_url(url)) return 0;
+    const char *p = url + 8; /* skip https:// */
+    /* Optional userinfo (not expected). */
+    const char *at = strchr(p, '@');
+    if (at != NULL) p = at + 1;
+    const char *slash = strchr(p, '/');
+    const char *end = slash != NULL ? slash : p + strlen(p);
+    const char *colon = memchr(p, ':', (size_t)(end - p));
+    const char *host_end = colon != NULL ? colon : end;
+    size_t len = (size_t)(host_end - p);
+    if (len == 0 || len >= outsz) return 0;
+    memcpy(out, p, len);
+    out[len] = '\0';
+    return 1;
+}
+/* Fullscreen toggle: ALT+ENTER switches the window between windowed and
+ * compositor-managed fullscreen. ESC exits fullscreen. */
+void toggle_fullscreen(browser_window *w) {
+    if (w == NULL || w->xdg_toplevel == NULL) return;
+    if (w->fullscreen) {
+        xdg_toplevel_unset_fullscreen(w->xdg_toplevel);
+    } else {
+        xdg_toplevel_set_fullscreen(w->xdg_toplevel, NULL);
+    }
+    w->fullscreen = !w->fullscreen;
+    redraw(w);
+}
+
+/* An editable control gets a live text field; submit/button/hidden do not.
+ * Checkboxes, radios, and selects are interactive (click toggles/opens) but
+ * are not text-editable -- they are tracked via rebuild_inputs so clicks
+ * dispatch to them, but they have no tf_field. */
+static int input_is_interactive(int input_type) {
+    return input_type == PV_IN_TEXT || input_type == PV_IN_PASSWORD
+        || input_type == PV_IN_TEXTAREA || input_type == PV_IN_CHECKBOX
+        || input_type == PV_IN_RADIO || input_type == PV_IN_SELECT;
+}
+
+int input_is_editable(int input_type) {
+    return input_type == PV_IN_TEXT || input_type == PV_IN_PASSWORD
+        || input_type == PV_IN_TEXTAREA;
+}
+
+/* Releases the live form-control states (the array; fields are inline). */
+static void free_inputs(browser_window *w) {
+    free(w->inputs);
+    w->inputs = NULL;
+    w->input_count = 0;
+    w->focused_input = -1;
+}
+
+/* Releases the decoded image surfaces of the current page and the array. */
+void free_images(browser_window *w) {
+    for (size_t i = 0; i < w->image_count; ++i) {
+        if (w->images[i].surface != NULL) cairo_surface_destroy(w->images[i].surface);
+        free(w->images[i].href);
+    }
+    free(w->images);
+    w->images = NULL;
+    w->image_count = 0;
+}
+
+/* The decoded image for href (a doc block's URL), or NULL when it has none
+ * (blocked / failed / never fetched). Matches by URL content, not block
+ * identity: a worker result applied outside a fresh navigation (click, JS
+ * timer) rebuilds w->doc from scratch, so the block pointer a slot was loaded
+ * against no longer exists -- see the ui_image comment. */
+const ui_image *find_image(const browser_window *w, const char *href) {
+    if (href == NULL) return NULL;
+    for (size_t i = 0; i < w->image_count; ++i) {
+        if (w->images[i].href != NULL && strcmp(w->images[i].href, href) == 0)
+            return &w->images[i];
+    }
+    return NULL;
+}
+
+/* Releases the decoded background-image surfaces of the current page and the
+ * array (2026-07-16, mirrors free_images). */
+void free_bg_images(browser_window *w) {
+    for (size_t i = 0; i < w->bg_image_count; ++i) {
+        if (w->bg_images[i].surface != NULL) cairo_surface_destroy(w->bg_images[i].surface);
+        free(w->bg_images[i].url);
+    }
+    free(w->bg_images);
+    w->bg_images = NULL;
+    w->bg_image_count = 0;
+}
+
+/* The decoded background-image for url (a box's bg_image_url), or NULL when it
+ * has none (unset / blocked / failed -- the caller paints as if there were no
+ * background-image). Matches by URL content, not box identity; see find_image. */
+const ui_bg_image *find_bg_image(const browser_window *w, const char *url) {
+    if (url == NULL || url[0] == '\0') return NULL;
+    const ui_bg_image *first = NULL;
+    for (size_t i = 0; i < w->bg_image_count; ++i) {
+        if (w->bg_images[i].url == NULL || strcmp(w->bg_images[i].url, url) != 0) continue;
+        if (w->bg_images[i].surface != NULL) return &w->bg_images[i];   /* one that is loaded wins */
+        if (first == NULL) first = &w->bg_images[i];
+    }
+    return first;
+}
+
+repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w) {
+    repl_edges e;
+    memset(&e, 0, sizeof e);
+    if (doc == NULL || b == NULL || b->own_box_id < 0) return e;
+    const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
+    if (d == NULL) return e;
+    e.pl = box_pad_px(d->pad_l, d->pad_l_pct, cb_w);
+    e.pr = box_pad_px(d->pad_r, d->pad_r_pct, cb_w);
+    e.pt = box_pad_px(d->pad_t, d->pad_t_pct, cb_w);
+    e.pb = box_pad_px(d->pad_b, d->pad_b_pct, cb_w);
+    e.bl = box_edge_px(d->bord_lw); e.br = box_edge_px(d->bord_rw);
+    e.bt = box_edge_px(d->bord_tw); e.bb = box_edge_px(d->bord_bw);
+    /* box_l/box_r carry margin + padding (the box's horizontal insets). */
+    e.ml = bx_lp_px(d->box_l, d->box_l_pct, cb_w) - e.pl; if (e.ml < 0.0) e.ml = 0.0;
+    e.mr = bx_lp_px(d->box_r, d->box_r_pct, cb_w) - e.pr; if (e.mr < 0.0) e.mr = 0.0;
+    if (d->box_mt != PV_LEN_UNSET || d->box_mt_pct != 0)
+        e.mt = bx_lp_px(d->box_mt, d->box_mt_pct, cb_w);
+    if (d->box_mb != PV_LEN_UNSET || d->box_mb_pct != 0)
+        e.mb = bx_lp_px(d->box_mb, d->box_mb_pct, cb_w);
+    if (e.mt < 0.0) e.mt = 0.0;
+    if (e.mb < 0.0) e.mb = 0.0;
+    return e;
+}
+
+double repl_edges_x(const repl_edges *e) {
+    return e->ml + e->bl + e->pl + e->pr + e->br + e->mr;
+}
+
+double repl_edges_y(const repl_edges *e) {
+    return e->mt + e->bt + e->pt + e->pb + e->bb + e->mb;
+}
+
+/* Sets a packed author color whose bits 24..30 carry its transparency (cv_parse_color_t7):
+ * an opaque color is exactly set_rgb. */
+void set_packed_rgba(cairo_t *cr, int col) {
+    ui_rgb c = rgb_from_packed(col & 0xffffff);
+    double a = 1.0 - (double)((col >> 24) & 0x7f) / 127.0;
+    cairo_set_source_rgba(cr, c.r, c.g, c.b, a);
+}
+
+/* Paints a replaced element's own background and solid borders around its
+ * content rect (x, y, cw, ch) -- the frame the edges above reserve. */
+void paint_replaced_frame(cairo_t *cr, const rd_doc *doc, const rd_block *b,
+                                 const repl_edges *e, double x, double y,
+                                 double cw, double ch) {
+    if (cr == NULL || doc == NULL || b->own_box_id < 0) return;
+    const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
+    if (d == NULL) return;
+    double bx = x - e->pl - e->bl, by = y - e->pt - e->bt;
+    double bw = cw + e->pl + e->pr + e->bl + e->br;
+    double bh = ch + e->pt + e->pb + e->bt + e->bb;
+    if (d->bg_rgb >= 0) {
+        set_rgb(cr, rgb_from_packed(d->bg_rgb));
+        cairo_rectangle(cr, bx + e->bl, by + e->bt, bw - e->bl - e->br, bh - e->bt - e->bb);
+        cairo_fill(cr);
+    }
+    const struct { double w; int c, st; double x, y, rw, rh; } side[4] = {
+        { e->bt, d->bord_tc, d->bord_ts, bx, by, bw, e->bt },
+        { e->bb, d->bord_bc, d->bord_bs, bx, by + bh - e->bb, bw, e->bb },
+        { e->bl, d->bord_lc, d->bord_ls, bx, by, e->bl, bh },
+        { e->br, d->bord_rc, d->bord_rs, bx + bw - e->br, by, e->br, bh },
+    };
+    for (int k = 0; k < 4; ++k) {
+        if (!(side[k].w > 0.0) || side[k].st < CSS_BST_SOLID) continue;
+        set_packed_rgba(cr, side[k].c >= 0 ? side[k].c : 0);
+        cairo_rectangle(cr, side[k].x, side[k].y, side[k].rw, side[k].rh);
+        cairo_fill(cr);
+    }
+}
+
+int image_display_size(const browser_window *w, const rd_block *blk,
+                              double box_w, double *dw, double *dh) {
+    const ui_image *im = find_image(w, blk->href);
+    if (im == NULL || im->surface == NULL || im->nat_w <= 0 || im->nat_h <= 0) return 0;
+    /* A specified % width IS the used width (CSS 2.1 §10.3.2), winning over the
+     * intrinsic bitmap; the aspect ratio carries the height (spec/box_engine.md
+     * tanda 42). A % height needs a definite container height this flat layout
+     * does not model, so it stays fail-closed. */
+    if (blk->box_w_pct != 0 && box_w > 0.0) {
+        double pw = box_w * (double)blk->box_w_pct / 1000.0;
+        if (!(pw >= 1.0)) return 0;
+        *dw = pw;
+        *dh = pw * (double)im->nat_h / (double)im->nat_w;
+        return 1;
+    }
+    if (box_w < 1.0) box_w = 1.0;
+    /* The markup's declared size wins over the decoded bitmap's: <img width="180">
+     * asks for 180px, whatever the file happens to contain. One declared axis
+     * scales the other so the aspect ratio survives. */
+    double base_w = (double)im->nat_w, base_h = (double)im->nat_h;
+    if (blk->video_w > 0 && blk->video_h > 0) {
+        base_w = (double)blk->video_w;
+        base_h = (double)blk->video_h;
+    } else if (blk->video_w > 0) {
+        base_h = base_h * ((double)blk->video_w / base_w);
+        base_w = (double)blk->video_w;
+    } else if (blk->video_h > 0) {
+        base_w = base_w * ((double)blk->video_h / base_h);
+        base_h = (double)blk->video_h;
+    }
+    double scale = (base_w > box_w) ? box_w / base_w : 1.0;
+    *dw = base_w * scale;
+    *dh = base_h * scale;
+    /* max-height caps the used height (CSS 2.1 10.7). With an auto width the ratio is
+     * kept (the constraint table of 10.4): go.dev's `img{height:auto;max-height:2rem}`
+     * logos are 32px tall at their own aspect, not 51px. */
+    const pv_box_def *od = (blk->own_box_id >= 0 && w->doc != NULL)
+                         ? rd_box_at(w->doc, (size_t)blk->own_box_id) : NULL;
+    if (od != NULL && od->box_max_h > 0 && *dh > (double)od->box_max_h) {
+        double mh = (double)od->box_max_h;
+        if (blk->video_w <= 0) *dw = *dw * mh / *dh;
+        *dh = mh;
+    }
+    return 1;
+}
+
+/* Box a placeholder should reserve when the image itself is unavailable (blocked by
+ * policy, images off, fetch/decode failed) BUT the markup declared both intrinsic
+ * axes (<img width=64 height=64>). A sized replaced element reserves its box whether
+ * or not the resource loads -- that is what a browser does for a broken image, and it
+ * keeps a small icon a small icon instead of a full-width bar. Returns 1 with dw/dh
+ * fit to box_w (aspect preserved, never upscaled). Returns 0 when a size cannot be
+ * known (no declared dimensions, or only one axis): the caller then draws the
+ * informative full-width labelled bar as before. Privacy by Default makes this the
+ * common path -- images are off unless opted in -- so most pages depend on it to keep
+ * their layout intact. */
+/* An image that HAS a source which is not available (blocked, failed, offline)
+ * and a non-empty `alt` is rendered as its alt text, an inline non-replaced box:
+ * its declared size does not apply (HTML Rendering 15.4.2, measured on Firefox:
+ * andreagrandi's 2160x720 + `height:250px` cover is one 18px line of alt). An image
+ * with NO source keeps the box it declares (tanda 30, jkanime-tile, also measured). */
+int image_is_alt_text(const rd_block *blk) {
+    /* Inline-level only: Gecko keeps a block-level broken image's box (the
+     * `display:block; aspect-ratio` card cover of broken-img-card, measured). */
+    return blk->kind == RD_IMAGE && blk->img_inline
+        && blk->href != NULL && blk->href[0] != '\0'
+        && blk->text != NULL && blk->text[0] != '\0';
+}
+
+/* True when blk is an inline image whose source is unavailable and which shows
+ * its alt text instead (image_is_alt_text): the layout flows that text. */
+int image_alt_flows(const browser_window *w, const rd_block *blk, double box_w) {
+    double dw, dh;
+    return image_is_alt_text(blk) && !image_display_size(w, blk, box_w, &dw, &dh);
+}
+
+int placeholder_display_size(const rd_block *blk, double box_w,
+                                    double *dw, double *dh) {
+    if (image_is_alt_text(blk)) return 0;
+    if (blk->video_w <= 0 || blk->video_h <= 0) return 0;
+    if (box_w < 1.0) box_w = 1.0;
+    /* A percentage width is the used width (CSS 2.1 10.3.2); a CSS px height is
+     * kept as is -- both are definite, so the aspect ratio does not apply (the
+     * card cover `img{width:100%;height:150px}`); an attribute height scales. */
+    if (blk->box_w_pct > 0) {
+        *dw = box_w * (double)blk->box_w_pct / 1000.0;
+        *dh = blk->img_h_css ? (double)blk->video_h
+                             : *dw * (double)blk->video_h / (double)blk->video_w;
+        return *dw >= 1.0 && *dh >= 1.0;
+    }
+    double base_w = (double)blk->video_w, base_h = (double)blk->video_h;
+    double scale = (base_w > box_w) ? box_w / base_w : 1.0;
+    *dw = base_w * scale;
+    *dh = base_h * scale;
+    return 1;
+}
+
+/* Builds the live editable state for the current doc: one entry per editable
+ * control, seeded with its declared value. Aliases the doc blocks (not owned). */
+void rebuild_inputs(browser_window *w) {
+    free_inputs(w);
+    if (w->doc == NULL) return;
+    size_t n = rd_count(w->doc);
+    size_t editable = 0;
+    for (size_t i = 0; i < n; ++i) {
+        const rd_block *b = rd_at(w->doc, i);
+        if (b->kind == RD_INPUT && input_is_interactive(b->input_type)) editable++;
+    }
+    if (editable == 0) return;
+    w->inputs = (ui_input_state *)calloc(editable, sizeof *w->inputs);
+    if (w->inputs == NULL) return; /* fail closed: no editable fields, page still shows */
+    size_t k = 0;
+    for (size_t i = 0; i < n; ++i) {
+        const rd_block *b = rd_at(w->doc, i);
+        if (b->kind != RD_INPUT || !input_is_interactive(b->input_type)) continue;
+        ui_input_state *st = &w->inputs[k++];
+        st->blk = b;
+        tf_init(&st->field);
+        if (b->value != NULL) tf_set(&st->field, b->value);
+        st->checked = (b->checked >= 1);
+    }
+    w->input_count = k;
+}
+
+/* The controls of a document a script rebuilt. A text field is the user's while an event carrying
+ * its text is still on the way, or while the page left its value alone; otherwise the page's value
+ * stands. Focus and caret stay where they were (spec/input_queue.md). */
+void refresh_inputs(browser_window *w, const rd_doc *old_doc) {
+    ui_input_state *was = w->inputs;
+    size_t nwas = w->input_count;
+    int focus = w->focused_input;
+    w->inputs = NULL;
+    w->input_count = 0;
+    w->focused_input = -1;
+    rebuild_inputs(w);
+    size_t at = 0;
+    for (size_t i = 0; i < w->input_count && old_doc != NULL; ++i) {
+        ui_input_state *st = &w->inputs[i];
+        dom_node_id id = st->blk->node_id;
+        if (id == DOM_NODE_NONE) continue;
+        size_t k = 0;                               /* document order: usually the next one */
+        while (k < nwas && was[(at + k) % nwas].blk->node_id != id) ++k;
+        if (k == nwas) continue;
+        size_t o = (at + k) % nwas;
+        at = o + 1;
+        const char *v0 = was[o].blk->value, *v1 = st->blk->value;
+        int same = strcmp(v0 != NULL ? v0 : "", v1 != NULL ? v1 : "") == 0;
+        if (same || iq_has_text(&w->live.inputs, (int)id)
+            || strcmp(tf_text(&was[o].field), tf_text(&st->field)) == 0)
+            st->field = was[o].field;               /* caret included */
+        if (was[o].blk->checked == st->blk->checked) st->checked = was[o].checked;
+        if (focus >= 0 && (size_t)focus == o) w->focused_input = (int)i;
+    }
+    free(was);
+}
+
+/* The live state for a given doc block, or NULL when it has none. */
+ui_input_state *find_input_state(browser_window *w, const rd_block *blk) {
+    for (size_t i = 0; i < w->input_count; ++i)
+        if (w->inputs[i].blk == blk) return &w->inputs[i];
+    return NULL;
+}
+
+/* The ONE way the window's document changes: every reassignment advances doc_serial, which
+ * the retained layout's key holds (spec/exact_key.md). */
+void set_doc(browser_window *w, rd_doc *d) {
+    w->doc = d;
+    ++w->doc_serial;
+}
+
+/* Releases the structured render of the previous page (text mode resumes). The
+ * hovered link and the live form controls alias the doc, so they are cleared too. */
+void clear_doc(browser_window *w) {
+    free_inputs(w);
+    free_images(w);
+    free_bg_images(w);
+    if (w->doc != NULL) { rd_free(w->doc); set_doc(w, NULL); }
+    w->hover_href = NULL;
+    w->hover_cursor = CSS_CUR_UNSET;
+}
+
+/* Drops what a load script asked for that the window has not applied yet. */
+void load_requests_reset(browser_window *w) {
+    free(w->load_scroll_h);
+    w->load_scroll_h = NULL;
+    memset(&w->load_scroll, 0, sizeof w->load_scroll);
+    w->load_js_frag_set = 0;
+}
+
+/* Replaces the cached page source. Takes ownership of html; copies top. */
+void set_cache(browser_window *w, char *html, size_t len, const char *top) {
+    load_requests_reset(w);   /* a previous document's pending script scroll/hash */
+    free(w->cur_html);
+    free(w->cur_top);
+    w->cur_html = html;
+    w->cur_html_len = len;
+    w->cur_top = (top != NULL) ? strdup(top) : NULL;
+    w->conn_known = 0;
+    w->conn_downgrade = SF_DOWNGRADE_NONE;
+    w->conn_tls[0] = w->conn_group[0] = '\0';
+}
+
+/* Wraps decoded ARGB32 pixels in a Cairo surface the painter can blit. Copies row
+ * by row because Cairo may use a wider stride than the tightly packed worker buffer.
+ * Returns NULL on failure. */
+/* A decoded image's size in CSS px: its pixel size over its density. */
+uint32_t img_css_w(const tab_image *img) { return img->scale > 1u ? img->width / img->scale : img->width; }
+uint32_t img_css_h(const tab_image *img) { return img->scale > 1u ? img->height / img->scale : img->height; }
+
+cairo_surface_t *surface_from_pixels(const tab_image *img) {
+    if (img->data == NULL || img->width == 0 || img->height == 0) return NULL;
+    cairo_surface_t *s = cairo_image_surface_create(
+        CAIRO_FORMAT_ARGB32, (int)img->width, (int)img->height);
+    if (cairo_surface_status(s) != CAIRO_STATUS_SUCCESS) {
+        cairo_surface_destroy(s);
+        return NULL;
+    }
+    cairo_surface_flush(s);
+    unsigned char *dst = cairo_image_surface_get_data(s);
+    int dstride = cairo_image_surface_get_stride(s);
+    size_t rowbytes = (size_t)img->width * 4u;
+    if (dstride < 0 || (size_t)dstride < rowbytes) { cairo_surface_destroy(s); return NULL; }
+    for (uint32_t y = 0; y < img->height; ++y) {
+        memcpy(dst + (size_t)y * (size_t)dstride,
+               img->data + (size_t)y * (size_t)img->stride, rowbytes);
+    }
+    cairo_surface_mark_dirty(s);
+    /* An oversampled vector image (svg_raster): Cairo then measures and draws it at its
+     * CSS size, so every consumer keeps working in CSS px. */
+    if (img->scale > 1u)
+        cairo_surface_set_device_scale(s, (double)img->scale, (double)img->scale);
+    return s;
+}
+
+/* Applies the realm route for url to cfg (proxy type + address). Returns the route;
+ * NR_ROUTE_BLOCKED means the caller must NOT fetch (fail closed). */
+nr_route apply_route(const browser_window *w, const char *url, sf_config *cfg) {
+    nr_route r = nr_route_for(url, w->net_cfg);
+    if (r == NR_ROUTE_TOR) {
+        cfg->proxy_type = SF_PROXY_SOCKS5H;
+        cfg->proxy_address = w->tor_addr;
+    } else if (r == NR_ROUTE_I2P) {
+        cfg->proxy_type = SF_PROXY_HTTP;
+        cfg->proxy_address = w->i2p_addr;
+    }
+    /* An overlay realm routed through its proxy may use plain http (the overlay
+     * authenticates + encrypts by address). Only i2p opts in today; onion stays https. */
+    if (r == NR_ROUTE_TOR || r == NR_ROUTE_I2P)
+        cfg->allow_overlay_http = nr_realm_allows_http(nr_classify_url(url));
+    /* The user's identity (spec/identity.md): the same value navigator reports; "" => default. */
+    cfg->user_agent = (w->identity.user_agent[0] != '\0') ? w->identity.user_agent : NULL;
+    cfg->accept_language = (w->identity.languages[0] != '\0') ? w->accept_lang : NULL;
+    return r;
+}
+
+/* Injects HTTP Basic Auth credentials from the window into cfg, but ONLY when the
+ * request's host matches the host from which the credentials were originally
+ * extracted (auth_host). This prevents credential leakage across origins when a
+ * page fetches a cross-origin subresource or a redirect crosses hosts. */
+void apply_auth(const browser_window *w, const char *url, sf_config *cfg) {
+    if (w->auth_host == NULL || w->auth_user == NULL || url == NULL) return;
+    char host[256];
+    if (rp_host_of(url, host, sizeof host) != 0) return;
+    if (strcmp(host, w->auth_host) != 0) return;
+    cfg->username = w->auth_user;
+    cfg->password = w->auth_pass;
+}
+
+sf_status fetch_follow_navigable(const char *url, sf_config *cfg,
+                                        sf_response *out, int *downgraded,
+                                        int allowlisted) {
+    return sf_get_follow_navigable(url, cfg, out, downgraded, allowlisted);
+}
+
+sf_status fetch_post_navigable(const char *url, sf_config *cfg,
+                                       const void *body, size_t body_len,
+                                       const char *content_type, sf_response *out,
+                                       int *downgraded, int allowlisted) {
+    return sf_post_navigable(url, cfg, body, body_len, content_type, out, downgraded,
+                             allowlisted);
+}
+
+/* Host of the current page is on allow.conf (sovereign list). Used to gate page-JS
+ * network access (XHR/fetch): allowed only for allow.conf AND js.conf hosts. */
+/* The host the lists are asked about: FREEDOM_AS_HOST (a corpus file standing in for a site)
+ * or the page URL's own host. */
+int page_policy_host(const browser_window *w, char *out, size_t cap) {
+    if (w == NULL) return 0;
+    if (w->as_host[0] != '\0') {
+        size_t n = strlen(w->as_host);
+        if (n >= cap) return 0;
+        memcpy(out, w->as_host, n + 1);
+        return 1;
+    }
+    if (w->cur_top == NULL) return 0;
+    return rp_host_of(w->cur_top, out, cap) == 0;
+}
+
+int page_host_allowlisted(const browser_window *w) {
+    char host[256];
+    if (!page_policy_host(w, host, sizeof host)) return 0;
+    return hb_is_allowlisted(w->hosts, host);
+}
+
+/* The operator's --insecure (ui_set_operator_insecure): written once before the window exists.
+ * One helper so every GUI fetch -- document, subresource, image, video -- honours it alike. */
+int g_operator_insecure;
+void ui_set_operator_insecure(int on) { g_operator_insecure = on != 0; }
+void apply_operator_override(sf_config *cfg) {
+    if (!g_operator_insecure) return;
+    cfg->policy = SF_POLICY_PERMISSIVE;
+    cfg->insecure = 1;
+}
+
+/* A fetch thread asks: should `host` (pulled by the page at `abs`) be auto-allowed? The answer is
+ * only QUEUED. It applies when the matching switch is on, the PAGE itself is on allow.conf (the
+ * user trusts it), the host is a real third-party name not already allowed, and the user's
+ * block.conf does not block it -- an explicit block stays the user's last word. */
+static void aa_note(browser_window *w, const char *abs, const char *host) {
+    unsigned bits = w->identity.auto_allow;
+    if (getenv("FREEDOM_TRACE_FETCH") != NULL)
+        fprintf(stderr, "aa[note] %s bits=%u page_allow=%d\n", host != NULL ? host : "?", bits,
+                page_host_allowlisted(w));
+    if (bits == 0 || host == NULL || strchr(host, '.') == NULL) return;
+    he_cdn_kind_t k = he_cdn_kind(abs);
+    unsigned need = (k == HE_CDN_CSS) ? IDN_AA_CSS : (k == HE_CDN_JS) ? IDN_AA_JS : IDN_AA_RES;
+    if ((bits & need) == 0 || !page_host_allowlisted(w)) return;
+    if (hb_is_allowlisted(w->hosts, host) || hb_check(w->hosts, host) == HB_BLOCK) return;
+    char line[HE_MAX_HOST + 2];
+    if (he_make_line(host, line, sizeof line) != HE_OK) return;
+    int numeric = 1;                       /* an IP literal is not a CDN name */
+    for (const char *c = host; *c != '\0'; ++c)
+        if (!((*c >= '0' && *c <= '9') || *c == '.')) { numeric = 0; break; }
+    if (numeric) return;
+    pthread_mutex_lock(&w->aa_lock);
+    int have = 0;
+    for (size_t i = 0; i < w->aa_n && !have; ++i)
+        have = strcasecmp(w->aa_host[i], host) == 0;
+    if (!have && w->aa_n < AA_QUEUE_MAX) {
+        snprintf(w->aa_host[w->aa_n], sizeof w->aa_host[0], "%s", host);
+        ++w->aa_n;
+    }
+    pthread_mutex_unlock(&w->aa_lock);
+}
+
+/* Everything a subresource fetch decides from the window, taken BEFORE the network: the
+ * resolved URL, its policy and the cache partition. The page it is asked for (top, trust) is
+ * an input, so a request that outlives its page is still judged as that page's. */
+static pthread_mutex_t g_net_mu = PTHREAD_MUTEX_INITIALIZER;   /* lists, identity, routes vs. fetch threads */
+int g_net_closed;                                       /* the window is gone (under g_net_mu) */
+void net_ctx_lock(browser_window *w)   { (void)w; pthread_mutex_lock(&g_net_mu); }
+void net_ctx_unlock(browser_window *w) { (void)w; pthread_mutex_unlock(&g_net_mu); }
+
+/* Repoints cfg's strings at copies the request owns. Nonzero when one does not fit (refused). */
+static int gui_sub_own(gui_sub_prep *p) {
+    const char **f[5] = { &p->cfg.user_agent, &p->cfg.accept_language, &p->cfg.username,
+                          &p->cfg.password, &p->cfg.proxy_address };
+    for (size_t i = 0; i < 5; ++i) {
+        if (*f[i] == NULL) continue;
+        size_t n = strlen(*f[i]);
+        if (n >= sizeof p->own[i]) return -1;
+        memcpy(p->own[i], *f[i], n + 1);
+        *f[i] = p->own[i];
+    }
+    return 0;
+}
+
+static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
+                           const char *url, gui_sub_prep *p) {
+    if (w == NULL || url == NULL || top == NULL) return -1;
+    if (ln_resolve(top, url, &p->ln) != LN_OK
+        || p->ln.action != LN_NAVIGATE || p->ln.kind != LN_TARGET_HTTPS) return -1;
+    const char *abs = p->ln.target;
+
+    char host[256];
+    if (rp_host_of(abs, host, sizeof host) != 0) return -1;
+    /* tracker/host blocklist -- except for a trusted page (allow.conf AND js.conf): its
+     * third parties (CDN, captcha, API) load; owner decision 2026-10-26. */
+    if (hb_check_subresource(w->hosts, host, trusted) == HB_BLOCK) return -1;
+    aa_note(w, abs, host);
+
+    sf_config cfg = sf_config_default();
+    apply_operator_override(&cfg);
+    /* A subresource is optional by construction: the page renders without it.
+     * Letting one stalled stylesheet or script hold the document's full 30 s
+     * budget is a guaranteed delay bought for a possible improvement, and a
+     * page names many of them. */
+    cfg.timeout_ms = SF_SUBRESOURCE_TIMEOUT_MS;
+    apply_auth(w, abs, &cfg);
+    if (apply_route(w, abs, &cfg) == NR_ROUTE_BLOCKED) return -1;  /* realm fail-closed */
+    int allowlisted = hb_is_allowlisted(w->hosts, host);
+    /* A subresource a TRUSTED page (allow.conf AND js.conf) asks for -- its CDN, API,
+     * fonts -- gets the allowlist's relaxed strength (owner decision 2026-09-30:
+     * third parties of a trusted host load, hostblock still applies). Authenticity is
+     * never relaxed: the certificate is verified either way. */
+    /* A page the user put on allow.conf also gets its own subresources (a CSS CDN with an
+     * RSA-2048 leaf) at the relaxed strength: without it the page loads unstyled while
+     * the user's explicit sovereignty choice says to show it. Authenticity is untouched. */
+    p->relaxed = allowlisted || trusted || top_allowed;
+    /* Subrequests to a double-trust + user-flag host share the page's TLS-blend identity. */
+    cfg.impersonate = ti_should_impersonate(allowlisted,
+        hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);
+    p->cfg = cfg;
+    if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
+    return gui_sub_own(p);
+}
+
+/* The network half: touches no window state (the cache is module-level and locked). */
+static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len,
+                           int *out_status, char **out_body, size_t *out_body_len,
+                           char **out_ctype) {
+    const char *abs = p->ln.target;
+    int dg = 0;
+    p->cfg.extra_headers = tab_inflight_request_headers();   /* the page's own XHR/fetch headers */
+    sf_response resp; memset(&resp, 0, sizeof resp);
+    int is_post = (method != NULL && (strcmp(method, "POST") == 0 || strcmp(method, "post") == 0));
+    sf_status s = is_post
+        ? fetch_post_navigable(abs, &p->cfg, body, body_len,
+                               "", &resp, &dg, p->relaxed)
+        : (p->part[0] != '\0' ? cf_get(p->part, abs, &p->cfg, &resp, &dg, p->relaxed)
+                              : fetch_follow_navigable(abs, &p->cfg, &resp, &dg, p->relaxed));
+    if (getenv("FREEDOM_TRACE_FETCH") != NULL)
+        fprintf(stderr, "fetch[gui] %s -> %s\n", abs, s == SF_OK ? "ok" : "FAIL");
+    if (s != SF_OK) { sf_response_free(&resp); return -1; }
+
+    char *rb = (char *)malloc(resp.body_len + 1);
+    if (rb == NULL) { sf_response_free(&resp); return -1; }
+    if (resp.body_len != 0) memcpy(rb, resp.body, resp.body_len);
+    rb[resp.body_len] = '\0';
+    *out_status = (int)resp.http_code;
+    *out_body = rb; *out_body_len = resp.body_len;
+    *out_ctype = (resp.content_type != NULL) ? strdup(resp.content_type) : NULL;
+    tab_report_response_headers(resp.headers);   /* what the page's XHR/fetch may read */
+    tab_report_final_url(resp.final_url);
+    sf_response_free(&resp);
+    return 0;
+}
+
+int gui_subresource_fetch(void *vctx, const char *method, const char *url,
+                                 const char *body, size_t body_len,
+                                 int *out_status, char **out_body, size_t *out_body_len,
+                                 char **out_ctype) {
+    browser_window *w = (browser_window *)vctx;
+    *out_status = 0; *out_body = NULL; *out_body_len = 0; *out_ctype = NULL;
+    if (w == NULL || w->cur_top == NULL) return -1;
+    gui_sub_prep p;
+    memset(&p, 0, sizeof p);
+    if (gui_sub_prepare(w, w->cur_top, page_trusted(w), page_host_allowlisted(w), url, &p) != 0)
+        return -1;
+    return gui_sub_perform(&p, method, body, body_len, out_status, out_body, out_body_len, out_ctype);
+}
+
+void gui_net_ctx_free(void *p) {
+    gui_net_ctx *c = (gui_net_ctx *)p;
+    if (c == NULL) return;
+    free(c->top);
+    free(c);
+}
+
+gui_net_ctx *gui_net_ctx_new(browser_window *w) {
+    if (w == NULL || w->cur_top == NULL) return NULL;
+    gui_net_ctx *c = (gui_net_ctx *)calloc(1, sizeof *c);
+    if (c == NULL) return NULL;
+    c->top = strdup(w->cur_top);
+    if (c->top == NULL) { free(c); return NULL; }
+    c->w = w;
+    c->trusted = page_trusted(w);
+    c->top_allowed = page_host_allowlisted(w);
+    c->alive = 1;
+    return c;
+}
+
+/* GUI thread: the page is leaving; requests still in flight are on their own from now on. */
+void gui_net_ctx_retire(gui_net_ctx *c) {
+    if (c == NULL) return;
+    pthread_mutex_lock(&g_net_mu);
+    c->alive = 0;
+    pthread_mutex_unlock(&g_net_mu);
+}
+
+int gui_async_fetch(void *vctx, const char *method, const char *url,
+                           const char *body, size_t body_len,
+                           int *out_status, char **out_body, size_t *out_body_len,
+                           char **out_ctype) {
+    gui_net_ctx *c = (gui_net_ctx *)vctx;
+    *out_status = 0; *out_body = NULL; *out_body_len = 0; *out_ctype = NULL;
+    if (c == NULL) return -1;
+    gui_sub_prep p;
+    memset(&p, 0, sizeof p);
+    pthread_mutex_lock(&g_net_mu);
+    int rc = (c->alive && !g_net_closed)
+           ? gui_sub_prepare(c->w, c->top, c->trusted, c->top_allowed, url, &p) : -1;
+    pthread_mutex_unlock(&g_net_mu);
+    if (rc != 0) return -1;
+    return gui_sub_perform(&p, method, body, body_len, out_status, out_body, out_body_len, out_ctype);
+}
+
+/* pf_fetch_fn for page images (Hito 29): resolves the raw src against the page
+ * origin and fetches it under the SAME gates as the serial image loop always
+ * applied (auth, realm routing fail-closed, body cap, per-host allowlist
+ * override). Runs on prefetch-pool threads too: it only READS window state,
+ * which is stable while the image pass runs on the GUI thread. */
+static int gui_image_prepare(browser_window *w, const char *top, const char *url, gui_sub_prep *p) {
+    if (w == NULL || url == NULL || top == NULL) return -1;
+    if (url_resolve_https(top, url, p->ln.target, sizeof p->ln.target) != URL_OK) return -1;
+    const char *abs = p->ln.target;
+    p->cfg = sf_config_default();
+    apply_operator_override(&p->cfg);
+    p->cfg.max_body_bytes = UI_IMAGE_MAX_BODY;
+    /* Same reasoning as gui_sub_prepare, and it matters most here: a page names dozens of images. */
+    p->cfg.timeout_ms = SF_SUBRESOURCE_TIMEOUT_MS;
+    apply_auth(w, abs, &p->cfg);
+    /* Route the image like the page: a .onion/.i2p image with its proxy off is
+     * skipped, never leaked over clearnet (fail closed). */
+    if (apply_route(w, abs, &p->cfg) == NR_ROUTE_BLOCKED) return -1;
+    char host[256], phost[256];
+    if (!host_from_url(abs, host, sizeof host)) host[0] = '\0';
+    if (host[0] != '\0') aa_note(w, abs, host);
+    /* An image of a page the user put on allow.conf gets the page's own relaxed strength (a CDN
+     * the user never named); authenticity is never relaxed. */
+    p->relaxed = (host[0] != '\0' && hb_is_allowlisted(w->hosts, host))
+              || (rp_host_of(top, phost, sizeof phost) == 0 && hb_is_allowlisted(w->hosts, phost));
+    p->cfg.impersonate = ti_should_impersonate(p->relaxed, hb_is_allowlisted(w->js_hosts, host),
+                                               w->impersonate_optin);
+    if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
+    return gui_sub_own(p);
+}
+
+int gui_image_fetch(void *vctx, const char *method, const char *url,
+                           const char *body, size_t body_len,
+                           int *out_status, char **out_body, size_t *out_len,
+                           char **out_ctype) {
+    browser_window *w = (browser_window *)vctx;
+    (void)method; (void)body; (void)body_len;
+    *out_status = 0; *out_body = NULL; *out_len = 0; *out_ctype = NULL;
+    gui_sub_prep p;
+    memset(&p, 0, sizeof p);
+    if (w == NULL || gui_image_prepare(w, w->cur_top, url, &p) != 0) return -1;
+    return gui_sub_perform(&p, "GET", NULL, 0, out_status, out_body, out_len, out_ctype);
+}
+
+/* The same fetch for the page's image_loader threads: a gui_net_ctx names the page. A local page's
+ * images are files, confined to its directory by rd_build. */
+int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
+                              const char *body, size_t body_len,
+                              int *out_status, char **out_body, size_t *out_len,
+                              char **out_ctype) {
+    gui_net_ctx *c = (gui_net_ctx *)vctx;
+    (void)method; (void)body; (void)body_len;
+    *out_status = 0; *out_body = NULL; *out_len = 0; *out_ctype = NULL;
+    if (c == NULL) return -1;
+    if (url_is_file(c->top)) {
+        const char *path = url_file_path(url);
+        if (path != NULL) *out_body = (char *)read_file_bounded(path, UI_IMAGE_MAX_BODY, out_len);
+        return (*out_body != NULL) ? 0 : -1;
+    }
+    gui_sub_prep p;
+    memset(&p, 0, sizeof p);
+    pthread_mutex_lock(&g_net_mu);
+    int rc = (c->alive && !g_net_closed) ? gui_image_prepare(c->w, c->top, url, &p) : -1;
+    pthread_mutex_unlock(&g_net_mu);
+    if (rc != 0) return -1;
+    return gui_sub_perform(&p, "GET", NULL, 0, out_status, out_body, out_len, out_ctype);
+}
+
+/* Builds cfg for url and applies the pre-fetch gates. Returns nonzero when the fetch
+ * may proceed (cfg and pr->allowlisted are then set); returns 0 when the request is
+ * blocked, with pr->err holding the user-facing reason (host filter or realm fail-
+ * closed). Pure orchestration over already-tested validators (hostblock, net_realm). */
+int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
+                         fetch_prep *pr) {
+    memset(pr, 0, sizeof *pr);
+    *cfg = sf_config_default();
+
+    char host[256];
+    int have_host = host_from_url(url, host, sizeof host);
+
+    /* Privacy by Default: consult the host filter before opening any socket. The
+     * allowlist wins, so a re-enabled subdomain of a blocked domain still loads. */
+    if (have_host && hb_check(w->hosts, host) == HB_BLOCK) {
+        snprintf(pr->err, sizeof pr->err,
+            "Blocked '%s' by the host filter.\n\n"
+            "This domain (or a parent of it) is on your blocklist (block.conf).\n"
+            "To see a specific subdomain, add it to allow.conf -- the allowlist\n"
+            "wins over the blocklist and covers its subdomains -- then reload.\n\n"
+            "Lists are read from $FREEDOM_HOSTS_DIR, ~/.config/freedom, or ./config\n"
+            "in /etc/hosts format (one domain per line, or '0.0.0.0 domain').",
+            host);
+        return 0;
+    }
+
+    /* Ctrl+Shift+E session exception: tolerate a weak certificate (PERMISSIVE chain
+     * check), but it must still be a VALID one for this host -- verification stays
+     * on, or the exception would accept an impostor's certificate too. */
+    if (have_host && browser_is_exception(&w->bs, host)) {
+        cfg->policy = SF_POLICY_PERMISSIVE;
+    }
+    apply_operator_override(cfg);
+
+    /* The user's sovereign override: a host explicitly on allow.conf may be navigated
+     * below Freedom's standard (TLS 1.2, classical KE, weak cert) if strict fails. */
+    pr->allowlisted = have_host && hb_is_allowlisted(w->hosts, host);
+
+    /* Double trust + user-flag TLS-ClientHello blend: allow.conf AND js.conf AND opt-in.
+     * Drops the X25519MLKEM768 tell and matches the browser cipher order we advertise
+     * (spec/tls_impersonate.md). Only shapes the handshake; authenticity is untouched.
+     * Default 0 = hardened PQ-hybrid fallback (Zero Trust). */
+    cfg->impersonate = ti_should_impersonate(
+        pr->allowlisted,
+        have_host && hb_is_allowlisted(w->js_hosts, host),
+        w->impersonate_optin);
+
+    /* Socket-level anonymity routing (Tor/I2P). A .onion/.i2p host with its proxy
+     * disabled is BLOCKED, never leaked over clearnet (fail closed). */
+    /* HTTP Basic Auth: inject credentials scoped to the request's origin host. */
+    apply_auth(w, url, cfg);
+
+    nr_route route = apply_route(w, url, cfg);
+    if (route == NR_ROUTE_BLOCKED) {
+        nr_realm realm = nr_classify_url(url);
+        snprintf(pr->err, sizeof pr->err,
+            "Blocked '%s': it is a %s address but %s routing is not enabled.\n\n"
+            "Freedom never leaks a %s lookup over the clearnet (fail closed). Enable\n"
+            "%s in the menu (or set %s) and make sure a local %s proxy is running,\n"
+            "then reload.",
+            url, nr_realm_name(realm),
+            (realm == NR_I2P) ? "I2P" : "Tor",
+            nr_realm_name(realm),
+            (realm == NR_I2P) ? "I2P routing" : "Tor routing",
+            (realm == NR_I2P) ? "FREEDOM_I2P_PROXY" : "FREEDOM_TOR_PROXY",
+            (realm == NR_I2P) ? "I2P (e.g. i2pd)" : "Tor");
+        return 0;
+    }
+    return 1;
+}

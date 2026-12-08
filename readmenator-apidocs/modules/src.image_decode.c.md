@@ -33,7 +33,7 @@ flowchart LR
     n_src_image_decode_c__img_decode_gif(["img_decode_gif"])
     n_src_image_decode_c__img_decode_webp(["img_decode_webp"])
     n_src_image_decode_c__img_decode(["img_decode"])
-    n_src_tab_c__depth["tab.depth"]
+    n_src_tab_child_ev_c__depth["tab_child_ev.depth"]
     n_src_image_decode_c__img_decode_png --> n_src_image_decode_c__img_dimensions_ok
     n_src_image_decode_c__img_decode_jpeg --> n_src_image_decode_c__img_dimensions_ok
     n_src_image_decode_c__img_decode_gif --> n_src_image_decode_c__img_dimensions_ok
@@ -42,7 +42,7 @@ flowchart LR
     n_src_image_decode_c__img_decode --> n_src_image_decode_c__img_decode_jpeg
     n_src_image_decode_c__img_decode --> n_src_image_decode_c__img_decode_png
     n_src_image_decode_c__img_decode --> n_src_image_decode_c__img_decode_webp
-    n_src_image_decode_c__img_decode_png -.-> n_src_tab_c__depth
+    n_src_image_decode_c__img_decode_png -.-> n_src_tab_child_ev_c__depth
 ```
 
 ## Structs
@@ -198,7 +198,7 @@ img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out)
 
 **Returns:** `img_status`
 
-*Calls:* [`img_dimensions_ok`](#img_dimensions_ok), [`depth`](src.tab.c.md#depth)
+*Calls:* [`img_dimensions_ok`](#img_dimensions_ok), [`depth`](src.tab_child_ev.c.md#depth)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_image_decode.c.md#llvmfuzzertestoneinput), [`img_decode`](#img_decode)
 

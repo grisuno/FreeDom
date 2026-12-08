@@ -134,7 +134,7 @@ def probe(page, selector, out_html)
 | `selector` |  |  |  |
 | `out_html` |  |  |  |
 
-*Called by:* [`main`](#main)
+*Called by:* [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run), [`main`](#main)
 
 ---
 

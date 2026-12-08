@@ -1,0 +1,706 @@
+# `gui/bui_text.c`
+
+> Source: [gui/bui_text.c:1](../../gui/bui_text.c#L1) | language `c` | coverage 44.4% | [API index](../index.md)
+
+## Contents
+
+- **Functions:** [`rc_float_clear`](#rc_float_clear), [`line_limit`](#line_limit), [`rc_free`](#rc_free), [`rc_add_box`](#rc_add_box), [`rc_add_frag`](#rc_add_frag), [`rc_add_row`](#rc_add_row), [`HarfBuzz`](#harfbuzz), [`content_font_ex`](#content_font_ex), [`sites`](#sites), [`content_font`](#content_font), [`set_rgb_alpha`](#set_rgb_alpha), [`utf8_clen`](#utf8_clen), [`draw_slice`](#draw_slice), [`frag_styled`](#frag_styled), [`styled_advance`](#styled_advance), [`styled_draw`](#styled_draw), [`block_style`](#block_style), [`block_margins`](#block_margins), [`area`](#area), [`leave_inline_box`](#leave_inline_box), [`flush_line`](#flush_line), [`open_line_height`](#open_line_height), [`open_line`](#open_line), [`flow_emit_frag`](#flow_emit_frag), [`flow_smallcaps_word`](#flow_smallcaps_word)
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source)
+
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_gui_bui_text_c__content_font(["content_font"])
+    n_gui_bui_text_c__content_font_ex(["content_font_ex"])
+    n_gui_bui_text_c__styled_advance(["styled_advance"])
+    n_gui_bui_text_c__frag_styled(["frag_styled"])
+    n_gui_bui_text_c__utf8_clen(["utf8_clen"])
+    n_gui_bui_text_c__styled_draw(["styled_draw"])
+    n_gui_bui_text_c__draw_slice(["draw_slice"])
+    n_gui_bui_text_c__block_margins(["block_margins"])
+    n_gui_bui_text_c__block_style(["block_style"])
+    n_gui_bui_text_c__area(["area"])
+    n_gui_bui_text_c__rc_add_box(["rc_add_box"])
+    n_gui_bui_text_c__flush_line(["flush_line"])
+    n_gui_bui_text_c__rc_add_row(["rc_add_row"])
+    n_gui_bui_text_c__flow_emit_frag(["flow_emit_frag"])
+    n_gui_bui_text_c__rc_add_frag(["rc_add_frag"])
+    n_gui_bui_text_c__flow_smallcaps_word(["flow_smallcaps_word"])
+    n_src_text_shape_c__tsh_draw["text_shape.tsh_draw"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_gui_bui_shared_h__measure_slice["bui_shared.measure_slice"]
+    n_src_box_style_c__bx_block_ua_box["box_style.bx_block_ua_box"]
+    n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
+    n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
+    n_gui_bui_shared_h__rc_box_copy_decoration["bui_shared.rc_box_copy_decoration"]
+    n_gui_bui_text_c__leave_inline_box(["leave_inline_box"])
+    n_gui_bui_shared_h__box_path_has["bui_shared.box_path_has"]
+    n_src_pv_container_c__pv_content_hidden["pv_container.pv_content_hidden"]
+    n_gui_bui_text_c__content_font --> n_gui_bui_text_c__content_font_ex
+    n_gui_bui_text_c__styled_advance --> n_gui_bui_text_c__frag_styled
+    n_gui_bui_text_c__styled_advance --> n_gui_bui_text_c__utf8_clen
+    n_gui_bui_text_c__styled_draw --> n_gui_bui_text_c__draw_slice
+    n_gui_bui_text_c__styled_draw --> n_gui_bui_text_c__frag_styled
+    n_gui_bui_text_c__styled_draw --> n_gui_bui_text_c__utf8_clen
+    n_gui_bui_text_c__block_margins --> n_gui_bui_text_c__block_style
+    n_gui_bui_text_c__area --> n_gui_bui_text_c__rc_add_box
+    n_gui_bui_text_c__flush_line --> n_gui_bui_text_c__rc_add_row
+    n_gui_bui_text_c__flow_emit_frag --> n_gui_bui_text_c__rc_add_frag
+    n_gui_bui_text_c__flow_smallcaps_word --> n_gui_bui_text_c__content_font_ex
+    n_gui_bui_text_c__flow_smallcaps_word --> n_gui_bui_text_c__flow_emit_frag
+    n_gui_bui_text_c__flow_smallcaps_word --> n_gui_bui_text_c__styled_advance
+    n_gui_bui_text_c__draw_slice -.-> n_src_text_shape_c__tsh_draw
+    n_gui_bui_text_c__draw_slice -.-> n_src_wamr_glue_c__memcpy
+    n_gui_bui_text_c__styled_advance -.-> n_gui_bui_shared_h__measure_slice
+    n_gui_bui_text_c__styled_draw -.-> n_gui_bui_shared_h__measure_slice
+    n_gui_bui_text_c__block_margins -.-> n_src_box_style_c__bx_block_ua_box
+    n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__box_edge_px
+    n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__box_pad_px
+    n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__rc_box_copy_decoration
+    n_gui_bui_text_c__leave_inline_box -.-> n_gui_bui_shared_h__box_path_has
+    n_gui_bui_text_c__flow_emit_frag -.-> n_src_pv_container_c__pv_content_hidden
+```
+
+## Functions
+
+<a id="rc_float_clear"></a>
+
+### `rc_float_clear`
+
+`function` | [gui/bui_text.c:21](../../gui/bui_text.c#L21)
+
+```c
+void rc_float_clear(rc_state *s)
+```
+
+Ends the float context: drops every exclusion and moves cur_top below the tallest one.
+
+This is what puts a `clear:both` footer under the columns, and what keeps the page tall enough when a float outlives the text beside it.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `rc_state *` |  |  |
+
+---
+
+<a id="line_limit"></a>
+
+### `line_limit`
+
+`function` | [gui/bui_text.c:99](../../gui/bui_text.c#L99)
+
+```c
+double line_limit(const rc_state *s, double content_w)
+```
+
+The right edge available to the open line: the block's content width minus what a float steals from the right at this line's y.
+
+Never below FX_FLOAT_MIN_LINE, so a float wider than its container still leaves a line to wrap into.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `rc_state *` |  |  |
+| `content_w` | `double` |  |  |
+
+**Returns:** `double`
+
+---
+
+<a id="rc_free"></a>
+
+### `rc_free`
+
+`function` | [gui/bui_text.c:107](../../gui/bui_text.c#L107)
+
+```c
+void rc_free(rc_layout *L)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+
+---
+
+<a id="rc_add_box"></a>
+
+### `rc_add_box`
+
+`function` | [gui/bui_text.c:127](../../gui/bui_text.c#L127)
+
+```c
+rc_box *rc_add_box(rc_layout *L)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+
+**Returns:** `rc_box *`
+
+*Called by:* [`area`](#area)
+
+---
+
+<a id="rc_add_frag"></a>
+
+### `rc_add_frag`
+
+`function` | [gui/bui_text.c:140](../../gui/bui_text.c#L140)
+
+```c
+rc_frag *rc_add_frag(rc_layout *L)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+
+**Returns:** `rc_frag *`
+
+*Called by:* [`flow_emit_frag`](#flow_emit_frag)
+
+---
+
+<a id="rc_add_row"></a>
+
+### `rc_add_row`
+
+`function` | [gui/bui_text.c:155](../../gui/bui_text.c#L155)
+
+```c
+rc_row *rc_add_row(rc_layout *L)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+
+**Returns:** `rc_row *`
+
+*Called by:* [`flush_line`](#flush_line)
+
+---
+
+<a id="harfbuzz"></a>
+
+### `HarfBuzz`
+
+`function` | [gui/bui_text.c:178](../../gui/bui_text.c#L178)
+
+```c
+* descriptor via HarfBuzz (text_shape);
+```
+
+**Returns:** `* descriptor via`
+
+---
+
+<a id="content_font_ex"></a>
+
+### `content_font_ex`
+
+`function` | [gui/bui_text.c:189](../../gui/bui_text.c#L189)
+
+```c
+void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh, int local)
+```
+
+Selects the slice font: the toy face (for the fallback path and chrome) plus the HarfBuzz descriptor the shapers measure/draw with. wfh names a registered @font-face (spec/webfont.md b3b), 0 = local bucket stack.
+
+Author call sites pass their frag/block hash; every chrome call site passes 0.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `size` | `double` |  |  |
+| `bold` | `int` |  |  |
+| `italic` | `int` |  |  |
+| `family` | `int` |  |  |
+| `wfh` | `unsigned` |  |  |
+| `local` | `int` |  |  |
+
+*Called by:* [`content_font`](#content_font), [`flow_smallcaps_word`](#flow_smallcaps_word)
+
+---
+
+<a id="sites"></a>
+
+### `sites`
+
+`function` | [gui/bui_text.c:202](../../gui/bui_text.c#L202)
+
+```c
+* sites (wfh 0, local 0) get the bucket face, which is the toy face's twin. */ if (wfh != 0u ...
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `wfh` |  |  |  |
+| `local` |  |  |  |
+
+**Returns:** `*`
+
+---
+
+<a id="content_font"></a>
+
+### `content_font`
+
+`function` | [gui/bui_text.c:211](../../gui/bui_text.c#L211)
+
+```c
+void content_font(cairo_t *cr, double size, int bold, int italic, int family, unsigned wfh)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `size` | `double` |  |  |
+| `bold` | `int` |  |  |
+| `italic` | `int` |  |  |
+| `family` | `int` |  |  |
+| `wfh` | `unsigned` |  |  |
+
+*Calls:* [`content_font_ex`](#content_font_ex)
+
+---
+
+<a id="set_rgb_alpha"></a>
+
+### `set_rgb_alpha`
+
+`function` | [gui/bui_text.c:218](../../gui/bui_text.c#L218)
+
+```c
+void set_rgb_alpha(cairo_t *cr, ui_rgb c, int opacity)
+```
+
+Sets the source color, applying an author opacity (0..100) as an alpha when set (-1 = fully opaque).
+
+Used for author text and its shadow.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `c` | `ui_rgb` |  |  |
+| `opacity` | `int` |  |  |
+
+---
+
+<a id="utf8_clen"></a>
+
+### `utf8_clen`
+
+`function` | [gui/bui_text.c:227](../../gui/bui_text.c#L227)
+
+```c
+size_t utf8_clen(const char *s, size_t n)
+```
+
+Bytes in the UTF-8 cluster starting at s[0] (1 for a stray/continuation byte), clamped to n.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+*Called by:* [`styled_advance`](#styled_advance), [`styled_draw`](#styled_draw)
+
+---
+
+<a id="draw_slice"></a>
+
+### `draw_slice`
+
+`function` | [gui/bui_text.c:260](../../gui/bui_text.c#L260)
+
+```c
+void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n)
+```
+
+Draws a text slice at (x, baseline) in the current content font/source.
+
+Shapes with HarfBuzz when available; otherwise the Cairo toy API. Mirrors measure_slice so layout and paint stay consistent for the same slice.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `x` | `double` |  |  |
+| `baseline` | `double` |  |  |
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+
+*Calls:* [`tsh_draw`](src.text_shape.c.md#tsh_draw), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`styled_draw`](#styled_draw)
+
+---
+
+<a id="frag_styled"></a>
+
+### `frag_styled`
+
+`function` | [gui/bui_text.c:273](../../gui/bui_text.c#L273)
+
+```c
+int frag_styled(const rc_frag *f)
+```
+
+True if a fragment needs the per-cluster path (text-transform other than none/unset, or a non-zero letter-spacing).
+
+Otherwise the fast whole-slice path is byte-identical to the pre-Hito-23b-6 renderer.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `f` | `rc_frag *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`styled_advance`](#styled_advance), [`styled_draw`](#styled_draw)
+
+---
+
+<a id="styled_advance"></a>
+
+### `styled_advance`
+
+`function` | [gui/bui_text.c:280](../../gui/bui_text.c#L280)
+
+```c
+double styled_advance(cairo_t *cr, const rc_frag *f)
+```
+
+Advance (px) of a fragment's text under its text-transform + letter-spacing.
+
+The current Cairo font must already be selected. Mirrors styled_draw exactly so layout and paint stay consistent.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `f` | `rc_frag *` |  |  |
+
+**Returns:** `double`
+
+*Calls:* [`measure_slice`](gui.bui_shared.h.md#measure_slice), [`frag_styled`](#frag_styled), [`utf8_clen`](#utf8_clen)
+
+*Called by:* [`flow_smallcaps_word`](#flow_smallcaps_word)
+
+---
+
+<a id="styled_draw"></a>
+
+### `styled_draw`
+
+`function` | [gui/bui_text.c:302](../../gui/bui_text.c#L302)
+
+```c
+void styled_draw(cairo_t *cr, double x, double baseline, const rc_frag *f)
+```
+
+Draws a fragment's text starting at (x, baseline) under its text-transform + letter-spacing.
+
+The current Cairo font/source must already be set.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `x` | `double` |  |  |
+| `baseline` | `double` |  |  |
+| `f` | `rc_frag *` |  |  |
+
+*Calls:* [`measure_slice`](gui.bui_shared.h.md#measure_slice), [`draw_slice`](#draw_slice), [`frag_styled`](#frag_styled), [`utf8_clen`](#utf8_clen)
+
+---
+
+<a id="block_style"></a>
+
+### `block_style`
+
+`function` | [gui/bui_text.c:325](../../gui/bui_text.c#L325)
+
+```c
+void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb *color)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `th` | `ui_theme *` |  |  |
+| `b` | `rd_block *` |  |  |
+| `size` | `double *` |  |  |
+| `bold` | `int *` |  |  |
+| `italic` | `int *` |  |  |
+| `underline` | `int *` |  |  |
+| `color` | `ui_rgb *` |  |  |
+
+*Called by:* [`block_margins`](#block_margins)
+
+---
+
+<a id="block_margins"></a>
+
+### `block_margins`
+
+`function` | [gui/bui_text.c:353](../../gui/bui_text.c#L353)
+
+```c
+void block_margins(const ui_theme *th, const rd_block *b, double cb_w, double *top_px, double *bottom_px)
+```
+
+cb_w is the containing block's content width: a PERCENTAGE vertical margin resolves against it, not against any height (CSS 2.1 8.3).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `th` | `ui_theme *` |  |  |
+| `b` | `rd_block *` |  |  |
+| `cb_w` | `double` |  |  |
+| `top_px` | `double *` |  |  |
+| `bottom_px` | `double *` |  |  |
+
+*Calls:* [`block_style`](#block_style), [`bx_block_ua_box`](src.box_style.c.md#bx_block_ua_box)
+
+---
+
+<a id="area"></a>
+
+### `area`
+
+`function` | [gui/bui_text.c:388](../../gui/bui_text.c#L388)
+
+```c
+* box spans its CONTENT area (the font's ascent + descent plus its vertical padding * and border), centred on the baseline, as in CSS 2.1 10.6.1. A box that survived a * line wrap simply ends at the wrap -- multi-line inline boxes are out of scope. */ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double row_h, double baseline)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `border` | `the font's ascent + descent plus its vertical padding * and` |  |  |
+
+**Returns:** `* box spans its CONTENT`
+
+*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`rc_box_copy_decoration`](gui.bui_shared.h.md#rc_box_copy_decoration), [`rc_add_box`](#rc_add_box)
+
+---
+
+<a id="leave_inline_box"></a>
+
+### `leave_inline_box`
+
+`function` | [gui/bui_text.c:443](../../gui/bui_text.c#L443)
+
+```c
+void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+| `s` | `rc_state *` |  |  |
+| `doc` | `rd_doc *` |  |  |
+| `block_id` | `int` |  |  |
+
+*Calls:* [`box_path_has`](gui.bui_shared.h.md#box_path_has)
+
+---
+
+<a id="flush_line"></a>
+
+### `flush_line`
+
+`function` | [gui/bui_text.c:507](../../gui/bui_text.c#L507)
+
+```c
+void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+| `s` | `rc_state *` |  |  |
+| `th` | `ui_theme *` |  |  |
+
+*Calls:* [`rc_add_row`](#rc_add_row)
+
+---
+
+<a id="open_line_height"></a>
+
+### `open_line_height`
+
+`function` | [gui/bui_text.c:578](../../gui/bui_text.c#L578)
+
+```c
+double open_line_height(const rc_state *s, const ui_theme *th)
+```
+
+Height the currently open line WILL have when it flushes (same formula flush_line uses): an out-of-flow static position recorded mid-line must sit below the whole line, not at its top — otherwise a badge/Posted bar whose block is skipped while its title line is still open lands ON the title instead of below it.
+
+0 when no line is open. Pure reader, no state change.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `rc_state *` |  |  |
+| `th` | `ui_theme *` |  |  |
+
+**Returns:** `double`
+
+---
+
+<a id="open_line"></a>
+
+### `open_line`
+
+`function` | [gui/bui_text.c:593](../../gui/bui_text.c#L593)
+
+```c
+void open_line(rc_layout *L, rc_state *s)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+| `s` | `rc_state *` |  |  |
+
+---
+
+<a id="flow_emit_frag"></a>
+
+### `flow_emit_frag`
+
+`function` | [gui/bui_text.c:612](../../gui/bui_text.c#L612)
+
+```c
+void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *text, size_t len, double width, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `L` | `rc_layout *` |  |  |
+| `s` | `rc_state *` |  |  |
+| `fe` | `cairo_font_extents_t *` |  |  |
+| `text` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `width` | `double` |  |  |
+| `size` | `double` |  |  |
+| `bold` | `int` |  |  |
+| `italic` | `int` |  |  |
+| `underline` | `int` |  |  |
+| `strike` | `int` |  |  |
+| `overline` | `int` |  |  |
+| `color` | `ui_rgb` |  |  |
+| `href` | `char *` |  |  |
+| `node_id` | `dom_node_id` |  |  |
+| `block_id` | `int` |  |  |
+| `x` | `rc_ext *` |  |  |
+
+*Calls:* [`rc_add_frag`](#rc_add_frag), [`pv_content_hidden`](src.pv_container.c.md#pv_content_hidden)
+
+*Called by:* [`flow_smallcaps_word`](#flow_smallcaps_word)
+
+---
+
+<a id="flow_smallcaps_word"></a>
+
+### `flow_smallcaps_word`
+
+`function` | [gui/bui_text.c:677](../../gui/bui_text.c#L677)
+
+```c
+double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *w, size_t wl, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)
+```
+
+One word under synthesized small caps (spec/text_case.md): its lowercase runs are capitals at TC_SMALLCAPS_SCALE of size, the rest stays at size.
+
+Measures only when L is NULL; otherwise also emits one fragment per run at the pen. Returns the word's advance. The current font is left at size.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cr` | `cairo_t *` |  |  |
+| `L` | `rc_layout *` |  |  |
+| `s` | `rc_state *` |  |  |
+| `fe` | `cairo_font_extents_t *` |  |  |
+| `w` | `char *` |  |  |
+| `wl` | `size_t` |  |  |
+| `size` | `double` |  |  |
+| `bold` | `int` |  |  |
+| `italic` | `int` |  |  |
+| `underline` | `int` |  |  |
+| `strike` | `int` |  |  |
+| `overline` | `int` |  |  |
+| `color` | `ui_rgb` |  |  |
+| `href` | `char *` |  |  |
+| `node_id` | `dom_node_id` |  |  |
+| `block_id` | `int` |  |  |
+| `x` | `rc_ext *` |  |  |
+
+**Returns:** `double`
+
+*Calls:* [`content_font_ex`](#content_font_ex), [`flow_emit_frag`](#flow_emit_frag), [`styled_advance`](#styled_advance)
+
+---
+
+## Macros
+
+<a id="_gnu_source"></a>
+
+### `_GNU_SOURCE`
+
+`macro` | [gui/bui_text.c:6](../../gui/bui_text.c#L6)
+
+```c
+#define _GNU_SOURCE
+```
+
+---

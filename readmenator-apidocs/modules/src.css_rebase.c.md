@@ -1,0 +1,422 @@
+# `src/css_rebase.c`
+
+> Source: [src/css_rebase.c:1](../../src/css_rebase.c#L1) | language `c` | coverage 20.0% | [API index](../index.md)
+
+## Contents
+
+- **Functions:** [`len_rebase`](#len_rebase), [`var`](#var), [`css_parse`](#css_parse), [`css_parse_media`](#css_parse_media), [`css_parse_scoped`](#css_parse_scoped), [`css_parse_logged`](#css_parse_logged), [`consumer`](#consumer), [`css_free`](#css_free), [`apply_decl`](#apply_decl), [`page_view`](#page_view), [`parent`](#parent), [`css_ua_heading_em`](#css_ua_heading_em), [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag), [`computed_font_size`](#computed_font_size)
+
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_css_rebase_c__css_parse(["css_parse"])
+    n_src_css_rebase_c__css_parse_media(["css_parse_media"])
+    n_src_css_rebase_c__css_parse_scoped(["css_parse_scoped"])
+    n_src_css_rebase_c__css_parse_logged(["css_parse_logged"])
+    n_src_css_rebase_c__css_free(["css_free"])
+    n_src_css_rebase_c__consumer(["consumer"])
+    n_src_css_rebase_c__len_rebase(["len_rebase"])
+    n_src_css_rebase_c__css_computed_font_size_for_tag(["css_computed_font_size_for_tag"])
+    n_src_css_rebase_c__css_ua_heading_em(["css_ua_heading_em"])
+    n_src_css_rebase_c__computed_font_size(["computed_font_size"])
+    n_include_css_select_h__csel_lower_ch["css_select.csel_lower_ch"]
+    n_src_css_internal_h__parse_num["css_internal.parse_num"]
+    n_src_css_internal_h__collect_custom_props_scoped["css_internal.collect_custom_props_scoped"]
+    n_src_css_internal_h__parse_block["css_internal.parse_block"]
+    n_src_css_nest_c__cn_flatten["css_nest.cn_flatten"]
+    n_tools_csplit_py__strip_comments["csplit.strip_comments"]
+    n_src_css_rebase_c__apply_decl(["apply_decl"])
+    n_include_css_select_h__csel_ci_eq["css_select.csel_ci_eq"]
+    n_include_webfont_h__wf_name_hash["webfont.wf_name_hash"]
+    n_src_css_color_c__strncmp["css_color.strncmp"]
+    n_src_css_counter_c__cnt_parse_decls["css_counter.cnt_parse_decls"]
+    n_src_css_internal_h__font_list_alias["css_internal.font_list_alias"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_css_rebase_c__css_parse --> n_src_css_rebase_c__css_parse_media
+    n_src_css_rebase_c__css_parse_media --> n_src_css_rebase_c__css_parse_scoped
+    n_src_css_rebase_c__css_parse_scoped --> n_src_css_rebase_c__css_parse_logged
+    n_src_css_rebase_c__css_parse_logged --> n_src_css_rebase_c__css_free
+    n_src_css_rebase_c__consumer --> n_src_css_rebase_c__len_rebase
+    n_src_css_rebase_c__css_computed_font_size_for_tag --> n_src_css_rebase_c__css_ua_heading_em
+    n_src_css_rebase_c__computed_font_size --> n_src_css_rebase_c__css_computed_font_size_for_tag
+    n_src_css_rebase_c__len_rebase -.-> n_include_css_select_h__csel_lower_ch
+    n_src_css_rebase_c__len_rebase -.-> n_src_css_internal_h__parse_num
+    n_src_css_rebase_c__css_parse_logged -.-> n_src_css_internal_h__collect_custom_props_scoped
+    n_src_css_rebase_c__css_parse_logged -.-> n_src_css_internal_h__parse_block
+    n_src_css_rebase_c__css_parse_logged -.-> n_src_css_nest_c__cn_flatten
+    n_src_css_rebase_c__css_parse_logged -.-> n_tools_csplit_py__strip_comments
+    n_src_css_rebase_c__apply_decl -.-> n_include_css_select_h__csel_ci_eq
+    n_src_css_rebase_c__apply_decl -.-> n_include_webfont_h__wf_name_hash
+    n_src_css_rebase_c__apply_decl -.-> n_src_css_color_c__strncmp
+    n_src_css_rebase_c__apply_decl -.-> n_src_css_counter_c__cnt_parse_decls
+    n_src_css_rebase_c__apply_decl -.-> n_src_css_internal_h__font_list_alias
+    n_src_css_rebase_c__apply_decl -.-> n_src_wamr_glue_c__memcpy
+```
+
+## Functions
+
+<a id="len_rebase"></a>
+
+### `len_rebase`
+
+`function` | [src/css_rebase.c:102](../../src/css_rebase.c#L102)
+
+```c
+char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)
+```
+
+Rewrites every `<number><unit>` length whose unit c scales (rem, and the viewport width family) in s[0,n) into `<number x scale>px`.
+
+Pure: text in, freshly malloc'd NUL-terminated text out (*outlen excludes the NUL). Returns NULL on OOM or an unrepresentable size; the caller then keeps the original text, so a failure costs correctness on those units and nothing else.
+
+Only DECLARATION VALUES are touched -- the scan tracks brace depth and rewrites
+solely between a ':' inside a block and the next ';'/'{'/'}'. That single rule is
+what keeps three classes of text safe at once:
+  - at-rule preludes (`@media (min-width: 48rem)`), which sit at depth 0 and where
+    rem means the INITIAL 16px, never the author's root (spec/css_mq.md);
+  - selectors, including a class that merely spells a unit (`.mt-1rem`, `.w-100vw`);
+  - quoted strings and url(...), skipped explicitly since `content: "5rem"` is
+    text and a data: URI is opaque.
+An inline style is a bare declaration list, so c->in_block starts it at depth 1.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+| `c` | `len_rebase_ctx *` |  |  |
+| `outlen` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+*Calls:* [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch), [`parse_num`](src.css_internal.h.md#parse_num)
+
+*Called by:* [`consumer`](#consumer)
+
+---
+
+<a id="var"></a>
+
+### `var`
+
+`function` | [src/css_rebase.c:240](../../src/css_rebase.c#L240)
+
+```c
+* collected and forty var() declarations -- font sizes, widths, radii, the * whole theme -- ...
+```
+
+**Returns:** `* collected and forty`
+
+---
+
+<a id="css_parse"></a>
+
+### `css_parse`
+
+`function` | [src/css_rebase.c:265](../../src/css_rebase.c#L265)
+
+```c
+css_status css_parse(const char *text, size_t len, css_sheet **out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `text` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `out` | `css_sheet **` |  |  |
+
+**Returns:** `css_status`
+
+*Calls:* [`css_parse_media`](#css_parse_media)
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="css_parse_media"></a>
+
+### `css_parse_media`
+
+`function` | [src/css_rebase.c:269](../../src/css_rebase.c#L269)
+
+```c
+css_status css_parse_media(const char *text, size_t len, const css_media *media, css_sheet **out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `text` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `media` | `css_media *` |  |  |
+| `out` | `css_sheet **` |  |  |
+
+**Returns:** `css_status`
+
+*Calls:* [`css_parse_scoped`](#css_parse_scoped)
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css.c.md#llvmfuzzertestoneinput), [`css_parse`](#css_parse)
+
+---
+
+<a id="css_parse_scoped"></a>
+
+### `css_parse_scoped`
+
+`function` | [src/css_rebase.c:274](../../src/css_rebase.c#L274)
+
+```c
+css_status css_parse_scoped(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `text` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `media` | `css_media *` |  |  |
+| `root_scope` | `char *` |  |  |
+| `out` | `css_sheet **` |  |  |
+
+**Returns:** `css_status`
+
+*Calls:* [`css_parse_logged`](#css_parse_logged)
+
+*Called by:* [`css_parse_media`](#css_parse_media), [`shc_acquire`](src.sheet_cache.c.md#shc_acquire)
+
+---
+
+<a id="css_parse_logged"></a>
+
+### `css_parse_logged`
+
+`function` | [src/css_rebase.c:279](../../src/css_rebase.c#L279)
+
+```c
+css_status css_parse_logged(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out, css_drop_log *log)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `text` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `media` | `css_media *` |  |  |
+| `root_scope` | `char *` |  |  |
+| `out` | `css_sheet **` |  |  |
+| `log` | `css_drop_log *` |  |  |
+
+**Returns:** `css_status`
+
+*Calls:* [`collect_custom_props_scoped`](src.css_internal.h.md#collect_custom_props_scoped), [`parse_block`](src.css_internal.h.md#parse_block), [`cn_flatten`](src.css_nest.c.md#cn_flatten), [`css_free`](#css_free), [`strip_comments`](tools.csplit.py.md#strip_comments)
+
+*Called by:* [`css_parse_scoped`](#css_parse_scoped), [`pv_css_drops`](src.page_view.c.md#pv_css_drops)
+
+---
+
+<a id="consumer"></a>
+
+### `consumer`
+
+`function` | [src/css_rebase.c:326](../../src/css_rebase.c#L326)
+
+```c
+* consumer (shorthands, calc(), var() values) gets it with no context * threaded through...
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `calc` |  |  |  |
+| `values` | `var()` |  |  |
+
+**Returns:** `*`
+
+*Calls:* [`len_rebase`](#len_rebase)
+
+---
+
+<a id="css_free"></a>
+
+### `css_free`
+
+`function` | [src/css_rebase.c:384](../../src/css_rebase.c#L384)
+
+```c
+void css_free(css_sheet *s)
+```
+
+Idempotent; NULL-safe.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `css_sheet *` |  |  |
+
+> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1146).
+
+*Called by:* [`css_parse_logged`](#css_parse_logged)
+
+---
+
+<a id="apply_decl"></a>
+
+### `apply_decl`
+
+`function` | [src/css_rebase.c:418](../../src/css_rebase.c#L418)
+
+```c
+void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer, int ord, const char (*urltab)[CSS_URL_MAX], const char (*contenttab)[CSS_URL_MAX], int pseudo_kind, const css_element *el, const css_sheet *sheet)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `o` | `css_style *` |  |  |
+| `wi` | `int *` |  |  |
+| `ws` | `int *` |  |  |
+| `wo` | `int *` |  |  |
+| `wem` | `int *` |  |  |
+| `wv` | `int *` |  |  |
+| `d` | `css_decl *` |  |  |
+| `spec` | `int` |  |  |
+| `layer` | `int` |  |  |
+| `ord` | `int` |  |  |
+| `CSS_URL_MAX` | `char (*urltab)[ ]` |  |  |
+| `CSS_URL_MAX` | `char (*contenttab)[ ]` |  |  |
+| `pseudo_kind` | `int` |  |  |
+| `el` | `css_element *` |  |  |
+| `sheet` | `css_sheet *` |  |  |
+
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`wf_name_hash`](include.webfont.h.md#wf_name_hash), [`strncmp`](src.css_color.c.md#strncmp), [`cnt_parse_decls`](src.css_counter.c.md#cnt_parse_decls), [`font_list_alias`](src.css_internal.h.md#font_list_alias), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---
+
+<a id="page_view"></a>
+
+### `page_view`
+
+`function` | [src/css_rebase.c:425](../../src/css_rebase.c#L425)
+
+```c
+* the generated text reaches page_view (which materialises it as a synthetic * run);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `run` | `which materialises it as a synthetic *` |  |  |
+
+**Returns:** `* the generated text reaches`
+
+---
+
+<a id="parent"></a>
+
+### `parent`
+
+`function` | [src/css_rebase.c:458](../../src/css_rebase.c#L458)
+
+```c
+* property from the parent (`inherit`), and an unset non-inherited one * stands at its i...
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `inherit` |  |  |  |
+
+**Returns:** `* property from the`
+
+---
+
+<a id="css_ua_heading_em"></a>
+
+### `css_ua_heading_em`
+
+`function` | [src/css_rebase.c:922](../../src/css_rebase.c#L922)
+
+```c
+double css_ua_heading_em(int level)
+```
+
+The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HTML Rendering 15.3.6: 2em, 1.5em, 1.17em, 1em, .83em, .67em).
+
+1.0 for any other level. The ONE table: the painter's theme reads it too.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `level` | `int` |  |  |
+
+**Returns:** `double`
+
+> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1278).
+
+*Called by:* [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag)
+
+---
+
+<a id="css_computed_font_size_for_tag"></a>
+
+### `css_computed_font_size_for_tag`
+
+`function` | [src/css_rebase.c:927](../../src/css_rebase.c#L927)
+
+```c
+double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `o` | `css_style *` |  |  |
+| `inherited_px` | `double` |  |  |
+| `tag` | `char *` |  |  |
+
+**Returns:** `double`
+
+*Calls:* [`css_ua_heading_em`](#css_ua_heading_em)
+
+*Called by:* [`computed_font_size`](#computed_font_size), [`cached_element_style_ref`](src.pv_style.c.md#cached_element_style_ref)
+
+---
+
+<a id="computed_font_size"></a>
+
+### `computed_font_size`
+
+`function` | [src/css_rebase.c:935](../../src/css_rebase.c#L935)
+
+```c
+double computed_font_size(const css_style *o, const css_element *el)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `o` | `css_style *` |  |  |
+| `el` | `css_element *` |  |  |
+
+**Returns:** `double`
+
+*Calls:* [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag)
+
+---

@@ -5530,6 +5530,27 @@ static void test_backdrop_filter_blur(void **state) {
     assert_int_equal(css_parse_inline("color:red", 0).backdrop_blur, 0);
 }
 
+/* One backdrop-filter value owns its slot (spec/compositor.md, enmienda 2026-12-08): a
+ * later `none`, or a list without blur(), cancels an earlier rule's blur; junk is still
+ * invalid and leaves the earlier value; a CSS-wide keyword claims the slot. */
+static void test_backdrop_filter_owns_slot(void **state) {
+    (void)state;
+    static const struct { const char *css; int blur; } cases[] = {
+        { "p{backdrop-filter:blur(8px)} p{backdrop-filter:none}", 0 },
+        { "p{backdrop-filter:blur(8px)} p{-webkit-backdrop-filter:saturate(1.8)}", 0 },
+        { "p{backdrop-filter:blur(8px)} p{backdrop-filter:junk}", 8 },
+        { "p{backdrop-filter:blur(8px)} p{backdrop-filter:blur(3px) junk}", 8 },
+        { "p{backdrop-filter:blur(8px)} p{backdrop-filter:initial}", 0 },
+        { "p{backdrop-filter:blur(8px)} p{backdrop-filter:blur(2px) contrast(1.2)}", 2 },
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof *cases; ++i) {
+        css_sheet *sh = NULL;
+        assert_int_equal(css_parse(cases[i].css, 0, &sh), CSS_OK);
+        assert_int_equal(css_resolve(sh, "p", NULL, NULL, 0, NULL, 0).backdrop_blur, cases[i].blur);
+        css_free(sh);
+    }
+}
+
 static void test_filter_blur_and_grayscale(void **state) {
     (void)state;
     css_sheet *sh = NULL;
@@ -6427,6 +6448,7 @@ int main(void) {
         cmocka_unit_test(test_white_space_break_spaces),
         cmocka_unit_test(test_filter_blur_and_grayscale),
         cmocka_unit_test(test_backdrop_filter_blur),
+        cmocka_unit_test(test_backdrop_filter_owns_slot),
         cmocka_unit_test(test_background_clip_text),
         cmocka_unit_test(test_text_fill_color),
         cmocka_unit_test(test_conic_gradient_basic),

@@ -27,7 +27,7 @@ bool jsp_enabled(jsp_mode mode, int host_allowlisted)
 
 **Returns:** `bool`
 
-*Called by:* [`wc_derive`](src.webcaps.c.md#wc_derive)
+*Called by:* [`compute_page_js`](gui.bui_fetch.c.md#compute_page_js), [`wc_derive`](src.webcaps.c.md#wc_derive)
 
 ---
 
@@ -102,7 +102,7 @@ jsp_mode jsp_mode_from_str(const char *s)
 
 **Returns:** `jsp_mode`
 
-*Called by:* [`main`](src.freedom.c.md#main)
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`main`](src.freedom.c.md#main)
 
 ---
 

@@ -2,20 +2,20 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 495 files at commit `aa4bffae6427`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 536 files at commit `12d4123d393c`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (233), `null` (227), `max` (192), `spec` (185), `include` (179), `out` (178), `not` (175), `size` (169), `freedom` (164), `const` (154), `free` (154), `its` (152), `char` (150), `text` (138), `void` (134)
-- Subsystem `include: browser_ui`: 84 files, core `gui/browser_ui.c`: ui_input_state: Live editable state for one form text control, aliasing a block of the current...
-- Subsystem `src: tab`: 71 files, core `src/tab.c`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
-- Subsystem `src: css`: 61 files, core `src/css.c`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
+- Domain vocabulary (term, files): `one` (268), `null` (259), `spec` (219), `max` (217), `out` (209), `not` (208), `size` (201), `its` (189), `include` (185), `free` (180), `const` (175), `freedom` (175), `text` (170), `char` (166), `css` (163)
+- Subsystem `include: tab`: 84 files, core `include/tab.h`: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
+- Subsystem `src: tab_internal`: 70 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
+- Subsystem `src: css_internal`: 57 files, core `src/css_internal.h`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
 - Subsystem `src: text_shape`: 52 files, core `src/text_shape.c`: ft_lib: A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo...
-- Subsystem `include: bui_chrome`: 35 files, core `gui/bui_chrome.c`: tab_path: void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {...
-- Subsystem `include: page_view`: 35 files, core `src/page_view.c`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
-- Subsystem `include: secure_fetch`: 35 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
+- Subsystem `src: page_view_internal`: 48 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
+- Subsystem `include: bui_chrome`: 34 files, core `gui/bui_chrome.c`: tab_path: void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {...
 - Subsystem `include: http_cache`: 28 files, core `src/http_cache.c`: days_from_civil: #define HC_MAGIC      "FHC1\n" #define HC_NAME_HEX   64u #define HC_EVICT_EVERY...
+- Subsystem `include: freedom_config`: 27 files, core `include/freedom_config.h`
 - Business rules that the code cannot show live in section 7: record them there.
 
 ## 2. Workflow
@@ -60,7 +60,7 @@ Declared:
 
 Measured baseline:
 - Security findings at medium or above: 0 (see `readmenator-agent/SECURITY.md`); do not add new ones.
-- Dependency cycles: 1; layer violations: 29 (see `readmenator-agent/GOTCHAS.md`).
+- Dependency cycles: 1; layer violations: 27 (see `readmenator-agent/GOTCHAS.md`).
 
 ## 4. Style norms
 
@@ -68,9 +68,9 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 333 files, 7925 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (1%); median file 177 lines, max 24275.
-- h: 142 files, 2286 symbols; docstrings on 38% of symbols; functions snake_case (98%); types PascalCase (0%); median file 68 lines, max 1387.
-- py: 15 files, 61 symbols; docstrings on 20% of symbols; functions snake_case (100%); median file 123 lines, max 345.
+- c: 367 files, 7685 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (1%); median file 197 lines, max 6670.
+- h: 148 files, 3279 symbols; docstrings on 28% of symbols; functions snake_case (99%); types PascalCase (0%); median file 69 lines, max 1387.
+- py: 16 files, 66 symbols; docstrings on 18% of symbols; functions snake_case (100%); median file 130 lines, max 345.
 - sh: 5 files, 0 symbols; median file 11 lines, max 90.
 - Tests: 126 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
 
@@ -81,7 +81,7 @@ Declared:
 
 Measured baseline:
 - Tests pass: `python -m pytest -q`.
-- Docstring coverage stays at or above 30%.
+- Docstring coverage stays at or above 28%.
 - No new security findings at medium or above (current: 0).
 - No new dependency cycles (current: 1).
 - Files stay under 300 lines where possible (`readmenator . lint`).
@@ -89,8 +89,8 @@ Measured baseline:
 
 ## 6. Risks to respect
 
-- God nodes (changes ripple widely): `gui/browser_ui.c`, `src/tab.c`, `include/css.h`, `src/page_view.c`, `src/css.c`
-- Hotspots (complex and central): `gui/browser_ui.c`, `src/tab.c`, `src/page_view.c`, `src/css.c`, `tests/test_css.c`
+- God nodes (changes ripple widely): `gui/bui_window.h`, `include/css.h`, `src/tab_internal.h`, `gui/bui_shared.h`, `src/css_internal.h`
+- Hotspots (complex and central): `gui/bui_window.h`, `tests/test_css.c`, `gui/bui_shared.h`, `src/tab_internal.h`, `tests/test_js_dom.c`
 - Cycle: `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 - Full blast radius: `readmenator-agent/GOTCHAS.md`; findings: `readmenator-agent/SECURITY.md`.
 

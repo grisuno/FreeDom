@@ -17,12 +17,12 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_css_import_c__ci_rebase_urls(["ci_rebase_urls"])
-    n_gui_browser_ui_c__resolve["browser_ui.resolve"]
+    n_gui_bui_tabs_c__resolve["bui_tabs.resolve"]
     n_include_css_import_h__url["css_import.url"]
-    n_src_css_c__emit["css.emit"]
-    n_src_css_import_c__ci_rebase_urls -.-> n_gui_browser_ui_c__resolve
+    n_src_css_internal_h__emit["css_internal.emit"]
+    n_src_css_import_c__ci_rebase_urls -.-> n_gui_bui_tabs_c__resolve
     n_src_css_import_c__ci_rebase_urls -.-> n_include_css_import_h__url
-    n_src_css_import_c__ci_rebase_urls -.-> n_src_css_c__emit
+    n_src_css_import_c__ci_rebase_urls -.-> n_src_css_internal_h__emit
 ```
 
 ## Functions
@@ -190,6 +190,6 @@ int ci_rebase_urls(const char *css, size_t len, const char *base, ci_resolve_fn 
 
 **Returns:** `int`
 
-*Calls:* [`resolve`](gui.browser_ui.c.md#resolve), [`url`](include.css_import.h.md#url), [`emit`](src.css.c.md#emit)
+*Calls:* [`resolve`](gui.bui_tabs.c.md#resolve), [`url`](include.css_import.h.md#url), [`emit`](src.css_internal.h.md#emit)
 
 ---

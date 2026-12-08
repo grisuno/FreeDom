@@ -33,12 +33,12 @@ flowchart LR
     n_src_css_mq_c__cmq_container_holds(["cmq_container_holds"])
     n_src_css_mq_c__cmq_name_hash(["cmq_name_hash"])
     n_src_css_mq_c__cmq_container_decl(["cmq_container_decl"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_mq_c__cmq_container_surely --> n_src_css_mq_c__cmq_matches
     n_src_css_mq_c__cmq_container_holds --> n_src_css_mq_c__cmq_container_surely
     n_src_css_mq_c__cmq_container_holds --> n_src_css_mq_c__cmq_matches
     n_src_css_mq_c__cmq_container_holds --> n_src_css_mq_c__cmq_name_hash
-    n_src_css_mq_c__cmq_container_decl -.-> n_gui_browser_ui_c__strcmp
+    n_src_css_mq_c__cmq_container_decl -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -195,6 +195,8 @@ int cmq_container_holds(const char *s, size_t len, const cmq_container *scope, i
 
 *Calls:* [`cmq_container_surely`](#cmq_container_surely), [`cmq_matches`](#cmq_matches), [`cmq_name_hash`](#cmq_name_hash)
 
+*Called by:* [`cq_holds`](src.css.c.md#cq_holds)
+
 ---
 
 <a id="cmq_container_decl"></a>
@@ -226,7 +228,7 @@ Returns 1 when the value is valid for the property, 0 otherwise (nothing written
 
 > **Inherited:** Documentation from [`cmq_container_decl`](#cmq_container_decl) (include/css_mq.h:63).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 

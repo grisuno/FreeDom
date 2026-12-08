@@ -136,7 +136,7 @@ Best-effort; call before os_harden (prctl is not on the seccomp allowlist).
 
 **Returns:** `os_status`
 
-*Called by:* [`os_no_dump`](#os_no_dump)
+*Called by:* [`os_no_dump`](#os_no_dump), [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
 
 ---
 
@@ -176,7 +176,7 @@ os_status os_isolate_namespaces(void)
 
 *Calls:* [`os_namespace_flags`](#os_namespace_flags)
 
-*Called by:* [`os_isolate_namespaces`](#os_isolate_namespaces)
+*Called by:* [`os_isolate_namespaces`](#os_isolate_namespaces), [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
 
 ---
 
@@ -285,7 +285,7 @@ os_status os_harden(os_violation action)
 
 **Returns:** `os_status`
 
-*Called by:* [`os_harden`](#os_harden)
+*Called by:* [`os_harden`](#os_harden), [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
 
 ---
 
@@ -431,7 +431,7 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
 
 *Calls:* [`close`](include.chrome_layout.h.md#close), [`os_landlock_abi`](#os_landlock_abi)
 
-*Called by:* [`os_landlock_restrict`](#os_landlock_restrict)
+*Called by:* [`os_landlock_restrict`](#os_landlock_restrict), [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
 
 ---
 

@@ -195,8 +195,6 @@ Safe on NULL.
 
 **Returns:** `*`
 
-*Called by:* [`proceed`](gui.browser_ui.c.md#proceed)
-
 ---
 
 ## Macros

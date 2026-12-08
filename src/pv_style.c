@@ -1,0 +1,793 @@
+/*
+ * pv_style — per-element style in the builder: pseudo-elements, the style cache,
+ * inheritance walks and container ancestry.
+ */
+
+#define _POSIX_C_SOURCE 200809L
+
+#include "page_view_internal.h"
+
+
+int pseudo_is_oof(const css_style *ps) {
+    return ps->position == CSS_POS_ABSOLUTE || ps->position == CSS_POS_FIXED;
+}
+
+/* A plain inline ::before WITH TEXT whose margin/padding/border moves that text (the
+ * `margin-right:1ex` after a MediaWiki section number): an inline box of its own, the
+ * one a `display:inline` element with the same style gets. Without text there is
+ * nothing in the line to carry it, so the textless paths keep pseudo_generates_box. */
+int pseudo_inline_box(const css_style *ps) {
+    return (ps->display == CSS_DISP_UNSET || ps->display == CSS_DISP_INLINE)
+        && !pseudo_is_oof(ps) && ps->float_side != CSS_FLOAT_LEFT
+        && ps->float_side != CSS_FLOAT_RIGHT && css_inline_boxdeco(ps);
+}
+
+/* The text style of a generated run: the pseudo's own declared colour, weight and
+ * slant over what it inherits from its element (CSS 2.1 12.1: the pseudo-element
+ * inherits from its element like a child would). The run used to take the ELEMENT's
+ * declared values, so a ::before was neither its own colour nor the heading's weight. */
+void pseudo_text_style(const css_style *ps, int ctx_color, int ctx_bold,
+                              int ctx_italic, int *color, int *bold, int *italic) {
+    *color = ps->color >= 0 ? ps->color : ctx_color;
+    *bold = ps->bold >= 0 ? (ps->bold > 0) : (ctx_bold > 0);
+    *italic = ps->italic >= 0 ? (ps->italic > 0) : (ctx_italic > 0);
+}
+
+int pseudo_is_block(const css_style *ps) {
+    return ps->display == CSS_DISP_BLOCK || ps->display == CSS_DISP_FLEX
+        || ps->display == CSS_DISP_GRID || ps->display == CSS_DISP_LIST_ITEM;
+}
+
+/* The tagged registry key of el's generated box (see pseudo_box_reg). */
+const void *pseudo_key(const lxb_dom_node_t *el, int which) {
+    return (const void *)((uintptr_t)el | (uintptr_t)which);
+}
+
+static size_t pv_ptr_hash(const void *p) {
+    uintptr_t x = (uintptr_t)p;
+    x ^= x >> 17;
+    x *= (uintptr_t)0x9E3779B97F4A7C15ull;
+    x ^= x >> 29;
+    return (size_t)x;
+}
+
+static void pv_cache_reindex(pv_style_cache *c) {
+    if (c->hidx == NULL) return;
+    memset(c->hidx, 0, c->hcap * sizeof *c->hidx);
+    for (size_t k = 0; k < c->count; ++k) {
+        size_t h = pv_ptr_hash(c->node[k]) & (c->hcap - 1);
+        while (c->hidx[h] != 0) h = (h + 1) & (c->hcap - 1);
+        c->hidx[h] = k + 1;
+    }
+}
+
+int pv_style_cache_init(pv_style_cache *c) {
+    memset(c, 0, sizeof *c);
+    c->cap = 64;
+    c->hcap = 128;
+    c->node = (const lxb_dom_node_t **)calloc(c->cap, sizeof *c->node);
+    c->style = (css_style *)calloc(c->cap, sizeof *c->style);
+    c->font_size = (double *)calloc(c->cap, sizeof *c->font_size);
+    c->vars = (const cvr_chain **)calloc(c->cap, sizeof *c->vars);
+    c->def_h = (pv_def_h *)calloc(c->cap, sizeof *c->def_h);
+    c->hidx = (size_t *)calloc(c->hcap, sizeof *c->hidx);
+    c->path = cch_path_new();   /* NULL on OOM: every resolution takes the uncached route */
+    if (c->node == NULL || c->style == NULL || c->font_size == NULL || c->vars == NULL ||
+        c->def_h == NULL || c->hidx == NULL) {
+        free(c->node); free(c->style); free(c->font_size); free(c->vars); free(c->def_h);
+        free(c->hidx);
+        cch_path_free(c->path);
+        memset(c, 0, sizeof *c);
+        return -1;
+    }
+    return 0;
+}
+
+void pv_style_cache_free(pv_style_cache *c) {
+    for (size_t k = 0; k < c->nretired; ++k) free(c->retired[k]);
+    free(c->node); free(c->style); free(c->font_size); free(c->vars); free(c->def_h);
+    free(c->hidx);
+    cch_path_free(c->path);
+    for (size_t k = 0; k < c->nvn; ++k) {
+        cvr_free(&c->vn[k]->own);
+        free(c->vn[k]);
+    }
+    free(c->vn);
+    pv_ptrmap_free(&c->flowcol);
+    for (size_t k = 0; k < c->ncqn; ++k) free(c->cqn[k]);
+    free(c->cqn);
+    memset(c, 0, sizeof *c);
+}
+
+/* Sizes an EMPTY cache for n elements up front. Growing it one doubling at a time copied the
+ * whole 7 KB-per-element style array each time and kept every old block alive (the pointers
+ * handed out stay valid); the document's element count is known before the first resolution.
+ * The arrays are calloc'd, so untouched capacity costs address space, not memory. On any
+ * failure the cache is left as it was and simply grows on demand. */
+void pv_style_cache_reserve(pv_style_cache *c, size_t n) {
+    if (c->hidx == NULL || c->count != 0 || n <= c->cap) return;
+    if (n > PV_STYLE_RESERVE_MAX) n = PV_STYLE_RESERVE_MAX;
+    size_t hc = 128;
+    while (hc < n * 2) hc *= 2;
+    const lxb_dom_node_t **nn = (const lxb_dom_node_t **)calloc(n, sizeof *nn);
+    css_style *ns = (css_style *)calloc(n, sizeof *ns);
+    double *nf = (double *)calloc(n, sizeof *nf);
+    const cvr_chain **nv = (const cvr_chain **)calloc(n, sizeof *nv);
+    pv_def_h *nd = (pv_def_h *)calloc(n, sizeof *nd);
+    size_t *nh = (size_t *)calloc(hc, sizeof *nh);
+    if (nn == NULL || ns == NULL || nf == NULL || nv == NULL || nd == NULL || nh == NULL) {
+        free(nn); free(ns); free(nf); free(nv); free(nd); free(nh);
+        return;
+    }
+    free(c->node); free(c->style); free(c->font_size); free(c->vars); free(c->def_h); free(c->hidx);
+    c->node = nn; c->style = ns; c->font_size = nf; c->vars = nv; c->def_h = nd; c->hidx = nh;
+    c->cap = n;
+    c->hcap = hc;
+}
+
+/* cch_element_style(el, sheet), memoized in *cache. A NULL cache (OOM at init,
+ * or a caller that opts out) simply calls through uncached -- never a hard
+ * failure, matching every other degrade-on-OOM path in this module. */
+/* Index of `node` in the cache, or -1. */
+static long pv_cache_find(const pv_style_cache *cache, const lxb_dom_node_t *node) {
+    if (cache == NULL || cache->hidx == NULL || cache->count == 0) return -1;
+    size_t h = pv_ptr_hash(node) & (cache->hcap - 1);
+    while (cache->hidx[h] != 0) {
+        size_t k = cache->hidx[h] - 1;
+        if (cache->node[k] == node) return (long)k;
+        h = (h + 1) & (cache->hcap - 1);
+    }
+    return -1;
+}
+
+/* The COMPUTED font-size memoized for `node`, or 0 when it is not in the cache
+ * (no cache, or the element's style was never resolved). Every caller that needs
+ * it has already gone through cached_element_style for the same node, so this is
+ * a lookup, never a second cascade. */
+double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node) {
+    long h = pv_cache_find(cache, node);
+    return (h >= 0) ? cache->font_size[h] : 0.0;
+}
+
+static void pv_cache_put(pv_style_cache *cache, const lxb_dom_node_t *node,
+                         const css_style *cs, double font_size, const cvr_chain *vars,
+                         pv_def_h def_h) {
+    if (cache == NULL || cache->hidx == NULL) return;
+    if (cache->count == cache->cap) {
+        size_t ncap = cache->cap * 2;
+        const lxb_dom_node_t **nn =
+            (const lxb_dom_node_t **)realloc(cache->node, ncap * sizeof *nn);
+        if (nn != NULL) cache->node = nn;
+        css_style *ns = NULL;
+        if (cache->nretired < PV_STYLE_RETIRE_MAX)
+            ns = (css_style *)malloc(ncap * sizeof *ns);
+        if (ns != NULL) {
+            memcpy(ns, cache->style, cache->count * sizeof *ns);
+            cache->retired[cache->nretired++] = cache->style;   /* old pointers stay valid */
+            cache->style = ns;
+        }
+        double *nf = (double *)realloc(cache->font_size, ncap * sizeof *nf);
+        if (nf != NULL) cache->font_size = nf;
+        const cvr_chain **nv = (const cvr_chain **)realloc(cache->vars, ncap * sizeof *nv);
+        if (nv != NULL) cache->vars = nv;
+        pv_def_h *nd = (pv_def_h *)realloc(cache->def_h, ncap * sizeof *nd);
+        if (nd != NULL) cache->def_h = nd;
+        if (nn != NULL && ns != NULL && nf != NULL && nv != NULL && nd != NULL)
+            cache->cap = ncap;
+    }
+    if (cache->count >= cache->cap) return;
+    /* Keep the index at most half full. */
+    if ((cache->count + 1) * 2 > cache->hcap) {
+        size_t nh = cache->hcap * 2;
+        size_t *g = (size_t *)calloc(nh, sizeof *g);
+        if (g == NULL) return;
+        free(cache->hidx);
+        cache->hidx = g;
+        cache->hcap = nh;
+        pv_cache_reindex(cache);
+    }
+    size_t k = cache->count++;
+    cache->node[k] = node;
+    cache->style[k] = *cs;
+    cache->font_size[k] = font_size;
+    cache->vars[k] = vars;
+    cache->def_h[k] = def_h;
+    size_t h = pv_ptr_hash(node) & (cache->hcap - 1);
+    while (cache->hidx[h] != 0) h = (h + 1) & (cache->hcap - 1);
+    cache->hidx[h] = k + 1;
+}
+
+/* Takes ownership of *own (left zeroed) as a new chain node over `parent`.
+ * Returns the node's chain, or `parent` when there is nothing to add or on OOM. */
+static const cvr_chain *pv_var_push(pv_style_cache *cache, cvr_table *own,
+                                    const cvr_chain *parent) {
+    if (cache == NULL || cvr_count(own) == 0) { cvr_free(own); return parent; }
+    if (cache->nvn == cache->vncap) {
+        size_t nc = cache->vncap ? cache->vncap * 2 : 64;
+        pv_var_node **g = (pv_var_node **)realloc(cache->vn, nc * sizeof *g);
+        if (g == NULL) { cvr_free(own); return parent; }
+        cache->vn = g;
+        cache->vncap = nc;
+    }
+    pv_var_node *n = (pv_var_node *)calloc(1, sizeof *n);
+    if (n == NULL) { cvr_free(own); return parent; }
+    n->own = *own;
+    memset(own, 0, sizeof *own);
+    n->chain.own = &n->own;
+    n->chain.parent = parent;
+    cache->vn[cache->nvn++] = n;
+    return &n->chain;
+}
+
+/* The scope an element's children see: `parent` unless the element is itself a query
+ * container, in which case a new chain node carrying its names, type and content width
+ * (the laid-out border box minus its horizontal padding and border; -1 = unknown). */
+static const cmq_container *pv_cq_push(pv_style_cache *cache, const lxb_dom_node_t *node,
+                                       const css_style *cs, const cmq_container *parent) {
+    if (cache == NULL || !cache->cq_on || cs->container_type == CMQ_CT_NORMAL) return parent;
+    if (cache->ncqn >= PV_CQ_NODES_MAX) return parent;
+    if (cache->ncqn == cache->cqncap) {
+        size_t nc = cache->cqncap ? cache->cqncap * 2 : 16;
+        cmq_container **g = (cmq_container **)realloc(cache->cqn, nc * sizeof *g);
+        if (g == NULL) return parent;
+        cache->cqn = g;
+        cache->cqncap = nc;
+    }
+    cmq_container *n = (cmq_container *)calloc(1, sizeof *n);
+    if (n == NULL) return parent;
+    for (int k = 0; k < CMQ_CONTAINER_NAMES; ++k) n->names[k] = cs->container_names[k];
+    n->type = cs->container_type;
+    n->width_px = -1;
+    n->parent = parent;
+    pv_cq_src *src = cache->cq_src;
+    if (src != NULL && src->width != NULL && cache->cq_nodes != NULL) {
+        dom_node_id id = pv_node_map_id(cache->cq_nodes, node);
+        int edges = 0;
+        if (cs->pad_left > 0) edges += cs->pad_left;
+        if (cs->pad_right > 0) edges += cs->pad_right;
+        if (cs->border_left_width > 0) edges += cs->border_left_width;
+        if (cs->border_right_width > 0) edges += cs->border_right_width;
+        int bw = (id != DOM_NODE_NONE) ? src->width(src->ctx, id) : -1;
+        if (bw >= 0) n->width_px = (bw > edges) ? bw - edges : 0;
+        if (id != DOM_NODE_NONE && src->n < PV_CQ_MAX) {
+            src->node[src->n] = id;
+            src->edges[src->n] = edges;
+            src->used[src->n] = n->width_px;
+            ++src->n;
+        }
+    }
+    cache->cqn[cache->ncqn++] = n;
+    return n;
+}
+
+/* The nearest ancestor that is an element, or NULL at the root. */
+lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el) {
+    lxb_dom_node_t *p = ((lxb_dom_node_t *)el)->parent;
+    if (p == NULL || p->type != LXB_DOM_NODE_TYPE_ELEMENT) return NULL;
+    return lxb_dom_interface_element(p);
+}
+
+/* Attribute getter for pres_hints over a Lexbor element. */
+static const char *pv_hint_attr(void *ctx, const char *name, size_t *len) {
+    return (const char *)lxb_dom_element_get_attribute((lxb_dom_element_t *)ctx,
+                                                       (const lxb_char_t *)name, strlen(name), len);
+}
+
+/* Whether an ancestor of el centres its block children: <center>, or align=center on a
+ * block (HTML 15.3.3). Only asked for tables. Bounded walk. */
+static int pv_centered_by_ancestor(lxb_dom_element_t *el) {
+    lxb_dom_element_t *p = pv_parent_element(el);
+    for (int hop = 0; p != NULL && hop < PV_FONT_CHAIN_MAX; ++hop, p = pv_parent_element(p)) {
+        lxb_tag_id_t t = lxb_dom_element_tag_id(p);
+        if (t == LXB_TAG_CENTER) return 1;
+        size_t al = 0;
+        const lxb_char_t *av = lxb_dom_element_get_attribute(p, (const lxb_char_t *)"align", 5, &al);
+        if (av != NULL)
+            return al == 6 && (av[0] == 'c' || av[0] == 'C') && t != LXB_TAG_TABLE;
+    }
+    return 0;
+}
+
+/* The <table> a cell belongs to: the nearest table ancestor (bounded walk), or NULL. */
+static lxb_dom_element_t *pv_cell_table(lxb_dom_element_t *el) {
+    lxb_dom_element_t *p = pv_parent_element(el);
+    for (int hop = 0; p != NULL && hop < PV_FONT_CHAIN_MAX; ++hop, p = pv_parent_element(p))
+        if (lxb_dom_element_tag_id(p) == LXB_TAG_TABLE) return p;
+    return NULL;
+}
+
+/* border-spacing as the table grid's gap (spec/pres_hints.md): never negative, and
+ * none at all in the collapsing border model (CSS 2.1 17.6.2). */
+int pv_table_spacing(const css_style *cs) {
+    if (cs == NULL || cs->border_collapse == CSS_BCOL_COLLAPSE) return 0;
+    return (cs->border_spacing != CSS_LEN_UNSET && cs->border_spacing > 0)
+           ? cs->border_spacing : 0;
+}
+
+/* HTML presentational attributes, as zero-specificity style (spec/pres_hints.md). */
+static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs) {
+    size_t tl = 0;
+    const lxb_char_t *tn = lxb_dom_element_local_name(el, &tl);
+    char tag[8];
+    if (tn == NULL || tl == 0 || tl >= sizeof tag) return;
+    memcpy(tag, tn, tl);
+    tag[tl] = '\0';
+    unsigned flags = 0;
+    if (lxb_dom_element_tag_id(el) == LXB_TAG_TABLE) {
+        if (pv_centered_by_ancestor(el)) flags |= PH_CENTERED;
+        const lxb_dom_document_t *od = ((lxb_dom_node_t *)el)->owner_document;
+        if (od != NULL && od->compat_mode == LXB_DOM_DOCUMENT_CMODE_QUIRKS) flags |= PH_QUIRKS;
+    }
+    ph_apply(tag, pv_hint_attr, el, flags, cs);
+    lxb_tag_id_t tid = lxb_dom_element_tag_id(el);
+    if (tid == LXB_TAG_TD || tid == LXB_TAG_TH) {
+        lxb_dom_element_t *tbl = pv_cell_table(el);
+        ph_cell_padding((tbl != NULL) ? ph_table_cellpadding(pv_hint_attr, tbl) : -1, cs);
+    }
+}
+
+/*
+ * cch_element_style(el, sheet), memoized in *cache, resolving font-relative
+ * lengths against the element's real computed font-size.
+ *
+ * An element's `em` depends on its font-size, which depends on its parent's, so
+ * the chain has to be resolved from the ROOT DOWN. It is walked iteratively into
+ * a bounded stack buffer rather than by recursion: the depth is attacker-chosen
+ * (a page of ten thousand nested <div>s is a few hundred KB of HTML), and
+ * recursion there is a stack overflow, not a slow render. Past the bound the
+ * walk simply starts from the CSS initial size -- a wrong `em` deep inside a
+ * pathological document, never a crash.
+ *
+ * A NULL cache (OOM at init) still resolves correctly, just without memoising.
+ */
+/* Rewrites the percentage halves of height/min-height/max-height of *cs into
+ * px against cb_h, the containing block's definite height (< 0 = indefinite),
+ * and returns the element's own definite content height (-1 = indefinite).
+ * spec/box_style.md 4z. An absolutely positioned box's containing block is its
+ * positioned ancestor, not its parent: with an indefinite parent its
+ * percentages are left as they were (fixed boxes resolve against the viewport). */
+static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
+    double cb_h = in.content;
+    if (cs->position == CSS_POS_FIXED) cb_h = (double)CSS_MEDIA_DEFAULT_HEIGHT;
+    else if (cs->position == CSS_POS_ABSOLUTE) cb_h = in.padbox;
+    int keep = (cs->position == CSS_POS_ABSOLUTE && cb_h < 0.0);
+    if (in.aspect_auto && cb_h < 0.0 && cs->position != CSS_POS_ABSOLUTE &&
+        cs->position != CSS_POS_FIXED && cs->pct[CSS_PCT_HEIGHT] != 0 &&
+        !CSS_LEN_IS_INTRINSIC(cs->height))
+        keep = 1;
+    if (!keep && cs->pct[CSS_PCT_HEIGHT] != 0 && !CSS_LEN_IS_INTRINSIC(cs->height)) {
+        int px = (cs->height == CSS_LEN_UNSET || cs->height == CSS_LEN_AUTO) ? 0 : cs->height;
+        double v = bx_pct_block_size(px, cs->pct[CSS_PCT_HEIGHT], cb_h);
+        /* Against an indefinite block it computes to auto: undeclared here
+         * (the cascade is done), so no height box is armed at zero. */
+        cs->height = (v < 0.0) ? CSS_LEN_UNSET : css_round_clamp(v, 0, CSS_LEN_MAX);
+        cs->pct[CSS_PCT_HEIGHT] = 0;
+    }
+    if (!keep && cs->pct[CSS_PCT_MIN_HEIGHT] != 0) {
+        int px = (cs->min_height > 0) ? cs->min_height : 0;
+        double v = bx_pct_block_size(px, cs->pct[CSS_PCT_MIN_HEIGHT], cb_h);
+        cs->min_height = (v < 0.0) ? 0 : css_round_clamp(v, 0, CSS_LEN_MAX);
+        cs->pct[CSS_PCT_MIN_HEIGHT] = 0;
+    }
+    if (!keep && cs->pct[CSS_PCT_MAX_HEIGHT] != 0) {
+        int px = (cs->max_height > 0) ? cs->max_height : 0;
+        double v = bx_pct_block_size(px, cs->pct[CSS_PCT_MAX_HEIGHT], cb_h);
+        cs->max_height = (v < 0.0) ? CSS_LEN_UNSET : css_round_clamp(v, 0, CSS_LEN_MAX);
+        cs->pct[CSS_PCT_MAX_HEIGHT] = 0;
+    }
+    double h = (cs->height >= 0 && cs->pct[CSS_PCT_HEIGHT] == 0) ? (double)cs->height : -1.0;
+    double edges = 0.0;
+    if (cs->pad_top > 0) edges += cs->pad_top;
+    if (cs->pad_bottom > 0) edges += cs->pad_bottom;
+    if (cs->border_top_width > 0) edges += cs->border_top_width;
+    if (cs->border_bottom_width > 0) edges += cs->border_bottom_width;
+    pv_def_h out;
+    out.content = bx_definite_content_h(h, cs->min_height > 0 ? (double)cs->min_height : -1.0,
+                                        cs->max_height > 0 ? (double)cs->max_height : -1.0,
+                                        cs->box_sizing == CSS_BOXS_BORDER, edges);
+    /* A positioned element is the containing block of the absolutes below it;
+     * a static one passes its ancestor's through. */
+    out.padbox = in.padbox;
+    out.cq = in.cq;
+    out.aspect_auto = (cs->aspect_num > 0 && cs->aspect_den > 0 && out.content < 0.0 &&
+                       cs->pct[CSS_PCT_HEIGHT] == 0 &&
+                       (cs->height == CSS_LEN_UNSET || cs->height == CSS_LEN_AUTO));
+    if (cs->position != CSS_POS_UNSET && cs->position != CSS_POS_STATIC) {
+        double pe = 0.0;
+        if (cs->pad_top > 0) pe += cs->pad_top;
+        if (cs->pad_bottom > 0) pe += cs->pad_bottom;
+        out.padbox = (out.content < 0.0) ? -1.0 : out.content + pe;
+    }
+    return out;
+}
+
+/* The same, returning a pointer to the memoized entry instead of a copy: css_style is ~7 KB, and
+ * the ancestor/subtree walks below call this ~100 times per element (2.6 M calls on Wikipedia, each
+ * one a 7 KB memcpy). The pointer is valid until the cache is freed (retired blocks, see
+ * pv_style_cache); the caller must not write through it. */
+const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet,
+                                                 pv_style_cache *cache) {
+    /* Uncached degenerate paths only (no cache, OOM, bound hit). A ring, so a function holding a
+     * few references at once (an element and its parent) never sees one overwritten by the next. */
+    static css_style scratch_ring[8];
+    static unsigned scratch_next;
+    css_style *scratch = &scratch_ring[scratch_next++ & 7u];
+    const lxb_dom_node_t *node = (const lxb_dom_node_t *)el;
+    long hit = pv_cache_find(cache, node);
+    if (hit >= 0) return &cache->style[hit];
+
+    /* Collect the uncached ancestors, nearest first, stopping at the first one
+     * already resolved (its font-size is the inherited value from there down). */
+    lxb_dom_element_t *stack[PV_FONT_CHAIN_MAX];
+    size_t n = 0;
+    double inherited = CL_INITIAL_FONT_SIZE;
+    const cvr_chain *vars = NULL;   /* the inherited custom-property chain */
+    pv_def_h cb_h = { -1.0, -1.0, 0, NULL }; /* what the parent hands its children */
+    lxb_dom_element_t *cur = el;
+    while (cur != NULL && n < PV_FONT_CHAIN_MAX) {
+        long h = pv_cache_find(cache, (const lxb_dom_node_t *)cur);
+        if (h >= 0) {
+            inherited = cache->font_size[h]; vars = cache->vars[h]; cb_h = cache->def_h[h];
+            break;
+        }
+        stack[n++] = cur;
+        cur = pv_parent_element(cur);
+    }
+    /* Reached the root element: its containing block is the initial one, whose
+     * height is the normalized viewport -- the same one `vh` resolves against. */
+    if (cur == NULL) {
+        cb_h.content = (double)CSS_MEDIA_DEFAULT_HEIGHT;
+        cb_h.padbox = (double)CSS_MEDIA_DEFAULT_HEIGHT;
+    }
+
+    /* n is at least 1 (el itself was not cached, so it was pushed) unless the
+     * bound was already exhausted; resolve directly in that degenerate case. */
+    if (n == 0) {
+        *scratch = cch_element_style_vars(el, sheet, inherited, vars, NULL);
+        if (scratch->display == CSS_DISP_INHERIT) scratch->display = CSS_DISP_UNSET;
+        return scratch;
+    }
+    /* The computed display of the nearest resolved ancestor, for `display:inherit`. */
+    int parent_disp = CSS_DISP_UNSET, parent_disp_inline = 0;
+    if (cur != NULL) {
+        long h = pv_cache_find(cache, (const lxb_dom_node_t *)cur);
+        if (h >= 0) {
+            parent_disp = cache->style[h].display;
+            parent_disp_inline = cache->style[h].display_inline;
+        }
+    }
+
+    /* Resolve top-down so each level sees its parent's computed size and custom
+     * properties (spec/css_vars.md, "Alcance por elemento"). */
+    css_style cs = { 0 };
+    for (size_t k = n; k-- > 0; ) {
+        cvr_table own = { 0 };
+        cs = cch_element_style_path(cache != NULL ? cache->path : NULL, stack[k], sheet, inherited, vars, cb_h.cq, &own);
+        pv_apply_pres_hints(stack[k], &cs);
+        if (cs.display == CSS_DISP_INHERIT) {
+            cs.display = (css_display)parent_disp;
+            cs.display_inline = parent_disp_inline;
+        }
+        parent_disp = cs.display;
+        parent_disp_inline = cs.display_inline;
+        {
+            size_t tl = 0;
+            const lxb_char_t *tn = lxb_dom_element_local_name(stack[k], &tl);
+            char tg[8];
+            const char *tagp = NULL;
+            if (tn != NULL && tl == 2 && (tn[0] == 'h' || tn[0] == 'H')) {
+                tg[0] = 'h'; tg[1] = (char)tn[1]; tg[2] = '\0';
+                tagp = tg;
+            }
+            inherited = css_computed_font_size_for_tag(&cs, inherited, tagp);
+        }
+        cb_h = pv_resolve_block_sizes(&cs, cb_h);
+        cb_h.cq = pv_cq_push(cache, (const lxb_dom_node_t *)stack[k], &cs, cb_h.cq);
+        vars = pv_var_push(cache, &own, vars);
+        pv_cache_put(cache, (const lxb_dom_node_t *)stack[k], &cs, inherited, vars, cb_h);
+    }
+    long put = pv_cache_find(cache, node);
+    if (put >= 0) return &cache->style[put];
+    *scratch = cs;              /* the cache could not take it (OOM): hand back this call's value */
+    return scratch;
+}
+
+/* The colour an element's generated content paints with: the nearest author `color` on the
+ * element or an ancestor (CSS 2.1 12.1: generated content inherits from its element). -1 when
+ * none is declared, which leaves the painter's default exactly as before. Bounded walk. */
+int pv_inherited_color(const lxb_dom_node_t *el, const css_sheet *sheet,
+                              pv_style_cache *cache) {
+    for (int hop = 0; el != NULL && hop < 4096; ++hop, el = el->parent) {
+        if (el->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        const css_style *cs = cached_element_style_ref(
+            lxb_dom_interface_element((lxb_dom_node_t *)el), sheet, cache);
+        if (cs != NULL && cs->color >= 0) return cs->color;
+    }
+    return -1;
+}
+
+css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet,
+                                      pv_style_cache *cache) {
+    return *cached_element_style_ref(el, sheet, cache);
+}
+
+/* The SVG paint the CSS resolved for an inline <svg>, from the element or its
+ * nearest declaring ancestor (fill and stroke inherit, SVG 2 13.2), written as
+ * root attributes. Empty when nothing is declared, so a plain icon's markup is
+ * byte-identical. */
+void svg_css_paint_attrs(lxb_dom_element_t *el, const css_sheet *sheet,
+                                pv_style_cache *cache, char *out, size_t cap) {
+    int fill_none = 0, stroke = -1, stroke_w = -1;
+    int got_fill = 0, got_stroke = 0, got_w = 0;
+    lxb_dom_element_t *p = el;
+    for (int k = 0; p != NULL && k < PV_FONT_CHAIN_MAX; ++k, p = pv_parent_element(p)) {
+        const css_style *cs = cached_element_style_ref(p, sheet, cache);
+        if (!got_fill && cs->svg_fill != -1) { fill_none = (cs->svg_fill == CSS_SVG_PAINT_NONE); got_fill = 1; }
+        if (!got_stroke && cs->svg_stroke != -1) { stroke = cs->svg_stroke; got_stroke = 1; }
+        if (!got_w && cs->svg_stroke_w >= 0) { stroke_w = cs->svg_stroke_w; got_w = 1; }
+        if (got_fill && got_stroke && got_w) break;
+    }
+    out[0] = '\0';
+    size_t n = 0;
+    int r;
+    if (fill_none) {
+        r = snprintf(out + n, cap - n, " fill=\"none\"");
+        if (r < 0 || (size_t)r >= cap - n) { out[0] = '\0'; return; }
+        n += (size_t)r;
+    }
+    if (got_stroke) {
+        if (stroke == CSS_SVG_PAINT_NONE) r = snprintf(out + n, cap - n, " stroke=\"none\"");
+        else if (stroke == CC_COLOR_CURRENT) r = snprintf(out + n, cap - n, " stroke=\"currentColor\"");
+        else if (stroke >= 0) r = snprintf(out + n, cap - n, " stroke=\"#%06x\"", (unsigned)stroke);
+        else r = 0;
+        if (r < 0 || (size_t)r >= cap - n) { out[0] = '\0'; return; }
+        n += (size_t)r;
+    }
+    if (got_w) {
+        r = snprintf(out + n, cap - n, " stroke-width=\"%g\"", stroke_w / 100.0);
+        if (r < 0 || (size_t)r >= cap - n) { out[0] = '\0'; return; }
+        n += (size_t)r;
+    }
+}
+
+
+/* The text-align of the line an inline-level element sits on: its nearest
+ * ancestor that declares one (text-align inherits), 0 (start) at the root.
+ * Bounded by the DOM depth and by PV_FONT_CHAIN_MAX. */
+static int inherited_line_align(const lxb_dom_node_t *node, const css_sheet *sheet,
+                                pv_style_cache *cache) {
+    lxb_dom_element_t *p = (node != NULL && node->type == LXB_DOM_NODE_TYPE_ELEMENT)
+        ? pv_parent_element(lxb_dom_interface_element((lxb_dom_node_t *)node)) : NULL;
+    for (int k = 0; p != NULL && k < PV_FONT_CHAIN_MAX; ++k, p = pv_parent_element(p)) {
+        const css_style *ps = cached_element_style_ref(p, sheet, cache);
+        if (ps->text_align != CSS_ALIGN_UNSET) return (int)ps->text_align;
+    }
+    return 0;
+}
+
+/* The computed `color` of an element: its own declaration, else its nearest
+ * ancestor's (`color` inherits). -1 when no ancestor declares one, which leaves
+ * the theme's text colour to the painter. Bounded by PV_FONT_CHAIN_MAX. */
+int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet,
+                                pv_style_cache *cache) {
+    lxb_dom_element_t *p = (node != NULL && node->type == LXB_DOM_NODE_TYPE_ELEMENT)
+        ? lxb_dom_interface_element((lxb_dom_node_t *)node) : NULL;
+    for (int k = 0; p != NULL && k < PV_FONT_CHAIN_MAX; ++k, p = pv_parent_element(p)) {
+        const css_style *ps = cached_element_style_ref(p, sheet, cache);
+        if (ps->color >= 0) return ps->color;
+    }
+    return -1;
+}
+
+/* An inline-level flex/grid container (`inline-flex`, `inline-grid`; CSS Display 3
+ * section 2): an atom of its line outside, a flex/grid formatting context inside. */
+int is_inline_container_style(const css_style *cs) {
+    /* A float is blockified (CSS 2.1 9.7): it leaves the line it would sit in. */
+    if (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT) return 0;
+    return cs->display_inline
+        && (cs->display == CSS_DISP_FLEX || cs->display == CSS_DISP_GRID);
+}
+
+/* A width the author declared: a length, a percentage or an intrinsic keyword. */
+static int css_width_declared(const css_style *cs) {
+    return (cs->width != CSS_LEN_UNSET && cs->width != CSS_LEN_AUTO)
+        || cs->pct[CSS_PCT_WIDTH] > 0;
+}
+
+/* The parent element's own display is flex or grid (an AUTHOR container, as opposed
+ * to the anonymous row synthesised around inline-level siblings). */
+int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet,
+                                      pv_style_cache *cache) {
+    const lxb_dom_node_t *par = node->parent;
+    if (par == NULL || par->type != LXB_DOM_NODE_TYPE_ELEMENT) return 0;
+    const css_style *pcs = cached_element_style_ref(
+        lxb_dom_interface_element((lxb_dom_node_t *)par), sheet, cache);
+    return pcs->display == CSS_DISP_FLEX || pcs->display == CSS_DISP_GRID;
+}
+
+int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
+                         double font_px, const css_sheet *sheet, pv_style_cache *cache) {
+    size_t before = r->count;
+    int id = box_reg_id(r, node, cs, font_px);
+    /* `background-color: currentColor` is the element's own computed colour --
+     * inherited when it declares none (every hamburger bar and divider drawn as
+     * a coloured empty box). A box cannot know it from its style alone. */
+    if (id >= 0 && r->count > before && cs->background == CC_COLOR_CURRENT)
+        r->def[id].bg_rgb = inherited_text_color(node, sheet, cache);
+    if (id >= 0 && r->count > before && cs->display == CSS_DISP_INLINE_BLOCK)
+        r->def[id].line_align = inherited_line_align(node, sheet, cache);
+    /* The hypothetical box that decides an out-of-flow box's static position keeps the
+     * element's own display (CSS 2.1 10.3.7): inline-level stays on the line. */
+    if (id >= 0 && r->count > before && is_out_of_flow(cs))
+        r->def[id].oof_inline = cs->display == CSS_DISP_INLINE ||
+                                cs->display == CSS_DISP_INLINE_BLOCK ||
+                                is_inline_container_style(cs) ||
+                                (cs->display == CSS_DISP_UNSET && !is_block_tag(node_tag(node)));
+    /* An inline-level flex/grid container with `width:auto` shrinks to fit like an
+     * inline-block (CSS 2.1 10.3.9) -- unless it is a flex/grid ITEM, which is
+     * blockified (Display 3 2.7) and sized by its container. */
+    if (id >= 0 && r->count > before && is_inline_container_style(cs)
+        && !is_out_of_flow(cs) && !css_width_declared(cs)
+        && !parent_is_author_container(node, sheet, cache)) {
+        r->def[id].box_w_intrinsic = 1;
+        r->def[id].line_align = inherited_line_align(node, sheet, cache);
+    }
+    /* A FLOATED flex/grid container with `width:auto` shrinks to fit as well (CSS 2.1
+     * 10.3.5) and sits at the edge of its side. The container path lays it out as a
+     * block, so the float's side travels as the box's line alignment. */
+    if (id >= 0 && r->count > before
+        && (cs->display == CSS_DISP_FLEX || cs->display == CSS_DISP_GRID)
+        && (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT)
+        && cs->position != CSS_POS_ABSOLUTE && cs->position != CSS_POS_FIXED
+        && !css_width_declared(cs)
+        && !parent_is_author_container(node, sheet, cache)) {
+        r->def[id].box_w_intrinsic = 1;
+        r->def[id].line_align = (cs->float_side == CSS_FLOAT_RIGHT) ? CSS_ALIGN_RIGHT
+                                                                    : CSS_ALIGN_LEFT;
+    }
+    /* The <body> background is the canvas background unless <html> declares one (Backgrounds
+     * 3 2.11.2): mark the box so the painter lays it behind everything. */
+    if (id >= 0 && r->count > before && node != NULL &&
+        node->type == LXB_DOM_NODE_TYPE_ELEMENT && node_tag(node) == LXB_TAG_BODY &&
+        cs->background >= 0) {
+        int html_has_bg = 0;
+        const lxb_dom_node_t *par = node->parent;
+        if (par != NULL && par->type == LXB_DOM_NODE_TYPE_ELEMENT) {
+            const css_style *hs = cached_element_style_ref(
+                lxb_dom_interface_element((lxb_dom_node_t *)par), sheet, cache);
+            html_has_bg = (hs->background >= 0 || hs->bg_grad_n >= 2);
+        }
+        r->def[id].canvas_bg = html_has_bg ? 0 : 1;
+    }
+    if (id >= 0 && r->count > before) {
+        int grow = 0;
+        r->def[id].col_mauto = col_free_share(node, cs, sheet, cache, &grow);
+        r->def[id].col_grow = grow;
+    }
+    return id;
+}
+
+
+/* The ::before/::after generated box's style of el (spec/page_view.md "Cajas
+ * generadas"): resolved against el's computed font-size and custom properties,
+ * which the generated box inherits. Not memoized -- only elements whose cascade
+ * already said `content` generates a box ask. */
+css_style cached_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet,
+                                     pv_style_cache *cache, int which) {
+    (void)cached_element_style_ref(el, sheet, cache);
+    long h = pv_cache_find(cache, (const lxb_dom_node_t *)el);
+    double fs = (h >= 0) ? cache->font_size[h] : CL_INITIAL_FONT_SIZE;
+    const cvr_chain *vars = (h >= 0) ? cache->vars[h] : NULL;
+    return cch_pseudo_style(el, sheet, which, fs, vars);
+}
+
+/* True iff the element itself is out of flow (position:absolute/fixed) or
+ * descends from one. Such a subtree is removed from normal flow (CSS 2.1
+ * 9.7): its runs carry no block_break and no container membership effects,
+ * or every flex item holding one (a corner badge, an overlay title) splits
+ * its row band into one line per item. Boxes cannot answer this: an
+ * undecorated abspos element registers no box, so a box-chain walk misses
+ * the whole subtree -- hence an explicit element-derived flag (pv_run.
+ * oof_subtree). Walks to the document root; each level is style-cached, so
+ * repeated queries over one page stay linear. */
+int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet,
+                          pv_style_cache *cache) {
+    for (const lxb_dom_node_t *p = el; p != NULL; p = p->parent) {
+        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        const css_style *cs = cached_element_style_ref(lxb_dom_interface_element(
+            (lxb_dom_node_t *)p), sheet, cache);
+        if (cs->position == CSS_POS_ABSOLUTE || cs->position == CSS_POS_FIXED)
+            return 1;
+    }
+    return 0;
+}
+
+/* Overrides the intrinsic dimensions of a replaced element (iw, ih) with the
+ * element's OWN resolved CSS width/height when each is a positive px. auto,
+ * percent and unset are left untouched: percent has no containing block in this
+ * flat model, and auto keeps the intrinsic/attribute size (so the common
+ * `img{max-width:100%;height:auto}` rule does not disturb it). This is layout,
+ * not author colour, so it applies unconditionally (CLAUDE.md: layout != style).
+ * An author rule therefore wins over the width/height presentation attribute,
+ * matching the browser cascade. Regression it fixes: inline icons drawn at their
+ * viewBox natural size (~100px) instead of the CSS 40px, blowing up flex rows. */
+void apply_css_replaced_size(lxb_dom_element_t *el, const css_sheet *sheet,
+                                    pv_style_cache *cache, int *iw, int *ih) {
+    const css_style *own = cached_element_style_ref(el, sheet, cache);
+    int aw = *iw, ah = *ih;                       /* the attributes (or -1) */
+    if (own->width  > 0 && own->width  <= CSS_LEN_MAX) *iw = own->width;
+    if (own->height > 0 && own->height <= CSS_LEN_MAX) *ih = own->height;
+    /* An author `auto` outranks the width/height attributes (zero-specificity hints,
+     * HTML 15.4.3). What the attributes still give is the aspect-ratio hint: one axis
+     * declared and the other auto keeps their ratio (`img{height:auto}` beside
+     * width=640 height=480 stays 480); both auto is the image's natural size. */
+    if (own->width_auto && own->height_auto) {
+        *iw = -1;
+        *ih = -1;
+    } else if (own->height_auto) {
+        *ih = (aw > 0 && ah > 0 && *iw > 0) ? (int)((long)*iw * ah / aw) : -1;
+    } else if (own->width_auto) {
+        *iw = (aw > 0 && ah > 0 && *ih > 0) ? (int)((long)*ih * aw / ah) : -1;
+    }
+}
+
+/* 1 when the element's height is a CSS px length (apply_css_replaced_size took it). */
+int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet,
+                                pv_style_cache *cache) {
+    const css_style *own = cached_element_style_ref(el, sheet, cache);
+    return own->height > 0 && own->height <= CSS_LEN_MAX;
+}
+
+/* Content width (px) of the containing block for a replaced element that has NO
+ * intrinsic pixel size -- specifically a viewBox-only <svg>: the CONTENT width of its
+ * nearest ancestor (up to base) that sets a definite px `width`. Returns 0 when none
+ * does, so an unconstrained element keeps size 0 and fills the available content width
+ * at render, exactly as before.
+ *
+ * Why: per CSS 2.1 an <svg> with only a viewBox has no intrinsic width/height, so its
+ * used width is 100% of its containing block and its height follows the viewBox ratio
+ * (Firefox does exactly this). Freedom previously treated the viewBox extent as
+ * intrinsic px, so an icon in `a{width:1.25rem}` (viewBox 0 260 1792 1260) ballooned to
+ * hundreds of px instead of 20 -- the dominant break on slashdot's social bar. Only
+ * definite px widths qualify: `auto`/unset carry no constraint, and a `%` width is
+ * unresolvable in this flat builder (no containing width in hand). box-sizing:border-box
+ * (the near-universal reset) is honoured so the child fills the true content box. */
+int nearest_ancestor_content_width(const lxb_dom_node_t *n,
+                                          const lxb_dom_node_t *base,
+                                          const css_sheet *sheet,
+                                          pv_style_cache *cache) {
+    const lxb_dom_node_t *stop = (base != NULL) ? base->parent : NULL;
+    for (const lxb_dom_node_t *p = (n != NULL) ? n->parent : NULL;
+         p != NULL && p != stop; p = p->parent) {
+        if (p->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)p);
+        const css_style *st = cached_element_style_ref(el, sheet, cache);
+        if (st->width > 0 && st->width <= CSS_LEN_MAX) {
+            int w = st->width;
+            if (st->box_sizing == CSS_BOXS_BORDER) {
+                int pl = (st->pad_left  > 0) ? st->pad_left  : 0;
+                int pr = (st->pad_right > 0) ? st->pad_right : 0;
+                int bl = (st->border_left_width  > 0) ? st->border_left_width  : 0;
+                int br = (st->border_right_width > 0) ? st->border_right_width : 0;
+                w -= pl + pr + bl + br;
+            }
+            return (w > 0) ? w : 0;
+        }
+    }
+    return 0;
+}
+
+/* Maps a css_justify (resolved by the css cascade) to a flex_layout fx_justify.
+ * Unset / start / unknown all fall to FX_JUSTIFY_START (the default). */
+int css_to_fx_justify(css_justify j) {
+    switch (j) {
+        case CSS_JUSTIFY_END:           return FX_JUSTIFY_END;
+        case CSS_JUSTIFY_CENTER:        return FX_JUSTIFY_CENTER;
+        case CSS_JUSTIFY_SPACE_BETWEEN: return FX_JUSTIFY_SPACE_BETWEEN;
+        case CSS_JUSTIFY_SPACE_AROUND:  return FX_JUSTIFY_SPACE_AROUND;
+        case CSS_JUSTIFY_SPACE_EVENLY:  return FX_JUSTIFY_SPACE_EVENLY;
+        case CSS_JUSTIFY_START:
+        case CSS_JUSTIFY_UNSET:
+        default:                        return FX_JUSTIFY_START;
+    }
+}

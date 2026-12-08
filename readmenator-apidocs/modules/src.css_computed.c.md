@@ -15,8 +15,8 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_css_computed_c__ccm_get(["ccm_get"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
-    n_src_css_computed_c__ccm_get -.-> n_gui_browser_ui_c__strcmp
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
+    n_src_css_computed_c__ccm_get -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Structs
@@ -62,7 +62,7 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 
 > **Inherited:** Documentation from [`ccm_get`](#ccm_get) (include/css_computed.h:29).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 

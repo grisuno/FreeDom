@@ -18,7 +18,7 @@ flowchart LR
     n_src_request_policy_c__rp_site_of(["rp_site_of"])
     n_src_request_policy_c__rp_evaluate(["rp_evaluate"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_request_policy_c__rp_sanitize_request_headers(["rp_sanitize_request_headers"])
     n_include_request_policy_h__rp_headers_have["request_policy.rp_headers_have"]
     n_src_request_policy_c__rp_same_site --> n_src_request_policy_c__rp_host_of
@@ -26,8 +26,8 @@ flowchart LR
     n_src_request_policy_c__rp_evaluate --> n_src_request_policy_c__rp_host_of
     n_src_request_policy_c__rp_evaluate --> n_src_request_policy_c__rp_site_of
     n_src_request_policy_c__rp_site_of -.-> n_src_wamr_glue_c__memcpy
-    n_src_request_policy_c__rp_same_site -.-> n_gui_browser_ui_c__strcmp
-    n_src_request_policy_c__rp_evaluate -.-> n_gui_browser_ui_c__strcmp
+    n_src_request_policy_c__rp_same_site -.-> n_gui_bui_tabs_c__strcmp
+    n_src_request_policy_c__rp_evaluate -.-> n_gui_bui_tabs_c__strcmp
     n_src_request_policy_c__rp_sanitize_request_headers -.-> n_include_request_policy_h__rp_headers_have
     n_src_request_policy_c__rp_sanitize_request_headers -.-> n_src_wamr_glue_c__memcpy
 ```
@@ -119,7 +119,7 @@ int rp_same_site(const char *top_level_url, const char *request_url)
 
 > **Inherited:** Documentation from [`rp_same_site`](#rp_same_site) (include/request_policy.h:37).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`rp_host_of`](#rp_host_of), [`rp_site_of`](#rp_site_of)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`rp_host_of`](#rp_host_of), [`rp_site_of`](#rp_site_of)
 
 ---
 
@@ -142,7 +142,7 @@ rp_decision rp_evaluate(const char *top_level_url, const char *request_url)
 
 **Returns:** `rp_decision`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`rp_host_of`](#rp_host_of), [`rp_site_of`](#rp_site_of)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`rp_host_of`](#rp_host_of), [`rp_site_of`](#rp_site_of)
 
 *Called by:* [`rdp_image_decision`](src.render_policy.c.md#rdp_image_decision)
 

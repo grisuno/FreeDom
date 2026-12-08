@@ -31,16 +31,16 @@ Solid arrows stay in this module, dashed arrows leave it.
 ```mermaid
 flowchart LR
     n_src_import_map_c__im_parse(["im_parse"])
-    n_gui_browser_ui_c__resolve["browser_ui.resolve"]
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__resolve["bui_tabs.resolve"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_import_map_c__im_resolve(["im_resolve"])
     n_include_find_text_h__ft_span_match["find_text.ft_span.match"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_src_import_map_c__im_parse -.-> n_gui_browser_ui_c__resolve
-    n_src_import_map_c__im_parse -.-> n_gui_browser_ui_c__strcmp
-    n_src_import_map_c__im_resolve -.-> n_gui_browser_ui_c__resolve
-    n_src_import_map_c__im_resolve -.-> n_gui_browser_ui_c__strcmp
+    n_src_import_map_c__im_parse -.-> n_gui_bui_tabs_c__resolve
+    n_src_import_map_c__im_parse -.-> n_gui_bui_tabs_c__strcmp
+    n_src_import_map_c__im_resolve -.-> n_gui_bui_tabs_c__resolve
+    n_src_import_map_c__im_resolve -.-> n_gui_bui_tabs_c__strcmp
     n_src_import_map_c__im_resolve -.-> n_include_find_text_h__ft_span_match
     n_src_import_map_c__im_resolve -.-> n_src_css_color_c__strncmp
     n_src_import_map_c__im_resolve -.-> n_src_wamr_glue_c__memcpy
@@ -124,9 +124,9 @@ im_map *im_parse(const char *json, size_t len, const char *doc_url, im_url_fn re
 
 **Returns:** `im_map *`
 
-*Calls:* [`resolve`](gui.browser_ui.c.md#resolve), [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`resolve`](gui.bui_tabs.c.md#resolve), [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_import_map.c.md#llvmfuzzertestoneinput), [`pf_pool_start_page`](src.prefetch.c.md#pf_pool_start_page)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_import_map.c.md#llvmfuzzertestoneinput), [`pf_pool_start_page`](src.prefetch.c.md#pf_pool_start_page), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -160,7 +160,7 @@ Resolves specifier as imported from base (the importing module's URL).
 
 > **Inherited:** Documentation from [`im_resolve`](#im_resolve) (include/import_map.h:33).
 
-*Calls:* [`resolve`](gui.browser_ui.c.md#resolve), [`strcmp`](gui.browser_ui.c.md#strcmp), [`ft_span.match`](include.find_text.h.md#ft_span-match), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`resolve`](gui.bui_tabs.c.md#resolve), [`strcmp`](gui.bui_tabs.c.md#strcmp), [`ft_span.match`](include.find_text.h.md#ft_span-match), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 

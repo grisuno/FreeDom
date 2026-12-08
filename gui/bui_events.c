@@ -1,0 +1,884 @@
+/*
+ * bui_events — fetch completion and page events: rendering a finished load, downloads,
+ * form submission, the site panel, the app menu and chrome state.
+ */
+
+#define _GNU_SOURCE
+
+#include "bui_shared.h"
+
+
+/* Renders a completed fetch on the main thread. A result whose generation no longer
+ * matches w->net_gen is silently dropped: the user navigated again or switched tabs,
+ * so the active tab is no longer this job's target (fail safe -- never paint a stale
+ * or wrong-tab page). On success the page is rendered in place; a POST redirect is
+ * followed as a fresh async GET (re-applying the full policy, Zero Trust). */
+/* Builds ~/Downloads/freedom into out and creates both levels (best effort; an
+ * existing directory is fine). Returns 1 on success. Falls back to $HOME or "."
+ * for the base, matching export_pdf's directory choice. */
+static int ensure_download_dir(char *out, size_t outsz) {
+    const char *home = getenv("HOME");
+    if (home == NULL || home[0] == '\0') home = ".";
+    char base[PATH_MAX];
+    if ((size_t)snprintf(base, sizeof base, "%s/Downloads", home) >= sizeof base) return 0;
+    if ((size_t)snprintf(out, outsz, "%s/freedom", base) >= outsz) return 0;
+    mkdir(base, 0700);   /* ignore EEXIST */
+    mkdir(out, 0700);
+    struct stat st;
+    return (stat(out, &st) == 0 && S_ISDIR(st.st_mode));
+}
+
+/* Writes len bytes to path with 0600 perms via a temp file + atomic rename (the
+ * disk_store convention): a crash mid-write never leaves a half file at path, and
+ * a download is never world-readable. Returns 1 on success. */
+static int write_file_atomic(const char *path, const void *bytes, size_t len) {
+    char tmp[PATH_MAX];
+    if ((size_t)snprintf(tmp, sizeof tmp, "%s.part", path) >= sizeof tmp) return 0;
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    if (fd < 0) return 0;
+    const uint8_t *p = (const uint8_t *)bytes;
+    size_t off = 0;
+    int ok = 1;
+    while (off < len) {
+        ssize_t wr = write(fd, p + off, len - off);
+        if (wr < 0) { if (errno == EINTR) continue; ok = 0; break; }
+        off += (size_t)wr;
+    }
+    if (close(fd) != 0) ok = 0;
+    if (ok && rename(tmp, path) == 0) return 1;
+    unlink(tmp);
+    return 0;
+}
+
+/* Saves a fetched resource to ~/Downloads/freedom instead of rendering it. The
+ * filename is derived fail-closed from the hostile Content-Disposition / URL
+ * (download module); the body is size-capped. The current page stays on screen. */
+static void save_download(browser_window *w, const char *url, const char *bytes,
+                          size_t len, const char *ctype, const char *disp) {
+    if (dl_check_size(len) != DL_OK) {
+        browser_set_status(&w->bs, "Download refused: exceeds the size cap.", now_ms());
+        redraw(w);
+        return;
+    }
+    char dir[PATH_MAX];
+    if (!ensure_download_dir(dir, sizeof dir)) {
+        browser_set_status(&w->bs, "Could not create the downloads directory.", now_ms());
+        redraw(w);
+        return;
+    }
+    char name[DL_NAME_MAX + 8];
+    char path[PATH_MAX];
+    if (dl_pick_name(url, disp, ctype, name, sizeof name) != DL_OK ||
+        dl_build_path(dir, name, path, sizeof path) != DL_OK) {
+        browser_set_status(&w->bs, "Could not build a safe download path.", now_ms());
+        redraw(w);
+        return;
+    }
+    char msg[PATH_MAX + 64];
+    if (write_file_atomic(path, bytes != NULL ? bytes : "", len)) {
+        snprintf(msg, sizeof msg, "Downloaded (%zu bytes): %s", len, path);
+    } else {
+        snprintf(msg, sizeof msg, "Could not write the download: %s", path);
+    }
+    browser_set_status(&w->bs, msg, now_ms());
+    redraw(w);
+}
+
+/* Ctrl+S: save the current page's cached source to ~/Downloads/freedom. No network
+ * round-trip -- the bytes already in the page cache are written. */
+void save_current_page(browser_window *w) {
+    if (w->cur_html == NULL) {
+        browser_set_status(&w->bs, "Nothing to save.", now_ms());
+        redraw(w);
+        return;
+    }
+    const char *url = (w->cur_top != NULL) ? w->cur_top : browser_current_url(&w->bs);
+    save_download(w, url, w->cur_html, w->cur_html_len, "text/html", NULL);
+}
+
+/* The document of j becomes the window's: its entry, source, origin and connection. */
+static void adopt_document(browser_window *w, fetch_job *j) {
+    browser_commit_pending(&w->bs);   /* the document landed: its entry is real now */
+    clear_doc(w);
+    w->scroll = 0.0; w->focused_input = -1;
+
+    char *html = j->html;
+    size_t len = j->html_len;
+    j->html = NULL; /* ownership moves into the page cache */
+    if (html == NULL) { html = strdup(""); len = 0; }
+
+    /* Image policy resolves srcs against this origin (the requested URL, as before). */
+    set_cache(w, html, len, j->url);
+    w->conn_known = 1;               /* this document is exactly what this fetch delivered */
+    w->conn_downgrade = j->downgraded;
+    memcpy(w->conn_tls, j->tls, sizeof w->conn_tls);
+    memcpy(w->conn_group, j->group, sizeof w->conn_group);
+    if (j->redirected) (void)browser_replace_state(&w->bs, j->url);   /* same entry, its real address */
+    if (j->is_post) browser_set_url_bar(&w->bs, j->url); /* reflect action URL; no history push */
+}
+
+/* The first paint of a navigation whose scripts are still running (spec/page_load.md). */
+static void show_preview(browser_window *w, fetch_job *j) {
+    adopt_document(w, j);
+    page_leave(w);
+    w->previewed_nav = nt_id(j->nav);
+    w->caps.js = page_wc(w).js;
+    browser_set_page(&w->bs, j->preview_title, "", 0);
+    rd_doc *doc = NULL;
+    if (rd_build(j->preview, wc_render_caps(page_wc(w)), w->cur_top, &doc) == RD_OK) set_doc(w, doc);
+    w->page_load_mono_ms = now_ms();
+    rebuild_inputs(w);
+    show_images(w);
+    redraw(w);
+}
+
+void preview_drop(browser_window *w) {
+    fetch_job_free(w->preview);
+    w->preview = NULL;
+}
+
+/* Shows a held first paint once the page had its chance to complete. Returns the ms left, or -1. */
+int preview_step(browser_window *w, uint64_t now) {
+    if (w->preview == NULL) return -1;
+    if (w->preview->nav != w->nav || nt_cancelled(w->nav)) { preview_drop(w); return -1; }
+    if (now < w->preview_due_ms) return (int)(w->preview_due_ms - now);
+    fetch_job *j = w->preview;
+    w->preview = NULL;
+    show_preview(w, j);
+    fetch_job_free(j);
+    return -1;
+}
+
+/* The document of a navigation replaces the page on screen. g = its finished load, or NULL to render
+ * here (no thread or worker could be had). */
+static void show_loaded(browser_window *w, fetch_job *j, gui_load *g) {
+    preview_drop(w);
+    int keep = (g != NULL && w->previewed_nav != 0 && w->previewed_nav == nt_id(j->nav));
+    w->previewed_nav = 0;
+    if (!keep) adopt_document(w, j);
+    if (g != NULL) render_apply(w, g, 1, keep);
+    else render_current_ex(w, 1);
+    if (!keep || w->scroll == 0.0) scroll_to_url_fragment(w);   /* the user may be reading already */
+
+    if (j->downgraded == DOWNGRADE_ALLOWLISTED) {
+        browser_set_status(&w->bs,
+            "Warning: allowlisted host loaded below Freedom's standard "
+            "(possibly TLS 1.2 / weak crypto).", now_ms());
+    } else if (j->downgraded == DOWNGRADE_CLASSICAL_KE) {
+        browser_set_status(&w->bs,
+            "Warning: connection is not post-quantum (classical TLS 1.3).", now_ms());
+    }
+    redraw(w);
+}
+
+void deliver_fetch_result(browser_window *w, fetch_job *j) {
+    if (j->nav == NULL || j->nav != w->nav || nt_cancelled(j->nav))
+        return;                       /* superseded or abandoned navigation */
+    if (j->fonts != NULL) {           /* font-display: swap */
+        w->fonts_pending = 0;
+        fonts_drop(w->live.fonts);
+        w->live.fonts = j->fonts;
+        j->fonts = NULL;
+        redraw(w);
+        return;
+    }
+    if (j->preview != NULL) {         /* held a moment: a page that completes now never flashes */
+        fetch_job *pj = (fetch_job *)malloc(sizeof *pj);
+        if (pj == NULL) return;
+        *pj = *j;
+        memset(j, 0, sizeof *j);
+        preview_drop(w);
+        w->preview = pj;
+        w->preview_due_ms = now_ms() + FC_PREVIEW_HOLD_MS;
+        return;
+    }
+    w->loading = 0;
+    if (j->load != NULL) {
+        gui_load *g = j->load;
+        j->load = NULL;
+        if (j->rerender) {
+            render_apply(w, g, 0, 0);
+            redraw(w);
+        } else {
+            show_loaded(w, j, g);
+        }
+        return;
+    }
+
+    if (j->status != SF_OK) {
+        browser_commit_pending(&w->bs);   /* the error page is this entry's document */
+        show_fetch_error(w, j->url, j->status, j->allowlisted);
+        w->scroll = 0.0; w->focused_input = -1;
+        redraw(w);
+        return;
+    }
+
+    if (j->is_post && sf_is_redirect_code(j->http_code) && j->location != NULL) {
+        char next[SF_MAX_URL];
+        if (sf_resolve_redirect(j->url, j->location, next, sizeof next) == SF_OK) {
+            if (gui_navigate(w, next) == BROWSER_OK) {
+                /* The server sent us there, not the user: a POST answered with a
+                 * redirect to a private address is refused like any other hop. */
+                w->nav_redirect_from = j->url;
+                do_load(w, next);
+                w->nav_redirect_from = NULL;
+            }
+            redraw(w);
+            return;
+        }
+    }
+
+    /* A non-renderable response (PDF, archive, ...) or an explicit attachment is
+     * saved to disk rather than parsed as HTML. The current page stays on screen. */
+    if (dl_should_download(j->resp_ctype, j->resp_disp)) {
+        /* A download is not a document: no history entry, the page stays (Firefox). */
+        (void)browser_abort_pending(&w->bs);
+        save_download(w, j->url, j->html, j->html_len, j->resp_ctype, j->resp_disp);
+        return;
+    }
+
+    /* The document is in; its scripts run on another thread and the page on screen stays alive until
+     * the new one can replace it (spec/page_load.md). */
+    if (!load_launch(w, j)) show_loaded(w, j, NULL);
+}
+
+/* Drains every completed fetch the worker threads have posted (the read end is
+ * non-blocking; pointer-sized writes are atomic). Called when the loop sees the
+ * fetch pipe readable. */
+void drain_fetch_results(browser_window *w) {
+    fetch_job *j;
+    while (read(w->fetch_pipe[0], &j, sizeof j) == (ssize_t)sizeof j) {
+        /* Route by token identity, not tab position (tabs are reordered by drag). */
+        nt_token *parked[UI_MAX_TABS];
+        for (int i = 0; i < w->tab_count && i < UI_MAX_TABS; ++i)
+            parked[i] = (i == w->active_tab) ? NULL : w->tab_slots[i].nav;
+        int slot = -1;
+        switch (nt_route(j->nav, w->nav, parked, w->tab_count, &slot)) {
+            case NT_DELIVER:
+                deliver_fetch_result(w, j);
+                break;
+            case NT_PARK: {                /* a parked tab finished: keep it for its return */
+                tab_ctx *c = &w->tab_slots[slot];
+                fetch_job_free(c->ready);
+                c->ready = j;
+                if (j->html == NULL || !dt_scan(j->html, j->html_len, c->ready_title,
+                                                sizeof c->ready_title))
+                    c->ready_title[0] = '\0';
+                if (j->preview == NULL) c->loading = 0;      /* a first paint: the page still loads */
+                j = NULL;
+                redraw(w);
+                break;
+            }
+            case NT_DROP:
+            default:
+                break;
+        }
+        fetch_job_free(j);
+    }
+}
+
+/* A click on a checkbox flips it; on a radio it selects it and clears the others of the same
+ * group (same form, same non-empty name) -- HTML 4.10.5.1.16 / .17. Only the live state changes:
+ * the markup is never rewritten, and a submit reads this state. */
+/* The click event of a form control the window handled itself (focus, a toggle): the page hears it too. */
+void click_control(browser_window *w, const rd_block *ctl) {
+    if (!w->caps.js || w->live.tab_worker == NULL || ctl->node_id == DOM_NODE_NONE) return;
+    double ctop, ch;
+    content_geometry(w, &ctop, &ch);
+    iq_item it;
+    iq_item_init(&it, IQ_CLICK, (int)ctl->node_id);
+    it.x = (int)lround(w->ptr_x);
+    it.y = (int)lround(w->ptr_y - ctop);
+    input_post(w, &it);
+}
+
+void toggle_choice(browser_window *w, const rd_block *ctl) {
+    ui_input_state *st = find_input_state(w, ctl);
+    if (st == NULL) return;
+    if (ctl->input_type == PV_IN_CHECKBOX) {
+        st->checked = !st->checked;
+        return;
+    }
+    if (st->checked) return;                       /* a selected radio stays selected */
+    for (size_t i = 0; i < w->input_count; ++i) {
+        const rd_block *o = w->inputs[i].blk;
+        if (o != NULL && o->input_type == PV_IN_RADIO && o->form_id == ctl->form_id
+            && o->name != NULL && ctl->name != NULL && o->name[0] != '\0'
+            && strcmp(o->name, ctl->name) == 0)
+            w->inputs[i].checked = 0;
+    }
+    st->checked = 1;
+}
+
+/* Submits the form that owns rep (any control of the form supplies the action and
+ * method). Gathers the named controls' current values, builds the plan with the
+ * pure form module (fail closed to https), and dispatches GET (navigate) or POST.
+ * The caller is responsible for the follow-up redraw. */
+void submit_form(browser_window *w, const rd_block *rep) {
+    if (w->doc == NULL || rep == NULL) return;
+    if (w->caps.js && w->live.tab_worker != NULL && rep->node_id != DOM_NODE_NONE && rep->form_id >= 0
+        && !w->config_page) {
+        iq_item it;
+        iq_item_init(&it, IQ_SUBMIT, (int)rep->node_id);   /* the submit event, then submit_form_now */
+        input_post(w, &it);
+        return;
+    }
+    submit_form_now(w, rep);
+}
+
+void submit_form_now(browser_window *w, const rd_block *rep) {
+    if (w->doc == NULL || rep == NULL) return;
+    if (rep->form_id < 0) {
+        browser_set_status(&w->bs, "This control is not part of a form.", now_ms());
+        return;
+    }
+
+    fm_field fields[UI_FORM_FIELDS_MAX];
+    size_t nf = 0;
+    for (size_t i = 0; i < rd_count(w->doc) && nf < UI_FORM_FIELDS_MAX; ++i) {
+        const rd_block *b = rd_at(w->doc, i);
+        if (b->kind != RD_INPUT || b->form_id != rep->form_id) continue;
+        if (b->name == NULL || b->name[0] == '\0') continue;
+        const char *value;
+        if (input_is_editable(b->input_type)) {
+            ui_input_state *st = find_input_state(w, b);
+            value = (st != NULL) ? tf_text(&st->field) : (b->value != NULL ? b->value : "");
+        } else if (b->input_type == PV_IN_HIDDEN) {
+            value = (b->value != NULL) ? b->value : "";
+        } else if (b->input_type == PV_IN_CHECKBOX || b->input_type == PV_IN_RADIO) {
+            /* Successful only when checked (HTML 4.10.21.4); the value defaults to "on". */
+            ui_input_state *st = find_input_state(w, b);
+            if (st == NULL || !st->checked) continue;
+            value = (b->value != NULL && b->value[0] != '\0') ? b->value : "on";
+        } else {
+            continue; /* submit/button controls are not value fields (v1) */
+        }
+        fields[nf].name = b->name;
+        fields[nf].value = value;
+        nf++;
+    }
+
+    /* The internal configuration page submits to itself: the fields become the query of
+     * about:config, which do_load applies. No network and no fm_build (its target is not https). */
+    {
+        if (w->config_page && w->cur_top == NULL) {
+            char q[3072];
+            size_t qn = 0;
+            int full = 0;
+            for (size_t i = 0; i < nf && !full; ++i) {
+                size_t need = strlen(fields[i].name) + 3 * strlen(fields[i].value) + 3;
+                if (qn + need >= sizeof q - 16) { full = 1; break; }
+                qn += (size_t)snprintf(q + qn, sizeof q - qn, "%s%s=", qn ? "&" : "", fields[i].name);
+                for (const unsigned char *c = (const unsigned char *)fields[i].value; *c != '\0'; ++c) {
+                    int plain = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z')
+                             || (*c >= '0' && *c <= '9') || *c == '-' || *c == '.' || *c == '_' || *c == '~';
+                    qn += (size_t)snprintf(q + qn, sizeof q - qn, plain ? "%c" : "%%%02X",
+                                           plain ? (int)*c : (unsigned)*c);
+                }
+            }
+            if (full) {
+                browser_set_status(&w->bs, "The configuration values are too long.", now_ms());
+                return;
+            }
+            char target[3200];
+            snprintf(target, sizeof target, "about:preferences?%s", q);
+            do_load(w, target);
+            return;
+        }
+    }
+
+    const char *base = browser_current_url(&w->bs);
+    if (base == NULL) base = ""; /* "" => fm_build blocks (no https base, fail closed) */
+    fm_plan plan;
+    if (fm_build(base, rep->href, (fm_method)rep->form_method, fields, nf, &plan) != FM_OK) {
+        browser_set_status(&w->bs, "Could not build the form submission.", now_ms());
+        return;
+    }
+    if (plan.kind == FM_BLOCKED) {
+        const char *why = "Form blocked: insecure target (https required).";
+        if (plan.reason == FM_BLOCK_OVERFLOW) why = "Form blocked: data too large.";
+        else if (plan.reason == FM_BLOCK_INVALID) why = "Form blocked: invalid fields.";
+        browser_set_status(&w->bs, why, now_ms());
+        return;
+    }
+    if (plan.kind == FM_NAVIGATE) {
+        if (gui_navigate(w, plan.url) == BROWSER_OK) do_load(w, plan.url);
+        return;
+    }
+    if (plan.kind == FM_POST_REQUEST) {
+        do_submit_post(w, plan.url, plan.body, plan.body_len, plan.content_type);
+    }
+}
+
+/* Toggles distraction-free (reader) mode and re-renders from cache (no network):
+ * the worker drops boilerplate, author styling/images are gated off, and the content
+ * is centered in a reading column. Shared by the menu item and the Ctrl+D shortcut. */
+void toggle_reader(browser_window *w) {
+    w->reader = !w->reader;
+    apply_theme(w); /* recompute the reading-column margin for the new state */
+    browser_set_status(&w->bs, w->reader
+        ? "Distraction-free mode ON (boilerplate and author styles hidden)."
+        : "Distraction-free mode OFF.", now_ms());
+    profile_sync(w);
+    render_current(w);
+}
+
+/* Ctrl+Shift+T and the menu: reopens the most recently closed tab. */
+void reopen_closed_tab(browser_window *w) {
+    char u[BROWSER_URL_MAX];
+    if (browser_closed_pop(&w->closed_tabs, u, sizeof u)) tab_new(w, u);
+    else browser_set_status(&w->bs, "No recently closed tabs.", now_ms());
+}
+
+/* The identity badge and the menu: opens the site information panel (spec/site_panel.md). */
+void open_site_panel(browser_window *w) {
+    w->site_panel_open = 1;
+    w->site_panel_hot = -1;
+    w->menu_open = 0;
+    w->url_bar_focused = 0;
+}
+
+/* Rows of the application menu that show a check mark (bit per row). */
+static unsigned menu_checked_bits(const browser_window *w) {
+    unsigned b = 0;
+    int r;
+    if ((r = am_row_of(AM_READER)) >= 0 && w->reader) b |= 1u << (unsigned)r;
+    if ((r = am_row_of(AM_FREEBUG)) >= 0 && freebug_is_open(w)) b |= 1u << (unsigned)r;
+    if ((r = am_row_of(AM_BOOKMARK_PAGE)) >= 0
+        && prefs_bookmark_index(&w->prefs, browser_current_url(&w->bs)) >= 0) b |= 1u << (unsigned)r;
+    return b;
+}
+
+/* Runs a row of the application menu (spec/app_menu.md). The zoom buttons keep the menu
+ * open, showing the new level (Firefox); every other action closes it first. */
+void menu_activate(browser_window *w, int row, am_part part) {
+    const am_item *it = am_item_at(row);
+    if (it == NULL || it->action == AM_SEPARATOR) return;
+    if (it->action == AM_ZOOM) {
+        if (part == AM_PART_ZOOM_IN)         w->zoom_pct = zm_zoom_in(w->zoom_pct);
+        else if (part == AM_PART_ZOOM_OUT)   w->zoom_pct = zm_zoom_out(w->zoom_pct);
+        else if (part == AM_PART_ZOOM_RESET) w->zoom_pct = zm_reset();
+        else return;
+        apply_zoom(w);
+        return;
+    }
+    w->menu_open = 0;
+    switch (it->action) {
+        case AM_NEW_TAB:       tab_new(w, NULL); break;
+        case AM_REOPEN_TAB:    reopen_closed_tab(w); break;
+        case AM_BOOKMARK_PAGE: bookmark_toggle_current(w); break;
+        case AM_BOOKMARKS:     open_internal(w, "about:bookmarks"); break;
+        case AM_FIND:          fip_open_bar(w); break;
+        case AM_READER:        toggle_reader(w); break;
+        case AM_SAVE_PDF:      export_pdf(w); break;
+        case AM_SAVE_PNG:      export_png(w); break;
+        case AM_SITE_INFO:     open_site_panel(w); break;
+        case AM_FREEBUG:       freebug_toggle(w); break;
+        case AM_SETTINGS:      open_internal(w, "about:preferences"); break;
+        case AM_QUIT:          w->running = 0; break;
+        default:               break;
+    }
+}
+
+/* Draws the application menu when open (gui/bui_menu.c, geometry from app_menu). */
+static void draw_menu(cairo_t *cr, browser_window *w) {
+    if (!w->menu_open) return;
+    am_layout ml = menu_layout_of(w);
+    bui_menu_view v = {
+        .layout = &ml,
+        .hot_row = w->menu_hot_row,
+        .hot_part = w->menu_hot_part,
+        .zoom_pct = w->zoom_pct,
+        .bookmarked = prefs_bookmark_index(&w->prefs, browser_current_url(&w->bs)) >= 0,
+        .checked = menu_checked_bits(w),
+    };
+    bui_paint_menu(cr, &w->theme, &v);
+}
+
+/* Persistent bottom strip showing where a click on the link under the pointer goes:
+ * the destination ln_resolve decides (absolute, escaped, host emphasised), or why the
+ * click is blocked -- never the author's raw href (spec/link_preview.md). Returns the
+ * strip height (0 when nothing is hovered) so the toast can stack above it. */
+static double draw_hover_url(cairo_t *cr, browser_window *w) {
+    if (w->hover_href == NULL) return 0.0;
+    /* The settings page's category links are followed internally (follow_link), never
+     * judged by ln_resolve: no strip rather than a false "Blocked". */
+    if (w->config_page && ab_classify(w->hover_href, NULL) == AB_PREFERENCES) return 0.0;
+    lp_preview p;
+    if (lp_describe(browser_current_url(&w->bs), w->hover_href, &p) != LP_OK) return 0.0;
+    double bottom = (double)w->height - (w->fip_open ? CHL_FIND_H : 0.0);
+    double hh = bui_paint_link_status(cr, &w->theme, &p, 0.0, (double)w->width - UI_SCROLLBAR_W,
+                                      bottom, w->ptr_x, w->ptr_y, w->ls_zone);
+    w->ls_flipped = bui_link_status_flips(w->ls_zone, w->ptr_x, w->ptr_y);
+    return hh;
+}
+
+/* Draws the transient status toast (a banner near the bottom of the window),
+ * raised by bottom_offset so it stacks above the hover-URL strip when both show. */
+static void draw_toast(cairo_t *cr, browser_window *w, double bottom_offset) {
+    const char *msg = browser_status_text(&w->bs, now_ms());
+    if (msg == NULL) return;
+    const ui_theme *th = &w->theme;
+
+    cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+    cairo_set_font_size(cr, th->body_font);
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    cairo_text_extents_t te;
+    cairo_text_extents(cr, msg, &te);
+
+    double bh = fe.height + 2.0 * UI_TOAST_PAD;
+    double bw = te.width + 2.0 * UI_TOAST_PAD;
+    double bx = 2.0 * UI_MARGIN;
+    double by = (double)w->height - bh - 2.0 * UI_MARGIN - bottom_offset;
+
+    set_rgb(cr, th->toast_bg);
+    bui_round_rect(cr, bx, by, bw, bh, 6.0);
+    cairo_fill(cr);
+    set_rgb(cr, th->toast_text);
+    cairo_move_to(cr, bx + UI_TOAST_PAD, by + UI_TOAST_PAD + fe.ascent);
+    cairo_show_text(cr, msg);
+}
+
+/* The connection identity of the page on screen (spec/chrome_layout.md). */
+static chl_identity page_identity(const browser_window *w) {
+    return chl_identity_of(w->cur_top, w->conn_known, w->conn_downgrade, g_operator_insecure);
+}
+
+/* The site identity panel for the page on screen and where it sits (spec/site_panel.md).
+ * Built from live state every time, so it never shows a stale page. 1 on success. */
+int site_panel_now(const browser_window *w, sp_panel *p, sp_geom *g) {
+    sp_facts f;
+    memset(&f, 0, sizeof f);
+    f.url = w->cur_top;
+    f.identity = page_identity(w);
+    f.tls_version = (w->conn_tls[0] != '\0') ? w->conn_tls : NULL;
+    f.group = (w->conn_group[0] != '\0') ? w->conn_group : NULL;
+    nr_route r = (w->cur_top != NULL) ? nr_route_for(w->cur_top, w->net_cfg) : NR_ROUTE_DIRECT;
+    f.route = (r == NR_ROUTE_TOR) ? SP_ROUTE_TOR : (r == NR_ROUTE_I2P) ? SP_ROUTE_I2P : SP_ROUTE_DIRECT;
+    f.allowlisted = page_host_allowlisted(w);
+    f.js_site = page_js_host_allowlisted(w);
+    f.trusted = page_trusted(w);
+    char host[HE_MAX_HOST + 1], line[HE_MAX_HOST + 2];
+    f.listable = rp_host_of(browser_current_url(&w->bs), host, sizeof host) == 0
+              && he_make_line(host, line, sizeof line) == HE_OK;
+    if (sp_build(&f, p) != SP_OK) return 0;
+    chl_layout l = chrome_of(w);
+    return sp_layout(p, l.identity, (double)w->width, (double)w->height, g) == SP_OK;
+}
+
+static void draw_site_panel(cairo_t *cr, browser_window *w) {
+    if (!w->site_panel_open) return;
+    sp_panel p;
+    sp_geom g;
+    if (site_panel_now(w, &p, &g)) bui_paint_site_panel(cr, &w->theme, &p, &g, w->site_panel_hot);
+}
+
+/* A panel action: add the host to its list and reload so the permission applies now. */
+void site_panel_act(browser_window *w, sp_action a) {
+    int sel = (a == SP_ACT_ALLOW) ? HOSTLIST_ALLOW : (a == SP_ACT_JS) ? HOSTLIST_JS : -1;
+    if (sel < 0) return;
+    if (add_current_host_to_list(w, sel)) load_current(w);
+}
+
+/* Gathers what the chrome painter shows; titles/loading must hold UI_MAX_TABS. */
+void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles,
+                             int *loading, bui_chrome_view *v) {
+    memset(v, 0, sizeof *v);
+    for (int i = 0; i < l->tab_count && i < UI_MAX_TABS; ++i) {
+        titles[i] = tab_title(w, i, w->tab_labels[i], sizeof w->tab_labels[i]);
+        loading[i] = (i == w->active_tab) ? w->loading : w->tab_slots[i].loading;
+    }
+    v->l = l;
+    v->th = &w->theme;
+    v->hot_part = UI_HOT_PART(w->hot);
+    v->hot_tab = UI_HOT_TAB(w->hot);
+    v->titles = titles;
+    v->tab_loading = loading;
+    v->phase = (double)(now_ms() % 1000u) / 1000.0;
+    v->can_back = browser_can_back(&w->bs);
+    v->can_fwd = browser_can_forward(&w->bs);
+    v->loading = w->loading;
+    v->maximized = w->maximized;
+    v->url = w->bs.url_bar;
+    v->url_len = w->bs.url_bar_len;
+    v->cursor = w->bs.url_bar_cursor;
+    v->url_focused = w->url_bar_focused;
+    size_t ss = 0, sl = 0;
+    if (w->url_bar_focused && browser_url_bar_selection(&w->bs, &ss, &sl)) {
+        v->sel_start = ss;
+        v->sel_len = sl;
+    }
+    v->identity = page_identity(w);
+    v->star = bookmark_star_state(w);
+}
+
+static void paint_chrome(cairo_t *cr, browser_window *w) {
+    chl_layout l = chrome_of(w);
+    const char *titles[UI_MAX_TABS];
+    int loading[UI_MAX_TABS];
+    bui_chrome_view v;
+    chrome_view_fill(w, &l, titles, loading, &v);
+    bui_paint_chrome(cr, &v);
+}
+
+/* Omnibox autocomplete dropdown: a panel of favorite-host suggestions below the URL
+ * bar, drawn as an overlay (on top of content) while the URL bar is focused and a
+ * query matches. The highlighted row (omni_sel) is shaded. */
+static void draw_omnibox(cairo_t *cr, browser_window *w) {
+    omni_refresh(w);
+    if (w->omni_sugg_n <= 0) return;
+    const ui_theme *th = &w->theme;
+    chl_layout cl = chrome_of(w);
+    double url_x = cl.url.x, url_w = cl.url.w;
+    double top = cl.content_top;
+    double h = UI_OMNI_ROW_H * (double)w->omni_sugg_n;
+
+    set_rgb(cr, th->url_bg_focused);
+    bui_round_rect(cr, url_x, top, url_w, h, 6.0);
+    cairo_fill(cr);
+    set_rgb(cr, th->url_border);
+    cairo_set_line_width(cr, 1.0);
+    bui_round_rect(cr, url_x + 0.5, top + 0.5, url_w - 1.0, h - 1.0, 6.0);
+    cairo_stroke(cr);
+
+    bui_chrome_font(cr, BUI_URL_FONT_SIZE);
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    for (int i = 0; i < w->omni_sugg_n; ++i) {
+        double ry = top + UI_OMNI_ROW_H * (double)i;
+        if (i == w->omni_sel) {
+            set_rgb(cr, th->btn_hover_bg);
+            cairo_rectangle(cr, url_x, ry, url_w, UI_OMNI_ROW_H);
+            cairo_fill(cr);
+        }
+        set_rgb(cr, th->url_text);
+        cairo_move_to(cr, cl.identity.x + cl.identity.w + 4.0,
+                      ry + (UI_OMNI_ROW_H + fe.ascent - fe.descent) / 2.0);
+        cairo_show_text(cr, w->omni_sugg[i]);
+    }
+}
+
+/* The find bar over the bottom of the window (spec/find_text.md). */
+static void draw_findbar(cairo_t *cr, browser_window *w) {
+    if (!w->fip_open) return;
+    chl_findbar f;
+    if (chl_findbar_compute((double)w->width, (double)w->height, &f) != CHL_OK) return;
+    bui_find_view v = {
+        .f = &f, .th = &w->theme,
+        .text = tf_text(&w->fip_field), .len = tf_len(&w->fip_field),
+        .cursor = tf_cursor(&w->fip_field),
+        .focused = w->fip_focused, .selected = w->fip_selected && w->fip_focused,
+        .total = w->fip_total, .current = w->fip_cur, .truncated = w->fip_trunc,
+        .hot = w->fip_hot,
+    };
+    bui_paint_findbar(cr, &v);
+}
+
+static void paint(browser_window *w) {
+    cairo_t *cr = cairo_create(w->cairo_surface);
+    if (w->mask_cache != NULL) cairo_set_user_data(cr, &bui_mask_cache_key, w->mask_cache, NULL);
+    const ui_theme *th = &w->theme;
+
+    /* Background. */
+    set_rgb(cr, th->window_bg);
+    cairo_paint(cr);
+
+    paint_chrome(cr, w);
+
+    /* The plain-text viewer (start and error pages) keeps a monospace cell grid. */
+    cairo_select_font_face(cr, "monospace", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+    cairo_set_font_size(cr, th->body_font);
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+
+    /* Content area. CSS 2.1 §14.2: root <html> background fills the canvas. */
+    double content_top, content_h;
+    content_geometry(w, &content_top, &content_h);
+
+    if (w->doc != NULL && w->doc->canvas_bg >= 0 && !w->force_theme)
+        set_rgb(cr, rgb_from_packed(w->doc->canvas_bg));
+    else
+        set_rgb(cr, th->content_bg);
+    cairo_rectangle(cr, 0, content_top, w->width, (double)w->height - content_top);
+    cairo_fill(cr);
+
+    /* Clip every page paint to the content viewport. Rows that straddle the top
+     * edge (partly scrolled above content_top) would otherwise bleed up over the
+     * toolbar/tab strip; the clip is the single guard that keeps content under the
+     * chrome no matter the scroll offset. Released before the chrome overlays
+     * (scrollbar, menu, toast) so those still paint over the full surface. */
+    cairo_save(cr);
+    cairo_rectangle(cr, 0, content_top, w->width, (double)w->height - content_top);
+    cairo_clip(cr);
+
+    w->content_total_h = 0.0;  /* each branch sets the real height; 0 => no scrollbar */
+    if (w->doc != NULL) {
+        w->fip_painting = w->fip_open;
+        paint_structured(cr, w, content_top, content_h);
+        w->fip_painting = 0;
+    } else {
+        /* Plain-text fallback for the start page and error pages: monospace,
+         * word-wrapped, scrolled by the same pixel offset (converted to lines). */
+        const char *text = w->bs.page_text ? w->bs.page_text : "";
+        size_t text_len = strlen(text);
+
+        cairo_text_extents_t te;
+        cairo_text_extents(cr, "M", &te);
+        double cell_w = (te.x_advance > 0) ? te.x_advance : 8.0;
+        double cell_h = (fe.height > 0) ? fe.height : th->body_font;
+
+        size_t max_cols = (size_t)(content_width(w) / cell_w);
+        if (max_cols == 0) max_cols = 1;
+        size_t viewport_lines = (size_t)(content_h / cell_h);
+        if (viewport_lines == 0) viewport_lines = 1;
+
+        ui_layout lay;
+        if (ui_wrap_text(text, text_len, max_cols, &lay) == UI_OK) {
+            w->content_total_h = (double)lay.count * cell_h;  /* cached for the scrollbar */
+            size_t first = (size_t)(w->scroll / cell_h);
+            first = ui_clamp_scroll(first, lay.count, viewport_lines);
+            w->scroll = (double)first * cell_h;
+
+            /* A line is at most max_cols columns; in UTF-8 each column is up to 4
+             * bytes, so size for that and copy whole lines (ui_wrap_text already
+             * breaks on character boundaries, so no byte cap can split a glyph). */
+            size_t linecap = max_cols * 4 + 1;
+            char *linebuf = (char *)malloc(linecap);
+            if (linebuf != NULL) {
+                set_rgb(cr, th->text);
+                double y = content_top + th->content_margin + fe.ascent;
+                for (size_t row = 0; row < viewport_lines; ++row) {
+                    size_t idx = first + row;
+                    if (idx >= lay.count) break;
+                    size_t n = lay.lines[idx].len;
+                    if (n > linecap - 1) n = linecap - 1;
+                    memcpy(linebuf, text + lay.lines[idx].offset, n);
+                    linebuf[n] = '\0';
+                    cairo_move_to(cr, content_margin_x(w), y);
+                    cairo_show_text(cr, linebuf);
+                    y += cell_h;
+                }
+                free(linebuf);
+            }
+            ui_layout_free(&lay);
+        }
+    }
+
+    cairo_restore(cr);  /* end content-viewport clip */
+
+    /* Scrollbar over the content's right gutter, then overlays on top. */
+    draw_scrollbar(cr, w);
+    draw_findbar(cr, w);
+    draw_menu(cr, w);
+    draw_site_panel(cr, w);
+    draw_omnibox(cr, w);
+    double hover_h = draw_hover_url(cr, w);
+    draw_toast(cr, w, hover_h);
+
+    cairo_surface_flush(w->cairo_surface);
+    cairo_destroy(cr);
+}
+
+void redraw(browser_window *w) {
+    if (!w->configured) return;
+    if (ensure_buffer(w) != 0) return;
+    double prof_p0 = gui_prof_now_ms();
+    fonts_sync(w);
+    paint(w);
+    gui_prof_log("paint(total)", gui_prof_now_ms() - prof_p0);
+    /* FREEDOM_GUI_SHOT=path: write what the window just painted (the real on-screen
+     * painter, not the headless PNG one) at most every 3 s, so the GUI can be reviewed
+     * and diffed against --download-png without driving the compositor by hand. */
+    {
+        const char *shot = getenv("FREEDOM_GUI_SHOT");
+        static uint64_t last_shot_ms;
+        static const void *last_shot_doc;
+        uint64_t now = now_ms();
+        if (shot != NULL && shot[0] != '\0' && w->doc != NULL &&
+            (w->doc != last_shot_doc || now - last_shot_ms >= 3000)) {
+            last_shot_ms = now;
+            last_shot_doc = w->doc;
+            (void)cairo_surface_write_to_png(w->cairo_surface, shot);
+        }
+    }
+    wl_surface_attach(w->surface, w->buffer, 0, 0);
+    wl_surface_damage_buffer(w->surface, 0, 0, w->width, w->height);
+    wl_surface_commit(w->surface);
+    ss_committed(&w->ss, w->ss.back);      /* the compositor owns this buffer until `release` */
+    wl_display_flush(w->display);  /* drain connection buffer after each paint */
+    w->last_paint_ms = now_ms();
+    if (w->first_doc_paint_ms == 0 && w->doc != NULL && w->page_load_mono_ms != 0) {
+        w->first_doc_paint_ms = w->last_paint_ms;
+        /* FREEDOM_GUI_TIMING: the first paint is known now, even on a page that never idles
+         * (the idle line, if it comes, rewrites the file with both numbers). */
+        if (w->timing_path[0] != '\0' && !w->timing_done && w->nav_start_ms != 0
+            && w->first_doc_paint_ms >= w->nav_start_ms) {
+            FILE *fp = fopen(w->timing_path, "w");
+            if (fp != NULL) {
+                fprintf(fp, "{\"first_ms\":%llu}\n",
+                        (unsigned long long)(w->first_doc_paint_ms - w->nav_start_ms));
+                fclose(fp);
+            }
+        }
+    }
+    /* The fragment of a document that landed before the window had a surface: now that a
+     * frame is on screen, scroll to it (clears the flag; repaints only if it moves). */
+    if (w->frag_pending && w->doc != NULL) scroll_to_url_fragment(w);
+    else if (w->doc != NULL) frag_hold_check(w);
+}
+
+/* --- xdg-shell --- */
+
+static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial) {
+    (void)data;
+    xdg_wm_base_pong(b, serial);
+}
+const struct xdg_wm_base_listener wm_base_listener = { wm_base_ping };
+
+static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial) {
+    browser_window *w = (browser_window *)data;
+    xdg_surface_ack_configure(s, serial);
+    w->configured = 1;
+    redraw(w);
+}
+const struct xdg_surface_listener xdg_surface_listener = { xdg_surface_configure };
+
+static void toplevel_configure(void *data, struct xdg_toplevel *t,
+                               int32_t width, int32_t height, struct wl_array *states) {
+    (void)t;
+    browser_window *w = (browser_window *)data;
+    if (width > 0 && height > 0) {
+        w->width = width;
+        w->height = height;
+        /* Reader mode centers the content in a width-derived margin, so recompute it
+         * when the window resizes (a no-op for the other modes). */
+        if (w->reader) apply_theme(w);
+    }
+    /* Track the maximized state so the titlebar button toggles correctly. */
+    w->maximized = 0;
+    w->fullscreen = 0;
+    if (states != NULL) {
+        const uint32_t *st;
+        wl_array_for_each(st, states) {
+            if (*st == XDG_TOPLEVEL_STATE_MAXIMIZED) w->maximized = 1;
+            if (*st == XDG_TOPLEVEL_STATE_FULLSCREEN) w->fullscreen = 1;
+        }
+    }
+}
+static void toplevel_close(void *data, struct xdg_toplevel *t) {
+    (void)t;
+    ((browser_window *)data)->running = 0;
+}
+const struct xdg_toplevel_listener toplevel_listener = {
+    .configure = toplevel_configure,
+    .close = toplevel_close,
+};
+
+static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode) {
+    (void)d;
+    browser_window *w = (browser_window *)data;
+    w->use_csd = (mode == ZXDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE);
+    redraw(w);
+}
+const struct zxdg_toplevel_decoration_v1_listener deco_listener = { deco_configure };

@@ -1,4 +1,5 @@
-# Index
+# Index (page 1 of 2)
+Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 
 | File | Purpose | Subsystem | Symbols | Used by |
 |------|---------|-----------|---------|---------|
@@ -68,12 +69,35 @@
 | `fuzz/fuzz_web_storage.c` | - | fuzz | 0 | 0 |
 | `fuzz/fuzz_webfont.c` | libFuzzer harness for the webfont lookahead scanner (spec/webfont.md). | fuzz | 1 | 0 |
 | `fuzz/fuzz_webfont_register.c` | - | fuzz | 2 | 0 |
-| `gui/browser_ui.c` | ui_input_state: Live editable state for one form text control, aliasing a block of the current... | gui | 868 | 0 |
+| `gui/browser_ui.c` | now_ms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer, the... | gui | 46 | 0 |
 | `gui/browser_ui_internal.h` | bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to a palette... | gui | 28 | 5 |
+| `gui/bui_boxes.c` | rc_box_context: Content rect (left, width) the current run/box is laid out in: the innermost... | gui | 24 | 0 |
 | `gui/bui_chrome.c` | tab_path: void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {... | gui | 71 | 0 |
+| `gui/bui_container.c` | block_is_oof: True iff the block lives inside an out-of-flow (absolute/fixed) subtree: Stage 2... | gui | 18 | 0 |
+| `gui/bui_docflow.c` | defer_root_of: An in-flow positioned subtree that follows an out-of-flow box in the tree paints... | gui | 17 | 0 |
+| `gui/bui_events.c` | ensure_download_dir: Builds ~/Downloads/freedom into out and creates both levels (best effort... | gui | 38 | 0 |
+| `gui/bui_export.c` | write_doc_pdf: Writes the window's current laid-out document to a vector PDF at `path`... | gui | 30 | 0 |
+| `gui/bui_fetch.c` | fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was... | gui | 48 | 0 |
+| `gui/bui_flow.c` | ibx_advance: Advances the pen by the inter-word space `adv` before a word. | gui | 16 | 0 |
+| `gui/bui_frame.c` | publish_geometry: Hands the window's final layout to a TRUSTED page's JS. | gui | 22 | 0 |
+| `gui/bui_freebug.c` | fbw_split_y: bui_freebug — Freebug, the developer console in its own Wayland window... | gui | 37 | 0 |
+| `gui/bui_hit.c` | hit_scroll: The scroll the last frame was painted at: w->scroll clamped to the page, exactly as... | gui | 39 | 0 |
+| `gui/bui_items.c` | run_is_content: Whether a run is real content, as opposed to the empty or whitespace-only... | gui | 45 | 0 |
+| `gui/bui_keys.c` | mime_is_text: bui_keys — clipboard (wl_data_device), keyboard input through xkbcommon and the... | gui | 43 | 0 |
+| `gui/bui_layout.h` | rc_box: One painted block box (Hito 23b-8 Step C): a border-box rectangle in layout space with... | gui | 82 | 1 |
+| `gui/bui_load.c` | build_file_origin: Builds a "file:///<canonical absolute path>" origin from a local path (or... | gui | 64 | 0 |
 | `gui/bui_mask_img.c` | bui_mask_img -- paints a mask-image: url() layer into a mask surface. | gui | 1 | 0 |
+| `gui/bui_media.c` | v_read: EINTR/EAGAIN-safe pipe read — loops until all bytes arrive or hard error. | gui | 27 | 0 |
 | `gui/bui_menu.c` | - | gui | 12 | 0 |
+| `gui/bui_nav.c` | open_link_background: Middle-click / Ctrl+click on a link (Firefox): the target opens in a new... | gui | 46 | 0 |
+| `gui/bui_oof.c` | box_path_of: Box path root..block_id via the box-def parent_id chain (root first), written into... | gui | 33 | 0 |
+| `gui/bui_paint.c` | row_align_offset: Horizontal shift a row's text gets from author text-align (center/right): the... | gui | 47 | 0 |
+| `gui/bui_shared.h` | - | gui | 361 | 21 |
+| `gui/bui_stack.c` | ov_box_bounds: Fills *out (x/top/w/h only) with the UNION of every rc_box fragment carrying... | gui | 33 | 0 |
+| `gui/bui_tabs.c` | forget_history: #define _GNU_SOURCE #include "bui_shared.h" /* --- about:preferences... | gui | 32 | 0 |
+| `gui/bui_text.c` | rc_float_bottom: bui_text — text primitives of the content layout: fonts, shaped slices... | gui | 31 | 0 |
 | `gui/bui_theme.c` | ui_theme_default: bui_theme — presentation palettes for the Wayland/Cairo GUI. | gui | 6 | 0 |
+| `gui/bui_window.h` | ui_input_state: Live editable state for one form text control, aliasing a block of the current... | gui | 65 | 1 |
 | `gui/freedom_view.c` | - | gui | 2 | 0 |
 | `gui/ui_render.c` | sanitize_utf8_inplace: Rewrites s in place to well-formed UTF-8, replacing any byte that is not... | gui | 29 | 0 |
 | `include/about_page.h` | ab_query_len: Classifies url (case-insensitive name). | include | 4 | 5 |
@@ -227,20 +251,26 @@
 | `src/canvas2d.c` | singular: Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE, where one... | src | 80 | 0 |
 | `src/chrome_layout.c` | chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md | src | 22 | 0 |
 | `src/compositor.c` | eff_z: Not a stacking context: a positioned box with z:auto still paints in the *... | src | 10 | 0 |
-| `src/css.c` | css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element.... | src | 276 | 0 |
+| `src/css.c` | parse_num: Parses a leading non-negative number (digits + optional fraction). | src | 109 | 0 |
 | `src/css_atrule.c` | keyword_at: Scratch size for one declaration or selector handed to the caller. | src | 11 | 0 |
 | `src/css_box.c` | calc_val: bare0: the token was a unitless 0. | src | 53 | 0 |
+| `src/css_cascade.c` | apply_var_source: Re-resolves one var() source ("prop\0value") against the element's scope and *... | src | 17 | 0 |
 | `src/css_chain.c` | cch_node: One element's selector inputs (tag/id/classes) plus its css_element view, with *... | src | 32 | 0 |
 | `src/css_color.c` | normalize: Trims surrounding ASCII spaces and lowercases into out (CC_TOKEN_MAX bytes). *... | src | 36 | 0 |
 | `src/css_computed.c` | ua_display: The HTML Rendering UA sheet's `display` for a tag when the cascade declared none *... | src | 45 | 0 |
 | `src/css_counter.c` | valid_name: A <custom-ident> usable as a counter name: identifier syntax, not a CSS-wide *... | src | 35 | 0 |
+| `src/css_dispatch.c` | is_inert_prop: Properties that are valid CSS but change nothing in a static, non-interactive... | src | 13 | 0 |
+| `src/css_expand.c` | interp_time_ms: Parses a CSS time: "2s" → 2000, "500ms" → 500, "0s" → 0. * Returns -1 on... | src | 39 | 0 |
+| `src/css_expand_fx.c` | box_shadow_layer: One box-shadow layer: up to four lengths in order dx, dy, blur, spread, an... | src | 41 | 0 |
 | `src/css_gradient.c` | find_gradient_call: Locates a gradient function call `fn` (e.g. "linear-gradient(") in v... | src | 33 | 0 |
 | `src/css_import.c` | css_import -- @import prelude reader (spec/css_import.md). | src | 19 | 0 |
 | `src/css_index.c` | css_index -- see include/css_index.h and spec/css_index.md. | src | 13 | 0 |
+| `src/css_internal.h` | css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element.... | src | 195 | 6 |
 | `src/css_length.c` | cl_unit_eq: ASCII case-insensitive compare of a possibly-unterminated unit slice against a... | src | 18 | 0 |
 | `src/css_mask.c` | A layer token can be a whole url(...) (a data: SVG icon is routinely 400-900 bytes): the token... | src | 12 | 0 |
 | `src/css_mq.c` | read_word: static int is_space(char c) { return c == ' ' \|\| c == '\t' \|\| c == '\n' \|\| c == '\r'... | src | 41 | 0 |
 | `src/css_nest.c` | cn_item: One item of a block body: a declaration [a,b) (open == 0) or a nested block with *... | src | 26 | 0 |
+| `src/css_rebase.c` | rem_ident_ch: True for a character that continues a CSS identifier, so a `rem` glued to one is *... | src | 24 | 0 |
 | `src/css_select.c` | csel_hex_val: CSS Syntax 4.3.7 escape consumption (moved from css.c; shared by quoted content... | src | 57 | 0 |
 | `src/css_text.c` | --- text-presentation extensions (Hito 23b-6) --- | src | 17 | 0 |
 | `src/css_values.c` | light_dark_arg: light-dark(<light>, <dark>) (CSS Color 5 section 6) at v: copies the LIGHT... | src | 18 | 0 |
@@ -312,7 +342,8 @@
 | `src/net_realm.c` | ends_with_realm: True if the lowercased host (length n) ends with ".suffix" AND has at least one... | src | 10 | 0 |
 | `src/os_sandbox.c` | os_prot_allowed: W^X mirror: mmap/mprotect keep their membership but lose any request that asks... | src | 31 | 0 |
 | `src/page_load.c` | css_sink: c[n] = '\0'; return c; } void pgl_css_free(pgl_css *c) { if (c == NULL) return; for... | src | 16 | 0 |
-| `src/page_view.c` | pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box... | src | 298 | 0 |
+| `src/page_view.c` | round_pct: Rounds a font-size percent to int, clamped to the same window one declaration gets. | src | 106 | 0 |
+| `src/page_view_internal.h` | pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box... | src | 194 | 6 |
 | `src/pdf_export.c` | - | src | 4 | 0 |
 | `src/perf_trace.c` | - | src | 12 | 0 |
 | `src/popup_link.c` | - | src | 8 | 0 |
@@ -322,6 +353,11 @@
 | `src/pres_hints.c` | pres_hints (ph_) -- see include/pres_hints.h and spec/pres_hints.md. | src | 12 | 0 |
 | `src/profile.c` | keyfile_create: #include <unistd.h> #include <openssl/crypto.h> #include <openssl/rand.h>... | src | 9 | 0 |
 | `src/pv_canvas.c` | - | src | 6 | 0 |
+| `src/pv_container.c` | node_next: pv_container — author flex/grid containers as structure: the builder helpers, the... | src | 47 | 0 |
+| `src/pv_inline.c` | is_bold_tag: Tags the user-agent sheet renders bold. | src | 40 | 0 |
+| `src/pv_live.c` | - | src | 16 | 0 |
+| `src/pv_media.c` | srcset_slot_width: Parses a sizes attribute ("(max-width: 600px) 100vw, 50vw") and returns the... | src | 17 | 0 |
+| `src/pv_style.c` | pseudo_inline_box: A plain inline ::before WITH TEXT whose margin/padding/border moves that text... | src | 33 | 0 |
 | `src/render_doc.c` | rd_push: Appends one block, taking owned copies of text (required) and href (optional). *... | src | 23 | 0 |
 | `src/render_policy.c` | - | src | 5 | 0 |
 | `src/renderer.c` | - | src | 6 | 0 |
@@ -336,7 +372,12 @@
 | `src/svg_paint.c` | svg_paint — Cairo back end for the shapes svg_render extracted. | src | 6 | 0 |
 | `src/svg_raster.c` | svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md. | src | 4 | 0 |
 | `src/svg_render.c` | svg_render — inline <svg> markup -> a bounded list of geometric shapes. | src | 34 | 0 |
-| `src/tab.c` | tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and... | src | 255 | 0 |
+| `src/tab.c` | tab_write_full: The buffered pipe I/O of the tab protocol. | src | 64 | 0 |
+| `src/tab_child.c` | child_cq_width: pv_cq_src.width: the element's laid-out border-box width from the last geometry... | src | 33 | 0 |
+| `src/tab_child_ev.c` | write_ws: Writes the WebSocket block of a response: [n:int32] then per op *... | src | 26 | 0 |
+| `src/tab_child_js.c` | tab_url_resolve: Plain URL resolution of ref against base (https, or a local file confined to... | src | 23 | 0 |
+| `src/tab_internal.h` | tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and... | src | 96 | 5 |
+| `src/tab_parent.c` | tab_batch: The batch, created on first use: with a stable fetcher it owns a copy of the pair and... | src | 72 | 0 |
 | `src/table_layout.c` | table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md. | src | 5 | 0 |
 | `src/text_case.c` | Latin Extended-A and the Cyrillic historic block pair letters on adjacent code | src | 9 | 0 |
 | `src/text_shape.c` | ft_lib: A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo... | src | 82 | 0 |
@@ -370,7 +411,7 @@
 | `tests/test_canvas2d.c` | test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not explode... | tests | 21 | 0 |
 | `tests/test_chrome_layout.c` | Suite for chrome_layout (spec/chrome_layout.md). | tests | 20 | 0 |
 | `tests/test_compositor.c` | test_sort_matches_zindex_only_ordering: The positioned subset the painter already orders by... | tests | 24 | 0 |
-| `tests/test_css.c` | test_inline_font_size_absolute_flag: 2026-07-31: a font-size carries whether its percent is OF... | tests | 374 | 0 |
+| `tests/test_css.c` | test_inline_font_size_absolute_flag: 2026-07-31: a font-size carries whether its percent is OF... | tests | 375 | 0 |
 | `tests/test_css_atrule.c` | test_css_atrule -- @supports evaluation and @layer ranks (spec/css_atrule.md). | tests | 10 | 0 |
 | `tests/test_css_box.c` | test_lineheight_abs_vs_scale: line-height (CSS 2.1 10.8.1): a number, a percentage and an em... | tests | 15 | 0 |
 | `tests/test_css_color.c` | test_hsl_fractional_hue: A fractional hue is a <number> too (and hsl() takes an <angle>, whose... | tests | 37 | 0 |
@@ -455,45 +496,5 @@
 | `tests/test_secure_fetch.c` | test_default_groups_offer_p384: Some servers (justpaste.it, 2026 Let's Encrypt P-384 chain)... | tests | 60 | 0 |
 | `tests/test_settings_page.c` | Suite for settings_page (spec/settings_page.md). | tests | 12 | 0 |
 | `tests/test_sha2.c` | test_sha2 -- CMocka suite for the pure SHA-1/256/384/512 (FIPS 180-4 vectors). | tests | 7 | 0 |
-| `tests/test_sheet_cache.c` | Suite for sheet_cache (spec/sheet_cache.md). | tests | 20 | 0 |
-| `tests/test_shm_slots.c` | - | tests | 4 | 0 |
-| `tests/test_site_panel.c` | Suite for site_panel (spec/site_panel.md). | tests | 13 | 0 |
-| `tests/test_smooth_scroll.c` | Tests for smooth_scroll (spec/smooth_scroll.md). | tests | 7 | 0 |
-| `tests/test_subreq_batch.c` | subreq_batch (spec/subreq_async.md): parallelism, issue order, refusals, reuse. | tests | 13 | 0 |
-| `tests/test_svg_raster.c` | tests/test_svg_raster.c -- CMocka suite for SVG-as-image rasterization (sr_). spec/svg_raster.md... | tests | 10 | 0 |
-| `tests/test_svg_render.c` | tests/test_svg_render.c — CMocka suite for the pure inline-SVG parser (sv_). | tests | 17 | 0 |
-| `tests/test_tab.c` | sink_cap: Served-stylesheet sink (spec/webfont.md b3b): the parent observes each served 2xx CSS... | tests | 227 | 0 |
-| `tests/test_table_layout.c` | test_table_layout -- automatic table layout (spec/table_layout.md). | tests | 14 | 0 |
-| `tests/test_text_case.c` | - | tests | 4 | 0 |
-| `tests/test_text_shape.c` | inked_pixels: Given a Private Use Area code point that no installed face covers (an icon font... | tests | 30 | 0 |
-| `tests/test_textfield.c` | - | tests | 8 | 0 |
-| `tests/test_tls_impersonate.c` | - | tests | 11 | 0 |
-| `tests/test_ui.c` | assert_line: Build: make test   ;   ASan: make asan  #include <stdarg.h> #include <stddef.h>... | tests | 13 | 0 |
-| `tests/test_url.c` | test_validate_long_bundle_url: Modern bundle URLs exceed 2048 bytes (google.com's xjs script URL... | tests | 50 | 0 |
-| `tests/test_video_controls.c` | - | tests | 8 | 0 |
-| `tests/test_video_pick.c` | - | tests | 8 | 0 |
-| `tests/test_web_storage.c` | - | tests | 9 | 0 |
-| `tests/test_webcaps.c` | mk: projection, and the headless operator-flag path.  #include <setjmp.h> #include <stdarg.h>... | tests | 13 | 0 |
-| `tests/test_webfont.c` | - | tests | 13 | 0 |
-| `tests/test_webfont_load.c` | test_b64: if (b == NULL) { fclose(f); return NULL; } if (fread(b, 1, (size_t)sz, f) !=... | tests | 16 | 0 |
-| `tests/test_wl_display.c` | test_wl_display — CMocka suite for the pure Wayland socket picker. | tests | 5 | 0 |
-| `tests/test_wl_guard.c` | test_guard_starts_idles_and_stops_promptly: The helper starts on a live display, tolerates an... | tests | 5 | 0 |
-| `tests/test_ws_hub.c` | wait_notify: #include <string.h> #include <cmocka.h> #include "ws_hub.h" typedef struct rec {... | tests | 13 | 0 |
-| `tests/test_zoom.c` | - | tests | 11 | 0 |
-| `tests/tiny_mp4.h` | 64x48, 2 s H.264 test clip (ffmpeg testsrc, faststart): the <video> load tests... | tests | 0 | 3 |
-| `tools/fbench.py` | fbench -- turn the PNG pairs `make parity` leaves behind into something you can act on. | tools | 11 | 0 |
-| `tools/ffgeom.py` | ffgeom -- Firefox geometry as TEXT, no image reading. | tools | 12 | 0 |
-| `tools/ffq.py` | ffq -- ask Firefox what it computed, as TEXT. | tools | 1 | 0 |
-| `tools/ffshot.py` | ffshot -- full-page Firefox screenshot at a FIXED viewport, for `make parity`/`make wpt`. | tools | 1 | 0 |
-| `tools/fftime.py` | fftime -- Firefox's time from "navigate" to "painted and idle", for `make fbench`. | tools | 1 | 0 |
-| `tools/gen_psl.c` | sort_unique: v->cap = v->cap ? v->cap * 2 : 1024; v->items = (char **)realloc(v->items, v->cap *... | tools | 8 | 0 |
-| `tools/guiscroll.py` | guiscroll -- what one frame costs in the REAL Freedom window while the user scrolls.  guitime... | tools | 4 | 0 |
-| `tools/guishot.py` | guishot -- a picture of the REAL Freedom window for the README. | tools | 2 | 0 |
-| `tools/guistall.py` | guistall -- how long the REAL Freedom window stops answering while the user interacts.... | tools | 5 | 0 |
-| `tools/guitime.py` | guitime -- how long the REAL Freedom window takes from "navigate" to "painted and idle". | tools | 3 | 3 |
-| `tools/mutate.py` | mutate -- compile-time mutation testing for the CMocka suites. | tools | 6 | 0 |
-| `tools/pngdiff.c` | pd_reader_open: Opens `path` and normalises whatever colour type it carries into 8-bit RGB, so *... | tools | 14 | 0 |
-| `tools/pngprof.py` | pngprof -- structural ink-profile dump for page screenshots. | tools | 4 | 0 |
-| `tools/prune.py` | prune -- cut a corpus page down to ONE subtree, keeping its whole ancestor chain. | tools | 1 | 0 |
-| `tools/snapshot.py` | Freeze a live page into one self-contained HTML file for `make parity`. | tools | 6 | 0 |
-| `tools/snapshot_age.py` | Report parity snapshots older than N days (stamped by tools/snapshot.py). | tools | 1 | 0 |
+
+Next: [INDEX_p2.md](INDEX_p2.md)

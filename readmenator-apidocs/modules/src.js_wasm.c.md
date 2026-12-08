@@ -126,4 +126,6 @@ jd_status jw_install(js_context *ctx)
 
 *Calls:* [`jn_class_id`](src.js_native.c.md#jn_class_id), [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
 ---

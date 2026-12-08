@@ -39,7 +39,7 @@ flowchart LR
     n_src_css_select_c__csel_compact_dup(["csel_compact_dup"])
     n_src_css_select_c__csel_compact_size(["csel_compact_size"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_css_select_h__csel_ident_ch["css_select.csel_ident_ch"]
     n_include_css_select_h__csel_lower_ch["css_select.csel_lower_ch"]
     n_src_css_select_c__csel_unescape --> n_src_css_select_c__csel_emit_utf8
@@ -53,7 +53,7 @@ flowchart LR
     n_src_css_select_c__csel_compact_dup --> n_src_css_select_c__csel_compact_size
     n_src_css_select_c__csel_unescape -.-> n_src_wamr_glue_c__memcpy
     n_src_css_select_c__csel_ident_fold -.-> n_src_wamr_glue_c__memcpy
-    n_src_css_select_c__csel_ident_eq -.-> n_gui_browser_ui_c__strcmp
+    n_src_css_select_c__csel_ident_eq -.-> n_gui_bui_tabs_c__strcmp
     n_src_css_select_c__csel_read_ident -.-> n_include_css_select_h__csel_ident_ch
     n_src_css_select_c__csel_read_ident -.-> n_include_css_select_h__csel_lower_ch
     n_src_css_select_c__csel_read_ident -.-> n_src_wamr_glue_c__memcpy
@@ -289,7 +289,7 @@ A stored (possibly folded) identifier against an element token of tlen bytes.
 
 > **Inherited:** Documentation from [`csel_ident_eq`](#csel_ident_eq) (include/css_select.h:253).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`csel_ident_fold`](#csel_ident_fold)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`csel_ident_fold`](#csel_ident_fold)
 
 ---
 

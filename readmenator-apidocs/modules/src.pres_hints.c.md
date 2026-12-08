@@ -18,10 +18,10 @@ flowchart LR
     n_src_pres_hints_c__ph_apply(["ph_apply"])
     n_src_pres_hints_c__ph_parse_nonneg(["ph_parse_nonneg"])
     n_src_pres_hints_c__ph_table_cellpadding(["ph_table_cellpadding"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_pres_hints_c__ph_apply --> n_src_pres_hints_c__ph_parse_nonneg
     n_src_pres_hints_c__ph_table_cellpadding --> n_src_pres_hints_c__ph_parse_nonneg
-    n_src_pres_hints_c__ph_apply -.-> n_gui_browser_ui_c__strcmp
+    n_src_pres_hints_c__ph_apply -.-> n_gui_bui_tabs_c__strcmp
 ```
 
 ## Functions
@@ -79,7 +79,7 @@ No-op on a NULL tag, getter or style.
 
 > **Inherited:** Documentation from [`ph_apply`](#ph_apply) (include/pres_hints.h:31).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`ph_parse_nonneg`](#ph_parse_nonneg)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`ph_parse_nonneg`](#ph_parse_nonneg)
 
 ---
 

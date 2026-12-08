@@ -4,11 +4,7 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 ## Suggested
 
-### Q: What does browser_ui.c depend on, and what depends on it? (81 connections)
-
-- Status: unanswered
-
-### Q: What does tab.c depend on, and what depends on it? (40 connections)
+### Q: What does bui_window.h depend on, and what depends on it? (82 connections)
 
 - Status: unanswered
 
@@ -16,7 +12,11 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: How are the 84 files in 'include: browser_ui' related to each other?
+### Q: What does tab_internal.h depend on, and what depends on it? (45 connections)
+
+- Status: unanswered
+
+### Q: How are the 84 files in 'include: tab' related to each other?
 
 - Status: unanswered
 

@@ -37,6 +37,8 @@ rdp_caps rdp_caps_safe(void)
 
 **Returns:** `rdp_caps`
 
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
+
 ---
 
 <a id="rdp_is_tracking_pixel"></a>

@@ -29,17 +29,6 @@ classDiagram
     <<enum>> ln_status
 ```
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_include_link_nav_h__LN_MAX_FRAGMENT(["LN_MAX_FRAGMENT"])
-    n_gui_browser_ui_c__fragment["browser_ui.fragment"]
-    n_include_link_nav_h__LN_MAX_FRAGMENT -.-> n_gui_browser_ui_c__fragment
-```
-
 ## Structs
 
 <a id="ln_result"></a>
@@ -201,7 +190,5 @@ Kept a slab above URL_MAX_LEN so a resolved absolute URL never clips at the ceil
 Fits a fragment identifier captured from a clicked href (the part after '#').
 
 A longer fragment is dropped (stored as ""); it only feeds a future anchor scroll, never navigation, so losing it is non-fatal.
-
-*Calls:* [`fragment`](gui.browser_ui.c.md#fragment)
 
 ---

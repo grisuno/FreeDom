@@ -135,8 +135,6 @@ Opaque parsed document.
 
 **Returns:** `*`
 
-*Called by:* [`sheets`](src.tab.c.md#sheets)
-
 ---
 
 <a id="cfg"></a>
@@ -377,8 +375,6 @@ Idempotent on NULL.
 | `sheets` | `hp_stylesheet *` |  |  |
 | `count` | `size_t` |  |  |
 
-*Called by:* [`sheets`](src.tab.c.md#sheets)
-
 ---
 
 <a id="hp_free"></a>
@@ -421,7 +417,7 @@ Idempotent; safe on NULL and safe to call twice.
 |---|---|---|---|
 | `doc` | `hp_document *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`main`](gui.freedom_view.c.md#main), [`run_js`](src.tab.c.md#run_js)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`main`](gui.freedom_view.c.md#main)
 
 ---
 
@@ -447,7 +443,7 @@ The returned pointer is owned by doc and valid only while doc is alive. The dom 
 
 **Returns:** `void *`
 
-*Called by:* [`dom_build`](src.dom.c.md#dom_build), [`pv_build_live`](src.page_view.c.md#pv_build_live), [`navigation`](src.tab.c.md#navigation)
+*Called by:* [`dom_build`](src.dom.c.md#dom_build)
 
 ---
 

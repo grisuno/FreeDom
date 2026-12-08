@@ -120,7 +120,7 @@ The popup opener_uid opened as token, or 0.
 int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t cap)
 ```
 
-Routes a message from from_uid. id == 0: to its opener, rel "w<token>". id > 0: to its popup [`id`](src.page_view.c.md#pv_cont_info-id), rel "o".
+Routes a message from from_uid. id == 0: to its opener, rel "w<token>". id > 0: to its popup [`id`](src.page_view_internal.h.md#pv_cont_info-id), rel "o".
 
 0 and dest/rel written; -1 when there is no such link or the buffer is short.
 

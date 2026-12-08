@@ -74,7 +74,7 @@ pe_status pe_build_path_ext(const char *dir, const char *title, const char *ext,
 
 *Calls:* [`pe_safe_basename`](#pe_safe_basename), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`pe_build_path`](#pe_build_path)
+*Called by:* [`export_png`](gui.bui_export.c.md#export_png), [`pe_build_path`](#pe_build_path)
 
 ---
 
@@ -101,7 +101,7 @@ pe_status pe_build_path(const char *dir, const char *title, char *out, size_t ou
 
 *Calls:* [`pe_build_path_ext`](#pe_build_path_ext)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_pdf_export.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_pdf_export.c.md#llvmfuzzertestoneinput), [`export_pdf`](gui.bui_export.c.md#export_pdf)
 
 ---
 

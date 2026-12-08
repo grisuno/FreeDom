@@ -507,8 +507,6 @@ Decodes CSS escapes in src[0,n) into dst (cap bytes, NUL-terminated, truncates).
 | `src` | `char *` |  |  |
 | `n` | `size_t` |  |  |
 
-*Called by:* [`CSS_ATTR_SEP`](src.css.c.md#css_attr_sep)
-
 ---
 
 <a id="csel_escape_len"></a>
@@ -654,7 +652,7 @@ static inline char csel_lower_ch(char c)
 
 **Returns:** `char`
 
-*Called by:* [`csel_ci_eq`](#csel_ci_eq), [`csel_ci_starts`](#csel_ci_starts), [`csel_span_eq`](#csel_span_eq), [`CG_RAD_PX_MAX`](src.css_gradient.c.md#cg_rad_px_max), [`gradient`](src.css_gradient.c.md#gradient), [`sRGB`](src.css_gradient.c.md#srgb), [`csel_read_ident`](src.css_select.c.md#csel_read_ident)
+*Called by:* [`csel_ci_eq`](#csel_ci_eq), [`csel_ci_starts`](#csel_ci_starts), [`csel_span_eq`](#csel_span_eq), [`parse_block`](src.css.c.md#parse_block), [`font_list_alias`](src.css_expand_fx.c.md#font_list_alias), [`CG_RAD_PX_MAX`](src.css_gradient.c.md#cg_rad_px_max), [`gradient`](src.css_gradient.c.md#gradient), [`sRGB`](src.css_gradient.c.md#srgb), [`len_rebase`](src.css_rebase.c.md#len_rebase), [`csel_read_ident`](src.css_select.c.md#csel_read_ident)
 
 ---
 
@@ -679,7 +677,7 @@ static inline int csel_ci_eq(const char *a, const char *b)
 
 *Calls:* [`csel_lower_ch`](#csel_lower_ch)
 
-*Called by:* [`CSS_WIDE_RESET`](src.css.c.md#css_wide_reset), [`axis`](src.css.c.md#axis), [`blur`](src.css.c.md#blur), [`declaration`](src.css.c.md#declaration), [`function`](src.css.c.md#function), [`layer`](src.css.c.md#layer), [`AUTO_RESET_NONE`](src.css_box.c.md#auto_reset_none), [`cb_expand_grid_template_cols`](src.css_box.c.md#cb_expand_grid_template_cols), [`cb_expand_grid_template_rows`](src.css_box.c.md#cb_expand_grid_template_rows), [`cb_interp_align`](src.css_box.c.md#cb_interp_align), [`cb_interp_display`](src.css_box.c.md#cb_interp_display), [`cb_interp_fontsize_ex`](src.css_box.c.md#cb_interp_fontsize_ex) and 18 more
+*Called by:* [`css_wide_keyword`](src.css.c.md#css_wide_keyword), [`expand_background_layer`](src.css.c.md#expand_background_layer), [`interp_accent_color`](src.css.c.md#interp_accent_color), [`interp_appearance`](src.css.c.md#interp_appearance), [`interp_backface_visibility`](src.css.c.md#interp_backface_visibility), [`interp_bg_attachment`](src.css.c.md#interp_bg_attachment), [`interp_bg_clip`](src.css.c.md#interp_bg_clip), [`interp_bg_origin`](src.css.c.md#interp_bg_origin), [`interp_bg_size`](src.css.c.md#interp_bg_size), [`interp_border_collapse`](src.css.c.md#interp_border_collapse), [`interp_border_style`](src.css.c.md#interp_border_style), [`interp_boxsizing`](src.css.c.md#interp_boxsizing) and 88 more
 
 ---
 
@@ -706,7 +704,7 @@ True if a starts with the (lowercase) prefix p, case-insensitively.
 
 *Calls:* [`csel_lower_ch`](#csel_lower_ch)
 
-*Called by:* [`cb_interp_justify`](src.css_box.c.md#cb_interp_justify)
+*Called by:* [`cb_interp_justify`](src.css_box.c.md#cb_interp_justify), [`anim_easing_iv`](src.css_expand.c.md#anim_easing_iv), [`interp_align_kw`](src.css_expand_fx.c.md#interp_align_kw)
 
 ---
 
@@ -735,7 +733,7 @@ True if a[0,n) equals b[0,n) up to n chars (b NUL-terminated), case-folded when 
 
 *Calls:* [`csel_lower_ch`](#csel_lower_ch)
 
-*Called by:* [`csel_substr`](#csel_substr), [`function`](src.css.c.md#function), [`AUTO_RESET_NONE`](src.css_box.c.md#auto_reset_none)
+*Called by:* [`csel_substr`](#csel_substr), [`AUTO_RESET_NONE`](src.css_box.c.md#auto_reset_none), [`function`](src.css_expand_fx.c.md#function)
 
 ---
 
@@ -787,7 +785,7 @@ static inline int csel_ident_ch(char c)
 
 **Returns:** `int`
 
-*Called by:* [`csel_read_ident`](src.css_select.c.md#csel_read_ident), [`cvr_collect_decls`](src.css_vars.c.md#cvr_collect_decls)
+*Called by:* [`parse_block`](src.css.c.md#parse_block), [`csel_read_ident`](src.css_select.c.md#csel_read_ident), [`cvr_collect_decls`](src.css_vars.c.md#cvr_collect_decls)
 
 ---
 

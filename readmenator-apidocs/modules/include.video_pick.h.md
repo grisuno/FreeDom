@@ -32,7 +32,7 @@ int vpk_playable(const char *src);
 
 **Returns:** `int`
 
-*Called by:* [`vpk_first_video`](src.video_pick.c.md#vpk_first_video), [`vpk_for_frame`](src.video_pick.c.md#vpk_for_frame)
+*Called by:* [`video_at_point`](gui.bui_hit.c.md#video_at_point), [`vpk_first_video`](src.video_pick.c.md#vpk_first_video), [`vpk_for_frame`](src.video_pick.c.md#vpk_for_frame)
 
 ---
 

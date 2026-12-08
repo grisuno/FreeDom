@@ -57,6 +57,8 @@ profile_status profile_open(profile_ctx *ctx, const char *dir)
 
 *Calls:* [`close`](include.chrome_layout.h.md#close), [`ls_derive_key`](src.local_store.c.md#ls_derive_key), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`ui_persisted_prefs`](gui.bui_export.c.md#ui_persisted_prefs)
+
 ---
 
 <a id="profile_load"></a>
@@ -80,6 +82,8 @@ profile_status profile_load(const profile_ctx *ctx, prefs_state *out)
 
 *Calls:* [`ds_free`](include.disk_store.h.md#ds_free), [`ds_read`](src.disk_store.c.md#ds_read), [`prefs_parse`](src.prefs.c.md#prefs_parse)
 
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`ui_persisted_prefs`](gui.bui_export.c.md#ui_persisted_prefs)
+
 ---
 
 <a id="profile_save"></a>
@@ -102,6 +106,8 @@ profile_status profile_save(const profile_ctx *ctx, const prefs_state *p)
 **Returns:** `profile_status`
 
 *Calls:* [`ds_write`](src.disk_store.c.md#ds_write), [`prefs_format`](src.prefs.c.md#prefs_format)
+
+*Called by:* [`bookmark_toggle_current`](gui.bui_load.c.md#bookmark_toggle_current), [`profile_sync`](gui.bui_load.c.md#profile_sync), [`remember_visit`](gui.bui_load.c.md#remember_visit)
 
 ---
 

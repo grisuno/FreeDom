@@ -136,8 +136,6 @@ Any brace, semicolon, backslash, quote, comment opener/closer, '@', NUL or contr
 
 **Returns:** `int`
 
-*Called by:* [`sheets`](src.tab.c.md#sheets)
-
 ---
 
 <a id="ci_balanced"></a>

@@ -89,7 +89,7 @@ int fx_grid_column_count(int flow, int cols, int rows, size_t items)
 
 Column count of a grid container (CSS Grid 1 8.5).
 
-With `grid-auto-flow: column` (flow == 2, css_grid_flow) and no explicit rows, items fill a single row and each one opens an implicit column, so the count is max(declared, items); every other case keeps `cols`. Never below 1, never above FX_GRID_COLS_MAX: [`items`](gui.browser_ui.c.md#items) comes from the confined worker. Pure.
+With `grid-auto-flow: column` (flow == 2, css_grid_flow) and no explicit rows, items fill a single row and each one opens an implicit column, so the count is max(declared, items); every other case keeps `cols`. Never below 1, never above FX_GRID_COLS_MAX: [`items`](gui.bui_container.c.md#items) comes from the confined worker. Pure.
 
 **Parameters**
 
@@ -267,7 +267,7 @@ fx_status fx_grid_areas_parse(const char *tmpl, fx_area_map *out)
 
 *Calls:* [`fx_grid_area_hash`](#fx_grid_area_hash)
 
-*Called by:* [`container`](src.page_view.c.md#container), [`walk`](src.page_view.c.md#walk)
+*Called by:* [`container`](src.pv_inline.c.md#container), [`walk`](src.pv_inline.c.md#walk)
 
 ---
 
@@ -294,7 +294,7 @@ fx_status fx_grid_area_rect(const fx_area_map *m, unsigned name, int *row, int *
 
 **Returns:** `fx_status`
 
-*Called by:* [`walk`](src.page_view.c.md#walk)
+*Called by:* [`walk`](src.pv_inline.c.md#walk)
 
 ---
 
@@ -401,6 +401,8 @@ fx_status fx_float_pack_mq(const double *width, const int *side, const double *m
 | `out_row` | `size_t *` |  |  |
 
 **Returns:** `fx_status`
+
+*Called by:* [`layout_float_band`](gui.bui_oof.c.md#layout_float_band)
 
 ---
 
@@ -529,6 +531,8 @@ fx_status fx_multicol_used(double avail_w, int column_count, double column_width
 
 **Returns:** `fx_status`
 
+*Called by:* [`children`](gui.bui_boxes.c.md#children)
+
 ---
 
 <a id="fx_multicol_balance"></a>
@@ -552,6 +556,8 @@ fx_status fx_multicol_balance(const double *heights, size_t n, int ncol, int *ou
 | `out_colh` | `double *` |  |  |
 
 **Returns:** `fx_status`
+
+*Called by:* [`column`](gui.bui_boxes.c.md#column)
 
 ---
 
@@ -640,7 +646,7 @@ fx_status fx_column_place_m(const double *h, const double *grow, const int *maut
 
 **Returns:** `fx_status`
 
-*Called by:* [`fx_column_place`](#fx_column_place)
+*Called by:* [`layout_container`](gui.bui_container.c.md#layout_container), [`fx_column_place`](#fx_column_place)
 
 ---
 
@@ -692,6 +698,8 @@ int fx_grid_line_side(const char *s, int *out)
 | `out` | `int *` |  |  |
 
 **Returns:** `int`
+
+*Called by:* [`expand_grid_area`](src.css_expand.c.md#expand_grid_area)
 
 ---
 

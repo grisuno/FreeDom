@@ -97,7 +97,7 @@ vcl_hit_kind vcl_hit(const vcl_geom *g, const vcl_rect *video, double px, double
 | `py` | `double` |  |  |
 | `frac` | `double *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput), [`page_key_default`](gui.bui_keys.c.md#page_key_default)
 
 ---
 
@@ -177,7 +177,7 @@ size_t vcl_segment_at(const hls_playlist *pl, double t, double *start)
 
 *Calls:* [`vcl_seg_duration`](#vcl_seg_duration)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput), [`video_seek_to`](gui.bui_media.c.md#video_seek_to)
 
 ---
 

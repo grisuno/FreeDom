@@ -134,6 +134,8 @@ Zero-initialise b (no allocation).
 
 **Returns:** `* A message longer than FB_MAX_ENTRY_BYTES is stored`
 
+*Called by:* [`freebug_copy_console`](gui.bui_keys.c.md#freebug_copy_console)
+
 ---
 
 <a id="copied"></a>
@@ -256,7 +258,7 @@ Number of stored entries (0 for NULL).
 
 **Returns:** `size_t`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput), [`FB_MAX_FILE_BYTES`](src.tab.c.md#fb_max_file_bytes)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -280,8 +282,6 @@ The i-th entry, or NULL if out of range / NULL b.
 | `i` | `size_t` |  |  |
 
 **Returns:** `fb_entry *`
-
-*Called by:* [`FB_MAX_FILE_BYTES`](src.tab.c.md#fb_max_file_bytes)
 
 ---
 

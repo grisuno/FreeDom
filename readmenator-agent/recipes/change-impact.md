@@ -1,6 +1,6 @@
 # Recipe: Change a File Safely
 
-Riskiest file: `include/html_parse.h` (55 dependents)
+Riskiest file: `include/js_geom.h` (70 dependents)
 
 1. Who depends on it: `grep -n -- '-> `<file>`' readmenator-agent/ARCHITECTURE*.md`
 2. Its public surface: `grep -n '`<file>:' readmenator-agent/API*.md`

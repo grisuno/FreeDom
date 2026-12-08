@@ -37,27 +37,27 @@ flowchart LR
     n_src_frame_host_c__fh_free(["fh_free"])
     n_include_freebug_h__fb_buffer_free["freebug.fb_buffer_free"]
     n_src_frame_host_c__fh_set_geometry(["fh_set_geometry"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_frame_host_c__fh_frame_view(["fh_frame_view"])
     n_src_frame_host_c__fh_frame_uid(["fh_frame_uid"])
-    n_src_tab_c__tab_click_at["tab.tab_click_at"]
+    n_src_tab_parent_c__tab_click_at["tab_parent.tab_click_at"]
     n_src_frame_host_c__fh_window_mouse(["fh_window_mouse"])
-    n_src_tab_c__tab_dispatch_mouse["tab.tab_dispatch_mouse"]
+    n_src_tab_parent_c__tab_dispatch_mouse["tab_parent.tab_dispatch_mouse"]
     n_src_frame_host_c__fh_window_key(["fh_window_key"])
-    n_src_tab_c__tab_dispatch_event["tab.tab_dispatch_event"]
+    n_src_tab_parent_c__tab_dispatch_event["tab_parent.tab_dispatch_event"]
     n_src_frame_host_c__fh_window_event(["fh_window_event"])
-    n_src_tab_c__tab_ws_event["tab.tab_ws_event"]
+    n_src_tab_parent_c__tab_ws_event["tab_parent.tab_ws_event"]
     n_src_frame_host_c__fh_window_click --> n_src_frame_host_c__fh_window_click_at
     n_src_frame_host_c__fh_new -.-> n_include_frame_broker_h__fbk_init
     n_src_frame_host_c__fh_new -.-> n_include_freebug_h__fb_buffer_init
     n_src_frame_host_c__fh_free -.-> n_include_freebug_h__fb_buffer_free
-    n_src_frame_host_c__fh_set_geometry -.-> n_gui_browser_ui_c__strcmp
-    n_src_frame_host_c__fh_frame_view -.-> n_gui_browser_ui_c__strcmp
-    n_src_frame_host_c__fh_frame_uid -.-> n_gui_browser_ui_c__strcmp
-    n_src_frame_host_c__fh_window_click_at -.-> n_src_tab_c__tab_click_at
-    n_src_frame_host_c__fh_window_mouse -.-> n_src_tab_c__tab_dispatch_mouse
-    n_src_frame_host_c__fh_window_key -.-> n_src_tab_c__tab_dispatch_event
-    n_src_frame_host_c__fh_window_event -.-> n_src_tab_c__tab_ws_event
+    n_src_frame_host_c__fh_set_geometry -.-> n_gui_bui_tabs_c__strcmp
+    n_src_frame_host_c__fh_frame_view -.-> n_gui_bui_tabs_c__strcmp
+    n_src_frame_host_c__fh_frame_uid -.-> n_gui_bui_tabs_c__strcmp
+    n_src_frame_host_c__fh_window_click_at -.-> n_src_tab_parent_c__tab_click_at
+    n_src_frame_host_c__fh_window_mouse -.-> n_src_tab_parent_c__tab_dispatch_mouse
+    n_src_frame_host_c__fh_window_key -.-> n_src_tab_parent_c__tab_dispatch_event
+    n_src_frame_host_c__fh_window_event -.-> n_src_tab_parent_c__tab_ws_event
 ```
 
 ## Structs
@@ -319,7 +319,7 @@ Returns 1 when queued, 0 when identical to the last one, -1 when no live frame h
 
 > **Inherited:** Documentation from [`fh_set_geometry`](#fh_set_geometry) (include/frame_host.h:58).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 
@@ -420,7 +420,7 @@ The document of the frame loaded from [`url`](include.css_import.h.md#url), as i
 
 > **Inherited:** Documentation from [`fh_frame_view`](#fh_frame_view) (include/frame_host.h:67).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 
@@ -468,7 +468,7 @@ The uid of the live frame loaded from url, or 0.
 
 > **Inherited:** Documentation from [`fh_frame_uid`](#fh_frame_uid) (include/frame_host.h:81).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 ---
 
@@ -553,7 +553,7 @@ fh_window_click with the point in the frame's viewport (CSS px).
 
 > **Inherited:** Documentation from [`fh_window_click_at`](#fh_window_click_at) (include/frame_host.h:89).
 
-*Calls:* [`tab_click_at`](src.tab.c.md#tab_click_at)
+*Calls:* [`tab_click_at`](src.tab_parent.c.md#tab_click_at)
 
 *Called by:* [`fh_window_click`](#fh_window_click)
 
@@ -589,7 +589,7 @@ Pointer events on node inside frame uid at frame-local (client_x, client_y): `ty
 
 > **Inherited:** Documentation from [`fh_window_mouse`](#fh_window_mouse) (include/frame_host.h:94).
 
-*Calls:* [`tab_dispatch_mouse`](src.tab.c.md#tab_dispatch_mouse)
+*Calls:* [`tab_dispatch_mouse`](src.tab_parent.c.md#tab_dispatch_mouse)
 
 ---
 
@@ -621,7 +621,7 @@ One key typed while frame uid holds the keyboard: to its document.activeElement 
 
 > **Inherited:** Documentation from [`fh_window_key`](#fh_window_key) (include/frame_host.h:100).
 
-*Calls:* [`tab_dispatch_event`](src.tab.c.md#tab_dispatch_event)
+*Calls:* [`tab_dispatch_event`](src.tab_parent.c.md#tab_dispatch_event)
 
 ---
 
@@ -679,7 +679,7 @@ Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_P
 
 > **Inherited:** Documentation from [`fh_window_event`](#fh_window_event) (include/frame_host.h:104).
 
-*Calls:* [`tab_ws_event`](src.tab.c.md#tab_ws_event)
+*Calls:* [`tab_ws_event`](src.tab_parent.c.md#tab_ws_event)
 
 ---
 

@@ -1,6 +1,6 @@
 # Documentation Coverage
 
-Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data members are excluded from the ratio.
+Overall: **40.7%** (2540 of 6238 public modules, types, and callables). Data members are excluded from the ratio.
 
 [Back to index](index.md)
 
@@ -9,12 +9,12 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | Kind | Documented | Total | Coverage |
 |---|---|---|---|
 | enum | 79 | 187 | 42.2% |
-| function | 1238 | 2720 | 45.5% |
-| macro | 456 | 959 | 47.5% |
+| function | 1616 | 4025 | 40.1% |
+| macro | 456 | 986 | 46.2% |
 | method | 0 | 28 | 0.0% |
-| module | 86 | 369 | 23.3% |
-| struct | 158 | 388 | 40.7% |
-| type_alias | 141 | 214 | 65.9% |
+| module | 87 | 410 | 21.2% |
+| struct | 160 | 388 | 41.2% |
+| type_alias | 142 | 214 | 66.4% |
 
 ## By module (lowest first)
 
@@ -49,6 +49,7 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`fuzz/fuzz_video_controls.c`](modules/fuzz.fuzz_video_controls.c.md) | 0 | 2 | 0.0% |
 | [`fuzz/fuzz_web_storage.c`](modules/fuzz.fuzz_web_storage.c.md) | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_webfont_register.c`](modules/fuzz.fuzz_webfont_register.c.md) | 0 | 3 | 0.0% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) | 0 | 350 | 0.0% |
 | [`gui/freedom_view.c`](modules/gui.freedom_view.c.md) | 0 | 3 | 0.0% |
 | [`include/css_box.h`](modules/include.css_box.h.md) | 0 | 28 | 0.0% |
 | [`include/css_text.h`](modules/include.css_text.h.md) | 0 | 17 | 0.0% |
@@ -66,17 +67,23 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`src/js_env.c`](modules/src.js_env.c.md) | 0 | 8 | 0.0% |
 | [`src/js_wasm.c`](modules/src.js_wasm.c.md) | 0 | 7 | 0.0% |
 | [`src/media_probe.c`](modules/src.media_probe.c.md) | 0 | 6 | 0.0% |
+| [`src/pv_live.c`](modules/src.pv_live.c.md) | 0 | 17 | 0.0% |
 | [`src/webfont.c`](modules/src.webfont.c.md) | 0 | 7 | 0.0% |
 | [`tools/gen_psl.c`](modules/tools.gen_psl.c.md) | 0 | 4 | 0.0% |
+| [`gui/bui_oof.c`](modules/gui.bui_oof.c.md) | 1 | 23 | 4.3% |
+| [`gui/bui_container.c`](modules/gui.bui_container.c.md) | 1 | 14 | 7.1% |
 | [`include/nav_token.h`](modules/include.nav_token.h.md) | 1 | 11 | 9.1% |
 | [`src/nav_token.c`](modules/src.nav_token.c.md) | 1 | 11 | 9.1% |
+| [`src/css_internal.h`](modules/src.css_internal.h.md) | 18 | 195 | 9.2% |
 | [`src/pq_seal.c`](modules/src.pq_seal.c.md) | 1 | 10 | 10.0% |
 | [`src/tls_impersonate.c`](modules/src.tls_impersonate.c.md) | 1 | 10 | 10.0% |
 | [`src/js_dom.c`](modules/src.js_dom.c.md) | 3 | 29 | 10.3% |
 | [`include/download.h`](modules/include.download.h.md) | 1 | 9 | 11.1% |
 | [`include/smooth_scroll.h`](modules/include.smooth_scroll.h.md) | 1 | 9 | 11.1% |
+| [`gui/bui_freebug.c`](modules/gui.bui_freebug.c.md) | 2 | 17 | 11.8% |
 | [`include/pq_seal.h`](modules/include.pq_seal.h.md) | 1 | 8 | 12.5% |
 | [`include/css_decl.h`](modules/include.css_decl.h.md) | 2 | 15 | 13.3% |
+| [`src/tab_child_js.c`](modules/src.tab_child_js.c.md) | 2 | 15 | 13.3% |
 | [`include/frame_clock.h`](modules/include.frame_clock.h.md) | 1 | 7 | 14.3% |
 | [`include/renderer.h`](modules/include.renderer.h.md) | 1 | 7 | 14.3% |
 | [`src/hls.c`](modules/src.hls.c.md) | 2 | 14 | 14.3% |
@@ -91,10 +98,12 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`src/download.c`](modules/src.download.c.md) | 1 | 6 | 16.7% |
 | [`src/js_events.c`](modules/src.js_events.c.md) | 2 | 12 | 16.7% |
 | [`src/webcaps.c`](modules/src.webcaps.c.md) | 1 | 6 | 16.7% |
+| [`tools.csplit`](modules/tools.csplit.py.md) | 1 | 6 | 16.7% |
 | [`include/webfont.h`](modules/include.webfont.h.md) | 3 | 17 | 17.6% |
 | [`include/local_store.h`](modules/include.local_store.h.md) | 2 | 11 | 18.2% |
 | [`src/local_store.c`](modules/src.local_store.c.md) | 5 | 26 | 19.2% |
 | [`include/net_realm.h`](modules/include.net_realm.h.md) | 2 | 10 | 20.0% |
+| [`src/css_rebase.c`](modules/src.css_rebase.c.md) | 3 | 15 | 20.0% |
 | [`src/css_values.c`](modules/src.css_values.c.md) | 2 | 10 | 20.0% |
 | [`src/disk_store.c`](modules/src.disk_store.c.md) | 1 | 5 | 20.0% |
 | [`src/freedom.c`](modules/src.freedom.c.md) | 4 | 20 | 20.0% |
@@ -105,9 +114,12 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`tools.pngprof`](modules/tools.pngprof.py.md) | 1 | 5 | 20.0% |
 | [`src/canvas2d.c`](modules/src.canvas2d.c.md) | 12 | 59 | 20.3% |
 | [`include/http_cache.h`](modules/include.http_cache.h.md) | 4 | 19 | 21.1% |
+| [`gui/bui_boxes.c`](modules/gui.bui_boxes.c.md) | 4 | 18 | 22.2% |
 | [`include/profile.h`](modules/include.profile.h.md) | 2 | 9 | 22.2% |
 | [`src/css_gradient.c`](modules/src.css_gradient.c.md) | 4 | 18 | 22.2% |
 | [`src/url.c`](modules/src.url.c.md) | 4 | 18 | 22.2% |
+| [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) | 7 | 31 | 22.6% |
+| [`src/tab_parent.c`](modules/src.tab_parent.c.md) | 9 | 39 | 23.1% |
 | [`fuzz/fuzz_js_sandbox.c`](modules/fuzz.fuzz_js_sandbox.c.md) | 1 | 4 | 25.0% |
 | [`include/canvas2d.h`](modules/include.canvas2d.h.md) | 13 | 52 | 25.0% |
 | [`include/js_env.h`](modules/include.js_env.h.md) | 1 | 4 | 25.0% |
@@ -117,8 +129,8 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`src/net_realm.c`](modules/src.net_realm.c.md) | 2 | 8 | 25.0% |
 | [`src/wl_display.c`](modules/src.wl_display.c.md) | 2 | 8 | 25.0% |
 | [`tools.ffgeom`](modules/tools.ffgeom.py.md) | 2 | 8 | 25.0% |
+| [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) | 3 | 11 | 27.3% |
 | [`include/form.h`](modules/include.form.h.md) | 3 | 11 | 27.3% |
-| [`src/css.c`](modules/src.css.c.md) | 24 | 88 | 27.3% |
 | [`src/media_decoder.c`](modules/src.media_decoder.c.md) | 3 | 11 | 27.3% |
 | [`src/js_trusted.c`](modules/src.js_trusted.c.md) | 5 | 18 | 27.8% |
 | [`include/css_chain.h`](modules/include.css_chain.h.md) | 4 | 14 | 28.6% |
@@ -128,16 +140,20 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`src/css_computed.c`](modules/src.css_computed.c.md) | 2 | 7 | 28.6% |
 | [`src/css_counter.c`](modules/src.css_counter.c.md) | 6 | 21 | 28.6% |
 | [`src/browser.c`](modules/src.browser.c.md) | 11 | 38 | 28.9% |
+| [`src/page_view_internal.h`](modules/src.page_view_internal.h.md) | 57 | 193 | 29.5% |
+| [`gui/bui_export.c`](modules/gui.bui_export.c.md) | 6 | 20 | 30.0% |
+| [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) | 3 | 10 | 30.0% |
 | [`gui/bui_menu.c`](modules/gui.bui_menu.c.md) | 3 | 10 | 30.0% |
 | [`include/img_memo.h`](modules/include.img_memo.h.md) | 3 | 10 | 30.0% |
 | [`include/import_map.h`](modules/include.import_map.h.md) | 3 | 10 | 30.0% |
 | [`include/pdf_export.h`](modules/include.pdf_export.h.md) | 3 | 10 | 30.0% |
 | [`src/secure_fetch.c`](modules/src.secure_fetch.c.md) | 16 | 53 | 30.2% |
-| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) | 84 | 276 | 30.4% |
 | [`include/tls_impersonate.h`](modules/include.tls_impersonate.h.md) | 7 | 23 | 30.4% |
 | [`src/prefs.c`](modules/src.prefs.c.md) | 4 | 13 | 30.8% |
+| [`src/tab_internal.h`](modules/src.tab_internal.h.md) | 29 | 93 | 31.2% |
 | [`include/frame_broker.h`](modules/include.frame_broker.h.md) | 7 | 22 | 31.8% |
 | [`include/interp.h`](modules/include.interp.h.md) | 7 | 22 | 31.8% |
+| [`src/pv_inline.c`](modules/src.pv_inline.c.md) | 7 | 22 | 31.8% |
 | [`src/box_style.c`](modules/src.box_style.c.md) | 15 | 46 | 32.6% |
 | [`fuzz/fuzz_browser.c`](modules/fuzz.fuzz_browser.c.md) | 2 | 6 | 33.3% |
 | [`fuzz/fuzz_css_import.c`](modules/fuzz.fuzz_css_import.c.md) | 1 | 3 | 33.3% |
@@ -149,6 +165,7 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`fuzz/fuzz_nav_token.c`](modules/fuzz.fuzz_nav_token.c.md) | 1 | 3 | 33.3% |
 | [`fuzz/fuzz_popup_link.c`](modules/fuzz.fuzz_popup_link.c.md) | 1 | 3 | 33.3% |
 | [`fuzz/fuzz_table_layout.c`](modules/fuzz.fuzz_table_layout.c.md) | 1 | 3 | 33.3% |
+| [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) | 8 | 24 | 33.3% |
 | [`include/box_hit.h`](modules/include.box_hit.h.md) | 1 | 3 | 33.3% |
 | [`include/css_computed.h`](modules/include.css_computed.h.md) | 2 | 6 | 33.3% |
 | [`include/css_values.h`](modules/include.css_values.h.md) | 3 | 9 | 33.3% |
@@ -158,6 +175,8 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`include/util.h`](modules/include.util.h.md) | 2 | 6 | 33.3% |
 | [`include/wl_display.h`](modules/include.wl_display.h.md) | 2 | 6 | 33.3% |
 | [`src/box_blur.c`](modules/src.box_blur.c.md) | 2 | 6 | 33.3% |
+| [`src/css_cascade.c`](modules/src.css_cascade.c.md) | 4 | 12 | 33.3% |
+| [`src/css_dispatch.c`](modules/src.css_dispatch.c.md) | 3 | 9 | 33.3% |
 | [`src/css_mq.c`](modules/src.css_mq.c.md) | 5 | 15 | 33.3% |
 | [`src/css_nest.c`](modules/src.css_nest.c.md) | 3 | 9 | 33.3% |
 | [`src/doc_title.c`](modules/src.doc_title.c.md) | 2 | 6 | 33.3% |
@@ -172,15 +191,19 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`src/flex_layout.c`](modules/src.flex_layout.c.md) | 10 | 29 | 34.5% |
 | [`include/css_counter.h`](modules/include.css_counter.h.md) | 7 | 20 | 35.0% |
 | [`include/ui.h`](modules/include.ui.h.md) | 7 | 20 | 35.0% |
+| [`gui/bui_docflow.c`](modules/gui.bui_docflow.c.md) | 6 | 17 | 35.3% |
+| [`gui/bui_media.c`](modules/gui.bui_media.c.md) | 6 | 17 | 35.3% |
 | [`include/js_trusted.h`](modules/include.js_trusted.h.md) | 6 | 17 | 35.3% |
 | [`src/image_decode.c`](modules/src.image_decode.c.md) | 6 | 17 | 35.3% |
 | [`include/css_gradient.h`](modules/include.css_gradient.h.md) | 5 | 14 | 35.7% |
 | [`include/scroll_req.h`](modules/include.scroll_req.h.md) | 5 | 14 | 35.7% |
+| [`gui/bui_hit.c`](modules/gui.bui_hit.c.md) | 9 | 25 | 36.0% |
 | [`include/js_dom.h`](modules/include.js_dom.h.md) | 9 | 25 | 36.0% |
 | [`include/link_nav.h`](modules/include.link_nav.h.md) | 4 | 11 | 36.4% |
 | [`src/img_memo.c`](modules/src.img_memo.c.md) | 4 | 11 | 36.4% |
 | [`gui/ui_render.c`](modules/gui.ui_render.c.md) | 3 | 8 | 37.5% |
 | [`include/msg_port.h`](modules/include.msg_port.h.md) | 6 | 16 | 37.5% |
+| [`src/pv_media.c`](modules/src.pv_media.c.md) | 6 | 16 | 37.5% |
 | [`src/page_load.c`](modules/src.page_load.c.md) | 5 | 13 | 38.5% |
 | [`include/prefs.h`](modules/include.prefs.h.md) | 7 | 18 | 38.9% |
 | [`include/svg_render.h`](modules/include.svg_render.h.md) | 7 | 18 | 38.9% |
@@ -190,12 +213,15 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`src/js_embed.c`](modules/src.js_embed.c.md) | 2 | 5 | 40.0% |
 | [`tools.guiscroll`](modules/tools.guiscroll.py.md) | 2 | 5 | 40.0% |
 | [`tools.snapshot`](modules/tools.snapshot.py.md) | 2 | 5 | 40.0% |
+| [`gui/bui_items.c`](modules/gui.bui_items.c.md) | 15 | 37 | 40.5% |
 | [`include/identity.h`](modules/include.identity.h.md) | 9 | 22 | 40.9% |
 | [`src/css_color.c`](modules/src.css_color.c.md) | 7 | 17 | 41.2% |
 | [`include/box_tree.h`](modules/include.box_tree.h.md) | 15 | 36 | 41.7% |
 | [`include/page_load.h`](modules/include.page_load.h.md) | 5 | 12 | 41.7% |
 | [`src/hostblock.c`](modules/src.hostblock.c.md) | 5 | 12 | 41.7% |
+| [`src/tab_child.c`](modules/src.tab_child.c.md) | 10 | 24 | 41.7% |
 | [`src/html_parse.c`](modules/src.html_parse.c.md) | 8 | 19 | 42.1% |
+| [`src/css_expand_fx.c`](modules/src.css_expand_fx.c.md) | 14 | 33 | 42.4% |
 | [`include/css_color.h`](modules/include.css_color.h.md) | 3 | 7 | 42.9% |
 | [`include/image_decode.h`](modules/include.image_decode.h.md) | 6 | 14 | 42.9% |
 | [`include/js_policy.h`](modules/include.js_policy.h.md) | 3 | 7 | 42.9% |
@@ -205,15 +231,17 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`src/prefetch.c`](modules/src.prefetch.c.md) | 6 | 14 | 42.9% |
 | [`src/settings_page.c`](modules/src.settings_page.c.md) | 6 | 14 | 42.9% |
 | [`src/sha2.c`](modules/src.sha2.c.md) | 3 | 7 | 42.9% |
+| [`src/tab_child_ev.c`](modules/src.tab_child_ev.c.md) | 6 | 14 | 42.9% |
 | [`src/css_chain.c`](modules/src.css_chain.c.md) | 10 | 23 | 43.5% |
-| [`src/tab.c`](modules/src.tab.c.md) | 57 | 131 | 43.5% |
-| [`src/page_view.c`](modules/src.page_view.c.md) | 65 | 148 | 43.9% |
+| [`src/css.c`](modules/src.css.c.md) | 42 | 96 | 43.8% |
 | [`src/css_box.c`](modules/src.css_box.c.md) | 15 | 34 | 44.1% |
+| [`gui/bui_text.c`](modules/gui.bui_text.c.md) | 12 | 27 | 44.4% |
 | [`include/find_text.h`](modules/include.find_text.h.md) | 8 | 18 | 44.4% |
 | [`include/js_location.h`](modules/include.js_location.h.md) | 4 | 9 | 44.4% |
 | [`src/image_loader.c`](modules/src.image_loader.c.md) | 4 | 9 | 44.4% |
 | [`tools/pngdiff.c`](modules/tools.pngdiff.c.md) | 4 | 9 | 44.4% |
 | [`src/render_doc.c`](modules/src.render_doc.c.md) | 9 | 20 | 45.0% |
+| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) | 10 | 22 | 45.5% |
 | [`src/import_map.c`](modules/src.import_map.c.md) | 5 | 11 | 45.5% |
 | [`src/textfield.c`](modules/src.textfield.c.md) | 6 | 13 | 46.2% |
 | [`include/render_doc.h`](modules/include.render_doc.h.md) | 13 | 28 | 46.4% |
@@ -246,6 +274,7 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`fuzz/fuzz_text_case.c`](modules/fuzz.fuzz_text_case.c.md) | 1 | 2 | 50.0% |
 | [`fuzz/fuzz_wasm.c`](modules/fuzz.fuzz_wasm.c.md) | 1 | 2 | 50.0% |
 | [`fuzz/fuzz_webfont.c`](modules/fuzz.fuzz_webfont.c.md) | 1 | 2 | 50.0% |
+| [`gui/bui_events.c`](modules/gui.bui_events.c.md) | 10 | 20 | 50.0% |
 | [`gui/bui_mask_img.c`](modules/gui.bui_mask_img.c.md) | 1 | 2 | 50.0% |
 | [`include/about_page.h`](modules/include.about_page.h.md) | 2 | 4 | 50.0% |
 | [`include/block_flow.h`](modules/include.block_flow.h.md) | 2 | 4 | 50.0% |
@@ -279,6 +308,7 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`tools.prune`](modules/tools.prune.py.md) | 1 | 2 | 50.0% |
 | [`tools.snapshot_age`](modules/tools.snapshot_age.py.md) | 1 | 2 | 50.0% |
 | [`gui/bui_chrome.c`](modules/gui.bui_chrome.c.md) | 19 | 36 | 52.8% |
+| [`src/tab.c`](modules/src.tab.c.md) | 28 | 53 | 52.8% |
 | [`include/perf_trace.h`](modules/include.perf_trace.h.md) | 9 | 17 | 52.9% |
 | [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) | 26 | 49 | 53.1% |
 | [`include/flex_layout.h`](modules/include.flex_layout.h.md) | 25 | 47 | 53.2% |
@@ -286,21 +316,31 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`include/textfield.h`](modules/include.textfield.h.md) | 8 | 15 | 53.3% |
 | [`gui/browser_ui_internal.h`](modules/gui.browser_ui_internal.h.md) | 15 | 28 | 53.6% |
 | [`include/prefetch.h`](modules/include.prefetch.h.md) | 15 | 28 | 53.6% |
+| [`gui/bui_keys.c`](modules/gui.bui_keys.c.md) | 7 | 13 | 53.8% |
 | [`include/chrome_layout.h`](modules/include.chrome_layout.h.md) | 21 | 39 | 53.8% |
 | [`src/css_select.c`](modules/src.css_select.c.md) | 13 | 24 | 54.2% |
+| [`src/pv_style.c`](modules/src.pv_style.c.md) | 13 | 24 | 54.2% |
 | [`include/dom.h`](modules/include.dom.h.md) | 19 | 35 | 54.3% |
+| [`gui/bui_load.c`](modules/gui.bui_load.c.md) | 30 | 55 | 54.5% |
 | [`include/hls.h`](modules/include.hls.h.md) | 6 | 11 | 54.5% |
 | [`include/request_policy.h`](modules/include.request_policy.h.md) | 6 | 11 | 54.5% |
 | [`include/video_controls.h`](modules/include.video_controls.h.md) | 11 | 20 | 55.0% |
+| [`src/pv_container.c`](modules/src.pv_container.c.md) | 22 | 40 | 55.0% |
+| [`gui/bui_layout.h`](modules/gui.bui_layout.h.md) | 43 | 78 | 55.1% |
 | [`include/js_sandbox.h`](modules/include.js_sandbox.h.md) | 21 | 38 | 55.3% |
+| [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) | 20 | 36 | 55.6% |
+| [`gui/bui_nav.c`](modules/gui.bui_nav.c.md) | 15 | 27 | 55.6% |
 | [`include/anchor.h`](modules/include.anchor.h.md) | 5 | 9 | 55.6% |
 | [`include/host_conf.h`](modules/include.host_conf.h.md) | 5 | 9 | 55.6% |
 | [`include/net_guard.h`](modules/include.net_guard.h.md) | 5 | 9 | 55.6% |
 | [`src/css_vars.c`](modules/src.css_vars.c.md) | 5 | 9 | 55.6% |
 | [`src/svg_render.c`](modules/src.svg_render.c.md) | 5 | 9 | 55.6% |
+| [`src/css_expand.c`](modules/src.css_expand.c.md) | 18 | 32 | 56.2% |
+| [`src/page_view.c`](modules/src.page_view.c.md) | 50 | 89 | 56.2% |
 | [`include/css_nest.h`](modules/include.css_nest.h.md) | 4 | 7 | 57.1% |
 | [`include/hostedit.h`](modules/include.hostedit.h.md) | 4 | 7 | 57.1% |
 | [`src/host_conf.c`](modules/src.host_conf.c.md) | 4 | 7 | 57.1% |
+| [`gui/bui_tabs.c`](modules/gui.bui_tabs.c.md) | 14 | 24 | 58.3% |
 | [`src/wamr_glue.c`](modules/src.wamr_glue.c.md) | 7 | 12 | 58.3% |
 | [`include/anti_fp.h`](modules/include.anti_fp.h.md) | 21 | 35 | 60.0% |
 | [`include/box_blur.h`](modules/include.box_blur.h.md) | 3 | 5 | 60.0% |
@@ -312,6 +352,7 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 | [`src/compositor.c`](modules/src.compositor.c.md) | 6 | 10 | 60.0% |
 | [`src/frame_broker.c`](modules/src.frame_broker.c.md) | 6 | 10 | 60.0% |
 | [`src/webfont_load.c`](modules/src.webfont_load.c.md) | 6 | 10 | 60.0% |
+| [`gui/bui_window.h`](modules/gui.bui_window.h.md) | 38 | 63 | 60.3% |
 | [`include/page_view.h`](modules/include.page_view.h.md) | 68 | 112 | 60.7% |
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) | 11 | 18 | 61.1% |
 | [`include/web_storage.h`](modules/include.web_storage.h.md) | 8 | 13 | 61.5% |
@@ -394,7 +435,7 @@ Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data mem
 
 DOC001 undocumented public item, DOC002 parameter not documented, DOC003 documented parameter missing from the signature (stale doc), DOC004 return value not documented, DOC005 raised exception not documented.
 
-DOC001: 2707, DOC004: 1
+DOC001: 3698, DOC004: 1
 
 - DOC004 `app.py:47` return value of run_freedom_headless is not documented
 - DOC001 `docker-entrypoint.sh:1` module docker-entrypoint.sh is not documented
@@ -506,197 +547,17 @@ DOC001: 2707, DOC004: 1
 - DOC001 `fuzz/fuzz_webfont_register.c:24` macro FZ_GLYPHS is not documented
 - DOC001 `fuzz/fuzz_webfont_register.c:26` function LLVMFuzzerTestOneInput is not documented
 - DOC001 `gui/browser_ui.c:1` module gui/browser_ui.c is not documented
-- DOC001 `gui/browser_ui.c:12` macro _GNU_SOURCE is not documented
-- DOC001 `gui/browser_ui.c:123` macro UI_MARGIN is not documented
-- DOC001 `gui/browser_ui.c:124` macro UI_BTN_LEFT is not documented
-- DOC001 `gui/browser_ui.c:161` macro UI_INPUT_WIDTH is not documented
-- DOC001 `gui/browser_ui.c:162` macro UI_BUTTON_HPAD is not documented
-- DOC001 `gui/browser_ui.c:169` macro UI_UNDERLINE_THICK is not documented
-- DOC001 `gui/browser_ui.c:170` macro UI_STRIKE_OFFSET is not documented
-- DOC001 `gui/browser_ui.c:186` macro AA_QUEUE_MAX is not documented
-- DOC001 `gui/browser_ui.c:193` macro UI_HOT_NONE is not documented
-- DOC001 `gui/browser_ui.c:194` macro UI_HOT_PART is not documented
-- DOC001 `gui/browser_ui.c:195` macro UI_HOT_TAB is not documented
-- DOC001 `gui/browser_ui.c:256` function fields is not documented
-- DOC001 `gui/browser_ui.c:307` type_alias bs is not documented
-- DOC001 `gui/browser_ui.c:308` struct tab_ctx is not documented
-- DOC001 `gui/browser_ui.c:331` struct browser_window is not documented
-- DOC001 `gui/browser_ui.c:447` method browser_window.landed is not documented
-- DOC001 `gui/browser_ui.c:464` method browser_window.delay is not documented
-- DOC001 `gui/browser_ui.c:487` struct browser_window.sub_defer_item is not documented
-- DOC001 `gui/browser_ui.c:637` method browser_window.main is not documented
-- DOC001 `gui/browser_ui.c:726` type_alias addr is not documented
-- DOC001 `gui/browser_ui.c:727` struct fip_hit is not documented
-- DOC001 `gui/browser_ui.c:762` struct tab_page is not documented
-- DOC001 `gui/browser_ui.c:771` function gutter is not documented
-- DOC001 `gui/browser_ui.c:1233` function proxy is not documented
-- DOC001 `gui/browser_ui.c:1781` function ui_set_operator_insecure is not documented
-- DOC001 `gui/browser_ui.c:1835` type_alias ln is not documented
-- DOC001 `gui/browser_ui.c:1836` struct gui_sub_prep is not documented
-- DOC001 `gui/browser_ui.c:2076` function proceed is not documented
-- DOC001 `gui/browser_ui.c:2152` type_alias write_fd is not documented
-- DOC001 `gui/browser_ui.c:2153` struct fetch_job is not documented
-- DOC001 `gui/browser_ui.c:2348` function secure_fetch is not documented
-- DOC001 `gui/browser_ui.c:2355` function loader is not documented
-- DOC001 `gui/browser_ui.c:2617` function string is not documented
-- DOC001 `gui/browser_ui.c:2705` function toggle is not documented
-- DOC001 `gui/browser_ui.c:2738` function wc_derive is not documented
-- DOC001 `gui/browser_ui.c:2820` function it is not documented
-- DOC001 `gui/browser_ui.c:2923` function window is not documented
-- DOC001 `gui/browser_ui.c:3135` function ALIVE is not documented
-- DOC001 `gui/browser_ui.c:3449` function arrives is not documented
-- DOC001 `gui/browser_ui.c:3536` function strcmp is not documented
-- DOC001 `gui/browser_ui.c:3573` function resolve is not documented
-- DOC001 `gui/browser_ui.c:4109` struct rc_frag is not documented
-- DOC001 `gui/browser_ui.c:4175` enum rc_rowkind is not documented
-- DOC001 `gui/browser_ui.c:4176` type_alias kind is not documented
-- DOC001 `gui/browser_ui.c:4177` struct rc_row is not documented
-- DOC001 `gui/browser_ui.c:4229` method rc_box.smaller is not documented
-- DOC001 `gui/browser_ui.c:4268` struct rc_oof_sub is not documented
-- DOC001 `gui/browser_ui.c:4279` macro RC_TABLE_SOLVED_N is not documented
-- DOC001 `gui/browser_ui.c:4281` struct rc_layout is not documented
-- DOC001 `gui/browser_ui.c:4432` macro RC_IBOX_MAX is not documented
-- DOC001 `gui/browser_ui.c:4434` macro RC_BOX_STACK_MAX is not documented
-- DOC001 `gui/browser_ui.c:4447` struct rc_state is not documented
-- DOC001 `gui/browser_ui.c:4712` function HarfBuzz is not documented
-- DOC001 `gui/browser_ui.c:4736` function sites is not documented
-- DOC001 `gui/browser_ui.c:4924` function area is not documented
-- DOC001 `gui/browser_ui.c:4984` function run is not documented
-- DOC001 `gui/browser_ui.c:5298` function produced is not documented
-- DOC001 `gui/browser_ui.c:5398` function line is not documented
-- DOC001 `gui/browser_ui.c:5724` function inlines is not documented
-- DOC001 `gui/browser_ui.c:6235` function them is not documented
-- DOC001 `gui/browser_ui.c:6264` function itself is not documented
-- DOC001 `gui/browser_ui.c:6432` function alone is not documented
-- DOC001 `gui/browser_ui.c:6576` function table is not documented
-- DOC001 `gui/browser_ui.c:6586` function container is not documented
-- DOC001 `gui/browser_ui.c:6641` function row is not documented
-- DOC001 `gui/browser_ui.c:6686` function way is not documented
-- DOC001 `gui/browser_ui.c:6734` function inside is not documented
-- DOC001 `gui/browser_ui.c:6811` function width is not documented
-- DOC001 `gui/browser_ui.c:7100` function layout is not documented
-- DOC001 `gui/browser_ui.c:7365` function TABLE is not documented
-- DOC001 `gui/browser_ui.c:7928` function axis is not documented
-- DOC001 `gui/browser_ui.c:7996` function slot is not documented
-- DOC001 `gui/browser_ui.c:8150` function struct is not documented
-- DOC001 `gui/browser_ui.c:8159` function descriptor is not documented
-- DOC001 `gui/browser_ui.c:8412` function builds is not documented
-- DOC001 `gui/browser_ui.c:8508` function flow is not documented
-- DOC001 `gui/browser_ui.c:8556` function own is not documented
-- DOC001 `gui/browser_ui.c:8640` function items is not documented
-- DOC001 `gui/browser_ui.c:8979` function wins is not documented
-- DOC001 `gui/browser_ui.c:9130` function children is not documented
-- DOC001 `gui/browser_ui.c:9139` function behind is not documented
-- DOC001 `gui/browser_ui.c:9381` function column is not documented
-- DOC001 `gui/browser_ui.c:9489` function columns is not documented
-- DOC001 `gui/browser_ui.c:9713` function picture is not documented
-- DOC001 `gui/browser_ui.c:9777` function treatment is not documented
-- DOC001 `gui/browser_ui.c:10048` function context is not documented
-- DOC001 `gui/browser_ui.c:10080` function path is not documented
-- DOC001 `gui/browser_ui.c:10084` macro RC_DEFER_RANGES is not documented
-- DOC001 `gui/browser_ui.c:10095` struct rc_defer_col is not documented
-- DOC001 `gui/browser_ui.c:10095` type_alias key is not documented
-- DOC001 `gui/browser_ui.c:10102` struct rc_defer is not documented
-- DOC001 `gui/browser_ui.c:10102` type_alias col is not documented
-- DOC001 `gui/browser_ui.c:10279` function beside is not documented
-- DOC001 `gui/browser_ui.c:10542` function x is not documented
-- DOC001 `gui/browser_ui.c:11249` function yet is not documented
-- DOC001 `gui/browser_ui.c:11320` function chain is not documented
-- DOC001 `gui/browser_ui.c:11406` function first is not documented
-- DOC001 `gui/browser_ui.c:11439` function anchor is not documented
-- DOC001 `gui/browser_ui.c:11508` function key is not documented
-- DOC001 `gui/browser_ui.c:11510` function inline is not documented
-- DOC001 `gui/browser_ui.c:11545` function have is not documented
-- DOC001 `gui/browser_ui.c:11566` function standalone is not documented
-- DOC001 `gui/browser_ui.c:11818` function count is not documented
-- DOC001 `gui/browser_ui.c:11837` function approximation is not documented
-- DOC001 `gui/browser_ui.c:12003` function margin is not documented
-- DOC001 `gui/browser_ui.c:12061` function page is not documented
-- DOC001 `gui/browser_ui.c:12178` function one is not documented
-- DOC001 `gui/browser_ui.c:12738` function rd_build is not documented
-- DOC001 `gui/browser_ui.c:12982` function dies is not documented
-- DOC001 `gui/browser_ui.c:13005` function descriptors is not documented
-- DOC001 `gui/browser_ui.c:13086` function again is not documented
-- DOC001 `gui/browser_ui.c:13415` function blocking is not documented
-- DOC001 `gui/browser_ui.c:13461` function video_stop is not documented
-- DOC001 `gui/browser_ui.c:13698` function centred is not documented
-- DOC001 `gui/browser_ui.c:13737` function upstream is not documented
-- DOC001 `gui/browser_ui.c:13953` function rect is not documented
-- DOC001 `gui/browser_ui.c:13957` function text is not documented
-- DOC001 `gui/browser_ui.c:14026` macro BUI_CONIC_SLICES is not documented
-- DOC001 `gui/browser_ui.c:14032` function spaced is not documented
-- DOC001 `gui/browser_ui.c:14255` function layer is not documented
-- DOC001 `gui/browser_ui.c:14303` function widths is not documented
-- DOC001 `gui/browser_ui.c:14339` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14342` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14388` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14391` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14411` function convention is not documented
-- DOC001 `gui/browser_ui.c:14449` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14452` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14544` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14546` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14557` function identically is not documented
-- DOC001 `gui/browser_ui.c:14606` function exactly is not documented
-- DOC001 `gui/browser_ui.c:14764` macro ROW_PAINT_ALL is not documented
-- DOC001 `gui/browser_ui.c:14765` macro ROW_PAINT_BAND is not documented
-- DOC001 `gui/browser_ui.c:14766` macro ROW_PAINT_CONTENT is not documented
-- DOC001 `gui/browser_ui.c:14835` function bg is not documented
-- DOC001 `gui/browser_ui.c:15066` function rows is not documented
-- DOC001 `gui/browser_ui.c:15067` function fragment is not documented
-- DOC001 `gui/browser_ui.c:15637` function made is not documented
-- DOC001 `gui/browser_ui.c:15693` macro H2R is not documented
-- DOC001 `gui/browser_ui.c:15741` function the is not documented
-- DOC001 `gui/browser_ui.c:15827` function limits is not documented
-- DOC001 `gui/browser_ui.c:15926` function fill is not documented
-- DOC001 `gui/browser_ui.c:16014` function bui_pop_group_composite is not documented
-- DOC001 `gui/browser_ui.c:16030` function compositing is not documented
-- DOC001 `gui/browser_ui.c:16322` function box is not documented
-- DOC001 `gui/browser_ui.c:16466` function bui_pop_group_composite is not documented
-- DOC001 `gui/browser_ui.c:16875` function bui_pop_group_composite is not documented
-- DOC001 `gui/browser_ui.c:16972` function once is not documented
-- DOC001 `gui/browser_ui.c:17329` macro PDF_MARGIN is not documented
-- DOC001 `gui/browser_ui.c:17753` macro FRAME_BOX_MAX is not documented
-- DOC001 `gui/browser_ui.c:18006` function caller is not documented
-- DOC001 `gui/browser_ui.c:18085` function origin is not documented
-- DOC001 `gui/browser_ui.c:18122` function ui_render_png_images is not documented
-- DOC001 `gui/browser_ui.c:18128` function ui_render_png_frames is not documented
-- DOC001 `gui/browser_ui.c:18134` function ui_render_pdf_images is not documented
-- DOC001 `gui/browser_ui.c:18171` function in is not documented
-- DOC001 `gui/browser_ui.c:18505` function Firefox is not documented
-- DOC001 `gui/browser_ui.c:18523` type_alias node is not documented
-- DOC001 `gui/browser_ui.c:18524` struct frag_hit is not documented
-- DOC001 `gui/browser_ui.c:18597` macro BOX_HIT_MAX is not documented
-- DOC001 `gui/browser_ui.c:18759` function there is not documented
-- DOC001 `gui/browser_ui.c:18852` function SRQ_SMOOTH is not documented
-- DOC001 `gui/browser_ui.c:18902` function started is not documented
-- DOC001 `gui/browser_ui.c:19077` function reference is not documented
-- DOC001 `gui/browser_ui.c:19099` function load is not documented
-- DOC001 `gui/browser_ui.c:19155` function click is not documented
-- DOC001 `gui/browser_ui.c:19249` function sf_ws_url_check is not documented
-- DOC001 `gui/browser_ui.c:19683` function more is not documented
-- DOC001 `gui/browser_ui.c:20040` function GET is not documented
-- DOC001 `gui/browser_ui.c:20913` function resizes is not documented
-- DOC001 `gui/browser_ui.c:20921` function wl_array_for_each is not documented
-- DOC001 `gui/browser_ui.c:20978` function element is not documented
-- DOC001 `gui/browser_ui.c:21049` macro FBW_W is not documented
-- DOC001 `gui/browser_ui.c:21051` macro FBW_HEADER is not documented
-- DOC001 `gui/browser_ui.c:21052` macro FBW_TABBAR is not documented
-- DOC001 `gui/browser_ui.c:21053` macro FBW_TOP is not documented
-- DOC001 `gui/browser_ui.c:21056` macro FBW_LINE is not documented
-- DOC001 `gui/browser_ui.c:21057` macro FBW_GUTTER is not documented
-- DOC001 `gui/browser_ui.c:21058` macro FBW_MIN_SPLIT is not documented
-- DOC001 `gui/browser_ui.c:21059` macro FBW_MAX_SPLIT is not documented
-- DOC001 `gui/browser_ui.c:21060` macro FBW_COPY_BTN_W is not documented
-- DOC001 `gui/browser_ui.c:21063` struct freebug_window is not documented
-- DOC001 `gui/browser_ui.c:21588` function sees is not documented
-- DOC001 `gui/browser_ui.c:21876` function down is not documented
-- DOC001 `gui/browser_ui.c:22595` function loop is not documented
-- DOC001 `gui/browser_ui.c:23681` function ui_run_browser is not documented
-- DOC001 `gui/browser_ui.c:23706` function saving is not documented
-- DOC001 `gui/browser_ui.c:23812` function redraws is not documented
-- DOC001 `gui/browser_ui.c:23825` function moves is not documented
-- DOC001 `gui/browser_ui.c:24175` function cost is not documented
+- DOC001 `gui/browser_ui.c:10` macro _GNU_SOURCE is not documented
+- DOC001 `gui/browser_ui.c:24` function apply_theme is not documented
+- DOC001 `gui/browser_ui.c:149` function element is not documented
+- DOC001 `gui/browser_ui.c:288` function load_current is not documented
+- DOC001 `gui/browser_ui.c:675` function scroll_animate_to is not documented
+- DOC001 `gui/browser_ui.c:883` function ui_run_browser is not documented
+- DOC001 `gui/browser_ui.c:908` function saving is not documented
+- DOC001 `gui/browser_ui.c:1014` function redraws is not documented
+- DOC001 `gui/browser_ui.c:1027` function moves is not documented
+- DOC001 `gui/browser_ui.c:1355` function flow is not documented
+- DOC001 `gui/browser_ui.c:1377` function cost is not documented
 - DOC001 `gui/browser_ui_internal.h:1` module gui/browser_ui_internal.h is not documented
 - DOC001 `gui/browser_ui_internal.h:31` macro UI_TEXT_MARGIN is not documented
 - DOC001 `gui/browser_ui_internal.h:41` struct ui_rgb is not documented
@@ -710,6 +571,20 @@ DOC001: 2707, DOC004: 1
 - DOC001 `gui/browser_ui_internal.h:202` struct bui_menu_view is not documented
 - DOC001 `gui/browser_ui_internal.h:211` function bui_paint_menu is not documented
 - DOC001 `gui/browser_ui_internal.h:216` function area is not documented
+- DOC001 `gui/bui_boxes.c:1` module gui/bui_boxes.c is not documented
+- DOC001 `gui/bui_boxes.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_boxes.c:13` function box_line_visible is not documented
+- DOC001 `gui/bui_boxes.c:137` function wins is not documented
+- DOC001 `gui/bui_boxes.c:288` function children is not documented
+- DOC001 `gui/bui_boxes.c:297` function behind is not documented
+- DOC001 `gui/bui_boxes.c:539` function column is not documented
+- DOC001 `gui/bui_boxes.c:647` function columns is not documented
+- DOC001 `gui/bui_boxes.c:755` function box_shrink_width is not documented
+- DOC001 `gui/bui_boxes.c:864` function reconcile_boxes_below is not documented
+- DOC001 `gui/bui_boxes.c:871` function picture is not documented
+- DOC001 `gui/bui_boxes.c:935` function treatment is not documented
+- DOC001 `gui/bui_boxes.c:1003` function it is not documented
+- DOC001 `gui/bui_boxes.c:1027` function reconcile_boxes is not documented
 - DOC001 `gui/bui_chrome.c:1` module gui/bui_chrome.c is not documented
 - DOC001 `gui/bui_chrome.c:18` macro BUI_TWO_PI is not documented
 - DOC001 `gui/bui_chrome.c:19` macro BUI_ICON_LINE is not documented
@@ -727,7 +602,216 @@ DOC001: 2707, DOC004: 1
 - DOC001 `gui/bui_chrome.c:959` macro BUI_LS_PAD_Y is not documented
 - DOC001 `gui/bui_chrome.c:960` macro BUI_LS_RADIUS is not documented
 - DOC001 `gui/bui_chrome.c:961` macro BUI_LS_MAX_FRAC is not documented
+- DOC001 `gui/bui_container.c:1` module gui/bui_container.c is not documented
+- DOC001 `gui/bui_container.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_container.c:12` function TABLE is not documented
+- DOC001 `gui/bui_container.c:413` function layout_container is not documented
+- DOC001 `gui/bui_container.c:557` function axis is not documented
+- DOC001 `gui/bui_container.c:625` function slot is not documented
+- DOC001 `gui/bui_container.c:779` function struct is not documented
+- DOC001 `gui/bui_container.c:788` function descriptor is not documented
+- DOC001 `gui/bui_container.c:1041` function builds is not documented
+- DOC001 `gui/bui_container.c:1137` function flow is not documented
+- DOC001 `gui/bui_container.c:1185` function own is not documented
+- DOC001 `gui/bui_container.c:1238` function box is not documented
+- DOC001 `gui/bui_container.c:1269` function items is not documented
+- DOC001 `gui/bui_docflow.c:1` module gui/bui_docflow.c is not documented
+- DOC001 `gui/bui_docflow.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_docflow.c:17` function count is not documented
+- DOC001 `gui/bui_docflow.c:36` function approximation is not documented
+- DOC001 `gui/bui_docflow.c:172` function it is not documented
+- DOC001 `gui/bui_docflow.c:202` function margin is not documented
+- DOC001 `gui/bui_docflow.c:252` function page is not documented
+- DOC001 `gui/bui_docflow.c:268` function position_doc is not documented
+- DOC001 `gui/bui_docflow.c:366` function one is not documented
+- DOC001 `gui/bui_docflow.c:495` function select_box_width is not documented
+- DOC001 `gui/bui_docflow.c:926` function rd_build is not documented
+- DOC001 `gui/bui_events.c:1` module gui/bui_events.c is not documented
+- DOC001 `gui/bui_events.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_events.c:135` function preview_drop is not documented
+- DOC001 `gui/bui_events.c:174` function deliver_fetch_result is not documented
+- DOC001 `gui/bui_events.c:241` function it is not documented
+- DOC001 `gui/bui_events.c:295` function toggle_choice is not documented
+- DOC001 `gui/bui_events.c:329` function submit_form_now is not documented
+- DOC001 `gui/bui_events.c:783` function redraw is not documented
+- DOC001 `gui/bui_events.c:855` function resizes is not documented
+- DOC001 `gui/bui_events.c:863` function wl_array_for_each is not documented
+- DOC001 `gui/bui_export.c:1` module gui/bui_export.c is not documented
+- DOC001 `gui/bui_export.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_export.c:136` function export_pdf is not documented
+- DOC001 `gui/bui_export.c:189` function first is not documented
+- DOC001 `gui/bui_export.c:423` function fill_frame_slot is not documented
+- DOC001 `gui/bui_export.c:452` function refresh_canvas_slots is not documented
+- DOC001 `gui/bui_export.c:594` function refresh_frame_images is not documented
+- DOC001 `gui/bui_export.c:618` function export_png is not documented
+- DOC001 `gui/bui_export.c:652` function caller is not documented
+- DOC001 `gui/bui_export.c:731` function origin is not documented
+- DOC001 `gui/bui_export.c:768` function ui_render_png_images is not documented
+- DOC001 `gui/bui_export.c:774` function ui_render_png_frames is not documented
+- DOC001 `gui/bui_export.c:780` function ui_render_pdf_images is not documented
+- DOC001 `gui/bui_export.c:817` function in is not documented
+- DOC001 `gui/bui_fetch.c:1` module gui/bui_fetch.c is not documented
+- DOC001 `gui/bui_fetch.c:3` function records is not documented
+- DOC001 `gui/bui_fetch.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_fetch.c:19` function fetch_job_free is not documented
+- DOC001 `gui/bui_fetch.c:169` function memo_surface_free is not documented
+- DOC001 `gui/bui_fetch.c:269` function is_canvas_href is not documented
+- DOC001 `gui/bui_fetch.c:324` function load_images is not documented
+- DOC001 `gui/bui_fetch.c:412` function string is not documented
+- DOC001 `gui/bui_fetch.c:474` function toggle is not documented
+- DOC001 `gui/bui_fetch.c:491` function compute_page_js is not documented
+- DOC001 `gui/bui_fetch.c:507` function wc_derive is not documented
+- DOC001 `gui/bui_fetch.c:620` function close_page_worker is not documented
+- DOC001 `gui/bui_fetch.c:625` function drop_repl_worker is not documented
+- DOC001 `gui/bui_fetch.c:677` function window is not documented
+- DOC001 `gui/bui_fetch.c:731` function fonts_drop is not documented
+- DOC001 `gui/bui_fetch.c:887` function ALIVE is not documented
+- DOC001 `gui/bui_flow.c:1` module gui/bui_flow.c is not documented
+- DOC001 `gui/bui_flow.c:3` function block is not documented
+- DOC001 `gui/bui_flow.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_flow.c:112` function line is not documented
+- DOC001 `gui/bui_flow.c:427` function inlines is not documented
+- DOC001 `gui/bui_flow.c:594` function emit_replaced_row is not documented
+- DOC001 `gui/bui_flow.c:640` function box is not documented
+- DOC001 `gui/bui_flow.c:718` function flow_text_block is not documented
+- DOC001 `gui/bui_frame.c:1` module gui/bui_frame.c is not documented
+- DOC001 `gui/bui_frame.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_frame.c:147` function paint_positioned_layer is not documented
+- DOC001 `gui/bui_frame.c:382` function bui_pop_group_composite is not documented
+- DOC001 `gui/bui_frame.c:479` function once is not documented
+- DOC001 `gui/bui_frame.c:522` function gui_prof_log is not documented
+- DOC001 `gui/bui_frame.c:679` function paint_structured is not documented
+- DOC001 `gui/bui_freebug.c:1` module gui/bui_freebug.c is not documented
+- DOC001 `gui/bui_freebug.c:5` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_freebug.c:63` function con_at is not documented
+- DOC001 `gui/bui_freebug.c:68` function con_overflow is not documented
+- DOC001 `gui/bui_freebug.c:395` function freebug_redraw is not documented
+- DOC001 `gui/bui_freebug.c:442` function freebug_show is not documented
+- DOC001 `gui/bui_freebug.c:472` function freebug_toggle is not documented
+- DOC001 `gui/bui_freebug.c:477` function freebug_destroy is not documented
+- DOC001 `gui/bui_freebug.c:486` function freebug_owns_surface is not documented
+- DOC001 `gui/bui_freebug.c:490` function freebug_is_open is not documented
+- DOC001 `gui/bui_freebug.c:504` function sees is not documented
+- DOC001 `gui/bui_freebug.c:676` function freebug_handle_key is not documented
+- DOC001 `gui/bui_freebug.c:729` function freebug_pointer_button is not documented
+- DOC001 `gui/bui_freebug.c:758` function freebug_pointer_motion is not documented
+- DOC001 `gui/bui_freebug.c:780` function freebug_pointer_axis is not documented
+- DOC001 `gui/bui_hit.c:1` module gui/bui_hit.c is not documented
+- DOC001 `gui/bui_hit.c:3` function scrolling is not documented
+- DOC001 `gui/bui_hit.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_hit.c:16` function hit_layout is not documented
+- DOC001 `gui/bui_hit.c:26` function hit_layout_done is not documented
+- DOC001 `gui/bui_hit.c:106` function link_at_point is not documented
+- DOC001 `gui/bui_hit.c:149` function box is not documented
+- DOC001 `gui/bui_hit.c:226` function fragment is not documented
+- DOC001 `gui/bui_hit.c:235` function cursor_at_point is not documented
+- DOC001 `gui/bui_hit.c:272` function node_at_point is not documented
+- DOC001 `gui/bui_hit.c:280` function Firefox is not documented
+- DOC001 `gui/bui_hit.c:308` function frag_at_point is not documented
+- DOC001 `gui/bui_hit.c:510` function frame_press is not documented
+- DOC001 `gui/bui_hit.c:594` function SRQ_SMOOTH is not documented
+- DOC001 `gui/bui_hit.c:644` function started is not documented
+- DOC001 `gui/bui_hit.c:790` function navigate_fragment is not documented
+- DOC001 `gui/bui_items.c:1` module gui/bui_items.c is not documented
+- DOC001 `gui/bui_items.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_items.c:100` function them is not documented
+- DOC001 `gui/bui_items.c:129` function itself is not documented
+- DOC001 `gui/bui_items.c:284` function alone is not documented
+- DOC001 `gui/bui_items.c:388` function container_box_of is not documented
+- DOC001 `gui/bui_items.c:410` function table is not documented
+- DOC001 `gui/bui_items.c:420` function container is not documented
+- DOC001 `gui/bui_items.c:465` function row is not documented
+- DOC001 `gui/bui_items.c:542` function inside is not documented
+- DOC001 `gui/bui_items.c:619` function width is not documented
+- DOC001 `gui/bui_items.c:663` function measure_item_w_at is not documented
+- DOC001 `gui/bui_items.c:684` function balanced_wrap_width is not documented
+- DOC001 `gui/bui_items.c:736` function item_inner_inset is not documented
+- DOC001 `gui/bui_items.c:746` function measure_item_content_w is not documented
+- DOC001 `gui/bui_items.c:770` function def_width_cap is not documented
+- DOC001 `gui/bui_items.c:792` function item_declared_basis is not documented
+- DOC001 `gui/bui_items.c:806` function nested_cont_basis is not documented
+- DOC001 `gui/bui_items.c:874` function layout is not documented
+- DOC001 `gui/bui_items.c:888` function flex_item_basis is not documented
+- DOC001 `gui/bui_items.c:980` function text_atom_continues_line is not documented
+- DOC001 `gui/bui_items.c:1053` function root_cont_of is not documented
+- DOC001 `gui/bui_keys.c:1` module gui/bui_keys.c is not documented
+- DOC001 `gui/bui_keys.c:3` function control is not documented
+- DOC001 `gui/bui_keys.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_keys.c:189` function loop is not documented
+- DOC001 `gui/bui_keys.c:448` function fip_close_bar is not documented
+- DOC001 `gui/bui_keys.c:533` function fip_hot_at is not documented
+- DOC001 `gui/bui_layout.h:1` module gui/bui_layout.h is not documented
+- DOC001 `gui/bui_layout.h:23` struct rc_frag is not documented
+- DOC001 `gui/bui_layout.h:89` enum rc_rowkind is not documented
+- DOC001 `gui/bui_layout.h:90` type_alias kind is not documented
+- DOC001 `gui/bui_layout.h:91` struct rc_row is not documented
+- DOC001 `gui/bui_layout.h:143` method rc_box.smaller is not documented
+- DOC001 `gui/bui_layout.h:182` struct rc_oof_sub is not documented
+- DOC001 `gui/bui_layout.h:193` macro RC_TABLE_SOLVED_N is not documented
+- DOC001 `gui/bui_layout.h:195` struct rc_layout is not documented
+- DOC001 `gui/bui_layout.h:346` macro RC_IBOX_MAX is not documented
+- DOC001 `gui/bui_layout.h:348` macro RC_BOX_STACK_MAX is not documented
+- DOC001 `gui/bui_layout.h:361` struct rc_state is not documented
+- DOC001 `gui/bui_layout.h:525` function it is not documented
+- DOC001 `gui/bui_layout.h:565` macro RC_DEFER_RANGES is not documented
+- DOC001 `gui/bui_layout.h:573` struct rc_defer is not documented
+- DOC001 `gui/bui_layout.h:573` type_alias col is not documented
+- DOC001 `gui/bui_layout.h:606` macro BUI_CONIC_SLICES is not documented
+- DOC001 `gui/bui_layout.h:608` macro ROW_PAINT_ALL is not documented
+- DOC001 `gui/bui_layout.h:609` macro ROW_PAINT_BAND is not documented
+- DOC001 `gui/bui_layout.h:610` macro ROW_PAINT_CONTENT is not documented
+- DOC001 `gui/bui_layout.h:663` macro PDF_MARGIN is not documented
+- DOC001 `gui/bui_layout.h:694` macro FRAME_BOX_MAX is not documented
+- DOC001 `gui/bui_layout.h:699` type_alias node is not documented
+- DOC001 `gui/bui_layout.h:700` struct frag_hit is not documented
+- DOC001 `gui/bui_layout.h:705` macro BOX_HIT_MAX is not documented
+- DOC001 `gui/bui_layout.h:724` macro FBW_W is not documented
+- DOC001 `gui/bui_layout.h:726` macro FBW_HEADER is not documented
+- DOC001 `gui/bui_layout.h:727` macro FBW_TABBAR is not documented
+- DOC001 `gui/bui_layout.h:728` macro FBW_TOP is not documented
+- DOC001 `gui/bui_layout.h:731` macro FBW_LINE is not documented
+- DOC001 `gui/bui_layout.h:732` macro FBW_GUTTER is not documented
+- DOC001 `gui/bui_layout.h:733` macro FBW_MIN_SPLIT is not documented
+- DOC001 `gui/bui_layout.h:734` macro FBW_MAX_SPLIT is not documented
+- DOC001 `gui/bui_layout.h:735` macro FBW_COPY_BTN_W is not documented
+- DOC001 `gui/bui_layout.h:738` struct freebug_window is not documented
+- DOC001 `gui/bui_load.c:1` module gui/bui_load.c is not documented
+- DOC001 `gui/bui_load.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_load.c:82` function build_js_filter is not documented
+- DOC001 `gui/bui_load.c:365` function proxy is not documented
+- DOC001 `gui/bui_load.c:378` function is_https_url is not documented
+- DOC001 `gui/bui_load.c:432` function input_is_editable is not documented
+- DOC001 `gui/bui_load.c:496` function replaced_edges is not documented
+- DOC001 `gui/bui_load.c:520` function repl_edges_x is not documented
+- DOC001 `gui/bui_load.c:524` function repl_edges_y is not documented
+- DOC001 `gui/bui_load.c:566` function image_display_size is not documented
+- DOC001 `gui/bui_load.c:642` function placeholder_display_size is not documented
+- DOC001 `gui/bui_load.c:773` function img_css_h is not documented
+- DOC001 `gui/bui_load.c:775` function surface_from_pixels is not documented
+- DOC001 `gui/bui_load.c:834` function fetch_follow_navigable is not documented
+- DOC001 `gui/bui_load.c:840` function fetch_post_navigable is not documented
+- DOC001 `gui/bui_load.c:864` function page_host_allowlisted is not documented
+- DOC001 `gui/bui_load.c:873` function ui_set_operator_insecure is not documented
+- DOC001 `gui/bui_load.c:874` function apply_operator_override is not documented
+- DOC001 `gui/bui_load.c:917` function net_ctx_unlock is not documented
+- DOC001 `gui/bui_load.c:1004` function gui_subresource_fetch is not documented
+- DOC001 `gui/bui_load.c:1018` function gui_net_ctx_free is not documented
+- DOC001 `gui/bui_load.c:1025` function gui_net_ctx_new is not documented
+- DOC001 `gui/bui_load.c:1046` function gui_async_fetch is not documented
+- DOC001 `gui/bui_load.c:1094` function gui_image_fetch is not documented
+- DOC001 `gui/bui_load.c:1132` function proceed is not documented
 - DOC001 `gui/bui_mask_img.c:17` function bui_paint_mask_image is not documented
+- DOC001 `gui/bui_media.c:1` module gui/bui_media.c is not documented
+- DOC001 `gui/bui_media.c:3` function bar is not documented
+- DOC001 `gui/bui_media.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_media.c:63` function dies is not documented
+- DOC001 `gui/bui_media.c:86` function descriptors is not documented
+- DOC001 `gui/bui_media.c:167` function again is not documented
+- DOC001 `gui/bui_media.c:214` function video_stop is not documented
+- DOC001 `gui/bui_media.c:496` function blocking is not documented
+- DOC001 `gui/bui_media.c:542` function video_stop is not documented
+- DOC001 `gui/bui_media.c:658` function blit_video_frame is not documented
+- DOC001 `gui/bui_media.c:686` function paint_video_row is not documented
 - DOC001 `gui/bui_menu.c:1` module gui/bui_menu.c is not documented
 - DOC001 `gui/bui_menu.c:12` macro BUI_MENU_RADIUS is not documented
 - DOC001 `gui/bui_menu.c:13` macro BUI_MENU_ROW_RADIUS is not documented
@@ -735,165 +819,122 @@ DOC001: 2707, DOC004: 1
 - DOC001 `gui/bui_menu.c:16` macro BUI_MENU_SHADOW is not documented
 - DOC001 `gui/bui_menu.c:18` macro BUI_MENU_DIM is not documented
 - DOC001 `gui/bui_menu.c:79` function bui_paint_menu is not documented
-- DOC001 `gui/bui_theme.c:1` module gui/bui_theme.c is not documented
-- DOC001 `gui/freedom_view.c:1` module gui/freedom_view.c is not documented
-- DOC001 `gui/freedom_view.c:10` macro _POSIX_C_SOURCE is not documented
-- DOC001 `gui/freedom_view.c:37` function main is not documented
-- DOC001 `gui/ui_render.c:1` module gui/ui_render.c is not documented
-- DOC001 `gui/ui_render.c:10` macro _GNU_SOURCE is not documented
-- DOC001 `gui/ui_render.c:29` macro UI_MARGIN is not documented
-- DOC001 `gui/ui_render.c:67` struct ui_window is not documented
-- DOC001 `gui/ui_render.c:410` function ui_run_text_view is not documented
-- DOC001 `include/about_page.h:1` module include/about_page.h is not documented
-- DOC001 `include/about_page.h:14` enum ab_page is not documented
-- DOC001 `include/anchor.h:1` module include/anchor.h is not documented
-- DOC001 `include/anchor.h:23` macro ANC_MAX_FRAGMENT is not documented
-- DOC001 `include/anchor.h:26` enum anc_kind is not documented
-- DOC001 `include/anchor.h:35` function fit is not documented
-- DOC001 `include/anti_fp.h:1` module include/anti_fp.h is not documented
-- DOC001 `include/anti_fp.h:22` macro FP_TIMER_RESOLUTION_MS is not documented
-- DOC001 `include/anti_fp.h:33` macro FP_ACCEPT_LANGUAGE is not documented
-- DOC001 `include/anti_fp.h:46` macro FP_SEC_FETCH_MODE_NAV is not documented
-- DOC001 `include/anti_fp.h:47` macro FP_SEC_FETCH_SITE_NONE is not documented
-- DOC001 `include/anti_fp.h:48` macro FP_SEC_FETCH_USER_ON is not documented
-- DOC001 `include/anti_fp.h:52` function fp_timer_resolution_ms is not documented
-- DOC001 `include/anti_fp.h:53` function fp_coarsen_time_ms is not documented
-- DOC001 `include/anti_fp.h:57` function fp_user_agent is not documented
-- DOC001 `include/anti_fp.h:58` function fp_accept_language is not documented
-- DOC001 `include/anti_fp.h:64` function fp_device_memory_gb is not documented
-- DOC001 `include/anti_fp.h:67` function properties is not documented
-- DOC001 `include/anti_fp.h:91` function domain is not documented
-- DOC001 `include/anti_fp.h:93` function probability is not documented
-- DOC001 `include/app_menu.h:1` module include/app_menu.h is not documented
-- DOC001 `include/app_menu.h:15` macro AM_PANEL_W is not documented
-- DOC001 `include/app_menu.h:26` enum am_action is not documented
-- DOC001 `include/app_menu.h:43` enum am_part is not documented
-- DOC001 `include/app_menu.h:50` type_alias action is not documented
-- DOC001 `include/app_menu.h:51` struct am_item is not documented
-- DOC001 `include/app_menu.h:57` type_alias h is not documented
-- DOC001 `include/app_menu.h:58` struct am_rect is not documented
-- DOC001 `include/app_menu.h:59` type_alias panel is not documented
-- DOC001 `include/app_menu.h:60` struct am_layout is not documented
-- DOC001 `include/app_menu.h:77` function height is not documented
-- DOC001 `include/block_flow.h:26` function ABSENT is not documented
-- DOC001 `include/block_flow.h:33` function bf_collapse_n is not documented
-- DOC001 `include/box_blur.h:21` function wider is not documented
-- DOC001 `include/box_blur.h:27` function alpha is not documented
-- DOC001 `include/box_hit.h:1` module include/box_hit.h is not documented
-- DOC001 `include/box_hit.h:17` struct bh_rect is not documented
-- DOC001 `include/box_style.h:1` module include/box_style.h is not documented
-- DOC001 `include/box_style.h:35` enum bx_display is not documented
-- DOC001 `include/box_style.h:49` type_alias display is not documented
-- DOC001 `include/box_style.h:50` struct bx_box is not documented
-- DOC001 `include/box_style.h:56` enum bx_status is not documented
-- DOC001 `include/box_style.h:115` function box is not documented
-- DOC001 `include/box_style.h:144` function BX_TROLE_NONE is not documented
-- DOC001 `include/box_style.h:226` function block is not documented
-- DOC001 `include/box_style.h:241` function bx_definite_content_h is not documented
-- DOC001 `include/box_style.h:245` function page is not documented
-- DOC001 `include/box_style.h:337` function bx_background_layer is not documented
-- DOC001 `include/box_tree.h:1` module include/box_tree.h is not documented
-- DOC001 `include/box_tree.h:34` function closed is not documented
-- DOC001 `include/box_tree.h:36` macro BT_MAX_CHILDREN is not documented
-- DOC001 `include/box_tree.h:48` macro BT_POS_RELATIVE is not documented
-- DOC001 `include/box_tree.h:49` macro BT_POS_ABSOLUTE is not documented
-- DOC001 `include/box_tree.h:50` macro BT_POS_FIXED is not documented
-- DOC001 `include/box_tree.h:51` macro BT_POS_STICKY is not documented
-- DOC001 `include/box_tree.h:59` macro BT_ALIGN_CENTER is not documented
-- DOC001 `include/box_tree.h:60` macro BT_ALIGN_END is not documented
-- DOC001 `include/box_tree.h:61` macro BT_ALIGN_STRETCH is not documented
-- DOC001 `include/box_tree.h:65` macro BT_MAUTO_RIGHT is not documented
-- DOC001 `include/box_tree.h:67` struct bt_node is not documented
-- DOC001 `include/box_tree.h:101` method bt_node.one is not documented
-- DOC001 `include/box_tree.h:117` method bt_node.line is not documented
-- DOC001 `include/box_tree.h:155` enum bt_status is not documented
-- DOC001 `include/box_tree.h:164` function node is not documented
-- DOC001 `include/box_tree.h:212` function flow is not documented
-- DOC001 `include/box_tree.h:219` function bottom is not documented
-- DOC001 `include/box_tree.h:226` function placed is not documented
-- DOC001 `include/box_tree.h:265` function bt_oof_root is not documented
-- DOC001 `include/box_tree.h:281` function insets is not documented
-- DOC001 `include/browser.h:1` module include/browser.h is not documented
-- DOC001 `include/browser.h:21` macro BROWSER_URL_MAX is not documented
-- DOC001 `include/browser.h:25` macro BROWSER_STATUS_DURATION_MS is not documented
-- DOC001 `include/browser.h:27` struct browser_state is not documented
-- DOC001 `include/browser.h:65` enum browser_status is not documented
-- DOC001 `include/browser.h:76` function state is not documented
-- DOC001 `include/browser.h:85` function browser_set_page is not documented
-- DOC001 `include/browser.h:104` function one is not documented
-- DOC001 `include/browser.h:108` function browser_abort_pending is not documented
-- DOC001 `include/browser.h:109` function browser_has_pending is not documented
-- DOC001 `include/browser.h:123` function browser_entry_scroll is not documented
-- DOC001 `include/browser.h:127` function browser_can_forward is not documented
-- DOC001 `include/browser.h:128` function browser_current_url is not documented
-- DOC001 `include/browser.h:175` function copied is not documented
-- DOC001 `include/cached_fetch.h:1` module include/cached_fetch.h is not documented
-- DOC001 `include/cached_fetch.h:31` function cf_store is not documented
-- DOC001 `include/canvas2d.h:1` module include/canvas2d.h is not documented
-- DOC001 `include/canvas2d.h:22` macro C2D_MAX_PIXELS is not documented
-- DOC001 `include/canvas2d.h:23` macro C2D_MAX_SIDE is not documented
-- DOC001 `include/canvas2d.h:24` macro C2D_MAX_STATE is not documented
-- DOC001 `include/canvas2d.h:25` macro C2D_MAX_DASH is not documented
-- DOC001 `include/canvas2d.h:26` macro C2D_MAX_STOPS is not documented
-- DOC001 `include/canvas2d.h:34` macro C2D_MAX_CLIP_DATA is not documented
-- DOC001 `include/canvas2d.h:38` enum c2d_status is not documented
-- DOC001 `include/canvas2d.h:46` enum c2d_cap is not documented
-- DOC001 `include/canvas2d.h:47` enum c2d_join is not documented
-- DOC001 `include/canvas2d.h:51` function c2d_free is not documented
-- DOC001 `include/canvas2d.h:55` function c2d_width is not documented
-- DOC001 `include/canvas2d.h:56` function c2d_height is not documented
-- DOC001 `include/canvas2d.h:60` function c2d_restore is not documented
-- DOC001 `include/canvas2d.h:61` function c2d_set_transform is not documented
-- DOC001 `include/canvas2d.h:62` function c2d_transform is not documented
-- DOC001 `include/canvas2d.h:63` function c2d_get_transform is not documented
-- DOC001 `include/canvas2d.h:64` function c2d_set_global_alpha is not documented
-- DOC001 `include/canvas2d.h:65` function c2d_global_alpha is not documented
-- DOC001 `include/canvas2d.h:69` function c2d_composite is not documented
-- DOC001 `include/canvas2d.h:70` function c2d_set_line_width is not documented
-- DOC001 `include/canvas2d.h:71` function c2d_set_line_cap is not documented
-- DOC001 `include/canvas2d.h:72` function c2d_set_line_join is not documented
-- DOC001 `include/canvas2d.h:73` function c2d_set_miter_limit is not documented
-- DOC001 `include/canvas2d.h:76` function c2d_set_smoothing is not documented
-- DOC001 `include/canvas2d.h:89` function c2d_move_to is not documented
-- DOC001 `include/canvas2d.h:90` function c2d_line_to is not documented
-- DOC001 `include/canvas2d.h:91` function c2d_close_path is not documented
-- DOC001 `include/canvas2d.h:92` function c2d_quad_to is not documented
-- DOC001 `include/canvas2d.h:93` function c2d_bezier_to is not documented
-- DOC001 `include/canvas2d.h:99` function c2d_rect is not documented
-- DOC001 `include/canvas2d.h:100` function c2d_fill is not documented
-- DOC001 `include/canvas2d.h:101` function c2d_stroke is not documented
-- DOC001 `include/canvas2d.h:102` function c2d_clip is not documented
-- DOC001 `include/canvas2d.h:103` function c2d_is_point_in_path is not documented
-- DOC001 `include/canvas2d.h:108` function c2d_path_unstash is not documented
-- DOC001 `include/canvas2d.h:112` function c2d_stroke_rect is not documented
-- DOC001 `include/canvas2d.h:113` function c2d_clear_rect is not documented
-- DOC001 `include/canvas2d.h:143` function written is not documented
-- DOC001 `include/chrome_layout.h:1` module include/chrome_layout.h is not documented
-- DOC001 `include/chrome_layout.h:22` macro CHL_TAB_MAX_W is not documented
-- DOC001 `include/chrome_layout.h:23` macro CHL_TAB_GAP is not documented
-- DOC001 `include/chrome_layout.h:27` macro CHL_WIN_BTN_W is not documented
-- DOC001 `include/chrome_layout.h:28` macro CHL_DRAG_MIN is not documented
-- DOC001 `include/chrome_layout.h:32` macro CHL_ID_W is not documented
-- DOC001 `include/chrome_layout.h:38` enum chl_status is not documented
-- DOC001 `include/chrome_layout.h:39` type_alias h is not documented
-- DOC001 `include/chrome_layout.h:40` struct chl_rect is not documented
-- DOC001 `include/chrome_layout.h:42` enum chl_part is not documented
-- DOC001 `include/chrome_layout.h:62` type_alias width is not documented
-- DOC001 `include/chrome_layout.h:63` struct chl_layout is not documented
-- DOC001 `include/chrome_layout.h:88` function chl_tab_close_rect is not documented
-- DOC001 `include/chrome_layout.h:118` macro CHL_FIND_BTN is not documented
-- DOC001 `include/chrome_layout.h:121` enum chl_find_part is not documented
-- DOC001 `include/chrome_layout.h:129` type_alias close is not documented
-- DOC001 `include/chrome_layout.h:130` struct chl_findbar is not documented
-- DOC001 `include/chrome_layout.h:143` enum chl_identity is not documented
-- DOC001 `include/compositor.h:1` module include/compositor.h is not documented
-- DOC001 `include/css.h:1` module include/css.h is not documented
-- DOC001 `include/css.h:30` enum css_status is not documented
-- DOC001 `include/css.h:36` enum css_align is not documented
-- DOC001 `include/css.h:44` enum css_display is not documented
-- DOC001 `include/css.h:83` macro CSS_DISP_INNER_MASK is not documented
-- DOC001 `include/css.h:85` enum css_justify is not documented
-- DOC001 `include/css.h:100` function verbatim is not documented
-- DOC001 `include/css.h:105` macro CSS_GRAD_STOPS_MAX is not documented
-- DOC001 `include/css.h:113` macro CSS_LINE_ABS_MAX_PX is not documented
-- ... 2208 more in `api/warnings.jsonl`
+- DOC001 `gui/bui_nav.c:1` module gui/bui_nav.c is not documented
+- DOC001 `gui/bui_nav.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_nav.c:23` function reference is not documented
+- DOC001 `gui/bui_nav.c:45` function load is not documented
+- DOC001 `gui/bui_nav.c:99` function gui_ws_emit is not documented
+- DOC001 `gui/bui_nav.c:178` function ws_apply_ops is not documented
+- DOC001 `gui/bui_nav.c:189` function sf_ws_url_check is not documented
+- DOC001 `gui/bui_nav.c:301` function tab_index_of_uid is not documented
+- DOC001 `gui/bui_nav.c:620` function more is not documented
+- DOC001 `gui/bui_nav.c:645` function apply_click_result is not documented
+- DOC001 `gui/bui_nav.c:938` function input_at_point is not documented
+- DOC001 `gui/bui_nav.c:962` function GET is not documented
+- DOC001 `gui/bui_oof.c:1` module gui/bui_oof.c is not documented
+- DOC001 `gui/bui_oof.c:3` function subtrees is not documented
+- DOC001 `gui/bui_oof.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_oof.c:104` function band_common_box is not documented
+- DOC001 `gui/bui_oof.c:163` function context is not documented
+- DOC001 `gui/bui_oof.c:167` function row is not documented
+- DOC001 `gui/bui_oof.c:331` function beside is not documented
+- DOC001 `gui/bui_oof.c:542` function width is not documented
+- DOC001 `gui/bui_oof.c:594` function x is not documented
+- DOC001 `gui/bui_oof.c:815` function layout_float_band is not documented
+- DOC001 `gui/bui_oof.c:1190` function flow is not documented
+- DOC001 `gui/bui_oof.c:1208` function it is not documented
+- DOC001 `gui/bui_oof.c:1301` function yet is not documented
+- DOC001 `gui/bui_oof.c:1316` function layout_doc is not documented
+- DOC001 `gui/bui_oof.c:1372` function chain is not documented
+- DOC001 `gui/bui_oof.c:1458` function first is not documented
+- DOC001 `gui/bui_oof.c:1491` function anchor is not documented
+- DOC001 `gui/bui_oof.c:1560` function key is not documented
+- DOC001 `gui/bui_oof.c:1562` function inline is not documented
+- DOC001 `gui/bui_oof.c:1597` function have is not documented
+- DOC001 `gui/bui_oof.c:1618` function standalone is not documented
+- DOC001 `gui/bui_oof.c:1647` function line is not documented
+- DOC001 `gui/bui_paint.c:1` module gui/bui_paint.c is not documented
+- DOC001 `gui/bui_paint.c:6` macro _GNU_SOURCE is not documented
+- DOC001 `gui/bui_paint.c:23` function align_inline_boxes is not documented
+- DOC001 `gui/bui_paint.c:60` function upstream is not documented
+- DOC001 `gui/bui_paint.c:267` function rect is not documented
+- DOC001 `gui/bui_paint.c:271` function text is not documented
+- DOC001 `gui/bui_paint.c:344` function spaced is not documented
+- DOC001 `gui/bui_paint.c:497` function paint_box_decoration is not documented
+- DOC001 `gui/bui_paint.c:567` function layer is not documented
+- DOC001 `gui/bui_paint.c:615` function widths is not documented
+- DOC001 `gui/bui_paint.c:651` function cairo_set_dash is not documented
+- DOC001 `gui/bui_paint.c:654` function cairo_set_dash is not documented
+- DOC001 `gui/bui_paint.c:700` function cairo_set_dash is not documented
+- DOC001 `gui/bui_paint.c:703` function cairo_set_dash is not documented
+- DOC001 `gui/bui_paint.c:723` function convention is not documented
+- DOC001 `gui/bui_paint.c:761` function cairo_set_dash is not documented
+- DOC001 `gui/bui_paint.c:764` function cairo_set_dash is not documented
+- DOC001 `gui/bui_paint.c:856` function cairo_set_dash is not documented
+- DOC001 `gui/bui_paint.c:858` function cairo_set_dash is not documented
+- DOC001 `gui/bui_paint.c:911` function exactly is not documented
+- DOC001 `gui/bui_paint.c:970` function fip_clear_hits is not documented
+- DOC001 `gui/bui_paint.c:1069` function paint_content_row is not documented
+- DOC001 `gui/bui_paint.c:1075` function paint_content_row_ex is not documented
+- DOC001 `gui/bui_paint.c:1132` function bg is not documented
+- DOC001 `gui/bui_shared.h:1` module gui/bui_shared.h is not documented
+- DOC001 `gui/bui_shared.h:11` function now_ms is not documented
+- DOC001 `gui/bui_shared.h:12` function apply_theme is not documented
+- DOC001 `gui/bui_shared.h:13` function apply_zoom is not documented
+- DOC001 `gui/bui_shared.h:15` function ensure_buffer is not documented
+- DOC001 `gui/bui_shared.h:16` function read_file is not documented
+- DOC001 `gui/bui_shared.h:17` function read_file_bounded is not documented
+- DOC001 `gui/bui_shared.h:18` function build_file_origin is not documented
+- DOC001 `gui/bui_shared.h:19` function build_host_filter is not documented
+- DOC001 `gui/bui_shared.h:20` function build_js_filter is not documented
+- DOC001 `gui/bui_shared.h:21` function build_impersonate_optin is not documented
+- DOC001 `gui/bui_shared.h:22` function freedom_write_dir is not documented
+- DOC001 `gui/bui_shared.h:23` function aa_commit is not documented
+- DOC001 `gui/bui_shared.h:24` function add_current_host_to_list is not documented
+- DOC001 `gui/bui_shared.h:25` function load_favorites is not documented
+- DOC001 `gui/bui_shared.h:26` function omni_refresh is not documented
+- DOC001 `gui/bui_shared.h:27` function profile_sync is not documented
+- DOC001 `gui/bui_shared.h:28` function remember_visit is not documented
+- DOC001 `gui/bui_shared.h:29` function bookmark_star_state is not documented
+- DOC001 `gui/bui_shared.h:30` function bookmark_toggle_current is not documented
+- DOC001 `gui/bui_shared.h:31` function init_net_config is not documented
+- DOC001 `gui/bui_shared.h:32` function is_https_url is not documented
+- DOC001 `gui/bui_shared.h:33` function is_overlay_http_url is not documented
+- DOC001 `gui/bui_shared.h:34` function host_from_url is not documented
+- DOC001 `gui/bui_shared.h:35` function toggle_fullscreen is not documented
+- DOC001 `gui/bui_shared.h:36` function input_is_editable is not documented
+- DOC001 `gui/bui_shared.h:37` function free_images is not documented
+- DOC001 `gui/bui_shared.h:38` function find_image is not documented
+- DOC001 `gui/bui_shared.h:39` function free_bg_images is not documented
+- DOC001 `gui/bui_shared.h:40` function find_bg_image is not documented
+- DOC001 `gui/bui_shared.h:42` function repl_edges_x is not documented
+- DOC001 `gui/bui_shared.h:43` function repl_edges_y is not documented
+- DOC001 `gui/bui_shared.h:44` function set_packed_rgba is not documented
+- DOC001 `gui/bui_shared.h:45` function paint_replaced_frame is not documented
+- DOC001 `gui/bui_shared.h:48` function image_display_size is not documented
+- DOC001 `gui/bui_shared.h:50` function image_is_alt_text is not documented
+- DOC001 `gui/bui_shared.h:51` function image_alt_flows is not documented
+- DOC001 `gui/bui_shared.h:52` function placeholder_display_size is not documented
+- DOC001 `gui/bui_shared.h:54` function rebuild_inputs is not documented
+- DOC001 `gui/bui_shared.h:55` function refresh_inputs is not documented
+- DOC001 `gui/bui_shared.h:56` function find_input_state is not documented
+- DOC001 `gui/bui_shared.h:57` function set_doc is not documented
+- DOC001 `gui/bui_shared.h:58` function clear_doc is not documented
+- DOC001 `gui/bui_shared.h:59` function load_requests_reset is not documented
+- DOC001 `gui/bui_shared.h:60` function set_cache is not documented
+- DOC001 `gui/bui_shared.h:61` function img_css_w is not documented
+- DOC001 `gui/bui_shared.h:62` function img_css_h is not documented
+- DOC001 `gui/bui_shared.h:63` function surface_from_pixels is not documented
+- DOC001 `gui/bui_shared.h:65` function apply_auth is not documented
+- DOC001 `gui/bui_shared.h:73` function page_policy_host is not documented
+- DOC001 `gui/bui_shared.h:74` function page_host_allowlisted is not documented
+- DOC001 `gui/bui_shared.h:76` function apply_operator_override is not documented
+- DOC001 `gui/bui_shared.h:78` function net_ctx_lock is not documented
+- DOC001 `gui/bui_shared.h:79` function net_ctx_unlock is not documented
+- DOC001 `gui/bui_shared.h:80` function gui_subresource_fetch is not documented
+- DOC001 `gui/bui_shared.h:84` function gui_net_ctx_free is not documented
+- DOC001 `gui/bui_shared.h:85` function gui_net_ctx_new is not documented
+- DOC001 `gui/bui_shared.h:86` function gui_net_ctx_retire is not documented
+- DOC001 `gui/bui_shared.h:87` function gui_async_fetch is not documented
+- DOC001 `gui/bui_shared.h:91` function gui_image_fetch is not documented
+- ... 3199 more in `api/warnings.jsonl`

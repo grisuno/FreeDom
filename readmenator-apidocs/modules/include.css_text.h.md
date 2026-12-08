@@ -66,6 +66,8 @@ int ct_interp_opacity(const char *v);
 
 **Returns:** `int`
 
+*Called by:* [`interp_opacity`](src.css.c.md#interp_opacity)
+
 ---
 
 <a id="ct_interp_valign"></a>
@@ -127,6 +129,8 @@ int ct_interp_transition_property(const char *v);
 | `v` | `char *` |  |  |
 
 **Returns:** `int`
+
+*Called by:* [`interp_transition_property`](src.css.c.md#interp_transition_property)
 
 ---
 

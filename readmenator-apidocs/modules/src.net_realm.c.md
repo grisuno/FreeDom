@@ -64,7 +64,7 @@ nr_realm nr_classify_url(const char *url)
 
 *Calls:* [`nr_classify_host`](#nr_classify_host)
 
-*Called by:* [`proceed`](gui.browser_ui.c.md#proceed), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`nr_route_for`](#nr_route_for)
+*Called by:* [`prepare_fetch`](gui.bui_load.c.md#prepare_fetch), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`nr_route_for`](#nr_route_for)
 
 ---
 
@@ -89,7 +89,7 @@ nr_route nr_route_for(const char *url, nr_config cfg)
 
 *Calls:* [`nr_classify_url`](#nr_classify_url)
 
-*Called by:* [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`gets`](src.freedom.c.md#gets)
+*Called by:* [`site_panel_now`](gui.bui_events.c.md#site_panel_now), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`gets`](src.freedom.c.md#gets)
 
 ---
 

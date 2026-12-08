@@ -92,6 +92,8 @@ jd_status jd_inject_video_shim(js_context *ctx)
 
 *Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
 ---
 
 <a id="jd_process_iframes"></a>

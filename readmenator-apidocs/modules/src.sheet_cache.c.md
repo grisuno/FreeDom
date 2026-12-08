@@ -33,10 +33,10 @@ flowchart LR
     n_src_sheet_cache_c__shc_free(["shc_free"])
     n_src_sheet_cache_c__shc_release(["shc_release"])
     n_src_sheet_cache_c__shc_acquire(["shc_acquire"])
-    n_src_css_c__css_parse_scoped["css.css_parse_scoped"]
+    n_src_css_rebase_c__css_parse_scoped["css_rebase.css_parse_scoped"]
     n_src_sheet_cache_c__shc_free --> n_src_sheet_cache_c__shc_release
     n_src_sheet_cache_c__shc_acquire --> n_src_sheet_cache_c__shc_release
-    n_src_sheet_cache_c__shc_acquire -.-> n_src_css_c__css_parse_scoped
+    n_src_sheet_cache_c__shc_acquire -.-> n_src_css_rebase_c__css_parse_scoped
 ```
 
 ## Structs
@@ -247,6 +247,6 @@ Returns NULL on a NULL key, a NULL text with len > 0, len == SIZE_MAX, or OOM of
 
 > **Inherited:** Documentation from [`shc_acquire`](#shc_acquire) (include/sheet_cache.h:60).
 
-*Calls:* [`css_parse_scoped`](src.css.c.md#css_parse_scoped), [`shc_release`](#shc_release)
+*Calls:* [`css_parse_scoped`](src.css_rebase.c.md#css_parse_scoped), [`shc_release`](#shc_release)
 
 ---

@@ -26,7 +26,7 @@
 
 **Returns:** `*`
 
-*Called by:* [`UI_MAX_TABS`](gui.browser_ui.c.md#ui_max_tabs)
+*Called by:* [`UI_MAX_TABS`](gui.bui_window.h.md#ui_max_tabs)
 
 ---
 
@@ -181,6 +181,8 @@ jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double
 
 **Returns:** `jd_status`
 
+*Called by:* [`child_load`](src.tab_child.c.md#child_load)
+
 ---
 
 <a id="jd_install_indexeddb"></a>
@@ -200,5 +202,7 @@ jd_status jd_install_indexeddb(js_context *ctx)
 | `ctx` | `js_context *` |  |  |
 
 **Returns:** `jd_status`
+
+*Called by:* [`child_load`](src.tab_child.c.md#child_load)
 
 ---

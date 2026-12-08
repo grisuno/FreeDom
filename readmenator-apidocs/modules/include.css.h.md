@@ -155,7 +155,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 **Returns:** `*`
 
-*Called by:* [`function`](src.css.c.md#function)
+*Called by:* [`function`](src.css_expand_fx.c.md#function)
 
 <a id="css_style-scaley"></a>
 
@@ -331,7 +331,7 @@ typedef struct css_drop_log
 
 Optional write-only sink the parser fills while parsing.
 
-[`items`](gui.browser_ui.c.md#items) is CALLER-OWNED (the parser allocates nothing, so the log adds no OOM path); items == NULL or cap == 0 disables the listing but NOT the counting, so a report can always state the true magnitude ("N dropped, first M listed") instead of silently understating it. Nothing recorded here feeds back into the cascade.
+[`items`](gui.bui_container.c.md#items) is CALLER-OWNED (the parser allocates nothing, so the log adds no OOM path); items == NULL or cap == 0 disables the listing but NOT the counting, so a report can always state the true magnitude ("N dropped, first M listed") instead of silently understating it. Nothing recorded here feeds back into the cascade.
 
 ---
 
@@ -1931,6 +1931,8 @@ object-position packed in one int so it crosses the IPC codec as ONE field: ((x_
 
 0 = not declared = centred.
 
+*Called by:* [`interp_object_pos`](src.css.c.md#interp_object_pos)
+
 ---
 
 <a id="css_objpos_x"></a>
@@ -1943,6 +1945,8 @@ object-position packed in one int so it crosses the IPC codec as ONE field: ((x_
 #define CSS_OBJPOS_X(p)
 ```
 
+*Called by:* [`blit_image_box`](gui.bui_docflow.c.md#blit_image_box)
+
 ---
 
 <a id="css_objpos_y"></a>
@@ -1954,6 +1958,8 @@ object-position packed in one int so it crosses the IPC codec as ONE field: ((x_
 ```c
 #define CSS_OBJPOS_Y(p)
 ```
+
+*Called by:* [`blit_image_box`](gui.bui_docflow.c.md#blit_image_box)
 
 ---
 
@@ -2167,7 +2173,7 @@ INT_MIN+4
 
 True when [`v`](src.css_color.c.md#v) is one of the intrinsic keywords above.
 
-*Called by:* [`bx_width_cap`](src.box_style.c.md#bx_width_cap)
+*Called by:* [`bx_width_cap`](src.box_style.c.md#bx_width_cap), [`css_hbox_resolve`](src.pv_container.c.md#css_hbox_resolve), [`resolve_context`](src.pv_inline.c.md#resolve_context)
 
 ---
 

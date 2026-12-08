@@ -104,7 +104,7 @@ ft_status ft_search(const ft_piece *pieces, size_t n, const uint32_t *q, size_t 
 
 **Returns:** `ft_status`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_find_text.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_find_text.c.md#llvmfuzzertestoneinput), [`fip_sync`](gui.bui_paint.c.md#fip_sync)
 
 ---
 

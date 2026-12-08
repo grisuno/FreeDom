@@ -42,7 +42,7 @@ ab_page ab_classify(const char *url, const char **query)
 
 **Returns:** `ab_page`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput), [`arrives`](gui.browser_ui.c.md#arrives)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput), [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`arrives`](gui.bui_tabs.c.md#arrives)
 
 ---
 

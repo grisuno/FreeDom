@@ -191,7 +191,7 @@ dom_status dom_build(const hp_document *doc, dom_index **out)
 
 *Calls:* [`hp_document_root`](include.html_parse.h.md#hp_document_root), [`dom_free`](#dom_free)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`run_js`](src.tab.c.md#run_js)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js)
 
 ---
 
@@ -238,6 +238,8 @@ uint64_t dom_mutation_count(const dom_index *idx)
 | `idx` | `dom_index *` |  |  |
 
 **Returns:** `uint64_t`
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -1265,7 +1267,7 @@ const void *dom_native_node(const dom_index *idx, dom_node_id node)
 
 **Returns:** `void *`
 
-*Called by:* [`navigation`](src.tab.c.md#navigation)
+*Called by:* [`child_computed_style`](src.tab_child.c.md#child_computed_style), [`navigation`](src.tab_child_ev.c.md#navigation)
 
 ---
 

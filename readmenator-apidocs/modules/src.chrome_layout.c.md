@@ -21,7 +21,7 @@ flowchart LR
     n_src_chrome_layout_c__chl_rect_has(["chl_rect_has"])
     n_src_chrome_layout_c__chl_findbar_hit(["chl_findbar_hit"])
     n_src_chrome_layout_c__CHL_WIDTH_MAX(["CHL_WIDTH_MAX"])
-    n_gui_browser_ui_c__rect["browser_ui.rect"]
+    n_gui_bui_paint_c__rect["bui_paint.rect"]
     n_src_chrome_layout_c__chl_compute(["chl_compute"])
     n_src_chrome_layout_c__chl_identity_label(["chl_identity_label"])
     n_include_js_policy_h__allowlist["js_policy.allowlist"]
@@ -35,11 +35,11 @@ flowchart LR
     n_src_chrome_layout_c__chl_hit --> n_src_chrome_layout_c__chl_tab_close_rect
     n_src_chrome_layout_c__chl_hit --> n_src_chrome_layout_c__chl_tab_rect
     n_src_chrome_layout_c__chl_findbar_hit --> n_src_chrome_layout_c__chl_rect_has
-    n_src_chrome_layout_c__CHL_WIDTH_MAX -.-> n_gui_browser_ui_c__rect
-    n_src_chrome_layout_c__chl_compute -.-> n_gui_browser_ui_c__rect
+    n_src_chrome_layout_c__CHL_WIDTH_MAX -.-> n_gui_bui_paint_c__rect
+    n_src_chrome_layout_c__chl_compute -.-> n_gui_bui_paint_c__rect
     n_src_chrome_layout_c__chl_identity_label -.-> n_include_js_policy_h__allowlist
     n_src_chrome_layout_c__chl_identity_label -.-> n_src_text_shape_c__file
-    n_src_chrome_layout_c__chl_findbar_compute -.-> n_gui_browser_ui_c__rect
+    n_src_chrome_layout_c__chl_findbar_compute -.-> n_gui_bui_paint_c__rect
     n_src_chrome_layout_c__chl_tab_fallback_title -.-> n_src_css_color_c__strncmp
     n_src_chrome_layout_c__chl_tab_fallback_title -.-> n_src_wamr_glue_c__memcpy
 ```
@@ -96,9 +96,9 @@ chl_status chl_compute(double width, int csd, int tab_count, int active, chl_lay
 
 **Returns:** `chl_status`
 
-*Calls:* [`rect`](gui.browser_ui.c.md#rect)
+*Calls:* [`rect`](gui.bui_paint.c.md#rect)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_chrome_layout.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_chrome_layout.c.md#llvmfuzzertestoneinput), [`chrome_of`](gui.bui_tabs.c.md#chrome_of)
 
 ---
 
@@ -181,7 +181,7 @@ chl_part chl_hit(const chl_layout *l, double x, double y, int *tab)
 
 *Calls:* [`chl_rect_has`](#chl_rect_has), [`chl_tab_close_rect`](#chl_tab_close_rect), [`chl_tab_rect`](#chl_tab_rect)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_chrome_layout.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_chrome_layout.c.md#llvmfuzzertestoneinput), [`chrome_hot_at`](gui.bui_tabs.c.md#chrome_hot_at)
 
 ---
 
@@ -338,9 +338,9 @@ A narrow window shrinks the count, then the field.
 
 **Returns:** `chl_status`
 
-*Calls:* [`rect`](gui.browser_ui.c.md#rect)
+*Calls:* [`rect`](gui.bui_paint.c.md#rect)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_chrome_layout.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_chrome_layout.c.md#llvmfuzzertestoneinput), [`fip_click`](gui.bui_keys.c.md#fip_click), [`fip_hot_at`](gui.bui_keys.c.md#fip_hot_at)
 
 ---
 
@@ -366,7 +366,7 @@ chl_find_part chl_findbar_hit(const chl_findbar *f, double x, double y)
 
 *Calls:* [`chl_rect_has`](#chl_rect_has)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_chrome_layout.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_chrome_layout.c.md#llvmfuzzertestoneinput), [`fip_click`](gui.bui_keys.c.md#fip_click), [`fip_hot_at`](gui.bui_keys.c.md#fip_hot_at)
 
 ---
 
@@ -454,6 +454,6 @@ Inset of the identity badge inside the pill.
 
 Largest width the layout honours; anything above is clamped so every sum stays finite.
 
-*Calls:* [`rect`](gui.browser_ui.c.md#rect)
+*Calls:* [`rect`](gui.bui_paint.c.md#rect)
 
 ---

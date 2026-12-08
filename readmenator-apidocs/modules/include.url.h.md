@@ -200,8 +200,6 @@ The pointer aliases s (not owned).
 
 **Returns:** `char *`
 
-*Called by:* [`arrives`](gui.browser_ui.c.md#arrives)
-
 ---
 
 <a id="url"></a>

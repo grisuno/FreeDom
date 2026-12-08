@@ -196,7 +196,12 @@ void cx_sort(cx_item *items, size_t n);                   /* orden de pintado, e
 - **`backdrop-filter: blur(Npx)` (2026-07-19, glassmorphism v1):** la propiedad (y su alias
   `-webkit-backdrop-filter`, ubicuo por herencia Safari) parsea su lista de funciones con la misma
   gramática laxa de `filter` (tokens separados por espacio; funciones no soportadas se ignoran;
-  `url()` y `none` ⇒ nada) pero v1 consume **solo `blur(Npx)`** → `css_style.backdrop_blur`
+  `url()` ⇒ nada) pero v1 consume **solo `blur(Npx)`** → `css_style.backdrop_blur`
+  **Enmienda 2026-12-08 (cascada):** como `filter`, UN valor de `backdrop-filter` es dueño de su
+  slot. `none` y una lista sin `blur()` (`saturate(1.8)`) escriben `backdrop_blur = 0`; una palabra
+  CSS-wide reclama el slot sin escribir. **Dado** `p{backdrop-filter:blur(8px)} p{backdrop-filter:none}`
+  **cuando** se resuelve `p` **entonces** `backdrop_blur == 0` (antes `none` no emitía nada y el
+  blur de la regla anterior sobrevivía: un modal que anula el vidrio seguía desenfocando)
   (px, 0 = sin efecto, clamp 256 en paint como `filter: blur`). **Dado** un header translúcido con
   `backdrop-filter: blur(8px)` sobre contenido ya pintado **cuando** se pinta la caja **entonces**
   el painter (a) fuerza contexto de apilamiento (como `filter`), y (b) ANTES del

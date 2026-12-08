@@ -28,7 +28,7 @@ flowchart LR
     n_src_url_c__url_resolve_file(["url_resolve_file"])
     n_src_url_c__url_history_target(["url_history_target"])
     n_src_url_c__url_split_location(["url_split_location"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_url_c__url_validate_https --> n_src_url_c__url_is_https
@@ -50,7 +50,7 @@ flowchart LR
     n_src_url_c__url_history_target --> n_src_url_c__url_split
     n_src_url_c__url_history_target --> n_src_url_c__url_validate_https
     n_src_url_c__url_split_location --> n_src_url_c__url_split
-    n_src_url_c__url_remove_dot_segments -.-> n_gui_browser_ui_c__strcmp
+    n_src_url_c__url_remove_dot_segments -.-> n_gui_bui_tabs_c__strcmp
     n_src_url_c__url_remove_dot_segments -.-> n_src_css_color_c__strncmp
     n_src_url_c__url_remove_dot_segments -.-> n_src_wamr_glue_c__memcpy
     n_src_url_c__url_omnibox -.-> n_src_wamr_glue_c__memcpy
@@ -187,7 +187,7 @@ url_status url_remove_dot_segments(const char *path, char *out, size_t outsz)
 
 **Returns:** `url_status`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`url_resolve_file`](#url_resolve_file), [`url_resolve_https`](#url_resolve_https)
 
@@ -216,7 +216,7 @@ url_status url_resolve_https(const char *base, const char *ref, char *out, size_
 
 *Calls:* [`url_authority_len`](#url_authority_len), [`url_has_scheme`](#url_has_scheme), [`url_remove_dot_segments`](#url_remove_dot_segments), [`url_validate_https`](#url_validate_https)
 
-*Called by:* [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`rd_build`](src.render_doc.c.md#rd_build), [`sf_resolve_redirect`](src.secure_fetch.c.md#sf_resolve_redirect), [`url_history_target`](#url_history_target)
+*Called by:* [`live_frame_view`](gui.bui_export.c.md#live_frame_view), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`rd_build`](src.render_doc.c.md#rd_build), [`sf_resolve_redirect`](src.secure_fetch.c.md#sf_resolve_redirect), [`url_history_target`](#url_history_target)
 
 ---
 
@@ -263,6 +263,8 @@ url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t
 
 *Calls:* [`url_validate_https`](#url_validate_https), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
+*Called by:* [`go_omnibox`](gui.browser_ui.c.md#go_omnibox)
+
 ---
 
 <a id="url_search_rewrite"></a>
@@ -287,7 +289,7 @@ url_status url_search_rewrite(const char *url, char *out, size_t outsz)
 
 *Calls:* [`url_split`](#url_split), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`arrives`](gui.browser_ui.c.md#arrives), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max)
+*Called by:* [`arrives`](gui.bui_tabs.c.md#arrives), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max)
 
 ---
 
@@ -315,7 +317,7 @@ url_status url_extract_userinfo(const char *url, char *out, size_t outsz, char *
 
 *Calls:* [`host`](include.js_dom.h.md#host), [`url_is_https`](#url_is_https), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`arrives`](gui.browser_ui.c.md#arrives)
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`arrives`](gui.bui_tabs.c.md#arrives)
 
 ---
 
@@ -337,7 +339,7 @@ int url_is_file(const char *s)
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`arrives`](gui.browser_ui.c.md#arrives), [`url_file_path`](#url_file_path), [`url_history_target`](#url_history_target), [`url_resolve_file`](#url_resolve_file)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`load_images`](gui.bui_fetch.c.md#load_images), [`render_current`](gui.bui_fetch.c.md#render_current), [`build_file_origin`](gui.bui_load.c.md#build_file_origin), [`gui_image_fetch_bg`](gui.bui_load.c.md#gui_image_fetch_bg), [`arrives`](gui.bui_tabs.c.md#arrives), [`url_file_path`](#url_file_path), [`url_history_target`](#url_history_target), [`url_resolve_file`](#url_resolve_file)
 
 ---
 
@@ -467,7 +469,7 @@ url_status url_split_location(const char *url, url_parts *out)
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`url_split`](#url_split)
 
-*Called by:* [`jl_m_hist_target`](src.js_location.c.md#jl_m_hist_target)
+*Called by:* [`jl_m_hist_target`](src.js_location.c.md#jl_m_hist_target), [`child_load`](src.tab_child.c.md#child_load)
 
 ---
 

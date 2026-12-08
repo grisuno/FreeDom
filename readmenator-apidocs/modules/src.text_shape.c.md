@@ -63,20 +63,20 @@ flowchart LR
     n_src_text_shape_c__tsh_webfont_clear(["tsh_webfont_clear"])
     n_src_text_shape_c__tsh_webfont_register(["tsh_webfont_register"])
     n_include_webfont_h__wf_name_hash["webfont.wf_name_hash"]
-    n_gui_browser_ui_c__resolve["browser_ui.resolve"]
+    n_gui_bui_tabs_c__resolve["bui_tabs.resolve"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_text_shape_c__TSH_SUBS_MAX(["TSH_SUBS_MAX"])
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_text_shape_c__tsh_measure(["tsh_measure"])
     n_src_text_shape_c__tsh_pick_from_list --> n_src_text_shape_c__tsh_family_is_generic
     n_src_text_shape_c__tsh_local_handle --> n_src_text_shape_c__tsh_pick_from_list
     n_src_text_shape_c__TSH_MAX_RUNS --> n_src_text_shape_c__tsh_segment
     n_src_text_shape_c__tsh_shutdown --> n_src_text_shape_c__tsh_webfont_clear
     n_src_text_shape_c__tsh_webfont_register -.-> n_include_webfont_h__wf_name_hash
-    n_src_text_shape_c__tsh_pick_from_list -.-> n_gui_browser_ui_c__resolve
+    n_src_text_shape_c__tsh_pick_from_list -.-> n_gui_bui_tabs_c__resolve
     n_src_text_shape_c__tsh_pick_from_list -.-> n_src_wamr_glue_c__memcpy
     n_src_text_shape_c__TSH_SUBS_MAX -.-> n_src_wamr_glue_c__memcpy
-    n_src_text_shape_c__tsh_local_handle -.-> n_gui_browser_ui_c__strcmp
+    n_src_text_shape_c__tsh_local_handle -.-> n_gui_bui_tabs_c__strcmp
     n_src_text_shape_c__tsh_local_handle -.-> n_src_wamr_glue_c__memcpy
     n_src_text_shape_c__tsh_measure -.-> n_src_wamr_glue_c__memcpy
 ```
@@ -490,7 +490,7 @@ int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx, c
 
 **Returns:** `int`
 
-*Calls:* [`resolve`](gui.browser_ui.c.md#resolve), [`tsh_family_is_generic`](#tsh_family_is_generic), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`resolve`](gui.bui_tabs.c.md#resolve), [`tsh_family_is_generic`](#tsh_family_is_generic), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 *Called by:* [`tsh_local_handle`](#tsh_local_handle)
 
@@ -551,7 +551,7 @@ Trusted side only.
 
 > **Inherited:** Documentation from [`tsh_local_handle`](#tsh_local_handle) (include/text_shape.h:75).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`tsh_pick_from_list`](#tsh_pick_from_list), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`tsh_pick_from_list`](#tsh_pick_from_list), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -686,7 +686,7 @@ tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px, double x, double 
 
 **Returns:** `tsh_status`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_text_shape.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_text_shape.c.md#llvmfuzzertestoneinput), [`draw_slice`](gui.bui_text.c.md#draw_slice)
 
 ---
 

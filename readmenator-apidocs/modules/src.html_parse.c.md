@@ -70,6 +70,8 @@ Browsers run each <script> as a separate program, so the worker evaluates them o
 
 *Calls:* [`hp_free_scripts`](#hp_free_scripts), [`lxb_dom_element_has_attribute`](#lxb_dom_element_has_attribute)
 
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
 ---
 
 <a id="lxb_dom_element_has_attribute"></a>
@@ -91,7 +93,7 @@ Browsers run each <script> as a separate program, so the worker evaluates them o
 
 **Returns:** `&&`
 
-*Called by:* [`dom_get_attribute`](src.dom.c.md#dom_get_attribute), [`hp_extract_script_list`](#hp_extract_script_list)
+*Called by:* [`dom_get_attribute`](src.dom.c.md#dom_get_attribute), [`hp_extract_script_list`](#hp_extract_script_list), [`in_closed_details_subtree`](src.page_view.c.md#in_closed_details_subtree), [`in_hidden_subtree`](src.page_view.c.md#in_hidden_subtree)
 
 ---
 
@@ -143,7 +145,7 @@ hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)
 
 *Calls:* [`hp_free_stylesheets`](#hp_free_stylesheets)
 
-*Called by:* [`sheets`](src.tab.c.md#sheets)
+*Called by:* [`sheets`](src.tab_child_js.c.md#sheets)
 
 ---
 
@@ -186,7 +188,7 @@ hp_config hp_config_default(void)
 
 **Returns:** `hp_config`
 
-*Called by:* [`hp_parse`](#hp_parse), [`run_js`](src.tab.c.md#run_js)
+*Called by:* [`hp_parse`](#hp_parse), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js)
 
 ---
 
@@ -237,7 +239,7 @@ hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_docume
 
 *Calls:* [`hp_config_default`](#hp_config_default), [`hp_validate_input`](#hp_validate_input)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`main`](gui.freedom_view.c.md#main), [`run_js`](src.tab.c.md#run_js)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`main`](gui.freedom_view.c.md#main), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js)
 
 ---
 

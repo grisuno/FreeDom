@@ -168,7 +168,7 @@ Never NULL.
 
 **Returns:** `char *`
 
-*Called by:* [`proceed`](gui.browser_ui.c.md#proceed), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max)
+*Called by:* [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max)
 
 ---
 

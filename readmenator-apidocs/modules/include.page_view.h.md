@@ -70,12 +70,9 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_include_page_view_h__PV_GAP_WORD_SPACE(["PV_GAP_WORD_SPACE"])
     n_include_page_view_h__pv_run_bx_display(["pv_run.bx_display"])
-    n_include_page_view_h__PV_MASK_GEO_N(["PV_MASK_GEO_N"])
-    n_src_page_view_c__control["page_view.control"]
     n_include_css_h__css_style_element["css.css_style.element"]
     n_include_dom_h__count["dom.count"]
     n_include_page_view_h__PV_GAP_WORD_SPACE --> n_include_page_view_h__pv_run_bx_display
-    n_include_page_view_h__PV_MASK_GEO_N -.-> n_src_page_view_c__control
     n_include_page_view_h__PV_GAP_WORD_SPACE -.-> n_include_css_h__css_style_element
     n_include_page_view_h__PV_GAP_WORD_SPACE -.-> n_include_dom_h__count
 ```
@@ -1644,8 +1641,6 @@ Idempotent; safe on NULL and safe to call twice.
 |---|---|---|---|
 | `v` | `pv_view *` |  |  |
 
-*Called by:* [`tab_page_keep_view`](src.tab.c.md#tab_page_keep_view)
-
 ---
 
 <a id="pv_count"></a>
@@ -1670,8 +1665,6 @@ NULL-safe.
 
 **Returns:** `size_t`
 
-*Called by:* [`run`](src.tab.c.md#run), [`swap`](src.tab.c.md#swap)
-
 ---
 
 <a id="pv_at"></a>
@@ -1692,8 +1685,6 @@ const pv_run *pv_at(const pv_view *v, size_t i);
 | `i` | `size_t` |  |  |
 
 **Returns:** `pv_run *`
-
-*Called by:* [`run`](src.tab.c.md#run)
 
 ---
 
@@ -1817,8 +1808,6 @@ void pv_canvas_clear(pv_view *v);
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `v` | `pv_view *` |  |  |
-
-*Called by:* [`pv_free`](src.page_view.c.md#pv_free)
 
 ---
 
@@ -2039,8 +2028,6 @@ Mirrors CSS_URL_MAX in css.h (page_view.c static-asserts they agree); page_view 
 ```c
 #define PV_MASK_GEO_N
 ```
-
-*Calls:* [`control`](src.page_view.c.md#control)
 
 ---
 

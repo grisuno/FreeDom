@@ -21,7 +21,7 @@ flowchart LR
     n_src_prefs_c__prefs_init(["prefs_init"])
     n_include_zoom_h__zm_reset["zoom.zm_reset"]
     n_include_prefs_h__free["prefs.free"]
-    n_gui_browser_ui_c__strcmp["browser_ui.strcmp"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_prefs_c__prefs_history_add(["prefs_history_add"])
     n_src_prefs_c__prefs_format(["prefs_format"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
@@ -31,9 +31,9 @@ flowchart LR
     n_src_prefs_c__prefs_parse --> n_src_prefs_c__prefs_init
     n_src_prefs_c__prefs_init -.-> n_include_zoom_h__zm_reset
     n_src_prefs_c__prefs_free -.-> n_include_prefs_h__free
-    n_src_prefs_c__prefs_bookmark_index -.-> n_gui_browser_ui_c__strcmp
+    n_src_prefs_c__prefs_bookmark_index -.-> n_gui_bui_tabs_c__strcmp
     n_src_prefs_c__prefs_bookmark_toggle -.-> n_include_prefs_h__free
-    n_src_prefs_c__prefs_history_add -.-> n_gui_browser_ui_c__strcmp
+    n_src_prefs_c__prefs_history_add -.-> n_gui_bui_tabs_c__strcmp
     n_src_prefs_c__prefs_history_add -.-> n_include_prefs_h__free
     n_src_prefs_c__prefs_format -.-> n_include_prefs_h__free
     n_src_prefs_c__prefs_parse -.-> n_src_wamr_glue_c__memcpy
@@ -137,7 +137,7 @@ NULL-safe.
 
 > **Inherited:** Documentation from [`prefs_bookmark_index`](#prefs_bookmark_index) (include/prefs.h:82).
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
 *Called by:* [`prefs_bookmark_toggle`](#prefs_bookmark_toggle)
 
@@ -166,7 +166,7 @@ prefs_status prefs_bookmark_toggle(prefs_state *p, const char *url, const char *
 
 *Calls:* [`free`](include.prefs.h.md#free), [`prefs_bookmark_index`](#prefs_bookmark_index)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`bookmark_toggle_current`](gui.bui_load.c.md#bookmark_toggle_current)
 
 ---
 
@@ -189,9 +189,9 @@ prefs_status prefs_history_add(prefs_state *p, const char *url)
 
 **Returns:** `prefs_status`
 
-*Calls:* [`strcmp`](gui.browser_ui.c.md#strcmp), [`free`](include.prefs.h.md#free)
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`free`](include.prefs.h.md#free)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`remember_visit`](gui.bui_load.c.md#remember_visit)
 
 ---
 
@@ -299,7 +299,7 @@ prefs_status prefs_bookmarks_page(const prefs_state *p, char **out, size_t *out_
 
 *Calls:* [`free`](include.prefs.h.md#free)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`arrives`](gui.browser_ui.c.md#arrives)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_prefs.c.md#llvmfuzzertestoneinput), [`arrives`](gui.bui_tabs.c.md#arrives)
 
 ---
 

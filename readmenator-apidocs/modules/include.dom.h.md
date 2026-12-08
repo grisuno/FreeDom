@@ -106,7 +106,7 @@ Does not free the tree.
 |---|---|---|---|
 | `idx` | `dom_index *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`run_js`](src.tab.c.md#run_js)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -180,7 +180,7 @@ NULL idx / invalid node => 0.
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`run`](src.tab.c.md#run)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -228,7 +228,7 @@ size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, s
 
 **Returns:** `size_t`
 
-*Called by:* [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`run`](src.tab.c.md#run), [`sheets`](src.tab.c.md#sheets)
+*Called by:* [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes)
 
 ---
 
@@ -377,7 +377,7 @@ Attribute value by name, or NULL if absent. *len (optional) excludes NUL.
 
 **Returns:** `char *`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`run`](src.tab.c.md#run)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes)
 
 ---
 
@@ -430,8 +430,6 @@ Concatenated text content of node's subtree (borrowed, valid while idx/doc are a
 | `len` | `size_t *` |  |  |
 
 **Returns:** `char *`
-
-*Called by:* [`sheets`](src.tab.c.md#sheets)
 
 ---
 

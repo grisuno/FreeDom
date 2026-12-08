@@ -86,6 +86,8 @@ typedef enum browser_status
 
 **Returns:** `*`
 
+*Called by:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser)
+
 ---
 
 <a id="browser_free"></a>
@@ -123,8 +125,6 @@ Safe on NULL and zero-initialised.
 ```
 
 **Returns:** `*`
-
-*Called by:* [`arrives`](gui.browser_ui.c.md#arrives)
 
 ---
 
@@ -168,7 +168,7 @@ A navigate while pending first aborts the pending one (the new one replaces it);
 |---|---|---|---|
 | `bs` | `browser_state *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput), [`arrives`](gui.browser_ui.c.md#arrives)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_browser.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -386,8 +386,6 @@ Exception list: hosts explicitly allowed to use weak TLS.
 | `host` | `char *` |  |  |
 
 **Returns:** `int`
-
-*Called by:* [`proceed`](gui.browser_ui.c.md#proceed)
 
 ---
 

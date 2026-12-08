@@ -99,7 +99,7 @@ du_status du_shape_ok(const char *url)
 
 *Calls:* [`du_is_data_url`](#du_is_data_url)
 
-*Called by:* [`rdp_image_decision`](src.render_policy.c.md#rdp_image_decision)
+*Called by:* [`rdp_image_decision`](src.render_policy.c.md#rdp_image_decision), [`tab_decode_image_data_url`](src.tab_parent.c.md#tab_decode_image_data_url)
 
 ---
 

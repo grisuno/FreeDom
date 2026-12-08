@@ -138,7 +138,7 @@ cn_status cn_flatten(const char *css, size_t len, char **out, size_t *out_len)
 
 *Calls:* [`put`](#put)
 
-*Called by:* [`there`](fuzz.fuzz_css_nest.c.md#there)
+*Called by:* [`there`](fuzz.fuzz_css_nest.c.md#there), [`css_parse_logged`](src.css_rebase.c.md#css_parse_logged)
 
 ---
 

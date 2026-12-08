@@ -1,0 +1,826 @@
+/*
+ * bui_flow — inline flow: words into lines, atomic inline replaced elements and the text
+ * style of a block (CSS 2.1 9.4.2, 10.8).
+ */
+
+#define _GNU_SOURCE
+
+#include "bui_shared.h"
+
+
+/* Places the words of text into the current inline line, wrapping at content_w.
+ * href tags every fragment produced (NULL for non-link runs) so a later hit-test
+ * can recover the click target without re-walking the document. node_id tags the
+ * originating element for JS click dispatch (Stage 4 dispatcher); block_id tags the
+ * owning box (for the hover-cursor lookup), -1 if none.
+ *
+ * word-break/overflow-wrap (s->break_words): a single word wider than the WHOLE
+ * line (not just the remaining space -- a normal wrap already handles that) is
+ * split at UTF-8 cluster boundaries into pieces that each fit, instead of
+ * overflowing the box edge unbroken.
+ *
+ * text-overflow: ellipsis (s->text_overflow, only meaningful with s->nowrap: this
+ * engine does not paint overflow:hidden clipping yet, so nowrap is the only signal
+ * that the line is meant to stay on one row): once a word would push the line past
+ * content_w, the line is truncated at the cluster boundary that fits, an ellipsis
+ * is appended, and the rest of this call's text is dropped (single-line
+ * truncation; text from a LATER sibling run on the same visual line, if any, is a
+ * known v1 gap -- see spec/css.md). */
+/* Advances the pen by the inter-word space `adv` before a word. The space belongs
+ * to the text BEFORE an inline box that has not produced a fragment yet -- it
+ * separates the box from what precedes it -- so the box's left edge moves with it
+ * instead of keeping the gap inside its own padding. */
+static void ibx_advance(const rc_layout *L, rc_state *s, double adv) {
+    for (int o = (adv > 0.0) ? s->ibx_open : 0, guard = 0; o > 0 && guard < RC_IBOX_MAX;
+         o = s->ibx[o - 1].parent, ++guard) {
+        rc_ibox *ib = &s->ibx[o - 1];
+        if (ib->frag0 == L->nfrag) ib->pen0 += adv;
+    }
+    s->pen_x += adv;
+}
+
+static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
+                      const char *text, double size, int bold, int italic, int underline,
+                      int strike, int overline,
+                      ui_rgb color, double content_w, const char *href,
+                      dom_node_id node_id, int block_id, const rc_ext *x) {
+    /* font-variant: small-caps is synthesized the way Gecko does it for a face
+     * without `smcp` (spec/text_case.md): a word's lowercase runs are painted as
+     * capitals at TC_SMALLCAPS_SCALE of the size (flow_smallcaps_word). The paths
+     * that split words by cluster (break-word, ellipsis) fall back to full-size
+     * capitals; xv carries that transform so measure and paint agree there. */
+    int smallcaps = (x->font_variant == CSS_FV_SMALL_CAPS
+                     && (x->transform == CSS_TT_UNSET || x->transform == CSS_TT_NONE));
+    int xform = smallcaps ? CSS_TT_UPPERCASE : x->transform;
+    rc_ext xv = *x;
+    xv.transform = xform;
+    x = &xv;
+
+    /* 2026-07-10: author tab-size inside a <pre>-like block. Tabs become that many
+     * spaces (the CSS default of 8 is used when the property is unset, so a
+     * `<pre>` with no tab-size still aligns the way browsers do). The expansion
+     * happens into a heap-allocated buffer owned by the layout (rc_layout.text_bufs),
+     * so the rc_frag.text slice into it stays valid past this function. */
+    const char *src = text;
+    size_t src_len = strlen(text);
+    if (s->white_space == CSS_WS_PRE || s->white_space == CSS_WS_PRE_WRAP ||
+        s->white_space == CSS_WS_PRE_LINE) {
+        int tab_n = (x->tab_size > 0) ? x->tab_size : 8;
+        if (tab_n > 32) tab_n = 32;            /* anti-DoS: cap a hostile tab-size */
+
+        /* Heap-allocate the expanded text: the slice (f->text) must stay
+         * valid past this function, and the rc_frag.text pointer is "not
+         * owned" (it points into one of the layout's owned buffers).
+         * Bounded to src_len * (tab_n <= 32) + 1 -- an over-long pre line
+         * falls back to the raw text (tabs become font glyphs). */
+        size_t need = src_len * tab_n + 1;
+        if (need < src_len + 1) need = src_len + 1;  /* overflow guard */
+        char *expanded = (char *)malloc(need);
+        if (expanded == NULL) return;
+        size_t o = 0;
+        for (size_t j = 0; j < src_len; ++j) {
+            if (text[j] == '\t') {
+                for (int k = 0; k < tab_n && o + 1 < need; ++k)
+                    expanded[o++] = ' ';
+            } else {
+                expanded[o++] = text[j];
+            }
+        }
+        expanded[o] = '\0';
+        if (L->n_text_bufs == L->cap_text_bufs) {
+            size_t nc = L->cap_text_bufs ? L->cap_text_bufs * 2 : 8;
+            char **g = (char **)realloc(L->text_bufs, nc * sizeof *g);
+            if (g == NULL) { free(expanded); return; }
+            L->text_bufs = g;
+            L->cap_text_bufs = nc;
+        }
+        L->text_bufs[L->n_text_bufs++] = expanded;
+        src = expanded;
+        src_len = o;
+    }
+
+    content_font_ex(cr, size, bold, italic, x->family, x->webfont, x->localfont);
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    double space_w = measure_slice(cr, " ", 1) + x->word_spacing;
+    if (space_w < 0.0) space_w = 0.0;
+
+    size_t i = 0, n = src_len;
+    int is_pre = (s->white_space == CSS_WS_PRE || s->white_space == CSS_WS_PRE_WRAP ||
+                  s->white_space == CSS_WS_PRE_LINE);
+    /* Whitespace at the two ENDS of this run decides whether it is separated from
+     * its neighbours on the line (spec/page_view.md "Colapso de espacio en el borde
+     * entre runs"). Read from src, the same buffer the loop scans, so a tab-expanded
+     * <pre> agrees with itself. */
+    int starts_ws = (n > 0 && src[0] == ' ');
+    int ends_ws   = (n > 0 && src[n - 1] == ' ');
+    int first_word = 1;
+    while (i < n) {
+        if (is_pre) {
+            /* The pen must advance on an OPEN line: open_line resets it to the line
+             * start, so indenting first and opening after threw the indent away. */
+            size_t k = i;
+            while (k < n && src[k] == ' ') ++k;
+            /* A run of preserved spaces alone (the indent of a highlighted code line,
+             * `  <span>return</span>`) is content of the line too: it must open it,
+             * or the next run's open_line put the pen back at the line start. */
+            if (k > i) open_line(L, s);
+            while (i < n && src[i] == ' ') { ++i; s->pen_x += space_w; }
+            if (i >= n) break;
+        } else {
+            while (i < n && src[i] == ' ') ++i;
+        }
+        size_t ws = i;
+        while (i < n && src[i] != ' ') ++i;
+        size_t wl = i - ws;
+        if (wl == 0) break;
+
+        open_line(L, s);
+        /* An atom the flow already left is content of this line like a word is. */
+        int line_has_frag = (L->nfrag > s->line_first) || s->line_atoms > 0;
+        /* Words WITHIN one run were split on a real space, so they always separate.
+         * The FIRST word only separates from the previous run when one of the two
+         * sides actually carried whitespace -- that is the collapse rule, and it is
+         * what keeps `<strong>bold</strong>,` from painting as `bold ,`. */
+        int separate = line_has_frag && !is_pre;
+        if (separate && first_word) separate = s->prev_ended_ws || starts_ws;
+        /* Glued to the previous run's last word (`<a>Champiñón</a>,`): no break between them. */
+        int glued = line_has_frag && !is_pre && first_word && !separate;
+        double adv = separate ? space_w : 0.0;
+        first_word = 0;
+
+        rc_frag probe = (rc_frag){ 0 };
+        probe.text = src + ws; probe.len = wl;
+        probe.transform = xform; probe.letter_spacing = x->letter_spacing;
+        double ww = smallcaps
+            ? flow_smallcaps_word(cr, NULL, NULL, &fe, src + ws, wl, size, bold, italic,
+                                  underline, strike, overline, color, href, node_id,
+                                  block_id, x)
+            : styled_advance(cr, &probe);
+
+        if (line_has_frag && !s->nowrap && s->pen_x + adv + ww > line_limit(s, content_w)) {
+            /* Greedy (word-break:break-all, mode 1) splits the word into the space
+             * left on THIS line. Last-resort (overflow-wrap:break-word, mode 2) does
+             * not: it wraps the whole word to the next line (the else branch) and only
+             * splits it there if it is wider than a whole line -- see the block below. */
+            if (s->break_words == 1 && content_w > 0.0) {
+                ibx_advance(L, s, adv);
+                double budget = line_limit(s, content_w) - s->pen_x;
+                size_t p = ws;
+                double acc = 0.0;
+                if (budget > 0.0) {
+                    while (p < ws + wl) {
+                        size_t clen = utf8_clen(src + p, (ws + wl) - p);
+                        rc_frag cprobe = (rc_frag){ 0 };
+                        cprobe.text = src + p; cprobe.len = clen;
+                        cprobe.transform = xform; cprobe.letter_spacing = x->letter_spacing;
+                        double cw = styled_advance(cr, &cprobe);
+                        if (acc + cw > budget) break;
+                        acc += cw; p += clen;
+                    }
+                }
+                if (p > ws)
+                    flow_emit_frag(L, s, &fe, src + ws, p - ws, acc, size, bold, italic,
+                                   underline, strike, overline, color, href, node_id,
+                                   block_id, x);
+                flush_line(L, s, th);
+                open_line(L, s);
+                size_t rem_start = p;
+                while (rem_start < ws + wl) {
+                    size_t chunk_start = rem_start;
+                    double chunk_w = 0.0;
+                    while (rem_start < ws + wl) {
+                        size_t clen = utf8_clen(src + rem_start, (ws + wl) - rem_start);
+                        rc_frag cprobe = (rc_frag){ 0 };
+                        cprobe.text = src + rem_start; cprobe.len = clen;
+                        cprobe.transform = xform; cprobe.letter_spacing = x->letter_spacing;
+                        double cw = styled_advance(cr, &cprobe);
+                        if (chunk_w + cw > line_limit(s, content_w) && rem_start > chunk_start) break;
+                        chunk_w += cw; rem_start += clen;
+                    }
+                    flow_emit_frag(L, s, &fe, src + chunk_start, rem_start - chunk_start,
+                                   chunk_w, size, bold, italic, underline, strike,
+                                   overline, color, href, node_id, block_id, x);
+                    if (rem_start < ws + wl) { flush_line(L, s, th); open_line(L, s); }
+                }
+                continue;
+            } else {
+                /* A word glued to the previous run's tail is ONE unbreakable word with it
+                 * (CSS Text 3 5.1: no soft wrap opportunity between them), so the line
+                 * breaks at the last real opportunity and that tail goes down too.
+                 * Breaking between them started a line with the comma that follows a link
+                 * (es.wikipedia: "Reino Champiñón" / ", donde reside"). */
+                rc_frag tail[RC_GLUE_TAIL_MAX];
+                size_t ntail = 0;
+                if (glued && s->ibx_open == 0 && L->nfrag > s->line_first) {
+                    size_t c = L->nfrag - 1;
+                    while (c > s->line_first &&
+                           fabs(L->frags[c - 1].x + L->frags[c - 1].width - L->frags[c].x) < 0.01)
+                        --c;
+                    if (c > s->line_first && L->nfrag - c <= RC_GLUE_TAIL_MAX) {
+                        ntail = L->nfrag - c;
+                        memcpy(tail, &L->frags[c], ntail * sizeof tail[0]);
+                        L->nfrag = c;
+                    }
+                }
+                flush_line(L, s, th);
+                open_line(L, s);
+                adv = 0.0;
+                line_has_frag = 0;
+                if (ntail > 0) {
+                    double x0 = tail[0].x, start = s->pen_x;
+                    for (size_t t = 0; t < ntail; ++t) {
+                        rc_frag *nf = rc_add_frag(L);
+                        if (nf == NULL) break;
+                        *nf = tail[t];
+                        nf->x = start + (tail[t].x - x0);
+                    }
+                    s->pen_x = start + (tail[ntail - 1].x + tail[ntail - 1].width - x0);
+                    line_has_frag = 1;
+                }
+            }
+        }
+
+        if (s->nowrap && s->text_overflow == CSS_TO_ELLIPSIS &&
+            s->pen_x + adv + ww > line_limit(s, content_w)) {
+            double ell_w = measure_slice(cr, FLOW_ELLIPSIS, sizeof FLOW_ELLIPSIS - 1);
+            double budget = line_limit(s, content_w) - s->pen_x - adv - ell_w;
+            ibx_advance(L, s, adv);
+            size_t take = 0;
+            double acc = 0.0;
+            size_t p = ws;
+            while (budget > 0.0 && p < ws + wl) {
+                size_t clen = utf8_clen(src + p, (ws + wl) - p);
+                rc_frag cprobe = (rc_frag){ 0 };
+                cprobe.text = src + p; cprobe.len = clen;
+                cprobe.transform = xform; cprobe.letter_spacing = x->letter_spacing;
+                double cw = styled_advance(cr, &cprobe);
+                if (acc + cw > budget) break;
+                acc += cw; p += clen; take += clen;
+            }
+            if (take > 0)
+                flow_emit_frag(L, s, &fe, src + ws, take, acc, size, bold, italic,
+                               underline, strike, overline, color, href, node_id,
+                               block_id, x);
+            flow_emit_frag(L, s, &fe, FLOW_ELLIPSIS, sizeof FLOW_ELLIPSIS - 1, ell_w,
+                           size, bold, italic, underline, strike, overline, color,
+                           href, node_id, block_id, x);
+            return;
+        }
+
+        if (s->break_words && !line_has_frag && ww > line_limit(s, content_w) && content_w > 0.0) {
+            ibx_advance(L, s, adv);
+            size_t p = ws;
+            while (p < ws + wl) {
+                size_t chunk_start = p;
+                double chunk_w = 0.0;
+                while (p < ws + wl) {
+                    size_t clen = utf8_clen(src + p, (ws + wl) - p);
+                    rc_frag cprobe = (rc_frag){ 0 };
+                    cprobe.text = src + p; cprobe.len = clen;
+                    cprobe.transform = xform; cprobe.letter_spacing = x->letter_spacing;
+                    double cw = styled_advance(cr, &cprobe);
+                    if (chunk_w + cw > line_limit(s, content_w) && p > chunk_start) break;
+                    chunk_w += cw; p += clen;
+                }
+                flow_emit_frag(L, s, &fe, src + chunk_start, p - chunk_start, chunk_w,
+                               size, bold, italic, underline, strike, overline, color,
+                               href, node_id, block_id, x);
+                if (p < ws + wl) { flush_line(L, s, th); open_line(L, s); }
+            }
+            continue;
+        }
+
+        ibx_advance(L, s, adv);
+        if (smallcaps)
+            (void)flow_smallcaps_word(cr, L, s, &fe, src + ws, wl, size, bold, italic,
+                                      underline, strike, overline, color, href, node_id,
+                                      block_id, x);
+        else
+            flow_emit_frag(L, s, &fe, src + ws, wl, ww, size, bold, italic, underline,
+                           strike, overline, color, href, node_id, block_id, x);
+    }
+    /* Hand the trailing-whitespace half of the collapse rule to the next run. A run
+     * that emitted nothing (all whitespace) still passes its whitespace along, which
+     * is what makes `<b>a</b> <i>b</i>` separate through the blank text node. */
+    s->prev_ended_ws = ends_ws;
+    s->prev_space_w = space_w;
+}
+
+/* Intrinsic display size (px) of an inline <svg> block, resolving the CSS/attr width
+ * and height (carried in video_w/video_h) against the parsed viewBox. When only ONE
+ * axis is authored, the other is derived from the viewBox's aspect ratio -- exactly
+ * how a browser sizes a replaced element (image_display_size does the same for <img>).
+ * Before this, an SVG sized by `height` alone fell back to the raw viewBox width (a
+ * 1792-unit icon ballooned to the container) instead of height x aspect. */
+void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h) {
+    double sw = (b->video_w > 0) ? (double)b->video_w : 0.0;
+    double sh = (b->video_h > 0) ? (double)b->video_h : 0.0;
+    if (sw <= 0.0 || sh <= 0.0) {
+        double iw = 0.0, ih = 0.0;
+        sv_image *probe = (sv_image *)calloc(1, sizeof *probe);
+        if (probe != NULL) {
+            if (b->text != NULL
+                && sv_parse(b->text, strlen(b->text), probe) == SV_OK) {
+                iw = probe->width; ih = probe->height;
+            }
+            free(probe);
+        }
+        if (sw > 0.0 && sh <= 0.0) {
+            sh = (iw > 0.0) ? sw * ih / iw : 0.0;   /* width given -> derive height */
+        } else if (sh > 0.0 && sw <= 0.0) {
+            sw = (ih > 0.0) ? sh * iw / ih : 0.0;   /* height given -> derive width */
+        } else {
+            if (sw <= 0.0) sw = iw;
+            if (sh <= 0.0) sh = ih;
+        }
+    }
+    if (sw <= 0.0) sw = SV_DEFAULT_W;
+    if (sh <= 0.0) sh = SV_DEFAULT_H;
+    *out_w = sw;
+    *out_h = sh;
+}
+
+/* A native form control (no author box of its own -- one with a box goes through the
+ * box engine) is an inline-level atom of its line, like an <img> (HTML Rendering
+ * 15.5: input/button/select are inline-block). Invisible and structural controls
+ * (hidden, legend, the submit proxy of a <button>) never are. */
+static int input_inline_eligible(const rd_block *b) {
+    if (b->kind != RD_INPUT || b->own_box_id >= 0) return 0;
+    if (rd_input_invisible(b->input_type)) return 0;
+    switch (b->input_type) {
+        case PV_IN_LEGEND: case PV_IN_SUBMIT_BOX: case PV_IN_PROGRESS:
+        case PV_IN_METER: case PV_IN_RANGE:
+            return 0;
+        default:
+            return 1;
+    }
+}
+
+/* The size of a native control in its line: the same widths draw_input_row paints
+ * and the field height the row path uses. */
+static int input_inline_size(cairo_t *cr, const ui_theme *th, const rd_block *b,
+                             double avail_w, double *out_w, double *out_h) {
+    if (cr == NULL) return 0;
+    content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    double wv;
+    if (b->input_type == PV_IN_SUBMIT || b->input_type == PV_IN_BUTTON)
+        wv = button_box_width(cr, th, b, avail_w);
+    else if (b->input_type == PV_IN_CHECKBOX || b->input_type == PV_IN_RADIO)
+        wv = 14.0 + ((b->text != NULL && b->text[0] != '\0')
+                     ? 4.0 + measure_slice(cr, b->text, strlen(b->text)) : 0.0);
+    else if (b->input_type == PV_IN_SELECT)
+        wv = select_box_width(avail_w);
+    else
+        wv = input_box_width(avail_w);
+    if (wv <= 0.0) return 0;
+    *out_w = wv;
+    *out_h = fe.height + 2.0 * UI_INPUT_PAD;
+    return 1;
+}
+
+static int replaced_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th,
+                                const rd_block *b, double avail_w,
+                                double *out_w, double *out_h) {
+    if (b->kind == RD_INPUT) return input_inline_size(cr, th, b, avail_w, out_w, out_h);
+    if (b->kind == RD_SVG) {
+        double sw, sh;
+        svg_intrinsic_size(b, &sw, &sh);
+        if (sw <= 0.0 || sh <= 0.0) return 0;
+        if (sw > avail_w && avail_w > 0.0) { sh *= avail_w / sw; sw = avail_w; }
+        *out_w = sw; *out_h = sh;
+        return 1;
+    }
+    if (b->kind == RD_IMAGE) {
+        double dw, dh;
+        if (!image_display_size(w, b, avail_w, &dw, &dh) &&
+            !placeholder_display_size(b, avail_w, &dw, &dh)) return 0;
+        if (dw <= 0.0 || dh <= 0.0) return 0;
+        *out_w = dw; *out_h = dh;
+        return 1;
+    }
+    return 0;
+}
+
+/* True when a replaced block is INLINE-LEVEL content of the line already being
+ * built, rather than a block of its own.
+ *
+ * The signal is structural, not a size threshold: `block_break` is exactly the
+ * marker page_view sets when a block-level box starts. A replaced element that
+ * arrives WITHOUT it appeared between two text runs of the same block -- which
+ * is the definition of an atomic inline in an inline formatting context (CSS
+ * 2.1 9.2.2). `<p>text <img> text</p>` flows; `<div><img></div>` still gets its
+ * own row, because there the image opens the block. */
+int replaced_is_inline_level(const rc_state *s, const rd_block *b) {
+    if (b->kind != RD_SVG && b->kind != RD_IMAGE && !input_inline_eligible(b)) return 0;
+    if (b->block_break) return 0;
+    return s->line_open;
+}
+
+/* The same atomic inline when it OPENS its block's first line: a replaced element
+ * whose next in-flow run continues the same line (no block break, same float and
+ * container). A 16px avatar before " via author" is one line in every browser;
+ * treating it as the block's own row put the text below it. Since tanda 42 the
+ * next run may also be a replaced element without its own break: consecutive
+ * atomic inlines (`<img><img><img>`, collapsing blanks skipped) share one line
+ * and wrap like words (CSS 2.1 9.2.2) instead of stacking one row each. Returns
+ * that next run's index, or 0 when the element is not followed by inline flow. */
+size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end) {
+    const rd_block *b = rd_at(doc, i);
+    if ((b->kind != RD_SVG && b->kind != RD_IMAGE && !input_inline_eligible(b))
+        || !b->block_break) return 0;
+    if (end > rd_count(doc)) end = rd_count(doc);
+    for (size_t k = i + 1; k < end; ++k) {
+        const rd_block *n = rd_at(doc, k);
+        if (block_leaves_flow(doc, n)) continue;
+        if (n->block_break) return 0;
+        if (n->kind == RD_PARAGRAPH || n->kind == RD_LINK) {
+            if (n->float_id != b->float_id || n->cont_id != b->cont_id) return 0;
+            /* Collapsible white space alone does not make a line: keep looking. */
+            int blank = 1;
+            for (const char *t = n->text; t != NULL && *t != '\0' && blank; ++t)
+                if (*t != ' ' && *t != '\t' && *t != '\n' && *t != '\r') blank = 0;
+            if (blank) continue;
+            return k;
+        }
+        if (n->kind == RD_IMAGE || n->kind == RD_SVG || input_inline_eligible(n)) {
+            if (n->float_id != b->float_id || n->cont_id != b->cont_id) return 0;
+            return k;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+/* Places an inline-level replaced element inside the open line as an atomic
+ * inline: it advances the pen like a word, and raises the line's ascent so the
+ * line box grows to hold it (CSS 2.1 10.8 -- the line box is as tall as its
+ * tallest inline box). An element that does not fit wraps to the next line, the
+ * same way a word does; it never silently overflows.
+ *
+ * Returns 1 when it took the block. */
+int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
+                                 const browser_window *w, const rd_block *b,
+                                 double content_w) {
+    double avail = content_w - s->indent_px;
+    if (avail < 1.0) avail = 1.0;
+    double rw, rh;
+    /* An image atom occupies its MARGIN box: the picture plus its own margin,
+     * border and padding (replaced_edges; a % edge resolves against nothing
+     * inline, here and at paint alike). */
+    repl_edges ed = (b->kind == RD_IMAGE) ? replaced_edges(w->doc, b, 0.0)
+                                          : replaced_edges(NULL, b, 0.0);
+    double avail_in = avail - repl_edges_x(&ed);
+    if (avail_in < 1.0) avail_in = 1.0;
+    if (!replaced_inline_size(cr, w, th, b, avail_in, &rw, &rh)) return 0;
+    rw += repl_edges_x(&ed);
+    rh += repl_edges_y(&ed);
+    open_line(L, s);   /* no-op mid-line; opens it when the element starts one */
+
+    /* The collapsible space the previous run ended with separates it from the
+     * atom, exactly as it would separate the next word ("Name: <input>"). */
+    if (cr != NULL && L->nfrag > s->line_first && s->prev_ended_ws) {
+        content_font(cr, th->body_font, 0, 0, CSS_FF_UNSET, 0);
+        s->pen_x += measure_slice(cr, " ", 1);
+    }
+    s->prev_ended_ws = 0;
+    /* Wrap like a word when the rest of the line cannot hold it. */
+    if (s->pen_x > 0.0 && s->pen_x + rw > avail) {
+        flush_line(L, s, th);
+        open_line(L, s);
+    }
+    rc_frag *f = rc_add_frag(L);
+    if (f == NULL) return 0;
+    f->x = s->pen_x;
+    f->width = rw;
+    f->font_size = th->body_font;
+    f->color = th->text;
+    f->bg_rgb = -1;
+    f->node_id = b->node_id;
+    f->block_id = b->block_id;
+    f->opacity = -1;
+    f->shadow_color = -1;
+    f->deco_color = -1;
+    f->deco_thick = -1;
+    f->repl = b;
+    f->repl_w = rw;
+    f->repl_h = rh;
+    /* A form control's baseline is the text inside it (CSS 2.1 10.8.1 for an
+     * inline-block: its last line box), so it rises only its padding + ascent
+     * above the line's baseline and hangs the rest below. */
+    double rasc = rh;
+    if (b->kind == RD_INPUT && cr != NULL) {
+        content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
+        cairo_font_extents_t cfe;
+        cairo_font_extents(cr, &cfe);
+        rasc = UI_INPUT_PAD + cfe.ascent;
+        if (rasc > rh) rasc = rh;
+        f->repl_asc = rasc;
+        if (rh - rasc > s->line_desc) s->line_desc = rh - rasc;
+    }
+    f->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
+    if (s->line_first == L->nfrag - 1) { s->line_bg = -1; s->line_bg_mixed = 0; }
+    else if (s->line_bg != -1) s->line_bg_mixed = 1;
+
+    s->pen_x += rw;
+    /* An atomic inline sits on the baseline, so its whole height is ascent. */
+    if (rasc > s->line_asc) s->line_asc = rasc;
+    s->line_any_theme = 1;
+    return 1;
+}
+
+/* Flows one text/link/notice block into L at content_w using state s. The caller
+ * sets s->bg_rgb (the block's author background, or -1) beforehand; the foreground
+ * color and link/heading styling are derived here. */
+/* Replaced/atomic blocks (image, inline SVG, form control, video) emit ONE special
+ * row sized to the element rather than flowing as text. The top-level layout loop and
+ * the flex/grid item flow (layout_container) share this so a replaced element inside a
+ * flex column paints exactly as one at top level -- before extraction it only ran at
+ * top level, so an <img>/<select> that became flex content (its cont_id now keeps it
+ * inside the container's run) produced a zero-width text placeholder and vanished.
+ * Returns 1 when it emitted the row (caller advances), 0 for a normal text block. */
+/* The box an unavailable replaced element gets from its own CSS: a definite width
+ * plus an aspect-ratio (CSS Sizing 4 section 4). The two inputs live on the
+ * element's own pv_box_def -- css_has_boxdeco already makes an aspect-ratio generate
+ * a box, so nothing new has to cross the IPC codec. The RULE is bx_replaced_box,
+ * pure and unit-tested; this only fetches its inputs. */
+static int css_replaced_box(const rd_doc *doc, const rd_block *b, double avail_w,
+                            double *dw, double *dh) {
+    if (b->own_box_id < 0 || image_is_alt_text(b)) return 0;
+    const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
+    if (d == NULL) return 0;
+    return bx_replaced_box(d->box_w, d->box_w_pct, d->aspect_num, d->aspect_den,
+                           avail_w, dw, dh);
+}
+
+/* position:relative on an image (CSS 2.1 9.4.3): the picture moves, the flow keeps its place. Its own
+ * box never opens in the flow (own_box_id), so the shift is applied to what paints it: the row, or the
+ * fragment of an inline picture. The containing block is the box the image sits in. */
+void shift_relative_images(rc_layout *L, const rd_doc *doc, double content_w) {
+    if (doc == NULL || rd_box_count(doc) == 0) return;
+    int last_id = -1;                      /* consecutive images usually share their parent box */
+    double cb_w = content_w, cb_h = 0.0;
+    for (size_t r = 0; r < L->nrow; ++r) {
+        rc_row *row = &L->rows[r];
+        size_t n = (row->kind == RC_IMAGE) ? 1 : (row->kind == RC_TEXT) ? row->count : 0;
+        for (size_t k = 0; k < n; ++k) {
+            rc_frag *f = (row->kind == RC_TEXT) ? &L->frags[row->first + k] : NULL;
+            const rd_block *b = (f != NULL) ? f->repl : row->blk;
+            if (b == NULL || b->kind != RD_IMAGE || b->own_box_id < 0) continue;
+            const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
+            if (d == NULL || d->position != BT_POS_RELATIVE) continue;
+            if (b->block_id != last_id) {
+                last_id = b->block_id;
+                cb_w = content_w;
+                cb_h = 0.0;
+                for (size_t i = 0; b->block_id >= 0 && i < L->nbox; ++i) {
+                    const rc_box *x = &L->boxes[i];
+                    if (x->block_id != b->block_id) continue;
+                    cb_w = x->w - box_edge_px(x->bord_lw) - box_edge_px(x->bord_rw);
+                    cb_h = (double)x->box_h;
+                    break;
+                }
+            }
+            double dx = bx_rel_shift(d->inset_left, d->inset_left_pct, d->inset_right, d->inset_right_pct, cb_w);
+            double dy = bx_rel_shift(d->inset_top, d->inset_top_pct, d->inset_bottom, d->inset_bottom_pct, cb_h);
+            if (f != NULL) { f->x += dx; f->repl_dy = dy; }
+            else { row->x_off += dx; row->top += dy; }
+        }
+    }
+}
+
+int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
+                             rc_state *s, const ui_theme *th, const rd_block *b,
+                             double content_w, const rd_doc *doc) {
+    if (b->kind == RD_INPUT) {
+        content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
+        cairo_font_extents_t fe;
+        cairo_font_extents(cr, &fe);
+        double h = fe.height + 2.0 * UI_INPUT_PAD;
+        double top = s->cur_top + s->pending_gap;
+        s->pending_gap = 0;
+        rc_row *r = rc_add_row(L);
+        if (r != NULL) {
+            r->kind = RC_INPUT; r->top = top; r->height = h; r->ascent = fe.ascent;
+            r->first = 0; r->count = 0; r->banner = 0; r->bg_rgb = -1; r->x_off = 0.0;
+            r->align = 0; r->blk = b; r->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
+            r->bg_w = content_w;   /* the column width; the translation pass adds x_off */
+        }
+        s->cur_top = top + h;
+        return 1;
+    }
+    if (b->kind == RD_SVG) {
+        double sw, sh;
+        svg_intrinsic_size(b, &sw, &sh);
+        double avail = content_w;
+        if (sw > avail && sw > 0.0) { sh *= avail / sw; sw = avail; }
+        double top = s->cur_top + s->pending_gap;
+        s->pending_gap = 0;
+        rc_row *r = rc_add_row(L);
+        if (r != NULL) {
+            r->kind = RC_SVG; r->top = top; r->height = sh; r->ascent = sh;
+            r->first = 0; r->count = 0; r->banner = 0; r->bg_rgb = -1;
+            r->x_off = 0.0; r->align = b->text_align; r->blk = b;
+            r->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
+            r->bg_w = sw;
+        }
+        s->cur_top = top + sh;
+        return 1;
+    }
+    if (b->kind == RD_IMAGE) {
+        content_font(cr, th->body_font, 0, 0, CSS_FF_UNSET, 0);
+        cairo_font_extents_t fe;
+        cairo_font_extents(cr, &fe);
+        double dw, dh;
+        repl_edges ed = replaced_edges(doc, b, content_w);
+        double box_w = content_w - repl_edges_x(&ed);
+        /* A decoded image sizes the row to its blit; an unavailable image with a
+         * declared intrinsic size reserves that box (broken-image parity); one sized
+         * only by CSS -- a definite width plus an aspect-ratio, which is how every
+         * responsive thumbnail is written -- reserves the box that ratio gives it;
+         * anything else falls back to a one-line labelled bar.
+         *
+         * The CSS case matters because it is Freedom's DEFAULT: images are off, and a
+         * third-party thumbnail stays blocked even when they are on. Without it a
+         * blocked tile collapsed to text height and its `alt` reflowed the card,
+         * so a four-across catalogue grid grew to several times its real height. */
+        double h;
+        if (image_display_size(w, b, box_w, &dw, &dh) ||
+            placeholder_display_size(b, box_w, &dw, &dh) ||
+            css_replaced_box(doc, b, box_w, &dw, &dh)) {
+            h = dh + repl_edges_y(&ed);
+        } else {
+            h = fe.height + repl_edges_y(&ed);
+        }
+        double top = s->cur_top + s->pending_gap;
+        s->pending_gap = 0;
+        rc_row *r = rc_add_row(L);
+        if (r != NULL) {
+            r->kind = RC_IMAGE; r->top = top; r->height = h; r->ascent = fe.ascent;
+            r->first = 0; r->count = 0; r->banner = 0; r->bg_rgb = -1; r->x_off = 0.0;
+            r->align = 0; r->blk = b; r->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
+            r->bg_w = content_w;   /* the column width; the translation pass adds x_off */
+        }
+        s->cur_top = top + h;
+        return 1;
+    }
+    if (b->kind == RD_VIDEO) {
+        content_font(cr, th->body_font, 0, 0, CSS_FF_UNSET, 0);
+        cairo_font_extents_t fe;
+        cairo_font_extents(cr, &fe);
+        /* A <video> is a replaced element and its declared width/height ARE its
+         * box (CSS 2.1 section 10.3.2 / 10.6.2), exactly like an <img>. Taking the
+         * full column instead made every thumbnail-sized clip a full-bleed band:
+         * Wikipedia's 250x159 demo video became a 952px bar, and because a band
+         * that wide leaves no room beside it, the text that Firefox flows next to
+         * the figure was pushed underneath. Oversize shrinks to fit, keeping the
+         * aspect ratio, which is what the SVG branch above already does. */
+        double vw = (b->video_w > 0) ? (double)b->video_w : content_w;
+        double vh = (b->video_h > 0) ? (double)b->video_h : fe.height * 6.0;
+        if (vw > content_w && vw > 0.0) { vh *= content_w / vw; vw = content_w; }
+        double top = s->cur_top + s->pending_gap;
+        s->pending_gap = 0;
+        rc_row *r = rc_add_row(L);
+        if (r != NULL) {
+            r->kind = RC_VIDEO; r->top = top; r->height = vh; r->ascent = fe.ascent;
+            r->first = 0; r->count = 0; r->banner = 0; r->bg_rgb = -1; r->x_off = 0.0;
+            r->align = 0; r->blk = b; r->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
+            r->bg_w = vw;
+        }
+        s->cur_top = top + vh;
+        return 1;
+    }
+    return 0;
+}
+
+/* The text style a block's text is drawn in: the UA style of its kind, the
+ * author colour (unless the theme is forced) and the author font-size. An
+ * ABSOLUTE size (px/pt/rem/viewport/keyword) REPLACES the block's base size --
+ * the user-agent heading scale is discarded, exactly as a real cascade discards
+ * it when the author sets the property; multiplying it instead rendered every
+ * author-styled <h1> at double size. A RELATIVE size (em/%) still scales the
+ * base, which is what an inline inside a heading needs. render_doc already gated
+ * both behind caps.css (0 when off). spec/css.md "font-size: absolute vs
+ * relative". */
+void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b,
+                             double *size, int *bold, int *italic, int *underline,
+                             ui_rgb *color) {
+    block_style(th, b, size, bold, italic, underline, color);
+    if (!w->force_theme && b->fg_rgb >= 0) *color = rgb_from_packed(b->fg_rgb);
+    if (b->font_scale > 0) {
+        double base = b->font_abs ? th->body_font : *size;
+        *size = base * (double)b->font_scale / 100.0;
+    }
+}
+
+void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
+                            rc_state *s, const ui_theme *th, const rd_block *b,
+                            double content_w) {
+    double size; int bold, italic, underline; ui_rgb color;
+    block_text_style(w, th, b, &size, &bold, &italic, &underline, &color);
+    /* Author text-align travels on the rows this block flushes (paint centers/right-
+     * aligns each line); render_doc gated it behind caps.css (0 when off). */
+    s->align = b->text_align;
+    s->line_scale = b->line_scale;
+    /* Author text-decoration overrides the base underline (e.g. `a {text-decoration:
+     * none}` drops the link underline) and adds line-through/overline. -1 means the
+     * author set none (render_doc gated it off, or no rule), so the base style stands. */
+    int strike = 0, overline = 0;
+    if (b->text_decoration != -1) {
+        underline = (b->text_decoration & CSS_DECO_UNDERLINE) ? 1 : 0;
+        strike    = (b->text_decoration & CSS_DECO_LINE_THROUGH) ? 1 : 0;
+        overline  = (b->text_decoration & CSS_DECO_OVERLINE) ? 1 : 0;
+    }
+    const char *href = (b->kind == RD_LINK) ? b->href : NULL;
+
+    /* Author text-presentation extensions (gated by caps.css upstream; no-effect
+     * defaults otherwise). vertical-align sub/super shrinks the run and shifts its
+     * baseline; text-indent applies to the first line this block opens; white-space
+     * nowrap/pre suppresses wrapping. */
+    rc_ext x = (rc_ext){ 0 };
+    x.family = b->font_family;
+    /* A page that declares no font family at all gets the browser's default
+     * font, which in Firefox is a SERIF face (the `standard` font, Times-like).
+     * Only under author CSS: with it off the page is the reader's plain text and
+     * keeps the theme's sans. */
+    if (x.family == CSS_FF_UNSET && w->doc != NULL && w->doc->author_css && !w->force_theme)
+        x.family = CSS_FF_SERIF;
+    x.webfont = b->fontface;
+    /* Named LOCAL family (spec/text_shape.md section 7): resolved through
+     * fontconfig on the trusted side, cached per list; 0 keeps the bucket. */
+    x.localfont = tsh_local_handle(b->font_list);
+    x.transform = b->text_transform;
+    x.letter_spacing = (b->letter_spacing != PV_LEN_UNSET) ? (double)b->letter_spacing : 0.0;
+    x.word_spacing = (b->word_spacing != PV_LEN_UNSET) ? (double)b->word_spacing : 0.0;
+    x.shadow_dx = b->shadow_dx; x.shadow_dy = b->shadow_dy; x.shadow_color = b->shadow_color;
+    x.opacity = b->opacity;
+    /* The text colour's own alpha (transparency in bits 24..30, css_values)
+     * multiplies the run's opacity; gradient-clipped text paints its fill
+     * instead of the colour, so its alpha does not apply there. */
+    if (!w->force_theme && b->fg_rgb >= 0 && b->grad_text_n == 0) {
+        int t7 = (b->fg_rgb >> 24) & 0x7f;
+        if (t7 > 0) {
+            double base = (x.opacity >= 0 && x.opacity <= 100) ? (double)x.opacity : 100.0;
+            x.opacity = (int)lround(base * (double)(127 - t7) / 127.0);
+        }
+    }
+    /* Author text-decoration sub-properties: -1/0/UNSET already set by the
+     * (rc_ext){ 0 } init, just lift from the block. */
+    x.deco_color = b->text_decoration_color;
+    x.deco_style = b->text_decoration_style;
+    x.deco_thick = b->text_decoration_thickness;
+    x.deco_ul_off = b->text_underline_offset;
+    /* 2026-07-10 text-extension batch. */
+    x.tab_size = b->tab_size;
+    x.direction = b->direction;
+    x.font_variant = b->font_variant;
+    x.list_style_pos = b->list_style_pos;
+    x.visibility = b->visibility;
+    /* Gradient text (2026-07-19). */
+    x.grad_n = b->grad_text_n;
+    x.grad_angle = b->grad_text_angle;
+    for (int gt = 0; gt < 4; ++gt) x.grad_c[gt] = b->grad_text_c[gt];
+    if (b->valign == CSS_VA_SUB)           { x.valign_dy =  size * 0.18; size *= 0.83; }
+    else if (b->valign == CSS_VA_SUPER)    { x.valign_dy = -size * 0.34; size *= 0.83; }
+    else if (b->valign == CSS_VA_MIDDLE)   { x.valign_dy =  size * 0.20; /* center relative to parent baseline */ }
+    else if (b->valign == CSS_VA_TOP)       { x.valign_dy = -size * 0.50; /* align top of text to parent ascent */ }
+    else if (b->valign == CSS_VA_BOTTOM)    { x.valign_dy =  size * 0.50; /* align bottom of text to parent descent */ }
+
+    s->nowrap = (b->white_space == CSS_WS_NOWRAP || b->white_space == CSS_WS_PRE);
+    s->break_words = (b->word_break == CSS_WB_BREAK)      ? 1 :   /* break-all: greedy */
+                     (b->word_break == CSS_WB_BREAK_WORD) ? 2 : 0;/* break-word: last resort */
+    s->text_overflow = b->text_overflow;
+    s->white_space = b->white_space;  /* 2026-07-10: page_view fills the pre UA default (CSS_WS_PRE) upstream */
+    s->tab_size = b->tab_size;        /* 0 -> 8 at expand time */
+    if (!s->line_open && b->text_indent != PV_LEN_UNSET)
+        s->pending_indent = (double)b->text_indent;
+
+    if (b->br_line & PV_BR_EMPTY) {
+        /* The empty line a <br> leaves (pv_run.br_line): one zero-width fragment
+         * so the line takes this block's strut -- the font's ascent/descent, or
+         * its author line-height -- exactly like a line of text would. */
+        open_line(L, s);
+        cairo_font_extents_t fe = { 0 };
+        if (cr != NULL) {
+            content_font_ex(cr, size, bold, italic, x.family, x.webfont, x.localfont);
+            cairo_font_extents(cr, &fe);
+        }
+        flow_emit_frag(L, s, &fe, "", 0, 0.0, size, bold, italic, 0, 0, 0,
+                       color, NULL, b->node_id, b->block_id, &x);
+        flush_line(L, s, th);
+    } else if (b->kind == RD_NOTICE) {
+        s->banner = 1;
+        flow_text(cr, L, s, th, b->text, size, bold, italic, underline, strike, overline,
+                  color, content_w, href, b->node_id, b->block_id, &x);
+        flush_line(L, s, th);
+        s->banner = 0;
+    } else {
+        flow_text(cr, L, s, th, b->text, size, bold, italic, underline, strike, overline,
+                  color, content_w, href, b->node_id, b->block_id, &x);
+    }
+    s->nowrap = 0;
+    s->break_words = 0;
+    s->text_overflow = 0;
+}

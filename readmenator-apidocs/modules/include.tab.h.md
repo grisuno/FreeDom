@@ -1016,7 +1016,7 @@ Pure parent-side subresource gate (Zero Trust: decided from the PARENT's grants 
 
 **Returns:** `* <noscript> handling in the built`
 
-*Called by:* [`SRQ_WIRE_N`](include.scroll_req.h.md#srq_wire_n)
+*Called by:* [`SRQ_WIRE_N`](include.scroll_req.h.md#srq_wire_n), [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
 
 ---
 

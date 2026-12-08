@@ -259,7 +259,7 @@ The row under (x, y), or -1 outside the panel. *part (may be NULL) receives whic
 int am_step(int row, int dir);
 ```
 
-Keyboard focus: the next row in direction dir (+1 / -1) after [`row`](gui.browser_ui.c.md#row) that is not a separator, wrapping around. row = -1 starts from the edge (dir +1 => first).
+Keyboard focus: the next row in direction dir (+1 / -1) after `row` that is not a separator, wrapping around. row = -1 starts from the edge (dir +1 => first).
 
 **Parameters**
 

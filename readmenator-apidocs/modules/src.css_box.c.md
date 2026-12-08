@@ -456,6 +456,8 @@ int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)
 
 *Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_substr`](include.css_select.h.md#csel_substr), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
+*Called by:* [`expand_grid_template`](src.css_expand.c.md#expand_grid_template)
+
 ---
 
 <a id="accepts"></a>
@@ -602,6 +604,8 @@ int cb_clip_inset(const char *val, int px[4], int pm[4])
 
 *Calls:* [`cb_next_ws_token`](include.css_box.h.md#cb_next_ws_token), [`cb_interp_lp`](#cb_interp_lp), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
+*Called by:* [`expand_clip_path`](src.css_expand_fx.c.md#expand_clip_path)
+
 ---
 
 <a id="cb_interp_lp"></a>
@@ -674,8 +678,6 @@ int cb_interp_lp(const char *v, int allow_auto, int allow_pct, int *out_px, int 
 **Returns:** `* this file that might hand a token to`
 
 *Calls:* [`cb_next_ws_token`](include.css_box.h.md#cb_next_ws_token)
-
-*Called by:* [`blur`](src.css.c.md#blur), [`number`](src.css.c.md#number)
 
 ---
 

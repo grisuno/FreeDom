@@ -151,7 +151,7 @@ Returns 1 IFF all three signals are set: host_in_allowlist  — an explicit allo
 
 **Returns:** `int`
 
-*Called by:* [`proceed`](gui.browser_ui.c.md#proceed), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`gets`](src.freedom.c.md#gets)
+*Called by:* [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`gets`](src.freedom.c.md#gets)
 
 ---
 

@@ -139,7 +139,7 @@ int cnt_parse_decls(const char *val, int dflt, cnt_decl out[CNT_MAX_DECL])
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`cnt_hash`](#cnt_hash), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css_counter.c.md#llvmfuzzertestoneinput)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_css_counter.c.md#llvmfuzzertestoneinput), [`expand_counter_decls`](src.css_expand.c.md#expand_counter_decls), [`apply_decl`](src.css_rebase.c.md#apply_decl)
 
 ---
 
@@ -212,7 +212,7 @@ int cnt_parse_content(const char *val, char *out, size_t cap)
 
 Parses a `content` value that uses counter()/counters().
 
-Writes a marker into `out` and returns 1; returns 0 when the value has no counter function (not this module's), -1 when it is malformed or does not fit in [`cap`](src.css.c.md#cap).
+Writes a marker into `out` and returns 1; returns 0 when the value has no counter function (not this module's), -1 when it is malformed or does not fit in [`cap`](src.css_expand.c.md#cap).
 
 **Parameters**
 
@@ -272,7 +272,7 @@ void cnt_state_free(cnt_state *s)
 void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n)
 ```
 
-An element at tree depth [`depth`](src.tab.c.md#depth) runs these in order: reset, increment, then set (CSS Lists 3 section 4.3). counter-set overwrites the innermost visible instance and, when there is none, creates one at [`depth`](src.tab.c.md#depth) (starting at 0, then set).
+An element at tree depth [`depth`](src.tab_child_ev.c.md#depth) runs these in order: reset, increment, then set (CSS Lists 3 section 4.3). counter-set overwrites the innermost visible instance and, when there is none, creates one at [`depth`](src.tab_child_ev.c.md#depth) (starting at 0, then set).
 
 **Parameters**
 
@@ -339,7 +339,7 @@ void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n)
 void cnt_leave(cnt_state *s, int depth)
 ```
 
-The children of an element have all been walked: drop what they created (instances created at depth >= [`depth`](src.tab.c.md#depth), i.e. the children's depth).
+The children of an element have all been walked: drop what they created (instances created at depth >= [`depth`](src.tab_child_ev.c.md#depth), i.e. the children's depth).
 
 **Parameters**
 
@@ -364,7 +364,7 @@ size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, voi
 
 Expands a marker against the live state.
 
-A string that is not a marker is copied verbatim. Returns the length written, NUL-terminated, never beyond [`cap`](src.css.c.md#cap).
+A string that is not a marker is copied verbatim. Returns the length written, NUL-terminated, never beyond [`cap`](src.css_expand.c.md#cap).
 
 **Parameters**
 
