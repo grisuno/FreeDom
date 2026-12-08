@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p20.md](SYMBOLS_p20.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_js_hash_replace_keeps_length` | function | `tests/test_tab.c:5493` | `static void test_js_hash_replace_keeps_length(void **state)` |
+| `test_js_hash_set_is_fragment_nav` | function | `tests/test_tab.c:5401` | `static void test_js_hash_set_is_fragment_nav(void **state)` |
+| `test_js_navigation_relative_resolved` | function | `tests/test_tab.c:1959` | `static void test_js_navigation_relative_resolved(void **state)` |
+| `test_js_navigation_unsafe_is_blocked` | function | `tests/test_tab.c:1979` | `static void test_js_navigation_unsafe_is_blocked(void **state)` |
+| `test_lazy_event_without_mutation_sends_no_view` | function | `tests/test_tab.c:842` | `static void test_lazy_event_without_mutation_sends_no_view(void **state)` |
+| `test_lazy_script_src_and_import_after_load` | function | `tests/test_tab.c:4289` | `static void test_lazy_script_src_and_import_after_load(void **state)` |
+| `test_lazy_tick_after_discarded_result_sends_view` | function | `tests/test_tab.c:1157` | `static void test_lazy_tick_after_discarded_result_sends_view(void **state)` |
+| `test_lazy_tick_after_viewless_mutation_sends_view` | function | `tests/test_tab.c:1134` | `static void test_lazy_tick_after_viewless_mutation_sends_view(void **state)` |
+| `test_lazy_tick_with_mutation_sends_view` | function | `tests/test_tab.c:1096` | `static void test_lazy_tick_with_mutation_sends_view(void **state)` |
 | `test_lazy_tick_without_mutation_sends_no_view` | function | `tests/test_tab.c:1063` | `static void test_lazy_tick_without_mutation_sends_no_view(void **state)` |
 | `test_load_basic` | function | `tests/test_tab.c:148` | `static void test_load_basic(void **state)` |
 | `test_load_captures_console_and_error` | function | `tests/test_tab.c:1746` | `static void test_load_captures_console_and_error(void **state)` |

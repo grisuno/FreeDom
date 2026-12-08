@@ -1149,3 +1149,24 @@ hit-testable; `getBoundingClientRect` of a pinned box reports its scroll-0 page 
   geometría final).
 - **`max-height` de un `<img>`** acota la altura usada; con ancho `auto` conserva la proporción
   (CSS 2.1 §10.4): logos de go.dev 95×32 = Firefox.
+
+## Tanda 118 — ejes de flex, medida de ítems y login de Facebook
+
+Dado un formulario de login real (facebook.com) medido contra Firefox en la ventana real:
+- **`flex-basis` es del eje PRINCIPAL:** en una columna no fija el ancho del ítem
+  (`flex_item_basis(..., row_axis)`).
+- **El ancho declarado de un ítem es su border box** cuando `box-sizing: content-box`
+  (`item_declared_basis` suma padding y borde).
+- **Columna anidada que crece** (`col_grow`) con `justify-content: center|end` reparte su espacio
+  libre dentro de la caja crecida (`rc_box.col_justify`, `col_spend_free_space`).
+- **Envoltorios hasta el ítem:** cada uno aplica su ancho usado (px declarado, acotado por
+  `max-width`, con piso `min-width`) más bordes y márgenes positivos (`nested_wrap_outer`).
+- **Un ítem con varios segmentos** (contenedores anidados y texto plano) mide el MÁS ANCHO; las
+  filas anónimas inline consecutivas suman como una línea (`item_segments_basis`).
+- **La medida max-content gasta el padding/borde de cada caja inline** de su línea, salvo la propia
+  del ítem, que suma el llamador (`measure_item_w_ex(..., inline_root)` + `item_inner_inset_max`).
+- **Sin oportunidad de corte entre un run y la palabra pegada que sigue** (`<a>X</a>,`; CSS Text 3
+  §5.1): si no cabe, baja la cola pegada entera (`RC_GLUE_TAIL_MAX`).
+- **Un campo de texto con cara de autor** se pinta y se toca con el MISMO ancho
+  (`input_field_width`): antes solo aceptaba clics en sus primeros 180 px.
+Sondas: `flex-column-axes`, `glued-punct` (= Firefox).

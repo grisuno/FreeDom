@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p16.md](SYMBOLS_p16.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_create_and_append` | function | `tests/test_dom.c:245` | `static void test_create_and_append(void **state)` |
+| `test_document_order` | function | `tests/test_dom.c:141` | `static void test_document_order(void **state)` |
+| `test_free_null_and_double` | function | `tests/test_dom.c:74` | `static void test_free_null_and_double(void **state)` |
+| `test_get_by_id` | function | `tests/test_dom.c:92` | `static void test_get_by_id(void **state)` |
+| `test_get_by_id_absent` | function | `tests/test_dom.c:106` | `static void test_get_by_id_absent(void **state)` |
+| `test_get_element_by_id_ignores_detached_nodes` | function | `tests/test_dom.c:835` | `static void test_get_element_by_id_ignores_detached_nodes(void **state)` |
 | `test_get_inner_html` | function | `tests/test_dom.c:339` | `static void test_get_inner_html(void **state)` |
 | `test_insert_before` | function | `tests/test_dom.c:630` | `static void test_insert_before(void **state)` |
 | `test_matches_and_closest` | function | `tests/test_dom.c:597` | `static void test_matches_and_closest(void **state)` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p16.md](SYMBOLS_p16.md)
 | `test_classify_fresh_revalidate_unusable` | function | `tests/test_http_cache.c:63` | `static void test_classify_fresh_revalidate_unusable(void **state)` |
 | `test_clear_removes_every_entry` | function | `tests/test_http_cache.c:207` | `static void test_clear_removes_every_entry(void **state)` |
 | `test_foreign_profile_key_empties_the_cache` | function | `tests/test_http_cache.c:175` | `static void test_foreign_profile_key_empties_the_cache(void **state)` |
-| `test_http_date_parses_imf_fixdate` | function | `tests/test_http_cache.c:35` | `static void test_http_date_parses_imf_fixdate(void **state)` |
-| `test_lifetime_rules_in_order` | function | `tests/test_http_cache.c:44` | `static void test_lifetime_rules_in_order(void **state)` |
-| `test_partitions_do_not_share_entries` | function | `tests/test_http_cache.c:138` | `static void test_partitions_do_not_share_entries(void **state)` |
-| `test_put_get_roundtrip_and_no_plaintext_on_disk` | function | `tests/test_http_cache.c:115` | `static void test_put_get_roundtrip_and_no_plaintext_on_disk(void **state)` |
-| `test_redirect_memory_persists_and_expires` | function | `tests/test_http_cache.c:189` | `static void test_redirect_memory_persists_and_expires(void **state)` |
-| `test_storable_rules` | function | `tests/test_http_cache.c:76` | `static void test_storable_rules(void **state)` |
 
 Next: [SYMBOLS_p18.md](SYMBOLS_p18.md)

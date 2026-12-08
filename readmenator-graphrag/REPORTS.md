@@ -1,6 +1,6 @@
 # GraphRAG Community Reports
 
-Entities: 10916 | Relationships: 19732 | Communities: 19 | Themes: 5 | Text units: 10291
+Entities: 10925 | Relationships: 19741 | Communities: 19 | Themes: 5 | Text units: 10300
 
 Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank; global: map-reduce over these reports) or the MCP tool `readmenator.graphrag`.
 
@@ -110,7 +110,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.3).
 - `include/dom.h` ranks 2 by PageRank, 24 importers, 35 symbols: dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: * "after this node" and "first" cannot be expressed by an element-only reference).
 - `include/js_sandbox.h` ranks 3 by PageRank, 23 importers, 38 symbols: js_limits: Per-evaluation resource limits.
 - Hotspot `src/tab.c`: 255 symbols, 96 connections (score 0.42).
-- Hotspot `tests/test_js_dom.c`: 291 symbols, 30 connections (score 0.23).
+- Hotspot `tests/test_js_dom.c`: 294 symbols, 30 connections (score 0.23).
 - Dependency cycle: js_dom.h -> js_location.h -> js_dom.h.
 - Taint: 4 paths reach this group via input.
 - Key entities: file:tests/test_js_dom.c, file:src/tab.c, file:tests/test_tab.c, file:src/js_dom.c, file:src/js_sandbox.c, file:include/js_sandbox.h, file:tests/test_url.c, file:include/dom.h
@@ -123,11 +123,11 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.3).
 - `include/tab.h` ranks 1 by PageRank, 10 importers, 75 symbols: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState (replace == 0) or replaceState (replace == 1) to url, an absolute same-origin URL * the parent re-validated against the page URL.
 - `include/frame_broker.h` ranks 2 by PageRank, 7 importers, 22 symbols: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for opaque/non-https/unparseable. * 0 on success, -1 if out does not fit or args are NULL.
 - `include/scroll_req.h` ranks 3 by PageRank, 6 importers, 14 symbols: srq_encode: Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom, n, nsub.
-- Hotspot `gui/browser_ui.c`: 862 symbols, 191 connections (score 1.00).
+- Hotspot `gui/browser_ui.c`: 868 symbols, 191 connections (score 1.00).
 - Hotspot `include/tab.h`: 75 symbols, 23 connections (score 0.11).
 - 3 layer violations, e.g. browser_ui.c (presentation) -> data_url.h (data_access).
 - Taint: 9 paths reach this group via input.
-- Dataflow: 39 INFERRED issues (first: UNCHECKED_ALLOC in gui_sub_perform).
+- Dataflow: 40 INFERRED issues (first: UNCHECKED_ALLOC in gui_sub_perform).
 - Key entities: file:gui/browser_ui.c, file:include/tab.h, file:src/frame_host.c, file:tests/test_interp.c, file:include/frame_host.h, file:include/frame_broker.h, file:tests/test_page_load.c, file:include/interp.h
 - Rating 5.7/10 = 7 x PageRank share 0.81 + 3 x risk 0.00. Internal imports: 92.
 
@@ -154,7 +154,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.3).
 - Hotspot `tests/test_page_view.c`: 246 symbols, 26 connections (score 0.20).
 - 14 layer violations, e.g. render_doc.c (presentation) -> data_url.h (data_access).
 - Taint: 1 paths reach this group via input.
-- Dataflow: 9 INFERRED issues (first: DEAD_STORE in layout_grid).
+- Dataflow: 8 INFERRED issues (first: DEAD_STORE in layout_grid).
 - Key entities: file:src/page_view.c, file:tests/test_page_view.c, file:include/page_view.h, file:src/dom.c, file:tests/test_box_tree.c, file:tests/test_flex_layout.c, file:include/flex_layout.h, file:include/freedom_config.h
 - Rating 2.8/10 = 7 x PageRank share 0.41 + 3 x risk 0.00. Internal imports: 67.
 

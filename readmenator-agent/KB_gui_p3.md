@@ -2,6 +2,14 @@
 Previous: [KB_gui_p2.md](KB_gui_p2.md)
 
 ## gui/browser_ui.c (continued)
+  - `OMNI_MAX_SUGG` (macro, line 145) `#define OMNI_MAX_SUGG`
+  - `UI_OMNI_ROW_H` (macro, line 146) `#define UI_OMNI_ROW_H`
+  - `UI_TWO_PI` (macro, line 147) `#define UI_TWO_PI`
+  - `UI_INPUT_PAD` (macro, line 151) `#define UI_INPUT_PAD`
+  - `UI_CONTROL_FONT` (macro, line 154) `#define UI_CONTROL_FONT`
+  - `UI_INPUT_MEASURE_W` (macro, line 160) `#define UI_INPUT_MEASURE_W`
+  - `UI_INPUT_WIDTH` (macro, line 161) `#define UI_INPUT_WIDTH`
+  - `UI_BUTTON_HPAD` (macro, line 162) `#define UI_BUTTON_HPAD`
   - `UI_FORM_FIELDS_MAX` (macro, line 163) `#define UI_FORM_FIELDS_MAX`
   - `UI_UNDERLINE_OFFSET` (macro, line 168) `#define UI_UNDERLINE_OFFSET`
   - `UI_UNDERLINE_THICK` (macro, line 169) `#define UI_UNDERLINE_THICK`
@@ -17,51 +25,52 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `UI_READER_COLUMN_W` (macro, line 775) `#define UI_READER_COLUMN_W`
   - `JS_NAV_MAX` (macro, line 2700) `#define JS_NAV_MAX`
   - `HIST_STEP_DEPTH_MAX` (macro, line 2702) `#define HIST_STEP_DEPTH_MAX`
-  - `RC_TABLE_SOLVED_N` (macro, line 4275) `#define RC_TABLE_SOLVED_N`
-  - `RC_IBOX_MAX` (macro, line 4428) `#define RC_IBOX_MAX`
-  - `RC_BOX_STACK_MAX` (macro, line 4430) `#define RC_BOX_STACK_MAX`
-  - `RC_FLOAT_MAX` (macro, line 4434) `#define RC_FLOAT_MAX`
-  - `RC_FLOAT_FIT_MIN` (macro, line 4441) `#define RC_FLOAT_FIT_MIN`
-  - `FLEX_MEASURE_W` (macro, line 6573) `#define FLEX_MEASURE_W`
-  - `FLEX_MIN_MEASURE_W` (macro, line 6578) `#define FLEX_MIN_MEASURE_W`
-  - `BALANCE_MAX_LINES` (macro, line 6800) `#define BALANCE_MAX_LINES`
-  - `RC_ATOM_SCAN` (macro, line 7114) `#define RC_ATOM_SCAN`
-  - `RC_COL_FREE_MAX` (macro, line 8673) `#define RC_COL_FREE_MAX`
-  - `RC_MAX_OUT_OF_FLOW` (macro, line 9701) `#define RC_MAX_OUT_OF_FLOW`
-  - `RC_OOF_PENDING` (macro, line 9761) `#define RC_OOF_PENDING`
-  - `RC_DEFER_COLS` (macro, line 9891) `#define RC_DEFER_COLS`
-  - `RC_DEFER_RANGES` (macro, line 9892) `#define RC_DEFER_RANGES`
-  - `RC_DEFER_BAND_RUNS` (macro, line 9976) `#define RC_DEFER_BAND_RUNS`
-  - `RC_IBOX_ALIGN_SLACK` (macro, line 13494) `#define RC_IBOX_ALIGN_SLACK`
-  - `BUI_CONIC_SLICES` (macro, line 13821) `#define BUI_CONIC_SLICES`
-  - `ROW_PAINT_ALL` (macro, line 14559) `#define ROW_PAINT_ALL`
-  - `ROW_PAINT_BAND` (macro, line 14560) `#define ROW_PAINT_BAND`
-  - `ROW_PAINT_CONTENT` (macro, line 14561) `#define ROW_PAINT_CONTENT`
-  - `OV_MAX_DEPTH` (macro, line 14783) `#define OV_MAX_DEPTH`
-  - `H2R` (macro, line 15488) `#define H2R(p,q,t)`
-  - `PDF_PAGE_W` (macro, line 17115) `#define PDF_PAGE_W`
-  - `PDF_PAGE_H` (macro, line 17116) `#define PDF_PAGE_H`
-  - `PDF_MARGIN` (macro, line 17117) `#define PDF_MARGIN`
-  - `PNG_PAGE_W` (macro, line 17283) `#define PNG_PAGE_W`
-  - `PNG_MARGIN` (macro, line 17307) `#define PNG_MARGIN`
-  - `PNG_MAX_H` (macro, line 17308) `#define PNG_MAX_H`
-  - `FRAME_BOX_MAX` (macro, line 17541) `#define FRAME_BOX_MAX`
-  - `BOX_HIT_MAX` (macro, line 18385) `#define BOX_HIT_MAX`
-  - `FBW_W` (macro, line 20837) `#define FBW_W`
-  - `FBW_H` (macro, line 20838) `#define FBW_H`
-  - `FBW_HEADER` (macro, line 20839) `#define FBW_HEADER`
-  - `FBW_TABBAR` (macro, line 20840) `#define FBW_TABBAR`
-  - `FBW_TOP` (macro, line 20841) `#define FBW_TOP`
-  - `FBW_TAB_PAD` (macro, line 20842) `#define FBW_TAB_PAD`
-  - `FBW_PAD` (macro, line 20843) `#define FBW_PAD`
-  - `FBW_LINE` (macro, line 20844) `#define FBW_LINE`
-  - `FBW_GUTTER` (macro, line 20845) `#define FBW_GUTTER`
-  - `FBW_MIN_SPLIT` (macro, line 20846) `#define FBW_MIN_SPLIT`
-  - `FBW_MAX_SPLIT` (macro, line 20847) `#define FBW_MAX_SPLIT`
-  - `FBW_COPY_BTN_W` (macro, line 20848) `#define FBW_COPY_BTN_W`
-  - `FBW_COPY_BTN_H` (macro, line 20849) `#define FBW_COPY_BTN_H`
-  - `TIMING_QUIET_MS` (macro, line 23381) `#define TIMING_QUIET_MS`
-  - `GUI_EVAL_DEFAULT_AFTER_MS` (macro, line 23406) `#define GUI_EVAL_DEFAULT_AFTER_MS`
+  - `RC_TABLE_SOLVED_N` (macro, line 4279) `#define RC_TABLE_SOLVED_N`
+  - `RC_IBOX_MAX` (macro, line 4432) `#define RC_IBOX_MAX`
+  - `RC_BOX_STACK_MAX` (macro, line 4434) `#define RC_BOX_STACK_MAX`
+  - `RC_FLOAT_MAX` (macro, line 4438) `#define RC_FLOAT_MAX`
+  - `RC_FLOAT_FIT_MIN` (macro, line 4445) `#define RC_FLOAT_FIT_MIN`
+  - `RC_GLUE_TAIL_MAX` (macro, line 5197) `#define RC_GLUE_TAIL_MAX`
+  - `FLEX_MEASURE_W` (macro, line 6628) `#define FLEX_MEASURE_W`
+  - `FLEX_MIN_MEASURE_W` (macro, line 6633) `#define FLEX_MIN_MEASURE_W`
+  - `BALANCE_MAX_LINES` (macro, line 6880) `#define BALANCE_MAX_LINES`
+  - `RC_ATOM_SCAN` (macro, line 7222) `#define RC_ATOM_SCAN`
+  - `RC_COL_FREE_MAX` (macro, line 8857) `#define RC_COL_FREE_MAX`
+  - `RC_MAX_OUT_OF_FLOW` (macro, line 9893) `#define RC_MAX_OUT_OF_FLOW`
+  - `RC_OOF_PENDING` (macro, line 9953) `#define RC_OOF_PENDING`
+  - `RC_DEFER_COLS` (macro, line 10083) `#define RC_DEFER_COLS`
+  - `RC_DEFER_RANGES` (macro, line 10084) `#define RC_DEFER_RANGES`
+  - `RC_DEFER_BAND_RUNS` (macro, line 10168) `#define RC_DEFER_BAND_RUNS`
+  - `RC_IBOX_ALIGN_SLACK` (macro, line 13699) `#define RC_IBOX_ALIGN_SLACK`
+  - `BUI_CONIC_SLICES` (macro, line 14026) `#define BUI_CONIC_SLICES`
+  - `ROW_PAINT_ALL` (macro, line 14764) `#define ROW_PAINT_ALL`
+  - `ROW_PAINT_BAND` (macro, line 14765) `#define ROW_PAINT_BAND`
+  - `ROW_PAINT_CONTENT` (macro, line 14766) `#define ROW_PAINT_CONTENT`
+  - `OV_MAX_DEPTH` (macro, line 14988) `#define OV_MAX_DEPTH`
+  - `H2R` (macro, line 15693) `#define H2R(p,q,t)`
+  - `PDF_PAGE_W` (macro, line 17327) `#define PDF_PAGE_W`
+  - `PDF_PAGE_H` (macro, line 17328) `#define PDF_PAGE_H`
+  - `PDF_MARGIN` (macro, line 17329) `#define PDF_MARGIN`
+  - `PNG_PAGE_W` (macro, line 17495) `#define PNG_PAGE_W`
+  - `PNG_MARGIN` (macro, line 17519) `#define PNG_MARGIN`
+  - `PNG_MAX_H` (macro, line 17520) `#define PNG_MAX_H`
+  - `FRAME_BOX_MAX` (macro, line 17753) `#define FRAME_BOX_MAX`
+  - `BOX_HIT_MAX` (macro, line 18597) `#define BOX_HIT_MAX`
+  - `FBW_W` (macro, line 21049) `#define FBW_W`
+  - `FBW_H` (macro, line 21050) `#define FBW_H`
+  - `FBW_HEADER` (macro, line 21051) `#define FBW_HEADER`
+  - `FBW_TABBAR` (macro, line 21052) `#define FBW_TABBAR`
+  - `FBW_TOP` (macro, line 21053) `#define FBW_TOP`
+  - `FBW_TAB_PAD` (macro, line 21054) `#define FBW_TAB_PAD`
+  - `FBW_PAD` (macro, line 21055) `#define FBW_PAD`
+  - `FBW_LINE` (macro, line 21056) `#define FBW_LINE`
+  - `FBW_GUTTER` (macro, line 21057) `#define FBW_GUTTER`
+  - `FBW_MIN_SPLIT` (macro, line 21058) `#define FBW_MIN_SPLIT`
+  - `FBW_MAX_SPLIT` (macro, line 21059) `#define FBW_MAX_SPLIT`
+  - `FBW_COPY_BTN_W` (macro, line 21060) `#define FBW_COPY_BTN_W`
+  - `FBW_COPY_BTN_H` (macro, line 21061) `#define FBW_COPY_BTN_H`
+  - `TIMING_QUIET_MS` (macro, line 23593) `#define TIMING_QUIET_MS`
+  - `GUI_EVAL_DEFAULT_AFTER_MS` (macro, line 23618) `#define GUI_EVAL_DEFAULT_AFTER_MS`
 - Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
 
 ## gui/browser_ui_internal.h

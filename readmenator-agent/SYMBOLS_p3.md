@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `xdg_surface_configure` | function | `gui/browser_ui.c:20897` | `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
+| `yet` | function | `gui/browser_ui.c:11249` | `* does not carry yet (WPT flex-abspos-staticpos-*). */ static int runs_share_float(const rd_doc *...` |
+| `BUI_CHROME_FONT` | macro | `gui/browser_ui_internal.h:127` | `#define BUI_CHROME_FONT` |
+| `BUI_CHROME_FONT_SIZE` | macro | `gui/browser_ui_internal.h:128` | `#define BUI_CHROME_FONT_SIZE` |
+| `BUI_URL_FONT_SIZE` | macro | `gui/browser_ui_internal.h:129` | `#define BUI_URL_FONT_SIZE` |
+| `FREEDOM_BROWSER_UI_INTERNAL_H` | macro | `gui/browser_ui_internal.h:2` | `#define FREEDOM_BROWSER_UI_INTERNAL_H` |
 | `UI_FONT_SIZE` | macro | `gui/browser_ui_internal.h:30` | `#define UI_FONT_SIZE` |
 | `UI_HEADING_LEVELS` | macro | `gui/browser_ui_internal.h:32` | `#define UI_HEADING_LEVELS` |
 | `UI_TEXT_MARGIN` | macro | `gui/browser_ui_internal.h:31` | `#define UI_TEXT_MARGIN` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `CSS_PCT_MAX` | macro | `include/css.h:524` | `#define CSS_PCT_MAX` |
 | `CSS_PSEUDO_AFTER` | macro | `include/css.h:1253` | `#define CSS_PSEUDO_AFTER` |
 | `CSS_PSEUDO_BEFORE` | macro | `include/css.h:1252` | `#define CSS_PSEUDO_BEFORE` |
-| `CSS_PSEUDO_PLACEHOLDER` | macro | `include/css.h:1254` | `#define CSS_PSEUDO_PLACEHOLDER` |
-| `CSS_SHADOW_MAX` | macro | `include/css.h:480` | `#define CSS_SHADOW_MAX` |
-| `CSS_SPACING_MAX` | macro | `include/css.h:479` | `#define CSS_SPACING_MAX` |
-| `CSS_SVG_PAINT_NONE` | macro | `include/css.h:114` | `#define CSS_SVG_PAINT_NONE` |
-| `CSS_URL_MAX` | macro | `include/css.h:116` | `#define CSS_URL_MAX` |
-| `FREEDOM_CSS_H` | macro | `include/css.h:2` | `#define FREEDOM_CSS_H` |
 
 Next: [SYMBOLS_p4.md](SYMBOLS_p4.md)

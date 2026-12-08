@@ -32,6 +32,7 @@
 - [`allocation`](modules/include.data_url.h.md#allocation) function in `include/data_url.h`
 - [`allowlist`](modules/include.js_policy.h.md#allowlist) function in `include/js_policy.h`
 - [`allowlisted`](modules/gui.browser_ui.c.md#allowlisted) type_alias in `gui/browser_ui.c`
+- [`alone`](modules/gui.browser_ui.c.md#alone) function in `gui/browser_ui.c`
 - [`alpha`](modules/include.box_blur.h.md#alpha) function in `include/box_blur.h`
 - [`am_action`](modules/include.app_menu.h.md#am_action) enum in `include/app_menu.h`
 - [`am_compute`](modules/src.app_menu.c.md#am_compute) function in `src/app_menu.c`
@@ -3502,6 +3503,7 @@
 - [`RC_FLOAT_FIT_MIN`](modules/gui.browser_ui.c.md#rc_float_fit_min) macro in `gui/browser_ui.c`
 - [`RC_FLOAT_MAX`](modules/gui.browser_ui.c.md#rc_float_max) macro in `gui/browser_ui.c`
 - [`rc_frag`](modules/gui.browser_ui.c.md#rc_frag) struct in `gui/browser_ui.c`
+- [`RC_GLUE_TAIL_MAX`](modules/gui.browser_ui.c.md#rc_glue_tail_max) macro in `gui/browser_ui.c`
 - [`rc_ibox`](modules/gui.browser_ui.c.md#rc_ibox) struct in `gui/browser_ui.c`
 - [`RC_IBOX_ALIGN_SLACK`](modules/gui.browser_ui.c.md#rc_ibox_align_slack) macro in `gui/browser_ui.c`
 - [`RC_IBOX_MAX`](modules/gui.browser_ui.c.md#rc_ibox_max) macro in `gui/browser_ui.c`

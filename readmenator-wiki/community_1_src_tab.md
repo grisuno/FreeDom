@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 71 file(s) rooted at `src` with dominant language c (cohesion 0.69). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`. Core file: `tests/test_js_dom.c` (291 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
+This community groups 71 file(s) rooted at `src` with dominant language c (cohesion 0.69). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`. Core file: `tests/test_js_dom.c` (294 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
 
 ## Files
 
@@ -98,8 +98,8 @@ This community groups 71 file(s) rooted at `src` with dominant language c (cohes
 
 ## Risks
 
-- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
 - [cycle] `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`

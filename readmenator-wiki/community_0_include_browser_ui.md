@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 84 file(s) rooted at `include` with dominant language c (cohesion 0.55). Central symbols: `AA_QUEUE_MAX`, `ABSENT`, `ALIVE`, `BALANCE_MAX_LINES`, `BB_BOX_MAX`, `BB_MAX_PIXELS`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`. Core file: `gui/browser_ui.c` (862 symbols). Documented purpose: libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma.
+This community groups 84 file(s) rooted at `include` with dominant language c (cohesion 0.55). Central symbols: `AA_QUEUE_MAX`, `ABSENT`, `ALIVE`, `BALANCE_MAX_LINES`, `BB_BOX_MAX`, `BB_MAX_PIXELS`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`. Core file: `gui/browser_ui.c` (868 symbols). Documented purpose: libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma.
 
 ## Files
 
@@ -51,7 +51,7 @@ This community groups 84 file(s) rooted at `include` with dominant language c (c
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `gui/browser_ui.c` | c | presentation | 862 | no |
+| `gui/browser_ui.c` | c | presentation | 868 | no |
 
 *... and 64 more files in this community.*
 
@@ -112,17 +112,17 @@ This community groups 84 file(s) rooted at `include` with dominant language c (c
 - [taint medium] `fuzz/fuzz_input_queue.c` -> `fuzz/fuzz_input_queue.c` via `input` (0 hops)
 - [taint medium] `fuzz/fuzz_input_queue.c` -> `include/input_queue.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/tab.h` via `input` (0 hops)
-- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/page_view.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/input_queue.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/page_view.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/scroll_req.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/input_queue.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
-- [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_counter.h` via `input` (3 hops)
-- [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
 - [taint medium] `src/input_queue.c` -> `src/input_queue.c` via `input` (0 hops)
 
 ## Open Questions

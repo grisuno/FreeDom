@@ -670,6 +670,25 @@ static const char JD_DOCUMENT_SHIM[] =
     "    return o; }"
     "  function gBox(h){ var r=dom.rect(h), v=dom.viewport(); if(!r||!v) return mkRect(0,0,0,0);"
     "    return mkRect(r[0]-v[0],r[1]-v[1],r[2],r[3]); }"
+    /* offsetParent (CSSOM View 7): null for <html>, <body>, a fixed box or one without a box; else the
+     * nearest positioned ancestor (td/th/table also for a static element), else <body>. Never a cycle:
+     * a page walking `el = el.offsetParent` must reach null. */
+    "  function gPos(el){ try{ var cs=__G.getComputedStyle(el); var p=cs&&cs.position; return p?String(p):'static'; }catch(e){ return 'static'; } }"
+    "  function gOffParent(el){ var h=el._h, t=String(el.tagName||'').toLowerCase();"
+    "    if(!dom.rect(h)||t==='html'||t==='body') return null;"
+    "    var own=gPos(el); if(own==='fixed') return null;"
+    "    var b=__G.document.body;"
+    "    for(var a=el.parentElement; a; a=a.parentElement){ if(a===b) return b;"
+    "      var at=String(a.tagName||'').toLowerCase(); if(at==='html') break;"
+    "      if(gPos(a)!=='static') return a;"
+    "      if(own==='static'&&(at==='td'||at==='th'||at==='table')) return a; }"
+    "    return b||null; }"
+    /* offsetLeft/Top: border edge relative to the offsetParent's padding edge; document coordinates
+     * when that is <body> or null. */
+    "  function gOffset(el,k){ var r=gRect(el._h)[k], p=gOffParent(el);"
+    "    if(!p||p===__G.document.body) return r;"
+    "    var pr=gRect(p._h)[k], bw=0; try{ bw=parseFloat(__G.getComputedStyle(p)[k?'borderTopWidth':'borderLeftWidth'])||0; }catch(e){}"
+    "    return r-pr-bw; }"
     /* <html>/<body> report the viewport/document for client/scroll metrics. */
     "  function gRoot(h){ var t=dom.tagName(h); t=t?String(t).toLowerCase():'';"
     "    return (t==='html'||t==='body')?dom.viewport():null; }"
@@ -847,8 +866,8 @@ static const char JD_DOCUMENT_SHIM[] =
      "      getBoundingClientRect: function(){ var h=this._h; return gBox(h); },"
      "      getClientRects: function(){ var h=this._h; return dom.rect(h)?[gBox(h)]:[]; },"
       "      get offsetWidth(){ var h=this._h; return gRect(h)[2]; }, get offsetHeight(){ var h=this._h; return gRect(h)[3]; },"
-      "      get offsetLeft(){ var h=this._h; return gRect(h)[0]; }, get offsetTop(){ var h=this._h; return gRect(h)[1]; },"
-      "      get offsetParent(){ var h=this._h; return dom.rect(h)?__G.document.body:null; },"
+      "      get offsetLeft(){ return gOffset(this,0); }, get offsetTop(){ return gOffset(this,1); },"
+      "      get offsetParent(){ return gOffParent(this); },"
       "      get clientWidth(){ var h=this._h; var v=gRoot(h); return v?v[2]:gRect(h)[2]; },"
       "      get clientHeight(){ var h=this._h; var v=gRoot(h); return v?v[3]:gRect(h)[3]; },"
       "      get scrollWidth(){ var h=this._h; var v=gRoot(h); return v?v[4]:gRect(h)[2]; },"
@@ -1425,9 +1444,20 @@ static const char JD_DOCUMENT_SHIM[] =
     "      set:function(fn){ var a=lsArr('n'+this._h,t,true);"
     "        for(var i=0;i<a.length;i++) if(a[i].on){ if(typeof fn==='function') a[i].f=fn; else drop(a,i); return; }"
     "        if(typeof fn==='function') a.push({f:fn,c:false,o:false,rm:false,on:true}); }}); }); };"
-    "  __G.__evHandlerPropsP(EB,['click','submit','keydown','keyup','keypress','input','change','focus','blur',"
-    "    'focusin','focusout','scroll','mousedown','mouseup','mouseover','mouseout','mousemove','mouseenter','mouseleave','wheel',"
-    "    'load','error','pointerdown','pointerup','pointermove','pointerover','pointerout','dblclick','contextmenu']);"
+    /* GlobalEventHandlers (HTML 8.1.8.2): the same on<type> slots on every element, the document and
+     * the window, as in Firefox (React tests `'oninput' in document`). Desktop Firefox has no touch
+     * handlers. load/error/readystatechange of the document and window keep their own path. */
+    "  var GEH=['abort','auxclick','beforeinput','blur','cancel','change','click','close','contextmenu','copy','cut',"
+    "    'dblclick','drag','dragend','dragenter','dragleave','dragover','dragstart','drop','focus','focusin','focusout',"
+    "    'input','invalid','keydown','keypress','keyup','mousedown','mouseenter','mouseleave','mousemove','mouseout',"
+    "    'mouseover','mouseup','paste','pointercancel','pointerdown','pointerenter','pointerleave','pointermove',"
+    "    'pointerout','pointerover','pointerup','reset','resize','scroll','scrollend','select','selectionchange',"
+    "    'selectstart','submit','toggle','wheel','animationstart','animationend','animationiteration',"
+    "    'transitionstart','transitionend','transitionrun','transitioncancel'];"
+    "  __G.__evHandlerPropsP(EB,GEH.concat(['load','error']));"
+    "  __G.__evHandlerProps(d,'d',GEH.filter(function(t){ return !('on'+t in d); }));"
+    "  __G.__evHandlerProps(__G,'w',GEH.concat(['beforeunload','unload','pagehide','pageshow','storage','online','offline','languagechange'])"
+    "    .filter(function(t){ return !('on'+t in __G); }));"
     "  __G.__elBase=EB;"
     "  function invoke(k,ev,phase){ var a=lsArr(k,ev.type,false); if(!a||!a.length) return;"
     "    var snap=a.slice(), cur=lsObj(k); ev.currentTarget=cur; ev.eventPhase=phase;"
@@ -1456,6 +1486,14 @@ static const char JD_DOCUMENT_SHIM[] =
     /* Engine-generated (trusted) event on node n: props carry the input data from
      * the C side (key/keyCode/value/clientX...). Returns 0 if a listener called
      * preventDefault(), 1 otherwise. */
+    /* The user agent sets a control's value itself (HTML 4.10.5.4): through the interface's own
+     * setter, never through an accessor a script defined on the instance (React's value tracker
+     * would see the new text as already known and skip onChange). */
+    "  __G.__hostSetValue=function(el,v){"
+    "    for(var p=Object.getPrototypeOf(el);p;p=Object.getPrototypeOf(p)){"
+    "      var d=Object.getOwnPropertyDescriptor(p,'value');"
+    "      if(d){ if(d.set){ try{ d.set.call(el,v); }catch(e){} return; } break; } }"
+    "    try{ el.value=v; }catch(e){} };"
     "  __G.__dispatchEvent=function(n,type,props){"
     "    if(!type) return 1; type=String(type);"
     "    var init={bubbles:!NOBUB[type],cancelable:true};"
@@ -1464,7 +1502,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "    if(props&&typeof props.button==='number'&&('which' in ev)) ev.which=props.button+1;"
     /* The user's text IS the control's value when its input/change listeners run. */
     "    if(props&&typeof props.value==='string'&&(type==='input'||type==='change')){"
-    "      var tg=lsObj('n'+n); if(tg&&('value' in tg)){ try{ tg.value=props.value; }catch(e){} } }"
+    "      var tg=lsObj('n'+n); if(tg&&('value' in tg)) __G.__hostSetValue(tg,props.value); }"
     "    ev.isTrusted=true;"
     /* A user's click on a checkbox/radio changes it BEFORE the listeners run and is undone when one
      * cancels (HTML 4.10.5.4 legacy pre-activation); then input and change fire. */

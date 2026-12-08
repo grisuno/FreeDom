@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_inline_content_visibility` | function | `tests/test_css.c:4678` | `static void test_inline_content_visibility(void **state)` |
+| `test_inline_direction` | function | `tests/test_css.c:3287` | `static void test_inline_direction(void **state)` |
+| `test_inline_display` | function | `tests/test_css.c:295` | `static void test_inline_display(void **state)` |
+| `test_inline_display_table_family` | function | `tests/test_css.c:308` | `static void test_inline_display_table_family(void **state)` |
+| `test_inline_empty_cells` | function | `tests/test_css.c:4476` | `static void test_inline_empty_cells(void **state)` |
+| `test_inline_font_kerning` | function | `tests/test_css.c:5102` | `static void test_inline_font_kerning(void **state)` |
 | `test_inline_font_size` | function | `tests/test_css.c:45` | `static void test_inline_font_size(void **state)` |
 | `test_inline_font_size_absolute_flag` | function | `tests/test_css.c:60` | `static void test_inline_font_size_absolute_flag(void **state)` |
 | `test_inline_font_stretch` | function | `tests/test_css.c:5121` | `static void test_inline_font_stretch(void **state)` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 | `test_char_nodes` | function | `tests/test_dom.c:760` | `static void test_char_nodes(void **state)` |
 | `test_clone_node` | function | `tests/test_dom.c:662` | `static void test_clone_node(void **state)` |
 | `test_construction_invalid_args` | function | `tests/test_dom.c:331` | `static void test_construction_invalid_args(void **state)` |
-| `test_create_and_append` | function | `tests/test_dom.c:245` | `static void test_create_and_append(void **state)` |
-| `test_document_order` | function | `tests/test_dom.c:141` | `static void test_document_order(void **state)` |
-| `test_free_null_and_double` | function | `tests/test_dom.c:74` | `static void test_free_null_and_double(void **state)` |
-| `test_get_by_id` | function | `tests/test_dom.c:92` | `static void test_get_by_id(void **state)` |
-| `test_get_by_id_absent` | function | `tests/test_dom.c:106` | `static void test_get_by_id_absent(void **state)` |
-| `test_get_element_by_id_ignores_detached_nodes` | function | `tests/test_dom.c:835` | `static void test_get_element_by_id_ignores_detached_nodes(void **state)` |
 
 Next: [SYMBOLS_p17.md](SYMBOLS_p17.md)

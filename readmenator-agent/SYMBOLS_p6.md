@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `parent` | function | `include/js_trusted.h:103` | `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);` |
+| `realm` | function | `include/js_trusted.h:130` | `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...` |
+| `scripts` | function | `include/js_trusted.h:42` | `* scripts (the first geometry table only exists after them). Trusted page only. */ jd_status...` |
+| `FREEDOM_JS_WASM_H` | macro | `include/js_wasm.h:2` | `#define FREEDOM_JS_WASM_H` |
+| `page` | function | `include/js_wasm.h:12` | `* Installed for a trusted page (allow.conf AND js.conf) only, before the page's scripts. */ /* Installs...` |
+| `FREEDOM_LAZY_LOAD_H` | macro | `include/lazy_load.h:2` | `#define FREEDOM_LAZY_LOAD_H` |
 | `FREEDOM_LINK_NAV_H` | macro | `include/link_nav.h:2` | `#define FREEDOM_LINK_NAV_H` |
 | `LN_MAX_FRAGMENT` | macro | `include/link_nav.h:38` | `#define LN_MAX_FRAGMENT` |
 | `LN_MAX_TARGET` | macro | `include/link_nav.h:33` | `#define LN_MAX_TARGET` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `sf_header_value` | function | `include/secure_fetch.h:326` | `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);` |
 | `sf_impersonate_kex_groups` | function | `include/secure_fetch.h:277` | `const char *sf_impersonate_kex_groups(void);` |
 | `sf_impersonate_tls13_ciphers` | function | `include/secure_fetch.h:278` | `const char *sf_impersonate_tls13_ciphers(void);` |
-| `sf_is_redirect_code` | function | `include/secure_fetch.h:309` | `int sf_is_redirect_code(long http_code);` |
-| `sf_policy` | enum | `include/secure_fetch.h:47` | `` |
-| `sf_proxy_type` | enum | `include/secure_fetch.h:76` | `` |
-| `sf_rcache_clear` | function | `include/secure_fetch.h:423` | `void sf_rcache_clear(void);` |
-| `sf_rcache_get` | function | `include/secure_fetch.h:422` | `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);` |
-| `sf_rcache_put` | function | `include/secure_fetch.h:421` | `int sf_rcache_put(const char *from, const char *to, time_t now);` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

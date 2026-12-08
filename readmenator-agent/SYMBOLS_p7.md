@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `sf_is_redirect_code` | function | `include/secure_fetch.h:309` | `int sf_is_redirect_code(long http_code);` |
+| `sf_policy` | enum | `include/secure_fetch.h:47` | `` |
+| `sf_proxy_type` | enum | `include/secure_fetch.h:76` | `` |
+| `sf_rcache_clear` | function | `include/secure_fetch.h:423` | `void sf_rcache_clear(void);` |
+| `sf_rcache_get` | function | `include/secure_fetch.h:422` | `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);` |
+| `sf_rcache_put` | function | `include/secure_fetch.h:421` | `int sf_rcache_put(const char *from, const char *to, time_t now);` |
 | `sf_rcache_set_backing` | function | `include/secure_fetch.h:432` | `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx);` |
 | `sf_response` | struct | `include/secure_fetch.h:145` | `` |
 | `sf_response_free` | function | `include/secure_fetch.h:397` | `void sf_response_free(sf_response *resp);` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `BX_TAG_MAX` | macro | `src/box_style.c:24` | `#define BX_TAG_MAX` |
 | `DISP_N` | macro | `src/box_style.c:259` | `#define DISP_N` |
 | `EDG` | macro | `src/box_style.c:72` | `#define EDG(t, r, b, l)` |
-| `IBLOCK` | macro | `src/box_style.c:69` | `#define IBLOCK` |
-| `INLINE` | macro | `src/box_style.c:68` | `#define INLINE` |
-| `LITEM` | macro | `src/box_style.c:70` | `#define LITEM` |
-| `NONE` | macro | `src/box_style.c:71` | `#define NONE` |
-| `TAG_N` | macro | `src/box_style.c:161` | `#define TAG_N` |
-| `T_CAP` | macro | `src/box_style.c:80` | `#define T_CAP` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

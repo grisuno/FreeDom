@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `css_text_put` | function | `src/tab.c:1619` | `static int css_text_put(css_text *t, const char *s, size_t n)` |
+| `css_text_wrap` | function | `src/tab.c:1672` | `static int css_text_wrap(css_text *t, const ci_import *cond)` |
+| `ctype_is_css` | function | `src/tab.c:1403` | `static int ctype_is_css(const char *ctype)` |
+| `ctype_is_javascript` | function | `src/tab.c:1394` | `static int ctype_is_javascript(const char *ctype)` |
+| `deliver_input` | function | `src/tab.c:5676` | `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)` |
+| `depth` | function | `src/tab.c:2920` | `* defense in depth (seccomp already excludes open/socket/exec);` |
 | `dispose_main` | function | `src/tab.c:5529` | `static void *dispose_main(void *arg)` |
 | `do_click_at` | function | `src/tab.c:5083` | `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...` |
 | `do_submit` | function | `src/tab.c:5113` | `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 | `test_resolve_top_and_empty` | function | `tests/test_anchor.c:80` | `static void test_resolve_top_and_empty(void **state)` |
 | `test_scroll_for` | function | `tests/test_anchor.c:212` | `static void test_scroll_for(void **state)` |
 | `test_target_box` | function | `tests/test_anchor.c:163` | `static void test_target_box(void **state)` |
-| `test_target_top` | function | `tests/test_anchor.c:186` | `static void test_target_top(void **state)` |
-| `unload` | function | `tests/test_anchor.c:24` | `static void unload(fixture *f)` |
-| `main` | function | `tests/test_anti_fp.c:197` | `int main(void)` |
-| `test_boolean_props` | function | `tests/test_anti_fp.c:74` | `static void test_boolean_props(void **state)` |
-| `test_bucket_screen` | function | `tests/test_anti_fp.c:83` | `static void test_bucket_screen(void **state)` |
-| `test_coarsen_time` | function | `tests/test_anti_fp.c:18` | `static void test_coarsen_time(void **state)` |
 
 Next: [SYMBOLS_p15.md](SYMBOLS_p15.md)

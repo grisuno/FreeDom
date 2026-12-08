@@ -15,7 +15,7 @@ flowchart TB
     classDef entry fill:#0e7490,stroke:#22d3ee,color:#ecfeff,stroke-width:2px;
     subgraph lane_0["Tier 1 - entry / orchestration"]
         direction LR
-        n_c0["include: browser_ui<br/>61 files, 1455 symbols<br/>Core / utility"]:::cycle
+        n_c0["include: browser_ui<br/>61 files, 1461 symbols<br/>Core / utility"]:::cycle
         n_d_tools["tools<br/>12 files, 66 symbols<br/>Core / utility"]:::default
         n_d_fuzz["fuzz<br/>1 files, 4 symbols<br/>Core / utility"]:::default
         n_d__root_["(root)<br/>6 files, 3 symbols<br/>Core / utility"]:::entry

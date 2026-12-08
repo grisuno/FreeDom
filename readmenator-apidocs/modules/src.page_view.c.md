@@ -1855,6 +1855,8 @@ CSS 2.1 11.2, pure: see the contract in page_view.h.
 
 **Returns:** `int`
 
+*Called by:* [`RC_GLUE_TAIL_MAX`](gui.browser_ui.c.md#rc_glue_tail_max)
+
 ---
 
 <a id="pv_text_ext_reset"></a>

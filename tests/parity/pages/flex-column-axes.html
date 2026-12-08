@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>flex column axes</title><style>
+body{margin:0;font:15px sans-serif}
+.col{display:flex;flex-direction:column;align-items:center;width:900px;background:#eef}
+.row{display:flex;justify-content:space-between}
+.t{width:120px;height:40px;background:#1877f2}
+.card{width:546px;padding:20px;border:1px solid #888;background:#fff}
+.hero{display:flex;flex-direction:column;min-height:300px;background:#f0f2f5}
+.sized{width:700px;max-width:546px}
+.grow{display:flex;flex-direction:column;justify-content:center;align-items:center;flex-grow:1}
+</style></head><body>
+<!-- flex-basis is the MAIN size: in a column it is a height, never this row's width -->
+<div class="col"><div id="basis0" class="row" style="flex-basis:0;flex-grow:1;min-width:0"><div class="t"></div></div></div>
+<!-- a content-box width keeps its padding+border as a column item -->
+<div class="col"><div id="card" class="card">card</div></div>
+<!-- a growing column inside a min-height column centres its content -->
+<div class="hero"><div class="grow"><div id="mid" class="card">centred</div></div></div>
+<!-- a block's max-content contribution is its USED width: max-width caps the declared one -->
+<div class="col"><div id="capped" style="display:flex;flex-direction:column"><div class="sized">form</div></div></div>
+<!-- an item holding several nested containers is as wide as the WIDEST, and a wrapper's
+     max-width caps its declared width on the way up (Facebook's login form) -->
+<div class="col"><div id="form" style="display:flex;flex-direction:column"><div style="display:flex;align-items:center"><b>Log in</b></div><div style="display:flex;flex-direction:column;align-items:flex-start"><form><div style="width:908px;max-width:546px"><div style="display:flex;flex-direction:column;align-items:center"><input style="width:100%;box-sizing:border-box"></div></div></form></div></div></div>
+</body></html>

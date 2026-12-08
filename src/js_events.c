@@ -149,7 +149,7 @@ static int jd_fire_host_key(JSContext *jsctx, const char *key, int key_code, con
         "  if(ok&&__G.__isTextControl&&__G.__isTextControl(el)){ var v=String(el.value==null?'':el.value), nv=null, it='';"
         "    if(k==='Backspace'){ if(v.length){ nv=v.slice(0,-1); it='deleteContentBackward'; } }"
         "    else if(t){ nv=v+t; it='insertText'; }"
-        "    if(nv!==null){ el.value=nv; __dispatchEvent(h,'input',{data:t||null,inputType:it,value:nv}); } }"
+        "    if(nv!==null){ __G.__hostSetValue(el,nv); __dispatchEvent(h,'input',{data:t||null,inputType:it,value:nv}); } }"
         "  __dispatchEvent(h,'keyup',{key:k,keyCode:c,which:c,charCode:0});"
         "  return !ok?0:((__G.__isTextControl&&__G.__isTextControl(el))?2:1); })(\"%s\",%d,\"%s\")",
         ek, key_code, et);

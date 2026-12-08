@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `CSS_PSEUDO_PLACEHOLDER` | macro | `include/css.h:1254` | `#define CSS_PSEUDO_PLACEHOLDER` |
+| `CSS_SHADOW_MAX` | macro | `include/css.h:480` | `#define CSS_SHADOW_MAX` |
+| `CSS_SPACING_MAX` | macro | `include/css.h:479` | `#define CSS_SPACING_MAX` |
+| `CSS_SVG_PAINT_NONE` | macro | `include/css.h:114` | `#define CSS_SVG_PAINT_NONE` |
+| `CSS_URL_MAX` | macro | `include/css.h:116` | `#define CSS_URL_MAX` |
+| `FREEDOM_CSS_H` | macro | `include/css.h:2` | `#define FREEDOM_CSS_H` |
 | `POINTER` | function | `include/css.h:243` | `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);` |
 | `color` | type_alias | `include/css.h:614` | `typedef struct css_style { int color;` |
 | `container` | function | `include/css.h:686` | `* container (Display 3 section 2);` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `ft_step` | function | `include/find_text.h:53` | `long ft_step(long cur, size_t n, int dir);` |
 | `match` | type_alias | `include/find_text.h:32` | `typedef struct ft_span { size_t piece, start, end, match;` |
 | `piece` | type_alias | `include/find_text.h:29` | `typedef struct ft_pos { size_t piece;` |
-| `written` | function | `include/find_text.h:38` | `* number of code points written (<= cap, <= FT_QUERY_MAX);` |
-| `FREEDOM_FLEX_LAYOUT_H` | macro | `include/flex_layout.h:2` | `#define FREEDOM_FLEX_LAYOUT_H` |
-| `FX_AREA_MAX_CELLS` | macro | `include/flex_layout.h:160` | `#define FX_AREA_MAX_CELLS` |
-| `FX_AREA_MAX_COLS` | macro | `include/flex_layout.h:159` | `#define FX_AREA_MAX_COLS` |
-| `FX_AREA_MAX_ROWS` | macro | `include/flex_layout.h:158` | `#define FX_AREA_MAX_ROWS` |
-| `FX_AREA_NAME_MAX` | macro | `include/flex_layout.h:161` | `#define FX_AREA_NAME_MAX` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

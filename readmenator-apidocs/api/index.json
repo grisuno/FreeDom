@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 369,
-  "entities": 4906,
+  "entities": 4908,
   "languages": {
    "c": 208,
    "h": 141,
@@ -13,8 +13,8 @@
   "kinds": {
    "constant": 36,
    "enum": 187,
-   "function": 2719,
-   "macro": 958,
+   "function": 2720,
+   "macro": 959,
    "method": 28,
    "module": 369,
    "struct": 388,
@@ -27,8 +27,8 @@
  },
  "coverage": {
   "overall": {
-   "documented": 2157,
-   "total": 4863,
+   "documented": 2158,
+   "total": 4865,
    "percent": 44.4
   },
   "by_kind": {
@@ -39,12 +39,12 @@
    },
    "function": {
     "documented": 1238,
-    "total": 2719,
+    "total": 2720,
     "percent": 45.5
    },
    "macro": {
-    "documented": 455,
-    "total": 958,
+    "documented": 456,
+    "total": 959,
     "percent": 47.5
    },
    "method": {
@@ -400,9 +400,9 @@
     "percent": 0.0
    },
    "gui/browser_ui.c": {
-    "documented": 83,
-    "total": 274,
-    "percent": 30.3
+    "documented": 84,
+    "total": 276,
+    "percent": 30.4
    },
    "gui/browser_ui_internal.h": {
     "documented": 15,
@@ -2250,7 +2250,7 @@
   {
    "uid": "gui/browser_ui.c",
    "path": "modules/gui.browser_ui.c.jsonl",
-   "entities": 274
+   "entities": 276
   },
   {
    "uid": "gui/browser_ui_internal.h",
@@ -3765,7 +3765,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 2707
+  "total": 2708
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

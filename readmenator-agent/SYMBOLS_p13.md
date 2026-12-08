@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `resolve_context` | function | `src/page_view.c:3844` | `static void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,                 ...` |
+| `resolves` | function | `src/page_view.c:1076` | `* box_tree already resolves (R4/R8) had nothing to place -- every badge/close  * button/tooltip w...` |
+| `roman_marker` | function | `src/page_view.c:5435` | `static void roman_marker(int n, int upper, char *out, size_t cap)` |
+| `row_lone_float_side` | function | `src/page_view.c:3369` | `static int row_lone_float_side(const lxb_dom_node_t *p, const css_sheet *sheet,                  ...` |
+| `run_init_common` | function | `src/page_view.c:170` | `static void run_init_common(pv_run *r)` |
+| `serialize_subtree` | function | `src/page_view.c:4757` | `static char *serialize_subtree(const lxb_dom_node_t *n, size_t *out_len)` |
 | `size` | function | `src/page_view.c:3186` | `* viewBox natural size (~100px) instead of the CSS 40px, blowing up flex rows. */ static void app...` |
 | `srcset_slot_width` | function | `src/page_view.c:4930` | `static int srcset_slot_width(const lxb_char_t *sizes, size_t slen,                               ...` |
 | `string` | function | `src/page_view.c:5046` | `* Returns a heap string (caller frees) or NULL when neither carries a class —  * NULL simply mean...` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `content` | function | `src/tab.c:2255` | `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...` |
 | `css_text` | struct | `src/tab.c:1613` | `` |
 | `css_text_emit` | function | `src/tab.c:1636` | `static int css_text_emit(void *ctx, const char *s, size_t n)` |
-| `css_text_put` | function | `src/tab.c:1619` | `static int css_text_put(css_text *t, const char *s, size_t n)` |
-| `css_text_wrap` | function | `src/tab.c:1672` | `static int css_text_wrap(css_text *t, const ci_import *cond)` |
-| `ctype_is_css` | function | `src/tab.c:1403` | `static int ctype_is_css(const char *ctype)` |
-| `ctype_is_javascript` | function | `src/tab.c:1394` | `static int ctype_is_javascript(const char *ctype)` |
-| `deliver_input` | function | `src/tab.c:5676` | `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)` |
-| `depth` | function | `src/tab.c:2920` | `* defense in depth (seccomp already excludes open/socket/exec);` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

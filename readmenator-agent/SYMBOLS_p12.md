@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `jw_inst` | struct | `src/js_wasm.c:45` | `` |
+| `jw_install` | function | `src/js_wasm.c:657` | `jd_status jw_install(js_context *ctx)` |
+| `jw_mod` | struct | `src/js_wasm.c:30` | `` |
+| `jw_ready` | function | `src/js_wasm.c:71` | `static int jw_ready(void)` |
+| `jw_throw` | function | `src/js_wasm.c:64` | `static JSValue jw_throw(JSContext *ctx, const char *name, const char *msg)` |
+| `kind_name` | function | `src/js_wasm.c:212` | `static const char *kind_name(wasm_externkind_t k)` |
 | `mod_finalizer` | function | `src/js_wasm.c:132` | `static void mod_finalizer(JSRuntime *rt, JSValue v)` |
 | `mod_unref` | function | `src/js_wasm.c:82` | `static void mod_unref(jw_mod *m)` |
 | `n_call` | function | `src/js_wasm.c:347` | `static JSValue n_call(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,       ...` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `pv_var_node` | struct | `src/page_view.c:2443` | `` |
 | `pv_var_push` | function | `src/page_view.c:2670` | `static const cvr_chain *pv_var_push(pv_style_cache *cache, cvr_table *own,                       ...` |
 | `px` | function | `src/page_view.c:6834` | `* the viewBox extent for intrinsic px (slashdot social-icon balloon). */                 if (iw <...` |
-| `resolve_context` | function | `src/page_view.c:3844` | `static void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,                 ...` |
-| `resolves` | function | `src/page_view.c:1076` | `* box_tree already resolves (R4/R8) had nothing to place -- every badge/close  * button/tooltip w...` |
-| `roman_marker` | function | `src/page_view.c:5435` | `static void roman_marker(int n, int upper, char *out, size_t cap)` |
-| `row_lone_float_side` | function | `src/page_view.c:3369` | `static int row_lone_float_side(const lxb_dom_node_t *p, const css_sheet *sheet,                  ...` |
-| `run_init_common` | function | `src/page_view.c:170` | `static void run_init_common(pv_run *r)` |
-| `serialize_subtree` | function | `src/page_view.c:4757` | `static char *serialize_subtree(const lxb_dom_node_t *n, size_t *out_len)` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

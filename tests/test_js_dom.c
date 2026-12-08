@@ -1535,6 +1535,65 @@ static void test_event_input_updates_element_value(void **state) {
     EXPECT(f, "document.getElementsByTagName('input')[0].dataset.seen", "[]");
 }
 
+/* The user's typing changes the control's value BEHIND any setter a script put on the instance (HTML
+ * 4.10.5.4: the user agent sets the value, it never runs page code to do it). React keeps a value
+ * tracker as an own `value` accessor and fires onChange only when the node's value differs from what
+ * the tracker last saw; a host that typed through `el.value=` updated the tracker too, React saw no
+ * change, and its controlled field re-rendered empty (Facebook's login lost every keystroke). */
+static void test_event_input_bypasses_instance_value_setter(void **state) {
+    fixture *f = (fixture *)*state;
+    const char *src =
+        "var i = document.getElementsByTagName('input')[0], tracked = '';"
+        "var d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(i), 'value')"
+        "     || Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');"
+        "var p = i; while (!d && (p = Object.getPrototypeOf(p))) d = Object.getOwnPropertyDescriptor(p, 'value');"
+        "Object.defineProperty(i, 'value', { configurable: true,"
+        "  get: function(){ return d.get.call(this); },"
+        "  set: function(v){ tracked = '' + v; d.set.call(this, v); } });"
+        "i.addEventListener('input', function(){ i.dataset.changed = (i.value !== tracked) ? 'yes' : 'no'; });"
+        "i.focus();"
+        "i._h;";
+    js_result r;
+    assert_int_equal(js_eval(f->ctx, src, strlen(src), &r), JS_OK);
+    dom_node_id h = (dom_node_id)strtoull(r.value, NULL, 10);
+    js_result_free(&r);
+    assert_int_not_equal(h, DOM_NODE_NONE);
+
+    assert_int_equal(jd_fire_event(f->ctx, h, "input", "a", 65, "a"), 1);
+    EXPECT(f, "document.getElementsByTagName('input')[0].dataset.changed", "yes");
+    EXPECT(f, "document.getElementsByTagName('input')[0].value", "a");
+    EXPECT(f, "tracked", "");
+    assert_int_equal(jd_fire_event(f->ctx, h, "hostkey", "b", 66, "b"), 2);
+    EXPECT(f, "document.getElementsByTagName('input')[0].dataset.changed", "yes");
+    EXPECT(f, "document.getElementsByTagName('input')[0].value", "ab");
+    EXPECT(f, "tracked", "");
+}
+
+/* GlobalEventHandlers (HTML 8.1.8.2) live on Document and Window too, as in Firefox. React decides
+ * whether the browser has an `input` event with `'oninput' in document`; without it React used its
+ * old IE polyfill, no onChange ever fired and every controlled field stayed empty (Facebook login).
+ * Desktop Firefox exposes no touch handlers: sites read them as "this is a phone". */
+static void test_global_event_handlers_on_document_and_window(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "['oninput' in document,'onclick' in document,'onkeydown' in document,'onchange' in document,"
+              "'oninput' in window,'onclick' in window,'onresize' in window,'onscroll' in document,"
+              "'ontouchstart' in document,'ontouchstart' in window,document.oninput,window.onclick].join(',')",
+              "true,true,true,true,true,true,true,true,false,false,,");
+    const char *src =
+        "var i = document.getElementsByTagName('input')[0]; window.__seen = '';"
+        "document.oninput = function(e){ __seen += 'd:' + e.target.name + ';'; };"
+        "window.oninput = function(e){ __seen += 'w;'; };"
+        "i._h;";
+    js_result r;
+    assert_int_equal(js_eval(f->ctx, src, strlen(src), &r), JS_OK);
+    dom_node_id h = (dom_node_id)strtoull(r.value, NULL, 10);
+    js_result_free(&r);
+    assert_int_equal(jd_fire_event(f->ctx, h, "input", NULL, 0, "x"), 1);
+    EXPECT(f, "__seen", "d:q;w;");
+    EXPECT(f, "document.oninput = null; window.oninput = null; __seen = '';"
+              "String(document.oninput)+String(window.oninput)", "nullnull");
+}
+
 static void test_event_prevent_default_suppresses(void **state) {
     (void)state;
     fixture *f = (fixture *)*state;
@@ -2210,6 +2269,47 @@ static void test_geom_installed_is_real(void **state) {
     assert_int_equal(jd_set_geometry(f->ctx, NULL), JD_OK);
     EXPECT(f, "document.getElementById('go').getBoundingClientRect().width+','+innerWidth",
               "0,1920");
+    jg_free(&t);
+}
+
+/* offsetParent (CSSOM View 7): null for <html>, <body>, a position:fixed box and an element with no
+ * box; else the nearest positioned ancestor (a static element also stops at td/th/table), else
+ * <body>. offsetLeft/offsetTop are relative to the padding edge of that ancestor, document
+ * coordinates when it is <body> or null. It used to be <body> for EVERY rendered element, <body>
+ * included: a `while (el) el = el.offsetParent` walk never ended, the trusted task deadline cut it,
+ * and the cut skipped React's scheduler `finally`, so Facebook's login never rendered again. */
+static void test_geom_offset_parent_chain(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var m=document.getElementById('main'), r=document.createElement('div');"
+              "r.id='rel'; r.setAttribute('style','position:relative'); var s=document.createElement('span');"
+              "s.id='inner'; r.appendChild(s); var x=document.createElement('div'); x.id='fix';"
+              "x.setAttribute('style','position:fixed'); m.appendChild(r); m.appendChild(x); 0", "0");
+    dom_node_id go = js_handle(f, "document.getElementById('go')._h");
+    dom_node_id body = js_handle(f, "document.body._h");
+    dom_node_id html = js_handle(f, "document.documentElement._h");
+    dom_node_id rel = js_handle(f, "document.getElementById('rel')._h");
+    dom_node_id inner = js_handle(f, "document.getElementById('inner')._h");
+    dom_node_id fix = js_handle(f, "document.getElementById('fix')._h");
+    jg_table t;
+    jg_init(&t);
+    t.view_w = 1000; t.view_h = 700; t.doc_w = 1000; t.doc_h = 3000;
+    assert_int_equal(jg_add(&t, html, 0, 0, 1000, 3000), 0);
+    assert_int_equal(jg_add(&t, body, 8, 8, 984, 2984), 0);
+    assert_int_equal(jg_add(&t, go, 10, 100, 200, 50), 0);
+    assert_int_equal(jg_add(&t, rel, 50, 200, 300, 100), 0);
+    assert_int_equal(jg_add(&t, inner, 60, 230, 40, 20), 0);
+    assert_int_equal(jg_add(&t, fix, 0, 0, 100, 40), 0);
+    assert_int_equal(jg_aggregate(&t, geom_parent, f->idx), 0);
+    assert_int_equal(jd_set_geometry(f->ctx, &t), JD_OK);
+
+    EXPECT(f, "String(document.body.offsetParent)+','+String(document.documentElement.offsetParent)", "null,null");
+    EXPECT(f, "var e=document.getElementById('inner'), n=0; while(e&&n<64){ e=e.offsetParent; n++; } n", "3");
+    EXPECT(f, "document.getElementById('go').offsetParent===document.body", "true");
+    EXPECT(f, "var i=document.getElementById('inner');"
+              "[i.offsetParent&&i.offsetParent.id,i.offsetLeft,i.offsetTop].join(',')", "rel,10,30");
+    EXPECT(f, "var g=document.getElementById('go'); g.offsetLeft+','+g.offsetTop", "10,100");
+    EXPECT(f, "String(document.getElementById('fix').offsetParent)", "null");
+    EXPECT(f, "String(document.getElementsByTagName('input')[0].offsetParent)", "null");
     jg_free(&t);
 }
 
@@ -4163,6 +4263,8 @@ int main(void) {
         cmocka_unit_test(test_console_null_ctx),
         cmocka_unit_test_setup_teardown(test_event_add_event_listener_fires, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_onkeydown_fires, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_event_input_bypasses_instance_value_setter, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_global_event_handlers_on_document_and_window, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_input_updates_element_value, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_input_handler_fires_with_value, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_prevent_default_suppresses, setup, teardown),
@@ -4208,6 +4310,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_event_handle_event_object, setup, teardown),
         cmocka_unit_test_setup_teardown(test_geom_absent_is_zero, setup, teardown),
         cmocka_unit_test_setup_teardown(test_geom_installed_is_real, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_geom_offset_parent_chain, setup, teardown),
         cmocka_unit_test_setup_teardown(test_io_real_follows_scroll, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ro_real_reports_size_changes, setup, teardown),
         cmocka_unit_test_setup_teardown(test_repl_api_is_repl_only_and_nondestructive, setup, teardown),

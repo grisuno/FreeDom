@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `parse_numlist` | function | `src/css.c:2876` | `static int parse_numlist(const char *p, size_t argn, double *m6, int count)` |
+| `property` | function | `src/css.c:3582` | `* error drops the whole property (fail closed). */ static int expand_clip(const char *val, css_de...` |
+| `pseudo_of` | function | `src/css.c:6966` | `static int pseudo_of(int which)` |
+| `raw_add` | function | `src/css.c:4935` | `static int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)` |
+| `rem_emit_px` | function | `src/css.c:5873` | `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)` |
+| `rem_ident_ch` | function | `src/css.c:5855` | `static int rem_ident_ch(char c)` |
 | `rem_num_starts_after` | function | `src/css.c:5863` | `static int rem_num_starts_after(char prev)` |
 | `rem_px` | type_alias | `src/css.c:5891` | `typedef struct len_rebase_ctx { double rem_px;` |
 | `rem_rebase` | function | `src/css.c:5999` | `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 | `cv_bg_alpha_of` | function | `src/css_values.c:244` | `int cv_bg_alpha_of(const char *v)` |
 | `cv_color_ok` | function | `src/css_values.c:97` | `int cv_color_ok(int c)` |
 | `cv_filter_scale` | function | `src/css_values.c:445` | `double cv_filter_scale(int pct)` |
-| `cv_interp_bg` | function | `src/css_values.c:374` | `int cv_interp_bg(const char *v)` |
-| `cv_interp_color` | function | `src/css_values.c:92` | `int cv_interp_color(const char *v)` |
-| `cv_parse_color` | function | `src/css_values.c:87` | `int cv_parse_color(const char *v)` |
-| `cv_parse_color_t7` | function | `src/css_values.c:419` | `int cv_parse_color_t7(const char *v)` |
-| `cv_parse_num` | function | `src/css_values.c:11` | `static int cv_parse_num(const char *s, double *out, const char **endp)` |
-| `cv_text_color` | function | `src/css_values.c:436` | `int cv_text_color(const char *v)` |
 
 Next: [SYMBOLS_p10.md](SYMBOLS_p10.md)

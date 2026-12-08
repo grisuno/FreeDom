@@ -4234,6 +4234,10 @@ typedef struct rc_box {
     /* pv_box_def.col_grow / col_mauto: this box's share of its flex-column
      * parent's free space, spent (and cleared) when that parent closes. */
     int    col_grow, col_mauto;
+    /* The box is itself a flex column with no definite height whose justify-content
+     * places its content in free space it is GIVEN afterwards (col_spend_free_space):
+     * 0 = start (nothing moves), 1 = center, 2 = end. Painter-local, never on the wire. */
+    int    col_justify;
     int    aspect_num, aspect_den;
     /* linear-gradient background (2026-07-11): stop count (0 = none), CSS degrees,
      * packed stops. Wins over bg_rgb when set. */
@@ -4663,6 +4667,7 @@ static rc_box *rc_add_box(rc_layout *L) {
     }
     rc_box *b = &L->boxes[L->nbox++];
     b->block_id = -1;  /* stamped by open_box; -1 = no associated pv_box_def */
+    b->col_justify = 0;
     return b;
 }
 
@@ -5188,6 +5193,9 @@ typedef struct rc_ext {
 
 /* Emits one fragment at the current pen position, advancing it. Shared by the
  * whole-word path and the word-break split path in flow_text. */
+/* Fragments of a glued word tail flow_text_block may carry to the next line. */
+#define RC_GLUE_TAIL_MAX 16
+
 static void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
                            const char *text, size_t len, double width, double size,
                            int bold, int italic, int underline, int strike, int overline,
@@ -5422,6 +5430,8 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
          * what keeps `<strong>bold</strong>,` from painting as `bold ,`. */
         int separate = line_has_frag && !is_pre;
         if (separate && first_word) separate = s->prev_ended_ws || starts_ws;
+        /* Glued to the previous run's last word (`<a>Champiñón</a>,`): no break between them. */
+        int glued = line_has_frag && !is_pre && first_word && !separate;
         double adv = separate ? space_w : 0.0;
         first_word = 0;
 
@@ -5481,10 +5491,39 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
                 }
                 continue;
             } else {
+                /* A word glued to the previous run's tail is ONE unbreakable word with it
+                 * (CSS Text 3 5.1: no soft wrap opportunity between them), so the line
+                 * breaks at the last real opportunity and that tail goes down too.
+                 * Breaking between them started a line with the comma that follows a link
+                 * (es.wikipedia: "Reino Champiñón" / ", donde reside"). */
+                rc_frag tail[RC_GLUE_TAIL_MAX];
+                size_t ntail = 0;
+                if (glued && s->ibx_open == 0 && L->nfrag > s->line_first) {
+                    size_t c = L->nfrag - 1;
+                    while (c > s->line_first &&
+                           fabs(L->frags[c - 1].x + L->frags[c - 1].width - L->frags[c].x) < 0.01)
+                        --c;
+                    if (c > s->line_first && L->nfrag - c <= RC_GLUE_TAIL_MAX) {
+                        ntail = L->nfrag - c;
+                        memcpy(tail, &L->frags[c], ntail * sizeof tail[0]);
+                        L->nfrag = c;
+                    }
+                }
                 flush_line(L, s, th);
                 open_line(L, s);
                 adv = 0.0;
                 line_has_frag = 0;
+                if (ntail > 0) {
+                    double x0 = tail[0].x, start = s->pen_x;
+                    for (size_t t = 0; t < ntail; ++t) {
+                        rc_frag *nf = rc_add_frag(L);
+                        if (nf == NULL) break;
+                        *nf = tail[t];
+                        nf->x = start + (tail[t].x - x0);
+                    }
+                    s->pen_x = start + (tail[ntail - 1].x + tail[ntail - 1].width - x0);
+                    line_has_frag = 1;
+                }
             }
         }
 
@@ -6369,22 +6408,38 @@ static int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);
  * wrapped in an undecorated item was counted by nobody: Vue's `div.vt-flyout >
  * button{display:flex;padding:0 12px} > span{display:flex}` measured 24px short and its
  * nowrap label broke one letter per line. 0 when the item box IS the container's box or
- * the chain does not reach it. */
-static double nested_wrap_inset(const rd_doc *doc, int child_cid, int item_box) {
+ * the chain does not reach it. Each wrapper also applies its own used width
+ * (nested_wrap_outer): `inner` in, the contribution through every wrapper out. */
+static double nested_wrap_outer(const rd_doc *doc, int child_cid, int item_box,
+                                int outer_box, double inner) {
     const pv_cont_def *ccd = (child_cid >= 0) ? rd_cont_at(doc, (size_t)child_cid) : NULL;
-    if (ccd == NULL || item_box < 0 || ccd->box_id < 0 || ccd->box_id == item_box) return 0.0;
-    double acc = 0.0;
+    /* An item with no box of its own (an undecorated <form>) still has its wrappers:
+     * they end at the OUTER container's box. */
+    int stop = (item_box >= 0) ? item_box : outer_box;
+    if (ccd == NULL || stop < 0 || ccd->box_id < 0 || ccd->box_id == stop) return inner;
+    double acc = inner;
     int id = ccd->box_id;
     for (int guard = 0; id >= 0 && guard < 256; ++guard) {
-        if (id == item_box) return acc;
+        if (id == stop) return acc;
         const pv_box_def *d = rd_box_at(doc, (size_t)id);
-        if (d == NULL) return 0.0;
+        if (d == NULL) return inner;
         item_sides es = item_sides_from_box(doc, id, 0.0);
-        acc += es.pl + es.pr + es.bl + es.br
-             + (es.ml > 0.0 ? es.ml : 0.0) + (es.mr > 0.0 ? es.mr : 0.0);
+        double edges = es.pl + es.pr + es.bl + es.br;
+        /* A wrapper is a block: its max-content contribution is its USED width (CSS
+         * Sizing 3 5.1) -- a declared px width, then capped by a px max-width and floored
+         * by a px min-width, in its box-sizing units. A percentage is cyclic here (auto).
+         * Facebook's login form `div{width:calc(100vw - 104px);max-width:546px}` between a
+         * centred column item and its fields measured as the fields alone (180px). */
+        int bb = (d->box_sizing == CSS_BOXS_BORDER);
+        double used = bb ? acc + edges : acc;
+        if (d->box_w > 0 && d->box_w_pct == 0) used = (double)d->box_w;
+        if (d->box_mw > 0 && d->box_mw_pct == 0 && used > (double)d->box_mw) used = (double)d->box_mw;
+        if (d->box_min_w > 0 && used < (double)d->box_min_w) used = (double)d->box_min_w;
+        acc = (bb ? used : used + edges)
+            + (es.ml > 0.0 ? es.ml : 0.0) + (es.mr > 0.0 ? es.mr : 0.0);
         id = d->parent_id;
     }
-    return 0.0;
+    return inner;
 }
 
 /* The advance of one collapsed word space in the font of block `b`: what separates two
@@ -6662,6 +6717,11 @@ static double sized_block_content_w(const rd_doc *doc, const rd_block *bk) {
     if (d->display != CSS_DISP_UNSET && d->display != CSS_DISP_BLOCK &&
         d->display != CSS_DISP_LIST_ITEM) return 0.0;
     double cw = (double)d->box_w;
+    /* The USED width: a px max-width caps it and a px min-width floors it (CSS 2.1
+     * 10.4), in the same box-sizing units. Facebook's login form is `width:calc(100vw -
+     * 104px); max-width:546px` and measured 908, so its centred column took the line. */
+    if (d->box_mw > 0 && d->box_mw_pct == 0 && (double)d->box_mw < cw) cw = (double)d->box_mw;
+    if (d->box_min_w > 0 && (double)d->box_min_w > cw) cw = (double)d->box_min_w;
     if (d->box_sizing == CSS_BOXS_BORDER)
         cw -= box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_pad_px(d->pad_r, d->pad_r_pct, 0.0)
             + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
@@ -6687,15 +6747,21 @@ static int top_block_cont(const rd_doc *doc, const rd_block *bk) {
     return (td != NULL && !td->anon_row) ? top : -1;
 }
 
-static double measure_item_w_at(cairo_t *cr, const browser_window *w,
+/* inline_root: -2 = the measure does not spend inline boxes' padding/border (the callers
+ * add it through item_inner_inset); otherwise it spends them for every run's own inline
+ * box except `inline_root`, whose sides the caller adds as the item's own. */
+static double measure_item_w_ex(cairo_t *cr, const browser_window *w,
                                 const ui_theme *th, const rd_doc *doc,
-                                size_t b0, size_t b1, double measure_w) {
+                                size_t b0, size_t b1, double measure_w, int inline_root) {
     rc_layout M;
     rc_state  si;
     memset(&M, 0, sizeof M);
     memset(&si, 0, sizeof si);
     double repl_max = 0.0;
     double atom_line_max = 0.0;
+    /* Spend an inline box's padding and border on its line, as the layout does
+     * (ib->pad_l/pad_r); item_inner_inset_max then leaves that box out. */
+    int pad_inline = (inline_root != -2);
     /* The flow being measured is the one of the first block's out-of-flow anchor
      * (-1 = the normal flow; a positioned box's measurement measures ITS subtree). */
     size_t nbx = rd_box_count(doc);
@@ -6719,8 +6785,13 @@ static double measure_item_w_at(cairo_t *cr, const browser_window *w,
         const pv_box_def *ibd = (bk->block_id >= 0) ? rd_box_at(doc, (size_t)bk->block_id) : NULL;
         if (ibd != NULL && ibd->display != CSS_DISP_INLINE_BOX) ibd = NULL;
         if (ibd != NULL && (k == b0 || rd_at(doc, k - 1)->block_id != bk->block_id)) {
-            double ml = bx_lp_px(ibd->box_l, 0, 0.0) - box_pad_px(ibd->pad_l, ibd->pad_l_pct, 0.0);
-            if (ml > 0.0) { open_line(&M, &si); si.pen_x += ml; }
+            /* ...and its padding and border, which the layout spends too (ib->pad_l): two
+             * `•` separators with `padding:0 2px` left Hugging Face's org stats 11px short. */
+            double pl = box_pad_px(ibd->pad_l, ibd->pad_l_pct, 0.0);
+            double ml = bx_lp_px(ibd->box_l, 0, 0.0) - pl;
+            double el = ((ml > 0.0) ? ml : 0.0)
+                      + ((pad_inline && bk->block_id != inline_root) ? pl + box_edge_px(ibd->bord_lw) : 0.0);
+            if (el > 0.0) { open_line(&M, &si); si.pen_x += el; }
         }
         /* A replaced element contributes its own intrinsic box, not the width of its
          * markup/alt flowed as text. An inline-level one is an atom of its line, so
@@ -6758,9 +6829,12 @@ static double measure_item_w_at(cairo_t *cr, const browser_window *w,
             flow_text_block(cr, w, &M, &si, th, bk, measure_w);
         }
         if (ibd != NULL && (k + 1 >= b1 || rd_at(doc, k + 1)->block_id != bk->block_id)) {
-            double mr = bx_lp_px(ibd->box_r, 0, 0.0) - box_pad_px(ibd->pad_r, ibd->pad_r_pct, 0.0);
-            if (mr > 0.0 && si.line_open) {
-                si.pen_x += mr;
+            double pr = box_pad_px(ibd->pad_r, ibd->pad_r_pct, 0.0);
+            double mr = bx_lp_px(ibd->box_r, 0, 0.0) - pr;
+            double er = ((mr > 0.0) ? mr : 0.0)
+                      + ((pad_inline && bk->block_id != inline_root) ? pr + box_edge_px(ibd->bord_rw) : 0.0);
+            if (er > 0.0 && si.line_open) {
+                si.pen_x += er;
                 if (si.pen_x > atom_line_max) atom_line_max = si.pen_x;
             }
         }
@@ -6776,6 +6850,12 @@ static double measure_item_w_at(cairo_t *cr, const browser_window *w,
     }
     rc_free(&M);
     return maxw;
+}
+
+static double measure_item_w_at(cairo_t *cr, const browser_window *w,
+                                const ui_theme *th, const rd_doc *doc,
+                                size_t b0, size_t b1, double measure_w) {
+    return measure_item_w_ex(cr, w, th, doc, b0, b1, measure_w, -2);
 }
 
 /* Lines block b takes when flowed alone at width W (scratch layout, the real
@@ -6819,7 +6899,8 @@ static double balanced_wrap_width(cairo_t *cr, const browser_window *w, const ui
  * shape of every navigation bar -- was measured as wide as its text alone and its label
  * then wrapped inside its own padding. The widest such inset over the item's runs: exact
  * for one line, an upper bound when lines nest at different depths. */
-static double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root) {
+static double item_inner_inset_ex(const rd_doc *doc, size_t b0, size_t b1, int root,
+                                  int own_inline_spent) {
     size_t nbox = rd_box_count(doc);
     double best = 0.0;
     for (size_t k = b0; k < b1; ++k) {
@@ -6837,13 +6918,26 @@ static double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root
         for (size_t steps = 0; id >= 0 && (size_t)id < nbox && steps <= nbox; ++steps) {
             if (id == stop) { reached = 1; break; }
             const pv_box_def *d = rd_box_at(doc, (size_t)id);
-            acc += box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_pad_px(d->pad_r, d->pad_r_pct, 0.0)
-                 + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
+            /* The run's OWN inline box is spent on its line by measure_item_w_at already. */
+            if (!(own_inline_spent && id == bk->block_id && id != root &&
+                  d->display == CSS_DISP_INLINE_BOX))
+                acc += box_pad_px(d->pad_l, d->pad_l_pct, 0.0) + box_pad_px(d->pad_r, d->pad_r_pct, 0.0)
+                     + box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
             id = d->parent_id;
         }
         if (reached && acc > best) best = acc;
     }
     return best;
+}
+
+static double item_inner_inset(const rd_doc *doc, size_t b0, size_t b1, int root) {
+    return item_inner_inset_ex(doc, b0, b1, root, 0);
+}
+
+/* The inset that goes with measure_item_w_ex(..., root), which already spent each run's
+ * own inline box (all but the root's). */
+static double item_inner_inset_max(const rd_doc *doc, size_t b0, size_t b1, int root) {
+    return item_inner_inset_ex(doc, b0, b1, root, 1);
 }
 
 static double measure_item_content_w(cairo_t *cr, const browser_window *w,
@@ -6860,7 +6954,7 @@ static double measure_item_content_w(cairo_t *cr, const browser_window *w,
 static double flex_item_basis(cairo_t *cr, const browser_window *w,
                               const ui_theme *th, const rd_doc *doc,
                               size_t b0, size_t b1, const item_sides *sd,
-                              double content_w);
+                              double content_w, int row_axis);
 static int ov_box_clips(const pv_box_def *d);
 static int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 static int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);
@@ -6910,7 +7004,13 @@ static double item_declared_basis(const rd_doc *doc, const item_sides *sd,
     if (sd->box < 0) return 0.0;
     const pv_box_def *d = rd_box_at(doc, (size_t)sd->box);
     if (d == NULL) return 0.0;
-    return def_declared_width(d, content_w);
+    double decl = def_declared_width(d, content_w);
+    /* Every caller adds only the margins: the answer is the BORDER box. A content-box
+     * `width:546px; padding:20px` item is 588px wide in a row and in a column alike; read
+     * as 546 the padding was eaten (Facebook's login card, every padded flex card). */
+    if (decl > 0.0 && d->box_sizing != CSS_BOXS_BORDER)
+        decl += sd->pl + sd->pr + sd->bl + sd->br;
+    return decl;
 }
 
 /* Max-content width of a NESTED container acting as one item: the sum of its own
@@ -6923,6 +7023,11 @@ static double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *
                           const rd_doc *doc, size_t b0, size_t b1, int cid, int item_cbox,
                           double avail, double table_w, double *out,
                           double *min_out, double *max_out, int depth);
+
+static double item_segments_basis(cairo_t *cr, const browser_window *w,
+                                  const ui_theme *th, const rd_doc *doc,
+                                  size_t b0, size_t b1, int cid, int item_box,
+                                  int outer_box, double content_w, int depth, int cyclic);
 
 static double nested_cont_basis(cairo_t *cr, const browser_window *w,
                                 const ui_theme *th, const rd_doc *doc,
@@ -6975,8 +7080,8 @@ static double nested_cont_basis(cairo_t *cr, const browser_window *w,
             double decl = item_declared_basis(doc, &isd, cyclic ? 0.0 : content_w);
             base = (decl > 0.0)
                  ? decl + isd.ml + isd.mr
-                 : nested_cont_basis(cr, w, th, doc, k, e, child, content_w, depth + 1, cyclic)
-                   + nested_wrap_inset(doc, child, isd.box)
+                 : item_segments_basis(cr, w, th, doc, k, e, cid, isd.box, cd->box_id,
+                                       content_w, depth + 1, cyclic)
                    + isd.pl + isd.pr + isd.bl + isd.br + isd.ml + isd.mr;
         } else if (cyclic) {
             /* An intrinsic size contribution is the item's max-content, not its
@@ -6989,7 +7094,7 @@ static double nested_cont_basis(cairo_t *cr, const browser_window *w,
                    + item_inner_inset(doc, k, e, isd.box)
                    + isd.pl + isd.pr + isd.bl + isd.br + isd.ml + isd.mr;
         } else {
-            base = flex_item_basis(cr, w, th, doc, k, e, &isd, content_w);
+            base = flex_item_basis(cr, w, th, doc, k, e, &isd, content_w, !is_column);
         }
         /* The item's min-width floors its contribution exactly as it floors its
          * hypothetical size in the real layout (Flexbox 9.2.3). */
@@ -7009,7 +7114,7 @@ static double nested_cont_basis(cairo_t *cr, const browser_window *w,
 static double flex_item_basis(cairo_t *cr, const browser_window *w,
                               const ui_theme *th, const rd_doc *doc,
                               size_t b0, size_t b1, const item_sides *sd,
-                              double content_w) {
+                              double content_w, int row_axis) {
     const rd_block *bk = rd_at(doc, b0);
     double edges = sd->ml + sd->mr;
     /* A flex-basis sizes the CONTENT box unless the item is border-box (Flexbox 9.2
@@ -7020,10 +7125,13 @@ static double flex_item_basis(cairo_t *cr, const browser_window *w,
     double fb_edges = edges;
     if (fbd == NULL || fbd->box_sizing != CSS_BOXS_BORDER)
         fb_edges += sd->pl + sd->pr + sd->bl + sd->br;
-    if (bk->flex_basis >= 0) return (double)bk->flex_basis + fb_edges;
+    /* flex-basis sizes the MAIN axis (Flexbox 7.2.3): in a column it is a height, and this
+     * function answers a width. Read as a width, the `flex-basis:0` of a row nested in a
+     * centring column shrank that row to 1px (Facebook's login shell). */
+    if (row_axis && bk->flex_basis >= 0) return (double)bk->flex_basis + fb_edges;
     /* Percentage flex-basis encoded as -(1000000 + per_mille) in the int
      * field (same per-mille convention as box_w_pct / emit_pct). */
-    if (bk->flex_basis <= -1000000 && bk->flex_basis > -2000000) {
+    if (row_axis && bk->flex_basis <= -1000000 && bk->flex_basis > -2000000) {
         double pm = (double)(-bk->flex_basis - 1000000);
         return (content_w * pm / 1000.0) + fb_edges;
     }
@@ -7304,6 +7412,40 @@ static size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid,
         ++e;
     *seg_cont = sc;
     return e;
+}
+
+/* Max-content width of an item that holds nested containers, through its wrappers: the
+ * WIDEST of its segments (item_segment_end), each a block of its own stacked in the item.
+ * Measuring only the first one sized Facebook's login column by its heading's 180px while
+ * the form below it is 546px wide. Bounded by the nesting depth like nested_cont_basis. */
+static double item_segments_basis(cairo_t *cr, const browser_window *w,
+                                  const ui_theme *th, const rd_doc *doc,
+                                  size_t b0, size_t b1, int cid, int item_box,
+                                  int outer_box, double content_w, int depth, int cyclic) {
+    double best = 0.0, line = 0.0;   /* line: consecutive inline-level atoms share it */
+    for (size_t k = b0; k < b1; ) {
+        int sc = -1;
+        size_t se = item_segment_end(doc, k, b1, cid, &sc);
+        if (se <= k) se = k + 1;
+        double v = (sc >= 0)
+            ? nested_wrap_outer(doc, sc, item_box, outer_box,
+                                nested_cont_basis(cr, w, th, doc, k, se, sc, content_w,
+                                                  depth, cyclic))
+            : measure_item_w_ex(cr, w, th, doc, k, se, FLEX_MEASURE_W, item_box)
+              + item_inner_inset_max(doc, k, se, item_box);
+        /* An anonymous inline-block row is inline-level: consecutive ones sit on ONE line
+         * and add up (MediaWiki's Read / View source / View history tabs). */
+        const pv_cont_def *scd = (sc >= 0) ? rd_cont_at(doc, (size_t)sc) : NULL;
+        if (scd != NULL && scd->anon_row) {
+            line += v;
+            v = line;
+        } else {
+            line = 0.0;
+        }
+        if (v > best) best = v;
+        k = se;
+    }
+    return best;
 }
 
 /* A flex/grid item's vertical margins: its root box's own (author, else the UA
@@ -7787,6 +7929,21 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
      * the horizontal cross axis (fx_cross_offset). spec/flex_layout.md, tanda 40. */
     int is_col = !is_grid && (cdv.direction == CSS_FD_COLUMN ||
                               cdv.direction == CSS_FD_COLUMN_REVERSE);
+    /* A column whose own box grows later (a `flex-grow` child of a column that flows as
+     * block) only learns its free space when its parent closes: record where its
+     * justify-content puts the content, so that space is spent the way it says
+     * (Facebook's login card sat at the top of a 590px centring column). */
+    if (is_col && cdv.box_id >= 0 && cdv.box_own &&
+        (cdv.justify == FX_JUSTIFY_CENTER || cdv.justify == FX_JUSTIFY_END) &&
+        container_inner_h(doc, &cdv, content_w) <= 0.0) {
+        for (int d = s->box_depth - 1; d >= 0; --d) {
+            if (s->box_stack[d].block_id != cdv.box_id) continue;
+            if (s->box_stack[d].box_idx < L->nbox)
+                L->boxes[s->box_stack[d].box_idx].col_justify =
+                    (cdv.justify == FX_JUSTIFY_CENTER) ? 1 : 2;
+            break;
+        }
+    }
 
     flush_line(L, s, th);
     double base_top = s->cur_top + s->pending_gap;
@@ -7900,7 +8057,9 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                  * never its text flowed end to end. */
                 int ib = (ncd != NULL) ? ncd->item_basis : CSS_LEN_UNSET;
                 double ib_px = -1.0;
-                if (ib >= 0) ib_px = (double)ib;
+                /* The item's flex-basis is a width only in a row (see flex_item_basis). */
+                if (is_col) ib_px = -1.0;
+                else if (ib >= 0) ib_px = (double)ib;
                 else if (ib <= -1000000 && ib > -2000000)
                     ib_px = content_w * (double)(-ib - 1000000) / 1000.0;
                 double b;
@@ -7920,9 +8079,8 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                      * auto-width item made that item claim the whole line -- the
                      * left tab group of MediaWiki's toolbar took all the free space
                      * and its `justify-content:end` list landed mid-row. */
-                    b = nested_cont_basis(cr, w, th, doc, gstart[j], gstart[j + 1],
-                                          nb_child, content_w, 0, 1)
-                      + nested_wrap_inset(doc, nb_child, sd.box)
+                    b = item_segments_basis(cr, w, th, doc, gstart[j], gstart[j + 1],
+                                            cid, sd.box, item_cbox, content_w, 0, 1)
                       + sd.pl + sd.pr + sd.bl + sd.br + sd.ml + sd.mr;
                 }
                 if (b > content_w) b = content_w;
@@ -7930,7 +8088,7 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 kid->basis = b;
             } else {
                 kid->basis = flex_item_basis(cr, w, th, doc, gstart[j], gstart[j + 1],
-                                             &sd, content_w);
+                                             &sd, content_w, !is_col);
             }
             /* Hypothetical main size (Flexbox 9.2.3): the base clamped by the item's
              * max-width, on BOTH branches -- a flex-shrink:0 sidebar with max-width:25%
@@ -8185,7 +8343,13 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
     /* The nested container of such an item: its justify-content needs the item's final
      * (cross-stretched) height, which only this level knows. */
     int item_seg_cont[BT_MAX_CHILDREN];
-    for (size_t jz = 0; jz < g; ++jz) { item_nested[jz] = 0; item_seg_cont[jz] = -1; }
+    /* The item's content as it flowed and its vertical padding+border: what a nested
+     * column that GROWS inside its wrapper has to justify within. */
+    double item_flow_h[BT_MAX_CHILDREN], item_vedge[BT_MAX_CHILDREN];
+    for (size_t jz = 0; jz < g; ++jz) {
+        item_nested[jz] = 0; item_seg_cont[jz] = -1;
+        item_flow_h[jz] = 0.0; item_vedge[jz] = 0.0;
+    }
     for (size_t j = 0; j < g; ++j) {
         rc_state si;
         memset(&si, 0, sizeof si);
@@ -8436,6 +8600,8 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
          * box's own height/min-height and capped by max-height (mirrors
          * close_top_box so the flat and container paths agree). */
         double ih = si.cur_top + pt + pb + bt + bb;
+        item_flow_h[j] = si.cur_top;
+        item_vedge[j] = pt + pb + bt + bb;
         if (rbd != NULL) {
             /* A declared height is a CONTENT height unless the box is border-box
              * (CSS 2.1 10.6.3), so the vertical padding and border sit OUTSIDE it --
@@ -8601,9 +8767,25 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
          * content in it (Flexbox 8.2). Only start/center/end are positionable by one
          * shift; the space-* modes need per-item distribution and stay at start. */
         double jshift = 0.0;
+        int grown_box = -1;
+        double grown_h = 0.0;
         if (item_nested[j] && item_seg_cont[j] >= 0) {
             const pv_cont_def *ncd = rd_cont_at(doc, (size_t)item_seg_cont[j]);
             double extra = kid->h - kid->content_h;
+            /* The nested column is not the item but a `flex-grow` child of the item's
+             * wrapper column: it fills the wrapper's content box, however tall a
+             * min-height made it, and justifies within THAT (Facebook's login card, a
+             * `justify-content:center` column under a `min-height:590px` hero). */
+            const pv_box_def *nbd = (ncd != NULL && ncd->box_id >= 0 && ncd->box_id != item_box[j])
+                                  ? rd_box_at(doc, (size_t)ncd->box_id) : NULL;
+            if (nbd != NULL && nbd->col_grow > 0 && nbd->parent_id == item_box[j]) {
+                double avail = kid->h - item_vedge[j];
+                if (avail - item_flow_h[j] > extra) {
+                    extra = avail - item_flow_h[j];
+                    grown_box = ncd->box_id;
+                    grown_h = avail;
+                }
+            }
             if (ncd != NULL && extra > 0.0 &&
                 (ncd->direction == CSS_FD_COLUMN || ncd->direction == CSS_FD_COLUMN_REVERSE) &&
                 container_inner_h(doc, ncd, content_w) <= 0.0) {
@@ -8627,7 +8809,9 @@ static void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                                             && bi < L->nbox; ++bi) {
             L->boxes[bi].x += origin_x + kid->x + item_ox[j];
             L->boxes[bi].top += base_top + kid->y + item_oy[j];
-            if (bi != item_root_idx[j]) L->boxes[bi].top += jshift;
+            if (grown_box >= 0 && L->boxes[bi].block_id == grown_box) {
+                if (L->boxes[bi].h < grown_h) L->boxes[bi].h = grown_h;
+            } else if (bi != item_root_idx[j]) L->boxes[bi].top += jshift;
         }
         if (item_box[j] >= 0 && item_root_idx[j] < L->nbox) {
             const pv_box_def *def = rd_box_at(doc, (size_t)item_box[j]);
@@ -8697,11 +8881,18 @@ static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double fre
         t_top[k] = L->boxes[idx[k]].top;
         t_bot[k] = L->boxes[idx[k]].top + L->boxes[idx[k]].h;
     }
+    /* What a grown child's own justify-content gives the content INSIDE it. */
+    double inner[RC_COL_FREE_MAX];
+    for (size_t k = 0; k < n; ++k) {
+        int j = L->boxes[idx[k]].col_justify;
+        inner[k] = (j == 1) ? gpx[k] / 2.0 : (j == 2) ? gpx[k] : 0.0;
+    }
     for (size_t r = ob->col_row0; r < L->nrow; ++r) {
         double top = L->rows[r].top, d = 0.0;
         for (size_t k = 0; k < n; ++k) {
             if (top >= t_top[k]) d += before[k];
             if (top >= t_bot[k]) d += gpx[k] + after[k];
+            else if (top >= t_top[k]) d += inner[k];
         }
         L->rows[r].top += d;
     }
@@ -8710,6 +8901,7 @@ static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double fre
         for (size_t k = 0; k < n; ++k) {
             if (top >= t_top[k]) d += before[k];
             if (top >= t_bot[k]) d += gpx[k] + after[k];
+            else if (top >= t_top[k] && bi != idx[k]) d += inner[k];
         }
         L->boxes[bi].top += d;
     }
@@ -12091,6 +12283,27 @@ static double input_box_width(double content_w) {
     return (content_w < UI_INPUT_WIDTH) ? content_w : UI_INPUT_WIDTH;
 }
 
+/* An author background or border on the control's OWN box replaces the native
+ * chrome (what Firefox does for a styled text field): the box engine already
+ * painted that decoration around the row, so the field spans the row's content
+ * width. Otherwise the theme's field. */
+static int input_author_face(const browser_window *w, const rd_block *b) {
+    const pv_box_def *own = (b->own_box_id >= 0)
+                          ? rd_box_at(w->doc, (size_t)b->own_box_id) : NULL;
+    return !w->force_theme &&
+           (b->ctl_bare ||
+            (own != NULL &&
+             (own->bg_rgb >= 0 || own->grad_n > 0 || own->bord_tw > 0 ||
+              own->bord_rw > 0 || own->bord_bw > 0 || own->bord_lw > 0 ||
+              own->border_radius > 0)));
+}
+
+/* The painted width of a text-like control row (draw_input_row): the hit-test reads
+ * the same number, or a styled field only takes clicks on its first 180 px. */
+static double input_field_width(const browser_window *w, const rd_block *b, double content_w) {
+    return input_author_face(w, b) ? content_w : input_box_width(content_w);
+}
+
 static double select_box_width(double content_w) {
     return input_box_width(content_w);
 }
@@ -12463,19 +12676,8 @@ static void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         return;
     }
 
-    /* An author background or border on the control's OWN box replaces the native
-     * chrome (what Firefox does for a styled text field): the box engine already
-     * painted that decoration around this row, so only the text is drawn, across
-     * the box's content width. Otherwise the theme's field. */
-    const pv_box_def *own = (b->own_box_id >= 0)
-                          ? rd_box_at(w->doc, (size_t)b->own_box_id) : NULL;
-    int author_face = !w->force_theme &&
-                      (b->ctl_bare ||
-                       (own != NULL &&
-                        (own->bg_rgb >= 0 || own->grad_n > 0 || own->bord_tw > 0 ||
-                         own->bord_rw > 0 || own->bord_bw > 0 || own->bord_lw > 0 ||
-                         own->border_radius > 0)));
-    double bw = author_face ? content_w : input_box_width(content_w);
+    int author_face = input_author_face(w, b);
+    double bw = input_field_width(w, b, content_w);
     if (!author_face) {
         set_rgb(cr, focused ? th->input_bg_focused : th->input_bg);
         cairo_rectangle(cr, left, ry, bw, height);
@@ -12491,7 +12693,10 @@ static void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
 
     content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
     cairo_save(cr);
-    cairo_rectangle(cr, left + 2.0, ry + 1.0, bw - 4.0, height - 2.0);
+    /* A styled field's text starts at its content edge: the native 2 px inset would clip
+     * its first glyph. */
+    double inset = author_face ? 0.0 : 2.0;
+    cairo_rectangle(cr, left + inset, ry + 1.0, bw - 2.0 * inset, height - 2.0);
     cairo_clip(cr);
     double tx = author_face ? left : left + UI_INPUT_PAD;
     double ty = ry + ascent + UI_INPUT_PAD;
@@ -16074,8 +16279,15 @@ static void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme 
         double obt = box_edge_px(def->bord_tw), obb = box_edge_px(def->bord_bw);
         double ow = pb->w - obl - obr, oh = pb->h - obt - obb;
         cairo_save(cr);
+        /* The clip belongs to the box, so it moves with the box's transform: built untransformed it
+         * stayed where the box was laid out while its text was translated out of it (Facebook's
+         * floating field label, translateY(-13px) + overflow:hidden, lost its top half). */
+        cairo_matrix_t keep;
+        cairo_get_matrix(cr, &keep);
+        if (needs_group) cairo_transform(cr, &m);
         cairo_rectangle(cr, left + pb->x + obl, origin + pb->y + obt,
                         (ow > 0.0) ? ow : 0.0, (oh > 0.0) ? oh : 0.0);
+        cairo_set_matrix(cr, &keep);
         cairo_clip(cr);
     }
     /* Stage 2f: the subtree's real layout, when it was built. */
@@ -19792,7 +20004,7 @@ static const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, con
         double rw = (r->bg_w > 0.0) ? r->bg_w : content_w;
         double bw = (b->input_type == PV_IN_SUBMIT || b->input_type == PV_IN_BUTTON)
                     ? button_box_width(cr, th, b, rw)
-                    : input_box_width(rw);
+                    : input_field_width(w, b, rw);
         /* The row's own x offset: a control re-seated inside a box is there, not
          * at the page's left edge. */
         double bx = left + r->x_off;

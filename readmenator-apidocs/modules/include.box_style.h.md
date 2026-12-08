@@ -512,6 +512,8 @@ The used line-height in px of text at font_px for a css line_scale value (spec/b
 
 **Returns:** `double`
 
+*Called by:* [`RC_GLUE_TAIL_MAX`](gui.browser_ui.c.md#rc_glue_tail_max)
+
 ---
 
 <a id="bx_definite_content_h"></a>

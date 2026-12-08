@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `IBLOCK` | macro | `src/box_style.c:69` | `#define IBLOCK` |
+| `INLINE` | macro | `src/box_style.c:68` | `#define INLINE` |
+| `LITEM` | macro | `src/box_style.c:70` | `#define LITEM` |
+| `NONE` | macro | `src/box_style.c:71` | `#define NONE` |
+| `TAG_N` | macro | `src/box_style.c:161` | `#define TAG_N` |
+| `T_CAP` | macro | `src/box_style.c:80` | `#define T_CAP` |
 | `T_CELL` | macro | `src/box_style.c:79` | `#define T_CELL` |
 | `T_COL` | macro | `src/box_style.c:81` | `#define T_COL` |
 | `T_GRP` | macro | `src/box_style.c:77` | `#define T_GRP` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `parse_color` | function | `src/css.c:200` | `static int parse_color(const char *v)` |
 | `parse_matrix6` | function | `src/css.c:2899` | `static int parse_matrix6(const char *p, size_t argn, double m6[6])` |
 | `parse_num` | function | `src/css.c:189` | `static int parse_num(const char *s, double *out, const char **endp)` |
-| `parse_numlist` | function | `src/css.c:2876` | `static int parse_numlist(const char *p, size_t argn, double *m6, int count)` |
-| `property` | function | `src/css.c:3582` | `* error drops the whole property (fail closed). */ static int expand_clip(const char *val, css_de...` |
-| `pseudo_of` | function | `src/css.c:6966` | `static int pseudo_of(int which)` |
-| `raw_add` | function | `src/css.c:4935` | `static int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)` |
-| `rem_emit_px` | function | `src/css.c:5873` | `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)` |
-| `rem_ident_ch` | function | `src/css.c:5855` | `static int rem_ident_ch(char c)` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

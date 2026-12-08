@@ -7,7 +7,7 @@ Previous: [KB_tests_p5.md](KB_tests_p5.md)
 - Language: c
 - Symbols:
   - `fixture` (struct, line 45)
-  - `fake_net` (struct, line 3488)
+  - `fake_net` (struct, line 3588)
   - `setup` (function, line 52) `static int setup(void **state)`
   - `teardown` (function, line 63) `static int teardown(void **state)`
   - `run` (function, line 76) `static js_status run(fixture *f, const char *src, js_result *r)`
@@ -125,186 +125,189 @@ static void test_cookie_jar_enabled_for_trusted_hos...`
   - `test_event_onkeydown_fires` (function, line 1478) `static void test_event_onkeydown_fires(void **state)`
   - `test_event_input_handler_fires_with_value` (function, line 1496) `static void test_event_input_handler_fires_with_value(void **state)`
   - `test_event_input_updates_element_value` (function, line 1517) `static void test_event_input_updates_element_value(void **state)`
-  - `test_event_prevent_default_suppresses` (function, line 1538) `static void test_event_prevent_default_suppresses(void **state)`
-  - `test_event_no_handler_allows_default` (function, line 1555) `static void test_event_no_handler_allows_default(void **state)`
-  - `test_event_null_args` (function, line 1562) `static void test_event_null_args(void **state)`
-  - `test_focus_add_event_listener_fires` (function, line 1574) `static void test_focus_add_event_listener_fires(void **state)`
-  - `test_blur_onblur_fires` (function, line 1591) `static void test_blur_onblur_fires(void **state)`
-  - `test_scroll_add_event_listener_fires` (function, line 1607) `static void test_scroll_add_event_listener_fires(void **state)`
-  - `test_scroll_onscroll_fires` (function, line 1624) `static void test_scroll_onscroll_fires(void **state)`
-  - `test_focus_blur_scroll_prevent_default` (function, line 1640) `static void test_focus_blur_scroll_prevent_default(void **state)`
-  - `test_focus_blur_scroll_no_handler_allows_default` (function, line 1668) `static void test_focus_blur_scroll_no_handler_allows_default(void **state)`
-  - `test_focus_blur_scroll_null_args` (function, line 1676) `static void test_focus_blur_scroll_null_args(void **state)`
-  - `test_mouse_add_event_listener_fires` (function, line 1686) `static void test_mouse_add_event_listener_fires(void **state)`
-  - `test_mouse_onmouseout_fires` (function, line 1703) `static void test_mouse_onmouseout_fires(void **state)`
-  - `test_mouse_mousemove_sees_coords` (function, line 1719) `static void test_mouse_mousemove_sees_coords(void **state)`
-  - `test_mouse_multi_event_fires` (function, line 1736) `static void test_mouse_multi_event_fires(void **state)`
-  - `test_mouse_prevent_default_suppresses` (function, line 1770) `static void test_mouse_prevent_default_suppresses(void **state)`
-  - `test_mouse_no_handler_allows_default` (function, line 1786) `static void test_mouse_no_handler_allows_default(void **state)`
-  - `test_mouse_null_args` (function, line 1793) `static void test_mouse_null_args(void **state)`
-  - `test_click_install_null_args` (function, line 1802) `static void test_click_install_null_args(void **state)`
-  - `test_click_add_event_listener_fires` (function, line 1808) `static void test_click_add_event_listener_fires(void **state)`
-  - `test_click_onclick_fires` (function, line 1832) `static void test_click_onclick_fires(void **state)`
-  - `test_click_prevent_default` (function, line 1856) `static void test_click_prevent_default(void **state)`
-  - `test_click_no_handler_allows_default` (function, line 1879) `static void test_click_no_handler_allows_default(void **state)`
-  - `test_submit_add_event_listener_fires` (function, line 1893) `static void test_submit_add_event_listener_fires(void **state)`
-  - `test_submit_onsubmit_fires` (function, line 1912) `static void test_submit_onsubmit_fires(void **state)`
-  - `test_submit_prevent_default` (function, line 1931) `static void test_submit_prevent_default(void **state)`
-  - `test_submit_no_handler_allows_default` (function, line 1950) `static void test_submit_no_handler_allows_default(void **state)`
-  - `handle_after` (function, line 1960) `static dom_node_id handle_after(fixture *f, const char *src)`
-  - `test_event_click_bubbles_to_ancestor` (function, line 1971) `static void test_event_click_bubbles_to_ancestor(void **state)`
-  - `test_event_capture_target_bubble_order` (function, line 1983) `static void test_event_capture_target_bubble_order(void **state)`
-  - `test_event_stop_propagation` (function, line 1997) `static void test_event_stop_propagation(void **state)`
-  - `test_event_stop_immediate_propagation` (function, line 2010) `static void test_event_stop_immediate_propagation(void **state)`
-  - `test_event_multiple_click_listeners` (function, line 2022) `static void test_event_multiple_click_listeners(void **state)`
-  - `test_event_remove_listener` (function, line 2035) `static void test_event_remove_listener(void **state)`
-  - `test_event_once` (function, line 2049) `static void test_event_once(void **state)`
-  - `test_event_delegated_prevent_default` (function, line 2061) `static void test_event_delegated_prevent_default(void **state)`
-  - `test_event_submit_bubbles_to_document` (function, line 2071) `static void test_event_submit_bubbles_to_document(void **state)`
-  - `test_event_keydown_bubbles_with_data` (function, line 2082) `static void test_event_keydown_bubbles_with_data(void **state)`
-  - `test_event_focus_does_not_bubble` (function, line 2093) `static void test_event_focus_does_not_bubble(void **state)`
-  - `test_event_handler_property_slot` (function, line 2105) `static void test_event_handler_property_slot(void **state)`
-  - `test_event_script_dispatch_custom_event` (function, line 2119) `static void test_event_script_dispatch_custom_event(void **state)`
-  - `test_event_listener_exception_continues` (function, line 2132) `static void test_event_listener_exception_continues(void **state)`
-  - `test_event_handle_event_object` (function, line 2144) `static void test_event_handle_event_object(void **state)`
-  - `geom_parent` (function, line 2156) `static dom_node_id geom_parent(void *ctx, dom_node_id n)`
-  - `js_handle` (function, line 2160) `static dom_node_id js_handle(fixture *f, const char *expr)`
-  - `test_geom_absent_is_zero` (function, line 2171) `static void test_geom_absent_is_zero(void **state)`
-  - `test_geom_installed_is_real` (function, line 2178) `static void test_geom_installed_is_real(void **state)`
-  - `test_repl_api_is_repl_only_and_nondestructive` (function, line 2219) `static void test_repl_api_is_repl_only_and_nondestructive(void **state)`
-  - `EXPECT` (function, line 2222) `EXPECT(f, "globalThis.$=function()`
-  - `test_platform_dommatrix_and_imagedata` (function, line 2258) `static void test_platform_dommatrix_and_imagedata(void **state)`
-  - `test_platform_click_method` (function, line 2269) `static void test_platform_click_method(void **state)`
-  - `EXPECT` (function, line 2282) `EXPECT(f, "c.addEventListener('click',function(e)`
-  - `EXPECT` (function, line 2284) `EXPECT(f, "function radio()`
-  - `test_platform_form_controls` (function, line 2312) `static void test_platform_form_controls(void **state)`
-  - `test_form_elements_collection` (function, line 2328) `static void test_form_elements_collection(void **state)`
-  - `test_shadow_styles_are_scoped` (function, line 2350) `static void test_shadow_styles_are_scoped(void **state)`
-  - `test_fragment_queries` (function, line 2361) `static void test_fragment_queries(void **state)`
-  - `EXPECT` (function, line 2375) `EXPECT(f, "var mk=function()`
-  - `test_create_html_document_is_detached` (function, line 2389) `static void test_create_html_document_is_detached(void **state)`
-  - `test_url_members_shadowed_on_non_anchor` (function, line 2399) `static void test_url_members_shadowed_on_non_anchor(void **state)`
-  - `test_slotted_nodes_unrendered_when_slot_hidden` (function, line 2407) `static void test_slotted_nodes_unrendered_when_slot_hidden(void **state)`
-  - `test_slotted_nodes_unrendered_through_nested_shadow` (function, line 2417) `static void test_slotted_nodes_unrendered_through_nested_shadow(void **state)`
-  - `test_tree_walker_reverse_navigation` (function, line 2429) `static void test_tree_walker_reverse_navigation(void **state)`
-  - `test_indexeddb_core` (function, line 2445) `static void test_indexeddb_core(void **state)`
-  - `test_geolocation_fixed_coordinates` (function, line 2472) `static void test_geolocation_fixed_coordinates(void **state)`
-  - `test_platform_streams` (function, line 2489) `static void test_platform_streams(void **state)`
-  - `test_platform_element_surface` (function, line 2513) `static void test_platform_element_surface(void **state)`
-  - `test_repl_rules_lists_matching_rules_by_cascade` (function, line 2531) `static void test_repl_rules_lists_matching_rules_by_cascade(void **state)`
-  - `EXPECT` (function, line 2542) `EXPECT(f, "R[2].declarations.concat(R[3].declarations).map(function(x)`
-  - `run_pane` (function, line 2552) `static void run_pane(fixture *f, int tab, const char *arg, js_result *r)`
-  - `test_freebug_html_pane_outlines_the_dom` (function, line 2559) `static void test_freebug_html_pane_outlines_the_dom(void **state)`
-  - `test_freebug_css_pane_lists_rules_computed_and_box` (function, line 2576) `static void test_freebug_css_pane_lists_rules_computed_and_box(void **state)`
-  - `test_freebug_script_pane_lists_and_numbers_source` (function, line 2594) `static void test_freebug_script_pane_lists_and_numbers_source(void **state)`
-  - `test_freebug_dom_and_storage_panes` (function, line 2611) `static void test_freebug_dom_and_storage_panes(void **state)`
-  - `test_freebug_net_pane_empty_and_selector_is_data` (function, line 2659) `static void test_freebug_net_pane_empty_and_selector_is_data(void **state)`
-  - `test_repl_api_inspect_and_event_listeners` (function, line 2672) `static void test_repl_api_inspect_and_event_listeners(void **state)`
-  - `EXPECT` (function, line 2677) `EXPECT(f, "function onc()`
-  - `test_ro_real_reports_size_changes` (function, line 2689) `static void test_ro_real_reports_size_changes(void **state)`
-  - `test_io_real_follows_scroll` (function, line 2723) `static void test_io_real_follows_scroll(void **state)`
-  - `test_io_untrusted_stays_synthetic` (function, line 2764) `static void test_io_untrusted_stays_synthetic(void **state)`
-  - `test_geom_null_ctx` (function, line 2770) `static void test_geom_null_ctx(void **state)`
-  - `set_loc` (function, line 2777) `static void set_loc(fixture *f, const char *href)`
-  - `test_history_push_replace_update_location` (function, line 2783) `static void test_history_push_replace_update_location(void **state)`
-  - `test_history_cross_origin_is_security_error` (function, line 2803) `static void test_history_cross_origin_is_security_error(void **state)`
-  - `test_history_popstate_restores_entry` (function, line 2814) `static void test_history_popstate_restores_entry(void **state)`
-  - `test_history_go_records_delta` (function, line 2829) `static void test_history_go_records_delta(void **state)`
-  - `test_history_is_bounded` (function, line 2839) `static void test_history_is_bounded(void **state)`
-  - `test_ws_absent_until_enabled` (function, line 2855) `static void test_ws_absent_until_enabled(void **state)`
-  - `test_ws_lifecycle_records_ops_and_fires_events` (function, line 2860) `static void test_ws_lifecycle_records_ops_and_fires_events(void **state)`
-  - `test_frames_top_document_parent_is_self` (function, line 2906) `static void test_frames_top_document_parent_is_self(void **state)`
-  - `test_frames_child_document_posts_to_parent_and_top` (function, line 2913) `static void test_frames_child_document_posts_to_parent_and_top(void **state)`
-  - `test_frames_blank_iframe_has_writable_document` (function, line 2930) `static void test_frames_blank_iframe_has_writable_document(void **state)`
-  - `test_frames_blank_iframe_document_and_window_are_event_targets` (function, line 2944) `static void test_frames_blank_iframe_document_and_window_are_event_targets(void **state)`
-  - `test_frames_iframe_discovery_and_child_post` (function, line 2958) `static void test_frames_iframe_discovery_and_child_post(void **state)`
-  - `test_frames_named_access` (function, line 2990) `static void test_frames_named_access(void **state)`
-  - `test_frames_message_delivery_sets_origin_and_source` (function, line 3004) `static void test_frames_message_delivery_sets_origin_and_source(void **state)`
-  - `test_frames_oversize_payload_rejected` (function, line 3019) `static void test_frames_oversize_payload_rejected(void **state)`
-  - `test_ws_rejects_plaintext_and_caps` (function, line 3029) `static void test_ws_rejects_plaintext_and_caps(void **state)`
-  - `test_storage_untrusted_stays_ephemeral` (function, line 3045) `static void test_storage_untrusted_stays_ephemeral(void **state)`
-  - `test_storage_seeded_and_dirty_snapshot` (function, line 3054) `static void test_storage_seeded_and_dirty_snapshot(void **state)`
-  - `test_storage_quota_exceeded` (function, line 3085) `static void test_storage_quota_exceeded(void **state)`
-  - `test_dom_ordered_insertion` (function, line 3095) `static void test_dom_ordered_insertion(void **state)`
-  - `test_dom_childnode_mixins` (function, line 3105) `static void test_dom_childnode_mixins(void **state)`
-  - `test_dom_interface_prototypes` (function, line 3117) `static void test_dom_interface_prototypes(void **state)`
-  - `test_dom_template_content` (function, line 3126) `static void test_dom_template_content(void **state)`
-  - `test_current_script_values_and_methods` (function, line 3139) `static void test_current_script_values_and_methods(void **state)`
-  - `test_current_script_is_the_real_element` (function, line 3153) `static void test_current_script_is_the_real_element(void **state)`
-  - `test_ext_tree_navigation` (function, line 3167) `static void test_ext_tree_navigation(void **state)`
-  - `test_ext_compare_document_position` (function, line 3178) `static void test_ext_compare_document_position(void **state)`
-  - `test_ext_shadow_root` (function, line 3187) `static void test_ext_shadow_root(void **state)`
-  - `test_ext_tree_walker_terminates` (function, line 3198) `static void test_ext_tree_walker_terminates(void **state)`
-  - `test_ext_document_helpers` (function, line 3208) `static void test_ext_document_helpers(void **state)`
-  - `test_shims_survive_globalthis_rebinding` (function, line 3222) `static void test_shims_survive_globalthis_rebinding(void **state)`
-  - `test_interfaces_window_and_canvas` (function, line 3249) `static void test_interfaces_window_and_canvas(void **state)`
-  - `EXPECT` (function, line 3251) `EXPECT(f, "['DocumentType','CDATASection','ProcessingInstruction','Window','NamedNodeMap',"
+  - `test_event_input_bypasses_instance_value_setter` (function, line 1543) `static void test_event_input_bypasses_instance_value_setter(void **state)`
+  - `test_global_event_handlers_on_document_and_window` (function, line 1576) `static void test_global_event_handlers_on_document_and_window(void **state)`
+  - `test_event_prevent_default_suppresses` (function, line 1597) `static void test_event_prevent_default_suppresses(void **state)`
+  - `test_event_no_handler_allows_default` (function, line 1614) `static void test_event_no_handler_allows_default(void **state)`
+  - `test_event_null_args` (function, line 1621) `static void test_event_null_args(void **state)`
+  - `test_focus_add_event_listener_fires` (function, line 1633) `static void test_focus_add_event_listener_fires(void **state)`
+  - `test_blur_onblur_fires` (function, line 1650) `static void test_blur_onblur_fires(void **state)`
+  - `test_scroll_add_event_listener_fires` (function, line 1666) `static void test_scroll_add_event_listener_fires(void **state)`
+  - `test_scroll_onscroll_fires` (function, line 1683) `static void test_scroll_onscroll_fires(void **state)`
+  - `test_focus_blur_scroll_prevent_default` (function, line 1699) `static void test_focus_blur_scroll_prevent_default(void **state)`
+  - `test_focus_blur_scroll_no_handler_allows_default` (function, line 1727) `static void test_focus_blur_scroll_no_handler_allows_default(void **state)`
+  - `test_focus_blur_scroll_null_args` (function, line 1735) `static void test_focus_blur_scroll_null_args(void **state)`
+  - `test_mouse_add_event_listener_fires` (function, line 1745) `static void test_mouse_add_event_listener_fires(void **state)`
+  - `test_mouse_onmouseout_fires` (function, line 1762) `static void test_mouse_onmouseout_fires(void **state)`
+  - `test_mouse_mousemove_sees_coords` (function, line 1778) `static void test_mouse_mousemove_sees_coords(void **state)`
+  - `test_mouse_multi_event_fires` (function, line 1795) `static void test_mouse_multi_event_fires(void **state)`
+  - `test_mouse_prevent_default_suppresses` (function, line 1829) `static void test_mouse_prevent_default_suppresses(void **state)`
+  - `test_mouse_no_handler_allows_default` (function, line 1845) `static void test_mouse_no_handler_allows_default(void **state)`
+  - `test_mouse_null_args` (function, line 1852) `static void test_mouse_null_args(void **state)`
+  - `test_click_install_null_args` (function, line 1861) `static void test_click_install_null_args(void **state)`
+  - `test_click_add_event_listener_fires` (function, line 1867) `static void test_click_add_event_listener_fires(void **state)`
+  - `test_click_onclick_fires` (function, line 1891) `static void test_click_onclick_fires(void **state)`
+  - `test_click_prevent_default` (function, line 1915) `static void test_click_prevent_default(void **state)`
+  - `test_click_no_handler_allows_default` (function, line 1938) `static void test_click_no_handler_allows_default(void **state)`
+  - `test_submit_add_event_listener_fires` (function, line 1952) `static void test_submit_add_event_listener_fires(void **state)`
+  - `test_submit_onsubmit_fires` (function, line 1971) `static void test_submit_onsubmit_fires(void **state)`
+  - `test_submit_prevent_default` (function, line 1990) `static void test_submit_prevent_default(void **state)`
+  - `test_submit_no_handler_allows_default` (function, line 2009) `static void test_submit_no_handler_allows_default(void **state)`
+  - `handle_after` (function, line 2019) `static dom_node_id handle_after(fixture *f, const char *src)`
+  - `test_event_click_bubbles_to_ancestor` (function, line 2030) `static void test_event_click_bubbles_to_ancestor(void **state)`
+  - `test_event_capture_target_bubble_order` (function, line 2042) `static void test_event_capture_target_bubble_order(void **state)`
+  - `test_event_stop_propagation` (function, line 2056) `static void test_event_stop_propagation(void **state)`
+  - `test_event_stop_immediate_propagation` (function, line 2069) `static void test_event_stop_immediate_propagation(void **state)`
+  - `test_event_multiple_click_listeners` (function, line 2081) `static void test_event_multiple_click_listeners(void **state)`
+  - `test_event_remove_listener` (function, line 2094) `static void test_event_remove_listener(void **state)`
+  - `test_event_once` (function, line 2108) `static void test_event_once(void **state)`
+  - `test_event_delegated_prevent_default` (function, line 2120) `static void test_event_delegated_prevent_default(void **state)`
+  - `test_event_submit_bubbles_to_document` (function, line 2130) `static void test_event_submit_bubbles_to_document(void **state)`
+  - `test_event_keydown_bubbles_with_data` (function, line 2141) `static void test_event_keydown_bubbles_with_data(void **state)`
+  - `test_event_focus_does_not_bubble` (function, line 2152) `static void test_event_focus_does_not_bubble(void **state)`
+  - `test_event_handler_property_slot` (function, line 2164) `static void test_event_handler_property_slot(void **state)`
+  - `test_event_script_dispatch_custom_event` (function, line 2178) `static void test_event_script_dispatch_custom_event(void **state)`
+  - `test_event_listener_exception_continues` (function, line 2191) `static void test_event_listener_exception_continues(void **state)`
+  - `test_event_handle_event_object` (function, line 2203) `static void test_event_handle_event_object(void **state)`
+  - `geom_parent` (function, line 2215) `static dom_node_id geom_parent(void *ctx, dom_node_id n)`
+  - `js_handle` (function, line 2219) `static dom_node_id js_handle(fixture *f, const char *expr)`
+  - `test_geom_absent_is_zero` (function, line 2230) `static void test_geom_absent_is_zero(void **state)`
+  - `test_geom_installed_is_real` (function, line 2237) `static void test_geom_installed_is_real(void **state)`
+  - `test_geom_offset_parent_chain` (function, line 2281) `static void test_geom_offset_parent_chain(void **state)`
+  - `test_repl_api_is_repl_only_and_nondestructive` (function, line 2319) `static void test_repl_api_is_repl_only_and_nondestructive(void **state)`
+  - `EXPECT` (function, line 2322) `EXPECT(f, "globalThis.$=function()`
+  - `test_platform_dommatrix_and_imagedata` (function, line 2358) `static void test_platform_dommatrix_and_imagedata(void **state)`
+  - `test_platform_click_method` (function, line 2369) `static void test_platform_click_method(void **state)`
+  - `EXPECT` (function, line 2382) `EXPECT(f, "c.addEventListener('click',function(e)`
+  - `EXPECT` (function, line 2384) `EXPECT(f, "function radio()`
+  - `test_platform_form_controls` (function, line 2412) `static void test_platform_form_controls(void **state)`
+  - `test_form_elements_collection` (function, line 2428) `static void test_form_elements_collection(void **state)`
+  - `test_shadow_styles_are_scoped` (function, line 2450) `static void test_shadow_styles_are_scoped(void **state)`
+  - `test_fragment_queries` (function, line 2461) `static void test_fragment_queries(void **state)`
+  - `EXPECT` (function, line 2475) `EXPECT(f, "var mk=function()`
+  - `test_create_html_document_is_detached` (function, line 2489) `static void test_create_html_document_is_detached(void **state)`
+  - `test_url_members_shadowed_on_non_anchor` (function, line 2499) `static void test_url_members_shadowed_on_non_anchor(void **state)`
+  - `test_slotted_nodes_unrendered_when_slot_hidden` (function, line 2507) `static void test_slotted_nodes_unrendered_when_slot_hidden(void **state)`
+  - `test_slotted_nodes_unrendered_through_nested_shadow` (function, line 2517) `static void test_slotted_nodes_unrendered_through_nested_shadow(void **state)`
+  - `test_tree_walker_reverse_navigation` (function, line 2529) `static void test_tree_walker_reverse_navigation(void **state)`
+  - `test_indexeddb_core` (function, line 2545) `static void test_indexeddb_core(void **state)`
+  - `test_geolocation_fixed_coordinates` (function, line 2572) `static void test_geolocation_fixed_coordinates(void **state)`
+  - `test_platform_streams` (function, line 2589) `static void test_platform_streams(void **state)`
+  - `test_platform_element_surface` (function, line 2613) `static void test_platform_element_surface(void **state)`
+  - `test_repl_rules_lists_matching_rules_by_cascade` (function, line 2631) `static void test_repl_rules_lists_matching_rules_by_cascade(void **state)`
+  - `EXPECT` (function, line 2642) `EXPECT(f, "R[2].declarations.concat(R[3].declarations).map(function(x)`
+  - `run_pane` (function, line 2652) `static void run_pane(fixture *f, int tab, const char *arg, js_result *r)`
+  - `test_freebug_html_pane_outlines_the_dom` (function, line 2659) `static void test_freebug_html_pane_outlines_the_dom(void **state)`
+  - `test_freebug_css_pane_lists_rules_computed_and_box` (function, line 2676) `static void test_freebug_css_pane_lists_rules_computed_and_box(void **state)`
+  - `test_freebug_script_pane_lists_and_numbers_source` (function, line 2694) `static void test_freebug_script_pane_lists_and_numbers_source(void **state)`
+  - `test_freebug_dom_and_storage_panes` (function, line 2711) `static void test_freebug_dom_and_storage_panes(void **state)`
+  - `test_freebug_net_pane_empty_and_selector_is_data` (function, line 2759) `static void test_freebug_net_pane_empty_and_selector_is_data(void **state)`
+  - `test_repl_api_inspect_and_event_listeners` (function, line 2772) `static void test_repl_api_inspect_and_event_listeners(void **state)`
+  - `EXPECT` (function, line 2777) `EXPECT(f, "function onc()`
+  - `test_ro_real_reports_size_changes` (function, line 2789) `static void test_ro_real_reports_size_changes(void **state)`
+  - `test_io_real_follows_scroll` (function, line 2823) `static void test_io_real_follows_scroll(void **state)`
+  - `test_io_untrusted_stays_synthetic` (function, line 2864) `static void test_io_untrusted_stays_synthetic(void **state)`
+  - `test_geom_null_ctx` (function, line 2870) `static void test_geom_null_ctx(void **state)`
+  - `set_loc` (function, line 2877) `static void set_loc(fixture *f, const char *href)`
+  - `test_history_push_replace_update_location` (function, line 2883) `static void test_history_push_replace_update_location(void **state)`
+  - `test_history_cross_origin_is_security_error` (function, line 2903) `static void test_history_cross_origin_is_security_error(void **state)`
+  - `test_history_popstate_restores_entry` (function, line 2914) `static void test_history_popstate_restores_entry(void **state)`
+  - `test_history_go_records_delta` (function, line 2929) `static void test_history_go_records_delta(void **state)`
+  - `test_history_is_bounded` (function, line 2939) `static void test_history_is_bounded(void **state)`
+  - `test_ws_absent_until_enabled` (function, line 2955) `static void test_ws_absent_until_enabled(void **state)`
+  - `test_ws_lifecycle_records_ops_and_fires_events` (function, line 2960) `static void test_ws_lifecycle_records_ops_and_fires_events(void **state)`
+  - `test_frames_top_document_parent_is_self` (function, line 3006) `static void test_frames_top_document_parent_is_self(void **state)`
+  - `test_frames_child_document_posts_to_parent_and_top` (function, line 3013) `static void test_frames_child_document_posts_to_parent_and_top(void **state)`
+  - `test_frames_blank_iframe_has_writable_document` (function, line 3030) `static void test_frames_blank_iframe_has_writable_document(void **state)`
+  - `test_frames_blank_iframe_document_and_window_are_event_targets` (function, line 3044) `static void test_frames_blank_iframe_document_and_window_are_event_targets(void **state)`
+  - `test_frames_iframe_discovery_and_child_post` (function, line 3058) `static void test_frames_iframe_discovery_and_child_post(void **state)`
+  - `test_frames_named_access` (function, line 3090) `static void test_frames_named_access(void **state)`
+  - `test_frames_message_delivery_sets_origin_and_source` (function, line 3104) `static void test_frames_message_delivery_sets_origin_and_source(void **state)`
+  - `test_frames_oversize_payload_rejected` (function, line 3119) `static void test_frames_oversize_payload_rejected(void **state)`
+  - `test_ws_rejects_plaintext_and_caps` (function, line 3129) `static void test_ws_rejects_plaintext_and_caps(void **state)`
+  - `test_storage_untrusted_stays_ephemeral` (function, line 3145) `static void test_storage_untrusted_stays_ephemeral(void **state)`
+  - `test_storage_seeded_and_dirty_snapshot` (function, line 3154) `static void test_storage_seeded_and_dirty_snapshot(void **state)`
+  - `test_storage_quota_exceeded` (function, line 3185) `static void test_storage_quota_exceeded(void **state)`
+  - `test_dom_ordered_insertion` (function, line 3195) `static void test_dom_ordered_insertion(void **state)`
+  - `test_dom_childnode_mixins` (function, line 3205) `static void test_dom_childnode_mixins(void **state)`
+  - `test_dom_interface_prototypes` (function, line 3217) `static void test_dom_interface_prototypes(void **state)`
+  - `test_dom_template_content` (function, line 3226) `static void test_dom_template_content(void **state)`
+  - `test_current_script_values_and_methods` (function, line 3239) `static void test_current_script_values_and_methods(void **state)`
+  - `test_current_script_is_the_real_element` (function, line 3253) `static void test_current_script_is_the_real_element(void **state)`
+  - `test_ext_tree_navigation` (function, line 3267) `static void test_ext_tree_navigation(void **state)`
+  - `test_ext_compare_document_position` (function, line 3278) `static void test_ext_compare_document_position(void **state)`
+  - `test_ext_shadow_root` (function, line 3287) `static void test_ext_shadow_root(void **state)`
+  - `test_ext_tree_walker_terminates` (function, line 3298) `static void test_ext_tree_walker_terminates(void **state)`
+  - `test_ext_document_helpers` (function, line 3308) `static void test_ext_document_helpers(void **state)`
+  - `test_shims_survive_globalthis_rebinding` (function, line 3322) `static void test_shims_survive_globalthis_rebinding(void **state)`
+  - `test_interfaces_window_and_canvas` (function, line 3349) `static void test_interfaces_window_and_canvas(void **state)`
+  - `EXPECT` (function, line 3351) `EXPECT(f, "['DocumentType','CDATASection','ProcessingInstruction','Window','NamedNodeMap',"
      ...`
-  - `test_ext_blob_family` (function, line 3266) `static void test_ext_blob_family(void **state)`
-  - `test_match_media_follows_the_real_viewport` (function, line 3286) `static void test_match_media_follows_the_real_viewport(void **state)`
-  - `test_collections_hold_connected_elements_in_order` (function, line 3299) `static void test_collections_hold_connected_elements_in_order(void **state)`
-  - `test_host_tasks_survive_a_replaced_timer` (function, line 3312) `static void test_host_tasks_survive_a_replaced_timer(void **state)`
-  - `test_attributes_is_array_like` (function, line 3323) `static void test_attributes_is_array_like(void **state)`
-  - `test_ext_insert_adjacent` (function, line 3331) `static void test_ext_insert_adjacent(void **state)`
-  - `test_ext_prototype_delegation` (function, line 3346) `static void test_ext_prototype_delegation(void **state)`
-  - `test_intl_surface` (function, line 3362) `static void test_intl_surface(void **state)`
-  - `test_lifecycle_listeners_get_event` (function, line 3376) `static void test_lifecycle_listeners_get_event(void **state)`
-  - `test_ready_state_walks_loading_interactive_complete` (function, line 3390) `static void test_ready_state_walks_loading_interactive_complete(void **state)`
-  - `test_custom_element_reactions_through_template_fragment` (function, line 3418) `static void test_custom_element_reactions_through_template_fragment(void **state)`
-  - `test_fragment_proto_swap_native_reentry` (function, line 3435) `static void test_fragment_proto_swap_native_reentry(void **state)`
-  - `test_custom_element_found_in_subtree_with_many_definitions` (function, line 3467) `static void test_custom_element_found_in_subtree_with_many_definitions(void **state)`
-  - `test_anchor_url_decomposition` (function, line 3479) `static void test_anchor_url_decomposition(void **state)`
-  - `fake_fetch` (function, line 3489) `static int fake_fetch(void *ctx, const char *method, const char *url, const char *body,
+  - `test_ext_blob_family` (function, line 3366) `static void test_ext_blob_family(void **state)`
+  - `test_match_media_follows_the_real_viewport` (function, line 3386) `static void test_match_media_follows_the_real_viewport(void **state)`
+  - `test_collections_hold_connected_elements_in_order` (function, line 3399) `static void test_collections_hold_connected_elements_in_order(void **state)`
+  - `test_host_tasks_survive_a_replaced_timer` (function, line 3412) `static void test_host_tasks_survive_a_replaced_timer(void **state)`
+  - `test_attributes_is_array_like` (function, line 3423) `static void test_attributes_is_array_like(void **state)`
+  - `test_ext_insert_adjacent` (function, line 3431) `static void test_ext_insert_adjacent(void **state)`
+  - `test_ext_prototype_delegation` (function, line 3446) `static void test_ext_prototype_delegation(void **state)`
+  - `test_intl_surface` (function, line 3462) `static void test_intl_surface(void **state)`
+  - `test_lifecycle_listeners_get_event` (function, line 3476) `static void test_lifecycle_listeners_get_event(void **state)`
+  - `test_ready_state_walks_loading_interactive_complete` (function, line 3490) `static void test_ready_state_walks_loading_interactive_complete(void **state)`
+  - `test_custom_element_reactions_through_template_fragment` (function, line 3518) `static void test_custom_element_reactions_through_template_fragment(void **state)`
+  - `test_fragment_proto_swap_native_reentry` (function, line 3535) `static void test_fragment_proto_swap_native_reentry(void **state)`
+  - `test_custom_element_found_in_subtree_with_many_definitions` (function, line 3567) `static void test_custom_element_found_in_subtree_with_many_definitions(void **state)`
+  - `test_anchor_url_decomposition` (function, line 3579) `static void test_anchor_url_decomposition(void **state)`
+  - `fake_fetch` (function, line 3589) `static int fake_fetch(void *ctx, const char *method, const char *url, const char *body,
          ...`
-  - `test_trusted_fetch_request_response` (function, line 3517) `static void test_trusted_fetch_request_response(void **state)`
-  - `test_trusted_request_bodies` (function, line 3538) `static void test_trusted_request_bodies(void **state)`
-  - `test_ext_is_equal_node` (function, line 3576) `static void test_ext_is_equal_node(void **state)`
-  - `EXPECT` (function, line 3578) `EXPECT(f, "function mk(h)`
-  - `test_trusted_send_beacon` (function, line 3617) `static void test_trusted_send_beacon(void **state)`
-  - `test_trusted_send_beacon_can_be_patched` (function, line 3638) `static void test_trusted_send_beacon_can_be_patched(void **state)`
-  - `EXPECT` (function, line 3643) `EXPECT(f, "(function()`
-  - `test_trusted_request_headers_cross_to_host` (function, line 3654) `static void test_trusted_request_headers_cross_to_host(void **state)`
-  - `EXPECT` (function, line 3658) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3662) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3666) `EXPECT(f, "(function()`
-  - `test_trusted_xhr_event_target_and_response_headers` (function, line 3674) `static void test_trusted_xhr_event_target_and_response_headers(void **state)`
-  - `EXPECT` (function, line 3678) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3689) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3693) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3696) `EXPECT(f, "(function()`
-  - `test_trusted_fetch_exposes_response_headers` (function, line 3700) `static void test_trusted_fetch_exposes_response_headers(void **state)`
-  - `EXPECT` (function, line 3704) `EXPECT(f, "(function()`
-  - `test_xml_serializer_covers_fragments_and_text` (function, line 3713) `static void test_xml_serializer_covers_fragments_and_text(void **state)`
-  - `EXPECT` (function, line 3715) `EXPECT(f, "(function()`
-  - `EXPECT` (function, line 3717) `EXPECT(f, "(function()`
-  - `test_ce_create_runs_constructor` (function, line 3727) `static void test_ce_create_runs_constructor(void **state)`
-  - `EXPECT` (function, line 3729) `EXPECT(f, "(function()`
-  - `test_ce_define_upgrades_existing` (function, line 3737) `static void test_ce_define_upgrades_existing(void **state)`
-  - `EXPECT` (function, line 3739) `EXPECT(f, "(function()`
-  - `test_ce_connected_callbacks` (function, line 3748) `static void test_ce_connected_callbacks(void **state)`
-  - `EXPECT` (function, line 3750) `EXPECT(f, "(function()`
-  - `test_ce_attribute_changed` (function, line 3757) `static void test_ce_attribute_changed(void **state)`
-  - `EXPECT` (function, line 3759) `EXPECT(f, "(function()`
-  - `test_ce_sync_on_mutation` (function, line 3770) `static void test_ce_sync_on_mutation(void **state)`
-  - `EXPECT` (function, line 3772) `EXPECT(f, "(function()`
-  - `test_ce_define_validation` (function, line 3781) `static void test_ce_define_validation(void **state)`
-  - `EXPECT` (function, line 3783) `EXPECT(f, "(function()`
-  - `pump_ticks` (function, line 3793) `static void pump_ticks(fixture *f, int n)`
-  - `test_trusted_worker` (function, line 3800) `static void test_trusted_worker(void **state)`
-  - `test_port_transfer_in_realm` (function, line 3833) `static void test_port_transfer_in_realm(void **state)`
-  - `EXPECT` (function, line 3839) `EXPECT(f, "c0.port2.onmessage=function(e)`
-  - `test_video_shim_no_video` (function, line 3879) `static void test_video_shim_no_video(void **state)`
-  - `test_video_shim_uses_index_1` (function, line 3887) `static void test_video_shim_uses_index_1(void **state)`
-  - `test_video_shim_video_data_wins` (function, line 3911) `static void test_video_shim_video_data_wins(void **state)`
-  - `test_video_shim_relative_url_resolved` (function, line 3935) `static void test_video_shim_relative_url_resolved(void **state)`
-  - `test_video_shim_empty_html` (function, line 3953) `static void test_video_shim_empty_html(void **state)`
-  - `test_video_shim_null_ctx` (function, line 3965) `static void test_video_shim_null_ctx(void **state)`
-  - `test_video_from_scripts_video_data_is_variable` (function, line 3997) `static void test_video_from_scripts_video_data_is_variable(void **state)`
-  - `test_video_from_scripts_relative_resolved` (function, line 4012) `static void test_video_from_scripts_relative_resolved(void **state)`
-  - `test_video_from_scripts_video_data_string` (function, line 4030) `static void test_video_from_scripts_video_data_string(void **state)`
-  - `test_video_from_scripts_no_video` (function, line 4047) `static void test_video_from_scripts_no_video(void **state)`
-  - `test_video_from_scripts_null_args` (function, line 4058) `static void test_video_from_scripts_null_args(void **state)`
-  - `main` (function, line 4069) `int main(void)`
+  - `test_trusted_fetch_request_response` (function, line 3617) `static void test_trusted_fetch_request_response(void **state)`
+  - `test_trusted_request_bodies` (function, line 3638) `static void test_trusted_request_bodies(void **state)`
+  - `test_ext_is_equal_node` (function, line 3676) `static void test_ext_is_equal_node(void **state)`
+  - `EXPECT` (function, line 3678) `EXPECT(f, "function mk(h)`
+  - `test_trusted_send_beacon` (function, line 3717) `static void test_trusted_send_beacon(void **state)`
+  - `test_trusted_send_beacon_can_be_patched` (function, line 3738) `static void test_trusted_send_beacon_can_be_patched(void **state)`
+  - `EXPECT` (function, line 3743) `EXPECT(f, "(function()`
+  - `test_trusted_request_headers_cross_to_host` (function, line 3754) `static void test_trusted_request_headers_cross_to_host(void **state)`
+  - `EXPECT` (function, line 3758) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3762) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3766) `EXPECT(f, "(function()`
+  - `test_trusted_xhr_event_target_and_response_headers` (function, line 3774) `static void test_trusted_xhr_event_target_and_response_headers(void **state)`
+  - `EXPECT` (function, line 3778) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3789) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3793) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3796) `EXPECT(f, "(function()`
+  - `test_trusted_fetch_exposes_response_headers` (function, line 3800) `static void test_trusted_fetch_exposes_response_headers(void **state)`
+  - `EXPECT` (function, line 3804) `EXPECT(f, "(function()`
+  - `test_xml_serializer_covers_fragments_and_text` (function, line 3813) `static void test_xml_serializer_covers_fragments_and_text(void **state)`
+  - `EXPECT` (function, line 3815) `EXPECT(f, "(function()`
+  - `EXPECT` (function, line 3817) `EXPECT(f, "(function()`
+  - `test_ce_create_runs_constructor` (function, line 3827) `static void test_ce_create_runs_constructor(void **state)`
+  - `EXPECT` (function, line 3829) `EXPECT(f, "(function()`
+  - `test_ce_define_upgrades_existing` (function, line 3837) `static void test_ce_define_upgrades_existing(void **state)`
+  - `EXPECT` (function, line 3839) `EXPECT(f, "(function()`
+  - `test_ce_connected_callbacks` (function, line 3848) `static void test_ce_connected_callbacks(void **state)`
+  - `EXPECT` (function, line 3850) `EXPECT(f, "(function()`
+  - `test_ce_attribute_changed` (function, line 3857) `static void test_ce_attribute_changed(void **state)`
+  - `EXPECT` (function, line 3859) `EXPECT(f, "(function()`
+  - `test_ce_sync_on_mutation` (function, line 3870) `static void test_ce_sync_on_mutation(void **state)`
+  - `EXPECT` (function, line 3872) `EXPECT(f, "(function()`
+  - `test_ce_define_validation` (function, line 3881) `static void test_ce_define_validation(void **state)`
+  - `EXPECT` (function, line 3883) `EXPECT(f, "(function()`
+  - `pump_ticks` (function, line 3893) `static void pump_ticks(fixture *f, int n)`
+  - `test_trusted_worker` (function, line 3900) `static void test_trusted_worker(void **state)`
+  - `test_port_transfer_in_realm` (function, line 3933) `static void test_port_transfer_in_realm(void **state)`
+  - `EXPECT` (function, line 3939) `EXPECT(f, "c0.port2.onmessage=function(e)`
+  - `test_video_shim_no_video` (function, line 3979) `static void test_video_shim_no_video(void **state)`
+  - `test_video_shim_uses_index_1` (function, line 3987) `static void test_video_shim_uses_index_1(void **state)`
+  - `test_video_shim_video_data_wins` (function, line 4011) `static void test_video_shim_video_data_wins(void **state)`
+  - `test_video_shim_relative_url_resolved` (function, line 4035) `static void test_video_shim_relative_url_resolved(void **state)`
+  - `test_video_shim_empty_html` (function, line 4053) `static void test_video_shim_empty_html(void **state)`
+  - `test_video_shim_null_ctx` (function, line 4065) `static void test_video_shim_null_ctx(void **state)`
+  - `test_video_from_scripts_video_data_is_variable` (function, line 4097) `static void test_video_from_scripts_video_data_is_variable(void **state)`
+  - `test_video_from_scripts_relative_resolved` (function, line 4112) `static void test_video_from_scripts_relative_resolved(void **state)`
+  - `test_video_from_scripts_video_data_string` (function, line 4130) `static void test_video_from_scripts_video_data_string(void **state)`
+  - `test_video_from_scripts_no_video` (function, line 4147) `static void test_video_from_scripts_no_video(void **state)`
+  - `test_video_from_scripts_null_args` (function, line 4158) `static void test_video_from_scripts_null_args(void **state)`
+  - `main` (function, line 4169) `int main(void)`
   - `identity` (function, line 826) `* identity (the same one innerWidth and the CSS viewport units use);`
   - `it` (function, line 1013) `* itself no longer finds it (getElementById only answers with attached elements). */ assert_string_equal(r.value...`
   - `EXPECT` (macro, line 80) `#define EXPECT(f, src, expected)`

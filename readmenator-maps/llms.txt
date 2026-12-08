@@ -1,6 +1,6 @@
 # freedom-0.0.3
 
-> Static analysis knowledge base for freedom-0.0.3: 18 communities, 495 files, 2772 imports, 4 languages, 10263 symbols.
+> Static analysis knowledge base for freedom-0.0.3: 18 communities, 495 files, 2772 imports, 4 languages, 10272 symbols.
 
 Generated offline by readmenator (zero LLM tokens). Start with the wiki index for the big picture, then the agent INDEX for file lookup.
 
@@ -17,8 +17,8 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/API_p15.md](md/readmenator-agent/API_p15.md): Depends on: include/anchor.h, include/antifp.h, include/boxtree.h, include/css.h, include/csschain.h, include/csscomputed.h, include/cssgradient.h...
 - [readmenator-agent/API_p16.md](md/readmenator-agent/API_p16.md): Depends on: include/dataurl.h, include/webfont.h
 - [readmenator-agent/API_p2.md](md/readmenator-agent/API_p2.md): Depends on: gui/browseruiinternal.h, include/aboutpage.h, include/anchor.h, include/appmenu.h, include/blockflow.h, include/boxblur.h, include/boxhit.h...
-- [readmenator-agent/API_p3.md](md/readmenator-agent/API_p3.md): identically (function) gui/browserui.c:14352 and the PDF exporter so both render identically (same fonts, colours, emphasis, links and backgrounds). bandw...
-- [readmenator-agent/API_p4.md](md/readmenator-agent/API_p4.md): Depends on: gui/browseruiinternal.h
+- [readmenator-agent/API_p3.md](md/readmenator-agent/API_p3.md): convention (function) gui/browserui.c:14411 on the 3D bevel convention (light top/left, dark right/bottom). / int is3d = (style == CSSBSTGROOVE || style...
+- [readmenator-agent/API_p4.md](md/readmenator-agent/API_p4.md): Depends on: gui/browseruiinternal.h, include/boxstyle.h, include/css.h
 - [readmenator-agent/API_p5.md](md/readmenator-agent/API_p5.md): Depends on: include/htmlparse.h
 - [readmenator-agent/API_p6.md](md/readmenator-agent/API_p6.md): Imported by: src/ossandbox.c, src/renderer.c, src/tab.c, tests/testossandbox.c
 - [readmenator-agent/API_p7.md](md/readmenator-agent/API_p7.md): Imported by: fuzz/fuzzjsdom.c, fuzz/fuzzwebstorage.c, gui/browserui.c, src/jsdom.c, src/jstrusted.c, src/tab.c, src/webstorage.c, tests/testjsdom.c...
@@ -31,8 +31,8 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/KB_fuzz.md](md/readmenator-agent/KB_fuzz.md): Doc: Fuzzer for anchor (spec/anchor.md) and urlsplitlocation: a hostile document x a
 - [readmenator-agent/KB_fuzz_p2.md](md/readmenator-agent/KB_fuzz_p2.md): Doc: fuzzwasm -- hostile bytes into WAMR's loader, then instantiate and run every nullary export...
 - [readmenator-agent/KB_gui.md](md/readmenator-agent/KB_gui.md): Doc: uiinputstate: Live editable state for one form text control, aliasing a block of the current...
-- [readmenator-agent/KB_gui_p2.md](md/readmenator-agent/KB_gui_p2.md): fipcollect (function, line 14477) static void fipcollect(const rclayout L, double dy, ftpiece p, double ys, sizet cap,
-- [readmenator-agent/KB_gui_p3.md](md/readmenator-agent/KB_gui_p3.md): UIFORMFIELDSMAX (macro, line 163) #define UIFORMFIELDSMAX
+- [readmenator-agent/KB_gui_p2.md](md/readmenator-agent/KB_gui_p2.md): fiplower (function, line 14633) static sizet fiplower(const browserwindow w, uintptrt addr)
+- [readmenator-agent/KB_gui_p3.md](md/readmenator-agent/KB_gui_p3.md): OMNIMAXSUGG (macro, line 145) #define OMNIMAXSUGG
 - [readmenator-agent/KB_include.md](md/readmenator-agent/KB_include.md): Doc: abquerylen: Classifies url (case-insensitive name).
 - [readmenator-agent/KB_include_p2.md](md/readmenator-agent/KB_include_p2.md): Doc: cssstyle: A resolved presentation.
 - [readmenator-agent/KB_include_p3.md](md/readmenator-agent/KB_include_p3.md): Doc: cssattrmatch: Sub-selector for :not()/:is()/:where(): a simple compound with only...

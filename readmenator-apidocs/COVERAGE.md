@@ -1,6 +1,6 @@
 # Documentation Coverage
 
-Overall: **44.4%** (2157 of 4863 public modules, types, and callables). Data members are excluded from the ratio.
+Overall: **44.4%** (2158 of 4865 public modules, types, and callables). Data members are excluded from the ratio.
 
 [Back to index](index.md)
 
@@ -9,8 +9,8 @@ Overall: **44.4%** (2157 of 4863 public modules, types, and callables). Data mem
 | Kind | Documented | Total | Coverage |
 |---|---|---|---|
 | enum | 79 | 187 | 42.2% |
-| function | 1238 | 2719 | 45.5% |
-| macro | 455 | 958 | 47.5% |
+| function | 1238 | 2720 | 45.5% |
+| macro | 456 | 959 | 47.5% |
 | method | 0 | 28 | 0.0% |
 | module | 86 | 369 | 23.3% |
 | struct | 158 | 388 | 40.7% |
@@ -133,7 +133,7 @@ Overall: **44.4%** (2157 of 4863 public modules, types, and callables). Data mem
 | [`include/import_map.h`](modules/include.import_map.h.md) | 3 | 10 | 30.0% |
 | [`include/pdf_export.h`](modules/include.pdf_export.h.md) | 3 | 10 | 30.0% |
 | [`src/secure_fetch.c`](modules/src.secure_fetch.c.md) | 16 | 53 | 30.2% |
-| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) | 83 | 274 | 30.3% |
+| [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) | 84 | 276 | 30.4% |
 | [`include/tls_impersonate.h`](modules/include.tls_impersonate.h.md) | 7 | 23 | 30.4% |
 | [`src/prefs.c`](modules/src.prefs.c.md) | 4 | 13 | 30.8% |
 | [`include/frame_broker.h`](modules/include.frame_broker.h.md) | 7 | 22 | 31.8% |
@@ -394,7 +394,7 @@ Overall: **44.4%** (2157 of 4863 public modules, types, and callables). Data mem
 
 DOC001 undocumented public item, DOC002 parameter not documented, DOC003 documented parameter missing from the signature (stale doc), DOC004 return value not documented, DOC005 raised exception not documented.
 
-DOC001: 2706, DOC004: 1
+DOC001: 2707, DOC004: 1
 
 - DOC004 `app.py:47` return value of run_freedom_headless is not documented
 - DOC001 `docker-entrypoint.sh:1` module docker-entrypoint.sh is not documented
@@ -552,150 +552,151 @@ DOC001: 2706, DOC004: 1
 - DOC001 `gui/browser_ui.c:4176` type_alias kind is not documented
 - DOC001 `gui/browser_ui.c:4177` struct rc_row is not documented
 - DOC001 `gui/browser_ui.c:4229` method rc_box.smaller is not documented
-- DOC001 `gui/browser_ui.c:4264` struct rc_oof_sub is not documented
-- DOC001 `gui/browser_ui.c:4275` macro RC_TABLE_SOLVED_N is not documented
-- DOC001 `gui/browser_ui.c:4277` struct rc_layout is not documented
-- DOC001 `gui/browser_ui.c:4428` macro RC_IBOX_MAX is not documented
-- DOC001 `gui/browser_ui.c:4430` macro RC_BOX_STACK_MAX is not documented
-- DOC001 `gui/browser_ui.c:4443` struct rc_state is not documented
-- DOC001 `gui/browser_ui.c:4707` function HarfBuzz is not documented
-- DOC001 `gui/browser_ui.c:4731` function sites is not documented
-- DOC001 `gui/browser_ui.c:4919` function area is not documented
-- DOC001 `gui/browser_ui.c:4979` function run is not documented
-- DOC001 `gui/browser_ui.c:5290` function produced is not documented
-- DOC001 `gui/browser_ui.c:5390` function line is not documented
-- DOC001 `gui/browser_ui.c:5685` function inlines is not documented
-- DOC001 `gui/browser_ui.c:6196` function them is not documented
-- DOC001 `gui/browser_ui.c:6225` function itself is not documented
-- DOC001 `gui/browser_ui.c:6521` function table is not documented
-- DOC001 `gui/browser_ui.c:6531` function container is not documented
-- DOC001 `gui/browser_ui.c:6586` function row is not documented
-- DOC001 `gui/browser_ui.c:6631` function way is not documented
-- DOC001 `gui/browser_ui.c:6674` function inside is not documented
-- DOC001 `gui/browser_ui.c:6740` function width is not documented
-- DOC001 `gui/browser_ui.c:6995` function layout is not documented
-- DOC001 `gui/browser_ui.c:7257` function TABLE is not documented
-- DOC001 `gui/browser_ui.c:7786` function axis is not documented
-- DOC001 `gui/browser_ui.c:7839` function slot is not documented
-- DOC001 `gui/browser_ui.c:7992` function struct is not documented
-- DOC001 `gui/browser_ui.c:8001` function descriptor is not documented
-- DOC001 `gui/browser_ui.c:8248` function builds is not documented
-- DOC001 `gui/browser_ui.c:8344` function flow is not documented
-- DOC001 `gui/browser_ui.c:8392` function own is not documented
-- DOC001 `gui/browser_ui.c:8474` function items is not documented
-- DOC001 `gui/browser_ui.c:8787` function wins is not documented
-- DOC001 `gui/browser_ui.c:8938` function children is not documented
-- DOC001 `gui/browser_ui.c:8947` function behind is not documented
-- DOC001 `gui/browser_ui.c:9189` function column is not documented
-- DOC001 `gui/browser_ui.c:9297` function columns is not documented
-- DOC001 `gui/browser_ui.c:9521` function picture is not documented
-- DOC001 `gui/browser_ui.c:9585` function treatment is not documented
-- DOC001 `gui/browser_ui.c:9856` function context is not documented
-- DOC001 `gui/browser_ui.c:9888` function path is not documented
-- DOC001 `gui/browser_ui.c:9892` macro RC_DEFER_RANGES is not documented
-- DOC001 `gui/browser_ui.c:9903` struct rc_defer_col is not documented
-- DOC001 `gui/browser_ui.c:9903` type_alias key is not documented
-- DOC001 `gui/browser_ui.c:9910` struct rc_defer is not documented
-- DOC001 `gui/browser_ui.c:9910` type_alias col is not documented
-- DOC001 `gui/browser_ui.c:10087` function beside is not documented
-- DOC001 `gui/browser_ui.c:10350` function x is not documented
-- DOC001 `gui/browser_ui.c:11057` function yet is not documented
-- DOC001 `gui/browser_ui.c:11128` function chain is not documented
-- DOC001 `gui/browser_ui.c:11214` function first is not documented
-- DOC001 `gui/browser_ui.c:11247` function anchor is not documented
-- DOC001 `gui/browser_ui.c:11316` function key is not documented
-- DOC001 `gui/browser_ui.c:11318` function inline is not documented
-- DOC001 `gui/browser_ui.c:11353` function have is not documented
-- DOC001 `gui/browser_ui.c:11374` function standalone is not documented
-- DOC001 `gui/browser_ui.c:11626` function count is not documented
-- DOC001 `gui/browser_ui.c:11645` function approximation is not documented
-- DOC001 `gui/browser_ui.c:11811` function margin is not documented
-- DOC001 `gui/browser_ui.c:11869` function page is not documented
-- DOC001 `gui/browser_ui.c:11986` function one is not documented
-- DOC001 `gui/browser_ui.c:12533` function rd_build is not documented
-- DOC001 `gui/browser_ui.c:12777` function dies is not documented
-- DOC001 `gui/browser_ui.c:12800` function descriptors is not documented
-- DOC001 `gui/browser_ui.c:12881` function again is not documented
-- DOC001 `gui/browser_ui.c:13210` function blocking is not documented
-- DOC001 `gui/browser_ui.c:13256` function video_stop is not documented
-- DOC001 `gui/browser_ui.c:13493` function centred is not documented
-- DOC001 `gui/browser_ui.c:13532` function upstream is not documented
-- DOC001 `gui/browser_ui.c:13748` function rect is not documented
-- DOC001 `gui/browser_ui.c:13752` function text is not documented
-- DOC001 `gui/browser_ui.c:13821` macro BUI_CONIC_SLICES is not documented
-- DOC001 `gui/browser_ui.c:13827` function spaced is not documented
-- DOC001 `gui/browser_ui.c:14050` function layer is not documented
-- DOC001 `gui/browser_ui.c:14098` function widths is not documented
-- DOC001 `gui/browser_ui.c:14134` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14137` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14183` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14186` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14206` function convention is not documented
-- DOC001 `gui/browser_ui.c:14244` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14247` function cairo_set_dash is not documented
+- DOC001 `gui/browser_ui.c:4268` struct rc_oof_sub is not documented
+- DOC001 `gui/browser_ui.c:4279` macro RC_TABLE_SOLVED_N is not documented
+- DOC001 `gui/browser_ui.c:4281` struct rc_layout is not documented
+- DOC001 `gui/browser_ui.c:4432` macro RC_IBOX_MAX is not documented
+- DOC001 `gui/browser_ui.c:4434` macro RC_BOX_STACK_MAX is not documented
+- DOC001 `gui/browser_ui.c:4447` struct rc_state is not documented
+- DOC001 `gui/browser_ui.c:4712` function HarfBuzz is not documented
+- DOC001 `gui/browser_ui.c:4736` function sites is not documented
+- DOC001 `gui/browser_ui.c:4924` function area is not documented
+- DOC001 `gui/browser_ui.c:4984` function run is not documented
+- DOC001 `gui/browser_ui.c:5298` function produced is not documented
+- DOC001 `gui/browser_ui.c:5398` function line is not documented
+- DOC001 `gui/browser_ui.c:5724` function inlines is not documented
+- DOC001 `gui/browser_ui.c:6235` function them is not documented
+- DOC001 `gui/browser_ui.c:6264` function itself is not documented
+- DOC001 `gui/browser_ui.c:6432` function alone is not documented
+- DOC001 `gui/browser_ui.c:6576` function table is not documented
+- DOC001 `gui/browser_ui.c:6586` function container is not documented
+- DOC001 `gui/browser_ui.c:6641` function row is not documented
+- DOC001 `gui/browser_ui.c:6686` function way is not documented
+- DOC001 `gui/browser_ui.c:6734` function inside is not documented
+- DOC001 `gui/browser_ui.c:6811` function width is not documented
+- DOC001 `gui/browser_ui.c:7100` function layout is not documented
+- DOC001 `gui/browser_ui.c:7365` function TABLE is not documented
+- DOC001 `gui/browser_ui.c:7928` function axis is not documented
+- DOC001 `gui/browser_ui.c:7996` function slot is not documented
+- DOC001 `gui/browser_ui.c:8150` function struct is not documented
+- DOC001 `gui/browser_ui.c:8159` function descriptor is not documented
+- DOC001 `gui/browser_ui.c:8412` function builds is not documented
+- DOC001 `gui/browser_ui.c:8508` function flow is not documented
+- DOC001 `gui/browser_ui.c:8556` function own is not documented
+- DOC001 `gui/browser_ui.c:8640` function items is not documented
+- DOC001 `gui/browser_ui.c:8979` function wins is not documented
+- DOC001 `gui/browser_ui.c:9130` function children is not documented
+- DOC001 `gui/browser_ui.c:9139` function behind is not documented
+- DOC001 `gui/browser_ui.c:9381` function column is not documented
+- DOC001 `gui/browser_ui.c:9489` function columns is not documented
+- DOC001 `gui/browser_ui.c:9713` function picture is not documented
+- DOC001 `gui/browser_ui.c:9777` function treatment is not documented
+- DOC001 `gui/browser_ui.c:10048` function context is not documented
+- DOC001 `gui/browser_ui.c:10080` function path is not documented
+- DOC001 `gui/browser_ui.c:10084` macro RC_DEFER_RANGES is not documented
+- DOC001 `gui/browser_ui.c:10095` struct rc_defer_col is not documented
+- DOC001 `gui/browser_ui.c:10095` type_alias key is not documented
+- DOC001 `gui/browser_ui.c:10102` struct rc_defer is not documented
+- DOC001 `gui/browser_ui.c:10102` type_alias col is not documented
+- DOC001 `gui/browser_ui.c:10279` function beside is not documented
+- DOC001 `gui/browser_ui.c:10542` function x is not documented
+- DOC001 `gui/browser_ui.c:11249` function yet is not documented
+- DOC001 `gui/browser_ui.c:11320` function chain is not documented
+- DOC001 `gui/browser_ui.c:11406` function first is not documented
+- DOC001 `gui/browser_ui.c:11439` function anchor is not documented
+- DOC001 `gui/browser_ui.c:11508` function key is not documented
+- DOC001 `gui/browser_ui.c:11510` function inline is not documented
+- DOC001 `gui/browser_ui.c:11545` function have is not documented
+- DOC001 `gui/browser_ui.c:11566` function standalone is not documented
+- DOC001 `gui/browser_ui.c:11818` function count is not documented
+- DOC001 `gui/browser_ui.c:11837` function approximation is not documented
+- DOC001 `gui/browser_ui.c:12003` function margin is not documented
+- DOC001 `gui/browser_ui.c:12061` function page is not documented
+- DOC001 `gui/browser_ui.c:12178` function one is not documented
+- DOC001 `gui/browser_ui.c:12738` function rd_build is not documented
+- DOC001 `gui/browser_ui.c:12982` function dies is not documented
+- DOC001 `gui/browser_ui.c:13005` function descriptors is not documented
+- DOC001 `gui/browser_ui.c:13086` function again is not documented
+- DOC001 `gui/browser_ui.c:13415` function blocking is not documented
+- DOC001 `gui/browser_ui.c:13461` function video_stop is not documented
+- DOC001 `gui/browser_ui.c:13698` function centred is not documented
+- DOC001 `gui/browser_ui.c:13737` function upstream is not documented
+- DOC001 `gui/browser_ui.c:13953` function rect is not documented
+- DOC001 `gui/browser_ui.c:13957` function text is not documented
+- DOC001 `gui/browser_ui.c:14026` macro BUI_CONIC_SLICES is not documented
+- DOC001 `gui/browser_ui.c:14032` function spaced is not documented
+- DOC001 `gui/browser_ui.c:14255` function layer is not documented
+- DOC001 `gui/browser_ui.c:14303` function widths is not documented
 - DOC001 `gui/browser_ui.c:14339` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14341` function cairo_set_dash is not documented
-- DOC001 `gui/browser_ui.c:14352` function identically is not documented
-- DOC001 `gui/browser_ui.c:14401` function exactly is not documented
-- DOC001 `gui/browser_ui.c:14559` macro ROW_PAINT_ALL is not documented
-- DOC001 `gui/browser_ui.c:14560` macro ROW_PAINT_BAND is not documented
-- DOC001 `gui/browser_ui.c:14561` macro ROW_PAINT_CONTENT is not documented
-- DOC001 `gui/browser_ui.c:14630` function bg is not documented
-- DOC001 `gui/browser_ui.c:14861` function rows is not documented
-- DOC001 `gui/browser_ui.c:14862` function fragment is not documented
-- DOC001 `gui/browser_ui.c:15432` function made is not documented
-- DOC001 `gui/browser_ui.c:15488` macro H2R is not documented
-- DOC001 `gui/browser_ui.c:15536` function the is not documented
-- DOC001 `gui/browser_ui.c:15622` function limits is not documented
-- DOC001 `gui/browser_ui.c:15721` function fill is not documented
-- DOC001 `gui/browser_ui.c:15809` function bui_pop_group_composite is not documented
-- DOC001 `gui/browser_ui.c:15825` function compositing is not documented
-- DOC001 `gui/browser_ui.c:16110` function box is not documented
-- DOC001 `gui/browser_ui.c:16254` function bui_pop_group_composite is not documented
-- DOC001 `gui/browser_ui.c:16663` function bui_pop_group_composite is not documented
-- DOC001 `gui/browser_ui.c:16760` function once is not documented
-- DOC001 `gui/browser_ui.c:17117` macro PDF_MARGIN is not documented
-- DOC001 `gui/browser_ui.c:17541` macro FRAME_BOX_MAX is not documented
-- DOC001 `gui/browser_ui.c:17794` function caller is not documented
-- DOC001 `gui/browser_ui.c:17873` function origin is not documented
-- DOC001 `gui/browser_ui.c:17910` function ui_render_png_images is not documented
-- DOC001 `gui/browser_ui.c:17916` function ui_render_png_frames is not documented
-- DOC001 `gui/browser_ui.c:17922` function ui_render_pdf_images is not documented
-- DOC001 `gui/browser_ui.c:17959` function in is not documented
-- DOC001 `gui/browser_ui.c:18293` function Firefox is not documented
-- DOC001 `gui/browser_ui.c:18311` type_alias node is not documented
-- DOC001 `gui/browser_ui.c:18312` struct frag_hit is not documented
-- DOC001 `gui/browser_ui.c:18385` macro BOX_HIT_MAX is not documented
-- DOC001 `gui/browser_ui.c:18547` function there is not documented
-- DOC001 `gui/browser_ui.c:18640` function SRQ_SMOOTH is not documented
-- DOC001 `gui/browser_ui.c:18690` function started is not documented
-- DOC001 `gui/browser_ui.c:18865` function reference is not documented
-- DOC001 `gui/browser_ui.c:18887` function load is not documented
-- DOC001 `gui/browser_ui.c:18943` function click is not documented
-- DOC001 `gui/browser_ui.c:19037` function sf_ws_url_check is not documented
-- DOC001 `gui/browser_ui.c:19471` function more is not documented
-- DOC001 `gui/browser_ui.c:19828` function GET is not documented
-- DOC001 `gui/browser_ui.c:20701` function resizes is not documented
-- DOC001 `gui/browser_ui.c:20709` function wl_array_for_each is not documented
-- DOC001 `gui/browser_ui.c:20766` function element is not documented
-- DOC001 `gui/browser_ui.c:20837` macro FBW_W is not documented
-- DOC001 `gui/browser_ui.c:20839` macro FBW_HEADER is not documented
-- DOC001 `gui/browser_ui.c:20840` macro FBW_TABBAR is not documented
-- DOC001 `gui/browser_ui.c:20841` macro FBW_TOP is not documented
-- DOC001 `gui/browser_ui.c:20844` macro FBW_LINE is not documented
-- DOC001 `gui/browser_ui.c:20845` macro FBW_GUTTER is not documented
-- DOC001 `gui/browser_ui.c:20846` macro FBW_MIN_SPLIT is not documented
-- DOC001 `gui/browser_ui.c:20847` macro FBW_MAX_SPLIT is not documented
-- DOC001 `gui/browser_ui.c:20848` macro FBW_COPY_BTN_W is not documented
-- DOC001 `gui/browser_ui.c:20851` struct freebug_window is not documented
-- DOC001 `gui/browser_ui.c:21376` function sees is not documented
-- DOC001 `gui/browser_ui.c:21664` function down is not documented
-- DOC001 `gui/browser_ui.c:22383` function loop is not documented
-- DOC001 `gui/browser_ui.c:23469` function ui_run_browser is not documented
-- DOC001 `gui/browser_ui.c:23494` function saving is not documented
-- DOC001 `gui/browser_ui.c:23600` function redraws is not documented
-- DOC001 `gui/browser_ui.c:23613` function moves is not documented
-- DOC001 `gui/browser_ui.c:23963` function cost is not documented
+- DOC001 `gui/browser_ui.c:14342` function cairo_set_dash is not documented
+- DOC001 `gui/browser_ui.c:14388` function cairo_set_dash is not documented
+- DOC001 `gui/browser_ui.c:14391` function cairo_set_dash is not documented
+- DOC001 `gui/browser_ui.c:14411` function convention is not documented
+- DOC001 `gui/browser_ui.c:14449` function cairo_set_dash is not documented
+- DOC001 `gui/browser_ui.c:14452` function cairo_set_dash is not documented
+- DOC001 `gui/browser_ui.c:14544` function cairo_set_dash is not documented
+- DOC001 `gui/browser_ui.c:14546` function cairo_set_dash is not documented
+- DOC001 `gui/browser_ui.c:14557` function identically is not documented
+- DOC001 `gui/browser_ui.c:14606` function exactly is not documented
+- DOC001 `gui/browser_ui.c:14764` macro ROW_PAINT_ALL is not documented
+- DOC001 `gui/browser_ui.c:14765` macro ROW_PAINT_BAND is not documented
+- DOC001 `gui/browser_ui.c:14766` macro ROW_PAINT_CONTENT is not documented
+- DOC001 `gui/browser_ui.c:14835` function bg is not documented
+- DOC001 `gui/browser_ui.c:15066` function rows is not documented
+- DOC001 `gui/browser_ui.c:15067` function fragment is not documented
+- DOC001 `gui/browser_ui.c:15637` function made is not documented
+- DOC001 `gui/browser_ui.c:15693` macro H2R is not documented
+- DOC001 `gui/browser_ui.c:15741` function the is not documented
+- DOC001 `gui/browser_ui.c:15827` function limits is not documented
+- DOC001 `gui/browser_ui.c:15926` function fill is not documented
+- DOC001 `gui/browser_ui.c:16014` function bui_pop_group_composite is not documented
+- DOC001 `gui/browser_ui.c:16030` function compositing is not documented
+- DOC001 `gui/browser_ui.c:16322` function box is not documented
+- DOC001 `gui/browser_ui.c:16466` function bui_pop_group_composite is not documented
+- DOC001 `gui/browser_ui.c:16875` function bui_pop_group_composite is not documented
+- DOC001 `gui/browser_ui.c:16972` function once is not documented
+- DOC001 `gui/browser_ui.c:17329` macro PDF_MARGIN is not documented
+- DOC001 `gui/browser_ui.c:17753` macro FRAME_BOX_MAX is not documented
+- DOC001 `gui/browser_ui.c:18006` function caller is not documented
+- DOC001 `gui/browser_ui.c:18085` function origin is not documented
+- DOC001 `gui/browser_ui.c:18122` function ui_render_png_images is not documented
+- DOC001 `gui/browser_ui.c:18128` function ui_render_png_frames is not documented
+- DOC001 `gui/browser_ui.c:18134` function ui_render_pdf_images is not documented
+- DOC001 `gui/browser_ui.c:18171` function in is not documented
+- DOC001 `gui/browser_ui.c:18505` function Firefox is not documented
+- DOC001 `gui/browser_ui.c:18523` type_alias node is not documented
+- DOC001 `gui/browser_ui.c:18524` struct frag_hit is not documented
+- DOC001 `gui/browser_ui.c:18597` macro BOX_HIT_MAX is not documented
+- DOC001 `gui/browser_ui.c:18759` function there is not documented
+- DOC001 `gui/browser_ui.c:18852` function SRQ_SMOOTH is not documented
+- DOC001 `gui/browser_ui.c:18902` function started is not documented
+- DOC001 `gui/browser_ui.c:19077` function reference is not documented
+- DOC001 `gui/browser_ui.c:19099` function load is not documented
+- DOC001 `gui/browser_ui.c:19155` function click is not documented
+- DOC001 `gui/browser_ui.c:19249` function sf_ws_url_check is not documented
+- DOC001 `gui/browser_ui.c:19683` function more is not documented
+- DOC001 `gui/browser_ui.c:20040` function GET is not documented
+- DOC001 `gui/browser_ui.c:20913` function resizes is not documented
+- DOC001 `gui/browser_ui.c:20921` function wl_array_for_each is not documented
+- DOC001 `gui/browser_ui.c:20978` function element is not documented
+- DOC001 `gui/browser_ui.c:21049` macro FBW_W is not documented
+- DOC001 `gui/browser_ui.c:21051` macro FBW_HEADER is not documented
+- DOC001 `gui/browser_ui.c:21052` macro FBW_TABBAR is not documented
+- DOC001 `gui/browser_ui.c:21053` macro FBW_TOP is not documented
+- DOC001 `gui/browser_ui.c:21056` macro FBW_LINE is not documented
+- DOC001 `gui/browser_ui.c:21057` macro FBW_GUTTER is not documented
+- DOC001 `gui/browser_ui.c:21058` macro FBW_MIN_SPLIT is not documented
+- DOC001 `gui/browser_ui.c:21059` macro FBW_MAX_SPLIT is not documented
+- DOC001 `gui/browser_ui.c:21060` macro FBW_COPY_BTN_W is not documented
+- DOC001 `gui/browser_ui.c:21063` struct freebug_window is not documented
+- DOC001 `gui/browser_ui.c:21588` function sees is not documented
+- DOC001 `gui/browser_ui.c:21876` function down is not documented
+- DOC001 `gui/browser_ui.c:22595` function loop is not documented
+- DOC001 `gui/browser_ui.c:23681` function ui_run_browser is not documented
+- DOC001 `gui/browser_ui.c:23706` function saving is not documented
+- DOC001 `gui/browser_ui.c:23812` function redraws is not documented
+- DOC001 `gui/browser_ui.c:23825` function moves is not documented
+- DOC001 `gui/browser_ui.c:24175` function cost is not documented
 - DOC001 `gui/browser_ui_internal.h:1` module gui/browser_ui_internal.h is not documented
 - DOC001 `gui/browser_ui_internal.h:31` macro UI_TEXT_MARGIN is not documented
 - DOC001 `gui/browser_ui_internal.h:41` struct ui_rgb is not documented
@@ -895,5 +896,4 @@ DOC001: 2706, DOC004: 1
 - DOC001 `include/css.h:100` function verbatim is not documented
 - DOC001 `include/css.h:105` macro CSS_GRAD_STOPS_MAX is not documented
 - DOC001 `include/css.h:113` macro CSS_LINE_ABS_MAX_PX is not documented
-- DOC001 `include/css.h:114` macro CSS_SVG_PAINT_NONE is not documented
-- ... 2207 more in `api/warnings.jsonl`
+- ... 2208 more in `api/warnings.jsonl`

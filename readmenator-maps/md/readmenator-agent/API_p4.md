@@ -1,6 +1,11 @@
 # API (page 4 of 16)
 Previous: [API_p3.md](API_p3.md)
 
+## gui/bui_mask_img.c
+Depends on: `gui/browser_ui_internal.h`, `include/box_style.h`, `include/css.h`
+- `bui_paint_mask_image` (function) `gui/bui_mask_img.c:17` `int bui_paint_mask_image(cairo_t *c, cairo_surface_t *img, int nat_w, int nat_h,
+                ...`
+
 ## gui/bui_menu.c
 Depends on: `gui/browser_ui_internal.h`
 - `text_baseline` (function) `gui/bui_menu.c:31` `static void text_baseline(cairo_t *cr, const am_rect *r, double *base)`
