@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `page_live` | struct | `gui/bui_window.h:253` | `` |
+| `pl` | type_alias | `gui/bui_window.h:760` | `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;` |
+| `repl_edges` | struct | `gui/bui_window.h:760` | `` |
+| `sub_defer_item` | struct | `gui/bui_window.h:476` | `` |
+| `tab_ctx` | struct | `gui/bui_window.h:297` | `` |
+| `tab_page` | struct | `gui/bui_window.h:728` | `` |
+| `ui_bg_image` | struct | `gui/bui_window.h:230` | `` |
+| `ui_hot` | type_alias | `gui/bui_window.h:181` | `typedef int ui_hot;` |
+| `ui_image` | struct | `gui/bui_window.h:216` | `` |
 | `ui_input_state` | struct | `gui/bui_window.h:189` | `` |
 | `win_act` | struct | `gui/bui_window.h:598` | `` |
 | `write_fd` | type_alias | `gui/bui_window.h:801` | `typedef struct fetch_job { int write_fd;` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `car_layers` | struct | `include/css_atrule.h:31` | `` |
 | `car_ops` | struct | `include/css_atrule.h:22` | `` |
 | `car_supports` | function | `include/css_atrule.h:29` | `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);` |
-| `CB_AUTO_REJECT` | macro | `include/css_box.h:10` | `#define CB_AUTO_REJECT` |
-| `CB_AUTO_RESET` | macro | `include/css_box.h:12` | `#define CB_AUTO_RESET` |
-| `CB_AUTO_RESET_NONE` | macro | `include/css_box.h:13` | `#define CB_AUTO_RESET_NONE` |
-| `CB_AUTO_VALUE` | macro | `include/css_box.h:11` | `#define CB_AUTO_VALUE` |
-| `FREEDOM_CSS_BOX_H` | macro | `include/css_box.h:2` | `#define FREEDOM_CSS_BOX_H` |
-| `block` | function | `include/css_box.h:19` | `* For contexts with no element and no containing block (media query values). */ int cb_math_length_px(const char *v...` |
-| `cb_emit_len` | function | `include/css_box.h:22` | `int cb_emit_len(css_decl *dst, int cap, int slot, const char *val, int allow_auto, int allow_neg);` |
-| `cb_expand_box2` | function | `include/css_box.h:26` | `int cb_expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int...` |
-| `cb_expand_box4` | function | `include/css_box.h:24` | `int cb_expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

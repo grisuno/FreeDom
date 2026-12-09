@@ -199,7 +199,7 @@ Set before the first fh_apply_top.
 
 ### `fh_free`
 
-`function` | [src/frame_host.c:235](../../src/frame_host.c#L235)
+`function` | [src/frame_host.c:236](../../src/frame_host.c#L236)
 
 ```c
 void fh_free(fh_host *h)
@@ -225,7 +225,7 @@ Idempotent on NULL.
 
 ### `fh_count`
 
-`function` | [src/frame_host.c:250](../../src/frame_host.c#L250)
+`function` | [src/frame_host.c:251](../../src/frame_host.c#L251)
 
 ```c
 int fh_count(const fh_host *h)
@@ -249,7 +249,7 @@ Number of live frame workers (excludes the top).
 
 ### `fh_set_async`
 
-`function` | [src/frame_host.c:398](../../src/frame_host.c#L398)
+`function` | [src/frame_host.c:399](../../src/frame_host.c#L399)
 
 ```c
 void fh_set_async(fh_host *h, int on)
@@ -274,7 +274,7 @@ Set before the first fh_apply_top.
 
 ### `fh_apply_top`
 
-`function` | [src/frame_host.c:526](../../src/frame_host.c#L526)
+`function` | [src/frame_host.c:527](../../src/frame_host.c#L527)
 
 ```c
 void fh_apply_top(fh_host *h, const tab_page *page)
@@ -297,7 +297,7 @@ Processes the frame ops (kinds FRAME_OPEN/CLOSE/POST) among page->ws of the TOP 
 
 ### `fh_set_geometry`
 
-`function` | [src/frame_host.c:569](../../src/frame_host.c#L569)
+`function` | [src/frame_host.c:570](../../src/frame_host.c#L570)
 
 ```c
 int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)
@@ -327,7 +327,7 @@ Returns 1 when queued, 0 when identical to the last one, -1 when no live frame h
 
 ### `fh_tick`
 
-`function` | [src/frame_host.c:592](../../src/frame_host.c#L592)
+`function` | [src/frame_host.c:593](../../src/frame_host.c#L593)
 
 ```c
 int fh_tick(fh_host *h, int elapsed_ms)
@@ -354,7 +354,7 @@ Returns the smallest pending frame timer in ms, or -1 when none.
 
 ### `fh_generation`
 
-`function` | [src/frame_host.c:612](../../src/frame_host.c#L612)
+`function` | [src/frame_host.c:613](../../src/frame_host.c#L613)
 
 ```c
 unsigned fh_generation(const fh_host *h)
@@ -378,7 +378,7 @@ Changes whenever any frame view appears, is replaced or goes away: repaint the f
 
 ### `fh_console`
 
-`function` `const` | [src/frame_host.c:614](../../src/frame_host.c#L614)
+`function` `const` | [src/frame_host.c:615](../../src/frame_host.c#L615)
 
 ```c
 const fb_buffer *fh_console(const fh_host *h)
@@ -398,7 +398,7 @@ const fb_buffer *fh_console(const fh_host *h)
 
 ### `fh_frame_view`
 
-`function` `const` | [src/frame_host.c:616](../../src/frame_host.c#L616)
+`function` `const` | [src/frame_host.c:617](../../src/frame_host.c#L617)
 
 ```c
 const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)
@@ -428,7 +428,7 @@ The document of the frame loaded from [`url`](include.css_import.h.md#url), as i
 
 ### `fh_set_window_hooks`
 
-`function` | [src/frame_host.c:632](../../src/frame_host.c#L632)
+`function` | [src/frame_host.c:633](../../src/frame_host.c#L633)
 
 ```c
 void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)
@@ -449,7 +449,7 @@ void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)
 
 ### `fh_frame_uid`
 
-`function` | [src/frame_host.c:646](../../src/frame_host.c#L646)
+`function` | [src/frame_host.c:647](../../src/frame_host.c#L647)
 
 ```c
 uint32_t fh_frame_uid(const fh_host *h, const char *url)
@@ -476,7 +476,7 @@ The uid of the live frame loaded from url, or 0.
 
 ### `fh_window_url`
 
-`function` `const` | [src/frame_host.c:654](../../src/frame_host.c#L654)
+`function` `const` | [src/frame_host.c:655](../../src/frame_host.c#L655)
 
 ```c
 const char *fh_window_url(const fh_host *h, uint32_t uid)
@@ -501,7 +501,7 @@ The URL of live frame uid, or NULL.
 
 ### `fh_window_click`
 
-`function` | [src/frame_host.c:659](../../src/frame_host.c#L659)
+`function` | [src/frame_host.c:660](../../src/frame_host.c#L660)
 
 ```c
 int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)
@@ -531,7 +531,7 @@ A user click on node inside frame uid (a gesture).
 
 ### `fh_window_click_at`
 
-`function` | [src/frame_host.c:663](../../src/frame_host.c#L663)
+`function` | [src/frame_host.c:664](../../src/frame_host.c#L664)
 
 ```c
 int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)
@@ -563,7 +563,7 @@ fh_window_click with the point in the frame's viewport (CSS px).
 
 ### `fh_window_mouse`
 
-`function` | [src/frame_host.c:676](../../src/frame_host.c#L676)
+`function` | [src/frame_host.c:677](../../src/frame_host.c#L677)
 
 ```c
 int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int button)
@@ -597,7 +597,7 @@ Pointer events on node inside frame uid at frame-local (client_x, client_y): `ty
 
 ### `fh_window_key`
 
-`function` | [src/frame_host.c:690](../../src/frame_host.c#L690)
+`function` | [src/frame_host.c:691](../../src/frame_host.c#L691)
 
 ```c
 int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)
@@ -629,7 +629,7 @@ One key typed while frame uid holds the keyboard: to its document.activeElement 
 
 ### `fh_set_port_hook`
 
-`function` | [src/frame_host.c:704](../../src/frame_host.c#L704)
+`function` | [src/frame_host.c:705](../../src/frame_host.c#L705)
 
 ```c
 void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)
@@ -654,7 +654,7 @@ top_uid is the window uid of the top document (frames get theirs from the uid ho
 
 ### `fh_window_event`
 
-`function` | [src/frame_host.c:711](../../src/frame_host.c#L711)
+`function` | [src/frame_host.c:712](../../src/frame_host.c#L712)
 
 ```c
 int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)

@@ -384,6 +384,39 @@ static void tes...`
   - `NAV_CSS` (macro, line 2758) `#define NAV_CSS`
 - Depends on: `include/image_decode.h`
 
+## tests/test_gl_wire.c
+- Doc: test_gl_wire -- CMocka suite for the WebGL command stream codec (spec/webgl.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `sbuf` (struct, line 13)
+  - `put` (function, line 15) `static void put(sbuf *s, uint16_t op, const uint32_t *a, uint16_t na, const void *blob, uint32_t bl)`
+  - `hdr` (function, line 19) `static void hdr(sbuf *s, uint32_t ctx, uint32_t w, uint32_t h)`
+  - `test_roundtrip_triangle` (function, line 28) `static void test_roundtrip_triangle(void **state)`
+  - `test_rejects_hostile_records` (function, line 67) `static void test_rejects_hostile_records(void **state)`
+  - `test_image_bytes` (function, line 143) `static void test_image_bytes(void **state)`
+  - `test_replies` (function, line 155) `static void test_replies(void **state)`
+  - `main` (function, line 175) `int main(void)`
+- Depends on: `include/gl_wire.h`
+
+## tests/test_gpu_proc.c
+- Doc: test_gpu_proc -- the confined GPU process runs a real WebGL stream (spec/webgl.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `sbuf` (struct, line 15)
+  - `begin` (function, line 17) `static void begin(sbuf *s, uint32_t ctx, uint32_t w, uint32_t h)`
+  - `fb` (function, line 28) `static uint32_t fb(float f)`
+  - `run` (function, line 30) `static gpu_status run(gpu_client *g, sbuf *s, glw_reply *out, size_t nout)`
+  - `test_triangle_pixels` (function, line 44) `static void test_triangle_pixels(void **state)`
+  - `test_client_memory_paths_refused` (function, line 98) `static void test_client_memory_paths_refused(void **state)`
+  - `test_draw_work_bounded` (function, line 133) `static void test_draw_work_bounded(void **state)`
+  - `main` (function, line 152) `int main(void)`
+  - `OP` (macro, line 22) `#define OP(s, op, ...)`
+  - `OPB` (macro, line 24) `#define OPB(s, op, blob, bl, ...)`
+  - `OP0` (macro, line 26) `#define OP0(s, op)`
+- Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
+
 ## tests/test_group_index.c
 - Doc: Tests for group_index (spec/group_index.md).
 - Layer: testing
@@ -441,56 +474,6 @@ static void tes...`
   - `main` (function, line 101) `int main(void)`
   - `_DEFAULT_SOURCE` (macro, line 6) `#define _DEFAULT_SOURCE`
 - Depends on: `include/host_conf.h`
-
-## tests/test_hostblock.c
-- Doc: test_tld_entry_blocks_every_host_under_it: A bare top-level label blocks the whole TLD (.cyou is...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_new_free` (function, line 38) `static void test_new_free(void **state)`
-  - `test_free_null_idempotent` (function, line 47) `static void test_free_null_idempotent(void **state)`
-  - `test_count_null_set` (function, line 52) `static void test_count_null_set(void **state)`
-  - `test_load_null_args` (function, line 60) `static void test_load_null_args(void **state)`
-  - `test_hosts_line_drops_ip` (function, line 70) `static void test_hosts_line_drops_ip(void **state)`
-  - `test_various_ip_tokens_ignored` (function, line 79) `static void test_various_ip_tokens_ignored(void **state)`
-  - `test_bare_domain_per_line` (function, line 88) `static void test_bare_domain_per_line(void **state)`
-  - `test_comments_and_blanks` (function, line 98) `static void test_comments_and_blanks(void **state)`
-  - `test_multiple_tokens_per_line` (function, line 114) `static void test_multiple_tokens_per_line(void **state)`
-  - `test_no_trailing_newline` (function, line 122) `static void test_no_trailing_newline(void **state)`
-  - `test_lowercased` (function, line 133) `static void test_lowercased(void **state)`
-  - `test_trailing_dot_trimmed` (function, line 143) `static void test_trailing_dot_trimmed(void **state)`
-  - `test_invalid_tokens_skipped` (function, line 154) `static void test_invalid_tokens_skipped(void **state)`
-  - `test_oversize_token_skipped` (function, line 170) `static void test_oversize_token_skipped(void **state)`
-  - `test_underscore_and_hyphen_valid` (function, line 181) `static void test_underscore_and_hyphen_valid(void **state)`
-  - `test_dedup_and_accumulate` (function, line 189) `static void test_dedup_and_accumulate(void **state)`
-  - `test_lists_independent` (function, line 200) `static void test_lists_independent(void **state)`
-  - `test_block_covers_subdomains` (function, line 212) `static void test_block_covers_subdomains(void **state)`
-  - `test_allow_wins_and_covers_subdomains` (function, line 225) `static void test_allow_wins_and_covers_subdomains(void **state)`
-  - `test_no_lists_allows` (function, line 239) `static void test_no_lists_allows(void **state)`
-  - `test_is_allowlisted` (function, line 246) `static void test_is_allowlisted(void **state)`
-  - `test_check_fail_open_edges` (function, line 267) `static void test_check_fail_open_edges(void **state)`
-  - `test_tld_entry_blocks_every_host_under_it` (function, line 283) `static void test_tld_entry_blocks_every_host_under_it(void **state)`
-  - `main` (function, line 297) `int main(void)`
-- Depends on: `include/hostblock.h`
-
-## tests/test_hostedit.c
-- Doc: test_cdn_kind_from_url_path: Which auto-allow switch a subresource falls under, from its URL...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_make_line_lowercases` (function, line 11) `static void test_make_line_lowercases(void **state)`
-  - `test_make_line_plain_host` (function, line 18) `static void test_make_line_plain_host(void **state)`
-  - `test_make_line_rejects_path_scheme_garbage` (function, line 25) `static void test_make_line_rejects_path_scheme_garbage(void **state)`
-  - `test_make_line_rejects_bad_labels` (function, line 36) `static void test_make_line_rejects_bad_labels(void **state)`
-  - `test_make_line_null_and_range` (function, line 47) `static void test_make_line_null_and_range(void **state)`
-  - `test_make_line_single_label_ok` (function, line 56) `static void test_make_line_single_label_ok(void **state)`
-  - `test_text_has_host` (function, line 63) `static void test_text_has_host(void **state)`
-  - `test_suggest_prefix_first` (function, line 76) `static void test_suggest_prefix_first(void **state)`
-  - `test_suggest_case_insensitive_and_dedup` (function, line 92) `static void test_suggest_case_insensitive_and_dedup(void **state)`
-  - `test_suggest_empty_query_and_cap` (function, line 101) `static void test_suggest_empty_query_and_cap(void **state)`
-  - `test_cdn_kind_from_url_path` (function, line 116) `static void test_cdn_kind_from_url_path(void **state)`
-  - `main` (function, line 130) `int main(void)`
-- Depends on: `include/hostedit.h`
 
 
 Next: [KB_tests_p5.md](KB_tests_p5.md)

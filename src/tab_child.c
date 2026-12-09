@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "tab_internal.h"
+#include "gl_wire.h"
 
 static int write_view_raw(int wfd, const pv_view *v);
 
@@ -275,6 +276,31 @@ int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out
         || tab_write_full(cs->wfd, bytes, len) != 0)
         return -1;
     return mf_read(fd_read_io, &cs->rfd, out);
+}
+
+/* jgl_exec_fn: a WebGL command stream goes to the trusted parent, which runs it in the tab's
+ * isolated GPU process (spec/webgl.md). 0 = replies in *reply (malloc'd), 1 = no GPU, -1 = the
+ * pipe broke. Shares the subrequest window: only a trusted page with the network window open. */
+int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen) {
+    child_state *cs = (child_state *)vctx;
+    *reply = NULL;
+    *rlen = 0;
+    if (cs == NULL || !cs->net_active || stream == NULL || len == 0 || len > GLW_MAX_STREAM) return 1;
+    uint8_t tag = TAG_GL;
+    if (tab_write_full(cs->wfd, &tag, 1) != 0 || tab_write_full(cs->wfd, &len, sizeof len) != 0
+        || tab_write_full(cs->wfd, stream, len) != 0)
+        return -1;
+    uint32_t st = 0;
+    size_t rl = 0;
+    if (tab_read_full(cs->rfd, &st, sizeof st) != 0 || tab_read_full(cs->rfd, &rl, sizeof rl) != 0) return -1;
+    if (rl > GLW_MAX_STREAM + (size_t)GLW_MAX_REPLY || (st != 0 && rl != 0)) return -1;
+    if (st != 0) return 1;
+    uint8_t *b = (uint8_t *)malloc(rl ? rl : 1);
+    if (b == NULL) return -1;
+    if (rl && tab_read_full(cs->rfd, b, rl) != 0) { free(b); return -1; }
+    *reply = b;
+    *rlen = rl;
+    return 0;
 }
 
 /* Deferred request (jd_fetch_async_fn): the frame goes out, the reply is read by child_net_drain. */

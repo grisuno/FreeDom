@@ -2914,6 +2914,42 @@ static void test_svg_append_root_attrs(void **state) {
     assert_null(pv_svg_append_root_attrs("no tag", 6, " x=\"1\"", &n));
 }
 
+/* Author CSS reaches every SVG descendant, not only the root: GitHub's open grid
+ * edge path `.GridLine{fill:none}` was filled black as a 2600 px triangle. The
+ * element's own declarations ride as attributes after its own (CSS beats a
+ * presentation attribute; style="" still wins in svg_render). */
+static void test_build_svg_descendant_css_paint(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<html><head><style>.gl{fill:none;stroke:#0000ff}.dot{fill:#ff0000}"
+        ".gone{display:none}</style></head>"
+        "<body><svg width=\"10\" height=\"10\"><path class=\"gl\" fill=\"#000\" d=\"M9 0V9H0\"/>"
+        "<g><rect class=\"dot\" width=\"1\" height=\"1\"/></g>"
+        "<rect class=\"gone\" width=\"5\" height=\"5\"/><text>a&lt;b</text></svg></body></html>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const pv_run *svg = NULL;
+    for (size_t i = 0; i < pv_count(v); ++i)
+        if (pv_at(v, i)->kind == PV_SVG) svg = pv_at(v, i);
+    assert_non_null(svg);
+    const char *p = strstr(svg->text, "<path");
+    assert_non_null(p);
+    const char *e = strchr(p, '>');
+    const char *fn = strstr(p, "fill=\"none\"");
+    assert_true(fn != NULL && fn < e);
+    assert_true(fn > strstr(p, "fill=\"#000\""));        /* after: it wins */
+    const char *sb = strstr(p, "stroke=\"#0000ff\"");
+    assert_true(sb != NULL && sb < e);
+    const char *r = strstr(svg->text, "<rect class=\"dot\"");
+    assert_non_null(r);
+    const char *rf = strstr(r, "fill=\"#ff0000\"");
+    assert_true(rf != NULL && rf < strchr(r, '>'));
+    assert_null(strstr(svg->text, "gone"));                /* display:none: not drawn */
+    assert_non_null(strstr(svg->text, "a&lt;b"));          /* text stays escaped */
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 static void test_build_svg_css_stroke_inherited(void **state) {
     (void)state;
     hp_document *doc = parse(
@@ -3517,6 +3553,38 @@ static void test_build_empty_box_gets_run_and_box(void **state) {
     assert_true(anchored);
     pv_free(v);
     hp_document_free(doc);
+}
+
+/* A page past 1024 boxes is ordinary: GitHub's home page with its JS running mounts more, and
+ * every box after the cap collapsed onto one, so its testimonial avatars measured against the
+ * whole section (900 px photos). The 2000th decorated element keeps its own box. */
+static void test_build_box_registry_holds_2000_boxes(void **state) {
+    (void)state;
+    size_t cap = 2000 * 64 + 64;
+    char *html = malloc(cap);
+    assert_non_null(html);
+    size_t n = (size_t)snprintf(html, cap, "<body>");
+    for (int i = 0; i < 2000; ++i) {
+        int r = snprintf(html + n, cap - n,
+                         "<div style='background:#%06x;padding:1px'>x</div>", i + 1);
+        assert_true(r > 0 && (size_t)r < cap - n);
+        n += (size_t)r;
+    }
+    hp_document *doc = parse(html);
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    int last = -1;
+    for (size_t i = 0; i < pv_box_count(v); ++i)
+        if (pv_box_at(v, i)->bg_rgb == 2000) last = (int)i;
+    assert_true(last >= 0);
+    int anchored = 0;
+    for (size_t i = 0; i < pv_count(v); ++i)
+        if (pv_at(v, i)->block_id == last && pv_at(v, i)->text != NULL
+            && strcmp(pv_at(v, i)->text, "x") == 0) anchored = 1;
+    assert_true(anchored);
+    pv_free(v);
+    hp_document_free(doc);
+    free(html);
 }
 
 static void test_build_zero_padding_is_not_a_box(void **state) {
@@ -6495,6 +6563,7 @@ int main(void) {
         cmocka_unit_test(test_build_anon_inline_block_row_wraps),
         cmocka_unit_test(test_build_inline_flex_is_inline_level),
         cmocka_unit_test(test_build_container_registry_holds_a_real_page),
+        cmocka_unit_test(test_build_box_registry_holds_2000_boxes),
         cmocka_unit_test(test_build_lone_float_container_is_row_item),
         cmocka_unit_test(test_build_flex_wrap_align_row_gap),
         cmocka_unit_test(test_build_float_threading),
@@ -6534,6 +6603,7 @@ int main(void) {
         cmocka_unit_test(test_build_intrinsic_width_flag),
         cmocka_unit_test(test_svg_append_root_attrs),
         cmocka_unit_test(test_build_svg_css_stroke_inherited),
+        cmocka_unit_test(test_build_svg_descendant_css_paint),
         cmocka_unit_test(test_build_text_balance_inherits),
         cmocka_unit_test(test_build_root_element_style_inherits),
         cmocka_unit_test(test_build_root_font_size_is_overridable),

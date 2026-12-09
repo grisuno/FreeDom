@@ -179,46 +179,46 @@ void do_submit_post(browser_window *...`
 
 ## gui/bui_oof.c
 Depends on: `gui/bui_shared.h`
-- `subtrees` (function) `gui/bui_oof.c:3` `* float bands and deferred subtrees (spec/float.md, spec/box_engine.md). */ #define _GNU_SOURCE #include...`
-- `box_path_of` (function) `gui/bui_oof.c:17` `static int box_path_of(const rd_doc *doc, int block_id, int *out)` -- Box path root..block_id via the box-def parent_id chain (root first), written into * out (bounded by RC_BOX_STACK_MAX).
-- `oof_static_xy` (function) `gui/bui_oof.c:37` `void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
+- `oof_box_span` (function) `gui/bui_oof.c:12` `static size_t oof_box_span(const rd_doc *doc)` -- The OOF static-position slots a document can set are indexed by its box ids, so a * per-item snapshot only needs...
+- `box_path_of` (function) `gui/bui_oof.c:24` `static int box_path_of(const rd_doc *doc, int block_id, int *out)` -- Box path root..block_id via the box-def parent_id chain (root first), written into * out (bounded by RC_BOX_STACK_MAX).
+- `oof_static_xy` (function) `gui/bui_oof.c:44` `void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
                      ...` -- Static position of an out-of-flow run met in the flow (CSS 2.1 10.3.7, 10.6.4): where a `position:static` box would...
-- `rc_box_is_open` (function) `gui/bui_oof.c:64` `static int rc_box_is_open(const rc_state *s, int bid)` -- (the padded heading the text before it belongs to) is a sibling, not its * container. for (int k = s->box_depth - 1...
-- `band_parent_box` (function) `gui/bui_oof.c:72` `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` -- The box a run's OUTERMOST float founder sits in (its parent box), or -2 when the * founder carries no box of its own...
-- `band_common_box_ex` (function) `gui/bui_oof.c:79` `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
-- `band_common_box` (function) `gui/bui_oof.c:104` `int band_common_box(const rd_doc *doc, size_t start, size_t end)`
-- `context` (function) `gui/bui_oof.c:163` `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...`
-- `row` (function) `gui/bui_oof.c:167` `* NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its...`
-- `block_in_table_caption` (function) `gui/bui_oof.c:174` `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` -- True when a block sits inside a `display: table-caption` box.
-- `defer_key_block` (function) `gui/bui_oof.c:189` `static int defer_key_block(const rd_block *bk)` -- The defer key of one block: its outermost founder id, else its own id (a single-level float is its own column).
-- `defer_split` (function) `gui/bui_oof.c:221` `static int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end,
+- `rc_box_is_open` (function) `gui/bui_oof.c:71` `static int rc_box_is_open(const rc_state *s, int bid)` -- (the padded heading the text before it belongs to) is a sibling, not its * container. for (int k = s->box_depth - 1...
+- `band_parent_box` (function) `gui/bui_oof.c:79` `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` -- The box a run's OUTERMOST float founder sits in (its parent box), or -2 when the * founder carries no box of its own...
+- `band_common_box_ex` (function) `gui/bui_oof.c:86` `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)`
+- `band_common_box` (function) `gui/bui_oof.c:111` `int band_common_box(const rd_doc *doc, size_t start, size_t end)`
+- `context` (function) `gui/bui_oof.c:170` `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...`
+- `row` (function) `gui/bui_oof.c:174` `* NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its...`
+- `block_in_table_caption` (function) `gui/bui_oof.c:181` `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` -- True when a block sits inside a `display: table-caption` box.
+- `defer_key_block` (function) `gui/bui_oof.c:196` `static int defer_key_block(const rd_block *bk)` -- The defer key of one block: its outermost founder id, else its own id (a single-level float is its own column).
+- `defer_split` (function) `gui/bui_oof.c:228` `static int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end,
                 ...`
-- `beside` (function) `gui/bui_oof.c:331` `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...`
-- `defer_append` (function) `gui/bui_oof.c:377` `static int defer_append(rc_defer *d, int key, int side,
+- `beside` (function) `gui/bui_oof.c:338` `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...`
+- `defer_append` (function) `gui/bui_oof.c:384` `static int defer_append(rc_defer *d, int key, int side,
                         int ml, int mlpct...`
-- `float_founder_edges` (function) `gui/bui_oof.c:442` `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` -- The border+padding a floated founder's box adds around its content: the shrink-to-fit width is the founder's BORDER...
-- `defer_col_shrink_w` (function) `gui/bui_oof.c:457` `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
+- `float_founder_edges` (function) `gui/bui_oof.c:449` `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` -- The border+padding a floated founder's box adds around its content: the shrink-to-fit width is the founder's BORDER...
+- `defer_col_shrink_w` (function) `gui/bui_oof.c:464` `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,
       ...` -- Shrink-to-fit width of an outer float whose content is ONLY floats (a `ul{float:right}` holding `li{float:left}`...
-- `defer_flush` (function) `gui/bui_oof.c:512` `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
+- `defer_flush` (function) `gui/bui_oof.c:519` `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                      ...` -- Places every deferred column: each lays its inner bands (reused, not forked) at the column's border width, stacked...
-- `width` (function) `gui/bui_oof.c:542` `* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t =...`
-- `x` (function) `gui/bui_oof.c:594` `* reported x is already the BORDER x (the §7c.2 rule);`
-- `layout_float_band` (function) `gui/bui_oof.c:815` `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
+- `width` (function) `gui/bui_oof.c:549` `* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t =...`
+- `x` (function) `gui/bui_oof.c:601` `* reported x is already the BORDER x (the §7c.2 rule);`
+- `layout_float_band` (function) `gui/bui_oof.c:823` `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                       ...`
-- `flow` (function) `gui/bui_oof.c:1190` `* collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);`
-- `it` (function) `gui/bui_oof.c:1208` `* already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set &&...`
-- `yet` (function) `gui/bui_oof.c:1301` `* does not carry yet (WPT flex-abspos-staticpos-*). */
+- `flow` (function) `gui/bui_oof.c:1199` `* collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);`
+- `it` (function) `gui/bui_oof.c:1217` `* already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set &&...`
+- `yet` (function) `gui/bui_oof.c:1310` `* does not carry yet (WPT flex-abspos-staticpos-*). */
 static int runs_share_float(const rd_doc *...`
-- `layout_doc` (function) `gui/bui_oof.c:1316` `void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
+- `layout_doc` (function) `gui/bui_oof.c:1325` `void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                        rc...`
-- `chain` (function) `gui/bui_oof.c:1372` `* chain (the box that left the normal flow at this pen position);`
-- `first` (function) `gui/bui_oof.c:1458` `* flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE...`
-- `anchor` (function) `gui/bui_oof.c:1491` `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...`
-- `key` (function) `gui/bui_oof.c:1560` `* founders splits by key (stories, rail, footer nav each take * their column);`
-- `inline` (function) `gui/bui_oof.c:1562` `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...`
-- `have` (function) `gui/bui_oof.c:1597` `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...`
-- `standalone` (function) `gui/bui_oof.c:1618` `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...`
-- `line` (function) `gui/bui_oof.c:1647` `* line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display ==...`
+- `chain` (function) `gui/bui_oof.c:1381` `* chain (the box that left the normal flow at this pen position);`
+- `first` (function) `gui/bui_oof.c:1467` `* flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE...`
+- `anchor` (function) `gui/bui_oof.c:1500` `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...`
+- `key` (function) `gui/bui_oof.c:1569` `* founders splits by key (stories, rail, footer nav each take * their column);`
+- `inline` (function) `gui/bui_oof.c:1571` `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...`
+- `have` (function) `gui/bui_oof.c:1606` `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...`
+- `standalone` (function) `gui/bui_oof.c:1627` `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...`
+- `line` (function) `gui/bui_oof.c:1656` `* line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display ==...`
 
 ## gui/bui_paint.c
 Depends on: `gui/bui_shared.h`

@@ -20,6 +20,7 @@
 #include <sys/mman.h>
 #include <sys/prctl.h>
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <sys/syscall.h>
 
 /* Allowlist for an already-initialised worker: I/O over already-open fds and
@@ -48,6 +49,22 @@ static const long os_allowed[] = {
 };
 
 #define OS_ALLOWED_N (sizeof os_allowed / sizeof os_allowed[0])
+
+/* os_harden_decoder: file opens fail with EACCES rather than kill (FFmpeg's TS demuxer
+ * iconv_open()s a gconv module for DVB service names). */
+static const long os_soft_open[] = {
+#ifdef __NR_open
+    __NR_open,
+#endif
+    __NR_openat,
+};
+#define OS_SOFT_OPEN_N (sizeof os_soft_open / sizeof os_soft_open[0])
+
+int os_decoder_soft_denies(long syscall_nr) {
+    for (size_t i = 0; i < OS_SOFT_OPEN_N; ++i)
+        if (os_soft_open[i] == syscall_nr) return 1;
+    return 0;
+}
 
 int os_policy_allows(long syscall_nr) {
     for (size_t i = 0; i < OS_ALLOWED_N; ++i) {
@@ -111,9 +128,12 @@ int os_prot_allowed(long syscall_nr, unsigned long prot) {
 os_status os_no_dump(void) { return OS_ERR_UNSUPPORTED; }
 
 os_status os_harden(os_violation action) { (void)action; return OS_ERR_UNSUPPORTED; }
+os_status os_harden_decoder(void) { return OS_ERR_UNSUPPORTED; }
 
 int os_namespace_flags(void) { return 0; }
 os_status os_isolate_namespaces(void) { return OS_ERR_UNSUPPORTED; }
+int os_helper_denies(long syscall_nr) { (void)syscall_nr; return 0; }
+os_status os_helper_harden(void) { return OS_ERR_UNSUPPORTED; }
 
 #endif
 
@@ -142,15 +162,15 @@ os_status os_isolate_namespaces(void) { return OS_ERR_UNSUPPORTED; }
 #  define OS_SECCOMP_ARCH AUDIT_ARCH_AARCH64
 #endif
 
-os_status os_harden(os_violation action) {
+static os_status harden_filter(os_violation action, int soft_open) {
     const unsigned int deny = (action == OS_VIOLATION_ERRNO)
         ? (SECCOMP_RET_ERRNO | (EPERM & SECCOMP_RET_DATA))
         : SECCOMP_RET_KILL_PROCESS;
 
-    /* Header (4) + 2 W^X branch instructions + 2 per generic syscall + RET deny (1)
-     * + 5-instruction PROT_EXEC check block. Sized with OS_ALLOWED_N (generic loop
-     * emits fewer, since mmap/mprotect are branched out). */
-    struct sock_filter prog[4 + 2 + 2 * OS_ALLOWED_N + 1 + 5];
+    /* Header (4) + 2 W^X branch instructions + 2 per generic syscall + 2 per soft-denied
+     * open + RET deny (1) + 5-instruction PROT_EXEC check block. Sized with OS_ALLOWED_N
+     * (generic loop emits fewer, since mmap/mprotect are branched out). */
+    struct sock_filter prog[4 + 2 + 2 * OS_ALLOWED_N + 2 * OS_SOFT_OPEN_N + 1 + 5];
     size_t n = 0;
 
     /* Reject any ABI other than the one we built for before inspecting the syscall
@@ -183,6 +203,15 @@ os_status os_harden(os_violation action) {
         prog[n++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW);
     }
 
+    /* A file open answers EACCES instead of killing (os_harden_decoder): Landlock already
+     * denies every path, so this only lets a library's optional lazy load fail softly. */
+    for (size_t i = 0; soft_open && i < OS_SOFT_OPEN_N; ++i) {
+        prog[n++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K,
+                                                 (unsigned int)os_soft_open[i], 0, 1);
+        prog[n++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K,
+                                                 SECCOMP_RET_ERRNO | (EACCES & SECCOMP_RET_DATA));
+    }
+
     prog[n++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, deny);
 
     /* PROT_EXEC check block: load the low word of args[2] (prot) and mask PROT_EXEC.
@@ -213,12 +242,74 @@ os_status os_harden(os_violation action) {
     return OS_OK;
 }
 
+os_status os_harden(os_violation action) { return harden_filter(action, 0); }
+
+os_status os_harden_decoder(void) { return harden_filter(OS_VIOLATION_KILL, 1); }
+
+/* Helper processes that run a vendor library (the GPU driver) cannot live under the worker's
+ * allowlist: a proprietary driver's syscall set is unknowable. They get a denylist of what no
+ * driver needs and every escape uses: exec, debugging other processes, network sockets, mounts
+ * and namespaces, credentials, kernel extension points (spec/os_sandbox.md "Helper"). */
+static const long os_helper_denied[] = {
+    __NR_ptrace, __NR_process_vm_readv, __NR_process_vm_writev,
+    __NR_bind, __NR_listen, __NR_accept, __NR_accept4,
+    __NR_mount, __NR_umount2, __NR_pivot_root, __NR_chroot, __NR_setns, __NR_unshare,
+    __NR_keyctl, __NR_add_key, __NR_request_key, __NR_bpf, __NR_perf_event_open,
+    __NR_userfaultfd, __NR_io_uring_setup, __NR_io_uring_enter, __NR_io_uring_register,
+    __NR_kexec_load, __NR_kexec_file_load, __NR_init_module, __NR_finit_module,
+    __NR_delete_module, __NR_reboot, __NR_swapon, __NR_swapoff, __NR_acct, __NR_quotactl,
+    __NR_personality, __NR_open_by_handle_at, __NR_name_to_handle_at, __NR_fanotify_init,
+    __NR_settimeofday, __NR_clock_settime, __NR_setuid, __NR_setgid, __NR_setreuid,
+    __NR_setregid, __NR_setresuid, __NR_setresgid, __NR_setgroups,
+};
+#define OS_HELPER_DENIED_N (sizeof os_helper_denied / sizeof os_helper_denied[0])
+
+int os_helper_denies(long syscall_nr) {
+    if (syscall_nr == __NR_execve || syscall_nr == __NR_execveat || syscall_nr == __NR_connect) return 1;
+    for (size_t i = 0; i < OS_HELPER_DENIED_N; ++i) if (os_helper_denied[i] == syscall_nr) return 1;
+    return 0;
+}
+
+os_status os_helper_harden(void) {
+    struct sock_filter prog[4 + 4 + 2 * OS_HELPER_DENIED_N + 6];
+    size_t n = 0;
+    prog[n++] = (struct sock_filter)BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, arch));
+    prog[n++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, OS_SECCOMP_ARCH, 1, 0);
+    prog[n++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS);
+    prog[n++] = (struct sock_filter)BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr));
+    /* exec and connect are refused, not killed: the NVIDIA driver tries to exec its setuid
+     * nvidia-modprobe helper and to reach the system D-Bus, and goes on without either */
+    prog[n++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (unsigned int)__NR_execve, 2, 0);
+    prog[n++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (unsigned int)__NR_execveat, 1, 0);
+    prog[n++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (unsigned int)__NR_connect, 0, 1);
+    prog[n++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EACCES & SECCOMP_RET_DATA));
+    for (size_t i = 0; i < OS_HELPER_DENIED_N; ++i) {
+        prog[n++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (unsigned int)os_helper_denied[i], 0, 1);
+        prog[n++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS);
+    }
+    /* socket(2): AF_UNIX only (a driver may talk to itself); no network family at all */
+    prog[n++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, (unsigned int)__NR_socket, 0, 4);
+    prog[n++] = (struct sock_filter)BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, args[0]));
+    prog[n++] = (struct sock_filter)BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, 1u /* AF_UNIX */, 1, 0);
+    prog[n++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EACCES & SECCOMP_RET_DATA));
+    prog[n++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW);
+    prog[n++] = (struct sock_filter)BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW);
+    struct sock_fprog fprog = { .len = (unsigned short)n, .filter = prog };
+    if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0) return OS_ERR_PRCTL;
+    if (prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &fprog, 0, 0) != 0) return OS_ERR_PRCTL;
+    return OS_OK;
+}
+
 #elif defined(__linux__)
+
+int os_helper_denies(long syscall_nr) { (void)syscall_nr; return 0; }
+os_status os_helper_harden(void) { return OS_ERR_UNSUPPORTED; }
 
 /* Linux on an unsupported architecture (not x86_64, not little-endian aarch64): the
  * BPF arch guard and the W^X little-endian assumption do not hold, so refuse rather
  * than install an incomplete or wrong policy (fail closed). */
 os_status os_harden(os_violation action) { (void)action; return OS_ERR_UNSUPPORTED; }
+os_status os_harden_decoder(void) { return OS_ERR_UNSUPPORTED; }
 
 #endif
 
@@ -282,6 +373,17 @@ static uint64_t ll_read_access(uint64_t handled) {
                     | LANDLOCK_ACCESS_FS_READ_DIR);
 }
 
+static uint64_t ll_file_access(uint64_t handled) {
+    uint64_t f = LANDLOCK_ACCESS_FS_EXECUTE | LANDLOCK_ACCESS_FS_WRITE_FILE | LANDLOCK_ACCESS_FS_READ_FILE;
+#ifdef LANDLOCK_ACCESS_FS_TRUNCATE
+    f |= LANDLOCK_ACCESS_FS_TRUNCATE;
+#endif
+#ifdef LANDLOCK_ACCESS_FS_IOCTL_DEV
+    f |= LANDLOCK_ACCESS_FS_IOCTL_DEV;
+#endif
+    return handled & f;
+}
+
 int os_landlock_abi(void) {
     long abi = ll_create_ruleset(NULL, 0, LANDLOCK_CREATE_RULESET_VERSION);
     if (abi < 0) return (errno == ENOSYS || errno == EOPNOTSUPP) ? 0 : -1;
@@ -313,6 +415,9 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n) {
         memset(&pb, 0, sizeof pb);
         pb.allowed_access = (rules[i].access == OS_FS_READ)
                                 ? ll_read_access(handled) : handled;
+        struct stat st;
+        if (fstat(pfd, &st) == 0 && !S_ISDIR(st.st_mode))
+            pb.allowed_access &= ll_file_access(handled);   /* a file (a device node) takes file rights only */
         pb.parent_fd = pfd;
         long rc = ll_add_rule(rfd, LANDLOCK_RULE_PATH_BENEATH, &pb, 0);
         close(pfd);

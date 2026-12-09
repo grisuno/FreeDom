@@ -85,7 +85,7 @@ static void strip_scripts(lxb_html_document_t *document) {
 enum { SCRIPT_SKIP = 0, SCRIPT_INLINE = 1, SCRIPT_EXTERNAL = 2 };
 
 /* Classifies a <script>: a classic program runs only when its type is absent/empty
- * or a JavaScript MIME type (contains "javascript"/"ecmascript"). Every other type
+ * or a JavaScript MIME type (essence match, type_is_javascript). Every other type
  * is a data block the browser never executes -- JSON/LD data, ES modules
  * (import/export cannot run as a classic script), and template blocks like
  * text/x-jquery-tmpl / text/html / text/template (executing their markup throws a
@@ -118,6 +118,24 @@ static int type_is_module(const lxb_char_t *t, size_t len) {
     return type_is(t, len, "module");
 }
 
+/* HTML "JavaScript MIME type essence match": the type's essence (parameters dropped, as Gecko
+ * does) is one of the fixed JavaScript MIME types. A substring test ran
+ * text/something-not-javascript -- the GLSL blocks of get.webgl.org. */
+static int type_is_javascript(const lxb_char_t *t, size_t len) {
+    static const char *const JS_TYPES[] = {
+        "application/ecmascript", "application/javascript", "application/x-ecmascript",
+        "application/x-javascript", "text/ecmascript", "text/javascript", "text/javascript1.0",
+        "text/javascript1.1", "text/javascript1.2", "text/javascript1.3", "text/javascript1.4",
+        "text/javascript1.5", "text/jscript", "text/livescript", "text/x-ecmascript",
+        "text/x-javascript",
+    };
+    size_t ess = 0;
+    while (ess < len && t[ess] != ';') ++ess;
+    for (size_t i = 0; i < sizeof JS_TYPES / sizeof JS_TYPES[0]; ++i)
+        if (type_is(t, ess, JS_TYPES[i])) return 1;
+    return 0;
+}
+
 static int script_classify(const lxb_dom_node_t *n,
                            const lxb_char_t **src, size_t *src_len, int *is_module,
                            int *is_importmap) {
@@ -137,9 +155,7 @@ static int script_classify(const lxb_dom_node_t *n,
     }
     if (type != NULL && len > 0 && type_is_module(type, len)) {
         *is_module = 1;
-    } else if (type != NULL && len > 0
-        && !mem_contains_ci(type, len, "javascript")
-        && !mem_contains_ci(type, len, "ecmascript")) {
+    } else if (type != NULL && len > 0 && !type_is_javascript(type, len)) {
         return SCRIPT_SKIP;
     }
     size_t slen = 0;
@@ -484,4 +500,21 @@ void hp_document_free(hp_document *doc) {
 const void *hp_document_root(const hp_document *doc) {
     if (doc == NULL || doc->doc == NULL) return NULL;
     return lxb_dom_interface_node(doc->doc);
+}
+
+size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from) {
+    if (html == NULL || needle == NULL || from == NULL || nlen == 0) return 0;
+    if (*from > hlen || nlen > hlen - *from) return 0;
+    const char *hit = NULL, *q = html + *from, *last = html + hlen - nlen;
+    while (q <= last) {
+        const char *c = memchr(q, needle[0], (size_t)(last - q) + 1);
+        if (c == NULL) break;
+        if (memcmp(c, needle, nlen) == 0) { hit = c; break; }
+        q = c + 1;
+    }
+    if (hit == NULL) return 0;
+    size_t line = 1;
+    for (const char *k = html; k < hit; k++) line += (*k == '\n');
+    *from = (size_t)(hit - html) + nlen;
+    return line;
 }

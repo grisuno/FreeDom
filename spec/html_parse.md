@@ -199,3 +199,10 @@ scripts de la página activos, `<noscript>` es texto crudo y su `<style>`/`<link
 El worker lo pone exactamente cuando `run_js`. Caso real: `accounts.google.com` trae
 `<noscript><style>body{opacity:0}</style></noscript>`; aplicarlo dejaba la página de login en blanco.
 Con JS apagado el fallback (y su estilo) se sigue aplicando.
+
+## Línea de un script (2026-12-08)
+
+`hp_line_of(html, hlen, needle, nlen, &from)`: función pura, devuelve la línea (desde 1) de la
+siguiente aparición de `needle` a partir de `*from` y avanza `*from`; 0 si no aparece. El worker
+la usa para nombrar cada `<script>` en línea con la URL de la página y su línea (forma de Firefox
+en `stack`/`fileName`/`lineNumber`). Sin red, sin asignaciones.

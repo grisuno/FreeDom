@@ -11,7 +11,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-UA = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+UA = "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0"
 MAX_BYTES = 8 * 1024 * 1024
 
 

@@ -6,6 +6,8 @@
 #define _GNU_SOURCE
 
 #include "tab_internal.h"
+#include "gl_wire.h"
+#include "gpu_proc.h"
 
 static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,
                          char **frag_out);
@@ -138,6 +140,35 @@ static int tab_serve_media(tab *t, int net_granted) {
     return rc;
 }
 
+/* TAG_GL: a WebGL command stream, run in this tab's GPU process only on a load the parent granted
+ * network to (allow∩js) and with WebGL on; otherwise "no GPU". The stream is validated here and
+ * again in the GPU process; the reply is forwarded only if well formed (gpu_client_exec). */
+static int tab_serve_gl(tab *t, int net_granted) {
+    size_t len = 0;
+    if (tab_read_full(t->resp_fd, &len, sizeof len) != 0 || len < GLW_HDR_BYTES || len > GLW_MAX_STREAM) return -1;
+    uint8_t *b = (uint8_t *)malloc(len);
+    if (b == NULL || tab_read_full(t->resp_fd, b, len) != 0) { free(b); return -1; }
+    uint32_t st = GPU_NO_GPU;
+    uint8_t *rep = NULL;
+    size_t rl = 0;
+    if (net_granted && t->webgl) {
+        if (t->gpu == NULL) t->gpu = gpu_client_new(t->gpu_exe);
+        if (t->gpu != NULL) {
+            struct timespec f0, f1;
+            clock_gettime(CLOCK_MONOTONIC, &f0);
+            st = (uint32_t)gpu_client_exec(t->gpu, b, len, &rep, &rl);
+            clock_gettime(CLOCK_MONOTONIC, &f1);
+            if (t->in_op) t->op_net_us += (int64_t)(f1.tv_sec - f0.tv_sec) * 1000000 + (f1.tv_nsec - f0.tv_nsec) / 1000;
+        }
+    }
+    free(b);
+    if (st != GPU_OK) rl = 0;
+    int rc = (tab_write_full(t->req_fd, &st, sizeof st) == 0 && tab_write_full(t->req_fd, &rl, sizeof rl) == 0
+              && (rl == 0 || tab_write_full(t->req_fd, rep, rl) == 0)) ? 0 : -1;
+    free(rep);
+    return rc;
+}
+
 static int tab_take_preview(tab *t) {
     char *title = NULL;
     size_t tl = 0;
@@ -159,6 +190,7 @@ static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted) 
     if (tag == TAG_NETWAIT)      return tab_serve_netwait(t) == 0 ? 1 : -1;
     if (tag == TAG_PREVIEW)      return tab_take_preview(t) == 0 ? 1 : -1;
     if (tag == TAG_MEDIA)        return tab_serve_media(t, net_granted) == 0 ? 1 : -1;
+    if (tag == TAG_GL)           return tab_serve_gl(t, net_granted) == 0 ? 1 : -1;
     return 0;
 }
 
@@ -469,6 +501,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     tab_refresh_alive(t);
     if (!t->alive) return TAB_ERR_DEAD;
     tab_batch_discard(t);
+    gpu_client_reset(t->gpu);   /* a new document starts with no GPU state of the previous one */
     t->lazy_ok = 0;
 
     /* OP_LOAD framing: [op][run_js:1][net:1][reader:1][dark:1][css:1][frame:1][vpw:4][url_len][url]
@@ -477,7 +510,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
      * meaningful with JS on; css grants GET-only external stylesheet fetches (Hito 27);
      * vpw is the @media render width; cookies seed document.cookie for a trusted host. */
     uint8_t op = OP_LOAD, jflag = run_js ? (uint8_t)(t->preview != NULL ? 3 : 1) : 0,   /* bit 1: preview */
-            nflag = (run_js && t->net_allowed) ? 1 : 0,
+            nflag = (run_js && t->net_allowed) ? (uint8_t)(1u | (t->webgl ? TAB_NET_WEBGL_BIT : 0u)) : 0,
             rflag = reader ? 1 : 0, dflag = prefers_dark ? 1 : 0,
             cflag = t->css_allowed ? 1 : 0,
             fflag = (uint8_t)(((nflag && t->frame_id > 0 && t->frame_id <= 15) ? t->frame_id : 0)
@@ -513,7 +546,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
 
-    t->last_net_granted = nflag;
+    t->last_net_granted = nflag & 1u;
     free(t->page_url);
     t->page_url = (ulen != 0) ? strdup(page_url) : NULL;
 
@@ -1114,6 +1147,8 @@ void tab_close(tab *t) {
         while (waitpid(t->pid, &st, 0) < 0 && errno == EINTR) { /* retry */ }
     }
     tab_retire_batch(t);
+    gpu_client_free(t->gpu);
+    free(t->gpu_exe);
     free(t->frame_names);
     free(t->cookies_in);
     free(t->page_url);

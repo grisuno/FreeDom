@@ -1,6 +1,6 @@
 # src: tab_internal
 
-src: tab_internal groups 70 files (c, h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab_internal groups 73 files (c, h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 ```mermaid
 graph LR
@@ -12,7 +12,6 @@ graph LR
     fuzz -- "calls into" --> src
     include -- "calls into" --> src
     src -- "depends on" --> include
-    src -- "calls into" --> tests
     tests -- "calls into" --> include
     tests -- "calls into" --> src
 ```
@@ -23,11 +22,11 @@ fuzz groups 9 files (c) around check_decode, check_location, LLVMFuzzerTestOneIn
 
 ## include (2.2)
 
-include groups 16 files (h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
+include groups 19 files (h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
 
 ## src (2.3)
 
-src groups 31 files (c, h) around FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES, fd, tab_iobuf, TAB_SCREEN_W. — the indicated part of a document and where it sits (spec/anchor.md).
+src groups 31 files (c, h) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
 
 ## tests (2.4)
 
@@ -49,6 +48,7 @@ tests groups 14 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/dom.h
 - include/freebug.h
 - include/html_parse.h
+- include/js_canvas.h
 - include/js_dom.h
 - include/js_env.h
 - include/js_geom.h
@@ -58,6 +58,8 @@ tests groups 14 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/js_native.h
 - include/js_sandbox.h
 - include/js_trusted.h
+- include/js_wasm.h
+- include/js_webgl.h
 - include/url.h
 - include/web_storage.h
 - src/anchor.c
@@ -83,12 +85,12 @@ tests groups 14 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/js_native_internal.h
 - src/js_sandbox.c
 - src/js_trusted.c
-- src/tab.c
-- src/tab_child.c
+- src/js_wasm.c
+- src/js_webgl.c
+- src/js_webgl_consts.h
 - src/tab_child_ev.c
 - src/tab_child_js.c
 - src/tab_internal.h
-- src/tab_parent.c
 - src/url.c
 - src/web_storage.c
 - tests/test_anchor.c

@@ -601,7 +601,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 && !in_hidden_subtree(n, base, sheet, &cache, js_enabled)
                 && !(reader && in_boilerplate_subtree(n, base))) {
                 size_t mlen = 0;
-                char *markup = serialize_subtree(n, &mlen);
+                char *markup = pv_svg_markup(n, sheet, &cache, &mlen);
                 if (markup == NULL) { pending_break = 1; continue; }
 
                 lxb_dom_element_t *el = lxb_dom_interface_element(n);

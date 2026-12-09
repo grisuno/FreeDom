@@ -29,7 +29,7 @@
  * The value is a common, current Firefox-on-Linux string: it maximizes the
  * anonymity set instead of advertising "Freedom". */
 #define FP_USER_AGENT \
-    "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
+    "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0"
 #define FP_ACCEPT_LANGUAGE        "en-US,en"       /* list form (navigator.languages) */
 #define FP_ACCEPT_LANGUAGE_HEADER "en-US,en;q=0.5" /* HTTP Accept-Language header value */
 

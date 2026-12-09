@@ -182,6 +182,7 @@ static void job_run(fh_job *j) {
     tab_set_css_allowed(j->t, 1);
     tab_set_fetcher(j->t, j->fetch, j->fetch_ctx);
     tab_set_media_decoder(j->t, j->media);
+    if (j->media != NULL) (void)tab_set_webgl(j->t, 1, "/proc/self/exe");   /* the browser, not a test */
     tab_set_frame_id(j->t, j->id);
     tab_set_frame_names(j->t, j->names);
     memset(&j->pg, 0, sizeof j->pg);

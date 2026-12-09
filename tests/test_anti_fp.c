@@ -61,7 +61,7 @@ static void test_identity_is_fixed(void **state) {
 static void test_legacy_identity_fixed(void **state) {
     (void)state;
     assert_non_null(fp_app_version());
-    assert_string_equal(fp_app_version(), FP_USER_AGENT);
+    assert_string_equal(fp_app_version(), "5.0 (X11)");
     assert_string_equal(fp_app_code_name(), "Mozilla");
     assert_string_equal(fp_app_name(), "Netscape");
     assert_string_equal(fp_product(), "Gecko");

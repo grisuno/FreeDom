@@ -29,8 +29,11 @@ static const char JT_OPEN_SHIM[] =
     "    return i; };"
     /* document.domain: the host, read-only. Assigning it would relax the same-origin
      * boundary (deprecated for that reason), so the setter is a silent no-op. */
-    "  try{ Object.defineProperty(__G.document,'domain',{configurable:true,"
-    "    get:function(){ return (__G.location&&__G.location.hostname)||''; }, set:function(){} }); }catch(e){}"
+    "  try{ var DP=(typeof Document==='function'&&Document.prototype)||__G.document;"
+    "    var gdm=function(){ return (__G.location&&__G.location.hostname)||''; }, sdm=function(v){};"
+    "    Object.defineProperty(gdm,'name',{value:'get domain'}); Object.defineProperty(sdm,'name',{value:'set domain'});"
+    "    if(DP!==__G.document) delete __G.document.domain;"
+    "    Object.defineProperty(DP,'domain',{configurable:true,enumerable:true,get:gdm,set:sdm}); }catch(e){}"
     /* window.postMessage to THIS window (macrotask idiom: schedulers, polyfills): the event is
      * delivered back to the same realm with a structured clone. Other windows are reached only
      * through their proxies (frames, popups, opener), which the parent mediates. */
@@ -473,6 +476,20 @@ static const char JT_FRAMES_BODY[] =
     "    LOCN.concat(['toString']).forEach(function(n){ Object.defineProperty(X,n,{enumerable:n!=='toString',get:function(){"
     "      throw new g.DOMException('Permission denied to get property \"'+n+'\" on cross-origin object','SecurityError'); },set:function(){}}); });"
     "    return X; }"
+    /* A same-origin frame's window is its OWN realm (HTML 7.3.1): a fresh global with its own
+     * intrinsics, so frame.contentWindow.Array !== Array and what its eval builds belongs to it.
+     * Its window members (own) come first; every other global of this page reaches it through
+     * an accessor -- the frame sees nothing this page cannot already see. null past the cap. */
+    "  function realmWin(own){ var R=(typeof NEW==='function')?NEW():null; if(!R) return null;"
+    "    var ks=Object.getOwnPropertyNames(g), od=Object.getOwnPropertyDescriptors(own);"
+    "    for(var i=0;i<ks.length;i++){ var k=ks[i]; if(k.charAt(0)==='_'&&k.charAt(1)==='_') continue;"
+    "      if(Object.prototype.hasOwnProperty.call(R,k)||Object.prototype.hasOwnProperty.call(od,k)) continue;"
+    "      var sd=Object.getOwnPropertyDescriptor(g,k); (function(k,en){ try{ Object.defineProperty(R,k,{configurable:true,enumerable:en,"
+    "        get:function(){ return g[k]; },set:function(v){ Object.defineProperty(R,k,{configurable:true,enumerable:true,writable:true,value:v}); }}); }catch(e){} })(k,!!(sd&&sd.enumerable)); }"
+    "    for(var n in od){ try{ Object.defineProperty(R,n,od[n]); }catch(e){} }"
+    "    ['window','self','frames'].forEach(function(n){ try{ Object.defineProperty(R,n,{configurable:true,enumerable:true,get:function(){ return R; },set:function(){}}); }catch(e){} });"
+    "    try{ delete R.SharedArrayBuffer; }catch(e){}"
+    "    return R; }"
     "  function sameOrigin(url){ try{ return !!url&&!!g.location&&new g.URL(url).origin===g.location.origin; }catch(e){ return false; } }"
     "  function mk(rel){ if(wins[rel]) return wins[rel];"
     "    var w={ postMessage:function(d,t,tr){ send(rel,d,t,tr); }, closed:false };"
@@ -482,7 +499,9 @@ static const char JT_FRAMES_BODY[] =
      * builtins, timers -- runs here, in this same origin's realm (Google's BotGuard evaluates its
      * program with frame.contentWindow.eval). Cross-origin windows keep only postMessage/location. */
     "    if(rel>0&&live[rel]&&sameOrigin(live[rel].url)&&typeof Proxy==='function'){"
-    "      var fd=null; w.parent=g; w.top=g.top||g; w.opener=null;"
+    "      var fd=null; w.parent=g; w.top=g.top||g; w.opener=null; w.name=''; w.length=0; w.closed=false;"
+    "      Object.defineProperty(w,'document',{configurable:true,enumerable:true,get:function(){ if(fd===null) fd=g.document.implementation.createHTMLDocument(''); return fd; }});"
+    "      var rw=realmWin(w); if(rw) return (wins[rel]=rw); delete w.document;"
     "      var pw=new Proxy(w,{"
     "        get:function(t,k){ if(k==='window'||k==='self'||k==='frames'||k==='globalThis') return pw;"
     "          if(k==='document'){ if(fd===null) fd=g.document.implementation.createHTMLDocument(''); return fd; }"
@@ -552,7 +571,8 @@ static const char JT_FRAMES_BODY[] =
     "        location:{ href:'about:blank', protocol:'about:', host:'', hostname:'', port:'', pathname:'blank', search:'', hash:'',"
     "          origin:(g.location&&g.location.origin)||'null', toString:function(){ return 'about:blank'; },"
     "          assign:function(){}, replace:function(){}, reload:function(){} } };"
-    "      evTarget(w);"
+    "      evTarget(w); w.name=''; w.length=0; w.opener=null;"
+    "      var rw=realmWin(w); if(rw){ try{ d.defaultView=rw; }catch(e){} try{ Object.defineProperty(el,'__fzb',{value:rw}); }catch(e){} return rw; }"
     /* A same-origin blank frame is a whole Window (HTML 7.3.1): what it does not own -- eval, the
      * builtins, timers -- comes from this realm, so `win.eval(src)` runs (BotGuard does exactly that). */
     "      var pw=(typeof Proxy==='function')?new Proxy(w,{"
@@ -590,8 +610,10 @@ jd_status jt_enable_frames(js_context *ctx, int frame_id) {
     if (ctx == NULL || frame_id < 0 || frame_id > 15) return JD_ERR_NULL_ARG;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return JD_ERR_INTERNAL;
-    char head[64];
-    int hn = snprintf(head, sizeof head, "(function(){ var g=__G, SELF=%d;", frame_id);
+    /* the realm natives: captured and deleted by this shim (jt_enable_worker installs its own) */
+    if (js_install_realms(ctx) != JS_OK) return JD_ERR_OOM;
+    char head[112];
+    int hn = snprintf(head, sizeof head, "(function(){ var g=__G, NEW=g.__realmNew, SELF=%d; delete g.__realmNew;", frame_id);
     if (hn < 0 || (size_t)hn >= sizeof head) return JD_ERR_INTERNAL;
     size_t bl = sizeof JT_FRAMES_BODY - 1;
     char *src = (char *)malloc((size_t)hn + bl + 1);

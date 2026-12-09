@@ -519,6 +519,11 @@ struct JSContext {
     JSValue error_back_trace;
     JSValue error_prepare_stack;
     JSValue error_stack_trace_limit;
+    /* Freedom patch (2026-12-08): Gecko error shape; JS_UNDEFINED when off */
+    JSValue gecko_stack_sym;
+    JSValue gecko_host_sym;   /* marks a host object whose registered keys are hidden */
+    JSAtom *gecko_hidden;     /* registered host-private keys */
+    uint32_t gecko_hidden_n, gecko_hidden_cap;
     JSValue iterator_ctor;
     JSValue iterator_ctor_getset;
     JSValue iterator_proto;
@@ -798,6 +803,7 @@ typedef struct JSFunctionBytecode {
     uint8_t super_allowed : 1;
     uint8_t arguments_allowed : 1;
     uint8_t backtrace_barrier : 1; /* stop backtrace on this function */
+    uint8_t host_code : 1; /* Freedom patch: compiled under hide_source */
     /* XXX: 5 bits available */
     uint8_t *byte_code_buf; /* (self pointer) */
     int byte_code_len;
@@ -2529,6 +2535,10 @@ JSContext *JS_NewContextRaw(JSRuntime *rt)
     ctx->error_back_trace = JS_UNDEFINED;
     ctx->error_prepare_stack = JS_UNDEFINED;
     ctx->error_stack_trace_limit = js_int32(10);
+    ctx->gecko_stack_sym = JS_UNDEFINED;
+    ctx->gecko_host_sym = JS_UNDEFINED;
+    ctx->gecko_hidden = NULL;
+    ctx->gecko_hidden_n = ctx->gecko_hidden_cap = 0;
     init_list_head(&ctx->loaded_modules);
 
     if (JS_AddIntrinsicBasicObjects(ctx)) {
@@ -2735,6 +2745,11 @@ void JS_FreeContext(JSContext *ctx)
     JS_FreeValue(ctx, ctx->error_back_trace);
     JS_FreeValue(ctx, ctx->error_prepare_stack);
     JS_FreeValue(ctx, ctx->error_stack_trace_limit);
+    JS_FreeValue(ctx, ctx->gecko_stack_sym);
+    JS_FreeValue(ctx, ctx->gecko_host_sym);
+    for (uint32_t gi = 0; gi < ctx->gecko_hidden_n; gi++)
+        JS_FreeAtom(ctx, ctx->gecko_hidden[gi]);
+    js_free(ctx, ctx->gecko_hidden);
     for(i = 0; i < rt->class_count; i++) {
         JS_FreeValue(ctx, ctx->class_proto[i]);
     }
@@ -7608,12 +7623,144 @@ void JS_SetThrowHook(JSRuntime *rt, JSThrowHook *cb, void *opaque)
     rt->throw_opaque = opaque;
 }
 
+static bool gecko_key_hidden(JSContext *ctx, JSAtom atom);
+
 /* Freedom patch (2026-11-11, see VERSION.md). Returns the previous setting. */
 bool JS_SetHideSource(JSRuntime *rt, bool hide)
 {
     bool prev = rt->hide_source;
     rt->hide_source = hide;
     return prev;
+}
+
+static JSValue js_gecko_stack_get(JSContext *ctx, JSValueConst this_val)
+{
+    if (JS_VALUE_GET_TAG(this_val) != JS_TAG_OBJECT || JS_IsUndefined(ctx->gecko_stack_sym))
+        return JS_UNDEFINED;
+    JSAtom a = js_symbol_to_atom(ctx, ctx->gecko_stack_sym);
+    if (!find_own_property1(JS_VALUE_GET_OBJ(this_val), a))
+        return js_empty_string(ctx->rt);
+    return JS_GetProperty(ctx, this_val, a);
+}
+
+static JSValue js_gecko_stack_set(JSContext *ctx, JSValueConst this_val, JSValueConst val)
+{
+    if (JS_VALUE_GET_TAG(this_val) != JS_TAG_OBJECT || JS_IsUndefined(ctx->gecko_stack_sym))
+        return JS_UNDEFINED;
+    if (JS_DefinePropertyValue(ctx, this_val, js_symbol_to_atom(ctx, ctx->gecko_stack_sym),
+                               js_dup(val), JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE) < 0)
+        return JS_EXCEPTION;
+    return JS_UNDEFINED;
+}
+
+/* Freedom patch (2026-12-08, see VERSION.md): marks `obj` as a host object and makes each of
+   its own string keys (all, or those starting with `prefix`) a host-private key: no longer
+   enumerable and, on any marked object, not listed by the own-keys operations
+   (getOwnPropertyNames, Reflect.ownKeys, ...). Reads by name still work. A page-defined
+   enumerable property is never hidden, whatever its name. Returns 0, or -1 on error. */
+#define GECKO_HIDDEN_MAX 512
+int JS_GeckoHideOwn(JSContext *ctx, JSValueConst obj, const char *prefix)
+{
+    JSObject *p;
+    JSShape *sh;
+    JSShapeProperty *prs;
+    size_t plen = prefix ? strlen(prefix) : 0;
+    uint32_t i, n;
+    JSAtom *atoms;
+
+    if (JS_VALUE_GET_TAG(obj) != JS_TAG_OBJECT)
+        return -1;
+    if (JS_IsUndefined(ctx->gecko_host_sym)) {
+        JSValue sym = JS_NewSymbolFromAtom(ctx, JS_ATOM_empty_string, JS_ATOM_TYPE_PRIVATE);
+        if (JS_IsException(sym))
+            return -1;
+        ctx->gecko_host_sym = sym;
+    }
+    p = JS_VALUE_GET_OBJ(obj);
+    sh = p->shape;
+    atoms = js_malloc(ctx, sizeof(atoms[0]) * max_int(sh->prop_count, 1));
+    if (!atoms)
+        return -1;
+    for (i = 0, n = 0, prs = sh->prop; i < sh->prop_count; i++, prs++) {
+        const char *str;
+        bool ok;
+        if (prs->atom == JS_ATOM_NULL || JS_AtomGetKind(ctx, prs->atom) != JS_ATOM_KIND_STRING)
+            continue;
+        if (plen) {
+            str = JS_AtomToCString(ctx, prs->atom);
+            ok = str && !strncmp(str, prefix, plen);
+            JS_FreeCString(ctx, str);
+            if (!ok)
+                continue;
+        }
+        atoms[n++] = JS_DupAtom(ctx, prs->atom);
+    }
+    for (i = 0; i < n; i++) {
+        JSAtom a = atoms[i];
+        JS_DefineProperty(ctx, obj, a, JS_UNDEFINED, JS_UNDEFINED, JS_UNDEFINED,
+                          JS_PROP_HAS_ENUMERABLE);
+        if (!gecko_key_hidden(ctx, a) && ctx->gecko_hidden_n < GECKO_HIDDEN_MAX) {
+            if (ctx->gecko_hidden_n == ctx->gecko_hidden_cap) {
+                uint32_t cap = ctx->gecko_hidden_cap ? ctx->gecko_hidden_cap * 2 : 32;
+                JSAtom *t = js_realloc(ctx, ctx->gecko_hidden, sizeof(t[0]) * cap);
+                if (!t) {
+                    for (; i < n; i++)
+                        JS_FreeAtom(ctx, atoms[i]);
+                    js_free(ctx, atoms);
+                    return -1;
+                }
+                ctx->gecko_hidden = t;
+                ctx->gecko_hidden_cap = cap;
+            }
+            ctx->gecko_hidden[ctx->gecko_hidden_n++] = a;
+        } else {
+            JS_FreeAtom(ctx, a);
+        }
+    }
+    js_free(ctx, atoms);
+    if (JS_DefinePropertyValue(ctx, obj, js_symbol_to_atom(ctx, ctx->gecko_host_sym),
+                               JS_TRUE, 0) < 0)
+        return -1;
+    return 0;
+}
+
+/* Freedom patch (2026-12-08, see VERSION.md): Errors take SpiderMonkey's shape in this
+   context -- `name@file:line:col` traces behind an Error.prototype.stack accessor, own
+   fileName/lineNumber/columnNumber, Gecko messages, no Error.prepareStackTrace. Idempotent. */
+int JS_GeckoErrorsOn(JSContext *ctx)
+{
+    return ctx != NULL && !JS_IsUndefined(ctx->gecko_stack_sym);
+}
+
+int JS_SetGeckoErrors(JSContext *ctx)
+{
+    JSValue sym, get, set, proto;
+    if (!JS_IsUndefined(ctx->gecko_stack_sym))
+        return 0;
+    sym = JS_NewSymbolFromAtom(ctx, JS_ATOM_stack, JS_ATOM_TYPE_PRIVATE);
+    if (JS_IsException(sym))
+        return -1;
+    get = JS_NewCFunction2(ctx, (JSCFunction *)(void *)js_gecko_stack_get, "get stack", 0,
+                           JS_CFUNC_getter, 0);
+    set = JS_NewCFunction2(ctx, (JSCFunction *)(void *)js_gecko_stack_set, "set stack", 1,
+                           JS_CFUNC_setter, 0);
+    proto = JS_GetProperty(ctx, ctx->error_ctor, JS_ATOM_prototype);
+    if (JS_IsException(get) || JS_IsException(set) || !JS_IsObject(proto)
+     || JS_DefinePropertyGetSet(ctx, proto, JS_ATOM_stack, get, set, JS_PROP_CONFIGURABLE) < 0) {
+        JS_FreeValue(ctx, proto);
+        JS_FreeValue(ctx, sym);
+        return -1;
+    }
+    JS_FreeValue(ctx, proto);
+    {
+        JSAtom pst = JS_NewAtom(ctx, "prepareStackTrace");
+        JS_DeleteProperty(ctx, ctx->error_ctor, pst, 0);
+        JS_FreeAtom(ctx, pst);
+    }
+    JS_FreeValue(ctx, ctx->error_stack_trace_limit);
+    ctx->error_stack_trace_limit = js_int32(128);
+    ctx->gecko_stack_sym = sym;
+    return 0;
 }
 
 JSValue JS_Throw(JSContext *ctx, JSValue obj)
@@ -7773,7 +7920,45 @@ static const char *get_func_name(JSContext *ctx, JSValueConst func)
 }
 
 /* Note: it is important that no exception is returned by this function */
-static bool can_add_backtrace(JSValueConst obj)
+/* Freedom patch (2026-12-08, see VERSION.md): in Gecko mode an Error keeps its trace under a
+   private symbol and Error.prototype.stack reads it, so the trace is not an own key. */
+static bool gecko_has_stack(JSContext *ctx, JSObject *p)
+{
+    if (JS_IsUndefined(ctx->gecko_stack_sym))
+        return false;
+    return find_own_property1(p, js_symbol_to_atom(ctx, ctx->gecko_stack_sym)) != NULL;
+}
+
+static bool gecko_is_host(JSContext *ctx, JSObject *p)
+{
+    if (likely(JS_IsUndefined(ctx->gecko_host_sym)))
+        return false;
+    return find_own_property1(p, js_symbol_to_atom(ctx, ctx->gecko_host_sym)) != NULL;
+}
+
+static bool gecko_key_hidden(JSContext *ctx, JSAtom atom)
+{
+    for (uint32_t i = 0; i < ctx->gecko_hidden_n; i++)
+        if (ctx->gecko_hidden[i] == atom)
+            return true;
+    return false;
+}
+
+/* On a host object a non-enumerable key is host-private when it is registered or when it
+   follows the host's `_name` convention (state the shim attaches lazily). */
+static bool gecko_hidden_on_host(JSContext *ctx, JSAtom atom)
+{
+    if (__JS_AtomIsTaggedInt(atom))
+        return false;
+    if (gecko_key_hidden(ctx, atom))
+        return true;
+    JSString *str = ctx->rt->atom_array[atom];
+    if (str->atom_type != JS_ATOM_TYPE_STRING || str->len == 0)
+        return false;
+    return string_get(str, 0) == '_';
+}
+
+static bool can_add_backtrace(JSContext *ctx, JSValueConst obj)
 {
     JSObject *p;
     if (JS_VALUE_GET_TAG(obj) != JS_TAG_OBJECT)
@@ -7782,6 +7967,8 @@ static bool can_add_backtrace(JSValueConst obj)
     if (p->class_id != JS_CLASS_ERROR && p->class_id != JS_CLASS_DOM_EXCEPTION)
         return false;
     if (find_own_property1(p, JS_ATOM_stack))
+        return false;
+    if (gecko_has_stack(ctx, p))
         return false;
     return true;
 }
@@ -7810,6 +7997,10 @@ static void build_backtrace(JSContext *ctx, JSValueConst error_val,
     uint32_t i;
     double d;
     int stack_trace_limit;
+    bool gecko = !JS_IsUndefined(ctx->gecko_stack_sym);
+    const char *loc_file = NULL;
+    JSValue loc_file_val = JS_UNDEFINED;
+    int loc_line = -1, loc_col = 0;
 
     rt = ctx->rt;
     if (rt->in_build_stack_trace)
@@ -7858,10 +8049,15 @@ static void build_backtrace(JSContext *ctx, JSValueConst error_val,
             goto done;
         if (filename) {
             i++;
-            dbuf_printf(&dbuf, "    at %s", filename);
+            dbuf_printf(&dbuf, gecko ? "@%s" : "    at %s", filename);
             if (line_num != -1)
                 dbuf_printf(&dbuf, ":%d:%d", line_num, col_num);
             dbuf_putc(&dbuf, '\n');
+            if (gecko && loc_line < 0) {
+                loc_file = filename;
+                loc_line = line_num;
+                loc_col = col_num;
+            }
         }
     }
 
@@ -7898,6 +8094,30 @@ static void build_backtrace(JSContext *ctx, JSValueConst error_val,
 
         if (has_prepare) {
             js_new_callsite_data(ctx, &csd[i], sf);
+        } else if (gecko) {
+            /* SpiderMonkey: `name@file:line:col`; native frames (C and host code) are
+               not listed. */
+            if (!b || !sf->cur_pc || b->host_code)
+                continue;
+            const char *atom_str;
+            int line_num1, col_num1;
+            uint32_t pc = sf->cur_pc - b->byte_code_buf - 1;
+            line_num1 = find_line_num(ctx, b, pc, &col_num1);
+            func_name_str = get_func_name(ctx, sf->cur_func);
+            atom_str = b->filename ? JS_AtomToCString(ctx, b->filename) : NULL;
+            dbuf_printf(&dbuf, "%s@%s",
+                        (func_name_str && strcmp(func_name_str, "<eval>")) ? func_name_str : "",
+                        atom_str ? atom_str : "");
+            if (line_num1 != -1)
+                dbuf_printf(&dbuf, ":%d:%d", line_num1, col_num1);
+            dbuf_putc(&dbuf, '\n');
+            if (loc_line < 0) {
+                loc_file_val = atom_str ? JS_NewString(ctx, atom_str) : JS_UNDEFINED;
+                loc_line = line_num1 < 0 ? 0 : line_num1;
+                loc_col = col_num1;
+            }
+            JS_FreeCString(ctx, atom_str);
+            JS_FreeCString(ctx, func_name_str);
         } else {
             /* func_name_str is UTF-8 encoded if needed */
             func_name_str = get_func_name(ctx, sf->cur_func);
@@ -7982,12 +8202,28 @@ static void build_backtrace(JSContext *ctx, JSValueConst error_val,
 
     if (JS_IsUndefined(ctx->error_back_trace))
         ctx->error_back_trace = js_dup(stack);
-    if (has_filter_func || can_add_backtrace(error_obj)) {
+    if (gecko && !has_filter_func && can_add_backtrace(ctx, error_obj)
+     && JS_VALUE_GET_OBJ(error_obj)->class_id == JS_CLASS_ERROR) {
+        JS_DefinePropertyValue(ctx, error_obj, js_symbol_to_atom(ctx, ctx->gecko_stack_sym),
+                               stack, JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
+        if (loc_file)
+            loc_file_val = JS_NewString(ctx, loc_file);
+        if (JS_IsUndefined(loc_file_val))
+            loc_file_val = js_empty_string(rt);
+        JS_DefinePropertyValueStr(ctx, error_obj, "fileName", loc_file_val,
+                                  JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
+        loc_file_val = JS_UNDEFINED;
+        JS_DefinePropertyValueStr(ctx, error_obj, "lineNumber", js_int32(loc_line < 0 ? 0 : loc_line),
+                                  JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
+        JS_DefinePropertyValueStr(ctx, error_obj, "columnNumber", js_int32(loc_col),
+                                  JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
+    } else if (has_filter_func || can_add_backtrace(ctx, error_obj)) {
         JS_DefinePropertyValue(ctx, error_obj, JS_ATOM_stack, stack,
                                JS_PROP_WRITABLE | JS_PROP_CONFIGURABLE);
     } else {
         JS_FreeValue(ctx, stack);
     }
+    JS_FreeValue(ctx, loc_file_val);
 
     JS_FreeValue(ctx, error_obj);
     rt->in_build_stack_trace = false;
@@ -8167,6 +8403,8 @@ JSValue JS_ThrowOutOfMemory(JSContext *ctx)
 
 static JSValue JS_ThrowStackOverflow(JSContext *ctx)
 {
+    if (!JS_IsUndefined(ctx->gecko_stack_sym)) /* Freedom patch: Gecko message */
+        return JS_ThrowInternalError(ctx, "too much recursion");
     return JS_ThrowRangeError(ctx, "Maximum call stack size exceeded");
 }
 
@@ -8714,9 +8952,9 @@ static JSValue JS_GetPropertyInternal(JSContext *ctx, JSValueConst obj,
     if (unlikely(tag != JS_TAG_OBJECT)) {
         switch(tag) {
         case JS_TAG_NULL:
-            return JS_ThrowTypeErrorAtom(ctx, "cannot read property '%s' of null", prop);
+            return JS_ThrowTypeErrorAtom(ctx, JS_IsUndefined(ctx->gecko_stack_sym) ? "cannot read property '%s' of null" : "can't access property \"%s\" of null", prop);
         case JS_TAG_UNDEFINED:
-            return JS_ThrowTypeErrorAtom(ctx, "cannot read property '%s' of undefined", prop);
+            return JS_ThrowTypeErrorAtom(ctx, JS_IsUndefined(ctx->gecko_stack_sym) ? "cannot read property '%s' of undefined" : "can't access property \"%s\" of undefined", prop);
         case JS_TAG_EXCEPTION:
             return JS_EXCEPTION;
         case JS_TAG_STRING:
@@ -9114,6 +9352,7 @@ static int __exception JS_GetOwnPropertyNamesInternal(JSContext *ctx,
     /* clear pointer for consistency in case of failure */
     *ptab = NULL;
     *plen = 0;
+    bool host_marked = gecko_is_host(ctx, p);
 
     /* compute the number of returned properties */
     num_keys_count = 0;
@@ -9128,6 +9367,8 @@ static int __exception JS_GetOwnPropertyNamesInternal(JSContext *ctx,
         if (atom != JS_ATOM_NULL) {
             is_enumerable = ((prs->flags & JS_PROP_ENUMERABLE) != 0);
             kind = JS_AtomGetKind(ctx, atom);
+            if (unlikely(host_marked) && !is_enumerable && gecko_hidden_on_host(ctx, atom))
+                continue;
             if ((!(flags & JS_GPN_ENUM_ONLY) || is_enumerable) &&
                 ((flags >> kind) & 1) != 0) {
                 /* need to raise an exception in case of the module
@@ -9215,6 +9456,8 @@ static int __exception JS_GetOwnPropertyNamesInternal(JSContext *ctx,
         if (atom != JS_ATOM_NULL) {
             is_enumerable = ((prs->flags & JS_PROP_ENUMERABLE) != 0);
             kind = JS_AtomGetKind(ctx, atom);
+            if (unlikely(host_marked) && !is_enumerable && gecko_hidden_on_host(ctx, atom))
+                continue;
             if ((!(flags & JS_GPN_ENUM_ONLY) || is_enumerable) &&
                 ((flags >> kind) & 1) != 0) {
                 if (JS_AtomIsArrayIndex(ctx, &num_key, atom)) {
@@ -9637,9 +9880,9 @@ static JSValue JS_GetPropertyValue(JSContext *ctx, JSValueConst this_obj,
         if (unlikely(atom == JS_ATOM_NULL))
             return JS_EXCEPTION;
         if (tag == JS_TAG_NULL) {
-            JS_ThrowTypeErrorAtom(ctx, "cannot read property '%s' of null", atom);
+            JS_ThrowTypeErrorAtom(ctx, JS_IsUndefined(ctx->gecko_stack_sym) ? "cannot read property '%s' of null" : "can't access property \"%s\" of null", atom);
         } else {
-            JS_ThrowTypeErrorAtom(ctx, "cannot read property '%s' of undefined", atom);
+            JS_ThrowTypeErrorAtom(ctx, JS_IsUndefined(ctx->gecko_stack_sym) ? "cannot read property '%s' of undefined" : "can't access property \"%s\" of undefined", atom);
         }
         JS_FreeAtom(ctx, atom);
         return JS_EXCEPTION;
@@ -17564,7 +17807,7 @@ static void dump_single_byte_code(JSContext *ctx, const uint8_t *pc,
 static void print_func_name(JSFunctionBytecode *b);
 #endif
 
-static bool needs_backtrace(JSValue exc)
+static bool needs_backtrace(JSContext *ctx, JSValue exc)
 {
     JSObject *p;
 
@@ -17572,6 +17815,8 @@ static bool needs_backtrace(JSValue exc)
         return false;
     p = JS_VALUE_GET_OBJ(exc);
     if (p->class_id != JS_CLASS_ERROR)
+        return false;
+    if (gecko_has_stack(ctx, p))
         return false;
     return !find_own_property1(p, JS_ATOM_stack);
 }
@@ -20349,7 +20594,7 @@ static JSValue JS_CallInternal(JSContext *caller_ctx, JSValueConst func_obj,
         }
     }
  exception:
-    if (needs_backtrace(rt->current_exception)
+    if (needs_backtrace(ctx, rt->current_exception)
     || JS_IsUndefined(ctx->error_back_trace)) {
         sf->cur_pc = pc;
         build_backtrace(ctx, rt->current_exception, JS_UNDEFINED,
@@ -36331,6 +36576,7 @@ static JSValue js_create_function(JSContext *ctx, JSFunctionDef *fd)
     b->super_allowed = fd->super_allowed;
     b->arguments_allowed = fd->arguments_allowed;
     b->backtrace_barrier = fd->backtrace_barrier;
+    b->host_code = ctx->rt->hide_source;
     b->realm = JS_DupContext(ctx);
 
     add_gc_object(ctx->rt, &b->header, JS_GC_OBJ_TYPE_FUNCTION_BYTECODE);
@@ -37481,22 +37727,57 @@ static JSValue JS_EvalInternal(JSContext *ctx, JSValueConst this_obj,
                               flags, scope_idx);
 }
 
-static JSValue JS_EvalObject(JSContext *ctx, JSValueConst this_obj,
-                             JSValueConst val, int flags, int scope_idx)
+/* Freedom patch (2026-12-08): in Gecko mode code made by eval()/Function() is named the way
+   SpiderMonkey names it, `<caller file> line <caller line> > eval` (or `> Function`). */
+static void gecko_eval_name(JSContext *ctx, char *buf, size_t cap, bool is_function)
+{
+    JSStackFrame *sf;
+    snprintf(buf, cap, "<input>");
+    if (JS_IsUndefined(ctx->gecko_stack_sym))
+        return;
+    for (sf = ctx->rt->current_stack_frame; sf != NULL; sf = sf->prev_frame) {
+        JSObject *p = JS_VALUE_GET_OBJ(sf->cur_func);
+        JSFunctionBytecode *b;
+        const char *file;
+        int line, col;
+        if (!js_class_has_bytecode(p->class_id) || !sf->cur_pc)
+            continue;
+        b = p->u.func.function_bytecode;
+        if (b->host_code)
+            continue;
+        line = find_line_num(ctx, b, sf->cur_pc - b->byte_code_buf - 1, &col);
+        file = b->filename ? JS_AtomToCString(ctx, b->filename) : NULL;
+        snprintf(buf, cap, "%s line %d > %s", file ? file : "", line < 0 ? 0 : line,
+                 is_function ? "Function" : "eval");
+        JS_FreeCString(ctx, file);
+        return;
+    }
+}
+
+static JSValue JS_EvalObject2(JSContext *ctx, JSValueConst this_obj,
+                              JSValueConst val, int flags, int scope_idx, bool is_function)
 {
     JSValue ret;
     const char *str;
     size_t len;
+    char name[512];
 
     if (!JS_IsString(val))
         return js_dup(val);
     str = JS_ToCStringLen(ctx, &len, val);
     if (!str)
         return JS_EXCEPTION;
-    ret = JS_EvalInternal(ctx, this_obj, str, len, "<input>", 1, flags, scope_idx);
+    gecko_eval_name(ctx, name, sizeof name, is_function);
+    ret = JS_EvalInternal(ctx, this_obj, str, len, name, 1, flags, scope_idx);
     JS_FreeCString(ctx, str);
     return ret;
 
+}
+
+static JSValue JS_EvalObject(JSContext *ctx, JSValueConst this_obj,
+                             JSValueConst val, int flags, int scope_idx)
+{
+    return JS_EvalObject2(ctx, this_obj, val, flags, scope_idx, false);
 }
 
 JSValue JS_EvalThis(JSContext *ctx, JSValueConst this_obj,
@@ -41585,7 +41866,7 @@ static JSValue js_function_constructor(JSContext *ctx, JSValueConst new_target,
     if (JS_IsException(s))
         goto fail1;
 
-    obj = JS_EvalObject(ctx, ctx->global_obj, s, JS_EVAL_TYPE_INDIRECT, -1);
+    obj = JS_EvalObject2(ctx, ctx->global_obj, s, JS_EVAL_TYPE_INDIRECT, -1, true);
     JS_FreeValue(ctx, s);
     if (JS_IsException(obj))
         goto fail1;
@@ -41863,6 +42144,25 @@ static JSValue js_function_toString(JSContext *ctx, JSValueConst this_val,
         name = JS_GetProperty(ctx, this_val, JS_ATOM_name);
         if (JS_IsUndefined(name))
             name = js_empty_string(ctx->rt);
+        if (!JS_IsUndefined(ctx->gecko_stack_sym) && !JS_IsObject(name) && !JS_IsException(name)) {
+            /* Freedom patch: SpiderMonkey prints an accessor as `function x()` and a bound
+               function without a name. */
+            const char *n = JS_ToCString(ctx, name);
+            if (n) {
+                JSValue nn = JS_UNDEFINED;
+                if (!strncmp(n, "bound ", 6))
+                    nn = js_empty_string(ctx->rt);
+                else if (!strncmp(n, "get ", 4) || !strncmp(n, "set ", 4))
+                    nn = JS_NewString(ctx, n + 4);
+                if (n[0] == '\0' || !JS_IsUndefined(nn) && !strncmp(n, "bound ", 6))
+                    pref = func_kind == JS_FUNC_NORMAL ? "function" : pref;
+                JS_FreeCString(ctx, n);
+                if (!JS_IsUndefined(nn)) {
+                    JS_FreeValue(ctx, name);
+                    name = nn;
+                }
+            }
+        }
         return JS_ConcatString3(ctx, pref, name, suff);
     }
 }
@@ -41976,6 +42276,10 @@ static JSValue js_error_constructor(JSContext *ctx, JSValueConst new_target,
         opts = 1;
     }
 
+    /* Freedom patch: SpiderMonkey defines the location keys before message. */
+    if (!JS_IsUndefined(ctx->gecko_stack_sym))
+        build_backtrace(ctx, obj, JS_UNDEFINED, NULL, 0, 0, JS_BACKTRACE_FLAG_SKIP_FIRST_LEVEL);
+
     if (!JS_IsUndefined(message)) {
         msg = JS_ToString(ctx, message);
         if (unlikely(JS_IsException(msg)))
@@ -42015,7 +42319,8 @@ static JSValue js_error_constructor(JSContext *ctx, JSValueConst new_target,
     }
 
     /* skip the Error() function in the backtrace */
-    build_backtrace(ctx, obj, JS_UNDEFINED, NULL, 0, 0, JS_BACKTRACE_FLAG_SKIP_FIRST_LEVEL);
+    if (JS_IsUndefined(ctx->gecko_stack_sym))
+        build_backtrace(ctx, obj, JS_UNDEFINED, NULL, 0, 0, JS_BACKTRACE_FLAG_SKIP_FIRST_LEVEL);
     return obj;
  exception:
     JS_FreeValue(ctx, obj);

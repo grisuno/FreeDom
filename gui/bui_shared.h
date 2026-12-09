@@ -328,6 +328,8 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
                            double ascent, double height);
 void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
                            double x, double y, double dw, double dh);
+int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry,
+                   double content_w, double *x, double *y, double *dw, double *dh);
 void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
                             double left, double ry, double content_w, double row_h);
 void video_stop(browser_window *w);
@@ -401,7 +403,7 @@ void paint_nested_children(cairo_t *cr, browser_window *w,
                                    double left, double origin, double content_w,
                                    double content_top, double content_h,
                                    char *box_done, char *row_done);
-void geom_from_layout(const rd_doc *doc, const rc_layout *L, double left,
+void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
                              double top0, double content_w, double pin, jg_table *g);
 void paint_canvas_background(cairo_t *cr, rc_layout *L);
 void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,

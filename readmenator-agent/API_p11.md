@@ -350,41 +350,41 @@ Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/freebug.h
 - `slot_release_view` (function) `src/frame_host.c:139` `static void slot_release_view(fh_slot *sl)`
 - `job_destroy` (function) `src/frame_host.c:153` `static void job_destroy(fh_job *j)`
 - `job_run` (function) `src/frame_host.c:165` `static void job_run(fh_job *j)` -- } static void job_destroy(fh_job *j) { if (j == NULL) return; if (j->t != NULL) tab_close(j->t)...
-- `job_main` (function) `src/frame_host.c:192` `static void *job_main(void *arg)`
-- `job_abandon` (function) `src/frame_host.c:204` `static void job_abandon(fh_job *j)` -- } static void *job_main(void *arg) { fh_job *j = (fh_job *)arg; job_run(j); pthread_mutex_lock(&j->mu); j->done = 1...
-- `reap` (function) `src/frame_host.c:216` `static void reap(fh_host *h)` -- /* Owner thread: forget a job; a running one finishes and frees itself. static void job_abandon(fh_job *j) { if (j...
-- `fh_free` (function) `src/frame_host.c:235` `void fh_free(fh_host *h)`
-- `fh_count` (function) `src/frame_host.c:250` `int fh_count(const fh_host *h)`
-- `deliver_to` (function) `src/frame_host.c:257` `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
-- `integrate` (function) `src/frame_host.c:273` `static void integrate(fh_host *h, fh_job *j)` -- Installs a finished load into slot `id` and processes the ops of its load.
-- `frame_names` (function) `src/frame_host.c:304` `static char *frame_names(const fh_host *h, int id)` -- if (h->slot[id].url == NULL || fbk_set_url(&h->tbl, id, h->slot[id].url) != 0) { fbk_remove(&h->tbl, id)...
-- `names_changed` (function) `src/frame_host.c:331` `static void names_changed(fh_host *h)` -- if (best < 0) break; last = fbk_serial(&h->tbl, best); for (int top = 0; top < 2; ++top) { if (h->tbl.f[best].parent...
-- `sync_names` (function) `src/frame_host.c:335` `static void sync_names(fh_host *h, int id)`
-- `collect_jobs` (function) `src/frame_host.c:382` `static int collect_jobs(fh_host *h)` -- j->media = h->media; j->fetch_ctx = h->fetch_ctx; j->id = id; j->names = frame_names(h, id); if (h->async) {...
-- `fh_set_async` (function) `src/frame_host.c:398` `void fh_set_async(fh_host *h, int on)`
-- `find_child` (function) `src/frame_host.c:402` `static int find_child(const fh_host *h, int parent, int token)`
-- `token_seen_by` (function) `src/frame_host.c:410` `static int token_seen_by(const fh_host *h, int dest, int from)` -- Token a receiving frame knows `from` by: from's own token when it is a direct child, otherwise * that of the...
-- `uid_of` (function) `src/frame_host.c:416` `static uint32_t uid_of(const fh_host *h, int id)`
-- `post_op` (function) `src/frame_host.c:437` `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
-- `apply_ops` (function) `src/frame_host.c:495` `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
-- `fh_apply_top` (function) `src/frame_host.c:526` `void fh_apply_top(fh_host *h, const tab_page *page)`
-- `tick_frame` (function) `src/frame_host.c:534` `static int tick_frame(fh_host *h, int i, int elapsed_ms)` -- One frame's timers.
-- `fh_set_geometry` (function) `src/frame_host.c:569` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
-- `fh_tick` (function) `src/frame_host.c:592` `int fh_tick(fh_host *h, int elapsed_ms)`
-- `fh_generation` (function) `src/frame_host.c:612` `unsigned fh_generation(const fh_host *h)`
-- `fh_console` (function) `src/frame_host.c:614` `const fb_buffer *fh_console(const fh_host *h)`
-- `fh_frame_view` (function) `src/frame_host.c:616` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
-- `fh_set_window_hooks` (function) `src/frame_host.c:632` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
-- `slot_of_uid` (function) `src/frame_host.c:639` `static int slot_of_uid(const fh_host *h, uint32_t uid)`
-- `fh_frame_uid` (function) `src/frame_host.c:646` `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
-- `fh_window_url` (function) `src/frame_host.c:654` `const char *fh_window_url(const fh_host *h, uint32_t uid)`
-- `fh_window_click` (function) `src/frame_host.c:659` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
-- `fh_window_click_at` (function) `src/frame_host.c:663` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
-- `fh_window_mouse` (function) `src/frame_host.c:676` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
+- `job_main` (function) `src/frame_host.c:193` `static void *job_main(void *arg)`
+- `job_abandon` (function) `src/frame_host.c:205` `static void job_abandon(fh_job *j)` -- } static void *job_main(void *arg) { fh_job *j = (fh_job *)arg; job_run(j); pthread_mutex_lock(&j->mu); j->done = 1...
+- `reap` (function) `src/frame_host.c:217` `static void reap(fh_host *h)` -- /* Owner thread: forget a job; a running one finishes and frees itself. static void job_abandon(fh_job *j) { if (j...
+- `fh_free` (function) `src/frame_host.c:236` `void fh_free(fh_host *h)`
+- `fh_count` (function) `src/frame_host.c:251` `int fh_count(const fh_host *h)`
+- `deliver_to` (function) `src/frame_host.c:258` `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
+- `integrate` (function) `src/frame_host.c:274` `static void integrate(fh_host *h, fh_job *j)` -- Installs a finished load into slot `id` and processes the ops of its load.
+- `frame_names` (function) `src/frame_host.c:305` `static char *frame_names(const fh_host *h, int id)` -- if (h->slot[id].url == NULL || fbk_set_url(&h->tbl, id, h->slot[id].url) != 0) { fbk_remove(&h->tbl, id)...
+- `names_changed` (function) `src/frame_host.c:332` `static void names_changed(fh_host *h)` -- if (best < 0) break; last = fbk_serial(&h->tbl, best); for (int top = 0; top < 2; ++top) { if (h->tbl.f[best].parent...
+- `sync_names` (function) `src/frame_host.c:336` `static void sync_names(fh_host *h, int id)`
+- `collect_jobs` (function) `src/frame_host.c:383` `static int collect_jobs(fh_host *h)` -- j->media = h->media; j->fetch_ctx = h->fetch_ctx; j->id = id; j->names = frame_names(h, id); if (h->async) {...
+- `fh_set_async` (function) `src/frame_host.c:399` `void fh_set_async(fh_host *h, int on)`
+- `find_child` (function) `src/frame_host.c:403` `static int find_child(const fh_host *h, int parent, int token)`
+- `token_seen_by` (function) `src/frame_host.c:411` `static int token_seen_by(const fh_host *h, int dest, int from)` -- Token a receiving frame knows `from` by: from's own token when it is a direct child, otherwise * that of the...
+- `uid_of` (function) `src/frame_host.c:417` `static uint32_t uid_of(const fh_host *h, int id)`
+- `post_op` (function) `src/frame_host.c:438` `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
+- `apply_ops` (function) `src/frame_host.c:496` `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
+- `fh_apply_top` (function) `src/frame_host.c:527` `void fh_apply_top(fh_host *h, const tab_page *page)`
+- `tick_frame` (function) `src/frame_host.c:535` `static int tick_frame(fh_host *h, int i, int elapsed_ms)` -- One frame's timers.
+- `fh_set_geometry` (function) `src/frame_host.c:570` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
+- `fh_tick` (function) `src/frame_host.c:593` `int fh_tick(fh_host *h, int elapsed_ms)`
+- `fh_generation` (function) `src/frame_host.c:613` `unsigned fh_generation(const fh_host *h)`
+- `fh_console` (function) `src/frame_host.c:615` `const fb_buffer *fh_console(const fh_host *h)`
+- `fh_frame_view` (function) `src/frame_host.c:617` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
+- `fh_set_window_hooks` (function) `src/frame_host.c:633` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
+- `slot_of_uid` (function) `src/frame_host.c:640` `static int slot_of_uid(const fh_host *h, uint32_t uid)`
+- `fh_frame_uid` (function) `src/frame_host.c:647` `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
+- `fh_window_url` (function) `src/frame_host.c:655` `const char *fh_window_url(const fh_host *h, uint32_t uid)`
+- `fh_window_click` (function) `src/frame_host.c:660` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
+- `fh_window_click_at` (function) `src/frame_host.c:664` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
+- `fh_window_mouse` (function) `src/frame_host.c:677` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
               ...`
-- `fh_window_key` (function) `src/frame_host.c:690` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
-- `fh_set_port_hook` (function) `src/frame_host.c:704` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
-- `fh_window_event` (function) `src/frame_host.c:711` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
+- `fh_window_key` (function) `src/frame_host.c:691` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
+- `fh_set_port_hook` (function) `src/frame_host.c:705` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
+- `fh_window_event` (function) `src/frame_host.c:712` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
 
 ## src/freebug.c
 Depends on: `include/freebug.h`
@@ -400,90 +400,100 @@ Depends on: `include/freebug.h`
 - `fb_level_name` (function) `src/freebug.c:110` `const char *fb_level_name(int level)`
 
 ## src/freedom.c
-Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
-- `print_usage` (function) `src/freedom.c:55` `static void print_usage(FILE *fp, const char *prog)`
-- `is_https_url` (function) `src/freedom.c:84` `static int is_https_url(const char *s)`
-- `is_http_url` (function) `src/freedom.c:88` `static int is_http_url(const char *s)`
-- `is_overlay_http` (function) `src/freedom.c:93` `static int is_overlay_http(const char *s)` -- fprintf(fp, "  --dump-video-url: headless, print the first detected video source URL to stdout (no truncation)\n")...
-- `now_us` (function) `src/freedom.c:149` `static uint64_t now_us(void)`
-- `timings_ensure_init` (function) `src/freedom.c:155` `static void timings_ensure_init(void)`
-- `timings_enabled` (function) `src/freedom.c:159` `static int timings_enabled(void)`
-- `timings_dump` (function) `src/freedom.c:163` `static void timings_dump(void)`
-- `hl_frame_top_msg` (function) `src/freedom.c:215` `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)`
-- `user_impersonate_enabled` (function) `src/freedom.c:236` `static int user_impersonate_enabled(void)`
-- `read_file` (function) `src/freedom.c:243` `static char *read_file(const char *path, size_t *out_len)` -- User opt-in for TLS-impersonation blend: --impersonate or FREEDOM_IMPERSONATE=1.
-- `headless_load_hosts` (function) `src/freedom.c:261` `static void headless_load_hosts(void)`
-- `apply_identity` (function) `src/freedom.c:281` `static void apply_identity(sf_config *cfg)`
-- `apply_as_gui` (function) `src/freedom.c:286` `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)`
-- `is_blank_text` (function) `src/freedom.c:324` `static int is_blank_text(const char *s)` -- .js_mode       = mode, .host_in_js    = host[0] != '\0' && g_js_hosts != NULL && hb_is_allowlisted(g_js_hosts...
-- `print_doc` (function) `src/freedom.c:337` `static void print_doc(const rd_doc *doc)` -- Writes the render document as deterministic, flowing plain text for a terminal and for an AI agent (content as data...
-- `print_console` (function) `src/freedom.c:430` `static void print_console(const fb_buffer *log)` -- Prints the captured Freebug console (the developer-visible JS transcript) to stdout, one entry per line, prefixed...
-- `print_dom` (function) `src/freedom.c:447` `static void print_dom(const rd_doc *doc)` -- Prints the paint-ready render tree (dom_debug) to stdout.
-- `print_dom_css` (function) `src/freedom.c:462` `static void print_dom_css(const rd_doc *doc)` -- Prints the CSS property inspector (dd_format_css) to stdout.
-- `gets` (function) `src/freedom.c:482` `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
-- `headless_fetch` (function) `src/freedom.c:486` `static int headless_fetch(void *ctx, const char *method, const char *url,
+Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/gpu_proc.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
+- `print_usage` (function) `src/freedom.c:56` `static void print_usage(FILE *fp, const char *prog)`
+- `is_https_url` (function) `src/freedom.c:85` `static int is_https_url(const char *s)`
+- `is_http_url` (function) `src/freedom.c:89` `static int is_http_url(const char *s)`
+- `is_overlay_http` (function) `src/freedom.c:94` `static int is_overlay_http(const char *s)` -- fprintf(fp, "  --dump-video-url: headless, print the first detected video source URL to stdout (no truncation)\n")...
+- `now_us` (function) `src/freedom.c:150` `static uint64_t now_us(void)`
+- `timings_ensure_init` (function) `src/freedom.c:156` `static void timings_ensure_init(void)`
+- `timings_enabled` (function) `src/freedom.c:160` `static int timings_enabled(void)`
+- `timings_dump` (function) `src/freedom.c:164` `static void timings_dump(void)`
+- `hl_frame_top_msg` (function) `src/freedom.c:216` `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)`
+- `user_impersonate_enabled` (function) `src/freedom.c:237` `static int user_impersonate_enabled(void)`
+- `read_file` (function) `src/freedom.c:244` `static char *read_file(const char *path, size_t *out_len)` -- User opt-in for TLS-impersonation blend: --impersonate or FREEDOM_IMPERSONATE=1.
+- `headless_load_hosts` (function) `src/freedom.c:262` `static void headless_load_hosts(void)`
+- `apply_identity` (function) `src/freedom.c:282` `static void apply_identity(sf_config *cfg)`
+- `apply_as_gui` (function) `src/freedom.c:287` `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)`
+- `is_blank_text` (function) `src/freedom.c:325` `static int is_blank_text(const char *s)` -- .js_mode       = mode, .host_in_js    = host[0] != '\0' && g_js_hosts != NULL && hb_is_allowlisted(g_js_hosts...
+- `print_doc` (function) `src/freedom.c:338` `static void print_doc(const rd_doc *doc)` -- Writes the render document as deterministic, flowing plain text for a terminal and for an AI agent (content as data...
+- `print_console` (function) `src/freedom.c:431` `static void print_console(const fb_buffer *log)` -- Prints the captured Freebug console (the developer-visible JS transcript) to stdout, one entry per line, prefixed...
+- `print_dom` (function) `src/freedom.c:448` `static void print_dom(const rd_doc *doc)` -- Prints the paint-ready render tree (dom_debug) to stdout.
+- `print_dom_css` (function) `src/freedom.c:463` `static void print_dom_css(const rd_doc *doc)` -- Prints the CSS property inspector (dd_format_css) to stdout.
+- `gets` (function) `src/freedom.c:483` `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
+- `headless_fetch` (function) `src/freedom.c:487` `static int headless_fetch(void *ctx, const char *method, const char *url,
                        ...` -- tab_fetch_fn for the headless renderer: a policy-checked subresource fetch for page XHR/fetch and external <script...
-- `foldback_cookies` (function) `src/freedom.c:576` `static void foldback_cookies(const char *url, const char *jar)` -- Folds a page's document.cookie jar ("a=1; b=2") back into the ephemeral network * jar, one pair at a time, so JS-set...
-- `print_css_drops` (function) `src/freedom.c:600` `static void print_css_drops(const char *html, size_t len)` -- Prints the author-CSS drop report for `html`, sorted by occurrence count.
-- `hl_font_stash_free` (function) `src/freedom.c:645` `static void hl_font_stash_free(hl_font_stash *s)`
-- `hl_css_sink` (function) `src/freedom.c:658` `static void hl_css_sink(void *vctx, const char *url,
+- `foldback_cookies` (function) `src/freedom.c:577` `static void foldback_cookies(const char *url, const char *jar)` -- Folds a page's document.cookie jar ("a=1; b=2") back into the ephemeral network * jar, one pair at a time, so JS-set...
+- `print_css_drops` (function) `src/freedom.c:601` `static void print_css_drops(const char *html, size_t len)` -- Prints the author-CSS drop report for `html`, sorted by occurrence count.
+- `hl_font_stash_free` (function) `src/freedom.c:646` `static void hl_font_stash_free(hl_font_stash *s)`
+- `hl_css_sink` (function) `src/freedom.c:659` `static void hl_css_sink(void *vctx, const char *url,
                         const char *body, si...` -- tab_css_sink_fn for headless: retains served 2xx CSS bodies (serial and pool paths alike) with an absolute https...
-- `hl_font_fetch` (function) `src/freedom.c:695` `static int hl_font_fetch(void *vctx, const char *url,
+- `hl_font_fetch` (function) `src/freedom.c:696` `static int hl_font_fetch(void *vctx, const char *url,
                          int *out_status, c...` -- wf_fetch_fn around the headless policy gate (font bytes download like any * other subresource of this page). data...
-- `render_page` (function) `src/freedom.c:723` `static int render_page(const char *html, size_t len, const char *top_url,
+- `render_page` (function) `src/freedom.c:724` `static int render_page(const char *html, size_t len, const char *top_url,
                        ...`
-- `pool` (function) `src/freedom.c:790` `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
-- `first` (function) `src/freedom.c:804` `* always cleared first (fetch_and_render may paint several pages per
+- `pool` (function) `src/freedom.c:792` `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
+- `first` (function) `src/freedom.c:806` `* always cleared first (fetch_and_render may paint several pages per
      * process). A NULL top_...`
-- `only` (function) `src/freedom.c:876` `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
-- `sf_reason` (function) `src/freedom.c:1002` `static const char *sf_reason(sf_status ss)`
-- `fetch_and_render_one` (function) `src/freedom.c:1024` `static int fetch_and_render_one(const char *url, char **out_nav)` -- Fetches one url with secure_fetch and renders the result.
-- `BLOCKED` (function) `src/freedom.c:1052` `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
-- `elsewhere` (function) `src/freedom.c:1092` `* page whose script immediately forwards elsewhere (e.g. a search engine's
+- `only` (function) `src/freedom.c:878` `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
+- `sf_reason` (function) `src/freedom.c:1004` `static const char *sf_reason(sf_status ss)`
+- `fetch_and_render_one` (function) `src/freedom.c:1026` `static int fetch_and_render_one(const char *url, char **out_nav)` -- Fetches one url with secure_fetch and renders the result.
+- `BLOCKED` (function) `src/freedom.c:1054` `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
+- `elsewhere` (function) `src/freedom.c:1094` `* page whose script immediately forwards elsewhere (e.g. a search engine's
  * JS-capability inter...`
-- `parent` (function) `src/freedom.c:1118` `* gated by the parent (ln_resolve: a local target stays under the document's
+- `parent` (function) `src/freedom.c:1120` `* gated by the parent (ln_resolve: a local target stays under the document's
  * directory, a remo...`
-- `run_headless` (function) `src/freedom.c:1155` `static int run_headless(const char *target)`
-- `video_fetch_with_fallback` (function) `src/freedom.c:1192` `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
+- `run_headless` (function) `src/freedom.c:1157` `static int run_headless(const char *target)`
+- `video_fetch_with_fallback` (function) `src/freedom.c:1194` `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
                      ...` -- Fetches a URL with TLS fallbacks (PQ-hybrid -> classical KE -> allowlisted insecure), same chain as...
-- `run_dump_video` (function) `src/freedom.c:1303` `static int run_dump_video(const char *url)` -- -dump-video handler: fetches a video URL and writes the stream to a file * or stdout.
-- `main` (function) `src/freedom.c:1322` `int main(int argc, char **argv)`
+- `run_dump_video` (function) `src/freedom.c:1305` `static int run_dump_video(const char *url)` -- -dump-video handler: fetches a video URL and writes the stream to a file * or stdout.
+- `main` (function) `src/freedom.c:1324` `int main(int argc, char **argv)`
 
-## src/group_index.c
-Depends on: `include/group_index.h`
-- `key_ok` (function) `src/group_index.c:6` `static int key_ok(int k, size_t nkeys)`
-- `gi_build` (function) `src/group_index.c:10` `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items)`
+## src/gl_wire.c
+Depends on: `include/gl_wire.h`
+- `any_of` (function) `src/gl_wire.c:105` `static int any_of(uint32_t v, const uint32_t *set, size_t n)`
+- `in_set` (function) `src/gl_wire.c:112` `static int in_set(char k, uint32_t v)`
+- `feedback` (function) `src/gl_wire.c:115` `* transform feedback (out of scope) */ case 'T': return ANY(v, 0x8892, 0x8893, 0x8F36, 0x8F37, 0x8A11);`
+- `arg_ok` (function) `src/gl_wire.c:155` `static glw_status arg_ok(char k, uint32_t v)`
+- `rd32` (function) `src/gl_wire.c:174` `static uint32_t rd32(const uint8_t *p)`
+- `wr32` (function) `src/gl_wire.c:177` `static void wr32(uint8_t *p, uint32_t v)`
+- `glw_image_bytes` (function) `src/gl_wire.c:181` `size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type)`
+- `glw_uniform_comps` (function) `src/gl_wire.c:206` `uint32_t glw_uniform_comps(uint32_t kind)`
+- `glw_is_query` (function) `src/gl_wire.c:211` `int glw_is_query(uint16_t op)`
+- `has_nul` (function) `src/gl_wire.c:213` `static int has_nul(const uint8_t *b, uint32_t n)`
+- `blob_ok` (function) `src/gl_wire.c:219` `static glw_status blob_ok(const glw_cmd *c)` -- uint32_t glw_uniform_comps(uint32_t kind) { static const uint8_t C[GLW_UKIND_COUNT] = { 1, 2, 3, 4, 1, 2, 3, 4, 4...
+- `glw_next` (function) `src/gl_wire.c:245` `int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out)`
+- `glw_read_hdr` (function) `src/gl_wire.c:280` `glw_status glw_read_hdr(const uint8_t *buf, size_t len, glw_hdr *out)`
+- `glw_write_hdr` (function) `src/gl_wire.c:291` `void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h)`
+- `glw_check` (function) `src/gl_wire.c:295` `glw_status glw_check(const uint8_t *buf, size_t len, uint32_t *queries)`
+- `grow` (function) `src/gl_wire.c:311` `static int grow(uint8_t **buf, size_t *cap, size_t need)`
+- `glw_append` (function) `src/gl_wire.c:322` `glw_status glw_append(uint8_t **buf, size_t *len, size_t *cap, uint16_t op,
+                     ...`
+- `glw_reply_next` (function) `src/gl_wire.c:343` `int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out)`
+- `glw_reply_append` (function) `src/gl_wire.c:359` `glw_status glw_reply_append(uint8_t **buf, size_t *len, size_t *cap, uint32_t seq, int32_t value,...`
 
-## src/hls.c
-Depends on: `include/hls.h`, `include/request_policy.h`
-- `last_char` (function) `src/hls.c:43` `static const char *last_char(const char *s, size_t n, int c)` -- Finds the last occurrence of character `c` in `s` (length `n`). * Returns NULL if not found.
-- `name` (function) `src/hls.c:51` `* attr is the attribute name (e.g. "BANDWIDTH=");`
-- `parse_attr_long` (function) `src/hls.c:53` `static int parse_attr_long(const char *attrs, const char *end,
-                           const c...` -- Extracts a named attribute value from an #EXT-X-STREAM-INF attribute string. attr is the attribute name (e.g....
-- `parse_attr_resolution` (function) `src/hls.c:67` `static void parse_attr_resolution(const char *attrs, const char *end,
-                           ...` -- static int parse_attr_long(const char *attrs, const char *end, const char *attr, long *val) { size_t alen =...
-- `hls_parse` (function) `src/hls.c:85` `hls_status hls_parse(const char *text, size_t len, hls_playlist **out)`
-- `hls_select_variant` (function) `src/hls.c:215` `size_t hls_select_variant(const hls_playlist *pl, int max_w, int max_h)`
-- `hls_resolve_url` (function) `src/hls.c:236` `size_t hls_resolve_url(const char *base_url, const char *segment_url,
-                       char...`
-- `hls_playlist_free` (function) `src/hls.c:266` `void hls_playlist_free(hls_playlist *pl)`
-- `ts_sync_at` (function) `src/hls.c:281` `static int ts_sync_at(const unsigned char *b, size_t len, size_t off)` -- if (pl == NULL) return; for (size_t i = 0; i < pl->count; ++i) free(pl->segments[i].url); free(pl->segments); for...
-- `hls_segment_payload` (function) `src/hls.c:290` `long hls_segment_payload(long http_code, const unsigned char *body, size_t len)`
-- `https_authority` (function) `src/hls.c:309` `static int https_authority(const char *url, const char **a, size_t *alen)` -- The authority of an https URL ("host[:port]") as [*a, *a + *alen); 0 when the URL is not * https, has userinfo, or...
-- `host_parts` (function) `src/hls.c:321` `static int host_parts(const char *a, size_t alen, char host[HLS_HOST_MAX], char site[HLS_HOST_MAX...` -- Lowercased host (no port), its parent (everything after the first label) and its * registrable domain; 0 when the...
-- `authority_seen_before` (function) `src/hls.c:338` `static int authority_seen_before(const hls_playlist *pl, size_t i, const char *a, size_t alen)` -- size_t hl = colon != NULL ?
-- `hls_mirror_url` (function) `src/hls.c:348` `size_t hls_mirror_url(const hls_playlist *pl, const char *seg_abs, size_t k,
-                    ...`
-
-## src/host_conf.c
-Depends on: `include/host_conf.h`
-- `add_dir` (function) `src/host_conf.c:10` `static void add_dir(hcf_dirs *out, const char *path)`
-- `hcf_search_dirs` (function) `src/host_conf.c:20` `void hcf_search_dirs(const char *env, const char *home, hcf_dirs *out)`
-- `hcf_search_dirs_from_env` (function) `src/host_conf.c:32` `void hcf_search_dirs_from_env(hcf_dirs *out)`
-- `read_conf` (function) `src/host_conf.c:37` `static char *read_conf(const char *dir, const char *name)` -- add_dir(out, env); if (home != NULL && home[0] != '\0') { char user[HCF_PATH_MAX]; int n = snprintf(user, sizeof...
-- `load_into` (function) `src/host_conf.c:58` `static void load_into(hb_set *s, const char *dir, const char *name, hb_list list)`
-- `hcf_load_filter` (function) `src/host_conf.c:65` `hb_set *hcf_load_filter(const hcf_dirs *dirs)`
-- `hcf_load_allowlist` (function) `src/host_conf.c:76` `hb_set *hcf_load_allowlist(const hcf_dirs *dirs, const char *fname)`
+## src/gpu_exec.c
+Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
+- `process` (function) `src/gpu_exec.c:3` `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...`
+- `has_ext` (function) `src/gpu_exec.c:49` `static int has_ext(const char *list, const char *name)`
+- `gpu_exec_open` (function) `src/gpu_exec.c:57` `gpu_exec *gpu_exec_open(void)`
+- `ctx_free` (function) `src/gpu_exec.c:76` `static void ctx_free(gpu_exec *x, gctx *c)`
+- `gpu_exec_close` (function) `src/gpu_exec.c:88` `void gpu_exec_close(gpu_exec *x)`
+- `canvas_storage` (function) `src/gpu_exec.c:96` `static int canvas_storage(gctx *c, uint32_t w, uint32_t h)` -- } eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); if (c->live) eglDestroyContext(x->dpy...
+- `ctx_get` (function) `src/gpu_exec.c:123` `static gctx *ctx_get(gpu_exec *x, const glw_hdr *h)`
+- `raise_err` (function) `src/gpu_exec.c:154` `static void raise_err(gctx *c, GLenum e)`
+- `obj` (function) `src/gpu_exec.c:157` `static GLuint obj(gctx *c, int k, uint32_t id)` -- return c; } if (!eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, c->egl)) return NULL; if (c->w != (h->w ?...
+- `fbits` (function) `src/gpu_exec.c:163` `static float fbits(uint32_t v)`
+- `reply` (function) `src/gpu_exec.c:165` `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...`
+- `attribs_backed` (function) `src/gpu_exec.c:182` `static int attribs_backed(gctx *c)`
+- `elements_backed` (function) `src/gpu_exec.c:193` `static int elements_backed(gctx *c)`
+- `do_uniform` (function) `src/gpu_exec.c:200` `static void do_uniform(gctx *c, const glw_cmd *m)`
+- `name_of` (function) `src/gpu_exec.c:233` `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])` -- case GLW_U4I: glUniform4iv(u->loc, n, i); break; case GLW_UM2: glUniformMatrix2fv(u->loc, n, tr, f); break; case...
+- `read_rgba` (function) `src/gpu_exec.c:239` `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)` -- case GLW_U3UI: glUniform3uiv(u->loc, n, ui); break; case GLW_U4UI: glUniform4uiv(u->loc, n, ui); break; default...
+- `present` (function) `src/gpu_exec.c:252` `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)`
+- `fbo_target_bind` (function) `src/gpu_exec.c:275` `static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id)`
+- `take_error` (function) `src/gpu_exec.c:286` `static GLenum take_error(gctx *c)` -- return rc; } static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id) { GLuint n = id ? obj(c, K_FBO...
+- `gpu_exec_run` (function) `src/gpu_exec.c:293` `int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)`
 
 
 Next: [API_p12.md](API_p12.md)

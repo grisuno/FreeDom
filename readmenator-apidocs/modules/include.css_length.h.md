@@ -1,12 +1,12 @@
 # `include/css_length.h`
 
-> Source: [include/css_length.h:1](../../include/css_length.h#L1) | language `h` | coverage 60.0% | [API index](../index.md)
+> Source: [include/css_length.h:1](../../include/css_length.h#L1) | language `h` | coverage 63.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`cl_ctx`](#cl_ctx), [`cl_lp`](#cl_lp)
 - **Enums:** [`cl_status`](#cl_status)
-- **Functions:** [`prelude`](#prelude), [`cl_unit_is_font_relative`](#cl_unit_is_font_relative), [`cl_unit_font_ratio`](#cl_unit_font_ratio), [`here`](#here), [`length`](#length), [`cl_number`](#cl_number), [`cl_is_length_unit`](#cl_is_length_unit)
+- **Functions:** [`prelude`](#prelude), [`cl_unit_is_font_relative`](#cl_unit_is_font_relative), [`cl_unit_font_ratio`](#cl_unit_font_ratio), [`here`](#here), [`length`](#length), [`cl_number`](#cl_number), [`cl_is_length_unit`](#cl_is_length_unit), [`cl_cq_rewrite`](#cl_cq_rewrite), [`cl_has_cq_units`](#cl_has_cq_units)
 - **Macros:** [`CL_MAX_TOKEN`](#cl_max_token), [`CL_INITIAL_FONT_SIZE`](#cl_initial_font_size), [`CL_NORMAL_LINE_RATIO`](#cl_normal_line_ratio), [`CL_FALLBACK_EX_RATIO`](#cl_fallback_ex_ratio), [`CL_FALLBACK_CH_RATIO`](#cl_fallback_ch_ratio), [`CL_FALLBACK_CAP_RATIO`](#cl_fallback_cap_ratio), [`CL_FALLBACK_IC_RATIO`](#cl_fallback_ic_ratio)
 
 ## Type Diagram
@@ -314,6 +314,58 @@ Used to tell "unsupported unit" apart from "not a length".
 |---|---|---|---|
 | `unit` | `char *` |  |  |
 | `unit_len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="cl_cq_rewrite"></a>
+
+### `cl_cq_rewrite`
+
+`function` | [include/css_length.h:275](../../include/css_length.h#L275)
+
+```c
+size_t cl_cq_rewrite(const char *s, double w, double h, double fw, double fh, char *out, size_t cap);
+```
+
+Container query length units (CSS Contain 3 section 6; spec/css_length.md section 12).
+
+Rewrites every <number>cqw/cqh/cqi/cqb/cqmin/cqmax dimension of s into px against the query container's content box w x h; a side < 0 (unknown, or no eligible container) uses fw/fh, the small viewport. Strings, url(...) bodies and identifiers that merely contain the letters are copied untouched. Writes a NUL-terminated result to out and returns its length, or (size_t)-1 when it does not fit (the caller drops the value).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `w` | `double` |  |  |
+| `h` | `double` |  |  |
+| `fw` | `double` |  |  |
+| `fh` | `double` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+---
+
+<a id="cl_has_cq_units"></a>
+
+### `cl_has_cq_units`
+
+`function` | [include/css_length.h:279](../../include/css_length.h#L279)
+
+```c
+int cl_has_cq_units(const char *s);
+```
+
+1 when s holds at least one container query length dimension (same scanner).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
 
 **Returns:** `int`
 

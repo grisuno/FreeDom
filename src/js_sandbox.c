@@ -439,7 +439,13 @@ int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap,
 
     const char *p = stack;
     while (p < end && (*p == ' ' || *p == '\t')) p++;
-    if (end - p >= 3 && p[0] == 'a' && p[1] == 't' && p[2] == ' ') p += 3;
+    if (end - p >= 3 && p[0] == 'a' && p[1] == 't' && p[2] == ' ') {
+        p += 3;
+    } else {
+        /* SpiderMonkey frame: name@file:line:col (a name never holds '@'). */
+        for (const char *q = p; q < end; q++)
+            if (*q == '@') { p = q + 1; break; }
+    }
 
     /* The "file:line:col" lives inside the last "(...)" when present. */
     const char *loc = p, *loc_end = end;
@@ -595,6 +601,29 @@ js_status js_validate_source(const char *src, size_t len, const js_limits *lim) 
     return JS_OK;
 }
 
+/* __hostHide(obj[, prefix]): the host marks one of its own objects (a node wrapper, the
+ * window) so its internal keys are not listed to the page (JS_GeckoHideOwn,
+ * spec/js_native.md "Host keys"). Callable by page code too, but it can only hide what it
+ * could already delete; it opens nothing. */
+static JSValue js_host_hide(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val;
+    if (argc < 1 || !JS_IsObject(argv[0])) return JS_UNDEFINED;
+    const char *prefix = NULL;
+    if (argc >= 2 && JS_IsString(argv[1])) prefix = JS_ToCString(c, argv[1]);
+    int r = JS_GeckoHideOwn(c, argv[0], (prefix != NULL && prefix[0] != '\0') ? prefix : NULL);
+    if (prefix != NULL) JS_FreeCString(c, prefix);
+    if (r < 0 && JS_HasException(c)) return JS_EXCEPTION;
+    return JS_DupValue(c, argv[0]);
+}
+
+static int install_host_hide(JSContext *c) {
+    JSValue g = JS_GetGlobalObject(c);
+    JSValue fn = JS_NewCFunction(c, js_host_hide, "__hostHide", 2);
+    int r = JS_DefinePropertyValueStr(c, g, "__hostHide", fn, JS_PROP_CONFIGURABLE | JS_PROP_WRITABLE);
+    JS_FreeValue(c, g);
+    return r < 0 ? -1 : 0;
+}
+
 /* --- public: lifecycle --- */
 
 js_status js_context_new(const js_limits *lim, js_context **out) {
@@ -626,6 +655,13 @@ js_status js_context_new(const js_limits *lim, js_context **out) {
     /* JS_NewContext adds only compute intrinsics: no std/os/require/print. */
     c->ctx = JS_NewContext(c->rt);
     if (c->ctx == NULL) {
+        JS_FreeRuntime(c->rt);
+        free(c);
+        return JS_ERR_OOM;
+    }
+
+    if (install_host_hide(c->ctx) != 0) {
+        JS_FreeContext(c->ctx);
         JS_FreeRuntime(c->rt);
         free(c);
         return JS_ERR_OOM;
@@ -698,7 +734,13 @@ js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res) 
 
 js_status js_eval_named(js_context *ctx, const char *src, size_t len,
                         const char *filename, js_result *res) {
+    return js_eval_named_at(ctx, src, len, filename, 1, res);
+}
+
+js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
+                           const char *filename, int line, js_result *res) {
     if (ctx == NULL || src == NULL || res == NULL) return JS_ERR_NULL_ARG;
+    if (line < 1) line = 1;
     if (filename == NULL) filename = "<sandbox>";
 
     memset(res, 0, sizeof *res);
@@ -716,8 +758,9 @@ js_status js_eval_named(js_context *ctx, const char *src, size_t len,
     arm_deadline(ctx, ctx->limits.time_budget_ms);
 
     /* Phase 1: compile only, so syntax errors are distinct from runtime ones. */
-    JSValue compiled = JS_Eval(ctx->ctx, code, len, filename,
-                               JS_EVAL_FLAG_COMPILE_ONLY | JS_EVAL_TYPE_GLOBAL);
+    JSEvalOptions eo = { JS_EVAL_OPTIONS_VERSION, JS_EVAL_FLAG_COMPILE_ONLY | JS_EVAL_TYPE_GLOBAL,
+                         filename, line };
+    JSValue compiled = JS_Eval2(ctx->ctx, code, len, &eo);
     if (JS_IsException(compiled)) {
         int was_interrupted = ctx->interrupted;
         disarm_deadline(ctx); /* disarm before formatting the message */
@@ -1083,6 +1126,8 @@ static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,
     JSContext *r = JS_NewContext(c->rt);       /* compute intrinsics only */
     if (r == NULL) return JS_ThrowOutOfMemory(ctx);
     c->realms[c->nrealms++] = r;
+    /* the same engine inside: a frame's errors look like its parent's (spec/js_native.md) */
+    if (JS_GeckoErrorsOn(ctx) && JS_SetGeckoErrors(r) != 0) return JS_ThrowOutOfMemory(ctx);
     return JS_GetGlobalObject(r);
 }
 

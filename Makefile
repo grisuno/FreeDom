@@ -64,7 +64,10 @@ SF_LIBS    = -l:libcurl.so.4 -lssl -lcrypto -lpthread
 # css.o needs libm since M1.2c (matrix() QR decomposition: hypot/atan2/atan);
 # css.o links alongside lexbor in every HP_LIBS consumer.
 HP_LIBS    = $(LEXBOR_LIBS) -lm
-JS_LIBS    = -lm -lpthread
+GPU_LIBS   = $(shell pkg-config --libs egl glesv2)
+# The tab worker carries the WebGL recorder and the parent its GPU process client (spec/webgl.md);
+# both link with everything else that links a tab.
+JS_LIBS    = -lm -lpthread $(GPU_LIBS)
 LS_LIBS    = -lcrypto
 
 SRC_DIR    = src
@@ -128,7 +131,7 @@ WAMR_CFLAGS = -std=gnu99 $(QJS_OPT) -w -fPIE -fvisibility=hidden -fstack-protect
 vpath %.c $(sort $(dir $(WAMR_SRC)))
 # Everything that links the tab worker links WebAssembly with it (js_wasm calls into WAMR only
 # through wamr_glue, which is compiled with WAMR's own configuration).
-WASM_LINK  = $(BUILD_DIR)/js_wasm.o $(BUILD_DIR)/wamr_glue.o $(BUILD_DIR)/libwamr.a $(BUILD_DIR)/js_canvas.o $(BUILD_DIR)/canvas2d.o $(BUILD_DIR)/js_media.o $(BUILD_DIR)/media_probe.o $(BUILD_DIR)/media_frames.o
+WASM_LINK  = $(BUILD_DIR)/js_wasm.o $(BUILD_DIR)/wamr_glue.o $(BUILD_DIR)/libwamr.a $(BUILD_DIR)/js_canvas.o $(BUILD_DIR)/canvas2d.o $(BUILD_DIR)/js_media.o $(BUILD_DIR)/media_probe.o $(BUILD_DIR)/media_frames.o $(BUILD_DIR)/js_webgl.o $(BUILD_DIR)/gl_wire.o $(BUILD_DIR)/gpu_proc.o $(BUILD_DIR)/gpu_exec.o
 
 SOURCES   := $(wildcard $(SRC_DIR)/*.c)
 OBJECTS   := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
@@ -151,7 +154,7 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
              $(BUILD_DIR)/test_textfield $(BUILD_DIR)/test_form \
              $(BUILD_DIR)/test_image_decode $(BUILD_DIR)/test_box_style \
              $(BUILD_DIR)/test_flex_layout $(BUILD_DIR)/test_box_tree \
-             $(BUILD_DIR)/test_hostblock $(BUILD_DIR)/test_frame_broker $(BUILD_DIR)/test_js_wasm $(BUILD_DIR)/test_popup_link $(BUILD_DIR)/test_box_hit $(BUILD_DIR)/test_canvas2d $(BUILD_DIR)/test_img_memo $(BUILD_DIR)/test_input_queue $(BUILD_DIR)/test_page_load $(BUILD_DIR)/test_media_probe $(BUILD_DIR)/test_media_frames $(BUILD_DIR)/test_msg_port $(BUILD_DIR)/test_sha2 $(BUILD_DIR)/test_frame_host $(BUILD_DIR)/test_host_conf $(BUILD_DIR)/test_net_realm \
+             $(BUILD_DIR)/test_hostblock $(BUILD_DIR)/test_frame_broker $(BUILD_DIR)/test_js_wasm $(BUILD_DIR)/test_popup_link $(BUILD_DIR)/test_box_hit $(BUILD_DIR)/test_canvas2d $(BUILD_DIR)/test_img_memo $(BUILD_DIR)/test_input_queue $(BUILD_DIR)/test_page_load $(BUILD_DIR)/test_media_probe $(BUILD_DIR)/test_media_frames $(BUILD_DIR)/test_msg_port $(BUILD_DIR)/test_gl_wire $(BUILD_DIR)/test_gpu_proc $(BUILD_DIR)/test_sha2 $(BUILD_DIR)/test_frame_host $(BUILD_DIR)/test_host_conf $(BUILD_DIR)/test_net_realm \
              $(BUILD_DIR)/test_pdf_export $(BUILD_DIR)/test_js_policy \
              $(BUILD_DIR)/test_zoom $(BUILD_DIR)/test_identity $(BUILD_DIR)/test_download $(BUILD_DIR)/test_wl_display \
              $(BUILD_DIR)/test_webcaps $(BUILD_DIR)/test_compositor \
@@ -195,7 +198,7 @@ CSS_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(CSS_UNITS))
 CSS_SRC = $(patsubst %,$(SRC_DIR)/%.c,$(CSS_UNITS))
 
 # page_view is split by contract into units sharing src/page_view_internal.h.
-PV_UNITS = page_view pv_container pv_style pv_inline pv_media pv_live
+PV_UNITS = page_view pv_container pv_style pv_inline pv_media pv_live pv_svg_markup
 PV_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(PV_UNITS))
 PV_SRC = $(patsubst %,$(SRC_DIR)/%.c,$(PV_UNITS))
 
@@ -296,6 +299,9 @@ $(BUILD_DIR)/js_media.o: $(SRC_DIR)/js_media.c include/js_media.h include/media_
 	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
 
 # Canvas 2D + script images bridge (spec/js_canvas.md).
+$(BUILD_DIR)/js_webgl.o: $(SRC_DIR)/js_webgl.c $(SRC_DIR)/js_webgl_consts.h include/js_webgl.h include/gl_wire.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
+
 $(BUILD_DIR)/js_canvas.o: $(SRC_DIR)/js_canvas.c include/js_canvas.h include/canvas2d.h include/freedom_config.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -isystem $(QJS_DIR) -c $< -o $@
 
@@ -696,7 +702,7 @@ $(BUILD_DIR)/test_media_probe: $(TEST_DIR)/test_media_probe.c $(BUILD_DIR)/media
 # Video frames for drawImage(video) (spec/media_frames.md): pure wire + the isolated decoder.
 $(BUILD_DIR)/media_frames_run.o: $(SRC_DIR)/media_frames_run.c include/media_frames.h include/media_decoder.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(AV_CFLAGS) -c $< -o $@
-$(BUILD_DIR)/test_media_frames: $(TEST_DIR)/test_media_frames.c $(BUILD_DIR)/media_frames.o $(BUILD_DIR)/media_frames_run.o $(BUILD_DIR)/media_decoder.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_media_frames: $(TEST_DIR)/test_media_frames.c $(BUILD_DIR)/media_frames.o $(BUILD_DIR)/media_frames_run.o $(BUILD_DIR)/media_decoder.o $(BUILD_DIR)/os_sandbox.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(AV_CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(AV_LIBS) $(CMOCKA_LIBS)
 
 # Pending input events of a page (spec/input_queue.md). Pure.
@@ -725,6 +731,12 @@ $(BUILD_DIR)/test_popup_link: $(TEST_DIR)/test_popup_link.c $(BUILD_DIR)/popup_l
 # Pure cross-window MessagePort registry (spec/msg_port.md).
 $(BUILD_DIR)/test_msg_port: $(TEST_DIR)/test_msg_port.c $(BUILD_DIR)/msg_port.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+$(BUILD_DIR)/test_gl_wire: $(TEST_DIR)/test_gl_wire.c $(BUILD_DIR)/gl_wire.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+$(BUILD_DIR)/test_gpu_proc: $(TEST_DIR)/test_gpu_proc.c $(BUILD_DIR)/gpu_proc.o $(BUILD_DIR)/gpu_exec.o $(BUILD_DIR)/gl_wire.o $(BUILD_DIR)/os_sandbox.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(GPU_LIBS) $(CMOCKA_LIBS)
 
 # The single host-list loader (block.conf / allow.conf / js.conf search path).
 $(BUILD_DIR)/test_host_conf: $(TEST_DIR)/test_host_conf.c $(BUILD_DIR)/host_conf.o $(BUILD_DIR)/hostblock.o | $(BUILD_DIR)
@@ -1030,6 +1042,19 @@ fuzz-wasm: | $(BUILD_DIR)
 	  $(WAMR_DEFS) $(WAMR_INC) -std=gnu99 $(FUZZ_DIR)/fuzz_wasm.c $(SRC_DIR)/wamr_glue.c $(WAMR_SRC) \
 	  $(WAMR_DIR)/iwasm/common/arch/invokeNative_em64.s -lm -lpthread -o $(BUILD_DIR)/fuzz_wasm
 	mkdir -p $(BUILD_DIR)/corpus_wasm && cp -n $(FUZZ_DIR)/corpus_wasm/* $(BUILD_DIR)/corpus_wasm/ && ./$(BUILD_DIR)/fuzz_wasm $(BUILD_DIR)/corpus_wasm -max_total_time=$${FUZZ_SECS:-120} -rss_limit_mb=4096 -timeout=20
+
+# WebGL command stream (spec/webgl.md): every accepted stream re-encodes to the same bytes.
+fuzz-glw: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_gl_wire.c $(SRC_DIR)/gl_wire.c -o $(BUILD_DIR)/fuzz_gl_wire
+	./$(BUILD_DIR)/fuzz_gl_wire -max_total_time=60 -rss_limit_mb=2048
+
+# The GPU executor on the real driver (spec/webgl.md); seed written on first run.
+fuzz-gpu: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_gpu_exec.c $(SRC_DIR)/gpu_exec.c $(SRC_DIR)/gl_wire.c -o $(BUILD_DIR)/fuzz_gpu_exec $(GPU_LIBS)
+	mkdir -p $(BUILD_DIR)/corpus_gpu
+	ASAN_OPTIONS=detect_leaks=0 ./$(BUILD_DIR)/fuzz_gpu_exec $(BUILD_DIR)/corpus_gpu -max_total_time=300 -rss_limit_mb=4096 -timeout=10
 
 fuzz-mp: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \

@@ -2,6 +2,17 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/js_dom.c` -> `include/dom.h`
+- `src/js_dom.c` -> `include/freebug.h`
+- `src/js_dom.c` -> `include/html_parse.h`
+- `src/js_dom.c` -> `include/js_dom.h`
+- `src/js_dom.c` -> `include/js_intl.h`
+- `src/js_dom.c` -> `include/js_sandbox.h`
+- `src/js_dom.c` -> `include/web_storage.h`
+- `src/js_dom.c` -> `src/js_custom_elements.h`
+- `src/js_dom.c` -> `src/js_dom_ext.h`
+- `src/js_dom.c` -> `src/js_dom_internal.h`
+- `src/js_dom.c` -> `src/js_location_internal.h`
 - `src/js_dom.c` -> `src/js_native_internal.h`
 - `src/js_dom_ext.c` -> `include/js_dom.h`
 - `src/js_dom_ext.c` -> `include/js_sandbox.h`
@@ -57,6 +68,10 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_wasm.c` -> `include/js_wasm.h`
 - `src/js_wasm.c` -> `include/wamr_glue.h`
 - `src/js_wasm.c` -> `src/js_native_internal.h`
+- `src/js_webgl.c` -> `include/gl_wire.h`
+- `src/js_webgl.c` -> `include/js_webgl.h`
+- `src/js_webgl.c` -> `src/js_native_internal.h`
+- `src/js_webgl.c` -> `src/js_webgl_consts.h`
 - `src/link_nav.c` -> `include/link_nav.h`
 - `src/link_nav.c` -> `include/url.h`
 - `src/link_preview.c` -> `include/link_nav.h`
@@ -64,6 +79,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/local_store.c` -> `include/local_store.h`
 - `src/mask_cache.c` -> `include/mask_cache.h`
 - `src/media_decoder.c` -> `include/media_decoder.h`
+- `src/media_decoder.c` -> `include/os_sandbox.h`
 - `src/media_decoder.c` -> `include/util.h`
 - `src/media_frames.c` -> `include/media_frames.h`
 - `src/media_frames_run.c` -> `include/media_decoder.h`
@@ -117,6 +133,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/pv_live.c` -> `src/page_view_internal.h`
 - `src/pv_media.c` -> `src/page_view_internal.h`
 - `src/pv_style.c` -> `src/page_view_internal.h`
+- `src/pv_svg_markup.c` -> `src/page_view_internal.h`
 - `src/render_doc.c` -> `include/box_style.h`
 - `src/render_doc.c` -> `include/css.h`
 - `src/render_doc.c` -> `include/data_url.h`
@@ -153,9 +170,12 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/svg_raster.c` -> `include/svg_render.h`
 - `src/svg_render.c` -> `include/css_color.h`
 - `src/svg_render.c` -> `include/svg_render.h`
+- `src/tab.c` -> `include/gpu_proc.h`
 - `src/tab.c` -> `src/tab_internal.h`
+- `src/tab_child.c` -> `include/gl_wire.h`
 - `src/tab_child.c` -> `src/tab_internal.h`
 - `src/tab_child_ev.c` -> `src/tab_internal.h`
+- `src/tab_child_js.c` -> `include/js_webgl.h`
 - `src/tab_child_js.c` -> `src/tab_internal.h`
 - `src/tab_internal.h` -> `include/anchor.h`
 - `src/tab_internal.h` -> `include/anti_fp.h`
@@ -197,6 +217,8 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/tab_internal.h` -> `include/util.h`
 - `src/tab_internal.h` -> `include/wamr_glue.h`
 - `src/tab_internal.h` -> `include/web_storage.h`
+- `src/tab_parent.c` -> `include/gl_wire.h`
+- `src/tab_parent.c` -> `include/gpu_proc.h`
 - `src/tab_parent.c` -> `src/tab_internal.h`
 - `src/table_layout.c` -> `include/table_layout.h`
 - `src/text_case.c` -> `include/css.h`
@@ -302,6 +324,9 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_frame_host.c` -> `tests/tiny_mp4.h`
 - `tests/test_freebug.c` -> `include/freebug.h`
 - `tests/test_freedom.c` -> `include/image_decode.h`
+- `tests/test_gl_wire.c` -> `include/gl_wire.h`
+- `tests/test_gpu_proc.c` -> `include/gl_wire.h`
+- `tests/test_gpu_proc.c` -> `include/gpu_proc.h`
 - `tests/test_group_index.c` -> `include/group_index.h`
 - `tests/test_hls.c` -> `include/hls.h`
 - `tests/test_host_conf.c` -> `include/host_conf.h`
@@ -352,6 +377,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_media_frames.c` -> `include/media_decoder.h`
 - `tests/test_media_frames.c` -> `include/media_frames.h`
 - `tests/test_media_frames.c` -> `tests/tiny_mp4.h`
+- `tests/test_media_frames.c` -> `tests/tiny_ts.h`
 - `tests/test_media_probe.c` -> `include/media_probe.h`
 - `tests/test_msg_port.c` -> `include/msg_port.h`
 - `tests/test_nav_token.c` -> `include/nav_token.h`

@@ -58,3 +58,14 @@ hardened build. quickjs-ng requires `_GNU_SOURCE` for `alloca`, `localtime_r`, `
   skipped while `rt->hide_source` is set, and `js_function_toString` already renders a
   source-less function in the native form. No behaviour changes when the flag is never set.
   Contract in `spec/js_native.md`; covered by `tests/test_js_native.c`.
+- **2026-12-08 — Gecko error shape (`JS_SetGeckoErrors`, `JS_GeckoHideOwn`).** The UA says
+  Firefox, so an error must look like SpiderMonkey's from the inside: `stack` is an
+  `Error.prototype` accessor over a private slot (not an own data property), frames are
+  `name@file:line:col` with host code and native frames skipped, errors carry own
+  `fileName`/`lineNumber`/`columnNumber` before `message`, stack overflow is
+  `InternalError: too much recursion`, null access reads `can't access property "x" of null`,
+  `eval`/`Function` code is named `"<file> line N > eval"`, and a native/bound function prints
+  as `function name() {\n    [native code]\n}` without `get `/`set `. `JS_GeckoHideOwn` marks a
+  host object so `getOwnPropertyNames` skips its registered (or `_`-prefixed) non-enumerable
+  host keys. Inert unless `JS_SetGeckoErrors` is called on the context. Contract in
+  `spec/js_native.md`; covered by `tests/test_js_native.c` and `fuzz-js` (gecko pass).

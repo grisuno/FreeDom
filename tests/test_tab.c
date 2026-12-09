@@ -82,6 +82,69 @@ static void expect_eval(tab *t, const char *js, const char *expected) {
     tab_eval_result_free(&r);
 }
 
+
+/* WebGL (spec/webgl.md): a trusted page draws through the tab's GPU process; the pixels come back
+ * by readPixels and by the canvas itself (drawImage of the WebGL canvas into a 2D one). Without
+ * WebGL served, or on an untrusted page, getContext('webgl') is null. */
+static const char WEBGL_PAGE[] =
+    "<canvas id=c width=8 height=8></canvas><script>"
+    "var R='none'; var gl=document.getElementById('c').getContext('webgl');"
+    "if(gl){ function sh(t,s){ var x=gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); return x; }"
+    " var p=gl.createProgram(); gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a; void main(){ gl_Position=vec4(a,0.0,1.0); }'));"
+    " gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'precision mediump float; uniform vec4 col; void main(){ gl_FragColor=col; }'));"
+    " gl.linkProgram(p); var linked=gl.getProgramParameter(p,gl.LINK_STATUS); gl.useProgram(p);"
+    " var b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1]),gl.STATIC_DRAW);"
+    " var a=gl.getAttribLocation(p,'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);"
+    " gl.uniform4f(gl.getUniformLocation(p,'col'),1,0,0,1); gl.clearColor(0,0,1,1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES,0,3);"
+    " var px=new Uint8Array(4*64); gl.readPixels(0,0,8,8,gl.RGBA,gl.UNSIGNED_BYTE,px);"
+    " R=[linked, gl.getError(), String(gl), gl.getParameter(gl.VENDOR), px[0]>200&&px[2]<60, px[4*63+2]>200&&px[4*63]<60].join(','); }"
+    "</script>";
+
+static void test_webgl_draws_through_gpu_process(void **state) {
+    (void)state;
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_set_webgl(t, 1, NULL), 0);
+    assert_int_equal(tab_load_full(t, WEBGL_PAGE, sizeof WEBGL_PAGE - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    tab_eval_result r;
+    static const char Q[] = "R";
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_non_null(r.value);
+    if (strncmp(r.value, "true,0,", 7) != 0 && strstr(r.value, "WebGLRenderingContext") != NULL) {
+        tab_eval_result_free(&r);   /* no GPU on this host: the context was lost, nothing to check */
+        tab_close(t);
+        skip();
+    }
+    assert_string_equal(r.value, "true,0,[object WebGLRenderingContext],Mozilla,true,true");
+    tab_eval_result_free(&r);
+    /* the canvas shows the frame: drawImage(webglCanvas) into a 2D canvas */
+    expect_eval(t, "var d=document.createElement('canvas'); d.width=8; d.height=8; var x=d.getContext('2d');"
+                   " x.drawImage(document.getElementById('c'),0,0); var q=x.getImageData(0,0,8,8).data;"
+                   " String(q[4*56]>200&&q[4*56+2]<60)+','+String(q[4*7+2]>200&&q[4*7]<60)", "true,true");
+    /* WebGL and 2D exclude each other on one canvas */
+    expect_eval(t, "String(document.getElementById('c').getContext('2d'))", "null");
+    tab_close(t);
+
+    /* untrusted page: no WebGL at all, even with WebGL on */
+    assert_int_equal(tab_open(&t), TAB_OK);
+    assert_int_equal(tab_set_webgl(t, 1, NULL), 0);
+    assert_int_equal(tab_load_full(t, WEBGL_PAGE, sizeof WEBGL_PAGE - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "R+','+typeof WebGLRenderingContext", "none,undefined");
+    tab_close(t);
+
+    /* trusted page, WebGL off (the default) */
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    assert_int_equal(tab_load_full(t, WEBGL_PAGE, sizeof WEBGL_PAGE - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "R", "none");
+    tab_close(t);
+}
+
 /* --- lifecycle --- */
 
 static void test_open_close(void **state) {
@@ -2059,7 +2122,7 @@ static void test_eval_sees_dom(void **state) {
 static void test_worker_deep_recursion_and_runaway(void **state) {
     fixture *f = (fixture *)*state;
     expect_eval(f->t, "var fr=function(n){return n?1+fr(n-1):0}; fr(2000)", "2000");
-    expect_eval(f->t, "var gr=function(){return gr()+1}; try{ gr(); 'no' }catch(e){ e instanceof RangeError ? 'caught' : 'other' }",
+    expect_eval(f->t, "var gr=function(){return gr()+1}; try{ gr(); 'no' }catch(e){ e instanceof InternalError && e.message==='too much recursion' ? 'caught' : 'other' }",
                 "caught");
     expect_eval(f->t, "1+1", "2");   /* the worker is still alive and answering */
 }
@@ -2072,7 +2135,12 @@ static void test_eval_sees_env(void **state) {
     expect_eval(f->t, "navigator.userAgent.indexOf('Firefox') >= 0", "true");
     expect_eval(f->t, "screen.width === 1920 && screen.height === 1080", "true");
     expect_eval(f->t, "Date.now() % 100", "0");
-    expect_eval(f->t, "typeof canvas.readback", "function");
+    expect_eval(f->t, "typeof __fpCanvas.readback", "function");
+    /* the seam is not a page-visible name: `canvas`/`audio` are free globals, as in Firefox
+     * (get.webgl.org's `canvas = getElementById(...)` silently kept the host object) */
+    expect_eval(f->t, "typeof canvas + ',' + typeof audio + ',' + Object.keys(window).indexOf('__fpCanvas')",
+                "undefined,undefined,-1");
+    expect_eval(f->t, "canvas = 5; audio = 6; canvas + audio", "11");
 }
 
 /* SOP/CORS confidentiality (gap audit #2): the JS sandbox exposes NO way to make a
@@ -3545,6 +3613,17 @@ static void test_blank_iframe_window_has_location(void **state) {
     expect_eval(t, "var bw=g.contentWindow; [bw.eval('1+1'), typeof bw.Array, typeof bw.setTimeout, typeof bw.JSON.parse,"
                    " bw.document===g.contentDocument, bw.location.href, bw.window===bw, bw.self===bw].join('|')",
                    "2|function|function|function|true|about:blank|true|true");
+    /* ...and it is its OWN realm (HTML 7.3.1, ECMA-262 9.3): its builtins are not ours, what its
+     * eval creates belongs to it, and the page's globals reach it through the window. In one
+     * shared realm `bw.Array===Array` was true: a frame that is not a frame. */
+    expect_eval(t, "[bw.Array===Array, bw.Object===Object, bw.eval('[]') instanceof Array,"
+                   " bw.eval('[]') instanceof bw.Array, Array.isArray(bw.eval('[]')), bw.Function('return 1')() ,"
+                   " bw.eval('typeof navigator+typeof document+(window===self)+(document===parent.document?1:0)'),"
+                   " bw.eval('typeof Error.prototype.stack'), Object.getPrototypeOf(bw.eval('({})'))===bw.Object.prototype,"
+                   " bw.eval('(function(){ try{ null.x }catch(e){ return e instanceof TypeError } })()'),"
+                   " typeof bw.SharedArrayBuffer].join('|')",
+                   "false|false|false|true|true|1|objectobjecttrue0|string|true|true|undefined");
+    expect_eval(t, "bw.eval('var leak=5'); String(typeof leak)+'|'+bw.leak", "undefined|5");
     /* a blank frame fires `load` in a task once it is in the document (HTML 7.3.1) */
     expect_eval(t, "var lz=0; var b=document.createElement('iframe'); b.onload=function(){ lz++; };"
                    " document.body.appendChild(b); String(lz)", "0");
@@ -3557,6 +3636,8 @@ static void test_blank_iframe_window_has_location(void **state) {
     /* same-origin: a whole Window synchronously (Google's BotGuard runs win.eval(code) on /_/bscframe) */
     expect_eval(t, "var sw=s.contentWindow; [sw.eval('2*3'), typeof sw.Array, typeof sw.postMessage, sw===s.contentWindow,"
                    " sw.location.pathname, typeof sw.document].join('|')", "6|function|function|true|/inner|object");
+    expect_eval(t, "[sw.Array===Array, sw.eval('[]') instanceof sw.Array, sw.eval('location.pathname'), sw.eval('top===parent')].join('|')",
+                   "false|true|/inner|true");
     expect_eval(t, "var c=document.createElement('iframe'); c.src='https://other.test/x'; document.body.appendChild(c);"
                    " (function(){ try{ return c.contentWindow.location.href; }catch(e){ return e.name; } })()+'|'+typeof c.contentWindow.eval", "SecurityError|undefined");
     tab_close(t);
@@ -4543,6 +4624,37 @@ static void test_raf_is_frame_paced(void **state) {
         tab_page_free(&p);
     }
     expect_eval(t, "(n>=4&&n<=5)+'|'+(f>=60&&f<=66)", "true|true");
+    tab_close(t);
+}
+
+/* The rAF callback receives the frame's DOMHighResTimeStamp (HTML 8.10), on the same clock as
+ * performance.now(): a stamp that is always 0 told a bot detector the frames were fake. */
+static void test_raf_timestamp_is_frame_time(void **state) {
+    (void)state;
+    static const char H[] =
+        "<html><head><title>t</title></head><body><script>var ts=[], pn=[];"
+        "function loop(x){ ts.push(x); pn.push(performance.now()); if(ts.length<5) requestAnimationFrame(loop); }"
+        "requestAnimationFrame(loop);"
+        "</script></body></html>";
+    tab *t = NULL;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);                /* trusted page: the 1 ms clock */
+    tab_page p;
+    assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://a.test/", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    for (int i = 0; i < 8; ++i) {
+        struct timespec fr = { 0, 20 * 1000 * 1000 };
+        nanosleep(&fr, NULL);                 /* real frames take real time */
+        assert_int_equal(tab_tick(t, 16, &p), TAB_OK);
+        tab_page_free(&p);
+    }
+    /* Positive, rising, never ahead of the clock the callback reads. */
+    expect_eval(t, "ts.length>=4 && ts.every(function(x,i){ return typeof x==='number' && x>0 && x<=pn[i]"
+                   " && (i===0||x>ts[i-1]); })", "true");
+    expect_eval(t, "var q=null; requestIdleCallback(function(d){ q=d.timeRemaining(); }); 0", "0");
+    assert_int_equal(tab_tick(t, 16, &p), TAB_OK);
+    tab_page_free(&p);
+    expect_eval(t, "q>0 && q<=50", "true");
     tab_close(t);
 }
 
@@ -5835,6 +5947,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_host_keys_reach_focused_control),
         cmocka_unit_test(test_headers_iterate_like_fetch),
         cmocka_unit_test(test_blank_iframe_window_has_location),
+        cmocka_unit_test(test_webgl_draws_through_gpu_process),
         cmocka_unit_test(test_trusted_task_budget_after_load),
         cmocka_unit_test(test_canvas_draws_and_reaches_view),
         cmocka_unit_test(test_canvas_draw_in_timer_is_not_unchanged),
@@ -5845,6 +5958,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_video_frames_draw_into_canvas),
         cmocka_unit_test(test_native_classes_survive_mixed_loads),
         cmocka_unit_test(test_raf_is_frame_paced),
+        cmocka_unit_test(test_raf_timestamp_is_frame_time),
         cmocka_unit_test(test_detached_video_has_no_row),
         cmocka_unit_test(test_noscript_style_ignored_when_js_runs),
         cmocka_unit_test(test_popup_has_opener_only_when_flagged),

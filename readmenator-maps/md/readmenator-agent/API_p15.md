@@ -1,6 +1,27 @@
 # API (page 15 of 17)
 Previous: [API_p14.md](API_p14.md)
 
+## src/profile.c
+Depends on: `include/disk_store.h`, `include/profile.h`
+- `join_path` (function) `src/profile.c:29` `static int join_path(const profile_ctx *ctx, const char *name,
+                     char *out, si...`
+- `keyfile_create` (function) `src/profile.c:36` `static profile_status keyfile_create(const char *dir, const char *path,
+                         ...` -- #include <unistd.h> #include <openssl/crypto.h> #include <openssl/rand.h> #define PROFILE_KEYFILE_LEN (LS_SALT_LEN +...
+- `profile_open` (function) `src/profile.c:59` `profile_status profile_open(profile_ctx *ctx, const char *dir)`
+- `map_ds` (function) `src/profile.c:98` `static profile_status map_ds(ds_status ds)`
+- `profile_load` (function) `src/profile.c:112` `profile_status profile_load(const profile_ctx *ctx, prefs_state *out)`
+- `profile_save` (function) `src/profile.c:133` `profile_status profile_save(const profile_ctx *ctx, const prefs_state *p)`
+- `profile_close` (function) `src/profile.c:149` `void profile_close(profile_ctx *ctx)`
+
+## src/pv_canvas.c
+Depends on: `include/freedom_config.h`, `include/page_view.h`
+- `pv_canvas_add` (function) `src/pv_canvas.c:12` `pv_status pv_canvas_add(pv_view *v, int32_t node, uint32_t w, uint32_t h, const uint8_t *argb)`
+- `pv_canvas_find` (function) `src/pv_canvas.c:37` `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node)`
+- `pv_canvas_count` (function) `src/pv_canvas.c:43` `size_t pv_canvas_count(const pv_view *v)`
+- `pv_canvas_at` (function) `src/pv_canvas.c:45` `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i)`
+- `pv_canvas_clear` (function) `src/pv_canvas.c:49` `void pv_canvas_clear(pv_view *v)`
+- `pv_canvas_src_node` (function) `src/pv_canvas.c:58` `int32_t pv_canvas_src_node(const char *src)`
+
 ## src/pv_container.c
 Depends on: `src/page_view_internal.h`
 - `node_next` (function) `src/pv_container.c:14` `lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` -- pv_container — author flex/grid containers as structure: the builder helpers, the container registry and the per-run...
@@ -115,12 +136,9 @@ stati...`
                         /* The innermo...`
 - `float` (function) `src/pv_inline.c:1369` `* genuinely nested float (oid != id) takes the deferred-column path. */
     if (cont->float_oid =...`
-- `sz_count` (function) `src/pv_inline.c:1416` `static lxb_status_t sz_count(const lxb_char_t *data, size_t len, void *ctx)` -- Serialises an element subtree (the element itself included) into a fresh NUL-terminated buffer.
-- `sz_write` (function) `src/pv_inline.c:1424` `static lxb_status_t sz_write(const lxb_char_t *data, size_t len, void *ctx)`
-- `serialize_subtree` (function) `src/pv_inline.c:1432` `char *serialize_subtree(const lxb_dom_node_t *n, size_t *out_len)`
-- `collapse_ws` (function) `src/pv_inline.c:1451` `char *collapse_ws(const char *s, size_t n)` -- if (total == 0 || total > SV_MAX_INPUT) return NULL; char *buf = (char *)calloc(1, total + 1u); if (buf == NULL)...
-- `pv_frame_marked` (function) `src/pv_inline.c:1472` `int pv_frame_marked(const lxb_dom_node_t *n)`
-- `parse_dim` (function) `src/pv_inline.c:1481` `int parse_dim(const lxb_char_t *s, size_t len)`
+- `collapse_ws` (function) `src/pv_inline.c:1408` `char *collapse_ws(const char *s, size_t n)` -- The DESCRIPTOR must learn it too: the presentation layer lays a container out from the table, so leaving the...
+- `pv_frame_marked` (function) `src/pv_inline.c:1429` `int pv_frame_marked(const lxb_dom_node_t *n)`
+- `parse_dim` (function) `src/pv_inline.c:1438` `int parse_dim(const lxb_char_t *s, size_t len)`
 
 ## src/pv_live.c
 Depends on: `src/page_view_internal.h`
@@ -217,6 +235,17 @@ void apply_css_...`
  * (the ...`
 - `css_to_fx_justify` (function) `src/pv_style.c:782` `int css_to_fx_justify(css_justify j)` -- Maps a css_justify (resolved by the css cascade) to a flex_layout fx_justify. * Unset / start / unknown all fall to...
 
+## src/pv_svg_markup.c
+Depends on: `src/page_view_internal.h`
+- `svm_put` (function) `src/pv_svg_markup.c:22` `static void svm_put(svm_buf *o, const char *s, size_t n)`
+- `svm_puts` (function) `src/pv_svg_markup.c:38` `static void svm_puts(svm_buf *o, const char *s)`
+- `svm_escaped` (function) `src/pv_svg_markup.c:41` `static void svm_escaped(svm_buf *o, const lxb_char_t *s, size_t n, int attr)` -- while (nc < o->n + n + 1) nc *= 2; char *g = (char *)realloc(o->b, nc); if (g == NULL) { o->bad = 1; return; } o->b...
+- `svm_paint` (function) `src/pv_svg_markup.c:60` `static void svm_paint(svm_buf *o, const char *name, int v)`
+- `svm_node` (function) `src/pv_svg_markup.c:69` `static void svm_node(svm_buf *o, const lxb_dom_node_t *n, int root, int depth,
+                  ...`
+- `pv_svg_markup` (function) `src/pv_svg_markup.c:117` `char *pv_svg_markup(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache,
+     ...`
+
 ## src/render_doc.c
 Depends on: `include/box_style.h`, `include/css.h`, `include/data_url.h`, `include/render_doc.h`, `include/url.h`, `include/util.h`
 - `utf8_sanitized_dup` (function) `src/render_doc.c:28` `static char *utf8_sanitized_dup(const char *s)`
@@ -230,22 +259,22 @@ Depends on: `include/box_style.h`, `include/css.h`, `include/data_url.h`, `inclu
 static void gate_box_image_...`
 - `rd_build` (function) `src/render_doc.c:299` `rd_status rd_build(const pv_view *view, rdp_caps caps,
                    const char *top_level_u...`
-- `unset` (function) `src/render_doc.c:723` `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
-- `rd_free` (function) `src/render_doc.c:761` `void rd_free(rd_doc *d)`
-- `rd_canvas_find` (function) `src/render_doc.c:779` `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)`
-- `rd_count` (function) `src/render_doc.c:784` `size_t rd_count(const rd_doc *d)`
-- `rd_at` (function) `src/render_doc.c:788` `const rd_block *rd_at(const rd_doc *d, size_t i)`
-- `rd_box_count` (function) `src/render_doc.c:793` `size_t rd_box_count(const rd_doc *d)`
-- `rd_box_at` (function) `src/render_doc.c:797` `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
-- `rd_cont_count` (function) `src/render_doc.c:802` `size_t rd_cont_count(const rd_doc *d)`
-- `rd_cont_at` (function) `src/render_doc.c:806` `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
-- `rd_kind_name` (function) `src/render_doc.c:811` `const char *rd_kind_name(rd_kind k)`
-- `rd_block_heading_level` (function) `src/render_doc.c:825` `int rd_block_heading_level(const rd_block *b)`
-- `rd_block_tag` (function) `src/render_doc.c:836` `const char *rd_block_tag(const rd_block *b)`
-- `rd_input_label` (function) `src/render_doc.c:867` `const char *rd_input_label(int input_type)`
-- `rd_input_invisible` (function) `src/render_doc.c:887` `int rd_input_invisible(int input_type)`
-- `rd_image_label` (function) `src/render_doc.c:891` `const char *rd_image_label(rdp_img_decision d)`
-- `rd_image_fail_label` (function) `src/render_doc.c:902` `const char *rd_image_fail_label(img_fail_reason reason)`
+- `unset` (function) `src/render_doc.c:728` `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
+- `rd_free` (function) `src/render_doc.c:766` `void rd_free(rd_doc *d)`
+- `rd_canvas_find` (function) `src/render_doc.c:784` `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)`
+- `rd_count` (function) `src/render_doc.c:789` `size_t rd_count(const rd_doc *d)`
+- `rd_at` (function) `src/render_doc.c:793` `const rd_block *rd_at(const rd_doc *d, size_t i)`
+- `rd_box_count` (function) `src/render_doc.c:798` `size_t rd_box_count(const rd_doc *d)`
+- `rd_box_at` (function) `src/render_doc.c:802` `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
+- `rd_cont_count` (function) `src/render_doc.c:807` `size_t rd_cont_count(const rd_doc *d)`
+- `rd_cont_at` (function) `src/render_doc.c:811` `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
+- `rd_kind_name` (function) `src/render_doc.c:816` `const char *rd_kind_name(rd_kind k)`
+- `rd_block_heading_level` (function) `src/render_doc.c:830` `int rd_block_heading_level(const rd_block *b)`
+- `rd_block_tag` (function) `src/render_doc.c:841` `const char *rd_block_tag(const rd_block *b)`
+- `rd_input_label` (function) `src/render_doc.c:872` `const char *rd_input_label(int input_type)`
+- `rd_input_invisible` (function) `src/render_doc.c:892` `int rd_input_invisible(int input_type)`
+- `rd_image_label` (function) `src/render_doc.c:896` `const char *rd_image_label(rdp_img_decision d)`
+- `rd_image_fail_label` (function) `src/render_doc.c:907` `const char *rd_image_fail_label(img_fail_reason reason)`
 
 ## src/render_policy.c
 Depends on: `include/data_url.h`, `include/render_policy.h`, `include/request_policy.h`
@@ -457,44 +486,6 @@ Depends on: `include/smooth_scroll.h`
 - `sms_sample` (function) `src/smooth_scroll.c:35` `double sms_sample(sms_state *s, double now_ms)`
 - `sms_goal` (function) `src/smooth_scroll.c:59` `double sms_goal(const sms_state *s)`
 - `sms_active` (function) `src/smooth_scroll.c:64` `int sms_active(const sms_state *s)`
-
-## src/subreq_batch.c
-Depends on: `include/subreq_batch.h`
-- `dup_n` (function) `src/subreq_batch.c:37` `static char *dup_n(const char *s, size_t n)`
-- `res_clear` (function) `src/subreq_batch.c:46` `static void res_clear(sqb_res *r)`
-- `job_free` (function) `src/subreq_batch.c:51` `static void job_free(sqb_job *j)`
-- `batch_destroy` (function) `src/subreq_batch.c:58` `static void batch_destroy(sqb *b)`
-- `job_main` (function) `src/subreq_batch.c:65` `static void *job_main(void *arg)`
-- `sqb_new` (function) `src/subreq_batch.c:97` `sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx)`
-- `sqb_new_owned` (function) `src/subreq_batch.c:101` `sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *))`
-- `sqb_submit` (function) `src/subreq_batch.c:127` `int sqb_submit(sqb *b, int refused, const sqb_req *req)`
-- `sqb_count` (function) `src/subreq_batch.c:154` `size_t sqb_count(const sqb *b)`
-- `sqb_wait_all` (function) `src/subreq_batch.c:156` `void sqb_wait_all(sqb *b)`
-- `all_done_locked` (function) `src/subreq_batch.c:164` `static int all_done_locked(const sqb *b)`
-- `sqb_wait_ready` (function) `src/subreq_batch.c:169` `size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap)`
-- `sqb_remove` (function) `src/subreq_batch.c:191` `void sqb_remove(sqb *b, const size_t *idx, size_t k)`
-- `sqb_result` (function) `src/subreq_batch.c:213` `const sqb_res *sqb_result(const sqb *b, size_t i)`
-- `sqb_reset` (function) `src/subreq_batch.c:217` `void sqb_reset(sqb *b)`
-- `sqb_abandon` (function) `src/subreq_batch.c:224` `void sqb_abandon(sqb *b)`
-- `sqb_free` (function) `src/subreq_batch.c:247` `void sqb_free(sqb *b)`
-
-## src/svg_paint.c
-Depends on: `include/css_color.h`, `include/freedom_config.h`, `include/svg_paint.h`
-- `svp_alpha` (function) `src/svg_paint.c:31` `static double svp_alpha(int opacity, int paint_opacity)` -- Resolves a shape's packed paint into an RGB triple.
-- `svp_rect_path` (function) `src/svg_paint.c:38` `static void svp_rect_path(cairo_t *cr, const sv_shape *sh)` -- r = (double)((c >> 16) & 0xFF) / 255.0; g = (double)((c >> 8) & 0xFF) / 255.0; b = (double)(c & 0xFF) / 255.0...
-- `svp_shape_path` (function) `src/svg_paint.c:73` `static void svp_shape_path(cairo_t *cr, const sv_image *img, const sv_shape *sh)`
-- `svp_draw_text` (function) `src/svg_paint.c:126` `static void svp_draw_text(cairo_t *cr, const sv_shape *sh, int current_rgb)`
-- `svp_draw` (function) `src/svg_paint.c:139` `void svp_draw(cairo_t *cr, const sv_image *img,
-              double x, double y, double w, doubl...`
-- `svp_draw_ex` (function) `src/svg_paint.c:144` `void svp_draw_ex(cairo_t *cr, const sv_image *img,
-                 double x, double y, double w,...`
-
-## src/svg_raster.c
-Depends on: `include/svg_paint.h`, `include/svg_raster.h`, `include/svg_render.h`
-- `sr_ws` (function) `src/svg_raster.c:14` `static int sr_ws(uint8_t c)`
-- `sr_skip_past` (function) `src/svg_raster.c:18` `static size_t sr_skip_past(const uint8_t *b, size_t i, size_t n, const char *end)` -- Skips past the first occurrence of the NUL-terminated `end` in b[i, n); returns * the index just after it, or n when...
-- `sr_sniff` (function) `src/svg_raster.c:25` `int sr_sniff(const uint8_t *bytes, size_t len)`
-- `sr_rasterize` (function) `src/svg_raster.c:50` `img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out)`
 
 
 Next: [API_p16.md](API_p16.md)

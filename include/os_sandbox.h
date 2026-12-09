@@ -60,6 +60,13 @@ int os_prot_allowed(long syscall_nr, unsigned long prot);
  * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf x86_64. */
 os_status os_harden(os_violation action);
 
+/* The media decoder's filter (spec/media_decoder.md): the os_harden allowlist with W^X, kill on
+ * violation, except that open/openat fail with EACCES. FFmpeg's MPEG-TS demuxer lazily
+ * iconv_open()s a gconv module for DVB service names; the caller has already denied every path
+ * with Landlock, so a soft failure grants nothing and the decode carries on. */
+os_status os_harden_decoder(void);
+int os_decoder_soft_denies(long syscall_nr);   /* pure mirror: 1 for open/openat */
+
 /* Anti-dump defense in depth: prctl(PR_SET_DUMPABLE, 0) plus setrlimit(RLIMIT_CORE,
  * 0), so a crash leaves no core file and no foreign (non-parent) process can
  * ptrace-attach or read /proc/<pid>/mem. This prevents post-compromise exfiltration
@@ -68,6 +75,15 @@ os_status os_harden(os_violation action);
  * the seccomp filter does not allow). Returns OS_OK, or OS_ERR_PRCTL if
  * PR_SET_DUMPABLE failed. OS_ERR_UNSUPPORTED on non-Linux. */
 os_status os_no_dump(void);
+
+/* --- Helper processes that load a vendor library (the GPU driver; spec/os_sandbox.md). ---
+ * A denylist, not an allowlist: a proprietary driver's syscall set is unknowable. exec and
+ * connect fail with EACCES (the NVIDIA driver tries nvidia-modprobe and the system D-Bus, and
+ * carries on without them). Kills the process on ptrace, cross-process memory, bind/listen/accept, mount and
+ * namespace changes, credential changes, keyrings, bpf, perf, userfaultfd, io_uring, module and
+ * kexec loading; socket(2) only for AF_UNIX (EACCES otherwise). Sets no_new_privs. */
+int os_helper_denies(long syscall_nr);   /* pure mirror of the BPF denylist */
+os_status os_helper_harden(void);
 
 /* --- Namespace isolation (Linux): defense in depth around the worker. --- */
 
@@ -115,7 +131,8 @@ int os_landlock_abi(void);
 
 /* Confines the calling process to the given filesystem rules via Landlock:
  * any filesystem access not covered by a rule is denied. rules == NULL or n == 0
- * denies ALL filesystem access. Irreversible. Must be called BEFORE os_harden
+ * denies ALL filesystem access. A rule on a non-directory (a device node) grants only file
+ * rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden
  * (it uses Landlock syscalls and, with rules, open(O_PATH), which seccomp would
  * block). Fail-closed: never leaves a partial confinement.
  * Returns OS_ERR_UNSUPPORTED if the kernel lacks Landlock. */

@@ -39,7 +39,7 @@
  * must therefore stay >= page_view's PV_MAX_BOXES, or a page with more boxes than
  * this makes position_doc bail wholesale and NOTHING out of flow is placed. At 256
  * that cliff was reached by ordinary news front pages. */
-#define BT_MAX_POSITIONED 1024u
+#define BT_MAX_POSITIONED 4096u
 
 /* Stage 2: position values for bt_node.position and pv_box_def.position. 0 covers
  * both unset and CSS_POS_STATIC (in-flow); the 1 gap is intentional, mirroring

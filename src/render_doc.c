@@ -489,6 +489,11 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                 nb->own_box_id = r->own_box_id;
         }
 
+        /* The element of a replaced run (<img>, <canvas>, inline <svg>) is structure like a text
+         * run's: page JS geometry (clientWidth of a canvas) and events find it by this handle. */
+        if ((r->kind == PV_IMAGE || r->kind == PV_SVG) && d->count > 0)
+            d->blocks[d->count - 1].node_id = r->node_id;
+
         /* Author flex/grid container layout is structure, not author styling: it
          * reveals nothing to the network (no fetch, no fingerprint), so the box
          * model and column layout apply by default, decoupled from caps.css (which

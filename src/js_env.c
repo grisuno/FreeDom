@@ -394,7 +394,7 @@ static int build_navigator(JSContext *ctx, JSValueConst global, const char *ua_o
 
     int ok = def_str(ctx, vals, "appCodeName", fp_app_code_name()) == 0
           && def_str(ctx, vals, "appName", fp_app_name()) == 0
-          && def_str(ctx, vals, "appVersion", (ua == fp_user_agent()) ? fp_app_version() : ua) == 0
+          && def_str(ctx, vals, "appVersion", fp_app_version()) == 0
           && def_str(ctx, vals, "product", fp_product()) == 0
           && def_str(ctx, vals, "productSub", fp_product_sub()) == 0
           && def_str(ctx, vals, "oscpu", fp_oscpu()) == 0
@@ -409,7 +409,8 @@ static int build_navigator(JSContext *ctx, JSValueConst global, const char *ua_o
           && def_val(ctx, vals, "onLine", JS_NewBool(ctx, fp_on_line())) == 0
           && def_val(ctx, vals, "cookieEnabled", JS_NewBool(ctx, fp_cookie_enabled())) == 0
           && def_val(ctx, vals, "webdriver", JS_NewBool(ctx, 0)) == 0
-          && def_val(ctx, vals, "doNotTrack", JS_NULL) == 0
+          && def_str(ctx, vals, "doNotTrack", "unspecified") == 0
+          && def_val(ctx, vals, "globalPrivacyControl", JS_FALSE) == 0
           && def_val(ctx, vals, "plugins", plugins) == 0
           && def_val(ctx, vals, "mimeTypes", mime_types) == 0
           && def_val(ctx, vals, "pdfViewerEnabled", JS_TRUE) == 0;
@@ -612,8 +613,8 @@ static int build_readback_obj(JSContext *ctx, JSValueConst global,
         return -1;
     }
     JS_PreventExtensions(ctx, obj);
-    return (JS_DefinePropertyValueStr(ctx, global, name, obj, JS_PROP_ENUMERABLE) < 0)
-               ? -1 : 0;
+    /* a host seam, never a page name: not enumerable, and `canvas`/`audio` stay free globals */
+    return (JS_DefinePropertyValueStr(ctx, global, name, obj, 0) < 0) ? -1 : 0;
 }
 
 je_status je_install(js_context *ctx, int screen_w, int screen_h) {
@@ -655,8 +656,8 @@ je_status je_install_canvas(js_context *ctx, uint64_t readback_key) {
     JSValue global = JS_GetGlobalObject(jsctx);
     if (JS_IsException(global)) return JE_ERR_OOM;
 
-    int ok = build_readback_obj(jsctx, global, "canvas", readback_key) == 0
-          && build_readback_obj(jsctx, global, "audio", readback_key) == 0;
+    int ok = build_readback_obj(jsctx, global, "__fpCanvas", readback_key) == 0
+          && build_readback_obj(jsctx, global, "__fpAudio", readback_key) == 0;
 
     JS_FreeValue(jsctx, global);
     return ok ? JE_OK : JE_ERR_OOM;

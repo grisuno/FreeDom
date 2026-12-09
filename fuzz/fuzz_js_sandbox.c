@@ -9,6 +9,7 @@
  */
 
 #include "js_sandbox.h"
+#include "quickjs.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -78,6 +79,28 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         (void)js_eval_module(ctx, (const char *)data, size, "https://f.test/main.js", &r);
         js_result_free(&r);
         (void)js_pump_jobs(ctx, 64);
+        js_context_free(ctx);
+    }
+
+    /* The same bytes under the Gecko error shape (spec/js_native.md): SpiderMonkey traces
+     * behind a private slot, host-private keys hidden on marked objects, eval/Function names
+     * built from the caller frame, a script starting at a document line. */
+    ctx = NULL;
+    if (size != 0 && js_context_new(&lim, &ctx) == JS_OK) {
+        JSContext *c = (JSContext *)js_context_raw(ctx);
+        if (c != NULL && JS_SetGeckoErrors(c) == 0) {
+            static const char pre[] =
+                "var __h1=1; globalThis.__hostHide(globalThis,'__');"
+                "var hostObj={_h:1,nodeType:1,keep:2}; __hostHide(hostObj);";
+            memset(&r, 0, sizeof r);
+            (void)js_eval_named(ctx, pre, sizeof pre - 1, "<pre>", &r);
+            js_result_free(&r);
+            memset(&r, 0, sizeof r);
+            (void)js_eval_named_at(ctx, (const char *)data, size, "https://f.test/page.html",
+                                   (int)(size % 5000) + 1, &r);
+            js_result_free(&r);
+            (void)js_pump_jobs(ctx, 64);
+        }
         js_context_free(ctx);
     }
     return 0;

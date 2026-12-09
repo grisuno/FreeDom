@@ -20,7 +20,7 @@ el trazado actual), `roundRect`, `getImageData`/`putImageData`/`createImageData`
 `createImageBitmap` (imagen, lienzo, `ImageData`, `Blob`), `toDataURL` (PNG del lienzo).
 
 `getImageData`/`toDataURL` pasan por el envenenamiento por origen de siempre
-(`canvas.readback`, `je_install_canvas`); en un host de confianza la clave es exacta.
+(`__fpCanvas.readback`, `je_install_canvas`); en un host de confianza la clave es exacta.
 `measureText` sigue siendo determinista (anchura por longitud: sin métrica de fuente que
 filtrar) y `fillText`/`strokeText` no pintan (el worker no tiene fuentes).
 

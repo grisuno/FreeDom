@@ -446,6 +446,14 @@ walk is deferred to a follow-up.
 - CSS transforms: `translate()`, `scale()`, `rotate()` via Cairo affine matrix
 - Headless mode, `--dump-console`, `--dump-dom`, `--dump-layout` , `--dump-video`
 - Strong per-tab sandboxing (seccomp-bpf W^X, Landlock, namespaces)
+- WebGL 1/2 for trusted hosts, recorded in the worker and run by a per-tab isolated
+  GPU process ([WEBGL.md](WEBGL.md))
+- Firefox-shaped engine identity from the inside: Gecko error shape, hidden host
+  keys and same-origin iframe realms ([ENGINE_IDENTITY.md](ENGINE_IDENTITY.md))
+- Media decoder helper confined with namespaces, Landlock and seccomp
+  ([MEDIA_DECODER.md](MEDIA_DECODER.md))
+- Inline SVG `<style>`, container query units (`cqw`, `cqh`, ...) and geometry for
+  replaced elements ([RENDERING_NOTES.md](RENDERING_NOTES.md))
 - Docker + noVNC
 - Tor & I2P routing (`.onion`/`.i2p` + torify)
 - Distraction-free (reader) mode (`Ctrl+D`)

@@ -6,34 +6,34 @@ Previous: [KB_gui.md](KB_gui.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `publish_geometry` (function, line 50) `static void publish_geometry(browser_window *w, const rc_layout *L, double left,
+  - `publish_geometry` (function, line 57) `static void publish_geometry(browser_window *w, const rc_layout *L, double left,
                 ...`
-  - `defer_root_z` (function, line 108) `static int defer_root_z(const rd_doc *doc, size_t root)`
-  - `defer_root_before` (function, line 114) `static int defer_root_before(const rd_doc *doc, const rc_layout *L, size_t a, size_t b)`
-  - `paint_positioned_layer` (function, line 147) `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
+  - `defer_root_z` (function, line 115) `static int defer_root_z(const rd_doc *doc, size_t root)`
+  - `defer_root_before` (function, line 121) `static int defer_root_before(const rd_doc *doc, const rc_layout *L, size_t a, size_t b)`
+  - `paint_positioned_layer` (function, line 154) `void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th,
                  ...`
-  - `flow_box_of` (function, line 210) `static const rc_box *flow_box_of(const screen_flow_ctx *c, int bid)`
-  - `flow_index_build` (function, line 224) `static void flow_index_build(screen_flow_ctx *c, void **blob)`
-  - `flow_index_free` (function, line 288) `static void flow_index_free(void **blob)`
-  - `paint_screen_inflow` (function, line 297) `static void paint_screen_inflow(const screen_flow_ctx *c, int only_root)`
-  - `bui_pop_group_composite` (function, line 382) `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
+  - `flow_box_of` (function, line 217) `static const rc_box *flow_box_of(const screen_flow_ctx *c, int bid)`
+  - `flow_index_build` (function, line 231) `static void flow_index_build(screen_flow_ctx *c, void **blob)`
+  - `flow_index_free` (function, line 295) `static void flow_index_free(void **blob)`
+  - `paint_screen_inflow` (function, line 304) `static void paint_screen_inflow(const screen_flow_ctx *c, int only_root)`
+  - `bui_pop_group_composite` (function, line 389) `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,
              ...`
-  - `lazy_slot` (function, line 427) `static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx)`
-  - `load_lazy_bg_images` (function, line 480) `static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double origin,
+  - `lazy_slot` (function, line 434) `static ui_image *lazy_slot(browser_window *w, const char *href, size_t *idx)`
+  - `load_lazy_bg_images` (function, line 487) `static void load_lazy_bg_images(browser_window *w, const rc_layout *L, double origin,
            ...`
-  - `paint_screen_deferred` (function, line 512) `static void paint_screen_deferred(void *ctx, int root)`
-  - `gui_prof_now_ms` (function, line 517) `double gui_prof_now_ms(void)`
-  - `gui_prof_log` (function, line 522) `void gui_prof_log(const char *what, double ms)`
-  - `layout_key_build` (function, line 533) `static void layout_key_build(const browser_window *w, double content_w, double content_h,
+  - `paint_screen_deferred` (function, line 519) `static void paint_screen_deferred(void *ctx, int root)`
+  - `gui_prof_now_ms` (function, line 524) `double gui_prof_now_ms(void)`
+  - `gui_prof_log` (function, line 529) `void gui_prof_log(const char *what, double ms)`
+  - `layout_key_build` (function, line 540) `static void layout_key_build(const browser_window *w, double content_w, double content_h,
        ...`
-  - `layout_diff` (function, line 577) `static const char *layout_diff(const rc_layout *a, const rc_layout *b)`
-  - `layout_for_frame` (function, line 617) `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,
+  - `layout_diff` (function, line 584) `static const char *layout_diff(const rc_layout *a, const rc_layout *b)`
+  - `layout_for_frame` (function, line 624) `rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w,
                    ...`
-  - `layout_cache_free` (function, line 658) `void layout_cache_free(browser_window *w)`
-  - `frame_undo_restore` (function, line 668) `static void frame_undo_restore(rc_layout *L, frame_undo *u)`
-  - `paint_structured` (function, line 679) `void paint_structured(cairo_t *cr, browser_window *w, double content_top,
+  - `layout_cache_free` (function, line 665) `void layout_cache_free(browser_window *w)`
+  - `frame_undo_restore` (function, line 675) `static void frame_undo_restore(rc_layout *L, frame_undo *u)`
+  - `paint_structured` (function, line 686) `void paint_structured(cairo_t *cr, browser_window *w, double content_top,
                        ...`
-  - `once` (function, line 479) `* box the layout never placed loads at once (fail open);`
+  - `once` (function, line 486) `* box the layout never placed loads at once (fail open);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -68,18 +68,18 @@ Previous: [KB_gui.md](KB_gui.md)
   - `freebug_owns_surface` (function, line 486) `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)`
   - `freebug_is_open` (function, line 490) `int freebug_is_open(const browser_window *w)`
   - `freebug_repl_worker` (function, line 497) `static tab *freebug_repl_worker(browser_window *w)`
-  - `freebug_pane_refresh` (function, line 533) `static void freebug_pane_refresh(browser_window *w)`
-  - `freebug_set_tab` (function, line 570) `static void freebug_set_tab(browser_window *w, int which)`
-  - `freebug_panes_invalidate` (function, line 588) `void freebug_panes_invalidate(browser_window *w)`
-  - `freebug_eval` (function, line 595) `static void freebug_eval(browser_window *w)`
-  - `freebug_set_editor` (function, line 638) `static void freebug_set_editor(freebug_window *fb, const char *s)`
-  - `freebug_complete` (function, line 646) `static void freebug_complete(browser_window *w)`
-  - `freebug_handle_key` (function, line 676) `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
+  - `freebug_pane_refresh` (function, line 534) `static void freebug_pane_refresh(browser_window *w)`
+  - `freebug_set_tab` (function, line 571) `static void freebug_set_tab(browser_window *w, int which)`
+  - `freebug_panes_invalidate` (function, line 589) `void freebug_panes_invalidate(browser_window *w)`
+  - `freebug_eval` (function, line 596) `static void freebug_eval(browser_window *w)`
+  - `freebug_set_editor` (function, line 639) `static void freebug_set_editor(freebug_window *fb, const char *s)`
+  - `freebug_complete` (function, line 647) `static void freebug_complete(browser_window *w)`
+  - `freebug_handle_key` (function, line 677) `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
                                const...`
-  - `freebug_pointer_button` (function, line 729) `void freebug_pointer_button(browser_window *w, uint32_t serial,
+  - `freebug_pointer_button` (function, line 730) `void freebug_pointer_button(browser_window *w, uint32_t serial,
                                  ...`
-  - `freebug_pointer_motion` (function, line 758) `void freebug_pointer_motion(browser_window *w)`
-  - `freebug_pointer_axis` (function, line 780) `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)`
+  - `freebug_pointer_motion` (function, line 759) `void freebug_pointer_motion(browser_window *w)`
+  - `freebug_pointer_axis` (function, line 781) `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)`
   - `sees` (function, line 504) `* what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);`
   - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`

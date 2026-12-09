@@ -223,7 +223,7 @@ No abre ninguna capacidad: un realm nuevo solo tiene los intrínsecos de cómput
 js_status js_install_realms(js_context *ctx);   /* define __realmNew/__realmEval/__realmClone */
 ```
 
-- `__realmNew()` ⇒ el objeto global de un realm nuevo, o `null` pasado `JS_REALM_MAX` (8).
+- `__realmNew()` ⇒ el objeto global de un realm nuevo, o `null` pasado `JS_REALM_MAX` (16; lo comparten los `Worker` y las ventanas de iframes del mismo origen).
 - `__realmEval(global, code, name)` ⇒ evalúa `code` como script clásico en ese realm; un error
   se relanza en el llamante como `Error` de **su** realm (mensaje + `name`), nunca como un
   objeto del realm ajeno.
@@ -292,3 +292,14 @@ bajo el marco JS que la hizo, en vez de infrarrepresentarse como pasaba al conta
 - Mitigación de fingerprinting por temporización (`Date`, `performance.now`): pertenece al
   Hito 5 (doctrina anti-vigilancia). Aquí `Date` existe como intrínseco de cómputo pero no
   expone identidad del host.
+
+### 7c.1 Ventana de iframe del mismo origen = realm propio (2026-12-08)
+
+Dado un iframe en blanco o del mismo origen en una página allow∩js, cuando la página lee
+`contentWindow`, entonces recibe el global de un realm nuevo (`jt_enable_frames` captura
+`__realmNew` y lo borra del global): `win.Array !== Array`, lo que crea `win.eval` pertenece a
+ese realm (`instanceof win.Array`), y sus miembros de ventana (`document`, `location`, `parent`,
+`top`, `postMessage`, `window`/`self`/`frames`) son propios. El resto de globales de la página
+le llega por accessors (nada que la página no vea ya); `SharedArrayBuffer` no existe. El realm
+hereda la forma de error Gecko del creador (`JS_GeckoErrorsOn`). Pasado el tope, la ventana
+vuelve al proxy de un solo realm.

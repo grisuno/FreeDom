@@ -131,6 +131,7 @@ enum { VIEW_REPLY_FAIL = 0, VIEW_REPLY_FULL = 1, VIEW_REPLY_UNCHANGED = 2 };
 #define TAB_MAX_HIST_BYTES (TAB_MAX_HIST_OPS * (URL_MAX_LEN + 3u))
 /* window.open targets one response may carry (the shim records at most 4). */
 #define TAB_FRAME_OPENER_BIT 0x40u   /* OP_LOAD frame byte: the load has a live opener */
+#define TAB_NET_WEBGL_BIT    0x02u   /* OP_LOAD net byte: WebGL is served (spec/webgl.md) */
 #define TAB_MAX_OPEN_BYTES (TAB_MAX_OPENS * (URL_MAX_LEN + 8u))
 
 /* OP_GEOM payload bound in int32 words: a full js_geom table. */
@@ -146,7 +147,7 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
         * replies of every deferred request issued so far, in issue order. */
        TAG_SUBREQ_ASYNC = 3, TAG_NETWAIT = 4,
        /* [size_t len][media bytes] -> mf wire of decoded frames (spec/media_frames.md) */
-       TAG_MEDIA = 5, TAG_PREVIEW = 6 };   /* [title_len][title][view]: before the scripts run */
+       TAG_MEDIA = 5, TAG_PREVIEW = 6, TAG_GL = 7 };   /* TAG_GL: [len][gl_wire stream] -> [status][len][replies] */   /* [title_len][title][view]: before the scripts run */
 
 #define TAB_MAX_ASYNC_PENDING SQB_MAX_JOBS            /* deferred requests outstanding */
 #define TAB_MAX_NET_ROUNDS    32                      /* drain rounds per operation */
@@ -194,6 +195,7 @@ typedef struct child_state {
     pv_view        *preserved_view;    /* pre-script DOM snapshot (fallback when jQuery */
                                         /* corrupts the tree on mutation re-derive) */
     int             last_net;          /* last OP_LOAD had net granted (trusted host) */
+    int             webgl;             /* last OP_LOAD offered WebGL (only with net) */
     char            frame_names[TAB_MAX_FRAME_NAMES + 8];  /* "null\nn\n\n" + named windows (frame_broker 11) */
     char            identity[IDN_SERIAL_MAX]; /* the user's identity override (idn_serialize), "" = none */
     char           *page_url;          /* the loaded page's URL: base of module specifiers */
@@ -319,6 +321,9 @@ struct tab {
     size_t         batch_bytes;  /* reply bytes already handed to the worker from this batch */
     tab_fetch_fn   fetcher;
     tab_media_fn   media_dec;      /* video frames for drawImage(video) (spec/media_frames.md) */
+    int            webgl;          /* WebGL served for trusted loads (spec/webgl.md) */
+    char          *gpu_exe;        /* binary run with --gpu-process; NULL = fork only (tests) */
+    struct gpu_client *gpu;        /* this tab's GPU process, lazily spawned, reset per load */
     void          *fetcher_ctx;
     tab_css_sink_fn css_sink;    /* served-stylesheet observer, NULL = none */
     void          *css_sink_ctx;
@@ -360,6 +365,7 @@ int child_fetch(void *vctx, const char *method, const char *url,
                        char **out_ctype, char **out_headers);
 int fd_write_io(void *c, void *buf, size_t n);
 int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);
+int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);
 void child_net_drain(child_state *cs, int settle_ms);
 int child_start_parser_async(child_state *cs, const char *src);
 double prof_now_ms(void);

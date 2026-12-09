@@ -291,7 +291,7 @@ static cairo_surface_t *paint_doc_surface(browser_window *w, double page_w, doub
         g->view_h = (int32_t)view_h;
         g->doc_w = (int32_t)page_w;
         g->doc_h = (int32_t)lround(content_h + 2.0 * png_margin);
-        geom_from_layout(w->doc, &L, png_left, png_margin, content_w, 0.0, g);
+        geom_from_layout(w, &L, png_left, png_margin, content_w, 0.0, g);
     }
 
     if (content_h <= 0.0) { rc_free(&L); w->theme = saved; return NULL; }
@@ -715,7 +715,7 @@ ui_status ui_page_geometry(const rd_doc *doc, jg_table *out) {
     out->view_h = FC_HEADLESS_VIEW_H;
     out->doc_w = (int32_t)PNG_PAGE_W;
     out->doc_h = (int32_t)lround(L.total_h + 2.0 * margin);
-    geom_from_layout(doc, &L, left, margin, content_w, 0.0, out);
+    geom_from_layout(&w, &L, left, margin, content_w, 0.0, out);
     rc_free(&L);
     cairo_destroy(mcr);
     cairo_surface_destroy(meas);

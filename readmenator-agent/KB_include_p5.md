@@ -1,5 +1,54 @@
-# Subsystem: include (page 5 of 7)
+# Subsystem: include (page 5 of 8)
 Previous: [KB_include_p4.md](KB_include_p4.md)
+
+## include/js_location.h
+- Doc: jd_take_history: Drains the history operations page JS performed since the last call: an owned...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `reads` (function, line 25) `* reads (NULL => only href is known, the rest fall back to stub defaults). Call after * jd_install, on the page's...`
+  - `jd_take_history` (function, line 38) `char *jd_take_history(js_context *ctx, int *go);`
+  - `jd_pop_state` (function, line 44) `int jd_pop_state(js_context *ctx, int index);`
+  - `kind` (function, line 48) `* kind (srq_kind), y, behavior (srq_behavior), block (srq_block), element handle. Returns * 1 when one was pending...`
+  - `url` (function, line 55) `* pushes url (resolved by the page's own same-origin check, dom.histTarget) as a new * entry of the page's history...`
+  - `acting` (function, line 66) `* The caller MUST gate the raw target with ln_resolve before acting (Zero Trust). */ int...`
+  - `FREEDOM_JS_LOCATION_H` (macro, line 2) `#define FREEDOM_JS_LOCATION_H`
+  - `JD_HIST_MAX` (macro, line 31) `#define JD_HIST_MAX`
+  - `JD_SCROLL_N` (macro, line 51) `#define JD_SCROLL_N`
+- Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `include/url.h`
+- Imported by: `include/js_dom.h`
+
+## include/js_media.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `NULL` (function, line 25) `* be NULL (drawImage(video) then draws nothing). Call before jn_seal. */ jd_status jm_install(js_context *ctx...`
+  - `FREEDOM_JS_MEDIA_H` (macro, line 2) `#define FREEDOM_JS_MEDIA_H`
+- Depends on: `include/js_dom.h`, `include/media_frames.h`
+- Imported by: `src/js_media.c`, `src/tab_internal.h`
+
+## include/js_native.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `failure` (function, line 22) `* engine failure (the page then simply runs with the unsealed surface). */ int jn_seal(js_context *ctx);`
+  - `FREEDOM_JS_NATIVE_H` (macro, line 12) `#define FREEDOM_JS_NATIVE_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `fuzz/fuzz_js_dom.c`, `src/js_native.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_native.c`
+
+## include/js_policy.h
+- Doc: jsp_trusted: Trusted-host doctrine (Hito 28): a host the user declared trustworthy TWICE -- its...
+- Layer: business_logic
+- Language: h
+- Symbols:
+  - `jsp_mode` (enum, line 27)
+  - `membership` (function, line 16) `* membership (the allowlist itself is matched by the hostblock module, which * already covers subdomains). No I/O...`
+  - `allowlist` (function, line 34) `* allowlist (e.g. hb_is_allowlisted over js.conf). Fails closed: an unknown mode * yields false. */ bool...`
+  - `jsp_trusted` (function, line 45) `bool jsp_trusted(bool js_enabled, int host_allowlisted);`
+  - `jsp_present_trusted` (function, line 54) `bool jsp_present_trusted(int host_allowlisted);`
+  - `jsp_mode_str` (function, line 64) `const char *jsp_mode_str(jsp_mode mode);`
+  - `FREEDOM_JS_POLICY_H` (macro, line 2) `#define FREEDOM_JS_POLICY_H`
+- Imported by: `gui/bui_window.h`, `include/webcaps.h`, `src/freedom.c`, `src/js_policy.c`, `tests/test_js_policy.c`
 
 ## include/js_sandbox.h
 - Doc: js_limits: Per-evaluation resource limits.
@@ -15,21 +64,21 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `js_stack_limit_for` (function, line 75) `size_t js_stack_limit_for(size_t soft_stack);`
   - `js_prime_stack_limit` (function, line 79) `void js_prime_stack_limit(void);`
   - `js_context_free` (function, line 96) `void js_context_free(js_context *ctx);`
-  - `loaded` (function, line 124) `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
-  - `js_set_module_host` (function, line 129) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);`
-  - `js_loc_from_stack` (function, line 150) `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);`
-  - `js_task_begin` (function, line 156) `void js_task_begin(js_context *ctx);`
-  - `js_set_time_budget` (function, line 163) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);`
-  - `out` (function, line 168) `* into out (NUL-terminated, truncated at cap);`
-  - `js_profile_enable` (function, line 171) `void js_profile_enable(js_context *ctx);`
-  - `js_profile_report` (function, line 172) `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
-  - `silently` (function, line 176) `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
-  - `js_throws_report` (function, line 181) `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
-  - `global` (function, line 186) `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
-  - `js_result_free` (function, line 192) `void js_result_free(js_result *res);`
-  - `js_pump_jobs` (function, line 200) `int js_pump_jobs(js_context *ctx, int max_jobs);`
-  - `handle` (function, line 203) `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
-  - `js_set_current_script` (function, line 212) `void js_set_current_script(js_context *ctx, const char *src, const char *type);`
+  - `loaded` (function, line 129) `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
+  - `js_set_module_host` (function, line 134) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);`
+  - `js_loc_from_stack` (function, line 156) `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);`
+  - `js_task_begin` (function, line 162) `void js_task_begin(js_context *ctx);`
+  - `js_set_time_budget` (function, line 169) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);`
+  - `out` (function, line 174) `* into out (NUL-terminated, truncated at cap);`
+  - `js_profile_enable` (function, line 177) `void js_profile_enable(js_context *ctx);`
+  - `js_profile_report` (function, line 178) `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+  - `silently` (function, line 182) `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
+  - `js_throws_report` (function, line 187) `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+  - `global` (function, line 192) `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
+  - `js_result_free` (function, line 198) `void js_result_free(js_result *res);`
+  - `js_pump_jobs` (function, line 206) `int js_pump_jobs(js_context *ctx, int max_jobs);`
+  - `handle` (function, line 209) `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
+  - `js_set_current_script` (function, line 218) `void js_set_current_script(js_context *ctx, const char *src, const char *type);`
   - `FREEDOM_JS_SANDBOX_H` (macro, line 2) `#define FREEDOM_JS_SANDBOX_H`
   - `JS_LOC_FILE_MAX` (macro, line 64) `#define JS_LOC_FILE_MAX`
   - `JS_DEFAULT_MAX_SOURCE` (macro, line 66) `#define JS_DEFAULT_MAX_SOURCE`
@@ -38,12 +87,12 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `JS_MAX_STACK_LIMIT` (macro, line 69) `#define JS_MAX_STACK_LIMIT`
   - `JS_DEFAULT_STACK_LIMIT` (macro, line 70) `#define JS_DEFAULT_STACK_LIMIT`
   - `JS_DEFAULT_TIME_BUDGET` (macro, line 71) `#define JS_DEFAULT_TIME_BUDGET`
-  - `JS_MODULE_MAX` (macro, line 115) `#define JS_MODULE_MAX`
-  - `JS_MODULE_BYTES_MAX` (macro, line 116) `#define JS_MODULE_BYTES_MAX`
-  - `JS_PROFILE_PERIOD_MS` (macro, line 170) `#define JS_PROFILE_PERIOD_MS`
-  - `JS_THROW_SLOTS` (macro, line 179) `#define JS_THROW_SLOTS`
-  - `JS_REALM_MAX` (macro, line 220) `#define JS_REALM_MAX`
-  - `JS_REJECT_MAX` (macro, line 223) `#define JS_REJECT_MAX`
+  - `JS_MODULE_MAX` (macro, line 120) `#define JS_MODULE_MAX`
+  - `JS_MODULE_BYTES_MAX` (macro, line 121) `#define JS_MODULE_BYTES_MAX`
+  - `JS_PROFILE_PERIOD_MS` (macro, line 176) `#define JS_PROFILE_PERIOD_MS`
+  - `JS_THROW_SLOTS` (macro, line 185) `#define JS_THROW_SLOTS`
+  - `JS_REALM_MAX` (macro, line 226) `#define JS_REALM_MAX`
+  - `JS_REJECT_MAX` (macro, line 229) `#define JS_REJECT_MAX`
 - Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_dom.h`, `include/js_env.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_trusted.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_media.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_sandbox.c`
 
 ## include/js_trusted.h
@@ -58,12 +107,12 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `null` (function, line 24) `* noopener semantics: it returns null (no cross-window reference, so no same-origin * channel) and only records up...`
   - `scripts` (function, line 42) `* scripts (the first geometry table only exists after them). Trusted page only. */ jd_status...`
   - `jt_take_opens` (function, line 47) `char *jt_take_opens(js_context *ctx);`
-  - `parent` (function, line 103) `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);`
-  - `jt_take_ws` (function, line 109) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);`
-  - `jt_ws_ops_free` (function, line 110) `void jt_ws_ops_free(jt_ws_op *ops, size_t n);`
-  - `jt_ws_event` (function, line 115) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);`
-  - `jt_take_storage` (function, line 127) `int jt_take_storage(js_context *ctx, char **out, size_t *len);`
-  - `realm` (function, line 130) `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...`
+  - `parent` (function, line 104) `* socket: the object records operations for the parent (jt_take_ws). */ jd_status jt_enable_ws(js_context *ctx);`
+  - `jt_take_ws` (function, line 110) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap);`
+  - `jt_ws_ops_free` (function, line 111) `void jt_ws_ops_free(jt_ws_op *ops, size_t n);`
+  - `jt_ws_event` (function, line 116) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len);`
+  - `jt_take_storage` (function, line 128) `int jt_take_storage(js_context *ctx, char **out, size_t *len);`
+  - `realm` (function, line 131) `* runs in its own realm (js_install_realms) of this context's runtime, inside the * same confined process and...`
   - `FREEDOM_JS_TRUSTED_H` (macro, line 2) `#define FREEDOM_JS_TRUSTED_H`
   - `JT_WS_MAX` (macro, line 51) `#define JT_WS_MAX`
   - `JT_WS_MAX_OPS` (macro, line 52) `#define JT_WS_MAX_OPS`
@@ -79,6 +128,14 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `FREEDOM_JS_WASM_H` (macro, line 2) `#define FREEDOM_JS_WASM_H`
 - Depends on: `include/js_dom.h`
 - Imported by: `src/js_wasm.c`, `src/tab_internal.h`
+
+## include/js_webgl.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `FREEDOM_JS_WEBGL_H` (macro, line 2) `#define FREEDOM_JS_WEBGL_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_webgl.c`, `src/tab_child_js.c`
 
 ## include/lazy_load.h
 - Layer: utility
@@ -294,19 +351,22 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `os_fs_rule` (struct, line 108)
+  - `os_fs_rule` (struct, line 124)
   - `os_status` (enum, line 21)
   - `os_violation` (enum, line 30)
-  - `os_fs_access` (enum, line 102)
+  - `os_fs_access` (enum, line 118)
   - `flags` (function, line 39) `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
   - `os_policy_size` (function, line 43) `size_t os_policy_size(void);`
   - `os_prot_allowed` (function, line 52) `int os_prot_allowed(long syscall_nr, unsigned long prot);`
   - `denied` (function, line 59) `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
-  - `namespace` (function, line 75) `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
-  - `os_namespace_flags` (function, line 81) `int os_namespace_flags(void);`
-  - `os_landlock_abi` (function, line 114) `int os_landlock_abi(void);`
+  - `os_decoder_soft_denies` (function, line 68) `int os_decoder_soft_denies(long syscall_nr);`
+  - `os_helper_denies` (function, line 85) `int os_helper_denies(long syscall_nr);`
+  - `namespace` (function, line 91) `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
+  - `os_namespace_flags` (function, line 97) `int os_namespace_flags(void);`
+  - `os_landlock_abi` (function, line 130) `int os_landlock_abi(void);`
+  - `rights` (function, line 135) `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...`
   - `FREEDOM_OS_SANDBOX_H` (macro, line 2) `#define FREEDOM_OS_SANDBOX_H`
-- Imported by: `src/os_sandbox.c`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_os_sandbox.c`
+- Imported by: `src/gpu_proc.c`, `src/media_decoder.c`, `src/os_sandbox.c`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_os_sandbox.c`
 
 ## include/page_load.h
 - Doc: pgl_css: Contract: spec/page_load.md.
@@ -327,168 +387,6 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `FREEDOM_PAGE_LOAD_H` (macro, line 6) `#define FREEDOM_PAGE_LOAD_H`
 - Depends on: `include/tab.h`
 - Imported by: `gui/bui_window.h`, `src/page_load.c`, `tests/test_page_load.c`
-
-## include/page_view.h
-- Doc: pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `pv_run` (struct, line 131)
-  - `pv_box_def` (struct, line 476)
-  - `pv_cont_def` (struct, line 818)
-  - `pv_view` (struct, line 869)
-  - `shc_cache` (struct, line 954)
-  - `pv_cq_src` (struct, line 965)
-  - `pv_node_ids` (struct, line 985)
-  - `pv_text_ext` (struct, line 1123)
-  - `pv_canvas` (struct, line 1371)
-  - `pv_status` (enum, line 34)
-  - `pv_kind` (enum, line 81)
-  - `pv_input_type` (enum, line 97)
-  - `pv_form_method` (enum, line 117)
-  - `kind` (type_alias, line 131) `typedef struct pv_run { pv_kind kind;`
-  - `parent_id` (type_alias, line 476) `typedef struct pv_box_def { int parent_id;`
-  - `parent_id` (type_alias, line 817) `typedef struct pv_cont_def { int parent_id;`
-  - `pv_computed` (type_alias, line 1001) `typedef struct pv_computed pv_computed;`
-  - `word_spacing` (type_alias, line 1123) `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;`
-  - `node` (type_alias, line 1371) `typedef struct pv_canvas { int32_t node;`
-  - `container` (function, line 242) `* cont_id groups runs of one container (-1 = none);`
-  - `bx_display` (function, line 243) `* bx_display (flex/grid);`
-  - `order` (function, line 307) `* groups the runs of ONE floated element in document order (-1 = not in a float);`
-  - `itself` (function, line 371) `* by itself (bx_width_cap2);`
-  - `CSS_LEN_UNSET` (function, line 578) `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...`
-  - `scale` (function, line 653) `* scale(1)) and rotate in whole degrees (transform_rotate);`
-  - `tree` (function, line 698) `* box tree (a mask covers its whole subtree);`
-  - `declare` (function, line 906) `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...`
-  - `nonzero` (function, line 918) `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...`
-  - `resolved` (function, line 925) `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...`
-  - `policy` (function, line 933) `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...`
-  - `pv_computed_new` (function, line 1002) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...`
-  - `pv_computed_new_cached` (function, line 1005) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...`
-  - `pv_computed_get` (function, line 1013) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color);`
-  - `pv_computed_free` (function, line 1016) `void pv_computed_free(pv_computed *pc);`
-  - `cause` (function, line 1020) `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...`
-  - `pv_new` (function, line 1032) `pv_view *pv_new(void);`
-  - `form` (function, line 1051) `* form (-1 if none);`
-  - `pv_set_emphasis` (function, line 1083) `void pv_set_emphasis(pv_view *v, int bold, int italic);`
-  - `default` (function, line 1088) `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);`
-  - `pv_set_color` (function, line 1091) `void pv_set_color(pv_view *v, int fg_rgb);`
-  - `pv_set_bgcolor` (function, line 1098) `void pv_set_bgcolor(pv_view *v, int bg_rgb);`
-  - `pv_set_text_style` (function, line 1107) `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);`
-  - `pv_text_ext_reset` (function, line 1170) `void pv_text_ext_reset(pv_text_ext *e);`
-  - `ancestors` (function, line 1175) `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...`
-  - `pv_set_text_ext` (function, line 1185) `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
-  - `pv_set_grad_text` (function, line 1191) `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);`
-  - `run` (function, line 1194) `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...`
-  - `pv_set_row_span` (function, line 1207) `void pv_set_row_span(pv_view *v, int row_span);`
-  - `pv_set_grid_area` (function, line 1211) `void pv_set_grid_area(pv_view *v, int row_start, int col_start);`
-  - `pv_set_grid_rows` (function, line 1212) `void pv_set_grid_rows(pv_view *v, int grid_rows);`
-  - `pv_set_ua_tag` (function, line 1217) `void pv_set_ua_tag(pv_view *v, int ua_tag);`
-  - `pv_set_cont_box` (function, line 1221) `void pv_set_cont_box(pv_view *v, int cont_box_id);`
-  - `pv_set_grid` (function, line 1222) `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
-  - `pv_set_flex` (function, line 1230) `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...`
-  - `pv_set_flex_mauto` (function, line 1233) `void pv_set_flex_mauto(pv_view *v, int mauto);`
-  - `pv_set_cont_item` (function, line 1237) `void pv_set_cont_item(pv_view *v, int cont_item);`
-  - `pv_set_float_w` (function, line 1248) `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...`
-  - `pv_set_float` (function, line 1251) `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
-  - `pv_set_box` (function, line 1261) `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);`
-  - `pv_set_box_pct` (function, line 1267) `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);`
-  - `pv_set_box_maxw` (function, line 1272) `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);`
-  - `pv_set_node_id` (function, line 1277) `void pv_set_node_id(pv_view *v, dom_node_id node_id);`
-  - `pv_set_block_id` (function, line 1282) `void pv_set_block_id(pv_view *v, int block_id);`
-  - `pv_set_own_box` (function, line 1286) `void pv_set_own_box(pv_view *v, int box_id);`
-  - `pv_set_oof` (function, line 1290) `void pv_set_oof(pv_view *v, int oof);`
-  - `pv_set_justify_self` (function, line 1293) `void pv_set_justify_self(pv_view *v, int justify_self);`
-  - `pv_set_block_node` (function, line 1296) `void pv_set_block_node(pv_view *v, dom_node_id id);`
-  - `pv_set_br_line` (function, line 1308) `void pv_set_br_line(pv_view *v, int br_line);`
-  - `pv_cont_count` (function, line 1323) `size_t pv_cont_count(const pv_view *v);`
-  - `pv_cont_at` (function, line 1324) `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);`
-  - `pv_set_input_checked` (function, line 1328) `void pv_set_input_checked(pv_view *v, int checked);`
-  - `pv_set_input_placeholder` (function, line 1332) `void pv_set_input_placeholder(pv_view *v, int ph_color);`
-  - `pv_svg_append_root_attrs` (function, line 1338) `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);`
-  - `pv_placeholder_color` (function, line 1341) `int pv_placeholder_color(const css_style *ph);`
-  - `pv_set_input_select_opts` (function, line 1345) `void pv_set_input_select_opts(pv_view *v, const char *select_opts);`
-  - `pv_free` (function, line 1348) `void pv_free(pv_view *v);`
-  - `pv_count` (function, line 1351) `size_t pv_count(const pv_view *v);`
-  - `pv_at` (function, line 1352) `const pv_run *pv_at(const pv_view *v, size_t i);`
-  - `pv_box_count` (function, line 1356) `size_t pv_box_count(const pv_view *v);`
-  - `pv_box_at` (function, line 1357) `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
-  - `pv_canvas_find` (function, line 1380) `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
-  - `pv_canvas_count` (function, line 1381) `size_t pv_canvas_count(const pv_view *v);`
-  - `pv_canvas_at` (function, line 1382) `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
-  - `pv_canvas_clear` (function, line 1383) `void pv_canvas_clear(pv_view *v);`
-  - `pv_canvas_src_node` (function, line 1385) `int32_t pv_canvas_src_node(const char *src);`
-  - `FREEDOM_PAGE_VIEW_H` (macro, line 2) `#define FREEDOM_PAGE_VIEW_H`
-  - `PV_BSHADOW_LAYERS` (macro, line 44) `#define PV_BSHADOW_LAYERS`
-  - `PV_MAUTO_LEFT` (macro, line 46) `#define PV_MAUTO_LEFT`
-  - `PV_MAUTO_RIGHT` (macro, line 47) `#define PV_MAUTO_RIGHT`
-  - `PV_MAUTO_TOP` (macro, line 48) `#define PV_MAUTO_TOP`
-  - `PV_MAUTO_BOTTOM` (macro, line 49) `#define PV_MAUTO_BOTTOM`
-  - `PV_LEN_UNSET` (macro, line 53) `#define PV_LEN_UNSET`
-  - `PV_LEN_AUTO` (macro, line 54) `#define PV_LEN_AUTO`
-  - `PV_LEN_END` (macro, line 55) `#define PV_LEN_END`
-  - `PV_GRID_TRACKS` (macro, line 58) `#define PV_GRID_TRACKS`
-  - `PV_MAX_CONTAINERS` (macro, line 65) `#define PV_MAX_CONTAINERS`
-  - `PV_MAX_FLOATS` (macro, line 67) `#define PV_MAX_FLOATS`
-  - `PV_CONT_DEPTH` (macro, line 72) `#define PV_CONT_DEPTH`
-  - `PV_BG_URL_MAX` (macro, line 78) `#define PV_BG_URL_MAX`
-  - `PV_MASK_GEO_N` (macro, line 79) `#define PV_MASK_GEO_N`
-  - `PV_GAP_WORD_SPACE` (macro, line 816) `#define PV_GAP_WORD_SPACE`
-  - `PV_UA_BODY_MARGIN` (macro, line 901) `#define PV_UA_BODY_MARGIN`
-  - `PV_UA_FIELD_BG` (macro, line 903) `#define PV_UA_FIELD_BG`
-  - `PV_CQ_MAX` (macro, line 964) `#define PV_CQ_MAX`
-  - `PV_BR_EMPTY` (macro, line 1299) `#define PV_BR_EMPTY`
-  - `PV_BR_CONT` (macro, line 1300) `#define PV_BR_CONT`
-  - `PV_BR_ATOM_SPACE` (macro, line 1304) `#define PV_BR_ATOM_SPACE`
-  - `PV_PH_THEME` (macro, line 1329) `#define PV_PH_THEME`
-  - `PV_PH_HIDDEN` (macro, line 1330) `#define PV_PH_HIDDEN`
-  - `PV_FRAME_SCHEME` (macro, line 1362) `#define PV_FRAME_SCHEME`
-  - `PV_CANVAS_SCHEME` (macro, line 1366) `#define PV_CANVAS_SCHEME`
-  - `PV_CANVAS_DEF_W` (macro, line 1367) `#define PV_CANVAS_DEF_W`
-  - `PV_CANVAS_DEF_H` (macro, line 1368) `#define PV_CANVAS_DEF_H`
-- Depends on: `include/css.h`, `include/dom.h`, `include/html_parse.h`
-- Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_view.c`, `include/box_tree.h`, `include/frame_host.h`, `include/render_doc.h`, `include/tab.h`, `include/video_pick.h`, `src/dom_debug.c`, `src/freedom.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/tab_internal.h`, `tests/test_box_tree.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
-
-## include/pdf_export.h
-- Doc: pe_paginate: Deterministic pagination: lays the rows (document-space tops + heights, in order)...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `pe_status` (enum, line 33)
-  - `fallback` (function, line 46) `* fallback (PE_ERR_OVERFLOW, out left empty). title == NULL is treated as empty. * Does NOT append the extension...`
-  - `trusted` (function, line 51) `* dir is trusted (chosen by the app from XDG/$HOME);`
-  - `literal` (function, line 52) `* trusted literal (e.g. PE_EXT / PE_EXT_PNG);`
-  - `pe_paginate` (function, line 70) `size_t pe_paginate(const double *tops, const double *heights, size_t n, double page_h, int *out_page, double...`
-  - `FREEDOM_PDF_EXPORT_H` (macro, line 2) `#define FREEDOM_PDF_EXPORT_H`
-  - `PE_NAME_MAX` (macro, line 28) `#define PE_NAME_MAX`
-  - `PE_EXT` (macro, line 29) `#define PE_EXT`
-  - `PE_EXT_PNG` (macro, line 30) `#define PE_EXT_PNG`
-  - `PE_FALLBACK_NAME` (macro, line 31) `#define PE_FALLBACK_NAME`
-- Imported by: `fuzz/fuzz_pdf_export.c`, `gui/bui_window.h`, `src/download.c`, `src/pdf_export.c`, `tests/test_pdf_export.c`
-
-## include/perf_trace.h
-- Doc: pt_init: #define PT_MAX_SAMPLES 256 typedef struct pt_stage_stats { uint64_t...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `pt_stage_stats` (struct, line 34)
-  - `pt_trace` (struct, line 41)
-  - `order` (enum, line 71)
-  - `samples` (type_alias, line 33) `typedef struct pt_stage_stats { uint64_t samples[PT_MAX_SAMPLES];`
-  - `stage` (type_alias, line 40) `typedef struct pt_trace { pt_stage_stats stage[PT_STAGE_COUNT];`
-  - `pt_init` (function, line 46) `void pt_init(pt_trace *t);`
-  - `pt_elapsed_us` (function, line 50) `uint64_t pt_elapsed_us(uint64_t start_us, uint64_t end_us);`
-  - `pt_record` (function, line 54) `void pt_record(pt_trace *t, pt_stage stage, uint64_t elapsed_us);`
-  - `pt_count` (function, line 57) `size_t pt_count(const pt_trace *t, pt_stage stage);`
-  - `pt_last_us` (function, line 60) `uint64_t pt_last_us(const pt_trace *t, pt_stage stage);`
-  - `pt_min_us` (function, line 63) `uint64_t pt_min_us(const pt_trace *t, pt_stage stage);`
-  - `pt_max_us` (function, line 64) `uint64_t pt_max_us(const pt_trace *t, pt_stage stage);`
-  - `pt_median_us` (function, line 65) `uint64_t pt_median_us(const pt_trace *t, pt_stage stage);`
-  - `pt_stage_name` (function, line 69) `const char *pt_stage_name(pt_stage stage);`
-  - `pt_format` (function, line 76) `size_t pt_format(const pt_trace *t, char *buf, size_t cap);`
-  - `FREEDOM_PERF_TRACE_H` (macro, line 2) `#define FREEDOM_PERF_TRACE_H`
-  - `PT_MAX_SAMPLES` (macro, line 32) `#define PT_MAX_SAMPLES`
-- Imported by: `src/freedom.c`, `src/perf_trace.c`, `tests/test_perf_trace.c`
 
 
 Next: [KB_include_p6.md](KB_include_p6.md)

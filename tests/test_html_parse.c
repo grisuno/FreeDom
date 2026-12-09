@@ -242,6 +242,15 @@ static void test_extract_script_list_skips_non_js_type(void **state) {
         "<script type='text/html'><li>tpl</li></script>"         /* template: skip */
         "<script type='text/template'>{{name}}</script>"         /* template: skip */
         "<script type='text/babel'>var d=4;</script>"            /* needs transpile: skip */
+        /* HTML: a JavaScript MIME type ESSENCE match, not a substring (get.webgl.org keeps its
+         * GLSL in text/something-not-javascript; running it threw a SyntaxError) */
+        "<script type='text/something-not-javascript'>void main(){}</script>"
+        "<script type='x-shader/x-vertex'>attribute vec4 p;</script>"
+        "<script type='text/x-javascript-template'>{{x}}</script>"
+        "<script type=' TEXT/JavaScript '>var e=5;</script>"     /* case/space-insensitive: runs */
+        "<script type='text/javascript; charset=utf-8'>var f=6;</script>" /* parameters (Gecko): runs */
+        "<script type='application/x-javascript'>var g=7;</script>"
+        "<script type='text/jscript'>var h=8;</script>"
         "</body></html>";
     hp_config c = hp_config_default();
     c.strip_scripts = 0;
@@ -251,10 +260,14 @@ static void test_extract_script_list_skips_non_js_type(void **state) {
     size_t n = 0;
     hp_script *s = hp_extract_script_list(doc, &n);
     assert_non_null(s);
-    assert_int_equal((unsigned long)n, 3UL);   /* only the three JS scripts, in order */
+    assert_int_equal((unsigned long)n, 7UL);   /* only the JS scripts, in order */
     assert_string_equal(s[0].text, "var a=1;");
     assert_string_equal(s[1].text, "var b=2;");
     assert_string_equal(s[2].text, "var c=3;");
+    assert_string_equal(s[3].text, "var e=5;");
+    assert_string_equal(s[4].text, "var f=6;");
+    assert_string_equal(s[5].text, "var g=7;");
+    assert_string_equal(s[6].text, "var h=8;");
     hp_free_scripts(s, n);
     hp_document_free(doc);
 }
@@ -511,6 +524,22 @@ static void test_extract_script_list_importmap(void **state) {
     hp_document_free(doc);
 }
 
+/* Where an inline script starts in the document: a stack frame names the document line, as a
+ * browser's does (spec/html_parse.md "Script lines"). Scripts are found in order. */
+static void test_script_line_of(void **state) {
+    (void)state;
+    const char html[] = "<html>\n<body>\n<script>a()</script>\n<p>x</p>\n<script>\nb()\n</script><script>a()</script>";
+    size_t from = 0;
+    assert_int_equal(hp_line_of(html, sizeof html - 1, "a()", 3, &from), 3);
+    assert_int_equal(hp_line_of(html, sizeof html - 1, "\nb()\n", 5, &from), 5);
+    assert_int_equal(hp_line_of(html, sizeof html - 1, "a()", 3, &from), 7);   /* the second a() */
+    assert_int_equal(hp_line_of(html, sizeof html - 1, "zz", 2, &from), 0);    /* not found */
+    assert_int_equal(hp_line_of(html, sizeof html - 1, "", 0, &from), 0);
+    assert_int_equal(hp_line_of(NULL, 0, "a", 1, &from), 0);
+    from = 9999;                                                               /* past the end */
+    assert_int_equal(hp_line_of(html, sizeof html - 1, "a()", 3, &from), 0);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_config_default_is_secure),
@@ -539,6 +568,7 @@ int main(void) {
         cmocka_unit_test(test_free_null_and_double),
         cmocka_unit_test(test_extract_script_list_module_flags),
         cmocka_unit_test(test_extract_script_list_importmap),
+        cmocka_unit_test(test_script_line_of),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

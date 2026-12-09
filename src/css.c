@@ -963,6 +963,34 @@ static int parse_one_decl(const char *s, size_t n, css_decl *dst, int cap,
         use_val = resolved;
     }
 
+    /* Container query units depend on the element: keep the raw text (a var() marker is
+     * reused, re-resolved always), and give the declaration its no-container meaning, the
+     * small viewport (spec/css_length.md section 12). */
+    char cqv[CSS_URL_MAX];
+    if (cl_has_cq_units(use_val)) {
+        if (marker) {
+            dst[0].prop = P_META_CQSRC;
+        } else if (rawsh != NULL && cap >= 2) {
+            int idx = raw_add(rawsh, prop, strlen(prop), val, strlen(val));
+            if (idx >= 0) {
+                memset(&dst[0], 0, sizeof dst[0]);
+                dst[0].prop = P_META_CQSRC;
+                dst[0].ival = idx;
+                dst[0].important = important;
+                marker = 1;
+            }
+        }
+        double fw = (rawsh != NULL && rawsh->rw_vw_px > 0.0) ? rawsh->rw_vw_px * 100.0
+                                                             : (double)CSS_MEDIA_DEFAULT_WIDTH;
+        double fh = (rawsh != NULL && rawsh->rw_vh_px > 0.0) ? rawsh->rw_vh_px * 100.0
+                                                             : (double)CSS_MEDIA_DEFAULT_HEIGHT;
+        if (cl_cq_rewrite(use_val, -1.0, -1.0, fw, fh, cqv, sizeof cqv) == (size_t)-1) {
+            if (!marker) drop_record(log, prop, val, CSS_DROP_BAD_VALUE);
+            return marker;
+        }
+        use_val = cqv;
+    }
+
     int known = 1;
     int nw = interpret_prop(prop, use_val, dst + marker, cap - marker, urltab, nurl, urlcap,
                              contenttab, ncontent, contentcap, &known);

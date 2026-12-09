@@ -88,6 +88,11 @@ typedef struct hp_script {
     int    importmap;/* type="importmap" (inline only): the module specifier map, not code */
 } hp_script;
 
+/* Line (1-based) of the first occurrence of `needle` in `html` at or after byte *from, and
+ * *from moves past it, so successive scripts are found in document order. 0 when not found,
+ * when needle is empty or on NULL input (*from untouched). Pure; no allocation. */
+size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);
+
 /* Returns the executable <script> elements in document order, as an owned array;
  * *out_count receives the number found. Inline scripts carry text; external ones
  * carry their raw src (a <script src> with an inline body lists ONLY the src --

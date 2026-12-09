@@ -505,6 +505,7 @@ static tab *freebug_repl_worker(browser_window *w) {
     wc_caps wc = page_wc(w);
     tab_set_fetcher(t, gui_subresource_fetch, w);
     tab_set_media_decoder(t, mf_decode_media);
+    (void)tab_set_webgl(t, 1, "/proc/self/exe");
     tab_set_net_allowed(t, wc.net);
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, wc.css);

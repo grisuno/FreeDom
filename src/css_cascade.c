@@ -75,6 +75,37 @@ static void element_custom_props(const css_sheet *sheet, const css_match *mt, si
 
 /* Re-resolves one var() source ("prop\0value") against the element's scope and
  * applies what it interprets to, exactly as the rule would have. */
+/* The element's nearest query container's content box for container query units:
+ * cqw/cqi from the nearest inline-size or size container, cqh/cqb from the nearest size
+ * container; -1 where unknown (no container, or its size not yet measured). */
+static void cq_container_box(const css_element *el, double *w, double *h) {
+    *w = -1.0;
+    *h = -1.0;
+    int wdone = 0;
+    for (const cmq_container *c = (el != NULL) ? el->containers : NULL; c != NULL; c = c->parent) {
+        if (c->type == CMQ_CT_NORMAL) continue;
+        if (!wdone) { *w = (c->width_px >= 0) ? (double)c->width_px : -1.0; wdone = 1; }
+        if (c->type == CMQ_CT_SIZE) break;   /* its height is not measured yet: -1 */
+    }
+}
+
+/* Rewrites container query units of v in place against el's container (spec/css_length.md
+ * section 12). Returns 0 when the result does not fit (the declaration is dropped). */
+static int cq_resolve_text(char *v, size_t cap, const css_element *el, const css_sheet *sheet) {
+    if (!cl_has_cq_units(v)) return 1;
+    double w, h;
+    cq_container_box(el, &w, &h);
+    double fw = (sheet != NULL && sheet->rw_vw_px > 0.0) ? sheet->rw_vw_px * 100.0
+                                                         : (double)CSS_MEDIA_DEFAULT_WIDTH;
+    double fh = (sheet != NULL && sheet->rw_vh_px > 0.0) ? sheet->rw_vh_px * 100.0
+                                                         : (double)CSS_MEDIA_DEFAULT_HEIGHT;
+    char out[CSS_URL_MAX];
+    if (cl_cq_rewrite(v, w, h, fw, fh, out, sizeof out) == (size_t)-1 || strlen(out) >= cap)
+        return 0;
+    memcpy(v, out, strlen(out) + 1);
+    return 1;
+}
+
 static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
                              const char *entry, int important, const cvr_scope *sc,
                              int spec, int layer, int ord, int pseudo,
@@ -83,6 +114,7 @@ static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, 
     const char *val = entry + strlen(entry) + 1;
     char resolved[CSS_URL_MAX];
     if (!cvr_resolve(val, resolved, sizeof resolved, sc)) return;
+    if (!cq_resolve_text(resolved, sizeof resolved, el, sheet)) return;
     css_decl tmp[CSS_DECL_SLOTS_MIN];
     memset(tmp, 0, sizeof tmp);
     char urls[CSS_VAR_POOL][CSS_URL_MAX];
@@ -109,6 +141,16 @@ static void apply_rule(css_style *o, int *wi, int *ws, int *wo, int *wem, int *w
     for (size_t d = 0; d < r->count; ++d) {
         const css_decl *dc = &sheet->decls[r->start + d];
         if (dc->prop == P_META_CUSTOM) continue;
+        if (dc->prop == P_META_CQSRC) {
+            /* Always per element: the container differs even where no var() scope does. */
+            const cvr_scope gs = { NULL, &sheet->vars, NULL, &sheet->initial };
+            if (dc->ival >= 0 && (size_t)dc->ival < sheet->nraw)
+                apply_var_source(o, wi, ws, wo, wem, wv, sheet->raw[dc->ival], dc->important,
+                                 es != NULL ? es : &gs, sel->spec, sel->layer, sel->order,
+                                 pseudo, el, sheet);
+            d += (size_t)dc->span;
+            continue;
+        }
         if (dc->prop == P_META_VARSRC) {
             if (es != NULL) {
                 if (dc->ival >= 0 && (size_t)dc->ival < sheet->nraw)
@@ -408,6 +450,29 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
         inl_rw = len_rebase(inline_style, il, &ic, &ol);
         if (inl_rw != NULL) { inline_style = inl_rw; inline_len = ol; }
     }
+    /* Container query units in the style attribute, against this element's container. */
+    char *inl_cq = NULL;
+    if (inline_style != NULL) {
+        size_t il = (inline_len != 0) ? inline_len : strlen(inline_style);
+        char *t = (char *)malloc(il + 1);
+        if (t != NULL) {
+            memcpy(t, inline_style, il);
+            t[il] = '\0';
+            if (cl_has_cq_units(t)) {
+                double w, h;
+                cq_container_box(el, &w, &h);
+                double fw = (sheet != NULL && sheet->rw_vw_px > 0.0) ? sheet->rw_vw_px * 100.0
+                                                                     : (double)CSS_MEDIA_DEFAULT_WIDTH;
+                double fh = (sheet != NULL && sheet->rw_vh_px > 0.0) ? sheet->rw_vh_px * 100.0
+                                                                     : (double)CSS_MEDIA_DEFAULT_HEIGHT;
+                size_t cap = il * 4 + 64;
+                inl_cq = (cap > il) ? (char *)malloc(cap) : NULL;
+                size_t ol = (inl_cq != NULL) ? cl_cq_rewrite(t, w, h, fw, fh, inl_cq, cap) : (size_t)-1;
+                if (ol != (size_t)-1) { inline_style = inl_cq; inline_len = ol; }
+            }
+            free(t);
+        }
+    }
     const css_style initial = out;
     for (int cpass = 0; cpass < 2; ++cpass) {
     if (cpass == 1) {
@@ -456,6 +521,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
     }
     }
     free(inl_rw);
+    free(inl_cq);
     free(mt);
     cvr_free(&local);
 
@@ -543,7 +609,11 @@ css_style css_parse_inline(const char *style, size_t len) {
 }
 
 int css_sheet_uses_containers(const css_sheet *sheet) {
-    return sheet != NULL && sheet->ncq > 0;
+    if (sheet == NULL) return 0;
+    if (sheet->ncq > 0) return 1;
+    for (size_t i = 0; i < sheet->ndecls; ++i)   /* container query units need them too */
+        if (sheet->decls[i].prop == P_META_CQSRC) return 1;
+    return 0;
 }
 
 int css_sheet_uses_counters(const css_sheet *sheet) {

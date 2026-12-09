@@ -608,7 +608,7 @@ int scroll_apply_request(browser_window *w, const srq_req *r, const dom_node_id 
     if (r->kind == SRQ_ELEMENT) {
         jg_table g;
         jg_init(&g);
-        geom_from_layout(w->doc, L, content_margin_x(w), page_gutter(w), content_w,
+        geom_from_layout(w, L, content_margin_x(w), page_gutter(w), content_w,
                          hit_scroll(w, L, content_h), &g);
         located = (h != NULL && anc_target_box(&g, h, r->n, r->nsub, &top, &bottom) == 0);
         jg_free(&g);

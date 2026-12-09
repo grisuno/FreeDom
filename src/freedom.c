@@ -29,6 +29,7 @@
 #include "request_policy.h"
 #include "secure_fetch.h"
 #include "tab.h"
+#include "gpu_proc.h"
 #include "frame_host.h"
 #include "webcaps.h"
 #include "page_view.h"
@@ -742,6 +743,7 @@ static int render_page(const char *html, size_t len, const char *top_url,
                           : wc_from_flags(g_headless_js, g_author_css,
                                           g_images || getenv("FREEDOM_IMAGES") != NULL);
     tab_set_net_allowed(t, wc.net);
+    (void)tab_set_webgl(t, 1, "/proc/self/exe");   /* served only on allow∩js loads (spec/webgl.md) */
     tab_set_identity(t, g_identity_ser);
     tab_set_css_allowed(t, wc.css);
 
@@ -1330,6 +1332,10 @@ int main(int argc, char **argv) {
         if (out_fd > 0 && cmd_fd > 0)
             media_decoder_run(out_fd, cmd_fd);
         _exit(1);
+    }
+    if (argc >= 2 && strcmp(argv[1], "--gpu-process") == 0) {
+        gpu_proc_main(0, 1);   /* confines itself before loading the driver (spec/webgl.md) */
+        _exit(0);
     }
     tab_worker_dispatch(argc, argv);
 

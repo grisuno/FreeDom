@@ -176,7 +176,8 @@ static void test_leading_b...`
   - `test_lp_used` (function, line 356) `static void test_lp_used(void **state)`
   - `test_em_derivative` (function, line 379) `static void test_em_derivative(void **state)`
   - `test_em_refit` (function, line 425) `static void test_em_refit(void **state)`
-  - `main` (function, line 450) `int main(void)`
+  - `test_cq_rewrite` (function, line 451) `static void test_cq_rewrite(void **state)`
+  - `main` (function, line 475) `int main(void)`
   - `EPS` (macro, line 19) `#define EPS`
 - Depends on: `include/css.h`, `include/css_length.h`
 

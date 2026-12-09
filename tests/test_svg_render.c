@@ -341,6 +341,44 @@ static void test_fit_uniform_and_centered(void **state) {
     free(im);
 }
 
+/* spec/svg_render.md section 4b: an SVG's own <style> (every Illustrator export:
+ * `.cls-1{fill:#c8e8eb}`) styles its shapes: above presentation attributes, below
+ * style="", in specificity order. Kubernetes' icons were solid black. */
+static void test_internal_style_sheet(void) {
+    static const char m[] =
+        "<svg viewBox=\"0 0 10 10\"><defs><style>/* c */.cls-1{fill:#c8e8eb;}"
+        ".cls-2,.cls-3{fill:#00ff00;stroke:#fff}rect{fill:#0000ff}#k{fill:#ff00ff}"
+        "@media print{.cls-1{fill:#000001}}g .cls-1{fill:#000002}a>b{fill:#000003}"
+        "circle.cls-4{fill:#123456}</style></defs>"
+        "<circle class=\"cls-1\" fill=\"#111111\" r=\"1\"/>"
+        "<rect class=\"x cls-3\" width=\"1\" height=\"1\"/>"
+        "<rect width=\"1\" height=\"1\"/>"
+        "<rect id=\"k\" class=\"cls-2\" width=\"1\" height=\"1\"/>"
+        "<circle class=\"cls-1\" style=\"fill:#222222\" r=\"1\"/>"
+        "<circle class=\"cls-4\" r=\"1\"/></svg>";
+    sv_image *im = img_new();
+    assert_int_equal(sv_parse(m, sizeof m - 1, im), SV_OK);
+    assert_int_equal(im->nshape, 6);
+    assert_int_equal(im->shapes[0].fill, 0xc8e8eb);   /* beats the attribute */
+    assert_int_equal(im->shapes[1].fill, 0x00ff00);   /* class list, comma list */
+    assert_int_equal(im->shapes[1].stroke, 0xffffff);
+    assert_int_equal(im->shapes[2].fill, 0x0000ff);   /* type selector */
+    assert_int_equal(im->shapes[3].fill, 0xff00ff);   /* id beats class and type */
+    assert_int_equal(im->shapes[4].fill, 0x222222);   /* style="" still wins */
+    assert_int_equal(im->shapes[5].fill, 0x123456);   /* compound */
+    /* a declaration without ':' is skipped, never read through a stale name */
+    static const char m2[] = "<svg><style>.a{bogus;fill:#00ff00}</style>"
+                             "<rect class=\"a\" style=\"junk;\" width=\"1\" height=\"1\"/></svg>";
+    assert_int_equal(sv_parse(m2, sizeof m2 - 1, im), SV_OK);
+    assert_int_equal(im->shapes[0].fill, 0x00ff00);
+    free(im);
+}
+
+static void test_internal_style_sheet_cmocka(void **state) {
+    (void)state;
+    test_internal_style_sheet();
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_null_args),
@@ -358,6 +396,7 @@ int main(void) {
         cmocka_unit_test(test_malformed_values_degrade),
         cmocka_unit_test(test_text_element),
         cmocka_unit_test(test_fit_uniform_and_centered),
+        cmocka_unit_test(test_internal_style_sheet_cmocka),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

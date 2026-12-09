@@ -22,6 +22,7 @@ flowchart LR
     n_src_tab_child_js_c__sheets(["sheets"])
     n_src_html_parse_c__hp_extract_stylesheets["html_parse.hp_extract_stylesheets"]
     n_src_tab_internal_h__log_external_skip["tab_internal.log_external_skip"]
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_dom_c__dom_mutation_count["dom.dom_mutation_count"]
     n_src_freebug_c__fb_buffer_push["freebug.fb_buffer_push"]
     n_src_html_parse_c__hp_extract_script_list["html_parse.hp_extract_script_list"]
@@ -36,7 +37,6 @@ flowchart LR
     n_src_js_sandbox_c__js_eval["js_sandbox.js_eval"]
     n_src_js_sandbox_c__js_eval_module["js_sandbox.js_eval_module"]
     n_src_js_sandbox_c__js_eval_named["js_sandbox.js_eval_named"]
-    n_src_js_sandbox_c__js_throws_enable["js_sandbox.js_throws_enable"]
     n_src_tab_child_js_c__write_history --> n_src_tab_child_js_c__tab_write_full
     n_src_tab_child_js_c__write_scroll --> n_src_tab_child_js_c__tab_write_full
     n_src_tab_child_js_c__child_handle_load --> n_src_tab_child_js_c__tab_write_full
@@ -46,6 +46,7 @@ flowchart LR
     n_src_tab_child_js_c__write_scroll -.-> n_src_tab_internal_h__child_scroll_margins
     n_src_tab_child_js_c__sheets -.-> n_src_html_parse_c__hp_extract_stylesheets
     n_src_tab_child_js_c__sheets -.-> n_src_tab_internal_h__log_external_skip
+    n_src_tab_child_js_c__child_handle_load -.-> n_gui_bui_tabs_c__strcmp
     n_src_tab_child_js_c__child_handle_load -.-> n_src_dom_c__dom_mutation_count
     n_src_tab_child_js_c__child_handle_load -.-> n_src_freebug_c__fb_buffer_push
     n_src_tab_child_js_c__child_handle_load -.-> n_src_html_parse_c__hp_extract_script_list
@@ -60,7 +61,6 @@ flowchart LR
     n_src_tab_child_js_c__child_handle_load -.-> n_src_js_sandbox_c__js_eval
     n_src_tab_child_js_c__child_handle_load -.-> n_src_js_sandbox_c__js_eval_module
     n_src_tab_child_js_c__child_handle_load -.-> n_src_js_sandbox_c__js_eval_named
-    n_src_tab_child_js_c__child_handle_load -.-> n_src_js_sandbox_c__js_throws_enable
 ```
 
 ## Functions
@@ -69,7 +69,7 @@ flowchart LR
 
 ### `write_history`
 
-`function` | [src/tab_child_js.c:80](../../src/tab_child_js.c#L80)
+`function` | [src/tab_child_js.c:81](../../src/tab_child_js.c#L81)
 
 ```c
 int write_history(int wfd, child_state *cs)
@@ -98,7 +98,7 @@ Empty when JS is absent.
 
 ### `write_scroll`
 
-`function` | [src/tab_child_js.c:111](../../src/tab_child_js.c#L111)
+`function` | [src/tab_child_js.c:112](../../src/tab_child_js.c#L112)
 
 ```c
 int write_scroll(int wfd, child_state *cs)
@@ -127,7 +127,7 @@ The JS values are page data: anything out of range is dropped here, and the pare
 
 ### `sheets`
 
-`function` | [src/tab_child_js.c:299](../../src/tab_child_js.c#L299)
+`function` | [src/tab_child_js.c:300](../../src/tab_child_js.c#L300)
 
 ```c
 * sheets (their own text is read from the DOM by page_view). Every failure is * fail-open for th...
@@ -149,7 +149,7 @@ The JS values are page data: anything out of range is dropped here, and the pare
 
 ### `child_handle_load`
 
-`function` | [src/tab_child_js.c:417](../../src/tab_child_js.c#L417)
+`function` | [src/tab_child_js.c:418](../../src/tab_child_js.c#L418)
 
 ```c
 void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, int run_js, int net, int reader, int prefers_dark, int css, int viewport_w, const char *page_url, const char *cookies, const char *storage, size_t storage_len)
@@ -174,7 +174,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 | `storage` | `char *` |  |  |
 | `storage_len` | `size_t` |  |  |
 
-*Calls:* [`dom_mutation_count`](src.dom.c.md#dom_mutation_count), [`fb_buffer_push`](src.freebug.c.md#fb_buffer_push), [`hp_extract_script_list`](src.html_parse.c.md#hp_extract_script_list), [`im_parse`](src.import_map.c.md#im_parse), [`jc_install`](src.js_canvas.c.md#jc_install), [`jd_set_computed`](src.js_dom.c.md#jd_set_computed), [`jd_set_cookies`](src.js_dom.c.md#jd_set_cookies), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_take_nav_request`](src.js_location.c.md#jd_take_nav_request), [`jm_install`](src.js_media.c.md#jm_install), [`jn_seal`](src.js_native.c.md#jn_seal), [`js_eval`](src.js_sandbox.c.md#js_eval) and 39 more
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`dom_mutation_count`](src.dom.c.md#dom_mutation_count), [`fb_buffer_push`](src.freebug.c.md#fb_buffer_push), [`hp_extract_script_list`](src.html_parse.c.md#hp_extract_script_list), [`im_parse`](src.import_map.c.md#im_parse), [`jc_install`](src.js_canvas.c.md#jc_install), [`jd_set_computed`](src.js_dom.c.md#jd_set_computed), [`jd_set_cookies`](src.js_dom.c.md#jd_set_cookies), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_take_nav_request`](src.js_location.c.md#jd_take_nav_request), [`jm_install`](src.js_media.c.md#jm_install), [`jn_seal`](src.js_native.c.md#jn_seal) and 42 more
 
 ---
 
@@ -182,7 +182,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `does`
 
-`function` | [src/tab_child_js.c:515](../../src/tab_child_js.c#L515)
+`function` | [src/tab_child_js.c:516](../../src/tab_child_js.c#L516)
 
 ```c
 * native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);
@@ -202,7 +202,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `libraries`
 
-`function` | [src/tab_child_js.c:537](../../src/tab_child_js.c#L537)
+`function` | [src/tab_child_js.c:540](../../src/tab_child_js.c#L540)
 
 ```c
 * load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget (1s) to limit abuse. */ prof_lap("js-enable", &ph);
@@ -222,7 +222,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `buffer`
 
-`function` | [src/tab_child_js.c:595](../../src/tab_child_js.c#L595)
+`function` | [src/tab_child_js.c:607](../../src/tab_child_js.c#L607)
 
 ```c
 * longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script synthetic data: name. */ int r = snprintf(sname, sizeof sname, "%s", scripts[i].src);
@@ -242,7 +242,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `WHERE`
 
-`function` | [src/tab_child_js.c:707](../../src/tab_child_js.c#L707)
+`function` | [src/tab_child_js.c:729](../../src/tab_child_js.c#L729)
 
 ```c
 * the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value != NULL) fb_buffer_push_loc(&cs->log, FB_ERROR, r.value, r.value_len, r.file != NUL
@@ -262,7 +262,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `content`
 
-`function` | [src/tab_child_js.c:784](../../src/tab_child_js.c#L784)
+`function` | [src/tab_child_js.c:807](../../src/tab_child_js.c#L807)
 
 ```c
 * content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video> elements in the DOM for any * found. */ if (cs->idx != NULL) jd_process_iframes(cs->js, cs
@@ -282,7 +282,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `page`
 
-`function` | [src/tab_child_js.c:792](../../src/tab_child_js.c#L792)
+`function` | [src/tab_child_js.c:815](../../src/tab_child_js.c#L815)
 
 ```c
 * threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js, cs->last_net ? (uint64_t)FC_TRUSTED_TASK_BUDGET_MS : JS_DEFAULT_TIME_BUDGET);
@@ -302,7 +302,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `once`
 
-`function` | [src/tab_child_js.c:840](../../src/tab_child_js.c#L840)
+`function` | [src/tab_child_js.c:863](../../src/tab_child_js.c#L863)
 
 ```c
 * ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);
@@ -322,7 +322,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `swap`
 
-`function` | [src/tab_child_js.c:849](../../src/tab_child_js.c#L849)
+`function` | [src/tab_child_js.c:872](../../src/tab_child_js.c#L872)
 
 ```c
 * display:none hiding an element via class swap (CSS, not * DOM removal). */ if (ok && v...
@@ -342,7 +342,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, i
 
 ### `tab_write_full`
 
-`function` | [src/tab_child_js.c:870](../../src/tab_child_js.c#L870)
+`function` | [src/tab_child_js.c:893](../../src/tab_child_js.c#L893)
 
 ```c
 && tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd, write_which) == 0 && tab_write_full(wfd, &nlen, sizeof nlen) == 0 && (nlen == 0 || tab

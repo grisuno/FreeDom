@@ -19,6 +19,10 @@ flowchart LR
     n_src_frame_broker_c__fbk_target_admits(["fbk_target_admits"])
     n_src_frame_broker_c__fbk_route(["fbk_route"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_src_gpu_exec_c__live["gpu_exec.live"]
+    n_src_frame_broker_c__fbk_remove(["fbk_remove"])
+    n_src_frame_broker_c__fbk_serial(["fbk_serial"])
+    n_src_frame_broker_c__fbk_origin(["fbk_origin"])
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_frame_broker_c__fbk_init --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_add --> n_src_frame_broker_c__fbk_origin_of
@@ -26,7 +30,13 @@ flowchart LR
     n_src_frame_broker_c__fbk_target_admits --> n_src_frame_broker_c__fbk_origin_of
     n_src_frame_broker_c__fbk_route --> n_src_frame_broker_c__fbk_target_admits
     n_src_frame_broker_c__fbk_origin_of -.-> n_src_wamr_glue_c__memcpy
+    n_src_frame_broker_c__fbk_add -.-> n_src_gpu_exec_c__live
+    n_src_frame_broker_c__fbk_set_url -.-> n_src_gpu_exec_c__live
+    n_src_frame_broker_c__fbk_remove -.-> n_src_gpu_exec_c__live
+    n_src_frame_broker_c__fbk_serial -.-> n_src_gpu_exec_c__live
+    n_src_frame_broker_c__fbk_origin -.-> n_src_gpu_exec_c__live
     n_src_frame_broker_c__fbk_target_admits -.-> n_gui_bui_tabs_c__strcmp
+    n_src_frame_broker_c__fbk_route -.-> n_src_gpu_exec_c__live
 ```
 
 ## Functions
@@ -119,7 +129,7 @@ Writes its id. 0 on success; -1 on a bad parent, depth over FBK_MAX_DEPTH, full 
 
 > **Inherited:** Documentation from [`fbk_add`](#fbk_add) (include/frame_broker.h:52).
 
-*Calls:* [`fbk_origin_of`](#fbk_origin_of)
+*Calls:* [`fbk_origin_of`](#fbk_origin_of), [`live`](src.gpu_exec.c.md#live)
 
 ---
 
@@ -149,7 +159,7 @@ The document of frame id turned out to come from url (redirects): its origin bec
 
 > **Inherited:** Documentation from [`fbk_set_url`](#fbk_set_url) (include/frame_broker.h:55).
 
-*Calls:* [`fbk_origin_of`](#fbk_origin_of)
+*Calls:* [`fbk_origin_of`](#fbk_origin_of), [`live`](src.gpu_exec.c.md#live)
 
 ---
 
@@ -176,6 +186,8 @@ The top (0) cannot be removed. Idempotent.
 
 > **Inherited:** Documentation from [`fbk_remove`](#fbk_remove) (include/frame_broker.h:58).
 
+*Calls:* [`live`](src.gpu_exec.c.md#live)
+
 ---
 
 <a id="fbk_serial"></a>
@@ -196,6 +208,8 @@ int fbk_serial(const fbk_table *t, int id)
 | `id` | `int` |  |  |
 
 **Returns:** `int`
+
+*Calls:* [`live`](src.gpu_exec.c.md#live)
 
 ---
 
@@ -221,6 +235,8 @@ Origin of a live frame or NULL.
 **Returns:** `char *`
 
 > **Inherited:** Documentation from [`fbk_origin`](#fbk_origin) (include/frame_broker.h:65).
+
+*Calls:* [`live`](src.gpu_exec.c.md#live)
 
 ---
 
@@ -274,6 +290,6 @@ fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child, cons
 
 **Returns:** `fbk_verdict`
 
-*Calls:* [`fbk_target_admits`](#fbk_target_admits)
+*Calls:* [`fbk_target_admits`](#fbk_target_admits), [`live`](src.gpu_exec.c.md#live)
 
 ---

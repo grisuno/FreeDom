@@ -351,6 +351,20 @@ static void test_loc_parses_named_frame(void **state) {
     assert_int_equal(col, 54);
 }
 
+static void test_loc_parses_gecko_frame(void **state) {
+    (void)state;
+    char file[128]; int line = 0, col = 0;
+    /* SpiderMonkey form (the page-facing shape, spec/js_native.md): name@file:line:col. */
+    assert_int_equal(js_loc_from_stack("e@https://h/p.js:12:5\n@inline #1:1:1\n",
+                                       file, sizeof file, &line, &col), 1);
+    assert_string_equal(file, "https://h/p.js");
+    assert_int_equal(line, 12);
+    assert_int_equal(col, 5);
+    assert_int_equal(js_loc_from_stack("@inline #3:4:9\n", file, sizeof file, &line, &col), 1);
+    assert_string_equal(file, "inline #3");
+    assert_int_equal(line, 4);
+}
+
 static void test_loc_parses_bare_frame(void **state) {
     (void)state;
     char file[64]; int line = 0, col = 0;
@@ -700,7 +714,7 @@ static void test_realms_isolate_and_clone(void **state) {
                       "r.join(',')",
                  "DataCloneError,TypeError,true,TypeError,SyntaxError");
     /* bounded count */
-    realm_expect(ctx, "var k=0; while(__realmNew()!==null && k<100) k++; k", "7");
+    realm_expect(ctx, "var k=0; while(__realmNew()!==null && k<100) k++; k", "15");   /* JS_REALM_MAX 16, one already made */
     js_context_free(ctx);
 }
 
@@ -748,6 +762,7 @@ int main(void) {
         cmocka_unit_test(test_eval_null_args),
         cmocka_unit_test(test_loc_parses_named_frame),
         cmocka_unit_test(test_loc_parses_bare_frame),
+        cmocka_unit_test(test_loc_parses_gecko_frame),
         cmocka_unit_test(test_loc_file_may_contain_colons),
         cmocka_unit_test(test_loc_line_only_sets_col_zero),
         cmocka_unit_test(test_loc_truncates_to_cap),

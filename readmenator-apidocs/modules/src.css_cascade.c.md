@@ -59,7 +59,7 @@ If found, copies the stops into s->anim_kf_* fields and updates s->anim_name wit
 
 ### `css_resolve_el`
 
-`function` | [src/css_cascade.c:174](../../src/css_cascade.c#L174)
+`function` | [src/css_cascade.c:216](../../src/css_cascade.c#L216)
 
 ```c
 css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len)
@@ -86,7 +86,7 @@ css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const ch
 
 ### `css_resolve_el_ex`
 
-`function` | [src/css_cascade.c:179](../../src/css_cascade.c#L179)
+`function` | [src/css_cascade.c:221](../../src/css_cascade.c#L221)
 
 ```c
 css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t inline_len, cvr_table *own_out)
@@ -112,7 +112,7 @@ css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el, const
 
 ### `css_resolve_pseudo`
 
-`function` | [src/css_cascade.c:195](../../src/css_cascade.c#L195)
+`function` | [src/css_cascade.c:237](../../src/css_cascade.c#L237)
 
 ```c
 css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)
@@ -136,7 +136,7 @@ css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int 
 
 ### `css_resolve`
 
-`function` | [src/css_cascade.c:471](../../src/css_cascade.c#L471)
+`function` | [src/css_cascade.c:537](../../src/css_cascade.c#L537)
 
 ```c
 css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, const char *const *classes, size_t nclasses, const char *inline_style, size_t inline_len)
@@ -166,7 +166,7 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 ### `NULL`
 
-`function` | [src/css_cascade.c:495](../../src/css_cascade.c#L495)
+`function` | [src/css_cascade.c:561](../../src/css_cascade.c#L561)
 
 ```c
 * Sheet can be NULL (inline style, no @keyframes). */ void css_resolve_anim_keyframes(css_style *...
@@ -189,7 +189,7 @@ css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id, c
 
 ### `css_font_face_count`
 
-`function` | [src/css_cascade.c:527](../../src/css_cascade.c#L527)
+`function` | [src/css_cascade.c:593](../../src/css_cascade.c#L593)
 
 ```c
 size_t css_font_face_count(const css_sheet *sheet)
@@ -215,7 +215,7 @@ Returns 0 on success, -1 if i is out of range.
 
 ### `css_font_face_at`
 
-`function` | [src/css_cascade.c:531](../../src/css_cascade.c#L531)
+`function` | [src/css_cascade.c:597](../../src/css_cascade.c#L597)
 
 ```c
 int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap)
@@ -240,7 +240,7 @@ int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_
 
 ### `css_parse_inline`
 
-`function` | [src/css_cascade.c:541](../../src/css_cascade.c#L541)
+`function` | [src/css_cascade.c:607](../../src/css_cascade.c#L607)
 
 ```c
 css_style css_parse_inline(const char *style, size_t len)
@@ -265,7 +265,7 @@ css_style css_parse_inline(const char *style, size_t len)
 
 ### `css_sheet_uses_containers`
 
-`function` | [src/css_cascade.c:545](../../src/css_cascade.c#L545)
+`function` | [src/css_cascade.c:611](../../src/css_cascade.c#L611)
 
 ```c
 int css_sheet_uses_containers(const css_sheet *sheet)
@@ -289,7 +289,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 ### `css_sheet_uses_counters`
 
-`function` | [src/css_cascade.c:549](../../src/css_cascade.c#L549)
+`function` | [src/css_cascade.c:619](../../src/css_cascade.c#L619)
 
 ```c
 int css_sheet_uses_counters(const css_sheet *sheet)

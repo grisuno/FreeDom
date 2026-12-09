@@ -1,12 +1,12 @@
 # `include/os_sandbox.h`
 
-> Source: [include/os_sandbox.h:1](../../include/os_sandbox.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
+> Source: [include/os_sandbox.h:1](../../include/os_sandbox.h#L1) | language `h` | coverage 46.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`os_fs_rule`](#os_fs_rule)
 - **Enums:** [`os_status`](#os_status), [`os_violation`](#os_violation), [`os_fs_access`](#os_fs_access)
-- **Functions:** [`flags`](#flags), [`os_policy_size`](#os_policy_size), [`os_prot_allowed`](#os_prot_allowed), [`denied`](#denied), [`namespace`](#namespace), [`os_namespace_flags`](#os_namespace_flags), [`os_landlock_abi`](#os_landlock_abi)
+- **Functions:** [`flags`](#flags), [`os_policy_size`](#os_policy_size), [`os_prot_allowed`](#os_prot_allowed), [`denied`](#denied), [`os_decoder_soft_denies`](#os_decoder_soft_denies), [`os_helper_denies`](#os_helper_denies), [`namespace`](#namespace), [`os_namespace_flags`](#os_namespace_flags), [`os_landlock_abi`](#os_landlock_abi), [`rights`](#rights)
 
 ## Type Diagram
 
@@ -29,7 +29,7 @@ classDiagram
 
 ### `os_fs_rule`
 
-`struct` | [include/os_sandbox.h:108](../../include/os_sandbox.h#L108)
+`struct` | [include/os_sandbox.h:124](../../include/os_sandbox.h#L124)
 
 ```c
 typedef struct os_fs_rule
@@ -69,7 +69,7 @@ Action taken when a denied syscall is attempted.
 
 ### `os_fs_access`
 
-`enum` | [include/os_sandbox.h:102](../../include/os_sandbox.h#L102)
+`enum` | [include/os_sandbox.h:118](../../include/os_sandbox.h#L118)
 
 ```c
 typedef enum os_fs_access
@@ -162,11 +162,58 @@ Nonzero iff a call to syscall_nr with the given memory-protection flags would be
 
 ---
 
+<a id="os_decoder_soft_denies"></a>
+
+### `os_decoder_soft_denies`
+
+`function` | [include/os_sandbox.h:68](../../include/os_sandbox.h#L68)
+
+```c
+int os_decoder_soft_denies(long syscall_nr);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `syscall_nr` | `long` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="os_helper_denies"></a>
+
+### `os_helper_denies`
+
+`function` | [include/os_sandbox.h:85](../../include/os_sandbox.h#L85)
+
+```c
+int os_helper_denies(long syscall_nr);
+```
+
+--- Helper processes that load a vendor library (the GPU driver; spec/os_sandbox.md). ---
+A denylist, not an allowlist: a proprietary driver's syscall set is unknowable. exec and
+connect fail with EACCES (the NVIDIA driver tries nvidia-modprobe and the system D-Bus, and
+carries on without them). Kills the process on ptrace, cross-process memory, bind/listen/accept, mount and
+namespace changes, credential changes, keyrings, bpf, perf, userfaultfd, io_uring, module and
+kexec loading; socket(2) only for AF_UNIX (EACCES otherwise). Sets no_new_privs.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `syscall_nr` | `long` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="namespace"></a>
 
 ### `namespace`
 
-`function` | [include/os_sandbox.h:75](../../include/os_sandbox.h#L75)
+`function` | [include/os_sandbox.h:91](../../include/os_sandbox.h#L91)
 
 ```c
 * namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and passes bytes -- so it gets an empty stack), * IPC and UTS namespaces. Pure: returns the
@@ -186,7 +233,7 @@ Nonzero iff a call to syscall_nr with the given memory-protection flags would be
 
 ### `os_namespace_flags`
 
-`function` | [include/os_sandbox.h:81](../../include/os_sandbox.h#L81)
+`function` | [include/os_sandbox.h:97](../../include/os_sandbox.h#L97)
 
 ```c
 int os_namespace_flags(void);
@@ -204,7 +251,7 @@ Pure: returns the same constant the enforcer requests, the directly testable mir
 
 ### `os_landlock_abi`
 
-`function` | [include/os_sandbox.h:114](../../include/os_sandbox.h#L114)
+`function` | [include/os_sandbox.h:130](../../include/os_sandbox.h#L130)
 
 ```c
 int os_landlock_abi(void);
@@ -213,5 +260,25 @@ int os_landlock_abi(void);
 Kernel Landlock ABI version (>=1), 0 if unsupported, <0 on query error.
 
 **Returns:** `int`
+
+---
+
+<a id="rights"></a>
+
+### `rights`
+
+`function` | [include/os_sandbox.h:135](../../include/os_sandbox.h#L135)
+
+```c
+* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses Landlock syscalls and, with rules, open(O_PATH), which seccomp would * block). Fail-c
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `device` | `read/write/execute/truncate/ioctl on a` |  |  |
+
+**Returns:** `*`
 
 ---

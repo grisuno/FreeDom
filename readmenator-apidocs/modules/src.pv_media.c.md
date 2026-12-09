@@ -79,6 +79,8 @@ flowchart LR
 
 *Calls:* [`srcset_best_url`](src.page_view_internal.h.md#srcset_best_url)
 
+*Called by:* [`gpu_exec_run`](src.gpu_exec.c.md#gpu_exec_run)
+
 ---
 
 <a id="srcset_slot_width"></a>

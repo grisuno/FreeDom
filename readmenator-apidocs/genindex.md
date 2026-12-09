@@ -8,6 +8,7 @@
 
 ## A
 
+- [`A`](modules/fuzz.fuzz_gpu_exec.c.md#a) macro in `fuzz/fuzz_gpu_exec.c`
 - [`aa_commit`](modules/gui.bui_shared.h.md#aa_commit) function in `gui/bui_shared.h`
 - [`AA_QUEUE_MAX`](modules/gui.bui_window.h.md#aa_queue_max) macro in `gui/bui_window.h`
 - [`ab_canonical`](modules/include.about_page.h.md#ab_canonical) function in `include/about_page.h`
@@ -88,6 +89,7 @@
 - [`annotate_flow_run`](modules/src.pv_container.c.md#annotate_flow_run) function in `src/pv_container.c`
 - [`annotate_replaced_run`](modules/src.page_view.c.md#annotate_replaced_run) function in `src/page_view.c`
 - [`annotate_replaced_run`](modules/src.page_view_internal.h.md#annotate_replaced_run) function in `src/page_view_internal.h`
+- [`ANY`](modules/src.gl_wire.c.md#any) macro in `src/gl_wire.c`
 - [`anyway`](modules/include.prefs.h.md#anyway) function in `include/prefs.h`
 - [`append_hidden_controls`](modules/src.page_view.c.md#append_hidden_controls) function in `src/page_view.c`
 - [`append_hidden_controls`](modules/src.page_view_internal.h.md#append_hidden_controls) function in `src/page_view_internal.h`
@@ -176,6 +178,7 @@
 - [`blit_video_frame`](modules/gui.bui_media.c.md#blit_video_frame) function in `gui/bui_media.c`
 - [`blit_video_frame`](modules/gui.bui_shared.h.md#blit_video_frame) function in `gui/bui_shared.h`
 - [`blob`](modules/src.text_shape.c.md#blob) function in `src/text_shape.c`
+- [`blob_kind`](modules/src.gl_wire.c.md#blob_kind) enum in `src/gl_wire.c`
 - [`BLOCK`](modules/src.box_style.c.md#block) macro in `src/box_style.c`
 - [`block`](modules/gui.bui_flow.c.md#block) function in `gui/bui_flow.c`
 - [`block`](modules/include.box_style.h.md#block) function in `include/box_style.h`
@@ -483,6 +486,7 @@
 - [`bx_width_cap2`](modules/include.box_style.h.md#bx_width_cap2) function in `include/box_style.h`
 - [`bx_width_cap2`](modules/src.box_style.c.md#bx_width_cap2) function in `src/box_style.c`
 - [`by`](modules/include.http_cache.h.md#by) function in `include/http_cache.h`
+- [`byte`](modules/fuzz.fuzz_gl_wire.c.md#byte) function in `fuzz/fuzz_gl_wire.c`
 - [`bytes`](modules/include.tab.h.md#bytes) function in `include/tab.h`
 
 <a id="c"></a>
@@ -781,6 +785,7 @@
 - [`child_cq_geometry_changed`](modules/src.tab_internal.h.md#child_cq_geometry_changed) function in `src/tab_internal.h`
 - [`child_fetch`](modules/src.tab_child.c.md#child_fetch) function in `src/tab_child.c`
 - [`child_fetch`](modules/src.tab_internal.h.md#child_fetch) function in `src/tab_internal.h`
+- [`child_gl_exec`](modules/src.tab_internal.h.md#child_gl_exec) function in `src/tab_internal.h`
 - [`child_handle_load`](modules/src.tab_child_js.c.md#child_handle_load) function in `src/tab_child_js.c`
 - [`child_handle_load`](modules/src.tab_internal.h.md#child_handle_load) function in `src/tab_internal.h`
 - [`child_load`](modules/src.tab_child.c.md#child_load) function in `src/tab_child.c`
@@ -887,6 +892,8 @@
 - [`cix_free`](modules/src.css_index.c.md#cix_free) function in `src/css_index.c`
 - [`cix_index`](modules/include.css_index.h.md#cix_index) struct in `include/css_index.h`
 - [`cix_run`](modules/src.css_index.c.md#cix_run) struct in `src/css_index.c`
+- [`cl_cq_rewrite`](modules/include.css_length.h.md#cl_cq_rewrite) function in `include/css_length.h`
+- [`cl_cq_rewrite`](modules/src.css_length.c.md#cl_cq_rewrite) function in `src/css_length.c`
 - [`cl_ctx`](modules/include.css_length.h.md#cl_ctx) struct in `include/css_length.h`
 - [`cl_ctx_initial`](modules/src.css_length.c.md#cl_ctx_initial) function in `src/css_length.c`
 - [`cl_em_refit`](modules/src.css_length.c.md#cl_em_refit) function in `src/css_length.c`
@@ -894,6 +901,8 @@
 - [`CL_FALLBACK_CH_RATIO`](modules/include.css_length.h.md#cl_fallback_ch_ratio) macro in `include/css_length.h`
 - [`CL_FALLBACK_EX_RATIO`](modules/include.css_length.h.md#cl_fallback_ex_ratio) macro in `include/css_length.h`
 - [`CL_FALLBACK_IC_RATIO`](modules/include.css_length.h.md#cl_fallback_ic_ratio) macro in `include/css_length.h`
+- [`cl_has_cq_units`](modules/include.css_length.h.md#cl_has_cq_units) function in `include/css_length.h`
+- [`cl_has_cq_units`](modules/src.css_length.c.md#cl_has_cq_units) function in `src/css_length.c`
 - [`CL_INITIAL_FONT_SIZE`](modules/include.css_length.h.md#cl_initial_font_size) macro in `include/css_length.h`
 - [`cl_is_length_unit`](modules/include.css_length.h.md#cl_is_length_unit) function in `include/css_length.h`
 - [`cl_is_length_unit`](modules/src.css_length.c.md#cl_is_length_unit) function in `src/css_length.c`
@@ -1090,6 +1099,8 @@
 - [`cp`](modules/include.text_case.h.md#cp) function in `include/text_case.h`
 - [`cq_holds`](modules/src.css.c.md#cq_holds) function in `src/css.c`
 - [`cq_holds`](modules/src.css_internal.h.md#cq_holds) function in `src/css_internal.h`
+- [`CQ_PUT`](modules/src.css_length.c.md#cq_put) macro in `src/css_length.c`
+- [`CREATE`](modules/src.gpu_exec.c.md#create) macro in `src/gpu_exec.c`
 - [`csel_anc_reject`](modules/include.css_select.h.md#csel_anc_reject) function in `include/css_select.h`
 - [`csel_ci_eq`](modules/include.css_select.h.md#csel_ci_eq) function in `include/css_select.h`
 - [`csel_ci_starts`](modules/include.css_select.h.md#csel_ci_starts) function in `include/css_select.h`
@@ -1479,9 +1490,11 @@
 - [`defer_wants`](modules/gui.bui_docflow.c.md#defer_wants) function in `gui/bui_docflow.c`
 - [`defer_wants`](modules/gui.bui_shared.h.md#defer_wants) function in `gui/bui_shared.h`
 - [`delay`](modules/gui.bui_window.h.md#browser_window-delay) method of `browser_window` in `gui/bui_window.h`
+- [`DELETE`](modules/src.gpu_exec.c.md#delete) macro in `src/gpu_exec.c`
 - [`deliver_fetch_result`](modules/gui.bui_events.c.md#deliver_fetch_result) function in `gui/bui_events.c`
 - [`deliver_fetch_result`](modules/gui.bui_shared.h.md#deliver_fetch_result) function in `gui/bui_shared.h`
 - [`denied`](modules/include.os_sandbox.h.md#denied) function in `include/os_sandbox.h`
+- [`denylist`](modules/src.gpu_proc.c.md#denylist) function in `src/gpu_proc.c`
 - [`depth`](modules/src.tab_child_ev.c.md#depth) function in `src/tab_child_ev.c`
 - [`describe_control`](modules/src.page_view_internal.h.md#describe_control) function in `src/page_view_internal.h`
 - [`descriptor`](modules/gui.bui_container.c.md#descriptor) function in `gui/bui_container.c`
@@ -1681,6 +1694,7 @@
 - [`EXCLUDED`](modules/include.secure_fetch.h.md#excluded) function in `include/secure_fetch.h`
 - [`excluded`](modules/src.os_sandbox.c.md#excluded) function in `src/os_sandbox.c`
 - [`exclusively`](modules/include.tab.h.md#exclusively) function in `include/tab.h`
+- [`exec`](modules/src.js_webgl.c.md#exec) type_alias in `src/js_webgl.c`
 - [`exhausted`](modules/include.secure_fetch.h.md#exhausted) function in `include/secure_fetch.h`
 - [`exist`](modules/include.find_text.h.md#exist) function in `include/find_text.h`
 - [`exit`](modules/src.image_decode.c.md#exit) function in `src/image_decode.c`
@@ -1942,6 +1956,7 @@
 - [`fd`](modules/src.tab_internal.h.md#fd) type_alias in `src/tab_internal.h`
 - [`fd_write_io`](modules/src.tab_child.c.md#fd_write_io) function in `src/tab_child.c`
 - [`fd_write_io`](modules/src.tab_internal.h.md#fd_write_io) function in `src/tab_internal.h`
+- [`feedback`](modules/src.gl_wire.c.md#feedback) function in `src/gl_wire.c`
 - [`fetch`](modules/include.prefetch.h.md#fetch) function in `include/prefetch.h`
 - [`fetch`](modules/src.webfont_load.c.md#fetch) type_alias in `src/webfont_load.c`
 - [`fetch`](modules/tools.snapshot.py.md#fetch) function in `tools.snapshot`
@@ -2041,6 +2056,7 @@
 - [`first`](modules/src.freedom.c.md#first) function in `src/freedom.c`
 - [`first_comma_item`](modules/src.css_internal.h.md#first_comma_item) function in `src/css_internal.h`
 - [`fit`](modules/include.anchor.h.md#fit) function in `include/anchor.h`
+- [`flags`](modules/include.gl_wire.h.md#flags) type_alias in `include/gl_wire.h`
 - [`flags`](modules/include.os_sandbox.h.md#flags) function in `include/os_sandbox.h`
 - [`flex_item_basis`](modules/gui.bui_items.c.md#flex_item_basis) function in `gui/bui_items.c`
 - [`flex_item_basis`](modules/gui.bui_shared.h.md#flex_item_basis) function in `gui/bui_shared.h`
@@ -2309,6 +2325,7 @@
 
 - [`g_net_closed`](modules/gui.bui_shared.h.md#g_net_closed) variable in `gui/bui_shared.h`
 - [`g_operator_insecure`](modules/gui.bui_shared.h.md#g_operator_insecure) variable in `gui/bui_shared.h`
+- [`gctx`](modules/src.gpu_exec.c.md#gctx) struct in `src/gpu_exec.c`
 - [`generates_box_style`](modules/src.page_view_internal.h.md#generates_box_style) function in `src/page_view_internal.h`
 - [`generates_box_style`](modules/src.pv_container.c.md#generates_box_style) function in `src/pv_container.c`
 - [`generation`](modules/include.ws_hub.h.md#generation) function in `include/ws_hub.h`
@@ -2326,6 +2343,46 @@
 - [`gif_reader`](modules/src.image_decode.c.md#gif_reader) struct in `src/image_decode.c`
 - [`global`](modules/include.js_dom.h.md#global) function in `include/js_dom.h`
 - [`global`](modules/include.js_sandbox.h.md#global) function in `include/js_sandbox.h`
+- [`glw_append`](modules/src.gl_wire.c.md#glw_append) function in `src/gl_wire.c`
+- [`glw_check`](modules/src.gl_wire.c.md#glw_check) function in `src/gl_wire.c`
+- [`glw_cmd`](modules/include.gl_wire.h.md#glw_cmd) struct in `include/gl_wire.h`
+- [`GLW_FLAG_ALPHA`](modules/include.gl_wire.h.md#glw_flag_alpha) macro in `include/gl_wire.h`
+- [`GLW_FLAG_DEPTH`](modules/include.gl_wire.h.md#glw_flag_depth) macro in `include/gl_wire.h`
+- [`GLW_FLAG_STENCIL`](modules/include.gl_wire.h.md#glw_flag_stencil) macro in `include/gl_wire.h`
+- [`GLW_FLAG_WEBGL2`](modules/include.gl_wire.h.md#glw_flag_webgl2) macro in `include/gl_wire.h`
+- [`glw_hdr`](modules/include.gl_wire.h.md#glw_hdr) struct in `include/gl_wire.h`
+- [`GLW_HDR_BYTES`](modules/include.gl_wire.h.md#glw_hdr_bytes) macro in `include/gl_wire.h`
+- [`glw_image_bytes`](modules/include.gl_wire.h.md#glw_image_bytes) function in `include/gl_wire.h`
+- [`glw_image_bytes`](modules/src.gl_wire.c.md#glw_image_bytes) function in `src/gl_wire.c`
+- [`glw_is_query`](modules/include.gl_wire.h.md#glw_is_query) function in `include/gl_wire.h`
+- [`glw_is_query`](modules/src.gl_wire.c.md#glw_is_query) function in `src/gl_wire.c`
+- [`GLW_MAX_ARGS`](modules/include.gl_wire.h.md#glw_max_args) macro in `include/gl_wire.h`
+- [`GLW_MAX_ATTRIBS`](modules/include.gl_wire.h.md#glw_max_attribs) macro in `include/gl_wire.h`
+- [`GLW_MAX_BUFFER`](modules/include.gl_wire.h.md#glw_max_buffer) macro in `include/gl_wire.h`
+- [`GLW_MAX_CONTEXTS`](modules/include.gl_wire.h.md#glw_max_contexts) macro in `include/gl_wire.h`
+- [`GLW_MAX_DIM`](modules/include.gl_wire.h.md#glw_max_dim) macro in `include/gl_wire.h`
+- [`GLW_MAX_DRAW`](modules/include.gl_wire.h.md#glw_max_draw) macro in `include/gl_wire.h`
+- [`GLW_MAX_NAME`](modules/include.gl_wire.h.md#glw_max_name) macro in `include/gl_wire.h`
+- [`GLW_MAX_OBJECTS`](modules/include.gl_wire.h.md#glw_max_objects) macro in `include/gl_wire.h`
+- [`GLW_MAX_REPLY`](modules/include.gl_wire.h.md#glw_max_reply) macro in `include/gl_wire.h`
+- [`GLW_MAX_SHADER`](modules/include.gl_wire.h.md#glw_max_shader) macro in `include/gl_wire.h`
+- [`GLW_MAX_STREAM`](modules/include.gl_wire.h.md#glw_max_stream) macro in `include/gl_wire.h`
+- [`GLW_MAX_UNIFORM`](modules/include.gl_wire.h.md#glw_max_uniform) macro in `include/gl_wire.h`
+- [`GLW_MAX_UNITS`](modules/include.gl_wire.h.md#glw_max_units) macro in `include/gl_wire.h`
+- [`glw_next`](modules/include.gl_wire.h.md#glw_next) function in `include/gl_wire.h`
+- [`glw_next`](modules/src.gl_wire.c.md#glw_next) function in `src/gl_wire.c`
+- [`glw_op`](modules/include.gl_wire.h.md#glw_op) enum in `include/gl_wire.h`
+- [`glw_read_hdr`](modules/src.gl_wire.c.md#glw_read_hdr) function in `src/gl_wire.c`
+- [`glw_reply`](modules/include.gl_wire.h.md#glw_reply) struct in `include/gl_wire.h`
+- [`glw_reply_append`](modules/src.gl_wire.c.md#glw_reply_append) function in `src/gl_wire.c`
+- [`glw_reply_next`](modules/include.gl_wire.h.md#glw_reply_next) function in `include/gl_wire.h`
+- [`glw_reply_next`](modules/src.gl_wire.c.md#glw_reply_next) function in `src/gl_wire.c`
+- [`glw_status`](modules/include.gl_wire.h.md#glw_status) enum in `include/gl_wire.h`
+- [`glw_ukind`](modules/include.gl_wire.h.md#glw_ukind) enum in `include/gl_wire.h`
+- [`glw_uniform_comps`](modules/include.gl_wire.h.md#glw_uniform_comps) function in `include/gl_wire.h`
+- [`glw_uniform_comps`](modules/src.gl_wire.c.md#glw_uniform_comps) function in `src/gl_wire.c`
+- [`glw_write_hdr`](modules/include.gl_wire.h.md#glw_write_hdr) function in `include/gl_wire.h`
+- [`glw_write_hdr`](modules/src.gl_wire.c.md#glw_write_hdr) function in `src/gl_wire.c`
 - [`glyph`](modules/fuzz.fuzz_text_shape.c.md#glyph) function in `fuzz/fuzz_text_shape.c`
 - [`glyphs`](modules/src.pv_container.c.md#glyphs) function in `src/pv_container.c`
 - [`_GNU_SOURCE`](modules/gui.browser_ui.c.md#_gnu_source) macro in `gui/browser_ui.c`
@@ -2351,6 +2408,7 @@
 - [`_GNU_SOURCE`](modules/gui.bui_text.c.md#_gnu_source) macro in `gui/bui_text.c`
 - [`_GNU_SOURCE`](modules/gui.ui_render.c.md#_gnu_source) macro in `gui/ui_render.c`
 - [`_GNU_SOURCE`](modules/src.canvas2d.c.md#_gnu_source) macro in `src/canvas2d.c`
+- [`_GNU_SOURCE`](modules/src.gpu_proc.c.md#_gnu_source) macro in `src/gpu_proc.c`
 - [`_GNU_SOURCE`](modules/src.hls.c.md#_gnu_source) macro in `src/hls.c`
 - [`_GNU_SOURCE`](modules/src.identity.c.md#_gnu_source) macro in `src/identity.c`
 - [`_GNU_SOURCE`](modules/src.image_loader.c.md#_gnu_source) macro in `src/image_loader.c`
@@ -2371,6 +2429,27 @@
 - [`_GNU_SOURCE`](modules/src.tab_parent.c.md#_gnu_source) macro in `src/tab_parent.c`
 - [`go_omnibox`](modules/gui.browser_ui.c.md#go_omnibox) function in `gui/browser_ui.c`
 - [`go_omnibox`](modules/gui.bui_shared.h.md#go_omnibox) function in `gui/bui_shared.h`
+- [`gpu_client`](modules/include.gpu_proc.h.md#gpu_client) type_alias in `include/gpu_proc.h`
+- [`gpu_client`](modules/src.gpu_proc.c.md#gpu_client) struct in `src/gpu_proc.c`
+- [`gpu_client_exec`](modules/src.gpu_proc.c.md#gpu_client_exec) function in `src/gpu_proc.c`
+- [`gpu_client_free`](modules/include.gpu_proc.h.md#gpu_client_free) function in `include/gpu_proc.h`
+- [`gpu_client_free`](modules/src.gpu_proc.c.md#gpu_client_free) function in `src/gpu_proc.c`
+- [`gpu_client_new`](modules/include.gpu_proc.h.md#gpu_client_new) function in `include/gpu_proc.h`
+- [`gpu_client_new`](modules/src.gpu_proc.c.md#gpu_client_new) function in `src/gpu_proc.c`
+- [`gpu_client_reset`](modules/include.gpu_proc.h.md#gpu_client_reset) function in `include/gpu_proc.h`
+- [`gpu_client_reset`](modules/src.gpu_proc.c.md#gpu_client_reset) function in `src/gpu_proc.c`
+- [`GPU_DEADLINE_MS`](modules/include.gpu_proc.h.md#gpu_deadline_ms) macro in `include/gpu_proc.h`
+- [`gpu_exec`](modules/include.gpu_proc.h.md#gpu_exec) type_alias in `include/gpu_proc.h`
+- [`gpu_exec`](modules/src.gpu_exec.c.md#gpu_exec) struct in `src/gpu_exec.c`
+- [`gpu_exec_close`](modules/include.gpu_proc.h.md#gpu_exec_close) function in `include/gpu_proc.h`
+- [`gpu_exec_close`](modules/src.gpu_exec.c.md#gpu_exec_close) function in `src/gpu_exec.c`
+- [`gpu_exec_open`](modules/include.gpu_proc.h.md#gpu_exec_open) function in `include/gpu_proc.h`
+- [`gpu_exec_open`](modules/src.gpu_exec.c.md#gpu_exec_open) function in `src/gpu_exec.c`
+- [`gpu_exec_run`](modules/include.gpu_proc.h.md#gpu_exec_run) function in `include/gpu_proc.h`
+- [`gpu_exec_run`](modules/src.gpu_exec.c.md#gpu_exec_run) function in `src/gpu_exec.c`
+- [`gpu_proc_main`](modules/include.gpu_proc.h.md#gpu_proc_main) function in `include/gpu_proc.h`
+- [`gpu_proc_main`](modules/src.gpu_proc.c.md#gpu_proc_main) function in `src/gpu_proc.c`
+- [`gpu_status`](modules/include.gpu_proc.h.md#gpu_status) enum in `include/gpu_proc.h`
 - [`gradient`](modules/src.css_gradient.c.md#gradient) function in `src/css_gradient.c`
 - [`granted`](modules/include.tab.h.md#granted) function in `include/tab.h`
 - [`group`](modules/src.secure_fetch.c.md#group) function in `src/secure_fetch.c`
@@ -2583,6 +2662,8 @@
 - [`hp_free_stylesheets`](modules/src.html_parse.c.md#hp_free_stylesheets) function in `src/html_parse.c`
 - [`hp_get_title`](modules/include.html_parse.h.md#hp_get_title) function in `include/html_parse.h`
 - [`hp_get_title`](modules/src.html_parse.c.md#hp_get_title) function in `src/html_parse.c`
+- [`hp_line_of`](modules/include.html_parse.h.md#hp_line_of) function in `include/html_parse.h`
+- [`hp_line_of`](modules/src.html_parse.c.md#hp_line_of) function in `src/html_parse.c`
 - [`HP_MAX_SCRIPTS`](modules/include.html_parse.h.md#hp_max_scripts) macro in `include/html_parse.h`
 - [`HP_MAX_STYLESHEETS`](modules/include.html_parse.h.md#hp_max_stylesheets) macro in `include/html_parse.h`
 - [`hp_parse`](modules/src.html_parse.c.md#hp_parse) function in `src/html_parse.c`
@@ -2600,6 +2681,7 @@
 ## I
 
 - [`IBLOCK`](modules/src.box_style.c.md#iblock) macro in `src/box_style.c`
+- [`id`](modules/src.svg_render.c.md#id) function in `src/svg_render.c`
 - [`id`](modules/src.page_view_internal.h.md#pv_cont_info-id) method of `pv_cont_info` in `src/page_view_internal.h`
 - [`identifier`](modules/include.css_select.h.md#identifier) function in `include/css_select.h`
 - [`identity`](modules/src.js_dom_ext.c.md#identity) function in `src/js_dom_ext.c`
@@ -2683,6 +2765,7 @@
 - [`image_display_size`](modules/gui.bui_load.c.md#image_display_size) function in `gui/bui_load.c`
 - [`image_display_size`](modules/gui.bui_shared.h.md#image_display_size) function in `gui/bui_shared.h`
 - [`image_is_alt_text`](modules/gui.bui_shared.h.md#image_is_alt_text) function in `gui/bui_shared.h`
+- [`image_row_rect`](modules/gui.bui_shared.h.md#image_row_rect) function in `gui/bui_shared.h`
 - [`images`](modules/include.render_policy.h.md#images) type_alias in `include/render_policy.h`
 - [`images`](modules/include.ui.h.md#images) function in `include/ui.h`
 - [`images_land`](modules/gui.bui_export.c.md#images_land) function in `gui/bui_export.c`
@@ -3170,6 +3253,9 @@
 - [`jg_table`](modules/include.ui.h.md#jg_table) struct in `include/ui.h`
 - [`jg_wire_len`](modules/include.js_geom.h.md#jg_wire_len) function in `include/js_geom.h`
 - [`jg_wire_len`](modules/src.js_geom.c.md#jg_wire_len) function in `src/js_geom.c`
+- [`jgl_install`](modules/src.js_webgl.c.md#jgl_install) function in `src/js_webgl.c`
+- [`jgl_state`](modules/src.js_webgl.c.md#jgl_state) struct in `src/js_webgl.c`
+- [`jgl_stream`](modules/src.js_webgl.c.md#jgl_stream) struct in `src/js_webgl.c`
 - [`ji_install`](modules/include.js_intl.h.md#ji_install) function in `include/js_intl.h`
 - [`ji_install`](modules/src.js_intl.c.md#ji_install) function in `src/js_intl.c`
 - [`jl_m_hist_target`](modules/src.js_location.c.md#jl_m_hist_target) function in `src/js_location.c`
@@ -3200,6 +3286,7 @@
 - [`js_eval`](modules/src.js_sandbox.c.md#js_eval) function in `src/js_sandbox.c`
 - [`js_eval_module`](modules/src.js_sandbox.c.md#js_eval_module) function in `src/js_sandbox.c`
 - [`js_eval_named`](modules/src.js_sandbox.c.md#js_eval_named) function in `src/js_sandbox.c`
+- [`js_eval_named_at`](modules/src.js_sandbox.c.md#js_eval_named_at) function in `src/js_sandbox.c`
 - [`js_eval_once`](modules/src.js_sandbox.c.md#js_eval_once) function in `src/js_sandbox.c`
 - [`js_host_slot`](modules/src.js_native_internal.h.md#js_host_slot) function in `src/js_native_internal.h`
 - [`js_host_slot`](modules/src.js_sandbox.c.md#js_host_slot) function in `src/js_sandbox.c`
@@ -3386,11 +3473,13 @@
 - [`LITEM`](modules/src.box_style.c.md#litem) macro in `src/box_style.c`
 - [`literal`](modules/include.download.h.md#literal) function in `include/download.h`
 - [`literal`](modules/include.pdf_export.h.md#literal) function in `include/pdf_export.h`
+- [`live`](modules/src.gpu_exec.c.md#live) type_alias in `src/gpu_exec.c`
 - [`live_frame_view`](modules/gui.bui_export.c.md#live_frame_view) function in `gui/bui_export.c`
 - [`live_frame_view`](modules/gui.bui_shared.h.md#live_frame_view) function in `gui/bui_shared.h`
 - [`live_release`](modules/gui.bui_fetch.c.md#live_release) function in `gui/bui_fetch.c`
 - [`live_release`](modules/gui.bui_shared.h.md#live_release) function in `gui/bui_shared.h`
 - [`LL_FS_BASE`](modules/src.os_sandbox.c.md#ll_fs_base) macro in `src/os_sandbox.c`
+- [`LLVMFuzzerInitialize`](modules/fuzz.fuzz_gpu_exec.c.md#llvmfuzzerinitialize) function in `fuzz/fuzz_gpu_exec.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_anchor.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_anchor.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_app_menu.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_app_menu.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_box_blur.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_box_blur.c`
@@ -3409,6 +3498,8 @@
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_fb_cmdline.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_fb_cmdline.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_find_text.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_find_text.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_freebug.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_freebug.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_gl_wire.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_gl_wire.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_gpu_exec.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_gpu_exec.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_grid_minmax.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_grid_minmax.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_group_index.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_group_index.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_hls.c`
@@ -3476,6 +3567,7 @@
 - [`LOAD_WAIT_S`](modules/tools.guiscroll.py.md#load_wait_s) constant in `tools.guiscroll`
 - [`loaded`](modules/include.js_sandbox.h.md#loaded) function in `include/js_sandbox.h`
 - [`loaded`](modules/src.text_shape.c.md#loaded) type_alias in `src/text_shape.c`
+- [`loc`](modules/src.gpu_exec.c.md#loc) type_alias in `src/gpu_exec.c`
 - [`log_external_skip`](modules/src.tab_child.c.md#log_external_skip) function in `src/tab_child.c`
 - [`log_external_skip`](modules/src.tab_internal.h.md#log_external_skip) function in `src/tab_internal.h`
 - [`loop`](modules/gui.bui_keys.c.md#loop) function in `gui/bui_keys.c`
@@ -3825,8 +3917,9 @@
 - [`only`](modules/src.freedom.c.md#only) function in `src/freedom.c`
 - [`oof_static_xy`](modules/gui.bui_oof.c.md#oof_static_xy) function in `gui/bui_oof.c`
 - [`oof_static_xy`](modules/gui.bui_shared.h.md#oof_static_xy) function in `gui/bui_shared.h`
+- [`op`](modules/include.gl_wire.h.md#op) type_alias in `include/gl_wire.h`
+- [`op_def`](modules/src.gl_wire.c.md#op_def) struct in `src/gl_wire.c`
 - [`opaque`](modules/include.js_dom.h.md#opaque) function in `include/js_dom.h`
-- [`open`](modules/src.media_decoder.c.md#open) function in `src/media_decoder.c`
 - [`open_internal`](modules/gui.bui_shared.h.md#open_internal) function in `gui/bui_shared.h`
 - [`open_line`](modules/gui.bui_shared.h.md#open_line) function in `gui/bui_shared.h`
 - [`open_line`](modules/gui.bui_text.c.md#open_line) function in `gui/bui_text.c`
@@ -3850,10 +3943,23 @@
 - [`origin`](modules/include.tab.h.md#origin) function in `include/tab.h`
 - [`origin`](modules/include.text_shape.h.md#origin) function in `include/text_shape.h`
 - [`OS_ALLOWED_N`](modules/src.os_sandbox.c.md#os_allowed_n) macro in `src/os_sandbox.c`
+- [`os_decoder_soft_denies`](modules/include.os_sandbox.h.md#os_decoder_soft_denies) function in `include/os_sandbox.h`
+- [`os_decoder_soft_denies`](modules/src.os_sandbox.c.md#os_decoder_soft_denies) function in `src/os_sandbox.c`
 - [`os_fs_access`](modules/include.os_sandbox.h.md#os_fs_access) enum in `include/os_sandbox.h`
 - [`os_fs_rule`](modules/include.os_sandbox.h.md#os_fs_rule) struct in `include/os_sandbox.h`
 - [`os_harden`](modules/src.os_sandbox.c.md#os_harden) function in `src/os_sandbox.c`
 - [`os_harden`](modules/src.os_sandbox.c.md#os_harden) function in `src/os_sandbox.c`
+- [`os_harden_decoder`](modules/src.os_sandbox.c.md#os_harden_decoder) function in `src/os_sandbox.c`
+- [`os_harden_decoder`](modules/src.os_sandbox.c.md#os_harden_decoder) function in `src/os_sandbox.c`
+- [`os_harden_decoder`](modules/src.os_sandbox.c.md#os_harden_decoder) function in `src/os_sandbox.c`
+- [`OS_HELPER_DENIED_N`](modules/src.os_sandbox.c.md#os_helper_denied_n) macro in `src/os_sandbox.c`
+- [`os_helper_denies`](modules/include.os_sandbox.h.md#os_helper_denies) function in `include/os_sandbox.h`
+- [`os_helper_denies`](modules/src.os_sandbox.c.md#os_helper_denies) function in `src/os_sandbox.c`
+- [`os_helper_denies`](modules/src.os_sandbox.c.md#os_helper_denies) function in `src/os_sandbox.c`
+- [`os_helper_denies`](modules/src.os_sandbox.c.md#os_helper_denies) function in `src/os_sandbox.c`
+- [`os_helper_harden`](modules/src.os_sandbox.c.md#os_helper_harden) function in `src/os_sandbox.c`
+- [`os_helper_harden`](modules/src.os_sandbox.c.md#os_helper_harden) function in `src/os_sandbox.c`
+- [`os_helper_harden`](modules/src.os_sandbox.c.md#os_helper_harden) function in `src/os_sandbox.c`
 - [`os_isolate_namespaces`](modules/src.os_sandbox.c.md#os_isolate_namespaces) function in `src/os_sandbox.c`
 - [`os_isolate_namespaces`](modules/src.os_sandbox.c.md#os_isolate_namespaces) function in `src/os_sandbox.c`
 - [`os_landlock_abi`](modules/include.os_sandbox.h.md#os_landlock_abi) function in `include/os_sandbox.h`
@@ -3875,6 +3981,7 @@
 - [`os_prot_allowed`](modules/src.os_sandbox.c.md#os_prot_allowed) function in `src/os_sandbox.c`
 - [`OS_SECCOMP_ARCH`](modules/src.os_sandbox.c.md#os_seccomp_arch) macro in `src/os_sandbox.c`
 - [`OS_SECCOMP_ARCH`](modules/src.os_sandbox.c.md#os_seccomp_arch) macro in `src/os_sandbox.c`
+- [`OS_SOFT_OPEN_N`](modules/src.os_sandbox.c.md#os_soft_open_n) macro in `src/os_sandbox.c`
 - [`os_status`](modules/include.os_sandbox.h.md#os_status) enum in `include/os_sandbox.h`
 - [`os_violation`](modules/include.os_sandbox.h.md#os_violation) enum in `include/os_sandbox.h`
 - [`OSSL_KDF_PARAM_ARGON2_LANES`](modules/src.local_store.c.md#ossl_kdf_param_argon2_lanes) macro in `src/local_store.c`
@@ -3888,6 +3995,7 @@
 - [`out`](modules/include.flex_layout.h.md#out) function in `include/flex_layout.h`
 - [`out`](modules/include.js_sandbox.h.md#out) function in `include/js_sandbox.h`
 - [`out`](modules/include.ui.h.md#out) function in `include/ui.h`
+- [`out`](modules/src.page_view_internal.h.md#out) function in `src/page_view_internal.h`
 - [`out_fd`](modules/src.media_decoder.c.md#out_fd) type_alias in `src/media_decoder.c`
 - [`out_status`](modules/include.js_dom.h.md#out_status) function in `include/js_dom.h`
 - [`out_status`](modules/include.tab.h.md#out_status) function in `include/tab.h`
@@ -3905,6 +4013,7 @@
 
 ## P
 
+- [`P_META_CQSRC`](modules/src.css_internal.h.md#p_meta_cqsrc) macro in `src/css_internal.h`
 - [`P_META_CUSTOM`](modules/src.css_internal.h.md#p_meta_custom) macro in `src/css_internal.h`
 - [`P_META_VARSRC`](modules/src.css_internal.h.md#p_meta_varsrc) macro in `src/css_internal.h`
 - [`page`](modules/gui.bui_docflow.c.md#page) function in `gui/bui_docflow.c`
@@ -3935,6 +4044,7 @@
 - [`paint_content_row`](modules/gui.bui_shared.h.md#paint_content_row) function in `gui/bui_shared.h`
 - [`paint_content_row_ex`](modules/gui.bui_paint.c.md#paint_content_row_ex) function in `gui/bui_paint.c`
 - [`paint_content_row_ex`](modules/gui.bui_shared.h.md#paint_content_row_ex) function in `gui/bui_shared.h`
+- [`paint_image_row`](modules/gui.bui_docflow.c.md#paint_image_row) function in `gui/bui_docflow.c`
 - [`paint_image_row`](modules/gui.bui_shared.h.md#paint_image_row) function in `gui/bui_shared.h`
 - [`paint_nested_children`](modules/gui.bui_shared.h.md#paint_nested_children) function in `gui/bui_shared.h`
 - [`paint_nested_children`](modules/gui.bui_stack.c.md#paint_nested_children) function in `gui/bui_stack.c`
@@ -4127,6 +4237,7 @@
 - [`_POSIX_C_SOURCE`](modules/src.dom.c.md#_posix_c_source) macro in `src/dom.c`
 - [`_POSIX_C_SOURCE`](modules/src.frame_host.c.md#_posix_c_source) macro in `src/frame_host.c`
 - [`_POSIX_C_SOURCE`](modules/src.freedom.c.md#_posix_c_source) macro in `src/freedom.c`
+- [`_POSIX_C_SOURCE`](modules/src.gpu_exec.c.md#_posix_c_source) macro in `src/gpu_exec.c`
 - [`_POSIX_C_SOURCE`](modules/src.hls.c.md#_posix_c_source) macro in `src/hls.c`
 - [`_POSIX_C_SOURCE`](modules/src.html_parse.c.md#_posix_c_source) macro in `src/html_parse.c`
 - [`_POSIX_C_SOURCE`](modules/src.http_cache.c.md#_posix_c_source) macro in `src/http_cache.c`
@@ -4209,6 +4320,7 @@
 - [`PROBE_TMPL`](modules/tools.ffgeom.py.md#probe_tmpl) constant in `tools.ffgeom`
 - [`proceed`](modules/gui.bui_load.c.md#proceed) function in `gui/bui_load.c`
 - [`process`](modules/include.dom.h.md#process) function in `include/dom.h`
+- [`process`](modules/src.gpu_exec.c.md#process) function in `src/gpu_exec.c`
 - [`processed`](modules/include.js_dom.h.md#jd_iframe_track-processed) type_alias of `jd_iframe_track` in `include/js_dom.h`
 - [`procs_display`](modules/tools.guiscroll.py.md#procs_display) function in `tools.guiscroll`
 - [`prof_lap`](modules/src.tab_child.c.md#prof_lap) function in `src/tab_child.c`
@@ -4541,6 +4653,8 @@
 - [`pv_svg_append_root_attrs`](modules/include.page_view.h.md#pv_svg_append_root_attrs) function in `include/page_view.h`
 - [`pv_svg_append_root_attrs`](modules/src.page_view.c.md#pv_svg_append_root_attrs) function in `src/page_view.c`
 - [`pv_svg_append_root_attrs`](modules/src.page_view_internal.h.md#pv_svg_append_root_attrs) function in `src/page_view_internal.h`
+- [`pv_svg_markup`](modules/src.pv_svg_markup.c.md#pv_svg_markup) function in `src/pv_svg_markup.c`
+- [`PV_SVG_MARKUP_DEPTH`](modules/src.page_view_internal.h.md#pv_svg_markup_depth) macro in `src/page_view_internal.h`
 - [`pv_table_spacing`](modules/src.page_view_internal.h.md#pv_table_spacing) function in `src/page_view_internal.h`
 - [`pv_text_ext`](modules/include.page_view.h.md#pv_text_ext) struct in `include/page_view.h`
 - [`pv_text_ext_merge`](modules/src.page_view_internal.h.md#pv_text_ext_merge) function in `src/page_view_internal.h`
@@ -4562,6 +4676,7 @@
 
 ## R
 
+- [`r`](modules/src.svg_render.c.md#r) type_alias in `src/svg_render.c`
 - [`raw_add`](modules/src.css_dispatch.c.md#raw_add) function in `src/css_dispatch.c`
 - [`raw_add`](modules/src.css_internal.h.md#raw_add) function in `src/css_internal.h`
 - [`rc_add_box`](modules/gui.bui_shared.h.md#rc_add_box) function in `gui/bui_shared.h`
@@ -4736,6 +4851,7 @@
 - [`resolves`](modules/src.pv_container.c.md#resolves) function in `src/pv_container.c`
 - [`returned`](modules/include.tab.h.md#returned) function in `include/tab.h`
 - [`rgb_from_packed`](modules/gui.bui_theme.c.md#rgb_from_packed) function in `gui/bui_theme.c`
+- [`rights`](modules/include.os_sandbox.h.md#rights) function in `include/os_sandbox.h`
 - [`ROL32`](modules/src.sha2.c.md#rol32) macro in `src/sha2.c`
 - [`root_cont_in`](modules/gui.bui_items.c.md#root_cont_in) function in `gui/bui_items.c`
 - [`root_cont_in`](modules/gui.bui_shared.h.md#root_cont_in) function in `gui/bui_shared.h`
@@ -4842,8 +4958,7 @@
 - [`send`](modules/src.js_fetch.c.md#send) function in `src/js_fetch.c`
 - [`send_request`](modules/src.tab.c.md#send_request) function in `src/tab.c`
 - [`sentinel`](modules/src.css_dispatch.c.md#sentinel) function in `src/css_dispatch.c`
-- [`serialize_subtree`](modules/src.page_view_internal.h.md#serialize_subtree) function in `src/page_view_internal.h`
-- [`serialize_subtree`](modules/src.pv_inline.c.md#serialize_subtree) function in `src/pv_inline.c`
+- [`seq`](modules/include.gl_wire.h.md#glw_reply-seq) type_alias of `glw_reply` in `include/gl_wire.h`
 - [`set_cache`](modules/gui.bui_load.c.md#set_cache) function in `gui/bui_load.c`
 - [`set_cache`](modules/gui.bui_shared.h.md#set_cache) function in `gui/bui_shared.h`
 - [`set_doc`](modules/gui.bui_load.c.md#set_doc) function in `gui/bui_load.c`
@@ -5162,7 +5277,6 @@
 - [`subtree_has_own_text`](modules/src.pv_inline.c.md#subtree_has_own_text) function in `src/pv_inline.c`
 - [`subtree_is_oof`](modules/src.page_view_internal.h.md#subtree_is_oof) function in `src/page_view_internal.h`
 - [`subtree_is_oof`](modules/src.pv_style.c.md#subtree_is_oof) function in `src/pv_style.c`
-- [`subtrees`](modules/gui.bui_oof.c.md#subtrees) function in `gui/bui_oof.c`
 - [`success`](modules/include.tls_impersonate.h.md#success) function in `include/tls_impersonate.h`
 - [`suggest_ctx`](modules/src.hostedit.c.md#suggest_ctx) struct in `src/hostedit.c`
 - [`surface_from_pixels`](modules/gui.bui_load.c.md#surface_from_pixels) function in `gui/bui_load.c`
@@ -5177,23 +5291,26 @@
 - [`SV_MAX_DEPTH`](modules/include.svg_render.h.md#sv_max_depth) macro in `include/svg_render.h`
 - [`SV_MAX_INPUT`](modules/include.svg_render.h.md#sv_max_input) macro in `include/svg_render.h`
 - [`SV_MAX_POINTS`](modules/include.svg_render.h.md#sv_max_points) macro in `include/svg_render.h`
+- [`SV_MAX_RULES`](modules/src.svg_render.c.md#sv_max_rules) macro in `src/svg_render.c`
 - [`SV_MAX_SEGS`](modules/include.svg_render.h.md#sv_max_segs) macro in `include/svg_render.h`
 - [`SV_MAX_SHAPES`](modules/include.svg_render.h.md#sv_max_shapes) macro in `include/svg_render.h`
 - [`sv_parse`](modules/src.svg_render.c.md#sv_parse) function in `src/svg_render.c`
 - [`sv_parse_ex`](modules/src.svg_render.c.md#sv_parse_ex) function in `src/svg_render.c`
+- [`sv_rule`](modules/src.svg_render.c.md#sv_rule) struct in `src/svg_render.c`
 - [`sv_seg`](modules/include.svg_render.h.md#sv_seg) struct in `include/svg_render.h`
 - [`sv_shape`](modules/include.svg_render.h.md#sv_shape) struct in `include/svg_render.h`
 - [`sv_shape_kind`](modules/include.svg_render.h.md#sv_shape_kind) enum in `include/svg_render.h`
+- [`sv_sheet`](modules/src.svg_render.c.md#sv_sheet) struct in `src/svg_render.c`
 - [`sv_status`](modules/include.svg_render.h.md#sv_status) enum in `include/svg_render.h`
 - [`SV_TEXT_MAX`](modules/include.svg_render.h.md#sv_text_max) macro in `include/svg_render.h`
 - [`sv_verb`](modules/include.svg_render.h.md#sv_verb) enum in `include/svg_render.h`
 - [`svg_css_paint_attrs`](modules/src.page_view_internal.h.md#svg_css_paint_attrs) function in `src/page_view_internal.h`
 - [`svg_intrinsic_size`](modules/gui.bui_shared.h.md#svg_intrinsic_size) function in `gui/bui_shared.h`
+- [`svm_buf`](modules/src.pv_svg_markup.c.md#svm_buf) struct in `src/pv_svg_markup.c`
 - [`svp_draw`](modules/include.svg_paint.h.md#svp_draw) function in `include/svg_paint.h`
 - [`svp_draw`](modules/src.svg_paint.c.md#svp_draw) function in `src/svg_paint.c`
 - [`svp_draw_ex`](modules/src.svg_paint.c.md#svp_draw_ex) function in `src/svg_paint.c`
 - [`swap`](modules/src.tab_child_js.c.md#swap) function in `src/tab_child_js.c`
-- [`sz_fill`](modules/src.page_view_internal.h.md#sz_fill) struct in `src/page_view_internal.h`
 
 <a id="t"></a>
 
@@ -5295,6 +5412,7 @@
 - [`tab_net_fn`](modules/src.tab_internal.h.md#tab_net_fn) struct in `src/tab_internal.h`
 - [`tab_net_fn_free`](modules/src.tab.c.md#tab_net_fn_free) function in `src/tab.c`
 - [`tab_net_fn_free`](modules/src.tab_internal.h.md#tab_net_fn_free) function in `src/tab_internal.h`
+- [`TAB_NET_WEBGL_BIT`](modules/src.tab_internal.h.md#tab_net_webgl_bit) macro in `src/tab_internal.h`
 - [`tab_new`](modules/gui.bui_shared.h.md#tab_new) function in `gui/bui_shared.h`
 - [`tab_op_budget_us`](modules/src.tab.c.md#tab_op_budget_us) function in `src/tab.c`
 - [`tab_op_budget_us`](modules/src.tab_internal.h.md#tab_op_budget_us) function in `src/tab_internal.h`
@@ -5366,6 +5484,8 @@
 - [`tab_set_storage`](modules/src.tab_parent.c.md#tab_set_storage) function in `src/tab_parent.c`
 - [`tab_set_viewport_w`](modules/include.tab.h.md#tab_set_viewport_w) function in `include/tab.h`
 - [`tab_set_viewport_w`](modules/src.tab.c.md#tab_set_viewport_w) function in `src/tab.c`
+- [`tab_set_webgl`](modules/include.tab.h.md#tab_set_webgl) function in `include/tab.h`
+- [`tab_set_webgl`](modules/src.tab.c.md#tab_set_webgl) function in `src/tab.c`
 - [`tab_shutdown_spare`](modules/include.tab.h.md#tab_shutdown_spare) function in `include/tab.h`
 - [`tab_shutdown_spare`](modules/src.tab.c.md#tab_shutdown_spare) function in `src/tab.c`
 - [`tab_spawned`](modules/src.tab_internal.h.md#tab_spawned) struct in `src/tab_internal.h`
@@ -5673,6 +5793,7 @@
 - [`uid`](modules/include.image_loader.h.md#il_result-uid) type_alias of `il_result` in `include/image_loader.h`
 - [`uitab_close`](modules/gui.bui_shared.h.md#uitab_close) function in `gui/bui_shared.h`
 - [`uitab_close`](modules/gui.bui_tabs.c.md#uitab_close) function in `gui/bui_tabs.c`
+- [`ulocation`](modules/src.gpu_exec.c.md#ulocation) struct in `src/gpu_exec.c`
 - [`unchanged`](modules/src.tab_internal.h.md#child_state-unchanged) method of `child_state` in `src/tab_internal.h`
 - [`undefined`](modules/src.js_sandbox.c.md#undefined) function in `src/js_sandbox.c`
 - [`unit_of`](modules/tools.csplit.py.md#unit_of) function in `tools.csplit`

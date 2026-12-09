@@ -594,6 +594,17 @@ static void test_dynamic_script_src_loads_async_and_reports_load_or_error(void *
 
 /* HTMLSelectElement / HTMLOptionElement (HTML 4.10.7, 4.10.10): jQuery's val() reads options,
  * selectedIndex and type (jkanime's server picker threw "cannot read property 'length'"). */
+/* HTMLScriptElement/HTMLAnchorElement/HTMLTitleElement .text (HTML 4.12.1, 4.6.3, 4.2.2): WebGL
+ * libraries read their GLSL from a non-JS <script> by .text (get.webgl.org's tdl). */
+static void test_element_text_property(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var sc=document.createElement('script'); sc.type='x-shader/x-vertex'; sc.textContent='void main(){}';"
+              "var a=document.createElement('a'); a.innerHTML='go <b>on</b>';"
+              "var ti=document.createElement('title'); ti.textContent='  T  x ';"
+              "[sc.text, a.text, ti.text].join('|')", "void main(){}|go on|T x");
+    EXPECT(f, "sc.text='k=1'; a.text='z'; [sc.textContent, a.innerHTML].join('|')", "k=1|z");
+}
+
 static void test_select_options_selected_index_and_value(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "var s=document.createElement('select');"
@@ -2137,15 +2148,18 @@ static void test_event_submit_bubbles_to_document(void **state) {
     EXPECT(f, "L.join(',')", "frm");
 }
 
-/* keydown from the engine bubbles with its key data; isTrusted, timeStamp 0. */
+/* keydown from the engine bubbles with its key data; isTrusted; timeStamp is the page clock's
+ * time of the event (DOM 2.2), never a constant: keystrokes all stamped 0 read as a bot. */
 static void test_event_keydown_bubbles_with_data(void **state) {
     fixture *f = (fixture *)*state;
     dom_node_id h = handle_after(f,
-        "var L=[]; document.getElementById('main').addEventListener('keydown', function(e){"
+        "var L=[]; Object.defineProperty(window,'performance',{value:{now:function(){ return 1234.5; }},configurable:true});"
+        "document.getElementById('main').addEventListener('keydown', function(e){"
         "  L.push(e.key+'/'+e.keyCode+'/'+e.isTrusted+'/'+e.timeStamp); });"
         "document.getElementById('go')._h;");
     assert_int_equal(jd_fire_event(f->ctx, h, "keydown", "Enter", 13, NULL), 1);
-    EXPECT(f, "L.join(',')", "Enter/13/true/0");
+    EXPECT(f, "L.join(',')", "Enter/13/true/1234.5");
+    EXPECT(f, "new Event('x').timeStamp", "1234.5");
 }
 
 /* focus does not bubble, but an ancestor capture listener still sees it. */
@@ -4210,6 +4224,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_element_members_survive_prototype_swaps_and_detached_calls, setup, teardown),
         cmocka_unit_test_setup_teardown(test_dynamic_inline_script_runs_once_on_insert, setup, teardown),
         cmocka_unit_test_setup_teardown(test_dynamic_script_src_loads_async_and_reports_load_or_error, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_element_text_property, setup, teardown),
         cmocka_unit_test_setup_teardown(test_select_options_selected_index_and_value, setup, teardown),
         cmocka_unit_test_setup_teardown(test_process_iframes_fetches_each_src_once, setup, teardown),
         cmocka_unit_test_setup_teardown(test_shadow_mirror_append, setup, teardown),

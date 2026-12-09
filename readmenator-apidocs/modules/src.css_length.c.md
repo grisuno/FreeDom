@@ -1,11 +1,11 @@
 # `src/css_length.c`
 
-> Source: [src/css_length.c:1](../../src/css_length.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
+> Source: [src/css_length.c:1](../../src/css_length.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`know`](#know), [`cl_ctx_initial`](#cl_ctx_initial), [`cl_unit_scale`](#cl_unit_scale), [`cl_is_length_unit`](#cl_is_length_unit), [`cl_unit_is_font_relative`](#cl_unit_is_font_relative), [`cl_em_refit`](#cl_em_refit), [`cl_number`](#cl_number), [`cl_resolve`](#cl_resolve), [`cl_resolve_lp`](#cl_resolve_lp), [`cl_lp_used`](#cl_lp_used)
-- **Macros:** [`CL_PX_PER_IN`](#cl_px_per_in)
+- **Functions:** [`know`](#know), [`cl_ctx_initial`](#cl_ctx_initial), [`cl_unit_scale`](#cl_unit_scale), [`cl_is_length_unit`](#cl_is_length_unit), [`cl_unit_is_font_relative`](#cl_unit_is_font_relative), [`cl_em_refit`](#cl_em_refit), [`cl_number`](#cl_number), [`cl_resolve`](#cl_resolve), [`cl_resolve_lp`](#cl_resolve_lp), [`cl_lp_used`](#cl_lp_used), [`cl_cq_rewrite`](#cl_cq_rewrite), [`cl_has_cq_units`](#cl_has_cq_units)
+- **Macros:** [`CL_PX_PER_IN`](#cl_px_per_in), [`CQ_PUT`](#cq_put)
 
 ## Call Graph
 
@@ -267,6 +267,62 @@ double cl_lp_used(cl_lp lp, double basis)
 
 ---
 
+<a id="cl_cq_rewrite"></a>
+
+### `cl_cq_rewrite`
+
+`function` | [src/css_length.c:509](../../src/css_length.c#L509)
+
+```c
+size_t cl_cq_rewrite(const char *s, double w, double h, double fw, double fh, char *out, size_t cap)
+```
+
+Container query length units (CSS Contain 3 section 6; spec/css_length.md section 12).
+
+Rewrites every <number>cqw/cqh/cqi/cqb/cqmin/cqmax dimension of s into px against the query container's content box w x h; a side < 0 (unknown, or no eligible container) uses fw/fh, the small viewport. Strings, url(...) bodies and identifiers that merely contain the letters are copied untouched. Writes a NUL-terminated result to out and returns its length, or (size_t)-1 when it does not fit (the caller drops the value).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `w` | `double` |  |  |
+| `h` | `double` |  |  |
+| `fw` | `double` |  |  |
+| `fh` | `double` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`cl_cq_rewrite`](#cl_cq_rewrite) (include/css_length.h:275).
+
+---
+
+<a id="cl_has_cq_units"></a>
+
+### `cl_has_cq_units`
+
+`function` | [src/css_length.c:518](../../src/css_length.c#L518)
+
+```c
+int cl_has_cq_units(const char *s)
+```
+
+1 when s holds at least one container query length dimension (same scanner).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`cl_has_cq_units`](#cl_has_cq_units) (include/css_length.h:279).
+
+---
+
 ## Macros
 
 <a id="cl_px_per_in"></a>
@@ -282,5 +338,17 @@ double cl_lp_used(cl_lp lp, double basis)
 CSS Values 4 section 5.2 anchors the whole absolute family to the inch: 1in is defined as exactly 96px.
 
 Every other absolute unit is a fraction of an inch, so all of them derive from this one number.
+
+---
+
+<a id="cq_put"></a>
+
+### `CQ_PUT`
+
+`macro` | [src/css_length.c:455](../../src/css_length.c#L455)
+
+```c
+#define CQ_PUT(c)
+```
 
 ---

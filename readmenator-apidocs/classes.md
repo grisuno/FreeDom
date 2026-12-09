@@ -24,6 +24,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`bar`](modules/include.video_controls.h.md#bar) type_alias in `include/video_controls.h`
 - [`basis`](modules/include.flex_layout.h.md#basis) type_alias in `include/flex_layout.h`
 - [`bh_rect`](modules/include.box_hit.h.md#bh_rect) struct in `include/box_hit.h`
+- [`blob_kind`](modules/src.gl_wire.c.md#blob_kind) enum in `src/gl_wire.c`
 - [`block_id`](modules/gui.bui_layout.h.md#block_id) type_alias in `gui/bui_layout.h`
 - [`body_font`](modules/gui.browser_ui_internal.h.md#body_font) type_alias in `gui/browser_ui_internal.h`
 - [`body_sink`](modules/src.secure_fetch.c.md#body_sink) struct in `src/secure_fetch.c`
@@ -234,6 +235,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`end`](modules/include.text_shape.h.md#end) type_alias in `include/text_shape.h`
 - [`ent`](modules/src.http_cache.c.md#ent) struct in `src/http_cache.c`
 - [`epoch_ms`](modules/include.media_decoder.h.md#epoch_ms) type_alias in `include/media_decoder.h`
+- [`exec`](modules/src.js_webgl.c.md#exec) type_alias in `src/js_webgl.c`
 - [`f`](modules/include.frame_broker.h.md#f) type_alias in `include/frame_broker.h`
 - [`f`](modules/include.media_frames.h.md#f) type_alias in `include/media_frames.h`
 - [`face`](modules/src.text_shape.c.md#face) type_alias in `src/text_shape.c`
@@ -265,6 +267,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`file`](modules/src.text_shape.c.md#file) type_alias in `src/text_shape.c`
 - [`final_url`](modules/include.http_cache.h.md#final_url) type_alias in `include/http_cache.h`
 - [`fip_hit`](modules/gui.bui_window.h.md#fip_hit) struct in `gui/bui_window.h`
+- [`flags`](modules/include.gl_wire.h.md#flags) type_alias in `include/gl_wire.h`
 - [`fm_block_reason`](modules/include.form.h.md#fm_block_reason) enum in `include/form.h`
 - [`fm_field`](modules/include.form.h.md#fm_field) struct in `include/form.h`
 - [`fm_kind`](modules/include.form.h.md#fm_kind) enum in `include/form.h`
@@ -301,10 +304,22 @@ Project types nested under the project types they derive from. External bases ar
 - [`fz_mod`](modules/fuzz.fuzz_js_sandbox.c.md#fz_mod) struct in `fuzz/fuzz_js_sandbox.c`
 - [`fz_out`](modules/fuzz.fuzz_css_import.c.md#fz_out) struct in `fuzz/fuzz_css_import.c`
 - [`fz_parent`](modules/fuzz.fuzz_js_geom.c.md#fz_parent) struct in `fuzz/fuzz_js_geom.c`
+- [`gctx`](modules/src.gpu_exec.c.md#gctx) struct in `src/gpu_exec.c`
 - [`gid`](modules/include.msg_port.h.md#gid) type_alias in `include/msg_port.h`
 - [`gid`](modules/include.msg_port.h.md#gid) type_alias in `include/msg_port.h`
 - [`gif_bits`](modules/src.image_decode.c.md#gif_bits) struct in `src/image_decode.c`
 - [`gif_reader`](modules/src.image_decode.c.md#gif_reader) struct in `src/image_decode.c`
+- [`glw_cmd`](modules/include.gl_wire.h.md#glw_cmd) struct in `include/gl_wire.h`
+- [`glw_hdr`](modules/include.gl_wire.h.md#glw_hdr) struct in `include/gl_wire.h`
+- [`glw_op`](modules/include.gl_wire.h.md#glw_op) enum in `include/gl_wire.h`
+- [`glw_reply`](modules/include.gl_wire.h.md#glw_reply) struct in `include/gl_wire.h`
+- [`glw_status`](modules/include.gl_wire.h.md#glw_status) enum in `include/gl_wire.h`
+- [`glw_ukind`](modules/include.gl_wire.h.md#glw_ukind) enum in `include/gl_wire.h`
+- [`gpu_client`](modules/include.gpu_proc.h.md#gpu_client) type_alias in `include/gpu_proc.h`
+- [`gpu_client`](modules/src.gpu_proc.c.md#gpu_client) struct in `src/gpu_proc.c`
+- [`gpu_exec`](modules/include.gpu_proc.h.md#gpu_exec) type_alias in `include/gpu_proc.h`
+- [`gpu_exec`](modules/src.gpu_exec.c.md#gpu_exec) struct in `src/gpu_exec.c`
+- [`gpu_status`](modules/include.gpu_proc.h.md#gpu_status) enum in `include/gpu_proc.h`
 - [`gui_load`](modules/gui.bui_window.h.md#gui_load) struct in `gui/bui_window.h`
 - [`gui_load`](modules/gui.bui_window.h.md#gui_load) struct in `gui/bui_window.h`
 - [`gui_net_ctx`](modules/gui.bui_window.h.md#gui_net_ctx) struct in `gui/bui_window.h`
@@ -392,6 +407,8 @@ Project types nested under the project types they derive from. External bases ar
 - [`jg_rect`](modules/include.js_geom.h.md#jg_rect) struct in `include/js_geom.h`
 - [`jg_table`](modules/include.js_geom.h.md#jg_table) struct in `include/js_geom.h`
 - [`jg_table`](modules/include.ui.h.md#jg_table) struct in `include/ui.h`
+- [`jgl_state`](modules/src.js_webgl.c.md#jgl_state) struct in `src/js_webgl.c`
+- [`jgl_stream`](modules/src.js_webgl.c.md#jgl_stream) struct in `src/js_webgl.c`
 - [`jm_hook`](modules/src.js_media.c.md#jm_hook) struct in `src/js_media.c`
 - [`jobs`](modules/include.prefetch.h.md#jobs) type_alias in `include/prefetch.h`
 - [`jpeg_err_ctx`](modules/src.image_decode.c.md#jpeg_err_ctx) struct in `src/image_decode.c`
@@ -442,6 +459,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`len_rebase_ctx`](modules/src.css_internal.h.md#len_rebase_ctx) struct in `src/css_internal.h`
 - [`fb_entry.level`](modules/include.freebug.h.md#fb_entry-level) type_alias in `include/freebug.h`
 - [`js_mem_state.limit`](modules/src.js_sandbox.c.md#js_mem_state-limit) type_alias in `src/js_sandbox.c`
+- [`live`](modules/src.gpu_exec.c.md#live) type_alias in `src/gpu_exec.c`
 - [`ln`](modules/gui.bui_window.h.md#ln) type_alias in `gui/bui_window.h`
 - [`ln_action`](modules/include.link_nav.h.md#ln_action) enum in `include/link_nav.h`
 - [`ln_block_reason`](modules/include.link_nav.h.md#ln_block_reason) enum in `include/link_nav.h`
@@ -449,6 +467,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`ln_status`](modules/include.link_nav.h.md#ln_status) enum in `include/link_nav.h`
 - [`ln_target_kind`](modules/include.link_nav.h.md#ln_target_kind) enum in `include/link_nav.h`
 - [`loaded`](modules/src.text_shape.c.md#loaded) type_alias in `src/text_shape.c`
+- [`loc`](modules/src.gpu_exec.c.md#loc) type_alias in `src/gpu_exec.c`
 - [`lp_kind`](modules/include.link_preview.h.md#lp_kind) enum in `include/link_preview.h`
 - [`lp_preview`](modules/include.link_preview.h.md#lp_preview) struct in `include/link_preview.h`
 - [`lp_sink`](modules/src.link_preview.c.md#lp_sink) struct in `src/link_preview.c`
@@ -503,6 +522,8 @@ Project types nested under the project types they derive from. External bases ar
 - [`nt_token`](modules/src.nav_token.c.md#nt_token) struct in `src/nav_token.c`
 - [`offset`](modules/include.ui.h.md#offset) type_alias in `include/ui.h`
 - [`ok`](modules/include.subreq_batch.h.md#ok) type_alias in `include/subreq_batch.h`
+- [`op`](modules/include.gl_wire.h.md#op) type_alias in `include/gl_wire.h`
+- [`op_def`](modules/src.gl_wire.c.md#op_def) struct in `src/gl_wire.c`
 - [`opener`](modules/include.popup_link.h.md#opener) type_alias in `include/popup_link.h`
 - [`order`](modules/include.perf_trace.h.md#order) enum in `include/perf_trace.h`
 - [`os_fs_access`](modules/include.os_sandbox.h.md#os_fs_access) enum in `include/os_sandbox.h`
@@ -587,6 +608,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`pv_view`](modules/include.page_view.h.md#pv_view) struct in `include/page_view.h`
 - [`cl_lp.px`](modules/include.css_length.h.md#cl_lp-px) type_alias in `include/css_length.h`
 - [`calc_val.px`](modules/src.css_box.c.md#calc_val-px) type_alias in `src/css_box.c`
+- [`r`](modules/src.svg_render.c.md#r) type_alias in `src/svg_render.c`
 - [`rc_box`](modules/gui.bui_layout.h.md#rc_box) struct in `gui/bui_layout.h`
 - [`rc_defer`](modules/gui.bui_layout.h.md#rc_defer) struct in `gui/bui_layout.h`
 - [`rc_defer_col`](modules/gui.bui_layout.h.md#rc_defer_col) struct in `gui/bui_layout.h`
@@ -625,6 +647,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`screen_flow_ctx`](modules/gui.bui_layout.h.md#screen_flow_ctx) struct in `gui/bui_layout.h`
 - [`scroll`](modules/include.scroll_req.h.md#scroll) type_alias in `include/scroll_req.h`
 - [`sel_buf`](modules/src.css_select.c.md#sel_buf) struct in `src/css_select.c`
+- [`glw_reply.seq`](modules/include.gl_wire.h.md#glw_reply-seq) type_alias in `include/gl_wire.h`
 - [`sf_chain_info`](modules/include.secure_fetch.h.md#sf_chain_info) struct in `include/secure_fetch.h`
 - [`sf_config`](modules/include.secure_fetch.h.md#sf_config) struct in `include/secure_fetch.h`
 - [`sf_policy`](modules/include.secure_fetch.h.md#sf_policy) enum in `include/secure_fetch.h`
@@ -684,12 +707,14 @@ Project types nested under the project types they derive from. External bases ar
 - [`sv_attr`](modules/src.svg_render.c.md#sv_attr) struct in `src/svg_render.c`
 - [`sv_ctx`](modules/src.svg_render.c.md#sv_ctx) struct in `src/svg_render.c`
 - [`sv_image`](modules/include.svg_render.h.md#sv_image) struct in `include/svg_render.h`
+- [`sv_rule`](modules/src.svg_render.c.md#sv_rule) struct in `src/svg_render.c`
 - [`sv_seg`](modules/include.svg_render.h.md#sv_seg) struct in `include/svg_render.h`
 - [`sv_shape`](modules/include.svg_render.h.md#sv_shape) struct in `include/svg_render.h`
 - [`sv_shape_kind`](modules/include.svg_render.h.md#sv_shape_kind) enum in `include/svg_render.h`
+- [`sv_sheet`](modules/src.svg_render.c.md#sv_sheet) struct in `src/svg_render.c`
 - [`sv_status`](modules/include.svg_render.h.md#sv_status) enum in `include/svg_render.h`
 - [`sv_verb`](modules/include.svg_render.h.md#sv_verb) enum in `include/svg_render.h`
-- [`sz_fill`](modules/src.page_view_internal.h.md#sz_fill) struct in `src/page_view_internal.h`
+- [`svm_buf`](modules/src.pv_svg_markup.c.md#svm_buf) struct in `src/pv_svg_markup.c`
 - [`tab`](modules/include.tab.h.md#tab) type_alias in `include/tab.h`
 - [`tab`](modules/include.ui.h.md#tab) struct in `include/ui.h`
 - [`tab`](modules/src.tab_internal.h.md#tab) struct in `src/tab_internal.h`
@@ -749,6 +774,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`ui_window`](modules/gui.ui_render.c.md#ui_window) struct in `gui/ui_render.c`
 - [`frame_tgt.uid`](modules/gui.bui_layout.h.md#frame_tgt-uid) type_alias in `gui/bui_layout.h`
 - [`il_result.uid`](modules/include.image_loader.h.md#il_result-uid) type_alias in `include/image_loader.h`
+- [`ulocation`](modules/src.gpu_exec.c.md#ulocation) struct in `src/gpu_exec.c`
 - [`url`](modules/include.css_import.h.md#url) type_alias in `include/css_import.h`
 - [`url_omni_kind`](modules/include.url.h.md#url_omni_kind) enum in `include/url.h`
 - [`url_parts`](modules/include.url.h.md#url_parts) struct in `include/url.h`

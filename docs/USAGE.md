@@ -173,7 +173,10 @@ The identity also holds from inside the page. Host functions print `[native code
 fields of its own, and the plugin list is the one Firefox reports. `Intl` and the
 `toLocale*` methods format with a single fixed locale (`en-US`) and time zone (`UTC`), so
 numbers, prices and dates render as a mainstream browser prints them without revealing
-your system locale. Challenges that require WebAssembly or WebGL are not supported.
+your system locale. WebAssembly and WebGL are available to hosts trusted twice
+(`allow.conf` and `js.conf`); what WebGL exposes is described in [WEBGL.md](WEBGL.md).
+Challenges that depend on them can still fail for other reasons (for example Google's
+BotGuard).
 
 ### Keyboard shortcuts
 

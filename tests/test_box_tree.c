@@ -12,6 +12,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <cmocka.h>
@@ -612,9 +613,10 @@ static void test_positioning_nbox_cap(void **state) {
     (void)state;
     /* nbox > BT_MAX_POSITIONED fails closed (BT_ERR_RANGE). */
     size_t big_n = BT_MAX_POSITIONED + 1;
-    pv_box_def boxes[BT_MAX_POSITIONED + 1];
-    double gx[BT_MAX_POSITIONED + 1] = {0};
-    bt_positioned out[BT_MAX_POSITIONED + 1];
+    pv_box_def *boxes = calloc(big_n, sizeof *boxes);     /* ~30 MiB: never on the stack */
+    double *gx = calloc(big_n, sizeof *gx);
+    bt_positioned *out = calloc(big_n, sizeof *out);
+    assert_non_null(boxes); assert_non_null(gx); assert_non_null(out);
     size_t cnt = 0;
     for (size_t i = 0; i < big_n; ++i) {
         boxes[i].parent_id = -1;
@@ -623,6 +625,7 @@ static void test_positioning_nbox_cap(void **state) {
     assert_int_equal(bt_resolve_positioning(boxes, big_n, gx, gx, gx, gx,
                                             800, 600, out, big_n, &cnt),
                      BT_ERR_RANGE);
+    free(boxes); free(gx); free(out);
 }
 
 /* --- Stage 2b: static position + visibility gate (red until they exist) --- */

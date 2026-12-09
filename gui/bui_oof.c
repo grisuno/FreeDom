@@ -7,6 +7,13 @@
 
 #include "bui_shared.h"
 
+/* The OOF static-position slots a document can set are indexed by its box ids, so a
+ * per-item snapshot only needs that many (the cap is 4096; a page has far fewer). */
+static size_t oof_box_span(const rd_doc *doc) {
+    size_t n = rd_box_count(doc);
+    return n < BT_MAX_POSITIONED ? n : BT_MAX_POSITIONED;
+}
+
 static int defer_append(rc_defer *d, int key, int side,
                         int ml, int mlpct, int mr, int mrpct,
                         size_t start, size_t end);
@@ -666,7 +673,8 @@ static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
              * (the per-item shift above translated them that far); shift the
              * newly set ones into place with the column's rows and boxes. */
             char coof_had[BT_MAX_POSITIONED];
-            memcpy(coof_had, L->oof_static_set, sizeof coof_had);
+            const size_t coof_n = oof_box_span(doc);
+            memcpy(coof_had, L->oof_static_set, coof_n);
             int col_fbx = -1;
             for (int r = 0; r < dc->nr; ++r) {
                 /* The range's common box (not _shared: si starts empty, so
@@ -771,7 +779,7 @@ static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                 L->boxes[bb].x += ctx_left + colx;
                 L->boxes[bb].top += top;
             }
-            for (size_t q = 0; q < BT_MAX_POSITIONED; ++q) {
+            for (size_t q = 0; q < coof_n; ++q) {
                 if (!coof_had[q] && L->oof_static_set[q]) {
                     L->oof_sx[q] += ctx_left + colx;
                     L->oof_sy[q] += top;
@@ -1110,7 +1118,8 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
          * translates them exactly like rows and boxes. Snapshot which were
          * already set so only this item's are shifted. */
         char oof_had[BT_MAX_POSITIONED];
-        memcpy(oof_had, L->oof_static_set, sizeof oof_had);
+        const size_t oof_n = oof_box_span(doc);
+        memcpy(oof_had, L->oof_static_set, oof_n);
         for (size_t k = gstart[j]; k < gstart[j + 1]; ++k) {
             const rd_block *bk = rd_at(doc, k);
             /* Out-of-flow blocks are placed by the positioner, never in flow
@@ -1261,7 +1270,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
         /* OOF static positions born while flowing this item (above and inside
          * layout_container) are column-local: shift the newly set ones by this
          * item's delta, exactly like its rows and boxes. */
-        for (size_t q = 0; q < BT_MAX_POSITIONED; ++q) {
+        for (size_t q = 0; q < oof_n; ++q) {
             if (!oof_had[q] && L->oof_static_set[q]) {
                 L->oof_sx[q] += ctx_left + outx[j];
                 L->oof_sy[q] += base_top + row_top;

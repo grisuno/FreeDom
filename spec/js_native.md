@@ -69,6 +69,23 @@ dentro de esa llamada no conserva su fuente.
   y el valor no esta vacio; lo desconocido es `false` (fail-closed: una pagina que cree que algo
   funciona y no funciona se ve peor que una que usa su fallback).
 
+## Forma de error Gecko y claves del host (2026-12-08)
+
+Dado un contexto sellado (`jn_seal` llama `JS_SetGeckoErrors`), cuando la página lanza o
+inspecciona un error, entonces lo que ve es la forma de SpiderMonkey: `stack` es un accessor de
+`Error.prototype` (no propiedad propia), marcos `nombre@archivo:línea:col` sin código del host,
+`fileName`/`lineNumber`/`columnNumber` propios, `InternalError: too much recursion`,
+`can't access property "x" of null`, `eval`/`Function` nombrados `"<archivo> line N > eval"`.
+Un `<script>` en línea se nombra con la URL de la página y su línea en el documento
+(`hp_line_of`, `js_eval_named_at`), como en Firefox. `js_loc_from_stack` lee los dos formatos.
+
+Dado un objeto del host marcado con `__hostHide(obj[,prefijo])` (envoltorios de elementos,
+`window`, `document`), cuando la página enumera sus claves propias, entonces las claves privadas
+del host (no enumerables y registradas, o con prefijo `_`) no aparecen. No es una capacidad
+nueva: solo deja de delatar el motor. `rAF` entrega `performance.now()` del cuadro y
+`Event.timeStamp` es el reloj (ya normalizado) de la página al crear el evento — una constante 0
+era señal de bot.
+
 ## Garantias de seguridad
 
 - Ninguna capacidad nueva: solo cambia como se DESCRIBE lo que ya existe.

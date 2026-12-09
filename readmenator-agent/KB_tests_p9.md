@@ -313,7 +313,9 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
   - `test_malformed_values_degrade` (function, line 285) `static void test_malformed_values_degrade(void **state)`
   - `test_text_element` (function, line 304) `static void test_text_element(void **state)`
   - `test_fit_uniform_and_centered` (function, line 320) `static void test_fit_uniform_and_centered(void **state)`
-  - `main` (function, line 344) `int main(void)`
+  - `test_internal_style_sheet` (function, line 347) `static void test_internal_style_sheet(void)`
+  - `test_internal_style_sheet_cmocka` (function, line 377) `static void test_internal_style_sheet_cmocka(void **state)`
+  - `main` (function, line 382) `int main(void)`
 - Depends on: `include/svg_render.h`
 
 

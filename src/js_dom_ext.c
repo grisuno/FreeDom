@@ -79,7 +79,7 @@ static const char JDX_SHIM[] =
     "      dispatchEvent:function(ev){ return g.__evDispatch('n'+h,ev); } };"
     "    Object.getOwnPropertyNames(C).forEach(function(n){"
     "      Object.defineProperty(o,n,Object.getOwnPropertyDescriptor(C,n)); });"
-    "    return o; };"
+    "    g.__hostHide(o); return o; };"
     "  EP.toggleAttribute=function(n,force){ n=String(n); var has=this.hasAttribute(n);"
     "    var want=(force===undefined)?!has:!!force;"
     "    if(want&&!has) this.setAttribute(n,''); else if(!want&&has) this.removeAttribute(n);"
@@ -1012,6 +1012,13 @@ static const char JDX_PLATFORM_SHIM[] =
      * painter and the form submitter read); a single select with none selected shows its first
      * enabled option, unless script explicitly selected nothing (value = no match / index -1).
      * These shadow Element's generic value/type, so they are defined as own members. */
+    /* .text (HTML 4.12.1 script, 4.6.3 a, 4.2.2 title): the child text, title's with collapsed
+     * whitespace; setting it replaces the children. WebGL libraries read GLSL through script.text. */
+    "  (function(){ function own(n,collapse){ var P=proto(n); if(!P) return;\n"
+    "    Object.defineProperty(P,'text',{get:function(){ var t=String(this.textContent||'');\n"
+    "      return collapse?t.replace(/[\\t\\n\\f\\r ]+/g,' ').replace(/^ | $/g,''):t; },\n"
+    "      set:function(v){ this.textContent=String(v); },configurable:true,enumerable:true}); }\n"
+    "    own('HTMLScriptElement',0); own('HTMLAnchorElement',0); own('HTMLTitleElement',1); })();\n"
     "  (function(){ var SP=proto('HTMLSelectElement'), OP=proto('HTMLOptionElement'); if(!SP||!OP) return;\n"
     "    function ownA(o,n,get,set){ Object.defineProperty(o,n,{get:get,set:set,configurable:true,enumerable:true}); }\n"
     "    function ownV(o,n,f){ Object.defineProperty(o,n,{value:f,writable:true,configurable:true,enumerable:true}); }\n"

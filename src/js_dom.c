@@ -1019,6 +1019,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "        return tc; }});"
     "      Object.defineProperty(el,'innerHTML',{configurable:true,get:function(){ return holder().innerHTML; },"
     "        set:function(v){ holder().innerHTML=String(v); }}); })();"
+    "    __G.__hostHide(el);"
     "    __wc[h]=el;"
     "    return el;"
     "  }"
@@ -1226,11 +1227,13 @@ static const char JD_DOCUMENT_SHIM[] =
     "  d.append=function(){ var r=tagOne('html'); if(r) r.append.apply(r,arguments); };"
     "  d.prepend=function(){ var r=tagOne('html'); if(r) r.prepend.apply(r,arguments); };"
     /* Event/CustomEvent shims so new Event('x')/document.createEvent do not throw. */
-    /* timeStamp is always 0: no high-resolution clock leaks through events (anti-fp).
+    /* timeStamp is the event's creation time on the page's own (already coarsened)
+     * performance.now() clock (DOM 2.2): no new clock leaks, and a constant 0 read as a bot.
      * __sp/__si are the stop-propagation / stop-immediate flags __evDispatch reads. */
+    "  function evNow(){ var p=__G.performance; try{ return (p&&typeof p.now==='function')?p.now():0; }catch(e){ return 0; } }"
     "  function mkEvent(type,opts){ opts=opts||{}; return {type:String(type),bubbles:!!opts.bubbles,"
     "    cancelable:!!opts.cancelable,detail:(opts.detail!==undefined?opts.detail:null),defaultPrevented:false,"
-    "    target:null,currentTarget:null,eventPhase:0,isTrusted:false,timeStamp:0,__sp:false,__si:false,__path:[],"
+    "    target:null,currentTarget:null,eventPhase:0,isTrusted:false,timeStamp:evNow(),__sp:false,__si:false,__path:[],"
     "    NONE:0,CAPTURING_PHASE:1,AT_TARGET:2,BUBBLING_PHASE:3,"
     "    preventDefault:function(){ if(this.cancelable) this.defaultPrevented=true; },"
     "    stopPropagation:function(){ this.__sp=true; },"
@@ -1243,7 +1246,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "  Object.defineProperty(d,'hidden',{get:function(){return false;},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'visibilityState',{get:function(){return 'visible';},enumerable:true,configurable:true});"
     "  d.hasFocus=function(){return true;}; d.currentScript=null;"
-    "  d.characterSet='UTF-8'; d.charset='UTF-8'; d.compatMode='CSS1Compat'; d.dir='';"
+    "  d.characterSet='UTF-8'; d.charset='UTF-8'; d.compatMode='CSS1Compat'; d.dir=''; d.designMode='off';"
     "  Object.defineProperty(d,'activeElement',{get:function(){return tagOne('body');},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'scripts',{get:function(){return wrapList(dom.getByTag('script'));},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'images',{get:function(){return wrapList(dom.getByTag('img'));},enumerable:true,configurable:true});"
@@ -1300,15 +1303,18 @@ static const char JD_DOCUMENT_SHIM[] =
     "  Object.defineProperty(__G,'__later',{value:__G.setTimeout,configurable:true});"
     "  __G.setInterval=function(fn,ms){ return tmAdd(fn,ms,1,tmArgs(arguments)); };"
     "  __G.clearTimeout=tmDel; __G.clearInterval=tmDel;"
-    /* rAF/rIC feed the same synthetic timer queue; the callback gets a fixed
-     * timestamp (identity-safe: no real high-res clock leaks through animation). rAF runs
-     * once per frame (16 ms): as a 0 ms timer a rAF loop re-ticked with ~0 ms elapsed
-     * and the virtual clock never advanced. */
+    /* rAF/rIC feed the same synthetic timer queue. The rAF callback receives the frame time on
+     * the page's own (already coarsened) performance.now() clock: no new clock leaks, and a
+     * stamp stuck at 0 was a bot signal. rAF runs once per frame (16 ms): as a 0 ms timer a
+     * rAF loop re-ticked with ~0 ms elapsed and the virtual clock never advanced. An idle
+     * callback gets the usual 50 ms idle period. */
+    "  function frameNow(){ var p=__G.performance; return (p&&typeof p.now==='function')?p.now():0; }"
     "  __G.requestAnimationFrame=function(fn){ if(typeof fn!=='function') return 0;"
-    "    var id=tmAdd(function(){ fn(0); },16,0); timers[timers.length-1].raf=1; return id; };"
+    "    var id=tmAdd(function(){ fn(frameNow()); },16,0); timers[timers.length-1].raf=1; return id; };"
     "  __G.cancelAnimationFrame=tmDel;"
     "  __G.requestIdleCallback=function(fn){ if(typeof fn!=='function') return 0;"
-    "    return tmAdd(function(){ fn({didTimeout:false,timeRemaining:function(){return 0;}}); },0,0); };"
+    "    return tmAdd(function(){ var dl=frameNow()+50;"
+    "      fn({didTimeout:false,timeRemaining:function(){ return Math.max(0,dl-frameNow()); }}); },0,0); };"
     "  __G.cancelIdleCallback=tmDel;"
     "  __G.queueMicrotask=function(fn){ if(typeof fn==='function') Promise.resolve().then(fn); };"
     /* Advances the virtual clock and fires everything due, in bounded ROUNDS (a
@@ -1378,7 +1384,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "    function lcEvent(type,cur){ var E=__G.Event, e=(typeof E==='function')?Object.create(E.prototype):{};"
     "      var stop=false, prevented=false;"
     "      var props={type:type,target:d,srcElement:d,currentTarget:cur,eventPhase:2,bubbles:false,"
-    "        cancelable:false,isTrusted:true,composed:false,timeStamp:0,returnValue:true};"
+    "        cancelable:false,isTrusted:true,composed:false,timeStamp:evNow(),returnValue:true};"
     "      for(var k in props) Object.defineProperty(e,k,{value:props[k],writable:true,configurable:true,enumerable:true});"
     "      Object.defineProperty(e,'defaultPrevented',{get:function(){ return prevented; },configurable:true});"
     "      e.preventDefault=function(){ prevented=true; }; e.stopPropagation=function(){};"
@@ -1711,7 +1717,7 @@ static const char JD_MODERN_SHIM[] =
   "        var i=(py*this._w+px)*4;buf[i]=buf[i+1]=buf[i+2]=buf[i+3]=0;}}"
   "    ;};"
   "    this.toDataURL=function(type){"
-  "      var rb=typeof g.canvas!=='undefined'&&g.canvas.readback?g.canvas.readback:function(x){return x;};"
+  "      var rb=typeof g.__fpCanvas!=='undefined'&&g.__fpCanvas.readback?g.__fpCanvas.readback:function(x){return x;};"
   "      return __png_encode(rb(buf),this._w,this._h);"
   "    ;};"
   "  }"
@@ -1827,6 +1833,8 @@ static const char JD_MODERN_SHIM[] =
     "    {get:function(){ return vpt(i,val); },configurable:true}); }"
     "    catch(e){ try{ g[name]=val; }catch(e2){} } } }"
     "  vro('innerWidth',2,1920); vro('innerHeight',3,1080); ro('outerWidth',1920); ro('outerHeight',1080);"
+    "  ro('screenX',0); ro('screenY',0); ro('screenLeft',0); ro('screenTop',0); ro('mozInnerScreenX',0); ro('mozInnerScreenY',0);"
+    "  ro('scrollMaxX',0); ro('scrollMaxY',0); ro('fullScreen',false); ro('crossOriginIsolated',false);"
     "  ro('devicePixelRatio',1); vro('scrollX',0,0); vro('scrollY',1,0); vro('pageXOffset',0,0); vro('pageYOffset',1,0);"
     /* Scroll requests (spec/scroll_req.md): RECORDED, last one wins; the parent validates and
      * applies them against its own layout. [kind, y, behavior, block, handle]. */

@@ -1,11 +1,11 @@
 # `src/js_sandbox.c`
 
-> Source: [src/js_sandbox.c:1](../../src/js_sandbox.c#L1) | language `c` | coverage 42.9% | [API index](../index.md)
+> Source: [src/js_sandbox.c:1](../../src/js_sandbox.c#L1) | language `c` | coverage 41.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`js_mem_state`](#js_mem_state), [`js_context`](#js_context)
-- **Functions:** [`js_host_slot`](#js_host_slot), [`js_profile_enable`](#js_profile_enable), [`js_profile_report`](#js_profile_report), [`js_throws_enable`](#js_throws_enable), [`js_throws_report`](#js_throws_report), [`js_devtools_enable`](#js_devtools_enable), [`js_devtools_expose`](#js_devtools_expose), [`js_loc_from_stack`](#js_loc_from_stack), [`undefined`](#undefined), [`js_stack_limit_for`](#js_stack_limit_for), [`js_prime_stack_limit`](#js_prime_stack_limit), [`js_limits_default`](#js_limits_default), [`js_validate_source`](#js_validate_source), [`js_context_new`](#js_context_new), [`js_context_free`](#js_context_free), [`js_task_begin`](#js_task_begin), [`js_set_time_budget`](#js_set_time_budget), [`js_eval`](#js_eval), [`js_eval_named`](#js_eval_named), [`js_pump_jobs`](#js_pump_jobs), [`js_eval_once`](#js_eval_once), [`js_result_free`](#js_result_free), [`js_set_current_script`](#js_set_current_script), [`js_context_raw`](#js_context_raw), [`js_set_module_host`](#js_set_module_host), [`js_eval_module`](#js_eval_module), [`js_install_realms`](#js_install_realms)
+- **Functions:** [`js_host_slot`](#js_host_slot), [`js_profile_enable`](#js_profile_enable), [`js_profile_report`](#js_profile_report), [`js_throws_enable`](#js_throws_enable), [`js_throws_report`](#js_throws_report), [`js_devtools_enable`](#js_devtools_enable), [`js_devtools_expose`](#js_devtools_expose), [`js_loc_from_stack`](#js_loc_from_stack), [`undefined`](#undefined), [`js_stack_limit_for`](#js_stack_limit_for), [`js_prime_stack_limit`](#js_prime_stack_limit), [`js_limits_default`](#js_limits_default), [`js_validate_source`](#js_validate_source), [`js_context_new`](#js_context_new), [`js_context_free`](#js_context_free), [`js_task_begin`](#js_task_begin), [`js_set_time_budget`](#js_set_time_budget), [`js_eval`](#js_eval), [`js_eval_named`](#js_eval_named), [`js_eval_named_at`](#js_eval_named_at), [`js_pump_jobs`](#js_pump_jobs), [`js_eval_once`](#js_eval_once), [`js_result_free`](#js_result_free), [`js_set_current_script`](#js_set_current_script), [`js_context_raw`](#js_context_raw), [`js_set_module_host`](#js_set_module_host), [`js_eval_module`](#js_eval_module), [`js_install_realms`](#js_install_realms)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`JS_PROFILE_SLOTS`](#js_profile_slots), [`JS_PROFILE_KEY_MAX`](#js_profile_key_max), [`JS_MODULE_URL_MAX`](#js_module_url_max)
 
 ## Type Diagram
@@ -34,6 +34,7 @@ flowchart LR
     n_src_js_sandbox_c__js_stack_limit_for(["js_stack_limit_for"])
     n_src_js_sandbox_c__js_eval(["js_eval"])
     n_src_js_sandbox_c__js_eval_named(["js_eval_named"])
+    n_src_js_sandbox_c__js_eval_named_at(["js_eval_named_at"])
     n_src_js_sandbox_c__js_validate_source(["js_validate_source"])
     n_src_js_sandbox_c__js_eval_once(["js_eval_once"])
     n_src_js_sandbox_c__js_context_free(["js_context_free"])
@@ -46,7 +47,8 @@ flowchart LR
     n_src_js_sandbox_c__js_devtools_enable --> n_src_js_sandbox_c__js_throws_enable
     n_src_js_sandbox_c__js_limits_default --> n_src_js_sandbox_c__js_stack_limit_for
     n_src_js_sandbox_c__js_eval --> n_src_js_sandbox_c__js_eval_named
-    n_src_js_sandbox_c__js_eval_named --> n_src_js_sandbox_c__js_validate_source
+    n_src_js_sandbox_c__js_eval_named --> n_src_js_sandbox_c__js_eval_named_at
+    n_src_js_sandbox_c__js_eval_named_at --> n_src_js_sandbox_c__js_validate_source
     n_src_js_sandbox_c__js_eval_once --> n_src_js_sandbox_c__js_context_free
     n_src_js_sandbox_c__js_eval_once --> n_src_js_sandbox_c__js_context_new
     n_src_js_sandbox_c__js_eval_once --> n_src_js_sandbox_c__js_eval
@@ -149,7 +151,7 @@ Once enabled, the interrupt handler samples the running JS stack at most once pe
 |---|---|---|---|
 | `ctx` | `js_context *` |  |  |
 
-> **Inherited:** Documentation from [`js_profile_enable`](#js_profile_enable) (include/js_sandbox.h:171).
+> **Inherited:** Documentation from [`js_profile_enable`](#js_profile_enable) (include/js_sandbox.h:177).
 
 *Called by:* [`js_devtools_enable`](#js_devtools_enable)
 
@@ -275,7 +277,7 @@ int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *l
 
 Pure parser: extracts the throw site (file, line, column) from the FIRST frame of a QuickJS .stack string.
 
-Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> Writes up to file_cap-1 bytes of <file> (NUL-terminated) into file_out and the numbers into *line / *col (*col is 0 when the frame carries only a line). Returns 1 when a line number was parsed, else 0 (file_out emptied, *line=*col=0). Tolerant of NULL/garbage input. No I/O, no allocation, reentrant.
+Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> <name>@<file>:<line>:<col>      (Gecko shape, see JS_SetGeckoErrors) Writes up to file_cap-1 bytes of <file> (NUL-terminated) into file_out and the numbers into *line / *col (*col is 0 when the frame carries only a line). Returns 1 when a line number was parsed, else 0 (file_out emptied, *line=*col=0). Tolerant of NULL/garbage input. No I/O, no allocation, reentrant.
 
 **Parameters**
 
@@ -289,7 +291,7 @@ Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> W
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`js_loc_from_stack`](#js_loc_from_stack) (include/js_sandbox.h:150).
+> **Inherited:** Documentation from [`js_loc_from_stack`](#js_loc_from_stack) (include/js_sandbox.h:156).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -299,7 +301,7 @@ Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> W
 
 ### `undefined`
 
-`function` | [src/js_sandbox.c:521](../../src/js_sandbox.c#L521)
+`function` | [src/js_sandbox.c:527](../../src/js_sandbox.c#L527)
 
 ```c
 * yields undefined (or a getter throws), in which case we leave it unknown. */ JSValue st = JS_GetPropertyStr(ctx, exc, "stack");
@@ -319,7 +321,7 @@ Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> W
 
 ### `js_stack_limit_for`
 
-`function` | [src/js_sandbox.c:548](../../src/js_sandbox.c#L548)
+`function` | [src/js_sandbox.c:554](../../src/js_sandbox.c#L554)
 
 ```c
 size_t js_stack_limit_for(size_t soft_stack)
@@ -347,7 +349,7 @@ Pure.
 
 ### `js_prime_stack_limit`
 
-`function` | [src/js_sandbox.c:569](../../src/js_sandbox.c#L569)
+`function` | [src/js_sandbox.c:575](../../src/js_sandbox.c#L575)
 
 ```c
 void js_prime_stack_limit(void)
@@ -365,7 +367,7 @@ A process that will confine itself with seccomp calls this first: getrlimit is n
 
 ### `js_limits_default`
 
-`function` | [src/js_sandbox.c:571](../../src/js_sandbox.c#L571)
+`function` | [src/js_sandbox.c:577](../../src/js_sandbox.c#L577)
 
 ```c
 js_limits js_limits_default(void)
@@ -383,7 +385,7 @@ js_limits js_limits_default(void)
 
 ### `js_validate_source`
 
-`function` | [src/js_sandbox.c:589](../../src/js_sandbox.c#L589)
+`function` | [src/js_sandbox.c:595](../../src/js_sandbox.c#L595)
 
 ```c
 js_status js_validate_source(const char *src, size_t len, const js_limits *lim)
@@ -399,7 +401,7 @@ js_status js_validate_source(const char *src, size_t len, const js_limits *lim)
 
 **Returns:** `js_status`
 
-*Called by:* [`js_eval_module`](#js_eval_module), [`js_eval_named`](#js_eval_named)
+*Called by:* [`js_eval_module`](#js_eval_module), [`js_eval_named_at`](#js_eval_named_at)
 
 ---
 
@@ -407,7 +409,7 @@ js_status js_validate_source(const char *src, size_t len, const js_limits *lim)
 
 ### `js_context_new`
 
-`function` | [src/js_sandbox.c:600](../../src/js_sandbox.c#L600)
+`function` | [src/js_sandbox.c:629](../../src/js_sandbox.c#L629)
 
 ```c
 js_status js_context_new(const js_limits *lim, js_context **out)
@@ -430,7 +432,7 @@ js_status js_context_new(const js_limits *lim, js_context **out)
 
 ### `js_context_free`
 
-`function` | [src/js_sandbox.c:641](../../src/js_sandbox.c#L641)
+`function` | [src/js_sandbox.c:677](../../src/js_sandbox.c#L677)
 
 ```c
 void js_context_free(js_context *ctx)
@@ -454,7 +456,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `js_task_begin`
 
-`function` | [src/js_sandbox.c:672](../../src/js_sandbox.c#L672)
+`function` | [src/js_sandbox.c:708](../../src/js_sandbox.c#L708)
 
 ```c
 void js_task_begin(js_context *ctx)
@@ -468,7 +470,7 @@ Starts one host task (an event, a message, a tick): JS the host enters without a
 |---|---|---|---|
 | `ctx` | `js_context *` |  |  |
 
-> **Inherited:** Documentation from [`js_task_begin`](#js_task_begin) (include/js_sandbox.h:156).
+> **Inherited:** Documentation from [`js_task_begin`](#js_task_begin) (include/js_sandbox.h:162).
 
 ---
 
@@ -476,7 +478,7 @@ Starts one host task (an event, a message, a tick): JS the host enters without a
 
 ### `js_set_time_budget`
 
-`function` | [src/js_sandbox.c:690](../../src/js_sandbox.c#L690)
+`function` | [src/js_sandbox.c:726](../../src/js_sandbox.c#L726)
 
 ```c
 void js_set_time_budget(js_context *ctx, uint64_t budget_ms)
@@ -493,7 +495,7 @@ Used to enforce a single page-wide budget across a sequence of evaluations (e.g.
 | `ctx` | `js_context *` |  |  |
 | `budget_ms` | `uint64_t` |  |  |
 
-> **Inherited:** Documentation from [`js_set_time_budget`](#js_set_time_budget) (include/js_sandbox.h:163).
+> **Inherited:** Documentation from [`js_set_time_budget`](#js_set_time_budget) (include/js_sandbox.h:169).
 
 ---
 
@@ -501,7 +503,7 @@ Used to enforce a single page-wide budget across a sequence of evaluations (e.g.
 
 ### `js_eval`
 
-`function` | [src/js_sandbox.c:695](../../src/js_sandbox.c#L695)
+`function` | [src/js_sandbox.c:731](../../src/js_sandbox.c#L731)
 
 ```c
 js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)
@@ -528,7 +530,7 @@ js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)
 
 ### `js_eval_named`
 
-`function` | [src/js_sandbox.c:699](../../src/js_sandbox.c#L699)
+`function` | [src/js_sandbox.c:735](../../src/js_sandbox.c#L735)
 
 ```c
 js_status js_eval_named(js_context *ctx, const char *src, size_t len, const char *filename, js_result *res)
@@ -546,9 +548,38 @@ js_status js_eval_named(js_context *ctx, const char *src, size_t len, const char
 
 **Returns:** `js_status`
 
+*Calls:* [`js_eval_named_at`](#js_eval_named_at)
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`js_eval`](#js_eval), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
+<a id="js_eval_named_at"></a>
+
+### `js_eval_named_at`
+
+`function` | [src/js_sandbox.c:740](../../src/js_sandbox.c#L740)
+
+```c
+js_status js_eval_named_at(js_context *ctx, const char *src, size_t len, const char *filename, int line, js_result *res)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `ctx` | `js_context *` |  |  |
+| `src` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `filename` | `char *` |  |  |
+| `line` | `int` |  |  |
+| `res` | `js_result *` |  |  |
+
+**Returns:** `js_status`
+
 *Calls:* [`js_validate_source`](#js_validate_source)
 
-*Called by:* [`js_eval`](#js_eval), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`js_eval_named`](#js_eval_named), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -556,7 +587,7 @@ js_status js_eval_named(js_context *ctx, const char *src, size_t len, const char
 
 ### `js_pump_jobs`
 
-`function` | [src/js_sandbox.c:782](../../src/js_sandbox.c#L782)
+`function` | [src/js_sandbox.c:825](../../src/js_sandbox.c#L825)
 
 ```c
 int js_pump_jobs(js_context *ctx, int max_jobs)
@@ -575,7 +606,7 @@ Job exceptions (rejected promises with no handler, etc.) are swallowed -- a job 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`js_pump_jobs`](#js_pump_jobs) (include/js_sandbox.h:200).
+> **Inherited:** Documentation from [`js_pump_jobs`](#js_pump_jobs) (include/js_sandbox.h:206).
 
 ---
 
@@ -583,7 +614,7 @@ Job exceptions (rejected promises with no handler, etc.) are swallowed -- a job 
 
 ### `js_eval_once`
 
-`function` | [src/js_sandbox.c:801](../../src/js_sandbox.c#L801)
+`function` | [src/js_sandbox.c:844](../../src/js_sandbox.c#L844)
 
 ```c
 js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)
@@ -610,7 +641,7 @@ js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_res
 
 ### `js_result_free`
 
-`function` | [src/js_sandbox.c:814](../../src/js_sandbox.c#L814)
+`function` | [src/js_sandbox.c:857](../../src/js_sandbox.c#L857)
 
 ```c
 void js_result_free(js_result *res)
@@ -624,7 +655,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 |---|---|---|---|
 | `res` | `js_result *` |  |  |
 
-> **Inherited:** Documentation from [`js_result_free`](#js_result_free) (include/js_sandbox.h:192).
+> **Inherited:** Documentation from [`js_result_free`](#js_result_free) (include/js_sandbox.h:198).
 
 ---
 
@@ -632,7 +663,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `js_set_current_script`
 
-`function` | [src/js_sandbox.c:842](../../src/js_sandbox.c#L842)
+`function` | [src/js_sandbox.c:885](../../src/js_sandbox.c#L885)
 
 ```c
 void js_set_current_script(js_context *ctx, const char *src, const char *type)
@@ -650,7 +681,7 @@ The script element is a fabricated plain object with {src, type, getAttribute} t
 | `src` | `char *` |  |  |
 | `type` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`js_set_current_script`](#js_set_current_script) (include/js_sandbox.h:212).
+> **Inherited:** Documentation from [`js_set_current_script`](#js_set_current_script) (include/js_sandbox.h:218).
 
 ---
 
@@ -658,7 +689,7 @@ The script element is a fabricated plain object with {src, type, getAttribute} t
 
 ### `js_context_raw`
 
-`function` | [src/js_sandbox.c:878](../../src/js_sandbox.c#L878)
+`function` | [src/js_sandbox.c:921](../../src/js_sandbox.c#L921)
 
 ```c
 void *js_context_raw(js_context *ctx)
@@ -672,7 +703,7 @@ void *js_context_raw(js_context *ctx)
 
 **Returns:** `void *`
 
-*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jd_fire_click_at`](src.js_events.c.md#jd_fire_click_at), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jd_fire_submit`](src.js_events.c.md#jd_fire_submit), [`jd_fire_submit_from`](src.js_events.c.md#jd_fire_submit_from), [`jd_install_events`](src.js_events.c.md#jd_install_events), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex) and 24 more
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`jc_install`](src.js_canvas.c.md#jc_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jd_fire_click_at`](src.js_events.c.md#jd_fire_click_at), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jd_fire_submit`](src.js_events.c.md#jd_fire_submit), [`jd_fire_submit_from`](src.js_events.c.md#jd_fire_submit_from), [`jd_install_events`](src.js_events.c.md#jd_install_events) and 26 more
 
 ---
 
@@ -680,7 +711,7 @@ void *js_context_raw(js_context *ctx)
 
 ### `js_set_module_host`
 
-`function` | [src/js_sandbox.c:958](../../src/js_sandbox.c#L958)
+`function` | [src/js_sandbox.c:1001](../../src/js_sandbox.c#L1001)
 
 ```c
 void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host)
@@ -699,7 +730,7 @@ NULL functions uninstall it (every import then fails).
 | `fetch` | `js_module_fetch_fn` |  |  |
 | `host` | `void *` |  |  |
 
-> **Inherited:** Documentation from [`js_set_module_host`](#js_set_module_host) (include/js_sandbox.h:129).
+> **Inherited:** Documentation from [`js_set_module_host`](#js_set_module_host) (include/js_sandbox.h:134).
 
 ---
 
@@ -707,7 +738,7 @@ NULL functions uninstall it (every import then fails).
 
 ### `js_eval_module`
 
-`function` | [src/js_sandbox.c:988](../../src/js_sandbox.c#L988)
+`function` | [src/js_sandbox.c:1031](../../src/js_sandbox.c#L1031)
 
 ```c
 js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name, js_result *res)
@@ -735,7 +766,7 @@ js_status js_eval_module(js_context *ctx, const char *src, size_t len, const cha
 
 ### `js_install_realms`
 
-`function` | [src/js_sandbox.c:1150](../../src/js_sandbox.c#L1150)
+`function` | [src/js_sandbox.c:1195](../../src/js_sandbox.c#L1195)
 
 ```c
 js_status js_install_realms(js_context *ctx)
@@ -749,7 +780,7 @@ js_status js_install_realms(js_context *ctx)
 
 **Returns:** `js_status`
 
-*Called by:* [`jt_enable_worker`](src.js_trusted.c.md#jt_enable_worker)
+*Called by:* [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_worker`](src.js_trusted.c.md#jt_enable_worker)
 
 ---
 
@@ -795,7 +826,7 @@ js_status js_install_realms(js_context *ctx)
 
 ### `JS_MODULE_URL_MAX`
 
-`macro` | [src/js_sandbox.c:883](../../src/js_sandbox.c#L883)
+`macro` | [src/js_sandbox.c:926](../../src/js_sandbox.c#L926)
 
 ```c
 #define JS_MODULE_URL_MAX

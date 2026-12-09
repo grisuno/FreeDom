@@ -1,10 +1,10 @@
 # `src/pv_inline.c`
 
-> Source: [src/pv_inline.c:1](../../src/pv_inline.c#L1) | language `c` | coverage 31.8% | [API index](../index.md)
+> Source: [src/pv_inline.c:1](../../src/pv_inline.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`mono_generic_size`](#mono_generic_size), [`it`](#it), [`is_layout_container`](#is_layout_container), [`li_is_list_item`](#li_is_list_item), [`pv_element_has_before`](#pv_element_has_before), [`subtree_has_own_text`](#subtree_has_own_text), [`media_has_source`](#media_has_source), [`element_is_content_leaf`](#element_is_content_leaf), [`resolve_context`](#resolve_context), [`outermost`](#outermost), [`opens`](#opens), [`css_inline_boxdeco`](#css_inline_boxdeco), [`margins`](#margins), [`container`](#container), [`walk`](#walk), [`float`](#float), [`serialize_subtree`](#serialize_subtree), [`collapse_ws`](#collapse_ws), [`pv_frame_marked`](#pv_frame_marked), [`parse_dim`](#parse_dim)
+- **Functions:** [`mono_generic_size`](#mono_generic_size), [`it`](#it), [`is_layout_container`](#is_layout_container), [`li_is_list_item`](#li_is_list_item), [`pv_element_has_before`](#pv_element_has_before), [`subtree_has_own_text`](#subtree_has_own_text), [`media_has_source`](#media_has_source), [`element_is_content_leaf`](#element_is_content_leaf), [`resolve_context`](#resolve_context), [`outermost`](#outermost), [`opens`](#opens), [`css_inline_boxdeco`](#css_inline_boxdeco), [`margins`](#margins), [`container`](#container), [`walk`](#walk), [`float`](#float), [`collapse_ws`](#collapse_ws), [`pv_frame_marked`](#pv_frame_marked), [`parse_dim`](#parse_dim)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -459,32 +459,11 @@ css_inline_boxdeco(cs) && !is_layout_item(p, sheet, style_cache))
 
 ---
 
-<a id="serialize_subtree"></a>
-
-### `serialize_subtree`
-
-`function` | [src/pv_inline.c:1432](../../src/pv_inline.c#L1432)
-
-```c
-char *serialize_subtree(const lxb_dom_node_t *n, size_t *out_len)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `n` | `lxb_dom_node_t *` |  |  |
-| `out_len` | `size_t *` |  |  |
-
-**Returns:** `char *`
-
----
-
 <a id="collapse_ws"></a>
 
 ### `collapse_ws`
 
-`function` | [src/pv_inline.c:1451](../../src/pv_inline.c#L1451)
+`function` | [src/pv_inline.c:1408](../../src/pv_inline.c#L1408)
 
 ```c
 char *collapse_ws(const char *s, size_t n)
@@ -507,7 +486,7 @@ Collapses ASCII whitespace runs to a single space into a fresh buffer.
 
 ### `pv_frame_marked`
 
-`function` | [src/pv_inline.c:1472](../../src/pv_inline.c#L1472)
+`function` | [src/pv_inline.c:1429](../../src/pv_inline.c#L1429)
 
 ```c
 int pv_frame_marked(const lxb_dom_node_t *n)
@@ -527,7 +506,7 @@ int pv_frame_marked(const lxb_dom_node_t *n)
 
 ### `parse_dim`
 
-`function` | [src/pv_inline.c:1481](../../src/pv_inline.c#L1481)
+`function` | [src/pv_inline.c:1438](../../src/pv_inline.c#L1438)
 
 ```c
 int parse_dim(const lxb_char_t *s, size_t len)

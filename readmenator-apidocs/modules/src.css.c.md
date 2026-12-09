@@ -2135,7 +2135,7 @@ int interp_border_style(const char *v)
 
 ### `interpret_decls`
 
-`function` | [src/css.c:982](../../src/css.c#L982)
+`function` | [src/css.c:1010](../../src/css.c#L1010)
 
 ```c
 size_t interpret_decls(const char *s, size_t n, css_decl *dst, size_t cap, const cvr_scope *vs, css_sheet *rawsh, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap, css_drop_log *log)
@@ -2173,7 +2173,7 @@ Returns count. tab/ntab is the custom-property table var() resolves against (NUL
 
 ### `csel_substr`
 
-`function` | [src/css.c:1243](../../src/css.c#L1243)
+`function` | [src/css.c:1271](../../src/css.c#L1271)
 
 ```c
 return known && csel_substr(val, "var(", 1);
@@ -2202,7 +2202,7 @@ A non-empty needle only; an empty one never matches.
 
 ### `cq_holds`
 
-`function` | [src/css.c:1330](../../src/css.c#L1330)
+`function` | [src/css.c:1358](../../src/css.c#L1358)
 
 ```c
 int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope)
@@ -2230,7 +2230,7 @@ A parent id is always smaller than its child's, so the walk terminates.
 
 ### `collect_custom_props_scoped`
 
-`function` | [src/css.c:1383](../../src/css.c#L1383)
+`function` | [src/css.c:1411](../../src/css.c#L1411)
 
 ```c
 void collect_custom_props_scoped(const char *s, size_t start, size_t end, const css_media *m, const char *root_scope, cvr_table *tab, cvr_table *initial, int depth)
@@ -2261,7 +2261,7 @@ Runs BEFORE parse_block so every rule's var() references resolve against the com
 
 ### `parse_block`
 
-`function` | [src/css.c:1465](../../src/css.c#L1465)
+`function` | [src/css.c:1493](../../src/css.c#L1493)
 
 ```c
 void parse_block(css_sheet *sh, const char *s, size_t start, size_t end, const css_media *media, int depth, css_drop_log *log)
@@ -2291,7 +2291,7 @@ A matched @media block is descended into (bounded depth); @import/@font-face/oth
 
 ### `download`
 
-`function` | [src/css.c:1642](../../src/css.c#L1642)
+`function` | [src/css.c:1670](../../src/css.c#L1670)
 
 ```c
 * the download (spec/webfont.md b3b). An empty src_url * simply never resolv...

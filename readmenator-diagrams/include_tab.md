@@ -1,6 +1,6 @@
 # include: tab
 
-include: tab groups 84 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
+include: tab groups 86 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
 
 ```mermaid
 graph LR
@@ -20,7 +20,7 @@ graph LR
 
 ## fuzz (1.1)
 
-fuzz groups 14 files (c) around ref_line, LLVMFuzzerTestOneInput, MAXR, valid_in, LLVMFuzzerTestOneInput. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
+fuzz groups 15 files (c) around ref_line, LLVMFuzzerTestOneInput, MAXR, valid_in, LLVMFuzzerTestOneInput. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
 
 ## gui (1.2)
 
@@ -36,7 +36,7 @@ src groups 21 files (c) around finite_or_zero, bf_collapse_n, bf_collapse, bf_ma
 
 ## tests (1.5)
 
-tests groups 23 files (c) around dbl_eq, test_two_positive_collapse_to_max, test_two_negative_take_the_most_negative, test_non_finite_is_absent, test_collapse_n_matches_binary. test_two_positive_collapse_to_max: Two positive margins collapse to the LARGER, never...
+tests groups 24 files (c) around dbl_eq, test_two_positive_collapse_to_max, test_two_negative_take_the_most_negative, test_non_finite_is_absent, test_collapse_n_matches_binary. test_two_positive_collapse_to_max: Two positive margins collapse to the LARGER, never...
 
 **Files**:
 
@@ -50,6 +50,7 @@ tests groups 23 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - fuzz/fuzz_img_memo.c
 - fuzz/fuzz_input_queue.c
 - fuzz/fuzz_mask_cache.c
+- fuzz/fuzz_msg_port.c
 - fuzz/fuzz_nav_token.c
 - fuzz/fuzz_popup_link.c
 - fuzz/fuzz_scroll_req.c
@@ -70,6 +71,7 @@ tests groups 23 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - include/img_memo.h
 - include/input_queue.h
 - include/mask_cache.h
+- include/msg_port.h
 - include/nav_token.h
 - include/page_load.h
 - include/popup_link.h
@@ -78,7 +80,6 @@ tests groups 23 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - include/smooth_scroll.h
 - include/tab.h
 - include/textfield.h
-- include/video_pick.h
 - include/wl_guard.h
 - src/block_flow.c
 - src/box_blur.c
@@ -94,12 +95,12 @@ tests groups 23 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - src/img_memo.c
 - src/input_queue.c
 - src/mask_cache.c
+- src/msg_port.c
 - src/nav_token.c
 - src/popup_link.c
 - src/scroll_req.c
 - src/smooth_scroll.c
 - src/textfield.c
-- src/video_pick.c
 - src/wl_guard.c
 - tests/test_block_flow.c
 - tests/test_box_blur.c
@@ -110,11 +111,13 @@ tests groups 23 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - tests/test_form.c
 - tests/test_frame_broker.c
 - tests/test_frame_clock.c
+- tests/test_frame_host.c
 - tests/test_group_index.c
 - tests/test_img_memo.c
 - tests/test_input_queue.c
 - tests/test_js_wasm.c
 - tests/test_mask_cache.c
+- tests/test_msg_port.c
 - tests/test_nav_token.c
 - tests/test_page_load.c
 - tests/test_popup_link.c
@@ -122,5 +125,4 @@ tests groups 23 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - tests/test_shm_slots.c
 - tests/test_smooth_scroll.c
 - tests/test_textfield.c
-- tests/test_video_pick.c
 - tests/test_wl_guard.c

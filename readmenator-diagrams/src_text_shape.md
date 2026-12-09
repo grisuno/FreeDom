@@ -1,6 +1,6 @@
 # src: text_shape
 
-src: text_shape groups 52 files (c, h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
+src: text_shape groups 46 files (c, h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. libFuzzer harness for the prefetch lookahead scanner (Hito 29).
 
 ```mermaid
 graph LR
@@ -22,15 +22,15 @@ fuzz groups 7 files (c) around worker, fres, LLVMFuzzerTestOneInput, LLVMFuzzerT
 
 ## include (4.2)
 
-include groups 14 files (h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real...
+include groups 12 files (h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real...
 
 ## src (4.3)
 
-src groups 17 files (c) around lower, ci_starts_with, du_is_data_url, du_base64_payload, du_shape_ok. b64_val: 0-63 for a base64 alphabet character, -1 otherwise.
+src groups 15 files (c) around lower, ci_starts_with, du_is_data_url, du_base64_payload, du_shape_ok. b64_val: 0-63 for a base64 alphabet character, -1 otherwise.
 
 ## tests (4.4)
 
-tests groups 14 files (c) around test_is_data_url_true, test_is_data_url_false, test_payload_basic, test_payload_no_mediatype, test_payload_empty. test_tld_entry_blocks_every_host_under_it: A bare top-level label blocks the whole TLD...
+tests groups 12 files (c) around test_is_data_url_true, test_is_data_url_false, test_payload_basic, test_payload_no_mediatype, test_payload_empty. tres: Test URL resolver: absolute https passes, "/x" is origin-relative, "./x" and...
 
 **Files**:
 
@@ -42,8 +42,6 @@ tests groups 14 files (c) around test_is_data_url_true, test_is_data_url_false, 
 - fuzz/fuzz_webfont.c
 - fuzz/fuzz_webfont_register.c
 - include/data_url.h
-- include/host_conf.h
-- include/hostblock.h
 - include/import_map.h
 - include/js_policy.h
 - include/net_realm.h
@@ -57,8 +55,6 @@ tests groups 14 files (c) around test_is_data_url_true, test_is_data_url_false, 
 - include/wl_display.h
 - src/data_url.c
 - src/freedom.c
-- src/host_conf.c
-- src/hostblock.c
 - src/image_loader.c
 - src/import_map.c
 - src/js_policy.c
@@ -73,8 +69,6 @@ tests groups 14 files (c) around test_is_data_url_true, test_is_data_url_false, 
 - src/webfont_load.c
 - src/wl_display.c
 - tests/test_data_url.c
-- tests/test_host_conf.c
-- tests/test_hostblock.c
 - tests/test_import_map.c
 - tests/test_js_policy.c
 - tests/test_net_realm.c

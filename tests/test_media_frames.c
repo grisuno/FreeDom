@@ -1,9 +1,12 @@
 /* test_media_frames -- spec/media_frames.md. */
+#define _DEFAULT_SOURCE
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <sys/wait.h>
 #include <string.h>
 #include <unistd.h>
 #include <cmocka.h>
@@ -11,6 +14,7 @@
 #include "media_decoder.h"
 #include "media_frames.h"
 #include "tiny_mp4.h"
+#include "tiny_ts.h"
 
 static uint8_t *px(uint32_t w, uint32_t h, uint8_t v) {
     uint8_t *p = (uint8_t *)malloc((size_t)w * h * 4);
@@ -130,6 +134,99 @@ static void test_decode_real_mp4(void **state) {
     assert_int_equal(mf_decode_media(NULL, 0, &s), -1);
 }
 
+/* The decoder parses hostile containers with FFmpeg: it must run confined (seccomp filter,
+ * no_new_privs) before it reads its first command, and never fall back to decoding unconfined. */
+static int status_field(pid_t pid, const char *key) {
+    char path[64], line[256];
+    snprintf(path, sizeof path, "/proc/%d/status", (int)pid);
+    FILE *f = fopen(path, "r");
+    if (f == NULL) return -1;
+    int v = -1;
+    size_t kl = strlen(key);
+    while (fgets(line, sizeof line, f) != NULL)
+        if (strncmp(line, key, kl) == 0) { v = atoi(line + kl); break; }
+    fclose(f);
+    return v;
+}
+
+static void test_decoder_process_is_confined(void **state) {
+    (void)state;
+    pid_t pid = 0;
+    int ofd = -1, cfd = -1;
+    assert_int_equal(media_decoder_spawn(&pid, &ofd, &cfd), 0);
+    int seccomp = -1, nnp = -1;
+    for (int i = 0; i < 200 && seccomp != 2; ++i) {   /* it confines right after exec */
+        seccomp = status_field(pid, "Seccomp:");
+        nnp = status_field(pid, "NoNewPrivs:");
+        if (seccomp != 2) usleep(10000);
+    }
+    assert_int_equal(seccomp, 2);
+    assert_int_equal(nnp, 1);
+    uint8_t q = MD_QUIT;
+    assert_int_equal(write(cfd, &q, 1), 1);
+    close(cfd); close(ofd);
+    int st = 0;
+    (void)waitpid(pid, &st, 0);
+}
+
+static int rd_n(int fd, void *b, size_t n) {
+    uint8_t *p = (uint8_t *)b;
+    while (n > 0) { ssize_t r = read(fd, p, n); if (r <= 0) return -1; p += r; n -= (size_t)r; }
+    return 0;
+}
+
+/* An MPEG-TS segment with an SDT (the HLS path): the confined decoder survives FFmpeg's lazy
+ * gconv open and its log, and hands back every frame. Before, the process died of SIGSYS. */
+static void test_confined_decoder_decodes_ts(void **state) {
+    (void)state;
+    pid_t pid = 0;
+    int ofd = -1, cfd = -1;
+    assert_int_equal(media_decoder_spawn(&pid, &ofd, &cfd), 0);
+    uint8_t c = MD_DECODE;
+    size_t len = TINY_TS_len;
+    assert_int_equal(write(cfd, &c, 1), 1);
+    assert_int_equal(write(cfd, &len, sizeof len), (ssize_t)sizeof len);
+    assert_int_equal(write(cfd, TINY_TS, len), (ssize_t)len);
+    c = MD_FLUSH;
+    assert_int_equal(write(cfd, &c, 1), 1);
+    int frames = 0, eos = 0;
+    for (;;) {
+        uint8_t tag;
+        if (rd_n(ofd, &tag, 1) != 0) break;
+        if (tag == MD_EOS) { eos = 1; break; }
+        if (tag == MD_STREAM_INFO) { int32_t v[4]; assert_int_equal(rd_n(ofd, v, sizeof v), 0); continue; }
+        if (tag == MD_FRAME || tag == MD_AUDIO_FRAME) {
+            int64_t pts; int32_t a, b; size_t dl;
+            assert_int_equal(rd_n(ofd, &pts, 8), 0);
+            assert_int_equal(rd_n(ofd, &a, 4), 0);
+            assert_int_equal(rd_n(ofd, &b, 4), 0);
+            assert_int_equal(rd_n(ofd, &dl, sizeof dl), 0);
+            assert_true(dl <= (size_t)64 << 20);
+            uint8_t *d = (uint8_t *)malloc(dl ? dl : 1);
+            assert_non_null(d);
+            assert_int_equal(rd_n(ofd, d, dl), 0);
+            free(d);
+            if (tag == MD_FRAME) { assert_int_equal(a, 32); assert_int_equal(b, 32); ++frames; }
+            continue;
+        }
+        if (tag == MD_ERROR) {
+            size_t el; assert_int_equal(rd_n(ofd, &el, sizeof el), 0);
+            assert_true(el < 4096);
+            char m[4096]; assert_int_equal(rd_n(ofd, m, el), 0);
+            continue;
+        }
+        fail_msg("unknown tag %u", tag);
+    }
+    assert_true(eos);
+    assert_int_equal(frames, 10);
+    c = MD_QUIT;
+    assert_int_equal(write(cfd, &c, 1), 1);
+    close(cfd); close(ofd);
+    int st = 0;
+    assert_int_equal(waitpid(pid, &st, 0), pid);
+    assert_false(WIFSIGNALED(st));
+}
+
 int main(int argc, char **argv) {
     /* media_decoder_spawn re-execs this binary as the decoder (like freedom's main). */
     if (argc >= 4 && strcmp(argv[1], "--media-decoder") == 0) {
@@ -142,6 +239,8 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_byte_budget_and_count),
         cmocka_unit_test(test_wire_roundtrip_and_hostile),
         cmocka_unit_test(test_decode_real_mp4),
+        cmocka_unit_test(test_decoder_process_is_confined),
+        cmocka_unit_test(test_confined_decoder_decodes_ts),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

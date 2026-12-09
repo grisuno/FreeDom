@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "tab_internal.h"
+#include "js_webgl.h"
 
 
 /* --- ES module host (plan B6, spec/js_sandbox.md 7b) --- */
@@ -516,6 +517,8 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         (void)jc_install(cs->js, net);   /* 2D canvas; script images on a trusted page */
         if (net) (void)jm_install(cs->js, child_media_frames, cs);   /* <video>/<audio> that load (spec/media_probe.md) */
         prof_lap("en-canvas", &ph);
+        if (net && cs->webgl) (void)jgl_install(cs->js, child_gl_exec, cs);   /* spec/webgl.md */
+        prof_lap("en-webgl", &ph);
         (void)jn_seal(cs->js);
         prof_lap("js-seal", &ph);
         child_send_preview(wfd, cs, scripts, nscripts);
@@ -558,6 +561,14 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             (void)js_eval_named(cs->js, cs->prelude, cs->prelude_len, "<prelude>", &pr);
             js_result_free(&pr);
         }
+        /* Document line of each inline script, found in document order (hp_line_of). */
+        size_t *slines = (size_t *)calloc(nscripts > 0 ? nscripts : 1, sizeof *slines);
+        if (slines != NULL) {
+            size_t script_from = 0;
+            for (size_t i = 0; i < nscripts; i++)
+                if (scripts[i].src == NULL && scripts[i].text != NULL)
+                    slines[i] = hp_line_of(html, len, scripts[i].text, scripts[i].len, &script_from);
+        }
         for (int pass = 0; pass < 3; ++pass) {
         for (size_t i = 0; i < nscripts; i++) {
             if (pass == 0 && (scripts[i].defer || scripts[i].async)) continue; /* first pass: sync only */
@@ -585,6 +596,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
              * module is named by its absolute URL: that is its import.meta.url and
              * the base its own imports resolve against. */
             char sname[URL_MAX_LEN];
+            int sline = 1;
             if (scripts[i].module) {
                 if (scripts[i].src != NULL) {
                     /* A script's src is a URL (relative paths included), never a module
@@ -669,8 +681,18 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                 int sn_r = snprintf(sname, sizeof sname, "%s", scripts[i].src);
                 if (sn_r < 0 || (size_t)sn_r >= sizeof sname) sname[sizeof sname - 1] = '\0';
             } else {
-                int sn_r = snprintf(sname, sizeof sname, "inline #%zu", i + 1);
-                if (sn_r < 0 || (size_t)sn_r >= sizeof sname) sname[sizeof sname - 1] = '\0';
+                /* An inline classic script is the document's code: named by its URL and
+                 * numbered by its lines, as a browser reports a frame of it. */
+                size_t at = slines != NULL ? slines[i] : 0;
+                int sn_r = (page_url != NULL && page_url[0] != '\0' && at > 0 && at < 1000000)
+                    ? snprintf(sname, sizeof sname, "%s", page_url)
+                    : snprintf(sname, sizeof sname, "inline #%zu", i + 1);
+                if (sn_r < 0 || (size_t)sn_r >= sizeof sname) {
+                    sn_r = snprintf(sname, sizeof sname, "inline #%zu", i + 1);
+                    if (sn_r < 0 || (size_t)sn_r >= sizeof sname) sname[sizeof sname - 1] = '\0';
+                } else if (page_url != NULL && strcmp(sname, page_url) == 0) {
+                    sline = (int)at;
+                }
             }
         run_script:
             /* HTML: document.currentScript is null while a MODULE runs. */
@@ -693,7 +715,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             clock_gettime(CLOCK_MONOTONIC, &pt0);
             js_status es = scripts[i].module
                 ? js_eval_module(cs->js, code, code_len, sname, &r)
-                : js_eval_named(cs->js, code, code_len, sname, &r);
+                : js_eval_named_at(cs->js, code, code_len, sname, sline, &r);
             clock_gettime(CLOCK_MONOTONIC, &pt1);
             /* FREEDOM_JS_PROFILE=1: wall time of each script's evaluation (module graphs
              * count their evaluation, not their fetch) into the Freebug console. */
@@ -729,6 +751,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
         }
         } /* pass loop: sync first, then deferred */
+        free(slines);
         hp_free_scripts(scripts, nscripts);
         prof_lap("js-run", &ph);
         /* Async scripts (and the page's own early XHR) that land within the plazo run before

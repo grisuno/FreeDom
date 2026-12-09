@@ -113,6 +113,18 @@ Depends on: `include/find_text.h`
 Depends on: `include/freebug.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_freebug.c:37` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_gl_wire.c
+Depends on: `include/gl_wire.h`
+- `byte` (function) `fuzz/fuzz_gl_wire.c:3` `* input byte for byte (nothing the decoder accepted is lost or invented);`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_gl_wire.c:11` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
+## fuzz/fuzz_gpu_exec.c
+Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
+- `add` (function) `fuzz/fuzz_gpu_exec.c:17` `static void add(uint8_t **b, size_t *n, size_t *cap, uint16_t op, const uint32_t *a, uint16_t na,...`
+- `write_seed` (function) `fuzz/fuzz_gpu_exec.c:22` `static void write_seed(const char *dir)`
+- `LLVMFuzzerInitialize` (function) `fuzz/fuzz_gpu_exec.c:66` `int LLVMFuzzerInitialize(int *argc, char ***argv)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_gpu_exec.c:75` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_grid_minmax.c
 Depends on: `include/flex_layout.h`
 - `rd_i32` (function) `fuzz/fuzz_grid_minmax.c:14` `static int rd_i32(const uint8_t **p, size_t *n)`
@@ -162,9 +174,9 @@ Depends on: `include/js_geom.h`
 ## fuzz/fuzz_js_sandbox.c
 Depends on: `include/js_sandbox.h`
 - `js_sandbox` (function) `fuzz/fuzz_js_sandbox.c:2` `* libFuzzer harness for js_sandbox (Hito 3). * * Goal: arbitrary bytes treated as untrusted script through the full...`
-- `fz_resolve` (function) `fuzz/fuzz_js_sandbox.c:23` `static int fz_resolve(void *host, const char *base, const char *spec, char *out, size_t outsz)`
-- `fz_fetch` (function) `fuzz/fuzz_js_sandbox.c:33` `static char *fz_fetch(void *host, const char *url, size_t *len)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_js_sandbox.c:48` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `fz_resolve` (function) `fuzz/fuzz_js_sandbox.c:24` `static int fz_resolve(void *host, const char *base, const char *spec, char *out, size_t outsz)`
+- `fz_fetch` (function) `fuzz/fuzz_js_sandbox.c:34` `static char *fz_fetch(void *host, const char *url, size_t *len)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_js_sandbox.c:49` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_link_preview.c
 Depends on: `include/link_nav.h`, `include/link_preview.h`
@@ -459,32 +471,6 @@ Depends on: `gui/bui_shared.h`
 - `own` (function) `gui/bui_container.c:1185` `* root box of its own (rb < 0) the walk must still stop at the * container's box, or it re-opens the container (and...`
 - `box` (function) `gui/bui_container.c:1238` `* the declared value as the border box (which this path used to do, * despite the comment above claiming the two...`
 - `items` (function) `gui/bui_container.c:1269` `* items (Flexbox 4.2);`
-
-## gui/bui_docflow.c
-Depends on: `gui/bui_shared.h`
-- `count` (function) `gui/bui_docflow.c:17` `* the box count (a hostile parent cycle terminates). */
-static int oof_depth(const rd_doc *doc, s...`
-- `approximation` (function) `gui/bui_docflow.c:36` `* anchors on the Stage 2d approximation (fail-open: content never vanishes). */
-static void oof_s...`
-- `it` (function) `gui/bui_docflow.c:172` `* can make layout_doc open boxes above it (the page's <body>, a nav wrapper);`
-- `margin` (function) `gui/bui_docflow.c:202` `* own left margin (the margin box starts at the anchor point), a right- * anchored one ends at it. Same for the...`
-- `page` (function) `gui/bui_docflow.c:252` `* such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no
- * in-flo...`
-- `position_doc` (function) `gui/bui_docflow.c:268` `void position_doc(cairo_t *cr, const browser_window *w, double content_w,
-                       ...`
-- `position_boxes` (function) `gui/bui_docflow.c:274` `static void position_boxes(cairo_t *cr, const browser_window *w, double content_w,
-              ...`
-- `one` (function) `gui/bui_docflow.c:366` `* the padding of the boxes between the text and this one (a padded * `<a display:flex>` entry is as wide as its...`
-- `defer_root_of` (function) `gui/bui_docflow.c:456` `int defer_root_of(const rc_layout *L, int bid)` -- An in-flow positioned subtree that follows an out-of-flow box in the tree paints * above it (CSS 2.1 App E step 8)...
-- `defer_wants` (function) `gui/bui_docflow.c:464` `int defer_wants(const rc_layout *L, int bid, int only_root)` -- Whether an in-flow item owned by box `bid` is painted in the pass that serves `only_root`: -1 is the normal in-flow...
-- `input_box_width` (function) `gui/bui_docflow.c:470` `double input_box_width(double content_w)` -- Whether an in-flow item owned by box `bid` is painted in the pass that serves `only_root`: -1 is the normal in-flow...
-- `input_field_width` (function) `gui/bui_docflow.c:491` `double input_field_width(const browser_window *w, const rd_block *b, double content_w)` -- The painted width of a text-like control row (draw_input_row): the hit-test reads * the same number, or a styled...
-- `select_box_width` (function) `gui/bui_docflow.c:495` `double select_box_width(double content_w)`
-- `button_box_width` (function) `gui/bui_docflow.c:500` `double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
-                     ...` -- The painted width of a text-like control row (draw_input_row): the hit-test reads * the same number, or a styled...
-- `rd_build` (function) `gui/bui_docflow.c:926` `* rd_build (-1 = auto/off -> theme caret). */ if (b->caret_color >= 0 && !w->force_theme) set_rgb(cr...`
-- `blit_image_box` (function) `gui/bui_docflow.c:941` `void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
-                        ...` -- Blits a decoded image into the (x, y, dw, dh) rect with the block's object-fit, scaling filter and clipping.
 
 
 Next: [API_p2.md](API_p2.md)

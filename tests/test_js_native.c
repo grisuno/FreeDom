@@ -69,6 +69,88 @@ static int teardown(void **state) {
 
 #define NATIVE(n) "function " n "() {\n    [native code]\n}"
 
+/* The engine reports errors the way the claimed browser's engine (SpiderMonkey) does: a probe
+ * that reads a stack trace, an error's own keys or a message names the engine otherwise. */
+static void test_gecko_errors(void **state) {
+    fixture *f = (fixture *)*state;
+    /* Stack frames are `name@file:line:col`, one per line, never V8's `    at`. */
+    EXPECT(f, "(function probe(){ return new Error('x').stack; })().split('\\n')[0].replace(/@.*:\\d+:\\d+$/,'@L')",
+           "probe@L");
+    EXPECT(f, "/    at /.test(new Error('x').stack)", "false");
+    EXPECT(f, "(function(){ return new Error('x').stack; })().charAt(0)", "@");
+    /* stack is an accessor on Error.prototype; the location is own data. */
+    EXPECT(f, "Object.getOwnPropertyNames(new Error('x')).join()",
+           "fileName,lineNumber,columnNumber,message");
+    EXPECT(f, "var d=Object.getOwnPropertyDescriptor(Error.prototype,'stack');"
+              " typeof d.get+'|'+typeof d.set+'|'+d.enumerable", "function|function|false");
+    EXPECT(f, "var e=new Error('x'); typeof e.lineNumber+'|'+typeof e.columnNumber+'|'+typeof e.fileName",
+           "number|number|string");
+    EXPECT(f, "var e=new TypeError('x'); e.stack='mine'; e.stack+'|'+Object.prototype.hasOwnProperty.call(e,'stack')",
+           "mine|false");
+    EXPECT(f, "try{ null.x; }catch(e){ typeof e.stack==='string'&&!Object.prototype.hasOwnProperty.call(e,'stack') }",
+           "true");
+    /* captureStackTrace keeps its V8/Gecko contract: an own stack on the target. */
+    EXPECT(f, "var o={}; Error.captureStackTrace(o); typeof o.stack+'|'+Object.prototype.hasOwnProperty.call(o,'stack')",
+           "string|true");
+    EXPECT(f, "'prepareStackTrace' in Error", "false");
+    /* The platform is native: its frames never appear between page frames. */
+    EXPECT(f, "(function pg(){ var s, d=document.createElement('div');"
+              " d.addEventListener('x', function cb(){ s=new Error('y').stack; });"
+              " d.dispatchEvent(new Event('x'));"
+              " return s.split('\\n').slice(0,2).map(function(l){ return l.split('@')[0]; }).join(); })()",
+           "cb,pg");
+    /* Code made by eval()/Function() is named after its caller, as SpiderMonkey does. */
+    EXPECT(f, "/^@.* line 1 > eval:1:\\d+$/.test(eval('new Error(1).stack').split('\\n')[0])", "true");
+    EXPECT(f, "/^anonymous@.* line 1 > Function:\\d+:\\d+$/.test(Function('return new Error(1).stack')().split('\\n')[0])",
+           "true");
+    /* Messages. */
+    EXPECT(f, "try{ (function r(){ r(); })(); }catch(e){ e.name+': '+e.message }", "InternalError: too much recursion");
+    EXPECT(f, "try{ null.x; }catch(e){ e.message }", "can't access property \"x\" of null");
+    EXPECT(f, "try{ var u; u.y; }catch(e){ e.message }", "can't access property \"y\" of undefined");
+    /* toString of a host getter and of a bound function carry no prefix. */
+    EXPECT(f, "Function.prototype.toString.call(Object.getOwnPropertyDescriptor(Navigator.prototype,'userAgent').get)",
+           NATIVE("userAgent"));
+    EXPECT(f, "(function(){}).bind(null).toString()", "function() {\n    [native code]\n}");
+}
+
+/* Host internals are not own keys a page can list: no `__` globals, no wrapper fields. Page
+ * properties stay visible, whatever their name. */
+static void test_host_keys_hidden(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "Object.getOwnPropertyNames(window).filter(function(k){return k.slice(0,2)==='__';}).join()", "");
+    EXPECT(f, "Object.keys(window).filter(function(k){return k.charAt(0)==='_';}).join()", "");
+    EXPECT(f, "Object.getOwnPropertyNames(document.createElement('div')).join()", "");
+    EXPECT(f, "Object.getOwnPropertyNames(document.getElementById('main')).join()", "");
+    EXPECT(f, "Reflect.ownKeys(document.querySelector('p').firstChild).length", "0");
+    EXPECT(f, "Object.getOwnPropertyNames(document.body).join()", "");
+    /* Reads by name keep working: the platform is intact. */
+    EXPECT(f, "var e=document.createElement('div'); e.nodeType+'|'+e.ELEMENT_NODE+'|'+e.nodeValue", "1|1|null");
+    EXPECT(f, "document.querySelector('p').firstChild.data", "Hi");
+    /* Page-defined properties are listed, on the window and on elements. */
+    EXPECT(f, "window.__mine=1; window._x=2; Object.keys(window).filter(function(k){return k.charAt(0)==='_';}).join()",
+           "__mine,_x");
+    EXPECT(f, "var e=document.createElement('i'); e._h2=1; e.foo=2; Object.getOwnPropertyNames(e).join()", "_h2,foo");
+    /* An object the host never marked keeps every key, even a hidden name. */
+    EXPECT(f, "var o={}; Object.defineProperty(o,'_h',{value:1}); Object.defineProperty(o,'nodeType',{value:1});"
+              " Object.getOwnPropertyNames(o).join()", "_h,nodeType");
+}
+
+/* Small identity fields the claimed browser (Firefox on Linux) reports, measured against
+ * Firefox 153 with the fingerprint probe of tanda 120. */
+static void test_firefox_small_fields(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "navigator.appVersion", "5.0 (X11)");
+    EXPECT(f, "navigator.doNotTrack", "unspecified");
+    EXPECT(f, "String(navigator.globalPrivacyControl)", "false");
+    EXPECT(f, "[typeof screenX,typeof screenY,typeof screenLeft,typeof screenTop,typeof mozInnerScreenX,"
+              " typeof scrollMaxY,typeof fullScreen].join()", "number,number,number,number,number,number,boolean");
+    EXPECT(f, "document.designMode", "off");
+    EXPECT(f, "[typeof TouchEvent, typeof SharedArrayBuffer, String(crossOriginIsolated)].join()",
+           "undefined,undefined,false");
+    EXPECT(f, "[EventTarget.prototype.addEventListener.length,EventTarget.prototype.removeEventListener.length,"
+              " EventTarget.prototype.dispatchEvent.length].join()", "2,2,1");
+}
+
 static void test_null_and_idempotent(void **state) {
     fixture *f = (fixture *)*state;
     assert_int_equal(jn_seal(NULL), -1);
@@ -233,6 +315,9 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_navigator_shape, setup, teardown),
         cmocka_unit_test_setup_teardown(test_firefox_plugins, setup, teardown),
         cmocka_unit_test_setup_teardown(test_css_supports, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_gecko_errors, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_host_keys_hidden, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_firefox_small_fields, setup, teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

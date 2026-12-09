@@ -2,9 +2,10 @@
 
 > **Estado:** Hito SVG-1 (2026-07-30). Módulo puro `svg_render` (`sv_`) + pintor Cairo
 > `svg_paint` (`svp_`). Cubre `<svg>` **en línea** dentro del HTML.
-> **Fuera de alcance v1:** `<image>`, `<use>`, `<foreignObject>`, `<script>`, `<style>`,
+> **Fuera de alcance v1:** `<image>`, `<use>`, `<foreignObject>`, `<script>`,
 > animación (`<animate>`), gradientes/patrones (`<defs>`), filtros, máscaras, `.svg` como
 > `<img src>` (recurso externo), `preserveAspectRatio` distinto de "meet" centrado.
+> (Since 2026-12-08 a `<style>` body is read as bounded simple rules: section 4b.)
 
 ---
 
@@ -56,7 +57,7 @@ vacío (nunca a medio llenar).
 - **Dado** un atributo malformado (`width="abc"`, `d="M Q"`, color inválido),
   **cuando** se parsea, **entonces** ese atributo se ignora con su valor por defecto y el
   resto de la figura sigue siendo válida (**fail-open a lo geométrico, nunca a lo remoto**).
-- **Dado** un elemento desconocido (`<image>`, `<use>`, `<script>`, `<style>`),
+- **Dado** un elemento desconocido (`<image>`, `<use>`, `<script>`, `<foreignObject>`),
   **cuando** se parsea, **entonces** se **descarta junto con su contenido**: cero figuras,
   cero red.
 - **Dado** `fill="currentColor"`, **cuando** se pinta, **entonces** se usa el color de texto
@@ -119,6 +120,39 @@ las figuras) exigiría un array de longitud variable nuevo en el códec IPC sin 
 garantía: el marcado ya cruza el pipe como dato inerte.
 
 ---
+
+## 4b. The SVG's own `<style>` (2026-12-08)
+
+A `<style>` body is read, bounded and allocation-free, into simple rules and
+its declarations go through the same presentation-property path as `style=""`.
+It adds no capability: the accepted grammar has no way to name a resource, so
+no `url()` can fetch here, and the same paint grammar applies to an attribute,
+to `style=""` and to the sheet.
+
+- At most `SV_MAX_RULES` (128) rules; the rest is ignored.
+- A selector must be one compound: optional type or `*`, at most one class and
+  at most one id. Comma lists are split. A selector with a combinator, a
+  pseudo-class or an attribute test is skipped.
+- Every at-rule is skipped whole (`@media`, `@import`, ...).
+- Specificity is the id/class/type count (100/10/1); a rule whose declarations
+  are applied later wins ties, as in CSS.
+- A malformed declaration is skipped, like a malformed presentation attribute.
+
+## 4c. Author CSS on descendants
+
+`pv_svg_markup` (`src/pv_svg_markup.c`) serializes an inline `<svg>` subtree for
+`svg_render`. Author CSS reaches every element of the subtree, but `svg_render`
+only sees the markup, so the serializer writes each descendant's own resolved
+paint (`fill`, `stroke`, `stroke-width`) as attributes after its existing ones.
+A presentation attribute loses to any CSS rule, and `svg_render` folds
+attributes in order and applies `style=""` last, so an inline style still wins.
+A descendant whose computed `display` is `none` is not written at all.
+
+The root element keeps its own attribute path (`svg_css_paint_attrs`), because
+it also carries what the HTML ancestors inherit.
+
+Bounds, fail closed (NULL, and the page renders without that graphic): output
+over `SV_MAX_INPUT`, nesting deeper than `PV_SVG_MARKUP_DEPTH` (256), or OOM.
 
 ## 5. Errores
 

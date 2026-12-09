@@ -193,84 +193,84 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
 - Layer: testing
 - Language: c
 - Symbols:
-  - `assert_rect` (function, line 28) `static void assert_rect(const bt_node *n, double x, double y, double w, double h)`
-  - `test_null_root` (function, line 35) `static void test_null_root(void **state)`
-  - `test_leaf` (function, line 40) `static void test_leaf(void **state)`
-  - `test_leaf_with_padding` (function, line 47) `static void test_leaf_with_padding(void **state)`
-  - `test_block_stacking_with_collapse` (function, line 62) `static void test_block_stacking_with_collapse(void **state)`
-  - `test_flex_row_grow` (function, line 75) `static void test_flex_row_grow(void **state)`
-  - `test_flex_auto_margin_pushes_item` (function, line 95) `static void test_flex_auto_margin_pushes_item(void **state)`
-  - `test_flex_gap_and_justify_center` (function, line 113) `static void test_flex_gap_and_justify_center(void **state)`
-  - `test_flex_wrap_two_lines` (function, line 129) `static void test_flex_wrap_two_lines(void **state)`
-  - `test_flex_nowrap_default_single_line_unchanged` (function, line 151) `static void test_flex_nowrap_default_single_line_unchanged(void **state)`
-  - `test_flex_wrap_reverse_two_lines` (function, line 171) `static void test_flex_wrap_reverse_two_lines(void **state)`
-  - `test_flex_wrap_row_gap_distinct_from_gap` (function, line 193) `static void test_flex_wrap_row_gap_distinct_from_gap(void **state)`
-  - `test_flex_cross_axis_align` (function, line 213) `static void test_flex_cross_axis_align(void **state)`
-  - `test_grid_row_gap_distinct_from_gap` (function, line 231) `static void test_grid_row_gap_distinct_from_gap(void **state)`
-  - `test_grid_without_row_gap_falls_back_to_gap` (function, line 254) `static void test_grid_without_row_gap_falls_back_to_gap(void **state)`
-  - `test_grid` (function, line 270) `static void test_grid(void **state)`
-  - `test_grid_weighted_tracks` (function, line 291) `static void test_grid_weighted_tracks(void **state)`
-  - `test_grid_column_span` (function, line 309) `static void test_grid_column_span(void **state)`
-  - `test_nested_flex_in_block` (function, line 329) `static void test_nested_flex_in_block(void **state)`
-  - `test_display_none_skipped` (function, line 353) `static void test_display_none_skipped(void **state)`
-  - `test_grid_bad_columns` (function, line 368) `static void test_grid_bad_columns(void **state)`
-  - `test_flex_negative_gap` (function, line 378) `static void test_flex_negative_gap(void **state)`
-  - `test_children_cap` (function, line 388) `static void test_children_cap(void **state)`
-  - `test_depth_cap` (function, line 398) `static void test_depth_cap(void **state)`
-  - `test_positioning_null_args` (function, line 415) `static void test_positioning_null_args(void **state)`
-  - `test_positioning_static_unchanged` (function, line 429) `static void test_positioning_static_unchanged(void **state)`
-  - `test_positioning_relative_offset` (function, line 441) `static void test_positioning_relative_offset(void **state)`
-  - `test_positioning_absolute_against_ancestor` (function, line 462) `static void test_positioning_absolute_against_ancestor(void **state)`
-  - `test_positioning_absolute_against_viewport` (function, line 485) `static void test_positioning_absolute_against_viewport(void **state)`
-  - `test_positioning_fixed_against_viewport` (function, line 502) `static void test_positioning_fixed_against_viewport(void **state)`
-  - `test_positioning_sticky_treated_as_relative` (function, line 521) `static void test_positioning_sticky_treated_as_relative(void **state)`
-  - `test_positioning_stacking_order` (function, line 539) `static void test_positioning_stacking_order(void **state)`
-  - `test_positioning_doc_order_tiebreak` (function, line 559) `static void test_positioning_doc_order_tiebreak(void **state)`
-  - `test_positioning_no_insets` (function, line 577) `static void test_positioning_no_insets(void **state)`
-  - `test_positioning_null_geometry` (function, line 594) `static void test_positioning_null_geometry(void **state)`
-  - `test_positioning_nbox_cap` (function, line 611) `static void test_positioning_nbox_cap(void **state)`
-  - `test_static_position_absolute_auto_insets` (function, line 633) `static void test_static_position_absolute_auto_insets(void **state)`
-  - `test_static_position_fixed_auto_insets` (function, line 649) `static void test_static_position_fixed_auto_insets(void **state)`
-  - `test_static_position_explicit_insets_win` (function, line 665) `static void test_static_position_explicit_insets_win(void **state)`
-  - `test_static_position_mixed_axis` (function, line 686) `static void test_static_position_mixed_axis(void **state)`
-  - `test_static_position_right_inset_keeps_anchor` (function, line 706) `static void test_static_position_right_inset_keeps_anchor(void **state)`
-  - `test_static_position_null_arrays_legacy` (function, line 726) `static void test_static_position_null_arrays_legacy(void **state)`
-  - `test_abspos_resolves_against_placed_ancestor` (function, line 744) `static void test_abspos_resolves_against_placed_ancestor(void **state)`
-  - `test_abspos_unplaced_without_anchor_falls_to_viewport` (function, line 774) `static void test_abspos_unplaced_without_anchor_falls_to_viewport(void **state)`
-  - `test_box_hidden_self` (function, line 794) `static void test_box_hidden_self(void **state)`
-  - `test_box_hidden_ancestor` (function, line 806) `static void test_box_hidden_ancestor(void **state)`
-  - `test_box_hidden_fail_closed` (function, line 819) `static void test_box_hidden_fail_closed(void **state)`
-  - `pin_box` (function, line 854) `static pv_box_def pin_box(int parent, int position)`
-  - `test_fixed_pinned_self_and_subtree` (function, line 864) `static void test_fixed_pinned_self_and_subtree(void **state)`
-  - `test_fixed_pinned_absolute_is_not` (function, line 875) `static void test_fixed_pinned_absolute_is_not(void **state)`
-  - `test_fixed_pinned_captured_by_transform_or_filter` (function, line 885) `static void test_fixed_pinned_captured_by_transform_or_filter(void **state)`
-  - `test_fixed_pinned_fails_open` (function, line 910) `static void test_fixed_pinned_fails_open(void **state)`
-  - `test_oof_anchor_none_on_static_chain` (function, line 922) `static void test_oof_anchor_none_on_static_chain(void **state)`
-  - `test_oof_anchor_self` (function, line 932) `static void test_oof_anchor_self(void **state)`
-  - `test_oof_anchor_via_ancestor` (function, line 939) `static void test_oof_anchor_via_ancestor(void **state)`
-  - `test_oof_nested_absolute_anchor_vs_root` (function, line 952) `static void test_oof_nested_absolute_anchor_vs_root(void **state)`
-  - `test_oof_relative_does_not_anchor` (function, line 967) `static void test_oof_relative_does_not_anchor(void **state)`
-  - `test_oof_fail_open` (function, line 981) `static void test_oof_fail_open(void **state)`
-  - `test_oof_avail_stretch_and_shrink` (function, line 1003) `static void test_oof_avail_stretch_and_shrink(void **state)`
-  - `test_grid_row_tracks_definite_height` (function, line 1024) `static void test_grid_row_tracks_definite_height(void **state)`
-  - `test_grid_spanning_item_fits_tracked_rows` (function, line 1063) `static void test_grid_spanning_item_fits_tracked_rows(void **state)`
-  - `test_flex_single_line_definite_height` (function, line 1087) `static void test_flex_single_line_definite_height(void **state)`
-  - `test_grid_justify_self` (function, line 1114) `static void test_grid_justify_self(void **state)`
-  - `dbox` (function, line 1140) `static pv_box_def dbox(int parent, int position, int z)`
-  - `test_child_of_negative_context_follows_it` (function, line 1200) `static void test_child_of_negative_context_follows_it(void **state)`
-  - `test_relative_context_does_not_capture` (function, line 1219) `static void test_relative_context_does_not_capture(void **state)`
-  - `test_defer_relative_after_abs` (function, line 1237) `static void test_defer_relative_after_abs(void **state)`
-  - `test_defer_relative_before_abs_is_not_deferred` (function, line 1254) `static void test_defer_relative_before_abs_is_not_deferred(void **state)`
-  - `test_defer_respects_z_order` (function, line 1266) `static void test_defer_respects_z_order(void **state)`
-  - `test_defer_outermost_root_and_negative_z` (function, line 1281) `static void test_defer_outermost_root_and_negative_z(void **state)`
-  - `test_defer_nested_higher_z_keeps_own_turn` (function, line 1305) `static void test_defer_nested_higher_z_keeps_own_turn(void **state)`
-  - `test_defer_uses_tree_order_not_index` (function, line 1327) `static void test_defer_uses_tree_order_not_index(void **state)`
-  - `test_defer_fails_open` (function, line 1343) `static void test_defer_fails_open(void **state)`
-  - `naive_order` (function, line 1358) `static void naive_order(const pv_box_def *b, size_t n, size_t i, char *seen, size_t *rank, size_t...`
-  - `test_tree_order_matches_recursive_walk` (function, line 1365) `static void test_tree_order_matches_recursive_walk(void **state)`
-  - `main` (function, line 1390) `int main(void)`
-  - `card` (function, line 769) `* containing block climbs the unplaced card(1) → placed ancestor(0, x=100). */ assert_true(dbl_eq(out[2].x, 100));`
-  - `UNSET4` (macro, line 630) `#define UNSET4`
+  - `assert_rect` (function, line 29) `static void assert_rect(const bt_node *n, double x, double y, double w, double h)`
+  - `test_null_root` (function, line 36) `static void test_null_root(void **state)`
+  - `test_leaf` (function, line 41) `static void test_leaf(void **state)`
+  - `test_leaf_with_padding` (function, line 48) `static void test_leaf_with_padding(void **state)`
+  - `test_block_stacking_with_collapse` (function, line 63) `static void test_block_stacking_with_collapse(void **state)`
+  - `test_flex_row_grow` (function, line 76) `static void test_flex_row_grow(void **state)`
+  - `test_flex_auto_margin_pushes_item` (function, line 96) `static void test_flex_auto_margin_pushes_item(void **state)`
+  - `test_flex_gap_and_justify_center` (function, line 114) `static void test_flex_gap_and_justify_center(void **state)`
+  - `test_flex_wrap_two_lines` (function, line 130) `static void test_flex_wrap_two_lines(void **state)`
+  - `test_flex_nowrap_default_single_line_unchanged` (function, line 152) `static void test_flex_nowrap_default_single_line_unchanged(void **state)`
+  - `test_flex_wrap_reverse_two_lines` (function, line 172) `static void test_flex_wrap_reverse_two_lines(void **state)`
+  - `test_flex_wrap_row_gap_distinct_from_gap` (function, line 194) `static void test_flex_wrap_row_gap_distinct_from_gap(void **state)`
+  - `test_flex_cross_axis_align` (function, line 214) `static void test_flex_cross_axis_align(void **state)`
+  - `test_grid_row_gap_distinct_from_gap` (function, line 232) `static void test_grid_row_gap_distinct_from_gap(void **state)`
+  - `test_grid_without_row_gap_falls_back_to_gap` (function, line 255) `static void test_grid_without_row_gap_falls_back_to_gap(void **state)`
+  - `test_grid` (function, line 271) `static void test_grid(void **state)`
+  - `test_grid_weighted_tracks` (function, line 292) `static void test_grid_weighted_tracks(void **state)`
+  - `test_grid_column_span` (function, line 310) `static void test_grid_column_span(void **state)`
+  - `test_nested_flex_in_block` (function, line 330) `static void test_nested_flex_in_block(void **state)`
+  - `test_display_none_skipped` (function, line 354) `static void test_display_none_skipped(void **state)`
+  - `test_grid_bad_columns` (function, line 369) `static void test_grid_bad_columns(void **state)`
+  - `test_flex_negative_gap` (function, line 379) `static void test_flex_negative_gap(void **state)`
+  - `test_children_cap` (function, line 389) `static void test_children_cap(void **state)`
+  - `test_depth_cap` (function, line 399) `static void test_depth_cap(void **state)`
+  - `test_positioning_null_args` (function, line 416) `static void test_positioning_null_args(void **state)`
+  - `test_positioning_static_unchanged` (function, line 430) `static void test_positioning_static_unchanged(void **state)`
+  - `test_positioning_relative_offset` (function, line 442) `static void test_positioning_relative_offset(void **state)`
+  - `test_positioning_absolute_against_ancestor` (function, line 463) `static void test_positioning_absolute_against_ancestor(void **state)`
+  - `test_positioning_absolute_against_viewport` (function, line 486) `static void test_positioning_absolute_against_viewport(void **state)`
+  - `test_positioning_fixed_against_viewport` (function, line 503) `static void test_positioning_fixed_against_viewport(void **state)`
+  - `test_positioning_sticky_treated_as_relative` (function, line 522) `static void test_positioning_sticky_treated_as_relative(void **state)`
+  - `test_positioning_stacking_order` (function, line 540) `static void test_positioning_stacking_order(void **state)`
+  - `test_positioning_doc_order_tiebreak` (function, line 560) `static void test_positioning_doc_order_tiebreak(void **state)`
+  - `test_positioning_no_insets` (function, line 578) `static void test_positioning_no_insets(void **state)`
+  - `test_positioning_null_geometry` (function, line 595) `static void test_positioning_null_geometry(void **state)`
+  - `test_positioning_nbox_cap` (function, line 612) `static void test_positioning_nbox_cap(void **state)`
+  - `test_static_position_absolute_auto_insets` (function, line 636) `static void test_static_position_absolute_auto_insets(void **state)`
+  - `test_static_position_fixed_auto_insets` (function, line 652) `static void test_static_position_fixed_auto_insets(void **state)`
+  - `test_static_position_explicit_insets_win` (function, line 668) `static void test_static_position_explicit_insets_win(void **state)`
+  - `test_static_position_mixed_axis` (function, line 689) `static void test_static_position_mixed_axis(void **state)`
+  - `test_static_position_right_inset_keeps_anchor` (function, line 709) `static void test_static_position_right_inset_keeps_anchor(void **state)`
+  - `test_static_position_null_arrays_legacy` (function, line 729) `static void test_static_position_null_arrays_legacy(void **state)`
+  - `test_abspos_resolves_against_placed_ancestor` (function, line 747) `static void test_abspos_resolves_against_placed_ancestor(void **state)`
+  - `test_abspos_unplaced_without_anchor_falls_to_viewport` (function, line 777) `static void test_abspos_unplaced_without_anchor_falls_to_viewport(void **state)`
+  - `test_box_hidden_self` (function, line 797) `static void test_box_hidden_self(void **state)`
+  - `test_box_hidden_ancestor` (function, line 809) `static void test_box_hidden_ancestor(void **state)`
+  - `test_box_hidden_fail_closed` (function, line 822) `static void test_box_hidden_fail_closed(void **state)`
+  - `pin_box` (function, line 857) `static pv_box_def pin_box(int parent, int position)`
+  - `test_fixed_pinned_self_and_subtree` (function, line 867) `static void test_fixed_pinned_self_and_subtree(void **state)`
+  - `test_fixed_pinned_absolute_is_not` (function, line 878) `static void test_fixed_pinned_absolute_is_not(void **state)`
+  - `test_fixed_pinned_captured_by_transform_or_filter` (function, line 888) `static void test_fixed_pinned_captured_by_transform_or_filter(void **state)`
+  - `test_fixed_pinned_fails_open` (function, line 913) `static void test_fixed_pinned_fails_open(void **state)`
+  - `test_oof_anchor_none_on_static_chain` (function, line 925) `static void test_oof_anchor_none_on_static_chain(void **state)`
+  - `test_oof_anchor_self` (function, line 935) `static void test_oof_anchor_self(void **state)`
+  - `test_oof_anchor_via_ancestor` (function, line 942) `static void test_oof_anchor_via_ancestor(void **state)`
+  - `test_oof_nested_absolute_anchor_vs_root` (function, line 955) `static void test_oof_nested_absolute_anchor_vs_root(void **state)`
+  - `test_oof_relative_does_not_anchor` (function, line 970) `static void test_oof_relative_does_not_anchor(void **state)`
+  - `test_oof_fail_open` (function, line 984) `static void test_oof_fail_open(void **state)`
+  - `test_oof_avail_stretch_and_shrink` (function, line 1006) `static void test_oof_avail_stretch_and_shrink(void **state)`
+  - `test_grid_row_tracks_definite_height` (function, line 1027) `static void test_grid_row_tracks_definite_height(void **state)`
+  - `test_grid_spanning_item_fits_tracked_rows` (function, line 1066) `static void test_grid_spanning_item_fits_tracked_rows(void **state)`
+  - `test_flex_single_line_definite_height` (function, line 1090) `static void test_flex_single_line_definite_height(void **state)`
+  - `test_grid_justify_self` (function, line 1117) `static void test_grid_justify_self(void **state)`
+  - `dbox` (function, line 1143) `static pv_box_def dbox(int parent, int position, int z)`
+  - `test_child_of_negative_context_follows_it` (function, line 1203) `static void test_child_of_negative_context_follows_it(void **state)`
+  - `test_relative_context_does_not_capture` (function, line 1222) `static void test_relative_context_does_not_capture(void **state)`
+  - `test_defer_relative_after_abs` (function, line 1240) `static void test_defer_relative_after_abs(void **state)`
+  - `test_defer_relative_before_abs_is_not_deferred` (function, line 1257) `static void test_defer_relative_before_abs_is_not_deferred(void **state)`
+  - `test_defer_respects_z_order` (function, line 1269) `static void test_defer_respects_z_order(void **state)`
+  - `test_defer_outermost_root_and_negative_z` (function, line 1284) `static void test_defer_outermost_root_and_negative_z(void **state)`
+  - `test_defer_nested_higher_z_keeps_own_turn` (function, line 1308) `static void test_defer_nested_higher_z_keeps_own_turn(void **state)`
+  - `test_defer_uses_tree_order_not_index` (function, line 1330) `static void test_defer_uses_tree_order_not_index(void **state)`
+  - `test_defer_fails_open` (function, line 1346) `static void test_defer_fails_open(void **state)`
+  - `naive_order` (function, line 1361) `static void naive_order(const pv_box_def *b, size_t n, size_t i, char *seen, size_t *rank, size_t...`
+  - `test_tree_order_matches_recursive_walk` (function, line 1368) `static void test_tree_order_matches_recursive_walk(void **state)`
+  - `main` (function, line 1393) `int main(void)`
+  - `card` (function, line 772) `* containing block climbs the unplaced card(1) → placed ancestor(0, x=100). */ assert_true(dbl_eq(out[2].x, 100));`
+  - `UNSET4` (macro, line 633) `#define UNSET4`
 - Depends on: `include/box_tree.h`, `include/css.h`, `include/page_view.h`
 
 ## tests/test_browser.c

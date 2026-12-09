@@ -3,25 +3,33 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
-| `freebug_complete` | function | `gui/bui_freebug.c:646` | `static void freebug_complete(browser_window *w)` |
+| `fbw_level_rgb` | function | `gui/bui_freebug.c:47` | `static void fbw_level_rgb(int level, double *r, double *g, double *b)` |
+| `fbw_paint_pane` | function | `gui/bui_freebug.c:143` | `static void fbw_paint_pane(cairo_t *cr, const freebug_window *fb, double y, double split_y)` |
+| `fbw_paint_tabs` | function | `gui/bui_freebug.c:110` | `static void fbw_paint_tabs(cairo_t *cr, const freebug_window *fb)` |
+| `fbw_split_y` | function | `gui/bui_freebug.c:11` | `static double fbw_split_y(const freebug_window *fb)` |
+| `fbw_text_lines` | function | `gui/bui_freebug.c:92` | `static size_t fbw_text_lines(const char *t)` |
+| `fbw_toplevel_close` | function | `gui/bui_freebug.c:432` | `static void fbw_toplevel_close(void *data, struct xdg_toplevel *t)` |
+| `fbw_toplevel_configure` | function | `gui/bui_freebug.c:423` | `static void fbw_toplevel_configure(void *data, struct xdg_toplevel *t,                           ...` |
+| `fbw_xdg_surface_configure` | function | `gui/bui_freebug.c:415` | `static void fbw_xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
+| `freebug_complete` | function | `gui/bui_freebug.c:647` | `static void freebug_complete(browser_window *w)` |
 | `freebug_destroy` | function | `gui/bui_freebug.c:477` | `void freebug_destroy(browser_window *w)` |
 | `freebug_ensure_buffer` | function | `gui/bui_freebug.c:20` | `static int freebug_ensure_buffer(freebug_window *fb)` |
-| `freebug_eval` | function | `gui/bui_freebug.c:595` | `static void freebug_eval(browser_window *w)` |
-| `freebug_handle_key` | function | `gui/bui_freebug.c:676` | `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,                                const...` |
+| `freebug_eval` | function | `gui/bui_freebug.c:596` | `static void freebug_eval(browser_window *w)` |
+| `freebug_handle_key` | function | `gui/bui_freebug.c:677` | `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,                                const...` |
 | `freebug_hide` | function | `gui/bui_freebug.c:399` | `static void freebug_hide(browser_window *w)` |
 | `freebug_is_open` | function | `gui/bui_freebug.c:490` | `int freebug_is_open(const browser_window *w)` |
 | `freebug_owns_surface` | function | `gui/bui_freebug.c:486` | `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)` |
 | `freebug_paint` | function | `gui/bui_freebug.c:174` | `static void freebug_paint(freebug_window *fb)` |
-| `freebug_pane_refresh` | function | `gui/bui_freebug.c:533` | `static void freebug_pane_refresh(browser_window *w)` |
-| `freebug_panes_invalidate` | function | `gui/bui_freebug.c:588` | `void freebug_panes_invalidate(browser_window *w)` |
-| `freebug_pointer_axis` | function | `gui/bui_freebug.c:780` | `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)` |
-| `freebug_pointer_button` | function | `gui/bui_freebug.c:729` | `void freebug_pointer_button(browser_window *w, uint32_t serial,                                  ...` |
-| `freebug_pointer_motion` | function | `gui/bui_freebug.c:758` | `void freebug_pointer_motion(browser_window *w)` |
+| `freebug_pane_refresh` | function | `gui/bui_freebug.c:534` | `static void freebug_pane_refresh(browser_window *w)` |
+| `freebug_panes_invalidate` | function | `gui/bui_freebug.c:589` | `void freebug_panes_invalidate(browser_window *w)` |
+| `freebug_pointer_axis` | function | `gui/bui_freebug.c:781` | `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)` |
+| `freebug_pointer_button` | function | `gui/bui_freebug.c:730` | `void freebug_pointer_button(browser_window *w, uint32_t serial,                                  ...` |
+| `freebug_pointer_motion` | function | `gui/bui_freebug.c:759` | `void freebug_pointer_motion(browser_window *w)` |
 | `freebug_redraw` | function | `gui/bui_freebug.c:395` | `void freebug_redraw(browser_window *w)` |
 | `freebug_redraw_fb` | function | `gui/bui_freebug.c:386` | `static void freebug_redraw_fb(freebug_window *fb)` |
 | `freebug_repl_worker` | function | `gui/bui_freebug.c:497` | `static tab *freebug_repl_worker(browser_window *w)` |
-| `freebug_set_editor` | function | `gui/bui_freebug.c:638` | `static void freebug_set_editor(freebug_window *fb, const char *s)` |
-| `freebug_set_tab` | function | `gui/bui_freebug.c:570` | `static void freebug_set_tab(browser_window *w, int which)` |
+| `freebug_set_editor` | function | `gui/bui_freebug.c:639` | `static void freebug_set_editor(freebug_window *fb, const char *s)` |
+| `freebug_set_tab` | function | `gui/bui_freebug.c:571` | `static void freebug_set_tab(browser_window *w, int which)` |
 | `freebug_show` | function | `gui/bui_freebug.c:442` | `void freebug_show(browser_window *w)` |
 | `freebug_toggle` | function | `gui/bui_freebug.c:472` | `void freebug_toggle(browser_window *w)` |
 | `sees` | function | `gui/bui_freebug.c:504` | `* what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);` |
@@ -385,38 +393,38 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `window_url` | function | `gui/bui_nav.c:350` | `static const char *window_url(const browser_window *w, uint32_t uid)` |
 | `ws_apply_ops` | function | `gui/bui_nav.c:178` | `void ws_apply_ops(browser_window *w, const tab_page *page)` |
 | `_GNU_SOURCE` | macro | `gui/bui_oof.c:6` | `#define _GNU_SOURCE` |
-| `anchor` | function | `gui/bui_oof.c:1491` | `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...` |
-| `band_common_box` | function | `gui/bui_oof.c:104` | `int band_common_box(const rd_doc *doc, size_t start, size_t end)` |
-| `band_common_box_ex` | function | `gui/bui_oof.c:79` | `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)` |
-| `band_parent_box` | function | `gui/bui_oof.c:72` | `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` |
-| `beside` | function | `gui/bui_oof.c:331` | `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...` |
-| `block_in_table_caption` | function | `gui/bui_oof.c:174` | `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` |
-| `box_path_of` | function | `gui/bui_oof.c:17` | `static int box_path_of(const rd_doc *doc, int block_id, int *out)` |
-| `chain` | function | `gui/bui_oof.c:1372` | `* chain (the box that left the normal flow at this pen position);` |
-| `context` | function | `gui/bui_oof.c:163` | `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...` |
-| `defer_append` | function | `gui/bui_oof.c:377` | `static int defer_append(rc_defer *d, int key, int side,                         int ml, int mlpct...` |
-| `defer_col_shrink_w` | function | `gui/bui_oof.c:457` | `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,       ...` |
-| `defer_flush` | function | `gui/bui_oof.c:512` | `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,                      ...` |
-| `defer_key_block` | function | `gui/bui_oof.c:189` | `static int defer_key_block(const rd_block *bk)` |
-| `defer_split` | function | `gui/bui_oof.c:221` | `static int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end,                 ...` |
-| `first` | function | `gui/bui_oof.c:1458` | `* flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE...` |
-| `float_founder_edges` | function | `gui/bui_oof.c:442` | `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` |
-| `flow` | function | `gui/bui_oof.c:1190` | `* collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);` |
-| `have` | function | `gui/bui_oof.c:1597` | `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...` |
-| `inline` | function | `gui/bui_oof.c:1562` | `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...` |
-| `it` | function | `gui/bui_oof.c:1208` | `* already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set &&...` |
-| `key` | function | `gui/bui_oof.c:1560` | `* founders splits by key (stories, rail, footer nav each take * their column);` |
-| `layout_doc` | function | `gui/bui_oof.c:1316` | `void layout_doc(cairo_t *cr, const browser_window *w, double content_w,                        rc...` |
-| `layout_float_band` | function | `gui/bui_oof.c:815` | `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,                       ...` |
-| `line` | function | `gui/bui_oof.c:1647` | `* line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display ==...` |
-| `oof_static_xy` | function | `gui/bui_oof.c:37` | `void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,                      ...` |
-| `rc_box_is_open` | function | `gui/bui_oof.c:64` | `static int rc_box_is_open(const rc_state *s, int bid)` |
-| `row` | function | `gui/bui_oof.c:167` | `* NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its...` |
-| `standalone` | function | `gui/bui_oof.c:1618` | `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...` |
-| `subtrees` | function | `gui/bui_oof.c:3` | `* float bands and deferred subtrees (spec/float.md, spec/box_engine.md). */ #define _GNU_SOURCE #include...` |
-| `width` | function | `gui/bui_oof.c:542` | `* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t =...` |
-| `x` | function | `gui/bui_oof.c:594` | `* reported x is already the BORDER x (the §7c.2 rule);` |
-| `yet` | function | `gui/bui_oof.c:1301` | `* does not carry yet (WPT flex-abspos-staticpos-*). */ static int runs_share_float(const rd_doc *...` |
+| `anchor` | function | `gui/bui_oof.c:1500` | `* anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is...` |
+| `band_common_box` | function | `gui/bui_oof.c:111` | `int band_common_box(const rd_doc *doc, size_t start, size_t end)` |
+| `band_common_box_ex` | function | `gui/bui_oof.c:86` | `static int band_common_box_ex(const rd_doc *doc, size_t start, size_t end, int skip_boxless)` |
+| `band_parent_box` | function | `gui/bui_oof.c:79` | `static int band_parent_box(const rd_doc *doc, const rd_block *bk)` |
+| `beside` | function | `gui/bui_oof.c:338` | `* margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They...` |
+| `block_in_table_caption` | function | `gui/bui_oof.c:181` | `static int block_in_table_caption(const rd_doc *doc, const rd_block *b)` |
+| `box_path_of` | function | `gui/bui_oof.c:24` | `static int box_path_of(const rd_doc *doc, int block_id, int *out)` |
+| `chain` | function | `gui/bui_oof.c:1381` | `* chain (the box that left the normal flow at this pen position);` |
+| `context` | function | `gui/bui_oof.c:170` | `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...` |
+| `defer_append` | function | `gui/bui_oof.c:384` | `static int defer_append(rc_defer *d, int key, int side,                         int ml, int mlpct...` |
+| `defer_col_shrink_w` | function | `gui/bui_oof.c:464` | `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,       ...` |
+| `defer_flush` | function | `gui/bui_oof.c:519` | `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,                      ...` |
+| `defer_key_block` | function | `gui/bui_oof.c:196` | `static int defer_key_block(const rd_block *bk)` |
+| `defer_split` | function | `gui/bui_oof.c:228` | `static int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end,                 ...` |
+| `first` | function | `gui/bui_oof.c:1467` | `* flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE...` |
+| `float_founder_edges` | function | `gui/bui_oof.c:449` | `static double float_founder_edges(const rd_doc *doc, int float_box, double ctx_w)` |
+| `flow` | function | `gui/bui_oof.c:1199` | `* collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);` |
+| `have` | function | `gui/bui_oof.c:1606` | `* as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at...` |
+| `inline` | function | `gui/bui_oof.c:1571` | `* lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr...` |
+| `it` | function | `gui/bui_oof.c:1217` | `* already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set &&...` |
+| `key` | function | `gui/bui_oof.c:1569` | `* founders splits by key (stories, rail, footer nav each take * their column);` |
+| `layout_doc` | function | `gui/bui_oof.c:1325` | `void layout_doc(cairo_t *cr, const browser_window *w, double content_w,                        rc...` |
+| `layout_float_band` | function | `gui/bui_oof.c:823` | `void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,                       ...` |
+| `line` | function | `gui/bui_oof.c:1656` | `* line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display ==...` |
+| `oof_box_span` | function | `gui/bui_oof.c:12` | `static size_t oof_box_span(const rd_doc *doc)` |
+| `oof_static_xy` | function | `gui/bui_oof.c:44` | `void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,                      ...` |
+| `rc_box_is_open` | function | `gui/bui_oof.c:71` | `static int rc_box_is_open(const rc_state *s, int bid)` |
+| `row` | function | `gui/bui_oof.c:174` | `* NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its...` |
+| `standalone` | function | `gui/bui_oof.c:1627` | `* must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */...` |
+| `width` | function | `gui/bui_oof.c:549` | `* box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t =...` |
+| `x` | function | `gui/bui_oof.c:601` | `* reported x is already the BORDER x (the §7c.2 rule);` |
+| `yet` | function | `gui/bui_oof.c:1310` | `* does not carry yet (WPT flex-abspos-staticpos-*). */ static int runs_share_float(const rd_doc *...` |
 | `_GNU_SOURCE` | macro | `gui/bui_paint.c:6` | `#define _GNU_SOURCE` |
 | `align_inline_boxes` | function | `gui/bui_paint.c:23` | `void align_inline_boxes(rc_layout *L, double content_w)` |
 | `bg` | function | `gui/bui_paint.c:1132` | `* its own DISTINCT bg (an inline span highlight) still paints. */ int own_bid = row_owner_block_id(L, r);` |
@@ -468,10 +476,10 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `FREEDOM_BUI_SHARED_H` | macro | `gui/bui_shared.h:7` | `#define FREEDOM_BUI_SHARED_H` |
 | `aa_commit` | function | `gui/bui_shared.h:23` | `void aa_commit(browser_window *w);` |
 | `add_current_host_to_list` | function | `gui/bui_shared.h:24` | `int add_current_host_to_list(browser_window *w, int sel);` |
-| `align_inline_boxes` | function | `gui/bui_shared.h:345` | `void align_inline_boxes(rc_layout *L, double content_w);` |
+| `align_inline_boxes` | function | `gui/bui_shared.h:347` | `void align_inline_boxes(rc_layout *L, double content_w);` |
 | `apply_auth` | function | `gui/bui_shared.h:65` | `void apply_auth(const browser_window *w, const char *url, sf_config *cfg);` |
-| `apply_click_result` | function | `gui/bui_shared.h:468` | `int apply_click_result(browser_window *w, tab_page *page);` |
-| `apply_history_ops` | function | `gui/bui_shared.h:460` | `void apply_history_ops(browser_window *w, const tab_page *page);` |
+| `apply_click_result` | function | `gui/bui_shared.h:470` | `int apply_click_result(browser_window *w, tab_page *page);` |
+| `apply_history_ops` | function | `gui/bui_shared.h:462` | `void apply_history_ops(browser_window *w, const tab_page *page);` |
 | `apply_operator_override` | function | `gui/bui_shared.h:76` | `void apply_operator_override(sf_config *cfg);` |
 | `apply_theme` | function | `gui/bui_shared.h:12` | `void apply_theme(browser_window *w);` |
 | `apply_zoom` | function | `gui/bui_shared.h:13` | `void apply_zoom(browser_window *w);` |
@@ -479,7 +487,7 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `band_common_box` | function | `gui/bui_shared.h:307` | `int band_common_box(const rd_doc *doc, size_t start, size_t end);` |
 | `band_shared_box` | function | `gui/bui_shared.h:308` | `int band_shared_box(const rd_doc *doc, const rc_state *s, size_t start, size_t end);` |
 | `blit_image_box` | function | `gui/bui_shared.h:329` | `void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double dw, double dh);` |
-| `blit_video_frame` | function | `gui/bui_shared.h:339` | `int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double wd, double h);` |
+| `blit_video_frame` | function | `gui/bui_shared.h:341` | `int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double wd, double h);` |
 | `block_leaves_flow` | function | `gui/bui_shared.h:273` | `int block_leaves_flow(const rd_doc *doc, const rd_block *bk);` |
 | `block_margins` | function | `gui/bui_shared.h:184` | `void block_margins(const ui_theme *th, const rd_block *b, double cb_w, double *top_px, double *bottom_px);` |
 | `block_style` | function | `gui/bui_shared.h:182` | `void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb...` |
@@ -487,14 +495,6 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `bookmark_star_state` | function | `gui/bui_shared.h:29` | `int bookmark_star_state(const browser_window *w);` |
 | `bookmark_toggle_current` | function | `gui/bui_shared.h:30` | `void bookmark_toggle_current(browser_window *w);` |
 | `box_edge_px` | function | `gui/bui_shared.h:222` | `double box_edge_px(int wpx);` |
-| `box_forms_stacking_context` | function | `gui/bui_shared.h:373` | `int box_forms_stacking_context(const pv_box_def *def);` |
-| `box_ink_reach` | function | `gui/bui_shared.h:350` | `double box_ink_reach(const rc_box *bx);` |
-| `box_line_visible` | function | `gui/bui_shared.h:286` | `int box_line_visible(int style);` |
-| `box_pad_px` | function | `gui/bui_shared.h:223` | `double box_pad_px(int px_val, int pct_pm, double cb_w);` |
-| `box_path` | function | `gui/bui_shared.h:349` | `void box_path(cairo_t *cr, double x, double y, double w, double h, double r);` |
-| `box_path4` | function | `gui/bui_shared.h:347` | `void box_path4(cairo_t *cr, double x, double y, double w, double h, const double *rc);` |
-| `box_path_has` | function | `gui/bui_shared.h:290` | `int box_path_has(const rd_doc *doc, int block_id, int want);` |
-| `box_shrink_width` | function | `gui/bui_shared.h:294` | `double box_shrink_width(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc, size_t start...` |
-| `box_under` | function | `gui/bui_shared.h:270` | `int box_under(const rd_doc *doc, int child, int anc);` |
+| `box_forms_stacking_context` | function | `gui/bui_shared.h:375` | `int box_forms_stacking_context(const pv_box_def *def);` |
 
 Next: [SYMBOLS_p3.md](SYMBOLS_p3.md)

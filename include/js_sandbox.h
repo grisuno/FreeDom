@@ -110,6 +110,11 @@ js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res);
 js_status js_eval_named(js_context *ctx, const char *src, size_t len,
                         const char *filename, js_result *res);
 
+/* js_eval_named whose first source line is `line` (< 1 => 1): an inline <script> is named
+ * after its document and numbered by the document's lines, as a browser reports it. */
+js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
+                           const char *filename, int line, js_result *res);
+
 /* --- ES modules (spec/js_sandbox.md 7b) --- */
 
 #define JS_MODULE_MAX       256                             /* modules per context */
@@ -143,6 +148,7 @@ js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_res
  * of a QuickJS .stack string. Recognised frame forms:
  *     at <name> (<file>:<line>:<col>)
  *     at <file>:<line>:<col>
+ *     <name>@<file>:<line>:<col>      (Gecko shape, see JS_SetGeckoErrors)
  * Writes up to file_cap-1 bytes of <file> (NUL-terminated) into file_out and the
  * numbers into *line / *col (*col is 0 when the frame carries only a line). Returns
  * 1 when a line number was parsed, else 0 (file_out emptied, *line=*col=0). Tolerant
@@ -217,7 +223,7 @@ void js_set_current_script(js_context *ctx, const char *src, const char *type);
  * __realmNew / __realmEval / __realmClone on the global object, for a trusted shim
  * to capture and delete. Realms are freed with the context. ctx NULL =>
  * JS_ERR_NULL_ARG; OOM => JS_ERR_OOM. */
-#define JS_REALM_MAX 8
+#define JS_REALM_MAX 16
 
 /* Unhandled promise rejections remembered per context between job checkpoints. */
 #define JS_REJECT_MAX 64

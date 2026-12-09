@@ -92,7 +92,9 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
         for (size_t a = 0; a < nbox; ++a) {
             if (first[a] == (size_t)-1 || oof_depth(doc, a) != depth) continue;
             const pv_box_def *bd = rd_box_at(doc, a);
-            if (bt_box_hidden(doc->boxes, nbox, a)) continue;  /* paints nothing */
+            /* visibility:hidden is laid out like any box (CSS 2.1 §11.2): it paints
+             * nothing and takes no clicks (paint_positioned_one, hit tests), but page JS
+             * measures it -- GitHub's carousel sizes itself from its hidden slides. */
 
             double cbx, cby, cbw, cbh;
             bt_containing_block(doc->boxes, nbox, a, gx, gy, gw, gh, placed,
@@ -1011,31 +1013,40 @@ void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
  * decode failed), a bordered placeholder box labelled with the render_policy
  * decision plus the alt text. The on-screen size comes from image_display_size, the
  * same source of truth the layout used to size this row, so paint and layout agree. */
+/* Where an image row's picture lands (content box): the element's own margin, border and
+ * padding frame it (the edges emit_replaced_row reserved for the row) and the parent's
+ * text-align places it like a line of text. 0 when the image has no display size (a
+ * placeholder is painted instead). ONE answer for the painter and for page JS geometry. */
+int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry,
+                   double content_w, double *x, double *y, double *dw, double *dh) {
+    repl_edges ed = replaced_edges(w->doc, blk, content_w);
+    double box_w = content_w - repl_edges_x(&ed);
+    if (!image_display_size(w, blk, box_w, dw, dh)) return 0;
+    double ax = 0.0, img_slack = box_w - *dw;
+    if (img_slack > 0.0) {
+        if (blk->text_align == CSS_ALIGN_CENTER)     ax = img_slack / 2.0;
+        else if (blk->text_align == CSS_ALIGN_RIGHT) ax = img_slack;
+    }
+    *x = left + ed.ml + ed.bl + ed.pl + ax;
+    *y = ry + ed.mt + ed.bt + ed.pt;
+    return 1;
+}
+
 void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
                             double left, double ry, double content_w, double row_h) {
     const ui_theme *th = &w->theme;
     (void)row_h;
-    /* The element's own margin, border and padding frame the picture (the same
-     * edges emit_replaced_row reserved for the row). */
     repl_edges ed = replaced_edges(w->doc, blk, content_w);
     double box_w = content_w - repl_edges_x(&ed);
     double ox = ed.ml + ed.bl + ed.pl, oy = ed.mt + ed.bt + ed.pt;
 
-    double dw, dh;
-    if (image_display_size(w, blk, box_w, &dw, &dh)) {
-        /* An image is an inline-level replaced element: the parent's text-align
-         * places it, exactly like a line of text (a centred logo was pinned left). */
-        double ax = 0.0;
-        double img_slack = box_w - dw;
-        if (img_slack > 0.0) {
-            if (blk->text_align == CSS_ALIGN_CENTER)     ax = img_slack / 2.0;
-            else if (blk->text_align == CSS_ALIGN_RIGHT) ax = img_slack;
-        }
-        paint_replaced_frame(cr, w->doc, blk, &ed, left + ox + ax, ry + oy, dw, dh);
+    double dw, dh, ix, iy;
+    if (image_row_rect(w, blk, left, ry, content_w, &ix, &iy, &dw, &dh)) {
+        paint_replaced_frame(cr, w->doc, blk, &ed, ix, iy, dw, dh);
         if (w->video_host_href != NULL && blk->href != NULL
             && strcmp(blk->href, w->video_host_href) == 0
-            && blit_video_frame(cr, w, left + ox + ax, ry + oy, dw, dh)) return;
-        blit_image_box(cr, w, blk, left + ox + ax, ry + oy, dw, dh);
+            && blit_video_frame(cr, w, ix, iy, dw, dh)) return;
+        blit_image_box(cr, w, blk, ix, iy, dw, dh);
         return;
     }
 

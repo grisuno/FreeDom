@@ -721,6 +721,9 @@ void tab_worker_run(int rfd, int wfd) {
              || run_js > 3 || tab_read_full(rfd, &vpw, sizeof vpw) != 0) break;
             cs.preview = run_js >> 1;
             run_js &= 1u;
+            if ((net & (uint8_t)~(1u | TAB_NET_WEBGL_BIT)) != 0) break;
+            cs.webgl = (net & 1u) && (net & TAB_NET_WEBGL_BIT);
+            net &= 1u;
             cs.frame_id = fid & 0x0f;
             cs.has_opener = (fid & TAB_FRAME_OPENER_BIT) != 0;
             size_t ulen = 0;

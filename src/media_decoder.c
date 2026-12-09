@@ -15,17 +15,19 @@
  *     4. Sends each frame back to the parent over out_fd.
  *     5. Multiple MD_DECODE commands append segments; MD_FLUSH drains them.
  *
- * Sandbox: the decoder needs open() for shared libraries (.so loading) and
- * brk/mmap for FFmpeg's allocator. It does NOT get network, fork, or file
- * writes. See os_sandbox.c OS_PROFILE_MEDIA_DECODER.
+ * Sandbox: shared libraries are mapped at exec time; after that the decoder gets only
+ * its pipes and non-executable memory: decoder_confine() below (spec/media_decoder.md,
+ * Confinamiento).
  */
 
 #define _POSIX_C_SOURCE 200809L
 
 #include "media_decoder.h"
+#include "os_sandbox.h"
 #include "util.h"
 
 #include <errno.h>
+#include <stdarg.h>
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -401,8 +403,28 @@ static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len) {
 
 /* --- main decoder loop --- */
 
+/* FFmpeg and its codecs are mapped at exec time, so once running the decoder needs only its two
+ * pipes and memory: no network, no IPC, no filesystem, no new code. Fail closed: a decoder that
+ * could not be confined never parses a byte (spec/media_decoder.md). */
+static void log_nothing(void *avcl, int level, const char *fmt, va_list vl) {
+    (void)avcl; (void)level; (void)fmt; (void)vl;
+}
+
+static int decoder_confine(void) {
+    /* FFmpeg's default logger isatty()s and writes the inherited stderr: hostile media would
+     * choose what lands on the parent's terminal, and the ioctl is outside the filter. */
+    av_log_set_callback(log_nothing);
+    (void)os_no_dump();
+    os_status ns = os_isolate_namespaces();          /* single-threaded: straight after exec */
+    if (ns != OS_OK && ns != OS_ERR_UNSUPPORTED) return -1;
+    os_status ll = os_landlock_restrict(NULL, 0);    /* no filesystem at all */
+    if (ll != OS_OK && ll != OS_ERR_UNSUPPORTED) return -1;
+    return os_harden_decoder() == OS_OK ? 0 : -1;
+}
+
 void media_decoder_run(int out_fd, int cmd_fd) {
     signal(SIGPIPE, SIG_IGN);
+    if (decoder_confine() != 0) return;
 
     decoder_ctx dc;
     memset(&dc, 0, sizeof dc);
@@ -512,14 +534,13 @@ int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd) {
             || cmd_n < 0 || (size_t)cmd_n >= sizeof cmd_str)
             goto media_decoder_fallback;
 
-        /* Re-exec ourselves as the decoder. */
+        /* Re-exec ourselves as the decoder: it confines itself before reading a command. */
         execl("/proc/self/exe", "freedom", "--media-decoder",
               out_str, cmd_str, (char *)NULL);
 
 media_decoder_fallback:
-        /* If exec fails (or snprintf truncated), run in-process. */
-        media_decoder_run(out_pipe[1], cmd_pipe[0]);
-        close(out_pipe[1]); close(cmd_pipe[0]);
+        /* Fail closed: never decode in this fork of the parent (it holds the parent's memory and
+         * no sandbox). The parent sees the pipe close and treats the media as undecodable. */
         _exit(1);
     }
 

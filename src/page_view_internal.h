@@ -110,7 +110,7 @@ typedef struct pv_node_map {
  * which on a real page is most of the document. Sized so no ordinary page is
  * truncated -- the front page of a news site registers a few hundred -- while a
  * page built to exhaust memory still stops. */
-#define PV_MAX_BOXES        1024u
+#define PV_MAX_BOXES        4096u
 
 /* The box registry and the out-of-flow solver index the same ids, so a box the
  * registry accepts must be one the solver can address (include/box_tree.h). */
@@ -403,11 +403,6 @@ typedef struct pv_style_cache {
 
 struct pv_flow_reg;
 
-typedef struct sz_fill {
-    char  *buf;
-    size_t cap;
-    size_t pos;
-} sz_fill;
 
 /* Parses the leading non-negative integer of an HTML length attribute value
  * (e.g. "640", "640px", "50%"). Returns the value clamped to a sane bound, or -1
@@ -673,7 +668,12 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                             pv_text_ext *ext, pv_box_reg *box_reg,
                             pv_container_reg *float_reg, int *block_id_out,
                             pv_style_cache *style_cache, struct pv_flow_reg *flowreg);
-char *serialize_subtree(const lxb_dom_node_t *n, size_t *out_len);
+/* An inline <svg> subtree as markup with each descendant's author-CSS paint written as
+ * attributes and display:none descendants left out (src/pv_svg_markup.c). NULL past
+ * SV_MAX_INPUT / PV_SVG_MARKUP_DEPTH or on OOM. */
+#define PV_SVG_MARKUP_DEPTH 256
+char *pv_svg_markup(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache,
+                    size_t *out_len);
 char *collapse_ws(const char *s, size_t n);
 int pv_frame_marked(const lxb_dom_node_t *n);
 int parse_dim(const lxb_char_t *s, size_t len);

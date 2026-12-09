@@ -1,11 +1,11 @@
 # `src/os_sandbox.c`
 
-> Source: [src/os_sandbox.c:1](../../src/os_sandbox.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
+> Source: [src/os_sandbox.c:1](../../src/os_sandbox.c#L1) | language `c` | coverage 30.8% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`os_policy_allows`](#os_policy_allows), [`os_policy_size`](#os_policy_size), [`os_prot_allowed`](#os_prot_allowed), [`os_no_dump`](#os_no_dump), [`excluded`](#excluded), [`os_isolate_namespaces`](#os_isolate_namespaces), [`os_policy_allows`](#os_policy_allows), [`os_policy_size`](#os_policy_size), [`os_prot_allowed`](#os_prot_allowed), [`os_no_dump`](#os_no_dump), [`os_harden`](#os_harden), [`os_namespace_flags`](#os_namespace_flags), [`os_isolate_namespaces`](#os_isolate_namespaces), [`os_harden`](#os_harden), [`number`](#number), [`headroom`](#headroom), [`os_landlock_abi`](#os_landlock_abi), [`os_landlock_restrict`](#os_landlock_restrict), [`fields`](#fields), [`os_landlock_abi`](#os_landlock_abi), [`os_landlock_restrict`](#os_landlock_restrict)
-- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`OS_ALLOWED_N`](#os_allowed_n), [`OS_SECCOMP_ARCH`](#os_seccomp_arch), [`OS_SECCOMP_ARCH`](#os_seccomp_arch), [`LL_FS_BASE`](#ll_fs_base)
+- **Functions:** [`os_decoder_soft_denies`](#os_decoder_soft_denies), [`os_policy_allows`](#os_policy_allows), [`os_policy_size`](#os_policy_size), [`os_prot_allowed`](#os_prot_allowed), [`os_no_dump`](#os_no_dump), [`excluded`](#excluded), [`os_isolate_namespaces`](#os_isolate_namespaces), [`os_policy_allows`](#os_policy_allows), [`os_policy_size`](#os_policy_size), [`os_prot_allowed`](#os_prot_allowed), [`os_no_dump`](#os_no_dump), [`os_harden`](#os_harden), [`os_harden_decoder`](#os_harden_decoder), [`os_namespace_flags`](#os_namespace_flags), [`os_isolate_namespaces`](#os_isolate_namespaces), [`os_helper_denies`](#os_helper_denies), [`os_helper_harden`](#os_helper_harden), [`number`](#number), [`headroom`](#headroom), [`os_harden`](#os_harden), [`os_harden_decoder`](#os_harden_decoder), [`os_helper_denies`](#os_helper_denies), [`os_helper_harden`](#os_helper_harden), [`os_helper_denies`](#os_helper_denies), [`os_helper_harden`](#os_helper_harden), [`os_harden_decoder`](#os_harden_decoder), [`os_landlock_abi`](#os_landlock_abi), [`os_landlock_restrict`](#os_landlock_restrict), [`fields`](#fields), [`os_landlock_abi`](#os_landlock_abi), [`os_landlock_restrict`](#os_landlock_restrict)
+- **Macros:** [`_GNU_SOURCE`](#_gnu_source), [`OS_ALLOWED_N`](#os_allowed_n), [`OS_SOFT_OPEN_N`](#os_soft_open_n), [`OS_SECCOMP_ARCH`](#os_seccomp_arch), [`OS_SECCOMP_ARCH`](#os_seccomp_arch), [`OS_HELPER_DENIED_N`](#os_helper_denied_n), [`LL_FS_BASE`](#ll_fs_base)
 
 ## Call Graph
 
@@ -18,42 +18,79 @@ flowchart LR
     n_src_os_sandbox_c__excluded(["excluded"])
     n_src_os_sandbox_c__os_namespace_flags(["os_namespace_flags"])
     n_src_os_sandbox_c__os_isolate_namespaces(["os_isolate_namespaces"])
-    n_src_os_sandbox_c__os_policy_allows_106(["os_policy_allows"])
-    n_src_os_sandbox_c__os_policy_size_107(["os_policy_size"])
+    n_src_os_sandbox_c__os_policy_allows_123(["os_policy_allows"])
+    n_src_os_sandbox_c__os_policy_size_124(["os_policy_size"])
     n_src_os_sandbox_c__os_policy_size(["os_policy_size"])
-    n_src_os_sandbox_c__os_prot_allowed_108(["os_prot_allowed"])
-    n_src_os_sandbox_c__os_no_dump_111(["os_no_dump"])
+    n_src_os_sandbox_c__os_prot_allowed_125(["os_prot_allowed"])
+    n_src_os_sandbox_c__os_no_dump_128(["os_no_dump"])
     n_src_os_sandbox_c__os_no_dump(["os_no_dump"])
-    n_src_os_sandbox_c__os_isolate_namespaces_116(["os_isolate_namespaces"])
-    n_src_os_sandbox_c__os_harden_145(["os_harden"])
+    n_src_os_sandbox_c__os_isolate_namespaces_134(["os_isolate_namespaces"])
+    n_src_os_sandbox_c__os_harden_245(["os_harden"])
     n_src_os_sandbox_c__os_harden(["os_harden"])
+    n_src_os_sandbox_c__os_harden_decoder_247(["os_harden_decoder"])
+    n_src_os_sandbox_c__os_harden_decoder(["os_harden_decoder"])
+    n_src_os_sandbox_c__os_helper_denies_267(["os_helper_denies"])
+    n_src_os_sandbox_c__os_helper_denies(["os_helper_denies"])
+    n_src_os_sandbox_c__os_helper_harden_273(["os_helper_harden"])
+    n_src_os_sandbox_c__os_helper_harden(["os_helper_harden"])
+    n_src_os_sandbox_c__os_helper_denies_305(["os_helper_denies"])
+    n_src_os_sandbox_c__os_helper_harden_306(["os_helper_harden"])
+    n_src_os_sandbox_c__os_harden_decoder_312(["os_harden_decoder"])
     n_src_os_sandbox_c__os_landlock_restrict(["os_landlock_restrict"])
     n_src_os_sandbox_c__os_landlock_abi(["os_landlock_abi"])
-    n_src_os_sandbox_c__os_landlock_abi_331(["os_landlock_abi"])
-    n_src_os_sandbox_c__os_landlock_restrict_332(["os_landlock_restrict"])
+    n_src_os_sandbox_c__os_landlock_abi_436(["os_landlock_abi"])
+    n_src_os_sandbox_c__os_landlock_restrict_437(["os_landlock_restrict"])
     n_include_chrome_layout_h__close["chrome_layout.close"]
+    n_src_text_shape_c__file["text_shape.file"]
     n_src_os_sandbox_c__os_prot_allowed --> n_src_os_sandbox_c__os_policy_allows
     n_src_os_sandbox_c__excluded --> n_src_os_sandbox_c__os_namespace_flags
     n_src_os_sandbox_c__os_isolate_namespaces --> n_src_os_sandbox_c__os_namespace_flags
-    n_src_os_sandbox_c__os_policy_allows_106 --> n_src_os_sandbox_c__os_policy_allows
-    n_src_os_sandbox_c__os_policy_size_107 --> n_src_os_sandbox_c__os_policy_size
-    n_src_os_sandbox_c__os_prot_allowed_108 --> n_src_os_sandbox_c__os_prot_allowed
-    n_src_os_sandbox_c__os_no_dump_111 --> n_src_os_sandbox_c__os_no_dump
-    n_src_os_sandbox_c__os_isolate_namespaces_116 --> n_src_os_sandbox_c__os_isolate_namespaces
-    n_src_os_sandbox_c__os_harden_145 --> n_src_os_sandbox_c__os_harden
+    n_src_os_sandbox_c__os_policy_allows_123 --> n_src_os_sandbox_c__os_policy_allows
+    n_src_os_sandbox_c__os_policy_size_124 --> n_src_os_sandbox_c__os_policy_size
+    n_src_os_sandbox_c__os_prot_allowed_125 --> n_src_os_sandbox_c__os_prot_allowed
+    n_src_os_sandbox_c__os_no_dump_128 --> n_src_os_sandbox_c__os_no_dump
+    n_src_os_sandbox_c__os_isolate_namespaces_134 --> n_src_os_sandbox_c__os_isolate_namespaces
+    n_src_os_sandbox_c__os_harden_245 --> n_src_os_sandbox_c__os_harden
+    n_src_os_sandbox_c__os_harden_decoder_247 --> n_src_os_sandbox_c__os_harden_decoder
+    n_src_os_sandbox_c__os_helper_denies_267 --> n_src_os_sandbox_c__os_helper_denies
+    n_src_os_sandbox_c__os_helper_harden_273 --> n_src_os_sandbox_c__os_helper_harden
+    n_src_os_sandbox_c__os_helper_denies_305 --> n_src_os_sandbox_c__os_helper_denies
+    n_src_os_sandbox_c__os_helper_harden_306 --> n_src_os_sandbox_c__os_helper_harden
+    n_src_os_sandbox_c__os_harden_decoder_312 --> n_src_os_sandbox_c__os_harden_decoder
     n_src_os_sandbox_c__os_landlock_restrict --> n_src_os_sandbox_c__os_landlock_abi
-    n_src_os_sandbox_c__os_landlock_abi_331 --> n_src_os_sandbox_c__os_landlock_abi
-    n_src_os_sandbox_c__os_landlock_restrict_332 --> n_src_os_sandbox_c__os_landlock_restrict
+    n_src_os_sandbox_c__os_landlock_abi_436 --> n_src_os_sandbox_c__os_landlock_abi
+    n_src_os_sandbox_c__os_landlock_restrict_437 --> n_src_os_sandbox_c__os_landlock_restrict
     n_src_os_sandbox_c__os_landlock_restrict -.-> n_include_chrome_layout_h__close
+    n_src_os_sandbox_c__os_landlock_restrict -.-> n_src_text_shape_c__file
 ```
 
 ## Functions
+
+<a id="os_decoder_soft_denies"></a>
+
+### `os_decoder_soft_denies`
+
+`function` | [src/os_sandbox.c:63](../../src/os_sandbox.c#L63)
+
+```c
+int os_decoder_soft_denies(long syscall_nr)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `syscall_nr` | `long` |  |  |
+
+**Returns:** `int`
+
+---
 
 <a id="os_policy_allows"></a>
 
 ### `os_policy_allows`
 
-`function` | [src/os_sandbox.c:52](../../src/os_sandbox.c#L52)
+`function` | [src/os_sandbox.c:69](../../src/os_sandbox.c#L69)
 
 ```c
 int os_policy_allows(long syscall_nr)
@@ -75,7 +112,7 @@ int os_policy_allows(long syscall_nr)
 
 ### `os_policy_size`
 
-`function` | [src/os_sandbox.c:59](../../src/os_sandbox.c#L59)
+`function` | [src/os_sandbox.c:76](../../src/os_sandbox.c#L76)
 
 ```c
 size_t os_policy_size(void)
@@ -95,7 +132,7 @@ Number of syscalls on the allowlist.
 
 ### `os_prot_allowed`
 
-`function` | [src/os_sandbox.c:65](../../src/os_sandbox.c#L65)
+`function` | [src/os_sandbox.c:82](../../src/os_sandbox.c#L82)
 
 ```c
 int os_prot_allowed(long syscall_nr, unsigned long prot)
@@ -124,7 +161,7 @@ The single source of truth the BPF prot-check replicates.
 
 ### `os_no_dump`
 
-`function` | [src/os_sandbox.c:75](../../src/os_sandbox.c#L75)
+`function` | [src/os_sandbox.c:92](../../src/os_sandbox.c#L92)
 
 ```c
 os_status os_no_dump(void)
@@ -144,7 +181,7 @@ Best-effort; call before os_harden (prctl is not on the seccomp allowlist).
 
 ### `excluded`
 
-`function` | [src/os_sandbox.c:89](../../src/os_sandbox.c#L89)
+`function` | [src/os_sandbox.c:106](../../src/os_sandbox.c#L106)
 
 ```c
 * intentionally excluded (they need /proc remounting and a post-unshare fork). */ int os_namespac...
@@ -166,7 +203,7 @@ Best-effort; call before os_harden (prctl is not on the seccomp allowlist).
 
 ### `os_isolate_namespaces`
 
-`function` | [src/os_sandbox.c:94](../../src/os_sandbox.c#L94)
+`function` | [src/os_sandbox.c:111](../../src/os_sandbox.c#L111)
 
 ```c
 os_status os_isolate_namespaces(void)
@@ -184,7 +221,7 @@ os_status os_isolate_namespaces(void)
 
 ### `os_policy_allows`
 
-`function` | [src/os_sandbox.c:106](../../src/os_sandbox.c#L106)
+`function` | [src/os_sandbox.c:123](../../src/os_sandbox.c#L123)
 
 ```c
 int os_policy_allows(long syscall_nr)
@@ -206,7 +243,7 @@ int os_policy_allows(long syscall_nr)
 
 ### `os_policy_size`
 
-`function` | [src/os_sandbox.c:107](../../src/os_sandbox.c#L107)
+`function` | [src/os_sandbox.c:124](../../src/os_sandbox.c#L124)
 
 ```c
 size_t os_policy_size(void)
@@ -226,7 +263,7 @@ Number of syscalls on the allowlist.
 
 ### `os_prot_allowed`
 
-`function` | [src/os_sandbox.c:108](../../src/os_sandbox.c#L108)
+`function` | [src/os_sandbox.c:125](../../src/os_sandbox.c#L125)
 
 ```c
 int os_prot_allowed(long syscall_nr, unsigned long prot)
@@ -255,7 +292,7 @@ Nonzero iff a call to syscall_nr with the given memory-protection flags would be
 
 ### `os_no_dump`
 
-`function` | [src/os_sandbox.c:111](../../src/os_sandbox.c#L111)
+`function` | [src/os_sandbox.c:128](../../src/os_sandbox.c#L128)
 
 ```c
 os_status os_no_dump(void)
@@ -271,7 +308,7 @@ os_status os_no_dump(void)
 
 ### `os_harden`
 
-`function` | [src/os_sandbox.c:113](../../src/os_sandbox.c#L113)
+`function` | [src/os_sandbox.c:130](../../src/os_sandbox.c#L130)
 
 ```c
 os_status os_harden(os_violation action)
@@ -289,11 +326,27 @@ os_status os_harden(os_violation action)
 
 ---
 
+<a id="os_harden_decoder"></a>
+
+### `os_harden_decoder`
+
+`function` | [src/os_sandbox.c:131](../../src/os_sandbox.c#L131)
+
+```c
+os_status os_harden_decoder(void)
+```
+
+**Returns:** `os_status`
+
+*Called by:* [`os_harden_decoder`](#os_harden_decoder), [`os_harden_decoder`](#os_harden_decoder)
+
+---
+
 <a id="os_namespace_flags"></a>
 
 ### `os_namespace_flags`
 
-`function` | [src/os_sandbox.c:115](../../src/os_sandbox.c#L115)
+`function` | [src/os_sandbox.c:133](../../src/os_sandbox.c#L133)
 
 ```c
 int os_namespace_flags(void)
@@ -305,7 +358,7 @@ Pure: returns the same constant the enforcer requests, the directly testable mir
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`os_namespace_flags`](#os_namespace_flags) (include/os_sandbox.h:81).
+> **Inherited:** Documentation from [`os_namespace_flags`](#os_namespace_flags) (include/os_sandbox.h:97).
 
 *Called by:* [`excluded`](#excluded), [`os_isolate_namespaces`](#os_isolate_namespaces)
 
@@ -315,7 +368,7 @@ Pure: returns the same constant the enforcer requests, the directly testable mir
 
 ### `os_isolate_namespaces`
 
-`function` | [src/os_sandbox.c:116](../../src/os_sandbox.c#L116)
+`function` | [src/os_sandbox.c:134](../../src/os_sandbox.c#L134)
 
 ```c
 os_status os_isolate_namespaces(void)
@@ -327,25 +380,50 @@ os_status os_isolate_namespaces(void)
 
 ---
 
-<a id="os_harden"></a>
+<a id="os_helper_denies"></a>
 
-### `os_harden`
+### `os_helper_denies`
 
-`function` | [src/os_sandbox.c:145](../../src/os_sandbox.c#L145)
+`function` | [src/os_sandbox.c:135](../../src/os_sandbox.c#L135)
 
 ```c
-os_status os_harden(os_violation action)
+int os_helper_denies(long syscall_nr)
 ```
+
+--- Helper processes that load a vendor library (the GPU driver; spec/os_sandbox.md). ---
+A denylist, not an allowlist: a proprietary driver's syscall set is unknowable. exec and
+connect fail with EACCES (the NVIDIA driver tries nvidia-modprobe and the system D-Bus, and
+carries on without them). Kills the process on ptrace, cross-process memory, bind/listen/accept, mount and
+namespace changes, credential changes, keyrings, bpf, perf, userfaultfd, io_uring, module and
+kexec loading; socket(2) only for AF_UNIX (EACCES otherwise). Sets no_new_privs.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `action` | `os_violation` |  |  |
+| `syscall_nr` | `long` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`os_helper_denies`](#os_helper_denies) (include/os_sandbox.h:85).
+
+*Called by:* [`os_helper_denies`](#os_helper_denies), [`os_helper_denies`](#os_helper_denies)
+
+---
+
+<a id="os_helper_harden"></a>
+
+### `os_helper_harden`
+
+`function` | [src/os_sandbox.c:136](../../src/os_sandbox.c#L136)
+
+```c
+os_status os_helper_harden(void)
+```
 
 **Returns:** `os_status`
 
-*Calls:* [`os_harden`](#os_harden)
+*Called by:* [`os_helper_harden`](#os_helper_harden), [`os_helper_harden`](#os_helper_harden)
 
 ---
 
@@ -353,7 +431,7 @@ os_status os_harden(os_violation action)
 
 ### `number`
 
-`function` | [src/os_sandbox.c:157](../../src/os_sandbox.c#L157)
+`function` | [src/os_sandbox.c:177](../../src/os_sandbox.c#L177)
 
 ```c
 * number (x32/i386 on x86_64, AArch32 on aarch64). */ prog[n++] = (struct sock_filter)BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, arch));
@@ -374,7 +452,7 @@ os_status os_harden(os_violation action)
 
 ### `headroom`
 
-`function` | [src/os_sandbox.c:203](../../src/os_sandbox.c#L203)
+`function` | [src/os_sandbox.c:232](../../src/os_sandbox.c#L232)
 
 ```c
 * wide headroom (room for ~125 allowed syscalls). */ prog[at_mmap].jt = (unsigned char)(prot_check - (at_mmap + 1));
@@ -390,11 +468,159 @@ os_status os_harden(os_violation action)
 
 ---
 
+<a id="os_harden"></a>
+
+### `os_harden`
+
+`function` | [src/os_sandbox.c:245](../../src/os_sandbox.c#L245)
+
+```c
+os_status os_harden(os_violation action)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `action` | `os_violation` |  |  |
+
+**Returns:** `os_status`
+
+*Calls:* [`os_harden`](#os_harden)
+
+---
+
+<a id="os_harden_decoder"></a>
+
+### `os_harden_decoder`
+
+`function` | [src/os_sandbox.c:247](../../src/os_sandbox.c#L247)
+
+```c
+os_status os_harden_decoder(void)
+```
+
+**Returns:** `os_status`
+
+*Calls:* [`os_harden_decoder`](#os_harden_decoder)
+
+---
+
+<a id="os_helper_denies"></a>
+
+### `os_helper_denies`
+
+`function` | [src/os_sandbox.c:267](../../src/os_sandbox.c#L267)
+
+```c
+int os_helper_denies(long syscall_nr)
+```
+
+--- Helper processes that load a vendor library (the GPU driver; spec/os_sandbox.md). ---
+A denylist, not an allowlist: a proprietary driver's syscall set is unknowable. exec and
+connect fail with EACCES (the NVIDIA driver tries nvidia-modprobe and the system D-Bus, and
+carries on without them). Kills the process on ptrace, cross-process memory, bind/listen/accept, mount and
+namespace changes, credential changes, keyrings, bpf, perf, userfaultfd, io_uring, module and
+kexec loading; socket(2) only for AF_UNIX (EACCES otherwise). Sets no_new_privs.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `syscall_nr` | `long` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`os_helper_denies`](#os_helper_denies) (include/os_sandbox.h:85).
+
+*Calls:* [`os_helper_denies`](#os_helper_denies)
+
+---
+
+<a id="os_helper_harden"></a>
+
+### `os_helper_harden`
+
+`function` | [src/os_sandbox.c:273](../../src/os_sandbox.c#L273)
+
+```c
+os_status os_helper_harden(void)
+```
+
+**Returns:** `os_status`
+
+*Calls:* [`os_helper_harden`](#os_helper_harden)
+
+---
+
+<a id="os_helper_denies"></a>
+
+### `os_helper_denies`
+
+`function` | [src/os_sandbox.c:305](../../src/os_sandbox.c#L305)
+
+```c
+int os_helper_denies(long syscall_nr)
+```
+
+--- Helper processes that load a vendor library (the GPU driver; spec/os_sandbox.md). ---
+A denylist, not an allowlist: a proprietary driver's syscall set is unknowable. exec and
+connect fail with EACCES (the NVIDIA driver tries nvidia-modprobe and the system D-Bus, and
+carries on without them). Kills the process on ptrace, cross-process memory, bind/listen/accept, mount and
+namespace changes, credential changes, keyrings, bpf, perf, userfaultfd, io_uring, module and
+kexec loading; socket(2) only for AF_UNIX (EACCES otherwise). Sets no_new_privs.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `syscall_nr` | `long` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`os_helper_denies`](#os_helper_denies) (include/os_sandbox.h:85).
+
+*Calls:* [`os_helper_denies`](#os_helper_denies)
+
+---
+
+<a id="os_helper_harden"></a>
+
+### `os_helper_harden`
+
+`function` | [src/os_sandbox.c:306](../../src/os_sandbox.c#L306)
+
+```c
+os_status os_helper_harden(void)
+```
+
+**Returns:** `os_status`
+
+*Calls:* [`os_helper_harden`](#os_helper_harden)
+
+---
+
+<a id="os_harden_decoder"></a>
+
+### `os_harden_decoder`
+
+`function` | [src/os_sandbox.c:312](../../src/os_sandbox.c#L312)
+
+```c
+os_status os_harden_decoder(void)
+```
+
+**Returns:** `os_status`
+
+*Calls:* [`os_harden_decoder`](#os_harden_decoder)
+
+---
+
 <a id="os_landlock_abi"></a>
 
 ### `os_landlock_abi`
 
-`function` | [src/os_sandbox.c:285](../../src/os_sandbox.c#L285)
+`function` | [src/os_sandbox.c:387](../../src/os_sandbox.c#L387)
 
 ```c
 int os_landlock_abi(void)
@@ -404,7 +630,7 @@ Kernel Landlock ABI version (>=1), 0 if unsupported, <0 on query error.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`os_landlock_abi`](#os_landlock_abi) (include/os_sandbox.h:114).
+> **Inherited:** Documentation from [`os_landlock_abi`](#os_landlock_abi) (include/os_sandbox.h:130).
 
 *Called by:* [`os_landlock_abi`](#os_landlock_abi), [`os_landlock_restrict`](#os_landlock_restrict)
 
@@ -414,7 +640,7 @@ Kernel Landlock ABI version (>=1), 0 if unsupported, <0 on query error.
 
 ### `os_landlock_restrict`
 
-`function` | [src/os_sandbox.c:291](../../src/os_sandbox.c#L291)
+`function` | [src/os_sandbox.c:393](../../src/os_sandbox.c#L393)
 
 ```c
 os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
@@ -429,7 +655,7 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
 
 **Returns:** `os_status`
 
-*Calls:* [`close`](include.chrome_layout.h.md#close), [`os_landlock_abi`](#os_landlock_abi)
+*Calls:* [`close`](include.chrome_layout.h.md#close), [`os_landlock_abi`](#os_landlock_abi), [`file`](src.text_shape.c.md#file)
 
 *Called by:* [`os_landlock_restrict`](#os_landlock_restrict), [`tab_worker_run`](src.tab_child_ev.c.md#tab_worker_run)
 
@@ -439,7 +665,7 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
 
 ### `fields`
 
-`function` | [src/os_sandbox.c:303](../../src/os_sandbox.c#L303)
+`function` | [src/os_sandbox.c:405](../../src/os_sandbox.c#L405)
 
 ```c
 * long as the unknown trailing fields (net/scoped) are zero, which they are. */ int rfd = (int)ll_create_ruleset(&attr, sizeof attr, 0);
@@ -459,7 +685,7 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
 
 ### `os_landlock_abi`
 
-`function` | [src/os_sandbox.c:331](../../src/os_sandbox.c#L331)
+`function` | [src/os_sandbox.c:436](../../src/os_sandbox.c#L436)
 
 ```c
 int os_landlock_abi(void)
@@ -469,7 +695,7 @@ Kernel Landlock ABI version (>=1), 0 if unsupported, <0 on query error.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`os_landlock_abi`](#os_landlock_abi) (include/os_sandbox.h:114).
+> **Inherited:** Documentation from [`os_landlock_abi`](#os_landlock_abi) (include/os_sandbox.h:130).
 
 *Calls:* [`os_landlock_abi`](#os_landlock_abi)
 
@@ -479,7 +705,7 @@ Kernel Landlock ABI version (>=1), 0 if unsupported, <0 on query error.
 
 ### `os_landlock_restrict`
 
-`function` | [src/os_sandbox.c:332](../../src/os_sandbox.c#L332)
+`function` | [src/os_sandbox.c:437](../../src/os_sandbox.c#L437)
 
 ```c
 os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
@@ -516,7 +742,7 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
 
 ### `OS_ALLOWED_N`
 
-`macro` | [src/os_sandbox.c:50](../../src/os_sandbox.c#L50)
+`macro` | [src/os_sandbox.c:51](../../src/os_sandbox.c#L51)
 
 ```c
 #define OS_ALLOWED_N
@@ -524,11 +750,23 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
 
 ---
 
+<a id="os_soft_open_n"></a>
+
+### `OS_SOFT_OPEN_N`
+
+`macro` | [src/os_sandbox.c:61](../../src/os_sandbox.c#L61)
+
+```c
+#define OS_SOFT_OPEN_N
+```
+
+---
+
 <a id="os_seccomp_arch"></a>
 
 ### `OS_SECCOMP_ARCH`
 
-`macro` | [src/os_sandbox.c:140](../../src/os_sandbox.c#L140)
+`macro` | [src/os_sandbox.c:160](../../src/os_sandbox.c#L160)
 
 ```c
 # define OS_SECCOMP_ARCH
@@ -540,10 +778,22 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
 
 ### `OS_SECCOMP_ARCH`
 
-`macro` | [src/os_sandbox.c:142](../../src/os_sandbox.c#L142)
+`macro` | [src/os_sandbox.c:162](../../src/os_sandbox.c#L162)
 
 ```c
 # define OS_SECCOMP_ARCH
+```
+
+---
+
+<a id="os_helper_denied_n"></a>
+
+### `OS_HELPER_DENIED_N`
+
+`macro` | [src/os_sandbox.c:265](../../src/os_sandbox.c#L265)
+
+```c
+#define OS_HELPER_DENIED_N
 ```
 
 ---
@@ -552,7 +802,7 @@ os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)
 
 ### `LL_FS_BASE`
 
-`macro` | [src/os_sandbox.c:254](../../src/os_sandbox.c#L254)
+`macro` | [src/os_sandbox.c:345](../../src/os_sandbox.c#L345)
 
 ```c
 #define LL_FS_BASE

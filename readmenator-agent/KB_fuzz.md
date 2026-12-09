@@ -198,6 +198,27 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 37) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/freebug.h`
 
+## fuzz/fuzz_gl_wire.c
+- Doc: fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `byte` (function, line 3) `* input byte for byte (nothing the decoder accepted is lost or invented);`
+- Depends on: `include/gl_wire.h`
+
+## fuzz/fuzz_gpu_exec.c
+- Doc: fuzz_gpu_exec -- the GPU process's executor against hostile, well-formed WebGL streams
+- Layer: utility
+- Language: c
+- Symbols:
+  - `add` (function, line 17) `static void add(uint8_t **b, size_t *n, size_t *cap, uint16_t op, const uint32_t *a, uint16_t na,...`
+  - `write_seed` (function, line 22) `static void write_seed(const char *dir)`
+  - `LLVMFuzzerInitialize` (function, line 66) `int LLVMFuzzerInitialize(int *argc, char ***argv)`
+  - `LLVMFuzzerTestOneInput` (function, line 75) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `A` (macro, line 36) `#define A(...)`
+- Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
+
 ## fuzz/fuzz_grid_minmax.c
 - Doc: libFuzzer harness for fx_grid_columns_minmax (spec/grid_minmax.md).
 - Layer: utility
@@ -293,10 +314,10 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `fz_mod` (struct, line 21)
-  - `fz_resolve` (function, line 23) `static int fz_resolve(void *host, const char *base, const char *spec, char *out, size_t outsz)`
-  - `fz_fetch` (function, line 33) `static char *fz_fetch(void *host, const char *url, size_t *len)`
-  - `LLVMFuzzerTestOneInput` (function, line 48) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `fz_mod` (struct, line 22)
+  - `fz_resolve` (function, line 24) `static int fz_resolve(void *host, const char *base, const char *spec, char *out, size_t outsz)`
+  - `fz_fetch` (function, line 34) `static char *fz_fetch(void *host, const char *url, size_t *len)`
+  - `LLVMFuzzerTestOneInput` (function, line 49) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
   - `js_sandbox` (function, line 2) `* libFuzzer harness for js_sandbox (Hito 3). * * Goal: arbitrary bytes treated as untrusted script through the full...`
 - Depends on: `include/js_sandbox.h`
 
@@ -473,27 +494,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `ASCII` (function, line 56) `* printable ASCII (one run, the requested face) the two must agree. */ double m = tsh_measure(&f, px, text, len);`
   - `FZ_CAP` (macro, line 23) `#define FZ_CAP`
 - Depends on: `include/text_shape.h`
-
-## fuzz/fuzz_tls_impersonate.c
-- Layer: utility
-- Language: c
-- Depends on: `include/tls_impersonate.h`
-
-## fuzz/fuzz_url.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `check_split` (function, line 31) `static void check_split(const char *url)`
-  - `LLVMFuzzerTestOneInput` (function, line 59) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/link_nav.h`, `include/url.h`
-
-## fuzz/fuzz_video_controls.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `take` (function, line 8) `static double take(const uint8_t **p, size_t *n)`
-  - `LLVMFuzzerTestOneInput` (function, line 14) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/video_controls.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

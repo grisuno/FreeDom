@@ -69,7 +69,8 @@ static void test_install_null_args(void **state) {
     js_context_free(ctx);
 }
 
-/* The user's identity override (spec/identity.md) reaches navigator: userAgent/appVersion, language(s). */
+/* The user's identity override (spec/identity.md) reaches navigator.userAgent and language(s);
+ * appVersion stays the platform token, as in Firefox (general.useragent.override leaves it). */
 static void test_install_identity_override(void **state) {
     (void)state;
     js_context *ctx = NULL;
@@ -78,7 +79,7 @@ static void test_install_identity_override(void **state) {
     fixture f = { ctx };
     EXPECT(&f, "[navigator.userAgent,navigator.appVersion,navigator.language,navigator.languages.join('|'),"
                "Object.isFrozen(navigator.languages)||Object.isExtensible(navigator.languages)].join(';')",
-           "Mozilla/5.0 Mine;Mozilla/5.0 Mine;es-AR;es-AR|es|en;false");
+           "Mozilla/5.0 Mine;5.0 (X11);es-AR;es-AR|es|en;false");
     js_context_free(ctx);
     /* NULL = the normalized default, byte for byte what je_install gives. */
     assert_int_equal(js_context_new(NULL, &ctx), JS_OK);
@@ -103,7 +104,7 @@ static void test_navigator_identity(void **state) {
     EXPECT(f, "navigator.hardwareConcurrency", "2");
     EXPECT(f, "typeof navigator.deviceMemory", "undefined");   /* Firefox has none (Chrome-only) */
     EXPECT(f, "navigator.webdriver", "false");
-    EXPECT(f, "navigator.doNotTrack === null", "true");
+    EXPECT(f, "navigator.doNotTrack", "unspecified");   /* Firefox with DNT unset */
 }
 
 /* --- legacy navigator properties (Hito 30b) --- */
@@ -313,7 +314,7 @@ static void test_canvas_readback_exact_for_trusted(void **state) {
     assert_int_equal(je_install_canvas(ctx, JE_READBACK_EXACT), JE_OK);
     const char *src =
         "(function(){ var a=new Uint8Array(4096), i; for(i=0;i<a.length;i++) a[i]=(i*7)&255;"
-        "  var p=canvas.readback(a), q=audio.readback(a);"
+        "  var p=__fpCanvas.readback(a), q=__fpAudio.readback(a);"
         "  for(i=0;i<a.length;i++) if(p[i]!==a[i]||q[i]!==a[i]) return 'diff@'+i;"
         "  return 'same'; })()";
     js_result r;
@@ -363,7 +364,7 @@ static void test_canvas_readback(void **state) {
     const char *probe =
         "(function(){var a=new Uint8Array(4096);"
         "for(var i=0;i<a.length;i++)a[i]=128;"
-        "var p=canvas.readback(a);"
+        "var p=__fpCanvas.readback(a);"
         "var bounded=1,changed=0,untouched=1;"
         "for(var i=0;i<a.length;i++){var d=p[i]-128;"
         "if(d!==0&&d!==1)bounded=0; if(p[i]!==128)changed++; if(a[i]!==128)untouched=0;}"
@@ -376,14 +377,14 @@ static void test_canvas_readback(void **state) {
     /* deterministic within a session: same input => same output. */
     const char *det =
         "(function(){var a=new Uint8Array(256);for(var i=0;i<256;i++)a[i]=i;"
-        "var p=canvas.readback(a),q=canvas.readback(a),eq=1;"
+        "var p=__fpCanvas.readback(a),q=__fpCanvas.readback(a),eq=1;"
         "for(var i=0;i<256;i++)if(p[i]!==q[i])eq=0;return eq?'true':'false';})()";
     assert_int_equal(js_eval(ctx, det, strlen(det), &r), JS_OK);
     assert_string_equal(r.value, "true");
     js_result_free(&r);
 
     /* audio shares the same poisoning seam. */
-    const char *au = "typeof audio.readback";
+    const char *au = "typeof __fpAudio.readback";
     assert_int_equal(js_eval(ctx, au, strlen(au), &r), JS_OK);
     assert_string_equal(r.value, "function");
     js_result_free(&r);
@@ -398,7 +399,7 @@ static void readback_checksum(uint64_t key, char *out, size_t out_size) {
     assert_int_equal(je_install_canvas(ctx, key), JE_OK);
     const char *probe =
         "(function(){var a=new Uint8Array(1024);for(var i=0;i<1024;i++)a[i]=0;"
-        "var p=canvas.readback(a),s=0;"
+        "var p=__fpCanvas.readback(a),s=0;"
         "for(var i=0;i<1024;i++)s=((s*31)+p[i])>>>0;return ''+s;})()";
     js_result r;
     assert_int_equal(js_eval(ctx, probe, strlen(probe), &r), JS_OK);
@@ -422,11 +423,11 @@ static void test_canvas_unforgeable(void **state) {
     assert_int_equal(js_context_new(NULL, &ctx), JS_OK);
     assert_int_equal(je_install_canvas(ctx, 7), JE_OK);
     js_result r;
-    const char *p1 = "try{canvas.readback=1}catch(e){}; typeof canvas.readback";
+    const char *p1 = "try{__fpCanvas.readback=1}catch(e){}; typeof __fpCanvas.readback";
     assert_int_equal(js_eval(ctx, p1, strlen(p1), &r), JS_OK);
     assert_string_equal(r.value, "function");
     js_result_free(&r);
-    const char *p2 = "try{canvas.injected=1}catch(e){}; typeof canvas.injected";
+    const char *p2 = "try{__fpCanvas.injected=1}catch(e){}; typeof __fpCanvas.injected";
     assert_int_equal(js_eval(ctx, p2, strlen(p2), &r), JS_OK);
     assert_string_equal(r.value, "undefined");
     js_result_free(&r);

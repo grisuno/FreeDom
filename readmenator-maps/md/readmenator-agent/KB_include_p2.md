@@ -1,4 +1,4 @@
-# Subsystem: include (page 2 of 7)
+# Subsystem: include (page 2 of 8)
 Previous: [KB_include.md](KB_include.md)
 
 ## include/css.h
@@ -388,6 +388,8 @@ Previous: [KB_include.md](KB_include.md)
   - `length` (function, line 213) `* * A basis that is not a usable length (negative, zero, non-finite) contributes * nothing, but the absolute...`
   - `cl_number` (function, line 237) `int cl_number(const char *s, double *out, const char **endp);`
   - `cl_is_length_unit` (function, line 253) `int cl_is_length_unit(const char *unit, size_t unit_len);`
+  - `cl_cq_rewrite` (function, line 275) `size_t cl_cq_rewrite(const char *s, double w, double h, double fw, double fh, char *out, size_t cap);`
+  - `cl_has_cq_units` (function, line 279) `int cl_has_cq_units(const char *s);`
   - `FREEDOM_CSS_LENGTH_H` (macro, line 2) `#define FREEDOM_CSS_LENGTH_H`
   - `CL_MAX_TOKEN` (macro, line 33) `#define CL_MAX_TOKEN`
   - `CL_INITIAL_FONT_SIZE` (macro, line 39) `#define CL_INITIAL_FONT_SIZE`

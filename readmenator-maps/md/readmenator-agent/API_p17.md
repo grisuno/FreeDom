@@ -1,6 +1,109 @@
 # API (page 17 of 17)
 Previous: [API_p16.md](API_p16.md)
 
+## src/text_shape.c
+Depends on: `include/css.h`, `include/text_shape.h`, `include/webfont.h`
+- `entry_opsz_for` (function) `src/text_shape.c:57` `static int entry_opsz_for(const tsh_entry *e, double px)` -- The optical size a face is set at for a font size of px (CSS Fonts 4 section 8.1, * font-optical-sizing:auto): the...
+- `entry_apply_size` (function) `src/text_shape.c:66` `static void entry_apply_size(tsh_entry *e, double px)` -- Points the entry's HarfBuzz font at the instance for this size.
+- `generic_name` (function) `src/text_shape.c:93` `static const char *generic_name(int family)`
+- `lib_unref` (function) `src/text_shape.c:113` `static void lib_unref(ft_lib *l)`
+- `backend_init` (function) `src/text_shape.c:119` `static int backend_init(void)`
+- `read_font_file` (function) `src/text_shape.c:139` `static unsigned char *read_font_file(const char *path, long *out_n)`
+- `ft_owned_free` (function) `src/text_shape.c:161` `static void ft_owned_free(void *p)`
+- `cairo_owning` (function) `src/text_shape.c:170` `static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes)` -- FT_Face        face; unsigned char *bytes; ft_lib        *lib; } ft_owned; static void ft_owned_free(void *p) {...
+- `characters` (function) `src/text_shape.c:190` `* hold characters ('-', ':') that the pattern syntax treats specially. */ static int load_entry_file(tsh_entry *e...`
+- `load_entry_named` (function) `src/text_shape.c:193` `static int load_entry_named(tsh_entry *e, const char *fam, int bold, int italic)`
+- `load_entry_file` (function) `src/text_shape.c:223` `static int load_entry_file(tsh_entry *e, const char *path, int index)` -- Loads face `index` of the font file at `path` into e (FreeType + cairo + * HarfBuzz over one owned copy of the bytes).
+- `load_entry` (function) `src/text_shape.c:252` `static int load_entry(tsh_entry *e, int family, int bold, int italic)`
+- `get_entry` (function) `src/text_shape.c:256` `static tsh_entry *get_entry(int family, int bold, int italic)`
+- `web_entry_free` (function) `src/text_shape.c:284` `static void web_entry_free(tsh_web *w)`
+- `slice` (function) `src/text_shape.c:294` `* woff2 slice (spec/webfont.md);`
+- `web_magic_ok` (function) `src/text_shape.c:295` `static int web_magic_ok(const unsigned char *b, size_t n)` -- True for font programs FreeType parses without new decoders: wOFF/TrueType/ CFF-OpenType (and the mac aliases). wOF2...
+- `web_make_entry` (function) `src/text_shape.c:352` `static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, int bold,
+    ...`
+- `blob` (function) `src/text_shape.c:371` `* blob (it shaped every character to .notdef): its face is built over the tables * FreeType already decoded. A bare...`
+- `tsh_face_generation` (function) `src/text_shape.c:407` `unsigned tsh_face_generation(void)`
+- `tsh_webfont_register` (function) `src/text_shape.c:409` `int tsh_webfont_register(const char *name,
+                         const unsigned char *bytes, s...`
+- `tsh_webfont_clear` (function) `src/text_shape.c:466` `void tsh_webfont_clear(void)`
+- `web_find` (function) `src/text_shape.c:472` `static tsh_entry *web_find(unsigned h, int bold, int italic)`
+- `entry_free` (function) `src/text_shape.c:484` `static void entry_free(tsh_entry *e)`
+- `ascii_ieq` (function) `src/text_shape.c:495` `static int ascii_ieq(const char *a, const char *b)`
+- `tsh_family_is_generic` (function) `src/text_shape.c:504` `int tsh_family_is_generic(const char *name)`
+- `tsh_pick_from_list` (function) `src/text_shape.c:516` `int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx,
+                  ...`
+- `tsh_pick_family` (function) `src/text_shape.c:537` `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong,
+        ...`
+- `fc_installed` (function) `src/text_shape.c:550` `static int fc_installed(const char *name, void *ctx)` -- const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong, size_t n, int...
+- `fc_resolve` (function) `src/text_shape.c:593` `static int fc_resolve(const char *name, char *out, size_t cap, void *ctx)`
+- `local_clear` (function) `src/text_shape.c:638` `static void local_clear(void)`
+- `lfam_index` (function) `src/text_shape.c:649` `static int lfam_index(const char *fam)`
+- `tsh_local_handle` (function) `src/text_shape.c:657` `int tsh_local_handle(const char *list)`
+- `local_entry` (function) `src/text_shape.c:676` `static tsh_entry *local_entry(int handle, int bold, int italic)`
+- `get_entry_ex` (function) `src/text_shape.c:696` `static tsh_entry *get_entry_ex(const tsh_font *f)` -- Entry for a full font selector: a registered @font-face wins over the local bucket stack; a set-but-unregistered...
+- `tsh_ready` (function) `src/text_shape.c:708` `int tsh_ready(void)`
+- `tsh_shape` (function) `src/text_shape.c:713` `tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len,
+                ...`
+- `utf8_next` (function) `src/text_shape.c:763` `static unsigned utf8_next(const char *s, size_t n, size_t *len)` -- Decodes one UTF-8 sequence at s[0..n): the code point (U+FFFD for a malformed * sequence) and its byte length (>= 1...
+- `is_private_use` (function) `src/text_shape.c:782` `static int is_private_use(unsigned cp)` -- if (l > n) l = 1; if (l == 1) { *len = 1; return (c < 0x80) ? c : 0xFFFDu; } unsigned cp = c & (0x7fu >> l); for...
+- `rides_previous` (function) `src/text_shape.c:787` `static int rides_previous(unsigned cp)` -- cp = (cp << 6) | (u[k] & 0x3fu); } len = l; return cp; } #define TSH_BLANK_GLYPH ((unsigned long)-1) /* Private Use...
+- `tsh_segment` (function) `src/text_shape.c:795` `int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,
+                tsh_...`
+- `fb_clear` (function) `src/text_shape.c:848` `static void fb_clear(void)`
+- `fb_match_covering` (function) `src/text_shape.c:868` `static FcPattern *fb_match_covering(FcPattern *pat, FcCharSet *cs)` -- Best fontconfig match for `pat` among the installed fonts that contain every code point of `cs`.
+- `fb_entry` (function) `src/text_shape.c:890` `static tsh_entry *fb_entry(unsigned cp, int bold)`
+- `fb_entry_uncached` (function) `src/text_shape.c:907` `static tsh_entry *fb_entry_uncached(unsigned cp, int bold)`
+- `cover_cp` (function) `src/text_shape.c:977` `static int cover_cp(unsigned cp, void *vctx)` -- cover callback: 0 when the requested face has the glyph (or nothing else * does), else the id of the fallback face...
+- `shape_entry` (function) `src/text_shape.c:991` `static tsh_status shape_entry(tsh_entry *e, double px, const char *text, size_t len,
+            ...` -- static int cover_cp(unsigned cp, void *vctx) { tsh_cover_ctx *c = (tsh_cover_ctx *)vctx; hb_codepoint_t g; if (cp ==...
+- `shape_runs` (function) `src/text_shape.c:1028` `static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x,
+               ...` -- Measures (cr == NULL) or draws [text,len) run by run, each with the face that * has its glyphs.
+- `tsh_measure` (function) `src/text_shape.c:1109` `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len)`
+- `tsh_draw` (function) `src/text_shape.c:1144` `tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px,
+                    double x, doub...`
+- `tsh_face` (function) `src/text_shape.c:1151` `cairo_font_face_t *tsh_face(const tsh_font *f)`
+- `tsh_shutdown` (function) `src/text_shape.c:1157` `void tsh_shutdown(void)`
+
+## src/textfield.c
+Depends on: `include/textfield.h`
+- `whole` (function) `src/textfield.c:6` `* the buffer is rejected whole (fail closed), never applied partially.
+ */
+
+#include "textfield.h...`
+- `tf_clear` (function) `src/textfield.c:20` `void tf_clear(tf_field *f)`
+- `tf_set` (function) `src/textfield.c:24` `tf_status tf_set(tf_field *f, const char *s)`
+- `tf_insert` (function) `src/textfield.c:35` `tf_status tf_insert(tf_field *f, char c)`
+- `tf_backspace` (function) `src/textfield.c:47` `void tf_backspace(tf_field *f)`
+- `tf_delete` (function) `src/textfield.c:55` `void tf_delete(tf_field *f)`
+- `tf_move` (function) `src/textfield.c:62` `void tf_move(tf_field *f, long delta)`
+- `tf_home` (function) `src/textfield.c:73` `void tf_home(tf_field *f)`
+- `tf_end` (function) `src/textfield.c:78` `void tf_end(tf_field *f)`
+- `tf_text` (function) `src/textfield.c:83` `const char *tf_text(const tf_field *f)`
+- `tf_len` (function) `src/textfield.c:87` `size_t tf_len(const tf_field *f)`
+- `tf_cursor` (function) `src/textfield.c:91` `size_t tf_cursor(const tf_field *f)`
+
+## src/tls_impersonate.c
+Depends on: `include/tls_impersonate.h`
+- `ti_should_impersonate` (function) `src/tls_impersonate.c:18` `int ti_should_impersonate(int host_in_allowlist, int host_js_enabled,
+                          i...`
+- `bounded_len` (function) `src/tls_impersonate.c:25` `static size_t bounded_len(const char *s, size_t max)`
+- `put_u8` (function) `src/tls_impersonate.c:35` `static void put_u8(ti_wr *w, uint8_t v)`
+- `put_u32` (function) `src/tls_impersonate.c:40` `static void put_u32(ti_wr *w, uint32_t v)`
+- `put_u64` (function) `src/tls_impersonate.c:48` `static void put_u64(ti_wr *w, uint64_t v)`
+- `put_blob` (function) `src/tls_impersonate.c:53` `static void put_blob(ti_wr *w, const uint8_t *b, size_t n)`
+- `get_u8` (function) `src/tls_impersonate.c:65` `static uint8_t get_u8(ti_rd *r)`
+- `get_u32` (function) `src/tls_impersonate.c:70` `static uint32_t get_u32(ti_rd *r)`
+- `get_u64` (function) `src/tls_impersonate.c:80` `static uint64_t get_u64(ti_rd *r)`
+- `get_bytes` (function) `src/tls_impersonate.c:89` `static void get_bytes(ti_rd *r, size_t cap, uint8_t **out, size_t *out_len)` -- | ((uint32_t)r->p[r->off + 3] << 24); r->off += 4; return v; } static uint64_t get_u64(ti_rd *r) { if (r->err ||...
+- `get_str` (function) `src/tls_impersonate.c:103` `static char *get_str(ti_rd *r, size_t cap)` -- static void get_bytes(ti_rd *r, size_t cap, uint8_t **out, size_t *out_len) { out = NULL; *out_len = 0; uint32_t n =...
+- `valid_profile` (function) `src/tls_impersonate.c:116` `static int valid_profile(int p)`
+- `ti_encode_req` (function) `src/tls_impersonate.c:122` `size_t ti_encode_req(const ti_req *r, uint8_t *out, size_t out_cap)`
+- `ti_decode_req` (function) `src/tls_impersonate.c:140` `int ti_decode_req(const uint8_t *in, size_t len, ti_req *out)`
+- `ti_req_free` (function) `src/tls_impersonate.c:166` `void ti_req_free(ti_req *r)`
+- `ti_encode_resp` (function) `src/tls_impersonate.c:177` `size_t ti_encode_resp(const ti_resp *r, uint8_t *out, size_t out_cap)`
+- `ti_decode_resp` (function) `src/tls_impersonate.c:196` `int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out)`
+- `ti_resp_free` (function) `src/tls_impersonate.c:230` `void ti_resp_free(ti_resp *r)`
+
 ## src/ui_layout.c
 Depends on: `include/ui.h`
 - `layout_push` (function) `src/ui_layout.c:13` `static int layout_push(ui_layout *lay, size_t offset, size_t len)`

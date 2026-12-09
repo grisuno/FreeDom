@@ -95,7 +95,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps, const char *top_level_url
 
 ### `unset`
 
-`function` | [src/render_doc.c:723](../../src/render_doc.c#L723)
+`function` | [src/render_doc.c:728](../../src/render_doc.c#L728)
 
 ```c
 * background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not content * with alt text, matching real-browser behaviour. */ gate_box_image_url(caps,
@@ -117,7 +117,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps, const char *top_level_url
 
 ### `rd_free`
 
-`function` | [src/render_doc.c:761](../../src/render_doc.c#L761)
+`function` | [src/render_doc.c:766](../../src/render_doc.c#L766)
 
 ```c
 void rd_free(rd_doc *d)
@@ -141,7 +141,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `rd_canvas_find`
 
-`function` `const` | [src/render_doc.c:779](../../src/render_doc.c#L779)
+`function` `const` | [src/render_doc.c:784](../../src/render_doc.c#L784)
 
 ```c
 const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)
@@ -166,7 +166,7 @@ The pixels of the canvas a freedom-canvas: block names, or NULL.
 
 ### `rd_count`
 
-`function` | [src/render_doc.c:784](../../src/render_doc.c#L784)
+`function` | [src/render_doc.c:789](../../src/render_doc.c#L789)
 
 ```c
 size_t rd_count(const rd_doc *d)
@@ -192,7 +192,7 @@ NULL-safe.
 
 ### `rd_at`
 
-`function` `const` | [src/render_doc.c:788](../../src/render_doc.c#L788)
+`function` `const` | [src/render_doc.c:793](../../src/render_doc.c#L793)
 
 ```c
 const rd_block *rd_at(const rd_doc *d, size_t i)
@@ -213,7 +213,7 @@ const rd_block *rd_at(const rd_doc *d, size_t i)
 
 ### `rd_box_count`
 
-`function` | [src/render_doc.c:793](../../src/render_doc.c#L793)
+`function` | [src/render_doc.c:798](../../src/render_doc.c#L798)
 
 ```c
 size_t rd_box_count(const rd_doc *d)
@@ -233,7 +233,7 @@ size_t rd_box_count(const rd_doc *d)
 
 ### `rd_box_at`
 
-`function` `const` | [src/render_doc.c:797](../../src/render_doc.c#L797)
+`function` `const` | [src/render_doc.c:802](../../src/render_doc.c#L802)
 
 ```c
 const pv_box_def *rd_box_at(const rd_doc *d, size_t i)
@@ -254,7 +254,7 @@ const pv_box_def *rd_box_at(const rd_doc *d, size_t i)
 
 ### `rd_cont_count`
 
-`function` | [src/render_doc.c:802](../../src/render_doc.c#L802)
+`function` | [src/render_doc.c:807](../../src/render_doc.c#L807)
 
 ```c
 size_t rd_cont_count(const rd_doc *d)
@@ -278,7 +278,7 @@ Container table accessors. rd_cont_count is the number of containers; rd_cont_at
 
 ### `rd_cont_at`
 
-`function` `const` | [src/render_doc.c:806](../../src/render_doc.c#L806)
+`function` `const` | [src/render_doc.c:811](../../src/render_doc.c#L811)
 
 ```c
 const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)
@@ -299,7 +299,7 @@ const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)
 
 ### `rd_kind_name`
 
-`function` `const` | [src/render_doc.c:811](../../src/render_doc.c#L811)
+`function` `const` | [src/render_doc.c:816](../../src/render_doc.c#L816)
 
 ```c
 const char *rd_kind_name(rd_kind k)
@@ -325,7 +325,7 @@ Never NULL; an unknown enum value yields "block".
 
 ### `rd_block_heading_level`
 
-`function` | [src/render_doc.c:825](../../src/render_doc.c#L825)
+`function` | [src/render_doc.c:830](../../src/render_doc.c#L830)
 
 ```c
 int rd_block_heading_level(const rd_block *b)
@@ -351,7 +351,7 @@ RD_HEADING yields its heading_level clamped to 1..6; an RD_LINK carrying heading
 
 ### `rd_block_tag`
 
-`function` `const` | [src/render_doc.c:836](../../src/render_doc.c#L836)
+`function` `const` | [src/render_doc.c:841](../../src/render_doc.c#L841)
 
 ```c
 const char *rd_block_tag(const rd_block *b)
@@ -377,7 +377,7 @@ RD_HEADING -> "h1".."h6" (heading_level clamped to 1..6), RD_PARAGRAPH -> "p", R
 
 ### `rd_input_label`
 
-`function` `const` | [src/render_doc.c:867](../../src/render_doc.c#L867)
+`function` `const` | [src/render_doc.c:872](../../src/render_doc.c#L872)
 
 ```c
 const char *rd_input_label(int input_type)
@@ -403,7 +403,7 @@ Stable, short English name of a form control type (a pv_input_type value), e.g.
 
 ### `rd_input_invisible`
 
-`function` | [src/render_doc.c:887](../../src/render_doc.c#L887)
+`function` | [src/render_doc.c:892](../../src/render_doc.c#L892)
 
 ```c
 int rd_input_invisible(int input_type)
@@ -429,7 +429,7 @@ Its data still takes part in form submission.
 
 ### `rd_image_label`
 
-`function` `const` | [src/render_doc.c:891](../../src/render_doc.c#L891)
+`function` `const` | [src/render_doc.c:896](../../src/render_doc.c#L896)
 
 ```c
 const char *rd_image_label(rdp_img_decision d)
@@ -449,7 +449,7 @@ const char *rd_image_label(rdp_img_decision d)
 
 ### `rd_image_fail_label`
 
-`function` `const` | [src/render_doc.c:902](../../src/render_doc.c#L902)
+`function` `const` | [src/render_doc.c:907](../../src/render_doc.c#L907)
 
 ```c
 const char *rd_image_fail_label(img_fail_reason reason)
@@ -462,5 +462,7 @@ const char *rd_image_fail_label(img_fail_reason reason)
 | `reason` | `img_fail_reason` |  |  |
 
 **Returns:** `char *`
+
+*Called by:* [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row)
 
 ---

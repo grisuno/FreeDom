@@ -1,6 +1,6 @@
 # hls (`hls_`) — playlists HLS y validación de segmentos
 
-> Puro, sin I/O. El padre baja; el proceso decoder aislado (`OS_PROFILE_MEDIA_DECODER`) decodifica.
+> Puro, sin I/O. El padre baja; el proceso decoder aislado (`os_harden_decoder`) decodifica.
 
 ## Playlist
 

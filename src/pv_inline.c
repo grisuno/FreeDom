@@ -1404,49 +1404,6 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
         box->block_node = (reg != NULL) ? pv_node_map_id(reg->nodes, *block) : DOM_NODE_NONE;
 }
 
-/* Serialises an element subtree (the element itself included) into a fresh
- * NUL-terminated buffer. Two passes -- one to measure, one to fill -- so nothing
- * grows by realloc and nothing is over-allocated.
- *
- * The V-003 chained-block rule targets collectors with NO protocol bound; this one
- * has one: svg_render refuses anything past SV_MAX_INPUT, so a document that
- * serialises larger is rejected here instead of being copied first. Returns NULL on
- * OOM, on serialisation failure, or past the bound (all fail closed: no run is
- * emitted, and the page renders without that graphic). */
-static lxb_status_t sz_count(const lxb_char_t *data, size_t len, void *ctx) {
-    (void)data;
-    size_t *total = (size_t *)ctx;
-    if (*total > SV_MAX_INPUT) return LXB_STATUS_ERROR;
-    *total += len;
-    return LXB_STATUS_OK;
-}
-
-static lxb_status_t sz_write(const lxb_char_t *data, size_t len, void *ctx) {
-    sz_fill *f = (sz_fill *)ctx;
-    if (len > f->cap - f->pos) return LXB_STATUS_ERROR;
-    memcpy(f->buf + f->pos, data, len);
-    f->pos += len;
-    return LXB_STATUS_OK;
-}
-
-char *serialize_subtree(const lxb_dom_node_t *n, size_t *out_len) {
-    if (out_len != NULL) *out_len = 0;
-    size_t total = 0;
-    if (lxb_html_serialize_tree_cb((lxb_dom_node_t *)n, sz_count, &total) != LXB_STATUS_OK)
-        return NULL;
-    if (total == 0 || total > SV_MAX_INPUT) return NULL;
-    char *buf = (char *)calloc(1, total + 1u);
-    if (buf == NULL) return NULL;
-    sz_fill f = { buf, total, 0 };
-    if (lxb_html_serialize_tree_cb((lxb_dom_node_t *)n, sz_write, &f) != LXB_STATUS_OK) {
-        free(buf);
-        return NULL;
-    }
-    buf[f.pos] = '\0';
-    if (out_len != NULL) *out_len = f.pos;
-    return buf;
-}
-
 /* Collapses ASCII whitespace runs to a single space into a fresh buffer. */
 char *collapse_ws(const char *s, size_t n) {
     if (n == (size_t)-1) return NULL;

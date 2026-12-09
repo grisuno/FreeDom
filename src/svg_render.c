@@ -5,7 +5,9 @@
  * The accepted grammar deliberately contains NO element or attribute that can name
  * a resource. <image>, <use>, <foreignObject>, <script> and <style> are dropped with
  * their whole subtree, so a parsed SVG structurally cannot fetch, execute or leak.
- * That is what lets inline SVG paint unconditionally while <img> stays gated.
+ * That is what lets inline SVG paint unconditionally while <img> stays gated. A
+ * <style> body is still READ, as bounded simple rules fed to the same presentation
+ * property path as style="" (section 4b of the spec): no new capability.
  */
 
 #include "svg_render.h"
@@ -243,7 +245,11 @@ static int sv_style_next(const char *s, size_t n, size_t *i,
     size_t ns = *i;
     while (*i < n && s[*i] != ':' && s[*i] != ';') ++*i;
     size_t ne = *i;
-    if (*i >= n || s[*i] != ':') { while (*i < n && s[*i] != ';') ++*i; return 1; }
+    if (*i >= n || s[*i] != ':') {      /* no value: an empty name the callers skip */
+        while (*i < n && s[*i] != ';') ++*i;
+        *np = s + ns; *nl = 0; *vp = s + ns; *vl = 0;
+        return 1;
+    }
     ++*i;
     size_t vs = *i;
     while (*i < n && s[*i] != ';') ++*i;
@@ -301,12 +307,171 @@ static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
     }
 }
 
-/* Folds every presentation attribute of the current tag (and its style="") into a
- * copy of the inherited context. Attribute order follows the markup; style= wins,
- * matching CSS specificity for presentation attributes. */
-static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat) {
+/* --- the SVG's own <style> (spec/svg_render.md section 4b) ------------------
+ * Bounded, allocation-free: rules with one compound selector of an optional type,
+ * one optional class and one optional id (comma lists split); anything with a
+ * combinator, pseudo-class or attribute test is skipped, as is every at-rule. A
+ * rule's declarations go through sv_apply_prop, exactly like style="": the sheet
+ * adds no capability (no url() can fetch here, the same paint grammar applies). */
+#define SV_MAX_RULES 128
+
+typedef struct sv_rule {
+    const char *tag, *cls, *id;     /* spans into the markup; NULL = not part of it */
+    size_t      tl, cl, il;
+    const char *decl;               /* the declaration block, without braces */
+    size_t      dl;
+    int         spec;               /* id 100, class 10, type 1 */
+} sv_rule;
+
+typedef struct sv_sheet {
+    sv_rule r[SV_MAX_RULES];
+    size_t  n;
+} sv_sheet;
+
+static int sv_ident_ch(char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || sv_is_digit(c)
+        || c == '-' || c == '_' || (unsigned char)c >= 0x80;
+}
+
+/* One selector s[0,n) (trimmed) into a rule; 0 when it is not a simple compound. */
+static int sv_rule_selector(const char *s, size_t n, sv_rule *r) {
+    while (n > 0 && sv_is_space(*s)) { ++s; --n; }
+    while (n > 0 && sv_is_space(s[n - 1])) --n;
+    if (n == 0) return 0;
+    memset(r, 0, sizeof *r);
+    size_t i = 0;
+    if (s[0] == '*') { i = 1; }
+    else if (sv_ident_ch(s[0])) {
+        while (i < n && sv_ident_ch(s[i])) ++i;
+        r->tag = s; r->tl = i; r->spec += 1;
+    }
+    while (i < n) {
+        char k = s[i++];
+        size_t st = i;
+        while (i < n && sv_ident_ch(s[i])) ++i;
+        if (i == st) return 0;
+        if (k == '.' && r->cls == NULL) { r->cls = s + st; r->cl = i - st; r->spec += 10; }
+        else if (k == '#' && r->id == NULL) { r->id = s + st; r->il = i - st; r->spec += 100; }
+        else return 0;
+    }
+    return 1;
+}
+
+/* Parses one <style> body into sh (stops silently at SV_MAX_RULES). */
+static void sv_sheet_parse(sv_sheet *sh, const char *s, size_t n) {
+    size_t i = 0;
+    while (i < n && sh->n < SV_MAX_RULES) {
+        while (i < n && sv_is_space(s[i])) ++i;
+        if (i + 1 < n && s[i] == '/' && s[i + 1] == '*') {
+            i += 2;
+            while (i + 1 < n && !(s[i] == '*' && s[i + 1] == '/')) ++i;
+            i = (i + 1 < n) ? i + 2 : n;
+            continue;
+        }
+        if (i >= n) break;
+        size_t ps = i;
+        while (i < n && s[i] != '{' && s[i] != ';' && s[i] != '}') ++i;
+        if (i >= n) break;
+        if (s[i] != '{') { ++i; continue; }          /* `@import ...;` or junk */
+        size_t pe = i++;
+        size_t bs = i;
+        int nest = 1;
+        while (i < n && nest > 0) {
+            if (s[i] == '{') ++nest;
+            else if (s[i] == '}') --nest;
+            ++i;
+        }
+        size_t be = (nest == 0) ? i - 1 : i;
+        if (s[ps] == '@' || be < bs) continue;         /* at-rule: skipped whole */
+        int has_nest = 0;
+        for (size_t k = bs; k < be; ++k) if (s[k] == '{') { has_nest = 1; break; }
+        if (has_nest) continue;
+        size_t q = ps;
+        for (size_t k = ps; k <= pe && sh->n < SV_MAX_RULES; ++k) {
+            if (k == pe || s[k] == ',') {
+                sv_rule r;
+                if (sv_rule_selector(s + q, k - q, &r)) {
+                    r.decl = s + bs; r.dl = be - bs;
+                    sh->r[sh->n++] = r;
+                }
+                q = k + 1;
+            }
+        }
+    }
+}
+
+/* Every <style>...</style> of the markup, in document order. */
+static void sv_sheet_collect(sv_sheet *sh, const char *m, size_t n) {
+    sh->n = 0;
+    for (size_t i = 0; i + 6 < n && sh->n < SV_MAX_RULES; ++i) {
+        if (m[i] != '<' || !sv_span_eq(m + i + 1, 5, "style")) continue;
+        if (sv_ident_ch(m[i + 6])) continue;           /* <styles> is another tag */
+        size_t j = i + 6;
+        while (j < n && m[j] != '>') ++j;
+        if (j >= n) return;
+        size_t bs = ++j;
+        while (j + 7 < n && !(m[j] == '<' && m[j + 1] == '/' && sv_span_eq(m + j + 2, 5, "style"))) ++j;
+        size_t be = (j + 7 < n) ? j : n;
+        sv_sheet_parse(sh, m + bs, be - bs);
+        i = be;
+    }
+}
+
+/* 1 when the whitespace-separated list l[0,ln) holds the token t[0,tl). */
+static int sv_has_token(const char *l, size_t ln, const char *t, size_t tl) {
+    size_t i = 0;
+    while (i < ln) {
+        while (i < ln && sv_is_space(l[i])) ++i;
+        size_t st = i;
+        while (i < ln && !sv_is_space(l[i])) ++i;
+        if (i - st == tl && memcmp(l + st, t, tl) == 0) return 1;
+    }
+    return 0;
+}
+
+static int sv_rule_matches(const sv_rule *r, const char *name, size_t nl,
+                           const sv_attr *at, size_t nat) {
+    if (r->tag != NULL) {
+        if (r->tl != nl) return 0;
+        for (size_t k = 0; k < nl; ++k)
+            if (sv_lower(r->tag[k]) != sv_lower(name[k])) return 0;
+    }
+    if (r->cls != NULL) {
+        size_t cl = 0;
+        const char *c = sv_attr_get(at, nat, "class", &cl);
+        if (c == NULL || !sv_has_token(c, cl, r->cls, r->cl)) return 0;
+    }
+    if (r->id != NULL) {
+        size_t il = 0;
+        const char *d = sv_attr_get(at, nat, "id", &il);
+        if (d == NULL || il != r->il || memcmp(d, r->id, il) != 0) return 0;
+    }
+    return 1;
+}
+
+static void sv_apply_decls(sv_ctx *ctx, const char *st, size_t sl) {
+    size_t i = 0;
+    const char *np, *vp;
+    size_t nl, vl;
+    while (sv_style_next(st, sl, &i, &np, &nl, &vp, &vl)) {
+        if (nl > 0) sv_apply_prop(ctx, np, nl, vp, vl);
+    }
+}
+
+/* Folds every presentation attribute of the current tag, then the matching rules of
+ * the SVG's own <style> (ascending specificity, document order among equals), then
+ * its style="", into a copy of the inherited context: the CSS cascade order. */
+static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
+                              const sv_sheet *sh, const char *name, size_t tnl) {
     for (size_t i = 0; i < nat; ++i)
         sv_apply_prop(ctx, at[i].name, at[i].nlen, at[i].val, at[i].vlen);
+    if (sh != NULL && sh->n > 0) {
+        static const int levels[] = { 0, 1, 10, 11, 100, 101, 110, 111 };
+        for (size_t lv = 0; lv < sizeof levels / sizeof levels[0]; ++lv)
+            for (size_t k = 0; k < sh->n; ++k)
+                if (sh->r[k].spec == levels[lv] && sv_rule_matches(&sh->r[k], name, tnl, at, nat))
+                    sv_apply_decls(ctx, sh->r[k].decl, sh->r[k].dl);
+    }
     size_t sl = 0;
     const char *st = sv_attr_get(at, nat, "style", &sl);
     if (st != NULL) {
@@ -806,6 +971,11 @@ sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fi
     const char *open_name[SV_MAX_DEPTH + 1];
     size_t open_nlen[SV_MAX_DEPTH + 1];
 
+    /* The SVG's own <style> rules, gathered first: a sheet may follow its shapes. */
+    sv_sheet sheet_store;
+    const sv_sheet *sheet = &sheet_store;
+    sv_sheet_collect(&sheet_store, markup, len);
+
     int seen_svg = 0;
     size_t i = 0;
     while (i < len) {
@@ -874,7 +1044,7 @@ sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fi
             /* A nested <svg> keeps the outer dimensions; only the root sets them. */
             if (depth < SV_MAX_DEPTH) {
                 sv_ctx next = stack[depth];
-                sv_ctx_from_attrs(&next, at, nat);
+                sv_ctx_from_attrs(&next, at, nat, sheet, name, nlen);
                 ++depth;
                 stack[depth] = next;
                 open_name[depth] = name;
@@ -889,7 +1059,7 @@ sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fi
             || sv_span_eq(name, nlen, "switch")) {
             if (!self_close && depth < SV_MAX_DEPTH) {
                 sv_ctx next = stack[depth];
-                sv_ctx_from_attrs(&next, at, nat);
+                sv_ctx_from_attrs(&next, at, nat, sheet, name, nlen);
                 ++depth;
                 stack[depth] = next;
                 open_name[depth] = name;
@@ -899,7 +1069,7 @@ sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fi
         }
 
         sv_ctx ctx = stack[depth];
-        sv_ctx_from_attrs(&ctx, at, nat);
+        sv_ctx_from_attrs(&ctx, at, nat, sheet, name, nlen);
 
         if (sv_span_eq(name, nlen, "rect")) {
             double w = sv_attr_num(at, nat, "width", 0.0);

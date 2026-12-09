@@ -107,7 +107,7 @@ flowchart LR
 
 **Returns:** `&&`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_site_panel.c.md#llvmfuzzertestoneinput), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`toggle_choice`](gui.bui_events.c.md#toggle_choice), [`image_ask`](gui.bui_fetch.c.md#image_ask), [`string`](gui.bui_fetch.c.md#string), [`once`](gui.bui_frame.c.md#once), [`navigate_fragment_ex`](gui.bui_hit.c.md#navigate_fragment_ex), [`find_bg_image`](gui.bui_load.c.md#find_bg_image), [`init_net_config`](gui.bui_load.c.md#init_net_config), [`omni_refresh`](gui.bui_load.c.md#omni_refresh) and 55 more
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_hls.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_identity.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_site_panel.c.md#llvmfuzzertestoneinput), [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`toggle_choice`](gui.bui_events.c.md#toggle_choice), [`image_ask`](gui.bui_fetch.c.md#image_ask), [`string`](gui.bui_fetch.c.md#string), [`once`](gui.bui_frame.c.md#once), [`navigate_fragment_ex`](gui.bui_hit.c.md#navigate_fragment_ex), [`find_bg_image`](gui.bui_load.c.md#find_bg_image), [`init_net_config`](gui.bui_load.c.md#init_net_config) and 58 more
 
 ---
 

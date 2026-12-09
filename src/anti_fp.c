@@ -55,7 +55,7 @@ int fp_device_memory_gb(void) {
 /* --- legacy navigator properties (Hito 30b: blend-in) --- */
 
 const char *fp_app_version(void) {
-    return FP_USER_AGENT; /* Firefox uses the UA string as appVersion */
+    return "5.0 (X11)"; /* Firefox on Linux: the platform token, not the UA string */
 }
 
 const char *fp_app_code_name(void) {

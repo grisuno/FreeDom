@@ -1,13 +1,13 @@
 # `include/html_parse.h`
 
-> Source: [include/html_parse.h:1](../../include/html_parse.h#L1) | language `h` | coverage 48.0% | [API index](../index.md)
+> Source: [include/html_parse.h:1](../../include/html_parse.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`hp_config`](#hp_config), [`hp_script`](#hp_script), [`hp_stylesheet`](#hp_stylesheet)
 - **Enums:** [`hp_status`](#hp_status)
 - **Type Aliases:** [`max_bytes`](#max_bytes), [`hp_document`](#hp_document)
-- **Functions:** [`dropped`](#dropped), [`cfg`](#cfg), [`hp_element_count`](#hp_element_count), [`hp_script_count`](#hp_script_count), [`hp_event_handler_count`](#hp_event_handler_count), [`hp_extract_text`](#hp_extract_text), [`hp_get_title`](#hp_get_title), [`src`](#src), [`modules`](#modules), [`hp_free_scripts`](#hp_free_scripts), [`NULL`](#null), [`hp_free_stylesheets`](#hp_free_stylesheets), [`hp_free`](#hp_free), [`hp_document_free`](#hp_document_free), [`hp_document_root`](#hp_document_root)
+- **Functions:** [`dropped`](#dropped), [`cfg`](#cfg), [`hp_element_count`](#hp_element_count), [`hp_script_count`](#hp_script_count), [`hp_event_handler_count`](#hp_event_handler_count), [`hp_extract_text`](#hp_extract_text), [`hp_get_title`](#hp_get_title), [`hp_line_of`](#hp_line_of), [`src`](#src), [`modules`](#modules), [`hp_free_scripts`](#hp_free_scripts), [`NULL`](#null), [`hp_free_stylesheets`](#hp_free_stylesheets), [`hp_free`](#hp_free), [`hp_document_free`](#hp_document_free), [`hp_document_root`](#hp_document_root)
 - **Macros:** [`HP_DEFAULT_MAX_BYTES`](#hp_default_max_bytes), [`HP_MAX_SCRIPTS`](#hp_max_scripts), [`HP_MAX_STYLESHEETS`](#hp_max_stylesheets)
 
 ## Type Diagram
@@ -63,7 +63,7 @@ Inline: text is a NUL-terminated buffer of [`len`](src.box_tree.c.md#len) bytes 
 
 ### `hp_stylesheet`
 
-`struct` | [include/html_parse.h:122](../../include/html_parse.h#L122)
+`struct` | [include/html_parse.h:127](../../include/html_parse.h#L127)
 
 ```c
 typedef struct hp_stylesheet
@@ -271,11 +271,39 @@ char *hp_get_title(const hp_document *doc, size_t *out_len);
 
 ---
 
+<a id="hp_line_of"></a>
+
+### `hp_line_of`
+
+`function` | [include/html_parse.h:94](../../include/html_parse.h#L94)
+
+```c
+size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from);
+```
+
+Line (1-based) of the first occurrence of `needle` in `html` at or after byte *from, and *from moves past it, so successive scripts are found in document order.
+
+0 when not found, when needle is empty or on NULL input (*from untouched). Pure; no allocation.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `html` | `char *` |  |  |
+| `hlen` | `size_t` |  |  |
+| `needle` | `char *` |  |  |
+| `nlen` | `size_t` |  |  |
+| `from` | `size_t *` |  |  |
+
+**Returns:** `size_t`
+
+---
+
 <a id="src"></a>
 
 ### `src`
 
-`function` | [include/html_parse.h:93](../../include/html_parse.h#L93)
+`function` | [include/html_parse.h:98](../../include/html_parse.h#L98)
 
 ```c
 * carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present the content is ignored). A script executes * only when its type is absent/empty or a
@@ -295,7 +323,7 @@ char *hp_get_title(const hp_document *doc, size_t *out_len);
 
 ### `modules`
 
-`function` | [include/html_parse.h:97](../../include/html_parse.h#L97)
+`function` | [include/html_parse.h:102](../../include/html_parse.h#L102)
 
 ```c
 * ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html, text/template), whose markup would throw a * SyntaxError if evaluated as JS. Each ent
@@ -315,7 +343,7 @@ char *hp_get_title(const hp_document *doc, size_t *out_len);
 
 ### `hp_free_scripts`
 
-`function` | [include/html_parse.h:114](../../include/html_parse.h#L114)
+`function` | [include/html_parse.h:119](../../include/html_parse.h#L119)
 
 ```c
 void hp_free_scripts(hp_script *scripts, size_t count);
@@ -338,7 +366,7 @@ Idempotent on NULL.
 
 ### `NULL`
 
-`function` | [include/html_parse.h:132](../../include/html_parse.h#L132)
+`function` | [include/html_parse.h:137](../../include/html_parse.h#L137)
 
 ```c
 * NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */ hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count);
@@ -358,7 +386,7 @@ Idempotent on NULL.
 
 ### `hp_free_stylesheets`
 
-`function` | [include/html_parse.h:137](../../include/html_parse.h#L137)
+`function` | [include/html_parse.h:142](../../include/html_parse.h#L142)
 
 ```c
 void hp_free_stylesheets(hp_stylesheet *sheets, size_t count);
@@ -381,7 +409,7 @@ Idempotent on NULL.
 
 ### `hp_free`
 
-`function` | [include/html_parse.h:140](../../include/html_parse.h#L140)
+`function` | [include/html_parse.h:145](../../include/html_parse.h#L145)
 
 ```c
 void hp_free(char *buf);
@@ -403,7 +431,7 @@ Release a buffer returned by hp_extract_text / hp_get_title.
 
 ### `hp_document_free`
 
-`function` | [include/html_parse.h:143](../../include/html_parse.h#L143)
+`function` | [include/html_parse.h:148](../../include/html_parse.h#L148)
 
 ```c
 void hp_document_free(hp_document *doc);
@@ -425,7 +453,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `hp_document_root`
 
-`function` `const` | [include/html_parse.h:149](../../include/html_parse.h#L149)
+`function` `const` | [include/html_parse.h:154](../../include/html_parse.h#L154)
 
 ```c
 const void *hp_document_root(const hp_document *doc);
@@ -481,7 +509,7 @@ A real page has a handful; the cap is a fail-closed, anti-DoS limit so a hostile
 
 ### `HP_MAX_STYLESHEETS`
 
-`macro` | [include/html_parse.h:118](../../include/html_parse.h#L118)
+`macro` | [include/html_parse.h:123](../../include/html_parse.h#L123)
 
 ```c
 #define HP_MAX_STYLESHEETS

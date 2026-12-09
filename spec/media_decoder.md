@@ -3,10 +3,31 @@
 ## Alcance
 
 El proceso decoder (`--media-decoder <out_fd> <cmd_fd>`, fork+exec de
-`/proc/self/exe`, perfil `OS_PROFILE_MEDIA_DECODER`) convierte segmentos
+`/proc/self/exe`, confinado según §Confinamiento) convierte segmentos
 MPEG-TS/HLS (H.264/H.265 + AAC) en frames ARGB y PCM S16, y el lado GUI los
 reproduce **a ritmo de PTS contra el reloj de pared** (antes: a velocidad de
 decode — fast-forward hasta el deadlock de audio, ver §Errores corregidos).
+
+## Confinamiento (tanda 122)
+
+Hasta la tanda 121 el decoder **no tenía ningún confinamiento** (el perfil citado no existía) y,
+si el `exec` fallaba, decodificaba dentro del hijo `fork` de la GUI. Ahora:
+
+- **Dado** el decoder recién ejecutado, **cuando** arranca `media_decoder_run`, **entonces** antes
+  del primer comando: log de FFmpeg silenciado (`av_log_set_callback`: el registrador por defecto
+  hace `isatty` y escribe el stderr heredado), `os_no_dump`, namespaces user/net/ipc/uts,
+  Landlock **sin ninguna ruta**, y `os_harden_decoder`: la allowlist del worker con W^X y muerte
+  por violación, salvo `open`/`openat` → `EACCES`.
+- **Por qué `EACCES` en `openat`:** el demuxer MPEG-TS de FFmpeg hace `iconv_open` para el nombre
+  de servicio del SDT y glibc abre perezosamente un módulo gconv. Fallar ese `open` no concede
+  nada (Landlock ya niega toda ruta y W^X impide cargar código); matarlo dejaba **todo HLS** sin
+  vídeo (medido con strace).
+- **Dado** un fallo del confinamiento, **entonces** el decoder sale sin leer nada (fail-closed);
+  **dado** un fallo del `exec`, **entonces** el hijo hace `_exit(1)`: nunca decodifica en la
+  copia de la memoria de la GUI.
+- Tests: `test_media_frames` (`Seccomp: 2` y `NoNewPrivs: 1` en `/proc/<pid>/status`; un TS real
+  con SDT decodificado confinado, rojo con cada mutante), `test_os_sandbox`
+  (`test_harden_decoder_soft_open`).
 
 ## Protocolo de pipes (v2, 2026-07-19 — PTS en MICROSEGUNDOS)
 

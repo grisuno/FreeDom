@@ -189,7 +189,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `loaded`
 
-`function` | [include/js_sandbox.h:124](../../include/js_sandbox.h#L124)
+`function` | [include/js_sandbox.h:129](../../include/js_sandbox.h#L129)
 
 ```c
 * NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char *(*js_module_fetch_fn)(void *host, const char *url, size_t *len);
@@ -211,7 +211,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `js_set_module_host`
 
-`function` | [include/js_sandbox.h:129](../../include/js_sandbox.h#L129)
+`function` | [include/js_sandbox.h:134](../../include/js_sandbox.h#L134)
 
 ```c
 void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);
@@ -238,7 +238,7 @@ NULL functions uninstall it (every import then fails).
 
 ### `js_loc_from_stack`
 
-`function` | [include/js_sandbox.h:150](../../include/js_sandbox.h#L150)
+`function` | [include/js_sandbox.h:156](../../include/js_sandbox.h#L156)
 
 ```c
 int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);
@@ -246,7 +246,7 @@ int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *l
 
 Pure parser: extracts the throw site (file, line, column) from the FIRST frame of a QuickJS .stack string.
 
-Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> Writes up to file_cap-1 bytes of <file> (NUL-terminated) into file_out and the numbers into *line / *col (*col is 0 when the frame carries only a line). Returns 1 when a line number was parsed, else 0 (file_out emptied, *line=*col=0). Tolerant of NULL/garbage input. No I/O, no allocation, reentrant.
+Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> <name>@<file>:<line>:<col>      (Gecko shape, see JS_SetGeckoErrors) Writes up to file_cap-1 bytes of <file> (NUL-terminated) into file_out and the numbers into *line / *col (*col is 0 when the frame carries only a line). Returns 1 when a line number was parsed, else 0 (file_out emptied, *line=*col=0). Tolerant of NULL/garbage input. No I/O, no allocation, reentrant.
 
 **Parameters**
 
@@ -268,7 +268,7 @@ Recognised frame forms: at <name> (<file>:<line>:<col>) at <file>:<line>:<col> W
 
 ### `js_task_begin`
 
-`function` | [include/js_sandbox.h:156](../../include/js_sandbox.h#L156)
+`function` | [include/js_sandbox.h:162](../../include/js_sandbox.h#L162)
 
 ```c
 void js_task_begin(js_context *ctx);
@@ -288,7 +288,7 @@ Starts one host task (an event, a message, a tick): JS the host enters without a
 
 ### `js_set_time_budget`
 
-`function` | [include/js_sandbox.h:163](../../include/js_sandbox.h#L163)
+`function` | [include/js_sandbox.h:169](../../include/js_sandbox.h#L169)
 
 ```c
 void js_set_time_budget(js_context *ctx, uint64_t budget_ms);
@@ -311,7 +311,7 @@ Used to enforce a single page-wide budget across a sequence of evaluations (e.g.
 
 ### `out`
 
-`function` | [include/js_sandbox.h:168](../../include/js_sandbox.h#L168)
+`function` | [include/js_sandbox.h:174](../../include/js_sandbox.h#L174)
 
 ```c
 * into out (NUL-terminated, truncated at cap);
@@ -332,7 +332,7 @@ Used to enforce a single page-wide budget across a sequence of evaluations (e.g.
 
 ### `js_profile_enable`
 
-`function` | [include/js_sandbox.h:171](../../include/js_sandbox.h#L171)
+`function` | [include/js_sandbox.h:177](../../include/js_sandbox.h#L177)
 
 ```c
 void js_profile_enable(js_context *ctx);
@@ -354,7 +354,7 @@ Once enabled, the interrupt handler samples the running JS stack at most once pe
 
 ### `js_profile_report`
 
-`function` | [include/js_sandbox.h:172](../../include/js_sandbox.h#L172)
+`function` | [include/js_sandbox.h:178](../../include/js_sandbox.h#L178)
 
 ```c
 size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);
@@ -377,7 +377,7 @@ size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);
 
 ### `silently`
 
-`function` | [include/js_sandbox.h:176](../../include/js_sandbox.h#L176)
+`function` | [include/js_sandbox.h:182](../../include/js_sandbox.h#L182)
 
 ```c
 * fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first failure here. js_throws_report writes "<n>x <message> @ <frames>" lines, most * freque
@@ -398,7 +398,7 @@ size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);
 
 ### `js_throws_report`
 
-`function` | [include/js_sandbox.h:181](../../include/js_sandbox.h#L181)
+`function` | [include/js_sandbox.h:187](../../include/js_sandbox.h#L187)
 
 ```c
 size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);
@@ -421,7 +421,7 @@ size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);
 
 ### `global`
 
-`function` | [include/js_sandbox.h:186](../../include/js_sandbox.h#L186)
+`function` | [include/js_sandbox.h:192](../../include/js_sandbox.h#L192)
 
 ```c
 * Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the report carries real timings a page must never read. */ void js_devtools_enable(js_cont
@@ -441,7 +441,7 @@ size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);
 
 ### `js_result_free`
 
-`function` | [include/js_sandbox.h:192](../../include/js_sandbox.h#L192)
+`function` | [include/js_sandbox.h:198](../../include/js_sandbox.h#L198)
 
 ```c
 void js_result_free(js_result *res);
@@ -463,7 +463,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `js_pump_jobs`
 
-`function` | [include/js_sandbox.h:200](../../include/js_sandbox.h#L200)
+`function` | [include/js_sandbox.h:206](../../include/js_sandbox.h#L206)
 
 ```c
 int js_pump_jobs(js_context *ctx, int max_jobs);
@@ -490,7 +490,7 @@ Job exceptions (rejected promises with no handler, etc.) are swallowed -- a job 
 
 ### `handle`
 
-`function` | [include/js_sandbox.h:203](../../include/js_sandbox.h#L203)
+`function` | [include/js_sandbox.h:209](../../include/js_sandbox.h#L209)
 
 ```c
 * as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive. Binding modules are the intended consumers. */ void *js_context_raw(js_context *ctx);
@@ -510,7 +510,7 @@ Job exceptions (rejected promises with no handler, etc.) are swallowed -- a job 
 
 ### `js_set_current_script`
 
-`function` | [include/js_sandbox.h:212](../../include/js_sandbox.h#L212)
+`function` | [include/js_sandbox.h:218](../../include/js_sandbox.h#L218)
 
 ```c
 void js_set_current_script(js_context *ctx, const char *src, const char *type);
@@ -624,7 +624,7 @@ fallback when the process stack is unknown
 
 ### `JS_MODULE_MAX`
 
-`macro` | [include/js_sandbox.h:115](../../include/js_sandbox.h#L115)
+`macro` | [include/js_sandbox.h:120](../../include/js_sandbox.h#L120)
 
 ```c
 #define JS_MODULE_MAX
@@ -636,7 +636,7 @@ fallback when the process stack is unknown
 
 ### `JS_MODULE_BYTES_MAX`
 
-`macro` | [include/js_sandbox.h:116](../../include/js_sandbox.h#L116)
+`macro` | [include/js_sandbox.h:121](../../include/js_sandbox.h#L121)
 
 ```c
 #define JS_MODULE_BYTES_MAX
@@ -650,7 +650,7 @@ modules per context
 
 ### `JS_PROFILE_PERIOD_MS`
 
-`macro` | [include/js_sandbox.h:170](../../include/js_sandbox.h#L170)
+`macro` | [include/js_sandbox.h:176](../../include/js_sandbox.h#L176)
 
 ```c
 #define JS_PROFILE_PERIOD_MS
@@ -666,7 +666,7 @@ Once enabled, the interrupt handler samples the running JS stack at most once pe
 
 ### `JS_THROW_SLOTS`
 
-`macro` | [include/js_sandbox.h:179](../../include/js_sandbox.h#L179)
+`macro` | [include/js_sandbox.h:185](../../include/js_sandbox.h#L185)
 
 ```c
 #define JS_THROW_SLOTS
@@ -682,7 +682,7 @@ A page that fails silently (an exception swallowed by a try/catch, a rejected pr
 
 ### `JS_REALM_MAX`
 
-`macro` | [include/js_sandbox.h:220](../../include/js_sandbox.h#L220)
+`macro` | [include/js_sandbox.h:226](../../include/js_sandbox.h#L226)
 
 ```c
 #define JS_REALM_MAX
@@ -701,7 +701,7 @@ JS_ERR_NULL_ARG; OOM => JS_ERR_OOM.
 
 ### `JS_REJECT_MAX`
 
-`macro` | [include/js_sandbox.h:223](../../include/js_sandbox.h#L223)
+`macro` | [include/js_sandbox.h:229](../../include/js_sandbox.h#L229)
 
 ```c
 #define JS_REJECT_MAX

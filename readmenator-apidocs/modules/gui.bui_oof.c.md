@@ -1,10 +1,10 @@
 # `gui/bui_oof.c`
 
-> Source: [gui/bui_oof.c:1](../../gui/bui_oof.c#L1) | language `c` | coverage 4.3% | [API index](../index.md)
+> Source: [gui/bui_oof.c:1](../../gui/bui_oof.c#L1) | language `c` | coverage 4.5% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`subtrees`](#subtrees), [`oof_static_xy`](#oof_static_xy), [`band_common_box`](#band_common_box), [`context`](#context), [`row`](#row), [`beside`](#beside), [`width`](#width), [`x`](#x), [`layout_float_band`](#layout_float_band), [`flow`](#flow), [`it`](#it), [`yet`](#yet), [`layout_doc`](#layout_doc), [`chain`](#chain), [`first`](#first), [`anchor`](#anchor), [`key`](#key), [`inline`](#inline), [`have`](#have), [`standalone`](#standalone), [`line`](#line)
+- **Functions:** [`oof_static_xy`](#oof_static_xy), [`band_common_box`](#band_common_box), [`context`](#context), [`row`](#row), [`beside`](#beside), [`width`](#width), [`x`](#x), [`layout_float_band`](#layout_float_band), [`flow`](#flow), [`it`](#it), [`yet`](#yet), [`layout_doc`](#layout_doc), [`chain`](#chain), [`first`](#first), [`anchor`](#anchor), [`key`](#key), [`inline`](#inline), [`have`](#have), [`standalone`](#standalone), [`line`](#line)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -64,32 +64,11 @@ flowchart LR
 
 ## Functions
 
-<a id="subtrees"></a>
-
-### `subtrees`
-
-`function` | [gui/bui_oof.c:3](../../gui/bui_oof.c#L3)
-
-```c
-* float bands and deferred subtrees (spec/float.md, spec/box_engine.md). */ #define _GNU_SOURCE #include "bui_shared.h" static int defer_append(rc_defer *d, int key, int side, int ml, int mlpct, int m
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `md` | `spec/float.` |  |  |
-| `md` | `spec/box_engine.` |  |  |
-
-**Returns:** `* float bands and deferred`
-
----
-
 <a id="oof_static_xy"></a>
 
 ### `oof_static_xy`
 
-`function` | [gui/bui_oof.c:37](../../gui/bui_oof.c#L37)
+`function` | [gui/bui_oof.c:44](../../gui/bui_oof.c#L44)
 
 ```c
 void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w, const pv_box_def *root, double *x, double *y)
@@ -120,7 +99,7 @@ Met on an OPEN line it sits on that line at the pen (an inline-level `display:in
 
 ### `band_common_box`
 
-`function` | [gui/bui_oof.c:104](../../gui/bui_oof.c#L104)
+`function` | [gui/bui_oof.c:111](../../gui/bui_oof.c#L111)
 
 ```c
 int band_common_box(const rd_doc *doc, size_t start, size_t end)
@@ -144,7 +123,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `context`
 
-`function` | [gui/bui_oof.c:163](../../gui/bui_oof.c#L163)
+`function` | [gui/bui_oof.c:170](../../gui/bui_oof.c#L170)
 
 ```c
 * side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document order);
@@ -164,7 +143,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `row`
 
-`function` | [gui/bui_oof.c:167](../../gui/bui_oof.c#L167)
+`function` | [gui/bui_oof.c:174](../../gui/bui_oof.c#L174)
 
 ```c
 * NEW band row (spec/float.md §7b), so consecutive full-width floats stack. Each * item's blocks flow into its column (a fresh sub-state, like the flex per-item * pass);
@@ -184,7 +163,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `beside`
 
-`function` | [gui/bui_oof.c:331](../../gui/bui_oof.c#L331)
+`function` | [gui/bui_oof.c:338](../../gui/bui_oof.c#L338)
 
 ```c
 * margin: nothing to pull up beside (CSS 2.1 9.5.1 rule 5 -- a float's top is never * above an earlier block). They still lay out as columns -- the inline band path * does not nest -- but at the pen.
@@ -204,7 +183,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `width`
 
-`function` | [gui/bui_oof.c:542](../../gui/bui_oof.c#L542)
+`function` | [gui/bui_oof.c:549](../../gui/bui_oof.c#L549)
 
 ```c
 * box width (an inline-block icon `width:12px` inside the float) is * not the float's. */ double t = bx_width_cap(bb->float_w, bb->float_w_pct, ctx_w);
@@ -226,7 +205,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `x`
 
-`function` | [gui/bui_oof.c:594](../../gui/bui_oof.c#L594)
+`function` | [gui/bui_oof.c:601](../../gui/bui_oof.c#L601)
 
 ```c
 * reported x is already the BORDER x (the §7c.2 rule);
@@ -246,7 +225,7 @@ int band_common_box(const rd_doc *doc, size_t start, size_t end)
 
 ### `layout_float_band`
 
-`function` | [gui/bui_oof.c:815](../../gui/bui_oof.c#L815)
+`function` | [gui/bui_oof.c:823](../../gui/bui_oof.c#L823)
 
 ```c
 void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s, const ui_theme *th, double content_w, const rd_doc *doc, size_t start, size_t end, int band_box, int founder_key, int fml, int fmlpct, int fmr, int fmrpct)
@@ -282,7 +261,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `flow`
 
-`function` | [gui/bui_oof.c:1190](../../gui/bui_oof.c#L1190)
+`function` | [gui/bui_oof.c:1199](../../gui/bui_oof.c#L1199)
 
 ```c
 * collapse their vertical margins as in the main flow (CSS 2.1 8.3.1);
@@ -302,7 +281,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `it`
 
-`function` | [gui/bui_oof.c:1208](../../gui/bui_oof.c#L1208)
+`function` | [gui/bui_oof.c:1217](../../gui/bui_oof.c#L1217)
 
 ```c
 * already sized it (see col_founder_set), so it is not a cap again. */ int fills_column = (si.col_founder_set && bk->block_id == si.col_founder_box);
@@ -322,7 +301,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `yet`
 
-`function` | [gui/bui_oof.c:1301](../../gui/bui_oof.c#L1301)
+`function` | [gui/bui_oof.c:1310](../../gui/bui_oof.c#L1310)
 
 ```c
 * does not carry yet (WPT flex-abspos-staticpos-*). */ static int runs_share_float(const rd_doc *...
@@ -346,7 +325,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L, rc_st
 
 ### `layout_doc`
 
-`function` | [gui/bui_oof.c:1316](../../gui/bui_oof.c#L1316)
+`function` | [gui/bui_oof.c:1325](../../gui/bui_oof.c#L1325)
 
 ```c
 void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layout *L)
@@ -369,7 +348,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `chain`
 
-`function` | [gui/bui_oof.c:1372](../../gui/bui_oof.c#L1372)
+`function` | [gui/bui_oof.c:1381](../../gui/bui_oof.c#L1381)
 
 ```c
 * chain (the box that left the normal flow at this pen position);
@@ -391,7 +370,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `first`
 
-`function` | [gui/bui_oof.c:1458](../../gui/bui_oof.c#L1458)
+`function` | [gui/bui_oof.c:1467](../../gui/bui_oof.c#L1467)
 
 ```c
 * flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE the * float context ends -- clearing first moved it to the float bottom. */ flush_l
@@ -411,7 +390,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `anchor`
 
-`function` | [gui/bui_oof.c:1491](../../gui/bui_oof.c#L1491)
+`function` | [gui/bui_oof.c:1500](../../gui/bui_oof.c#L1500)
 
 ```c
 * anchor (spec/float.md §7d.3) exactly like a text block. An * empty/hidden one leaves cur_top untouched, so this is a no-op * for it. Without this a flex header never anchored and pulled * columns te
@@ -431,7 +410,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `key`
 
-`function` | [gui/bui_oof.c:1560](../../gui/bui_oof.c#L1560)
+`function` | [gui/bui_oof.c:1569](../../gui/bui_oof.c#L1569)
 
 ```c
 * founders splits by key (stories, rail, footer nav each take * their column);
@@ -451,7 +430,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `inline`
 
-`function` `inline` | [gui/bui_oof.c:1562](../../gui/bui_oof.c#L1562)
+`function` `inline` | [gui/bui_oof.c:1571](../../gui/bui_oof.c#L1571)
 
 ```c
 * lays out whole inline (fail-open: today's path). */ if (getenv("FREEDOM_DEFER_DEBUG") != NULL) fprintf(stderr, "[band] [%zu,%zu) cur=%.1f\n", i, j, s.cur_top);
@@ -471,7 +450,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `have`
 
-`function` | [gui/bui_oof.c:1597](../../gui/bui_oof.c#L1597)
+`function` | [gui/bui_oof.c:1606](../../gui/bui_oof.c#L1606)
 
 ```c
 * as they always have (spec/float.md §6b.3). The line still open beside * the previous float is committed first, at its own top. */ flush_line(L, &s, th);
@@ -491,7 +470,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `standalone`
 
-`function` | [gui/bui_oof.c:1618](../../gui/bui_oof.c#L1618)
+`function` | [gui/bui_oof.c:1627](../../gui/bui_oof.c#L1627)
 
 ```c
 * must not be treated as standalone (which would flush that line and give * the element a row of its own -- R7). */ size_t line_mate = replaced_opens_inline_line(doc, i, rd_count(doc));
@@ -511,7 +490,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w, rc_layou
 
 ### `line`
 
-`function` | [gui/bui_oof.c:1647](../../gui/bui_oof.c#L1647)
+`function` | [gui/bui_oof.c:1656](../../gui/bui_oof.c#L1656)
 
 ```c
 * line (a dash at the top, a stray box after the last word). */ atom_first = (abd != NULL && ((abd->display == CSS_DISP_INLINE_BLOCK && (empty_atom_continues_line(doc, i, b->block_id) || text_atom_con

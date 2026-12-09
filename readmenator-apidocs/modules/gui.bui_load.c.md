@@ -561,7 +561,7 @@ repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w)
 
 *Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px)
 
-*Called by:* [`emit_replaced_row`](gui.bui_flow.c.md#emit_replaced_row), [`place_inline_replaced`](gui.bui_flow.c.md#place_inline_replaced), [`row`](gui.bui_items.c.md#row)
+*Called by:* [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`emit_replaced_row`](gui.bui_flow.c.md#emit_replaced_row), [`place_inline_replaced`](gui.bui_flow.c.md#place_inline_replaced), [`row`](gui.bui_items.c.md#row)
 
 ---
 

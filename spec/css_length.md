@@ -428,3 +428,24 @@ Nada de esto cruza el códec IPC: el `font-size` se conoce del lado de
   **entonces** se resuelve al contexto inicial (falla cerrado, §8.4).
 - **Dado** un elemento cuyo `font-size` computado es 16 px,
   **entonces** todo valor sale **idéntico** al de antes de este cambio.
+
+## 12. Unidades de consulta de contenedor (`cqw`/`cqh`/`cqi`/`cqb`/`cqmin`/`cqmax`) — tanda 122
+
+CSS Contain 3 §6. Dependen del **elemento** (su contenedor de consulta más cercano), así que no
+caben en la cascada sin elemento: se resuelven como `var()`, re-interpretando el texto crudo de la
+declaración por elemento.
+
+- `cl_cq_rewrite(s, w, h, fw, fh, out, cap)` (puro): reescribe cada dimensión `<n>cq*` de `s` a
+  `px`. `w`/`h` son el content box del contenedor (`< 0` = desconocido o sin contenedor elegible:
+  se usan `fw`/`fh`, el viewport pequeño, que es lo que dice la spec cuando no hay contenedor).
+  `cqi` = `cqw`, `cqb` = `cqh` (escritura horizontal), `cqmin`/`cqmax` = min/max. No toca cadenas
+  ni el interior de `url(...)`, ni un identificador que contenga `cqw` (`a1cqw`, `--cqw`).
+  Devuelve los bytes escritos o `(size_t)-1` si no cabe (fail-closed: la declaración se descarta).
+- `cl_has_cq_units(s)`: hay al menos una dimensión `cq*` (mismo escáner).
+- Parser: una declaración con unidades `cq*` lleva un marcador `P_META_CQSRC` (texto crudo) y,
+  detrás, su significado global con el viewport. Cascada: el marcador se re-resuelve **siempre**
+  contra el contenedor más cercano del elemento (`cqw` ⇐ tipo `inline-size` o `size` con ancho
+  conocido; `cqh` ⇐ tipo `size`, alto aún desconocido ⇒ viewport). El ancho real llega con la
+  geometría (`OP_GEOM`, solo allow∩js), como el de las container queries.
+- Caso real: las tarjetas de producto de GitHub (`inline-size: calc(100cqw - 64px)`) colapsaban a
+  1 px.

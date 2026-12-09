@@ -1149,6 +1149,10 @@ JS_EXTERN void JS_SetThrowHook(JSRuntime *rt, JSThrowHook *cb, void *opaque);
  * the evaluation of its own platform code with it; page code is never compiled under it.
  * Returns the previous setting so the caller can restore it. */
 JS_EXTERN bool JS_SetHideSource(JSRuntime *rt, bool hide);
+JS_EXTERN int JS_SetGeckoErrors(JSContext *ctx);
+/* Freedom: 1 if JS_SetGeckoErrors ran on ctx (a new realm copies its creator's error shape). */
+JS_EXTERN int JS_GeckoErrorsOn(JSContext *ctx);
+JS_EXTERN int JS_GeckoHideOwn(JSContext *ctx, JSValueConst obj, const char *prefix);
 /* if can_block is true, Atomics.wait() can be used */
 JS_EXTERN void JS_SetCanBlock(JSRuntime *rt, bool can_block);
 /* set the [IsHTMLDDA] internal slot */

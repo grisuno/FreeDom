@@ -8,6 +8,7 @@
 #define _GNU_SOURCE
 
 #include "tab_internal.h"
+#include "gpu_proc.h"
 
 static int read_view_raw(int fd, pv_view **out);
 
@@ -979,6 +980,25 @@ tab_status tab_open(tab **out) {
     tab_status st = spawn_worker(&sp);
     if (st != TAB_OK) return st;
     return adopt_worker(&sp, out);
+}
+
+int tab_set_webgl(tab *t, int on, const char *exe) {
+    if (t == NULL) return -1;
+    if ((on != 0) == t->webgl && ((exe == NULL && t->gpu_exe == NULL)
+                                  || (exe != NULL && t->gpu_exe != NULL && strcmp(exe, t->gpu_exe) == 0)))
+        return 0;   /* unchanged: keep the running GPU process */
+    char *e = NULL;
+    if (exe != NULL) {
+        size_t n = strlen(exe);
+        if (n == (size_t)-1 || (e = (char *)malloc(n + 1)) == NULL) return -1;
+        memcpy(e, exe, n + 1);
+    }
+    free(t->gpu_exe);
+    t->gpu_exe = e;
+    gpu_client_free(t->gpu);
+    t->gpu = NULL;
+    t->webgl = on != 0;
+    return 0;
 }
 
 void tab_set_media_decoder(tab *t, tab_media_fn fn) {

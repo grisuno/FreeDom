@@ -150,10 +150,15 @@ static const char JD_LOCATION_SHIM[] =
     "  try{ if(typeof document!=='undefined'){"
     "    Object.defineProperty(document,'location',{configurable:true,enumerable:true,"
     "      get:function(){return loc;}, set:function(v){ nav(v,false); }});"
-    "    Object.defineProperty(document,'URL',{configurable:true,enumerable:true,"
-    "      get:function(){return lp.href||'';}});"
-    "    Object.defineProperty(document,'documentURI',{configurable:true,enumerable:true,"
-    "      get:function(){return lp.href||'';}});"
+    /* URL/documentURI are Document.prototype accessors (WebIDL), not own keys of document. */
+    "    var DP=(typeof Document==='function'&&Document.prototype)||document;"
+    "    var gu=function(){return lp.href||'';};"
+    "    try{ Object.defineProperty(gu,'name',{value:'get URL'}); }catch(e){}"
+    "    var gd=function(){return lp.href||'';};"
+    "    try{ Object.defineProperty(gd,'name',{value:'get documentURI'}); }catch(e){}"
+    "    if(DP!==document){ delete document.URL; delete document.documentURI; }"
+    "    Object.defineProperty(DP,'URL',{configurable:true,enumerable:true,get:gu});"
+    "    Object.defineProperty(DP,'documentURI',{configurable:true,enumerable:true,get:gd});"
     "  } }catch(e){}"
     "})();";
 

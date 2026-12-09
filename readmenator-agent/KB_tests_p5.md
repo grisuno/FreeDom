@@ -1,6 +1,56 @@
 # Subsystem: tests (page 5 of 11)
 Previous: [KB_tests_p4.md](KB_tests_p4.md)
 
+## tests/test_hostblock.c
+- Doc: test_tld_entry_blocks_every_host_under_it: A bare top-level label blocks the whole TLD (.cyou is...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_new_free` (function, line 38) `static void test_new_free(void **state)`
+  - `test_free_null_idempotent` (function, line 47) `static void test_free_null_idempotent(void **state)`
+  - `test_count_null_set` (function, line 52) `static void test_count_null_set(void **state)`
+  - `test_load_null_args` (function, line 60) `static void test_load_null_args(void **state)`
+  - `test_hosts_line_drops_ip` (function, line 70) `static void test_hosts_line_drops_ip(void **state)`
+  - `test_various_ip_tokens_ignored` (function, line 79) `static void test_various_ip_tokens_ignored(void **state)`
+  - `test_bare_domain_per_line` (function, line 88) `static void test_bare_domain_per_line(void **state)`
+  - `test_comments_and_blanks` (function, line 98) `static void test_comments_and_blanks(void **state)`
+  - `test_multiple_tokens_per_line` (function, line 114) `static void test_multiple_tokens_per_line(void **state)`
+  - `test_no_trailing_newline` (function, line 122) `static void test_no_trailing_newline(void **state)`
+  - `test_lowercased` (function, line 133) `static void test_lowercased(void **state)`
+  - `test_trailing_dot_trimmed` (function, line 143) `static void test_trailing_dot_trimmed(void **state)`
+  - `test_invalid_tokens_skipped` (function, line 154) `static void test_invalid_tokens_skipped(void **state)`
+  - `test_oversize_token_skipped` (function, line 170) `static void test_oversize_token_skipped(void **state)`
+  - `test_underscore_and_hyphen_valid` (function, line 181) `static void test_underscore_and_hyphen_valid(void **state)`
+  - `test_dedup_and_accumulate` (function, line 189) `static void test_dedup_and_accumulate(void **state)`
+  - `test_lists_independent` (function, line 200) `static void test_lists_independent(void **state)`
+  - `test_block_covers_subdomains` (function, line 212) `static void test_block_covers_subdomains(void **state)`
+  - `test_allow_wins_and_covers_subdomains` (function, line 225) `static void test_allow_wins_and_covers_subdomains(void **state)`
+  - `test_no_lists_allows` (function, line 239) `static void test_no_lists_allows(void **state)`
+  - `test_is_allowlisted` (function, line 246) `static void test_is_allowlisted(void **state)`
+  - `test_check_fail_open_edges` (function, line 267) `static void test_check_fail_open_edges(void **state)`
+  - `test_tld_entry_blocks_every_host_under_it` (function, line 283) `static void test_tld_entry_blocks_every_host_under_it(void **state)`
+  - `main` (function, line 297) `int main(void)`
+- Depends on: `include/hostblock.h`
+
+## tests/test_hostedit.c
+- Doc: test_cdn_kind_from_url_path: Which auto-allow switch a subresource falls under, from its URL...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_make_line_lowercases` (function, line 11) `static void test_make_line_lowercases(void **state)`
+  - `test_make_line_plain_host` (function, line 18) `static void test_make_line_plain_host(void **state)`
+  - `test_make_line_rejects_path_scheme_garbage` (function, line 25) `static void test_make_line_rejects_path_scheme_garbage(void **state)`
+  - `test_make_line_rejects_bad_labels` (function, line 36) `static void test_make_line_rejects_bad_labels(void **state)`
+  - `test_make_line_null_and_range` (function, line 47) `static void test_make_line_null_and_range(void **state)`
+  - `test_make_line_single_label_ok` (function, line 56) `static void test_make_line_single_label_ok(void **state)`
+  - `test_text_has_host` (function, line 63) `static void test_text_has_host(void **state)`
+  - `test_suggest_prefix_first` (function, line 76) `static void test_suggest_prefix_first(void **state)`
+  - `test_suggest_case_insensitive_and_dedup` (function, line 92) `static void test_suggest_case_insensitive_and_dedup(void **state)`
+  - `test_suggest_empty_query_and_cap` (function, line 101) `static void test_suggest_empty_query_and_cap(void **state)`
+  - `test_cdn_kind_from_url_path` (function, line 116) `static void test_cdn_kind_from_url_path(void **state)`
+  - `main` (function, line 130) `int main(void)`
+- Depends on: `include/hostedit.h`
+
 ## tests/test_html_parse.c
 - Doc: test_extract_script_list_external_semantics: External-script semantics (Hito 24 EXT): a <script...
 - Layer: testing
@@ -20,16 +70,17 @@ Previous: [KB_tests_p4.md](KB_tests_p4.md)
   - `test_event_handlers_kept_when_disabled` (function, line 150) `static void test_event_handlers_kept_when_disabled(void **state)`
   - `test_extract_script_list_external_semantics` (function, line 200) `static void test_extract_script_list_external_semantics(void **state)`
   - `test_extract_script_list_skips_non_js_type` (function, line 234) `static void test_extract_script_list_skips_non_js_type(void **state)`
-  - `test_extract_script_list_empty` (function, line 263) `static void test_extract_script_list_empty(void **state)`
-  - `test_extract_stylesheets_basic` (function, line 310) `static void test_extract_stylesheets_basic(void **state)`
-  - `test_extract_stylesheets_rel_tokens` (function, line 337) `static void test_extract_stylesheets_rel_tokens(void **state)`
-  - `test_extract_stylesheets_media_kept` (function, line 364) `static void test_extract_stylesheets_media_kept(void **state)`
-  - `test_extract_stylesheets_none_and_null` (function, line 394) `static void test_extract_stylesheets_none_and_null(void **state)`
-  - `test_extract_stylesheets_caps` (function, line 411) `static void test_extract_stylesheets_caps(void **state)`
-  - `test_parse_malformed_does_not_crash` (function, line 438) `static void test_parse_malformed_does_not_crash(void **state)`
-  - `test_free_null_and_double` (function, line 450) `static void test_free_null_and_double(void **state)`
-  - `test_extract_script_list_module_flags` (function, line 461) `static void test_extract_script_list_module_flags(void **state)`
-  - `main` (function, line 514) `int main(void)`
+  - `test_extract_script_list_empty` (function, line 276) `static void test_extract_script_list_empty(void **state)`
+  - `test_extract_stylesheets_basic` (function, line 323) `static void test_extract_stylesheets_basic(void **state)`
+  - `test_extract_stylesheets_rel_tokens` (function, line 350) `static void test_extract_stylesheets_rel_tokens(void **state)`
+  - `test_extract_stylesheets_media_kept` (function, line 377) `static void test_extract_stylesheets_media_kept(void **state)`
+  - `test_extract_stylesheets_none_and_null` (function, line 407) `static void test_extract_stylesheets_none_and_null(void **state)`
+  - `test_extract_stylesheets_caps` (function, line 424) `static void test_extract_stylesheets_caps(void **state)`
+  - `test_parse_malformed_does_not_crash` (function, line 451) `static void test_parse_malformed_does_not_crash(void **state)`
+  - `test_free_null_and_double` (function, line 463) `static void test_free_null_and_double(void **state)`
+  - `test_extract_script_list_module_flags` (function, line 474) `static void test_extract_script_list_module_flags(void **state)`
+  - `test_script_line_of` (function, line 529) `static void test_script_line_of(void **state)`
+  - `main` (function, line 543) `int main(void)`
   - `LIT` (macro, line 21) `#define LIT(s)`
 - Depends on: `include/html_parse.h`
 

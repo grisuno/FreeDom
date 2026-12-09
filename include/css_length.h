@@ -264,4 +264,18 @@ int cl_is_length_unit(const char *unit, size_t unit_len);
  */
 int cl_unit_is_font_relative(const char *unit, size_t unit_len);
 
+/*
+ * Container query length units (CSS Contain 3 section 6; spec/css_length.md section 12).
+ * Rewrites every <number>cqw/cqh/cqi/cqb/cqmin/cqmax dimension of s into px against the
+ * query container's content box w x h; a side < 0 (unknown, or no eligible container)
+ * uses fw/fh, the small viewport. Strings, url(...) bodies and identifiers that merely
+ * contain the letters are copied untouched. Writes a NUL-terminated result to out and
+ * returns its length, or (size_t)-1 when it does not fit (the caller drops the value).
+ */
+size_t cl_cq_rewrite(const char *s, double w, double h, double fw, double fh,
+                     char *out, size_t cap);
+
+/* 1 when s holds at least one container query length dimension (same scanner). */
+int cl_has_cq_units(const char *s);
+
 #endif /* FREEDOM_CSS_LENGTH_H */

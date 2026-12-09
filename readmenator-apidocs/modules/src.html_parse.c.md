@@ -1,11 +1,11 @@
 # `src/html_parse.c`
 
-> Source: [src/html_parse.c:1](../../src/html_parse.c#L1) | language `c` | coverage 42.1% | [API index](../index.md)
+> Source: [src/html_parse.c:1](../../src/html_parse.c#L1) | language `c` | coverage 45.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`hp_document`](#hp_document)
-- **Functions:** [`hp_extract_script_list`](#hp_extract_script_list), [`lxb_dom_element_has_attribute`](#lxb_dom_element_has_attribute), [`hp_free_scripts`](#hp_free_scripts), [`hp_extract_stylesheets`](#hp_extract_stylesheets), [`hp_free_stylesheets`](#hp_free_stylesheets), [`hp_config_default`](#hp_config_default), [`hp_validate_input`](#hp_validate_input), [`hp_parse`](#hp_parse), [`hp_element_count`](#hp_element_count), [`hp_script_count`](#hp_script_count), [`hp_event_handler_count`](#hp_event_handler_count), [`hp_extract_text`](#hp_extract_text), [`hp_get_title`](#hp_get_title), [`hp_free`](#hp_free), [`hp_document_free`](#hp_document_free), [`hp_document_root`](#hp_document_root)
+- **Functions:** [`hp_extract_script_list`](#hp_extract_script_list), [`lxb_dom_element_has_attribute`](#lxb_dom_element_has_attribute), [`hp_free_scripts`](#hp_free_scripts), [`hp_extract_stylesheets`](#hp_extract_stylesheets), [`hp_free_stylesheets`](#hp_free_stylesheets), [`hp_config_default`](#hp_config_default), [`hp_validate_input`](#hp_validate_input), [`hp_parse`](#hp_parse), [`hp_element_count`](#hp_element_count), [`hp_script_count`](#hp_script_count), [`hp_event_handler_count`](#hp_event_handler_count), [`hp_extract_text`](#hp_extract_text), [`hp_get_title`](#hp_get_title), [`hp_free`](#hp_free), [`hp_document_free`](#hp_document_free), [`hp_document_root`](#hp_document_root), [`hp_line_of`](#hp_line_of)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -49,7 +49,7 @@ struct hp_document
 
 ### `hp_extract_script_list`
 
-`function` | [src/html_parse.c:164](../../src/html_parse.c#L164)
+`function` | [src/html_parse.c:180](../../src/html_parse.c#L180)
 
 ```c
 hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count)
@@ -78,7 +78,7 @@ Browsers run each <script> as a separate program, so the worker evaluates them o
 
 ### `lxb_dom_element_has_attribute`
 
-`function` | [src/html_parse.c:230](../../src/html_parse.c#L230)
+`function` | [src/html_parse.c:246](../../src/html_parse.c#L246)
 
 ```c
 && lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);
@@ -101,7 +101,7 @@ Browsers run each <script> as a separate program, so the worker evaluates them o
 
 ### `hp_free_scripts`
 
-`function` | [src/html_parse.c:238](../../src/html_parse.c#L238)
+`function` | [src/html_parse.c:254](../../src/html_parse.c#L254)
 
 ```c
 void hp_free_scripts(hp_script *scripts, size_t count)
@@ -118,7 +118,7 @@ Idempotent on NULL.
 | `scripts` | `hp_script *` |  |  |
 | `count` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`hp_free_scripts`](#hp_free_scripts) (include/html_parse.h:114).
+> **Inherited:** Documentation from [`hp_free_scripts`](#hp_free_scripts) (include/html_parse.h:119).
 
 *Called by:* [`hp_extract_script_list`](#hp_extract_script_list)
 
@@ -128,7 +128,7 @@ Idempotent on NULL.
 
 ### `hp_extract_stylesheets`
 
-`function` | [src/html_parse.c:291](../../src/html_parse.c#L291)
+`function` | [src/html_parse.c:307](../../src/html_parse.c#L307)
 
 ```c
 hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)
@@ -153,7 +153,7 @@ hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)
 
 ### `hp_free_stylesheets`
 
-`function` | [src/html_parse.c:320](../../src/html_parse.c#L320)
+`function` | [src/html_parse.c:336](../../src/html_parse.c#L336)
 
 ```c
 void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)
@@ -170,7 +170,7 @@ Idempotent on NULL.
 | `sheets` | `hp_stylesheet *` |  |  |
 | `count` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`hp_free_stylesheets`](#hp_free_stylesheets) (include/html_parse.h:137).
+> **Inherited:** Documentation from [`hp_free_stylesheets`](#hp_free_stylesheets) (include/html_parse.h:142).
 
 *Called by:* [`hp_extract_stylesheets`](#hp_extract_stylesheets)
 
@@ -180,7 +180,7 @@ Idempotent on NULL.
 
 ### `hp_config_default`
 
-`function` | [src/html_parse.c:349](../../src/html_parse.c#L349)
+`function` | [src/html_parse.c:365](../../src/html_parse.c#L365)
 
 ```c
 hp_config hp_config_default(void)
@@ -196,7 +196,7 @@ hp_config hp_config_default(void)
 
 ### `hp_validate_input`
 
-`function` | [src/html_parse.c:358](../../src/html_parse.c#L358)
+`function` | [src/html_parse.c:374](../../src/html_parse.c#L374)
 
 ```c
 hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)
@@ -220,7 +220,7 @@ hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)
 
 ### `hp_parse`
 
-`function` | [src/html_parse.c:368](../../src/html_parse.c#L368)
+`function` | [src/html_parse.c:384](../../src/html_parse.c#L384)
 
 ```c
 hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)
@@ -247,7 +247,7 @@ hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_docume
 
 ### `hp_element_count`
 
-`function` | [src/html_parse.c:404](../../src/html_parse.c#L404)
+`function` | [src/html_parse.c:420](../../src/html_parse.c#L420)
 
 ```c
 size_t hp_element_count(const hp_document *doc)
@@ -273,7 +273,7 @@ NULL doc => 0.
 
 ### `hp_script_count`
 
-`function` | [src/html_parse.c:414](../../src/html_parse.c#L414)
+`function` | [src/html_parse.c:430](../../src/html_parse.c#L430)
 
 ```c
 size_t hp_script_count(const hp_document *doc)
@@ -293,7 +293,7 @@ size_t hp_script_count(const hp_document *doc)
 
 ### `hp_event_handler_count`
 
-`function` | [src/html_parse.c:424](../../src/html_parse.c#L424)
+`function` | [src/html_parse.c:440](../../src/html_parse.c#L440)
 
 ```c
 size_t hp_event_handler_count(const hp_document *doc)
@@ -313,7 +313,7 @@ size_t hp_event_handler_count(const hp_document *doc)
 
 ### `hp_extract_text`
 
-`function` | [src/html_parse.c:440](../../src/html_parse.c#L440)
+`function` | [src/html_parse.c:456](../../src/html_parse.c#L456)
 
 ```c
 char *hp_extract_text(const hp_document *doc, size_t *out_len)
@@ -340,7 +340,7 @@ Returns NULL on allocation failure or NULL doc.
 
 ### `hp_get_title`
 
-`function` | [src/html_parse.c:459](../../src/html_parse.c#L459)
+`function` | [src/html_parse.c:475](../../src/html_parse.c#L475)
 
 ```c
 char *hp_get_title(const hp_document *doc, size_t *out_len)
@@ -361,7 +361,7 @@ char *hp_get_title(const hp_document *doc, size_t *out_len)
 
 ### `hp_free`
 
-`function` | [src/html_parse.c:474](../../src/html_parse.c#L474)
+`function` | [src/html_parse.c:490](../../src/html_parse.c#L490)
 
 ```c
 void hp_free(char *buf)
@@ -375,7 +375,7 @@ Release a buffer returned by hp_extract_text / hp_get_title.
 |---|---|---|---|
 | `buf` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`hp_free`](#hp_free) (include/html_parse.h:140).
+> **Inherited:** Documentation from [`hp_free`](#hp_free) (include/html_parse.h:145).
 
 ---
 
@@ -383,7 +383,7 @@ Release a buffer returned by hp_extract_text / hp_get_title.
 
 ### `hp_document_free`
 
-`function` | [src/html_parse.c:478](../../src/html_parse.c#L478)
+`function` | [src/html_parse.c:494](../../src/html_parse.c#L494)
 
 ```c
 void hp_document_free(hp_document *doc)
@@ -397,7 +397,7 @@ Idempotent; safe on NULL and safe to call twice.
 |---|---|---|---|
 | `doc` | `hp_document *` |  |  |
 
-> **Inherited:** Documentation from [`hp_document_free`](#hp_document_free) (include/html_parse.h:143).
+> **Inherited:** Documentation from [`hp_document_free`](#hp_document_free) (include/html_parse.h:148).
 
 ---
 
@@ -405,7 +405,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `hp_document_root`
 
-`function` `const` | [src/html_parse.c:484](../../src/html_parse.c#L484)
+`function` `const` | [src/html_parse.c:500](../../src/html_parse.c#L500)
 
 ```c
 const void *hp_document_root(const hp_document *doc)
@@ -423,7 +423,37 @@ The returned pointer is owned by doc and valid only while doc is alive. The dom 
 
 **Returns:** `void *`
 
-> **Inherited:** Documentation from [`hp_document_root`](#hp_document_root) (include/html_parse.h:149).
+> **Inherited:** Documentation from [`hp_document_root`](#hp_document_root) (include/html_parse.h:154).
+
+---
+
+<a id="hp_line_of"></a>
+
+### `hp_line_of`
+
+`function` | [src/html_parse.c:505](../../src/html_parse.c#L505)
+
+```c
+size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)
+```
+
+Line (1-based) of the first occurrence of `needle` in `html` at or after byte *from, and *from moves past it, so successive scripts are found in document order.
+
+0 when not found, when needle is empty or on NULL input (*from untouched). Pure; no allocation.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `html` | `char *` |  |  |
+| `hlen` | `size_t` |  |  |
+| `needle` | `char *` |  |  |
+| `nlen` | `size_t` |  |  |
+| `from` | `size_t *` |  |  |
+
+**Returns:** `size_t`
+
+> **Inherited:** Documentation from [`hp_line_of`](#hp_line_of) (include/html_parse.h:94).
 
 ---
 

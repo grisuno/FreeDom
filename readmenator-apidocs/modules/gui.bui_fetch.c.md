@@ -654,7 +654,7 @@ The event loop fires it through the poll timeout; a 16 ms floor keeps a 0 ms cha
 
 ### `fonts_drop`
 
-`function` | [gui/bui_fetch.c:731](../../gui/bui_fetch.c#L731)
+`function` | [gui/bui_fetch.c:732](../../gui/bui_fetch.c#L732)
 
 ```c
 void fonts_drop(pgl_fonts *f)
@@ -672,7 +672,7 @@ void fonts_drop(pgl_fonts *f)
 
 ### `fonts_sync`
 
-`function` | [gui/bui_fetch.c:740](../../gui/bui_fetch.c#L740)
+`function` | [gui/bui_fetch.c:741](../../gui/bui_fetch.c#L741)
 
 ```c
 void fonts_sync(browser_window *w)
@@ -694,7 +694,7 @@ Never opens the network.
 
 ### `show_images`
 
-`function` | [gui/bui_fetch.c:784](../../gui/bui_fetch.c#L784)
+`function` | [gui/bui_fetch.c:785](../../gui/bui_fetch.c#L785)
 
 ```c
 void show_images(browser_window *w)
@@ -716,7 +716,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `ALIVE`
 
-`function` | [gui/bui_fetch.c:887](../../gui/bui_fetch.c#L887)
+`function` | [gui/bui_fetch.c:888](../../gui/bui_fetch.c#L888)
 
 ```c
 * keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */ fb_buffer_free(&w->live.console);
@@ -730,7 +730,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `render_current_ex`
 
-`function` | [gui/bui_fetch.c:915](../../gui/bui_fetch.c#L915)
+`function` | [gui/bui_fetch.c:916](../../gui/bui_fetch.c#L916)
 
 ```c
 void render_current_ex(browser_window *w, int allow_js_nav)
@@ -757,7 +757,7 @@ For a page without network (about:, a local file): it lands before the call retu
 
 ### `render_current`
 
-`function` | [gui/bui_fetch.c:978](../../gui/bui_fetch.c#L978)
+`function` | [gui/bui_fetch.c:979](../../gui/bui_fetch.c#L979)
 
 ```c
 void render_current(browser_window *w)
@@ -781,7 +781,7 @@ A network page re-runs off this thread and swaps in when ready, keeping its scro
 
 ### `show_busy`
 
-`function` | [gui/bui_fetch.c:1011](../../gui/bui_fetch.c#L1011)
+`function` | [gui/bui_fetch.c:1012](../../gui/bui_fetch.c#L1012)
 
 ```c
 void show_busy(browser_window *w)
@@ -805,7 +805,7 @@ The fetch now runs on a worker thread, so the event loop keeps animating the spi
 
 ### `show_fetch_error`
 
-`function` | [gui/bui_fetch.c:1020](../../gui/bui_fetch.c#L1020)
+`function` | [gui/bui_fetch.c:1021](../../gui/bui_fetch.c#L1021)
 
 ```c
 void show_fetch_error(browser_window *w, const char *url, sf_status ss, int allowlisted)
@@ -832,7 +832,7 @@ Shared by the GET and POST async-result handlers so the message stays in one pla
 
 ### `identity_load`
 
-`function` | [gui/bui_fetch.c:1087](../../gui/bui_fetch.c#L1087)
+`function` | [gui/bui_fetch.c:1088](../../gui/bui_fetch.c#L1088)
 
 ```c
 void identity_load(browser_window *w)

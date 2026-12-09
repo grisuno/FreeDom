@@ -50,7 +50,7 @@ flowchart LR
 
 ### `je_install`
 
-`function` | [src/js_env.c:619](../../src/js_env.c#L619)
+`function` | [src/js_env.c:620](../../src/js_env.c#L620)
 
 ```c
 je_status je_install(js_context *ctx, int screen_w, int screen_h)
@@ -74,7 +74,7 @@ je_status je_install(js_context *ctx, int screen_w, int screen_h)
 
 ### `je_install_identity`
 
-`function` | [src/js_env.c:623](../../src/js_env.c#L623)
+`function` | [src/js_env.c:624](../../src/js_env.c#L624)
 
 ```c
 je_status je_install_identity(js_context *ctx, int screen_w, int screen_h, const char *user_agent, const char *languages)
@@ -102,7 +102,7 @@ je_status je_install_identity(js_context *ctx, int screen_w, int screen_h, const
 
 ### `je_install_identity_trusted`
 
-`function` | [src/js_env.c:628](../../src/js_env.c#L628)
+`function` | [src/js_env.c:629](../../src/js_env.c#L629)
 
 ```c
 je_status je_install_identity_trusted(js_context *ctx, int screen_w, int screen_h, const char *user_agent, const char *languages, int trusted)
@@ -131,7 +131,7 @@ je_status je_install_identity_trusted(js_context *ctx, int screen_w, int screen_
 
 ### `je_install_canvas`
 
-`function` | [src/js_env.c:649](../../src/js_env.c#L649)
+`function` | [src/js_env.c:650](../../src/js_env.c#L650)
 
 ```c
 je_status je_install_canvas(js_context *ctx, uint64_t readback_key)
@@ -170,7 +170,7 @@ je_status je_install_canvas(js_context *ctx, uint64_t readback_key)
 
 ### `PERF_ORIGIN_EPOCH`
 
-`macro` | [src/js_env.c:466](../../src/js_env.c#L466)
+`macro` | [src/js_env.c:467](../../src/js_env.c#L467)
 
 ```c
 #define PERF_ORIGIN_EPOCH

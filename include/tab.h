@@ -244,6 +244,12 @@ struct mf_set;
 typedef int (*tab_media_fn)(const uint8_t *bytes, size_t len, struct mf_set *out);
 void tab_set_media_decoder(tab *t, tab_media_fn fn);
 
+/* WebGL for trusted loads (spec/webgl.md): on = 1 serves the worker's command streams through
+ * this tab's own isolated GPU process (spawned on first use, killed at every new load and at
+ * close). exe = binary run with --gpu-process (NULL = fork without exec: tests only). Off by
+ * default: the worker's getContext('webgl') then answers null. Returns 0, -1 on OOM. */
+int tab_set_webgl(tab *t, int on, const char *exe);
+
 /* Installs the subresource fetcher used for XHR/fetch (NULL clears it: requests are then
  * refused). fn/ctx must outlive any tab_load_full call that may trigger a subresource. */
 void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);

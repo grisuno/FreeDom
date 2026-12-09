@@ -9,7 +9,7 @@ pero el lienzo quedaba gris. Firefox pinta el fotograma de `currentTime`.
 ## Contrato
 - Solo **allow∩js** (el worker ya tiene red por el padre). El worker manda los bytes del medio
   que ya descargó por el fetch gateado; el padre los entrega al **proceso decodificador aislado
-  de siempre** (`media_decoder_spawn`, `OS_PROFILE_MEDIA_DECODER`) y devuelve fotogramas ARGB32.
+  de siempre** (`media_decoder_spawn`, confinado: `spec/media_decoder.md` §Confinamiento) y devuelve fotogramas ARGB32.
   Ni el worker ni la GUI tocan FFmpeg; el decodificador no tiene red ni escribe disco.
 - Topes (fail-closed, `include/media_frames.h`): entrada ≤ `MF_MAX_INPUT` (16 MiB); ≤
   `MF_MAX_FRAMES` (64) fotogramas; uno cada `MF_STEP_US` (100 ms) como mucho; lado ≤

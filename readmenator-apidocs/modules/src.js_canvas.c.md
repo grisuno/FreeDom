@@ -124,7 +124,7 @@ Refcounted by the state object and every canvas/image it made, so a finalizer ne
 
 ### `jc_install`
 
-`function` | [src/js_canvas.c:823](../../src/js_canvas.c#L823)
+`function` | [src/js_canvas.c:836](../../src/js_canvas.c#L836)
 
 ```c
 jd_status jc_install(js_context *ctx, int load_images)
@@ -149,7 +149,7 @@ jd_status jc_install(js_context *ctx, int load_images)
 
 ### `jc_take_dirty`
 
-`function` | [src/js_canvas.c:874](../../src/js_canvas.c#L874)
+`function` | [src/js_canvas.c:887](../../src/js_canvas.c#L887)
 
 ```c
 int jc_take_dirty(js_context *ctx)
@@ -173,7 +173,7 @@ Nonzero when any canvas may have changed pixels since the last call.
 
 ### `jc_canvas_pixels`
 
-`function` `const` | [src/js_canvas.c:882](../../src/js_canvas.c#L882)
+`function` `const` | [src/js_canvas.c:895](../../src/js_canvas.c#L895)
 
 ```c
 const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h)

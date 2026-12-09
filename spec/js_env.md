@@ -43,7 +43,7 @@ Objeto global `navigator` (solo lectura, sellado):
 
 | Propiedad | Valor | Origen |
 | :-- | :-- | :-- |
-| `navigator.userAgent` | `"Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"` | `fp_user_agent()` |
+| `navigator.userAgent` | `"Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0"` | `fp_user_agent()` |
 | `navigator.language` | `"en-US"` | primer tag de `fp_accept_language()` |
 | `navigator.languages` | `["en-US","en"]` (array congelado) | `fp_accept_language()` separado por `,` |
 | `navigator.platform` | `"Linux x86_64"` | `fp_platform()` |
@@ -72,8 +72,8 @@ Envenenado de lectura (canvas/audio), instalado por `je_install_canvas(ctx, read
 
 | Expresión JS | Devuelve |
 | :-- | :-- |
-| `canvas.readback(u8)` | nueva `Uint8Array` = `u8` con `fp_perturb(.., readback_key)` aplicado |
-| `audio.readback(u8)`  | igual (misma costura sobre bytes de muestras de audio) |
+| `__fpCanvas.readback(u8)` | nueva `Uint8Array` = `u8` con `fp_perturb(.., readback_key)` aplicado |
+| `__fpAudio.readback(u8)`  | igual (misma costura sobre bytes de muestras de audio) |
 
 `canvas`/`audio` son objetos sellados de solo lectura. El array de entrada **no se muta**: se copia,
 se perturba la copia y se devuelve una `Uint8Array` nueva. El envenenado es determinista dentro de
@@ -177,8 +177,8 @@ const char *fp_vendor(void);     /* "" (sin vendor; minima entropia) */
 ## Host trusted (allow.conf AND js.conf) -- enmienda del dueno 2026-10-26
 Dado un host en ambos archivos, Cuando se instala el entorno (`je_install_identity_trusted(..., 1)`),
 Entonces: `Date.now()` y `performance.now()` tienen resolucion de 1 ms (como Firefox), y
-`performance.timeOrigin + performance.now()` coincide con `Date.now()`; y `canvas.readback` /
-`audio.readback` devuelven los bytes sin perturbar (`JE_READBACK_EXACT`). Motivo: una rejilla de
+`performance.timeOrigin + performance.now()` coincide con `Date.now()`; y `__fpCanvas.readback` /
+`__fpAudio.readback` devuelven los bytes sin perturbar (`JE_READBACK_EXACT`). Motivo: una rejilla de
 100 ms con origen fijo, o un canvas que cambia entre lecturas, es una senal de bot. El resto de los
 hosts conserva el reloj grueso y el envenenamiento por origen.
 
@@ -187,3 +187,9 @@ hosts conserva el reloj grueso y el envenenamiento por origen.
 `{name}`, insensible a mayusculas; `data` = ArrayBuffer o cualquier vista). Algoritmo desconocido =>
 rechazo `NotSupportedError`; `data` invalido => `TypeError`. Puro (`sha2`, vectores FIPS 180-4), sin
 clave ni E/S. El resto de `subtle` (cifrado, claves, firmas) sigue siendo inerte (devuelve `null`).
+
+## Identidad Firefox (2026-12-08)
+
+`navigator.appVersion` es siempre `fp_app_version()` = `"5.0 (X11)"` (Firefox en Linux, también
+con UA sobrescrito); `doNotTrack` = `"unspecified"`; `globalPrivacyControl` = `false`. Valores
+fijos: no identifican al usuario, igualan a Firefox por defecto.

@@ -6123,11 +6123,46 @@ static void test_container_query_real_width(void **state) {
     css_free(sh);
 }
 
+/* spec/css_length.md section 12: cqw resolves against the element's nearest query
+ * container (GitHub's product cards: inline-size: calc(100cqw - 64px) collapsed to 1 px). */
+static void test_container_query_units(void **state) {
+    (void)state;
+    css_sheet *sh = NULL;
+    static const char src[] =
+        ".v{width:calc(100cqw - 64px);min-width:var(--m);max-width:10cqh}"
+        ":root{--m:50cqi}";
+    assert_int_equal(css_parse(src, sizeof src - 1, &sh), CSS_OK);
+    assert_int_equal(css_sheet_uses_containers(sh), 1);
+    const char *cv[] = { "v" };
+    css_element v = { 0 };
+    v.tag = "div"; v.classes = cv; v.nclasses = 1; v.child_count = -1;
+    /* no container: the (small) viewport */
+    css_style s0 = css_resolve_el(sh, &v, NULL, 0);
+    assert_int_equal(s0.width, CSS_MEDIA_DEFAULT_WIDTH - 64);
+    cmq_container k = { { 0, 0 }, CMQ_CT_INLINE, 500, NULL };
+    v.containers = &k;
+    css_style s1 = css_resolve_el(sh, &v, NULL, 0);
+    assert_int_equal(s1.width, 436);
+    assert_int_equal(s1.min_width, 250);                 /* through var() */
+    assert_int_equal(s1.max_width, CSS_MEDIA_DEFAULT_HEIGHT / 10);  /* inline-size: no cqh */
+    /* the nearest container wins; NORMAL ones are skipped */
+    cmq_container outer = { { 0, 0 }, CMQ_CT_SIZE, 900, NULL };
+    cmq_container plain = { { 0, 0 }, CMQ_CT_NORMAL, 300, &outer };
+    v.containers = &plain;
+    css_style s2 = css_resolve_el(sh, &v, NULL, 0);
+    assert_int_equal(s2.width, 836);
+    /* the style attribute too */
+    css_style s3 = css_resolve_el(sh, &v, "width:10cqw", 0);
+    assert_int_equal(s3.width, 90);
+    css_free(sh);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_position_and_insets),
         cmocka_unit_test(test_float_and_clear),
         cmocka_unit_test(test_visibility),
+        cmocka_unit_test(test_container_query_units),
         cmocka_unit_test(test_overflow),
         cmocka_unit_test(test_cursor),
         cmocka_unit_test(test_animation_shorthand_basic),

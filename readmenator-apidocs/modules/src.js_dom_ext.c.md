@@ -48,7 +48,7 @@
 
 ### `cancels`
 
-`function` | [src/js_dom_ext.c:1108](../../src/js_dom_ext.c#L1108)
+`function` | [src/js_dom_ext.c:1115](../../src/js_dom_ext.c#L1115)
 
 ```c
 * toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);
@@ -68,7 +68,7 @@
 
 ### `order`
 
-`function` | [src/js_dom_ext.c:1472](../../src/js_dom_ext.c#L1472)
+`function` | [src/js_dom_ext.c:1479](../../src/js_dom_ext.c#L1479)
 
 ```c
 * run in insertion order (HTML's "list of scripts that will execute in order as soon as * possible"). Modules go through import(). A throw is reported like any uncaught * error and never propagates into the inserting script. Bounds: 4096 started scripts. */ static const char JDX_DYNSCRIPT_SHIM[] = "(function()
@@ -88,7 +88,7 @@
 
 ### `focus`
 
-`function` | [src/js_dom_ext.c:1542](../../src/js_dom_ext.c#L1542)
+`function` | [src/js_dom_ext.c:1549](../../src/js_dom_ext.c#L1549)
 
 ```c
 * focus() did nothing and activeElement was always <body>. */ static const char JDX_FOCUS_SHIM[] ...
@@ -102,7 +102,7 @@
 
 ### `jdx_install`
 
-`function` | [src/js_dom_ext.c:1573](../../src/js_dom_ext.c#L1573)
+`function` | [src/js_dom_ext.c:1580](../../src/js_dom_ext.c#L1580)
 
 ```c
 int jdx_install(JSContext *ctx)
@@ -122,7 +122,7 @@ int jdx_install(JSContext *ctx)
 
 ### `jd_install_repl_api`
 
-`function` | [src/js_dom_ext.c:1583](../../src/js_dom_ext.c#L1583)
+`function` | [src/js_dom_ext.c:1590](../../src/js_dom_ext.c#L1590)
 
 ```c
 jd_status jd_install_repl_api(js_context *ctx)
@@ -142,7 +142,7 @@ jd_status jd_install_repl_api(js_context *ctx)
 
 ### `jd_set_repl_css`
 
-`function` | [src/js_dom_ext.c:1591](../../src/js_dom_ext.c#L1591)
+`function` | [src/js_dom_ext.c:1598](../../src/js_dom_ext.c#L1598)
 
 ```c
 jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
@@ -164,7 +164,7 @@ jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
 
 ### `jd_install_geolocation`
 
-`function` | [src/js_dom_ext.c:1604](../../src/js_dom_ext.c#L1604)
+`function` | [src/js_dom_ext.c:1611](../../src/js_dom_ext.c#L1611)
 
 ```c
 jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)
@@ -189,7 +189,7 @@ jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double
 
 ### `jd_install_indexeddb`
 
-`function` | [src/js_dom_ext.c:1623](../../src/js_dom_ext.c#L1623)
+`function` | [src/js_dom_ext.c:1630](../../src/js_dom_ext.c#L1630)
 
 ```c
 jd_status jd_install_indexeddb(js_context *ctx)

@@ -690,6 +690,7 @@ static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, c
     seed_session_cookies(t, g->wc.cookies, w->cur_top);
     seed_local_storage(w, t, g->wc.cookies);
     tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */
+    (void)tab_set_webgl(t, 1, "/proc/self/exe");  /* served only on allow∩js loads (spec/webgl.md) */
     tab_set_viewport_w(t, gui_viewport_w(w));
     g->l.keep_css = page_trusted(w);             /* for the @font-face pass */
     w->cur_top = shown;

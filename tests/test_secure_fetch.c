@@ -62,7 +62,7 @@ static void test_user_agent_default_when_unset(void **state) {
 
 static void test_user_agent_uses_override(void **state) {
     (void)state;
-    const char *ua = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0";
+    const char *ua = "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0";
     assert_string_equal(sf_user_agent_or_default(ua), ua);
 }
 

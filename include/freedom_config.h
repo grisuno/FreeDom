@@ -97,7 +97,7 @@
 /* Ceiling on the per-page box registry. Coupled to the out-of-flow resolver's
  * indexed storage by _Static_assert in page_view.c -- a normal page can exceed a
  * lower value, which is a render bug, not a DoS bound. */
-#define FC_MAX_BOXES 1024u
+#define FC_MAX_BOXES 4096u
 
 /* Fallback font size in px when a text shape carries no resolved size.
  * Single source for the former scattered 16.0 literals in painters and

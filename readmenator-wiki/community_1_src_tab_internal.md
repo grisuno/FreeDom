@@ -1,10 +1,10 @@
 # src: tab_internal
 
-*Community 1 | 70 files | cohesion 0.67*
+*Community 1 | 73 files | cohesion 0.68*
 
 ## Definition
 
-This community groups 70 file(s) rooted at `src` with dominant language c (cohesion 0.67). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`. Core file: `tests/test_js_dom.c` (294 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
+This community groups 73 file(s) rooted at `src` with dominant language c (cohesion 0.68). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`. Core file: `tests/test_js_dom.c` (294 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
 
 ## Files
 
@@ -15,10 +15,10 @@ This community groups 70 file(s) rooted at `src` with dominant language c (cohes
 | `src/anchor.c` | c | utility | 11 | yes |
 | `src/css_import.c` | c | utility | 19 | yes |
 | `src/freebug.c` | c | utility | 9 | no |
-| `src/html_parse.c` | c | utility | 29 | no |
+| `src/html_parse.c` | c | utility | 31 | no |
 | `src/js_custom_elements.c` | c | utility | 1 | no |
 
-### `include` (16 files)
+### `include` (19 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -26,7 +26,7 @@ This community groups 70 file(s) rooted at `src` with dominant language c (cohes
 | `include/css_import.h` | h | utility | 17 | no |
 | `include/dom.h` | h | utility | 35 | no |
 | `include/freebug.h` | h | utility | 18 | no |
-| `include/html_parse.h` | h | utility | 25 | no |
+| `include/html_parse.h` | h | utility | 26 | no |
 
 ### `tests` (14 files)
 
@@ -36,7 +36,7 @@ This community groups 70 file(s) rooted at `src` with dominant language c (cohes
 | `tests/test_css_import.c` | c | testing | 23 | yes |
 | `tests/test_dom.c` | c | testing | 47 | no |
 | `tests/test_freebug.c` | c | testing | 13 | no |
-| `tests/test_html_parse.c` | c | testing | 25 | no |
+| `tests/test_html_parse.c` | c | testing | 26 | no |
 
 ### `fuzz` (9 files)
 
@@ -48,7 +48,7 @@ This community groups 70 file(s) rooted at `src` with dominant language c (cohes
 | `fuzz/fuzz_freebug.c` | c | utility | 1 | no |
 | `fuzz/fuzz_html_parse.c` | c | utility | 0 | no |
 
-*... and 50 more files in this community.*
+*... and 53 more files in this community.*
 
 
 ## Key Symbols
@@ -70,10 +70,10 @@ This community groups 70 file(s) rooted at `src` with dominant language c (cohes
 - `fz_parent_of` (function, `fuzz/fuzz_js_geom.c:20`) `static dom_node_id fz_parent_of(void *ctx, dom_node_id n)` - trigger UB, and a decoded table must re-encode to a table that decodes again.  Build & run: make fuz
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_js_geom.c:27`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `js_sandbox` (function, `fuzz/fuzz_js_sandbox.c:2`) `* libFuzzer harness for js_sandbox (Hito 3). * * Goal: arbitrary bytes treated a`
-- `fz_mod` (struct, `fuzz/fuzz_js_sandbox.c:21`) - Module host for the fuzzer: every "./" specifier resolves, and "./self.js" loads the input itself (s
-- `fz_resolve` (function, `fuzz/fuzz_js_sandbox.c:23`) `static int fz_resolve(void *host, const char *base, const char *spec, char *out,`
-- `fz_fetch` (function, `fuzz/fuzz_js_sandbox.c:33`) `static char *fz_fetch(void *host, const char *url, size_t *len)`
-- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_js_sandbox.c:48`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- `fz_mod` (struct, `fuzz/fuzz_js_sandbox.c:22`) - Module host for the fuzzer: every "./" specifier resolves, and "./self.js" loads the input itself (s
+- `fz_resolve` (function, `fuzz/fuzz_js_sandbox.c:24`) `static int fz_resolve(void *host, const char *base, const char *spec, char *out,`
+- `fz_fetch` (function, `fuzz/fuzz_js_sandbox.c:34`) `static char *fz_fetch(void *host, const char *url, size_t *len)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_js_sandbox.c:49`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `FREEDOM_ANCHOR_H` (macro, `include/anchor.h:2`) `#define FREEDOM_ANCHOR_H`
 - `ANC_MAX_FRAGMENT` (macro, `include/anchor.h:23`) `#define ANC_MAX_FRAGMENT`
 - `ANC_MAX_HANDLES` (macro, `include/anchor.h:24`) `#define ANC_MAX_HANDLES`
@@ -86,30 +86,30 @@ This community groups 70 file(s) rooted at `src` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 165
-- Cross-boundary resolved imports (EXTRACTED): 80
+- Internal resolved imports (EXTRACTED): 173
+- Cross-boundary resolved imports (EXTRACTED): 82
 
 ## Connections
 
 - [EXTRACTED] depends_on community 4 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 7 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 5 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
+- [EXTRACTED] depends_on community 8 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 7 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
 - [EXTRACTED] depends_on community 0 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/anchor.h.
 
 ## Risks
 
-- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
 - [cycle] `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 
 ## Open Questions
 
-- Why do 60 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
+- Why do 62 file(s) lack file-level docs (e.g. `fuzz/fuzz_dom.c`)? What purpose do they serve?
 - Can the cycle `include/js_dom.h` -> `include/js_location.h` be broken with an interface?
 - What would break if the most connected file in src: tab_internal changed?
-- Should src: tab_internal be split, given cohesion 0.67?
+- Should src: tab_internal be split, given cohesion 0.68?
 
 ## Sources
 
@@ -127,10 +127,10 @@ This community groups 70 file(s) rooted at `src` with dominant language c (cohes
 - `include/dom.h`
 - `include/freebug.h`
 - `include/html_parse.h`
+- `include/js_canvas.h`
 - `include/js_dom.h`
 - `include/js_env.h`
 - `include/js_geom.h`
 - `include/js_intl.h`
 - `include/js_location.h`
-- `include/js_media.h`
-- *... and 50 more*
+- *... and 53 more*

@@ -447,6 +447,31 @@ static void test_em_refit(void **state) {
     assert_true(fabs(cl_em_refit(160.0, 10.0, 0.0,  32.0) - 160.0) < EPS);
 }
 
+/* spec/css_length.md section 12: container query units become px against the container. */
+static void test_cq_rewrite(void **state) {
+    (void)state;
+    char o[256];
+    assert_true(cl_cq_rewrite("calc(100cqw - 64px)", 500, 400, 1000, 1080, o, sizeof o) != (size_t)-1);
+    assert_string_equal(o, "calc(500px - 64px)");
+    assert_true(cl_cq_rewrite("50cqh 10cqi 10cqb", 500, 400, 1000, 1080, o, sizeof o) != (size_t)-1);
+    assert_string_equal(o, "200px 50px 40px");
+    assert_true(cl_cq_rewrite("10cqmin 10CQMAX .5cqw -2cqw", 500, 400, 1000, 1080, o, sizeof o) != (size_t)-1);
+    assert_string_equal(o, "40px 50px 2.5px -10px");
+    /* unknown side: the small viewport stands in */
+    assert_true(cl_cq_rewrite("100cqw 100cqh", -1, -1, 1000, 1080, o, sizeof o) != (size_t)-1);
+    assert_string_equal(o, "1000px 1080px");
+    /* not dimensions: identifiers, strings, url bodies, other units */
+    const char *keep = "a1cqw --cqw 'x 5cqw' url(a/5cqw.png) 5cqwx 5px 5vw";
+    assert_true(cl_cq_rewrite(keep, 500, 400, 1000, 1080, o, sizeof o) != (size_t)-1);
+    assert_string_equal(o, keep);
+    assert_false(cl_has_cq_units(keep));
+    assert_true(cl_has_cq_units("min(100cqw, 3px)"));
+    assert_false(cl_has_cq_units(NULL));
+    /* does not fit: fail closed */
+    assert_int_equal(cl_cq_rewrite("100cqw", 500, 400, 1000, 1080, o, 4), (size_t)-1);
+    assert_int_equal(cl_cq_rewrite(NULL, 1, 1, 1, 1, o, sizeof o), (size_t)-1);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_lp_parse),
@@ -470,6 +495,7 @@ int main(void) {
         cmocka_unit_test(test_cl_number),
         cmocka_unit_test(test_em_derivative),
         cmocka_unit_test(test_em_refit),
+        cmocka_unit_test(test_cq_rewrite),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

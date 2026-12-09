@@ -75,7 +75,7 @@ A file:// target yields {href} only, like the location it replaces.
 
 ### `jd_set_location`
 
-`function` | [src/js_location.c:160](../../src/js_location.c#L160)
+`function` | [src/js_location.c:165](../../src/js_location.c#L165)
 
 ```c
 jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *parts)
@@ -101,7 +101,7 @@ jd_status jd_set_location(js_context *ctx, const char *href, const url_parts *pa
 
 ### `jd_take_nav_request`
 
-`function` | [src/js_location.c:194](../../src/js_location.c#L194)
+`function` | [src/js_location.c:199](../../src/js_location.c#L199)
 
 ```c
 int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
@@ -128,7 +128,7 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 
 ### `numbers`
 
-`function` | [src/js_location.c:233](../../src/js_location.c#L233)
+`function` | [src/js_location.c:238](../../src/js_location.c#L238)
 
 ```c
 * numbers (never as source);
@@ -148,7 +148,7 @@ int jd_take_nav_request(js_context *ctx, char *buf, size_t bufsz, int *replace)
 
 ### `jd_take_scroll`
 
-`function` | [src/js_location.c:237](../../src/js_location.c#L237)
+`function` | [src/js_location.c:242](../../src/js_location.c#L242)
 
 ```c
 int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])
@@ -173,7 +173,7 @@ int jd_take_scroll(js_context *ctx, double out[JD_SCROLL_N])
 
 ### `jd_take_history`
 
-`function` | [src/js_location.c:272](../../src/js_location.c#L272)
+`function` | [src/js_location.c:277](../../src/js_location.c#L277)
 
 ```c
 char *jd_take_history(js_context *ctx, int *go)
@@ -200,7 +200,7 @@ Drains the history operations page JS performed since the last call: an owned st
 
 ### `jd_frag_push`
 
-`function` | [src/js_location.c:303](../../src/js_location.c#L303)
+`function` | [src/js_location.c:308](../../src/js_location.c#L308)
 
 ```c
 int jd_frag_push(js_context *ctx, const char *url, int replace)
@@ -226,7 +226,7 @@ int jd_frag_push(js_context *ctx, const char *url, int replace)
 
 ### `jd_pop_state`
 
-`function` | [src/js_location.c:327](../../src/js_location.c#L327)
+`function` | [src/js_location.c:332](../../src/js_location.c#L332)
 
 ```c
 int jd_pop_state(js_context *ctx, int index)

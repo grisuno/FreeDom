@@ -26,6 +26,8 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `fuzz/fuzz_find_text.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_frame_broker.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_freebug.c` -> stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_gl_wire.c` -> stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_gpu_exec.c` -> stdio.h, stdlib.h, string.h, sys/stat.h
 - `fuzz/fuzz_grid_minmax.c` -> math.h, stddef.h, stdint.h, string.h
 - `fuzz/fuzz_group_index.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_hls.c` -> stddef.h, stdint.h, stdlib.h, string.h
@@ -37,7 +39,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `fuzz/fuzz_input_queue.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_js_dom.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_js_geom.c` -> stdint.h, stdlib.h, string.h
-- `fuzz/fuzz_js_sandbox.c` -> stddef.h, stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_js_sandbox.c` -> quickjs.h, stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_link_preview.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_mask_cache.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_media_frames.c` -> stdint.h, stdlib.h, string.h
@@ -111,6 +113,8 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `include/frame_broker.h` -> stddef.h
 - `include/frame_host.h` -> stddef.h, stdint.h
 - `include/freebug.h` -> stddef.h
+- `include/gl_wire.h` -> stddef.h, stdint.h
+- `include/gpu_proc.h` -> stddef.h, stdint.h
 - `include/group_index.h` -> stddef.h
 - `include/hls.h` -> stddef.h
 - `include/host_conf.h` -> stddef.h
@@ -132,6 +136,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `include/js_policy.h` -> stdbool.h
 - `include/js_sandbox.h` -> stddef.h, stdint.h
 - `include/js_trusted.h` -> stddef.h
+- `include/js_webgl.h` -> stddef.h, stdint.h
 - `include/link_nav.h` -> stddef.h
 - `include/link_preview.h` -> stddef.h
 - `include/local_store.h` -> stddef.h, stdint.h
@@ -230,6 +235,9 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/frame_host.c` -> pthread.h, stdio.h, stdlib.h, string.h, time.h
 - `src/freebug.c` -> stdlib.h, string.h
 - `src/freedom.c` -> limits.h, stdio.h, stdlib.h, string.h, time.h, unistd.h
+- `src/gl_wire.c` -> stdlib.h, string.h
+- `src/gpu_exec.c` -> EGL/egl.h, EGL/eglext.h, GLES3/gl3.h, stdlib.h, string.h
+- `src/gpu_proc.c` -> errno.h, fcntl.h, glob.h, poll.h, signal.h, stdio.h, stdlib.h, string.h, sys/wait.h, time.h, unistd.h
 - `src/group_index.c` -> stdint.h
 - `src/hls.c` -> stdlib.h, string.h, strings.h
 - `src/host_conf.c` -> stdio.h, stdlib.h, string.h
@@ -265,11 +273,12 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/js_sandbox.c` -> malloc.h, quickjs.h, stdlib.h, string.h, sys/resource.h, time.h
 - `src/js_trusted.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/js_wasm.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h, wasm_c_api.h
+- `src/js_webgl.c` -> stdio.h, stdlib.h, string.h
 - `src/link_nav.c` -> string.h
 - `src/link_preview.c` -> stdint.h, stdlib.h, string.h
 - `src/local_store.c` -> openssl/core_names.h, openssl/crypto.h, openssl/evp.h, openssl/kdf.h, openssl/params.h, openssl/rand.h, stdlib.h, string.h
 - `src/mask_cache.c` -> stdint.h, stdlib.h
-- `src/media_decoder.c` -> errno.h, libavcodec/avcodec.h, libavformat/avformat.h, libavutil/avutil.h, libavutil/imgutils.h, libswscale/swscale.h, signal.h, stdint.h, stdio.h, stdlib.h, string.h, unistd.h
+- `src/media_decoder.c` -> errno.h, libavcodec/avcodec.h, libavformat/avformat.h, libavutil/avutil.h, libavutil/imgutils.h, libswscale/swscale.h, signal.h, stdarg.h, stdint.h, stdio.h, stdlib.h, string.h, unistd.h
 - `src/media_frames.c` -> stdlib.h, string.h
 - `src/media_frames_run.c` -> errno.h, poll.h, signal.h, stdlib.h, string.h, sys/wait.h, time.h, unistd.h
 - `src/media_probe.c` -> math.h, string.h
@@ -277,7 +286,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/nav_token.c` -> stdatomic.h, stdlib.h
 - `src/net_guard.c` -> arpa/inet.h, string.h, sys/socket.h
 - `src/net_realm.c` -> stddef.h, string.h
-- `src/os_sandbox.c` -> errno.h, fcntl.h, linux/audit.h, linux/filter.h, linux/landlock.h, linux/seccomp.h, sched.h, stddef.h, stdint.h, string.h, sys/mman.h, sys/prctl.h, sys/resource.h, sys/syscall.h, unistd.h
+- `src/os_sandbox.c` -> errno.h, fcntl.h, linux/audit.h, linux/filter.h, linux/landlock.h, linux/seccomp.h, sched.h, stddef.h, stdint.h, string.h, sys/mman.h, sys/prctl.h, sys/resource.h, sys/stat.h, sys/syscall.h, unistd.h
 - `src/page_load.c` -> stdlib.h, string.h
 - `src/page_view_internal.h` -> ctype.h, lexbor/html/html.h, lexbor/tag/const.h, limits.h, stdint.h, stdio.h, stdlib.h, string.h, strings.h, time.h
 - `src/pdf_export.c` -> string.h
@@ -289,6 +298,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `src/pres_hints.c` -> string.h
 - `src/profile.c` -> errno.h, fcntl.h, openssl/crypto.h, openssl/rand.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
 - `src/pv_canvas.c` -> stdlib.h, string.h
+- `src/pv_svg_markup.c` -> stdlib.h, string.h
 - `src/render_doc.c` -> stdlib.h, string.h
 - `src/renderer.c` -> errno.h, stdint.h, stdlib.h, string.h, sys/wait.h, unistd.h
 - `src/request_policy.c` -> stdlib.h, string.h
@@ -328,7 +338,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_box_blur.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_box_hit.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_box_style.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_box_tree.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
+- `tests/test_box_tree.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_browser.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_cached_fetch.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdio.h, stdlib.h, string.h
 - `tests/test_canvas2d.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h, unistd.h
@@ -368,6 +378,8 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_frame_host.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, time.h
 - `tests/test_freebug.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_freedom.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/wait.h, unistd.h
+- `tests/test_gl_wire.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
+- `tests/test_gpu_proc.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_group_index.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_hls.c` -> cmocka.h, setjmp.h, stddef.h, stdlib.h, string.h
 - `tests/test_host_conf.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, unistd.h
@@ -394,7 +406,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_local_store.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_mask_cache.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_media_decoder.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
-- `tests/test_media_frames.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h, unistd.h
+- `tests/test_media_frames.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/wait.h, unistd.h
 - `tests/test_media_probe.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_msg_port.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_nav_token.c` -> cmocka.h, pthread.h, setjmp.h, stdarg.h, stddef.h, stdint.h

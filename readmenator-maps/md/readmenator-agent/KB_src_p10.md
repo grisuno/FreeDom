@@ -1,4 +1,4 @@
-# Subsystem: src (page 10 of 12)
+# Subsystem: src (page 10 of 13)
 Previous: [KB_src_p9.md](KB_src_p9.md)
 
 ## src/pv_inline.c
@@ -61,12 +61,9 @@ stati...`
                         /* The innermo...`
   - `float` (function, line 1369) `* genuinely nested float (oid != id) takes the deferred-column path. */
     if (cont->float_oid =...`
-  - `sz_count` (function, line 1416) `static lxb_status_t sz_count(const lxb_char_t *data, size_t len, void *ctx)`
-  - `sz_write` (function, line 1424) `static lxb_status_t sz_write(const lxb_char_t *data, size_t len, void *ctx)`
-  - `serialize_subtree` (function, line 1432) `char *serialize_subtree(const lxb_dom_node_t *n, size_t *out_len)`
-  - `collapse_ws` (function, line 1451) `char *collapse_ws(const char *s, size_t n)`
-  - `pv_frame_marked` (function, line 1472) `int pv_frame_marked(const lxb_dom_node_t *n)`
-  - `parse_dim` (function, line 1481) `int parse_dim(const lxb_char_t *s, size_t len)`
+  - `collapse_ws` (function, line 1408) `char *collapse_ws(const char *s, size_t n)`
+  - `pv_frame_marked` (function, line 1429) `int pv_frame_marked(const lxb_dom_node_t *n)`
+  - `parse_dim` (function, line 1438) `int parse_dim(const lxb_char_t *s, size_t len)`
   - `outermost` (function, line 818) `* nearest IS the outermost (single-level float, old path). */ cont->float_oid = container_id(float_reg, p);`
   - `_POSIX_C_SOURCE` (macro, line 6) `#define _POSIX_C_SOURCE`
 - Depends on: `src/page_view_internal.h`
@@ -180,6 +177,22 @@ void apply_css_...`
   - `_POSIX_C_SOURCE` (macro, line 6) `#define _POSIX_C_SOURCE`
 - Depends on: `src/page_view_internal.h`
 
+## src/pv_svg_markup.c
+- Doc: svm_escaped: while (nc < o->n + n + 1) nc *= 2; char *g = (char *)realloc(o->b, nc); if (g ==...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `svm_buf` (struct, line 16)
+  - `svm_put` (function, line 22) `static void svm_put(svm_buf *o, const char *s, size_t n)`
+  - `svm_puts` (function, line 38) `static void svm_puts(svm_buf *o, const char *s)`
+  - `svm_escaped` (function, line 41) `static void svm_escaped(svm_buf *o, const lxb_char_t *s, size_t n, int attr)`
+  - `svm_paint` (function, line 60) `static void svm_paint(svm_buf *o, const char *name, int v)`
+  - `svm_node` (function, line 69) `static void svm_node(svm_buf *o, const lxb_dom_node_t *n, int root, int depth,
+                  ...`
+  - `pv_svg_markup` (function, line 117) `char *pv_svg_markup(const lxb_dom_node_t *n, const css_sheet *sheet, pv_style_cache *cache,
+     ...`
+- Depends on: `src/page_view_internal.h`
+
 ## src/render_doc.c
 - Doc: rd_push: Appends one block, taking owned copies of text (required) and href (optional). *...
 - Layer: presentation
@@ -195,23 +208,23 @@ void apply_css_...`
 static void gate_box_image_...`
   - `rd_build` (function, line 299) `rd_status rd_build(const pv_view *view, rdp_caps caps,
                    const char *top_level_u...`
-  - `rd_free` (function, line 761) `void rd_free(rd_doc *d)`
-  - `rd_canvas_find` (function, line 779) `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)`
-  - `rd_count` (function, line 784) `size_t rd_count(const rd_doc *d)`
-  - `rd_at` (function, line 788) `const rd_block *rd_at(const rd_doc *d, size_t i)`
-  - `rd_box_count` (function, line 793) `size_t rd_box_count(const rd_doc *d)`
-  - `rd_box_at` (function, line 797) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
-  - `rd_cont_count` (function, line 802) `size_t rd_cont_count(const rd_doc *d)`
-  - `rd_cont_at` (function, line 806) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
-  - `rd_kind_name` (function, line 811) `const char *rd_kind_name(rd_kind k)`
-  - `rd_block_heading_level` (function, line 825) `int rd_block_heading_level(const rd_block *b)`
-  - `rd_block_tag` (function, line 836) `const char *rd_block_tag(const rd_block *b)`
-  - `rd_input_label` (function, line 867) `const char *rd_input_label(int input_type)`
-  - `rd_input_invisible` (function, line 887) `int rd_input_invisible(int input_type)`
-  - `rd_image_label` (function, line 891) `const char *rd_image_label(rdp_img_decision d)`
-  - `rd_image_fail_label` (function, line 902) `const char *rd_image_fail_label(img_fail_reason reason)`
+  - `rd_free` (function, line 766) `void rd_free(rd_doc *d)`
+  - `rd_canvas_find` (function, line 784) `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href)`
+  - `rd_count` (function, line 789) `size_t rd_count(const rd_doc *d)`
+  - `rd_at` (function, line 793) `const rd_block *rd_at(const rd_doc *d, size_t i)`
+  - `rd_box_count` (function, line 798) `size_t rd_box_count(const rd_doc *d)`
+  - `rd_box_at` (function, line 802) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i)`
+  - `rd_cont_count` (function, line 807) `size_t rd_cont_count(const rd_doc *d)`
+  - `rd_cont_at` (function, line 811) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i)`
+  - `rd_kind_name` (function, line 816) `const char *rd_kind_name(rd_kind k)`
+  - `rd_block_heading_level` (function, line 830) `int rd_block_heading_level(const rd_block *b)`
+  - `rd_block_tag` (function, line 841) `const char *rd_block_tag(const rd_block *b)`
+  - `rd_input_label` (function, line 872) `const char *rd_input_label(int input_type)`
+  - `rd_input_invisible` (function, line 892) `int rd_input_invisible(int input_type)`
+  - `rd_image_label` (function, line 896) `const char *rd_image_label(rdp_img_decision d)`
+  - `rd_image_fail_label` (function, line 907) `const char *rd_image_fail_label(img_fail_reason reason)`
   - `place` (function, line 243) `* judges it under the exact same policy an <img> already goes through: a data: * URI is judged in place (never...`
-  - `unset` (function, line 723) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
+  - `unset` (function, line 728) `* background paints as if unset (no border/box-shadow-style * "broken image" placeholder) -- it is decoration, not...`
 - Depends on: `include/box_style.h`, `include/css.h`, `include/data_url.h`, `include/render_doc.h`, `include/url.h`, `include/util.h`
 
 ## src/render_policy.c
@@ -472,19 +485,6 @@ static void sf_guard_init(fetch_ctx *ctx, cons...`
   - `shc_key_store` (function, line 136) `static int shc_key_store(shc_sheet *s, const shc_key *k)`
   - `shc_acquire` (function, line 155) `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key)`
 - Depends on: `include/css_select.h`, `include/freedom_config.h`, `include/sheet_cache.h`
-
-## src/smooth_scroll.c
-- Doc: smooth_scroll (sms_) -- spec/smooth_scroll.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sms_init` (function, line 7) `void sms_init(sms_state *s, double pos)`
-  - `sms_jump` (function, line 15) `void sms_jump(sms_state *s, double pos)`
-  - `sms_retarget` (function, line 21) `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms)`
-  - `sms_sample` (function, line 35) `double sms_sample(sms_state *s, double now_ms)`
-  - `sms_goal` (function, line 59) `double sms_goal(const sms_state *s)`
-  - `sms_active` (function, line 64) `int sms_active(const sms_state *s)`
-- Depends on: `include/smooth_scroll.h`
 
 
 Next: [KB_src_p11.md](KB_src_p11.md)

@@ -13,10 +13,17 @@
  * generating element. Shared by the window and the headless export so both hand
  * page JS the same geometry for the same layout. `pin` is the scroll a viewport-pinned
  * (position:fixed) box carries in the window, 0 for an export painted at scroll 0. */
-void geom_from_layout(const rd_doc *doc, const rc_layout *L, double left,
+void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
                              double top0, double content_w, double pin, jg_table *g) {
+    const rd_doc *doc = w->doc;
     for (size_t i = 0; i < L->nrow; ++i) {
         const rc_row *r = &L->rows[i];
+        if (r->kind == RC_IMAGE && r->blk != NULL) {   /* <img>, <canvas>: the painted picture */
+            double x, y, dw, dh, cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
+            if (image_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, &x, &y, &dw, &dh))
+                (void)jg_add(g, r->blk->node_id, x, y, dw, dh);
+            continue;
+        }
         if (r->kind != RC_TEXT) continue;
         double ax = row_align_offset(L, r, content_w);
         for (size_t k = r->first; k < r->first + r->count && k < L->nfrag; ++k) {
@@ -58,7 +65,7 @@ static void publish_geometry(browser_window *w, const rc_layout *L, double left,
     g.view_h = (int32_t)lround(content_h);
     g.doc_w = w->width;
     g.doc_h = (int32_t)lround(L->total_h + 2.0 * top0);
-    geom_from_layout(w->doc, L, left, top0, content_w, w->pin_dy, &g);
+    geom_from_layout(w, L, left, top0, content_w, w->pin_dy, &g);
     uint64_t h = jg_hash(&g);
     if (h != w->live.geom_hash || w->live.geom_page_ms != w->page_load_mono_ms) {
         /* Background job: the observer callbacks it fires (lazy loaders) may fetch, and a slow

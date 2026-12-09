@@ -170,6 +170,14 @@ static const char JN_SEAL[] =
 "   var s=String(a).trim(); if(s.charAt(0)==='('&&s.charAt(s.length-1)===')') s=s.slice(1,-1);"
 "   var i=s.indexOf(':'); if(i<=0) return false; return sup(s.slice(0,i),s.slice(i+1)); };"
 "  setName(sup,'supports'); try{ def(g.CSS,'supports',{value:sup,writable:true,configurable:true,enumerable:true}); }catch(e){} }"
+/* Desktop Firefox without a touchscreen has no TouchEvent; without COOP+COEP no
+ * SharedArrayBuffer. */
+" try{ delete g.TouchEvent; }catch(e){} try{ if(!g.crossOriginIsolated) delete g.SharedArrayBuffer; }catch(e){}"
+" try{ var ETP=g.EventTarget&&g.EventTarget.prototype; if(ETP){ [['addEventListener',2],['removeEventListener',2],"
+"  ['dispatchEvent',1]].forEach(function(m){ var fn=ETP[m[0]]; if(typeof fn==='function'&&fn.length!==m[1])"
+"   def(fn,'length',{value:m[1],configurable:true}); }); } }catch(e){}"
+/* Host globals (`__name`) are internal: not listed to the page (spec/js_native.md). */
+" try{ if(typeof g.__hostHide==='function'){ g.__hostHide(g,'__'); if(g.document) g.__hostHide(g.document,'__'); } }catch(e){}"
 " } return run; })";
 
 int jn_seal(js_context *ctx) {
@@ -177,6 +185,7 @@ int jn_seal(js_context *ctx) {
     JSContext *c = (JSContext *)js_context_raw(ctx);
     JSValue *slot = js_host_slot(ctx);
     if (c == NULL || slot == NULL) return -1;
+    if (JS_SetGeckoErrors(c) != 0) { JS_FreeValue(c, JS_GetException(c)); return -1; }
 
     if (JS_IsUndefined(*slot)) {
         JSValue factory = jn_host_eval(c, JN_SEAL, sizeof JN_SEAL - 1, "<native-seal>");

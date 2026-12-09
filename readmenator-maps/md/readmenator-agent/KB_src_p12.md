@@ -1,5 +1,95 @@
-# Subsystem: src (page 12 of 12)
+# Subsystem: src (page 12 of 13)
 Previous: [KB_src_p11.md](KB_src_p11.md)
+
+## src/tab_parent.c
+- Doc: tab_batch: The batch, created on first use: with a stable fetcher it owns a copy of the pair and...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `tab_batch_run_stable` (function, line 28) `static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out)`
+  - `tab_batch_run` (function, line 36) `static int tab_batch_run(void *vt, const sqb_req *rq, sqb_res *out)`
+  - `tab_batch` (function, line 46) `static sqb *tab_batch(tab *t)`
+  - `tab_submit_async` (function, line 69) `static int tab_submit_async(tab *t, int net_granted, int css_granted)`
+  - `tab_serve_netwait` (function, line 93) `static int tab_serve_netwait(tab *t)`
+  - `tab_serve_media` (function, line 124) `static int tab_serve_media(tab *t, int net_granted)`
+  - `tab_serve_gl` (function, line 146) `static int tab_serve_gl(tab *t, int net_granted)`
+  - `tab_take_preview` (function, line 172) `static int tab_take_preview(tab *t)`
+  - `tab_serve_tag` (function, line 187) `static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted)`
+  - `tab_batch_discard` (function, line 198) `static void tab_batch_discard(tab *t)`
+  - `hist_ops_free` (function, line 206) `static void hist_ops_free(tab_hist_op *ops, size_t n)`
+  - `is_activation_event` (function, line 271) `static int is_activation_event(const char *type)`
+  - `open_urls_free` (function, line 280) `static void open_urls_free(char **u, size_t n)`
+  - `read_opens` (function, line 291) `static tab_status read_opens(tab *t, const char *page_url, int gesture,
+                         ...`
+  - `ws_ops_free` (function, line 337) `static void ws_ops_free(tab_ws_op *ops, size_t n)`
+  - `read_ws` (function, line 346) `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)`
+  - `read_scroll` (function, line 413) `static tab_status read_scroll(tab *t, tab_page *out)`
+  - `gate_js_nav` (function, line 439) `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,
+       ...`
+  - `tab_load` (function, line 461) `tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)`
+  - `tab_set_preview` (function, line 465) `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx)`
+  - `tab_set_cancel` (function, line 471) `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx)`
+  - `wait_reply` (function, line 476) `static int wait_reply(tab *t)`
+  - `tab_load_ex` (function, line 488) `tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out)`
+  - `tab_load_full` (function, line 492) `tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url,
+            ...`
+  - `tab_click` (function, line 712) `tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)`
+  - `do_click_at` (function, line 716) `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...`
+  - `tab_click_at` (function, line 731) `tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out)`
+  - `tab_tick` (function, line 736) `tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)`
+  - `do_submit` (function, line 746) `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)`
+  - `tab_submit` (function, line 774) `tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)`
+  - `tab_dispatch_event` (function, line 822) `tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
+                              const ch...`
+  - `tab_dispatch_mouse` (function, line 866) `tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
+                              const ch...`
+  - `tab_read_view` (function, line 876) `tab_status tab_read_view(tab *t, tab_page *out)`
+  - `tab_await_result` (function, line 880) `static tab_status tab_await_result(tab *t)`
+  - `tab_await_result_inner` (function, line 888) `static tab_status tab_await_result_inner(tab *t)`
+  - `tab_read_view_ex` (function, line 897) `static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture)`
+  - `tab_eval` (function, line 1019) `tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)`
+  - `tab_decode_image_op` (function, line 1060) `static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, size_t len,
+        ...`
+  - `tab_decode_image` (function, line 1107) `tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out)`
+  - `tab_decode_image_data_url` (function, line 1114) `tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out)`
+  - `tab_alive` (function, line 1128) `int tab_alive(const tab *t)`
+  - `tab_child_pid` (function, line 1134) `pid_t tab_child_pid(const tab *t)`
+  - `tab_close` (function, line 1138) `void tab_close(tab *t)`
+  - `dispose_main` (function, line 1159) `static void *dispose_main(void *arg)`
+  - `tab_dispose` (function, line 1161) `void tab_dispose(tab *t)`
+  - `tab_page_free` (function, line 1169) `void tab_page_free(tab_page *p)`
+  - `tab_eval_result_free` (function, line 1205) `void tab_eval_result_free(tab_eval_result *r)`
+  - `tab_image_free` (function, line 1214) `void tab_image_free(tab_image *img)`
+  - `tab_geometry_send` (function, line 1226) `static tab_status tab_geometry_send(tab *t, const int32_t *buf, size_t words)`
+  - `geometry_encode` (function, line 1244) `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)`
+  - `tab_set_geometry` (function, line 1254) `tab_status tab_set_geometry(tab *t, const jg_table *g)`
+  - `job_discard` (function, line 1268) `static void job_discard(tab *t)`
+  - `tab_async_sync` (function, line 1281) `static void tab_async_sync(tab *t)`
+  - `deliver_input` (function, line 1303) `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)`
+  - `job_main` (function, line 1321) `static void *job_main(void *arg)`
+  - `tab_async_fd` (function, line 1340) `int tab_async_fd(tab *t)`
+  - `tab_async_busy` (function, line 1349) `int tab_async_busy(const tab *t)`
+  - `tab_async_done` (function, line 1353) `int tab_async_done(const tab *t)`
+  - `job_start` (function, line 1360) `static tab_status job_start(tab *t)`
+  - `tab_tick_async` (function, line 1373) `tab_status tab_tick_async(tab *t, int elapsed_ms)`
+  - `tab_input_async` (function, line 1383) `tab_status tab_input_async(tab *t, iq_item *in)`
+  - `tab_geometry_async` (function, line 1398) `tab_status tab_geometry_async(tab *t, const jg_table *g)`
+  - `tab_async_finish` (function, line 1413) `tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)`
+  - `tab_popstate` (function, line 1435) `tab_status tab_popstate(tab *t, int index, tab_page *out)`
+  - `do_ws_event` (function, line 1442) `static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
+ ...`
+  - `tab_ws_event` (function, line 1461) `tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
+       ...`
+  - `tab_set_storage` (function, line 1467) `void tab_set_storage(tab *t, const char *blob, size_t len)`
+  - `tab_anchor_free` (function, line 1480) `void tab_anchor_free(tab_anchor *a)`
+  - `tab_anchor_query` (function, line 1486) `tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url,
+                 ...`
+  - `tab_anchor_query_ex` (function, line 1491) `tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url,
+              ...`
+  - `tab_async_join` (function, line 21) `static void tab_async_join(tab *t);`
+  - `tab_write_full` (function, line 1231) `&& tab_write_full(t->req_fd, &words, sizeof words) == 0 && tab_write_full(t->req_fd, buf, words * sizeof *buf) == 0);`
+  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+- Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `src/tab_internal.h`
 
 ## src/table_layout.c
 - Doc: table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md.
@@ -393,50 +483,5 @@ static int looks_like_host(const c...`
   - `WLG_POLL_MS` (macro, line 17) `#define WLG_POLL_MS`
 - Depends on: `include/wl_guard.h`
 
-## src/ws_hub.c
-- Doc: wh_job: One open, owned by its thread until handed over through the pipe.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wh_conn` (struct, line 24)
-  - `wh_hub` (struct, line 35)
-  - `wh_job` (struct, line 43)
-  - `used` (type_alias, line 23) `typedef struct wh_conn { int used;`
-  - `wfd` (type_alias, line 43) `typedef struct wh_job { int wfd;`
-  - `dup_str` (function, line 54) `static char *dup_str(const char *s)`
-  - `job_free` (function, line 63) `static void job_free(wh_job *j)`
-  - `job_str` (function, line 71) `static int job_str(wh_job *j, size_t slot, const char **field)`
-  - `open_thread` (function, line 79) `static void *open_thread(void *arg)`
-  - `conn_clear` (function, line 98) `static void conn_clear(wh_conn *c)`
-  - `find_id` (function, line 104) `static wh_conn *find_id(wh_hub *h, int id)`
-  - `find_token` (function, line 110) `static wh_conn *find_token(wh_hub *h, uint64_t token)`
-  - `wh_new` (function, line 116) `wh_hub *wh_new(void)`
-  - `wh_free` (function, line 129) `void wh_free(wh_hub *h)`
-  - `wh_notify_fd` (function, line 144) `int wh_notify_fd(const wh_hub *h)`
-  - `wh_open_async` (function, line 148) `int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg)`
-  - `wh_on_notify` (function, line 192) `void wh_on_notify(wh_hub *h, wh_emit_fn emit, void *ctx)`
-  - `wh_send` (function, line 221) `int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary)`
-  - `wh_close` (function, line 228) `void wh_close(wh_hub *h, int id)`
-  - `wh_close_all` (function, line 234) `void wh_close_all(wh_hub *h)`
-  - `wh_poll_fds` (function, line 240) `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap)`
-  - `fail_conn` (function, line 258) `static void fail_conn(wh_conn *c, int id, wh_emit_fn emit, void *ctx)`
-  - `wh_on_readable` (function, line 266) `void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx)`
-  - `wh_count` (function, line 314) `size_t wh_count(const wh_hub *h)`
-  - `_POSIX_C_SOURCE` (macro, line 6) `#define _POSIX_C_SOURCE`
-  - `WH_READS_PER_PUMP` (macro, line 21) `#define WH_READS_PER_PUMP`
-  - `WH_RECV_CHUNK` (macro, line 22) `#define WH_RECV_CHUNK`
-- Depends on: `include/ws_hub.h`
 
-## src/zoom.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `zm_clamp` (function, line 14) `int zm_clamp(int pct)`
-  - `zm_zoom_in` (function, line 20) `int zm_zoom_in(int pct)`
-  - `zm_zoom_out` (function, line 28) `int zm_zoom_out(int pct)`
-  - `zm_reset` (function, line 36) `int zm_reset(void)`
-  - `zm_scale` (function, line 40) `double zm_scale(int pct)`
-  - `zm_apply` (function, line 44) `double zm_apply(double base_px, int pct)`
-  - `ZM_LADDER_N` (macro, line 12) `#define ZM_LADDER_N`
-- Depends on: `include/zoom.h`
-
+Next: [KB_src_p13.md](KB_src_p13.md)

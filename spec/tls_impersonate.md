@@ -22,8 +22,9 @@ BoringSSL de Chrome): orden de extensiones distinto, sin GREASE al estilo Chrome
 
 Peor aún, hay una **contradicción interna que hoy nos delata**:
 
-- El UA declara **Firefox/128**. Firefox 128 **no** ofrece `X25519MLKEM768` en su ClientHello
-  (Firefox lo activó por defecto ~v132+).
+- (Histórico, hasta la tanda 121) El UA declaraba **Firefox/128**, que **no** ofrece `X25519MLKEM768`
+  en su ClientHello (Firefox lo activó por defecto ~v132+). Desde la tanda 121 el UA es **Firefox/153
+  ESR**, que sí lo ofrece: la contradicción de grupo desaparece; queda la de orden/extensiones.
 - Nuestro ClientHello **sí** ofrece `X25519MLKEM768` (Principio 5, PQ-by-default).
 - Resultado: *"dice Firefox 128 pero manda MLKEM con ordering de OpenSSL"* → mismatch JA3↔UA → bot.
 

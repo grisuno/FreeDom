@@ -92,6 +92,46 @@ static void test_harden_kills_denied_syscall(void **state) {
     assert_int_equal(WTERMSIG(st), SIGSYS);
 }
 
+/* Decoder filter: an open fails with EACCES and the process lives on (FFmpeg's lazy gconv
+ * load), but everything else outside the allowlist still kills, and W^X still holds. */
+static void test_harden_decoder_soft_open(void **state) {
+    (void)state;
+    assert_true(os_decoder_soft_denies(__NR_openat));
+    assert_false(os_decoder_soft_denies(__NR_socket));
+    assert_false(os_decoder_soft_denies(__NR_execve));
+    pid_t pid = fork();
+    assert_true(pid >= 0);
+    if (pid == 0) {
+        if (os_harden_decoder() != OS_OK) _exit(98);
+        long r = syscall(__NR_openat, AT_FDCWD, "/etc/hostname", O_RDONLY, 0);
+        _exit((r < 0 && errno == EACCES) ? 7 : 9);
+    }
+    int st = 0;
+    assert_int_equal(waitpid(pid, &st, 0), pid);
+    assert_true(WIFEXITED(st));
+    assert_int_equal(WEXITSTATUS(st), 7);
+    pid = fork();
+    assert_true(pid >= 0);
+    if (pid == 0) {
+        if (os_harden_decoder() != OS_OK) _exit(98);
+        void *x = mmap(NULL, 4096, PROT_READ | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+        _exit(x == MAP_FAILED ? 11 : 10);   /* W^X kills before either */
+    }
+    assert_int_equal(waitpid(pid, &st, 0), pid);
+    assert_true(WIFSIGNALED(st));
+    assert_int_equal(WTERMSIG(st), SIGSYS);
+    pid = fork();
+    assert_true(pid >= 0);
+    if (pid == 0) {
+        if (os_harden_decoder() != OS_OK) _exit(98);
+        (void)syscall(__NR_socket, AF_INET, SOCK_STREAM, 0);
+        _exit(0);
+    }
+    assert_int_equal(waitpid(pid, &st, 0), pid);
+    assert_true(WIFSIGNALED(st));
+    assert_int_equal(WTERMSIG(st), SIGSYS);
+}
+
 /* KILL: an allowed syscall must pass and let the child exit cleanly. */
 static void test_harden_allows_permitted_syscall(void **state) {
     (void)state;
@@ -332,6 +372,44 @@ static void test_namespace_isolate_changes_netns(void **state) {
     assert_true(code == 42 || code == 80); /* isolated, or skipped on a locked host */
 }
 
+/* Helper denylist (GPU process): the pure mirror names the escapes and keeps the driver's
+ * ordinary calls; enforced, exec kills, a network socket is refused, AF_UNIX and files work. */
+static void test_helper_denylist(void **state) {
+    (void)state;
+    assert_true(os_helper_denies(SYS_execve));
+    assert_true(os_helper_denies(SYS_ptrace));
+    assert_true(os_helper_denies(SYS_connect));
+    assert_true(os_helper_denies(SYS_io_uring_setup));
+    assert_true(os_helper_denies(SYS_bpf));
+    assert_false(os_helper_denies(SYS_ioctl));
+    assert_false(os_helper_denies(SYS_mmap));
+    assert_false(os_helper_denies(SYS_openat));
+    assert_false(os_helper_denies(SYS_clone));
+    pid_t pid = fork();
+    assert_true(pid >= 0);
+    if (pid == 0) {
+        if (os_helper_harden() != OS_OK) _exit(2);
+        int u = socket(AF_UNIX, SOCK_STREAM, 0);
+        if (u < 0) _exit(3);
+        close(u);
+        errno = 0;
+        if (socket(AF_INET, SOCK_STREAM, 0) >= 0 || errno != EACCES) _exit(4);
+        int f = open("/dev/null", O_RDONLY);
+        if (f < 0) _exit(5);
+        close(f);
+        char *argv[] = { (char *)"true", NULL };
+        errno = 0;
+        execve("/bin/true", argv, NULL);
+        if (errno != EACCES) _exit(6);
+        syscall(SYS_ptrace, 0L, 0L, 0L, 0L);   /* PTRACE_TRACEME: killed */
+        _exit(7);
+    }
+    int st = 0;
+    assert_int_equal(waitpid(pid, &st, 0), pid);
+    assert_true(WIFSIGNALED(st));
+    assert_int_equal(WTERMSIG(st), SIGSYS);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_policy_allows_safe),
@@ -339,6 +417,7 @@ int main(void) {
         cmocka_unit_test(test_policy_denies_io_uring),
         cmocka_unit_test(test_policy_size),
         cmocka_unit_test(test_harden_kills_denied_syscall),
+        cmocka_unit_test(test_harden_decoder_soft_open),
         cmocka_unit_test(test_harden_allows_permitted_syscall),
         cmocka_unit_test(test_harden_errno_denies_with_eperm),
         cmocka_unit_test(test_harden_kills_io_uring_setup),
@@ -352,6 +431,7 @@ int main(void) {
         cmocka_unit_test(test_landlock_allow_read),
         cmocka_unit_test(test_namespace_flags),
         cmocka_unit_test(test_namespace_isolate_changes_netns),
+        cmocka_unit_test(test_helper_denylist),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

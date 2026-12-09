@@ -887,9 +887,26 @@ static void test_node_id_carried_on_input(void **state) {
     pv_free(v);
 }
 
+/* A replaced element (<img>, <canvas>) is an element too: page JS reads its geometry by this
+ * handle (a WebGL canvas's clientWidth was 0 in the window, and get.webgl.org drew nothing). */
+static void test_node_id_carried_on_image(void **state) {
+    (void)state;
+    pv_view *v = pv_new();
+    assert_int_equal(pv_append_image(v, 0, 1, "Logo", "https://example.com/l.png", 200, 80), PV_OK);
+    pv_set_node_id(v, 91);
+    rd_doc *d = NULL;
+    assert_int_equal(rd_build(v, rdp_caps_safe(), TOP, &d), RD_OK);
+    const rd_block *im = first_kind(d, RD_IMAGE);
+    assert_non_null(im);
+    assert_int_equal(im->node_id, 91);
+    rd_free(d);
+    pv_free(v);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_node_id_carried_on_input),
+        cmocka_unit_test(test_node_id_carried_on_image),
         cmocka_unit_test(test_build_null_out),
         cmocka_unit_test(test_frame_scheme_is_never_fetched_and_gated_by_images),
         cmocka_unit_test(test_container_carried_by_default),

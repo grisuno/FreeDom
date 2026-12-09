@@ -84,6 +84,10 @@ _Static_assert(FX_GL_SPAN_MAX == CSS_GRID_SPAN_MAX, "grid span caps must agree")
  * resolution produced. ival indexes the sheet's raw pool. */
 #define P_META_CUSTOM (P_NSLOTS + 1)
 #define P_META_VARSRC (P_NSLOTS + 2)
+/* Like P_META_VARSRC, for a value holding container query units (cqw...): re-resolved for
+ * EVERY element against its nearest query container (spec/css_length.md section 12), the
+ * span after it being the viewport meaning. */
+#define P_META_CQSRC (P_NSLOTS + 3)
 /* Raw-pool entries per sheet (anti-DoS); past it a declaration keeps only its
  * page-global meaning. */
 #define CSS_MAX_RAW ((size_t)1 << 20)

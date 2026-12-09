@@ -142,7 +142,7 @@ Converts a packed 0xRRGGBB author color into a theme RGB triple.
 
 *Calls:* [`cc_unpack`](src.css_color.c.md#cc_unpack)
 
-*Called by:* [`block_text_style`](gui.bui_flow.c.md#block_text_style), [`set_packed_rgba`](gui.bui_load.c.md#set_packed_rgba), [`paint_box_decoration`](gui.bui_paint.c.md#paint_box_decoration), [`paint_content_row_ex`](gui.bui_paint.c.md#paint_content_row_ex), [`bui_pop_group_composite`](gui.bui_stack.c.md#bui_pop_group_composite)
+*Called by:* [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`block_text_style`](gui.bui_flow.c.md#block_text_style), [`set_packed_rgba`](gui.bui_load.c.md#set_packed_rgba), [`paint_box_decoration`](gui.bui_paint.c.md#paint_box_decoration), [`paint_content_row_ex`](gui.bui_paint.c.md#paint_content_row_ex), [`bui_pop_group_composite`](gui.bui_stack.c.md#bui_pop_group_composite)
 
 ---
 

@@ -37,6 +37,9 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_find_text.c` -> `include/find_text.h`
 - `fuzz/fuzz_frame_broker.c` -> `include/frame_broker.h`
 - `fuzz/fuzz_freebug.c` -> `include/freebug.h`
+- `fuzz/fuzz_gl_wire.c` -> `include/gl_wire.h`
+- `fuzz/fuzz_gpu_exec.c` -> `include/gl_wire.h`
+- `fuzz/fuzz_gpu_exec.c` -> `include/gpu_proc.h`
 - `fuzz/fuzz_grid_minmax.c` -> `include/flex_layout.h`
 - `fuzz/fuzz_group_index.c` -> `include/group_index.h`
 - `fuzz/fuzz_hls.c` -> `include/hls.h`
@@ -273,6 +276,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/js_trusted.h` -> `include/js_dom.h`
 - `include/js_trusted.h` -> `include/js_sandbox.h`
 - `include/js_wasm.h` -> `include/js_dom.h`
+- `include/js_webgl.h` -> `include/js_dom.h`
 - `include/page_load.h` -> `include/tab.h`
 - `include/page_view.h` -> `include/css.h`
 - `include/page_view.h` -> `include/dom.h`
@@ -427,6 +431,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/freedom.c` -> `include/fb_panes.h`
 - `src/freedom.c` -> `include/frame_host.h`
 - `src/freedom.c` -> `include/freebug.h`
+- `src/freedom.c` -> `include/gpu_proc.h`
 - `src/freedom.c` -> `include/hls.h`
 - `src/freedom.c` -> `include/host_conf.h`
 - `src/freedom.c` -> `include/hostblock.h`
@@ -452,6 +457,12 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/freedom.c` -> `include/webfont.h`
 - `src/freedom.c` -> `include/webfont_load.h`
 - `src/freedom.c` -> `include/wl_display.h`
+- `src/gl_wire.c` -> `include/gl_wire.h`
+- `src/gpu_exec.c` -> `include/gl_wire.h`
+- `src/gpu_exec.c` -> `include/gpu_proc.h`
+- `src/gpu_proc.c` -> `include/gl_wire.h`
+- `src/gpu_proc.c` -> `include/gpu_proc.h`
+- `src/gpu_proc.c` -> `include/os_sandbox.h`
 - `src/group_index.c` -> `include/group_index.h`
 - `src/hls.c` -> `include/hls.h`
 - `src/hls.c` -> `include/request_policy.h`
@@ -485,16 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/js_canvas.c` -> `src/js_native_internal.h`
 - `src/js_custom_elements.c` -> `src/js_custom_elements.h`
 - `src/js_custom_elements.c` -> `src/js_native_internal.h`
-- `src/js_dom.c` -> `include/dom.h`
-- `src/js_dom.c` -> `include/freebug.h`
-- `src/js_dom.c` -> `include/html_parse.h`
-- `src/js_dom.c` -> `include/js_dom.h`
-- `src/js_dom.c` -> `include/js_intl.h`
-- `src/js_dom.c` -> `include/js_sandbox.h`
-- `src/js_dom.c` -> `include/web_storage.h`
-- `src/js_dom.c` -> `src/js_custom_elements.h`
-- `src/js_dom.c` -> `src/js_dom_ext.h`
-- `src/js_dom.c` -> `src/js_dom_internal.h`
-- `src/js_dom.c` -> `src/js_location_internal.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

@@ -43,7 +43,7 @@ JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)
 
 **Returns:** `JSClassID`
 
-*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jw_install`](src.js_wasm.c.md#jw_install)
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jw_install`](src.js_wasm.c.md#jw_install), [`jgl_install`](src.js_webgl.c.md#jgl_install)
 
 ---
 
@@ -68,7 +68,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 **Returns:** `JSValue`
 
-*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jd_pop_state`](src.js_location.c.md#jd_pop_state), [`jd_set_location`](src.js_location.c.md#jd_set_location), [`jd_take_history`](src.js_location.c.md#jd_take_history), [`jd_take_scroll`](src.js_location.c.md#jd_take_scroll), [`jm_install`](src.js_media.c.md#jm_install), [`jn_seal`](#jn_seal), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_observers`](src.js_trusted.c.md#jt_enable_observers) and 10 more
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jd_pop_state`](src.js_location.c.md#jd_pop_state), [`jd_set_location`](src.js_location.c.md#jd_set_location), [`jd_take_history`](src.js_location.c.md#jd_take_history), [`jd_take_scroll`](src.js_location.c.md#jd_take_scroll), [`jm_install`](src.js_media.c.md#jm_install), [`jn_seal`](#jn_seal), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_observers`](src.js_trusted.c.md#jt_enable_observers) and 11 more
 
 ---
 
@@ -76,7 +76,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 ### `jn_seal`
 
-`function` | [src/js_native.c:175](../../src/js_native.c#L175)
+`function` | [src/js_native.c:183](../../src/js_native.c#L183)
 
 ```c
 int jn_seal(js_context *ctx)

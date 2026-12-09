@@ -96,7 +96,8 @@ jd_status jt_enable_windows(js_context *ctx, int has_opener);
 /* Installs window.parent/window.top, iframe.contentWindow and cross-window postMessage for a
  * trusted page. frame_id is 0 for the top document and >0 for a document the parent loaded into
  * an iframe (then parent/top are proxies; in the top document both are the window itself). The
- * worker only records ops; the parent routes with frame_broker and re-checks every origin. */
+ * worker only records ops; the parent routes with frame_broker and re-checks every origin. A
+ * same-origin frame's window is its own realm (js_install_realms; spec/js_sandbox.md 7c). */
 jd_status jt_enable_frames(js_context *ctx, int frame_id);
 
 /* Installs the WebSocket constructor (trusted host only). The worker never opens a
