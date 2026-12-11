@@ -1,6 +1,6 @@
 # freedom-0.0.3
 
-> Static analysis knowledge base for freedom-0.0.3: 18 communities, 550 files, 2897 imports, 4 languages, 11263 symbols.
+> Static analysis knowledge base for freedom-0.0.3: 21 communities, 554 files, 2927 imports, 4 languages, 11311 symbols.
 
 Generated offline by readmenator (zero LLM tokens). Start with the wiki index for the big picture, then the agent INDEX for file lookup.
 
@@ -11,8 +11,8 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/API.md](md/readmenator-agent/API.md): readfuzzstats (function) app.py:30 def readfuzzstats() -- Reads the current status of the active AFL++ fuzzing session.
 - [readmenator-agent/API_p10.md](md/readmenator-agent/API_p10.md): Depends on: include/csscolor.h, include/cssdecl.h, include/cssgradient.h, include/csslength.h, include/cssselect.h, include/cssvalues.h
 - [readmenator-agent/API_p11.md](md/readmenator-agent/API_p11.md): Depends on: include/cssselect.h, include/cssvars.h
-- [readmenator-agent/API_p12.md](md/readmenator-agent/API_p12.md): Depends on: include/glwire.h, include/gpuproc.h, include/ossandbox.h
-- [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/antifp.h, include/jsenv.h, include/jssandbox.h, include/sha2.h, src/jsnativeinternal.h
+- [readmenator-agent/API_p12.md](md/readmenator-agent/API_p12.md): Depends on: include/glwire.h, include/gpuproc.h
+- [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/dom.h, include/jsdom.h
 - [readmenator-agent/API_p14.md](md/readmenator-agent/API_p14.md): Depends on: include/ossandbox.h
 - [readmenator-agent/API_p15.md](md/readmenator-agent/API_p15.md): Depends on: include/diskstore.h, include/profile.h
 - [readmenator-agent/API_p16.md](md/readmenator-agent/API_p16.md): Depends on: include/subreqbatch.h
@@ -23,15 +23,15 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/API_p5.md](md/readmenator-agent/API_p5.md): Depends on: gui/browseruiinternal.h, include/aboutpage.h, include/anchor.h, include/appmenu.h, include/blockflow.h, include/boxblur.h, include/boxhit.h...
 - [readmenator-agent/API_p6.md](md/readmenator-agent/API_p6.md): Depends on: include/htmlparse.h
 - [readmenator-agent/API_p7.md](md/readmenator-agent/API_p7.md): Imported by: fuzz/fuzznavtoken.c, gui/buiwindow.h, src/navtoken.c, tests/testnavtoken.c
-- [readmenator-agent/API_p8.md](md/readmenator-agent/API_p8.md): Depends on: include/hls.h
+- [readmenator-agent/API_p8.md](md/readmenator-agent/API_p8.md): Imported by: src/browser.c, src/diskstore.c, src/dom.c, src/hostblock.c, src/htmlparse.c, src/mediadecoder.c, src/pageviewinternal.h, src/renderdoc.c...
 - [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Depends on: src/cssinternal.h
 - [readmenator-agent/ARCHITECTURE.md](md/readmenator-agent/ARCHITECTURE.md): fuzz/fuzzanchor.c -> include/anchor.h
-- [readmenator-agent/ARCHITECTURE_p2.md](md/readmenator-agent/ARCHITECTURE_p2.md): src/jsdom.c -> include/dom.h
+- [readmenator-agent/ARCHITECTURE_p2.md](md/readmenator-agent/ARCHITECTURE_p2.md): src/jscustomelements.c -> src/jsnativeinternal.h
 - [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): app.py -> logging, mcp.server.fastmcp, os, subprocess, sys
 - [readmenator-agent/CONCEPTS.md](md/readmenator-agent/CONCEPTS.md): Nouns map atomically to file sets (EXTRACTED); verbs aggregate structural edges (INFERRED).
 - [readmenator-agent/INDEX_p2.md](md/readmenator-agent/INDEX_p2.md)
 - [readmenator-agent/KB_fuzz.md](md/readmenator-agent/KB_fuzz.md): Doc: Fuzzer for anchor (spec/anchor.md) and urlsplitlocation: a hostile document x a
-- [readmenator-agent/KB_fuzz_p2.md](md/readmenator-agent/KB_fuzz_p2.md): Depends on: include/tlsimpersonate.h
+- [readmenator-agent/KB_fuzz_p2.md](md/readmenator-agent/KB_fuzz_p2.md): LLVMFuzzerTestOneInput (function, line 25) int LLVMFuzzerTestOneInput(const uint8t data, sizet size)
 - [readmenator-agent/KB_gui.md](md/readmenator-agent/KB_gui.md): Doc: nowms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer, the...
 - [readmenator-agent/KB_gui_p2.md](md/readmenator-agent/KB_gui_p2.md): Doc: publishgeometry: Hands the window's final layout to a TRUSTED page's JS.
 - [readmenator-agent/KB_gui_p3.md](md/readmenator-agent/KB_gui_p3.md): Doc: vread: EINTR/EAGAIN-safe pipe read — loops until all bytes arrive or hard error.
@@ -41,10 +41,10 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/KB_include_p2.md](md/readmenator-agent/KB_include_p2.md): Doc: cssstyle: A resolved presentation.
 - [readmenator-agent/KB_include_p3.md](md/readmenator-agent/KB_include_p3.md): Doc: cssattrmatch: Sub-selector for :not()/:is()/:where(): a simple compound with only...
 - [readmenator-agent/KB_include_p4.md](md/readmenator-agent/KB_include_p4.md): FREEDOMCONFIGH (macro, line 14) #define FREEDOMCONFIGH
-- [readmenator-agent/KB_include_p5.md](md/readmenator-agent/KB_include_p5.md): Doc: jdtakehistory: Drains the history operations page JS performed since the last call: an owned...
+- [readmenator-agent/KB_include_p5.md](md/readmenator-agent/KB_include_p5.md): Doc: jiinstall: Installs Intl and the Number/BigInt/Date toLocale methods that delegate to it. ...
 - [readmenator-agent/KB_include_p6.md](md/readmenator-agent/KB_include_p6.md): Doc: pvrun: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt...
 - [readmenator-agent/KB_include_p7.md](md/readmenator-agent/KB_include_p7.md): Doc: shadigestlen: sha2 -- one-shot SHA-1 / SHA-256 / SHA-384 / SHA-512 (FIPS 180-4), pure and...
-- [readmenator-agent/KB_include_p8.md](md/readmenator-agent/KB_include_p8.md): Doc: wfnamehash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
+- [readmenator-agent/KB_include_p8.md](md/readmenator-agent/KB_include_p8.md): Doc: wccaps: Full capability table for one page.
 - [readmenator-agent/KB_root.md](md/readmenator-agent/KB_root.md): Doc: Author: Gris Iscomeback Email: grisun0[at]proton[dot]me Creation Date: 06/18/2026 License: GPL...
 - [readmenator-agent/KB_src.md](md/readmenator-agent/KB_src.md): Doc: matchci: Length of the case-insensitive match of the literal lit at s, or 0 when s does not ...
 - [readmenator-agent/KB_src_p10.md](md/readmenator-agent/KB_src_p10.md): Doc: isboldtag: Tags the user-agent sheet renders bold.

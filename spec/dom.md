@@ -269,3 +269,39 @@ crear un nodo suelto (`dom_create_element`, `dom_clone_node`: no se pinta hasta 
 Consumidor: el tick perezoso del worker (`spec/tab.md`, "Tick sin cambios"). Toda mutacion del
 arbol pasa por `dom.c` (ningun otro modulo llama a los mutadores de Lexbor tras el parseo): un
 mutador nuevo fuera de `dom.c` romperia esa garantia.
+
+## 11. Contenido de `<template>` parseado (2026-12-10)
+
+El parser HTML (Lexbor, HTML §13.2.6.4.7) NO pone los hijos de un `<template>` en el arbol: los
+deja en el fragmento `content` del elemento. El JS ve `template.content` como un fragmento sobre
+un *holder* suelto; sin este puente, todo `<template>` servido por el servidor salia VACIO para
+el JS (Reddit transmite su feed como `<template for=…>` y un custom element lo adopta: feed en
+blanco).
+
+`dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)` mueve
+los nodos del fragmento `content` de `tmpl` al final de `holder`, en orden.
+
+- **Dado** un `<template>` parseado con hijos, **cuando** se llama con un `holder` elemento,
+  **entonces** el holder recibe esos nodos (texto incluido) y el fragmento queda vacio: una
+  segunda llamada no mueve nada y devuelve `DOM_OK`.
+- **Dado** `tmpl` que no es un `<template>`, o `holder` invalido / igual a `tmpl`, **entonces**
+  `DOM_ERR_NULL_ARG` y nada cambia.
+- Mueve el contador de mutaciones (sobrecuenta segura: el holder esta suelto).
+- Contenido inerte: el arbol renderizado no cambia (el holder no esta en el documento).
+
+## 12. Leer el texto no hace crecer el documento (2026-12-10)
+
+`lxb_dom_node_text_content` copia el texto al *pool* del documento en CADA llamada y nadie la
+liberaba: `dom_text_content` (getter `textContent` del JS, firma de `getComputedStyle` sobre todos
+los `<style>`, `@import` en línea) perdía una copia por lectura. Medido en reddit en la ventana
+real: 651 MB vivos de estas copias en ~30 s y el worker en 3,6 GB (antes del tope de
+`os_sandbox.md` §14, el OOM killer del kernel a ~20 GB).
+
+- Un elemento con UN solo hijo de texto devuelve ese texto prestado, sin copia.
+- Si no, la concatenación vive en un único *scratch* por índice: la siguiente lectura lo libera
+  (`lxb_dom_document_destroy_text` sobre el documento dueño del nodo). El resultado es válido hasta
+  la siguiente llamada a `dom_text_content` o la siguiente mutación; quien lo quiera conservar, lo
+  copia. El *scratch* vive en el pool del documento y se va con él.
+- **Dado** un `<style>` de 64 KiB y 400 lecturas alternadas con un `<p>` mixto, **entonces** la
+  memoria del proceso no crece más que unas pocas copias (`test_text_content_reads_do_not_grow`).
+- La misma fuga en `hp_extract_scripts` (texto de cada script en línea) se libera tras duplicarlo.

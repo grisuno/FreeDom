@@ -88,7 +88,7 @@ static uint64_t sig_mix(uint64_t h, const char *s, size_t n) {
 /* What the retained cascade depends on: every <style> text plus the attributes of
  * <html>/<body> (class/data-* theme palettes are scoped by them). Cheap, and unchanged
  * by the style/class writes of a script that merely reads computed values back. */
-static uint64_t computed_signature(const dom_index *idx) {
+static uint64_t computed_signature(dom_index *idx) {
     uint64_t h = 1469598103934665603ULL;
     dom_node_id ids_stack[256];
     dom_node_id *ids = ids_stack;
@@ -537,6 +537,7 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js,
     }
     /* indexedDB lives in page memory and only for a trusted host (like localStorage in RAM). */
     if (run_js && net_allowed) (void)jd_install_indexeddb(js);
+    if (run_js && net_allowed) (void)js_set_memory_limit(js, FC_TRUSTED_JS_HEAP_BYTES);
     /* navigator.geolocation: only a trusted host, only when the user fixed a place. */
     if (run_js && net_allowed && idn_cfg.geo_mode == IDN_GEO_FIXED)
         (void)jd_install_geolocation(js, idn_cfg.geo_lat, idn_cfg.geo_lon, idn_cfg.geo_accuracy_m);

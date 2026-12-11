@@ -396,7 +396,7 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js, int ne
 
 **Returns:** `int`
 
-*Calls:* [`dom_build`](src.dom.c.md#dom_build), [`hp_config_default`](src.html_parse.c.md#hp_config_default), [`hp_parse`](src.html_parse.c.md#hp_parse), [`jd_install`](src.js_dom.c.md#jd_install), [`jd_install_console`](src.js_dom.c.md#jd_install_console), [`jd_rebind`](src.js_dom.c.md#jd_rebind), [`jd_install_geolocation`](src.js_dom_ext.c.md#jd_install_geolocation), [`jd_install_indexeddb`](src.js_dom_ext.c.md#jd_install_indexeddb), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jd_click_state_new`](src.js_events.c.md#jd_click_state_new), [`jd_install_events`](src.js_events.c.md#jd_install_events) and 9 more
+*Calls:* [`dom_build`](src.dom.c.md#dom_build), [`hp_config_default`](src.html_parse.c.md#hp_config_default), [`hp_parse`](src.html_parse.c.md#hp_parse), [`jd_install`](src.js_dom.c.md#jd_install), [`jd_install_console`](src.js_dom.c.md#jd_install_console), [`jd_rebind`](src.js_dom.c.md#jd_rebind), [`jd_install_geolocation`](src.js_dom_ext.c.md#jd_install_geolocation), [`jd_install_indexeddb`](src.js_dom_ext.c.md#jd_install_indexeddb), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jd_click_state_new`](src.js_events.c.md#jd_click_state_new), [`jd_install_events`](src.js_events.c.md#jd_install_events) and 10 more
 
 ---
 
@@ -424,7 +424,7 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js, int ne
 
 ### `write_view`
 
-`function` | [src/tab_child.c:561](../../src/tab_child.c#L561)
+`function` | [src/tab_child.c:562](../../src/tab_child.c#L562)
 
 ```c
 int write_view(int wfd, const pv_view *v)
@@ -447,7 +447,7 @@ int write_view(int wfd, const pv_view *v)
 
 ### `FB_MAX_FILE_BYTES`
 
-`function` | [src/tab_child.c:1022](../../src/tab_child.c#L1022)
+`function` | [src/tab_child.c:1023](../../src/tab_child.c#L1023)
 
 ```c
 * FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify * the stream. ...
@@ -475,7 +475,7 @@ It is not counted against FB_MAX_TOTAL_BYTES: entries are capped, so total file 
 
 ### `budget_remaining_ms`
 
-`function` | [src/tab_child.c:1052](../../src/tab_child.c#L1052)
+`function` | [src/tab_child.c:1053](../../src/tab_child.c#L1053)
 
 ```c
 uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)
@@ -500,7 +500,7 @@ Used to share one page-wide JS budget across the inline scripts run individually
 
 ### `ctype_is_javascript`
 
-`function` | [src/tab_child.c:1066](../../src/tab_child.c#L1066)
+`function` | [src/tab_child.c:1067](../../src/tab_child.c#L1067)
 
 ```c
 int ctype_is_javascript(const char *ctype)
@@ -522,7 +522,7 @@ Content-Type gate for an external script's response (anti type-confusion, fail c
 
 ### `ctype_is_css`
 
-`function` | [src/tab_child.c:1075](../../src/tab_child.c#L1075)
+`function` | [src/tab_child.c:1076](../../src/tab_child.c#L1076)
 
 ```c
 int ctype_is_css(const char *ctype)
@@ -544,7 +544,7 @@ Content-Type gate for an external stylesheet (Hito 27), same shape as the script
 
 ### `log_external_skip`
 
-`function` | [src/tab_child.c:1083](../../src/tab_child.c#L1083)
+`function` | [src/tab_child.c:1084](../../src/tab_child.c#L1084)
 
 ```c
 void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src)
@@ -571,7 +571,7 @@ The raw hostile src is bounded by the message buffer; freebug caps the entry.
 
 ### `run`
 
-`function` | [src/tab_child.c:1096](../../src/tab_child.c#L1096)
+`function` | [src/tab_child.c:1097](../../src/tab_child.c#L1097)
 
 ```c
 * already contains a PV_VIDEO run (avoids duplicates on repeated injection). * Call after every ...

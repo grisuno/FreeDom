@@ -1,6 +1,16 @@
 # Subsystem: include (page 5 of 8)
 Previous: [KB_include_p4.md](KB_include_p4.md)
 
+## include/js_intl.h
+- Doc: ji_install: Installs `Intl` and the Number/BigInt/Date toLocale* methods that delegate to it. *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ji_install` (function, line 16) `int ji_install(js_context *ctx);`
+  - `FREEDOM_JS_INTL_H` (macro, line 6) `#define FREEDOM_JS_INTL_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_intl.c`, `tests/test_js_intl.c`
+
 ## include/js_location.h
 - Doc: jd_take_history: Drains the history operations page JS performed since the last call: an owned...
 - Layer: utility
@@ -64,21 +74,21 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `js_stack_limit_for` (function, line 75) `size_t js_stack_limit_for(size_t soft_stack);`
   - `js_prime_stack_limit` (function, line 79) `void js_prime_stack_limit(void);`
   - `js_context_free` (function, line 96) `void js_context_free(js_context *ctx);`
-  - `loaded` (function, line 129) `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
-  - `js_set_module_host` (function, line 134) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);`
-  - `js_loc_from_stack` (function, line 156) `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);`
-  - `js_task_begin` (function, line 162) `void js_task_begin(js_context *ctx);`
-  - `js_set_time_budget` (function, line 169) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);`
-  - `out` (function, line 174) `* into out (NUL-terminated, truncated at cap);`
-  - `js_profile_enable` (function, line 177) `void js_profile_enable(js_context *ctx);`
-  - `js_profile_report` (function, line 178) `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
-  - `silently` (function, line 182) `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
-  - `js_throws_report` (function, line 187) `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
-  - `global` (function, line 192) `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
-  - `js_result_free` (function, line 198) `void js_result_free(js_result *res);`
-  - `js_pump_jobs` (function, line 206) `int js_pump_jobs(js_context *ctx, int max_jobs);`
-  - `handle` (function, line 209) `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
-  - `js_set_current_script` (function, line 218) `void js_set_current_script(js_context *ctx, const char *src, const char *type);`
+  - `loaded` (function, line 134) `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
+  - `js_set_module_host` (function, line 139) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);`
+  - `js_loc_from_stack` (function, line 161) `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);`
+  - `js_task_begin` (function, line 167) `void js_task_begin(js_context *ctx);`
+  - `js_set_time_budget` (function, line 174) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);`
+  - `out` (function, line 179) `* into out (NUL-terminated, truncated at cap);`
+  - `js_profile_enable` (function, line 182) `void js_profile_enable(js_context *ctx);`
+  - `js_profile_report` (function, line 183) `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+  - `silently` (function, line 187) `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
+  - `js_throws_report` (function, line 192) `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+  - `global` (function, line 197) `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
+  - `js_result_free` (function, line 203) `void js_result_free(js_result *res);`
+  - `js_pump_jobs` (function, line 211) `int js_pump_jobs(js_context *ctx, int max_jobs);`
+  - `handle` (function, line 214) `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
+  - `js_set_current_script` (function, line 223) `void js_set_current_script(js_context *ctx, const char *src, const char *type);`
   - `FREEDOM_JS_SANDBOX_H` (macro, line 2) `#define FREEDOM_JS_SANDBOX_H`
   - `JS_LOC_FILE_MAX` (macro, line 64) `#define JS_LOC_FILE_MAX`
   - `JS_DEFAULT_MAX_SOURCE` (macro, line 66) `#define JS_DEFAULT_MAX_SOURCE`
@@ -87,12 +97,12 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `JS_MAX_STACK_LIMIT` (macro, line 69) `#define JS_MAX_STACK_LIMIT`
   - `JS_DEFAULT_STACK_LIMIT` (macro, line 70) `#define JS_DEFAULT_STACK_LIMIT`
   - `JS_DEFAULT_TIME_BUDGET` (macro, line 71) `#define JS_DEFAULT_TIME_BUDGET`
-  - `JS_MODULE_MAX` (macro, line 120) `#define JS_MODULE_MAX`
-  - `JS_MODULE_BYTES_MAX` (macro, line 121) `#define JS_MODULE_BYTES_MAX`
-  - `JS_PROFILE_PERIOD_MS` (macro, line 176) `#define JS_PROFILE_PERIOD_MS`
-  - `JS_THROW_SLOTS` (macro, line 185) `#define JS_THROW_SLOTS`
-  - `JS_REALM_MAX` (macro, line 226) `#define JS_REALM_MAX`
-  - `JS_REJECT_MAX` (macro, line 229) `#define JS_REJECT_MAX`
+  - `JS_MODULE_MAX` (macro, line 125) `#define JS_MODULE_MAX`
+  - `JS_MODULE_BYTES_MAX` (macro, line 126) `#define JS_MODULE_BYTES_MAX`
+  - `JS_PROFILE_PERIOD_MS` (macro, line 181) `#define JS_PROFILE_PERIOD_MS`
+  - `JS_THROW_SLOTS` (macro, line 190) `#define JS_THROW_SLOTS`
+  - `JS_REALM_MAX` (macro, line 231) `#define JS_REALM_MAX`
+  - `JS_REJECT_MAX` (macro, line 234) `#define JS_REJECT_MAX`
 - Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_dom.h`, `include/js_env.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_trusted.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_media.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_sandbox.c`
 
 ## include/js_trusted.h
@@ -347,24 +357,24 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
 - Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/net_realm.c`, `tests/test_net_realm.c`
 
 ## include/os_sandbox.h
-- Doc: os_violation: function (os_policy_allows) that mirrors the installed BPF program.
+- Doc: os_violation: See spec/os_sandbox.md for the full contract.  typedef enum os_status { OS_OK = 0...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `os_fs_rule` (struct, line 124)
+  - `os_fs_rule` (struct, line 131)
   - `os_status` (enum, line 21)
-  - `os_violation` (enum, line 30)
-  - `os_fs_access` (enum, line 118)
-  - `flags` (function, line 39) `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
-  - `os_policy_size` (function, line 43) `size_t os_policy_size(void);`
-  - `os_prot_allowed` (function, line 52) `int os_prot_allowed(long syscall_nr, unsigned long prot);`
-  - `denied` (function, line 59) `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
-  - `os_decoder_soft_denies` (function, line 68) `int os_decoder_soft_denies(long syscall_nr);`
-  - `os_helper_denies` (function, line 85) `int os_helper_denies(long syscall_nr);`
-  - `namespace` (function, line 91) `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
-  - `os_namespace_flags` (function, line 97) `int os_namespace_flags(void);`
-  - `os_landlock_abi` (function, line 130) `int os_landlock_abi(void);`
-  - `rights` (function, line 135) `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...`
+  - `os_violation` (enum, line 31)
+  - `os_fs_access` (enum, line 125)
+  - `flags` (function, line 40) `* permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);`
+  - `os_policy_size` (function, line 44) `size_t os_policy_size(void);`
+  - `os_prot_allowed` (function, line 53) `int os_prot_allowed(long syscall_nr, unsigned long prot);`
+  - `denied` (function, line 60) `* request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf...`
+  - `os_decoder_soft_denies` (function, line 69) `int os_decoder_soft_denies(long syscall_nr);`
+  - `os_helper_denies` (function, line 92) `int os_helper_denies(long syscall_nr);`
+  - `namespace` (function, line 98) `* namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and...`
+  - `os_namespace_flags` (function, line 104) `int os_namespace_flags(void);`
+  - `os_landlock_abi` (function, line 137) `int os_landlock_abi(void);`
+  - `rights` (function, line 142) `* rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses...`
   - `FREEDOM_OS_SANDBOX_H` (macro, line 2) `#define FREEDOM_OS_SANDBOX_H`
 - Imported by: `src/gpu_proc.c`, `src/media_decoder.c`, `src/os_sandbox.c`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_os_sandbox.c`
 

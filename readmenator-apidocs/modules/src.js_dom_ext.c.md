@@ -4,7 +4,7 @@
 
 ## Contents
 
-- **Functions:** [`identity`](#identity), [`registration`](#registration), [`cancels`](#cancels), [`order`](#order), [`focus`](#focus), [`jdx_install`](#jdx_install), [`jd_install_repl_api`](#jd_install_repl_api), [`jd_set_repl_css`](#jd_set_repl_css), [`jd_install_geolocation`](#jd_install_geolocation), [`jd_install_indexeddb`](#jd_install_indexeddb)
+- **Functions:** [`identity`](#identity), [`one`](#one), [`registration`](#registration), [`cancels`](#cancels), [`order`](#order), [`focus`](#focus), [`jdx_install`](#jdx_install), [`jd_install_repl_api`](#jd_install_repl_api), [`jd_set_repl_css`](#jd_set_repl_css), [`jd_install_geolocation`](#jd_install_geolocation), [`jd_install_indexeddb`](#jd_install_indexeddb)
 
 ## Functions
 
@@ -30,11 +30,31 @@
 
 ---
 
+<a id="one"></a>
+
+### `one`
+
+`function` | [src/js_dom_ext.c:243](../../src/js_dom_ext.c#L243)
+
+```c
+* cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var CANON=Object.create(null);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `k` | `spec/js_dom.md 7 .1` |  |  |
+
+**Returns:** `* cascade parses`
+
+---
+
 <a id="registration"></a>
 
 ### `registration`
 
-`function` | [src/js_dom_ext.c:556](../../src/js_dom_ext.c#L556)
+`function` | [src/js_dom_ext.c:584](../../src/js_dom_ext.c#L584)
 
 ```c
 * registration (options, attributeFilter, subtree) and delivered in one microtask. An * observer...
@@ -48,7 +68,7 @@
 
 ### `cancels`
 
-`function` | [src/js_dom_ext.c:1115](../../src/js_dom_ext.c#L1115)
+`function` | [src/js_dom_ext.c:1154](../../src/js_dom_ext.c#L1154)
 
 ```c
 * toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);
@@ -68,7 +88,7 @@
 
 ### `order`
 
-`function` | [src/js_dom_ext.c:1479](../../src/js_dom_ext.c#L1479)
+`function` | [src/js_dom_ext.c:1518](../../src/js_dom_ext.c#L1518)
 
 ```c
 * run in insertion order (HTML's "list of scripts that will execute in order as soon as * possible"). Modules go through import(). A throw is reported like any uncaught * error and never propagates into the inserting script. Bounds: 4096 started scripts. */ static const char JDX_DYNSCRIPT_SHIM[] = "(function()
@@ -88,7 +108,7 @@
 
 ### `focus`
 
-`function` | [src/js_dom_ext.c:1549](../../src/js_dom_ext.c#L1549)
+`function` | [src/js_dom_ext.c:1588](../../src/js_dom_ext.c#L1588)
 
 ```c
 * focus() did nothing and activeElement was always <body>. */ static const char JDX_FOCUS_SHIM[] ...
@@ -102,7 +122,7 @@
 
 ### `jdx_install`
 
-`function` | [src/js_dom_ext.c:1580](../../src/js_dom_ext.c#L1580)
+`function` | [src/js_dom_ext.c:1619](../../src/js_dom_ext.c#L1619)
 
 ```c
 int jdx_install(JSContext *ctx)
@@ -122,7 +142,7 @@ int jdx_install(JSContext *ctx)
 
 ### `jd_install_repl_api`
 
-`function` | [src/js_dom_ext.c:1590](../../src/js_dom_ext.c#L1590)
+`function` | [src/js_dom_ext.c:1629](../../src/js_dom_ext.c#L1629)
 
 ```c
 jd_status jd_install_repl_api(js_context *ctx)
@@ -142,7 +162,7 @@ jd_status jd_install_repl_api(js_context *ctx)
 
 ### `jd_set_repl_css`
 
-`function` | [src/js_dom_ext.c:1598](../../src/js_dom_ext.c#L1598)
+`function` | [src/js_dom_ext.c:1637](../../src/js_dom_ext.c#L1637)
 
 ```c
 jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
@@ -164,7 +184,7 @@ jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
 
 ### `jd_install_geolocation`
 
-`function` | [src/js_dom_ext.c:1611](../../src/js_dom_ext.c#L1611)
+`function` | [src/js_dom_ext.c:1650](../../src/js_dom_ext.c#L1650)
 
 ```c
 jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)
@@ -189,7 +209,7 @@ jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double
 
 ### `jd_install_indexeddb`
 
-`function` | [src/js_dom_ext.c:1630](../../src/js_dom_ext.c#L1630)
+`function` | [src/js_dom_ext.c:1669](../../src/js_dom_ext.c#L1669)
 
 ```c
 jd_status jd_install_indexeddb(js_context *ctx)

@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 73 file(s) rooted at `src` with dominant language c (cohesion 0.68). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`. Core file: `tests/test_js_dom.c` (294 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
+This community groups 73 file(s) rooted at `src` with dominant language c (cohesion 0.68). Central symbols: `ANC_MAX_FRAGMENT`, `ANC_MAX_HANDLES`, `CI_COND_MAX`, `CI_LM_ALL`, `CI_LM_SKIP`, `CI_LM_WRAP`, `CI_MAX_DEPTH`, `CI_MAX_PER_PAGE`. Core file: `tests/test_js_dom.c` (300 symbols). Documented purpose: Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a.
 
 ## Files
 
@@ -34,7 +34,7 @@ This community groups 73 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `tests/test_anchor.c` | c | testing | 16 | yes |
 | `tests/test_css_import.c` | c | testing | 23 | yes |
-| `tests/test_dom.c` | c | testing | 47 | no |
+| `tests/test_dom.c` | c | testing | 48 | no |
 | `tests/test_freebug.c` | c | testing | 13 | no |
 | `tests/test_html_parse.c` | c | testing | 26 | no |
 
@@ -91,17 +91,17 @@ This community groups 73 file(s) rooted at `src` with dominant language c (cohes
 
 ## Connections
 
-- [EXTRACTED] depends_on community 4 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 8 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 7 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
+- [EXTRACTED] depends_on community 2 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 6 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 5 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_url.c imports include/url.h.
 - [EXTRACTED] depends_on community 0 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/anchor.h.
 
 ## Risks
 
-- [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
 - [cycle] `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 
 ## Open Questions

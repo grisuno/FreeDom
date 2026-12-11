@@ -228,6 +228,8 @@ struct dom_index {
     ptrmap                rev;      /* node pointer -> id */
     size_t                built;    /* elements of the parsed document; later ids are not in order */
     uint64_t              mutations; /* dom_mutation_count: moved by every tree-changing call */
+    lxb_char_t           *text_scratch;     /* last dom_text_content copy, in its doc's pool */
+    lxb_dom_document_t   *text_scratch_doc; /* the pool it lives in (the node's owner document) */
 };
 
 /* Iterative pre-order successor within the subtree rooted at root. */
@@ -674,12 +676,28 @@ size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
     return count;
 }
 
-const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len) {
+const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len) {
     if (len != NULL) *len = 0;
     if (!valid(idx, node)) return NULL;
+    lxb_dom_node_t *n = idx->nodes[node];
+    /* A lone text child is the whole answer: borrow it, no copy (every <style>, most leaves). */
+    lxb_dom_node_t *c = n->first_child;
+    if (c != NULL && c->next == NULL && c->type == LXB_DOM_NODE_TYPE_TEXT) {
+        const lexbor_str_t *d = &lxb_dom_interface_text(c)->char_data.data;
+        if (len != NULL) *len = d->length;
+        return (d->data != NULL) ? (const char *)d->data : "";
+    }
+    /* Lexbor copies the text into the owner document's pool on every call: release the previous
+     * copy first, or each read leaks one (spec/dom.md 12). */
+    if (idx->text_scratch != NULL && idx->text_scratch_doc != NULL)
+        lxb_dom_document_destroy_text(idx->text_scratch_doc, idx->text_scratch);
+    idx->text_scratch = NULL;
+    idx->text_scratch_doc = NULL;
     size_t tl = 0;
-    const lxb_char_t *t = lxb_dom_node_text_content(idx->nodes[node], &tl);
+    lxb_char_t *t = lxb_dom_node_text_content(n, &tl);
     if (t == NULL) return NULL;
+    idx->text_scratch = t;
+    idx->text_scratch_doc = n->owner_document;
     if (len != NULL) *len = tl;
     return (const char *)t;
 }
@@ -1119,4 +1137,31 @@ dom_node_id dom_handle_of_native(dom_index *idx, const void *native) {
 
 const void *dom_native_node(const dom_index *idx, dom_node_id node) {
     return valid_el(idx, node) ? (const void *)idx->nodes[node] : NULL;
+}
+
+dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder) {
+    if (idx != NULL) idx->mutations++;
+    if (!valid_el(idx, tmpl) || !valid_el(idx, holder) || tmpl == holder) return DOM_ERR_NULL_ARG;
+    lxb_dom_node_t *t = idx->nodes[tmpl];
+    if (t->local_name != LXB_TAG_TEMPLATE || t->ns != LXB_NS_HTML) return DOM_ERR_NULL_ARG;
+    lxb_dom_document_fragment_t *frag = lxb_html_interface_template(t)->content;
+    if (frag == NULL) return DOM_OK;
+    lxb_dom_node_t *h = idx->nodes[holder];
+    lxb_dom_node_t *c = lxb_dom_interface_node(frag)->first_child;
+    while (c != NULL) {
+        lxb_dom_node_t *next = c->next;
+        lxb_dom_node_remove(c);
+        lxb_dom_node_insert_child(h, c);
+        c = next;
+    }
+    return DOM_OK;
+}
+
+dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node) {
+    if (idx != NULL) idx->mutations++;
+    if (!valid_el(idx, node)) return DOM_ERR_NULL_ARG;
+    lxb_dom_node_t *n = idx->nodes[node];
+    if (n->type != LXB_DOM_NODE_TYPE_ELEMENT) return DOM_ERR_NULL_ARG;
+    lxb_dom_interface_element(n)->custom_state = LXB_DOM_ELEMENT_CUSTOM_STATE_CUSTOM;
+    return DOM_OK;
 }

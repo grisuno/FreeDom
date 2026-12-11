@@ -1,10 +1,10 @@
 # `include/freedom_config.h`
 
-> Source: [include/freedom_config.h:1](../../include/freedom_config.h#L1) | language `h` | coverage 87.0% | [API index](../index.md)
+> Source: [include/freedom_config.h:1](../../include/freedom_config.h#L1) | language `h` | coverage 85.4% | [API index](../index.md)
 
 ## Contents
 
-- **Macros:** [`FC_PNG_PAGE_W`](#fc_png_page_w), [`FC_MONO_DEFAULT_PX`](#fc_mono_default_px), [`FC_SMOOTH_SCROLL_MS`](#fc_smooth_scroll_ms), [`FC_SMOOTH_SCROLL_FRAME_MS`](#fc_smooth_scroll_frame_ms), [`FC_GUI_STALL_LOG_MS`](#fc_gui_stall_log_ms), [`FC_IMG_THREADS`](#fc_img_threads), [`FC_KEY_RESPONSE_MS`](#fc_key_response_ms), [`FC_PREVIEW_SCRIPT_BYTES`](#fc_preview_script_bytes), [`FC_PREVIEW_HOLD_MS`](#fc_preview_hold_ms), [`FC_SMOOTH_SCROLL_ANCHOR_MS`](#fc_smooth_scroll_anchor_ms), [`FC_ANCHOR_HOLD_MS`](#fc_anchor_hold_ms), [`FC_JS_FRAGMENT_DEPTH`](#fc_js_fragment_depth), [`FC_TRUSTED_JS_BUDGET_MS`](#fc_trusted_js_budget_ms), [`FC_TRUSTED_TASK_BUDGET_MS`](#fc_trusted_task_budget_ms), [`FC_PNG_MARGIN`](#fc_png_margin), [`FC_FLEX_MEASURE_W`](#fc_flex_measure_w), [`FC_FLEX_MIN_MEASURE_W`](#fc_flex_min_measure_w), [`FC_FONT_CHAIN_MAX`](#fc_font_chain_max), [`FC_MAX_BOXES`](#fc_max_boxes), [`FC_FONT_FALLBACK_PX`](#fc_font_fallback_px), [`FC_UI_FONT_SIZE`](#fc_ui_font_size), [`FC_MAX_AUTHOR_CSS_BYTES`](#fc_max_author_css_bytes), [`FC_SHC_MAX_TEXT_BYTES`](#fc_shc_max_text_bytes), [`FC_SHC_MAX_QUERIES`](#fc_shc_max_queries), [`FC_MASK_CACHE_BYTES`](#fc_mask_cache_bytes), [`FC_MASK_CACHE_ENTRIES`](#fc_mask_cache_entries), [`FC_LAZY_IMAGE_MARGIN_PX`](#fc_lazy_image_margin_px), [`FC_TAB_OP_NET_BUDGET_MS`](#fc_tab_op_net_budget_ms), [`FC_NET_LOAD_SETTLE_MS`](#fc_net_load_settle_ms), [`FC_NET_POLL_MS`](#fc_net_poll_ms), [`FC_NET_TICK_SETTLE_MS`](#fc_net_tick_settle_ms), [`FC_TABLE_TRACK_MAX_PX`](#fc_table_track_max_px), [`FC_WASM_MAX_MODULE_BYTES`](#fc_wasm_max_module_bytes), [`FC_WASM_MAX_PAGES`](#fc_wasm_max_pages), [`FC_WASM_STACK_BYTES`](#fc_wasm_stack_bytes), [`FC_WASM_INSN_PER_CALL`](#fc_wasm_insn_per_call), [`FC_WASM_MAX_IMPORTS`](#fc_wasm_max_imports), [`FC_WASM_HEAP_BYTES`](#fc_wasm_heap_bytes), [`FC_CANVAS_MAX_PIXELS`](#fc_canvas_max_pixels), [`FC_CANVAS_TOTAL_BYTES`](#fc_canvas_total_bytes), [`FC_CANVAS_MAX_LIVE`](#fc_canvas_max_live), [`FC_CANVAS_VIEW_BYTES`](#fc_canvas_view_bytes), [`FC_FRAME_IMG_MEMO_ENTRIES`](#fc_frame_img_memo_entries), [`FC_FRAME_IMG_MEMO_BYTES`](#fc_frame_img_memo_bytes), [`FC_JS_IMAGE_BYTES`](#fc_js_image_bytes)
+- **Macros:** [`FC_PNG_PAGE_W`](#fc_png_page_w), [`FC_MONO_DEFAULT_PX`](#fc_mono_default_px), [`FC_SMOOTH_SCROLL_MS`](#fc_smooth_scroll_ms), [`FC_SMOOTH_SCROLL_FRAME_MS`](#fc_smooth_scroll_frame_ms), [`FC_GUI_STALL_LOG_MS`](#fc_gui_stall_log_ms), [`FC_IMG_THREADS`](#fc_img_threads), [`FC_KEY_RESPONSE_MS`](#fc_key_response_ms), [`FC_PREVIEW_SCRIPT_BYTES`](#fc_preview_script_bytes), [`FC_PREVIEW_HOLD_MS`](#fc_preview_hold_ms), [`FC_SMOOTH_SCROLL_ANCHOR_MS`](#fc_smooth_scroll_anchor_ms), [`FC_ANCHOR_HOLD_MS`](#fc_anchor_hold_ms), [`FC_JS_FRAGMENT_DEPTH`](#fc_js_fragment_depth), [`FC_TRUSTED_JS_BUDGET_MS`](#fc_trusted_js_budget_ms), [`FC_TRUSTED_TASK_BUDGET_MS`](#fc_trusted_task_budget_ms), [`FC_PNG_MARGIN`](#fc_png_margin), [`FC_FLEX_MEASURE_W`](#fc_flex_measure_w), [`FC_FLEX_MIN_MEASURE_W`](#fc_flex_min_measure_w), [`FC_FONT_CHAIN_MAX`](#fc_font_chain_max), [`FC_MAX_BOXES`](#fc_max_boxes), [`FC_FONT_FALLBACK_PX`](#fc_font_fallback_px), [`FC_UI_FONT_SIZE`](#fc_ui_font_size), [`FC_MAX_AUTHOR_CSS_BYTES`](#fc_max_author_css_bytes), [`FC_SHC_MAX_TEXT_BYTES`](#fc_shc_max_text_bytes), [`FC_SHC_MAX_QUERIES`](#fc_shc_max_queries), [`FC_MASK_CACHE_BYTES`](#fc_mask_cache_bytes), [`FC_MASK_CACHE_ENTRIES`](#fc_mask_cache_entries), [`FC_LAZY_IMAGE_MARGIN_PX`](#fc_lazy_image_margin_px), [`FC_TAB_OP_NET_BUDGET_MS`](#fc_tab_op_net_budget_ms), [`FC_NET_LOAD_SETTLE_MS`](#fc_net_load_settle_ms), [`FC_NET_POLL_MS`](#fc_net_poll_ms), [`FC_NET_TICK_SETTLE_MS`](#fc_net_tick_settle_ms), [`FC_TABLE_TRACK_MAX_PX`](#fc_table_track_max_px), [`FC_WASM_MAX_MODULE_BYTES`](#fc_wasm_max_module_bytes), [`FC_WASM_MAX_PAGES`](#fc_wasm_max_pages), [`FC_WASM_STACK_BYTES`](#fc_wasm_stack_bytes), [`FC_WASM_INSN_PER_CALL`](#fc_wasm_insn_per_call), [`FC_WASM_MAX_IMPORTS`](#fc_wasm_max_imports), [`FC_WORKER_DATA_BYTES`](#fc_worker_data_bytes), [`FC_TRUSTED_JS_HEAP_BYTES`](#fc_trusted_js_heap_bytes), [`FC_WASM_HEAP_BYTES`](#fc_wasm_heap_bytes), [`FC_CANVAS_MAX_PIXELS`](#fc_canvas_max_pixels), [`FC_CANVAS_TOTAL_BYTES`](#fc_canvas_total_bytes), [`FC_CANVAS_MAX_LIVE`](#fc_canvas_max_live), [`FC_CANVAS_VIEW_BYTES`](#fc_canvas_view_bytes), [`FC_FRAME_IMG_MEMO_ENTRIES`](#fc_frame_img_memo_entries), [`FC_FRAME_IMG_MEMO_BYTES`](#fc_frame_img_memo_bytes), [`FC_JS_IMAGE_BYTES`](#fc_js_image_bytes)
 
 ## Macros
 
@@ -552,17 +552,45 @@ metered instructions per call
 
 ---
 
+<a id="fc_worker_data_bytes"></a>
+
+### `FC_WORKER_DATA_BYTES`
+
+`macro` | [include/freedom_config.h:169](../../include/freedom_config.h#L169)
+
+```c
+#define FC_WORKER_DATA_BYTES
+```
+
+RLIMIT_DATA of a page worker (spec/os_sandbox.md 14): a hostile page cannot drive the host into the kernel's OOM killer.
+
+Above every in-worker budget combined (JS heap, WASM, images).
+
+---
+
+<a id="fc_trusted_js_heap_bytes"></a>
+
+### `FC_TRUSTED_JS_HEAP_BYTES`
+
+`macro` | [include/freedom_config.h:172](../../include/freedom_config.h#L172)
+
+```c
+#define FC_TRUSTED_JS_HEAP_BYTES
+```
+
+JS heap of a trusted page (allow.conf AND js.conf): a modern app or a large ArrayBuffer needs more than the 256 MiB default; with FC_WASM_HEAP_BYTES it stays well inside FC_WORKER_DATA_BYTES.
+
+---
+
 <a id="fc_wasm_heap_bytes"></a>
 
 ### `FC_WASM_HEAP_BYTES`
 
-`macro` | [include/freedom_config.h:167](../../include/freedom_config.h#L167)
+`macro` | [include/freedom_config.h:173](../../include/freedom_config.h#L173)
 
 ```c
 #define FC_WASM_HEAP_BYTES
 ```
-
-imports resolved per instance
 
 ---
 
@@ -570,7 +598,7 @@ imports resolved per instance
 
 ### `FC_CANVAS_MAX_PIXELS`
 
-`macro` | [include/freedom_config.h:170](../../include/freedom_config.h#L170)
+`macro` | [include/freedom_config.h:176](../../include/freedom_config.h#L176)
 
 ```c
 #define FC_CANVAS_MAX_PIXELS
@@ -584,7 +612,7 @@ Canvas 2D and script images (spec/canvas2d.md, spec/js_canvas.md).
 
 ### `FC_CANVAS_TOTAL_BYTES`
 
-`macro` | [include/freedom_config.h:171](../../include/freedom_config.h#L171)
+`macro` | [include/freedom_config.h:177](../../include/freedom_config.h#L177)
 
 ```c
 #define FC_CANVAS_TOTAL_BYTES
@@ -598,7 +626,7 @@ one canvas (Firefox-class)
 
 ### `FC_CANVAS_MAX_LIVE`
 
-`macro` | [include/freedom_config.h:172](../../include/freedom_config.h#L172)
+`macro` | [include/freedom_config.h:178](../../include/freedom_config.h#L178)
 
 ```c
 #define FC_CANVAS_MAX_LIVE
@@ -612,7 +640,7 @@ all live canvases of a worker
 
 ### `FC_CANVAS_VIEW_BYTES`
 
-`macro` | [include/freedom_config.h:173](../../include/freedom_config.h#L173)
+`macro` | [include/freedom_config.h:179](../../include/freedom_config.h#L179)
 
 ```c
 #define FC_CANVAS_VIEW_BYTES
@@ -626,7 +654,7 @@ canvases with a context per worker
 
 ### `FC_FRAME_IMG_MEMO_ENTRIES`
 
-`macro` | [include/freedom_config.h:174](../../include/freedom_config.h#L174)
+`macro` | [include/freedom_config.h:180](../../include/freedom_config.h#L180)
 
 ```c
 #define FC_FRAME_IMG_MEMO_ENTRIES
@@ -640,7 +668,7 @@ canvas pixels carried by one view
 
 ### `FC_FRAME_IMG_MEMO_BYTES`
 
-`macro` | [include/freedom_config.h:175](../../include/freedom_config.h#L175)
+`macro` | [include/freedom_config.h:181](../../include/freedom_config.h#L181)
 
 ```c
 #define FC_FRAME_IMG_MEMO_BYTES
@@ -654,7 +682,7 @@ decoded frame images kept per page
 
 ### `FC_JS_IMAGE_BYTES`
 
-`macro` | [include/freedom_config.h:176](../../include/freedom_config.h#L176)
+`macro` | [include/freedom_config.h:182](../../include/freedom_config.h#L182)
 
 ```c
 #define FC_JS_IMAGE_BYTES

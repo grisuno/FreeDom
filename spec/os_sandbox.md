@@ -307,3 +307,21 @@ seguridad que se sostiene por diseño y se candadea con un test.
 - **Enforcement (fork, KILL):** el hijo se endurece y llama `io_uring_setup(...)` ⇒ `SIGSYS`
   (`io_uring_setup` es el punto de entrada obligatorio: sin él no hay ring, así que matarlo basta para
   cerrar todo el subsistema).
+
+## 14. Tope de memoria del worker (2026-12-10)
+
+Medido en reddit: un worker llegó a 20 GB de RSS (CSS de componentes re-parseado en cada
+derivación) y el OOM killer del kernel lo mató — en un equipo con menos RAM, antes de llegar a él,
+se ahoga el escritorio entero. El tope de heap de QuickJS (256 MB) no cubre lo nativo (Lexbor,
+cascada, lienzos, WAMR). Una página hostil no puede elegir cuánta memoria del usuario consume.
+
+`os_status os_cap_memory(size_t bytes)` fija `RLIMIT_DATA` (blando y duro) a `bytes`: desde Linux
+4.7 cuenta `brk` y todo mapeo privado escribible. El worker lo llama antes de `os_harden`
+(`setrlimit` no está en la lista de seccomp) con `FC_WORKER_DATA_BYTES` (4 GiB). Pasado el tope
+`malloc` devuelve `NULL` y el código ya falla cerrado ante OOM.
+
+- **Dado** `os_cap_memory(64 MiB)`, **cuando** se pide 256 MiB, **entonces** `malloc` devuelve
+  `NULL` y el proceso sigue vivo.
+- Nunca SUBE un límite ya más bajo (un operador con `ulimit -d` manda).
+- Bajo ASan es un no-op que devuelve `OS_OK`: la sombra de ASan reserva terabytes y contaría.
+- `bytes == 0` o `setrlimit` fallido ⇒ `OS_ERR_RLIMIT`. No-Linux ⇒ `OS_ERR_UNSUPPORTED`.

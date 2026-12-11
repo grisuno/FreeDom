@@ -296,45 +296,46 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
   - `js_host_hide` (function, line 608) `static JSValue js_host_hide(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv)`
   - `install_host_hide` (function, line 619) `static int install_host_hide(JSContext *c)`
   - `js_context_new` (function, line 629) `js_status js_context_new(const js_limits *lim, js_context **out)`
-  - `js_context_free` (function, line 677) `void js_context_free(js_context *ctx)`
-  - `deadline_in` (function, line 690) `static struct timespec deadline_in(uint64_t ms)`
-  - `arm_deadline` (function, line 702) `static void arm_deadline(js_context *ctx, uint64_t budget_ms)`
-  - `js_task_begin` (function, line 708) `void js_task_begin(js_context *ctx)`
-  - `disarm_deadline` (function, line 717) `static void disarm_deadline(js_context *ctx)`
-  - `js_set_time_budget` (function, line 726) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms)`
-  - `js_eval` (function, line 731) `js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)`
-  - `js_eval_named` (function, line 735) `js_status js_eval_named(js_context *ctx, const char *src, size_t len,
+  - `js_set_memory_limit` (function, line 677) `js_status js_set_memory_limit(js_context *ctx, size_t bytes)`
+  - `js_context_free` (function, line 684) `void js_context_free(js_context *ctx)`
+  - `deadline_in` (function, line 697) `static struct timespec deadline_in(uint64_t ms)`
+  - `arm_deadline` (function, line 709) `static void arm_deadline(js_context *ctx, uint64_t budget_ms)`
+  - `js_task_begin` (function, line 715) `void js_task_begin(js_context *ctx)`
+  - `disarm_deadline` (function, line 724) `static void disarm_deadline(js_context *ctx)`
+  - `js_set_time_budget` (function, line 733) `void js_set_time_budget(js_context *ctx, uint64_t budget_ms)`
+  - `js_eval` (function, line 738) `js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)`
+  - `js_eval_named` (function, line 742) `js_status js_eval_named(js_context *ctx, const char *src, size_t len,
                         con...`
-  - `js_eval_named_at` (function, line 740) `js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
+  - `js_eval_named_at` (function, line 747) `js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
                         ...`
-  - `js_pump_jobs` (function, line 825) `int js_pump_jobs(js_context *ctx, int max_jobs)`
-  - `js_eval_once` (function, line 844) `js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)`
-  - `js_result_free` (function, line 857) `void js_result_free(js_result *res)`
-  - `js_set_current_script` (function, line 885) `void js_set_current_script(js_context *ctx, const char *src, const char *type)`
-  - `js_context_raw` (function, line 921) `void *js_context_raw(js_context *ctx)`
-  - `mod_set_meta` (function, line 953) `static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url)`
-  - `mod_loader` (function, line 962) `static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque)`
-  - `js_set_module_host` (function, line 1001) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve,
+  - `js_pump_jobs` (function, line 832) `int js_pump_jobs(js_context *ctx, int max_jobs)`
+  - `js_eval_once` (function, line 851) `js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)`
+  - `js_result_free` (function, line 864) `void js_result_free(js_result *res)`
+  - `js_set_current_script` (function, line 892) `void js_set_current_script(js_context *ctx, const char *src, const char *type)`
+  - `js_context_raw` (function, line 928) `void *js_context_raw(js_context *ctx)`
+  - `mod_set_meta` (function, line 960) `static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url)`
+  - `mod_loader` (function, line 969) `static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque)`
+  - `js_set_module_host` (function, line 1008) `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve,
                         js...`
-  - `mod_fail` (function, line 1016) `static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int use_reason,
+  - `mod_fail` (function, line 1023) `static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int use_reason,
       ...`
-  - `js_eval_module` (function, line 1031) `js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name,
+  - `js_eval_module` (function, line 1038) `js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name,
         ...`
-  - `realm_of` (function, line 1098) `static JSContext *realm_of(js_context *c, JSValueConst g)`
-  - `throw_named` (function, line 1111) `static JSValue throw_named(JSContext *ctx, const char *name, const char *msg)`
-  - `m_realm_new` (function, line 1121) `static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,
+  - `realm_of` (function, line 1105) `static JSContext *realm_of(js_context *c, JSValueConst g)`
+  - `throw_named` (function, line 1118) `static JSValue throw_named(JSContext *ctx, const char *name, const char *msg)`
+  - `m_realm_new` (function, line 1128) `static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,
                      ...`
-  - `m_realm_eval` (function, line 1137) `static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,
+  - `m_realm_eval` (function, line 1144) `static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,
                     ...`
-  - `m_realm_clone` (function, line 1173) `static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,
+  - `m_realm_clone` (function, line 1180) `static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,
                    ...`
-  - `js_install_realms` (function, line 1195) `js_status js_install_realms(js_context *ctx)`
+  - `js_install_realms` (function, line 1202) `js_status js_install_realms(js_context *ctx)`
   - `undefined` (function, line 527) `* yields undefined (or a getter throws), in which case we leave it unknown. */ JSValue st = JS_GetPropertyStr(ctx...`
-  - `mod_normalize` (function, line 998) `static char *mod_normalize(JSContext *jc, const char *base, const char *name, void *opaque);`
+  - `mod_normalize` (function, line 1005) `static char *mod_normalize(JSContext *jc, const char *base, const char *name, void *opaque);`
   - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
   - `JS_PROFILE_SLOTS` (macro, line 35) `#define JS_PROFILE_SLOTS`
   - `JS_PROFILE_KEY_MAX` (macro, line 36) `#define JS_PROFILE_KEY_MAX`
-  - `JS_MODULE_URL_MAX` (macro, line 926) `#define JS_MODULE_URL_MAX`
+  - `JS_MODULE_URL_MAX` (macro, line 933) `#define JS_MODULE_URL_MAX`
 - Depends on: `include/js_sandbox.h`
 
 ## src/js_trusted.c
@@ -401,7 +402,7 @@ static const char JT_W...`
   - `n_global_get` (function, line 544) `static JSValue n_global_get(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
   - `n_global_set` (function, line 556) `static JSValue n_global_set(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
   - `n_table_len` (function, line 573) `static JSValue n_table_len(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `jw_install` (function, line 657) `jd_status jw_install(js_context *ctx)`
+  - `jw_install` (function, line 676) `jd_status jw_install(js_context *ctx)`
 - Depends on: `include/freedom_config.h`, `include/js_wasm.h`, `include/wamr_glue.h`, `src/js_native_internal.h`
 
 ## src/js_webgl.c

@@ -1,6 +1,29 @@
 # API (page 12 of 17)
 Previous: [API_p11.md](API_p11.md)
 
+## src/gpu_exec.c
+Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
+- `process` (function) `src/gpu_exec.c:3` `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...`
+- `has_ext` (function) `src/gpu_exec.c:49` `static int has_ext(const char *list, const char *name)`
+- `gpu_exec_open` (function) `src/gpu_exec.c:57` `gpu_exec *gpu_exec_open(void)`
+- `ctx_free` (function) `src/gpu_exec.c:76` `static void ctx_free(gpu_exec *x, gctx *c)`
+- `gpu_exec_close` (function) `src/gpu_exec.c:88` `void gpu_exec_close(gpu_exec *x)`
+- `canvas_storage` (function) `src/gpu_exec.c:96` `static int canvas_storage(gctx *c, uint32_t w, uint32_t h)` -- } eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); if (c->live) eglDestroyContext(x->dpy...
+- `ctx_get` (function) `src/gpu_exec.c:123` `static gctx *ctx_get(gpu_exec *x, const glw_hdr *h)`
+- `raise_err` (function) `src/gpu_exec.c:154` `static void raise_err(gctx *c, GLenum e)`
+- `obj` (function) `src/gpu_exec.c:157` `static GLuint obj(gctx *c, int k, uint32_t id)` -- return c; } if (!eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, c->egl)) return NULL; if (c->w != (h->w ?...
+- `fbits` (function) `src/gpu_exec.c:163` `static float fbits(uint32_t v)`
+- `reply` (function) `src/gpu_exec.c:165` `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...`
+- `attribs_backed` (function) `src/gpu_exec.c:182` `static int attribs_backed(gctx *c)`
+- `elements_backed` (function) `src/gpu_exec.c:193` `static int elements_backed(gctx *c)`
+- `do_uniform` (function) `src/gpu_exec.c:200` `static void do_uniform(gctx *c, const glw_cmd *m)`
+- `name_of` (function) `src/gpu_exec.c:233` `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])` -- case GLW_U4I: glUniform4iv(u->loc, n, i); break; case GLW_UM2: glUniformMatrix2fv(u->loc, n, tr, f); break; case...
+- `read_rgba` (function) `src/gpu_exec.c:239` `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)` -- case GLW_U3UI: glUniform3uiv(u->loc, n, ui); break; case GLW_U4UI: glUniform4uiv(u->loc, n, ui); break; default...
+- `present` (function) `src/gpu_exec.c:252` `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)`
+- `fbo_target_bind` (function) `src/gpu_exec.c:275` `static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id)`
+- `take_error` (function) `src/gpu_exec.c:286` `static GLenum take_error(gctx *c)` -- return rc; } static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id) { GLuint n = id ? obj(c, K_FBO...
+- `gpu_exec_run` (function) `src/gpu_exec.c:293` `int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)`
+
 ## src/gpu_proc.c
 Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `include/os_sandbox.h`
 - `wr_all` (function) `src/gpu_proc.c:24` `static int wr_all(int fd, const void *b, size_t n)`
@@ -101,26 +124,26 @@ Depends on: `include/dom.h`, `include/html_parse.h`, `include/util.h`
 - `script_classify` (function) `src/html_parse.c:139` `static int script_classify(const lxb_dom_node_t *n,
                            const lxb_char_t *...`
 - `hp_extract_script_list` (function) `src/html_parse.c:180` `hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count)` -- Collects each executable <script> as its own entry, in document order: inline source for classic inline scripts, the...
-- `lxb_dom_element_has_attribute` (function) `src/html_parse.c:246` `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
-- `hp_free_scripts` (function) `src/html_parse.c:254` `void hp_free_scripts(hp_script *scripts, size_t count)`
-- `attr_has_token_ci` (function) `src/html_parse.c:267` `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)` -- Whitespace-separated token test over a length-delimited attribute value, ASCII case-insensitive: rel="preload...
-- `link_is_stylesheet` (function) `src/html_parse.c:288` `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
+- `lxb_dom_element_has_attribute` (function) `src/html_parse.c:251` `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
+- `hp_free_scripts` (function) `src/html_parse.c:259` `void hp_free_scripts(hp_script *scripts, size_t count)`
+- `attr_has_token_ci` (function) `src/html_parse.c:272` `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)` -- Whitespace-separated token test over a length-delimited attribute value, ASCII case-insensitive: rel="preload...
+- `link_is_stylesheet` (function) `src/html_parse.c:293` `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
      ...` -- A stylesheet <link>: rel token "stylesheet" and not "alternate"; a non-empty href.
-- `hp_extract_stylesheets` (function) `src/html_parse.c:307` `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
-- `hp_free_stylesheets` (function) `src/html_parse.c:336` `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
-- `strip_event_handlers` (function) `src/html_parse.c:342` `static void strip_event_handlers(lxb_html_document_t *document)`
-- `hp_config_default` (function) `src/html_parse.c:365` `hp_config hp_config_default(void)`
-- `hp_validate_input` (function) `src/html_parse.c:374` `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
-- `hp_parse` (function) `src/html_parse.c:384` `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
-- `hp_element_count` (function) `src/html_parse.c:420` `size_t hp_element_count(const hp_document *doc)`
-- `hp_script_count` (function) `src/html_parse.c:430` `size_t hp_script_count(const hp_document *doc)`
-- `hp_event_handler_count` (function) `src/html_parse.c:440` `size_t hp_event_handler_count(const hp_document *doc)`
-- `hp_extract_text` (function) `src/html_parse.c:456` `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
-- `hp_get_title` (function) `src/html_parse.c:475` `char *hp_get_title(const hp_document *doc, size_t *out_len)`
-- `hp_free` (function) `src/html_parse.c:490` `void hp_free(char *buf)`
-- `hp_document_free` (function) `src/html_parse.c:494` `void hp_document_free(hp_document *doc)`
-- `hp_document_root` (function) `src/html_parse.c:500` `const void *hp_document_root(const hp_document *doc)`
-- `hp_line_of` (function) `src/html_parse.c:505` `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)`
+- `hp_extract_stylesheets` (function) `src/html_parse.c:312` `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
+- `hp_free_stylesheets` (function) `src/html_parse.c:341` `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
+- `strip_event_handlers` (function) `src/html_parse.c:347` `static void strip_event_handlers(lxb_html_document_t *document)`
+- `hp_config_default` (function) `src/html_parse.c:370` `hp_config hp_config_default(void)`
+- `hp_validate_input` (function) `src/html_parse.c:379` `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
+- `hp_parse` (function) `src/html_parse.c:389` `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
+- `hp_element_count` (function) `src/html_parse.c:425` `size_t hp_element_count(const hp_document *doc)`
+- `hp_script_count` (function) `src/html_parse.c:435` `size_t hp_script_count(const hp_document *doc)`
+- `hp_event_handler_count` (function) `src/html_parse.c:445` `size_t hp_event_handler_count(const hp_document *doc)`
+- `hp_extract_text` (function) `src/html_parse.c:461` `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
+- `hp_get_title` (function) `src/html_parse.c:480` `char *hp_get_title(const hp_document *doc, size_t *out_len)`
+- `hp_free` (function) `src/html_parse.c:495` `void hp_free(char *buf)`
+- `hp_document_free` (function) `src/html_parse.c:499` `void hp_document_free(hp_document *doc)`
+- `hp_document_root` (function) `src/html_parse.c:505` `const void *hp_document_root(const hp_document *doc)`
+- `hp_line_of` (function) `src/html_parse.c:510` `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)`
 
 ## src/http_cache.c
 Depends on: `include/disk_store.h`, `include/http_cache.h`, `include/pq_seal.h`
@@ -345,7 +368,7 @@ Depends on: `include/canvas2d.h`, `include/data_url.h`, `include/freedom_config.
 
 ## src/js_custom_elements.c
 Depends on: `src/js_custom_elements.h`, `src/js_native_internal.h`
-- `jdce_install` (function) `src/js_custom_elements.c:200` `int jdce_install(JSContext *ctx)`
+- `jdce_install` (function) `src/js_custom_elements.c:202` `int jdce_install(JSContext *ctx)`
 
 ## src/js_custom_elements.h
 Imported by: `src/js_custom_elements.c`, `src/js_dom.c`
@@ -395,96 +418,80 @@ Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `inclu
 - `m_append_child` (function) `src/js_dom.c:264` `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,
                             ...`
 - `m_move_children` (function) `src/js_dom.c:275` `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- dom.moveChildren(src, parent, where, ref|null): every child node of src (text * included) into parent at where (0...
-- `m_clone_node` (function) `src/js_dom.c:289` `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {...
-- `m_insert_before` (function) `src/js_dom.c:299` `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
-                           ...` -- return JS_NewBool(ctx, dom_move_children(jd_idx(ctx), src, parent, (dom_place)where, ref) == DOM_OK); } /*...
-- `m_remove_child` (function) `src/js_dom.c:311` `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
+- `m_take_template` (function) `src/js_dom.c:289` `static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {...
+- `m_set_defined` (function) `src/js_dom.c:298` `static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- if (where < DOM_AT_END || where > DOM_AFTER_REF) return JS_FALSE; return JS_NewBool(ctx...
+- `m_clone_node` (function) `src/js_dom.c:306` `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- if (argc < 2 || jd_handle(ctx, argv[0], &t) < 0 || jd_handle(ctx, argv[1], &h) < 0) return JS_EXCEPTION; return...
+- `m_insert_before` (function) `src/js_dom.c:316` `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
+                           ...` -- return JS_NewBool(ctx, dom_set_custom_defined(jd_idx(ctx), h) == DOM_OK); } /* dom.cloneNode(h, deep): a detached...
+- `m_remove_child` (function) `src/js_dom.c:328` `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
                             ...`
-- `m_set_attribute` (function) `src/js_dom.c:320` `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
+- `m_set_attribute` (function) `src/js_dom.c:337` `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
                            ...`
-- `m_remove_attribute` (function) `src/js_dom.c:336` `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
+- `m_remove_attribute` (function) `src/js_dom.c:353` `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
                         ...`
-- `m_set_inner_html` (function) `src/js_dom.c:348` `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
+- `m_set_inner_html` (function) `src/js_dom.c:365` `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
                           ...`
-- `m_get_inner_html` (function) `src/js_dom.c:364` `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
+- `m_get_inner_html` (function) `src/js_dom.c:381` `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
                           ...` -- innerHTML getter (2026-07-11): serializes the node's children (bounded in dom.c; * over-cap or invalid handle yields...
-- `m_rect` (function) `src/js_dom.c:399` `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- dom.rect(h): [x, y, w, h] of h in document coordinates from the installed * layout geometry, or null (no table, or...
-- `m_computed` (function) `src/js_dom.c:420` `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- dom.computed(h, prop): the cascade's computed value of `prop` (kebab-case) for h as a string, "" for an unknown...
-- `m_query_selector` (function) `src/js_dom.c:465` `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
+- `m_rect` (function) `src/js_dom.c:416` `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- dom.rect(h): [x, y, w, h] of h in document coordinates from the installed * layout geometry, or null (no table, or...
+- `m_computed` (function) `src/js_dom.c:437` `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- dom.computed(h, prop): the cascade's computed value of `prop` (kebab-case) for h as a string, "" for an unknown...
+- `m_query_selector` (function) `src/js_dom.c:489` `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
                           ...` -- return a; } /* --- install --- typedef struct jd_method { const char *name; JSCFunction *fn; int          nargs; }...
-- `m_query_selector_all` (function) `src/js_dom.c:480` `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
+- `m_query_selector_all` (function) `src/js_dom.c:504` `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
                       ...` -- int argc, JSValueConst *argv) { (void)this_val; (void)argc; dom_node_id root; if (jd_handle(ctx, argv[0], &root) <...
-- `m_matches` (function) `src/js_dom.c:514` `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
+- `m_matches` (function) `src/js_dom.c:538` `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
                          int argc...`
-- `m_closest` (function) `src/js_dom.c:526` `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
+- `m_closest` (function) `src/js_dom.c:550` `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
                          int argc...`
-- `m_attr_names` (function) `src/js_dom.c:538` `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
+- `m_attr_names` (function) `src/js_dom.c:562` `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
                             in...`
-- `jd_is_mutator` (function) `src/js_dom.c:605` `static int jd_is_mutator(const char *name)`
-- `jd_freeze_mutators` (function) `src/js_dom.c:611` `static int jd_freeze_mutators(JSContext *jsctx)`
-- `table` (function) `src/js_dom.c:645` `* a table (dom.viewport() non-null);`
-- `attrNames` (function) `src/js_dom.c:716` `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
+- `jd_is_mutator` (function) `src/js_dom.c:632` `static int jd_is_mutator(const char *name)`
+- `jd_freeze_mutators` (function) `src/js_dom.c:638` `static int jd_freeze_mutators(JSContext *jsctx)`
+- `table` (function) `src/js_dom.c:672` `* a table (dom.viewport() non-null);`
+- `attrNames` (function) `src/js_dom.c:743` `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
      * a missing '...`
-- `scripts` (function) `src/js_dom.c:958` `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
-- `context` (function) `src/js_dom.c:995` `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
-- `enough` (function) `src/js_dom.c:1136` `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
-- `ms` (function) `src/js_dom.c:1285` `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
-- `cancels` (function) `src/js_dom.c:1514` `* cancels (HTML 4.10.5.4 legacy pre-activation);`
-- `empty` (function) `src/js_dom.c:1531` `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
-- `geometry` (function) `src/js_dom.c:1533` `* constant geometry (zero real leak);`
-- `size` (function) `src/js_dom.c:1536` `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
-- `js_env` (function) `src/js_dom.c:1539` `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
+- `scripts` (function) `src/js_dom.c:993` `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
+- `context` (function) `src/js_dom.c:1030` `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
+- `enough` (function) `src/js_dom.c:1171` `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
+- `ms` (function) `src/js_dom.c:1320` `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
+- `cancels` (function) `src/js_dom.c:1549` `* cancels (HTML 4.10.5.4 legacy pre-activation);`
+- `empty` (function) `src/js_dom.c:1566` `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
+- `geometry` (function) `src/js_dom.c:1568` `* constant geometry (zero real leak);`
+- `size` (function) `src/js_dom.c:1571` `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
+- `js_env` (function) `src/js_dom.c:1574` `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
  * document shim (uses...`
-- `jd_install` (function) `src/js_dom.c:2118` `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
-- `jd_rebind` (function) `src/js_dom.c:2202` `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
-- `jd_flush_custom_elements` (function) `src/js_dom.c:2212` `void jd_flush_custom_elements(js_context *ctx)`
-- `fails` (function) `src/js_dom.c:2226` `* cap is reached or an allocation fails (caller stops), else 0. */
+- `jd_install` (function) `src/js_dom.c:2168` `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
+- `jd_rebind` (function) `src/js_dom.c:2252` `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
+- `jd_flush_custom_elements` (function) `src/js_dom.c:2262` `void jd_flush_custom_elements(js_context *ctx)`
+- `fails` (function) `src/js_dom.c:2276` `* cap is reached or an allocation fails (caller stops), else 0. */
 static int cb_append(char **bu...`
-- `jd_install_console` (function) `src/js_dom.c:2340` `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
-- `jd_set_cookies` (function) `src/js_dom.c:2377` `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
-- `jd_get_cookies` (function) `src/js_dom.c:2397` `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
-- `jd_set_computed` (function) `src/js_dom.c:2420` `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
-- `jd_set_geometry` (function) `src/js_dom.c:2431` `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
+- `jd_install_console` (function) `src/js_dom.c:2390` `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
+- `jd_set_cookies` (function) `src/js_dom.c:2427` `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
+- `jd_get_cookies` (function) `src/js_dom.c:2447` `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
+- `jd_set_computed` (function) `src/js_dom.c:2470` `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
+- `jd_set_geometry` (function) `src/js_dom.c:2481` `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
 
 ## src/js_dom_ext.c
 Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_ext.h`, `src/js_native_internal.h`
 - `identity` (function) `src/js_dom_ext.c:109` `* identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*...`
-- `registration` (function) `src/js_dom_ext.c:556` `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
+- `one` (function) `src/js_dom_ext.c:243` `* cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var...`
+- `registration` (function) `src/js_dom_ext.c:584` `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
  * observer...`
-- `cancels` (function) `src/js_dom_ext.c:1115` `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
-- `run` (function) `src/js_dom_ext.c:1464` `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
-- `order` (function) `src/js_dom_ext.c:1479` `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
+- `cancels` (function) `src/js_dom_ext.c:1154` `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
+- `run` (function) `src/js_dom_ext.c:1503` `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
+- `order` (function) `src/js_dom_ext.c:1518` `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
  * possib...`
-- `focus` (function) `src/js_dom_ext.c:1549` `* focus() did nothing and activeElement was always <body>. */
+- `focus` (function) `src/js_dom_ext.c:1588` `* focus() did nothing and activeElement was always <body>. */
 static const char JDX_FOCUS_SHIM[] ...`
-- `jdx_install` (function) `src/js_dom_ext.c:1580` `int jdx_install(JSContext *ctx)`
-- `jd_install_repl_api` (function) `src/js_dom_ext.c:1590` `jd_status jd_install_repl_api(js_context *ctx)`
-- `jd_set_repl_css` (function) `src/js_dom_ext.c:1598` `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
-- `jd_install_geolocation` (function) `src/js_dom_ext.c:1611` `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
-- `jd_install_indexeddb` (function) `src/js_dom_ext.c:1630` `jd_status jd_install_indexeddb(js_context *ctx)`
+- `jdx_install` (function) `src/js_dom_ext.c:1619` `int jdx_install(JSContext *ctx)`
+- `jd_install_repl_api` (function) `src/js_dom_ext.c:1629` `jd_status jd_install_repl_api(js_context *ctx)`
+- `jd_set_repl_css` (function) `src/js_dom_ext.c:1637` `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
+- `jd_install_geolocation` (function) `src/js_dom_ext.c:1650` `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
+- `jd_install_indexeddb` (function) `src/js_dom_ext.c:1669` `jd_status jd_install_indexeddb(js_context *ctx)`
 
 ## src/js_dom_ext.h
 Imported by: `src/js_dom.c`, `src/js_dom_ext.c`
 - `jdx_install` (function) `src/js_dom_ext.h:10` `int jdx_install(JSContext *ctx);`
-
-## src/js_dom_internal.h
-Depends on: `include/dom.h`, `include/js_dom.h`
-Imported by: `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`
-- `jd_opaque_get` (function) `src/js_dom_internal.h:11` `jd_opaque *jd_opaque_get(JSContext *ctx);`
-- `jd_idx` (function) `src/js_dom_internal.h:12` `dom_index *jd_idx(JSContext *ctx);`
-- `jd_handle` (function) `src/js_dom_internal.h:14` `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out);` -- Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): * the context accessors every native...
-
-## src/js_embed.c
-Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
-- `try_create_iframe_from_script` (function) `src/js_embed.c:87` `static int try_create_iframe_from_script(dom_index *idx,
-                                        ...` -- Scans an inline script body for `video[N]` or `video_data` assignment and extracts the first usable iframe src.
-- `jd_video_from_scripts` (function) `src/js_embed.c:204` `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts,
-                   ...`
-- `jd_inject_video_shim` (function) `src/js_embed.c:243` `jd_status jd_inject_video_shim(js_context *ctx)`
-- `scan_video_url` (function) `src/js_embed.c:257` `static int scan_video_url(const char *body, size_t blen,
-                           char *out, si...` -- Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs.
-- `jd_process_iframes` (function) `src/js_embed.c:295` `void jd_process_iframes(js_context *ctx, dom_index *idx,
-                        jd_fetch_fn fn, ...`
 
 
 Next: [API_p13.md](API_p13.md)

@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 421 modules, 6426 documented entities, documentation coverage 40.8% (2596/6370 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 424 modules, 6444 documented entities, documentation coverage 40.7% (2599/6388 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (249), h (151), py (16), sh (5)
+Languages: c (251), h (152), py (16), sh (5)
 
 ## Modules
 
@@ -76,6 +76,7 @@ Languages: c (249), h (151), py (16), sh (5)
 | [`fuzz/fuzz_settings_page.c`](modules/fuzz.fuzz_settings_page.c.md) | libFuzzer harness for settings_page + about_page (spec/settings_page.md, | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_site_panel.c`](modules/fuzz.fuzz_site_panel.c.md) | libFuzzer harness for site_panel (spec/site_panel.md): a hostile URL and KE-group text | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_smooth_scroll.c`](modules/fuzz.fuzz_smooth_scroll.c.md) | libFuzzer harness for smooth_scroll (spec/smooth_scroll.md): drives random sequences of | 0 | 1 | 50.0% |
+| [`fuzz/fuzz_style_set.c`](modules/fuzz.fuzz_style_set.c.md) | libFuzzer: sts_keep_mask over hostile texts (spec/style_set.md). | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_svg_render.c`](modules/fuzz.fuzz_svg_render.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_table_layout.c`](modules/fuzz.fuzz_table_layout.c.md) | libFuzzer harness for table_layout and pres_hints (spec/table_layout.md, spec/pres_hints.md). | 1 | 1 | 33.3% |
 | [`fuzz/fuzz_text_case.c`](modules/fuzz.fuzz_text_case.c.md) | libFuzzer harness for text_case (spec/text_case.md): case mapping and the | 0 | 1 | 50.0% |
@@ -164,7 +165,7 @@ Languages: c (249), h (151), py (16), sh (5)
 | [`include/data_url.h`](modules/include.data_url.h.md) |  | 1 | 5 | 28.6% |
 | [`include/disk_store.h`](modules/include.disk_store.h.md) |  | 1 | 1 | 33.3% |
 | [`include/doc_title.h`](modules/include.doc_title.h.md) | doc_title -- the <title> of a received document that has not been laid out yet | 0 | 2 | 100.0% |
-| [`include/dom.h`](modules/include.dom.h.md) |  | 4 | 30 | 54.3% |
+| [`include/dom.h`](modules/include.dom.h.md) |  | 4 | 30 | 51.4% |
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) |  | 0 | 3 | 75.0% |
 | [`include/download.h`](modules/include.download.h.md) |  | 1 | 7 | 11.1% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
@@ -177,7 +178,7 @@ Languages: c (249), h (151), py (16), sh (5)
 | [`include/frame_clock.h`](modules/include.frame_clock.h.md) |  | 2 | 4 | 14.3% |
 | [`include/frame_host.h`](modules/include.frame_host.h.md) |  | 2 | 24 | 77.8% |
 | [`include/freebug.h`](modules/include.freebug.h.md) |  | 4 | 13 | 72.2% |
-| [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 45 | 87.0% |
+| [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 47 | 85.4% |
 | [`include/gl_wire.h`](modules/include.gl_wire.h.md) |  | 9 | 24 | 47.1% |
 | [`include/gpu_proc.h`](modules/include.gpu_proc.h.md) |  | 3 | 8 | 66.7% |
 | [`include/group_index.h`](modules/include.group_index.h.md) |  | 0 | 2 | 33.3% |
@@ -236,12 +237,13 @@ Languages: c (249), h (151), py (16), sh (5)
 | [`include/renderer.h`](modules/include.renderer.h.md) |  | 3 | 3 | 14.3% |
 | [`include/request_policy.h`](modules/include.request_policy.h.md) |  | 1 | 9 | 54.5% |
 | [`include/scroll_req.h`](modules/include.scroll_req.h.md) |  | 7 | 6 | 35.7% |
-| [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) |  | 9 | 39 | 53.1% |
+| [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) |  | 9 | 40 | 52.0% |
 | [`include/settings_page.h`](modules/include.settings_page.h.md) |  | 7 | 7 | 66.7% |
 | [`include/sha2.h`](modules/include.sha2.h.md) |  | 1 | 4 | 50.0% |
 | [`include/sheet_cache.h`](modules/include.sheet_cache.h.md) |  | 5 | 6 | 66.7% |
 | [`include/shm_slots.h`](modules/include.shm_slots.h.md) |  | 2 | 4 | 42.9% |
 | [`include/smooth_scroll.h`](modules/include.smooth_scroll.h.md) |  | 2 | 6 | 11.1% |
+| [`include/style_set.h`](modules/include.style_set.h.md) |  | 0 | 1 | 50.0% |
 | [`include/subreq_batch.h`](modules/include.subreq_batch.h.md) |  | 4 | 12 | 64.7% |
 | [`include/svg_paint.h`](modules/include.svg_paint.h.md) |  | 0 | 2 | 33.3% |
 | [`include/svg_raster.h`](modules/include.svg_raster.h.md) |  | 0 | 4 | 60.0% |
@@ -312,7 +314,7 @@ Languages: c (249), h (151), py (16), sh (5)
 | [`src/data_url.c`](modules/src.data_url.c.md) |  | 0 | 5 | 16.7% |
 | [`src/disk_store.c`](modules/src.disk_store.c.md) |  | 0 | 4 | 20.0% |
 | [`src/doc_title.c`](modules/src.doc_title.c.md) | doc_title -- the <title> of a received document that has not been laid out yet. | 1 | 4 | 33.3% |
-| [`src/dom.c`](modules/src.dom.c.md) |  | 7 | 48 | 25.0% |
+| [`src/dom.c`](modules/src.dom.c.md) |  | 7 | 50 | 22.4% |
 | [`src/dom_debug.c`](modules/src.dom_debug.c.md) |  | 1 | 2 | 75.0% |
 | [`src/download.c`](modules/src.download.c.md) |  | 0 | 5 | 16.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) |  | 0 | 6 | 85.7% |
@@ -347,7 +349,7 @@ Languages: c (249), h (151), py (16), sh (5)
 | [`src/js_custom_elements.c`](modules/src.js_custom_elements.c.md) |  | 0 | 1 | 0.0% |
 | [`src/js_custom_elements.h`](modules/src.js_custom_elements.h.md) | Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the document facade. | 0 | 1 | 50.0% |
 | [`src/js_dom.c`](modules/src.js_dom.c.md) |  | 1 | 27 | 10.3% |
-| [`src/js_dom_ext.c`](modules/src.js_dom_ext.c.md) |  | 0 | 10 | 0.0% |
+| [`src/js_dom_ext.c`](modules/src.js_dom_ext.c.md) |  | 0 | 11 | 0.0% |
 | [`src/js_dom_ext.h`](modules/src.js_dom_ext.h.md) | Private to js_dom.c / js_dom_ext.c: installs the DOM Standard extras (tree | 0 | 1 | 50.0% |
 | [`src/js_dom_internal.h`](modules/src.js_dom_internal.h.md) | Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): the context accessors every native needs. | 0 | 3 | 50.0% |
 | [`src/js_embed.c`](modules/src.js_embed.c.md) |  | 0 | 4 | 40.0% |
@@ -362,7 +364,7 @@ Languages: c (249), h (151), py (16), sh (5)
 | [`src/js_native.c`](modules/src.js_native.c.md) |  | 0 | 4 | 20.0% |
 | [`src/js_native_internal.h`](modules/src.js_native_internal.h.md) |  | 1 | 1 | 33.3% |
 | [`src/js_policy.c`](modules/src.js_policy.c.md) |  | 0 | 5 | 50.0% |
-| [`src/js_sandbox.c`](modules/src.js_sandbox.c.md) |  | 3 | 32 | 41.7% |
+| [`src/js_sandbox.c`](modules/src.js_sandbox.c.md) |  | 3 | 33 | 40.5% |
 | [`src/js_trusted.c`](modules/src.js_trusted.c.md) |  | 1 | 16 | 27.8% |
 | [`src/js_wasm.c`](modules/src.js_wasm.c.md) |  | 5 | 1 | 0.0% |
 | [`src/js_webgl.c`](modules/src.js_webgl.c.md) |  | 3 | 1 | 0.0% |
@@ -379,7 +381,7 @@ Languages: c (249), h (151), py (16), sh (5)
 | [`src/nav_token.c`](modules/src.nav_token.c.md) | nav_token -- per-tab navigation identity shared with fetch threads. spec/nav_token.md | 1 | 9 | 9.1% |
 | [`src/net_guard.c`](modules/src.net_guard.c.md) | net_guard -- see include/net_guard.h and spec/net_guard.md. | 0 | 9 | 50.0% |
 | [`src/net_realm.c`](modules/src.net_realm.c.md) |  | 0 | 7 | 25.0% |
-| [`src/os_sandbox.c`](modules/src.os_sandbox.c.md) |  | 0 | 38 | 30.8% |
+| [`src/os_sandbox.c`](modules/src.os_sandbox.c.md) |  | 0 | 42 | 30.2% |
 | [`src/page_load.c`](modules/src.page_load.c.md) |  | 1 | 11 | 38.5% |
 | [`src/page_view.c`](modules/src.page_view.c.md) |  | 0 | 88 | 56.2% |
 | [`src/page_view_internal.h`](modules/src.page_view_internal.h.md) |  | 21 | 171 | 30.1% |
@@ -403,11 +405,12 @@ Languages: c (249), h (151), py (16), sh (5)
 | [`src/renderer.c`](modules/src.renderer.c.md) |  | 0 | 4 | 20.0% |
 | [`src/request_policy.c`](modules/src.request_policy.c.md) |  | 0 | 7 | 62.5% |
 | [`src/scroll_req.c`](modules/src.scroll_req.c.md) |  | 0 | 4 | 80.0% |
-| [`src/secure_fetch.c`](modules/src.secure_fetch.c.md) |  | 6 | 46 | 30.2% |
+| [`src/secure_fetch.c`](modules/src.secure_fetch.c.md) |  | 6 | 47 | 29.6% |
 | [`src/settings_page.c`](modules/src.settings_page.c.md) |  | 3 | 10 | 42.9% |
 | [`src/sha2.c`](modules/src.sha2.c.md) |  | 0 | 6 | 42.9% |
 | [`src/sheet_cache.c`](modules/src.sheet_cache.c.md) | sheet_cache -- see include/sheet_cache.h and spec/sheet_cache.md. | 4 | 6 | 81.8% |
 | [`src/smooth_scroll.c`](modules/src.smooth_scroll.c.md) | smooth_scroll (sms_) -- spec/smooth_scroll.md. | 0 | 6 | 14.3% |
+| [`src/style_set.c`](modules/src.style_set.c.md) |  | 0 | 1 | 50.0% |
 | [`src/subreq_batch.c`](modules/src.subreq_batch.c.md) |  | 2 | 12 | 66.7% |
 | [`src/svg_paint.c`](modules/src.svg_paint.c.md) | svg_paint — Cairo back end for the shapes svg_render extracted. | 0 | 2 | 66.7% |
 | [`src/svg_raster.c`](modules/src.svg_raster.c.md) | svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md. | 0 | 2 | 66.7% |

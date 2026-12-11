@@ -178,10 +178,10 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
                $(BUILD_DIR)/test_css_counter $(BUILD_DIR)/test_css_nest $(BUILD_DIR)/test_sheet_cache \
                $(BUILD_DIR)/test_net_guard $(BUILD_DIR)/test_chrome_layout $(BUILD_DIR)/test_site_panel $(BUILD_DIR)/test_link_preview $(BUILD_DIR)/test_doc_title $(BUILD_DIR)/test_smooth_scroll $(BUILD_DIR)/test_group_index $(BUILD_DIR)/test_nav_token \
                $(BUILD_DIR)/test_mask_cache $(BUILD_DIR)/test_exact_key \
-               $(BUILD_DIR)/test_find_text $(BUILD_DIR)/test_anchor $(BUILD_DIR)/test_scroll_req $(BUILD_DIR)/test_video_pick $(BUILD_DIR)/test_video_controls \
+               $(BUILD_DIR)/test_find_text $(BUILD_DIR)/test_style_set $(BUILD_DIR)/test_anchor $(BUILD_DIR)/test_scroll_req $(BUILD_DIR)/test_video_pick $(BUILD_DIR)/test_video_controls \
                $(BUILD_DIR)/test_about_page $(BUILD_DIR)/test_app_menu $(BUILD_DIR)/test_settings_page
 
-.PHONY: gstall fuzz-iq fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
+.PHONY: gstall fuzz-sts fuzz-iq fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
         deps run deb docker view clean \
         parity parity-update layout-diff layout-update geom bench wpt wpt-update drops drops-update
 
@@ -197,8 +197,9 @@ CSS_UNITS = css css_expand css_expand_fx css_dispatch css_rebase css_cascade
 CSS_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(CSS_UNITS))
 CSS_SRC = $(patsubst %,$(SRC_DIR)/%.c,$(CSS_UNITS))
 
-# page_view is split by contract into units sharing src/page_view_internal.h.
-PV_UNITS = page_view pv_container pv_style pv_inline pv_media pv_live pv_svg_markup
+# page_view is split by contract into units sharing src/page_view_internal.h; style_set is the
+# pure module only page_view calls (spec/style_set.md), so it rides with the units.
+PV_UNITS = page_view pv_container pv_style pv_inline pv_media pv_live pv_svg_markup style_set
 PV_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(PV_UNITS))
 PV_SRC = $(patsubst %,$(SRC_DIR)/%.c,$(PV_UNITS))
 
@@ -572,6 +573,10 @@ $(BUILD_DIR)/test_video_pick: $(TEST_DIR)/test_video_pick.c $(BUILD_DIR)/video_p
 # Indicated part of a document: #fragment -> element -> offset (spec/anchor.md). Pure.
 $(BUILD_DIR)/test_anchor: $(TEST_DIR)/test_anchor.c $(BUILD_DIR)/anchor.o $(BUILD_DIR)/js_geom.o $(BUILD_DIR)/dom.o $(BUILD_DIR)/html_parse.o $(BUILD_DIR)/css_chain.o $(CSS_OBJ) $(BUILD_DIR)/css_text.o $(BUILD_DIR)/css_box.o $(BUILD_DIR)/css_gradient.o $(BUILD_DIR)/css_mask.o $(BUILD_DIR)/css_values.o $(BUILD_DIR)/css_vars.o $(BUILD_DIR)/css_atrule.o $(BUILD_DIR)/css_mq.o $(BUILD_DIR)/flex_layout.o $(BUILD_DIR)/css_length.o $(BUILD_DIR)/css_counter.o $(BUILD_DIR)/css_nest.o $(BUILD_DIR)/css_select.o $(BUILD_DIR)/css_index.o $(BUILD_DIR)/css_color.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(HP_LIBS) $(CMOCKA_LIBS) -lm
+
+# Which <style> texts reach the cascade (spec/style_set.md). Pure, no deps.
+$(BUILD_DIR)/test_style_set: $(TEST_DIR)/test_style_set.c $(BUILD_DIR)/style_set.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
 
 # Find in page over the rendered text (spec/find_text.md). Pure, no deps.
 $(BUILD_DIR)/test_find_text: $(TEST_DIR)/test_find_text.c $(BUILD_DIR)/find_text.o | $(BUILD_DIR)
@@ -1376,6 +1381,13 @@ fuzz-br: | $(BUILD_DIR)
 	  $(FUZZ_DIR)/fuzz_browser.c $(SRC_DIR)/browser.c $(SRC_DIR)/about_page.c $(SRC_DIR)/url.c \
 	  -o $(BUILD_DIR)/fuzz_browser
 	./$(BUILD_DIR)/fuzz_browser -max_total_time=30 -rss_limit_mb=2048
+
+# <style> dedupe (spec/style_set.md): hostile texts; the mask must equal a naive quadratic oracle.
+fuzz-sts: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_style_set.c $(SRC_DIR)/style_set.c \
+	  -o $(BUILD_DIR)/fuzz_style_set
+	./$(BUILD_DIR)/fuzz_style_set -max_total_time=30 -rss_limit_mb=2048
 
 # Find in page (spec/find_text.md): hostile UTF-8 pieces x hostile query; the
 # matches must stay inside their pieces and spans must tile them.

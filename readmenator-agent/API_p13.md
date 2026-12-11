@@ -1,6 +1,25 @@
 # API (page 13 of 17)
 Previous: [API_p12.md](API_p12.md)
 
+## src/js_dom_internal.h
+Depends on: `include/dom.h`, `include/js_dom.h`
+Imported by: `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`
+- `jd_opaque_get` (function) `src/js_dom_internal.h:11` `jd_opaque *jd_opaque_get(JSContext *ctx);`
+- `jd_idx` (function) `src/js_dom_internal.h:12` `dom_index *jd_idx(JSContext *ctx);`
+- `jd_handle` (function) `src/js_dom_internal.h:14` `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out);` -- Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): * the context accessors every native...
+
+## src/js_embed.c
+Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
+- `try_create_iframe_from_script` (function) `src/js_embed.c:87` `static int try_create_iframe_from_script(dom_index *idx,
+                                        ...` -- Scans an inline script body for `video[N]` or `video_data` assignment and extracts the first usable iframe src.
+- `jd_video_from_scripts` (function) `src/js_embed.c:204` `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts,
+                   ...`
+- `jd_inject_video_shim` (function) `src/js_embed.c:243` `jd_status jd_inject_video_shim(js_context *ctx)`
+- `scan_video_url` (function) `src/js_embed.c:257` `static int scan_video_url(const char *body, size_t blen,
+                           char *out, si...` -- Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs.
+- `jd_process_iframes` (function) `src/js_embed.c:295` `void jd_process_iframes(js_context *ctx, dom_index *idx,
+                        jd_fetch_fn fn, ...`
+
 ## src/js_env.c
 Depends on: `include/anti_fp.h`, `include/js_env.h`, `include/js_sandbox.h`, `include/sha2.h`, `src/js_native_internal.h`
 - `primitives` (function) `src/js_env.c:6` `* the pure anti_fp primitives (one audited source of normalized constants);`
@@ -197,40 +216,41 @@ Depends on: `include/js_sandbox.h`
 - `js_host_hide` (function) `src/js_sandbox.c:608` `static JSValue js_host_hide(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv)` -- __hostHide(obj[, prefix]): the host marks one of its own objects (a node wrapper, the window) so its internal keys...
 - `install_host_hide` (function) `src/js_sandbox.c:619` `static int install_host_hide(JSContext *c)`
 - `js_context_new` (function) `src/js_sandbox.c:629` `js_status js_context_new(const js_limits *lim, js_context **out)`
-- `js_context_free` (function) `src/js_sandbox.c:677` `void js_context_free(js_context *ctx)`
-- `deadline_in` (function) `src/js_sandbox.c:690` `static struct timespec deadline_in(uint64_t ms)`
-- `arm_deadline` (function) `src/js_sandbox.c:702` `static void arm_deadline(js_context *ctx, uint64_t budget_ms)`
-- `js_task_begin` (function) `src/js_sandbox.c:708` `void js_task_begin(js_context *ctx)`
-- `disarm_deadline` (function) `src/js_sandbox.c:717` `static void disarm_deadline(js_context *ctx)` -- ctx->deadline = deadline_in(budget_ms); ctx->interrupted = 0; ctx->has_deadline = 1; } void js_task_begin(js_context...
-- `js_set_time_budget` (function) `src/js_sandbox.c:726` `void js_set_time_budget(js_context *ctx, uint64_t budget_ms)`
-- `js_eval` (function) `src/js_sandbox.c:731` `js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)`
-- `js_eval_named` (function) `src/js_sandbox.c:735` `js_status js_eval_named(js_context *ctx, const char *src, size_t len,
+- `js_set_memory_limit` (function) `src/js_sandbox.c:677` `js_status js_set_memory_limit(js_context *ctx, size_t bytes)`
+- `js_context_free` (function) `src/js_sandbox.c:684` `void js_context_free(js_context *ctx)`
+- `deadline_in` (function) `src/js_sandbox.c:697` `static struct timespec deadline_in(uint64_t ms)`
+- `arm_deadline` (function) `src/js_sandbox.c:709` `static void arm_deadline(js_context *ctx, uint64_t budget_ms)`
+- `js_task_begin` (function) `src/js_sandbox.c:715` `void js_task_begin(js_context *ctx)`
+- `disarm_deadline` (function) `src/js_sandbox.c:724` `static void disarm_deadline(js_context *ctx)` -- ctx->deadline = deadline_in(budget_ms); ctx->interrupted = 0; ctx->has_deadline = 1; } void js_task_begin(js_context...
+- `js_set_time_budget` (function) `src/js_sandbox.c:733` `void js_set_time_budget(js_context *ctx, uint64_t budget_ms)`
+- `js_eval` (function) `src/js_sandbox.c:738` `js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)`
+- `js_eval_named` (function) `src/js_sandbox.c:742` `js_status js_eval_named(js_context *ctx, const char *src, size_t len,
                         con...`
-- `js_eval_named_at` (function) `src/js_sandbox.c:740` `js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
+- `js_eval_named_at` (function) `src/js_sandbox.c:747` `js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,
                         ...`
-- `js_pump_jobs` (function) `src/js_sandbox.c:825` `int js_pump_jobs(js_context *ctx, int max_jobs)`
-- `js_eval_once` (function) `src/js_sandbox.c:844` `js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)`
-- `js_result_free` (function) `src/js_sandbox.c:857` `void js_result_free(js_result *res)`
-- `js_set_current_script` (function) `src/js_sandbox.c:885` `void js_set_current_script(js_context *ctx, const char *src, const char *type)`
-- `js_context_raw` (function) `src/js_sandbox.c:921` `void *js_context_raw(js_context *ctx)`
-- `mod_set_meta` (function) `src/js_sandbox.c:953` `static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url)` -- size_t cap = nlen + JS_MODULE_URL_MAX; char *out = (char *)calloc(cap, 1); if (out == NULL) {...
-- `mod_loader` (function) `src/js_sandbox.c:962` `static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque)` -- free(out); return r; } /* Sets import.meta.url of a compiled module to its absolute URL. static void...
-- `mod_normalize` (function) `src/js_sandbox.c:998` `static char *mod_normalize(JSContext *jc, const char *base, const char *name, void *opaque);`
-- `js_set_module_host` (function) `src/js_sandbox.c:1001` `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve,
+- `js_pump_jobs` (function) `src/js_sandbox.c:832` `int js_pump_jobs(js_context *ctx, int max_jobs)`
+- `js_eval_once` (function) `src/js_sandbox.c:851` `js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)`
+- `js_result_free` (function) `src/js_sandbox.c:864` `void js_result_free(js_result *res)`
+- `js_set_current_script` (function) `src/js_sandbox.c:892` `void js_set_current_script(js_context *ctx, const char *src, const char *type)`
+- `js_context_raw` (function) `src/js_sandbox.c:928` `void *js_context_raw(js_context *ctx)`
+- `mod_set_meta` (function) `src/js_sandbox.c:960` `static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url)` -- size_t cap = nlen + JS_MODULE_URL_MAX; char *out = (char *)calloc(cap, 1); if (out == NULL) {...
+- `mod_loader` (function) `src/js_sandbox.c:969` `static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque)` -- free(out); return r; } /* Sets import.meta.url of a compiled module to its absolute URL. static void...
+- `mod_normalize` (function) `src/js_sandbox.c:1005` `static char *mod_normalize(JSContext *jc, const char *base, const char *name, void *opaque);`
+- `js_set_module_host` (function) `src/js_sandbox.c:1008` `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve,
                         js...`
-- `mod_fail` (function) `src/js_sandbox.c:1016` `static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int use_reason,
+- `mod_fail` (function) `src/js_sandbox.c:1023` `static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int use_reason,
       ...` -- Fills res from the pending exception (or the given rejection value, which is * thrown first so the one capture path...
-- `js_eval_module` (function) `src/js_sandbox.c:1031` `js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name,
+- `js_eval_module` (function) `src/js_sandbox.c:1038` `js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name,
         ...`
-- `realm_of` (function) `src/js_sandbox.c:1098` `static JSContext *realm_of(js_context *c, JSValueConst g)` -- The owning js_context rides in each native's closure data, split into 32-bit * halves (no assumption about JS number...
-- `throw_named` (function) `src/js_sandbox.c:1111` `static JSValue throw_named(JSContext *ctx, const char *name, const char *msg)`
-- `m_realm_new` (function) `src/js_sandbox.c:1121` `static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,
+- `realm_of` (function) `src/js_sandbox.c:1105` `static JSContext *realm_of(js_context *c, JSValueConst g)` -- The owning js_context rides in each native's closure data, split into 32-bit * halves (no assumption about JS number...
+- `throw_named` (function) `src/js_sandbox.c:1118` `static JSValue throw_named(JSContext *ctx, const char *name, const char *msg)`
+- `m_realm_new` (function) `src/js_sandbox.c:1128` `static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,
                      ...`
-- `m_realm_eval` (function) `src/js_sandbox.c:1137` `static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,
+- `m_realm_eval` (function) `src/js_sandbox.c:1144` `static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,
                     ...` -- __realmEval(global, code, name): a classic script in that realm.
-- `m_realm_clone` (function) `src/js_sandbox.c:1173` `static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,
+- `m_realm_clone` (function) `src/js_sandbox.c:1180` `static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,
                    ...` -- __realmClone(value, global): structured copy into global's realm through the * serializer WITHOUT bytecode -- a...
-- `js_install_realms` (function) `src/js_sandbox.c:1195` `js_status js_install_realms(js_context *ctx)`
+- `js_install_realms` (function) `src/js_sandbox.c:1202` `js_status js_install_realms(js_context *ctx)`
 
 ## src/js_trusted.c
 Depends on: `include/js_trusted.h`, `include/web_storage.h`, `src/js_native_internal.h`
@@ -282,7 +302,7 @@ Depends on: `include/freedom_config.h`, `include/js_wasm.h`, `include/wamr_glue.
 - `n_global_get` (function) `src/js_wasm.c:544` `static JSValue n_global_get(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
 - `n_global_set` (function) `src/js_wasm.c:556` `static JSValue n_global_set(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
 - `n_table_len` (function) `src/js_wasm.c:573` `static JSValue n_table_len(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-- `jw_install` (function) `src/js_wasm.c:657` `jd_status jw_install(js_context *ctx)`
+- `jw_install` (function) `src/js_wasm.c:676` `jd_status jw_install(js_context *ctx)`
 
 ## src/js_webgl.c
 Depends on: `include/gl_wire.h`, `include/js_webgl.h`, `src/js_native_internal.h`, `src/js_webgl_consts.h`

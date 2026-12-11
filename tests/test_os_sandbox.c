@@ -268,6 +268,40 @@ static void test_no_dump_undumpable(void **state) {
     assert_int_equal(WEXITSTATUS(st), 42);
 }
 
+/* --- worker memory cap (spec/os_sandbox.md 14) --- */
+
+#ifndef __has_feature
+#define __has_feature(x) 0   /* GCC < 14 and static analysers */
+#endif
+#if defined(__SANITIZE_ADDRESS__) || __has_feature(address_sanitizer)
+#define FREEDOM_TEST_ASAN 1
+#endif
+
+/* Past the cap malloc fails (the process lives); a lower existing limit is never raised. */
+static void test_cap_memory_denies_past_cap(void **state) {
+    (void)state;
+#ifdef FREEDOM_TEST_ASAN
+    skip();
+#else
+    assert_int_equal(os_cap_memory(0), OS_ERR_RLIMIT);
+    pid_t pid = fork();
+    assert_true(pid >= 0);
+    if (pid == 0) {
+        if (os_cap_memory((size_t)64 << 20) != OS_OK) _exit(98);
+        char *volatile p = malloc((size_t)256 << 20);   /* volatile: GCC may elide an unused pair */
+        if (p != NULL) { p[0] = 1; free(p); _exit(50); }
+        if (os_cap_memory((size_t)1 << 30) != OS_OK) _exit(97);
+        struct rlimit rl;
+        if (getrlimit(RLIMIT_DATA, &rl) != 0) _exit(71);
+        _exit(rl.rlim_cur == ((rlim_t)64 << 20) ? 42 : 72);
+    }
+    int st = 0;
+    assert_int_equal(waitpid(pid, &st, 0), pid);
+    assert_true(WIFEXITED(st));
+    assert_int_equal(WEXITSTATUS(st), 42);
+#endif
+}
+
 /* --- Landlock filesystem confinement --- */
 
 static void test_landlock_abi_present(void **state) {
@@ -432,6 +466,7 @@ int main(void) {
         cmocka_unit_test(test_namespace_flags),
         cmocka_unit_test(test_namespace_isolate_changes_netns),
         cmocka_unit_test(test_helper_denylist),
+        cmocka_unit_test(test_cap_memory_denies_past_cap),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

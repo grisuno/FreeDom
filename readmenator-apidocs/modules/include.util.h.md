@@ -127,4 +127,6 @@ static inline uint64_t fnv1a(const char *s, size_t n)
 
 **Returns:** `uint64_t`
 
+*Called by:* [`sts_keep_mask`](src.style_set.c.md#sts_keep_mask)
+
 ---

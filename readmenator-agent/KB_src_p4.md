@@ -128,9 +128,9 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `sel_buf` (struct, line 1282)
-  - `is_site` (struct, line 1292)
-  - `ce` (type_alias, line 1291) `typedef struct is_site { size_t cs, ce;`
+  - `sel_buf` (struct, line 1285)
+  - `is_site` (struct, line 1295)
+  - `ce` (type_alias, line 1294) `typedef struct is_site { size_t cs, ce;`
   - `csel_hex_val` (function, line 25) `int csel_hex_val(char c)`
   - `csel_emit_utf8` (function, line 32) `size_t csel_emit_utf8(unsigned int cp, char *out)`
   - `csel_unescape` (function, line 54) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n)`
@@ -142,58 +142,58 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
   - `csel_read_ident` (function, line 152) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower)`
   - `parse_attr_sel` (function, line 186) `static int parse_attr_sel(const char *s, size_t *ip, size_t b, css_attr_match *am)`
   - `parse_nth_arg` (function, line 243) `static int parse_nth_arg(const char *s, size_t a, size_t b, int *A, int *B)`
-  - `simple_pseudo_kind` (function, line 440) `static int simple_pseudo_kind(const char *nm)`
-  - `parse_sub_compound` (function, line 461) `static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub)`
-  - `parse_compound` (function, line 526) `static int parse_compound(const char *s, size_t a, size_t b, css_compound *cp,
+  - `simple_pseudo_kind` (function, line 441) `static int simple_pseudo_kind(const char *nm)`
+  - `parse_sub_compound` (function, line 463) `static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub)`
+  - `parse_compound` (function, line 528) `static int parse_compound(const char *s, size_t a, size_t b, css_compound *cp,
                   ...`
-  - `selector` (function, line 568) `* the whole selector (fail closed). A chain deeper than CSS_MAX_COMPOUNDS is
+  - `selector` (function, line 570) `* the whole selector (fail closed). A chain deeper than CSS_MAX_COMPOUNDS is
  * dropped. Whitespa...`
-  - `csel_element_feature_bits` (function, line 588) `unsigned long long csel_element_feature_bits(const css_element *e)`
-  - `compute_anc_req` (function, line 603) `static unsigned long long compute_anc_req(const css_sel *sel)`
-  - `csel_parse_core` (function, line 616) `static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel)`
-  - `compound_req` (function, line 710) `static unsigned long long compound_req(const css_compound *c)`
-  - `compute_subj_req` (function, line 719) `static unsigned long long compute_subj_req(const css_sel *sel)`
-  - `csel_compact_size` (function, line 730) `size_t csel_compact_size(int nparts)`
-  - `csel_compact_dup` (function, line 736) `css_sel *csel_compact_dup(const css_sel *sel)`
-  - `csel_parse` (function, line 745) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel)`
-  - `el_attr_value` (function, line 756) `static const char *el_attr_value(const css_element *el, const char *name)`
-  - `ends_with` (function, line 766) `static int ends_with(const char *v, const char *suf, int ci)`
-  - `has_word` (function, line 774) `static int has_word(const char *v, const char *w, int ci)`
-  - `attr_matches` (function, line 789) `static int attr_matches(const css_attr_match *am, const css_element *el)`
-  - `nth_matches` (function, line 809) `static int nth_matches(int A, int B, int idx)`
-  - `is_form_control` (function, line 818) `static int is_form_control(const char *tag)`
-  - `sub_sel_matches` (function, line 831) `static int sub_sel_matches(const css_sub_sel *sub, const css_element *el)`
-  - `compound_matches` (function, line 1083) `static int compound_matches(const css_compound *c, const css_element *el,
+  - `csel_element_feature_bits` (function, line 590) `unsigned long long csel_element_feature_bits(const css_element *e)`
+  - `compute_anc_req` (function, line 605) `static unsigned long long compute_anc_req(const css_sel *sel)`
+  - `csel_parse_core` (function, line 618) `static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel)`
+  - `compound_req` (function, line 712) `static unsigned long long compound_req(const css_compound *c)`
+  - `compute_subj_req` (function, line 721) `static unsigned long long compute_subj_req(const css_sel *sel)`
+  - `csel_compact_size` (function, line 732) `size_t csel_compact_size(int nparts)`
+  - `csel_compact_dup` (function, line 738) `css_sel *csel_compact_dup(const css_sel *sel)`
+  - `csel_parse` (function, line 747) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel)`
+  - `el_attr_value` (function, line 758) `static const char *el_attr_value(const css_element *el, const char *name)`
+  - `ends_with` (function, line 768) `static int ends_with(const char *v, const char *suf, int ci)`
+  - `has_word` (function, line 776) `static int has_word(const char *v, const char *w, int ci)`
+  - `attr_matches` (function, line 791) `static int attr_matches(const css_attr_match *am, const css_element *el)`
+  - `nth_matches` (function, line 811) `static int nth_matches(int A, int B, int idx)`
+  - `is_form_control` (function, line 820) `static int is_form_control(const char *tag)`
+  - `sub_sel_matches` (function, line 833) `static int sub_sel_matches(const css_sub_sel *sub, const css_element *el)`
+  - `compound_matches` (function, line 1086) `static int compound_matches(const css_compound *c, const css_element *el,
                        ...`
-  - `built` (function, line 1118) `* chains the caller built (an element without parent/prev links never matches
+  - `built` (function, line 1121) `* chains the caller built (an element without parent/prev links never matches
  * through that com...`
-  - `pseudo_is_local` (function, line 1163) `static int pseudo_is_local(int kind)`
-  - `csel_needs_structure` (function, line 1176) `int csel_needs_structure(const css_sel *sel)`
-  - `csel_matches` (function, line 1199) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
+  - `pseudo_is_local` (function, line 1166) `static int pseudo_is_local(int kind)`
+  - `csel_needs_structure` (function, line 1179) `int csel_needs_structure(const css_sel *sel)`
+  - `csel_matches` (function, line 1202) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,
               ...`
-  - `is_sel_ws` (function, line 1209) `static int is_sel_ws(char c)`
-  - `compound_end` (function, line 1213) `static size_t compound_end(const char *s, size_t i, size_t b)`
-  - `close_paren` (function, line 1230) `static size_t close_paren(const char *s, size_t i, size_t b)`
-  - `trim_span` (function, line 1260) `static void trim_span(const char *s, size_t *x, size_t *y)`
-  - `type_len` (function, line 1266) `static size_t type_len(const char *t, size_t n)`
-  - `sb_put` (function, line 1284) `static void sb_put(sel_buf *w, const char *t, size_t n)`
-  - `arg_is_complex` (function, line 1299) `static int arg_is_complex(const char *s, size_t x, size_t y)`
-  - `find_is_site` (function, line 1308) `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)`
-  - `site_spec` (function, line 1370) `static int site_spec(const char *s, size_t b, const is_site *st, int depth)`
-  - `text_spec` (function, line 1411) `static int text_spec(const char *t, size_t n, int depth)`
-  - `complex_alt` (function, line 1431) `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
+  - `is_sel_ws` (function, line 1212) `static int is_sel_ws(char c)`
+  - `compound_end` (function, line 1216) `static size_t compound_end(const char *s, size_t i, size_t b)`
+  - `close_paren` (function, line 1233) `static size_t close_paren(const char *s, size_t i, size_t b)`
+  - `trim_span` (function, line 1263) `static void trim_span(const char *s, size_t *x, size_t *y)`
+  - `type_len` (function, line 1269) `static size_t type_len(const char *t, size_t n)`
+  - `sb_put` (function, line 1287) `static void sb_put(sel_buf *w, const char *t, size_t n)`
+  - `arg_is_complex` (function, line 1302) `static int arg_is_complex(const char *s, size_t x, size_t y)`
+  - `find_is_site` (function, line 1311) `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)`
+  - `site_spec` (function, line 1373) `static int site_spec(const char *s, size_t b, const is_site *st, int depth)`
+  - `text_spec` (function, line 1414) `static int text_spec(const char *t, size_t n, int depth)`
+  - `complex_alt` (function, line 1434) `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,
           ...`
-  - `push_alt` (function, line 1457) `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
+  - `push_alt` (function, line 1460) `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,
          ...`
-  - `expand_is_depth` (function, line 1482) `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+  - `expand_is_depth` (function, line 1485) `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
      ...`
-  - `csel_expand_is` (function, line 1553) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
+  - `csel_expand_is` (function, line 1556) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,
              ...`
   - `take_sub_arg` (function, line 295) `static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict);`
-  - `between` (function, line 385) `* between ( and ) is split on commas (not inside [] or ());`
-  - `seven` (function, line 622) `* pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));`
-  - `pseudo_matches` (function, line 827) `static int pseudo_matches(const css_pseudo_match *pm, const css_element *el, const css_sel *sel, const char...`
-  - `HAS_MAX_DEPTH` (macro, line 942) `#define HAS_MAX_DEPTH`
+  - `between` (function, line 386) `* between ( and ) is split on commas (not inside [] or ());`
+  - `seven` (function, line 624) `* pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));`
+  - `pseudo_matches` (function, line 829) `static int pseudo_matches(const css_pseudo_match *pm, const css_element *el, const css_sel *sel, const char...`
+  - `HAS_MAX_DEPTH` (macro, line 945) `#define HAS_MAX_DEPTH`
 - Depends on: `include/css_select.h`
 
 ## src/css_text.c
@@ -333,8 +333,8 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
   - `pm_entry` (struct, line 154)
   - `ptrmap` (struct, line 160)
   - `dom_index` (struct, line 220)
-  - `ih_block` (struct, line 900)
-  - `ih_acc` (struct, line 905)
+  - `ih_block` (struct, line 918)
+  - `ih_acc` (struct, line 923)
   - `to_lower_buf` (function, line 33) `static int to_lower_buf(const char *s, size_t n, char *out, size_t outcap)`
   - `ptr_hash` (function, line 45) `static size_t ptr_hash(const void *p)`
   - `sm_entry_append` (function, line 70) `static int sm_entry_append(sm_entry *e, dom_node_id id)`
@@ -346,84 +346,86 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
   - `pm_put` (function, line 183) `static int pm_put(ptrmap *m, const void *key, dom_node_id id)`
   - `pm_get` (function, line 200) `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)`
   - `pm_free` (function, line 211) `static void pm_free(ptrmap *m)`
-  - `node_next` (function, line 234) `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)`
-  - `valid` (function, line 244) `static int valid(const dom_index *idx, dom_node_id n)`
-  - `index_element` (function, line 256) `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)`
-  - `dom_build` (function, line 293) `dom_status dom_build(const hp_document *doc, dom_index **out)`
-  - `dom_free` (function, line 335) `void dom_free(dom_index *idx)`
-  - `dom_mutation_count` (function, line 347) `uint64_t dom_mutation_count(const dom_index *idx)`
-  - `dom_note_repaint` (function, line 351) `void dom_note_repaint(dom_index *idx)`
-  - `dom_node_count` (function, line 355) `size_t dom_node_count(const dom_index *idx)`
-  - `node_in_document` (function, line 363) `static int node_in_document(const lxb_dom_node_t *node)`
-  - `dom_get_element_by_id` (function, line 369) `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
-  - `dom_is_connected` (function, line 375) `int dom_is_connected(const dom_index *idx, dom_node_id node)`
-  - `dom_get_connected_by_id` (function, line 379) `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
-  - `copy_ids` (function, line 402) `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
-  - `dom_live_by_tag` (function, line 409) `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)`
-  - `dom_get_by_tag` (function, line 427) `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
+  - `node_next` (function, line 236) `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)`
+  - `valid` (function, line 246) `static int valid(const dom_index *idx, dom_node_id n)`
+  - `index_element` (function, line 258) `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)`
+  - `dom_build` (function, line 295) `dom_status dom_build(const hp_document *doc, dom_index **out)`
+  - `dom_free` (function, line 337) `void dom_free(dom_index *idx)`
+  - `dom_mutation_count` (function, line 349) `uint64_t dom_mutation_count(const dom_index *idx)`
+  - `dom_note_repaint` (function, line 353) `void dom_note_repaint(dom_index *idx)`
+  - `dom_node_count` (function, line 357) `size_t dom_node_count(const dom_index *idx)`
+  - `node_in_document` (function, line 365) `static int node_in_document(const lxb_dom_node_t *node)`
+  - `dom_get_element_by_id` (function, line 371) `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
+  - `dom_is_connected` (function, line 377) `int dom_is_connected(const dom_index *idx, dom_node_id node)`
+  - `dom_get_connected_by_id` (function, line 381) `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
+  - `copy_ids` (function, line 404) `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
+  - `dom_live_by_tag` (function, line 411) `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)`
+  - `dom_get_by_tag` (function, line 429) `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
                       dom_node_id *o...`
-  - `dom_get_by_class` (function, line 436) `size_t dom_get_by_class(const dom_index *idx, const char *cls,
+  - `dom_get_by_class` (function, line 438) `size_t dom_get_by_class(const dom_index *idx, const char *cls,
                         dom_node_i...`
-  - `id_of` (function, line 449) `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)`
-  - `parse_selector_list` (function, line 459) `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)`
-  - `node_matches_any` (function, line 501) `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
+  - `id_of` (function, line 451) `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)`
+  - `parse_selector_list` (function, line 461) `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)`
+  - `node_matches_any` (function, line 503) `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
          ...`
-  - `count` (function, line 510) `* count (may exceed cap), and returns DOM_NODE_NONE. */
+  - `count` (function, line 512) `* count (may exceed cap), and returns DOM_NODE_NONE. */
 static dom_node_id qs_walk(const dom_inde...`
-  - `dom_query_selector` (function, line 540) `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
+  - `dom_query_selector` (function, line 542) `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
                           ...`
-  - `dom_query_selector_all` (function, line 549) `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
+  - `dom_query_selector_all` (function, line 551) `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
                            ...`
-  - `dom_matches` (function, line 560) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
-  - `dom_closest` (function, line 569) `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
+  - `dom_matches` (function, line 562) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
+  - `dom_closest` (function, line 571) `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
                         const cha...`
-  - `dom_document_position` (function, line 585) `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
-  - `dom_precedes` (function, line 590) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
-  - `dom_node_at` (function, line 595) `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
-  - `dom_parent` (function, line 600) `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
-  - `dom_first_child` (function, line 610) `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
-  - `dom_next_sibling` (function, line 618) `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
-  - `dom_tag_name` (function, line 626) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
-  - `dom_get_attribute` (function, line 637) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
+  - `dom_document_position` (function, line 587) `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
+  - `dom_precedes` (function, line 592) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
+  - `dom_node_at` (function, line 597) `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
+  - `dom_parent` (function, line 602) `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
+  - `dom_first_child` (function, line 612) `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
+  - `dom_next_sibling` (function, line 620) `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
+  - `dom_tag_name` (function, line 628) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
+  - `dom_get_attribute` (function, line 639) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
                            ...`
-  - `dom_attribute_names` (function, line 659) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
+  - `dom_attribute_names` (function, line 661) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
                            con...`
-  - `dom_text_content` (function, line 677) `const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len)`
-  - `dom_document_title` (function, line 687) `const char *dom_document_title(const dom_index *idx, size_t *len)`
-  - `dom_set_text_content` (function, line 700) `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
+  - `dom_text_content` (function, line 679) `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)`
+  - `dom_document_title` (function, line 705) `const char *dom_document_title(const dom_index *idx, size_t *len)`
+  - `dom_set_text_content` (function, line 718) `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
                                ...`
-  - `dom_set_document_title` (function, line 735) `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
-  - `idx_push` (function, line 747) `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)`
-  - `dom_create_element` (function, line 765) `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
-  - `dom_append_child` (function, line 785) `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-  - `dom_remove_child` (function, line 800) `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-  - `dom_set_attribute` (function, line 809) `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
+  - `dom_set_document_title` (function, line 753) `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
+  - `idx_push` (function, line 765) `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)`
+  - `dom_create_element` (function, line 783) `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
+  - `dom_append_child` (function, line 803) `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+  - `dom_remove_child` (function, line 818) `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+  - `dom_set_attribute` (function, line 827) `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
                              const...`
-  - `dom_remove_attribute` (function, line 839) `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
-  - `index_subtree` (function, line 849) `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)`
-  - `dom_set_inner_html` (function, line 859) `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
+  - `dom_remove_attribute` (function, line 857) `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
+  - `index_subtree` (function, line 867) `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)`
+  - `dom_set_inner_html` (function, line 877) `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
                               con...`
-  - `ih_append` (function, line 913) `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
-  - `ih_free` (function, line 940) `static void ih_free(ih_acc *a)`
-  - `dom_get_inner_html` (function, line 967) `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
+  - `ih_append` (function, line 931) `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
+  - `ih_free` (function, line 958) `static void ih_free(ih_acc *a)`
+  - `dom_get_inner_html` (function, line 985) `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
                            ...`
-  - `dom_insert_before` (function, line 997) `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
+  - `dom_insert_before` (function, line 1015) `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
              ...`
-  - `dom_clone_node` (function, line 1015) `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
-  - `dom_move_children` (function, line 1029) `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
+  - `dom_clone_node` (function, line 1033) `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
+  - `dom_move_children` (function, line 1047) `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
                ...`
-  - `char_kind` (function, line 1063) `static int char_kind(const lxb_dom_node_t *n)`
-  - `handle_of` (function, line 1074) `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)`
-  - `dom_node_kind` (function, line 1082) `int dom_node_kind(const dom_index *idx, dom_node_id node)`
-  - `dom_child_node` (function, line 1086) `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
-  - `dom_sibling_node` (function, line 1093) `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
-  - `dom_create_char_node` (function, line 1100) `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
+  - `char_kind` (function, line 1081) `static int char_kind(const lxb_dom_node_t *n)`
+  - `handle_of` (function, line 1092) `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)`
+  - `dom_node_kind` (function, line 1100) `int dom_node_kind(const dom_index *idx, dom_node_id node)`
+  - `dom_child_node` (function, line 1104) `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
+  - `dom_sibling_node` (function, line 1111) `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
+  - `dom_create_char_node` (function, line 1118) `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
          ...`
-  - `dom_handle_of_native` (function, line 1114) `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
-  - `dom_native_node` (function, line 1120) `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
+  - `dom_handle_of_native` (function, line 1132) `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
+  - `dom_native_node` (function, line 1138) `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
+  - `dom_take_template_content` (function, line 1142) `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)`
+  - `dom_set_custom_defined` (function, line 1160) `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)`
   - `_POSIX_C_SOURCE` (macro, line 11) `#define _POSIX_C_SOURCE`
-  - `DOM_QS_MAX_SELECTORS` (macro, line 446) `#define DOM_QS_MAX_SELECTORS`
-  - `IH_BLOCK_SIZE` (macro, line 898) `#define IH_BLOCK_SIZE`
+  - `DOM_QS_MAX_SELECTORS` (macro, line 448) `#define DOM_QS_MAX_SELECTORS`
+  - `IH_BLOCK_SIZE` (macro, line 916) `#define IH_BLOCK_SIZE`
 - Depends on: `include/css_chain.h`, `include/css_select.h`, `include/dom.h`, `include/html_parse.h`, `include/util.h`
 
 ## src/dom_debug.c

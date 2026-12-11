@@ -40,26 +40,26 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `script_classify` (function, line 139) `static int script_classify(const lxb_dom_node_t *n,
                            const lxb_char_t *...`
   - `hp_extract_script_list` (function, line 180) `hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count)`
-  - `hp_free_scripts` (function, line 254) `void hp_free_scripts(hp_script *scripts, size_t count)`
-  - `attr_has_token_ci` (function, line 267) `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)`
-  - `link_is_stylesheet` (function, line 288) `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
+  - `hp_free_scripts` (function, line 259) `void hp_free_scripts(hp_script *scripts, size_t count)`
+  - `attr_has_token_ci` (function, line 272) `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)`
+  - `link_is_stylesheet` (function, line 293) `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,
      ...`
-  - `hp_extract_stylesheets` (function, line 307) `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
-  - `hp_free_stylesheets` (function, line 336) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
-  - `strip_event_handlers` (function, line 342) `static void strip_event_handlers(lxb_html_document_t *document)`
-  - `hp_config_default` (function, line 365) `hp_config hp_config_default(void)`
-  - `hp_validate_input` (function, line 374) `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
-  - `hp_parse` (function, line 384) `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
-  - `hp_element_count` (function, line 420) `size_t hp_element_count(const hp_document *doc)`
-  - `hp_script_count` (function, line 430) `size_t hp_script_count(const hp_document *doc)`
-  - `hp_event_handler_count` (function, line 440) `size_t hp_event_handler_count(const hp_document *doc)`
-  - `hp_extract_text` (function, line 456) `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
-  - `hp_get_title` (function, line 475) `char *hp_get_title(const hp_document *doc, size_t *out_len)`
-  - `hp_free` (function, line 490) `void hp_free(char *buf)`
-  - `hp_document_free` (function, line 494) `void hp_document_free(hp_document *doc)`
-  - `hp_document_root` (function, line 500) `const void *hp_document_root(const hp_document *doc)`
-  - `hp_line_of` (function, line 505) `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)`
-  - `lxb_dom_element_has_attribute` (function, line 246) `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
+  - `hp_extract_stylesheets` (function, line 312) `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)`
+  - `hp_free_stylesheets` (function, line 341) `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)`
+  - `strip_event_handlers` (function, line 347) `static void strip_event_handlers(lxb_html_document_t *document)`
+  - `hp_config_default` (function, line 370) `hp_config hp_config_default(void)`
+  - `hp_validate_input` (function, line 379) `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)`
+  - `hp_parse` (function, line 389) `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)`
+  - `hp_element_count` (function, line 425) `size_t hp_element_count(const hp_document *doc)`
+  - `hp_script_count` (function, line 435) `size_t hp_script_count(const hp_document *doc)`
+  - `hp_event_handler_count` (function, line 445) `size_t hp_event_handler_count(const hp_document *doc)`
+  - `hp_extract_text` (function, line 461) `char *hp_extract_text(const hp_document *doc, size_t *out_len)`
+  - `hp_get_title` (function, line 480) `char *hp_get_title(const hp_document *doc, size_t *out_len)`
+  - `hp_free` (function, line 495) `void hp_free(char *buf)`
+  - `hp_document_free` (function, line 499) `void hp_document_free(hp_document *doc)`
+  - `hp_document_root` (function, line 505) `const void *hp_document_root(const hp_document *doc)`
+  - `hp_line_of` (function, line 510) `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)`
+  - `lxb_dom_element_has_attribute` (function, line 251) `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);`
   - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
 - Depends on: `include/dom.h`, `include/html_parse.h`, `include/util.h`
 
@@ -356,7 +356,7 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jdce_install` (function, line 200) `int jdce_install(JSContext *ctx)`
+  - `jdce_install` (function, line 202) `int jdce_install(JSContext *ctx)`
 - Depends on: `src/js_custom_elements.h`, `src/js_native_internal.h`
 
 ## src/js_custom_elements.h
@@ -373,7 +373,7 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jd_method` (struct, line 456)
+  - `jd_method` (struct, line 480)
   - `jd_opaque_get` (function, line 27) `jd_opaque *jd_opaque_get(JSContext *ctx)`
   - `jd_idx` (function, line 31) `dom_index *jd_idx(JSContext *ctx)`
   - `jd_handle` (function, line 40) `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out)`
@@ -416,79 +416,82 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `m_append_child` (function, line 264) `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,
                             ...`
   - `m_move_children` (function, line 275) `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_clone_node` (function, line 289) `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_insert_before` (function, line 299) `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
+  - `m_take_template` (function, line 289) `static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_set_defined` (function, line 298) `static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_clone_node` (function, line 306) `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_insert_before` (function, line 316) `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
                            ...`
-  - `m_remove_child` (function, line 311) `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
+  - `m_remove_child` (function, line 328) `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
                             ...`
-  - `m_set_attribute` (function, line 320) `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
+  - `m_set_attribute` (function, line 337) `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
                            ...`
-  - `m_remove_attribute` (function, line 336) `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
+  - `m_remove_attribute` (function, line 353) `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
                         ...`
-  - `m_set_inner_html` (function, line 348) `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
+  - `m_set_inner_html` (function, line 365) `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
                           ...`
-  - `m_get_inner_html` (function, line 364) `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
+  - `m_get_inner_html` (function, line 381) `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
                           ...`
-  - `m_rect` (function, line 399) `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_computed` (function, line 420) `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_query_selector` (function, line 465) `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
+  - `m_rect` (function, line 416) `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_computed` (function, line 437) `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `m_query_selector` (function, line 489) `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
                           ...`
-  - `m_query_selector_all` (function, line 480) `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
+  - `m_query_selector_all` (function, line 504) `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
                       ...`
-  - `m_matches` (function, line 514) `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
+  - `m_matches` (function, line 538) `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
                          int argc...`
-  - `m_closest` (function, line 526) `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
+  - `m_closest` (function, line 550) `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
                          int argc...`
-  - `m_attr_names` (function, line 538) `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
+  - `m_attr_names` (function, line 562) `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
                             in...`
-  - `jd_is_mutator` (function, line 605) `static int jd_is_mutator(const char *name)`
-  - `jd_freeze_mutators` (function, line 611) `static int jd_freeze_mutators(JSContext *jsctx)`
-  - `attrNames` (function, line 716) `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
+  - `jd_is_mutator` (function, line 632) `static int jd_is_mutator(const char *name)`
+  - `jd_freeze_mutators` (function, line 638) `static int jd_freeze_mutators(JSContext *jsctx)`
+  - `attrNames` (function, line 743) `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
      * a missing '...`
-  - `js_env` (function, line 1539) `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
+  - `js_env` (function, line 1574) `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
  * document shim (uses...`
-  - `jd_install` (function, line 2118) `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
-  - `jd_rebind` (function, line 2202) `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
-  - `jd_flush_custom_elements` (function, line 2212) `void jd_flush_custom_elements(js_context *ctx)`
-  - `fails` (function, line 2226) `* cap is reached or an allocation fails (caller stops), else 0. */
+  - `jd_install` (function, line 2168) `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
+  - `jd_rebind` (function, line 2252) `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
+  - `jd_flush_custom_elements` (function, line 2262) `void jd_flush_custom_elements(js_context *ctx)`
+  - `fails` (function, line 2276) `* cap is reached or an allocation fails (caller stops), else 0. */
 static int cb_append(char **bu...`
-  - `jd_install_console` (function, line 2340) `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
-  - `jd_set_cookies` (function, line 2377) `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
-  - `jd_get_cookies` (function, line 2397) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
-  - `jd_set_computed` (function, line 2420) `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
-  - `jd_set_geometry` (function, line 2431) `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
-  - `table` (function, line 645) `* a table (dom.viewport() non-null);`
-  - `scripts` (function, line 958) `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
-  - `context` (function, line 995) `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
-  - `enough` (function, line 1136) `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
-  - `ms` (function, line 1285) `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
-  - `cancels` (function, line 1514) `* cancels (HTML 4.10.5.4 legacy pre-activation);`
-  - `empty` (function, line 1531) `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
-  - `geometry` (function, line 1533) `* constant geometry (zero real leak);`
-  - `size` (function, line 1536) `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
+  - `jd_install_console` (function, line 2390) `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
+  - `jd_set_cookies` (function, line 2427) `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
+  - `jd_get_cookies` (function, line 2447) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
+  - `jd_set_computed` (function, line 2470) `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
+  - `jd_set_geometry` (function, line 2481) `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
+  - `table` (function, line 672) `* a table (dom.viewport() non-null);`
+  - `scripts` (function, line 993) `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
+  - `context` (function, line 1030) `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
+  - `enough` (function, line 1171) `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
+  - `ms` (function, line 1320) `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
+  - `cancels` (function, line 1549) `* cancels (HTML 4.10.5.4 legacy pre-activation);`
+  - `empty` (function, line 1566) `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
+  - `geometry` (function, line 1568) `* constant geometry (zero real leak);`
+  - `size` (function, line 1571) `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
   - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
-  - `JD_COMPUTED_VALUE_MAX` (macro, line 414) `#define JD_COMPUTED_VALUE_MAX`
-  - `JD_QSA_INLINE` (macro, line 477) `#define JD_QSA_INLINE`
+  - `JD_COMPUTED_VALUE_MAX` (macro, line 431) `#define JD_COMPUTED_VALUE_MAX`
+  - `JD_QSA_INLINE` (macro, line 501) `#define JD_QSA_INLINE`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_intl.h`, `include/js_sandbox.h`, `include/web_storage.h`, `src/js_custom_elements.h`, `src/js_dom_ext.h`, `src/js_dom_internal.h`, `src/js_location_internal.h`, `src/js_native_internal.h`
 
 ## src/js_dom_ext.c
 - Layer: utility
 - Language: c
 - Symbols:
-  - `registration` (function, line 556) `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
+  - `registration` (function, line 584) `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
  * observer...`
-  - `run` (function, line 1464) `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
-  - `order` (function, line 1479) `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
+  - `run` (function, line 1503) `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
+  - `order` (function, line 1518) `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
  * possib...`
-  - `focus` (function, line 1549) `* focus() did nothing and activeElement was always <body>. */
+  - `focus` (function, line 1588) `* focus() did nothing and activeElement was always <body>. */
 static const char JDX_FOCUS_SHIM[] ...`
-  - `jdx_install` (function, line 1580) `int jdx_install(JSContext *ctx)`
-  - `jd_install_repl_api` (function, line 1590) `jd_status jd_install_repl_api(js_context *ctx)`
-  - `jd_set_repl_css` (function, line 1598) `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
-  - `jd_install_geolocation` (function, line 1611) `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
-  - `jd_install_indexeddb` (function, line 1630) `jd_status jd_install_indexeddb(js_context *ctx)`
+  - `jdx_install` (function, line 1619) `int jdx_install(JSContext *ctx)`
+  - `jd_install_repl_api` (function, line 1629) `jd_status jd_install_repl_api(js_context *ctx)`
+  - `jd_set_repl_css` (function, line 1637) `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
+  - `jd_install_geolocation` (function, line 1650) `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
+  - `jd_install_indexeddb` (function, line 1669) `jd_status jd_install_indexeddb(js_context *ctx)`
   - `identity` (function, line 109) `* identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*...`
-  - `cancels` (function, line 1115) `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
+  - `one` (function, line 243) `* cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var...`
+  - `cancels` (function, line 1154) `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
 - Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_ext.h`, `src/js_native_internal.h`
 
 

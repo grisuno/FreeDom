@@ -78,7 +78,7 @@ Browsers run each <script> as a separate program, so the worker evaluates them o
 
 ### `lxb_dom_element_has_attribute`
 
-`function` | [src/html_parse.c:246](../../src/html_parse.c#L246)
+`function` | [src/html_parse.c:251](../../src/html_parse.c#L251)
 
 ```c
 && lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);
@@ -101,7 +101,7 @@ Browsers run each <script> as a separate program, so the worker evaluates them o
 
 ### `hp_free_scripts`
 
-`function` | [src/html_parse.c:254](../../src/html_parse.c#L254)
+`function` | [src/html_parse.c:259](../../src/html_parse.c#L259)
 
 ```c
 void hp_free_scripts(hp_script *scripts, size_t count)
@@ -128,7 +128,7 @@ Idempotent on NULL.
 
 ### `hp_extract_stylesheets`
 
-`function` | [src/html_parse.c:307](../../src/html_parse.c#L307)
+`function` | [src/html_parse.c:312](../../src/html_parse.c#L312)
 
 ```c
 hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)
@@ -153,7 +153,7 @@ hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)
 
 ### `hp_free_stylesheets`
 
-`function` | [src/html_parse.c:336](../../src/html_parse.c#L336)
+`function` | [src/html_parse.c:341](../../src/html_parse.c#L341)
 
 ```c
 void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)
@@ -180,7 +180,7 @@ Idempotent on NULL.
 
 ### `hp_config_default`
 
-`function` | [src/html_parse.c:365](../../src/html_parse.c#L365)
+`function` | [src/html_parse.c:370](../../src/html_parse.c#L370)
 
 ```c
 hp_config hp_config_default(void)
@@ -196,7 +196,7 @@ hp_config hp_config_default(void)
 
 ### `hp_validate_input`
 
-`function` | [src/html_parse.c:374](../../src/html_parse.c#L374)
+`function` | [src/html_parse.c:379](../../src/html_parse.c#L379)
 
 ```c
 hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)
@@ -220,7 +220,7 @@ hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)
 
 ### `hp_parse`
 
-`function` | [src/html_parse.c:384](../../src/html_parse.c#L384)
+`function` | [src/html_parse.c:389](../../src/html_parse.c#L389)
 
 ```c
 hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)
@@ -247,7 +247,7 @@ hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_docume
 
 ### `hp_element_count`
 
-`function` | [src/html_parse.c:420](../../src/html_parse.c#L420)
+`function` | [src/html_parse.c:425](../../src/html_parse.c#L425)
 
 ```c
 size_t hp_element_count(const hp_document *doc)
@@ -273,7 +273,7 @@ NULL doc => 0.
 
 ### `hp_script_count`
 
-`function` | [src/html_parse.c:430](../../src/html_parse.c#L430)
+`function` | [src/html_parse.c:435](../../src/html_parse.c#L435)
 
 ```c
 size_t hp_script_count(const hp_document *doc)
@@ -293,7 +293,7 @@ size_t hp_script_count(const hp_document *doc)
 
 ### `hp_event_handler_count`
 
-`function` | [src/html_parse.c:440](../../src/html_parse.c#L440)
+`function` | [src/html_parse.c:445](../../src/html_parse.c#L445)
 
 ```c
 size_t hp_event_handler_count(const hp_document *doc)
@@ -313,7 +313,7 @@ size_t hp_event_handler_count(const hp_document *doc)
 
 ### `hp_extract_text`
 
-`function` | [src/html_parse.c:456](../../src/html_parse.c#L456)
+`function` | [src/html_parse.c:461](../../src/html_parse.c#L461)
 
 ```c
 char *hp_extract_text(const hp_document *doc, size_t *out_len)
@@ -340,7 +340,7 @@ Returns NULL on allocation failure or NULL doc.
 
 ### `hp_get_title`
 
-`function` | [src/html_parse.c:475](../../src/html_parse.c#L475)
+`function` | [src/html_parse.c:480](../../src/html_parse.c#L480)
 
 ```c
 char *hp_get_title(const hp_document *doc, size_t *out_len)
@@ -361,7 +361,7 @@ char *hp_get_title(const hp_document *doc, size_t *out_len)
 
 ### `hp_free`
 
-`function` | [src/html_parse.c:490](../../src/html_parse.c#L490)
+`function` | [src/html_parse.c:495](../../src/html_parse.c#L495)
 
 ```c
 void hp_free(char *buf)
@@ -383,7 +383,7 @@ Release a buffer returned by hp_extract_text / hp_get_title.
 
 ### `hp_document_free`
 
-`function` | [src/html_parse.c:494](../../src/html_parse.c#L494)
+`function` | [src/html_parse.c:499](../../src/html_parse.c#L499)
 
 ```c
 void hp_document_free(hp_document *doc)
@@ -405,7 +405,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `hp_document_root`
 
-`function` `const` | [src/html_parse.c:500](../../src/html_parse.c#L500)
+`function` `const` | [src/html_parse.c:505](../../src/html_parse.c#L505)
 
 ```c
 const void *hp_document_root(const hp_document *doc)
@@ -431,7 +431,7 @@ The returned pointer is owned by doc and valid only while doc is alive. The dom 
 
 ### `hp_line_of`
 
-`function` | [src/html_parse.c:505](../../src/html_parse.c#L505)
+`function` | [src/html_parse.c:510](../../src/html_parse.c#L510)
 
 ```c
 size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)

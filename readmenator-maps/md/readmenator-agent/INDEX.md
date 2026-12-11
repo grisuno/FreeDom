@@ -60,6 +60,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `fuzz/fuzz_settings_page.c` | libFuzzer harness for settings_page + about_page (spec/settings_page.md, | fuzz | 1 | 0 |
 | `fuzz/fuzz_site_panel.c` | libFuzzer harness for site_panel (spec/site_panel.md): a hostile URL and KE-group text | fuzz | 4 | 0 |
 | `fuzz/fuzz_smooth_scroll.c` | libFuzzer harness for smooth_scroll (spec/smooth_scroll.md): drives random sequences of | fuzz | 2 | 0 |
+| `fuzz/fuzz_style_set.c` | libFuzzer: sts_keep_mask over hostile texts (spec/style_set.md). | fuzz | 3 | 0 |
 | `fuzz/fuzz_svg_render.c` | - | fuzz | 1 | 0 |
 | `fuzz/fuzz_table_layout.c` | libFuzzer harness for table_layout and pres_hints (spec/table_layout.md, spec/pres_hints.md). | fuzz | 3 | 0 |
 | `fuzz/fuzz_text_case.c` | libFuzzer harness for text_case (spec/text_case.md): case mapping and the | fuzz | 1 | 0 |
@@ -151,7 +152,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/frame_clock.h` | active: frame_clock (fc_) — pure animation frame scheduler. | include | 7 | 3 |
 | `include/frame_host.h` | fb_buffer: Every frame's console.* output and uncaught exceptions, in arrival order, append-only... | include | 27 | 4 |
 | `include/freebug.h` | fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated).... | include | 18 | 15 |
-| `include/freedom_config.h` | - | include | 48 | 15 |
+| `include/freedom_config.h` | - | include | 50 | 15 |
 | `include/gl_wire.h` | glw_reply: or GLW_ERR_SIZE on allocation failure. | include | 34 | 10 |
 | `include/gpu_proc.h` | gpu_status: Parent side: gpu_client spawns the process lazily (fork + exec of this binary with... | include | 12 | 7 |
 | `include/group_index.h` | gi_build: Groups item i under keys[i] when 0 <= keys[i] < nkeys (other keys are left out). | include | 3 | 4 |
@@ -193,7 +194,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/nav_token.h` | nt_token: include <stdint.h> | include | 11 | 4 |
 | `include/net_guard.h` | ng_request: #ifndef __STDC_VERSION__ #error "net_guard requires C11" #endif #ifdef __cplusplus... | include | 9 | 4 |
 | `include/net_realm.h` | nr_realm_allows_http: 1 iff plain http:// is acceptable for this realm. | include | 10 | 4 |
-| `include/os_sandbox.h` | os_violation: function (os_policy_allows) that mirrors the installed BPF program. | include | 15 | 6 |
+| `include/os_sandbox.h` | os_violation: See spec/os_sandbox.md for the full contract.  typedef enum os_status { OS_OK = 0... | include | 15 | 6 |
 | `include/page_load.h` | pgl_css: Contract: spec/page_load.md. | include | 12 | 3 |
 | `include/page_view.h` | pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt... | include | 113 | 17 |
 | `include/pdf_export.h` | pe_paginate: Deterministic pagination: lays the rows (document-space tops + heights, in order)... | include | 10 | 5 |
@@ -210,12 +211,13 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/renderer.h` | rd_result_free: Renders untrusted HTML out-of-process and returns an inert title + text. html ==... | include | 7 | 2 |
 | `include/request_policy.h` | rp_headers_have: 1 when the sanitized block `lines` carries a header called `name`... | include | 11 | 10 |
 | `include/scroll_req.h` | srq_encode: Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom... | include | 14 | 6 |
-| `include/secure_fetch.h` | sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. *... | include | 49 | 8 |
+| `include/secure_fetch.h` | sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. *... | include | 50 | 8 |
 | `include/settings_page.h` | stp_state: typedef enum stp_cat { STP_CAT_GENERAL = 0, STP_CAT_PRIVACY, STP_CAT_NETWORK... | include | 15 | 4 |
 | `include/sha2.h` | sha_digest_len: sha2 -- one-shot SHA-1 / SHA-256 / SHA-384 / SHA-512 (FIPS 180-4), pure and... | include | 6 | 3 |
 | `include/sheet_cache.h` | shc_key: Every input of the parse. | include | 12 | 6 |
 | `include/shm_slots.h` | ss_committed: Chooses the slot to paint into: the current one if free, else the other free one. | include | 7 | 2 |
 | `include/smooth_scroll.h` | from: smooth_scroll (sms_) -- pure arithmetic of the page's animated scroll: a cubic ease-out... | include | 9 | 4 |
+| `include/style_set.h` | Which of the n <style> texts reach the cascade (spec/style_set.md). keep[i] = 0 when a LATER | include | 2 | 4 |
 | `include/subreq_batch.h` | sqb_res: #ifndef SUBREQ_BATCH_H #define SUBREQ_BATCH_H #include <stddef.h> #define SQB_MAX_JOBS... | include | 17 | 3 |
 | `include/svg_paint.h` | svp_draw: Paints `img` into the rect [x, y, w, h] of `cr`, scaled uniformly and centred... | include | 3 | 3 |
 | `include/svg_raster.h` | sr_sniff: 1 when the first element of the document (after BOM, whitespace, the XML *... | include | 5 | 5 |
@@ -283,7 +285,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/data_url.c` | b64_val: 0-63 for a base64 alphabet character, -1 otherwise. | src | 11 | 0 |
 | `src/disk_store.c` | fsync_dir: Best-effort fsync of the directory holding path, for crash durability of the * rename. | src | 6 | 0 |
 | `src/doc_title.c` | doc_title -- the <title> of a received document that has not been laid out yet. | src | 12 | 0 |
-| `src/dom.c` | to_lower_buf: #include <stdint.h> #include <stdlib.h> #include <string.h> #include... | src | 80 | 0 |
+| `src/dom.c` | to_lower_buf: #include <stdint.h> #include <stdlib.h> #include <string.h> #include... | src | 82 | 0 |
 | `src/dom_debug.c` | dd_cursor: Bounded write cursor: `pos` bytes are committed to `out` (always leaving room for the... | src | 24 | 0 |
 | `src/download.c` | lc: download — pure helpers for "save this resource to disk". | src | 12 | 0 |
 | `src/exact_key.c` | - | src | 6 | 0 |
@@ -317,8 +319,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/js_canvas.c` | canvas_alloc: return cv; } static double arg_num(JSContext *ctx, int argc, JSValueConst *argv... | src | 43 | 0 |
 | `src/js_custom_elements.c` | - | src | 1 | 0 |
 | `src/js_custom_elements.h` | Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the... | src | 2 | 2 |
-| `src/js_dom.c` | jd_handle: Coerces a JS argument to a node handle. | src | 66 | 0 |
-| `src/js_dom_ext.c` | - | src | 11 | 0 |
+| `src/js_dom.c` | jd_handle: Coerces a JS argument to a node handle. | src | 68 | 0 |
+| `src/js_dom_ext.c` | - | src | 12 | 0 |
 | `src/js_dom_ext.h` | Private to js_dom.c / js_dom_ext.c: installs the DOM Standard extras (tree | src | 2 | 2 |
 | `src/js_dom_internal.h` | Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): the context... | src | 4 | 4 |
 | `src/js_embed.c` | try_create_iframe_from_script: Scans an inline script body for `video[N]` or `video_data`... | src | 6 | 0 |
@@ -333,7 +335,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/js_native.c` | jn_css_ok: __cssOk(decl): 1 when the cascade keeps `decl` ("prop: value") whole. | src | 5 | 0 |
 | `src/js_native_internal.h` | js_context: One engine value the host keeps for the lifetime of a context, out of the page's... | src | 3 | 14 |
 | `src/js_policy.c` | eq_ci: js_policy — implementation: pure per-host JavaScript policy decision. | src | 6 | 0 |
-| `src/js_sandbox.c` | js_mem_state: We enforce the heap cap ourselves (not via JS_SetMemoryLimit, whose check runs... | src | 68 | 0 |
+| `src/js_sandbox.c` | js_mem_state: We enforce the heap cap ourselves (not via JS_SetMemoryLimit, whose check runs... | src | 69 | 0 |
 | `src/js_trusted.c` | ws_payload: } void jt_ws_ops_free(jt_ws_op *ops, size_t n) { if (ops == NULL) return; for... | src | 20 | 0 |
 | `src/js_wasm.c` | name_js: } } static JSValue to_js(JSContext *ctx, const wasm_val_t *v) { switch (v->kind) { case... | src | 31 | 0 |
 | `src/js_webgl.c` | n_create: for (uint32_t i = 0; i < GLW_MAX_CONTEXTS; ++i) free(st->s[i].b); free(st); } static... | src | 11 | 0 |
@@ -350,10 +352,10 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/nav_token.c` | nav_token -- per-tab navigation identity shared with fetch threads. spec/nav_token.md | src | 10 | 0 |
 | `src/net_guard.c` | net_guard -- see include/net_guard.h and spec/net_guard.md. | src | 14 | 0 |
 | `src/net_realm.c` | ends_with_realm: True if the lowercased host (length n) ends with ".suffix" AND has at least one... | src | 10 | 0 |
-| `src/os_sandbox.c` | os_prot_allowed: W^X mirror: mmap/mprotect keep their membership but lose any request that asks... | src | 45 | 0 |
+| `src/os_sandbox.c` | os_prot_allowed: W^X mirror: mmap/mprotect keep their membership but lose any request that asks... | src | 49 | 0 |
 | `src/page_load.c` | css_sink: c[n] = '\0'; return c; } void pgl_css_free(pgl_css *c) { if (c == NULL) return; for... | src | 16 | 0 |
-| `src/page_view.c` | round_pct: Rounds a font-size percent to int, clamped to the same window one declaration gets. | src | 106 | 0 |
-| `src/page_view_internal.h` | pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box... | src | 194 | 7 |
+| `src/page_view.c` | round_pct: Rounds a font-size percent to int, clamped to the same window one declaration gets. | src | 108 | 0 |
+| `src/page_view_internal.h` | pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box... | src | 194 | 8 |
 | `src/pdf_export.c` | - | src | 4 | 0 |
 | `src/perf_trace.c` | - | src | 12 | 0 |
 | `src/popup_link.c` | - | src | 8 | 0 |
@@ -374,11 +376,12 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/renderer.c` | - | src | 6 | 0 |
 | `src/request_policy.c` | public_suffix_labels: Number of labels of the public suffix (eTLD) of a lowercased host... | src | 17 | 0 |
 | `src/scroll_req.c` | element_scroll: The element's scroll for one block alignment inside the optimal viewing region *... | src | 8 | 0 |
-| `src/secure_fetch.c` | tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a... | src | 83 | 0 |
+| `src/secure_fetch.c` | tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a... | src | 84 | 0 |
 | `src/settings_page.c` | decode: Percent-decodes s[0..n) into out (cap bytes, terminated); '+' is a space. | src | 32 | 0 |
 | `src/sha2.c` | pad_tail: Pads the tail of a message into at most two blocks of `bs` bytes with a... | src | 15 | 0 |
 | `src/sheet_cache.c` | sheet_cache -- see include/sheet_cache.h and spec/sheet_cache.md. | src | 16 | 0 |
 | `src/smooth_scroll.c` | smooth_scroll (sms_) -- spec/smooth_scroll.md. | src | 6 | 0 |
+| `src/style_set.c` | has_layer: #include <stdlib.h> #include <string.h> static uint64_t fnv1a(const char *s, size_t... | src | 4 | 0 |
 | `src/subreq_batch.c` | subreq_batch -- see include/subreq_batch.h and spec/subreq_async.md. | src | 20 | 0 |
 | `src/svg_paint.c` | svg_paint — Cairo back end for the shapes svg_render extracted. | src | 6 | 0 |
 | `src/svg_raster.c` | svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md. | src | 4 | 0 |
@@ -442,7 +445,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `tests/test_data_url.c` | - | tests | 26 | 0 |
 | `tests/test_disk_store.c` | - | tests | 16 | 0 |
 | `tests/test_doc_title.c` | Tests for doc_title (spec/doc_title.md). | tests | 7 | 0 |
-| `tests/test_dom.c` | setup_doc: #include "dom.h" #include "html_parse.h" static const char HTML[] = "<!DOCTYPE... | tests | 47 | 0 |
+| `tests/test_dom.c` | setup_doc: #include "dom.h" #include "html_parse.h" static const char HTML[] = "<!DOCTYPE... | tests | 48 | 0 |
 | `tests/test_dom_debug.c` | build: #include "dom_debug.h" #include "page_view.h" #include "render_doc.h" #include... | tests | 11 | 0 |
 | `tests/test_download.c` | - | tests | 21 | 0 |
 | `tests/test_exact_key.c` | - | tests | 6 | 0 |
@@ -471,14 +474,14 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `tests/test_import_map.c` | tres: Test URL resolver: absolute https passes, "/x" is origin-relative, "./x" and "../x" * are... | tests | 8 | 0 |
 | `tests/test_input_queue.c` | test_input_queue -- spec/input_queue.md | tests | 11 | 0 |
 | `tests/test_interp.c` | assert_float_equal: ip_ease_fn fns_0to0[] = { { .kind = IP_EASE_LINEAR }, { .kind = IP_EASE_EASE... | tests | 37 | 0 |
-| `tests/test_js_dom.c` | fake_net: HTMLAnchorElement URL decomposition (HTML 4.6.3): YouTube routes on a.pathname and... | tests | 294 | 0 |
+| `tests/test_js_dom.c` | fake_net: HTMLAnchorElement URL decomposition (HTML 4.6.3): YouTube routes on a.pathname and... | tests | 300 | 0 |
 | `tests/test_js_env.c` | test_install_identity_override: The user's identity override (spec/identity.md) reaches... | tests | 32 | 0 |
 | `tests/test_js_geom.c` | test_same_node_unions: assert_int_equal(jg_add(&t, 2, 0, 0, 5, 5), 0)... | tests | 11 | 0 |
 | `tests/test_js_intl.c` | - | tests | 15 | 0 |
 | `tests/test_js_native.c` | test_gecko_errors: The engine reports errors the way the claimed browser's engine (SpiderMonkey)... | tests | 38 | 0 |
 | `tests/test_js_policy.c` | test_trusted_requires_both_signals: Hito 28: a host is TRUSTED (full author CSS + images, on top... | tests | 5 | 0 |
-| `tests/test_js_sandbox.c` | test_limits_default_heap_holds_real_bundles: A real site bundle (YouTube: ~1.2 MB of minified... | tests | 49 | 0 |
-| `tests/test_js_wasm.c` | test_huge_declared_count_is_refused: A few bytes declaring 2^32-1 functions made WAMR's loader... | tests | 16 | 0 |
+| `tests/test_js_sandbox.c` | test_limits_default_heap_holds_real_bundles: A real site bundle (YouTube: ~1.2 MB of minified... | tests | 50 | 0 |
+| `tests/test_js_wasm.c` | test_standalone_memory: new WebAssembly.Memory(descriptor) (JS API 5.2): a standalone memory... | tests | 17 | 0 |
 | `tests/test_link_nav.c` | test_resolve_long_bundle_target: Modern bundle URLs exceed the old 4096 target cap (google's xjs... | tests | 22 | 0 |
 | `tests/test_link_preview.c` | Suite for link_preview (spec/link_preview.md). | tests | 13 | 0 |
 | `tests/test_local_store.c` | - | tests | 18 | 0 |
@@ -490,11 +493,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `tests/test_nav_token.c` | Suite for nav_token (spec/nav_token.md). | tests | 7 | 0 |
 | `tests/test_net_guard.c` | Suite for net_guard (spec/net_guard.md). | tests | 10 | 0 |
 | `tests/test_net_realm.c` | test_classify_host_lookalikes: static void test_classify_host_i2p(void **state) { (void)state... | tests | 13 | 0 |
-| `tests/test_os_sandbox.c` | test_policy_denies_io_uring: io_uring is a seccomp-bypass primitive (its IORING_OP_* operations... | tests | 21 | 0 |
+| `tests/test_os_sandbox.c` | test_policy_denies_io_uring: io_uring is a seccomp-bypass primitive (its IORING_OP_* operations... | tests | 24 | 0 |
 | `tests/test_page_load.c` | test_page_load -- page_load, image_loader and the tab's non-waiting calls (spec/page_load.md) | tests | 18 | 0 |
-| `tests/test_page_view.c` | ids_probe: spec/page_view.md "Los ids de la vista son handles del DOM vivo": with a resolver the... | tests | 247 | 0 |
-| `tests/test_pdf_export.c` | - | tests | 30 | 0 |
-| `tests/test_perf_trace.c` | - | tests | 12 | 0 |
-| `tests/test_popup_link.c` | test_popup_link -- CMocka suite for the pure opener/popup registry (spec/popup_link.md). | tests | 8 | 0 |
+| `tests/test_page_view.c` | ids_probe: spec/page_view.md "Los ids de la vista son handles del DOM vivo": with a resolver the... | tests | 248 | 0 |
 
 Next: [INDEX_p2.md](INDEX_p2.md)

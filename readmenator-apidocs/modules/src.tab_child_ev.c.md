@@ -30,6 +30,7 @@ flowchart LR
     n_src_tab_child_ev_c__child_attach_canvases(["child_attach_canvases"])
     n_src_pv_canvas_c__pv_canvas_add["pv_canvas.pv_canvas_add"]
     n_include_tab_h__view["tab.view"]
+    n_src_os_sandbox_c__os_cap_memory["os_sandbox.os_cap_memory"]
     n_src_os_sandbox_c__os_harden["os_sandbox.os_harden"]
     n_src_os_sandbox_c__os_isolate_namespaces["os_sandbox.os_isolate_namespaces"]
     n_src_os_sandbox_c__os_landlock_restrict["os_sandbox.os_landlock_restrict"]
@@ -39,7 +40,6 @@ flowchart LR
     n_src_tab_internal_h__child_reset_page["tab_internal.child_reset_page"]
     n_src_tab_internal_h__ignore_sigpipe["tab_internal.ignore_sigpipe"]
     n_src_tab_internal_h__tab_read_full["tab_internal.tab_read_full"]
-    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_tab_child_ev_c__write_ws --> n_src_tab_child_ev_c__tab_write_full
     n_src_tab_child_ev_c__write_storage --> n_src_tab_child_ev_c__tab_write_full
     n_src_tab_child_ev_c__write_opens --> n_src_tab_child_ev_c__tab_write_full
@@ -54,6 +54,7 @@ flowchart LR
     n_src_tab_child_ev_c__navigation -.-> n_src_tab_internal_h__child_scroll_margins
     n_src_tab_child_ev_c__child_attach_canvases -.-> n_src_pv_canvas_c__pv_canvas_add
     n_src_tab_child_ev_c__tab_worker_run -.-> n_include_tab_h__view
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_cap_memory
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_harden
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_isolate_namespaces
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_os_sandbox_c__os_landlock_restrict
@@ -63,7 +64,6 @@ flowchart LR
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_reset_page
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__ignore_sigpipe
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__tab_read_full
-    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -275,7 +275,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 | `rfd` | `int` |  |  |
 | `wfd` | `int` |  |  |
 
-*Calls:* [`view`](include.tab.h.md#view), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_handle_load`](src.tab_internal.h.md#child_handle_load), [`child_prepare_js`](src.tab_internal.h.md#child_prepare_js), [`child_reset_page`](src.tab_internal.h.md#child_reset_page), [`ignore_sigpipe`](src.tab_internal.h.md#ignore_sigpipe), [`tab_read_full`](src.tab_internal.h.md#tab_read_full) and 2 more
+*Calls:* [`view`](include.tab.h.md#view), [`os_cap_memory`](src.os_sandbox.c.md#os_cap_memory), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_handle_load`](src.tab_internal.h.md#child_handle_load), [`child_prepare_js`](src.tab_internal.h.md#child_prepare_js), [`child_reset_page`](src.tab_internal.h.md#child_reset_page), [`ignore_sigpipe`](src.tab_internal.h.md#ignore_sigpipe) and 3 more
 
 ---
 

@@ -90,6 +90,23 @@ static void test_memory_aliases_and_detaches_on_grow(void **state) {
     tab_close(t);
 }
 
+/* new WebAssembly.Memory(descriptor) (JS API 5.2): a standalone memory with its buffer and grow;
+ * a bad descriptor throws like a browser; the internal handle is not an enumerable key. */
+static void test_standalone_memory(void **state) {
+    (void)state;
+    tab *t = open_page(1);
+    expect(t, "var m=new WebAssembly.Memory({initial:2,maximum:3}); var b=m.buffer;"
+              "new Uint8Array(b)[5]=7; var r=[b.byteLength, m.grow(1), m.buffer.byteLength, new Uint8Array(m.buffer)[5],"
+              " m instanceof WebAssembly.Memory, Object.keys(m).length];"
+              "try{ m.grow(1); r.push('nogrow'); }catch(e){ r.push(e instanceof RangeError); }"
+              "try{ new WebAssembly.Memory({initial:3,maximum:2}); r.push('bad'); }catch(e){ r.push(e instanceof RangeError); }"
+              "try{ WebAssembly.Memory({initial:1}); r.push('nonew'); }catch(e){ r.push(e instanceof TypeError); }"
+              "try{ new WebAssembly.Memory({}); r.push('noinit'); }catch(e){ r.push(e instanceof TypeError); }"
+              "r.push(new WebAssembly.Memory({initial:0}).buffer.byteLength); r.join()",
+           "131072,2,196608,7,true,0,true,true,true,true,0");
+    tab_close(t);
+}
+
 static void test_spin_is_bounded_and_i64(void **state) {
     (void)state;
     tab *t = open_page(1);
@@ -139,6 +156,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_add_and_validate),
         cmocka_unit_test(test_imports_and_errors),
         cmocka_unit_test(test_memory_aliases_and_detaches_on_grow),
+        cmocka_unit_test(test_standalone_memory),
         cmocka_unit_test(test_spin_is_bounded_and_i64),
         cmocka_unit_test(test_promise_api),
         cmocka_unit_test(test_huge_declared_count_is_refused),

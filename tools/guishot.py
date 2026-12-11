@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--bin", default="build/freedom")
     ap.add_argument("--out", default="docs/img/freedom-ui.png")
     ap.add_argument("--wait", type=float, default=12.0, help="seconds for the first page to load")
+    ap.add_argument("--log", default=None, help="keep the window's stderr in this file")
     ap.add_argument("urls", nargs="+")
     a = ap.parse_args()
     if shutil.which("xdotool") is None:
@@ -63,10 +64,12 @@ def main():
         home = os.path.join(tmp, "home")
         os.mkdir(home)
         shot = os.path.join(tmp, "shot.png")
-        renv = dict(env, HOME=home, FREEDOM_HOSTS_DIR=hosts, FREEDOM_GUI_SHOT=shot)
+        renv = dict(env, HOME=home, FREEDOM_HOSTS_DIR=hosts, FREEDOM_GUI_SHOT=shot,
+                    FREEDOM_SMOOTH_SCROLL="0")   # one frame per scroll: the shot must land on the settled one
         xenv = dict(os.environ, DISPLAY=env["DISPLAY"])
+        errf = open(a.log, "w") if a.log else subprocess.DEVNULL
         proc = subprocess.Popen([a.bin, a.urls[0]], env=renv,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                stdout=subprocess.DEVNULL, stderr=errf)
         time.sleep(a.wait)
         xdo(xenv, "mousemove", "650", "450")
         for url in a.urls[1:]:
@@ -83,7 +86,7 @@ def main():
         xdo(xenv, "mousemove", "650", "450")
         xdo(xenv, "click", "5")
         time.sleep(SHOT_PERIOD_S)
-        xdo(xenv, "key", "Home")
+        xdo(xenv, "click", "4")   # back up with the wheel: with one URL the omnibox keeps the focus and eats Home
         xdo(xenv, "mousemove", *POINTER_PARK)
         time.sleep(SHOT_PERIOD_S)
         xdo(xenv, "mousemove", *POINTER_PARK)

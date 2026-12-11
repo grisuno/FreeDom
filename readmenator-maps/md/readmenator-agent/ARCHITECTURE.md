@@ -86,6 +86,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_settings_page.c` -> `include/about_page.h`
 - `fuzz/fuzz_settings_page.c` -> `include/settings_page.h`
 - `fuzz/fuzz_smooth_scroll.c` -> `include/smooth_scroll.h`
+- `fuzz/fuzz_style_set.c` -> `include/style_set.h`
 - `fuzz/fuzz_svg_render.c` -> `include/svg_render.h`
 - `fuzz/fuzz_table_layout.c` -> `include/pres_hints.h`
 - `fuzz/fuzz_table_layout.c` -> `include/table_layout.h`
@@ -495,6 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/js_canvas.c` -> `include/svg_raster.h`
 - `src/js_canvas.c` -> `src/js_native_internal.h`
 - `src/js_custom_elements.c` -> `src/js_custom_elements.h`
-- `src/js_custom_elements.c` -> `src/js_native_internal.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

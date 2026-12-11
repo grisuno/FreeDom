@@ -29,7 +29,7 @@ classDiagram
 
 ### `os_fs_rule`
 
-`struct` | [include/os_sandbox.h:124](../../include/os_sandbox.h#L124)
+`struct` | [include/os_sandbox.h:131](../../include/os_sandbox.h#L131)
 
 ```c
 typedef struct os_fs_rule
@@ -55,7 +55,7 @@ typedef enum os_status
 
 ### `os_violation`
 
-`enum` | [include/os_sandbox.h:30](../../include/os_sandbox.h#L30)
+`enum` | [include/os_sandbox.h:31](../../include/os_sandbox.h#L31)
 
 ```c
 typedef enum os_violation
@@ -69,7 +69,7 @@ Action taken when a denied syscall is attempted.
 
 ### `os_fs_access`
 
-`enum` | [include/os_sandbox.h:118](../../include/os_sandbox.h#L118)
+`enum` | [include/os_sandbox.h:125](../../include/os_sandbox.h#L125)
 
 ```c
 typedef enum os_fs_access
@@ -85,7 +85,7 @@ What a Landlock rule permits at/below a path.
 
 ### `flags`
 
-`function` | [include/os_sandbox.h:39](../../include/os_sandbox.h#L39)
+`function` | [include/os_sandbox.h:40](../../include/os_sandbox.h#L40)
 
 ```c
 * permission also depends on the protection flags (see os_prot_allowed / W^X). */ int os_policy_allows(long syscall_nr);
@@ -105,7 +105,7 @@ What a Landlock rule permits at/below a path.
 
 ### `os_policy_size`
 
-`function` | [include/os_sandbox.h:43](../../include/os_sandbox.h#L43)
+`function` | [include/os_sandbox.h:44](../../include/os_sandbox.h#L44)
 
 ```c
 size_t os_policy_size(void);
@@ -121,7 +121,7 @@ Number of syscalls on the allowlist.
 
 ### `os_prot_allowed`
 
-`function` | [include/os_sandbox.h:52](../../include/os_sandbox.h#L52)
+`function` | [include/os_sandbox.h:53](../../include/os_sandbox.h#L53)
 
 ```c
 int os_prot_allowed(long syscall_nr, unsigned long prot);
@@ -146,7 +146,7 @@ Nonzero iff a call to syscall_nr with the given memory-protection flags would be
 
 ### `denied`
 
-`function` | [include/os_sandbox.h:59](../../include/os_sandbox.h#L59)
+`function` | [include/os_sandbox.h:60](../../include/os_sandbox.h#L60)
 
 ```c
 * request PROT_EXEC are denied (see os_prot_allowed). * Returns OS_ERR_UNSUPPORTED on platforms without seccomp-bpf x86_64. */ os_status os_harden(os_violation action);
@@ -166,7 +166,7 @@ Nonzero iff a call to syscall_nr with the given memory-protection flags would be
 
 ### `os_decoder_soft_denies`
 
-`function` | [include/os_sandbox.h:68](../../include/os_sandbox.h#L68)
+`function` | [include/os_sandbox.h:69](../../include/os_sandbox.h#L69)
 
 ```c
 int os_decoder_soft_denies(long syscall_nr);
@@ -186,7 +186,7 @@ int os_decoder_soft_denies(long syscall_nr);
 
 ### `os_helper_denies`
 
-`function` | [include/os_sandbox.h:85](../../include/os_sandbox.h#L85)
+`function` | [include/os_sandbox.h:92](../../include/os_sandbox.h#L92)
 
 ```c
 int os_helper_denies(long syscall_nr);
@@ -213,7 +213,7 @@ kexec loading; socket(2) only for AF_UNIX (EACCES otherwise). Sets no_new_privs.
 
 ### `namespace`
 
-`function` | [include/os_sandbox.h:91](../../include/os_sandbox.h#L91)
+`function` | [include/os_sandbox.h:98](../../include/os_sandbox.h#L98)
 
 ```c
 * namespace (the unprivileged enabler), network (the worker never needs the * network -- the parent fetches and passes bytes -- so it gets an empty stack), * IPC and UTS namespaces. Pure: returns the
@@ -233,7 +233,7 @@ kexec loading; socket(2) only for AF_UNIX (EACCES otherwise). Sets no_new_privs.
 
 ### `os_namespace_flags`
 
-`function` | [include/os_sandbox.h:97](../../include/os_sandbox.h#L97)
+`function` | [include/os_sandbox.h:104](../../include/os_sandbox.h#L104)
 
 ```c
 int os_namespace_flags(void);
@@ -251,7 +251,7 @@ Pure: returns the same constant the enforcer requests, the directly testable mir
 
 ### `os_landlock_abi`
 
-`function` | [include/os_sandbox.h:130](../../include/os_sandbox.h#L130)
+`function` | [include/os_sandbox.h:137](../../include/os_sandbox.h#L137)
 
 ```c
 int os_landlock_abi(void);
@@ -267,7 +267,7 @@ Kernel Landlock ABI version (>=1), 0 if unsupported, <0 on query error.
 
 ### `rights`
 
-`function` | [include/os_sandbox.h:135](../../include/os_sandbox.h#L135)
+`function` | [include/os_sandbox.h:142](../../include/os_sandbox.h#L142)
 
 ```c
 * rights (read/write/execute/truncate/ioctl on a device). Irreversible. Must be called BEFORE os_harden * (it uses Landlock syscalls and, with rules, open(O_PATH), which seccomp would * block). Fail-c

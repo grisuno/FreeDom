@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `landed` | function | `gui/bui_window.h:436` | `* yet when the document landed (spec/anchor.md);` |
+| `ln` | type_alias | `gui/bui_window.h:768` | `typedef struct gui_sub_prep { ln_result ln;` |
+| `main` | function | `gui/bui_window.h:626` | `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...` |
 | `page_live` | struct | `gui/bui_window.h:253` | `` |
 | `pl` | type_alias | `gui/bui_window.h:760` | `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;` |
 | `repl_edges` | struct | `gui/bui_window.h:760` | `` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `FREEDOM_CSS_ATRULE_H` | macro | `include/css_atrule.h:2` | `#define FREEDOM_CSS_ATRULE_H` |
 | `car_effective_spec` | function | `include/css_atrule.h:44` | `int car_effective_spec(int spec, int layer, int important);` |
 | `car_layer_rank` | function | `include/css_atrule.h:40` | `int car_layer_rank(car_layers *L, const char *name, size_t len);` |
-| `car_layers` | struct | `include/css_atrule.h:31` | `` |
-| `car_ops` | struct | `include/css_atrule.h:22` | `` |
-| `car_supports` | function | `include/css_atrule.h:29` | `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

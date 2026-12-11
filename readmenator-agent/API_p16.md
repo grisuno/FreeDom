@@ -167,7 +167,7 @@ Depends on: `include/gl_wire.h`, `src/tab_internal.h`
 - `child_sheets` (function) `src/tab_child.c:56` `shc_cache *child_sheets(child_state *cs)`
 - `child_reset_page` (function) `src/tab_child.c:61` `void child_reset_page(child_state *cs)`
 - `sig_mix` (function) `src/tab_child.c:83` `static uint64_t sig_mix(uint64_t h, const char *s, size_t n)`
-- `computed_signature` (function) `src/tab_child.c:91` `static uint64_t computed_signature(const dom_index *idx)` -- What the retained cascade depends on: every <style> text plus the attributes of <html>/<body> (class/data-* theme...
+- `computed_signature` (function) `src/tab_child.c:91` `static uint64_t computed_signature(dom_index *idx)` -- What the retained cascade depends on: every <style> text plus the attributes of <html>/<body> (class/data-* theme...
 - `child_computed_style` (function) `src/tab_child.c:134` `int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
                          ...` -- Element h's style from the page's CURRENT cascade (spec/js_computed_style.md).
 - `net_reply_free` (function) `src/tab_child.c:191` `static void net_reply_free(net_reply *r)`
@@ -191,17 +191,17 @@ Depends on: `include/gl_wire.h`, `src/tab_internal.h`
 - `child_load` (function) `src/tab_child.c:450` `int child_load(child_state *cs, const char *html, size_t len, int run_js,
                       i...`
 - `buffer` (function) `src/tab_child.c:519` `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...`
-- `write_field` (function) `src/tab_child.c:555` `static int write_field(int fd, const char *s)` -- Writes one length-prefixed string field (the write mirror of read_field): a size_t * length then the bytes, with...
-- `write_view` (function) `src/tab_child.c:561` `int write_view(int wfd, const pv_view *v)`
-- `write_view_raw` (function) `src/tab_child.c:572` `static int write_view_raw(int wfd, const pv_view *v)`
-- `FB_MAX_FILE_BYTES` (function) `src/tab_child.c:1022` `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify
+- `write_field` (function) `src/tab_child.c:556` `static int write_field(int fd, const char *s)` -- Writes one length-prefixed string field (the write mirror of read_field): a size_t * length then the bytes, with...
+- `write_view` (function) `src/tab_child.c:562` `int write_view(int wfd, const pv_view *v)`
+- `write_view_raw` (function) `src/tab_child.c:573` `static int write_view_raw(int wfd, const pv_view *v)`
+- `FB_MAX_FILE_BYTES` (function) `src/tab_child.c:1023` `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify
  * the stream. ...`
-- `budget_remaining_ms` (function) `src/tab_child.c:1052` `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)` -- Milliseconds of `budget_ms` still left since `start` (CLOCK_MONOTONIC), 0 if spent. * Used to share one page-wide JS...
-- `ctype_is_javascript` (function) `src/tab_child.c:1066` `int ctype_is_javascript(const char *ctype)` -- Content-Type gate for an external script's response (anti type-confusion, fail closed for real content types)...
-- `ctype_is_css` (function) `src/tab_child.c:1075` `int ctype_is_css(const char *ctype)` -- Content-Type gate for an external stylesheet (Hito 27), same shape as the script gate: a missing/empty type is...
-- `log_external_skip` (function) `src/tab_child.c:1083` `void log_external_skip(fb_buffer *log, const char *kind, const char *why,
+- `budget_remaining_ms` (function) `src/tab_child.c:1053` `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)` -- Milliseconds of `budget_ms` still left since `start` (CLOCK_MONOTONIC), 0 if spent. * Used to share one page-wide JS...
+- `ctype_is_javascript` (function) `src/tab_child.c:1067` `int ctype_is_javascript(const char *ctype)` -- Content-Type gate for an external script's response (anti type-confusion, fail closed for real content types)...
+- `ctype_is_css` (function) `src/tab_child.c:1076` `int ctype_is_css(const char *ctype)` -- Content-Type gate for an external stylesheet (Hito 27), same shape as the script gate: a missing/empty type is...
+- `log_external_skip` (function) `src/tab_child.c:1084` `void log_external_skip(fb_buffer *log, const char *kind, const char *why,
                        ...` -- Freebug note about an external subresource (script/stylesheet) that was not used (skipped or refused).
-- `run` (function) `src/tab_child.c:1096` `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).
+- `run` (function) `src/tab_child.c:1097` `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).
  * Call after every ...`
 
 ## src/tab_child_ev.c

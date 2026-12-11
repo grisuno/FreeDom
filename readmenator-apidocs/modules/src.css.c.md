@@ -2192,7 +2192,7 @@ A non-empty needle only; an empty one never matches.
 
 **Returns:** `return known &&`
 
-> **Inherited:** Documentation from [`csel_substr`](#csel_substr) (include/css_select.h:298).
+> **Inherited:** Documentation from [`csel_substr`](#csel_substr) (include/css_select.h:299).
 
 *Calls:* [`var`](src.css_internal.h.md#var)
 

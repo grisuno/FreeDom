@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `shc_stats_get` | function | `include/sheet_cache.h:70` | `void shc_stats_get(const shc_cache *c, shc_stats *out);` |
+| `FREEDOM_SHM_SLOTS_H` | macro | `include/shm_slots.h:2` | `#define FREEDOM_SHM_SLOTS_H` |
+| `SS_COUNT` | macro | `include/shm_slots.h:17` | `#define SS_COUNT` |
+| `busy` | type_alias | `include/shm_slots.h:18` | `typedef struct ss_state { int busy[SS_COUNT];` |
+| `ss_committed` | function | `include/shm_slots.h:41` | `static inline void ss_committed(ss_state *s, int i)` |
+| `ss_init` | function | `include/shm_slots.h:24` | `static inline void ss_init(ss_state *s)` |
 | `ss_released` | function | `include/shm_slots.h:49` | `static inline int ss_released(ss_state *s, int i)` |
 | `ss_state` | struct | `include/shm_slots.h:19` | `` |
 | `FREEDOM_SMOOTH_SCROLL_H` | macro | `include/smooth_scroll.h:2` | `#define FREEDOM_SMOOTH_SCROLL_H` |
@@ -14,6 +20,8 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `sms_retarget` | function | `include/smooth_scroll.h:29` | `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms);` |
 | `sms_sample` | function | `include/smooth_scroll.h:30` | `double sms_sample(sms_state *s, double now_ms);` |
 | `sms_state` | struct | `include/smooth_scroll.h:18` | `` |
+| `FREEDOM_STYLE_SET_H` | macro | `include/style_set.h:2` | `#define FREEDOM_STYLE_SET_H` |
+| `sts_keep_mask` | function | `include/style_set.h:13` | `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep);` |
 | `SQB_MAX_JOBS` | macro | `include/subreq_batch.h:14` | `#define SQB_MAX_JOBS` |
 | `SUBREQ_BATCH_H` | macro | `include/subreq_batch.h:10` | `#define SUBREQ_BATCH_H` |
 | `ok` | type_alias | `include/subreq_batch.h:23` | `typedef struct sqb_res { int ok;` |
@@ -488,13 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `tag_row` | struct | `src/box_style.c:61` | `` |
 | `take` | function | `src/box_style.c:295` | `* caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read...` |
 | `BT_LEN_AUTO` | macro | `src/box_tree.c:34` | `#define BT_LEN_AUTO` |
-| `BT_SC_DEPTH` | macro | `src/box_tree.c:624` | `#define BT_SC_DEPTH` |
-| `BT_WRAP_EPS` | macro | `src/box_tree.c:65` | `#define BT_WRAP_EPS` |
-| `block` | function | `src/box_tree.c:584` | `* true block (same flow neighbourhood), strictly better than zeros. NULL      * placed keeps lega...` |
-| `box_captures_fixed` | function | `src/box_tree.c:904` | `static int box_captures_fixed(const pv_box_def *b)` |
-| `box_has_transform` | function | `src/box_tree.c:632` | `static int box_has_transform(const pv_box_def *b)` |
-| `bt_box_hidden` | function | `src/box_tree.c:929` | `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)` |
-| `bt_containing_block` | function | `src/box_tree.c:573` | `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,                         ...` |
-| `bt_defer_roots` | function | `src/box_tree.c:961` | `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,                       const bt_positi...` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

@@ -3,6 +3,14 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `f_flex_wrap` | function | `src/css_computed.c:143` | `static size_t f_flex_wrap(const ccm_input *in, char *out, size_t cap)` |
+| `f_float` | function | `src/css_computed.c:108` | `static size_t f_float(const ccm_input *in, char *out, size_t cap)` |
+| `f_font_size` | function | `src/css_computed.c:184` | `static size_t f_font_size(const ccm_input *in, char *out, size_t cap)` |
+| `f_font_style` | function | `src/css_computed.c:176` | `static size_t f_font_style(const ccm_input *in, char *out, size_t cap)` |
+| `f_font_weight` | function | `src/css_computed.c:180` | `static size_t f_font_weight(const ccm_input *in, char *out, size_t cap)` |
+| `f_gap` | function | `src/css_computed.c:247` | `static size_t f_gap(const ccm_input *in, char *out, size_t cap)` |
+| `f_justify` | function | `src/css_computed.c:148` | `static size_t f_justify(const ccm_input *in, char *out, size_t cap)` |
+| `f_line_height` | function | `src/css_computed.c:190` | `static size_t f_line_height(const ccm_input *in, char *out, size_t cap)` |
 | `f_opacity` | function | `src/css_computed.c:207` | `static size_t f_opacity(const ccm_input *in, char *out, size_t cap)` |
 | `f_overflow_x` | function | `src/css_computed.c:118` | `static size_t f_overflow_x(const ccm_input *in, char *out, size_t cap)` |
 | `f_overflow_y` | function | `src/css_computed.c:123` | `static size_t f_overflow_y(const ccm_input *in, char *out, size_t cap)` |
@@ -488,13 +496,5 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `CN_STACK_MAX` | macro | `src/css_nest.c:11` | `#define CN_STACK_MAX` |
 | `at_is_group` | function | `src/css_nest.c:159` | `static int at_is_group(const char *nm)` |
 | `at_name` | function | `src/css_nest.c:147` | `static void at_name(const char *s, size_t a, size_t b, char *nm, size_t cap)` |
-| `block_end` | function | `src/css_nest.c:62` | `static size_t block_end(const char *s, size_t i, size_t n)` |
-| `cn_flatten` | function | `src/css_nest.c:377` | `cn_status cn_flatten(const char *css, size_t len, char **out, size_t *out_len)` |
-| `cn_has_nesting` | function | `src/css_nest.c:419` | `int cn_has_nesting(const char *css, size_t len)` |
-| `cn_item` | struct | `src/css_nest.c:107` | `` |
-| `cn_out` | struct | `src/css_nest.c:13` | `` |
-| `cn_sels` | struct | `src/css_nest.c:169` | `` |
-| `dup_span` | function | `src/css_nest.c:205` | `static char *dup_span(const char *s, size_t n)` |
-| `escaped_at` | function | `src/css_nest.c:75` | `static int escaped_at(const char *s, size_t a, size_t i)` |
 
 Next: [SYMBOLS_p11.md](SYMBOLS_p11.md)

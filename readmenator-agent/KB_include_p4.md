@@ -45,14 +45,16 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FC_WASM_STACK_BYTES` (macro, line 164) `#define FC_WASM_STACK_BYTES`
   - `FC_WASM_INSN_PER_CALL` (macro, line 165) `#define FC_WASM_INSN_PER_CALL`
   - `FC_WASM_MAX_IMPORTS` (macro, line 166) `#define FC_WASM_MAX_IMPORTS`
-  - `FC_WASM_HEAP_BYTES` (macro, line 167) `#define FC_WASM_HEAP_BYTES`
-  - `FC_CANVAS_MAX_PIXELS` (macro, line 170) `#define FC_CANVAS_MAX_PIXELS`
-  - `FC_CANVAS_TOTAL_BYTES` (macro, line 171) `#define FC_CANVAS_TOTAL_BYTES`
-  - `FC_CANVAS_MAX_LIVE` (macro, line 172) `#define FC_CANVAS_MAX_LIVE`
-  - `FC_CANVAS_VIEW_BYTES` (macro, line 173) `#define FC_CANVAS_VIEW_BYTES`
-  - `FC_FRAME_IMG_MEMO_ENTRIES` (macro, line 174) `#define FC_FRAME_IMG_MEMO_ENTRIES`
-  - `FC_FRAME_IMG_MEMO_BYTES` (macro, line 175) `#define FC_FRAME_IMG_MEMO_BYTES`
-  - `FC_JS_IMAGE_BYTES` (macro, line 176) `#define FC_JS_IMAGE_BYTES`
+  - `FC_WORKER_DATA_BYTES` (macro, line 169) `#define FC_WORKER_DATA_BYTES`
+  - `FC_TRUSTED_JS_HEAP_BYTES` (macro, line 172) `#define FC_TRUSTED_JS_HEAP_BYTES`
+  - `FC_WASM_HEAP_BYTES` (macro, line 173) `#define FC_WASM_HEAP_BYTES`
+  - `FC_CANVAS_MAX_PIXELS` (macro, line 176) `#define FC_CANVAS_MAX_PIXELS`
+  - `FC_CANVAS_TOTAL_BYTES` (macro, line 177) `#define FC_CANVAS_TOTAL_BYTES`
+  - `FC_CANVAS_MAX_LIVE` (macro, line 178) `#define FC_CANVAS_MAX_LIVE`
+  - `FC_CANVAS_VIEW_BYTES` (macro, line 179) `#define FC_CANVAS_VIEW_BYTES`
+  - `FC_FRAME_IMG_MEMO_ENTRIES` (macro, line 180) `#define FC_FRAME_IMG_MEMO_ENTRIES`
+  - `FC_FRAME_IMG_MEMO_BYTES` (macro, line 181) `#define FC_FRAME_IMG_MEMO_BYTES`
+  - `FC_JS_IMAGE_BYTES` (macro, line 182) `#define FC_JS_IMAGE_BYTES`
 - Imported by: `fuzz/fuzz_page_view.c`, `fuzz/fuzz_wasm.c`, `gui/browser_ui_internal.h`, `gui/ui_render.c`, `include/canvas2d.h`, `src/image_loader.c`, `src/js_canvas.c`, `src/js_wasm.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/sheet_cache.c`, `src/svg_paint.c`, `src/tab_internal.h`, `tests/test_sheet_cache.c`, `tests/test_tab.c`
 
 ## include/gl_wire.h
@@ -484,16 +486,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `JG_RECT_N` (macro, line 28) `#define JG_RECT_N`
 - Depends on: `include/dom.h`
 - Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_geom.c`, `include/anchor.h`, `include/frame_host.h`, `include/js_dom.h`, `include/tab.h`, `src/js_geom.c`, `tests/test_anchor.c`, `tests/test_js_dom.c`, `tests/test_js_geom.c`, `tests/test_tab.c`
-
-## include/js_intl.h
-- Doc: ji_install: Installs `Intl` and the Number/BigInt/Date toLocale* methods that delegate to it. *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ji_install` (function, line 16) `int ji_install(js_context *ctx);`
-  - `FREEDOM_JS_INTL_H` (macro, line 6) `#define FREEDOM_JS_INTL_H`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_dom.c`, `src/js_intl.c`, `tests/test_js_intl.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

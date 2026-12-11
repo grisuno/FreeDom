@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `build_screen` | function | `src/js_env.c:425` | `static int build_screen(JSContext *ctx, JSValueConst global, int w, int h)` |
+| `def_fn` | function | `src/js_env.c:257` | `static int def_fn(JSContext *ctx, JSValueConst obj, const char *name,                   JSCFuncti...` |
+| `def_int` | function | `src/js_env.c:253` | `static int def_int(JSContext *ctx, JSValueConst obj, const char *name, int32_t n)` |
+| `def_str` | function | `src/js_env.c:249` | `static int def_str(JSContext *ctx, JSValueConst obj, const char *name, const char *s)` |
+| `def_val` | function | `src/js_env.c:243` | `static int def_val(JSContext *ctx, JSValueConst obj, const char *name, JSValue v)` |
+| `je_install` | function | `src/js_env.c:620` | `je_status je_install(js_context *ctx, int screen_w, int screen_h)` |
+| `je_install_canvas` | function | `src/js_env.c:650` | `je_status je_install_canvas(js_context *ctx, uint64_t readback_key)` |
+| `je_install_identity` | function | `src/js_env.c:624` | `je_status je_install_identity(js_context *ctx, int screen_w, int screen_h,                       ...` |
+| `je_install_identity_trusted` | function | `src/js_env.c:629` | `je_status je_install_identity_trusted(js_context *ctx, int screen_w, int screen_h,               ...` |
+| `m_captured` | function | `src/js_env.c:299` | `static JSValue m_captured(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv,   ...` |
+| `m_date_now` | function | `src/js_env.c:51` | `static JSValue m_date_now(JSContext *ctx, JSValueConst this_val,                           int ar...` |
+| `m_date_now_exact` | function | `src/js_env.c:73` | `static JSValue m_date_now_exact(JSContext *ctx, JSValueConst this_val,                           ...` |
+| `m_empty_array` | function | `src/js_env.c:99` | `static JSValue m_empty_array(JSContext *ctx, JSValueConst this_val,                              ...` |
 | `m_get_random_values` | function | `src/js_env.c:117` | `static JSValue m_get_random_values(JSContext *ctx, JSValueConst this_val,                        ...` |
 | `m_perf_now` | function | `src/js_env.c:59` | `static JSValue m_perf_now(JSContext *ctx, JSValueConst this_val,                           int ar...` |
 | `m_perf_now_exact` | function | `src/js_env.c:79` | `static JSValue m_perf_now_exact(JSContext *ctx, JSValueConst this_val,                           ...` |
@@ -93,13 +106,13 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `jsp_mode_str` | function | `src/js_policy.c:51` | `const char *jsp_mode_str(jsp_mode mode)` |
 | `jsp_present_trusted` | function | `src/js_policy.c:35` | `bool jsp_present_trusted(int host_allowlisted)` |
 | `jsp_trusted` | function | `src/js_policy.c:31` | `bool jsp_trusted(bool js_enabled, int host_allowlisted)` |
-| `JS_MODULE_URL_MAX` | macro | `src/js_sandbox.c:926` | `#define JS_MODULE_URL_MAX` |
+| `JS_MODULE_URL_MAX` | macro | `src/js_sandbox.c:933` | `#define JS_MODULE_URL_MAX` |
 | `JS_PROFILE_KEY_MAX` | macro | `src/js_sandbox.c:36` | `#define JS_PROFILE_KEY_MAX` |
 | `JS_PROFILE_SLOTS` | macro | `src/js_sandbox.c:35` | `#define JS_PROFILE_SLOTS` |
 | `_POSIX_C_SOURCE` | macro | `src/js_sandbox.c:12` | `#define _POSIX_C_SOURCE` |
-| `arm_deadline` | function | `src/js_sandbox.c:702` | `static void arm_deadline(js_context *ctx, uint64_t budget_ms)` |
-| `deadline_in` | function | `src/js_sandbox.c:690` | `static struct timespec deadline_in(uint64_t ms)` |
-| `disarm_deadline` | function | `src/js_sandbox.c:717` | `static void disarm_deadline(js_context *ctx)` |
+| `arm_deadline` | function | `src/js_sandbox.c:709` | `static void arm_deadline(js_context *ctx, uint64_t budget_ms)` |
+| `deadline_in` | function | `src/js_sandbox.c:697` | `static struct timespec deadline_in(uint64_t ms)` |
+| `disarm_deadline` | function | `src/js_sandbox.c:724` | `static void disarm_deadline(js_context *ctx)` |
 | `host_dup` | function | `src/js_sandbox.c:180` | `static char *host_dup(const char *src, size_t len)` |
 | `install_host_hide` | function | `src/js_sandbox.c:619` | `static int install_host_hide(JSContext *c)` |
 | `is_ascii_digit` | function | `src/js_sandbox.c:427` | `static int is_ascii_digit(char c)` |
@@ -109,19 +122,19 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `jm_realloc` | function | `src/js_sandbox.c:160` | `static void *jm_realloc(void *opaque, void *ptr, size_t size)` |
 | `jm_usable_size` | function | `src/js_sandbox.c:170` | `static size_t jm_usable_size(const void *ptr)` |
 | `js_context` | struct | `src/js_sandbox.c:38` | `` |
-| `js_context_free` | function | `src/js_sandbox.c:677` | `void js_context_free(js_context *ctx)` |
+| `js_context_free` | function | `src/js_sandbox.c:684` | `void js_context_free(js_context *ctx)` |
 | `js_context_new` | function | `src/js_sandbox.c:629` | `js_status js_context_new(const js_limits *lim, js_context **out)` |
-| `js_context_raw` | function | `src/js_sandbox.c:921` | `void *js_context_raw(js_context *ctx)` |
+| `js_context_raw` | function | `src/js_sandbox.c:928` | `void *js_context_raw(js_context *ctx)` |
 | `js_devtools_enable` | function | `src/js_sandbox.c:381` | `void js_devtools_enable(js_context *ctx)` |
 | `js_devtools_expose` | function | `src/js_sandbox.c:387` | `js_status js_devtools_expose(js_context *ctx)` |
-| `js_eval` | function | `src/js_sandbox.c:731` | `js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)` |
-| `js_eval_module` | function | `src/js_sandbox.c:1031` | `js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name,         ...` |
-| `js_eval_named` | function | `src/js_sandbox.c:735` | `js_status js_eval_named(js_context *ctx, const char *src, size_t len,                         con...` |
-| `js_eval_named_at` | function | `src/js_sandbox.c:740` | `js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,                         ...` |
-| `js_eval_once` | function | `src/js_sandbox.c:844` | `js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)` |
+| `js_eval` | function | `src/js_sandbox.c:738` | `js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)` |
+| `js_eval_module` | function | `src/js_sandbox.c:1038` | `js_status js_eval_module(js_context *ctx, const char *src, size_t len, const char *name,         ...` |
+| `js_eval_named` | function | `src/js_sandbox.c:742` | `js_status js_eval_named(js_context *ctx, const char *src, size_t len,                         con...` |
+| `js_eval_named_at` | function | `src/js_sandbox.c:747` | `js_status js_eval_named_at(js_context *ctx, const char *src, size_t len,                         ...` |
+| `js_eval_once` | function | `src/js_sandbox.c:851` | `js_status js_eval_once(const char *src, size_t len, const js_limits *lim, js_result *res)` |
 | `js_host_hide` | function | `src/js_sandbox.c:608` | `static JSValue js_host_hide(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv)` |
 | `js_host_slot` | function | `src/js_sandbox.c:78` | `JSValue *js_host_slot(struct js_context *ctx)` |
-| `js_install_realms` | function | `src/js_sandbox.c:1195` | `js_status js_install_realms(js_context *ctx)` |
+| `js_install_realms` | function | `src/js_sandbox.c:1202` | `js_status js_install_realms(js_context *ctx)` |
 | `js_interrupt_cb` | function | `src/js_sandbox.c:403` | `static int js_interrupt_cb(JSRuntime *rt, void *opaque)` |
 | `js_limits_default` | function | `src/js_sandbox.c:577` | `js_limits js_limits_default(void)` |
 | `js_loc_from_stack` | function | `src/js_sandbox.c:429` | `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap,                       i...` |
@@ -129,35 +142,36 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `js_prime_stack_limit` | function | `src/js_sandbox.c:575` | `void js_prime_stack_limit(void)` |
 | `js_profile_enable` | function | `src/js_sandbox.c:231` | `void js_profile_enable(js_context *ctx)` |
 | `js_profile_report` | function | `src/js_sandbox.c:237` | `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n)` |
-| `js_pump_jobs` | function | `src/js_sandbox.c:825` | `int js_pump_jobs(js_context *ctx, int max_jobs)` |
+| `js_pump_jobs` | function | `src/js_sandbox.c:832` | `int js_pump_jobs(js_context *ctx, int max_jobs)` |
 | `js_rejection_cb` | function | `src/js_sandbox.c:92` | `static void js_rejection_cb(JSContext *jc, JSValueConst promise, JSValueConst reason,            ...` |
-| `js_result_free` | function | `src/js_sandbox.c:857` | `void js_result_free(js_result *res)` |
-| `js_set_current_script` | function | `src/js_sandbox.c:885` | `void js_set_current_script(js_context *ctx, const char *src, const char *type)` |
-| `js_set_module_host` | function | `src/js_sandbox.c:1001` | `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve,                         js...` |
-| `js_set_time_budget` | function | `src/js_sandbox.c:726` | `void js_set_time_budget(js_context *ctx, uint64_t budget_ms)` |
+| `js_result_free` | function | `src/js_sandbox.c:864` | `void js_result_free(js_result *res)` |
+| `js_set_current_script` | function | `src/js_sandbox.c:892` | `void js_set_current_script(js_context *ctx, const char *src, const char *type)` |
+| `js_set_memory_limit` | function | `src/js_sandbox.c:677` | `js_status js_set_memory_limit(js_context *ctx, size_t bytes)` |
+| `js_set_module_host` | function | `src/js_sandbox.c:1008` | `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve,                         js...` |
+| `js_set_time_budget` | function | `src/js_sandbox.c:733` | `void js_set_time_budget(js_context *ctx, uint64_t budget_ms)` |
 | `js_stack_limit_for` | function | `src/js_sandbox.c:554` | `size_t js_stack_limit_for(size_t soft_stack)` |
-| `js_task_begin` | function | `src/js_sandbox.c:708` | `void js_task_begin(js_context *ctx)` |
+| `js_task_begin` | function | `src/js_sandbox.c:715` | `void js_task_begin(js_context *ctx)` |
 | `js_throws_enable` | function | `src/js_sandbox.c:337` | `void js_throws_enable(js_context *ctx)` |
 | `js_throws_report` | function | `src/js_sandbox.c:343` | `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n)` |
 | `js_validate_source` | function | `src/js_sandbox.c:595` | `js_status js_validate_source(const char *src, size_t len, const js_limits *lim)` |
 | `limit` | type_alias | `src/js_sandbox.c:29` | `typedef struct js_mem_state { size_t limit;` |
 | `limits_resolve` | function | `src/js_sandbox.c:586` | `static js_limits limits_resolve(const js_limits *lim)` |
 | `m_fb_report` | function | `src/js_sandbox.c:365` | `static JSValue m_fb_report(JSContext *jsctx, JSValueConst this_val, int argc, JSValueConst *argv,...` |
-| `m_realm_clone` | function | `src/js_sandbox.c:1173` | `static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,                    ...` |
-| `m_realm_eval` | function | `src/js_sandbox.c:1137` | `static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,                     ...` |
-| `m_realm_new` | function | `src/js_sandbox.c:1121` | `static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,                      ...` |
-| `mod_fail` | function | `src/js_sandbox.c:1016` | `static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int use_reason,       ...` |
-| `mod_loader` | function | `src/js_sandbox.c:962` | `static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque)` |
-| `mod_normalize` | function | `src/js_sandbox.c:998` | `static char *mod_normalize(JSContext *jc, const char *base, const char *name, void *opaque);` |
-| `mod_set_meta` | function | `src/js_sandbox.c:953` | `static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url)` |
+| `m_realm_clone` | function | `src/js_sandbox.c:1180` | `static JSValue m_realm_clone(JSContext *ctx, JSValueConst this_val, int argc,                    ...` |
+| `m_realm_eval` | function | `src/js_sandbox.c:1144` | `static JSValue m_realm_eval(JSContext *ctx, JSValueConst this_val, int argc,                     ...` |
+| `m_realm_new` | function | `src/js_sandbox.c:1128` | `static JSValue m_realm_new(JSContext *ctx, JSValueConst this_val, int argc,                      ...` |
+| `mod_fail` | function | `src/js_sandbox.c:1023` | `static js_status mod_fail(js_context *ctx, js_result *res, JSValue reason, int use_reason,       ...` |
+| `mod_loader` | function | `src/js_sandbox.c:969` | `static JSModuleDef *mod_loader(JSContext *jc, const char *name, void *opaque)` |
+| `mod_normalize` | function | `src/js_sandbox.c:1005` | `static char *mod_normalize(JSContext *jc, const char *base, const char *name, void *opaque);` |
+| `mod_set_meta` | function | `src/js_sandbox.c:960` | `static void mod_set_meta(JSContext *jc, JSValueConst compiled, const char *url)` |
 | `process_soft_stack` | function | `src/js_sandbox.c:565` | `static size_t process_soft_stack(void)` |
 | `profile_sample` | function | `src/js_sandbox.c:199` | `static void profile_sample(js_context *c, unsigned weight_ms)` |
-| `realm_of` | function | `src/js_sandbox.c:1098` | `static JSContext *realm_of(js_context *c, JSValueConst g)` |
+| `realm_of` | function | `src/js_sandbox.c:1105` | `static JSContext *realm_of(js_context *c, JSValueConst g)` |
 | `rej_remove` | function | `src/js_sandbox.c:84` | `static void rej_remove(js_context *c, size_t i)` |
 | `rej_report` | function | `src/js_sandbox.c:111` | `static void rej_report(js_context *c)` |
 | `throw_hook_cb` | function | `src/js_sandbox.c:317` | `static void throw_hook_cb(JSContext *ctx, JSValueConst obj, void *opaque)` |
 | `throw_key` | function | `src/js_sandbox.c:260` | `static void throw_key(JSContext *ctx, JSValueConst obj, char *key, size_t cap)` |
-| `throw_named` | function | `src/js_sandbox.c:1111` | `static JSValue throw_named(JSContext *ctx, const char *name, const char *msg)` |
+| `throw_named` | function | `src/js_sandbox.c:1118` | `static JSValue throw_named(JSContext *ctx, const char *name, const char *msg)` |
 | `timespec_diff_ms` | function | `src/js_sandbox.c:194` | `static long timespec_diff_ms(const struct timespec *a, const struct timespec *b)` |
 | `timespec_reached` | function | `src/js_sandbox.c:189` | `static int timespec_reached(const struct timespec *now, const struct timespec *deadline)` |
 | `undefined` | function | `src/js_sandbox.c:527` | `* yields undefined (or a getter throws), in which case we leave it unknown. */ JSValue st = JS_GetPropertyStr(ctx...` |
@@ -191,7 +205,7 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `jw_host` | struct | `src/js_wasm.c:37` | `` |
 | `jw_inst` | type_alias | `src/js_wasm.c:34` | `typedef struct jw_inst jw_inst;` |
 | `jw_inst` | struct | `src/js_wasm.c:45` | `` |
-| `jw_install` | function | `src/js_wasm.c:657` | `jd_status jw_install(js_context *ctx)` |
+| `jw_install` | function | `src/js_wasm.c:676` | `jd_status jw_install(js_context *ctx)` |
 | `jw_mod` | struct | `src/js_wasm.c:30` | `` |
 | `jw_ready` | function | `src/js_wasm.c:71` | `static int jw_ready(void)` |
 | `jw_throw` | function | `src/js_wasm.c:64` | `static JSValue jw_throw(JSContext *ctx, const char *name, const char *msg)` |
@@ -379,51 +393,55 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `nr_realm_name` | function | `src/net_realm.c:94` | `const char *nr_realm_name(nr_realm r)` |
 | `nr_route_for` | function | `src/net_realm.c:74` | `nr_route nr_route_for(const char *url, nr_config cfg)` |
 | `nr_route_name` | function | `src/net_realm.c:103` | `const char *nr_route_name(nr_route r)` |
-| `LL_FS_BASE` | macro | `src/os_sandbox.c:345` | `#define LL_FS_BASE` |
+| `LL_FS_BASE` | macro | `src/os_sandbox.c:369` | `#define LL_FS_BASE` |
 | `OS_ALLOWED_N` | macro | `src/os_sandbox.c:51` | `#define OS_ALLOWED_N` |
-| `OS_HELPER_DENIED_N` | macro | `src/os_sandbox.c:265` | `#define OS_HELPER_DENIED_N` |
-| `OS_SECCOMP_ARCH` | macro | `src/os_sandbox.c:160` | `#  define OS_SECCOMP_ARCH` |
-| `OS_SECCOMP_ARCH` | macro | `src/os_sandbox.c:162` | `#  define OS_SECCOMP_ARCH` |
+| `OS_HELPER_DENIED_N` | macro | `src/os_sandbox.c:289` | `#define OS_HELPER_DENIED_N` |
+| `OS_SECCOMP_ARCH` | macro | `src/os_sandbox.c:184` | `#  define OS_SECCOMP_ARCH` |
+| `OS_SECCOMP_ARCH` | macro | `src/os_sandbox.c:186` | `#  define OS_SECCOMP_ARCH` |
 | `OS_SOFT_OPEN_N` | macro | `src/os_sandbox.c:61` | `#define OS_SOFT_OPEN_N` |
+| `OS_UNDER_ASAN` | macro | `src/os_sandbox.c:106` | `#define OS_UNDER_ASAN` |
 | `_GNU_SOURCE` | macro | `src/os_sandbox.c:13` | `#define _GNU_SOURCE` |
-| `excluded` | function | `src/os_sandbox.c:106` | `* intentionally excluded (they need /proc remounting and a post-unshare fork). */ int os_namespac...` |
-| `fields` | function | `src/os_sandbox.c:405` | `* long as the unknown trailing fields (net/scoped) are zero, which they are. */ int rfd =...` |
-| `harden_filter` | function | `src/os_sandbox.c:165` | `static os_status harden_filter(os_violation action, int soft_open)` |
-| `headroom` | function | `src/os_sandbox.c:232` | `* wide headroom (room for ~125 allowed syscalls). */ prog[at_mmap].jt = (unsigned char)(prot_check - (at_mmap + 1));` |
-| `ll_add_rule` | function | `src/os_sandbox.c:335` | `static long ll_add_rule(int fd, enum landlock_rule_type type,                         const void ...` |
-| `ll_create_ruleset` | function | `src/os_sandbox.c:330` | `static long ll_create_ruleset(const struct landlock_ruleset_attr *attr,                          ...` |
-| `ll_file_access` | function | `src/os_sandbox.c:376` | `static uint64_t ll_file_access(uint64_t handled)` |
-| `ll_handled` | function | `src/os_sandbox.c:356` | `static uint64_t ll_handled(int abi)` |
-| `ll_read_access` | function | `src/os_sandbox.c:370` | `static uint64_t ll_read_access(uint64_t handled)` |
-| `ll_restrict_self` | function | `src/os_sandbox.c:340` | `static long ll_restrict_self(int fd, uint32_t flags)` |
-| `number` | function | `src/os_sandbox.c:177` | `* number (x32/i386 on x86_64, AArch32 on aarch64). */ prog[n++] = (struct sock_filter)BPF_STMT(BPF_LD \| BPF_W \|...` |
+| `__has_feature` | macro | `src/os_sandbox.c:103` | `#define __has_feature(x)` |
+| `excluded` | function | `src/os_sandbox.c:129` | `* intentionally excluded (they need /proc remounting and a post-unshare fork). */ int os_namespac...` |
+| `fields` | function | `src/os_sandbox.c:429` | `* long as the unknown trailing fields (net/scoped) are zero, which they are. */ int rfd =...` |
+| `harden_filter` | function | `src/os_sandbox.c:189` | `static os_status harden_filter(os_violation action, int soft_open)` |
+| `headroom` | function | `src/os_sandbox.c:256` | `* wide headroom (room for ~125 allowed syscalls). */ prog[at_mmap].jt = (unsigned char)(prot_check - (at_mmap + 1));` |
+| `ll_add_rule` | function | `src/os_sandbox.c:359` | `static long ll_add_rule(int fd, enum landlock_rule_type type,                         const void ...` |
+| `ll_create_ruleset` | function | `src/os_sandbox.c:354` | `static long ll_create_ruleset(const struct landlock_ruleset_attr *attr,                          ...` |
+| `ll_file_access` | function | `src/os_sandbox.c:400` | `static uint64_t ll_file_access(uint64_t handled)` |
+| `ll_handled` | function | `src/os_sandbox.c:380` | `static uint64_t ll_handled(int abi)` |
+| `ll_read_access` | function | `src/os_sandbox.c:394` | `static uint64_t ll_read_access(uint64_t handled)` |
+| `ll_restrict_self` | function | `src/os_sandbox.c:364` | `static long ll_restrict_self(int fd, uint32_t flags)` |
+| `number` | function | `src/os_sandbox.c:201` | `* number (x32/i386 on x86_64, AArch32 on aarch64). */ prog[n++] = (struct sock_filter)BPF_STMT(BPF_LD \| BPF_W \|...` |
+| `os_cap_memory` | function | `src/os_sandbox.c:110` | `os_status os_cap_memory(size_t bytes)` |
+| `os_cap_memory` | function | `src/os_sandbox.c:152` | `os_status os_cap_memory(size_t bytes)` |
 | `os_decoder_soft_denies` | function | `src/os_sandbox.c:63` | `int os_decoder_soft_denies(long syscall_nr)` |
-| `os_harden` | function | `src/os_sandbox.c:130` | `os_status os_harden(os_violation action)` |
-| `os_harden` | function | `src/os_sandbox.c:245` | `os_status os_harden(os_violation action)` |
-| `os_harden_decoder` | function | `src/os_sandbox.c:131` | `os_status os_harden_decoder(void)` |
-| `os_harden_decoder` | function | `src/os_sandbox.c:247` | `os_status os_harden_decoder(void)` |
-| `os_harden_decoder` | function | `src/os_sandbox.c:312` | `os_status os_harden_decoder(void)` |
-| `os_helper_denies` | function | `src/os_sandbox.c:135` | `int os_helper_denies(long syscall_nr)` |
-| `os_helper_denies` | function | `src/os_sandbox.c:267` | `int os_helper_denies(long syscall_nr)` |
-| `os_helper_denies` | function | `src/os_sandbox.c:305` | `int os_helper_denies(long syscall_nr)` |
-| `os_helper_harden` | function | `src/os_sandbox.c:136` | `os_status os_helper_harden(void)` |
-| `os_helper_harden` | function | `src/os_sandbox.c:273` | `os_status os_helper_harden(void)` |
-| `os_helper_harden` | function | `src/os_sandbox.c:306` | `os_status os_helper_harden(void)` |
-| `os_isolate_namespaces` | function | `src/os_sandbox.c:111` | `os_status os_isolate_namespaces(void)` |
+| `os_harden` | function | `src/os_sandbox.c:154` | `os_status os_harden(os_violation action)` |
+| `os_harden` | function | `src/os_sandbox.c:269` | `os_status os_harden(os_violation action)` |
+| `os_harden_decoder` | function | `src/os_sandbox.c:155` | `os_status os_harden_decoder(void)` |
+| `os_harden_decoder` | function | `src/os_sandbox.c:271` | `os_status os_harden_decoder(void)` |
+| `os_harden_decoder` | function | `src/os_sandbox.c:336` | `os_status os_harden_decoder(void)` |
+| `os_helper_denies` | function | `src/os_sandbox.c:159` | `int os_helper_denies(long syscall_nr)` |
+| `os_helper_denies` | function | `src/os_sandbox.c:291` | `int os_helper_denies(long syscall_nr)` |
+| `os_helper_denies` | function | `src/os_sandbox.c:329` | `int os_helper_denies(long syscall_nr)` |
+| `os_helper_harden` | function | `src/os_sandbox.c:160` | `os_status os_helper_harden(void)` |
+| `os_helper_harden` | function | `src/os_sandbox.c:297` | `os_status os_helper_harden(void)` |
+| `os_helper_harden` | function | `src/os_sandbox.c:330` | `os_status os_helper_harden(void)` |
 | `os_isolate_namespaces` | function | `src/os_sandbox.c:134` | `os_status os_isolate_namespaces(void)` |
-| `os_landlock_abi` | function | `src/os_sandbox.c:387` | `int os_landlock_abi(void)` |
-| `os_landlock_abi` | function | `src/os_sandbox.c:436` | `int os_landlock_abi(void)` |
-| `os_landlock_restrict` | function | `src/os_sandbox.c:393` | `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)` |
-| `os_landlock_restrict` | function | `src/os_sandbox.c:437` | `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)` |
-| `os_namespace_flags` | function | `src/os_sandbox.c:133` | `int os_namespace_flags(void)` |
+| `os_isolate_namespaces` | function | `src/os_sandbox.c:158` | `os_status os_isolate_namespaces(void)` |
+| `os_landlock_abi` | function | `src/os_sandbox.c:411` | `int os_landlock_abi(void)` |
+| `os_landlock_abi` | function | `src/os_sandbox.c:460` | `int os_landlock_abi(void)` |
+| `os_landlock_restrict` | function | `src/os_sandbox.c:417` | `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)` |
+| `os_landlock_restrict` | function | `src/os_sandbox.c:461` | `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)` |
+| `os_namespace_flags` | function | `src/os_sandbox.c:157` | `int os_namespace_flags(void)` |
 | `os_no_dump` | function | `src/os_sandbox.c:92` | `os_status os_no_dump(void)` |
-| `os_no_dump` | function | `src/os_sandbox.c:128` | `os_status os_no_dump(void)` |
+| `os_no_dump` | function | `src/os_sandbox.c:151` | `os_status os_no_dump(void)` |
 | `os_policy_allows` | function | `src/os_sandbox.c:69` | `int os_policy_allows(long syscall_nr)` |
-| `os_policy_allows` | function | `src/os_sandbox.c:123` | `int os_policy_allows(long syscall_nr)` |
+| `os_policy_allows` | function | `src/os_sandbox.c:146` | `int os_policy_allows(long syscall_nr)` |
 | `os_policy_size` | function | `src/os_sandbox.c:76` | `size_t os_policy_size(void)` |
-| `os_policy_size` | function | `src/os_sandbox.c:124` | `size_t os_policy_size(void)` |
+| `os_policy_size` | function | `src/os_sandbox.c:147` | `size_t os_policy_size(void)` |
 | `os_prot_allowed` | function | `src/os_sandbox.c:82` | `int os_prot_allowed(long syscall_nr, unsigned long prot)` |
-| `os_prot_allowed` | function | `src/os_sandbox.c:125` | `int os_prot_allowed(long syscall_nr, unsigned long prot)` |
+| `os_prot_allowed` | function | `src/os_sandbox.c:148` | `int os_prot_allowed(long syscall_nr, unsigned long prot)` |
 | `PGL_CSS_MAX_BYTES` | macro | `src/page_load.c:18` | `#define PGL_CSS_MAX_BYTES` |
 | `PGL_CSS_MAX_SHEETS` | macro | `src/page_load.c:17` | `#define PGL_CSS_MAX_SHEETS` |
 | `PGL_FONTS_MAX` | macro | `src/page_load.c:19` | `#define PGL_FONTS_MAX` |
@@ -441,60 +459,42 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `pgl_fonts_url` | function | `src/page_load.c:167` | `const char *pgl_fonts_url(const pgl_fonts *f)` |
 | `pgl_run` | function | `src/page_load.c:70` | `void pgl_run(pgl_load *l)` |
 | `_POSIX_C_SOURCE` | macro | `src/page_view.c:7` | `#define _POSIX_C_SOURCE` |
-| `annotate_replaced_run` | function | `src/page_view.c:1438` | `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,                                   p...` |
-| `append_hidden_controls` | function | `src/page_view.c:1677` | `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,       ...` |
-| `bg_from_inline` | function | `src/page_view.c:1649` | `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,                         ...` |
-| `cell_has_nested_table` | function | `src/page_view.c:1107` | `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr)` |
-| `cell_is_grid_item` | function | `src/page_view.c:1238` | `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,                    ...` |
-| `cell_is_rich` | function | `src/page_view.c:1205` | `static int cell_is_rich(const lxb_dom_node_t *cell)` |
-| `cell_kind` | function | `src/page_view.c:1229` | `static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell)` |
-| `cell_span_attr` | function | `src/page_view.c:1131` | `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len,                ...` |
-| `collect_page_css` | function | `src/page_view.c:1523` | `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,                             ...` |
-| `collect_style_text` | function | `src/page_view.c:1301` | `static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen)` |
-| `cp1252_to_ucs` | function | `src/page_view.c:50` | `static unsigned int cp1252_to_ucs(unsigned char c)` |
-| `dup_n` | function | `src/page_view.c:111` | `char *dup_n(const char *s, size_t n)` |
-| `ignored` | function | `src/page_view.c:624` | `* source is ignored (fail-visible: never invisible text from half a      * pattern). A real text-...` |
-| `in_boilerplate_subtree` | function | `src/page_view.c:1373` | `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` |
-| `in_closed_details_subtree` | function | `src/page_view.c:1388` | `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` |
-| `in_collected_cell` | function | `src/page_view.c:1248` | `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,                       ...` |
-| `in_hidden_subtree` | function | `src/page_view.c:1342` | `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,                       ...` |
-| `li_ordinal` | function | `src/page_view.c:942` | `static int li_ordinal(const lxb_dom_node_t *li)` |
-| `list_marker` | function | `src/page_view.c:993` | `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style,                         c...` |
-| `nearest_table` | function | `src/page_view.c:1036` | `const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base,         ...` |
-| `next_skip` | function | `src/page_view.c:1121` | `static lxb_dom_node_t *next_skip(lxb_dom_node_t *n, const lxb_dom_node_t *root)` |
-| `node_table_role` | function | `src/page_view.c:1018` | `bx_table_role node_table_role(const lxb_dom_node_t *n, const pv_flow_reg *fr)` |
-| `parent_is_table_internal` | function | `src/page_view.c:1075` | `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr)` |
-| `positions` | function | `src/page_view.c:100` | `* positions (cp == 0) keep the legacy '?' fallback. */ unsigned int cp = cp1252_to_ucs(c);` |
-| `pv_add_box_def` | function | `src/page_view.c:887` | `pv_status pv_add_box_def(pv_view *v, const pv_box_def *d)` |
-| `pv_add_cont_def` | function | `src/page_view.c:865` | `pv_status pv_add_cont_def(pv_view *v, const pv_cont_def *d)` |
-| `pv_append` | function | `src/page_view.c:370` | `pv_status pv_append(pv_view *v, pv_kind kind, int heading, int block_break,                     c...` |
-| `pv_append_image` | function | `src/page_view.c:405` | `pv_status pv_append_image(pv_view *v, int heading, int block_break,                           con...` |
-| `pv_append_input` | function | `src/page_view.c:435` | `pv_status pv_append_input(pv_view *v, int heading, int block_break,                           pv_...` |
-| `pv_append_svg` | function | `src/page_view.c:511` | `pv_status pv_append_svg(pv_view *v, int heading, int block_break,                         const c...` |
-| `pv_append_video` | function | `src/page_view.c:475` | `pv_status pv_append_video(pv_view *v, int heading, int block_break,                           con...` |
-| `pv_at` | function | `src/page_view.c:923` | `const pv_run *pv_at(const pv_view *v, size_t i)` |
-| `pv_box_at` | function | `src/page_view.c:932` | `const pv_box_def *pv_box_at(const pv_view *v, size_t i)` |
-| `pv_box_count` | function | `src/page_view.c:928` | `size_t pv_box_count(const pv_view *v)` |
-| `pv_build` | function | `src/page_view.c:1408` | `pv_status pv_build(const hp_document *doc, pv_view **out)` |
-| `pv_build_cached` | function | `src/page_view.c:1660` | `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,                    ...` |
-| `pv_build_cq` | function | `src/page_view.c:1667` | `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,                       i...` |
-| `pv_build_ex` | function | `src/page_view.c:1412` | `pv_status pv_build_ex(const hp_document *doc, int js_enabled, pv_view **out)` |
-| `pv_build_full` | function | `src/page_view.c:1416` | `pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,                      ...` |
-| `pv_build_styled` | function | `src/page_view.c:1639` | `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,                    ...` |
-| `pv_cnt_attr` | function | `src/page_view.c:1552` | `static const char *pv_cnt_attr(void *ctx, const char *name)` |
-| `pv_cnt_enter` | function | `src/page_view.c:1576` | `static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,     ...` |
-| `pv_cnt_exit` | function | `src/page_view.c:1602` | `static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,     ...` |
-| `pv_cnt_resolve_field` | function | `src/page_view.c:1565` | `static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field)` |
-| `pv_computed_free` | function | `src/page_view.c:1775` | `void pv_computed_free(pv_computed *pc)` |
-| `pv_computed_get` | function | `src/page_view.c:1753` | `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,                     do...` |
-| `pv_computed_new` | function | `src/page_view.c:1734` | `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,   ...` |
-| `pv_computed_new_cached` | function | `src/page_view.c:1739` | `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,                    ...` |
-| `pv_cont_at` | function | `src/page_view.c:882` | `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i)` |
-| `pv_cont_count` | function | `src/page_view.c:878` | `size_t pv_cont_count(const pv_view *v)` |
-| `pv_count` | function | `src/page_view.c:919` | `size_t pv_count(const pv_view *v)` |
-| `pv_counters_pass` | function | `src/page_view.c:1615` | `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)` |
-| `pv_css_drops` | function | `src/page_view.c:1707` | `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,                        const cha...` |
-| `pv_free` | function | `src/page_view.c:900` | `void pv_free(pv_view *v)` |
-| `pv_new` | function | `src/page_view.c:366` | `pv_view *pv_new(void)` |
+| `annotate_replaced_run` | function | `src/page_view.c:1488` | `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,                                   p...` |
+| `append_hidden_controls` | function | `src/page_view.c:1727` | `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,       ...` |
+| `append_style_text` | function | `src/page_view.c:1314` | `static int append_style_text(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)` |
+| `bg_from_inline` | function | `src/page_view.c:1699` | `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,                         ...` |
+| `cell_has_nested_table` | function | `src/page_view.c:1108` | `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr)` |
+| `cell_is_grid_item` | function | `src/page_view.c:1239` | `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,                    ...` |
+| `cell_is_rich` | function | `src/page_view.c:1206` | `static int cell_is_rich(const lxb_dom_node_t *cell)` |
+| `cell_kind` | function | `src/page_view.c:1230` | `static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell)` |
+| `cell_span_attr` | function | `src/page_view.c:1132` | `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len,                ...` |
+| `collect_page_css` | function | `src/page_view.c:1573` | `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,                             ...` |
+| `collect_style_text` | function | `src/page_view.c:1342` | `static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen)` |
+| `cp1252_to_ucs` | function | `src/page_view.c:51` | `static unsigned int cp1252_to_ucs(unsigned char c)` |
+| `dup_n` | function | `src/page_view.c:112` | `char *dup_n(const char *s, size_t n)` |
+| `ignored` | function | `src/page_view.c:625` | `* source is ignored (fail-visible: never invisible text from half a      * pattern). A real text-...` |
+| `in_boilerplate_subtree` | function | `src/page_view.c:1423` | `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` |
+| `in_closed_details_subtree` | function | `src/page_view.c:1438` | `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` |
+| `in_collected_cell` | function | `src/page_view.c:1249` | `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,                       ...` |
+| `in_hidden_subtree` | function | `src/page_view.c:1392` | `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,                       ...` |
+| `li_ordinal` | function | `src/page_view.c:943` | `static int li_ordinal(const lxb_dom_node_t *li)` |
+| `list_marker` | function | `src/page_view.c:994` | `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style,                         c...` |
+| `nearest_table` | function | `src/page_view.c:1037` | `const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base,         ...` |
+| `next_skip` | function | `src/page_view.c:1122` | `static lxb_dom_node_t *next_skip(lxb_dom_node_t *n, const lxb_dom_node_t *root)` |
+| `node_table_role` | function | `src/page_view.c:1019` | `bx_table_role node_table_role(const lxb_dom_node_t *n, const pv_flow_reg *fr)` |
+| `parent_is_table_internal` | function | `src/page_view.c:1076` | `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr)` |
+| `positions` | function | `src/page_view.c:101` | `* positions (cp == 0) keep the legacy '?' fallback. */ unsigned int cp = cp1252_to_ucs(c);` |
+| `pv_add_box_def` | function | `src/page_view.c:888` | `pv_status pv_add_box_def(pv_view *v, const pv_box_def *d)` |
+| `pv_add_cont_def` | function | `src/page_view.c:866` | `pv_status pv_add_cont_def(pv_view *v, const pv_cont_def *d)` |
+| `pv_append` | function | `src/page_view.c:371` | `pv_status pv_append(pv_view *v, pv_kind kind, int heading, int block_break,                     c...` |
+| `pv_append_image` | function | `src/page_view.c:406` | `pv_status pv_append_image(pv_view *v, int heading, int block_break,                           con...` |
+| `pv_append_input` | function | `src/page_view.c:436` | `pv_status pv_append_input(pv_view *v, int heading, int block_break,                           pv_...` |
+| `pv_append_svg` | function | `src/page_view.c:512` | `pv_status pv_append_svg(pv_view *v, int heading, int block_break,                         const c...` |
+| `pv_append_video` | function | `src/page_view.c:476` | `pv_status pv_append_video(pv_view *v, int heading, int block_break,                           con...` |
+| `pv_at` | function | `src/page_view.c:924` | `const pv_run *pv_at(const pv_view *v, size_t i)` |
+| `pv_box_at` | function | `src/page_view.c:933` | `const pv_box_def *pv_box_at(const pv_view *v, size_t i)` |
+| `pv_box_count` | function | `src/page_view.c:929` | `size_t pv_box_count(const pv_view *v)` |
+| `pv_build` | function | `src/page_view.c:1458` | `pv_status pv_build(const hp_document *doc, pv_view **out)` |
+| `pv_build_cached` | function | `src/page_view.c:1710` | `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,                    ...` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

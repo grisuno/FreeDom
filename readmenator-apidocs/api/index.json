@@ -2,34 +2,34 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 421,
-  "entities": 6426,
+  "modules": 424,
+  "entities": 6444,
   "languages": {
-   "c": 249,
-   "h": 151,
+   "c": 251,
+   "h": 152,
    "py": 16,
    "sh": 5
   },
   "kinds": {
    "constant": 36,
    "enum": 192,
-   "function": 4088,
-   "macro": 1018,
+   "function": 4099,
+   "macro": 1022,
    "method": 28,
-   "module": 421,
+   "module": 424,
    "struct": 400,
    "type_alias": 223,
    "variable": 20
   },
   "truncated": false,
-  "skipped_files": 129,
+  "skipped_files": 130,
   "privacy_mode": false
  },
  "coverage": {
   "overall": {
-   "documented": 2596,
-   "total": 6370,
-   "percent": 40.8
+   "documented": 2599,
+   "total": 6388,
+   "percent": 40.7
   },
   "by_kind": {
    "enum": {
@@ -38,14 +38,14 @@
     "percent": 42.7
    },
    "function": {
-    "documented": 1648,
-    "total": 4088,
-    "percent": 40.3
+    "documented": 1649,
+    "total": 4099,
+    "percent": 40.2
    },
    "macro": {
-    "documented": 469,
-    "total": 1018,
-    "percent": 46.1
+    "documented": 470,
+    "total": 1022,
+    "percent": 46.0
    },
    "method": {
     "documented": 0,
@@ -53,9 +53,9 @@
     "percent": 0.0
    },
    "module": {
-    "documented": 90,
-    "total": 421,
-    "percent": 21.4
+    "documented": 91,
+    "total": 424,
+    "percent": 21.5
    },
    "struct": {
     "documented": 161,
@@ -350,6 +350,11 @@
     "percent": 50.0
    },
    "fuzz/fuzz_smooth_scroll.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
+   },
+   "fuzz/fuzz_style_set.c": {
     "documented": 1,
     "total": 2,
     "percent": 50.0
@@ -745,9 +750,9 @@
     "percent": 100.0
    },
    "include/dom.h": {
-    "documented": 19,
+    "documented": 18,
     "total": 35,
-    "percent": 54.3
+    "percent": 51.4
    },
    "include/dom_debug.h": {
     "documented": 3,
@@ -810,9 +815,9 @@
     "percent": 72.2
    },
    "include/freedom_config.h": {
-    "documented": 40,
-    "total": 46,
-    "percent": 87.0
+    "documented": 41,
+    "total": 48,
+    "percent": 85.4
    },
    "include/gl_wire.h": {
     "documented": 16,
@@ -1106,8 +1111,8 @@
    },
    "include/secure_fetch.h": {
     "documented": 26,
-    "total": 49,
-    "percent": 53.1
+    "total": 50,
+    "percent": 52.0
    },
    "include/settings_page.h": {
     "documented": 10,
@@ -1133,6 +1138,11 @@
     "documented": 1,
     "total": 9,
     "percent": 11.1
+   },
+   "include/style_set.h": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
    },
    "include/subreq_batch.h": {
     "documented": 11,
@@ -1470,9 +1480,9 @@
     "percent": 33.3
    },
    "src/dom.c": {
-    "documented": 14,
-    "total": 56,
-    "percent": 25.0
+    "documented": 13,
+    "total": 58,
+    "percent": 22.4
    },
    "src/dom_debug.c": {
     "documented": 3,
@@ -1646,7 +1656,7 @@
    },
    "src/js_dom_ext.c": {
     "documented": 0,
-    "total": 11,
+    "total": 12,
     "percent": 0.0
    },
    "src/js_dom_ext.h": {
@@ -1721,8 +1731,8 @@
    },
    "src/js_sandbox.c": {
     "documented": 15,
-    "total": 36,
-    "percent": 41.7
+    "total": 37,
+    "percent": 40.5
    },
    "src/js_trusted.c": {
     "documented": 5,
@@ -1805,9 +1815,9 @@
     "percent": 25.0
    },
    "src/os_sandbox.c": {
-    "documented": 12,
-    "total": 39,
-    "percent": 30.8
+    "documented": 13,
+    "total": 43,
+    "percent": 30.2
    },
    "src/page_load.c": {
     "documented": 5,
@@ -1926,8 +1936,8 @@
    },
    "src/secure_fetch.c": {
     "documented": 16,
-    "total": 53,
-    "percent": 30.2
+    "total": 54,
+    "percent": 29.6
    },
    "src/settings_page.c": {
     "documented": 6,
@@ -1948,6 +1958,11 @@
     "documented": 1,
     "total": 7,
     "percent": 14.3
+   },
+   "src/style_set.c": {
+    "documented": 1,
+    "total": 2,
+    "percent": 50.0
    },
    "src/subreq_batch.c": {
     "documented": 10,
@@ -2463,6 +2478,11 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_style_set.c",
+   "path": "modules/fuzz.fuzz_style_set.c.jsonl",
+   "entities": 2
+  },
+  {
    "uid": "fuzz/fuzz_svg_render.c",
    "path": "modules/fuzz.fuzz_svg_render.c.jsonl",
    "entities": 2
@@ -2920,7 +2940,7 @@
   {
    "uid": "include/freedom_config.h",
    "path": "modules/include.freedom_config.h.jsonl",
-   "entities": 46
+   "entities": 48
   },
   {
    "uid": "include/gl_wire.h",
@@ -3215,7 +3235,7 @@
   {
    "uid": "include/secure_fetch.h",
    "path": "modules/include.secure_fetch.h.jsonl",
-   "entities": 49
+   "entities": 50
   },
   {
    "uid": "include/settings_page.h",
@@ -3241,6 +3261,11 @@
    "uid": "include/smooth_scroll.h",
    "path": "modules/include.smooth_scroll.h.jsonl",
    "entities": 9
+  },
+  {
+   "uid": "include/style_set.h",
+   "path": "modules/include.style_set.h.jsonl",
+   "entities": 2
   },
   {
    "uid": "include/subreq_batch.h",
@@ -3580,7 +3605,7 @@
   {
    "uid": "src/dom.c",
    "path": "modules/src.dom.c.jsonl",
-   "entities": 56
+   "entities": 58
   },
   {
    "uid": "src/dom_debug.c",
@@ -3755,7 +3780,7 @@
   {
    "uid": "src/js_dom_ext.c",
    "path": "modules/src.js_dom_ext.c.jsonl",
-   "entities": 11
+   "entities": 12
   },
   {
    "uid": "src/js_dom_ext.h",
@@ -3830,7 +3855,7 @@
   {
    "uid": "src/js_sandbox.c",
    "path": "modules/src.js_sandbox.c.jsonl",
-   "entities": 36
+   "entities": 37
   },
   {
    "uid": "src/js_trusted.c",
@@ -3915,7 +3940,7 @@
   {
    "uid": "src/os_sandbox.c",
    "path": "modules/src.os_sandbox.c.jsonl",
-   "entities": 39
+   "entities": 43
   },
   {
    "uid": "src/page_load.c",
@@ -4035,7 +4060,7 @@
   {
    "uid": "src/secure_fetch.c",
    "path": "modules/src.secure_fetch.c.jsonl",
-   "entities": 53
+   "entities": 54
   },
   {
    "uid": "src/settings_page.c",
@@ -4056,6 +4081,11 @@
    "uid": "src/smooth_scroll.c",
    "path": "modules/src.smooth_scroll.c.jsonl",
    "entities": 7
+  },
+  {
+   "uid": "src/style_set.c",
+   "path": "modules/src.style_set.c.jsonl",
+   "entities": 2
   },
   {
    "uid": "src/subreq_batch.c",
@@ -4285,7 +4315,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 3775
+  "total": 3790
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

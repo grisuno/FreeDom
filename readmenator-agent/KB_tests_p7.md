@@ -6,8 +6,8 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
 - Layer: testing
 - Language: c
 - Symbols:
-  - `mod_host` (struct, line 474)
-  - `fetches` (type_alias, line 473) `typedef struct mod_host { int fetches;`
+  - `mod_host` (struct, line 494)
+  - `fetches` (type_alias, line 493) `typedef struct mod_host { int fetches;`
   - `test_limits_default_heap_holds_real_bundles` (function, line 37) `static void test_limits_default_heap_holds_real_bundles(void **state)`
   - `test_validate_rejects_null` (function, line 55) `static void test_validate_rejects_null(void **state)`
   - `test_validate_rejects_empty` (function, line 60) `static void test_validate_rejects_empty(void **state)`
@@ -28,37 +28,38 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `test_profiler_names_the_hot_function` (function, line 201) `static void test_profiler_names_the_hot_function(void **state)`
   - `test_throw_tracer_records_caught_exceptions` (function, line 235) `static void test_throw_tracer_records_caught_exceptions(void **state)`
   - `test_memory_limit_is_enforced` (function, line 266) `static void test_memory_limit_is_enforced(void **state)`
-  - `test_stack_limit_follows_process_stack` (function, line 281) `static void test_stack_limit_follows_process_stack(void **state)`
-  - `test_deep_recursion_runs_and_runaway_is_caught` (function, line 294) `static void test_deep_recursion_runs_and_runaway_is_caught(void **state)`
-  - `test_result_free_on_zeroed` (function, line 312) `static void test_result_free_on_zeroed(void **state)`
-  - `test_context_free_null_and_double` (function, line 321) `static void test_context_free_null_and_double(void **state)`
-  - `test_eval_null_args` (function, line 329) `static void test_eval_null_args(void **state)`
-  - `test_loc_parses_named_frame` (function, line 343) `static void test_loc_parses_named_frame(void **state)`
-  - `test_loc_parses_gecko_frame` (function, line 354) `static void test_loc_parses_gecko_frame(void **state)`
-  - `test_loc_parses_bare_frame` (function, line 368) `static void test_loc_parses_bare_frame(void **state)`
-  - `test_loc_file_may_contain_colons` (function, line 377) `static void test_loc_file_may_contain_colons(void **state)`
-  - `test_loc_line_only_sets_col_zero` (function, line 388) `static void test_loc_line_only_sets_col_zero(void **state)`
-  - `test_loc_truncates_to_cap` (function, line 397) `static void test_loc_truncates_to_cap(void **state)`
-  - `test_loc_rejects_garbage_and_null` (function, line 405) `static void test_loc_rejects_garbage_and_null(void **state)`
-  - `test_eval_named_captures_location` (function, line 420) `static void test_eval_named_captures_location(void **state)`
-  - `test_eval_named_null_filename_defaults` (function, line 441) `static void test_eval_named_null_filename_defaults(void **state)`
-  - `test_eval_thrown_primitive_has_no_location` (function, line 456) `static void test_eval_thrown_primitive_has_no_location(void **state)`
-  - `mh_resolve` (function, line 476) `static int mh_resolve(void *host, const char *base, const char *spec, char *out, size_t outsz)`
-  - `mh_fetch` (function, line 497) `static char *mh_fetch(void *host, const char *url, size_t *len)`
-  - `test_module_imports_resolve_and_run` (function, line 521) `static void test_module_imports_resolve_and_run(void **state)`
-  - `test_module_errors_are_reported` (function, line 542) `static void test_module_errors_are_reported(void **state)`
-  - `test_dynamic_import_of_long_data_url` (function, line 596) `static void test_dynamic_import_of_long_data_url(void **state)`
-  - `test_module_without_host_cannot_import` (function, line 622) `static void test_module_without_host_cannot_import(void **state)`
-  - `self_fetch` (function, line 644) `static char *self_fetch(void *host, const char *url, size_t *len)`
-  - `test_module_self_await_teardown` (function, line 654) `static void test_module_self_await_teardown(void **state)`
-  - `realm_expect` (function, line 683) `static void realm_expect(js_context *ctx, const char *src, const char *want)`
-  - `test_realms_isolate_and_clone` (function, line 691) `static void test_realms_isolate_and_clone(void **state)`
-  - `test_realm_shares_time_budget` (function, line 722) `static void test_realm_shares_time_budget(void **state)`
-  - `main` (function, line 736) `int main(void)`
+  - `test_memory_limit_can_be_raised` (function, line 282) `static void test_memory_limit_can_be_raised(void **state)`
+  - `test_stack_limit_follows_process_stack` (function, line 301) `static void test_stack_limit_follows_process_stack(void **state)`
+  - `test_deep_recursion_runs_and_runaway_is_caught` (function, line 314) `static void test_deep_recursion_runs_and_runaway_is_caught(void **state)`
+  - `test_result_free_on_zeroed` (function, line 332) `static void test_result_free_on_zeroed(void **state)`
+  - `test_context_free_null_and_double` (function, line 341) `static void test_context_free_null_and_double(void **state)`
+  - `test_eval_null_args` (function, line 349) `static void test_eval_null_args(void **state)`
+  - `test_loc_parses_named_frame` (function, line 363) `static void test_loc_parses_named_frame(void **state)`
+  - `test_loc_parses_gecko_frame` (function, line 374) `static void test_loc_parses_gecko_frame(void **state)`
+  - `test_loc_parses_bare_frame` (function, line 388) `static void test_loc_parses_bare_frame(void **state)`
+  - `test_loc_file_may_contain_colons` (function, line 397) `static void test_loc_file_may_contain_colons(void **state)`
+  - `test_loc_line_only_sets_col_zero` (function, line 408) `static void test_loc_line_only_sets_col_zero(void **state)`
+  - `test_loc_truncates_to_cap` (function, line 417) `static void test_loc_truncates_to_cap(void **state)`
+  - `test_loc_rejects_garbage_and_null` (function, line 425) `static void test_loc_rejects_garbage_and_null(void **state)`
+  - `test_eval_named_captures_location` (function, line 440) `static void test_eval_named_captures_location(void **state)`
+  - `test_eval_named_null_filename_defaults` (function, line 461) `static void test_eval_named_null_filename_defaults(void **state)`
+  - `test_eval_thrown_primitive_has_no_location` (function, line 476) `static void test_eval_thrown_primitive_has_no_location(void **state)`
+  - `mh_resolve` (function, line 496) `static int mh_resolve(void *host, const char *base, const char *spec, char *out, size_t outsz)`
+  - `mh_fetch` (function, line 517) `static char *mh_fetch(void *host, const char *url, size_t *len)`
+  - `test_module_imports_resolve_and_run` (function, line 541) `static void test_module_imports_resolve_and_run(void **state)`
+  - `test_module_errors_are_reported` (function, line 562) `static void test_module_errors_are_reported(void **state)`
+  - `test_dynamic_import_of_long_data_url` (function, line 616) `static void test_dynamic_import_of_long_data_url(void **state)`
+  - `test_module_without_host_cannot_import` (function, line 642) `static void test_module_without_host_cannot_import(void **state)`
+  - `self_fetch` (function, line 664) `static char *self_fetch(void *host, const char *url, size_t *len)`
+  - `test_module_self_await_teardown` (function, line 674) `static void test_module_self_await_teardown(void **state)`
+  - `realm_expect` (function, line 703) `static void realm_expect(js_context *ctx, const char *src, const char *want)`
+  - `test_realms_isolate_and_clone` (function, line 711) `static void test_realms_isolate_and_clone(void **state)`
+  - `test_realm_shares_time_budget` (function, line 742) `static void test_realm_shares_time_budget(void **state)`
+  - `main` (function, line 756) `int main(void)`
 - Depends on: `include/js_sandbox.h`
 
 ## tests/test_js_wasm.c
-- Doc: test_huge_declared_count_is_refused: A few bytes declaring 2^32-1 functions made WAMR's loader...
+- Doc: test_standalone_memory: new WebAssembly.Memory(descriptor) (JS API 5.2): a standalone memory...
 - Layer: testing
 - Language: c
 - Symbols:
@@ -67,11 +68,12 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `test_add_and_validate` (function, line 52) `static void test_add_and_validate(void **state)`
   - `test_imports_and_errors` (function, line 66) `static void test_imports_and_errors(void **state)`
   - `test_memory_aliases_and_detaches_on_grow` (function, line 81) `static void test_memory_aliases_and_detaches_on_grow(void **state)`
-  - `test_spin_is_bounded_and_i64` (function, line 93) `static void test_spin_is_bounded_and_i64(void **state)`
-  - `test_promise_api` (function, line 104) `static void test_promise_api(void **state)`
-  - `test_huge_declared_count_is_refused` (function, line 119) `static void test_huge_declared_count_is_refused(void **state)`
-  - `test_absent_for_untrusted` (function, line 129) `static void test_absent_for_untrusted(void **state)`
-  - `main` (function, line 136) `int main(int argc, char **argv)`
+  - `test_standalone_memory` (function, line 95) `static void test_standalone_memory(void **state)`
+  - `test_spin_is_bounded_and_i64` (function, line 110) `static void test_spin_is_bounded_and_i64(void **state)`
+  - `test_promise_api` (function, line 121) `static void test_promise_api(void **state)`
+  - `test_huge_declared_count_is_refused` (function, line 136) `static void test_huge_declared_count_is_refused(void **state)`
+  - `test_absent_for_untrusted` (function, line 146) `static void test_absent_for_untrusted(void **state)`
+  - `main` (function, line 153) `int main(int argc, char **argv)`
   - `HDR` (macro, line 16) `#define HDR`
   - `WASM_ADD` (macro, line 18) `#define WASM_ADD`
   - `WASM_IMP` (macro, line 20) `#define WASM_IMP`
@@ -301,15 +303,18 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `test_harden_blocks_exec_mmap` (function, line 202) `static void test_harden_blocks_exec_mmap(void **state)`
   - `test_harden_blocks_exec_mprotect` (function, line 222) `static void test_harden_blocks_exec_mprotect(void **state)`
   - `test_no_dump_undumpable` (function, line 254) `static void test_no_dump_undumpable(void **state)`
-  - `test_landlock_abi_present` (function, line 273) `static void test_landlock_abi_present(void **state)`
-  - `test_landlock_deny_all` (function, line 279) `static void test_landlock_deny_all(void **state)`
-  - `test_landlock_allow_read` (function, line 297) `static void test_landlock_allow_read(void **state)`
-  - `net_ns_inode` (function, line 344) `static unsigned long net_ns_inode(void)`
-  - `suite` (function, line 353) `* suite (it is best-effort defense in depth), and on a host that allows them the
+  - `test_cap_memory_denies_past_cap` (function, line 281) `static void test_cap_memory_denies_past_cap(void **state)`
+  - `test_landlock_abi_present` (function, line 307) `static void test_landlock_abi_present(void **state)`
+  - `test_landlock_deny_all` (function, line 313) `static void test_landlock_deny_all(void **state)`
+  - `test_landlock_allow_read` (function, line 331) `static void test_landlock_allow_read(void **state)`
+  - `net_ns_inode` (function, line 378) `static unsigned long net_ns_inode(void)`
+  - `suite` (function, line 387) `* suite (it is best-effort defense in depth), and on a host that allows them the
  * isolation mus...`
-  - `test_helper_denylist` (function, line 377) `static void test_helper_denylist(void **state)`
-  - `main` (function, line 413) `int main(void)`
+  - `test_helper_denylist` (function, line 411) `static void test_helper_denylist(void **state)`
+  - `main` (function, line 447) `int main(void)`
   - `_GNU_SOURCE` (macro, line 14) `#define _GNU_SOURCE`
+  - `__has_feature` (macro, line 274) `#define __has_feature(x)`
+  - `FREEDOM_TEST_ASAN` (macro, line 277) `#define FREEDOM_TEST_ASAN`
 - Depends on: `include/os_sandbox.h`
 
 ## tests/test_page_load.c

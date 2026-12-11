@@ -21,7 +21,7 @@ Rust/Go exigen `WebAssembly`.
 
 `validate`, `Module` (+ `Module.exports/imports/customSections`), `Instance` (`.exports`),
 `compile`, `instantiate` (bytes o Module), `compileStreaming`/`instantiateStreaming` (vía
-`response.arrayBuffer()`), `Memory` (la exportada: `buffer`, `grow`), `Global` (exportado:
+`response.arrayBuffer()`), `Memory` (la exportada, y desde la tanda 124 también `new WebAssembly.Memory({initial, maximum})`: la API C de WAMR no tiene memoria suelta, así que es la única exportación de un módulo generado con una función interna que hace `memory.grow` — sin ella WAMR fija `maximum = initial`; descriptor inválido ⇒ `TypeError`/`RangeError` como el navegador, test `test_standalone_memory`; `buffer`, `grow`), `Global` (exportado:
 `value`, `valueOf`), `Table` (exportada: `length`, `get`), `CompileError`/`LinkError`/`RuntimeError`.
 
 - Importaciones: funciones JS (cualquier callable de `importObject[mod][name]`) y globales

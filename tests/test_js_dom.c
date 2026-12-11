@@ -482,6 +482,30 @@ static void test_uncaught_timer_error_fires_window_error_event(void **state) {
 
 /* A promise rejected with no handler by the end of the job checkpoint fires
  * `unhandledrejection` (PromiseRejectionEvent: promise, reason); one handled in time does not. */
+/* An upgraded custom element matches :defined; one never defined does not (spec/css_select.md). */
+static void test_custom_element_defined_pseudo(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "globalThis.qa=document.createElement('qd-a'); globalThis.qb=document.createElement('qd-b');"
+              "document.body.appendChild(qa); document.body.appendChild(qb);"
+              "var r0=[qa.matches(':defined'),document.body.matches(':defined')].join();"
+              "customElements.define('qd-a',class extends HTMLElement{});"
+              "[r0,qa.matches(':defined'),qb.matches(':not(:defined)')].join()", "false,true,true,true");
+}
+
+/* A <template> parsed from markup (server HTML, innerHTML) exposes its parsed children through
+ * .content and .innerHTML; adopting the content moves them (reddit streams its feed this way:
+ * document.adoptNode(tpl.content) then placeholder.replaceWith(fragment)). */
+static void test_parsed_template_content_reaches_js(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "globalThis.pd=document.createElement('div');"
+              "pd.innerHTML='<template id=\"pt\"><i>a</i>b</template><em id=\"ph\">load</em>';"
+              "var tp=pd.firstChild; [tp.content.childNodes.length, tp.content.firstChild.nodeName,"
+              "tp.innerHTML].join()", "2,I,<i>a</i>b");
+    EXPECT(f, "var r=document.adoptNode(pd.firstChild.content); var fr=document.createDocumentFragment();"
+              "fr.append(r); pd.lastChild.replaceWith(fr); pd.innerHTML",
+              "<template id=\"pt\"></template><i>a</i>b");
+}
+
 /* <template>.content is a DocumentFragment backed by REAL nodes: innerHTML parses into it,
  * siblings and cloneNode(true) keep their links (Svelte/Lit/Vue walk firstChild/nextSibling
  * over template.content.cloneNode(true)), and appending the fragment moves its children. */
@@ -2439,6 +2463,19 @@ static void test_platform_form_controls(void **state) {
               "var a=e.validity.typeMismatch; e.value='a@b.c'; a+','+e.validity.typeMismatch", "true,false");
 }
 
+/* HTML 4.10.11: a <textarea>'s value is its child text (the default value) until a script or the
+ * user writes .value. reCAPTCHA writes its token as the textarea's TEXT; reading "" lost the
+ * token on every submission (the demo answered "Please verify that you are not a robot"). */
+static void test_textarea_value_is_child_text_until_set(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var t=document.createElement('textarea'); t.name='g'; t.textContent='T1';"
+              "var a=t.value+','+t.defaultValue; t.innerHTML='T2'; a+','+t.value", "T1,T1,T2");
+    EXPECT(f, "var t=document.createElement('textarea'); t.textContent='d'; t.value='v';"
+              "t.textContent='d2'; [t.value,t.defaultValue].join()", "v,d2");
+    EXPECT(f, "var g=document.createElement('form'), t=document.createElement('textarea'); t.name='r';"
+              "t.textContent='tok'; g.appendChild(t); new FormData(g).get('r')", "tok");
+}
+
 static void test_form_elements_collection(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "var fm=document.forms[0]; [fm.elements.length, fm.length, fm.elements.namedItem('q').name,"
@@ -2459,6 +2496,42 @@ static void test_form_elements_collection(void **state) {
         js_result_free(&r);
         assert_int_equal(jd_take_nav_request(f->ctx, buf, sizeof buf, &replace), 0);
     }
+}
+
+/* HTML 4.10.3: action/method/enctype/target/noValidate reflect their attributes, so a page that
+ * writes form.action submits there (the reCAPTCHA /sorry flow, every SPA login). */
+static void test_form_reflected_attributes(void **state) {
+    fixture *f = (fixture *)*state;
+    set_https_location(f, "https://example.com/a/b");
+    EXPECT(f, "var g=document.createElement('form'); var a=[g.action,g.method,g.enctype,g.target,g.noValidate];"
+              "g.action='/t'; g.method='POST'; g.enctype='multipart/form-data'; g.target='_top'; g.noValidate=true;"
+              "a.push(g.getAttribute('action'),g.action,g.getAttribute('method'),g.method,g.getAttribute('enctype'),"
+              "g.target,g.hasAttribute('novalidate')); g.method='bogus'; g.enctype='x/y'; a.push(g.method,g.enctype); a.join('|')",
+           "https://example.com/a/b|get|application/x-www-form-urlencoded||false|"
+           "/t|https://example.com/t|POST|post|multipart/form-data|_top|true|get|application/x-www-form-urlencoded");
+    {
+        js_result r; char buf[256]; int replace = 0;
+        assert_int_equal(run(f, "var g=document.createElement('form'); g.action='/u'; g.method='get';"
+                                "var h=document.createElement('input'); h.name='k'; h.value='v'; g.appendChild(h);"
+                                "document.body.appendChild(g); g.submit();", &r), JS_OK);
+        js_result_free(&r);
+        assert_int_equal(jd_take_nav_request(f->ctx, buf, sizeof buf, &replace), 1);
+        assert_string_equal(buf, "/u?k=v");
+    }
+}
+
+/* HTML: value/defaultValue/checked/selected belong to the controls' interfaces, not to every
+ * element ('value' in document.body is false in every browser: a fingerprint otherwise). */
+static void test_control_members_only_on_controls(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "['value' in document.body, 'defaultValue' in document.createElement('div'), 'checked' in document.createElement('span'),"
+              "'selected' in document.createElement('p'), 'value' in HTMLElement.prototype].join()",
+           "false,false,false,false,false");
+    EXPECT(f, "var i=document.createElement('input'), o=document.createElement('option'), b=document.createElement('button'),"
+              "l=document.createElement('li'); i.value='a'; i.checked=true; o.selected=true; b.value='bv'; l.setAttribute('value','3');"
+              "[i.value, i.checked, o.selected, b.value, l.value, typeof document.createElement('progress').value,"
+              "'value' in document.createElement('data'), 'value' in document.createElement('textarea')].join()",
+           "a,true,true,bv,3,number,true,true");
 }
 
 static void test_shadow_styles_are_scoped(void **state) {
@@ -2538,6 +2611,57 @@ static void test_slotted_nodes_unrendered_through_nested_shadow(void **state) {
               "tip.innerHTML='<span slot=content id=t>Open</span>';"
               "__shSync(); tip.querySelector('#t').hasAttribute('data-fzu')",
            "true");
+}
+
+/* Instances of one component share their shadow scope id (spec/js_dom.md 7k.1): identical
+ * <style> sheets get one canonical id, so their rewritten texts are byte-identical and the
+ * cascade parses the sheet once; a different sheet keeps its own id. */
+static void test_shadow_scope_id_shared_by_identical_sheets(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "function mk(css){ var h=document.createElement('div'); document.body.appendChild(h);"
+              "  var s=h.attachShadow({mode:'open'}); s.innerHTML='<style>'+css+'</style><b class=x>t</b>'; return h; }"
+              "var a=mk(':host{color:red} .x{color:blue}'), b=mk(':host{color:red} .x{color:blue}'), c=mk('.x{color:green}');"
+              "__shSync(); var st=function(h){ return h.querySelector('style').textContent; };"
+              "[a.getAttribute('data-fzh')===b.getAttribute('data-fzh'), st(a)===st(b),"
+              " a.getAttribute('data-fzh')!==c.getAttribute('data-fzh'),"
+              " b.querySelector('b').getAttribute('data-fzs')===a.getAttribute('data-fzh')].join()",
+           "true,true,true,true");
+}
+
+/* reddit's rpl-tooltip: the content slot sits in a HIDDEN div that is itself a light child of an
+ * inner host (rpl-popper) and slotted into a visible popup. The hidden div hides it even though
+ * its own slot renders. */
+static void test_slotted_nodes_unrendered_under_hidden_light_child(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var tip=document.createElement('div'); document.body.appendChild(tip);"
+              "var tsr=tip.attachShadow({mode:'open'});"
+              "var pop=document.createElement('div'); tsr.appendChild(pop);"
+              "var psr=pop.attachShadow({mode:'open'}); psr.innerHTML='<div class=popup><slot></slot></div>';"
+              "var hid=document.createElement('div'); hid.setAttribute('hidden',''); pop.appendChild(hid);"
+              "var inner=document.createElement('slot'); inner.setAttribute('name','content'); hid.appendChild(inner);"
+              "tip.innerHTML='<span slot=content id=t>Open navigation</span>';"
+              "__shSync(); tip.querySelector('#t').hasAttribute('data-fzu')",
+           "true");
+}
+
+/* __shSync is incremental (spec/js_dom.md 7k.1): with no DOM change since the last sync it does
+ * nothing, and a change after that is still seen. dom.mutations() is the DOM's mutation count. */
+static void test_shadow_sync_skips_unchanged_dom(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var m0=dom.mutations(); document.body.getAttribute('x'); var m1=dom.mutations();"
+              "document.body.setAttribute('x','1'); var m2=dom.mutations();"
+              "[typeof m0, m0===m1, m2>m1].join(',')",
+           "number,true,true");
+    EXPECT(f, "var tip=document.createElement('div'); document.body.appendChild(tip);"
+              "var tsr=tip.attachShadow({mode:'open'});"
+              "var hid=document.createElement('div'); hid.setAttribute('hidden',''); tsr.appendChild(hid);"
+              "var sl=document.createElement('slot'); sl.setAttribute('name','c'); hid.appendChild(sl);"
+              "tip.innerHTML='<span slot=c id=t2>x</span>';"
+              "__shSync(); var a=tip.querySelector('#t2').hasAttribute('data-fzu');"
+              "var k=dom.mutations(); __shSync(); var same=dom.mutations()===k;"
+              "hid.removeAttribute('hidden'); __shSync(); var b=tip.querySelector('#t2').hasAttribute('data-fzu');"
+              "[a,same,b].join(',')",
+           "true,true,false");
 }
 
 static void test_tree_walker_reverse_navigation(void **state) {
@@ -4214,6 +4338,8 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_uncaught_timer_error_fires_window_error_event, setup, teardown),
         cmocka_unit_test_setup_teardown(test_unhandled_rejection_event, setup, teardown),
         cmocka_unit_test_setup_teardown(test_template_content_is_a_real_fragment, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_parsed_template_content_reaches_js, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_custom_element_defined_pseudo, setup, teardown),
         cmocka_unit_test_setup_teardown(test_element_nodevalue_is_null, setup, teardown),
         cmocka_unit_test_setup_teardown(test_element_local_name_namespace, setup, teardown),
         cmocka_unit_test_setup_teardown(test_dataset_is_a_domstringmap, setup, teardown),
@@ -4342,6 +4468,9 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_timers_cancel_while_firing, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_form_controls, setup, teardown),
         cmocka_unit_test_setup_teardown(test_form_elements_collection, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_form_reflected_attributes, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_control_members_only_on_controls, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_textarea_value_is_child_text_until_set, setup, teardown),
         cmocka_unit_test_setup_teardown(test_shadow_styles_are_scoped, setup, teardown),
         cmocka_unit_test_setup_teardown(test_fragment_queries, setup, teardown),
         cmocka_unit_test_setup_teardown(test_fragment_yields_to_replaced_prototype, setup, teardown),
@@ -4350,6 +4479,9 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_url_members_shadowed_on_non_anchor, setup, teardown),
         cmocka_unit_test_setup_teardown(test_slotted_nodes_unrendered_when_slot_hidden, setup, teardown),
         cmocka_unit_test_setup_teardown(test_slotted_nodes_unrendered_through_nested_shadow, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_slotted_nodes_unrendered_under_hidden_light_child, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_shadow_sync_skips_unchanged_dom, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_shadow_scope_id_shared_by_identical_sheets, setup, teardown),
         cmocka_unit_test_setup_teardown(test_indexeddb_core, setup, teardown),
         cmocka_unit_test_setup_teardown(test_geolocation_fixed_coordinates, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_streams, setup, teardown),

@@ -14,6 +14,17 @@ Previous: [KB_src_p10.md](KB_src_p10.md)
   - `sms_active` (function, line 64) `int sms_active(const sms_state *s)`
 - Depends on: `include/smooth_scroll.h`
 
+## src/style_set.c
+- Doc: has_layer: #include <stdlib.h> #include <string.h> static uint64_t fnv1a(const char *s, size_t...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fnv1a` (function, line 7) `static uint64_t fnv1a(const char *s, size_t n)`
+  - `lower_ascii` (function, line 13) `static int lower_ascii(int c)`
+  - `has_layer` (function, line 18) `static int has_layer(const char *s, size_t n)`
+  - `sts_keep_mask` (function, line 30) `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep)`
+- Depends on: `include/style_set.h`
+
 ## src/subreq_batch.c
 - Doc: subreq_batch -- see include/subreq_batch.h and spec/subreq_async.md.
 - Layer: utility
@@ -215,7 +226,7 @@ Previous: [KB_src_p10.md](KB_src_p10.md)
   - `child_sheets` (function, line 56) `shc_cache *child_sheets(child_state *cs)`
   - `child_reset_page` (function, line 61) `void child_reset_page(child_state *cs)`
   - `sig_mix` (function, line 83) `static uint64_t sig_mix(uint64_t h, const char *s, size_t n)`
-  - `computed_signature` (function, line 91) `static uint64_t computed_signature(const dom_index *idx)`
+  - `computed_signature` (function, line 91) `static uint64_t computed_signature(dom_index *idx)`
   - `child_computed_style` (function, line 134) `int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
                          ...`
   - `net_reply_free` (function, line 191) `static void net_reply_free(net_reply *r)`
@@ -238,17 +249,17 @@ Previous: [KB_src_p10.md](KB_src_p10.md)
 /* Installs the page-ind...`
   - `child_load` (function, line 450) `int child_load(child_state *cs, const char *html, size_t len, int run_js,
                       i...`
-  - `write_field` (function, line 555) `static int write_field(int fd, const char *s)`
-  - `write_view` (function, line 561) `int write_view(int wfd, const pv_view *v)`
-  - `write_view_raw` (function, line 572) `static int write_view_raw(int wfd, const pv_view *v)`
-  - `FB_MAX_FILE_BYTES` (function, line 1022) `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify
+  - `write_field` (function, line 556) `static int write_field(int fd, const char *s)`
+  - `write_view` (function, line 562) `int write_view(int wfd, const pv_view *v)`
+  - `write_view_raw` (function, line 573) `static int write_view_raw(int wfd, const pv_view *v)`
+  - `FB_MAX_FILE_BYTES` (function, line 1023) `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify
  * the stream. ...`
-  - `budget_remaining_ms` (function, line 1052) `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)`
-  - `ctype_is_javascript` (function, line 1066) `int ctype_is_javascript(const char *ctype)`
-  - `ctype_is_css` (function, line 1075) `int ctype_is_css(const char *ctype)`
-  - `log_external_skip` (function, line 1083) `void log_external_skip(fb_buffer *log, const char *kind, const char *why,
+  - `budget_remaining_ms` (function, line 1053) `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)`
+  - `ctype_is_javascript` (function, line 1067) `int ctype_is_javascript(const char *ctype)`
+  - `ctype_is_css` (function, line 1076) `int ctype_is_css(const char *ctype)`
+  - `log_external_skip` (function, line 1084) `void log_external_skip(fb_buffer *log, const char *kind, const char *why,
                        ...`
-  - `run` (function, line 1096) `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).
+  - `run` (function, line 1097) `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).
  * Call after every ...`
   - `buffer` (function, line 519) `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`

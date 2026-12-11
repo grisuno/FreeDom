@@ -3,6 +3,14 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `block_end` | function | `src/css_nest.c:62` | `static size_t block_end(const char *s, size_t i, size_t n)` |
+| `cn_flatten` | function | `src/css_nest.c:377` | `cn_status cn_flatten(const char *css, size_t len, char **out, size_t *out_len)` |
+| `cn_has_nesting` | function | `src/css_nest.c:419` | `int cn_has_nesting(const char *css, size_t len)` |
+| `cn_item` | struct | `src/css_nest.c:107` | `` |
+| `cn_out` | struct | `src/css_nest.c:13` | `` |
+| `cn_sels` | struct | `src/css_nest.c:169` | `` |
+| `dup_span` | function | `src/css_nest.c:205` | `static char *dup_span(const char *s, size_t n)` |
+| `escaped_at` | function | `src/css_nest.c:75` | `static int escaped_at(const char *s, size_t a, size_t i)` |
 | `flatten_style` | function | `src/css_nest.c:291` | `static void flatten_style(cn_out *o, const char *s, size_t a, size_t b, const cn_sels *sels,     ...` |
 | `flatten_top` | function | `src/css_nest.c:339` | `static void flatten_top(cn_out *o, const char *s, size_t a, size_t b, int depth)` |
 | `is_ws` | function | `src/css_nest.c:47` | `static int is_ws(char c)` |
@@ -42,63 +50,63 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `sheet_root_font_px` | function | `src/css_rebase.c:222` | `static double sheet_root_font_px(const css_sheet *sh)` |
 | `strip_comments` | function | `src/css_rebase.c:230` | `static char *strip_comments(const char *text, size_t len, size_t *outlen)` |
 | `var` | function | `src/css_rebase.c:240` | `* collected and forty var() declarations -- font sizes, widths, radii, the      * whole theme -- ...` |
-| `HAS_MAX_DEPTH` | macro | `src/css_select.c:942` | `#define HAS_MAX_DEPTH` |
-| `arg_is_complex` | function | `src/css_select.c:1299` | `static int arg_is_complex(const char *s, size_t x, size_t y)` |
-| `attr_matches` | function | `src/css_select.c:789` | `static int attr_matches(const css_attr_match *am, const css_element *el)` |
-| `between` | function | `src/css_select.c:385` | `* between ( and ) is split on commas (not inside [] or ());` |
-| `built` | function | `src/css_select.c:1118` | `* chains the caller built (an element without parent/prev links never matches  * through that com...` |
-| `ce` | type_alias | `src/css_select.c:1291` | `typedef struct is_site { size_t cs, ce;` |
-| `close_paren` | function | `src/css_select.c:1230` | `static size_t close_paren(const char *s, size_t i, size_t b)` |
-| `complex_alt` | function | `src/css_select.c:1431` | `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,           ...` |
-| `compound_end` | function | `src/css_select.c:1213` | `static size_t compound_end(const char *s, size_t i, size_t b)` |
-| `compound_matches` | function | `src/css_select.c:1083` | `static int compound_matches(const css_compound *c, const css_element *el,                        ...` |
-| `compound_req` | function | `src/css_select.c:710` | `static unsigned long long compound_req(const css_compound *c)` |
-| `compute_anc_req` | function | `src/css_select.c:603` | `static unsigned long long compute_anc_req(const css_sel *sel)` |
-| `compute_subj_req` | function | `src/css_select.c:719` | `static unsigned long long compute_subj_req(const css_sel *sel)` |
-| `csel_compact_dup` | function | `src/css_select.c:736` | `css_sel *csel_compact_dup(const css_sel *sel)` |
-| `csel_compact_size` | function | `src/css_select.c:730` | `size_t csel_compact_size(int nparts)` |
+| `HAS_MAX_DEPTH` | macro | `src/css_select.c:945` | `#define HAS_MAX_DEPTH` |
+| `arg_is_complex` | function | `src/css_select.c:1302` | `static int arg_is_complex(const char *s, size_t x, size_t y)` |
+| `attr_matches` | function | `src/css_select.c:791` | `static int attr_matches(const css_attr_match *am, const css_element *el)` |
+| `between` | function | `src/css_select.c:386` | `* between ( and ) is split on commas (not inside [] or ());` |
+| `built` | function | `src/css_select.c:1121` | `* chains the caller built (an element without parent/prev links never matches  * through that com...` |
+| `ce` | type_alias | `src/css_select.c:1294` | `typedef struct is_site { size_t cs, ce;` |
+| `close_paren` | function | `src/css_select.c:1233` | `static size_t close_paren(const char *s, size_t i, size_t b)` |
+| `complex_alt` | function | `src/css_select.c:1434` | `static int complex_alt(const char *s, size_t b, const is_site *st, size_t x, size_t y,           ...` |
+| `compound_end` | function | `src/css_select.c:1216` | `static size_t compound_end(const char *s, size_t i, size_t b)` |
+| `compound_matches` | function | `src/css_select.c:1086` | `static int compound_matches(const css_compound *c, const css_element *el,                        ...` |
+| `compound_req` | function | `src/css_select.c:712` | `static unsigned long long compound_req(const css_compound *c)` |
+| `compute_anc_req` | function | `src/css_select.c:605` | `static unsigned long long compute_anc_req(const css_sel *sel)` |
+| `compute_subj_req` | function | `src/css_select.c:721` | `static unsigned long long compute_subj_req(const css_sel *sel)` |
+| `csel_compact_dup` | function | `src/css_select.c:738` | `css_sel *csel_compact_dup(const css_sel *sel)` |
+| `csel_compact_size` | function | `src/css_select.c:732` | `size_t csel_compact_size(int nparts)` |
 | `csel_decl_end` | function | `src/css_select.c:106` | `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace)` |
-| `csel_element_feature_bits` | function | `src/css_select.c:588` | `unsigned long long csel_element_feature_bits(const css_element *e)` |
+| `csel_element_feature_bits` | function | `src/css_select.c:590` | `unsigned long long csel_element_feature_bits(const css_element *e)` |
 | `csel_emit_utf8` | function | `src/css_select.c:32` | `size_t csel_emit_utf8(unsigned int cp, char *out)` |
 | `csel_escape_len` | function | `src/css_select.c:93` | `size_t csel_escape_len(const char *s, size_t i, size_t b)` |
-| `csel_expand_is` | function | `src/css_select.c:1553` | `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,              ...` |
+| `csel_expand_is` | function | `src/css_select.c:1556` | `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,              ...` |
 | `csel_hex_val` | function | `src/css_select.c:25` | `int csel_hex_val(char c)` |
 | `csel_ident_eq` | function | `src/css_select.c:144` | `int csel_ident_eq(const char *stored, const char *tok, size_t tlen)` |
 | `csel_ident_fold` | function | `src/css_select.c:129` | `void csel_ident_fold(const char *src, size_t len, char *dst)` |
-| `csel_matches` | function | `src/css_select.c:1199` | `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,               ...` |
-| `csel_needs_structure` | function | `src/css_select.c:1176` | `int csel_needs_structure(const css_sel *sel)` |
-| `csel_parse` | function | `src/css_select.c:745` | `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel)` |
-| `csel_parse_core` | function | `src/css_select.c:616` | `static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel)` |
+| `csel_matches` | function | `src/css_select.c:1202` | `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id,               ...` |
+| `csel_needs_structure` | function | `src/css_select.c:1179` | `int csel_needs_structure(const css_sel *sel)` |
+| `csel_parse` | function | `src/css_select.c:747` | `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel)` |
+| `csel_parse_core` | function | `src/css_select.c:618` | `static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel)` |
 | `csel_read_ident` | function | `src/css_select.c:152` | `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower)` |
 | `csel_unescape` | function | `src/css_select.c:54` | `void csel_unescape(char *dst, size_t cap, const char *src, size_t n)` |
-| `el_attr_value` | function | `src/css_select.c:756` | `static const char *el_attr_value(const css_element *el, const char *name)` |
-| `ends_with` | function | `src/css_select.c:766` | `static int ends_with(const char *v, const char *suf, int ci)` |
-| `expand_is_depth` | function | `src/css_select.c:1482` | `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,      ...` |
-| `find_is_site` | function | `src/css_select.c:1308` | `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)` |
-| `has_word` | function | `src/css_select.c:774` | `static int has_word(const char *v, const char *w, int ci)` |
+| `el_attr_value` | function | `src/css_select.c:758` | `static const char *el_attr_value(const css_element *el, const char *name)` |
+| `ends_with` | function | `src/css_select.c:768` | `static int ends_with(const char *v, const char *suf, int ci)` |
+| `expand_is_depth` | function | `src/css_select.c:1485` | `static int expand_is_depth(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap,      ...` |
+| `find_is_site` | function | `src/css_select.c:1311` | `static int find_is_site(const char *s, size_t a, size_t b, is_site *st)` |
+| `has_word` | function | `src/css_select.c:776` | `static int has_word(const char *v, const char *w, int ci)` |
 | `ident_hash` | function | `src/css_select.c:123` | `static unsigned long long ident_hash(const char *s, size_t n)` |
-| `is_form_control` | function | `src/css_select.c:818` | `static int is_form_control(const char *tag)` |
-| `is_sel_ws` | function | `src/css_select.c:1209` | `static int is_sel_ws(char c)` |
-| `is_site` | struct | `src/css_select.c:1292` | `` |
-| `nth_matches` | function | `src/css_select.c:809` | `static int nth_matches(int A, int B, int idx)` |
+| `is_form_control` | function | `src/css_select.c:820` | `static int is_form_control(const char *tag)` |
+| `is_sel_ws` | function | `src/css_select.c:1212` | `static int is_sel_ws(char c)` |
+| `is_site` | struct | `src/css_select.c:1295` | `` |
+| `nth_matches` | function | `src/css_select.c:811` | `static int nth_matches(int A, int B, int idx)` |
 | `parse_attr_sel` | function | `src/css_select.c:186` | `static int parse_attr_sel(const char *s, size_t *ip, size_t b, css_attr_match *am)` |
-| `parse_compound` | function | `src/css_select.c:526` | `static int parse_compound(const char *s, size_t a, size_t b, css_compound *cp,                   ...` |
+| `parse_compound` | function | `src/css_select.c:528` | `static int parse_compound(const char *s, size_t a, size_t b, css_compound *cp,                   ...` |
 | `parse_nth_arg` | function | `src/css_select.c:243` | `static int parse_nth_arg(const char *s, size_t a, size_t b, int *A, int *B)` |
-| `parse_sub_compound` | function | `src/css_select.c:461` | `static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub)` |
-| `pseudo_is_local` | function | `src/css_select.c:1163` | `static int pseudo_is_local(int kind)` |
-| `pseudo_matches` | function | `src/css_select.c:827` | `static int pseudo_matches(const css_pseudo_match *pm, const css_element *el, const css_sel *sel, const char...` |
-| `push_alt` | function | `src/css_select.c:1457` | `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,          ...` |
-| `sb_put` | function | `src/css_select.c:1284` | `static void sb_put(sel_buf *w, const char *t, size_t n)` |
-| `sel_buf` | struct | `src/css_select.c:1282` | `` |
-| `selector` | function | `src/css_select.c:568` | `* the whole selector (fail closed). A chain deeper than CSS_MAX_COMPOUNDS is  * dropped. Whitespa...` |
-| `seven` | function | `src/css_select.c:622` | `* pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));` |
-| `simple_pseudo_kind` | function | `src/css_select.c:440` | `static int simple_pseudo_kind(const char *nm)` |
-| `site_spec` | function | `src/css_select.c:1370` | `static int site_spec(const char *s, size_t b, const is_site *st, int depth)` |
-| `sub_sel_matches` | function | `src/css_select.c:831` | `static int sub_sel_matches(const css_sub_sel *sub, const css_element *el)` |
+| `parse_sub_compound` | function | `src/css_select.c:463` | `static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub)` |
+| `pseudo_is_local` | function | `src/css_select.c:1166` | `static int pseudo_is_local(int kind)` |
+| `pseudo_matches` | function | `src/css_select.c:829` | `static int pseudo_matches(const css_pseudo_match *pm, const css_element *el, const css_sel *sel, const char...` |
+| `push_alt` | function | `src/css_select.c:1460` | `static size_t push_alt(const char *t, size_t n, int spec, csel_is_alt *out, size_t cap,          ...` |
+| `sb_put` | function | `src/css_select.c:1287` | `static void sb_put(sel_buf *w, const char *t, size_t n)` |
+| `sel_buf` | struct | `src/css_select.c:1285` | `` |
+| `selector` | function | `src/css_select.c:570` | `* the whole selector (fail closed). A chain deeper than CSS_MAX_COMPOUNDS is  * dropped. Whitespa...` |
+| `seven` | function | `src/css_select.c:624` | `* pay for the other seven (a css_sel is ~12.8 KiB). */ memset(sel, 0, offsetof(css_sel, parts));` |
+| `simple_pseudo_kind` | function | `src/css_select.c:441` | `static int simple_pseudo_kind(const char *nm)` |
+| `site_spec` | function | `src/css_select.c:1373` | `static int site_spec(const char *s, size_t b, const is_site *st, int depth)` |
+| `sub_sel_matches` | function | `src/css_select.c:833` | `static int sub_sel_matches(const css_sub_sel *sub, const css_element *el)` |
 | `take_sub_arg` | function | `src/css_select.c:295` | `static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict);` |
-| `text_spec` | function | `src/css_select.c:1411` | `static int text_spec(const char *t, size_t n, int depth)` |
-| `trim_span` | function | `src/css_select.c:1260` | `static void trim_span(const char *s, size_t *x, size_t *y)` |
-| `type_len` | function | `src/css_select.c:1266` | `static size_t type_len(const char *t, size_t n)` |
+| `text_spec` | function | `src/css_select.c:1414` | `static int text_spec(const char *t, size_t n, int depth)` |
+| `trim_span` | function | `src/css_select.c:1263` | `static void trim_span(const char *s, size_t *x, size_t *y)` |
+| `type_len` | function | `src/css_select.c:1269` | `static size_t type_len(const char *t, size_t n)` |
 | `ct_emit_spacing` | function | `src/css_text.c:344` | `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val)` |
 | `ct_expand_shadow` | function | `src/css_text.c:357` | `int ct_expand_shadow(const char *val, css_decl *dst, int cap)` |
 | `ct_expand_valign` | function | `src/css_text.c:122` | `int ct_expand_valign(const char *val, css_decl *dst, int cap)` |
@@ -181,70 +189,72 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `is_bidi_control` | function | `src/doc_title.c:23` | `static int is_bidi_control(uint32_t cp)` |
 | `lower` | function | `src/doc_title.c:28` | `static unsigned lower(unsigned c)` |
 | `utf8_next` | function | `src/doc_title.c:62` | `static size_t utf8_next(const unsigned char *s, size_t n, uint32_t *cp)` |
-| `DOM_QS_MAX_SELECTORS` | macro | `src/dom.c:446` | `#define DOM_QS_MAX_SELECTORS` |
-| `IH_BLOCK_SIZE` | macro | `src/dom.c:898` | `#define IH_BLOCK_SIZE` |
+| `DOM_QS_MAX_SELECTORS` | macro | `src/dom.c:448` | `#define DOM_QS_MAX_SELECTORS` |
+| `IH_BLOCK_SIZE` | macro | `src/dom.c:916` | `#define IH_BLOCK_SIZE` |
 | `_POSIX_C_SOURCE` | macro | `src/dom.c:11` | `#define _POSIX_C_SOURCE` |
-| `char_kind` | function | `src/dom.c:1063` | `static int char_kind(const lxb_dom_node_t *n)` |
-| `copy_ids` | function | `src/dom.c:402` | `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)` |
-| `count` | function | `src/dom.c:510` | `* count (may exceed cap), and returns DOM_NODE_NONE. */ static dom_node_id qs_walk(const dom_inde...` |
-| `dom_append_child` | function | `src/dom.c:785` | `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
-| `dom_attribute_names` | function | `src/dom.c:659` | `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,                            con...` |
-| `dom_build` | function | `src/dom.c:293` | `dom_status dom_build(const hp_document *doc, dom_index **out)` |
-| `dom_child_node` | function | `src/dom.c:1086` | `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)` |
-| `dom_clone_node` | function | `src/dom.c:1015` | `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)` |
-| `dom_closest` | function | `src/dom.c:569` | `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,                         const cha...` |
-| `dom_create_char_node` | function | `src/dom.c:1100` | `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,          ...` |
-| `dom_create_element` | function | `src/dom.c:765` | `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)` |
-| `dom_document_position` | function | `src/dom.c:585` | `size_t dom_document_position(const dom_index *idx, dom_node_id node)` |
-| `dom_document_title` | function | `src/dom.c:687` | `const char *dom_document_title(const dom_index *idx, size_t *len)` |
-| `dom_first_child` | function | `src/dom.c:610` | `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)` |
-| `dom_free` | function | `src/dom.c:335` | `void dom_free(dom_index *idx)` |
-| `dom_get_attribute` | function | `src/dom.c:637` | `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,                            ...` |
-| `dom_get_by_class` | function | `src/dom.c:436` | `size_t dom_get_by_class(const dom_index *idx, const char *cls,                         dom_node_i...` |
-| `dom_get_by_tag` | function | `src/dom.c:427` | `size_t dom_get_by_tag(const dom_index *idx, const char *tag,                       dom_node_id *o...` |
-| `dom_get_connected_by_id` | function | `src/dom.c:379` | `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)` |
-| `dom_get_element_by_id` | function | `src/dom.c:369` | `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)` |
-| `dom_get_inner_html` | function | `src/dom.c:967` | `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,                            ...` |
-| `dom_handle_of_native` | function | `src/dom.c:1114` | `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)` |
+| `char_kind` | function | `src/dom.c:1081` | `static int char_kind(const lxb_dom_node_t *n)` |
+| `copy_ids` | function | `src/dom.c:404` | `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)` |
+| `count` | function | `src/dom.c:512` | `* count (may exceed cap), and returns DOM_NODE_NONE. */ static dom_node_id qs_walk(const dom_inde...` |
+| `dom_append_child` | function | `src/dom.c:803` | `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
+| `dom_attribute_names` | function | `src/dom.c:661` | `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,                            con...` |
+| `dom_build` | function | `src/dom.c:295` | `dom_status dom_build(const hp_document *doc, dom_index **out)` |
+| `dom_child_node` | function | `src/dom.c:1104` | `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)` |
+| `dom_clone_node` | function | `src/dom.c:1033` | `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)` |
+| `dom_closest` | function | `src/dom.c:571` | `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,                         const cha...` |
+| `dom_create_char_node` | function | `src/dom.c:1118` | `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,          ...` |
+| `dom_create_element` | function | `src/dom.c:783` | `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)` |
+| `dom_document_position` | function | `src/dom.c:587` | `size_t dom_document_position(const dom_index *idx, dom_node_id node)` |
+| `dom_document_title` | function | `src/dom.c:705` | `const char *dom_document_title(const dom_index *idx, size_t *len)` |
+| `dom_first_child` | function | `src/dom.c:612` | `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)` |
+| `dom_free` | function | `src/dom.c:337` | `void dom_free(dom_index *idx)` |
+| `dom_get_attribute` | function | `src/dom.c:639` | `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,                            ...` |
+| `dom_get_by_class` | function | `src/dom.c:438` | `size_t dom_get_by_class(const dom_index *idx, const char *cls,                         dom_node_i...` |
+| `dom_get_by_tag` | function | `src/dom.c:429` | `size_t dom_get_by_tag(const dom_index *idx, const char *tag,                       dom_node_id *o...` |
+| `dom_get_connected_by_id` | function | `src/dom.c:381` | `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)` |
+| `dom_get_element_by_id` | function | `src/dom.c:371` | `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)` |
+| `dom_get_inner_html` | function | `src/dom.c:985` | `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,                            ...` |
+| `dom_handle_of_native` | function | `src/dom.c:1132` | `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)` |
 | `dom_index` | struct | `src/dom.c:220` | `` |
-| `dom_insert_before` | function | `src/dom.c:997` | `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,              ...` |
-| `dom_is_connected` | function | `src/dom.c:375` | `int dom_is_connected(const dom_index *idx, dom_node_id node)` |
-| `dom_live_by_tag` | function | `src/dom.c:409` | `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)` |
-| `dom_matches` | function | `src/dom.c:560` | `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)` |
-| `dom_move_children` | function | `src/dom.c:1029` | `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,                ...` |
-| `dom_mutation_count` | function | `src/dom.c:347` | `uint64_t dom_mutation_count(const dom_index *idx)` |
-| `dom_native_node` | function | `src/dom.c:1120` | `const void *dom_native_node(const dom_index *idx, dom_node_id node)` |
-| `dom_next_sibling` | function | `src/dom.c:618` | `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)` |
-| `dom_node_at` | function | `src/dom.c:595` | `dom_node_id dom_node_at(const dom_index *idx, size_t position)` |
-| `dom_node_count` | function | `src/dom.c:355` | `size_t dom_node_count(const dom_index *idx)` |
-| `dom_node_kind` | function | `src/dom.c:1082` | `int dom_node_kind(const dom_index *idx, dom_node_id node)` |
-| `dom_note_repaint` | function | `src/dom.c:351` | `void dom_note_repaint(dom_index *idx)` |
-| `dom_parent` | function | `src/dom.c:600` | `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)` |
-| `dom_precedes` | function | `src/dom.c:590` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)` |
-| `dom_query_selector` | function | `src/dom.c:540` | `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,                           ...` |
-| `dom_query_selector_all` | function | `src/dom.c:549` | `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,                            ...` |
-| `dom_remove_attribute` | function | `src/dom.c:839` | `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)` |
-| `dom_remove_child` | function | `src/dom.c:800` | `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
-| `dom_set_attribute` | function | `src/dom.c:809` | `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,                              const...` |
-| `dom_set_document_title` | function | `src/dom.c:735` | `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)` |
-| `dom_set_inner_html` | function | `src/dom.c:859` | `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,                               con...` |
-| `dom_set_text_content` | function | `src/dom.c:700` | `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,                                ...` |
-| `dom_sibling_node` | function | `src/dom.c:1093` | `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)` |
-| `dom_tag_name` | function | `src/dom.c:626` | `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)` |
-| `dom_text_content` | function | `src/dom.c:677` | `const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len)` |
-| `handle_of` | function | `src/dom.c:1074` | `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` |
-| `id_of` | function | `src/dom.c:449` | `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` |
-| `idx_push` | function | `src/dom.c:747` | `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` |
-| `ih_acc` | struct | `src/dom.c:905` | `` |
-| `ih_append` | function | `src/dom.c:913` | `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)` |
-| `ih_block` | struct | `src/dom.c:900` | `` |
-| `ih_free` | function | `src/dom.c:940` | `static void ih_free(ih_acc *a)` |
-| `index_element` | function | `src/dom.c:256` | `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)` |
-| `index_subtree` | function | `src/dom.c:849` | `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)` |
-| `node_in_document` | function | `src/dom.c:363` | `static int node_in_document(const lxb_dom_node_t *node)` |
-| `node_matches_any` | function | `src/dom.c:501` | `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,          ...` |
-| `node_next` | function | `src/dom.c:234` | `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` |
-| `parse_selector_list` | function | `src/dom.c:459` | `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` |
+| `dom_insert_before` | function | `src/dom.c:1015` | `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,              ...` |
+| `dom_is_connected` | function | `src/dom.c:377` | `int dom_is_connected(const dom_index *idx, dom_node_id node)` |
+| `dom_live_by_tag` | function | `src/dom.c:411` | `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)` |
+| `dom_matches` | function | `src/dom.c:562` | `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)` |
+| `dom_move_children` | function | `src/dom.c:1047` | `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,                ...` |
+| `dom_mutation_count` | function | `src/dom.c:349` | `uint64_t dom_mutation_count(const dom_index *idx)` |
+| `dom_native_node` | function | `src/dom.c:1138` | `const void *dom_native_node(const dom_index *idx, dom_node_id node)` |
+| `dom_next_sibling` | function | `src/dom.c:620` | `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)` |
+| `dom_node_at` | function | `src/dom.c:597` | `dom_node_id dom_node_at(const dom_index *idx, size_t position)` |
+| `dom_node_count` | function | `src/dom.c:357` | `size_t dom_node_count(const dom_index *idx)` |
+| `dom_node_kind` | function | `src/dom.c:1100` | `int dom_node_kind(const dom_index *idx, dom_node_id node)` |
+| `dom_note_repaint` | function | `src/dom.c:353` | `void dom_note_repaint(dom_index *idx)` |
+| `dom_parent` | function | `src/dom.c:602` | `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)` |
+| `dom_precedes` | function | `src/dom.c:592` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)` |
+| `dom_query_selector` | function | `src/dom.c:542` | `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,                           ...` |
+| `dom_query_selector_all` | function | `src/dom.c:551` | `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,                            ...` |
+| `dom_remove_attribute` | function | `src/dom.c:857` | `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)` |
+| `dom_remove_child` | function | `src/dom.c:818` | `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)` |
+| `dom_set_attribute` | function | `src/dom.c:827` | `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,                              const...` |
+| `dom_set_custom_defined` | function | `src/dom.c:1160` | `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)` |
+| `dom_set_document_title` | function | `src/dom.c:753` | `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)` |
+| `dom_set_inner_html` | function | `src/dom.c:877` | `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,                               con...` |
+| `dom_set_text_content` | function | `src/dom.c:718` | `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,                                ...` |
+| `dom_sibling_node` | function | `src/dom.c:1111` | `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)` |
+| `dom_tag_name` | function | `src/dom.c:628` | `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)` |
+| `dom_take_template_content` | function | `src/dom.c:1142` | `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)` |
+| `dom_text_content` | function | `src/dom.c:679` | `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)` |
+| `handle_of` | function | `src/dom.c:1092` | `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)` |
+| `id_of` | function | `src/dom.c:451` | `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)` |
+| `idx_push` | function | `src/dom.c:765` | `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)` |
+| `ih_acc` | struct | `src/dom.c:923` | `` |
+| `ih_append` | function | `src/dom.c:931` | `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)` |
+| `ih_block` | struct | `src/dom.c:918` | `` |
+| `ih_free` | function | `src/dom.c:958` | `static void ih_free(ih_acc *a)` |
+| `index_element` | function | `src/dom.c:258` | `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)` |
+| `index_subtree` | function | `src/dom.c:867` | `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)` |
+| `node_in_document` | function | `src/dom.c:365` | `static int node_in_document(const lxb_dom_node_t *node)` |
+| `node_matches_any` | function | `src/dom.c:503` | `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,          ...` |
+| `node_next` | function | `src/dom.c:236` | `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` |
+| `parse_selector_list` | function | `src/dom.c:461` | `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` |
 | `pm_entry` | struct | `src/dom.c:154` | `` |
 | `pm_free` | function | `src/dom.c:211` | `static void pm_free(ptrmap *m)` |
 | `pm_get` | function | `src/dom.c:200` | `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)` |
@@ -260,7 +270,7 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `sm_put` | function | `src/dom.c:99` | `static int sm_put(strmap *m, const char *key, size_t klen, dom_node_id id)` |
 | `strmap` | struct | `src/dom.c:64` | `` |
 | `to_lower_buf` | function | `src/dom.c:33` | `static int to_lower_buf(const char *s, size_t n, char *out, size_t outcap)` |
-| `valid` | function | `src/dom.c:244` | `static int valid(const dom_index *idx, dom_node_id n)` |
+| `valid` | function | `src/dom.c:246` | `static int valid(const dom_index *idx, dom_node_id n)` |
 | `dd_align_name` | function | `src/dom_debug.c:108` | `static const char *dd_align_name(int a)` |
 | `dd_block_line` | function | `src/dom_debug.c:323` | `static void dd_block_line(dd_cursor *c, size_t i, const rd_block *b)` |
 | `dd_border_style_name` | function | `src/dom_debug.c:228` | `static const char *dd_border_style_name(int s)` |
@@ -486,15 +496,5 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `is_http_url` | function | `src/freedom.c:89` | `static int is_http_url(const char *s)` |
 | `is_https_url` | function | `src/freedom.c:85` | `static int is_https_url(const char *s)` |
 | `is_overlay_http` | function | `src/freedom.c:94` | `static int is_overlay_http(const char *s)` |
-| `main` | function | `src/freedom.c:1324` | `int main(int argc, char **argv)` |
-| `now_us` | function | `src/freedom.c:150` | `static uint64_t now_us(void)` |
-| `only` | function | `src/freedom.c:878` | `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...` |
-| `parent` | function | `src/freedom.c:1120` | `* gated by the parent (ln_resolve: a local target stays under the document's  * directory, a remo...` |
-| `pool` | function | `src/freedom.c:792` | `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...` |
-| `print_console` | function | `src/freedom.c:431` | `static void print_console(const fb_buffer *log)` |
-| `print_css_drops` | function | `src/freedom.c:601` | `static void print_css_drops(const char *html, size_t len)` |
-| `print_doc` | function | `src/freedom.c:338` | `static void print_doc(const rd_doc *doc)` |
-| `print_dom` | function | `src/freedom.c:448` | `static void print_dom(const rd_doc *doc)` |
-| `print_dom_css` | function | `src/freedom.c:463` | `static void print_dom_css(const rd_doc *doc)` |
 
 Next: [SYMBOLS_p12.md](SYMBOLS_p12.md)

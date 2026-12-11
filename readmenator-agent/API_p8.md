@@ -1,6 +1,14 @@
 # API (page 8 of 17)
 Previous: [API_p7.md](API_p7.md)
 
+## include/util.h
+Imported by: `src/browser.c`, `src/disk_store.c`, `src/dom.c`, `src/hostblock.c`, `src/html_parse.c`, `src/media_decoder.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/renderer.c`, `src/tab_internal.h`
+- `write_full` (function) `include/util.h:15` `static inline int write_full(int fd, const void *buf, size_t n)`
+- `read_full` (function) `include/util.h:26` `static inline int read_full(int fd, void *buf, size_t n)`
+- `mem_contains_ci` (function) `include/util.h:43` `static inline int mem_contains_ci(const void *hay, size_t hlen, const char *needle)` -- Returns 1 when the trusted lowercase-ASCII needle (letters/digits) occurs in the hostile, length-delimited haystack...
+- `utf8_seq_len` (function) `include/util.h:57` `static inline size_t utf8_seq_len(unsigned char c)`
+- `fnv1a` (function) `include/util.h:67` `static inline uint64_t fnv1a(const char *s, size_t n)`
+
 ## include/video_controls.h
 Depends on: `include/hls.h`
 Imported by: `fuzz/fuzz_video_controls.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/video_controls.c`, `tests/test_video_controls.c`

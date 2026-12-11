@@ -363,54 +363,55 @@ static void test_leading_b...`
 - Layer: testing
 - Language: c
 - Symbols:
-  - `setup_doc` (function, line 36) `static int setup_doc(void **state)`
-  - `teardown_doc` (function, line 49) `static int teardown_doc(void **state)`
-  - `test_build_null_args` (function, line 64) `static void test_build_null_args(void **state)`
-  - `test_free_null_and_double` (function, line 74) `static void test_free_null_and_double(void **state)`
-  - `test_node_count` (function, line 85) `static void test_node_count(void **state)`
-  - `test_get_by_id` (function, line 92) `static void test_get_by_id(void **state)`
-  - `test_get_by_id_absent` (function, line 106) `static void test_get_by_id_absent(void **state)`
-  - `test_by_class` (function, line 113) `static void test_by_class(void **state)`
-  - `test_by_tag` (function, line 122) `static void test_by_tag(void **state)`
-  - `test_by_tag_results_in_document_order` (function, line 131) `static void test_by_tag_results_in_document_order(void **state)`
-  - `test_document_order` (function, line 141) `static void test_document_order(void **state)`
-  - `test_navigation` (function, line 155) `static void test_navigation(void **state)`
-  - `test_attributes` (function, line 175) `static void test_attributes(void **state)`
-  - `test_text_content_read` (function, line 189) `static void test_text_content_read(void **state)`
-  - `test_set_text_content_changes_tree` (function, line 200) `static void test_set_text_content_changes_tree(void **state)`
-  - `test_set_text_content_empty_clears` (function, line 218) `static void test_set_text_content_empty_clears(void **state)`
-  - `test_set_text_content_invalid_node` (function, line 228) `static void test_set_text_content_invalid_node(void **state)`
-  - `test_set_and_get_document_title` (function, line 233) `static void test_set_and_get_document_title(void **state)`
-  - `test_create_and_append` (function, line 245) `static void test_create_and_append(void **state)`
-  - `test_append_rejects_cycle` (function, line 263) `static void test_append_rejects_cycle(void **state)`
-  - `test_remove_child` (function, line 273) `static void test_remove_child(void **state)`
-  - `test_set_attribute_reindexes_id` (function, line 285) `static void test_set_attribute_reindexes_id(void **state)`
-  - `test_remove_attribute` (function, line 298) `static void test_remove_attribute(void **state)`
-  - `test_set_inner_html` (function, line 315) `static void test_set_inner_html(void **state)`
-  - `test_construction_invalid_args` (function, line 331) `static void test_construction_invalid_args(void **state)`
-  - `test_get_inner_html` (function, line 339) `static void test_get_inner_html(void **state)`
-  - `test_attr_selector_behind_a_long_attribute` (function, line 394) `static void test_attr_selector_behind_a_long_attribute(void **state)`
-  - `test_query_selector_scope` (function, line 476) `static void test_query_selector_scope(void **state)`
-  - `test_query_selector_type_class_id` (function, line 500) `static void test_query_selector_type_class_id(void **state)`
-  - `test_query_selector_all_counts` (function, line 514) `static void test_query_selector_all_counts(void **state)`
-  - `test_query_selector_combinators` (function, line 525) `static void test_query_selector_combinators(void **state)`
-  - `rule` (function, line 542) `* silently drops the whole rule (fail closed), so the title read black-on-teal
+  - `setup_doc` (function, line 37) `static int setup_doc(void **state)`
+  - `teardown_doc` (function, line 50) `static int teardown_doc(void **state)`
+  - `test_build_null_args` (function, line 65) `static void test_build_null_args(void **state)`
+  - `test_free_null_and_double` (function, line 75) `static void test_free_null_and_double(void **state)`
+  - `test_node_count` (function, line 86) `static void test_node_count(void **state)`
+  - `test_get_by_id` (function, line 93) `static void test_get_by_id(void **state)`
+  - `test_get_by_id_absent` (function, line 107) `static void test_get_by_id_absent(void **state)`
+  - `test_by_class` (function, line 114) `static void test_by_class(void **state)`
+  - `test_by_tag` (function, line 123) `static void test_by_tag(void **state)`
+  - `test_by_tag_results_in_document_order` (function, line 132) `static void test_by_tag_results_in_document_order(void **state)`
+  - `test_document_order` (function, line 142) `static void test_document_order(void **state)`
+  - `test_navigation` (function, line 156) `static void test_navigation(void **state)`
+  - `test_attributes` (function, line 176) `static void test_attributes(void **state)`
+  - `test_text_content_read` (function, line 190) `static void test_text_content_read(void **state)`
+  - `test_set_text_content_changes_tree` (function, line 201) `static void test_set_text_content_changes_tree(void **state)`
+  - `test_set_text_content_empty_clears` (function, line 219) `static void test_set_text_content_empty_clears(void **state)`
+  - `test_set_text_content_invalid_node` (function, line 229) `static void test_set_text_content_invalid_node(void **state)`
+  - `test_set_and_get_document_title` (function, line 234) `static void test_set_and_get_document_title(void **state)`
+  - `test_create_and_append` (function, line 246) `static void test_create_and_append(void **state)`
+  - `test_append_rejects_cycle` (function, line 264) `static void test_append_rejects_cycle(void **state)`
+  - `test_remove_child` (function, line 274) `static void test_remove_child(void **state)`
+  - `test_set_attribute_reindexes_id` (function, line 286) `static void test_set_attribute_reindexes_id(void **state)`
+  - `test_remove_attribute` (function, line 299) `static void test_remove_attribute(void **state)`
+  - `test_set_inner_html` (function, line 316) `static void test_set_inner_html(void **state)`
+  - `test_construction_invalid_args` (function, line 332) `static void test_construction_invalid_args(void **state)`
+  - `test_get_inner_html` (function, line 340) `static void test_get_inner_html(void **state)`
+  - `test_attr_selector_behind_a_long_attribute` (function, line 395) `static void test_attr_selector_behind_a_long_attribute(void **state)`
+  - `test_query_selector_scope` (function, line 477) `static void test_query_selector_scope(void **state)`
+  - `test_query_selector_type_class_id` (function, line 501) `static void test_query_selector_type_class_id(void **state)`
+  - `test_query_selector_all_counts` (function, line 515) `static void test_query_selector_all_counts(void **state)`
+  - `test_query_selector_combinators` (function, line 526) `static void test_query_selector_combinators(void **state)`
+  - `rule` (function, line 543) `* silently drops the whole rule (fail closed), so the title read black-on-teal
  * instead of the ...`
-  - `test_query_selector_nth_and_structural` (function, line 572) `static void test_query_selector_nth_and_structural(void **state)`
-  - `test_query_selector_scope_is_descendants_only` (function, line 585) `static void test_query_selector_scope_is_descendants_only(void **state)`
-  - `test_matches_and_closest` (function, line 597) `static void test_matches_and_closest(void **state)`
-  - `test_query_selector_fail_closed` (function, line 610) `static void test_query_selector_fail_closed(void **state)`
-  - `test_insert_before` (function, line 630) `static void test_insert_before(void **state)`
-  - `test_clone_node` (function, line 662) `static void test_clone_node(void **state)`
-  - `test_move_children` (function, line 685) `static void test_move_children(void **state)`
-  - `test_mutation_count` (function, line 728) `static void test_mutation_count(void **state)`
-  - `test_char_nodes` (function, line 760) `static void test_char_nodes(void **state)`
-  - `test_qs_subject_prefilter_is_exact` (function, line 809) `static void test_qs_subject_prefilter_is_exact(void **state)`
-  - `test_get_element_by_id_ignores_detached_nodes` (function, line 835) `static void test_get_element_by_id_ignores_detached_nodes(void **state)`
-  - `main` (function, line 868) `int main(void)`
+  - `test_query_selector_nth_and_structural` (function, line 573) `static void test_query_selector_nth_and_structural(void **state)`
+  - `test_query_selector_scope_is_descendants_only` (function, line 586) `static void test_query_selector_scope_is_descendants_only(void **state)`
+  - `test_matches_and_closest` (function, line 598) `static void test_matches_and_closest(void **state)`
+  - `test_query_selector_fail_closed` (function, line 611) `static void test_query_selector_fail_closed(void **state)`
+  - `test_insert_before` (function, line 631) `static void test_insert_before(void **state)`
+  - `test_clone_node` (function, line 663) `static void test_clone_node(void **state)`
+  - `test_take_template_content` (function, line 748) `static void test_take_template_content(void **state)`
+  - `test_move_children` (function, line 778) `static void test_move_children(void **state)`
+  - `test_mutation_count` (function, line 821) `static void test_mutation_count(void **state)`
+  - `test_char_nodes` (function, line 853) `static void test_char_nodes(void **state)`
+  - `test_qs_subject_prefilter_is_exact` (function, line 902) `static void test_qs_subject_prefilter_is_exact(void **state)`
+  - `test_get_element_by_id_ignores_detached_nodes` (function, line 928) `static void test_get_element_by_id_ignores_detached_nodes(void **state)`
+  - `main` (function, line 961) `int main(void)`
   - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
-  - `DOC` (macro, line 59) `#define DOC(state)`
-  - `IDX` (macro, line 60) `#define IDX(state)`
+  - `DOC` (macro, line 60) `#define DOC(state)`
+  - `IDX` (macro, line 61) `#define IDX(state)`
 - Depends on: `include/dom.h`, `include/html_parse.h`
 
 ## tests/test_dom_debug.c

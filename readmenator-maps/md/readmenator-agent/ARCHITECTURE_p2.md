@@ -2,6 +2,7 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/js_custom_elements.c` -> `src/js_native_internal.h`
 - `src/js_dom.c` -> `include/dom.h`
 - `src/js_dom.c` -> `include/freebug.h`
 - `src/js_dom.c` -> `include/html_parse.h`
@@ -95,6 +96,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/page_load.c` -> `include/prefetch.h`
 - `src/page_load.c` -> `include/url.h`
 - `src/page_load.c` -> `include/webfont_load.h`
+- `src/page_view.c` -> `include/style_set.h`
 - `src/page_view.c` -> `src/page_view_internal.h`
 - `src/page_view_internal.h` -> `include/box_style.h`
 - `src/page_view_internal.h` -> `include/box_tree.h`
@@ -161,6 +163,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/sheet_cache.c` -> `include/freedom_config.h`
 - `src/sheet_cache.c` -> `include/sheet_cache.h`
 - `src/smooth_scroll.c` -> `include/smooth_scroll.h`
+- `src/style_set.c` -> `include/style_set.h`
 - `src/subreq_batch.c` -> `include/subreq_batch.h`
 - `src/svg_paint.c` -> `include/css_color.h`
 - `src/svg_paint.c` -> `include/freedom_config.h`
@@ -396,6 +399,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_page_view.c` -> `include/page_view.h`
 - `tests/test_page_view.c` -> `include/sheet_cache.h`
 - `tests/test_page_view.c` -> `include/webfont.h`
+- `tests/test_page_view.c` -> `src/page_view_internal.h`
 - `tests/test_pdf_export.c` -> `include/pdf_export.h`
 - `tests/test_perf_trace.c` -> `include/perf_trace.h`
 - `tests/test_popup_link.c` -> `include/frame_broker.h`
@@ -424,6 +428,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_sheet_cache.c` -> `include/sheet_cache.h`
 - `tests/test_shm_slots.c` -> `include/shm_slots.h`
 - `tests/test_smooth_scroll.c` -> `include/smooth_scroll.h`
+- `tests/test_style_set.c` -> `include/style_set.h`
 - `tests/test_subreq_batch.c` -> `include/subreq_batch.h`
 - `tests/test_svg_raster.c` -> `include/svg_raster.h`
 - `tests/test_svg_render.c` -> `include/svg_render.h`

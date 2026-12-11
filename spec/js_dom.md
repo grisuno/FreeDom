@@ -543,6 +543,20 @@ acotar, asi que `:host{...}` no casaba con nada y las reglas `.x` fugaban a toda
   `:host(sel)`->`[data-fzh]sel`, `:host-context(x)`->`x [data-fzh]`, `::slotted(x)`->` > x`, y el
   ultimo compuesto de cualquier otro selector recibe `[data-fzs]` (antes de un pseudo-elemento);
   `@media/@supports/@layer/@container` se recorren, `@keyframes/@font-face` no.
+- **Id canonico por hoja (2026-12-10).** El id de ambito de un shadow root es el del PRIMER root
+  cuyos `<style>` (texto original, en orden) son identicos: todas las instancias de un mismo
+  componente comparten id y sus hojas reescritas son byte a byte iguales, asi la cascada las
+  deduplica (`style_set`, `spec/style_set.md`). Medido en reddit: 200 instancias Lit con una hoja de
+  316 KB cada una = 17 MB de CSS re-parseado en cada derivacion; el worker llegaba a 20 GB y el
+  kernel lo mataba (ventana congelada). Un root sin `<style>` usa su propio id hasta que aparezca uno.
+- **Sincronizacion incremental (2026-12-10).** `__shSync` corre tras cada operacion; si
+  `dom.mutations()` (el `dom_mutation_count`, que sobrecuenta a proposito) no cambio desde la ultima
+  pasada COMPLETA, no hace nada. Orden: primero el `data-fzh` de cada host (barato), luego `shWalk`,
+  luego los veredictos de slot con `display` memorizado por pasada; cada root aislado en su `try`.
+  Antes los veredictos pedian la cascada para cada ancestro de cada hijo light en cada operacion,
+  agotaban el presupuesto de la tarea en reddit y dejaban hosts con un id viejo (sus hojas no
+  coincidian: tooltips y textos de lector de pantalla visibles). Limite: un cambio de viewport sin
+  mutacion no re-evalua los slots.
 - Limites conocidos: el CSS del documento sigue alcanzando nodos shadow; sin distribucion real de
   `<slot>`; los atributos `data-fz*` son visibles al JS de la pagina. Abierto: el hidratado SSR de
   Lit (reddit) deja marcadores `$lit$` y no aplica `class`.
@@ -748,3 +762,20 @@ Test: `test_raf_is_frame_paced`.
 ## `Headers` según Fetch
 Nombres en minúscula, iteración ordenada por nombre, valores repetidos unidos por `", "`,
 `getSetCookie()`, `entries`/`keys`/`values`/`forEach`/iterador. Test: `test_headers_iterate_like_fetch`.
+
+## Controles de formulario según HTML (tanda 124, 2026-12-11)
+
+- **`<textarea>.value`** es su texto hijo mientras no se escriba `.value` (bandera *dirty*, HTML
+  4.10.11); lo escrito viaja en el atributo `value` como en el resto de controles. `defaultValue` es
+  el texto hijo (y escribirlo lo reemplaza). `FormData` y el envío del formulario ven el texto que la
+  página puso con `textContent`/`innerHTML`/`appendChild` (antes se enviaba vacío).
+  Test: `test_textarea_value_is_child_text_until_set`.
+- **`form.action`/`method`/`enctype`/`encoding`/`target`/`acceptCharset`/`noValidate` reflejan su
+  atributo** (HTML 4.10.3, 4.10.18.6): una página que escribe `form.action` envía ahí. Lectura:
+  `action` absoluta (vacío = URL del documento), `method` ∈ {`get`,`post`,`dialog`},
+  `enctype` ∈ los tres tipos con `application/x-www-form-urlencoded` por defecto.
+  Test: `test_form_reflected_attributes`.
+- **`value`/`defaultValue`/`checked`/`selected` viven en la interfaz de su control**, no en
+  `HTMLElement.prototype`: `'value' in document.body` es `false` como en todo navegador (era una
+  huella). `value` en input/textarea/select/button/option/output/data/param; numérico en
+  `li` (entero), `meter` y `progress`. Test: `test_control_members_only_on_controls`.

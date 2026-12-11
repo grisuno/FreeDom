@@ -362,60 +362,61 @@ Depends on: `include/anti_fp.h`, `include/net_guard.h`, `include/request_policy.
 - `sf_ci_prefix` (function) `src/secure_fetch.c:442` `static int sf_ci_prefix(const char *s, const char *p)` -- Reference resolution + the https-only / no-downgrade policy live in the pure url module (DRY); a redirect is just a...
 - `sf_response_free` (function) `src/secure_fetch.c:482` `void sf_response_free(sf_response *resp)`
 - `progress` (function) `src/secure_fetch.c:521` `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);`
-- `copy_bounded` (function) `src/secure_fetch.c:561` `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
-- `get_negotiated_group_name` (function) `src/secure_fetch.c:572` `static const char *get_negotiated_group_name(SSL *ssl)` -- static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len); static void...
-- `database` (function) `src/secure_fetch.c:576` `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
-- `group` (function) `src/secure_fetch.c:590` `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
-- `tls_capture_try` (function) `src/secure_fetch.c:605` `static void tls_capture_try(tls_capture *cap)` -- nid = SSL_get_shared_group(ssl, 0); #endif if (nid == 0) { return NULL; /* There is no negotiated group (e.g., TLS...
-- `tls_capture_from_ssl` (function) `src/secure_fetch.c:615` `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)` -- static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl); /* Idempotent: takes the TLS snapshot the first time...
-- `this` (function) `src/secure_fetch.c:622` `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
-- `header_cb` (function) `src/secure_fetch.c:641` `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)` -- Fires for every HTTP response (status line + headers) even when there is no * body, so it is the reliable point to...
-- `write_cb` (function) `src/secure_fetch.c:698` `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
-- `name_is_pq_sig` (function) `src/secure_fetch.c:730` `static int name_is_pq_sig(int pknid)` -- if (grown == NULL) { sink->overflow = 2; /* OOM marker return 0; } sink->data = grown; sink->cap = newcap; }...
-- `inspect_chain` (function) `src/secure_fetch.c:740` `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)` -- Walks the verified chain into *info. sigbuf receives the leaf signature alg name. * Returns 0 on success, nonzero if...
-- `refused` (function) `src/secure_fetch.c:798` `* a private peer is then refused (fail closed). */
+- `copy_bounded` (function) `src/secure_fetch.c:567` `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
+- `get_negotiated_group_name` (function) `src/secure_fetch.c:578` `static const char *get_negotiated_group_name(SSL *ssl)` -- static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len); static void...
+- `database` (function) `src/secure_fetch.c:582` `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
+- `group` (function) `src/secure_fetch.c:596` `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
+- `tls_capture_try` (function) `src/secure_fetch.c:611` `static void tls_capture_try(tls_capture *cap)` -- nid = SSL_get_shared_group(ssl, 0); #endif if (nid == 0) { return NULL; /* There is no negotiated group (e.g., TLS...
+- `tls_capture_from_ssl` (function) `src/secure_fetch.c:621` `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)` -- static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl); /* Idempotent: takes the TLS snapshot the first time...
+- `this` (function) `src/secure_fetch.c:628` `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
+- `header_cb` (function) `src/secure_fetch.c:647` `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)` -- Fires for every HTTP response (status line + headers) even when there is no * body, so it is the reliable point to...
+- `write_cb` (function) `src/secure_fetch.c:704` `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
+- `name_is_pq_sig` (function) `src/secure_fetch.c:736` `static int name_is_pq_sig(int pknid)` -- if (grown == NULL) { sink->overflow = 2; /* OOM marker return 0; } sink->data = grown; sink->cap = newcap; }...
+- `inspect_chain` (function) `src/secure_fetch.c:746` `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)` -- Walks the verified chain into *info. sigbuf receives the leaf signature alg name. * Returns 0 on success, nonzero if...
+- `refused` (function) `src/secure_fetch.c:804` `* a private peer is then refused (fail closed). */
 static void sf_guard_init(fetch_ctx *ctx, cons...`
-- `sf_guard_opensocket` (function) `src/secure_fetch.c:825` `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
+- `sf_guard_opensocket` (function) `src/secure_fetch.c:831` `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
                    ...` -- CURLOPT_OPENSOCKETFUNCTION: judged on the RESOLVED address before a socket exists, so a refused request sends...
-- `sf_guard_prereq` (function) `src/secure_fetch.c:852` `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
+- `sf_guard_prereq` (function) `src/secure_fetch.c:858` `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
            ...` -- CURLOPT_PREREQFUNCTION: the same decision on the peer of the connection actually used, which covers one REUSED from...
-- `add_header` (function) `src/secure_fetch.c:916` `static int add_header(struct curl_slist **h, const char *line)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
-- `sf_setup_handle` (function) `src/secure_fetch.c:930` `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
+- `add_header` (function) `src/secure_fetch.c:931` `static int add_header(struct curl_slist **h, const char *line)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
+- `sf_setup_handle` (function) `src/secure_fetch.c:945` `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
            ...` -- The ONE place a curl handle is configured for a request (spec/secure_fetch.md): URL, realm proxy, TLS floor + KE...
-- `redirect` (function) `src/secure_fetch.c:1012` `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
+- `redirect` (function) `src/secure_fetch.c:1027` `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
      * different orig...`
-- `sf_perform` (function) `src/secure_fetch.c:1104` `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
+- `sf_perform` (function) `src/secure_fetch.c:1119` `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
             ...` -- The shared request engine for sf_get and sf_post.
-- `sf_get` (function) `src/secure_fetch.c:1269` `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
-- `sf_post` (function) `src/secure_fetch.c:1273` `sf_status sf_post(const char *url, const sf_config *cfg,
+- `sf_get` (function) `src/secure_fetch.c:1290` `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
+- `sf_post` (function) `src/secure_fetch.c:1294` `sf_status sf_post(const char *url, const sf_config *cfg,
                   const void *body, size...`
-- `sf_rcache_clear` (function) `src/secure_fetch.c:1303` `void sf_rcache_clear(void)`
-- `sf_rcache_set_backing` (function) `src/secure_fetch.c:1314` `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
-- `rcache_put_ram` (function) `src/secure_fetch.c:1322` `static int rcache_put_ram(const char *from, const char *to, time_t now)`
-- `sf_rcache_put` (function) `src/secure_fetch.c:1341` `int sf_rcache_put(const char *from, const char *to, time_t now)`
-- `sf_rcache_get` (function) `src/secure_fetch.c:1351` `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
-- `sf_get_follow` (function) `src/secure_fetch.c:1380` `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
+- `sf_rcache_clear` (function) `src/secure_fetch.c:1324` `void sf_rcache_clear(void)`
+- `sf_rcache_set_backing` (function) `src/secure_fetch.c:1335` `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
+- `rcache_put_ram` (function) `src/secure_fetch.c:1343` `static int rcache_put_ram(const char *from, const char *to, time_t now)`
+- `sf_rcache_put` (function) `src/secure_fetch.c:1362` `int sf_rcache_put(const char *from, const char *to, time_t now)`
+- `sf_rcache_get` (function) `src/secure_fetch.c:1372` `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
+- `sf_get_follow` (function) `src/secure_fetch.c:1401` `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
                 ...`
-- `ws_ssl_info_cb` (function) `src/secure_fetch.c:1452` `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)` -- An upgraded (CONNECT_ONLY) connection never runs the header callback that snapshots TLS for a fetch, and curl no...
-- `ws_ssl_ctx_cb` (function) `src/secure_fetch.c:1459` `static CURLcode ws_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)`
-- `sf_ws_url_check` (function) `src/secure_fetch.c:1473` `sf_status sf_ws_url_check(const char *url)`
-- `ws_free` (function) `src/secure_fetch.c:1485` `static void ws_free(sf_ws *ws)`
-- `sf_ws_open` (function) `src/secure_fetch.c:1494` `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
-- `sf_ws_send` (function) `src/secure_fetch.c:1550` `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
-- `sf_ws_recv` (function) `src/secure_fetch.c:1573` `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
-- `sf_ws_fd` (function) `src/secure_fetch.c:1595` `int sf_ws_fd(const sf_ws *ws)`
-- `sf_ws_close` (function) `src/secure_fetch.c:1602` `void sf_ws_close(sf_ws *ws)`
-- `sf_fallback_policy` (function) `src/secure_fetch.c:1613` `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
-- `sf_downgrade_of` (function) `src/secure_fetch.c:1634` `static int sf_downgrade_of(sf_policy p)`
-- `sf_attempt_get` (function) `src/secure_fetch.c:1643` `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
+- `ws_ssl_info_cb` (function) `src/secure_fetch.c:1473` `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)` -- An upgraded (CONNECT_ONLY) connection never runs the header callback that snapshots TLS for a fetch, and curl no...
+- `ws_ssl_ctx_cb` (function) `src/secure_fetch.c:1480` `static CURLcode ws_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)`
+- `sf_ws_url_check` (function) `src/secure_fetch.c:1494` `sf_status sf_ws_url_check(const char *url)`
+- `ws_free` (function) `src/secure_fetch.c:1506` `static void ws_free(sf_ws *ws)`
+- `sf_ws_open` (function) `src/secure_fetch.c:1515` `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
+- `sf_ws_send` (function) `src/secure_fetch.c:1571` `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
+- `sf_ws_recv` (function) `src/secure_fetch.c:1594` `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
+- `sf_ws_fd` (function) `src/secure_fetch.c:1616` `int sf_ws_fd(const sf_ws *ws)`
+- `sf_ws_close` (function) `src/secure_fetch.c:1623` `void sf_ws_close(sf_ws *ws)`
+- `sf_may_resend` (function) `src/secure_fetch.c:1634` `int sf_may_resend(int idempotent, int request_sent)`
+- `sf_fallback_policy` (function) `src/secure_fetch.c:1638` `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
+- `sf_downgrade_of` (function) `src/secure_fetch.c:1659` `static int sf_downgrade_of(sf_policy p)`
+- `sf_attempt_get` (function) `src/secure_fetch.c:1668` `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
         ...`
-- `sf_attempt_post` (function) `src/secure_fetch.c:1649` `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
+- `sf_attempt_post` (function) `src/secure_fetch.c:1674` `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
        ...`
-- `sf_navigable` (function) `src/secure_fetch.c:1654` `static sf_status sf_navigable(sf_attempt_fn attempt, const char *url, sf_config *cfg,
+- `sf_navigable` (function) `src/secure_fetch.c:1679` `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
            ...`
-- `sf_get_follow_navigable` (function) `src/secure_fetch.c:1674` `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
+- `sf_get_follow_navigable` (function) `src/secure_fetch.c:1701` `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
             ...`
-- `sf_post_navigable` (function) `src/secure_fetch.c:1679` `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
+- `sf_post_navigable` (function) `src/secure_fetch.c:1706` `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
                   ...`
 
 ## src/settings_page.c
@@ -486,6 +487,13 @@ Depends on: `include/smooth_scroll.h`
 - `sms_sample` (function) `src/smooth_scroll.c:35` `double sms_sample(sms_state *s, double now_ms)`
 - `sms_goal` (function) `src/smooth_scroll.c:59` `double sms_goal(const sms_state *s)`
 - `sms_active` (function) `src/smooth_scroll.c:64` `int sms_active(const sms_state *s)`
+
+## src/style_set.c
+Depends on: `include/style_set.h`
+- `fnv1a` (function) `src/style_set.c:7` `static uint64_t fnv1a(const char *s, size_t n)`
+- `lower_ascii` (function) `src/style_set.c:13` `static int lower_ascii(int c)`
+- `has_layer` (function) `src/style_set.c:18` `static int has_layer(const char *s, size_t n)` -- #include <stdlib.h> #include <string.h> static uint64_t fnv1a(const char *s, size_t n) { uint64_t h =...
+- `sts_keep_mask` (function) `src/style_set.c:30` `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep)`
 
 
 Next: [API_p16.md](API_p16.md)

@@ -554,6 +554,12 @@ typedef struct fetch_ctx {
     ng_request  guard;
     char        guard_host[SF_GUARD_HOST_MAX];
     int         guard_denied;
+    /* The TLS policy, judged before the request leaves when the connection is already up
+     * (PREREQ), so a refused POST was never sent and the ladder may retry it. */
+    int         pre_enforce;
+    sf_policy   pre_policy;
+    sf_status   policy_denied;   /* SF_OK, or why PREREQ refused the connection */
+    int         request_sent;    /* PREREQ let the request go */
 } fetch_ctx;
 
 static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len);
@@ -857,6 +863,15 @@ static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_loca
         ctx->guard_denied = 1;
         return CURL_PREREQFUNC_ABORT;
     }
+    if (ctx->pre_enforce) {
+        tls_capture_try(&ctx->cap);
+        if (ctx->cap.have) {
+            sf_chain_info *chain = ctx->cap.chain_ok ? &ctx->cap.chain : NULL;
+            sf_status st = sf_enforce_policy(ctx->cap.version, ctx->cap.group, chain, ctx->pre_policy);
+            if (st != SF_OK) { ctx->policy_denied = st; return CURL_PREREQFUNC_ABORT; }
+        }
+    }
+    ctx->request_sent = 1;
     return CURL_PREREQFUNC_OK;
 }
 
@@ -1144,6 +1159,8 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
     ctx.progress_ctx = local.progress_ctx;
     ctx.cancel_cb = local.cancel_cb;
     ctx.cancel_ctx = local.cancel_ctx;
+    ctx.pre_enforce = !local.insecure;
+    ctx.pre_policy = local.policy;
 
     struct curl_slist *hdrs = NULL;
     sf_status result = SF_ERR_INTERNAL;
@@ -1182,7 +1199,9 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
 
     CURLcode rc = curl_easy_perform(curl);
     if (rc != CURLE_OK) {
-        result = ctx.guard_denied ? SF_ERR_PRIVATE_NET : map_curl_error(rc, &ctx.sink, curl);
+        result = ctx.guard_denied ? SF_ERR_PRIVATE_NET
+               : (ctx.policy_denied != SF_OK) ? ctx.policy_denied
+               : map_curl_error(rc, &ctx.sink, curl);
         goto done;
     }
 
@@ -1254,6 +1273,7 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
     out->body = ctx.sink.data;
     out->body_len = ctx.sink.len;
     ctx.sink.data = NULL; /* ownership transferred */
+    out->request_sent = ctx.request_sent;
     curl_slist_free_all(hdrs);
     curl_easy_cleanup(curl);
     return SF_OK;
@@ -1261,6 +1281,7 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
 done:
     free(ctx.sink.data);
     out->status = result;
+    out->request_sent = ctx.request_sent;
     curl_slist_free_all(hdrs);
     curl_easy_cleanup(curl);
     return result;
@@ -1610,6 +1631,10 @@ void sf_ws_close(sf_ws *ws) {
 
 /* --- navigability ladder (shared by GUI and headless fetchers) --- */
 
+int sf_may_resend(int idempotent, int request_sent) {
+    return idempotent || !request_sent;
+}
+
 int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next) {
     if (next == NULL) return 0;
     if (failed == SF_ERR_KEM_NOT_PQ && tried == SF_POLICY_PQ_HYBRID_KE) {
@@ -1651,15 +1676,17 @@ static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_respo
     return sf_post(url, cfg, body, body_len, ctype, out);
 }
 
-static sf_status sf_navigable(sf_attempt_fn attempt, const char *url, sf_config *cfg,
-                              sf_response *out, const void *body, size_t body_len,
-                              const char *ctype, int *downgraded, int allowlisted) {
+static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
+                              sf_config *cfg, sf_response *out, const void *body,
+                              size_t body_len, const char *ctype, int *downgraded,
+                              int allowlisted) {
     sf_policy saved = cfg->policy;
     sf_policy tried = saved;
     int dg = SF_DOWNGRADE_NONE;
     sf_status s = attempt(url, cfg, out, body, body_len, ctype);
     sf_policy next;
-    while (s != SF_OK && sf_fallback_policy(s, tried, allowlisted, &next)) {
+    while (s != SF_OK && sf_may_resend(idempotent, out->request_sent)
+           && sf_fallback_policy(s, tried, allowlisted, &next)) {
         sf_response_free(out);
         cfg->policy = next;
         tried = next;
@@ -1673,12 +1700,12 @@ static sf_status sf_navigable(sf_attempt_fn attempt, const char *url, sf_config 
 
 sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
                                   int *downgraded, int allowlisted) {
-    return sf_navigable(sf_attempt_get, url, cfg, out, NULL, 0, NULL, downgraded, allowlisted);
+    return sf_navigable(sf_attempt_get, 1, url, cfg, out, NULL, 0, NULL, downgraded, allowlisted);
 }
 
 sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
                             size_t body_len, const char *content_type, sf_response *out,
                             int *downgraded, int allowlisted) {
-    return sf_navigable(sf_attempt_post, url, cfg, out, body, body_len, content_type,
+    return sf_navigable(sf_attempt_post, 0, url, cfg, out, body, body_len, content_type,
                         downgraded, allowlisted);
 }

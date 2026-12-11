@@ -1526,6 +1526,7 @@
 - [`dl_status`](modules/include.download.h.md#dl_status) enum in `include/download.h`
 - [`do_load`](modules/gui.bui_shared.h.md#do_load) function in `gui/bui_shared.h`
 - [`do_submit_post`](modules/gui.bui_shared.h.md#do_submit_post) function in `gui/bui_shared.h`
+- [`document`](modules/include.dom.h.md#document) function in `include/dom.h`
 - [`does`](modules/src.tab_child_js.c.md#does) function in `src/tab_child_js.c`
 - [`DOM`](modules/include.dom.h.md#dom) function in `include/dom.h`
 - [`dom_append_child`](modules/src.dom.c.md#dom_append_child) function in `src/dom.c`
@@ -1589,6 +1590,7 @@
 - [`dom_remove_attribute`](modules/src.dom.c.md#dom_remove_attribute) function in `src/dom.c`
 - [`dom_remove_child`](modules/src.dom.c.md#dom_remove_child) function in `src/dom.c`
 - [`dom_set_attribute`](modules/src.dom.c.md#dom_set_attribute) function in `src/dom.c`
+- [`dom_set_custom_defined`](modules/src.dom.c.md#dom_set_custom_defined) function in `src/dom.c`
 - [`dom_set_document_title`](modules/src.dom.c.md#dom_set_document_title) function in `src/dom.c`
 - [`dom_set_inner_html`](modules/src.dom.c.md#dom_set_inner_html) function in `src/dom.c`
 - [`dom_set_text_content`](modules/src.dom.c.md#dom_set_text_content) function in `src/dom.c`
@@ -1596,7 +1598,7 @@
 - [`dom_status`](modules/include.dom.h.md#dom_status) enum in `include/dom.h`
 - [`dom_tag_name`](modules/include.dom.h.md#dom_tag_name) function in `include/dom.h`
 - [`dom_tag_name`](modules/src.dom.c.md#dom_tag_name) function in `src/dom.c`
-- [`dom_text_content`](modules/include.dom.h.md#dom_text_content) function in `include/dom.h`
+- [`dom_take_template_content`](modules/src.dom.c.md#dom_take_template_content) function in `src/dom.c`
 - [`dom_text_content`](modules/src.dom.c.md#dom_text_content) function in `src/dom.c`
 - [`domain`](modules/include.anti_fp.h.md#domain) function in `include/anti_fp.h`
 - [`domain`](modules/include.hls.h.md#domain) function in `include/hls.h`
@@ -1944,6 +1946,7 @@
 - [`FC_TAB_OP_NET_BUDGET_MS`](modules/include.freedom_config.h.md#fc_tab_op_net_budget_ms) macro in `include/freedom_config.h`
 - [`FC_TABLE_TRACK_MAX_PX`](modules/include.freedom_config.h.md#fc_table_track_max_px) macro in `include/freedom_config.h`
 - [`FC_TRUSTED_JS_BUDGET_MS`](modules/include.freedom_config.h.md#fc_trusted_js_budget_ms) macro in `include/freedom_config.h`
+- [`FC_TRUSTED_JS_HEAP_BYTES`](modules/include.freedom_config.h.md#fc_trusted_js_heap_bytes) macro in `include/freedom_config.h`
 - [`FC_TRUSTED_TASK_BUDGET_MS`](modules/include.freedom_config.h.md#fc_trusted_task_budget_ms) macro in `include/freedom_config.h`
 - [`FC_UI_FONT_SIZE`](modules/include.freedom_config.h.md#fc_ui_font_size) macro in `include/freedom_config.h`
 - [`FC_WASM_HEAP_BYTES`](modules/include.freedom_config.h.md#fc_wasm_heap_bytes) macro in `include/freedom_config.h`
@@ -1952,6 +1955,7 @@
 - [`FC_WASM_MAX_MODULE_BYTES`](modules/include.freedom_config.h.md#fc_wasm_max_module_bytes) macro in `include/freedom_config.h`
 - [`FC_WASM_MAX_PAGES`](modules/include.freedom_config.h.md#fc_wasm_max_pages) macro in `include/freedom_config.h`
 - [`FC_WASM_STACK_BYTES`](modules/include.freedom_config.h.md#fc_wasm_stack_bytes) macro in `include/freedom_config.h`
+- [`FC_WORKER_DATA_BYTES`](modules/include.freedom_config.h.md#fc_worker_data_bytes) macro in `include/freedom_config.h`
 - [`fd`](modules/src.media_decoder.c.md#fd) function in `src/media_decoder.c`
 - [`fd`](modules/src.tab_internal.h.md#fd) type_alias in `src/tab_internal.h`
 - [`fd_write_io`](modules/src.tab_child.c.md#fd_write_io) function in `src/tab_child.c`
@@ -2499,6 +2503,7 @@
 - [`HarfBuzz`](modules/gui.bui_text.c.md#harfbuzz) function in `gui/bui_text.c`
 - [`has_double_dash`](modules/src.css_expand_fx.c.md#has_double_dash) function in `src/css_expand_fx.c`
 - [`has_double_dash`](modules/src.css_internal.h.md#has_double_dash) function in `src/css_internal.h`
+- [`__has_feature`](modules/src.os_sandbox.c.md#__has_feature) macro in `src/os_sandbox.c`
 - [`HAS_MAX_DEPTH`](modules/src.css_select.c.md#has_max_depth) macro in `src/css_select.c`
 - [`hash`](modules/src.webfont_load.c.md#hash) type_alias in `src/webfont_load.c`
 - [`have`](modules/gui.bui_oof.c.md#have) function in `gui/bui_oof.c`
@@ -3324,6 +3329,7 @@
 - [`js_sandbox`](modules/fuzz.fuzz_js_sandbox.c.md#js_sandbox) function in `fuzz/fuzz_js_sandbox.c`
 - [`js_set_current_script`](modules/include.js_sandbox.h.md#js_set_current_script) function in `include/js_sandbox.h`
 - [`js_set_current_script`](modules/src.js_sandbox.c.md#js_set_current_script) function in `src/js_sandbox.c`
+- [`js_set_memory_limit`](modules/src.js_sandbox.c.md#js_set_memory_limit) function in `src/js_sandbox.c`
 - [`js_set_module_host`](modules/include.js_sandbox.h.md#js_set_module_host) function in `include/js_sandbox.h`
 - [`js_set_module_host`](modules/src.js_sandbox.c.md#js_set_module_host) function in `src/js_sandbox.c`
 - [`js_set_time_budget`](modules/include.js_sandbox.h.md#js_set_time_budget) function in `include/js_sandbox.h`
@@ -3441,6 +3447,7 @@
 - [`leave_inline_box`](modules/gui.bui_shared.h.md#leave_inline_box) function in `gui/bui_shared.h`
 - [`leave_inline_box`](modules/gui.bui_text.c.md#leave_inline_box) function in `gui/bui_text.c`
 - [`left`](modules/include.box_style.h.md#bx_edges-left) type_alias of `bx_edges` in `include/box_style.h`
+- [`left`](modules/include.secure_fetch.h.md#left) function in `include/secure_fetch.h`
 - [`len`](modules/src.box_tree.c.md#len) type_alias in `src/box_tree.c`
 - [`LEN_FIELD`](modules/src.css_computed.c.md#len_field) macro in `src/css_computed.c`
 - [`len_rebase`](modules/src.css_internal.h.md#len_rebase) function in `src/css_internal.h`
@@ -3526,6 +3533,7 @@
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_settings_page.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_settings_page.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_site_panel.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_site_panel.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_smooth_scroll.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_smooth_scroll.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_style_set.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_style_set.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_svg_render.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_svg_render.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_table_layout.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_table_layout.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_text_case.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_text_case.c`
@@ -3911,6 +3919,7 @@
 - [`one`](modules/gui.bui_docflow.c.md#one) function in `gui/bui_docflow.c`
 - [`one`](modules/include.browser.h.md#one) function in `include/browser.h`
 - [`one`](modules/include.tab.h.md#one) function in `include/tab.h`
+- [`one`](modules/src.js_dom_ext.c.md#one) function in `src/js_dom_ext.c`
 - [`one_page`](modules/tools.guiscroll.py.md#one_page) function in `tools.guiscroll`
 - [`one_page`](modules/tools.guistall.py.md#one_page) function in `tools.guistall`
 - [`one_run`](modules/tools.guitime.py.md#one_run) function in `tools.guitime`
@@ -3943,6 +3952,8 @@
 - [`origin`](modules/include.tab.h.md#origin) function in `include/tab.h`
 - [`origin`](modules/include.text_shape.h.md#origin) function in `include/text_shape.h`
 - [`OS_ALLOWED_N`](modules/src.os_sandbox.c.md#os_allowed_n) macro in `src/os_sandbox.c`
+- [`os_cap_memory`](modules/src.os_sandbox.c.md#os_cap_memory) function in `src/os_sandbox.c`
+- [`os_cap_memory`](modules/src.os_sandbox.c.md#os_cap_memory) function in `src/os_sandbox.c`
 - [`os_decoder_soft_denies`](modules/include.os_sandbox.h.md#os_decoder_soft_denies) function in `include/os_sandbox.h`
 - [`os_decoder_soft_denies`](modules/src.os_sandbox.c.md#os_decoder_soft_denies) function in `src/os_sandbox.c`
 - [`os_fs_access`](modules/include.os_sandbox.h.md#os_fs_access) enum in `include/os_sandbox.h`
@@ -3983,6 +3994,7 @@
 - [`OS_SECCOMP_ARCH`](modules/src.os_sandbox.c.md#os_seccomp_arch) macro in `src/os_sandbox.c`
 - [`OS_SOFT_OPEN_N`](modules/src.os_sandbox.c.md#os_soft_open_n) macro in `src/os_sandbox.c`
 - [`os_status`](modules/include.os_sandbox.h.md#os_status) enum in `include/os_sandbox.h`
+- [`OS_UNDER_ASAN`](modules/src.os_sandbox.c.md#os_under_asan) macro in `src/os_sandbox.c`
 - [`os_violation`](modules/include.os_sandbox.h.md#os_violation) enum in `include/os_sandbox.h`
 - [`OSSL_KDF_PARAM_ARGON2_LANES`](modules/src.local_store.c.md#ossl_kdf_param_argon2_lanes) macro in `src/local_store.c`
 - [`OSSL_KDF_PARAM_ARGON2_LANES`](modules/src.local_store.c.md#ossl_kdf_param_argon2_lanes) macro in `src/local_store.c`
@@ -5019,6 +5031,7 @@
 - [`sf_is_redirect_code`](modules/include.secure_fetch.h.md#sf_is_redirect_code) function in `include/secure_fetch.h`
 - [`sf_is_redirect_code`](modules/src.secure_fetch.c.md#sf_is_redirect_code) function in `src/secure_fetch.c`
 - [`SF_MAX_URL`](modules/include.secure_fetch.h.md#sf_max_url) macro in `include/secure_fetch.h`
+- [`sf_may_resend`](modules/src.secure_fetch.c.md#sf_may_resend) function in `src/secure_fetch.c`
 - [`SF_META_MAX`](modules/include.secure_fetch.h.md#sf_meta_max) macro in `include/secure_fetch.h`
 - [`sf_parse_location_header`](modules/src.secure_fetch.c.md#sf_parse_location_header) function in `src/secure_fetch.c`
 - [`sf_policy`](modules/include.secure_fetch.h.md#sf_policy) enum in `include/secure_fetch.h`
@@ -5264,6 +5277,8 @@
 - [`strncmp`](modules/src.css_color.c.md#strncmp) function in `src/css_color.c`
 - [`stroke`](modules/src.svg_render.c.md#stroke) type_alias in `src/svg_render.c`
 - [`struct`](modules/gui.bui_container.c.md#struct) function in `gui/bui_container.c`
+- [`sts_keep_mask`](modules/include.style_set.h.md#sts_keep_mask) function in `include/style_set.h`
+- [`sts_keep_mask`](modules/src.style_set.c.md#sts_keep_mask) function in `src/style_set.c`
 - [`styled_advance`](modules/gui.bui_shared.h.md#styled_advance) function in `gui/bui_shared.h`
 - [`styled_advance`](modules/gui.bui_text.c.md#styled_advance) function in `gui/bui_text.c`
 - [`styled_draw`](modules/gui.bui_shared.h.md#styled_draw) function in `gui/bui_shared.h`

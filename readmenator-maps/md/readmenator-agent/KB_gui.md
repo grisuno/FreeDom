@@ -48,15 +48,15 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `gui_is_idle` (function, line 798) `static int gui_is_idle(const browser_window *w)`
   - `gui_timing_step` (function, line 804) `static int gui_timing_step(browser_window *w, uint64_t now)`
   - `gui_eval_step` (function, line 821) `static int gui_eval_step(browser_window *w, uint64_t now)`
-  - `startup_abort_release` (function, line 862) `static void startup_abort_release(browser_window *w)`
-  - `absolute_start` (function, line 877) `static const char *absolute_start(const char *start, char *abs, size_t cap)`
-  - `ui_run_browser` (function, line 883) `ui_status ui_run_browser(const char *start_url_arg)`
-  - `cost` (function, line 1377) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+  - `startup_abort_release` (function, line 863) `static void startup_abort_release(browser_window *w)`
+  - `absolute_start` (function, line 878) `static const char *absolute_start(const char *start, char *abs, size_t cap)`
+  - `ui_run_browser` (function, line 884) `ui_status ui_run_browser(const char *start_url_arg)`
+  - `cost` (function, line 1378) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
-  - `saving` (function, line 908) `* disables saving (never clobber);`
-  - `redraws` (function, line 1014) `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
-  - `moves` (function, line 1027) `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-  - `flow` (function, line 1355) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+  - `saving` (function, line 909) `* disables saving (never clobber);`
+  - `redraws` (function, line 1015) `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
+  - `moves` (function, line 1028) `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
+  - `flow` (function, line 1356) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
   - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 

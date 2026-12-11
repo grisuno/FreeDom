@@ -17,17 +17,17 @@ Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `inc
 - `dom_tag_name` (function) `include/dom.h:131` `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);` -- int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b); /* Node at the given document-order position...
 - `dom_get_attribute` (function) `include/dom.h:134` `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);` -- dom_node_id dom_node_at(const dom_index *idx, size_t position); /* --- navigation (element-only; DOM_NODE_NONE at...
 - `dom_attribute_names` (function) `include/dom.h:141` `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);` -- Qualified names of node's attributes, in document order, written to names[] (borrowed, valid while idx/doc are...
-- `dom_text_content` (function) `include/dom.h:146` `const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len);` -- Concatenated text content of node's subtree (borrowed, valid while idx/doc are * alive), or NULL. *len (optional)...
-- `dom_document_title` (function) `include/dom.h:149` `const char *dom_document_title(const dom_index *idx, size_t *len);` -- Concatenated text content of node's subtree (borrowed, valid while idx/doc are * alive), or NULL. *len (optional)...
-- `valid` (function) `include/dom.h:154` `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
-- `DOM` (function) `include/dom.h:165` `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
-- `cycle` (function) `include/dom.h:188` `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
-- `parent` (function) `include/dom.h:215` `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
-- `dom_node_kind` (function) `include/dom.h:231` `int dom_node_kind(const dom_index *idx, dom_node_id node);` -- -- text and comment nodes (spec/dom.md 9) --- Character-data nodes get LAZY handles in the same arena: registered...
-- `index` (function) `include/dom.h:247` `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
-- `length` (function) `include/dom.h:272` `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
-- `process` (function) `include/dom.h:279` `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
-- `sight` (function) `include/dom.h:284` `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
+- `document` (function) `include/dom.h:147` `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...`
+- `dom_document_title` (function) `include/dom.h:151` `const char *dom_document_title(const dom_index *idx, size_t *len);` -- Concatenated text content of node's subtree, or NULL. *len (optional) excludes the NUL.
+- `valid` (function) `include/dom.h:156` `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...`
+- `DOM` (function) `include/dom.h:167` `* DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void...`
+- `cycle` (function) `include/dom.h:190` `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...`
+- `parent` (function) `include/dom.h:217` `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...`
+- `dom_node_kind` (function) `include/dom.h:242` `int dom_node_kind(const dom_index *idx, dom_node_id node);` -- -- text and comment nodes (spec/dom.md 9) --- Character-data nodes get LAZY handles in the same arena: registered...
+- `index` (function) `include/dom.h:258` `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...`
+- `length` (function) `include/dom.h:283` `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...`
+- `process` (function) `include/dom.h:290` `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...`
+- `sight` (function) `include/dom.h:295` `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...`
 
 ## include/dom_debug.h
 Depends on: `include/render_doc.h`
@@ -407,21 +407,21 @@ Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_dom.h`,
 - `js_stack_limit_for` (function) `include/js_sandbox.h:75` `size_t js_stack_limit_for(size_t soft_stack);` -- Engine stack cap for a process whose soft stack limit is `soft_stack` bytes (0 = unknown): * 75 % of it (the rest is...
 - `js_prime_stack_limit` (function) `include/js_sandbox.h:79` `void js_prime_stack_limit(void);` -- Reads the process stack limit now.
 - `js_context_free` (function) `include/js_sandbox.h:96` `void js_context_free(js_context *ctx);` -- Creates an isolated, hardened sandbox (memory/stack/time limits armed; no I/O modules). lim == NULL =>...
-- `loaded` (function) `include/js_sandbox.h:129` `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
-- `js_set_module_host` (function) `include/js_sandbox.h:134` `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);` -- Installs the host every static import and dynamic import() goes through. host must * outlive ctx.
-- `js_loc_from_stack` (function) `include/js_sandbox.h:156` `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);` -- Pure parser: extracts the throw site (file, line, column) from the FIRST frame of a QuickJS .stack string.
-- `js_task_begin` (function) `include/js_sandbox.h:162` `void js_task_begin(js_context *ctx);` -- Starts one host task (an event, a message, a tick): JS the host enters without a deadline of its own -- a listener...
-- `js_set_time_budget` (function) `include/js_sandbox.h:169` `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);` -- Adjusts the wall-clock budget armed on each subsequent js_eval.
-- `out` (function) `include/js_sandbox.h:174` `* into out (NUL-terminated, truncated at cap);`
-- `js_profile_enable` (function) `include/js_sandbox.h:177` `void js_profile_enable(js_context *ctx);` -- Sampling profiler (FREEDOM_JS_PROFILE=2).
-- `js_profile_report` (function) `include/js_sandbox.h:178` `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
-- `silently` (function) `include/js_sandbox.h:182` `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
-- `js_throws_report` (function) `include/js_sandbox.h:187` `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
-- `global` (function) `include/js_sandbox.h:192` `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
-- `js_result_free` (function) `include/js_sandbox.h:198` `void js_result_free(js_result *res);` -- Devtools for a TRUSTED page. js_devtools_enable turns the profiler and the throw tracer on when the page loads...
-- `js_pump_jobs` (function) `include/js_sandbox.h:206` `int js_pump_jobs(js_context *ctx, int max_jobs);` -- Runs up to max_jobs pending microtasks/jobs (promise reactions queued by the last eval), under the context's current...
-- `handle` (function) `include/js_sandbox.h:209` `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
-- `js_set_current_script` (function) `include/js_sandbox.h:218` `void js_set_current_script(js_context *ctx, const char *src, const char *type);` -- Sets document.currentScript on the global object so external scripts can read their own src / type / data-*...
+- `loaded` (function) `include/js_sandbox.h:134` `* NULL when it cannot be loaded (policy refusal, network error, not JavaScript). */ typedef char...`
+- `js_set_module_host` (function) `include/js_sandbox.h:139` `void js_set_module_host(js_context *ctx, js_module_resolve_fn resolve, js_module_fetch_fn fetch, void *host);` -- Installs the host every static import and dynamic import() goes through. host must * outlive ctx.
+- `js_loc_from_stack` (function) `include/js_sandbox.h:161` `int js_loc_from_stack(const char *stack, char *file_out, size_t file_cap, int *line, int *col);` -- Pure parser: extracts the throw site (file, line, column) from the FIRST frame of a QuickJS .stack string.
+- `js_task_begin` (function) `include/js_sandbox.h:167` `void js_task_begin(js_context *ctx);` -- Starts one host task (an event, a message, a tick): JS the host enters without a deadline of its own -- a listener...
+- `js_set_time_budget` (function) `include/js_sandbox.h:174` `void js_set_time_budget(js_context *ctx, uint64_t budget_ms);` -- Adjusts the wall-clock budget armed on each subsequent js_eval.
+- `out` (function) `include/js_sandbox.h:179` `* into out (NUL-terminated, truncated at cap);`
+- `js_profile_enable` (function) `include/js_sandbox.h:182` `void js_profile_enable(js_context *ctx);` -- Sampling profiler (FREEDOM_JS_PROFILE=2).
+- `js_profile_report` (function) `include/js_sandbox.h:183` `size_t js_profile_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+- `silently` (function) `include/js_sandbox.h:187` `* fails silently (an exception swallowed by a try/catch, a rejected promise nobody awaits) shows * its real first...`
+- `js_throws_report` (function) `include/js_sandbox.h:192` `size_t js_throws_report(js_context *ctx, char *out, size_t cap, size_t top_n);`
+- `global` (function) `include/js_sandbox.h:197` `* Freebug REPL installs: its shim takes them once and deletes them from the global (like * __netLog), because the...`
+- `js_result_free` (function) `include/js_sandbox.h:203` `void js_result_free(js_result *res);` -- Devtools for a TRUSTED page. js_devtools_enable turns the profiler and the throw tracer on when the page loads...
+- `js_pump_jobs` (function) `include/js_sandbox.h:211` `int js_pump_jobs(js_context *ctx, int max_jobs);` -- Runs up to max_jobs pending microtasks/jobs (promise reactions queued by the last eval), under the context's current...
+- `handle` (function) `include/js_sandbox.h:214` `* as an opaque handle (so this header stays free of backend types), or NULL. * Valid only while ctx is alive....`
+- `js_set_current_script` (function) `include/js_sandbox.h:223` `void js_set_current_script(js_context *ctx, const char *src, const char *type);` -- Sets document.currentScript on the global object so external scripts can read their own src / type / data-*...
 
 ## include/js_trusted.h
 Depends on: `include/js_dom.h`, `include/js_sandbox.h`

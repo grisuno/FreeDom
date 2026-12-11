@@ -2,20 +2,20 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 550 files at commit `1badaceb0417`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 554 files at commit `d78b7ad677ef`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (274), `null` (267), `spec` (224), `max` (222), `out` (215), `not` (214), `size` (206), `its` (193), `include` (189), `free` (184), `const` (183), `freedom` (179), `text` (171), `char` (171), `css` (163)
-- Subsystem `include: tab`: 86 files, core `include/tab.h`: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
+- Domain vocabulary (term, files): `one` (278), `null` (269), `spec` (226), `max` (223), `not` (216), `out` (215), `size` (208), `its` (197), `include` (192), `const` (184), `free` (184), `freedom` (181), `text` (173), `char` (172), `css` (163)
+- Subsystem `include: tab`: 87 files, core `include/tab.h`: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
 - Subsystem `src: tab_internal`: 73 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
-- Subsystem `src: css_internal`: 57 files, core `src/css_internal.h`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
-- Subsystem `src: text_shape`: 46 files, core `src/text_shape.c`: ft_lib: A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo...
-- Subsystem `include: css`: 44 files, core `include/css.h`: css_style: A resolved presentation.
-- Subsystem `include: secure_fetch`: 35 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
-- Subsystem `src: tab_parent`: 35 files, core `src/tab_parent.c`: tab_batch: The batch, created on first use: with a stable fetcher it owns a copy of the pair and...
-- Subsystem `include: bui_chrome`: 34 files, core `gui/bui_chrome.c`: tab_path: void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {...
+- Subsystem `src: page_view_internal`: 68 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
+- Subsystem `src: css_internal`: 53 files, core `src/css_internal.h`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
+- Subsystem `include: secure_fetch`: 38 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
+- Subsystem `src: bui_chrome`: 29 files, core `gui/bui_chrome.c`: tab_path: void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {...
+- Subsystem `src: canvas2d`: 28 files, core `src/canvas2d.c`: singular: Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE, where one...
+- Subsystem `src: tab_parent`: 28 files, core `src/tab_parent.c`: tab_batch: The batch, created on first use: with a stable fetcher it owns a copy of the pair and...
 - Business rules that the code cannot show live in section 7: record them there.
 
 ## 2. Workflow
@@ -60,7 +60,7 @@ Declared:
 
 Measured baseline:
 - Security findings at medium or above: 0 (see `readmenator-agent/SECURITY.md`); do not add new ones.
-- Dependency cycles: 1; layer violations: 27 (see `readmenator-agent/GOTCHAS.md`).
+- Dependency cycles: 1; layer violations: 28 (see `readmenator-agent/GOTCHAS.md`).
 
 ## 4. Style norms
 
@@ -68,11 +68,11 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 376 files, 7859 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (1%); median file 199 lines, max 6740.
-- h: 153 files, 3338 symbols; docstrings on 28% of symbols; functions snake_case (99%); types PascalCase (0%); median file 69 lines, max 1387.
+- c: 379 files, 7902 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (1%); median file 194 lines, max 6762.
+- h: 154 files, 3343 symbols; docstrings on 28% of symbols; functions snake_case (99%); types PascalCase (0%); median file 69 lines, max 1387.
 - py: 16 files, 66 symbols; docstrings on 18% of symbols; functions snake_case (100%); median file 130 lines, max 345.
 - sh: 5 files, 0 symbols; median file 11 lines, max 90.
-- Tests: 129 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
+- Tests: 130 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
 
 ## 5. Minimum deliverables
 
@@ -89,7 +89,7 @@ Measured baseline:
 
 ## 6. Risks to respect
 
-- God nodes (changes ripple widely): `gui/bui_window.h`, `include/css.h`, `src/tab_internal.h`, `gui/bui_shared.h`, `src/css_internal.h`
+- God nodes (changes ripple widely): `gui/bui_window.h`, `include/css.h`, `src/tab_internal.h`, `gui/bui_shared.h`, `src/page_view_internal.h`
 - Hotspots (complex and central): `gui/bui_window.h`, `tests/test_css.c`, `gui/bui_shared.h`, `src/tab_internal.h`, `tests/test_js_dom.c`
 - Cycle: `include/js_dom.h` -> `include/js_location.h` -> `include/js_dom.h`
 - Full blast radius: `readmenator-agent/GOTCHAS.md`; findings: `readmenator-agent/SECURITY.md`.

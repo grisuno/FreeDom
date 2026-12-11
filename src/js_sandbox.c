@@ -674,6 +674,13 @@ js_status js_context_new(const js_limits *lim, js_context **out) {
     return JS_OK;
 }
 
+js_status js_set_memory_limit(js_context *ctx, size_t bytes) {
+    if (ctx == NULL || bytes == 0) return JS_ERR_NULL_ARG;
+    ctx->mem.limit = bytes;
+    ctx->limits.memory_limit_bytes = bytes;
+    return JS_OK;
+}
+
 void js_context_free(js_context *ctx) {
     if (ctx == NULL) return;
     while (ctx->nrej > 0 && ctx->ctx != NULL) rej_remove(ctx, ctx->nrej - 1);

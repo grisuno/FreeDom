@@ -245,6 +245,12 @@ Depends on: `include/smooth_scroll.h`
 - `take` (function) `fuzz/fuzz_smooth_scroll.c:11` `static double take(const uint8_t **d, size_t *n)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_smooth_scroll.c:18` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_style_set.c
+Depends on: `include/style_set.h`
+- `lower_ascii` (function) `fuzz/fuzz_style_set.c:12` `static int lower_ascii(int c)`
+- `oracle_layer` (function) `fuzz/fuzz_style_set.c:14` `static int oracle_layer(const char *s, size_t n)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_style_set.c:25` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_svg_render.c
 Depends on: `include/svg_render.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_svg_render.c:24` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -330,14 +336,14 @@ Depends on: `gui/bui_shared.h`
 - `gui_is_idle` (function) `gui/browser_ui.c:798` `static int gui_is_idle(const browser_window *w)` -- The page has nothing left to do: loaded, no background job, no JS tick due, no deferred repaint.
 - `gui_timing_step` (function) `gui/browser_ui.c:804` `static int gui_timing_step(browser_window *w, uint64_t now)`
 - `gui_eval_step` (function) `gui/browser_ui.c:821` `static int gui_eval_step(browser_window *w, uint64_t now)`
-- `startup_abort_release` (function) `gui/browser_ui.c:862` `static void startup_abort_release(browser_window *w)` -- Release what ui_run_browser opened before the window exists (profile, sealed cache, prefs) so a * failed start -- no...
-- `absolute_start` (function) `gui/browser_ui.c:877` `static const char *absolute_start(const char *start, char *abs, size_t cap)` -- A relative local path on the command line becomes its canonical absolute path, as in Firefox: the URL bar, the link...
-- `ui_run_browser` (function) `gui/browser_ui.c:883` `ui_status ui_run_browser(const char *start_url_arg)`
-- `saving` (function) `gui/browser_ui.c:908` `* disables saving (never clobber);`
-- `redraws` (function) `gui/browser_ui.c:1014` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
-- `moves` (function) `gui/browser_ui.c:1027` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-- `flow` (function) `gui/browser_ui.c:1355` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
-- `cost` (function) `gui/browser_ui.c:1377` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+- `startup_abort_release` (function) `gui/browser_ui.c:863` `static void startup_abort_release(browser_window *w)` -- Release what ui_run_browser opened before the window exists (profile, sealed cache, prefs) so a * failed start -- no...
+- `absolute_start` (function) `gui/browser_ui.c:878` `static const char *absolute_start(const char *start, char *abs, size_t cap)` -- A relative local path on the command line becomes its canonical absolute path, as in Firefox: the URL bar, the link...
+- `ui_run_browser` (function) `gui/browser_ui.c:884` `ui_status ui_run_browser(const char *start_url_arg)`
+- `saving` (function) `gui/browser_ui.c:909` `* disables saving (never clobber);`
+- `redraws` (function) `gui/browser_ui.c:1015` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
+- `moves` (function) `gui/browser_ui.c:1028` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
+- `flow` (function) `gui/browser_ui.c:1356` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+- `cost` (function) `gui/browser_ui.c:1378` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
 
 ## gui/browser_ui_internal.h

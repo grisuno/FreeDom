@@ -26,6 +26,7 @@
 #include "sheet_cache.h"
 #include "css_chain.h"
 #include "webfont.h"
+#include "../src/page_view_internal.h"
 
 /* Parse helper: aborts the test on parse failure. Caller frees *doc. */
 static hp_document *parse(const char *html) {
@@ -5375,6 +5376,26 @@ static void test_build_style_cache_distinct_siblings(void **state) {
  * elements are visited in (tree order reuses the shared ancestors; the reverse order throws the
  * path away at every step). Rules cover the inputs a stale path would corrupt: descendant and
  * child combinators, :nth-child (sibling position), `+` (preceding sibling) and a class. */
+/* collect_page_css drops an earlier <style> byte-identical to a later one (spec/style_set.md):
+ * component instances stamp the same scoped sheet into every shadow root. */
+static void test_collect_css_drops_identical_earlier_style(void **state) {
+    (void)state;
+    static const char html[] =
+        "<html><head><style>.a{color:red}</style><style>.b{color:blue}</style>"
+        "<style>.a{color:red}</style></head><body><p class=a>x</p></body></html>";
+    hp_document *doc = NULL;
+    assert_int_equal(hp_parse(html, sizeof html - 1, NULL, &doc), HP_OK);
+    size_t n = 0;
+    char *css = collect_page_css((lxb_dom_node_t *)(uintptr_t)hp_document_root(doc), NULL, 0, &n);
+    assert_non_null(css);
+    const char *first = strstr(css, ".a{color:red}");
+    assert_non_null(first);
+    assert_null(strstr(first + 1, ".a{color:red}"));
+    assert_true(strstr(css, ".b{color:blue}") < first);
+    free(css);
+    hp_document_free(doc);
+}
+
 static void collect_elements(lxb_dom_node_t *n, lxb_dom_element_t **out, size_t *cnt, size_t cap) {
     for (lxb_dom_node_t *c = n->first_child; c != NULL; c = c->next) {
         if (c->type == LXB_DOM_NODE_TYPE_ELEMENT && *cnt < cap)
@@ -6470,6 +6491,7 @@ static void test_build_cached_reuses_sheet_and_tracks_root_attributes(void **sta
 
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_collect_css_drops_identical_earlier_style),
         cmocka_unit_test(test_new_is_empty),
         cmocka_unit_test(test_append_copies_fields),
         cmocka_unit_test(test_append_image_copies_fields),

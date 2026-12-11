@@ -3,6 +3,9 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `fbw_arg_hint` | function | `gui/bui_freebug.c:99` | `static const char *fbw_arg_hint(int which)` |
+| `fbw_cell_w` | function | `gui/bui_freebug.c:86` | `static double fbw_cell_w(cairo_t *cr)` |
+| `fbw_console_lines` | function | `gui/bui_freebug.c:74` | `static size_t fbw_console_lines(const browser_window *w, int filter)` |
 | `fbw_level_rgb` | function | `gui/bui_freebug.c:47` | `static void fbw_level_rgb(int level, double *r, double *g, double *b)` |
 | `fbw_paint_pane` | function | `gui/bui_freebug.c:143` | `static void fbw_paint_pane(cairo_t *cr, const freebug_window *fb, double y, double split_y)` |
 | `fbw_paint_tabs` | function | `gui/bui_freebug.c:110` | `static void fbw_paint_tabs(cairo_t *cr, const freebug_window *fb)` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `block_style` | function | `gui/bui_shared.h:182` | `void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb...` |
 | `block_text_style` | function | `gui/bui_shared.h:212` | `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b, double *size, int *bold, int...` |
 | `bookmark_star_state` | function | `gui/bui_shared.h:29` | `int bookmark_star_state(const browser_window *w);` |
-| `bookmark_toggle_current` | function | `gui/bui_shared.h:30` | `void bookmark_toggle_current(browser_window *w);` |
-| `box_edge_px` | function | `gui/bui_shared.h:222` | `double box_edge_px(int wpx);` |
-| `box_forms_stacking_context` | function | `gui/bui_shared.h:375` | `int box_forms_stacking_context(const pv_box_def *def);` |
 
 Next: [SYMBOLS_p3.md](SYMBOLS_p3.md)

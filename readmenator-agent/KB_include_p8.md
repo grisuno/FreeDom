@@ -1,6 +1,22 @@
 # Subsystem: include (page 8 of 8)
 Previous: [KB_include_p7.md](KB_include_p7.md)
 
+## include/webcaps.h
+- Doc: wc_caps: Full capability table for one page.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wc_caps` (struct, line 38)
+  - `wc_input` (struct, line 57)
+  - `js` (type_alias, line 38) `typedef struct wc_caps { /* leak-free (global): granted by user toggle or allow.conf presentation-trust. */ bool js;`
+  - `js_mode` (type_alias, line 57) `typedef struct wc_input { jsp_mode js_mode;`
+  - `wc_tick_quota` (function, line 90) `int wc_tick_quota(const wc_caps *c);`
+  - `FREEDOM_WEBCAPS_H` (macro, line 2) `#define FREEDOM_WEBCAPS_H`
+  - `WC_TICKS_UNTRUSTED` (macro, line 88) `#define WC_TICKS_UNTRUSTED`
+  - `WC_TICKS_UNLIMITED` (macro, line 89) `#define WC_TICKS_UNLIMITED`
+- Depends on: `include/js_policy.h`, `include/render_policy.h`
+- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/webcaps.c`, `tests/test_webcaps.c`
+
 ## include/webfont.h
 - Doc: wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.
 - Layer: utility

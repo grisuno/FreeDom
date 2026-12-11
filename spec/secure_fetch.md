@@ -368,6 +368,25 @@ en un host del allowlist o un subrecurso de una página de confianza.
 Caso real: jkanime pedía un script de `cvt-s2.agl003.com` (red de anuncios con la IPv4 caída) y
 el worker esperaba 8 s + 8 s del reintento, dos veces por carga: 32 de los 37 s de un episodio.
 
+## 6octies. La política se juzga antes de enviar, y un POST enviado no se reenvía (tanda 124, 2026-12-11)
+
+**Dado** una conexión TLS ya establecida (nueva o reutilizada del pool), **cuando** libcurl va a
+enviar la petición (`CURLOPT_PREREQFUNCTION`), **entonces** `sf_enforce_policy` se aplica ahí sobre
+la instantánea TLS: si falla, la petición **no sale** (`request_sent = 0`) y el fallo es el de la
+política (`SF_ERR_KEM_NOT_PQ`, `SF_ERR_WEAK_ALGO`…). Antes se comprobaba al terminar: el cuerpo de
+un POST y las cookies ya habían viajado por una conexión que la política rechaza. La comprobación
+posterior se conserva (defensa en profundidad; con `insecure` no hay ninguna de las dos).
+
+**Dado** un POST que falló **después** de enviarse (red caída, timeout, respuesta truncada),
+**cuando** la escalera de navegabilidad (`sf_post_navigable`) buscaría el siguiente peldaño,
+**entonces** no lo reenvía: `sf_may_resend(idempotente, request_sent)` (puro) solo admite un GET o
+un POST que nunca salió. Un token de un solo uso (respuesta de reCAPTCHA en `/sorry`, un pago) se
+gastaba dos veces. `sf_response.request_sent` lo expone también en los fallos.
+
+Prueba: `test_post_sent_is_not_retried_by_the_ladder` (servidor TLS en proceso que corta tras leer
+la petición: el servidor ve un POST, no dos). Verificado en vivo: gnu.org, kernel.org y debian.org
+(KE clásico) se rechazan con `request_sent = 0` y la escalera los recupera.
+
 ## 7. Garantías de memoria
 
 - Sin estado global mutable; reentrante.

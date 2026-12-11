@@ -1,6 +1,6 @@
 # include: http_cache
 
-*Community 9 | 28 files | cohesion 0.77*
+*Community 8 | 28 files | cohesion 0.77*
 
 ## Definition
 

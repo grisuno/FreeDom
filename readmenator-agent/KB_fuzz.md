@@ -460,6 +460,16 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/smooth_scroll.h`
 
+## fuzz/fuzz_style_set.c
+- Doc: libFuzzer: sts_keep_mask over hostile texts (spec/style_set.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `lower_ascii` (function, line 12) `static int lower_ascii(int c)`
+  - `oracle_layer` (function, line 14) `static int oracle_layer(const char *s, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 25) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/style_set.h`
+
 ## fuzz/fuzz_svg_render.c
 - Layer: presentation
 - Language: c
@@ -484,16 +494,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/css.h`, `include/text_case.h`
-
-## fuzz/fuzz_text_shape.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 25) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-  - `glyph` (function, line 54) `* one lacks a glyph (spec/text_shape.md 8);`
-  - `ASCII` (function, line 56) `* printable ASCII (one run, the requested face) the two must agree. */ double m = tsh_measure(&f, px, text, len);`
-  - `FZ_CAP` (macro, line 23) `#define FZ_CAP`
-- Depends on: `include/text_shape.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

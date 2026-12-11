@@ -8,8 +8,8 @@ These files have the most connections. Changes here have high blast radius.
 - `include/css.h` (score: 104.80, imported by 42 files)
 - `src/tab_internal.h` (score: 99.80, imported by 5 files)
 - `gui/bui_shared.h` (score: 80.20, imported by 21 files)
+- `src/page_view_internal.h` (score: 69.40, imported by 8 files)
 - `src/css_internal.h` (score: 67.60, imported by 6 files)
-- `src/page_view_internal.h` (score: 67.40, imported by 7 files)
 - `src/freedom.c` (score: 65.00)
 - `include/html_parse.h` (score: 54.60, imported by 26 files)
 - `include/dom.h` (score: 51.50, imported by 23 files)
@@ -21,12 +21,12 @@ Editing these files can break the listed number of dependents. Run their tests a
 - `include/freebug.h` -- 15 direct, 70 total dependents
 - `include/url.h` -- 20 direct, 68 total dependents
 - `include/page_view.h` -- 17 direct, 67 total dependents
-- `include/css_decl.h` -- 12 direct, 59 total dependents
+- `include/css_color.h` -- 15 direct, 64 total dependents
+- `include/css_decl.h` -- 12 direct, 60 total dependents
+- `include/freedom_config.h` -- 15 direct, 59 total dependents
 - `include/flex_layout.h` -- 13 direct, 58 total dependents
-- `include/freedom_config.h` -- 15 direct, 58 total dependents
-- `include/css_color.h` -- 15 direct, 57 total dependents
-- `include/css_counter.h` -- 4 direct, 54 total dependents
 - `include/html_parse.h` -- 26 direct, 54 total dependents
+- `include/css_counter.h` -- 4 direct, 52 total dependents
 - `include/css_mq.h` -- 5 direct, 51 total dependents
 
 ## Hotspots (complexity + centrality)

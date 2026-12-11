@@ -90,6 +90,25 @@ igual que `:target`. Caso real: jQuery resuelve `.find('> .x')` como `:scope > .
 devolvía vacío y MediaWiki ocultaba el contenedor equivocado (menús «mostrar» de es.wikipedia
 abiertos sobre el contenido).
 
+## `:defined` (2026-12-10)
+
+HTML §4.16.3 / Selectors 4: un elemento está *definido* si es integrado (su nombre no lleva
+`-`) o si es un custom element ya mejorado por `customElements.define`. Sin JS ningún custom
+element está definido, así que `x:not(:defined) > [slot=content]{display:none}` (tooltips,
+menús, paneles de Reddit/Lit SSR) oculta lo que Firefox oculta; antes `:defined` era un
+pseudo desconocido y la regla entera se descartaba.
+
+- Bit `CSEL_STATE_UNDEFINED` en `css_element.state`: el CERO es "definido", así que un
+  `css_element` construido a mano (cascada sin elemento) es definido por construcción.
+- `css_chain` lo pone cuando el nombre local lleva `-` y el `custom_state` de Lexbor no es
+  `CUSTOM`. `dom_set_custom_defined(idx, h)` (solo `dom.c`) lo marca `CUSTOM` cuando el JS
+  mejora el elemento (`js_custom_elements`), y mueve el contador de mutaciones (la vista se
+  re-deriva).
+- **Dado** `<x-tip>` sin JS, **entonces** `:defined` no coincide y `:not(:defined)` sí.
+- **Dado** `<p>`, **entonces** `:defined` coincide siempre.
+- **Dado** `customElements.define('x-tip', …)` y la mejora del elemento, **entonces**
+  `:defined` coincide (también en `el.matches`).
+
 ## Fuera de alcance
 
 `:not()`/`:is()`/`:where()`/`:has()`, familia of-type, `:empty`/`:target`/

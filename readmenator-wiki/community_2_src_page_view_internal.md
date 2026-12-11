@@ -1,24 +1,24 @@
-# include: css
+# src: page_view_internal
 
-*Community 4 | 44 files | cohesion 0.54*
+*Community 2 | 68 files | cohesion 0.54*
 
 ## Definition
 
-This community groups 44 file(s) rooted at `tests` with dominant language c (cohesion 0.54). Central symbols: `BLOCK`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`, `BT_MAUTO_LEFT`, `BT_MAUTO_RIGHT`. Core file: `tests/test_css.c` (375 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 68 file(s) rooted at `src` with dominant language c (cohesion 0.54). Central symbols: `BLOCK`, `BLOCKED`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`, `BT_MAUTO_LEFT`. Core file: `tests/test_css.c` (375 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
-### `tests` (14 files)
+### `src` (23 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `tests/test_box_style.c` | c | testing | 50 | no |
-| `tests/test_box_tree.c` | c | testing | 78 | no |
-| `tests/test_compositor.c` | c | testing | 24 | no |
-| `tests/test_css.c` | c | testing | 375 | no |
-| `tests/test_css_computed.c` | c | testing | 9 | no |
+| `src/box_style.c` | c | utility | 50 | no |
+| `src/box_tree.c` | c | utility | 35 | no |
+| `src/compositor.c` | c | utility | 10 | no |
+| `src/css_computed.c` | c | utility | 45 | no |
+| `src/css_counter.c` | c | utility | 35 | no |
 
-### `include` (13 files)
+### `include` (19 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -28,15 +28,15 @@ This community groups 44 file(s) rooted at `tests` with dominant language c (coh
 | `include/css.h` | h | utility | 148 | no |
 | `include/css_computed.h` | h | utility | 6 | no |
 
-### `src` (10 files)
+### `tests` (19 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `src/box_style.c` | c | utility | 50 | no |
-| `src/box_tree.c` | c | utility | 35 | no |
-| `src/compositor.c` | c | utility | 10 | no |
-| `src/css_computed.c` | c | utility | 45 | no |
-| `src/css_counter.c` | c | utility | 35 | no |
+| `tests/test_box_style.c` | c | testing | 50 | no |
+| `tests/test_box_tree.c` | c | testing | 78 | no |
+| `tests/test_compositor.c` | c | testing | 24 | no |
+| `tests/test_css.c` | c | testing | 375 | no |
+| `tests/test_css_computed.c` | c | testing | 9 | no |
 
 ### `fuzz` (6 files)
 
@@ -53,7 +53,7 @@ This community groups 44 file(s) rooted at `tests` with dominant language c (coh
 |------|----------|-------|---------|-----|
 | `gui/bui_mask_img.c` | c | utility | 1 | yes |
 
-*... and 24 more files in this community.*
+*... and 48 more files in this community.*
 
 
 ## Key Symbols
@@ -91,16 +91,16 @@ This community groups 44 file(s) rooted at `tests` with dominant language c (coh
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 79
-- Cross-boundary resolved imports (EXTRACTED): 68
+- Internal resolved imports (EXTRACTED): 116
+- Cross-boundary resolved imports (EXTRACTED): 100
 
 ## Connections
 
-- [EXTRACTED] depends_on community 4 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/css_mq.h.
-- [EXTRACTED] depends_on community 4 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 8 <-> 4 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/page_view.h.
-- [EXTRACTED] depends_on community 4 <-> 7 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports gui/browser_ui_internal.h.
-- [EXTRACTED] depends_on community 0 <-> 4 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
+- [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/css_mq.h.
+- [EXTRACTED] depends_on community 2 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 6 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/page_view.h.
+- [EXTRACTED] depends_on community 2 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports gui/browser_ui_internal.h.
+- [EXTRACTED] depends_on community 0 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
 
 ## Risks
 
@@ -117,14 +117,14 @@ This community groups 44 file(s) rooted at `tests` with dominant language c (coh
 - [layer strict] `tests/test_flex_layout.c` (testing) -> `include/flex_layout.h` (presentation)
 - [layer strict] `tests/test_page_view.c` (testing) -> `include/flex_layout.h` (presentation)
 - [layer strict] `tests/test_page_view.c` (testing) -> `include/page_view.h` (presentation)
+- [layer strict] `tests/test_page_view.c` (testing) -> `src/page_view_internal.h` (presentation)
 - [layer strict] `tests/test_render_doc.c` (testing) -> `include/flex_layout.h` (presentation)
-- [layer strict] `tests/test_render_doc.c` (testing) -> `include/page_view.h` (presentation)
 
 ## Open Questions
 
-- Why do 33 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
-- What would break if the most connected file in include: css changed?
-- Should include: css be split, given cohesion 0.54?
+- Why do 57 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
+- What would break if the most connected file in src: page_view_internal changed?
+- Should src: page_view_internal be split, given cohesion 0.54?
 
 ## Sources
 
@@ -143,9 +143,9 @@ This community groups 44 file(s) rooted at `tests` with dominant language c (coh
 - `include/css_counter.h`
 - `include/dom_debug.h`
 - `include/flex_layout.h`
+- `include/host_conf.h`
+- `include/hostblock.h`
+- `include/js_policy.h`
 - `include/page_view.h`
-- `include/render_doc.h`
-- `include/render_policy.h`
-- `include/text_case.h`
-- `include/video_pick.h`
-- *... and 24 more*
+- `include/perf_trace.h`
+- *... and 48 more*

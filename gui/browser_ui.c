@@ -839,11 +839,12 @@ static int gui_eval_step(browser_window *w, uint64_t now) {
     tab_eval_result r;
     FILE *fp = fopen(out, "w");
     if (fp == NULL) return -1;
-    if (tab_eval(w->live.tab_worker, expr, strlen(expr), &r) == TAB_OK) {
+    tab_status es = tab_eval(w->live.tab_worker, expr, strlen(expr), &r);
+    if (es == TAB_OK) {
         fprintf(fp, "%s%s\n", r.is_exception ? "EXCEPTION: " : "", r.value != NULL ? r.value : "");
         tab_eval_result_free(&r);
     } else {
-        fprintf(fp, "(the page worker is gone)\n");
+        fprintf(fp, "(evaluation failed: tab status %d)\n", (int)es);
     }
     /* The frames' console follows (spec/frame_broker.md section 7): a widget's error is otherwise
      * invisible from the top page. */

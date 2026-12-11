@@ -19,6 +19,16 @@
 
 #include "secure_fetch.h"
 
+#include <pthread.h>
+#include <poll.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <openssl/ssl.h>
+#include <openssl/evp.h>
+#include <openssl/x509.h>
+
 /* --- sf_config_default --- */
 
 static void test_config_default_is_secure(void **state) {
@@ -766,9 +776,99 @@ static void test_private_network_guard_judges_by_initiator(void **state) {
     assert_int_equal(sf_fallback_policy(SF_ERR_PRIVATE_NET, SF_POLICY_PQ_HYBRID_KE, 1, &next), 0);
 }
 
+/* --- a POST that already left is never sent again (spec/secure_fetch.md 6octies) --- */
+
+/* A loopback TLS server that takes each request and drops the connection without answering:
+ * the transfer fails AFTER the request was written, the case the ladder must not retry. */
+typedef struct {
+    int      lfd;
+    SSL_CTX *ctx;
+    int      posts;      /* requests seen that were POSTs */
+} drop_srv;
+
+static SSL_CTX *drop_ctx(void) {
+    SSL_CTX *c = SSL_CTX_new(TLS_server_method());
+    EVP_PKEY *k = EVP_EC_gen("P-256");
+    X509 *x = X509_new();
+    if (c == NULL || k == NULL || x == NULL) return NULL;
+    ASN1_INTEGER_set(X509_get_serialNumber(x), 1);
+    X509_gmtime_adj(X509_getm_notBefore(x), 0);
+    X509_gmtime_adj(X509_getm_notAfter(x), 3600);
+    X509_set_pubkey(x, k);
+    X509_NAME_add_entry_by_txt(X509_get_subject_name(x), "CN", MBSTRING_ASC,
+                               (const unsigned char *)"localhost", -1, -1, 0);
+    X509_set_issuer_name(x, X509_get_subject_name(x));
+    X509_sign(x, k, EVP_sha256());
+    SSL_CTX_use_certificate(c, x);
+    SSL_CTX_use_PrivateKey(c, k);
+    X509_free(x);
+    EVP_PKEY_free(k);
+    return c;
+}
+
+static void *drop_run(void *arg) {
+    drop_srv *d = (drop_srv *)arg;
+    for (;;) {
+        struct pollfd p = { d->lfd, POLLIN, 0 };
+        if (poll(&p, 1, 4000) <= 0) break;          /* no further attempt: done */
+        int fd = accept(d->lfd, NULL, NULL);
+        if (fd < 0) break;
+        SSL *s = SSL_new(d->ctx);
+        SSL_set_fd(s, fd);
+        if (SSL_accept(s) == 1) {
+            char buf[4096];
+            int n = SSL_read(s, buf, (int)sizeof buf - 1);
+            if (n > 0) { buf[n] = '\0'; if (strncmp(buf, "POST ", 5) == 0) d->posts++; }
+        }
+        SSL_free(s);                                 /* no response, no close_notify */
+        close(fd);
+    }
+    return NULL;
+}
+
+static void test_post_sent_is_not_retried_by_the_ladder(void **state) {
+    (void)state;
+    sf_global_init();
+    drop_srv d = { -1, drop_ctx(), 0 };
+    assert_non_null(d.ctx);
+    d.lfd = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    socklen_t al = sizeof a;
+    assert_int_equal(bind(d.lfd, (struct sockaddr *)&a, sizeof a), 0);
+    assert_int_equal(listen(d.lfd, 4), 0);
+    assert_int_equal(getsockname(d.lfd, (struct sockaddr *)&a, &al), 0);
+    pthread_t th;
+    assert_int_equal(pthread_create(&th, NULL, drop_run, &d), 0);
+
+    char url[64];
+    snprintf(url, sizeof url, "https://localhost:%u/sorry/index", (unsigned)ntohs(a.sin_port));
+    sf_config cfg = sf_config_default();
+    cfg.insecure = 1;            /* self-signed loopback: the failure under test is the transport's */
+    cfg.timeout_ms = 3000;
+    sf_response out;
+    memset(&out, 0, sizeof out);
+    int dg = 0;
+    sf_status s = sf_post_navigable(url, &cfg, "tok=1", 5, NULL, &out, &dg, 1 /* allowlisted */);
+    sf_response_free(&out);
+    pthread_join(th, NULL);
+    close(d.lfd);
+    SSL_CTX_free(d.ctx);
+    assert_int_not_equal(s, SF_OK);
+    assert_int_equal(d.posts, 1);   /* a token is single-use: the server sees the POST once */
+
+    /* The pure rule behind it: an idempotent request may be resent, a sent POST may not. */
+    assert_int_equal(sf_may_resend(1, 1), 1);
+    assert_int_equal(sf_may_resend(0, 0), 1);
+    assert_int_equal(sf_may_resend(0, 1), 0);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_config_default_is_secure),
+        cmocka_unit_test(test_post_sent_is_not_retried_by_the_ladder),
         cmocka_unit_test(test_default_groups_offer_p384),
         cmocka_unit_test(test_config_blend_fields_default_null),
         cmocka_unit_test(test_user_agent_default_when_unset),

@@ -86,70 +86,74 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
 - Depends on: `include/scroll_req.h`
 
 ## tests/test_secure_fetch.c
-- Doc: test_default_groups_offer_p384: Some servers (justpaste.it, 2026 Let's Encrypt P-384 chain)...
+- Doc: drop_srv: A loopback TLS server that takes each request and drops the connection without...
 - Layer: testing
 - Language: c
 - Symbols:
-  - `test_default_groups_offer_p384` (function, line 37) `static void test_default_groups_offer_p384(void **state)`
-  - `test_config_blend_fields_default_null` (function, line 43) `static void test_config_blend_fields_default_null(void **state)`
-  - `test_user_agent_default_when_unset` (function, line 57) `static void test_user_agent_default_when_unset(void **state)`
-  - `test_user_agent_uses_override` (function, line 63) `static void test_user_agent_uses_override(void **state)`
-  - `test_url_rejects_null` (function, line 84) `static void test_url_rejects_null(void **state)`
-  - `test_url_rejects_plain_http` (function, line 89) `static void test_url_rejects_plain_http(void **state)`
-  - `test_url_rejects_dangerous_schemes` (function, line 94) `static void test_url_rejects_dangerous_schemes(void **state)`
-  - `test_url_accepts_https` (function, line 104) `static void test_url_accepts_https(void **state)`
-  - `test_tls_rejects_12` (function, line 112) `static void test_tls_rejects_12(void **state)`
-  - `test_tls_rejects_older_and_garbage` (function, line 117) `static void test_tls_rejects_older_and_garbage(void **state)`
-  - `test_tls_accepts_13` (function, line 126) `static void test_tls_accepts_13(void **state)`
-  - `test_group_rejects_classical` (function, line 133) `static void test_group_rejects_classical(void **state)`
-  - `test_group_rejects_pure_pq` (function, line 140) `static void test_group_rejects_pure_pq(void **state)`
-  - `test_group_accepts_hybrid` (function, line 147) `static void test_group_accepts_hybrid(void **state)`
-  - `test_chain_strict_rejects_classical` (function, line 156) `static void test_chain_strict_rejects_classical(void **state)`
-  - `test_chain_strict_accepts_pq` (function, line 165) `static void test_chain_strict_accepts_pq(void **state)`
-  - `test_chain_hybrid_allows_classical` (function, line 173) `static void test_chain_hybrid_allows_classical(void **state)`
-  - `test_chain_rejects_sha1_in_any_policy` (function, line 181) `static void test_chain_rejects_sha1_in_any_policy(void **state)`
-  - `test_chain_permissive_allows_weak_certs` (function, line 190) `static void test_chain_permissive_allows_weak_certs(void **state)`
-  - `test_chain_rejects_weak_rsa` (function, line 203) `static void test_chain_rejects_weak_rsa(void **state)`
-  - `test_chain_rejects_null` (function, line 211) `static void test_chain_rejects_null(void **state)`
-  - `test_enforce_all_good_hybrid` (function, line 225) `static void test_enforce_all_good_hybrid(void **state)`
-  - `test_enforce_checks_version_first` (function, line 231) `static void test_enforce_checks_version_first(void **state)`
-  - `test_enforce_checks_group_after_version` (function, line 240) `static void test_enforce_checks_group_after_version(void **state)`
-  - `test_enforce_fails_closed_on_null_chain` (function, line 248) `static void test_enforce_fails_closed_on_null_chain(void **state)`
-  - `test_enforce_strict_requires_pq_chain` (function, line 255) `static void test_enforce_strict_requires_pq_chain(void **state)`
-  - `test_enforce_allow_classical_ke` (function, line 268) `static void test_enforce_allow_classical_ke(void **state)`
-  - `test_enforce_allowlisted_insecure` (function, line 287) `static void test_enforce_allowlisted_insecure(void **state)`
-  - `test_fallback_ladder_is_shared_and_ordered` (function, line 309) `static void test_fallback_ladder_is_shared_and_ordered(void **state)`
-  - `bk_save` (function, line 339) `static void bk_save(void *c, const char *from, const char *to, time_t now)`
-  - `bk_load` (function, line 345) `static int bk_load(void *c, const char *from, time_t now, char *out, size_t cap)`
-  - `test_rcache_backing_persists_and_serves_after_ram_loss` (function, line 352) `static void test_rcache_backing_persists_and_serves_after_ram_loss(void **state)`
-  - `test_rcache_remembers_permanent_redirects` (function, line 370) `static void test_rcache_remembers_permanent_redirects(void **state)`
-  - `test_redirect_code_recognizes_3xx` (function, line 389) `static void test_redirect_code_recognizes_3xx(void **state)`
-  - `test_redirect_code_rejects_others` (function, line 398) `static void test_redirect_code_rejects_others(void **state)`
-  - `test_header_value_reads_named_header` (function, line 409) `static void test_header_value_reads_named_header(void **state)`
-  - `test_header_value_rejects_other_empty_and_oversize` (function, line 420) `static void test_header_value_rejects_other_empty_and_oversize(void **state)`
-  - `test_location_parses_value` (function, line 433) `static void test_location_parses_value(void **state)`
-  - `test_location_is_case_insensitive_and_trims` (function, line 441) `static void test_location_is_case_insensitive_and_trims(void **state)`
-  - `test_location_rejects_non_location_and_empty` (function, line 451) `static void test_location_rejects_non_location_and_empty(void **state)`
-  - `test_location_rejects_overflow` (function, line 463) `static void test_location_rejects_overflow(void **state)`
-  - `test_document_url_after_redirect` (function, line 472) `static void test_document_url_after_redirect(void **state)`
-  - `test_resolve_absolute_https` (function, line 493) `static void test_resolve_absolute_https(void **state)`
-  - `test_resolve_refuses_http_downgrade` (function, line 501) `static void test_resolve_refuses_http_downgrade(void **state)`
-  - `test_resolve_refuses_dangerous_schemes` (function, line 508) `static void test_resolve_refuses_dangerous_schemes(void **state)`
-  - `test_resolve_scheme_relative` (function, line 519) `static void test_resolve_scheme_relative(void **state)`
-  - `test_resolve_absolute_path` (function, line 527) `static void test_resolve_absolute_path(void **state)`
-  - `test_resolve_relative_path` (function, line 539) `static void test_resolve_relative_path(void **state)`
-  - `test_resolve_null_args` (function, line 551) `static void test_resolve_null_args(void **state)`
-  - `test_response_free_on_zeroed` (function, line 562) `static void test_response_free_on_zeroed(void **state)`
-  - `test_response_free_releases_location` (function, line 571) `static void test_response_free_releases_location(void **state)`
-  - `test_get_follow_null_args` (function, line 585) `static void test_get_follow_null_args(void **state)`
-  - `test_get_null_args` (function, line 594) `static void test_get_null_args(void **state)`
-  - `test_post_null_args` (function, line 603) `static void test_post_null_args(void **state)`
-  - `test_cookie_line_matches_pure` (function, line 629) `static void test_cookie_line_matches_pure(void **state)`
-  - `test_cookie_jar_put_and_header` (function, line 665) `static void test_cookie_jar_put_and_header(void **state)`
-  - `test_ws_url_check` (function, line 683) `static void test_ws_url_check(void **state)`
-  - `test_ws_open_rejects_before_any_io` (function, line 695) `static void test_ws_open_rejects_before_any_io(void **state)`
-  - `main` (function, line 769) `int main(void)`
-  - `allowlist` (function, line 324) `* allowlist (spec/browser.md 3c). */ assert_int_equal(sf_fallback_policy(SF_ERR_CANCELLED, SF_POLICY_PQ_HYBRID_KE...`
+  - `drop_srv` (struct, line 783)
+  - `test_default_groups_offer_p384` (function, line 47) `static void test_default_groups_offer_p384(void **state)`
+  - `test_config_blend_fields_default_null` (function, line 53) `static void test_config_blend_fields_default_null(void **state)`
+  - `test_user_agent_default_when_unset` (function, line 67) `static void test_user_agent_default_when_unset(void **state)`
+  - `test_user_agent_uses_override` (function, line 73) `static void test_user_agent_uses_override(void **state)`
+  - `test_url_rejects_null` (function, line 94) `static void test_url_rejects_null(void **state)`
+  - `test_url_rejects_plain_http` (function, line 99) `static void test_url_rejects_plain_http(void **state)`
+  - `test_url_rejects_dangerous_schemes` (function, line 104) `static void test_url_rejects_dangerous_schemes(void **state)`
+  - `test_url_accepts_https` (function, line 114) `static void test_url_accepts_https(void **state)`
+  - `test_tls_rejects_12` (function, line 122) `static void test_tls_rejects_12(void **state)`
+  - `test_tls_rejects_older_and_garbage` (function, line 127) `static void test_tls_rejects_older_and_garbage(void **state)`
+  - `test_tls_accepts_13` (function, line 136) `static void test_tls_accepts_13(void **state)`
+  - `test_group_rejects_classical` (function, line 143) `static void test_group_rejects_classical(void **state)`
+  - `test_group_rejects_pure_pq` (function, line 150) `static void test_group_rejects_pure_pq(void **state)`
+  - `test_group_accepts_hybrid` (function, line 157) `static void test_group_accepts_hybrid(void **state)`
+  - `test_chain_strict_rejects_classical` (function, line 166) `static void test_chain_strict_rejects_classical(void **state)`
+  - `test_chain_strict_accepts_pq` (function, line 175) `static void test_chain_strict_accepts_pq(void **state)`
+  - `test_chain_hybrid_allows_classical` (function, line 183) `static void test_chain_hybrid_allows_classical(void **state)`
+  - `test_chain_rejects_sha1_in_any_policy` (function, line 191) `static void test_chain_rejects_sha1_in_any_policy(void **state)`
+  - `test_chain_permissive_allows_weak_certs` (function, line 200) `static void test_chain_permissive_allows_weak_certs(void **state)`
+  - `test_chain_rejects_weak_rsa` (function, line 213) `static void test_chain_rejects_weak_rsa(void **state)`
+  - `test_chain_rejects_null` (function, line 221) `static void test_chain_rejects_null(void **state)`
+  - `test_enforce_all_good_hybrid` (function, line 235) `static void test_enforce_all_good_hybrid(void **state)`
+  - `test_enforce_checks_version_first` (function, line 241) `static void test_enforce_checks_version_first(void **state)`
+  - `test_enforce_checks_group_after_version` (function, line 250) `static void test_enforce_checks_group_after_version(void **state)`
+  - `test_enforce_fails_closed_on_null_chain` (function, line 258) `static void test_enforce_fails_closed_on_null_chain(void **state)`
+  - `test_enforce_strict_requires_pq_chain` (function, line 265) `static void test_enforce_strict_requires_pq_chain(void **state)`
+  - `test_enforce_allow_classical_ke` (function, line 278) `static void test_enforce_allow_classical_ke(void **state)`
+  - `test_enforce_allowlisted_insecure` (function, line 297) `static void test_enforce_allowlisted_insecure(void **state)`
+  - `test_fallback_ladder_is_shared_and_ordered` (function, line 319) `static void test_fallback_ladder_is_shared_and_ordered(void **state)`
+  - `bk_save` (function, line 349) `static void bk_save(void *c, const char *from, const char *to, time_t now)`
+  - `bk_load` (function, line 355) `static int bk_load(void *c, const char *from, time_t now, char *out, size_t cap)`
+  - `test_rcache_backing_persists_and_serves_after_ram_loss` (function, line 362) `static void test_rcache_backing_persists_and_serves_after_ram_loss(void **state)`
+  - `test_rcache_remembers_permanent_redirects` (function, line 380) `static void test_rcache_remembers_permanent_redirects(void **state)`
+  - `test_redirect_code_recognizes_3xx` (function, line 399) `static void test_redirect_code_recognizes_3xx(void **state)`
+  - `test_redirect_code_rejects_others` (function, line 408) `static void test_redirect_code_rejects_others(void **state)`
+  - `test_header_value_reads_named_header` (function, line 419) `static void test_header_value_reads_named_header(void **state)`
+  - `test_header_value_rejects_other_empty_and_oversize` (function, line 430) `static void test_header_value_rejects_other_empty_and_oversize(void **state)`
+  - `test_location_parses_value` (function, line 443) `static void test_location_parses_value(void **state)`
+  - `test_location_is_case_insensitive_and_trims` (function, line 451) `static void test_location_is_case_insensitive_and_trims(void **state)`
+  - `test_location_rejects_non_location_and_empty` (function, line 461) `static void test_location_rejects_non_location_and_empty(void **state)`
+  - `test_location_rejects_overflow` (function, line 473) `static void test_location_rejects_overflow(void **state)`
+  - `test_document_url_after_redirect` (function, line 482) `static void test_document_url_after_redirect(void **state)`
+  - `test_resolve_absolute_https` (function, line 503) `static void test_resolve_absolute_https(void **state)`
+  - `test_resolve_refuses_http_downgrade` (function, line 511) `static void test_resolve_refuses_http_downgrade(void **state)`
+  - `test_resolve_refuses_dangerous_schemes` (function, line 518) `static void test_resolve_refuses_dangerous_schemes(void **state)`
+  - `test_resolve_scheme_relative` (function, line 529) `static void test_resolve_scheme_relative(void **state)`
+  - `test_resolve_absolute_path` (function, line 537) `static void test_resolve_absolute_path(void **state)`
+  - `test_resolve_relative_path` (function, line 549) `static void test_resolve_relative_path(void **state)`
+  - `test_resolve_null_args` (function, line 561) `static void test_resolve_null_args(void **state)`
+  - `test_response_free_on_zeroed` (function, line 572) `static void test_response_free_on_zeroed(void **state)`
+  - `test_response_free_releases_location` (function, line 581) `static void test_response_free_releases_location(void **state)`
+  - `test_get_follow_null_args` (function, line 595) `static void test_get_follow_null_args(void **state)`
+  - `test_get_null_args` (function, line 604) `static void test_get_null_args(void **state)`
+  - `test_post_null_args` (function, line 613) `static void test_post_null_args(void **state)`
+  - `test_cookie_line_matches_pure` (function, line 639) `static void test_cookie_line_matches_pure(void **state)`
+  - `test_cookie_jar_put_and_header` (function, line 675) `static void test_cookie_jar_put_and_header(void **state)`
+  - `test_ws_url_check` (function, line 693) `static void test_ws_url_check(void **state)`
+  - `test_ws_open_rejects_before_any_io` (function, line 705) `static void test_ws_open_rejects_before_any_io(void **state)`
+  - `drop_ctx` (function, line 789) `static SSL_CTX *drop_ctx(void)`
+  - `drop_run` (function, line 809) `static void *drop_run(void *arg)`
+  - `test_post_sent_is_not_retried_by_the_ladder` (function, line 829) `static void test_post_sent_is_not_retried_by_the_ladder(void **state)`
+  - `main` (function, line 868) `int main(void)`
+  - `allowlist` (function, line 334) `* allowlist (spec/browser.md 3c). */ assert_int_equal(sf_fallback_policy(SF_ERR_CANCELLED, SF_POLICY_PQ_HYBRID_KE...`
 - Depends on: `include/secure_fetch.h`
 
 ## tests/test_settings_page.c
@@ -254,6 +258,19 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
   - `test_non_finite_inputs_ignored` (function, line 79) `static void test_non_finite_inputs_ignored(void **state)`
   - `main` (function, line 99) `int main(void)`
 - Depends on: `include/smooth_scroll.h`
+
+## tests/test_style_set.c
+- Doc: test_earlier_duplicate_dropped: #include <stdint.h> #include <stdlib.h> #include <string.h>...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `run` (function, line 11) `static size_t run(const char *const *t, size_t n, unsigned char *keep)`
+  - `test_earlier_duplicate_dropped` (function, line 18) `static void test_earlier_duplicate_dropped(void **state)`
+  - `test_layer_text_kept` (function, line 29) `static void test_layer_text_kept(void **state)`
+  - `test_near_duplicates_and_edges` (function, line 39) `static void test_near_duplicates_and_edges(void **state)`
+  - `test_many_copies` (function, line 55) `static void test_many_copies(void **state)`
+  - `main` (function, line 70) `int main(void)`
+- Depends on: `include/style_set.h`
 
 ## tests/test_subreq_batch.c
 - Doc: subreq_batch (spec/subreq_async.md): parallelism, issue order, refusals, reuse.

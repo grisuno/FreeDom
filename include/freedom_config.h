@@ -164,6 +164,12 @@
 #define FC_WASM_STACK_BYTES      (256u * 1024u)                   /* interpreter operand stack */
 #define FC_WASM_INSN_PER_CALL    1000000000                       /* metered instructions per call */
 #define FC_WASM_MAX_IMPORTS      4096u                            /* imports resolved per instance */
+/* RLIMIT_DATA of a page worker (spec/os_sandbox.md 14): a hostile page cannot drive the host
+ * into the kernel's OOM killer. Above every in-worker budget combined (JS heap, WASM, images). */
+#define FC_WORKER_DATA_BYTES     ((size_t)4u << 30)
+/* JS heap of a trusted page (allow.conf AND js.conf): a modern app or a large ArrayBuffer needs more
+ * than the 256 MiB default; with FC_WASM_HEAP_BYTES it stays well inside FC_WORKER_DATA_BYTES. */
+#define FC_TRUSTED_JS_HEAP_BYTES ((size_t)2u << 30)
 #define FC_WASM_HEAP_BYTES       ((size_t)512u * 1024u * 1024u)   /* WAMR's own allocations, live */
 
 /* Canvas 2D and script images (spec/canvas2d.md, spec/js_canvas.md). */

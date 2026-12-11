@@ -617,7 +617,26 @@ static const char JW_SHIM[] =
     "  Module.exports=function(m){ return N.exports(mh(m)).map(function(e){ return {name:e[0],kind:e[1]}; }); };"
     "  Module.imports=function(m){ return N.imports(mh(m)).map(function(e){ return {module:e[0],name:e[1],kind:e[2]}; }); };"
     "  Module.customSections=function(m){ mh(m); return []; };"
-    "  function Memory(inst){ this.__i=inst; }"
+    /* A memory is an instance handle that exports it; the handle is not an enumerable key. */
+    "  function memOf(inst){ var m=Object.create(Memory.prototype);"
+    "    Object.defineProperty(m,'__i',{value:inst}); return m; }"
+    /* new WebAssembly.Memory(d) (JS API 5.2): WAMR's C API has no standalone memory, so it is the one
+     * export of a module generated here: (module (memory (export \"m\") initial maximum?)). */
+    "  function leb(n,o){ do{ var b=n&127; n=Math.floor(n/128); o.push(n?b|128:b); }while(n); }"
+    "  function pages(v,what){ var n=Number(v); if(v===undefined||!isFinite(n)||n<0) throw new TypeError('WebAssembly.Memory(): '+what+' must be a non-negative number');"
+    "    n=Math.floor(n); if(n>65536) throw new RangeError('WebAssembly.Memory(): '+what+' exceeds 65536 pages'); return n; }"
+    "  function Memory(d){ if(!(this instanceof Memory)) throw new TypeError(\"WebAssembly.Memory must be invoked with 'new'\");"
+    "    if(d===null||typeof d!=='object') throw new TypeError('WebAssembly.Memory(): descriptor must be an object');"
+    "    var ini=pages(d.initial!==undefined?d.initial:d.minimum,'initial'), max=(d.maximum===undefined)?-1:pages(d.maximum,'maximum');"
+    "    if(max>=0&&max<ini) throw new RangeError('WebAssembly.Memory(): maximum is below initial');"
+    "    var lim=[max>=0?1:0]; leb(ini,lim); if(max>=0) leb(max,lim);"
+    /* the unexported (func i32.const 0 memory.grow drop) keeps the memory growable: WAMR pins max to
+     * initial in a module that never grows its memory */
+    "    var b=[0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,5,lim.length+1,1].concat(lim,[7,5,1,1,109,2,0,"
+    "      10,9,1,7,0,65,0,64,0,26,11]);"
+    "    var h=wrap(function(){ return N.compile(new Uint8Array(b)); });"
+    "    var r=wrap(function(){ return N.instantiate(h,[]); });"
+    "    Object.defineProperty(this,'__i',{value:r[0]}); }"
     "  Object.defineProperty(Memory.prototype,'buffer',{get:function(){ var i=this.__i; return wrap(function(){ return N.memBuffer(i); }); }});"
     "  Memory.prototype.grow=function(d){ var i=this.__i; return wrap(function(){ return N.memGrow(i,d); }); };"
     "  function Global(inst,idx){ this.__i=inst; this.__x=idx; }"
@@ -634,7 +653,7 @@ static const char JW_SHIM[] =
     "      var v=ns[w[1]]; if(v instanceof Global) v=v.value; vals.push(v); }"
     "    var r=wrap(function(){ return N.instantiate(h,vals); }), ex=Object.create(null), ih=r[0];"
     "    r[1].forEach(function(e){ var v=e[2];"
-    "      if(e[1]==='memory') v=new Memory(ih); else if(e[1]==='global') v=new Global(ih,v); else if(e[1]==='table') v=new Table(ih,v);"
+    "      if(e[1]==='memory') v=memOf(ih); else if(e[1]==='global') v=new Global(ih,v); else if(e[1]==='table') v=new Table(ih,v);"
     "      else { var f=v; v=function(){ var a=arguments; return wrap(function(){ return f.apply(null,a); }); };"
     "        try{ Object.defineProperty(v,'name',{value:String(Object.keys(ex).length)}); }catch(x){} }"
     "      ex[e[0]]=v; });"

@@ -1,6 +1,6 @@
 # include: fb_cmdline
 
-*Community 12 | 7 files | cohesion 0.46*
+*Community 14 | 7 files | cohesion 0.46*
 
 ## Definition
 
@@ -58,7 +58,7 @@ This community groups 7 file(s) rooted at `include` with dominant language c (co
 
 ## Connections
 
-- [EXTRACTED] depends_on community 0 <-> 12 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/fb_panes.h.
+- [EXTRACTED] depends_on community 0 <-> 14 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/fb_panes.h.
 
 ## Risks
 

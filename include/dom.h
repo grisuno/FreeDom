@@ -141,9 +141,11 @@ const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
 size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
                            const char **names, size_t *lens, size_t cap);
 
-/* Concatenated text content of node's subtree (borrowed, valid while idx/doc are
- * alive), or NULL. *len (optional) excludes the NUL. */
-const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len);
+/* Concatenated text content of node's subtree, or NULL. *len (optional) excludes the NUL.
+ * Borrowed and valid only until the next dom_text_content call on idx or the next mutation:
+ * a computed concatenation lives in one per-index scratch that the next read releases, so
+ * repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */
+const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len);
 
 /* Current document <title> text (borrowed), or NULL. *len excludes the NUL. */
 const char *dom_document_title(const dom_index *idx, size_t *len);
@@ -215,6 +217,15 @@ typedef enum dom_place {
  * child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */
 dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
                              dom_place where, dom_node_id ref);
+
+/* Moves the parser-built content fragment of <template> tmpl (HTML 13.2.6.4.7: its children
+ * live there, not in the tree) to the end of element holder, in order. A second call moves
+ * nothing. tmpl not a <template>, holder invalid or == tmpl => DOM_ERR_NULL_ARG. spec/dom.md 11. */
+dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder);
+
+/* Marks custom element node as defined (HTML custom element state "custom": JS upgraded it),
+ * so :defined matches it. spec/css_select.md ":defined". Invalid node => DOM_ERR_NULL_ARG. */
+dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node);
 
 /* --- text and comment nodes (spec/dom.md 9) ---
  * Character-data nodes get LAZY handles in the same arena: registered the first time

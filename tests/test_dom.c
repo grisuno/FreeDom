@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <unistd.h>
+#include <malloc.h>
 #include <cmocka.h>
 
 #include "dom.h"
@@ -680,6 +681,98 @@ static void test_clone_node(void **state) {
     assert_int_equal(dom_clone_node(idx, DOM_NODE_NONE, 1, &deep), DOM_ERR_NULL_ARG);
 }
 
+/* :defined (spec/css_select.md): a built-in element is always defined; a custom element only
+ * once dom_set_custom_defined marks it (JS upgrade). Without it the element is :not(:defined). */
+static void test_defined_pseudo_class(void **state) {
+    (void)state;
+    static const char html[] =
+        "<html><body><x-tip id=\"a\"><span slot=\"c\">t</span></x-tip><p id=\"b\">x</p></body></html>";
+    hp_document *doc = NULL;
+    dom_index *idx = NULL;
+    assert_int_equal(hp_parse(html, sizeof html - 1, NULL, &doc), HP_OK);
+    assert_int_equal(dom_build(doc, &idx), DOM_OK);
+    dom_node_id o[8];
+    dom_node_id a = dom_get_element_by_id(idx, "a");
+    assert_int_equal(dom_query_selector_all(idx, DOM_NODE_NONE, "x-tip:defined", o, 8), 0);
+    assert_int_equal(dom_query_selector_all(idx, DOM_NODE_NONE, "x-tip:not(:defined) > [slot=c]", o, 8), 1);
+    assert_int_equal(dom_query_selector_all(idx, DOM_NODE_NONE, "p:defined", o, 8), 1);
+    assert_int_equal(dom_query_selector_all(idx, DOM_NODE_NONE, "body :not(:defined)", o, 8), 1);
+    uint64_t m0 = dom_mutation_count(idx);
+    assert_int_equal(dom_set_custom_defined(idx, a), DOM_OK);
+    assert_true(dom_mutation_count(idx) > m0);
+    assert_int_equal(dom_query_selector_all(idx, DOM_NODE_NONE, "x-tip:defined", o, 8), 1);
+    assert_int_equal(dom_query_selector_all(idx, DOM_NODE_NONE, "x-tip:not(:defined) > [slot=c]", o, 8), 0);
+    assert_int_equal(dom_set_custom_defined(idx, DOM_NODE_NONE), DOM_ERR_NULL_ARG);
+    dom_free(idx);
+    hp_document_free(doc);
+}
+
+/* A parsed <template>'s children live in its content fragment; take_template_content moves
+ * them (text included) into a holder once, and rejects a non-template source. */
+/* Reading text content does not grow the document (spec/dom.md 12): Lexbor copies the text into
+ * the document's pool on every call; each read used to leak a copy, so a page reading a large
+ * <style> per tick (getComputedStyle, textContent) climbed to gigabytes. */
+static void test_text_content_reads_do_not_grow(void **state) {
+    (void)state;
+    enum { BIG = 64 * 1024, READS = 400 };
+    char *html = (char *)malloc(BIG + 128);
+    assert_non_null(html);
+    size_t at = (size_t)snprintf(html, 64, "<html><head><style id=\"s\">");
+    for (size_t i = 0; i < BIG; ++i) html[at++] = (char)('a' + (i % 26));
+    at += (size_t)snprintf(html + at, 64, "</style><p id=\"p\">x<b>y</b></p></head></html>");
+    hp_document *doc = NULL;
+    dom_index *idx = NULL;
+    assert_int_equal(hp_parse(html, at, NULL, &doc), HP_OK);
+    assert_int_equal(dom_build(doc, &idx), DOM_OK);
+    dom_node_id s = dom_get_element_by_id(idx, "s"), p = dom_get_element_by_id(idx, "p");
+    size_t n = 0;
+    assert_non_null(dom_text_content(idx, s, &n));
+    assert_int_equal(n, BIG);
+    struct mallinfo2 before = mallinfo2();
+    for (int i = 0; i < READS; ++i) {
+        const char *t = dom_text_content(idx, i % 2 ? s : p, &n);
+        assert_non_null(t);
+        assert_int_equal(n, i % 2 ? (size_t)BIG : 2u);
+    }
+    struct mallinfo2 after = mallinfo2();
+    size_t grew = (after.uordblks + after.hblkhd) - (before.uordblks + before.hblkhd);
+    assert_true(after.uordblks + after.hblkhd < before.uordblks + before.hblkhd || grew < 4u * BIG);
+    const char *t = dom_text_content(idx, p, &n);
+    assert_int_equal(n, 2);
+    assert_memory_equal(t, "xy", 2);
+    dom_free(idx);
+    hp_document_free(doc);
+    free(html);
+}
+
+static void test_take_template_content(void **state) {
+    (void)state;
+    static const char html[] =
+        "<html><body><template id=\"t\"><i>a</i>b</template><p id=\"p\">x</p></body></html>";
+    hp_document *doc = NULL;
+    dom_index *idx = NULL;
+    assert_int_equal(hp_parse(html, sizeof html - 1, NULL, &doc), HP_OK);
+    assert_int_equal(dom_build(doc, &idx), DOM_OK);
+    dom_node_id t = dom_get_element_by_id(idx, "t"), p = dom_get_element_by_id(idx, "p");
+    dom_node_id h = DOM_NODE_NONE;
+    assert_int_equal(dom_create_element(idx, "div", &h), DOM_OK);
+    assert_int_equal(dom_first_child(idx, t), DOM_NODE_NONE);
+    assert_int_equal(dom_take_template_content(idx, t, h), DOM_OK);
+    size_t n = 0;
+    const char *tx = dom_text_content(idx, h, &n);
+    assert_non_null(tx);
+    assert_int_equal(n, 2);
+    assert_memory_equal(tx, "ab", 2);
+    assert_int_equal(dom_take_template_content(idx, t, h), DOM_OK);
+    tx = dom_text_content(idx, h, &n);
+    assert_int_equal(n, 2);
+    assert_int_equal(dom_take_template_content(idx, p, h), DOM_ERR_NULL_ARG);
+    assert_int_equal(dom_take_template_content(idx, t, t), DOM_ERR_NULL_ARG);
+    assert_int_equal(dom_take_template_content(idx, t, DOM_NODE_NONE), DOM_ERR_NULL_ARG);
+    dom_free(idx);
+    hp_document_free(doc);
+}
+
 /* dom_move_children: every child node of src (TEXT included) moves into parent
  * before ref (NONE appends), in order; moving into src's own subtree is rejected. */
 static void test_move_children(void **state) {
@@ -869,6 +962,9 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_get_element_by_id_ignores_detached_nodes),
         cmocka_unit_test(test_qs_subject_prefilter_is_exact),
+        cmocka_unit_test(test_take_template_content),
+        cmocka_unit_test(test_text_content_reads_do_not_grow),
+        cmocka_unit_test(test_defined_pseudo_class),
         cmocka_unit_test(test_attr_selector_behind_a_long_attribute),
         cmocka_unit_test(test_get_inner_html_over_one_block),
         cmocka_unit_test(test_build_null_args),

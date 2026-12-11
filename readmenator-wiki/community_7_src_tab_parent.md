@@ -1,44 +1,44 @@
 # src: tab_parent
 
-*Community 6 | 35 files | cohesion 0.60*
+*Community 7 | 28 files | cohesion 0.64*
 
 ## Definition
 
-This community groups 35 file(s) rooted at `src` with dominant language c (cohesion 0.60). Central symbols: `A`, `ANY`, `CREATE`, `DELETE`, `FB_MAX_FILE_BYTES`, `FREEDOM_GL_WIRE_H`, `FREEDOM_GPU_PROC_H`, `FREEDOM_HOSTBLOCK_H`. Core file: `src/tab_parent.c` (73 symbols). Documented purpose: fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md). Oracle: a stream glw_check.
+This community groups 28 file(s) rooted at `src` with dominant language c (cohesion 0.64). Central symbols: `A`, `ANY`, `CREATE`, `DELETE`, `FB_MAX_FILE_BYTES`, `FREEDOM_GL_WIRE_H`, `FREEDOM_GPU_PROC_H`, `FREEDOM_MEDIA_DECODER_H`. Core file: `src/tab_parent.c` (73 symbols). Documented purpose: fuzz_gl_wire -- hostile WebGL command streams (spec/webgl.md). Oracle: a stream glw_check.
 
 ## Files
 
-### `src` (13 files)
+### `src` (11 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/gl_wire.c` | c | utility | 22 | no |
 | `src/gpu_exec.c` | c | utility | 28 | no |
 | `src/gpu_proc.c` | c | utility | 14 | no |
-| `src/host_conf.c` | c | utility | 9 | no |
-| `src/hostblock.c` | c | utility | 19 | no |
 | `src/media_decoder.c` | c | utility | 22 | no |
+| `src/media_frames.c` | c | utility | 8 | no |
+| `src/media_frames_run.c` | c | utility | 6 | no |
 
-### `tests` (10 files)
+### `tests` (8 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_gl_wire.c` | c | testing | 8 | yes |
 | `tests/test_gpu_proc.c` | c | testing | 11 | yes |
-| `tests/test_host_conf.c` | c | testing | 8 | no |
-| `tests/test_hostblock.c` | c | testing | 24 | no |
 | `tests/test_media_decoder.c` | c | testing | 6 | no |
 | `tests/test_media_frames.c` | c | testing | 14 | yes |
+| `tests/test_os_sandbox.c` | c | testing | 24 | no |
+| `tests/test_renderer.c` | c | testing | 8 | no |
 
-### `include` (9 files)
+### `include` (6 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/gl_wire.h` | h | utility | 34 | no |
 | `include/gpu_proc.h` | h | utility | 12 | no |
-| `include/host_conf.h` | h | utility | 9 | no |
-| `include/hostblock.h` | h | utility | 10 | no |
 | `include/media_decoder.h` | h | utility | 12 | no |
+| `include/media_frames.h` | h | utility | 20 | no |
+| `include/os_sandbox.h` | h | utility | 15 | no |
 
 ### `fuzz` (3 files)
 
@@ -48,7 +48,7 @@ This community groups 35 file(s) rooted at `src` with dominant language c (cohes
 | `fuzz/fuzz_gpu_exec.c` | c | utility | 5 | yes |
 | `fuzz/fuzz_media_frames.c` | c | utility | 5 | no |
 
-*... and 15 more files in this community.*
+*... and 8 more files in this community.*
 
 
 ## Key Symbols
@@ -86,12 +86,12 @@ This community groups 35 file(s) rooted at `src` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 40
-- Cross-boundary resolved imports (EXTRACTED): 27
+- Internal resolved imports (EXTRACTED): 32
+- Cross-boundary resolved imports (EXTRACTED): 18
 
 ## Connections
 
-- [EXTRACTED] depends_on community 0 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/hostblock.h.
+- No cross-community bridges recorded. This community is self-contained.
 
 ## Risks
 
@@ -99,9 +99,9 @@ This community groups 35 file(s) rooted at `src` with dominant language c (cohes
 
 ## Open Questions
 
-- Why do 27 file(s) lack file-level docs (e.g. `fuzz/fuzz_media_frames.c`)? What purpose do they serve?
+- Why do 21 file(s) lack file-level docs (e.g. `fuzz/fuzz_media_frames.c`)? What purpose do they serve?
 - What would break if the most connected file in src: tab_parent changed?
-- Should src: tab_parent be split, given cohesion 0.60?
+- Should src: tab_parent be split, given cohesion 0.64?
 
 ## Sources
 
@@ -110,19 +110,19 @@ This community groups 35 file(s) rooted at `src` with dominant language c (cohes
 - `fuzz/fuzz_media_frames.c`
 - `include/gl_wire.h`
 - `include/gpu_proc.h`
-- `include/host_conf.h`
-- `include/hostblock.h`
 - `include/media_decoder.h`
 - `include/media_frames.h`
 - `include/os_sandbox.h`
 - `include/renderer.h`
-- `include/util.h`
 - `src/gl_wire.c`
 - `src/gpu_exec.c`
 - `src/gpu_proc.c`
-- `src/host_conf.c`
-- `src/hostblock.c`
 - `src/media_decoder.c`
 - `src/media_frames.c`
 - `src/media_frames_run.c`
-- *... and 15 more*
+- `src/os_sandbox.c`
+- `src/renderer.c`
+- `src/tab.c`
+- `src/tab_child.c`
+- `src/tab_parent.c`
+- *... and 8 more*

@@ -23,7 +23,8 @@ typedef enum os_status {
     OS_ERR_UNSUPPORTED, /* not Linux/x86_64, or seccomp-bpf / Landlock / namespaces unavailable */
     OS_ERR_PRCTL,       /* prctl(NO_NEW_PRIVS) or seccomp install failed */
     OS_ERR_LANDLOCK,    /* Landlock ruleset creation / rule / restrict_self failed */
-    OS_ERR_NAMESPACE    /* unshare() of the requested namespaces failed */
+    OS_ERR_NAMESPACE,   /* unshare() of the requested namespaces failed */
+    OS_ERR_RLIMIT       /* os_cap_memory: zero size or setrlimit failed */
 } os_status;
 
 /* Action taken when a denied syscall is attempted. */
@@ -75,6 +76,12 @@ int os_decoder_soft_denies(long syscall_nr);   /* pure mirror: 1 for open/openat
  * the seccomp filter does not allow). Returns OS_OK, or OS_ERR_PRCTL if
  * PR_SET_DUMPABLE failed. OS_ERR_UNSUPPORTED on non-Linux. */
 os_status os_no_dump(void);
+
+/* Caps the process's data segment (RLIMIT_DATA: brk + private writable mappings) at bytes, soft
+ * and hard, never raising a lower limit already in place: past it malloc returns NULL instead of
+ * the kernel's OOM killer taking the desktop down (spec/os_sandbox.md 14). Call BEFORE os_harden.
+ * A no-op returning OS_OK under ASan (its shadow would count). 0 => OS_ERR_RLIMIT. */
+os_status os_cap_memory(size_t bytes);
 
 /* --- Helper processes that load a vendor library (the GPU driver; spec/os_sandbox.md). ---
  * A denylist, not an allowlist: a proprietary driver's syscall set is unknowable. exec and

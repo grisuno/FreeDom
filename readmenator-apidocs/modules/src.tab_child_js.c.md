@@ -20,6 +20,7 @@ flowchart LR
     n_src_js_location_c__jd_take_scroll["js_location.jd_take_scroll"]
     n_src_tab_internal_h__child_scroll_margins["tab_internal.child_scroll_margins"]
     n_src_tab_child_js_c__sheets(["sheets"])
+    n_src_dom_c__dom_text_content["dom.dom_text_content"]
     n_src_html_parse_c__hp_extract_stylesheets["html_parse.hp_extract_stylesheets"]
     n_src_tab_internal_h__log_external_skip["tab_internal.log_external_skip"]
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
@@ -36,7 +37,6 @@ flowchart LR
     n_src_js_native_c__jn_seal["js_native.jn_seal"]
     n_src_js_sandbox_c__js_eval["js_sandbox.js_eval"]
     n_src_js_sandbox_c__js_eval_module["js_sandbox.js_eval_module"]
-    n_src_js_sandbox_c__js_eval_named["js_sandbox.js_eval_named"]
     n_src_tab_child_js_c__write_history --> n_src_tab_child_js_c__tab_write_full
     n_src_tab_child_js_c__write_scroll --> n_src_tab_child_js_c__tab_write_full
     n_src_tab_child_js_c__child_handle_load --> n_src_tab_child_js_c__tab_write_full
@@ -44,6 +44,7 @@ flowchart LR
     n_src_tab_child_js_c__child_handle_load --> n_src_tab_child_js_c__write_scroll
     n_src_tab_child_js_c__write_scroll -.-> n_src_js_location_c__jd_take_scroll
     n_src_tab_child_js_c__write_scroll -.-> n_src_tab_internal_h__child_scroll_margins
+    n_src_tab_child_js_c__sheets -.-> n_src_dom_c__dom_text_content
     n_src_tab_child_js_c__sheets -.-> n_src_html_parse_c__hp_extract_stylesheets
     n_src_tab_child_js_c__sheets -.-> n_src_tab_internal_h__log_external_skip
     n_src_tab_child_js_c__child_handle_load -.-> n_gui_bui_tabs_c__strcmp
@@ -60,7 +61,6 @@ flowchart LR
     n_src_tab_child_js_c__child_handle_load -.-> n_src_js_native_c__jn_seal
     n_src_tab_child_js_c__child_handle_load -.-> n_src_js_sandbox_c__js_eval
     n_src_tab_child_js_c__child_handle_load -.-> n_src_js_sandbox_c__js_eval_module
-    n_src_tab_child_js_c__child_handle_load -.-> n_src_js_sandbox_c__js_eval_named
 ```
 
 ## Functions
@@ -141,7 +141,7 @@ The JS values are page data: anything out of range is dropped here, and the pare
 
 **Returns:** `*`
 
-*Calls:* [`hp_extract_stylesheets`](src.html_parse.c.md#hp_extract_stylesheets), [`log_external_skip`](src.tab_internal.h.md#log_external_skip)
+*Calls:* [`dom_text_content`](src.dom.c.md#dom_text_content), [`hp_extract_stylesheets`](src.html_parse.c.md#hp_extract_stylesheets), [`log_external_skip`](src.tab_internal.h.md#log_external_skip)
 
 ---
 

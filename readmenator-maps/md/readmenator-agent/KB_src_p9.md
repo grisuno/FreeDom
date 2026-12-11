@@ -201,7 +201,7 @@ Previous: [KB_src_p8.md](KB_src_p8.md)
   - `PV_MAX_STYLE_BYTES` (macro, line 464) `#define PV_MAX_STYLE_BYTES`
   - `PV_SVG_MARKUP_DEPTH` (macro, line 674) `#define PV_SVG_MARKUP_DEPTH`
 - Depends on: `include/box_style.h`, `include/box_tree.h`, `include/css.h`, `include/css_chain.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_vars.h`, `include/dom.h`, `include/flex_layout.h`, `include/freedom_config.h`, `include/html_parse.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `include/svg_render.h`, `include/util.h`
-- Imported by: `src/page_view.c`, `src/pv_container.c`, `src/pv_inline.c`, `src/pv_live.c`, `src/pv_media.c`, `src/pv_style.c`, `src/pv_svg_markup.c`
+- Imported by: `src/page_view.c`, `src/pv_container.c`, `src/pv_inline.c`, `src/pv_live.c`, `src/pv_media.c`, `src/pv_style.c`, `src/pv_svg_markup.c`, `tests/test_page_view.c`
 
 ## src/pdf_export.c
 - Layer: utility

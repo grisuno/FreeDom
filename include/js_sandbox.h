@@ -95,6 +95,11 @@ js_status js_context_new(const js_limits *lim, js_context **out);
 /* Idempotent; safe on NULL and safe to call twice. */
 void js_context_free(js_context *ctx);
 
+/* Replaces ctx's heap cap (the page worker raises it for a trusted host once the host is known).
+ * bytes == 0 or ctx == NULL => JS_ERR_NULL_ARG: "no limit" stays unrepresentable. A cap below the
+ * heap already in use only denies further growth. */
+js_status js_set_memory_limit(js_context *ctx, size_t bytes);
+
 /* --- Evaluation. --- */
 
 /* Evaluates untrusted JS in the sandbox; captures the result (or exception) in

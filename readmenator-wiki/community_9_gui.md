@@ -1,6 +1,6 @@
 # gui
 
-*Community 10 | 23 files | cohesion 0.96*
+*Community 9 | 23 files | cohesion 0.96*
 
 ## Definition
 
@@ -76,7 +76,7 @@ This community groups 23 file(s) rooted at `gui` with dominant language c (cohes
 
 ## Connections
 
-- [EXTRACTED] depends_on community 10 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
+- [EXTRACTED] depends_on community 9 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
 
 ## Risks
 

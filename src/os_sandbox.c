@@ -99,6 +99,29 @@ os_status os_no_dump(void) {
     return OS_OK;
 }
 
+#ifndef __has_feature
+#define __has_feature(x) 0   /* GCC < 14 and static analysers */
+#endif
+#if defined(__SANITIZE_ADDRESS__) || __has_feature(address_sanitizer)
+#define OS_UNDER_ASAN 1
+#endif
+
+/* RLIMIT_DATA (Linux >= 4.7: brk + private writable mappings) at bytes, never raised. */
+os_status os_cap_memory(size_t bytes) {
+    if (bytes == 0) return OS_ERR_RLIMIT;
+#ifdef OS_UNDER_ASAN
+    return OS_OK;   /* ASan's shadow reserves terabytes of private mappings */
+#else
+    struct rlimit cur;
+    if (getrlimit(RLIMIT_DATA, &cur) != 0) return OS_ERR_RLIMIT;
+    rlim_t want = (rlim_t)bytes;
+    if (cur.rlim_max != RLIM_INFINITY && cur.rlim_max < want) want = cur.rlim_max;
+    if (cur.rlim_cur != RLIM_INFINITY && cur.rlim_cur < want) want = cur.rlim_cur;
+    struct rlimit rl = { .rlim_cur = want, .rlim_max = want };
+    return (setrlimit(RLIMIT_DATA, &rl) == 0) ? OS_OK : OS_ERR_RLIMIT;
+#endif
+}
+
 /* Namespace isolation: defense in depth under seccomp. A new user namespace is the
  * unprivileged enabler for the rest; the worker never touches the network (the
  * parent fetches), so it gets an empty network stack; IPC and UTS isolate it from
@@ -126,6 +149,7 @@ int os_prot_allowed(long syscall_nr, unsigned long prot) {
     (void)syscall_nr; (void)prot; return 0;
 }
 os_status os_no_dump(void) { return OS_ERR_UNSUPPORTED; }
+os_status os_cap_memory(size_t bytes) { (void)bytes; return OS_ERR_UNSUPPORTED; }
 
 os_status os_harden(os_violation action) { (void)action; return OS_ERR_UNSUPPORTED; }
 os_status os_harden_decoder(void) { return OS_ERR_UNSUPPORTED; }

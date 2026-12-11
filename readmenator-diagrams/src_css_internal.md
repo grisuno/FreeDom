@@ -1,6 +1,6 @@
 # src: css_internal
 
-src: css_internal groups 57 files (c, h) around FREEDOM_CSS_COLOR_H, b, cc_rgb, cc_status, cc_pack. libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets.
+src: css_internal groups 53 files (c, h) around FREEDOM_CSS_COLOR_H, b, cc_rgb, cc_status, cc_pack. libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets.
 
 ```mermaid
 graph LR
@@ -17,27 +17,25 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (3.1)
+## fuzz (4.1)
 
-fuzz groups 2 files (c) around num, LLVMFuzzerTestOneInput, there. libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets.
+fuzz groups 1 files (c) around there. libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets.
 
-## include (3.2)
+## include (4.2)
 
-include groups 17 files (h) around FREEDOM_CSS_COLOR_H, b, cc_rgb, cc_status, cc_pack. c2d_save: Setting width/height: cleared to transparent and the context state reset...
+include groups 16 files (h) around FREEDOM_CSS_COLOR_H, b, cc_rgb, cc_status, cc_pack. car_ops: The questions @supports asks the caller's own engine. prop is lowercased and...
 
-## src (3.3)
+## src (4.3)
 
-src groups 24 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. singular: Degenerate (draws nothing): not invertible, or scaling past C2D_MAX_SCALE...
+src groups 23 files (c, h) around FREEDOM_CSS_INTERNAL_H, CSS_INIT_SELS, CSS_INIT_DECLS, emit, CSS_DECL_SLOTS_MIN. parse_num: Parses a leading non-negative number (digits + optional fraction).
 
-## tests (3.4)
+## tests (4.4)
 
-tests groups 14 files (c) around _GNU_SOURCE, px, assert_px, mk, set_fill. test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not...
+tests groups 13 files (c) around toy_decl, toy_sel, sup, test_declaration_tests, test_boolean_combinators. test_css_atrule -- @supports evaluation and @layer ranks (spec/css_atrule.md).
 
 **Files**:
 
-- fuzz/fuzz_canvas2d.c
 - fuzz/fuzz_css_nest.c
-- include/canvas2d.h
 - include/css_atrule.h
 - include/css_box.h
 - include/css_chain.h
@@ -54,7 +52,6 @@ tests groups 14 files (c) around _GNU_SOURCE, px, assert_px, mk, set_fill. test_
 - include/css_values.h
 - include/css_vars.h
 - include/interp.h
-- src/canvas2d.c
 - src/css.c
 - src/css_atrule.c
 - src/css_box.c
@@ -78,7 +75,6 @@ tests groups 14 files (c) around _GNU_SOURCE, px, assert_px, mk, set_fill. test_
 - src/css_vars.c
 - src/dom.c
 - src/interp.c
-- tests/test_canvas2d.c
 - tests/test_css_atrule.c
 - tests/test_css_box.c
 - tests/test_css_color.c

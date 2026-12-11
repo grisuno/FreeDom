@@ -1,12 +1,12 @@
 # `include/dom.h`
 
-> Source: [include/dom.h:1](../../include/dom.h#L1) | language `h` | coverage 54.3% | [API index](../index.md)
+> Source: [include/dom.h:1](../../include/dom.h#L1) | language `h` | coverage 51.4% | [API index](../index.md)
 
 ## Contents
 
 - **Enums:** [`dom_status`](#dom_status), [`dom_place`](#dom_place)
 - **Type Aliases:** [`dom_node_id`](#dom_node_id), [`dom_index`](#dom_index)
-- **Functions:** [`dom_free`](#dom_free), [`dom_node_count`](#dom_node_count), [`tree`](#tree), [`dom_is_connected`](#dom_is_connected), [`count`](#count), [`dom_get_by_tag`](#dom_get_by_tag), [`dom_get_by_class`](#dom_get_by_class), [`dom_matches`](#dom_matches), [`dom_document_position`](#dom_document_position), [`dom_precedes`](#dom_precedes), [`dom_tag_name`](#dom_tag_name), [`dom_get_attribute`](#dom_get_attribute), [`dom_attribute_names`](#dom_attribute_names), [`dom_text_content`](#dom_text_content), [`dom_document_title`](#dom_document_title), [`valid`](#valid), [`DOM`](#dom), [`cycle`](#cycle), [`parent`](#parent), [`dom_node_kind`](#dom_node_kind), [`index`](#index), [`length`](#length), [`process`](#process), [`sight`](#sight)
+- **Functions:** [`dom_free`](#dom_free), [`dom_node_count`](#dom_node_count), [`tree`](#tree), [`dom_is_connected`](#dom_is_connected), [`count`](#count), [`dom_get_by_tag`](#dom_get_by_tag), [`dom_get_by_class`](#dom_get_by_class), [`dom_matches`](#dom_matches), [`dom_document_position`](#dom_document_position), [`dom_precedes`](#dom_precedes), [`dom_tag_name`](#dom_tag_name), [`dom_get_attribute`](#dom_get_attribute), [`dom_attribute_names`](#dom_attribute_names), [`document`](#document), [`dom_document_title`](#dom_document_title), [`valid`](#valid), [`DOM`](#dom), [`cycle`](#cycle), [`parent`](#parent), [`dom_node_kind`](#dom_node_kind), [`index`](#index), [`length`](#length), [`process`](#process), [`sight`](#sight)
 - **Macros:** [`DOM_NODE_NONE`](#dom_node_none), [`DOM_KIND_NONE`](#dom_kind_none), [`DOM_KIND_ELEMENT`](#dom_kind_element), [`DOM_KIND_TEXT`](#dom_kind_text), [`DOM_KIND_COMMENT`](#dom_kind_comment), [`DOM_MAX_HANDLES`](#dom_max_handles)
 
 ## Type Diagram
@@ -42,7 +42,7 @@ typedef enum dom_status
 
 ### `dom_place`
 
-`enum` | [include/dom.h:206](../../include/dom.h#L206)
+`enum` | [include/dom.h:208](../../include/dom.h#L208)
 
 ```c
 typedef enum dom_place
@@ -409,27 +409,23 @@ Writes at most cap entries; returns the total attribute count (which may exceed 
 
 ---
 
-<a id="dom_text_content"></a>
+<a id="document"></a>
 
-### `dom_text_content`
+### `document`
 
-`function` `const` | [include/dom.h:146](../../include/dom.h#L146)
+`function` | [include/dom.h:147](../../include/dom.h#L147)
 
 ```c
-const char *dom_text_content(const dom_index *idx, dom_node_id node, size_t *len);
+* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len);
 ```
-
-Concatenated text content of node's subtree (borrowed, valid while idx/doc are alive), or NULL. *len (optional) excludes the NUL.
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `idx` | `dom_index *` |  |  |
-| `node` | `dom_node_id` |  |  |
-| `len` | `size_t *` |  |  |
+| `md` | `spec/dom. 12` |  |  |
 
-**Returns:** `char *`
+**Returns:** `* repeated reads never grow the`
 
 ---
 
@@ -437,7 +433,7 @@ Concatenated text content of node's subtree (borrowed, valid while idx/doc are a
 
 ### `dom_document_title`
 
-`function` `const` | [include/dom.h:149](../../include/dom.h#L149)
+`function` `const` | [include/dom.h:151](../../include/dom.h#L151)
 
 ```c
 const char *dom_document_title(const dom_index *idx, size_t *len);
@@ -460,7 +456,7 @@ Current document <title> text (borrowed), or NULL. *len excludes the NUL.
 
 ### `valid`
 
-`function` | [include/dom.h:154](../../include/dom.h#L154)
+`function` | [include/dom.h:156](../../include/dom.h#L156)
 
 ```c
 * detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never call lxb_dom_node_destroy. */ /* A counter that moves on every call that can change the
@@ -482,7 +478,7 @@ Current document <title> text (borrowed), or NULL. *len excludes the NUL.
 
 ### `DOM`
 
-`function` | [include/dom.h:165](../../include/dom.h#L165)
+`function` | [include/dom.h:167](../../include/dom.h#L167)
 
 ```c
 * DOM (a <canvas>'s pixels, spec/js_canvas.md 3), so the next derivation must not be skipped. */ void dom_note_repaint(dom_index *idx);
@@ -502,7 +498,7 @@ Current document <title> text (borrowed), or NULL. *len excludes the NUL.
 
 ### `cycle`
 
-`function` | [include/dom.h:188](../../include/dom.h#L188)
+`function` | [include/dom.h:190](../../include/dom.h#L190)
 
 ```c
 * Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */ dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child);
@@ -522,7 +518,7 @@ Current document <title> text (borrowed), or NULL. *len excludes the NUL.
 
 ### `parent`
 
-`function` | [include/dom.h:215](../../include/dom.h#L215)
+`function` | [include/dom.h:217](../../include/dom.h#L217)
 
 ```c
 * child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent, dom_place where, dom_node_id ref
@@ -542,7 +538,7 @@ Current document <title> text (borrowed), or NULL. *len excludes the NUL.
 
 ### `dom_node_kind`
 
-`function` | [include/dom.h:231](../../include/dom.h#L231)
+`function` | [include/dom.h:242](../../include/dom.h#L242)
 
 ```c
 int dom_node_kind(const dom_index *idx, dom_node_id node);
@@ -565,7 +561,7 @@ DOM_KIND_* of node, DOM_KIND_NONE for an invalid handle.
 
 ### `index`
 
-`function` | [include/dom.h:247](../../include/dom.h#L247)
+`function` | [include/dom.h:258](../../include/dom.h#L258)
 
 ```c
 * stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child);
@@ -585,7 +581,7 @@ DOM_KIND_* of node, DOM_KIND_NONE for an invalid handle.
 
 ### `length`
 
-`function` | [include/dom.h:272](../../include/dom.h#L272)
+`function` | [include/dom.h:283](../../include/dom.h#L283)
 
 ```c
 * length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard cap — OOM from malloc is the only limit. * Invalid handle / NULL out => DOM_ERR_NULL
@@ -605,7 +601,7 @@ DOM_KIND_* of node, DOM_KIND_NONE for an invalid handle.
 
 ### `process`
 
-`function` | [include/dom.h:279](../../include/dom.h#L279)
+`function` | [include/dom.h:290](../../include/dom.h#L290)
 
 ```c
 * modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next mutation of that node. */ const void *dom_native_node(const dom_index *idx, dom_node_id n
@@ -625,7 +621,7 @@ DOM_KIND_* of node, DOM_KIND_NONE for an invalid handle.
 
 ### `sight`
 
-`function` | [include/dom.h:284](../../include/dom.h#L284)
+`function` | [include/dom.h:295](../../include/dom.h#L295)
 
 ```c
 * first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change: dom_mutation_count does not move. DOM_NODE_NONE for NULL args, * a node kind the index ne
@@ -661,7 +657,7 @@ DOM_KIND_* of node, DOM_KIND_NONE for an invalid handle.
 
 ### `DOM_KIND_NONE`
 
-`macro` | [include/dom.h:222](../../include/dom.h#L222)
+`macro` | [include/dom.h:233](../../include/dom.h#L233)
 
 ```c
 #define DOM_KIND_NONE
@@ -677,7 +673,7 @@ node-level navigation or creation reaches them. Element-only functions reject th
 
 ### `DOM_KIND_ELEMENT`
 
-`macro` | [include/dom.h:223](../../include/dom.h#L223)
+`macro` | [include/dom.h:234](../../include/dom.h#L234)
 
 ```c
 #define DOM_KIND_ELEMENT
@@ -689,7 +685,7 @@ node-level navigation or creation reaches them. Element-only functions reject th
 
 ### `DOM_KIND_TEXT`
 
-`macro` | [include/dom.h:224](../../include/dom.h#L224)
+`macro` | [include/dom.h:235](../../include/dom.h#L235)
 
 ```c
 #define DOM_KIND_TEXT
@@ -703,7 +699,7 @@ the DOM nodeType numbers
 
 ### `DOM_KIND_COMMENT`
 
-`macro` | [include/dom.h:225](../../include/dom.h#L225)
+`macro` | [include/dom.h:236](../../include/dom.h#L236)
 
 ```c
 #define DOM_KIND_COMMENT
@@ -715,7 +711,7 @@ the DOM nodeType numbers
 
 ### `DOM_MAX_HANDLES`
 
-`macro` | [include/dom.h:228](../../include/dom.h#L228)
+`macro` | [include/dom.h:239](../../include/dom.h#L239)
 
 ```c
 #define DOM_MAX_HANDLES

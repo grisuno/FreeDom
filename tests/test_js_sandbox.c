@@ -277,6 +277,26 @@ static void test_memory_limit_is_enforced(void **state) {
     js_result_free(&r);
 }
 
+/* A trusted page's heap is raised after the context exists (the prewarmed one is built before the
+ * host is known): a 384 MiB buffer is out of memory at the default cap and fits after the raise. */
+static void test_memory_limit_can_be_raised(void **state) {
+    (void)state;
+    js_context *c = NULL;
+    assert_int_equal(js_context_new(NULL, &c), JS_OK);
+    static const char src[] = "new ArrayBuffer(384*1024*1024).byteLength";
+    js_result r;
+    memset(&r, 0, sizeof r);
+    assert_int_not_equal(js_eval(c, src, sizeof src - 1, &r), JS_OK);
+    js_result_free(&r);
+    assert_int_equal(js_set_memory_limit(c, 0), JS_ERR_NULL_ARG);      /* "no limit" is not representable */
+    assert_int_equal(js_set_memory_limit(c, (size_t)1 << 30), JS_OK);
+    memset(&r, 0, sizeof r);
+    assert_int_equal(js_eval(c, src, sizeof src - 1, &r), JS_OK);
+    assert_string_equal(r.value, "402653184");
+    js_result_free(&r);
+    js_context_free(c);
+}
+
 /* The engine stack cap follows the process stack (spec/js_sandbox.md section 3). */
 static void test_stack_limit_follows_process_stack(void **state) {
     (void)state;
@@ -736,6 +756,7 @@ static void test_realm_shares_time_budget(void **state) {
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_limits_default_is_secure),
+        cmocka_unit_test(test_memory_limit_can_be_raised),
         cmocka_unit_test(test_limits_default_heap_holds_real_bundles),
         cmocka_unit_test(test_limits_default_source_admits_real_bundles),
         cmocka_unit_test(test_validate_rejects_null),

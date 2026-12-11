@@ -1,6 +1,6 @@
 # include: subreq_batch
 
-*Community 17 | 3 files | cohesion 0.67*
+*Community 20 | 3 files | cohesion 0.67*
 
 ## Definition
 

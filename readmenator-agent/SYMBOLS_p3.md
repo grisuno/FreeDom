@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `bookmark_toggle_current` | function | `gui/bui_shared.h:30` | `void bookmark_toggle_current(browser_window *w);` |
+| `box_edge_px` | function | `gui/bui_shared.h:222` | `double box_edge_px(int wpx);` |
+| `box_forms_stacking_context` | function | `gui/bui_shared.h:375` | `int box_forms_stacking_context(const pv_box_def *def);` |
 | `box_ink_reach` | function | `gui/bui_shared.h:352` | `double box_ink_reach(const rc_box *bx);` |
 | `box_line_visible` | function | `gui/bui_shared.h:286` | `int box_line_visible(int style);` |
 | `box_pad_px` | function | `gui/bui_shared.h:223` | `double box_pad_px(int px_val, int pct_pm, double cb_w);` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `gui_net_ctx` | struct | `gui/bui_window.h:780` | `` |
 | `gui_sub_prep` | struct | `gui/bui_window.h:769` | `` |
 | `l` | type_alias | `gui/bui_window.h:851` | `typedef struct gui_load { pgl_load l;` |
-| `landed` | function | `gui/bui_window.h:436` | `* yet when the document landed (spec/anchor.md);` |
-| `ln` | type_alias | `gui/bui_window.h:768` | `typedef struct gui_sub_prep { ln_result ln;` |
-| `main` | function | `gui/bui_window.h:626` | `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...` |
 
 Next: [SYMBOLS_p4.md](SYMBOLS_p4.md)

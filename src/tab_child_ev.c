@@ -560,6 +560,7 @@ void tab_worker_run(int rfd, int wfd) {
      * stacks means even a seccomp bypass finds no network to reach. */
     os_isolate_namespaces();
     os_no_dump();
+    (void)os_cap_memory(FC_WORKER_DATA_BYTES);   /* best-effort like the two above */
     os_landlock_restrict(NULL, 0);
     uint8_t hs = (os_harden(OS_VIOLATION_KILL) == OS_OK) ? TAB_READY : TAB_NO_CONFINE;
     if (tab_write_full(wfd, &hs, 1) != 0 || hs != TAB_READY) {

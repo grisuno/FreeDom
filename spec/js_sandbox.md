@@ -119,6 +119,11 @@ void      js_result_free(js_result *res);
 ### Configuración por defecto (Secure by Default)
 - `max_source_bytes  = JS_DEFAULT_MAX_SOURCE`   (4 MiB).
 - `memory_limit_bytes = JS_DEFAULT_MEM_LIMIT`   (256 MiB: un bundle real como el de YouTube desbordaba los 64 MiB anteriores; JS corre solo en hosts allow∩js)
+  - `js_set_memory_limit(ctx, bytes)` lo reemplaza en un contexto ya creado (el precalentado se
+    crea antes de saber el host): el worker lo sube a `FC_TRUSTED_JS_HEAP_BYTES` (2 GiB) para una
+    página allow∩js, dentro del `RLIMIT_DATA` de 4 GiB. `bytes == 0` ⇒ `JS_ERR_NULL_ARG` ("sin
+    límite" sigue sin ser representable). Antes un `ArrayBuffer` de 256 MiB era *out of memory*
+    (Firefox lo da). Test: `test_memory_limit_can_be_raised` (tanda 124).
 - `max_stack_bytes    = JS_DEFAULT_STACK_LIMIT` (256 KiB).
 - `time_budget_ms     = JS_DEFAULT_TIME_BUDGET` (1000 ms).
 

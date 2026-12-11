@@ -7,6 +7,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "page_view_internal.h"
+#include "style_set.h"
 
 static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr);
 pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,
@@ -1294,36 +1295,85 @@ static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr
     return maxc;
 }
 
+/* The single text child of <style> n (its whole sheet), or NULL when it has none or several:
+ * only a one-piece sheet is compared for duplicates (spec/style_set.md). */
+static const char *style_single_text(const lxb_dom_node_t *n, size_t *len) {
+    const char *one = NULL;
+    *len = 0;
+    for (const lxb_dom_node_t *k = n->first_child; k != NULL; k = k->next) {
+        if (k->type != LXB_DOM_NODE_TYPE_TEXT) continue;
+        if (one != NULL) { *len = 0; return NULL; }
+        const lxb_dom_text_t *txt = lxb_dom_interface_text((lxb_dom_node_t *)k);
+        one = (const char *)txt->char_data.data.data;
+        *len = txt->char_data.data.length;
+    }
+    return one;
+}
+
+/* Appends the text children of <style> n to buf, capped at PV_MAX_STYLE_BYTES. 0, or -1 on OOM. */
+static int append_style_text(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap) {
+    for (lxb_dom_node_t *k = n->first_child; k != NULL; k = k->next) {
+        if (k->type != LXB_DOM_NODE_TYPE_TEXT) continue;
+        lxb_dom_text_t *txt = lxb_dom_interface_text(k);
+        const char *raw = (const char *)txt->char_data.data.data;
+        size_t rl = txt->char_data.data.length;
+        if (raw == NULL || rl == 0) continue;
+        if (rl > PV_MAX_STYLE_BYTES - *len) rl = PV_MAX_STYLE_BYTES - *len;
+        if (rl == 0) break;
+        if (*len + rl + 1 > *cap) {
+            size_t nc = *cap ? *cap * 2 : 1024;
+            while (nc < *len + rl + 1) nc *= 2;
+            char *g = (char *)realloc(*buf, nc);
+            if (g == NULL) return -1;
+            *buf = g;
+            *cap = nc;
+        }
+        memcpy(*buf + *len, raw, rl);
+        *len += rl;
+    }
+    return 0;
+}
+
 /* Concatenates the text of every <style> element in the document (head included)
- * into one owned, NUL-terminated buffer, capped at PV_MAX_STYLE_BYTES. Returns NULL
- * when there is no <style> (or on OOM, treated by the caller as "no author CSS").
- * *outlen receives the length. */
+ * into one owned, NUL-terminated buffer, capped at PV_MAX_STYLE_BYTES. An earlier sheet
+ * byte-identical to a later one is skipped (sts_keep_mask: the later copy dominates it).
+ * Returns NULL when there is no <style> (or on OOM, treated by the caller as "no author
+ * CSS"). *outlen receives the length. */
 static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen) {
     *outlen = 0;
-    size_t cap = 0, len = 0;
+    size_t ns = 0;
+    for (lxb_dom_node_t *n = root; n != NULL; n = node_next(n, root))
+        if (n->type == LXB_DOM_NODE_TYPE_ELEMENT && node_tag(n) == LXB_TAG_STYLE) ++ns;
+    if (ns == 0) return NULL;
+    lxb_dom_node_t **nodes = (lxb_dom_node_t **)calloc(ns, sizeof *nodes);
+    const char **txt = (const char **)calloc(ns, sizeof *txt);
+    size_t *tl = (size_t *)calloc(ns, sizeof *tl);
+    unsigned char *keep = (unsigned char *)calloc(ns, 1);
     char *buf = NULL;
-    for (lxb_dom_node_t *n = root; n != NULL && len < PV_MAX_STYLE_BYTES;
-         n = node_next(n, root)) {
+    size_t cap = 0, len = 0;
+    if (nodes == NULL || txt == NULL || tl == NULL || keep == NULL) goto done;
+    size_t k = 0;
+    for (lxb_dom_node_t *n = root; n != NULL && k < ns; n = node_next(n, root)) {
         if (n->type != LXB_DOM_NODE_TYPE_ELEMENT || node_tag(n) != LXB_TAG_STYLE) continue;
-        for (lxb_dom_node_t *k = n->first_child; k != NULL; k = k->next) {
-            if (k->type != LXB_DOM_NODE_TYPE_TEXT) continue;
-            lxb_dom_text_t *txt = lxb_dom_interface_text(k);
-            const char *raw = (const char *)txt->char_data.data.data;
-            size_t rl = txt->char_data.data.length;
-            if (raw == NULL || rl == 0) continue;
-            if (rl > PV_MAX_STYLE_BYTES - len) rl = PV_MAX_STYLE_BYTES - len;
-            if (rl == 0) break;
-            if (len + rl + 1 > cap) {
-                size_t nc = cap ? cap * 2 : 1024;
-                while (nc < len + rl + 1) nc *= 2;
-                char *g = (char *)realloc(buf, nc);
-                if (g == NULL) { free(buf); return NULL; }
-                buf = g; cap = nc;
-            }
-            memcpy(buf + len, raw, rl);
-            len += rl;
+        nodes[k] = n;
+        txt[k] = style_single_text(n, &tl[k]);
+        ++k;
+    }
+    (void)sts_keep_mask(txt, tl, k, keep);
+    for (size_t i = 0; i < k && len < PV_MAX_STYLE_BYTES; ++i) {
+        if (!keep[i]) continue;
+        if (append_style_text(nodes[i], &buf, &len, &cap) != 0) {
+            free(buf);
+            buf = NULL;
+            len = 0;
+            break;
         }
     }
+done:
+    free(nodes);
+    free(txt);
+    free(tl);
+    free(keep);
     if (buf != NULL) buf[len] = '\0';
     *outlen = len;
     return buf;

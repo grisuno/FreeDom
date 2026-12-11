@@ -1,6 +1,6 @@
 # Documentation Coverage
 
-Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data members are excluded from the ratio.
+Overall: **40.7%** (2599 of 6388 public modules, types, and callables). Data members are excluded from the ratio.
 
 [Back to index](index.md)
 
@@ -9,10 +9,10 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | Kind | Documented | Total | Coverage |
 |---|---|---|---|
 | enum | 82 | 192 | 42.7% |
-| function | 1648 | 4088 | 40.3% |
-| macro | 469 | 1018 | 46.1% |
+| function | 1649 | 4099 | 40.2% |
+| macro | 470 | 1022 | 46.0% |
 | method | 0 | 28 | 0.0% |
-| module | 90 | 421 | 21.4% |
+| module | 91 | 424 | 21.5% |
 | struct | 161 | 400 | 40.2% |
 | type_alias | 146 | 223 | 65.5% |
 
@@ -64,7 +64,7 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`src/form.c`](modules/src.form.c.md) | 0 | 3 | 0.0% |
 | [`src/frame_clock.c`](modules/src.frame_clock.c.md) | 0 | 5 | 0.0% |
 | [`src/js_custom_elements.c`](modules/src.js_custom_elements.c.md) | 0 | 2 | 0.0% |
-| [`src/js_dom_ext.c`](modules/src.js_dom_ext.c.md) | 0 | 11 | 0.0% |
+| [`src/js_dom_ext.c`](modules/src.js_dom_ext.c.md) | 0 | 12 | 0.0% |
 | [`src/js_env.c`](modules/src.js_env.c.md) | 0 | 8 | 0.0% |
 | [`src/js_wasm.c`](modules/src.js_wasm.c.md) | 0 | 7 | 0.0% |
 | [`src/js_webgl.c`](modules/src.js_webgl.c.md) | 0 | 5 | 0.0% |
@@ -121,6 +121,7 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`include/profile.h`](modules/include.profile.h.md) | 2 | 9 | 22.2% |
 | [`src/css_gradient.c`](modules/src.css_gradient.c.md) | 4 | 18 | 22.2% |
 | [`src/url.c`](modules/src.url.c.md) | 4 | 18 | 22.2% |
+| [`src/dom.c`](modules/src.dom.c.md) | 13 | 58 | 22.4% |
 | [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) | 7 | 31 | 22.6% |
 | [`src/gpu_exec.c`](modules/src.gpu_exec.c.md) | 3 | 13 | 23.1% |
 | [`src/tab_parent.c`](modules/src.tab_parent.c.md) | 9 | 39 | 23.1% |
@@ -129,7 +130,6 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`include/canvas2d.h`](modules/include.canvas2d.h.md) | 13 | 52 | 25.0% |
 | [`include/js_env.h`](modules/include.js_env.h.md) | 1 | 4 | 25.0% |
 | [`include/webfont_load.h`](modules/include.webfont_load.h.md) | 2 | 8 | 25.0% |
-| [`src/dom.c`](modules/src.dom.c.md) | 14 | 56 | 25.0% |
 | [`src/net_realm.c`](modules/src.net_realm.c.md) | 2 | 8 | 25.0% |
 | [`src/wl_display.c`](modules/src.wl_display.c.md) | 2 | 8 | 25.0% |
 | [`tools.ffgeom`](modules/tools.ffgeom.py.md) | 2 | 8 | 25.0% |
@@ -143,6 +143,7 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`src/css_computed.c`](modules/src.css_computed.c.md) | 2 | 7 | 28.6% |
 | [`src/css_counter.c`](modules/src.css_counter.c.md) | 6 | 21 | 28.6% |
 | [`src/browser.c`](modules/src.browser.c.md) | 11 | 38 | 28.9% |
+| [`src/secure_fetch.c`](modules/src.secure_fetch.c.md) | 16 | 54 | 29.6% |
 | [`gui/bui_export.c`](modules/gui.bui_export.c.md) | 6 | 20 | 30.0% |
 | [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) | 3 | 10 | 30.0% |
 | [`gui/bui_menu.c`](modules/gui.bui_menu.c.md) | 3 | 10 | 30.0% |
@@ -151,9 +152,8 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`include/pdf_export.h`](modules/include.pdf_export.h.md) | 3 | 10 | 30.0% |
 | [`src/media_decoder.c`](modules/src.media_decoder.c.md) | 3 | 10 | 30.0% |
 | [`src/page_view_internal.h`](modules/src.page_view_internal.h.md) | 58 | 193 | 30.1% |
-| [`src/secure_fetch.c`](modules/src.secure_fetch.c.md) | 16 | 53 | 30.2% |
+| [`src/os_sandbox.c`](modules/src.os_sandbox.c.md) | 13 | 43 | 30.2% |
 | [`include/tls_impersonate.h`](modules/include.tls_impersonate.h.md) | 7 | 23 | 30.4% |
-| [`src/os_sandbox.c`](modules/src.os_sandbox.c.md) | 12 | 39 | 30.8% |
 | [`src/prefs.c`](modules/src.prefs.c.md) | 4 | 13 | 30.8% |
 | [`src/tab_internal.h`](modules/src.tab_internal.h.md) | 30 | 95 | 31.6% |
 | [`include/frame_broker.h`](modules/include.frame_broker.h.md) | 7 | 22 | 31.8% |
@@ -221,12 +221,12 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`tools.guiscroll`](modules/tools.guiscroll.py.md) | 2 | 5 | 40.0% |
 | [`tools.snapshot`](modules/tools.snapshot.py.md) | 2 | 5 | 40.0% |
 | [`gui/bui_items.c`](modules/gui.bui_items.c.md) | 15 | 37 | 40.5% |
+| [`src/js_sandbox.c`](modules/src.js_sandbox.c.md) | 15 | 37 | 40.5% |
 | [`include/identity.h`](modules/include.identity.h.md) | 9 | 22 | 40.9% |
 | [`src/css_color.c`](modules/src.css_color.c.md) | 7 | 17 | 41.2% |
 | [`include/box_tree.h`](modules/include.box_tree.h.md) | 15 | 36 | 41.7% |
 | [`include/page_load.h`](modules/include.page_load.h.md) | 5 | 12 | 41.7% |
 | [`src/hostblock.c`](modules/src.hostblock.c.md) | 5 | 12 | 41.7% |
-| [`src/js_sandbox.c`](modules/src.js_sandbox.c.md) | 15 | 36 | 41.7% |
 | [`src/tab_child.c`](modules/src.tab_child.c.md) | 10 | 24 | 41.7% |
 | [`src/css_expand_fx.c`](modules/src.css_expand_fx.c.md) | 14 | 33 | 42.4% |
 | [`include/css_color.h`](modules/include.css_color.h.md) | 3 | 7 | 42.9% |
@@ -281,6 +281,7 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`fuzz/fuzz_settings_page.c`](modules/fuzz.fuzz_settings_page.c.md) | 1 | 2 | 50.0% |
 | [`fuzz/fuzz_site_panel.c`](modules/fuzz.fuzz_site_panel.c.md) | 1 | 2 | 50.0% |
 | [`fuzz/fuzz_smooth_scroll.c`](modules/fuzz.fuzz_smooth_scroll.c.md) | 1 | 2 | 50.0% |
+| [`fuzz/fuzz_style_set.c`](modules/fuzz.fuzz_style_set.c.md) | 1 | 2 | 50.0% |
 | [`fuzz/fuzz_text_case.c`](modules/fuzz.fuzz_text_case.c.md) | 1 | 2 | 50.0% |
 | [`fuzz/fuzz_wasm.c`](modules/fuzz.fuzz_wasm.c.md) | 1 | 2 | 50.0% |
 | [`fuzz/fuzz_webfont.c`](modules/fuzz.fuzz_webfont.c.md) | 1 | 2 | 50.0% |
@@ -297,6 +298,7 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`include/js_intl.h`](modules/include.js_intl.h.md) | 1 | 2 | 50.0% |
 | [`include/popup_link.h`](modules/include.popup_link.h.md) | 8 | 16 | 50.0% |
 | [`include/sha2.h`](modules/include.sha2.h.md) | 3 | 6 | 50.0% |
+| [`include/style_set.h`](modules/include.style_set.h.md) | 1 | 2 | 50.0% |
 | [`src/block_flow.c`](modules/src.block_flow.c.md) | 2 | 4 | 50.0% |
 | [`src/input_queue.c`](modules/src.input_queue.c.md) | 4 | 8 | 50.0% |
 | [`src/js_custom_elements.h`](modules/src.js_custom_elements.h.md) | 1 | 2 | 50.0% |
@@ -308,6 +310,7 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`src/js_policy.c`](modules/src.js_policy.c.md) | 3 | 6 | 50.0% |
 | [`src/net_guard.c`](modules/src.net_guard.c.md) | 5 | 10 | 50.0% |
 | [`src/render_policy.c`](modules/src.render_policy.c.md) | 3 | 6 | 50.0% |
+| [`src/style_set.c`](modules/src.style_set.c.md) | 1 | 2 | 50.0% |
 | [`src/text_case.c`](modules/src.text_case.c.md) | 3 | 6 | 50.0% |
 | [`src/ui_layout.c`](modules/src.ui_layout.c.md) | 2 | 4 | 50.0% |
 | [`src/web_storage.c`](modules/src.web_storage.c.md) | 6 | 12 | 50.0% |
@@ -317,9 +320,10 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`tools.guitime`](modules/tools.guitime.py.md) | 2 | 4 | 50.0% |
 | [`tools.prune`](modules/tools.prune.py.md) | 1 | 2 | 50.0% |
 | [`tools.snapshot_age`](modules/tools.snapshot_age.py.md) | 1 | 2 | 50.0% |
+| [`include/dom.h`](modules/include.dom.h.md) | 18 | 35 | 51.4% |
+| [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) | 26 | 50 | 52.0% |
 | [`gui/bui_chrome.c`](modules/gui.bui_chrome.c.md) | 19 | 36 | 52.8% |
 | [`include/perf_trace.h`](modules/include.perf_trace.h.md) | 9 | 17 | 52.9% |
-| [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) | 26 | 49 | 53.1% |
 | [`include/flex_layout.h`](modules/include.flex_layout.h.md) | 25 | 47 | 53.2% |
 | [`include/textfield.h`](modules/include.textfield.h.md) | 8 | 15 | 53.3% |
 | [`gui/browser_ui_internal.h`](modules/gui.browser_ui_internal.h.md) | 15 | 28 | 53.6% |
@@ -330,7 +334,6 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`include/tab.h`](modules/include.tab.h.md) | 41 | 76 | 53.9% |
 | [`src/css_select.c`](modules/src.css_select.c.md) | 13 | 24 | 54.2% |
 | [`src/pv_style.c`](modules/src.pv_style.c.md) | 13 | 24 | 54.2% |
-| [`include/dom.h`](modules/include.dom.h.md) | 19 | 35 | 54.3% |
 | [`gui/bui_load.c`](modules/gui.bui_load.c.md) | 30 | 55 | 54.5% |
 | [`include/hls.h`](modules/include.hls.h.md) | 6 | 11 | 54.5% |
 | [`include/request_policy.h`](modules/include.request_policy.h.md) | 6 | 11 | 54.5% |
@@ -423,10 +426,10 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 | [`include/mask_cache.h`](modules/include.mask_cache.h.md) | 9 | 11 | 81.8% |
 | [`src/sheet_cache.c`](modules/src.sheet_cache.c.md) | 9 | 11 | 81.8% |
 | [`src/js_geom.c`](modules/src.js_geom.c.md) | 11 | 13 | 84.6% |
+| [`include/freedom_config.h`](modules/include.freedom_config.h.md) | 41 | 48 | 85.4% |
 | [`gui/bui_theme.c`](modules/gui.bui_theme.c.md) | 6 | 7 | 85.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) | 6 | 7 | 85.7% |
 | [`src/pres_hints.c`](modules/src.pres_hints.c.md) | 6 | 7 | 85.7% |
-| [`include/freedom_config.h`](modules/include.freedom_config.h.md) | 40 | 46 | 87.0% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | 8 | 9 | 88.9% |
 | [`src/fb_panes.c`](modules/src.fb_panes.c.md) | 8 | 9 | 88.9% |
 | [`include/compositor.h`](modules/include.compositor.h.md) | 10 | 11 | 90.9% |
@@ -446,7 +449,7 @@ Overall: **40.8%** (2596 of 6370 public modules, types, and callables). Data mem
 
 DOC001 undocumented public item, DOC002 parameter not documented, DOC003 documented parameter missing from the signature (stale doc), DOC004 return value not documented, DOC005 raised exception not documented.
 
-DOC001: 3774, DOC004: 1
+DOC001: 3789, DOC004: 1
 
 - DOC004 `app.py:47` return value of run_freedom_headless is not documented
 - DOC001 `docker-entrypoint.sh:1` module docker-entrypoint.sh is not documented
@@ -541,6 +544,7 @@ DOC001: 3774, DOC004: 1
 - DOC001 `fuzz/fuzz_settings_page.c:18` function LLVMFuzzerTestOneInput is not documented
 - DOC001 `fuzz/fuzz_site_panel.c:33` function LLVMFuzzerTestOneInput is not documented
 - DOC001 `fuzz/fuzz_smooth_scroll.c:18` function LLVMFuzzerTestOneInput is not documented
+- DOC001 `fuzz/fuzz_style_set.c:25` function LLVMFuzzerTestOneInput is not documented
 - DOC001 `fuzz/fuzz_svg_render.c:1` module fuzz/fuzz_svg_render.c is not documented
 - DOC001 `fuzz/fuzz_svg_render.c:24` function LLVMFuzzerTestOneInput is not documented
 - DOC001 `fuzz/fuzz_table_layout.c:15` struct attr_src is not documented
@@ -568,12 +572,12 @@ DOC001: 3774, DOC004: 1
 - DOC001 `gui/browser_ui.c:149` function element is not documented
 - DOC001 `gui/browser_ui.c:288` function load_current is not documented
 - DOC001 `gui/browser_ui.c:675` function scroll_animate_to is not documented
-- DOC001 `gui/browser_ui.c:883` function ui_run_browser is not documented
-- DOC001 `gui/browser_ui.c:908` function saving is not documented
-- DOC001 `gui/browser_ui.c:1014` function redraws is not documented
-- DOC001 `gui/browser_ui.c:1027` function moves is not documented
-- DOC001 `gui/browser_ui.c:1355` function flow is not documented
-- DOC001 `gui/browser_ui.c:1377` function cost is not documented
+- DOC001 `gui/browser_ui.c:884` function ui_run_browser is not documented
+- DOC001 `gui/browser_ui.c:909` function saving is not documented
+- DOC001 `gui/browser_ui.c:1015` function redraws is not documented
+- DOC001 `gui/browser_ui.c:1028` function moves is not documented
+- DOC001 `gui/browser_ui.c:1356` function flow is not documented
+- DOC001 `gui/browser_ui.c:1378` function cost is not documented
 - DOC001 `gui/browser_ui_internal.h:1` module gui/browser_ui_internal.h is not documented
 - DOC001 `gui/browser_ui_internal.h:31` macro UI_TEXT_MARGIN is not documented
 - DOC001 `gui/browser_ui_internal.h:41` struct ui_rgb is not documented
@@ -947,5 +951,4 @@ DOC001: 3774, DOC004: 1
 - DOC001 `gui/bui_shared.h:76` function apply_operator_override is not documented
 - DOC001 `gui/bui_shared.h:78` function net_ctx_lock is not documented
 - DOC001 `gui/bui_shared.h:79` function net_ctx_unlock is not documented
-- DOC001 `gui/bui_shared.h:80` function gui_subresource_fetch is not documented
-- ... 3275 more in `api/warnings.jsonl`
+- ... 3290 more in `api/warnings.jsonl`

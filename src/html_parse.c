@@ -203,9 +203,14 @@ hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count) {
             if (tval != NULL) type = dup_bytes(tval, tlen);
         }
         if (cls == SCRIPT_INLINE) {
-            const lxb_char_t *t = lxb_dom_node_text_content(n, &tl);
-            if (t == NULL || tl == 0) { free(type); continue; }
+            lxb_char_t *t = lxb_dom_node_text_content(n, &tl);
+            if (t == NULL || tl == 0) {
+                if (t != NULL) lxb_dom_document_destroy_text(n->owner_document, t);
+                free(type);
+                continue;
+            }
             text = dup_bytes(t, tl);
+            lxb_dom_document_destroy_text(n->owner_document, t);
             if (text == NULL) { free(type); hp_free_scripts(list, count); return NULL; }
         } else {
             src = dup_bytes(sattr, slen);

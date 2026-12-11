@@ -3,6 +3,26 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `forms_add` | function | `src/pv_media.c:320` | `int forms_add(form_table *ft, const lxb_dom_node_t *node)` |
+| `forms_free` | function | `src/pv_media.c:292` | `void forms_free(form_table *ft)` |
+| `present` | function | `src/pv_media.c:15` | `* when no width descriptors are present (density-only or bare URLs). */ void srcset_best_url(cons...` |
+| `srcset_slot_width` | function | `src/pv_media.c:110` | `int srcset_slot_width(const lxb_char_t *sizes, size_t slen,                               int vie...` |
+| `string` | function | `src/pv_media.c:220` | `* Returns a heap string (caller frees) or NULL when neither carries a class —  * NULL simply mean...` |
+| `under_unrendered` | function | `src/pv_media.c:356` | `static int under_unrendered(const lxb_dom_node_t *n, const lxb_dom_node_t *el)` |
+| `_POSIX_C_SOURCE` | macro | `src/pv_style.c:6` | `#define _POSIX_C_SOURCE` |
+| `box_reg_id_ex` | function | `src/pv_style.c:608` | `int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,                ...` |
+| `builder` | function | `src/pv_style.c:753` | `* unresolvable in this flat builder (no containing width in hand). box-sizing:border-box  * (the ...` |
+| `cached_element_style` | function | `src/pv_style.c:509` | `css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet,                    ...` |
+| `cached_element_style_ref` | function | `src/pv_style.c:408` | `const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet,         ...` |
+| `cached_pseudo_style` | function | `src/pv_style.c:675` | `css_style cached_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet,                     ...` |
+| `css_replaced_h_fixed` | function | `src/pv_style.c:735` | `int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet,                          ...` |
+| `css_to_fx_justify` | function | `src/pv_style.c:782` | `int css_to_fx_justify(css_justify j)` |
+| `css_width_declared` | function | `src/pv_style.c:592` | `static int css_width_declared(const css_style *cs)` |
+| `inherited_text_color` | function | `src/pv_style.c:571` | `int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet,                     ...` |
+| `is_inline_container_style` | function | `src/pv_style.c:584` | `int is_inline_container_style(const css_style *cs)` |
+| `none` | function | `src/pv_style.c:613` | `* inherited when it declares none (every hamburger bar and divider drawn as * a coloured empty box). A box cannot...` |
+| `parent_is_author_container` | function | `src/pv_style.c:599` | `int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet,               ...` |
+| `pseudo_inline_box` | function | `src/pv_style.c:19` | `int pseudo_inline_box(const css_style *ps)` |
 | `pseudo_is_block` | function | `src/pv_style.c:36` | `int pseudo_is_block(const css_style *ps)` |
 | `pseudo_is_oof` | function | `src/pv_style.c:11` | `int pseudo_is_oof(const css_style *ps)` |
 | `pseudo_key` | function | `src/pv_style.c:42` | `const void *pseudo_key(const lxb_dom_node_t *el, int which)` |
@@ -89,31 +109,31 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `srq_smooth` | function | `src/scroll_req.c:110` | `int srq_smooth(const srq_req *r, int root_smooth)` |
 | `srq_target` | function | `src/scroll_req.c:80` | `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom,             ...` |
 | `SF_GUARD_HOST_MAX` | macro | `src/secure_fetch.c:535` | `#define SF_GUARD_HOST_MAX` |
-| `SF_RCACHE_SLOTS` | macro | `src/secure_fetch.c:1289` | `#define SF_RCACHE_SLOTS` |
-| `SF_RCACHE_TTL_S` | macro | `src/secure_fetch.c:1290` | `#define SF_RCACHE_TTL_S` |
+| `SF_RCACHE_SLOTS` | macro | `src/secure_fetch.c:1310` | `#define SF_RCACHE_SLOTS` |
+| `SF_RCACHE_TTL_S` | macro | `src/secure_fetch.c:1311` | `#define SF_RCACHE_TTL_S` |
 | `_POSIX_C_SOURCE` | macro | `src/secure_fetch.c:12` | `#define _POSIX_C_SOURCE` |
-| `add_header` | function | `src/secure_fetch.c:916` | `static int add_header(struct curl_slist **h, const char *line)` |
+| `add_header` | function | `src/secure_fetch.c:931` | `static int add_header(struct curl_slist **h, const char *line)` |
 | `body_sink` | struct | `src/secure_fetch.c:512` | `` |
 | `ci_index` | function | `src/secure_fetch.c:61` | `static long ci_index(const char *haystack, const char *needle)` |
 | `ci_starts_with` | function | `src/secure_fetch.c:49` | `static int ci_starts_with(const char *haystack, const char *prefix)` |
-| `copy_bounded` | function | `src/secure_fetch.c:561` | `static void copy_bounded(char *dst, size_t dstsz, const char *src)` |
+| `copy_bounded` | function | `src/secure_fetch.c:567` | `static void copy_bounded(char *dst, size_t dstsz, const char *src)` |
 | `copy_checked` | function | `src/secure_fetch.c:361` | `static int copy_checked(char *dst, size_t dstsz, const char *src)` |
-| `database` | function | `src/secure_fetch.c:576` | `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...` |
+| `database` | function | `src/secure_fetch.c:582` | `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...` |
 | `fetch_ctx` | struct | `src/secure_fetch.c:537` | `` |
-| `get_negotiated_group_name` | function | `src/secure_fetch.c:572` | `static const char *get_negotiated_group_name(SSL *ssl)` |
-| `group` | function | `src/secure_fetch.c:590` | `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);` |
-| `header_cb` | function | `src/secure_fetch.c:641` | `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)` |
+| `get_negotiated_group_name` | function | `src/secure_fetch.c:578` | `static const char *get_negotiated_group_name(SSL *ssl)` |
+| `group` | function | `src/secure_fetch.c:596` | `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);` |
+| `header_cb` | function | `src/secure_fetch.c:647` | `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)` |
 | `header_value_clean` | function | `src/secure_fetch.c:267` | `static int header_value_clean(const char *s)` |
-| `inspect_chain` | function | `src/secure_fetch.c:740` | `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)` |
+| `inspect_chain` | function | `src/secure_fetch.c:746` | `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)` |
 | `module` | function | `src/secure_fetch.c:435` | `* pure url module (DRY);` |
-| `name_is_pq_sig` | function | `src/secure_fetch.c:730` | `static int name_is_pq_sig(int pknid)` |
+| `name_is_pq_sig` | function | `src/secure_fetch.c:736` | `static int name_is_pq_sig(int pknid)` |
 | `progress` | function | `src/secure_fetch.c:521` | `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);` |
-| `rcache_put_ram` | function | `src/secure_fetch.c:1322` | `static int rcache_put_ram(const char *from, const char *to, time_t now)` |
-| `redirect` | function | `src/secure_fetch.c:1012` | `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a      * different orig...` |
-| `refused` | function | `src/secure_fetch.c:798` | `* a private peer is then refused (fail closed). */ static void sf_guard_init(fetch_ctx *ctx, cons...` |
+| `rcache_put_ram` | function | `src/secure_fetch.c:1343` | `static int rcache_put_ram(const char *from, const char *to, time_t now)` |
+| `redirect` | function | `src/secure_fetch.c:1027` | `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a      * different orig...` |
+| `refused` | function | `src/secure_fetch.c:804` | `* a private peer is then refused (fail closed). */ static void sf_guard_init(fetch_ctx *ctx, cons...` |
 | `sf_accept_language_or_default` | function | `src/secure_fetch.c:277` | `const char *sf_accept_language_or_default(const char *lang)` |
-| `sf_attempt_get` | function | `src/secure_fetch.c:1643` | `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,         ...` |
-| `sf_attempt_post` | function | `src/secure_fetch.c:1649` | `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,        ...` |
+| `sf_attempt_get` | function | `src/secure_fetch.c:1668` | `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,         ...` |
+| `sf_attempt_post` | function | `src/secure_fetch.c:1674` | `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,        ...` |
 | `sf_check_chain_policy` | function | `src/secure_fetch.c:320` | `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)` |
 | `sf_check_group_is_pq` | function | `src/secure_fetch.c:311` | `sf_status sf_check_group_is_pq(const char *negotiated_group)` |
 | `sf_check_tls_version` | function | `src/secure_fetch.c:306` | `sf_status sf_check_tls_version(const char *negotiated_version)` |
@@ -123,54 +143,55 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `sf_cookie_line_matches` | function | `src/secure_fetch.c:118` | `int sf_cookie_line_matches(const char *line, const char *host, const char *path,                 ...` |
 | `sf_cookie_put` | function | `src/secure_fetch.c:217` | `void sf_cookie_put(const char *url, const char *namevalue)` |
 | `sf_document_url` | function | `src/secure_fetch.c:377` | `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)` |
-| `sf_downgrade_of` | function | `src/secure_fetch.c:1634` | `static int sf_downgrade_of(sf_policy p)` |
+| `sf_downgrade_of` | function | `src/secure_fetch.c:1659` | `static int sf_downgrade_of(sf_policy p)` |
 | `sf_enforce_policy` | function | `src/secure_fetch.c:330` | `sf_status sf_enforce_policy(const char *tls_version, const char *group,                          ...` |
-| `sf_fallback_policy` | function | `src/secure_fetch.c:1613` | `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)` |
-| `sf_get` | function | `src/secure_fetch.c:1269` | `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)` |
-| `sf_get_follow` | function | `src/secure_fetch.c:1380` | `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,                 ...` |
-| `sf_get_follow_navigable` | function | `src/secure_fetch.c:1674` | `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,             ...` |
+| `sf_fallback_policy` | function | `src/secure_fetch.c:1638` | `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)` |
+| `sf_get` | function | `src/secure_fetch.c:1290` | `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)` |
+| `sf_get_follow` | function | `src/secure_fetch.c:1401` | `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,                 ...` |
+| `sf_get_follow_navigable` | function | `src/secure_fetch.c:1701` | `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,             ...` |
 | `sf_global_init` | function | `src/secure_fetch.c:90` | `void sf_global_init(void)` |
-| `sf_guard_opensocket` | function | `src/secure_fetch.c:825` | `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,                    ...` |
-| `sf_guard_prereq` | function | `src/secure_fetch.c:852` | `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,            ...` |
+| `sf_guard_opensocket` | function | `src/secure_fetch.c:831` | `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,                    ...` |
+| `sf_guard_prereq` | function | `src/secure_fetch.c:858` | `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,            ...` |
 | `sf_header_value` | function | `src/secure_fetch.c:390` | `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)` |
 | `sf_impersonate_kex_groups` | function | `src/secure_fetch.c:281` | `const char *sf_impersonate_kex_groups(void)` |
 | `sf_impersonate_tls13_ciphers` | function | `src/secure_fetch.c:282` | `const char *sf_impersonate_tls13_ciphers(void)` |
 | `sf_is_redirect_code` | function | `src/secure_fetch.c:370` | `int sf_is_redirect_code(long http_code)` |
-| `sf_navigable` | function | `src/secure_fetch.c:1654` | `static sf_status sf_navigable(sf_attempt_fn attempt, const char *url, sf_config *cfg,            ...` |
+| `sf_may_resend` | function | `src/secure_fetch.c:1634` | `int sf_may_resend(int idempotent, int request_sent)` |
+| `sf_navigable` | function | `src/secure_fetch.c:1679` | `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,            ...` |
 | `sf_parse_location_header` | function | `src/secure_fetch.c:412` | `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)` |
-| `sf_perform` | function | `src/secure_fetch.c:1104` | `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,             ...` |
-| `sf_post` | function | `src/secure_fetch.c:1273` | `sf_status sf_post(const char *url, const sf_config *cfg,                   const void *body, size...` |
-| `sf_post_navigable` | function | `src/secure_fetch.c:1679` | `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,                   ...` |
-| `sf_rcache_clear` | function | `src/secure_fetch.c:1303` | `void sf_rcache_clear(void)` |
-| `sf_rcache_entry` | struct | `src/secure_fetch.c:1292` | `` |
-| `sf_rcache_get` | function | `src/secure_fetch.c:1351` | `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)` |
-| `sf_rcache_put` | function | `src/secure_fetch.c:1341` | `int sf_rcache_put(const char *from, const char *to, time_t now)` |
-| `sf_rcache_set_backing` | function | `src/secure_fetch.c:1314` | `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)` |
+| `sf_perform` | function | `src/secure_fetch.c:1119` | `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,             ...` |
+| `sf_post` | function | `src/secure_fetch.c:1294` | `sf_status sf_post(const char *url, const sf_config *cfg,                   const void *body, size...` |
+| `sf_post_navigable` | function | `src/secure_fetch.c:1706` | `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,                   ...` |
+| `sf_rcache_clear` | function | `src/secure_fetch.c:1324` | `void sf_rcache_clear(void)` |
+| `sf_rcache_entry` | struct | `src/secure_fetch.c:1313` | `` |
+| `sf_rcache_get` | function | `src/secure_fetch.c:1372` | `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)` |
+| `sf_rcache_put` | function | `src/secure_fetch.c:1362` | `int sf_rcache_put(const char *from, const char *to, time_t now)` |
+| `sf_rcache_set_backing` | function | `src/secure_fetch.c:1335` | `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)` |
 | `sf_resolve_redirect` | function | `src/secure_fetch.c:430` | `sf_status sf_resolve_redirect(const char *base_url, const char *location,                        ...` |
 | `sf_response_free` | function | `src/secure_fetch.c:482` | `void sf_response_free(sf_response *resp)` |
-| `sf_setup_handle` | function | `src/secure_fetch.c:930` | `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,            ...` |
+| `sf_setup_handle` | function | `src/secure_fetch.c:945` | `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,            ...` |
 | `sf_share_lock` | function | `src/secure_fetch.c:77` | `static void sf_share_lock(CURL *handle, curl_lock_data data,                           curl_lock_...` |
 | `sf_share_unlock` | function | `src/secure_fetch.c:83` | `static void sf_share_unlock(CURL *handle, curl_lock_data data, void *userptr)` |
 | `sf_url_host_path` | function | `src/secure_fetch.c:173` | `static int sf_url_host_path(const char *url, char *host, size_t hostsz,                          ...` |
 | `sf_url_is_http` | function | `src/secure_fetch.c:294` | `static int sf_url_is_http(const char *url)` |
 | `sf_user_agent_or_default` | function | `src/secure_fetch.c:273` | `const char *sf_user_agent_or_default(const char *ua)` |
 | `sf_validate_url` | function | `src/secure_fetch.c:286` | `sf_status sf_validate_url(const char *url)` |
-| `sf_ws` | struct | `src/secure_fetch.c:1466` | `` |
-| `sf_ws_close` | function | `src/secure_fetch.c:1602` | `void sf_ws_close(sf_ws *ws)` |
-| `sf_ws_fd` | function | `src/secure_fetch.c:1595` | `int sf_ws_fd(const sf_ws *ws)` |
-| `sf_ws_open` | function | `src/secure_fetch.c:1494` | `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)` |
-| `sf_ws_recv` | function | `src/secure_fetch.c:1573` | `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)` |
-| `sf_ws_send` | function | `src/secure_fetch.c:1550` | `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)` |
-| `sf_ws_url_check` | function | `src/secure_fetch.c:1473` | `sf_status sf_ws_url_check(const char *url)` |
+| `sf_ws` | struct | `src/secure_fetch.c:1487` | `` |
+| `sf_ws_close` | function | `src/secure_fetch.c:1623` | `void sf_ws_close(sf_ws *ws)` |
+| `sf_ws_fd` | function | `src/secure_fetch.c:1616` | `int sf_ws_fd(const sf_ws *ws)` |
+| `sf_ws_open` | function | `src/secure_fetch.c:1515` | `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)` |
+| `sf_ws_recv` | function | `src/secure_fetch.c:1594` | `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)` |
+| `sf_ws_send` | function | `src/secure_fetch.c:1571` | `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)` |
+| `sf_ws_url_check` | function | `src/secure_fetch.c:1494` | `sf_status sf_ws_url_check(const char *url)` |
 | `sink` | type_alias | `src/secure_fetch.c:536` | `typedef struct fetch_ctx { body_sink sink;` |
-| `this` | function | `src/secure_fetch.c:622` | `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...` |
+| `this` | function | `src/secure_fetch.c:628` | `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...` |
 | `tls_capture` | struct | `src/secure_fetch.c:525` | `` |
-| `tls_capture_from_ssl` | function | `src/secure_fetch.c:615` | `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)` |
-| `tls_capture_try` | function | `src/secure_fetch.c:605` | `static void tls_capture_try(tls_capture *cap)` |
-| `write_cb` | function | `src/secure_fetch.c:698` | `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)` |
-| `ws_free` | function | `src/secure_fetch.c:1485` | `static void ws_free(sf_ws *ws)` |
-| `ws_ssl_ctx_cb` | function | `src/secure_fetch.c:1459` | `static CURLcode ws_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)` |
-| `ws_ssl_info_cb` | function | `src/secure_fetch.c:1452` | `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)` |
+| `tls_capture_from_ssl` | function | `src/secure_fetch.c:621` | `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)` |
+| `tls_capture_try` | function | `src/secure_fetch.c:611` | `static void tls_capture_try(tls_capture *cap)` |
+| `write_cb` | function | `src/secure_fetch.c:704` | `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)` |
+| `ws_free` | function | `src/secure_fetch.c:1506` | `static void ws_free(sf_ws *ws)` |
+| `ws_ssl_ctx_cb` | function | `src/secure_fetch.c:1480` | `static CURLcode ws_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)` |
+| `ws_ssl_info_cb` | function | `src/secure_fetch.c:1473` | `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)` |
 | `STP_KEY_MAX` | macro | `src/settings_page.c:495` | `#define STP_KEY_MAX` |
 | `STP_NBOX` | macro | `src/settings_page.c:473` | `#define STP_NBOX` |
 | `STP_OK` | macro | `src/settings_page.c:199` | `#define STP_OK` |
@@ -240,6 +261,10 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `sms_jump` | function | `src/smooth_scroll.c:15` | `void sms_jump(sms_state *s, double pos)` |
 | `sms_retarget` | function | `src/smooth_scroll.c:21` | `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms)` |
 | `sms_sample` | function | `src/smooth_scroll.c:35` | `double sms_sample(sms_state *s, double now_ms)` |
+| `fnv1a` | function | `src/style_set.c:7` | `static uint64_t fnv1a(const char *s, size_t n)` |
+| `has_layer` | function | `src/style_set.c:18` | `static int has_layer(const char *s, size_t n)` |
+| `lower_ascii` | function | `src/style_set.c:13` | `static int lower_ascii(int c)` |
+| `sts_keep_mask` | function | `src/style_set.c:30` | `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep)` |
 | `_GNU_SOURCE` | macro | `src/subreq_batch.c:2` | `#define _GNU_SOURCE` |
 | `all_done_locked` | function | `src/subreq_batch.c:164` | `static int all_done_locked(const sqb *b)` |
 | `batch_destroy` | function | `src/subreq_batch.c:58` | `static void batch_destroy(sqb *b)` |
@@ -381,9 +406,9 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `tab_write_reply` | function | `src/tab.c:1153` | `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,                  ...` |
 | `tests` | function | `src/tab.c:239` | `* here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed...` |
 | `write_op` | function | `src/tab.c:784` | `int write_op(tab *t, uint8_t op)` |
-| `FB_MAX_FILE_BYTES` | function | `src/tab_child.c:1022` | `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify  * the stream. ...` |
+| `FB_MAX_FILE_BYTES` | function | `src/tab_child.c:1023` | `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify  * the stream. ...` |
 | `_GNU_SOURCE` | macro | `src/tab_child.c:6` | `#define _GNU_SOURCE` |
-| `budget_remaining_ms` | function | `src/tab_child.c:1052` | `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)` |
+| `budget_remaining_ms` | function | `src/tab_child.c:1053` | `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)` |
 | `buffer` | function | `src/tab_child.c:519` | `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...` |
 | `child_computed_style` | function | `src/tab_child.c:134` | `int child_computed_style(child_state *cs, dom_node_id h, css_style *st,                          ...` |
 | `child_cq` | function | `src/tab_child.c:30` | `pv_cq_src *child_cq(child_state *cs)` |
@@ -398,22 +423,22 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `child_sheets` | function | `src/tab_child.c:56` | `shc_cache *child_sheets(child_state *cs)` |
 | `child_start_parser_async` | function | `src/tab_child.c:367` | `int child_start_parser_async(child_state *cs, const char *src)` |
 | `child_write_subreq` | function | `src/tab_child.c:194` | `static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, const char *url, ...` |
-| `computed_signature` | function | `src/tab_child.c:91` | `static uint64_t computed_signature(const dom_index *idx)` |
-| `ctype_is_css` | function | `src/tab_child.c:1075` | `int ctype_is_css(const char *ctype)` |
-| `ctype_is_javascript` | function | `src/tab_child.c:1066` | `int ctype_is_javascript(const char *ctype)` |
+| `computed_signature` | function | `src/tab_child.c:91` | `static uint64_t computed_signature(dom_index *idx)` |
+| `ctype_is_css` | function | `src/tab_child.c:1076` | `int ctype_is_css(const char *ctype)` |
+| `ctype_is_javascript` | function | `src/tab_child.c:1067` | `int ctype_is_javascript(const char *ctype)` |
 | `fd_read_io` | function | `src/tab_child.c:262` | `static int fd_read_io(void *c, void *buf, size_t n)` |
 | `fd_write_io` | function | `src/tab_child.c:263` | `int fd_write_io(void *c, void *buf, size_t n)` |
-| `log_external_skip` | function | `src/tab_child.c:1083` | `void log_external_skip(fb_buffer *log, const char *kind, const char *why,                        ...` |
+| `log_external_skip` | function | `src/tab_child.c:1084` | `void log_external_skip(fb_buffer *log, const char *kind, const char *why,                        ...` |
 | `net_reply_free` | function | `src/tab_child.c:191` | `static void net_reply_free(net_reply *r)` |
 | `prof_lap` | function | `src/tab_child.c:412` | `void prof_lap(const char *what, double *t0)` |
 | `prof_now_ms` | function | `src/tab_child.c:402` | `double prof_now_ms(void)` |
 | `prof_on` | function | `src/tab_child.c:407` | `int prof_on(void)` |
-| `run` | function | `src/tab_child.c:1096` | `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).  * Call after every ...` |
+| `run` | function | `src/tab_child.c:1097` | `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).  * Call after every ...` |
 | `run_js` | function | `src/tab_child.c:423` | `* regardless of run_js (a no-JS load simply never records a request). */ /* Installs the page-ind...` |
 | `sig_mix` | function | `src/tab_child.c:83` | `static uint64_t sig_mix(uint64_t h, const char *s, size_t n)` |
-| `write_field` | function | `src/tab_child.c:555` | `static int write_field(int fd, const char *s)` |
-| `write_view` | function | `src/tab_child.c:561` | `int write_view(int wfd, const pv_view *v)` |
-| `write_view_raw` | function | `src/tab_child.c:572` | `static int write_view_raw(int wfd, const pv_view *v)` |
+| `write_field` | function | `src/tab_child.c:556` | `static int write_field(int fd, const char *s)` |
+| `write_view` | function | `src/tab_child.c:562` | `int write_view(int wfd, const pv_view *v)` |
+| `write_view_raw` | function | `src/tab_child.c:573` | `static int write_view_raw(int wfd, const pv_view *v)` |
 | `EPIPE` | function | `src/tab_child_ev.c:525` | `* surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();` |
 | `_GNU_SOURCE` | macro | `src/tab_child_ev.c:6` | `#define _GNU_SOURCE` |
 | `child_attach_canvases` | function | `src/tab_child_ev.c:443` | `void child_attach_canvases(js_context *js, pv_view *v)` |
@@ -471,30 +496,5 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `TAB_FRAME_OPENER_BIT` | macro | `src/tab_internal.h:133` | `#define TAB_FRAME_OPENER_BIT` |
 | `TAB_IOBUF_BYTES` | macro | `src/tab_internal.h:62` | `#define TAB_IOBUF_BYTES` |
 | `TAB_MAX_ASYNC_PENDING` | macro | `src/tab_internal.h:152` | `#define TAB_MAX_ASYNC_PENDING` |
-| `TAB_MAX_BATCH_BYTES` | macro | `src/tab_internal.h:155` | `#define TAB_MAX_BATCH_BYTES` |
-| `TAB_MAX_EXTERN_CSS` | macro | `src/tab_internal.h:255` | `#define TAB_MAX_EXTERN_CSS` |
-| `TAB_MAX_GEOM_WORDS` | macro | `src/tab_internal.h:138` | `#define TAB_MAX_GEOM_WORDS` |
-| `TAB_MAX_HIST_BYTES` | macro | `src/tab_internal.h:131` | `#define TAB_MAX_HIST_BYTES` |
-| `TAB_MAX_HIST_OPS` | macro | `src/tab_internal.h:130` | `#define TAB_MAX_HIST_OPS` |
-| `TAB_MAX_JS_JOBS` | macro | `src/tab_internal.h:161` | `#define TAB_MAX_JS_JOBS` |
-| `TAB_MAX_NET_ROUNDS` | macro | `src/tab_internal.h:153` | `#define TAB_MAX_NET_ROUNDS` |
-| `TAB_MAX_OPEN_BYTES` | macro | `src/tab_internal.h:135` | `#define TAB_MAX_OPEN_BYTES` |
-| `TAB_MAX_RUNS` | macro | `src/tab_internal.h:101` | `#define TAB_MAX_RUNS` |
-| `TAB_MAX_STORAGE` | macro | `src/tab_internal.h:126` | `#define TAB_MAX_STORAGE` |
-| `TAB_MAX_SUBREQ` | macro | `src/tab_internal.h:159` | `#define TAB_MAX_SUBREQ` |
-| `TAB_MAX_SUBRESOURCE` | macro | `src/tab_internal.h:160` | `#define TAB_MAX_SUBRESOURCE` |
-| `TAB_MAX_URL` | macro | `src/tab_internal.h:108` | `#define TAB_MAX_URL` |
-| `TAB_MAX_WS_MSG` | macro | `src/tab_internal.h:122` | `#define TAB_MAX_WS_MSG` |
-| `TAB_NET_WEBGL_BIT` | macro | `src/tab_internal.h:134` | `#define TAB_NET_WEBGL_BIT` |
-| `TAB_SCREEN_H` | macro | `src/tab_internal.h:89` | `#define TAB_SCREEN_H` |
-| `TAB_SCREEN_W` | macro | `src/tab_internal.h:88` | `#define TAB_SCREEN_W` |
-| `TAB_WIRE_A_N` | macro | `src/tab_internal.h:94` | `#define TAB_WIRE_A_N` |
-| `TAB_WIRE_BOX_F_N` | macro | `src/tab_internal.h:96` | `#define TAB_WIRE_BOX_F_N` |
-| `TAB_WIRE_B_N` | macro | `src/tab_internal.h:95` | `#define TAB_WIRE_B_N` |
-| `TAB_WIRE_GRID_N` | macro | `src/tab_internal.h:97` | `#define TAB_WIRE_GRID_N` |
-| `TAB_WIRE_HEAD_N` | macro | `src/tab_internal.h:93` | `#define TAB_WIRE_HEAD_N` |
-| `budget_remaining_ms` | function | `src/tab_internal.h:379` | `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms);` |
-| `child_attach_canvases` | function | `src/tab_internal.h:397` | `void child_attach_canvases(js_context *js, pv_view *v);` |
-| `child_computed` | function | `src/tab_internal.h:361` | `int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);` |
 
 Next: [SYMBOLS_p16.md](SYMBOLS_p16.md)

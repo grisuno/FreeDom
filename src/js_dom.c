@@ -285,6 +285,23 @@ static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, 
     return JS_NewBool(ctx, dom_move_children(jd_idx(ctx), src, parent, (dom_place)where, ref) == DOM_OK);
 }
 
+/* dom.takeTemplate(tmpl, holder): the parser-built content of <template> tmpl into holder. */
+static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val;
+    dom_node_id t, h;
+    if (argc < 2 || jd_handle(ctx, argv[0], &t) < 0 || jd_handle(ctx, argv[1], &h) < 0)
+        return JS_EXCEPTION;
+    return JS_NewBool(ctx, dom_take_template_content(jd_idx(ctx), t, h) == DOM_OK);
+}
+
+/* dom.setDefined(h): custom element h was upgraded, so :defined matches it. */
+static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val;
+    dom_node_id h;
+    if (argc < 1 || jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION;
+    return JS_NewBool(ctx, dom_set_custom_defined(jd_idx(ctx), h) == DOM_OK);
+}
+
 /* dom.cloneNode(h, deep): a detached, indexed clone (text included), or null. */
 static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
@@ -436,6 +453,13 @@ static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSVal
     return JS_NewString(ctx, buf);
 }
 
+/* dom.mutations(): the DOM's mutation count (dom_mutation_count). Equal counts prove an unchanged
+ * tree (it over-counts on purpose), so a derived pass can skip itself (spec/js_dom.md 7k.1). */
+static JSValue m_mutations(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val; (void)argc; (void)argv;
+    return JS_NewFloat64(ctx, (double)dom_mutation_count(jd_idx(ctx)));
+}
+
 /* dom.viewport(): [scroll_x, scroll_y, view_w, view_h, doc_w, doc_h], or null when
  * no geometry is installed (untrusted host: callers keep the normalized values). */
 static JSValue m_viewport(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
@@ -579,6 +603,8 @@ static const jd_method JD_METHODS[] = {
     { "insertBefore",   m_insert_before,     3 },
     { "cloneNode",      m_clone_node,        2 },
     { "moveChildren",   m_move_children,     4 },
+    { "takeTemplate",   m_take_template,     2 },
+    { "setDefined",     m_set_defined,       1 },
     { "removeChild",    m_remove_child,      2 },
     { "setAttribute",   m_set_attribute,     3 },
     { "removeAttribute", m_remove_attribute, 2 },
@@ -590,6 +616,7 @@ static const jd_method JD_METHODS[] = {
     { "closest",          m_closest,            2 },
     { "rect",             m_rect,               1 },
     { "computed",         m_computed,           2 },
+    { "mutations",        m_mutations,          0 },
     { "viewport",         m_viewport,           0 },
     { "histTarget",       jl_m_hist_target,     2 },
     { "u8len",            m_u8len,              1 },
@@ -775,8 +802,16 @@ static const char JD_DOCUMENT_SHIM[] =
       * else, and the attribute values come from the document data with provenance. */
      "      get checked(){ var h=this._h; var v=dom.getAttribute(h,'checked'); return v!==null; },"
      "      set checked(v){ var h=this._h; if(v) dom.setAttribute(h,'checked','checked'); else dom.removeAttribute(h,'checked'); },"
-     "      get value(){ var h=this._h; var v=dom.getAttribute(h,'value'); return v===null?'':v; },"
+     /* A <textarea>'s value is its child text until .value is written (HTML 4.10.11 dirty flag;
+      * the written value rides the 'value' attribute like every other control here). */
+     "      get value(){ var h=this._h; var v=dom.getAttribute(h,'value');"
+     "        if(v===null&&String(dom.tagName(h)).toUpperCase()==='TEXTAREA') return String(dom.textContent(h)||'');"
+     "        return v===null?'':v; },"
      "      set value(v){ var h=this._h; dom.setAttribute(h,'value',String(v)); },"
+     "      get defaultValue(){ var h=this._h; if(String(dom.tagName(h)).toUpperCase()==='TEXTAREA') return String(dom.textContent(h)||'');"
+     "        var v=dom.getAttribute(h,'value'); return v===null?'':v; },"
+     "      set defaultValue(v){ var h=this._h; if(String(dom.tagName(h)).toUpperCase()==='TEXTAREA') dom.setText(h,String(v));"
+     "        else dom.setAttribute(h,'value',String(v)); },"
      "      get type(){ var h=this._h; var v=dom.getAttribute(h,'type'); return v===null?'text':v; },"
      "      set type(v){ var h=this._h; dom.setAttribute(h,'type',String(v)); },"
      "      get name(){ var h=this._h; var v=dom.getAttribute(h,'name'); return v===null?'':v; },"
@@ -1014,7 +1049,7 @@ static const char JD_DOCUMENT_SHIM[] =
     /* The content lives in a detached holder element, so its nodes are REAL (sibling links,
      * native cloneNode); innerHTML parses into the holder instead of the template's children. */
     "    (function(){ if(tl!=='template') return;"
-    "      var tc=null, hold=null; function holder(){ if(hold===null) hold=__G.document.createElement('div'); return hold; }"
+    "      var tc=null, hold=null; function holder(){ if(hold===null){ hold=__G.document.createElement('div'); dom.takeTemplate(h,hold._h); } return hold; }"
     "      Object.defineProperty(el,'content',{get:function(){ if(tc===null) tc=mkHolderFrag(holder());"
     "        return tc; }});"
     "      Object.defineProperty(el,'innerHTML',{configurable:true,get:function(){ return holder().innerHTML; },"
@@ -1591,6 +1626,21 @@ static const char JD_MODERN_SHIM[] =
      * hundred closures. Interface stubs defined later delegate to these. */
     "  if(typeof g.HTMLElement==='function'&&g.__elBase) Object.defineProperties(g.HTMLElement.prototype,"
     "    Object.getOwnPropertyDescriptors(g.__elBase));"
+    /* Control members live on the controls' interfaces (HTML 4.10): 'value' in a <div> is false in
+     * every browser, so a shared accessor would be a fingerprint. LI/meter/progress values are numbers. */
+    "  if(typeof g.HTMLElement==='function'){ var HEP=g.HTMLElement.prototype;"
+    "    function dsc(k){ return Object.getOwnPropertyDescriptor(HEP,k); }"
+    "    var VD=dsc('value'), DD=dsc('defaultValue'), CD=dsc('checked'), SD=dsc('selected');"
+    "    function put(n,k,d){ var c=g['HTML'+n+'Element']; if(typeof c==='function'&&c!==g.HTMLElement&&d"
+    "      &&!Object.prototype.hasOwnProperty.call(c.prototype,k)) Object.defineProperty(c.prototype,k,d); }"
+    "    ['Input','TextArea','Select','Button','Option','Output','Data','Param'].forEach(function(n){ put(n,'value',VD); });"
+    "    ['Input','TextArea','Output'].forEach(function(n){ put(n,'defaultValue',DD); });"
+    "    put('Input','checked',CD); put('Option','selected',SD);"
+    "    function num(n,int){ put(n,'value',{configurable:true,enumerable:true,"
+    "      get:function(){ var v=Number(this.getAttribute('value')); return isFinite(v)?(int?(v|0):v):0; },"
+    "      set:function(v){ this.setAttribute('value',String(int?(Number(v)|0):Number(v))); }}); }"
+    "    num('LI',1); num('Meter',0); num('Progress',0);"
+    "    ['value','defaultValue','checked','selected'].forEach(function(k){ delete HEP[k]; }); }"
     /* Each element wrapper gets the prototype of its tag's interface (div -> HTMLDivElement),
      * still chained to HTMLElement, so instanceof answers like a browser and form controls can
      * carry their own methods (js_dom_ext). */
@@ -1601,7 +1651,7 @@ static const char JD_MODERN_SHIM[] =
     "    fieldset:'FieldSet',legend:'Legend',details:'Details',dialog:'Dialog',slot:'Slot',template:'Template',head:'Head',"
     "    body:'Body',title:'Title',meta:'Meta',link:'Link',script:'Script',style:'Style',object:'Object',embed:'Embed',"
     "    param:'Param',base:'Base',picture:'Picture',map:'Map',area:'Area',progress:'Progress',meter:'Meter',output:'Output',"
-    "    datalist:'DataList',dl:'DList',time:'Time',blockquote:'Quote',q:'Quote',ins:'Mod',del:'Mod'};"
+    "    datalist:'DataList',data:'Data',dl:'DList',time:'Time',blockquote:'Quote',q:'Quote',ins:'Mod',del:'Mod'};"
     "  g.__elProtoFor=function(t){ var c=TAGP[String(t||'').toLowerCase()]; c=c&&g['HTML'+c+'Element'];"
     "    return (typeof c==='function')?c.prototype:null; };"
     "  if(typeof g.HTMLDocument==='function'&&g.document)"

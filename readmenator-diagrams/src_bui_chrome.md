@@ -1,0 +1,72 @@
+# src: bui_chrome
+
+src: bui_chrome groups 29 files (c, h) around FREEDOM_APP_MENU_H, AM_PANEL_W, AM_ROW_H, AM_ROW_MIN_H, AM_ZOOM_H. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
+
+```mermaid
+graph LR
+    fuzz["fuzz"]
+    gui["gui"]
+    include["include"]
+    src["src"]
+    tests["tests"]
+    fuzz -- "calls into" --> include
+    fuzz -- "calls into" --> src
+    gui -- "depends on" --> include
+    gui -- "calls into" --> src
+    include -- "calls into" --> src
+    src -- "depends on" --> include
+    tests -- "calls into" --> include
+    tests -- "calls into" --> src
+```
+
+## fuzz (6.1)
+
+fuzz groups 6 files (c) around take, finite_rect, LLVMFuzzerTestOneInput, take_double, check_rect. libFuzzer harness for app_menu (spec/app_menu.md): hostile geometry (window sizes,
+
+## gui (6.2)
+
+gui groups 4 files (c, h) around FREEDOM_BROWSER_UI_INTERNAL_H, UI_FONT_SIZE, UI_TEXT_MARGIN, UI_HEADING_LEVELS, b. bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to...
+
+## include (6.3)
+
+include groups 6 files (h) around FREEDOM_APP_MENU_H, AM_PANEL_W, AM_ROW_H, AM_ROW_MIN_H, AM_ZOOM_H. am_count: const char *shortcut;   /* "" when none int         checkable;  /* draws a...
+
+## src (6.4)
+
+src groups 7 files (c) around AM_N, am_count, am_item_at, am_row_of, finite_or_zero. chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md
+
+## tests (6.5)
+
+tests groups 6 files (c) around cx, cy, test_model_is_firefox_like, test_layout_right_aligned_and_stacked, test_hit_matches_geometry. Suite for app_menu (spec/app_menu.md).
+
+**Files**:
+
+- fuzz/fuzz_app_menu.c
+- fuzz/fuzz_chrome_layout.c
+- fuzz/fuzz_import_map.c
+- fuzz/fuzz_link_preview.c
+- fuzz/fuzz_prefetch.c
+- fuzz/fuzz_url.c
+- gui/browser_ui_internal.h
+- gui/bui_chrome.c
+- gui/bui_menu.c
+- gui/bui_theme.c
+- include/app_menu.h
+- include/chrome_layout.h
+- include/import_map.h
+- include/link_nav.h
+- include/link_preview.h
+- include/prefetch.h
+- src/app_menu.c
+- src/chrome_layout.c
+- src/import_map.c
+- src/link_nav.c
+- src/link_preview.c
+- src/page_load.c
+- src/prefetch.c
+- tests/test_app_menu.c
+- tests/test_chrome_layout.c
+- tests/test_import_map.c
+- tests/test_link_nav.c
+- tests/test_link_preview.c
+- tests/test_prefetch.c

@@ -181,6 +181,9 @@ static void fill_css_node(lxb_dom_element_t *e, cch_node *node) {
     size_t tn = (ln != NULL && nl > 0 && nl < sizeof node->tag) ? nl : 0;
     if (tn > 0) memcpy(node->tag, ln, tn);
     node->tag[tn] = '\0';
+    if (ln != NULL && memchr(ln, '-', nl) != NULL &&
+        e->custom_state != LXB_DOM_ELEMENT_CUSTOM_STATE_CUSTOM)
+        node->el.state |= CSEL_STATE_UNDEFINED;   /* :defined (spec/css_select.md) */
 
     node->el.id = NULL;
     size_t il = 0;

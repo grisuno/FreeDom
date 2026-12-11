@@ -395,7 +395,7 @@ void scroll_animate_to(browser_window *w, double target)
 
 ### `ui_run_browser`
 
-`function` | [gui/browser_ui.c:883](../../gui/browser_ui.c#L883)
+`function` | [gui/browser_ui.c:884](../../gui/browser_ui.c#L884)
 
 ```c
 ui_status ui_run_browser(const char *start_url_arg)
@@ -419,7 +419,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `saving`
 
-`function` | [gui/browser_ui.c:908](../../gui/browser_ui.c#L908)
+`function` | [gui/browser_ui.c:909](../../gui/browser_ui.c#L909)
 
 ```c
 * disables saving (never clobber);
@@ -439,7 +439,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `redraws`
 
-`function` | [gui/browser_ui.c:1014](../../gui/browser_ui.c#L1014)
+`function` | [gui/browser_ui.c:1015](../../gui/browser_ui.c#L1015)
 
 ```c
 * so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A 4 KiB buffer overflows when * accumulated messages exceed that, since manual flushes
@@ -460,7 +460,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `moves`
 
-`function` | [gui/browser_ui.c:1027](../../gui/browser_ui.c#L1027)
+`function` | [gui/browser_ui.c:1028](../../gui/browser_ui.c#L1028)
 
 ```c
 * client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if (getenv("FREEDOM_NO_WL_GUARD") == NULL) w.wl_guard = wlg_start(w.display);
@@ -480,7 +480,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `flow`
 
-`function` | [gui/browser_ui.c:1355](../../gui/browser_ui.c#L1355)
+`function` | [gui/browser_ui.c:1356](../../gui/browser_ui.c#L1356)
 
 ```c
 * flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player frame drop);
@@ -500,7 +500,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `cost`
 
-`function` | [gui/browser_ui.c:1377](../../gui/browser_ui.c#L1377)
+`function` | [gui/browser_ui.c:1378](../../gui/browser_ui.c#L1378)
 
 ```c
 * measured cost (floor 33 ms = the existing ~30 fps ceiling): * cheap pages paint at...

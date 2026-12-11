@@ -1,6 +1,6 @@
 # include: download
 
-*Community 11 | 8 files | cohesion 0.78*
+*Community 13 | 8 files | cohesion 0.78*
 
 ## Definition
 
@@ -59,7 +59,7 @@ This community groups 8 file(s) rooted at `include` with dominant language c (co
 
 ## Connections
 
-- [EXTRACTED] depends_on community 0 <-> 11 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/download.h.
+- [EXTRACTED] depends_on community 0 <-> 13 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/download.h.
 
 ## Risks
 

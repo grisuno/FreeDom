@@ -84,7 +84,7 @@ One element's selector inputs (tag/id/classes) plus its css_element view, with b
 
 ### `cch_path`
 
-`struct` | [src/css_chain.c:387](../../src/css_chain.c#L387)
+`struct` | [src/css_chain.c:390](../../src/css_chain.c#L390)
 
 ```c
 struct cch_path
@@ -102,7 +102,7 @@ A cascade walks the document in tree order, so consecutive elements share all bu
 
 ### `inputs`
 
-`function` | [src/css_chain.c:281](../../src/css_chain.c#L281)
+`function` | [src/css_chain.c:284](../../src/css_chain.c#L284)
 
 ```c
 * identical inputs (single source of truth). */ static const css_element *build_chain(lxb_dom_ele...
@@ -124,7 +124,7 @@ A cascade walks the document in tree order, so consecutive elements share all bu
 
 ### `cch_element_style_vars`
 
-`function` | [src/css_chain.c:350](../../src/css_chain.c#L350)
+`function` | [src/css_chain.c:353](../../src/css_chain.c#L353)
 
 ```c
 css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet, double parent_font_size, const struct cvr_chain *inherited, struct cvr_table *own_out)
@@ -152,7 +152,7 @@ css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet, 
 
 ### `cch_path_new`
 
-`function` | [src/css_chain.c:393](../../src/css_chain.c#L393)
+`function` | [src/css_chain.c:396](../../src/css_chain.c#L396)
 
 ```c
 cch_path *cch_path_new(void)
@@ -166,7 +166,7 @@ cch_path *cch_path_new(void)
 
 ### `cch_path_free`
 
-`function` | [src/css_chain.c:404](../../src/css_chain.c#L404)
+`function` | [src/css_chain.c:407](../../src/css_chain.c#L407)
 
 ```c
 void cch_path_free(cch_path *pa)
@@ -184,7 +184,7 @@ void cch_path_free(cch_path *pa)
 
 ### `cch_element_style_path`
 
-`function` | [src/css_chain.c:411](../../src/css_chain.c#L411)
+`function` | [src/css_chain.c:414](../../src/css_chain.c#L414)
 
 ```c
 css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet, double parent_font_size, const struct cvr_chain *inherited, const struct cmq_container *containers, struct cvr_table *own_out)
@@ -214,7 +214,7 @@ css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_
 
 ### `cch_pseudo_style`
 
-`function` | [src/css_chain.c:481](../../src/css_chain.c#L481)
+`function` | [src/css_chain.c:484](../../src/css_chain.c#L484)
 
 ```c
 css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which, double font_size, const struct cvr_chain *inherited)
@@ -242,7 +242,7 @@ css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int wh
 
 ### `cch_element_style`
 
-`function` | [src/css_chain.c:500](../../src/css_chain.c#L500)
+`function` | [src/css_chain.c:503](../../src/css_chain.c#L503)
 
 ```c
 css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)
@@ -265,7 +265,7 @@ css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)
 
 ### `cch_element_matches`
 
-`function` | [src/css_chain.c:524](../../src/css_chain.c#L524)
+`function` | [src/css_chain.c:527](../../src/css_chain.c#L527)
 
 ```c
 int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)
@@ -292,7 +292,7 @@ This is the single source of truth for selector matching: the DOM's querySelecto
 
 ### `cch_element_matches_any`
 
-`function` | [src/css_chain.c:528](../../src/css_chain.c#L528)
+`function` | [src/css_chain.c:531](../../src/css_chain.c#L531)
 
 ```c
 int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)
@@ -316,7 +316,7 @@ int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n
 
 ### `cch_element_matches_any_in`
 
-`function` | [src/css_chain.c:532](../../src/css_chain.c#L532)
+`function` | [src/css_chain.c:535](../../src/css_chain.c#L535)
 
 ```c
 int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n, lxb_dom_element_t *scope)
@@ -347,7 +347,7 @@ As cch_element_matches_any, with :scope bound to [`scope`](src.import_map.c.md#s
 
 ### `cch_set_target`
 
-`function` | [src/css_chain.c:546](../../src/css_chain.c#L546)
+`function` | [src/css_chain.c:549](../../src/css_chain.c#L549)
 
 ```c
 int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)

@@ -170,6 +170,8 @@ typedef struct sf_response {
     char     *content_disposition; /* owned; the raw Content-Disposition header value, or
                                  * NULL if absent. Hostile input (its filename is sanitized
                                  * fail-closed before any disk use; see download.h). */
+    int       request_sent;     /* nonzero once the request was handed to the connection (set on
+                                 * failures too): what decides whether a POST may be resent */
 } sf_response;
 
 /* PQ-hybrid is preferred (listed first); classical groups are also offered so a
@@ -407,6 +409,11 @@ enum { SF_DOWNGRADE_NONE = 0, SF_DOWNGRADE_CLASSICAL_KE = 1, SF_DOWNGRADE_ALLOWL
 /* Pure: the policy to retry with after `failed` under `tried`, or 0 when the ladder
  * is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */
 int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next);
+
+/* Pure: 1 when a failed attempt may be sent again. An idempotent request (GET) always may; a
+ * POST only if it never left (request_sent 0): resending one that the server may already have
+ * acted on spends a single-use token twice (a reCAPTCHA answer, a payment). */
+int sf_may_resend(int idempotent, int request_sent);
 
 /* cfg->policy is restored before returning; *downgraded (may be NULL) names the rung. */
 sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
