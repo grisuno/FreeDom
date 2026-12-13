@@ -1,10 +1,10 @@
 # `src/pv_media.c`
 
-> Source: [src/pv_media.c:1](../../src/pv_media.c#L1) | language `c` | coverage 37.5% | [API index](../index.md)
+> Source: [src/pv_media.c:1](../../src/pv_media.c#L1) | language `c` | coverage 41.2% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`present`](#present), [`srcset_slot_width`](#srcset_slot_width), [`dimensions`](#dimensions), [`find_body`](#find_body), [`find_root_els`](#find_root_els), [`attributes`](#attributes), [`string`](#string), [`acquire_page_sheet`](#acquire_page_sheet), [`forms_free`](#forms_free), [`attr_dup`](#attr_dup), [`forms_add`](#forms_add), [`form_for`](#form_for), [`collect_text`](#collect_text), [`classify_input`](#classify_input)
+- **Functions:** [`present`](#present), [`srcset_slot_width`](#srcset_slot_width), [`dimensions`](#dimensions), [`find_body`](#find_body), [`find_root_els`](#find_root_els), [`root_style_dup`](#root_style_dup), [`attributes`](#attributes), [`string`](#string), [`acquire_page_sheet`](#acquire_page_sheet), [`forms_free`](#forms_free), [`attr_dup`](#attr_dup), [`forms_add`](#forms_add), [`form_for`](#form_for), [`collect_text`](#collect_text), [`classify_input`](#classify_input)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -15,6 +15,7 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_pv_media_c__acquire_page_sheet(["acquire_page_sheet"])
     n_src_pv_media_c__find_root_els(["find_root_els"])
+    n_src_pv_media_c__root_style_dup(["root_style_dup"])
     n_src_pv_media_c__forms_add(["forms_add"])
     n_src_pv_media_c__attr_dup(["attr_dup"])
     n_src_pv_media_c__present(["present"])
@@ -24,17 +25,19 @@ flowchart LR
     n_src_pv_media_c__find_body(["find_body"])
     n_src_page_view_internal_h__node_next["page_view_internal.node_next"]
     n_src_page_view_internal_h__node_tag["page_view_internal.node_tag"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_pv_media_c__attributes(["attributes"])
     n_src_page_view_internal_h__root_els_match["page_view_internal.root_els_match"]
     n_src_pv_media_c__string(["string"])
     n_src_page_view_internal_h__collect_root_scope["page_view_internal.collect_root_scope"]
-    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_include_page_view_h__PV_VIEWPORT_W["page_view.PV_VIEWPORT_W"]
     n_src_js_dom_c__ms["js_dom.ms"]
     n_src_page_view_internal_h__collect_page_css["page_view_internal.collect_page_css"]
     n_src_page_view_internal_h__dup_n["page_view_internal.dup_n"]
     n_src_pv_media_c__form_for(["form_for"])
     n_src_pv_media_c__collect_text(["collect_text"])
     n_src_pv_media_c__acquire_page_sheet --> n_src_pv_media_c__find_root_els
+    n_src_pv_media_c__acquire_page_sheet --> n_src_pv_media_c__root_style_dup
     n_src_pv_media_c__forms_add --> n_src_pv_media_c__attr_dup
     n_src_pv_media_c__present -.-> n_src_page_view_internal_h__srcset_best_url
     n_src_pv_media_c__dimensions -.-> n_src_page_view_internal_h__srcset_first_url
@@ -42,11 +45,13 @@ flowchart LR
     n_src_pv_media_c__find_body -.-> n_src_page_view_internal_h__node_tag
     n_src_pv_media_c__find_root_els -.-> n_src_page_view_internal_h__node_next
     n_src_pv_media_c__find_root_els -.-> n_src_page_view_internal_h__node_tag
+    n_src_pv_media_c__root_style_dup -.-> n_src_wamr_glue_c__memcpy
     n_src_pv_media_c__attributes -.-> n_src_page_view_internal_h__root_els_match
     n_src_pv_media_c__string -.-> n_src_page_view_internal_h__collect_root_scope
     n_src_pv_media_c__string -.-> n_src_page_view_internal_h__node_next
     n_src_pv_media_c__string -.-> n_src_page_view_internal_h__node_tag
     n_src_pv_media_c__string -.-> n_src_wamr_glue_c__memcpy
+    n_src_pv_media_c__acquire_page_sheet -.-> n_include_page_view_h__PV_VIEWPORT_W
     n_src_pv_media_c__acquire_page_sheet -.-> n_src_js_dom_c__ms
     n_src_pv_media_c__acquire_page_sheet -.-> n_src_page_view_internal_h__collect_page_css
     n_src_pv_media_c__acquire_page_sheet -.-> n_src_page_view_internal_h__collect_root_scope
@@ -180,11 +185,39 @@ pv_root_els find_root_els(lxb_dom_node_t *root)
 
 ---
 
+<a id="root_style_dup"></a>
+
+### `root_style_dup`
+
+`function` | [src/pv_media.c:208](../../src/pv_media.c#L208)
+
+```c
+char *root_style_dup(const pv_root_els *roots)
+```
+
+css_media.root_style: <html>'s style attribute as a string.
+
+Heap (caller frees), or NULL when there is none, which only costs the `rem` base it could have set.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `roots` | `pv_root_els *` |  |  |
+
+**Returns:** `char *`
+
+*Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`acquire_page_sheet`](#acquire_page_sheet)
+
+---
+
 <a id="attributes"></a>
 
 ### `attributes`
 
-`function` | [src/pv_media.c:209](../../src/pv_media.c#L209)
+`function` | [src/pv_media.c:224](../../src/pv_media.c#L224)
 
 ```c
 * carries those attributes (spec/css.md, "Root matcher"). */ int root_els_match(void *ctx, const ...
@@ -209,7 +242,7 @@ pv_root_els find_root_els(lxb_dom_node_t *root)
 
 ### `string`
 
-`function` | [src/pv_media.c:220](../../src/pv_media.c#L220)
+`function` | [src/pv_media.c:235](../../src/pv_media.c#L235)
 
 ```c
 * Returns a heap string (caller frees) or NULL when neither carries a class — * NULL simply mean...
@@ -231,7 +264,7 @@ pv_root_els find_root_els(lxb_dom_node_t *root)
 
 ### `acquire_page_sheet`
 
-`function` | [src/pv_media.c:256](../../src/pv_media.c#L256)
+`function` | [src/pv_media.c:271](../../src/pv_media.c#L271)
 
 ```c
 shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css, size_t extern_len, int prefers_dark, int viewport_w, shc_cache *cache)
@@ -254,7 +287,7 @@ The cache replays root_els_match against the live roots to decide a hit, so a cl
 
 **Returns:** `shc_sheet *`
 
-*Calls:* [`ms`](src.js_dom.c.md#ms), [`collect_page_css`](src.page_view_internal.h.md#collect_page_css), [`collect_root_scope`](src.page_view_internal.h.md#collect_root_scope), [`find_root_els`](#find_root_els)
+*Calls:* [`PV_VIEWPORT_W`](include.page_view.h.md#pv_viewport_w), [`ms`](src.js_dom.c.md#ms), [`collect_page_css`](src.page_view_internal.h.md#collect_page_css), [`collect_root_scope`](src.page_view_internal.h.md#collect_root_scope), [`find_root_els`](#find_root_els), [`root_style_dup`](#root_style_dup)
 
 ---
 
@@ -262,7 +295,7 @@ The cache replays root_els_match against the live roots to decide a hit, so a cl
 
 ### `forms_free`
 
-`function` | [src/pv_media.c:292](../../src/pv_media.c#L292)
+`function` | [src/pv_media.c:310](../../src/pv_media.c#L310)
 
 ```c
 void forms_free(form_table *ft)
@@ -280,7 +313,7 @@ void forms_free(form_table *ft)
 
 ### `attr_dup`
 
-`function` | [src/pv_media.c:311](../../src/pv_media.c#L311)
+`function` | [src/pv_media.c:329](../../src/pv_media.c#L329)
 
 ```c
 char *attr_dup(lxb_dom_element_t *el, const char *name, size_t namelen)
@@ -310,7 +343,7 @@ A present-but-empty attribute yields a "" string (distinguishable).
 
 ### `forms_add`
 
-`function` | [src/pv_media.c:320](../../src/pv_media.c#L320)
+`function` | [src/pv_media.c:338](../../src/pv_media.c#L338)
 
 ```c
 int forms_add(form_table *ft, const lxb_dom_node_t *node)
@@ -337,7 +370,7 @@ Returns 0, or -1 on OOM.
 
 ### `form_for`
 
-`function` | [src/pv_media.c:340](../../src/pv_media.c#L340)
+`function` | [src/pv_media.c:358](../../src/pv_media.c#L358)
 
 ```c
 int form_for(const form_table *ft, const lxb_dom_node_t *n, const lxb_dom_node_t *base)
@@ -363,7 +396,7 @@ Index of the nearest enclosing recorded form, or -1 when the control has none.
 
 ### `collect_text`
 
-`function` | [src/pv_media.c:369](../../src/pv_media.c#L369)
+`function` | [src/pv_media.c:387](../../src/pv_media.c#L387)
 
 ```c
 char *collect_text(const lxb_dom_node_t *el)
@@ -389,7 +422,7 @@ Never NULL on success.
 
 ### `classify_input`
 
-`function` | [src/pv_media.c:393](../../src/pv_media.c#L393)
+`function` | [src/pv_media.c:411](../../src/pv_media.c#L411)
 
 ```c
 pv_input_type classify_input(const char *type)

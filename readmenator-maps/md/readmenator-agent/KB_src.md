@@ -110,10 +110,17 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Depends on: `include/box_blur.h`
 
 ## src/box_hit.c
+- Doc: inside: box_hit -- the element under the pointer when no text is (spec/box_hit.md).
 - Layer: utility
 - Language: c
 - Symbols:
-  - `bh_pick` (function, line 8) `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)`
+  - `contains` (function, line 8) `static int contains(const bh_rect *b, double px, double py)`
+  - `inside` (function, line 16) `static int inside(int box, int anc, const int *parent, size_t nparent)`
+  - `smallest` (function, line 25) `static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,
+                ...`
+  - `bh_pick_tree` (function, line 40) `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
+                      ...`
+  - `bh_pick` (function, line 52) `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)`
 - Depends on: `include/box_hit.h`
 
 ## src/box_style.c
@@ -188,54 +195,54 @@ Pages: [KB_src.md](KB_src.md), [KB_src_p2.md](KB_src_p2.md), [KB_src_p3.md](KB_s
 - Layer: utility
 - Language: c
 - Symbols:
-  - `sc_chain` (struct, line 626)
-  - `len` (type_alias, line 625) `typedef struct sc_chain { uint16_t len;`
+  - `sc_chain` (struct, line 629)
+  - `len` (type_alias, line 628) `typedef struct sc_chain { uint16_t len;`
   - `layout_block` (function, line 40) `static bt_status layout_block(bt_node *node, bt_node *const *kids, size_t nk,
                    ...`
-  - `bt_nn` (function, line 61) `static double bt_nn(double v)`
-  - `height` (function, line 81) `* exactly that height (Flexbox 9.4 step 15).
+  - `height` (function, line 77) `* exactly that height (Flexbox 9.4 step 15).
  *
  * wrap_reverse (node->wrap_reverse): when node->...`
-  - `layout_flex` (function, line 101) `static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
+  - `hypothetical_main` (function, line 98) `static double hypothetical_main(const bt_node *n)`
+  - `layout_flex` (function, line 102) `static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
                     ...`
-  - `layout_grid` (function, line 283) `static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
+  - `layout_grid` (function, line 286) `static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
                     ...`
-  - `layout_node` (function, line 423) `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)`
-  - `bt_layout` (function, line 468) `bt_status bt_layout(bt_node *root, double avail_w)`
-  - `tree_order` (function, line 510) `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)`
-  - `find_positioned_ancestor` (function, line 540) `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
+  - `layout_node` (function, line 426) `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)`
+  - `bt_layout` (function, line 471) `bt_status bt_layout(bt_node *root, double avail_w)`
+  - `tree_order` (function, line 513) `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)`
+  - `find_positioned_ancestor` (function, line 543) `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
                        ...`
-  - `resolve_inset` (function, line 560) `static double resolve_inset(int v, int pct_pm, double basis)`
-  - `inset_unset` (function, line 569) `static int inset_unset(int v, int pct_pm)`
-  - `bt_containing_block` (function, line 573) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
+  - `resolve_inset` (function, line 563) `static double resolve_inset(int v, int pct_pm, double basis)`
+  - `inset_unset` (function, line 572) `static int inset_unset(int v, int pct_pm)`
+  - `bt_containing_block` (function, line 576) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
                         ...`
-  - `block` (function, line 584) `* true block (same flow neighbourhood), strictly better than zeros. NULL
+  - `block` (function, line 587) `* true block (same flow neighbourhood), strictly better than zeros. NULL
      * placed keeps lega...`
-  - `bt_resolve_positioning` (function, line 603) `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
+  - `bt_resolve_positioning` (function, line 606) `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
                           ...`
-  - `box_has_transform` (function, line 632) `static int box_has_transform(const pv_box_def *b)`
-  - `sc_forms` (function, line 639) `static int sc_forms(const pv_box_def *b)`
-  - `sc_chain_compare` (function, line 649) `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
-  - `nest_in_contexts` (function, line 658) `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
+  - `box_has_transform` (function, line 635) `static int box_has_transform(const pv_box_def *b)`
+  - `sc_forms` (function, line 642) `static int sc_forms(const pv_box_def *b)`
+  - `sc_chain_compare` (function, line 652) `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
+  - `nest_in_contexts` (function, line 661) `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
     ...`
-  - `bt_position_of` (function, line 728) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
+  - `bt_position_of` (function, line 731) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
                    const doubl...`
-  - `bt_resolve_positioning_ex` (function, line 795) `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
+  - `bt_resolve_positioning_ex` (function, line 798) `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
                        ...`
-  - `oof_walk` (function, line 877) `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)`
-  - `bt_oof_anchor` (function, line 894) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `bt_oof_root` (function, line 898) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `box_captures_fixed` (function, line 904) `static int box_captures_fixed(const pv_box_def *b)`
-  - `bt_fixed_pinned` (function, line 912) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
-  - `bt_box_hidden` (function, line 929) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
-  - `bt_in_subtree` (function, line 942) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
-  - `bt_oof_avail` (function, line 953) `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
-  - `bt_defer_roots` (function, line 961) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
+  - `oof_walk` (function, line 880) `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)`
+  - `bt_oof_anchor` (function, line 897) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `bt_oof_root` (function, line 901) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `box_captures_fixed` (function, line 907) `static int box_captures_fixed(const pv_box_def *b)`
+  - `bt_fixed_pinned` (function, line 915) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
+  - `bt_box_hidden` (function, line 932) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
+  - `bt_in_subtree` (function, line 945) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
+  - `bt_oof_avail` (function, line 956) `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
+  - `bt_defer_roots` (function, line 964) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
                       const bt_positi...`
-  - `sized` (function, line 353) `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);`
+  - `sized` (function, line 356) `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);`
   - `BT_LEN_AUTO` (macro, line 34) `#define BT_LEN_AUTO`
-  - `BT_WRAP_EPS` (macro, line 65) `#define BT_WRAP_EPS`
-  - `BT_SC_DEPTH` (macro, line 624) `#define BT_SC_DEPTH`
+  - `BT_WRAP_EPS` (macro, line 61) `#define BT_WRAP_EPS`
+  - `BT_SC_DEPTH` (macro, line 627) `#define BT_SC_DEPTH`
 - Depends on: `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`, `include/css.h`
 
 ## src/browser.c

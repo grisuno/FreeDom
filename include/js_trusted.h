@@ -40,7 +40,7 @@ jd_status jt_geometry_changed(js_context *ctx);
 
 /* The width this document is about to be laid out at, for innerWidth/matchMedia of the load's own
  * scripts (the first geometry table only exists after them). Trusted page only. */
-jd_status jt_viewport_hint(js_context *ctx, int width);
+jd_status jt_viewport_hint(js_context *ctx, int width, int height);   /* height 0 = normalized */
 
 /* Drains the recorded window.open targets as "token\turl\n" lines (token 0 = noopener, url
  * "" = about:blank), or NULL when none. */

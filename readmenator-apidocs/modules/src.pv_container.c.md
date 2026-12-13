@@ -496,7 +496,7 @@ CSS 2.1 11.2, pure: see the contract in page_view.h.
 
 **Returns:** `int`
 
-*Called by:* [`emit_replaced_row`](gui.bui_flow.c.md#emit_replaced_row), [`place_inline_replaced`](gui.bui_flow.c.md#place_inline_replaced), [`flow_emit_frag`](gui.bui_text.c.md#flow_emit_frag)
+*Called by:* [`place_inline_replaced`](gui.bui_flow.c.md#place_inline_replaced), [`flow_emit_frag`](gui.bui_text.c.md#flow_emit_frag)
 
 ---
 
@@ -520,7 +520,7 @@ NULL-safe.
 |---|---|---|---|
 | `e` | `pv_text_ext *` |  |  |
 
-> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1170).
+> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1182).
 
 ---
 
@@ -641,7 +641,7 @@ The author cleared the control's frame on all four sides (pure): Firefox then pa
 `function` | [src/pv_container.c:509](../../src/pv_container.c#L509)
 
 ```c
-void ua_field_background(pv_box_def *d, int frame_cleared)
+void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color)
 ```
 
 A text field whose author frame replaces the native chrome (frame cleared, a border or a radius: the painter then draws no field of its own) still has the UA's `background-color: Field` unless the author set one (HTML Rendering 15.5.15): Firefox paints jkanime's `border:0;border-radius:25px` search box white, not see-through.
@@ -652,6 +652,7 @@ A text field whose author frame replaces the native chrome (frame cleared, a bor
 |---|---|---|---|
 | `d` | `pv_box_def *` |  |  |
 | `frame_cleared` | `int` |  |  |
+| `ua_color` | `int` |  |  |
 
 ---
 
@@ -845,7 +846,7 @@ void box_reg_free(pv_box_reg *r)
 
 ### `here`
 
-`function` | [src/pv_container.c:972](../../src/pv_container.c#L972)
+`function` | [src/pv_container.c:973](../../src/pv_container.c#L973)
 
 ```c
 * always 0 here (the engine sizes boxes by their content). An intrinsic * keyword on the block axis (CSS Sizing 3 section 5.1) is content height * with indefinite available space, i.e. `auto`: letting
@@ -865,7 +866,7 @@ void box_reg_free(pv_box_reg *r)
 
 ### `glyphs`
 
-`function` | [src/pv_container.c:1023](../../src/pv_container.c#L1023)
+`function` | [src/pv_container.c:1024](../../src/pv_container.c#L1024)
 
 ```c
 * glyphs (the runs carry it as their fill source);
@@ -885,7 +886,7 @@ void box_reg_free(pv_box_reg *r)
 
 ### `box_reg_id`
 
-`function` | [src/pv_container.c:1121](../../src/pv_container.c#L1121)
+`function` | [src/pv_container.c:1122](../../src/pv_container.c#L1122)
 
 ```c
 int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs, double font_px)
@@ -912,7 +913,7 @@ Registers (or finds) the box for `node`. font_px is the element's COMPUTED font-
 
 ### `pseudo_box_reg`
 
-`function` | [src/pv_container.c:1150](../../src/pv_container.c#L1150)
+`function` | [src/pv_container.c:1151](../../src/pv_container.c#L1151)
 
 ```c
 int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which, const css_style *ps, int parent, double font_px)
@@ -941,7 +942,7 @@ The registry is keyed by node pointer; a generated box has no node, so its key i
 
 ### `pseudo_generates_box`
 
-`function` | [src/pv_container.c:1171](../../src/pv_container.c#L1171)
+`function` | [src/pv_container.c:1172](../../src/pv_container.c#L1172)
 
 ```c
 int pseudo_generates_box(const css_style *ps)

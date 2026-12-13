@@ -117,7 +117,7 @@ static const char JM_SHIM[] =
     "      function fail(){ if(gen!==st.gen) return; st.err=new MediaError(4); st.ns=3; fire(el,'error');"
     "        var p=st.pend; st.pend=[]; p.forEach(function(f){ f[1](new g.DOMException('The media resource is not supported.','NotSupportedError')); }); }"
     "      if(!/^https?:/i.test(abs)){ Promise.resolve().then(fail); return; }"
-    "      g.fetch(abs).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(b){ if(gen!==st.gen) return;"
+    "      new Promise(function(ok,no){ g.__netGet('media',abs,function(r){ if(r&&r.status>=200&&r.status<300&&r.bodyRaw) ok(r.bodyRaw); else no(0); }); }).then(function(b){ if(gen!==st.gen) return;"
     "        var m=N.probe(new Uint8Array(b)); if(!m){ fail(); return; }"
     "        st.dur=m[0]>0?m[0]:Infinity; st.w=m[1]; st.h=m[2]; st.rs=1;"
     "        if(m[3]){ try{ st.fr=N.frames(new Uint8Array(b)); }catch(e){ st.fr=null; } }"

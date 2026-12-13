@@ -370,7 +370,7 @@ Shapes with HarfBuzz when available; otherwise the Cairo toy API. Mirrors measur
 
 ### `frag_styled`
 
-`function` | [gui/bui_text.c:273](../../gui/bui_text.c#L273)
+`function` | [gui/bui_text.c:278](../../gui/bui_text.c#L278)
 
 ```c
 int frag_styled(const rc_frag *f)
@@ -396,7 +396,7 @@ Otherwise the fast whole-slice path is byte-identical to the pre-Hito-23b-6 rend
 
 ### `styled_advance`
 
-`function` | [gui/bui_text.c:280](../../gui/bui_text.c#L280)
+`function` | [gui/bui_text.c:285](../../gui/bui_text.c#L285)
 
 ```c
 double styled_advance(cairo_t *cr, const rc_frag *f)
@@ -425,7 +425,7 @@ The current Cairo font must already be selected. Mirrors styled_draw exactly so 
 
 ### `styled_draw`
 
-`function` | [gui/bui_text.c:302](../../gui/bui_text.c#L302)
+`function` | [gui/bui_text.c:307](../../gui/bui_text.c#L307)
 
 ```c
 void styled_draw(cairo_t *cr, double x, double baseline, const rc_frag *f)
@@ -452,7 +452,7 @@ The current Cairo font/source must already be set.
 
 ### `block_style`
 
-`function` | [gui/bui_text.c:325](../../gui/bui_text.c#L325)
+`function` | [gui/bui_text.c:330](../../gui/bui_text.c#L330)
 
 ```c
 void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold, int *italic, int *underline, ui_rgb *color)
@@ -478,7 +478,7 @@ void block_style(const ui_theme *th, const rd_block *b, double *size, int *bold,
 
 ### `block_margins`
 
-`function` | [gui/bui_text.c:353](../../gui/bui_text.c#L353)
+`function` | [gui/bui_text.c:358](../../gui/bui_text.c#L358)
 
 ```c
 void block_margins(const ui_theme *th, const rd_block *b, double cb_w, double *top_px, double *bottom_px)
@@ -504,7 +504,7 @@ cb_w is the containing block's content width: a PERCENTAGE vertical margin resol
 
 ### `area`
 
-`function` | [gui/bui_text.c:388](../../gui/bui_text.c#L388)
+`function` | [gui/bui_text.c:393](../../gui/bui_text.c#L393)
 
 ```c
 * box spans its CONTENT area (the font's ascent + descent plus its vertical padding * and border), centred on the baseline, as in CSS 2.1 10.6.1. A box that survived a * line wrap simply ends at the wrap -- multi-line inline boxes are out of scope. */ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double row_h, double baseline)
@@ -526,7 +526,7 @@ cb_w is the containing block's content width: a PERCENTAGE vertical margin resol
 
 ### `leave_inline_box`
 
-`function` | [gui/bui_text.c:443](../../gui/bui_text.c#L443)
+`function` | [gui/bui_text.c:448](../../gui/bui_text.c#L448)
 
 ```c
 void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id)
@@ -549,7 +549,7 @@ void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id
 
 ### `flush_line`
 
-`function` | [gui/bui_text.c:507](../../gui/bui_text.c#L507)
+`function` | [gui/bui_text.c:525](../../gui/bui_text.c#L525)
 
 ```c
 void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
@@ -571,7 +571,7 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
 
 ### `open_line_height`
 
-`function` | [gui/bui_text.c:578](../../gui/bui_text.c#L578)
+`function` | [gui/bui_text.c:596](../../gui/bui_text.c#L596)
 
 ```c
 double open_line_height(const rc_state *s, const ui_theme *th)
@@ -596,7 +596,7 @@ Height the currently open line WILL have when it flushes (same formula flush_lin
 
 ### `open_line`
 
-`function` | [gui/bui_text.c:593](../../gui/bui_text.c#L593)
+`function` | [gui/bui_text.c:611](../../gui/bui_text.c#L611)
 
 ```c
 void open_line(rc_layout *L, rc_state *s)
@@ -615,7 +615,7 @@ void open_line(rc_layout *L, rc_state *s)
 
 ### `flow_emit_frag`
 
-`function` | [gui/bui_text.c:612](../../gui/bui_text.c#L612)
+`function` | [gui/bui_text.c:630](../../gui/bui_text.c#L630)
 
 ```c
 void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *text, size_t len, double width, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)
@@ -653,7 +653,7 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const c
 
 ### `flow_smallcaps_word`
 
-`function` | [gui/bui_text.c:677](../../gui/bui_text.c#L677)
+`function` | [gui/bui_text.c:697](../../gui/bui_text.c#L697)
 
 ```c
 double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *w, size_t wl, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)

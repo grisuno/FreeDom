@@ -86,7 +86,7 @@ typedef struct decoder_ctx { int out_fd;
 
 ### `av_rescale_q`
 
-`function` | [src/media_decoder.c:258](../../src/media_decoder.c#L258)
+`function` | [src/media_decoder.c:247](../../src/media_decoder.c#L247)
 
 ```c
 return av_rescale_q(f->pts, tb, (AVRational)
@@ -107,7 +107,7 @@ return av_rescale_q(f->pts, tb, (AVRational)
 
 ### `dropped`
 
-`function` | [src/media_decoder.c:396](../../src/media_decoder.c#L396)
+`function` | [src/media_decoder.c:370](../../src/media_decoder.c#L370)
 
 ```c
 * the codec in permanent EOF state: every segment after the first decoded * one was silently dropped ("plays a couple of seconds then stops"). * Reorder-buffered frames flush with the next segment's p
@@ -127,7 +127,7 @@ return av_rescale_q(f->pts, tb, (AVRational)
 
 ### `media_decoder_run`
 
-`function` | [src/media_decoder.c:425](../../src/media_decoder.c#L425)
+`function` | [src/media_decoder.c:399](../../src/media_decoder.c#L399)
 
 ```c
 void media_decoder_run(int out_fd, int cmd_fd)
@@ -154,7 +154,7 @@ Called from main() when argv matches "--media-decoder <out_fd> <cmd_fd>". Reads 
 
 ### `media_decoder_spawn`
 
-`function` | [src/media_decoder.c:496](../../src/media_decoder.c#L496)
+`function` | [src/media_decoder.c:470](../../src/media_decoder.c#L470)
 
 ```c
 int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd)
@@ -184,7 +184,7 @@ On success stores child pid in *pid, the read-end of the child's output pipe in 
 
 ### `fd`
 
-`function` | [src/media_decoder.c:516](../../src/media_decoder.c#L516)
+`function` | [src/media_decoder.c:490](../../src/media_decoder.c#L490)
 
 ```c
 * prevent the Wayland display fd (inherited from the parent) from * surviving the exec. An inherited Wayland fd would be leaked to the * decoder child and, if accidentally written to (e.g. by an FFmpe

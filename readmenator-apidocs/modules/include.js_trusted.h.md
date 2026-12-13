@@ -25,17 +25,6 @@ classDiagram
     <<enum>> jt_ws_event_kind
 ```
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_include_js_trusted_h__JT_WS_MAX_BYTES(["JT_WS_MAX_BYTES"])
-    n_src_pv_live_c__URL["pv_live.URL"]
-    n_include_js_trusted_h__JT_WS_MAX_BYTES -.-> n_src_pv_live_c__URL
-```
-
 ## Structs
 
 <a id="jt_ws_op"></a>
@@ -120,7 +109,7 @@ typedef struct jt_ws_op { int kind;
 `function` | [include/js_trusted.h:42](../../include/js_trusted.h#L42)
 
 ```c
-* scripts (the first geometry table only exists after them). Trusted page only. */ jd_status jt_viewport_hint(js_context *ctx, int width);
+* scripts (the first geometry table only exists after them). Trusted page only. */ jd_status jt_viewport_hint(js_context *ctx, int width, int height);
 ```
 
 **Parameters**
@@ -330,7 +319,5 @@ sockets per page
 ```
 
 ops per response
-
-*Calls:* [`URL`](src.pv_live.c.md#url)
 
 ---

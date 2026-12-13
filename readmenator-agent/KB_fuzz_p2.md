@@ -1,6 +1,24 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_table_layout.c
+- Doc: libFuzzer harness for table_layout and pres_hints (spec/table_layout.md, spec/pres_hints.md).
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `attr_src` (struct, line 15)
+  - `attr_get` (function, line 17) `static const char *attr_get(void *ctx, const char *name, size_t *len)`
+  - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/pres_hints.h`, `include/table_layout.h`
+
+## fuzz/fuzz_text_case.c
+- Doc: libFuzzer harness for text_case (spec/text_case.md): case mapping and the
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/css.h`, `include/text_case.h`
+
 ## fuzz/fuzz_text_shape.c
 - Layer: utility
 - Language: c
@@ -23,6 +41,15 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `check_split` (function, line 31) `static void check_split(const char *url)`
   - `LLVMFuzzerTestOneInput` (function, line 59) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/link_nav.h`, `include/url.h`
+
+## fuzz/fuzz_url_whatwg.c
+- Doc: Hostile URLs and setter values.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `stable` (function, line 9) `static void stable(const uw_url *u)`
+  - `LLVMFuzzerTestOneInput` (function, line 21) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/url_whatwg.h`
 
 ## fuzz/fuzz_video_controls.c
 - Layer: utility

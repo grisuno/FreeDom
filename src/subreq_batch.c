@@ -10,7 +10,8 @@
 
 typedef struct sqb_job {
     sqb       *owner;
-    char      *method, *url, *body, *headers;
+    char      *method, *url, *body, *headers, *initiator;
+    int        dest;
     size_t     body_len;
     int        refused;
     int        started;
@@ -50,7 +51,7 @@ static void res_clear(sqb_res *r) {
 
 static void job_free(sqb_job *j) {
     if (j == NULL) return;
-    free(j->method); free(j->url); free(j->body); free(j->headers);
+    free(j->method); free(j->url); free(j->body); free(j->headers); free(j->initiator);
     res_clear(&j->res);
     free(j);
 }
@@ -66,7 +67,8 @@ static void *job_main(void *arg) {
     sqb_job *j = (sqb_job *)arg;
     sqb *b = j->owner;
     sem_wait(&b->slots);
-    sqb_req rq = { j->method, j->url, j->body, j->body_len, j->headers };
+    sqb_req rq = { j->method, j->url, j->body, j->body_len, j->headers,
+                   j->dest, j->initiator[0] != '\0' ? j->initiator : NULL };
     sqb_res out;
     memset(&out, 0, sizeof out);
     struct timespec t0, t1;
@@ -137,7 +139,10 @@ int sqb_submit(sqb *b, int refused, const sqb_req *req) {
         j->body    = dup_n(req->body ? req->body : "", req->body_len);
         j->body_len = req->body_len;
         j->headers = dup_n(req->headers ? req->headers : "", req->headers ? strlen(req->headers) : 0);
-        if (j->method == NULL || j->url == NULL || j->body == NULL || j->headers == NULL) {
+        j->initiator = dup_n(req->initiator ? req->initiator : "", req->initiator ? strlen(req->initiator) : 0);
+        j->dest = req->dest;
+        if (j->method == NULL || j->url == NULL || j->body == NULL || j->headers == NULL
+            || j->initiator == NULL) {
             job_free(j);
             return -1;
         }

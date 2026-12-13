@@ -1534,9 +1534,16 @@ void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
  * the layer order). */
 static const char PV_UA_CSS[] =
     "@layer freedom-ua{"
-    "button{display:inline-block;box-sizing:border-box;padding:1px 6px;border:1px solid #8f8f9d;border-radius:4px;"
-    "background-color:#e9e9ed;color:#000;font-size:13.3333px;text-align:center}"
+    "button{display:inline-block;box-sizing:border-box;padding:1px 6px;border:1px solid #8f8f9d;"
+    "background-color:#e9e9ed;color:#000;text-align:center}"
+    /* HTML Rendering 15.5.1: a control starts from its own font, not the page's. */
+    "button,input,select,textarea{font:400 13.3333px sans-serif;letter-spacing:normal;"
+    "word-spacing:normal;text-transform:none}"
+    "input,select,textarea{color:#000;text-align:left}"
+    "textarea{font-family:monospace}"
     /* HTML Rendering 15.3.4: the phrasing-content faces. */
+    "b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:700}"
+    "i,em,var,cite,dfn,address{font-style:italic}"
     "u,ins{text-decoration:underline}"
     "s,strike,del{text-decoration:line-through}"
     "mark{background-color:#ff0;color:#000}"
@@ -1767,9 +1774,11 @@ pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
     size_t style_len = 0;
     char *style_text = collect_page_css(root, extern_css, extern_len, &style_len);
 
-    int media_w = (viewport_w > 0) ? viewport_w : CSS_MEDIA_DEFAULT_WIDTH;
+    int media_w = (viewport_w > 0) ? PV_VIEWPORT_W(viewport_w) : CSS_MEDIA_DEFAULT_WIDTH;
     pv_root_els roots = find_root_els(root);
-    css_media media = { prefers_dark ? 1 : 0, 0, media_w, root_els_match, &roots };
+    char *root_style = root_style_dup(&roots);
+    css_media media = { prefers_dark ? 1 : 0, 0, media_w, root_els_match, &roots, root_style,
+                        PV_VIEWPORT_H(viewport_w) };
     char *root_scope = collect_root_scope(root);
 
     css_sheet *sheet = NULL;
@@ -1777,6 +1786,7 @@ pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
 
     css_free(sheet);
     free(root_scope);
+    free(root_style);
     free(style_text);
     return PV_OK;
 }

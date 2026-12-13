@@ -144,10 +144,15 @@
 
 /* Form control geometry: inner padding of a text box, the preferred text-box width
  * (clamped to the content width), and the horizontal padding of a button. */
+#define UI_PLACEHOLDER_OPACITY 54   /* percent, Firefox ::placeholder */
+#define UI_FIELD_PAD_X   2.0   /* Firefox's UA padding of a text field: 1px 2px */
+#define UI_FIELD_PAD_Y   1.0
+#define UI_SELECT_PAD_L  5.0
+#define UI_SELECT_ARROW_W 25.0
 #define UI_INPUT_PAD     3.0   /* Firefox field: 1px border + 2px padding */
 /* The form-control font: Firefox's `font: -moz-field` is 13.333px whatever the
  * page's body size (HTML Rendering 15.5.x via the UA sheet). */
-#define UI_CONTROL_FONT  13.333
+#define UI_CONTROL_FONT  13.333   /* the UA size; an author size wins (control_font) */
 /* The default width of a text field: Firefox's `size=20` field at its 13.33px
  * control font, measured border box (180px). ONE value for both the width a flex
  * item reserves and the width the field paints -- they were 175 and 360, so a
@@ -286,6 +291,7 @@ typedef struct page_live {
     size_t          frame_wantn;
     imc_cache      *frame_imgs;      /* decoded images of this page's frames (spec/img_memo.md) */
     uint32_t        fkey_uid;        /* the frame holding the keyboard (its last press), 0 = none */
+    dom_node_id     focus_seen;      /* 1 + the focused element of the page's last reply, 0 = none */
     int             js_edit_focus;   /* the page's focused element is a text control (last key echo) */
     struct { uint32_t uid; dom_node_id node; uint64_t last_ms; } fhov;   /* frame under the pointer */
     char           *frame_q[32];
@@ -316,6 +322,9 @@ typedef struct tab_ctx {
 
 #include "hls.h"
 #include "video_controls.h"
+
+/* What started a navigation: the user's own typing, a gesture on the page, or its script. */
+typedef enum { NAV_TYPED = 0, NAV_LINK, NAV_SCRIPT } nav_cause;
 
 typedef struct browser_window {
     struct wl_display    *display;
@@ -541,6 +550,8 @@ typedef struct browser_window {
      * from the compositor (keyboard_repeat_info) with sane fallbacks. */
     int      repeat_timer_fd;  /* timerfd in the poll set; -1 if unavailable */
     uint32_t repeat_key;       /* evdev keycode being repeated, or 0 */
+    uint32_t        key_now;            /* key being handled */
+    uint8_t         keys_sent[96];      /* bit per key the page saw go down: it sees it come up */
     int32_t  repeat_rate;      /* repeats per second (0 disables repeat) */
     int32_t  repeat_delay;     /* ms held before the first repeat */
 
@@ -570,6 +581,9 @@ typedef struct browser_window {
     uint64_t net_gen;        /* current navigation generation */
     nt_token *nav;           /* the active tab's network navigation (spec/nav_token.md): a
                               * parked tab keeps loading under its own token */
+    nav_cause   nav_why;           /* what started the navigation do_load/do_submit_post runs */
+    const char *nav_opener;        /* borrowed during do_load: the document a new tab was opened from */
+    int         nav_opener_trusted;
     const char *nav_redirect_from; /* borrowed, non-NULL only while do_load runs for a
                                     * navigation a server redirect caused: the hop that
                                     * sent it is the initiator the private-network guard
@@ -636,6 +650,8 @@ typedef struct browser_window {
     int          video_active;     /* nonzero when playing; set to 0 to stop the feeder thread */
     int          video_pending;    /* nonzero when a frame may be on the pipe */
     hls_playlist *video_pl;        /* parsed segment list (owned; freed in video_stop after join) */
+    char         *video_from;      /* document that plays it: what its requests name (owned) */
+    int           video_from_trusted;
     char         *video_base_url;  /* m3u8 base URL for segment resolution (owned) */
     char         *video_host_href; /* freedom-frame: href of the live frame box the playback is
                                     * painted in (owned; NULL = the <video> row), spec/video_pick.md */
@@ -772,6 +788,7 @@ typedef struct gui_sub_prep {
     int        relaxed;
     char       part[256];          /* cache partition (page host); "" = uncached */
     char       own[5][512];        /* what cfg points at: the window may change it meanwhile */
+    char       from[RQM_REFERER_MAX]; /* cfg.referrer_url: the document that asks */
 } gui_sub_prep;
 
 /* The page's DEFERRED XHR/fetch (tab_set_async_fetcher, spec/subreq_async.md): one per page,
@@ -819,6 +836,9 @@ typedef struct fetch_job {
     void         *body;          /* POST body (owned), or NULL */
     size_t        body_len;
     char         *content_type;  /* POST content type (owned), or NULL */
+    char         *nav_from;      /* document this navigation leaves (owned), or NULL = typed */
+    char         *accept_language;
+    int           nav_scripted, share_referrer;
     char         *redirect_from; /* hop whose redirect caused this fetch (owned), or NULL */
 
     /* Output (filled by the thread). */

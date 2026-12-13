@@ -1,6 +1,109 @@
 # Subsystem: include (page 8 of 8)
 Previous: [KB_include_p7.md](KB_include_p7.md)
 
+## include/util.h
+- Doc: — shared pure helpers (no I/O except where noted).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `write_full` (function, line 15) `static inline int write_full(int fd, const void *buf, size_t n)`
+  - `read_full` (function, line 26) `static inline int read_full(int fd, void *buf, size_t n)`
+  - `mem_contains_ci` (function, line 43) `static inline int mem_contains_ci(const void *hay, size_t hlen, const char *needle)`
+  - `utf8_seq_len` (function, line 57) `static inline size_t utf8_seq_len(unsigned char c)`
+  - `fnv1a` (function, line 67) `static inline uint64_t fnv1a(const char *s, size_t n)`
+  - `UTIL_H` (macro, line 5) `#define UTIL_H`
+- Imported by: `src/browser.c`, `src/disk_store.c`, `src/dom.c`, `src/hostblock.c`, `src/html_parse.c`, `src/media_decoder.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/renderer.c`, `src/tab_internal.h`
+
+## include/video_controls.h
+- Doc: vcl_layout: Lays out the bar inside the video rect (x,y,w,h).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `vcl_rect` (struct, line 27)
+  - `vcl_geom` (struct, line 29)
+  - `vcl_hit_kind` (enum, line 38)
+  - `h` (type_alias, line 26) `typedef struct vcl_rect { double x, y, w, h;`
+  - `bar` (type_alias, line 28) `typedef struct vcl_geom { vcl_rect bar;`
+  - `vcl_layout` (function, line 47) `int vcl_layout(double x, double y, double w, double h, vcl_geom *g);`
+  - `frac` (function, line 50) `* *frac (may be NULL) receives the track position for VCL_HIT_SEEK, else 0. */ vcl_hit_kind vcl_hit(const vcl_geom...`
+  - `vcl_seg_duration` (function, line 55) `double vcl_seg_duration(double d);`
+  - `vcl_total` (function, line 58) `double vcl_total(const hls_playlist *pl);`
+  - `start` (function, line 61) `* in *start (may be NULL). NULL/empty playlist => 0 and *start = 0. */ size_t vcl_segment_at(const hls_playlist *pl...`
+  - `vcl_segment_start` (function, line 65) `double vcl_segment_start(const hls_playlist *pl, size_t idx);`
+  - `vcl_position` (function, line 68) `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total);`
+  - `vcl_clamp_frac` (function, line 71) `double vcl_clamp_frac(double f);`
+  - `vcl_format_time` (function, line 75) `size_t vcl_format_time(double seconds, char *buf, size_t cap);`
+  - `FREEDOM_VIDEO_CONTROLS_H` (macro, line 2) `#define FREEDOM_VIDEO_CONTROLS_H`
+  - `VCL_BAR_H` (macro, line 18) `#define VCL_BAR_H`
+  - `VCL_MIN_W` (macro, line 19) `#define VCL_MIN_W`
+  - `VCL_MIN_H` (macro, line 20) `#define VCL_MIN_H`
+  - `VCL_PAD` (macro, line 21) `#define VCL_PAD`
+  - `VCL_TEXT_W` (macro, line 22) `#define VCL_TEXT_W`
+  - `VCL_TRACK_H` (macro, line 23) `#define VCL_TRACK_H`
+  - `VCL_MAX_SEGMENT_S` (macro, line 24) `#define VCL_MAX_SEGMENT_S`
+  - `VCL_SEEK_STEP_S` (macro, line 25) `#define VCL_SEEK_STEP_S`
+- Depends on: `include/hls.h`
+- Imported by: `fuzz/fuzz_video_controls.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/video_controls.c`, `tests/test_video_controls.c`
+
+## include/video_pick.h
+- Doc: Which video a click plays (spec/video_pick.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `vpk_playable` (function, line 15) `int vpk_playable(const char *src);`
+  - `vpk_first_video` (function, line 18) `const char *vpk_first_video(const pv_view *v);`
+  - `vpk_for_frame` (function, line 23) `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video);`
+  - `FREEDOM_VIDEO_PICK_H` (macro, line 2) `#define FREEDOM_VIDEO_PICK_H`
+- Depends on: `include/page_view.h`
+- Imported by: `gui/bui_window.h`, `src/video_pick.c`, `tests/test_video_pick.c`
+
+## include/video_scan.h
+- Doc: First `.m3u8` (else `.mp4`) URL written in a document's bytes, scripts included: a player page
+- Layer: utility
+- Language: h
+- Symbols:
+  - `vsc_document` (function, line 15) `int vsc_document(const char *body, size_t blen, char *out, size_t outsz);`
+  - `FREEDOM_VIDEO_SCAN_H` (macro, line 2) `#define FREEDOM_VIDEO_SCAN_H`
+  - `VSC_URL_MAX` (macro, line 10) `#define VSC_URL_MAX`
+- Imported by: `src/frame_host.c`, `src/js_embed.c`, `src/video_scan.c`, `tests/test_video_pick.c`
+
+## include/wamr_glue.h
+- Doc: wg_engine_new: WAMR's engine over a BUDGETED allocator: at most budget bytes live (anti-DoS: a...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wasm_instance_t` (struct, line 17)
+  - `wasm_engine_t` (struct, line 18)
+  - `wg_engine_new` (function, line 24) `struct wasm_engine_t *wg_engine_new(size_t budget);`
+  - `wg_heap_used` (function, line 27) `size_t wg_heap_used(void);`
+  - `wg_set_budget` (function, line 30) `int wg_set_budget(struct wasm_instance_t *inst, int instructions);`
+  - `wg_memory` (function, line 34) `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size);`
+  - `wg_memory_grow` (function, line 38) `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta);`
+  - `wg_prime_stack` (function, line 42) `void wg_prime_stack(void);`
+  - `wg_quiet` (function, line 45) `void wg_quiet(void);`
+  - `FREEDOM_WAMR_GLUE_H` (macro, line 2) `#define FREEDOM_WAMR_GLUE_H`
+- Imported by: `fuzz/fuzz_wasm.c`, `src/js_wasm.c`, `src/tab_internal.h`, `src/wamr_glue.c`
+
+## include/web_storage.h
+- Doc: wst_new: web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing...
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `wst_db` (type_alias, line 21) `typedef struct wst_db wst_db;`
+  - `wst_new` (function, line 25) `wst_db *wst_new(void);`
+  - `wst_free` (function, line 28) `void wst_free(wst_db *db);`
+  - `wst_encode` (function, line 33) `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len);`
+  - `wst_decode_check` (function, line 37) `int wst_decode_check(const char *blob, size_t len);`
+  - `wst_replace` (function, line 42) `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len);`
+  - `full` (function, line 45) `* validating it in full (wst_decode_check). Returns 0, or -1 when invalid (fn is then * never called). The one...`
+  - `wst_origin_bytes` (function, line 59) `size_t wst_origin_bytes(const wst_db *db, const char *origin);`
+  - `FREEDOM_WEB_STORAGE_H` (macro, line 2) `#define FREEDOM_WEB_STORAGE_H`
+  - `WST_MAX_ORIGINS` (macro, line 17) `#define WST_MAX_ORIGINS`
+  - `WST_MAX_KEYS` (macro, line 18) `#define WST_MAX_KEYS`
+  - `WST_QUOTA` (macro, line 19) `#define WST_QUOTA`
+  - `WST_ORIGIN_MAX` (macro, line 20) `#define WST_ORIGIN_MAX`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_web_storage.c`, `gui/bui_window.h`, `src/js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `src/web_storage.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_web_storage.c`
+
 ## include/webcaps.h
 - Doc: wc_caps: Full capability table for one page.
 - Layer: utility

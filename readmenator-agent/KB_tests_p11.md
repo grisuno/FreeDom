@@ -1,6 +1,26 @@
 # Subsystem: tests (page 11 of 11)
 Previous: [KB_tests_p10.md](KB_tests_p10.md)
 
+## tests/test_webcaps.c
+- Doc: mk: projection, and the headless operator-flag path.  #include <setjmp.h> #include <stdarg.h>...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `mk` (function, line 20) `static wc_input mk(jsp_mode mode, int in_js, int in_allow)`
+  - `test_safe_is_all_off` (function, line 29) `static void test_safe_is_all_off(void **state)`
+  - `test_trusted_host_gets_all_caps` (function, line 38) `static void test_trusted_host_gets_all_caps(void **state)`
+  - `test_present_trust_css_images_only` (function, line 56) `static void test_present_trust_css_images_only(void **state)`
+  - `test_jspon_alone_is_not_trust` (function, line 85) `static void test_jspon_alone_is_not_trust(void **state)`
+  - `test_user_toggles_grant_leakfree` (function, line 100) `static void test_user_toggles_grant_leakfree(void **state)`
+  - `test_internal_page_js_css_no_network` (function, line 129) `static void test_internal_page_js_css_no_network(void **state)`
+  - `test_bad_mode_fails_closed` (function, line 154) `static void test_bad_mode_fails_closed(void **state)`
+  - `test_render_caps_projection` (function, line 165) `static void test_render_caps_projection(void **state)`
+  - `test_from_flags_headless` (function, line 180) `static void test_from_flags_headless(void **state)`
+  - `assert_memory_equal` (function, line 203) `assert_memory_equal(&(rdp_caps)`
+  - `test_tick_quota` (function, line 211) `static void test_tick_quota(void **state)`
+  - `main` (function, line 224) `int main(void)`
+- Depends on: `include/webcaps.h`
+
 ## tests/test_webfont.c
 - Layer: testing
 - Language: c

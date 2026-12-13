@@ -310,6 +310,22 @@ static int css_has_hmargin(const css_style *cs) {
            cs->pct[CSS_PCT_MARGIN_LEFT] != 0 || cs->pct[CSS_PCT_MARGIN_RIGHT] != 0;
 }
 
+/* True when the decorations of p's ancestors do not reach its contents (CSS Text Decoration 3
+ * 2): an out-of-flow box or an atomic inline. A flex or grid item is blockified, so its
+ * `inline-block` is no atom. */
+static int stops_decoration(const lxb_dom_node_t *p, const css_style *cs,
+                            const css_sheet *sheet, pv_style_cache *cache) {
+    if (cs->position == CSS_POS_ABSOLUTE || cs->position == CSS_POS_FIXED) return 1;
+    int atom = (cs->display == CSS_DISP_INLINE_BLOCK || cs->display_inline);
+    int floated = (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT);
+    if (!atom && !floated) return 0;
+    const lxb_dom_node_t *par = p->parent;
+    if (par == NULL || par->type != LXB_DOM_NODE_TYPE_ELEMENT) return 1;
+    const css_style *ps = cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)par),
+                                                   sheet, cache);
+    return ps->display != CSS_DISP_FLEX && ps->display != CSS_DISP_GRID;
+}
+
 /* An INLINE element whose box model changes the line: horizontal padding, border or
  * margin (CSS 2.1 8.1, 10.3.1 -- they apply to inline boxes and move the text around
  * them), or a background that needs a shape (radius, vertical padding, a border).
@@ -615,8 +631,7 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
      * float-column/max-width seeding is unchanged. */
     int crossed_container = 0;
     int prev_box_id = -1;  /* the box-carrying block seen one step more inner, for parent linking */
-    int tag_bold = 0, tag_italic = 0;
-    int css_bold = 0, css_italic = 0, got_css_bold = 0, got_css_italic = 0;
+    int got_bold = 0, got_italic = 0;
     /* Stage 3: the flex ITEM is the element visited just before the container on
      * this walk (its direct child on the run's path). Track the previous element's
      * flex values so the container hit can adopt them; text directly inside the
@@ -682,10 +697,18 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
             }
             pv_text_ext_merge(ext, cs);
 
-            if (is_bold_tag(t)) tag_bold = 1;
-            if (is_italic_tag(t)) tag_italic = 1;
-            if (!got_css_bold && cs->bold != -1) { css_bold = cs->bold; got_css_bold = 1; }
-            if (!got_css_italic && cs->italic != -1) { css_italic = cs->italic; got_css_italic = 1; }
+            /* The nearest element that settles the weight or style wins. The UA sheet gives
+             * the tags theirs, so `h2{font-weight:inherit}` is unset here and looks further
+             * up; the tag tables only serve a page parsed without any sheet. Merging the tags apart from the
+             * cascade let `body{font-weight:400}` unbold every <b> and heading below it. */
+            if (!got_bold && (cs->bold != -1 || (sheet == NULL && is_bold_tag(t)))) {
+                *bold = (cs->bold != -1) ? cs->bold : 1;
+                got_bold = 1;
+            }
+            if (!got_italic && (cs->italic != -1 || (sheet == NULL && is_italic_tag(t)))) {
+                *italic = (cs->italic != -1) ? cs->italic : 1;
+                got_italic = 1;
+            }
             /* Is THIS ancestor a flex/grid container of the run? (Same test used to
              * register the container below, computed once and reused there.) The moment
              * the walk reaches it, the item's own width is settled -- see crossed_container. */
@@ -1070,6 +1093,11 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
             /* text-decoration: nearest ancestor that sets it (incl. an explicit
              * `none` = 0, which drops a link underline). -1 means still unset. */
             if (!got_deco && cs->text_decoration != -1) { *deco = cs->text_decoration; got_deco = 1; }
+            if (!got_deco && stops_decoration(p, cs, sheet, style_cache)) {
+                /* A link's own UA underline is still its own: -1 leaves it to the painter. */
+                *deco = (node_tag(p) == LXB_TAG_A) ? -1 : 0;
+                got_deco = 1;
+            }
             /* Nearest flex/grid container: derived from the SAME resolved css_style
              * (cs) as the colors above, so a <style> rule feeds gap/justify/columns,
              * not just an inline style=. Its runs share one id so the presentation
@@ -1383,9 +1411,6 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
         *font_abs = heading_fs_own;
     }
     ext->size_from_medium = !got_fs;
-
-    *bold = got_css_bold ? css_bold : tag_bold;
-    *italic = got_css_italic ? css_italic : tag_italic;
 
     /* text-align INHERITS, so the anonymous inline-block row's own element rarely
      * declares it -- a `body{text-align:center}` page centres its buttons through

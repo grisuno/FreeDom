@@ -49,6 +49,7 @@ static void flow_text(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th
      * capitals at TC_SMALLCAPS_SCALE of the size (flow_smallcaps_word). The paths
      * that split words by cluster (break-word, ellipsis) fall back to full-size
      * capitals; xv carries that transform so measure and paint agree there. */
+    L->cr = cr;
     int smallcaps = (x->font_variant == CSS_FV_SMALL_CAPS
                      && (x->transform == CSS_TT_UNSET || x->transform == CSS_TT_NONE));
     int xform = smallcaps ? CSS_TT_UPPERCASE : x->transform;
@@ -341,6 +342,21 @@ void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h) {
     *out_h = sh;
 }
 
+/* The size an inline <svg> takes in a column of avail_w px: a percentage width IS the used
+ * width (CSS 2.1 10.3.2) and leaves a declared height alone; any other one is only kept from
+ * spilling out of its column. */
+static void svg_display_size(const rd_block *b, double avail_w, double *out_w, double *out_h) {
+    svg_intrinsic_size(b, out_w, out_h);
+    if (avail_w <= 0.0 || *out_w <= 0.0) return;
+    double used = (b->box_w_pct > 0) ? avail_w * (double)b->box_w_pct / 1000.0 : *out_w;
+    if (b->box_w_pct <= 0) {
+        if (used <= avail_w) return;
+        used = avail_w;
+    }
+    if (b->box_w_pct <= 0 || b->video_h <= 0) *out_h *= used / *out_w;
+    *out_w = used;
+}
+
 /* A native form control (no author box of its own -- one with a box goes through the
  * box engine) is an inline-level atom of its line, like an <img> (HTML Rendering
  * 15.5: input/button/select are inline-block). Invisible and structural controls
@@ -359,44 +375,36 @@ static int input_inline_eligible(const rd_block *b) {
 
 /* The size of a native control in its line: the same widths draw_input_row paints
  * and the field height the row path uses. */
-static int input_inline_size(cairo_t *cr, const ui_theme *th, const rd_block *b,
+static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_block *b,
                              double avail_w, double *out_w, double *out_h) {
     if (cr == NULL) return 0;
-    content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
+    control_font(cr, th, b);
     cairo_font_extents_t fe;
     cairo_font_extents(cr, &fe);
-    double wv;
-    if (b->input_type == PV_IN_SUBMIT || b->input_type == PV_IN_BUTTON)
-        wv = button_box_width(cr, th, b, avail_w);
-    else if (b->input_type == PV_IN_CHECKBOX || b->input_type == PV_IN_RADIO)
-        wv = 14.0 + ((b->text != NULL && b->text[0] != '\0')
-                     ? 4.0 + measure_slice(cr, b->text, strlen(b->text)) : 0.0);
-    else if (b->input_type == PV_IN_SELECT)
-        wv = select_box_width(avail_w);
-    else
-        wv = input_box_width(avail_w);
+    double wv = control_content_width(cr, th, b, avail_w);
     if (wv <= 0.0) return 0;
     *out_w = wv;
-    *out_h = fe.height + 2.0 * UI_INPUT_PAD;
+    double ppx, ppy;
+    control_pad(w, b, &ppx, &ppy);
+    *out_h = fe.height + 2.0 * ppy;
     return 1;
 }
 
 static int replaced_inline_size(cairo_t *cr, const browser_window *w, const ui_theme *th,
                                 const rd_block *b, double avail_w,
                                 double *out_w, double *out_h) {
-    if (b->kind == RD_INPUT) return input_inline_size(cr, th, b, avail_w, out_w, out_h);
+    if (b->kind == RD_INPUT) return input_inline_size(cr, w, th, b, avail_w, out_w, out_h);
     if (b->kind == RD_SVG) {
         double sw, sh;
-        svg_intrinsic_size(b, &sw, &sh);
+        svg_display_size(b, avail_w, &sw, &sh);
         if (sw <= 0.0 || sh <= 0.0) return 0;
-        if (sw > avail_w && avail_w > 0.0) { sh *= avail_w / sw; sw = avail_w; }
         *out_w = sw; *out_h = sh;
         return 1;
     }
     if (b->kind == RD_IMAGE) {
         double dw, dh;
         if (!image_display_size(w, b, avail_w, &dw, &dh) &&
-            !placeholder_display_size(b, avail_w, &dw, &dh)) return 0;
+            !placeholder_display_size(w->doc, b, avail_w, &dw, &dh)) return 0;
         if (dw <= 0.0 || dh <= 0.0) return 0;
         *out_w = dw; *out_h = dh;
         return 1;
@@ -477,6 +485,11 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
     if (!replaced_inline_size(cr, w, th, b, avail_in, &rw, &rh)) return 0;
     rw += repl_edges_x(&ed);
     rh += repl_edges_y(&ed);
+    /* A control with its own box fills that box's declared width. */
+    const rc_ibox *own = (s->ibx_open > 0 && b->kind == RD_INPUT &&
+                          s->ibx[s->ibx_open - 1].id == b->own_box_id)
+                       ? &s->ibx[s->ibx_open - 1] : NULL;
+    if (own != NULL && own->min_w > 0.0) rw = own->min_w;
     open_line(L, s);   /* no-op mid-line; opens it when the element starts one */
 
     /* The collapsible space the previous run ended with separates it from the
@@ -487,7 +500,7 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
     }
     s->prev_ended_ws = 0;
     /* Wrap like a word when the rest of the line cannot hold it. */
-    if (s->pen_x > 0.0 && s->pen_x + rw > avail) {
+    if (own == NULL && s->pen_x > 0.0 && s->pen_x + rw > avail) {
         flush_line(L, s, th);
         open_line(L, s);
     }
@@ -512,10 +525,12 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
      * above the line's baseline and hangs the rest below. */
     double rasc = rh;
     if (b->kind == RD_INPUT && cr != NULL) {
-        content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
+        double cpx, cpy;
+        control_pad(w, b, &cpx, &cpy);
+        control_font(cr, th, b);
         cairo_font_extents_t cfe;
         cairo_font_extents(cr, &cfe);
-        rasc = UI_INPUT_PAD + cfe.ascent;
+        rasc = cpy + cfe.ascent;
         if (rasc > rh) rasc = rh;
         f->repl_asc = rasc;
         if (rh - rasc > s->line_desc) s->line_desc = rh - rasc;
@@ -525,6 +540,13 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
     else if (s->line_bg != -1) s->line_bg_mixed = 1;
 
     s->pen_x += rw;
+    /* The atom holding it takes its baseline from this line (CSS 2.1 10.8.1). */
+    for (int o = s->ibx_open, guard = 0; o > 0 && guard < RC_IBOX_MAX; o = s->ibx[o - 1].parent, ++guard) {
+        rc_ibox *ib = &s->ibx[o - 1];
+        if (ib->def == NULL || ib->def->display != CSS_DISP_INLINE_BLOCK) continue;
+        if (rasc > ib->max_asc) ib->max_asc = rasc;
+        if (rh - rasc > ib->max_desc) ib->max_desc = rh - rasc;
+    }
     /* An atomic inline sits on the baseline, so its whole height is ascent. */
     if (rasc > s->line_asc) s->line_asc = rasc;
     s->line_any_theme = 1;
@@ -591,14 +613,16 @@ void shift_relative_images(rc_layout *L, const rd_doc *doc, double content_w) {
     }
 }
 
-int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
+static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout *L,
                              rc_state *s, const ui_theme *th, const rd_block *b,
                              double content_w, const rd_doc *doc) {
     if (b->kind == RD_INPUT) {
-        content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
+        control_font(cr, th, b);
         cairo_font_extents_t fe;
         cairo_font_extents(cr, &fe);
-        double h = fe.height + 2.0 * UI_INPUT_PAD;
+        double ppx, ppy;
+        control_pad(w, b, &ppx, &ppy);
+        double h = fe.height + 2.0 * ppy;
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
@@ -613,16 +637,21 @@ int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
     }
     if (b->kind == RD_SVG) {
         double sw, sh;
-        svg_intrinsic_size(b, &sw, &sh);
+        svg_display_size(b, content_w, &sw, &sh);
         double avail = content_w;
-        if (sw > avail && sw > 0.0) { sh *= avail / sw; sw = avail; }
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
         if (r != NULL) {
             r->kind = RC_SVG; r->top = top; r->height = sh; r->ascent = sh;
             r->first = 0; r->count = 0; r->banner = 0; r->bg_rgb = -1;
-            r->x_off = 0.0; r->align = b->text_align; r->blk = b;
+            /* The parent's text-align places it in its COLUMN, known here and not at
+             * paint time (an icon button that is a flex item). */
+            double slack = avail - sw;
+            r->x_off = (slack <= 0.0) ? 0.0
+                     : (b->text_align == CSS_ALIGN_CENTER) ? slack / 2.0
+                     : (b->text_align == CSS_ALIGN_RIGHT)  ? slack : 0.0;
+            r->align = 0; r->blk = b;
             r->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
             r->bg_w = sw;
         }
@@ -648,7 +677,7 @@ int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
          * so a four-across catalogue grid grew to several times its real height. */
         double h;
         if (image_display_size(w, b, box_w, &dw, &dh) ||
-            placeholder_display_size(b, box_w, &dw, &dh) ||
+            placeholder_display_size(doc, b, box_w, &dw, &dh) ||
             css_replaced_box(doc, b, box_w, &dw, &dh)) {
             h = dh + repl_edges_y(&ed);
         } else {
@@ -693,6 +722,21 @@ int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
         return 1;
     }
     return 0;
+}
+
+/* Lays a replaced element out as a row of its own. Inside an open box it is sized against
+ * that box's content width (an img{width:100%} in a card is the card's width) and placed at
+ * its content edge, exactly as text rows are through s->indent_px; with no open box both are
+ * the caller's column. Returns 1 when it took the block. */
+int emit_replaced_row(cairo_t *cr, const browser_window *w, rc_layout *L,
+                      rc_state *s, const ui_theme *th, const rd_block *b,
+                      double content_w, const rd_doc *doc) {
+    double left = 0.0, width = content_w;
+    if (s->box_depth > 0) rc_box_context(s, content_w, &left, &width);
+    size_t before = L->nrow;
+    if (!emit_replaced_row_at(cr, w, L, s, th, b, width, doc)) return 0;
+    if (L->nrow > before) L->rows[L->nrow - 1].x_off += left;
+    return 1;
 }
 
 /* The text style a block's text is drawn in: the UA style of its kind, the

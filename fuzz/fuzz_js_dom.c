@@ -77,7 +77,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         free(seed);
     }
 
-    /* Real geometry on every node, so dom.rect/dom.viewport and every measuring
+    /* Real geometry on every node, so __dom.rect/dom.viewport and every measuring
      * getter run against hostile script too (spec/js_geom.md). */
     jg_table geom;
     jg_init(&geom);

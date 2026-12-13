@@ -43,3 +43,10 @@ const char *vpk_for_frame(const pv_view *frame_view, const char *top_video);
 
 - Hit-test dentro del documento del frame (qué botón del reproductor se pulsó): cualquier clic
   en la caja del reproductor reproduce, como el botón central de un reproductor real.
+
+## Tanda 125: `video_scan` (`vsc_`)
+
+La búsqueda del flujo en el cuerpo de un documento (`vsc_document`, pura) es módulo propio, compartido por
+`js_embed` y `frame_host`. Con frames vivos (`tab_set_live_frames`) el worker ya no vuelve a pedir cada
+`<iframe>` para buscar su vídeo: lo mira el padre en el documento que ya cargó (`fh_frame_video`). Antes cada
+iframe se pedía dos veces.

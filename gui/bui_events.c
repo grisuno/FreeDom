@@ -220,7 +220,7 @@ void deliver_fetch_result(browser_window *w, fetch_job *j) {
                 /* The server sent us there, not the user: a POST answered with a
                  * redirect to a private address is refused like any other hop. */
                 w->nav_redirect_from = j->url;
-                do_load(w, next);
+                do_load_as(w, next, NAV_SCRIPT);
                 w->nav_redirect_from = NULL;
             }
             redraw(w);
@@ -402,11 +402,11 @@ void submit_form_now(browser_window *w, const rd_block *rep) {
         return;
     }
     if (plan.kind == FM_NAVIGATE) {
-        if (gui_navigate(w, plan.url) == BROWSER_OK) do_load(w, plan.url);
+        if (gui_navigate(w, plan.url) == BROWSER_OK) do_load_as(w, plan.url, NAV_LINK);
         return;
     }
     if (plan.kind == FM_POST_REQUEST) {
-        do_submit_post(w, plan.url, plan.body, plan.body_len, plan.content_type);
+        do_submit_post(w, plan.url, plan.body, plan.body_len, plan.content_type, NAV_LINK);
     }
 }
 

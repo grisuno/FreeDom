@@ -13,8 +13,12 @@ al acercarse al viewport.
   sintetico y jamas ve geometria (`typeof __ioTick === 'undefined'`).
 - **Dado** un target observado, **cuando** el padre instala una tabla `js_geom` (layout o scroll),
   **entonces** se mide su rect (coordenadas de documento) contra el viewport real mas
-  `rootMargin` (px, 1-4 valores; `%` se trata como 0) y se notifica cuando cambia su estado
+  `rootMargin` (px o `%` del propio eje del viewport, 1-4 valores) y se notifica cuando cambia su estado
   (fuera / dentro / umbral alcanzado). La primera medicion siempre notifica (spec W3C).
+- **Dado** un layout ya publicado que no vuelve a cambiar, **cuando** se llama `observe()`,
+  **entonces** la primera entrada llega en la tarea siguiente (un `__later` por tanda de
+  `observe`, nunca dentro de la llamada). Sin esto un cargador perezoso que observa despues del
+  ultimo layout (YouTube) no pedia ninguna miniatura.
 - Un target sin rect (aun sin layout, `display:none`) no notifica.
 - **Cuando** el scroll cambia entre dos tablas, se despacha un evento `scroll` en `window`.
 - Cotas: 2048 observers vivos, 32 umbrales, `unobserve`/`disconnect` liberan.
@@ -30,10 +34,13 @@ al acercarse al viewport.
 
 ## ResizeObserver real
 - Host de confianza: `observe(el)` mide el rect del layout; dispara cuando el tamano difiere del
-  ultimo reportado (inicial 0x0: un objetivo 0x0 o sin rect no dispara). Entrega
+  ultimo reportado (inicial 0x0: un objetivo 0x0 o sin rect no dispara). El layout llega DESPUES
+  del script: un objetivo observado antes de su primer layout midio 0x0 para la pagina, y ese 0x0 se
+  le entrega primero, seguido de su tamano real (la rejilla de YouTube solo reacciona a un CAMBIO).
+  Entrega
   `contentRect`/`borderBoxSize`/`contentBoxSize` (caja de borde: no hay modelo de padding aparte).
   Se reevalua en cada `jt_geometry_changed`. Host no confiable: sintetico, sin geometria.
 
 ## Fuera de alcance (siguientes hitos)
 `loading="lazy"` nativo en `<img>` (diferir la descarga hasta acercarse), `root` explicito,
-`%` en `rootMargin`, `MutationObserver`/`ResizeObserver` reales.
+`MutationObserver`/`ResizeObserver` reales.

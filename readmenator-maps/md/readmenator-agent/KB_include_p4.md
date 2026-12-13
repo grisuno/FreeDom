@@ -224,7 +224,7 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `HP_DEFAULT_MAX_BYTES` (macro, line 44) `#define HP_DEFAULT_MAX_BYTES`
   - `HP_MAX_SCRIPTS` (macro, line 51) `#define HP_MAX_SCRIPTS`
   - `HP_MAX_STYLESHEETS` (macro, line 123) `#define HP_MAX_STYLESHEETS`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_html_parse.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_page_view.c`, `gui/freedom_view.c`, `include/dom.h`, `include/page_view.h`, `src/dom.c`, `src/freedom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_html_parse.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_page_view.c`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_html_parse.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_page_view.c`, `gui/freedom_view.c`, `include/dom.h`, `include/page_view.h`, `src/dom.c`, `src/freedom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_html_parse.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
 
 ## include/http_cache.h
 - Doc: hc_parse_http_date: } hc_class; typedef struct hc_meta { char   final_url[HC_URL_MAX]; char...
@@ -416,6 +416,16 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
 - Depends on: `include/js_dom.h`
 - Imported by: `src/js_canvas.c`, `src/tab_internal.h`
 
+## include/js_doc_all.h
+- Doc: js_doc_all -- document.all, the one [[IsHTMLDDA]] object of the platform (spec/js_doc_all.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `prototypes` (function, line 8) `* prototypes (jrf_install). 0 or -1. */ int jda_install(js_context *ctx);`
+  - `FREEDOM_JS_DOC_ALL_H` (macro, line 3) `#define FREEDOM_JS_DOC_ALL_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_doc_all.c`, `src/js_dom.c`
+
 ## include/js_dom.h
 - Doc: jd_iframe_track: Tracks iframes already processed by jd_process_iframes, to avoid re-fetching...
 - Layer: utility
@@ -436,18 +446,19 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `is` (function, line 139) `* point is (client_x, client_y). The caller zeroes it for an untrusted page (spec/js_geom.md). */ int...`
   - `preventDefault` (function, line 144) `* preventDefault() was called, 1 if the default (form submission) should proceed. * ctx == NULL or no form found =>...`
   - `jd_fire_submit_from` (function, line 151) `int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);`
-  - `host` (function, line 178) `* for a trusted host (allow.conf AND js.conf);`
-  - `jd_get_cookies` (function, line 189) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz);`
-  - `out_status` (function, line 197) `* On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response...`
-  - `jd_process_iframes` (function, line 239) `* BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */...`
-  - `URLs` (function, line 246) `* video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT...`
-  - `jd_video_from_scripts` (function, line 260) `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t...`
-  - `jd_flush_custom_elements` (function, line 271) `void jd_flush_custom_elements(js_context *ctx);`
+  - `jd_fire_mouse_event` (function, line 174) `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y...`
+  - `host` (function, line 181) `* for a trusted host (allow.conf AND js.conf);`
+  - `jd_get_cookies` (function, line 192) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz);`
+  - `out_status` (function, line 200) `* On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response...`
+  - `jd_process_iframes` (function, line 242) `* BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */...`
+  - `URLs` (function, line 249) `* video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT...`
+  - `jd_video_from_scripts` (function, line 263) `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t...`
+  - `jd_flush_custom_elements` (function, line 274) `void jd_flush_custom_elements(js_context *ctx);`
   - `FREEDOM_JS_DOM_H` (macro, line 2) `#define FREEDOM_JS_DOM_H`
   - `JD_IFRAME_TRACK_MAX` (macro, line 40) `#define JD_IFRAME_TRACK_MAX`
   - `JD_REPL_CSS_MAX` (macro, line 86) `#define JD_REPL_CSS_MAX`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/js_geom.h`, `include/js_location.h`, `include/js_sandbox.h`, `include/url.h`
-- Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_location.h`, `include/js_media.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`
+- Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_location.h`, `include/js_media.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
 
 ## include/js_env.h
 - Layer: infrastructure
@@ -460,32 +471,15 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
 - Depends on: `include/js_sandbox.h`
 - Imported by: `src/js_env.c`, `src/tab_internal.h`, `tests/test_js_env.c`, `tests/test_js_native.c`
 
-## include/js_geom.h
-- Doc: jg_init: typedef struct jg_rect { dom_node_id node; int32_t     x, y, w, h;       /* document...
-- Layer: utility
+## include/js_event_model.h
+- Doc: js_event_model -- the DOM event interfaces (spec/js_event_model.md).
+- Layer: business_logic
 - Language: h
 - Symbols:
-  - `jg_rect` (struct, line 30)
-  - `jg_table` (struct, line 35)
-  - `node` (type_alias, line 29) `typedef struct jg_rect { dom_node_id node;`
-  - `jg_init` (function, line 44) `void jg_init(jg_table *t);`
-  - `jg_free` (function, line 47) `void jg_free(jg_table *t);`
-  - `jg_add` (function, line 52) `int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);`
-  - `jg_finish` (function, line 56) `int jg_finish(jg_table *t);`
-  - `jg_find` (function, line 59) `const jg_rect *jg_find(const jg_table *t, dom_node_id node);`
-  - `jg_aggregate` (function, line 65) `int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);`
-  - `jg_wire_len` (function, line 68) `size_t jg_wire_len(const jg_table *t);`
-  - `jg_encode` (function, line 71) `int jg_encode(const jg_table *t, int32_t *out, size_t cap);`
-  - `jg_decode` (function, line 77) `int jg_decode(const int32_t *in, size_t n, jg_table *out);`
-  - `jg_hash` (function, line 80) `uint64_t jg_hash(const jg_table *t);`
-  - `FREEDOM_JS_GEOM_H` (macro, line 2) `#define FREEDOM_JS_GEOM_H`
-  - `JG_MAX_RECTS` (macro, line 24) `#define JG_MAX_RECTS`
-  - `JG_MAX_DEPTH` (macro, line 25) `#define JG_MAX_DEPTH`
-  - `JG_COORD_MAX` (macro, line 26) `#define JG_COORD_MAX`
-  - `JG_HEADER_N` (macro, line 27) `#define JG_HEADER_N`
-  - `JG_RECT_N` (macro, line 28) `#define JG_RECT_N`
-- Depends on: `include/dom.h`
-- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_geom.c`, `include/anchor.h`, `include/frame_host.h`, `include/js_dom.h`, `include/tab.h`, `src/js_geom.c`, `tests/test_anchor.c`, `tests/test_js_dom.c`, `tests/test_js_geom.c`, `tests/test_tab.c`
+  - `jev_install` (function, line 10) `int jev_install(js_context *ctx);`
+  - `FREEDOM_JS_EVENT_MODEL_H` (macro, line 3) `#define FREEDOM_JS_EVENT_MODEL_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_event_model.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

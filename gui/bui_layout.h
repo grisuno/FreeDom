@@ -152,6 +152,7 @@ typedef struct rc_box {
      * places its content in free space it is GIVEN afterwards (col_spend_free_space):
      * 0 = start (nothing moves), 1 = center, 2 = end. Painter-local, never on the wire. */
     int    col_justify;
+    int    vcenter;     /* pv_box_def.vcenter */
     int    aspect_num, aspect_den;
     /* linear-gradient background (2026-07-11): stop count (0 = none), CSS degrees,
      * packed stops. Wins over bg_rgb when set. */
@@ -205,6 +206,7 @@ typedef struct rc_layout {
         int          ok;
     } tbl_solved[RC_TABLE_SOLVED_N];
     unsigned tbl_solved_next;
+    cairo_t *cr;                   /* the context that measured the fragments */
     rc_frag *frags; size_t nfrag, capfrag;
     rc_row  *rows;  size_t nrow,  caprow;
     rc_box  *boxes; size_t nbox,  capbox;
@@ -233,6 +235,11 @@ typedef struct rc_layout {
     double oof_sx[BT_MAX_POSITIONED];
     double oof_sy[BT_MAX_POSITIONED];
     char   oof_static_set[BT_MAX_POSITIONED];
+    /* The boxes in the order their static position was recorded: a column or item whose
+     * content was laid out in its own coordinates shifts the ones recorded since it began
+     * (oof_static_shift), exactly like its rows and boxes. */
+    unsigned short oof_log[BT_MAX_POSITIONED];
+    size_t         noof_log;
     /* 2026-07-10 tab expansion in <pre> needs a buffer that lives as long as
      * the layout: the rc_frag.text slice is just an offset into one of these
      * owned buffers (heap-allocated, freed by rc_free). Without this, a
@@ -328,6 +335,7 @@ typedef struct rc_ibox {
     /* Tallest font extents of the fragments it produced: an inline box's content
      * area is the font's ascent + descent, not the whole line box (CSS 2.1 10.6.1). */
     double max_asc, max_desc;
+    double lead_px;     /* tallest author line-height of its fragments, 0 = normal */
     /* An EMPTY inline-block (an icon `<i class=ico></i>` with a declared size) is an
      * atom of its line (CSS 2.1 9.2.2, 10.8.1): it advances the pen by its own width
      * and sits on the baseline, bottom edge first. min_w/min_h are its content size;
@@ -338,6 +346,7 @@ typedef struct rc_ibox {
      * row height come from ONE computation. */
     double up, down;
     int valign;         /* css_valign of the atom itself (its run carries it) */
+    int talign;         /* css_align of the line INSIDE a sized atom */
     /* 1-based index of the inline-level box this one sits INSIDE (0 = none): a tag
      * pill (display:inline with a border) inside an inline-block list of tags. The
      * open boxes form a chain, innermost at ibx_open. */
@@ -421,6 +430,7 @@ typedef struct rc_state {
      * box still collecting fragments (0 = every box on the line is closed).
      * spec/page_view.md "Cajas de nivel inline". */
     rc_ibox ibx[RC_IBOX_MAX];
+    int icon_lead;      /* the run being reconciled is an icon whose atom opens the line */
     int    n_ibx;
     int    ibx_open;
     size_t line_first;

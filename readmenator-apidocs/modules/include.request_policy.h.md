@@ -101,6 +101,8 @@ int rp_same_site(const char *top_level_url, const char *request_url);
 
 **Returns:** `int`
 
+*Called by:* [`rqm_site_of`](src.req_meta.c.md#rqm_site_of)
+
 ---
 
 <a id="rp_sanitize_request_headers"></a>

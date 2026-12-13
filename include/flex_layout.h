@@ -42,7 +42,11 @@ typedef struct fx_item {
     double grow;    /* flex-grow factor */
     double shrink;  /* flex-shrink factor */
     double min;     /* minimum main-axis size; the item never shrinks below it */
+    double max;     /* maximum main-axis size; <= 0 = none */
 } fx_item;
+
+/* Hypothetical main size (CSS Flexbox 9.2.3): basis held to its maximum, then to its minimum. */
+double fx_hypothetical(double basis, double min, double max);
 
 /* One resolved item: main-axis offset from the container content start, and size. */
 typedef struct fx_result {

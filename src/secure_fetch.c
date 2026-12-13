@@ -252,8 +252,10 @@ sf_config sf_config_default(void) {
     c.impersonate = 0; /* default hardened PQ-hybrid ClientHello; opt-in per trusted host */
     c.referrer_url = NULL;
     c.redirect_from = NULL;
-    c.sec_fetch_dest = NULL;
-    c.sec_fetch_mode = NULL;
+    c.dest = RQM_DOCUMENT;
+    c.nav_from = NULL;
+    c.nav_scripted = 0;
+    c.share_referrer = 0;
     c.progress_ctx = NULL;
     c.progress_cb = NULL;
     c.cancel_ctx = NULL;
@@ -935,6 +937,46 @@ static int add_header(struct curl_slist **h, const char *line) {
     return 0;
 }
 
+/* Firefox's list when this libcurl can decode all of it, else whatever it can ("" = its own). */
+static const char *sf_accept_encoding(void) {
+    const curl_version_info_data *v = curl_version_info(CURLVERSION_NOW);
+    const int need = CURL_VERSION_LIBZ | CURL_VERSION_BROTLI | CURL_VERSION_ZSTD;
+    return (v != NULL && (v->features & need) == need) ? "gzip, deflate, br, zstd" : "";
+}
+
+static int add_header_kv(struct curl_slist **h, const char *name, const char *value) {
+    char line[RQM_REFERER_MAX + 64];
+    int n = snprintf(line, sizeof line, "%s: %s", name, value);
+    if (n < 0 || (size_t)n >= sizeof line) return -1;
+    return add_header(h, line);
+}
+
+/* What the request is for and who asks (spec/req_meta.md): Referer, Origin, Sec-Fetch-*, Priority.
+ * A redirect hop counts: the site is the farthest of the hop and the target. */
+static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,
+                               const char *method) {
+    char val[RQM_REFERER_MAX];
+    const char *from = (local->referrer_url != NULL) ? local->referrer_url : local->nav_from;
+    rqm_site site = rqm_site_of(from, url);
+    if (site != RQM_SITE_NONE && local->redirect_from != NULL) {
+        rqm_site hop = rqm_site_of(from, local->redirect_from);
+        if (hop > site) site = hop;
+    }
+    if (rqm_referer(from, url, local->share_referrer, val, sizeof val)
+        && add_header_kv(hdrs, "Referer", val) != 0) return -1;
+    if (rqm_origin(from, url, local->dest, method, local->share_referrer, val, sizeof val)
+        && add_header_kv(hdrs, "Origin", val) != 0) return -1;
+    if (rqm_is_navigation(local->dest)
+        && add_header(hdrs, "Upgrade-Insecure-Requests: 1") != 0) return -1;
+    if (add_header_kv(hdrs, "Sec-Fetch-Dest", rqm_dest_token(local->dest)) != 0
+     || add_header_kv(hdrs, "Sec-Fetch-Mode", rqm_mode(local->dest)) != 0
+     || add_header_kv(hdrs, "Sec-Fetch-Site", rqm_site_token(site)) != 0) return -1;
+    if (local->dest == RQM_DOCUMENT && !local->nav_scripted
+        && add_header(hdrs, "Sec-Fetch-User: ?1") != 0) return -1;
+    const char *pr = rqm_priority(local->dest);
+    return (pr != NULL) ? add_header_kv(hdrs, "Priority", pr) : 0;
+}
+
 /* The ONE place a curl handle is configured for a request (spec/secure_fetch.md): URL,
  * realm proxy, TLS floor + KE groups (or the impersonation blend), peer verification,
  * protocol whitelist, timeouts, range, identity + anti-fp headers, callbacks into ctx.
@@ -944,7 +986,7 @@ static int add_header(struct curl_slist **h, const char *line) {
  * even on failure. */
 static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
                                  fetch_ctx *ctx, const char *ws_protos,
-                                 struct curl_slist **hdrs) {
+                                 struct curl_slist **hdrs, const char *method) {
     curl_easy_setopt(curl, CURLOPT_URL, url);
     /* Remote content never reaches the private network (spec/net_guard.md). Installed
      * here, on every handle, so GET, POST and WebSocket cannot differ. */
@@ -1035,7 +1077,7 @@ static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *l
             curl_easy_setopt(curl, CURLOPT_HTTPAUTH, (long)CURLAUTH_BASIC);
         }
     }
-    curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, "");
+    curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, sf_accept_encoding());
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_cb);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, ctx);
     curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, header_cb);
@@ -1050,22 +1092,12 @@ static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *l
         curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
     }
 
-    /* Send a normalized Accept-Language on every request (anti-fingerprinting): the
-     * value matches the JS-visible identity, so the on-the-wire and in-page locales
-     * agree. Omitting it is itself a signal; the real system locale must never leak. */
-    {
-        char al[320];
-        int alr = snprintf(al, sizeof al, "Accept-Language: %s",
-                           sf_accept_language_or_default(local->accept_language));
-        if (alr < 0 || (size_t)alr >= sizeof al) return SF_ERR_OOM;
-        if (add_header(hdrs, al) != 0) return SF_ERR_OOM;
-    }
-
-    /* Browser-like Accept header (Hito 30b): replaces libcurl's generic accept with a
-     * standard Firefox content-negotiation string. Every real browser sends this;
-     * a bare wildcard accept is a bot/script signal. */
     if (!rp_headers_have(local->extra_headers, "accept")
-        && add_header(hdrs, "Accept: " FP_ACCEPT_HEADER_NAV) != 0) return SF_ERR_OOM;
+        && add_header_kv(hdrs, "Accept", rqm_accept(local->dest)) != 0) return SF_ERR_OOM;
+    /* Accept-Language on every request (anti-fingerprinting): it matches the JS-visible identity;
+     * omitting it is itself a signal, and the real system locale must never leak. */
+    if (add_header_kv(hdrs, "Accept-Language",
+                      sf_accept_language_or_default(local->accept_language)) != 0) return SF_ERR_OOM;
 
     /* Headers the page attached to its XHR/fetch (already filtered by the trusted parent): an
      * Accept or Content-Type of its own replaces the browser default above. */
@@ -1084,32 +1116,7 @@ static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *l
         }
     }
 
-    /* DNT: 1 matches Firefox privacy defaults (Hito 30b). */
-    if (add_header(hdrs, "DNT: 1") != 0) return SF_ERR_OOM;
-
-    /* Sec-Fetch-* headers (Hito 30b): absent from all non-browser HTTP clients;
-     * every real browser sends them. The dest/mode come from sf_config
-     * (defaulting to document/navigate for top-level navigation); Site is
-     * "none" for direct nav, "same-origin"/"cross-site" from referrer_url. */
-    {
-        const char *dest  = (local->sec_fetch_dest != NULL)
-                                ? local->sec_fetch_dest : FP_SEC_FETCH_DEST_NAV;
-        const char *mode  = (local->sec_fetch_mode != NULL)
-                                ? local->sec_fetch_mode : FP_SEC_FETCH_MODE_NAV;
-        char sfh[128];
-        int sn = snprintf(sfh, sizeof sfh, "Sec-Fetch-Dest: %s", dest);
-        if (sn > 0 && (size_t)sn < sizeof sfh) {
-            if (add_header(hdrs, sfh) != 0) return SF_ERR_OOM;
-        }
-        sn = snprintf(sfh, sizeof sfh, "Sec-Fetch-Mode: %s", mode);
-        if (sn > 0 && (size_t)sn < sizeof sfh) {
-            if (add_header(hdrs, sfh) != 0) return SF_ERR_OOM;
-        }
-        if (add_header(hdrs, "Sec-Fetch-Site: " FP_SEC_FETCH_SITE_NONE) != 0) return SF_ERR_OOM;
-        if (add_header(hdrs, "Sec-Fetch-User: " FP_SEC_FETCH_USER_ON) != 0) return SF_ERR_OOM;
-    }
-
-    return SF_OK;
+    return sf_add_request_meta(hdrs, url, local, method) == 0 ? SF_OK : SF_ERR_OOM;
 }
 
 /* The shared request engine for sf_get and sf_post. When post_body == NULL it is a
@@ -1165,7 +1172,8 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
     struct curl_slist *hdrs = NULL;
     sf_status result = SF_ERR_INTERNAL;
 
-    result = sf_setup_handle(curl, url, &local, &ctx, NULL, &hdrs);
+    result = sf_setup_handle(curl, url, &local, &ctx, NULL, &hdrs,
+                             (post_body != NULL || post_len != 0) ? "POST" : "GET");
     if (result != SF_OK) goto done;
     result = SF_ERR_INTERNAL;
 
@@ -1521,8 +1529,7 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out) {
     sf_config local = (cfg != NULL) ? *cfg : sf_config_default();
     if (local.timeout_ms == 0) local.timeout_ms = SF_DEFAULT_TIMEOUT_MS;
     if (local.kex_groups == NULL) local.kex_groups = SF_DEFAULT_KEX_GROUPS;
-    if (local.sec_fetch_dest == NULL) local.sec_fetch_dest = "websocket";
-    if (local.sec_fetch_mode == NULL) local.sec_fetch_mode = "websocket";
+    local.dest = RQM_WEBSOCKET;
     local.allow_overlay_http = 0;          /* never a plaintext WebSocket */
     local.progress_cb = NULL;
     local.cancel_cb = NULL;
@@ -1537,7 +1544,7 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out) {
     if (sf_share != NULL) curl_easy_setopt(ws->curl, CURLOPT_SHARE, sf_share);
     curl_easy_setopt(ws->curl, CURLOPT_COOKIEFILE, "");
 
-    st = sf_setup_handle(ws->curl, url, &local, ws->ctx, "wss", &ws->hdrs);
+    st = sf_setup_handle(ws->curl, url, &local, ws->ctx, "wss", &ws->hdrs, "GET");
     if (st != SF_OK) { ws_free(ws); return st; }
     curl_easy_setopt(ws->curl, CURLOPT_HTTPHEADER, ws->hdrs);
     /* Upgrade, then hand the live connection to curl_ws_send/recv. */

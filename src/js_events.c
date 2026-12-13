@@ -104,64 +104,47 @@ int jd_fire_submit(js_context *ctx, dom_node_id form_node_id) {
     return jd_eval_default_action(jsctx, src, (size_t)n, "<submit-fire>");
 }
 
-/* Escapes a string for safe interpolation into JS double-quoted string literal:
- * replaces backslash with \\ and double-quote with \". Returns number of bytes
- * written. Truncates if dst is too small (intended for bounded stack buffers). */
-static size_t jd_escape_js_str(const char *src, char *dst, size_t dstsz) {
-    size_t pos = 0;
-    if (dstsz == 0) return 0;
-    for (const char *p = src; *p != '\0' && pos + 6 < dstsz; ++p) {
-        unsigned char c = (unsigned char)*p;
-        if (c < 0x20) {  /* control chars: skip */
-            continue;
-        } else if (c == '\\' || c == '"') {
-            if (pos + 2 >= dstsz) break;
-            dst[pos++] = '\\';
-            dst[pos++] = c;
-        } else {
-            dst[pos++] = c;
-        }
-    }
-    dst[pos] = '\0';
-    return pos;
-}
-
 /* Fires a generic DOM event on node_id by calling
  * __dispatchEvent(node_id, event_type, {key, keyCode, value}).
  * Returns 1 if the default action should proceed, 0 if a handler called
  * preventDefault(). Fail-open: if anything goes wrong, action proceeds.
- * The key and value strings are escaped before interpolation into JS source
- * (defence in depth: the data comes from the trusted GUI, but a hostile
- * keyboard/input value must not be able to inject code). */
-/* One key from the host, sent to document.activeElement (the frame keyboard, spec/js_dom.md 7d):
- * keydown, keypress for a character, the default action -- a text control edits its value and
- * fires `input` -- unless a handler cancelled, then keyup. `text` is the character it types ("" for
- * a named key). */
-static int jd_fire_host_key(JSContext *jsctx, const char *key, int key_code, const char *text) {
-    char ek[128], et[64];
-    jd_escape_js_str(key != NULL ? key : "", ek, sizeof ek);
-    jd_escape_js_str(text != NULL ? text : "", et, sizeof et);
-    char src[1536];
-    int n = snprintf(src, sizeof src,
-        "(function(k,c,t){ var d=__G.document, el=d.activeElement||d.body; if(!el||el._h===undefined) return 1;"
-        "  var h=el._h, ok=__dispatchEvent(h,'keydown',{key:k,keyCode:c,which:c,charCode:0});"
-        "  if(ok&&t) ok=__dispatchEvent(h,'keypress',{key:k,keyCode:c,which:c,charCode:t.charCodeAt(0)});"
-        "  if(ok&&__G.__isTextControl&&__G.__isTextControl(el)){ var v=String(el.value==null?'':el.value), nv=null, it='';"
-        "    if(k==='Backspace'){ if(v.length){ nv=v.slice(0,-1); it='deleteContentBackward'; } }"
-        "    else if(t){ nv=v+t; it='insertText'; }"
-        "    if(nv!==null){ __G.__hostSetValue(el,nv); __dispatchEvent(h,'input',{data:t||null,inputType:it,value:nv}); } }"
-        "  __dispatchEvent(h,'keyup',{key:k,keyCode:c,which:c,charCode:0});"
-        "  return !ok?0:((__G.__isTextControl&&__G.__isTextControl(el))?2:1); })(\"%s\",%d,\"%s\")",
-        ek, key_code, et);
-    if (n < 0 || (size_t)n >= sizeof src) return 1;
-    /* 0 cancelled, 1 not cancelled, 2 taken by a focused text control (the window then neither
-     * scrolls nor runs a shortcut for it). */
-    JSValue r = jn_host_eval(jsctx, src, (size_t)n, "<host-key>");
-    int32_t v = 1;
-    if (JS_IsException(r)) JS_FreeValue(jsctx, JS_GetException(jsctx));
-    else if (JS_ToInt32(jsctx, &v, r) != 0 || v < 0 || v > 2) v = 1;
-    JS_FreeValue(jsctx, r);
-    return (int)v;
+ * The key and value strings travel as JS values, never as source. */
+/* Calls the host function `name` (a private member of __G) with args it takes over; *out gets its
+ * integer result, or `fallback`. Text travels as a value, never spliced into source: any length, no
+ * escaping. */
+static int32_t jd_call_host(JSContext *jsctx, const char *name, int argc, JSValue *argv, int32_t fallback) {
+    char src[64];
+    int n = snprintf(src, sizeof src, "__G.%s", name);
+    int32_t v = fallback;
+    if (n > 0 && (size_t)n < sizeof src) {
+        JSValue fn = jn_host_eval(jsctx, src, (size_t)n, "<host-fn>");
+        JSValue r = JS_IsFunction(jsctx, fn)
+                  ? JS_Call(jsctx, fn, JS_UNDEFINED, argc, (JSValueConst *)argv) : JS_UNDEFINED;
+        if (JS_IsException(r)) JS_FreeValue(jsctx, JS_GetException(jsctx));
+        else if (!JS_IsUndefined(r) && JS_ToInt32(jsctx, &v, r) != 0) v = fallback;
+        JS_FreeValue(jsctx, r);
+        JS_FreeValue(jsctx, fn);
+    }
+    for (int i = 0; i < argc; ++i) JS_FreeValue(jsctx, argv[i]);
+    return v;
+}
+
+/* One key of the window (spec/js_dom.md 7d). "hostkey": sent to document.activeElement, where
+ * `value` is the character it types ("" for a named key) and a text control edits itself.
+ * "hostedit": the window edits the control `node` and `value` is its text after the key;
+ * "hostcaret": a key there that changes no text (arrows, Tab). "hostkeyup": the key was released.
+ * 0 cancelled, 1 not cancelled, 2 taken by a text control (the window then neither scrolls nor runs
+ * a shortcut for it). */
+static int jd_fire_host_key(JSContext *jsctx, dom_node_id node, const char *type, const char *key,
+                            int key_code, const char *value) {
+    JSValue a[5];
+    a[0] = JS_NewString(jsctx, type + 4);                     /* key | edit | caret | keyup */
+    a[1] = (node == DOM_NODE_NONE) ? JS_NULL : JS_NewUint32(jsctx, node);
+    a[2] = JS_NewString(jsctx, key != NULL ? key : "");
+    a[3] = JS_NewInt32(jsctx, key_code);
+    a[4] = (value != NULL) ? JS_NewString(jsctx, value) : JS_NULL;
+    int32_t v = jd_call_host(jsctx, "__hostKey", 5, a, 1);
+    return (v < 0 || v > 2) ? 1 : (int)v;
 }
 
 int jd_fire_event(js_context *ctx, dom_node_id node_id,
@@ -171,46 +154,46 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id,
     if (ctx == NULL || event_type == NULL) return 1;
     JSContext *jsctx = (JSContext *)js_context_raw(ctx);
     if (jsctx == NULL) return 1;
-    if (strcmp(event_type, "hostkey") == 0) return jd_fire_host_key(jsctx, key, key_code, value);
+    if (strncmp(event_type, "host", 4) == 0)
+        return jd_fire_host_key(jsctx, node_id, event_type, key, key_code, value);
     if (node_id == DOM_NODE_NONE) return 1;
+
+    /* The window's focus moves the document's, with the events that go with it. */
+    if (strcmp(event_type, "focus") == 0 || strcmp(event_type, "blur") == 0) {
+        const char *fn = (event_type[0] == 'f') ? "__elFocus" : "__elBlur";
+        char fsrc[160];
+        int fl = snprintf(fsrc, sizeof fsrc, "(function(){ var e=__G.__wrap(%u); if(e&&__G.%s) __G.%s(e); return 1; })()",
+                          (unsigned)node_id, fn, fn);
+        if (fl < 0 || (size_t)fl >= sizeof fsrc) return 1;
+        return jd_eval_default_action(jsctx, fsrc, (size_t)fl, "<host-focus>");
+    }
 
     /* Sanitise the event_type string: must be a simple identifier (no injection). */
     for (const char *p = event_type; *p != '\0'; ++p) {
         if (!((*p >= 'a' && *p <= 'z') || *p == '_')) return 1;
     }
 
-    /* Escape key and value strings to prevent JS injection. */
-    char escaped_key[128];
-    char escaped_val[512];
-    if (key != NULL) jd_escape_js_str(key, escaped_key, sizeof escaped_key);
-    else escaped_key[0] = '\0';
-    if (value != NULL) jd_escape_js_str(value, escaped_val, sizeof escaped_val);
-    else escaped_val[0] = '\0';
-
-    /* Build: __dispatchEvent(NODE_ID, "event_type", {key: "...", keyCode: N, value: "..."}) */
-    char src[1536];
-    int n;
+    JSValue props = JS_NewObject(jsctx);
+    if (JS_IsException(props)) { JS_FreeValue(jsctx, JS_GetException(jsctx)); return 1; }
     /* An empty value is a value (the field was emptied); only NULL means "none". */
-    if (key != NULL && key[0] != '\0' && value != NULL) {
-        n = snprintf(src, sizeof src,
-            "__dispatchEvent(%u,\"%s\",{key:\"%s\",keyCode:%d,value:\"%s\"})",
-            (unsigned)node_id, event_type, escaped_key, key_code, escaped_val);
-    } else if (key != NULL && key[0] != '\0') {
-        n = snprintf(src, sizeof src,
-            "__dispatchEvent(%u,\"%s\",{key:\"%s\",keyCode:%d})",
-            (unsigned)node_id, event_type, escaped_key, key_code);
-    } else if (value != NULL) {
-        n = snprintf(src, sizeof src,
-            "__dispatchEvent(%u,\"%s\",{value:\"%s\"})",
-            (unsigned)node_id, event_type, escaped_val);
-    } else {
-        n = snprintf(src, sizeof src,
-            "__dispatchEvent(%u,\"%s\",{keyCode:%d})",
-            (unsigned)node_id, event_type, key_code);
-    }
-    if (n < 0 || (size_t)n >= sizeof src) return 1;
+    if (key != NULL && key[0] != '\0') JS_SetPropertyStr(jsctx, props, "key", JS_NewString(jsctx, key));
+    if (value != NULL) JS_SetPropertyStr(jsctx, props, "value", JS_NewString(jsctx, value));
+    if (value == NULL || (key != NULL && key[0] != '\0'))
+        JS_SetPropertyStr(jsctx, props, "keyCode", JS_NewInt32(jsctx, key_code));
+    JSValue a[3] = { JS_NewUint32(jsctx, node_id), JS_NewString(jsctx, event_type), props };
+    return jd_call_host(jsctx, "__dispatchEvent", 3, a, 1) != 0;
+}
 
-    return jd_eval_default_action(jsctx, src, (size_t)n, "<event-fire>");
+dom_node_id jd_focus_node(js_context *ctx) {
+    JSContext *jsctx = (ctx != NULL) ? (JSContext *)js_context_raw(ctx) : NULL;
+    if (jsctx == NULL) return DOM_NODE_NONE;
+    static const char src[] = "__G.__focusNode?__G.__focusNode():-1";
+    JSValue r = jn_host_eval(jsctx, src, sizeof src - 1, "<focus-node>");
+    double v = -1.0;
+    if (JS_IsException(r)) JS_FreeValue(jsctx, JS_GetException(jsctx));
+    else if (JS_ToFloat64(jsctx, &v, r) != 0) v = -1.0;
+    JS_FreeValue(jsctx, r);
+    return (v >= 0.0 && v <= (double)INT32_MAX) ? (dom_node_id)v : DOM_NODE_NONE;
 }
 
 int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,

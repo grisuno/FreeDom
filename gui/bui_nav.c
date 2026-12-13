@@ -27,6 +27,25 @@ void open_internal(browser_window *w, const char *url) {
     if (gui_navigate(w, url) == BROWSER_OK) do_load(w, url);
 }
 
+/* do_load for a navigation the page started: its request says which document it leaves. */
+void do_load_as(browser_window *w, const char *url, nav_cause why) {
+    w->nav_why = why;
+    do_load(w, url);
+    w->nav_why = NAV_TYPED;
+}
+
+/* tab_new for a tab this page opens: the new document's request names its opener. */
+static void tab_new_from_page(browser_window *w, const char *url, nav_cause why) {
+    char *from = (w->cur_top != NULL) ? strdup(w->cur_top) : NULL;
+    w->nav_opener = from;
+    w->nav_opener_trusted = page_trusted(w);
+    w->nav_why = why;
+    tab_new(w, url);
+    w->nav_why = NAV_TYPED;
+    w->nav_opener = NULL;
+    free(from);
+}
+
 static void follow_link(browser_window *w, const char *href) {
     /* The settings page's own category links; a remote page never gets here (ln_resolve
      * blocks about:), and only the internal page itself is on screen when this runs. */
@@ -59,7 +78,7 @@ static void follow_link(browser_window *w, const char *href) {
            : snprintf(target, sizeof target, "%s", res.target);
     if (tn < 0 || (size_t)tn >= sizeof target) snprintf(target, sizeof target, "%s", res.target);
     if (gui_navigate(w, target) != BROWSER_OK) return;
-    do_load(w, target);
+    do_load_as(w, target, NAV_LINK);
 }
 
 /* Middle-click / Ctrl+click on a link (Firefox): the target opens in a new tab next to
@@ -76,7 +95,7 @@ void open_link_background(browser_window *w, const char *href) {
     if (res.action != LN_NAVIGATE || w->tab_count >= UI_MAX_TABS) return;
     int from = w->active_tab;
     if (w->bg_open_from != from || w->bg_open_count != w->tab_count) w->bg_open_n = 0;
-    tab_new(w, res.target);
+    tab_new_from_page(w, res.target, NAV_LINK);
     if (w->active_tab == from) return;           /* not opened (limit, OOM) */
     tab_switch(w, from);
     int to = from + 1 + w->bg_open_n;
@@ -194,6 +213,8 @@ void ws_apply_ops(browser_window *w, const tab_page *page) {
                 /* The page is trusted: the allowlist's relaxed strength, certificate
                  * still verified (same rule as its other subresources). */
                 cfg.policy = SF_POLICY_ALLOWLISTED_INSECURE;
+                cfg.referrer_url = w->cur_top;
+                cfg.share_referrer = 1;
                 ok = (apply_route(w, op->data, &cfg) != NR_ROUTE_BLOCKED)
                      && wh_open_async(w->live.ws_hub, op->id, op->data, &cfg) == 0;
             }
@@ -333,7 +354,7 @@ void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
  * about:blank. A link that cannot be recorded leaves the proxy closed. */
 static void popup_open(browser_window *w, uint32_t opener, const char *url, int token) {
     int before = w->tab_count;
-    tab_new(w, (url != NULL && url[0] != '\0') ? url : "about:blank");
+    tab_new_from_page(w, (url != NULL && url[0] != '\0') ? url : "about:blank", NAV_SCRIPT);
     if (w->tab_count == before) {   /* tab limit: the page sees a blocked popup */
         if (token > 0) win_enqueue(w, WIN_ACT_EVENT, opener, TAB_WSE_WIN_CLOSED, token, NULL, 0);
         return;
@@ -566,12 +587,12 @@ static void win_run_in(browser_window *w, int idx, const struct win_act *a) {
             (void)apply_click_result(w, &page);
         tab_page_free(&page);
     } else if (a->act == WIN_ACT_NAV && a->data != NULL) {
-        if (gui_navigate(w, a->data) == BROWSER_OK) do_load(w, a->data);
+        if (gui_navigate(w, a->data) == BROWSER_OK) do_load_as(w, a->data, NAV_SCRIPT);
     } else if (a->act == WIN_ACT_POST && a->data != NULL) {   /* "url\nbody", gated when queued */
         char *nl = strchr(a->data, '\n');
         if (nl != NULL) {
             *nl = '\0';
-            do_submit_post(w, a->data, nl + 1, a->len - (size_t)(nl + 1 - a->data), FM_CONTENT_TYPE_URLENCODED);
+            do_submit_post(w, a->data, nl + 1, a->len - (size_t)(nl + 1 - a->data), FM_CONTENT_TYPE_URLENCODED, NAV_SCRIPT);
         }
     } else if (a->act == WIN_ACT_TICK && w->live.tab_worker != NULL && w->live.js_ticks_left > 0) {
         w->live.js_ticks_left--;
@@ -642,6 +663,25 @@ void win_drain(browser_window *w) {
     redraw(w);
 }
 
+/* The page's focus moved (a script's focus(), a label): the control painted for it takes the
+ * keyboard, natively. Only a CHANGE counts, and never over input still on its way to the page:
+ * the user's newer click wins. */
+void focus_follow_page(browser_window *w, dom_node_id node) {
+    dom_node_id seen = node + 1u;                 /* DOM_NODE_NONE wraps to 0 */
+    if (seen == w->live.focus_seen) return;
+    if (w->live.inputs.n != 0) return;
+    w->live.focus_seen = seen;
+    if (w->url_bar_focused || w->fip_focused) return;
+    w->focused_input = -1;
+    for (size_t i = 0; seen != 0 && i < w->input_count; ++i) {
+        const rd_block *b = w->inputs[i].blk;
+        if (b == NULL || b->node_id != node || !input_is_editable(b->input_type)) continue;
+        w->focused_input = (int)i;
+        w->live.fkey_uid = 0;
+        break;
+    }
+}
+
 int apply_click_result(browser_window *w, tab_page *page) {
     char js_frag[ANC_MAX_FRAGMENT];
     const char *jf = js_same_doc_fragment(w, page);
@@ -652,7 +692,7 @@ int apply_click_result(browser_window *w, tab_page *page) {
             char target[LN_MAX_TARGET];
             snprintf(target, sizeof target, "%s", page->nav_url);
             w->js_nav_depth++;
-            if (gui_navigate(w, target) == BROWSER_OK) do_load(w, target);
+            if (gui_navigate(w, target) == BROWSER_OK) do_load_as(w, target, NAV_SCRIPT);
             return 1;
         }
         browser_set_status(&w->bs, "Stopped a JavaScript redirect loop.", now_ms());
@@ -682,6 +722,7 @@ int apply_click_result(browser_window *w, tab_page *page) {
             if (w->hover_href == NULL) redraw(w);
         }
     }
+    focus_follow_page(w, page->focus_node);
     fb_buffer_free(&w->live.console);
     w->live.console = page->console;
     fb_buffer_init(&page->console);
@@ -762,6 +803,16 @@ static int input_default(browser_window *w, const iq_item *it, int prevented, in
         w->live.key_wait_ms = (w->live.inputs.n != 0) ? now_ms() : 0;
         if (!prevented && !navigated && it->sym != 0) page_key_default(w, (xkb_keysym_t)it->sym);   /* repaints itself */
         return 0;
+    }
+    /* The page refused the edit the window already showed: its own text comes back. */
+    if (it->kind == IQ_EVENT && prevented == 1 && it->value != NULL && strcmp(it->type, "hostedit") == 0
+        && !iq_has_text(&w->live.inputs, it->node)) {
+        for (size_t i = 0; i < w->input_count; ++i) {
+            const rd_block *ib = w->inputs[i].blk;
+            if (ib != NULL && (int)ib->node_id == it->node)
+                (void)tf_set(&w->inputs[i].field, ib->value != NULL ? ib->value : "");
+        }
+        return 1;
     }
     if (navigated || prevented) return 0;
     if (it->kind == IQ_EVENT && it->submit_node >= 0) {      /* Enter in a field: implicit submission */
@@ -951,6 +1002,11 @@ const rd_block *input_at_point(browser_window *w, double px, double py) {
     const rd_block *hit = input_in_layout(cr, w, Lp, px, py, origin, left, content_w);
     hit_layout_done(&Lown, Lowned);
     cairo_destroy(cr);
+    if (hit == NULL) {   /* the control's own padding and declared size take clicks too */
+        dom_node_id nid = node_at_point(w, px, py);
+        if (nid != DOM_NODE_NONE) hit = control_of_node(w, (int)nid, -1);
+        if (hit != NULL && rd_input_invisible(hit->input_type)) hit = NULL;
+    }
     return hit;
 }
 
@@ -961,7 +1017,7 @@ const rd_block *input_at_point(browser_window *w, double px, double py) {
  * .onion is routed through Tor instead of failing SF_ERR_NETWORK, and never reaches
  * the network under weaker rules than a GET (Zero Trust). */
 void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len,
-                           const char *content_type) {
+                           const char *content_type, nav_cause why) {
     w->net_gen++;        /* new navigation: supersede any in-flight fetch */
     nav_supersede(w);
     w->menu_open = 0;
@@ -976,7 +1032,10 @@ void do_submit_post(browser_window *w, const char *url, const char *body, size_t
         return;
     }
 
-    if (!fetch_launch(w, url, &cfg, pr.allowlisted, 1, body, body_len, content_type)) {
+    w->nav_why = why;
+    int launched = fetch_launch(w, url, &cfg, pr.allowlisted, 1, body, body_len, content_type);
+    w->nav_why = NAV_TYPED;
+    if (!launched) {
         clear_doc(w);
         w->scroll = 0.0; w->loading = 0;
         set_cache(w, NULL, 0, NULL);

@@ -390,6 +390,8 @@ static void test_frame_view_is_exposed_for_painting(void **state) {
     assert_non_null(fh_frame_view(h, "https://rc.test/anchor", &ft));
     assert_non_null(ft);
     assert_null(fh_frame_view(h, "https://rc.test/other", NULL));
+    assert_null(fh_frame_video(h, "https://rc.test/anchor"));
+    assert_null(fh_frame_video(NULL, NULL));
     assert_true(fh_generation(h) > 0);
     fh_free(h);
     tab_close(top);

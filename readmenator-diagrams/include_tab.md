@@ -1,6 +1,6 @@
 # include: tab
 
-include: tab groups 87 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
+include: tab groups 84 files (c, h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
 
 ```mermaid
 graph LR
@@ -18,25 +18,25 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (1.1)
+## fuzz (2.1)
 
 fuzz groups 14 files (c) around ref_line, LLVMFuzzerTestOneInput, MAXR, valid_in, LLVMFuzzerTestOneInput. libFuzzer harness for box_blur (spec/box_blur.md): a hostile mask, size, stride and sigma
 
-## gui (1.2)
+## gui (2.2)
 
 gui groups 1 files (h) around FREEDOM_BUI_WINDOW_H, UI_TOOLBAR_H, UI_MARGIN, UI_BTN_LEFT, UI_BTN_MIDDLE. ui_input_state: Live editable state for one form text control, aliasing a block of the...
 
-## include (1.3)
+## include (2.3)
 
-include groups 26 files (h) around FREEDOM_TAB_H, tab_status, tab, replace, tab_hist_op. block_flow (bf_) -- vertical margin collapsing for block-level boxes.
+include groups 25 files (h) around FREEDOM_TAB_H, tab_status, tab, replace, tab_hist_op. block_flow (bf_) -- vertical margin collapsing for block-level boxes.
 
-## src (1.4)
+## src (2.4)
 
-src groups 21 files (c) around finite_or_zero, bf_collapse_n, bf_collapse, bf_margins_adjoin, bb_box_sizes. block_flow (bf_) -- vertical margin collapsing.
+src groups 20 files (c) around finite_or_zero, bf_collapse_n, bf_collapse, bf_margins_adjoin, bb_box_sizes. block_flow (bf_) -- vertical margin collapsing.
 
-## tests (1.5)
+## tests (2.5)
 
-tests groups 25 files (c) around dbl_eq, test_two_positive_collapse_to_max, test_two_negative_take_the_most_negative, test_non_finite_is_absent, test_collapse_n_matches_binary. test_two_positive_collapse_to_max: Two positive margins collapse to the LARGER, never...
+tests groups 24 files (c) around dbl_eq, test_two_positive_collapse_to_max, test_two_negative_take_the_most_negative, test_non_finite_is_absent, test_collapse_n_matches_binary. test_two_positive_collapse_to_max: Two positive margins collapse to the LARGER, never...
 
 **Files**:
 
@@ -79,7 +79,6 @@ tests groups 25 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - include/tab.h
 - include/textfield.h
 - include/tls_impersonate.h
-- include/video_pick.h
 - include/wl_guard.h
 - src/block_flow.c
 - src/box_blur.c
@@ -100,7 +99,6 @@ tests groups 25 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - src/smooth_scroll.c
 - src/textfield.c
 - src/tls_impersonate.c
-- src/video_pick.c
 - src/wl_guard.c
 - tests/test_block_flow.c
 - tests/test_box_blur.c
@@ -125,5 +123,4 @@ tests groups 25 files (c) around dbl_eq, test_two_positive_collapse_to_max, test
 - tests/test_smooth_scroll.c
 - tests/test_textfield.c
 - tests/test_tls_impersonate.c
-- tests/test_video_pick.c
 - tests/test_wl_guard.c

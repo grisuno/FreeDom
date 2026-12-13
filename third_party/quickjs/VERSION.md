@@ -64,6 +64,7 @@ hardened build. quickjs-ng requires `_GNU_SOURCE` for `alloca`, `localtime_r`, `
   `name@file:line:col` with host code and native frames skipped, errors carry own
   `fileName`/`lineNumber`/`columnNumber` before `message`, stack overflow is
   `InternalError: too much recursion`, null access reads `can't access property "x" of null`,
+  a write to an accessor without setter reads `setting getter-only property "x"`,
   `eval`/`Function` code is named `"<file> line N > eval"`, and a native/bound function prints
   as `function name() {\n    [native code]\n}` without `get `/`set `. `JS_GeckoHideOwn` marks a
   host object so `getOwnPropertyNames` skips its registered (or `_`-prefixed) non-enumerable

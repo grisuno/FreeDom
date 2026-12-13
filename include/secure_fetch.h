@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <time.h>
 #include <stdint.h>
+#include "req_meta.h"
 
 #include "anti_fp.h" /* normalized network identity (User-Agent / Accept-Language) */
 
@@ -107,20 +108,24 @@ typedef struct sf_config {
                                  * KE strength relaxes to classical, so the caller MUST use a
                                  * classical-KE-tolerant policy (impersonate hosts are on allow.conf
                                  * => SF_POLICY_ALLOWLISTED_INSECURE, which already tolerates it). */
-    /* Sec-Fetch metadata for bot-blending (Hito 30b). All real browsers send these
-     * per-section headers; their absence is a bot signal. dest/mode NULL => navigation
-     * defaults ("document"/"navigate"). referrer_url is the current page URL used to
-     * compute Sec-Fetch-Site (NULL => "none" for top-level navigation). */
+    /* What the request is for and who asks: Accept, Sec-Fetch-*, Referer, Origin and Priority
+     * follow from these (spec/req_meta.md). dest 0 = a top-level document. */
+    rqm_dest    dest;
+    const char *nav_from;        /* document a top-level navigation leaves (link, form, script);
+                                  * NULL => the user typed it. Headers only: it is not an
+                                  * initiator for the private-network guard. */
+    int         nav_scripted;    /* the navigation came from script, not from a user gesture */
+    int         share_referrer;  /* the initiator may tell ANOTHER origin where it is (a page on
+                                  * allow.conf AND js.conf); 0 = it stays private */
     const char *extra_headers;   /* page-set XHR/fetch headers, ALREADY filtered by
                                   * rp_sanitize_request_headers ("Name: value\n" lines); they replace the
                                   * default Accept / Content-Type of the same name. NULL => none. */
-    const char *referrer_url;    /* document URL of the initiator; NULL => top-level nav */
+    const char *referrer_url;    /* document that asks for a subresource; also the initiator of the
+                                  * private-network guard. NULL => top-level navigation */
     const char *redirect_from;   /* URL of the hop whose redirect led here; set by the
                                   * redirect followers, NULL on a first request. It is
                                   * the initiator for the private-network guard: a
                                   * redirect is remote content, not the user. */
-    const char *sec_fetch_dest;  /* NULL => "document"; set to "script"/"image"/"style" etc. */
-    const char *sec_fetch_mode;  /* NULL => "navigate"; set to "no-cors"/"cors" etc. */
     /* Streaming progress: called ~1/sec during download with the accumulated body so
      * far, allowing the caller to progressively render before the full response arrives.
      * The callback runs on the curl transfer thread (same thread as sf_get), so data

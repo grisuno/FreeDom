@@ -28,7 +28,7 @@ static int slow_run(void *ctx, const sqb_req *rq, sqb_res *out) {
     return 0;
 }
 
-static sqb_req mk(const char *u) { sqb_req r = { "GET", u, "", 0, "" }; return r; }
+static sqb_req mk(const char *u) { sqb_req r = { .method = "GET", .url = u, .body = "", .headers = "" }; return r; }
 
 static void test_results_in_issue_order_and_overlap(void **st) {
     (void)st;

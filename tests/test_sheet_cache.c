@@ -81,8 +81,8 @@ static void test_one_byte_of_text_changes_the_result(void **state) {
 static void test_media_inputs_are_part_of_the_key(void **state) {
     (void)state;
     shc_cache *c = shc_new(0);
-    css_media wide = { 0, 0, 1200, NULL, NULL }, narrow = { 0, 0, 800, NULL, NULL };
-    css_media dark = { 1, 0, 1200, NULL, NULL }, print = { 0, 1, 1200, NULL, NULL };
+    css_media wide = { 0, 0, 1200, NULL, NULL, NULL, 0 }, narrow = { 0, 0, 800, NULL, NULL, NULL, 0 };
+    css_media dark = { 1, 0, 1200, NULL, NULL, NULL, 0 }, print = { 0, 1, 1200, NULL, NULL, NULL, 0 };
     shc_key kw = key_of(CSS_MEDIA, &wide), kn = key_of(CSS_MEDIA, &narrow);
     shc_key kd = key_of(CSS_MEDIA, &dark), kp = key_of(CSS_MEDIA, &print);
     shc_key k0 = key_of(CSS_MEDIA, NULL);
@@ -101,6 +101,35 @@ static void test_media_inputs_are_part_of_the_key(void **state) {
     assert_int_equal((int)stats_of(c).hits, 1);
     shc_sheet *all[] = { a, b, d, e, f, g, h, i, j };
     for (size_t n = 0; n < sizeof all / sizeof all[0]; ++n) shc_release(all[n]);
+    shc_free(c);
+}
+
+/* Viewport lengths are folded into the sheet, so its height is part of the key. */
+static void test_viewport_height_is_part_of_the_key(void **state) {
+    (void)state;
+    shc_cache *c = shc_new(0);
+    css_media tall = { 0, 0, 1200, NULL, NULL, NULL, 900 }, low = { 0, 0, 1200, NULL, NULL, NULL, 600 };
+    const css_media *order[] = { &tall, &low, &low };
+    for (size_t i = 0; i < 3; ++i) {
+        shc_key k = key_of(CSS_MEDIA, order[i]);
+        shc_release(shc_acquire(c, &k));
+        assert_int_equal((int)stats_of(c).hits, i == 2);
+    }
+    shc_free(c);
+}
+
+static void test_root_style_is_part_of_the_key(void **state) {
+    (void)state;
+    shc_cache *c = shc_new(0);
+    css_media none = { 0, 0, 1200, NULL, NULL, NULL, 0 };
+    css_media ten = { 0, 0, 1200, NULL, NULL, "font-size:10px", 0 };
+    css_media two = { 0, 0, 1200, NULL, NULL, "font-size:2px", 0 };
+    const css_media *order[] = { &none, &ten, &two, &ten, &ten };
+    for (size_t i = 0; i < 5; ++i) {
+        shc_key k = key_of(CSS_MEDIA, order[i]);
+        shc_release(shc_acquire(c, &k));
+        assert_int_equal((int)stats_of(c).hits, i == 4);
+    }
     shc_free(c);
 }
 
@@ -126,7 +155,7 @@ static void test_a_hit_replays_the_matcher_and_needs_the_same_answers(void **sta
     (void)state;
     shc_cache *c = shc_new(0);
     matcher_log log = { 0, 1 };
-    css_media m = { 0, 0, 1200, log_match, &log };
+    css_media m = { 0, 0, 1200, log_match, &log, NULL, 0 };
     shc_key k = key_of(CSS_ATTR_VAR, &m);
     shc_sheet *a = shc_acquire(c, &k);
     int asked = log.calls;
@@ -157,7 +186,7 @@ static void test_structural_root_selector_is_replayed_too(void **state) {
     (void)state;
     shc_cache *c = shc_new(0);
     matcher_log log = { 0, 1 };
-    css_media m = { 0, 0, 1200, log_match, &log };
+    css_media m = { 0, 0, 1200, log_match, &log, NULL, 0 };
     shc_key k = key_of(CSS_HAS_VAR, &m);
     shc_sheet *a = shc_acquire(c, &k);
     assert_true(log.calls > 0);
@@ -177,7 +206,7 @@ static void test_matcher_presence_is_part_of_the_key(void **state) {
     (void)state;
     shc_cache *c = shc_new(0);
     matcher_log log = { 0, 0 };
-    css_media with = { 0, 0, 1200, log_match, &log }, without = { 0, 0, 1200, NULL, NULL };
+    css_media with = { 0, 0, 1200, log_match, &log, NULL, 0 }, without = { 0, 0, 1200, NULL, NULL, NULL, 0 };
     shc_key kw = key_of(CSS_RED, &with), ko = key_of(CSS_RED, &without);
     shc_sheet *a = shc_acquire(c, &kw);
     shc_sheet *b = shc_acquire(c, &ko);
@@ -200,7 +229,7 @@ static void test_too_many_matcher_questions_are_never_reused(void **state) {
     n += (size_t)snprintf(css + n, cap - n, "[data-t]{--c:#112233}p{color:var(--c)}");
     shc_cache *c = shc_new(0);
     matcher_log log = { 0, 1 };
-    css_media m = { 0, 0, 1200, log_match, &log };
+    css_media m = { 0, 0, 1200, log_match, &log, NULL, 0 };
     shc_key k = { css, n, &m, NULL };
     shc_sheet *a = shc_acquire(c, &k);
     if (log.calls <= (int)FC_SHC_MAX_QUERIES) {
@@ -305,6 +334,8 @@ int main(void) {
         cmocka_unit_test(test_same_key_is_a_hit_and_returns_the_same_sheet),
         cmocka_unit_test(test_one_byte_of_text_changes_the_result),
         cmocka_unit_test(test_media_inputs_are_part_of_the_key),
+        cmocka_unit_test(test_root_style_is_part_of_the_key),
+        cmocka_unit_test(test_viewport_height_is_part_of_the_key),
         cmocka_unit_test(test_root_scope_is_part_of_the_key),
         cmocka_unit_test(test_a_hit_replays_the_matcher_and_needs_the_same_answers),
         cmocka_unit_test(test_structural_root_selector_is_replayed_too),

@@ -29,6 +29,8 @@ void fetch_job_free(fetch_job *j) {
     free(j->redirect_from);
     free(j->html);
     free(j->location);
+    free(j->nav_from);
+    free(j->accept_language);
     free(j->resp_ctype);
     free(j->resp_disp);
     gui_load_free(j->load);
@@ -63,6 +65,10 @@ static void *fetch_thread(void *arg) {
     cfg.username = j->username;
     cfg.password = j->password;
     cfg.redirect_from = j->redirect_from;
+    cfg.nav_from = j->nav_from;
+    cfg.nav_scripted = j->nav_scripted;
+    cfg.share_referrer = j->share_referrer;
+    cfg.accept_language = j->accept_language;
     cfg.cancel_cb = fetch_job_cancelled;
     cfg.cancel_ctx = j;
 
@@ -140,6 +146,13 @@ int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,
     j->username = (cfg->username != NULL) ? strdup(cfg->username) : NULL;
     j->password = (cfg->password != NULL) ? strdup(cfg->password) : NULL;
     j->redirect_from = (cfg->redirect_from != NULL) ? strdup(cfg->redirect_from) : NULL;
+    j->accept_language = (cfg->accept_language != NULL) ? strdup(cfg->accept_language) : NULL;
+    if (w->nav_why != NAV_TYPED) {
+        const char *from = (w->nav_opener != NULL) ? w->nav_opener : w->cur_top;
+        j->nav_from = (from != NULL) ? strdup(from) : NULL;
+        j->share_referrer = (w->nav_opener != NULL) ? w->nav_opener_trusted : page_trusted(w);
+        j->nav_scripted = (w->nav_why == NAV_SCRIPT);
+    }
     if (is_post) {
         j->content_type = (content_type != NULL) ? strdup(content_type) : NULL;
         if (body_len > 0) {
@@ -638,6 +651,13 @@ int gui_viewport_w(const browser_window *w) {
     return (w->width > 0) ? w->width : 0;
 }
 
+/* The height a laid-out document gets: content_geometry's, without the margin only the text viewer
+ * keeps (at load time there is no document yet and that margin would be counted). */
+int gui_viewport_h(const browser_window *w) {
+    double h = (double)w->height - toolbar_top(w) - UI_TOOLBAR_H - (w->fip_open ? CHL_FIND_H : 0.0);
+    return (h >= 1.0) ? (int)lround(h) : 0;
+}
+
 /* Schedules the next JS timer tick from the worker's reported smallest pending
  * delay (tab_page.next_timer_ms; < 0 = nothing pending). The event loop fires it
  * through the poll timeout; a 16 ms floor keeps a 0 ms chain from busy-spinning. */
@@ -690,8 +710,9 @@ static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, c
     seed_session_cookies(t, g->wc.cookies, w->cur_top);
     seed_local_storage(w, t, g->wc.cookies);
     tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */
+    tab_set_live_frames(t, 1);                   /* frame_host runs them */
     (void)tab_set_webgl(t, 1, "/proc/self/exe");  /* served only on allow∩js loads (spec/webgl.md) */
-    tab_set_viewport_w(t, gui_viewport_w(w));
+    tab_set_viewport(t, gui_viewport_w(w), gui_viewport_h(w));
     g->l.keep_css = page_trusted(w);             /* for the @font-face pass */
     w->cur_top = shown;
 
@@ -825,6 +846,7 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
         page.scroll_handles = NULL;
         page.scroll.kind = SRQ_NONE;
     }
+    const dom_node_id load_focus = page.focus_node;
     const char *load_frag = allow_js_nav ? js_same_doc_fragment(w, &page) : NULL;
     if (load_frag != NULL) {   /* spec/anchor.md 3b: never a reload of this document */
         snprintf(w->load_js_frag, sizeof w->load_js_frag, "%s", load_frag);
@@ -837,7 +859,7 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
             w->js_nav_depth++;
             tab_page_free(&page);
             gui_load_free(g);
-            if (gui_navigate(w, target) == BROWSER_OK) do_load(w, target);
+            if (gui_navigate(w, target) == BROWSER_OK) do_load_as(w, target, NAV_SCRIPT);
             return;
         }
         browser_set_status(&w->bs, "Stopped a JavaScript redirect loop.", now_ms());
@@ -881,7 +903,9 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
         if (shown != NULL) rd_free(shown);
     } else {
         rebuild_inputs(w);            /* live editable state for this page's controls */
+        w->live.focus_seen = 0;
     }
+    if (allow_js_nav) focus_follow_page(w, load_focus);
     video_stop(w);     /* playback is user-initiated (a click on the placeholder), never auto-played */
 
     /* Move the page's captured console transcript into the window for Freebug, then

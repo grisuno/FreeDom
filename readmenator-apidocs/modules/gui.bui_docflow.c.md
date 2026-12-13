@@ -1,10 +1,10 @@
 # `gui/bui_docflow.c`
 
-> Source: [gui/bui_docflow.c:1](../../gui/bui_docflow.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
+> Source: [gui/bui_docflow.c:1](../../gui/bui_docflow.c#L1) | language `c` | coverage 23.1% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`count`](#count), [`approximation`](#approximation), [`it`](#it), [`margin`](#margin), [`page`](#page), [`position_doc`](#position_doc), [`one`](#one), [`defer_root_of`](#defer_root_of), [`defer_wants`](#defer_wants), [`input_box_width`](#input_box_width), [`input_field_width`](#input_field_width), [`select_box_width`](#select_box_width), [`button_box_width`](#button_box_width), [`rd_build`](#rd_build), [`blit_image_box`](#blit_image_box), [`paint_image_row`](#paint_image_row)
+- **Functions:** [`count`](#count), [`approximation`](#approximation), [`it`](#it), [`margin`](#margin), [`page`](#page), [`position_doc`](#position_doc), [`one`](#one), [`defer_root_of`](#defer_root_of), [`defer_wants`](#defer_wants), [`blit_image_box`](#blit_image_box), [`paint_image_row`](#paint_image_row)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -15,43 +15,38 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_gui_bui_docflow_c__defer_wants(["defer_wants"])
     n_gui_bui_docflow_c__defer_root_of(["defer_root_of"])
-    n_gui_bui_docflow_c__input_field_width(["input_field_width"])
-    n_gui_bui_docflow_c__input_box_width(["input_box_width"])
-    n_gui_bui_docflow_c__select_box_width(["select_box_width"])
     n_gui_bui_docflow_c__paint_image_row(["paint_image_row"])
     n_gui_bui_docflow_c__blit_image_box(["blit_image_box"])
     n_gui_bui_docflow_c__approximation(["approximation"])
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
     n_gui_bui_shared_h__layout_doc["bui_shared.layout_doc"]
+    n_gui_bui_shared_h__oof_static_note["bui_shared.oof_static_note"]
     n_src_box_tree_c__bt_oof_avail["box_tree.bt_oof_avail"]
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
-    n_gui_bui_docflow_c__button_box_width(["button_box_width"])
-    n_gui_bui_shared_h__content_font["bui_shared.content_font"]
-    n_gui_bui_shared_h__measure_slice["bui_shared.measure_slice"]
     n_gui_bui_shared_h__find_image["bui_shared.find_image"]
     n_include_css_h__CSS_OBJPOS_X["css.CSS_OBJPOS_X"]
     n_include_css_h__CSS_OBJPOS_Y["css.CSS_OBJPOS_Y"]
     n_gui_bui_load_c__replaced_edges["bui_load.replaced_edges"]
     n_gui_bui_shared_h__blit_video_frame["bui_shared.blit_video_frame"]
     n_gui_bui_shared_h__block_text_style["bui_shared.block_text_style"]
+    n_gui_bui_shared_h__content_font["bui_shared.content_font"]
     n_gui_bui_shared_h__draw_slice["bui_shared.draw_slice"]
     n_gui_bui_shared_h__image_row_rect["bui_shared.image_row_rect"]
     n_gui_bui_shared_h__paint_replaced_frame["bui_shared.paint_replaced_frame"]
     n_gui_bui_shared_h__placeholder_display_size["bui_shared.placeholder_display_size"]
     n_gui_bui_shared_h__repl_edges_x["bui_shared.repl_edges_x"]
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
+    n_gui_bui_theme_c__rgb_from_packed["bui_theme.rgb_from_packed"]
+    n_src_render_doc_c__rd_image_fail_label["render_doc.rd_image_fail_label"]
     n_gui_bui_docflow_c__defer_wants --> n_gui_bui_docflow_c__defer_root_of
-    n_gui_bui_docflow_c__input_field_width --> n_gui_bui_docflow_c__input_box_width
-    n_gui_bui_docflow_c__select_box_width --> n_gui_bui_docflow_c__input_box_width
     n_gui_bui_docflow_c__paint_image_row --> n_gui_bui_docflow_c__blit_image_box
     n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__box_pad_px
     n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__layout_doc
+    n_gui_bui_docflow_c__approximation -.-> n_gui_bui_shared_h__oof_static_note
     n_gui_bui_docflow_c__approximation -.-> n_src_box_tree_c__bt_oof_avail
     n_gui_bui_docflow_c__approximation -.-> n_src_wamr_glue_c__memcpy
-    n_gui_bui_docflow_c__button_box_width -.-> n_gui_bui_shared_h__content_font
-    n_gui_bui_docflow_c__button_box_width -.-> n_gui_bui_shared_h__measure_slice
     n_gui_bui_docflow_c__blit_image_box -.-> n_gui_bui_shared_h__find_image
     n_gui_bui_docflow_c__blit_image_box -.-> n_include_css_h__CSS_OBJPOS_X
     n_gui_bui_docflow_c__blit_image_box -.-> n_include_css_h__CSS_OBJPOS_Y
@@ -65,6 +60,8 @@ flowchart LR
     n_gui_bui_docflow_c__paint_image_row -.-> n_gui_bui_shared_h__placeholder_display_size
     n_gui_bui_docflow_c__paint_image_row -.-> n_gui_bui_shared_h__repl_edges_x
     n_gui_bui_docflow_c__paint_image_row -.-> n_gui_bui_tabs_c__strcmp
+    n_gui_bui_docflow_c__paint_image_row -.-> n_gui_bui_theme_c__rgb_from_packed
+    n_gui_bui_docflow_c__paint_image_row -.-> n_src_render_doc_c__rd_image_fail_label
 ```
 
 ## Functions
@@ -107,7 +104,7 @@ flowchart LR
 
 **Returns:** `* anchors on the Stage 2d`
 
-*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`bt_oof_avail`](src.box_tree.c.md#bt_oof_avail), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`layout_doc`](gui.bui_shared.h.md#layout_doc), [`oof_static_note`](gui.bui_shared.h.md#oof_static_note), [`bt_oof_avail`](src.box_tree.c.md#bt_oof_avail), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -115,7 +112,7 @@ flowchart LR
 
 ### `it`
 
-`function` | [gui/bui_docflow.c:174](../../gui/bui_docflow.c#L174)
+`function` | [gui/bui_docflow.c:180](../../gui/bui_docflow.c#L180)
 
 ```c
 * can make layout_doc open boxes above it (the page's <body>, a nav wrapper);
@@ -135,7 +132,7 @@ flowchart LR
 
 ### `margin`
 
-`function` | [gui/bui_docflow.c:204](../../gui/bui_docflow.c#L204)
+`function` | [gui/bui_docflow.c:219](../../gui/bui_docflow.c#L219)
 
 ```c
 * own left margin (the margin box starts at the anchor point), a right- * anchored one ends at it. Same for the vertical axis. */ int right_anchored = (bd->inset_left == PV_LEN_UNSET || bd->inset_left
@@ -157,7 +154,7 @@ flowchart LR
 
 ### `page`
 
-`function` | [gui/bui_docflow.c:254](../../gui/bui_docflow.c#L254)
+`function` | [gui/bui_docflow.c:269](../../gui/bui_docflow.c#L269)
 
 ```c
 * such a page (Wikipedia's Vector skin) at 1080px, and a page made only of boxes has no * in-flo...
@@ -177,7 +174,7 @@ flowchart LR
 
 ### `position_doc`
 
-`function` | [gui/bui_docflow.c:270](../../gui/bui_docflow.c#L270)
+`function` | [gui/bui_docflow.c:285](../../gui/bui_docflow.c#L285)
 
 ```c
 void position_doc(cairo_t *cr, const browser_window *w, double content_w, double vp_h, rc_layout *L)
@@ -199,7 +196,7 @@ void position_doc(cairo_t *cr, const browser_window *w, double content_w, double
 
 ### `one`
 
-`function` | [gui/bui_docflow.c:368](../../gui/bui_docflow.c#L368)
+`function` | [gui/bui_docflow.c:383](../../gui/bui_docflow.c#L383)
 
 ```c
 * the padding of the boxes between the text and this one (a padded * `<a display:flex>` entry is as wide as its label PLUS its padding). */ double sw = box_shrink_width(cr, w, th, doc, i, anchor);
@@ -219,7 +216,7 @@ void position_doc(cairo_t *cr, const browser_window *w, double content_w, double
 
 ### `defer_root_of`
 
-`function` | [gui/bui_docflow.c:458](../../gui/bui_docflow.c#L458)
+`function` | [gui/bui_docflow.c:473](../../gui/bui_docflow.c#L473)
 
 ```c
 int defer_root_of(const rc_layout *L, int bid)
@@ -244,7 +241,7 @@ The deferred root (see rc_layout.defer_root) of box `bid`, or -1.
 
 ### `defer_wants`
 
-`function` | [gui/bui_docflow.c:466](../../gui/bui_docflow.c#L466)
+`function` | [gui/bui_docflow.c:481](../../gui/bui_docflow.c#L481)
 
 ```c
 int defer_wants(const rc_layout *L, int bid, int only_root)
@@ -266,130 +263,11 @@ Whether an in-flow item owned by box `bid` is painted in the pass that serves `o
 
 ---
 
-<a id="input_box_width"></a>
-
-### `input_box_width`
-
-`function` | [gui/bui_docflow.c:472](../../gui/bui_docflow.c#L472)
-
-```c
-double input_box_width(double content_w)
-```
-
-Width of a painted text-input box: the preferred width clamped to the content.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `content_w` | `double` |  |  |
-
-**Returns:** `double`
-
-*Called by:* [`input_field_width`](#input_field_width), [`select_box_width`](#select_box_width)
-
----
-
-<a id="input_field_width"></a>
-
-### `input_field_width`
-
-`function` | [gui/bui_docflow.c:493](../../gui/bui_docflow.c#L493)
-
-```c
-double input_field_width(const browser_window *w, const rd_block *b, double content_w)
-```
-
-The painted width of a text-like control row (draw_input_row): the hit-test reads the same number, or a styled field only takes clicks on its first 180 px.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `w` | `browser_window *` |  |  |
-| `b` | `rd_block *` |  |  |
-| `content_w` | `double` |  |  |
-
-**Returns:** `double`
-
-*Calls:* [`input_box_width`](#input_box_width)
-
----
-
-<a id="select_box_width"></a>
-
-### `select_box_width`
-
-`function` | [gui/bui_docflow.c:497](../../gui/bui_docflow.c#L497)
-
-```c
-double select_box_width(double content_w)
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `content_w` | `double` |  |  |
-
-**Returns:** `double`
-
-*Calls:* [`input_box_width`](#input_box_width)
-
----
-
-<a id="button_box_width"></a>
-
-### `button_box_width`
-
-`function` | [gui/bui_docflow.c:502](../../gui/bui_docflow.c#L502)
-
-```c
-double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w)
-```
-
-Width of a painted button: its label plus horizontal padding, clamped.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `cr` | `cairo_t *` |  |  |
-| `th` | `ui_theme *` |  |  |
-| `b` | `rd_block *` |  |  |
-| `content_w` | `double` |  |  |
-
-**Returns:** `double`
-
-*Calls:* [`content_font`](gui.bui_shared.h.md#content_font), [`measure_slice`](gui.bui_shared.h.md#measure_slice)
-
----
-
-<a id="rd_build"></a>
-
-### `rd_build`
-
-`function` | [gui/bui_docflow.c:928](../../gui/bui_docflow.c#L928)
-
-```c
-* rd_build (-1 = auto/off -> theme caret). */ if (b->caret_color >= 0 && !w->force_theme) set_rgb(cr, rgb_from_packed(b->caret_color));
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `-1` |  | `auto/off -> theme caret` |  |
-
-**Returns:** `*`
-
----
-
 <a id="blit_image_box"></a>
 
 ### `blit_image_box`
 
-`function` | [gui/bui_docflow.c:943](../../gui/bui_docflow.c#L943)
+`function` | [gui/bui_docflow.c:490](../../gui/bui_docflow.c#L490)
 
 ```c
 void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y, double dw, double dh)
@@ -421,7 +299,7 @@ The size is the CALLER's (layout-resolved for rows, frag-recorded for atomic inl
 
 ### `paint_image_row`
 
-`function` | [gui/bui_docflow.c:1035](../../gui/bui_docflow.c#L1035)
+`function` | [gui/bui_docflow.c:584](../../gui/bui_docflow.c#L584)
 
 ```c
 void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w, double row_h)

@@ -163,8 +163,7 @@ int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg) {
         || job_str(j, 0, &j->cfg.kex_groups) != 0 || job_str(j, 1, &j->cfg.user_agent) != 0
         || job_str(j, 2, &j->cfg.proxy_address) != 0 || job_str(j, 3, &j->cfg.username) != 0
         || job_str(j, 4, &j->cfg.password) != 0 || job_str(j, 5, &j->cfg.referrer_url) != 0
-        || job_str(j, 6, &j->cfg.sec_fetch_dest) != 0
-        || job_str(j, 7, &j->cfg.sec_fetch_mode) != 0) {
+        || job_str(j, 6, &j->cfg.nav_from) != 0) {
         job_free(j);
         return -1;
     }

@@ -203,6 +203,21 @@ pv_root_els find_root_els(lxb_dom_node_t *root) {
     return r;
 }
 
+/* css_media.root_style: <html>'s style attribute as a string. Heap (caller frees), or
+ * NULL when there is none, which only costs the `rem` base it could have set. */
+char *root_style_dup(const pv_root_els *roots) {
+    size_t len = 0;
+    const lxb_char_t *s;
+    if (roots->el[0] == NULL) return NULL;
+    s = lxb_dom_element_get_attribute(roots->el[0], (const lxb_char_t *)"style", 5, &len);
+    if (s == NULL || len == 0 || len == (size_t)-1) return NULL;
+    char *d = (char *)malloc(len + 1);
+    if (d == NULL) return NULL;
+    memcpy(d, s, len);
+    d[len] = '\0';
+    return d;
+}
+
 /* css_media.scope_match: answered by cch_element_matches, the same matcher the
  * cascade and querySelector use, so an attribute-scoped palette
  * (`[data-color-mode=dark][data-dark-theme=dark]`) applies iff the real root
@@ -265,9 +280,11 @@ shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css,
      * desktop (no real geometry leaks into lengths). The live <html>/<body> class
      * list scopes custom-property collection, so a theme palette keyed by a class the
      * page actually carries applies and an inactive one never clobbers it. */
-    int media_w = (viewport_w > 0) ? viewport_w : CSS_MEDIA_DEFAULT_WIDTH;
+    int media_w = (viewport_w > 0) ? PV_VIEWPORT_W(viewport_w) : CSS_MEDIA_DEFAULT_WIDTH;
     pv_root_els roots = find_root_els(root);
-    css_media media = { prefers_dark ? 1 : 0, 0, media_w, root_els_match, &roots };
+    char *root_style = root_style_dup(&roots);
+    css_media media = { prefers_dark ? 1 : 0, 0, media_w, root_els_match, &roots, root_style,
+                        PV_VIEWPORT_H(viewport_w) };
     char *root_scope = collect_root_scope(root);
     shc_key key = { style_text, (style_text != NULL) ? style_len : 0, &media, root_scope };
     shc_stats before, after;
@@ -285,6 +302,7 @@ shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css,
                     : (after.bypasses != before.bypasses) ? " not-retained" : "");
     }
     free(root_scope);
+    free(root_style);
     free(style_text);
     return sh;
 }

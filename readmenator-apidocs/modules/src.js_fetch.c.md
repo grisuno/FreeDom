@@ -44,7 +44,7 @@ flowchart LR
 
 ### `task`
 
-`function` | [src/js_fetch.c:342](../../src/js_fetch.c#L342)
+`function` | [src/js_fetch.c:349](../../src/js_fetch.c#L349)
 
 ```c
 * current task (the page never waits on it);
@@ -64,7 +64,7 @@ flowchart LR
 
 ### `jd_install_xhr`
 
-`function` | [src/js_fetch.c:366](../../src/js_fetch.c#L366)
+`function` | [src/js_fetch.c:373](../../src/js_fetch.c#L373)
 
 ```c
 jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)
@@ -88,7 +88,7 @@ jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)
 
 ### `jd_net_deliver`
 
-`function` | [src/js_fetch.c:370](../../src/js_fetch.c#L370)
+`function` | [src/js_fetch.c:377](../../src/js_fetch.c#L377)
 
 ```c
 jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const char *body, size_t len, const char *ctype, const char *hdrs, int ms)
@@ -120,7 +120,7 @@ jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const cha
 
 ### `jd_install_xhr_ex`
 
-`function` | [src/js_fetch.c:393](../../src/js_fetch.c#L393)
+`function` | [src/js_fetch.c:400](../../src/js_fetch.c#L400)
 
 ```c
 jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx, jd_fetch_async_fn afn, void *afetch_ctx)

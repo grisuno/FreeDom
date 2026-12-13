@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "js_dom.h"
+#include "video_scan.h"
 
 #include "dom.h"
 #include "freebug.h"
@@ -235,9 +236,9 @@ static const char JD_VIDEO_SHIM[] =
     "var s=m[1];"
     "if(s.indexOf('://')===-1&&s.charCodeAt(0)===47){"
     "try{s=location.protocol+'//'+location.hostname+s;}catch(e){}}"
-    "var bl=dom.getByTag('body');if(!bl||!bl.length)return;"
-    "var b=bl[0];var ifr=dom.createElement('iframe');"
-    "dom.setAttribute(ifr,'src',s);dom.appendChild(b,ifr);"
+    "var bl=__dom.getByTag('body');if(!bl||!bl.length)return;"
+    "var b=bl[0];var ifr=__dom.createElement('iframe');"
+    "__dom.setAttribute(ifr,'src',s);__dom.appendChild(b,ifr);"
     "}catch(e){}})();";
 
 jd_status jd_inject_video_shim(js_context *ctx) {
@@ -249,47 +250,6 @@ jd_status jd_inject_video_shim(js_context *ctx) {
     int ok = !JS_IsException(r);
     JS_FreeValue(jsctx, r);
     return ok ? JD_OK : JD_ERR_INTERNAL;
-}
-
-/* Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs.
- * Writes the first found URL into `out` (bounded by `outsz`). Prefers .m3u8
- * over .mp4. Returns 1 if found, 0 otherwise. */
-static int scan_video_url(const char *body, size_t blen,
-                           char *out, size_t outsz) {
-    if (body == NULL || blen == 0 || out == NULL || outsz == 0) return 0;
-    out[0] = '\0';
-    const char *end = body + blen;
-    static const char *exts[] = {".m3u8", ".mp4"};
-    static const size_t extlens[] = {5, 4};
-    for (int ei = 0; ei < 2; ei++) {
-        const char *marker = exts[ei];
-        size_t mlen = extlens[ei];
-        for (const char *p = body; p + mlen <= end; ++p) {
-            if (memcmp(p, marker, mlen) == 0) {
-                const char *url_start = p;
-                while (url_start > body && url_start[-1] != '\'' && url_start[-1] != '"'
-                       && url_start[-1] != ' ' && url_start[-1] != '>' && url_start[-1] != '<'
-                       && url_start[-1] != ')' && url_start[-1] != '}' && url_start[-1] != ']'
-                       && url_start[-1] != ';' && url_start[-1] != ',' && url_start[-1] != '\n'
-                       && url_start[-1] != '\r' && url_start[-1] != '\t')
-                    --url_start;
-                const char *url_end = p + mlen;
-                while (url_end < end && *url_end != '\'' && *url_end != '"'
-                       && *url_end != ' ' && *url_end != '>' && *url_end != '<'
-                       && *url_end != ')' && *url_end != '}' && *url_end != ']'
-                       && *url_end != ';' && *url_end != ',' && *url_end != '\n'
-                       && *url_end != '\r' && *url_end != '\t')
-                    ++url_end;
-                size_t ulen = (size_t)(url_end - url_start);
-                if (ulen > 0 && ulen + 1 <= outsz) {
-                    memcpy(out, url_start, ulen);
-                    out[ulen] = '\0';
-                    return 1;
-                }
-            }
-        }
-    }
-    return 0;
 }
 
 void jd_process_iframes(js_context *ctx, dom_index *idx,
@@ -360,7 +320,7 @@ void jd_process_iframes(js_context *ctx, dom_index *idx,
 
         /* Scan for video URLs in the response (.m3u8 first, then .mp4). */
         char video_url[2048];
-        if (scan_video_url(body, blen, video_url, sizeof video_url)) {
+        if (vsc_document(body, blen, video_url, sizeof video_url)) {
             /* Create a <video> element in the document with this URL
              * and append it as a child of <body>. The DOM index tracks
              * it — inject_video_into_view in tab.c finds it via the

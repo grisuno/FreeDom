@@ -91,7 +91,7 @@ flowchart LR
 
 ### `body_sink`
 
-`struct` | [src/secure_fetch.c:512](../../src/secure_fetch.c#L512)
+`struct` | [src/secure_fetch.c:514](../../src/secure_fetch.c#L514)
 
 ```c
 typedef struct body_sink
@@ -103,7 +103,7 @@ typedef struct body_sink
 
 ### `tls_capture`
 
-`struct` | [src/secure_fetch.c:525](../../src/secure_fetch.c#L525)
+`struct` | [src/secure_fetch.c:527](../../src/secure_fetch.c#L527)
 
 ```c
 typedef struct tls_capture
@@ -119,7 +119,7 @@ So we capture from inside the header/write callbacks and copy everything into ow
 
 ### `fetch_ctx`
 
-`struct` | [src/secure_fetch.c:537](../../src/secure_fetch.c#L537)
+`struct` | [src/secure_fetch.c:539](../../src/secure_fetch.c#L539)
 
 ```c
 typedef struct fetch_ctx
@@ -131,7 +131,7 @@ typedef struct fetch_ctx
 
 ### `sf_rcache_entry`
 
-`struct` | [src/secure_fetch.c:1313](../../src/secure_fetch.c#L1313)
+`struct` | [src/secure_fetch.c:1321](../../src/secure_fetch.c#L1321)
 
 ```c
 typedef struct
@@ -143,7 +143,7 @@ typedef struct
 
 ### `sf_ws`
 
-`struct` | [src/secure_fetch.c:1487](../../src/secure_fetch.c#L1487)
+`struct` | [src/secure_fetch.c:1495](../../src/secure_fetch.c#L1495)
 
 ```c
 struct sf_ws
@@ -157,7 +157,7 @@ struct sf_ws
 
 ### `sink`
 
-`type_alias` | [src/secure_fetch.c:536](../../src/secure_fetch.c#L536)
+`type_alias` | [src/secure_fetch.c:538](../../src/secure_fetch.c#L538)
 
 ```c
 typedef struct fetch_ctx { body_sink sink;
@@ -183,7 +183,7 @@ Initialises process-global transport state (libcurl/OpenSSL) once, from the main
 
 Idempotent; safe to call more than once. A single-threaded caller need not call it. There is intentionally no cleanup: it would race in-flight fetches at shutdown, and the OS reclaims everything on exit.
 
-> **Inherited:** Documentation from [`sf_global_init`](#sf_global_init) (include/secure_fetch.h:244).
+> **Inherited:** Documentation from [`sf_global_init`](#sf_global_init) (include/secure_fetch.h:249).
 
 ---
 
@@ -212,7 +212,7 @@ Pure: parses one CURLINFO_COOKIELIST Netscape line ("domain\\tflag\\tpath\\tsecu
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`sf_cookie_line_matches`](#sf_cookie_line_matches) (include/secure_fetch.h:262).
+> **Inherited:** Documentation from [`sf_cookie_line_matches`](#sf_cookie_line_matches) (include/secure_fetch.h:267).
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -267,7 +267,7 @@ No-op on malformed input.
 | `url` | `char *` |  |  |
 | `namevalue` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`sf_cookie_put`](#sf_cookie_put) (include/secure_fetch.h:257).
+> **Inherited:** Documentation from [`sf_cookie_put`](#sf_cookie_put) (include/secure_fetch.h:262).
 
 ---
 
@@ -291,7 +291,7 @@ sf_config sf_config_default(void)
 
 ### `sf_user_agent_or_default`
 
-`function` `const` | [src/secure_fetch.c:273](../../src/secure_fetch.c#L273)
+`function` `const` | [src/secure_fetch.c:275](../../src/secure_fetch.c#L275)
 
 ```c
 const char *sf_user_agent_or_default(const char *ua)
@@ -309,7 +309,7 @@ Pure: the single place that resolves the effective User-Agent, so the orchestrat
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`sf_user_agent_or_default`](#sf_user_agent_or_default) (include/secure_fetch.h:271).
+> **Inherited:** Documentation from [`sf_user_agent_or_default`](#sf_user_agent_or_default) (include/secure_fetch.h:276).
 
 ---
 
@@ -317,7 +317,7 @@ Pure: the single place that resolves the effective User-Agent, so the orchestrat
 
 ### `sf_accept_language_or_default`
 
-`function` `const` | [src/secure_fetch.c:277](../../src/secure_fetch.c#L277)
+`function` `const` | [src/secure_fetch.c:279](../../src/secure_fetch.c#L279)
 
 ```c
 const char *sf_accept_language_or_default(const char *lang)
@@ -335,7 +335,7 @@ Both refuse a value holding a control byte (a CR/LF would split the request): th
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`sf_accept_language_or_default`](#sf_accept_language_or_default) (include/secure_fetch.h:275).
+> **Inherited:** Documentation from [`sf_accept_language_or_default`](#sf_accept_language_or_default) (include/secure_fetch.h:280).
 
 ---
 
@@ -343,7 +343,7 @@ Both refuse a value holding a control byte (a CR/LF would split the request): th
 
 ### `sf_impersonate_kex_groups`
 
-`function` `const` | [src/secure_fetch.c:281](../../src/secure_fetch.c#L281)
+`function` `const` | [src/secure_fetch.c:283](../../src/secure_fetch.c#L283)
 
 ```c
 const char *sf_impersonate_kex_groups(void)
@@ -355,7 +355,7 @@ Both are classical (no MLKEM).
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`sf_impersonate_kex_groups`](#sf_impersonate_kex_groups) (include/secure_fetch.h:279).
+> **Inherited:** Documentation from [`sf_impersonate_kex_groups`](#sf_impersonate_kex_groups) (include/secure_fetch.h:284).
 
 ---
 
@@ -363,7 +363,7 @@ Both are classical (no MLKEM).
 
 ### `sf_impersonate_tls13_ciphers`
 
-`function` `const` | [src/secure_fetch.c:282](../../src/secure_fetch.c#L282)
+`function` `const` | [src/secure_fetch.c:284](../../src/secure_fetch.c#L284)
 
 ```c
 const char *sf_impersonate_tls13_ciphers(void)
@@ -377,7 +377,7 @@ const char *sf_impersonate_tls13_ciphers(void)
 
 ### `sf_validate_url`
 
-`function` | [src/secure_fetch.c:286](../../src/secure_fetch.c#L286)
+`function` | [src/secure_fetch.c:288](../../src/secure_fetch.c#L288)
 
 ```c
 sf_status sf_validate_url(const char *url)
@@ -401,7 +401,7 @@ sf_status sf_validate_url(const char *url)
 
 ### `sf_check_tls_version`
 
-`function` | [src/secure_fetch.c:306](../../src/secure_fetch.c#L306)
+`function` | [src/secure_fetch.c:308](../../src/secure_fetch.c#L308)
 
 ```c
 sf_status sf_check_tls_version(const char *negotiated_version)
@@ -423,7 +423,7 @@ sf_status sf_check_tls_version(const char *negotiated_version)
 
 ### `sf_check_group_is_pq`
 
-`function` | [src/secure_fetch.c:311](../../src/secure_fetch.c#L311)
+`function` | [src/secure_fetch.c:313](../../src/secure_fetch.c#L313)
 
 ```c
 sf_status sf_check_group_is_pq(const char *negotiated_group)
@@ -445,7 +445,7 @@ sf_status sf_check_group_is_pq(const char *negotiated_group)
 
 ### `sf_check_chain_policy`
 
-`function` | [src/secure_fetch.c:320](../../src/secure_fetch.c#L320)
+`function` | [src/secure_fetch.c:322](../../src/secure_fetch.c#L322)
 
 ```c
 sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)
@@ -468,7 +468,7 @@ sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)
 
 ### `sf_enforce_policy`
 
-`function` | [src/secure_fetch.c:330](../../src/secure_fetch.c#L330)
+`function` | [src/secure_fetch.c:332](../../src/secure_fetch.c#L332)
 
 ```c
 sf_status sf_enforce_policy(const char *tls_version, const char *group, const sf_chain_info *chain, sf_policy policy)
@@ -495,7 +495,7 @@ sf_status sf_enforce_policy(const char *tls_version, const char *group, const sf
 
 ### `sf_is_redirect_code`
 
-`function` | [src/secure_fetch.c:370](../../src/secure_fetch.c#L370)
+`function` | [src/secure_fetch.c:372](../../src/secure_fetch.c#L372)
 
 ```c
 int sf_is_redirect_code(long http_code)
@@ -511,7 +511,7 @@ Nonzero only for HTTP redirect status codes (301, 302, 303, 307, 308).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`sf_is_redirect_code`](#sf_is_redirect_code) (include/secure_fetch.h:311).
+> **Inherited:** Documentation from [`sf_is_redirect_code`](#sf_is_redirect_code) (include/secure_fetch.h:316).
 
 *Called by:* [`sf_get_follow`](#sf_get_follow)
 
@@ -521,7 +521,7 @@ Nonzero only for HTTP redirect status codes (301, 302, 303, 307, 308).
 
 ### `sf_document_url`
 
-`function` | [src/secure_fetch.c:377](../../src/secure_fetch.c#L377)
+`function` | [src/secure_fetch.c:379](../../src/secure_fetch.c#L379)
 
 ```c
 int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)
@@ -542,7 +542,7 @@ Its origin, its permissions and its location are this URL's, never the requested
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`sf_document_url`](#sf_document_url) (include/secure_fetch.h:317).
+> **Inherited:** Documentation from [`sf_document_url`](#sf_document_url) (include/secure_fetch.h:322).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -552,7 +552,7 @@ Its origin, its permissions and its location are this URL's, never the requested
 
 ### `sf_header_value`
 
-`function` | [src/secure_fetch.c:390](../../src/secure_fetch.c#L390)
+`function` | [src/secure_fetch.c:392](../../src/secure_fetch.c#L392)
 
 ```c
 int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)
@@ -573,7 +573,7 @@ No I/O.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`sf_header_value`](#sf_header_value) (include/secure_fetch.h:328).
+> **Inherited:** Documentation from [`sf_header_value`](#sf_header_value) (include/secure_fetch.h:333).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -583,7 +583,7 @@ No I/O.
 
 ### `sf_parse_location_header`
 
-`function` | [src/secure_fetch.c:412](../../src/secure_fetch.c#L412)
+`function` | [src/secure_fetch.c:414](../../src/secure_fetch.c#L414)
 
 ```c
 sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)
@@ -607,7 +607,7 @@ sf_status sf_parse_location_header(const char *header_line, char *out, size_t ou
 
 ### `sf_resolve_redirect`
 
-`function` | [src/secure_fetch.c:430](../../src/secure_fetch.c#L430)
+`function` | [src/secure_fetch.c:432](../../src/secure_fetch.c#L432)
 
 ```c
 sf_status sf_resolve_redirect(const char *base_url, const char *location, char *out, size_t outsz)
@@ -634,7 +634,7 @@ sf_status sf_resolve_redirect(const char *base_url, const char *location, char *
 
 ### `module`
 
-`function` | [src/secure_fetch.c:435](../../src/secure_fetch.c#L435)
+`function` | [src/secure_fetch.c:437](../../src/secure_fetch.c#L437)
 
 ```c
 * pure url module (DRY);
@@ -648,7 +648,7 @@ sf_status sf_resolve_redirect(const char *base_url, const char *location, char *
 
 ### `sf_response_free`
 
-`function` | [src/secure_fetch.c:482](../../src/secure_fetch.c#L482)
+`function` | [src/secure_fetch.c:484](../../src/secure_fetch.c#L484)
 
 ```c
 void sf_response_free(sf_response *resp)
@@ -662,7 +662,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 |---|---|---|---|
 | `resp` | `sf_response *` |  |  |
 
-> **Inherited:** Documentation from [`sf_response_free`](#sf_response_free) (include/secure_fetch.h:399).
+> **Inherited:** Documentation from [`sf_response_free`](#sf_response_free) (include/secure_fetch.h:404).
 
 *Called by:* [`sf_get_follow`](#sf_get_follow)
 
@@ -672,7 +672,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `progress`
 
-`function` | [src/secure_fetch.c:521](../../src/secure_fetch.c#L521)
+`function` | [src/secure_fetch.c:523](../../src/secure_fetch.c#L523)
 
 ```c
 * transfer is in progress (via CURLINFO_TLS_SSL_PTR);
@@ -692,7 +692,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `database`
 
-`function` | [src/secure_fetch.c:582](../../src/secure_fetch.c#L582)
+`function` | [src/secure_fetch.c:584](../../src/secure_fetch.c#L584)
 
 ```c
 * NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid handshake as unnamed and the * policy check rejects it -- exactly the sites doing TLS r
@@ -712,7 +712,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `group`
 
-`function` | [src/secure_fetch.c:596](../../src/secure_fetch.c#L596)
+`function` | [src/secure_fetch.c:598](../../src/secure_fetch.c#L598)
 
 ```c
 * group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);
@@ -732,7 +732,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `this`
 
-`function` | [src/secure_fetch.c:628](../../src/secure_fetch.c#L628)
+`function` | [src/secure_fetch.c:630](../../src/secure_fetch.c#L630)
 
 ```c
 * We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and causes false rejections. * If it is NULL (no group / not TLS 1.3 / no PFS), we copy ""
@@ -753,7 +753,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `redirect`
 
-`function` | [src/secure_fetch.c:1027](../../src/secure_fetch.c#L1027)
+`function` | [src/secure_fetch.c:1069](../../src/secure_fetch.c#L1069)
 
 ```c
 * redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a * different orig...
@@ -773,7 +773,7 @@ Idempotent; safe on a zero-initialised struct and safe to call twice.
 
 ### `sf_get`
 
-`function` | [src/secure_fetch.c:1290](../../src/secure_fetch.c#L1290)
+`function` | [src/secure_fetch.c:1298](../../src/secure_fetch.c#L1298)
 
 ```c
 sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)
@@ -797,7 +797,7 @@ sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)
 
 ### `sf_post`
 
-`function` | [src/secure_fetch.c:1294](../../src/secure_fetch.c#L1294)
+`function` | [src/secure_fetch.c:1302](../../src/secure_fetch.c#L1302)
 
 ```c
 sf_status sf_post(const char *url, const sf_config *cfg, const void *body, size_t body_len, const char *content_type, sf_response *out)
@@ -822,7 +822,7 @@ sf_status sf_post(const char *url, const sf_config *cfg, const void *body, size_
 
 ### `sf_rcache_clear`
 
-`function` | [src/secure_fetch.c:1324](../../src/secure_fetch.c#L1324)
+`function` | [src/secure_fetch.c:1332](../../src/secure_fetch.c#L1332)
 
 ```c
 void sf_rcache_clear(void)
@@ -830,7 +830,7 @@ void sf_rcache_clear(void)
 
 1 on hit
 
-> **Inherited:** Documentation from [`sf_rcache_clear`](#sf_rcache_clear) (include/secure_fetch.h:430).
+> **Inherited:** Documentation from [`sf_rcache_clear`](#sf_rcache_clear) (include/secure_fetch.h:435).
 
 ---
 
@@ -838,7 +838,7 @@ void sf_rcache_clear(void)
 
 ### `sf_rcache_set_backing`
 
-`function` | [src/secure_fetch.c:1335](../../src/secure_fetch.c#L1335)
+`function` | [src/secure_fetch.c:1343](../../src/secure_fetch.c#L1343)
 
 ```c
 void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)
@@ -858,7 +858,7 @@ void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void 
 
 ### `sf_rcache_put`
 
-`function` | [src/secure_fetch.c:1362](../../src/secure_fetch.c#L1362)
+`function` | [src/secure_fetch.c:1370](../../src/secure_fetch.c#L1370)
 
 ```c
 int sf_rcache_put(const char *from, const char *to, time_t now)
@@ -878,7 +878,7 @@ Remembering changes WHEN a redirect is learned, never what policy the target is 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`sf_rcache_put`](#sf_rcache_put) (include/secure_fetch.h:428).
+> **Inherited:** Documentation from [`sf_rcache_put`](#sf_rcache_put) (include/secure_fetch.h:433).
 
 *Called by:* [`sf_get_follow`](#sf_get_follow)
 
@@ -888,7 +888,7 @@ Remembering changes WHEN a redirect is learned, never what policy the target is 
 
 ### `sf_rcache_get`
 
-`function` | [src/secure_fetch.c:1372](../../src/secure_fetch.c#L1372)
+`function` | [src/secure_fetch.c:1380](../../src/secure_fetch.c#L1380)
 
 ```c
 int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)
@@ -915,7 +915,7 @@ int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)
 
 ### `sf_get_follow`
 
-`function` | [src/secure_fetch.c:1401](../../src/secure_fetch.c#L1401)
+`function` | [src/secure_fetch.c:1409](../../src/secure_fetch.c#L1409)
 
 ```c
 sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out, int max_redirects)
@@ -942,7 +942,7 @@ sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
 
 ### `sf_ws_url_check`
 
-`function` | [src/secure_fetch.c:1494](../../src/secure_fetch.c#L1494)
+`function` | [src/secure_fetch.c:1502](../../src/secure_fetch.c#L1502)
 
 ```c
 sf_status sf_ws_url_check(const char *url)
@@ -966,7 +966,7 @@ sf_status sf_ws_url_check(const char *url)
 
 ### `sf_ws_open`
 
-`function` | [src/secure_fetch.c:1515](../../src/secure_fetch.c#L1515)
+`function` | [src/secure_fetch.c:1523](../../src/secure_fetch.c#L1523)
 
 ```c
 sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)
@@ -990,7 +990,7 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)
 
 ### `sf_ws_send`
 
-`function` | [src/secure_fetch.c:1571](../../src/secure_fetch.c#L1571)
+`function` | [src/secure_fetch.c:1578](../../src/secure_fetch.c#L1578)
 
 ```c
 sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)
@@ -1015,7 +1015,7 @@ sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)
 
 ### `sf_ws_recv`
 
-`function` | [src/secure_fetch.c:1594](../../src/secure_fetch.c#L1594)
+`function` | [src/secure_fetch.c:1601](../../src/secure_fetch.c#L1601)
 
 ```c
 sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)
@@ -1042,7 +1042,7 @@ sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, 
 
 ### `sf_ws_fd`
 
-`function` | [src/secure_fetch.c:1616](../../src/secure_fetch.c#L1616)
+`function` | [src/secure_fetch.c:1623](../../src/secure_fetch.c#L1623)
 
 ```c
 int sf_ws_fd(const sf_ws *ws)
@@ -1058,7 +1058,7 @@ The connection's socket for poll(), or -1.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`sf_ws_fd`](#sf_ws_fd) (include/secure_fetch.h:372).
+> **Inherited:** Documentation from [`sf_ws_fd`](#sf_ws_fd) (include/secure_fetch.h:377).
 
 ---
 
@@ -1066,7 +1066,7 @@ The connection's socket for poll(), or -1.
 
 ### `sf_ws_close`
 
-`function` | [src/secure_fetch.c:1623](../../src/secure_fetch.c#L1623)
+`function` | [src/secure_fetch.c:1630](../../src/secure_fetch.c#L1630)
 
 ```c
 void sf_ws_close(sf_ws *ws)
@@ -1082,7 +1082,7 @@ NULL is a no-op.
 |---|---|---|---|
 | `ws` | `sf_ws *` |  |  |
 
-> **Inherited:** Documentation from [`sf_ws_close`](#sf_ws_close) (include/secure_fetch.h:375).
+> **Inherited:** Documentation from [`sf_ws_close`](#sf_ws_close) (include/secure_fetch.h:380).
 
 ---
 
@@ -1090,7 +1090,7 @@ NULL is a no-op.
 
 ### `sf_may_resend`
 
-`function` | [src/secure_fetch.c:1634](../../src/secure_fetch.c#L1634)
+`function` | [src/secure_fetch.c:1641](../../src/secure_fetch.c#L1641)
 
 ```c
 int sf_may_resend(int idempotent, int request_sent)
@@ -1111,7 +1111,7 @@ int sf_may_resend(int idempotent, int request_sent)
 
 ### `sf_fallback_policy`
 
-`function` | [src/secure_fetch.c:1638](../../src/secure_fetch.c#L1638)
+`function` | [src/secure_fetch.c:1645](../../src/secure_fetch.c#L1645)
 
 ```c
 int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)
@@ -1134,7 +1134,7 @@ int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_po
 
 ### `sf_get_follow_navigable`
 
-`function` | [src/secure_fetch.c:1701](../../src/secure_fetch.c#L1701)
+`function` | [src/secure_fetch.c:1708](../../src/secure_fetch.c#L1708)
 
 ```c
 sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out, int *downgraded, int allowlisted)
@@ -1160,7 +1160,7 @@ sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *
 
 ### `sf_post_navigable`
 
-`function` | [src/secure_fetch.c:1706](../../src/secure_fetch.c#L1706)
+`function` | [src/secure_fetch.c:1713](../../src/secure_fetch.c#L1713)
 
 ```c
 sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body, size_t body_len, const char *content_type, sf_response *out, int *downgraded, int allowlisted)
@@ -1203,7 +1203,7 @@ sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body, s
 
 ### `SF_GUARD_HOST_MAX`
 
-`macro` | [src/secure_fetch.c:535](../../src/secure_fetch.c#L535)
+`macro` | [src/secure_fetch.c:537](../../src/secure_fetch.c#L537)
 
 ```c
 #define SF_GUARD_HOST_MAX
@@ -1215,7 +1215,7 @@ sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body, s
 
 ### `SF_RCACHE_SLOTS`
 
-`macro` | [src/secure_fetch.c:1310](../../src/secure_fetch.c#L1310)
+`macro` | [src/secure_fetch.c:1318](../../src/secure_fetch.c#L1318)
 
 ```c
 #define SF_RCACHE_SLOTS
@@ -1227,7 +1227,7 @@ sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body, s
 
 ### `SF_RCACHE_TTL_S`
 
-`macro` | [src/secure_fetch.c:1311](../../src/secure_fetch.c#L1311)
+`macro` | [src/secure_fetch.c:1319](../../src/secure_fetch.c#L1319)
 
 ```c
 #define SF_RCACHE_TTL_S

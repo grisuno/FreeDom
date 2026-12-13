@@ -49,7 +49,7 @@ int image_display_size(const browser_window *w, const rd_block *blk,
                               double box_w, double *dw, double *dh);
 int image_is_alt_text(const rd_block *blk);
 int image_alt_flows(const browser_window *w, const rd_block *blk, double box_w);
-int placeholder_display_size(const rd_block *blk, double box_w,
+int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_w,
                                     double *dw, double *dh);
 void rebuild_inputs(browser_window *w);
 void refresh_inputs(browser_window *w, const rd_doc *old_doc);
@@ -123,6 +123,7 @@ void live_release(page_live *l);
 void close_page_worker(browser_window *w);
 void drop_repl_worker(browser_window *w);
 int gui_viewport_w(const browser_window *w);
+int gui_viewport_h(const browser_window *w);
 void schedule_js_tick(browser_window *w, int next_ms);
 void fonts_drop(pgl_fonts *f);
 void fonts_sync(browser_window *w);
@@ -167,6 +168,9 @@ double line_limit(const rc_state *s, double content_w);
 void rc_free(rc_layout *L);
 rc_box *rc_add_box(rc_layout *L);
 rc_frag *rc_add_frag(rc_layout *L);
+/* Keeps the first `lines` rows of a block whose content is rows [row0, nrow) and boxes
+ * [box0, nbox), ending the last one with an ellipsis before x = right. */
+void clamp_lines(rc_layout *L, rc_state *s, size_t row0, size_t box0, int lines, double right);
 rc_row *rc_add_row(rc_layout *L);
 void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family,
                             unsigned wfh, int local);
@@ -260,14 +264,21 @@ double flex_item_basis(cairo_t *cr, const browser_window *w,
 double flex_item_min_main(cairo_t *cr, const browser_window *w,
                                  const ui_theme *th, const rd_doc *doc,
                                  size_t b0, size_t b1, const item_sides *sd,
-                                 double content_w);
+                                 double content_w, int cid, int cont_box);
+double box_declared_content_w(const pv_box_def *d);
+size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid, int *seg_cont);
+int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e);
 int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
+void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th);
+int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate);
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id);
 int item_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 int child_cont_at_level(const rd_doc *doc, const rd_block *bk, int cid);
 int cont_in_view(const rd_doc *doc, int cid);
 int root_cont_of(const rd_doc *doc, int cid);
 int box_under(const rd_doc *doc, int child, int anc);
+/* Box `bid` lies strictly below the box `cbox` a container lays its items out in. */
+int box_inside_item(const rd_doc *doc, int bid, int cbox);
 int root_cont_in(const rd_doc *doc, int cid, int float_box);
 int item_order_at(const rd_doc *doc, size_t b0, int cid);
 int block_leaves_flow(const rd_doc *doc, const rd_block *bk);
@@ -302,6 +313,10 @@ void reconcile_boxes(cairo_t *cr, const browser_window *w,
                             rc_layout *L, rc_state *s, const ui_theme *th,
                             const rd_doc *doc, double content_w, int block_id,
                             size_t run_i);
+/* Records the static position of out-of-flow box `bid` (the first one wins). */
+void oof_static_note(rc_layout *L, size_t bid, double x, double y);
+/* Moves every static position recorded since the log held `from` entries. */
+void oof_static_shift(rc_layout *L, size_t from, double dx, double dy);
 void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
                           const pv_box_def *root, double *x, double *y);
 int band_common_box(const rd_doc *doc, size_t start, size_t end);
@@ -320,7 +335,12 @@ int defer_root_of(const rc_layout *L, int bid);
 int defer_wants(const rc_layout *L, int bid, int only_root);
 double input_box_width(double content_w);
 double input_field_width(const browser_window *w, const rd_block *b, double content_w);
-double select_box_width(double content_w);
+double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);
+double control_content_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double avail_w);
+int control_atom_box(const rd_doc *doc, const rd_block *b);
+double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);
+void control_pad(const browser_window *w, const rd_block *b, double *px, double *py);
+void control_font(cairo_t *cr, const ui_theme *th, const rd_block *b);
 double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
                                double content_w);
 void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
@@ -329,7 +349,7 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
 void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
                            double x, double y, double dw, double dh);
 int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry,
-                   double content_w, double *x, double *y, double *dw, double *dh);
+                   double content_w, double *x, double *y, double *dw, double *dh, int *pending);
 void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
                             double left, double ry, double content_w, double row_h);
 void video_stop(browser_window *w);
@@ -354,6 +374,10 @@ extern const cairo_user_data_key_t bui_mask_cache_key;
 cairo_pattern_t *bui_linear_grad(double x, double y, double w, double h,
                                         int angle_deg, const int *cols,
                                         const int *pos1000, int nst, double alpha);
+/* The colour of a border or outline the author gave none and no ancestor gave a `color`. */
+int border_default_color(const ui_theme *th);
+void paint_box_borders(cairo_t *cr, const rc_box *bx, double x, double y, double w, double h,
+                       double rad, const double radius_c[4], const ui_theme *th);
 void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
                                  const ui_bg_image *bgimg, const ui_bg_image *bgimg2,
                                  const ui_theme *th);
@@ -468,6 +492,7 @@ void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
 int win_background_ticks(browser_window *w, uint64_t now);
 void win_drain(browser_window *w);
 int apply_click_result(browser_window *w, tab_page *page);
+void focus_follow_page(browser_window *w, dom_node_id node);
 void input_pump(browser_window *w);
 void input_post(browser_window *w, iq_item *it);
 int key_wait_step(browser_window *w, uint64_t now);
@@ -479,7 +504,8 @@ const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_l
                                        double content_w);
 const rd_block *input_at_point(browser_window *w, double px, double py);
 void do_submit_post(browser_window *w, const char *url, const char *body, size_t body_len,
-                           const char *content_type);
+                           const char *content_type, nav_cause why);
+void do_load_as(browser_window *w, const char *url, nav_cause why);
 void save_current_page(browser_window *w);
 void preview_drop(browser_window *w);
 int preview_step(browser_window *w, uint64_t now);

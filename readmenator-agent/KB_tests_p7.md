@@ -1,6 +1,34 @@
 # Subsystem: tests (page 7 of 11)
 Previous: [KB_tests_p6.md](KB_tests_p6.md)
 
+## tests/test_js_reflect.c
+- Doc: test_js_reflect -- spec/js_reflect.md: each row is one page expression and the answer Firefox...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `fixture` (struct, line 31)
+  - `row` (struct, line 63)
+  - `setup` (function, line 33) `static int setup(void **state)`
+  - `teardown` (function, line 54) `static int teardown(void **state)`
+  - `check` (function, line 65) `static void check(void **state, const row *rows, size_t n)`
+  - `test_host_bridge_names` (function, line 89) `static void test_host_bridge_names(void **state)`
+  - `test_event_model` (function, line 100) `static void test_event_model(void **state)`
+  - `test_idl_members` (function, line 130) `static void test_idl_members(void **state)`
+  - `test_document_all` (function, line 152) `static void test_document_all(void **state)`
+  - `test_node_constants` (function, line 178) `static void test_node_constants(void **state)`
+  - `test_namespaced_attributes` (function, line 188) `static void test_namespaced_attributes(void **state)`
+  - `test_reflection` (function, line 201) `static void test_reflection(void **state)`
+  - `test_tables` (function, line 229) `static void test_tables(void **state)`
+  - `test_dialog` (function, line 241) `static void test_dialog(void **state)`
+  - `test_forms` (function, line 249) `static void test_forms(void **state)`
+  - `test_sheet_internals_fragments` (function, line 261) `static void test_sheet_internals_fragments(void **state)`
+  - `test_document` (function, line 283) `static void test_document(void **state)`
+  - `test_url_classes` (function, line 298) `static void test_url_classes(void **state)`
+  - `test_navigator` (function, line 316) `static void test_navigator(void **state)`
+  - `main` (function, line 327) `int main(void)`
+  - `CHECK` (macro, line 176) `#define CHECK(rows)`
+- Depends on: `include/dom.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/url.h`
+
 ## tests/test_js_sandbox.c
 - Doc: test_limits_default_heap_holds_real_bundles: A real site bundle (YouTube: ~1.2 MB of minified...
 - Layer: testing
@@ -170,6 +198,25 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `test_clear_and_null_safety` (function, line 133) `static void test_clear_and_null_safety(void **state)`
   - `main` (function, line 158) `int main(void)`
 - Depends on: `include/mask_cache.h`
+
+## tests/test_media_convert.c
+- Doc: test_media_convert -- spec/media_convert.md.
+- Layer: testing
+- Language: c
+- Symbols:
+  - `gray_frame` (function, line 15) `static AVFrame *gray_frame(int w, int h, int fmt, int luma)`
+  - `canary_buf` (function, line 27) `static uint8_t *canary_buf(size_t n)`
+  - `assert_canary` (function, line 34) `static void assert_canary(const uint8_t *b, size_t n)`
+  - `test_no_write_past_buffer` (function, line 39) `static void test_no_write_past_buffer(void **state)`
+  - `test_frame_geometry_change` (function, line 57) `static void test_frame_geometry_change(void **state)`
+  - `test_video_rejects` (function, line 76) `static void test_video_rejects(void **state)`
+  - `pcm_frame` (function, line 89) `static AVFrame *pcm_frame(int ch, int n, float v)`
+  - `s16` (function, line 100) `static int16_t s16(const uint8_t *b, int i)`
+  - `test_audio_fewer_channels_is_silence` (function, line 104) `static void test_audio_fewer_channels_is_silence(void **state)`
+  - `test_audio_hostile_samples` (function, line 118) `static void test_audio_hostile_samples(void **state)`
+  - `main` (function, line 136) `int main(void)`
+  - `CANARY` (macro, line 13) `#define CANARY`
+- Depends on: `include/media_convert.h`
 
 ## tests/test_media_decoder.c
 - Doc: test_pacer_paces_by_pts_delta: #include "media_decoder.h" /* First frame anchors the epoch and...

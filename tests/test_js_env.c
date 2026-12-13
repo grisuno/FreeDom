@@ -454,7 +454,7 @@ static void test_coexists_with_dom(void **state) {
     assert_int_equal(je_install(ctx, 1920, 1080), JE_OK);
 
     js_result r;
-    const char *q1 = "dom.nodeCount() > 0";
+    const char *q1 = "__dom.nodeCount() > 0";
     assert_int_equal(js_eval(ctx, q1, strlen(q1), &r), JS_OK);
     assert_string_equal(r.value, "true");
     js_result_free(&r);

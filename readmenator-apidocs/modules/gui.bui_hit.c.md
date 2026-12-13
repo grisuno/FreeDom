@@ -234,7 +234,7 @@ The video a click at (px,py) plays, or NULL: a <video> row under the cursor, or 
 
 ### `fragment`
 
-`function` | [gui/bui_hit.c:226](../../gui/bui_hit.c#L226)
+`function` | [gui/bui_hit.c:227](../../gui/bui_hit.c#L227)
 
 ```c
 * fragment (not just linked ones): cursor:pointer commonly styles a non-link * clickable element (a JS-driven button/div). A separate layout+hit-test walk from * link_at_point/node_at_point (matching
@@ -254,7 +254,7 @@ The video a click at (px,py) plays, or NULL: a <video> row under the cursor, or 
 
 ### `cursor_at_point`
 
-`function` | [gui/bui_hit.c:235](../../gui/bui_hit.c#L235)
+`function` | [gui/bui_hit.c:236](../../gui/bui_hit.c#L236)
 
 ```c
 int cursor_at_point(browser_window *w, double px, double py)
@@ -278,7 +278,7 @@ int cursor_at_point(browser_window *w, double px, double py)
 
 ### `node_at_point`
 
-`function` | [gui/bui_hit.c:272](../../gui/bui_hit.c#L272)
+`function` | [gui/bui_hit.c:273](../../gui/bui_hit.c#L273)
 
 ```c
 dom_node_id node_at_point(browser_window *w, double px, double py)
@@ -296,7 +296,7 @@ dom_node_id node_at_point(browser_window *w, double px, double py)
 
 *Calls:* [`frag_at_point`](#frag_at_point)
 
-*Called by:* [`page_key_default`](gui.bui_keys.c.md#page_key_default)
+*Called by:* [`page_key_default`](gui.bui_keys.c.md#page_key_default), [`input_at_point`](gui.bui_nav.c.md#input_at_point)
 
 ---
 
@@ -304,7 +304,7 @@ dom_node_id node_at_point(browser_window *w, double px, double py)
 
 ### `Firefox`
 
-`function` | [gui/bui_hit.c:280](../../gui/bui_hit.c#L280)
+`function` | [gui/bui_hit.c:281](../../gui/bui_hit.c#L281)
 
 ```c
 * on its face does in Firefox (spec/page_view.md, tanda 40). */ const rd_block *submit_proxy_for_...
@@ -327,7 +327,7 @@ dom_node_id node_at_point(browser_window *w, double px, double py)
 
 ### `frag_at_point`
 
-`function` | [gui/bui_hit.c:308](../../gui/bui_hit.c#L308)
+`function` | [gui/bui_hit.c:309](../../gui/bui_hit.c#L309)
 
 ```c
 dom_node_id frag_at_point(browser_window *w, double px, double py, int *out_block_id)
@@ -354,7 +354,7 @@ dom_node_id frag_at_point(browser_window *w, double px, double py, int *out_bloc
 
 ### `frames_after_input`
 
-`function` | [gui/bui_hit.c:503](../../gui/bui_hit.c#L503)
+`function` | [gui/bui_hit.c:513](../../gui/bui_hit.c#L513)
 
 ```c
 void frames_after_input(browser_window *w)
@@ -378,7 +378,7 @@ After a worker call into a frame: its timers may be armed (hCaptcha: setTimeout(
 
 ### `frame_press`
 
-`function` | [gui/bui_hit.c:510](../../gui/bui_hit.c#L510)
+`function` | [gui/bui_hit.c:520](../../gui/bui_hit.c#L520)
 
 ```c
 int frame_press(browser_window *w, double px, double py)
@@ -402,7 +402,7 @@ int frame_press(browser_window *w, double px, double py)
 
 ### `frame_capture_move`
 
-`function` | [gui/bui_hit.c:536](../../gui/bui_hit.c#L536)
+`function` | [gui/bui_hit.c:546](../../gui/bui_hit.c#L546)
 
 ```c
 int frame_capture_move(browser_window *w, double px, double py)
@@ -428,7 +428,7 @@ A move while a frame holds the pointer: frame-local, to the pressed node (it bub
 
 ### `frame_hover`
 
-`function` | [gui/bui_hit.c:550](../../gui/bui_hit.c#L550)
+`function` | [gui/bui_hit.c:560](../../gui/bui_hit.c#L560)
 
 ```c
 void frame_hover(browser_window *w, double px, double py)
@@ -454,7 +454,7 @@ Throttled to one worker call per 30 ms: each one re-lays out the frame for its h
 
 ### `frame_capture_release`
 
-`function` | [gui/bui_hit.c:578](../../gui/bui_hit.c#L578)
+`function` | [gui/bui_hit.c:588](../../gui/bui_hit.c#L588)
 
 ```c
 int frame_capture_release(browser_window *w, double px, double py)
@@ -480,7 +480,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `SRQ_SMOOTH`
 
-`function` | [gui/bui_hit.c:594](../../gui/bui_hit.c#L594)
+`function` | [gui/bui_hit.c:604](../../gui/bui_hit.c#L604)
 
 ```c
 * lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when * the...
@@ -502,7 +502,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `started`
 
-`function` | [gui/bui_hit.c:644](../../gui/bui_hit.c#L644)
+`function` | [gui/bui_hit.c:654](../../gui/bui_hit.c#L654)
 
 ```c
 * fragment navigation they started (the hash set again) supersedes this one. */ static void scrol...
@@ -524,7 +524,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `url_fragment`
 
-`function` `const` | [gui/bui_hit.c:683](../../gui/bui_hit.c#L683)
+`function` `const` | [gui/bui_hit.c:693](../../gui/bui_hit.c#L693)
 
 ```c
 const char *url_fragment(const char *url)
@@ -546,7 +546,7 @@ The fragment of url (after the first '#', bounded), or NULL when it has none.
 
 ### `frag_hold_check`
 
-`function` | [gui/bui_hit.c:740](../../gui/bui_hit.c#L740)
+`function` | [gui/bui_hit.c:750](../../gui/bui_hit.c#L750)
 
 ```c
 void frag_hold_check(browser_window *w)
@@ -568,7 +568,7 @@ Called after every frame: re-applies a held fragment when the document height mo
 
 ### `navigate_fragment_ex`
 
-`function` | [gui/bui_hit.c:764](../../gui/bui_hit.c#L764)
+`function` | [gui/bui_hit.c:774](../../gui/bui_hit.c#L774)
 
 ```c
 void navigate_fragment_ex(browser_window *w, const char *fragment, int replace)
@@ -594,7 +594,7 @@ Same-document fragment navigation (spec/anchor.md 3): the entry being left keeps
 
 ### `navigate_fragment`
 
-`function` | [gui/bui_hit.c:790](../../gui/bui_hit.c#L790)
+`function` | [gui/bui_hit.c:800](../../gui/bui_hit.c#L800)
 
 ```c
 void navigate_fragment(browser_window *w, const char *fragment)

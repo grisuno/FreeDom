@@ -260,7 +260,7 @@ enum {
 typedef struct len_rebase_ctx {
     double rem_px;    /* 1rem in px (the author's root font-size) */
     double vw_px;     /* 1vw in px: the RENDER width / 100 (what @media sees) */
-    double vh_px;     /* 1vh in px: the normalized height / 100 (anti-fp) */
+    double vh_px;     /* 1vh in px; the normalized 10.8 unless the page is trusted */
     int    in_block;  /* 1: s is a declaration list (inline style), not a sheet */
 } len_rebase_ctx;
 
@@ -468,6 +468,7 @@ void collect_custom_props_scoped(const char *s, size_t start, size_t end,
                                         cvr_table *tab, cvr_table *initial, int depth);
 void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
                         const css_media *media, int depth, css_drop_log *log);
+int css_media_height(const css_media *m);
 char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen);
 void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
                         const css_decl *d,

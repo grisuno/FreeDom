@@ -17,6 +17,8 @@ typedef struct sqb_req {
     const char *method, *url, *body;
     size_t      body_len;
     const char *headers;            /* already sanitized by the caller; may be "" */
+    int         dest;               /* rqm_dest: what the request is for */
+    const char *initiator;          /* URL of the document that asks; NULL = unknown */
 } sqb_req;
 
 /* Filled by the run callback; every pointer malloc'd and owned by the batch afterwards. */

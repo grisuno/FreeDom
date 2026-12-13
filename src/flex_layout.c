@@ -3,13 +3,14 @@
  *
  * No I/O, no global state, no dynamic allocation: fixed-size stack scratch buffers
  * bounded by FX_MAX_ITEMS (no VLAs). The flex algorithm follows the CSS single-line
- * model: grow distributes positive free space by grow factor; shrink distributes
- * negative free space by (shrink * basis), freezing any item that hits its minimum
- * and redistributing among the rest; justify-content then places leftover space.
+ * model (9.7): grow distributes positive free space by grow factor and shrink distributes
+ * negative free space by (shrink * basis); an item that meets its minimum or maximum is
+ * frozen and the rest share again; justify-content then places leftover space.
  */
 
 #include "flex_layout.h"
 
+#include <math.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -20,70 +21,78 @@ static double nn(double v) {
     return (v > 0.0) ? v : 0.0;
 }
 
+double fx_hypothetical(double basis, double min, double max) {
+    double v = nn(basis);
+    if (max > 0.0 && v > max) v = max;
+    return (v < nn(min)) ? nn(min) : v;
+}
+
+/* Resolving flexible lengths, CSS Flexbox 9.7 steps 1-5: sizes go to out[i].size. Each turn
+ * freezes at least one item, so it ends in at most n turns. */
+static void resolve_flexible(const fx_item *items, size_t n, double inner, fx_result *out) {
+    unsigned char frozen[FX_MAX_ITEMS];
+    double hypo_sum = 0.0;
+    for (size_t i = 0; i < n; ++i) {
+        out[i].size = fx_hypothetical(items[i].basis, items[i].min, items[i].max);
+        hypo_sum += out[i].size;
+    }
+    int growing = hypo_sum <= inner;
+    double initial_free = inner;
+    for (size_t i = 0; i < n; ++i) {
+        double base = nn(items[i].basis);
+        double factor = nn(growing ? items[i].grow : items[i].shrink);
+        frozen[i] = (unsigned char)(factor <= 0.0 ||
+                                    (growing ? base > out[i].size : base < out[i].size));
+        initial_free -= frozen[i] ? out[i].size : base;
+    }
+    for (size_t turn = 0; turn < n; ++turn) {
+        double factors = 0.0, scaled = 0.0, free_space = inner;
+        size_t live = 0;
+        for (size_t i = 0; i < n; ++i) {
+            if (frozen[i]) { free_space -= out[i].size; continue; }
+            double base = nn(items[i].basis);
+            double factor = nn(growing ? items[i].grow : items[i].shrink);
+            free_space -= base;
+            factors += factor;
+            scaled += factor * base;
+            ++live;
+        }
+        if (live == 0) return;
+        if (factors < 1.0) {
+            double part = initial_free * factors;
+            if (fabs(part) < fabs(free_space)) free_space = part;
+        }
+        double violation = 0.0;
+        double target[FX_MAX_ITEMS], used[FX_MAX_ITEMS];
+        for (size_t i = 0; i < n; ++i) {
+            if (frozen[i]) continue;
+            double base = nn(items[i].basis);
+            target[i] = base;
+            if (growing && free_space > 0.0 && factors > 0.0)
+                target[i] = base + free_space * (nn(items[i].grow) / factors);
+            else if (!growing && free_space < 0.0 && scaled > 0.0)
+                target[i] = base + free_space * (nn(items[i].shrink) * base / scaled);
+            used[i] = fx_hypothetical(target[i], items[i].min, items[i].max);
+            violation += used[i] - target[i];
+        }
+        for (size_t i = 0; i < n; ++i) {
+            if (frozen[i]) continue;
+            out[i].size = used[i];
+            if (fabs(violation) <= FX_EPS || (violation > 0.0 && used[i] > target[i]) ||
+                (violation < 0.0 && used[i] < target[i]))
+                frozen[i] = 1;
+        }
+    }
+}
+
 fx_status fx_flex_line(const fx_item *items, size_t n, double avail, double gap,
                        fx_justify justify, fx_result *out) {
     if (n == 0) return FX_OK;
     if (items == NULL || out == NULL) return FX_ERR_NULL_ARG;
     if (avail < 0.0 || gap < 0.0 || n > FX_MAX_ITEMS) return FX_ERR_RANGE;
 
-    unsigned char frozen[FX_MAX_ITEMS];
-    double basis[FX_MAX_ITEMS];
     double total_gap = gap * (double)(n - 1);
-
-    double basis_sum = 0.0;
-    for (size_t i = 0; i < n; ++i) {
-        basis[i] = nn(items[i].basis);
-        frozen[i] = 0;
-        out[i].size = basis[i];
-        basis_sum += basis[i];
-    }
-
-    double free_space = avail - basis_sum - total_gap;
-
-    if (free_space >= 0.0) {
-        /* Grow: distribute positive free space by grow factor (no max -> one pass).
-         * With no grow factors, sizes stay at basis and justify-content gets the
-         * leftover. */
-        double sum_grow = 0.0;
-        for (size_t i = 0; i < n; ++i) sum_grow += nn(items[i].grow);
-        if (sum_grow > 0.0) {
-            for (size_t i = 0; i < n; ++i)
-                out[i].size = basis[i] + free_space * nn(items[i].grow) / sum_grow;
-        }
-    } else {
-        /* Shrink: distribute negative free space by (shrink * basis), freezing any
-         * item that would fall below its min and redistributing. Converges in at
-         * most n passes (each pass freezes at least one item, or stops). */
-        for (size_t iter = 0; iter < n; ++iter) {
-            double frozen_main = 0.0, free_basis = 0.0, scaled = 0.0;
-            for (size_t i = 0; i < n; ++i) {
-                if (frozen[i]) {
-                    frozen_main += out[i].size;
-                } else {
-                    free_basis += basis[i];
-                    scaled += nn(items[i].shrink) * basis[i];
-                }
-            }
-            double remaining = avail - total_gap - frozen_main - free_basis;
-            if (remaining >= 0.0 || scaled <= 0.0) break;  /* fits, or nothing can shrink */
-
-            int clamped = 0;
-            for (size_t i = 0; i < n; ++i) {
-                if (frozen[i]) continue;
-                double r = (nn(items[i].shrink) * basis[i]) / scaled;
-                double s = basis[i] + remaining * r;  /* remaining < 0 */
-                double mn = nn(items[i].min);
-                if (s < mn) {
-                    out[i].size = mn;
-                    frozen[i] = 1;
-                    clamped = 1;
-                } else {
-                    out[i].size = s;
-                }
-            }
-            if (!clamped) break;
-        }
-    }
+    resolve_flexible(items, n, avail - total_gap, out);
 
     /* Position along the main axis. Leftover space (only when items did not grow to
      * fill the line) is distributed per justify-content, added on top of the gap. */

@@ -7,13 +7,6 @@
 
 #include "bui_shared.h"
 
-/* The OOF static-position slots a document can set are indexed by its box ids, so a
- * per-item snapshot only needs that many (the cap is 4096; a page has far fewer). */
-static size_t oof_box_span(const rd_doc *doc) {
-    size_t n = rd_box_count(doc);
-    return n < BT_MAX_POSITIONED ? n : BT_MAX_POSITIONED;
-}
-
 static int defer_append(rc_defer *d, int key, int side,
                         int ml, int mlpct, int mr, int mrpct,
                         size_t start, size_t end);
@@ -71,6 +64,32 @@ void oof_static_xy(const rc_state *s, const ui_theme *th, double content_w,
 static int rc_box_is_open(const rc_state *s, int bid) {
     for (int k = s->box_depth - 1; k >= 0; --k)
         if (s->box_stack[k].block_id == bid) return 1;
+    return 0;
+}
+
+void oof_static_note(rc_layout *L, size_t bid, double x, double y) {
+    if (bid >= BT_MAX_POSITIONED || L->oof_static_set[bid]) return;
+    L->oof_sx[bid] = x;
+    L->oof_sy[bid] = y;
+    L->oof_static_set[bid] = 1;
+    if (L->noof_log < BT_MAX_POSITIONED) L->oof_log[L->noof_log++] = (unsigned short)bid;
+}
+
+void oof_static_shift(rc_layout *L, size_t from, double dx, double dy) {
+    for (size_t i = from; i < L->noof_log; ++i) {
+        L->oof_sx[L->oof_log[i]] += dx;
+        L->oof_sy[L->oof_log[i]] += dy;
+    }
+}
+
+/* An inline-block on `bid`'s chain is not open yet. */
+static int opens_inline_block(const rc_state *s, const rd_doc *doc, int bid) {
+    for (size_t guard = 0; bid >= 0 && guard <= rd_box_count(doc); ++guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)bid);
+        if (d == NULL || rc_box_is_open(s, bid)) return 0;
+        if (d->display == CSS_DISP_INLINE_BLOCK) return 1;
+        bid = d->parent_id;
+    }
     return 0;
 }
 
@@ -672,9 +691,7 @@ static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
             /* OOF static positions born inside this column are column-local
              * (the per-item shift above translated them that far); shift the
              * newly set ones into place with the column's rows and boxes. */
-            char coof_had[BT_MAX_POSITIONED];
-            const size_t coof_n = oof_box_span(doc);
-            memcpy(coof_had, L->oof_static_set, coof_n);
+            const size_t coof0 = L->noof_log;
             int col_fbx = -1;
             for (int r = 0; r < dc->nr; ++r) {
                 /* The range's common box (not _shared: si starts empty, so
@@ -779,12 +796,7 @@ static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,
                 L->boxes[bb].x += ctx_left + colx;
                 L->boxes[bb].top += top;
             }
-            for (size_t q = 0; q < coof_n; ++q) {
-                if (!coof_had[q] && L->oof_static_set[q]) {
-                    L->oof_sx[q] += ctx_left + colx;
-                    L->oof_sy[q] += top;
-                }
-            }
+            oof_static_shift(L, coof0, ctx_left + colx, top);
             double bottom = top + col_h;
             if (getenv("FREEDOM_DEFER_DEBUG") != NULL)
                 fprintf(stderr, "[defer] col key=%d row=%zu x=%.1f w=%.1f top=%.1f h=%.1f nr=%d\n",
@@ -1117,9 +1129,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
          * inside layout_container) are column-local; the item shift below
          * translates them exactly like rows and boxes. Snapshot which were
          * already set so only this item's are shifted. */
-        char oof_had[BT_MAX_POSITIONED];
-        const size_t oof_n = oof_box_span(doc);
-        memcpy(oof_had, L->oof_static_set, oof_n);
+        const size_t oof0 = L->noof_log;
         for (size_t k = gstart[j]; k < gstart[j + 1]; ++k) {
             const rd_block *bk = rd_at(doc, k);
             /* Out-of-flow blocks are placed by the positioner, never in flow
@@ -1136,8 +1146,9 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                                         bk->block_id);
                 size_t sbid = (size_t)oroot;
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
-                    oof_static_xy(&si, th, cw, rd_box_at(doc, sbid), &L->oof_sx[sbid], &L->oof_sy[sbid]);
-                    L->oof_static_set[sbid] = 1;
+                    double ox, oy;
+                    oof_static_xy(&si, th, cw, rd_box_at(doc, sbid), &ox, &oy);
+                    oof_static_note(L, sbid, ox, oy);
                     if (getenv("FREEDOM_DEFER_DEBUG") != NULL)
                         fprintf(stderr, "[oof] band item: box=%d si_top=%.1f k=%zu fid=%d txt='%.30s'\n",
                                 (int)sbid, si.cur_top, k, bk->float_id,
@@ -1270,12 +1281,7 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
         /* OOF static positions born while flowing this item (above and inside
          * layout_container) are column-local: shift the newly set ones by this
          * item's delta, exactly like its rows and boxes. */
-        for (size_t q = 0; q < oof_n; ++q) {
-            if (!oof_had[q] && L->oof_static_set[q]) {
-                L->oof_sx[q] += ctx_left + outx[j];
-                L->oof_sy[q] += base_top + row_top;
-            }
-        }
+        oof_static_shift(L, oof0, ctx_left + outx[j], base_top + row_top);
     }
     /* A single float on a single row must NOT push the following content down: it
      * shortens the line boxes beside it (CSS 2.1 §9.5). Register the exclusion and
@@ -1387,8 +1393,9 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                 size_t sbid = (size_t)oroot;
                 if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
                     const pv_box_def *od = rd_box_at(doc, sbid);
-                    oof_static_xy(&s, th, content_w, od, &L->oof_sx[sbid], &L->oof_sy[sbid]);
-                    L->oof_static_set[sbid] = 1;
+                    double ox, oy;
+                    oof_static_xy(&s, th, content_w, od, &ox, &oy);
+                    oof_static_note(L, sbid, ox, oy);
                     if (od != NULL && od->parent_id >= 0 && !rc_box_is_open(&s, od->parent_id)
                         && noof_pend < RC_OOF_PENDING)
                         oof_pend[noof_pend++] = oroot;
@@ -1627,7 +1634,8 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
          * must not be treated as standalone (which would flush that line and give
          * the element a row of its own -- R7). */
         size_t line_mate = replaced_opens_inline_line(doc, i, rd_count(doc));
-        int inline_replaced = replaced_is_inline_level(&s, b) || line_mate > 0;
+        int ctl_box = control_atom_box(doc, b);
+        int inline_replaced = replaced_is_inline_level(&s, b) || line_mate > 0 || ctl_box >= 0;
         /* A heading run is its own row only when it OPENS the block: the rest of the
          * heading's inline content (`<h2>A<b>B</b></h2>`, a ::before marker) continues
          * the line, and flushing there split it in two rows with the heading margins
@@ -1648,8 +1656,25 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
         /* An empty inline-block icon opens its line INSIDE reconcile below, so the
          * previous block's line and this block's top margin are settled first: the
          * flush that follows reconcile would otherwise close the icon's line empty. */
-        int atom_first = 0;
-        if (b->block_break && b->block_id >= 0 && s.ibx_open == 0) {
+        int icon_box = (line_mate > 0 && s.ibx_open == 0) ? icon_atom_box(doc, i, line_mate) : -1;
+        if (ctl_box >= 0 && s.ibx_open == 0) {
+            icon_box = ctl_box;
+            /* It wraps like a word when the rest of the line cannot hold it. */
+            double in_l, in_w;
+            rc_box_context(&s, content_w, &in_l, &in_w);
+            if (s.line_open && L->nfrag > s.line_first &&
+                s.pen_x + control_atom_width(cr, w, b, in_w) > in_w)
+                flush_line(L, &s, th);
+            if (!s.line_open) s.align = rd_box_at(doc, (size_t)ctl_box)->line_align;
+        }
+        /* A block boundary ends the previous line before anything of this run opens: an
+         * inline-block among the run's boxes (an empty one holding only positioned boxes, a
+         * spinner) would otherwise join it as one more atom. */
+        if (b->block_break && !(b->br_line & PV_BR_CONT) && s.ibx_open == 0 &&
+            opens_inline_block(&s, doc, b->block_id))
+            flush_line(L, &s, th);
+        int atom_first = (icon_box >= 0 && b->block_break);
+        if (icon_box < 0 && b->block_break && b->block_id >= 0 && s.ibx_open == 0) {
             const pv_box_def *abd = rd_box_at(doc, (size_t)b->block_id);
             /* A display:inline box that opens a line (`<p><kbd>Esc</kbd> closes`, a heading's
              * `::before` section number with its margin) opens it in reconcile too: settled after, its border box materialised on the PREVIOUS
@@ -1664,6 +1689,11 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
         }
         if (atom_first) {
             flush_line(L, &s, th);
+            /* The boxes this run is outside of end here, so their bottom margins take part
+             * in the gap the atom's line opens with. */
+            while (s.box_depth > 0 &&
+                   !box_path_has(doc, b->block_id, s.box_stack[s.box_depth - 1].block_id))
+                close_top_box(L, &s, th);
             double amt, amb;
             block_margins(th, b, content_w, &amt, &amb);
             s.pending_gap = bf_collapse(s.prev_bottom, amt);
@@ -1671,9 +1701,14 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
         }
         /* A line-opening replaced element carries no box of its own on the wire;
          * it lives in the box of the text that shares its line. */
-        int rec_id = (line_mate > 0) ? rd_at(doc, line_mate)->block_id : b->block_id;
+        int rec_id = (icon_box >= 0) ? icon_box
+                   : (line_mate > 0) ? rd_at(doc, line_mate)->block_id : b->block_id;
         if (standalone || b->block_break || rec_id >= 0)
+        {
+            s.icon_lead = (icon_box >= 0);
             reconcile_boxes(cr, w, L, &s, th, doc, content_w, rec_id, i);
+            s.icon_lead = 0;
+        }
         if (!standalone && b->block_break && (b->br_line & PV_BR_CONT)) {
             /* A forced line break inside the same block: a new line, not a new
              * block -- its margins were collapsed where the block began. */
@@ -1719,30 +1754,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
              * when closed; an open-but-empty line keeps prior behaviour). */
             flush_line(L, &s, th);
         }
-        /* A replaced element inside an open box is sized against that box's
-         * content width (an img{width:100%} in a card is the card's width) and
-         * placed at its content edge below; at top level ctx is the page. */
-        double rep_l = 0.0, rep_w = content_w;
-        if (b->kind == RD_IMAGE && s.box_depth > 0) rc_box_context(&s, content_w, &rep_l, &rep_w);
-        if (emit_replaced_row(cr, w, L, &s, th, b, rep_w, doc)) {
-            if (b->kind == RD_IMAGE && s.box_depth > 0 && L->nrow > 0) {
-                rc_row *ir = &L->rows[L->nrow - 1];
-                ir->x_off += rep_l;
-            }
-            /* A form control inside an open box must sit within that box's content
-             * rect, exactly as the text rows do via s.indent_px. The row was emitted
-             * with x_off 0 / bg_w content_w (page width), so a width:100% <input>
-             * escaped its padded, max-width form to the page's left edge and full
-             * width (the login-form overflow). Re-seat it on the box. Outside a box
-             * this is a no-op (ctx_left 0, ctx_w content_w) and byte-identical; image/
-             * video/svg rows are left untouched to keep the change contained. */
-            if (b->kind == RD_INPUT && s.box_depth > 0 && L->nrow > 0) {
-                double ctx_left, ctx_w;
-                rc_box_context(&s, content_w, &ctx_left, &ctx_w);
-                rc_row *rr = &L->rows[L->nrow - 1];
-                rr->x_off = ctx_left;
-                if (rr->bg_w > ctx_w) rr->bg_w = ctx_w;
-            }
+        if (emit_replaced_row(cr, w, L, &s, th, b, content_w, doc)) {
             /* A replaced row is in-flow content after any pending pulled
              * column: flush first so the column lands above it (source order),
              * then move the anchor — the image bottom is the container top

@@ -30,7 +30,7 @@ static void assert_item(fx_result r, double pos, double size) {
 
 static void test_grow_equal(void **state) {
     (void)state;
-    fx_item it[2] = { { 100, 1, 1, 0 }, { 100, 1, 1, 0 } };
+    fx_item it[2] = { { 100, 1, 1, 0, 0 }, { 100, 1, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 0, FX_JUSTIFY_START, out), FX_OK);
     assert_item(out[0], 0.0, 150.0);
@@ -39,7 +39,7 @@ static void test_grow_equal(void **state) {
 
 static void test_grow_weighted(void **state) {
     (void)state;
-    fx_item it[2] = { { 100, 1, 1, 0 }, { 100, 3, 1, 0 } };
+    fx_item it[2] = { { 100, 1, 1, 0, 0 }, { 100, 3, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 0, FX_JUSTIFY_START, out), FX_OK);
     assert_item(out[0], 0.0, 125.0);
@@ -48,7 +48,7 @@ static void test_grow_weighted(void **state) {
 
 static void test_shrink_equal(void **state) {
     (void)state;
-    fx_item it[2] = { { 200, 1, 1, 0 }, { 200, 1, 1, 0 } };
+    fx_item it[2] = { { 200, 1, 1, 0, 0 }, { 200, 1, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 0, FX_JUSTIFY_START, out), FX_OK);
     assert_item(out[0], 0.0, 150.0);
@@ -58,7 +58,7 @@ static void test_shrink_equal(void **state) {
 static void test_shrink_with_min_clamp(void **state) {
     (void)state;
     /* item0 cannot shrink below 180; it freezes and item1 absorbs the rest. */
-    fx_item it[2] = { { 200, 1, 1, 180 }, { 200, 1, 1, 0 } };
+    fx_item it[2] = { { 200, 1, 1, 180, 0 }, { 200, 1, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 0, FX_JUSTIFY_START, out), FX_OK);
     assert_item(out[0], 0.0, 180.0);
@@ -67,7 +67,7 @@ static void test_shrink_with_min_clamp(void **state) {
 
 static void test_gap_start(void **state) {
     (void)state;
-    fx_item it[2] = { { 100, 0, 1, 0 }, { 100, 0, 1, 0 } };
+    fx_item it[2] = { { 100, 0, 1, 0, 0 }, { 100, 0, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 20, FX_JUSTIFY_START, out), FX_OK);
     assert_item(out[0], 0.0, 100.0);
@@ -76,7 +76,7 @@ static void test_gap_start(void **state) {
 
 static void test_justify_center(void **state) {
     (void)state;
-    fx_item it[2] = { { 100, 0, 1, 0 }, { 100, 0, 1, 0 } };
+    fx_item it[2] = { { 100, 0, 1, 0, 0 }, { 100, 0, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 20, FX_JUSTIFY_CENTER, out), FX_OK);
     assert_item(out[0], 40.0, 100.0);
@@ -85,7 +85,7 @@ static void test_justify_center(void **state) {
 
 static void test_justify_end(void **state) {
     (void)state;
-    fx_item it[2] = { { 100, 0, 1, 0 }, { 100, 0, 1, 0 } };
+    fx_item it[2] = { { 100, 0, 1, 0, 0 }, { 100, 0, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 20, FX_JUSTIFY_END, out), FX_OK);
     assert_item(out[0], 80.0, 100.0);
@@ -94,7 +94,7 @@ static void test_justify_end(void **state) {
 
 static void test_justify_space_between(void **state) {
     (void)state;
-    fx_item it[2] = { { 100, 0, 1, 0 }, { 100, 0, 1, 0 } };
+    fx_item it[2] = { { 100, 0, 1, 0, 0 }, { 100, 0, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 0, FX_JUSTIFY_SPACE_BETWEEN, out), FX_OK);
     assert_item(out[0], 0.0, 100.0);
@@ -103,7 +103,7 @@ static void test_justify_space_between(void **state) {
 
 static void test_justify_space_around(void **state) {
     (void)state;
-    fx_item it[2] = { { 100, 0, 1, 0 }, { 100, 0, 1, 0 } };
+    fx_item it[2] = { { 100, 0, 1, 0, 0 }, { 100, 0, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 0, FX_JUSTIFY_SPACE_AROUND, out), FX_OK);
     assert_item(out[0], 25.0, 100.0);
@@ -112,7 +112,7 @@ static void test_justify_space_around(void **state) {
 
 static void test_justify_space_evenly(void **state) {
     (void)state;
-    fx_item it[3] = { { 50, 0, 1, 0 }, { 50, 0, 1, 0 }, { 50, 0, 1, 0 } };
+    fx_item it[3] = { { 50, 0, 1, 0, 0 }, { 50, 0, 1, 0, 0 }, { 50, 0, 1, 0, 0 } };
     fx_result out[3];
     assert_int_equal(fx_flex_line(it, 3, 300, 0, FX_JUSTIFY_SPACE_EVENLY, out), FX_OK);
     assert_item(out[0], 37.5, 50.0);
@@ -122,7 +122,7 @@ static void test_justify_space_evenly(void **state) {
 
 static void test_space_between_single_item_is_start(void **state) {
     (void)state;
-    fx_item it[1] = { { 100, 0, 1, 0 } };
+    fx_item it[1] = { { 100, 0, 1, 0, 0 } };
     fx_result out[1];
     assert_int_equal(fx_flex_line(it, 1, 300, 0, FX_JUSTIFY_SPACE_BETWEEN, out), FX_OK);
     assert_item(out[0], 0.0, 100.0);  /* no divide-by-zero, behaves like start */
@@ -131,7 +131,7 @@ static void test_space_between_single_item_is_start(void **state) {
 static void test_negative_fields_clamped(void **state) {
     (void)state;
     /* negative grow on item0 -> treated as 0, so only item1 grows. */
-    fx_item it[2] = { { 100, -1, 0, 0 }, { 100, 1, 0, 0 } };
+    fx_item it[2] = { { 100, -1, 0, 0, 0 }, { 100, 1, 0, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(it, 2, 300, 0, FX_JUSTIFY_START, out), FX_OK);
     assert_item(out[0], 0.0, 100.0);
@@ -172,7 +172,7 @@ static void test_flex_zero_items_is_noop(void **state) {
 
 static void test_flex_errors(void **state) {
     (void)state;
-    fx_item it[2] = { { 100, 0, 1, 0 }, { 100, 0, 1, 0 } };
+    fx_item it[2] = { { 100, 0, 1, 0, 0 }, { 100, 0, 1, 0, 0 } };
     fx_result out[2];
     assert_int_equal(fx_flex_line(NULL, 2, 300, 0, FX_JUSTIFY_START, out), FX_ERR_NULL_ARG);
     assert_int_equal(fx_flex_line(it, 2, 300, 0, FX_JUSTIFY_START, NULL), FX_ERR_NULL_ARG);
@@ -1159,7 +1159,7 @@ static void test_grid_place_explicit_out_of_range_clamps(void **state) {
 /* Flexbox 8.1: auto margins take the positive free space before justify-content. */
 static void test_auto_margins_push_right_and_center(void **state) {
     (void)state;
-    fx_item it[3] = { {40, 0, 1, 0}, {40, 0, 1, 0}, {40, 0, 1, 0} };
+    fx_item it[3] = { { 40, 0, 1, 0, 0 }, { 40, 0, 1, 0, 0 }, { 40, 0, 1, 0, 0 } };
     fx_result r[3];
     assert_int_equal(fx_flex_line(it, 3, 300.0, 10.0, FX_JUSTIFY_CENTER, r), FX_OK);
     unsigned char al[3] = { 0, 0, 1 }, ar[3] = { 0, 0, 0 };
@@ -1168,7 +1168,7 @@ static void test_auto_margins_push_right_and_center(void **state) {
     assert_item(r[1], 50.0, 40.0);
     assert_item(r[2], 260.0, 40.0);
 
-    fx_item one[1] = { {100, 0, 1, 0} };
+    fx_item one[1] = { { 100, 0, 1, 0, 0 } };
     fx_result c[1];
     assert_int_equal(fx_flex_line(one, 1, 300.0, 0.0, FX_JUSTIFY_START, c), FX_OK);
     unsigned char bl[1] = { 1 }, br[1] = { 1 };
@@ -1274,8 +1274,38 @@ static void test_col_free_split(void **state) {
     assert_int_equal(fx_col_free_split(10.0, grow1, mt, 2, NULL, g, a), FX_ERR_NULL_ARG);
 }
 
+/* Flexbox 9.7: a minimum or a maximum bounds the result, it is never the base that grows. */
+static void test_flex_bounds_do_not_shift_the_share(void **state) {
+    (void)state;
+    fx_result r[3];
+    fx_item a[2] = { { 0, 1, 1, 240, 600 }, { 0, 1, 1, 0, 0 } };
+    assert_int_equal(fx_flex_line(a, 2, 864, 0, FX_JUSTIFY_START, r), FX_OK);
+    assert_double_equal(r[0].size, 432, 1e-6);
+    assert_double_equal(r[1].size, 432, 1e-6);
+    /* The minimum binds: frozen there, the other takes the rest. */
+    assert_int_equal(fx_flex_line(a, 2, 300, 0, FX_JUSTIFY_START, r), FX_OK);
+    assert_double_equal(r[0].size, 240, 1e-6);
+    assert_double_equal(r[1].size, 60, 1e-6);
+    /* The maximum binds while growing. */
+    fx_item b[3] = { { 0, 1, 1, 0, 100 }, { 0, 1, 1, 0, 0 }, { 0, 2, 1, 0, 0 } };
+    assert_int_equal(fx_flex_line(b, 3, 700, 0, FX_JUSTIFY_START, r), FX_OK);
+    assert_double_equal(r[0].size, 100, 1e-6);
+    assert_double_equal(r[1].size, 200, 1e-6);
+    assert_double_equal(r[2].size, 400, 1e-6);
+    /* Grow factors that add up to less than one take that fraction of the free space. */
+    fx_item c[1] = { { 100, 0.5, 1, 0, 0 } };
+    assert_int_equal(fx_flex_line(c, 1, 300, 0, FX_JUSTIFY_START, r), FX_OK);
+    assert_double_equal(r[0].size, 200, 1e-6);
+    /* An item whose base is over its maximum does not shrink further than its line needs. */
+    fx_item d[2] = { { 500, 0, 1, 0, 200 }, { 100, 0, 1, 0, 0 } };
+    assert_int_equal(fx_flex_line(d, 2, 400, 0, FX_JUSTIFY_START, r), FX_OK);
+    assert_double_equal(r[0].size, 200, 1e-6);
+    assert_double_equal(r[1].size, 100, 1e-6);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_flex_bounds_do_not_shift_the_share),
         cmocka_unit_test(test_column_place_stack_and_justify),
         cmocka_unit_test(test_cross_offset),
         cmocka_unit_test(test_column_place_auto_margins),

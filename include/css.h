@@ -1054,6 +1054,13 @@ typedef struct css_media {
      * module never sees the DOM; the caller answers with its real matcher. */
     int (*scope_match)(void *ctx, const struct css_sel *sel);
     void *scope_ctx;
+    /* The root element's own style attribute (borrowed), or NULL. `rem` is the root's
+     * COMPUTED font-size, and <html style="font-size:62.5%"> (YouTube) declares it there
+     * and in no rule. */
+    const char *root_style;
+    /* Viewport height vh/vb, percentages of the root and height queries see; 0 = the normalized
+     * CSS_MEDIA_DEFAULT_HEIGHT (every page that is not trusted). */
+    int height_px;
 } css_media;
 
 #define CSS_MEDIA_DEFAULT_WIDTH 1920
@@ -1073,6 +1080,9 @@ css_status css_parse(const char *text, size_t len, css_sheet **out);
 /* 1 when any rule of the sheet declares counter-reset / counter-increment. page_view
  * runs its document-order counter pass only then (it costs a second tree walk). */
 int css_sheet_uses_counters(const css_sheet *sheet);
+
+/* Viewport height (px) the sheet was parsed for: the initial containing block's. */
+double css_sheet_viewport_h(const css_sheet *sheet);
 
 /* 1 when the sheet holds any rule gated by an @container condition: only then does
  * the engine need to track query containers and their widths. */

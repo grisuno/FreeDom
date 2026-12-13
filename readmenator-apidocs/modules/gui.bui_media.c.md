@@ -18,22 +18,24 @@ flowchart LR
     n_gui_bui_media_c__video_seek_to(["video_seek_to"])
     n_gui_bui_media_c__paint_video_row(["paint_video_row"])
     n_gui_bui_media_c__blit_video_frame(["blit_video_frame"])
+    n_gui_bui_shared_h__page_trusted["bui_shared.page_trusted"]
     n_src_hls_c__hls_parse["hls.hls_parse"]
     n_src_hls_c__hls_resolve_url["hls.hls_resolve_url"]
     n_src_video_controls_c__vcl_segment_at["video_controls.vcl_segment_at"]
-    n_gui_bui_media_c__video_stop_542(["video_stop"])
+    n_gui_bui_media_c__video_stop_549(["video_stop"])
     n_src_hls_c__hls_mirror_url["hls.hls_mirror_url"]
     n_src_hls_c__hls_segment_payload["hls.hls_segment_payload"]
     n_gui_bui_shared_h__find_image["bui_shared.find_image"]
     n_gui_bui_media_c__video_play --> n_gui_bui_media_c__video_stop
     n_gui_bui_media_c__video_seek_to --> n_gui_bui_media_c__video_stop
     n_gui_bui_media_c__paint_video_row --> n_gui_bui_media_c__blit_video_frame
+    n_gui_bui_media_c__video_play -.-> n_gui_bui_shared_h__page_trusted
     n_gui_bui_media_c__video_play -.-> n_src_hls_c__hls_parse
     n_gui_bui_media_c__video_play -.-> n_src_hls_c__hls_resolve_url
     n_gui_bui_media_c__video_seek_to -.-> n_src_video_controls_c__vcl_segment_at
-    n_gui_bui_media_c__video_stop_542 -.-> n_src_hls_c__hls_mirror_url
-    n_gui_bui_media_c__video_stop_542 -.-> n_src_hls_c__hls_resolve_url
-    n_gui_bui_media_c__video_stop_542 -.-> n_src_hls_c__hls_segment_payload
+    n_gui_bui_media_c__video_stop_549 -.-> n_src_hls_c__hls_mirror_url
+    n_gui_bui_media_c__video_stop_549 -.-> n_src_hls_c__hls_resolve_url
+    n_gui_bui_media_c__video_stop_549 -.-> n_src_hls_c__hls_segment_payload
     n_gui_bui_media_c__paint_video_row -.-> n_gui_bui_shared_h__find_image
 ```
 
@@ -145,7 +147,7 @@ void video_stop(browser_window *w)
 
 ### `hb_is_allowlisted`
 
-`function` | [gui/bui_media.c:360](../../gui/bui_media.c#L360)
+`function` | [gui/bui_media.c:365](../../gui/bui_media.c#L365)
 
 ```c
 have_host && hb_is_allowlisted(w->js_hosts, host), w != NULL && w->impersonate_optin);
@@ -171,7 +173,7 @@ Distinct from hb_check: this reports an EXPLICIT allowlist entry, not the "allow
 
 ### `video_play`
 
-`function` | [gui/bui_media.c:399](../../gui/bui_media.c#L399)
+`function` | [gui/bui_media.c:404](../../gui/bui_media.c#L404)
 
 ```c
 int video_play(browser_window *w, const char *m3u8_url)
@@ -190,7 +192,7 @@ Fetches the playlist, parses it, handles multi-variant master playlists, spawns 
 
 **Returns:** `int`
 
-*Calls:* [`video_stop`](#video_stop), [`hls_parse`](src.hls.c.md#hls_parse), [`hls_resolve_url`](src.hls.c.md#hls_resolve_url)
+*Calls:* [`video_stop`](#video_stop), [`page_trusted`](gui.bui_shared.h.md#page_trusted), [`hls_parse`](src.hls.c.md#hls_parse), [`hls_resolve_url`](src.hls.c.md#hls_resolve_url)
 
 ---
 
@@ -198,7 +200,7 @@ Fetches the playlist, parses it, handles multi-variant master playlists, spawns 
 
 ### `blocking`
 
-`function` | [gui/bui_media.c:496](../../gui/bui_media.c#L496)
+`function` | [gui/bui_media.c:503](../../gui/bui_media.c#L503)
 
 ```c
 * are blocking (POLLIN guaranteed data is available). */ int flags = fcntl(out_fd, F_GETFL, 0);
@@ -218,7 +220,7 @@ Fetches the playlist, parses it, handles multi-variant master playlists, spawns 
 
 ### `video_seek_to`
 
-`function` | [gui/bui_media.c:512](../../gui/bui_media.c#L512)
+`function` | [gui/bui_media.c:519](../../gui/bui_media.c#L519)
 
 ```c
 void video_seek_to(browser_window *w, double t)
@@ -243,7 +245,7 @@ The last frame stays on screen meanwhile.
 
 ### `video_position_s`
 
-`function` | [gui/bui_media.c:520](../../gui/bui_media.c#L520)
+`function` | [gui/bui_media.c:527](../../gui/bui_media.c#L527)
 
 ```c
 double video_position_s(const browser_window *w)
@@ -265,7 +267,7 @@ Current playback position, seconds.
 
 ### `video_toggle_pause`
 
-`function` | [gui/bui_media.c:527](../../gui/bui_media.c#L527)
+`function` | [gui/bui_media.c:534](../../gui/bui_media.c#L534)
 
 ```c
 void video_toggle_pause(browser_window *w)
@@ -285,7 +287,7 @@ Pause stops reading the decoder (backpressure stalls decoder and feeder) and dro
 
 ### `video_stop`
 
-`function` | [gui/bui_media.c:542](../../gui/bui_media.c#L542)
+`function` | [gui/bui_media.c:549](../../gui/bui_media.c#L549)
 
 ```c
 * each segment loop so a video_stop() in the main thread (which sets it to 0 * then calls pthrea...
@@ -301,7 +303,7 @@ Pause stops reading the decoder (backpressure stalls decoder and feeder) and dro
 
 ### `blit_video_frame`
 
-`function` | [gui/bui_media.c:658](../../gui/bui_media.c#L658)
+`function` | [gui/bui_media.c:665](../../gui/bui_media.c#L665)
 
 ```c
 int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double wd, double h)
@@ -328,7 +330,7 @@ int blit_video_frame(cairo_t *cr, browser_window *w, double x, double y, double 
 
 ### `paint_video_row`
 
-`function` | [gui/bui_media.c:686](../../gui/bui_media.c#L686)
+`function` | [gui/bui_media.c:693](../../gui/bui_media.c#L693)
 
 ```c
 void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double left, double ry, double content_w, double row_h)
@@ -354,7 +356,7 @@ void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk, double
 
 ### `row_line_slack`
 
-`function` | [gui/bui_media.c:757](../../gui/bui_media.c#L757)
+`function` | [gui/bui_media.c:764](../../gui/bui_media.c#L764)
 
 ```c
 double row_line_slack(const rc_layout *L, const rc_row *r, double content_w)

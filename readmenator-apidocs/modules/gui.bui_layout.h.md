@@ -144,7 +144,7 @@ Built from a maximal run of rd_blocks sharing one block_id. block_id is stamped 
 
 ### `rc_oof_sub`
 
-`struct` | [gui/bui_layout.h:182](../../gui/bui_layout.h#L182)
+`struct` | [gui/bui_layout.h:183](../../gui/bui_layout.h#L183)
 
 ```c
 struct rc_oof_sub;
@@ -156,7 +156,7 @@ struct rc_oof_sub;
 
 ### `rc_table_ctx`
 
-`struct` | [gui/bui_layout.h:186](../../gui/bui_layout.h#L186)
+`struct` | [gui/bui_layout.h:187](../../gui/bui_layout.h#L187)
 
 ```c
 typedef struct rc_table_ctx
@@ -170,7 +170,7 @@ The column tracks of the table being laid out row-chunk by row-chunk (layout_tab
 
 ### `rc_layout`
 
-`struct` | [gui/bui_layout.h:195](../../gui/bui_layout.h#L195)
+`struct` | [gui/bui_layout.h:196](../../gui/bui_layout.h#L196)
 
 ```c
 typedef struct rc_layout
@@ -182,7 +182,7 @@ typedef struct rc_layout
 
 ### `rc_oof_sub`
 
-`struct` | [gui/bui_layout.h:253](../../gui/bui_layout.h#L253)
+`struct` | [gui/bui_layout.h:260](../../gui/bui_layout.h#L260)
 
 ```c
 typedef struct rc_oof_sub
@@ -196,7 +196,7 @@ One out-of-flow subtree's own layout and where it lands on the page.
 
 ### `rc_open_box`
 
-`struct` | [gui/bui_layout.h:263](../../gui/bui_layout.h#L263)
+`struct` | [gui/bui_layout.h:270](../../gui/bui_layout.h#L270)
 
 ```c
 typedef struct rc_open_box
@@ -212,7 +212,7 @@ A box's content rect (inner_left/inner_w) is the coordinate context its children
 
 ### `rc_ibox`
 
-`struct` | [gui/bui_layout.h:316](../../gui/bui_layout.h#L316)
+`struct` | [gui/bui_layout.h:323](../../gui/bui_layout.h#L323)
 
 ```c
 typedef struct rc_ibox
@@ -226,7 +226,7 @@ One inline-level box of the open line (see rc_state.ibx).
 
 ### `rc_state`
 
-`struct` | [gui/bui_layout.h:361](../../gui/bui_layout.h#L361)
+`struct` | [gui/bui_layout.h:370](../../gui/bui_layout.h#L370)
 
 ```c
 typedef struct rc_state
@@ -238,7 +238,7 @@ typedef struct rc_state
 
 ### `rc_ext`
 
-`struct` | [gui/bui_layout.h:461](../../gui/bui_layout.h#L461)
+`struct` | [gui/bui_layout.h:471](../../gui/bui_layout.h#L471)
 
 ```c
 typedef struct rc_ext
@@ -252,7 +252,7 @@ Author text-presentation extensions for a block, derived from its rd_block (alre
 
 ### `item_sides`
 
-`struct` | [gui/bui_layout.h:501](../../gui/bui_layout.h#L501)
+`struct` | [gui/bui_layout.h:511](../../gui/bui_layout.h#L511)
 
 ```c
 typedef struct item_sides
@@ -272,7 +272,7 @@ Extracted so the auto-basis measuring pre-pass and the flow loop below cannot dr
 
 #### `item_sides.mr`
 
-`type_alias` | [gui/bui_layout.h:501](../../gui/bui_layout.h#L501)
+`type_alias` | [gui/bui_layout.h:511](../../gui/bui_layout.h#L511)
 
 ```c
 typedef struct item_sides { double ml, mr;
@@ -288,7 +288,7 @@ Extracted so the auto-basis measuring pre-pass and the flow loop below cannot dr
 
 ### `rc_defer_col`
 
-`struct` | [gui/bui_layout.h:566](../../gui/bui_layout.h#L566)
+`struct` | [gui/bui_layout.h:576](../../gui/bui_layout.h#L576)
 
 ```c
 typedef struct rc_defer_col
@@ -304,7 +304,7 @@ A float band whose groups live inside an OUTER float founder (the rail's inner p
 
 ### `rc_defer`
 
-`struct` | [gui/bui_layout.h:573](../../gui/bui_layout.h#L573)
+`struct` | [gui/bui_layout.h:583](../../gui/bui_layout.h#L583)
 
 ```c
 typedef struct rc_defer
@@ -316,7 +316,7 @@ typedef struct rc_defer
 
 ### `bui_mask_ctx`
 
-`struct` | [gui/bui_layout.h:623](../../gui/bui_layout.h#L623)
+`struct` | [gui/bui_layout.h:633](../../gui/bui_layout.h#L633)
 
 ```c
 typedef struct bui_mask_ctx
@@ -332,7 +332,7 @@ Either may be NULL.
 
 ### `screen_flow_ctx`
 
-`struct` | [gui/bui_layout.h:636](../../gui/bui_layout.h#L636)
+`struct` | [gui/bui_layout.h:646](../../gui/bui_layout.h#L646)
 
 ```c
 typedef struct screen_flow_ctx
@@ -346,7 +346,7 @@ The interactive painter's in-flow context: everything paint_structured has resol
 
 ### `frame_undo`
 
-`struct` | [gui/bui_layout.h:653](../../gui/bui_layout.h#L653)
+`struct` | [gui/bui_layout.h:663](../../gui/bui_layout.h#L663)
 
 ```c
 typedef struct frame_undo
@@ -360,7 +360,7 @@ What the painter changes on a layout during one frame, so a retained layout can 
 
 ### `png_flow_ctx`
 
-`struct` | [gui/bui_layout.h:685](../../gui/bui_layout.h#L685)
+`struct` | [gui/bui_layout.h:695](../../gui/bui_layout.h#L695)
 
 ```c
 typedef struct png_flow_ctx
@@ -374,7 +374,7 @@ The headless PNG painter's in-flow context, shared by the normal pass and the de
 
 ### `frag_hit`
 
-`struct` | [gui/bui_layout.h:700](../../gui/bui_layout.h#L700)
+`struct` | [gui/bui_layout.h:710](../../gui/bui_layout.h#L710)
 
 ```c
 typedef struct frag_hit
@@ -386,7 +386,7 @@ typedef struct frag_hit
 
 ### `frame_tgt`
 
-`struct` | [gui/bui_layout.h:709](../../gui/bui_layout.h#L709)
+`struct` | [gui/bui_layout.h:719](../../gui/bui_layout.h#L719)
 
 ```c
 typedef struct frame_tgt
@@ -406,7 +406,7 @@ The live frame under window point (px, py), with the mapping to its frame-local 
 
 #### `frame_tgt.uid`
 
-`type_alias` | [gui/bui_layout.h:709](../../gui/bui_layout.h#L709)
+`type_alias` | [gui/bui_layout.h:719](../../gui/bui_layout.h#L719)
 
 ```c
 typedef struct frame_tgt { uint32_t uid;
@@ -422,7 +422,7 @@ The live frame under window point (px, py), with the mapping to its frame-local 
 
 ### `freebug_window`
 
-`struct` | [gui/bui_layout.h:738](../../gui/bui_layout.h#L738)
+`struct` | [gui/bui_layout.h:748](../../gui/bui_layout.h#L748)
 
 ```c
 struct freebug_window
@@ -494,7 +494,7 @@ Built from a maximal run of rd_blocks sharing one block_id. block_id is stamped 
 
 ### `cid`
 
-`type_alias` | [gui/bui_layout.h:186](../../gui/bui_layout.h#L186)
+`type_alias` | [gui/bui_layout.h:187](../../gui/bui_layout.h#L187)
 
 ```c
 typedef struct rc_table_ctx { int cid;
@@ -508,7 +508,7 @@ The column tracks of the table being laid out row-chunk by row-chunk (layout_tab
 
 ### `block_id`
 
-`type_alias` | [gui/bui_layout.h:263](../../gui/bui_layout.h#L263)
+`type_alias` | [gui/bui_layout.h:270](../../gui/bui_layout.h#L270)
 
 ```c
 typedef struct rc_open_box { int block_id;
@@ -524,7 +524,7 @@ A box's content rect (inner_left/inner_w) is the coordinate context its children
 
 ### `col_founder_box`
 
-`type_alias` | [gui/bui_layout.h:360](../../gui/bui_layout.h#L360)
+`type_alias` | [gui/bui_layout.h:369](../../gui/bui_layout.h#L369)
 
 ```c
 typedef struct rc_state { /* Inside a float band column whose width was SHRUNK TO FIT: the float * founder's own box (col_founder_set). The column already IS that box's * border box, so open_box must not apply the box's width/max-width again * -- against the column they resolve to a fraction of themselves. */ int col_founder_set, col_founder_box;
@@ -540,7 +540,7 @@ Below it the line is shifted under the float instead (CSS 2.1 9.5). It is a widt
 
 ### `family`
 
-`type_alias` | [gui/bui_layout.h:461](../../gui/bui_layout.h#L461)
+`type_alias` | [gui/bui_layout.h:471](../../gui/bui_layout.h#L471)
 
 ```c
 typedef struct rc_ext { int family;
@@ -554,7 +554,7 @@ Author text-presentation extensions for a block, derived from its rd_block (alre
 
 ### `key`
 
-`type_alias` | [gui/bui_layout.h:566](../../gui/bui_layout.h#L566)
+`type_alias` | [gui/bui_layout.h:576](../../gui/bui_layout.h#L576)
 
 ```c
 typedef struct rc_defer_col { int key;
@@ -570,7 +570,7 @@ A float band whose groups live inside an OUTER float founder (the rail's inner p
 
 ### `col`
 
-`type_alias` | [gui/bui_layout.h:573](../../gui/bui_layout.h#L573)
+`type_alias` | [gui/bui_layout.h:583](../../gui/bui_layout.h#L583)
 
 ```c
 typedef struct rc_defer { rc_defer_col col[RC_DEFER_COLS];
@@ -582,7 +582,7 @@ typedef struct rc_defer { rc_defer_col col[RC_DEFER_COLS];
 
 ### `node`
 
-`type_alias` | [gui/bui_layout.h:699](../../gui/bui_layout.h#L699)
+`type_alias` | [gui/bui_layout.h:709](../../gui/bui_layout.h#L709)
 
 ```c
 typedef struct frag_hit { dom_node_id node;
@@ -596,7 +596,7 @@ typedef struct frag_hit { dom_node_id node;
 
 ### `it`
 
-`function` | [gui/bui_layout.h:525](../../gui/bui_layout.h#L525)
+`function` | [gui/bui_layout.h:535](../../gui/bui_layout.h#L535)
 
 ```c
 * precedes it (CSS 2.1 9.2.2: inline-level wherever it sits);
@@ -618,7 +618,7 @@ typedef struct frag_hit { dom_node_id node;
 
 ### `RC_TABLE_SOLVED_N`
 
-`macro` | [gui/bui_layout.h:193](../../gui/bui_layout.h#L193)
+`macro` | [gui/bui_layout.h:194](../../gui/bui_layout.h#L194)
 
 ```c
 #define RC_TABLE_SOLVED_N
@@ -630,7 +630,7 @@ typedef struct frag_hit { dom_node_id node;
 
 ### `RC_IBOX_MAX`
 
-`macro` | [gui/bui_layout.h:346](../../gui/bui_layout.h#L346)
+`macro` | [gui/bui_layout.h:355](../../gui/bui_layout.h#L355)
 
 ```c
 #define RC_IBOX_MAX
@@ -642,7 +642,7 @@ typedef struct frag_hit { dom_node_id node;
 
 ### `RC_BOX_STACK_MAX`
 
-`macro` | [gui/bui_layout.h:348](../../gui/bui_layout.h#L348)
+`macro` | [gui/bui_layout.h:357](../../gui/bui_layout.h#L357)
 
 ```c
 #define RC_BOX_STACK_MAX
@@ -654,7 +654,7 @@ typedef struct frag_hit { dom_node_id node;
 
 ### `RC_FLOAT_MAX`
 
-`macro` | [gui/bui_layout.h:352](../../gui/bui_layout.h#L352)
+`macro` | [gui/bui_layout.h:361](../../gui/bui_layout.h#L361)
 
 ```c
 #define RC_FLOAT_MAX
@@ -670,7 +670,7 @@ A ninth float is dropped, so a pathological page overlaps a float instead of los
 
 ### `RC_FLOAT_FIT_MIN`
 
-`macro` | [gui/bui_layout.h:359](../../gui/bui_layout.h#L359)
+`macro` | [gui/bui_layout.h:368](../../gui/bui_layout.h#L368)
 
 ```c
 #define RC_FLOAT_FIT_MIN
@@ -688,7 +688,7 @@ Below it the line is shifted under the float instead (CSS 2.1 9.5). It is a widt
 
 ### `RC_GLUE_TAIL_MAX`
 
-`macro` | [gui/bui_layout.h:495](../../gui/bui_layout.h#L495)
+`macro` | [gui/bui_layout.h:505](../../gui/bui_layout.h#L505)
 
 ```c
 #define RC_GLUE_TAIL_MAX
@@ -702,7 +702,7 @@ Fragments of a glued word tail flow_text_block may carry to the next line.
 
 ### `FLEX_MEASURE_W`
 
-`macro` | [gui/bui_layout.h:511](../../gui/bui_layout.h#L511)
+`macro` | [gui/bui_layout.h:521](../../gui/bui_layout.h#L521)
 
 ```c
 #define FLEX_MEASURE_W
@@ -716,7 +716,7 @@ Wrap threshold used when measuring an item's MAX-CONTENT width: wide enough that
 
 ### `FLEX_MIN_MEASURE_W`
 
-`macro` | [gui/bui_layout.h:516](../../gui/bui_layout.h#L516)
+`macro` | [gui/bui_layout.h:526](../../gui/bui_layout.h#L526)
 
 ```c
 #define FLEX_MIN_MEASURE_W
@@ -732,7 +732,7 @@ Like FLEX_MEASURE_W it is a measurement device, not a layout value -- no rendere
 
 ### `BALANCE_MAX_LINES`
 
-`macro` | [gui/bui_layout.h:521](../../gui/bui_layout.h#L521)
+`macro` | [gui/bui_layout.h:531](../../gui/bui_layout.h#L531)
 
 ```c
 #define BALANCE_MAX_LINES
@@ -748,7 +748,7 @@ text-wrap: balance: the narrowest width (to 1px) that keeps the line count the b
 
 ### `RC_ATOM_SCAN`
 
-`macro` | [gui/bui_layout.h:529](../../gui/bui_layout.h#L529)
+`macro` | [gui/bui_layout.h:539](../../gui/bui_layout.h#L539)
 
 ```c
 #define RC_ATOM_SCAN
@@ -764,7 +764,7 @@ It is an atom of that line exactly as when text precedes it (CSS 2.1 9.2.2: inli
 
 ### `RC_COL_FREE_MAX`
 
-`macro` | [gui/bui_layout.h:540](../../gui/bui_layout.h#L540)
+`macro` | [gui/bui_layout.h:550](../../gui/bui_layout.h#L550)
 
 ```c
 #define RC_COL_FREE_MAX
@@ -780,7 +780,7 @@ Every claim inside this box is consumed here, so a grandchild's claim (its own c
 
 ### `RC_MAX_OUT_OF_FLOW`
 
-`macro` | [gui/bui_layout.h:545](../../gui/bui_layout.h#L545)
+`macro` | [gui/bui_layout.h:555](../../gui/bui_layout.h#L555)
 
 ```c
 #define RC_MAX_OUT_OF_FLOW
@@ -796,7 +796,7 @@ The cap mirrors PV's per-page container cap; a hostile page cannot exceed it.
 
 ### `RC_OOF_PENDING`
 
-`macro` | [gui/bui_layout.h:550](../../gui/bui_layout.h#L550)
+`macro` | [gui/bui_layout.h:560](../../gui/bui_layout.h#L560)
 
 ```c
 #define RC_OOF_PENDING
@@ -810,7 +810,7 @@ An out-of-flow box met before its parent box has opened (`li::before{position:ab
 
 ### `RC_DEFER_COLS`
 
-`macro` | [gui/bui_layout.h:564](../../gui/bui_layout.h#L564)
+`macro` | [gui/bui_layout.h:574](../../gui/bui_layout.h#L574)
 
 ```c
 #define RC_DEFER_COLS
@@ -835,7 +835,7 @@ stays empty and every band lays out exactly as before.
 
 ### `RC_DEFER_RANGES`
 
-`macro` | [gui/bui_layout.h:565](../../gui/bui_layout.h#L565)
+`macro` | [gui/bui_layout.h:575](../../gui/bui_layout.h#L575)
 
 ```c
 #define RC_DEFER_RANGES
@@ -849,7 +849,7 @@ stays empty and every band lays out exactly as before.
 
 ### `RC_DEFER_BAND_RUNS`
 
-`macro` | [gui/bui_layout.h:598](../../gui/bui_layout.h#L598)
+`macro` | [gui/bui_layout.h:608](../../gui/bui_layout.h#L608)
 
 ```c
 #define RC_DEFER_BAND_RUNS
@@ -865,7 +865,7 @@ Appends each key's maximal runs to its deferred column and returns the number of
 
 ### `RC_IBOX_ALIGN_SLACK`
 
-`macro` | [gui/bui_layout.h:604](../../gui/bui_layout.h#L604)
+`macro` | [gui/bui_layout.h:614](../../gui/bui_layout.h#L614)
 
 ```c
 #define RC_IBOX_ALIGN_SLACK
@@ -879,7 +879,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `BUI_CONIC_SLICES`
 
-`macro` | [gui/bui_layout.h:606](../../gui/bui_layout.h#L606)
+`macro` | [gui/bui_layout.h:616](../../gui/bui_layout.h#L616)
 
 ```c
 #define BUI_CONIC_SLICES
@@ -891,7 +891,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `ROW_PAINT_ALL`
 
-`macro` | [gui/bui_layout.h:608](../../gui/bui_layout.h#L608)
+`macro` | [gui/bui_layout.h:618](../../gui/bui_layout.h#L618)
 
 ```c
 #define ROW_PAINT_ALL
@@ -903,7 +903,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `ROW_PAINT_BAND`
 
-`macro` | [gui/bui_layout.h:609](../../gui/bui_layout.h#L609)
+`macro` | [gui/bui_layout.h:619](../../gui/bui_layout.h#L619)
 
 ```c
 #define ROW_PAINT_BAND
@@ -915,7 +915,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `ROW_PAINT_CONTENT`
 
-`macro` | [gui/bui_layout.h:610](../../gui/bui_layout.h#L610)
+`macro` | [gui/bui_layout.h:620](../../gui/bui_layout.h#L620)
 
 ```c
 #define ROW_PAINT_CONTENT
@@ -927,7 +927,7 @@ An inline-level box is placed at its fragments' pen position, but the painter sh
 
 ### `OV_MAX_DEPTH`
 
-`macro` | [gui/bui_layout.h:613](../../gui/bui_layout.h#L613)
+`macro` | [gui/bui_layout.h:623](../../gui/bui_layout.h#L623)
 
 ```c
 #define OV_MAX_DEPTH
@@ -941,7 +941,7 @@ Max overflow:hidden nesting depth (anti-DoS).
 
 ### `PDF_PAGE_W`
 
-`macro` | [gui/bui_layout.h:661](../../gui/bui_layout.h#L661)
+`macro` | [gui/bui_layout.h:671](../../gui/bui_layout.h#L671)
 
 ```c
 #define PDF_PAGE_W
@@ -955,7 +955,7 @@ PDF page geometry: US Letter at 72 dpi (Cairo's PDF user-space unit is 1 point =
 
 ### `PDF_MARGIN`
 
-`macro` | [gui/bui_layout.h:663](../../gui/bui_layout.h#L663)
+`macro` | [gui/bui_layout.h:673](../../gui/bui_layout.h#L673)
 
 ```c
 #define PDF_MARGIN
@@ -967,7 +967,7 @@ PDF page geometry: US Letter at 72 dpi (Cairo's PDF user-space unit is 1 point =
 
 ### `PNG_PAGE_W`
 
-`macro` | [gui/bui_layout.h:669](../../gui/bui_layout.h#L669)
+`macro` | [gui/bui_layout.h:679](../../gui/bui_layout.h#L679)
 
 ```c
 #define PNG_PAGE_W
@@ -983,7 +983,7 @@ The width fixes the wrap column; the height follows the content but is capped so
 
 ### `PNG_MARGIN`
 
-`macro` | [gui/bui_layout.h:680](../../gui/bui_layout.h#L680)
+`macro` | [gui/bui_layout.h:690](../../gui/bui_layout.h#L690)
 
 ```c
 #define PNG_MARGIN
@@ -999,7 +999,7 @@ Headless image padding.
 
 ### `FRAME_BOX_MAX`
 
-`macro` | [gui/bui_layout.h:694](../../gui/bui_layout.h#L694)
+`macro` | [gui/bui_layout.h:704](../../gui/bui_layout.h#L704)
 
 ```c
 #define FRAME_BOX_MAX
@@ -1011,7 +1011,7 @@ Headless image padding.
 
 ### `BOX_HIT_MAX`
 
-`macro` | [gui/bui_layout.h:705](../../gui/bui_layout.h#L705)
+`macro` | [gui/bui_layout.h:715](../../gui/bui_layout.h#L715)
 
 ```c
 #define BOX_HIT_MAX
@@ -1023,7 +1023,7 @@ Headless image padding.
 
 ### `FBW_W`
 
-`macro` | [gui/bui_layout.h:724](../../gui/bui_layout.h#L724)
+`macro` | [gui/bui_layout.h:734](../../gui/bui_layout.h#L734)
 
 ```c
 #define FBW_W
@@ -1035,7 +1035,7 @@ Headless image padding.
 
 ### `FBW_HEADER`
 
-`macro` | [gui/bui_layout.h:726](../../gui/bui_layout.h#L726)
+`macro` | [gui/bui_layout.h:736](../../gui/bui_layout.h#L736)
 
 ```c
 #define FBW_HEADER
@@ -1047,7 +1047,7 @@ Headless image padding.
 
 ### `FBW_TABBAR`
 
-`macro` | [gui/bui_layout.h:727](../../gui/bui_layout.h#L727)
+`macro` | [gui/bui_layout.h:737](../../gui/bui_layout.h#L737)
 
 ```c
 #define FBW_TABBAR
@@ -1059,7 +1059,7 @@ Headless image padding.
 
 ### `FBW_TOP`
 
-`macro` | [gui/bui_layout.h:728](../../gui/bui_layout.h#L728)
+`macro` | [gui/bui_layout.h:738](../../gui/bui_layout.h#L738)
 
 ```c
 #define FBW_TOP
@@ -1071,7 +1071,7 @@ Headless image padding.
 
 ### `FBW_TAB_PAD`
 
-`macro` | [gui/bui_layout.h:729](../../gui/bui_layout.h#L729)
+`macro` | [gui/bui_layout.h:739](../../gui/bui_layout.h#L739)
 
 ```c
 #define FBW_TAB_PAD
@@ -1085,7 +1085,7 @@ y where the body starts, below the tab bar
 
 ### `FBW_PAD`
 
-`macro` | [gui/bui_layout.h:730](../../gui/bui_layout.h#L730)
+`macro` | [gui/bui_layout.h:740](../../gui/bui_layout.h#L740)
 
 ```c
 #define FBW_PAD
@@ -1099,7 +1099,7 @@ cells of padding each side of a tab label
 
 ### `FBW_LINE`
 
-`macro` | [gui/bui_layout.h:731](../../gui/bui_layout.h#L731)
+`macro` | [gui/bui_layout.h:741](../../gui/bui_layout.h#L741)
 
 ```c
 #define FBW_LINE
@@ -1111,7 +1111,7 @@ cells of padding each side of a tab label
 
 ### `FBW_GUTTER`
 
-`macro` | [gui/bui_layout.h:732](../../gui/bui_layout.h#L732)
+`macro` | [gui/bui_layout.h:742](../../gui/bui_layout.h#L742)
 
 ```c
 #define FBW_GUTTER
@@ -1123,7 +1123,7 @@ cells of padding each side of a tab label
 
 ### `FBW_MIN_SPLIT`
 
-`macro` | [gui/bui_layout.h:733](../../gui/bui_layout.h#L733)
+`macro` | [gui/bui_layout.h:743](../../gui/bui_layout.h#L743)
 
 ```c
 #define FBW_MIN_SPLIT
@@ -1135,7 +1135,7 @@ cells of padding each side of a tab label
 
 ### `FBW_MAX_SPLIT`
 
-`macro` | [gui/bui_layout.h:734](../../gui/bui_layout.h#L734)
+`macro` | [gui/bui_layout.h:744](../../gui/bui_layout.h#L744)
 
 ```c
 #define FBW_MAX_SPLIT
@@ -1147,7 +1147,7 @@ cells of padding each side of a tab label
 
 ### `FBW_COPY_BTN_W`
 
-`macro` | [gui/bui_layout.h:735](../../gui/bui_layout.h#L735)
+`macro` | [gui/bui_layout.h:745](../../gui/bui_layout.h#L745)
 
 ```c
 #define FBW_COPY_BTN_W
@@ -1159,7 +1159,7 @@ cells of padding each side of a tab label
 
 ### `TIMING_QUIET_MS`
 
-`macro` | [gui/bui_layout.h:769](../../gui/bui_layout.h#L769)
+`macro` | [gui/bui_layout.h:779](../../gui/bui_layout.h#L779)
 
 ```c
 #define TIMING_QUIET_MS
@@ -1175,7 +1175,7 @@ The page must stay idle with no new paint for TIMING_QUIET_MS before it counts; 
 
 ### `GUI_EVAL_DEFAULT_AFTER_MS`
 
-`macro` | [gui/bui_layout.h:777](../../gui/bui_layout.h#L777)
+`macro` | [gui/bui_layout.h:787](../../gui/bui_layout.h#L787)
 
 ```c
 #define GUI_EVAL_DEFAULT_AFTER_MS

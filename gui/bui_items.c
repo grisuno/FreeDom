@@ -201,6 +201,7 @@ void rc_box_copy_decoration(rc_box *bx, const pv_box_def *def) {
     bx->bg_pos_x = def->bg_pos_x; bx->bg_pos_y = def->bg_pos_y;
     bx->bg_pos_x_pct = def->bg_pos_x_pct; bx->bg_pos_y_pct = def->bg_pos_y_pct;
     bx->bg_size_w = def->bg_size_w; bx->bg_size_h = def->bg_size_h;
+    bx->vcenter = def->vcenter;
     bx->bg_size_w_pct = def->bg_size_w_pct; bx->bg_size_h_pct = def->bg_size_h_pct;
     memcpy(bx->bg_url2, def->bg_image_url2, sizeof bx->bg_url2);
     bx->bg_url2[sizeof bx->bg_url2 - 1] = '\0';
@@ -463,7 +464,7 @@ int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid) {
  * measuring the raw SVG markup or an <img>'s alt text as prose inflated a 24px icon's
  * flex-basis to hundreds of px, so a nav's icons spread across the whole line and the
  * label beside them shrank to one word per row (spec/page_view.md, jkanime/slashdot). */
-static double replaced_item_width(const browser_window *w, const rd_block *b) {
+static double replaced_item_width(cairo_t *cr, const browser_window *w, const rd_block *b) {
     if (b->kind == RD_SVG) {
         double sw, sh;
         svg_intrinsic_size(b, &sw, &sh);
@@ -485,14 +486,14 @@ static double replaced_item_width(const browser_window *w, const rd_block *b) {
          * alt is empty) while painting 250px, so the float that contained it was
          * never shrink-wrapped. Same helper as emit_replaced_row, so they cannot
          * drift again. */
-        if (placeholder_display_size(b, FLEX_MEASURE_W, &dw, &dh))
+        if (placeholder_display_size(w->doc, b, FLEX_MEASURE_W, &dw, &dh))
             return dw + repl_edges_x(&ed);
         return -1.0;   /* nothing declared either: measure the alt text instead */
     }
     if (b->kind == RD_VIDEO)
         return (b->video_w > 0) ? (double)b->video_w : 320.0;
     if (b->kind == RD_INPUT)
-        return UI_INPUT_MEASURE_W;   /* no intrinsic-width model yet; conventional box */
+        return (cr != NULL) ? control_content_width(cr, &w->theme, b, FLEX_MEASURE_W) : UI_INPUT_WIDTH;
     return -1.0;
 }
 
@@ -519,7 +520,11 @@ double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk) {
  * answers, so a box with several runs is counted once. */
 static double sized_block_content_w(const rd_doc *doc, const rd_block *bk) {
     if (bk->block_id < 0 || !bk->block_break) return 0.0;
-    const pv_box_def *d = rd_box_at(doc, (size_t)bk->block_id);
+    return box_declared_content_w(rd_box_at(doc, (size_t)bk->block_id));
+}
+
+/* The content width a block-level box declares in px, 0 when it declares none. */
+double box_declared_content_w(const pv_box_def *d) {
     /* UNSET is the element's own UA display: a box that opens a block break is a block. */
     if (d == NULL || d->box_w <= 0 || d->box_w_pct != 0) return 0.0;
     if (d->display != CSS_DISP_UNSET && d->display != CSS_DISP_BLOCK &&
@@ -605,7 +610,7 @@ double measure_item_w_ex(cairo_t *cr, const browser_window *w,
          * markup/alt flowed as text. An inline-level one is an atom of its line, so
          * it adds to that line's width exactly as the layout places it
          * (flow_nested_block); one on its own row counts as max, not sum. */
-        double rw = replaced_item_width(w, bk);
+        double rw = replaced_item_width(cr, w, bk);
         double aw = empty_atom_outer_w(doc, bk);
         double dw = sized_block_content_w(doc, bk);
         if (dw > 0.0) {
@@ -928,36 +933,6 @@ double flex_item_basis(cairo_t *cr, const browser_window *w,
     return basis;
 }
 
-/* Automatic minimum size of one flex item (CSS Flexbox 4.5), in the same
- * border-box+margin units flex_item_basis returns -- the floor fx_flex_line must not
- * shrink it below. The RULE lives in fx_auto_min_size (pure, unit-tested); this
- * wrapper only supplies the three measured inputs: the author's own `min-width`, the
- * item's min-content width, and whether the item clips (a scroll container's
- * automatic minimum size is 0, which is what makes `overflow:hidden` truncation
- * work). The min-content pass is skipped whenever it cannot affect the answer, so
- * the common cases cost nothing extra. */
-double flex_item_min_main(cairo_t *cr, const browser_window *w,
-                                 const ui_theme *th, const rd_doc *doc,
-                                 size_t b0, size_t b1, const item_sides *sd,
-                                 double content_w) {
-    const pv_box_def *d = (sd->box >= 0) ? rd_box_at(doc, (size_t)sd->box) : NULL;
-    /* The specified size suggestion is the item's DECLARED width; a flex-basis (`0%`
-     * of `flex:1`) is not a size the author specified for the content to respect. */
-    double decl = item_declared_basis(doc, sd, content_w);
-    double specified = (decl > 0.0) ? decl + sd->ml + sd->mr : -1.0;
-    /* box_min_w_set, not box_min_w > 0: `min-width:0` is a declared minimum that
-     * switches the automatic one off (Flexbox 4.5) -- the idiom that lets a
-     * `flex:1` column shrink beside a fixed sidebar. */
-    double author_min = (d != NULL && d->box_min_w_set) ? (double)d->box_min_w : -1.0;
-    int scroll = (d != NULL) ? ov_box_clips(d) : 0;
-    double mc = 0.0;
-    if (author_min < 0.0 && !scroll) {
-        mc = measure_item_w_at(cr, w, th, doc, b0, b1, FLEX_MIN_MEASURE_W)
-           + item_inner_inset(doc, b0, b1, sd->box)
-           + sd->pl + sd->pr + sd->bl + sd->br + sd->ml + sd->mr;
-    }
-    return fx_auto_min_size(mc, specified, author_min, scroll);
-}
 /* An empty placeholder run of an inline-block box whose line CONTINUES with the next
  * run (no block boundary between them): the icon in `<a><i class=ico></i> label</a>`.
  * Opened as a block it flushed the line, stacking the icon above its own label. */
@@ -976,6 +951,23 @@ int empty_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id) {
                nx->kind != RD_VIDEO;
     }
     return 0;
+}
+/* The innermost inline-block that holds a line-opening icon (`<button><svg></button> label`)
+ * and not the run sharing its line, or -1: the icon is that atom's content, so the atom is
+ * what opens the line. Taking the mate's box instead lost the button altogether. */
+int icon_atom_box(const rd_doc *doc, size_t run_i, size_t mate) {
+    const rd_block *b = rd_at(doc, run_i);
+    if (b->kind != RD_SVG && b->kind != RD_IMAGE) return -1;
+    int mate_id = rd_at(doc, mate)->block_id;
+    int id = b->block_id;
+    for (int guard = 0; id >= 0 && guard < 256; ++guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d == NULL || id == mate_id || (mate_id >= 0 && box_path_has(doc, mate_id, id)))
+            return -1;
+        if (d->display == CSS_DISP_INLINE_BLOCK && id != b->own_box_id) return id;
+        id = d->parent_id;
+    }
+    return -1;
 }
 int text_atom_continues_line(const rd_doc *doc, size_t run_i, int box_id) {
     size_t n = rd_count(doc);
@@ -1070,6 +1062,10 @@ int box_under(const rd_doc *doc, int child, int anc) {
         child = d->parent_id;
     }
     return 0;
+}
+
+int box_inside_item(const rd_doc *doc, int bid, int cbox) {
+    return bid >= 0 && bid != cbox && (cbox < 0 || box_under(doc, bid, cbox));
 }
 
 /* root_cont_of, but never climbing OUT of the float founder whose box is

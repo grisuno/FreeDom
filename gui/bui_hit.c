@@ -182,7 +182,8 @@ const char *video_at_point(browser_window *w, double px, double py,
             double cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
             if (px < x0 || px > x0 + cw) continue;
             char abs[URL_MAX_LEN + 1];
-            hit = vpk_for_frame(live_frame_view(w, r->blk->href, NULL, abs),
+            const pv_view *fv = live_frame_view(w, r->blk->href, NULL, abs);
+            hit = vpk_for_frame(fv, fv != NULL ? fh_frame_video(w->live.frames, abs) : NULL,
                                 doc_first_video(w->doc));
             if (hit != NULL) *host_out = r->blk->href;
         }
@@ -343,11 +344,12 @@ static size_t box_rects(const browser_window *w, const rc_layout *L, double orig
     size_t nbox = rd_box_count(w->doc);
     for (size_t i = 0; i < L->nbox && n < cap; ++i) {
         int bid = L->boxes[i].block_id;
-        if (bid < 0 || (size_t)bid >= nbox || bt_box_hidden(w->doc->boxes, nbox, (size_t)bid)) continue;
+        if (bid < 0 || (size_t)bid >= nbox || bt_box_hidden(w->doc->boxes, nbox, (size_t)bid)
+            || box_pointer_events_none(w->doc, bid)) continue;
         const pv_box_def *bd = rd_box_at(w->doc, (size_t)bid);
         if (bd == NULL) continue;
         r[n++] = (bh_rect){ left + L->boxes[i].x, origin + L->boxes[i].top, L->boxes[i].w,
-                            L->boxes[i].h, bd->node_id, layer };
+                            L->boxes[i].h, bd->node_id, layer, bid };
     }
     for (size_t i = 0; i < L->npositioned && n < cap; ++i) {
         const bt_positioned *pb = &L->positioned[i];
@@ -355,7 +357,8 @@ static size_t box_rects(const browser_window *w, const rc_layout *L, double orig
         const pv_box_def *bd = rd_box_at(w->doc, pb->box_index);
         double o = origin + pinned_dy_at(w, (int)pb->box_index, scroll);
         int pl = pb->z_index < 0 ? -1 : 1;
-        if (bd != NULL) r[n++] = (bh_rect){ left + pb->x, o + pb->y, pb->w, pb->h, bd->node_id, pl };
+        if (bd != NULL && !box_pointer_events_none(w->doc, (int)pb->box_index))
+            r[n++] = (bh_rect){ left + pb->x, o + pb->y, pb->w, pb->h, bd->node_id, pl, (int)pb->box_index };
         const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub)
                                 ? &L->oof_sub[pb->box_index] : NULL;
         if (sub != NULL && sub->L != NULL && sub->L != L)
@@ -372,7 +375,14 @@ static dom_node_id box_node_at(const browser_window *w, const rc_layout *L, doub
     bh_rect *r = (bh_rect *)calloc(BOX_HIT_MAX, sizeof *r);
     if (r == NULL) return DOM_NODE_NONE;
     size_t n = box_rects(w, L, origin, left, scroll, 0, r, 0, BOX_HIT_MAX);
-    dom_node_id hit = bh_pick(r, n, px, py);
+    size_t nbox = rd_box_count(w->doc);
+    int *parent = (nbox != 0) ? (int *)calloc(nbox, sizeof *parent) : NULL;
+    for (size_t i = 0; parent != NULL && i < nbox; ++i) {
+        const pv_box_def *bd = rd_box_at(w->doc, i);
+        parent[i] = (bd != NULL) ? bd->parent_id : -1;
+    }
+    dom_node_id hit = bh_pick_tree(r, n, px, py, parent, (parent != NULL) ? nbox : 0);
+    free(parent);
     free(r);
     return hit;
 }

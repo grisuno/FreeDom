@@ -398,6 +398,11 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                                                name, value, action, fidx, method);
                 free(label); free(name); free(value);
                 if (st != PV_OK) { free(ictl_opts); rc = st; goto cleanup; }
+                /* The control's own text style: the UA sheet gives it one, so nothing
+                 * leaks in from the page unless the author wrote `font: inherit`. */
+                pv_set_color(v, unused_fg);
+                pv_set_emphasis(v, unused_bold, unused_italic);
+                pv_set_text_style(v, unused_align, unused_fs, unused_fs_abs, 0, -1);
                 /* Form controls need their own box when the author sets
                  * position/opacity/height etc. resolve_context sets bdeco for box-
                  * generating ancestors but may miss the input itself (got_boxdeco
@@ -459,11 +464,15 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     css_style ph = cch_pseudo_style(el, sheet, CSS_PSEUDO_PLACEHOLDER,
                                                     pv_cached_font_px(&cache, n), NULL);
                     pv_set_input_placeholder(v, pv_placeholder_color(&ph));
-                    v->runs[v->count - 1].ctl_bare = pv_control_frame_cleared(
-                        cached_element_style_ref(el, sheet, &cache));
-                    if ((itype == PV_IN_TEXT || itype == PV_IN_PASSWORD || itype == PV_IN_TEXTAREA)
-                        && v->runs[v->count - 1].own_box_id == bdeco && bdeco >= 0)
-                        ua_field_background(&box_reg.def[bdeco], v->runs[v->count - 1].ctl_bare);
+                }
+                if (itype != PV_IN_SUBMIT_BOX && itype != PV_IN_CHECKBOX && itype != PV_IN_RADIO) {
+                    pv_run *cr = &v->runs[v->count - 1];
+                    cr->ctl_bare = pv_control_frame_cleared(cached_element_style_ref(el, sheet, &cache));
+                    int field = (itype == PV_IN_TEXT || itype == PV_IN_PASSWORD || itype == PV_IN_TEXTAREA);
+                    int button = (itype == PV_IN_SUBMIT || itype == PV_IN_BUTTON || itype == PV_IN_SELECT);
+                    if ((field || button) && bdeco >= 0 && cr->own_box_id == bdeco)
+                        ua_field_background(&box_reg.def[bdeco], cr->ctl_bare,
+                                            field ? PV_UA_FIELD_BG : PV_UA_BUTTON_FACE);
                 }
                 pv_set_node_id(v, pv_node_map_id(&node_map, n));
             control_done:
@@ -670,18 +679,13 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 pv_status st = pv_append_svg(v, heading, brk, markup, iw, ih);
                 free(markup);
                 if (st != PV_OK) { rc = st; goto cleanup; }
-                /* The colour that rides the run is the SVG root fill: a CSS `fill`
-                 * on the element (the .social svg{fill:#fff} icon-tint pattern) wins,
-                 * else the element's own text colour, so an icon drawn with
-                 * fill="currentColor" OR with no fill at all takes the intended colour
-                 * instead of the SVG default black. The painter seeds both the root
-                 * fill and currentColor from it. */
+                /* The run's colour is what `currentColor` means in the markup; the paints the
+                 * CSS resolved are already written there (svg_css_paint_attrs). */
                 {
                     const css_style *svg_own = cached_element_style_ref(el, sheet, &cache);
-                    int svg_fg = (svg_own->svg_fill != -1 && svg_own->svg_fill != CSS_SVG_PAINT_NONE
-                                  && svg_own->svg_fill != CC_COLOR_CURRENT)
-                                 ? svg_own->svg_fill : unused_fg;
-                    pv_set_color(v, svg_fg);
+                    pv_set_color(v, unused_fg);
+                    if (svg_own->pct[CSS_PCT_WIDTH] != 0)
+                        pv_set_box_pct(v, svg_own->pct[CSS_PCT_WIDTH], 0, 0, 0, 0);
                 }
                 pv_set_text_ext(v, &svg_ext);
                 pv_set_text_style(v, unused_align, unused_fs, unused_fs_abs, unused_lh, unused_deco);
@@ -795,7 +799,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                          * declared box. The empty src resolves to no fetch
                          * downstream (rp_evaluate rejects it). A bare <img>
                          * with nothing to show keeps the old skip. */
-                        if (al == 0 && (iw <= 0 || ih <= 0)) continue;
+                        const css_style *bcs = cached_element_style_ref(el, sheet, &cache);
+                        if (al == 0 && (iw <= 0 || ih <= 0) && bcs->pct[CSS_PCT_WIDTH] <= 0) continue;
                         img_src = "";
                         img_src_len = 0;
                     }

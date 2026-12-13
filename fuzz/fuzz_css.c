@@ -143,7 +143,8 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         (size > 0) ? (data[0] & 1) : 0,
         (size > 0) ? ((data[0] >> 1) & 1) : 0,
         (size > 1) ? (int)data[1] * 16 : CSS_MEDIA_DEFAULT_WIDTH,
-        fuzz_root_match, NULL
+        fuzz_root_match, NULL, (size > 2 && (data[2] & 1)) ? "font-size:62.5%" : NULL,
+        (size > 3) ? (int)data[3] * 8 : 0
     };
     css_sheet *sm = NULL;
     if (css_parse_media(sheet_text, 0, &media, &sm) == CSS_OK) {

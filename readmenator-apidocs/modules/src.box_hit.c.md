@@ -4,15 +4,53 @@
 
 ## Contents
 
-- **Functions:** [`bh_pick`](#bh_pick)
+- **Functions:** [`bh_pick_tree`](#bh_pick_tree), [`bh_pick`](#bh_pick)
+
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_box_hit_c__bh_pick(["bh_pick"])
+    n_src_box_hit_c__bh_pick_tree(["bh_pick_tree"])
+    n_src_box_hit_c__bh_pick --> n_src_box_hit_c__bh_pick_tree
+```
 
 ## Functions
+
+<a id="bh_pick_tree"></a>
+
+### `bh_pick_tree`
+
+`function` | [src/box_hit.c:40](../../src/box_hit.c#L40)
+
+```c
+dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py, const int *parent, size_t nparent)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `r` | `bh_rect *` |  |  |
+| `n` | `size_t` |  |  |
+| `px` | `double` |  |  |
+| `py` | `double` |  |  |
+| `parent` | `int *` |  |  |
+| `nparent` | `size_t` |  |  |
+
+**Returns:** `dom_node_id`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_box_hit.c.md#llvmfuzzertestoneinput), [`bh_pick`](#bh_pick)
+
+---
 
 <a id="bh_pick"></a>
 
 ### `bh_pick`
 
-`function` | [src/box_hit.c:8](../../src/box_hit.c#L8)
+`function` | [src/box_hit.c:52](../../src/box_hit.c#L52)
 
 ```c
 dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)
@@ -28,6 +66,8 @@ dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)
 | `py` | `double` |  |  |
 
 **Returns:** `dom_node_id`
+
+*Calls:* [`bh_pick_tree`](#bh_pick_tree)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_box_hit.c.md#llvmfuzzertestoneinput)
 

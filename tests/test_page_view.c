@@ -846,6 +846,24 @@ static void test_build_svg_css_size(void **state) {
     hp_document_free(doc);
 }
 
+/* A percentage width travels symbolic, exactly like an <img>'s: only the layout knows the
+ * containing block. */
+static void test_build_svg_percent_width(void **state) {
+    (void)state;
+    hp_document *doc = parse(
+        "<head><style>div{width:14px;height:14px}svg{width:100%;height:100%}</style></head>"
+        "<body><div><svg width='24' height='24' viewBox='0 0 24 24'>"
+        "<rect width='24' height='24'/></svg></div></body>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build(doc, &v), PV_OK);
+    const pv_run *s = find_svg(v);
+    assert_non_null(s);
+    assert_int_equal(s->box_w_pct, 1000);
+    assert_int_equal(s->img_h, 14);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
 /* HTML 15.3.4 UA sheet: code/kbd/samp/tt are monospace and var/cite/dfn italic, and an
  * ancestor's family (or @font-face) does not reach inside them -- only one declared on the
  * element itself or nearer the text wins. */
@@ -4037,6 +4055,43 @@ static void test_build_pct_height_under_aspect_parent_reaches_layout(void **stat
     hp_document_free(doc);
 }
 
+/* `height:%` against a block whose height is auto but DEFINITE (spec/box_style.md 4z):
+ * a stretched item of a single-line flex row and an absolute box between two insets. */
+static void test_build_pct_height_under_definite_auto_parent(void **state) {
+    (void)state;
+    static const struct { const char *css; int h; } t[] = {
+        { ".a{display:flex;height:40px}", 20 },
+        { ".a{display:flex;height:40px;box-sizing:border-box;padding:4px 0;border:1px solid #111}", 15 },
+        { ".a{display:flex;height:40px}.b{margin:5px 0;padding:5px 0}", 10 },
+        { ".a{display:flex;height:40px;align-items:center}", 0 },
+        { ".a{display:flex;height:40px;align-items:center}.b{align-self:stretch}", 20 },
+        { ".a{display:flex;height:40px}.b{margin-top:auto}", 0 },
+        { ".a{display:flex;height:40px;flex-wrap:wrap}", 0 },
+        { ".a{display:flex;height:40px;flex-direction:column}", 0 },
+        { ".a{height:40px}", 0 },
+        { ".a{height:40px}.b{display:contents}", 20 },
+        { ".a{position:relative;height:40px}.b{position:absolute;top:0;bottom:10px}", 15 },
+        { ".a{position:relative;height:40px}.b{position:absolute;top:0}", 0 },
+    };
+    for (size_t k = 0; k < sizeof t / sizeof t[0]; ++k) {
+        hp_document *doc = parse("<body><div class=a><div class=b><div class=c>x</div></div></div></body>");
+        char css[256];
+        int n = snprintf(css, sizeof css, "%s.c{height:50%%;background:#468}", t[k].css);
+        assert_true(n > 0 && (size_t)n < sizeof css);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, css, (size_t)n, 0, &v), PV_OK);
+        int h = -1;
+        for (size_t i = 0; i < pv_box_count(v); ++i) {
+            const pv_box_def *d = pv_box_at(v, i);
+            if (d != NULL && d->bg_rgb == 0x446688) h = (d->box_h > 0) ? d->box_h : 0;
+        }
+        if (h != t[k].h) print_message("case %zu: %s\n", k, t[k].css);
+        assert_int_equal(h, t[k].h);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
 /* A page with no author box has an empty box tree (default render byte-identical). */
 static void test_build_box_tree_empty_no_box(void **state) {
     (void)state;
@@ -4194,6 +4249,128 @@ static void test_button_icon_invents_no_label(void **state) {
     int svg = 0;
     for (size_t i = 0; i < pv_count(v); ++i) if (pv_at(v, i)->kind == PV_SVG) svg = 1;
     assert_true(svg);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* The nearest element settles weight and style: an inherited `font-weight:400` never
+ * unbolds the <b> or the heading inside it, and the author still can. */
+static void test_tag_emphasis_beats_inherited_weight(void **state) {
+    (void)state;
+    static const char CSS[] = "body{font-weight:400;font-style:normal}.n{font-weight:400}";
+    hp_document *doc = parse("<p>pp <b>bb</b> <em>ee</em> <b class=n>nn</b></p><h2>hh</h2>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    assert_false(find_sub(v, "pp")->bold);
+    assert_true(find_text(v, "bb")->bold);
+    assert_true(find_text(v, "ee")->italic);
+    assert_false(find_text(v, "nn")->bold);
+    assert_true(find_text(v, "hh")->bold);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* A lazy loader's <img> has no src until it is seen: a percentage width is a declared box, so it
+ * must be laid out (and observable) like a px one. */
+static void test_srcless_image_keeps_percent_box(void **state) {
+    (void)state;
+    static const char CSS[] = ".i{width:100%;min-height:1px}";
+    hp_document *doc = parse("<div><img class=i alt=''></div><div><img alt=''></div>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    size_t imgs = 0;
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->kind != PV_IMAGE) continue;
+        imgs++;
+        assert_int_equal(r->box_w_pct, 1000);
+        assert_true(r->own_box_id >= 0);
+        assert_int_equal(pv_box_at(v, (size_t)r->own_box_id)->box_min_h, 1);
+    }
+    assert_int_equal(imgs, 1);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* CSS Text Decoration 3 2: decorations are not propagated to floating and absolutely
+ * positioned descendants, nor to the contents of atomic inline-level ones. */
+static void test_decoration_stops_at_atoms(void **state) {
+    (void)state;
+    static const char CSS[] =
+        ".ib{display:inline-block}.if{display:inline-flex}.ab{position:absolute}"
+        ".fl{float:right}.x{display:flex}.no{display:inline-block;text-decoration:none}";
+    hp_document *doc = parse(
+        "<div><a href='/a'>link <span class=ib>ib</span> <span class=if>if</span>"
+        "<span class=ab>ab</span><span class=fl>fl</span> <b>in</b></a></div>"
+        "<div><u>und <span class=ib>ub</span></u></div>"
+        "<a class=x href='/b'><span class=ib>item</span></a>"
+        "<div><a class=ib href='/c'>own</a> <a class=no href='/d'>none</a></div>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    static const char *const CLEAR[] = { "ib", "if", "ab", "fl", "ub", "none" };
+    for (size_t i = 0; i < sizeof CLEAR / sizeof CLEAR[0]; ++i)
+        assert_int_equal(find_text(v, CLEAR[i])->text_decoration, 0);
+    static const char *const KEPT[] = { "in", "item", "own" };
+    for (size_t i = 0; i < sizeof KEPT / sizeof KEPT[0]; ++i)
+        assert_int_not_equal(find_text(v, KEPT[i])->text_decoration, 0);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* CSS Overflow 3 3.3: the overflow of <body> is the viewport's, unless <html> has its own. */
+static void test_body_overflow_goes_to_viewport(void **state) {
+    (void)state;
+    static const struct { const char *css; int clips; } CASES[] = {
+        {"body{overflow-y:scroll;background:#eee}", 0},
+        {"body{overflow:hidden;background:#eee}", 0},
+        {"html{overflow:hidden}body{overflow:hidden;background:#eee}", 1},
+    };
+    for (size_t k = 0; k < sizeof CASES / sizeof CASES[0]; ++k) {
+        hp_document *doc = parse("<p>pp</p>");
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, CASES[k].css, strlen(CASES[k].css), 0, &v),
+                         PV_OK);
+        int clips = 0;
+        assert_true(pv_box_count(v) > 0);
+        for (size_t i = 0; i < pv_box_count(v); ++i)
+            clips |= pv_box_at(v, i)->overflow_x > CSS_OF_VISIBLE || pv_box_at(v, i)->overflow_y > CSS_OF_VISIBLE;
+        assert_int_equal(clips, CASES[k].clips);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* A control starts from the UA control font, not the page's, and takes the author's. */
+static void test_control_text_style(void **state) {
+    (void)state;
+    static const char CSS[] =
+        "body{font:bold 30px serif;color:#070}"
+        ".a{font:24px monospace;color:#00f;text-align:center;border:1px solid red;height:40px}"
+        ".i{font:inherit;color:inherit}";
+    hp_document *doc = parse(
+        "<input placeholder=plain><input class=a placeholder=auth><input class=i placeholder=inh>"
+        "<button>face</button><button style='border:1px solid red'>flat</button>");
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
+    const pv_run *p = find_text(v, "plain"), *a = find_text(v, "auth"), *i = find_text(v, "inh");
+    assert_non_null(p); assert_non_null(a); assert_non_null(i);
+    assert_int_equal(p->font_scale, 83);
+    assert_false(p->bold);
+    assert_int_equal(p->fg_rgb, 0);
+    assert_int_equal(a->font_scale, 150);
+    assert_int_equal(a->font_family, CSS_FF_MONO);
+    assert_int_equal(a->fg_rgb, 0x0000ff);
+    assert_int_equal(a->text_align, CSS_ALIGN_CENTER);
+    assert_true(a->block_id >= 0);
+    assert_int_equal(pv_box_at(v, (size_t)a->block_id)->vcenter, 1);
+    assert_int_equal(i->fg_rgb, 0x007700);
+    assert_true(i->bold);
+    /* Rounded corners belong to the native face only. */
+    const pv_box_def *face = pv_box_at(v, (size_t)find_text(v, "face")->block_id);
+    const pv_box_def *flat = pv_box_at(v, (size_t)find_text(v, "flat")->block_id);
+    assert_int_equal(face->border_radius, 4);
+    assert_int_equal(face->border_radius_br, 4);
+    assert_true(flat->border_radius <= 0);
     pv_free(v);
     hp_document_free(doc);
 }
@@ -6489,8 +6666,44 @@ static void test_build_cached_reuses_sheet_and_tracks_root_attributes(void **sta
     hp_document_free(lite);
 }
 
+/* The height of a PV_VIEWPORT is what vh, a percentage chain from the root, a fixed box and a height
+ * query see; a plain width keeps the normalized 1080 (Google's sign-in card, min-height:100vh,
+ * was centred in 1080 px inside a 700 px window). */
+static void test_viewport_height_reaches_the_cascade(void **state) {
+    (void)state;
+    static const char CSS[] = "html,body{height:100%} .a{min-height:50vh;height:10px} .b{height:50%}"
+                              ".c{position:fixed;height:25%} .d{height:1px} .e{min-height:calc(100vh - 10px)}"
+                              "@media (max-height:700px){.d{height:7px}}";
+    hp_document *doc = parse("<body><div class=a>a</div><div class=b>b</div><div class=c>c</div>"
+                             "<div class=d>d</div><div class=e>e</div><div class=f style='height:10vh'>f</div></body>");
+    static const struct { int vp, a, b, c, d, e, f; } want[] = {
+        { 1000, 540, 540, 270, 1, 1070, 108 },
+        { PV_VIEWPORT(1000, 600), 300, 300, 150, 7, 590, 60 },
+        { PV_VIEWPORT(1920, 600), 300, 300, 150, 7, 590, 60 },
+    };
+    for (size_t i = 0; i < 3; ++i) {
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, want[i].vp, &v), PV_OK);
+        #define BOX(t) pv_box_at(v, (size_t)find_text(v, t)->block_id)
+        assert_int_equal(BOX("a")->box_min_h, want[i].a);
+        assert_int_equal(BOX("b")->box_h, want[i].b);
+        assert_int_equal(BOX("c")->box_h, want[i].c);
+        assert_int_equal(BOX("d")->box_h, want[i].d);
+        assert_int_equal(BOX("e")->box_min_h, want[i].e);
+        assert_int_equal(BOX("f")->box_h, want[i].f);
+        #undef BOX
+        pv_free(v);
+    }
+    hp_document_free(doc);
+    assert_int_equal(PV_VIEWPORT_W(PV_VIEWPORT(1012, 640)), 1012);
+    assert_int_equal(PV_VIEWPORT_H(PV_VIEWPORT(1012, 640)), 640);
+    assert_int_equal(PV_VIEWPORT(1012, 0), 1012);
+    assert_int_equal(PV_VIEWPORT_H(1012), 0);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_viewport_height_reaches_the_cascade),
         cmocka_unit_test(test_collect_css_drops_identical_earlier_style),
         cmocka_unit_test(test_new_is_empty),
         cmocka_unit_test(test_append_copies_fields),
@@ -6542,6 +6755,7 @@ int main(void) {
         cmocka_unit_test(test_build_image_unknown_dims),
         cmocka_unit_test(test_build_image_px_and_tracking_dims),
         cmocka_unit_test(test_build_svg_css_size),
+        cmocka_unit_test(test_build_svg_percent_width),
         cmocka_unit_test(test_build_ua_mono_and_italic_tags),
         cmocka_unit_test(test_build_generic_mono_default_size),
         cmocka_unit_test(test_build_pre_lines_are_one_block),
@@ -6671,6 +6885,11 @@ int main(void) {
         cmocka_unit_test(test_build_form_post_and_hidden),
         cmocka_unit_test(test_build_textarea_value),
         cmocka_unit_test(test_button_icon_invents_no_label),
+        cmocka_unit_test(test_tag_emphasis_beats_inherited_weight),
+        cmocka_unit_test(test_body_overflow_goes_to_viewport),
+        cmocka_unit_test(test_decoration_stops_at_atoms),
+        cmocka_unit_test(test_srcless_image_keeps_percent_box),
+        cmocka_unit_test(test_control_text_style),
         cmocka_unit_test(test_button_content_flows),
         cmocka_unit_test(test_button_submit_proxy),
         cmocka_unit_test(test_button_ua_face_loses_to_author),
@@ -6756,6 +6975,7 @@ int main(void) {
         cmocka_unit_test(test_float_inner_blocks_keep_breaks),
         cmocka_unit_test(test_hidden_attribute_is_display_none),
         cmocka_unit_test(test_build_pct_height_under_aspect_parent_reaches_layout),
+        cmocka_unit_test(test_build_pct_height_under_definite_auto_parent),
         cmocka_unit_test(test_build_cached_reuses_sheet_and_tracks_root_attributes),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

@@ -66,33 +66,11 @@ static void col_spend_free_space(rc_layout *L, const rc_open_box *ob, double fre
     for (size_t k = 0; k < n; ++k) L->boxes[idx[k]].h += gpx[k];
 }
 
-static void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
+void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
     if (s->box_depth <= 0) return;
     flush_line(L, s, th);
     rc_open_box *ob = &s->box_stack[s->box_depth - 1];
-    /* line-clamp (CSS Overflow 4): the block shows at most N line boxes and the
-     * rest are clipped. Cutting the extra rows here -- rather than clipping at
-     * paint time -- is what makes the box, and everything after it, take the
-     * height the author asked for; a purely visual clip would leave the page
-     * just as tall. */
-    if (ob->clamp_lines > 0 && L->nrow > ob->col_row0) {
-        size_t kept = 0, cut = L->nrow;
-        for (size_t ri = ob->col_row0; ri < L->nrow; ++ri) {
-            if (++kept > (size_t)ob->clamp_lines) { cut = ri; break; }
-        }
-        if (cut < L->nrow) {
-            double bottom = L->rows[cut - 1].top + L->rows[cut - 1].height;
-            /* Boxes opened by the discarded rows go with them, or they would
-             * paint decoration around content that is no longer there. */
-            for (size_t bi = L->nbox; bi > ob->col_box0; --bi) {
-                if (L->boxes[bi - 1].top < bottom) break;
-                L->nbox = bi - 1;
-            }
-            L->nfrag = L->rows[cut].first;
-            L->nrow = cut;
-            if (s->cur_top > bottom) s->cur_top = bottom;
-        }
-    }
+    clamp_lines(L, s, ob->col_row0, ob->col_box0, ob->clamp_lines, ob->inner_left + ob->inner_w);
     /* Multi-column: the content flowed as one tall column, so cut it into the
      * used number of columns BEFORE the box height is finalized -- the box is
      * as tall as its tallest column, not as the whole flow. That height drop is
@@ -153,6 +131,11 @@ static void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
             if (h > mx) h = mx;
         }
         col_spend_free_space(L, ob, h - (s->cur_top - flow_top));
+        double vfree = bx->vcenter ? (h - (s->cur_top - flow_top)) / 2.0 : 0.0;
+        if (vfree > 0.0) {
+            for (size_t r = ob->col_row0; r < L->nrow; ++r) L->rows[r].top += vfree;
+            for (size_t bi = ob->col_box0; bi < L->nbox; ++bi) L->boxes[bi].top += vfree;
+        }
         bx->h = h;
         if (h > 0.0 && s->cur_top - flow_top < h) s->cur_top = flow_top + h;
         /* A DECLARED height ends the box there (CSS 2.1 10.6.3): content that overflows it
@@ -942,12 +925,13 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
          * one as a block would flush the very line the atom sits on. */
         int ib_inline = (d->display == CSS_DISP_INLINE_BOX);
         int ib_atom = (d->display == CSS_DISP_INLINE_BLOCK &&
-                       s->line_open && L->nfrag > s->line_first);
+                       s->line_open && (L->nfrag > s->line_first || s->ibx_open > 0));
         int ib_empty = (!ib_atom && d->display == CSS_DISP_INLINE_BLOCK && k == n - 1 &&
                         empty_atom_continues_line(doc, run_i, path[k]));
         int ib_lead = (!ib_atom && !ib_empty && d->display == CSS_DISP_INLINE_BLOCK &&
-                       k == n - 1 && s->ibx_open == 0 &&
-                       text_atom_continues_line(doc, run_i, path[k]));
+                       s->ibx_open == 0 &&
+                       (s->icon_lead ||
+                        (k == n - 1 && text_atom_continues_line(doc, run_i, path[k]))));
         if (ib_lead) { ib_atom = 1; open_line(L, s); }
         if (s->ibx_open > 0 && !((ib_inline || ib_atom || ib_empty) && s->n_ibx < RC_IBOX_MAX))
             break;
@@ -983,8 +967,10 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
             ib->pad_r = ipr + box_edge_px(d->bord_rw);
             ib->mar_r = imr;
             ib->parent = s->ibx_open;
-            if (run_i < rd_count(doc) && rd_at(doc, run_i)->block_id == path[k])
+            if (run_i < rd_count(doc) && (s->icon_lead || rd_at(doc, run_i)->block_id == path[k])) {
                 ib->valign = rd_at(doc, run_i)->valign;
+                ib->talign = rd_at(doc, run_i)->text_align;
+            }
             /* A declared width/height is the atom's content size whether it is empty
              * (an icon) or wraps text (a fixed-size badge/button): CSS 2.1 10.3.9/10.6.6. */
             if (ib_empty || ib_atom) {
@@ -992,7 +978,11 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                 double edge_w = ib->pad_l + ib->pad_r;
                 double edge_h = box_pad_px(d->pad_t, d->pad_t_pct, ictx_w) + box_edge_px(d->bord_tw) +
                                 box_pad_px(d->pad_b, d->pad_b_pct, ictx_w) + box_edge_px(d->bord_bw);
-                ib->min_w = (d->box_w > 0) ? (double)d->box_w - (bb2 ? edge_w : 0.0) : 0.0;
+                double decl_w = (d->box_w > 0) ? (double)d->box_w
+                              : bx_lp_px(0, d->box_w_pct, ictx_w);
+                double cap_w = bx_width_cap(d->box_mw, d->box_mw_pct, ictx_w);
+                if (cap_w > 0.0 && decl_w > cap_w) decl_w = cap_w;
+                ib->min_w = (decl_w > 0.0) ? decl_w - (bb2 ? edge_w : 0.0) : 0.0;
                 ib->min_h = (d->box_h > 0) ? (double)d->box_h - (bb2 ? edge_h : 0.0) : 0.0;
                 if (ib->min_w < 0.0) ib->min_w = 0.0;
                 if (ib->min_h < 0.0) ib->min_h = 0.0;

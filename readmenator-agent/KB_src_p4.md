@@ -90,37 +90,37 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `rem_ident_ch` (function, line 32) `static int rem_ident_ch(char c)`
-  - `rem_num_starts_after` (function, line 40) `static int rem_num_starts_after(char prev)`
-  - `rem_emit_px` (function, line 50) `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)`
-  - `len_unit_px` (function, line 72) `static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c)`
-  - `len_rebase` (function, line 102) `char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)`
-  - `rem_rebase` (function, line 168) `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)`
-  - `sheet_index` (function, line 176) `static void sheet_index(css_sheet *sh)`
-  - `sheet_rewind` (function, line 181) `static void sheet_rewind(css_sheet *sh)`
-  - `sheet_root_font_px` (function, line 222) `static double sheet_root_font_px(const css_sheet *sh)`
-  - `strip_comments` (function, line 230) `static char *strip_comments(const char *text, size_t len, size_t *outlen)`
-  - `var` (function, line 240) `* collected and forty var() declarations -- font sizes, widths, radii, the
+  - `css_media_height` (function, line 30) `int css_media_height(const css_media *m)`
+  - `css_sheet_viewport_h` (function, line 34) `double css_sheet_viewport_h(const css_sheet *sheet)`
+  - `rem_ident_ch` (function, line 41) `static int rem_ident_ch(char c)`
+  - `rem_num_starts_after` (function, line 49) `static int rem_num_starts_after(char prev)`
+  - `rem_emit_px` (function, line 59) `static int rem_emit_px(char *out, size_t cap, size_t *o, double px)`
+  - `len_unit_px` (function, line 81) `static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c)`
+  - `len_rebase` (function, line 113) `char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)`
+  - `rem_rebase` (function, line 185) `static char *rem_rebase(const char *s, size_t n, double rem_px, size_t *outlen)`
+  - `sheet_index` (function, line 193) `static void sheet_index(css_sheet *sh)`
+  - `sheet_rewind` (function, line 198) `static void sheet_rewind(css_sheet *sh)`
+  - `sheet_root_font_px` (function, line 239) `static double sheet_root_font_px(const css_sheet *sh, const css_media *m)`
+  - `strip_comments` (function, line 252) `static char *strip_comments(const char *text, size_t len, size_t *outlen)`
+  - `var` (function, line 262) `* collected and forty var() declarations -- font sizes, widths, radii, the
      * whole theme -- ...`
-  - `css_parse` (function, line 265) `css_status css_parse(const char *text, size_t len, css_sheet **out)`
-  - `css_parse_media` (function, line 269) `css_status css_parse_media(const char *text, size_t len, const css_media *media,
+  - `css_parse` (function, line 287) `css_status css_parse(const char *text, size_t len, css_sheet **out)`
+  - `css_parse_media` (function, line 291) `css_status css_parse_media(const char *text, size_t len, const css_media *media,
                 ...`
-  - `css_parse_scoped` (function, line 274) `css_status css_parse_scoped(const char *text, size_t len, const css_media *media,
+  - `css_parse_scoped` (function, line 296) `css_status css_parse_scoped(const char *text, size_t len, const css_media *media,
                ...`
-  - `css_parse_logged` (function, line 279) `css_status css_parse_logged(const char *text, size_t len, const css_media *media,
+  - `css_parse_logged` (function, line 301) `css_status css_parse_logged(const char *text, size_t len, const css_media *media,
                ...`
-  - `consumer` (function, line 326) `* consumer (shorthands, calc(), var() values) gets it with no context
-         * threaded through...`
-  - `css_free` (function, line 384) `void css_free(css_sheet *s)`
-  - `content_attr_of` (function, line 409) `static const char *content_attr_of(const css_element *el, const char *name)`
-  - `apply_decl` (function, line 418) `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
+  - `css_free` (function, line 408) `void css_free(css_sheet *s)`
+  - `content_attr_of` (function, line 433) `static const char *content_attr_of(const css_element *el, const char *name)`
+  - `apply_decl` (function, line 442) `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
                      ...`
-  - `parent` (function, line 458) `* property from the parent (`inherit`), and an unset non-inherited one
+  - `parent` (function, line 482) `* property from the parent (`inherit`), and an unset non-inherited one
          * stands at its i...`
-  - `css_ua_heading_em` (function, line 922) `double css_ua_heading_em(int level)`
-  - `css_computed_font_size_for_tag` (function, line 927) `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
-  - `computed_font_size` (function, line 935) `double computed_font_size(const css_style *o, const css_element *el)`
-  - `page_view` (function, line 425) `* the generated text reaches page_view (which materialises it as a synthetic * run);`
+  - `css_ua_heading_em` (function, line 946) `double css_ua_heading_em(int level)`
+  - `css_computed_font_size_for_tag` (function, line 951) `double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)`
+  - `computed_font_size` (function, line 959) `double computed_font_size(const css_style *o, const css_element *el)`
+  - `page_view` (function, line 449) `* the generated text reaches page_view (which materialises it as a synthetic * run);`
 - Depends on: `src/css_internal.h`
 
 ## src/css_select.c

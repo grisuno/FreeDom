@@ -8,6 +8,7 @@
  */
 
 #include "webfont_load.h"
+#include "req_meta.h"
 #include "webfont.h"
 #include "text_shape.h"
 #include "url.h"
@@ -142,7 +143,10 @@ static void process_refs(wf_cursor *cur, const wf_ref *refs, size_t nrefs,
             char *body = NULL;
             size_t blen = 0;
             char *ctype = NULL;
-            if (cur->fetch(cur->fctx, absurl, &st, &body, &blen, &ctype) != 0)
+            rqm_ask outer = rqm_set_ask((rqm_ask){ RQM_FONT, NULL });
+            int frc = cur->fetch(cur->fctx, absurl, &st, &body, &blen, &ctype);
+            (void)rqm_set_ask(outer);
+            if (frc != 0)
                 continue;
             int ok = (st >= 200 && st < 300) && ctype_ok(ctype)
                      && blen > 0 && blen <= WF_MAX_FACE_BYTES;

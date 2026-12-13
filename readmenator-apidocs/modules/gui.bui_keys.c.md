@@ -134,7 +134,7 @@ The format matches print_console in freedom.c. Called from the Copy button in th
 
 ### `dispatch_js_event`
 
-`function` | [gui/bui_keys.c:393](../../gui/bui_keys.c#L393)
+`function` | [gui/bui_keys.c:402](../../gui/bui_keys.c#L402)
 
 ```c
 void dispatch_js_event(browser_window *w, dom_node_id node_id, const char *event_type, const char *key, int key_code, const char *value)
@@ -163,7 +163,7 @@ Queues a DOM event for node_id (spec/input_queue.md); value is the control's tex
 
 ### `dispatch_mouse_event`
 
-`function` | [gui/bui_keys.c:411](../../gui/bui_keys.c#L411)
+`function` | [gui/bui_keys.c:420](../../gui/bui_keys.c#L420)
 
 ```c
 void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button)
@@ -190,7 +190,7 @@ Queues a mouse DOM event; the point is in window pixels.
 
 ### `fip_open_bar`
 
-`function` | [gui/bui_keys.c:437](../../gui/bui_keys.c#L437)
+`function` | [gui/bui_keys.c:446](../../gui/bui_keys.c#L446)
 
 ```c
 void fip_open_bar(browser_window *w)
@@ -212,7 +212,7 @@ Ctrl+F: opens the bar (or refocuses it) with the last query selected.
 
 ### `fip_close_bar`
 
-`function` | [gui/bui_keys.c:448](../../gui/bui_keys.c#L448)
+`function` | [gui/bui_keys.c:457](../../gui/bui_keys.c#L457)
 
 ```c
 void fip_close_bar(browser_window *w)
@@ -234,7 +234,7 @@ void fip_close_bar(browser_window *w)
 
 ### `fip_click`
 
-`function` | [gui/bui_keys.c:518](../../gui/bui_keys.c#L518)
+`function` | [gui/bui_keys.c:527](../../gui/bui_keys.c#L527)
 
 ```c
 int fip_click(browser_window *w, double x, double y)
@@ -262,7 +262,7 @@ Returns 1 when the bar took it.
 
 ### `fip_hot_at`
 
-`function` | [gui/bui_keys.c:533](../../gui/bui_keys.c#L533)
+`function` | [gui/bui_keys.c:542](../../gui/bui_keys.c#L542)
 
 ```c
 chl_find_part fip_hot_at(const browser_window *w, double x, double y)
@@ -286,7 +286,7 @@ chl_find_part fip_hot_at(const browser_window *w, double x, double y)
 
 ### `page_key_default`
 
-`function` | [gui/bui_keys.c:541](../../gui/bui_keys.c#L541)
+`function` | [gui/bui_keys.c:550](../../gui/bui_keys.c#L550)
 
 ```c
 void page_key_default(browser_window *w, xkb_keysym_t sym)
@@ -309,7 +309,7 @@ What a key does when no control of the window and no handler of the page took it
 
 ### `key_repeat_fire`
 
-`function` | [gui/bui_keys.c:1042](../../gui/bui_keys.c#L1042)
+`function` | [gui/bui_keys.c:1111](../../gui/bui_keys.c#L1111)
 
 ```c
 void key_repeat_fire(browser_window *w)

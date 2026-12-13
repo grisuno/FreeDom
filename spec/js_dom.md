@@ -779,3 +779,19 @@ Nombres en minúscula, iteración ordenada por nombre, valores repetidos unidos 
   `HTMLElement.prototype`: `'value' in document.body` es `false` como en todo navegador (era una
   huella). `value` en input/textarea/select/button/option/output/data/param; numérico en
   `li` (entero), `meter` y `progress`. Test: `test_control_members_only_on_controls`.
+
+## 7n. Foco, teclado y etiquetas (tanda 125, 2026-12-12)
+
+- **El foco es uno.** El foco de la ventana mueve `document.activeElement` (`jd_fire_event` "focus"/"blur" →
+  `__elFocus`/`__elBlur`) y el del script mueve el de la ventana: cada respuesta del worker termina en
+  el nodo enfocado (`tab_page.focus_node`). `blur` solo ocurre en quien tenía el foco; ninguno de los
+  dos es cancelable (UI Events §5.2.1).
+- **Una tecla es la secuencia de Firefox**: `keydown`, `keypress` (si escribe), `beforeinput`, `input` (con `data` e
+  `inputType`) y `keyup` **al soltarla**, con `key`/`code`/`keyCode`/`charCode`. Antes un campo editado por la
+  ventana solo emitía `input`: la página veía texto que ninguna tecla había escrito. Operaciones:
+  `hostkey` (al foco del documento), `hostedit` (la ventana edita; `value` es el texto resultante), `hostcaret`
+  (no cambia texto), `hostkeyup`. Si la página cancela, el texto de la ventana vuelve al suyo.
+- Un clic en `<label>` enfoca y pulsa su control una sola vez.
+- `Tab`/`Shift+Tab` recorren los campos de texto en orden de documento.
+- **El texto viaja como valor JS, nunca dentro de fuente** (`jd_call_host`): sin escapado ni límite de longitud.
+- El puente nativo del host es `__dom` (privado); donde este documento dice `dom.` léase `__dom.`.

@@ -370,7 +370,16 @@ static const char *key_sym_to_js_key(xkb_keysym_t sym) {
 /* Maps an xkb keysym to a JS keyCode number. For printable ASCII, returns the
  * ASCII value; for special keys, returns the standard JS keyCode. */
 static int key_sym_to_keycode(xkb_keysym_t sym) {
-    if (sym >= 0x20 && sym <= 0x7E) return (int)sym;
+    if (sym >= 'a' && sym <= 'z') return (int)(sym - 'a' + 'A');   /* the key, not the character */
+    if ((sym >= 'A' && sym <= 'Z') || (sym >= '0' && sym <= '9') || sym == ' ') return (int)sym;
+    if (sym > 0x20 && sym <= 0x7E) {                               /* Firefox, US layout */
+        static const char ch[] = "!@#$%^&*();:=+-_,<.>/?`~[{\\|]}'\"";
+        static const unsigned char kc[] = { 49, 50, 51, 52, 53, 54, 55, 56, 57, 48, 59, 59, 61, 61, 173,
+            173, 188, 188, 190, 190, 191, 191, 192, 192, 219, 219, 220, 220, 221, 221, 222, 222 };
+        _Static_assert(sizeof ch - 1 == sizeof kc, "one keyCode per character");
+        const char *p = strchr(ch, (int)sym);
+        return (p != NULL) ? kc[p - ch] : 0;
+    }
     switch (sym) {
     case XKB_KEY_Return: case XKB_KEY_KP_Enter: return 13;
     case XKB_KEY_BackSpace: return 8;
@@ -577,6 +586,65 @@ void page_key_default(browser_window *w, xkb_keysym_t sym) {
             if (nid != DOM_NODE_NONE)
                 dispatch_js_event(w, nid, "scroll", NULL, 0, NULL);
         }
+    }
+}
+
+/* The page (or the frame with the keyboard) got the key being handled: it also gets its release. */
+static void key_mark_sent(browser_window *w) {
+    if (w->key_now < 8 * sizeof w->keys_sent) w->keys_sent[w->key_now / 8] |= (uint8_t)(1u << (w->key_now % 8));
+}
+
+static void key_released(browser_window *w, uint32_t key) {
+    if (key >= 8 * sizeof w->keys_sent || !(w->keys_sent[key / 8] & (1u << (key % 8)))) return;
+    w->keys_sent[key / 8] &= (uint8_t)~(1u << (key % 8));
+    xkb_keysym_t sym = xkb_state_key_get_one_sym(w->xkb_state, key + 8);
+    char utf8[16];
+    int n = xkb_state_key_get_utf8(w->xkb_state, key + 8, utf8, sizeof utf8);
+    const char *name = (n > 0 && (unsigned char)utf8[0] >= 0x20 && utf8[0] != 0x7f) ? utf8
+                                                                                   : key_sym_to_js_key(sym);
+    if (name == NULL || name[0] == '\0') return;
+    if (w->live.fkey_uid != 0 && w->live.frames != NULL) {
+        if (fh_window_key(w->live.frames, w->live.fkey_uid, name, key_sym_to_keycode(sym), NULL) == 0)
+            frames_after_input(w);
+        return;
+    }
+    if (!w->caps.js || w->live.tab_worker == NULL) return;
+    iq_item it;
+    iq_item_init(&it, IQ_EVENT, -1);
+    snprintf(it.type, sizeof it.type, "hostkeyup");
+    snprintf(it.key, sizeof it.key, "%s", name);
+    it.key_code = key_sym_to_keycode(sym);
+    input_post(w, &it);
+}
+
+/* A key in a control the window edits: `text` is the control's value after it (NULL = unchanged). */
+static void dispatch_key(browser_window *w, dom_node_id nid, const char *key, int key_code,
+                         const char *text) {
+    if (!w->caps.js || w->live.tab_worker == NULL || nid == DOM_NODE_NONE || key == NULL) return;
+    iq_item it;
+    iq_item_init(&it, IQ_EVENT, (int)nid);
+    snprintf(it.type, sizeof it.type, text != NULL ? "hostedit" : "hostcaret");
+    snprintf(it.key, sizeof it.key, "%s", key);
+    it.key_code = key_code;
+    it.value = (text != NULL) ? strdup(text) : NULL;
+    it.value_len = (it.value != NULL) ? strlen(it.value) : 0;
+    key_mark_sent(w);
+    input_post(w, &it);
+}
+
+/* Tab / Shift+Tab: the next text field of the page in document order, wrapping. */
+static void focus_next_field(browser_window *w, int dir) {
+    long n = (long)w->input_count, at = w->focused_input;
+    if (n == 0 || at < 0 || at >= n) return;
+    for (long k = 1; k < n; ++k) {
+        long i = (((at + dir * k) % n) + n) % n;
+        const rd_block *b = w->inputs[i].blk;
+        if (b == NULL || !input_is_editable(b->input_type) || rd_input_invisible(b->input_type)) continue;
+        const rd_block *from = w->inputs[at].blk;
+        if (from != NULL) dispatch_js_event(w, from->node_id, "blur", NULL, 0, NULL);
+        w->focused_input = (int)i;
+        dispatch_js_event(w, b->node_id, "focus", NULL, 0, NULL);
+        return;
     }
 }
 
@@ -838,6 +906,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
         const char *k = (txt[0] != '\0') ? txt : jk;
         if (k != NULL && k[0] != '\0'
             && fh_window_key(w->live.frames, w->live.fkey_uid, k, key_sym_to_keycode(sym), txt) == 0) {
+            key_mark_sent(w);
             frames_after_input(w);
             return;
         }
@@ -884,23 +953,22 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
             }
         } else if (sym == XKB_KEY_BackSpace) {
             tf_backspace(field);
-            const char *new_val = tf_text(field);
-            dispatch_js_event(w, nid, "input", js_key, kc, new_val);
+            dispatch_key(w, nid, js_key, kc, tf_text(field));
         } else if (sym == XKB_KEY_Delete || sym == XKB_KEY_KP_Delete) {
             tf_delete(field);
-            const char *new_val = tf_text(field);
-            dispatch_js_event(w, nid, "input", js_key, kc, new_val);
+            dispatch_key(w, nid, js_key, kc, tf_text(field));
         } else if (sym == XKB_KEY_Left || sym == XKB_KEY_Right
                    || sym == XKB_KEY_Up || sym == XKB_KEY_Down
                    || sym == XKB_KEY_Home || sym == XKB_KEY_End
                    || sym == XKB_KEY_Page_Up || sym == XKB_KEY_Page_Down) {
             tf_move(field, (sym == XKB_KEY_Right || sym == XKB_KEY_Down) ? 1 : -1);
-            /* Cursor-only event: just keydown */
-            dispatch_js_event(w, nid, "keydown", js_key, kc, old_val);
+            dispatch_key(w, nid, js_key, kc, NULL);
         } else if (n > 0 && (unsigned char)utf8[0] >= 0x20) {
             for (int i = 0; i < n; ++i) tf_insert(field, utf8[i]);
-            const char *new_val = tf_text(field);
-            dispatch_js_event(w, nid, "input", js_key, kc, new_val);
+            dispatch_key(w, nid, (utf8[0] != '\0') ? utf8 : js_key, kc, tf_text(field));
+        } else if (sym == XKB_KEY_Tab || sym == XKB_KEY_ISO_Left_Tab) {
+            dispatch_key(w, nid, "Tab", 9, NULL);
+            focus_next_field(w, sym == XKB_KEY_ISO_Left_Tab ? -1 : 1);
         }
         redraw(w);
         return;
@@ -931,6 +999,7 @@ static void handle_key_press(browser_window *w, xkb_keysym_t sym, const char *ut
                 it.value = strdup(txt);
                 it.value_len = (it.value != NULL) ? strlen(txt) : 0;
                 it.sym = (unsigned)sym;
+                key_mark_sent(w);
                 if (w->live.key_wait_ms == 0) w->live.key_wait_ms = now_ms();
                 input_post(w, &it);      /* page_key_default runs unless the page took the key */
                 return;
@@ -1064,8 +1133,10 @@ static void keyboard_key(void *data, struct wl_keyboard *kbd, uint32_t serial,
     /* Releasing the held key (or any other key while it repeats) stops the repeat. */
     if (state != WL_KEYBOARD_KEY_STATE_PRESSED) {
         if (key == w->repeat_key) key_repeat_stop(w);
+        key_released(w, key);
         return;
     }
+    w->key_now = key;
 
     xkb_keysym_t sym = xkb_state_key_get_one_sym(w->xkb_state, key + 8);
     char utf8[16];

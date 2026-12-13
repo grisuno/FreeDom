@@ -15,9 +15,11 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_js_native_c__jn_seal(["jn_seal"])
     n_src_js_native_c__jn_host_eval(["jn_host_eval"])
+    n_include_js_idl_h__jid_finish["js_idl.jid_finish"]
     n_src_js_native_internal_h__js_host_slot["js_native_internal.js_host_slot"]
     n_src_js_sandbox_c__js_context_raw["js_sandbox.js_context_raw"]
     n_src_js_native_c__jn_seal --> n_src_js_native_c__jn_host_eval
+    n_src_js_native_c__jn_seal -.-> n_include_js_idl_h__jid_finish
     n_src_js_native_c__jn_seal -.-> n_src_js_native_internal_h__js_host_slot
     n_src_js_native_c__jn_seal -.-> n_src_js_sandbox_c__js_context_raw
 ```
@@ -28,7 +30,7 @@ flowchart LR
 
 ### `jn_class_id`
 
-`function` | [src/js_native.c:15](../../src/js_native.c#L15)
+`function` | [src/js_native.c:16](../../src/js_native.c#L16)
 
 ```c
 JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)
@@ -51,7 +53,7 @@ JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)
 
 ### `jn_host_eval`
 
-`function` | [src/js_native.c:25](../../src/js_native.c#L25)
+`function` | [src/js_native.c:26](../../src/js_native.c#L26)
 
 ```c
 JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name)
@@ -68,7 +70,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 **Returns:** `JSValue`
 
-*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jd_pop_state`](src.js_location.c.md#jd_pop_state), [`jd_set_location`](src.js_location.c.md#jd_set_location), [`jd_take_history`](src.js_location.c.md#jd_take_history), [`jd_take_scroll`](src.js_location.c.md#jd_take_scroll), [`jm_install`](src.js_media.c.md#jm_install), [`jn_seal`](#jn_seal), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_observers`](src.js_trusted.c.md#jt_enable_observers) and 11 more
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jev_install`](src.js_event_model.c.md#jev_install), [`jd_focus_node`](src.js_events.c.md#jd_focus_node), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jid_finish`](src.js_idl.c.md#jid_finish), [`jid_install`](src.js_idl.c.md#jid_install), [`jit_install`](src.js_inner_text.c.md#jit_install), [`jd_pop_state`](src.js_location.c.md#jd_pop_state), [`jd_set_location`](src.js_location.c.md#jd_set_location) and 18 more
 
 ---
 
@@ -76,7 +78,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 ### `jn_seal`
 
-`function` | [src/js_native.c:183](../../src/js_native.c#L183)
+`function` | [src/js_native.c:218](../../src/js_native.c#L218)
 
 ```c
 int jn_seal(js_context *ctx)
@@ -90,7 +92,7 @@ int jn_seal(js_context *ctx)
 
 **Returns:** `int`
 
-*Calls:* [`jn_host_eval`](#jn_host_eval), [`js_host_slot`](src.js_native_internal.h.md#js_host_slot), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+*Calls:* [`jid_finish`](include.js_idl.h.md#jid_finish), [`jn_host_eval`](#jn_host_eval), [`js_host_slot`](src.js_native_internal.h.md#js_host_slot), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`child_load`](src.tab_child.c.md#child_load), [`run_js`](src.tab_child.c.md#run_js), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
@@ -102,7 +104,7 @@ int jn_seal(js_context *ctx)
 
 ### `JN_SUPPORTS_MAX`
 
-`macro` | [src/js_native.c:13](../../src/js_native.c#L13)
+`macro` | [src/js_native.c:14](../../src/js_native.c#L14)
 
 ```c
 #define JN_SUPPORTS_MAX

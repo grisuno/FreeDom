@@ -1,10 +1,10 @@
 # `src/css_rebase.c`
 
-> Source: [src/css_rebase.c:1](../../src/css_rebase.c#L1) | language `c` | coverage 20.0% | [API index](../index.md)
+> Source: [src/css_rebase.c:1](../../src/css_rebase.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`len_rebase`](#len_rebase), [`var`](#var), [`css_parse`](#css_parse), [`css_parse_media`](#css_parse_media), [`css_parse_scoped`](#css_parse_scoped), [`css_parse_logged`](#css_parse_logged), [`consumer`](#consumer), [`css_free`](#css_free), [`apply_decl`](#apply_decl), [`page_view`](#page_view), [`parent`](#parent), [`css_ua_heading_em`](#css_ua_heading_em), [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag), [`computed_font_size`](#computed_font_size)
+- **Functions:** [`css_media_height`](#css_media_height), [`css_sheet_viewport_h`](#css_sheet_viewport_h), [`len_rebase`](#len_rebase), [`var`](#var), [`css_parse`](#css_parse), [`css_parse_media`](#css_parse_media), [`css_parse_scoped`](#css_parse_scoped), [`css_parse_logged`](#css_parse_logged), [`css_free`](#css_free), [`apply_decl`](#apply_decl), [`page_view`](#page_view), [`parent`](#parent), [`css_ua_heading_em`](#css_ua_heading_em), [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag), [`computed_font_size`](#computed_font_size)
 
 ## Call Graph
 
@@ -17,7 +17,7 @@ flowchart LR
     n_src_css_rebase_c__css_parse_scoped(["css_parse_scoped"])
     n_src_css_rebase_c__css_parse_logged(["css_parse_logged"])
     n_src_css_rebase_c__css_free(["css_free"])
-    n_src_css_rebase_c__consumer(["consumer"])
+    n_src_css_rebase_c__css_media_height(["css_media_height"])
     n_src_css_rebase_c__len_rebase(["len_rebase"])
     n_src_css_rebase_c__css_computed_font_size_for_tag(["css_computed_font_size_for_tag"])
     n_src_css_rebase_c__css_ua_heading_em(["css_ua_heading_em"])
@@ -39,7 +39,8 @@ flowchart LR
     n_src_css_rebase_c__css_parse_media --> n_src_css_rebase_c__css_parse_scoped
     n_src_css_rebase_c__css_parse_scoped --> n_src_css_rebase_c__css_parse_logged
     n_src_css_rebase_c__css_parse_logged --> n_src_css_rebase_c__css_free
-    n_src_css_rebase_c__consumer --> n_src_css_rebase_c__len_rebase
+    n_src_css_rebase_c__css_parse_logged --> n_src_css_rebase_c__css_media_height
+    n_src_css_rebase_c__css_parse_logged --> n_src_css_rebase_c__len_rebase
     n_src_css_rebase_c__css_computed_font_size_for_tag --> n_src_css_rebase_c__css_ua_heading_em
     n_src_css_rebase_c__computed_font_size --> n_src_css_rebase_c__css_computed_font_size_for_tag
     n_src_css_rebase_c__len_rebase -.-> n_include_css_select_h__csel_lower_ch
@@ -58,11 +59,57 @@ flowchart LR
 
 ## Functions
 
+<a id="css_media_height"></a>
+
+### `css_media_height`
+
+`function` | [src/css_rebase.c:30](../../src/css_rebase.c#L30)
+
+```c
+int css_media_height(const css_media *m)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `m` | `css_media *` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`css_parse_logged`](#css_parse_logged)
+
+---
+
+<a id="css_sheet_viewport_h"></a>
+
+### `css_sheet_viewport_h`
+
+`function` | [src/css_rebase.c:34](../../src/css_rebase.c#L34)
+
+```c
+double css_sheet_viewport_h(const css_sheet *sheet)
+```
+
+Viewport height (px) the sheet was parsed for: the initial containing block's.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `sheet` | `css_sheet *` |  |  |
+
+**Returns:** `double`
+
+> **Inherited:** Documentation from [`css_sheet_viewport_h`](#css_sheet_viewport_h) (include/css.h:1085).
+
+---
+
 <a id="len_rebase"></a>
 
 ### `len_rebase`
 
-`function` | [src/css_rebase.c:102](../../src/css_rebase.c#L102)
+`function` | [src/css_rebase.c:113](../../src/css_rebase.c#L113)
 
 ```c
 char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen)
@@ -95,7 +142,7 @@ An inline style is a bare declaration list, so c->in_block starts it at depth 1.
 
 *Calls:* [`csel_lower_ch`](include.css_select.h.md#csel_lower_ch), [`parse_num`](src.css_internal.h.md#parse_num)
 
-*Called by:* [`consumer`](#consumer)
+*Called by:* [`css_parse_logged`](#css_parse_logged)
 
 ---
 
@@ -103,7 +150,7 @@ An inline style is a bare declaration list, so c->in_block starts it at depth 1.
 
 ### `var`
 
-`function` | [src/css_rebase.c:240](../../src/css_rebase.c#L240)
+`function` | [src/css_rebase.c:262](../../src/css_rebase.c#L262)
 
 ```c
 * collected and forty var() declarations -- font sizes, widths, radii, the * whole theme -- ...
@@ -117,7 +164,7 @@ An inline style is a bare declaration list, so c->in_block starts it at depth 1.
 
 ### `css_parse`
 
-`function` | [src/css_rebase.c:265](../../src/css_rebase.c#L265)
+`function` | [src/css_rebase.c:287](../../src/css_rebase.c#L287)
 
 ```c
 css_status css_parse(const char *text, size_t len, css_sheet **out)
@@ -143,7 +190,7 @@ css_status css_parse(const char *text, size_t len, css_sheet **out)
 
 ### `css_parse_media`
 
-`function` | [src/css_rebase.c:269](../../src/css_rebase.c#L269)
+`function` | [src/css_rebase.c:291](../../src/css_rebase.c#L291)
 
 ```c
 css_status css_parse_media(const char *text, size_t len, const css_media *media, css_sheet **out)
@@ -170,7 +217,7 @@ css_status css_parse_media(const char *text, size_t len, const css_media *media,
 
 ### `css_parse_scoped`
 
-`function` | [src/css_rebase.c:274](../../src/css_rebase.c#L274)
+`function` | [src/css_rebase.c:296](../../src/css_rebase.c#L296)
 
 ```c
 css_status css_parse_scoped(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out)
@@ -198,7 +245,7 @@ css_status css_parse_scoped(const char *text, size_t len, const css_media *media
 
 ### `css_parse_logged`
 
-`function` | [src/css_rebase.c:279](../../src/css_rebase.c#L279)
+`function` | [src/css_rebase.c:301](../../src/css_rebase.c#L301)
 
 ```c
 css_status css_parse_logged(const char *text, size_t len, const css_media *media, const char *root_scope, css_sheet **out, css_drop_log *log)
@@ -217,32 +264,9 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
 
 **Returns:** `css_status`
 
-*Calls:* [`collect_custom_props_scoped`](src.css_internal.h.md#collect_custom_props_scoped), [`parse_block`](src.css_internal.h.md#parse_block), [`cn_flatten`](src.css_nest.c.md#cn_flatten), [`css_free`](#css_free), [`strip_comments`](tools.csplit.py.md#strip_comments)
+*Calls:* [`collect_custom_props_scoped`](src.css_internal.h.md#collect_custom_props_scoped), [`parse_block`](src.css_internal.h.md#parse_block), [`cn_flatten`](src.css_nest.c.md#cn_flatten), [`css_free`](#css_free), [`css_media_height`](#css_media_height), [`len_rebase`](#len_rebase), [`strip_comments`](tools.csplit.py.md#strip_comments)
 
 *Called by:* [`css_parse_scoped`](#css_parse_scoped), [`pv_css_drops`](src.page_view.c.md#pv_css_drops)
-
----
-
-<a id="consumer"></a>
-
-### `consumer`
-
-`function` | [src/css_rebase.c:326](../../src/css_rebase.c#L326)
-
-```c
-* consumer (shorthands, calc(), var() values) gets it with no context * threaded through...
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `calc` |  |  |  |
-| `values` | `var()` |  |  |
-
-**Returns:** `*`
-
-*Calls:* [`len_rebase`](#len_rebase)
 
 ---
 
@@ -250,7 +274,7 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
 
 ### `css_free`
 
-`function` | [src/css_rebase.c:384](../../src/css_rebase.c#L384)
+`function` | [src/css_rebase.c:408](../../src/css_rebase.c#L408)
 
 ```c
 void css_free(css_sheet *s)
@@ -264,7 +288,7 @@ Idempotent; NULL-safe.
 |---|---|---|---|
 | `s` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1146).
+> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1156).
 
 *Called by:* [`css_parse_logged`](#css_parse_logged)
 
@@ -274,7 +298,7 @@ Idempotent; NULL-safe.
 
 ### `apply_decl`
 
-`function` | [src/css_rebase.c:418](../../src/css_rebase.c#L418)
+`function` | [src/css_rebase.c:442](../../src/css_rebase.c#L442)
 
 ```c
 void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer, int ord, const char (*urltab)[CSS_URL_MAX], const char (*contenttab)[CSS_URL_MAX], int pseudo_kind, const css_element *el, const css_sheet *sheet)
@@ -308,7 +332,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, cons
 
 ### `page_view`
 
-`function` | [src/css_rebase.c:425](../../src/css_rebase.c#L425)
+`function` | [src/css_rebase.c:449](../../src/css_rebase.c#L449)
 
 ```c
 * the generated text reaches page_view (which materialises it as a synthetic * run);
@@ -328,7 +352,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, cons
 
 ### `parent`
 
-`function` | [src/css_rebase.c:458](../../src/css_rebase.c#L458)
+`function` | [src/css_rebase.c:482](../../src/css_rebase.c#L482)
 
 ```c
 * property from the parent (`inherit`), and an unset non-inherited one * stands at its i...
@@ -348,7 +372,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, cons
 
 ### `css_ua_heading_em`
 
-`function` | [src/css_rebase.c:922](../../src/css_rebase.c#L922)
+`function` | [src/css_rebase.c:946](../../src/css_rebase.c#L946)
 
 ```c
 double css_ua_heading_em(int level)
@@ -366,7 +390,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1278).
+> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1288).
 
 *Called by:* [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag)
 
@@ -376,7 +400,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `css_computed_font_size_for_tag`
 
-`function` | [src/css_rebase.c:927](../../src/css_rebase.c#L927)
+`function` | [src/css_rebase.c:951](../../src/css_rebase.c#L951)
 
 ```c
 double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag)
@@ -402,7 +426,7 @@ double css_computed_font_size_for_tag(const css_style *o, double inherited_px, c
 
 ### `computed_font_size`
 
-`function` | [src/css_rebase.c:935](../../src/css_rebase.c#L935)
+`function` | [src/css_rebase.c:959](../../src/css_rebase.c#L959)
 
 ```c
 double computed_font_size(const css_style *o, const css_element *el)

@@ -340,3 +340,8 @@ Una columna con `align-items` inicial estira sus ítems al ancho (Flexbox §9.4,
 - Sondas: `flex-col-maxwidth.html`, `inline-flex-buttons.html`.
 - **Abierto:** un ítem con `flex-grow` no se acota por `max-width` al repartir el
   espacio libre (falta el paso de congelar y redistribuir de Flexbox §9.7).
+
+## Tanda 125 (2026-12-12)
+
+Resolución de longitudes flexibles por la iteración de Flexbox §9.7 (congelar y repartir de nuevo), y tamaño
+mínimo automático de un ítem = su min-content (§4.5), medido en `gui/bui_minsize.c`.

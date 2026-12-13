@@ -31,6 +31,13 @@ static int ov_box_bounds(const rc_layout *L, int bid, rc_box *out) {
             if (by1 > y1) y1 = by1;
         }
     }
+    /* An absolute/fixed box has no in-flow fragment: its rect is the positioner's. */
+    for (size_t i = 0; !found && i < L->npositioned; ++i) {
+        const bt_positioned *p = &L->positioned[i];
+        if ((int)p->box_index != bid) continue;
+        x0 = p->x; y0 = p->y; x1 = p->x + p->w; y1 = p->y + p->h;
+        found = 1;
+    }
     if (!found) return 0;
     memset(out, 0, sizeof *out);
     out->x = x0; out->top = y0; out->w = x1 - x0; out->h = y1 - y0;
@@ -1328,10 +1335,12 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
                 if (needs_group) { cairo_save(cr); cairo_transform(cr, &m); }
                 draw_input_row(cr, w, b, left + cx, cw, origin + cy, 0, pb->h);
                 if (needs_group) cairo_restore(cr);
-                content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
+                control_font(cr, &w->theme, b);
                 cairo_font_extents_t fei;
                 cairo_font_extents(cr, &fei);
-                cy += fei.height + 2.0 * UI_INPUT_PAD;
+                double ppx, ppy;
+                control_pad(w, b, &ppx, &ppy);
+                cy += fei.height + 2.0 * ppy;
                 seen = 1;
                 continue;
             }

@@ -826,7 +826,7 @@ static void test_custom_prop_dark_media_not_collected_in_light(void **state) {
 static void test_custom_prop_dark_media_collected_in_dark(void **state) {
     (void)state;
     css_sheet *sh = NULL;
-    css_media m = { 1, 0, CSS_MEDIA_DEFAULT_WIDTH, NULL, NULL };
+    css_media m = { 1, 0, CSS_MEDIA_DEFAULT_WIDTH, NULL, NULL, NULL, 0 };
     assert_int_equal(css_parse_media(
         ":root{--c:#111111;}"
         "@media (prefers-color-scheme: dark){:root{--c:#eeeeee;}}"
@@ -980,7 +980,7 @@ static int root_is_dark_html(void *ctx, const css_sel *sel) {
 
 static void test_custom_prop_attr_scoped_via_root_matcher(void **state) {
     (void)state;
-    css_media m = { 0, 0, CSS_MEDIA_DEFAULT_WIDTH, root_is_dark_html, NULL };
+    css_media m = { 0, 0, CSS_MEDIA_DEFAULT_WIDTH, root_is_dark_html, NULL, NULL, 0 };
     css_sheet *sh = NULL;
     assert_int_equal(css_parse_media(
         "[data-color-mode=light][data-light-theme=light]{--fg:#111111;}"
@@ -1001,11 +1001,31 @@ static void test_custom_prop_attr_scoped_skipped_without_matcher(void **state) {
     css_free(sh);
 }
 
+/* `rem` is the root's computed size wherever it was declared: the style attribute wins over
+ * a normal rule, and a size written in rem there means the initial 16px, once. */
+static void test_rem_follows_the_root_style_attribute(void **state) {
+    (void)state;
+    static const struct { const char *css, *style; int w; } t[] = {
+        { "p{width:10rem}", "font-size: 62.5%;font-family: Roboto", 100 },
+        { "html{font-size:20px} p{width:10rem}", "font-size:10px", 100 },
+        { "html{font-size:20px} p{width:10rem}", "color:red", 200 },
+        { "p{width:10rem}", "font-size:2rem", 160 },
+        { "p{width:10rem}", NULL, 160 },
+    };
+    for (size_t i = 0; i < sizeof t / sizeof t[0]; ++i) {
+        css_media m = { 0, 0, CSS_MEDIA_DEFAULT_WIDTH, NULL, NULL, t[i].style, 0 };
+        css_sheet *sh = NULL;
+        assert_int_equal(css_parse_media(t[i].css, 0, &m, &sh), CSS_OK);
+        assert_int_equal(css_resolve(sh, "p", NULL, NULL, 0, NULL, 0).width, t[i].w);
+        css_free(sh);
+    }
+}
+
 static void test_custom_prop_root_matcher_rejects_descendant(void **state) {
     (void)state;
     /* The matcher is asked about the ROOT: a rule for a descendant of a matching
      * root is not document-wide and must not feed the table. */
-    css_media m = { 0, 0, CSS_MEDIA_DEFAULT_WIDTH, root_is_dark_html, NULL };
+    css_media m = { 0, 0, CSS_MEDIA_DEFAULT_WIDTH, root_is_dark_html, NULL, NULL, 0 };
     css_sheet *sh = NULL;
     assert_int_equal(css_parse_media(
         ":root{--fg:#111111;} [data-color-mode=dark] .card{--fg:#f0f6fc;}"
@@ -1019,7 +1039,7 @@ static void test_custom_prop_root_matcher_rejects_descendant(void **state) {
  * Tailwind v4's `.container` breakpoints and github's `(width<=767px)`. */
 static void test_media_range_syntax_applies(void **state) {
     (void)state;
-    css_media m = { 0, 0, 1000, NULL, NULL };
+    css_media m = { 0, 0, 1000, NULL, NULL, NULL, 0 };
     css_sheet *sh = NULL;
     assert_int_equal(css_parse_media(
         ".c{width:100%}"
@@ -2737,7 +2757,7 @@ static void test_media_screen_and_print(void **state) {
     css_free(sh);
 
     /* With a print context, the print block applies and the screen block does not. */
-    css_media print_ctx = { 0, 1, CSS_MEDIA_DEFAULT_WIDTH, NULL, NULL };
+    css_media print_ctx = { 0, 1, CSS_MEDIA_DEFAULT_WIDTH, NULL, NULL, NULL, 0 };
     assert_int_equal(css_parse_media(
         "@media screen { p { color:#abcdef } }\n"
         "@media print { p { color:#010101 } }", 0, &print_ctx, &sh), CSS_OK);
@@ -2755,7 +2775,7 @@ static void test_media_prefers_color_scheme(void **state) {
     assert_int_equal(css_resolve(sh, "body", NULL, NULL, 0, NULL, 0).color, -1);
     css_free(sh);
 
-    css_media dark = { 1, 0, CSS_MEDIA_DEFAULT_WIDTH, NULL, NULL };
+    css_media dark = { 1, 0, CSS_MEDIA_DEFAULT_WIDTH, NULL, NULL, NULL, 0 };
     assert_int_equal(css_parse_media(css, 0, &dark, &sh), CSS_OK);
     assert_int_equal(css_resolve(sh, "body", NULL, NULL, 0, NULL, 0).color, 0xffffff);
     css_free(sh);
@@ -3978,7 +3998,7 @@ static void test_container_query_surely_true_applies(void **state) {
         "@container (max-width:900px) or (min-width:2px){.a{border-top:1px solid}}"
         "@container (width<70rem){:root{--k:7px}}"
         ".a{padding-left:var(--k);container-type:inline-size;anchor-name:--x}";
-    css_media m = { 0, 0, 1000, NULL, NULL };
+    css_media m = { 0, 0, 1000, NULL, NULL, NULL, 0 };
     css_sheet *sh = NULL;
     assert_int_equal(css_parse_media(CSS, sizeof CSS - 1, &m, &sh), CSS_OK);
     const char *cl[] = { "a" };
@@ -5316,7 +5336,11 @@ static void test_font_shorthand(void **state) {
     s = css_parse_inline("font:16px sans-serif", 0);
     assert_int_equal(s.font_scale, 100);
     assert_int_equal(s.font_family, CSS_FF_SANS);
-    assert_int_equal(s.bold, -1);          /* unmentioned longhands stay unset */
+    assert_int_equal(s.bold, 0);           /* an unmentioned weight/style resets to normal */
+    assert_int_equal(s.italic, 0);
+    s = css_parse_inline("font:inherit", 0);   /* claims, writes nothing */
+    assert_int_equal(s.bold, -1);
+    assert_int_equal(s.font_scale, 0);
     s = css_parse_inline("font:small-caps 16px serif", 0);
     assert_int_equal(s.font_variant, CSS_FV_SMALL_CAPS);
     assert_int_equal(s.font_family, CSS_FF_SERIF);
@@ -5716,7 +5740,7 @@ static void test_keyframes_overflow_skips_block_not_sheet(void **state) {
  * 7680px wide on a page painted at 1000. */
 static void test_vw_resolves_against_render_width(void **state) {
     (void)state;
-    css_media m = { 0, 0, 1000, NULL, NULL };
+    css_media m = { 0, 0, 1000, NULL, NULL, NULL, 0 };
     css_sheet *sh = NULL;
     assert_int_equal(css_parse_media(
         ".a{width:100vw;height:10vh;margin-left:calc(50% - 50vw)}"
@@ -6157,8 +6181,25 @@ static void test_container_query_units(void **state) {
     css_free(sh);
 }
 
+/* A quoted url() ends at its closing quote, not at the first ')' inside the string: an SVG
+ * rotate(45) in a data: URL desynchronised the unit rebase and the rest of Google's 900 KB sheet
+ * kept the normalized viewport. */
+static void test_rebase_survives_quoted_url_with_parens(void **state) {
+    (void)state;
+    static const char T[] = "a{background:url(\"data:image/svg+xml,<g t='rotate(45)'/>\")}"
+                            "b{content:'\\'';background:url( 'x)y' ) } p{width:50vw;min-height:50vh}";
+    css_media m = { 0, 0, 1000, NULL, NULL, NULL, 600 };
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse_media(T, sizeof T - 1, &m, &sh), CSS_OK);
+    css_style st = css_resolve(sh, "p", NULL, NULL, 0, NULL, 0);
+    assert_int_equal(st.width, 500);
+    assert_int_equal(st.min_height, 300);
+    css_free(sh);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_rebase_survives_quoted_url_with_parens),
         cmocka_unit_test(test_position_and_insets),
         cmocka_unit_test(test_float_and_clear),
         cmocka_unit_test(test_visibility),
@@ -6347,6 +6388,7 @@ int main(void) {
         cmocka_unit_test(test_custom_prop_fanout_bounded),
         cmocka_unit_test(test_custom_prop_attr_scoped_via_root_matcher),
         cmocka_unit_test(test_custom_prop_attr_scoped_skipped_without_matcher),
+        cmocka_unit_test(test_rem_follows_the_root_style_attribute),
         cmocka_unit_test(test_custom_prop_root_matcher_rejects_descendant),
         cmocka_unit_test(test_custom_prop_descendant_scoped_skipped),
         cmocka_unit_test(test_custom_prop_table_holds_hundreds),

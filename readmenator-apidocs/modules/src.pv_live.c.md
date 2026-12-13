@@ -4,7 +4,7 @@
 
 ## Contents
 
-- **Functions:** [`pv_build_live`](#pv_build_live), [`url`](#url), [`inside`](#inside), [`control`](#control), [`px`](#px), [`band`](#band), [`height`](#height), [`it`](#it), [`block_id`](#block_id), [`URL`](#url), [`content`](#content), [`block`](#block), [`flow`](#flow), [`engine`](#engine), [`line`](#line)
+- **Functions:** [`pv_build_live`](#pv_build_live), [`url`](#url), [`inside`](#inside), [`control`](#control), [`px`](#px), [`band`](#band), [`height`](#height), [`it`](#it), [`downstream`](#downstream), [`block_id`](#block_id), [`URL`](#url), [`content`](#content), [`block`](#block), [`flow`](#flow), [`engine`](#engine), [`line`](#line)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -138,7 +138,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `control`
 
-`function` | [src/pv_live.c:444](../../src/pv_live.c#L444)
+`function` | [src/pv_live.c:449](../../src/pv_live.c#L449)
 
 ```c
 * caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);
@@ -158,7 +158,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `px`
 
-`function` | [src/pv_live.c:629](../../src/pv_live.c#L629)
+`function` | [src/pv_live.c:638](../../src/pv_live.c#L638)
 
 ```c
 * the viewBox extent for intrinsic px (slashdot social-icon balloon). */ if (iw <...
@@ -180,7 +180,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `band`
 
-`function` | [src/pv_live.c:695](../../src/pv_live.c#L695)
+`function` | [src/pv_live.c:699](../../src/pv_live.c#L699)
 
 ```c
 * run: without its float annotation it cut the band (the icon row of a * `float:right` social list became one float of text plus loose icons). */ pv_set_float(v, svg_cont.float_side, svg_cont.float_id
@@ -200,7 +200,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `height`
 
-`function` | [src/pv_live.c:723](../../src/pv_live.c#L723)
+`function` | [src/pv_live.c:727](../../src/pv_live.c#L727)
 
 ```c
 * times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);
@@ -220,7 +220,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `it`
 
-`function` | [src/pv_live.c:764](../../src/pv_live.c#L764)
+`function` | [src/pv_live.c:768](../../src/pv_live.c#L768)
 
 ```c
 * pipeline never fetches it (render_doc/the painter look the frame up). */ int fr = snprintf(frame_src, sizeof frame_src, PV_FRAME_SCHEME "%.*s", (int)(sl < PV_FRAME_URL_MAX ? sl : PV_FRAME_URL_MAX),
@@ -236,11 +236,31 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ---
 
+<a id="downstream"></a>
+
+### `downstream`
+
+`function` | [src/pv_live.c:800](../../src/pv_live.c#L800)
+
+```c
+* downstream (rp_evaluate rejects it). A bare <img> * with nothing to show keeps the old skip. */ const css_style *bcs = cached_element_style_ref(el, sheet, &cache);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `it` | `rp_evaluate rejects` |  |  |
+
+**Returns:** `*`
+
+---
+
 <a id="block_id"></a>
 
 ### `block_id`
 
-`function` | [src/pv_live.c:902](../../src/pv_live.c#L902)
+`function` | [src/pv_live.c:907](../../src/pv_live.c#L907)
 
 ```c
 * box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it falls * into flow as a full-width row. Gated on img_oof, so every * in-flow image keep
@@ -261,7 +281,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `URL`
 
-`function` | [src/pv_live.c:1043](../../src/pv_live.c#L1043)
+`function` | [src/pv_live.c:1048](../../src/pv_live.c#L1048)
 
 ```c
 * path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);
@@ -269,15 +289,13 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 **Returns:** `* path resolves it against the page`
 
-*Called by:* [`JT_WS_MAX_BYTES`](include.js_trusted.h.md#jt_ws_max_bytes)
-
 ---
 
 <a id="content"></a>
 
 ### `content`
 
-`function` | [src/pv_live.c:1112](../../src/pv_live.c#L1112)
+`function` | [src/pv_live.c:1117](../../src/pv_live.c#L1117)
 
 ```c
 * gate is the SAME as for elements with content (is_block_like + * css_has_boxdeco): whether a box exists is decided by style, not * by content (CSS semantics). */ const css_style *ecs = cached_elemen
@@ -297,7 +315,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `block`
 
-`function` | [src/pv_live.c:1329](../../src/pv_live.c#L1329)
+`function` | [src/pv_live.c:1334](../../src/pv_live.c#L1334)
 
 ```c
 * block (Gecko): it never resolves as its own block here. */ int opens_line = block != n && (pending_break || block != prev_block);
@@ -311,7 +329,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `flow`
 
-`function` | [src/pv_live.c:1562](../../src/pv_live.c#L1562)
+`function` | [src/pv_live.c:1567](../../src/pv_live.c#L1567)
 
 ```c
 * it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through it. Subtree-wide: the run * may sit deep inside an undecorated abspos wrapper, where
@@ -331,7 +349,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `engine`
 
-`function` | [src/pv_live.c:1693](../../src/pv_live.c#L1693)
+`function` | [src/pv_live.c:1698](../../src/pv_live.c#L1698)
 
 ```c
 * layout engine (contiguous item gather) drops every cell onto its own row and * a 2-col...
@@ -353,7 +371,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `line`
 
-`function` | [src/pv_live.c:1702](../../src/pv_live.c#L1702)
+`function` | [src/pv_live.c:1707](../../src/pv_live.c#L1707)
 
 ```c
 * to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);

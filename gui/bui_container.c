@@ -47,7 +47,7 @@ int block_leaves_flow(const rd_doc *doc, const rd_block *bk) {
  * segment around it rather than cutting it: an sr-only label inside a nested row's
  * first item split that row into two separate layouts, stacking the logo above
  * lobste.rs' nav. Returns the index one past the segment. */
-static size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid,
+size_t item_segment_end(const rd_doc *doc, size_t k, size_t end, int cid,
                                int *seg_cont) {
     size_t f = k;
     while (f < end && block_leaves_flow(doc, rd_at(doc, f))) ++f;
@@ -156,7 +156,7 @@ static int float_inside_item(const rd_doc *doc, int float_box, int item_box, int
 /* The next item of container cid at or after *k in [*k, end): returns 1 with [*k, *e) its
  * runs, 0 when none is left. Same grouping as layout_container: runs sharing an item
  * ordinal are one item, an out-of-flow run forms none and rides with the item before it. */
-static int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e) {
+int cont_next_item(const rd_doc *doc, int cid, size_t end, size_t *k, size_t *e) {
     size_t s0 = *k;
     while (s0 < end && block_leaves_flow(doc, rd_at(doc, s0))) ++s0;
     if (s0 >= end) return 0;
@@ -448,6 +448,25 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         return;
     }
 
+    /* A table's grid is SYNTHESISED, so page_view stamps no container box on its cell
+     * runs. Left unbounded, each cell's item-box walk reaches the outermost box and
+     * the cell adopts it -- every row inheriting the <body> box's padding, which made
+     * a data table about twice as tall as Firefox's. The box every cell shares IS the
+     * table's enclosing box, so use it as the bound. Only tables take this path, so
+     * every author flex/grid container keeps its existing item boxes. */
+    int item_cbox = cdv.box_id;
+    /* Any container without a stamped box, not only a synthesised table: with no
+     * bound, the item-box walk climbs to the ROOT and <html> becomes "the item's
+     * box" -- re-opened inside every card with its min-height:100vh (1080px
+     * columns on huggingface/github). The box all the container's runs share is
+     * the context the container sits in. */
+    if (item_cbox < 0 && end > start) {
+        if (cdv.is_table)
+            item_cbox = band_common_box(doc, start, end);
+        else
+            item_cbox = deepest_open_on_path(s, doc, rd_at(doc, start)->block_id);
+    }
+
     /* Group consecutive runs into ITEMS by cont_item: inline fragments of one
      * direct child of the container share an ordinal and flow together in one
      * cell ("the <a>free</a> web" is ONE item, not three columns). A run without
@@ -473,9 +492,14 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 int oroot = bt_oof_root(doc->boxes, rd_box_count(doc),
                                         bk->block_id);
                 size_t sbid = (size_t)oroot;
-                if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid]) {
-                    oof_static_xy(s, th, content_w, rd_box_at(doc, sbid), &L->oof_sx[sbid], &L->oof_sy[sbid]);
-                    L->oof_static_set[sbid] = 1;
+                /* One that sits INSIDE an item has that item's flow for a static position
+                 * (recorded below, when the item is laid out), not the container's. */
+                const pv_box_def *od = rd_box_at(doc, sbid);
+                if (sbid < BT_MAX_POSITIONED && !L->oof_static_set[sbid] &&
+                    (od == NULL || !box_inside_item(doc, od->parent_id, item_cbox))) {
+                    double ox, oy;
+                    oof_static_xy(s, th, content_w, od, &ox, &oy);
+                    oof_static_note(L, sbid, ox, oy);
                 }
                 continue;
             }
@@ -517,25 +541,6 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                         : g;
     }
     if (ncols < 1) ncols = 1;
-
-    /* A table's grid is SYNTHESISED, so page_view stamps no container box on its cell
-     * runs. Left unbounded, each cell's item-box walk reaches the outermost box and
-     * the cell adopts it -- every row inheriting the <body> box's padding, which made
-     * a data table about twice as tall as Firefox's. The box every cell shares IS the
-     * table's enclosing box, so use it as the bound. Only tables take this path, so
-     * every author flex/grid container keeps its existing item boxes. */
-    int item_cbox = cdv.box_id;
-    /* Any container without a stamped box, not only a synthesised table: with no
-     * bound, the item-box walk climbs to the ROOT and <html> becomes "the item's
-     * box" -- re-opened inside every card with its min-height:100vh (1080px
-     * columns on huggingface/github). The box all the container's runs share is
-     * the context the container sits in. */
-    if (item_cbox < 0 && end > start) {
-        if (cdv.is_table)
-            item_cbox = band_common_box(doc, start, end);
-        else
-            item_cbox = deepest_open_on_path(s, doc, rd_at(doc, start)->block_id);
-    }
 
     if (nruns == 0 || grp_overflow || ncols > BT_MAX_CHILDREN) {
         /* Too many items for the grid engine: degrade to plain flow, but honor each
@@ -665,19 +670,18 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
              * container's descriptor (item_*): bk is a run INSIDE the nested
              * container and carries the nested level's item values, not this
              * wrapper's. Without this a Bootstrap `.col{flex:1 0 0%}` that wraps a
-             * `.row` never grew -- it froze at the nested content's width. */
+             * `.row` never grew -- it froze at the nested content's width. An undeclared
+             * value is the property's initial one: the inner item's never stands in. */
             int nb_child = child_cont_at_level(doc, bk, cid);
             const pv_cont_def *ncd = (nb_child >= 0) ? rd_cont_at(doc, (size_t)nb_child) : NULL;
-            int it_grow  = (ncd != NULL && ncd->item_grow  >= 0) ? ncd->item_grow  : bk->flex_grow;
-            int it_shrink= (ncd != NULL && ncd->item_shrink>= 0) ? ncd->item_shrink: bk->flex_shrink;
-            int it_align = (ncd != NULL && ncd->item_align_self != CSS_AK_UNSET)
-                           ? ncd->item_align_self : bk->flex_align_self;
+            int it_grow  = (ncd != NULL) ? ncd->item_grow   : bk->flex_grow;
+            int it_shrink= (ncd != NULL) ? ncd->item_shrink : bk->flex_shrink;
+            int it_align = (ncd != NULL) ? ncd->item_align_self : bk->flex_align_self;
             kid->grow = (it_grow >= 0) ? (double)it_grow / 100.0 : 0.0;
             kid->shrink = (it_shrink >= 0) ? (double)it_shrink / 100.0 : 1.0;
             /* Main-axis auto margins (Flexbox 8.1): `margin-left:auto` pushes the
              * item (and everything after it) to the end of the line. */
-            int it_mauto = (ncd != NULL && ncd->item_mauto != 0) ? ncd->item_mauto
-                                                                 : bk->flex_mauto;
+            int it_mauto = (ncd != NULL) ? ncd->item_mauto : bk->flex_mauto;
             kid->mauto = ((it_mauto & PV_MAUTO_LEFT) ? BT_MAUTO_LEFT : 0)
                        | ((it_mauto & PV_MAUTO_RIGHT) ? BT_MAUTO_RIGHT : 0);
             if (nb_child >= 0) {
@@ -719,24 +723,19 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 kid->basis = flex_item_basis(cr, w, th, doc, gstart[j], gstart[j + 1],
                                              &sd, content_w, !is_col);
             }
-            /* Hypothetical main size (Flexbox 9.2.3): the base clamped by the item's
-             * max-width, on BOTH branches -- a flex-shrink:0 sidebar with max-width:25%
-             * kept its max-content base and pushed the main column off the canvas. */
+            /* The author's maximum is a bound of the resolution (Flexbox 9.7), never the
+             * base: `flex:1 1 0` items share the line whatever their min/max-width. */
             if (!is_col && sd.box >= 0) {
                 const pv_box_def *ibd = rd_box_at(doc, (size_t)sd.box);
                 if (ibd != NULL && (ibd->box_mw > 0 || ibd->box_mw_pct > 0))
-                    kid->basis = bx_flex_max_clamp(
-                        kid->basis, bx_width_cap(ibd->box_mw, ibd->box_mw_pct, content_w),
-                        ibd->box_sizing == CSS_BOXS_BORDER,
-                        sd.pl + sd.pr + sd.bl + sd.br, sd.ml + sd.mr);
-                if (ibd != NULL && ibd->box_min_w > 0)
-                    kid->basis = bx_flex_min_clamp(
-                        kid->basis, (double)ibd->box_min_w,
+                    kid->max_main = bx_flex_max_clamp(
+                        INFINITY, bx_width_cap(ibd->box_mw, ibd->box_mw_pct, content_w),
                         ibd->box_sizing == CSS_BOXS_BORDER,
                         sd.pl + sd.pr + sd.bl + sd.br, sd.ml + sd.mr);
             }
             kid->min_main = flex_item_min_main(cr, w, th, doc, gstart[j],
-                                               gstart[j + 1], &sd, content_w);
+                                               gstart[j + 1], &sd, content_w,
+                                               cid, item_cbox);
             int akw = (it_align != CSS_AK_UNSET && it_align != CSS_AK_AUTO)
                       ? it_align : cdv.align_items;
             kid->align = css_align_to_bt(akw);
@@ -966,6 +965,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
      * of a column. */
     double item_mt[BT_MAX_CHILDREN], item_mb[BT_MAX_CHILDREN];
     size_t item_box_start[BT_MAX_CHILDREN], item_box_count[BT_MAX_CHILDREN];
+    size_t item_oof_start[BT_MAX_CHILDREN], item_oof_count[BT_MAX_CHILDREN];
     /* Which items were laid out by a NESTED container (their rows already carry an
      * x of their own, so the translation pass adds instead of overwriting). */
     int item_nested[BT_MAX_CHILDREN];
@@ -1023,6 +1023,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         }
         size_t sb = L->nbox;
         size_t sr = L->nrow;
+        size_t so = L->noof_log;
         /* An item's content is a sequence of segments: plain runs that flow as text,
          * and nested flex/grid containers that recurse. The container a run belongs
          * to (a direct child of cid, or -1 for plain) splits the item into maximal
@@ -1130,7 +1131,16 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             } else
             for (size_t m = k; m < seg_end; ++m) {
                 const rd_block *bk = rd_at(doc, m);
-                if (block_leaves_flow(doc, bk)) continue;  /* positioned separately */
+                if (block_leaves_flow(doc, bk)) {   /* positioned separately */
+                    int oroot = bt_oof_root(doc->boxes, rd_box_count(doc), bk->block_id);
+                    const pv_box_def *od = (oroot >= 0) ? rd_box_at(doc, (size_t)oroot) : NULL;
+                    if (od != NULL && rb >= 0 && box_under(doc, od->parent_id, rb)) {
+                        double ox, oy;
+                        oof_static_xy(&si, th, inner_w, od, &ox, &oy);
+                        oof_static_note(L, (size_t)oroot, ox, oy);
+                    }
+                    continue;
+                }
                 if (m > gstart[j] && bk->block_break) flush_line(L, &si, th);
                 /* A flex/grid item is a block formatting context: the blocks inside
                  * it collapse their vertical margins with each other exactly as in
@@ -1221,6 +1231,9 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
         /* The last block's bottom margin stays inside the item (its own
          * formatting context). */
         if (si.prev_bottom > 0.0) si.cur_top += si.prev_bottom;
+        if (rbd != NULL) clamp_lines(L, &si, sr, sb, rbd->line_clamp, inner_w);
+        item_oof_start[j] = so;
+        item_oof_count[j] = L->noof_log - so;
         item_box_start[j] = sb;
         item_box_count[j] = L->nbox - sb;
         row_start[j] = sr;
@@ -1287,7 +1300,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             const rd_block *bk0 = rd_at(doc, gstart[j]);
             int nbc = child_cont_at_level(doc, bk0, cid);
             const pv_cont_def *ncd0 = (nbc >= 0) ? rd_cont_at(doc, (size_t)nbc) : NULL;
-            int m = (ncd0 != NULL && ncd0->item_mauto != 0) ? ncd0->item_mauto : bk0->flex_mauto;
+            int m = (ncd0 != NULL) ? ncd0->item_mauto : bk0->flex_mauto;
             ma[pos_of[j]] = ((m & PV_MAUTO_TOP) ? FX_MAUTO_TOP : 0)
                           | ((m & PV_MAUTO_BOTTOM) ? FX_MAUTO_BOTTOM : 0);
         }
@@ -1420,7 +1433,20 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                 container_inner_h(doc, ncd, content_w) <= 0.0) {
                 if (ncd->justify == FX_JUSTIFY_CENTER) jshift = extra / 2.0;
                 else if (ncd->justify == FX_JUSTIFY_END) jshift = extra;
+            } else if (ncd != NULL && extra > 0.0 && ncd->display == BX_DISPLAY_FLEX &&
+                       ncd->box_id == item_box[j] &&
+                       container_inner_h(doc, ncd, content_w) <= 0.0) {
+                /* The same for a nested ROW: it was laid out before the line gave it a
+                 * height, and its single line is that height (Flexbox 9.4 step 15). Only
+                 * when the row IS the item: a nav row inside a tall column keeps its place. */
+                if (ncd->align_items == CSS_AK_CENTER) jshift = extra / 2.0;
+                else if (ncd->align_items == CSS_AK_END) jshift = extra;
             }
+        }
+        if (item_box[j] >= 0) {
+            const pv_box_def *ibd = rd_box_at(doc, (size_t)item_box[j]);
+            double extra = kid->h - item_vedge[j] - item_flow_h[j];
+            if (ibd != NULL && ibd->vcenter && extra > 0.0 && jshift == 0.0) jshift = extra / 2.0;
         }
         for (size_t r = row_start[j]; r < row_start[j] + row_count[j]; ++r) {
             L->rows[r].top += jshift;
@@ -1432,6 +1458,10 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
              * and the text of every nested padded box hugged its edge. */
             (void)item_nested;
             L->rows[r].x_off += origin_x + kid->x + item_ox[j];
+        }
+        for (size_t q = item_oof_start[j]; q < item_oof_start[j] + item_oof_count[j]; ++q) {
+            L->oof_sx[L->oof_log[q]] += origin_x + kid->x + item_ox[j];
+            L->oof_sy[L->oof_log[q]] += base_top + kid->y + item_oy[j] + jshift;
         }
         /* Translate the boxes that opened inside this item into its column. */
         for (size_t bi = item_box_start[j]; bi < item_box_start[j] + item_box_count[j]

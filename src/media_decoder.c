@@ -23,6 +23,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "media_decoder.h"
+#include "media_convert.h"
 #include "os_sandbox.h"
 #include "util.h"
 
@@ -38,7 +39,6 @@
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/avutil.h>
-#include <libavutil/imgutils.h>
 #include <libswscale/swscale.h>
 
 
@@ -132,7 +132,7 @@ typedef struct decoder_ctx {
     AVCodecContext  *video_codec_ctx;
     AVCodecContext  *audio_codec_ctx;
     AVFrame         *frame;  /* decoded frame (YUV) */
-    AVFrame         *rgb;    /* converted frame (ARGB) */
+    uint8_t         *rgb;    /* converted picture: mcv_video_bytes(w, h) */
     AVFrame         *audio_frame; /* decoded audio frame */
     struct SwsContext *sws;  /* colour converter */
     AVPacket        *pkt;
@@ -147,7 +147,7 @@ typedef struct decoder_ctx {
 /* Frees all FFmpeg objects inside ctx but NOT ctx itself. Zeros the struct. */
 static void decoder_close(decoder_ctx *dc) {
     if (dc->sws) sws_freeContext(dc->sws);
-    av_frame_free(&dc->rgb);
+    free(dc->rgb);
     av_frame_free(&dc->frame);
     av_frame_free(&dc->audio_frame);
     avcodec_free_context(&dc->video_codec_ctx);
@@ -220,31 +220,20 @@ static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len) {
 
     dc->w = dc->video_codec_ctx->width;
     dc->h = dc->video_codec_ctx->height;
-    if (dc->w <= 0 || dc->h <= 0 || dc->w > 8192 || dc->h > 8192) {
+    if (mcv_video_bytes(dc->w, dc->h) == 0) {
         send_error(dc->out_fd, "invalid video dimensions");
         return -1;
     }
 
     /* Allocate frames. */
     dc->frame       = av_frame_alloc();
-    dc->rgb         = av_frame_alloc();
+    dc->rgb         = (uint8_t *)malloc(mcv_video_bytes(dc->w, dc->h));
     dc->audio_frame = av_frame_alloc();
     dc->pkt         = av_packet_alloc();
-    if (dc->frame == NULL || dc->rgb == NULL || dc->pkt == NULL) {
+    if (dc->frame == NULL || dc->rgb == NULL || dc->audio_frame == NULL || dc->pkt == NULL) {
         send_error(dc->out_fd, "OOM frames");
         return -1;
     }
-
-    /* Allocate the RGB output buffer for sws_scale (ARGB = Cairo-friendly). */
-    int rgb_bufsize = av_image_alloc(dc->rgb->data, dc->rgb->linesize,
-                                     dc->w, dc->h, AV_PIX_FMT_BGRA, 1);
-    if (rgb_bufsize < 0) { send_error(dc->out_fd, "av_image_alloc failed"); return -1; }
-
-    /* Initialise the colour converter (YUV→ARGB). */
-    dc->sws = sws_getContext(dc->w, dc->h, dc->video_codec_ctx->pix_fmt,
-                             dc->w, dc->h, AV_PIX_FMT_BGRA,
-                             SWS_BILINEAR, NULL, NULL, NULL);
-    if (dc->sws == NULL) { send_error(dc->out_fd, "sws_getContext failed"); return -1; }
 
     dc->stream_inited = 1;
     dc->pts_offset_us = 0;
@@ -261,10 +250,7 @@ static int64_t frame_pts_us(const AVFrame *f, AVRational tb, int64_t fallback) {
 /* Converts the current dc->frame (YUV) to BGRA and sends it as MD_FRAME with
  * the given PTS in microseconds. */
 static void send_video_frame(decoder_ctx *dc, int64_t pts_us) {
-    sws_scale(dc->sws,
-              (const uint8_t *const *)dc->frame->data,
-              dc->frame->linesize, 0, dc->h,
-              dc->rgb->data, dc->rgb->linesize);
+    if (mcv_video(&dc->sws, dc->frame, dc->rgb, dc->w, dc->h) != 0) return;
     uint8_t tag = MD_FRAME;
     int32_t w32 = (int32_t)dc->w, h32 = (int32_t)dc->h;
     size_t dlen = (size_t)dc->w * (size_t)dc->h * 4u;
@@ -273,7 +259,7 @@ static void send_video_frame(decoder_ctx *dc, int64_t pts_us) {
     write_full(dc->out_fd, &w32, sizeof w32);
     write_full(dc->out_fd, &h32, sizeof h32);
     write_full(dc->out_fd, &dlen, sizeof dlen);
-    write_full(dc->out_fd, dc->rgb->data[0], dlen);
+    write_full(dc->out_fd, dc->rgb, dlen);
 }
 
 /* Converts the current dc->audio_frame to interleaved S16LE PCM and sends it
@@ -283,23 +269,11 @@ static void send_video_frame(decoder_ctx *dc, int64_t pts_us) {
 static void send_audio_frame(decoder_ctx *dc, int64_t pts_us) {
     int rate = dc->audio_sample_rate > 0 ? dc->audio_sample_rate : 44100;
     int ch = dc->audio_channels > 0 ? dc->audio_channels : 2;
-    int nsamples = dc->audio_frame->nb_samples;
-    size_t pcm_bytes = (size_t)nsamples * (size_t)ch * 2u;
+    size_t pcm_bytes = mcv_pcm_bytes(dc->audio_frame->nb_samples, ch);
     if (pcm_bytes == 0) return;
-    uint8_t *pcm = (uint8_t *)calloc(1, pcm_bytes);
+    uint8_t *pcm = (uint8_t *)malloc(pcm_bytes);
     if (pcm == NULL) return;
-    if (dc->audio_frame->format == AV_SAMPLE_FMT_FLTP) {
-        for (int s = 0; s < nsamples; ++s) {
-            for (int c = 0; c < ch; ++c) {
-                float val = ((float *)dc->audio_frame->data[c])[s];
-                if (val > 1.0f) val = 1.0f;
-                if (val < -1.0f) val = -1.0f;
-                int16_t s16 = (int16_t)(val * 32767.0f);
-                pcm[(size_t)s * (size_t)ch * 2u + (size_t)c * 2u]      = (uint8_t)(s16 & 0xff);
-                pcm[(size_t)s * (size_t)ch * 2u + (size_t)c * 2u + 1u] = (uint8_t)((s16 >> 8) & 0xff);
-            }
-        }
-    }
+    mcv_audio(dc->audio_frame, pcm, ch);
     uint8_t tag = MD_AUDIO_FRAME;
     int32_t rate32 = (int32_t)rate;
     int32_t ch32 = (int32_t)ch;

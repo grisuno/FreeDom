@@ -307,10 +307,16 @@ typedef struct pv_var_node {
 typedef struct {
     double content;
     double padbox;
+    double viewport;    /* the initial containing block's height; fixed boxes' too */
     /* The parent has an aspect-ratio and no declared height: its height is only
      * known once its width is, so a child's `height:%` cannot resolve in the
      * style pass and travels to the layout symbolically (CSS Sizing 4 5.1). */
     int aspect_auto;
+    /* The line height of a single-line flex row with a definite height, for the items
+     * that stretch to it (Flexbox 9.8 rule 1); -1 otherwise. align-items: auto/normal
+     * and stretch arm it, and an item's own align-self decides for itself. */
+    double line;
+    int    line_stretch;
     /* The query containers this element's CHILDREN see, nearest first (css_mq.h):
      * handed down with the heights because it is resolved in the same root-down pass. */
     const cmq_container *cq;
@@ -578,7 +584,7 @@ int css_has_hbox(const css_style *cs);
 int pv_mauto_of(const css_style *cs);
 void css_hbox_resolve(const css_style *cs, pv_box_info *out);
 int pv_control_frame_cleared(const css_style *cs);
-void ua_field_background(pv_box_def *d, int frame_cleared);
+void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color);
 int css_has_boxdeco(const css_style *cs);
 int cont_reg_init(pv_container_reg *reg, size_t cap);
 void cont_reg_free(pv_container_reg *reg);
@@ -607,6 +613,10 @@ const void *pseudo_key(const lxb_dom_node_t *el, int which);
 int pv_style_cache_init(pv_style_cache *c);
 void pv_style_cache_free(pv_style_cache *c);
 void pv_style_cache_reserve(pv_style_cache *c, size_t n);
+/* The native button face of PV_UA_CSS (page_view.c), compared after the cascade. */
+#define PV_UA_BUTTON_FACE   0xe9e9ed
+#define PV_UA_BUTTON_EDGE   0x8f8f9d
+#define PV_UA_BUTTON_RADIUS 4
 double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node);
 lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el);
 int pv_table_spacing(const css_style *cs);
@@ -686,6 +696,7 @@ void srcset_first_url(const lxb_char_t *srcset, size_t len,
                              const char **out, size_t *out_len);
 lxb_dom_node_t *find_body(lxb_dom_node_t *root);
 pv_root_els find_root_els(lxb_dom_node_t *root);
+char *root_style_dup(const pv_root_els *roots);
 int root_els_match(void *ctx, const css_sel *sel);
 char *collect_root_scope(lxb_dom_node_t *root);
 shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css,

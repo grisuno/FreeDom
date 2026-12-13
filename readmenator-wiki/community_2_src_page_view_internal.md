@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 68 file(s) rooted at `src` with dominant language c (cohesion 0.54). Central symbols: `BLOCK`, `BLOCKED`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`, `BT_MAUTO_LEFT`. Core file: `tests/test_css.c` (375 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 68 file(s) rooted at `src` with dominant language c (cohesion 0.54). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`. Core file: `tests/test_css.c` (376 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
@@ -25,7 +25,7 @@ This community groups 68 file(s) rooted at `src` with dominant language c (cohes
 | `include/box_style.h` | h | utility | 32 | no |
 | `include/box_tree.h` | h | utility | 36 | no |
 | `include/compositor.h` | h | utility | 11 | no |
-| `include/css.h` | h | utility | 148 | no |
+| `include/css.h` | h | utility | 149 | no |
 | `include/css_computed.h` | h | utility | 6 | no |
 
 ### `tests` (19 files)
@@ -35,7 +35,7 @@ This community groups 68 file(s) rooted at `src` with dominant language c (cohes
 | `tests/test_box_style.c` | c | testing | 50 | no |
 | `tests/test_box_tree.c` | c | testing | 78 | no |
 | `tests/test_compositor.c` | c | testing | 24 | no |
-| `tests/test_css.c` | c | testing | 375 | no |
+| `tests/test_css.c` | c | testing | 376 | no |
 | `tests/test_css_computed.c` | c | testing | 9 | no |
 
 ### `fuzz` (6 files)
@@ -97,10 +97,10 @@ This community groups 68 file(s) rooted at `src` with dominant language c (cohes
 ## Connections
 
 - [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/css_mq.h.
-- [EXTRACTED] depends_on community 2 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 6 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/page_view.h.
-- [EXTRACTED] depends_on community 2 <-> 5 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports gui/browser_ui_internal.h.
-- [EXTRACTED] depends_on community 0 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
+- [EXTRACTED] depends_on community 2 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 10 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_page_view.c imports include/page_view.h.
+- [EXTRACTED] depends_on community 2 <-> 6 (strength 0.9): Extracted import edge crosses communities: gui/bui_mask_img.c imports gui/browser_ui_internal.h.
+- [EXTRACTED] depends_on community 1 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
 
 ## Risks
 

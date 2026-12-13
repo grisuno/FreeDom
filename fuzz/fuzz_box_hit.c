@@ -38,6 +38,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         memcpy(&node, data + 32, sizeof node);
         r[n].node = (node % 17u == 0u) ? DOM_NODE_NONE : (dom_node_id)(node % 1000u);
         r[n].layer = (int)(data[36] % 3) - 1;
+        r[n].box = (int)n;
         data += rec;
         size -= rec;
         ++n;
@@ -58,5 +59,16 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     for (size_t i = 0; i < n; ++i)
         if (r[i].node == got && valid_in(&r[i], px, py) && r[i].w * r[i].h == min_area) found = 1;
     if (!found) abort();
+
+    /* With a tree (parent before child, like the box table): the pick holds the point and none of
+     * the boxes strictly inside it does. */
+    int parent[MAXR];
+    for (size_t i = 0; i < n; ++i) { parent[i] = (i == 0) ? -1 : (int)((unsigned)r[i].node % i); r[i].node = (r[i].node == DOM_NODE_NONE) ? DOM_NODE_NONE : (dom_node_id)i; }
+    dom_node_id t = bh_pick_tree(r, n, px, py, parent, n);
+    if (t == DOM_NODE_NONE || t >= n || !valid_in(&r[t], px, py)) abort();
+    for (size_t i = 0; i < n; ++i) {
+        if (!valid_in(&r[i], px, py)) continue;
+        for (int a = parent[i]; a >= 0; a = parent[a]) if ((dom_node_id)a == t) abort();
+    }
     return 0;
 }

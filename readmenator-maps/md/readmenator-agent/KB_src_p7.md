@@ -1,6 +1,28 @@
 # Subsystem: src (page 7 of 13)
 Previous: [KB_src_p6.md](KB_src_p6.md)
 
+## src/js_dom_ext.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `registration` (function, line 586) `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
+ * observer...`
+  - `run` (function, line 1458) `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
+  - `order` (function, line 1473) `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
+ * possib...`
+  - `focus` (function, line 1541) `* focus() did nothing and activeElement was always <body>. */
+static const char JDX_FOCUS_SHIM[] ...`
+  - `jdx_install` (function, line 1592) `int jdx_install(JSContext *ctx)`
+  - `jd_install_repl_api` (function, line 1602) `jd_status jd_install_repl_api(js_context *ctx)`
+  - `jd_set_repl_css` (function, line 1610) `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
+  - `jd_install_geolocation` (function, line 1623) `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
+  - `jd_install_indexeddb` (function, line 1642) `jd_status jd_install_indexeddb(js_context *ctx)`
+  - `identity` (function, line 109) `* identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*...`
+  - `one` (function, line 243) `* cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var...`
+  - `cancels` (function, line 1100) `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
+  - `__async` (function, line 1515) `* The written value lives in __async (js_reflect);`
+- Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_ext.h`, `src/js_native_internal.h`
+
 ## src/js_dom_ext.h
 - Doc: Private to js_dom.c / js_dom_ext.c: installs the DOM Standard extras (tree
 - Layer: utility
@@ -27,17 +49,15 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `try_create_iframe_from_script` (function, line 87) `static int try_create_iframe_from_script(dom_index *idx,
+  - `try_create_iframe_from_script` (function, line 88) `static int try_create_iframe_from_script(dom_index *idx,
                                         ...`
-  - `jd_video_from_scripts` (function, line 204) `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts,
+  - `jd_video_from_scripts` (function, line 205) `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts,
                    ...`
-  - `jd_inject_video_shim` (function, line 243) `jd_status jd_inject_video_shim(js_context *ctx)`
-  - `scan_video_url` (function, line 257) `static int scan_video_url(const char *body, size_t blen,
-                           char *out, si...`
-  - `jd_process_iframes` (function, line 295) `void jd_process_iframes(js_context *ctx, dom_index *idx,
+  - `jd_inject_video_shim` (function, line 244) `jd_status jd_inject_video_shim(js_context *ctx)`
+  - `jd_process_iframes` (function, line 255) `void jd_process_iframes(js_context *ctx, dom_index *idx,
                         jd_fetch_fn fn, ...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-- Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
+- Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `include/video_scan.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
 
 ## src/js_env.c
 - Doc: m_perf_now: performance.now: coarsened elapsed since the origin bound at install time, so * it...
@@ -96,6 +116,13 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
   - `PERF_ORIGIN_EPOCH` (macro, line 467) `#define PERF_ORIGIN_EPOCH`
 - Depends on: `include/anti_fp.h`, `include/js_env.h`, `include/js_sandbox.h`, `include/sha2.h`, `src/js_native_internal.h`
 
+## src/js_event_model.c
+- Layer: business_logic
+- Language: c
+- Symbols:
+  - `jev_install` (function, line 158) `int jev_install(js_context *jc)`
+- Depends on: `include/js_event_model.h`, `src/js_native_internal.h`
+
 ## src/js_events.c
 - Doc: jd_eval_default_action: Runs one engine event-dispatch expression and maps its result to the C...
 - Layer: infrastructure
@@ -111,10 +138,12 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
   - `jd_fire_click_at` (function, line 71) `int jd_fire_click_at(js_context *ctx, dom_node_id node_id, int client_x, int client_y)`
   - `jd_fire_submit_from` (function, line 85) `int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from)`
   - `jd_fire_submit` (function, line 97) `int jd_fire_submit(js_context *ctx, dom_node_id form_node_id)`
-  - `jd_escape_js_str` (function, line 110) `static size_t jd_escape_js_str(const char *src, char *dst, size_t dstsz)`
-  - `jd_fire_event` (function, line 167) `int jd_fire_event(js_context *ctx, dom_node_id node_id,
+  - `jd_call_host` (function, line 115) `static int32_t jd_call_host(JSContext *jsctx, const char *name, int argc, JSValue *argv, int32_t ...`
+  - `jd_fire_host_key` (function, line 138) `static int jd_fire_host_key(JSContext *jsctx, dom_node_id node, const char *type, const char *key...`
+  - `jd_fire_event` (function, line 150) `int jd_fire_event(js_context *ctx, dom_node_id node_id,
                   const char *event_type,...`
-  - `jd_fire_mouse_event` (function, line 216) `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,
+  - `jd_focus_node` (function, line 187) `dom_node_id jd_focus_node(js_context *ctx)`
+  - `jd_fire_mouse_event` (function, line 199) `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,
                         const char ...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
@@ -133,12 +162,12 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
                             in...`
   - `m_host_fetch_async` (function, line 114) `static JSValue m_host_fetch_async(JSContext *ctx, JSValueConst this_val,
                         ...`
-  - `jd_install_xhr` (function, line 366) `jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)`
-  - `jd_net_deliver` (function, line 370) `jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const char *body, size_t l...`
-  - `jd_install_xhr_ex` (function, line 393) `jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx,
+  - `jd_install_xhr` (function, line 373) `jd_status jd_install_xhr(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx)`
+  - `jd_net_deliver` (function, line 377) `jd_status jd_net_deliver(js_context *ctx, int pos, int rc, int status, const char *body, size_t l...`
+  - `jd_install_xhr_ex` (function, line 400) `jd_status jd_install_xhr_ex(js_context *ctx, jd_fetch_fn fn, void *fetch_ctx,
                    ...`
   - `send` (function, line 137) `* callbacks fire right after send();`
-  - `task` (function, line 342) `* current task (the page never waits on it);`
+  - `task` (function, line 349) `* current task (the page never waits on it);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_internal.h`, `src/js_native_internal.h`
 
@@ -170,6 +199,21 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
   - `JG_INDEX_SLOTS` (macro, line 14) `#define JG_INDEX_SLOTS`
   - `JG_SLOT_EMPTY` (macro, line 15) `#define JG_SLOT_EMPTY`
 - Depends on: `include/js_geom.h`
+
+## src/js_idl.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jid_install` (function, line 158) `int jid_install(js_context *jc)`
+  - `jid_finish` (function, line 168) `int jid_finish(js_context *jc)`
+- Depends on: `include/js_idl.h`, `src/js_native_internal.h`
+
+## src/js_inner_text.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jit_install` (function, line 69) `int jit_install(js_context *jc)`
+- Depends on: `include/js_inner_text.h`, `src/js_native_internal.h`
 
 ## src/js_intl.c
 - Layer: utility
@@ -222,12 +266,12 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jn_class_id` (function, line 15) `JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)`
-  - `jn_host_eval` (function, line 25) `JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name)`
-  - `jn_css_ok` (function, line 35) `static JSValue jn_css_ok(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `jn_seal` (function, line 183) `int jn_seal(js_context *ctx)`
-  - `JN_SUPPORTS_MAX` (macro, line 13) `#define JN_SUPPORTS_MAX`
-- Depends on: `include/css.h`, `include/js_native.h`, `src/js_native_internal.h`
+  - `jn_class_id` (function, line 16) `JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)`
+  - `jn_host_eval` (function, line 26) `JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name)`
+  - `jn_css_ok` (function, line 36) `static JSValue jn_css_ok(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `jn_seal` (function, line 218) `int jn_seal(js_context *ctx)`
+  - `JN_SUPPORTS_MAX` (macro, line 14) `#define JN_SUPPORTS_MAX`
+- Depends on: `include/css.h`, `include/js_idl.h`, `include/js_native.h`, `src/js_native_internal.h`
 
 ## src/js_native_internal.h
 - Doc: js_context: One engine value the host keeps for the lifetime of a context, out of the page's...
@@ -237,7 +281,7 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
   - `js_context` (struct, line 20)
   - `js_host_slot` (function, line 21) `JSValue *js_host_slot(struct js_context *ctx);`
   - `FREEDOM_JS_NATIVE_INTERNAL_H` (macro, line 6) `#define FREEDOM_JS_NATIVE_INTERNAL_H`
-- Imported by: `src/js_canvas.c`, `src/js_custom_elements.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/js_media.c`, `src/js_native.c`, `src/js_trusted.c`, `src/js_wasm.c`, `src/js_webgl.c`
+- Imported by: `src/js_canvas.c`, `src/js_custom_elements.c`, `src/js_doc_all.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_event_model.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_idl.c`, `src/js_inner_text.c`, `src/js_location.c`, `src/js_media.c`, `src/js_native.c`, `src/js_reflect.c`, `src/js_trusted.c`, `src/js_url.c`, `src/js_wasm.c`, `src/js_webgl.c`
 
 ## src/js_policy.c
 - Doc: eq_ci: js_policy — implementation: pure per-host JavaScript policy decision.
@@ -251,6 +295,15 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
   - `jsp_mode_from_str` (function, line 39) `jsp_mode jsp_mode_from_str(const char *s)`
   - `jsp_mode_str` (function, line 51) `const char *jsp_mode_str(jsp_mode mode)`
 - Depends on: `include/js_policy.h`
+
+## src/js_reflect.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `run` (function, line 393) `static int run(js_context *jc, const char *src, size_t len, const char *name)`
+  - `jrf_install` (function, line 403) `int jrf_install(js_context *ctx)`
+  - `jrf_install_navigator` (function, line 407) `int jrf_install_navigator(js_context *ctx)`
+- Depends on: `include/js_reflect.h`, `src/js_native_internal.h`
 
 ## src/js_sandbox.c
 - Doc: js_mem_state: We enforce the heap cap ourselves (not via JS_SetMemoryLimit, whose check runs...
@@ -343,28 +396,41 @@ Previous: [KB_src_p6.md](KB_src_p6.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `jt_seed_ctx` (struct, line 655)
+  - `jt_seed_ctx` (struct, line 670)
   - `jt_enable_open` (function, line 47) `jd_status jt_enable_open(js_context *ctx)`
-  - `jt_enable_observers` (function, line 127) `jd_status jt_enable_observers(js_context *ctx)`
-  - `jt_viewport_hint` (function, line 140) `jd_status jt_viewport_hint(js_context *ctx, int width)`
-  - `jt_geometry_changed` (function, line 154) `jd_status jt_geometry_changed(js_context *ctx)`
-  - `jt_enable_windows` (function, line 222) `jd_status jt_enable_windows(js_context *ctx, int has_opener)`
-  - `jt_take_opens` (function, line 246) `char *jt_take_opens(js_context *ctx)`
-  - `jt_enable_ws` (function, line 323) `jd_status jt_enable_ws(js_context *ctx)`
-  - `jt_ws_ops_free` (function, line 334) `void jt_ws_ops_free(jt_ws_op *ops, size_t n)`
-  - `hex_nibble` (function, line 339) `static int hex_nibble(char c)`
-  - `ws_payload` (function, line 346) `static char *ws_payload(int kind, const char *s, size_t n, size_t *out_len)`
-  - `jt_take_ws` (function, line 370) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)`
-  - `jt_ws_event` (function, line 421) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)`
-  - `jt_enable_frames` (function, line 609) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
-  - `jt_seed_pair` (function, line 657) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
-  - `jt_enable_storage` (function, line 667) `jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)`
-  - `jt_take_storage` (function, line 687) `int jt_take_storage(js_context *ctx, char **out, size_t *len)`
-  - `explicitly` (function, line 735) `* explicitly (no window, no document). Delivery is always a timer task. */
+  - `jt_enable_observers` (function, line 142) `jd_status jt_enable_observers(js_context *ctx)`
+  - `jt_viewport_hint` (function, line 155) `jd_status jt_viewport_hint(js_context *ctx, int width, int height)`
+  - `jt_geometry_changed` (function, line 169) `jd_status jt_geometry_changed(js_context *ctx)`
+  - `jt_enable_windows` (function, line 237) `jd_status jt_enable_windows(js_context *ctx, int has_opener)`
+  - `jt_take_opens` (function, line 261) `char *jt_take_opens(js_context *ctx)`
+  - `jt_enable_ws` (function, line 338) `jd_status jt_enable_ws(js_context *ctx)`
+  - `jt_ws_ops_free` (function, line 349) `void jt_ws_ops_free(jt_ws_op *ops, size_t n)`
+  - `hex_nibble` (function, line 354) `static int hex_nibble(char c)`
+  - `ws_payload` (function, line 361) `static char *ws_payload(int kind, const char *s, size_t n, size_t *out_len)`
+  - `jt_take_ws` (function, line 385) `size_t jt_take_ws(js_context *ctx, jt_ws_op *ops, size_t cap)`
+  - `jt_ws_event` (function, line 436) `int jt_ws_event(js_context *ctx, int id, int kind, int code, const char *data, size_t len)`
+  - `jt_enable_frames` (function, line 624) `jd_status jt_enable_frames(js_context *ctx, int frame_id)`
+  - `jt_seed_pair` (function, line 672) `static void jt_seed_pair(void *vctx, const char *k, size_t kl, const char *v, size_t vl)`
+  - `jt_enable_storage` (function, line 682) `jd_status jt_enable_storage(js_context *ctx, const char *blob, size_t len)`
+  - `jt_take_storage` (function, line 702) `int jt_take_storage(js_context *ctx, char **out, size_t *len)`
+  - `explicitly` (function, line 750) `* explicitly (no window, no document). Delivery is always a timer task. */
 static const char JT_W...`
-  - `jt_enable_worker` (function, line 817) `jd_status jt_enable_worker(js_context *ctx)`
+  - `jt_enable_worker` (function, line 832) `jd_status jt_enable_worker(js_context *ctx)`
   - `JT_IO_MAX_STR` (macro, line 60) `#define JT_IO_MAX_STR`
 - Depends on: `include/js_trusted.h`, `include/web_storage.h`, `src/js_native_internal.h`
+
+## src/js_url.c
+- Doc: parts: "    toJSON(){ return V(this)[HREF]; }\n" "    static canParse(url,base=undefined){...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `URLSearchParams` (class, line 28)
+  - `URL` (class, line 56)
+  - `parts` (function, line 77) `static JSValue parts(JSContext *ctx, uw_status st, uw_url *u)`
+  - `ju_parse` (function, line 90) `static JSValue ju_parse(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
+  - `ju_set` (function, line 108) `static JSValue ju_set(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
+  - `ju_install` (function, line 129) `int ju_install(js_context *jc)`
+- Depends on: `include/js_url.h`, `include/url_whatwg.h`, `src/js_native_internal.h`
 
 ## src/js_wasm.c
 - Doc: name_js: } } static JSValue to_js(JSContext *ctx, const wasm_val_t *v) { switch (v->kind) { case...
@@ -422,46 +488,6 @@ static const char JT_W...`
   - `n_size` (function, line 130) `static JSValue n_size(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
   - `jgl_install` (function, line 479) `jd_status jgl_install(js_context *ctx, jgl_exec_fn exec, void *user)`
 - Depends on: `include/gl_wire.h`, `include/js_webgl.h`, `src/js_native_internal.h`, `src/js_webgl_consts.h`
-
-## src/js_webgl_consts.h
-- Doc: WebGL constants (generated once from the GLES 2/3 headers plus the WebGL-only names).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `FREEDOM_JS_WEBGL_CONSTS_H` (macro, line 3) `#define FREEDOM_JS_WEBGL_CONSTS_H`
-- Imported by: `src/js_webgl.c`
-
-## src/link_nav.c
-- Doc: clean_href: Removes tab/newline/CR anywhere and trims leading/trailing spaces, in place * into out.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `clean_href` (function, line 19) `static int clean_href(const char *href, char *out, size_t outsz)`
-  - `ci_prefix` (function, line 38) `static int ci_prefix(const char *s, const char *prefix)`
-  - `classify_block` (function, line 62) `static ln_block_reason classify_block(const char *ref)`
-  - `file_dir_len` (function, line 69) `static size_t file_dir_len(const char *base)`
-  - `last_seg_is_dotdot` (function, line 79) `static int last_seg_is_dotdot(const char *body, size_t blen)`
-  - `append_seg` (function, line 86) `static int append_seg(char *body, size_t bodysz, size_t *blen,
-                      const char *...`
-  - `pop_seg` (function, line 98) `static void pop_seg(char *body, size_t *blen)`
-  - `resolve_file` (function, line 149) `static int resolve_file(const char *base, const char *ref, char *out, size_t outsz)`
-  - `ln_resolve` (function, line 172) `ln_status ln_resolve(const char *base, const char *href, ln_result *out)`
-  - `ln_block_reason_text` (function, line 241) `const char *ln_block_reason_text(ln_block_reason reason)`
-- Depends on: `include/link_nav.h`, `include/url.h`
-
-## src/link_preview.c
-- Doc: link_preview -- the status-strip description of a hovered link (spec/link_preview.md).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `lp_sink` (struct, line 12)
-  - `put_raw` (function, line 17) `static void put_raw(lp_sink *s, const char *src, size_t n)`
-  - `put_escaped` (function, line 22) `static void put_escaped(lp_sink *s, const char *src, size_t n)`
-  - `host_span` (function, line 37) `static void host_span(const char *s, size_t n, size_t *off, size_t *len)`
-  - `fit` (function, line 64) `static void fit(const char *s, size_t n, size_t hoff, size_t hlen, lp_preview *out)`
-  - `frag_free_len` (function, line 100) `static size_t frag_free_len(const char *base)`
-  - `lp_describe` (function, line 105) `lp_status lp_describe(const char *base, const char *href, lp_preview *out)`
-- Depends on: `include/link_nav.h`, `include/link_preview.h`
 
 
 Next: [KB_src_p8.md](KB_src_p8.md)

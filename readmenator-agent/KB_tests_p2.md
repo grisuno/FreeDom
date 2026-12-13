@@ -72,329 +72,330 @@ static void test_backg...`
   - `root_is_dark_html` (function, line 969) `static int root_is_dark_html(void *ctx, const css_sel *sel)`
   - `test_custom_prop_attr_scoped_via_root_matcher` (function, line 981) `static void test_custom_prop_attr_scoped_via_root_matcher(void **state)`
   - `test_custom_prop_attr_scoped_skipped_without_matcher` (function, line 993) `static void test_custom_prop_attr_scoped_skipped_without_matcher(void **state)`
-  - `test_custom_prop_root_matcher_rejects_descendant` (function, line 1004) `static void test_custom_prop_root_matcher_rejects_descendant(void **state)`
-  - `test_media_range_syntax_applies` (function, line 1020) `static void test_media_range_syntax_applies(void **state)`
-  - `test_supports_true_block_applies` (function, line 1043) `static void test_supports_true_block_applies(void **state)`
-  - `assert_int_equal` (function, line 1046) `assert_int_equal(css_parse(
+  - `test_rem_follows_the_root_style_attribute` (function, line 1006) `static void test_rem_follows_the_root_style_attribute(void **state)`
+  - `test_custom_prop_root_matcher_rejects_descendant` (function, line 1024) `static void test_custom_prop_root_matcher_rejects_descendant(void **state)`
+  - `test_media_range_syntax_applies` (function, line 1040) `static void test_media_range_syntax_applies(void **state)`
+  - `test_supports_true_block_applies` (function, line 1063) `static void test_supports_true_block_applies(void **state)`
+  - `assert_int_equal` (function, line 1066) `assert_int_equal(css_parse(
         "@supports (display:grid)`
-  - `test_supports_collects_custom_props` (function, line 1057) `static void test_supports_collects_custom_props(void **state)`
-  - `assert_int_equal` (function, line 1060) `assert_int_equal(css_parse(
+  - `test_supports_collects_custom_props` (function, line 1077) `static void test_supports_collects_custom_props(void **state)`
+  - `assert_int_equal` (function, line 1080) `assert_int_equal(css_parse(
         "@supports (display:flex)`
-  - `test_layer_block_applies` (function, line 1067) `static void test_layer_block_applies(void **state)`
-  - `test_unlayered_beats_layer_despite_specificity` (function, line 1079) `static void test_unlayered_beats_layer_despite_specificity(void **state)`
-  - `test_layer_order_statement` (function, line 1089) `static void test_layer_order_statement(void **state)`
-  - `test_layer_important_reverses` (function, line 1102) `static void test_layer_important_reverses(void **state)`
-  - `test_layer_inline_still_wins` (function, line 1112) `static void test_layer_inline_still_wins(void **state)`
-  - `test_container_block_still_skipped` (function, line 1121) `static void test_container_block_still_skipped(void **state)`
-  - `assert_int_equal` (function, line 1124) `assert_int_equal(css_parse("@container (width>=10px)`
-  - `test_keyframes_content_does_not_crash` (function, line 1130) `static void test_keyframes_content_does_not_crash(void **state)`
-  - `color_for_class` (function, line 1145) `static int color_for_class(const char *css, const char *cls)`
-  - `test_selector_escaped_colon_and_slash` (function, line 1154) `static void test_selector_escaped_colon_and_slash(void **state)`
-  - `test_selector_hex_escape` (function, line 1162) `static void test_selector_hex_escape(void **state)`
-  - `test_selector_escaped_comma_and_parens` (function, line 1169) `static void test_selector_escaped_comma_and_parens(void **state)`
-  - `test_selector_escape_inside_not` (function, line 1178) `static void test_selector_escape_inside_not(void **state)`
-  - `test_selector_long_class_exact` (function, line 1185) `static void test_selector_long_class_exact(void **state)`
-  - `test_decl_split_ignores_semicolon_in_url_and_string` (function, line 1200) `static void test_decl_split_ignores_semicolon_in_url_and_string(void **state)`
-  - `cls_el` (function, line 1222) `static css_element cls_el(const char *tag, const char *const *cl, size_t n,
+  - `test_layer_block_applies` (function, line 1087) `static void test_layer_block_applies(void **state)`
+  - `test_unlayered_beats_layer_despite_specificity` (function, line 1099) `static void test_unlayered_beats_layer_despite_specificity(void **state)`
+  - `test_layer_order_statement` (function, line 1109) `static void test_layer_order_statement(void **state)`
+  - `test_layer_important_reverses` (function, line 1122) `static void test_layer_important_reverses(void **state)`
+  - `test_layer_inline_still_wins` (function, line 1132) `static void test_layer_inline_still_wins(void **state)`
+  - `test_container_block_still_skipped` (function, line 1141) `static void test_container_block_still_skipped(void **state)`
+  - `assert_int_equal` (function, line 1144) `assert_int_equal(css_parse("@container (width>=10px)`
+  - `test_keyframes_content_does_not_crash` (function, line 1150) `static void test_keyframes_content_does_not_crash(void **state)`
+  - `color_for_class` (function, line 1165) `static int color_for_class(const char *css, const char *cls)`
+  - `test_selector_escaped_colon_and_slash` (function, line 1174) `static void test_selector_escaped_colon_and_slash(void **state)`
+  - `test_selector_hex_escape` (function, line 1182) `static void test_selector_hex_escape(void **state)`
+  - `test_selector_escaped_comma_and_parens` (function, line 1189) `static void test_selector_escaped_comma_and_parens(void **state)`
+  - `test_selector_escape_inside_not` (function, line 1198) `static void test_selector_escape_inside_not(void **state)`
+  - `test_selector_long_class_exact` (function, line 1205) `static void test_selector_long_class_exact(void **state)`
+  - `test_decl_split_ignores_semicolon_in_url_and_string` (function, line 1220) `static void test_decl_split_ignores_semicolon_in_url_and_string(void **state)`
+  - `cls_el` (function, line 1242) `static css_element cls_el(const char *tag, const char *const *cl, size_t n,
                      ...`
-  - `test_text_decoration_wide_keyword_is_none` (function, line 1245) `static void test_text_decoration_wide_keyword_is_none(void **state)`
-  - `test_gradient_stop_alpha` (function, line 1258) `static void test_gradient_stop_alpha(void **state)`
-  - `test_pseudo_element_style` (function, line 1273) `static void test_pseudo_element_style(void **state)`
-  - `test_component_var_same_element` (function, line 1310) `static void test_component_var_same_element(void **state)`
-  - `test_component_var_inherited_by_child` (function, line 1323) `static void test_component_var_inherited_by_child(void **state)`
-  - `test_component_var_cascade_order` (function, line 1343) `static void test_component_var_cascade_order(void **state)`
-  - `test_component_var_inline_overrides` (function, line 1360) `static void test_component_var_inline_overrides(void **state)`
-  - `test_property_initial_value` (function, line 1370) `static void test_property_initial_value(void **state)`
-  - `test_custom_prop_var_unbalanced_paren_drops` (function, line 1384) `static void test_custom_prop_var_unbalanced_paren_drops(void **state)`
-  - `test_custom_prop_var_never_phones_home` (function, line 1397) `static void test_custom_prop_var_never_phones_home(void **state)`
-  - `test_sheet_type_selector` (function, line 1411) `static void test_sheet_type_selector(void **state)`
-  - `test_sheet_class_and_id` (function, line 1422) `static void test_sheet_class_and_id(void **state)`
-  - `test_sheet_universal_and_group` (function, line 1432) `static void test_sheet_universal_and_group(void **state)`
-  - `test_sheet_compound_selector` (function, line 1442) `static void test_sheet_compound_selector(void **state)`
-  - `el_node` (function, line 1455) `static css_element el_node(const char *tag, const char *id,
+  - `test_text_decoration_wide_keyword_is_none` (function, line 1265) `static void test_text_decoration_wide_keyword_is_none(void **state)`
+  - `test_gradient_stop_alpha` (function, line 1278) `static void test_gradient_stop_alpha(void **state)`
+  - `test_pseudo_element_style` (function, line 1293) `static void test_pseudo_element_style(void **state)`
+  - `test_component_var_same_element` (function, line 1330) `static void test_component_var_same_element(void **state)`
+  - `test_component_var_inherited_by_child` (function, line 1343) `static void test_component_var_inherited_by_child(void **state)`
+  - `test_component_var_cascade_order` (function, line 1363) `static void test_component_var_cascade_order(void **state)`
+  - `test_component_var_inline_overrides` (function, line 1380) `static void test_component_var_inline_overrides(void **state)`
+  - `test_property_initial_value` (function, line 1390) `static void test_property_initial_value(void **state)`
+  - `test_custom_prop_var_unbalanced_paren_drops` (function, line 1404) `static void test_custom_prop_var_unbalanced_paren_drops(void **state)`
+  - `test_custom_prop_var_never_phones_home` (function, line 1417) `static void test_custom_prop_var_never_phones_home(void **state)`
+  - `test_sheet_type_selector` (function, line 1431) `static void test_sheet_type_selector(void **state)`
+  - `test_sheet_class_and_id` (function, line 1442) `static void test_sheet_class_and_id(void **state)`
+  - `test_sheet_universal_and_group` (function, line 1452) `static void test_sheet_universal_and_group(void **state)`
+  - `test_sheet_compound_selector` (function, line 1462) `static void test_sheet_compound_selector(void **state)`
+  - `el_node` (function, line 1475) `static css_element el_node(const char *tag, const char *id,
                            const char...`
-  - `el_sib_node` (function, line 1470) `static css_element el_sib_node(const char *tag, int nth, int nsib,
+  - `el_sib_node` (function, line 1490) `static css_element el_sib_node(const char *tag, int nth, int nsib,
                               ...`
-  - `el_type_node` (function, line 1479) `static css_element el_type_node(const char *tag, int nth, int nsib,
+  - `el_type_node` (function, line 1499) `static css_element el_type_node(const char *tag, int nth, int nsib,
                              ...`
-  - `el_attr_node` (function, line 1490) `static css_element el_attr_node(const char *tag, const char *id,
+  - `el_attr_node` (function, line 1510) `static css_element el_attr_node(const char *tag, const char *id,
                                 ...`
-  - `test_text_decoration_cascade` (function, line 1499) `static void test_text_decoration_cascade(void **state)`
-  - `test_descendant_combinator` (function, line 1518) `static void test_descendant_combinator(void **state)`
-  - `test_child_combinator` (function, line 1534) `static void test_child_combinator(void **state)`
-  - `test_combinator_specificity_sum` (function, line 1547) `static void test_combinator_specificity_sum(void **state)`
-  - `test_combinator_class_chain` (function, line 1562) `static void test_combinator_class_chain(void **state)`
-  - `test_adjacent_sibling_combinator` (function, line 1581) `static void test_adjacent_sibling_combinator(void **state)`
-  - `test_general_sibling_combinator` (function, line 1596) `static void test_general_sibling_combinator(void **state)`
-  - `test_sibling_mixed_with_child` (function, line 1611) `static void test_sibling_mixed_with_child(void **state)`
-  - `test_pseudo_link` (function, line 1628) `static void test_pseudo_link(void **state)`
-  - `test_pseudo_never_match_keeps_group` (function, line 1646) `static void test_pseudo_never_match_keeps_group(void **state)`
-  - `test_pseudo_structural` (function, line 1684) `static void test_pseudo_structural(void **state)`
-  - `test_pseudo_nth_child` (function, line 1704) `static void test_pseudo_nth_child(void **state)`
-  - `assert_int_equal` (function, line 1707) `assert_int_equal(css_parse("tr:nth-child(even)`
-  - `test_pseudo_nth_last_child` (function, line 1727) `static void test_pseudo_nth_last_child(void **state)`
-  - `assert_int_equal` (function, line 1730) `assert_int_equal(css_parse("li:nth-last-child(2)`
-  - `test_pseudo_root_and_form_state` (function, line 1738) `static void test_pseudo_root_and_form_state(void **state)`
-  - `test_pseudo_unknown_drops_selector` (function, line 1762) `static void test_pseudo_unknown_drops_selector(void **state)`
-  - `test_not_with_pseudo_class` (function, line 1823) `static void test_not_with_pseudo_class(void **state)`
-  - `assert_int_equal` (function, line 1826) `assert_int_equal(css_parse(".s:not(:focus)`
-  - `test_not_unreadable_argument_fails_closed` (function, line 1851) `static void test_not_unreadable_argument_fails_closed(void **state)`
-  - `assert_int_equal` (function, line 1854) `assert_int_equal(css_parse("p:not(.x > y)`
-  - `test_pseudo_content_before_after_separate` (function, line 1920) `static void test_pseudo_content_before_after_separate(void **state)`
-  - `test_pseudo_content_decodes_hex_escape` (function, line 1934) `static void test_pseudo_content_decodes_hex_escape(void **state)`
-  - `test_pseudo_content_escape_eats_terminator_space` (function, line 1946) `static void test_pseudo_content_escape_eats_terminator_space(void **state)`
-  - `test_pseudo_content_decodes_escaped_char` (function, line 1957) `static void test_pseudo_content_decodes_escaped_char(void **state)`
-  - `test_pseudo_single_colon_before_matches` (function, line 1969) `static void test_pseudo_single_colon_before_matches(void **state)`
-  - `test_color_keeps_alpha` (function, line 2037) `static void test_color_keeps_alpha(void **state)`
-  - `test_justify_self_parsed` (function, line 2049) `static void test_justify_self_parsed(void **state)`
-  - `test_pseudo_content_escapes_fail_closed` (function, line 2062) `static void test_pseudo_content_escapes_fail_closed(void **state)`
-  - `test_pseudo_content_none_parses_empty` (function, line 2093) `static void test_pseudo_content_none_parses_empty(void **state)`
-  - `test_pseudo_single_colon_before_class_tmp` (function, line 2105) `static void test_pseudo_single_colon_before_class_tmp(void **state)`
-  - `test_pseudo_content_attr_resolves` (function, line 2118) `static void test_pseudo_content_attr_resolves(void **state)`
-  - `test_pseudo_content_attr_missing_is_empty` (function, line 2129) `static void test_pseudo_content_attr_missing_is_empty(void **state)`
-  - `test_pseudo_content_attr_fallback` (function, line 2140) `static void test_pseudo_content_attr_fallback(void **state)`
-  - `test_drops_retry_rewinds_buckets` (function, line 2157) `static void test_drops_retry_rewinds_buckets(void **state)`
-  - `test_pseudo_content_empty_without_pseudo` (function, line 2197) `static void test_pseudo_content_empty_without_pseudo(void **state)`
-  - `test_pseudo_geometry_does_not_leak_to_element` (function, line 2215) `static void test_pseudo_geometry_does_not_leak_to_element(void **state)`
-  - `test_pseudo_does_not_claim_cascade_slot` (function, line 2271) `static void test_pseudo_does_not_claim_cascade_slot(void **state)`
-  - `test_pseudo_specificity` (function, line 2284) `static void test_pseudo_specificity(void **state)`
-  - `test_pseudo_with_sibling_combinator` (function, line 2302) `static void test_pseudo_with_sibling_combinator(void **state)`
-  - `test_pseudo_nth_malformed_drops` (function, line 2319) `static void test_pseudo_nth_malformed_drops(void **state)`
-  - `assert_int_equal` (function, line 2324) `assert_int_equal(css_parse("li:nth-child()`
-  - `test_pseudo_of_type` (function, line 2337) `static void test_pseudo_of_type(void **state)`
-  - `test_pseudo_nth_of_type` (function, line 2356) `static void test_pseudo_nth_of_type(void **state)`
-  - `assert_int_equal` (function, line 2359) `assert_int_equal(css_parse("li:nth-of-type(2n)`
-  - `test_pseudo_empty` (function, line 2372) `static void test_pseudo_empty(void **state)`
-  - `test_has_parses_and_fails_closed` (function, line 2385) `static void test_has_parses_and_fails_closed(void **state)`
-  - `assert_int_equal` (function, line 2391) `assert_int_equal(css_parse("div:has(.x)`
-  - `test_pseudo_target` (function, line 2398) `static void test_pseudo_target(void **state)`
-  - `test_pseudo_lang` (function, line 2409) `static void test_pseudo_lang(void **state)`
-  - `assert_int_equal` (function, line 2412) `assert_int_equal(css_parse("html:lang(en)`
-  - `test_resolve_el_inline_only` (function, line 2430) `static void test_resolve_el_inline_only(void **state)`
-  - `test_attr_presence` (function, line 2437) `static void test_attr_presence(void **state)`
-  - `test_attr_equals` (function, line 2450) `static void test_attr_equals(void **state)`
-  - `test_attr_operators` (function, line 2468) `static void test_attr_operators(void **state)`
-  - `test_attr_case_insensitive_flag` (function, line 2500) `static void test_attr_case_insensitive_flag(void **state)`
-  - `test_attr_name_case_insensitive` (function, line 2515) `static void test_attr_name_case_insensitive(void **state)`
-  - `test_attr_quoted_value_with_space` (function, line 2526) `static void test_attr_quoted_value_with_space(void **state)`
-  - `test_attr_specificity_and_compound` (function, line 2540) `static void test_attr_specificity_and_compound(void **state)`
-  - `test_attr_in_combinator` (function, line 2557) `static void test_attr_in_combinator(void **state)`
-  - `test_attr_malformed_fail_closed` (function, line 2573) `static void test_attr_malformed_fail_closed(void **state)`
-  - `test_important_inline_not_dropped` (function, line 2591) `static void test_important_inline_not_dropped(void **state)`
-  - `test_important_beats_specificity` (function, line 2601) `static void test_important_beats_specificity(void **state)`
-  - `test_important_tier_then_normal_order` (function, line 2610) `static void test_important_tier_then_normal_order(void **state)`
-  - `test_important_inline_beats_sheet_important` (function, line 2620) `static void test_important_inline_beats_sheet_important(void **state)`
-  - `test_important_in_shorthand` (function, line 2632) `static void test_important_in_shorthand(void **state)`
-  - `test_cascade_specificity` (function, line 2649) `static void test_cascade_specificity(void **state)`
-  - `silent` (function, line 2665) `* silent (anti-DoS truncation, not a parse failure). 500 filler rules is well past
+  - `test_text_decoration_cascade` (function, line 1519) `static void test_text_decoration_cascade(void **state)`
+  - `test_descendant_combinator` (function, line 1538) `static void test_descendant_combinator(void **state)`
+  - `test_child_combinator` (function, line 1554) `static void test_child_combinator(void **state)`
+  - `test_combinator_specificity_sum` (function, line 1567) `static void test_combinator_specificity_sum(void **state)`
+  - `test_combinator_class_chain` (function, line 1582) `static void test_combinator_class_chain(void **state)`
+  - `test_adjacent_sibling_combinator` (function, line 1601) `static void test_adjacent_sibling_combinator(void **state)`
+  - `test_general_sibling_combinator` (function, line 1616) `static void test_general_sibling_combinator(void **state)`
+  - `test_sibling_mixed_with_child` (function, line 1631) `static void test_sibling_mixed_with_child(void **state)`
+  - `test_pseudo_link` (function, line 1648) `static void test_pseudo_link(void **state)`
+  - `test_pseudo_never_match_keeps_group` (function, line 1666) `static void test_pseudo_never_match_keeps_group(void **state)`
+  - `test_pseudo_structural` (function, line 1704) `static void test_pseudo_structural(void **state)`
+  - `test_pseudo_nth_child` (function, line 1724) `static void test_pseudo_nth_child(void **state)`
+  - `assert_int_equal` (function, line 1727) `assert_int_equal(css_parse("tr:nth-child(even)`
+  - `test_pseudo_nth_last_child` (function, line 1747) `static void test_pseudo_nth_last_child(void **state)`
+  - `assert_int_equal` (function, line 1750) `assert_int_equal(css_parse("li:nth-last-child(2)`
+  - `test_pseudo_root_and_form_state` (function, line 1758) `static void test_pseudo_root_and_form_state(void **state)`
+  - `test_pseudo_unknown_drops_selector` (function, line 1782) `static void test_pseudo_unknown_drops_selector(void **state)`
+  - `test_not_with_pseudo_class` (function, line 1843) `static void test_not_with_pseudo_class(void **state)`
+  - `assert_int_equal` (function, line 1846) `assert_int_equal(css_parse(".s:not(:focus)`
+  - `test_not_unreadable_argument_fails_closed` (function, line 1871) `static void test_not_unreadable_argument_fails_closed(void **state)`
+  - `assert_int_equal` (function, line 1874) `assert_int_equal(css_parse("p:not(.x > y)`
+  - `test_pseudo_content_before_after_separate` (function, line 1940) `static void test_pseudo_content_before_after_separate(void **state)`
+  - `test_pseudo_content_decodes_hex_escape` (function, line 1954) `static void test_pseudo_content_decodes_hex_escape(void **state)`
+  - `test_pseudo_content_escape_eats_terminator_space` (function, line 1966) `static void test_pseudo_content_escape_eats_terminator_space(void **state)`
+  - `test_pseudo_content_decodes_escaped_char` (function, line 1977) `static void test_pseudo_content_decodes_escaped_char(void **state)`
+  - `test_pseudo_single_colon_before_matches` (function, line 1989) `static void test_pseudo_single_colon_before_matches(void **state)`
+  - `test_color_keeps_alpha` (function, line 2057) `static void test_color_keeps_alpha(void **state)`
+  - `test_justify_self_parsed` (function, line 2069) `static void test_justify_self_parsed(void **state)`
+  - `test_pseudo_content_escapes_fail_closed` (function, line 2082) `static void test_pseudo_content_escapes_fail_closed(void **state)`
+  - `test_pseudo_content_none_parses_empty` (function, line 2113) `static void test_pseudo_content_none_parses_empty(void **state)`
+  - `test_pseudo_single_colon_before_class_tmp` (function, line 2125) `static void test_pseudo_single_colon_before_class_tmp(void **state)`
+  - `test_pseudo_content_attr_resolves` (function, line 2138) `static void test_pseudo_content_attr_resolves(void **state)`
+  - `test_pseudo_content_attr_missing_is_empty` (function, line 2149) `static void test_pseudo_content_attr_missing_is_empty(void **state)`
+  - `test_pseudo_content_attr_fallback` (function, line 2160) `static void test_pseudo_content_attr_fallback(void **state)`
+  - `test_drops_retry_rewinds_buckets` (function, line 2177) `static void test_drops_retry_rewinds_buckets(void **state)`
+  - `test_pseudo_content_empty_without_pseudo` (function, line 2217) `static void test_pseudo_content_empty_without_pseudo(void **state)`
+  - `test_pseudo_geometry_does_not_leak_to_element` (function, line 2235) `static void test_pseudo_geometry_does_not_leak_to_element(void **state)`
+  - `test_pseudo_does_not_claim_cascade_slot` (function, line 2291) `static void test_pseudo_does_not_claim_cascade_slot(void **state)`
+  - `test_pseudo_specificity` (function, line 2304) `static void test_pseudo_specificity(void **state)`
+  - `test_pseudo_with_sibling_combinator` (function, line 2322) `static void test_pseudo_with_sibling_combinator(void **state)`
+  - `test_pseudo_nth_malformed_drops` (function, line 2339) `static void test_pseudo_nth_malformed_drops(void **state)`
+  - `assert_int_equal` (function, line 2344) `assert_int_equal(css_parse("li:nth-child()`
+  - `test_pseudo_of_type` (function, line 2357) `static void test_pseudo_of_type(void **state)`
+  - `test_pseudo_nth_of_type` (function, line 2376) `static void test_pseudo_nth_of_type(void **state)`
+  - `assert_int_equal` (function, line 2379) `assert_int_equal(css_parse("li:nth-of-type(2n)`
+  - `test_pseudo_empty` (function, line 2392) `static void test_pseudo_empty(void **state)`
+  - `test_has_parses_and_fails_closed` (function, line 2405) `static void test_has_parses_and_fails_closed(void **state)`
+  - `assert_int_equal` (function, line 2411) `assert_int_equal(css_parse("div:has(.x)`
+  - `test_pseudo_target` (function, line 2418) `static void test_pseudo_target(void **state)`
+  - `test_pseudo_lang` (function, line 2429) `static void test_pseudo_lang(void **state)`
+  - `assert_int_equal` (function, line 2432) `assert_int_equal(css_parse("html:lang(en)`
+  - `test_resolve_el_inline_only` (function, line 2450) `static void test_resolve_el_inline_only(void **state)`
+  - `test_attr_presence` (function, line 2457) `static void test_attr_presence(void **state)`
+  - `test_attr_equals` (function, line 2470) `static void test_attr_equals(void **state)`
+  - `test_attr_operators` (function, line 2488) `static void test_attr_operators(void **state)`
+  - `test_attr_case_insensitive_flag` (function, line 2520) `static void test_attr_case_insensitive_flag(void **state)`
+  - `test_attr_name_case_insensitive` (function, line 2535) `static void test_attr_name_case_insensitive(void **state)`
+  - `test_attr_quoted_value_with_space` (function, line 2546) `static void test_attr_quoted_value_with_space(void **state)`
+  - `test_attr_specificity_and_compound` (function, line 2560) `static void test_attr_specificity_and_compound(void **state)`
+  - `test_attr_in_combinator` (function, line 2577) `static void test_attr_in_combinator(void **state)`
+  - `test_attr_malformed_fail_closed` (function, line 2593) `static void test_attr_malformed_fail_closed(void **state)`
+  - `test_important_inline_not_dropped` (function, line 2611) `static void test_important_inline_not_dropped(void **state)`
+  - `test_important_beats_specificity` (function, line 2621) `static void test_important_beats_specificity(void **state)`
+  - `test_important_tier_then_normal_order` (function, line 2630) `static void test_important_tier_then_normal_order(void **state)`
+  - `test_important_inline_beats_sheet_important` (function, line 2640) `static void test_important_inline_beats_sheet_important(void **state)`
+  - `test_important_in_shorthand` (function, line 2652) `static void test_important_in_shorthand(void **state)`
+  - `test_cascade_specificity` (function, line 2669) `static void test_cascade_specificity(void **state)`
+  - `silent` (function, line 2685) `* silent (anti-DoS truncation, not a parse failure). 500 filler rules is well past
  * the OLD cap...`
-  - `test_cascade_document_order` (function, line 2695) `static void test_cascade_document_order(void **state)`
-  - `test_cascade_inline_wins` (function, line 2704) `static void test_cascade_inline_wins(void **state)`
-  - `test_at_rules_skipped` (function, line 2713) `static void test_at_rules_skipped(void **state)`
-  - `test_media_screen_and_print` (function, line 2730) `static void test_media_screen_and_print(void **state)`
-  - `test_media_prefers_color_scheme` (function, line 2749) `static void test_media_prefers_color_scheme(void **state)`
-  - `test_media_width_queries` (function, line 2765) `static void test_media_width_queries(void **state)`
-  - `assert_int_equal` (function, line 2768) `assert_int_equal(css_parse(
+  - `test_cascade_document_order` (function, line 2715) `static void test_cascade_document_order(void **state)`
+  - `test_cascade_inline_wins` (function, line 2724) `static void test_cascade_inline_wins(void **state)`
+  - `test_at_rules_skipped` (function, line 2733) `static void test_at_rules_skipped(void **state)`
+  - `test_media_screen_and_print` (function, line 2750) `static void test_media_screen_and_print(void **state)`
+  - `test_media_prefers_color_scheme` (function, line 2769) `static void test_media_prefers_color_scheme(void **state)`
+  - `test_media_width_queries` (function, line 2785) `static void test_media_width_queries(void **state)`
+  - `assert_int_equal` (function, line 2788) `assert_int_equal(css_parse(
         "@media (min-width: 600px)`
-  - `test_media_and_or` (function, line 2780) `static void test_media_and_or(void **state)`
-  - `assert_int_equal` (function, line 2783) `assert_int_equal(css_parse(
+  - `test_media_and_or` (function, line 2800) `static void test_media_and_or(void **state)`
+  - `assert_int_equal` (function, line 2803) `assert_int_equal(css_parse(
         "@media screen and (min-width: 600px)`
-  - `assert_int_equal` (function, line 2799) `assert_int_equal(css_parse(
+  - `assert_int_equal` (function, line 2819) `assert_int_equal(css_parse(
         "@media (frobnicate: 1)`
-  - `test_parse_null_args` (function, line 2814) `static void test_parse_null_args(void **state)`
-  - `test_resolve_null_safe` (function, line 2824) `static void test_resolve_null_safe(void **state)`
-  - `test_inline_box_longhands` (function, line 2838) `static void test_inline_box_longhands(void **state)`
-  - `test_box_shorthand_expansion` (function, line 2856) `static void test_box_shorthand_expansion(void **state)`
-  - `test_box_auto_and_centering` (function, line 2884) `static void test_box_auto_and_centering(void **state)`
-  - `test_box_units_and_failclosed` (function, line 2901) `static void test_box_units_and_failclosed(void **state)`
-  - `test_calc_basic_arithmetic` (function, line 2997) `static void test_calc_basic_arithmetic(void **state)`
-  - `test_calc_precedence_and_parens` (function, line 3006) `static void test_calc_precedence_and_parens(void **state)`
-  - `test_calc_units_and_signs` (function, line 3013) `static void test_calc_units_and_signs(void **state)`
-  - `test_calc_dimension_errors_fail_closed` (function, line 3021) `static void test_calc_dimension_errors_fail_closed(void **state)`
-  - `test_calc_clamped_anti_dos` (function, line 3043) `static void test_calc_clamped_anti_dos(void **state)`
-  - `geometry` (function, line 3051) `* hostile sheet never sees real window geometry (anti-fingerprinting) yet 100vh
+  - `test_parse_null_args` (function, line 2834) `static void test_parse_null_args(void **state)`
+  - `test_resolve_null_safe` (function, line 2844) `static void test_resolve_null_safe(void **state)`
+  - `test_inline_box_longhands` (function, line 2858) `static void test_inline_box_longhands(void **state)`
+  - `test_box_shorthand_expansion` (function, line 2876) `static void test_box_shorthand_expansion(void **state)`
+  - `test_box_auto_and_centering` (function, line 2904) `static void test_box_auto_and_centering(void **state)`
+  - `test_box_units_and_failclosed` (function, line 2921) `static void test_box_units_and_failclosed(void **state)`
+  - `test_calc_basic_arithmetic` (function, line 3017) `static void test_calc_basic_arithmetic(void **state)`
+  - `test_calc_precedence_and_parens` (function, line 3026) `static void test_calc_precedence_and_parens(void **state)`
+  - `test_calc_units_and_signs` (function, line 3033) `static void test_calc_units_and_signs(void **state)`
+  - `test_calc_dimension_errors_fail_closed` (function, line 3041) `static void test_calc_dimension_errors_fail_closed(void **state)`
+  - `test_calc_clamped_anti_dos` (function, line 3063) `static void test_calc_clamped_anti_dos(void **state)`
+  - `geometry` (function, line 3071) `* hostile sheet never sees real window geometry (anti-fingerprinting) yet 100vh
  * heroes and cal...`
-  - `test_viewport_units_in_calc_and_mathfn` (function, line 3067) `static void test_viewport_units_in_calc_and_mathfn(void **state)`
-  - `test_viewport_units_font_size` (function, line 3075) `static void test_viewport_units_font_size(void **state)`
-  - `test_viewport_units_junk_fail_closed` (function, line 3083) `static void test_viewport_units_junk_fail_closed(void **state)`
-  - `test_calc_inside_shorthands` (function, line 3096) `static void test_calc_inside_shorthands(void **state)`
-  - `test_calc_with_custom_property` (function, line 3134) `static void test_calc_with_custom_property(void **state)`
-  - `test_box_clamp_anti_dos` (function, line 3141) `static void test_box_clamp_anti_dos(void **state)`
-  - `test_inline_min_width_height` (function, line 3150) `static void test_inline_min_width_height(void **state)`
-  - `test_inline_min_max_height` (function, line 3177) `static void test_inline_min_max_height(void **state)`
-  - `test_box_extension_sheet_cascade` (function, line 3191) `static void test_box_extension_sheet_cascade(void **state)`
-  - `test_inline_text_decoration_color_style` (function, line 3211) `static void test_inline_text_decoration_color_style(void **state)`
-  - `test_inline_text_decoration_thickness` (function, line 3240) `static void test_inline_text_decoration_thickness(void **state)`
-  - `test_inline_aspect_ratio` (function, line 3257) `static void test_inline_aspect_ratio(void **state)`
-  - `test_inline_direction` (function, line 3287) `static void test_inline_direction(void **state)`
-  - `test_inline_outline_offset` (function, line 3296) `static void test_inline_outline_offset(void **state)`
-  - `test_inline_tab_size` (function, line 3308) `static void test_inline_tab_size(void **state)`
-  - `test_box_sheet_cascade_inline_wins` (function, line 3318) `static void test_box_sheet_cascade_inline_wins(void **state)`
-  - `test_position_and_insets` (function, line 3333) `static void test_position_and_insets(void **state)`
-  - `test_float_and_clear` (function, line 3364) `static void test_float_and_clear(void **state)`
-  - `test_visibility` (function, line 3388) `static void test_visibility(void **state)`
-  - `test_overflow` (function, line 3405) `static void test_overflow(void **state)`
-  - `test_cursor` (function, line 3428) `static void test_cursor(void **state)`
-  - `test_animation_shorthand_basic` (function, line 3461) `static void test_animation_shorthand_basic(void **state)`
-  - `test_animation_shorthand_order_free` (function, line 3470) `static void test_animation_shorthand_order_free(void **state)`
-  - `test_animation_shorthand_ignores_bezier` (function, line 3479) `static void test_animation_shorthand_ignores_bezier(void **state)`
-  - `test_animation_none_resets` (function, line 3486) `static void test_animation_none_resets(void **state)`
-  - `test_transition_comma_takes_first` (function, line 3493) `static void test_transition_comma_takes_first(void **state)`
-  - `test_tweener_flex_order` (function, line 3501) `static void test_tweener_flex_order(void **state)`
-  - `test_tweener_flex_factors` (function, line 3507) `static void test_tweener_flex_factors(void **state)`
-  - `test_tweener_pack_vocab` (function, line 3515) `static void test_tweener_pack_vocab(void **state)`
-  - `test_tweener_align` (function, line 3525) `static void test_tweener_align(void **state)`
-  - `test_bg_position_edge_offset` (function, line 3535) `static void test_bg_position_edge_offset(void **state)`
-  - `test_bg_position_center_by_identity` (function, line 3547) `static void test_bg_position_center_by_identity(void **state)`
-  - `test_bg_position_four_value` (function, line 3558) `static void test_bg_position_four_value(void **state)`
-  - `test_bg_position_collision_drops` (function, line 3568) `static void test_bg_position_collision_drops(void **state)`
-  - `test_grid_autofill_marker` (function, line 3578) `static void test_grid_autofill_marker(void **state)`
-  - `test_fontface_matches_sheet_face` (function, line 3591) `static void test_fontface_matches_sheet_face(void **state)`
-  - `test_fontface_no_match_is_zero` (function, line 3603) `static void test_fontface_no_match_is_zero(void **state)`
-  - `test_fontface_case_insensitive` (function, line 3614) `static void test_fontface_case_insensitive(void **state)`
-  - `test_fontface_icon_only_family` (function, line 3625) `static void test_fontface_icon_only_family(void **state)`
-  - `test_fontface_data_url_family_matches` (function, line 3637) `static void test_fontface_data_url_family_matches(void **state)`
-  - `test_fontface_inline_has_no_sheet` (function, line 3659) `static void test_fontface_inline_has_no_sheet(void **state)`
-  - `test_fontface_later_rule_clears` (function, line 3667) `static void test_fontface_later_rule_clears(void **state)`
-  - `test_font_list_normalized` (function, line 3682) `static void test_font_list_normalized(void **state)`
-  - `test_font_list_inline_and_fontface_first_name` (function, line 3700) `static void test_font_list_inline_and_fontface_first_name(void **state)`
-  - `test_placeholder_pseudo_element` (function, line 3716) `static void test_placeholder_pseudo_element(void **state)`
-  - `test_font_size_math_functions` (function, line 3741) `static void test_font_size_math_functions(void **state)`
-  - `test_filter_none_and_default_argument` (function, line 3758) `static void test_filter_none_and_default_argument(void **state)`
-  - `test_logical_borders` (function, line 3772) `static void test_logical_borders(void **state)`
-  - `test_svg_stroke_and_fill_none` (function, line 3790) `static void test_svg_stroke_and_fill_none(void **state)`
-  - `test_text_wrap_balance` (function, line 3805) `static void test_text_wrap_balance(void **state)`
-  - `test_calc_bare_zero_is_number_under_mul` (function, line 3815) `static void test_calc_bare_zero_is_number_under_mul(void **state)`
-  - `test_z_index_auto_claims_slot` (function, line 3823) `static void test_z_index_auto_claims_slot(void **state)`
-  - `test_alignment_keywords` (function, line 3832) `static void test_alignment_keywords(void **state)`
-  - `test_layer_lists_take_first` (function, line 3843) `static void test_layer_lists_take_first(void **state)`
-  - `test_easing_functions_map_to_kinds` (function, line 3854) `static void test_easing_functions_map_to_kinds(void **state)`
-  - `test_env_resolves_insets` (function, line 3868) `static void test_env_resolves_insets(void **state)`
-  - `test_flat_3d_transforms` (function, line 3881) `static void test_flat_3d_transforms(void **state)`
-  - `test_color_calc_and_angle_hue` (function, line 3890) `static void test_color_calc_and_angle_hue(void **state)`
-  - `test_background_shorthand_sets_layer_longhands` (function, line 3903) `static void test_background_shorthand_sets_layer_longhands(void **state)`
-  - `test_background_shorthand_multi_layer_takes_first` (function, line 3925) `static void test_background_shorthand_multi_layer_takes_first(void **state)`
-  - `test_mask_image_url_and_geometry` (function, line 3942) `static void test_mask_image_url_and_geometry(void **state)`
-  - `test_container_query_surely_true_applies` (function, line 3971) `static void test_container_query_surely_true_applies(void **state)`
-  - `test_transform_z_identity` (function, line 4000) `static void test_transform_z_identity(void **state)`
-  - `test_calc_shape_mismatch_drops` (function, line 4017) `static void test_calc_shape_mismatch_drops(void **state)`
-  - `test_bare_ms_box_sizing_drops` (function, line 4025) `static void test_bare_ms_box_sizing_drops(void **state)`
-  - `test_font_without_family_drops` (function, line 4031) `static void test_font_without_family_drops(void **state)`
-  - `test_text_overflow_and_word_break` (function, line 4037) `static void test_text_overflow_and_word_break(void **state)`
-  - `test_box_sizing` (function, line 4069) `static void test_box_sizing(void **state)`
-  - `test_border_shorthand` (function, line 4077) `static void test_border_shorthand(void **state)`
-  - `test_border_longhands` (function, line 4107) `static void test_border_longhands(void **state)`
-  - `test_box_shadow_and_outline` (function, line 4133) `static void test_box_shadow_and_outline(void **state)`
-  - `test_ua_heading_font_size` (function, line 4160) `static void test_ua_heading_font_size(void **state)`
-  - `test_flex_item` (function, line 4180) `static void test_flex_item(void **state)`
-  - `test_flex_align` (function, line 4224) `static void test_flex_align(void **state)`
-  - `test_box_orient_maps_to_flex_direction` (function, line 4255) `static void test_box_orient_maps_to_flex_direction(void **state)`
-  - `test_wide_keyword_resets_earlier_loser` (function, line 4282) `static void test_wide_keyword_resets_earlier_loser(void **state)`
-  - `test_grid_line_names_are_not_tracks` (function, line 4314) `static void test_grid_line_names_are_not_tracks(void **state)`
-  - `test_grid_extras` (function, line 4334) `static void test_grid_extras(void **state)`
-  - `test_layout_sheet_cascade_and_unset` (function, line 4389) `static void test_layout_sheet_cascade_and_unset(void **state)`
-  - `test_inline_outline_longhands` (function, line 4425) `static void test_inline_outline_longhands(void **state)`
-  - `test_inline_border_collapse` (function, line 4456) `static void test_inline_border_collapse(void **state)`
-  - `test_inline_border_spacing` (function, line 4465) `static void test_inline_border_spacing(void **state)`
-  - `test_inline_empty_cells` (function, line 4476) `static void test_inline_empty_cells(void **state)`
-  - `test_inline_caption_side` (function, line 4485) `static void test_inline_caption_side(void **state)`
-  - `test_inline_table_layout` (function, line 4494) `static void test_inline_table_layout(void **state)`
-  - `test_inline_font_variant` (function, line 4503) `static void test_inline_font_variant(void **state)`
-  - `test_inline_hyphens` (function, line 4512) `static void test_inline_hyphens(void **state)`
-  - `test_inline_user_select` (function, line 4522) `static void test_inline_user_select(void **state)`
-  - `test_inline_caret_color` (function, line 4533) `static void test_inline_caret_color(void **state)`
-  - `test_inline_appearance` (function, line 4543) `static void test_inline_appearance(void **state)`
-  - `test_inline_pointer_events` (function, line 4554) `static void test_inline_pointer_events(void **state)`
-  - `test_table_sheet_cascade` (function, line 4565) `static void test_table_sheet_cascade(void **state)`
-  - `test_inline_bg_repeat` (function, line 4580) `static void test_inline_bg_repeat(void **state)`
-  - `test_inline_bg_size` (function, line 4592) `static void test_inline_bg_size(void **state)`
-  - `test_inline_bg_clip_origin_attachment` (function, line 4601) `static void test_inline_bg_clip_origin_attachment(void **state)`
-  - `test_inline_clip_path_inset_sets_clip_edges` (function, line 4627) `static void test_inline_clip_path_inset_sets_clip_edges(void **state)`
-  - `test_inline_clip_path_forms_stacking_context` (function, line 4647) `static void test_inline_clip_path_forms_stacking_context(void **state)`
-  - `test_inline_isolation` (function, line 4655) `static void test_inline_isolation(void **state)`
-  - `test_inline_contain` (function, line 4663) `static void test_inline_contain(void **state)`
-  - `test_inline_content_visibility` (function, line 4678) `static void test_inline_content_visibility(void **state)`
-  - `test_inline_image_rendering` (function, line 4687) `static void test_inline_image_rendering(void **state)`
-  - `test_inline_color_scheme` (function, line 4696) `static void test_inline_color_scheme(void **state)`
-  - `test_inline_accent_color` (function, line 4706) `static void test_inline_accent_color(void **state)`
-  - `test_inline_print_forced_adjust` (function, line 4715) `static void test_inline_print_forced_adjust(void **state)`
-  - `test_inline_mix_blend_mode` (function, line 4729) `static void test_inline_mix_blend_mode(void **state)`
-  - `test_inline_transform_translate` (function, line 4752) `static void test_inline_transform_translate(void **state)`
-  - `test_inline_transform_scale` (function, line 4803) `static void test_inline_transform_scale(void **state)`
-  - `test_inline_transform_rotate` (function, line 4843) `static void test_inline_transform_rotate(void **state)`
-  - `test_inline_transform_skew` (function, line 4873) `static void test_inline_transform_skew(void **state)`
-  - `test_transform_origin` (function, line 4952) `static void test_transform_origin(void **state)`
-  - `test_inline_transform_independent_cascade_combines` (function, line 4994) `static void test_inline_transform_independent_cascade_combines(void **state)`
-  - `test_inline_scroll_margin_padding` (function, line 5027) `static void test_inline_scroll_margin_padding(void **state)`
-  - `test_inline_object_position` (function, line 5062) `static void test_inline_object_position(void **state)`
-  - `test_inline_object_fit` (function, line 5083) `static void test_inline_object_fit(void **state)`
-  - `test_inline_list_style_pos` (function, line 5094) `static void test_inline_list_style_pos(void **state)`
-  - `test_inline_font_kerning` (function, line 5102) `static void test_inline_font_kerning(void **state)`
-  - `test_inline_text_rendering` (function, line 5111) `static void test_inline_text_rendering(void **state)`
-  - `test_inline_font_stretch` (function, line 5121) `static void test_inline_font_stretch(void **state)`
-  - `test_inline_resize` (function, line 5136) `static void test_inline_resize(void **state)`
-  - `test_inline_scroll_behavior` (function, line 5146) `static void test_inline_scroll_behavior(void **state)`
-  - `test_inline_touch_action` (function, line 5154) `static void test_inline_touch_action(void **state)`
-  - `test_inline_overscroll_behavior` (function, line 5166) `static void test_inline_overscroll_behavior(void **state)`
-  - `test_inline_backface_visibility` (function, line 5175) `static void test_inline_backface_visibility(void **state)`
-  - `test_math_min_max_top_level` (function, line 5184) `static void test_math_min_max_top_level(void **state)`
-  - `test_math_clamp` (function, line 5196) `static void test_math_clamp(void **state)`
-  - `test_math_nested_in_calc` (function, line 5206) `static void test_math_nested_in_calc(void **state)`
-  - `test_logical_margin_padding` (function, line 5220) `static void test_logical_margin_padding(void **state)`
-  - `test_logical_inset_and_sizes` (function, line 5246) `static void test_logical_inset_and_sizes(void **state)`
-  - `test_place_shorthands` (function, line 5268) `static void test_place_shorthands(void **state)`
-  - `test_gap_two_value` (function, line 5291) `static void test_gap_two_value(void **state)`
-  - `test_font_shorthand` (function, line 5308) `static void test_font_shorthand(void **state)`
-  - `test_white_space_break_spaces` (function, line 5330) `static void test_white_space_break_spaces(void **state)`
-  - `test_background_rgba_alpha` (function, line 5338) `static void test_background_rgba_alpha(void **state)`
-  - `test_background_clip_text` (function, line 5367) `static void test_background_clip_text(void **state)`
-  - `test_text_fill_color` (function, line 5376) `static void test_text_fill_color(void **state)`
-  - `test_conic_gradient_basic` (function, line 5387) `static void test_conic_gradient_basic(void **state)`
-  - `test_conic_gradient_from_angle` (function, line 5399) `static void test_conic_gradient_from_angle(void **state)`
-  - `test_conic_gradient_pie_hard_stop` (function, line 5413) `static void test_conic_gradient_pie_hard_stop(void **state)`
-  - `test_conic_gradient_deg_positions` (function, line 5428) `static void test_conic_gradient_deg_positions(void **state)`
-  - `test_conic_gradient_fails_closed` (function, line 5438) `static void test_conic_gradient_fails_closed(void **state)`
-  - `test_linear_gradient_positions_emitted` (function, line 5448) `static void test_linear_gradient_positions_emitted(void **state)`
-  - `test_filter_drop_shadow` (function, line 5465) `static void test_filter_drop_shadow(void **state)`
-  - `test_filter_drop_shadow_defaults_and_failclosed` (function, line 5478) `static void test_filter_drop_shadow_defaults_and_failclosed(void **state)`
-  - `test_border_color_alpha` (function, line 5494) `static void test_border_color_alpha(void **state)`
-  - `test_filter_drop_shadow_alpha` (function, line 5509) `static void test_filter_drop_shadow_alpha(void **state)`
-  - `test_backdrop_filter_blur` (function, line 5521) `static void test_backdrop_filter_blur(void **state)`
-  - `test_backdrop_filter_owns_slot` (function, line 5536) `static void test_backdrop_filter_owns_slot(void **state)`
-  - `test_filter_blur_and_grayscale` (function, line 5554) `static void test_filter_blur_and_grayscale(void **state)`
-  - `test_anim_keyframes_resolved_from_sheet` (function, line 5582) `static void test_anim_keyframes_resolved_from_sheet(void **state)`
-  - `test_anim_transform_keyframes_from_sheet` (function, line 5615) `static void test_anim_transform_keyframes_from_sheet(void **state)`
-  - `test_keyframes_overflow_skips_block_not_sheet` (function, line 5686) `static void test_keyframes_overflow_skips_block_not_sheet(void **state)`
-  - `test_vw_resolves_against_render_width` (function, line 5717) `static void test_vw_resolves_against_render_width(void **state)`
-  - `assert_int_equal` (function, line 5753) `assert_int_equal(css_resolve(sh, "div", NULL, (const char *[])`
-  - `test_rem_rebased_on_root_font_size` (function, line 5758) `static void test_rem_rebased_on_root_font_size(void **state)`
-  - `test_rem_rebase_applies_to_box_lengths` (function, line 5770) `static void test_rem_rebase_applies_to_box_lengths(void **state)`
-  - `test_rem_rebase_absent_root_declaration_is_byte_identical` (function, line 5784) `static void test_rem_rebase_absent_root_declaration_is_byte_identical(void **state)`
-  - `test_rem_rebase_honours_root_pseudo_class` (function, line 5796) `static void test_rem_rebase_honours_root_pseudo_class(void **state)`
-  - `test_rem_rebase_skips_at_rule_prelude` (function, line 5806) `static void test_rem_rebase_skips_at_rule_prelude(void **state)`
-  - `test_rem_rebase_leaves_quoted_text_alone` (function, line 5829) `static void test_rem_rebase_leaves_quoted_text_alone(void **state)`
-  - `test_rem_rebase_ignores_identifier_lookalikes` (function, line 5840) `static void test_rem_rebase_ignores_identifier_lookalikes(void **state)`
-  - `test_rem_rebase_62_5_percent_idiom` (function, line 5855) `static void test_rem_rebase_62_5_percent_idiom(void **state)`
-  - `test_media_query_length_honours_its_unit` (function, line 5870) `static void test_media_query_length_honours_its_unit(void **state)`
-  - `assert_int_equal` (function, line 5877) `assert_int_equal(css_parse("@media (min-width: 200em)`
-  - `assert_int_equal` (function, line 5883) `assert_int_equal(css_parse("@media (min-width: 40em)`
-  - `test_clip_rect` (function, line 5891) `static void test_clip_rect(void **state)`
-  - `test_clip_auto` (function, line 5901) `static void test_clip_auto(void **state)`
-  - `grammar` (function, line 5918) `* grammar (spec/css.md), so they parse instead of dropping. */
+  - `test_viewport_units_in_calc_and_mathfn` (function, line 3087) `static void test_viewport_units_in_calc_and_mathfn(void **state)`
+  - `test_viewport_units_font_size` (function, line 3095) `static void test_viewport_units_font_size(void **state)`
+  - `test_viewport_units_junk_fail_closed` (function, line 3103) `static void test_viewport_units_junk_fail_closed(void **state)`
+  - `test_calc_inside_shorthands` (function, line 3116) `static void test_calc_inside_shorthands(void **state)`
+  - `test_calc_with_custom_property` (function, line 3154) `static void test_calc_with_custom_property(void **state)`
+  - `test_box_clamp_anti_dos` (function, line 3161) `static void test_box_clamp_anti_dos(void **state)`
+  - `test_inline_min_width_height` (function, line 3170) `static void test_inline_min_width_height(void **state)`
+  - `test_inline_min_max_height` (function, line 3197) `static void test_inline_min_max_height(void **state)`
+  - `test_box_extension_sheet_cascade` (function, line 3211) `static void test_box_extension_sheet_cascade(void **state)`
+  - `test_inline_text_decoration_color_style` (function, line 3231) `static void test_inline_text_decoration_color_style(void **state)`
+  - `test_inline_text_decoration_thickness` (function, line 3260) `static void test_inline_text_decoration_thickness(void **state)`
+  - `test_inline_aspect_ratio` (function, line 3277) `static void test_inline_aspect_ratio(void **state)`
+  - `test_inline_direction` (function, line 3307) `static void test_inline_direction(void **state)`
+  - `test_inline_outline_offset` (function, line 3316) `static void test_inline_outline_offset(void **state)`
+  - `test_inline_tab_size` (function, line 3328) `static void test_inline_tab_size(void **state)`
+  - `test_box_sheet_cascade_inline_wins` (function, line 3338) `static void test_box_sheet_cascade_inline_wins(void **state)`
+  - `test_position_and_insets` (function, line 3353) `static void test_position_and_insets(void **state)`
+  - `test_float_and_clear` (function, line 3384) `static void test_float_and_clear(void **state)`
+  - `test_visibility` (function, line 3408) `static void test_visibility(void **state)`
+  - `test_overflow` (function, line 3425) `static void test_overflow(void **state)`
+  - `test_cursor` (function, line 3448) `static void test_cursor(void **state)`
+  - `test_animation_shorthand_basic` (function, line 3481) `static void test_animation_shorthand_basic(void **state)`
+  - `test_animation_shorthand_order_free` (function, line 3490) `static void test_animation_shorthand_order_free(void **state)`
+  - `test_animation_shorthand_ignores_bezier` (function, line 3499) `static void test_animation_shorthand_ignores_bezier(void **state)`
+  - `test_animation_none_resets` (function, line 3506) `static void test_animation_none_resets(void **state)`
+  - `test_transition_comma_takes_first` (function, line 3513) `static void test_transition_comma_takes_first(void **state)`
+  - `test_tweener_flex_order` (function, line 3521) `static void test_tweener_flex_order(void **state)`
+  - `test_tweener_flex_factors` (function, line 3527) `static void test_tweener_flex_factors(void **state)`
+  - `test_tweener_pack_vocab` (function, line 3535) `static void test_tweener_pack_vocab(void **state)`
+  - `test_tweener_align` (function, line 3545) `static void test_tweener_align(void **state)`
+  - `test_bg_position_edge_offset` (function, line 3555) `static void test_bg_position_edge_offset(void **state)`
+  - `test_bg_position_center_by_identity` (function, line 3567) `static void test_bg_position_center_by_identity(void **state)`
+  - `test_bg_position_four_value` (function, line 3578) `static void test_bg_position_four_value(void **state)`
+  - `test_bg_position_collision_drops` (function, line 3588) `static void test_bg_position_collision_drops(void **state)`
+  - `test_grid_autofill_marker` (function, line 3598) `static void test_grid_autofill_marker(void **state)`
+  - `test_fontface_matches_sheet_face` (function, line 3611) `static void test_fontface_matches_sheet_face(void **state)`
+  - `test_fontface_no_match_is_zero` (function, line 3623) `static void test_fontface_no_match_is_zero(void **state)`
+  - `test_fontface_case_insensitive` (function, line 3634) `static void test_fontface_case_insensitive(void **state)`
+  - `test_fontface_icon_only_family` (function, line 3645) `static void test_fontface_icon_only_family(void **state)`
+  - `test_fontface_data_url_family_matches` (function, line 3657) `static void test_fontface_data_url_family_matches(void **state)`
+  - `test_fontface_inline_has_no_sheet` (function, line 3679) `static void test_fontface_inline_has_no_sheet(void **state)`
+  - `test_fontface_later_rule_clears` (function, line 3687) `static void test_fontface_later_rule_clears(void **state)`
+  - `test_font_list_normalized` (function, line 3702) `static void test_font_list_normalized(void **state)`
+  - `test_font_list_inline_and_fontface_first_name` (function, line 3720) `static void test_font_list_inline_and_fontface_first_name(void **state)`
+  - `test_placeholder_pseudo_element` (function, line 3736) `static void test_placeholder_pseudo_element(void **state)`
+  - `test_font_size_math_functions` (function, line 3761) `static void test_font_size_math_functions(void **state)`
+  - `test_filter_none_and_default_argument` (function, line 3778) `static void test_filter_none_and_default_argument(void **state)`
+  - `test_logical_borders` (function, line 3792) `static void test_logical_borders(void **state)`
+  - `test_svg_stroke_and_fill_none` (function, line 3810) `static void test_svg_stroke_and_fill_none(void **state)`
+  - `test_text_wrap_balance` (function, line 3825) `static void test_text_wrap_balance(void **state)`
+  - `test_calc_bare_zero_is_number_under_mul` (function, line 3835) `static void test_calc_bare_zero_is_number_under_mul(void **state)`
+  - `test_z_index_auto_claims_slot` (function, line 3843) `static void test_z_index_auto_claims_slot(void **state)`
+  - `test_alignment_keywords` (function, line 3852) `static void test_alignment_keywords(void **state)`
+  - `test_layer_lists_take_first` (function, line 3863) `static void test_layer_lists_take_first(void **state)`
+  - `test_easing_functions_map_to_kinds` (function, line 3874) `static void test_easing_functions_map_to_kinds(void **state)`
+  - `test_env_resolves_insets` (function, line 3888) `static void test_env_resolves_insets(void **state)`
+  - `test_flat_3d_transforms` (function, line 3901) `static void test_flat_3d_transforms(void **state)`
+  - `test_color_calc_and_angle_hue` (function, line 3910) `static void test_color_calc_and_angle_hue(void **state)`
+  - `test_background_shorthand_sets_layer_longhands` (function, line 3923) `static void test_background_shorthand_sets_layer_longhands(void **state)`
+  - `test_background_shorthand_multi_layer_takes_first` (function, line 3945) `static void test_background_shorthand_multi_layer_takes_first(void **state)`
+  - `test_mask_image_url_and_geometry` (function, line 3962) `static void test_mask_image_url_and_geometry(void **state)`
+  - `test_container_query_surely_true_applies` (function, line 3991) `static void test_container_query_surely_true_applies(void **state)`
+  - `test_transform_z_identity` (function, line 4020) `static void test_transform_z_identity(void **state)`
+  - `test_calc_shape_mismatch_drops` (function, line 4037) `static void test_calc_shape_mismatch_drops(void **state)`
+  - `test_bare_ms_box_sizing_drops` (function, line 4045) `static void test_bare_ms_box_sizing_drops(void **state)`
+  - `test_font_without_family_drops` (function, line 4051) `static void test_font_without_family_drops(void **state)`
+  - `test_text_overflow_and_word_break` (function, line 4057) `static void test_text_overflow_and_word_break(void **state)`
+  - `test_box_sizing` (function, line 4089) `static void test_box_sizing(void **state)`
+  - `test_border_shorthand` (function, line 4097) `static void test_border_shorthand(void **state)`
+  - `test_border_longhands` (function, line 4127) `static void test_border_longhands(void **state)`
+  - `test_box_shadow_and_outline` (function, line 4153) `static void test_box_shadow_and_outline(void **state)`
+  - `test_ua_heading_font_size` (function, line 4180) `static void test_ua_heading_font_size(void **state)`
+  - `test_flex_item` (function, line 4200) `static void test_flex_item(void **state)`
+  - `test_flex_align` (function, line 4244) `static void test_flex_align(void **state)`
+  - `test_box_orient_maps_to_flex_direction` (function, line 4275) `static void test_box_orient_maps_to_flex_direction(void **state)`
+  - `test_wide_keyword_resets_earlier_loser` (function, line 4302) `static void test_wide_keyword_resets_earlier_loser(void **state)`
+  - `test_grid_line_names_are_not_tracks` (function, line 4334) `static void test_grid_line_names_are_not_tracks(void **state)`
+  - `test_grid_extras` (function, line 4354) `static void test_grid_extras(void **state)`
+  - `test_layout_sheet_cascade_and_unset` (function, line 4409) `static void test_layout_sheet_cascade_and_unset(void **state)`
+  - `test_inline_outline_longhands` (function, line 4445) `static void test_inline_outline_longhands(void **state)`
+  - `test_inline_border_collapse` (function, line 4476) `static void test_inline_border_collapse(void **state)`
+  - `test_inline_border_spacing` (function, line 4485) `static void test_inline_border_spacing(void **state)`
+  - `test_inline_empty_cells` (function, line 4496) `static void test_inline_empty_cells(void **state)`
+  - `test_inline_caption_side` (function, line 4505) `static void test_inline_caption_side(void **state)`
+  - `test_inline_table_layout` (function, line 4514) `static void test_inline_table_layout(void **state)`
+  - `test_inline_font_variant` (function, line 4523) `static void test_inline_font_variant(void **state)`
+  - `test_inline_hyphens` (function, line 4532) `static void test_inline_hyphens(void **state)`
+  - `test_inline_user_select` (function, line 4542) `static void test_inline_user_select(void **state)`
+  - `test_inline_caret_color` (function, line 4553) `static void test_inline_caret_color(void **state)`
+  - `test_inline_appearance` (function, line 4563) `static void test_inline_appearance(void **state)`
+  - `test_inline_pointer_events` (function, line 4574) `static void test_inline_pointer_events(void **state)`
+  - `test_table_sheet_cascade` (function, line 4585) `static void test_table_sheet_cascade(void **state)`
+  - `test_inline_bg_repeat` (function, line 4600) `static void test_inline_bg_repeat(void **state)`
+  - `test_inline_bg_size` (function, line 4612) `static void test_inline_bg_size(void **state)`
+  - `test_inline_bg_clip_origin_attachment` (function, line 4621) `static void test_inline_bg_clip_origin_attachment(void **state)`
+  - `test_inline_clip_path_inset_sets_clip_edges` (function, line 4647) `static void test_inline_clip_path_inset_sets_clip_edges(void **state)`
+  - `test_inline_clip_path_forms_stacking_context` (function, line 4667) `static void test_inline_clip_path_forms_stacking_context(void **state)`
+  - `test_inline_isolation` (function, line 4675) `static void test_inline_isolation(void **state)`
+  - `test_inline_contain` (function, line 4683) `static void test_inline_contain(void **state)`
+  - `test_inline_content_visibility` (function, line 4698) `static void test_inline_content_visibility(void **state)`
+  - `test_inline_image_rendering` (function, line 4707) `static void test_inline_image_rendering(void **state)`
+  - `test_inline_color_scheme` (function, line 4716) `static void test_inline_color_scheme(void **state)`
+  - `test_inline_accent_color` (function, line 4726) `static void test_inline_accent_color(void **state)`
+  - `test_inline_print_forced_adjust` (function, line 4735) `static void test_inline_print_forced_adjust(void **state)`
+  - `test_inline_mix_blend_mode` (function, line 4749) `static void test_inline_mix_blend_mode(void **state)`
+  - `test_inline_transform_translate` (function, line 4772) `static void test_inline_transform_translate(void **state)`
+  - `test_inline_transform_scale` (function, line 4823) `static void test_inline_transform_scale(void **state)`
+  - `test_inline_transform_rotate` (function, line 4863) `static void test_inline_transform_rotate(void **state)`
+  - `test_inline_transform_skew` (function, line 4893) `static void test_inline_transform_skew(void **state)`
+  - `test_transform_origin` (function, line 4972) `static void test_transform_origin(void **state)`
+  - `test_inline_transform_independent_cascade_combines` (function, line 5014) `static void test_inline_transform_independent_cascade_combines(void **state)`
+  - `test_inline_scroll_margin_padding` (function, line 5047) `static void test_inline_scroll_margin_padding(void **state)`
+  - `test_inline_object_position` (function, line 5082) `static void test_inline_object_position(void **state)`
+  - `test_inline_object_fit` (function, line 5103) `static void test_inline_object_fit(void **state)`
+  - `test_inline_list_style_pos` (function, line 5114) `static void test_inline_list_style_pos(void **state)`
+  - `test_inline_font_kerning` (function, line 5122) `static void test_inline_font_kerning(void **state)`
+  - `test_inline_text_rendering` (function, line 5131) `static void test_inline_text_rendering(void **state)`
+  - `test_inline_font_stretch` (function, line 5141) `static void test_inline_font_stretch(void **state)`
+  - `test_inline_resize` (function, line 5156) `static void test_inline_resize(void **state)`
+  - `test_inline_scroll_behavior` (function, line 5166) `static void test_inline_scroll_behavior(void **state)`
+  - `test_inline_touch_action` (function, line 5174) `static void test_inline_touch_action(void **state)`
+  - `test_inline_overscroll_behavior` (function, line 5186) `static void test_inline_overscroll_behavior(void **state)`
+  - `test_inline_backface_visibility` (function, line 5195) `static void test_inline_backface_visibility(void **state)`
+  - `test_math_min_max_top_level` (function, line 5204) `static void test_math_min_max_top_level(void **state)`
+  - `test_math_clamp` (function, line 5216) `static void test_math_clamp(void **state)`
+  - `test_math_nested_in_calc` (function, line 5226) `static void test_math_nested_in_calc(void **state)`
+  - `test_logical_margin_padding` (function, line 5240) `static void test_logical_margin_padding(void **state)`
+  - `test_logical_inset_and_sizes` (function, line 5266) `static void test_logical_inset_and_sizes(void **state)`
+  - `test_place_shorthands` (function, line 5288) `static void test_place_shorthands(void **state)`
+  - `test_gap_two_value` (function, line 5311) `static void test_gap_two_value(void **state)`
+  - `test_font_shorthand` (function, line 5328) `static void test_font_shorthand(void **state)`
+  - `test_white_space_break_spaces` (function, line 5354) `static void test_white_space_break_spaces(void **state)`
+  - `test_background_rgba_alpha` (function, line 5362) `static void test_background_rgba_alpha(void **state)`
+  - `test_background_clip_text` (function, line 5391) `static void test_background_clip_text(void **state)`
+  - `test_text_fill_color` (function, line 5400) `static void test_text_fill_color(void **state)`
+  - `test_conic_gradient_basic` (function, line 5411) `static void test_conic_gradient_basic(void **state)`
+  - `test_conic_gradient_from_angle` (function, line 5423) `static void test_conic_gradient_from_angle(void **state)`
+  - `test_conic_gradient_pie_hard_stop` (function, line 5437) `static void test_conic_gradient_pie_hard_stop(void **state)`
+  - `test_conic_gradient_deg_positions` (function, line 5452) `static void test_conic_gradient_deg_positions(void **state)`
+  - `test_conic_gradient_fails_closed` (function, line 5462) `static void test_conic_gradient_fails_closed(void **state)`
+  - `test_linear_gradient_positions_emitted` (function, line 5472) `static void test_linear_gradient_positions_emitted(void **state)`
+  - `test_filter_drop_shadow` (function, line 5489) `static void test_filter_drop_shadow(void **state)`
+  - `test_filter_drop_shadow_defaults_and_failclosed` (function, line 5502) `static void test_filter_drop_shadow_defaults_and_failclosed(void **state)`
+  - `test_border_color_alpha` (function, line 5518) `static void test_border_color_alpha(void **state)`
+  - `test_filter_drop_shadow_alpha` (function, line 5533) `static void test_filter_drop_shadow_alpha(void **state)`
+  - `test_backdrop_filter_blur` (function, line 5545) `static void test_backdrop_filter_blur(void **state)`
+  - `test_backdrop_filter_owns_slot` (function, line 5560) `static void test_backdrop_filter_owns_slot(void **state)`
+  - `test_filter_blur_and_grayscale` (function, line 5578) `static void test_filter_blur_and_grayscale(void **state)`
+  - `test_anim_keyframes_resolved_from_sheet` (function, line 5606) `static void test_anim_keyframes_resolved_from_sheet(void **state)`
+  - `test_anim_transform_keyframes_from_sheet` (function, line 5639) `static void test_anim_transform_keyframes_from_sheet(void **state)`
+  - `test_keyframes_overflow_skips_block_not_sheet` (function, line 5710) `static void test_keyframes_overflow_skips_block_not_sheet(void **state)`
+  - `test_vw_resolves_against_render_width` (function, line 5741) `static void test_vw_resolves_against_render_width(void **state)`
+  - `assert_int_equal` (function, line 5777) `assert_int_equal(css_resolve(sh, "div", NULL, (const char *[])`
+  - `test_rem_rebased_on_root_font_size` (function, line 5782) `static void test_rem_rebased_on_root_font_size(void **state)`
+  - `test_rem_rebase_applies_to_box_lengths` (function, line 5794) `static void test_rem_rebase_applies_to_box_lengths(void **state)`
+  - `test_rem_rebase_absent_root_declaration_is_byte_identical` (function, line 5808) `static void test_rem_rebase_absent_root_declaration_is_byte_identical(void **state)`
+  - `test_rem_rebase_honours_root_pseudo_class` (function, line 5820) `static void test_rem_rebase_honours_root_pseudo_class(void **state)`
+  - `test_rem_rebase_skips_at_rule_prelude` (function, line 5830) `static void test_rem_rebase_skips_at_rule_prelude(void **state)`
+  - `test_rem_rebase_leaves_quoted_text_alone` (function, line 5853) `static void test_rem_rebase_leaves_quoted_text_alone(void **state)`
+  - `test_rem_rebase_ignores_identifier_lookalikes` (function, line 5864) `static void test_rem_rebase_ignores_identifier_lookalikes(void **state)`
+  - `test_rem_rebase_62_5_percent_idiom` (function, line 5879) `static void test_rem_rebase_62_5_percent_idiom(void **state)`
+  - `test_media_query_length_honours_its_unit` (function, line 5894) `static void test_media_query_length_honours_its_unit(void **state)`
+  - `assert_int_equal` (function, line 5901) `assert_int_equal(css_parse("@media (min-width: 200em)`
+  - `assert_int_equal` (function, line 5907) `assert_int_equal(css_parse("@media (min-width: 40em)`
+  - `test_clip_rect` (function, line 5915) `static void test_clip_rect(void **state)`
+  - `test_clip_auto` (function, line 5925) `static void test_clip_auto(void **state)`
+  - `grammar` (function, line 5942) `* grammar (spec/css.md), so they parse instead of dropping. */
 static void test_vendor_prefixes(v...`
-  - `test_fontface_local_only_is_alias` (function, line 5958) `static void test_fontface_local_only_is_alias(void **state)`
-  - `test_fontface_local_then_url_keeps_url` (function, line 5976) `static void test_fontface_local_then_url_keeps_url(void **state)`
-  - `test_box_shadow_layers_and_alpha` (function, line 5994) `static void test_box_shadow_layers_and_alpha(void **state)`
-  - `test_grid_template_rows_tracks` (function, line 6019) `static void test_grid_template_rows_tracks(void **state)`
-  - `test_inline_line_height_calc` (function, line 6038) `static void test_inline_line_height_calc(void **state)`
-  - `test_inline_outline_auto` (function, line 6053) `static void test_inline_outline_auto(void **state)`
-  - `test_anim_iterations_huge_is_infinite` (function, line 6067) `static void test_anim_iterations_huge_is_infinite(void **state)`
-  - `test_container_query_real_width` (function, line 6076) `static void test_container_query_real_width(void **state)`
-  - `main` (function, line 6160) `int main(void)`
+  - `test_fontface_local_only_is_alias` (function, line 5982) `static void test_fontface_local_only_is_alias(void **state)`
+  - `test_fontface_local_then_url_keeps_url` (function, line 6000) `static void test_fontface_local_then_url_keeps_url(void **state)`
+  - `test_box_shadow_layers_and_alpha` (function, line 6018) `static void test_box_shadow_layers_and_alpha(void **state)`
+  - `test_grid_template_rows_tracks` (function, line 6043) `static void test_grid_template_rows_tracks(void **state)`
+  - `test_inline_line_height_calc` (function, line 6062) `static void test_inline_line_height_calc(void **state)`
+  - `test_inline_outline_auto` (function, line 6077) `static void test_inline_outline_auto(void **state)`
+  - `test_anim_iterations_huge_is_infinite` (function, line 6091) `static void test_anim_iterations_huge_is_infinite(void **state)`
+  - `test_container_query_real_width` (function, line 6100) `static void test_container_query_real_width(void **state)`
+  - `main` (function, line 6200) `int main(void)`
   - `box` (function, line 234) `* box (CSS 2.1 section 10.8.1). With one line box per line and no separate * parent content edge, they land on the...`
   - `downstream` (function, line 663) `* and deciding whether to fetch happens downstream (render_doc.c) */ assert_string_equal(css_parse_inline(...`
   - `invalid` (function, line 765) `* invalid (fail closed), not silently coerced into some default. */ css_style s = css_parse_inline("color...`
-  - `terminator` (function, line 2066) `* terminator (consumed, not painted);`
+  - `terminator` (function, line 2086) `* terminator (consumed, not painted);`
 - Depends on: `include/css.h`, `include/css_select.h`, `include/css_vars.h`, `include/flex_layout.h`, `include/webfont.h`
 
 ## tests/test_css_atrule.c

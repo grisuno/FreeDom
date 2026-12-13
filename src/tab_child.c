@@ -134,7 +134,11 @@ static uint64_t computed_signature(dom_index *idx) {
 int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
                                 double *font_px, int *inherited) {
     if (cs->doc == NULL || cs->idx == NULL) return -1;
-    uint64_t sig = computed_signature(cs->idx);
+    /* An unchanged mutation count proves an unchanged tree, hence the same signature. */
+    uint64_t gen = dom_mutation_count(cs->idx);
+    uint64_t sig = (cs->computed != NULL && gen == cs->computed_gen) ? cs->computed_sig
+                                                                      : computed_signature(cs->idx);
+    cs->computed_gen = gen;
     if (cs->computed == NULL || sig != cs->computed_sig) {
         pv_computed_free(cs->computed);
         cs->computed = pv_computed_new_cached(cs->doc, cs->last_prefers_dark, cs->extern_css,
@@ -537,6 +541,7 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js,
     }
     /* indexedDB lives in page memory and only for a trusted host (like localStorage in RAM). */
     if (run_js && net_allowed) (void)jd_install_indexeddb(js);
+    if (run_js && net_allowed) (void)jrf_install_navigator(js);
     if (run_js && net_allowed) (void)js_set_memory_limit(js, FC_TRUSTED_JS_HEAP_BYTES);
     /* navigator.geolocation: only a trusted host, only when the user fixed a place. */
     if (run_js && net_allowed && idn_cfg.geo_mode == IDN_GEO_FIXED)
@@ -923,6 +928,8 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)bd->mask_geo[9],
             /* static position of an inline-level out-of-flow box, tanda 108 */
             (int32_t)bd->oof_inline,
+            /* a <button> centres its contents vertically, tanda 125 */
+            (int32_t)bd->vcenter,
         };
         if (tab_write_full(wfd, f, sizeof f) != 0) return -1;
         /* background-image url() text, 2026-07-16: length-prefixed like the run

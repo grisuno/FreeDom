@@ -70,3 +70,10 @@ Un **salto de redirección** tiene por iniciador el salto anterior: `https://evi
 - Espacio de direcciones del documento iniciador por IP real (se aproxima con mismo-sitio e
   iniciador local).
 - `file://` (ya no tiene red).
+
+## El iniciador de un subrecurso (tanda 125, 2026-12-12)
+
+`sf_config.referrer_url` es quien decide si una petición es "del usuario". La ventana nunca lo rellenaba en los
+subrecursos, así que los de una página pública pasaban por navegación del usuario y **alcanzaban la red
+privada**. Ahora lo pone el único punto que prepara subrecursos (`gui_sub_prepare`), y también prefetch,
+webfonts, iframes, vídeo y WebSocket.

@@ -1,6 +1,187 @@
 # Subsystem: src (page 12 of 13)
 Previous: [KB_src_p11.md](KB_src_p11.md)
 
+## src/tab_child_ev.c
+- Doc: write_ws: Writes the WebSocket block of a response: [n:int32] then per op *...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `write_ws` (function, line 17) `int write_ws(int wfd, child_state *cs)`
+  - `write_storage` (function, line 34) `int write_storage(int wfd, child_state *cs)`
+  - `write_opens` (function, line 48) `int write_opens(int wfd, child_state *cs)`
+  - `child_next_timer_ms` (function, line 60) `int32_t child_next_timer_ms(child_state *cs)`
+  - `child_handle_mutation` (function, line 71) `static void child_handle_mutation(int wfd, child_state *cs, int is_tick,
+                        ...`
+  - `child_reply_after_event` (function, line 81) `static void child_reply_after_event(int wfd, child_state *cs, int default_action)`
+  - `child_handle_mutation_ex` (function, line 88) `static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
+                     ...`
+  - `child_handle_click` (function, line 208) `static void child_handle_click(int wfd, child_state *cs, dom_node_id node_id)`
+  - `navigation` (function, line 214) `* the navigation (HTML 7.4.6.4: scroll, then queue hashchange), and the header is written
+ * befo...`
+  - `child_handle_event` (function, line 256) `static void child_handle_event(int wfd, child_state *cs)`
+  - `child_handle_mouse` (function, line 302) `static void child_handle_mouse(int wfd, child_state *cs)`
+  - `geom_parent` (function, line 333) `static dom_node_id geom_parent(void *ctx, dom_node_id n)`
+  - `child_handle_geom` (function, line 341) `static void child_handle_geom(int wfd, child_state *cs, const int32_t *words, size_t n)`
+  - `child_handle_submit` (function, line 368) `static void child_handle_submit(int wfd, child_state *cs, dom_node_id node_id)`
+  - `child_handle_eval` (function, line 401) `static void child_handle_eval(int wfd, child_state *cs, const char *js, size_t len)`
+  - `child_attach_canvases` (function, line 443) `void child_attach_canvases(js_context *js, pv_view *v)`
+  - `child_handle_decode_image` (function, line 456) `static void child_handle_decode_image(int wfd, const char *bytes, size_t len)`
+  - `child_handle_decode_image_data` (function, line 483) `static void child_handle_decode_image_data(int wfd, const char *url, size_t len)`
+  - `gen_session_key` (function, line 503) `static uint64_t gen_session_key(void)`
+  - `tab_worker_run` (function, line 523) `void tab_worker_run(int rfd, int wfd)`
+  - `here` (function, line 129) `* here (click, message, socket, popstate) resolved settles now, not at a timer tick that a * page without timers...`
+  - `tab_write_full` (function, line 188) `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
+  - `EPIPE` (function, line 525) `* surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();`
+  - `tzset` (function, line 541) `* tzset() caches it while syscalls are still unrestricted. */ setenv("TZ", "UTC0", 1);`
+  - `depth` (function, line 556) `* defense in depth (seccomp already excludes open/socket/exec);`
+  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+- Depends on: `src/tab_internal.h`
+
+## src/tab_child_js.c
+- Doc: tab_url_resolve: Plain URL resolution of ref against base (https, or a local file confined to...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `tab_url_resolve` (function, line 21) `static int tab_url_resolve(void *ctx, const char *base, const char *ref,
+                        ...`
+  - `tab_mod_resolve` (function, line 30) `static int tab_mod_resolve(void *host, const char *base, const char *spec,
+                      ...`
+  - `tab_mod_fetch` (function, line 60) `static char *tab_mod_fetch(void *host, const char *url, size_t *len)`
+  - `write_history` (function, line 82) `int write_history(int wfd, child_state *cs)`
+  - `write_scroll` (function, line 114) `int write_scroll(int wfd, child_state *cs)`
+  - `css_text_put` (function, line 155) `static int css_text_put(css_text *t, const char *s, size_t n)`
+  - `css_text_emit` (function, line 172) `static int css_text_emit(void *ctx, const char *s, size_t n)`
+  - `css_text_wrap` (function, line 218) `static int css_text_wrap(css_text *t, const ci_import *cond)`
+  - `sheet_expand` (function, line 247) `static int sheet_expand(child_state *cs, const char *base, const char *body, size_t blen,
+       ...`
+  - `sheets` (function, line 314) `* sheets (their own text is read from the DOM by page_view). Every failure is
+ * fail-open for th...`
+  - `child_prescript_view` (function, line 378) `static pv_view *child_prescript_view(child_state *cs, const char *html, size_t len,
+             ...`
+  - `child_send_preview` (function, line 410) `static void child_send_preview(int wfd, child_state *cs, const hp_script *scripts, size_t n)`
+  - `child_handle_load` (function, line 432) `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
+                  ...`
+  - `swap` (function, line 887) `* display:none hiding an element via class swap (CSS, not
+     * DOM removal). */
+    if (ok && v...`
+  - `does` (function, line 531) `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);`
+  - `libraries` (function, line 555) `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...`
+  - `buffer` (function, line 622) `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...`
+  - `WHERE` (function, line 744) `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...`
+  - `content` (function, line 822) `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...`
+  - `page` (function, line 830) `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...`
+  - `once` (function, line 878) `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);`
+  - `tab_write_full` (function, line 908) `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
+  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
+- Depends on: `include/data_url.h`, `include/js_webgl.h`, `src/tab_internal.h`
+
+## src/tab_internal.h
+- Doc: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `tab_iobuf` (struct, line 64)
+  - `child_state` (struct, line 174)
+  - `net_reply` (struct, line 248)
+  - `css_text` (struct, line 263)
+  - `tab` (struct, line 271)
+  - `tab_net_fn` (struct, line 347)
+  - `tab_spawned` (struct, line 338)
+  - `fd` (type_alias, line 64) `typedef struct tab_iobuf { int fd;`
+  - `status` (type_alias, line 248) `typedef struct net_reply { int32_t status;`
+  - `fn` (type_alias, line 347) `typedef struct tab_net_fn { tab_fetch_fn fn;`
+  - `unchanged` (function, line 221) `* is unchanged (spec/sheet_cache.md);`
+  - `load` (function, line 278) `* subresource requests this load (set per page: host in allow.conf AND js.conf);`
+  - `tab_wflush` (function, line 356) `int tab_wflush(void);`
+  - `tab_write_full` (function, line 357) `int tab_write_full(int fd, const void *buf, size_t n);`
+  - `tab_read_full` (function, line 358) `int tab_read_full(int fd, void *buf, size_t n);`
+  - `child_cq` (function, line 360) `pv_cq_src *child_cq(child_state *cs);`
+  - `child_cq_geometry_changed` (function, line 361) `void child_cq_geometry_changed(child_state *cs);`
+  - `child_sheets` (function, line 362) `shc_cache *child_sheets(child_state *cs);`
+  - `child_reset_page` (function, line 363) `void child_reset_page(child_state *cs);`
+  - `child_computed_style` (function, line 364) `int child_computed_style(child_state *cs, dom_node_id h, css_style *st, double *font_px, int *inherited);`
+  - `child_computed` (function, line 366) `int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);`
+  - `child_fetch` (function, line 367) `int child_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, const char...`
+  - `fd_write_io` (function, line 371) `int fd_write_io(void *c, void *buf, size_t n);`
+  - `child_media_frames` (function, line 372) `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);`
+  - `child_gl_exec` (function, line 373) `int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);`
+  - `child_net_drain` (function, line 374) `void child_net_drain(child_state *cs, int settle_ms);`
+  - `child_start_parser_async` (function, line 375) `int child_start_parser_async(child_state *cs, const char *src);`
+  - `prof_now_ms` (function, line 376) `double prof_now_ms(void);`
+  - `prof_on` (function, line 377) `int prof_on(void);`
+  - `prof_lap` (function, line 378) `void prof_lap(const char *what, double *t0);`
+  - `child_prepare_js` (function, line 379) `void child_prepare_js(child_state *cs);`
+  - `child_load` (function, line 380) `int child_load(child_state *cs, const char *html, size_t len, int run_js, int net_allowed, const char *page_url);`
+  - `write_view` (function, line 382) `int write_view(int wfd, const pv_view *v);`
+  - `write_console` (function, line 383) `int write_console(int wfd, const fb_buffer *log);`
+  - `budget_remaining_ms` (function, line 384) `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms);`
+  - `ctype_is_javascript` (function, line 385) `int ctype_is_javascript(const char *ctype);`
+  - `ctype_is_css` (function, line 386) `int ctype_is_css(const char *ctype);`
+  - `log_external_skip` (function, line 387) `void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src);`
+  - `inject_video_into_view` (function, line 389) `void inject_video_into_view(child_state *cs, pv_view **vp);`
+  - `data_script` (function, line 390) `char *data_script(const char *url, size_t *len);`
+  - `write_history` (function, line 391) `int write_history(int wfd, child_state *cs);`
+  - `child_scroll_margins` (function, line 392) `void child_scroll_margins(child_state *cs, dom_node_id h, double *top, double *bottom);`
+  - `write_scroll` (function, line 393) `int write_scroll(int wfd, child_state *cs);`
+  - `child_handle_load` (function, line 394) `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, int run_js, int net, int reader, int...`
+  - `write_ws` (function, line 398) `int write_ws(int wfd, child_state *cs);`
+  - `write_storage` (function, line 399) `int write_storage(int wfd, child_state *cs);`
+  - `write_opens` (function, line 400) `int write_opens(int wfd, child_state *cs);`
+  - `child_next_timer_ms` (function, line 401) `int32_t child_next_timer_ms(child_state *cs);`
+  - `child_attach_canvases` (function, line 402) `void child_attach_canvases(js_context *js, pv_view *v);`
+  - `tab_worker_run` (function, line 403) `void tab_worker_run(int rfd, int wfd);`
+  - `ignore_sigpipe` (function, line 404) `void ignore_sigpipe(void);`
+  - `tab_refresh_alive` (function, line 405) `void tab_refresh_alive(tab *t);`
+  - `read_field` (function, line 406) `int read_field(int fd, char **out, size_t *out_len);`
+  - `read_view` (function, line 407) `int read_view(int fd, pv_view **out);`
+  - `read_console` (function, line 408) `int read_console(int fd, fb_buffer *out);`
+  - `write_op` (function, line 409) `int write_op(tab *t, uint8_t op);`
+  - `tab_retire_batch` (function, line 412) `void tab_retire_batch(tab *t);`
+  - `tab_subreq_permitted` (function, line 413) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
+  - `tab_write_reply` (function, line 414) `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen, const char *rctype, const char...`
+  - `tab_fetch_with` (function, line 416) `int tab_fetch_with(tab_fetch_fn fn, void *fctx, rqm_ask ask, const char *method, const char *url, const char *body...`
+  - `tab_fetch_one` (function, line 419) `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, size_t blen, const...`
+  - `tab_read_subreq_fields` (function, line 422) `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen, char **rawh, size_t *hlen);`
+  - `tab_op_budget_us` (function, line 424) `int64_t tab_op_budget_us(const tab *t);`
+  - `tab_serve_subreq` (function, line 425) `int tab_serve_subreq(tab *t, int net_granted, int css_granted);`
+  - `tab_net_fn_free` (function, line 426) `void tab_net_fn_free(void *p);`
+  - `tab_batch_fill` (function, line 427) `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs, sqb_res *out);`
+  - `tl_rbuf` (variable, line 354) `extern _Thread_local tab_iobuf tl_rbuf;`
+  - `tl_wbuf` (variable, line 355) `extern _Thread_local tab_iobuf tl_wbuf;`
+  - `FREEDOM_TAB_INTERNAL_H` (macro, line 7) `#define FREEDOM_TAB_INTERNAL_H`
+  - `TAB_IOBUF_BYTES` (macro, line 63) `#define TAB_IOBUF_BYTES`
+  - `TAB_SCREEN_W` (macro, line 89) `#define TAB_SCREEN_W`
+  - `TAB_SCREEN_H` (macro, line 90) `#define TAB_SCREEN_H`
+  - `TAB_WIRE_HEAD_N` (macro, line 94) `#define TAB_WIRE_HEAD_N`
+  - `TAB_WIRE_A_N` (macro, line 95) `#define TAB_WIRE_A_N`
+  - `TAB_WIRE_B_N` (macro, line 96) `#define TAB_WIRE_B_N`
+  - `TAB_WIRE_BOX_F_N` (macro, line 97) `#define TAB_WIRE_BOX_F_N`
+  - `TAB_WIRE_GRID_N` (macro, line 98) `#define TAB_WIRE_GRID_N`
+  - `TAB_MAX_RUNS` (macro, line 102) `#define TAB_MAX_RUNS`
+  - `PV_MAX_CONTAINERS_WIRE` (macro, line 106) `#define PV_MAX_CONTAINERS_WIRE`
+  - `TAB_MAX_URL` (macro, line 109) `#define TAB_MAX_URL`
+  - `TAB_MAX_WS_MSG` (macro, line 123) `#define TAB_MAX_WS_MSG`
+  - `TAB_MAX_STORAGE` (macro, line 127) `#define TAB_MAX_STORAGE`
+  - `TAB_MAX_HIST_OPS` (macro, line 131) `#define TAB_MAX_HIST_OPS`
+  - `TAB_MAX_HIST_BYTES` (macro, line 132) `#define TAB_MAX_HIST_BYTES`
+  - `TAB_FRAME_OPENER_BIT` (macro, line 134) `#define TAB_FRAME_OPENER_BIT`
+  - `TAB_NET_FRAMES_BIT` (macro, line 135) `#define TAB_NET_FRAMES_BIT`
+  - `TAB_NET_WEBGL_BIT` (macro, line 136) `#define TAB_NET_WEBGL_BIT`
+  - `TAB_MAX_OPEN_BYTES` (macro, line 137) `#define TAB_MAX_OPEN_BYTES`
+  - `TAB_MAX_GEOM_WORDS` (macro, line 140) `#define TAB_MAX_GEOM_WORDS`
+  - `TAB_MAX_ASYNC_PENDING` (macro, line 154) `#define TAB_MAX_ASYNC_PENDING`
+  - `TAB_MAX_NET_ROUNDS` (macro, line 155) `#define TAB_MAX_NET_ROUNDS`
+  - `TAB_ASYNC_THREADS` (macro, line 156) `#define TAB_ASYNC_THREADS`
+  - `TAB_MAX_BATCH_BYTES` (macro, line 157) `#define TAB_MAX_BATCH_BYTES`
+  - `TAB_MAX_SUBREQ` (macro, line 161) `#define TAB_MAX_SUBREQ`
+  - `TAB_MAX_SUBRESOURCE` (macro, line 162) `#define TAB_MAX_SUBRESOURCE`
+  - `TAB_MAX_JS_JOBS` (macro, line 163) `#define TAB_MAX_JS_JOBS`
+  - `TAB_CQ_REDERIVE_MAX` (macro, line 239) `#define TAB_CQ_REDERIVE_MAX`
+  - `TAB_MAX_EXTERN_CSS` (macro, line 259) `#define TAB_MAX_EXTERN_CSS`
+  - `TAB_CANCEL_POLL_MS` (macro, line 350) `#define TAB_CANCEL_POLL_MS`
+- Depends on: `include/anchor.h`, `include/anti_fp.h`, `include/box_tree.h`, `include/css.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_gradient.h`, `include/css_import.h`, `include/data_url.h`, `include/dom.h`, `include/flex_layout.h`, `include/freebug.h`, `include/freedom_config.h`, `include/html_parse.h`, `include/identity.h`, `include/image_decode.h`, `include/import_map.h`, `include/js_canvas.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_media.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/link_nav.h`, `include/media_frames.h`, `include/os_sandbox.h`, `include/page_view.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/sheet_cache.h`, `include/subreq_batch.h`, `include/svg_raster.h`, `include/tab.h`, `include/url.h`, `include/util.h`, `include/wamr_glue.h`, `include/web_storage.h`
+- Imported by: `src/tab.c`, `src/tab_child.c`, `src/tab_child_ev.c`, `src/tab_child_js.c`, `src/tab_parent.c`
+
 ## src/tab_parent.c
 - Doc: tab_batch: The batch, created on first use: with a stable fetcher it owns a copy of the pair and...
 - Layer: utility
@@ -10,84 +191,84 @@ Previous: [KB_src_p11.md](KB_src_p11.md)
   - `tab_batch_run` (function, line 36) `static int tab_batch_run(void *vt, const sqb_req *rq, sqb_res *out)`
   - `tab_batch` (function, line 46) `static sqb *tab_batch(tab *t)`
   - `tab_submit_async` (function, line 69) `static int tab_submit_async(tab *t, int net_granted, int css_granted)`
-  - `tab_serve_netwait` (function, line 93) `static int tab_serve_netwait(tab *t)`
-  - `tab_serve_media` (function, line 124) `static int tab_serve_media(tab *t, int net_granted)`
-  - `tab_serve_gl` (function, line 146) `static int tab_serve_gl(tab *t, int net_granted)`
-  - `tab_take_preview` (function, line 172) `static int tab_take_preview(tab *t)`
-  - `tab_serve_tag` (function, line 187) `static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted)`
-  - `tab_batch_discard` (function, line 198) `static void tab_batch_discard(tab *t)`
-  - `hist_ops_free` (function, line 206) `static void hist_ops_free(tab_hist_op *ops, size_t n)`
-  - `is_activation_event` (function, line 271) `static int is_activation_event(const char *type)`
-  - `open_urls_free` (function, line 280) `static void open_urls_free(char **u, size_t n)`
-  - `read_opens` (function, line 291) `static tab_status read_opens(tab *t, const char *page_url, int gesture,
+  - `tab_serve_netwait` (function, line 95) `static int tab_serve_netwait(tab *t)`
+  - `tab_serve_media` (function, line 126) `static int tab_serve_media(tab *t, int net_granted)`
+  - `tab_serve_gl` (function, line 148) `static int tab_serve_gl(tab *t, int net_granted)`
+  - `tab_take_preview` (function, line 174) `static int tab_take_preview(tab *t)`
+  - `tab_serve_tag` (function, line 189) `static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted)`
+  - `tab_batch_discard` (function, line 200) `static void tab_batch_discard(tab *t)`
+  - `hist_ops_free` (function, line 208) `static void hist_ops_free(tab_hist_op *ops, size_t n)`
+  - `is_activation_event` (function, line 273) `static int is_activation_event(const char *type)`
+  - `open_urls_free` (function, line 282) `static void open_urls_free(char **u, size_t n)`
+  - `read_opens` (function, line 293) `static tab_status read_opens(tab *t, const char *page_url, int gesture,
                          ...`
-  - `ws_ops_free` (function, line 337) `static void ws_ops_free(tab_ws_op *ops, size_t n)`
-  - `read_ws` (function, line 346) `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)`
-  - `read_scroll` (function, line 413) `static tab_status read_scroll(tab *t, tab_page *out)`
-  - `gate_js_nav` (function, line 439) `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,
+  - `ws_ops_free` (function, line 339) `static void ws_ops_free(tab_ws_op *ops, size_t n)`
+  - `read_ws` (function, line 348) `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)`
+  - `read_scroll` (function, line 415) `static tab_status read_scroll(tab *t, tab_page *out)`
+  - `gate_js_nav` (function, line 445) `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,
        ...`
-  - `tab_load` (function, line 461) `tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)`
-  - `tab_set_preview` (function, line 465) `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx)`
-  - `tab_set_cancel` (function, line 471) `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx)`
-  - `wait_reply` (function, line 476) `static int wait_reply(tab *t)`
-  - `tab_load_ex` (function, line 488) `tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out)`
-  - `tab_load_full` (function, line 492) `tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url,
+  - `tab_load` (function, line 467) `tab_status tab_load(tab *t, const char *html, size_t len, tab_page *out)`
+  - `tab_set_preview` (function, line 471) `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx)`
+  - `tab_set_cancel` (function, line 477) `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx)`
+  - `wait_reply` (function, line 482) `static int wait_reply(tab *t)`
+  - `tab_load_ex` (function, line 494) `tab_status tab_load_ex(tab *t, const char *html, size_t len, int run_js, tab_page *out)`
+  - `tab_load_full` (function, line 498) `tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_url,
             ...`
-  - `tab_click` (function, line 712) `tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)`
-  - `do_click_at` (function, line 716) `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...`
-  - `tab_click_at` (function, line 731) `tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out)`
-  - `tab_tick` (function, line 736) `tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)`
-  - `do_submit` (function, line 746) `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)`
-  - `tab_submit` (function, line 774) `tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)`
-  - `tab_dispatch_event` (function, line 822) `tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
+  - `tab_click` (function, line 719) `tab_status tab_click(tab *t, dom_node_id node_id, tab_page *out)`
+  - `do_click_at` (function, line 723) `static tab_status do_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *...`
+  - `tab_click_at` (function, line 738) `tab_status tab_click_at(tab *t, dom_node_id node_id, int client_x, int client_y, tab_page *out)`
+  - `tab_tick` (function, line 743) `tab_status tab_tick(tab *t, int elapsed_ms, tab_page *out)`
+  - `do_submit` (function, line 753) `static tab_status do_submit(tab *t, dom_node_id node_id, int *prevented)`
+  - `tab_submit` (function, line 781) `tab_status tab_submit(tab *t, dom_node_id node_id, int *prevented)`
+  - `tab_dispatch_event` (function, line 829) `tab_status tab_dispatch_event(tab *t, dom_node_id node_id,
                               const ch...`
-  - `tab_dispatch_mouse` (function, line 866) `tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
+  - `tab_dispatch_mouse` (function, line 873) `tab_status tab_dispatch_mouse(tab *t, dom_node_id node_id,
                               const ch...`
-  - `tab_read_view` (function, line 876) `tab_status tab_read_view(tab *t, tab_page *out)`
-  - `tab_await_result` (function, line 880) `static tab_status tab_await_result(tab *t)`
-  - `tab_await_result_inner` (function, line 888) `static tab_status tab_await_result_inner(tab *t)`
-  - `tab_read_view_ex` (function, line 897) `static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture)`
-  - `tab_eval` (function, line 1019) `tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)`
-  - `tab_decode_image_op` (function, line 1060) `static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, size_t len,
+  - `tab_read_view` (function, line 883) `tab_status tab_read_view(tab *t, tab_page *out)`
+  - `tab_await_result` (function, line 887) `static tab_status tab_await_result(tab *t)`
+  - `tab_await_result_inner` (function, line 895) `static tab_status tab_await_result_inner(tab *t)`
+  - `tab_read_view_ex` (function, line 904) `static tab_status tab_read_view_ex(tab *t, tab_page *out, int gesture)`
+  - `tab_eval` (function, line 1026) `tab_status tab_eval(tab *t, const char *js, size_t len, tab_eval_result *out)`
+  - `tab_decode_image_op` (function, line 1067) `static tab_status tab_decode_image_op(tab *t, uint8_t op, const char *bytes, size_t len,
         ...`
-  - `tab_decode_image` (function, line 1107) `tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out)`
-  - `tab_decode_image_data_url` (function, line 1114) `tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out)`
-  - `tab_alive` (function, line 1128) `int tab_alive(const tab *t)`
-  - `tab_child_pid` (function, line 1134) `pid_t tab_child_pid(const tab *t)`
-  - `tab_close` (function, line 1138) `void tab_close(tab *t)`
-  - `dispose_main` (function, line 1159) `static void *dispose_main(void *arg)`
-  - `tab_dispose` (function, line 1161) `void tab_dispose(tab *t)`
-  - `tab_page_free` (function, line 1169) `void tab_page_free(tab_page *p)`
-  - `tab_eval_result_free` (function, line 1205) `void tab_eval_result_free(tab_eval_result *r)`
-  - `tab_image_free` (function, line 1214) `void tab_image_free(tab_image *img)`
-  - `tab_geometry_send` (function, line 1226) `static tab_status tab_geometry_send(tab *t, const int32_t *buf, size_t words)`
-  - `geometry_encode` (function, line 1244) `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)`
-  - `tab_set_geometry` (function, line 1254) `tab_status tab_set_geometry(tab *t, const jg_table *g)`
-  - `job_discard` (function, line 1268) `static void job_discard(tab *t)`
-  - `tab_async_sync` (function, line 1281) `static void tab_async_sync(tab *t)`
-  - `deliver_input` (function, line 1303) `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)`
-  - `job_main` (function, line 1321) `static void *job_main(void *arg)`
-  - `tab_async_fd` (function, line 1340) `int tab_async_fd(tab *t)`
-  - `tab_async_busy` (function, line 1349) `int tab_async_busy(const tab *t)`
-  - `tab_async_done` (function, line 1353) `int tab_async_done(const tab *t)`
-  - `job_start` (function, line 1360) `static tab_status job_start(tab *t)`
-  - `tab_tick_async` (function, line 1373) `tab_status tab_tick_async(tab *t, int elapsed_ms)`
-  - `tab_input_async` (function, line 1383) `tab_status tab_input_async(tab *t, iq_item *in)`
-  - `tab_geometry_async` (function, line 1398) `tab_status tab_geometry_async(tab *t, const jg_table *g)`
-  - `tab_async_finish` (function, line 1413) `tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)`
-  - `tab_popstate` (function, line 1435) `tab_status tab_popstate(tab *t, int index, tab_page *out)`
-  - `do_ws_event` (function, line 1442) `static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
+  - `tab_decode_image` (function, line 1114) `tab_status tab_decode_image(tab *t, const uint8_t *bytes, size_t len, tab_image *out)`
+  - `tab_decode_image_data_url` (function, line 1121) `tab_status tab_decode_image_data_url(tab *t, const char *data_url, tab_image *out)`
+  - `tab_alive` (function, line 1135) `int tab_alive(const tab *t)`
+  - `tab_child_pid` (function, line 1141) `pid_t tab_child_pid(const tab *t)`
+  - `tab_close` (function, line 1145) `void tab_close(tab *t)`
+  - `dispose_main` (function, line 1166) `static void *dispose_main(void *arg)`
+  - `tab_dispose` (function, line 1168) `void tab_dispose(tab *t)`
+  - `tab_page_free` (function, line 1176) `void tab_page_free(tab_page *p)`
+  - `tab_eval_result_free` (function, line 1212) `void tab_eval_result_free(tab_eval_result *r)`
+  - `tab_image_free` (function, line 1221) `void tab_image_free(tab_image *img)`
+  - `tab_geometry_send` (function, line 1233) `static tab_status tab_geometry_send(tab *t, const int32_t *buf, size_t words)`
+  - `geometry_encode` (function, line 1251) `static int32_t *geometry_encode(const jg_table *g, size_t *words_out)`
+  - `tab_set_geometry` (function, line 1261) `tab_status tab_set_geometry(tab *t, const jg_table *g)`
+  - `job_discard` (function, line 1275) `static void job_discard(tab *t)`
+  - `tab_async_sync` (function, line 1288) `static void tab_async_sync(tab *t)`
+  - `deliver_input` (function, line 1310) `static tab_status deliver_input(tab *t, const iq_item *in, tab_page *out)`
+  - `job_main` (function, line 1328) `static void *job_main(void *arg)`
+  - `tab_async_fd` (function, line 1347) `int tab_async_fd(tab *t)`
+  - `tab_async_busy` (function, line 1356) `int tab_async_busy(const tab *t)`
+  - `tab_async_done` (function, line 1360) `int tab_async_done(const tab *t)`
+  - `job_start` (function, line 1367) `static tab_status job_start(tab *t)`
+  - `tab_tick_async` (function, line 1380) `tab_status tab_tick_async(tab *t, int elapsed_ms)`
+  - `tab_input_async` (function, line 1390) `tab_status tab_input_async(tab *t, iq_item *in)`
+  - `tab_geometry_async` (function, line 1405) `tab_status tab_geometry_async(tab *t, const jg_table *g)`
+  - `tab_async_finish` (function, line 1420) `tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)`
+  - `tab_popstate` (function, line 1442) `tab_status tab_popstate(tab *t, int index, tab_page *out)`
+  - `do_ws_event` (function, line 1449) `static tab_status do_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
  ...`
-  - `tab_ws_event` (function, line 1461) `tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
+  - `tab_ws_event` (function, line 1468) `tab_status tab_ws_event(tab *t, int id, int kind, int code, const char *data, size_t len,
        ...`
-  - `tab_set_storage` (function, line 1467) `void tab_set_storage(tab *t, const char *blob, size_t len)`
-  - `tab_anchor_free` (function, line 1480) `void tab_anchor_free(tab_anchor *a)`
-  - `tab_anchor_query` (function, line 1486) `tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url,
+  - `tab_set_storage` (function, line 1474) `void tab_set_storage(tab *t, const char *blob, size_t len)`
+  - `tab_anchor_free` (function, line 1487) `void tab_anchor_free(tab_anchor *a)`
+  - `tab_anchor_query` (function, line 1493) `tab_status tab_anchor_query(tab *t, const char *fragment, const char *push_url,
                  ...`
-  - `tab_anchor_query_ex` (function, line 1491) `tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url,
+  - `tab_anchor_query_ex` (function, line 1498) `tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_url,
               ...`
   - `tab_async_join` (function, line 21) `static void tab_async_join(tab *t);`
-  - `tab_write_full` (function, line 1231) `&& tab_write_full(t->req_fd, &words, sizeof words) == 0 && tab_write_full(t->req_fd, buf, words * sizeof *buf) == 0);`
+  - `tab_write_full` (function, line 1238) `&& tab_write_full(t->req_fd, &words, sizeof words) == 0 && tab_write_full(t->req_fd, buf, words * sizeof *buf) == 0);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `src/tab_internal.h`
 
@@ -280,208 +461,6 @@ Previous: [KB_src_p11.md](KB_src_p11.md)
   - `ui_layout_free` (function, line 91) `void ui_layout_free(ui_layout *lay)`
   - `ui_clamp_scroll` (function, line 99) `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines)`
 - Depends on: `include/ui.h`
-
-## src/url.c
-- Doc: ci_prefix: produced; every assembly is bounded and reports overflow rather than truncate....
-- Layer: utility
-- Language: c
-- Symbols:
-  - `ci_prefix` (function, line 20) `static int ci_prefix(const char *haystack, const char *prefix)`
-  - `copy_checked` (function, line 32) `static int copy_checked(char *out, size_t outsz, const char *src)`
-  - `cat_checked` (function, line 40) `static int cat_checked(char *out, size_t outsz, const char *src)`
-  - `ncat_checked` (function, line 49) `static int ncat_checked(char *out, size_t outsz, const char *src, size_t n)`
-  - `url_has_scheme` (function, line 59) `int url_has_scheme(const char *s)`
-  - `url_is_https` (function, line 73) `int url_is_https(const char *s)`
-  - `url_validate_https` (function, line 80) `url_status url_validate_https(const char *url)`
-  - `url_authority_len` (function, line 91) `size_t url_authority_len(const char *url)`
-  - `out_pop_segment` (function, line 102) `static void out_pop_segment(char *out, size_t *olen)`
-  - `url_remove_dot_segments` (function, line 109) `url_status url_remove_dot_segments(const char *path, char *out, size_t outsz)`
-  - `dir_len` (function, line 159) `static size_t dir_len(const char *base)`
-  - `url_resolve_https` (function, line 170) `url_status url_resolve_https(const char *base, const char *ref,
-                             char...`
-  - `is_space` (function, line 218) `static int is_space(int c)`
-  - `is_unreserved` (function, line 222) `static int is_unreserved(int c)`
-  - `append_query_encoded` (function, line 229) `static int append_query_encoded(char *out, size_t outsz, const char *src)`
-  - `assumed` (function, line 254) `* assumed (the caller already routed whitespace to search). */
-static int looks_like_host(const c...`
-  - `build_search` (function, line 303) `static url_status build_search(const char *query, char *out, size_t outsz)`
-  - `url_omnibox` (function, line 309) `url_status url_omnibox(const char *input, url_omni_kind *kind, char *out, size_t outsz)`
-  - `host_equals` (function, line 378) `static int host_equals(const url_parts *p, const char *want)`
-  - `query_find_q` (function, line 393) `static const char *query_find_q(const char *search, size_t len, size_t *vlen)`
-  - `url_search_rewrite` (function, line 411) `url_status url_search_rewrite(const char *url, char *out, size_t outsz)`
-  - `url_extract_userinfo` (function, line 431) `url_status url_extract_userinfo(const char *url, char *out, size_t outsz,
-                       ...`
-  - `url_is_file` (function, line 525) `int url_is_file(const char *s)`
-  - `url_file_path` (function, line 531) `const char *url_file_path(const char *s)`
-  - `url_resolve_file` (function, line 535) `url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz)`
-  - `url_split` (function, line 584) `url_status url_split(const char *url, url_parts *out)`
-  - `copy_bounded` (function, line 645) `static url_status copy_bounded(char *out, size_t outsz, const char *a, size_t alen,
-             ...`
-  - `url_history_target` (function, line 654) `url_status url_history_target(const char *base, const char *ref, char *out, size_t outsz)`
-  - `url_split_location` (function, line 688) `url_status url_split_location(const char *url, url_parts *out)`
-  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
-- Depends on: `include/url.h`
-
-## src/video_controls.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `finite4` (function, line 7) `static int finite4(double a, double b, double c, double d)`
-  - `in_rect` (function, line 11) `static int in_rect(const vcl_rect *r, double px, double py)`
-  - `vcl_layout` (function, line 15) `int vcl_layout(double x, double y, double w, double h, vcl_geom *g)`
-  - `vcl_clamp_frac` (function, line 34) `double vcl_clamp_frac(double f)`
-  - `vcl_hit` (function, line 39) `vcl_hit_kind vcl_hit(const vcl_geom *g, const vcl_rect *video, double px, double py,
-            ...`
-  - `vcl_seg_duration` (function, line 54) `double vcl_seg_duration(double d)`
-  - `vcl_total` (function, line 59) `double vcl_total(const hls_playlist *pl)`
-  - `vcl_segment_at` (function, line 66) `size_t vcl_segment_at(const hls_playlist *pl, double t, double *start)`
-  - `vcl_segment_start` (function, line 82) `double vcl_segment_start(const hls_playlist *pl, size_t idx)`
-  - `vcl_position` (function, line 90) `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total)`
-  - `vcl_format_time` (function, line 99) `size_t vcl_format_time(double seconds, char *buf, size_t cap)`
-- Depends on: `include/video_controls.h`
-
-## src/video_pick.c
-- Doc: Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `vpk_first_video` (function, line 15) `const char *vpk_first_video(const pv_view *v)`
-  - `vpk_for_frame` (function, line 26) `const char *vpk_for_frame(const pv_view *frame_view, const char *top_video)`
-- Depends on: `include/video_pick.h`
-
-## src/wamr_glue.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `rt_of` (function, line 16) `static wasm_module_inst_t rt_of(struct wasm_instance_t *inst)`
-  - `wg_set_budget` (function, line 20) `int wg_set_budget(struct wasm_instance_t *inst, int instructions)`
-  - `wg_memory` (function, line 29) `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size)`
-  - `wg_memory_grow` (function, line 42) `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta)`
-  - `wg_quiet` (function, line 53) `void wg_quiet(void)`
-  - `wg_prime_stack` (function, line 57) `void wg_prime_stack(void)`
-  - `wg_malloc` (function, line 67) `static void *wg_malloc(unsigned int size)`
-  - `memcpy` (function, line 71) `memcpy(p, &(size_t)`
-  - `wg_free` (function, line 76) `static void wg_free(void *ptr)`
-  - `wg_realloc` (function, line 85) `static void *wg_realloc(void *ptr, unsigned int size)`
-  - `memcpy` (function, line 94) `memcpy(q, &(size_t)`
-  - `wg_engine_new` (function, line 99) `struct wasm_engine_t *wg_engine_new(size_t budget)`
-  - `wg_heap_used` (function, line 109) `size_t wg_heap_used(void)`
-  - `configuration` (function, line 3) `* configuration (WAMR_CFLAGS);`
-  - `WG_HDR` (macro, line 65) `#define WG_HDR`
-- Depends on: `include/wamr_glue.h`
-
-## src/web_storage.c
-- Doc: utf8_ok: Well-formed UTF-8, allowing encoded surrogates (WTF-8): a JS string may hold a lone...
-- Layer: data_access
-- Language: c
-- Symbols:
-  - `wst_origin` (struct, line 12)
-  - `wst_db` (struct, line 20)
-  - `key_ref` (struct, line 54)
-  - `get_u32` (function, line 25) `static uint32_t get_u32(const unsigned char *p)`
-  - `utf8_ok` (function, line 32) `static int utf8_ok(const unsigned char *s, size_t n)`
-  - `key_cmp` (function, line 56) `static int key_cmp(const void *a, const void *b)`
-  - `check` (function, line 65) `static int check(const char *blob, size_t len, size_t *bytes_out)`
-  - `wst_decode_check` (function, line 101) `int wst_decode_check(const char *blob, size_t len)`
-  - `wst_new` (function, line 105) `wst_db *wst_new(void)`
-  - `wst_free` (function, line 109) `void wst_free(wst_db *db)`
-  - `find` (function, line 118) `static wst_origin *find(const wst_db *db, const char *origin)`
-  - `wst_encode` (function, line 125) `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len)`
-  - `wst_replace` (function, line 140) `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len)`
-  - `wst_origin_bytes` (function, line 175) `size_t wst_origin_bytes(const wst_db *db, const char *origin)`
-  - `wst_foreach` (function, line 181) `int wst_foreach(const char *blob, size_t len,
-                void (*fn)(void *ctx, const char *k...`
-  - `put_u32` (function, line 201) `static void put_u32(char *b, uint32_t v)`
-  - `wst_pack` (function, line 206) `int wst_pack(const char *const *keys, const size_t *klens,
-             const char *const *vals, ...`
-- Depends on: `include/web_storage.h`
-
-## src/webcaps.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wc_safe` (function, line 12) `wc_caps wc_safe(void)`
-  - `wc_derive` (function, line 17) `wc_caps wc_derive(wc_input in)`
-  - `wc_from_flags` (function, line 45) `wc_caps wc_from_flags(bool js, bool css, bool images)`
-  - `wc_render_caps` (function, line 56) `rdp_caps wc_render_caps(wc_caps c)`
-  - `wc_tick_quota` (function, line 63) `int wc_tick_quota(const wc_caps *c)`
-- Depends on: `include/webcaps.h`
-
-## src/webfont.c
-- Doc: ci_eq_span: #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c)...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `is_ws` (function, line 19) `static int is_ws(char c)`
-  - `lower_ch` (function, line 23) `static int lower_ch(char c)`
-  - `ci_eq_span` (function, line 28) `static int ci_eq_span(const char *s, size_t n, const char *kw)`
-  - `wf_list_free` (function, line 49) `void wf_list_free(wf_list *l)`
-  - `wf_ref_move` (function, line 64) `void wf_ref_move(wf_ref *dst, wf_ref *src)`
-  - `wf_supported_format` (function, line 74) `int wf_supported_format(const char *fmt)`
-  - `emit_slot` (function, line 86) `static wf_ref *emit_slot(wf_list *out)`
-  - `emit_family_format` (function, line 101) `static void emit_family_format(wf_ref *r, const char *family, const char *format)`
-  - `span_is_data` (function, line 117) `static int span_is_data(const char *span, size_t slen)`
-  - `emit` (function, line 129) `static void emit(wf_list *out, const char *family,
-                 const char *url, size_t ulen,...`
-  - `emit_data` (function, line 145) `static void emit_data(wf_list *out, const char *family,
-                      const char *span, s...`
-  - `scan_face_block` (function, line 182) `static void scan_face_block(const char *s, size_t bstart, size_t bend,
-                          ...`
-  - `lower_ch` (function, line 313) `&& lower_ch(s[k]) == 's' && k + 3 < bend
-                && lower_ch(s[k + 1]) == 'r' && lower_ch...`
-  - `wf_scan` (function, line 429) `int wf_scan(const char *css, size_t len, wf_list *out)`
-  - `candidates` (function, line 7) `* understanding just far enough to find candidates (family + first url() per * src entry + weight/style descriptors);`
-- Depends on: `include/data_url.h`, `include/webfont.h`
-
-## src/webfont_load.c
-- Doc: wf_key: size_t k = 0; while (PREF[i][k] != '\0') ++k; size_t j = 0; for (; j < k; ++j) { char a...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wf_key` (struct, line 46)
-  - `wf_cursor` (struct, line 56)
-  - `hash` (type_alias, line 46) `typedef struct wf_key { unsigned hash;`
-  - `fetch` (type_alias, line 56) `typedef struct wf_cursor { wf_fetch_fn fetch;`
-  - `ctype_ok` (function, line 24) `static int ctype_ok(const char *ct)`
-  - `key_find` (function, line 67) `static int key_find(wf_key *keys, size_t nkeys, unsigned h, int b, int i)`
-  - `scan_inline` (function, line 179) `static void scan_inline(const char *html, size_t len, const char *page_url,
-                     ...`
-  - `document_pass` (function, line 230) `static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                   ...`
-  - `wf_load_document` (function, line 265) `int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                     co...`
-  - `wf_prefetch_document` (function, line 271) `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                   ...`
-  - `here` (function, line 22) `* filtered here (a "" hint may still name one);`
-  - `ref` (function, line 168) `* their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);`
-  - `WF_DATA_URL_MAX` (macro, line 92) `#define WF_DATA_URL_MAX`
-- Depends on: `include/data_url.h`, `include/text_shape.h`, `include/url.h`, `include/webfont.h`, `include/webfont_load.h`
-
-## src/wl_display.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wd_index` (function, line 13) `static int wd_index(const char *name, unsigned long *idx)`
-  - `wd_pick` (function, line 27) `int wd_pick(const char *const *names, size_t n, char *out, size_t cap)`
-  - `wd_resolve_env` (function, line 42) `int wd_resolve_env(void)`
-  - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
-  - `WD_PREFIX` (macro, line 8) `#define WD_PREFIX`
-  - `WD_PREFIX_LEN` (macro, line 9) `#define WD_PREFIX_LEN`
-  - `WD_MAX_NAMES` (macro, line 10) `#define WD_MAX_NAMES`
-  - `WD_NAME_MAX` (macro, line 11) `#define WD_NAME_MAX`
-- Depends on: `include/wl_display.h`
-
-## src/wl_guard.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wl_guard` (struct, line 19)
-  - `guard_main` (function, line 26) `static void *guard_main(void *arg)`
-  - `wlg_start` (function, line 45) `wl_guard *wlg_start(struct wl_display *display)`
-  - `wlg_stop` (function, line 61) `void wlg_stop(wl_guard *g)`
-  - `_DEFAULT_SOURCE` (macro, line 5) `#define _DEFAULT_SOURCE`
-  - `WLG_POLL_MS` (macro, line 17) `#define WLG_POLL_MS`
-- Depends on: `include/wl_guard.h`
 
 
 Next: [KB_src_p13.md](KB_src_p13.md)

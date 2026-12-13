@@ -30,45 +30,40 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Imported by: `fuzz/fuzz_anchor.c`, `gui/bui_window.h`, `src/anchor.c`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_tab.c`
 
 ## include/anti_fp.h
-- Doc: fp_accept_language_header: #define FP_SEC_FETCH_DEST_NAV  "document" #define...
+- Doc: fp_accept_language_header: #define FP_USER_AGENT \ "Mozilla/5.0 (X11; Linux x86_64; rv:153.0)...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `fp_timer_resolution_ms` (function, line 52) `uint64_t fp_timer_resolution_ms(void);`
-  - `fp_coarsen_time_ms` (function, line 53) `uint64_t fp_coarsen_time_ms(uint64_t raw_ms);`
-  - `fp_user_agent` (function, line 57) `const char *fp_user_agent(void);`
-  - `fp_accept_language` (function, line 58) `const char *fp_accept_language(void);`
-  - `fp_accept_language_header` (function, line 59) `const char *fp_accept_language_header(void);`
-  - `fp_timezone` (function, line 60) `const char *fp_timezone(void);`
-  - `fp_platform` (function, line 61) `const char *fp_platform(void);`
-  - `fp_vendor` (function, line 62) `const char *fp_vendor(void);`
-  - `fp_hardware_concurrency` (function, line 63) `int fp_hardware_concurrency(void);`
-  - `fp_device_memory_gb` (function, line 64) `int fp_device_memory_gb(void);`
-  - `properties` (function, line 67) `* Legacy navigator properties (Hito 30b): normalized Firefox values shared by * js_env and the network layer so JS...`
-  - `fp_app_code_name` (function, line 71) `const char *fp_app_code_name(void);`
-  - `fp_product` (function, line 72) `const char *fp_product(void);`
-  - `fp_app_name` (function, line 73) `const char *fp_app_name(void);`
-  - `fp_product_sub` (function, line 74) `const char *fp_product_sub(void);`
-  - `fp_oscpu` (function, line 75) `const char *fp_oscpu(void);`
-  - `fp_build_id` (function, line 76) `const char *fp_build_id(void);`
-  - `fp_max_touch_points` (function, line 77) `int fp_max_touch_points(void);`
-  - `fp_on_line` (function, line 78) `int fp_on_line(void);`
-  - `fp_cookie_enabled` (function, line 79) `int fp_cookie_enabled(void);`
-  - `fp_bucket_screen` (function, line 83) `void fp_bucket_screen(int w, int h, int *out_w, int *out_h);`
-  - `fp_perturb` (function, line 88) `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key);`
-  - `domain` (function, line 91) `* registrable domain (eTLD+1). Same (session_key, domain) => same key (poisoning * is stable within a site);`
-  - `probability` (function, line 93) `* keys with overwhelming probability (canvas/audio noise is not linkable across * sites, defeating cross-origin...`
-  - `fp_origin_key` (function, line 98) `uint64_t fp_origin_key(uint64_t session_key, const char *registrable_domain);`
+  - `fp_timer_resolution_ms` (function, line 38) `uint64_t fp_timer_resolution_ms(void);`
+  - `fp_coarsen_time_ms` (function, line 39) `uint64_t fp_coarsen_time_ms(uint64_t raw_ms);`
+  - `fp_user_agent` (function, line 43) `const char *fp_user_agent(void);`
+  - `fp_accept_language` (function, line 44) `const char *fp_accept_language(void);`
+  - `fp_accept_language_header` (function, line 45) `const char *fp_accept_language_header(void);`
+  - `fp_timezone` (function, line 46) `const char *fp_timezone(void);`
+  - `fp_platform` (function, line 47) `const char *fp_platform(void);`
+  - `fp_vendor` (function, line 48) `const char *fp_vendor(void);`
+  - `fp_hardware_concurrency` (function, line 49) `int fp_hardware_concurrency(void);`
+  - `fp_device_memory_gb` (function, line 50) `int fp_device_memory_gb(void);`
+  - `properties` (function, line 53) `* Legacy navigator properties (Hito 30b): normalized Firefox values shared by * js_env and the network layer so JS...`
+  - `fp_app_code_name` (function, line 57) `const char *fp_app_code_name(void);`
+  - `fp_product` (function, line 58) `const char *fp_product(void);`
+  - `fp_app_name` (function, line 59) `const char *fp_app_name(void);`
+  - `fp_product_sub` (function, line 60) `const char *fp_product_sub(void);`
+  - `fp_oscpu` (function, line 61) `const char *fp_oscpu(void);`
+  - `fp_build_id` (function, line 62) `const char *fp_build_id(void);`
+  - `fp_max_touch_points` (function, line 63) `int fp_max_touch_points(void);`
+  - `fp_on_line` (function, line 64) `int fp_on_line(void);`
+  - `fp_cookie_enabled` (function, line 65) `int fp_cookie_enabled(void);`
+  - `fp_bucket_screen` (function, line 69) `void fp_bucket_screen(int w, int h, int *out_w, int *out_h);`
+  - `fp_perturb` (function, line 74) `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key);`
+  - `domain` (function, line 77) `* registrable domain (eTLD+1). Same (session_key, domain) => same key (poisoning * is stable within a site);`
+  - `probability` (function, line 79) `* keys with overwhelming probability (canvas/audio noise is not linkable across * sites, defeating cross-origin...`
+  - `fp_origin_key` (function, line 84) `uint64_t fp_origin_key(uint64_t session_key, const char *registrable_domain);`
   - `FREEDOM_ANTI_FP_H` (macro, line 2) `#define FREEDOM_ANTI_FP_H`
   - `FP_TIMER_RESOLUTION_MS` (macro, line 22) `#define FP_TIMER_RESOLUTION_MS`
   - `FP_USER_AGENT` (macro, line 31) `#define FP_USER_AGENT`
   - `FP_ACCEPT_LANGUAGE` (macro, line 33) `#define FP_ACCEPT_LANGUAGE`
   - `FP_ACCEPT_LANGUAGE_HEADER` (macro, line 34) `#define FP_ACCEPT_LANGUAGE_HEADER`
-  - `FP_ACCEPT_HEADER_NAV` (macro, line 40) `#define FP_ACCEPT_HEADER_NAV`
-  - `FP_SEC_FETCH_DEST_NAV` (macro, line 45) `#define FP_SEC_FETCH_DEST_NAV`
-  - `FP_SEC_FETCH_MODE_NAV` (macro, line 46) `#define FP_SEC_FETCH_MODE_NAV`
-  - `FP_SEC_FETCH_SITE_NONE` (macro, line 47) `#define FP_SEC_FETCH_SITE_NONE`
-  - `FP_SEC_FETCH_USER_ON` (macro, line 48) `#define FP_SEC_FETCH_USER_ON`
 - Imported by: `include/secure_fetch.h`, `src/anti_fp.c`, `src/identity.c`, `src/js_env.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_anti_fp.c`, `tests/test_identity.c`
 
 ## include/app_menu.h
@@ -183,26 +178,26 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
 - Language: h
 - Symbols:
   - `bt_node` (struct, line 67)
-  - `bt_positioned` (struct, line 148)
-  - `bt_status` (enum, line 155)
+  - `bt_positioned` (struct, line 149)
+  - `bt_status` (enum, line 156)
   - `display` (type_alias, line 66) `typedef struct bt_node { bx_display display;`
-  - `box_index` (type_alias, line 148) `typedef struct bt_positioned { size_t box_index;`
+  - `box_index` (type_alias, line 149) `typedef struct bt_positioned { size_t box_index;`
   - `closed` (function, line 34) `* fails closed (BT_ERR_RANGE) instead of overflowing the stack. */ #define BT_MAX_DEPTH 64u #define BT_MAX_CHILDREN...`
   - `one` (function, line 101) `* of forcing them all onto one (flex-wrap);`
-  - `line` (function, line 117) `* its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a...`
-  - `node` (function, line 164) `* node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller...`
-  - `bt_position_of` (function, line 204) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const...`
-  - `flow` (function, line 212) `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
-  - `bottom` (function, line 219) `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
-  - `placed` (function, line 226) `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
-  - `bt_box_hidden` (function, line 244) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);`
-  - `bt_in_subtree` (function, line 250) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);`
-  - `bt_oof_anchor` (function, line 264) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `bt_oof_root` (function, line 265) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `bt_fixed_pinned` (function, line 277) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);`
-  - `insets` (function, line 281) `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
-  - `bt_containing_block` (function, line 291) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...`
-  - `bt_defer_roots` (function, line 314) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...`
+  - `line` (function, line 118) `* its line (already resolved from align-self / the * container's align-items by the caller). */ /* this node as a...`
+  - `node` (function, line 165) `* node (x/y parent-relative, w/h border-box). display:none nodes get a zero rect and * take no space. The caller...`
+  - `bt_position_of` (function, line 205) `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y, const...`
+  - `flow` (function, line 213) `* position is where the box would have started in flow (CSS 2.2 §10.3.7/§10.6.4);`
+  - `bottom` (function, line 220) `* bottom with auto top still anchors bottom (R8). * `placed` (may be NULL) marks which boxes have an in-flow rect in...`
+  - `placed` (function, line 227) `* box counts as placed (legacy behaviour). * bt_resolve_positioning delegates with NULL arrays (legacy behaviour)....`
+  - `bt_box_hidden` (function, line 245) `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid);`
+  - `bt_in_subtree` (function, line 251) `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid);`
+  - `bt_oof_anchor` (function, line 265) `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `bt_oof_root` (function, line 266) `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `bt_fixed_pinned` (function, line 278) `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid);`
+  - `insets` (function, line 282) `* minus the two insets (px half + per-mille half of cb), an auto/unset inset * counting 0, never below 0. *both (may...`
+  - `bt_containing_block` (function, line 292) `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i, const double *box_x, const double *box_y...`
+  - `bt_defer_roots` (function, line 315) `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox, const bt_positioned *pos, size_t npos, const char...`
   - `FREEDOM_BOX_TREE_H` (macro, line 2) `#define FREEDOM_BOX_TREE_H`
   - `BT_MAX_DEPTH` (macro, line 35) `#define BT_MAX_DEPTH`
   - `BT_MAX_CHILDREN` (macro, line 36) `#define BT_MAX_CHILDREN`

@@ -120,6 +120,7 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
 - Depends on: `include/box_blur.h`
 
 ## tests/test_box_hit.c
+- Doc: test_descendant_beats_smaller_ancestor: A child that overflows a narrower parent is still the...
 - Layer: testing
 - Language: c
 - Symbols:
@@ -127,7 +128,8 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `test_half_open_edges` (function, line 28) `static void test_half_open_edges(void **state)`
   - `test_ties_layer_then_order` (function, line 37) `static void test_ties_layer_then_order(void **state)`
   - `test_degenerate_skipped` (function, line 50) `static void test_degenerate_skipped(void **state)`
-  - `main` (function, line 66) `int main(void)`
+  - `test_descendant_beats_smaller_ancestor` (function, line 68) `static void test_descendant_beats_smaller_ancestor(void **state)`
+  - `main` (function, line 84) `int main(void)`
 - Depends on: `include/box_hit.h`
 
 ## tests/test_box_style.c

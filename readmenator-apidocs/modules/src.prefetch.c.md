@@ -45,7 +45,7 @@ flowchart LR
 
 ### `attr_span`
 
-`struct` | [src/prefetch.c:65](../../src/prefetch.c#L65)
+`struct` | [src/prefetch.c:66](../../src/prefetch.c#L66)
 
 ```c
 typedef struct attr_span
@@ -59,7 +59,7 @@ typedef struct attr_span
 
 ### `pf_scan`
 
-`function` | [src/prefetch.c:133](../../src/prefetch.c#L133)
+`function` | [src/prefetch.c:134](../../src/prefetch.c#L134)
 
 ```c
 int pf_scan(const char *html, size_t len, pf_list *out)
@@ -79,7 +79,7 @@ Fills out (owns the URLs; free with pf_list_free). Comment, <script> and <style>
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pf_scan`](#pf_scan) (include/prefetch.h:62).
+> **Inherited:** Documentation from [`pf_scan`](#pf_scan) (include/prefetch.h:63).
 
 *Calls:* [`emit`](src.css_internal.h.md#emit)
 
@@ -91,7 +91,7 @@ Fills out (owns the URLs; free with pf_list_free). Comment, <script> and <style>
 
 ### `pf_list_free`
 
-`function` | [src/prefetch.c:202](../../src/prefetch.c#L202)
+`function` | [src/prefetch.c:203](../../src/prefetch.c#L203)
 
 ```c
 void pf_list_free(pf_list *l)
@@ -111,7 +111,7 @@ void pf_list_free(pf_list *l)
 
 ### `pf_scan_imports`
 
-`function` | [src/prefetch.c:247](../../src/prefetch.c#L247)
+`function` | [src/prefetch.c:248](../../src/prefetch.c#L248)
 
 ```c
 size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap)
@@ -136,7 +136,7 @@ size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], siz
 
 ### `pf_pool_add`
 
-`function` | [src/prefetch.c:294](../../src/prefetch.c#L294)
+`function` | [src/prefetch.c:295](../../src/prefetch.c#L295)
 
 ```c
 int pf_pool_add(pf_pool *p, const char *url)
@@ -155,7 +155,7 @@ Returns 1 when added, 0 when already known, full, or the pool is not running.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pf_pool_add`](#pf_pool_add) (include/prefetch.h:127).
+> **Inherited:** Documentation from [`pf_pool_add`](#pf_pool_add) (include/prefetch.h:129).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -165,7 +165,7 @@ Returns 1 when added, 0 when already known, full, or the pool is not running.
 
 ### `pf_pool_start`
 
-`function` | [src/prefetch.c:393](../../src/prefetch.c#L393)
+`function` | [src/prefetch.c:397](../../src/prefetch.c#L397)
 
 ```c
 int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls, pf_fetch_fn fetch, void *ctx)
@@ -191,7 +191,7 @@ int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls, pf_fetch_fn
 
 ### `pf_pool_take`
 
-`function` | [src/prefetch.c:450](../../src/prefetch.c#L450)
+`function` | [src/prefetch.c:455](../../src/prefetch.c#L455)
 
 ```c
 int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype)
@@ -215,7 +215,7 @@ On a hit (url matches an unconsumed job) WAITS for that job and MOVES the result
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pf_pool_take`](#pf_pool_take) (include/prefetch.h:145).
+> **Inherited:** Documentation from [`pf_pool_take`](#pf_pool_take) (include/prefetch.h:147).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -227,7 +227,7 @@ On a hit (url matches an unconsumed job) WAITS for that job and MOVES the result
 
 ### `pf_find_importmap`
 
-`function` | [src/prefetch.c:489](../../src/prefetch.c#L489)
+`function` | [src/prefetch.c:494](../../src/prefetch.c#L494)
 
 ```c
 int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n)
@@ -246,7 +246,7 @@ Span of the first <script type=importmap> body in html (pure, bounded): 1 with [
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pf_find_importmap`](#pf_find_importmap) (include/prefetch.h:115).
+> **Inherited:** Documentation from [`pf_find_importmap`](#pf_find_importmap) (include/prefetch.h:117).
 
 *Called by:* [`pf_pool_start_page`](#pf_pool_start_page)
 
@@ -256,7 +256,7 @@ Span of the first <script type=importmap> body in html (pure, bounded): 1 with [
 
 ### `pf_pool_start_page`
 
-`function` | [src/prefetch.c:510](../../src/prefetch.c#L510)
+`function` | [src/prefetch.c:515](../../src/prefetch.c#L515)
 
 ```c
 int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url, int css_grant, int js_grant, pf_fetch_fn fetch, void *ctx)
@@ -287,7 +287,7 @@ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *pag
 
 ### `pf_pool_finish`
 
-`function` | [src/prefetch.c:546](../../src/prefetch.c#L546)
+`function` | [src/prefetch.c:554](../../src/prefetch.c#L554)
 
 ```c
 void pf_pool_finish(pf_pool *p)
@@ -303,7 +303,7 @@ Blocks until in-flight fetches end (bounded by the fetcher's timeouts). Idempote
 |---|---|---|---|
 | `p` | `pf_pool *` |  |  |
 
-> **Inherited:** Documentation from [`pf_pool_finish`](#pf_pool_finish) (include/prefetch.h:151).
+> **Inherited:** Documentation from [`pf_pool_finish`](#pf_pool_finish) (include/prefetch.h:153).
 
 *Calls:* [`im_free`](include.import_map.h.md#im_free)
 
@@ -313,7 +313,7 @@ Blocks until in-flight fetches end (bounded by the fetcher's timeouts). Idempote
 
 ### `pf_pooled_fetch`
 
-`function` | [src/prefetch.c:567](../../src/prefetch.c#L567)
+`function` | [src/prefetch.c:575](../../src/prefetch.c#L575)
 
 ```c
 int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype)
@@ -357,7 +357,7 @@ int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char 
 
 ### `PF_MAX_URL`
 
-`macro` | [src/prefetch.c:24](../../src/prefetch.c#L24)
+`macro` | [src/prefetch.c:25](../../src/prefetch.c#L25)
 
 ```c
 #define PF_MAX_URL

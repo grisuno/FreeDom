@@ -168,6 +168,9 @@ int jd_fire_event(js_context *ctx, dom_node_id node_id,
  * button is the mouse button: -1 = none/move, 0 = left, 1 = middle, 2 = right.
  * Returns 1 if the default action should proceed, 0 if a handler called
  * preventDefault(). ctx == NULL => 1 (fail-open). */
+/* document.activeElement when the page has a focused element, else DOM_NODE_NONE. */
+dom_node_id jd_focus_node(js_context *ctx);
+
 int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,
                         const char *event_type,
                         int client_x, int client_y, int button);

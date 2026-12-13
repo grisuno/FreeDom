@@ -65,16 +65,19 @@ src of the first playable PV_VIDEO run or NULL.
 `function` `const` | [include/video_pick.h:23](../../include/video_pick.h#L23)
 
 ```c
-const char *vpk_for_frame(const pv_view *frame_view, const char *top_video);
+const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video);
 ```
 
-Video for a click on a live frame's box: the frame's own first video, else top_video (the top document's first video, extracted by the worker's iframe scan; NULL or "" when none), else NULL.
+Video for a click on a live frame's box: the frame's own first video, else frame_video (what vpk_scan_document found in the frame's markup), else top_video (the top document's first video), else NULL.
+
+Either string may be NULL or "".
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `frame_view` | `pv_view *` |  |  |
+| `frame_video` | `char *` |  |  |
 | `top_video` | `char *` |  |  |
 
 **Returns:** `char *`

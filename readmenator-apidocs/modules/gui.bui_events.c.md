@@ -27,7 +27,7 @@ flowchart LR
     n_src_browser_c__browser_set_status["browser.browser_set_status"]
     n_gui_bui_shared_h__fetch_job_free["bui_shared.fetch_job_free"]
     n_gui_bui_nav_c__gui_navigate["bui_nav.gui_navigate"]
-    n_gui_bui_shared_h__do_load["bui_shared.do_load"]
+    n_gui_bui_shared_h__do_load_as["bui_shared.do_load_as"]
     n_gui_bui_shared_h__fonts_drop["bui_shared.fonts_drop"]
     n_gui_bui_shared_h__load_launch["bui_shared.load_launch"]
     n_gui_bui_shared_h__render_apply["bui_shared.render_apply"]
@@ -50,7 +50,7 @@ flowchart LR
     n_gui_bui_events_c__preview_drop -.-> n_gui_bui_shared_h__fetch_job_free
     n_gui_bui_events_c__preview_step -.-> n_gui_bui_shared_h__fetch_job_free
     n_gui_bui_events_c__deliver_fetch_result -.-> n_gui_bui_nav_c__gui_navigate
-    n_gui_bui_events_c__deliver_fetch_result -.-> n_gui_bui_shared_h__do_load
+    n_gui_bui_events_c__deliver_fetch_result -.-> n_gui_bui_shared_h__do_load_as
     n_gui_bui_events_c__deliver_fetch_result -.-> n_gui_bui_shared_h__fonts_drop
     n_gui_bui_events_c__deliver_fetch_result -.-> n_gui_bui_shared_h__load_launch
     n_gui_bui_events_c__deliver_fetch_result -.-> n_gui_bui_shared_h__now_ms
@@ -154,7 +154,7 @@ void deliver_fetch_result(browser_window *w, fetch_job *j)
 | `w` | `browser_window *` |  |  |
 | `j` | `fetch_job *` |  |  |
 
-*Calls:* [`preview_drop`](#preview_drop), [`redraw`](#redraw), [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load`](gui.bui_shared.h.md#do_load), [`fonts_drop`](gui.bui_shared.h.md#fonts_drop), [`load_launch`](gui.bui_shared.h.md#load_launch), [`now_ms`](gui.bui_shared.h.md#now_ms), [`render_apply`](gui.bui_shared.h.md#render_apply), [`show_fetch_error`](gui.bui_shared.h.md#show_fetch_error), [`sf_resolve_redirect`](src.secure_fetch.c.md#sf_resolve_redirect)
+*Calls:* [`preview_drop`](#preview_drop), [`redraw`](#redraw), [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load_as`](gui.bui_shared.h.md#do_load_as), [`fonts_drop`](gui.bui_shared.h.md#fonts_drop), [`load_launch`](gui.bui_shared.h.md#load_launch), [`now_ms`](gui.bui_shared.h.md#now_ms), [`render_apply`](gui.bui_shared.h.md#render_apply), [`show_fetch_error`](gui.bui_shared.h.md#show_fetch_error), [`sf_resolve_redirect`](src.secure_fetch.c.md#sf_resolve_redirect)
 
 *Called by:* [`drain_fetch_results`](#drain_fetch_results)
 
@@ -242,7 +242,7 @@ void submit_form_now(browser_window *w, const rd_block *rep)
 | `w` | `browser_window *` |  |  |
 | `rep` | `rd_block *` |  |  |
 
-*Calls:* [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load`](gui.bui_shared.h.md#do_load), [`do_submit_post`](gui.bui_shared.h.md#do_submit_post), [`find_input_state`](gui.bui_shared.h.md#find_input_state), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable), [`now_ms`](gui.bui_shared.h.md#now_ms), [`browser_set_status`](src.browser.c.md#browser_set_status), [`fm_build`](src.form.c.md#fm_build)
+*Calls:* [`gui_navigate`](gui.bui_nav.c.md#gui_navigate), [`do_load`](gui.bui_shared.h.md#do_load), [`do_load_as`](gui.bui_shared.h.md#do_load_as), [`do_submit_post`](gui.bui_shared.h.md#do_submit_post), [`find_input_state`](gui.bui_shared.h.md#find_input_state), [`input_is_editable`](gui.bui_shared.h.md#input_is_editable), [`now_ms`](gui.bui_shared.h.md#now_ms), [`browser_set_status`](src.browser.c.md#browser_set_status), [`fm_build`](src.form.c.md#fm_build)
 
 ---
 

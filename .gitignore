@@ -186,3 +186,4 @@ tests/parity/hosts/cache/
 tests/parity/hosts/prefs.bin
 tests/parity/hosts/profile.key
 dist-deb/
+build-asan/

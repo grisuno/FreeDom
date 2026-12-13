@@ -54,7 +54,7 @@ typedef struct sqb_job
 
 ### `sqb`
 
-`struct` | [src/subreq_batch.c:23](../../src/subreq_batch.c#L23)
+`struct` | [src/subreq_batch.c:24](../../src/subreq_batch.c#L24)
 
 ```c
 struct sqb
@@ -68,7 +68,7 @@ struct sqb
 
 ### `sqb_new`
 
-`function` | [src/subreq_batch.c:97](../../src/subreq_batch.c#L97)
+`function` | [src/subreq_batch.c:99](../../src/subreq_batch.c#L99)
 
 ```c
 sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx)
@@ -92,7 +92,7 @@ sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx)
 
 ### `sqb_new_owned`
 
-`function` | [src/subreq_batch.c:101](../../src/subreq_batch.c#L101)
+`function` | [src/subreq_batch.c:103](../../src/subreq_batch.c#L103)
 
 ```c
 sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *))
@@ -111,7 +111,7 @@ sqb_new whose ctx the batch OWNS: free_ctx(ctx) runs once the batch is freed AND
 
 **Returns:** `sqb *`
 
-> **Inherited:** Documentation from [`sqb_new_owned`](#sqb_new_owned) (include/subreq_batch.h:40).
+> **Inherited:** Documentation from [`sqb_new_owned`](#sqb_new_owned) (include/subreq_batch.h:42).
 
 *Called by:* [`sqb_new`](#sqb_new)
 
@@ -121,7 +121,7 @@ sqb_new whose ctx the batch OWNS: free_ctx(ctx) runs once the batch is freed AND
 
 ### `sqb_submit`
 
-`function` | [src/subreq_batch.c:127](../../src/subreq_batch.c#L127)
+`function` | [src/subreq_batch.c:129](../../src/subreq_batch.c#L129)
 
 ```c
 int sqb_submit(sqb *b, int refused, const sqb_req *req)
@@ -141,7 +141,7 @@ Returns 0, or -1 when full / out of memory (nothing queued: the caller must answ
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`sqb_submit`](#sqb_submit) (include/subreq_batch.h:47).
+> **Inherited:** Documentation from [`sqb_submit`](#sqb_submit) (include/subreq_batch.h:49).
 
 ---
 
@@ -149,7 +149,7 @@ Returns 0, or -1 when full / out of memory (nothing queued: the caller must answ
 
 ### `sqb_count`
 
-`function` | [src/subreq_batch.c:154](../../src/subreq_batch.c#L154)
+`function` | [src/subreq_batch.c:159](../../src/subreq_batch.c#L159)
 
 ```c
 size_t sqb_count(const sqb *b)
@@ -169,7 +169,7 @@ size_t sqb_count(const sqb *b)
 
 ### `sqb_wait_all`
 
-`function` | [src/subreq_batch.c:156](../../src/subreq_batch.c#L156)
+`function` | [src/subreq_batch.c:161](../../src/subreq_batch.c#L161)
 
 ```c
 void sqb_wait_all(sqb *b)
@@ -183,7 +183,7 @@ Joins every running request.
 |---|---|---|---|
 | `b` | `sqb *` |  |  |
 
-> **Inherited:** Documentation from [`sqb_wait_all`](#sqb_wait_all) (include/subreq_batch.h:50).
+> **Inherited:** Documentation from [`sqb_wait_all`](#sqb_wait_all) (include/subreq_batch.h:52).
 
 *Called by:* [`sqb_reset`](#sqb_reset)
 
@@ -193,7 +193,7 @@ Joins every running request.
 
 ### `sqb_wait_ready`
 
-`function` | [src/subreq_batch.c:169](../../src/subreq_batch.c#L169)
+`function` | [src/subreq_batch.c:174](../../src/subreq_batch.c#L174)
 
 ```c
 size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap)
@@ -214,7 +214,7 @@ Those results are valid through sqb_result.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`sqb_wait_ready`](#sqb_wait_ready) (include/subreq_batch.h:56).
+> **Inherited:** Documentation from [`sqb_wait_ready`](#sqb_wait_ready) (include/subreq_batch.h:58).
 
 ---
 
@@ -222,7 +222,7 @@ Those results are valid through sqb_result.
 
 ### `sqb_remove`
 
-`function` | [src/subreq_batch.c:191](../../src/subreq_batch.c#L191)
+`function` | [src/subreq_batch.c:196](../../src/subreq_batch.c#L196)
 
 ```c
 void sqb_remove(sqb *b, const size_t *idx, size_t k)
@@ -238,7 +238,7 @@ Joins and frees the jobs at the k ascending indices (unfinished or out-of-range 
 | `idx` | `size_t *` |  |  |
 | `k` | `size_t` |  |  |
 
-> **Inherited:** Documentation from [`sqb_remove`](#sqb_remove) (include/subreq_batch.h:59).
+> **Inherited:** Documentation from [`sqb_remove`](#sqb_remove) (include/subreq_batch.h:61).
 
 ---
 
@@ -246,7 +246,7 @@ Joins and frees the jobs at the k ascending indices (unfinished or out-of-range 
 
 ### `sqb_result`
 
-`function` `const` | [src/subreq_batch.c:213](../../src/subreq_batch.c#L213)
+`function` `const` | [src/subreq_batch.c:218](../../src/subreq_batch.c#L218)
 
 ```c
 const sqb_res *sqb_result(const sqb *b, size_t i)
@@ -263,7 +263,7 @@ Valid after sqb_wait_all, for i < sqb_count.
 
 **Returns:** `sqb_res *`
 
-> **Inherited:** Documentation from [`sqb_result`](#sqb_result) (include/subreq_batch.h:52).
+> **Inherited:** Documentation from [`sqb_result`](#sqb_result) (include/subreq_batch.h:54).
 
 ---
 
@@ -271,7 +271,7 @@ Valid after sqb_wait_all, for i < sqb_count.
 
 ### `sqb_reset`
 
-`function` | [src/subreq_batch.c:217](../../src/subreq_batch.c#L217)
+`function` | [src/subreq_batch.c:222](../../src/subreq_batch.c#L222)
 
 ```c
 void sqb_reset(sqb *b)
@@ -285,7 +285,7 @@ Joins (waits for) and frees every job and result; the batch is reusable.
 |---|---|---|---|
 | `b` | `sqb *` |  |  |
 
-> **Inherited:** Documentation from [`sqb_reset`](#sqb_reset) (include/subreq_batch.h:61).
+> **Inherited:** Documentation from [`sqb_reset`](#sqb_reset) (include/subreq_batch.h:63).
 
 *Calls:* [`sqb_wait_all`](#sqb_wait_all)
 
@@ -295,7 +295,7 @@ Joins (waits for) and frees every job and result; the batch is reusable.
 
 ### `sqb_abandon`
 
-`function` | [src/subreq_batch.c:224](../../src/subreq_batch.c#L224)
+`function` | [src/subreq_batch.c:229](../../src/subreq_batch.c#L229)
 
 ```c
 void sqb_abandon(sqb *b)
@@ -311,7 +311,7 @@ The batch is empty and reusable.
 |---|---|---|---|
 | `b` | `sqb *` |  |  |
 
-> **Inherited:** Documentation from [`sqb_abandon`](#sqb_abandon) (include/subreq_batch.h:43).
+> **Inherited:** Documentation from [`sqb_abandon`](#sqb_abandon) (include/subreq_batch.h:45).
 
 *Called by:* [`sqb_free`](#sqb_free)
 
@@ -321,7 +321,7 @@ The batch is empty and reusable.
 
 ### `sqb_free`
 
-`function` | [src/subreq_batch.c:247](../../src/subreq_batch.c#L247)
+`function` | [src/subreq_batch.c:252](../../src/subreq_batch.c#L252)
 
 ```c
 void sqb_free(sqb *b)
@@ -337,7 +337,7 @@ Never waits.
 |---|---|---|---|
 | `b` | `sqb *` |  |  |
 
-> **Inherited:** Documentation from [`sqb_free`](#sqb_free) (include/subreq_batch.h:64).
+> **Inherited:** Documentation from [`sqb_free`](#sqb_free) (include/subreq_batch.h:66).
 
 *Calls:* [`sqb_abandon`](#sqb_abandon)
 

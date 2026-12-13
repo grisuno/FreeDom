@@ -561,7 +561,7 @@ repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w)
 
 *Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px)
 
-*Called by:* [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`emit_replaced_row`](gui.bui_flow.c.md#emit_replaced_row), [`place_inline_replaced`](gui.bui_flow.c.md#place_inline_replaced), [`row`](gui.bui_items.c.md#row)
+*Called by:* [`paint_image_row`](gui.bui_docflow.c.md#paint_image_row), [`place_inline_replaced`](gui.bui_flow.c.md#place_inline_replaced), [`row`](gui.bui_items.c.md#row)
 
 ---
 
@@ -661,13 +661,14 @@ int image_display_size(const browser_window *w, const rd_block *blk, double box_
 `function` | [gui/bui_load.c:642](../../gui/bui_load.c#L642)
 
 ```c
-int placeholder_display_size(const rd_block *blk, double box_w, double *dw, double *dh)
+int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_w, double *dw, double *dh)
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `doc` | `rd_doc *` |  |  |
 | `blk` | `rd_block *` |  |  |
 | `box_w` | `double` |  |  |
 | `dw` | `double *` |  |  |
@@ -683,7 +684,7 @@ int placeholder_display_size(const rd_block *blk, double box_w, double *dw, doub
 
 ### `rebuild_inputs`
 
-`function` | [gui/bui_load.c:665](../../gui/bui_load.c#L665)
+`function` | [gui/bui_load.c:674](../../gui/bui_load.c#L674)
 
 ```c
 void rebuild_inputs(browser_window *w)
@@ -709,7 +710,7 @@ Aliases the doc blocks (not owned).
 
 ### `refresh_inputs`
 
-`function` | [gui/bui_load.c:693](../../gui/bui_load.c#L693)
+`function` | [gui/bui_load.c:702](../../gui/bui_load.c#L702)
 
 ```c
 void refresh_inputs(browser_window *w, const rd_doc *old_doc)
@@ -734,7 +735,7 @@ A text field is the user's while an event carrying its text is still on the way,
 
 ### `find_input_state`
 
-`function` | [gui/bui_load.c:723](../../gui/bui_load.c#L723)
+`function` | [gui/bui_load.c:732](../../gui/bui_load.c#L732)
 
 ```c
 ui_input_state *find_input_state(browser_window *w, const rd_block *blk)
@@ -757,7 +758,7 @@ The live state for a given doc block, or NULL when it has none.
 
 ### `set_doc`
 
-`function` | [gui/bui_load.c:731](../../gui/bui_load.c#L731)
+`function` | [gui/bui_load.c:740](../../gui/bui_load.c#L740)
 
 ```c
 void set_doc(browser_window *w, rd_doc *d)
@@ -780,7 +781,7 @@ The ONE way the window's document changes: every reassignment advances doc_seria
 
 ### `clear_doc`
 
-`function` | [gui/bui_load.c:738](../../gui/bui_load.c#L738)
+`function` | [gui/bui_load.c:747](../../gui/bui_load.c#L747)
 
 ```c
 void clear_doc(browser_window *w)
@@ -804,7 +805,7 @@ The hovered link and the live form controls alias the doc, so they are cleared t
 
 ### `load_requests_reset`
 
-`function` | [gui/bui_load.c:748](../../gui/bui_load.c#L748)
+`function` | [gui/bui_load.c:757](../../gui/bui_load.c#L757)
 
 ```c
 void load_requests_reset(browser_window *w)
@@ -826,7 +827,7 @@ Drops what a load script asked for that the window has not applied yet.
 
 ### `set_cache`
 
-`function` | [gui/bui_load.c:756](../../gui/bui_load.c#L756)
+`function` | [gui/bui_load.c:765](../../gui/bui_load.c#L765)
 
 ```c
 void set_cache(browser_window *w, char *html, size_t len, const char *top)
@@ -853,7 +854,7 @@ Takes ownership of html; copies top.
 
 ### `img_css_w`
 
-`function` | [gui/bui_load.c:772](../../gui/bui_load.c#L772)
+`function` | [gui/bui_load.c:781](../../gui/bui_load.c#L781)
 
 ```c
 uint32_t img_css_w(const tab_image *img)
@@ -875,7 +876,7 @@ A decoded image's size in CSS px: its pixel size over its density.
 
 ### `img_css_h`
 
-`function` | [gui/bui_load.c:773](../../gui/bui_load.c#L773)
+`function` | [gui/bui_load.c:782](../../gui/bui_load.c#L782)
 
 ```c
 uint32_t img_css_h(const tab_image *img)
@@ -895,7 +896,7 @@ uint32_t img_css_h(const tab_image *img)
 
 ### `surface_from_pixels`
 
-`function` | [gui/bui_load.c:775](../../gui/bui_load.c#L775)
+`function` | [gui/bui_load.c:784](../../gui/bui_load.c#L784)
 
 ```c
 cairo_surface_t *surface_from_pixels(const tab_image *img)
@@ -917,7 +918,7 @@ cairo_surface_t *surface_from_pixels(const tab_image *img)
 
 ### `fetch_follow_navigable`
 
-`function` | [gui/bui_load.c:834](../../gui/bui_load.c#L834)
+`function` | [gui/bui_load.c:843](../../gui/bui_load.c#L843)
 
 ```c
 sf_status fetch_follow_navigable(const char *url, sf_config *cfg, sf_response *out, int *downgraded, int allowlisted)
@@ -943,7 +944,7 @@ sf_status fetch_follow_navigable(const char *url, sf_config *cfg, sf_response *o
 
 ### `fetch_post_navigable`
 
-`function` | [gui/bui_load.c:840](../../gui/bui_load.c#L840)
+`function` | [gui/bui_load.c:849](../../gui/bui_load.c#L849)
 
 ```c
 sf_status fetch_post_navigable(const char *url, sf_config *cfg, const void *body, size_t body_len, const char *content_type, sf_response *out, int *downgraded, int allowlisted)
@@ -972,7 +973,7 @@ sf_status fetch_post_navigable(const char *url, sf_config *cfg, const void *body
 
 ### `page_host_allowlisted`
 
-`function` | [gui/bui_load.c:864](../../gui/bui_load.c#L864)
+`function` | [gui/bui_load.c:873](../../gui/bui_load.c#L873)
 
 ```c
 int page_host_allowlisted(const browser_window *w)
@@ -996,7 +997,7 @@ int page_host_allowlisted(const browser_window *w)
 
 ### `ui_set_operator_insecure`
 
-`function` | [gui/bui_load.c:873](../../gui/bui_load.c#L873)
+`function` | [gui/bui_load.c:882](../../gui/bui_load.c#L882)
 
 ```c
 void ui_set_operator_insecure(int on)
@@ -1016,7 +1017,7 @@ void ui_set_operator_insecure(int on)
 
 ### `apply_operator_override`
 
-`function` | [gui/bui_load.c:874](../../gui/bui_load.c#L874)
+`function` | [gui/bui_load.c:883](../../gui/bui_load.c#L883)
 
 ```c
 void apply_operator_override(sf_config *cfg)
@@ -1036,7 +1037,7 @@ void apply_operator_override(sf_config *cfg)
 
 ### `net_ctx_lock`
 
-`function` | [gui/bui_load.c:916](../../gui/bui_load.c#L916)
+`function` | [gui/bui_load.c:925](../../gui/bui_load.c#L925)
 
 ```c
 void net_ctx_lock(browser_window *w)
@@ -1056,7 +1057,7 @@ the window is gone (under g_net_mu)
 
 ### `net_ctx_unlock`
 
-`function` | [gui/bui_load.c:917](../../gui/bui_load.c#L917)
+`function` | [gui/bui_load.c:926](../../gui/bui_load.c#L926)
 
 ```c
 void net_ctx_unlock(browser_window *w)
@@ -1074,7 +1075,7 @@ void net_ctx_unlock(browser_window *w)
 
 ### `gui_subresource_fetch`
 
-`function` | [gui/bui_load.c:1004](../../gui/bui_load.c#L1004)
+`function` | [gui/bui_load.c:1027](../../gui/bui_load.c#L1027)
 
 ```c
 int gui_subresource_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_body_len, char **out_ctype)
@@ -1104,7 +1105,7 @@ int gui_subresource_fetch(void *vctx, const char *method, const char *url, const
 
 ### `gui_net_ctx_free`
 
-`function` | [gui/bui_load.c:1018](../../gui/bui_load.c#L1018)
+`function` | [gui/bui_load.c:1041](../../gui/bui_load.c#L1041)
 
 ```c
 void gui_net_ctx_free(void *p)
@@ -1122,7 +1123,7 @@ void gui_net_ctx_free(void *p)
 
 ### `gui_net_ctx_new`
 
-`function` | [gui/bui_load.c:1025](../../gui/bui_load.c#L1025)
+`function` | [gui/bui_load.c:1048](../../gui/bui_load.c#L1048)
 
 ```c
 gui_net_ctx *gui_net_ctx_new(browser_window *w)
@@ -1144,7 +1145,7 @@ gui_net_ctx *gui_net_ctx_new(browser_window *w)
 
 ### `gui_net_ctx_retire`
 
-`function` | [gui/bui_load.c:1039](../../gui/bui_load.c#L1039)
+`function` | [gui/bui_load.c:1062](../../gui/bui_load.c#L1062)
 
 ```c
 void gui_net_ctx_retire(gui_net_ctx *c)
@@ -1164,7 +1165,7 @@ GUI thread: the page is leaving; requests still in flight are on their own from 
 
 ### `gui_async_fetch`
 
-`function` | [gui/bui_load.c:1046](../../gui/bui_load.c#L1046)
+`function` | [gui/bui_load.c:1069](../../gui/bui_load.c#L1069)
 
 ```c
 int gui_async_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_body_len, char **out_ctype)
@@ -1192,7 +1193,7 @@ int gui_async_fetch(void *vctx, const char *method, const char *url, const char 
 
 ### `gui_image_fetch`
 
-`function` | [gui/bui_load.c:1094](../../gui/bui_load.c#L1094)
+`function` | [gui/bui_load.c:1120](../../gui/bui_load.c#L1120)
 
 ```c
 int gui_image_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype)
@@ -1220,7 +1221,7 @@ int gui_image_fetch(void *vctx, const char *method, const char *url, const char 
 
 ### `gui_image_fetch_bg`
 
-`function` | [gui/bui_load.c:1109](../../gui/bui_load.c#L1109)
+`function` | [gui/bui_load.c:1135](../../gui/bui_load.c#L1135)
 
 ```c
 int gui_image_fetch_bg(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype)
@@ -1254,7 +1255,7 @@ A local page's images are files, confined to its directory by rd_build.
 
 ### `proceed`
 
-`function` | [gui/bui_load.c:1132](../../gui/bui_load.c#L1132)
+`function` | [gui/bui_load.c:1158](../../gui/bui_load.c#L1158)
 
 ```c
 * may proceed (cfg and pr->allowlisted are then set);
@@ -1274,7 +1275,7 @@ A local page's images are files, confined to its directory by rd_build.
 
 ### `prepare_fetch`
 
-`function` | [gui/bui_load.c:1135](../../gui/bui_load.c#L1135)
+`function` | [gui/bui_load.c:1161](../../gui/bui_load.c#L1161)
 
 ```c
 int prepare_fetch(browser_window *w, const char *url, sf_config *cfg, fetch_prep *pr)
@@ -1303,7 +1304,7 @@ Returns nonzero when the fetch may proceed (cfg and pr->allowlisted are then set
 
 ### `hb_is_allowlisted`
 
-`function` | [gui/bui_load.c:1175](../../gui/bui_load.c#L1175)
+`function` | [gui/bui_load.c:1201](../../gui/bui_load.c#L1201)
 
 ```c
 have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);

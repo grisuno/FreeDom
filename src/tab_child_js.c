@@ -7,6 +7,7 @@
 
 #include "tab_internal.h"
 #include "js_webgl.h"
+#include "data_url.h"
 
 
 /* --- ES module host (plan B6, spec/js_sandbox.md 7b) --- */
@@ -64,7 +65,7 @@ static char *tab_mod_fetch(void *host, const char *url, size_t *len) {
     int st = 0;
     char *body = NULL, *ctype = NULL;
     size_t blen = 0;
-    int fr = child_fetch(cs, "GET", url, NULL, 0, NULL, &st, &body, &blen, &ctype, NULL);
+    int fr = child_fetch(cs, "GET", url, NULL, 0, rqm_dest_line(RQM_MODULE), &st, &body, &blen, &ctype, NULL);
     if (fr != 0 || st < 200 || st >= 300 || !ctype_is_javascript(ctype)) {
         log_external_skip(&cs->log, "module", fr != 0 ? "blocked or failed" : "refused", url);
         free(body);
@@ -108,7 +109,8 @@ void child_scroll_margins(child_state *cs, dom_node_id h, double *top, double *b
 
 /* The page's pending scroll request (spec/scroll_req.md): [SRQ_WIRE_N x int32] then, for
  * SRQ_ELEMENT, the target's anc_collect handles. The JS values are page data: anything out
- * of range is dropped here, and the parent re-checks the record anyway (srq_decode). */
+ * of range is dropped here, and the parent re-checks the record anyway (srq_decode). The
+ * document's focused element closes the block: [focus:dom_node_id]. */
 int write_scroll(int wfd, child_state *cs) {
     double q[JD_SCROLL_N];
     srq_req r;
@@ -140,10 +142,12 @@ int write_scroll(int wfd, child_state *cs) {
             }
         }
     }
+    dom_node_id focus = (cs->js != NULL) ? jd_focus_node(cs->js) : DOM_NODE_NONE;
     int32_t rec[SRQ_WIRE_N];
     srq_encode(&r, rec);
     int rc = (tab_write_full(wfd, rec, sizeof rec) == 0
-              && (r.n == 0 || tab_write_full(wfd, hv, r.n * sizeof *hv) == 0)) ? 0 : -1;
+              && (r.n == 0 || tab_write_full(wfd, hv, r.n * sizeof *hv) == 0)
+              && tab_write_full(wfd, &focus, sizeof focus) == 0) ? 0 : -1;
     free(hv);
     return rc;
 }
@@ -177,7 +181,17 @@ static char *child_get_sheet(child_state *cs, const char *kind, const char *url,
     char *body = NULL, *ctype = NULL;
     size_t blen = 0;
     *len = 0;
-    int fr = child_fetch(cs, "GET", url, NULL, 0, NULL, &st, &body, &blen, &ctype, NULL);
+    int fr;
+    if (du_is_data_url(url)) {          /* the sheet is in the URL: nothing to ask the parent for */
+        char mime[128];
+        uint8_t *bytes = NULL;
+        fr = (du_decode(url, mime, sizeof mime, &bytes, &blen) == DU_OK
+              && (ctype = strdup(mime)) != NULL) ? 0 : -1;
+        body = (char *)bytes;
+        st = 200;
+    } else {
+        fr = child_fetch(cs, "GET", url, NULL, 0, rqm_dest_line(RQM_STYLE), &st, &body, &blen, &ctype, NULL);
+    }
     if (fr != 0 || st < 200 || st >= 300 || !ctype_is_css(ctype)) {
         char why[96];
         int why_r;
@@ -424,6 +438,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     cs->last_net = net;
     cs->last_reader = reader;
     cs->last_prefers_dark = prefers_dark;
+    if (!(net && run_js)) viewport_w = PV_VIEWPORT_W(viewport_w);   /* the real height is identity */
     cs->last_viewport_w = viewport_w;
 
     char  *title = NULL, *text = NULL;
@@ -500,7 +515,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     if (ok && run_js) {
         /* window.open exists only for a trusted host (plan B4c); installed before the
          * scripts so feature detection sees it. */
-        if (net) { if (viewport_w > 0) (void)jt_viewport_hint(cs->js, viewport_w);
+        if (net) { if (viewport_w > 0) (void)jt_viewport_hint(cs->js, PV_VIEWPORT_W(viewport_w), PV_VIEWPORT_H(viewport_w));
                      (void)jt_enable_open(cs->js); prof_lap("en-open", &ph);
                      (void)jt_enable_ws(cs->js); prof_lap("en-ws", &ph);
                      (void)jt_enable_frames(cs->js, cs->frame_id);
@@ -659,7 +674,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                 int st = 0;
                 size_t blen = 0;
                 char *ctype = NULL;
-                int fr = child_fetch(cs, "GET", scripts[i].src, NULL, 0, NULL,
+                int fr = child_fetch(cs, "GET", scripts[i].src, NULL, 0, rqm_dest_line(RQM_SCRIPT),
                                      &st, &ext_body, &blen, &ctype, NULL);
                 if (fr != 0 || st < 200 || st >= 300 || !ctype_is_javascript(ctype)) {
                     char why[96];
@@ -807,7 +822,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
          * content (same-origin fetches through the trusted parent), scan for
          * video URLs (.m3u8), and create <video> elements in the DOM for any
          * found. */
-        if (cs->idx != NULL)
+        if (cs->idx != NULL && !cs->live_frames)
             jd_process_iframes(cs->js, cs->idx, child_fetch, cs);
         /* Close the network window: no XHR/fetch outside the load script phase. */
         cs->net_active = 0;

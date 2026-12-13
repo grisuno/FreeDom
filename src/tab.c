@@ -319,13 +319,13 @@ static int read_view_raw(int fd, pv_view **out) {
                 pv_set_grad_text(v, (int)b[27], (int)b[28], gtc);
             }
         }
+        /* A control carries its own text style too (its author font and colour). */
+        pv_set_emphasis(v, (int)bold, (int)italic);
+        pv_set_color(v, (int)fg);
+        pv_set_text_style(v, (int)talign, (int)fscale, (int)fabs_flag, (int)lscale, (int)deco);
         if (kind != PV_INPUT) {
-            pv_set_emphasis(v, (int)bold, (int)italic);
             pv_set_indent(v, (int)indent);
-            pv_set_color(v, (int)fg);
             pv_set_bgcolor(v, (int)bg);
-            pv_set_text_style(v, (int)talign, (int)fscale, (int)fabs_flag, (int)lscale,
-                              (int)deco);
             pv_set_container(v, (int)cid, (int)cdisp, (int)cgap, (int)cjust, (int)ccols,
                              (int)cwrap, (int)crgap, (int)calign);
             pv_set_grid_rows(v, (int)crows);
@@ -562,6 +562,7 @@ static int read_view_raw(int fd, pv_view **out) {
          * lengths are bounded by bx_background_layer exactly like the background's. */
         for (int k = 0; k < PV_MASK_GEO_N; ++k) bd.mask_geo[k] = f[268 + k];
         bd.oof_inline = (f[278] != 0);
+        bd.vcenter = (f[279] != 0);
         if (bd.mask_geo[CSS_MG_REPEAT] < CSS_BGR_UNSET || bd.mask_geo[CSS_MG_REPEAT] > CSS_BGR_ROUND)
             bd.mask_geo[CSS_MG_REPEAT] = CSS_BGR_UNSET;
         if (bd.mask_geo[CSS_MG_SIZE] < 0 || bd.mask_geo[CSS_MG_SIZE] > CSS_BGS_CONTAIN)
@@ -982,6 +983,8 @@ tab_status tab_open(tab **out) {
     return adopt_worker(&sp, out);
 }
 
+void tab_set_live_frames(tab *t, int on) { if (t != NULL) t->live_frames = on != 0; }
+
 int tab_set_webgl(tab *t, int on, const char *exe) {
     if (t == NULL) return -1;
     if ((on != 0) == t->webgl && ((exe == NULL && t->gpu_exe == NULL)
@@ -1099,6 +1102,10 @@ void tab_set_viewport_w(tab *t, int px) {
     t->viewport_w = (px > 0) ? px : 0;   /* 0 => the worker uses the normalized default */
 }
 
+void tab_set_viewport(tab *t, int w, int h) {
+    tab_set_viewport_w(t, PV_VIEWPORT(w, h));
+}
+
 void tab_set_cookies(tab *t, const char *cookies) {
     if (t == NULL) return;
     free(t->cookies_in);
@@ -1174,7 +1181,7 @@ int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,
  * headers are published (thread-local) for the call and the response headers the fetcher reports
  * are captured into *out_hdrs (malloc'd). The worker is untrusted: its header block is re-filtered
  * here. Returns 1 when the fetch succeeded. */
-int tab_fetch_with(tab_fetch_fn fn, void *fctx, const char *method, const char *url,
+int tab_fetch_with(tab_fetch_fn fn, void *fctx, rqm_ask ask, const char *method, const char *url,
                           const char *body, size_t blen, const char *rawh, int *status,
                           char **rbody, size_t *rlen, char **rctype, char **out_hdrs) {
     char hdrs[RP_HDR_MAX_BYTES + 1];
@@ -1185,8 +1192,10 @@ int tab_fetch_with(tab_fetch_fn fn, void *fctx, const char *method, const char *
     free(g_inflight_resp);
     g_inflight_resp = NULL;
     g_inflight_active = 1;
+    rqm_ask outer = rqm_set_ask(ask);
     int ok = (fn != NULL && url != NULL && url[0] != '\0'
               && fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);
+    (void)rqm_set_ask(outer);
     g_inflight_headers = NULL;
     g_inflight_active = 0;
     *out_hdrs = g_inflight_resp;      /* ownership moves to the caller */
@@ -1194,10 +1203,10 @@ int tab_fetch_with(tab_fetch_fn fn, void *fctx, const char *method, const char *
     return ok;
 }
 
-int tab_fetch_one(tab *t, const char *method, const char *url, const char *body, size_t blen,
+int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, size_t blen,
                          const char *rawh, int *status, char **rbody, size_t *rlen,
                          char **rctype, char **out_hdrs) {
-    return tab_fetch_with(t->fetcher, t->fetcher_ctx, method, url, body, blen, rawh,
+    return tab_fetch_with(t->fetcher, t->fetcher_ctx, ask, method, url, body, blen, rawh,
                           status, rbody, rlen, rctype, out_hdrs);
 }
 
@@ -1246,8 +1255,12 @@ int tab_serve_subreq(tab *t, int net_granted, int css_granted) {
     struct timespec f0, f1;
     clock_gettime(CLOCK_MONOTONIC, &f0);
     if (!over && tab_subreq_permitted(net_granted, css_granted, method))
-        ok = tab_fetch_one(t, method, url, body, blen, hlen <= RP_HDR_MAX_BYTES ? rawh : NULL,
+    {
+        rqm_ask ask = { RQM_FETCH, t->page_url };
+        const char *lines = rqm_take_dest(hlen <= RP_HDR_MAX_BYTES ? rawh : NULL, &ask.dest);
+        ok = tab_fetch_one(t, ask, method, url, body, blen, lines,
                            &status, &rbody, &rlen, &rctype, &rhdrs);
+    }
     clock_gettime(CLOCK_MONOTONIC, &f1);
     if (t->in_op) t->op_net_us += (int64_t)(f1.tv_sec - f0.tv_sec) * 1000000
                                 + (f1.tv_nsec - f0.tv_nsec) / 1000;

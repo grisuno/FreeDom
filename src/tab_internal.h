@@ -37,6 +37,7 @@
 #include "identity.h"
 #include "js_env.h"
 #include "js_native.h"
+#include "js_reflect.h"
 #include "js_sandbox.h"
 #include "link_nav.h"
 #include "os_sandbox.h"
@@ -93,7 +94,7 @@ typedef struct tab_iobuf {
 #define TAB_WIRE_HEAD_N 6
 #define TAB_WIRE_A_N 40
 #define TAB_WIRE_B_N 70
-#define TAB_WIRE_BOX_F_N 279
+#define TAB_WIRE_BOX_F_N 280
 #define TAB_WIRE_GRID_N (PV_GRID_TRACKS + 1)
 
 /* Anti-amplification cap on the number of display-list runs the parent will
@@ -131,6 +132,7 @@ enum { VIEW_REPLY_FAIL = 0, VIEW_REPLY_FULL = 1, VIEW_REPLY_UNCHANGED = 2 };
 #define TAB_MAX_HIST_BYTES (TAB_MAX_HIST_OPS * (URL_MAX_LEN + 3u))
 /* window.open targets one response may carry (the shim records at most 4). */
 #define TAB_FRAME_OPENER_BIT 0x40u   /* OP_LOAD frame byte: the load has a live opener */
+#define TAB_NET_FRAMES_BIT   0x04u   /* OP_LOAD net byte: the parent runs the iframes */
 #define TAB_NET_WEBGL_BIT    0x02u   /* OP_LOAD net byte: WebGL is served (spec/webgl.md) */
 #define TAB_MAX_OPEN_BYTES (TAB_MAX_OPENS * (URL_MAX_LEN + 8u))
 
@@ -195,6 +197,7 @@ typedef struct child_state {
     pv_view        *preserved_view;    /* pre-script DOM snapshot (fallback when jQuery */
                                         /* corrupts the tree on mutation re-derive) */
     int             last_net;          /* last OP_LOAD had net granted (trusted host) */
+    int             live_frames;       /* last OP_LOAD said the parent runs the iframes */
     int             webgl;             /* last OP_LOAD offered WebGL (only with net) */
     char            frame_names[TAB_MAX_FRAME_NAMES + 8];  /* "null\nn\n\n" + named windows (frame_broker 11) */
     char            identity[IDN_SERIAL_MAX]; /* the user's identity override (idn_serialize), "" = none */
@@ -218,6 +221,7 @@ typedef struct child_state {
                                         * is unchanged (spec/sheet_cache.md); lazily created */
     pv_computed    *computed;          /* retained cascade behind getComputedStyle (trusted) */
     uint64_t        computed_sig;      /* css_signature the cascade snapshot was taken at */
+    uint64_t computed_gen;   /* dom_mutation_count computed_sig was taken at */
     /* A JS context with the page-independent shims already installed over a blank document,
      * built while the worker was idle (child_prepare_js) so the ~13 ms of shim compilation is
      * not on the load's critical path. Own opaque: the live page's cs->jd_op must not be touched. */
@@ -321,6 +325,7 @@ struct tab {
     size_t         batch_bytes;  /* reply bytes already handed to the worker from this batch */
     tab_fetch_fn   fetcher;
     tab_media_fn   media_dec;      /* video frames for drawImage(video) (spec/media_frames.md) */
+    int            live_frames;    /* the caller runs the iframes (tab_set_live_frames) */
     int            webgl;          /* WebGL served for trusted loads (spec/webgl.md) */
     char          *gpu_exe;        /* binary run with --gpu-process; NULL = fork only (tests) */
     struct gpu_client *gpu;        /* this tab's GPU process, lazily spawned, reset per load */
@@ -408,10 +413,10 @@ void tab_retire_batch(tab *t);
 int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);
 int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,
                            const char *rctype, const char *rhdrs, int ms);
-int tab_fetch_with(tab_fetch_fn fn, void *fctx, const char *method, const char *url,
+int tab_fetch_with(tab_fetch_fn fn, void *fctx, rqm_ask ask, const char *method, const char *url,
                           const char *body, size_t blen, const char *rawh, int *status,
                           char **rbody, size_t *rlen, char **rctype, char **out_hdrs);
-int tab_fetch_one(tab *t, const char *method, const char *url, const char *body, size_t blen,
+int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, size_t blen,
                          const char *rawh, int *status, char **rbody, size_t *rlen,
                          char **rctype, char **out_hdrs);
 int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen,

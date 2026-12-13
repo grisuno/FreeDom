@@ -1,39 +1,39 @@
 # gui
 
-*Community 9 | 23 files | cohesion 0.96*
+*Community 9 | 27 files | cohesion 0.96*
 
 ## Definition
 
-This community groups 23 file(s) rooted at `gui` with dominant language c (cohesion 0.96). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (362 symbols).
+This community groups 27 file(s) rooted at `gui` with dominant language c (cohesion 0.96). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (381 symbols). Documented purpose: bui_border -- the four borders of a box (CSS Backgrounds 3 section 5)..
 
 ## Files
 
-### `gui` (23 files)
+### `gui` (27 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
-| `gui/browser_ui.c` | c | presentation | 46 | no |
+| `gui/browser_ui.c` | c | presentation | 47 | no |
+| `gui/bui_border.c` | c | utility | 8 | yes |
 | `gui/bui_boxes.c` | c | utility | 24 | no |
-| `gui/bui_container.c` | c | infrastructure | 18 | no |
-| `gui/bui_docflow.c` | c | utility | 18 | no |
+| `gui/bui_clamp.c` | c | utility | 2 | yes |
+| `gui/bui_container.c` | c | infrastructure | 19 | no |
+| `gui/bui_control.c` | c | utility | 15 | yes |
+| `gui/bui_docflow.c` | c | utility | 13 | no |
 | `gui/bui_events.c` | c | infrastructure | 38 | no |
 | `gui/bui_export.c` | c | utility | 30 | no |
 | `gui/bui_fetch.c` | c | utility | 48 | no |
-| `gui/bui_flow.c` | c | utility | 16 | no |
-| `gui/bui_frame.c` | c | utility | 22 | no |
+| `gui/bui_flow.c` | c | utility | 18 | no |
+| `gui/bui_frame.c` | c | utility | 23 | no |
 | `gui/bui_freebug.c` | c | utility | 37 | no |
 | `gui/bui_hit.c` | c | utility | 39 | no |
-| `gui/bui_items.c` | c | utility | 45 | no |
-| `gui/bui_keys.c` | c | utility | 43 | no |
+| `gui/bui_items.c` | c | utility | 47 | no |
+| `gui/bui_keys.c` | c | utility | 47 | no |
 | `gui/bui_layout.h` | h | presentation | 82 | no |
-| `gui/bui_load.c` | c | utility | 64 | no |
+| `gui/bui_load.c` | c | utility | 65 | no |
 | `gui/bui_media.c` | c | utility | 27 | no |
-| `gui/bui_nav.c` | c | utility | 46 | no |
-| `gui/bui_oof.c` | c | utility | 33 | no |
-| `gui/bui_paint.c` | c | utility | 47 | no |
-| `gui/bui_shared.h` | h | utility | 362 | no |
+| `gui/bui_minsize.c` | c | utility | 7 | yes |
 
-*... and 3 more files in this community.*
+*... and 7 more files in this community.*
 
 
 ## Key Symbols
@@ -58,43 +58,43 @@ This community groups 23 file(s) rooted at `gui` with dominant language c (cohes
 - `load_current` (function, `gui/browser_ui.c:288`) `void load_current(browser_window *w)`
 - `go_omnibox` (function, `gui/browser_ui.c:301`) `void go_omnibox(browser_window *w)` - Commits the URL bar like a real omnibox: an existing local file is opened as before; otherwise url_o
 - `ptr_button` (function, `gui/browser_ui.c:344`) `static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t`
-- `scroll_line_px` (function, `gui/browser_ui.c:618`) `double scroll_line_px(const browser_window *w)` - /* Clicking non-input: dispatch blur on old if any. if (old_nid != DOM_NODE_NONE) dispatch_js_event(
-- `scroll_max` (function, `gui/browser_ui.c:623`) `double scroll_max(const browser_window *w)` - (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid); const rd_block *proxy = submit_proxy_for_box(w
-- `smooth_scroll_step` (function, `gui/browser_ui.c:639`) `static int smooth_scroll_step(browser_window *w)` - Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means ano
-- `scroll_goal` (function, `gui/browser_ui.c:650`) `double scroll_goal(browser_window *w)` - Where the page is heading: a running animation's target, else where it is. Steps * accumulate on it,
-- `scroll_animate_to_ms` (function, `gui/browser_ui.c:657`) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` - Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
-- `scroll_animate_to` (function, `gui/browser_ui.c:675`) `void scroll_animate_to(browser_window *w, double target)`
-- `ptr_axis` (function, `gui/browser_ui.c:679`) `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,`
-- `ptr_frame` (function, `gui/browser_ui.c:712`) `static void ptr_frame(void *d, struct wl_pointer *p)`
-- `ptr_axis_source` (function, `gui/browser_ui.c:718`) `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` - dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_e
-- `ptr_axis_stop` (function, `gui/browser_ui.c:723`) `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t`
+- `scroll_line_px` (function, `gui/browser_ui.c:619`) `double scroll_line_px(const browser_window *w)` - /* Clicking non-input: dispatch blur on old if any. if (old_nid != DOM_NODE_NONE) dispatch_js_event(
+- `scroll_max` (function, `gui/browser_ui.c:624`) `double scroll_max(const browser_window *w)` - (void)frag_at_point(w, w->ptr_x, w->ptr_y, &hit_bid); const rd_block *proxy = submit_proxy_for_box(w
+- `smooth_scroll_step` (function, `gui/browser_ui.c:640`) `static int smooth_scroll_step(browser_window *w)` - Cancel by observation (spec/smooth_scroll.md): a scroll offset the animation did not write means ano
+- `scroll_goal` (function, `gui/browser_ui.c:651`) `double scroll_goal(browser_window *w)` - Where the page is heading: a running animation's target, else where it is. Steps * accumulate on it,
+- `scroll_animate_to_ms` (function, `gui/browser_ui.c:658`) `void scroll_animate_to_ms(browser_window *w, double target, double dur_ms)` - Scrolls the page to target (clamped to the document) over dur_ms, animated unless * disabled.
+- `scroll_animate_to` (function, `gui/browser_ui.c:676`) `void scroll_animate_to(browser_window *w, double target)`
+- `ptr_axis` (function, `gui/browser_ui.c:680`) `static void ptr_axis(void *data, struct wl_pointer *p, uint32_t time,`
+- `ptr_frame` (function, `gui/browser_ui.c:713`) `static void ptr_frame(void *d, struct wl_pointer *p)`
+- `ptr_axis_source` (function, `gui/browser_ui.c:719`) `static void ptr_axis_source(void *d, struct wl_pointer *p, uint32_t source)` - dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y); if (nid != DOM_NODE_NONE) { dispatch_mouse_e
+- `ptr_axis_stop` (function, `gui/browser_ui.c:724`) `static void ptr_axis_stop(void *d, struct wl_pointer *p, uint32_t time, uint32_t`
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 22
+- Internal resolved imports (EXTRACTED): 26
 - Cross-boundary resolved imports (EXTRACTED): 1
 
 ## Connections
 
-- [EXTRACTED] depends_on community 9 <-> 0 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
+- [EXTRACTED] depends_on community 9 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/bui_layout.h imports gui/bui_window.h.
 
 ## Risks
 
-- [dataflow DEAD_STORE] `gui/bui_boxes.c:869` `reconcile_boxes_below` `n`: `n` assigned at line 869 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_border.c:98` `paint_box_borders` `bw`: `bw` assigned at line 98 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_border.c:115` `paint_box_borders` `on`: `on` assigned at line 115 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_border.c:164` `cairo_set_dash` `on`: `on` assigned at line 164 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_border.c:199` `convention` `nr`: `nr` assigned at line 199 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_border.c:200` `convention` `ng`: `ng` assigned at line 200 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_border.c:201` `convention` `nb`: `nb` assigned at line 201 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_boxes.c:852` `reconcile_boxes_below` `n`: `n` assigned at line 852 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_container.c:1024` `descriptor` `sb`: `sb` assigned at line 1024 but never read afterwards.
 - [dataflow DEAD_STORE] `gui/bui_container.c:1025` `descriptor` `sr`: `sr` assigned at line 1025 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_container.c:1231` `own` `ih`: `ih` assigned at line 1231 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_docflow.c:289` `position_boxes` `gx`: `gx` assigned at line 289 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_docflow.c:290` `position_boxes` `gy`: `gy` assigned at line 290 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_docflow.c:292` `position_boxes` `gh`: `gh` assigned at line 292 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_docflow.c:320` `position_boxes` `default_h`: `default_h` assigned at line 320 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_docflow.c:360` `position_boxes` `edges`: `edges` assigned at line 360 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_docflow.c:924` `button_box_width` `cx`: `cx` assigned at line 924 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_flow.c:106` `flow_text` `space_w`: `space_w` assigned at line 106 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_flow.c:108` `flow_text` `i`: `i` assigned at line 108 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_flow.c:638` `emit_replaced_row` `box_w`: `box_w` assigned at line 638 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_frame.c:317` `paint_screen_inflow` `ov_stack`: `ov_stack` assigned at line 317 but never read afterwards.
-- [dataflow DEAD_STORE] `gui/bui_frame.c:318` `paint_screen_inflow` `ov_depth`: `ov_depth` assigned at line 318 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_container.c:1026` `descriptor` `so`: `so` assigned at line 1026 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_container.c:1244` `own` `ih`: `ih` assigned at line 1244 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_control.c:181` `paint_button_face` `tw`: `tw` assigned at line 181 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_docflow.c:304` `position_boxes` `gx`: `gx` assigned at line 304 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_docflow.c:305` `position_boxes` `gy`: `gy` assigned at line 305 but never read afterwards.
+- [dataflow DEAD_STORE] `gui/bui_docflow.c:307` `position_boxes` `gh`: `gh` assigned at line 307 but never read afterwards.
 
 ## Open Questions
 
@@ -105,8 +105,11 @@ This community groups 23 file(s) rooted at `gui` with dominant language c (cohes
 ## Sources
 
 - `gui/browser_ui.c`
+- `gui/bui_border.c`
 - `gui/bui_boxes.c`
+- `gui/bui_clamp.c`
 - `gui/bui_container.c`
+- `gui/bui_control.c`
 - `gui/bui_docflow.c`
 - `gui/bui_events.c`
 - `gui/bui_export.c`
@@ -120,8 +123,5 @@ This community groups 23 file(s) rooted at `gui` with dominant language c (cohes
 - `gui/bui_layout.h`
 - `gui/bui_load.c`
 - `gui/bui_media.c`
-- `gui/bui_nav.c`
-- `gui/bui_oof.c`
-- `gui/bui_paint.c`
-- `gui/bui_shared.h`
-- *... and 3 more*
+- `gui/bui_minsize.c`
+- *... and 7 more*

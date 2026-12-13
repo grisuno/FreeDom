@@ -231,6 +231,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`du_status`](modules/include.data_url.h.md#du_status) enum in `include/data_url.h`
 - [`e`](modules/include.popup_link.h.md#e) type_alias in `include/popup_link.h`
 - [`ek_key`](modules/include.exact_key.h.md#ek_key) struct in `include/exact_key.h`
+- [`enc`](modules/src.url_whatwg.c.md#enc) type_alias in `src/url_whatwg.c`
 - [`end`](modules/include.find_text.h.md#end) type_alias in `include/find_text.h`
 - [`end`](modules/include.text_shape.h.md#end) type_alias in `include/text_shape.h`
 - [`ent`](modules/src.http_cache.c.md#ent) struct in `src/http_cache.c`
@@ -475,6 +476,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`ls_aead`](modules/include.local_store.h.md#ls_aead) enum in `include/local_store.h`
 - [`ls_status`](modules/include.local_store.h.md#ls_status) enum in `include/local_store.h`
 - [`m`](modules/src.canvas2d.c.md#m) type_alias in `src/canvas2d.c`
+- [`mark`](modules/src.url_whatwg.c.md#mark) struct in `src/url_whatwg.c`
 - [`ft_span.match`](modules/include.find_text.h.md#ft_span-match) type_alias in `include/find_text.h`
 - [`max_bytes`](modules/include.html_parse.h.md#max_bytes) type_alias in `include/html_parse.h`
 - [`js_limits.max_source_bytes`](modules/include.js_sandbox.h.md#js_limits-max_source_bytes) type_alias in `include/js_sandbox.h`
@@ -535,6 +537,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`panel`](modules/include.app_menu.h.md#panel) type_alias in `include/app_menu.h`
 - [`parent_id`](modules/include.page_view.h.md#parent_id) type_alias in `include/page_view.h`
 - [`parent_id`](modules/include.page_view.h.md#parent_id) type_alias in `include/page_view.h`
+- [`part`](modules/include.url_whatwg.h.md#part) type_alias in `include/url_whatwg.h`
 - [`pct`](modules/include.interp.h.md#pct) type_alias in `include/interp.h`
 - [`pd_profile`](modules/tools.pngdiff.c.md#pd_profile) struct in `tools/pngdiff.c`
 - [`pd_reader`](modules/tools.pngdiff.c.md#pd_reader) struct in `tools/pngdiff.c`
@@ -639,6 +642,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`repl_edges`](modules/gui.bui_window.h.md#repl_edges) struct in `gui/bui_window.h`
 - [`replace`](modules/include.tab.h.md#replace) type_alias in `include/tab.h`
 - [`rp_decision`](modules/include.request_policy.h.md#rp_decision) enum in `include/request_policy.h`
+- [`rqm_ask`](modules/include.req_meta.h.md#rqm_ask) struct in `include/req_meta.h`
 - [`samples`](modules/include.perf_trace.h.md#samples) type_alias in `include/perf_trace.h`
 - [`sbuf`](modules/src.prefs.c.md#sbuf) struct in `src/prefs.c`
 - [`sc_chain`](modules/src.box_tree.c.md#sc_chain) struct in `src/box_tree.c`
@@ -671,6 +675,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`sink`](modules/fuzz.fuzz_media_frames.c.md#sink) struct in `fuzz/fuzz_media_frames.c`
 - [`sink`](modules/src.css_counter.c.md#sink) struct in `src/css_counter.c`
 - [`sink`](modules/src.secure_fetch.c.md#sink) type_alias in `src/secure_fetch.c`
+- [`sink`](modules/src.url_whatwg.c.md#sink) struct in `src/url_whatwg.c`
 - [`sm_entry`](modules/src.dom.c.md#sm_entry) struct in `src/dom.c`
 - [`sms_state`](modules/include.smooth_scroll.h.md#sms_state) struct in `include/smooth_scroll.h`
 - [`snap`](modules/fuzz.fuzz_browser.c.md#snap) struct in `fuzz/fuzz_browser.c`
@@ -776,13 +781,19 @@ Project types nested under the project types they derive from. External bases ar
 - [`il_result.uid`](modules/include.image_loader.h.md#il_result-uid) type_alias in `include/image_loader.h`
 - [`ulocation`](modules/src.gpu_exec.c.md#ulocation) struct in `src/gpu_exec.c`
 - [`url`](modules/include.css_import.h.md#url) type_alias in `include/css_import.h`
+- [`URL`](modules/src.js_url.c.md#url) class in `src/js_url.c`
 - [`url_omni_kind`](modules/include.url.h.md#url_omni_kind) enum in `include/url.h`
 - [`url_parts`](modules/include.url.h.md#url_parts) struct in `include/url.h`
 - [`url_status`](modules/include.url.h.md#url_status) enum in `include/url.h`
+- [`URLSearchParams`](modules/src.js_url.c.md#urlsearchparams) class in `src/js_url.c`
 - [`used`](modules/include.frame_broker.h.md#used) type_alias in `include/frame_broker.h`
 - [`used`](modules/src.text_shape.c.md#used) type_alias in `src/text_shape.c`
 - [`used`](modules/src.ws_hub.c.md#used) type_alias in `src/ws_hub.c`
 - [`user_agent`](modules/include.identity.h.md#user_agent) type_alias in `include/identity.h`
+- [`uw_part`](modules/include.url_whatwg.h.md#uw_part) enum in `include/url_whatwg.h`
+- [`uw_span`](modules/include.url_whatwg.h.md#uw_span) struct in `include/url_whatwg.h`
+- [`uw_status`](modules/include.url_whatwg.h.md#uw_status) enum in `include/url_whatwg.h`
+- [`uw_url`](modules/include.url_whatwg.h.md#uw_url) struct in `include/url_whatwg.h`
 - [`v`](modules/src.css_color.c.md#v) type_alias in `src/css_color.c`
 - [`val_kind`](modules/include.interp.h.md#val_kind) type_alias in `include/interp.h`
 - [`vcl_geom`](modules/include.video_controls.h.md#vcl_geom) struct in `include/video_controls.h`

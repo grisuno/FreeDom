@@ -119,6 +119,12 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
                  * containing block, not as wide as what remains of it. */
                 double dw = (bd->box_w > 0) ? (double)bd->box_w
                                             : cbw * (double)bd->box_w_pct / 1000.0;
+                /* The sub-layout's content width is the box itself: left as a percentage
+                 * the width would be taken a second time, of its own result. */
+                if (bd->box_w <= 0 && dw >= 1.0) {
+                    vboxes[a].box_w = (int)(dw + 0.5);
+                    vboxes[a].box_w_pct = 0;
+                }
                 if (bd->box_sizing != CSS_BOXS_BORDER)
                     dw += box_pad_px(bd->pad_l, bd->pad_l_pct, cbw)
                         + box_pad_px(bd->pad_r, bd->pad_r_pct, cbw)
@@ -197,6 +203,15 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
             gw[a] = (bx1 - bx0 > 0.0) ? bx1 - bx0 : 1.0;
             gh[a] = (by1 - by0 > 0.0) ? by1 - by0 : 1.0;
 
+            /* The flow never met this box (its run came before its item's first line): the
+             * static position is the content corner of its laid-out parent. */
+            if (!L->oof_static_set[a] && bd->parent_id >= 0 && (size_t)bd->parent_id < nbox &&
+                placed[bd->parent_id]) {
+                const pv_box_def *pd = rd_box_at(doc, (size_t)bd->parent_id);
+                oof_static_note(L, a,
+                    gx[bd->parent_id] + box_edge_px(pd->bord_lw) + box_pad_px(pd->pad_l, pd->pad_l_pct, gw[bd->parent_id]),
+                    gy[bd->parent_id] + box_edge_px(pd->bord_tw) + box_pad_px(pd->pad_t, pd->pad_t_pct, gw[bd->parent_id]));
+            }
             double px = 0.0, py = 0.0;
             (void)bt_position_of(doc->boxes, nbox, a, gx, gy, gw, gh, L->oof_sx, L->oof_sy, placed,
                                  content_w, vp_h, &px, &py);
@@ -211,8 +226,10 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
                                   && bd->inset_top_pct == 0
                                   && !((bd->inset_bottom == PV_LEN_UNSET || bd->inset_bottom == PV_LEN_AUTO)
                                        && bd->inset_bottom_pct == 0);
-            double dx = right_anchored ? px - bx0 : px;
-            double dy = bottom_anchored ? py - by0 : py;
+            double mr = bx_lp_px(bd->box_r, bd->box_r_pct, cbw) - box_pad_px(bd->pad_r, bd->pad_r_pct, cbw);
+            double mb = (bd->box_mb != PV_LEN_UNSET) ? bx_lp_px(bd->box_mb, bd->box_mb_pct, cbw) : 0.0;
+            double dx = right_anchored ? px - bx0 - mr : px;
+            double dy = bottom_anchored ? py - by0 - mb : py;
             subs[a].L = Ls;
             subs[a].dx = dx;
             subs[a].dy = dy;
@@ -234,10 +251,8 @@ static void oof_sublayouts(cairo_t *cr, const browser_window *w, double content_
                 placed[b] = 1;
             }
             for (size_t k = 0; k < nbox; ++k) {
-                if (!Ls->oof_static_set[k] || L->oof_static_set[k]) continue;
-                L->oof_sx[k] = Ls->oof_sx[k] + dx;
-                L->oof_sy[k] = Ls->oof_sy[k] + dy;
-                L->oof_static_set[k] = 1;
+                if (!Ls->oof_static_set[k]) continue;
+                oof_static_note(L, k, Ls->oof_sx[k] + dx, Ls->oof_sy[k] + dy);
             }
         }
     }
@@ -385,7 +400,7 @@ static void position_boxes(cairo_t *cr, const browser_window *w, double content_
         if (b->kind == RD_IMAGE) {
             double dw, dh;
             if (image_display_size(w, b, content_w, &dw, &dh) ||
-                placeholder_display_size(b, content_w, &dw, &dh)) {
+                placeholder_display_size(doc, b, content_w, &dw, &dh)) {
                 gh[bid] = dh;
             } else {
                 gh[bid] = default_h;
@@ -468,474 +483,6 @@ int defer_wants(const rc_layout *L, int bid, int only_root) {
     return (only_root < 0) ? (r < 0) : (r == only_root);
 }
 
-/* Width of a painted text-input box: the preferred width clamped to the content. */
-double input_box_width(double content_w) {
-    return (content_w < UI_INPUT_WIDTH) ? content_w : UI_INPUT_WIDTH;
-}
-
-/* An author background or border on the control's OWN box replaces the native
- * chrome (what Firefox does for a styled text field): the box engine already
- * painted that decoration around the row, so the field spans the row's content
- * width. Otherwise the theme's field. */
-static int input_author_face(const browser_window *w, const rd_block *b) {
-    const pv_box_def *own = (b->own_box_id >= 0)
-                          ? rd_box_at(w->doc, (size_t)b->own_box_id) : NULL;
-    return !w->force_theme &&
-           (b->ctl_bare ||
-            (own != NULL &&
-             (own->bg_rgb >= 0 || own->grad_n > 0 || own->bord_tw > 0 ||
-              own->bord_rw > 0 || own->bord_bw > 0 || own->bord_lw > 0 ||
-              own->border_radius > 0)));
-}
-
-/* The painted width of a text-like control row (draw_input_row): the hit-test reads
- * the same number, or a styled field only takes clicks on its first 180 px. */
-double input_field_width(const browser_window *w, const rd_block *b, double content_w) {
-    return input_author_face(w, b) ? content_w : input_box_width(content_w);
-}
-
-double select_box_width(double content_w) {
-    return input_box_width(content_w);
-}
-
-/* Width of a painted button: its label plus horizontal padding, clamped. */
-double button_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
-                               double content_w) {
-    (void)th;   /* the control font is fixed (UI_CONTROL_FONT), not the theme body size */
-    content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
-    const char *label = (b->text != NULL && b->text[0] != '\0') ? b->text
-                        : rd_input_label(b->input_type);
-    double bw = measure_slice(cr, label, strlen(label)) + 2.0 * UI_BUTTON_HPAD;
-    return (bw > content_w) ? content_w : bw;
-}
-
-/* Paints one form control row: a filled button, or a bordered editable text box
- * with its value (masked for passwords), placeholder, and caret when focused. */
-void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
-                           double left, double content_w, double ry,
-                           double ascent, double height) {
-    const ui_theme *th = &w->theme;
-    int focused = (w->focused_input >= 0 && (size_t)w->focused_input < w->input_count
-                   && w->inputs[w->focused_input].blk == b);
-    /* Author opacity on the box that wraps this input: 0 = hidden. */
-    if (b->block_id >= 0) {
-        const pv_box_def *def = rd_box_at(w->doc, (size_t)b->block_id);
-        if (def != NULL && def->opacity == 0) return;
-    }
-
-    if (b->input_type == PV_IN_SUBMIT || b->input_type == PV_IN_BUTTON) {
-        const char *label = (b->text != NULL && b->text[0] != '\0') ? b->text
-                            : rd_input_label(b->input_type);
-        double bw = button_box_width(cr, th, b, content_w);
-        /* Firefox's UA face for a non-native button -- the same values PV_UA_CSS
-         * gives <button> -- unless the user forced the theme. */
-        if (!w->force_theme) {
-            ui_rgb face = { 0xe9 / 255.0, 0xe9 / 255.0, 0xed / 255.0 };
-            ui_rgb edge = { 0x8f / 255.0, 0x8f / 255.0, 0x9d / 255.0 };
-            const double rc4[4] = { 4.0, 4.0, 4.0, 4.0 };
-            box_path4(cr, left + 0.5, ry + 0.5, bw - 1.0, height - 1.0, rc4);
-            set_rgb(cr, face);
-            cairo_fill_preserve(cr);
-            set_rgb(cr, edge);
-            cairo_set_line_width(cr, 1.0);
-            cairo_stroke(cr);
-        } else {
-            set_rgb(cr, th->button_bg);
-            cairo_rectangle(cr, left, ry, bw, height);
-            cairo_fill(cr);
-        }
-        cairo_save(cr);
-        cairo_rectangle(cr, left, ry, bw, height);
-        cairo_clip(cr);
-        if (!w->force_theme) cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
-        else set_rgb(cr, th->button_text);
-        content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
-        draw_slice(cr, left + UI_BUTTON_HPAD, ry + ascent + UI_INPUT_PAD, label, strlen(label));
-        cairo_restore(cr);
-        return;
-    }
-
-    if (b->input_type == PV_IN_CHECKBOX || b->input_type == PV_IN_RADIO) {
-        /* Checkbox: square box; Radio: circle. Both 14×14 px, UX clickable. */
-        double bx = left, by = ry + (height - 14.0) * 0.5;
-        int is_checked = (b->checked >= 1) ? 1 : 0;
-        for (size_t ci = 0; ci < w->input_count; ++ci)       /* the live state wins over the markup */
-            if (w->inputs[ci].blk == b) { is_checked = w->inputs[ci].checked; break; }
-        double lw = 1.5;
-        set_rgb(cr, focused ? th->link : th->input_border);
-        cairo_set_line_width(cr, lw);
-        if (b->input_type == PV_IN_RADIO) {
-            double r = 6.5;
-            cairo_arc(cr, bx + 7.0, by + 7.0, r, 0, 2 * M_PI);
-            cairo_stroke(cr);
-            if (is_checked) {
-                set_rgb(cr, focused ? th->link : th->button_bg);
-                cairo_arc(cr, bx + 7.0, by + 7.0, 4.0, 0, 2 * M_PI);
-                cairo_fill(cr);
-            }
-        } else {
-            cairo_rectangle(cr, bx + 1.0, by + 1.0, 12.0, 12.0);
-            cairo_stroke(cr);
-            if (is_checked) {
-                set_rgb(cr, th->link);
-                cairo_move_to(cr, bx + 3.0, by + 7.0);
-                cairo_line_to(cr, bx + 6.5, by + 10.5);
-                cairo_line_to(cr, bx + 11.0, by + 3.0);
-                cairo_set_line_width(cr, 2.0);
-                cairo_stroke(cr);
-            }
-        }
-        /* Label after the widget */
-        if (b->text != NULL && b->text[0] != '\0') {
-            set_rgb(cr, th->input_text);
-            content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
-            draw_slice(cr, bx + 18.0, ry + ascent + UI_INPUT_PAD, b->text, strlen(b->text));
-        }
-        return;
-    }
-
-    if (b->input_type == PV_IN_SELECT) {
-        double bw = select_box_width(content_w);
-        set_rgb(cr, focused ? th->input_bg_focused : th->input_bg);
-        cairo_rectangle(cr, left, ry, bw, height);
-        cairo_fill(cr);
-        set_rgb(cr, focused ? th->link : th->input_border);
-        cairo_set_line_width(cr, 1.0);
-        cairo_rectangle(cr, left, ry, bw, height);
-        cairo_stroke(cr);
-        /* Look up the display label for the current value from options. */
-        char selbuf[128];
-        const char *shown = selbuf;
-        selbuf[0] = '\0';
-        if (b->select_opts != NULL) {
-            const char *opts = b->select_opts;
-            const char *needle = (b->value != NULL) ? b->value : "";
-            while (*opts) {
-                const char *sep = strstr(opts, "||");
-                if (sep == NULL) break;
-                size_t vlen = (size_t)(sep - opts);
-                const char *lbl_start = sep + 2;
-                size_t ll = strcspn(lbl_start, "|");
-                if (vlen == strlen(needle) && memcmp(opts, needle, vlen) == 0) {
-                    size_t cp = (ll < sizeof selbuf - 1) ? ll : sizeof selbuf - 1;
-                    memcpy(selbuf, lbl_start, cp);
-                    selbuf[cp] = '\0';
-                    break;
-                }
-                opts = lbl_start + ll;
-                if (*opts == '|') opts++; /* skip second | */
-                if (*opts == '|') opts++;
-                if (*opts == '\0') break;
-            }
-        }
-        if (selbuf[0] == '\0' && b->value != NULL && b->value[0] != '\0')
-            shown = b->value;
-        if (shown[0] == '\0' && b->text != NULL && b->text[0] != '\0') {
-            set_rgb(cr, th->input_placeholder);
-            shown = b->text;
-        } else {
-            set_rgb(cr, th->input_text);
-        }
-        content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
-        cairo_save(cr);
-        cairo_rectangle(cr, left + 2.0, ry + 1.0, bw - 24.0, height - 2.0);
-        cairo_clip(cr);
-        draw_slice(cr, left + UI_INPUT_PAD, ry + ascent + UI_INPUT_PAD, shown, strlen(shown));
-        cairo_restore(cr);
-        /* Downward triangle */
-        set_rgb(cr, th->input_border);
-        double ax = left + bw - 16.0;
-        double ay = ry + height * 0.5;
-        cairo_move_to(cr, ax, ay - 3.0);
-        cairo_line_to(cr, ax + 8.0, ay - 3.0);
-        cairo_line_to(cr, ax + 4.0, ay + 4.0);
-        cairo_close_path(cr);
-        cairo_fill(cr);
-        return;
-    }
-
-    if (b->input_type == PV_IN_PROGRESS || b->input_type == PV_IN_METER) {
-        double bar_w = input_box_width(content_w);
-        if (bar_w < 20.0) bar_w = 20.0;
-        double bar_h = height - 4.0;
-        if (bar_h < 4.0) bar_h = 4.0;
-        double bar_x = left;
-        double bar_y = ry + (height - bar_h) * 0.5;
-
-        /* Parse value and max (the same fields used by the text-input fallthrough) */
-        double val_d = 0.0, max_d = 1.0;
-        if (b->value != NULL) val_d = atof(b->value);
-        if (b->input_type == PV_IN_PROGRESS) {
-            if (b->text != NULL && b->text[0] != '\0') max_d = atof(b->text);
-        } else {
-            /* meter: text holds "min,max,low,high,optimum" */
-            double min_d = 0.0, low_d = 0.0, high_d = 0.0, opt_d = 0.0;
-            if (b->text != NULL && b->text[0] != '\0') {
-                int nf = sscanf(b->text, "%lf,%lf,%lf,%lf,%lf",
-                                &min_d, &max_d, &low_d, &high_d, &opt_d);
-                (void)nf;
-            }
-            if (max_d <= min_d) max_d = min_d + 1.0;
-            if (val_d < min_d) val_d = min_d;
-            if (val_d > max_d) val_d = max_d;
-            double span = max_d - min_d;
-            double ratio = (span > 0.0) ? (val_d - min_d) / span : 0.0;
-
-            /* Background track */
-            set_rgb(cr, th->input_bg);
-            cairo_rectangle(cr, bar_x, bar_y, bar_w, bar_h);
-            cairo_fill(cr);
-
-            /* Determine color band: green (good), yellow (warn), red (danger)
-             * using low/high as the "good" range and optimum for coloring. */
-            ui_rgb fill_col = { 0.4, 0.8, 0.3 }; /* green default */
-            int has_low = (low_d > min_d && low_d <= max_d);
-            int has_high = (high_d >= min_d && high_d < max_d);
-            double good_low = has_low ? low_d : min_d;
-            double good_high = has_high ? high_d : max_d;
-
-            if (val_d < good_low) {
-                /* Below the low threshold: yellow if optimum is high, red otherwise */
-                fill_col = (opt_d >= good_high) ? (ui_rgb){0.9, 0.7, 0.1} : (ui_rgb){0.9, 0.3, 0.2};
-            } else if (val_d > good_high) {
-                /* Above the high threshold: yellow if optimum is low, red otherwise */
-                fill_col = (opt_d <= good_low) ? (ui_rgb){0.9, 0.7, 0.1} : (ui_rgb){0.9, 0.3, 0.2};
-            }
-
-            double fill_w = ratio * bar_w;
-            if (fill_w > 0.0) {
-                cairo_set_source_rgb(cr, fill_col.r, fill_col.g, fill_col.b);
-                cairo_rectangle(cr, bar_x, bar_y, fill_w, bar_h);
-                cairo_fill(cr);
-            }
-
-            /* Thin border */
-            set_rgb(cr, th->input_border);
-            cairo_set_line_width(cr, 1.0);
-            cairo_rectangle(cr, bar_x, bar_y, bar_w, bar_h);
-            cairo_stroke(cr);
-
-            /* Label: value/max */
-            char label[64];
-            cairo_save(cr);
-            content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
-            cairo_font_extents_t fe;
-            cairo_font_extents(cr, &fe);
-            int nw = snprintf(label, sizeof label, "%.*g/%.*g",
-                              (val_d == (int)val_d) ? 0 : 2, val_d,
-                              (max_d == (int)max_d) ? 0 : 2, max_d);
-            (void)nw;
-            set_rgb(cr, th->input_text);
-            double lx = bar_x + 4.0;
-            double ly = bar_y + (bar_h - fe.height) * 0.5 + fe.ascent;
-            draw_slice(cr, lx, ly, label, strlen(label));
-            cairo_restore(cr);
-            return;
-        }
-
-        if (max_d <= 0.0) max_d = 1.0;
-        if (val_d < 0.0) val_d = 0.0;
-        if (val_d > max_d) val_d = max_d;
-        double ratio = val_d / max_d;
-
-        /* Background track (unfilled portion) */
-        set_rgb(cr, th->input_bg);
-        cairo_rectangle(cr, bar_x, bar_y, bar_w, bar_h);
-        cairo_fill(cr);
-
-        /* Filled portion */
-        if (ratio > 0.0) {
-            double fill_w = ratio * bar_w;
-            if (fill_w < 1.0 && ratio > 0.0) fill_w = 1.0;
-            set_rgb(cr, th->link);
-            cairo_rectangle(cr, bar_x, bar_y, fill_w, bar_h);
-            cairo_fill(cr);
-        }
-
-        /* Thin border */
-        set_rgb(cr, th->input_border);
-        cairo_set_line_width(cr, 1.0);
-        cairo_rectangle(cr, bar_x, bar_y, bar_w, bar_h);
-        cairo_stroke(cr);
-
-        /* Label: value / max */
-        char label[64];
-        cairo_save(cr);
-        content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
-        cairo_font_extents_t fe;
-        cairo_font_extents(cr, &fe);
-        int nw = snprintf(label, sizeof label, "%.*g / %.*g",
-                          (val_d == (int)val_d) ? 0 : 2, val_d,
-                          (max_d == (int)max_d) ? 0 : 2, max_d);
-        (void)nw;
-        set_rgb(cr, th->input_text);
-        double lx = bar_x + 4.0;
-        double ly = bar_y + (bar_h - fe.height) * 0.5 + fe.ascent;
-        draw_slice(cr, lx, ly, label, strlen(label));
-        cairo_restore(cr);
-        return;
-    }
-
-    if (b->input_type == PV_IN_RANGE) {
-        double bar_w = input_box_width(content_w);
-        if (bar_w < 40.0) bar_w = 40.0;
-        double bar_h = 6.0;
-        double thumb_r = 8.0;
-        double bar_x = left;
-        double bar_y = ry + (height - bar_h) * 0.5;
-
-        double val_d = 0.0, min_d = 0.0, max_d = 100.0;
-        if (b->value != NULL) val_d = atof(b->value);
-        if (b->text != NULL && b->text[0] != '\0') {
-            double tmin = 0.0, tmax = 100.0;
-            int nf = sscanf(b->text, "%lf,%lf", &tmin, &tmax);
-            if (nf >= 1) min_d = tmin;
-            if (nf >= 2) max_d = tmax;
-        }
-        if (max_d <= min_d) max_d = min_d + 1.0;
-        if (val_d < min_d) val_d = min_d;
-        if (val_d > max_d) val_d = max_d;
-        double ratio = (max_d > min_d) ? (val_d - min_d) / (max_d - min_d) : 0.0;
-
-        /* Track background */
-        set_rgb(cr, th->input_bg);
-        cairo_rectangle(cr, bar_x, bar_y, bar_w, bar_h);
-        cairo_fill(cr);
-
-        /* Track fill (highlighted portion up to value) */
-        if (ratio > 0.0) {
-            double fill_w = ratio * bar_w;
-            if (fill_w < 1.0) fill_w = 1.0;
-            set_rgb(cr, th->link);
-            cairo_rectangle(cr, bar_x, bar_y, fill_w, bar_h);
-            cairo_fill(cr);
-        }
-
-        /* Track border */
-        set_rgb(cr, th->input_border);
-        cairo_set_line_width(cr, 1.0);
-        cairo_rectangle(cr, bar_x, bar_y, bar_w, bar_h);
-        cairo_stroke(cr);
-
-        /* Thumb (circle) at the value position */
-        double thumb_cx = bar_x + ratio * bar_w;
-        double thumb_cy = bar_y + bar_h / 2.0;
-        set_rgb(cr, th->button_bg);
-        cairo_arc(cr, thumb_cx, thumb_cy, thumb_r, 0.0, 2.0 * M_PI);
-        cairo_fill(cr);
-        set_rgb(cr, th->text);
-        cairo_set_line_width(cr, 1.5);
-        cairo_arc(cr, thumb_cx, thumb_cy, thumb_r, 0.0, 2.0 * M_PI);
-        cairo_stroke(cr);
-
-        /* Value label */
-        char label[32];
-        cairo_save(cr);
-        content_font(cr, UI_CONTROL_FONT - 2.0, 0, 0, CSS_FF_UNSET, 0);
-        cairo_font_extents_t fe;
-        cairo_font_extents(cr, &fe);
-        int nw = snprintf(label, sizeof label, "%.*g",
-                          (val_d == (int)val_d) ? 0 : 2, val_d);
-        (void)nw;
-        set_rgb(cr, th->input_text);
-        double lx = bar_x + bar_w + 8.0;
-        double ly = ry + (height - fe.height) * 0.5 + fe.ascent;
-        draw_slice(cr, lx, ly, label, strlen(label));
-        cairo_restore(cr);
-        return;
-    }
-
-    if (b->input_type == PV_IN_LEGEND) {
-        const char *legend = (b->text != NULL && b->text[0] != '\0') ? b->text
-                           : (b->value != NULL ? b->value : "");
-        if (legend[0] == '\0') return;
-        cairo_save(cr);
-        content_font(cr, UI_CONTROL_FONT, 1, 0, CSS_FF_UNSET, 0); /* bold */
-        cairo_font_extents_t fe;
-        cairo_font_extents(cr, &fe);
-        double lx = left + 4.0;
-        double ly = ry + ascent - 1.0;
-        /* White background behind the legend text so it covers the border line */
-        double tw = measure_slice(cr, legend, strlen(legend));
-        set_rgb(cr, th->content_bg);
-        cairo_rectangle(cr, lx - 2.0, ly - fe.ascent, tw + 4.0, fe.height);
-        cairo_fill(cr);
-        set_rgb(cr, th->text);
-        draw_slice(cr, lx, ly, legend, strlen(legend));
-        cairo_restore(cr);
-        return;
-    }
-
-    int author_face = input_author_face(w, b);
-    double bw = input_field_width(w, b, content_w);
-    if (!author_face) {
-        set_rgb(cr, focused ? th->input_bg_focused : th->input_bg);
-        cairo_rectangle(cr, left, ry, bw, height);
-        cairo_fill(cr);
-        set_rgb(cr, focused ? th->link : th->input_border);
-        cairo_set_line_width(cr, 1.0);
-        cairo_rectangle(cr, left, ry, bw, height);
-        cairo_stroke(cr);
-    }
-
-    ui_input_state *st = find_input_state(w, b);
-    const char *val = (st != NULL) ? tf_text(&st->field) : (b->value != NULL ? b->value : "");
-
-    content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
-    cairo_save(cr);
-    /* A styled field's text starts at its content edge: the native 2 px inset would clip
-     * its first glyph. */
-    double inset = author_face ? 0.0 : 2.0;
-    cairo_rectangle(cr, left + inset, ry + 1.0, bw - 2.0 * inset, height - 2.0);
-    cairo_clip(cr);
-    double tx = author_face ? left : left + UI_INPUT_PAD;
-    double ty = ry + ascent + UI_INPUT_PAD;
-
-    /* A password is shown as a run of '*' (one per value byte). */
-    char maskbuf[TF_CAP];
-    const char *shown = val;
-    if (b->input_type == PV_IN_PASSWORD) {
-        size_t vl = strlen(val);
-        if (vl >= sizeof maskbuf) vl = sizeof maskbuf - 1;
-        memset(maskbuf, '*', vl);
-        maskbuf[vl] = '\0';
-        shown = maskbuf;
-    }
-
-    if (shown[0] == '\0' && b->text != NULL && b->text[0] != '\0') {
-        /* ::placeholder: hidden (opacity 0 / transparent), the author's color, or
-         * the theme's (rd_block.ph_color, caps.css-gated upstream). */
-        if (b->ph_color != PV_PH_HIDDEN || w->force_theme) {
-            if (b->ph_color >= 0 && !w->force_theme)
-                set_rgb(cr, rgb_from_packed(b->ph_color));
-            else
-                set_rgb(cr, th->input_placeholder);
-            draw_slice(cr, tx, ty, b->text, strlen(b->text));
-        }
-    } else {
-        set_rgb(cr, th->input_text);
-        draw_slice(cr, tx, ty, shown, strlen(shown));
-    }
-
-    if (focused && st != NULL) {
-        size_t cur = tf_cursor(&st->field);
-        size_t slen = strlen(shown);
-        if (cur > slen) cur = slen;
-        double cx = tx + measure_slice(cr, shown, cur);
-        cairo_font_extents_t fe;
-        cairo_font_extents(cr, &fe);
-        /* caret-color (2026-07-10): the author tint, already caps.css-gated by
-         * rd_build (-1 = auto/off -> theme caret). */
-        if (b->caret_color >= 0 && !w->force_theme)
-            set_rgb(cr, rgb_from_packed(b->caret_color));
-        else
-            set_rgb(cr, th->caret);
-        cairo_rectangle(cr, cx, ty - fe.ascent, 1.5, fe.height);
-        cairo_fill(cr);
-    }
-    cairo_restore(cr);
-}
-
 /* Blits a decoded image into the (x, y, dw, dh) rect with the block's object-fit,
  * scaling filter and clipping. The size is the CALLER's (layout-resolved for rows,
  * frag-recorded for atomic inlines): this function never re-resolves a % width,
@@ -1015,13 +562,15 @@ void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
  * same source of truth the layout used to size this row, so paint and layout agree. */
 /* Where an image row's picture lands (content box): the element's own margin, border and
  * padding frame it (the edges emit_replaced_row reserved for the row) and the parent's
- * text-align places it like a line of text. 0 when the image has no display size (a
- * placeholder is painted instead). ONE answer for the painter and for page JS geometry. */
+ * text-align places it like a line of text. An image still without pixels answers with the
+ * box its author declared (`*pending` = 1), 0 when it has none. ONE answer for the painter
+ * and for page JS geometry: a lazy loader observes the box before it asks for the file. */
 int image_row_rect(const browser_window *w, const rd_block *blk, double left, double ry,
-                   double content_w, double *x, double *y, double *dw, double *dh) {
+                   double content_w, double *x, double *y, double *dw, double *dh, int *pending) {
     repl_edges ed = replaced_edges(w->doc, blk, content_w);
     double box_w = content_w - repl_edges_x(&ed);
-    if (!image_display_size(w, blk, box_w, dw, dh)) return 0;
+    *pending = !image_display_size(w, blk, box_w, dw, dh);
+    if (*pending && !placeholder_display_size(w->doc, blk, box_w, dw, dh)) return 0;
     double ax = 0.0, img_slack = box_w - *dw;
     if (img_slack > 0.0) {
         if (blk->text_align == CSS_ALIGN_CENTER)     ax = img_slack / 2.0;
@@ -1041,7 +590,8 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
     double ox = ed.ml + ed.bl + ed.pl, oy = ed.mt + ed.bt + ed.pt;
 
     double dw, dh, ix, iy;
-    if (image_row_rect(w, blk, left, ry, content_w, &ix, &iy, &dw, &dh)) {
+    int pending = 0;
+    if (image_row_rect(w, blk, left, ry, content_w, &ix, &iy, &dw, &dh, &pending) && !pending) {
         paint_replaced_frame(cr, w->doc, blk, &ed, ix, iy, dw, dh);
         if (w->video_host_href != NULL && blk->href != NULL
             && strcmp(blk->href, w->video_host_href) == 0
@@ -1066,7 +616,7 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
      * colour already flags "blocked"; the verbose label would not fit, so the alt text
      * is shown only when it fits inside the reserved box. */
     double pdw, pdh;
-    if (placeholder_display_size(blk, box_w, &pdw, &pdh)) {
+    if (placeholder_display_size(w->doc, blk, box_w, &pdw, &pdh)) {
         double ax = 0.0, slack = box_w - pdw;
         if (slack > 0.0) {
             if (blk->text_align == CSS_ALIGN_CENTER)     ax = slack / 2.0;

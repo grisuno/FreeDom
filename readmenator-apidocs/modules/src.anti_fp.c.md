@@ -72,7 +72,7 @@ list form, e.g.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_accept_language_header`](#fp_accept_language_header) (include/anti_fp.h:59).
+> **Inherited:** Documentation from [`fp_accept_language_header`](#fp_accept_language_header) (include/anti_fp.h:45).
 
 ---
 
@@ -88,11 +88,11 @@ const char *fp_timezone(void)
 
 HTTP header value, e.g.
 
-"en-US,en;q=0.5"
+"en-US,en;q=0.9"
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_timezone`](#fp_timezone) (include/anti_fp.h:60).
+> **Inherited:** Documentation from [`fp_timezone`](#fp_timezone) (include/anti_fp.h:46).
 
 ---
 
@@ -110,7 +110,7 @@ const char *fp_platform(void)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_platform`](#fp_platform) (include/anti_fp.h:61).
+> **Inherited:** Documentation from [`fp_platform`](#fp_platform) (include/anti_fp.h:47).
 
 ---
 
@@ -128,7 +128,7 @@ const char *fp_vendor(void)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_vendor`](#fp_vendor) (include/anti_fp.h:62).
+> **Inherited:** Documentation from [`fp_vendor`](#fp_vendor) (include/anti_fp.h:48).
 
 ---
 
@@ -146,7 +146,7 @@ int fp_hardware_concurrency(void)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fp_hardware_concurrency`](#fp_hardware_concurrency) (include/anti_fp.h:63).
+> **Inherited:** Documentation from [`fp_hardware_concurrency`](#fp_hardware_concurrency) (include/anti_fp.h:49).
 
 ---
 
@@ -192,7 +192,7 @@ same string as fp_user_agent()
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_app_code_name`](#fp_app_code_name) (include/anti_fp.h:71).
+> **Inherited:** Documentation from [`fp_app_code_name`](#fp_app_code_name) (include/anti_fp.h:57).
 
 ---
 
@@ -210,7 +210,7 @@ const char *fp_product(void)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_product`](#fp_product) (include/anti_fp.h:72).
+> **Inherited:** Documentation from [`fp_product`](#fp_product) (include/anti_fp.h:58).
 
 ---
 
@@ -228,7 +228,7 @@ const char *fp_app_name(void)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_app_name`](#fp_app_name) (include/anti_fp.h:73).
+> **Inherited:** Documentation from [`fp_app_name`](#fp_app_name) (include/anti_fp.h:59).
 
 ---
 
@@ -246,7 +246,7 @@ const char *fp_product_sub(void)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_product_sub`](#fp_product_sub) (include/anti_fp.h:74).
+> **Inherited:** Documentation from [`fp_product_sub`](#fp_product_sub) (include/anti_fp.h:60).
 
 ---
 
@@ -264,7 +264,7 @@ const char *fp_oscpu(void)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_oscpu`](#fp_oscpu) (include/anti_fp.h:75).
+> **Inherited:** Documentation from [`fp_oscpu`](#fp_oscpu) (include/anti_fp.h:61).
 
 ---
 
@@ -282,7 +282,7 @@ const char *fp_build_id(void)
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fp_build_id`](#fp_build_id) (include/anti_fp.h:76).
+> **Inherited:** Documentation from [`fp_build_id`](#fp_build_id) (include/anti_fp.h:62).
 
 ---
 
@@ -300,7 +300,7 @@ fixed Firefox build ID
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fp_max_touch_points`](#fp_max_touch_points) (include/anti_fp.h:77).
+> **Inherited:** Documentation from [`fp_max_touch_points`](#fp_max_touch_points) (include/anti_fp.h:63).
 
 ---
 
@@ -318,7 +318,7 @@ int fp_on_line(void)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fp_on_line`](#fp_on_line) (include/anti_fp.h:78).
+> **Inherited:** Documentation from [`fp_on_line`](#fp_on_line) (include/anti_fp.h:64).
 
 ---
 
@@ -336,7 +336,7 @@ int fp_cookie_enabled(void)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fp_cookie_enabled`](#fp_cookie_enabled) (include/anti_fp.h:79).
+> **Inherited:** Documentation from [`fp_cookie_enabled`](#fp_cookie_enabled) (include/anti_fp.h:65).
 
 ---
 
@@ -363,7 +363,7 @@ Picks the largest-area bucket that fits in (w,h); if none fits, the smallest.
 | `out_w` | `int *` |  |  |
 | `out_h` | `int *` |  |  |
 
-> **Inherited:** Documentation from [`fp_bucket_screen`](#fp_bucket_screen) (include/anti_fp.h:83).
+> **Inherited:** Documentation from [`fp_bucket_screen`](#fp_bucket_screen) (include/anti_fp.h:69).
 
 ---
 
@@ -389,7 +389,7 @@ Same (buf,key) => same output; different key => different output. NULL/len 0 = n
 | `len` | `size_t` |  |  |
 | `session_key` | `uint64_t` |  |  |
 
-> **Inherited:** Documentation from [`fp_perturb`](#fp_perturb) (include/anti_fp.h:88).
+> **Inherited:** Documentation from [`fp_perturb`](#fp_perturb) (include/anti_fp.h:74).
 
 ---
 
@@ -416,6 +416,6 @@ Same (session_key, domain) => same key (poisoning is stable within a site); diff
 
 **Returns:** `uint64_t`
 
-> **Inherited:** Documentation from [`fp_origin_key`](#fp_origin_key) (include/anti_fp.h:98).
+> **Inherited:** Documentation from [`fp_origin_key`](#fp_origin_key) (include/anti_fp.h:84).
 
 ---

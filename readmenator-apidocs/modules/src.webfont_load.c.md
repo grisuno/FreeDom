@@ -35,10 +35,12 @@ flowchart LR
     n_include_webfont_h__wf_name_hash["webfont.wf_name_hash"]
     n_include_webfont_h__wf_supported_format["webfont.wf_supported_format"]
     n_include_webfont_load_h__free["webfont_load.free"]
+    n_src_req_meta_c__rqm_set_ask["req_meta.rqm_set_ask"]
     n_src_webfont_load_c__WF_DATA_URL_MAX -.-> n_include_text_shape_h__tsh_webfont_register
     n_src_webfont_load_c__WF_DATA_URL_MAX -.-> n_include_webfont_h__wf_name_hash
     n_src_webfont_load_c__WF_DATA_URL_MAX -.-> n_include_webfont_h__wf_supported_format
     n_src_webfont_load_c__WF_DATA_URL_MAX -.-> n_include_webfont_load_h__free
+    n_src_webfont_load_c__WF_DATA_URL_MAX -.-> n_src_req_meta_c__rqm_set_ask
 ```
 
 ## Structs
@@ -47,7 +49,7 @@ flowchart LR
 
 ### `wf_key`
 
-`struct` | [src/webfont_load.c:46](../../src/webfont_load.c#L46)
+`struct` | [src/webfont_load.c:47](../../src/webfont_load.c#L47)
 
 ```c
 typedef struct wf_key
@@ -61,7 +63,7 @@ Per-key attempt state for in-src-list fallback.
 
 ### `wf_cursor`
 
-`struct` | [src/webfont_load.c:56](../../src/webfont_load.c#L56)
+`struct` | [src/webfont_load.c:57](../../src/webfont_load.c#L57)
 
 ```c
 typedef struct wf_cursor
@@ -77,7 +79,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `hash`
 
-`type_alias` | [src/webfont_load.c:46](../../src/webfont_load.c#L46)
+`type_alias` | [src/webfont_load.c:47](../../src/webfont_load.c#L47)
 
 ```c
 typedef struct wf_key { unsigned hash;
@@ -91,7 +93,7 @@ Per-key attempt state for in-src-list fallback.
 
 ### `fetch`
 
-`type_alias` | [src/webfont_load.c:56](../../src/webfont_load.c#L56)
+`type_alias` | [src/webfont_load.c:57](../../src/webfont_load.c#L57)
 
 ```c
 typedef struct wf_cursor { wf_fetch_fn fetch;
@@ -107,7 +109,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `here`
 
-`function` | [src/webfont_load.c:22](../../src/webfont_load.c#L22)
+`function` | [src/webfont_load.c:23](../../src/webfont_load.c#L23)
 
 ```c
 * filtered here (a "" hint may still name one);
@@ -127,7 +129,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `ref`
 
-`function` | [src/webfont_load.c:168](../../src/webfont_load.c#L168)
+`function` | [src/webfont_load.c:172](../../src/webfont_load.c#L172)
 
 ```c
 * their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);
@@ -147,7 +149,7 @@ Loader cursor: keys, budgets and counters shared across sheets so first-wins and
 
 ### `wf_load_document`
 
-`function` | [src/webfont_load.c:265](../../src/webfont_load.c#L265)
+`function` | [src/webfont_load.c:269](../../src/webfont_load.c#L269)
 
 ```c
 int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t nextern, const char *html, size_t html_len)
@@ -175,7 +177,7 @@ int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const 
 
 ### `wf_prefetch_document`
 
-`function` | [src/webfont_load.c:271](../../src/webfont_load.c#L271)
+`function` | [src/webfont_load.c:275](../../src/webfont_load.c#L275)
 
 ```c
 int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t nextern, const char *html, size_t html_len)
@@ -207,7 +209,7 @@ The same pass, only calling fetch for each face wf_load_document would register 
 
 ### `WF_DATA_URL_MAX`
 
-`macro` | [src/webfont_load.c:92](../../src/webfont_load.c#L92)
+`macro` | [src/webfont_load.c:93](../../src/webfont_load.c#L93)
 
 ```c
 #define WF_DATA_URL_MAX
@@ -217,6 +219,6 @@ Upper bound on a data: font URL string: it must decode within the face cap (base
 
 Longer is rejected before decoding (fail closed, no big allocation).
 
-*Calls:* [`tsh_webfont_register`](include.text_shape.h.md#tsh_webfont_register), [`wf_name_hash`](include.webfont.h.md#wf_name_hash), [`wf_supported_format`](include.webfont.h.md#wf_supported_format), [`free`](include.webfont_load.h.md#free)
+*Calls:* [`tsh_webfont_register`](include.text_shape.h.md#tsh_webfont_register), [`wf_name_hash`](include.webfont.h.md#wf_name_hash), [`wf_supported_format`](include.webfont.h.md#wf_supported_format), [`free`](include.webfont_load.h.md#free), [`rqm_set_ask`](src.req_meta.c.md#rqm_set_ask)
 
 ---

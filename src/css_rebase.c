@@ -27,6 +27,15 @@ void css_free(css_sheet *s);
  * length, calc()/min()/max()/clamp(), shorthands, gradients and var()-substituted
  * values at once, with no unit decoder left behind on the old base. */
 
+int css_media_height(const css_media *m) {
+    return (m != NULL && m->height_px > 0) ? m->height_px : CSS_MEDIA_DEFAULT_HEIGHT;
+}
+
+double css_sheet_viewport_h(const css_sheet *sheet) {
+    return (sheet != NULL && sheet->rw_vh_px > 0.0) ? sheet->rw_vh_px * 100.0
+                                                    : (double)CSS_MEDIA_DEFAULT_HEIGHT;
+}
+
 /* True for a character that continues a CSS identifier, so a `rem` glued to one is
  * part of a name and not a unit. */
 static int rem_ident_ch(char c) {
@@ -67,8 +76,8 @@ static int rem_emit_px(char *out, size_t cap, size_t *o, double px) {
 /* px per unit for a unit identifier u[0,len) under c, or 0 when c leaves it alone.
  * The viewport WIDTH family is vw/vi (inline axis = width, horizontal writing) with
  * the s/l/d variants of CSS Values 4 6.1.2 -- no toolbars here, so all three are
- * the same viewport. vmin/vmax take both axes, so they are rewritten too; vh/vb
- * are not: they already resolve against the normalized height. */
+ * the same viewport. vmin/vmax take both axes. vh/vb are left alone at the normalized
+ * height, which is what the length parser already resolves them against. */
 static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c) {
     char k[8];
     if (len == 0 || len >= sizeof k) return 0.0;
@@ -79,6 +88,8 @@ static double len_unit_px(const char *u, size_t len, const len_rebase_ctx *c) {
     const char *b = k;
     if ((k[0] == 's' || k[0] == 'l' || k[0] == 'd') && k[1] == 'v') b = k + 1;
     if (strcmp(b, "vw") == 0 || strcmp(b, "vi") == 0) return c->vw_px;
+    if (strcmp(b, "vh") == 0 || strcmp(b, "vb") == 0)
+        return (c->vh_px != (double)CSS_MEDIA_DEFAULT_HEIGHT / 100.0) ? c->vh_px : 0.0;
     if (strcmp(b, "vmin") == 0) return (c->vw_px < c->vh_px) ? c->vw_px : c->vh_px;
     if (strcmp(b, "vmax") == 0) return (c->vw_px > c->vh_px) ? c->vw_px : c->vh_px;
     return 0.0;
@@ -126,6 +137,12 @@ char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outle
         if (in_value && (ch == 'u' || ch == 'U') && i + 4 <= n
             && csel_lower_ch(s[i + 1]) == 'r' && csel_lower_ch(s[i + 2]) == 'l'
             && s[i + 3] == '(') {                    /* url(...): opaque */
+            size_t q = i + 4;
+            while (q < n && (s[q] == ' ' || s[q] == '\t' || s[q] == '\n' || s[q] == '\r' || s[q] == '\f')) ++q;
+            if (q < n && (s[q] == '"' || s[q] == '\'')) {    /* url("..."): the string rule above ends it */
+                while (i < q && o + 1 < cap) out[o++] = s[i++];
+                continue;
+            }
             while (i < n && o + 1 < cap) {
                 int closing = (s[i] == ')');
                 out[o++] = s[i++];
@@ -219,10 +236,15 @@ static void sheet_reparse(css_sheet *sh, const char *s, size_t n,
 /* The root element's font-size in px, as the cascade resolves it (16px when the
  * sheet leaves the root alone). Tag "html" is what PSEUDO_ROOT matches, so `:root`
  * rules are included. */
-static double sheet_root_font_px(const css_sheet *sh) {
-    css_style root = css_resolve(sh, "html", NULL, NULL, 0, NULL, 0);
+static double sheet_root_font_px(const css_sheet *sh, const css_media *m) {
+    css_style root = css_resolve(sh, "html", NULL, NULL, 0, m->root_style, 0);
     if (root.font_scale <= 0) return 16.0;
-    return 16.0 * (double)root.font_scale / 100.0;
+    /* font_scale is a whole percent, a 0.16px quantum: 62.5% reads back as 63, 10.08px,
+     * and every rem length of the page came out 1% long. A size within half a quantum of
+     * a whole pixel is that whole pixel. */
+    double px = 16.0 * (double)root.font_scale / 100.0;
+    double whole = (double)(long)(px + 0.5);
+    return (whole >= 1.0 && px - whole < 0.081 && whole - px < 0.081) ? whole : px;
 }
 
 /* Removes C-style block comments into a fresh NUL-terminated buffer (each comment
@@ -283,7 +305,7 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
     if (log != NULL) { log->n = 0; log->total = 0; }
     css_sheet *sh = (css_sheet *)calloc(1, sizeof *sh);
     if (sh == NULL) return CSS_ERR_OOM;
-    css_media def = { 0, 0, CSS_MEDIA_DEFAULT_WIDTH, NULL, NULL };  /* screen / light / desktop */
+    css_media def = { 0, 0, CSS_MEDIA_DEFAULT_WIDTH, NULL, NULL, NULL, 0 };  /* screen / light / desktop */
     const css_media *m = (media != NULL) ? media : &def;
 
     /* Allocate initial dynamic arrays. Start small; add_rule doubles on demand.
@@ -325,10 +347,12 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
          * query did not. Rewritten once in the text, like rem below, so every
          * consumer (shorthands, calc(), var() values) gets it with no context
          * threaded through the emitters. The default width skips it entirely, so
-         * that path stays byte-identical. vh keeps the normalized 1080. */
-        if (m->width_px > 0 && m->width_px != CSS_MEDIA_DEFAULT_WIDTH) {
-            const len_rebase_ctx vc = { 0.0, (double)m->width_px / 100.0,
-                                        (double)CSS_MEDIA_DEFAULT_HEIGHT / 100.0, 0 };
+         * that path stays byte-identical. The height is the window's for a trusted
+         * page only (css_media.height_px). */
+        int media_w = (m->width_px > 0) ? m->width_px : CSS_MEDIA_DEFAULT_WIDTH;
+        if (media_w != CSS_MEDIA_DEFAULT_WIDTH || css_media_height(m) != CSS_MEDIA_DEFAULT_HEIGHT) {
+            const len_rebase_ctx vc = { 0.0, (double)media_w / 100.0,
+                                        (double)css_media_height(m) / 100.0, 0 };
             size_t vlen = 0;
             char *v = len_rebase(clean, clen, &vc, &vlen);
             if (v != NULL) {
@@ -350,7 +374,7 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
          * !important, document order and @media gating all apply with no second
          * selector engine to keep in sync. A sheet that leaves the root alone never
          * reaches the rebase, so the default path is byte-identical. */
-        double rem_px = sheet_root_font_px(sh);
+        double rem_px = sheet_root_font_px(sh, m);
         if (rem_px != 16.0) {
             size_t rlen = 0;
             char *rebased = rem_rebase(clean, clen, rem_px, &rlen);
@@ -366,11 +390,11 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
                  * -- where the spec says rem means the INITIAL 16px, not the value
                  * being defined -- so the rewrite fed on itself. Abstain and
                  * restore the unrebased parse rather than compound the error. */
-                if (sheet_root_font_px(sh) != rem_px) {
+                sh->rw_rem_px = rem_px;   /* the style attribute is rewritten by it */
+                if (sheet_root_font_px(sh, m) != rem_px) {
+                    sh->rw_rem_px = 0.0;
                     if (log != NULL) { log->n = 0; log->total = 0; }
                     sheet_reparse(sh, clean, clen, m, root_scope, log);
-                } else {
-                    sh->rw_rem_px = rem_px;
                 }
                 free(rebased);
             }

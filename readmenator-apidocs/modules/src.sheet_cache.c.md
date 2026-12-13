@@ -71,7 +71,7 @@ struct shc_sheet
 
 ### `shc_cache`
 
-`struct` | [src/sheet_cache.c:30](../../src/sheet_cache.c#L30)
+`struct` | [src/sheet_cache.c:31](../../src/sheet_cache.c#L31)
 
 ```c
 struct shc_cache
@@ -83,7 +83,7 @@ struct shc_cache
 
 ### `shc_probe`
 
-`struct` | [src/sheet_cache.c:39](../../src/sheet_cache.c#L39)
+`struct` | [src/sheet_cache.c:40](../../src/sheet_cache.c#L40)
 
 ```c
 typedef struct shc_probe
@@ -101,7 +101,7 @@ The parse depends on the live DOM through these answers and nothing else, so a l
 
 ### `shc_new`
 
-`function` | [src/sheet_cache.c:89](../../src/sheet_cache.c#L89)
+`function` | [src/sheet_cache.c:91](../../src/sheet_cache.c#L91)
 
 ```c
 shc_cache *shc_new(size_t max_text_bytes)
@@ -127,7 +127,7 @@ NULL on OOM.
 
 ### `shc_release`
 
-`function` | [src/sheet_cache.c:96](../../src/sheet_cache.c#L96)
+`function` | [src/sheet_cache.c:98](../../src/sheet_cache.c#L98)
 
 ```c
 void shc_release(shc_sheet *s)
@@ -153,7 +153,7 @@ NULL-safe.
 
 ### `shc_free`
 
-`function` | [src/sheet_cache.c:101](../../src/sheet_cache.c#L101)
+`function` | [src/sheet_cache.c:103](../../src/sheet_cache.c#L103)
 
 ```c
 void shc_free(shc_cache *c)
@@ -179,7 +179,7 @@ NULL-safe.
 
 ### `shc_css`
 
-`function` `const` | [src/sheet_cache.c:107](../../src/sheet_cache.c#L107)
+`function` `const` | [src/sheet_cache.c:109](../../src/sheet_cache.c#L109)
 
 ```c
 const css_sheet *shc_css(const shc_sheet *s)
@@ -203,7 +203,7 @@ The read-only sheet behind a handle; NULL when the parse itself failed (the css 
 
 ### `shc_stats_get`
 
-`function` | [src/sheet_cache.c:111](../../src/sheet_cache.c#L111)
+`function` | [src/sheet_cache.c:113](../../src/sheet_cache.c#L113)
 
 ```c
 void shc_stats_get(const shc_cache *c, shc_stats *out)
@@ -226,7 +226,7 @@ Counters since shc_new; zeroes *out on a NULL cache.
 
 ### `shc_acquire`
 
-`function` | [src/sheet_cache.c:155](../../src/sheet_cache.c#L155)
+`function` | [src/sheet_cache.c:165](../../src/sheet_cache.c#L165)
 
 ```c
 shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key)

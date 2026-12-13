@@ -403,7 +403,8 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             && frame_press(w, w->ptr_x, w->ptr_y)) return;   /* the frame's, never the top's */
         if (w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H && !w->site_panel_open
             && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE) {
-            dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
+            const rd_block *pressed = input_at_point(w, w->ptr_x, w->ptr_y);
+            dom_node_id nid = (pressed != NULL) ? pressed->node_id : node_at_point(w, w->ptr_x, w->ptr_y);
             if (nid != DOM_NODE_NONE)
                 dispatch_mouse_event(w, nid, "mousedown", (int)w->ptr_x, (int)w->ptr_y, 0);
         }
@@ -792,6 +793,14 @@ static const struct wl_registry_listener registry_listener = {
 
 /* --- public API --- */
 
+static void eval_dump_console(FILE *fp, const char *who, const fb_buffer *fc) {
+    for (size_t i = 0; i < fb_buffer_count(fc); ++i) {
+        const fb_entry *e = fb_buffer_at(fc, i);
+        fprintf(fp, "%s [%s] %s:%d:%d  %s\n", who, fb_level_name(e->level), e->file != NULL ? e->file : "",
+                e->line, e->col, e->text);
+    }
+}
+
 /* The page has nothing left to do: loaded, no background job, no JS tick due, no deferred
  * repaint. A video or animation keeps repainting and so is never idle (correctly: it is not
  * "finished rendering"). */
@@ -846,14 +855,10 @@ static int gui_eval_step(browser_window *w, uint64_t now) {
     } else {
         fprintf(fp, "(evaluation failed: tab status %d)\n", (int)es);
     }
-    /* The frames' console follows (spec/frame_broker.md section 7): a widget's error is otherwise
-     * invisible from the top page. */
-    const fb_buffer *fc = fh_console(w->live.frames);
-    for (size_t i = 0; i < fb_buffer_count(fc); ++i) {
-        const fb_entry *e = fb_buffer_at(fc, i);
-        fprintf(fp, "frame [%s] %s:%d:%d  %s\n", fb_level_name(e->level), e->file != NULL ? e->file : "",
-                e->line, e->col, e->text);
-    }
+    /* The consoles follow, the page's and its frames' (spec/frame_broker.md section 7): an error on a
+     * live site is otherwise invisible outside the Freebug window. */
+    eval_dump_console(fp, "page", &w->live.console);
+    eval_dump_console(fp, "frame", fh_console(w->live.frames));
     fclose(fp);
     return -1;
 }

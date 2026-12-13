@@ -609,7 +609,7 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 *Calls:* [`css_style.translate`](include.css.h.md#css_style-translate), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`copy_trim`](#copy_trim), [`expand_transform_list`](#expand_transform_list), [`matrix`](#matrix), [`parse_angle_deg`](#parse_angle_deg), [`translate3d`](#translate3d), [`expand_transform`](src.css_internal.h.md#expand_transform), [`interp_lp`](src.css_internal.h.md#interp_lp)
 
-*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows)
+*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows)
 
 ---
 
@@ -793,7 +793,7 @@ Truncation keeps whole names only.
 
 ### `shorthand`
 
-`function` | [src/css_expand_fx.c:1484](../../src/css_expand_fx.c#L1484)
+`function` | [src/css_expand_fx.c:1485](../../src/css_expand_fx.c#L1485)
 
 ```c
 * generic bucket keeps the rest of the shorthand (same net effect as the * font-family longhand dropping an unknown name). */ int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -807,6 +807,6 @@ Truncation keeps whole names only.
 
 **Returns:** `* generic bucket keeps the rest of the`
 
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`expand_font`](src.css_internal.h.md#expand_font), [`interp_fontfamily`](src.css_internal.h.md#interp_fontfamily), [`interp_fontsize_ex`](src.css_internal.h.md#interp_fontsize_ex), [`interp_lineheight`](src.css_internal.h.md#interp_lineheight), [`interp_weight`](src.css_internal.h.md#interp_weight), [`next_ws_token`](src.css_internal.h.md#next_ws_token), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`css_wide_keyword`](src.css_internal.h.md#css_wide_keyword), [`expand_font`](src.css_internal.h.md#expand_font), [`interp_fontfamily`](src.css_internal.h.md#interp_fontfamily), [`interp_fontsize_ex`](src.css_internal.h.md#interp_fontsize_ex), [`interp_lineheight`](src.css_internal.h.md#interp_lineheight), [`interp_weight`](src.css_internal.h.md#interp_weight), [`next_ws_token`](src.css_internal.h.md#next_ws_token), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---

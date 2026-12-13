@@ -45,7 +45,7 @@ classDiagram
 
 ### `pf_ref`
 
-`struct` | [include/prefetch.h:42](../../include/prefetch.h#L42)
+`struct` | [include/prefetch.h:43](../../include/prefetch.h#L43)
 
 ```c
 typedef struct pf_ref
@@ -59,7 +59,7 @@ One scanned reference. url is the RAW attribute value (the policy-gated fetcher 
 
 ### `pf_list`
 
-`struct` | [include/prefetch.h:53](../../include/prefetch.h#L53)
+`struct` | [include/prefetch.h:54](../../include/prefetch.h#L54)
 
 ```c
 typedef struct pf_list
@@ -71,7 +71,7 @@ typedef struct pf_list
 
 ### `pf_job`
 
-`struct` | [include/prefetch.h:80](../../include/prefetch.h#L80)
+`struct` | [include/prefetch.h:81](../../include/prefetch.h#L81)
 
 ```c
 typedef struct pf_job
@@ -83,7 +83,7 @@ typedef struct pf_job
 
 ### `pf_pool`
 
-`struct` | [include/prefetch.h:90](../../include/prefetch.h#L90)
+`struct` | [include/prefetch.h:92](../../include/prefetch.h#L92)
 
 ```c
 typedef struct pf_pool
@@ -95,7 +95,7 @@ typedef struct pf_pool
 
 ### `pf_gated_fetch`
 
-`struct` | [include/prefetch.h:159](../../include/prefetch.h#L159)
+`struct` | [include/prefetch.h:161](../../include/prefetch.h#L161)
 
 ```c
 typedef struct pf_gated_fetch
@@ -129,7 +129,7 @@ Anything else (icons, preload hints, images) is deliberately NOT scanned: prefet
 
 ### `pf_job_state`
 
-`enum` | [include/prefetch.h:73](../../include/prefetch.h#L73)
+`enum` | [include/prefetch.h:74](../../include/prefetch.h#L74)
 
 ```c
 typedef enum pf_job_state
@@ -143,7 +143,7 @@ typedef enum pf_job_state
 
 ### `kind`
 
-`type_alias` | [include/prefetch.h:42](../../include/prefetch.h#L42)
+`type_alias` | [include/prefetch.h:43](../../include/prefetch.h#L43)
 
 ```c
 typedef struct pf_ref { pf_kind kind;
@@ -157,7 +157,7 @@ One scanned reference. url is the RAW attribute value (the policy-gated fetcher 
 
 ### `refs`
 
-`type_alias` | [include/prefetch.h:52](../../include/prefetch.h#L52)
+`type_alias` | [include/prefetch.h:53](../../include/prefetch.h#L53)
 
 ```c
 typedef struct pf_list { pf_ref refs[PF_MAX_REFS];
@@ -171,7 +171,7 @@ bytes of one import specifier, NUL included
 
 ### `jobs`
 
-`type_alias` | [include/prefetch.h:89](../../include/prefetch.h#L89)
+`type_alias` | [include/prefetch.h:91](../../include/prefetch.h#L91)
 
 ```c
 typedef struct pf_pool { pf_job jobs[PF_MAX_JOBS];
@@ -183,7 +183,7 @@ typedef struct pf_pool { pf_job jobs[PF_MAX_JOBS];
 
 ### `inner`
 
-`type_alias` | [include/prefetch.h:159](../../include/prefetch.h#L159)
+`type_alias` | [include/prefetch.h:161](../../include/prefetch.h#L161)
 
 ```c
 typedef struct pf_gated_fetch { pf_fetch_fn inner;
@@ -201,7 +201,7 @@ A GET whose URL is pooled is served from the pool (a failed prefetch propagates 
 
 ### `pf_scan`
 
-`function` | [include/prefetch.h:62](../../include/prefetch.h#L62)
+`function` | [include/prefetch.h:63](../../include/prefetch.h#L63)
 
 ```c
 int pf_scan(const char *html, size_t len, pf_list *out);
@@ -229,7 +229,7 @@ Fills out (owns the URLs; free with pf_list_free). Comment, <script> and <style>
 
 ### `pf_list_free`
 
-`function` | [include/prefetch.h:63](../../include/prefetch.h#L63)
+`function` | [include/prefetch.h:64](../../include/prefetch.h#L64)
 
 ```c
 void pf_list_free(pf_list *l);
@@ -249,7 +249,7 @@ void pf_list_free(pf_list *l);
 
 ### `specifiers`
 
-`function` | [include/prefetch.h:110](../../include/prefetch.h#L110)
+`function` | [include/prefetch.h:112](../../include/prefetch.h#L112)
 
 ```c
 * specifiers (each < PF_SPEC_MAX) into out[k] and returns how many. Pure. */ size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap);
@@ -269,7 +269,7 @@ void pf_list_free(pf_list *l);
 
 ### `pf_find_importmap`
 
-`function` | [include/prefetch.h:115](../../include/prefetch.h#L115)
+`function` | [include/prefetch.h:117](../../include/prefetch.h#L117)
 
 ```c
 int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n);
@@ -296,7 +296,7 @@ Span of the first <script type=importmap> body in html (pure, bounded): 1 with [
 
 ### `started`
 
-`function` | [include/prefetch.h:121](../../include/prefetch.h#L121)
+`function` | [include/prefetch.h:123](../../include/prefetch.h#L123)
 
 ```c
 * to fetch or no thread started (the caller fetches serially). */ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url, int css_grant, int js_grant, pf_fetch_fn fetch,
@@ -316,7 +316,7 @@ Span of the first <script type=importmap> body in html (pure, bounded): 1 with [
 
 ### `pf_pool_add`
 
-`function` | [include/prefetch.h:127](../../include/prefetch.h#L127)
+`function` | [include/prefetch.h:129](../../include/prefetch.h#L129)
 
 ```c
 int pf_pool_add(pf_pool *p, const char *url);
@@ -341,7 +341,7 @@ Returns 1 when added, 0 when already known, full, or the pool is not running.
 
 ### `fetch`
 
-`function` | [include/prefetch.h:132](../../include/prefetch.h#L132)
+`function` | [include/prefetch.h:134](../../include/prefetch.h#L134)
 
 ```c
 * claiming jobs and running fetch(ctx, "GET", url, ...). Returns 0 on success or * -1 when no thread could start (the caller just falls back to serial fetching: * performance fails open, policy is una
@@ -362,7 +362,7 @@ Returns 1 when added, 0 when already known, full, or the pool is not running.
 
 ### `pf_pool_take`
 
-`function` | [include/prefetch.h:145](../../include/prefetch.h#L145)
+`function` | [include/prefetch.h:147](../../include/prefetch.h#L147)
 
 ```c
 int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype);
@@ -392,7 +392,7 @@ On a hit (url matches an unconsumed job) WAITS for that job and MOVES the result
 
 ### `pf_pool_finish`
 
-`function` | [include/prefetch.h:151](../../include/prefetch.h#L151)
+`function` | [include/prefetch.h:153](../../include/prefetch.h#L153)
 
 ```c
 void pf_pool_finish(pf_pool *p);
@@ -416,7 +416,7 @@ Blocks until in-flight fetches end (bounded by the fetcher's timeouts). Idempote
 
 ### `pool`
 
-`function` | [include/prefetch.h:155](../../include/prefetch.h#L155)
+`function` | [include/prefetch.h:157](../../include/prefetch.h#L157)
 
 ```c
 * whose URL is pooled is served from the pool (a failed prefetch propagates the * failure -- never refetched);
@@ -436,7 +436,7 @@ Blocks until in-flight fetches end (bounded by the fetcher's timeouts). Idempote
 
 ### `pf_pooled_fetch`
 
-`function` | [include/prefetch.h:165](../../include/prefetch.h#L165)
+`function` | [include/prefetch.h:167](../../include/prefetch.h#L167)
 
 ```c
 int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int *out_status, char **out_body, size_t *out_len, char **out_ctype);
@@ -466,7 +466,7 @@ int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char 
 
 ### `PF_MAX_REFS`
 
-`macro` | [include/prefetch.h:47](../../include/prefetch.h#L47)
+`macro` | [include/prefetch.h:48](../../include/prefetch.h#L48)
 
 ```c
 #define PF_MAX_REFS
@@ -478,7 +478,7 @@ int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char 
 
 ### `PF_MAX_THREADS`
 
-`macro` | [include/prefetch.h:48](../../include/prefetch.h#L48)
+`macro` | [include/prefetch.h:49](../../include/prefetch.h#L49)
 
 ```c
 #define PF_MAX_THREADS
@@ -492,7 +492,7 @@ anti-DoS cap for the scanner and the pool
 
 ### `PF_MAX_JOBS`
 
-`macro` | [include/prefetch.h:49](../../include/prefetch.h#L49)
+`macro` | [include/prefetch.h:50](../../include/prefetch.h#L50)
 
 ```c
 #define PF_MAX_JOBS
@@ -506,7 +506,7 @@ simultaneous downloads: Firefox's per-host connection limit
 
 ### `PF_MAX_IMPORTS`
 
-`macro` `static` | [include/prefetch.h:50](../../include/prefetch.h#L50)
+`macro` `static` | [include/prefetch.h:51](../../include/prefetch.h#L51)
 
 ```c
 #define PF_MAX_IMPORTS
@@ -520,7 +520,7 @@ pool jobs: the HTML refs plus the ES module graph
 
 ### `PF_SPEC_MAX`
 
-`macro` | [include/prefetch.h:51](../../include/prefetch.h#L51)
+`macro` | [include/prefetch.h:52](../../include/prefetch.h#L52)
 
 ```c
 #define PF_SPEC_MAX

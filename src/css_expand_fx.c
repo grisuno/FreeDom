@@ -1479,8 +1479,9 @@ int expand_fontfamily(const char *val, css_decl *dst, int cap,
 /* font shorthand (2026-07-10): `[style|variant|weight|normal]* size[/line-height]
  * family...`. size and family are both required (per CSS); system keywords
  * (`font: caption` etc.) have no size token and drop the whole shorthand (fail
- * closed). Unmentioned longhands stay unset -- this cascade has no
- * reset-to-initial, a documented simplification. A family that maps to no
+ * closed). An unmentioned style or weight resets to normal (CSS Fonts 4 2.9: `h1{font:16px
+ * Arial}` is not bold); variant and line-height stay unset, their initial value has no
+ * representation here. A family that maps to no
  * generic bucket keeps the rest of the shorthand (same net effect as the
  * font-family longhand dropping an unknown name). */
 int expand_font(const char *val, css_decl *dst, int cap,
@@ -1488,8 +1489,16 @@ int expand_font(const char *val, css_decl *dst, int cap,
                        size_t contentcap) {
     const char *p = val;
     char tok[CSS_TOK_MAX];
-    int style = -1, weight = -1, variant = -1;
+    int style = 0, weight = 0, variant = -1;
 
+    if (css_wide_keyword(val)) {
+        static const int SLOTS[] = { P_STYLE, P_WEIGHT, P_FONT_VARIANT, P_FONTSIZE, P_FONTABS,
+                                     P_LINEHEIGHT, P_FONTFAMILY, P_FONTFACE };
+        const int ns = (int)(sizeof SLOTS / sizeof SLOTS[0]);
+        if (cap < ns) return 0;
+        for (int k = 0; k < ns; ++k) { dst[k].prop = SLOTS[k]; dst[k].wide = 1; }
+        return ns;
+    }
     for (;;) {
         const char *save = p;
         if (!next_ws_token(&p, tok, sizeof tok)) return 0;  /* ran out: no size */
@@ -1529,8 +1538,8 @@ int expand_font(const char *val, css_decl *dst, int cap,
 
     int n = 0;
     if (cap < 7) return 0;
-    if (style >= 0)   { dst[n].prop = P_STYLE;        dst[n].ival = style;   ++n; }
-    if (weight >= 0)  { dst[n].prop = P_WEIGHT;       dst[n].ival = weight;  ++n; }
+    dst[n].prop = P_STYLE;    dst[n].ival = style;    ++n;
+    dst[n].prop = P_WEIGHT;   dst[n].ival = weight;   ++n;
     if (variant >= 0) { dst[n].prop = P_FONT_VARIANT; dst[n].ival = variant; ++n; }
     dst[n].prop = P_FONTSIZE; dst[n].ival = size;     ++n;
     dst[n].prop = P_FONTABS;  dst[n].ival = size_abs; ++n;

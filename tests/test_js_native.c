@@ -158,6 +158,31 @@ static void test_null_and_idempotent(void **state) {
     EXPECT(f, "String(window)", "[object Window]");
 }
 
+/* spec/js_native.md 6: a member lives on the interface that declares it, so a page that patches
+ * Node.prototype.insertBefore (YouTube's component lifecycle) sees every call on every element. */
+static void test_members_live_on_their_interface(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "(function(){var P=Object.prototype.hasOwnProperty,e=document.createElement('input');"
+              "function at(k){for(var o=e;o;o=Object.getPrototypeOf(o))if(P.call(o,k))return o===e?'own':o.constructor.name;return '-'}"
+              "return 'insertBefore appendChild parentNode textContent isConnected cloneNode setAttribute innerHTML remove classList"
+              " children addEventListener click style value'.split(' ').map(at).join()})()",
+           "Node,Node,Node,Node,Node,Node,Element,Element,Element,Element,Element,EventTarget,HTMLElement,HTMLElement,HTMLInputElement");
+    EXPECT(f, "(function(){var n=[],a=Node.prototype.appendChild,s=Element.prototype.setAttribute,l=EventTarget.prototype.addEventListener;"
+              "Node.prototype.appendChild=function(c){n.push('a');return a.call(this,c)};"
+              "Element.prototype.setAttribute=function(k,v){n.push(k);return s.call(this,k,v)};"
+              "EventTarget.prototype.addEventListener=function(t,f){n.push(t);return l.call(this,t,f)};"
+              "var d=document.createElement('div'),p=document.createElement('p'),hit=0;"
+              "d.appendChild(p);d.setAttribute('x','1');p.addEventListener('go',function(){hit++});p.dispatchEvent(new Event('go'));"
+              "Node.prototype.appendChild=a;Element.prototype.setAttribute=s;EventTarget.prototype.addEventListener=l;"
+              "return [n.join(''),p.parentNode===d,d.getAttribute('x'),hit].join()})()", "axgo,true,1,1");
+    /* Text, fragments and documents answer through the same Node members. */
+    EXPECT(f, "(function(){var t=document.createTextNode('q'),r=document.createDocumentFragment(),N=Node.prototype,"
+              "g=function(k){return Object.getOwnPropertyDescriptor(N,k).get};N.appendChild.call(r,t);"
+              "return [g('textContent').call(t),g('firstChild').call(r)===t,g('parentNode').call(document),"
+              "N.contains.call(document,document.body),g('previousSibling').call(document.body)===document.head].join()})()",
+           "q,true,,true,true");
+}
+
 /* A host function never shows shim source, whatever way it was published. */
 static void test_host_functions_look_native(void **state) {
     fixture *f = (fixture *)*state;
@@ -307,6 +332,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_null_and_idempotent, setup, teardown),
         cmocka_unit_test_setup_teardown(test_document_shape, setup, teardown),
         cmocka_unit_test_setup_teardown(test_host_functions_look_native, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_members_live_on_their_interface, setup, teardown),
         cmocka_unit_test_setup_teardown(test_no_global_leaks_source, setup, teardown),
         cmocka_unit_test_setup_teardown(test_page_functions_keep_source, setup, teardown),
         cmocka_unit_test_setup_teardown(test_names, setup, teardown),

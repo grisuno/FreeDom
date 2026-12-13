@@ -8,19 +8,17 @@
 #include "bui_shared.h"
 
 
-/* One rect per element from a final layout, in document coordinates (spec/js_geom.md):
- * every text fragment under its node and every in-flow/positioned box under its
- * generating element. Shared by the window and the headless export so both hand
- * page JS the same geometry for the same layout. `pin` is the scroll a viewport-pinned
- * (position:fixed) box carries in the window, 0 for an export painted at scroll 0. */
-void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
-                             double top0, double content_w, double pin, jg_table *g) {
-    const rd_doc *doc = w->doc;
+/* The rows and boxes of one layout (the page's or an out-of-flow subtree's own), shifted to
+ * document coordinates. `anchor` is the box the subtree hangs from (-1 for the page): its
+ * rect is the positioned one, and the zero-area boxes of a sub-layout are not its own. */
+static void geom_add_layout(const browser_window *w, const rc_layout *L, double left,
+                            double top0, double content_w, int anchor, jg_table *g) {
     for (size_t i = 0; i < L->nrow; ++i) {
         const rc_row *r = &L->rows[i];
         if (r->kind == RC_IMAGE && r->blk != NULL) {   /* <img>, <canvas>: the painted picture */
+            int pending;
             double x, y, dw, dh, cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
-            if (image_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, &x, &y, &dw, &dh))
+            if (image_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, &x, &y, &dw, &dh, &pending))
                 (void)jg_add(g, r->blk->node_id, x, y, dw, dh);
             continue;
         }
@@ -33,20 +31,37 @@ void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
         }
     }
     for (size_t i = 0; i < L->nbox; ++i) {
-        if (L->boxes[i].block_id < 0) continue;
-        const pv_box_def *bd = rd_box_at(doc, (size_t)L->boxes[i].block_id);
+        const rc_box *b = &L->boxes[i];
+        if (b->block_id < 0) continue;
+        if (anchor >= 0 && (b->block_id == anchor || (b->w <= 0.0 && b->h <= 0.0))) continue;
+        const pv_box_def *bd = rd_box_at(w->doc, (size_t)b->block_id);
         if (bd != NULL)
-            (void)jg_add(g, bd->node_id, left + L->boxes[i].x, top0 + L->boxes[i].top,
-                         L->boxes[i].w, L->boxes[i].h);
+            (void)jg_add(g, bd->node_id, left + b->x, top0 + b->top, b->w, b->h);
     }
+}
+
+/* One rect per element from a final layout, in document coordinates (spec/js_geom.md):
+ * every text fragment under its node and every in-flow/positioned box under its
+ * generating element, the content of a positioned box included. Shared by the window and
+ * the headless export so both hand page JS the same geometry for the same layout. `pin` is
+ * the scroll a viewport-pinned (position:fixed) box carries in the window, 0 for an export
+ * painted at scroll 0. */
+void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
+                             double top0, double content_w, double pin, jg_table *g) {
+    const rd_doc *doc = w->doc;
+    geom_add_layout(w, L, left, top0, content_w, -1, g);
     for (size_t i = 0; i < L->npositioned; ++i) {
-        const pv_box_def *bd = rd_box_at(doc, L->positioned[i].box_index);
+        const bt_positioned *pb = &L->positioned[i];
+        const pv_box_def *bd = rd_box_at(doc, pb->box_index);
         double dy = (pin != 0.0 && bt_fixed_pinned(doc->boxes, rd_box_count(doc),
-                                                   (int)L->positioned[i].box_index)) ? pin : 0.0;
+                                                   (int)pb->box_index)) ? pin : 0.0;
         if (bd != NULL)
-            (void)jg_add(g, bd->node_id, left + L->positioned[i].x,
-                         top0 + L->positioned[i].y + dy,
-                         L->positioned[i].w, L->positioned[i].h);
+            (void)jg_add(g, bd->node_id, left + pb->x, top0 + pb->y + dy, pb->w, pb->h);
+        const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub)
+                                ? &L->oof_sub[pb->box_index] : NULL;
+        if (sub != NULL && sub->L != NULL)
+            geom_add_layout(w, sub->L, left + sub->dx, top0 + dy + sub->dy, sub->w,
+                            (int)pb->box_index, g);
     }
     (void)jg_finish(g);
 }

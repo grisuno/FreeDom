@@ -586,165 +586,7 @@ void paint_box_decoration(cairo_t *cr, const rc_box *bx, double ox, double oy,
     paint_bg_layer(cr, bx, bgimg, x, y, w, h, radius_c);
     if (bgclip_on) cairo_restore(cr);
 
-    /* The four borders. With a radius and UNIFORM sides (same width, colour and a
-     * visible style on all four) the ring is one rounded stroke centred on the
-     * half-width inset; otherwise each side is a filled rect of its width along its
-     * edge (square corners). An unset/currentColor color falls back to a dark grey
-     * (CSS would use currentColor, but we lack the element's color here).
-     *
-     * Non-solid styles: DASHED/DOTTED use Cairo's cairo_set_dash; DOUBLE paints
-     * two parallel strokes separated by a gap; GROOVE/RIDGE/INSET/OUTSET adjust
-     * colour lightness per side to simulate a 3D bevel (light top/left, dark
-     * right/bottom for OUTSET/RIDGE; the reverse for INSET/GROOVE). The groove/
-     * ridge/inset/outset variants are approximations (no real lighting or bevel
-     * geometry), but convey the intended visual direction. */
-    const double bw[4] = { bt, br, bb, bl };
-    const int    bs[4] = { bx->bord_ts, bx->bord_rs, bx->bord_bs, bx->bord_ls };
-    const int    bc[4] = { bx->bord_tc, bx->bord_rc, bx->bord_bc, bx->bord_lc };
-    int uniform = rad > 0.0 && bt > 0.0 && bt == br && bt == bb && bt == bl &&
-                  box_line_visible(bs[0]) && bs[0] == bs[1] && bs[0] == bs[2] &&
-                  bs[0] == bs[3] && bc[0] == bc[1] && bc[0] == bc[2] && bc[0] == bc[3];
-    /* A `transparent` border keeps its width (layout already took it) and paints
-     * nothing; folding the sentinel into the default grey drew a frame the author
-     * had explicitly made invisible (`border:1px solid rgba(0,0,0,0)`). */
-    if (uniform && bc[0] == CC_COLOR_TRANSPARENT) goto after_borders;
-    /* A ROUNDED box with some sides unbordered (`border-bottom:0`: a tab, a frame
-     * whose lower edge runs off the section) is still ONE ring, not four straight
-     * strokes: each present side is solid and they share a colour, the ring is the
-     * region between the outer rounded edge and the inner one, whose corner radius is
-     * the outer minus the adjacent border widths (CSS Backgrounds 3 5.2). The straight
-     * per-side path below squared the corners the radius had rounded. */
-    if (!uniform && rad > 0.0) {
-        int nz = 0, same = 1, solid = 1, first = -1;
-        for (int k = 0; k < 4; ++k) {
-            if (bw[k] <= 0.0) continue;
-            ++nz;
-            if (bs[k] != CSS_BST_SOLID) solid = 0;
-            if (first < 0) first = k;
-            else if (bc[k] != bc[first]) same = 0;
-        }
-        if (nz > 0 && nz < 4 && solid && same && bc[first] != CC_COLOR_TRANSPARENT) {
-            double inner_rc[4];
-            const double wa[4] = { bt > bl ? bt : bl, bt > br ? bt : br,
-                                   bb > br ? bb : br, bb > bl ? bb : bl };
-            for (int rk = 0; rk < 4; ++rk) {
-                double ir = radius_c[rk] - wa[rk];
-                inner_rc[rk] = ir > 0.0 ? ir : 0.0;
-            }
-            set_packed_rgba(cr, bc[first] >= 0 ? bc[first] : 0x333333);
-            cairo_new_path(cr);
-            box_path4(cr, x, y, w, h, radius_c);
-            box_path4(cr, x + bl, y + bt, w - bl - br, h - bt - bb, inner_rc);
-            cairo_set_fill_rule(cr, CAIRO_FILL_RULE_EVEN_ODD);
-            cairo_fill(cr);
-            cairo_set_fill_rule(cr, CAIRO_FILL_RULE_WINDING);
-            goto after_borders;
-        }
-    }
-    if (uniform) {
-        int style = bs[0];
-        int col = bc[0] >= 0 ? bc[0] : 0x333333;
-        set_packed_rgba(cr, col);
-        cairo_set_line_width(cr, bt);
-        if (style == CSS_BST_DASHED) {
-            double on = 4.0 * bt, off = 2.0 * bt;
-            cairo_set_dash(cr, (double[]){ on, off }, 2, 0.0);
-        } else if (style == CSS_BST_DOTTED) {
-            cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
-            cairo_set_dash(cr, (double[]){ 0.0, bt * 2.0 }, 2, 0.0);
-        } else if (style == CSS_BST_DOUBLE) {
-            double third = bt / 3.0;
-            cairo_set_line_width(cr, third);
-            double inner_rad_outer = rad - bt / 2.0 + third / 2.0;
-            double inner_rad_inner = rad - bt / 2.0 - third / 2.0;
-            box_path(cr, x + bt / 2.0 - third / 2.0, y + bt / 2.0 - third / 2.0,
-                     w - bt + third, h - bt + third,
-                     inner_rad_outer > 0.0 ? inner_rad_outer : 0.0);
-            cairo_stroke(cr);
-            set_packed_rgba(cr, col);
-            cairo_set_line_width(cr, third);
-            box_path(cr, x + bt / 2.0 + third / 2.0, y + bt / 2.0 + third / 2.0,
-                     w - bt - third, h - bt - third,
-                     inner_rad_inner > 0.0 ? inner_rad_inner : 0.0);
-            cairo_stroke(cr);
-            goto after_borders;
-        } else {
-            cairo_set_dash(cr, NULL, 0, 0.0);
-        }
-        /* The ring follows each corner's OWN radius, inset by half the line width: with
-         * `border-radius:24px 24px 0 0` the bottom corners stay square. One shared radius
-         * rounded all four whenever a border was present. */
-        double ring_rc[4];
-        for (int rk = 0; rk < 4; ++rk) {
-            double ir = radius_c[rk] - bt / 2.0;
-            ring_rc[rk] = ir > 0.0 ? ir : 0.0;
-        }
-        box_path4(cr, x + bt / 2.0, y + bt / 2.0, w - bt, h - bt, ring_rc);
-        cairo_stroke(cr);
-        cairo_set_dash(cr, NULL, 0, 0.0);
-        cairo_set_line_cap(cr, CAIRO_LINE_CAP_BUTT);
-    } else {
-        for (int k = 0; k < 4; ++k) {
-            double side_w = bw[k];
-            if (side_w <= 0.0 || !box_line_visible(bs[k])) continue;
-            if (bc[k] == CC_COLOR_TRANSPARENT) continue;
-            int style = bs[k];
-            int col = bc[k] >= 0 ? bc[k] : 0x333333;
-            double x1, y1, x2, y2;
-            if      (k == 0) { x1 = x; y1 = y + side_w / 2.0; x2 = x + w; y2 = y1; }
-            else if (k == 1) { x1 = x + w - side_w / 2.0; y1 = y; x2 = x1; y2 = y + h; }
-            else if (k == 2) { x1 = x; y1 = y + h - side_w / 2.0; x2 = x + w; y2 = y1; }
-            else             { x1 = x + side_w / 2.0; y1 = y; x2 = x1; y2 = y + h; }
-            if (style == CSS_BST_DASHED) {
-                double on = 4.0 * side_w, off = 2.0 * side_w;
-                cairo_set_dash(cr, (double[]){ on, off }, 2, 0.0);
-            } else if (style == CSS_BST_DOTTED) {
-                cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
-                cairo_set_dash(cr, (double[]){ 0.0, side_w * 2.0 }, 2, 0.0);
-            } else if (style == CSS_BST_DOUBLE) {
-                double third = side_w / 3.0;
-                set_packed_rgba(cr, col);
-                cairo_set_line_width(cr, third);
-                if (k == 0 || k == 2) {
-                    double dy = (k == 0) ? -third : third;
-                    cairo_move_to(cr, x1, y1 + dy); cairo_line_to(cr, x2, y2 + dy); cairo_stroke(cr);
-                    cairo_move_to(cr, x1, y1 - dy); cairo_line_to(cr, x2, y2 - dy); cairo_stroke(cr);
-                } else {
-                    double dx = (k == 1) ? -third : third;
-                    cairo_move_to(cr, x1 + dx, y1); cairo_line_to(cr, x2 + dx, y2); cairo_stroke(cr);
-                    cairo_move_to(cr, x1 - dx, y1); cairo_line_to(cr, x2 - dx, y2); cairo_stroke(cr);
-                }
-                continue;
-            } else {
-                cairo_set_dash(cr, NULL, 0, 0.0);
-            }
-            cairo_set_line_width(cr, side_w);
-            /* GROOVE/RIDGE/INSET/OUTSET: adjust lightness per side based
-             * on the 3D bevel convention (light top/left, dark right/bottom). */
-            int is_3d = (style == CSS_BST_GROOVE || style == CSS_BST_RIDGE ||
-                         style == CSS_BST_INSET || style == CSS_BST_OUTSET);
-            if (is_3d) {
-                int rev = (style == CSS_BST_INSET || style == CSS_BST_GROOVE);
-                int is_lt = (k == 0 || k == 3);
-                ui_rgb c = rgb_from_packed(col);
-                double f = (is_lt == !rev) ? 0.6 : 1.4;
-                double nr = c.r * f;
-                double ng = c.g * f;
-                double nb = c.b * f;
-                if (nr > 1.0) nr = 1.0;
-                if (ng > 1.0) ng = 1.0;
-                if (nb > 1.0) nb = 1.0;
-                set_rgb(cr, (ui_rgb){ nr, ng, nb });
-            } else {
-                set_packed_rgba(cr, col);
-            }
-            cairo_move_to(cr, x1, y1); cairo_line_to(cr, x2, y2); cairo_stroke(cr);
-        }
-        cairo_set_dash(cr, NULL, 0, 0.0);
-        cairo_set_line_cap(cr, CAIRO_LINE_CAP_BUTT);
-    }
-
-after_borders:
+    paint_box_borders(cr, bx, x, y, w, h, rad, radius_c, th);
 
     /* Outline: stroked just outside the border box, offset by outline_offset
      * (positive pushes the outline further out, negative pulls it inside).
@@ -753,7 +595,7 @@ after_borders:
     if (ow > 0.0 && box_line_visible(bx->outline_style)
         && bx->outline_color != CC_COLOR_TRANSPARENT) {
         int ostyle = bx->outline_style;
-        int ocol = bx->outline_color >= 0 ? bx->outline_color : 0x333333;
+        int ocol = bx->outline_color >= 0 ? bx->outline_color : border_default_color(th);
         set_rgb(cr, rgb_from_packed(ocol));
         cairo_set_line_width(cr, ow);
         if (ostyle == CSS_BST_DASHED) {
@@ -874,12 +716,10 @@ static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
      * keeping no cache means a re-render can never paint stale geometry. */
     sv_image *img = (sv_image *)calloc(1, sizeof *img);
     if (img == NULL) return;
-    /* The root fill only overrides shapes with NO fill of their own; an explicit
-     * fill or currentColor up the <g> chain still wins. Seed it only when the
-     * author actually set a colour on the element -- a bare icon with no author
-     * colour keeps the SVG default black. */
-    int root_fill = (blk->fg_rgb >= 0) ? cur : 0x000000;
-    if (sv_parse_ex(blk->text, strlen(blk->text), img, root_fill) == SV_OK)
+    /* A shape nobody gave a `fill` is black (SVG 2 13.3), whatever the text colour around it:
+     * an icon follows the text only by saying `currentColor`, in the markup or in CSS (the
+     * worker writes a CSS fill into the markup). */
+    if (sv_parse_ex(blk->text, strlen(blk->text), img, 0x000000) == SV_OK)
         svp_draw(cr, img, dx, dy, dw, dh, cur);
     free(img);
 }
@@ -921,7 +761,7 @@ static void paint_inline_replaced(cairo_t *cr, browser_window *w,
     if (blk->kind == RD_INPUT) {
         /* A native control in its line: the field the row path draws, at the
          * frag's width (draw_input_row clamps its box to that width). */
-        content_font(cr, UI_CONTROL_FONT, 0, 0, CSS_FF_UNSET, 0);
+        control_font(cr, &w->theme, blk);
         cairo_font_extents_t fe;
         cairo_font_extents(cr, &fe);
         draw_input_row(cr, w, blk, x, f->repl_w, y, fe.ascent, f->repl_h);
@@ -1079,18 +919,13 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
 
     if (r->hidden) return;  /* visibility:hidden: space stood, nothing paints */
 
+    /* A replaced row is content, never a band: painted in both passes, its antialiased
+     * edges and translucent pixels would composite twice. */
+    if (mode == ROW_PAINT_BAND && r->kind != RC_TEXT) return;
+
     if (r->kind == RC_SVG && r->blk != NULL && r->blk->text != NULL) {
         double dw = (r->bg_w > 0.0) ? r->bg_w : content_w;
         double dx = left + r->x_off;
-        /* An SVG is a replaced element: the parent's text-align places it, like
-         * any other inline box. A container item (a button's anonymous row, a flex
-         * column) was already placed by the layout in its own column: the slack is
-         * measured against that column, never against the whole page. */
-        double slack = (r->blk->cont_id >= 0) ? 0.0 : content_w - dw;
-        if (slack > 0.0) {
-            if (r->align == CSS_ALIGN_CENTER)     dx += slack / 2.0;
-            else if (r->align == CSS_ALIGN_RIGHT) dx += slack;
-        }
         paint_svg_at(cr, r->blk, replaced_current_color(w, r->blk),
                      dx, ry, dw, r->height);
         return;
@@ -1176,6 +1011,8 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
                                   baseline - ((f->repl_asc > 0.0) ? f->repl_asc : f->repl_h) + f->repl_dy);
             continue;
         }
+        content_font_ex(cr, f->font_size, f->bold, f->italic, f->family, f->webfont,
+                        f->localfont);
         /* Inline background (<code>, <mark>, a highlighted <span>): fills behind
          * THIS fragment's glyphs only, not the whole line. The row band above only
          * covers a line whose fragments agree on a background; an inline highlight
@@ -1192,11 +1029,13 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
                 if (nf->bg_rgb == f->bg_rgb && nf->x > f->x) bgw = nf->x - f->x;
             }
             set_rgb(cr, rgb_from_packed(f->bg_rgb));
-            cairo_rectangle(cr, fx, ry, bgw, r->height);
+            /* Its height is the font's content area, not the line's (CSS 2.1 10.6.1). */
+            cairo_font_extents_t bfe;
+            cairo_font_extents(cr, &bfe);
+            cairo_rectangle(cr, fx, baseline + f->valign_dy - bfe.ascent, bgw,
+                            bfe.ascent + bfe.descent);
             cairo_fill(cr);
         }
-        content_font_ex(cr, f->font_size, f->bold, f->italic, f->family, f->webfont,
-                        f->localfont);
         if (w->fip_painting && w->fip_nhit > 0) {
             const rc_frag *gf = (k + 1 < r->first + r->count && k + 1 < L->nfrag)
                               ? &L->frags[k + 1] : NULL;

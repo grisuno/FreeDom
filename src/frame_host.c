@@ -5,6 +5,8 @@
  * frame_broker has decided the addressee and the origin match.
  */
 #include "frame_host.h"
+#include "req_meta.h"
+#include "video_scan.h"
 
 #include <pthread.h>
 #include <stdio.h>
@@ -28,6 +30,7 @@ typedef struct fh_job {
     int          id;
     char        *url;        /* asked for */
     char        *final;      /* where the document came from; NULL = url */
+    char         video[VSC_URL_MAX]; /* stream the document names, "" = none */
     char        *names;      /* frame_names() at open time (owned) */
     tab         *t;
     tab_page     pg;
@@ -43,6 +46,7 @@ typedef struct fh_slot {
     int  next_timer_ms;  /* -1 when none */
     pv_view *view;       /* the frame document as its worker last built it (owned) */
     char    *url;        /* where its document came from, redirects followed (owned) */
+    char     video[VSC_URL_MAX]; /* stream its markup names (spec/video_pick.md), "" = none */
     char    *src;        /* the URL the <iframe> asked for: the painter names the frame by it (owned) */
     uint32_t uid;        /* window uid from the owner's hook (0 = none), spec section 6 */
     size_t   con_seen;   /* worker transcript entries already copied to the host console (section 7) */
@@ -168,7 +172,10 @@ static void job_run(fh_job *j) {
     size_t blen = 0;
     j->ok = 0;
     free(tab_take_final_url());      /* a stale report of an earlier fetch on this thread */
-    if (j->fetch(j->fetch_ctx, "GET", j->url, NULL, 0, &status, &body, &blen, &ctype) != 0
+    rqm_ask outer = rqm_set_ask((rqm_ask){ RQM_IFRAME, NULL });
+    int frc = j->fetch(j->fetch_ctx, "GET", j->url, NULL, 0, &status, &body, &blen, &ctype);
+    (void)rqm_set_ask(outer);
+    if (frc != 0
         || status < 200 || status >= 300 || body == NULL || blen == 0 || blen > TAB_MAX_INPUT) {
         free(body); free(ctype);
         return;
@@ -185,6 +192,7 @@ static void job_run(fh_job *j) {
     if (j->media != NULL) (void)tab_set_webgl(j->t, 1, "/proc/self/exe");   /* the browser, not a test */
     tab_set_frame_id(j->t, j->id);
     tab_set_frame_names(j->t, j->names);
+    (void)vsc_document(body, blen, j->video, sizeof j->video);
     memset(&j->pg, 0, sizeof j->pg);
     j->ok = (tab_load_full(j->t, body, blen, doc_url, 1, 0, 0, &j->pg) == TAB_OK);
     free(body);
@@ -284,6 +292,7 @@ static void integrate(fh_host *h, fh_job *j) {
     /* Keep the document the worker built: the painter renders it into the <iframe> box. */
     slot_release_view(&h->slot[id]);
     h->slot[id].src = j->url;
+    memcpy(h->slot[id].video, j->video, sizeof j->video);
     h->slot[id].url = (j->final != NULL) ? j->final : strdup(j->url);
     j->url = NULL;
     j->final = NULL;
@@ -628,6 +637,16 @@ const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out) {
 }
 
 
+const char *fh_frame_video(const fh_host *h, const char *url) {
+    if (h == NULL || url == NULL) return NULL;
+    for (int i = 1; i < FBK_MAX_FRAMES; ++i) {
+        const fh_slot *sl = &h->slot[i];
+        if (sl->t != NULL && sl->src != NULL && strcmp(sl->src, url) == 0)
+            return sl->video[0] != '\0' ? sl->video : NULL;
+    }
+    return NULL;
+}
+
 /* --- frames as windows (spec/frame_broker.md section 6) --- */
 
 void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx) {
@@ -695,7 +714,8 @@ int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const
     memset(&pg, 0, sizeof pg);
     settle_frame(h, i);
     if (h->slot[i].t == NULL) return -1;
-    int ok = (tab_dispatch_event(h->slot[i].t, DOM_NODE_NONE, "hostkey", key, key_code,
+    int ok = (tab_dispatch_event(h->slot[i].t, DOM_NODE_NONE,
+                                 text != NULL ? "hostkey" : "hostkeyup", key, key_code,
                                  text != NULL ? text : "", &pg) == TAB_OK);
     if (ok) frame_result(h, i, &pg);
     tab_page_free(&pg);

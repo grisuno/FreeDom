@@ -1,6 +1,54 @@
 # Subsystem: include (page 5 of 8)
 Previous: [KB_include_p4.md](KB_include_p4.md)
 
+## include/js_geom.h
+- Doc: jg_init: typedef struct jg_rect { dom_node_id node; int32_t     x, y, w, h;       /* document...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jg_rect` (struct, line 30)
+  - `jg_table` (struct, line 35)
+  - `node` (type_alias, line 29) `typedef struct jg_rect { dom_node_id node;`
+  - `jg_init` (function, line 44) `void jg_init(jg_table *t);`
+  - `jg_free` (function, line 47) `void jg_free(jg_table *t);`
+  - `jg_add` (function, line 52) `int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);`
+  - `jg_finish` (function, line 56) `int jg_finish(jg_table *t);`
+  - `jg_find` (function, line 59) `const jg_rect *jg_find(const jg_table *t, dom_node_id node);`
+  - `jg_aggregate` (function, line 65) `int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);`
+  - `jg_wire_len` (function, line 68) `size_t jg_wire_len(const jg_table *t);`
+  - `jg_encode` (function, line 71) `int jg_encode(const jg_table *t, int32_t *out, size_t cap);`
+  - `jg_decode` (function, line 77) `int jg_decode(const int32_t *in, size_t n, jg_table *out);`
+  - `jg_hash` (function, line 80) `uint64_t jg_hash(const jg_table *t);`
+  - `FREEDOM_JS_GEOM_H` (macro, line 2) `#define FREEDOM_JS_GEOM_H`
+  - `JG_MAX_RECTS` (macro, line 24) `#define JG_MAX_RECTS`
+  - `JG_MAX_DEPTH` (macro, line 25) `#define JG_MAX_DEPTH`
+  - `JG_COORD_MAX` (macro, line 26) `#define JG_COORD_MAX`
+  - `JG_HEADER_N` (macro, line 27) `#define JG_HEADER_N`
+  - `JG_RECT_N` (macro, line 28) `#define JG_RECT_N`
+- Depends on: `include/dom.h`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_geom.c`, `include/anchor.h`, `include/frame_host.h`, `include/js_dom.h`, `include/tab.h`, `src/js_geom.c`, `tests/test_anchor.c`, `tests/test_js_dom.c`, `tests/test_js_geom.c`, `tests/test_tab.c`
+
+## include/js_idl.h
+- Doc: js_idl -- what the platform's interfaces declare, over the host's own objects (spec/js_idl.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jid_install` (function, line 9) `int jid_install(js_context *ctx);`
+  - `jid_finish` (function, line 13) `int jid_finish(js_context *ctx);`
+  - `FREEDOM_JS_IDL_H` (macro, line 3) `#define FREEDOM_JS_IDL_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_idl.c`, `src/js_native.c`
+
+## include/js_inner_text.h
+- Doc: js_inner_text -- HTMLElement.innerText as rendered (HTML 3.2.7, spec/js_inner_text.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jit_install` (function, line 8) `int jit_install(js_context *ctx);`
+  - `FREEDOM_JS_INNER_TEXT_H` (macro, line 3) `#define FREEDOM_JS_INNER_TEXT_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_inner_text.c`
+
 ## include/js_intl.h
 - Doc: ji_install: Installs `Intl` and the Number/BigInt/Date toLocale* methods that delegate to it. *...
 - Layer: utility
@@ -44,7 +92,7 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `failure` (function, line 22) `* engine failure (the page then simply runs with the unsealed surface). */ int jn_seal(js_context *ctx);`
   - `FREEDOM_JS_NATIVE_H` (macro, line 12) `#define FREEDOM_JS_NATIVE_H`
 - Depends on: `include/js_sandbox.h`
-- Imported by: `fuzz/fuzz_js_dom.c`, `src/js_native.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_native.c`
+- Imported by: `fuzz/fuzz_js_dom.c`, `src/js_native.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
 
 ## include/js_policy.h
 - Doc: jsp_trusted: Trusted-host doctrine (Hito 28): a host the user declared trustworthy TWICE -- its...
@@ -59,6 +107,17 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `jsp_mode_str` (function, line 64) `const char *jsp_mode_str(jsp_mode mode);`
   - `FREEDOM_JS_POLICY_H` (macro, line 2) `#define FREEDOM_JS_POLICY_H`
 - Imported by: `gui/bui_window.h`, `include/webcaps.h`, `src/freedom.c`, `src/js_policy.c`, `tests/test_js_policy.c`
+
+## include/js_reflect.h
+- Doc: jrf_install: js_reflect -- the DOM surface every browser has and pages call unguarded...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jrf_install` (function, line 13) `int jrf_install(js_context *ctx);`
+  - `jrf_install_navigator` (function, line 17) `int jrf_install_navigator(js_context *ctx);`
+  - `FREEDOM_JS_REFLECT_H` (macro, line 2) `#define FREEDOM_JS_REFLECT_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_reflect.c`, `src/tab_internal.h`, `tests/test_js_reflect.c`
 
 ## include/js_sandbox.h
 - Doc: js_limits: Per-evaluation resource limits.
@@ -103,7 +162,7 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `JS_THROW_SLOTS` (macro, line 190) `#define JS_THROW_SLOTS`
   - `JS_REALM_MAX` (macro, line 231) `#define JS_REALM_MAX`
   - `JS_REJECT_MAX` (macro, line 234) `#define JS_REJECT_MAX`
-- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_dom.h`, `include/js_env.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_trusted.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_media.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_sandbox.c`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_doc_all.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_event_model.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_trusted.h`, `include/js_url.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_media.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_js_sandbox.c`
 
 ## include/js_trusted.h
 - Doc: jt_take_opens: Drains the recorded window.open targets as "token\turl\n" lines (token 0 =...
@@ -129,6 +188,16 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `JT_WS_MAX_BYTES` (macro, line 53) `#define JT_WS_MAX_BYTES`
 - Depends on: `include/js_dom.h`, `include/js_sandbox.h`
 - Imported by: `fuzz/fuzz_js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `tests/test_js_dom.c`
+
+## include/js_url.h
+- Doc: js_url -- the page-visible URL and URLSearchParams classes (spec/url_whatwg.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ju_install` (function, line 8) `int ju_install(js_context *ctx);`
+  - `FREEDOM_JS_URL_H` (macro, line 3) `#define FREEDOM_JS_URL_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_url.c`
 
 ## include/js_wasm.h
 - Layer: utility
@@ -219,6 +288,21 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `mkc_count` (function, line 49) `size_t mkc_count(const mkc_cache *c);`
   - `FREEDOM_MASK_CACHE_H` (macro, line 2) `#define FREEDOM_MASK_CACHE_H`
 - Imported by: `fuzz/fuzz_mask_cache.c`, `gui/bui_window.h`, `src/mask_cache.c`, `tests/test_mask_cache.c`
+
+## include/media_convert.h
+- Doc: mcv_video_bytes: Bytes `dst` must hold for mcv_video: aligned rows plus a tail libswscale may...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `mcv_video_bytes` (function, line 22) `size_t mcv_video_bytes(int w, int h);`
+  - `mcv_video` (function, line 26) `int mcv_video(struct SwsContext **sws, const AVFrame *f, uint8_t *dst, int w, int h);`
+  - `mcv_pcm_bytes` (function, line 29) `size_t mcv_pcm_bytes(int samples, int channels);`
+  - `mcv_audio` (function, line 33) `void mcv_audio(const AVFrame *f, uint8_t *dst, int channels);`
+  - `FREEDOM_MEDIA_CONVERT_H` (macro, line 2) `#define FREEDOM_MEDIA_CONVERT_H`
+  - `MCV_MAX_DIM` (macro, line 16) `#define MCV_MAX_DIM`
+  - `MCV_MAX_CHANNELS` (macro, line 17) `#define MCV_MAX_CHANNELS`
+  - `MCV_MAX_SAMPLES` (macro, line 18) `#define MCV_MAX_SAMPLES`
+- Imported by: `fuzz/fuzz_media_convert.c`, `src/media_convert.c`, `src/media_decoder.c`, `tests/test_media_convert.c`
 
 ## include/media_decoder.h
 - Doc: md_cmd: Communicates with the parent over two pipes: out_fd: decoder → parent (frames, stream...

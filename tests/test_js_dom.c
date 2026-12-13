@@ -101,46 +101,46 @@ static void test_install_null_args(void **state) {
 
 static void test_get_element_by_id(void **state) {
     fixture *f = (fixture *)*state;
-    EXPECT(f, "dom.getElementById('main') !== null", "true");
-    EXPECT(f, "dom.tagName(dom.getElementById('main'))", "div");
-    EXPECT(f, "dom.tagName(dom.getElementById('go'))", "button");
-    EXPECT(f, "dom.getElementById('nope')", "null");
+    EXPECT(f, "__dom.getElementById('main') !== null", "true");
+    EXPECT(f, "__dom.tagName(__dom.getElementById('main'))", "div");
+    EXPECT(f, "__dom.tagName(__dom.getElementById('go'))", "button");
+    EXPECT(f, "__dom.getElementById('nope')", "null");
 }
 
 static void test_node_count(void **state) {
     fixture *f = (fixture *)*state;
-    EXPECT(f, "dom.nodeCount() > 0", "true");
+    EXPECT(f, "__dom.nodeCount() > 0", "true");
 }
 
 static void test_by_class_and_tag(void **state) {
     fixture *f = (fixture *)*state;
-    EXPECT(f, "dom.getByClass('text').length", "2");
-    EXPECT(f, "dom.getByClass('btn').length", "1");
-    EXPECT(f, "dom.getByTag('p').length", "2");
-    EXPECT(f, "dom.getByTag('marquee').length", "0");
+    EXPECT(f, "__dom.getByClass('text').length", "2");
+    EXPECT(f, "__dom.getByClass('btn').length", "1");
+    EXPECT(f, "__dom.getByTag('p').length", "2");
+    EXPECT(f, "__dom.getByTag('marquee').length", "0");
 }
 
 static void test_navigation(void **state) {
     fixture *f = (fixture *)*state;
-    EXPECT(f, "dom.tagName(dom.firstChild(dom.getElementById('main')))", "p");
+    EXPECT(f, "__dom.tagName(__dom.firstChild(__dom.getElementById('main')))", "p");
     EXPECT(f,
-        "var b=dom.getElementById('go'); dom.tagName(dom.parent(b))", "div");
+        "var b=__dom.getElementById('go'); __dom.tagName(__dom.parent(b))", "div");
     EXPECT(f,
-        "var p=dom.firstChild(dom.getElementById('main'));"
-        "dom.tagName(dom.nextSibling(p))", "p");
+        "var p=__dom.firstChild(__dom.getElementById('main'));"
+        "__dom.tagName(__dom.nextSibling(p))", "p");
 }
 
 static void test_attributes(void **state) {
     fixture *f = (fixture *)*state;
-    EXPECT(f, "dom.getAttribute(dom.getElementById('main'),'class')",
+    EXPECT(f, "__dom.getAttribute(__dom.getElementById('main'),'class')",
            "container box");
-    EXPECT(f, "dom.getAttribute(dom.getElementById('main'),'data-x')", "null");
+    EXPECT(f, "__dom.getAttribute(__dom.getElementById('main'),'data-x')", "null");
 }
 
 static void test_document_order(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f,
-        "dom.precedes(dom.getElementById('main'), dom.getElementById('go'))",
+        "__dom.precedes(__dom.getElementById('main'), __dom.getElementById('go'))",
         "true");
 }
 
@@ -148,10 +148,10 @@ static void test_document_order(void **state) {
 
 static void test_invalid_handles(void **state) {
     fixture *f = (fixture *)*state;
-    EXPECT(f, "dom.tagName(99999)", "null");
-    EXPECT(f, "dom.tagName(-1)", "null");
-    EXPECT(f, "dom.firstChild(99999)", "null");
-    EXPECT(f, "dom.getAttribute(99999,'id')", "null");
+    EXPECT(f, "__dom.tagName(99999)", "null");
+    EXPECT(f, "__dom.tagName(-1)", "null");
+    EXPECT(f, "__dom.firstChild(99999)", "null");
+    EXPECT(f, "__dom.getAttribute(99999,'id')", "null");
 }
 
 /* --- the API cannot be hijacked --- */
@@ -159,10 +159,10 @@ static void test_invalid_handles(void **state) {
 static void test_methods_are_frozen(void **state) {
     fixture *f = (fixture *)*state;
     /* Reassigning a method must not take effect (non-writable). */
-    EXPECT(f, "try{dom.getElementById=1}catch(e){}; typeof dom.getElementById",
+    EXPECT(f, "try{__dom.getElementById=1}catch(e){}; typeof __dom.getElementById",
            "function");
     /* The sealed object rejects new properties. */
-    EXPECT(f, "try{dom.injected=1}catch(e){}; typeof dom.injected", "undefined");
+    EXPECT(f, "try{__dom.injected=1}catch(e){}; typeof __dom.injected", "undefined");
 }
 
 /* --- still no I/O even with dom installed --- */
@@ -773,10 +773,10 @@ static void test_mutation_observer_subtree_character_data_and_take_records(void 
 static void test_dom_mutators_are_sealed_after_install(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "['setText','appendChild','insertBefore','moveChildren','removeChild','setAttribute',"
-              "'removeAttribute','setInnerHtml'].map(function(n){ var d=Object.getOwnPropertyDescriptor(dom,n);"
+              "'removeAttribute','setInnerHtml'].map(function(n){ var d=Object.getOwnPropertyDescriptor(__dom,n);"
               "return d.writable||d.configurable?'OPEN:'+n:'ok'; }).join(',')",
            "ok,ok,ok,ok,ok,ok,ok,ok");
-    EXPECT(f, "var before=dom.setText; try{ dom.setText=function(){}; }catch(e){} dom.setText===before", "true");
+    EXPECT(f, "var before=__dom.setText; try{ __dom.setText=function(){}; }catch(e){} __dom.setText===before", "true");
 }
 
 /* 7k slice2 RED: attachShadow mirrors into light DOM so pv_build paints it. */
@@ -1121,9 +1121,11 @@ static void test_element_remove_attribute(void **state) {
 static void test_element_src_href_are_strings(void **state) {
     fixture *f = (fixture *)*state;
     /* .src/.href read '' when absent so d.src.substring(...) never hits undefined. */
-    EXPECT(f, "document.getElementById('go').src.substring(0,5)", "");
-    EXPECT(f, "var e=document.getElementById('go'); e.src='http://x/y'; e.src", "http://x/y");
-    EXPECT(f, "document.getElementById('go').href", "");
+    EXPECT(f, "document.createElement('img').src.substring(0,5)", "");
+    EXPECT(f, "var e=document.createElement('img'); e.src='http://x/y'; e.src", "http://x/y");
+    EXPECT(f, "document.createElement('a').href", "");
+    /* Only the interfaces that declare them have them (spec/js_reflect.md): a <button> has neither. */
+    EXPECT(f, "'src' in document.getElementById('go')", "false");
 }
 
 static void test_append_cycle_is_rejected(void **state) {
@@ -1131,7 +1133,7 @@ static void test_append_cycle_is_rejected(void **state) {
     /* Appending an ancestor under its descendant must be a no-op (no crash/loop). */
     EXPECT(f,
         "document.getElementById('go').appendChild(document.getElementById('main'));"
-        "dom.parent(dom.getElementById('main'))!==dom.getElementById('go')", "true");
+        "__dom.parent(__dom.getElementById('main'))!==__dom.getElementById('go')", "true");
 }
 
 static void test_onload_runs_and_mutates(void **state) {
@@ -1534,7 +1536,7 @@ static void test_event_input_handler_fires_with_value(void **state) {
 
     const char *src =
         "var i = document.getElementsByTagName('input')[0];"
-        "i.addEventListener('input', function(e){ i.dataset.lastVal = e.value || ''; });"
+        "i.addEventListener('input', function(e){ i.dataset.lastVal = e.target.value || ''; });"
         "i._h;";
     js_result r;
     assert_int_equal(js_eval(f->ctx, src, strlen(src), &r), JS_OK);
@@ -1602,6 +1604,91 @@ static void test_event_input_bypasses_instance_value_setter(void **state) {
     EXPECT(f, "document.getElementsByTagName('input')[0].dataset.changed", "yes");
     EXPECT(f, "document.getElementsByTagName('input')[0].value", "ab");
     EXPECT(f, "tracked", "");
+}
+
+/* innerText is the rendered text (HTML 3.2.7): no scripts, styles or hidden subtrees, collapsed
+ * white space, block breaks, <br>, rows and cells. Expected strings are Firefox's. It used to be
+ * textContent, so a page read its own JavaScript back as text. */
+static void test_inner_text_is_rendered_text(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var b=document.body; function it(h){ b.innerHTML='<div id=q>'+h+'</div>';"
+              " return document.getElementById('q').innerText.replace(/\\n/g,'|').replace(/\\t/g,'>'); } 'x'", "x");
+    EXPECT(f, "it('a  b\\n c<script>var no<\\/script><style>x{}</style>')", "a b c");
+    EXPECT(f, "it('<div>one</div><div>two</div> three <b> four </b>five')", "one|two|three four five");
+    EXPECT(f, "it('<p>p1</p><p>p2</p>t')", "p1||p2||t");
+    EXPECT(f, "it('x<br>y<br>')", "x|y|");
+    EXPECT(f, "it('v<span hidden>no</span>w')", "vw");
+    EXPECT(f, "it('<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>')", "a>b|c>d");
+    EXPECT(f, "it('<pre>k  l\\n m</pre>')", "k  l| m");
+    EXPECT(f, "var z=document.createElement('p'); z.innerHTML='<i>s</i><script>t<\\/script>'; z.innerText", "st");
+    EXPECT(f, "var q=document.getElementById('q'); q.innerText='1\\n2<'; q.innerHTML", "1<br>2&lt;");
+}
+
+/* Typing in a control the window edits itself is the same sequence a script sees in Firefox:
+ * keydown, keypress, beforeinput, input (with data and inputType), and keyup only when the key is
+ * released; a cancelled keydown leaves the value alone. Only `input` used to fire, so key-driven
+ * widgets were deaf and the page saw text no key had typed. Text of any length survives. */
+static void test_host_edit_is_a_real_key(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "document.body.innerHTML='<textarea id=u></textarea>'; var u=document.getElementById('u'), log=[];"
+              "['keydown','keypress','beforeinput','input','keyup'].forEach(function(t){ u.addEventListener(t,function(e){"
+              " log.push(t+':'+(e.key||e.data)+':'+(e.code||e.inputType||'')+':'+(e.charCode||0)+':'+u.value.length);"
+              " if(e.key==='x'&&t==='keydown') e.preventDefault(); }); }); 'x'", "x");
+    js_result r;
+    static const char hq[] = "document.getElementById('u')._h";
+    assert_int_equal(js_eval(f->ctx, hq, sizeof hq - 1, &r), JS_OK);
+    dom_node_id u = (dom_node_id)strtoull(r.value, NULL, 10);
+    js_result_free(&r);
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostedit", "a", 65, "a"), 2);
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostkeyup", "a", 65, ""), 1);
+    EXPECT(f, "log.join(' ')", "keydown:a:KeyA:0:0 keypress:a:KeyA:97:0 beforeinput:a:insertText:0:0 "
+                               "input:a:insertText:0:1 keyup:a:KeyA:0:1");
+    EXPECT(f, "log=[]; 'x'", "x");
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostedit", "x", 88, "ax"), 0);
+    EXPECT(f, "log.length+u.value", "1a");
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostcaret", "ArrowLeft", 37, ""), 2);
+    EXPECT(f, "log.length+u.value", "2a");
+    char *big = (char *)malloc(5001);
+    assert_non_null(big);
+    memset(big, '"', 5000);
+    big[5000] = '\0';
+    assert_int_equal(jd_fire_event(f->ctx, u, "hostedit", "\"", 222, big), 2);
+    EXPECT(f, "String(u.value.length)", "5000");
+    assert_int_equal(jd_fire_event(f->ctx, u, "change", "Enter", 13, big), 1);
+    EXPECT(f, "String(u.value.length)", "5000");
+    free(big);
+}
+
+/* A click on a <label> clicks and focuses its control (HTML 4.10.4), unless it hit something
+ * interactive inside the label or a listener cancelled it; the window's own focus and blur move
+ * document.activeElement like a script's (Facebook's login: its field is under a <label>). */
+static void test_label_click_and_host_focus(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "document.body.innerHTML='<label id=l for=u><b id=b>Mail</b> <a id=a href=#>x</a></label><input id=u>'"
+              "+'<label id=m><i id=n>ok</i><input id=c type=checkbox></label>';"
+              "var log=[]; ['focus','blur','click','change'].forEach(function(t){ ['u','c'].forEach(function(k){"
+              " document.getElementById(k).addEventListener(t,function(e){ log.push(t+k); }); }); }); 'x'", "x");
+#define HANDLE(id) ({ js_result r_; assert_int_equal(js_eval(f->ctx, "document.getElementById('" id "')._h", \
+        strlen("document.getElementById('" id "')._h"), &r_), JS_OK); \
+        dom_node_id h_ = (dom_node_id)strtoull(r_.value, NULL, 10); js_result_free(&r_); h_; })
+    dom_node_id b = HANDLE("b"), u = HANDLE("u"), a = HANDLE("a"), n = HANDLE("n");
+#undef HANDLE
+    assert_int_equal(jd_focus_node(f->ctx), DOM_NODE_NONE);
+    assert_int_equal(jd_fire_click(f->ctx, b), 1);
+    EXPECT(f, "document.activeElement.id+' '+log.join(' ')", "u focusu clicku");
+    assert_int_equal(jd_focus_node(f->ctx), u);
+    assert_int_equal(jd_fire_event(f->ctx, u, "blur", NULL, 0, NULL), 1);
+    EXPECT(f, "document.activeElement.tagName", "BODY");
+    assert_int_equal(jd_fire_event(f->ctx, u, "focus", NULL, 0, NULL), 1);
+    EXPECT(f, "document.activeElement.id", "u");
+    EXPECT(f, "document.activeElement.blur(); log=[]; 'x'", "x");
+    (void)jd_fire_click(f->ctx, a);                       /* its own activation, not the label's */
+    EXPECT(f, "log.join(' ')", "");
+    (void)jd_fire_click(f->ctx, n);
+    EXPECT(f, "document.getElementById('c').checked+' '+log.join(' ')", "true focusc clickc changec");
+    EXPECT(f, "document.getElementById('l').addEventListener('click',function(e){ e.preventDefault(); }); log=[]; 'x'", "x");
+    assert_int_equal(jd_fire_click(f->ctx, b), 0);
+    EXPECT(f, "log.join(' ')", "");
 }
 
 /* GlobalEventHandlers (HTML 8.1.8.2) live on Document and Window too, as in Firefox. React decides
@@ -1693,6 +1780,10 @@ static void test_blur_onblur_fires(void **state) {
     dom_node_id h = (dom_node_id)strtoull(r.value, NULL, 10);
     js_result_free(&r);
     assert_int_not_equal(h, DOM_NODE_NONE);
+    /* Only the focused element can lose focus. */
+    assert_int_not_equal(jd_fire_event(f->ctx, h, "blur", NULL, 0, NULL), 0);
+    EXPECT(f, "document.getElementsByTagName('input')[0].value", "");
+    assert_int_not_equal(jd_fire_event(f->ctx, h, "focus", NULL, 0, NULL), 0);
     assert_int_not_equal(jd_fire_event(f->ctx, h, "blur", NULL, 0, NULL), 0);
     EXPECT(f, "document.getElementsByTagName('input')[0].value", "lost");
 }
@@ -1743,8 +1834,9 @@ static void test_focus_blur_scroll_prevent_default(void **state) {
     dom_node_id h = (dom_node_id)strtoull(r.value, NULL, 10);
     js_result_free(&r);
     assert_int_not_equal(h, DOM_NODE_NONE);
-    assert_int_equal(jd_fire_event(f->ctx, h, "focus", NULL, 0, NULL), 0);
-    assert_int_equal(jd_fire_event(f->ctx, h, "blur", NULL, 0, NULL), 0);
+    /* Neither focus nor blur is cancelable (UI Events 5.2.1). */
+    assert_int_equal(jd_fire_event(f->ctx, h, "focus", NULL, 0, NULL), 1);
+    assert_int_equal(jd_fire_event(f->ctx, h, "blur", NULL, 0, NULL), 1);
 
     /* scroll on a different element that has a scroll handler. */
     const char *src2 =
@@ -2645,11 +2737,11 @@ static void test_slotted_nodes_unrendered_under_hidden_light_child(void **state)
 }
 
 /* __shSync is incremental (spec/js_dom.md 7k.1): with no DOM change since the last sync it does
- * nothing, and a change after that is still seen. dom.mutations() is the DOM's mutation count. */
+ * nothing, and a change after that is still seen. __dom.mutations() is the DOM's mutation count. */
 static void test_shadow_sync_skips_unchanged_dom(void **state) {
     fixture *f = (fixture *)*state;
-    EXPECT(f, "var m0=dom.mutations(); document.body.getAttribute('x'); var m1=dom.mutations();"
-              "document.body.setAttribute('x','1'); var m2=dom.mutations();"
+    EXPECT(f, "var m0=__dom.mutations(); document.body.getAttribute('x'); var m1=__dom.mutations();"
+              "document.body.setAttribute('x','1'); var m2=__dom.mutations();"
               "[typeof m0, m0===m1, m2>m1].join(',')",
            "number,true,true");
     EXPECT(f, "var tip=document.createElement('div'); document.body.appendChild(tip);"
@@ -2658,7 +2750,7 @@ static void test_shadow_sync_skips_unchanged_dom(void **state) {
               "var sl=document.createElement('slot'); sl.setAttribute('name','c'); hid.appendChild(sl);"
               "tip.innerHTML='<span slot=c id=t2>x</span>';"
               "__shSync(); var a=tip.querySelector('#t2').hasAttribute('data-fzu');"
-              "var k=dom.mutations(); __shSync(); var same=dom.mutations()===k;"
+              "var k=__dom.mutations(); __shSync(); var same=__dom.mutations()===k;"
               "hid.removeAttribute('hidden'); __shSync(); var b=tip.querySelector('#t2').hasAttribute('data-fzu');"
               "[a,same,b].join(',')",
            "true,true,false");
@@ -2923,7 +3015,9 @@ static void test_repl_api_inspect_and_event_listeners(void **state) {
 
 /* Real ResizeObserver (spec/js_observers.md): on a trusted page it reports the laid-out
  * size on the first measurement, stays quiet while the size is unchanged, and fires again
- * when a new layout changes it. Zero-size targets and targets without a rect never fire. */
+ * when a new layout changes it. A target observed before it was ever laid out read as 0x0, so that
+ * size is reported first: code that only acts on a CHANGE (YouTube's home grid) would otherwise
+ * wait for ever. Targets that never get a rect never fire. */
 static void test_ro_real_reports_size_changes(void **state) {
     fixture *f = (fixture *)*state;
     dom_node_id go = js_handle(f, "document.getElementById('go')._h");
@@ -2941,9 +3035,11 @@ static void test_ro_real_reports_size_changes(void **state) {
     assert_int_equal(jg_aggregate(&t, geom_parent, f->idx), 0);
     assert_int_equal(jd_set_geometry(f->ctx, &t), JD_OK);
     assert_int_equal(jt_geometry_changed(f->ctx), JD_OK);
-    EXPECT(f, "__ro.join(',')", "go:200x50:200");
+    EXPECT(f, "__ro.join(',')", "go:0x0:0,go:200x50:200");
     assert_int_equal(jt_geometry_changed(f->ctx), JD_OK);
-    EXPECT(f, "__ro.length", "1");
+    EXPECT(f, "__ro.length", "2");
+    EXPECT(f, "var r2=[]; new ResizeObserver(function(es){ r2.push(es[0].contentRect.width); })"
+              ".observe(document.getElementById('go')); __ioTick(); r2.join()", "200");
     jg_free(&t);
     jg_init(&t);
     t.scroll_y = 0; t.view_w = 1000; t.view_h = 700; t.doc_w = 1000; t.doc_h = 3000;
@@ -2951,7 +3047,7 @@ static void test_ro_real_reports_size_changes(void **state) {
     assert_int_equal(jg_aggregate(&t, geom_parent, f->idx), 0);
     assert_int_equal(jd_set_geometry(f->ctx, &t), JD_OK);
     assert_int_equal(jt_geometry_changed(f->ctx), JD_OK);
-    EXPECT(f, "__ro.length+','+__ro[1]", "2,go:320x50:320");
+    EXPECT(f, "__ro.length+','+__ro[2]", "3,go:320x50:320");
     jg_free(&t);
 }
 
@@ -2995,6 +3091,60 @@ static void test_io_real_follows_scroll(void **state) {
     assert_int_equal(jd_set_geometry(f->ctx, &t), JD_OK);
     assert_int_equal(jt_geometry_changed(f->ctx), JD_OK);
     EXPECT(f, "__log.length", "4");
+    jg_free(&t);
+}
+
+/* A library that swaps a fragment's prototype (ShadyDOM) owns its accessors, setters included. */
+static void test_fragment_setter_yields_to_prototype(void **state) {
+    fixture *f = (fixture *)*state;
+    js_result r;
+    assert_int_equal(run(f,
+        "(function(){ var f=document.createDocumentFragment(), log=[]; f.appendChild(document.createElement('b'));"
+        " var P=Object.create(DocumentFragment.prototype,{textContent:{get:function(){return 'G';},"
+        "   set:function(v){ log.push('S'+v); },configurable:true}});"
+        " Object.setPrototypeOf(f,P); f.textContent='a'; log.push(f.textContent,f.childNodes.length);"
+        " var g=document.createDocumentFragment(); g.textContent='q'; log.push(g.textContent); return log.join(); })()", &r), JS_OK);
+    assert_string_equal(r.value, "Sa,G,1,q");
+    js_result_free(&r);
+}
+
+/* DOM 4.5 importNode: the custom elements of the copy are upgraded before the call returns, and not
+ * connected; template content itself stays inert. Polymer sets properties on them right after. */
+static void test_import_node_upgrades_custom_elements(void **state) {
+    fixture *f = (fixture *)*state;
+    js_result r;
+    assert_int_equal(run(f,
+        "(function(){ var log=[]; class C extends HTMLElement{ constructor(){ super(); this.up=1; }"
+        " set text(v){ log.push('set '+v); } connectedCallback(){ log.push('conn'); } }"
+        " customElements.define('x-imp',C);"
+        " var t=document.createElement('template'); t.innerHTML='<p><x-imp></x-imp></p>';"
+        " var src=t.content.querySelector('x-imp'); var c=document.importNode(t.content,true), e=c.querySelector('x-imp');"
+        " log.push(String(src.up),String(e.up)); e.text='a'; document.body.appendChild(c); log.push(String(e.cloneNode().up));"
+        " var dv=document.createElement('div'); dv.innerHTML='<x-imp></x-imp>'; log.push(String(dv.firstChild.up));"
+        " document.body.appendChild(dv); log.push(String(dv.firstChild.up));"
+        " return log.join(); })()", &r), JS_OK);
+    assert_string_equal(r.value, "undefined,1,set a,conn,1,undefined,conn,1");
+    js_result_free(&r);
+}
+
+/* IntersectionObserver 3.2: a target observed on a page whose layout no longer changes still gets
+ * its first entry, and a percentage margin is measured against the viewport. */
+static void test_io_observe_after_layout_reports(void **state) {
+    fixture *f = (fixture *)*state;
+    dom_node_id go = js_handle(f, "document.getElementById('go')._h");
+    assert_int_equal(jt_enable_observers(f->ctx), JD_OK);
+    jg_table t;
+    jg_init(&t);
+    t.scroll_y = 0; t.view_w = 1000; t.view_h = 700; t.doc_w = 1000; t.doc_h = 3000;
+    assert_int_equal(jg_add(&t, go, 10, 750, 200, 50), 0);
+    assert_int_equal(jg_aggregate(&t, geom_parent, f->idx), 0);
+    assert_int_equal(jd_set_geometry(f->ctx, &t), JD_OK);
+    assert_int_equal(jt_geometry_changed(f->ctx), JD_OK);
+    EXPECT(f, "globalThis.__log=[]; function mk(m){ new IntersectionObserver(function(es){"
+              "__log.push(m+':'+es[0].isIntersecting+':'+es[0].intersectionRect.height); },"
+              "{rootMargin:m,threshold:.01}).observe(document.getElementById('go')); }"
+              "mk('0px'); mk('10%'); var n=__log.length; __tickTimers(1); n+' '+__log.join(' ')",
+              "0 0px:false:0 10%:true:20");
     jg_free(&t);
 }
 
@@ -3524,12 +3674,12 @@ static void test_ext_blob_family(void **state) {
 static void test_match_media_follows_the_real_viewport(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "[innerWidth, matchMedia('(min-width:1100px)').matches].join()", "1920,true");
-    assert_int_equal(jt_viewport_hint(f->ctx, 1012), JD_OK);
+    assert_int_equal(jt_viewport_hint(f->ctx, 1012, 0), JD_OK);
     EXPECT(f, "[innerWidth, matchMedia('(min-width:1100px)').matches, matchMedia('(max-width: 1012px)').matches].join()",
               "1012,false,true");
     EXPECT(f, "var ch=[], mq=matchMedia('(max-width: 800px)'); mq.addEventListener('change',function(e){ ch.push(e.matches); });"
               "mq.addListener(function(e){ ch.push(e.media); }); __mqTick(); ch.length", "0");
-    assert_int_equal(jt_viewport_hint(f->ctx, 700), JD_OK);
+    assert_int_equal(jt_viewport_hint(f->ctx, 700, 0), JD_OK);
     EXPECT(f, "__mqTick(); __mqTick(); ch.join()+mq.matches", "true,(max-width: 800px)true");
 }
 
@@ -3783,23 +3933,23 @@ static void test_trusted_request_bodies(void **state) {
               "x.send(new Uint8Array([9,1,0,255,128,122,9]).subarray(1,6)); x.status", "200");
     assert_int_equal(net.raw_len, sizeof bytes);
     assert_memory_equal(net.raw, bytes, sizeof bytes);
-    assert_string_equal(net.headers, "Content-Type: application/x-protobuffer\n");
+    assert_string_equal(net.headers, ":xhr\nContent-Type: application/x-protobuffer\n");
     EXPECT(f, "fetch('https://a.test/p',{method:'POST',body:new Uint8Array([1,0,255,128,122]).buffer}); 0", "0");
     assert_int_equal(net.raw_len, sizeof bytes);
     assert_memory_equal(net.raw, bytes, sizeof bytes);
     EXPECT(f, "fetch('https://a.test/p',{method:'POST',body:new Blob([new Uint8Array([1,0,255,128,122])],{type:'a/b'})}); 0", "0");
     assert_memory_equal(net.raw, bytes, sizeof bytes);
-    assert_string_equal(net.headers, "content-type: a/b\n");
+    assert_string_equal(net.headers, ":fetch\ncontent-type: a/b\n");
     EXPECT(f, "fetch('https://a.test/p',{method:'POST',body:'s'}); 0", "0");
-    assert_string_equal(net.headers, "content-type: text/plain;charset=UTF-8\n");
+    assert_string_equal(net.headers, ":fetch\ncontent-type: text/plain;charset=UTF-8\n");
     EXPECT(f, "fetch('https://a.test/p',{method:'POST',body:new URLSearchParams({a:'b'})}); 0", "0");
-    assert_string_equal(net.headers, "content-type: application/x-www-form-urlencoded;charset=UTF-8\n");
+    assert_string_equal(net.headers, ":fetch\ncontent-type: application/x-www-form-urlencoded;charset=UTF-8\n");
     EXPECT(f, "var fd=new FormData(); fd.append('k','v'); fd.append('up',new File(['xy'],'n.txt',{type:'text/x'}));"
               "fetch('https://a.test/p',{method:'POST',body:fd}); 0", "0");
     net.raw[net.raw_len < sizeof net.raw ? net.raw_len : sizeof net.raw - 1] = '\0';
     char *b = strstr(net.headers, "boundary=");
     assert_non_null(b);
-    assert_non_null(strstr(net.headers, "content-type: multipart/form-data; boundary="));
+    assert_non_null(strstr(net.headers, ":fetch\ncontent-type: multipart/form-data; boundary="));
     char want[1024], bd[128];
     snprintf(bd, sizeof bd, "%.*s", (int)strcspn(b + 9, "\n"), b + 9);
     snprintf(want, sizeof want,
@@ -3896,13 +4046,13 @@ static void test_trusted_request_headers_cross_to_host(void **state) {
     EXPECT(f, "(function(){ var x=new XMLHttpRequest(); x.open('GET','https://a.test/p');"
               " x.setRequestHeader('Accept','text/vnd.reddit.partial+html');"
               " x.setRequestHeader('X-T','1'); x.setRequestHeader('x-t','2'); x.send(); return 'sent'; })()", "sent");
-    assert_string_equal(net.headers, "Accept: text/vnd.reddit.partial+html\nX-T: 1, 2\n");
+    assert_string_equal(net.headers, ":xhr\nAccept: text/vnd.reddit.partial+html\nX-T: 1, 2\n");
     EXPECT(f, "(function(){ fetch('https://a.test/q',{method:'POST',body:'{}',"
               "headers:{'Content-Type':'application/json','X-Csrf':'tok'}}); return 'sent'; })()", "sent");
     assert_non_null(strstr(net.headers, "content-type: application/json"));
     assert_non_null(strstr(net.headers, "x-csrf: tok"));
     EXPECT(f, "(function(){ fetch('https://a.test/r'); return 'sent'; })()", "sent");
-    assert_string_equal(net.headers, "");
+    assert_string_equal(net.headers, ":fetch\n");
 }
 
 /* XMLHttpRequest is an EventTarget with the whole lifecycle (YouTube's loader calls
@@ -4404,6 +4554,9 @@ int main(void) {
         cmocka_unit_test(test_console_null_ctx),
         cmocka_unit_test_setup_teardown(test_event_add_event_listener_fires, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_onkeydown_fires, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_inner_text_is_rendered_text, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_host_edit_is_a_real_key, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_label_click_and_host_focus, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_input_bypasses_instance_value_setter, setup, teardown),
         cmocka_unit_test_setup_teardown(test_global_event_handlers_on_document_and_window, setup, teardown),
         cmocka_unit_test_setup_teardown(test_event_input_updates_element_value, setup, teardown),
@@ -4487,6 +4640,9 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_platform_streams, setup, teardown),
         cmocka_unit_test_setup_teardown(test_platform_element_surface, setup, teardown),
         cmocka_unit_test_setup_teardown(test_repl_rules_lists_matching_rules_by_cascade, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_fragment_setter_yields_to_prototype, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_import_node_upgrades_custom_elements, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_io_observe_after_layout_reports, setup, teardown),
         cmocka_unit_test_setup_teardown(test_io_untrusted_stays_synthetic, setup, teardown),
         cmocka_unit_test(test_geom_null_ctx),
         cmocka_unit_test_setup_teardown(test_history_push_replace_update_location, setup, teardown),

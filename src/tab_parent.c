@@ -28,7 +28,7 @@ tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_ur
 static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out) {
     const tab_net_fn *nf = (const tab_net_fn *)vn;
     int status = 0; char *rbody = NULL; size_t rlen = 0; char *rctype = NULL, *rhdrs = NULL;
-    int ok = tab_fetch_with(nf->fn, nf->ctx, rq->method, rq->url, rq->body, rq->body_len,
+    int ok = tab_fetch_with(nf->fn, nf->ctx, (rqm_ask){ (rqm_dest)rq->dest, rq->initiator }, rq->method, rq->url, rq->body, rq->body_len,
                             rq->headers, &status, &rbody, &rlen, &rctype, &rhdrs);
     return tab_batch_fill(ok, status, rbody, rlen, rctype, rhdrs, out);
 }
@@ -36,7 +36,7 @@ static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out) {
 static int tab_batch_run(void *vt, const sqb_req *rq, sqb_res *out) {
     tab *t = (tab *)vt;
     int status = 0; char *rbody = NULL; size_t rlen = 0; char *rctype = NULL, *rhdrs = NULL;
-    int ok = tab_fetch_one(t, rq->method, rq->url, rq->body, rq->body_len, rq->headers,
+    int ok = tab_fetch_one(t, (rqm_ask){ (rqm_dest)rq->dest, rq->initiator }, rq->method, rq->url, rq->body, rq->body_len, rq->headers,
                            &status, &rbody, &rlen, &rctype, &rhdrs);
     return tab_batch_fill(ok, status, rbody, rlen, rctype, rhdrs, out);
 }
@@ -78,8 +78,10 @@ static int tab_submit_async(tab *t, int net_granted, int css_granted) {
                       || t->fetcher == NULL || url[0] == '\0' || hlen > RP_HDR_MAX_BYTES;
         char hdrs[RP_HDR_MAX_BYTES + 1];
         hdrs[0] = '\0';
-        if (!refused && rawh != NULL) (void)rp_sanitize_request_headers(rawh, hdrs, sizeof hdrs);
-        sqb_req rq = { method, url, body, blen, hdrs };
+        rqm_dest dest;
+        const char *lines = rqm_take_dest(rawh, &dest);
+        if (!refused && lines != NULL) (void)rp_sanitize_request_headers(lines, hdrs, sizeof hdrs);
+        sqb_req rq = { method, url, body, blen, hdrs, (int)dest, t->page_url };
         rc = sqb_submit(t->batch, refused, &rq);
     }
     free(method); free(url); free(body); free(rawh);
@@ -426,6 +428,10 @@ static tab_status read_scroll(tab *t, tab_page *out) {
         for (size_t i = 0; i < r.n; ++i) h[i] = (dom_node_id)hv[i];
         free(hv);
     }
+    if (tab_read_full(t->resp_fd, &out->focus_node, sizeof out->focus_node) != 0) {
+        free(h);
+        return io_failure(t);
+    }
     out->scroll = r;
     out->scroll_handles = h;
     return TAB_OK;
@@ -510,7 +516,8 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
      * meaningful with JS on; css grants GET-only external stylesheet fetches (Hito 27);
      * vpw is the @media render width; cookies seed document.cookie for a trusted host. */
     uint8_t op = OP_LOAD, jflag = run_js ? (uint8_t)(t->preview != NULL ? 3 : 1) : 0,   /* bit 1: preview */
-            nflag = (run_js && t->net_allowed) ? (uint8_t)(1u | (t->webgl ? TAB_NET_WEBGL_BIT : 0u)) : 0,
+            nflag = (run_js && t->net_allowed) ? (uint8_t)(1u | (t->webgl ? TAB_NET_WEBGL_BIT : 0u)
+                                                        | (t->live_frames ? TAB_NET_FRAMES_BIT : 0u)) : 0,
             rflag = reader ? 1 : 0, dflag = prefers_dark ? 1 : 0,
             cflag = t->css_allowed ? 1 : 0,
             fflag = (uint8_t)(((nflag && t->frame_id > 0 && t->frame_id <= 15) ? t->frame_id : 0)
@@ -790,7 +797,7 @@ static tab_status do_dispatch_event(tab *t, dom_node_id node_id,
     if (t == NULL || out == NULL || event_type == NULL) return TAB_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     /* "hostkey" names no node: it goes to the document's focused element (spec/js_dom.md 7d). */
-    if (node_id == DOM_NODE_NONE && strcmp(event_type, "hostkey") != 0) return TAB_ERR_NULL_ARG;
+    if (node_id == DOM_NODE_NONE && strncmp(event_type, "hostkey", 7) != 0) return TAB_ERR_NULL_ARG;
 
     tab_refresh_alive(t);
     if (!t->alive) return TAB_ERR_DEAD;

@@ -21,10 +21,11 @@ struct shc_sheet {
     char      *text;
     size_t     len;
     char      *root_scope;
+    char      *root_style;
     shc_query *queries;     /* every question the parse asked the root matcher */
     size_t     nqueries;
     int        has_media, has_matcher, has_scope;
-    int        prefers_dark, print, width_px;
+    int        prefers_dark, print, width_px, height_px;
 };
 
 struct shc_cache {
@@ -82,6 +83,7 @@ static void shc_sheet_destroy(shc_sheet *s) {
     css_free(s->css);
     free(s->text);
     free(s->root_scope);
+    free(s->root_style);
     shc_queries_free(s->queries, s->nqueries);
     free(s);
 }
@@ -119,7 +121,10 @@ static int shc_key_matches(const shc_sheet *s, const shc_key *k) {
     int has_matcher = (m != NULL && m->scope_match != NULL);
     if (s->len != k->len || s->has_media != (m != NULL)) return 0;
     if (m != NULL && (s->prefers_dark != m->prefers_dark || s->print != m->print
-                      || s->width_px != m->width_px)) return 0;
+                      || s->width_px != m->width_px || s->height_px != m->height_px
+                      || (s->root_style != NULL) != (m->root_style != NULL)
+                      || (m->root_style != NULL && strcmp(s->root_style, m->root_style) != 0)))
+        return 0;
     if (s->has_matcher != has_matcher) return 0;
     if (s->has_scope != (k->root_scope != NULL)) return 0;
     if (s->has_scope && strcmp(s->root_scope, k->root_scope) != 0) return 0;
@@ -148,6 +153,11 @@ static int shc_key_store(shc_sheet *s, const shc_key *k) {
         s->prefers_dark = m->prefers_dark;
         s->print = m->print;
         s->width_px = m->width_px;
+        s->height_px = m->height_px;
+        if (m->root_style != NULL) {
+            s->root_style = shc_dup(m->root_style, strlen(m->root_style));
+            if (s->root_style == NULL) return -1;
+        }
     }
     return 0;
 }

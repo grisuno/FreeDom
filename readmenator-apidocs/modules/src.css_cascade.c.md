@@ -49,7 +49,7 @@ If found, copies the stops into s->anim_kf_* fields and updates s->anim_name wit
 | `s` | `css_style *` |  |  |
 | `sheet` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes) (include/css.h:1302).
+> **Inherited:** Documentation from [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes) (include/css.h:1312).
 
 *Called by:* [`NULL`](#null)
 
@@ -207,7 +207,7 @@ Returns 0 on success, -1 if i is out of range.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1293).
+> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1303).
 
 ---
 
@@ -281,7 +281,7 @@ int css_sheet_uses_containers(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1079).
+> **Inherited:** Documentation from [`css_sheet_uses_containers`](#css_sheet_uses_containers) (include/css.h:1089).
 
 ---
 
@@ -305,6 +305,6 @@ int css_sheet_uses_counters(const css_sheet *sheet)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1075).
+> **Inherited:** Documentation from [`css_sheet_uses_counters`](#css_sheet_uses_counters) (include/css.h:1082).
 
 ---

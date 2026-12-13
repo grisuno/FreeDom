@@ -1,6 +1,7 @@
 /*
  * js_native (jn_) -- implementation. Contract: spec/js_native.md.
  */
+#include "js_idl.h"
 #include "js_native.h"
 
 #include <stdio.h>
@@ -100,7 +101,41 @@ static const char JN_SEAL[] =
 "  for(var i=0;i<ks.length;i++){ var d; try{ d=gopd(o,ks[i]); }catch(e){ continue; }"
 "   if(d&&'value' in d) visit(d.value); }"
 "  var pr=Object.getPrototypeOf(o); if(pr&&pr!==OP) visit(pr); }"
-" function run(){ budget=60000;"
+/* WebIDL homes. The shims build every element member on HTMLElement.prototype (one wrapper class);
+ * a browser has them on EventTarget, Node and Element, and pages patch them THERE: with a member
+ * shadowed lower in the chain YouTube's patched Node.prototype.insertBefore never ran and none of
+ * its components started. Element members just move. Node and EventTarget members are shared with
+ * text nodes, fragments and documents, whose implementations are their own properties, so those
+ * dispatch on the receiver. Each pass closes over the member it moved: a later install may wrap the
+ * moved one without ever re-entering itself. */
+" var HOME={EventTarget:'addEventListener removeEventListener dispatchEvent',"
+"  Node:'appendChild insertBefore removeChild replaceChild cloneNode contains hasChildNodes normalize compareDocumentPosition'"
+"   +' isEqualNode isSameNode getRootNode lookupNamespaceURI lookupPrefix isDefaultNamespace textContent parentNode parentElement'"
+"   +' childNodes firstChild lastChild nextSibling previousSibling ownerDocument nodeName nodeValue isConnected baseURI',"
+"  Element:'setAttribute getAttribute removeAttribute hasAttribute toggleAttribute getAttributeNames hasAttributes querySelector'"
+"   +' querySelectorAll getElementsByTagName getElementsByClassName matches webkitMatchesSelector closest append prepend before'"
+"   +' after replaceWith replaceChildren remove getBoundingClientRect getClientRects scrollIntoView scroll scrollTo scrollBy'"
+"   +' animate getAnimations insertAdjacentElement insertAdjacentHTML insertAdjacentText attachShadow shadowRoot innerHTML'"
+"   +' outerHTML className id children firstElementChild lastElementChild nextElementSibling previousElementSibling classList'"
+"   +' tagName attributes childElementCount localName namespaceURI prefix scrollTop scrollLeft scrollWidth scrollHeight'"
+"   +' clientWidth clientHeight moveBefore checkVisibility'};"
+" function isEl(o){ return o!==null&&typeof o==='object'&&o._h!==undefined&&o.nodeType===1; }"
+" function own(o,k){ return (o!==null&&(typeof o==='object'||typeof o==='function'))?gopd(o,k):undefined; }"
+" function shared(k,ds){ var r={enumerable:true,configurable:true};"
+"  if(typeof ds.value==='function'){ var f=ds.value, m=function(){ if(!isEl(this)){ var x=own(this,k);"
+"     if(x&&typeof x.value==='function'&&x.value!==m) return (x.value._orig||x.value).apply(this,arguments); }"
+"    return f.apply(this,arguments); };"
+"   setName(m,k); try{ def(m,'length',{value:f.length,configurable:true}); }catch(e){} r.value=m; r.writable=true; return r; }"
+"  var gt=ds.get||function(){ return ds.value; }, st=ds.set;"
+"  r.get=function(){ if(!isEl(this)){ var x=own(this,k); if(x) return x.get?(x.get._orig||x.get).call(this):x.value; } return gt.call(this); };"
+"  r.set=st?function(v){ if(!isEl(this)){ var x=own(this,k); if(x){ if(x.set) x.set.call(this,v); return; } } st.call(this,v); }:undefined;"
+"  setName(r.get,'get '+k); if(r.set) setName(r.set,'set '+k); return r; }"
+" function home(){ var H=g.HTMLElement&&g.HTMLElement.prototype, E=g.Element&&g.Element.prototype; if(!H||!E||H===E) return;"
+"  Object.keys(HOME).forEach(function(n){ var P=g[n]&&g[n].prototype; if(!P||P===H) return; HOME[n].split(' ').forEach(function(k){"
+"   var ds=gopd(H,k)||(P!==E?gopd(E,k):undefined); if(!ds||!ds.configurable) return;"
+"   if(P!==E) ds=shared(k,ds); else ds.enumerable=true;"
+"   def(P,k,ds); delete H[k]; if(P!==E) delete E[k]; }); }); }"
+" function run(){ budget=60000; home();"
 " root(g);"
 " try{ root(g.document); }catch(e){}"
 /* Interfaces: prototype[Symbol.toStringTag]. ECMAScript intrinsics keep their own answer. */
@@ -185,6 +220,8 @@ int jn_seal(js_context *ctx) {
     JSContext *c = (JSContext *)js_context_raw(ctx);
     JSValue *slot = js_host_slot(ctx);
     if (c == NULL || slot == NULL) return -1;
+    /* The last host code: the members the interfaces declare, over everything installed. */
+    if (jid_finish(ctx) != 0) return -1;
     if (JS_SetGeckoErrors(c) != 0) { JS_FreeValue(c, JS_GetException(c)); return -1; }
 
     if (JS_IsUndefined(*slot)) {

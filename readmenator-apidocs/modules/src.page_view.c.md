@@ -264,7 +264,7 @@ Returns NULL on allocation failure.
 
 **Returns:** `pv_view *`
 
-> **Inherited:** Documentation from [`pv_new`](#pv_new) (include/page_view.h:1032).
+> **Inherited:** Documentation from [`pv_new`](#pv_new) (include/page_view.h:1044).
 
 ---
 
@@ -436,7 +436,7 @@ No-op on an empty or NULL view. Both append helpers default a new run to bold=0,
 | `bold` | `int` |  |  |
 | `italic` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_emphasis`](#pv_set_emphasis) (include/page_view.h:1083).
+> **Inherited:** Documentation from [`pv_set_emphasis`](#pv_set_emphasis) (include/page_view.h:1095).
 
 ---
 
@@ -499,7 +499,7 @@ No-op when the view is empty or NULL. Both append helpers default a new run's bg
 | `v` | `pv_view *` |  |  |
 | `bg_rgb` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_bgcolor`](#pv_set_bgcolor) (include/page_view.h:1098).
+> **Inherited:** Documentation from [`pv_set_bgcolor`](#pv_set_bgcolor) (include/page_view.h:1110).
 
 ---
 
@@ -528,7 +528,7 @@ No-op on an empty or NULL view. The append helpers default text_align/font_scale
 | `line_scale` | `int` |  |  |
 | `text_decoration` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_text_style`](#pv_set_text_style) (include/page_view.h:1107).
+> **Inherited:** Documentation from [`pv_set_text_style`](#pv_set_text_style) (include/page_view.h:1119).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -557,7 +557,7 @@ Used by the IPC read path, which receives the already-resolved fields; the build
 | `angle` | `int` |  |  |
 | `c4` | `int *` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_grad_text`](#pv_set_grad_text) (include/page_view.h:1191).
+> **Inherited:** Documentation from [`pv_set_grad_text`](#pv_set_grad_text) (include/page_view.h:1203).
 
 ---
 
@@ -653,7 +653,7 @@ No-op on an empty or NULL view. The append helpers default everything to 0.
 | `v` | `pv_view *` |  |  |
 | `row_span` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_row_span`](#pv_set_row_span) (include/page_view.h:1207).
+> **Inherited:** Documentation from [`pv_set_row_span`](#pv_set_row_span) (include/page_view.h:1219).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -681,7 +681,7 @@ See spec/grid_areas.md; the name matching happens in pv_build, never downstream.
 | `row_start` | `int` |  |  |
 | `col_start` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_grid_area`](#pv_set_grid_area) (include/page_view.h:1211).
+> **Inherited:** Documentation from [`pv_set_grid_area`](#pv_set_grid_area) (include/page_view.h:1223).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -752,7 +752,7 @@ No-op on an empty view.
 | `v` | `pv_view *` |  |  |
 | `cont_box_id` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_cont_box`](#pv_set_cont_box) (include/page_view.h:1221).
+> **Inherited:** Documentation from [`pv_set_cont_box`](#pv_set_cont_box) (include/page_view.h:1233).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -784,7 +784,7 @@ No-op on an empty or NULL view. The append helpers default them to the unset sen
 | `flex_direction` | `int` |  |  |
 | `flex_align_self` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_flex`](#pv_set_flex) (include/page_view.h:1230).
+> **Inherited:** Documentation from [`pv_set_flex`](#pv_set_flex) (include/page_view.h:1242).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -809,7 +809,7 @@ Stamps the last run's PV_MAUTO_* bits (other bits dropped).
 | `v` | `pv_view *` |  |  |
 | `mauto` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_flex_mauto`](#pv_set_flex_mauto) (include/page_view.h:1233).
+> **Inherited:** Documentation from [`pv_set_flex_mauto`](#pv_set_flex_mauto) (include/page_view.h:1245).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -836,7 +836,7 @@ No-op on an empty or NULL view; the append helpers default cont_item to -1.
 | `v` | `pv_view *` |  |  |
 | `cont_item` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_cont_item`](#pv_set_cont_item) (include/page_view.h:1237).
+> **Inherited:** Documentation from [`pv_set_cont_item`](#pv_set_cont_item) (include/page_view.h:1249).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -866,7 +866,7 @@ Stamps the float founder's own declared width halves (pv_run.float_w) on the mos
 | `float_ow_pct` | `int` |  |  |
 | `float_obox` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_float_w`](#pv_set_float_w) (include/page_view.h:1248).
+> **Inherited:** Documentation from [`pv_set_float_w`](#pv_set_float_w) (include/page_view.h:1260).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -931,7 +931,7 @@ No-op on an empty or NULL view. The append helpers default box_l/r/w/center to 0
 | `box_mt` | `int` |  |  |
 | `box_mb` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_box`](#pv_set_box) (include/page_view.h:1261).
+> **Inherited:** Documentation from [`pv_set_box`](#pv_set_box) (include/page_view.h:1273).
 
 ---
 
@@ -960,7 +960,7 @@ No-op on an empty or NULL view; the append helpers default box_w_pct to 0.
 | `box_mt_pct` | `int` |  |  |
 | `box_mb_pct` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_box_pct`](#pv_set_box_pct) (include/page_view.h:1267).
+> **Inherited:** Documentation from [`pv_set_box_pct`](#pv_set_box_pct) (include/page_view.h:1279).
 
 ---
 
@@ -986,7 +986,7 @@ No-op on an empty or NULL view; appends default to 0/0.
 | `box_mw` | `int` |  |  |
 | `box_mw_pct` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_box_maxw`](#pv_set_box_maxw) (include/page_view.h:1272).
+> **Inherited:** Documentation from [`pv_set_box_maxw`](#pv_set_box_maxw) (include/page_view.h:1284).
 
 ---
 
@@ -1011,7 +1011,7 @@ Out-of-range values fail closed to BX_UA_NONE, i.e. no user-agent margin. No-op 
 | `v` | `pv_view *` |  |  |
 | `ua_tag` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_ua_tag`](#pv_set_ua_tag) (include/page_view.h:1217).
+> **Inherited:** Documentation from [`pv_set_ua_tag`](#pv_set_ua_tag) (include/page_view.h:1229).
 
 ---
 
@@ -1036,7 +1036,7 @@ No-op on an empty or NULL view; the append helpers default node_id to DOM_NODE_N
 | `v` | `pv_view *` |  |  |
 | `node_id` | `dom_node_id` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_node_id`](#pv_set_node_id) (include/page_view.h:1277).
+> **Inherited:** Documentation from [`pv_set_node_id`](#pv_set_node_id) (include/page_view.h:1289).
 
 *Called by:* [`append_hidden_controls`](#append_hidden_controls)
 
@@ -1063,7 +1063,7 @@ No-op on an empty or NULL view; the append helpers default block_id to -1. The b
 | `v` | `pv_view *` |  |  |
 | `block_id` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_block_id`](#pv_set_block_id) (include/page_view.h:1282).
+> **Inherited:** Documentation from [`pv_set_block_id`](#pv_set_block_id) (include/page_view.h:1294).
 
 ---
 
@@ -1088,7 +1088,7 @@ See pv_run.own_box_id for why this is separate from pv_set_block_id.
 | `v` | `pv_view *` |  |  |
 | `box_id` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_own_box`](#pv_set_own_box) (include/page_view.h:1286).
+> **Inherited:** Documentation from [`pv_set_own_box`](#pv_set_own_box) (include/page_view.h:1298).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -1115,7 +1115,7 @@ No-op on an empty or NULL view.
 | `v` | `pv_view *` |  |  |
 | `oof` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_oof`](#pv_set_oof) (include/page_view.h:1290).
+> **Inherited:** Documentation from [`pv_set_oof`](#pv_set_oof) (include/page_view.h:1302).
 
 ---
 
@@ -1138,7 +1138,7 @@ Sets the last appended run's justify_self (see pv_run.justify_self).
 | `v` | `pv_view *` |  |  |
 | `justify_self` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_justify_self`](#pv_set_justify_self) (include/page_view.h:1293).
+> **Inherited:** Documentation from [`pv_set_justify_self`](#pv_set_justify_self) (include/page_view.h:1305).
 
 *Called by:* [`annotate_replaced_run`](#annotate_replaced_run)
 
@@ -1163,7 +1163,7 @@ Sets the last appended run's block_node (see pv_run.block_node).
 | `v` | `pv_view *` |  |  |
 | `id` | `dom_node_id` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_block_node`](#pv_set_block_node) (include/page_view.h:1296).
+> **Inherited:** Documentation from [`pv_set_block_node`](#pv_set_block_node) (include/page_view.h:1308).
 
 ---
 
@@ -1188,7 +1188,7 @@ No-op on an empty or NULL view.
 | `v` | `pv_view *` |  |  |
 | `br_line` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_br_line`](#pv_set_br_line) (include/page_view.h:1308).
+> **Inherited:** Documentation from [`pv_set_br_line`](#pv_set_br_line) (include/page_view.h:1320).
 
 ---
 
@@ -1213,7 +1213,7 @@ No-op on an empty or NULL view.
 | `v` | `pv_view *` |  |  |
 | `checked` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_input_checked`](#pv_set_input_checked) (include/page_view.h:1328).
+> **Inherited:** Documentation from [`pv_set_input_checked`](#pv_set_input_checked) (include/page_view.h:1340).
 
 ---
 
@@ -1236,7 +1236,7 @@ Sets the last run's ph_color (PV_PH_THEME, PV_PH_HIDDEN or 0xRRGGBB).
 | `v` | `pv_view *` |  |  |
 | `ph_color` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_input_placeholder`](#pv_set_input_placeholder) (include/page_view.h:1332).
+> **Inherited:** Documentation from [`pv_set_input_placeholder`](#pv_set_input_placeholder) (include/page_view.h:1344).
 
 ---
 
@@ -1265,7 +1265,7 @@ Appends attrs (e.g.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs) (include/page_view.h:1338).
+> **Inherited:** Documentation from [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs) (include/page_view.h:1350).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -1291,7 +1291,7 @@ ph_color for a resolved ::placeholder style (pure).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_placeholder_color`](#pv_placeholder_color) (include/page_view.h:1341).
+> **Inherited:** Documentation from [`pv_placeholder_color`](#pv_placeholder_color) (include/page_view.h:1353).
 
 ---
 
@@ -1316,7 +1316,7 @@ No-op on a NULL view or empty cap.
 | `v` | `pv_view *` |  |  |
 | `select_opts` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_input_select_opts`](#pv_set_input_select_opts) (include/page_view.h:1345).
+> **Inherited:** Documentation from [`pv_set_input_select_opts`](#pv_set_input_select_opts) (include/page_view.h:1357).
 
 *Calls:* [`dup_n`](#dup_n)
 
@@ -1365,7 +1365,7 @@ pv_cont_count is v->ncont (0 when v is NULL); pv_cont_at returns conts[i] (i == 
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`pv_cont_count`](#pv_cont_count) (include/page_view.h:1323).
+> **Inherited:** Documentation from [`pv_cont_count`](#pv_cont_count) (include/page_view.h:1335).
 
 ---
 
@@ -1431,7 +1431,7 @@ Idempotent; safe on NULL and safe to call twice.
 |---|---|---|---|
 | `v` | `pv_view *` |  |  |
 
-> **Inherited:** Documentation from [`pv_free`](#pv_free) (include/page_view.h:1348).
+> **Inherited:** Documentation from [`pv_free`](#pv_free) (include/page_view.h:1360).
 
 ---
 
@@ -1457,7 +1457,7 @@ NULL-safe.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`pv_count`](#pv_count) (include/page_view.h:1351).
+> **Inherited:** Documentation from [`pv_count`](#pv_count) (include/page_view.h:1363).
 
 ---
 
@@ -1502,7 +1502,7 @@ Box tree accessors (Step D). pv_box_count is the number of box definitions; pv_b
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`pv_box_count`](#pv_box_count) (include/page_view.h:1356).
+> **Inherited:** Documentation from [`pv_box_count`](#pv_box_count) (include/page_view.h:1368).
 
 ---
 
@@ -1976,7 +1976,7 @@ kind now means calling this, not copying twelve setters.
 
 ### `pv_root_insets`
 
-`function` | [src/page_view.c:1563](../../src/page_view.c#L1563)
+`function` | [src/page_view.c:1570](../../src/page_view.c#L1570)
 
 ```c
 void pv_root_insets(const css_style *body, int out[4])
@@ -1995,7 +1995,7 @@ void pv_root_insets(const css_style *body, int out[4])
 
 ### `collect_page_css`
 
-`function` | [src/page_view.c:1573](../../src/page_view.c#L1573)
+`function` | [src/page_view.c:1580](../../src/page_view.c#L1580)
 
 ```c
 char *collect_page_css(lxb_dom_node_t *root, const char *extern_css, size_t extern_len, size_t *outlen)
@@ -2022,7 +2022,7 @@ char *collect_page_css(lxb_dom_node_t *root, const char *extern_css, size_t exte
 
 ### `pv_counters_pass`
 
-`function` | [src/page_view.c:1665](../../src/page_view.c#L1665)
+`function` | [src/page_view.c:1672](../../src/page_view.c#L1672)
 
 ```c
 void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)
@@ -2042,7 +2042,7 @@ void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cac
 
 ### `pv_build_styled`
 
-`function` | [src/page_view.c:1689](../../src/page_view.c#L1689)
+`function` | [src/page_view.c:1696](../../src/page_view.c#L1696)
 
 ```c
 pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w, pv_view **out)
@@ -2073,7 +2073,7 @@ pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader, in
 
 ### `bg_from_inline`
 
-`function` | [src/page_view.c:1699](../../src/page_view.c#L1699)
+`function` | [src/page_view.c:1706](../../src/page_view.c#L1706)
 
 ```c
 int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block, const css_sheet *sheet, pv_style_cache *cache)
@@ -2102,7 +2102,7 @@ Such a background covers the element's own glyphs, not its block's whole line.
 
 ### `pv_build_cached`
 
-`function` | [src/page_view.c:1710](../../src/page_view.c#L1710)
+`function` | [src/page_view.c:1717](../../src/page_view.c#L1717)
 
 ```c
 pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w, shc_cache *sheets, pv_view **out)
@@ -2134,7 +2134,7 @@ pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader, in
 
 ### `pv_build_cq`
 
-`function` | [src/page_view.c:1717](../../src/page_view.c#L1717)
+`function` | [src/page_view.c:1724](../../src/page_view.c#L1724)
 
 ```c
 pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w, shc_cache *sheets, pv_cq_src *cq, pv_view **out)
@@ -2167,7 +2167,7 @@ pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader, int pr
 
 ### `append_hidden_controls`
 
-`function` | [src/page_view.c:1727](../../src/page_view.c#L1727)
+`function` | [src/page_view.c:1734](../../src/page_view.c#L1734)
 
 ```c
 int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet, pv_style_cache *cache, const form_table *forms, pv_node_map *node_map, int js_enabled)
@@ -2199,7 +2199,7 @@ Each one is a hidden field at the END of the view, where it takes no part in any
 
 ### `pv_css_drops`
 
-`function` | [src/page_view.c:1757](../../src/page_view.c#L1757)
+`function` | [src/page_view.c:1764](../../src/page_view.c#L1764)
 
 ```c
 pv_status pv_css_drops(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w, css_drop_log *log)
@@ -2222,7 +2222,7 @@ Nothing here can influence a render; see spec/css_drops.md for why the cause spl
 
 **Returns:** `pv_status`
 
-*Calls:* [`css_parse_logged`](src.css_rebase.c.md#css_parse_logged), [`collect_page_css`](#collect_page_css), [`collect_root_scope`](src.page_view_internal.h.md#collect_root_scope), [`find_root_els`](src.pv_media.c.md#find_root_els)
+*Calls:* [`PV_VIEWPORT_W`](include.page_view.h.md#pv_viewport_w), [`css_parse_logged`](src.css_rebase.c.md#css_parse_logged), [`collect_page_css`](#collect_page_css), [`collect_root_scope`](src.page_view_internal.h.md#collect_root_scope), [`root_style_dup`](src.page_view_internal.h.md#root_style_dup), [`find_root_els`](src.pv_media.c.md#find_root_els)
 
 ---
 
@@ -2230,7 +2230,7 @@ Nothing here can influence a render; see spec/css_drops.md for why the cause spl
 
 ### `pv_computed_new`
 
-`function` | [src/page_view.c:1784](../../src/page_view.c#L1784)
+`function` | [src/page_view.c:1794](../../src/page_view.c#L1794)
 
 ```c
 pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w)
@@ -2256,7 +2256,7 @@ pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const cha
 
 ### `pv_computed_new_cached`
 
-`function` | [src/page_view.c:1789](../../src/page_view.c#L1789)
+`function` | [src/page_view.c:1799](../../src/page_view.c#L1799)
 
 ```c
 pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w, shc_cache *sheets)
@@ -2277,7 +2277,7 @@ As pv_computed_new, sharing the parsed sheet with *sheets (NULL == pv_computed_n
 
 **Returns:** `pv_computed *`
 
-> **Inherited:** Documentation from [`pv_computed_new_cached`](#pv_computed_new_cached) (include/page_view.h:1005).
+> **Inherited:** Documentation from [`pv_computed_new_cached`](#pv_computed_new_cached) (include/page_view.h:1017).
 
 *Calls:* [`acquire_page_sheet`](src.page_view_internal.h.md#acquire_page_sheet)
 
@@ -2289,7 +2289,7 @@ As pv_computed_new, sharing the parsed sheet with *sheets (NULL == pv_computed_n
 
 ### `pv_computed_get`
 
-`function` | [src/page_view.c:1803](../../src/page_view.c#L1803)
+`function` | [src/page_view.c:1813](../../src/page_view.c#L1813)
 
 ```c
 int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color)
@@ -2311,7 +2311,7 @@ Resolves native_el (a dom_native_node pointer of the SAME document) into *st; wh
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_computed_get`](#pv_computed_get) (include/page_view.h:1013).
+> **Inherited:** Documentation from [`pv_computed_get`](#pv_computed_get) (include/page_view.h:1025).
 
 *Calls:* [`inherited_text_color`](src.page_view_internal.h.md#inherited_text_color), [`pv_cached_font_px`](src.page_view_internal.h.md#pv_cached_font_px), [`pv_parent_element`](src.page_view_internal.h.md#pv_parent_element), [`pv_style_cache_free`](src.page_view_internal.h.md#pv_style_cache_free), [`pv_style_cache_init`](src.page_view_internal.h.md#pv_style_cache_init)
 
@@ -2321,7 +2321,7 @@ Resolves native_el (a dom_native_node pointer of the SAME document) into *st; wh
 
 ### `pv_computed_free`
 
-`function` | [src/page_view.c:1825](../../src/page_view.c#L1825)
+`function` | [src/page_view.c:1835](../../src/page_view.c#L1835)
 
 ```c
 void pv_computed_free(pv_computed *pc)

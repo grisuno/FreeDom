@@ -66,7 +66,7 @@ NULL => 0.
 
 **Returns:** `int`
 
-*Called by:* [`rdp_image_decision`](src.render_policy.c.md#rdp_image_decision)
+*Called by:* [`rdp_image_decision`](src.render_policy.c.md#rdp_image_decision), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 

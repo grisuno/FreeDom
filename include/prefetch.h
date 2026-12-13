@@ -34,7 +34,8 @@
  * list instead). */
 typedef enum pf_kind {
     PF_STYLESHEET = 0,  /* <link rel="stylesheet" href=...> */
-    PF_SCRIPT           /* <script src=...> */
+    PF_SCRIPT,          /* <script src=...> */
+    PF_MODULE           /* <script type=module src=...> */
 } pf_kind;
 
 /* One scanned reference. url is the RAW attribute value (the policy-gated fetcher
@@ -80,6 +81,7 @@ typedef enum pf_job_state {
 typedef struct pf_job {
     char        *url;    /* owned by the pool */
     pf_job_state state;
+    int          dest;   /* rqm_dest: what the request says it is for */
     int          rc;     /* the fetch callback's return value */
     int          status; /* HTTP status when rc == 0 */
     char        *body;   /* owned until taken or finish() */

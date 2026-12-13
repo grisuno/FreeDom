@@ -1,6 +1,6 @@
 # src: frame_host
 
-src: frame_host groups 9 files (c, h) around FREEDOM_FRAME_BROKER_H, FBK_MAX_FRAMES, FBK_MAX_DEPTH, FBK_MAX_MSG, FBK_ORIGIN_MAX. fuzz_popup_link -- random link/route/gone sequences against a naive model...
+src: frame_host groups 29 files (c, h) around FREEDOM_FREEBUG_H, fb_level, fb_entry, level, fb_buffer. LLVMFuzzerTestOneInput: include <stdint.h> include <stdlib.h> include <string.h>...
 
 ```mermaid
 graph LR
@@ -16,30 +16,50 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (13.1)
+## fuzz (8.1)
 
-fuzz groups 2 files (c) around mlink, LLVMFuzzerTestOneInput. fuzz_popup_link -- random link/route/gone sequences against a naive model...
+fuzz groups 5 files (c) around LLVMFuzzerTestOneInput, LLVMFuzzerTestOneInput, mlink, LLVMFuzzerTestOneInput, check_value. LLVMFuzzerTestOneInput: include <stdint.h> include <stdlib.h> include <string.h>...
 
-## include (13.2)
+## include (8.2)
 
-include groups 2 files (h) around FREEDOM_FRAME_BROKER_H, FBK_MAX_FRAMES, FBK_MAX_DEPTH, FBK_MAX_MSG, FBK_ORIGIN_MAX. fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for...
+include groups 8 files (h) around FREEDOM_FREEBUG_H, fb_level, fb_entry, level, fb_buffer. fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path...
 
-## src (13.3)
+## src (8.3)
 
-src groups 3 files (c) around lc, host_char_ok, fbk_origin_of, fbk_init, live. fh_job: One frame load: fetch + confined worker + its first load.
+src groups 9 files (c) around dup_n, fbc_history_init, fbc_history_free, fbc_history_push, fbc_history_prev.
 
-## tests (13.4)
+## tests (8.4)
 
-tests groups 2 files (c) around test_origin_of, build, test_parent_top_child_routes, test_any_frame_by_serial, test_siblings_not_addressable. test_frame_broker -- CMocka suite for the pure iframe tree + postMessage router.
+tests groups 7 files (c) around test_history_walks_and_restores_the_draft, test_history_is_bounded_and_push_returns_to_live, test_complete_split, test_names_expr_quotes_the_base, test_pick_common_prefix_and_list. test_net_pane_shows_timing_and_headers: assert_int_equal(fbp_expr(FBP_CONSOLE, "", 0...
 
 **Files**:
 
+- fuzz/fuzz_fb_cmdline.c
 - fuzz/fuzz_frame_broker.c
+- fuzz/fuzz_freebug.c
 - fuzz/fuzz_popup_link.c
+- fuzz/fuzz_req_meta.c
+- include/fb_cmdline.h
+- include/fb_panes.h
 - include/frame_broker.h
+- include/freebug.h
 - include/popup_link.h
+- include/req_meta.h
+- include/video_pick.h
+- include/video_scan.h
+- src/fb_cmdline.c
+- src/fb_panes.c
 - src/frame_broker.c
 - src/frame_host.c
+- src/freebug.c
 - src/popup_link.c
+- src/req_meta.c
+- src/video_pick.c
+- src/video_scan.c
+- tests/test_fb_cmdline.c
+- tests/test_fb_panes.c
 - tests/test_frame_broker.c
+- tests/test_freebug.c
 - tests/test_popup_link.c
+- tests/test_req_meta.c
+- tests/test_video_pick.c

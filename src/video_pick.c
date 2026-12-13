@@ -23,8 +23,9 @@ const char *vpk_first_video(const pv_view *v) {
     return NULL;
 }
 
-const char *vpk_for_frame(const pv_view *frame_view, const char *top_video) {
+const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video) {
     const char *own = vpk_first_video(frame_view);
     if (own != NULL) return own;
+    if (vpk_playable(frame_video)) return frame_video;
     return vpk_playable(top_video) ? top_video : NULL;
 }

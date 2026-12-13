@@ -22,6 +22,8 @@ punto; `layer` es su orden de pintado relativo (-1 posicionada con `z-index` neg
 
 - **Dado** cajas anidadas que contienen el punto **entonces** gana la de MENOR área (la más
   interna). Un contenedor nunca le roba el clic a su hijo.
+- **Dado** el árbol de cajas (`bh_pick_tree`), **cuando** un hijo desborda a un padre más estrecho
+  **entonces** gana el hijo aunque su área sea mayor: una caja nunca pierde contra su ancestro.
 - **Dado** dos cajas de igual área **entonces** gana la de capa mayor y, a igual capa, la que
   aparece después (pinta encima).
 - **Dado** el punto sobre el borde izquierdo/superior **entonces** está dentro; sobre el
@@ -33,7 +35,7 @@ punto; `layer` es su orden de pintado relativo (-1 posicionada con `z-index` neg
 
 `frag_at_point` (ventana) y `frame_node_at` (dentro de un iframe) llaman a `bh_pick` solo cuando
 el hit-test de texto no encontró nada; las cajas salen del MISMO layout que se pintó (las que lee
-`geom_from_layout`), sin las ocultas (`bt_box_hidden`).
+`geom_from_layout`), sin las ocultas (`bt_box_hidden`) ni las de `pointer-events: none`.
 
 ## Garantías
 
@@ -44,5 +46,5 @@ el hit-test de texto no encontró nada; las cajas salen del MISMO layout que se 
 ## Fuera de alcance
 
 - Oclusión exacta entre ramas posicionadas (un overlay posicionado sobre una caja en flujo más
-  pequeña de OTRA rama: gana la más pequeña). `pointer-events: none`. Cajas transformadas
+  pequeña de OTRA rama: gana la más pequeña). Cajas transformadas
   (se usa su rect sin transformar).

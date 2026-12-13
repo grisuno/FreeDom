@@ -548,6 +548,9 @@ typedef struct pv_box_def {
      * position (CSS 2.1 10.3.7) is on the current line, at the pen. A block-level one starts
      * a new line at the containing block's left edge even when it follows inline text. */
     int oof_inline;
+    /* A <button> that is not itself a flex/grid container: its contents are centred in the
+     * block direction whenever the box is taller than them (HTML Rendering 15.5.3). */
+    int vcenter;
     int box_sizing;
     int pad_t, pad_r, pad_b, pad_l;
     int bord_tw, bord_rw, bord_bw, bord_lw;
@@ -936,6 +939,15 @@ pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,
  * the page's <style> wins), and the combined text is capped (anti-DoS). Hostile
  * input: it flows through the same bounded, fail-closed css parser (url()/@import
  * dropped -- it can never phone home). */
+/* Every `viewport_w` below is a viewport: a plain width (the height is then the normalized 1080),
+ * or PV_VIEWPORT(w, h), which a trusted page gets so that vh, root percentages and height queries
+ * are the window's (spec/page_view.md "Alto del viewport"). Out of range falls back to the width. */
+#define PV_VIEWPORT_MAX 32767
+#define PV_VIEWPORT(w, h) (((w) > 0 && (w) <= PV_VIEWPORT_MAX && (h) > 0 && (h) <= PV_VIEWPORT_MAX) \
+                               ? (int)(((unsigned)(h) << 16) | (unsigned)(w)) : (w))
+#define PV_VIEWPORT_W(v)  (((v) > 0xffff) ? ((v) & 0xffff) : (v))
+#define PV_VIEWPORT_H(v)  (((v) > 0xffff) ? ((v) >> 16) : 0)
+
 /* viewport_w is the render viewport width in px used to evaluate @media width
  * queries (min-width/max-width): it MUST equal the width the page is painted at, or
  * a responsive page selects rules for the wrong breakpoint (e.g. Wikipedia's Vector

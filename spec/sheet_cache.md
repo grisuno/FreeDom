@@ -100,3 +100,7 @@ compilado el mismo día): parseo CSS 3772/3750 → 499/500 ms, CPU del navegador
 - Invalidación incremental de la cascada (mapa de dependencias de selectores): hito propio.
 - Persistir entre procesos o en disco; compartir entre workers.
 - Cachear `css_parse_logged` (diagnóstico).
+
+## Alto del viewport
+
+`css_media.height_px` es parte de la clave (tanda 125): las longitudes `vh` quedan plegadas en la hoja.

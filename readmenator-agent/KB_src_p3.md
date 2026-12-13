@@ -103,7 +103,7 @@ int expand_clip(const char *val, css_decl *dst...`
   - `font_list_norm` (function, line 1398) `static int font_list_norm(const char *val, char *out, size_t cap)`
   - `writing` (function, line 1442) `* Wide keywords claim BOTH slots without writing (inheritance then flows, as
  * the tail does for...`
-  - `shorthand` (function, line 1484) `* generic bucket keeps the rest of the shorthand (same net effect as the
+  - `shorthand` (function, line 1485) `* generic bucket keeps the rest of the shorthand (same net effect as the
  * font-family longhand ...`
   - `column` (function, line 115) `* column (`flex: 1 1 0%`);`
   - `matrix` (function, line 537) `* * Contract: the matrix() branch's math, shared so the single-function and * list paths cannot disagree. Skew lands...`
@@ -385,9 +385,10 @@ int cg_expand_bg_imag...`
   - `cq_holds` (function, line 465) `int cq_holds(const css_sheet *sheet, int id, const cmq_container *scope);`
   - `collect_custom_props_scoped` (function, line 466) `void collect_custom_props_scoped(const char *s, size_t start, size_t end, const css_media *m, const char...`
   - `parse_block` (function, line 469) `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end, const css_media *media, int depth...`
-  - `len_rebase` (function, line 471) `char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen);`
-  - `apply_decl` (function, line 472) `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer...`
-  - `computed_font_size` (function, line 477) `double computed_font_size(const css_style *o, const css_element *el);`
+  - `css_media_height` (function, line 471) `int css_media_height(const css_media *m);`
+  - `len_rebase` (function, line 472) `char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen);`
+  - `apply_decl` (function, line 473) `void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer...`
+  - `computed_font_size` (function, line 478) `double computed_font_size(const css_style *o, const css_element *el);`
   - `FREEDOM_CSS_INTERNAL_H` (macro, line 7) `#define FREEDOM_CSS_INTERNAL_H`
   - `CSS_INIT_SELS` (macro, line 53) `#define CSS_INIT_SELS`
   - `CSS_INIT_DECLS` (macro, line 54) `#define CSS_INIT_DECLS`

@@ -43,7 +43,7 @@ static void test_identity_is_fixed(void **state) {
     assert_non_null(fp_accept_language());
     /* Header form carries a q-value; list form does not (it feeds navigator.languages). */
     assert_string_equal(fp_accept_language(), "en-US,en");
-    assert_string_equal(fp_accept_language_header(), "en-US,en;q=0.5");
+    assert_string_equal(fp_accept_language_header(), "en-US,en;q=0.9");
     assert_non_null(strstr(fp_accept_language_header(), "en-US"));
     assert_null(strchr(fp_accept_language(), ';'));
     assert_string_equal(fp_timezone(), "UTC");

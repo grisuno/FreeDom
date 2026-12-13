@@ -1356,7 +1356,8 @@ static void test_load_carries_box_tree(void **state) {
         "<p>before</p>"
         "<div style=\"border:1px solid #0000ff\"><p>inner</p></div>"
         "<p>after</p>"
-        "</div></body></html>";
+        "</div><input style=\"font:24px monospace;color:#00f;text-align:center;"
+        "border:1px solid red\" placeholder=\"ctl\"></body></html>";
     tab *t = NULL;
     assert_int_equal(tab_open(&t), TAB_OK);
     tab_page p;
@@ -1383,6 +1384,17 @@ static void test_load_carries_box_tree(void **state) {
     assert_int_equal(inb->parent_id, before->block_id);
     assert_int_equal(outer->bord_tw, 2);
     assert_int_equal(inb->bord_tw, 1);
+
+    /* A control's own text style and its centring cross the codec too. */
+    const pv_run *ctl = NULL;
+    for (size_t i = 0; i < pv_count(p.view); ++i)
+        if (pv_at(p.view, i)->kind == PV_INPUT) ctl = pv_at(p.view, i);
+    assert_non_null(ctl);
+    assert_int_equal(ctl->font_scale, 150);
+    assert_int_equal(ctl->fg_rgb, 0x0000ff);
+    assert_int_equal(ctl->text_align, CSS_ALIGN_CENTER);
+    assert_true(ctl->block_id >= 0);
+    assert_int_equal(pv_box_at(p.view, (size_t)ctl->block_id)->vcenter, 1);
 
     tab_page_free(&p);
     tab_close(t);
@@ -2110,10 +2122,10 @@ static void test_repl_gets_command_line_api(void **state) {
 
 static void test_eval_sees_dom(void **state) {
     fixture *f = (fixture *)*state;
-    expect_eval(f->t, "dom.nodeCount() > 0", "true");
-    expect_eval(f->t, "dom.getElementById('main') !== null", "true");
-    expect_eval(f->t, "dom.tagName(dom.getElementById('main'))", "div");
-    expect_eval(f->t, "dom.getAttribute(dom.getElementById('main'),'class')", "box");
+    expect_eval(f->t, "__dom.nodeCount() > 0", "true");
+    expect_eval(f->t, "__dom.getElementById('main') !== null", "true");
+    expect_eval(f->t, "__dom.tagName(__dom.getElementById('main'))", "div");
+    expect_eval(f->t, "__dom.getAttribute(__dom.getElementById('main'),'class')", "box");
 }
 
 /* The confined worker derives its engine stack cap from the process stack BEFORE seccomp (getrlimit
@@ -2702,6 +2714,50 @@ static void test_external_css_applied_when_allowed(void **state) {
     assert_int_equal(g_css_fetch_calls, 1);
     tab_page_free(&p);
     tab_close(t);
+}
+
+/* The window's real height reaches a trusted page only; any other sees the normalized 1080. */
+static void test_real_viewport_height_is_for_trusted_pages(void **state) {
+    (void)state;
+    static const char H[] = "<body><p>x</p><script>document.title='h'+innerHeight</script></body>";
+    for (int net = 0; net < 2; ++net) {
+        tab *t = NULL;
+        assert_int_equal(tab_open(&t), TAB_OK);
+        tab_set_fetcher(t, stub_css_fetch, NULL);
+        tab_set_net_allowed(t, net);
+        tab_set_viewport(t, 1012, 640);
+        tab_page p;
+        assert_int_equal(tab_load_full(t, H, sizeof H - 1, "https://site.test/", 1, 0, 0, &p), TAB_OK);
+        tab_page_free(&p);
+        expect_eval(t, "document.title", net ? "h640" : "h1080");
+        tab_close(t);
+    }
+}
+
+/* A data: stylesheet (Facebook's login page) is decoded in the worker: no request leaves it, and a
+ * media type that is not CSS is still refused. */
+static void test_data_url_stylesheet(void **state) {
+    (void)state;
+    static const char *const page[] = {
+        CSS_PAGE("data:text/css; charset=utf-8;base64,cHt0ZXh0LWFsaWduOmNlbnRlcn0="),
+        CSS_PAGE("data:text/css,p%7Btext-align:center%7D"),
+        CSS_PAGE("data:text/html,p%7Btext-align:center%7D"),
+    };
+    for (int i = 0; i < 3; ++i) {
+        tab *t = NULL;
+        assert_int_equal(tab_open(&t), TAB_OK);
+        tab_set_fetcher(t, stub_css_fetch, NULL);
+        tab_set_css_allowed(t, 1);
+        g_css_fetch_calls = 0;
+        tab_page p;
+        assert_int_equal(tab_load_full(t, page[i], strlen(page[i]), "https://site.test/", 0, 0, 0, &p), TAB_OK);
+        const pv_run *r = view_find_text(p.view, "styled");
+        assert_non_null(r);
+        assert_int_equal(r->text_align == CSS_ALIGN_CENTER, i < 2);
+        assert_int_equal(g_css_fetch_calls, 0);
+        tab_page_free(&p);
+        tab_close(t);
+    }
 }
 
 /* --- @import (spec/css_import.md): imported sheets ride the same parent-gated fetch --- */
@@ -3499,8 +3555,8 @@ static void click_event_case(int net, const char *want) {
 
 static void test_host_click_is_a_mouse_event(void **state) {
     (void)state;
-    click_event_case(1, "MouseEvent true 1 1 0 12 34 12 true true");
-    click_event_case(0, "MouseEvent true 1 1 0 0 0 0 true true");
+    click_event_case(1, "PointerEvent true 1 1 0 12 34 12 true true");
+    click_event_case(0, "PointerEvent true 1 1 0 0 0 0 true true");
 }
 
 /* A drag from the host: one dispatch fires the pointer event and its compatibility mouse event,
@@ -3568,6 +3624,8 @@ static void test_host_keys_reach_focused_control(void **state) {
         const char *txt = strlen(keys[k]) == 1 ? keys[k] : "";
         assert_int_equal(tab_dispatch_event(t, DOM_NODE_NONE, "hostkey", keys[k], 0, txt, &q), TAB_OK);
         tab_page_free(&q);
+        assert_int_equal(tab_dispatch_event(t, DOM_NODE_NONE, "hostkeyup", keys[k], 0, "", &q), TAB_OK);
+        tab_page_free(&q);
     }
     expect_eval(t, "i.value", "h!");
     expect_eval(t, "log.join(' ')",
@@ -3581,9 +3639,11 @@ static void test_host_keys_reach_focused_control(void **state) {
     assert_int_equal(tab_dispatch_event(t, DOM_NODE_NONE, "hostkey", "x", 0, "x", &q), TAB_OK);
     assert_int_equal(q.default_prevented, 1);
     tab_page_free(&q);
+    assert_int_equal(q.focus_node, nid);
     expect_eval(t, "i.blur(); 'ok'", "ok");
     assert_int_equal(tab_dispatch_event(t, DOM_NODE_NONE, "hostkey", "z", 0, "z", &q), TAB_OK);
     assert_int_equal(q.default_prevented, 0);
+    assert_int_equal(q.focus_node, DOM_NODE_NONE);
     tab_page_free(&q);
     expect_eval(t, "i.value", "h!y");
     /* focus() / blur() are real; a press on a non-focusable element blurs */
@@ -4941,7 +5001,7 @@ static void test_reload_replaces_page(void **state) {
     tab_page p;
     assert_int_equal(tab_load(t, HTML, sizeof HTML - 1, &p), TAB_OK);
     tab_page_free(&p);
-    expect_eval(t, "dom.getElementById('main') !== null", "true");
+    expect_eval(t, "__dom.getElementById('main') !== null", "true");
 
     static const char HTML2[] =
         "<!DOCTYPE html><html><head><title>Second</title></head>"
@@ -4949,8 +5009,8 @@ static void test_reload_replaces_page(void **state) {
     assert_int_equal(tab_load(t, HTML2, sizeof HTML2 - 1, &p), TAB_OK);
     assert_string_equal(p.title, "Second");
     tab_page_free(&p);
-    expect_eval(t, "dom.getElementById('other') !== null", "true");
-    expect_eval(t, "dom.getElementById('main') === null", "true"); /* old node gone */
+    expect_eval(t, "__dom.getElementById('other') !== null", "true");
+    expect_eval(t, "__dom.getElementById('main') === null", "true"); /* old node gone */
 
     tab_close(t);
 }
@@ -5910,6 +5970,8 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_external_script_bad_ctype_not_executed),
         cmocka_unit_test(test_external_script_blocked_host_refused),
         cmocka_unit_test(test_external_css_applied_when_allowed),
+        cmocka_unit_test(test_data_url_stylesheet),
+        cmocka_unit_test(test_real_viewport_height_is_for_trusted_pages),
         cmocka_unit_test(test_css_sink_observes_served_stylesheet),
         cmocka_unit_test(test_import_resolved_against_sheet),
         cmocka_unit_test(test_import_media_gated),

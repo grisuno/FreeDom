@@ -12,11 +12,11 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: What does tab_internal.h depend on, and what depends on it? (45 connections)
+### Q: What does tab_internal.h depend on, and what depends on it? (46 connections)
 
 - Status: unanswered
 
-### Q: How are the 87 files in 'include: tab' related to each other?
+### Q: How are the 84 files in 'src: tab_internal' related to each other?
 
 - Status: unanswered
 

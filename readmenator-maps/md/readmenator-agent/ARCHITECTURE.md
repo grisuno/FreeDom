@@ -1,5 +1,5 @@
-# Architecture (page 1 of 3)
-Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md), [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
+# Architecture (page 1 of 5)
+Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md), [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md), [ARCHITECTURE_p4.md](ARCHITECTURE_p4.md), [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)
 
 ## Internal Dependencies
 
@@ -67,6 +67,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_link_preview.c` -> `include/link_nav.h`
 - `fuzz/fuzz_link_preview.c` -> `include/link_preview.h`
 - `fuzz/fuzz_mask_cache.c` -> `include/mask_cache.h`
+- `fuzz/fuzz_media_convert.c` -> `include/media_convert.h`
 - `fuzz/fuzz_media_frames.c` -> `include/media_frames.h`
 - `fuzz/fuzz_media_probe.c` -> `include/media_probe.h`
 - `fuzz/fuzz_msg_port.c` -> `include/msg_port.h`
@@ -81,6 +82,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_popup_link.c` -> `include/popup_link.h`
 - `fuzz/fuzz_prefetch.c` -> `include/prefetch.h`
 - `fuzz/fuzz_prefs.c` -> `include/prefs.h`
+- `fuzz/fuzz_req_meta.c` -> `include/req_meta.h`
 - `fuzz/fuzz_request_headers.c` -> `include/request_policy.h`
 - `fuzz/fuzz_scroll_req.c` -> `include/scroll_req.h`
 - `fuzz/fuzz_settings_page.c` -> `include/about_page.h`
@@ -96,6 +98,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_tls_impersonate.c` -> `include/tls_impersonate.h`
 - `fuzz/fuzz_url.c` -> `include/link_nav.h`
 - `fuzz/fuzz_url.c` -> `include/url.h`
+- `fuzz/fuzz_url_whatwg.c` -> `include/url_whatwg.h`
 - `fuzz/fuzz_video_controls.c` -> `include/video_controls.h`
 - `fuzz/fuzz_wasm.c` -> `include/freedom_config.h`
 - `fuzz/fuzz_wasm.c` -> `include/wamr_glue.h`
@@ -109,9 +112,12 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/browser_ui_internal.h` -> `include/freedom_config.h`
 - `gui/browser_ui_internal.h` -> `include/link_preview.h`
 - `gui/browser_ui_internal.h` -> `include/video_controls.h`
+- `gui/bui_border.c` -> `gui/bui_shared.h`
 - `gui/bui_boxes.c` -> `gui/bui_shared.h`
 - `gui/bui_chrome.c` -> `gui/browser_ui_internal.h`
+- `gui/bui_clamp.c` -> `gui/bui_shared.h`
 - `gui/bui_container.c` -> `gui/bui_shared.h`
+- `gui/bui_control.c` -> `gui/bui_shared.h`
 - `gui/bui_docflow.c` -> `gui/bui_shared.h`
 - `gui/bui_events.c` -> `gui/bui_shared.h`
 - `gui/bui_export.c` -> `gui/bui_shared.h`
@@ -129,6 +135,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_mask_img.c` -> `include/css.h`
 - `gui/bui_media.c` -> `gui/bui_shared.h`
 - `gui/bui_menu.c` -> `gui/browser_ui_internal.h`
+- `gui/bui_minsize.c` -> `gui/bui_shared.h`
 - `gui/bui_nav.c` -> `gui/bui_shared.h`
 - `gui/bui_oof.c` -> `gui/bui_shared.h`
 - `gui/bui_paint.c` -> `gui/bui_shared.h`
@@ -259,6 +266,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/http_cache.h` -> `include/local_store.h`
 - `include/image_loader.h` -> `include/tab.h`
 - `include/js_canvas.h` -> `include/js_dom.h`
+- `include/js_doc_all.h` -> `include/js_sandbox.h`
 - `include/js_dom.h` -> `include/dom.h`
 - `include/js_dom.h` -> `include/freebug.h`
 - `include/js_dom.h` -> `include/js_geom.h`
@@ -266,7 +274,10 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/js_dom.h` -> `include/js_sandbox.h`
 - `include/js_dom.h` -> `include/url.h`
 - `include/js_env.h` -> `include/js_sandbox.h`
+- `include/js_event_model.h` -> `include/js_sandbox.h`
 - `include/js_geom.h` -> `include/dom.h`
+- `include/js_idl.h` -> `include/js_sandbox.h`
+- `include/js_inner_text.h` -> `include/js_sandbox.h`
 - `include/js_intl.h` -> `include/js_sandbox.h`
 - `include/js_location.h` -> `include/js_dom.h`
 - `include/js_location.h` -> `include/js_sandbox.h`
@@ -274,8 +285,10 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/js_media.h` -> `include/js_dom.h`
 - `include/js_media.h` -> `include/media_frames.h`
 - `include/js_native.h` -> `include/js_sandbox.h`
+- `include/js_reflect.h` -> `include/js_sandbox.h`
 - `include/js_trusted.h` -> `include/js_dom.h`
 - `include/js_trusted.h` -> `include/js_sandbox.h`
+- `include/js_url.h` -> `include/js_sandbox.h`
 - `include/js_wasm.h` -> `include/js_dom.h`
 - `include/js_webgl.h` -> `include/js_dom.h`
 - `include/page_load.h` -> `include/tab.h`
@@ -289,6 +302,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/render_doc.h` -> `include/page_view.h`
 - `include/render_doc.h` -> `include/render_policy.h`
 - `include/secure_fetch.h` -> `include/anti_fp.h`
+- `include/secure_fetch.h` -> `include/req_meta.h`
 - `include/settings_page.h` -> `include/identity.h`
 - `include/sheet_cache.h` -> `include/css.h`
 - `include/svg_paint.h` -> `include/svg_render.h`
@@ -427,6 +441,8 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/frame_host.c` -> `include/frame_broker.h`
 - `src/frame_host.c` -> `include/frame_host.h`
 - `src/frame_host.c` -> `include/freebug.h`
+- `src/frame_host.c` -> `include/req_meta.h`
+- `src/frame_host.c` -> `include/video_scan.h`
 - `src/freebug.c` -> `include/freebug.h`
 - `src/freedom.c` -> `include/dom_debug.h`
 - `src/freedom.c` -> `include/fb_panes.h`
@@ -480,21 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/identity.c` -> `include/anti_fp.h`
 - `src/identity.c` -> `include/identity.h`
 - `src/image_decode.c` -> `include/image_decode.h`
-- `src/image_loader.c` -> `include/data_url.h`
-- `src/image_loader.c` -> `include/freedom_config.h`
-- `src/image_loader.c` -> `include/image_loader.h`
-- `src/img_memo.c` -> `include/img_memo.h`
-- `src/import_map.c` -> `include/import_map.h`
-- `src/input_queue.c` -> `include/input_queue.h`
-- `src/interp.c` -> `include/interp.h`
-- `src/js_canvas.c` -> `include/canvas2d.h`
-- `src/js_canvas.c` -> `include/data_url.h`
-- `src/js_canvas.c` -> `include/freedom_config.h`
-- `src/js_canvas.c` -> `include/image_decode.h`
-- `src/js_canvas.c` -> `include/js_canvas.h`
-- `src/js_canvas.c` -> `include/js_sandbox.h`
-- `src/js_canvas.c` -> `include/svg_raster.h`
-- `src/js_canvas.c` -> `src/js_native_internal.h`
-- `src/js_custom_elements.c` -> `src/js_custom_elements.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

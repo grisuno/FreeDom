@@ -162,6 +162,9 @@ typedef struct tab_page {
      * handles, scroll.nsub of them the subtree; anc_collect shape). Owned. */
     srq_req      scroll;
     dom_node_id *scroll_handles;
+    /* The document's focused element (DOM_NODE_NONE when the body has it): the window gives the
+     * keyboard to the control it paints for it. Page data: a handle to look up, nothing more. */
+    dom_node_id  focus_node;
 } tab_page;
 
 /* Result of evaluating script: the value, or a JS error message. */
@@ -249,6 +252,10 @@ void tab_set_media_decoder(tab *t, tab_media_fn fn);
  * close). exe = binary run with --gpu-process (NULL = fork without exec: tests only). Off by
  * default: the worker's getContext('webgl') then answers null. Returns 0, -1 on OOM. */
 int tab_set_webgl(tab *t, int on, const char *exe);
+
+/* on = 1: the caller runs the page's iframes itself (frame_host), so the worker must not fetch
+ * each one a second time to look for a video (a one-time frame URL would be spent twice). */
+void tab_set_live_frames(tab *t, int on);
 
 /* Installs the subresource fetcher used for XHR/fetch (NULL clears it: requests are then
  * refused). fn/ctx must outlive any tab_load_full call that may trigger a subresource. */
@@ -356,10 +363,13 @@ void tab_set_css_allowed(tab *t, int allowed);
 
 /* Sets the render viewport width (px) used to evaluate @media width queries on the
  * NEXT load, so a responsive page selects the same breakpoint the paint width would
- * (the page is painted at this width). <= 0 restores the normalized default. Only the
- * @media width query sees it; viewport UNITS (vw/vh) still resolve against the fixed
- * normalized desktop, so no real geometry leaks into computed lengths. */
+ * (the page is painted at this width). <= 0 restores the normalized default. The width
+ * family (@media, vw) sees it; the height stays the normalized one. */
 void tab_set_viewport_w(tab *t, int px);
+
+/* As tab_set_viewport_w, with the window's real height too (vh, root percentages, height queries,
+ * innerHeight while loading). The worker ignores it on a load without page network (untrusted). */
+void tab_set_viewport(tab *t, int w, int h);
 
 /* Marks the next load as an iframe document (id 1..15, the frame_broker id) so the worker installs
  * window.parent/top as message proxies; 0 (default) is a top document. Meaningful only for a

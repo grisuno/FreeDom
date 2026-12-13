@@ -112,7 +112,7 @@ resuelve la función pura `sf_user_agent_or_default` (un único sitio probado). 
 sobrescribirla por sesión en el menú. Como ahora el default de red **coincide** con
 `navigator.userAgent`, la identidad on-the-wire y la visible por JS son la misma (la discrepancia
 era en sí misma huella). Además, **toda** petición (GET y POST) envía un `Accept-Language`
-normalizado (`FP_ACCEPT_LANGUAGE_HEADER`, `"en-US,en;q=0.5"`): omitirlo es señal, y el locale real
+normalizado (`FP_ACCEPT_LANGUAGE_HEADER`, `"en-US,en;q=0.9"`): omitirlo es señal, y el locale real
 del sistema no debe filtrarse.
 
 **Proxy de anonimato (Tor/I2P, a nivel de socket).** `sf_config.proxy_type` +
@@ -447,3 +447,9 @@ Más cobertura de los validadores puros (URL, grupo KE híbrido vs. clásico/PQ-
 redirigido, 0 = el pedido, -1 = desconocida o no cabe, y entonces el documento se **rechaza**. Origen, permisos
 (`allow.conf`/`js.conf`), cookies, `location` y la entrada del historial son los de la URL final. Antes eran
 los de la pedida: una redirección abierta en un sitio de confianza prestaba su identidad a cualquier otro.
+
+## Identidad de la petición (tanda 125, 2026-12-12)
+
+`Accept`, `Accept-Encoding` y las cabeceras `Sec-Fetch-*`, `Origin`, `Referer` y `Priority` dependen del destino y
+del iniciador: `spec/req_meta.md`. `sf_config` lleva `dest`, `nav_from`, `nav_scripted` (sin
+`Sec-Fetch-User`) y `share_referrer`.

@@ -210,6 +210,18 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     return 0;
 }
 
+/* The author font of a run (size, family bucket, @font-face, named list). The caller has
+ * already checked caps.css. Returns 0, or -1 on allocation failure. */
+static int rd_copy_font(rd_block *lb, const pv_run *r) {
+    lb->font_scale = (r->font_scale > 0) ? r->font_scale : 0;
+    lb->font_abs = (r->font_scale > 0) ? r->font_abs : 0;
+    lb->font_family = r->font_family;
+    lb->fontface = r->fontface;
+    if (r->font_list == NULL || lb->font_list != NULL) return 0;
+    lb->font_list = utf8_sanitized_dup(r->font_list);
+    return (lb->font_list != NULL) ? 0 : -1;
+}
+
 /* Appends an RD_INPUT block, copying text (placeholder/label), the form action
  * (href), and the control name/value. Returns 0, or -1 on allocation failure. */
 static int rd_push_input(rd_doc *d, int block_break, const pv_run *r) {
@@ -436,6 +448,11 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                 if (rc == 0 && caps.css) {
                     d->blocks[d->count - 1].ph_color = r->ph_color;
                     d->blocks[d->count - 1].ctl_bare = r->ctl_bare;
+                    d->blocks[d->count - 1].bold = r->bold;
+                    d->blocks[d->count - 1].italic = r->italic;
+                    d->blocks[d->count - 1].fg_rgb = r->fg_rgb;
+                    d->blocks[d->count - 1].text_align = r->text_align;
+                    rc = rd_copy_font(&d->blocks[d->count - 1], r);
                 }
                 break;
             case PV_LINK:
@@ -462,7 +479,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             /* The element's own width % (used width, CSS 2.1 §10.3.2 -- not a
              * cap, so only this half travels, never box_w). Without it a
              * responsive `img{width:50%}` keeps its intrinsic size. */
-            if (r->kind == PV_IMAGE) nb->box_w_pct = r->box_w_pct;
+            if (r->kind == PV_IMAGE || r->kind == PV_SVG) nb->box_w_pct = r->box_w_pct;
             /* An unavailable image shows its alt as text: it needs the font size,
              * family and decoration of its context like any text run. */
             if (r->kind == PV_IMAGE) {
@@ -508,8 +525,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
              * the colors above (they reveal nothing to the network, but Privacy by
              * Default keeps author styling off until the user opts in). */
             lb->text_align = caps.css ? r->text_align : 0;
-            lb->font_scale = (caps.css && r->font_scale > 0) ? r->font_scale : 0;
-            lb->font_abs = (caps.css && r->font_scale > 0) ? r->font_abs : 0;
+            if (caps.css && rd_copy_font(lb, r) != 0) { rd_free(d); return RD_ERR_OOM; }
             lb->line_scale = (caps.css && r->line_scale > 0) ? r->line_scale : 0;
             lb->text_decoration = caps.css ? r->text_decoration : -1;
             /* Author text-decoration sub-properties: same caps.css gate as above. */
@@ -522,12 +538,6 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             /* Author text-presentation extensions: same caps.css gate as above. When
              * off they keep their no-effect defaults (set by rd_push). */
             if (caps.css) {
-                lb->font_family = r->font_family;
-                lb->fontface = r->fontface;
-                if (r->font_list != NULL && lb->font_list == NULL) {
-                    lb->font_list = utf8_sanitized_dup(r->font_list);
-                    if (lb->font_list == NULL) { rd_free(d); return RD_ERR_OOM; }
-                }
                 lb->text_transform = r->text_transform;
                 lb->letter_spacing = r->letter_spacing;
                 lb->word_spacing = r->word_spacing;

@@ -42,7 +42,7 @@ typedef struct sqb_req
 
 ### `sqb_res`
 
-`struct` | [include/subreq_batch.h:23](../../include/subreq_batch.h#L23)
+`struct` | [include/subreq_batch.h:25](../../include/subreq_batch.h#L25)
 
 ```c
 typedef struct sqb_res
@@ -58,7 +58,7 @@ Filled by the run callback; every pointer malloc'd and owned by the batch afterw
 
 ### `ok`
 
-`type_alias` | [include/subreq_batch.h:23](../../include/subreq_batch.h#L23)
+`type_alias` | [include/subreq_batch.h:25](../../include/subreq_batch.h#L25)
 
 ```c
 typedef struct sqb_res { int ok;
@@ -72,7 +72,7 @@ Filled by the run callback; every pointer malloc'd and owned by the batch afterw
 
 ### `sqb`
 
-`type_alias` | [include/subreq_batch.h:34](../../include/subreq_batch.h#L34)
+`type_alias` | [include/subreq_batch.h:36](../../include/subreq_batch.h#L36)
 
 ```c
 typedef struct sqb sqb;
@@ -86,7 +86,7 @@ typedef struct sqb sqb;
 
 ### `sqb_new`
 
-`function` | [include/subreq_batch.h:37](../../include/subreq_batch.h#L37)
+`function` | [include/subreq_batch.h:39](../../include/subreq_batch.h#L39)
 
 ```c
 sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx);
@@ -108,7 +108,7 @@ sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx);
 
 ### `sqb_new_owned`
 
-`function` | [include/subreq_batch.h:40](../../include/subreq_batch.h#L40)
+`function` | [include/subreq_batch.h:42](../../include/subreq_batch.h#L42)
 
 ```c
 sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *));
@@ -133,7 +133,7 @@ sqb_new whose ctx the batch OWNS: free_ctx(ctx) runs once the batch is freed AND
 
 ### `sqb_abandon`
 
-`function` | [include/subreq_batch.h:43](../../include/subreq_batch.h#L43)
+`function` | [include/subreq_batch.h:45](../../include/subreq_batch.h#L45)
 
 ```c
 void sqb_abandon(sqb *b);
@@ -155,7 +155,7 @@ The batch is empty and reusable.
 
 ### `sqb_submit`
 
-`function` | [include/subreq_batch.h:47](../../include/subreq_batch.h#L47)
+`function` | [include/subreq_batch.h:49](../../include/subreq_batch.h#L49)
 
 ```c
 int sqb_submit(sqb *b, int refused, const sqb_req *req);
@@ -181,7 +181,7 @@ Returns 0, or -1 when full / out of memory (nothing queued: the caller must answ
 
 ### `sqb_count`
 
-`function` | [include/subreq_batch.h:48](../../include/subreq_batch.h#L48)
+`function` | [include/subreq_batch.h:50](../../include/subreq_batch.h#L50)
 
 ```c
 size_t sqb_count(const sqb *b);
@@ -201,7 +201,7 @@ size_t sqb_count(const sqb *b);
 
 ### `sqb_wait_all`
 
-`function` | [include/subreq_batch.h:50](../../include/subreq_batch.h#L50)
+`function` | [include/subreq_batch.h:52](../../include/subreq_batch.h#L52)
 
 ```c
 void sqb_wait_all(sqb *b);
@@ -221,7 +221,7 @@ Joins every running request.
 
 ### `sqb_result`
 
-`function` `const` | [include/subreq_batch.h:52](../../include/subreq_batch.h#L52)
+`function` `const` | [include/subreq_batch.h:54](../../include/subreq_batch.h#L54)
 
 ```c
 const sqb_res *sqb_result(const sqb *b, size_t i);
@@ -244,7 +244,7 @@ Valid after sqb_wait_all, for i < sqb_count.
 
 ### `sqb_wait_ready`
 
-`function` | [include/subreq_batch.h:56](../../include/subreq_batch.h#L56)
+`function` | [include/subreq_batch.h:58](../../include/subreq_batch.h#L58)
 
 ```c
 size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap);
@@ -271,7 +271,7 @@ Those results are valid through sqb_result.
 
 ### `sqb_remove`
 
-`function` | [include/subreq_batch.h:59](../../include/subreq_batch.h#L59)
+`function` | [include/subreq_batch.h:61](../../include/subreq_batch.h#L61)
 
 ```c
 void sqb_remove(sqb *b, const size_t *idx, size_t k);
@@ -293,7 +293,7 @@ Joins and frees the jobs at the k ascending indices (unfinished or out-of-range 
 
 ### `sqb_reset`
 
-`function` | [include/subreq_batch.h:61](../../include/subreq_batch.h#L61)
+`function` | [include/subreq_batch.h:63](../../include/subreq_batch.h#L63)
 
 ```c
 void sqb_reset(sqb *b);
@@ -313,7 +313,7 @@ Joins (waits for) and frees every job and result; the batch is reusable.
 
 ### `sqb_free`
 
-`function` | [include/subreq_batch.h:64](../../include/subreq_batch.h#L64)
+`function` | [include/subreq_batch.h:66](../../include/subreq_batch.h#L66)
 
 ```c
 void sqb_free(sqb *b);

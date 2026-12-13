@@ -54,8 +54,9 @@ static void test_config_blend_fields_default_null(void **state) {
     (void)state;
     sf_config c = sf_config_default();
     assert_null(c.referrer_url);
-    assert_null(c.sec_fetch_dest);
-    assert_null(c.sec_fetch_mode);
+    assert_int_equal(c.dest, RQM_DOCUMENT);
+    assert_null(c.nav_from);
+    assert_int_equal(c.share_referrer, 0);
     assert_null(c.progress_ctx);
     assert_null(c.progress_cb);
     assert_null(c.cancel_ctx);

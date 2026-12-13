@@ -66,6 +66,9 @@ int fh_count(const fh_host *h);
  * next fh_apply_top/fh_tick/fh_free. */
 const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);
 
+/* The stream the markup of the frame loaded from `url` names (spec/video_pick.md), NULL = none. */
+const char *fh_frame_video(const fh_host *h, const char *url);
+
 /* --- frames as windows (spec/frame_broker.md section 6) --- */
 
 /* Hands out a window uid for a frame that just loaded (0 = none). */

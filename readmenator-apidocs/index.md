@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 424 modules, 6444 documented entities, documentation coverage 40.7% (2599/6388 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 451 modules, 6628 documented entities, documentation coverage 41.1% (2699/6572 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (251), h (152), py (16), sh (5)
+Languages: c (268), h (162), py (16), sh (5)
 
 ## Modules
 
@@ -61,6 +61,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`fuzz/fuzz_js_sandbox.c`](modules/fuzz.fuzz_js_sandbox.c.md) |  | 1 | 2 | 25.0% |
 | [`fuzz/fuzz_link_preview.c`](modules/fuzz.fuzz_link_preview.c.md) | Fuzzer for link_preview (spec/link_preview.md): input = base NUL href. | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_mask_cache.c`](modules/fuzz.fuzz_mask_cache.c.md) | libFuzzer harness for mask_cache (spec/mask_cache.md). | 0 | 2 | 33.3% |
+| [`fuzz/fuzz_media_convert.c`](modules/fuzz.fuzz_media_convert.c.md) | fuzz_media_convert -- one converter across frames of hostile geometry and pixel format | 0 | 3 | 25.0% |
 | [`fuzz/fuzz_media_frames.c`](modules/fuzz.fuzz_media_frames.c.md) |  | 2 | 1 | 0.0% |
 | [`fuzz/fuzz_media_probe.c`](modules/fuzz.fuzz_media_probe.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_msg_port.c`](modules/fuzz.fuzz_msg_port.c.md) | fuzz_msg_port -- random transfer/route/close/gone against a naive model, plus mp_parse. | 1 | 1 | 33.3% |
@@ -71,6 +72,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`fuzz/fuzz_popup_link.c`](modules/fuzz.fuzz_popup_link.c.md) | fuzz_popup_link -- random link/route/gone sequences against a naive model (spec/popup_link.md). | 1 | 1 | 33.3% |
 | [`fuzz/fuzz_prefetch.c`](modules/fuzz.fuzz_prefetch.c.md) | libFuzzer harness for the prefetch lookahead scanner (Hito 29). | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_prefs.c`](modules/fuzz.fuzz_prefs.c.md) |  | 0 | 1 | 0.0% |
+| [`fuzz/fuzz_req_meta.c`](modules/fuzz.fuzz_req_meta.c.md) | Request metadata (spec/req_meta.md) over two hostile URLs. | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_request_headers.c`](modules/fuzz.fuzz_request_headers.c.md) |  | 0 | 0 | 0.0% |
 | [`fuzz/fuzz_scroll_req.c`](modules/fuzz.fuzz_scroll_req.c.md) | fuzz_scroll_req -- spec/scroll_req.md: a hostile wire record either decodes to an | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_settings_page.c`](modules/fuzz.fuzz_settings_page.c.md) | libFuzzer harness for settings_page + about_page (spec/settings_page.md, | 0 | 1 | 50.0% |
@@ -83,6 +85,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`fuzz/fuzz_text_shape.c`](modules/fuzz.fuzz_text_shape.c.md) |  | 0 | 4 | 0.0% |
 | [`fuzz/fuzz_tls_impersonate.c`](modules/fuzz.fuzz_tls_impersonate.c.md) |  | 0 | 0 | 0.0% |
 | [`fuzz/fuzz_url.c`](modules/fuzz.fuzz_url.c.md) |  | 0 | 1 | 0.0% |
+| [`fuzz/fuzz_url_whatwg.c`](modules/fuzz.fuzz_url_whatwg.c.md) | Hostile URLs and setter values. | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_video_controls.c`](modules/fuzz.fuzz_video_controls.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_wasm.c`](modules/fuzz.fuzz_wasm.c.md) | fuzz_wasm -- hostile bytes into WAMR's loader, then instantiate and run every nullary export under the same metering and memory cap the worker uses... | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_web_storage.c`](modules/fuzz.fuzz_web_storage.c.md) |  | 0 | 0 | 0.0% |
@@ -95,33 +98,37 @@ Languages: c (251), h (152), py (16), sh (5)
 |---|---|---|---|---|
 | [`gui/browser_ui.c`](modules/gui.browser_ui.c.md) |  | 0 | 21 | 45.5% |
 | [`gui/browser_ui_internal.h`](modules/gui.browser_ui_internal.h.md) |  | 8 | 19 | 53.6% |
-| [`gui/bui_boxes.c`](modules/gui.bui_boxes.c.md) |  | 0 | 17 | 22.2% |
+| [`gui/bui_border.c`](modules/gui.bui_border.c.md) | bui_border -- the four borders of a box (CSS Backgrounds 3 section 5). | 0 | 8 | 33.3% |
+| [`gui/bui_boxes.c`](modules/gui.bui_boxes.c.md) |  | 0 | 18 | 21.1% |
 | [`gui/bui_chrome.c`](modules/gui.bui_chrome.c.md) |  | 0 | 35 | 52.8% |
-| [`gui/bui_container.c`](modules/gui.bui_container.c.md) |  | 0 | 13 | 7.1% |
-| [`gui/bui_docflow.c`](modules/gui.bui_docflow.c.md) |  | 0 | 17 | 33.3% |
+| [`gui/bui_clamp.c`](modules/gui.bui_clamp.c.md) | bui_clamp -- line-clamp (CSS Overflow 4 "line-clamp"): a block keeps its first N line boxes | 0 | 2 | 66.7% |
+| [`gui/bui_container.c`](modules/gui.bui_container.c.md) |  | 0 | 15 | 12.5% |
+| [`gui/bui_control.c`](modules/gui.bui_control.c.md) | bui_control -- native form controls: their font, sizes and painting. | 0 | 13 | 85.7% |
+| [`gui/bui_docflow.c`](modules/gui.bui_docflow.c.md) |  | 0 | 12 | 23.1% |
 | [`gui/bui_events.c`](modules/gui.bui_events.c.md) |  | 0 | 19 | 50.0% |
 | [`gui/bui_export.c`](modules/gui.bui_export.c.md) |  | 0 | 19 | 30.0% |
 | [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) |  | 0 | 35 | 55.6% |
-| [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) |  | 0 | 10 | 27.3% |
-| [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) |  | 0 | 9 | 30.0% |
+| [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) |  | 0 | 10 | 36.4% |
+| [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) |  | 0 | 10 | 36.4% |
 | [`gui/bui_freebug.c`](modules/gui.bui_freebug.c.md) |  | 0 | 16 | 11.8% |
 | [`gui/bui_hit.c`](modules/gui.bui_hit.c.md) |  | 0 | 24 | 36.0% |
-| [`gui/bui_items.c`](modules/gui.bui_items.c.md) |  | 0 | 36 | 40.5% |
+| [`gui/bui_items.c`](modules/gui.bui_items.c.md) |  | 0 | 38 | 43.6% |
 | [`gui/bui_keys.c`](modules/gui.bui_keys.c.md) |  | 0 | 12 | 53.8% |
 | [`gui/bui_layout.h`](modules/gui.bui_layout.h.md) |  | 34 | 43 | 55.1% |
 | [`gui/bui_load.c`](modules/gui.bui_load.c.md) |  | 0 | 54 | 54.5% |
 | [`gui/bui_mask_img.c`](modules/gui.bui_mask_img.c.md) | bui_mask_img -- paints a mask-image: url() layer into a mask surface. | 0 | 1 | 50.0% |
 | [`gui/bui_media.c`](modules/gui.bui_media.c.md) |  | 0 | 16 | 35.3% |
 | [`gui/bui_menu.c`](modules/gui.bui_menu.c.md) |  | 0 | 9 | 30.0% |
-| [`gui/bui_nav.c`](modules/gui.bui_nav.c.md) |  | 0 | 26 | 55.6% |
-| [`gui/bui_oof.c`](modules/gui.bui_oof.c.md) |  | 0 | 21 | 4.5% |
-| [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) |  | 0 | 30 | 22.6% |
-| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 0 | 350 | 0.0% |
+| [`gui/bui_minsize.c`](modules/gui.bui_minsize.c.md) | Min-content sizes of flex items and the automatic minimum they give (CSS Sizing 3 section 5, Flexbox 1 section 4.5 and 9.9.1). spec/flex_layout.md. | 0 | 1 | 100.0% |
+| [`gui/bui_nav.c`](modules/gui.bui_nav.c.md) |  | 0 | 28 | 58.6% |
+| [`gui/bui_oof.c`](modules/gui.bui_oof.c.md) |  | 0 | 24 | 12.0% |
+| [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) |  | 0 | 23 | 25.0% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 0 | 369 | 1.4% |
 | [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) |  | 0 | 23 | 33.3% |
 | [`gui/bui_tabs.c`](modules/gui.bui_tabs.c.md) |  | 0 | 23 | 58.3% |
 | [`gui/bui_text.c`](modules/gui.bui_text.c.md) |  | 0 | 26 | 44.4% |
 | [`gui/bui_theme.c`](modules/gui.bui_theme.c.md) |  | 0 | 6 | 85.7% |
-| [`gui/bui_window.h`](modules/gui.bui_window.h.md) |  | 26 | 36 | 60.3% |
+| [`gui/bui_window.h`](modules/gui.bui_window.h.md) |  | 26 | 41 | 58.8% |
 | [`gui/freedom_view.c`](modules/gui.freedom_view.c.md) |  | 0 | 2 | 0.0% |
 | [`gui/ui_render.c`](modules/gui.ui_render.c.md) |  | 1 | 6 | 37.5% |
 
@@ -131,7 +138,7 @@ Languages: c (251), h (152), py (16), sh (5)
 |---|---|---|---|---|
 | [`include/about_page.h`](modules/include.about_page.h.md) |  | 1 | 2 | 50.0% |
 | [`include/anchor.h`](modules/include.anchor.h.md) |  | 1 | 7 | 55.6% |
-| [`include/anti_fp.h`](modules/include.anti_fp.h.md) |  | 0 | 34 | 60.0% |
+| [`include/anti_fp.h`](modules/include.anti_fp.h.md) |  | 0 | 29 | 63.3% |
 | [`include/app_menu.h`](modules/include.app_menu.h.md) |  | 8 | 12 | 47.6% |
 | [`include/block_flow.h`](modules/include.block_flow.h.md) | block_flow (bf_) -- vertical margin collapsing for block-level boxes. | 0 | 3 | 50.0% |
 | [`include/box_blur.h`](modules/include.box_blur.h.md) | Gaussian blur of an 8-bit alpha mask by three box passes per axis (spec/box_blur.md). | 0 | 4 | 60.0% |
@@ -143,7 +150,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`include/canvas2d.h`](modules/include.canvas2d.h.md) |  | 4 | 47 | 25.0% |
 | [`include/chrome_layout.h`](modules/include.chrome_layout.h.md) |  | 10 | 28 | 53.8% |
 | [`include/compositor.h`](modules/include.compositor.h.md) |  | 5 | 5 | 90.9% |
-| [`include/css.h`](modules/include.css.h.md) |  | 72 | 75 | 71.6% |
+| [`include/css.h`](modules/include.css.h.md) |  | 72 | 76 | 71.8% |
 | [`include/css_atrule.h`](modules/include.css_atrule.h.md) |  | 2 | 7 | 70.0% |
 | [`include/css_box.h`](modules/include.css_box.h.md) |  | 0 | 27 | 0.0% |
 | [`include/css_chain.h`](modules/include.css_chain.h.md) |  | 3 | 10 | 28.6% |
@@ -172,11 +179,11 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) |  | 2 | 15 | 61.1% |
 | [`include/fb_panes.h`](modules/include.fb_panes.h.md) |  | 1 | 10 | 75.0% |
 | [`include/find_text.h`](modules/include.find_text.h.md) |  | 8 | 9 | 44.4% |
-| [`include/flex_layout.h`](modules/include.flex_layout.h.md) |  | 10 | 36 | 53.2% |
+| [`include/flex_layout.h`](modules/include.flex_layout.h.md) |  | 10 | 37 | 54.2% |
 | [`include/form.h`](modules/include.form.h.md) |  | 7 | 3 | 27.3% |
 | [`include/frame_broker.h`](modules/include.frame_broker.h.md) |  | 6 | 15 | 31.8% |
 | [`include/frame_clock.h`](modules/include.frame_clock.h.md) |  | 2 | 4 | 14.3% |
-| [`include/frame_host.h`](modules/include.frame_host.h.md) |  | 2 | 24 | 77.8% |
+| [`include/frame_host.h`](modules/include.frame_host.h.md) |  | 2 | 25 | 78.6% |
 | [`include/freebug.h`](modules/include.freebug.h.md) |  | 4 | 13 | 72.2% |
 | [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 47 | 85.4% |
 | [`include/gl_wire.h`](modules/include.gl_wire.h.md) |  | 9 | 24 | 47.1% |
@@ -196,16 +203,22 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`include/input_queue.h`](modules/include.input_queue.h.md) |  | 4 | 9 | 28.6% |
 | [`include/interp.h`](modules/include.interp.h.md) |  | 10 | 11 | 31.8% |
 | [`include/js_canvas.h`](modules/include.js_canvas.h.md) |  | 0 | 2 | 66.7% |
-| [`include/js_dom.h`](modules/include.js_dom.h.md) |  | 5 | 19 | 36.0% |
+| [`include/js_doc_all.h`](modules/include.js_doc_all.h.md) | js_doc_all -- document.all, the one [[IsHTMLDDA]] object of the platform (spec/js_doc_all.md). | 0 | 1 | 50.0% |
+| [`include/js_dom.h`](modules/include.js_dom.h.md) |  | 5 | 20 | 34.6% |
 | [`include/js_env.h`](modules/include.js_env.h.md) |  | 1 | 2 | 25.0% |
+| [`include/js_event_model.h`](modules/include.js_event_model.h.md) | js_event_model -- the DOM event interfaces (spec/js_event_model.md). | 0 | 1 | 100.0% |
 | [`include/js_geom.h`](modules/include.js_geom.h.md) |  | 3 | 15 | 78.9% |
+| [`include/js_idl.h`](modules/include.js_idl.h.md) | js_idl -- what the platform's interfaces declare, over the host's own objects (spec/js_idl.md). | 0 | 2 | 100.0% |
+| [`include/js_inner_text.h`](modules/include.js_inner_text.h.md) | js_inner_text -- HTMLElement.innerText as rendered (HTML 3.2.7, spec/js_inner_text.md). | 0 | 1 | 100.0% |
 | [`include/js_intl.h`](modules/include.js_intl.h.md) |  | 0 | 1 | 50.0% |
 | [`include/js_location.h`](modules/include.js_location.h.md) |  | 0 | 8 | 44.4% |
 | [`include/js_media.h`](modules/include.js_media.h.md) |  | 0 | 1 | 0.0% |
 | [`include/js_native.h`](modules/include.js_native.h.md) |  | 0 | 1 | 0.0% |
 | [`include/js_policy.h`](modules/include.js_policy.h.md) |  | 1 | 5 | 42.9% |
+| [`include/js_reflect.h`](modules/include.js_reflect.h.md) |  | 0 | 2 | 66.7% |
 | [`include/js_sandbox.h`](modules/include.js_sandbox.h.md) |  | 6 | 31 | 55.3% |
 | [`include/js_trusted.h`](modules/include.js_trusted.h.md) |  | 4 | 12 | 35.3% |
+| [`include/js_url.h`](modules/include.js_url.h.md) | js_url -- the page-visible URL and URLSearchParams classes (spec/url_whatwg.md). | 0 | 1 | 100.0% |
 | [`include/js_wasm.h`](modules/include.js_wasm.h.md) |  | 0 | 1 | 0.0% |
 | [`include/js_webgl.h`](modules/include.js_webgl.h.md) |  | 0 | 0 | 0.0% |
 | [`include/lazy_load.h`](modules/include.lazy_load.h.md) |  | 0 | 0 | 0.0% |
@@ -213,6 +226,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`include/link_preview.h`](modules/include.link_preview.h.md) |  | 4 | 1 | 16.7% |
 | [`include/local_store.h`](modules/include.local_store.h.md) |  | 2 | 8 | 18.2% |
 | [`include/mask_cache.h`](modules/include.mask_cache.h.md) | mask_cache (mkc_) -- 8-bit alpha masks retained across frames (spec/mask_cache.md). | 3 | 7 | 81.8% |
+| [`include/media_convert.h`](modules/include.media_convert.h.md) |  | 0 | 7 | 50.0% |
 | [`include/media_decoder.h`](modules/include.media_decoder.h.md) |  | 4 | 7 | 75.0% |
 | [`include/media_frames.h`](modules/include.media_frames.h.md) |  | 4 | 15 | 40.0% |
 | [`include/media_probe.h`](modules/include.media_probe.h.md) |  | 4 | 4 | 0.0% |
@@ -222,7 +236,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`include/net_realm.h`](modules/include.net_realm.h.md) |  | 4 | 5 | 20.0% |
 | [`include/os_sandbox.h`](modules/include.os_sandbox.h.md) |  | 4 | 10 | 46.7% |
 | [`include/page_load.h`](modules/include.page_load.h.md) |  | 4 | 7 | 41.7% |
-| [`include/page_view.h`](modules/include.page_view.h.md) |  | 19 | 92 | 60.7% |
+| [`include/page_view.h`](modules/include.page_view.h.md) |  | 19 | 95 | 60.0% |
 | [`include/pdf_export.h`](modules/include.pdf_export.h.md) |  | 1 | 8 | 30.0% |
 | [`include/perf_trace.h`](modules/include.perf_trace.h.md) |  | 5 | 11 | 52.9% |
 | [`include/popup_link.h`](modules/include.popup_link.h.md) |  | 6 | 9 | 50.0% |
@@ -235,6 +249,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`include/render_doc.h`](modules/include.render_doc.h.md) |  | 6 | 21 | 46.4% |
 | [`include/render_policy.h`](modules/include.render_policy.h.md) |  | 3 | 5 | 77.8% |
 | [`include/renderer.h`](modules/include.renderer.h.md) |  | 3 | 3 | 14.3% |
+| [`include/req_meta.h`](modules/include.req_meta.h.md) | req_meta -- the request headers that say what a request is for and who asks (spec/req_meta.md). | 1 | 13 | 46.7% |
 | [`include/request_policy.h`](modules/include.request_policy.h.md) |  | 1 | 9 | 54.5% |
 | [`include/scroll_req.h`](modules/include.scroll_req.h.md) |  | 7 | 6 | 35.7% |
 | [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) |  | 9 | 40 | 52.0% |
@@ -248,7 +263,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`include/svg_paint.h`](modules/include.svg_paint.h.md) |  | 0 | 2 | 33.3% |
 | [`include/svg_raster.h`](modules/include.svg_raster.h.md) |  | 0 | 4 | 60.0% |
 | [`include/svg_render.h`](modules/include.svg_render.h.md) |  | 9 | 8 | 38.9% |
-| [`include/tab.h`](modules/include.tab.h.md) |  | 15 | 60 | 53.9% |
+| [`include/tab.h`](modules/include.tab.h.md) |  | 15 | 62 | 53.8% |
 | [`include/table_layout.h`](modules/include.table_layout.h.md) | table_layout (tl_) -- used column widths of a table (automatic table layout). | 2 | 5 | 75.0% |
 | [`include/text_case.h`](modules/include.text_case.h.md) | Case mapping for text-transform and synthesized small caps (spec/text_case.md). | 1 | 6 | 75.0% |
 | [`include/text_shape.h`](modules/include.text_shape.h.md) |  | 5 | 19 | 72.0% |
@@ -256,9 +271,11 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`include/tls_impersonate.h`](modules/include.tls_impersonate.h.md) |  | 4 | 18 | 30.4% |
 | [`include/ui.h`](modules/include.ui.h.md) |  | 8 | 11 | 35.0% |
 | [`include/url.h`](modules/include.url.h.md) |  | 3 | 11 | 46.7% |
+| [`include/url_whatwg.h`](modules/include.url_whatwg.h.md) |  | 5 | 3 | 33.3% |
 | [`include/util.h`](modules/include.util.h.md) | util.h — shared pure helpers (no I/O except where noted). | 0 | 5 | 33.3% |
 | [`include/video_controls.h`](modules/include.video_controls.h.md) |  | 5 | 14 | 55.0% |
 | [`include/video_pick.h`](modules/include.video_pick.h.md) | Which video a click plays (spec/video_pick.md). | 0 | 3 | 100.0% |
+| [`include/video_scan.h`](modules/include.video_scan.h.md) | First `.m3u8` (else `.mp4`) URL written in a document's bytes, scripts included: a player page | 0 | 2 | 66.7% |
 | [`include/wamr_glue.h`](modules/include.wamr_glue.h.md) |  | 2 | 7 | 70.0% |
 | [`include/web_storage.h`](modules/include.web_storage.h.md) |  | 1 | 11 | 61.5% |
 | [`include/webcaps.h`](modules/include.webcaps.h.md) |  | 4 | 3 | 75.0% |
@@ -279,7 +296,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/app_menu.c`](modules/src.app_menu.c.md) |  | 0 | 7 | 62.5% |
 | [`src/block_flow.c`](modules/src.block_flow.c.md) | block_flow (bf_) -- vertical margin collapsing. | 0 | 3 | 50.0% |
 | [`src/box_blur.c`](modules/src.box_blur.c.md) |  | 0 | 5 | 33.3% |
-| [`src/box_hit.c`](modules/src.box_hit.c.md) |  | 0 | 1 | 0.0% |
+| [`src/box_hit.c`](modules/src.box_hit.c.md) |  | 0 | 2 | 0.0% |
 | [`src/box_style.c`](modules/src.box_style.c.md) |  | 2 | 43 | 32.6% |
 | [`src/box_tree.c`](modules/src.box_tree.c.md) |  | 2 | 18 | 47.6% |
 | [`src/browser.c`](modules/src.browser.c.md) |  | 0 | 37 | 28.9% |
@@ -301,12 +318,12 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/css_gradient.c`](modules/src.css_gradient.c.md) |  | 0 | 17 | 22.2% |
 | [`src/css_import.c`](modules/src.css_import.c.md) | css_import -- @import prelude reader (spec/css_import.md). | 0 | 6 | 71.4% |
 | [`src/css_index.c`](modules/src.css_index.c.md) | css_index -- see include/css_index.h and spec/css_index.md. | 1 | 4 | 100.0% |
-| [`src/css_internal.h`](modules/src.css_internal.h.md) |  | 9 | 186 | 9.7% |
+| [`src/css_internal.h`](modules/src.css_internal.h.md) |  | 9 | 187 | 9.6% |
 | [`src/css_length.c`](modules/src.css_length.c.md) |  | 0 | 14 | 33.3% |
 | [`src/css_mask.c`](modules/src.css_mask.c.md) |  | 0 | 6 | 42.9% |
 | [`src/css_mq.c`](modules/src.css_mq.c.md) |  | 3 | 11 | 33.3% |
 | [`src/css_nest.c`](modules/src.css_nest.c.md) |  | 4 | 4 | 33.3% |
-| [`src/css_rebase.c`](modules/src.css_rebase.c.md) |  | 0 | 14 | 20.0% |
+| [`src/css_rebase.c`](modules/src.css_rebase.c.md) |  | 0 | 15 | 25.0% |
 | [`src/css_select.c`](modules/src.css_select.c.md) |  | 3 | 20 | 54.2% |
 | [`src/css_text.c`](modules/src.css_text.c.md) | --- text-presentation extensions (Hito 23b-6) --- | 0 | 13 | 71.4% |
 | [`src/css_values.c`](modules/src.css_values.c.md) |  | 0 | 9 | 20.0% |
@@ -321,11 +338,11 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/fb_cmdline.c`](modules/src.fb_cmdline.c.md) |  | 0 | 11 | 66.7% |
 | [`src/fb_panes.c`](modules/src.fb_panes.c.md) |  | 0 | 8 | 88.9% |
 | [`src/find_text.c`](modules/src.find_text.c.md) | find_text (ft_) -- find in page over the rendered text. spec/find_text.md. | 0 | 6 | 71.4% |
-| [`src/flex_layout.c`](modules/src.flex_layout.c.md) |  | 0 | 28 | 34.5% |
+| [`src/flex_layout.c`](modules/src.flex_layout.c.md) |  | 0 | 30 | 38.7% |
 | [`src/form.c`](modules/src.form.c.md) |  | 0 | 2 | 0.0% |
 | [`src/frame_broker.c`](modules/src.frame_broker.c.md) |  | 0 | 9 | 60.0% |
 | [`src/frame_clock.c`](modules/src.frame_clock.c.md) |  | 0 | 4 | 0.0% |
-| [`src/frame_host.c`](modules/src.frame_host.c.md) |  | 4 | 23 | 71.4% |
+| [`src/frame_host.c`](modules/src.frame_host.c.md) |  | 4 | 24 | 72.4% |
 | [`src/freebug.c`](modules/src.freebug.c.md) |  | 0 | 9 | 70.0% |
 | [`src/freedom.c`](modules/src.freedom.c.md) |  | 2 | 17 | 20.0% |
 | [`src/gl_wire.c`](modules/src.gl_wire.c.md) |  | 2 | 12 | 40.0% |
@@ -348,15 +365,19 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/js_canvas.c`](modules/src.js_canvas.c.md) |  | 5 | 4 | 40.0% |
 | [`src/js_custom_elements.c`](modules/src.js_custom_elements.c.md) |  | 0 | 1 | 0.0% |
 | [`src/js_custom_elements.h`](modules/src.js_custom_elements.h.md) | Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the document facade. | 0 | 1 | 50.0% |
+| [`src/js_doc_all.c`](modules/src.js_doc_all.c.md) |  | 0 | 1 | 0.0% |
 | [`src/js_dom.c`](modules/src.js_dom.c.md) |  | 1 | 27 | 10.3% |
-| [`src/js_dom_ext.c`](modules/src.js_dom_ext.c.md) |  | 0 | 11 | 0.0% |
+| [`src/js_dom_ext.c`](modules/src.js_dom_ext.c.md) |  | 0 | 12 | 0.0% |
 | [`src/js_dom_ext.h`](modules/src.js_dom_ext.h.md) | Private to js_dom.c / js_dom_ext.c: installs the DOM Standard extras (tree | 0 | 1 | 50.0% |
 | [`src/js_dom_internal.h`](modules/src.js_dom_internal.h.md) | Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): the context accessors every native needs. | 0 | 3 | 50.0% |
 | [`src/js_embed.c`](modules/src.js_embed.c.md) |  | 0 | 4 | 40.0% |
 | [`src/js_env.c`](modules/src.js_env.c.md) |  | 0 | 7 | 0.0% |
-| [`src/js_events.c`](modules/src.js_events.c.md) |  | 1 | 10 | 16.7% |
+| [`src/js_event_model.c`](modules/src.js_event_model.c.md) |  | 0 | 1 | 50.0% |
+| [`src/js_events.c`](modules/src.js_events.c.md) |  | 1 | 11 | 15.4% |
 | [`src/js_fetch.c`](modules/src.js_fetch.c.md) |  | 0 | 6 | 14.3% |
 | [`src/js_geom.c`](modules/src.js_geom.c.md) |  | 0 | 12 | 84.6% |
+| [`src/js_idl.c`](modules/src.js_idl.c.md) |  | 0 | 2 | 66.7% |
+| [`src/js_inner_text.c`](modules/src.js_inner_text.c.md) |  | 0 | 1 | 50.0% |
 | [`src/js_intl.c`](modules/src.js_intl.c.md) |  | 0 | 1 | 50.0% |
 | [`src/js_location.c`](modules/src.js_location.c.md) |  | 0 | 8 | 33.3% |
 | [`src/js_location_internal.h`](modules/src.js_location_internal.h.md) | Private to js_dom.c / js_location.c: the dom.histTarget native lives with the | 0 | 1 | 50.0% |
@@ -364,8 +385,10 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/js_native.c`](modules/src.js_native.c.md) |  | 0 | 4 | 20.0% |
 | [`src/js_native_internal.h`](modules/src.js_native_internal.h.md) |  | 1 | 1 | 33.3% |
 | [`src/js_policy.c`](modules/src.js_policy.c.md) |  | 0 | 5 | 50.0% |
+| [`src/js_reflect.c`](modules/src.js_reflect.c.md) |  | 0 | 2 | 66.7% |
 | [`src/js_sandbox.c`](modules/src.js_sandbox.c.md) |  | 3 | 33 | 40.5% |
 | [`src/js_trusted.c`](modules/src.js_trusted.c.md) |  | 1 | 16 | 27.8% |
+| [`src/js_url.c`](modules/src.js_url.c.md) |  | 2 | 1 | 25.0% |
 | [`src/js_wasm.c`](modules/src.js_wasm.c.md) |  | 5 | 1 | 0.0% |
 | [`src/js_webgl.c`](modules/src.js_webgl.c.md) |  | 3 | 1 | 0.0% |
 | [`src/js_webgl_consts.h`](modules/src.js_webgl_consts.h.md) | WebGL constants (generated once from the GLES 2/3 headers plus the WebGL-only names). | 0 | 0 | 100.0% |
@@ -373,6 +396,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/link_preview.c`](modules/src.link_preview.c.md) | link_preview -- the status-strip description of a hovered link (spec/link_preview.md). | 1 | 1 | 66.7% |
 | [`src/local_store.c`](modules/src.local_store.c.md) |  | 0 | 25 | 19.2% |
 | [`src/mask_cache.c`](modules/src.mask_cache.c.md) |  | 3 | 7 | 72.7% |
+| [`src/media_convert.c`](modules/src.media_convert.c.md) | media_convert -- decoded AVFrame to wire bytes. | 0 | 7 | 75.0% |
 | [`src/media_decoder.c`](modules/src.media_decoder.c.md) |  | 3 | 6 | 30.0% |
 | [`src/media_frames.c`](modules/src.media_frames.c.md) |  | 0 | 7 | 62.5% |
 | [`src/media_frames_run.c`](modules/src.media_frames_run.c.md) |  | 0 | 2 | 66.7% |
@@ -384,7 +408,7 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/os_sandbox.c`](modules/src.os_sandbox.c.md) |  | 0 | 42 | 30.2% |
 | [`src/page_load.c`](modules/src.page_load.c.md) |  | 1 | 11 | 38.5% |
 | [`src/page_view.c`](modules/src.page_view.c.md) |  | 0 | 88 | 56.2% |
-| [`src/page_view_internal.h`](modules/src.page_view_internal.h.md) |  | 21 | 171 | 30.1% |
+| [`src/page_view_internal.h`](modules/src.page_view_internal.h.md) |  | 21 | 176 | 30.3% |
 | [`src/pdf_export.c`](modules/src.pdf_export.c.md) |  | 0 | 4 | 20.0% |
 | [`src/perf_trace.c`](modules/src.perf_trace.c.md) |  | 0 | 11 | 75.0% |
 | [`src/popup_link.c`](modules/src.popup_link.c.md) |  | 0 | 6 | 71.4% |
@@ -396,13 +420,14 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/pv_canvas.c`](modules/src.pv_canvas.c.md) |  | 0 | 6 | 14.3% |
 | [`src/pv_container.c`](modules/src.pv_container.c.md) |  | 0 | 39 | 55.0% |
 | [`src/pv_inline.c`](modules/src.pv_inline.c.md) |  | 0 | 20 | 33.3% |
-| [`src/pv_live.c`](modules/src.pv_live.c.md) |  | 0 | 16 | 0.0% |
-| [`src/pv_media.c`](modules/src.pv_media.c.md) |  | 0 | 15 | 37.5% |
+| [`src/pv_live.c`](modules/src.pv_live.c.md) |  | 0 | 17 | 0.0% |
+| [`src/pv_media.c`](modules/src.pv_media.c.md) |  | 0 | 16 | 41.2% |
 | [`src/pv_style.c`](modules/src.pv_style.c.md) |  | 0 | 23 | 54.2% |
 | [`src/pv_svg_markup.c`](modules/src.pv_svg_markup.c.md) |  | 1 | 1 | 0.0% |
 | [`src/render_doc.c`](modules/src.render_doc.c.md) |  | 0 | 19 | 45.0% |
 | [`src/render_policy.c`](modules/src.render_policy.c.md) |  | 0 | 5 | 50.0% |
 | [`src/renderer.c`](modules/src.renderer.c.md) |  | 0 | 4 | 20.0% |
+| [`src/req_meta.c`](modules/src.req_meta.c.md) | req_meta -- see include/req_meta.h and spec/req_meta.md. | 0 | 18 | 31.6% |
 | [`src/request_policy.c`](modules/src.request_policy.c.md) |  | 0 | 7 | 62.5% |
 | [`src/scroll_req.c`](modules/src.scroll_req.c.md) |  | 0 | 4 | 80.0% |
 | [`src/secure_fetch.c`](modules/src.secure_fetch.c.md) |  | 6 | 47 | 29.6% |
@@ -415,11 +440,11 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/svg_paint.c`](modules/src.svg_paint.c.md) | svg_paint — Cairo back end for the shapes svg_render extracted. | 0 | 2 | 66.7% |
 | [`src/svg_raster.c`](modules/src.svg_raster.c.md) | svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md. | 0 | 2 | 66.7% |
 | [`src/svg_render.c`](modules/src.svg_render.c.md) | svg_render — inline <svg> markup -> a bounded list of geometric shapes. | 6 | 7 | 42.9% |
-| [`src/tab.c`](modules/src.tab.c.md) |  | 0 | 53 | 53.7% |
+| [`src/tab.c`](modules/src.tab.c.md) |  | 0 | 55 | 53.6% |
 | [`src/tab_child.c`](modules/src.tab_child.c.md) |  | 0 | 23 | 41.7% |
 | [`src/tab_child_ev.c`](modules/src.tab_child_ev.c.md) |  | 0 | 13 | 42.9% |
 | [`src/tab_child_js.c`](modules/src.tab_child_js.c.md) |  | 0 | 14 | 13.3% |
-| [`src/tab_internal.h`](modules/src.tab_internal.h.md) |  | 10 | 84 | 31.6% |
+| [`src/tab_internal.h`](modules/src.tab_internal.h.md) |  | 10 | 85 | 32.3% |
 | [`src/tab_parent.c`](modules/src.tab_parent.c.md) |  | 0 | 38 | 23.1% |
 | [`src/table_layout.c`](modules/src.table_layout.c.md) | table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md. | 0 | 2 | 66.7% |
 | [`src/text_case.c`](modules/src.text_case.c.md) |  | 0 | 5 | 50.0% |
@@ -428,8 +453,10 @@ Languages: c (251), h (152), py (16), sh (5)
 | [`src/tls_impersonate.c`](modules/src.tls_impersonate.c.md) |  | 2 | 7 | 10.0% |
 | [`src/ui_layout.c`](modules/src.ui_layout.c.md) |  | 0 | 3 | 50.0% |
 | [`src/url.c`](modules/src.url.c.md) |  | 0 | 17 | 22.2% |
+| [`src/url_whatwg.c`](modules/src.url_whatwg.c.md) | url_whatwg -- see include/url_whatwg.h and spec/url_whatwg.md. | 3 | 5 | 66.7% |
 | [`src/video_controls.c`](modules/src.video_controls.c.md) |  | 0 | 9 | 70.0% |
 | [`src/video_pick.c`](modules/src.video_pick.c.md) | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored in src ("[object Object]", blob:, javascript:) is not a video. | 0 | 2 | 100.0% |
+| [`src/video_scan.c`](modules/src.video_scan.c.md) |  | 0 | 1 | 50.0% |
 | [`src/wamr_glue.c`](modules/src.wamr_glue.c.md) |  | 0 | 11 | 58.3% |
 | [`src/web_storage.c`](modules/src.web_storage.c.md) |  | 3 | 8 | 50.0% |
 | [`src/webcaps.c`](modules/src.webcaps.c.md) |  | 0 | 5 | 16.7% |

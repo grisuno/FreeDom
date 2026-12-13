@@ -1787,3 +1787,12 @@ lista de nombres (`family_locked`). Antes cada parte se heredaba por separado: u
   `height_auto`; HTML §15.4.3: los atributos son pistas de especificidad cero). Un eje `auto`
   con el otro declarado conserva la proporción de los atributos; los dos `auto` = tamaño
   natural. `width="30%"` nunca es 30 px.
+
+## Alto del viewport (tanda 125, 2026-12-12)
+
+`viewport_w` transporta un viewport: un ancho simple (alto normalizado 1080) o `PV_VIEWPORT(w, h)`. El alto
+real lo reciben **solo** las páginas allow∩js (el worker lo descarta en cualquier otra carga: es identidad) y
+gobierna `vh`/`vb`/`vmin`/`vmax`, los `%` de alto desde la raíz y de cajas `fixed`, las media queries de alto y
+el `innerHeight` durante la carga. Es parte de la clave de `sheet_cache`. La ventana usa el alto del área de
+página (`gui_viewport_h`); el headless conserva 1080. Abierto: redimensionar no re-evalúa `vh` hasta recargar
+(igual que `vw`); el alto del viewport de un iframe.

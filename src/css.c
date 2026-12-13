@@ -1230,7 +1230,7 @@ static size_t block_end(const char *s, size_t open, size_t n) {
  * everything else (spec/css_mq.md). */
 static int media_matches(const char *s, size_t a, size_t b, const css_media *m) {
     if (b < a) return 0;
-    cmq_env env = { m->width_px, CSS_MEDIA_DEFAULT_HEIGHT, m->prefers_dark, m->print };
+    cmq_env env = { m->width_px, css_media_height(m), m->prefers_dark, m->print };
     return cmq_matches(s + a, b - a, &env);
 }
 

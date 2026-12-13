@@ -346,9 +346,42 @@ static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs) {
  * spec/box_style.md 4z. An absolutely positioned box's containing block is its
  * positioned ancestor, not its parent: with an indefinite parent its
  * percentages are left as they were (fixed boxes resolve against the viewport). */
+/* The definite border-box height of an element whose `height` is auto, or -1: a
+ * stretched item of a single-line flex row (Flexbox 9.8), or an absolute box held by
+ * both vertical insets (CSS 2.1 10.6.4). Only the percentage basis of its children:
+ * the box itself stays auto, its layout sizes it the same way. */
+static double pv_auto_definite_h(const css_style *cs, pv_def_h in) {
+    if (cs->height != CSS_LEN_UNSET && cs->height != CSS_LEN_AUTO) return -1.0;
+    if (cs->pct[CSS_PCT_HEIGHT] != 0 || cs->pct[CSS_PCT_MARGIN_TOP] != 0 ||
+        cs->pct[CSS_PCT_MARGIN_BOTTOM] != 0 ||
+        cs->margin_top == CSS_LEN_AUTO || cs->margin_bottom == CSS_LEN_AUTO) return -1.0;
+    double h;
+    if (cs->position == CSS_POS_ABSOLUTE || cs->position == CSS_POS_FIXED) {
+        double cb = (cs->position == CSS_POS_FIXED) ? in.viewport
+                                                    : in.padbox;
+        int t = cs->inset_top, b = cs->inset_bottom;
+        int tp = cs->pct[CSS_PCT_INSET_TOP], bp = cs->pct[CSS_PCT_INSET_BOTTOM];
+        if (cb < 0.0 || t == CSS_LEN_AUTO || b == CSS_LEN_AUTO ||
+            (t == CSS_LEN_UNSET && tp == 0) || (b == CSS_LEN_UNSET && bp == 0)) return -1.0;
+        h = cb - (t == CSS_LEN_UNSET ? 0.0 : (double)t) - cb * (double)tp / 1000.0
+               - (b == CSS_LEN_UNSET ? 0.0 : (double)b) - cb * (double)bp / 1000.0;
+    } else {
+        int a = cs->align_self;
+        int fills = (a == CSS_AK_UNSET || a == CSS_AK_AUTO) ? in.line_stretch
+                                                            : (a == CSS_AK_STRETCH);
+        if (in.line < 0.0 || !fills) return -1.0;
+        h = in.line;
+    }
+    if (cs->margin_top != CSS_LEN_UNSET) h -= (double)cs->margin_top;
+    if (cs->margin_bottom != CSS_LEN_UNSET) h -= (double)cs->margin_bottom;
+    return (h > 0.0) ? h : 0.0;
+}
+
 static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
+    /* No box of its own: its children's containing block is its parent's. */
+    if (cs->display == CSS_DISP_CONTENTS) return in;
     double cb_h = in.content;
-    if (cs->position == CSS_POS_FIXED) cb_h = (double)CSS_MEDIA_DEFAULT_HEIGHT;
+    if (cs->position == CSS_POS_FIXED) cb_h = in.viewport;
     else if (cs->position == CSS_POS_ABSOLUTE) cb_h = in.padbox;
     int keep = (cs->position == CSS_POS_ABSOLUTE && cb_h < 0.0);
     if (in.aspect_auto && cb_h < 0.0 && cs->position != CSS_POS_ABSOLUTE &&
@@ -385,9 +418,22 @@ static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
     out.content = bx_definite_content_h(h, cs->min_height > 0 ? (double)cs->min_height : -1.0,
                                         cs->max_height > 0 ? (double)cs->max_height : -1.0,
                                         cs->box_sizing == CSS_BOXS_BORDER, edges);
+    if (out.content < 0.0)
+        out.content = bx_definite_content_h(pv_auto_definite_h(cs, in),
+                                            cs->min_height > 0 ? (double)cs->min_height : -1.0,
+                                            cs->max_height > 0 ? (double)cs->max_height : -1.0,
+                                            1, edges);
+    int row = (cs->display == CSS_DISP_FLEX &&
+               cs->flex_direction != CSS_FD_COLUMN &&
+               cs->flex_direction != CSS_FD_COLUMN_REVERSE &&
+               cs->flex_wrap != CSS_FW_WRAP && cs->flex_wrap != CSS_FW_WRAP_REVERSE);
+    out.line = row ? out.content : -1.0;
+    out.line_stretch = (cs->align_items == CSS_AK_UNSET || cs->align_items == CSS_AK_AUTO ||
+                        cs->align_items == CSS_AK_STRETCH);
     /* A positioned element is the containing block of the absolutes below it;
      * a static one passes its ancestor's through. */
     out.padbox = in.padbox;
+    out.viewport = in.viewport;
     out.cq = in.cq;
     out.aspect_auto = (cs->aspect_num > 0 && cs->aspect_den > 0 && out.content < 0.0 &&
                        cs->pct[CSS_PCT_HEIGHT] == 0 &&
@@ -422,7 +468,8 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
     size_t n = 0;
     double inherited = CL_INITIAL_FONT_SIZE;
     const cvr_chain *vars = NULL;   /* the inherited custom-property chain */
-    pv_def_h cb_h = { -1.0, -1.0, 0, NULL }; /* what the parent hands its children */
+    pv_def_h cb_h = { .content = -1.0, .padbox = -1.0, 
+                      .viewport = css_sheet_viewport_h(sheet), .line = -1.0 }; /* what the parent hands its children */
     lxb_dom_element_t *cur = el;
     while (cur != NULL && n < PV_FONT_CHAIN_MAX) {
         long h = pv_cache_find(cache, (const lxb_dom_node_t *)cur);
@@ -436,8 +483,8 @@ const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet
     /* Reached the root element: its containing block is the initial one, whose
      * height is the normalized viewport -- the same one `vh` resolves against. */
     if (cur == NULL) {
-        cb_h.content = (double)CSS_MEDIA_DEFAULT_HEIGHT;
-        cb_h.padbox = (double)CSS_MEDIA_DEFAULT_HEIGHT;
+        cb_h.content = cb_h.viewport;
+        cb_h.padbox = cb_h.viewport;
     }
 
     /* n is at least 1 (el itself was not cached, so it was pushed) unless the
@@ -517,12 +564,12 @@ css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet,
  * byte-identical. */
 void svg_css_paint_attrs(lxb_dom_element_t *el, const css_sheet *sheet,
                                 pv_style_cache *cache, char *out, size_t cap) {
-    int fill_none = 0, stroke = -1, stroke_w = -1;
+    int fill = -1, stroke = -1, stroke_w = -1;
     int got_fill = 0, got_stroke = 0, got_w = 0;
     lxb_dom_element_t *p = el;
     for (int k = 0; p != NULL && k < PV_FONT_CHAIN_MAX; ++k, p = pv_parent_element(p)) {
         const css_style *cs = cached_element_style_ref(p, sheet, cache);
-        if (!got_fill && cs->svg_fill != -1) { fill_none = (cs->svg_fill == CSS_SVG_PAINT_NONE); got_fill = 1; }
+        if (!got_fill && cs->svg_fill != -1) { fill = cs->svg_fill; got_fill = 1; }
         if (!got_stroke && cs->svg_stroke != -1) { stroke = cs->svg_stroke; got_stroke = 1; }
         if (!got_w && cs->svg_stroke_w >= 0) { stroke_w = cs->svg_stroke_w; got_w = 1; }
         if (got_fill && got_stroke && got_w) break;
@@ -530,8 +577,11 @@ void svg_css_paint_attrs(lxb_dom_element_t *el, const css_sheet *sheet,
     out[0] = '\0';
     size_t n = 0;
     int r;
-    if (fill_none) {
-        r = snprintf(out + n, cap - n, " fill=\"none\"");
+    if (got_fill) {
+        if (fill == CSS_SVG_PAINT_NONE) r = snprintf(out + n, cap - n, " fill=\"none\"");
+        else if (fill == CC_COLOR_CURRENT) r = snprintf(out + n, cap - n, " fill=\"currentColor\"");
+        else if (fill >= 0) r = snprintf(out + n, cap - n, " fill=\"#%06x\"", (unsigned)fill);
+        else r = 0;
         if (r < 0 || (size_t)r >= cap - n) { out[0] = '\0'; return; }
         n += (size_t)r;
     }
@@ -605,6 +655,40 @@ int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *shee
     return pcs->display == CSS_DISP_FLEX || pcs->display == CSS_DISP_GRID;
 }
 
+/* What <body> hands over to the canvas and the viewport unless <html> has its own: its
+ * background (Backgrounds 3 2.11.2: the painter lays it behind everything) and its overflow
+ * (Overflow 3 3.3: the element itself then uses `visible`). Clipping at the body box cut
+ * every absolutely positioned part of the page below the in-flow content. */
+static void settle_canvas_box(pv_box_def *d, const lxb_dom_node_t *node, const css_style *cs,
+                              const css_sheet *sheet, pv_style_cache *cache) {
+    if (node == NULL || node->type != LXB_DOM_NODE_TYPE_ELEMENT) return;
+    lxb_tag_id_t tag = node_tag(node);
+    if (tag != LXB_TAG_BODY && tag != LXB_TAG_HTML) return;
+    const css_style *hs = NULL;
+    const lxb_dom_node_t *par = node->parent;
+    if (tag == LXB_TAG_BODY && par != NULL && par->type == LXB_DOM_NODE_TYPE_ELEMENT)
+        hs = cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)par), sheet, cache);
+    if (hs == NULL || (hs->overflow_x <= CSS_OF_VISIBLE && hs->overflow_y <= CSS_OF_VISIBLE))
+        d->overflow_x = d->overflow_y = CSS_OF_UNSET;
+    if (tag == LXB_TAG_BODY && cs->background >= 0)
+        d->canvas_bg = !(hs != NULL && (hs->background >= 0 || hs->bg_grad_n >= 2));
+}
+
+/* A border, outline or shadow whose colour is undeclared or `currentColor` takes the element's
+ * computed `color` (Backgrounds 3 3.1, 7.1), which inherits: the box's own style cannot say it.
+ * A box nobody gave a colour keeps -1, the painter's text colour. */
+static void settle_current_color(pv_box_def *d, const lxb_dom_node_t *node,
+                                 const css_sheet *sheet, pv_style_cache *cache) {
+    int *const col[5] = { &d->bord_tc, &d->bord_rc, &d->bord_bc, &d->bord_lc, &d->outline_color };
+    const int width[5] = { d->bord_tw, d->bord_rw, d->bord_bw, d->bord_lw, d->outline_w };
+    int known = 0, cur = -1;
+    for (int k = 0; k < 5; ++k) {
+        if (width[k] <= 0 || (*col[k] != -1 && *col[k] != CC_COLOR_CURRENT)) continue;
+        if (!known) { cur = inherited_text_color(node, sheet, cache); known = 1; }
+        *col[k] = cur;
+    }
+}
+
 int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
                          double font_px, const css_sheet *sheet, pv_style_cache *cache) {
     size_t before = r->count;
@@ -614,8 +698,30 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
      * a coloured empty box). A box cannot know it from its style alone. */
     if (id >= 0 && r->count > before && cs->background == CC_COLOR_CURRENT)
         r->def[id].bg_rgb = inherited_text_color(node, sheet, cache);
+    if (id >= 0 && r->count > before) settle_current_color(&r->def[id], node, sheet, cache);
     if (id >= 0 && r->count > before && cs->display == CSS_DISP_INLINE_BLOCK)
         r->def[id].line_align = inherited_line_align(node, sheet, cache);
+    if (id >= 0 && r->count > before && node->type == LXB_DOM_NODE_TYPE_ELEMENT &&
+        (node_tag(node) == LXB_TAG_BUTTON || node_tag(node) == LXB_TAG_INPUT ||
+         node_tag(node) == LXB_TAG_SELECT) &&
+        cs->display != CSS_DISP_FLEX && cs->display != CSS_DISP_GRID)
+        r->def[id].vcenter = 1;
+    /* A styled control is an inline-block (HTML Rendering 15.5): it shrinks to its content
+     * instead of filling the line like a block. */
+    if (id >= 0 && r->count > before && node->type == LXB_DOM_NODE_TYPE_ELEMENT &&
+        (node_tag(node) == LXB_TAG_INPUT || node_tag(node) == LXB_TAG_SELECT ||
+         node_tag(node) == LXB_TAG_TEXTAREA) &&
+        (cs->display == CSS_DISP_UNSET || cs->display == CSS_DISP_INLINE)) {
+        r->def[id].display = CSS_DISP_INLINE_BLOCK;
+        r->def[id].line_align = inherited_line_align(node, sheet, cache);
+    }
+    /* The native button face has rounded corners; an author background or border replaces
+     * the whole face, corners included (CSS UI 4 7.2), so the radius cannot be a UA rule. */
+    if (id >= 0 && r->count > before && node->type == LXB_DOM_NODE_TYPE_ELEMENT &&
+        node_tag(node) == LXB_TAG_BUTTON && cs->border_radius == CSS_LEN_UNSET &&
+        cs->background == PV_UA_BUTTON_FACE && cs->border_top_color == PV_UA_BUTTON_EDGE)
+        r->def[id].border_radius = r->def[id].border_radius_tr = r->def[id].border_radius_br =
+            r->def[id].border_radius_bl = PV_UA_BUTTON_RADIUS;
     /* The hypothetical box that decides an out-of-flow box's static position keeps the
      * element's own display (CSS 2.1 10.3.7): inline-level stays on the line. */
     if (id >= 0 && r->count > before && is_out_of_flow(cs))
@@ -645,20 +751,7 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
         r->def[id].line_align = (cs->float_side == CSS_FLOAT_RIGHT) ? CSS_ALIGN_RIGHT
                                                                     : CSS_ALIGN_LEFT;
     }
-    /* The <body> background is the canvas background unless <html> declares one (Backgrounds
-     * 3 2.11.2): mark the box so the painter lays it behind everything. */
-    if (id >= 0 && r->count > before && node != NULL &&
-        node->type == LXB_DOM_NODE_TYPE_ELEMENT && node_tag(node) == LXB_TAG_BODY &&
-        cs->background >= 0) {
-        int html_has_bg = 0;
-        const lxb_dom_node_t *par = node->parent;
-        if (par != NULL && par->type == LXB_DOM_NODE_TYPE_ELEMENT) {
-            const css_style *hs = cached_element_style_ref(
-                lxb_dom_interface_element((lxb_dom_node_t *)par), sheet, cache);
-            html_has_bg = (hs->background >= 0 || hs->bg_grad_n >= 2);
-        }
-        r->def[id].canvas_bg = html_has_bg ? 0 : 1;
-    }
+    if (id >= 0 && r->count > before) settle_canvas_box(&r->def[id], node, cs, sheet, cache);
     if (id >= 0 && r->count > before) {
         int grow = 0;
         r->def[id].col_mauto = col_free_share(node, cs, sheet, cache, &grow);

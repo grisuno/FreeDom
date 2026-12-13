@@ -234,7 +234,7 @@ Returns 0 when started; -1 (nothing started) on a duplicate id, a full hub, NULL
 
 ### `wh_on_notify`
 
-`function` | [src/ws_hub.c:192](../../src/ws_hub.c#L192)
+`function` | [src/ws_hub.c:191](../../src/ws_hub.c#L191)
 
 ```c
 void wh_on_notify(wh_hub *h, wh_emit_fn emit, void *ctx)
@@ -258,7 +258,7 @@ void wh_on_notify(wh_hub *h, wh_emit_fn emit, void *ctx)
 
 ### `wh_send`
 
-`function` | [src/ws_hub.c:221](../../src/ws_hub.c#L221)
+`function` | [src/ws_hub.c:220](../../src/ws_hub.c#L220)
 
 ```c
 int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary)
@@ -290,7 +290,7 @@ Sends one message on an OPEN connection.
 
 ### `wh_close`
 
-`function` | [src/ws_hub.c:228](../../src/ws_hub.c#L228)
+`function` | [src/ws_hub.c:227](../../src/ws_hub.c#L227)
 
 ```c
 void wh_close(wh_hub *h, int id)
@@ -313,7 +313,7 @@ The page closed socket id: sends a close frame and frees it (also cancels a pend
 
 ### `wh_close_all`
 
-`function` | [src/ws_hub.c:234](../../src/ws_hub.c#L234)
+`function` | [src/ws_hub.c:233](../../src/ws_hub.c#L233)
 
 ```c
 void wh_close_all(wh_hub *h)
@@ -337,7 +337,7 @@ The page is going away: closes everything and bumps the generation.
 
 ### `wh_poll_fds`
 
-`function` | [src/ws_hub.c:240](../../src/ws_hub.c#L240)
+`function` | [src/ws_hub.c:239](../../src/ws_hub.c#L239)
 
 ```c
 size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap)
@@ -366,7 +366,7 @@ Returns the count.
 
 ### `wh_on_readable`
 
-`function` | [src/ws_hub.c:266](../../src/ws_hub.c#L266)
+`function` | [src/ws_hub.c:265](../../src/ws_hub.c#L265)
 
 ```c
 void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx)
@@ -395,7 +395,7 @@ The connection is freed on close.
 
 ### `wh_count`
 
-`function` | [src/ws_hub.c:314](../../src/ws_hub.c#L314)
+`function` | [src/ws_hub.c:313](../../src/ws_hub.c#L313)
 
 ```c
 size_t wh_count(const wh_hub *h)

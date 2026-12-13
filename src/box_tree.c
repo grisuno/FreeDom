@@ -57,10 +57,6 @@ static bt_status layout_block(bt_node *node, bt_node *const *kids, size_t nk,
     return BT_OK;
 }
 
-/* Negative inputs clamp to zero (a basis never subtracts from the packing math). */
-static double bt_nn(double v) {
-    return (v > 0.0) ? v : 0.0;
-}
 
 #define BT_WRAP_EPS 1e-6
 
@@ -98,6 +94,11 @@ static fx_status apply_auto_margins(bt_node *const *kids, size_t ln, double cw, 
     return fx_auto_margins(res, ln, al, ar, cw, gap);
 }
 
+/* What a wrapping line is packed with (Flexbox 9.3.5). */
+static double hypothetical_main(const bt_node *n) {
+    return fx_hypothetical(n->basis, n->min_main, n->max_main);
+}
+
 static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
                              double pl, double pt, double pb, double cw, unsigned depth) {
     if (node->gap < 0.0 || (node->has_row_gap && node->row_gap < 0.0)) return BT_ERR_RANGE;
@@ -111,10 +112,10 @@ static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
         nlines = 0;
         size_t i = 0;
         while (i < nk) {
-            double used = bt_nn(kids[i]->basis);
+            double used = hypothetical_main(kids[i]);
             size_t j = i + 1;
             while (j < nk) {
-                double w = bt_nn(kids[j]->basis);
+                double w = hypothetical_main(kids[j]);
                 if (used + node->gap + w > cw + BT_WRAP_EPS) break;
                 used += node->gap + w;
                 ++j;
@@ -140,6 +141,7 @@ static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
                 items[k].grow = kids[a + k]->grow;
                 items[k].shrink = kids[a + k]->shrink;
                 items[k].min = kids[a + k]->min_main;
+                items[k].max = kids[a + k]->max_main;
             }
             if (fx_flex_line(items, ln, cw, node->gap, node->justify, res) != FX_OK)
                 return BT_ERR_RANGE;
@@ -184,6 +186,7 @@ static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
                 items[k].grow = kids[a + k]->grow;
                 items[k].shrink = kids[a + k]->shrink;
                 items[k].min = kids[a + k]->min_main;
+                items[k].max = kids[a + k]->max_main;
             }
             if (fx_flex_line(items, ln, cw, node->gap, node->justify, res) != FX_OK)
                 return BT_ERR_RANGE;

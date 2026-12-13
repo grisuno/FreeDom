@@ -12,6 +12,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "prefetch.h"
+#include "req_meta.h"
 #include "url.h"
 #include "import_map.h"
 
@@ -162,7 +163,7 @@ int pf_scan(const char *html, size_t len, pf_list *out) {
                 }
             }
             /* A classic async script takes the worker's deferred path, never the pool. */
-            if (src != NULL && !(is_async && !is_module)) emit(out, PF_SCRIPT, src, srclen);
+            if (src != NULL && !(is_async && !is_module)) emit(out, is_module ? PF_MODULE : PF_SCRIPT, src, srclen);
             /* Raw-text element: the content (inline JS) is opaque. A missing
              * closer skips the rest -- fewer prefetches, never a wrong one. */
             const char *closer = ci_find(cur, end, "</script");
@@ -304,6 +305,7 @@ int pf_pool_add(pf_pool *p, const char *url) {
             if (u != NULL) {
                 p->jobs[p->count].url = u;
                 p->jobs[p->count].state = PF_JOB_PENDING;
+                p->jobs[p->count].dest = RQM_MODULE;   /* only a module's imports are added later */
                 p->count++;
                 pthread_cond_signal(&p->work_cv);
                 added = 1;
@@ -370,7 +372,9 @@ static void *pf_worker(void *arg) {
 
         pf_job *j = &p->jobs[i];
         int st = 0; char *b = NULL; size_t l = 0; char *ct = NULL;
+        rqm_ask outer = rqm_set_ask((rqm_ask){ (rqm_dest)j->dest, NULL });
         int rc = p->fetch(p->ctx, "GET", j->url, NULL, 0, &st, &b, &l, &ct);
+        (void)rqm_set_ask(outer);
         /* Queue this module's imports BEFORE publishing it: the worker that takes
          * it requests them next, and must find them already in the pool. */
         if (rc == 0 && b != NULL && st >= 200 && st < 300 && pf_is_js(j->url, ct))
@@ -385,19 +389,19 @@ static void *pf_worker(void *arg) {
     return NULL;
 }
 
-static int pool_start(pf_pool *p, const char *const *urls, size_t nurls,
+static int pool_start(pf_pool *p, const char *const *urls, const int *dests, size_t nurls,
                       pf_fetch_fn fetch, void *ctx, struct im_map *map,
                       const char *page_url);
 static int pf_url_cb(void *ctx, const char *base, const char *ref, char *out, size_t outsz);
 
 int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls,
                   pf_fetch_fn fetch, void *ctx) {
-    return pool_start(p, urls, nurls, fetch, ctx, NULL, NULL);
+    return pool_start(p, urls, NULL, nurls, fetch, ctx, NULL, NULL);
 }
 
 /* map (owned on success) is set BEFORE the threads start: they read it after a
  * fetch, unlocked, and it never changes afterwards. */
-static int pool_start(pf_pool *p, const char *const *urls, size_t nurls,
+static int pool_start(pf_pool *p, const char *const *urls, const int *dests, size_t nurls,
                       pf_fetch_fn fetch, void *ctx, struct im_map *map,
                       const char *page_url) {
     if (p == NULL) return -1;
@@ -414,6 +418,7 @@ static int pool_start(pf_pool *p, const char *const *urls, size_t nurls,
         if (u == NULL) continue;
         p->jobs[p->count].url = u;
         p->jobs[p->count].state = PF_JOB_PENDING;
+        p->jobs[p->count].dest = (dests != NULL) ? dests[i] : RQM_FETCH;
         p->count++;
     }
     if (p->count == 0) return -1;
@@ -519,6 +524,7 @@ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *pag
      * already resolved, and both must find the same job (pf_pooled_fetch
      * normalizes the request the same way). */
     const char *urls[PF_MAX_REFS];
+    int dests[PF_MAX_REFS];
     char (*absu)[PF_SPEC_MAX * 2] = calloc(PF_MAX_REFS, sizeof *absu);
     if (absu == NULL) { pf_list_free(&scanned); return -1; }
     size_t nurl = 0;
@@ -530,13 +536,15 @@ int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *pag
             urls[nurl] = absu[nurl];
         else
             urls[nurl] = scanned.refs[i].url;
+        dests[nurl] = (scanned.refs[i].kind == PF_STYLESHEET) ? RQM_STYLE
+                    : (scanned.refs[i].kind == PF_MODULE) ? RQM_MODULE : RQM_SCRIPT;
         ++nurl;
     }
     struct im_map *map = NULL;
     size_t ms = 0, mn = 0;
     if (js_grant && page_url != NULL && pf_find_importmap(html, len, &ms, &mn))
         map = im_parse(html + ms, mn, page_url, pf_url_cb, NULL);
-    int rc = (nurl > 0) ? pool_start(p, urls, nurl, fetch, ctx, map, page_url) : -1;
+    int rc = (nurl > 0) ? pool_start(p, urls, dests, nurl, fetch, ctx, map, page_url) : -1;
     free(absu);
     pf_list_free(&scanned);
     if (rc != 0) { im_free(map); return -1; }

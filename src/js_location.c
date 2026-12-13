@@ -28,7 +28,7 @@ static void jd_lp_set(JSContext *ctx, JSValue obj, const char *name,
     JS_SetPropertyStr(ctx, obj, name, s); /* consumes s; name copied */
 }
 
-/* dom.histTarget(base, ref): the same-origin target of history.pushState/replaceState
+/* __dom.histTarget(base, ref): the same-origin target of history.pushState/replaceState
  * (url_history_target) as a location-parts object {href, protocol, origin, host,
  * hostname, port, pathname, search, hash}, or null when ref is cross-origin, not
  * resolvable, or carries a control character (it will travel as one line to the
@@ -75,7 +75,7 @@ static const char JD_LOCATION_SHIM[] =
     /* A same-document fragment (spec/anchor.md 3b) moves location AT ONCE and travels
      * absolute; the href it leaves is kept for the hashchange the parent will cause. */
     "  function nav(u, replace){ u=String(u);"
-    "    if(u.indexOf('#')>=0){ var p=null; try{ p=dom.histTarget(lp.href||'',u); }catch(e){ p=null; }"
+    "    if(u.indexOf('#')>=0){ var p=null; try{ p=__dom.histTarget(lp.href||'',u); }catch(e){ p=null; }"
     "      if(p&&String(p.href).split('#')[0]===String(lp.href||'').split('#')[0]){"
     "        if(fragOld===null) fragOld=lp.href||''; lp=p; __G.__locParts=p;"
     "        var hh=String(p.href), hx=hh.indexOf('#'); u=(hx>=0)?hh.slice(hx):'#'; } }"
@@ -102,7 +102,7 @@ static const char JD_LOCATION_SHIM[] =
     "  try{ Object.defineProperty(__G,'location',{configurable:true,"
     "    get:function(){return loc;}, set:function(v){ nav(v,false); }}); }catch(e){}"
     /* history (spec/js_dom.md 7e): H is this document's entry list, hi the current
-     * entry. push/replace resolve through dom.histTarget (same origin or
+     * entry. push/replace resolve through __dom.histTarget (same origin or
      * SecurityError), move location in place and record an op for the parent;
      * back/forward/go record a delta the parent applies to its own history. */
     "  var H=[{url:lp.href||'',state:null}], hi=0, HMAX=256, OPMAX=512;"
@@ -116,7 +116,7 @@ static const char JD_LOCATION_SHIM[] =
     "    if(k==='R'&&n>0&&o[n-1][0]==='R'){ o[n-1][1]=u; return; }"
     "    if(n<OPMAX) o.push([k,u]); }"
     "  function hop(kind,st,url){"
-    "    var p=dom.histTarget(lp.href||'',(url===undefined||url===null)?'':String(url));"
+    "    var p=__dom.histTarget(lp.href||'',(url===undefined||url===null)?'':String(url));"
     "    if(!p) throw secErr();"
     "    var cs=cloneState(st);"
     "    if(kind==='P'&&hi+1<HMAX){ H.splice(hi+1); H.push({url:p.href,state:cs}); hi=H.length-1; }"
@@ -130,22 +130,22 @@ static const char JD_LOCATION_SHIM[] =
     "      __G.__histGo+=n; } };"
     "  try{ Object.defineProperty(__G,'history',{configurable:true,get:function(){return hist;}}); }catch(e){}"
     "  __G.__histPop=function(i){ i=Number(i)|0; if(i<0||i>=H.length) return 0;"
-    "    var old=lp.href||''; hi=i; var p=dom.histTarget(old,H[i].url); if(p){ lp=p; __G.__locParts=p; }"
-    "    var ev=__G.__mkEvent('popstate',{}); ev.state=H[i].state; ev.isTrusted=true;"
+    "    var old=lp.href||''; hi=i; var p=__dom.histTarget(old,H[i].url); if(p){ lp=p; __G.__locParts=p; }"
+    "    var ev=__G.__evSet(__G.__mkEvent('popstate',{}),{state:H[i].state,trusted:true});"
     "    __G.dispatchEvent(ev);"
     "    var nu=lp.href||''; if(old!==nu&&old.split('#')[0]===nu.split('#')[0]){"
-    "      var he=__G.__mkEvent('hashchange',{}); he.oldURL=old; he.newURL=nu; he.isTrusted=true;"
+    "      var he=__G.__evSet(__G.__mkEvent('hashchange',{}),{oldURL:old,newURL:nu,trusted:true});"
     "      __G.dispatchEvent(he); }"
     "    return 1; };"
     /* A same-document fragment navigation the PARENT already pushed (spec/anchor.md):
      * mirror it as a new entry, move location and queue hashchange, no history op. */
     "  __G.__histFrag=function(u,rep){ var old=(fragOld!==null)?fragOld:(lp.href||''); fragOld=null;"
-    "    var p=dom.histTarget(lp.href||'',String(u)); if(!p) return 0;"
+    "    var p=__dom.histTarget(lp.href||'',String(u)); if(!p) return 0;"
     "    if(!rep&&hi+1<HMAX){ H.splice(hi+1); H.push({url:p.href,state:null}); hi=H.length-1; }"
     "    else H[hi]={url:p.href,state:H[hi].state};"
     "    lp=p; __G.__locParts=p; var nu=p.href;"
-    "    if(old!==nu){ var he=__G.__mkEvent('hashchange',{}); he.oldURL=old; he.newURL=nu;"
-    "      he.isTrusted=true; __G.dispatchEvent(he); }"
+    "    if(old!==nu){ var he=__G.__evSet(__G.__mkEvent('hashchange',{}),{oldURL:old,newURL:nu,trusted:true});"
+    "      __G.dispatchEvent(he); }"
     "    return 1; };"
     "  try{ if(typeof document!=='undefined'){"
     "    Object.defineProperty(document,'location',{configurable:true,enumerable:true,"

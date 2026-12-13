@@ -17,6 +17,7 @@ flowchart LR
     n_include_dom_h__dom_free["dom.dom_free"]
     n_include_dom_h__dom_node_count["dom.dom_node_count"]
     n_include_html_parse_h__hp_document_free["html_parse.hp_document_free"]
+    n_include_js_dom_h__jd_fire_mouse_event["js_dom.jd_fire_mouse_event"]
     n_include_js_geom_h__jg_add["js_geom.jg_add"]
     n_include_js_geom_h__jg_aggregate["js_geom.jg_aggregate"]
     n_include_js_geom_h__jg_free["js_geom.jg_free"]
@@ -37,10 +38,10 @@ flowchart LR
     n_src_js_dom_c__jd_set_geometry["js_dom.jd_set_geometry"]
     n_src_js_events_c__jd_fire_click["js_events.jd_fire_click"]
     n_src_js_events_c__jd_fire_event["js_events.jd_fire_event"]
-    n_src_js_events_c__jd_fire_mouse_event["js_events.jd_fire_mouse_event"]
     n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_include_dom_h__dom_free
     n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_include_dom_h__dom_node_count
     n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_include_html_parse_h__hp_document_free
+    n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_include_js_dom_h__jd_fire_mouse_event
     n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_include_js_geom_h__jg_add
     n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_include_js_geom_h__jg_aggregate
     n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_include_js_geom_h__jg_free
@@ -61,7 +62,6 @@ flowchart LR
     n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_src_js_dom_c__jd_set_geometry
     n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_src_js_events_c__jd_fire_click
     n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_src_js_events_c__jd_fire_event
-    n_fuzz_fuzz_js_dom_c__LLVMFuzzerTestOneInput -.-> n_src_js_events_c__jd_fire_mouse_event
 ```
 
 ## Functions
@@ -85,7 +85,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 
 **Returns:** `int`
 
-*Calls:* [`dom_free`](include.dom.h.md#dom_free), [`dom_node_count`](include.dom.h.md#dom_node_count), [`hp_document_free`](include.html_parse.h.md#hp_document_free), [`jg_add`](include.js_geom.h.md#jg_add), [`jg_aggregate`](include.js_geom.h.md#jg_aggregate), [`jg_free`](include.js_geom.h.md#jg_free), [`jg_init`](include.js_geom.h.md#jg_init), [`js_context_free`](include.js_sandbox.h.md#js_context_free), [`js_pump_jobs`](include.js_sandbox.h.md#js_pump_jobs), [`js_result_free`](include.js_sandbox.h.md#js_result_free), [`jt_take_opens`](include.js_trusted.h.md#jt_take_opens), [`jt_take_storage`](include.js_trusted.h.md#jt_take_storage) and 23 more
+*Calls:* [`dom_free`](include.dom.h.md#dom_free), [`dom_node_count`](include.dom.h.md#dom_node_count), [`hp_document_free`](include.html_parse.h.md#hp_document_free), [`jd_fire_mouse_event`](include.js_dom.h.md#jd_fire_mouse_event), [`jg_add`](include.js_geom.h.md#jg_add), [`jg_aggregate`](include.js_geom.h.md#jg_aggregate), [`jg_free`](include.js_geom.h.md#jg_free), [`jg_init`](include.js_geom.h.md#jg_init), [`js_context_free`](include.js_sandbox.h.md#js_context_free), [`js_pump_jobs`](include.js_sandbox.h.md#js_pump_jobs), [`js_result_free`](include.js_sandbox.h.md#js_result_free), [`jt_take_opens`](include.js_trusted.h.md#jt_take_opens) and 23 more
 
 ---
 

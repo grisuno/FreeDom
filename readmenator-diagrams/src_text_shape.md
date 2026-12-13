@@ -1,6 +1,6 @@
 # src: text_shape
 
-src: text_shape groups 17 files (c, h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
+src: text_shape groups 17 files (c, h) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
 
 ```mermaid
 graph LR
@@ -16,19 +16,19 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (11.1)
+## fuzz (12.1)
 
 fuzz groups 4 files (c) around worker, FZ_CAP, LLVMFuzzerTestOneInput, glyph, ASCII. libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
 
-## include (11.2)
+## include (12.2)
 
-include groups 4 files (h) around FREEDOM_WEBFONT_H, WF_FAMILY_MAX, WF_URL_MAX, WF_FORMAT_MAX, WF_MAX_REFS. du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real...
+include groups 4 files (h) around FREEDOM_DATA_URL_H, allocation, du_status, DU_MAX_ENCODED_LEN, du_is_data_url. du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real...
 
-## src (11.3)
+## src (12.3)
 
 src groups 5 files (c) around lower, ci_starts_with, du_is_data_url, du_base64_payload, du_shape_ok. b64_val: 0-63 for a base64 alphabet character, -1 otherwise.
 
-## tests (11.4)
+## tests (12.4)
 
 tests groups 4 files (c) around test_is_data_url_true, test_is_data_url_false, test_payload_basic, test_payload_no_mediatype, test_payload_empty. inked_pixels: Given a Private Use Area code point that no installed face covers (an...
 

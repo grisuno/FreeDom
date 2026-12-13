@@ -2206,3 +2206,10 @@ un fragmento cero-inicializado significa "sin declarar"). Sonda `underline-offse
   propio elemento y por encima de la heredada (`pv_text_ext.family_locked`: ni la familia ni el
   `@font-face` de un ancestro la atraviesan); `var`/`cite`/`dfn` en cursiva (HTML §15.3.4).
   Abierto: Firefox da 13 px a la `monospace` genérica (aquí se hereda el tamaño).
+
+## Tanda 125 (2026-12-12) — `url("…")` en el reescritor de unidades
+
+`len_rebase` saltaba `url(` hasta el primer `)`. Con `url("data:…rotate(45)…")` ese paréntesis está DENTRO de la
+cadena: la comilla de cierre abría una cadena falsa y el resto de la hoja quedaba sin reescribir (900 KB de
+Google con `vw`/`vh` normalizados). Un `url()` entrecomillado termina en su comilla. Las hojas `data:` se
+decodifican en el worker (`du_decode`), sin petición; el tipo sigue teniendo que ser CSS.

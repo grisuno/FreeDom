@@ -111,6 +111,7 @@ typedef struct bt_node {
 
     /* this node as a flex item of its FLEX parent: */
     double          grow, shrink, basis, min_main;
+    double          max_main;    /* main-axis maximum; <= 0 (zero-init) = none */
     int             mauto;       /* BT_MAUTO_* bits: which main-axis margins are `auto`
                                   * (Flexbox 8.1); 0 (zero-init) = none. */
     int             align;       /* BT_ALIGN_*: this item's cross-axis alignment within

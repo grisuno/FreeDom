@@ -143,7 +143,7 @@ static const char JD_XHR_SHIM[] =
     /* Request log for the Freebug Network panel: bounded, closure-held; the REPL shim takes
      * the reader once and deletes the global (a page that asks first only sees its own
      * requests -- no timing, Date is normalized). */
-    "var NLOG=[]; function HF(m,u,b,h){ var r; try{ r=HF0(m,u,b,h||''); }catch(e){ r=null; }"
+    "var NLOG=[]; function HF(m,u,b,h,d){ var r; try{ r=HF0(m,u,b,':'+(d||'fetch')+'\\n'+(h||'')); }catch(e){ r=null; }"
     "  if(NLOG.length<512) NLOG.push({method:String(m),url:String(u),status:r?(r.status|0):0,"
     "    size:r&&r.body?r.body.length:0,type:r&&r.contentType?String(r.contentType):'',ms:-1,"
     "    reqHeaders:String(h||''),respHeaders:r&&r.headers?String(r.headers):''});"
@@ -154,7 +154,7 @@ static const char JD_XHR_SHIM[] =
      * XHR/fetch keep the synchronous round trip. */
     "var HFA0=__G.__hostFetchAsync, NQ=[]; try{ delete __G.__hostFetchAsync; }catch(e){}"
     "var HAS_ASYNC=(typeof HFA0==='function');"
-    "function HFA(m,u,b,h,cb){ var q=false; try{ q=HFA0(m,u,b,h||''); }catch(e){}"
+    "function HFA(m,u,b,h,cb,d){ var q=false; try{ q=HFA0(m,u,b,':'+(d||'fetch')+'\\n'+(h||'')); }catch(e){}"
     "  if(q){ NQ.push({cb:cb,m:m,u:u,h:String(h||'')}); return; }"
     "  __G.__later(function(){ cb(null); },0); }"
     "if(HAS_ASYNC) Object.defineProperty(__G,'__netDeliver',{configurable:true,writable:true,enumerable:false,value:function(r){"
@@ -176,7 +176,7 @@ static const char JD_XHR_SHIM[] =
     "  var a=(this._L[t]=this._L[t]||[]); if(a.indexOf(f)<0) a.push(f); };\n"
     "XETarget.prototype.removeEventListener=function(t,f){ var a=this._L[t]; if(!a) return; var i=a.indexOf(f); if(i>=0) a.splice(i,1); };\n"
     "XETarget.prototype.dispatchEvent=function(e){ var t=e.type, h=this['on'+t];\n"
-    "  try{ e.target=this; e.currentTarget=this; }catch(x){}\n"
+    "  __G.__evSet(e,{target:this,currentTarget:this,trusted:true});\n"
     "  if(typeof h==='function'){ try{ h.call(this,e); }catch(x){} }\n"
     "  var a=(this._L[t]||[]).slice();\n"
     "  for(var i=0;i<a.length;i++){ try{ typeof a[i]==='function'?a[i].call(this,e):a[i].handleEvent(e); }catch(x){} }\n"
@@ -251,8 +251,8 @@ static const char JD_XHR_SHIM[] =
     "    self.dispatchEvent(pev('load',n,n)); self.dispatchEvent(pev('loadend',n,n)); };\n"
     "  if(!inline&&self._async&&typeof __G.setTimeout==='function') __G.__later(fire,0); else fire(); };\n"
     "  if(this._async&&HAS_ASYNC){ this._ev=true;\n"
-    "    HFA(this._m,this._u,body,hs,function(r){ if(gen!==self._gen) return; finish(r,true); }); return; }\n"
-    "  var r; try{ r=HF(this._m,this._u,body,hs); }catch(e){ r=null; }\n"
+    "    HFA(this._m,this._u,body,hs,function(r){ if(gen!==self._gen) return; finish(r,true); },'xhr'); return; }\n"
+    "  var r; try{ r=HF(this._m,this._u,body,hs,'xhr'); }catch(e){ r=null; }\n"
     "  finish(r,false); };\n"
     "Object.defineProperty(__G,'XMLHttpRequest',{configurable:true,writable:true,value:XHR});\n"
     "Object.defineProperty(__G,'XMLHttpRequestEventTarget',{configurable:true,writable:true,value:XETarget});\n"
@@ -333,11 +333,18 @@ static const char JD_XHR_SHIM[] =
     "  if(bi[1]&&!rq.headers.has('content-type')) hs+='content-type: '+bi[1]+'\\n';"
     "  if(HAS_ASYNC) return new Promise(function(res,rej){"
     "    HFA(rq.method,rq.url,bi[0],hs,function(r){ if(!r||(r.status|0)===0) return rej(new TypeError('Failed to fetch'));"
-    "      if(rq.signal&&rq.signal.aborted) return rej(abortErr()); res(mkResponse(r,rq)); }); });"
+    "      if(rq.signal&&rq.signal.aborted) return rej(abortErr()); res(mkResponse(r,rq)); },rq.mode==='no-cors'?'beacon':'fetch'); });"
     "  var r; try{ r=HF(rq.method,rq.url,bi[0],hs); }catch(e){ r=null; }"
     "  if(!r||(r.status|0)===0) return Promise.reject(new TypeError('Failed to fetch'));"
     "  if(rq.signal&&rq.signal.aborted) return Promise.reject(abortErr());"
     "  return Promise.resolve(mkResponse(r,rq)); };"
+    /* The host's own loads (<img>, <video>, <script>, Worker): not the page's fetch(), which the page
+     * may have replaced, and each with its own destination. __netGet(dest, url, cb) -> cb(reply|null);
+     * without cb it answers at once. */
+    "Object.defineProperty(__G,'__netGet',{configurable:true,writable:true,enumerable:false,value:function(d,u,cb){"
+    "  if(cb&&HAS_ASYNC){ HFA('GET',u,'','',cb,d); return null; }"
+    "  var r=null; try{ r=HF('GET',u,'','',d); }catch(e){}"
+    "  if(r&&(r.status|0)===0) r=null; if(cb){ __G.__later(function(){ cb(r); },0); return null; } return r; }});"
     /* navigator.sendBeacon: a queued POST over the same gated call, sent after the
      * current task (the page never waits on it); the parent applies the full policy
      * (hostblock included), so a tracker beacon is refused there, not here. */
@@ -347,7 +354,7 @@ static const char JD_XHR_SHIM[] =
     "    if(beacons.length>=64) return false;"
     "    var bi=bodyInit(data); beacons.push([url,bi[0],bi[1]?'Content-Type: '+bi[1]+'\\n':'']);"
     "    if(beacons.length===1) __G.__later(function(){ var q=beacons.splice(0);"
-    "      q.forEach(function(b){ try{ if(HAS_ASYNC) HFA('POST',b[0],b[1],b[2],function(){}); else HF('POST',b[0],b[1],b[2]); }catch(e){} }); },0);"
+    "      q.forEach(function(b){ try{ if(HAS_ASYNC) HFA('POST',b[0],b[1],b[2],function(){},'beacon'); else HF('POST',b[0],b[1],b[2],'beacon'); }catch(e){} }); },0);"
     "    return true; };"
     /* navigator has no own properties (spec/js_native.md): the method goes on its own
      * prototype -- the future Navigator.prototype -- never on Object.prototype */

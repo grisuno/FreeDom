@@ -17,19 +17,19 @@ graph LR
     tests -- "calls into" --> src
 ```
 
-## fuzz (12.1)
+## fuzz (13.1)
 
 fuzz groups 2 files (c) around _POSIX_C_SOURCE, SNAP_MAX, pos, snap, snap_free. pos: define SNAP_MAX 512
 
-## include (12.2)
+## include (13.2)
 
 include groups 3 files (h) around FREEDOM_ABOUT_PAGE_H, ab_page, ab_query_len, ab_canonical, FREEDOM_SETTINGS_PAGE_H. ab_query_len: Classifies url (case-insensitive name).
 
-## src (12.3)
+## src (13.3)
 
 src groups 3 files (c) around ab_name, lower, match_ci, ab_classify, ab_query_len. match_ci: Length of the case-insensitive match of the literal lit at s, or 0 when s...
 
-## tests (12.4)
+## tests (13.4)
 
 tests groups 3 files (c) around test_names_and_aliases, test_rejects_loose_names, test_query_and_fragment, test_canonical, main. Suite for about_page (spec/about_page.md).
 

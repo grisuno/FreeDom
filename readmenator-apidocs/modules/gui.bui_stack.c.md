@@ -19,13 +19,13 @@ flowchart LR
     n_gui_bui_stack_c__box_forms_stacking_context(["box_forms_stacking_context"])
     n_gui_bui_stack_c__bui_paint_backdrop_blur(["bui_paint_backdrop_blur"])
     n_gui_bui_stack_c__paint_box_and_direct_rows(["paint_box_and_direct_rows"])
-    n_gui_bui_stack_c__bui_pop_group_composite_994(["bui_pop_group_composite"])
+    n_gui_bui_stack_c__bui_pop_group_composite_1001(["bui_pop_group_composite"])
     n_gui_bui_stack_c__paint_oof_sub(["paint_oof_sub"])
     n_gui_bui_stack_c__box_within(["box_within"])
     n_gui_bui_stack_c__paint_positioned_one(["paint_positioned_one"])
     n_gui_bui_stack_c__paint_owned_negz(["paint_owned_negz"])
     n_gui_bui_stack_c__paint_nested_children(["paint_nested_children"])
-    n_gui_bui_stack_c__bui_pop_group_composite_1446(["bui_pop_group_composite"])
+    n_gui_bui_stack_c__bui_pop_group_composite_1455(["bui_pop_group_composite"])
     n_gui_bui_stack_c__fragment(["fragment"])
     n_gui_bui_shared_h__row_owner_block_id["bui_shared.row_owner_block_id"]
     n_gui_bui_shared_h__box_path["bui_shared.box_path"]
@@ -39,7 +39,7 @@ flowchart LR
     n_gui_bui_stack_c__paint_box_decoration_grouped --> n_gui_bui_stack_c__bui_paint_backdrop_blur
     n_gui_bui_stack_c__paint_box_decoration_grouped --> n_gui_bui_stack_c__bui_pop_group_composite
     n_gui_bui_stack_c__paint_box_and_direct_rows --> n_gui_bui_stack_c__box_forms_stacking_context
-    n_gui_bui_stack_c__bui_pop_group_composite_994 --> n_gui_bui_stack_c__bui_pop_group_composite
+    n_gui_bui_stack_c__bui_pop_group_composite_1001 --> n_gui_bui_stack_c__bui_pop_group_composite
     n_gui_bui_stack_c__paint_oof_sub --> n_gui_bui_stack_c__box_within
     n_gui_bui_stack_c__paint_oof_sub --> n_gui_bui_stack_c__paint_box_and_direct_rows
     n_gui_bui_stack_c__paint_positioned_one --> n_gui_bui_stack_c__box_forms_stacking_context
@@ -50,7 +50,7 @@ flowchart LR
     n_gui_bui_stack_c__paint_nested_children --> n_gui_bui_stack_c__box_forms_stacking_context
     n_gui_bui_stack_c__paint_nested_children --> n_gui_bui_stack_c__bui_paint_backdrop_blur
     n_gui_bui_stack_c__paint_nested_children --> n_gui_bui_stack_c__paint_box_and_direct_rows
-    n_gui_bui_stack_c__bui_pop_group_composite_1446 --> n_gui_bui_stack_c__bui_pop_group_composite
+    n_gui_bui_stack_c__bui_pop_group_composite_1455 --> n_gui_bui_stack_c__bui_pop_group_composite
     n_gui_bui_stack_c__fragment -.-> n_gui_bui_shared_h__row_owner_block_id
     n_gui_bui_stack_c__bui_paint_backdrop_blur -.-> n_gui_bui_shared_h__box_path
     n_gui_bui_stack_c__bui_pop_group_composite -.-> n_gui_bui_theme_c__rgb_from_packed
@@ -66,7 +66,7 @@ flowchart LR
 
 ### `rows`
 
-`function` | [gui/bui_stack.c:60](../../gui/bui_stack.c#L60)
+`function` | [gui/bui_stack.c:67](../../gui/bui_stack.c#L67)
 
 ```c
 * RC_IMAGE rows (see its declaration);
@@ -86,7 +86,7 @@ flowchart LR
 
 ### `fragment`
 
-`function` | [gui/bui_stack.c:61](../../gui/bui_stack.c#L61)
+`function` | [gui/bui_stack.c:68](../../gui/bui_stack.c#L68)
 
 ```c
 * first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using * blk->block_id alo...
@@ -109,7 +109,7 @@ flowchart LR
 
 ### `box_forms_stacking_context`
 
-`function` | [gui/bui_stack.c:116](../../gui/bui_stack.c#L116)
+`function` | [gui/bui_stack.c:123](../../gui/bui_stack.c#L123)
 
 ```c
 int box_forms_stacking_context(const pv_box_def *def)
@@ -135,7 +135,7 @@ Single source of truth: the compositor's cx_forms_stacking_context (spec/composi
 
 ### `bui_paint_backdrop_blur`
 
-`function` | [gui/bui_stack.c:364](../../gui/bui_stack.c#L364)
+`function` | [gui/bui_stack.c:371](../../gui/bui_stack.c#L371)
 
 ```c
 void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def, double bx, double by, double bw, double bh)
@@ -166,7 +166,7 @@ Samples the CURRENT paint target under the box rect (device-space bounding box o
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/bui_stack.c:552](../../gui/bui_stack.c#L552)
+`function` | [gui/bui_stack.c:559](../../gui/bui_stack.c#L559)
 
 ```c
 void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms, const rc_box *mbx, double mox, double moy, const bui_mask_ctx *mc)
@@ -198,7 +198,7 @@ Restores CAIRO_OPERATOR_OVER afterwards so callers never leak a non-default oper
 
 ### `made`
 
-`function` | [gui/bui_stack.c:617](../../gui/bui_stack.c#L617)
+`function` | [gui/bui_stack.c:624](../../gui/bui_stack.c#L624)
 
 ```c
 * its zero channels made (255,255,255,alpha 0) -- an invalid * premultiplied value Cairo composites as ADDITIVE white over * everything behind the group. Filter the straight colour of * the pixels tha
@@ -221,7 +221,7 @@ Restores CAIRO_OPERATOR_OVER afterwards so callers never leak a non-default oper
 
 ### `the`
 
-`function` | [gui/bui_stack.c:721](../../gui/bui_stack.c#L721)
+`function` | [gui/bui_stack.c:728](../../gui/bui_stack.c#L728)
 
 ```c
 * the (already filtered) group with the shadow color, blur it, and * paint it under the group at the declared offset -- the shadow * follows the real content shape (PNG transparency, glyphs), not * th
@@ -241,7 +241,7 @@ Restores CAIRO_OPERATOR_OVER afterwards so callers never leak a non-default oper
 
 ### `limits`
 
-`function` | [gui/bui_stack.c:807](../../gui/bui_stack.c#L807)
+`function` | [gui/bui_stack.c:814](../../gui/bui_stack.c#L814)
 
 ```c
 * documents narrower v1 limits (no overflow:hidden, no negative z-index). A box * grouped this w...
@@ -264,7 +264,7 @@ Restores CAIRO_OPERATOR_OVER afterwards so callers never leak a non-default oper
 
 ### `paint_box_decoration_grouped`
 
-`function` | [gui/bui_stack.c:876](../../gui/bui_stack.c#L876)
+`function` | [gui/bui_stack.c:883](../../gui/bui_stack.c#L883)
 
 ```c
 void paint_box_decoration_grouped(cairo_t *cr, browser_window *w, const rc_box *bx, double ox, double oy)
@@ -288,7 +288,7 @@ void paint_box_decoration_grouped(cairo_t *cr, browser_window *w, const rc_box *
 
 ### `fill`
 
-`function` | [gui/bui_stack.c:906](../../gui/bui_stack.c#L906)
+`function` | [gui/bui_stack.c:913](../../gui/bui_stack.c#L913)
 
 ```c
 * fill (paint_content_row's r->bg_rgb branch) cascades the SAME author * background-color as the box, but paints in the caller's separate row pass -- * left ungrouped, it shows as a solid, un-faded re
@@ -302,13 +302,15 @@ void paint_box_decoration_grouped(cairo_t *cr, browser_window *w, const rc_box *
 
 **Returns:** `*`
 
+*Called by:* [`uw_parse`](src.url_whatwg.c.md#uw_parse), [`uw_set`](src.url_whatwg.c.md#uw_set)
+
 ---
 
 <a id="paint_box_and_direct_rows"></a>
 
 ### `paint_box_and_direct_rows`
 
-`function` | [gui/bui_stack.c:917](../../gui/bui_stack.c#L917)
+`function` | [gui/bui_stack.c:924](../../gui/bui_stack.c#L924)
 
 ```c
 void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L, const rc_box *bx, double left, double origin, double content_w, double page_w, double content_top, double content_h, char *row_done)
@@ -344,7 +346,7 @@ Grouping decoration alone is not enough: a row's own background fill (paint_cont
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/bui_stack.c:994](../../gui/bui_stack.c#L994)
+`function` | [gui/bui_stack.c:1001](../../gui/bui_stack.c#L1001)
 
 ```c
 bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin, ...
@@ -365,7 +367,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `compositing`
 
-`function` | [gui/bui_stack.c:1010](../../gui/bui_stack.c#L1010)
+`function` | [gui/bui_stack.c:1017](../../gui/bui_stack.c#L1017)
 
 ```c
 * * Group compositing (M1.1 increments 3-4): a box that forms a CSS stacking context * (box_forms_stacking_context: opacity<1, mix-blend != normal, isolation:isolate, * transform != none, or the posit
@@ -385,7 +387,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `pinned_dy_at`
 
-`function` | [gui/bui_stack.c:1051](../../gui/bui_stack.c#L1051)
+`function` | [gui/bui_stack.c:1058](../../gui/bui_stack.c#L1058)
 
 ```c
 double pinned_dy_at(const browser_window *w, int box_index, double pin)
@@ -409,7 +411,7 @@ The scroll a viewport-pinned box adds back to the page origin in this frame: the
 
 ### `box_within`
 
-`function` | [gui/bui_stack.c:1075](../../gui/bui_stack.c#L1075)
+`function` | [gui/bui_stack.c:1082](../../gui/bui_stack.c#L1082)
 
 ```c
 int box_within(const rd_doc *doc, int box, int root)
@@ -433,7 +435,7 @@ int box_within(const rd_doc *doc, int box, int root)
 
 ### `paint_oof_sub`
 
-`function` | [gui/bui_stack.c:1086](../../gui/bui_stack.c#L1086)
+`function` | [gui/bui_stack.c:1093](../../gui/bui_stack.c#L1093)
 
 ```c
 void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub, int anchor, double left, double origin, double page_w, double content_top, double content_h, int only_root)
@@ -466,7 +468,7 @@ only_root < 0: the whole sub-layout, except (when the layer is collecting, sub_d
 
 ### `paint_positioned_one`
 
-`function` | [gui/bui_stack.c:1153](../../gui/bui_stack.c#L1153)
+`function` | [gui/bui_stack.c:1160](../../gui/bui_stack.c#L1160)
 
 ```c
 void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th, const bt_positioned *pb, double left, double origin, double content_top, double content_h, double page_w, int *clip_stack, int *clip_depth, const rc_layout *L)
@@ -499,7 +501,7 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th, co
 
 ### `box`
 
-`function` | [gui/bui_stack.c:1302](../../gui/bui_stack.c#L1302)
+`function` | [gui/bui_stack.c:1309](../../gui/bui_stack.c#L1309)
 
 ```c
 * content belongs to that box (painted by its own positioned entry). */ if (sub == NULL)
@@ -513,7 +515,7 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th, co
 
 **Returns:** `* content belongs to that`
 
-*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`content_font`](gui.bui_shared.h.md#content_font), [`draw_input_row`](gui.bui_shared.h.md#draw_input_row), [`image_display_size`](gui.bui_shared.h.md#image_display_size), [`paint_content_row`](gui.bui_shared.h.md#paint_content_row), [`paint_image_row`](gui.bui_shared.h.md#paint_image_row)
+*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`content_font`](gui.bui_shared.h.md#content_font), [`control_font`](gui.bui_shared.h.md#control_font), [`control_pad`](gui.bui_shared.h.md#control_pad), [`draw_input_row`](gui.bui_shared.h.md#draw_input_row), [`image_display_size`](gui.bui_shared.h.md#image_display_size), [`paint_content_row`](gui.bui_shared.h.md#paint_content_row), [`paint_image_row`](gui.bui_shared.h.md#paint_image_row)
 
 ---
 
@@ -521,7 +523,7 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th, co
 
 ### `paint_owned_negz`
 
-`function` | [gui/bui_stack.c:1407](../../gui/bui_stack.c#L1407)
+`function` | [gui/bui_stack.c:1416](../../gui/bui_stack.c#L1416)
 
 ```c
 void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left, double origin, double content_top, double content_h, double page_w, int owner)
@@ -551,7 +553,7 @@ Paints the negative-z positioned boxes owned by stacking-context box `owner`, ri
 
 ### `paint_nested_children`
 
-`function` | [gui/bui_stack.c:1423](../../gui/bui_stack.c#L1423)
+`function` | [gui/bui_stack.c:1432](../../gui/bui_stack.c#L1432)
 
 ```c
 void paint_nested_children(cairo_t *cr, browser_window *w, const rc_layout *L, int parent_id, double left, double origin, double content_w, double content_top, double content_h, char *box_done, char *row_done)
@@ -585,7 +587,7 @@ Non-SC children are painted flat. Marks children in box_done.
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/bui_stack.c:1446](../../gui/bui_stack.c#L1446)
+`function` | [gui/bui_stack.c:1455](../../gui/bui_stack.c#L1455)
 
 ```c
 bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j], left, origin, ...
@@ -621,7 +623,7 @@ bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j],
 
 ### `H2R`
 
-`macro` | [gui/bui_stack.c:673](../../gui/bui_stack.c#L673)
+`macro` | [gui/bui_stack.c:680](../../gui/bui_stack.c#L680)
 
 ```c
 #define H2R(p,q,t)

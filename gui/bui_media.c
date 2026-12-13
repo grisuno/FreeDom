@@ -218,6 +218,8 @@ void video_stop(browser_window *w) {
     hls_playlist_free(w->video_pl);
     free(w->video_base_url);
     free(w->video_host_href);
+    free(w->video_from);
+    w->video_from = NULL;
     w->video_host_href = NULL;
     w->video_frame = NULL;
     w->video_w = 0;
@@ -345,9 +347,12 @@ static int video_build_fetch_config(browser_window *w, const char *url, sf_confi
                                      int *allowlisted) {
     *cfg = sf_config_default();
     apply_operator_override(cfg);
+    cfg->dest = RQM_XHR;      /* a page plays HLS through its script's requests */
     cfg->timeout_ms = 10000L; /* video fetch is on the main Wayland thread: 10s max */
     *allowlisted = 0;
     if (w == NULL || url == NULL) return 1;
+    cfg->referrer_url = w->video_from;
+    cfg->share_referrer = w->video_from_trusted;
 
     char host[256];
     int have_host = (rp_host_of(url, host, sizeof host) == 0);
@@ -400,6 +405,8 @@ int video_play(browser_window *w, const char *m3u8_url) {
     if (w == NULL || m3u8_url == NULL) { fprintf(stderr, "video_play: null args\n"); return -1; }
     fprintf(stderr, "video_play: url=%s\n", m3u8_url);
     video_stop(w);
+    w->video_from = (w->cur_top != NULL) ? strdup(w->cur_top) : NULL;
+    w->video_from_trusted = page_trusted(w);
 
     sf_response resp;
     sf_status vs = video_fetch(m3u8_url, w, &resp);

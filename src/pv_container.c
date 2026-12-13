@@ -506,11 +506,11 @@ int pv_control_frame_cleared(const css_style *cs) {
  * or a radius: the painter then draws no field of its own) still has the UA's
  * `background-color: Field` unless the author set one (HTML Rendering 15.5.15): Firefox
  * paints jkanime's `border:0;border-radius:25px` search box white, not see-through. */
-void ua_field_background(pv_box_def *d, int frame_cleared) {
+void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color) {
     if (d == NULL || d->bg_rgb != -1 || d->grad_n > 0 || d->bg_image_url[0] != '\0') return;
     int framed = frame_cleared || d->border_radius > 0 || d->bord_tw > 0 || d->bord_rw > 0
               || d->bord_bw > 0 || d->bord_lw > 0;
-    if (framed) d->bg_rgb = PV_UA_FIELD_BG;
+    if (framed) d->bg_rgb = ua_color;
 }
 
 int css_has_boxdeco(const css_style *cs) {
@@ -895,6 +895,7 @@ static void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->bg_alpha = cs->bg_alpha;
     d->bg_clip = (cs->bg_clip == CSS_BGC_PADDING_BOX || cs->bg_clip == CSS_BGC_CONTENT_BOX) ? cs->bg_clip : 0;
     d->oof_inline = 0;
+    d->vcenter = 0;
     d->box_sizing = cs->box_sizing;
     d->pad_t = (cs->pad_top    != CSS_LEN_UNSET) ? cs->pad_top    : 0;
     d->pad_r = (cs->pad_right  != CSS_LEN_UNSET) ? cs->pad_right  : 0;

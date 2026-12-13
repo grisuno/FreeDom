@@ -101,3 +101,8 @@ era señal de bot.
 - `WebAssembly`, WebGL, `AudioContext`: hitos propios. Un desafio que los exija (hCaptcha,
   reCAPTCHA Enterprise, BotGuard) NO se resuelve con este modulo.
 - Funciones que un shim cree en tiempo de ejecucion con `new Function`/`eval` (ninguno lo hace).
+
+## Tanda 125
+
+Los campos de los eventos y de los observadores los responden los prototipos (`spec/js_event_model.md`,
+`spec/js_idl.md`), no las instancias.

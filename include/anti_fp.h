@@ -31,21 +31,7 @@
 #define FP_USER_AGENT \
     "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0"
 #define FP_ACCEPT_LANGUAGE        "en-US,en"       /* list form (navigator.languages) */
-#define FP_ACCEPT_LANGUAGE_HEADER "en-US,en;q=0.5" /* HTTP Accept-Language header value */
-
-/*
- * Blending-in network constants (Hito 30b): Firefox-like HTTP headers shared with
- * secure_fetch so the JS-visible identity and on-the-wire identity agree.
- */
-#define FP_ACCEPT_HEADER_NAV \
-    "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"
-
-/* Sec-Fetch headers for top-level navigation. Subresource requests (images, scripts,
- * stylesheets) use the dest string from sf_config.sec_fetch_dest. */
-#define FP_SEC_FETCH_DEST_NAV  "document"
-#define FP_SEC_FETCH_MODE_NAV  "navigate"
-#define FP_SEC_FETCH_SITE_NONE "none"
-#define FP_SEC_FETCH_USER_ON   "?1"
+#define FP_ACCEPT_LANGUAGE_HEADER "en-US,en;q=0.9" /* HTTP Accept-Language header value */
 
 /* --- clocks: coarse granularity against high-resolution timing --- */
 
@@ -56,7 +42,7 @@ uint64_t fp_coarsen_time_ms(uint64_t raw_ms); /* floor to the resolution grid */
 
 const char *fp_user_agent(void);
 const char *fp_accept_language(void);        /* list form, e.g. "en-US,en" */
-const char *fp_accept_language_header(void); /* HTTP header value, e.g. "en-US,en;q=0.5" */
+const char *fp_accept_language_header(void); /* HTTP header value, e.g. "en-US,en;q=0.9" */
 const char *fp_timezone(void);        /* "UTC" */
 const char *fp_platform(void);        /* "Linux x86_64" (consistent with the UA) */
 const char *fp_vendor(void);          /* "" (no vendor; minimal entropy) */

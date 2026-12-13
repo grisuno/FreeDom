@@ -639,9 +639,18 @@ int image_alt_flows(const browser_window *w, const rd_block *blk, double box_w) 
     return image_is_alt_text(blk) && !image_display_size(w, blk, box_w, &dw, &dh);
 }
 
-int placeholder_display_size(const rd_block *blk, double box_w,
+int placeholder_display_size(const rd_doc *doc, const rd_block *blk, double box_w,
                                     double *dw, double *dh) {
     if (image_is_alt_text(blk)) return 0;
+    /* No source yet (a lazy loader fills it in when the box is seen) and no height of its own:
+     * the box is its percentage width by its min-height. */
+    if (blk->video_h <= 0 && blk->box_w_pct > 0 && (blk->href == NULL || blk->href[0] == '\0') &&
+        box_w >= 1.0) {
+        const pv_box_def *od = (blk->own_box_id >= 0) ? rd_box_at(doc, (size_t)blk->own_box_id) : NULL;
+        *dw = box_w * (double)blk->box_w_pct / 1000.0;
+        *dh = (od != NULL && od->box_min_h > 0) ? (double)od->box_min_h : 1.0;
+        return *dw >= 1.0;
+    }
     if (blk->video_w <= 0 || blk->video_h <= 0) return 0;
     if (box_w < 1.0) box_w = 1.0;
     /* A percentage width is the used width (CSS 2.1 10.3.2); a CSS px height is
@@ -930,6 +939,19 @@ static int gui_sub_own(gui_sub_prep *p) {
     return 0;
 }
 
+/* Who asks: the document the caller published (an iframe's, spec/req_meta.md) or the page itself.
+ * One that does not fit is asked as its origin, never left out: net_guard needs an initiator. */
+static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted) {
+    rqm_ask ask = rqm_get_ask();
+    const char *from = (ask.initiator != NULL && ask.initiator[0] != '\0') ? ask.initiator : top;
+    p->cfg.dest = ask.dest;
+    p->cfg.share_referrer = trusted;
+    size_t n = strlen(from);
+    if (n < sizeof p->from) memcpy(p->from, from, n + 1);
+    else if (rqm_origin_of(from, p->from, sizeof p->from) != 0) p->from[0] = '\0';
+    p->cfg.referrer_url = p->from;
+}
+
 static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
                            const char *url, gui_sub_prep *p) {
     if (w == NULL || url == NULL || top == NULL) return -1;
@@ -966,6 +988,7 @@ static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int 
     cfg.impersonate = ti_should_impersonate(allowlisted,
         hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);
     p->cfg = cfg;
+    gui_sub_from(p, top, trusted);
     if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
     return gui_sub_own(p);
 }
@@ -1087,6 +1110,9 @@ static int gui_image_prepare(browser_window *w, const char *top, const char *url
               || (rp_host_of(top, phost, sizeof phost) == 0 && hb_is_allowlisted(w->hosts, phost));
     p->cfg.impersonate = ti_should_impersonate(p->relaxed, hb_is_allowlisted(w->js_hosts, host),
                                                w->impersonate_optin);
+    gui_sub_from(p, top, rp_host_of(top, phost, sizeof phost) == 0
+                         && hb_is_allowlisted(w->hosts, phost) && hb_is_allowlisted(w->js_hosts, phost));
+    p->cfg.dest = RQM_IMAGE;
     if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
     return gui_sub_own(p);
 }

@@ -501,6 +501,10 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
 
     sf_config cfg = sf_config_default();
     cfg.extra_headers = tab_inflight_request_headers();   /* the page's own XHR/fetch headers */
+    rqm_ask ask = rqm_get_ask();
+    cfg.dest = ask.dest;
+    cfg.referrer_url = (ask.initiator != NULL) ? ask.initiator : base;
+    cfg.share_referrer = g_headless_js;   /* --js=on is this mode's trust signal */
     apply_identity(&cfg);
     if (g_hosts != NULL) {
         char host[512];

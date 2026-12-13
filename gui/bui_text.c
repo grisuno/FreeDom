@@ -258,6 +258,11 @@ double measure_slice(cairo_t *cr, const char *s, size_t n) {
  * with HarfBuzz when available; otherwise the Cairo toy API. Mirrors measure_slice
  * so layout and paint stay consistent for the same slice. */
 void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n) {
+    /* An untransformed baseline lands on a whole device pixel, as Firefox snaps it: Cairo
+     * places glyphs on whole pixels anyway but clipped their last row at a fraction. */
+    cairo_matrix_t m;
+    cairo_get_matrix(cr, &m);
+    if (m.xy == 0.0 && m.yx == 0.0 && m.yy == 1.0) baseline = round(baseline + m.y0) - m.y0;
     if (tsh_draw(cr, &g_cur_font, g_cur_px, x, baseline, s, n) == TSH_OK) return;
     char buf[UI_SLICE_MAX];
     if (n >= sizeof buf) n = sizeof buf - 1;
@@ -449,8 +454,15 @@ void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id
         if (ib->frag1 == (size_t)-1) {
             ib->frag1 = L->nfrag;
             /* A sized atom whose content was narrower still occupies its declared width. */
-            if (ib->min_w > 0.0 && s->pen_x < ib->pen0 + ib->pad_l + ib->min_w)
-                s->pen_x = ib->pen0 + ib->pad_l + ib->min_w;
+            double slack = ib->pen0 + ib->pad_l + ib->min_w - s->pen_x;
+            if (ib->min_w > 0.0 && slack > 0.0) {
+                /* Its own line is as wide as the box: text-align places the text in it. */
+                double dx = (ib->talign == CSS_ALIGN_CENTER) ? slack / 2.0
+                          : (ib->talign == CSS_ALIGN_RIGHT) ? slack : 0.0;
+                for (size_t i = ib->frag0; dx > 0.0 && i < ib->frag1; ++i) L->frags[i].x += dx;
+                for (int c = s->ibx_open; dx > 0.0 && c < s->n_ibx; ++c) s->ibx[c].pen0 += dx;
+                s->pen_x += slack;
+            }
             s->pen_x += ib->pad_r + ib->mar_r;
             if (ib->def != NULL && ib->def->display == CSS_DISP_INLINE_BLOCK) ++s->line_atoms;
         }
@@ -479,6 +491,8 @@ static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
             double bh = ib->min_h + pt + pb;
             double asc = (ib->max_asc > 0.0) ? ib->max_asc : 0.0;
             ib->up = (has_text && asc > 0.0) ? asc + pt : bh;
+            if (d->vcenter && has_text && bh > asc + ib->max_desc)
+                ib->up = (bh - asc - ib->max_desc) / 2.0 + asc;
             /* vertical-align of an empty atom (CSS 2.1 10.8.1): top/text-top hang it from
              * the parent's ascent, bottom/text-bottom stand it on the descent, middle
              * centres it a quarter em (half the x-height) above the baseline. */
@@ -490,10 +504,14 @@ static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
             }
             ib->down = bh - ib->up;
         } else if (has_text) {
-            /* Auto height: its content is one line with the parent's metrics, so the
-             * box is that line plus its vertical padding and border on each side. */
-            ib->up = above0 + pt;
-            ib->down = below0 + pb;
+            /* Auto height: its content is one line of its OWN (an inline-block is a block
+             * formatting context, CSS 2.1 10.8): a 13 px button in a 20 px sentence keeps
+             * its own height. */
+            double asc = (ib->max_asc > 0.0) ? ib->max_asc : above0;
+            double desc = (ib->max_desc > 0.0) ? ib->max_desc : below0;
+            double half = (ib->lead_px > 0.0) ? (ib->lead_px - asc - desc) / 2.0 : 0.0;
+            ib->up = asc + half + pt;
+            ib->down = desc + half + pb;
         } else {
             continue;
         }
@@ -649,6 +667,8 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
         rc_ibox *ib = &s->ibx[o - 1];
         if (fe->ascent > ib->max_asc) ib->max_asc = fe->ascent;
         if (fe->descent > ib->max_desc) ib->max_desc = fe->descent;
+        double ilead = (s->line_scale > 0) ? bx_line_height_px(s->line_scale, size) : 0.0;
+        if (ilead > ib->lead_px) ib->lead_px = ilead;
     }
     /* line-height:normal is the face's ascent + descent + line gap (what Gecko
      * uses), the gap split as half-leading above and below. Noto's gap is 0, so

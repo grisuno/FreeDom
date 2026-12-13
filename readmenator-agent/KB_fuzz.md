@@ -339,6 +339,16 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `KEYS` (macro, line 13) `#define KEYS`
 - Depends on: `include/mask_cache.h`
 
+## fuzz/fuzz_media_convert.c
+- Doc: fuzz_media_convert -- one converter across frames of hostile geometry and pixel format
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 16) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+  - `FMZ_CANARY` (macro, line 10) `#define FMZ_CANARY`
+  - `FMZ_MAX` (macro, line 11) `#define FMZ_MAX`
+- Depends on: `include/media_convert.h`
+
 ## fuzz/fuzz_media_frames.c
 - Layer: utility
 - Language: c
@@ -420,6 +430,15 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 21) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/prefs.h`
 
+## fuzz/fuzz_req_meta.c
+- Doc: Request metadata (spec/req_meta.md) over two hostile URLs.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `check_value` (function, line 10) `static void check_value(const char *v)`
+  - `LLVMFuzzerTestOneInput` (function, line 19) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/req_meta.h`
+
 ## fuzz/fuzz_request_headers.c
 - Layer: utility
 - Language: c
@@ -476,24 +495,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/svg_render.h`
-
-## fuzz/fuzz_table_layout.c
-- Doc: libFuzzer harness for table_layout and pres_hints (spec/table_layout.md, spec/pres_hints.md).
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `attr_src` (struct, line 15)
-  - `attr_get` (function, line 17) `static const char *attr_get(void *ctx, const char *name, size_t *len)`
-  - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/pres_hints.h`, `include/table_layout.h`
-
-## fuzz/fuzz_text_case.c
-- Doc: libFuzzer harness for text_case (spec/text_case.md): case mapping and the
-- Layer: utility
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 13) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/css.h`, `include/text_case.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

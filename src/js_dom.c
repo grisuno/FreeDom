@@ -170,7 +170,7 @@ static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, J
     return jd_handle_or_null(ctx, dom_sibling_node(jd_idx(ctx), h, JS_ToBool(ctx, argv[1])));
 }
 
-/* dom.createChar(kind 3|8, text): a detached text/comment node handle. */
+/* __dom.createChar(kind 3|8, text): a detached text/comment node handle. */
 static JSValue m_create_char(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
     int32_t kind = 0;
@@ -270,7 +270,7 @@ static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,
     return JS_NewBool(ctx, dom_append_child(jd_idx(ctx), p, c) == DOM_OK);
 }
 
-/* dom.moveChildren(src, parent, where, ref|null): every child node of src (text
+/* __dom.moveChildren(src, parent, where, ref|null): every child node of src (text
  * included) into parent at where (0 end, 1 start, 2 before ref, 3 after ref). */
 static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
@@ -285,7 +285,7 @@ static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, 
     return JS_NewBool(ctx, dom_move_children(jd_idx(ctx), src, parent, (dom_place)where, ref) == DOM_OK);
 }
 
-/* dom.takeTemplate(tmpl, holder): the parser-built content of <template> tmpl into holder. */
+/* __dom.takeTemplate(tmpl, holder): the parser-built content of <template> tmpl into holder. */
 static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
     dom_node_id t, h;
@@ -294,7 +294,7 @@ static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, 
     return JS_NewBool(ctx, dom_take_template_content(jd_idx(ctx), t, h) == DOM_OK);
 }
 
-/* dom.setDefined(h): custom element h was upgraded, so :defined matches it. */
+/* __dom.setDefined(h): custom element h was upgraded, so :defined matches it. */
 static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
     dom_node_id h;
@@ -302,7 +302,7 @@ static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JS
     return JS_NewBool(ctx, dom_set_custom_defined(jd_idx(ctx), h) == DOM_OK);
 }
 
-/* dom.cloneNode(h, deep): a detached, indexed clone (text included), or null. */
+/* __dom.cloneNode(h, deep): a detached, indexed clone (text included), or null. */
 static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
     dom_node_id h, out = DOM_NODE_NONE;
@@ -312,7 +312,7 @@ static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSV
     return jd_handle_or_null(ctx, out);
 }
 
-/* dom.insertBefore(parent, child, ref|null): ordered insertion (null appends). */
+/* __dom.insertBefore(parent, child, ref|null): ordered insertion (null appends). */
 static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
                                int argc, JSValueConst *argv) {
     (void)this_val;
@@ -394,11 +394,17 @@ static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
 
 #include "js_location_internal.h"
 #include "js_dom_ext.h"
+#include "js_doc_all.h"
+#include "js_event_model.h"
+#include "js_idl.h"
+#include "js_inner_text.h"
+#include "js_reflect.h"
+#include "js_url.h"
 #include "js_custom_elements.h"
 #include "js_native_internal.h"
 #include "js_intl.h"
 
-/* dom.u8len(s): UTF-8 byte length of String(s) -- the unit the localStorage quota is
+/* __dom.u8len(s): UTF-8 byte length of String(s) -- the unit the localStorage quota is
  * measured in (spec/web_storage.md). Native: a per-character JS loop over a large
  * value is a real cost on every setItem. */
 static JSValue m_u8len(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
@@ -411,7 +417,7 @@ static JSValue m_u8len(JSContext *ctx, JSValueConst this_val, int argc, JSValueC
     return JS_NewInt64(ctx, (int64_t)n);
 }
 
-/* dom.rect(h): [x, y, w, h] of h in document coordinates from the installed
+/* __dom.rect(h): [x, y, w, h] of h in document coordinates from the installed
  * layout geometry, or null (no table, or the layout produced no box for h). */
 static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
@@ -430,7 +436,7 @@ static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueCo
 
 #define JD_COMPUTED_VALUE_MAX 4096
 
-/* dom.computed(h, prop): the cascade's computed value of `prop` (kebab-case) for h as a
+/* __dom.computed(h, prop): the cascade's computed value of `prop` (kebab-case) for h as a
  * string, "" for an unknown property, or null when no provider is installed (every
  * host that is not allow-listed with JS). With prop null/undefined: the supported
  * names, newline separated. */
@@ -453,14 +459,14 @@ static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSVal
     return JS_NewString(ctx, buf);
 }
 
-/* dom.mutations(): the DOM's mutation count (dom_mutation_count). Equal counts prove an unchanged
+/* __dom.mutations(): the DOM's mutation count (dom_mutation_count). Equal counts prove an unchanged
  * tree (it over-counts on purpose), so a derived pass can skip itself (spec/js_dom.md 7k.1). */
 static JSValue m_mutations(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc; (void)argv;
     return JS_NewFloat64(ctx, (double)dom_mutation_count(jd_idx(ctx)));
 }
 
-/* dom.viewport(): [scroll_x, scroll_y, view_w, view_h, doc_w, doc_h], or null when
+/* __dom.viewport(): [scroll_x, scroll_y, view_w, view_h, doc_w, doc_h], or null when
  * no geometry is installed (untrusted host: callers keep the normalized values). */
 static JSValue m_viewport(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc; (void)argv;
@@ -485,7 +491,7 @@ typedef struct jd_method {
 
 /* --- CSS-selector queries (querySelector / matches / closest) --- */
 
-/* dom.querySelector(root, sel): root is a handle or -1 for document scope. */
+/* __dom.querySelector(root, sel): root is a handle or -1 for document scope. */
 static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
                                 int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
@@ -500,7 +506,7 @@ static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
 
 #define JD_QSA_INLINE 256
 
-/* dom.querySelectorAll(root, sel) -> array of handles. */
+/* __dom.querySelectorAll(root, sel) -> array of handles. */
 static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
                                     int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
@@ -637,7 +643,7 @@ static int jd_is_mutator(const char *name) {
 
 static int jd_freeze_mutators(JSContext *jsctx) {
     JSValue global = JS_GetGlobalObject(jsctx);
-    JSValue dom = JS_GetPropertyStr(jsctx, global, "dom");
+    JSValue dom = JS_GetPropertyStr(jsctx, global, "__dom");
     JS_FreeValue(jsctx, global);
     if (JS_IsException(dom)) return -1;
     int rc = 0;
@@ -669,40 +675,41 @@ static const char JD_DOCUMENT_SHIM[] =
     "  var SHTOP=new Map(); __G.__shTop=SHTOP;"
     "  function shRoot(h,p){ var s=SHTOP.get(h); return (s&&s.host&&s.host._h===p)?s:null; }"
     /* Layout geometry (spec/js_geom.md): real only when the trusted parent installed
-     * a table (dom.viewport() non-null); otherwise every measurement is zero. */
+     * a table (__dom.viewport() non-null); otherwise every measurement is zero. */
     /* ParentNode/ChildNode insertion: a fragment contributes its collected children
      * (and is emptied); an element wrapper contributes itself. Every insertion is the
-     * ordered native dom.insertBefore (ref null = append). */
+     * ordered native __dom.insertBefore (ref null = append). */
     "  function nodesOf(a){ if(a&&a.__frag){ var l=a.__frag.slice(); a.__frag.length=0; return l; }"
-    "    if(typeof a==='string'){ var t=dom.createChar(3,a); return t===null?[]:[wrap(t)]; }"
+    "    if(typeof a==='string'){ var t=__dom.createChar(3,a); return t===null?[]:[wrap(t)]; }"
     "    return (a&&a._h!==undefined)?[a]:[]; }"
     "  function insAt(p,list,ref){ for(var i=0;i<list.length;i++)"
-    "    if(list[i]&&list[i]._h!==undefined) dom.insertBefore(p,list[i]._h,ref);"
+    "    if(list[i]&&list[i]._h!==undefined) __dom.insertBefore(p,list[i]._h,ref);"
     "    if(typeof __G.__ceTouch==='function') __G.__ceTouch(list);"
     "    if(typeof __G.__scriptsInserted==='function') __G.__scriptsInserted(list); }"
     /* HTMLAnchorElement/HTMLAreaElement URL decomposition (HTML 4.6.3): the href attribute resolved
      * against the document URL, read through the URL class. Any other element has no such member. */
     /* URL decomposition members exist only on <a>/<area> (HTML 4.6.3); on any other element (custom
      * elements assign this.search/this.host as plain fields) the write shadows the getter. */
-    "  function urlShadow(el,prop,v){ var t=dom.tagName(el._h); t=t===null?'':String(t).toLowerCase();"
-    "    if(t==='a'||t==='area') return;"
+    "  function urlShadow(el,prop,v){ var t=__dom.tagName(el._h); t=t===null?'':String(t).toLowerCase();"
+    "    if(t==='a'||t==='area'){ if(prop==='origin') return; var r=__dom.getAttribute(el._h,'href'); if(r===null) return;"
+    "      try{ var u=new __G.URL(r,(__G.location&&__G.location.href)||undefined); u[prop]=String(v); __dom.setAttribute(el._h,'href',u.href); }catch(e){} return; }"
     "    Object.defineProperty(el,prop,{value:v,writable:true,configurable:true,enumerable:true}); }"
-    "  function anchorPart(el,prop){ var t=dom.tagName(el._h); t=t===null?'':String(t).toLowerCase();"
+    "  function anchorPart(el,prop){ var t=__dom.tagName(el._h); t=t===null?'':String(t).toLowerCase();"
     "    if(t!=='a'&&t!=='area') return undefined;"
-    "    var v=dom.getAttribute(el._h,'href'); if(v===null) return '';"
+    "    var v=__dom.getAttribute(el._h,'href'); if(v===null) return '';"
     "    try{ return new __G.URL(v,(__G.location&&__G.location.href)||undefined)[prop]; }catch(e){ return prop==='protocol'?':':''; } }"
-    "  function gRect(h){ return dom.rect(h)||[0,0,0,0]; }"
+    "  function gRect(h){ return __dom.rect(h)||[0,0,0,0]; }"
     "  function mkRect(x,y,w,ht){ var o={x:x,y:y,left:x,top:y,width:w,height:ht,right:x+w,bottom:y+ht};"
     "    o.toJSON=function(){ return {x:x,y:y,left:x,top:y,width:w,height:ht,right:x+w,bottom:y+ht}; };"
     "    return o; }"
-    "  function gBox(h){ var r=dom.rect(h), v=dom.viewport(); if(!r||!v) return mkRect(0,0,0,0);"
+    "  function gBox(h){ var r=__dom.rect(h), v=__dom.viewport(); if(!r||!v) return mkRect(0,0,0,0);"
     "    return mkRect(r[0]-v[0],r[1]-v[1],r[2],r[3]); }"
     /* offsetParent (CSSOM View 7): null for <html>, <body>, a fixed box or one without a box; else the
      * nearest positioned ancestor (td/th/table also for a static element), else <body>. Never a cycle:
      * a page walking `el = el.offsetParent` must reach null. */
     "  function gPos(el){ try{ var cs=__G.getComputedStyle(el); var p=cs&&cs.position; return p?String(p):'static'; }catch(e){ return 'static'; } }"
     "  function gOffParent(el){ var h=el._h, t=String(el.tagName||'').toLowerCase();"
-    "    if(!dom.rect(h)||t==='html'||t==='body') return null;"
+    "    if(!__dom.rect(h)||t==='html'||t==='body') return null;"
     "    var own=gPos(el); if(own==='fixed') return null;"
     "    var b=__G.document.body;"
     "    for(var a=el.parentElement; a; a=a.parentElement){ if(a===b) return b;"
@@ -717,8 +724,8 @@ static const char JD_DOCUMENT_SHIM[] =
     "    var pr=gRect(p._h)[k], bw=0; try{ bw=parseFloat(__G.getComputedStyle(p)[k?'borderTopWidth':'borderLeftWidth'])||0; }catch(e){}"
     "    return r-pr-bw; }"
     /* <html>/<body> report the viewport/document for client/scroll metrics. */
-    "  function gRoot(h){ var t=dom.tagName(h); t=t?String(t).toLowerCase():'';"
-    "    return (t==='html'||t==='body')?dom.viewport():null; }"
+    "  function gRoot(h){ var t=__dom.tagName(h); t=t?String(t).toLowerCase():'';"
+    "    return (t==='html'||t==='body')?__dom.viewport():null; }"
     /* FREEDOM_JS_PROFILE: counts calls per selector (installed by the host; null otherwise). */
     "  __G.__selProf=null;"
     "  __G.__selTick=function(k,sel){ var key=k+' '+String(sel).slice(0,90); __G.__selProf[key]=(__G.__selProf[key]||0)+1; };"
@@ -726,17 +733,17 @@ static const char JD_DOCUMENT_SHIM[] =
     "    var tot=0; Object.keys(p).forEach(function(k){ tot+=p[k]; });"
     "    return 'selectors total='+tot+' distinct='+Object.keys(p).length+' top: '+ks.map(function(k){ return p[k]+'x['+k+']'; }).join('  '); };"
     "  var EB={"
-    "      get textContent(){ var h=this._h; return dom.textContent(h); },"
+    "      get textContent(){ var h=this._h; return __dom.textContent(h); },"
     /* ownerDocument: needed by jQuery's buildFragment to access document methods
      * from any element's context (elem.ownerDocument.createDocumentFragment()). */
     "      get ownerDocument(){ var h=this._h; return document; },"
-    "      set textContent(v){ var h=this._h; dom.setText(h, String(v)); },"
-    "      getAttribute: function(n){ var h=this._h; return dom.getAttribute(h, String(n)); },"
-    "      setAttribute: function(n,v){ var h=this._h; dom.setAttribute(h, String(n), String(v)); },"
-    "      removeAttribute: function(n){ var h=this._h; dom.removeAttribute(h, String(n)); },"
-    "      hasAttribute: function(n){ var h=this._h; return dom.getAttribute(h, String(n))!==null; },"
-    "      getAttributeNames: function(){ var h=this._h; return dom.attrNames(h); },"
-    "      hasAttributes: function(){ var h=this._h; return dom.attrNames(h).length>0; },"
+    "      set textContent(v){ var h=this._h; __dom.setText(h, String(v)); },"
+    "      getAttribute: function(n){ var h=this._h; return __dom.getAttribute(h, String(n)); },"
+    "      setAttribute: function(n,v){ var h=this._h; __dom.setAttribute(h, String(n), String(v)); },"
+    "      removeAttribute: function(n){ var h=this._h; __dom.removeAttribute(h, String(n)); },"
+    "      hasAttribute: function(n){ var h=this._h; return __dom.getAttribute(h, String(n))!==null; },"
+    "      getAttributeNames: function(){ var h=this._h; return __dom.attrNames(h); },"
+    "      hasAttributes: function(){ var h=this._h; return __dom.attrNames(h).length>0; },"
     /* attributes: a NamedNodeMap-ish view backed by the sealed dom methods.
      * Named access (attrs['onsubmit']) and indexed access (attrs[0]) both return
      * a minimal attr node {name,value,specified}; length/enumeration come from the
@@ -744,19 +751,19 @@ static const char JD_DOCUMENT_SHIM[] =
      * a missing 'attributes' aborted the whole library bundle. Identity-safe: only
      * this element's own attributes, never anything else. */
     "      get attributes(){ var h=this._h;"
-    "        function node(nm){ var v=dom.getAttribute(h,nm); if(v===null) return undefined;"
+    "        function node(nm){ var v=__dom.getAttribute(h,nm); if(v===null) return undefined;"
     "          return {name:nm,nodeName:nm,localName:nm,value:v,nodeValue:v,specified:true,expando:undefined}; }"
     "        return new Proxy({}, {"
-    "          get:function(t,p){ if(p==='length') return dom.attrNames(h).length;"
+    "          get:function(t,p){ if(p==='length') return __dom.attrNames(h).length;"
     "            if(p==='getNamedItem') return function(nm){ var r=node(String(nm)); return r===undefined?null:r; };"
-    "            if(p==='item') return function(i){ var ns=dom.attrNames(h); return i>=0&&i<ns.length?node(ns[i]):null; };"
-    "            if(p===Symbol.iterator) return function(){ return dom.attrNames(h).map(node)[Symbol.iterator](); };"
+    "            if(p==='item') return function(i){ var ns=__dom.attrNames(h); return i>=0&&i<ns.length?node(ns[i]):null; };"
+    "            if(p===Symbol.iterator) return function(){ return __dom.attrNames(h).map(node)[Symbol.iterator](); };"
     "            if(typeof p==='symbol') return undefined;"
-    "            if(/^[0-9]+$/.test(p)){ var ns=dom.attrNames(h); var i=+p; return i<ns.length?node(ns[i]):undefined; }"
+    "            if(/^[0-9]+$/.test(p)){ var ns=__dom.attrNames(h); var i=+p; return i<ns.length?node(ns[i]):undefined; }"
     "            return node(String(p)); },"
-    "          has:function(t,p){ if(typeof p!=='string') return false; if(/^[0-9]+$/.test(p)) return +p<dom.attrNames(h).length;"
-    "            return p==='length'||p==='item'||p==='getNamedItem'||dom.getAttribute(h,p)!==null; },"
-    "          ownKeys:function(){ var ns=dom.attrNames(h),k=[]; for(var i=0;i<ns.length;i++) k.push(String(i)); k.push('length'); return k; },"
+    "          has:function(t,p){ if(typeof p!=='string') return false; if(/^[0-9]+$/.test(p)) return +p<__dom.attrNames(h).length;"
+    "            return p==='length'||p==='item'||p==='getNamedItem'||__dom.getAttribute(h,p)!==null; },"
+    "          ownKeys:function(){ var ns=__dom.attrNames(h),k=[]; for(var i=0;i<ns.length;i++) k.push(String(i)); k.push('length'); return k; },"
     "          getOwnPropertyDescriptor:function(t,p){ return {enumerable:/^[0-9]+$/.test(p),configurable:true}; } }); },"
     /* dataset: data-* attributes via a Proxy, so reads like el.dataset.fooBar map to
      * the data-foo-bar attribute (missing => undefined, never a throw). Identity-safe:
@@ -765,20 +772,20 @@ static const char JD_DOCUMENT_SHIM[] =
     "        return new Proxy(typeof dm==='function'?Object.create(dm.prototype):{}, {"
     "        get:function(t,p){ if(typeof p!=='string') return undefined;"
     "          var k='data-'+p.replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();});"
-    "          var v=dom.getAttribute(h,k); return v===null?undefined:v; },"
+    "          var v=__dom.getAttribute(h,k); return v===null?undefined:v; },"
     "        has:function(t,p){ if(typeof p!=='string') return false;"
     "          var k='data-'+p.replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();});"
-    "          return dom.getAttribute(h,k)!==null; },"
+    "          return __dom.getAttribute(h,k)!==null; },"
     "        set:function(t,p,v){ if(typeof p==='string'){"
     "          var k='data-'+p.replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();});"
-    "          dom.setAttribute(h,k,String(v)); } return true; } }); },"
+    "          __dom.setAttribute(h,k,String(v)); } return true; } }); },"
      /* src/href reflect the attribute as a string ('' when absent) so common idioms
       * (img.src.substring(...), a.href) never read a property of undefined. The raw
       * attribute is returned (not a resolved absolute URL): no base-URL leak into JS. */
-     "      get src(){ var h=this._h; var v=dom.getAttribute(h,'src'); return v===null?'':v; },"
-     "      set src(v){ var h=this._h; dom.setAttribute(h,'src',String(v)); },"
-     "      get href(){ var h=this._h; var v=dom.getAttribute(h,'href'); return v===null?'':v; },"
-     "      set href(v){ var h=this._h; dom.setAttribute(h,'href',String(v)); },"
+     "      get src(){ var h=this._h; var v=__dom.getAttribute(h,'src'); return v===null?'':v; },"
+     "      set src(v){ var h=this._h; __dom.setAttribute(h,'src',String(v)); },"
+     "      get href(){ var h=this._h; var v=__dom.getAttribute(h,'href'); return v===null?'':v; },"
+     "      set href(v){ var h=this._h; __dom.setAttribute(h,'href',String(v)); },"
      "      get protocol(){ return anchorPart(this,'protocol'); },"
      "      set protocol(v){ urlShadow(this,'protocol',v); },"
      "      get host(){ return anchorPart(this,'host'); },"
@@ -800,44 +807,44 @@ static const char JD_DOCUMENT_SHIM[] =
       * fall back to the attribute when the property itself is unset. These are
       * identity-safe: they expose ONLY this element's own attributes, never anything
       * else, and the attribute values come from the document data with provenance. */
-     "      get checked(){ var h=this._h; var v=dom.getAttribute(h,'checked'); return v!==null; },"
-     "      set checked(v){ var h=this._h; if(v) dom.setAttribute(h,'checked','checked'); else dom.removeAttribute(h,'checked'); },"
+     "      get checked(){ var h=this._h; var v=__dom.getAttribute(h,'checked'); return v!==null; },"
+     "      set checked(v){ var h=this._h; if(v) __dom.setAttribute(h,'checked','checked'); else __dom.removeAttribute(h,'checked'); },"
      /* A <textarea>'s value is its child text until .value is written (HTML 4.10.11 dirty flag;
       * the written value rides the 'value' attribute like every other control here). */
-     "      get value(){ var h=this._h; var v=dom.getAttribute(h,'value');"
-     "        if(v===null&&String(dom.tagName(h)).toUpperCase()==='TEXTAREA') return String(dom.textContent(h)||'');"
+     "      get value(){ var h=this._h; var v=__dom.getAttribute(h,'value');"
+     "        if(v===null&&String(__dom.tagName(h)).toUpperCase()==='TEXTAREA') return String(__dom.textContent(h)||'');"
      "        return v===null?'':v; },"
-     "      set value(v){ var h=this._h; dom.setAttribute(h,'value',String(v)); },"
-     "      get defaultValue(){ var h=this._h; if(String(dom.tagName(h)).toUpperCase()==='TEXTAREA') return String(dom.textContent(h)||'');"
-     "        var v=dom.getAttribute(h,'value'); return v===null?'':v; },"
-     "      set defaultValue(v){ var h=this._h; if(String(dom.tagName(h)).toUpperCase()==='TEXTAREA') dom.setText(h,String(v));"
-     "        else dom.setAttribute(h,'value',String(v)); },"
-     "      get type(){ var h=this._h; var v=dom.getAttribute(h,'type'); return v===null?'text':v; },"
-     "      set type(v){ var h=this._h; dom.setAttribute(h,'type',String(v)); },"
-     "      get name(){ var h=this._h; var v=dom.getAttribute(h,'name'); return v===null?'':v; },"
-     "      set name(v){ var h=this._h; dom.setAttribute(h,'name',String(v)); },"
-     "      get disabled(){ var h=this._h; var v=dom.getAttribute(h,'disabled'); return v!==null; },"
-     "      set disabled(v){ var h=this._h; if(v) dom.setAttribute(h,'disabled','disabled'); else dom.removeAttribute(h,'disabled'); },"
-     "      get selected(){ var h=this._h; var v=dom.getAttribute(h,'selected'); return v!==null; },"
-     "      set selected(v){ var h=this._h; if(v) dom.setAttribute(h,'selected','selected'); else dom.removeAttribute(h,'selected'); },"
-     "      get tagName(){ var h=this._h; var t=dom.tagName(h); return t===null?null:String(t).toUpperCase(); },"
-     "      get localName(){ var h=this._h; var t=dom.tagName(h); return t===null?null:String(t).toLowerCase(); },"
-     "      get namespaceURI(){ var h=this._h; var t=dom.tagName(h); t=t===null?'':String(t).toLowerCase();"
+     "      set value(v){ var h=this._h; __dom.setAttribute(h,'value',String(v)); },"
+     "      get defaultValue(){ var h=this._h; if(String(__dom.tagName(h)).toUpperCase()==='TEXTAREA') return String(__dom.textContent(h)||'');"
+     "        var v=__dom.getAttribute(h,'value'); return v===null?'':v; },"
+     "      set defaultValue(v){ var h=this._h; if(String(__dom.tagName(h)).toUpperCase()==='TEXTAREA') __dom.setText(h,String(v));"
+     "        else __dom.setAttribute(h,'value',String(v)); },"
+     "      get type(){ var h=this._h; var v=__dom.getAttribute(h,'type'); return v===null?'text':v; },"
+     "      set type(v){ var h=this._h; __dom.setAttribute(h,'type',String(v)); },"
+     "      get name(){ var h=this._h; var v=__dom.getAttribute(h,'name'); return v===null?'':v; },"
+     "      set name(v){ var h=this._h; __dom.setAttribute(h,'name',String(v)); },"
+     "      get disabled(){ var h=this._h; var v=__dom.getAttribute(h,'disabled'); return v!==null; },"
+     "      set disabled(v){ var h=this._h; if(v) __dom.setAttribute(h,'disabled','disabled'); else __dom.removeAttribute(h,'disabled'); },"
+     "      get selected(){ var h=this._h; var v=__dom.getAttribute(h,'selected'); return v!==null; },"
+     "      set selected(v){ var h=this._h; if(v) __dom.setAttribute(h,'selected','selected'); else __dom.removeAttribute(h,'selected'); },"
+     "      get tagName(){ var h=this._h; var t=__dom.tagName(h); return t===null?null:String(t).toUpperCase(); },"
+     "      get localName(){ var h=this._h; var t=__dom.tagName(h); return t===null?null:String(t).toLowerCase(); },"
+     "      get namespaceURI(){ var h=this._h; var t=__dom.tagName(h); t=t===null?'':String(t).toLowerCase();"
      "        return t==='svg'?'http://www.w3.org/2000/svg':t==='math'?'http://www.w3.org/1998/Math/MathML':'http://www.w3.org/1999/xhtml'; },"
      "      get prefix(){ return null; },"
-    "      get id(){ var h=this._h; var v=dom.getAttribute(h,'id'); return v===null?'':v; },"
-    "      set id(v){ var h=this._h; dom.setAttribute(h,'id',String(v)); },"
-    "      get className(){ var h=this._h; var v=dom.getAttribute(h,'class'); return v===null?'':v; },"
-    "      set className(v){ var h=this._h; dom.setAttribute(h,'class',String(v)); },"
-     "      set innerHTML(v){ var h=this._h; dom.setInnerHtml(h, String(v));"
+    "      get id(){ var h=this._h; var v=__dom.getAttribute(h,'id'); return v===null?'':v; },"
+    "      set id(v){ var h=this._h; __dom.setAttribute(h,'id',String(v)); },"
+    "      get className(){ var h=this._h; var v=__dom.getAttribute(h,'class'); return v===null?'':v; },"
+    "      set className(v){ var h=this._h; __dom.setAttribute(h,'class',String(v)); },"
+     "      set innerHTML(v){ var h=this._h; __dom.setInnerHtml(h, String(v));"
      "        if(typeof __G.__ceTouch==='function') __G.__ceTouch([wrap(h)]); },"
-     "      get innerHTML(){ var h=this._h; return dom.getInnerHtml(h); },"
-     "      get innerText(){ var h=this._h; return dom.textContent(h); },"
-     "      set innerText(v){ var h=this._h; dom.setText(h, String(v)); },"
+     "      get innerHTML(){ var h=this._h; return __dom.getInnerHtml(h); },"
+     "      get innerText(){ return __G.__innerText(this); },"
+     "      set innerText(v){ __G.__setInnerText(this, v===null?'':v); },"
     /* A DocumentFragment carries its collected children in __frag; appending the
      * fragment re-parents each child (its contents), never the fragment node. */
     "      appendChild: function(c){ var h=this._h; insAt(h,nodesOf(c),null); return c; },"
-    "      removeChild: function(c){ var h=this._h; if(c&&c._h!==undefined){ dom.removeChild(h,c._h);"
+    "      removeChild: function(c){ var h=this._h; if(c&&c._h!==undefined){ __dom.removeChild(h,c._h);"
     "        if(typeof __G.__ceTouch==='function') __G.__ceTouch([c]); } return c; },"
     "      insertBefore: function(n,ref){ var h=this._h; insAt(h,nodesOf(n),(ref&&ref._h!==undefined)?ref._h:null); return n; },"
     /* DOM 4.4 normalize(): adjacent Text nodes merge, empty ones go; recursive, bounded. */
@@ -849,57 +856,58 @@ static const char JD_DOCUMENT_SHIM[] =
     "              if(m) c.nodeValue=d; } }"
     "          else if(c.nodeType===1&&typeof c.normalize==='function') c.normalize();"
     "          c=n; } },"
-    "      replaceChild: function(nw,old){ var h=this._h; if(old&&old._h!==undefined&&dom.parent(old._h)===h){"
-    "        insAt(h,nodesOf(nw),old._h); dom.removeChild(h,old._h); } return old; },"
+    "      replaceChild: function(nw,old){ var h=this._h; if(old&&old._h!==undefined&&__dom.parent(old._h)===h){"
+    "        insAt(h,nodesOf(nw),old._h); __dom.removeChild(h,old._h); } return old; },"
     "      append: function(){ var h=this._h; for(var i=0;i<arguments.length;i++) insAt(h,nodesOf(arguments[i]),null); },"
-    "      prepend: function(){ var h=this._h; var f=dom.childNode(h,false);"
+    "      prepend: function(){ var h=this._h; var f=__dom.childNode(h,false);"
     "        for(var i=0;i<arguments.length;i++) insAt(h,nodesOf(arguments[i]),f); },"
-    "      before: function(){ var h=this._h; var p=dom.parent(h); if(p===null) return;"
+    "      before: function(){ var h=this._h; var p=__dom.parent(h); if(p===null) return;"
     "        for(var i=0;i<arguments.length;i++) insAt(p,nodesOf(arguments[i]),h); },"
-    "      after: function(){ var h=this._h; var p=dom.parent(h); if(p===null) return; var nx=dom.siblingNode(h,false);"
+    "      after: function(){ var h=this._h; var p=__dom.parent(h); if(p===null) return; var nx=__dom.siblingNode(h,false);"
     "        for(var i=0;i<arguments.length;i++) insAt(p,nodesOf(arguments[i]),nx); },"
-    "      replaceWith: function(){ var h=this._h; var p=dom.parent(h); if(p===null) return; var nx=dom.siblingNode(h,false);"
-    "        dom.removeChild(p,h); for(var i=0;i<arguments.length;i++) insAt(p,nodesOf(arguments[i]),nx); },"
-    "      replaceChildren: function(){ var h=this._h; var c=dom.childNode(h,false), guard=0;"
-    "        while(c!==null&&guard++<100000){ dom.removeChild(h,c); c=dom.childNode(h,false); }"
+    "      replaceWith: function(){ var h=this._h; var p=__dom.parent(h); if(p===null) return; var nx=__dom.siblingNode(h,false);"
+    "        __dom.removeChild(p,h); for(var i=0;i<arguments.length;i++) insAt(p,nodesOf(arguments[i]),nx); },"
+    "      replaceChildren: function(){ var h=this._h; var c=__dom.childNode(h,false), guard=0;"
+    "        while(c!==null&&guard++<100000){ __dom.removeChild(h,c); c=__dom.childNode(h,false); }"
     "        for(var i=0;i<arguments.length;i++) insAt(h,nodesOf(arguments[i]),null); },"
-    "      remove: function(){ var h=this._h; var p=dom.parent(h); if(p!==null) dom.removeChild(p,h); },"
-     "      cloneNode: function(deep){ var h=this._h; var c=dom.cloneNode(h, !!deep); return c===null?null:wrap(c); },"
-    "      get parentNode(){ var h=this._h; var p=dom.parent(h); if(p===null) return null; return shRoot(h,p)||wrap(p); },"
-    "      get parentElement(){ var h=this._h; var p=dom.parent(h); return p===null||shRoot(h,p)?null:wrap(p); },"
-    "      get firstChild(){ var h=this._h; var c=dom.childNode(h,false); return c===null?null:wrap(c); },"
-    "      get firstElementChild(){ var h=this._h; var c=dom.firstChild(h); return c===null?null:wrap(c); },"
-    "      get nextSibling(){ var h=this._h; var s=dom.siblingNode(h,false); return s===null?null:wrap(s); },"
-    "      get nextElementSibling(){ var h=this._h; var s=dom.nextSibling(h); return s===null?null:wrap(s); },"
-    "      get lastChild(){ var h=this._h; var c=dom.childNode(h,true); return c===null?null:wrap(c); },"
-    "      get lastElementChild(){ var h=this._h; var c=dom.firstChild(h),l=null; while(c!==null){ l=c; c=dom.nextSibling(c); } return l===null?null:wrap(l); },"
-    "      get children(){ var h=this._h; var r=[]; var c=dom.firstChild(h); while(c!==null){ r.push(wrap(c)); c=dom.nextSibling(c); } return r; },"
-    "      get childNodes(){ var h=this._h; var r=[]; var c=dom.childNode(h,false); while(c!==null){ r.push(wrap(c)); c=dom.siblingNode(c,false); } return r; },"
-    "      get childElementCount(){ var h=this._h; var n=0; var c=dom.firstChild(h); while(c!==null){ n++; c=dom.nextSibling(c); } return n; },"
-    "      hasChildNodes: function(){ var h=this._h; return dom.childNode(h,false)!==null; },"
+    "      remove: function(){ var h=this._h; var p=__dom.parent(h); if(p!==null) __dom.removeChild(p,h); },"
+     "      cloneNode: function(deep){ var h=this._h; var c=__dom.cloneNode(h, !!deep); if(c===null) return null; c=wrap(c);"
+     "        if(typeof __G.__ceCloned==='function') __G.__ceCloned(this,c); return c; },"
+    "      get parentNode(){ var h=this._h; var p=__dom.parent(h); if(p===null) return null; return shRoot(h,p)||wrap(p); },"
+    "      get parentElement(){ var h=this._h; var p=__dom.parent(h); if(p===null||shRoot(h,p)) return null; p=wrap(p); return p&&p.nodeType===1?p:null; },"
+    "      get firstChild(){ var h=this._h; var c=__dom.childNode(h,false); return c===null?null:wrap(c); },"
+    "      get firstElementChild(){ var h=this._h; var c=__dom.firstChild(h); return c===null?null:wrap(c); },"
+    "      get nextSibling(){ var h=this._h; var s=__dom.siblingNode(h,false); return s===null?null:wrap(s); },"
+    "      get nextElementSibling(){ var h=this._h; var s=__dom.nextSibling(h); return s===null?null:wrap(s); },"
+    "      get lastChild(){ var h=this._h; var c=__dom.childNode(h,true); return c===null?null:wrap(c); },"
+    "      get lastElementChild(){ var h=this._h; var c=__dom.firstChild(h),l=null; while(c!==null){ l=c; c=__dom.nextSibling(c); } return l===null?null:wrap(l); },"
+    "      get children(){ var h=this._h; var r=[]; var c=__dom.firstChild(h); while(c!==null){ r.push(wrap(c)); c=__dom.nextSibling(c); } return r; },"
+    "      get childNodes(){ var h=this._h; var r=[]; var c=__dom.childNode(h,false); while(c!==null){ r.push(wrap(c)); c=__dom.siblingNode(c,false); } return r; },"
+    "      get childElementCount(){ var h=this._h; var n=0; var c=__dom.firstChild(h); while(c!==null){ n++; c=__dom.nextSibling(c); } return n; },"
+    "      hasChildNodes: function(){ var h=this._h; return __dom.childNode(h,false)!==null; },"
     /* The document node has no handle: it contains o when o's ancestor chain reaches its root
      * element (DOM 4.4 inclusive descendant). */
     "      contains: function(o){ var h=this._h; if(!o) return false; if(o===this) return true;"
     "        if(o._h===undefined) return false;"
     "        if(h===undefined){ if(this.nodeType!==9||!this.documentElement) return false; h=this.documentElement._h; }"
-    "        for(var p=o._h;p!==null&&p!==undefined;){ if(p===h) return true; p=dom.parent(p); } return false; },"
-     "      getElementsByTagName: function(t){ var h=this._h; return wrapList(dom.querySelectorAll(h, String(t))); },"
-     "      getElementsByClassName: function(c){ var h=this._h; return wrapList(dom.querySelectorAll(h, '.'+String(c))); },"
+    "        for(var p=o._h;p!==null&&p!==undefined;){ if(p===h) return true; p=__dom.parent(p); } return false; },"
+     "      getElementsByTagName: function(t){ var h=this._h; return wrapList(__dom.querySelectorAll(h, String(t))); },"
+     "      getElementsByClassName: function(c){ var h=this._h; return wrapList(__dom.querySelectorAll(h, '.'+String(c))); },"
       "      addEventListener: function(t,fn,o){ var h=this._h; __G.__evAdd('n'+h,t,fn,o); },"
       "      removeEventListener: function(t,fn,o){ var h=this._h; __G.__evRemove('n'+h,t,fn,o); },"
       "      dispatchEvent: function(ev){ var h=this._h; return __G.__evDispatch('n'+h,ev); },"
-    "      querySelector: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('qs',s); return wrap(dom.querySelector(h, String(s))); },"
-    "      querySelectorAll: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('qsa',s); return wrapList(dom.querySelectorAll(h, String(s))); },"
-    "      matches: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('mt',s); return dom.matches(h, String(s)); },"
-    "      webkitMatchesSelector: function(s){ var h=this._h; return dom.matches(h, String(s)); },"
-    "      closest: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('cl',s); return wrap(dom.closest(h, String(s))); },"
+    "      querySelector: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('qs',s); return wrap(__dom.querySelector(h, String(s))); },"
+    "      querySelectorAll: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('qsa',s); return wrapList(__dom.querySelectorAll(h, String(s))); },"
+    "      matches: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('mt',s); return __dom.matches(h, String(s)); },"
+    "      webkitMatchesSelector: function(s){ var h=this._h; return __dom.matches(h, String(s)); },"
+    "      closest: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('cl',s); return wrap(__dom.closest(h, String(s))); },"
     "      focus: function(){ if(typeof __G.__elFocus==='function') __G.__elFocus(this); },"
     "      blur: function(){ if(typeof __G.__elBlur==='function') __G.__elBlur(this); },"
     /* HTML 6.4.4: synthetic click + activation behaviour (js_dom_ext.c, __elClick). */
     "      click: function(){ if(typeof __G.__elClick==='function') __G.__elClick(this); },"
      "      scrollIntoView: function(a){ var h=this._h; if(typeof __G.__scrollIntoView==='function') __G.__scrollIntoView(h,a); },"
      "      getBoundingClientRect: function(){ var h=this._h; return gBox(h); },"
-     "      getClientRects: function(){ var h=this._h; return dom.rect(h)?[gBox(h)]:[]; },"
+     "      getClientRects: function(){ var h=this._h; return __dom.rect(h)?[gBox(h)]:[]; },"
       "      get offsetWidth(){ var h=this._h; return gRect(h)[2]; }, get offsetHeight(){ var h=this._h; return gRect(h)[3]; },"
       "      get offsetLeft(){ return gOffset(this,0); }, get offsetTop(){ return gOffset(this,1); },"
       "      get offsetParent(){ return gOffParent(this); },"
@@ -915,8 +923,8 @@ static const char JD_DOCUMENT_SHIM[] =
      * element). sup is the attribute's supported-token set; null (classList) => supports() throws
      * TypeError, as the spec says for a list without supported tokens. */
     "      __tokList:function(attr,sup){ var h=this._h;"
-    "        function toks(){ var c=dom.getAttribute(h,attr); return c?c.split(/\\s+/).filter(Boolean):[]; }"
-    "        function put(a){ dom.setAttribute(h,attr,a.join(' ')); }"
+    "        function toks(){ var c=__dom.getAttribute(h,attr); return c?c.split(/\\s+/).filter(Boolean):[]; }"
+    "        function put(a){ __dom.setAttribute(h,attr,a.join(' ')); }"
     "        var L={ contains:function(x){ return toks().indexOf(String(x))>=0; },"
     "          add:function(){ var t=toks(); for(var i=0;i<arguments.length;i++){var x=String(arguments[i]); if(t.indexOf(x)<0)t.push(x);} put(t); },"
     "          remove:function(){ var t=toks(); for(var i=0;i<arguments.length;i++){var j=t.indexOf(String(arguments[i])); if(j>=0)t.splice(j,1);} put(t); },"
@@ -928,44 +936,46 @@ static const char JD_DOCUMENT_SHIM[] =
     "          entries:function(){ return toks().entries(); },"
     "          supports:function(x){ if(!sup) throw new TypeError(\"DOMTokenList has no supported tokens.\");"
     "            return sup.indexOf(String(x).toLowerCase())>=0; },"
-    "          toString:function(){ return dom.getAttribute(h,attr)||''; } };"
-    "        Object.defineProperty(L,'value',{get:function(){ return dom.getAttribute(h,attr)||''; },"
-    "          set:function(v){ dom.setAttribute(h,attr,String(v)); }});"
+    "          toString:function(){ return __dom.getAttribute(h,attr)||''; } };"
+    "        Object.defineProperty(L,'value',{get:function(){ return __dom.getAttribute(h,attr)||''; },"
+    "          set:function(v){ __dom.setAttribute(h,attr,String(v)); }});"
     "        Object.defineProperty(L,Symbol.iterator,{value:function(){ return toks()[Symbol.iterator](); }});"
     "        return new Proxy(L,{ get:function(t,p){ if(typeof p==='string'&&/^[0-9]+$/.test(p)){ var v=toks()[+p]; return v; }"
     "          return t[p]; } }); },"
+    "      set classList(v){ this.setAttribute('class',String(v)); },"
     "      get classList(){ return this.__tokList('class',null); },"
     "      get sandbox(){ return this.tagName==='IFRAME'?this.__tokList('sandbox',['allow-downloads','allow-forms',"
     "        'allow-modals','allow-orientation-lock','allow-pointer-lock','allow-popups','allow-popups-to-escape-sandbox',"
     "        'allow-presentation','allow-same-origin','allow-scripts','allow-top-navigation',"
     "        'allow-top-navigation-by-user-activation','allow-top-navigation-to-custom-protocols']):undefined; },"
-    "      set sandbox(v){ if(this.tagName==='IFRAME') dom.setAttribute(this._h,'sandbox',String(v)); },"
-    "      get rel(){ var v=dom.getAttribute(this._h,'rel'); return v===null?'':v; },"
-    "      set rel(v){ dom.setAttribute(this._h,'rel',String(v)); },"
+    "      set sandbox(v){ if(this.tagName==='IFRAME') __dom.setAttribute(this._h,'sandbox',String(v)); },"
+    "      get rel(){ var v=__dom.getAttribute(this._h,'rel'); return v===null?'':v; },"
+    "      set rel(v){ __dom.setAttribute(this._h,'rel',String(v)); },"
     "      get relList(){ var t=this.tagName;"
     "        if(t==='LINK') return this.__tokList('rel',['alternate','dns-prefetch','icon','manifest','modulepreload',"
     "          'next','pingback','preconnect','prefetch','preload','search','stylesheet']);"
     "        if(t==='A'||t==='AREA'||t==='FORM') return this.__tokList('rel',['noreferrer','noopener','opener']);"
     "        return undefined; },"
     /* style write-through (spec/js_dom.md 7j): el.style reads/writes the real
-     * `style` attribute via dom.getAttribute/setAttribute, so the next
+     * `style` attribute via __dom.getAttribute/setAttribute, so the next
      * pv_build_styled sees JS mutations and OP_TICK/OP_EVENT repaints them.
      * camelCase<->kebab-case converted. Cached per wrapper (same identity). */
+    "      set style(v){ this.style.cssText=String(v); },"
     "      get style(){ var h=this._h; if(this._style) return this._style;"
     "        function kebab(k){ return String(k).replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();}); }"
-    "        function parse(){ var s=null; try{ s=dom.getAttribute(h,'style'); }catch(e){} var m={}; if(!s) return m;"
+    "        function parse(){ var s=null; try{ s=__dom.getAttribute(h,'style'); }catch(e){} var m={}; if(!s) return m;"
     "          var parts=s.split(';'); for(var i=0;i<parts.length;i++){ var d=parts[i], ix=d.indexOf(':');"
     "            if(ix<0) continue; var k=d.slice(0,ix).trim().toLowerCase(), v=d.slice(ix+1).trim();"
     "            if(k) m[k]=v; } return m; }"
     "        function ser(m){ var a=[]; for(var k in m) if(Object.prototype.hasOwnProperty.call(m,k)) a.push(k+': '+m[k]);"
-    "          try{ dom.setAttribute(h,'style',a.length?a.join('; ')+';':''); }catch(e){} }"
+    "          try{ __dom.setAttribute(h,'style',a.length?a.join('; ')+';':''); }catch(e){} }"
     "        function put(m,k,v){ var s=(v===null||v===undefined)?'':String(v); if(s==='') delete m[k]; else m[k]=s; }"
     "        var base={ setProperty:function(k,v){ var m=parse(); put(m,kebab(k).toLowerCase(),v); ser(m); },"
     "          getPropertyValue:function(k){ var m=parse(); var v=m[kebab(k).toLowerCase()]; return v===undefined?'':v; },"
     "          removeProperty:function(k){ var m=parse(); var kk=kebab(k).toLowerCase(); var v=m[kk];"
     "            if(v!==undefined){ delete m[kk]; ser(m); } return v===undefined?'':v; } };"
-    "        Object.defineProperty(base,'cssText',{get:function(){ var v=null; try{ v=dom.getAttribute(h,'style'); }catch(e){}"
-    "          return v===null?'':v; }, set:function(v){ try{ dom.setAttribute(h,'style',String(v)); }catch(e){} }});"
+    "        Object.defineProperty(base,'cssText',{get:function(){ var v=null; try{ v=__dom.getAttribute(h,'style'); }catch(e){}"
+    "          return v===null?'':v; }, set:function(v){ try{ __dom.setAttribute(h,'style',String(v)); }catch(e){} }});"
     /* `prop in style` (GSAP's "is this a CSS property" test): the parser's verdict on
      * `prop: inherit`, a CSS-wide keyword being valid in every property it knows. */
     "        function known(p){ var c=__G.__styleHas||(__G.__styleHas=Object.create(null)); if(p in c) return c[p];"
@@ -976,7 +986,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "          get:function(t,p){ if(p in t) return t[p];"
     "            if(typeof p==='string'){ var m=parse(); var v=m[kebab(p).toLowerCase()]; return v===undefined?'':v; }"
     "            return undefined; },"
-    "          set:function(t,p,v){ if(p==='cssText'){ try{ dom.setAttribute(h,'style',String(v)); }catch(e){} return true; }"
+    "          set:function(t,p,v){ if(p==='cssText'){ try{ __dom.setAttribute(h,'style',String(v)); }catch(e){} return true; }"
     "            if(typeof p==='string'){ var m=parse(); put(m,kebab(p).toLowerCase(),v); ser(m); return true; }"
     "            t[p]=v; return true; } });"
     "        Object.defineProperty(this,'_style',{value:px,configurable:true}); return px; }"
@@ -985,9 +995,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "    if (h===null||h===undefined) return null;"
     "    if (h in __wc) return __wc[h];"
     /* Text / comment handles get their own wrapper (js_dom_ext __wrapChar). */
-    "    var kd=dom.nodeKind(h);"
+    "    var kd=__dom.nodeKind(h);"
     "    if ((kd===3||kd===8)&&typeof __G.__wrapChar==='function') return (__wc[h]=__G.__wrapChar(h,kd));"
-    "    var tn0=dom.tagName(h), tl=tn0?String(tn0).toLowerCase():'';"
+    "    var tn0=__dom.tagName(h), tl=tn0?String(tn0).toLowerCase():'';"
     "    var el={_h:h, nodeType:1, ELEMENT_NODE:1, nodeValue:null};"
     /* HTMLMediaElement facade for <video>/<audio>: identity-safe stubs so
      * player scripts (canPlayType feature-detection, play/pause, muted/loop
@@ -1011,14 +1021,12 @@ static const char JD_DOCUMENT_SHIM[] =
     "      el.buffered=tr; el.played=tr; el.seekable=tr;"
     "      el.textTracks={length:0,onaddtrack:null};"
     "      el.addTextTrack=function(){ return {mode:'disabled',cues:[],addCue:function(){},removeCue:function(){}}; };"
-    "      function battr(nm){ Object.defineProperty(el,nm,{get:function(){return dom.getAttribute(h,nm)!==null;},"
-    "        set:function(v){ if(v) dom.setAttribute(h,nm,nm); else dom.removeAttribute(h,nm); }}); }"
+    "      function battr(nm){ Object.defineProperty(el,nm,{get:function(){return __dom.getAttribute(h,nm)!==null;},"
+    "        set:function(v){ if(v) __dom.setAttribute(h,nm,nm); else __dom.removeAttribute(h,nm); }}); }"
     "      battr('muted'); battr('autoplay'); battr('loop'); battr('controls'); battr('playsinline');"
-    "      Object.defineProperty(el,'poster',{get:function(){var v=dom.getAttribute(h,'poster');return v===null?'':v;},"
-    "        set:function(v){ dom.setAttribute(h,'poster',String(v)); }});"
-    "      Object.defineProperty(el,'currentSrc',{configurable:true,get:function(){ var v=dom.getAttribute(h,'src');"
-    "        if(v!==null) return v; var s=dom.querySelector(h,'source');"
-    "        if(s!==null){ var sv=dom.getAttribute(s,'src'); if(sv!==null) return sv; } return ''; }});"
+    "      Object.defineProperty(el,'currentSrc',{configurable:true,get:function(){ var v=__dom.getAttribute(h,'src');"
+    "        if(v!==null) return v; var s=__dom.querySelector(h,'source');"
+    "        if(s!==null){ var sv=__dom.getAttribute(s,'src'); if(sv!==null) return sv; } return ''; }});"
     "      ['play','pause','ended','timeupdate','canplay','canplaythrough','loadedmetadata','loadeddata',"
     "       'durationchange','volumechange','playing','waiting','seeking','seeked','stalled','suspend',"
     "       'abort','emptied','ratechange'].forEach(function(t){ __G.__evHandlerProps(el,'n'+h,[t]); });"
@@ -1031,11 +1039,11 @@ static const char JD_DOCUMENT_SHIM[] =
      * supported" answer), buffer area capped at 1 megapixel (worker memory). */
     "    if(tl==='img'&&__G.__imgWire) __G.__imgWire(el,h);"
     "    (function(){ if(tl!=='canvas') return; if(__G.__c2dWire){ __G.__c2dWire(el,h); return; }"
-    "      function dim(a,d){ var v=parseInt(dom.getAttribute(h,a),10); return (isFinite(v)&&v>=0)?v:d; }"
+    "      function dim(a,d){ var v=parseInt(__dom.getAttribute(h,a),10); return (isFinite(v)&&v>=0)?v:d; }"
     "      Object.defineProperty(el,'width',{get:function(){ return dim('width',300); },"
-    "        set:function(v){ dom.setAttribute(h,'width',String(Math.max(0,v|0))); }});"
+    "        set:function(v){ __dom.setAttribute(h,'width',String(Math.max(0,v|0))); }});"
     "      Object.defineProperty(el,'height',{get:function(){ return dim('height',150); },"
-    "        set:function(v){ dom.setAttribute(h,'height',String(Math.max(0,v|0))); }});"
+    "        set:function(v){ __dom.setAttribute(h,'height',String(Math.max(0,v|0))); }});"
     "      var c2=null;"
     "      el.getContext=function(t){ if(String(t)!=='2d') return null;"
     "        if(c2===null&&__G.__CanvasCtx){ var w=el.width, hh=el.height;"
@@ -1049,7 +1057,7 @@ static const char JD_DOCUMENT_SHIM[] =
     /* The content lives in a detached holder element, so its nodes are REAL (sibling links,
      * native cloneNode); innerHTML parses into the holder instead of the template's children. */
     "    (function(){ if(tl!=='template') return;"
-    "      var tc=null, hold=null; function holder(){ if(hold===null){ hold=__G.document.createElement('div'); dom.takeTemplate(h,hold._h); } return hold; }"
+    "      var tc=null, hold=null; function holder(){ if(hold===null){ hold=__G.document.createElement('div'); __dom.takeTemplate(h,hold._h); } return hold; }"
     "      Object.defineProperty(el,'content',{get:function(){ if(tc===null) tc=mkHolderFrag(holder());"
     "        return tc; }});"
     "      Object.defineProperty(el,'innerHTML',{configurable:true,get:function(){ return holder().innerHTML; },"
@@ -1075,13 +1083,13 @@ static const char JD_DOCUMENT_SHIM[] =
     "      loadCbs.push({f:fn,t:type,tg:tg}); return 1; }"
     "  function delL(type,fn,tg){ if(!isLoadType(type)) return; var i=lcIdx(type,fn,tg); if(i>=0) loadCbs.splice(i,1); }"
     "  var d={"
-    "    getElementById: function(id){ return wrap(dom.getElementById(String(id))); },"
-    "    getElementsByTagName: function(t){ return wrapList(dom.getByTag(String(t))); },"
+    "    getElementById: function(id){ return wrap(__dom.getElementById(String(id))); },"
+    "    getElementsByTagName: function(t){ t=String(t); return wrapList(t==='*'?__dom.querySelectorAll(-1,t):__dom.getByTag(t)); },"
     "    getElementsByClassName: function(c){ c=String(c).trim().split(/\\s+/);"
-    "      if(c.length===1&&!/^[A-Za-z_][\\w-]*$/.test(c[0])) return wrapList(dom.getByClass(c[0]));"
-    "      return wrapList(dom.querySelectorAll(null,c.map(function(x){ return '.'+__G.CSS.escape(x); }).join(''))); },"
-    "    createElement: function(t){ return wrap(dom.createElement(String(t))); },"
-    "    createElementCustom: function(t){ var el=wrap(dom.createElement(String(t)));"
+    "      if(c.length===1&&!/^[A-Za-z_][\\w-]*$/.test(c[0])) return wrapList(__dom.getByClass(c[0]));"
+    "      return wrapList(__dom.querySelectorAll(-1,c.map(function(x){ return '.'+__G.CSS.escape(x); }).join(''))); },"
+    "    createElement: function(t){ return wrap(__dom.createElement(String(t))); },"
+    "    createElementCustom: function(t){ var el=wrap(__dom.createElement(String(t)));"
     "      var ce=g.customElements; if(ce && ce._defs && ce._defs[t]){"
     "        try{ var ctor=ce._defs[t]; if(typeof ctor==='function'){"
     "          var inst=Object.create(ctor.prototype); ctor.call(inst);"
@@ -1091,7 +1099,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "        }}catch(e){}"
     "      } return el;"
     "    },"
-    "    createTextNode: function(t){ return wrap(dom.createChar(3,String(t))); },"
+    "    createTextNode: function(t){ return wrap(__dom.createChar(3,String(t))); },"
     "    addEventListener: function(type,fn,o){ if(!addL(String(type),fn,'d')) __G.__evAdd('d',type,fn,o); },"
     /* Node identity of the document itself: Sizzle/jQuery's setDocument gates on
      * 9===doc.nodeType && doc.documentElement before it binds its internal document
@@ -1115,9 +1123,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "      insertBefore:function(n,ref){return n;}, hasChildNodes:function(){return false;} } },"
     "  };"
     "  Object.defineProperty(d,'defaultView',{get:function(){return __G;},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'title',{get:function(){return dom.getTitle();},"
-    "    set:function(v){dom.setTitle(String(v));},enumerable:true,configurable:true});"
-    "  function tagOne(t){ var a=dom.getByTag(t); return a.length?wrap(a[0]):null; }"
+    "  Object.defineProperty(d,'title',{get:function(){return __dom.getTitle();},"
+    "    set:function(v){__dom.setTitle(String(v));},enumerable:true,configurable:true});"
+    "  function tagOne(t){ var a=__dom.getByTag(t); return a.length?wrap(a[0]):null; }"
     "  Object.defineProperty(d,'body',{get:function(){return tagOne('body');},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'head',{get:function(){return tagOne('head');},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'documentElement',{get:function(){return tagOne('html');},enumerable:true,configurable:true});"
@@ -1159,13 +1167,13 @@ static const char JD_DOCUMENT_SHIM[] =
     "  __G.__ckDump=function(){ return __ckSer(); };"
     "  Object.defineProperty(d,'cookie',{get:function(){return __ckSer();},set:function(v){__ckAssign(v);},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'referrer',{get:function(){return '';},enumerable:true,configurable:true});"
-    "  d.querySelector=function(s){ return wrap(dom.querySelector(-1, String(s))); };"
-    "  d.querySelectorAll=function(s){ return wrapList(dom.querySelectorAll(-1, String(s))); };"
-    "  d.getElementsByName=function(n){ return wrapList(dom.querySelectorAll(-1, '[name=\"'+String(n).replace(/\"/g,'')+'\"]')); };"
+    "  d.querySelector=function(s){ return wrap(__dom.querySelector(-1, String(s))); };"
+    "  d.querySelectorAll=function(s){ return wrapList(__dom.querySelectorAll(-1, String(s))); };"
+    "  d.getElementsByName=function(n){ return wrapList(__dom.querySelectorAll(-1, '[name=\"'+String(n).replace(/\"/g,'')+'\"]')); };"
     /* createElementNS: the namespace is ignored (SVG/MathML become plain elements),
      * enough to keep scripts that build namespaced nodes from throwing. */
-    "  d.createElementNS=function(ns,t){ return wrap(dom.createElement(String(t))); };"
-    "  d.createComment=function(t){ return wrap(dom.createChar(8,String(t))); };"
+    "  d.createElementNS=function(ns,t){ return wrap(__dom.createElement(String(t))); };"
+    "  d.createComment=function(t){ return wrap(__dom.createChar(8,String(t))); };"
     /* DocumentFragment: collects appended element children in __frag; a real node's
      * appendChild/insertBefore re-parents those children (see wrap()). Complete
      * enough (cloneNode/lastChild/removeChild/insertBefore) that library feature
@@ -1195,7 +1203,11 @@ static const char JD_DOCUMENT_SHIM[] =
     "          if(p!==base&&!busy){ var pd=protoLookup(p,n);"
     "            if(pd&&pd.get&&pd.get!==ng){ busy=true; try{ return pd.get.call(s); }finally{ busy=false; } }"
     "            if(pd&&!pd.get&&('value' in pd)) return pd.value; } return g.call(s); };"
-    "        Object.defineProperty(ng,'_orig',{value:g}); Object.defineProperty(f,n,{configurable:true,enumerable:d.enumerable,get:ng,set:st}); }"
+    "        var busyS=false, ns=st&&function(v){ var s=(this&&typeof this==='object')?this:f, p=Object.getPrototypeOf(s);"
+    "          if(p!==base&&!busyS){ var pd=protoLookup(p,n);"
+    "            if(pd&&pd.set&&pd.set!==ns){ busyS=true; try{ pd.set.call(s,v); }finally{ busyS=false; } return; } } st.call(s,v); };"
+    "        if(ns) Object.defineProperty(ns,'_orig',{value:st});"
+    "        Object.defineProperty(ng,'_orig',{value:g}); Object.defineProperty(f,n,{configurable:true,enumerable:d.enumerable,get:ng,set:ns}); }"
     "      else if(typeof d.value==='function'){ var fn=d.value, busyF=false;"
     "        var nf=function(){ var s=(this&&typeof this==='object')?this:f, p=Object.getPrototypeOf(s);"
     "          if(p!==base&&!busyF){ var pd=protoLookup(p,n);"
@@ -1203,6 +1215,8 @@ static const char JD_DOCUMENT_SHIM[] =
     "          return fn.apply(s,arguments); };"
     "        Object.defineProperty(nf,'_orig',{value:fn}); Object.defineProperty(f,n,{configurable:true,enumerable:d.enumerable,writable:true,value:nf}); } });"
     "    return f; }"
+    "  function fragProto(f,n){ var C=__G[n]; if(typeof C==='function'&&C.prototype) Object.setPrototypeOf(f,C.prototype);"
+    "    return __G.__fragFill?__G.__fragFill(f):f; }"
     "  function mkFrag(){ var kids=[]; var fk=null;"
     "    function fkey(){ if(fk===null){ fk='oF'+(++fragSeq); __G.__objRegister('F'+fragSeq,f); } return fk; }"
     "function flat(a){ var out=[]; for(var i=0;i<a.length;i++){ var c=a[i];"
@@ -1226,13 +1240,13 @@ static const char JD_DOCUMENT_SHIM[] =
     "    append:function(){ var l=flat(arguments); for(var i=0;i<l.length;i++) kids.push(l[i]); },"
     "    prepend:function(){ var l=flat(arguments); kids.splice.apply(kids,[0,0].concat(l)); },"
     "    cloneNode:function(deep){ var g2=mkFrag(); if(deep){ for(var i=0;i<kids.length;i++){ var k=kids[i]; g2.__frag.push(k&&k.cloneNode?k.cloneNode(true):k); } } return g2; },"
-    "    get childNodes(){ return kids.slice(); }, get children(){ return kids.slice(); },"
+    "    get childNodes(){ return kids.slice(); }, get children(){ return kids.filter(function(k){ return k&&k.nodeType===1; }); },"
     "    get firstChild(){ return kids.length?kids[0]:null; },"
     "    get lastChild(){ return kids.length?kids[kids.length-1]:null; },"
-    "    get childElementCount(){ return kids.length; }, hasChildNodes:function(){ return kids.length>0; },"
+    "    get childElementCount(){ return this.children.length; }, hasChildNodes:function(){ return kids.length>0; },"
     "    getElementById:function(id){ var r=fq('[id=\\\"'+String(id).replace(/[\\\"\\\\]/g,'\\\\$&')+'\\\"]',true); return r.length?r[0]:null; },"
     "    get firstElementChild(){ for(var i=0;i<kids.length;i++) if(kids[i]&&kids[i].nodeType===1) return kids[i]; return null; },"
-    "    querySelector:function(s){ var r=fq(String(s),true); return r.length?r[0]:null; }, querySelectorAll:function(s){ return fq(String(s),false); } }; return protoYield(f); }"
+    "    querySelector:function(s){ var r=fq(String(s),true); return r.length?r[0]:null; }, querySelectorAll:function(s){ return fq(String(s),false); } }; return protoYield(fragProto(f,'ShadowRoot')); }"
     /* A DocumentFragment over real nodes: every member delegates to the holder element that owns
      * them. __frag is a fresh snapshot, which nodesOf() moves natively into the new parent. */
     "  function mkHolderFrag(h){"
@@ -1257,36 +1271,27 @@ static const char JD_DOCUMENT_SHIM[] =
     "      addEventListener:function(){ return h.addEventListener.apply(h,arguments); },"
     "      removeEventListener:function(){ return h.removeEventListener.apply(h,arguments); },"
     "      dispatchEvent:function(e){ return h.dispatchEvent(e); } };"
-    "    return protoYield(f); }"
-    "  d.createDocumentFragment=function(){ return mkFrag(); };"
+    /* The holder's wrapper IS the fragment: parentNode/getRootNode of a child answer the fragment
+     * (lit-html inserts next to its markers through marker.parentNode). */
+    "    __wc[h._h]=f; return protoYield(fragProto(f,'DocumentFragment')); }"
+    "  d.createDocumentFragment=function(){ return mkHolderFrag(wrap(__dom.createElement('fragment'))); };"
+    /* A shadow root keeps its list apart: its nodes live in the host's light tree (js_dom_ext). */
+    "  __G.__mkShadowFrag=function(){ return mkFrag(); };"
     "  d.append=function(){ var r=tagOne('html'); if(r) r.append.apply(r,arguments); };"
     "  d.prepend=function(){ var r=tagOne('html'); if(r) r.prepend.apply(r,arguments); };"
-    /* Event/CustomEvent shims so new Event('x')/document.createEvent do not throw. */
-    /* timeStamp is the event's creation time on the page's own (already coarsened)
-     * performance.now() clock (DOM 2.2): no new clock leaks, and a constant 0 read as a bot.
-     * __sp/__si are the stop-propagation / stop-immediate flags __evDispatch reads. */
-    "  function evNow(){ var p=__G.performance; try{ return (p&&typeof p.now==='function')?p.now():0; }catch(e){ return 0; } }"
-    "  function mkEvent(type,opts){ opts=opts||{}; return {type:String(type),bubbles:!!opts.bubbles,"
-    "    cancelable:!!opts.cancelable,detail:(opts.detail!==undefined?opts.detail:null),defaultPrevented:false,"
-    "    target:null,currentTarget:null,eventPhase:0,isTrusted:false,timeStamp:evNow(),__sp:false,__si:false,__path:[],"
-    "    NONE:0,CAPTURING_PHASE:1,AT_TARGET:2,BUBBLING_PHASE:3,"
-    "    preventDefault:function(){ if(this.cancelable) this.defaultPrevented=true; },"
-    "    stopPropagation:function(){ this.__sp=true; },"
-    "    stopImmediatePropagation:function(){ this.__sp=true; this.__si=true; },"
-    "    composedPath:function(){ return this.__path.slice(); },"
-    "    initEvent:function(t,b,c){ this.type=String(t); this.bubbles=!!b; this.cancelable=!!c; },"
-    "    initCustomEvent:function(t,b,c,dt){ this.initEvent(t,b,c); this.detail=dt; }}; }"
-    "  d.createEvent=function(t){ return mkEvent('',{}); };"
-    "  __G.__mkEvent=mkEvent;"
+    /* The event interfaces are js_events' (spec/js_events.md), installed before this shim. */
+    "  var mkEvent=__G.__mkEvent, evSet=__G.__evSet;"
+    "  d.createEvent=function(t){ if(arguments.length<1) throw new TypeError('Document.createEvent: At least 1 argument required, but only 0 passed');"
+    "    return __G.__mkLegacyEvent(t); };"
     "  Object.defineProperty(d,'hidden',{get:function(){return false;},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'visibilityState',{get:function(){return 'visible';},enumerable:true,configurable:true});"
     "  d.hasFocus=function(){return true;}; d.currentScript=null;"
     "  d.characterSet='UTF-8'; d.charset='UTF-8'; d.compatMode='CSS1Compat'; d.dir=''; d.designMode='off';"
     "  Object.defineProperty(d,'activeElement',{get:function(){return tagOne('body');},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'scripts',{get:function(){return wrapList(dom.getByTag('script'));},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'images',{get:function(){return wrapList(dom.getByTag('img'));},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'forms',{get:function(){return wrapList(dom.getByTag('form'));},enumerable:true,configurable:true});"
-    "  Object.defineProperty(d,'links',{get:function(){return wrapList(dom.querySelectorAll(-1,'a[href]'));},enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'scripts',{get:function(){return wrapList(__dom.getByTag('script'));},enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'images',{get:function(){return wrapList(__dom.getByTag('img'));},enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'forms',{get:function(){return wrapList(__dom.getByTag('form'));},enumerable:true,configurable:true});"
+    "  Object.defineProperty(d,'links',{get:function(){return wrapList(__dom.querySelectorAll(-1,'a[href]'));},enumerable:true,configurable:true});"
     "  d.dispatchEvent=function(ev){ return __G.__evDispatch('d',ev); };"
     "  d.implementation={ hasFeature:function(){return true;}, createHTMLDocument:function(){return d;} };"
     "  __G.document=d;"
@@ -1396,7 +1401,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "    try{ console.error(ex); }catch(e){}"
     "    if(inReport) return; inReport=true;"
     "    try{ var msg=(ex&&ex.message!==undefined)?String(ex.message):String(ex);"
-    "      var ev=(typeof __G.ErrorEvent==='function')?new __G.ErrorEvent('error',{message:msg,error:ex,cancelable:true}):null;"
+    "      var ev=evSet(new __G.ErrorEvent('error',{message:msg,error:ex,cancelable:true}),{trusted:true});"
     "      try{ if(typeof __G.onerror==='function') __G.onerror.call(__G,msg,'',0,0,ex); }catch(e){}"
     "      if(ev&&typeof __G.dispatchEvent==='function') try{ __G.dispatchEvent(ev); }catch(e){}"
     "    }finally{ inReport=false; } };"
@@ -1407,7 +1412,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "    if(r.message!==undefined&&st.indexOf(String(r.message))<0) st=String(r.name||'Error')+': '+String(r.message)+'\\n'+st;"
     "    return st; }"
     "  __G.__onUnhandledRejection=function(promise,reason){"
-    "    var ev=(typeof __G.PromiseRejectionEvent==='function')?new __G.PromiseRejectionEvent('unhandledrejection',{promise:promise,reason:reason,cancelable:true}):null;"
+    "    var ev=evSet(new __G.PromiseRejectionEvent('unhandledrejection',{promise:promise,reason:reason,cancelable:true}),{trusted:true});"
     "    var prevented=false;"
     "    try{ if(typeof __G.onunhandledrejection==='function'){ __G.onunhandledrejection.call(__G,ev); prevented=!!(ev&&ev.defaultPrevented); } }catch(e){}"
     "    if(ev&&typeof __G.dispatchEvent==='function') try{ __G.dispatchEvent(ev); prevented=!!ev.defaultPrevented; }catch(e){}"
@@ -1416,20 +1421,12 @@ static const char JD_DOCUMENT_SHIM[] =
     "    function fbLogErr(ex){ __G.__reportError(ex); }"
     /* Lifecycle order (HTML 8.4.5): readystatechange + DOMContentLoaded on the
      * document, then load on the window (its target is the document). */
-    "    function lcEvent(type,cur){ var E=__G.Event, e=(typeof E==='function')?Object.create(E.prototype):{};"
-    "      var stop=false, prevented=false;"
-    "      var props={type:type,target:d,srcElement:d,currentTarget:cur,eventPhase:2,bubbles:false,"
-    "        cancelable:false,isTrusted:true,composed:false,timeStamp:evNow(),returnValue:true};"
-    "      for(var k in props) Object.defineProperty(e,k,{value:props[k],writable:true,configurable:true,enumerable:true});"
-    "      Object.defineProperty(e,'defaultPrevented',{get:function(){ return prevented; },configurable:true});"
-    "      e.preventDefault=function(){ prevented=true; }; e.stopPropagation=function(){};"
-    "      e.stopImmediatePropagation=function(){ stop=true; }; e.composedPath=function(){ return [cur]; };"
-    "      e.__stopped=function(){ return stop; }; return e; }"
+    "    function lcEvent(type,cur){ return evSet(mkEvent(type,{}),{target:d,currentTarget:cur,eventPhase:2,path:[cur],trusted:true}); }"
     "    function fireType(type){ var list=loadCbs.slice();"
     "      for (var i=0;i<list.length;i++){ var c=list[i]; if(c.t!==type) continue;"
     "        var cur=c.tg==='w'?__G:d, ev=lcEvent(type,cur);"
     "        try{ if(typeof c.f==='function') c.f.call(cur,ev); else c.f.handleEvent(ev); }catch(e){fbLogErr(e);}"
-    "        if(ev.__stopped()) break; } }"
+    "        if(__G.__evState(ev).si) break; } }"
     "    function rsc(state){ d.readyState=state; fireType('readystatechange');"
     "      if (typeof d.onreadystatechange==='function'){ try{ d.onreadystatechange.call(d,lcEvent('readystatechange',d)); }catch(e){fbLogErr(e);} } }"
     "    rsc('interactive'); fireType('DOMContentLoaded'); rsc('complete'); fireType('load');"
@@ -1501,28 +1498,30 @@ static const char JD_DOCUMENT_SHIM[] =
     "    .filter(function(t){ return !('on'+t in __G); }));"
     "  __G.__elBase=EB;"
     "  function invoke(k,ev,phase){ var a=lsArr(k,ev.type,false); if(!a||!a.length) return;"
-    "    var snap=a.slice(), cur=lsObj(k); ev.currentTarget=cur; ev.eventPhase=phase;"
+    "    var snap=a.slice(), cur=lsObj(k), s=__G.__evState(ev), was=__G.__evCur(ev); s.currentTarget=cur; s.eventPhase=phase;"
     "    for(var i=0;i<snap.length;i++){ var l=snap[i]; if(l.rm) continue;"
     "      if((phase===1&&!l.c)||(phase===3&&l.c)) continue;"
     "      if(l.o){ var j=a.indexOf(l); if(j>=0) drop(a,j); }"
     "      try{ if(typeof l.f==='function') l.f.call(cur,ev); else l.f.handleEvent(ev); }"
     "      catch(ex){ if(__G.__reportError) __G.__reportError(ex); else try{ console.error(ex); }catch(e2){} }"
-    "      if(ev.__si) break; } }"
+    "      if(s.si) break; } __G.__evCur(was); }"
     "  function evPath(k){ var p=[k];"
     "    if(k.charAt(0)==='o') return p;"
-    "    if(k.charAt(0)==='n'){ var n=dom.parent(Number(k.slice(1)));"
-    "      while(n!==null&&p.length<PATH_MAX){ p.push('n'+n); n=dom.parent(n); }"
+    "    if(k.charAt(0)==='n'){ var t=Number(k.slice(1)), n=__dom.parent(t);"
+    "      while(n!==null&&p.length<PATH_MAX){ p.push('n'+n); t=n; n=__dom.parent(n); }"
+    /* A detached tree ends at its own root (DOM 2.9): no document, no window. */
+    "      if(n===null&&String(__dom.tagName(t)).toLowerCase()!=='html') return p;"
     "      p.push('d'); }"
     "    if(k!=='w') p.push('w'); return p; }"
     "  __G.__evDispatch=function(k,ev){"
-    "    if(!ev||typeof ev.type!=='string') throw new TypeError('dispatchEvent: not an Event');"
-    "    if(typeof ev.__sp!=='boolean'){ ev.__sp=false; ev.__si=false; }"
+    "    var s=__G.__evState(ev); if(!s) throw new TypeError('EventTarget.dispatchEvent: Argument 1 does not implement interface Event.');"
+    "    if(s.on||!s.ready) throw new __G.DOMException('An attempt was made to use an object that is not, or is no longer, usable','InvalidStateError');"
     "    var path=evPath(k), i;"
-    "    ev.target=lsObj(k); ev.__path=path.map(lsObj);"
-    "    for(i=path.length-1;i>0&&!ev.__sp;i--) invoke(path[i],ev,1);"
-    "    if(!ev.__sp) invoke(path[0],ev,2);"
-    "    if(ev.bubbles) for(i=1;i<path.length&&!ev.__sp;i++) invoke(path[i],ev,3);"
-    "    ev.eventPhase=0; ev.currentTarget=null;"
+    "    s.on=true; s.target=lsObj(k); s.path=path.map(lsObj);"
+    "    for(i=path.length-1;i>0&&!s.sp;i--) invoke(path[i],ev,1);"
+    "    if(!s.sp) invoke(path[0],ev,2);"
+    "    if(ev.bubbles) for(i=1;i<path.length&&!s.sp;i++) invoke(path[i],ev,3);"
+    "    s.eventPhase=0; s.currentTarget=null; s.on=s.sp=s.si=false; s.path=[];"
     "    return !ev.defaultPrevented; };"
     /* Engine-generated (trusted) event on node n: props carry the input data from
      * the C side (key/keyCode/value/clientX...). Returns 0 if a listener called
@@ -1538,13 +1537,11 @@ static const char JD_DOCUMENT_SHIM[] =
     "  __G.__dispatchEvent=function(n,type,props){"
     "    if(!type) return 1; type=String(type);"
     "    var init={bubbles:!NOBUB[type],cancelable:true};"
-    "    var ev=(typeof __G.__hostEvent==='function')?__G.__hostEvent(type,init):mkEvent(type,init);"
-    "    if(props) for(var p in props) if(Object.prototype.hasOwnProperty.call(props,p)) ev[p]=props[p];"
-    "    if(props&&typeof props.button==='number'&&('which' in ev)) ev.which=props.button+1;"
+    "    var ev=evSet(__G.__hostEvent(type,init),props||{});"
     /* The user's text IS the control's value when its input/change listeners run. */
     "    if(props&&typeof props.value==='string'&&(type==='input'||type==='change')){"
     "      var tg=lsObj('n'+n); if(tg&&('value' in tg)) __G.__hostSetValue(tg,props.value); }"
-    "    ev.isTrusted=true;"
+    "    evSet(ev,{trusted:true});"
     /* A user's click on a checkbox/radio changes it BEFORE the listeners run and is undone when one
      * cancels (HTML 4.10.5.4 legacy pre-activation); then input and change fire. */
     "    var cb=(type==='click')?lsObj('n'+n):null, ty=(cb&&String(cb.tagName).toUpperCase()==='INPUT')?String(cb.getAttribute('type')||'').toLowerCase():'';"
@@ -1554,9 +1551,11 @@ static const char JD_DOCUMENT_SHIM[] =
     "          if(o!==cb&&o.checked&&String(o.getAttribute('type')).toLowerCase()==='radio'&&o.getAttribute('name')===nm){ grp.push(o); o.checked=false; } }); }"
     "      cb.checked=(ty==='radio')?true:!was;"
     "      if(!__G.__evDispatch('n'+n,ev)){ cb.checked=was; grp.forEach(function(o){ o.checked=true; }); return 0; }"
-    "      if(cb.checked!==was) ['input','change'].forEach(function(t){ __G.__evDispatch('n'+n,mkEvent(t,{bubbles:true,cancelable:false})); });"
+    "      if(cb.checked!==was) ['input','change'].forEach(function(t){ __G.__evDispatch('n'+n,evSet(mkEvent(t,{bubbles:true,cancelable:false}),{trusted:true})); });"
     "      return 1; }"
-    "    return __G.__evDispatch('n'+n,ev)?1:0;"
+    "    if(!__G.__evDispatch('n'+n,ev)) return 0;"
+    "    if(type==='click'&&__G.__labelActivate) __G.__labelActivate(lsObj('n'+n),true);"
+    "    return 1;"
     "  };"
     "})();";
 
@@ -1658,10 +1657,6 @@ static const char JD_MODERN_SHIM[] =
     "    try{ Object.setPrototypeOf(g.document, g.HTMLDocument.prototype); }catch(e){}"
     "  if(g.Node){ g.Node.ELEMENT_NODE=1; g.Node.TEXT_NODE=3; g.Node.COMMENT_NODE=8;"
     "    g.Node.DOCUMENT_NODE=9; g.Node.DOCUMENT_FRAGMENT_NODE=11; }"
-    "  function evCtor(){ return function(type,opts){ return g.__mkEvent?g.__mkEvent(type,opts):{type:String(type)}; }; }"
-    "  ['Event','CustomEvent','MouseEvent','KeyboardEvent','PointerEvent','UIEvent','FocusEvent',"
-    "   'InputEvent','TouchEvent','WheelEvent','MessageEvent','PopStateEvent','HashChangeEvent',"
-    "   'ErrorEvent','ProgressEvent'].forEach(function(n){ if(typeof g[n]==='undefined') g[n]=evCtor(); });"
     /* new Audio(src): a real wrapped <audio> element, so it carries the full
      * HTMLMediaElement facade (play/pause/canPlayType). No network: creating
      * it never fetches; playback only happens via the trusted-side pipeline. */
@@ -1674,8 +1669,8 @@ static const char JD_MODERN_SHIM[] =
      * normalized: light color scheme, no-preference motion, hover-capable fine pointer. Unknown
      * features and junk are false, never a throw. `matches` is live and `change` fires when a new
      * layout flips it (a normalized viewport never does). Bounded: 1024 lists with listeners. */
-    "  var VW=0, MQ=[]; g.__setVW=function(n){ VW=n; };"
-    "  function vpt(i,d){ var v=dom.viewport(); return v?v[i]:((i===2&&VW)||d); }"
+    "  var VW=0, VH=0, MQ=[]; g.__setVW=function(n,h){ VW=n; VH=h; };"
+    "  function vpt(i,d){ var v=__dom.viewport(); return v?v[i]:((i===2&&VW)||(i===3&&VH)||d); }"
     "  if(typeof g.matchMedia==='undefined') g.matchMedia=function(q){"
     "    q=String(q||'');"
     "    function ask(){ var WW=vpt(2,1920), HH=vpt(3,1080);"
@@ -1714,8 +1709,7 @@ static const char JD_MODERN_SHIM[] =
     "      dispatchEvent:function(e){ [oc].concat(L).forEach(function(f){ try{ if(typeof f==='function') f.call(o,e);"
     "        else if(f&&f.handleEvent) f.handleEvent(e); }catch(x){ console.error(x); } }); return true; } };"
     "    function tick(){ var n=ask(); if(n===last) return; last=n; var i={media:q,matches:n}, e;"
-    "      if(typeof g.MediaQueryListEvent==='function') e=new g.MediaQueryListEvent('change',i); else { e=i; e.type='change'; }"
-    "      e.target=o; e.currentTarget=o; o.dispatchEvent(e); }"
+    "      e=g.__evSet(new g.MediaQueryListEvent('change',i),{target:o,currentTarget:o,trusted:true}); o.dispatchEvent(e); }"
     "    function reg(){ if(MQ.indexOf(tick)<0&&MQ.length<1024) MQ.push(tick); }"
     "    return o; }; g.__mqTick=function(){ MQ.slice().forEach(function(f){ f(); }); };"
   "  /* --- Canvas 2D minimal (v1: fillRect, clearRect, fillStyle, toDataURL) --- */"
@@ -1826,9 +1820,9 @@ static const char JD_MODERN_SHIM[] =
     "    IO.prototype.observe=function(el){ var self=this; if(el===null||el===undefined) return;"
     "      __G.__later(function(){ if(!self._live) return;"
     "        var r={x:0,y:0,top:0,left:0,right:0,bottom:0,width:0,height:0};"
-    "        try{ self._cb([{isIntersecting:true,intersectionRatio:1,target:el,time:0,"
+    "        try{ self._cb([g.__idlNew('IntersectionObserverEntry',{isIntersecting:true,intersectionRatio:1,target:el,time:0,"
     "          boundingClientRect:r,intersectionRect:r,"
-    "          rootBounds:{x:0,y:0,top:0,left:0,width:1920,height:1080,right:1920,bottom:1080}}],self);"
+    "          rootBounds:{x:0,y:0,top:0,left:0,width:1920,height:1080,right:1920,bottom:1080}})],self);"
     "        }catch(e){} },0); };"
     "    IO.prototype.unobserve=function(){};"
     "    IO.prototype.disconnect=function(){ this._live=false; };"
@@ -1838,11 +1832,9 @@ static const char JD_MODERN_SHIM[] =
     "    RO.prototype.observe=function(el){ var self=this; if(el===null||el===undefined) return;"
     "      __G.__later(function(){ if(!self._live) return;"
     "        var r={x:0,y:0,top:0,left:0,right:0,bottom:0,width:0,height:0};"
-    "        try{ self._cb([{target:el,contentRect:r,"
-    "          borderBoxSize:[{inlineSize:0,blockSize:0}],"
-    "          contentBoxSize:[{inlineSize:0,blockSize:0}],"
-    "          devicePixelContentBoxSize:[{inlineSize:0,blockSize:0}]}"
-    "        ],self); }catch(e){} },0); };"
+    "        var z=function(){ return [g.__idlNew('ResizeObserverSize',{inlineSize:0,blockSize:0})]; };"
+    "        try{ self._cb([g.__idlNew('ResizeObserverEntry',{target:el,contentRect:r,"
+    "          borderBoxSize:z(),contentBoxSize:z(),devicePixelContentBoxSize:z()})],self); }catch(e){} },0); };"
     "    RO.prototype.unobserve=function(){};"
     "    RO.prototype.disconnect=function(){ this._live=false; };"
     "    RO.prototype.takeRecords=function(){ return []; };"
@@ -1858,16 +1850,16 @@ static const char JD_MODERN_SHIM[] =
     "  g.getComputedStyle=function(el){"
     "    function kebab(k){ return String(k).replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();}); }"
     "    var h=(el&&el._h!==undefined)?el._h:undefined;"
-    "    var map={}; try{ var s=(h!==undefined)?dom.getAttribute(h,'style'):null;"
+    "    var map={}; try{ var s=(h!==undefined)?__dom.getAttribute(h,'style'):null;"
     "      if(s){ var parts=s.split(';'); for(var i=0;i<parts.length;i++){ var d=parts[i], ix=d.indexOf(':');"
     "        if(ix<0) continue; var k=d.slice(0,ix).trim().toLowerCase(), v=d.slice(ix+1).trim();"
     "        if(k) map[k]=v; } } }catch(e){}"
-    "    var cs=''; try{ var sv=(h!==undefined)?dom.getAttribute(h,'style'):null;"
+    "    var cs=''; try{ var sv=(h!==undefined)?__dom.getAttribute(h,'style'):null;"
     "      cs=sv===null?'':sv; }catch(e2){}"
-    "    var real=false; try{ real=(h!==undefined)&&typeof dom.computed(h,'display')==='string'; }catch(e3){}"
-    "    var names=[]; if(real){ try{ names=dom.computed(h).split('\\n'); }catch(e4){} }"
+    "    var real=false; try{ real=(h!==undefined)&&typeof __dom.computed(h,'display')==='string'; }catch(e3){}"
+    "    var names=[]; if(real){ try{ names=__dom.computed(h).split('\\n'); }catch(e4){} }"
     "    function look(k){ k=kebab(k).toLowerCase();"
-    "      if(real){ var rv=dom.computed(h,k); if(rv) return rv; }"
+    "      if(real){ var rv=__dom.computed(h,k); if(rv) return rv; }"
     "      var v=map[k]; return v===undefined?'':v; }"
     "    var o={ getPropertyValue:function(k){ return look(k); },"
     "      getPropertyPriority:function(){return '';}, length:names.length,"
@@ -1949,8 +1941,6 @@ static const char JD_MODERN_SHIM[] =
     "    }"
     "    list.length=0;"
     "  };"
-    "  if(typeof g.__NEXT_PRELOADREADY==='undefined') g.__NEXT_PRELOADREADY=function(){};"
-    "  if(typeof g.locale_data==='undefined') g.locale_data={};"
     /* navigator.permissions.query (Hito 30b): Google bot detection queries this.
      * Identity-safe stub: always resolves to {state:'prompt'}. Never leaks real
      * permission state. */
@@ -2045,126 +2035,6 @@ static const char JD_MODERN_SHIM[] =
     "    g.FormData.prototype[Symbol.iterator]=function(){return this.entries();};}"
     "})();";
 
-/* WHATWG URL + URLSearchParams as a pure-JS ambient surface. No network, no disk,
- * no host API: both are string parsers, so they are safe inside the sandbox and
- * leak no identity. They are two of the most-used modern-web globals; their absence
- * was Slashdot's first JS error (ReferenceError: URL is not defined). Define-guarded
- * (never clobbers a preexisting global) and bounded by the interpreter time budget.
- * URL resolution follows RFC 3986 sec. 5 (the WHATWG basic parser for the http/https
- * subset the browser actually navigates); a relative URL with no absolute base
- * throws TypeError, as the standard requires. */
-static const char JD_URL_SHIM[] =
-    "(function(){"
-    "  var g=__G;"
-    "  function encf(s){ return encodeURIComponent(String(s)).replace(/%20/g,'+'); }"
-    "  function decf(s){ try{ return decodeURIComponent(String(s).replace(/\\+/g,' ')); }"
-    "    catch(e){ return String(s); } }"
-    "  if(typeof g.URLSearchParams==='undefined'){"
-    "    function USP(init){ this._e=[];"
-    "      if(init==null||init===''){}"
-    "      else if(typeof init==='string'){"
-    "        var q=init.charAt(0)==='?'?init.slice(1):init;"
-    "        if(q!==''){ var ps=q.split('&');"
-    "          for(var i=0;i<ps.length;i++){ if(ps[i]==='') continue;"
-    "            var d=ps[i].indexOf('='),k,v;"
-    "            if(d<0){ k=ps[i]; v=''; } else { k=ps[i].slice(0,d); v=ps[i].slice(d+1); }"
-    "            this._e.push([decf(k),decf(v)]); } } }"
-    "      else if(Array.isArray(init)){"
-    "        for(var j=0;j<init.length;j++) this._e.push([String(init[j][0]),String(init[j][1])]); }"
-    "      else if(typeof init==='object'){"
-    "        for(var key in init){ if(Object.prototype.hasOwnProperty.call(init,key))"
-    "          this._e.push([String(key),String(init[key])]); } } }"
-    "    USP.prototype.append=function(k,v){ this._e.push([String(k),String(v)]); };"
-    "    USP.prototype.delete=function(k){ k=String(k);"
-    "      this._e=this._e.filter(function(p){return p[0]!==k;}); };"
-    "    USP.prototype.get=function(k){ k=String(k);"
-    "      for(var i=0;i<this._e.length;i++) if(this._e[i][0]===k) return this._e[i][1]; return null; };"
-    "    USP.prototype.getAll=function(k){ k=String(k); var o=[];"
-    "      for(var i=0;i<this._e.length;i++) if(this._e[i][0]===k) o.push(this._e[i][1]); return o; };"
-    "    USP.prototype.has=function(k){ return this.get(String(k))!==null; };"
-    "    USP.prototype.set=function(k,v){ k=String(k); v=String(v); var done=false,o=[];"
-    "      for(var i=0;i<this._e.length;i++){ if(this._e[i][0]===k){ if(!done){o.push([k,v]);done=true;} }"
-    "        else o.push(this._e[i]); } if(!done) o.push([k,v]); this._e=o; };"
-    "    USP.prototype.sort=function(){ this._e.sort(function(a,b){"
-    "      return a[0]<b[0]?-1:(a[0]>b[0]?1:0); }); };"
-    "    USP.prototype.forEach=function(cb,t){"
-    "      for(var i=0;i<this._e.length;i++) cb.call(t,this._e[i][1],this._e[i][0],this); };"
-    "    USP.prototype.keys=function(){ return this._e.map(function(p){return p[0];})[Symbol.iterator](); };"
-    "    USP.prototype.values=function(){ return this._e.map(function(p){return p[1];})[Symbol.iterator](); };"
-    "    USP.prototype.entries=function(){ return this._e.map(function(p){return [p[0],p[1]];})[Symbol.iterator](); };"
-    "    USP.prototype[Symbol.iterator]=function(){ return this.entries(); };"
-    "    USP.prototype.toString=function(){ return this._e.map(function(p){"
-    "      return encf(p[0])+'='+encf(p[1]); }).join('&'); };"
-    "    Object.defineProperty(USP.prototype,'size',{get:function(){return this._e.length;},configurable:true});"
-    "    g.URLSearchParams=USP; }"
-    "  if(typeof g.URL==='undefined'){"
-    "    var SPLIT=/^(?:([^:\\/?#]+):)?(?:\\/\\/([^\\/?#]*))?([^?#]*)(?:\\?([^#]*))?(?:#(.*))?$/;"
-    "    function split(u){ var m=SPLIT.exec(String(u));"
-    "      return {scheme:m[1],auth:m[2],path:m[3]||'',query:m[4],frag:m[5]}; }"
-    "    function removeDots(p){ var inp=p,out='';"
-    "      while(inp.length){"
-    "        if(inp.slice(0,3)==='../') inp=inp.slice(3);"
-    "        else if(inp.slice(0,2)==='./') inp=inp.slice(2);"
-    "        else if(inp.slice(0,3)==='/./') inp='/'+inp.slice(3);"
-    "        else if(inp==='/.') inp='/';"
-    "        else if(inp.slice(0,4)==='/../'){ inp='/'+inp.slice(4); out=out.replace(/\\/?[^\\/]*$/,''); }"
-    "        else if(inp==='/..'){ inp='/'; out=out.replace(/\\/?[^\\/]*$/,''); }"
-    "        else if(inp==='.'||inp==='..'){ inp=''; }"
-    "        else { var m=/^\\/?[^\\/]*/.exec(inp); out+=m[0]; inp=inp.slice(m[0].length); } }"
-    "      return out; }"
-    "    function merge(B,rp){ if(B.auth!==undefined && B.path===''){ return '/'+rp; }"
-    "      var i=B.path.lastIndexOf('/'); return i<0?rp:B.path.slice(0,i+1)+rp; }"
-    "    function resolve(baseStr,refStr){ var R=split(refStr),B=baseStr!=null?split(baseStr):null,T={};"
-    "      if(R.scheme!==undefined){ T.scheme=R.scheme; T.auth=R.auth; T.path=removeDots(R.path); T.query=R.query; }"
-    "      else { if(!B||B.scheme===undefined) return null;"
-    "        if(R.auth!==undefined){ T.auth=R.auth; T.path=removeDots(R.path); T.query=R.query; }"
-    "        else { if(R.path===''){ T.path=B.path; T.query=R.query!==undefined?R.query:B.query; }"
-    "          else { if(R.path.charAt(0)==='/') T.path=removeDots(R.path);"
-    "            else T.path=removeDots(merge(B,R.path)); T.query=R.query; } T.auth=B.auth; }"
-    "        T.scheme=B.scheme; } T.frag=R.frag; return T; }"
-    "    function parseAuth(a){ a=a||''; var user='',pass='',host='',port='';"
-    "      var at=a.lastIndexOf('@'); if(at>=0){ var ui=a.slice(0,at); a=a.slice(at+1);"
-    "        var c=ui.indexOf(':'); if(c>=0){user=ui.slice(0,c);pass=ui.slice(c+1);}else user=ui; }"
-    "      var pm=/:(\\d*)$/.exec(a); if(pm){ port=pm[1]; host=a.slice(0,pm.index); } else host=a;"
-    "      return {user:user,pass:pass,host:host,port:port}; }"
-    "    function URLc(url,base){"
-    "      var T=resolve(base!==undefined&&base!==null?String(base):null,String(url));"
-    "      if(T===null) throw new TypeError('Invalid URL: '+String(url));"
-    "      var A=parseAuth(T.auth); var path=T.path;"
-    "      if(T.auth!==undefined && path==='') path='/';"
-    "      this._scheme=T.scheme||''; this._auth=T.auth; this._user=A.user; this._pass=A.pass;"
-    "      this._host=A.host; this._port=A.port; this._path=path;"
-    "      this._query=T.query; this._frag=T.frag; this._sp=null; }"
-    "    function q(u){ if(u._sp){ var s=u._sp.toString(); return s?'?'+s:''; }"
-    "      return (u._query!==undefined&&u._query!=='')?'?'+u._query:''; }"
-    "    Object.defineProperties(URLc.prototype,{"
-    "      protocol:{get:function(){return this._scheme+':';},configurable:true},"
-    "      username:{get:function(){return this._user;},configurable:true},"
-    "      password:{get:function(){return this._pass;},configurable:true},"
-    "      hostname:{get:function(){return this._host;},configurable:true},"
-    "      port:{get:function(){return this._port;},configurable:true},"
-    "      host:{get:function(){return this._host+(this._port?':'+this._port:'');},configurable:true},"
-    "      pathname:{get:function(){return this._path;},configurable:true},"
-    "      search:{get:function(){return q(this);},configurable:true},"
-    "      hash:{get:function(){return (this._frag!==undefined&&this._frag!=='')?'#'+this._frag:'';},configurable:true},"
-    "      origin:{get:function(){ if(this._auth===undefined) return 'null';"
-    "        return this._scheme+'://'+this._host+(this._port?':'+this._port:''); },configurable:true},"
-    "      searchParams:{get:function(){ if(!this._sp) this._sp=new g.URLSearchParams(this._query||''); return this._sp; },configurable:true},"
-    "      href:{get:function(){ var s=this._scheme?this._scheme+':':'';"
-    "        if(this._auth!==undefined){ s+='//'; if(this._user){ s+=this._user; if(this._pass) s+=':'+this._pass; s+='@'; }"
-    "          s+=this._host+(this._port?':'+this._port:''); }"
-    "        s+=this._path+q(this)+((this._frag!==undefined&&this._frag!=='')?'#'+this._frag:''); return s; },configurable:true}"
-    "    });"
-    "    URLc.prototype.toString=function(){ return this.href; };"
-    "    URLc.prototype.toJSON=function(){ return this.href; };"
-    "    g.URL=URLc; }"
-    /* URL.canParse / URL.parse (URL Standard 6.1): the constructor's own parser, never throwing. */
-    "  function urlTry(a){ try{ return a.length>1&&a[1]!==undefined?new g.URL(a[0],a[1]):new g.URL(a[0]); }catch(e){ return null; } }"
-    "  if(typeof g.URL.canParse!=='function') g.URL.canParse=function(input,base){ return urlTry(arguments)!==null; };"
-    "  if(typeof g.URL.parse!=='function') g.URL.parse=function(input,base){ return urlTry(arguments); };"
-    "})();";
-
-
 jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
     if (ctx == NULL || idx == NULL || opaque == NULL) return JD_ERR_NULL_ARG;
 
@@ -2211,14 +2081,15 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
 
     JSValue global = JS_GetGlobalObject(jsctx);
     if (JS_IsException(global)) { JS_FreeValue(jsctx, dom); return JD_ERR_OOM; }
-    int rc = JS_DefinePropertyValueStr(jsctx, global, "dom", dom,
-                                       JS_PROP_ENUMERABLE);
+    int rc = JS_DefinePropertyValueStr(jsctx, global, "__dom", dom,
+                                       0);
     JS_FreeValue(jsctx, global);
     if (rc < 0) return JD_ERR_INTERNAL;
 
     /* Install the `document` facade (depends on the `dom` global just defined). */
     /* ECMA-402 first: the shims below (and the page) format through it. */
     if (ji_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jev_install(ctx) != 0 || jid_install(ctx) != 0) return JD_ERR_INTERNAL;
     JSValue r = jn_host_eval(jsctx, JD_DOCUMENT_SHIM, sizeof JD_DOCUMENT_SHIM - 1,
                         "<document-shim>");
     int shim_ok = !JS_IsException(r);
@@ -2233,14 +2104,13 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
     if (!mod_ok) return JD_ERR_INTERNAL;
 
     /* Install WHATWG URL / URLSearchParams (pure string parsers; no I/O, no net). */
-    JSValue r3 = jn_host_eval(jsctx, JD_URL_SHIM, sizeof JD_URL_SHIM - 1,
-                         "<url-shim>");
-    int url_ok = !JS_IsException(r3);
-    JS_FreeValue(jsctx, r3);
-    if (!url_ok) return JD_ERR_INTERNAL;
+    if (ju_install(ctx) != 0) return JD_ERR_INTERNAL;
     /* DOM Standard extras + data APIs: after the interface chains (modern shim) and
      * after URL (object URLs hang off it). */
     if (jdx_install(jsctx) != 0) return JD_ERR_INTERNAL;
+    if (jrf_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jit_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jda_install(ctx) != 0) return JD_ERR_INTERNAL;
     /* Custom Elements last: it replaces document.createElement and the HTMLElement stub. */
     int ce_ok = (jdce_install(jsctx) == 0);
     /* Close the mutators whether or not every shim succeeded: page script must never be
