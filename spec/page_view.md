@@ -1796,3 +1796,14 @@ gobierna `vh`/`vb`/`vmin`/`vmax`, los `%` de alto desde la raíz y de cajas `fix
 el `innerHeight` durante la carga. Es parte de la clave de `sheet_cache`. La ventana usa el alto del área de
 página (`gui_viewport_h`); el headless conserva 1080. Abierto: redimensionar no re-evalúa `vh` hasta recargar
 (igual que `vw`); el alto del viewport de un iframe.
+
+## Tanda 126
+
+- `vertical-align` de texto (longitud, %, `middle`, `top`, `bottom`, `sub`, `super`) se resuelve por línea
+  (`gui/bui_valign.c`); `position:relative` mueve también una caja inline y un ítem.
+- `line-height: normal` es un valor (`CSS_LINE_NORMAL`) y detiene la herencia.
+- Un campo nativo mide por `size`/`cols`/`rows` (`ctl_cols`/`ctl_rows`).
+- Padding en % resuelve contra el ancho del bloque contenedor también en ítems y átomos; un margen negativo
+  es real (`bx_place`).
+- `::before`/`::after` con caja propia es una caja inline como la de un `<span>`.
+- `holds_floats` cruza el IPC (`TAB_WIRE_BOX_F_N` 281). `spec/float.md` §9.

@@ -409,7 +409,7 @@ int expand_bg_size(const char *val, css_decl *dst, int cap);
 int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap,
                                 char (*contenttab)[CSS_URL_MAX], size_t *ncontent,
                                 size_t contentcap);
-int expand_content(const char *val, css_decl *dst, int cap,
+int expand_content(const char *decl, css_decl *dst, int cap,
                           char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
 int expand_grid_areas(const char *val, css_decl *dst, int cap,
                              char (*contenttab)[CSS_URL_MAX], size_t *ncontent,
@@ -469,6 +469,9 @@ void collect_custom_props_scoped(const char *s, size_t start, size_t end,
 void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
                         const css_media *media, int depth, css_drop_log *log);
 int css_media_height(const css_media *m);
+/* Removes C-style block comments (never inside a string) and a leading BOM into a fresh
+ * NUL-terminated buffer; each comment becomes one space. NULL on OOM. Caller frees. */
+char *strip_comments(const char *text, size_t len, size_t *outlen);
 char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen);
 void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
                         const css_decl *d,

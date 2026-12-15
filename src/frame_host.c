@@ -33,6 +33,9 @@ typedef struct fh_job {
     char         video[VSC_URL_MAX]; /* stream the document names, "" = none */
     char        *names;      /* frame_names() at open time (owned) */
     tab         *t;
+    fh_engine_open  engine_open;
+    fh_engine_close engine_close;
+    void        *engine;     /* its MediaSource engine until integrate() hands it to the slot */
     tab_page     pg;
     int          ok;
 } fh_job;
@@ -54,6 +57,7 @@ typedef struct fh_slot {
     jg_table geom;       /* the painter's layout of this frame, waiting for delivery (section 9) */
     int      geom_pending;
     uint64_t geom_hash;  /* of the last table handed over; 0 = none yet */
+    void    *engine;     /* its MediaSource engine, closed with the frame */
 } fh_slot;
 
 struct fh_host {
@@ -62,6 +66,8 @@ struct fh_host {
     tab_fetch_fn  fetch;
     void         *fetch_ctx;
     tab_media_fn  media;   /* video frames for drawImage(video) (spec/media_frames.md) */
+    fh_engine_open  engine_open;   /* MediaSource per frame (spec/mse.md) */
+    fh_engine_close engine_close;
     fh_top_msg_fn top_msg;
     void         *top_ctx;
     int           depth;
@@ -140,6 +146,18 @@ void fh_set_media_decoder(fh_host *h, tab_media_fn fn) {
     if (h != NULL) h->media = fn;
 }
 
+void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close) {
+    if (h == NULL || (open == NULL) != (close == NULL)) return;
+    h->engine_open = open;
+    h->engine_close = close;
+}
+
+/* Sound and decoders end before the worker that drives them is waited for. */
+static void slot_close_engine(fh_host *h, fh_slot *sl) {
+    if (sl->engine != NULL) h->engine_close(sl->engine);
+    sl->engine = NULL;
+}
+
 static void slot_release_view(fh_slot *sl) {
     jg_free(&sl->geom);
     sl->geom_pending = 0;
@@ -156,6 +174,7 @@ static void slot_release_view(fh_slot *sl) {
 
 static void job_destroy(fh_job *j) {
     if (j == NULL) return;
+    if (j->engine != NULL) j->engine_close(j->engine);
     if (j->t != NULL) tab_close(j->t);
     tab_page_free(&j->pg);
     free(j->url);
@@ -189,6 +208,7 @@ static void job_run(fh_job *j) {
     tab_set_css_allowed(j->t, 1);
     tab_set_fetcher(j->t, j->fetch, j->fetch_ctx);
     tab_set_media_decoder(j->t, j->media);
+    if (j->engine_open != NULL) j->engine = j->engine_open(j->t);
     if (j->media != NULL) (void)tab_set_webgl(j->t, 1, "/proc/self/exe");   /* the browser, not a test */
     tab_set_frame_id(j->t, j->id);
     tab_set_frame_names(j->t, j->names);
@@ -232,6 +252,7 @@ static void reap(fh_host *h) {
             if (h->sink != NULL && h->slot[i].uid != 0)
                 h->sink(h->win_ctx, h->slot[i].uid, h->slot[i].url != NULL ? h->slot[i].url : "", NULL);
             h->slot[i].uid = 0;
+            slot_close_engine(h, &h->slot[i]);
             tab_close(h->slot[i].t);
             h->slot[i].t = NULL;
             h->slot[i].next_timer_ms = -1;
@@ -249,6 +270,7 @@ void fh_free(fh_host *h) {
             h->sink(h->win_ctx, h->slot[i].uid, h->slot[i].url != NULL ? h->slot[i].url : "", NULL);
         job_abandon(h->slot[i].job);
         h->slot[i].job = NULL;
+        slot_close_engine(h, &h->slot[i]);
         if (h->slot[i].t != NULL) tab_close(h->slot[i].t);
         slot_release_view(&h->slot[i]);
     }
@@ -289,6 +311,9 @@ static void integrate(fh_host *h, fh_job *j) {
     }
     h->slot[id].t = j->t;
     j->t = NULL;
+    slot_close_engine(h, &h->slot[id]);
+    h->slot[id].engine = j->engine;
+    j->engine = NULL;
     /* Keep the document the worker built: the painter renders it into the <iframe> box. */
     slot_release_view(&h->slot[id]);
     h->slot[id].src = j->url;
@@ -376,6 +401,8 @@ static void load_frame(fh_host *h, int id, const char *url) {
     memcpy(j->url, url, ul + 1);
     j->fetch = h->fetch;
     j->media = h->media;
+    j->engine_open = h->engine_open;
+    j->engine_close = h->engine_close;
     j->fetch_ctx = h->fetch_ctx;
     j->id = id;
     j->names = frame_names(h, id);
@@ -636,6 +663,18 @@ const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out) {
     return NULL;
 }
 
+
+void *fh_engine_at(const fh_host *h, int i) {
+    return (h != NULL && i > 0 && i < FBK_MAX_FRAMES) ? h->slot[i].engine : NULL;
+}
+
+void *fh_frame_engine(const fh_host *h, const char *url) {
+    for (int i = 1; h != NULL && url != NULL && i < FBK_MAX_FRAMES; ++i) {
+        const fh_slot *sl = &h->slot[i];
+        if (sl->t != NULL && sl->src != NULL && strcmp(sl->src, url) == 0) return sl->engine;
+    }
+    return NULL;
+}
 
 const char *fh_frame_video(const fh_host *h, const char *url) {
     if (h == NULL || url == NULL) return NULL;

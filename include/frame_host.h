@@ -40,6 +40,18 @@ void fh_set_async(fh_host *h, int on);
  * first fh_apply_top. */
 void fh_set_media_decoder(fh_host *h, tab_media_fn fn);
 
+/* Each frame worker's MediaSource engine (spec/mse.md): `open` wires one to a worker about to load
+ * and returns it (NULL = that frame has none; may run on a frame's loading thread); `close` ends it
+ * when the frame goes away. The host never looks inside. Set before the first fh_apply_top. */
+typedef void *(*fh_engine_open)(tab *t);
+typedef void (*fh_engine_close)(void *engine);
+void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);
+
+/* The engine of the frame loaded from url, NULL = none; and the i-th live frame's, i in
+ * [0, FBK_MAX_FRAMES). Valid until the frame goes away. */
+void *fh_frame_engine(const fh_host *h, const char *url);
+void *fh_engine_at(const fh_host *h, int i);
+
 /* Closes every frame worker and frees the host; a frame still loading is abandoned (its thread
  * closes its own worker when it ends), never waited for. Idempotent on NULL. */
 void fh_free(fh_host *h);

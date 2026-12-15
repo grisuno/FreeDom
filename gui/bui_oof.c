@@ -7,6 +7,13 @@
 
 #include "bui_shared.h"
 
+/* The horizontal inset of a run that sits in no box. A negative margin belongs to a box, and the
+ * one thing that places itself without opening one is a float, which already spent it. */
+static double run_inset(int px, int pct, double avail_w) {
+    double v = bx_lp_px(px, pct, avail_w);
+    return (v > 0.0) ? v : 0.0;
+}
+
 static int defer_append(rc_defer *d, int key, int side,
                         int ml, int mlpct, int mr, int mrpct,
                         size_t start, size_t end);
@@ -523,6 +530,28 @@ static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_
     return ceil(sum + float_founder_edges(doc, obox, ctx_w));
 }
 
+/* Whether the declared width a float's run carries was declared inside the float: the run inherits
+ * the nearest one, and the width of a block AROUND the float (`.bar{width:300px}` holding
+ * `.x{float:right}`) is its available width, not its own. */
+static int run_width_in_float(const rd_doc *doc, const rd_block *b) {
+    if (b->float_box < 0) return 1;                    /* a founder nobody recorded: as before */
+    int above = rd_box_at(doc, (size_t)b->float_box)->parent_id;
+    size_t guard = rd_box_count(doc);
+    for (int p = above; p >= 0 && guard > 0; p = rd_box_at(doc, (size_t)p)->parent_id, --guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)p);
+        if (d->box_w <= 0 && d->box_w_pct <= 0) continue;
+        if (d->box_w != b->box_w || d->box_w_pct != b->box_w_pct) return 1;
+        break;
+    }
+    if (guard == 0) return 1;
+    for (int q = b->block_id; q >= 0 && q != above && guard > 0; q = rd_box_at(doc, (size_t)q)->parent_id, --guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)q);
+        if (d->box_w > 0 || d->box_w_pct > 0) return 1;
+    }
+    return above < 0;
+}
+
+
 /* Places every deferred column: each lays its inner bands (reused, not forked)
  * at the column's border width, stacked in document order, then shifts into
  * place beside the earlier content at the anchor. Sibling columns share ONE
@@ -923,7 +952,8 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
             /* Only a DECLARED width sizes a float; a max-width alone is a ceiling on
              * its shrink-to-fit width (CSS 2.1 10.4), never a floor: an icon button
              * `float:right; max-width:28em` is as wide as its icon, not 448px. */
-            double c = (bx_width_cap(bb->box_w, bb->box_w_pct, wbasis) > 0.0)
+            double c = (run_width_in_float(doc, bb) &&
+                        bx_width_cap(bb->box_w, bb->box_w_pct, wbasis) > 0.0)
                        ? run_width_cap(bb, wbasis) : 0.0;
             /* The founder's own declared width travels on its runs even when the
              * founder has no text of its own (a `nav{float:left;width:70%}` whose
@@ -1030,7 +1060,11 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                 if (cap > 0.0 && wj > cap) wj = cap;
             }
             if (wj < 1.0) wj = 1.0;
-            if (wj > ctx_w - explicit_sum && ctx_w - explicit_sum >= 1.0) wj = ctx_w - explicit_sum;
+            /* The available width is the containing block's, not what the floats before it left: one
+             * that no longer fits beside them moves down whole (CSS 2.1 9.5.1). */
+            double room = ctx_w - fmax(0.0, bx_lp_px(fj->float_ml, fj->float_ml_pct, ctx_w))
+                                - fmax(0.0, bx_lp_px(fj->float_mr, fj->float_mr_pct, ctx_w));
+            if (wj > room && room >= 1.0) wj = room;
             width[j] = wj;
             explicit_sum += wj;
             --nfree;
@@ -1122,6 +1156,12 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                 si.col_founder_set = 1;
                 si.col_founder_box = fj->float_box;
             }
+        }
+        /* A float nested in a deferred column opens that column's founder too (float_item_stop). */
+        {
+            const rd_block *fj = rd_at(doc, gstart[j]);
+            si.col_outer_set = float_in_pulled_column(fj, founder_key);
+            si.col_outer_box = si.col_outer_set ? fj->float_obox : -1;
         }
         size_t sr = L->nrow;
         size_t sbx = L->nbox;
@@ -1243,8 +1283,8 @@ void layout_float_band(cairo_t *cr, const browser_window *w, rc_layout *L,
                 } else {
                     double avail_w = cw - base_l;
                     if (avail_w < 1.0) avail_w = 1.0;
-                    bx_hplace hp = bx_place(bx_lp_px(bk->box_l, bk->box_l_pct, avail_w),
-                                            bx_lp_px(bk->box_r, bk->box_r_pct, avail_w),
+                    bx_hplace hp = bx_place(run_inset(bk->box_l, bk->box_l_pct, avail_w),
+                                            run_inset(bk->box_r, bk->box_r_pct, avail_w),
                                             fills_column ? 0.0 : run_width_cap(bk, avail_w),
                                             bk->box_center, avail_w);
                     si.indent_px = base_l + hp.x_off;
@@ -1687,6 +1727,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                             && (b->kind == RD_PARAGRAPH || b->kind == RD_LINK
                                 || b->kind == RD_HEADING))));
         }
+        double atom_mb = 0.0;
         if (atom_first) {
             flush_line(L, &s, th);
             /* The boxes this run is outside of end here, so their bottom margins take part
@@ -1694,21 +1735,23 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
             while (s.box_depth > 0 &&
                    !box_path_has(doc, b->block_id, s.box_stack[s.box_depth - 1].block_id))
                 close_top_box(L, &s, th);
-            double amt, amb;
-            block_margins(th, b, content_w, &amt, &amb);
+            /* prev_bottom stays for a block box the reconcile opens: it collapses with it there. */
+            double amt;
+            block_margins(th, b, content_w, &amt, &atom_mb);
             s.pending_gap = bf_collapse(s.prev_bottom, amt);
-            s.prev_bottom = amb;
         }
         /* A line-opening replaced element carries no box of its own on the wire;
          * it lives in the box of the text that shares its line. */
+        int mate_align = -1;
         int rec_id = (icon_box >= 0) ? icon_box
-                   : (line_mate > 0) ? rd_at(doc, line_mate)->block_id : b->block_id;
+                   : (line_mate > 0) ? line_mate_box(doc, b, line_mate, &mate_align) : b->block_id;
         if (standalone || b->block_break || rec_id >= 0)
         {
             s.icon_lead = (icon_box >= 0);
             reconcile_boxes(cr, w, L, &s, th, doc, content_w, rec_id, i);
             s.icon_lead = 0;
         }
+        if (atom_first) s.prev_bottom = atom_mb;
         if (!standalone && b->block_break && (b->br_line & PV_BR_CONT)) {
             /* A forced line break inside the same block: a new line, not a new
              * block -- its margins were collapsed where the block began. */
@@ -1733,6 +1776,7 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
                 oof_static_xy(&s, th, content_w, od, &L->oof_sx[pb], &L->oof_sy[pb]);
         }
         noof_pend = 0;
+        if (mate_align >= 0 && !s.line_open) s.align = mate_align;
 
         /* An unavailable inline image with an alt IS its alt text: an inline
          * non-replaced box in the line, in the element's font (HTML Rendering
@@ -1821,8 +1865,8 @@ void layout_doc(cairo_t *cr, const browser_window *w, double content_w,
              * when there is no author box (all zero). */
             double avail_w = content_w - base_l;
             if (avail_w < 1.0) avail_w = 1.0;
-            bx_hplace hp = bx_place(bx_lp_px(b->box_l, b->box_l_pct, avail_w),
-                                    bx_lp_px(b->box_r, b->box_r_pct, avail_w),
+            bx_hplace hp = bx_place(run_inset(b->box_l, b->box_l_pct, avail_w),
+                                    run_inset(b->box_r, b->box_r_pct, avail_w),
                                     run_width_cap(b, avail_w),
                                     b->box_center, avail_w);
             s.indent_px = base_l + hp.x_off;

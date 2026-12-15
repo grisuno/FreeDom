@@ -152,6 +152,7 @@ static void run_init_common(pv_run *r) {
     r->text_transform = 0;
     r->letter_spacing = PV_LEN_UNSET;
     r->word_spacing = PV_LEN_UNSET;
+    r->rel_dx = 0; r->rel_dy = 0;
     r->shadow_dx = 0;
     r->shadow_dy = 0;
     r->shadow_color = -1;
@@ -233,6 +234,7 @@ static void run_init_common(pv_run *r) {
     r->block_id = -1;
     r->own_box_id = -1;
     r->ph_color = PV_PH_THEME;
+    r->ctl_cols = 0; r->ctl_rows = 0;
     r->ctl_bare = 0;
     r->bg_inline = 0;
     r->input_type = 0;
@@ -594,6 +596,7 @@ void pv_set_text_ext(pv_view *v, const pv_text_ext *e) {
     r->text_transform = e->text_transform;
     r->letter_spacing = e->letter_spacing;
     r->word_spacing = e->word_spacing;
+    r->rel_dx = e->rel_dx; r->rel_dy = e->rel_dy;
     r->shadow_dx = e->shadow_dx;
     r->shadow_dy = e->shadow_dy;
     r->shadow_color = e->shadow_color;
@@ -788,6 +791,15 @@ void pv_set_own_box(pv_view *v, int box_id) {
     v->runs[v->count - 1].own_box_id = box_id;
 }
 
+void pv_set_replaced_valign(pv_view *v, const css_style *cs) {
+    if (v == NULL || v->count == 0 || cs == NULL) return;
+    int va = cs->valign;
+    if (cs->valign_shift != CSS_LEN_UNSET && cs->valign_shift >= -PV_VALIGN_LEN_MAX
+        && cs->valign_shift <= PV_VALIGN_LEN_MAX)
+        va = PV_VALIGN_LEN(cs->valign_shift);
+    v->runs[v->count - 1].valign = va;
+}
+
 void pv_set_oof(pv_view *v, int oof) {
     if (v == NULL || v->count == 0) return;
     v->runs[v->count - 1].oof_subtree = (oof != 0);
@@ -811,6 +823,13 @@ void pv_set_br_line(pv_view *v, int br_line) {
 void pv_set_input_checked(pv_view *v, int checked) {
     if (v == NULL || v->count == 0) return;
     v->runs[v->count - 1].checked = checked;
+}
+
+void pv_set_input_extent(pv_view *v, int cols, int rows) {
+    if (v == NULL || v->count == 0) return;
+    pv_run *r = &v->runs[v->count - 1];
+    r->ctl_cols = (cols > 0 && cols <= PV_CTL_MAX) ? cols : 0;
+    r->ctl_rows = (rows > 0 && rows <= PV_CTL_MAX) ? rows : 0;
 }
 
 void pv_set_input_placeholder(pv_view *v, int ph_color) {
@@ -1540,13 +1559,15 @@ static const char PV_UA_CSS[] =
     "button,input,select,textarea{font:400 13.3333px sans-serif;letter-spacing:normal;"
     "word-spacing:normal;text-transform:none}"
     "input,select,textarea{color:#000;text-align:left}"
-    "textarea{font-family:monospace}"
+    "textarea{font-family:monospace;font-size:12px}"
     /* HTML Rendering 15.3.4: the phrasing-content faces. */
     "b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:700}"
     "i,em,var,cite,dfn,address{font-style:italic}"
     "u,ins{text-decoration:underline}"
     "s,strike,del{text-decoration:line-through}"
     "mark{background-color:#ff0;color:#000}"
+    "small,sub,sup{font-size:smaller}"
+    "sub{vertical-align:sub}sup{vertical-align:super}"
     /* Firefox's UA link colour. Only :link: with no history there is no :visited. */
     "a:link,area:link{color:#0000ee}"
     "abbr[title],acronym[title]{text-decoration:underline dotted}"

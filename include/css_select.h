@@ -82,9 +82,8 @@ enum { PSEUDO_LINK = 0, PSEUDO_NEVER, PSEUDO_HOVER, PSEUDO_ROOT,
         /* :scope (Selectors 4 8.4), driven by CSEL_STATE_SCOPE. */
         PSEUDO_SCOPE, PSEUDO_DEFINED };
 
-/* Sub-selector for :not()/:is()/:where(): a simple compound with only
- * tag/.class/#id/[attr] (no combinators, no pseudo-classes inside
- * sub-selectors). Bounded: CSS_MAX_SUB_SELS per selector, one level deep. */
+/* Sub-selector for :not()/:is()/:where(): simple compounds with only
+ * tag/.class/#id/[attr]/simple pseudo-classes, joined by descendant/child combinators. Bounded: CSS_MAX_SUB_SELS per selector, one level deep. */
 #define CSS_MAX_SUB_SELS 4
 #define CSS_SUB_MAX_ATTRS 1
 #define CSS_SUB_MAX_PSEUDOS 2
@@ -109,6 +108,10 @@ typedef struct css_sub_sel {
     /* Simple (argument-less, non-element) pseudo-classes: PSEUDO_* kinds. */
     int  pseudos[CSS_SUB_MAX_PSEUDOS];
     int  npseudos;
+    /* A complex argument (`:not(.a *)`, `:is(.a > .b)`) takes consecutive slots, subject first:
+     * `has_left` = the next slot is what must match further up, through `left_comb`
+     * (COMB_DESCENDANT / COMB_CHILD); `is_left` marks that slot, no argument by itself. */
+    int  has_left, left_comb, is_left;
 } css_sub_sel;
 
 /* One pseudo-class inside a compound. a/b are the An+B coefficients of the

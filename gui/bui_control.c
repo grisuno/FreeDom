@@ -29,8 +29,32 @@ static int input_author_face(const browser_window *w, const rd_block *b) {
 
 /* The painted width of a text-like control row (draw_input_row): the hit-test reads
  * the same number, or a styled field only takes clicks on its first 180 px. */
-double input_field_width(const browser_window *w, const rd_block *b, double content_w) {
-    return input_author_face(w, b) ? content_w : input_box_width(content_w);
+double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b,
+                         double content_w) {
+    if (input_author_face(w, b) || cr == NULL) return content_w;
+    double fw = field_chars_width(cr, &w->theme, b) + 2.0 * UI_INPUT_PAD;
+    return (fw > content_w) ? content_w : fw;
+}
+
+/* The content width of a text field: its characters (20 unless size/cols says otherwise) at the
+ * font's average advance, plus the slack Firefox keeps for a font of uneven glyphs. */
+double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b) {
+    double cols = (b->ctl_cols > 0) ? (double)b->ctl_cols : UI_FIELD_COLS;
+    control_font(cr, th, b);
+    if (b->font_family == CSS_FF_MONO)
+        return cols * measure_slice(cr, "0", 1) + (b->input_type == PV_IN_TEXTAREA ? UI_AREA_SCROLL_W : 0.0);
+    cairo_matrix_t m;
+    cairo_get_font_matrix(cr, &m);
+    double adv = floor(UI_FIELD_AVG_ADVANCE * m.xx + 0.5), pad = floor(UI_FIELD_MAX_ADVANCE * m.xx - 4.0 + 0.5);
+    if (adv < 1.0) adv = 1.0;
+    if (pad < 0.0) pad = 0.0;
+    return cols * adv + (b->input_type == PV_IN_TEXTAREA ? UI_AREA_SCROLL_W : pad);
+}
+
+/* The height of a field's text: one line, or the rows of a textarea. line_h is its font's. */
+double field_text_height(const rd_block *b, double line_h) {
+    if (b->input_type != PV_IN_TEXTAREA) return line_h;
+    return line_h * (double)(b->ctl_rows > 0 ? b->ctl_rows : UI_AREA_ROWS);
 }
 
 /* The native inset of a text field's content. An author-decorated field keeps only its own
@@ -112,7 +136,8 @@ int control_atom_box(const rd_doc *doc, const rd_block *b) {
 
 /* The max-content width of a control's content: what a line, a shrink-to-fit box and a flex
  * item reserve for it. */
-double control_content_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double avail_w) {
+double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w) {
+    const ui_theme *th = &w->theme;
     switch (b->input_type) {
         case PV_IN_SUBMIT: case PV_IN_BUTTON:
             return button_box_width(cr, th, b, avail_w);
@@ -122,6 +147,11 @@ double control_content_width(cairo_t *cr, const ui_theme *th, const rd_block *b,
                            ? 4.0 + measure_slice(cr, b->text, strlen(b->text)) : 0.0);
         case PV_IN_SELECT:
             return select_box_width(cr, th, b, avail_w);
+        case PV_IN_TEXT: case PV_IN_PASSWORD: case PV_IN_TEXTAREA: {
+            double fw = field_chars_width(cr, th, b) +
+                        (input_author_face(w, b) ? 0.0 : 2.0 * UI_INPUT_PAD);
+            return (fw > avail_w) ? avail_w : fw;
+        }
         default:
             return input_box_width(avail_w);
     }
@@ -135,7 +165,7 @@ double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *
                   box_pad_px(d->pad_r, d->pad_r_pct, avail_w) + box_edge_px(d->bord_rw);
     double decl = bx_lp_px(d->box_w > 0 ? d->box_w : 0, d->box_w_pct, avail_w);
     if (decl > 0.0) return decl + (d->box_sizing == CSS_BOXS_BORDER ? 0.0 : edge);
-    return control_content_width(cr, &w->theme, b, avail_w) + edge;
+    return control_content_width(cr, w, b, avail_w) + edge;
 }
 
 /* Firefox's UA face for a non-native button -- the same values PV_UA_CSS gives <button> --
@@ -157,6 +187,55 @@ static void paint_button_face(cairo_t *cr, const browser_window *w, double x, do
     set_rgb(cr, edge);
     cairo_set_line_width(cr, 1.0);
     cairo_stroke(cr);
+}
+
+/* How many bytes of `t` one line of a textarea holds: up to a newline, or the last space (or
+ * whole character) that fits in maxw. At least one character, so the caller always advances. */
+static size_t area_line_len(cairo_t *cr, const char *t, double maxw) {
+    size_t n = strcspn(t, "\n"), fit = 0, brk = 0;
+    if (n == 0 || measure_slice(cr, t, n) <= maxw) return n;
+    while (fit < n) {
+        size_t next = fit + 1;
+        while (next < n && ((unsigned char)t[next] & 0xC0u) == 0x80u) ++next;
+        if (fit > 0 && measure_slice(cr, t, next) > maxw) break;
+        fit = next;
+        if (t[fit - 1] == ' ') brk = fit;
+    }
+    return (brk > 0) ? brk : fit;
+}
+
+/* The text of a textarea, or its placeholder: wrapped lines from the top, with the caret. */
+static void draw_area_text(cairo_t *cr, const browser_window *w, const rd_block *b, int author_face,
+                           int focused, size_t cursor, const char *val, double x, double y,
+                           double maxw, double bottom) {
+    const ui_theme *th = &w->theme;
+    int use_ph = (val[0] == '\0' && b->text != NULL);
+    const char *t = use_ph ? b->text : val;
+    int themed = w->force_theme;
+    if (use_ph && b->ph_color >= 0 && !themed) set_rgb(cr, rgb_from_packed(b->ph_color));
+    else if (use_ph) set_rgb(cr, th->input_placeholder);
+    else set_rgb(cr, (b->fg_rgb > 0 || (author_face && b->fg_rgb == 0)) && !themed
+                     ? rgb_from_packed(b->fg_rgb) : th->input_text);
+    cairo_font_extents_t fe;
+    cairo_font_extents(cr, &fe);
+    size_t off = 0;
+    int caret = focused;
+    for (; y - fe.ascent < bottom; y += fe.height) {
+        size_t n = area_line_len(cr, t + off, maxw);
+        int hard = (t[off + n] == '\n'), last = (t[off + n] == '\0');
+        if (n > 0 && !(use_ph && b->ph_color == PV_PH_HIDDEN)) draw_slice(cr, x, y, t + off, n);
+        if (caret && (last || cursor < off + n || (hard && cursor == off + n))) {
+            size_t c = (use_ph || cursor < off) ? 0 : (cursor - off > n) ? n : cursor - off;
+            cairo_save(cr);
+            set_rgb(cr, (b->caret_color >= 0 && !themed) ? rgb_from_packed(b->caret_color) : th->caret);
+            cairo_rectangle(cr, x + measure_slice(cr, t + off, c), y - fe.ascent, 1.5, fe.height);
+            cairo_fill(cr);
+            cairo_restore(cr);
+            caret = 0;
+        }
+        if (last) break;
+        off += n + (hard ? 1 : 0);
+    }
 }
 
 /* Paints one form control row: a filled button, or a bordered editable text box
@@ -488,14 +567,14 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
     }
 
     int author_face = input_author_face(w, b);
-    double bw = input_field_width(w, b, content_w);
+    double bw = input_field_width(cr, w, b, content_w);
     if (!author_face) {
         set_rgb(cr, focused ? th->input_bg_focused : th->input_bg);
-        cairo_rectangle(cr, left, ry, bw, height);
-        cairo_fill(cr);
+        static const double corner[4] = { UI_FIELD_RADIUS, UI_FIELD_RADIUS, UI_FIELD_RADIUS, UI_FIELD_RADIUS };
+        box_path4(cr, left + 0.5, ry + 0.5, bw - 1.0, height - 1.0, corner);
+        cairo_fill_preserve(cr);
         set_rgb(cr, focused ? th->link : th->input_border);
         cairo_set_line_width(cr, 1.0);
-        cairo_rectangle(cr, left, ry, bw, height);
         cairo_stroke(cr);
     }
 
@@ -523,6 +602,13 @@ void draw_input_row(cairo_t *cr, browser_window *w, const rd_block *b,
         memset(maskbuf, '*', vl);
         maskbuf[vl] = '\0';
         shown = maskbuf;
+    }
+
+    if (b->input_type == PV_IN_TEXTAREA) {
+        draw_area_text(cr, w, b, author_face, focused, (focused && st != NULL) ? tf_cursor(&st->field) : 0,
+                       shown, tx, ty, bw - 2.0 * ppx, ry + height);
+        cairo_restore(cr);
+        return;
     }
 
     /* text-align places the value (or the placeholder) while it fits its field. */

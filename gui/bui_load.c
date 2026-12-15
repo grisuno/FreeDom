@@ -60,7 +60,7 @@ int build_file_origin(const char *path_or_url, char *out, size_t outsz) {
 /* Builds the host filter from the user's .conf lists. Privacy by Default: block.conf
  * (a /etc/hosts-format blocklist) blocks trackers/ads and their subdomains; allow.conf
  * re-enables specific (sub)domains and wins over the blocklist. Directories are tried
- * in order -- $FREEDOM_HOSTS_DIR, then ~/.config/freedom, then ./config (repo-local) --
+ * in order -- $FREEDOM_HOSTS_DIR, then ~/.config/freedom, then the lists shipped with the binary (host_conf) --
  * and each that exists is loaded cumulatively. Returns NULL only on OOM (hb_check
  * then treats every host as allowed). */
 hb_set *build_host_filter(void) {
@@ -493,38 +493,6 @@ const ui_bg_image *find_bg_image(const browser_window *w, const char *url) {
     return first;
 }
 
-repl_edges replaced_edges(const rd_doc *doc, const rd_block *b, double cb_w) {
-    repl_edges e;
-    memset(&e, 0, sizeof e);
-    if (doc == NULL || b == NULL || b->own_box_id < 0) return e;
-    const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
-    if (d == NULL) return e;
-    e.pl = box_pad_px(d->pad_l, d->pad_l_pct, cb_w);
-    e.pr = box_pad_px(d->pad_r, d->pad_r_pct, cb_w);
-    e.pt = box_pad_px(d->pad_t, d->pad_t_pct, cb_w);
-    e.pb = box_pad_px(d->pad_b, d->pad_b_pct, cb_w);
-    e.bl = box_edge_px(d->bord_lw); e.br = box_edge_px(d->bord_rw);
-    e.bt = box_edge_px(d->bord_tw); e.bb = box_edge_px(d->bord_bw);
-    /* box_l/box_r carry margin + padding (the box's horizontal insets). */
-    e.ml = bx_lp_px(d->box_l, d->box_l_pct, cb_w) - e.pl; if (e.ml < 0.0) e.ml = 0.0;
-    e.mr = bx_lp_px(d->box_r, d->box_r_pct, cb_w) - e.pr; if (e.mr < 0.0) e.mr = 0.0;
-    if (d->box_mt != PV_LEN_UNSET || d->box_mt_pct != 0)
-        e.mt = bx_lp_px(d->box_mt, d->box_mt_pct, cb_w);
-    if (d->box_mb != PV_LEN_UNSET || d->box_mb_pct != 0)
-        e.mb = bx_lp_px(d->box_mb, d->box_mb_pct, cb_w);
-    if (e.mt < 0.0) e.mt = 0.0;
-    if (e.mb < 0.0) e.mb = 0.0;
-    return e;
-}
-
-double repl_edges_x(const repl_edges *e) {
-    return e->ml + e->bl + e->pl + e->pr + e->br + e->mr;
-}
-
-double repl_edges_y(const repl_edges *e) {
-    return e->mt + e->bt + e->pt + e->pb + e->bb + e->mb;
-}
-
 /* Sets a packed author color whose bits 24..30 carry its transparency (cv_parse_color_t7):
  * an opaque color is exactly set_rgb. */
 void set_packed_rgba(cairo_t *cr, int col) {
@@ -533,34 +501,13 @@ void set_packed_rgba(cairo_t *cr, int col) {
     cairo_set_source_rgba(cr, c.r, c.g, c.b, a);
 }
 
-/* Paints a replaced element's own background and solid borders around its
- * content rect (x, y, cw, ch) -- the frame the edges above reserve. */
-void paint_replaced_frame(cairo_t *cr, const rd_doc *doc, const rd_block *b,
-                                 const repl_edges *e, double x, double y,
-                                 double cw, double ch) {
-    if (cr == NULL || doc == NULL || b->own_box_id < 0) return;
-    const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
-    if (d == NULL) return;
-    double bx = x - e->pl - e->bl, by = y - e->pt - e->bt;
-    double bw = cw + e->pl + e->pr + e->bl + e->br;
-    double bh = ch + e->pt + e->pb + e->bt + e->bb;
-    if (d->bg_rgb >= 0) {
-        set_rgb(cr, rgb_from_packed(d->bg_rgb));
-        cairo_rectangle(cr, bx + e->bl, by + e->bt, bw - e->bl - e->br, bh - e->bt - e->bb);
-        cairo_fill(cr);
-    }
-    const struct { double w; int c, st; double x, y, rw, rh; } side[4] = {
-        { e->bt, d->bord_tc, d->bord_ts, bx, by, bw, e->bt },
-        { e->bb, d->bord_bc, d->bord_bs, bx, by + bh - e->bb, bw, e->bb },
-        { e->bl, d->bord_lc, d->bord_ls, bx, by, e->bl, bh },
-        { e->br, d->bord_rc, d->bord_rs, bx + bw - e->br, by, e->br, bh },
-    };
-    for (int k = 0; k < 4; ++k) {
-        if (!(side[k].w > 0.0) || side[k].st < CSS_BST_SOLID) continue;
-        set_packed_rgba(cr, side[k].c >= 0 ? side[k].c : 0);
-        cairo_rectangle(cr, side[k].x, side[k].y, side[k].rw, side[k].rh);
-        cairo_fill(cr);
-    }
+/* An <iframe> has no natural ratio (HTML 4.8.5): its height is the declared one, or what its
+ * aspect-ratio gives the used width when none is declared. */
+static double frame_auto_height(const rd_doc *doc, const rd_block *blk, double used_w, double decl_h) {
+    const pv_box_def *d = (blk->own_box_id >= 0 && doc != NULL) ? rd_box_at(doc, (size_t)blk->own_box_id) : NULL;
+    if (d != NULL && d->aspect_num > 0 && d->aspect_den > 0 && blk->video_h == PV_FRAME_DEF_H && !blk->img_h_css)
+        return used_w * (double)d->aspect_den / (double)d->aspect_num;
+    return decl_h;
 }
 
 int image_display_size(const browser_window *w, const rd_block *blk,
@@ -575,7 +522,8 @@ int image_display_size(const browser_window *w, const rd_block *blk,
         double pw = box_w * (double)blk->box_w_pct / 1000.0;
         if (!(pw >= 1.0)) return 0;
         *dw = pw;
-        *dh = pw * (double)im->nat_h / (double)im->nat_w;
+        *dh = is_frame_href(blk->href) ? frame_auto_height(w->doc, blk, pw, (double)im->nat_h)
+                                       : pw * (double)im->nat_h / (double)im->nat_w;
         return 1;
     }
     if (box_w < 1.0) box_w = 1.0;
@@ -1174,7 +1122,7 @@ int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
             "This domain (or a parent of it) is on your blocklist (block.conf).\n"
             "To see a specific subdomain, add it to allow.conf -- the allowlist\n"
             "wins over the blocklist and covers its subdomains -- then reload.\n\n"
-            "Lists are read from $FREEDOM_HOSTS_DIR, ~/.config/freedom, or ./config\n"
+            "Lists are read from $FREEDOM_HOSTS_DIR, ~/.config/freedom, and the lists shipped with the binary\n"
             "in /etc/hosts format (one domain per line, or '0.0.0.0 domain').",
             host);
         return 0;

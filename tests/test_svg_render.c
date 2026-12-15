@@ -341,6 +341,36 @@ static void test_fit_uniform_and_centered(void **state) {
     free(im);
 }
 
+/* Without a viewBox a user unit is a CSS px from the corner, whatever box CSS gives the element
+ * (SVG 2 8.2): `svg{width:40px}` around a 24px rect used to draw it 3px wide. */
+static void test_fit_without_viewbox_is_one_to_one(void **state) {
+    (void)state;
+    sv_image *im = img_new();
+    assert_int_equal(parse(im, "<svg><rect width=\"24\" height=\"24\"/></svg>"), SV_OK);
+    double sc = 0, ox = 9, oy = 9;
+    sv_fit(im, 40.0, 24.0, &sc, &ox, &oy);
+    assert_true(fabs(sc - 1.0) < 0.001);
+    assert_true(fabs(ox) < 0.001 && fabs(oy) < 0.001);
+    free(im);
+}
+
+/* Inline markup: the root's `style` opacity/transform are its CSS box's (applied once, by the page
+ * compositor); its attributes and everything below it stay the drawing's. */
+static void test_inline_root_style_belongs_to_the_box(void **state) {
+    (void)state;
+    const char *s = "<svg viewBox=\"0 0 9 9\" style=\"opacity:.5;transform:scale(2);fill:#123456\">"
+                    "<g opacity=\".5\"><rect width=\"1\" height=\"1\"/></g></svg>";
+    sv_image *im = img_new();
+    assert_int_equal(sv_parse_ex(s, strlen(s), im, 0), SV_OK);
+    assert_int_equal(im->shapes[0].opacity, 50);
+    assert_int_equal(im->shapes[0].fill, 0x123456);
+    assert_true(fabs(im->shapes[0].m[0] - 1.0) < 0.001);
+    s = "<svg viewBox=\"0 0 9 9\" opacity=\".5\"><rect width=\"1\" height=\"1\"/></svg>";
+    assert_int_equal(sv_parse_ex(s, strlen(s), im, 0), SV_OK);
+    assert_int_equal(im->shapes[0].opacity, 50);
+    free(im);
+}
+
 /* spec/svg_render.md section 4b: an SVG's own <style> (every Illustrator export:
  * `.cls-1{fill:#c8e8eb}`) styles its shapes: above presentation attributes, below
  * style="", in specificity order. Kubernetes' icons were solid black. */
@@ -396,6 +426,8 @@ int main(void) {
         cmocka_unit_test(test_malformed_values_degrade),
         cmocka_unit_test(test_text_element),
         cmocka_unit_test(test_fit_uniform_and_centered),
+        cmocka_unit_test(test_fit_without_viewbox_is_one_to_one),
+        cmocka_unit_test(test_inline_root_style_belongs_to_the_box),
         cmocka_unit_test(test_internal_style_sheet_cmocka),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);

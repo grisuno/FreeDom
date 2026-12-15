@@ -8,6 +8,14 @@
 #include "bui_shared.h"
 
 
+/* The border box of a picture whose margin box is (x, y, ow, oh). */
+static void geom_add_replaced(const browser_window *w, const rd_block *b, double x, double y,
+                              double ow, double oh, jg_table *g) {
+    repl_edges e = replaced_edges(w->doc, b, 0.0);
+    double bw = ow - e.ml - e.mr, bh = oh - e.mt - e.mb;
+    (void)jg_add_box(g, b->node_id, x + e.ml, y + e.mt, (bw > 0.0) ? bw : 0.0, (bh > 0.0) ? bh : 0.0, 0);
+}
+
 /* The rows and boxes of one layout (the page's or an out-of-flow subtree's own), shifted to
  * document coordinates. `anchor` is the box the subtree hangs from (-1 for the page): its
  * rect is the positioned one, and the zero-area boxes of a sub-layout are not its own. */
@@ -19,13 +27,29 @@ static void geom_add_layout(const browser_window *w, const rc_layout *L, double 
             int pending;
             double x, y, dw, dh, cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
             if (image_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, &x, &y, &dw, &dh, &pending))
-                (void)jg_add(g, r->blk->node_id, x, y, dw, dh);
+                (void)jg_add_box(g, r->blk->node_id, x, y, dw, dh, 0);
+            continue;
+        }
+        if (r->kind == RC_VIDEO && r->blk != NULL) {
+            double x, y, dw, dh, cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
+            video_row_rect(w, r->blk, left + r->x_off, top0 + r->top, cw, &x, &y, &dw, &dh);
+            (void)jg_add_box(g, r->blk->node_id, x, y, dw, dh, 0);
+            continue;
+        }
+        if (r->kind == RC_SVG && r->blk != NULL) {
+            geom_add_replaced(w, r->blk, left + r->x_off, top0 + r->top, r->bg_w, r->height, g);
             continue;
         }
         if (r->kind != RC_TEXT) continue;
         double ax = row_align_offset(L, r, content_w);
         for (size_t k = r->first; k < r->first + r->count && k < L->nfrag; ++k) {
             const rc_frag *f = &L->frags[k];
+            if (f->repl != NULL && f->repl->kind != RD_INPUT) {
+                double asc = (f->repl_asc > 0.0) ? f->repl_asc : f->repl_h;
+                geom_add_replaced(w, f->repl, left + r->x_off + ax + f->x,
+                                  top0 + r->top + r->ascent - asc + f->repl_dy, f->repl_w, f->repl_h, g);
+                continue;
+            }
             (void)jg_add(g, f->node_id, left + r->x_off + ax + f->x, top0 + r->top,
                          f->width, r->height);
         }
@@ -36,7 +60,7 @@ static void geom_add_layout(const browser_window *w, const rc_layout *L, double 
         if (anchor >= 0 && (b->block_id == anchor || (b->w <= 0.0 && b->h <= 0.0))) continue;
         const pv_box_def *bd = rd_box_at(w->doc, (size_t)b->block_id);
         if (bd != NULL)
-            (void)jg_add(g, bd->node_id, left + b->x, top0 + b->top, b->w, b->h);
+            (void)jg_add_box(g, bd->node_id, left + b->x, top0 + b->top, b->w, b->h, 0);
     }
 }
 
@@ -56,7 +80,8 @@ void geom_from_layout(const browser_window *w, const rc_layout *L, double left,
         double dy = (pin != 0.0 && bt_fixed_pinned(doc->boxes, rd_box_count(doc),
                                                    (int)pb->box_index)) ? pin : 0.0;
         if (bd != NULL)
-            (void)jg_add(g, bd->node_id, left + pb->x, top0 + pb->y + dy, pb->w, pb->h);
+            (void)jg_add_box(g, bd->node_id, left + pb->x, top0 + pb->y + dy, pb->w, pb->h,
+                             bd->position == BT_POS_ABSOLUTE || bd->position == BT_POS_FIXED);
         const rc_oof_sub *sub = (L->oof_sub != NULL && pb->box_index < L->noof_sub)
                                 ? &L->oof_sub[pb->box_index] : NULL;
         if (sub != NULL && sub->L != NULL)
@@ -568,6 +593,8 @@ static void layout_key_build(const browser_window *w, double content_w, double c
     ek_put(k, caps, sizeof caps);
     unsigned faces = tsh_face_generation();
     ek_put(k, &faces, sizeof faces);
+    unsigned sizes = msp_size_serial(w->live.mse);   /* a <video> without a size has its media's */
+    ek_put(k, &sizes, sizeof sizes);
     ek_put(k, &w->image_count, sizeof w->image_count);
     for (size_t i = 0; i < w->image_count; ++i) {
         const ui_image *im = &w->images[i];

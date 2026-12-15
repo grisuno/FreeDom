@@ -12,14 +12,8 @@
 
 /* --- ES module host (plan B6, spec/js_sandbox.md 7b) --- */
 
-/* Resolves a module specifier against the importing module's URL. Relative
- * ("./", "../", "/") and absolute specifiers resolve like any subresource URL (https,
- * or a local file confined to its document's directory); a bare specifier needs an
- * import map, which is not supported: it fails (TypeError in the page). */
-/* Plain URL resolution of ref against base (https, or a local file confined to its
- * document's directory): the resolver both the module loader and the import map use. */
-static int tab_url_resolve(void *ctx, const char *base, const char *ref,
-                           char *out, size_t outsz) {
+int tab_url_resolve(void *ctx, const char *base, const char *ref,
+                    char *out, size_t outsz) {
     (void)ctx;
     if (base == NULL || ref == NULL) return -1;
     if (url_is_https(base)) return url_resolve_https(base, ref, out, outsz) == URL_OK ? 0 : -1;
@@ -27,6 +21,10 @@ static int tab_url_resolve(void *ctx, const char *base, const char *ref,
     return -1;
 }
 
+/* Resolves a module specifier against the importing module's URL. Relative
+ * ("./", "../", "/") and absolute specifiers resolve like any subresource URL (https,
+ * or a local file confined to its document's directory); a bare specifier needs an
+ * import map, which is not supported: it fails (TypeError in the page). */
 static int tab_mod_resolve(void *host, const char *base, const char *spec,
                            char *out, size_t outsz) {
     child_state *cs = (child_state *)host;
@@ -150,221 +148,6 @@ int write_scroll(int wfd, child_state *cs) {
               && tab_write_full(wfd, &focus, sizeof focus) == 0) ? 0 : -1;
     free(hv);
     return rc;
-}
-
-static int css_text_put(css_text *t, const char *s, size_t n) {
-    if (n == 0) return 0;
-    if (n > TAB_MAX_EXTERN_CSS || t->n > TAB_MAX_EXTERN_CSS - n) return -1;
-    if (t->n + n + 1 > t->cap) {
-        size_t want = (t->cap < 4096) ? 4096 : t->cap * 2;
-        if (want < t->n + n + 1) want = t->n + n + 1;
-        char *g = (char *)realloc(t->p, want);
-        if (g == NULL) return -1;
-        t->p = g;
-        t->cap = want;
-    }
-    memcpy(t->p + t->n, s, n);
-    t->n += n;
-    t->p[t->n] = '\0';
-    return 0;
-}
-
-static int css_text_emit(void *ctx, const char *s, size_t n) {
-    return css_text_put((css_text *)ctx, s, n);
-}
-
-/* GETs one stylesheet through the trusted parent (TAG_SUBREQ: the full network
- * policy applies) and accepts it only as a 2xx CSS body. Returns the owned body or
- * NULL (logged). */
-static char *child_get_sheet(child_state *cs, const char *kind, const char *url, size_t *len) {
-    int st = 0;
-    char *body = NULL, *ctype = NULL;
-    size_t blen = 0;
-    *len = 0;
-    int fr;
-    if (du_is_data_url(url)) {          /* the sheet is in the URL: nothing to ask the parent for */
-        char mime[128];
-        uint8_t *bytes = NULL;
-        fr = (du_decode(url, mime, sizeof mime, &bytes, &blen) == DU_OK
-              && (ctype = strdup(mime)) != NULL) ? 0 : -1;
-        body = (char *)bytes;
-        st = 200;
-    } else {
-        fr = child_fetch(cs, "GET", url, NULL, 0, rqm_dest_line(RQM_STYLE), &st, &body, &blen, &ctype, NULL);
-    }
-    if (fr != 0 || st < 200 || st >= 300 || !ctype_is_css(ctype)) {
-        char why[96];
-        int why_r;
-        if (fr != 0)
-            why_r = snprintf(why, sizeof why, "blocked or failed");
-        else
-            why_r = snprintf(why, sizeof why, "refused (status %d, type %s)",
-                             st, (ctype != NULL && ctype[0] != '\0') ? ctype : "none");
-        if (why_r < 0 || (size_t)why_r >= sizeof why) why[sizeof why - 1] = '\0';
-        log_external_skip(&cs->log, kind, why, url);
-        free(body);
-        free(ctype);
-        return NULL;
-    }
-    free(ctype);
-    *len = blen;
-    return body;
-}
-
-/* Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper.
- * A stray '}' or an open comment would close the wrapper early and leak rules
- * past their gate: strays are repaired first, an unterminated comment or string fails.
- * Returns 0, or -1. */
-static int css_text_wrap(css_text *t, const ci_import *cond) {
-    char open[3 * CI_COND_MAX + 64], close[8];
-    if (ci_wrap(cond, open, sizeof open, close, sizeof close) != 0) return -1;
-    if (open[0] == '\0') return 0;
-    /* An author's stray '}' or unclosed block is repaired the way the parser recovers
-     * (ci_repair_braces), never allowed to close the wrapper; only an unterminated
-     * comment or string still drops the sheet. */
-    size_t missing = 0;
-    if (t->p != NULL && ci_repair_braces(t->p, t->n, &missing) != 0) return -1;
-    for (; missing > 0; --missing)
-        if (css_text_put(t, "}", 1) != 0) return -1;
-    if (!ci_balanced(t->p != NULL ? t->p : "", t->n)) return -1;
-    css_text w = { NULL, 0, 0 };
-    if (css_text_put(&w, open, strlen(open)) != 0 || css_text_put(&w, t->p, t->n) != 0
-        || css_text_put(&w, "\n", 1) != 0 || css_text_put(&w, close, strlen(close)) != 0) {
-        free(w.p);
-        return -1;
-    }
-    free(t->p);
-    *t = w;
-    return 0;
-}
-
-/* Writes into out the sheet's @import tree (spec/css_import.md) -- each imported
- * sheet fetched like a <link>, expanded recursively and wrapped in its
- * layer/supports/media condition -- followed by the sheet's own text when
- * with_body. base is the sheet's URL (imports resolve against it). *left bounds the
- * imports followed per load. Returns 0, or -1 when out would overflow (the caller
- * drops the sheet whole). */
-static int sheet_expand(child_state *cs, const char *base, const char *body, size_t blen,
-                        int depth, int with_body, int *left, css_text *out) {
-    ci_import *ims = (blen > 0) ? (ci_import *)calloc(CI_MAX_PER_SHEET, sizeof *ims) : NULL;
-    size_t n = (ims != NULL) ? ci_scan(body, blen, ims, CI_MAX_PER_SHEET) : 0;
-    int rc = 0;
-    for (size_t i = 0; i < n && rc == 0; i++) {
-        char url[CI_URL_MAX];
-        if (*left <= 0 || depth >= CI_MAX_DEPTH) {
-            log_external_skip(&cs->log, "@import", "dropped (import bound)", ims[i].url);
-            continue;
-        }
-        --*left;
-        const char *target = ims[i].url;
-        if (base != NULL && tab_url_resolve(NULL, base, ims[i].url, url, sizeof url) == 0)
-            target = url;
-        size_t clen = 0;
-        char *cbody = child_get_sheet(cs, "@import", target, &clen);
-        if (cbody == NULL) continue;
-        css_text sub = { NULL, 0, 0 };
-        if (sheet_expand(cs, target, cbody, clen, depth + 1, 1, left, &sub) != 0
-            || css_text_wrap(&sub, &ims[i]) != 0) {
-            log_external_skip(&cs->log, "@import", "dropped (unbalanced or over budget)", target);
-        } else {
-            size_t mark = out->n;
-            if (css_text_put(out, sub.p, sub.n) != 0 || css_text_put(out, "\n", 1) != 0) {
-                out->n = mark;                          /* never a half-written wrapper */
-                if (out->p != NULL) out->p[mark] = '\0';
-                log_external_skip(&cs->log, "@import", "dropped (over budget)", target);
-            }
-        }
-        free(sub.p);
-        free(cbody);
-    }
-    free(ims);
-    /* A relative url() names a file next to the SHEET (CSS Values 4 4.5.1); the
-     * sheets are joined into one text and the image gate only knows the page, so
-     * the references are made absolute here, against this sheet's own URL. */
-    if (with_body) {
-        int put = (base != NULL)
-            ? ci_rebase_urls(body, blen, base, tab_url_resolve, NULL, css_text_emit, out)
-            : css_text_put(out, body, blen);
-        if (put != 0) rc = -1;
-    }
-    return rc;
-}
-
-/* Appends one expanded sheet to cs->extern_css, newline-terminated, or drops it
- * whole (fail closed, never truncated mid-rule). */
-static void extern_css_append(child_state *cs, const css_text *t, const char *src) {
-    if (t->n == 0) return;
-    if (t->n > TAB_MAX_EXTERN_CSS || cs->extern_css_len > TAB_MAX_EXTERN_CSS - t->n - 1) {
-        log_external_skip(&cs->log, "stylesheet", "dropped (over budget)", src);
-        return;
-    }
-    char *grown = (char *)realloc(cs->extern_css, cs->extern_css_len + t->n + 2);
-    if (grown == NULL) return;
-    cs->extern_css = grown;
-    memcpy(cs->extern_css + cs->extern_css_len, t->p, t->n);
-    cs->extern_css_len += t->n;
-    cs->extern_css[cs->extern_css_len++] = '\n';
-    cs->extern_css[cs->extern_css_len] = '\0';
-}
-
-/* Fetches the page's <link rel=stylesheet> sheets through the trusted parent
- * (TAG_SUBREQ; the confined worker never touches a socket) and accumulates the
- * accepted bodies into cs->extern_css, newline-separated, in document order, each
- * preceded by its @import tree; then the @import trees of the inline <style>
- * sheets (their own text is read from the DOM by page_view). Every failure is
- * fail-open for the PAGE (the sheet is skipped with a Freebug warn and the load
- * continues) and fail-closed for the SHEET (status non-2xx, non-CSS Content-Type
- * or over-budget bodies are never parsed). Caller opens the net window
- * (cs->net_active). */
-static void child_fetch_stylesheets(child_state *cs) {
-    size_t nlinks = 0;
-    int left = CI_MAX_PER_PAGE;
-    hp_stylesheet *links = hp_extract_stylesheets(cs->doc, &nlinks);
-    for (size_t i = 0; i < nlinks; i++) {
-        const char *raw = links[i].href;
-        /* <link media> is a media query list: wrapped like an @import so the
-         * parser's own gate decides with the render width (spec/css_import.md). */
-        ci_import cond;
-        memset(&cond, 0, sizeof cond);
-        int lm = ci_link_media(links[i].media,
-                               links[i].media != NULL ? strlen(links[i].media) : 0,
-                               cond.media, sizeof cond.media);
-        if (lm == CI_LM_SKIP) {
-            log_external_skip(&cs->log, "stylesheet", "dropped (media not wrappable)", raw);
-            continue;
-        }
-        char abs[CI_URL_MAX];
-        const char *base = raw;
-        if (cs->page_url != NULL
-            && tab_url_resolve(NULL, cs->page_url, raw, abs, sizeof abs) == 0)
-            base = abs;
-        size_t blen = 0;
-        char *body = child_get_sheet(cs, "stylesheet", base, &blen);
-        if (body == NULL) continue;
-        css_text t = { NULL, 0, 0 };
-        if (blen > 0 && sheet_expand(cs, base, body, blen, 0, 1, &left, &t) == 0
-            && (lm != CI_LM_WRAP || css_text_wrap(&t, &cond) == 0))
-            extern_css_append(cs, &t, raw);
-        else if (blen > 0)
-            log_external_skip(&cs->log, "stylesheet", "dropped (over budget or unbalanced)", raw);
-        free(t.p);
-        free(body);
-    }
-    hp_free_stylesheets(links, nlinks);
-
-    size_t nst = (cs->idx != NULL) ? dom_get_by_tag(cs->idx, "style", NULL, 0) : 0;
-    dom_node_id *st = (nst > 0) ? (dom_node_id *)calloc(nst, sizeof *st) : NULL;
-    if (st != NULL) nst = dom_get_by_tag(cs->idx, "style", st, nst); else nst = 0;
-    for (size_t i = 0; i < nst && left > 0; i++) {
-        size_t tl = 0;
-        const char *txt = dom_text_content(cs->idx, st[i], &tl);
-        if (txt == NULL || tl == 0) continue;
-        css_text t = { NULL, 0, 0 };
-        if (sheet_expand(cs, cs->page_url, txt, tl, 0, 0, &left, &t) == 0)
-            extern_css_append(cs, &t, "inline <style> @import");
-        free(t.p);
-    }
-    free(st);
 }
 
 /*
@@ -530,7 +313,13 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         /* Last install step, before any page script: the host surface describes itself as a
          * native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */
         (void)jc_install(cs->js, net);   /* 2D canvas; script images on a trusted page */
+        if (net) {
+            jme_state_free(cs->mse);
+            cs->mse = jme_state_new(child_mse, cs);
+            (void)jme_install(cs->js, cs->mse);   /* MediaSource, before the elements it drives (spec/mse.md) */
+        }
         if (net) (void)jm_install(cs->js, child_media_frames, cs);   /* <video>/<audio> that load (spec/media_probe.md) */
+        if (net) (void)child_links_install(cs);   /* <link>s a script inserts (spec/link_sheets.md) */
         prof_lap("en-canvas", &ph);
         if (net && cs->webgl) (void)jgl_install(cs->js, child_gl_exec, cs);   /* spec/webgl.md */
         prof_lap("en-webgl", &ph);

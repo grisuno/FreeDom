@@ -1009,11 +1009,44 @@ int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int c
     return 1;
 }
 
+/* End of the quoted string opening at p (its closing quote), or NULL when it never closes. */
+static const char *content_string_end(const char *p) {
+    for (const char *e = p + 1; *e != '\0'; ++e) {
+        if (*e == '\\' && e[1] != '\0') ++e;
+        else if (*e == *p) return e;
+    }
+    return NULL;
+}
+
+/* Cuts the alternative text off a `content` value (CSS Content 3 section 1.2, `" >>" / "next"`):
+ * it is for assistive technology and is never painted. In place. */
+static void content_drop_alt(char *v) {
+    for (char *p = v; *p != '\0'; ++p) {
+        if (*p == '"' || *p == '\'') {
+            const char *e = content_string_end(p);
+            if (e == NULL) return;
+            p = v + (e - v);
+        } else if (*p == '(') {
+            while (*p != '\0' && *p != ')') ++p;
+            if (*p == '\0') return;
+        } else if (*p == '/') {
+            while (p > v && (p[-1] == ' ' || p[-1] == '\t')) --p;
+            *p = '\0';
+            return;
+        }
+    }
+}
+
 /* R8: content property. Extracts quoted string, stores in content pool, emits
  * P_CONTENT with pool index. Returns 1 if parsed. */
-int expand_content(const char *val, css_decl *dst, int cap,
+int expand_content(const char *decl, css_decl *dst, int cap,
                           char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap) {
     if (cap < 1) return 0;
+    char val[CSS_URL_MAX];
+    size_t dn = strlen(decl);
+    if (dn >= sizeof val) return 0;
+    memcpy(val, decl, dn + 1);
+    content_drop_alt(val);
     /* `none`/`normal` are valid values meaning "no generated content": claim
      * the slot with an explicit empty (ival -1) instead of dropping, or a
      * lower-priority string would leak through and the drops gate would count
@@ -1036,18 +1069,24 @@ int expand_content(const char *val, css_decl *dst, int cap,
         if (cr < 0) return 0;
         if (cr > 0) return emit_content(dst, cap, marker, contenttab, ncontent, contentcap);
     }
-    int q = (val[0] == '"' || val[0] == '\'') ? val[0] : 0;
-    if (!q) return 0;
-    size_t len = strlen(val);
-    /* len == 2 is the EMPTY string, `content: ""`, which is valid and meaningful:
-     * it is how an author makes a pseudo-element exist so that its own box
-     * properties (a decorative bar, an icon, a clearfix) have something to apply
-     * to. Requiring three characters dropped it. */
-    if (len < 2 || val[len-1] != q) return 0;
-    size_t inner_len = len - 2;
+    /* A list of strings is their concatenation. The EMPTY string is valid and meaningful: it is
+     * how an author makes a pseudo-element exist so that its own box properties (a decorative
+     * bar, an icon, a clearfix) have something to apply to. */
     char buf[CSS_URL_MAX];
-    if (inner_len >= sizeof buf) inner_len = sizeof buf - 1;
-    csel_unescape(buf, sizeof buf, val + 1, inner_len);
+    size_t n = 0;
+    const char *p = val;
+    if (*p == '\0') return 0;
+    while (*p != '\0') {
+        if (*p != '"' && *p != '\'') return 0;
+        const char *e = content_string_end(p);
+        if (e == NULL) return 0;
+        size_t inner = (size_t)(e - p) - 1;
+        buf[n] = '\0';
+        csel_unescape(buf + n, sizeof buf - n, p + 1, inner);
+        n += strlen(buf + n);
+        p = e + 1;
+        while (*p == ' ' || *p == '\t') ++p;
+    }
     return emit_content(dst, cap, buf, contenttab, ncontent, contentcap);
 }
 

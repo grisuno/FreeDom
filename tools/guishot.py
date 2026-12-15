@@ -14,7 +14,11 @@ repository's config/, so the operator's profile, bookmarks and host lists are ne
 or written (the auto-allow of CDN hosts writes to allow.conf). A page pictured with its
 author CSS must be in the repository's allow.conf and js.conf (the trusted-host doctrine).
 
-Usage: guishot.py [--bin PATH] [--out PNG] [--wait S] URL [URL...]
+--profile DIR pictures what a given user sees instead: DIR is copied to the throwaway HOME as
+~/.config/freedom and FREEDOM_HOSTS_DIR is left unset, so the search path is the one a real
+launch has. --cwd DIR starts the window from another working directory.
+
+Usage: guishot.py [--bin PATH] [--out PNG] [--wait S] [--profile DIR] [--cwd DIR] URL [URL...]
 Exit 0 when the picture was written, 1 when it was not, 2 when the environment is missing.
 """
 
@@ -46,6 +50,8 @@ def main():
     ap.add_argument("--out", default="docs/img/freedom-ui.png")
     ap.add_argument("--wait", type=float, default=12.0, help="seconds for the first page to load")
     ap.add_argument("--log", default=None, help="keep the window's stderr in this file")
+    ap.add_argument("--profile", default=None, help="copy this config directory into the session")
+    ap.add_argument("--cwd", default=None, help="working directory of the window")
     ap.add_argument("urls", nargs="+")
     a = ap.parse_args()
     if shutil.which("xdotool") is None:
@@ -64,11 +70,16 @@ def main():
         home = os.path.join(tmp, "home")
         os.mkdir(home)
         shot = os.path.join(tmp, "shot.png")
-        renv = dict(env, HOME=home, FREEDOM_HOSTS_DIR=hosts, FREEDOM_GUI_SHOT=shot,
+        renv = dict(env, HOME=home, FREEDOM_GUI_SHOT=shot,
                     FREEDOM_SMOOTH_SCROLL="0")   # one frame per scroll: the shot must land on the settled one
+        if a.profile:
+            renv.pop("FREEDOM_HOSTS_DIR", None)
+            shutil.copytree(a.profile, os.path.join(home, ".config", "freedom"))
+        else:
+            renv["FREEDOM_HOSTS_DIR"] = hosts
         xenv = dict(os.environ, DISPLAY=env["DISPLAY"])
         errf = open(a.log, "w") if a.log else subprocess.DEVNULL
-        proc = subprocess.Popen([a.bin, a.urls[0]], env=renv,
+        proc = subprocess.Popen([os.path.abspath(a.bin), a.urls[0]], env=renv, cwd=a.cwd,
                                 stdout=subprocess.DEVNULL, stderr=errf)
         time.sleep(a.wait)
         xdo(xenv, "mousemove", "650", "450")

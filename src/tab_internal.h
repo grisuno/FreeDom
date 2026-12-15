@@ -26,10 +26,12 @@
 #include "freebug.h"
 #include "freedom_config.h"
 #include "html_parse.h"
+#include "link_sheets.h"
 #include "image_decode.h"
 #include "svg_raster.h"
 #include "js_canvas.h"
 #include "js_media.h"
+#include "js_mse.h"
 #include "js_dom.h"
 #include "js_trusted.h"
 #include "js_wasm.h"
@@ -93,8 +95,8 @@ typedef struct tab_iobuf {
  * Change requires same-diff in both functions; _Static_assert below enforces. */
 #define TAB_WIRE_HEAD_N 6
 #define TAB_WIRE_A_N 40
-#define TAB_WIRE_B_N 70
-#define TAB_WIRE_BOX_F_N 280
+#define TAB_WIRE_B_N 74
+#define TAB_WIRE_BOX_F_N 281
 #define TAB_WIRE_GRID_N (PV_GRID_TRACKS + 1)
 
 /* Anti-amplification cap on the number of display-list runs the parent will
@@ -149,7 +151,8 @@ enum { TAG_SUBREQ = 1, TAG_RESULT = 2,
         * replies of every deferred request issued so far, in issue order. */
        TAG_SUBREQ_ASYNC = 3, TAG_NETWAIT = 4,
        /* [size_t len][media bytes] -> mf wire of decoded frames (spec/media_frames.md) */
-       TAG_MEDIA = 5, TAG_PREVIEW = 6, TAG_GL = 7 };   /* TAG_GL: [len][gl_wire stream] -> [status][len][replies] */   /* [title_len][title][view]: before the scripts run */
+       TAG_MEDIA = 5, TAG_PREVIEW = 6, TAG_GL = 7,
+       TAG_MSE = 8 };   /* mw_req -> mw_rep (spec/mse.md) */   /* TAG_GL: [len][gl_wire stream] -> [status][len][replies] */   /* [title_len][title][view]: before the scripts run */
 
 #define TAB_MAX_ASYNC_PENDING SQB_MAX_JOBS            /* deferred requests outstanding */
 #define TAB_MAX_NET_ROUNDS    32                      /* drain rounds per operation */
@@ -170,6 +173,19 @@ _Static_assert(FC_MAX_BOXES == BT_MAX_POSITIONED, "box cap coupling");
 
 
 /* =========================== child side ============================== */
+
+/* Cap on the accumulated external stylesheet text (same order as page_view's
+ * PV_MAX_STYLE_BYTES): a sheet that would overflow it is dropped WHOLE (fail
+ * closed, never truncated mid-rule). */
+#define TAB_MAX_EXTERN_CSS FC_MAX_AUTHOR_CSS_BYTES
+
+/* A growable CSS text bounded by TAB_MAX_EXTERN_CSS (a protocol-level cap, so a
+ * realloc'd buffer is enough). put fails WHOLE when the text would not fit. */
+typedef struct css_text {
+    char  *p;
+    size_t n;
+    size_t cap;                 /* bytes allocated at p (grows geometrically) */
+} css_text;
 
 typedef struct child_state {
     hp_document    *doc;
@@ -194,10 +210,14 @@ typedef struct child_state {
     int             has_opener;        /* a script-opened window: window.opener exists (spec/popup_link.md) */
     char           *extern_css;        /* fetched <link rel=stylesheet> bodies (Hito 27); */
     size_t          extern_css_len;    /* kept so click/re-derive restyles without refetch */
+    lks_set        *links;             /* the page's <link> elements (spec/link_sheets.md) */
+    css_text        inline_imports;    /* @import trees of the document's inline <style>s */
+    uint64_t        links_gen;         /* dom_mutation_count links was last scanned at */
     pv_view        *preserved_view;    /* pre-script DOM snapshot (fallback when jQuery */
                                         /* corrupts the tree on mutation re-derive) */
     int             last_net;          /* last OP_LOAD had net granted (trusted host) */
     int             live_frames;       /* last OP_LOAD said the parent runs the iframes */
+    jme_state      *mse;               /* SourceBuffer parsers of the page (spec/mse.md) */
     int             webgl;             /* last OP_LOAD offered WebGL (only with net) */
     char            frame_names[TAB_MAX_FRAME_NAMES + 8];  /* "null\nn\n\n" + named windows (frame_broker 11) */
     char            identity[IDN_SERIAL_MAX]; /* the user's identity override (idn_serialize), "" = none */
@@ -253,18 +273,7 @@ typedef struct net_reply {
     char   *hdrs;
 } net_reply;
 
-/* Cap on the accumulated external stylesheet text (same order as page_view's
- * PV_MAX_STYLE_BYTES): a sheet that would overflow it is dropped WHOLE (fail
- * closed, never truncated mid-rule). */
-#define TAB_MAX_EXTERN_CSS FC_MAX_AUTHOR_CSS_BYTES
 
-/* A growable CSS text bounded by TAB_MAX_EXTERN_CSS (a protocol-level cap, so a
- * realloc'd buffer is enough). put fails WHOLE when the text would not fit. */
-typedef struct css_text {
-    char  *p;
-    size_t n;
-    size_t cap;                 /* bytes allocated at p (grows geometrically) */
-} css_text;
 
 /* =========================== parent side ============================= */
 
@@ -328,6 +337,9 @@ struct tab {
     int            live_frames;    /* the caller runs the iframes (tab_set_live_frames) */
     int            webgl;          /* WebGL served for trusted loads (spec/webgl.md) */
     char          *gpu_exe;        /* binary run with --gpu-process; NULL = fork only (tests) */
+    tab_mse_fn     mse;            /* MediaSource playback (spec/mse.md), NULL = none */
+    void          *mse_ctx;
+    void         (*mse_free)(void *);
     struct gpu_client *gpu;        /* this tab's GPU process, lazily spawned, reset per load */
     void          *fetcher_ctx;
     tab_css_sink_fn css_sink;    /* served-stylesheet observer, NULL = none */
@@ -370,6 +382,7 @@ int child_fetch(void *vctx, const char *method, const char *url,
                        char **out_ctype, char **out_headers);
 int fd_write_io(void *c, void *buf, size_t n);
 int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);
+int child_mse(void *vctx, const mw_req *q, mw_rep *rep);
 int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);
 void child_net_drain(child_state *cs, int settle_ms);
 int child_start_parser_async(child_state *cs, const char *src);
@@ -384,6 +397,13 @@ int write_console(int wfd, const fb_buffer *log);
 uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms);
 int ctype_is_javascript(const char *ctype);
 int ctype_is_css(const char *ctype);
+/* Plain URL resolution of ref against base (https, or a local file confined to its document's
+ * directory). ctx is unused: the signature is the module loader's and the import map's. 0 or -1. */
+int tab_url_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz);
+void child_fetch_stylesheets(child_state *cs);
+int child_links_install(child_state *cs);
+void child_links_sync(child_state *cs);
+void child_links_free(child_state *cs);
 void log_external_skip(fb_buffer *log, const char *kind, const char *why,
                               const char *src);
 void inject_video_into_view(child_state *cs, pv_view **vp);

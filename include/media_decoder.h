@@ -29,7 +29,10 @@
 enum md_cmd {
     MD_DECODE = 1,    /* payload: [len:size_t][ts_bytes] — decode one TS segment */
     MD_FLUSH  = 2,    /* no payload — flush pending frames, send MD_EOS when done */
-    MD_QUIT   = 3     /* no payload — terminate */
+    MD_QUIT   = 3,    /* no payload — terminate */
+    MD_NEW_STREAM = 4, /* no payload — hand out what the codecs hold and forget them: the next
+                        * segment may have another codec configuration (MSE quality switch) */
+    MD_OFFSET = 5     /* payload: [us:int64] — added to every PTS from here on (MSE timestampOffset) */
 };
 
 /* Response tags (decoder → parent). Protocol v2: all PTS travel in

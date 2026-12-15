@@ -171,6 +171,20 @@ static int tab_serve_gl(tab *t, int net_granted) {
     return rc;
 }
 
+static int fd_read_io(void *c, void *buf, size_t n) { return tab_read_full(*(int *)c, buf, n); }
+
+/* TAG_MSE: one MediaSource request, answered only on a load the parent granted network to. */
+static int tab_serve_mse(tab *t, int net_granted) {
+    mw_req q;
+    if (mw_read_req(fd_read_io, &t->resp_fd, &q) != 0) return -1;
+    mw_rep rep;
+    memset(&rep, 0, sizeof rep);
+    rep.status = -1;
+    if (net_granted && t->mse != NULL) t->mse(t->mse_ctx, &q, &rep);
+    free(q.bytes);
+    return mw_write_rep(fd_write_io, &t->req_fd, &rep);
+}
+
 static int tab_take_preview(tab *t) {
     char *title = NULL;
     size_t tl = 0;
@@ -192,6 +206,7 @@ static int tab_serve_tag(tab *t, uint8_t tag, int net_granted, int css_granted) 
     if (tag == TAG_NETWAIT)      return tab_serve_netwait(t) == 0 ? 1 : -1;
     if (tag == TAG_PREVIEW)      return tab_take_preview(t) == 0 ? 1 : -1;
     if (tag == TAG_MEDIA)        return tab_serve_media(t, net_granted) == 0 ? 1 : -1;
+    if (tag == TAG_MSE)          return tab_serve_mse(t, net_granted) == 0 ? 1 : -1;
     if (tag == TAG_GL)           return tab_serve_gl(t, net_granted) == 0 ? 1 : -1;
     return 0;
 }
@@ -1154,6 +1169,7 @@ void tab_close(tab *t) {
         while (waitpid(t->pid, &st, 0) < 0 && errno == EINTR) { /* retry */ }
     }
     tab_retire_batch(t);
+    if (t->mse_free != NULL) t->mse_free(t->mse_ctx);
     gpu_client_free(t->gpu);
     free(t->gpu_exe);
     free(t->frame_names);

@@ -50,3 +50,9 @@ La búsqueda del flujo en el cuerpo de un documento (`vsc_document`, pura) es m�
 `js_embed` y `frame_host`. Con frames vivos (`tab_set_live_frames`) el worker ya no vuelve a pedir cada
 `<iframe>` para buscar su vídeo: lo mira el padre en el documento que ya cargó (`fh_frame_video`). Antes cada
 iframe se pedía dos veces.
+
+## Tanda 126: el reproductor de la página
+
+- **Dado** un frame con un `<video>` de `src` `blob:` (MSE), **entonces** `vpk_own_player` es cierto y
+  `vpk_for_frame` devuelve NULL: lo conduce la página y el clic es suyo. Otro esquema ajeno
+  (`file:`, `javascript:`) sigue sin ser vídeo y cae al del documento.

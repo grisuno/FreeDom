@@ -59,7 +59,7 @@ jd_status jt_enable_open(js_context *ctx) {
  * 0 outside, k>0 inside with k-1 = highest satisfied threshold index. Bounded. */
 #define JT_IO_MAX_STR "2048"
 static const char JT_IO_SHIM[] =
-    "(function(){ var g=__G, live=[], MAX=" JT_IO_MAX_STR ", lastX=null, lastY=null;"
+    "(function(){ var g=__G, live=[], MAX=" JT_IO_MAX_STR ", lastX=null, lastY=null, vw=g.innerWidth, vh=g.innerHeight;"
     "  function margins(o){ var m=[0,0,0,0], s=o&&o.rootMargin; if(typeof s!=='string') return m;"
     "    var p=s.trim().split(/\\s+/).slice(0,4).map(function(x){ var v=parseFloat(x); v=isFinite(v)?v:0;"
     "      return /%$/.test(x)?{pct:v/100}:v; });"
@@ -109,6 +109,7 @@ static const char JT_IO_SHIM[] =
     "    if(lastY!==null&&(v[0]!==lastX||v[1]!==lastY)){ try{ if(typeof g.Event==='function')"
     "      g.dispatchEvent(new g.Event('scroll')); }catch(e){} }"
     "    lastX=v[0]; lastY=v[1];"
+    "    if(v[2]!==vw||v[3]!==vh){ vw=v[2]; vh=v[3]; try{ g.dispatchEvent(new g.Event('resize')); }catch(e){} }"
     "    var snap=live.slice(); for(var i=0;i<snap.length;i++) evalIO(snap[i],v);"
     "    var rs=rlive.slice(); for(var j=0;j<rs.length;j++) evalRO(rs[j]); };"
     /* ResizeObserver: border-box size from the laid-out rect; the last reported size starts

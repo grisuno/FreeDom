@@ -7,10 +7,20 @@
 
 ## Contrato
 
-- `hcf_search_dirs(env, home, out)` — pura. Orden: `$FREEDOM_HOSTS_DIR` (si no vacío),
-  `$HOME/.config/freedom` (si `home` no vacío), `./config`. Acumulativa; un directorio repetido
-  se cuenta una vez. Nunca desborda `HCF_MAX_DIRS`.
-- `hcf_search_dirs_from_env(out)` — el mismo cálculo leyendo el entorno real.
+- `hcf_search_dirs(env, home, exe, out)` — pura. Orden: `$FREEDOM_HOSTS_DIR` (si no vacío),
+  `$HOME/.config/freedom` (si `home` no vacío), y el directorio de las listas **que acompañan al
+  binario** (`hcf_shipped_dir`). Acumulativa; un directorio repetido se cuenta una vez. Nunca
+  desborda `HCF_MAX_DIRS`.
+- `hcf_shipped_dir(exe, out, cap)` — pura. `exe` es la ruta absoluta del ejecutable:
+  `<prefijo>/bin/freedom` ⇒ `<prefijo>/share/freedom` (donde las pone `make install`); cualquier
+  otro `<raíz>/<dir>/freedom` (árbol de compilación) ⇒ `<raíz>/config`. Una ruta relativa, vacía o
+  sin directorio padre no da ninguno.
+- `hcf_search_dirs_from_env(out)` — el mismo cálculo leyendo el entorno y `/proc/self/exe`.
+- **El directorio de trabajo nunca es una fuente de confianza.** Hasta 2026-12-14 se leía
+  `./config`, con dos fallos: lanzado fuera del repositorio el navegador perdía las listas (el
+  mismo binario y perfil mostraban reddit en el repo y un error TLS desde otra carpeta), y
+  lanzado DENTRO de una carpeta ajena con un `config/allow.conf` + `js.conf`, esa carpeta
+  decidía qué sitios son de confianza.
 - `hcf_load_filter(dirs)` — `hb_set` con `block.conf` (lista BLOCK) y `allow.conf` (lista ALLOW)
   de cada directorio; la blanca gana (`hostblock`).
 - `hcf_load_allowlist(dirs, fname)` — `hb_set` con un solo archivo (`js.conf`, `allow.conf`) como
@@ -24,10 +34,12 @@
 - Dado `block.conf` con `ads.example` en el directorio del entorno y `allow.conf` con
   `ok.ads.example` en `~/.config/freedom`, cuando se carga el filtro, entonces `ads.example` se
   bloquea y `ok.ads.example` se permite (la blanca gana, aunque venga de otro directorio).
-- Dado `js.conf` solo en `./config`, cuando se carga la lista, entonces su host figura en
+- Dado `js.conf` solo en el directorio del binario, cuando se carga la lista, entonces su host figura en
   `hb_is_allowlisted`.
 - Dado ningún archivo, cuando se carga, entonces el conjunto está vacío y todo host se permite.
-- Dado `env` vacío y `home` nulo, entonces solo `./config` se busca.
+- Dado `env` vacío y `home` nulo, entonces solo se busca el directorio que acompaña al binario.
+- Dado `/usr/local/bin/freedom` lanzado desde cualquier carpeta, entonces las listas son las de
+  `/usr/local/share/freedom`; dado un `./config` en la carpeta de trabajo, entonces se ignora.
 
 ## Fuera de alcance
 

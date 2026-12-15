@@ -17,7 +17,7 @@
  * element from its final layout (document coordinates, CSS px), the table crosses
  * the IPC boundary as a flat int32 array (OP_GEOM), and the worker aggregates each
  * rect into every ancestor so an element without a box of its own still measures
- * the union of its descendants. Geometry is identity information: it is only ever
+ * the union of its in-flow descendants. Geometry is identity information: it is only ever
  * sent for an allow.conf AND js.conf host. See spec/js_geom.md.
  */
 
@@ -25,11 +25,16 @@
 #define JG_MAX_DEPTH  4096u       /* ancestors walked per rect by jg_aggregate */
 #define JG_COORD_MAX  (1 << 24)   /* |coordinate| and size bound, px */
 #define JG_HEADER_N   6u          /* scroll_x, scroll_y, view_w, view_h, doc_w, doc_h */
-#define JG_RECT_N     5u          /* node, x, y, w, h */
+#define JG_RECT_N     6u          /* node, x, y, w, h, flags */
+
+#define JG_BOX 1                  /* the element's own laid-out box: its descendants never grow it */
+#define JG_OOF 2                  /* absolute/fixed: never grows a boxless ancestor */
 
 typedef struct jg_rect {
     dom_node_id node;
     int32_t     x, y, w, h;       /* document coordinates, px */
+    int32_t     flags;            /* JG_BOX | JG_OOF */
+    int32_t     ex, ey, ew, eh;   /* the rect and everything below it (scrollWidth/Height) */
 } jg_rect;
 
 typedef struct jg_table {
@@ -51,16 +56,21 @@ void jg_free(jg_table *t);
  * Returns -1 on NULL or when JG_MAX_RECTS is reached (the table stays valid). */
 int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);
 
-/* Sorts by node and merges rects of the same node into their bounding box.
- * Returns 0, or -1 on NULL. */
+/* The same for the element's own box (border box), out of the flow when oof. */
+int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof);
+
+/* Sorts by node and merges rects of the same node into their bounding box; a JG_BOX rect
+ * stands for the node whatever its text fragments say. Returns 0, or -1 on NULL. */
 int jg_finish(jg_table *t);
 
 /* The rect of node in a finished table, or NULL. */
 const jg_rect *jg_find(const jg_table *t, dom_node_id node);
 
-/* Unions every rect into each of its ancestors (parent(ctx, n) until DOM_NODE_NONE,
- * at most JG_MAX_DEPTH steps, so a cyclic parent function terminates), then
- * finishes the table. Returns 0, or -1 on NULL / exhaustion of JG_MAX_RECTS (the
+/* Carries every rect to its ancestors (parent(ctx, n) until DOM_NODE_NONE, at most
+ * JG_MAX_DEPTH steps, so a cyclic parent function terminates), then finishes the table:
+ * the extent (ex..eh) of each grows by it; the rect only grows on an ancestor without a box
+ * of its own, and never by an out-of-flow descendant. A boxless element with nothing in
+ * flow measures zero height at its extent's corner. Returns 0, or -1 on NULL / exhaustion of JG_MAX_RECTS (the
  * table then holds every rect it could fit, finished). */
 int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);
 

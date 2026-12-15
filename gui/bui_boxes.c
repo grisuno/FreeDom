@@ -87,6 +87,7 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
      * which is every card, panel and hero section on the web. */
     if (!bf_margins_adjoin(ob->bb, ob->pb) && s->prev_bottom > 0.0)
         s->cur_top += s->prev_bottom;
+    if (ob->holds_floats && s->float_depth >= s->box_depth) rc_float_clear(s);
     s->cur_top += ob->pb + ob->bb;   /* bottom padding + border close the border box */
     if (ob->box_idx < L->nbox) {
         rc_box *bx = &L->boxes[ob->box_idx];
@@ -94,6 +95,7 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
          * its height and the cursor are measured from there. */
         const double flow_top = bx->top - ob->rel_dy;
         double h = s->cur_top - flow_top;
+        int capped = 0;                  /* max-height cut it short */
         /* 2026-07-10: author box_h / box_min_h / box_max_h clamp the painted
          * height. box_h wins when set (the box is the declared size); min_h is
          * a floor, max_h a cap. The v1 model is intentionally simple: the box
@@ -128,7 +130,7 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
         if (bx->box_max_h > 0) {
             double mx = bx_border_box_h((double)bx->box_max_h, ob->border_box,
                                         ob->pt, ob->pb, ob->bt, ob->bb);
-            if (h > mx) h = mx;
+            if (h > mx) { h = mx; capped = 1; }
         }
         col_spend_free_space(L, ob, h - (s->cur_top - flow_top));
         double vfree = bx->vcenter ? (h - (s->cur_top - flow_top)) / 2.0 : 0.0;
@@ -138,11 +140,11 @@ void close_top_box(rc_layout *L, rc_state *s, const ui_theme *th) {
         }
         bx->h = h;
         if (h > 0.0 && s->cur_top - flow_top < h) s->cur_top = flow_top + h;
-        /* A DECLARED height ends the box there (CSS 2.1 10.6.3): content that overflows it
+        /* A DECLARED height, or a max-height the content passes, ends the box there (CSS 2.1 10.6.3): content that overflows it
          * (visible overflow) spills over what follows instead of pushing the flow down -- the
          * bar of a `height:40px` wrapper whose floats are taller than it. Only the cursor:
          * the rows stay where they were laid. */
-        else if (h > 0.0 && (bx->box_h > 0 || bx->box_h_set) && !ob->clip_content &&
+        else if (h > 0.0 && (bx->box_h > 0 || bx->box_h_set || capped) && !ob->clip_content &&
                  ob->col_n <= 1 && ob->defer_mark == L->defer_placed &&
                  s->cur_top - flow_top > h) {
             s->cur_top = flow_top + h;
@@ -265,13 +267,26 @@ static double box_margin_bottom(const ui_theme *th, const pv_box_def *def, doubl
     return box_ua_margin_em(def, 1) * fs;
 }
 
+/* The content height of an open box when it does not depend on its content (CSS 2.1 10.5): a fixed
+ * one -- declared, or an absolute box's between its insets -- or the one its aspect-ratio gives the
+ * width it has. 0 when it is auto. */
+static double open_box_definite_h(const rc_layout *L, const rc_open_box *ob) {
+    if (ob->box_idx >= L->nbox) return 0.0;
+    const rc_box *bx = &L->boxes[ob->box_idx];
+    double edges = ob->border_box ? ob->pt + ob->pb + ob->bt + ob->bb : 0.0;
+    if (bx->box_h_set) return (double)bx->box_h - edges;
+    if (bx->aspect_num <= 0 || bx->aspect_den <= 0 || bx->box_h > 0) return 0.0;
+    return (ob->border_box ? bx->w : ob->inner_w) * (double)bx->aspect_den / (double)bx->aspect_num
+           - edges;
+}
+
 /* Opens a block box (block_id, decoration from def) INSIDE the content rect
  * [ctx_left, ctx_left+ctx_w): flushes the line, applies the gap before the box,
  * records the border-box rect, reserves the top border+padding, and pushes the box's
  * own content rect onto the stack so its children (text or nested boxes) place inside
  * it. At top level (ctx_left 0, ctx_w content_w) this reproduces the Step B/C single-
  * box geometry exactly, so single boxes and the default path stay byte-identical. */
-static void open_box(rc_layout *L, rc_state *s, const ui_theme *th,
+static void open_box(rc_layout *L, rc_state *s, const ui_theme *th, const rd_doc *doc,
                      int block_id, const pv_box_def *def,
                      double ctx_left, double ctx_w,
                      double shrink_w, int align) {
@@ -349,7 +364,8 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th,
     /* hp.content_w below is the border-inclusive span (inner_w takes the borders
      * back out), so a declared width converts to THAT span per box-sizing:
      * content-box W + borders, border-box W - padding (bx_border_span). */
-    int founder = (s->col_founder_set && block_id == s->col_founder_box);
+    int founder = (s->col_founder_set && block_id == s->col_founder_box) ||
+                  (s->col_outer_set && block_id == s->col_outer_box);
     double wcap = founder ? avail_w - pl - pr
                 : bx_border_span(def_width_cap(def, avail_w),
                                  def->box_sizing == CSS_BOXS_BORDER, pl, pr, bl, br);
@@ -413,22 +429,13 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th,
          * smaller; box_h sets a fixed height (the content still flows; the painted
          * box keeps the larger of content vs box_h). aspect-ratio is honoured below. */
         rc_box_copy_decoration(bx, def);
-        /* `height:%` of a parent whose height comes from its aspect-ratio: the
-         * parent's width is known now, so its content height is too. */
+        /* `height:%` the style pass could not resolve: the parent's height is known only here. */
         if (def->box_h_pct != 0 && def->box_h <= 0 && !def->box_h_set &&
             def->position != BT_POS_ABSOLUTE && s->box_depth > 0) {
-            const rc_open_box *pob = &s->box_stack[s->box_depth - 1];
-            const rc_box *pbx = (pob->box_idx < L->nbox) ? &L->boxes[pob->box_idx] : NULL;
-            if (pbx != NULL && pbx->aspect_num > 0 && pbx->aspect_den > 0 &&
-                !pbx->box_h_set && pbx->box_h <= 0) {
-                double ph = pob->border_box
-                    ? pbx->w * (double)pbx->aspect_den / (double)pbx->aspect_num
-                      - pob->pt - pob->pb - pob->bt - pob->bb
-                    : pob->inner_w * (double)pbx->aspect_den / (double)pbx->aspect_num;
-                if (ph > 0.0) {
-                    bx->box_h = (int)(ph * (double)def->box_h_pct / 1000.0 + 0.5);
-                    bx->box_h_set = 1;
-                }
+            double ph = open_box_definite_h(L, &s->box_stack[s->box_depth - 1]);
+            if (ph > 0.0) {
+                bx->box_h = (int)(ph * (double)def->box_h_pct / 1000.0 + 0.5);
+                bx->box_h_set = 1;
             }
         }
         bx->hidden = inherited_hidden || this_hidden;
@@ -451,8 +458,15 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th,
          * on that axis (the box anchors at its in-flow position). */
         if (def->position == BT_POS_RELATIVE || def->position == BT_POS_STICKY) {
             double cb_h = 0.0;                       /* containing block height, 0 = indefinite */
-            if (s->box_depth > 0 && s->box_stack[s->box_depth - 1].box_idx < L->nbox)
-                cb_h = (double)L->boxes[s->box_stack[s->box_depth - 1].box_idx].box_h;
+            if (s->box_depth > 0) {
+                cb_h = open_box_definite_h(L, &s->box_stack[s->box_depth - 1]);
+            } else if (def->parent_id >= 0) {    /* the first box of an item: its parent was opened outside */
+                const pv_box_def *pd = rd_box_at(doc, (size_t)def->parent_id);
+                if (pd != NULL && pd->box_h_set && pd->box_h > 0)
+                    cb_h = (double)pd->box_h - ((pd->box_sizing == CSS_BOXS_BORDER)
+                         ? box_pad_px(pd->pad_t, pd->pad_t_pct, 0.0) + box_pad_px(pd->pad_b, pd->pad_b_pct, 0.0)
+                           + box_edge_px(pd->bord_tw) + box_edge_px(pd->bord_bw) : 0.0);
+            }
             /* R8: right pushes ← (negative x) and bottom pushes ↑ (negative top),
              * same semantics as box_tree.c R8. left beats right, top beats bottom. */
             rel_dx = bx_rel_shift(def->inset_left, def->inset_left_pct, def->inset_right, def->inset_right_pct, ctx_w);
@@ -488,6 +502,7 @@ static void open_box(rc_layout *L, rc_state *s, const ui_theme *th,
         ob->col_row0 = L->nrow;
         ob->col_box0 = L->nbox;
         ob->col_content_top = s->cur_top;
+        ob->holds_floats = def->holds_floats;
         ob->clamp_lines = (def->line_clamp > 0) ? def->line_clamp : 0;
         ob->clip_content = bx_content_clipped(def->overflow_x, def->overflow_y);
         /* Resolved here because ctx_w -- the containing block width the percentage
@@ -639,6 +654,14 @@ int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id)
     return -1;
 }
 
+/* True for a float nested in the column being laid out when that column's founder pulled itself
+ * beside its siblings with a negative margin (a -320px rail), already spent placing the column. */
+int float_in_pulled_column(const rd_block *bk, int founder_key) {
+    return founder_key >= 0 && bk->float_oid == founder_key && bk->float_id != founder_key &&
+           bk->float_obox >= 0 && (bk->float_oml < 0 || bk->float_oml_pct < 0 ||
+                                   bk->float_omr < 0 || bk->float_omr_pct < 0);
+}
+
 /* The cut for a NESTED float's column inside a multi-float band: the outermost founder's
  * box (and everything above it) is the context the band already placed this column in, so
  * it is not reopened inside the column at the column's own width -- `.nav-user{float:right;
@@ -646,8 +669,16 @@ int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id)
  * column and laid the list out 44px wide. The caller's stop wins when it is deeper. */
 int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop) {
     int cut = -1;
-    if (bk->float_oid >= 0 && bk->float_oid != founder_key && bk->float_obox >= 0) {
+    /* ...the column's own founder included when this run is a float NESTED in it: the column was
+     * placed by that founder, whose margins (a rail's -320px) would be spent a second time. */
+    int in_pulled = float_in_pulled_column(bk, founder_key);
+    if (bk->float_oid >= 0 && bk->float_obox >= 0 && (bk->float_oid != founder_key || in_pulled)) {
         cut = bk->float_obox;
+        /* Deferred by that founder: its box is not open yet; it opens here, filling the column. */
+        if (in_pulled && (size_t)bk->float_obox < rd_box_count(doc)) {
+            const pv_box_def *od = rd_box_at(doc, (size_t)bk->float_obox);
+            cut = (od != NULL && od->parent_id >= 0) ? od->parent_id : cut;
+        }
     } else if (founder_key >= 0 && bk->float_oid < 0 && bk->float_id == founder_key &&
                bk->float_box >= 0 && (size_t)bk->float_box < rd_box_count(doc)) {
         /* The column's OWN founder: its box opens in the column (it fills it) but the wrapper
@@ -858,7 +889,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
      * runs around run_i are asked, bounded. */
     for (size_t q = (run_i > 2 ? run_i - 2 : 0); q < rd_count(doc) && q <= run_i + 4; ++q) {
         const rd_block *rb = rd_at(doc, q);
-        if (rb->kind != RD_IMAGE || rb->own_box_id < 0 || rb->own_box_id != block_id) continue;
+        if ((rb->kind != RD_IMAGE && rb->kind != RD_VIDEO && rb->kind != RD_SVG) || rb->own_box_id < 0 || rb->own_box_id != block_id) continue;
         const pv_box_def *od = rd_box_at(doc, (size_t)block_id);
         if (od != NULL && od->display == CSS_DISP_INLINE_BOX) block_id = od->parent_id;
         break;
@@ -896,6 +927,12 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
     for (int k = common; k < n; ++k) {
         const pv_box_def *d = rd_box_at(doc, (size_t)path[k]);
         if (d == NULL) break;
+        /* An empty block with a size (an icon `<button><div class=ico>`) is the whole content
+         * of its atom: placed like an inline icon, from the left. */
+        int ib_block = (s->ibx_open > 0 && k == n - 1 && d->display == CSS_DISP_BLOCK &&
+                        d->box_w > 0 && d->box_h > 0 && run_i < rd_count(doc) &&
+                        rd_at(doc, run_i)->kind == RD_PARAGRAPH &&
+                        (rd_at(doc, run_i)->text == NULL || rd_at(doc, run_i)->text[0] == '\0'));
         /* The open inline-level box lives OFF the stack, so the common-prefix walk
          * cannot see it: a later run of the same box must continue it, not reopen it
          * as a block (which flushed the line after the first of two tags). */
@@ -907,7 +944,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
             if (is_open) continue;
             /* Inside an open inline-level box only another inline-level box may open
              * (a pill in a tag list); a block box there is internal to the atom. */
-            if (d->display != CSS_DISP_INLINE_BOX && d->display != CSS_DISP_INLINE_BLOCK) break;
+            if (d->display != CSS_DISP_INLINE_BOX && d->display != CSS_DISP_INLINE_BLOCK && !ib_block) break;
         }
         /* An INLINE-LEVEL box sitting on a line that already has text (a badge, a
          * pill, a chip inside a sentence) must flow INSIDE that line: opening it as
@@ -933,6 +970,7 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                        (s->icon_lead ||
                         (k == n - 1 && text_atom_continues_line(doc, run_i, path[k]))));
         if (ib_lead) { ib_atom = 1; open_line(L, s); }
+        if (ib_block) { ib_atom = 1; s->ibx[s->ibx_open - 1].talign = CSS_ALIGN_UNSET; }
         if (s->ibx_open > 0 && !((ib_inline || ib_atom || ib_empty) && s->n_ibx < RC_IBOX_MAX))
             break;
         if ((ib_inline || ib_atom || ib_empty) && s->n_ibx < RC_IBOX_MAX) {
@@ -953,8 +991,8 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
              * author margin is what is left once the padding is taken back out. */
             double iml = bx_lp_px(d->box_l, d->box_l_pct, ictx_w) - ipl;
             double imr = bx_lp_px(d->box_r, d->box_r_pct, ictx_w) - ipr;
-            if (iml < 0.0 || ib_atom || ib_empty) iml = ib_empty ? (iml > 0.0 ? iml : 0.0) : 0.0;
-            if (imr < 0.0 || ib_atom || ib_empty) imr = ib_empty ? (imr > 0.0 ? imr : 0.0) : 0.0;
+            if (iml < 0.0) iml = 0.0;
+            if (imr < 0.0) imr = 0.0;
             s->pen_x += iml;
             rc_ibox *ib = &s->ibx[s->n_ibx++];
             memset(ib, 0, sizeof *ib);
@@ -967,10 +1005,16 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
             ib->pad_r = ipr + box_edge_px(d->bord_rw);
             ib->mar_r = imr;
             ib->parent = s->ibx_open;
+            ib->inner_block = ib_block;
+            /* An atom that opens the line is placed by the line's text-align, not its own. */
+            if (ib->parent == 0 && d->display == CSS_DISP_INLINE_BLOCK &&
+                L->nfrag == s->line_first && s->line_atoms == 0)
+                s->align = d->line_align;
             if (run_i < rd_count(doc) && (s->icon_lead || rd_at(doc, run_i)->block_id == path[k])) {
                 ib->valign = rd_at(doc, run_i)->valign;
-                ib->talign = rd_at(doc, run_i)->text_align;
             }
+            /* text-align inherits: the first run inside has the atom's own. */
+            if (run_i < rd_count(doc)) ib->talign = rd_at(doc, run_i)->text_align;
             /* A declared width/height is the atom's content size whether it is empty
              * (an icon) or wraps text (a fixed-size badge/button): CSS 2.1 10.3.9/10.6.6. */
             if (ib_empty || ib_atom) {
@@ -1010,8 +1054,21 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                          box_edge_px(d->bord_lw) + box_edge_px(d->bord_rw);
             shrink = table_box_shrink_width(cr, w, th, L, doc, path[k], d, ctx_w - ins);
         }
-        open_box(L, s, th, path[k], d, ctx_left, ctx_w, shrink, align);
+        open_box(L, s, th, doc, path[k], d, ctx_left, ctx_w, shrink, align);
     }
+}
+
+/* reconcile_boxes_below for run k of a nested flow ending at `end`: an icon that opens the line
+ * inside an inline-block (`<span class=ico><img></span> label`) opens that atom on the line. */
+void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+                          const ui_theme *th, const rd_doc *doc, double content_w,
+                          size_t k, size_t end, int stop_at) {
+    size_t mate = (s->ibx_open == 0) ? replaced_opens_inline_line(doc, k, end) : 0;
+    int icon = (mate > 0) ? icon_atom_box(doc, k, mate) : -1;
+    s->icon_lead = (icon >= 0 && icon != stop_at);
+    reconcile_boxes_below(cr, w, L, s, th, doc, content_w,
+                          s->icon_lead ? icon : rd_at(doc, k)->block_id, k, stop_at);
+    s->icon_lead = 0;
 }
 
 void reconcile_boxes(cairo_t *cr, const browser_window *w,

@@ -135,12 +135,9 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 if (p == after_p.el) { inside = 1; break; }
             }
             if (!inside) {
-                const css_style *acs = cached_element_style_ref(
-                    lxb_dom_interface_element((lxb_dom_node_t *)after_p.el),
-                    sheet, &cache);
                 pv_status st = after_pending_emit(v, &reg, &items, &after_p,
                                                   pv_node_map_id(&node_map, after_p.el),
-                                                  acs, &pending_break);
+                                                  &pending_break);
                 if (st != PV_OK) { rc = st; goto cleanup; }
             }
         }
@@ -464,6 +461,10 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     css_style ph = cch_pseudo_style(el, sheet, CSS_PSEUDO_PLACEHOLDER,
                                                     pv_cached_font_px(&cache, n), NULL);
                     pv_set_input_placeholder(v, pv_placeholder_color(&ph));
+                    if (itype == PV_IN_TEXTAREA)
+                        pv_set_input_extent(v, control_chars(el, "cols"), control_chars(el, "rows"));
+                    else if (itype == PV_IN_TEXT || itype == PV_IN_PASSWORD)
+                        pv_set_input_extent(v, control_chars(el, "size"), 0);
                 }
                 if (itype != PV_IN_SUBMIT_BOX && itype != PV_IN_CHECKBOX && itype != PV_IN_RADIO) {
                     pv_run *cr = &v->runs[v->count - 1];
@@ -669,11 +670,21 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 int brk = (pending_break || (block != prev_block)) && !svg_oof;
                 pending_break = 0;
                 prev_block = block;
-                if (svg_oof) {
+                /* In flow its own box is drawn around the picture, like an <img>'s: opened as a box
+                 * of the flow it came out empty after the icon, and its padding was lost. */
+                int svg_own_box = -1;
+                {
                     const css_style *ocs = cached_element_style_ref(el, sheet, &cache);
                     if (css_has_boxdeco(ocs))
-                        bdeco = box_reg_id_ex(&box_reg, n, ocs, pv_cached_font_px(&cache, n),
-                                              sheet, &cache);
+                        svg_own_box = box_reg_id_ex(&box_reg, n, ocs, pv_cached_font_px(&cache, n),
+                                                    sheet, &cache);
+                }
+                const css_style *svg_cs = cached_element_style_ref(el, sheet, &cache);
+                if (svg_cs->position == CSS_POS_ABSOLUTE || svg_cs->position == CSS_POS_FIXED) {
+                    if (svg_own_box >= 0) bdeco = svg_own_box;
+                    svg_own_box = -1;
+                } else if (svg_own_box >= 0 && bdeco == svg_own_box) {
+                    bdeco = box_reg.def[svg_own_box].parent_id;
                 }
 
                 pv_status st = pv_append_svg(v, heading, brk, markup, iw, ih);
@@ -687,26 +698,12 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     if (svg_own->pct[CSS_PCT_WIDTH] != 0)
                         pv_set_box_pct(v, svg_own->pct[CSS_PCT_WIDTH], 0, 0, 0, 0);
                 }
-                pv_set_text_ext(v, &svg_ext);
-                pv_set_text_style(v, unused_align, unused_fs, unused_fs_abs, unused_lh, unused_deco);
-                pv_set_container(v, svg_cont.id, svg_cont.display, svg_cont.gap,
-                                 svg_cont.justify, svg_cont.cols, svg_cont.wrap,
-                                 svg_cont.row_gap, svg_cont.align_items);
-                pv_set_cont_box(v, svg_cont.box_id);
-                pv_set_cont_item(v, item_ordinal(&items, svg_cont.id, svg_cont.item));
-                link_cont_chain(&reg, &items, &svg_cont);
-                /* An <svg> inside a floated column is content of that float like any other
-                 * run: without its float annotation it cut the band (the icon row of a
-                 * `float:right` social list became one float of text plus loose icons). */
-                pv_set_float(v, svg_cont.float_side, svg_cont.float_id, svg_cont.float_clear,
-                             svg_cont.float_ml, svg_cont.float_ml_pct,
-                             svg_cont.float_mr, svg_cont.float_mr_pct,
-                             svg_cont.float_oid, svg_cont.float_oside,
-                             svg_cont.float_oml, svg_cont.float_oml_pct,
-                             svg_cont.float_omr, svg_cont.float_omr_pct);
-                pv_set_float_w(v, svg_cont.float_w, svg_cont.float_w_pct, svg_cont.float_box,
-                               svg_cont.float_ow, svg_cont.float_ow_pct, svg_cont.float_obox);
+                /* Every container, float and item property an <img> carries, an <svg> carries too
+                 * (a partial copy here lost its flex factors and its auto margins). */
+                annotate_replaced_run(v, &reg, &items, &svg_cont, &svg_ext, unused_align,
+                                      unused_fs, unused_fs_abs, unused_lh, unused_deco, svg_own_box);
                 pv_set_block_id(v, bdeco);
+                pv_set_replaced_valign(v, cached_element_style_ref(el, sheet, &cache));
                 pv_set_node_id(v, pv_node_map_id(&node_map, n));
                 pv_set_oof(v, svg_oof);
                 continue;
@@ -888,6 +885,10 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                                                     pv_cached_font_px(&cache, n), sheet, &cache);
                 }
                 if (bdeco < 0) bdeco = img_own_box;
+                /* A block-level picture generates a box, so the walk stopped at itself: its run sits
+                 * in the box around it. Opened in the flow too, its own margin counted twice. */
+                if (img_own_box >= 0 && img_anc_box == img_own_box)
+                    img_anc_box = box_reg.def[img_own_box].parent_id;
                 /* The element's OWN width in % is its used width (CSS 2.1
                  * §10.3.2), not a cap: without this half an `img{width:50%}`
                  * keeps its intrinsic bitmap and every responsive thumbnail
@@ -899,6 +900,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     const css_style *ics = cached_element_style_ref(el, sheet, &cache);
                     if (ics->pct[CSS_PCT_WIDTH] != 0)
                         pv_set_box_pct(v, ics->pct[CSS_PCT_WIDTH], 0, 0, 0, 0);
+                    pv_set_replaced_valign(v, ics);
                 }
                 annotate_replaced_run(v, &reg, &items, &img_cont, &img_ext,
                                       unused_align, unused_fs, unused_fs_abs,
@@ -966,6 +968,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     lxb_dom_element_get_attribute(el, (const lxb_char_t *)"height", 6, &hl);
                 int iw = parse_dim(ws, wl);
                 int ih = parse_dim(hs, hl);
+                apply_css_replaced_size(el, sheet, &cache, &iw, &ih);
 
                 size_t pl = 0;
                 const lxb_char_t *poster = NULL;
@@ -1020,22 +1023,22 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                  * in its surroundings the same way: it can be a flex/grid item and
                  * it inherits its ancestor <figure>'s float. Emitting it bare gave
                  * it a full-width band of its own. */
-                /* resolve_context tracks the innermost box-generating ANCESTOR, not
-                 * the replaced element itself, so an <img> that carries its own box
-                 * (a declared width, an aspect-ratio, a border/radius) had no way to
-                 * reach the painter with it -- and an unavailable image then lost the
-                 * box its author reserved and collapsed to a text-height bar. Same
-                 * registration the form-control path above already does, for the same
-                 * reason. */
-                if (bdeco < 0) {
-                    const css_style *rcs = cached_element_style_ref(el, sheet, &cache);
-                    if (css_has_boxdeco(rcs))
-                        bdeco = box_reg_id_ex(&box_reg, n, rcs, pv_cached_font_px(&cache, n), sheet, &cache);
-                }
+                /* Its own box (inset, margin, border, % size) and the ancestor's, as for <img>. */
+                int vid_anc_box = bdeco, vid_own_box = -1;
+                v->runs[v->count - 1].img_h_css = css_replaced_h_fixed(el, sheet, &cache);
+                const css_style *vcs = cached_element_style_ref(el, sheet, &cache);
+                if (css_has_boxdeco(vcs))
+                    vid_own_box = box_reg_id_ex(&box_reg, n, vcs, pv_cached_font_px(&cache, n), sheet, &cache);
+                if (bdeco < 0) bdeco = vid_own_box;
+                if (vid_own_box >= 0 && vid_anc_box == vid_own_box)
+                    vid_anc_box = box_reg.def[vid_own_box].parent_id;
+                if (vcs->pct[CSS_PCT_WIDTH] != 0)
+                    pv_set_box_pct(v, vcs->pct[CSS_PCT_WIDTH], 0, 0, 0, 0);
                 annotate_replaced_run(v, &reg, &items, &vid_cont, &vid_ext,
                                       unused_align, unused_fs, unused_fs_abs,
-                                      unused_lh, unused_deco, bdeco);
+                                      unused_lh, unused_deco, vid_own_box);
                 if (vid_oof) pv_set_block_id(v, bdeco);
+                else if (vid_anc_box >= 0) pv_set_block_id(v, vid_anc_box);
                 pv_set_node_id(v, pv_node_map_id(&node_map, n));
                 pv_set_oof(v, vid_oof);
             } else if (t == LXB_TAG_IFRAME
@@ -1141,22 +1144,28 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                 memset(&bps, 0, sizeof bps);
                 memset(&aps, 0, sizeof aps);
                 int bbox_want = 0, abox_want = 0, before_hidden = 0, after_hidden = 0;
+                int binline = 0, ainline = 0;   /* generated text with an inline box of its own */
                 if (ecs->content_before_on) {
                     bps = cached_pseudo_style(lxb_dom_interface_element(n), sheet, &cache,
                                               CSS_PSEUDO_BEFORE);
                     before_hidden = (bps.display == CSS_DISP_NONE);
                     bbox_want = pseudo_generates_box(&bps);
+                    binline = !bbox_want && ecs->content_str[0] != '\0' && pseudo_inline_box(&bps);
                 }
                 if (ecs->content_after_on) {
                     aps = cached_pseudo_style(lxb_dom_interface_element(n), sheet, &cache,
                                               CSS_PSEUDO_AFTER);
                     after_hidden = (aps.display == CSS_DISP_NONE);
                     abox_want = pseudo_generates_box(&aps);
+                    ainline = !abox_want && ecs->content_after_str[0] != '\0' && pseudo_inline_box(&aps);
                 }
+                /* Visible generated text alone makes the element a line of content. */
+                int after_text = ecs->content_after_str[0] != '\0' && !after_hidden
+                                 && aps.visibility != CSS_VIS_HIDDEN;
                 if ((is_block_like_style(node_tag(n), ecs) && css_has_boxdeco(ecs))
                     || flex_spacer
                     || (ecs->content_before_str[0] != '\0' && !before_hidden)
-                    || bbox_want || abox_want) {
+                    || after_text || bbox_want || abox_want) {
                     const char *ehref = NULL; size_t ehl = 0;
                     const lxb_dom_node_t *eblock = NULL;
                     int eheading = 0, efg = -1, ebg = -1, ebold = 0, eitalic = 0;
@@ -1187,9 +1196,11 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     if (ecs->content_str[0] != '\0' && !before_hidden) leaf_text = ecs->content_str;
                     double efpx = pv_cached_font_px(&cache, n);
                     int before_box = bbox_want
-                        ? pseudo_box_reg(&box_reg, n, CSS_PSEUDO_BEFORE, &bps, ebdeco, efpx) : -1;
+                        ? pseudo_box_reg(&box_reg, n, CSS_PSEUDO_BEFORE, &bps, ebdeco, efpx)
+                        : binline ? pseudo_inline_reg(&box_reg, n, CSS_PSEUDO_BEFORE, &bps, ebdeco, efpx) : -1;
                     int after_box = abox_want
-                        ? pseudo_box_reg(&box_reg, n, CSS_PSEUDO_AFTER, &aps, ebdeco, efpx) : -1;
+                        ? pseudo_box_reg(&box_reg, n, CSS_PSEUDO_AFTER, &aps, ebdeco, efpx)
+                        : ainline ? pseudo_inline_reg(&box_reg, n, CSS_PSEUDO_AFTER, &aps, ebdeco, efpx) : -1;
                     /* An in-flow ::before box takes the element's run (its parent is
                      * the element's box, so reconciling it opens both). An
                      * out-of-flow one keeps the element's run and adds its own. */
@@ -1219,7 +1230,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                         if (ecs->content_before_on)
                             pseudo_text_style(&bps, lc, lb, li, &lc, &lb, &li);
                         if (lc >= 0) pv_set_color(v, lc);
-                        if (ecs->background >= 0) pv_set_bgcolor(v, ecs->background);
+                        if (ecs->background >= 0 && !box_reg_has(&box_reg, n)) pv_set_bgcolor(v, ecs->background);
                         pv_set_emphasis(v, lb, li);
                     }
                     pv_set_text_style(v, ealign, efs, efs_abs, elh, edeco);
@@ -1271,16 +1282,18 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                                                   ecs->content_after_str, NULL);
                         if (st2 != PV_OK) { rc = st2; goto cleanup; }
                         pv_set_node_id(v, pv_node_map_id(&node_map, n));
-                        pv_set_color(v, pv_inherited_color(n, sheet, &cache));
-                        if (ecs->background >= 0) pv_set_bgcolor(v, ecs->background);
-                        pv_set_emphasis(v, ecs->bold > 0, ecs->italic > 0);
-                        if (after_box >= 0) {
-                            annotate_flow_run(v, &reg, &items, &econt, &ebox);
-                            pv_set_text_ext(v, &eext);
-                            pv_set_oof(v, pseudo_is_oof(&aps) || eleaf_oof);
-                            pv_set_block_id(v, after_box);
-                            if (aps.color >= 0) pv_set_color(v, aps.color);
-                        }
+                        int gc, gb, gi;
+                        pseudo_text_style(&aps, pv_inherited_color(n, sheet, &cache),
+                                          ebold, eitalic, &gc, &gb, &gi);
+                        pv_set_color(v, gc);
+                        pv_set_emphasis(v, gb, gi);
+                        if (ecs->background >= 0 && !box_reg_has(&box_reg, n)) pv_set_bgcolor(v, ecs->background);
+                        pv_set_indent(v, edepth);
+                        pv_set_text_style(v, ealign, efs, efs_abs, elh, edeco);
+                        annotate_flow_run(v, &reg, &items, &econt, &ebox);
+                        pv_set_text_ext(v, &eext);
+                        pv_set_oof(v, (after_box >= 0 && pseudo_is_oof(&aps)) || eleaf_oof);
+                        pv_set_block_id(v, after_box >= 0 ? after_box : ebdeco);
                     }
                 }
             }
@@ -1410,28 +1423,11 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                                     }
                             }
                         }
-                        else if (which == CSS_PSEUDO_BEFORE && pcs->content_str[0] != '\0'
-                                 && pseudo_inline_box(&pps)) {
-                            verdict = pseudo_box_reg(&box_reg, n->parent, which, &pps, bdeco,
-                                                     pv_cached_font_px(&cache, n->parent));
-                            if (verdict >= 0) {
-                                /* The generated text rides the run, as any inline box's
-                                 * text does; left on the def too, the painter drew it a
-                                 * second time inside the box. */
-                                pv_box_def *gd = &box_reg.def[verdict];
-                                gd->display = CSS_DISP_INLINE_BOX;
-                                gd->content_str[0] = '\0';
-                                gd->content_before_str[0] = '\0';
-                                gd->content_after_str[0] = '\0';
-                                /* Same for the element's own box, if it has one. */
-                                for (size_t bi = 0; bi < box_reg.count; ++bi)
-                                    if (box_reg.node[bi] == n->parent) {
-                                        box_reg.def[bi].content_str[0] = '\0';
-                                        box_reg.def[bi].content_before_str[0] = '\0';
-                                        break;
-                                    }
-                            }
-                        }
+                        else if ((which == CSS_PSEUDO_BEFORE ? pcs->content_str[0]
+                                                             : pcs->content_after_str[0]) != '\0'
+                                 && pseudo_inline_box(&pps))
+                            verdict = pseudo_inline_reg(&box_reg, n->parent, which, &pps, bdeco,
+                                                        pv_cached_font_px(&cache, n->parent));
                         else verdict = -1;
                         pv_ptrmap_put(&pseudo_memo, pk, verdict);
                     }
@@ -1522,7 +1518,11 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                         pv_set_color(v, gc);
                         pv_set_emphasis(v, gb, gi);
                     }
-                    pv_set_bgcolor(v, pcs->background);
+                    /* The element's box paints its own background; a run only carries the
+                     * one its text would (bg), like the element's own text. */
+                    pv_set_bgcolor(v, bg);
+                    if (bg >= 0) v->runs[v->count - 1].bg_inline =
+                                     bg_from_inline(n->parent, block, sheet, &cache);
                     pv_set_indent(v, list_depth);
                     pv_set_text_style(v, align, font_scale, font_abs, line_scale,
                                       text_decoration);
@@ -1542,6 +1542,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
                     after_p.heading = heading;
                     after_p.box = pafter_box;
                     after_p.brk = pafter_blk;
+                    after_p.bg = bg;
+                    after_p.bg_inline = (bg >= 0) ? bg_from_inline(n->parent, block, sheet, &cache) : 0;
                     after_p.bdeco = bdeco;
                     after_p.indent = list_depth;
                     after_p.align = align;
@@ -1824,10 +1826,8 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
     }
 
     if (after_p.el != NULL && after_p.text != NULL) {
-        const css_style *acs = cached_element_style_ref(
-            lxb_dom_interface_element((lxb_dom_node_t *)after_p.el), sheet, &cache);
         pv_status st = after_pending_emit(v, &reg, &items, &after_p,
-                                          pv_node_map_id(&node_map, after_p.el), acs, NULL);
+                                          pv_node_map_id(&node_map, after_p.el), NULL);
         if (st != PV_OK) { rc = st; goto cleanup; }
     }
 

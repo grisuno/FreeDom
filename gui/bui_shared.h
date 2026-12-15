@@ -205,6 +205,7 @@ double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s,
 extern const char FLOW_ELLIPSIS[4];
 void svg_intrinsic_size(const rd_block *b, double *out_w, double *out_h);
 int replaced_is_inline_level(const rc_state *s, const rd_block *b);
+int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align);
 size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end);
 int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme *th,
                                  const browser_window *w, const rd_block *b,
@@ -233,6 +234,8 @@ item_sides item_sides_at_level(cairo_t *cr, const browser_window *w, const ui_th
                                       int cid, int cont_box, double cb_w);
 int container_box_of(const rd_doc *doc, size_t start, size_t end, int cid);
 double empty_atom_outer_w(const rd_doc *doc, const rd_block *bk);
+double measure_cell_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                      size_t b0, size_t b1, double measure_w, int cell);
 double measure_item_w_ex(cairo_t *cr, const browser_window *w,
                                 const ui_theme *th, const rd_doc *doc,
                                 size_t b0, size_t b1, double measure_w, int inline_root);
@@ -300,6 +303,7 @@ void rc_box_context(const rc_state *s, double content_w,
                            double *ctx_left, double *ctx_w);
 int box_path_has(const rd_doc *doc, int block_id, int want);
 int deepest_open_on_path(const rc_state *outer, const rd_doc *doc, int block_id);
+int float_in_pulled_column(const rd_block *bk, int founder_key);
 int float_item_stop(const rd_doc *doc, const rd_block *bk, int founder_key, int base_stop);
 int nested_stop(const rc_state *outer, const rd_doc *doc, int block_id, int stop_at);
 double box_shrink_width(cairo_t *cr, const browser_window *w,
@@ -309,6 +313,9 @@ void reconcile_boxes_below(cairo_t *cr, const browser_window *w,
                                   rc_layout *L, rc_state *s, const ui_theme *th,
                                   const rd_doc *doc, double content_w, int block_id,
                                   size_t run_i, int stop_at);
+void reconcile_nested_run(cairo_t *cr, const browser_window *w, rc_layout *L, rc_state *s,
+                          const ui_theme *th, const rd_doc *doc, double content_w,
+                          size_t k, size_t end, int stop_at);
 void reconcile_boxes(cairo_t *cr, const browser_window *w,
                             rc_layout *L, rc_state *s, const ui_theme *th,
                             const rd_doc *doc, double content_w, int block_id,
@@ -334,9 +341,11 @@ void position_doc(cairo_t *cr, const browser_window *w, double content_w,
 int defer_root_of(const rc_layout *L, int bid);
 int defer_wants(const rc_layout *L, int bid, int only_root);
 double input_box_width(double content_w);
-double input_field_width(const browser_window *w, const rd_block *b, double content_w);
+double input_field_width(cairo_t *cr, const browser_window *w, const rd_block *b, double content_w);
+double field_chars_width(cairo_t *cr, const ui_theme *th, const rd_block *b);
+double field_text_height(const rd_block *b, double line_h);
 double select_box_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double content_w);
-double control_content_width(cairo_t *cr, const ui_theme *th, const rd_block *b, double avail_w);
+double control_content_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);
 int control_atom_box(const rd_doc *doc, const rd_block *b);
 double control_atom_width(cairo_t *cr, const browser_window *w, const rd_block *b, double avail_w);
 void control_pad(const browser_window *w, const rd_block *b, double *px, double *py);
@@ -358,6 +367,17 @@ int video_play(browser_window *w, const char *m3u8_url);
 void video_seek_to(browser_window *w, double t);
 double video_position_s(const browser_window *w);
 void video_toggle_pause(browser_window *w);
+msp_hub *mse_for_tab(tab *t);
+void *mse_for_frame(tab *t);
+void mse_close_frame(void *engine);
+void video_display_size(const browser_window *w, const rd_block *blk, double box_w,
+                        double *dw, double *dh);
+void video_row_rect(const browser_window *w, const rd_block *blk, double left, double ry,
+                    double content_w, double *x, double *y, double *dw, double *dh);
+int paint_mse_frame(cairo_t *cr, browser_window *w, const rd_block *blk,
+                    double x, double y, double wd, double h);
+int mse_timeout(browser_window *w, uint64_t now);
+void mse_step(browser_window *w);
 int blit_video_frame(cairo_t *cr, browser_window *w,
                             double x, double y, double wd, double h);
 void paint_video_row(cairo_t *cr, browser_window *w, const rd_block *blk,
@@ -391,6 +411,28 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
                                  const rc_row *r, double left, double ry,
                                  double content_w, double band_w, int mode);
 int ov_box_clips(const pv_box_def *d);
+int box_is_transformed(const pv_box_def *d);
+int box_transform_matrix(const pv_box_def *def, double box_x, double box_y, double box_w,
+                         double box_h, cairo_matrix_t *m, int64_t elapsed_ms);
+/* An open compositing group of a replaced element (bui_replaced.c); def NULL = none was needed. */
+typedef struct repl_fx { const pv_box_def *def; rc_box box; } repl_fx;
+int repl_fx_begin(cairo_t *cr, browser_window *w, const rd_block *b, const repl_edges *e,
+                  double x, double y, double cw, double ch, repl_fx *fx);
+void repl_fx_end(cairo_t *cr, browser_window *w, const repl_fx *fx);
+double repl_row_shift(const rd_doc *doc, const rd_block *b, double slack);
+void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap,
+                      double size, const rc_ext *x);
+void valign_extend_line(const rc_state *s, double *h, double *baseline_off);
+void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off);
+int valign_in_atom(const rc_state *s);
+int valign_feed_parent(rc_state *s, const rc_ibox *ib);
+void valign_raise_atom(const rc_state *s, rc_ibox *ib);
+void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y);
+void valign_offset_line(rc_layout *L, const rc_state *s);
+double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);
+double repl_ascent(const rd_block *b, double h, double font_px);
+void paint_svg_box(cairo_t *cr, browser_window *w, const rd_block *blk, double x, double y,
+                   double ow, double oh, double cb_w);
 int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap);
 int row_owner_block_id(const rc_layout *L, const rc_row *r);
 void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth,
@@ -451,6 +493,9 @@ void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
 void refresh_canvas_slots(browser_window *w);
 void images_land(browser_window *w);
 void refresh_frame_images(browser_window *w);
+void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh);
+void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh);
+void repaint_frames_of(browser_window *w, const void *engine);
 void export_png(browser_window *w);
 const rc_layout *hit_layout(cairo_t *cr, browser_window *w, double content_w,
                                    double content_h, rc_layout *own, int *owned);

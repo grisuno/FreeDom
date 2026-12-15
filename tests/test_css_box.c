@@ -94,7 +94,7 @@ static void test_fit_content_trim(void **state)
  * font; an absolute length does not (it is that many px, and inherits so). */
 static void test_lineheight_abs_vs_scale(void **state) {
     (void)state;
-    assert_int_equal(cb_interp_lineheight("normal"), 0);
+    assert_int_equal(cb_interp_lineheight("normal"), CSS_LINE_NORMAL);
     assert_int_equal(cb_interp_lineheight("1.5"), 150);
     assert_int_equal(cb_interp_lineheight("150%"), 150);
     assert_int_equal(cb_interp_lineheight("1.5em"), 150);

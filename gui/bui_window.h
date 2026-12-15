@@ -43,6 +43,7 @@
 #include "link_nav.h"
 #include "media_decoder.h"
 #include "media_frames.h"
+#include "mse_player.h"
 #include "net_realm.h"
 #include "pdf_export.h"
 #include "prefetch.h"
@@ -145,6 +146,14 @@
 /* Form control geometry: inner padding of a text box, the preferred text-box width
  * (clamped to the content width), and the horizontal padding of a button. */
 #define UI_PLACEHOLDER_OPACITY 54   /* percent, Firefox ::placeholder */
+/* A text field's width: size characters (20 by default) of the font's average advance plus its
+ * widest glyph less 4 px, both in em of the Arial metrics; a textarea keeps a scrollbar instead. */
+#define UI_FIELD_COLS        20.0
+#define UI_FIELD_AVG_ADVANCE 0.58
+#define UI_FIELD_MAX_ADVANCE 1.36
+#define UI_AREA_ROWS         2
+#define UI_AREA_SCROLL_W     15.0
+#define UI_FIELD_RADIUS  2.0   /* corners of the native frame */
 #define UI_FIELD_PAD_X   2.0   /* Firefox's UA padding of a text field: 1px 2px */
 #define UI_FIELD_PAD_Y   1.0
 #define UI_SELECT_PAD_L  5.0
@@ -223,6 +232,7 @@ typedef struct ui_image {
     cairo_surface_t *surface;
     int              nat_w, nat_h;
     int              deferred;   /* IMG_DEFERRED: not asked for yet; IMG_ASKED: image_loader has it */
+    int              box_w, box_h;   /* a live frame: the box it was last painted in = its viewport; 0 = none yet */
 } ui_image;
 
 /* A decoded CSS background-image for one box of the current doc (2026-07-16).
@@ -279,6 +289,8 @@ typedef struct page_live {
      * Messages bound for the top document wait in frame_q until the call that produced them
      * returns. */
     struct fh_host *frames;
+    msp_hub        *mse;             /* what its MediaSources play (spec/mse.md); one reference */
+    uint64_t        mse_paint_ms, mse_paint_cost_ms;   /* repaint pacing of its pictures */
     uint64_t        frames_due_ms;   /* absolute now_ms() of the next frame tick, 0 = none */
     unsigned        frames_gen;      /* fh_generation the <iframe> boxes were last painted at */
     size_t          frames_con;      /* frame console entries Freebug last saw */
@@ -321,6 +333,7 @@ typedef struct tab_ctx {
 } tab_ctx;
 
 #include "hls.h"
+#include "audio_sink.h"
 #include "video_controls.h"
 
 /* What started a navigation: the user's own typing, a gesture on the page, or its script. */
@@ -674,12 +687,7 @@ typedef struct browser_window {
     int           video_rect_ok;   /* nonzero once painted this playback */
     /* Audio output: aplay subprocess for PCM S16LE playback. Spawned on first
      * audio frame, killed on video_stop. */
-    pid_t         audio_pid;       /* audio sink child PID, 0 = not running */
-    int           audio_fd;        /* write end of pipe to the sink's stdin, -1 = none */
-    int           audio_rate;      /* sample rate of current stream */
-    int           audio_ch;        /* channel count of current stream */
-    int           audio_sink_idx;  /* 0=pw-play 1=paplay 2=aplay; rotates on death */
-    uint64_t      audio_retry_ms;  /* no respawn before this instant (backoff) */
+    aus_sink      audio;
 
     /* Mouse event dispatch (Phase 1.2). Caches the DOM node under the pointer for
      * mouseover/mouseout detection between motion events. DOM_NODE_NONE = no hover. */
@@ -871,6 +879,7 @@ typedef struct fetch_job {
 typedef struct gui_load {
     pgl_load     l;
     gui_net_ctx *nctx;          /* owned by l.t */
+    msp_hub     *mse;           /* one reference */
     wc_caps      wc;
     char        *url;
 } gui_load;

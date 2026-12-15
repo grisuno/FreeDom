@@ -172,3 +172,8 @@ compuesto que lleve un `:is()`/`:where()` con algún argumento complejo:
 Dado `:is(.w *).line{…}`, cuando un `span.line` desciende de `.w`, entonces coincide; sin `.w`
 no. Dado `.t:where(.dark *){c1} .t{c2}`, cuando `.t` está bajo `.dark`, entonces gana `c2`
 (misma especificidad, orden). Dado `b:is(.w i)`, entonces nunca coincide (tipos distintos).
+
+## Tanda 126
+
+`:not()`, `:is()` y `:where()` aceptan argumentos complejos en cualquier compuesto, evaluados contra el
+elemento (no solo la reescritura de texto del primer compuesto, que sigue siendo exacta ahí).

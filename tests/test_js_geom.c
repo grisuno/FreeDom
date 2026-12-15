@@ -129,6 +129,37 @@ static void test_aggregate_unions_into_ancestors(void **state) {
     jg_free(&t);
 }
 
+/* 1 > 2 > {3, 4}: an element with a box measures that box whatever overflows it, an absolute
+ * descendant never grows a boxless wrapper, and both still count for the scroll extent. A player
+ * that sized its <video> from its own rect grew for ever. */
+static void test_own_box_wins_over_descendants(void **state) {
+    (void)state;
+    jg_table t;
+    jg_init(&t);
+    jg_add_box(&t, 1, 0, 0, 640, 360, 0);
+    jg_add(&t, 1, 5, 5, 900, 20);                   /* its own overflowing text */
+    jg_add_box(&t, 3, 0, 700, 640, 360, 1);         /* absolute, far below */
+    jg_add_box(&t, 4, 10, 10, 100, 30, 0);
+    assert_int_equal(jg_aggregate(&t, chain_parent, NULL), 0);
+    const jg_rect *r = jg_find(&t, 1);
+    assert_int_equal(r->w, 640);
+    assert_int_equal(r->h, 360);
+    assert_int_equal(r->ew, 905);
+    assert_int_equal(r->eh, 1060);
+    r = jg_find(&t, 2);                             /* boxless: only its in-flow child */
+    assert_int_equal(r->x, 10);
+    assert_int_equal(r->h, 30);
+    assert_int_equal(r->eh, 1050);
+    jg_free(&t);
+
+    jg_add_box(&t, 3, 20, 40, 64, 36, 1);           /* nothing in flow below 2 and 1 */
+    assert_int_equal(jg_aggregate(&t, chain_parent, NULL), 0);
+    assert_int_equal(jg_find(&t, 2)->h, 0);
+    assert_int_equal(jg_find(&t, 2)->w, 64);
+    assert_int_equal(jg_find(&t, 1)->h, 0);
+    jg_free(&t);
+}
+
 static dom_node_id cyclic_parent(void *ctx, dom_node_id n) {
     (void)ctx;
     return (n == 5) ? 6 : 5;
@@ -218,6 +249,7 @@ int main(void) {
         cmocka_unit_test(test_add_rejects_and_clamps),
         cmocka_unit_test(test_capacity_bound),
         cmocka_unit_test(test_aggregate_unions_into_ancestors),
+        cmocka_unit_test(test_own_box_wins_over_descendants),
         cmocka_unit_test(test_aggregate_cycle_terminates),
         cmocka_unit_test(test_wire_roundtrip),
         cmocka_unit_test(test_decode_fails_closed),

@@ -433,10 +433,8 @@ static int frame_row_hit(browser_window *w, const rc_layout *L, double px, doubl
         if (v == NULL) continue;
         out->uid = fh_frame_uid(w->live.frames, abs);
         out->box = (int)r->blk->block_id;
-        int bw = r->blk->video_w > 0 ? r->blk->video_w : 300;
-        int bh = r->blk->video_h > 0 ? r->blk->video_h : 150;
-        if (bw > FRAME_BOX_MAX) bw = FRAME_BOX_MAX;
-        if (bh > FRAME_BOX_MAX) bh = FRAME_BOX_MAX;
+        int bw = 0, bh = 0;
+        frame_view_size(w, r->blk, &bw, &bh);
         out->x0 = x0;
         out->y0 = ry;
         out->sx = (double)bw / cw;

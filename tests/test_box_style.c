@@ -431,12 +431,18 @@ static void test_place_insets(void **state) {
 
 static void test_place_failclosed_bounds(void **state) {
     (void)state;
-    /* negative insets clamp to 0; tiny/negative avail floors content_w at 1. */
+    /* a negative inset is a negative margin: the edge moves out (CSS 2.1 10.3.3). */
     bx_hplace p = bx_place(-50.0, -50.0, 0, 0, 800.0);
+    assert_true(dbl_eq(p.x_off, -50.0));
+    assert_true(dbl_eq(p.content_w, 900.0));
+    p = bx_place_ex(-34.0, 0.0, 68.0, 0, 10.0, 1);
+    assert_true(dbl_eq(p.x_off, -34.0));
+    assert_true(dbl_eq(p.content_w, 68.0));
+    p = bx_place(NAN, -INFINITY, 0, 0, 800.0);
     assert_true(dbl_eq(p.x_off, 0.0));
     assert_true(dbl_eq(p.content_w, 800.0));
+    /* tiny/negative avail floors content_w at 1. */
     bx_hplace q = bx_place(0, 0, 0, 0, -10.0);
-    assert_true(p.x_off >= 0.0);
     assert_true(q.content_w >= 1.0);
     /* insets exceeding avail still yield content_w >= 1 (never negative). */
     bx_hplace r = bx_place(900.0, 900.0, 0, 0, 800.0);

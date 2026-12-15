@@ -468,7 +468,8 @@ static double replaced_item_width(cairo_t *cr, const browser_window *w, const rd
     if (b->kind == RD_SVG) {
         double sw, sh;
         svg_intrinsic_size(b, &sw, &sh);
-        return sw;
+        repl_edges ed = replaced_edges(w->doc, b, FLEX_MEASURE_W);
+        return sw + repl_edges_x(&ed);
     }
     if (b->kind == RD_IMAGE) {
         double dw, dh;
@@ -490,10 +491,14 @@ static double replaced_item_width(cairo_t *cr, const browser_window *w, const rd
             return dw + repl_edges_x(&ed);
         return -1.0;   /* nothing declared either: measure the alt text instead */
     }
-    if (b->kind == RD_VIDEO)
-        return (b->video_w > 0) ? (double)b->video_w : 320.0;
+    if (b->kind == RD_VIDEO) {
+        repl_edges ed = replaced_edges(w->doc, b, FLEX_MEASURE_W);
+        double dw, dh;
+        video_display_size(w, b, FLEX_MEASURE_W, &dw, &dh);
+        return dw + repl_edges_x(&ed);
+    }
     if (b->kind == RD_INPUT)
-        return (cr != NULL) ? control_content_width(cr, &w->theme, b, FLEX_MEASURE_W) : UI_INPUT_WIDTH;
+        return (cr != NULL) ? control_content_width(cr, w, b, FLEX_MEASURE_W) : UI_INPUT_WIDTH;
     return -1.0;
 }
 
@@ -563,9 +568,9 @@ static int top_block_cont(const rd_doc *doc, const rd_block *bk) {
 /* inline_root: -2 = the measure does not spend inline boxes' padding/border (the callers
  * add it through item_inner_inset); otherwise it spends them for every run's own inline
  * box except `inline_root`, whose sides the caller adds as the item's own. */
-double measure_item_w_ex(cairo_t *cr, const browser_window *w,
+static double measure_runs_w(cairo_t *cr, const browser_window *w,
                                 const ui_theme *th, const rd_doc *doc,
-                                size_t b0, size_t b1, double measure_w, int inline_root) {
+                                size_t b0, size_t b1, double measure_w, int inline_root, int cell) {
     rc_layout M;
     rc_state  si;
     memset(&M, 0, sizeof M);
@@ -612,7 +617,7 @@ double measure_item_w_ex(cairo_t *cr, const browser_window *w,
          * (flow_nested_block); one on its own row counts as max, not sum. */
         double rw = replaced_item_width(cr, w, bk);
         double aw = empty_atom_outer_w(doc, bk);
-        double dw = sized_block_content_w(doc, bk);
+        double dw = (cell >= 0 && bk->block_id == cell) ? 0.0 : sized_block_content_w(doc, bk);
         if (dw > 0.0) {
             /* A block with a definite width contributes that width to its container's
              * max-content size (CSS Sizing 3 section 5.1), whatever its text measures:
@@ -632,6 +637,12 @@ double measure_item_w_ex(cairo_t *cr, const browser_window *w,
             ++si.line_atoms;
             if (si.pen_x > atom_line_max) atom_line_max = si.pen_x;
         } else if (rw >= 0.0) {
+            /* Asked at a narrow width the placed picture shrinks to it, but the min-content of one with
+             * a definite size is that size: a `td{width:18px}` around a bordered 18px logo is 20px. */
+            const pv_box_def *od = (bk->own_box_id >= 0) ? rd_box_at(doc, (size_t)bk->own_box_id) : NULL;
+            if (bk->kind != RD_INPUT && od != NULL && bk->box_w_pct == 0 && od->box_w_pct == 0
+                && od->box_mw_pct == 0 && rw > repl_max)
+                repl_max = rw;
             if ((replaced_is_inline_level(&si, bk) || replaced_opens_inline_line(doc, k, b1) > 0)
                 && place_inline_replaced(cr, &M, &si, th, w, bk, measure_w)) {
                 /* placed on the line as an atom */
@@ -663,6 +674,18 @@ double measure_item_w_ex(cairo_t *cr, const browser_window *w,
     }
     rc_free(&M);
     return maxw;
+}
+
+double measure_item_w_ex(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                         size_t b0, size_t b1, double measure_w, int inline_root) {
+    return measure_runs_w(cr, w, th, doc, b0, b1, measure_w, inline_root, -1);
+}
+
+/* What a table cell holds, its own declared width left out: the column algorithm weighs that one
+ * apart, against this content as its floor (CSS 2.1 17.5.2.2). */
+double measure_cell_w(cairo_t *cr, const browser_window *w, const ui_theme *th, const rd_doc *doc,
+                      size_t b0, size_t b1, double measure_w, int cell) {
+    return measure_runs_w(cr, w, th, doc, b0, b1, measure_w, -2, cell);
 }
 
 double measure_item_w_at(cairo_t *cr, const browser_window *w,

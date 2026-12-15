@@ -103,7 +103,8 @@ typedef enum css_justify {  /* justify-content (flex/grid main axis) */
  * the measured corpus (Wikipedia's Vector page container) is 66 bytes. */
 #define CSS_GRID_AREAS_MAX 256
 #define CSS_GRAD_STOPS_MAX 4     /* cap on linear-gradient color stops (extra kept out) */
-#define CSS_LINE_MIN      50     /* line-height clamp floor (percent) */
+#define CSS_LINE_MIN      1      /* line-height floor (percent): `line-height:0` is real */
+#define CSS_LINE_NORMAL   (-2)   /* an explicit `normal`, which stops an inherited value */
 #define CSS_LINE_MAX      400    /* line-height clamp ceiling (percent, anti-DoS) */
 /* A line-height that is an absolute <length> (px, pt, rem, ...) is NOT a
  * multiple of the font-size (CSS 2.1 10.8.1) and inherits as that length: it

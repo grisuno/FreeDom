@@ -312,6 +312,8 @@ void pv_text_ext_reset(pv_text_ext *e) {
     e->size_from_medium = 0;
     e->letter_spacing = PV_LEN_UNSET; e->word_spacing = PV_LEN_UNSET;
     e->shadow_dx = 0; e->shadow_dy = 0; e->shadow_color = -1;
+    e->raise_px = 0.0; e->raise_line = 0; e->raise_done = 0;
+    e->rel_dx = 0; e->rel_dy = 0; e->rel_done = 0;
     e->opacity = -1; e->valign = 0; e->text_indent = PV_LEN_UNSET;
     e->white_space = 0; e->list_style = 0; e->text_balance = -1;
     e->text_overflow = 0; e->word_break = 0;
@@ -467,6 +469,19 @@ void css_hbox_resolve(const css_style *cs, pv_box_info *out) {
      * `calc(50% - 16px)`, the gutter-aware column width of every grid. */
     out->w = (w != CSS_LEN_UNSET && (w > 0 || (wp > 0 && !CSS_LEN_IS_INTRINSIC(w)
                                                 && w != CSS_LEN_AUTO))) ? w : 0;
+    /* 0 means "no width" all through the layout, so a declared `width:0` (a collapsed slider, a
+     * `flex:1;width:0` column) travels as the smallest width there is instead of as `auto`,
+     * which opened it to its whole content. A CSS triangle is its borders alone: left out. */
+    if (cs->width == 0 && wp == 0 && cs->border_left_width <= 0 && cs->border_right_width <= 0 &&
+        cs->border_top_width <= 0 && cs->border_bottom_width <= 0)
+        out->w = 1;
+    /* `width:0;min-width:100%` (a carousel that must not size its parent): the minimum wins over
+     * every width there is (CSS 2.1 10.4), so it is the width. */
+    if (cs->width == 0 && wp == 0) {
+        int mnp = cs->pct[CSS_PCT_MIN_WIDTH];
+        if (mnp > 0) { out->w = (cs->min_width != CSS_LEN_UNSET && !CSS_LEN_IS_INTRINSIC(cs->min_width)) ? cs->min_width : 0; wp = mnp; }
+        else if (cs->min_width > 0) out->w = cs->min_width;
+    }
     out->w_pct = wp;
     out->l_pct = lp;
     out->r_pct = rp;
@@ -803,12 +818,13 @@ void annotate_flow_run(pv_view *v, pv_container_reg *reg, pv_item_track *items,
 
 pv_status after_pending_emit(pv_view *v, pv_container_reg *reg, pv_item_track *items,
                                     pv_after_pending *ap, int node_id,
-                                    const css_style *acs, int *pending_break) {
+                                    int *pending_break) {
     pv_status st = pv_append(v, PV_TEXT, ap->heading, (ap->box >= 0) ? ap->brk : 0, ap->text, NULL);
     if (st != PV_OK) return st;
     pv_set_node_id(v, node_id);
     if (ap->color >= 0) pv_set_color(v, ap->color);
-    if (acs != NULL && acs->background >= 0) pv_set_bgcolor(v, acs->background);
+    pv_set_bgcolor(v, ap->bg);
+    if (ap->bg >= 0) v->runs[v->count - 1].bg_inline = ap->bg_inline;
     pv_set_emphasis(v, ap->bold, ap->italic);
     pv_set_indent(v, ap->indent);
     pv_set_text_style(v, ap->align, ap->font_scale, ap->font_abs, ap->line_scale,
@@ -857,10 +873,20 @@ static int box_reg_grow(pv_box_reg *r) {
     return 0;
 }
 
+int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node) {
+    for (size_t i = r->count; i-- > 0; )
+        if (r->node[i] == node) return 1;
+    return 0;
+}
+
 void box_reg_free(pv_box_reg *r) {
     free(r->node); free(r->def);
     r->node = NULL; r->def = NULL;
     r->count = r->cap = 0;
+}
+
+static int border_side_off(int style) {
+    return style == CSS_BST_NONE || style == CSS_BST_HIDDEN;
 }
 
 /* Fills *d (decoration + hbox + bg; parent_id defaults to -1) from a resolved style.
@@ -896,6 +922,7 @@ static void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->bg_clip = (cs->bg_clip == CSS_BGC_PADDING_BOX || cs->bg_clip == CSS_BGC_CONTENT_BOX) ? cs->bg_clip : 0;
     d->oof_inline = 0;
     d->vcenter = 0;
+    d->holds_floats = 0;
     d->box_sizing = cs->box_sizing;
     d->pad_t = (cs->pad_top    != CSS_LEN_UNSET) ? cs->pad_top    : 0;
     d->pad_r = (cs->pad_right  != CSS_LEN_UNSET) ? cs->pad_right  : 0;
@@ -912,6 +939,12 @@ static void boxdef_from_style(pv_box_def *d, const css_style *cs) {
     d->bord_bw = cs->border_bottom_width; d->bord_lw = cs->border_left_width;
     d->bord_ts = cs->border_top_style;    d->bord_rs = cs->border_right_style;
     d->bord_bs = cs->border_bottom_style; d->bord_ls = cs->border_left_style;
+    /* The used width of a `none`/`hidden` border is 0 (CSS Backgrounds 3 4.3): the UA's 1px of a
+     * button outlived its author's `border:none`. */
+    if (border_side_off(d->bord_ts)) d->bord_tw = 0;
+    if (border_side_off(d->bord_rs)) d->bord_rw = 0;
+    if (border_side_off(d->bord_bs)) d->bord_bw = 0;
+    if (border_side_off(d->bord_ls)) d->bord_lw = 0;
     d->bord_tc = cs->border_top_color;    d->bord_rc = cs->border_right_color;
     d->bord_bc = cs->border_bottom_color; d->bord_lc = cs->border_left_color;
     d->border_radius = cs->border_radius;
@@ -1164,6 +1197,29 @@ int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
     if (font_px > 0.0 && font_px < (double)CSS_LEN_MAX)
         r->def[id].font_px = (int)(font_px + 0.5);
     return (int)id;
+}
+
+int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
+                      const css_style *ps, int parent, double font_px) {
+    int id = pseudo_box_reg(r, el, which, ps, parent, font_px);
+    if (id < 0) return id;
+    /* The generated text rides the run, as any inline box's text does; left on a definition
+     * too (its own or the element's), the painter drew it a second time inside the box. */
+    r->def[id].display = CSS_DISP_INLINE_BOX;
+    r->def[id].content_str[0] = '\0';
+    r->def[id].content_before_str[0] = '\0';
+    r->def[id].content_after_str[0] = '\0';
+    for (size_t i = 0; i < r->count; ++i) {
+        if (r->node[i] != el) continue;
+        if (which == CSS_PSEUDO_AFTER) {
+            r->def[i].content_after_str[0] = '\0';
+        } else {
+            r->def[i].content_str[0] = '\0';
+            r->def[i].content_before_str[0] = '\0';
+        }
+        break;
+    }
+    return id;
 }
 
 /* True iff a generated box paints or sizes something of its own: the same gate as

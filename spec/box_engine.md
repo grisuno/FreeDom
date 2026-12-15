@@ -1170,3 +1170,14 @@ Dado un formulario de login real (facebook.com) medido contra Firefox en la vent
 - **Un campo de texto con cara de autor** se pinta y se toca con el MISMO ancho
   (`input_field_width`): antes solo aceptaba clics en sus primeros 180 px.
 Sondas: `flex-column-axes`, `glued-punct` (= Firefox).
+
+## Tanda 126: líneas, topes y mínimos
+
+- **Dueño de una línea** (`rc_row.owner`): la caja que contiene TODOS sus fragmentos. Un icono
+  `inline-block; overflow:hidden` que abre la línea no es su dueño: su recorte se llevaba el texto que lo
+  seguía. Dentro de un ítem flex/grid ese icono también abre la línea (`reconcile_nested_run`).
+- **`max-height` con desbordamiento visible** termina la caja ahí (CSS 2.1 §10.7): lo que sobra se pinta
+  encima de lo siguiente, no lo empuja. Igual que un `height` declarado.
+- **El margen del bloque anterior** colapsa con la caja que abre un átomo inicial; antes se perdía.
+- **`width:0` es un ancho** y `min-width` le gana, también en % (`width:0;min-width:100%`, carruseles).
+- Sondas: `icon-atom-lead`, `max-height-flow`, `zero-width-min`.

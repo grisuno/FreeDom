@@ -265,6 +265,7 @@ typedef struct pv_after_pending {
     int heading;                /* the element's heading level: generated text rides its text style */
     int align, font_scale, font_abs, line_scale, text_decoration;
     int color;                  /* the generated text's colour, -1 = none declared */
+    int bg, bg_inline;          /* the background its line carries, as the element's own text */
     int bold, italic;           /* the generated text's emphasis (pseudo_text_style) */
     pv_cont_info cont;
     pv_box_info boxinfo;
@@ -308,10 +309,10 @@ typedef struct {
     double content;
     double padbox;
     double viewport;    /* the initial containing block's height; fixed boxes' too */
-    /* The parent has an aspect-ratio and no declared height: its height is only
-     * known once its width is, so a child's `height:%` cannot resolve in the
+    /* The parent's height is definite but only the layout knows it (an aspect-ratio, insets,
+     * a stretched row): it is known once its width is, so a child's `height:%` cannot resolve in the
      * style pass and travels to the layout symbolically (CSS Sizing 4 5.1). */
-    int aspect_auto;
+    int late;
     /* The line height of a single-line flex row with a definite height, for the items
      * that stretch to it (Flexbox 9.8 rule 1); -1 otherwise. align-items: auto/normal
      * and stretch arm it, and an item's own align-self decides for itself. */
@@ -415,8 +416,6 @@ struct pv_flow_reg;
  * if the value is absent, empty, or does not start with a digit. */
 /* An <iframe> the confined worker marked live (data-fzf: only the trusted-host frame shim sets it,
  * spec/frame_broker.md section 5) is a replaced element painted from the frame's own document. */
-#define PV_FRAME_DEF_W 300
-#define PV_FRAME_DEF_H 150
 #define PV_FRAME_URL_MAX 2048   /* FBK_URL_MAX: a longer src never opened a frame */
 
 /* The document's <html> and <body> elements (either may be NULL): the roots a
@@ -550,6 +549,8 @@ void pv_set_node_id(pv_view *v, dom_node_id node_id);
 void pv_set_block_id(pv_view *v, int block_id);
 void pv_set_own_box(pv_view *v, int box_id);
 void pv_set_oof(pv_view *v, int oof);
+/* The element's own vertical-align on its replaced run (pv_run.valign). */
+void pv_set_replaced_valign(pv_view *v, const css_style *cs);
 void pv_set_justify_self(pv_view *v, int justify_self);
 void pv_set_block_node(pv_view *v, dom_node_id id);
 void pv_set_br_line(pv_view *v, int br_line);
@@ -597,12 +598,17 @@ void annotate_flow_run(pv_view *v, pv_container_reg *reg, pv_item_track *items,
                               const pv_cont_info *cont, const pv_box_info *box);
 pv_status after_pending_emit(pv_view *v, pv_container_reg *reg, pv_item_track *items,
                                     pv_after_pending *ap, int node_id,
-                                    const css_style *acs, int *pending_break);
+                                    int *pending_break);
+/* Nonzero iff `node` registered a box (which then paints the node's own background). */
+int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node);
 void box_reg_free(pv_box_reg *r);
 int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
                       double font_px);
 int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
                           const css_style *ps, int parent, double font_px);
+/* Registers the inline box of a generated TEXT (pseudo_inline_box). Returns its id or -1. */
+int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
+                      const css_style *ps, int parent, double font_px);
 int pseudo_generates_box(const css_style *ps);
 int pseudo_is_oof(const css_style *ps);
 int pseudo_inline_box(const css_style *ps);
@@ -709,6 +715,7 @@ int form_for(const form_table *ft, const lxb_dom_node_t *n,
                     const lxb_dom_node_t *base);
 char *collect_text(const lxb_dom_node_t *el);
 pv_input_type classify_input(const char *type);
+int control_chars(lxb_dom_element_t *el, const char *name);
 int describe_control(lxb_dom_element_t *el, lxb_tag_id_t tag,
                             const lxb_dom_node_t *node, pv_input_type *out_type,
                             char **out_label, char **out_name, char **out_value,

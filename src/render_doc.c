@@ -106,6 +106,7 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     b->text_transform = 0;
     b->letter_spacing = PV_LEN_UNSET;
     b->word_spacing = PV_LEN_UNSET;
+    b->rel_dx = 0; b->rel_dy = 0;
     b->shadow_dx = 0;
     b->shadow_dy = 0;
     b->shadow_color = -1;
@@ -205,6 +206,7 @@ static int rd_push(rd_doc *d, rd_kind kind, int heading_level, int block_break,
     b->checked = -1;
     b->select_opts = NULL;
     b->ph_color = PV_PH_THEME;
+    b->ctl_cols = 0; b->ctl_rows = 0;
     b->ctl_bare = 0;
     b->bg_inline = 0;
     return 0;
@@ -391,6 +393,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                     rd_block *vb = &d->blocks[d->count - 1];
                     vb->video_w = r->img_w;
                     vb->video_h = r->img_h;
+                    vb->img_h_css = r->img_h_css;
                     if (poster_url != NULL) {
                         vb->poster_src = utf8_sanitized_dup(poster_url);
                         if (vb->poster_src == NULL) {
@@ -447,6 +450,8 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                 /* ::placeholder is author presentation: caps.css-gated. */
                 if (rc == 0 && caps.css) {
                     d->blocks[d->count - 1].ph_color = r->ph_color;
+                    d->blocks[d->count - 1].ctl_cols = r->ctl_cols;
+                    d->blocks[d->count - 1].ctl_rows = r->ctl_rows;
                     d->blocks[d->count - 1].ctl_bare = r->ctl_bare;
                     d->blocks[d->count - 1].bold = r->bold;
                     d->blocks[d->count - 1].italic = r->italic;
@@ -479,7 +484,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             /* The element's own width % (used width, CSS 2.1 §10.3.2 -- not a
              * cap, so only this half travels, never box_w). Without it a
              * responsive `img{width:50%}` keeps its intrinsic size. */
-            if (r->kind == PV_IMAGE || r->kind == PV_SVG) nb->box_w_pct = r->box_w_pct;
+            if (r->kind == PV_IMAGE || r->kind == PV_VIDEO || r->kind == PV_SVG) nb->box_w_pct = r->box_w_pct;
             /* An unavailable image shows its alt as text: it needs the font size,
              * family and decoration of its context like any text run. */
             if (r->kind == PV_IMAGE) {
@@ -491,7 +496,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
             }
             /* A replaced element is placed by the inherited text-align, like the
              * inline box it is (a centred logo used to be pinned to the left). */
-            if (r->kind == PV_IMAGE || r->kind == PV_SVG) nb->text_align = r->text_align;
+            if (r->kind == PV_IMAGE || r->kind == PV_VIDEO || r->kind == PV_SVG) nb->text_align = r->text_align;
             if (r->kind == PV_INPUT) nb->caret_color = r->caret_color;
             if (r->kind == PV_INPUT) nb->block_id = r->block_id;
             /* The replaced element's OWN box, which is a different question from
@@ -504,19 +509,20 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
              * collapsed to a text-height bar and let its `alt` reflow the page. */
             if (r->kind == PV_IMAGE || r->kind == PV_VIDEO || r->kind == PV_SVG)
                 nb->own_box_id = r->own_box_id;
+            if (r->kind == PV_IMAGE || r->kind == PV_SVG) nb->valign = r->valign;
         }
 
         /* The element of a replaced run (<img>, <canvas>, inline <svg>) is structure like a text
          * run's: page JS geometry (clientWidth of a canvas) and events find it by this handle. */
-        if ((r->kind == PV_IMAGE || r->kind == PV_SVG) && d->count > 0)
+        if ((r->kind == PV_IMAGE || r->kind == PV_VIDEO || r->kind == PV_SVG) && d->count > 0)
             d->blocks[d->count - 1].node_id = r->node_id;
 
         /* Author flex/grid container layout is structure, not author styling: it
          * reveals nothing to the network (no fetch, no fingerprint), so the box
          * model and column layout apply by default, decoupled from caps.css (which
          * still gates author *colors* above). Carried on text/link blocks (the
-         * flex content this engine groups) and video blocks (layout container). */
-        if ((r->kind == PV_TEXT || r->kind == PV_LINK || r->kind == PV_VIDEO) && d->count > 0) {
+         * flex content this engine groups). */
+        if ((r->kind == PV_TEXT || r->kind == PV_LINK) && d->count > 0) {
             rd_block *lb = &d->blocks[d->count - 1];
             lb->bold = r->bold;
             lb->italic = r->italic;
@@ -541,6 +547,7 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
                 lb->text_transform = r->text_transform;
                 lb->letter_spacing = r->letter_spacing;
                 lb->word_spacing = r->word_spacing;
+                lb->rel_dx = r->rel_dx; lb->rel_dy = r->rel_dy;
                 lb->shadow_dx = r->shadow_dx;
                 lb->shadow_dy = r->shadow_dy;
                 lb->shadow_color = r->shadow_color;
@@ -656,12 +663,12 @@ rd_status rd_build(const pv_view *view, rdp_caps caps,
 
         /* Flex/grid container membership + float are STRUCTURE (no network, no
          * fingerprint) and belong to REPLACED runs too. The text-presentation block
-         * above is TEXT/LINK/VIDEO-only, so an <input>/<select>/<img>/inline <svg>
+         * above is TEXT/LINK-only, so an <input>/<select>/<img>/inline <svg>
          * inside a flex column lost its cont_id (-1) -- which BREAKS the container's
          * maximal run in the layout loop and stacked the flex row into a narrow
          * column (jkanime's player). Copy just the structural fields the flex/grid
          * engine reads; presentation stays with the kind-specific handling above. */
-        if ((r->kind == PV_INPUT || r->kind == PV_IMAGE || r->kind == PV_SVG)
+        if ((r->kind == PV_INPUT || r->kind == PV_IMAGE || r->kind == PV_VIDEO || r->kind == PV_SVG)
             && d->count > 0) {
             rd_block *lb = &d->blocks[d->count - 1];
             lb->cont_id = r->cont_id;

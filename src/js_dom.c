@@ -396,6 +396,7 @@ static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
 #include "js_dom_ext.h"
 #include "js_doc_all.h"
 #include "js_event_model.h"
+#include "js_event_target.h"
 #include "js_idl.h"
 #include "js_inner_text.h"
 #include "js_reflect.h"
@@ -417,8 +418,8 @@ static JSValue m_u8len(JSContext *ctx, JSValueConst this_val, int argc, JSValueC
     return JS_NewInt64(ctx, (int64_t)n);
 }
 
-/* __dom.rect(h): [x, y, w, h] of h in document coordinates from the installed
- * layout geometry, or null (no table, or the layout produced no box for h). */
+/* __dom.rect(h): [x, y, w, h, scrollWidth, scrollHeight] of h in document coordinates from the
+ * installed layout geometry, or null (no table, or the layout produced no box for h). */
 static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val; (void)argc;
     dom_node_id h;
@@ -428,8 +429,10 @@ static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueCo
     if (r == NULL) return JS_NULL;
     JSValue a = JS_NewArray(ctx);
     if (JS_IsException(a)) return a;
-    const int32_t v[4] = { r->x, r->y, r->w, r->h };
-    for (uint32_t i = 0; i < 4; ++i)
+    int32_t right = r->ex + r->ew - r->x, bottom = r->ey + r->eh - r->y;   /* bounded: JG_COORD_MAX */
+    const int32_t v[6] = { r->x, r->y, r->w, r->h, right > r->w ? right : r->w,
+                           bottom > r->h ? bottom : r->h };
+    for (uint32_t i = 0; i < 6; ++i)
         JS_SetPropertyUint32(ctx, a, i, JS_NewInt32(ctx, v[i]));
     return a;
 }
@@ -698,7 +701,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "    if(t!=='a'&&t!=='area') return undefined;"
     "    var v=__dom.getAttribute(el._h,'href'); if(v===null) return '';"
     "    try{ return new __G.URL(v,(__G.location&&__G.location.href)||undefined)[prop]; }catch(e){ return prop==='protocol'?':':''; } }"
-    "  function gRect(h){ return __dom.rect(h)||[0,0,0,0]; }"
+    "  function gRect(h){ return __dom.rect(h)||[0,0,0,0,0,0]; }"
     "  function mkRect(x,y,w,ht){ var o={x:x,y:y,left:x,top:y,width:w,height:ht,right:x+w,bottom:y+ht};"
     "    o.toJSON=function(){ return {x:x,y:y,left:x,top:y,width:w,height:ht,right:x+w,bottom:y+ht}; };"
     "    return o; }"
@@ -893,9 +896,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "        for(var p=o._h;p!==null&&p!==undefined;){ if(p===h) return true; p=__dom.parent(p); } return false; },"
      "      getElementsByTagName: function(t){ var h=this._h; return wrapList(__dom.querySelectorAll(h, String(t))); },"
      "      getElementsByClassName: function(c){ var h=this._h; return wrapList(__dom.querySelectorAll(h, '.'+String(c))); },"
-      "      addEventListener: function(t,fn,o){ var h=this._h; __G.__evAdd('n'+h,t,fn,o); },"
-      "      removeEventListener: function(t,fn,o){ var h=this._h; __G.__evRemove('n'+h,t,fn,o); },"
-      "      dispatchEvent: function(ev){ var h=this._h; return __G.__evDispatch('n'+h,ev); },"
+      "      addEventListener: function(t,fn,o){ var h=this._h; if(h===undefined) return __G.__evSolo.add(this,t,fn,o); __G.__evAdd('n'+h,t,fn,o); },"
+      "      removeEventListener: function(t,fn,o){ var h=this._h; if(h===undefined) return __G.__evSolo.remove(this,t,fn,o); __G.__evRemove('n'+h,t,fn,o); },"
+      "      dispatchEvent: function(ev){ var h=this._h; return h===undefined?__G.__evSolo.dispatch(this,ev):__G.__evDispatch('n'+h,ev); },"
     "      querySelector: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('qs',s); return wrap(__dom.querySelector(h, String(s))); },"
     "      querySelectorAll: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('qsa',s); return wrapList(__dom.querySelectorAll(h, String(s))); },"
     "      matches: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('mt',s); return __dom.matches(h, String(s)); },"
@@ -913,8 +916,8 @@ static const char JD_DOCUMENT_SHIM[] =
       "      get offsetParent(){ return gOffParent(this); },"
       "      get clientWidth(){ var h=this._h; var v=gRoot(h); return v?v[2]:gRect(h)[2]; },"
       "      get clientHeight(){ var h=this._h; var v=gRoot(h); return v?v[3]:gRect(h)[3]; },"
-      "      get scrollWidth(){ var h=this._h; var v=gRoot(h); return v?v[4]:gRect(h)[2]; },"
-      "      get scrollHeight(){ var h=this._h; var v=gRoot(h); return v?v[5]:gRect(h)[3]; },"
+      "      get scrollWidth(){ var h=this._h; var v=gRoot(h); return v?v[4]:gRect(h)[4]; },"
+      "      get scrollHeight(){ var h=this._h; var v=gRoot(h); return v?v[5]:gRect(h)[5]; },"
       "      get scrollLeft(){ var h=this._h; var v=gRoot(h); return v?v[0]:0; },"
       "      get scrollTop(){ var h=this._h; var v=gRoot(h); return v?v[1]:0; },"
       "      set scrollLeft(v){}, set scrollTop(v){ var h=this._h;"
@@ -1456,6 +1459,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "  __G.__evAdd=function(k,type,fn,o){ if(!isL(fn)) return; type=String(type);"
     "    var c=capOf(o), a=lsArr(k,type,true);"
     "    for(var i=0;i<a.length;i++) if(!a[i].on&&a[i].f===fn&&a[i].c===c) return;"
+    "    if(!__G.__evOnAbort(o,function(){ __G.__evRemove(k,type,fn,c); })) return;"
     "    a.push({f:fn,c:c,o:!!(o&&typeof o==='object'&&o.once),rm:false,on:false}); };"
     /* Read-only view of one target's registrations (Freebug getEventListeners). */
     "  __G.__evList=function(k){ var m=LS[k], out={}; if(!m) return out;"
@@ -1979,15 +1983,6 @@ static const char JD_MODERN_SHIM[] =
     "          out+=String.fromCharCode(0xd800|(((cp-0x10000)>>10)&0x3ff),0xdc00|(cp&0x3ff));i+=4;}"
     "        else{if(this.fatal)throw new TypeError('invalid utf-8');out+='\ufffd';i++;}}"
     "      return out;};}"
-    /* AbortController (needed by fetch/XHR polyfills). */
-    "  if(typeof g.AbortController==='undefined'){"
-    "    function ASignal(){this.aborted=false;this.reason=undefined;this._listeners=[];}"
-    "    ASignal.prototype.addEventListener=function(e,fn){this._listeners.push(fn);};"
-    "    ASignal.prototype.removeEventListener=function(e,fn){this._listeners=this._listeners.filter(function(f){return f!==fn;});};"
-    "    ASignal.prototype.dispatchEvent=function(e){for(var i=0;i<this._listeners.length;i++)this._listeners[i].call(this,e);return true;};"
-    "    g.AbortController=function(){this.signal=new ASignal();this.abort=function(reason){this.signal.aborted=true;"
-    "      this.signal.reason=reason||'AbortError';this.signal.dispatchEvent({type:'abort',target:this.signal});};};"
-    "    g.AbortSignal=ASignal;}"
     /* Headers (part of the fetch API). */
     /* Fetch 5.2: names are lowercase, a name's values combine with ", " (set-cookie is listed one by
      * one), and iteration is the sorted name list -- entries/keys/values/@@iterator/forEach. */
@@ -2089,7 +2084,7 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
     /* Install the `document` facade (depends on the `dom` global just defined). */
     /* ECMA-402 first: the shims below (and the page) format through it. */
     if (ji_install(ctx) != 0) return JD_ERR_INTERNAL;
-    if (jev_install(ctx) != 0 || jid_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jev_install(ctx) != 0 || jet_install(ctx) != 0 || jid_install(ctx) != 0) return JD_ERR_INTERNAL;
     JSValue r = jn_host_eval(jsctx, JD_DOCUMENT_SHIM, sizeof JD_DOCUMENT_SHIM - 1,
                         "<document-shim>");
     int shim_ok = !JS_IsException(r);

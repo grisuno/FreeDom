@@ -12,14 +12,16 @@ int pseudo_is_oof(const css_style *ps) {
     return ps->position == CSS_POS_ABSOLUTE || ps->position == CSS_POS_FIXED;
 }
 
-/* A plain inline ::before WITH TEXT whose margin/padding/border moves that text (the
+/* A plain inline ::before/::after WITH TEXT that paints a background of its own (the run carries
+ * its element's) or whose margin/padding/border moves that text (the
  * `margin-right:1ex` after a MediaWiki section number): an inline box of its own, the
  * one a `display:inline` element with the same style gets. Without text there is
  * nothing in the line to carry it, so the textless paths keep pseudo_generates_box. */
 int pseudo_inline_box(const css_style *ps) {
     return (ps->display == CSS_DISP_UNSET || ps->display == CSS_DISP_INLINE)
         && !pseudo_is_oof(ps) && ps->float_side != CSS_FLOAT_LEFT
-        && ps->float_side != CSS_FLOAT_RIGHT && css_inline_boxdeco(ps);
+        && ps->float_side != CSS_FLOAT_RIGHT
+        && (css_inline_boxdeco(ps) || ps->background >= 0);
 }
 
 /* The text style of a generated run: the pseudo's own declared colour, weight and
@@ -346,6 +348,15 @@ static void pv_apply_pres_hints(lxb_dom_element_t *el, css_style *cs) {
  * spec/box_style.md 4z. An absolutely positioned box's containing block is its
  * positioned ancestor, not its parent: with an indefinite parent its
  * percentages are left as they were (fixed boxes resolve against the viewport). */
+/* Nonzero iff both vertical insets are declared (CSS 2.1 10.6.4): they, not the content, give an
+ * absolute box with height:auto its height. */
+static int pv_held_by_insets(const css_style *cs) {
+    int t = cs->inset_top, b = cs->inset_bottom;
+    return t != CSS_LEN_AUTO && b != CSS_LEN_AUTO &&
+           (t != CSS_LEN_UNSET || cs->pct[CSS_PCT_INSET_TOP] != 0) &&
+           (b != CSS_LEN_UNSET || cs->pct[CSS_PCT_INSET_BOTTOM] != 0);
+}
+
 /* The definite border-box height of an element whose `height` is auto, or -1: a
  * stretched item of a single-line flex row (Flexbox 9.8), or an absolute box held by
  * both vertical insets (CSS 2.1 10.6.4). Only the percentage basis of its children:
@@ -361,8 +372,7 @@ static double pv_auto_definite_h(const css_style *cs, pv_def_h in) {
                                                     : in.padbox;
         int t = cs->inset_top, b = cs->inset_bottom;
         int tp = cs->pct[CSS_PCT_INSET_TOP], bp = cs->pct[CSS_PCT_INSET_BOTTOM];
-        if (cb < 0.0 || t == CSS_LEN_AUTO || b == CSS_LEN_AUTO ||
-            (t == CSS_LEN_UNSET && tp == 0) || (b == CSS_LEN_UNSET && bp == 0)) return -1.0;
+        if (cb < 0.0 || !pv_held_by_insets(cs)) return -1.0;
         h = cb - (t == CSS_LEN_UNSET ? 0.0 : (double)t) - cb * (double)tp / 1000.0
                - (b == CSS_LEN_UNSET ? 0.0 : (double)b) - cb * (double)bp / 1000.0;
     } else {
@@ -384,7 +394,7 @@ static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
     if (cs->position == CSS_POS_FIXED) cb_h = in.viewport;
     else if (cs->position == CSS_POS_ABSOLUTE) cb_h = in.padbox;
     int keep = (cs->position == CSS_POS_ABSOLUTE && cb_h < 0.0);
-    if (in.aspect_auto && cb_h < 0.0 && cs->position != CSS_POS_ABSOLUTE &&
+    if (in.late && cb_h < 0.0 && cs->position != CSS_POS_ABSOLUTE &&
         cs->position != CSS_POS_FIXED && cs->pct[CSS_PCT_HEIGHT] != 0 &&
         !CSS_LEN_IS_INTRINSIC(cs->height))
         keep = 1;
@@ -435,14 +445,22 @@ static pv_def_h pv_resolve_block_sizes(css_style *cs, pv_def_h in) {
     out.padbox = in.padbox;
     out.viewport = in.viewport;
     out.cq = in.cq;
-    out.aspect_auto = (cs->aspect_num > 0 && cs->aspect_den > 0 && out.content < 0.0 &&
-                       cs->pct[CSS_PCT_HEIGHT] == 0 &&
-                       (cs->height == CSS_LEN_UNSET || cs->height == CSS_LEN_AUTO));
+    /* Definite, but only the layout knows it: the aspect-ratio of a laid-out width, an absolute
+     * box between its insets, or a percentage of either. The children's percentages stay. */
+    int auto_h = (cs->pct[CSS_PCT_HEIGHT] == 0 &&
+                  (cs->height == CSS_LEN_UNSET || cs->height == CSS_LEN_AUTO));
+    out.late = (out.content < 0.0 &&
+                ((auto_h && cs->aspect_num > 0 && cs->aspect_den > 0) ||
+                 (auto_h && cs->position == CSS_POS_ABSOLUTE && pv_held_by_insets(cs)) ||
+                 (keep && cs->pct[CSS_PCT_HEIGHT] != 0)));
     if (cs->position != CSS_POS_UNSET && cs->position != CSS_POS_STATIC) {
         double pe = 0.0;
         if (cs->pad_top > 0) pe += cs->pad_top;
         if (cs->pad_bottom > 0) pe += cs->pad_bottom;
-        out.padbox = (out.content < 0.0) ? -1.0 : out.content + pe;
+        /* A percentage padding (the `height:0;padding-top:56.25%` picture frame) is a share of a
+         * width only the layout knows: what hangs from this box resolves there. */
+        int pct_pad = cs->pct[CSS_PCT_PAD_TOP] != 0 || cs->pct[CSS_PCT_PAD_BOTTOM] != 0;
+        out.padbox = (out.content < 0.0 || pct_pad) ? -1.0 : out.content + pe;
     }
     return out;
 }
@@ -689,6 +707,33 @@ static void settle_current_color(pv_box_def *d, const lxb_dom_node_t *node,
     }
 }
 
+static int clears_floats(const css_style *cs) {
+    return cs->clear == CSS_CLEAR_LEFT || cs->clear == CSS_CLEAR_RIGHT || cs->clear == CSS_CLEAR_BOTH;
+}
+
+/* pv_box_def.holds_floats of node. */
+static int contains_floats(const lxb_dom_node_t *node, const css_style *cs,
+                           const css_sheet *sheet, pv_style_cache *cache) {
+    if (node->type != LXB_DOM_NODE_TYPE_ELEMENT) return 0;
+    /* A float's own height comes from its band: its box must not push the flow below it. */
+    if (cs->float_side == CSS_FLOAT_LEFT || cs->float_side == CSS_FLOAT_RIGHT) return 0;
+    if (cs->overflow_x > CSS_OF_VISIBLE || cs->overflow_y > CSS_OF_VISIBLE ||
+        cs->display == CSS_DISP_INLINE_BLOCK || is_out_of_flow(cs) ||
+        parent_is_author_container(node, sheet, cache)) return 1;
+    if (cs->content_after_on || cs->content_after_str[0] != '\0') {
+        css_style ps = cached_pseudo_style(lxb_dom_interface_element((lxb_dom_node_t *)node), sheet,
+                                           cache, CSS_PSEUDO_AFTER);
+        return clears_floats(&ps) && !pseudo_is_oof(&ps) && ps.display != CSS_DISP_UNSET &&
+               ps.display != CSS_DISP_NONE && ps.display != CSS_DISP_INLINE && ps.display != CSS_DISP_INLINE_BLOCK;
+    }
+    for (const lxb_dom_node_t *c = node->last_child; c != NULL; c = c->prev) {
+        if (c->type == LXB_DOM_NODE_TYPE_TEXT && !text_node_is_blank(c)) return 0;
+        if (c->type != LXB_DOM_NODE_TYPE_ELEMENT) continue;
+        return clears_floats(cached_element_style_ref(lxb_dom_interface_element((lxb_dom_node_t *)c), sheet, cache));
+    }
+    return 0;
+}
+
 int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
                          double font_px, const css_sheet *sheet, pv_style_cache *cache) {
     size_t before = r->count;
@@ -751,6 +796,7 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
         r->def[id].line_align = (cs->float_side == CSS_FLOAT_RIGHT) ? CSS_ALIGN_RIGHT
                                                                     : CSS_ALIGN_LEFT;
     }
+    if (id >= 0 && r->count > before) r->def[id].holds_floats = contains_floats(node, cs, sheet, cache);
     if (id >= 0 && r->count > before) settle_canvas_box(&r->def[id], node, cs, sheet, cache);
     if (id >= 0 && r->count > before) {
         int grow = 0;

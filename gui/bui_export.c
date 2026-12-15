@@ -360,7 +360,8 @@ static long write_doc_png(browser_window *w, const char *path) {
 static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const char *url,
                                              int bw, int bh,
                                              tab_fetch_fn img_fetch, void *fetch_ctx,
-                                             jg_table *geom, imc_cache *memo, browser_window *painter) {
+                                             jg_table *geom, imc_cache *memo, browser_window *painter,
+                                             msp_hub *mse) {
     cairo_surface_t *out = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, bw, bh);
     if (cairo_surface_status(out) != CAIRO_STATUS_SUCCESS) {
         cairo_surface_destroy(out);
@@ -383,6 +384,7 @@ static cairo_surface_t *render_frame_surface(const pv_view *view, tab *ft, const
         fw.paint_geom = geom;
         fw.img_memo = memo;
         fw.painter = painter;
+        fw.live.mse = mse;   /* borrowed: the pictures of the frame's own MediaSources */
         fw.cur_top = strdup(url);
         if (ft != NULL && img_fetch != NULL) {
             load_images(&fw, ft, img_fetch, fetch_ctx, 0);
@@ -420,22 +422,51 @@ const pv_view *live_frame_view(const browser_window *w, const char *href, tab **
     return fh_frame_view(w->live.frames, abs, ft);
 }
 
+/* The viewport of the live frame in block b: the box it was last painted in, or the size it
+ * declares before that. One answer for the picture, the frame's JS and the pointer. */
+void frame_view_size(const browser_window *w, const rd_block *b, int *bw, int *bh) {
+    const ui_image *slot = find_image(w, b->href);
+    int known = slot != NULL && slot->box_w > 0 && slot->box_h > 0;
+    *bw = known ? slot->box_w : b->video_w > 0 ? b->video_w : PV_FRAME_DEF_W;
+    *bh = known ? slot->box_h : b->video_h > 0 ? b->video_h : PV_FRAME_DEF_H;
+    if (*bw > FRAME_BOX_MAX) *bw = FRAME_BOX_MAX;
+    if (*bh > FRAME_BOX_MAX) *bh = FRAME_BOX_MAX;
+}
+
+/* Blits a live frame over its box dw x dh; a box of another size than its picture asks for a new
+ * one at that size on the next loop pass. */
+void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh) {
+    int sw = cairo_image_surface_get_width(im->surface), sh = cairo_image_surface_get_height(im->surface);
+    int bw = (int)lround(fmin(dw, FRAME_BOX_MAX)), bh = (int)lround(fmin(dh, FRAME_BOX_MAX));
+    if (w->live.frames != NULL && bw > 0 && bh > 0 && (bw != im->box_w || bh != im->box_h)) {
+        ui_image *slot = (ui_image *)im;
+        slot->box_w = bw;
+        slot->box_h = bh;
+        if (bw != sw || bh != sh) {
+            w->live.frames_gen = ~fh_generation(w->live.frames);
+            w->live.frames_due_ms = now_ms() + 1;
+        }
+    }
+    cairo_scale(cr, dw / (double)sw, dh / (double)sh);
+    cairo_set_source_surface(cr, im->surface, 0.0, 0.0);
+    cairo_paint(cr);
+}
+
 void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
                             tab_fetch_fn img_fetch, void *fetch_ctx) {
     tab *ft = NULL;
     char abs[URL_MAX_LEN + 1];
     const pv_view *v = live_frame_view(w, b->href, &ft, abs);
     if (v == NULL) return;
-    int bw = b->video_w > 0 ? b->video_w : 300;
-    int bh = b->video_h > 0 ? b->video_h : 150;
-    if (bw > FRAME_BOX_MAX) bw = FRAME_BOX_MAX;
-    if (bh > FRAME_BOX_MAX) bh = FRAME_BOX_MAX;
+    int bw = 0, bh = 0;
+    frame_view_size(w, b, &bw, &bh);
     jg_table g;
     jg_init(&g);
     if (w->live.frames != NULL && w->live.frame_imgs == NULL)
         w->live.frame_imgs = imc_new(FC_FRAME_IMG_MEMO_ENTRIES, FC_FRAME_IMG_MEMO_BYTES, memo_surface_free);
     cairo_surface_t *surf = render_frame_surface(v, ft, abs, bw, bh, img_fetch, fetch_ctx, &g,
-                                                 w->live.frame_imgs, (w->display != NULL) ? w : NULL);
+                                                 w->live.frame_imgs, (w->display != NULL) ? w : NULL,
+                                                 (msp_hub *)fh_frame_engine(w->live.frames, abs));
     /* The frame's JS measures itself on the layout just painted (spec/frame_broker.md 9): a new
      * table is delivered on the frames' next tick, which is brought forward. */
     if (fh_set_geometry(w->live.frames, abs, &g) == 1) {
@@ -446,8 +477,8 @@ void fill_frame_slot(browser_window *w, const rd_block *b, ui_image *slot,
     if (surf == NULL) return;
     if (slot->surface != NULL) cairo_surface_destroy(slot->surface);
     slot->surface = surf;
-    slot->nat_w = bw;
-    slot->nat_h = bh;
+    slot->nat_w = b->video_w > 0 ? b->video_w : PV_FRAME_DEF_W;
+    slot->nat_h = b->video_h > 0 ? b->video_h : PV_FRAME_DEF_H;
 }
 void refresh_canvas_slots(browser_window *w) {
     if (w->doc == NULL) return;
@@ -591,6 +622,20 @@ void images_land(browser_window *w) {
     if (shown) redraw(w);
 }
 
+/* Paints the <iframe> boxes of the frame `engine` belongs to again (NULL = every frame's). */
+void repaint_frames_of(browser_window *w, const void *engine) {
+    size_t n = (w->doc != NULL && w->images != NULL) ? rd_count(w->doc) : 0;
+    for (size_t i = 0; i < n; ++i) {
+        const rd_block *b = rd_at(w->doc, i);
+        if (b->kind != RD_IMAGE || b->img_decision != RDP_IMG_ALLOW || !is_frame_href(b->href)) continue;
+        char abs[URL_MAX_LEN + 1];
+        if (engine != NULL && (live_frame_view(w, b->href, NULL, abs) == NULL
+                               || fh_frame_engine(w->live.frames, abs) != engine)) continue;
+        const ui_image *slot = find_image(w, b->href);
+        if (slot != NULL) fill_frame_slot(w, b, (ui_image *)slot, gui_image_fetch, w);
+    }
+}
+
 void refresh_frame_images(browser_window *w) {
     if (w->live.frames == NULL) return;
     size_t fcon = fb_buffer_count(fh_console(w->live.frames));
@@ -604,14 +649,7 @@ void refresh_frame_images(browser_window *w) {
     unsigned gen = fh_generation(w->live.frames);
     if (gen == w->live.frames_gen && !fresh) return;
     w->live.frames_gen = gen;
-    size_t n = rd_count(w->doc);
-    for (size_t i = 0; i < n; ++i) {
-        const rd_block *b = rd_at(w->doc, i);
-        if (b->kind != RD_IMAGE || b->img_decision != RDP_IMG_ALLOW || !is_frame_href(b->href))
-            continue;
-        const ui_image *slot = find_image(w, b->href);
-        if (slot != NULL) fill_frame_slot(w, b, (ui_image *)slot, gui_image_fetch, w);
-    }
+    repaint_frames_of(w, NULL);
     redraw(w);
 }
 

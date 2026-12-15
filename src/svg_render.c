@@ -484,6 +484,20 @@ static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
     }
 }
 
+/* The outer <svg> of inline markup: opacity and transform declared in its `style` belong to its CSS
+ * box, which the page compositor already applies. */
+static void sv_ctx_from_inline_root(sv_ctx *ctx, const sv_attr *at, size_t nat, const sv_sheet *sh) {
+    sv_ctx bare = *ctx;
+    sv_attr kept[SV_MAX_ATTRS];
+    size_t n = 0;
+    for (size_t i = 0; i < nat && n < SV_MAX_ATTRS; ++i)
+        if (!sv_span_eq(at[i].name, at[i].nlen, "style")) kept[n++] = at[i];
+    sv_ctx_from_attrs(&bare, kept, n, sh, "svg", 3);
+    sv_ctx_from_attrs(ctx, at, nat, sh, "svg", 3);
+    ctx->opacity = bare.opacity;
+    memcpy(ctx->m, bare.m, sizeof ctx->m);
+}
+
 /* --- shape emission ------------------------------------------------------ */
 
 static sv_shape *sv_new_shape(sv_image *im, int kind, const sv_ctx *ctx) {
@@ -919,9 +933,10 @@ static void sv_collect_text(const char *s, size_t n, size_t *i, char *dst, size_
 void sv_fit(const sv_image *img, double dw, double dh,
             double *scale, double *off_x, double *off_y) {
     double sc = 1.0, ox = 0.0, oy = 0.0;
-    if (img != NULL) {
-        double uw = img->has_viewbox ? img->vb_w : img->width;
-        double uh = img->has_viewbox ? img->vb_h : img->height;
+    /* Without a viewBox nothing maps the drawing to the box: a user unit is a CSS px from the top
+     * left corner, whatever size the box has (SVG 2 8.2). */
+    if (img != NULL && img->has_viewbox) {
+        double uw = img->vb_w, uh = img->vb_h;
         if (uw > 0.0 && uh > 0.0 && dw > 0.0 && dh > 0.0) {
             double sx = dw / uw, sy = dh / uh;
             sc = (sx < sy) ? sx : sy;         /* "meet": the tighter axis wins */
@@ -936,11 +951,19 @@ void sv_fit(const sv_image *img, double dw, double dh,
 
 /* --- entry point ---------------------------------------------------------- */
 
+static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
+                               int inline_root);
+
 sv_status sv_parse(const char *markup, size_t len, sv_image *out) {
-    return sv_parse_ex(markup, len, out, 0x000000);
+    return sv_parse_root(markup, len, out, 0x000000, 0);
 }
 
 sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill) {
+    return sv_parse_root(markup, len, out, root_fill, 1);
+}
+
+static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
+                               int inline_root) {
     if (markup == NULL || out == NULL) return SV_ERR_NULL_ARG;
     memset(out, 0, sizeof *out);
     if (len > SV_MAX_INPUT) return SV_ERR_LIMIT;
@@ -1044,7 +1067,8 @@ sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fi
             /* A nested <svg> keeps the outer dimensions; only the root sets them. */
             if (depth < SV_MAX_DEPTH) {
                 sv_ctx next = stack[depth];
-                sv_ctx_from_attrs(&next, at, nat, sheet, name, nlen);
+                if (inline_root && depth == 0) sv_ctx_from_inline_root(&next, at, nat, sheet);
+                else sv_ctx_from_attrs(&next, at, nat, sheet, name, nlen);
                 ++depth;
                 stack[depth] = next;
                 open_name[depth] = name;

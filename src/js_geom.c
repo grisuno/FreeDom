@@ -42,37 +42,70 @@ static int grow(jg_table *t) {
     return 0;
 }
 
-static int push(jg_table *t, dom_node_id node, int32_t x, int32_t y, int32_t w, int32_t h) {
+#define JG_EMPTY 4   /* internal: only the extent is known so far */
+
+static int push(jg_table *t, dom_node_id node, int32_t x, int32_t y, int32_t w, int32_t h,
+                int32_t flags) {
     if (grow(t) != 0) return -1;
-    jg_rect *r = &t->r[t->n++];
-    r->node = node; r->x = x; r->y = y; r->w = w; r->h = h;
+    t->r[t->n++] = (jg_rect){ node, x, y, w, h, flags, x, y, w, h };
     return 0;
 }
 
-int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h) {
+static int add(jg_table *t, dom_node_id node, double x, double y, double w, double h, int32_t flags) {
     if (t == NULL) return -1;
     if (node == DOM_NODE_NONE) return 0;
     if (!isfinite(x) || !isfinite(y) || !isfinite(w) || !isfinite(h)) return 0;
     return push(t, node,
                 clamp_coord(x, -(double)JG_COORD_MAX), clamp_coord(y, -(double)JG_COORD_MAX),
-                clamp_coord(w, 0.0), clamp_coord(h, 0.0));
+                clamp_coord(w, 0.0), clamp_coord(h, 0.0), flags);
 }
 
-/* Bounding box of a and b into a; returns 1 if a changed. 64-bit so the sum of
+int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h) {
+    return add(t, node, x, y, w, h, 0);
+}
+
+int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof) {
+    return add(t, node, x, y, w, h, JG_BOX | (oof ? JG_OOF : 0));
+}
+
+/* Grows the rect at *x..*h to contain bx..bh; returns 1 if it changed. 64-bit so the sum of
  * two clamped values never overflows; the result is re-clamped. */
-static int unite(jg_rect *a, const jg_rect *b) {
-    int64_t x0 = a->x < b->x ? a->x : b->x;
-    int64_t y0 = a->y < b->y ? a->y : b->y;
-    int64_t ax1 = (int64_t)a->x + a->w, bx1 = (int64_t)b->x + b->w;
-    int64_t ay1 = (int64_t)a->y + a->h, by1 = (int64_t)b->y + b->h;
-    int64_t x1 = ax1 > bx1 ? ax1 : bx1;
-    int64_t y1 = ay1 > by1 ? ay1 : by1;
-    int64_t w = x1 - x0, h = y1 - y0;
-    if (w > JG_COORD_MAX) w = JG_COORD_MAX;
-    if (h > JG_COORD_MAX) h = JG_COORD_MAX;
-    int changed = (x0 != a->x || y0 != a->y || w != a->w || h != a->h);
-    a->x = (int32_t)x0; a->y = (int32_t)y0; a->w = (int32_t)w; a->h = (int32_t)h;
+static int unite(int32_t *x, int32_t *y, int32_t *w, int32_t *h,
+                 int32_t bx, int32_t by, int32_t bw, int32_t bh) {
+    int64_t x0 = *x < bx ? *x : bx;
+    int64_t y0 = *y < by ? *y : by;
+    int64_t ax1 = (int64_t)*x + *w, bx1 = (int64_t)bx + bw;
+    int64_t ay1 = (int64_t)*y + *h, by1 = (int64_t)by + bh;
+    int64_t nw = (ax1 > bx1 ? ax1 : bx1) - x0, nh = (ay1 > by1 ? ay1 : by1) - y0;
+    if (nw > JG_COORD_MAX) nw = JG_COORD_MAX;
+    if (nh > JG_COORD_MAX) nh = JG_COORD_MAX;
+    int changed = (x0 != *x || y0 != *y || nw != *w || nh != *h);
+    *x = (int32_t)x0; *y = (int32_t)y0; *w = (int32_t)nw; *h = (int32_t)nh;
     return changed;
+}
+
+static int unite_extent(jg_rect *a, const jg_rect *b) {
+    return unite(&a->ex, &a->ey, &a->ew, &a->eh, b->ex, b->ey, b->ew, b->eh);
+}
+
+/* b's rect into a's, which is taken over whole when a has none yet. */
+static int unite_own(jg_rect *a, const jg_rect *b) {
+    if ((a->flags & JG_EMPTY) == 0)
+        return unite(&a->x, &a->y, &a->w, &a->h, b->x, b->y, b->w, b->h);
+    a->x = b->x; a->y = b->y; a->w = b->w; a->h = b->h;
+    a->flags &= ~JG_EMPTY;
+    return 1;
+}
+
+/* Two rects of one node: its boxes decide, its text fragments only when it has none. */
+static void merge_same_node(jg_rect *a, const jg_rect *b) {
+    (void)unite_extent(a, b);
+    if ((a->flags & JG_BOX) == 0 && (b->flags & JG_BOX) != 0) {
+        a->x = b->x; a->y = b->y; a->w = b->w; a->h = b->h;
+    } else if ((a->flags & JG_BOX) == (b->flags & JG_BOX)) {
+        (void)unite_own(a, b);
+    }
+    a->flags |= b->flags;
 }
 
 static int cmp_node(const void *pa, const void *pb) {
@@ -86,7 +119,7 @@ int jg_finish(jg_table *t) {
     qsort(t->r, t->n, sizeof *t->r, cmp_node);
     size_t w = 0;
     for (size_t i = 1; i < t->n; ++i) {
-        if (t->r[i].node == t->r[w].node) (void)unite(&t->r[w], &t->r[i]);
+        if (t->r[i].node == t->r[w].node) merge_same_node(&t->r[w], &t->r[i]);
         else t->r[++w] = t->r[i];
     }
     t->n = w + 1;
@@ -104,8 +137,8 @@ static uint32_t slot_of(dom_node_id n) {
     return h & (JG_INDEX_SLOTS - 1u);
 }
 
-/* Index of node in t->r via the local hash, inserting an empty-at-rect entry
- * (a copy of seed) when absent. Returns SIZE_MAX when the table is full. */
+/* Index of node in t->r via the local hash, inserting an entry with only seed's extent
+ * when absent. Returns SIZE_MAX when the table is full. */
 static size_t index_of(jg_table *t, uint32_t *slots, dom_node_id node, const jg_rect *seed,
                        int *inserted) {
     uint32_t s = slot_of(node);
@@ -115,7 +148,7 @@ static size_t index_of(jg_table *t, uint32_t *slots, dom_node_id node, const jg_
         if (t->r[v].node == node) { *inserted = 0; return v; }
         s = (s + 1u) & (JG_INDEX_SLOTS - 1u);
     }
-    if (push(t, node, seed->x, seed->y, seed->w, seed->h) != 0) return SIZE_MAX;
+    if (push(t, node, seed->ex, seed->ey, seed->ew, seed->eh, JG_EMPTY) != 0) return SIZE_MAX;
     slots[s] = (uint32_t)(t->n - 1);
     *inserted = 1;
     return t->n - 1;
@@ -146,7 +179,9 @@ int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node)
             int ins = 0;
             size_t k = index_of(t, slots, p, &cur, &ins);
             if (k == SIZE_MAX) { rc = -1; break; }
-            int changed = ins ? 1 : unite(&t->r[k], &cur);
+            int changed = ins ? 1 : unite_extent(&t->r[k], &cur);
+            if ((cur.flags & (JG_EMPTY | JG_OOF)) == 0 && (t->r[k].flags & JG_BOX) == 0)
+                changed |= unite_own(&t->r[k], &cur);
             int was_walked = walked[k];
             walked[k] = 1;
             if (!changed && was_walked) break;   /* chain above already holds it */
@@ -156,6 +191,11 @@ int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node)
     }
     free(slots);
     free(walked);
+    for (size_t i = 0; i < t->n; ++i) {
+        if ((t->r[i].flags & JG_EMPTY) == 0) continue;
+        t->r[i].h = 0;                    /* a block around nothing: as wide as it is, no height */
+        t->r[i].flags &= ~JG_EMPTY;
+    }
     (void)jg_finish(t);
     return rc;
 }
@@ -175,6 +215,7 @@ int jg_encode(const jg_table *t, int32_t *out, size_t cap) {
         out[k++] = (int32_t)t->r[i].node;
         out[k++] = t->r[i].x; out[k++] = t->r[i].y;
         out[k++] = t->r[i].w; out[k++] = t->r[i].h;
+        out[k++] = t->r[i].flags & (JG_BOX | JG_OOF);
     }
     return 0;
 }
@@ -198,7 +239,8 @@ int jg_decode(const int32_t *in, size_t n, jg_table *out) {
         if (node == DOM_NODE_NONE
             || !in_range(p[1], -JG_COORD_MAX) || !in_range(p[2], -JG_COORD_MAX)
             || !in_range(p[3], 0) || !in_range(p[4], 0)
-            || push(out, node, p[1], p[2], p[3], p[4]) != 0) {
+            || (p[5] & ~(JG_BOX | JG_OOF)) != 0
+            || push(out, node, p[1], p[2], p[3], p[4], p[5]) != 0) {
             jg_free(out);
             return -1;
         }
@@ -229,6 +271,7 @@ uint64_t jg_hash(const jg_table *t) {
         h = fnv(h, (int32_t)t->r[i].node);
         h = fnv(h, t->r[i].x); h = fnv(h, t->r[i].y);
         h = fnv(h, t->r[i].w); h = fnv(h, t->r[i].h);
+        h = fnv(h, t->r[i].flags);
     }
     return h;
 }

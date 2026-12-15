@@ -10,11 +10,13 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdatomic.h>
 #include <string.h>
 #include <time.h>
 
 #include <cmocka.h>
 
+#include "frame_broker.h"
 #include "frame_host.h"
 #include "media_frames.h"
 #include "tiny_mp4.h"
@@ -498,6 +500,52 @@ static void test_async_frames_load_off_thread(void **state) {
     tab_close(top);
 }
 
+/* Every engine opened for a frame is closed exactly once, whichever way the frame ends: removed
+ * from the page, or the host freed with the frame live or still loading. */
+static atomic_int g_eng_open, g_eng_close;
+static void *eng_open(tab *t) { assert_non_null(t); atomic_fetch_add(&g_eng_open, 1); return malloc(1); }
+static void eng_close(void *e) { assert_non_null(e); atomic_fetch_add(&g_eng_close, 1); free(e); }
+
+static void test_frame_media_engine_is_balanced(void **state) {
+    (void)state;
+    tab *top = NULL;
+    assert_int_equal(tab_open(&top), TAB_OK);
+    tab_set_net_allowed(top, 1);
+    for (int way = 0; way < 3; ++way) {
+        atomic_store(&g_eng_open, 0); atomic_store(&g_eng_close, 0);
+        fh_host *h = fh_new("https://top.test/", way == 2 ? slow_stub_fetch : stub_fetch, NULL, on_top_msg, NULL);
+        fh_set_media_engine(h, eng_open, eng_close);
+        if (way == 2) fh_set_async(h, 1);
+        tab_page p;
+        assert_int_equal(tab_load_full(top, TOP_PAGE, sizeof TOP_PAGE - 1, "https://top.test/",
+                                       1, 0, 0, &p), TAB_OK);
+        fh_apply_top(h, &p);
+        tab_page_free(&p);
+        if (way < 2) {
+            assert_int_equal(atomic_load(&g_eng_open), 1);
+            void *e = fh_frame_engine(h, "https://rc.test/anchor");
+            assert_non_null(e);
+            int seen = 0;
+            for (int i = 0; i < FBK_MAX_FRAMES; ++i) seen += (fh_engine_at(h, i) == e);
+            assert_int_equal(seen, 1);
+            assert_null(fh_frame_engine(h, "https://other.test/"));
+        }
+        if (way == 1) {
+            tab_eval_result r;
+            assert_int_equal(tab_eval(top, "var f=document.getElementById('f'); f.parentNode.removeChild(f); 1", 66, &r), TAB_OK);
+            tab_eval_result_free(&r);
+            assert_int_equal(tab_tick(top, 0, &p), TAB_OK);
+            fh_apply_top(h, &p);
+            tab_page_free(&p);
+            assert_int_equal(atomic_load(&g_eng_close), 1);
+        }
+        fh_free(h);
+        if (way == 2) sleep_ms(1500);
+        assert_int_equal(atomic_load(&g_eng_close), atomic_load(&g_eng_open));
+    }
+    tab_close(top);
+}
+
 static void test_bad_args(void **state) {
     (void)state;
     assert_null(fh_new(NULL, stub_fetch, NULL, on_top_msg, NULL));
@@ -888,6 +936,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_open_route_both_ways_and_drop_mismatch),
         cmocka_unit_test(test_frame_view_is_exposed_for_painting),
         cmocka_unit_test(test_removing_iframe_closes_worker),
+        cmocka_unit_test(test_frame_media_engine_is_balanced),
         cmocka_unit_test(test_failed_fetch_leaves_no_frame),
         cmocka_unit_test(test_async_frames_load_off_thread),
         cmocka_unit_test(test_bad_args),

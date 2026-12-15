@@ -484,7 +484,13 @@ static int interpret_prop_dispatch(const char *prop, const char *val, css_decl *
         dst[1].prop = P_FONTABS;  dst[1].ival = fabs_flag;
         return 2;
     }
-    else if (strcmp(prop, "line-height") == 0)       { prop_id = P_LINEHEIGHT; ival = interp_lineheight(val); }
+    else if (strcmp(prop, "line-height") == 0)       {
+        int lh = interp_lineheight(val);
+        if (lh == -1 || cap < 1) return 0;
+        dst[0].prop = P_LINEHEIGHT;
+        dst[0].ival = lh;
+        return 1;
+    }
     else if (strcmp(prop, "font-weight") == 0)       { prop_id = P_WEIGHT;   ival = interp_weight(val); }
     else if (strcmp(prop, "font-style") == 0)        { prop_id = P_STYLE;    ival = interp_style(val); }
     else if (strcmp(prop, "text-decoration") == 0 ||
@@ -978,11 +984,30 @@ static int wide_claim(const char *prop, css_decl *dst, int cap,
     return 0;
 }
 
+/* A CSS-wide keyword on the font properties has a value of its own: `inherit` is the parent's size,
+ * not the user-agent one a heading falls back to when nobody declares it, and `initial` is the
+ * property's initial value. `revert` is the user-agent rule, which is what a bare claim gives. */
+static void settle_wide_font(const char *val, css_decl *d, int n) {
+    const int initial = csel_ci_eq(val, "initial");
+    if (!initial && !csel_ci_eq(val, "inherit") && !csel_ci_eq(val, "unset")) return;
+    for (int k = 0; k < n; ++k) {
+        if (d[k].wide != 1) continue;
+        switch (d[k].prop) {
+            case P_FONTSIZE:   d[k].ival = 100; d[k].wide = 2; break;
+            case P_FONTABS:    d[k].ival = initial; d[k].wide = 2; break;
+            case P_LINEHEIGHT: if (initial) { d[k].ival = CSS_LINE_NORMAL; d[k].wide = 2; } break;
+            case P_WEIGHT:
+            case P_STYLE:      if (initial) { d[k].ival = 0; d[k].wide = 2; } break;
+            default: break;
+        }
+    }
+}
+
 /* The two value-level rules that hold for EVERY property, applied once around the
  * dispatch so no per-property branch has to remember them. Order matters: the
  * dispatch runs first, so a property whose own grammar happens to define one of
  * these spellings keeps its meaning. */
-int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
+static int interpret_prop_value(const char *prop, const char *val, css_decl *dst, int cap,
                            char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap,
                            char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap,
                            int *known) {
@@ -1074,4 +1099,14 @@ int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl) {
     e[al + 1 + bl] = '\0';
     sh->raw[sh->nraw] = e;
     return (int)sh->nraw++;
+}
+
+int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap,
+                           char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap,
+                           char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap,
+                           int *known) {
+    int n = interpret_prop_value(prop, val, dst, cap, urltab, nurl, urlcap,
+                                 contenttab, ncontent, contentcap, known);
+    if (n > 0) settle_wide_font(val, dst, n);
+    return n;
 }

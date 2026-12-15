@@ -896,7 +896,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     tab_prewarm();
     w.decoder_cmd_fd = -1;
     w.decoder_out_fd = -1;
-    w.audio_fd = -1;
+    aus_init(&w.audio, AUS_PIPE_HLS);
     /* The window opens wide enough that its CONTENT is the benchmark viewport
      * (FC_PNG_PAGE_W): the headless PNG, `make parity` and the GUI then evaluate the same
      * `@media` queries. At 900 a site like Slashdot crossed its 919px breakpoint and the GUI
@@ -1202,6 +1202,10 @@ ui_status ui_run_browser(const char *start_url_arg) {
                 vt = (int)(w.video_due_ms - t);
             if (timeout < 0 || vt < timeout) timeout = vt;
         }
+        {
+            int mt = mse_timeout(&w, t);
+            if (mt >= 0 && (timeout < 0 || mt < timeout)) timeout = mt;
+        }
         /* If CSS animations are active (frame_clock is ticking), wake up at the
          * animation interval so painted animations advance smoothly. */
         if (fc_needs_tick(&w.fc)) {
@@ -1343,6 +1347,8 @@ ui_status ui_run_browser(const char *start_url_arg) {
             if (w.live.frames != NULL)
                 w.live.frames_due_ms = (nx < 0) ? 0 : nowv + (uint64_t)(nx < 20 ? 20 : nx);
         }
+
+        mse_step(&w);   /* the pictures of its MediaSources (spec/mse.md) */
 
         /* Images of the page (or of a parked tab's) arrived decoded. */
         if (pr > 0 && img_idx >= 0 && (pfds[img_idx].revents & POLLIN)) images_land(&w);

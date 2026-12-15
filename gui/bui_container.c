@@ -232,7 +232,7 @@ double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,
                     (void)table_solve(cr, w, th, doc, k, e, child, sd.box, avail, -1.0, NULL,
                                       &mn, NULL, depth + 1);
                 else
-                    mn = measure_item_w_at(cr, w, th, doc, k, e, 1.0);
+                    mn = measure_cell_w(cr, w, th, doc, k, e, 1.0, sd.box);
                 if (mn + outer < cells[i].max_w) cells[i].min_w = mn + outer;
                 ++i;
                 continue;
@@ -251,7 +251,7 @@ double table_solve(cairo_t *cr, const browser_window *w, const ui_theme *th,
             else if (ccd != NULL)
                 mx = nested_cont_basis(cr, w, th, doc, k, e, child, avail, depth + 1, 1);
             else
-                mx = measure_item_content_w(cr, w, th, doc, k, e);
+                mx = measure_cell_w(cr, w, th, doc, k, e, FLEX_MEASURE_W, sd.box);
             cells[i].col = col;
             cells[i].span = span;
             cells[i].max_w = mx + outer;
@@ -1198,7 +1198,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                  * second time, at item size, on top of itself. */
                 leave_inline_box(L, &si, doc, bk->block_id);
                 int stop_at = (rb >= 0) ? rb : nested_stop(s, doc, bk->block_id, item_cbox);
-                reconcile_boxes_below(cr, w, L, &si, th, doc, inner_w, bk->block_id, m, stop_at);
+                reconcile_nested_run(cr, w, L, &si, th, doc, inner_w, m, seg_end, stop_at);
                 int owns = (rb >= 0 && bk->block_id == rb);
                 si.bg_rgb = (owns || w->force_theme) ? -1 : bk->bg_rgb;
                 si.bg_inline = bk->bg_inline;
@@ -1448,26 +1448,39 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
             double extra = kid->h - item_vedge[j] - item_flow_h[j];
             if (ibd != NULL && ibd->vcenter && extra > 0.0 && jshift == 0.0) jshift = extra / 2.0;
         }
+        /* position:relative paints the item and all it holds off its place; the line keeps
+         * the place itself (CSS 2.1 9.4.3). */
+        double ix = origin_x + kid->x, iy = base_top + kid->y;
+        {
+            const pv_box_def *rbd = (item_box[j] >= 0) ? rd_box_at(doc, (size_t)item_box[j]) : NULL;
+            if (rbd != NULL && rbd->position == BT_POS_RELATIVE) {
+                ix += bx_rel_shift(rbd->inset_left, rbd->inset_left_pct,
+                                   rbd->inset_right, rbd->inset_right_pct, content_w);
+                iy += bx_rel_shift(rbd->inset_top, rbd->inset_top_pct,
+                                   rbd->inset_bottom, rbd->inset_bottom_pct,
+                                   container_inner_h(doc, &cdv, content_w));
+            }
+        }
         for (size_t r = row_start[j]; r < row_start[j] + row_count[j]; ++r) {
             L->rows[r].top += jshift;
-            L->rows[r].top += base_top + kid->y + item_oy[j];
+            L->rows[r].top += iy + item_oy[j];
             /* Every row is item-local: a recursed item's rows carry the nested
              * container's placement and a flat item's rows carry the inset of the
              * boxes opened inside it (a padded <pre> after a paragraph), so this
              * level ADDS its column origin. Taking it outright dropped that inset
              * and the text of every nested padded box hugged its edge. */
             (void)item_nested;
-            L->rows[r].x_off += origin_x + kid->x + item_ox[j];
+            L->rows[r].x_off += ix + item_ox[j];
         }
         for (size_t q = item_oof_start[j]; q < item_oof_start[j] + item_oof_count[j]; ++q) {
-            L->oof_sx[L->oof_log[q]] += origin_x + kid->x + item_ox[j];
-            L->oof_sy[L->oof_log[q]] += base_top + kid->y + item_oy[j] + jshift;
+            L->oof_sx[L->oof_log[q]] += ix + item_ox[j];
+            L->oof_sy[L->oof_log[q]] += iy + item_oy[j] + jshift;
         }
         /* Translate the boxes that opened inside this item into its column. */
         for (size_t bi = item_box_start[j]; bi < item_box_start[j] + item_box_count[j]
                                             && bi < L->nbox; ++bi) {
-            L->boxes[bi].x += origin_x + kid->x + item_ox[j];
-            L->boxes[bi].top += base_top + kid->y + item_oy[j];
+            L->boxes[bi].x += ix + item_ox[j];
+            L->boxes[bi].top += iy + item_oy[j];
             if (grown_box >= 0 && L->boxes[bi].block_id == grown_box) {
                 if (L->boxes[bi].h < grown_h) L->boxes[bi].h = grown_h;
             } else if (bi != item_root_idx[j]) L->boxes[bi].top += jshift;
@@ -1480,8 +1493,8 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L,
                  * margin+border box, since the margin is part of the main-axis
                  * space the item takes). */
                 double bw = kid->w - item_mx[j];
-                bx->x = origin_x + kid->x + item_ml[j];
-                bx->top = base_top + kid->y;
+                bx->x = ix + item_ml[j];
+                bx->top = iy;
                 bx->w = (bw < 0.0) ? 0.0 : bw;
                 bx->h = (kid->h < 0.0) ? 0.0 : kid->h;
                 bx->block_id = item_box[j];

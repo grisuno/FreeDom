@@ -60,6 +60,13 @@ img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out) {
 
     double w = img->width, h = img->height;
     if (!(w > 0.0) || !(h > 0.0)) { w = SV_DEFAULT_W; h = SV_DEFAULT_H; }
+    /* An SVG used as an image scales with its box even without a viewBox: one is synthesized from its
+     * size (SVG 2 8.2). Inline markup does not. */
+    if (!img->has_viewbox) {
+        img->has_viewbox = 1;
+        img->vb_x = img->vb_y = 0.0;
+        img->vb_w = w; img->vb_h = h;
+    }
     double longest = (w > h) ? w : h;
     if (longest > (double)SR_MAX_DIM) { w *= (double)SR_MAX_DIM / longest; h *= (double)SR_MAX_DIM / longest; }
     /* The CSS size is rounded to whole px FIRST, so width/scale is exact downstream. */

@@ -846,6 +846,158 @@ static void test_build_svg_css_size(void **state) {
     hp_document_free(doc);
 }
 
+static pv_view *styled(hp_document *doc, const char *css) {
+    pv_view *v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, css, strlen(css), 0, &v), PV_OK);
+    return v;
+}
+
+/* An <svg> in the flow keeps its box to itself (own_box_id: padding, margin, effects are drawn around
+ * the picture) and sits in its parent's; an absolute one hangs from its own. Inside an absolute
+ * parent it is still in that parent's flow. */
+static void test_build_svg_own_box(void **state) {
+    (void)state;
+    static const struct { const char *css; int own, in_own; } t[] = {
+        { "svg{padding:8px 12px}", 1, 0 },
+        { "div{position:absolute;top:5px}svg{padding:8px 12px}", 1, 0 },
+        { "svg{padding:8px 12px;position:absolute;top:0}", 0, 1 },
+        { "i{color:red}", 0, 0 },
+    };
+    for (size_t k = 0; k < sizeof t / sizeof t[0]; ++k) {
+        hp_document *doc = parse("<body><div><svg viewBox='0 0 9 9'><rect width='9' height='9'/></svg></div></body>");
+        pv_view *v = styled(doc, t[k].css);
+        const pv_run *s = find_svg(v);
+        assert_non_null(s);
+        assert_int_equal(s->own_box_id >= 0, t[k].own);
+        int id = t[k].own ? s->own_box_id : t[k].in_own ? s->block_id : -1;
+        if (id >= 0) {
+            assert_int_equal(pv_box_at(v, (size_t)id)->pad_l, 12);
+            if (t[k].own) assert_int_not_equal(s->block_id, id);
+        }
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* vertical-align of a replaced element is its own: a keyword, or a length as PV_VALIGN_LEN. */
+static void test_build_replaced_vertical_align(void **state) {
+    (void)state;
+    static const struct { const char *css; int va; } t[] = {
+        { "svg{vertical-align:middle}", CSS_VA_MIDDLE },
+        { "svg{vertical-align:-4px}", PV_VALIGN_LEN(-4) },
+        { "svg{vertical-align:6px}", PV_VALIGN_LEN(6) },
+        { "span{vertical-align:middle}", 0 },
+    };
+    for (size_t k = 0; k < sizeof t / sizeof t[0]; ++k) {
+        hp_document *doc = parse("<body><span><svg viewBox='0 0 9 9'><rect width='9' height='9'/></svg> a</span></body>");
+        pv_view *v = styled(doc, t[k].css);
+        assert_int_equal(find_svg(v)->valign, t[k].va);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* CSS 2.1 10.8.1: vertical-align on a blockified flex item (or a block) is not its text's. */
+static void test_build_valign_stays_off_layout_items(void **state) {
+    (void)state;
+    static const struct { const char *css; int va; } t[] = {
+        { "div{display:flex}span{vertical-align:top}", 0 },
+        { "span{display:block;vertical-align:top}", 0 },
+        { "span{vertical-align:top}", PV_VALIGN_LINE_TOP },
+        { "div{display:inline-flex;vertical-align:top}span{display:inline}", 0 },
+    };
+    for (size_t k = 0; k < sizeof t / sizeof t[0]; ++k) {
+        hp_document *doc = parse("<body><div><span>clock</span></div></body>");
+        pv_view *v = styled(doc, t[k].css);
+        const pv_run *r = find_text(v, "clock");
+        assert_non_null(r);
+        assert_int_equal(r->valign, t[k].va);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* CSS 2.1 10.8.1 and 9.4.3: the inline elements around a text add up their baseline shifts (tenths
+ * of a px) and their relative offsets; an atom keeps its own alignment and stops the sum. */
+static void test_build_inline_text_shifts(void **state) {
+    (void)state;
+    static const struct { const char *html; int va, dx, dy; } t[] = {
+        { "<p>a<sup>clock</sup></p>",                                           PV_RAISE(54), 0, 0 },
+        { "<p>a<sub>clock</sub></p>",                                           PV_RAISE(-32), 0, 0 },
+        { "<p>a<sup><a href=x>clock</a></sup></p>",                             PV_RAISE(54), 0, 0 },
+        { "<p>a<span style='vertical-align:5px'><b style='vertical-align:-2px'>clock</b></span></p>",
+                                                                                PV_RAISE(30), 0, 0 },
+        { "<p>a<sup style='vertical-align:baseline;position:relative;top:-7px;left:3px'>clock</sup></p>",
+                                                                                0, 30, -70 },
+        { "<p>a<sup><span style='display:inline-block'>clock</span></sup></p>", 0, 0, 0 },
+    };
+    for (size_t k = 0; k < sizeof t / sizeof t[0]; ++k) {
+        hp_document *doc = parse(t[k].html);
+        pv_view *v = styled(doc, "p{font-size:16px}");
+        const pv_run *r = find_text(v, "clock");
+        assert_non_null(r);
+        assert_int_equal(r->valign, t[k].va);
+        assert_int_equal(r->rel_dx, t[k].dx);
+        assert_int_equal(r->rel_dy, t[k].dy);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* CSS 2.1 10.8.1, Fonts 4 2.9: `normal` and the font shorthand stop an inherited line-height. */
+static void test_build_line_height_normal_stops_inheritance(void **state) {
+    (void)state;
+    static const struct { const char *css; int ls; } t[] = {
+        { "body{line-height:2}", 200 },
+        { "body{line-height:2}p{line-height:normal}", 0 },
+        { "body{line-height:2}p{font:16px Arial}", 0 },
+        { "body{line-height:2}p{font:16px/1.5 Arial}", 150 },
+    };
+    for (size_t k = 0; k < sizeof t / sizeof t[0]; ++k) {
+        hp_document *doc = parse("<body><p>clock</p></body>");
+        pv_view *v = styled(doc, t[k].css);
+        assert_int_equal(find_text(v, "clock")->line_scale, t[k].ls);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* CSS Backgrounds 3 4.3: the used width of a border whose style is none is 0, the UA's included. */
+static void test_build_border_none_has_no_width(void **state) {
+    (void)state;
+    hp_document *doc = parse("<body><div><b>x</b></div></body>");
+    pv_view *v = styled(doc, "div{border:3px solid red;border-style:none solid;background:#468}");
+    const pv_box_def *d = NULL;
+    for (size_t i = 0; i < pv_box_count(v); ++i)
+        if (pv_box_at(v, i)->bg_rgb == 0x446688) d = pv_box_at(v, i);
+    assert_non_null(d);
+    assert_int_equal(d->bord_tw, 0);
+    assert_int_equal(d->bord_bw, 0);
+    assert_int_equal(d->bord_lw, 3);
+    assert_int_equal(d->bord_rw, 3);
+    pv_free(v);
+    hp_document_free(doc);
+}
+
+/* A declared zero width is a width, not `auto` (box_w 0 means none): a collapsed slider panel. */
+static void test_build_zero_width_is_a_width(void **state) {
+    (void)state;
+    static const struct { const char *css; int w; } t[] = {
+        { "div{width:0;overflow:hidden;background:#468}", 1 },
+        { "div{width:auto;background:#468}", 0 },
+    };
+    for (size_t k = 0; k < sizeof t / sizeof t[0]; ++k) {
+        hp_document *doc = parse("<body><div>x</div></body>");
+        pv_view *v = styled(doc, t[k].css);
+        int w = -1;
+        for (size_t i = 0; i < pv_box_count(v); ++i)
+            if (pv_box_at(v, i)->bg_rgb == 0x446688) w = pv_box_at(v, i)->box_w;
+        assert_int_equal(w, t[k].w);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
 /* A percentage width travels symbolic, exactly like an <img>'s: only the layout knows the
  * containing block. */
 static void test_build_svg_percent_width(void **state) {
@@ -984,6 +1136,63 @@ static void test_build_bg_inline_flag(void **state) {
     pv_free(v);
     hp_document_free(doc);
 }
+
+/* `width:0` is a width; a min-width beats it, percentages included. */
+static void test_build_zero_width_takes_min_width(void **state) {
+    (void)state;
+    static const struct { const char *css; int w, pct; } k[] = {
+        { "#c{width:0;background:#eee}", 1, 0 },
+        { "#c{width:0;min-width:100%;background:#eee}", 0, 1000 },
+        { "#c{width:0;min-width:174px;background:#eee}", 174, 0 },
+        { "#c{width:90px;min-width:100%;background:#eee}", 90, 0 },
+    };
+    for (size_t i = 0; i < sizeof k / sizeof *k; ++i) {
+        hp_document *doc = parse("<body><div id=c>word</div></body>");
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, k[i].css, strlen(k[i].css), 0, &v), PV_OK);
+        const pv_run *r = find_text(v, "word");
+        assert_non_null(r);
+        assert_true(r->block_id >= 0);
+        assert_int_equal(pv_box_at(v, (size_t)r->block_id)->box_w, k[i].w);
+        assert_int_equal(pv_box_at(v, (size_t)r->block_id)->box_w_pct, k[i].pct);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
+/* A box is as tall as the floats inside it when it is a block formatting context or its last
+ * in-flow child clears them (CSS 2.1 10.6.7, 9.5.2). */
+static void test_build_holds_floats_flag(void **state) {
+    (void)state;
+    static const struct { const char *css, *tail; int want; } k[] = {
+        { "", "", 0 },
+        { "#c{overflow:hidden}", "", 1 },
+        { "#c:after{content:'';display:block;clear:both}", "", 1 },
+        { "#c::after{content:' ';display:table;clear:both}", "", 1 },
+        { "#c:after{content:'';display:block}", "", 0 },
+        { "#c:after{content:'';clear:both}", "", 0 },
+        { "hr{clear:both}", "<hr>", 1 },
+        { ".x{clear:both}", "<div class=x></div> \n", 1 },
+        { ".x{clear:both}", "<div class=x></div>tail", 0 },
+    };
+    for (size_t i = 0; i < sizeof k / sizeof *k; ++i) {
+        char h[256], css[256];
+        int cn = snprintf(css, sizeof css, ".f{float:right}#c{background:#eee}%s", k[i].css);
+        (void)snprintf(h, sizeof h, "<body><div id=c><div class=f>word</div>%s</div></body>", k[i].tail);
+        hp_document *doc = parse(h);
+        pv_view *v = NULL;
+        assert_int_equal(pv_build_styled(doc, 0, 0, 0, css, (size_t)cn, 0, &v), PV_OK);
+        const pv_run *r = find_text(v, "word");
+        assert_non_null(r);
+        int b = r->block_id;
+        while (b >= 0 && pv_box_at(v, (size_t)b)->bg_rgb != 0xeeeeee) b = pv_box_at(v, (size_t)b)->parent_id;
+        assert_true(b >= 0);
+        if (pv_box_at(v, (size_t)b)->holds_floats != k[i].want) fail_msg("case %zu", i);
+        pv_free(v);
+        hp_document_free(doc);
+    }
+}
+
 
 /* The static position of an absolutely positioned box comes from its hypothetical box with
  * its OWN display (CSS 2.1 10.3.7): an inline `<span>` stays on the line, a `<p>` starts a
@@ -4072,6 +4281,8 @@ static void test_build_pct_height_under_definite_auto_parent(void **state) {
         { ".a{height:40px}.b{display:contents}", 20 },
         { ".a{position:relative;height:40px}.b{position:absolute;top:0;bottom:10px}", 15 },
         { ".a{position:relative;height:40px}.b{position:absolute;top:0}", 0 },
+        /* a share of a width only the layout knows is in the padding box: left to it */
+        { ".a{position:relative;height:0;padding-top:50%}.b{position:absolute;top:0;height:100%}", 0 },
     };
     for (size_t k = 0; k < sizeof t / sizeof t[0]; ++k) {
         hp_document *doc = parse("<body><div class=a><div class=b><div class=c>x</div></div></div></body>");
@@ -5161,19 +5372,24 @@ static void test_pseudo_display_none_generates_nothing(void **state) {
     hp_document_free(doc);
 }
 
-/* An INLINE generated box (no display) is part of its line. With only a background it
- * registers no box (Wikipedia's `[`/`]` round every reference keep the per-fragment fill);
- * with a margin or padding it gets the INLINE box a `display:inline` element with that
- * style gets, which flows in the line: the run after it takes no block break. */
-static void test_inline_pseudo_registers_no_box(void **state) {
+/* An INLINE generated box (no display) is part of its line. Undecorated it registers no box
+ * (Wikipedia's `[`/`]` round every reference); with a background, margin or padding of its own
+ * it gets the INLINE box a `display:inline` element with that style gets, which flows in the
+ * line: the run after it takes no block break. */
+static void test_inline_pseudo_flows_in_its_line(void **state) {
     (void)state;
     hp_document *doc = parse("<body><p>See <a class='r'>1</a> and <a class='m'>2</a> here</p></body>");
-    static const char CSS[] = ".r::before{content:\"[\";background:#abcdef}"
+    static const char CSS[] = ".r::before{content:\"[\"}.r::after{content:\"]\";background:#abcdef}"
         ".m::before{content:\"{\";background:#fedcba;margin-left:2px}";
     pv_view *v = NULL;
     assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
-    assert_null(box_of_run_with_bg(v, 0xabcdef));
-    assert_non_null(find_sub(v, "["));
+    const pv_run *o = run_with_text(v, "["), *c = run_with_text(v, "]");
+    assert_non_null(o);
+    assert_non_null(c);
+    assert_int_equal(c->block_break, 0);
+    assert_int_not_equal(o->block_id, c->block_id);
+    assert_int_equal(pv_box_at(v, (size_t)c->block_id)->display, CSS_DISP_INLINE_BOX);
+    assert_int_equal(pv_box_at(v, (size_t)c->block_id)->bg_rgb, 0xabcdef);
     const pv_run *g = run_with_text(v, "{");
     assert_non_null(g);
     assert_int_equal(g->block_break, 0);
@@ -6167,14 +6383,30 @@ static void test_pseudo_before_escape_end_to_end(void **state) {
 }
 
 /* Whitespace gaps between block children must not arm generated content: a
- * clearfix `content:"."` firing once per gap shattered float bands. */
-static void test_pseudo_after_on_whitespace_only_no_run(void **state) {
+ * clearfix `content:"."` firing once per gap shattered float bands. The text itself is painted
+ * once, as Firefox does, unless the clearfix hides it. */
+static void test_pseudo_after_on_whitespace_only_fires_once(void **state) {
     (void)state;
     hp_document *doc = parse("<body><div class=\"cf\">\n<div>\n<span></span>\n</div>\n</div><p>after</p></body>");
     static const char CSS[] = ".cf:after{content:\".\"}";
     pv_view *v = NULL;
     assert_int_equal(pv_build_styled(doc, 0, 0, 0, CSS, sizeof CSS - 1, 0, &v), PV_OK);
-    assert_null(find_text(v, "."));
+    size_t dots = 0;
+    for (size_t i = 0; i < pv_count(v); ++i)
+        if (pv_at(v, i)->text != NULL && strcmp(pv_at(v, i)->text, ".") == 0) ++dots;
+    assert_int_equal(dots, 1);
+    pv_free(v);
+    static const char HID[] = ".cf:after{content:\".\";display:block;height:0;visibility:hidden}";
+    v = NULL;
+    assert_int_equal(pv_build_styled(doc, 0, 0, 0, HID, sizeof HID - 1, 0, &v), PV_OK);
+    for (size_t i = 0; i < pv_count(v); ++i) {
+        const pv_run *r = pv_at(v, i);
+        if (r->text == NULL || strcmp(r->text, ".") != 0) continue;
+        const pv_box_def *d = pv_box_at(v, (size_t)r->block_id);   /* a hidden, zero-height box's */
+        assert_non_null(d);
+        assert_int_equal(d->visibility, CSS_VIS_HIDDEN);
+        assert_int_equal(d->box_h_set, 1);
+    }
     assert_non_null(find_text(v, "after"));
     pv_free(v);
     hp_document_free(doc);
@@ -6755,6 +6987,13 @@ int main(void) {
         cmocka_unit_test(test_build_image_unknown_dims),
         cmocka_unit_test(test_build_image_px_and_tracking_dims),
         cmocka_unit_test(test_build_svg_css_size),
+        cmocka_unit_test(test_build_svg_own_box),
+        cmocka_unit_test(test_build_replaced_vertical_align),
+        cmocka_unit_test(test_build_valign_stays_off_layout_items),
+        cmocka_unit_test(test_build_inline_text_shifts),
+        cmocka_unit_test(test_build_line_height_normal_stops_inheritance),
+        cmocka_unit_test(test_build_border_none_has_no_width),
+        cmocka_unit_test(test_build_zero_width_is_a_width),
         cmocka_unit_test(test_build_svg_percent_width),
         cmocka_unit_test(test_build_ua_mono_and_italic_tags),
         cmocka_unit_test(test_build_generic_mono_default_size),
@@ -6763,6 +7002,8 @@ int main(void) {
         cmocka_unit_test(test_build_space_after_leading_float_img_dropped),
         cmocka_unit_test(test_build_bg_inline_flag),
         cmocka_unit_test(test_build_oof_inline_static_flag),
+        cmocka_unit_test(test_build_holds_floats_flag),
+        cmocka_unit_test(test_build_zero_width_takes_min_width),
         cmocka_unit_test(test_build_img_css_auto_beats_attributes),
         cmocka_unit_test(test_build_pre_trailing_newline_breaks),
         cmocka_unit_test(test_build_svg_fill_current_color_takes_text_color),
@@ -6911,7 +7152,7 @@ int main(void) {
         cmocka_unit_test(test_root_scroll_behavior),
         cmocka_unit_test(test_before_box_on_host_with_only_element_children),
         cmocka_unit_test(test_pseudo_display_none_generates_nothing),
-        cmocka_unit_test(test_inline_pseudo_registers_no_box),
+        cmocka_unit_test(test_inline_pseudo_flows_in_its_line),
         cmocka_unit_test(test_flex_column_blockifies_inline_items),
         cmocka_unit_test(test_pseudo_content_inherits_color),
         cmocka_unit_test(test_after_content_stays_in_flex_item),
@@ -6952,7 +7193,7 @@ int main(void) {
         cmocka_unit_test(test_pseudo_before_on_textless_inline),
         cmocka_unit_test(test_pseudo_before_on_textless_subtree),
         cmocka_unit_test(test_pseudo_before_escape_end_to_end),
-        cmocka_unit_test(test_pseudo_after_on_whitespace_only_no_run),
+        cmocka_unit_test(test_pseudo_after_on_whitespace_only_fires_once),
         cmocka_unit_test(test_pseudo_before_fires_with_nested_text),
         cmocka_unit_test(test_pseudo_no_content_no_run),
         cmocka_unit_test(test_build_reader_skips_boilerplate),

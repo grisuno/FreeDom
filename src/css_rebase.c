@@ -247,9 +247,7 @@ static double sheet_root_font_px(const css_sheet *sh, const css_media *m) {
     return (whole >= 1.0 && px - whole < 0.081 && whole - px < 0.081) ? whole : px;
 }
 
-/* Removes C-style block comments into a fresh NUL-terminated buffer (each comment
- * becomes one space). Caller frees. */
-static char *strip_comments(const char *text, size_t len, size_t *outlen) {
+char *strip_comments(const char *text, size_t len, size_t *outlen) {
     if (len == (size_t)-1) return NULL;
     /* CSS Syntax 3 section 3.2 "Decode bytes": a stylesheet that begins with a
      * U+FEFF BYTE ORDER MARK has it REMOVED before tokenizing. Everywhere else
@@ -269,13 +267,19 @@ static char *strip_comments(const char *text, size_t len, size_t *outlen) {
     char *buf = (char *)malloc(len + 1);
     if (buf == NULL) return NULL;
     size_t o = 0, i = 0;
+    char q = '\0';
     while (i < len) {
-        if (i + 1 < len && text[i] == '/' && text[i+1] == '*') {
+        if (q != '\0') {   /* a string holds no comment; a raw newline ends a bad one */
+            if (text[i] == '\\' && i + 1 < len) buf[o++] = text[i++];
+            else if (text[i] == q || text[i] == '\n') q = '\0';
+            buf[o++] = text[i++];
+        } else if (i + 1 < len && text[i] == '/' && text[i+1] == '*') {
             i += 2;
             while (i + 1 < len && !(text[i] == '*' && text[i+1] == '/')) ++i;
             i = (i + 1 < len) ? i + 2 : len;
             buf[o++] = ' ';
         } else {
+            if (text[i] == '"' || text[i] == '\'') q = text[i];
             buf[o++] = text[i++];
         }
     }

@@ -5,13 +5,13 @@ CSS drops: 27 declaration(s) dropped, 22 distinct
       2  bad-value     filter                       progid:DXImageTransform.Microsoft.gradient( startColorstr='#004d4e', endColorstr='#007c7c',G...
       2  bad-value     overflow                     no-display
       1  unknown-prop  -o-bottom-right-radius       4px
-      1  unknown-prop  margin-bo..ttom              1.4em
+      1  unknown-prop  margin-bo  ttom              1.4em
       1  unknown-prop  -khtml-user-select           none
       1  unknown-prop  webkit-border-radius         2px
       1  unknown-prop  moz-border-radius            2px
       1  bad-value     background                   -webkit-gradient(linear, left top, left bottom, color-stop(0%,#004d4e), color-stop(100%,#007...
       1  unknown-prop  zoom                         1
-      1  bad-value     margin                       0..padding:0
+      1  bad-value     margin                       0  padding:0
       1  unknown-prop  background-position-x        0%
       1  unknown-prop  background-position-y        0%
       1  unknown-prop  border-image-outset          0px

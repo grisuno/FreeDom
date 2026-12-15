@@ -89,7 +89,7 @@ static void test_inline_line_height(void **state) {
     assert_int_equal(css_parse_inline("line-height:1.5", 0).line_scale, 150);  /* unitless */
     assert_int_equal(css_parse_inline("line-height:2", 0).line_scale, 200);
     assert_int_equal(css_parse_inline("line-height:160%", 0).line_scale, 160); /* percent */
-    assert_int_equal(css_parse_inline("line-height:normal", 0).line_scale, 0); /* unset */
+    assert_int_equal(css_parse_inline("line-height:normal", 0).line_scale, CSS_LINE_NORMAL);
     /* An absolute <length> is that many px, not a multiple of the font-size
      * (CSS 2.1 10.8.1): it travels as CSS_LINE_ABS_BASE + tenths of px. */
     assert_int_equal(css_parse_inline("line-height:24px", 0).line_scale, CSS_LINE_ABS_BASE + 240);
@@ -98,7 +98,7 @@ static void test_inline_line_height(void **state) {
     assert_int_equal(css_parse_inline("color:red", 0).line_scale, 0);          /* unset */
     /* Clamped to the anti-DoS range [CSS_LINE_MIN, CSS_LINE_MAX]. */
     assert_int_equal(css_parse_inline("line-height:99", 0).line_scale, CSS_LINE_MAX);
-    assert_int_equal(css_parse_inline("line-height:0.1", 0).line_scale, CSS_LINE_MIN);
+    assert_int_equal(css_parse_inline("line-height:0.001", 0).line_scale, CSS_LINE_MIN);
 }
 
 static void test_inline_font_weight_style(void **state) {
@@ -1258,6 +1258,23 @@ static css_element cls_el(const char *tag, const char *const *cl, size_t n,
  * cross over (the leak guard stays). YouTube's thumbnail skeleton is
  * `.rich-thumbnail:before{content:"";display:block;padding-top:56.25%}`. */
 
+/* `font: inherit` on a heading is the parent's size, not the user-agent 2em; `initial` is medium
+ * and stops an inherited value; `revert` leaves the user-agent rule. */
+static void test_font_wide_keywords_have_a_value(void **state) {
+    (void)state;
+    css_style a = css_parse_inline("font:inherit", 0);
+    assert_int_equal(a.font_scale, 100);
+    assert_int_equal(a.font_abs, 0);
+    assert_int_equal(a.bold, -1);
+    a = css_parse_inline("font-size:initial;line-height:initial;font-weight:initial", 0);
+    assert_int_equal(a.font_scale, 100);
+    assert_int_equal(a.font_abs, 1);
+    assert_int_equal(a.line_scale, CSS_LINE_NORMAL);
+    assert_int_equal(a.bold, 0);
+    assert_int_equal(css_parse_inline("font-size:revert", 0).font_scale, 0);
+    assert_int_equal(css_parse_inline("font-size:unset", 0).font_scale, 100);
+}
+
 /* `a{text-decoration:inherit}` (every CSS reset, Tailwind preflight) takes the
  * parent's decoration -- `none` on any page that does not underline the parent --
  * and `initial`/`unset` are `none`. Leaving the slot unset let the link's default
@@ -1871,7 +1888,7 @@ static void test_not_with_pseudo_class(void **state) {
 static void test_not_unreadable_argument_fails_closed(void **state) {
     (void)state;
     css_sheet *sh = NULL;
-    assert_int_equal(css_parse("p:not(.x > y){color:#111111} "
+    assert_int_equal(css_parse("p:not(.x + y){color:#111111} "
                                "q:not(.a.b){color:#333333} "
                                "s:is(.x > y, .ok){color:#222222}", 0, &sh), CSS_OK);
     css_element p = el_node("p", NULL, NULL, 0, NULL);
@@ -1882,6 +1899,41 @@ static void test_not_unreadable_argument_fails_closed(void **state) {
     const char *ok[] = { "ok" };
     css_element s = el_node("s", NULL, ok, 1, NULL);
     assert_int_equal(css_resolve_el(sh, &s, NULL, 0).color, 0x222222);
+    css_free(sh);
+}
+
+/* A complex argument of :not() (Selectors 4 4.3), and of :is() past the first compound, read
+ * against the ancestors. YouTube's player styles its clock and its play button with
+ * `.x:not(.ytp-miniplayer-ui *)`: the whole rule was dropped. */
+static void test_not_complex_argument(void **state) {
+    (void)state;
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(".t:not(.mini *){color:#111111}"
+                               ".c:not(.box > *){color:#222222}"
+                               ".s .d:is(.a .b .d){color:#333333}"
+                               ".t.v{color:#444444} .t:not(#no *){color:#555555}", 0, &sh), CSS_OK);
+    const char *t[] = { "t" }, *c[] = { "c" }, *mini[] = { "mini" }, *box[] = { "box" };
+    const char *sa[] = { "s", "a" }, *b[] = { "b" }, *d[] = { "d" }, *tv[] = { "t", "v" };
+    css_element mi = el_node("div", NULL, mini, 1, NULL), p = el_node("p", NULL, NULL, 0, &mi);
+    css_element out = el_node("b", NULL, t, 1, NULL);
+    assert_int_equal(css_resolve_el(sh, &out, NULL, 0).color, 0x555555);
+    css_element root = el_node("div", "no", NULL, 0, NULL);
+    css_element plain = el_node("b", NULL, t, 1, &root);
+    assert_int_equal(css_resolve_el(sh, &plain, NULL, 0).color, 0x111111);
+    css_element mini2 = el_node("div", NULL, mini, 1, &root);
+    css_element in = el_node("b", NULL, t, 1, &mini2);
+    assert_int_equal(css_resolve_el(sh, &in, NULL, 0).color, -1);
+    css_element heavy = el_node("b", NULL, tv, 2, NULL);      /* 110 beats 20 */
+    assert_int_equal(css_resolve_el(sh, &heavy, NULL, 0).color, 0x555555);
+    css_element bx = el_node("div", NULL, box, 1, &p);
+    css_element kid = el_node("b", NULL, c, 1, &bx);
+    assert_int_equal(css_resolve_el(sh, &kid, NULL, 0).color, -1);
+    css_element mid = el_node("i", NULL, NULL, 0, &bx), grand = el_node("b", NULL, c, 1, &mid);
+    assert_int_equal(css_resolve_el(sh, &grand, NULL, 0).color, 0x222222);
+    css_element esa = el_node("div", NULL, sa, 2, NULL), eb = el_node("p", NULL, b, 1, &esa);
+    css_element ed = el_node("i", NULL, d, 1, &eb), ed2 = el_node("i", NULL, d, 1, &esa);
+    assert_int_equal(css_resolve_el(sh, &ed, NULL, 0).color, 0x333333);
+    assert_int_equal(css_resolve_el(sh, &ed2, NULL, 0).color, -1);
     css_free(sh);
 }
 
@@ -1982,6 +2034,32 @@ static void test_pseudo_content_decodes_escaped_char(void **state) {
     css_style out = css_resolve_el(sh, &el, NULL, 0);
     assert_string_equal(out.content_before_str, "a\"b");
     css_free(sh);
+}
+
+/* CSS Content 3 1.2: a list of strings is one string, and what follows `/` is the alternative
+ * text -- never painted. A value broken over lines is the same value (CSS Syntax 3 4.2). */
+static void test_content_list_alt_and_line_breaks(void **state) {
+    (void)state;
+    static const struct { const char *css, *want; } k[] = {
+        { "div::before{content:\" >>\"/\"next\"}", " >>" },
+        { "div::before{content:'a' \"b\" / 'c'}", "ab" },
+        { "div::before{content:'a/b'}", "a/b" },
+        { "div::before{content:'/* x */'}", "/* x */" },
+        { "div::before{content:'a\\'/b'}", "a'/b" },
+        { "div::before{content:'a' / }", "a" },
+        { "div::before{content:'a' b}", "" },
+        { "div::before{content:'a}", "" },
+    };
+    for (size_t i = 0; i < sizeof k / sizeof k[0]; ++i) {
+        css_sheet *sh = NULL;
+        assert_int_equal(css_parse(k[i].css, 0, &sh), CSS_OK);
+        css_element el = el_node("div", NULL, NULL, 0, NULL);
+        css_style out = css_resolve_el(sh, &el, NULL, 0);
+        assert_string_equal(out.content_before_str, k[i].want);
+        css_free(sh);
+    }
+    css_style m = css_parse_inline("margin-left:calc(\n\t\t10px +  /* a */\n\t\t18px\n)", 0);
+    assert_int_equal(m.margin_left, 28);
 }
 
 /* CSS 2.1 section 5.12.3: single-colon :before/:after are the legacy spelling
@@ -5338,9 +5416,9 @@ static void test_font_shorthand(void **state) {
     assert_int_equal(s.font_family, CSS_FF_SANS);
     assert_int_equal(s.bold, 0);           /* an unmentioned weight/style resets to normal */
     assert_int_equal(s.italic, 0);
-    s = css_parse_inline("font:inherit", 0);   /* claims, writes nothing */
+    s = css_parse_inline("font:inherit", 0);   /* the parent's size, not the UA's */
     assert_int_equal(s.bold, -1);
-    assert_int_equal(s.font_scale, 0);
+    assert_int_equal(s.font_scale, 100);
     s = css_parse_inline("font:small-caps 16px serif", 0);
     assert_int_equal(s.font_variant, CSS_FV_SMALL_CAPS);
     assert_int_equal(s.font_family, CSS_FF_SERIF);
@@ -6362,6 +6440,7 @@ int main(void) {
         cmocka_unit_test(test_pseudo_element_style),
         cmocka_unit_test(test_gradient_stop_alpha),
         cmocka_unit_test(test_text_decoration_wide_keyword_is_none),
+        cmocka_unit_test(test_font_wide_keywords_have_a_value),
         cmocka_unit_test(test_component_var_inherited_by_child),
         cmocka_unit_test(test_component_var_cascade_order),
         cmocka_unit_test(test_component_var_inline_overrides),
@@ -6413,6 +6492,7 @@ int main(void) {
         cmocka_unit_test(test_pseudo_root_and_form_state),
         cmocka_unit_test(test_pseudo_unknown_drops_selector),
         cmocka_unit_test(test_pseudo_content_before_after_separate),
+        cmocka_unit_test(test_content_list_alt_and_line_breaks),
         cmocka_unit_test(test_pseudo_content_decodes_hex_escape),
         cmocka_unit_test(test_pseudo_content_escape_eats_terminator_space),
         cmocka_unit_test(test_pseudo_content_decodes_escaped_char),
@@ -6557,6 +6637,7 @@ int main(void) {
         cmocka_unit_test(test_selector_list_splits_top_level_commas_only),
         cmocka_unit_test(test_not_unreadable_argument_fails_closed),
         cmocka_unit_test(test_is_where_complex_argument),
+        cmocka_unit_test(test_not_complex_argument),
         cmocka_unit_test(test_not_with_pseudo_class),
         cmocka_unit_test(test_container_query_real_width),
     };

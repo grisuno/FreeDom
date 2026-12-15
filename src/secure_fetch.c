@@ -13,6 +13,7 @@
 
 #include <stdio.h>
 #include "secure_fetch.h"
+#include "xfer_loop.h"
 #include "anti_fp.h"
 #include "url.h"
 #include "request_policy.h"
@@ -68,7 +69,7 @@ static long ci_index(const char *haystack, const char *needle) {
 /* --- ephemeral cookie jar (in-memory, zero persistence, Zero Knowledge) --- */
 
 static CURLSH *sf_share = NULL;
-/* One mutex PER shared data kind: libcurl may take the connection-cache lock while a cookie
+/* One mutex PER shared data kind: libcurl may take the resolver lock while a cookie
  * operation is in flight on another handle, and a single non-recursive mutex would deadlock. */
 static pthread_mutex_t sf_share_locks[CURL_LOCK_DATA_LAST] = {
     [0 ... CURL_LOCK_DATA_LAST - 1] = PTHREAD_MUTEX_INITIALIZER
@@ -100,13 +101,6 @@ void sf_global_init(void) {
     sf_share = curl_share_init();
     if (sf_share != NULL) {
         curl_share_setopt(sf_share, CURLSHOPT_SHARE, CURL_LOCK_DATA_COOKIE);
-        /* Keep-alive across requests: a page makes dozens of fetches to a few hosts and every
-         * one used to pay a full TLS 1.3 + ML-KEM handshake (github.com: 134 serial fetches,
-         * ~0.25 s each). libcurl only reuses a connection whose TLS configuration (version,
-         * curves, ciphers, verification) matches, and sf_enforce_policy still runs on the live
-         * SSL* of EVERY response, so a reused connection is held to the same policy. TLS
-         * session tickets are deliberately NOT shared: a ticket is a cross-request token. */
-        curl_share_setopt(sf_share, CURLSHOPT_SHARE, CURL_LOCK_DATA_CONNECT);
         /* One resolver cache for all handles: strace showed ~10 connect() calls per fetch
          * (DNS retries + happy-eyeballs) because every handle resolved from scratch. */
         curl_share_setopt(sf_share, CURLSHOPT_SHARE, CURL_LOCK_DATA_DNS);
@@ -1205,7 +1199,11 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
     }
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, hdrs);
 
-    CURLcode rc = curl_easy_perform(curl);
+    /* Keep-alive across requests: a page makes dozens of fetches to a few hosts and every one used
+     * to pay a full TLS 1.3 + ML-KEM handshake. libcurl only reuses a connection whose TLS
+     * configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still
+     * runs on the live SSL* of EVERY response. The pool belongs to one thread (spec/xfer_loop.md). */
+    CURLcode rc = xl_run(curl);
     if (rc != CURLE_OK) {
         result = ctx.guard_denied ? SF_ERR_PRIVATE_NET
                : (ctx.policy_denied != SF_OK) ? ctx.policy_denied

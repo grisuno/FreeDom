@@ -62,6 +62,8 @@ void child_reset_page(child_state *cs) {
     pv_computed_free(cs->computed);
     cs->computed = NULL;
     if (cs->js != NULL) { js_context_free(cs->js); cs->js = NULL; }
+    jme_state_free(cs->mse);
+    cs->mse = NULL;
     cs->repl_api = 0;
     if (cs->click != NULL) { jd_click_state_free(cs->click); cs->click = NULL; }
     if (cs->idx != NULL) { dom_free(cs->idx); cs->idx = NULL; }
@@ -69,6 +71,7 @@ void child_reset_page(child_state *cs) {
     free(cs->extern_css);
     cs->extern_css = NULL;
     cs->extern_css_len = 0;
+    child_links_free(cs);
     pv_free(cs->preserved_view);
     cs->preserved_view = NULL;
     cs->view_gen_ok = 0;
@@ -282,6 +285,15 @@ int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out
     return mf_read(fd_read_io, &cs->rfd, out);
 }
 
+/* jme_request_fn: one MediaSource request to the trusted parent (spec/mse.md). */
+int child_mse(void *vctx, const mw_req *q, mw_rep *rep) {
+    child_state *cs = (child_state *)vctx;
+    if (cs == NULL || !cs->net_active || !mw_req_ok(q)) return -1;
+    uint8_t tag = TAG_MSE;
+    if (tab_write_full(cs->wfd, &tag, 1) != 0 || mw_write_req(fd_write_io, &cs->wfd, q) != 0) return -1;
+    return mw_read_rep(fd_read_io, &cs->rfd, rep);
+}
+
 /* jgl_exec_fn: a WebGL command stream goes to the trusted parent, which runs it in the tab's
  * isolated GPU process (spec/webgl.md). 0 = replies in *reply (malloc'd), 1 = no GPU, -1 = the
  * pipe broke. Shares the subrequest window: only a trusted page with the network window open. */
@@ -326,6 +338,7 @@ static int child_fetch_async(void *vctx, const char *method, const char *url,
  * what is already finished). What is still in flight stays pending for a later tick. */
 void child_net_drain(child_state *cs, int settle_ms) {
     if (cs == NULL || cs->js == NULL || !cs->net_active) return;
+    child_links_sync(cs);
     struct timespec d0;
     clock_gettime(CLOCK_MONOTONIC, &d0);
     for (int round = 0; cs->async_pending > 0 && round < TAB_MAX_NET_ROUNDS; ++round) {
@@ -361,6 +374,7 @@ void child_net_drain(child_state *cs, int settle_ms) {
         free(pos);
         if (got < n) { cs->async_pending = 0; return; }   /* pipe broken / desync: fail closed */
         (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
+        child_links_sync(cs);
     }
 }
 
@@ -697,6 +711,10 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)r->justify_self,
             /* the OUTERMOST float founder's own width halves (appended). */
             (int32_t)r->float_ow, (int32_t)r->float_ow_pct, (int32_t)r->float_obox,
+            /* position:relative of the inline elements around the text (appended). */
+            (int32_t)r->rel_dx, (int32_t)r->rel_dy,
+            /* a text field's size in characters and lines (appended). */
+            (int32_t)r->ctl_cols, (int32_t)r->ctl_rows,
         };
         /* Wire order (unchanged): head, text|href|src|poster, A, grid, B,
          * select_opts|name|value. */
@@ -930,6 +948,8 @@ static int write_view_raw(int wfd, const pv_view *v) {
             (int32_t)bd->oof_inline,
             /* a <button> centres its contents vertically, tanda 125 */
             (int32_t)bd->vcenter,
+            /* the box reaches below its floats, tanda 126 */
+            (int32_t)bd->holds_floats,
         };
         if (tab_write_full(wfd, f, sizeof f) != 0) return -1;
         /* background-image url() text, 2026-07-16: length-prefixed like the run

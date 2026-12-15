@@ -1,5 +1,5 @@
 Hugging Face – The AI community building the future.
-CSS drops: 104 declaration(s) dropped, 31 distinct
+CSS drops: 95 declaration(s) dropped, 31 distinct
   count  cause         property                     first value
      33  bad-value     filter                               
       8  bad-value     transform                        
@@ -15,15 +15,7 @@ CSS drops: 104 declaration(s) dropped, 31 distinct
       2  unknown-prop  font-variant-numeric             
       2  bad-value     -webkit-mask                 radial-gradient(6px at 13px 5px,#0000 98%,#000)
       2  bad-value     background-color             oklab(29.7163% -4.47035e-8 2.98023e-8/.7)
-      2  unknown-prop  -ms-high-contrast-adjust     none
-      2  unknown-prop  fill-rule                    nonzero
-      2  unknown-prop  fill-opacity                 1
-      2  unknown-prop  stroke-linecap               butt
-      2  unknown-prop  stroke-linejoin              miter
-      2  unknown-prop  stroke-miterlimit            4
-      2  unknown-prop  stroke-dasharray             none
-      2  unknown-prop  stroke-dashoffset            0
-      2  unknown-prop  stroke-opacity               1
+      1  bad-value     color                        color-mix(in oklab, currentcolor 50%, transparent)
       1  bad-value     outline                      1px auto -webkit-focus-ring-color
       1  unknown-prop  break-inside                 avoid
       1  unknown-prop  overflow-clip-margin         3rem
@@ -31,4 +23,12 @@ CSS drops: 104 declaration(s) dropped, 31 distinct
       1  bad-value     touch-action                   
       1  bad-value     mask                         radial-gradient(farthest-side,#0000 calc(100% - 2px),#000 calc(100% - 1px))
       1  bad-value     list-style-type              "•"
-      1  bad-value     color                        color-mix(in oklab, currentcolor 50%, transparent)
+      1  unknown-prop  -ms-high-contrast-adjust     none
+      1  unknown-prop  fill-rule                    nonzero
+      1  unknown-prop  fill-opacity                 1
+      1  unknown-prop  stroke-linecap               butt
+      1  unknown-prop  stroke-linejoin              miter
+      1  unknown-prop  stroke-miterlimit            4
+      1  unknown-prop  stroke-dasharray             none
+      1  unknown-prop  stroke-dashoffset            0
+      1  unknown-prop  stroke-opacity               1

@@ -1,11 +1,16 @@
+#define _DEFAULT_SOURCE
 #include "host_conf.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #define HCF_USER_SUBDIR "/.config/freedom"
-#define HCF_REPO_DIR    "config"
+#define HCF_BIN_DIR     "bin"
+#define HCF_DATA_SUBDIR "share/freedom"
+#define HCF_REPO_SUBDIR "config"
+#define HCF_SELF_EXE    "/proc/self/exe"
 
 static void add_dir(hcf_dirs *out, const char *path) {
     if (path == NULL || path[0] == '\0' || out->n >= HCF_MAX_DIRS) return;
@@ -17,7 +22,23 @@ static void add_dir(hcf_dirs *out, const char *path) {
     ++out->n;
 }
 
-void hcf_search_dirs(const char *env, const char *home, hcf_dirs *out) {
+int hcf_shipped_dir(const char *exe, char *out, size_t cap) {
+    if (exe == NULL || out == NULL || exe[0] != '/') return -1;
+    const char *name = strrchr(exe, '/');
+    const char *dir = name;
+    while (dir > exe && dir[-1] != '/') --dir;
+    if (dir == exe || dir == name) return -1;   /* "/freedom" has no parent of its directory */
+    size_t dir_len = (size_t)(name - dir);
+    int installed = dir_len == sizeof HCF_BIN_DIR - 1 && memcmp(dir, HCF_BIN_DIR, dir_len) == 0;
+    const char *sub = installed ? HCF_DATA_SUBDIR : HCF_REPO_SUBDIR;
+    size_t root_len = (size_t)(dir - exe), sub_len = strlen(sub);
+    if (root_len >= cap || sub_len >= cap - root_len) return -1;
+    memcpy(out, exe, root_len);
+    memcpy(out + root_len, sub, sub_len + 1);
+    return 0;
+}
+
+void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out) {
     if (out == NULL) return;
     out->n = 0;
     add_dir(out, env);
@@ -26,11 +47,16 @@ void hcf_search_dirs(const char *env, const char *home, hcf_dirs *out) {
         int n = snprintf(user, sizeof user, "%s" HCF_USER_SUBDIR, home);
         if (n > 0 && (size_t)n < sizeof user) add_dir(out, user);
     }
-    add_dir(out, HCF_REPO_DIR);
+    char shipped[HCF_PATH_MAX];
+    if (hcf_shipped_dir(exe, shipped, sizeof shipped) == 0) add_dir(out, shipped);
 }
 
 void hcf_search_dirs_from_env(hcf_dirs *out) {
-    hcf_search_dirs(getenv("FREEDOM_HOSTS_DIR"), getenv("HOME"), out);
+    char exe[HCF_PATH_MAX];
+    ssize_t n = readlink(HCF_SELF_EXE, exe, sizeof exe - 1);
+    int known = n > 0 && (size_t)n < sizeof exe - 1;   /* a full buffer may be a cut path */
+    if (known) exe[n] = '\0';
+    hcf_search_dirs(getenv("FREEDOM_HOSTS_DIR"), getenv("HOME"), known ? exe : NULL, out);
 }
 
 /* Reads dir/name whole, or NULL when it is absent, unreadable or over the cap. */

@@ -268,10 +268,16 @@ bx_status bx_parse_display(const char *token, bx_display *out) {
     return BX_OK;
 }
 
+/* A negative inset is a negative margin and real (CSS 2.1 10.3.3: the gutters of every grid row);
+ * only what is not a usable length reads as 0. */
+static double bx_inset_used(double v) {
+    return (isfinite(v) && v > -(double)CSS_LEN_MAX) ? v : 0.0;
+}
+
 bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,
                    double avail_w) {
-    if (inset_l < 0.0) inset_l = 0.0;
-    if (inset_r < 0.0) inset_r = 0.0;
+    inset_l = bx_inset_used(inset_l);
+    inset_r = bx_inset_used(inset_r);
     if (avail_w < 1.0) avail_w = 1.0;
     double inner = avail_w - inset_l - inset_r;
     if (inner < 1.0) inner = 1.0;
@@ -487,7 +493,7 @@ bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int cent
     bx_hplace p = bx_place(inset_l, inset_r, width_cap, center, avail_w);
     if (has_decl_width && width_cap > p.content_w && isfinite(width_cap)) {
         p.content_w = width_cap;
-        p.x_off = (inset_l > 0.0) ? inset_l : 0.0;
+        p.x_off = bx_inset_used(inset_l);
     }
     return p;
 }

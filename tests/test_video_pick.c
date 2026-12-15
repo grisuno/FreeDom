@@ -50,6 +50,21 @@ static void frame_without_video_falls_back_to_top(void **st) {
     pv_free(f);
 }
 
+/* A `blob:` source is a player the page drives itself: the click belongs to the page. */
+static void page_driven_player_keeps_its_click(void **st) {
+    (void)st;
+    const char *own[] = { "blob:https://f.example/1" };
+    pv_view *f = view_with(own, 1);
+    assert_true(vpk_own_player(f));
+    assert_null(vpk_for_frame(f, "https://f.example/v.m3u8", "https://t.example/top.m3u8"));
+    pv_free(f);
+    const char *net[] = { "https://f.example/v.mp4" };
+    f = view_with(net, 1);
+    assert_false(vpk_own_player(f));
+    assert_false(vpk_own_player(NULL));
+    pv_free(f);
+}
+
 static void nothing_anywhere_is_null(void **st) {
     (void)st;
     pv_view *f = view_with(NULL, 0);
@@ -61,7 +76,7 @@ static void nothing_anywhere_is_null(void **st) {
 
 static void non_url_src_is_not_a_video(void **st) {
     (void)st;
-    const char *fs[] = { "[object Object]", "blob:https://f.example/1", "javascript:alert(1)" };
+    const char *fs[] = { "[object Object]", "file:///etc/x", "javascript:alert(1)" };
     pv_view *f = view_with(fs, 3);
     assert_null(vpk_first_video(f));
     assert_string_equal(vpk_for_frame(f, NULL, "https://t.example/top.m3u8"), "https://t.example/top.m3u8");
@@ -94,6 +109,7 @@ int main(void) {
         cmocka_unit_test(frame_video_beats_top_video),
         cmocka_unit_test(frame_without_video_falls_back_to_top),
         cmocka_unit_test(nothing_anywhere_is_null),
+        cmocka_unit_test(page_driven_player_keeps_its_click),
         cmocka_unit_test(non_url_src_is_not_a_video),
         cmocka_unit_test(scanned_frame_video_beats_top_video),
     };

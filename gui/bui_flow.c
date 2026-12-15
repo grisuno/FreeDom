@@ -381,12 +381,12 @@ static int input_inline_size(cairo_t *cr, const browser_window *w, const ui_them
     control_font(cr, th, b);
     cairo_font_extents_t fe;
     cairo_font_extents(cr, &fe);
-    double wv = control_content_width(cr, th, b, avail_w);
+    double wv = control_content_width(cr, w, b, avail_w);
     if (wv <= 0.0) return 0;
     *out_w = wv;
     double ppx, ppy;
     control_pad(w, b, &ppx, &ppy);
-    *out_h = fe.height + 2.0 * ppy;
+    *out_h = field_text_height(b, fe.height) + 2.0 * ppy;
     return 1;
 }
 
@@ -427,6 +427,33 @@ int replaced_is_inline_level(const rc_state *s, const rd_block *b) {
     return s->line_open;
 }
 
+/* The box a line-opening replaced element shares with the run that follows it on the line: the
+ * mate's, or the one around the atom the mate is in (`<input><button>Go</button>`: the button opens
+ * after the field, not around it). *align gets the line's text-align. */
+int line_mate_box(const rd_doc *doc, const rd_block *b, size_t mate, int *align) {
+    *align = rd_at(doc, mate)->text_align;
+    int id = rd_at(doc, mate)->block_id, found = id;
+    for (int guard = 0; id >= 0 && id != b->block_id && guard < RC_BOX_STACK_MAX; ++guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d == NULL) break;
+        if (d->display == CSS_DISP_INLINE_BLOCK) { found = d->parent_id; *align = d->line_align; }
+        id = d->parent_id;
+    }
+    return found;
+}
+
+/* True when the run is an inline-block's content, below the box `outside`. */
+static int run_in_atom(const rd_doc *doc, const rd_block *n, int outside) {
+    int id = n->block_id;
+    for (int guard = 0; id >= 0 && id != outside && guard < RC_BOX_STACK_MAX; ++guard) {
+        const pv_box_def *d = rd_box_at(doc, (size_t)id);
+        if (d == NULL) return 0;
+        if (d->display == CSS_DISP_INLINE_BLOCK) return 1;
+        id = d->parent_id;
+    }
+    return 0;
+}
+
 /* The same atomic inline when it OPENS its block's first line: a replaced element
  * whose next in-flow run continues the same line (no block break, same float and
  * container). A 16px avatar before " via author" is one line in every browser;
@@ -443,6 +470,7 @@ size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end) {
     for (size_t k = i + 1; k < end; ++k) {
         const rd_block *n = rd_at(doc, k);
         if (block_leaves_flow(doc, n)) continue;
+        if (n->kind == RD_INPUT && rd_input_invisible(n->input_type)) continue;
         if (n->block_break) return 0;
         if (n->kind == RD_PARAGRAPH || n->kind == RD_LINK) {
             if (n->float_id != b->float_id || n->cont_id != b->cont_id) return 0;
@@ -450,7 +478,8 @@ size_t replaced_opens_inline_line(const rd_doc *doc, size_t i, size_t end) {
             int blank = 1;
             for (const char *t = n->text; t != NULL && *t != '\0' && blank; ++t)
                 if (*t != ' ' && *t != '\t' && *t != '\n' && *t != '\r') blank = 0;
-            if (blank) continue;
+            /* ...unless it is an empty atom, or sits in one (the icon of a button). */
+            if (blank && !run_in_atom(doc, n, b->block_id)) continue;
             return k;
         }
         if (n->kind == RD_IMAGE || n->kind == RD_SVG || input_inline_eligible(n)) {
@@ -478,7 +507,7 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
     /* An image atom occupies its MARGIN box: the picture plus its own margin,
      * border and padding (replaced_edges; a % edge resolves against nothing
      * inline, here and at paint alike). */
-    repl_edges ed = (b->kind == RD_IMAGE) ? replaced_edges(w->doc, b, 0.0)
+    repl_edges ed = (b->kind != RD_INPUT) ? replaced_edges(w->doc, b, 0.0)
                                           : replaced_edges(NULL, b, 0.0);
     double avail_in = avail - repl_edges_x(&ed);
     if (avail_in < 1.0) avail_in = 1.0;
@@ -530,11 +559,15 @@ int place_inline_replaced(cairo_t *cr, rc_layout *L, rc_state *s, const ui_theme
         control_font(cr, th, b);
         cairo_font_extents_t cfe;
         cairo_font_extents(cr, &cfe);
-        rasc = cpy + cfe.ascent;
+        rasc = (b->input_type == PV_IN_TEXTAREA) ? rh : cpy + cfe.ascent;
         if (rasc > rh) rasc = rh;
         f->repl_asc = rasc;
-        if (rh - rasc > s->line_desc) s->line_desc = rh - rasc;
+    } else if (b->valign != 0) {
+        rasc = repl_ascent(b, rh, b->font_scale > 0 && b->font_abs
+                                  ? th->body_font * (double)b->font_scale / 100.0 : th->body_font);
+        f->repl_asc = rasc;
     }
+    if (rh - rasc > s->line_desc) s->line_desc = rh - rasc;
     f->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
     if (s->line_first == L->nfrag - 1) { s->line_bg = -1; s->line_bg_mixed = 0; }
     else if (s->line_bg != -1) s->line_bg_mixed = 1;
@@ -586,11 +619,11 @@ void shift_relative_images(rc_layout *L, const rd_doc *doc, double content_w) {
     double cb_w = content_w, cb_h = 0.0;
     for (size_t r = 0; r < L->nrow; ++r) {
         rc_row *row = &L->rows[r];
-        size_t n = (row->kind == RC_IMAGE) ? 1 : (row->kind == RC_TEXT) ? row->count : 0;
+        size_t n = (row->kind == RC_IMAGE || row->kind == RC_SVG) ? 1 : (row->kind == RC_TEXT) ? row->count : 0;
         for (size_t k = 0; k < n; ++k) {
             rc_frag *f = (row->kind == RC_TEXT) ? &L->frags[row->first + k] : NULL;
             const rd_block *b = (f != NULL) ? f->repl : row->blk;
-            if (b == NULL || b->kind != RD_IMAGE || b->own_box_id < 0) continue;
+            if (b == NULL || (b->kind != RD_IMAGE && b->kind != RD_SVG) || b->own_box_id < 0) continue;
             const pv_box_def *d = rd_box_at(doc, (size_t)b->own_box_id);
             if (d == NULL || d->position != BT_POS_RELATIVE) continue;
             if (b->block_id != last_id) {
@@ -622,7 +655,7 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         cairo_font_extents(cr, &fe);
         double ppx, ppy;
         control_pad(w, b, &ppx, &ppy);
-        double h = fe.height + 2.0 * ppy;
+        double h = field_text_height(b, fe.height) + 2.0 * ppy;
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
@@ -637,25 +670,23 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
     }
     if (b->kind == RD_SVG) {
         double sw, sh;
-        svg_display_size(b, content_w, &sw, &sh);
-        double avail = content_w;
+        repl_edges ed = replaced_edges(doc, b, content_w);
+        double avail = content_w - repl_edges_x(&ed);
+        svg_display_size(b, avail, &sw, &sh);
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
         if (r != NULL) {
-            r->kind = RC_SVG; r->top = top; r->height = sh; r->ascent = sh;
+            r->kind = RC_SVG; r->top = top; r->height = sh + repl_edges_y(&ed); r->ascent = r->height;
             r->first = 0; r->count = 0; r->banner = 0; r->bg_rgb = -1;
             /* The parent's text-align places it in its COLUMN, known here and not at
              * paint time (an icon button that is a flex item). */
-            double slack = avail - sw;
-            r->x_off = (slack <= 0.0) ? 0.0
-                     : (b->text_align == CSS_ALIGN_CENTER) ? slack / 2.0
-                     : (b->text_align == CSS_ALIGN_RIGHT)  ? slack : 0.0;
+            r->x_off = repl_row_shift(doc, b, avail - sw);
             r->align = 0; r->blk = b;
             r->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
-            r->bg_w = sw;
+            r->bg_w = sw + repl_edges_x(&ed);
         }
-        s->cur_top = top + sh;
+        s->cur_top = top + sh + repl_edges_y(&ed);
         return 1;
     }
     if (b->kind == RD_IMAGE) {
@@ -696,27 +727,18 @@ static int emit_replaced_row_at(cairo_t *cr, const browser_window *w, rc_layout 
         return 1;
     }
     if (b->kind == RD_VIDEO) {
-        content_font(cr, th->body_font, 0, 0, CSS_FF_UNSET, 0);
-        cairo_font_extents_t fe;
-        cairo_font_extents(cr, &fe);
-        /* A <video> is a replaced element and its declared width/height ARE its
-         * box (CSS 2.1 section 10.3.2 / 10.6.2), exactly like an <img>. Taking the
-         * full column instead made every thumbnail-sized clip a full-bleed band:
-         * Wikipedia's 250x159 demo video became a 952px bar, and because a band
-         * that wide leaves no room beside it, the text that Firefox flows next to
-         * the figure was pushed underneath. Oversize shrinks to fit, keeping the
-         * aspect ratio, which is what the SVG branch above already does. */
-        double vw = (b->video_w > 0) ? (double)b->video_w : content_w;
-        double vh = (b->video_h > 0) ? (double)b->video_h : fe.height * 6.0;
-        if (vw > content_w && vw > 0.0) { vh *= content_w / vw; vw = content_w; }
+        repl_edges ed = replaced_edges(doc, b, content_w);
+        double dw, dh;
+        video_display_size(w, b, content_w - repl_edges_x(&ed), &dw, &dh);
+        double vh = dh + repl_edges_y(&ed);
         double top = s->cur_top + s->pending_gap;
         s->pending_gap = 0;
         rc_row *r = rc_add_row(L);
         if (r != NULL) {
-            r->kind = RC_VIDEO; r->top = top; r->height = vh; r->ascent = fe.ascent;
+            r->kind = RC_VIDEO; r->top = top; r->height = vh; r->ascent = vh;
             r->first = 0; r->count = 0; r->banner = 0; r->bg_rgb = -1; r->x_off = 0.0;
             r->align = 0; r->blk = b; r->hidden = pv_content_hidden(s->hidden_from != 0, b->visibility);
-            r->bg_w = vw;
+            r->bg_w = content_w;
         }
         s->cur_top = top + vh;
         return 1;
@@ -766,7 +788,7 @@ void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
     block_text_style(w, th, b, &size, &bold, &italic, &underline, &color);
     /* Author text-align travels on the rows this block flushes (paint centers/right-
      * aligns each line); render_doc gated it behind caps.css (0 when off). */
-    s->align = b->text_align;
+    if (!valign_in_atom(s)) s->align = b->text_align;   /* inside an atom it is the atom's */
     s->line_scale = b->line_scale;
     /* Author text-decoration overrides the base underline (e.g. `a {text-decoration:
      * none}` drops the link underline) and adds line-through/overline. -1 means the
@@ -826,11 +848,11 @@ void flow_text_block(cairo_t *cr, const browser_window *w, rc_layout *L,
     x.grad_n = b->grad_text_n;
     x.grad_angle = b->grad_text_angle;
     for (int gt = 0; gt < 4; ++gt) x.grad_c[gt] = b->grad_text_c[gt];
-    if (b->valign == CSS_VA_SUB)           { x.valign_dy =  size * 0.18; size *= 0.83; }
-    else if (b->valign == CSS_VA_SUPER)    { x.valign_dy = -size * 0.34; size *= 0.83; }
-    else if (b->valign == CSS_VA_MIDDLE)   { x.valign_dy =  size * 0.20; /* center relative to parent baseline */ }
-    else if (b->valign == CSS_VA_TOP)       { x.valign_dy = -size * 0.50; /* align top of text to parent ascent */ }
-    else if (b->valign == CSS_VA_BOTTOM)    { x.valign_dy =  size * 0.50; /* align bottom of text to parent descent */ }
+    x.rel_dx = (double)b->rel_dx / 10.0;
+    x.rel_dy = (double)b->rel_dy / 10.0;
+    if (PV_IS_RAISE(b->valign)) x.valign_dy = -PV_RAISE_PX(b->valign);
+    else if (b->valign == PV_VALIGN_LINE_TOP || b->valign == PV_VALIGN_LINE_BOTTOM)
+        x.valign_edge = (b->valign == PV_VALIGN_LINE_TOP) ? 1 : 2;
 
     s->nowrap = (b->white_space == CSS_WS_NOWRAP || b->white_space == CSS_WS_PRE);
     s->break_words = (b->word_break == CSS_WB_BREAK)      ? 1 :   /* break-all: greedy */

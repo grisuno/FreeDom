@@ -292,7 +292,7 @@ static int parse_nth_arg(const char *s, size_t a, size_t b, int *A, int *B) {
 
 /* Forward declaration for parse_pseudo sub-selector parsing. */
 static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *sub);
-static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict);
+static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int chain);
 
 /* Parses one pseudo-class starting at s[*ip] == ':' (within s[.,b)) into *pm.
  * Advances *ip past it (including a (arg) for the nth-child family). Returns 1
@@ -389,7 +389,7 @@ static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *p
         if (i >= b || s[i] != '(') return 0;
         /* :not() is not forgiving (Selectors 4 4.3): dropping an argument it
          * cannot read would exclude LESS than the author asked for. */
-        int strict = (pm->kind == PSEUDO_NOT);
+        int strict = (pm->kind == PSEUDO_NOT), chain = (pm->kind != PSEUDO_HAS);
         size_t as = ++i;
         int depth = 0;
         size_t seg_start = as;
@@ -403,14 +403,14 @@ static int parse_pseudo(const char *s, size_t *ip, size_t b, css_pseudo_match *p
             else if (s[i] == '[') ++depth;
             else if (s[i] == ']' || s[i] == ')') { if (depth > 0) --depth; }
             else if (s[i] == ',' && depth == 0) {
-                if (!take_sub_arg(s, seg_start, i, sel, strict)) return 0;
+                if (!take_sub_arg(s, seg_start, i, sel, strict, chain)) return 0;
                 seg_start = i + 1;
             }
             ++i;
         }
         if (i >= b) return 0;   /* unterminated */
         /* Parse the last segment (after the last comma, or the only one). */
-        if (!take_sub_arg(s, seg_start, i, sel, strict)) return 0;
+        if (!take_sub_arg(s, seg_start, i, sel, strict, chain)) return 0;
         pm->sub_count = sel->nsubs - pm->sub_first;
         ++i;   /* past ')' */
     } else if (wants_arg == 3) {
@@ -507,18 +507,65 @@ static int parse_sub_compound(const char *s, size_t a, size_t b, css_sub_sel *su
         || sub->npseudos > 0;
 }
 
-/* Stores one functional-pseudo argument s[a,b) (untrimmed) into sel->subs[].
+static int is_sel_space(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f';
+}
+
+/* The start of the LAST compound of s[a,b) (trimmed). *comb is the combinator on its left and
+ * *left_end where what precedes it ends, or -1 when the span is that one compound. */
+static size_t last_arg_compound(const char *s, size_t a, size_t b, int *comb, size_t *left_end) {
+    size_t start = a, i = a;
+    int depth = 0;
+    *comb = -1;
+    while (i < b) {
+        size_t esc = csel_escape_len(s, i, b);
+        if (esc > 0) { i += esc; continue; }
+        char c = s[i];
+        if (c == '(' || c == '[') ++depth;
+        else if ((c == ')' || c == ']') && depth > 0) --depth;
+        else if (depth == 0 && (is_sel_space(c) || c == '>' || c == '+' || c == '~')) {
+            size_t e = i;
+            int cb = COMB_DESCENDANT;
+            for (; i < b && (is_sel_space(s[i]) || s[i] == '>' || s[i] == '+' || s[i] == '~'); ++i)
+                if (!is_sel_space(s[i]))
+                    cb = (s[i] == '>') ? COMB_CHILD : (s[i] == '+') ? COMB_ADJACENT : COMB_GENERAL;
+            *comb = cb;
+            *left_end = e;
+            start = i;
+            continue;
+        }
+        ++i;
+    }
+    return start;
+}
+
+/* Stores one functional-pseudo argument s[a,b) (untrimmed) into sel->subs[], a complex one
+ * (chain != 0) as its compounds from right to left.
  * Returns 0 only when strict (the :not() list) and the argument is unreadable or
  * the storage is full -- the caller then drops the whole selector. A forgiving
  * list (:is/:where/:has) just skips such an argument. */
-static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict) {
-    while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\n' || s[a] == '\r')) ++a;
-    while (b > a && (s[b-1] == ' ' || s[b-1] == '\t' || s[b-1] == '\n' || s[b-1] == '\r')) --b;
-    if (sel->nsubs < CSS_MAX_SUB_SELS &&
-        parse_sub_compound(s, a, b, &sel->subs[sel->nsubs])) {
+static int take_sub_arg(const char *s, size_t a, size_t b, css_sel *sel, int strict, int chain) {
+    while (a < b && is_sel_space(s[a])) ++a;
+    while (b > a && is_sel_space(s[b - 1])) --b;
+    int first = sel->nsubs, comb = -1;
+    do {
+        size_t left_end = a;
+        size_t st = last_arg_compound(s, a, b, &comb, &left_end);
+        if (sel->nsubs >= CSS_MAX_SUB_SELS ||
+            (comb >= 0 && (!chain || (comb != COMB_DESCENDANT && comb != COMB_CHILD))))
+            break;
+        css_sub_sel *sub = &sel->subs[sel->nsubs];
+        int lone_star = (b - st == 1 && s[st] == '*' && (comb >= 0 || sel->nsubs > first));
+        if (lone_star) memset(sub, 0, sizeof *sub);
+        else if (!parse_sub_compound(s, st, b, sub)) break;
+        sub->is_left = (sel->nsubs > first);
+        sub->has_left = (comb >= 0);
+        sub->left_comb = comb;
         ++sel->nsubs;
-        return 1;
-    }
+        if (comb < 0) return 1;
+        b = left_end;
+    } while (b > a);
+    sel->nsubs = first;   /* never half of an argument */
     return !strict;
 }
 
@@ -684,14 +731,16 @@ static int csel_parse_core(const char *s, size_t a, size_t b, css_sel *sel) {
                 int max_sub = 0;
                 int first = sel->parts[k].pseudos[p].sub_first;
                 int cnt   = sel->parts[k].pseudos[p].sub_count;
+                int arg = 0;   /* a complex argument adds up its compounds */
                 for (int si = 0; si < cnt; ++si) {
                     int idx = first + si;
                     if (idx >= 0 && idx < sel->nsubs) {
-                        int ss = (sel->subs[idx].has_id ? 100 : 0) +
-                                 (sel->subs[idx].has_cls ? 10 : 0) +
-                                 (sel->subs[idx].nattrs * 10) +
-                                 (sel->subs[idx].has_tag ? 1 : 0);
-                        if (ss > max_sub) max_sub = ss;
+                        if (!sel->subs[idx].is_left) arg = 0;
+                        arg += (sel->subs[idx].has_id ? 100 : 0) +
+                               (sel->subs[idx].has_cls ? 10 : 0) +
+                               (sel->subs[idx].nattrs * 10) +
+                               (sel->subs[idx].has_tag ? 1 : 0);
+                        if (arg > max_sub) max_sub = arg;
                     }
                 }
                 psel += max_sub;
@@ -857,6 +906,20 @@ static int sub_sel_matches(const css_sub_sel *sub, const css_element *el) {
     return 1;
 }
 
+/* True if the argument whose subject is sel->subs[idx] matches el, its left compounds against
+ * the ancestors. Recursion is bounded by CSS_MAX_SUB_SELS. */
+static int sub_arg_matches(const css_sel *sel, int idx, const css_element *el) {
+    const css_sub_sel *sub = &sel->subs[idx];
+    if (!sub_sel_matches(sub, el)) return 0;
+    if (!sub->has_left) return 1;
+    if (idx + 1 >= sel->nsubs) return 0;
+    for (const css_element *anc = el->parent; anc != NULL; anc = anc->parent) {
+        if (sub_arg_matches(sel, idx + 1, anc)) return 1;
+        if (sub->left_comb == COMB_CHILD) break;
+    }
+    return 0;
+}
+
 /* True if pseudo-class `pm` matches element `el`. Zero Knowledge semantics:
  * :link covers every a/area[href] (no history, everything is unvisited) and
  * PSEUDO_NEVER (:visited) never matches. The dynamic pseudos read el->state, so
@@ -895,7 +958,7 @@ static int pseudo_matches(const css_pseudo_match *pm, const css_element *el,
             if (sel == NULL || pm->sub_first < 0) return 0;
             for (int si = 0; si < pm->sub_count; ++si) {
                 int idx = pm->sub_first + si;
-                if (idx < sel->nsubs && sub_sel_matches(&sel->subs[idx], el))
+                if (idx < sel->nsubs && !sel->subs[idx].is_left && sub_arg_matches(sel, idx, el))
                     return 0;  /* a sub-selector matches → :not() fails */
             }
             return 1;  /* no sub-selector matched */
@@ -904,7 +967,7 @@ static int pseudo_matches(const css_pseudo_match *pm, const css_element *el,
             if (sel == NULL || pm->sub_first < 0) return 0;
             for (int si = 0; si < pm->sub_count; ++si) {
                 int idx = pm->sub_first + si;
-                if (idx < sel->nsubs && sub_sel_matches(&sel->subs[idx], el))
+                if (idx < sel->nsubs && !sel->subs[idx].is_left && sub_arg_matches(sel, idx, el))
                     return 1;  /* any sub-selector matches → succeed */
             }
             return 0;  /* none matched */

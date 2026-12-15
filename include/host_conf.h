@@ -22,12 +22,19 @@ typedef struct hcf_dirs {
     size_t n;
 } hcf_dirs;
 
-/* Pure. Fills out with, in order: env (when non-empty), home + "/.config/freedom" (when
- * home is non-empty), and "config". A directory already present is not added twice.
- * out == NULL is a no-op. */
-void hcf_search_dirs(const char *env, const char *home, hcf_dirs *out);
+/* Pure. The directory of the lists shipped with the executable at the absolute path exe:
+ * PREFIX/bin/NAME gives PREFIX/share/freedom (make install), any other ROOT/DIR/NAME (a
+ * build tree) gives ROOT/config. Returns 0, or -1 (out untouched) when exe is NULL, not
+ * absolute, has no parent directory, or the result does not fit cap. */
+int hcf_shipped_dir(const char *exe, char *out, size_t cap);
 
-/* hcf_search_dirs over $FREEDOM_HOSTS_DIR and $HOME. */
+/* Pure. Fills out with, in order: env (when non-empty), home + "/.config/freedom" (when
+ * home is non-empty), and hcf_shipped_dir(exe). The working directory is never a source:
+ * it must not decide which sites are trusted. A directory already present is not added
+ * twice. out == NULL is a no-op. */
+void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out);
+
+/* hcf_search_dirs over $FREEDOM_HOSTS_DIR, $HOME and /proc/self/exe. */
 void hcf_search_dirs_from_env(hcf_dirs *out);
 
 /* block.conf (BLOCK) + allow.conf (ALLOW) from every directory, cumulative. Missing or

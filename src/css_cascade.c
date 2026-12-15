@@ -421,8 +421,14 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
                                   sheet != NULL ? &sheet->initial : NULL };
     if (!m_oom) element_custom_props(sheet, mt, nm, &inh_scope, own);
     if (want_pseudo != 0) inline_style = NULL;   /* an attribute styles the element */
+    char *inl_clean = NULL;
     if (inline_style != NULL) {
         if (inline_len == 0) inline_len = strlen(inline_style);
+        if (memchr(inline_style, '*', inline_len) != NULL) {   /* may hold a comment */
+            size_t cl = 0;
+            inl_clean = strip_comments(inline_style, inline_len, &cl);
+            if (inl_clean != NULL) { inline_style = inl_clean; inline_len = cl; }
+        }
         cvr_collect_decls(own, inline_style, 0, inline_len);
     }
     const cvr_chain *inherited = (el != NULL) ? el->vars : NULL;
@@ -520,6 +526,7 @@ static css_style resolve_core(const css_sheet *sheet, const css_element *el,
                        inline_bg_urls, inline_content_urls, -1, el, sheet);
     }
     }
+    free(inl_clean);
     free(inl_rw);
     free(inl_cq);
     free(mt);

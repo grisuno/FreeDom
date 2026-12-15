@@ -16,13 +16,23 @@
  * fragment alone clamped the clip to that first band and hid everything below it
  * (DuckDuckGo results, any site that puts overflow:hidden on a top-level
  * wrapper). The clip must be the box's FULL border box. */
-static int ov_box_bounds(const rc_layout *L, int bid, rc_box *out) {
+static int ov_box_bounds(const rd_doc *doc, const rc_layout *L, int bid, rc_box *out) {
     int found = 0;
-    double x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-    for (size_t i = 0; i < L->nbox; ++i) {
-        const rc_box *b = &L->boxes[i];
+    double x0 = 0, y0 = 0, x1 = 0, y1 = 0, dx = 0, dy = 0;
+    /* A box inside an out-of-flow subtree was laid out in that subtree's own layout. */
+    const rc_layout *Lb = L;
+    if (L->oof_sub != NULL) {
+        int anchor = bt_oof_anchor(doc->boxes, rd_box_count(doc), bid);
+        if (anchor >= 0 && anchor != bid && (size_t)anchor < L->noof_sub
+            && L->oof_sub[anchor].L != NULL) {
+            Lb = L->oof_sub[anchor].L;
+            dx = L->oof_sub[anchor].dx; dy = L->oof_sub[anchor].dy;
+        }
+    }
+    for (size_t i = 0; i < Lb->nbox; ++i) {
+        const rc_box *b = &Lb->boxes[i];
         if (b->block_id != bid) continue;
-        double bx0 = b->x, by0 = b->top, bx1 = b->x + b->w, by1 = b->top + b->h;
+        double bx0 = b->x + dx, by0 = b->top + dy, bx1 = bx0 + b->w, by1 = by0 + b->h;
         if (!found) { x0 = bx0; y0 = by0; x1 = bx1; y1 = by1; found = 1; }
         else {
             if (bx0 < x0) x0 = bx0;
@@ -71,6 +81,7 @@ static void ov_content_rect(const rc_box *bx, const pv_box_def *d,
  * row (only for images). -1 when neither is available. */
 int row_owner_block_id(const rc_layout *L, const rc_row *r) {
     if (r->blk != NULL) return (int)r->blk->block_id;
+    if (r->owned) return r->owner;
     if (r->count > 0 && r->first < L->nfrag) return L->frags[r->first].block_id;
     return -1;
 }
@@ -102,7 +113,7 @@ void ov_reconcile(cairo_t *cr, int *clip_stack, int *clip_depth,
      * common prefix needs a cairo_save + rectangle clip. */
     for (int k = common; k < new_depth; ++k) {
         rc_box bx;
-        if (!ov_box_bounds(L, new_chain[k], &bx)) continue;  /* no rc_box (positioned?) */
+        if (!ov_box_bounds(doc, L, new_chain[k], &bx)) continue;  /* no rc_box (positioned?) */
         const pv_box_def *d = rd_box_at(doc, (size_t)new_chain[k]);
         if (d == NULL) continue;
         double cy, cx, cw, ch;
@@ -171,7 +182,7 @@ static double bui_skew_tan(int deg) {
     return t;
 }
 
-static int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
+int box_transform_matrix(const pv_box_def *def, double box_x, double box_y,
                                 double box_w, double box_h, cairo_matrix_t *m,
                                 int64_t elapsed_ms) {
     cairo_matrix_init_identity(m);
@@ -579,7 +590,8 @@ void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapse
 
         double x1, y1, x2, y2;
         cairo_clip_extents(cr, &x1, &y1, &x2, &y2);
-        int fw = (int)(x2 - x1 + 0.5), fh = (int)(y2 - y1 + 0.5);
+        x1 = floor(x1); y1 = floor(y1);
+        int fw = (int)ceil(x2 - x1), fh = (int)ceil(y2 - y1);
         if (fw < 1) fw = 1;
         if (fh < 1) fh = 1;
         if (fw > 4096) fw = 4096;
@@ -587,6 +599,9 @@ void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapse
 
         flt_surf = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, fw, fh);
         cairo_t *fcr = cairo_create(flt_surf);
+        /* The group is in cr's user space and the surface starts at the clip's corner: without
+         * the shift a filtered box came out displaced by that corner (the window's toolbar). */
+        cairo_translate(fcr, -x1, -y1);
         cairo_set_source(fcr, group);
         cairo_paint(fcr);
 
@@ -968,7 +983,7 @@ void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *
     if (def != NULL && ov_box_clips(def)) {
         double cy, cx, cw, ch;
         rc_box whole = *bx;                      /* every fragment of the box, not just this one */
-        (void)ov_box_bounds(L, bx->block_id, &whole);
+        (void)ov_box_bounds(w->doc, L, bx->block_id, &whole);
         ov_content_rect(&whole, def, origin, left, &cy, &cx, &cw, &ch);
         if (bx->box_h_set && whole.h <= 0.0) ch = 0.0;   /* height:0 + overflow:hidden hides it all */
         cairo_save(cr);
@@ -1157,6 +1172,46 @@ void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,
     free(row_done);
 }
 
+int box_is_transformed(const pv_box_def *d) {
+    return d->transform_tx != PV_LEN_UNSET || d->transform_ty != PV_LEN_UNSET ||
+           d->transform_tx_pct != 0 || d->transform_ty_pct != 0 ||
+           d->transform_sx != PV_LEN_UNSET || d->transform_sy != PV_LEN_UNSET ||
+           d->transform_rotate != PV_LEN_UNSET || d->transform_skx != PV_LEN_UNSET ||
+           d->transform_sky != PV_LEN_UNSET;
+}
+
+/* Applies to cr the transforms of the boxes around `box` (CSS Transforms 1 section 3: a transform
+ * moves the box and everything inside it), outermost first: a positioned box paints from the flat
+ * list, outside the groups of its ancestors. Returns 0 when one of them renders nothing. */
+static int apply_ancestor_transforms(cairo_t *cr, const browser_window *w, const rc_layout *L,
+                                     int box, double left, double origin) {
+    enum { MAX_NEST = 8 };
+    int chain[MAX_NEST], n = 0;
+    size_t nbox = rd_box_count(w->doc);
+    const pv_box_def *d = rd_box_at(w->doc, (size_t)box);
+    int id = (d != NULL) ? d->parent_id : -1;
+    for (size_t guard = 0; id >= 0 && (size_t)id < nbox && n < MAX_NEST && guard < nbox; ++guard) {
+        d = rd_box_at(w->doc, (size_t)id);
+        if (box_is_transformed(d)) chain[n++] = id;
+        id = d->parent_id;
+    }
+    while (n-- > 0) {
+        rc_box r;
+        cairo_matrix_t m;
+        if (!ov_box_bounds(w->doc, L, chain[n], &r)) continue;
+        if (!box_transform_matrix(rd_box_at(w->doc, (size_t)chain[n]), left + r.x, origin + r.top,
+                                  r.w, r.h, &m, (int64_t)(now_ms() - w->page_load_mono_ms)))
+            return 0;
+        cairo_transform(cr, &m);
+    }
+    return 1;
+}
+
+static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_theme *th,
+                                    const bt_positioned *pb, const pv_box_def *def, double left,
+                                    double origin, double content_top, double content_h,
+                                    double page_w, const rc_layout *L);
+
 void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
                                  const bt_positioned *pb, double left, double origin,
                                  double content_top, double content_h, double page_w,
@@ -1171,13 +1226,25 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
     /* position:fixed (or inside it): its containing block is the viewport, so in the
      * window it stays where it was laid out at scroll 0 (spec/box_engine.md). */
     origin += pinned_dy(w, (int)pb->box_index);
+    /* Constrain the positioned box to its overflow:hidden ancestors. */
+    ov_reconcile(cr, clip_stack, clip_depth, w->doc, (int)pb->box_index, L, origin, left);
+    cairo_matrix_t outer;
+    cairo_get_matrix(cr, &outer);
+    if (apply_ancestor_transforms(cr, w, L, (int)pb->box_index, left, origin))
+        paint_positioned_placed(cr, w, th, pb, def, left, origin, content_top, content_h, page_w, L);
+    cairo_set_matrix(cr, &outer);
+}
+
+/* Paints it in the space its ancestors' transforms left, its clips already open. */
+static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_theme *th,
+                                    const bt_positioned *pb, const pv_box_def *def, double left,
+                                    double origin, double content_top, double content_h,
+                                    double page_w, const rc_layout *L) {
     /* A non-invertible transform: the box and its subtree are not rendered. */
     cairo_matrix_t m;
     int64_t elapsed = (int64_t)(now_ms() - w->page_load_mono_ms);
     if (!box_transform_matrix(def, left + pb->x, origin + pb->y, pb->w, pb->h, &m, elapsed))
         return;
-    /* Constrain the positioned box to its overflow:hidden ancestors. */
-    ov_reconcile(cr, clip_stack, clip_depth, w->doc, (int)pb->box_index, L, origin, left);
 
     /* clip: rect(...) for this positioned box (CSS 2.1 §11.1.2). The rect is
      * relative to the border-box top-left; auto on a side means the edge. */
@@ -1341,6 +1408,16 @@ void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,
                 double ppx, ppy;
                 control_pad(w, b, &ppx, &ppy);
                 cy += fei.height + 2.0 * ppy;
+                seen = 1;
+                continue;
+            }
+            if (b->kind == RD_VIDEO) {
+                double dw, dh;
+                video_display_size(w, b, cw, &dw, &dh);
+                if (needs_group) { cairo_save(cr); cairo_transform(cr, &m); }
+                paint_video_row(cr, w, b, left + cx, origin + cy, dw, dh);
+                if (needs_group) cairo_restore(cr);
+                cy += dh;
                 seen = 1;
                 continue;
             }

@@ -1,0 +1,349 @@
+/*
+ * tab_child_css — the worker's author stylesheets: fetching a sheet through the trusted parent,
+ * its @import tree, and the <link> elements of the live page (spec/link_sheets.md).
+ */
+
+#define _GNU_SOURCE
+
+#include "tab_internal.h"
+#include "data_url.h"
+#include "js_link.h"
+#include "link_sheets.h"
+#include "req_meta.h"
+
+static int css_text_put(css_text *t, const char *s, size_t n) {
+    if (n == 0) return 0;
+    if (n > TAB_MAX_EXTERN_CSS || t->n > TAB_MAX_EXTERN_CSS - n) return -1;
+    if (t->n + n + 1 > t->cap) {
+        size_t want = (t->cap < 4096) ? 4096 : t->cap * 2;
+        if (want < t->n + n + 1) want = t->n + n + 1;
+        char *g = (char *)realloc(t->p, want);
+        if (g == NULL) return -1;
+        t->p = g;
+        t->cap = want;
+    }
+    memcpy(t->p + t->n, s, n);
+    t->n += n;
+    t->p[t->n] = '\0';
+    return 0;
+}
+
+static int css_text_emit(void *ctx, const char *s, size_t n) {
+    return css_text_put((css_text *)ctx, s, n);
+}
+
+/* GETs one stylesheet through the trusted parent (TAG_SUBREQ: the full network
+ * policy applies) and accepts it only as a 2xx CSS body. Returns the owned body or
+ * NULL (logged). */
+static char *child_get_sheet(child_state *cs, const char *kind, const char *url, size_t *len) {
+    int st = 0;
+    char *body = NULL, *ctype = NULL;
+    size_t blen = 0;
+    *len = 0;
+    int fr;
+    if (du_is_data_url(url)) {          /* the sheet is in the URL: nothing to ask the parent for */
+        char mime[128];
+        uint8_t *bytes = NULL;
+        fr = (du_decode(url, mime, sizeof mime, &bytes, &blen) == DU_OK
+              && (ctype = strdup(mime)) != NULL) ? 0 : -1;
+        body = (char *)bytes;
+        st = 200;
+    } else {
+        fr = child_fetch(cs, "GET", url, NULL, 0, rqm_dest_line(RQM_STYLE), &st, &body, &blen, &ctype, NULL);
+    }
+    if (fr != 0 || st < 200 || st >= 300 || !ctype_is_css(ctype)) {
+        char why[96];
+        int why_r;
+        if (fr != 0)
+            why_r = snprintf(why, sizeof why, "blocked or failed");
+        else
+            why_r = snprintf(why, sizeof why, "refused (status %d, type %s)",
+                             st, (ctype != NULL && ctype[0] != '\0') ? ctype : "none");
+        if (why_r < 0 || (size_t)why_r >= sizeof why) why[sizeof why - 1] = '\0';
+        log_external_skip(&cs->log, kind, why, url);
+        free(body);
+        free(ctype);
+        return NULL;
+    }
+    free(ctype);
+    *len = blen;
+    return body;
+}
+
+/* Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper.
+ * A stray '}' or an open comment would close the wrapper early and leak rules
+ * past their gate: strays are repaired first, an unterminated comment or string fails.
+ * Returns 0, or -1. */
+static int css_text_wrap(css_text *t, const ci_import *cond) {
+    char open[3 * CI_COND_MAX + 64], close[8];
+    if (ci_wrap(cond, open, sizeof open, close, sizeof close) != 0) return -1;
+    if (open[0] == '\0') return 0;
+    /* An author's stray '}' or unclosed block is repaired the way the parser recovers
+     * (ci_repair_braces), never allowed to close the wrapper; only an unterminated
+     * comment or string still drops the sheet. */
+    size_t missing = 0;
+    if (t->p != NULL && ci_repair_braces(t->p, t->n, &missing) != 0) return -1;
+    for (; missing > 0; --missing)
+        if (css_text_put(t, "}", 1) != 0) return -1;
+    if (!ci_balanced(t->p != NULL ? t->p : "", t->n)) return -1;
+    css_text w = { NULL, 0, 0 };
+    if (css_text_put(&w, open, strlen(open)) != 0 || css_text_put(&w, t->p, t->n) != 0
+        || css_text_put(&w, "\n", 1) != 0 || css_text_put(&w, close, strlen(close)) != 0) {
+        free(w.p);
+        return -1;
+    }
+    free(t->p);
+    *t = w;
+    return 0;
+}
+
+/* Writes into out the sheet's @import tree (spec/css_import.md) -- each imported
+ * sheet fetched like a <link>, expanded recursively and wrapped in its
+ * layer/supports/media condition -- followed by the sheet's own text when
+ * with_body. base is the sheet's URL (imports resolve against it). *left bounds the
+ * imports followed per load. Returns 0, or -1 when out would overflow (the caller
+ * drops the sheet whole). */
+static int sheet_expand(child_state *cs, const char *base, const char *body, size_t blen,
+                        int depth, int with_body, int *left, css_text *out) {
+    ci_import *ims = (blen > 0) ? (ci_import *)calloc(CI_MAX_PER_SHEET, sizeof *ims) : NULL;
+    size_t n = (ims != NULL) ? ci_scan(body, blen, ims, CI_MAX_PER_SHEET) : 0;
+    int rc = 0;
+    for (size_t i = 0; i < n && rc == 0; i++) {
+        char url[CI_URL_MAX];
+        if (*left <= 0 || depth >= CI_MAX_DEPTH) {
+            log_external_skip(&cs->log, "@import", "dropped (import bound)", ims[i].url);
+            continue;
+        }
+        --*left;
+        const char *target = ims[i].url;
+        if (base != NULL && tab_url_resolve(NULL, base, ims[i].url, url, sizeof url) == 0)
+            target = url;
+        size_t clen = 0;
+        char *cbody = child_get_sheet(cs, "@import", target, &clen);
+        if (cbody == NULL) continue;
+        css_text sub = { NULL, 0, 0 };
+        if (sheet_expand(cs, target, cbody, clen, depth + 1, 1, left, &sub) != 0
+            || css_text_wrap(&sub, &ims[i]) != 0) {
+            log_external_skip(&cs->log, "@import", "dropped (unbalanced or over budget)", target);
+        } else {
+            size_t mark = out->n;
+            if (css_text_put(out, sub.p, sub.n) != 0 || css_text_put(out, "\n", 1) != 0) {
+                out->n = mark;                          /* never a half-written wrapper */
+                if (out->p != NULL) out->p[mark] = '\0';
+                log_external_skip(&cs->log, "@import", "dropped (over budget)", target);
+            }
+        }
+        free(sub.p);
+        free(cbody);
+    }
+    free(ims);
+    /* A relative url() names a file next to the SHEET (CSS Values 4 4.5.1); the
+     * sheets are joined into one text and the image gate only knows the page, so
+     * the references are made absolute here, against this sheet's own URL. */
+    if (with_body) {
+        int put = (base != NULL)
+            ? ci_rebase_urls(body, blen, base, tab_url_resolve, NULL, css_text_emit, out)
+            : css_text_put(out, body, blen);
+        if (put != 0) rc = -1;
+    }
+    return rc;
+}
+
+/* Appends one expanded sheet to cs->extern_css, newline-terminated, or drops it
+ * whole (fail closed, never truncated mid-rule). */
+static void extern_css_append(child_state *cs, const css_text *t, const char *src) {
+    if (t->n == 0) return;
+    if (t->n > TAB_MAX_EXTERN_CSS || cs->extern_css_len > TAB_MAX_EXTERN_CSS - t->n - 1) {
+        log_external_skip(&cs->log, "stylesheet", "dropped (over budget)", src);
+        return;
+    }
+    char *grown = (char *)realloc(cs->extern_css, cs->extern_css_len + t->n + 2);
+    if (grown == NULL) return;
+    cs->extern_css = grown;
+    memcpy(cs->extern_css + cs->extern_css_len, t->p, t->n);
+    cs->extern_css_len += t->n;
+    cs->extern_css[cs->extern_css_len++] = '\n';
+    cs->extern_css[cs->extern_css_len] = '\0';
+}
+
+/* The sheet's own text after its @import tree. NULL text (t->p) for an empty sheet. */
+static int sheet_text(child_state *cs, const char *url, const char *body, size_t blen, css_text *out) {
+    int left = CI_MAX_PER_PAGE;
+    if (blen == 0) return 0;
+    if (sheet_expand(cs, url, body, blen, 0, 1, &left, out) == 0) return 0;
+    log_external_skip(&cs->log, "stylesheet", "dropped (over budget or unbalanced)", url);
+    free(out->p);
+    *out = (css_text){ NULL, 0, 0 };
+    return -1;
+}
+
+/* cs->extern_css = the applied <link> sheets in tree order, each under its media condition, then
+ * the @import trees of the document's inline sheets. Whatever was derived from it is stale. */
+static void links_compose(child_state *cs) {
+    free(cs->extern_css);
+    cs->extern_css = NULL;
+    cs->extern_css_len = 0;
+    for (size_t i = 0; i < lks_count(cs->links); ++i) {
+        const lks_entry *e = lks_at(cs->links, i);
+        if (!lks_applies(e)) continue;
+        /* <link media> is a media query list: wrapped like an @import so the
+         * parser's own gate decides with the render width (spec/css_import.md). */
+        ci_import cond;
+        memset(&cond, 0, sizeof cond);
+        int lm = ci_link_media(e->media, e->media != NULL ? strlen(e->media) : 0,
+                               cond.media, sizeof cond.media);
+        if (lm == CI_LM_SKIP) {
+            log_external_skip(&cs->log, "stylesheet", "dropped (media not wrappable)", e->url);
+            continue;
+        }
+        css_text t = { NULL, 0, 0 };
+        if (css_text_put(&t, e->text, e->len) == 0 && (lm != CI_LM_WRAP || css_text_wrap(&t, &cond) == 0))
+            extern_css_append(cs, &t, e->url);
+        else
+            log_external_skip(&cs->log, "stylesheet", "dropped (over budget or unbalanced)", e->url);
+        free(t.p);
+    }
+    extern_css_append(cs, &cs->inline_imports, "inline <style> @import");
+    pv_computed_free(cs->computed);
+    cs->computed = NULL;
+    if (cs->idx != NULL) dom_note_repaint(cs->idx);
+}
+
+/* Brings cs->links up to date with the connected <link> elements. Returns lks_sync's verdict. */
+static int links_scan(child_state *cs) {
+    size_t n = dom_get_by_tag(cs->idx, "link", NULL, 0);
+    if (n > 4 * LKS_MAX) n = 4 * LKS_MAX;
+    dom_node_id *h = (dom_node_id *)calloc(n > 0 ? n : 1, sizeof *h);
+    lks_item *it = (lks_item *)calloc(LKS_MAX, sizeof *it);
+    char **own = (char **)calloc(LKS_MAX, sizeof *own);
+    int rc = -1;
+    size_t k = 0;
+    if (h != NULL && it != NULL && own != NULL) {
+        n = n > 0 ? dom_live_by_tag(cs->idx, "link", h, n) : 0;
+        for (size_t i = 0; i < n && k < LKS_MAX; ++i) {
+            const char *href = dom_get_attribute(cs->idx, h[i], "href", NULL);
+            lks_kind kind = lks_classify(dom_get_attribute(cs->idx, h[i], "rel", NULL), href,
+                                         dom_get_attribute(cs->idx, h[i], "as", NULL));
+            if (kind == LKS_NONE) continue;
+            char abs[CI_URL_MAX];
+            if (cs->page_url != NULL && !du_is_data_url(href)
+                && tab_url_resolve(NULL, cs->page_url, href, abs, sizeof abs) == 0
+                && (own[k] = strdup(abs)) != NULL) href = own[k];
+            it[k++] = (lks_item){ h[i], kind, href, dom_get_attribute(cs->idx, h[i], "media", NULL),
+                                  dom_get_attribute(cs->idx, h[i], "disabled", NULL) != NULL };
+        }
+        rc = lks_sync(cs->links, it, k);
+    }
+    for (size_t i = 0; own != NULL && i < k; ++i) free(own[i]);
+    free(own);
+    free(it);
+    free(h);
+    return rc;
+}
+
+/* The @import trees of the document's inline <style> sheets (their own text is read from the DOM
+ * by page_view). */
+static void inline_imports_fetch(child_state *cs) {
+    int left = CI_MAX_PER_PAGE;
+    size_t nst = dom_get_by_tag(cs->idx, "style", NULL, 0);
+    dom_node_id *st = (nst > 0) ? (dom_node_id *)calloc(nst, sizeof *st) : NULL;
+    if (st != NULL) nst = dom_get_by_tag(cs->idx, "style", st, nst); else nst = 0;
+    for (size_t i = 0; i < nst && left > 0; i++) {
+        size_t tl = 0;
+        const char *txt = dom_text_content(cs->idx, st[i], &tl);
+        if (txt == NULL || tl == 0) continue;
+        css_text t = { NULL, 0, 0 };
+        if (sheet_expand(cs, cs->page_url, txt, tl, 0, 0, &left, &t) == 0
+            && css_text_put(&cs->inline_imports, t.p, t.n) == 0 && t.n > 0)
+            (void)css_text_put(&cs->inline_imports, "\n", 1);
+        free(t.p);
+    }
+    free(st);
+}
+
+/* Loads the document's own <link rel=stylesheet> sheets before its scripts, as a browser does, each
+ * a blocking GET through the trusted parent (TAG_SUBREQ; the confined worker never touches a
+ * socket). Every failure is fail-open for the PAGE (the sheet is skipped with a Freebug warn) and
+ * fail-closed for the SHEET (non-2xx, non-CSS or over-budget bodies are never parsed). Caller opens
+ * the net window (cs->net_active). */
+void child_fetch_stylesheets(child_state *cs) {
+    if (cs->idx == NULL) return;
+    if (cs->links == NULL) cs->links = lks_new();
+    if (cs->links == NULL || links_scan(cs) < 0) return;
+    for (const lks_entry *e; (e = lks_take_new(cs->links)) != NULL;) {
+        css_text t = { NULL, 0, 0 };
+        size_t blen = 0;
+        uint32_t id = e->id;
+        char *body = (e->kind == LKS_SHEET) ? child_get_sheet(cs, "stylesheet", e->url, &blen) : NULL;
+        int ok = body != NULL && sheet_text(cs, e->url, body, blen, &t) == 0;
+        (void)lks_deliver(cs->links, id, ok ? (t.p != NULL ? t.p : "") : NULL, t.n);
+        free(t.p);
+        free(body);
+    }
+    inline_imports_fetch(cs);
+    links_compose(cs);
+    cs->links_gen = dom_mutation_count(cs->idx);
+}
+
+void child_links_free(child_state *cs) {
+    lks_free(cs->links);
+    cs->links = NULL;
+    free(cs->inline_imports.p);
+    cs->inline_imports = (css_text){ NULL, 0, 0 };
+}
+
+/* Stores link id's sheet and applies it. Returns 1 accepted, 0 refused, -1 the link is gone. */
+static int link_accept(child_state *cs, uint32_t id, const char *body, size_t len) {
+    const lks_entry *e = NULL;
+    for (size_t i = 0; i < lks_count(cs->links) && e == NULL; ++i)
+        if (lks_at(cs->links, i)->id == id) e = lks_at(cs->links, i);
+    if (e == NULL || e->state != LKS_PENDING) return -1;
+    int sheet = e->kind == LKS_SHEET;
+    css_text t = { NULL, 0, 0 };
+    int ok = body != NULL && (!sheet || sheet_text(cs, e->url, body, len, &t) == 0);
+    if (lks_deliver(cs->links, id, ok ? (t.p != NULL ? t.p : "") : NULL, t.n) != 0) ok = 0;
+    free(t.p);
+    if (ok && sheet) links_compose(cs);
+    return ok;
+}
+
+/* jl_reply_fn: the gated reply of a link a script put in the page. */
+static int link_reply(void *vctx, uint32_t id, int status, const char *ctype,
+                      const char *body, size_t len) {
+    child_state *cs = (child_state *)vctx;
+    const char *url = "link";
+    lks_kind kind = LKS_SHEET;
+    for (size_t i = 0; i < lks_count(cs->links); ++i)
+        if (lks_at(cs->links, i)->id == id) { url = lks_at(cs->links, i)->url; kind = lks_at(cs->links, i)->kind; }
+    int ok = status >= 200 && status < 300 && (kind != LKS_SHEET || ctype_is_css(ctype));
+    if (!ok) log_external_skip(&cs->log, "stylesheet", status == 0 ? "blocked or failed" : "refused", url);
+    return link_accept(cs, id, ok ? body : NULL, len);
+}
+
+int child_links_install(child_state *cs) {
+    return jl_install(cs->js, link_reply, cs) == JD_OK ? 0 : -1;
+}
+
+/* Follows what scripts did to the page's <link> elements: new sheets are requested, removed,
+ * disabled or re-targeted ones stop applying. Trusted page with the network window open only. */
+void child_links_sync(child_state *cs) {
+    if (cs->js == NULL || cs->idx == NULL || cs->links == NULL || !cs->net_active || !cs->last_net) return;
+    uint64_t gen = dom_mutation_count(cs->idx);
+    if (gen == cs->links_gen) return;
+    cs->links_gen = gen;
+    if (links_scan(cs) == 1) links_compose(cs);
+    for (const lks_entry *e; (e = lks_take_new(cs->links)) != NULL;) {
+        uint32_t id = e->id, node = e->node;
+        if (du_is_data_url(e->url)) {          /* the sheet is in the URL: no request */
+            size_t blen = 0;
+            char *body = child_get_sheet(cs, "stylesheet", e->url, &blen);
+            int r = link_accept(cs, id, body, blen);
+            free(body);
+            if (r >= 0) (void)jl_fire(cs->js, node, r);
+        } else if (jl_start(cs->js, id, node, e->url,
+                            e->kind == LKS_PRELOAD_SCRIPT ? "script" : "style") != 0) {
+            (void)link_accept(cs, id, NULL, 0);
+            (void)jl_fire(cs->js, node, 0);
+        }
+    }
+}

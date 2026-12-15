@@ -264,12 +264,13 @@ static int read_view_raw(int fd, pv_view **out) {
             pv_set_input_checked(v, (int)ckd);
             /* Hostile worker: only the three representable shapes survive. */
             int32_t ph = b[58];
+            pv_set_input_extent(v, (int)b[72], (int)b[73]);
             pv_set_input_placeholder(v, (ph == PV_PH_HIDDEN || (ph >= 0 && ph <= 0xffffff))
                                         ? (int)ph : PV_PH_THEME);
             if (ol > 0 && opts != NULL)
                 pv_set_input_select_opts(v, opts);
         }
-        if (kind == PV_IMAGE) {
+        if (kind == PV_IMAGE || kind == PV_VIDEO) {
             v->runs[v->count - 1].img_h_css = (b[60] & 1) != 0;
             v->runs[v->count - 1].img_inline = (b[60] & 2) != 0;
             v->runs[v->count - 1].img_lazy = (b[60] & 4) != 0;
@@ -301,6 +302,9 @@ static int read_view_raw(int fd, pv_view **out) {
                             CSS_OBJPOS_Y(robjpos) >= 0 && CSS_OBJPOS_Y(robjpos) <= 1000)
                            ? (int)robjpos : 0;
             e.fontface = (unsigned)b[57];
+            /* A hostile worker's offset is bounded like the context walk's own. */
+            if (b[70] >= -PV_RAISE_MAX && b[70] <= PV_RAISE_MAX) e.rel_dx = (int)b[70];
+            if (b[71] >= -PV_RAISE_MAX && b[71] <= PV_RAISE_MAX) e.rel_dy = (int)b[71];
             e.text_balance = (b[59] & 1) ? 1 : 0;
             /* A hostile worker's list is bounded like the cascade's own (anything
              * longer is not something css_style could have produced): fail closed
@@ -563,6 +567,7 @@ static int read_view_raw(int fd, pv_view **out) {
         for (int k = 0; k < PV_MASK_GEO_N; ++k) bd.mask_geo[k] = f[268 + k];
         bd.oof_inline = (f[278] != 0);
         bd.vcenter = (f[279] != 0);
+        bd.holds_floats = (f[280] != 0);
         if (bd.mask_geo[CSS_MG_REPEAT] < CSS_BGR_UNSET || bd.mask_geo[CSS_MG_REPEAT] > CSS_BGR_ROUND)
             bd.mask_geo[CSS_MG_REPEAT] = CSS_BGR_UNSET;
         if (bd.mask_geo[CSS_MG_SIZE] < 0 || bd.mask_geo[CSS_MG_SIZE] > CSS_BGS_CONTAIN)
@@ -1006,6 +1011,14 @@ int tab_set_webgl(tab *t, int on, const char *exe) {
 
 void tab_set_media_decoder(tab *t, tab_media_fn fn) {
     if (t != NULL) t->media_dec = fn;
+}
+
+void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *)) {
+    if (t == NULL) { if (free_ctx != NULL) free_ctx(ctx); return; }
+    if (t->mse_free != NULL) t->mse_free(t->mse_ctx);
+    t->mse = fn;
+    t->mse_ctx = ctx;
+    t->mse_free = free_ctx;
 }
 
 void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx) {

@@ -50,6 +50,42 @@ static int is_inline_level_style(lxb_tag_id_t t, const css_style *cs) {
         && (cs->display == CSS_DISP_INLINE_BLOCK || !is_block_like(t, cs->display));
 }
 
+/* The baseline shift an inline element gives the text inside it (CSS 2.1 10.8.1), added to the one
+ * of the inline elements it is in. The worker has no font: the middle of a box and the x-height are
+ * those of the sans face every page falls back to; sub and super are Gecko's em fractions. */
+static void inline_raise(const lxb_dom_node_t *p, const css_style *cs,
+                         const pv_style_cache *cache, pv_text_ext *ext) {
+    const double mid = 0.3465, half_ex = 0.26, sub_em = 0.2, super_em = 0.34, normal_lh = 1.15;
+    double own = pv_cached_font_px(cache, p);
+    double par = (p->parent != NULL) ? pv_cached_font_px(cache, p->parent) : 0.0;
+    if (!(own > 0.0)) own = CL_INITIAL_FONT_SIZE;
+    if (!(par > 0.0)) par = own;
+    switch (cs->valign) {
+        case CSS_VA_SUB:    ext->raise_px -= sub_em * par; break;
+        case CSS_VA_SUPER:  ext->raise_px += super_em * par; break;
+        case CSS_VA_MIDDLE: ext->raise_px += half_ex * par - mid * own; break;
+        case CSS_VA_TOP:
+        case CSS_VA_BOTTOM:
+            ext->raise_line = (cs->valign == CSS_VA_TOP) ? PV_VALIGN_LINE_TOP : PV_VALIGN_LINE_BOTTOM;
+            ext->raise_done = 1;   /* placed by the line box, whatever surrounds it */
+            break;
+        default: {
+            double lh = (cs->line_scale > 0) ? bx_line_height_px(cs->line_scale, own) : own * normal_lh;
+            if (cs->valign_shift != CSS_LEN_UNSET) ext->raise_px += (double)cs->valign_shift;
+            ext->raise_px += lh * (double)cs->pct[CSS_PCT_VALIGN] / 1000.0;
+        }
+    }
+}
+
+/* position:relative of an inline-level element (CSS 2.1 9.4.3): left wins over right, top over
+ * bottom. A percentage of an auto height is auto, and the ones of a width are left out. */
+static void inline_rel_shift(const css_style *cs, pv_text_ext *ext) {
+    long dx = (long)bx_rel_shift(cs->inset_left, 0, cs->inset_right, 0, 0.0) * 10 + ext->rel_dx;
+    long dy = (long)bx_rel_shift(cs->inset_top, 0, cs->inset_bottom, 0, 0.0) * 10 + ext->rel_dy;
+    if (dx >= -PV_RAISE_MAX && dx <= PV_RAISE_MAX) ext->rel_dx = (int)dx;
+    if (dy >= -PV_RAISE_MAX && dy <= PV_RAISE_MAX) ext->rel_dy = (int)dy;
+}
+
 /* True when `p` shares a line with inline content: a sibling that is non-blank text
  * or an inline-level element. */
 static int in_mixed_line(const lxb_dom_node_t *p, const css_sheet *sheet,
@@ -344,7 +380,9 @@ int css_inline_boxdeco(const css_style *cs) {
     int bg = (cs->background >= 0 && (cs->bg_alpha == CSS_LEN_UNSET || cs->bg_alpha > 0)) ||
              cs->bg_grad_n >= 2;
     int radius = cs->border_radius != CSS_LEN_UNSET && cs->border_radius > 0;
-    return hpad || css_has_hmargin(cs) || border || (bg && (vpad || radius));
+    /* The per-fragment fill is opaque: a translucent colour needs the box painter. */
+    int translucent = cs->background >= 0 && cs->bg_alpha != CSS_LEN_UNSET;
+    return hpad || css_has_hmargin(cs) || border || (bg && (vpad || radius || translucent));
 }
 
 static int item_sizes_itself(const lxb_dom_node_t *el, const css_style *cs,
@@ -695,7 +733,30 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                 ext->font_family = CSS_FF_MONO;
                 ext->family_locked = 1;
             }
+            /* vertical-align places inline-level boxes and cells only (CSS 2.1 10.8.1): on a
+             * block, a flex/grid container (its box is what moves) or a blockified item it says
+             * nothing about the text inside; on an inline element it shifts that text. */
+            int outer_valign = ext->valign;
             pv_text_ext_merge(ext, cs);
+            int item = is_layout_item(p, sheet, style_cache);
+            int inl = !item && cs->display != CSS_DISP_INLINE_BLOCK
+                      && cs->float_side != CSS_FLOAT_LEFT && cs->float_side != CSS_FLOAT_RIGHT
+                      && node_tag(p) != LXB_TAG_TD && node_tag(p) != LXB_TAG_TH
+                      && is_inline_level_style(t, cs);
+            if (inl && !ext->raise_done) inline_raise(p, cs, style_cache, ext);
+            if (!inl) ext->raise_done = 1;
+            if (inl || (!item && cs->display == CSS_DISP_INLINE_BLOCK)) {
+                /* An atom of an anonymous row is laid out as an item, which moves whole. */
+                if (!ext->rel_done && cs->position == CSS_POS_RELATIVE
+                    && (inl || !is_inline_block_row(p->parent, sheet, style_cache)))
+                    inline_rel_shift(cs, ext);
+            } else {
+                ext->rel_done = 1;
+            }
+            if (ext->valign != outer_valign &&
+                (inl || item || cs->display == CSS_DISP_BLOCK || cs->display == CSS_DISP_LIST_ITEM ||
+                 cs->display == CSS_DISP_FLEX || cs->display == CSS_DISP_GRID))
+                ext->valign = outer_valign;
 
             /* The nearest element that settles the weight or style wins. The UA sheet gives
              * the tags theirs, so `h2{font-weight:inherit}` is unset here and looks further
@@ -1089,7 +1150,10 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
                     fs_rel_any = 1;
                 }
             }
-            if (!got_lh && cs->line_scale != 0) { *line_scale = cs->line_scale; got_lh = 1; }
+            if (!got_lh && cs->line_scale != 0) {
+                *line_scale = (cs->line_scale > 0) ? cs->line_scale : 0;   /* CSS_LINE_NORMAL */
+                got_lh = 1;
+            }
             /* text-decoration: nearest ancestor that sets it (incl. an explicit
              * `none` = 0, which drops a link underline). -1 means still unset. */
             if (!got_deco && cs->text_decoration != -1) { *deco = cs->text_decoration; got_deco = 1; }
@@ -1411,6 +1475,14 @@ void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
         *font_abs = heading_fs_own;
     }
     ext->size_from_medium = !got_fs;
+    if (ext->raise_line != 0) {
+        ext->valign = ext->raise_line;
+    } else {
+        double t10 = ext->raise_px * 10.0;
+        int r10 = (t10 > PV_RAISE_MAX) ? PV_RAISE_MAX : (t10 < -PV_RAISE_MAX) ? -PV_RAISE_MAX
+                : (int)(t10 + (t10 < 0.0 ? -0.5 : 0.5));
+        if (r10 != 0) ext->valign = PV_RAISE(r10);
+    }
 
     /* text-align INHERITS, so the anonymous inline-block row's own element rarely
      * declares it -- a `body{text-align:center}` page centres its buttons through

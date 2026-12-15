@@ -1,6 +1,7 @@
 #ifndef FREEDOM_TAB_H
 #define FREEDOM_TAB_H
 
+#include "mse_wire.h"
 #include "input_queue.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -246,6 +247,13 @@ typedef int (*tab_fetch_fn)(void *ctx, const char *method, const char *url,
 struct mf_set;
 typedef int (*tab_media_fn)(const uint8_t *bytes, size_t len, struct mf_set *out);
 void tab_set_media_decoder(tab *t, tab_media_fn fn);
+
+/* MediaSource (spec/mse.md): answers the worker's validated requests; called on whatever thread
+ * serves the operation, only for a page the parent granted network to. NULL fn (the default): the
+ * page's SourceBuffers cannot be created. The tab owns ctx: free_ctx (may be NULL) runs when the
+ * last operation that could use it is over. */
+typedef void (*tab_mse_fn)(void *ctx, const mw_req *q, mw_rep *rep);
+void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));
 
 /* WebGL for trusted loads (spec/webgl.md): on = 1 serves the worker's command streams through
  * this tab's own isolated GPU process (spawned on first use, killed at every new load and at

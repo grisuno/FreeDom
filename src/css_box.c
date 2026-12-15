@@ -79,7 +79,7 @@ int cb_interp_fontsize_ex(const char *v, int *abs_out) {
     if (csel_ci_eq(v, "x-small")) return 75;
     if (csel_ci_eq(v, "xx-small")) return 60;
     /* smaller/larger step off the INHERITED size, so they stay relative. */
-    if (csel_ci_eq(v, "smaller")) { *abs_out = 0; return 85; }
+    if (csel_ci_eq(v, "smaller")) { *abs_out = 0; return 83; }   /* 1/1.2 */
     if (csel_ci_eq(v, "larger"))  { *abs_out = 0; return 120; }
 
     /* calc()/min()/max()/clamp() (CSS Values 4 section 10): Bootstrap 5's
@@ -139,11 +139,11 @@ int cb_interp_fontsize_ex(const char *v, int *abs_out) {
 
 
 /* line-height as a percent of the natural line box. A unitless multiplier ("1.5" ->
- * 150) or a percent ("160%" -> 160); "normal" is unset (the UA default). Absolute px/em
+ * 150) or a percent ("160%" -> 160); "normal" is CSS_LINE_NORMAL. Absolute px/em
  * line-heights need a font size we don't have here, so they are dropped (return -1).
  * Clamped to [CSS_LINE_MIN, CSS_LINE_MAX] (anti-DoS). */
 int cb_interp_lineheight(const char *v) {
-    if (csel_ci_eq(v, "normal")) return 0;
+    if (csel_ci_eq(v, "normal")) return CSS_LINE_NORMAL;
     /* calc()/min()/max()/clamp() (Values 4 section 10; Tailwind 4 writes every
      * leading as `calc(.25rem * 7)`): an absolute result is that many px, a purely
      * font-relative one (em, %) a multiple of the font-size, exactly like the plain

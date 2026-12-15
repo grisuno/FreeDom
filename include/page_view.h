@@ -45,6 +45,23 @@ typedef enum pv_status {
 
 #define PV_MAUTO_LEFT  1
 #define PV_MAUTO_RIGHT 2
+/* pv_run.valign of a replaced run whose vertical-align is a length (positive = raised). */
+#define PV_VALIGN_LEN_BASE 100000
+#define PV_VALIGN_LEN_MAX  4096
+#define PV_VALIGN_LEN(px)  (PV_VALIGN_LEN_BASE + (px))
+#define PV_VALIGN_IS_LEN(v) ((v) >= PV_VALIGN_LEN_BASE - PV_VALIGN_LEN_MAX && \
+                             (v) <= PV_VALIGN_LEN_BASE + PV_VALIGN_LEN_MAX)
+#define PV_VALIGN_PX(v)    ((v) - PV_VALIGN_LEN_BASE)
+/* pv_run.valign of TEXT (spec/page_view.md): a plain css_valign keyword is the enclosing atom's or
+ * cell's and never moves the glyphs. The inline elements around the text give the sum of their
+ * shifts, in tenths of a px (positive = raised), or hang it from an edge of the line box. */
+#define PV_RAISE_BASE      300000
+#define PV_RAISE_MAX       40960
+#define PV_RAISE(tenths)   (PV_RAISE_BASE + (tenths))
+#define PV_IS_RAISE(v)     ((v) >= PV_RAISE_BASE - PV_RAISE_MAX && (v) <= PV_RAISE_BASE + PV_RAISE_MAX)
+#define PV_RAISE_PX(v)     ((double)((v) - PV_RAISE_BASE) / 10.0)
+#define PV_VALIGN_LINE_TOP    400001
+#define PV_VALIGN_LINE_BOTTOM 400002
 #define PV_MAUTO_TOP   4   /* vertical auto margins: the main axis of a column */
 #define PV_MAUTO_BOTTOM 8
 
@@ -187,10 +204,12 @@ typedef struct pv_run {
     int     text_transform;  /* css_text_transform */
     int     letter_spacing;  /* signed px, PV_LEN_UNSET unset */
     int     word_spacing;    /* signed px, PV_LEN_UNSET unset */
+    int     rel_dx, rel_dy;  /* position:relative of the inline elements around the text, tenths of
+                              * a px, |v| <= PV_RAISE_MAX: painted there, laid out in place */
     int     shadow_dx, shadow_dy; /* text-shadow offsets px */
     int     shadow_color;    /* 0xRRGGBB, or -1 (no shadow) */
     int     opacity;         /* percent 0..100, or -1 (unset/opaque) */
-    int     valign;          /* css_valign */
+    int     valign;          /* css_valign; on a replaced run its OWN, or PV_VALIGN_LEN(px) */
     int     text_indent;     /* signed px first-line indent, PV_LEN_UNSET unset */
     int     white_space;     /* css_white_space */
     int     text_balance;    /* text-wrap-style: balance (1), else 0; inherits */
@@ -449,6 +468,10 @@ typedef struct pv_run {
      * theme's placeholder color, PV_PH_HIDDEN (-2) = opacity 0 or transparent, else
      * the author's 0xRRGGBB. */
     int     ph_color;
+    /* A text field's own size in characters and lines (HTML 4.10.5.3.3 size, 4.10.11 cols/rows),
+     * 0 = the default of its kind. Only the trusted side knows how wide a character is. */
+    int     ctl_cols, ctl_rows;
+#define PV_CTL_MAX 1000
     /* The author cleared the control's frame on every side (border:0 / border:none): the
      * painter drops the native chrome, as Firefox does. 0 otherwise (UA frame). */
     int     ctl_bare;
@@ -551,6 +574,9 @@ typedef struct pv_box_def {
     /* A <button> that is not itself a flex/grid container: its contents are centred in the
      * block direction whenever the box is taller than them (HTML Rendering 15.5.3). */
     int vcenter;
+    /* The box is at least as tall as the floats inside it: it is a block formatting context
+     * (CSS 2.1 10.6.7), or its last in-flow child clears them (the clearfix idiom, 9.5.2). */
+    int holds_floats;
     int box_sizing;
     int pad_t, pad_r, pad_b, pad_l;
     int bord_tw, bord_rw, bord_bw, bord_lw;
@@ -1149,6 +1175,12 @@ typedef struct pv_text_ext {
     int size_from_medium;
     int shadow_dx, shadow_dy, shadow_color;
     int opacity, valign, text_indent, white_space;
+    /* Context walk only, folded into valign at its end (inline_raise): */
+    double raise_px;      /* sum of the inline ancestors' baseline shifts */
+    int    raise_line;    /* PV_VALIGN_LINE_* , 0 = none */
+    int    rel_done;      /* ...the inline-level ones (atoms included) */
+    int    rel_dx, rel_dy; /* tenths of a px, see pv_run.rel_dx */
+    int    raise_done;    /* the walk left the inline elements of the text's line */
     int text_balance;    /* 1 balance, 0 explicit other, -1 unset (inherits) */
     int list_style;
     int text_overflow, word_break;
@@ -1341,6 +1373,7 @@ void pv_set_input_checked(pv_view *v, int checked);
 #define PV_PH_THEME  (-1)
 #define PV_PH_HIDDEN (-2)
 /* Sets the last run's ph_color (PV_PH_THEME, PV_PH_HIDDEN or 0xRRGGBB). */
+void pv_set_input_extent(pv_view *v, int cols, int rows);
 void pv_set_input_placeholder(pv_view *v, int ph_color);
 /* Appends attrs (e.g. ` stroke="#ff0000"`) to the END of the root <svg> start tag
  * of markup[0,len): the SVG parser applies attributes in order, so the CSS value
@@ -1372,6 +1405,9 @@ const pv_box_def *pv_box_at(const pv_view *v, size_t i);
 /* Internal scheme of the src of a live <iframe> run (a PV_IMAGE): the frame's own document is its
  * pixels, never a fetched image (spec/frame_broker.md section 5). No <img> can resolve it. */
 #define PV_FRAME_SCHEME "freedom-frame:"
+/* An <iframe> that declares no size (HTML Rendering 15.4.1). */
+#define PV_FRAME_DEF_W 300
+#define PV_FRAME_DEF_H 150
 
 /* Internal scheme of a scripted <canvas> run (a PV_IMAGE): "freedom-canvas:<node id>". Its pixels
  * are the pv_canvas of that node in the same view, never a fetched image (spec/js_canvas.md 4). */

@@ -2213,3 +2213,11 @@ un fragmento cero-inicializado significa "sin declarar"). Sonda `underline-offse
 cadena: la comilla de cierre abría una cadena falsa y el resto de la hoja quedaba sin reescribir (900 KB de
 Google con `vw`/`vh` normalizados). Un `url()` entrecomillado termina en su comilla. Las hojas `data:` se
 decodifican en el worker (`du_decode`), sin petición; el tipo sigue teniendo que ser CSS.
+
+## Tanda 126
+
+- **Palabras clave CSS-wide en las propiedades de fuente** (`settle_wide_font`): `inherit`/`unset` en
+  `font-size` o `font` es el 100 % del padre, declarado EN el elemento, así que un `h2{font:inherit}` no
+  vuelve al 1.5em de la hoja UA (todo encabezado de MediaWiki); `initial` es `medium`/`normal`; `revert`
+  deja la regla UA. Test `test_font_wide_keywords_have_a_value`, sonda `heading-inherit`.
+- `content` acepta varias cadenas y el texto alternativo tras `/`.

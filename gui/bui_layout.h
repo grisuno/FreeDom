@@ -47,6 +47,9 @@ typedef struct rc_frag {
     int         transform;    /* css_text_transform */
     double      letter_spacing;/* px between clusters */
     double      valign_dy;    /* baseline shift px (sub/super) */
+    double      rel_dx, rel_dy; /* position:relative of its inline elements: paint offset */
+    int         valign_edge;  /* hangs from the line box: 0 no, 1 its top, 2 its bottom */
+    double      va_up, va_dn; /* its line-height box above/below its own baseline (edge only) */
     int         shadow_dx, shadow_dy, shadow_color;
     int         opacity;      /* 0..100, or -1 */
     /* Author text-decoration sub-properties (Hito 23b-...): color overrides the
@@ -104,6 +107,9 @@ typedef struct rc_row {
     const rd_block *blk;           /* RC_IMAGE: source image block */
     int             hidden;        /* visibility:hidden on this row's box (or an ancestor):
                                      * space is still reserved, painting is skipped */
+    /* RC_TEXT: the box that holds the WHOLE line (-1 none) when owned is set. An icon atom that
+     * opens the line is not it: its overflow would clip the words beside it. */
+    int             owned, owner;
 } rc_row;
 
 /* One painted block box (Hito 23b-8 Step C): a border-box rectangle in layout space
@@ -287,6 +293,7 @@ typedef struct rc_open_box {
     double col_content_top;
     /* line-clamp: at most this many line boxes survive inside the box (0 = no
      * clamp). Cut when the box closes, from the same row range multicol uses. */
+    int    holds_floats;        /* pv_box_def.holds_floats */
     int    clamp_lines;
     /* Scroll-container clip (2026-09-06): nonzero when the box clips overflowing
      * content (some overflow axis non-visible, via bx_content_clipped). A capped
@@ -345,6 +352,9 @@ typedef struct rc_ibox {
      * line closes (0/0 = not an atom that shapes the line), so the painted rect and the
      * row height come from ONE computation. */
     double up, down;
+    double raise;       /* how far vertical-align lifts the atom and all it holds */
+    int inner_block;    /* a sized empty block alone in an atom: laid out as an atom of it */
+    int holds_atom;     /* another atom sits directly in it (valign_feed_parent) */
     int valign;         /* css_valign of the atom itself (its run carries it) */
     int talign;         /* css_align of the line INSIDE a sized atom */
     /* 1-based index of the inline-level box this one sits INSIDE (0 = none): a tag
@@ -373,6 +383,7 @@ typedef struct rc_state {
      * border box, so open_box must not apply the box's width/max-width again
      * -- against the column they resolve to a fraction of themselves. */
     int    col_founder_set, col_founder_box;
+    int col_outer_set, col_outer_box;   /* the deferred column's founder around a nested float */
     double cur_top, pending_gap, pen_x, line_asc, line_desc;
     double wrap_cap;   /* text-wrap:balance break width, 0 = none */
     double prev_bottom;  /* bottom margin (px) of the last block, for CSS margin collapsing */
@@ -399,6 +410,9 @@ typedef struct rc_state {
      * out ~1.44x too tall -- the whole reason a search-results page rendered 1.8x
      * the height Firefox gives it. spec/box_style.md 4e. */
     double line_lead_px;    /* tallest author-leaded fragment on the open line, px */
+    /* Shifted text (bui_valign.c): its reach above/below the line's baseline, and the height of
+     * the tallest fragment hanging from a line edge. All 0 on a line with none. */
+    double line_up, line_dn, line_edge_h;
     int    line_any_theme;  /* 1 when a fragment of the open line has no author line-height */
     double pending_indent;/* author text-indent (px) to apply to the next opened line, 0 normally */
     int    nowrap;       /* current block's white-space suppresses line wrapping */
@@ -478,6 +492,8 @@ typedef struct rc_ext {
     double letter_spacing;/* px between clusters */
     double word_spacing;  /* px added to each inter-word gap */
     double valign_dy;     /* baseline shift px (sub/super) */
+    double rel_dx, rel_dy; /* position:relative of the inline elements, px */
+    int    valign_edge;   /* 1 = line top, 2 = line bottom, 0 = on the baseline */
     int    shadow_dx, shadow_dy, shadow_color;
     int    opacity;       /* 0..100, or -1 */
     /* Author text-decoration sub-properties (per-fragment). Same semantics as on

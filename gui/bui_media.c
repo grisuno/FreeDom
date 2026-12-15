@@ -7,7 +7,6 @@
 
 #include "bui_shared.h"
 
-static void audio_stop(browser_window *w);
 static int video_pipeline_up(browser_window *w, size_t start_seg);
 static void *video_feeder_thread(void *arg);
 
@@ -52,136 +51,13 @@ static int v_read(int fd, void *buf, size_t n) {
     return 0;
 }
 
-/* --- Audio output helpers (PCM S16LE via pw-play / paplay / aplay) ---
- *
- * The sink is tried in daemon-first order: pw-play (PipeWire) and paplay
- * (PulseAudio) talk to the sound server and never contend for the ALSA
- * device; raw aplay is the LAST resort because on a desktop the hardware
- * device is usually held by the sound server ("Device or resource busy" —
- * the literal cause of the silent-audio report; it only ever worked when
- * the server happened to have the device idle-suspended). A sink whose
- * child dies (exec failed, device busy, daemon absent) is detected on the
- * next PCM write (EPIPE), the rotation advances to the next sink, and the
- * respawn is retried with a 2 s backoff — so the browser converges on
- * whichever sink this system actually has, and recovers if it dies. */
-
-static const char *audio_sink_name(int idx) {
-    return idx == 0 ? "pw-play" : idx == 1 ? "paplay" : "aplay";
-}
-
-static void audio_spawn(browser_window *w, int rate, int channels) {
-    if (w == NULL) return;
-    uint64_t now = now_ms();
-    if (now < w->audio_retry_ms) return; /* backoff after a dead sink */
-    w->audio_retry_ms = now + 2000;
-    audio_stop(w);
-    w->audio_rate = rate;
-    w->audio_ch = channels;
-    int p[2];
-    if (pipe(p) != 0) return;
-    pid_t pid = fork();
-    if (pid < 0) { close(p[0]); close(p[1]); return; }
-    if (pid == 0) {
-        /* Child: exec the selected sink. Close all inherited file
-         * descriptors (especially the Wayland display fd) so the sink does
-         * not corrupt the Wayland protocol connection — the most common
-         * cause of the "page flashes white and render loops" bug. */
-        close(p[1]);   /* close write end */
-        dup2(p[0], 0); /* redirect stdin to pipe read end */
-        close(p[0]);
-        int max_fd = (int)sysconf(_SC_OPEN_MAX);
-        if (max_fd < 256) max_fd = 256;
-        for (int fd = 3; fd < max_fd; ++fd) close(fd);
-        char rate_str[16], ch_str[16], rate_eq[24], ch_eq[24];
-        snprintf(rate_str, sizeof rate_str, "%d", rate);
-        snprintf(ch_str, sizeof ch_str, "%d", channels);
-        snprintf(rate_eq, sizeof rate_eq, "--rate=%d", rate);
-        snprintf(ch_eq, sizeof ch_eq, "--channels=%d", channels);
-        if (w->audio_sink_idx == 0)
-            execlp("pw-play", "pw-play", "--raw", "--rate", rate_str,
-                   "--channels", ch_str, "--format", "s16", "-", (char *)NULL);
-        else if (w->audio_sink_idx == 1)
-            execlp("paplay", "paplay", "--raw", rate_eq, ch_eq,
-                   "--format=s16le", (char *)NULL);
-        else
-            execlp("aplay", "aplay", "-r", rate_str, "-c", ch_str,
-                   "-f", "S16_LE", "-t", "raw", "-q", (char *)NULL);
-        _exit(127);
-    }
-    /* Parent. The pipe to the sink is NON-BLOCKING: a full pipe must NEVER
-     * stall the Wayland thread (v1's blocking write froze the whole browser
-     * a couple of seconds in). Enlarged to ~1 MiB (~6 s of 44.1 kHz stereo
-     * PCM) so catch-up bursts are absorbed and re-timed by the sink instead
-     * of dropped; best-effort. */
-    close(p[0]);
-    (void)fcntl(p[1], F_SETPIPE_SZ, 1 << 20);
-    int fl = fcntl(p[1], F_GETFL, 0);
-    if (fl >= 0) fcntl(p[1], F_SETFL, fl | O_NONBLOCK);
-    w->audio_pid = pid;
-    w->audio_fd = p[1];
-}
-
-/* Reaps a dead sink child and advances the rotation so the next spawn tries
- * the next player. Called when a PCM write hits a hard error (EPIPE). */
-static void audio_mark_dead(browser_window *w) {
-    fprintf(stderr, "audio: sink %s died, will try %s\n",
-            audio_sink_name(w->audio_sink_idx),
-            audio_sink_name((w->audio_sink_idx + 1) % 3));
-    if (w->audio_fd >= 0) { close(w->audio_fd); w->audio_fd = -1; }
-    if (w->audio_pid > 0) {
-        kill(w->audio_pid, SIGKILL);
-        waitpid(w->audio_pid, NULL, 0);
-        w->audio_pid = 0;
-    }
-    w->audio_sink_idx = (w->audio_sink_idx + 1) % 3;
-}
-
-/* Best-effort PCM write: whatever does not fit in the pipe is dropped (with
- * PTS pacing the producer runs at ~real time, so drops are rare). Never
- * blocks the UI thread. A hard error (EPIPE: the sink is gone) reaps the
- * child and rotates the sink; the next audio frame respawns under backoff. */
-static void audio_write(browser_window *w, const uint8_t *data, size_t len) {
-    if (w == NULL || w->audio_fd < 0 || data == NULL || len == 0) return;
-    size_t done = 0;
-    while (done < len) {
-        ssize_t wr = write(w->audio_fd, data + done, len - done);
-        if (wr < 0) {
-            if (errno == EINTR) continue;
-            if (errno == EAGAIN || errno == EWOULDBLOCK) return; /* full: drop */
-            audio_mark_dead(w);
-            return;
-        }
-        done += (size_t)wr;
-    }
-}
-
-static void audio_stop(browser_window *w) {
-    if (w == NULL) return;
-    if (w->audio_fd >= 0) {
-        close(w->audio_fd);
-        w->audio_fd = -1;
-    }
-    if (w->audio_pid > 0) {
-        /* SIGKILL + blocking reap: a raw-PCM player holds no state worth a
-         * graceful shutdown, and the old child MUST release the device
-         * before a respawn opens it again (the WNOHANG reap left the old
-         * process alive long enough to make the new one fail with "Device
-         * or resource busy"). Death is immediate, so the wait is too. */
-        kill(w->audio_pid, SIGKILL);
-        waitpid(w->audio_pid, NULL, 0);
-        w->audio_pid = 0;
-    }
-    w->audio_rate = 0;
-    w->audio_ch = 0;
-}
-
 /* Tears the decoder + feeder pipeline down, keeping the playlist, base URL and host frame
  * (a seek restarts from them). The decoder dies FIRST: a feeder blocked writing a segment
  * into a decoder that is itself blocked on its full output pipe (paused, or the held frame
  * not yet due) would never return, and the join would hang the event loop. With the reader
  * gone the write fails with EPIPE (SIGPIPE is ignored) and the thread exits. */
 static void video_pipeline_down(browser_window *w) {
-    audio_stop(w);
+    aus_stop(&w->audio);
     w->video_active = 0;
     if (w->decoder_pid > 0) {
         kill(w->decoder_pid, SIGKILL);
@@ -322,12 +198,7 @@ int video_read_frame(browser_window *w) {
             uint8_t *buf = (uint8_t *)malloc(dlen);
             if (buf != NULL) {
                 if (v_read(w->decoder_out_fd, buf, dlen) == 0) {
-                    if (w->audio_pid == 0 || w->audio_rate != rate
-                        || w->audio_ch != (int)ch) {
-                        audio_stop(w);
-                        audio_spawn(w, rate, (int)ch);
-                    }
-                    audio_write(w, buf, dlen);
+                    aus_play(&w->audio, buf, dlen, rate, (int)ch, now_ms());
                 }
                 free(buf);
             }
@@ -535,7 +406,7 @@ void video_toggle_pause(browser_window *w) {
     if (w == NULL || !w->video_active) return;
     w->video_paused = !w->video_paused;
     if (w->video_paused) {
-        audio_stop(w);
+        aus_stop(&w->audio);
     } else {
         memset(&w->video_pacer, 0, sizeof w->video_pacer);
         w->video_due_ms = 0;
@@ -697,6 +568,7 @@ int blit_video_frame(cairo_t *cr, browser_window *w,
 
      double draw_left = left, draw_top = ry, draw_w = content_w, draw_h = row_h;
      video_draw_rect(w, &draw_left, &draw_top, &draw_w, &draw_h);
+     if (paint_mse_frame(cr, w, blk, draw_left, draw_top, draw_w, draw_h)) return;
      if (blit_video_frame(cr, w, draw_left, draw_top, draw_w, draw_h)) return;
 
      /* Poster image: if a poster_src exists and its decoded image is available,

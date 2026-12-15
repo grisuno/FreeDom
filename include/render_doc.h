@@ -112,6 +112,7 @@ typedef struct rd_block {
     int              text_transform;
     int              letter_spacing;
     int              word_spacing;
+    int              rel_dx, rel_dy;   /* pv_run.rel_dx */
     int              shadow_dx, shadow_dy, shadow_color;
     int              opacity;
     int              valign;
@@ -140,6 +141,7 @@ typedef struct rd_block {
      * caret; -1 = theme caret). */
     int              image_rendering; /* css_image_rendering; set only with caps.css, else 0 */
     int              caret_color;     /* 0xRRGGBB; set only with caps.css, else -1 */
+    int              ctl_cols, ctl_rows; /* pv_run.ctl_cols */
     int              ph_color;        /* pv_run.ph_color with caps.css, else PV_PH_THEME */
     int              ctl_bare;        /* pv_run.ctl_bare with caps.css, else 0 */
     int              bg_inline;       /* pv_run.bg_inline with caps.css, else 0 */

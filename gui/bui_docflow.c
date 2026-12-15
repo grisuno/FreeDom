@@ -376,8 +376,11 @@ static void position_boxes(cairo_t *cr, const browser_window *w, double content_
             if (b->kind == RD_IMAGE) {
                 double dw, dh;
                 bw = image_display_size(w, b, content_w, &dw, &dh) ? dw : content_w;
+            } else if (b->kind == RD_VIDEO) {
+                double dh;
+                video_display_size(w, b, content_w, &bw, &dh);
             } else if (b->kind == RD_INPUT) {
-                bw = input_box_width(content_w);
+                bw = control_content_width(cr, w, b, content_w) + edges;
             } else {
                 /* The same max-content measure as any shrink-to-fit box: it also counts
                  * the padding of the boxes between the text and this one (a padded
@@ -405,6 +408,9 @@ static void position_boxes(cairo_t *cr, const browser_window *w, double content_
             } else {
                 gh[bid] = default_h;
             }
+        } else if (b->kind == RD_VIDEO) {
+            double dw;
+            video_display_size(w, b, content_w, &dw, &gh[bid]);
         } else if (b->kind == RD_INPUT) {
             gh[bid] = default_h + 2.0 * UI_INPUT_PAD;
         } else {
@@ -457,7 +463,14 @@ static void position_boxes(cairo_t *cr, const browser_window *w, double content_
     for (size_t i = 0; i < L->npositioned; ++i) {
         size_t bid = L->positioned[i].box_index;
         if (bid < BT_MAX_POSITIONED && in_flow[bid]) continue;
-        L->positioned[keep++] = L->positioned[i];
+        L->positioned[keep] = L->positioned[i];
+        /* The solver puts the MARGIN box at the insets. With its subtree laid out the border box is
+         * known: clips, the transform's pivot, clicks and script geometry all read this rect. */
+        if (L->oof_sub != NULL && bid < L->noof_sub && L->oof_sub[bid].L != NULL) {
+            L->positioned[keep].x = gx[bid];
+            L->positioned[keep].y = gy[bid];
+        }
+        ++keep;
     }
     L->npositioned = keep;
 
@@ -505,6 +518,11 @@ void blit_image_box(cairo_t *cr, browser_window *w, const rd_block *blk,
         cairo_translate(cr, x, y);
         cairo_rectangle(cr, 0.0, 0.0, dw, dh);
         cairo_clip(cr);
+        if (is_frame_href(blk->href)) {
+            blit_frame_box(cr, w, im, dw, dh);
+            cairo_restore(cr);
+            return;
+        }
         switch (of) {
             case CSS_OFI_FILL:
                 /* Stretch to fill box, ignoring aspect ratio. */
@@ -571,11 +589,7 @@ int image_row_rect(const browser_window *w, const rd_block *blk, double left, do
     double box_w = content_w - repl_edges_x(&ed);
     *pending = !image_display_size(w, blk, box_w, dw, dh);
     if (*pending && !placeholder_display_size(w->doc, blk, box_w, dw, dh)) return 0;
-    double ax = 0.0, img_slack = box_w - *dw;
-    if (img_slack > 0.0) {
-        if (blk->text_align == CSS_ALIGN_CENTER)     ax = img_slack / 2.0;
-        else if (blk->text_align == CSS_ALIGN_RIGHT) ax = img_slack;
-    }
+    double ax = repl_row_shift(w->doc, blk, box_w - *dw);
     *x = left + ed.ml + ed.bl + ed.pl + ax;
     *y = ry + ed.mt + ed.bt + ed.pt;
     return 1;
@@ -592,11 +606,14 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
     double dw, dh, ix, iy;
     int pending = 0;
     if (image_row_rect(w, blk, left, ry, content_w, &ix, &iy, &dw, &dh, &pending) && !pending) {
+        repl_fx fx;
+        if (!repl_fx_begin(cr, w, blk, &ed, ix, iy, dw, dh, &fx)) return;
         paint_replaced_frame(cr, w->doc, blk, &ed, ix, iy, dw, dh);
-        if (w->video_host_href != NULL && blk->href != NULL
-            && strcmp(blk->href, w->video_host_href) == 0
-            && blit_video_frame(cr, w, ix, iy, dw, dh)) return;
-        blit_image_box(cr, w, blk, ix, iy, dw, dh);
+        if (w->video_host_href == NULL || blk->href == NULL
+            || strcmp(blk->href, w->video_host_href) != 0
+            || !blit_video_frame(cr, w, ix, iy, dw, dh))
+            blit_image_box(cr, w, blk, ix, iy, dw, dh);
+        repl_fx_end(cr, w, &fx);
         return;
     }
 
@@ -617,11 +634,7 @@ void paint_image_row(cairo_t *cr, browser_window *w, const rd_block *blk,
      * is shown only when it fits inside the reserved box. */
     double pdw, pdh;
     if (placeholder_display_size(w->doc, blk, box_w, &pdw, &pdh)) {
-        double ax = 0.0, slack = box_w - pdw;
-        if (slack > 0.0) {
-            if (blk->text_align == CSS_ALIGN_CENTER)     ax = slack / 2.0;
-            else if (blk->text_align == CSS_ALIGN_RIGHT) ax = slack;
-        }
+        double ax = repl_row_shift(w->doc, blk, box_w - pdw);
         double bx = left + ox + ax, by = ry + oy;
         paint_replaced_frame(cr, w->doc, blk, &ed, bx, by, pdw, pdh);
         /* HTML 4.8.4.4: an unavailable image is its reserved box with its `alt`

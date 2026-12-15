@@ -428,15 +428,16 @@ static void close_inline_boxes(rc_layout *L, rc_state *s, double row_top, double
             double pb = box_pad_px(d->pad_b, d->pad_b_pct, 0.0) + box_edge_px(d->bord_bw);
             double asc = (ib->max_asc > 0.0) ? ib->max_asc : 0.0;
             double desc = (ib->max_desc > 0.0) ? ib->max_desc : 0.0;
-            bx->top = row_top + baseline - asc - pt;
+            bx->top = row_top + baseline - asc - pt - valign_ibox_raise(s, ib);
             bx->h = asc + desc + pt + pb;
         } else if (ib->up + ib->down > 0.0) {
             /* An empty atom sits on the baseline, bottom edge first; one with text has
              * its first line's baseline on the line's baseline (CSS 2.1 10.8.1). The
              * extents were fixed by atoms_extend_line, which also sized the row. */
-            bx->top = row_top + baseline - ib->up;
+            bx->top = row_top + baseline - ib->up - (valign_ibox_raise(s, ib) - ib->raise);
             bx->h = ib->up + ib->down;
         }
+        valign_ibox_offset(s, ib, &bx->x, &bx->top);
         rc_box_copy_decoration(bx, d);
         bx->hidden = (s->hidden_from != 0) ||
                      (d->visibility == CSS_VIS_HIDDEN || d->visibility == CSS_VIS_COLLAPSE);
@@ -478,15 +479,17 @@ static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
                               double *baseline_off) {
     double above0 = *baseline_off, below0 = *h - *baseline_off;
     double above = above0, below = below0;
-    for (int bi = 0; bi < s->n_ibx; ++bi) {
+    /* Innermost first: an atom holding another takes its baseline from it. */
+    for (int bi = s->n_ibx - 1; bi >= 0; --bi) {
         rc_ibox *ib = &s->ibx[bi];
         const pv_box_def *d = ib->def;
         ib->up = ib->down = 0.0;
-        if (d == NULL || d->display != CSS_DISP_INLINE_BLOCK) continue;
+        ib->raise = 0.0;
+        if (d == NULL || (d->display != CSS_DISP_INLINE_BLOCK && !ib->inner_block)) continue;
         double pt = box_pad_px(d->pad_t, d->pad_t_pct, 0.0) + box_edge_px(d->bord_tw);
         double pb = box_pad_px(d->pad_b, d->pad_b_pct, 0.0) + box_edge_px(d->bord_bw);
         size_t fend = (ib->frag1 != (size_t)-1) ? ib->frag1 : L->nfrag;
-        int has_text = (fend > ib->frag0);
+        int has_text = (fend > ib->frag0 || ib->holds_atom);
         if (ib->min_h > 0.0) {
             double bh = ib->min_h + pt + pb;
             double asc = (ib->max_asc > 0.0) ? ib->max_asc : 0.0;
@@ -515,15 +518,35 @@ static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,
         } else {
             continue;
         }
-        if (ib->up > above) above = ib->up;
-        if (ib->down > below) below = ib->down;
+        if (has_text) valign_raise_atom(s, ib);
+        if (valign_feed_parent(s, ib)) continue;
+        /* Its margin box is what the line holds. */
+        double mt = bx_lp_px(d->box_mt, 0, 0.0), mb = bx_lp_px(d->box_mb, 0, 0.0);
+        if (ib->up + mt > above) above = ib->up + mt;
+        if (ib->down + mb > below) below = ib->down + mb;
     }
     *baseline_off = above;
     *h = above + below;
 }
 
+/* The box around every fragment of the line: the first fragment's, or the parent of the outermost
+ * inline-level box that holds it and ends before the line does. */
+static int line_owner(const rc_layout *L, const rc_state *s) {
+    int owner = L->frags[s->line_first].block_id;
+    for (int k = s->n_ibx - 1; k >= 0; --k) {
+        const rc_ibox *ib = &s->ibx[k];
+        if (ib->def != NULL && ib->frag0 == s->line_first && ib->frag1 > ib->frag0 &&
+            ib->frag1 < L->nfrag)
+            owner = ib->def->parent_id;
+    }
+    return owner;
+}
+
 void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
     if (!s->line_open) return;
+    leave_inline_box(L, s, NULL, -1);   /* the atoms still open end with the line */
+    int owned = (L->nfrag > s->line_first);
+    int owner = owned ? line_owner(L, s) : -1;
     /* The line takes the MAX leading of its fragments (CSS 2.1 §10.8): the last
      * block's value must not shrink a taller earlier fragment's line. The two
      * candidates are already in px and are NOT interchangeable factors --
@@ -533,9 +556,11 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
     double natural = (s->line_asc + s->line_desc) * th->line_spacing;
     double h = s->line_any_theme ? natural : 0.0;
     if (s->line_lead_px > h) h = s->line_lead_px;
+    int only_shifted = (s->line_asc <= 0.0 && s->line_desc <= 0.0 &&
+                        (s->line_up + s->line_dn > 0.0 || s->line_edge_h > 0.0));
     /* A line that emitted no fragment at all (an empty block opening a line) still
      * needs a height: fall back to the block's own leading, or the theme's. */
-    if (h <= 0.0) {
+    if (h <= 0.0 && !only_shifted) {
         h = (s->line_scale >= CSS_LINE_ABS_BASE)
             ? bx_line_height_px(s->line_scale, 0.0)
             : (s->line_scale > 0)
@@ -548,10 +573,13 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
      * line-height is tighter than the font: the glyphs overflow both sides. */
     double half_leading = (h - (s->line_asc + s->line_desc)) / 2.0;
     double baseline_off = s->line_asc + half_leading;
+    valign_extend_line(s, &h, &baseline_off);
     atoms_extend_line(L, s, &h, &baseline_off);
+    valign_place_line(L, s, h, baseline_off);
     /* An inline-level box ends at the line end at the latest: its rect needs the
      * row's top, height and baseline, which are only known now. */
     close_inline_boxes(L, s, s->cur_top, h, baseline_off);
+    valign_offset_line(L, s);
     rc_row *r = rc_add_row(L);
     if (r != NULL) {
         r->kind = RC_TEXT; r->top = s->cur_top; r->height = h;
@@ -568,6 +596,7 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
         r->bg_w = s->bg_w;
         r->x_off = s->indent_px;
         r->align = s->align; r->blk = NULL;
+        r->owned = owned; r->owner = owner;
         /* Each fragment carries its own visibility gate, so the ROW only short-
          * circuits when every one of them is hidden (an empty row inherits the box
          * stack's answer). Short-circuiting on the box stack alone would bury a
@@ -584,6 +613,7 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th) {
     s->cur_top += h;
     s->line_open = 0; s->pen_x = 0; s->line_asc = 0; s->line_desc = 0;
     s->line_lead_px = 0.0; s->line_any_theme = 0;
+    s->line_up = s->line_dn = s->line_edge_h = 0.0;
     s->line_first = L->nfrag;
     s->line_atoms = 0;
 }
@@ -651,6 +681,8 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
         f->family = x->family; f->webfont = x->webfont; f->localfont = x->localfont;
         f->transform = x->transform;
         f->letter_spacing = x->letter_spacing; f->valign_dy = x->valign_dy;
+        f->valign_edge = x->valign_edge;
+        f->rel_dx = x->rel_dx; f->rel_dy = x->rel_dy;
         f->shadow_dx = x->shadow_dx; f->shadow_dy = x->shadow_dy;
         f->shadow_color = x->shadow_color; f->opacity = x->opacity;
         f->deco_color = x->deco_color; f->deco_style = x->deco_style;
@@ -665,8 +697,8 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
     s->pen_x += width;
     for (int o = s->ibx_open, guard = 0; o > 0 && guard < RC_IBOX_MAX; o = s->ibx[o - 1].parent, ++guard) {
         rc_ibox *ib = &s->ibx[o - 1];
-        if (fe->ascent > ib->max_asc) ib->max_asc = fe->ascent;
-        if (fe->descent > ib->max_desc) ib->max_desc = fe->descent;
+        if (fe->ascent - x->valign_dy > ib->max_asc) ib->max_asc = fe->ascent - x->valign_dy;
+        if (fe->descent + x->valign_dy > ib->max_desc) ib->max_desc = fe->descent + x->valign_dy;
         double ilead = (s->line_scale > 0) ? bx_line_height_px(s->line_scale, size) : 0.0;
         if (ilead > ib->lead_px) ib->lead_px = ilead;
     }
@@ -675,6 +707,10 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,
      * the generic faces are unchanged; Liberation Sans (Arial) has one. */
     double half_gap = (fe->height - fe->ascent - fe->descent) / 2.0;
     if (!(half_gap > 0.0)) half_gap = 0.0;
+    if (x->valign_dy != 0.0 || x->valign_edge != 0) {
+        valign_note_frag(s, f, fe, half_gap, size, x);
+        return;
+    }
     if (fe->ascent + half_gap  > s->line_asc)  s->line_asc  = fe->ascent + half_gap;
     if (fe->descent + half_gap > s->line_desc) s->line_desc = fe->descent + half_gap;
     /* CSS 2.1 10.8.1: an author `line-height` is a multiple of THIS fragment's

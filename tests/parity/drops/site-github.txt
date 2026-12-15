@@ -1,16 +1,16 @@
 GitHub · Change is constant. GitHub keeps you ahead. · GitHub · GitHub
-CSS drops: 404 declaration(s) dropped, 56 distinct
+CSS drops: 412 declaration(s) dropped, 56 distinct
   count  cause         property                     first value
      25  bad-value     font-stretch                 100%
      24  bad-value     grid-row                     leadingComponent
      22  bad-value     font-size                    (--text-body-size-small)
      20  unknown-prop  stroke-dashoffset            10px
+     20  unknown-prop  -webkit-box-decoration-break clone
+     20  unknown-prop  box-decoration-break         clone
      19  bad-value     grid-auto-rows               max-content auto
      18  unknown-prop  animation-timeline           scroll(self)
      18  bad-value     left                         anchor(left)
      18  bad-value     top                          calc(anchor(bottom) + .25rem)
-     16  unknown-prop  -webkit-box-decoration-break clone
-     16  unknown-prop  box-decoration-break         clone
      16  unknown-prop  text-underline-position      under
      14  unknown-prop  animation-play-state         paused
      12  bad-value     mask-image                   radial-gradient(#000 70%,#0000 71%),linear-gradient(#000 0 0)
@@ -40,10 +40,10 @@ CSS drops: 404 declaration(s) dropped, 56 distinct
       3  bad-value     background                   linear-gradient(to top)
       3  bad-value     flex                         0 100 max-content
       3  unknown-prop  stroke-opacity               1
-      2  bad-value     max-height                   1.5
       2  unknown-prop  font-variant-numeric         lining-nums tabular-nums
-      2  bad-value     height                       1.5
       2  unknown-prop  font-variant-ligatures       contextual
+      2  bad-value     max-height                   1.5
+      2  bad-value     height                       1.5
       2  bad-value     object-position              "50% 100%"
       2  unknown-prop  transform-box                fill-box
       2  bad-value     grid-template-columns        repeat(auto-fit,160px 160px)
@@ -52,8 +52,8 @@ CSS drops: 404 declaration(s) dropped, 56 distinct
       1  unknown-prop  text-anchor                  end
       1  bad-value     align-items                  top
       1  unknown-prop  stroke-linecap               round
-      1  bad-value     visibility                   none
-      1  unknown-prop  background-blend-mode        normal
-      1  bad-value     grid-auto-columns            max-content
       1  unknown-prop  offset                       2px
+      1  unknown-prop  background-blend-mode        normal
+      1  bad-value     visibility                   none
+      1  bad-value     grid-auto-columns            max-content
       1  bad-value     min-height                   2rem 2rem

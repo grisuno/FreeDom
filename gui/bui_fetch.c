@@ -617,6 +617,10 @@ static void live_close(page_live *l) {
     l->imgs_pending = 0;
     gui_net_ctx_retire(l->net_ctx);   /* in-flight requests never touch the window again */
     l->net_ctx = NULL;
+    msp_stop(l->mse);                 /* sound and decoders end now, whatever the worker is doing */
+    msp_unref(l->mse);
+    l->mse = NULL;
+    l->mse_paint_ms = l->mse_paint_cost_ms = 0;
     tab_dispose(l->tab_worker);       /* its running job, if any, is not waited for */
     l->tab_worker = NULL;
     l->js_tick_due_ms = 0;
@@ -677,6 +681,8 @@ static void gui_load_free(gui_load *g) {
     tab_page_free(&g->l.page);
     pgl_css_free(&g->l.css);
     gui_net_ctx_retire(g->nctx);
+    msp_stop(g->mse);
+    msp_unref(g->mse);
     tab_dispose(g->l.t);
     free(g->url);
     free(g);
@@ -710,6 +716,7 @@ static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, c
     seed_session_cookies(t, g->wc.cookies, w->cur_top);
     seed_local_storage(w, t, g->wc.cookies);
     tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */
+    g->mse = mse_for_tab(t);
     tab_set_live_frames(t, 1);                   /* frame_host runs them */
     (void)tab_set_webgl(t, 1, "/proc/self/exe");  /* served only on allow∩js loads (spec/webgl.md) */
     tab_set_viewport(t, gui_viewport_w(w), gui_viewport_h(w));
@@ -921,6 +928,8 @@ void render_apply(browser_window *w, gui_load *g, int allow_js_nav, int keep) {
 
     w->live.tab_worker = g->l.t;
     w->live.net_ctx = g->nctx;
+    w->live.mse = g->mse;
+    g->mse = NULL;
     g->l.t = NULL;
     g->nctx = NULL;
     if (keep) refresh_canvas_slots(w);   /* what the first paint loaded stays; new images join it */

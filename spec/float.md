@@ -691,3 +691,18 @@ Paridad 88.90 → 86.88 (telegram −0.97, slashdot −0.57, ntp −0.49; ningun
   `width` declarado dimensiona la columna. Lo mismo en `open_box` para toda caja que
   encoge al contenido.
 - Sonda: `tests/parity/pages/float-narrow-parent.html`.
+
+## 9. Tanda 126 (2026-12-14): altura que contiene flotantes y anchos ajenos
+
+- **Dado** un bloque que es un contexto de formato (`overflow` ≠ visible, `inline-block`, ítem flex/grid,
+  fuera de flujo), **o** cuyo último hijo en flujo limpia (`:after{display:block;clear:both}`,
+  `<hr style=clear:both>`), **entonces** llega hasta el borde inferior de sus flotantes (CSS 2.1 §10.6.7,
+  §9.5.2): `pv_box_def.holds_floats`, aplicado al cerrar la caja. Un flotante nunca lo lleva: su altura es
+  de su banda y empujaría el flujo.
+- **Dado** un flotante dentro de `div{width:300px}`, **entonces** esos 300 px son su ancho DISPONIBLE, no el
+  suyo (`run_width_in_float`): antes ocupaba la línea entera y quedaba a la izquierda.
+- **Dado** un flotante `auto` que baja de línea, **entonces** conserva su ancho shrink-to-fit acotado por el
+  contenedor, no por el hueco que dejaron los anteriores (`<select>` de 1 px).
+- **Dado** un flotante anidado en una columna con margen negativo, **entonces** se coloca en su columna
+  (`float_in_pulled_column`; barra lateral de Slashdot).
+- Sondas: `float-holds`, `slashdot`. Test: `test_build_holds_floats_flag`.

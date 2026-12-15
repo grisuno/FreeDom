@@ -290,6 +290,12 @@ size_t copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap) {
     if (n + 1 > cap) return (size_t)-1;
     memcpy(dst, s + a, n);
     dst[n] = '\0';
+    /* Any run of whitespace is one token (CSS Syntax 3 section 4.2): a value the author broke over
+     * lines reads like the same one on a line. An escaped newline belongs to its string. */
+    for (size_t i = 0; i < n; ++i) {
+        if (dst[i] == '\\') { ++i; continue; }
+        if (dst[i] == '\t' || dst[i] == '\n' || dst[i] == '\r' || dst[i] == '\f') dst[i] = ' ';
+    }
     return n;
 }
 
@@ -1480,8 +1486,8 @@ int expand_fontfamily(const char *val, css_decl *dst, int cap,
  * family...`. size and family are both required (per CSS); system keywords
  * (`font: caption` etc.) have no size token and drop the whole shorthand (fail
  * closed). An unmentioned style or weight resets to normal (CSS Fonts 4 2.9: `h1{font:16px
- * Arial}` is not bold); variant and line-height stay unset, their initial value has no
- * representation here. A family that maps to no
+ * Arial}` is not bold); the same goes for line-height; variant stays unset, its initial
+ * value has no representation here. A family that maps to no
  * generic bucket keeps the rest of the shorthand (same net effect as the
  * font-family longhand dropping an unknown name). */
 int expand_font(const char *val, css_decl *dst, int cap,
@@ -1521,7 +1527,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
     }
 
     if (!next_ws_token(&p, tok, sizeof tok)) return 0;
-    int line = 0;
+    int line = CSS_LINE_NORMAL;
     char *slash = strchr(tok, '/');
     if (slash != NULL) *slash = '\0';
     int size_abs;
@@ -1529,7 +1535,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
     if (size < 0) return 0;
     if (slash != NULL) {
         line = interp_lineheight(slash + 1);
-        if (line < 0) return 0;   /* a present but invalid line-height: all invalid */
+        if (line == -1) return 0;   /* a present but invalid line-height: all invalid */
     }
 
     while (*p == ' ' || *p == '\t') ++p;
@@ -1543,7 +1549,7 @@ int expand_font(const char *val, css_decl *dst, int cap,
     if (variant >= 0) { dst[n].prop = P_FONT_VARIANT; dst[n].ival = variant; ++n; }
     dst[n].prop = P_FONTSIZE; dst[n].ival = size;     ++n;
     dst[n].prop = P_FONTABS;  dst[n].ival = size_abs; ++n;
-    if (line > 0)     { dst[n].prop = P_LINEHEIGHT;   dst[n].ival = line;    ++n; }
+    if (line != 0)    { dst[n].prop = P_LINEHEIGHT;   dst[n].ival = line;    ++n; }
     if (fam > 0)      { dst[n].prop = P_FONTFAMILY;   dst[n].ival = fam;     ++n; }
     /* The shorthand's first family name rides along for @font-face matching,
      * like the longhand's companion (spec/webfont.md). No room left degrades

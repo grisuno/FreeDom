@@ -119,9 +119,10 @@ typedef struct sv_image {
  * never leaves a half-filled image. Reentrant; allocates nothing. */
 sv_status sv_parse(const char *markup, size_t len, sv_image *out);
 
-/* Like sv_parse, but seeds the root (default) fill of shapes that declare no fill of
- * their own -- the CSS `fill` resolved on the <svg> element (0xRRGGBB, or
- * CC_COLOR_CURRENT for currentColor). sv_parse is exactly sv_parse_ex(..., black). */
+/* Like sv_parse for the markup of an INLINE <svg>: seeds the root (default) fill of shapes that
+ * declare no fill of their own -- the CSS `fill` resolved on the <svg> element (0xRRGGBB, or
+ * CC_COLOR_CURRENT for currentColor) -- and leaves out the opacity and transform of the root's
+ * `style`, which belong to its CSS box. */
 sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill);
 
 /* Maps the image's user space onto the destination rect [dx, dy, dw, dh] the way a

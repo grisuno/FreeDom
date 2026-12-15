@@ -181,6 +181,7 @@ static void frames_apply(browser_window *w, const tab_page *page) {
     if (w->live.frames == NULL) {
         w->live.frames = fh_new(w->cur_top, gui_async_fetch, w->live.net_ctx, gui_frame_top_msg, w);
         fh_set_media_decoder(w->live.frames, mf_decode_media);
+        fh_set_media_engine(w->live.frames, mse_for_frame, mse_close_frame);
         fh_set_window_hooks(w->live.frames, gui_frame_uid, gui_frame_win, w);
         fh_set_port_hook(w->live.frames, gui_port_hook, w, w->live.uid);
         w->live.frames_con = 0;
@@ -977,7 +978,7 @@ const rd_block *input_in_layout(cairo_t *cr, const browser_window *w, const rc_l
         double rw = (r->bg_w > 0.0) ? r->bg_w : content_w;
         double bw = (b->input_type == PV_IN_SUBMIT || b->input_type == PV_IN_BUTTON)
                     ? button_box_width(cr, th, b, rw)
-                    : input_field_width(w, b, rw);
+                    : input_field_width(cr, w, b, rw);
         /* The row's own x offset: a control re-seated inside a box is there, not
          * at the page's left edge. */
         double bx = left + r->x_off;

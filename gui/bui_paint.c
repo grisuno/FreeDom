@@ -706,43 +706,13 @@ static void paint_deco_line(cairo_t *cr, double x0, double x1, double ly,
     }
 }
 
-/* Draws one SVG block into an arbitrary rect. Shared by the row painter and the
- * inline-fragment painter so an <svg> looks the same whether it owns a row or
- * flows inside a line. cur is the resolved currentColor. */
-static void paint_svg_at(cairo_t *cr, const rd_block *blk, int cur,
-                         double dx, double dy, double dw, double dh) {
-    if (blk == NULL || blk->text == NULL) return;
-    /* Parse per paint: the markup is small, the parser is pure and bounded, and
-     * keeping no cache means a re-render can never paint stale geometry. */
-    sv_image *img = (sv_image *)calloc(1, sizeof *img);
-    if (img == NULL) return;
-    /* A shape nobody gave a `fill` is black (SVG 2 13.3), whatever the text colour around it:
-     * an icon follows the text only by saying `currentColor`, in the markup or in CSS (the
-     * worker writes a CSS fill into the markup). */
-    if (sv_parse_ex(blk->text, strlen(blk->text), img, 0x000000) == SV_OK)
-        svp_draw(cr, img, dx, dy, dw, dh, cur);
-    free(img);
-}
-
-/* Resolves currentColor for a replaced element: the run's own author colour when
- * it has one, else the theme's text colour, so a monochrome icon matches the
- * prose around it in every theme. */
-static int replaced_current_color(const browser_window *w, const rd_block *blk) {
-    if (blk != NULL && blk->fg_rgb >= 0) return blk->fg_rgb;
-    ui_rgb tc = w->theme.text;
-    return ((int)(tc.r * 255.0 + 0.5) << 16)
-         | ((int)(tc.g * 255.0 + 0.5) << 8)
-         |  (int)(tc.b * 255.0 + 0.5);
-}
-
 /* Paints an inline-level replaced fragment at (x, y) in its resolved size. */
 static void paint_inline_replaced(cairo_t *cr, browser_window *w,
                                   const rc_frag *f, double x, double y) {
     const rd_block *blk = f->repl;
     if (blk == NULL || f->repl_w <= 0.0 || f->repl_h <= 0.0) return;
     if (blk->kind == RD_SVG) {
-        paint_svg_at(cr, blk, replaced_current_color(w, blk),
-                     x, y, f->repl_w, f->repl_h);
+        paint_svg_box(cr, w, blk, x, y, f->repl_w, f->repl_h, 0.0);
         return;
     }
     if (blk->kind == RD_IMAGE) {
@@ -754,8 +724,11 @@ static void paint_inline_replaced(cairo_t *cr, browser_window *w,
         double cw = f->repl_w - repl_edges_x(&ed), ch = f->repl_h - repl_edges_y(&ed);
         if (cw < 1.0 || ch < 1.0) return;
         double cx = x + ed.ml + ed.bl + ed.pl, cy = y + ed.mt + ed.bt + ed.pt;
+        repl_fx fx;
+        if (!repl_fx_begin(cr, w, blk, &ed, cx, cy, cw, ch, &fx)) return;
         paint_replaced_frame(cr, w->doc, blk, &ed, cx, cy, cw, ch);
         blit_image_box(cr, w, blk, cx, cy, cw, ch);
+        repl_fx_end(cr, w, &fx);
         return;
     }
     if (blk->kind == RD_INPUT) {
@@ -926,8 +899,7 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
     if (r->kind == RC_SVG && r->blk != NULL && r->blk->text != NULL) {
         double dw = (r->bg_w > 0.0) ? r->bg_w : content_w;
         double dx = left + r->x_off;
-        paint_svg_at(cr, r->blk, replaced_current_color(w, r->blk),
-                     dx, ry, dw, r->height);
+        paint_svg_box(cr, w, r->blk, dx, ry, dw, r->height, content_w);
         return;
     }
     /* A replaced row placed in a flex/grid column carries its column offset in
@@ -943,7 +915,11 @@ void paint_content_row_ex(cairo_t *cr, browser_window *w, const rc_layout *L,
     if (r->kind == RC_VIDEO) {
         if (r->blk != NULL) {
             double cw = (r->bg_w > 0.0) ? r->bg_w : content_w;
-            paint_video_row(cr, w, r->blk, left + r->x_off, ry, cw, r->height);
+            double vx, vy, vw, vh;
+            video_row_rect(w, r->blk, left + r->x_off, ry, cw, &vx, &vy, &vw, &vh);
+            repl_edges ed = replaced_edges(w->doc, r->blk, cw);
+            paint_replaced_frame(cr, w->doc, r->blk, &ed, vx, vy, vw, vh);
+            paint_video_row(cr, w, r->blk, vx, vy, vw, vh);
             return;
         }
     }
@@ -1128,13 +1104,17 @@ int ov_box_clips(const pv_box_def *d) {
 }
 
 /* Walks the ancestor chain of block_id and collects overflow:hidden box IDs
- * into out[] (outermost first). Returns count, limited to OV_MAX_DEPTH. */
+ * into out[] (outermost first). Returns count, limited to OV_MAX_DEPTH. A clipping box between an
+ * absolute box and its containing block does not clip it (CSS Overflow 3 2.2). */
 int ov_collect_chain(const rd_doc *doc, int block_id, int *out, int cap) {
-    int tmp[OV_MAX_DEPTH], n = 0;
+    int tmp[OV_MAX_DEPTH], n = 0, seek_cb = 0;
     for (int id = block_id; id >= 0 && n < cap; ) {
         const pv_box_def *d = rd_box_at(doc, (size_t)id);
         if (d == NULL) break;
-        if (ov_box_clips(d)) tmp[n++] = id;
+        if (d->position != CSS_POS_UNSET && d->position != CSS_POS_STATIC) seek_cb = 0;
+        else if (seek_cb && box_is_transformed(d)) seek_cb = 0;
+        if (!seek_cb && ov_box_clips(d)) tmp[n++] = id;
+        if (d->position == CSS_POS_ABSOLUTE) seek_cb = 1;
         /* No overflow clip above a viewport-pinned fixed box applies to it: its
          * containing block is the viewport (CSS Overflow 3 §2.3). */
         if (d->position == CSS_POS_FIXED &&

@@ -3051,6 +3051,27 @@ static void test_ro_real_reports_size_changes(void **state) {
     jg_free(&t);
 }
 
+/* CSSOM View 13.1: a viewport that changed size fires `resize` at the window. A frame learns its
+ * box after its scripts ran (spec/frame_broker.md section 9) and this is how they notice. */
+static void test_viewport_change_fires_resize(void **state) {
+    fixture *f = (fixture *)*state;
+    assert_int_equal(jt_enable_observers(f->ctx), JD_OK);
+    EXPECT(f, "globalThis.__rz=[]; addEventListener('resize',function(){ __rz.push(innerWidth+'x'+innerHeight); });"
+              "__rz.length", "0");
+    static const int32_t size[4][2] = { { 1920, 1080 }, { 600, 400 }, { 600, 400 }, { 600, 300 } };
+    static const char *const want[4] = { "", "600x400", "600x400", "600x400,600x300" };
+    for (int i = 0; i < 4; ++i) {
+        jg_table t;
+        jg_init(&t);
+        t.view_w = size[i][0]; t.view_h = size[i][1]; t.doc_w = size[i][0]; t.doc_h = 3000;
+        assert_int_equal(jd_set_geometry(f->ctx, &t), JD_OK);
+        assert_int_equal(jt_geometry_changed(f->ctx), JD_OK);
+        EXPECT(f, "__rz.join()", want[i]);
+        assert_int_equal(jd_set_geometry(f->ctx, NULL), JD_OK);
+        jg_free(&t);
+    }
+}
+
 /* Real IntersectionObserver (spec/js_observers.md): on a trusted page the observer reports
  * the element's laid-out rect against the real viewport (+ rootMargin), and re-evaluates
  * when the parent re-installs geometry after a scroll -- lazy loaders fire on scroll. */
@@ -4605,6 +4626,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_geom_absent_is_zero, setup, teardown),
         cmocka_unit_test_setup_teardown(test_geom_installed_is_real, setup, teardown),
         cmocka_unit_test_setup_teardown(test_geom_offset_parent_chain, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_viewport_change_fires_resize, setup, teardown),
         cmocka_unit_test_setup_teardown(test_io_real_follows_scroll, setup, teardown),
         cmocka_unit_test_setup_teardown(test_ro_real_reports_size_changes, setup, teardown),
         cmocka_unit_test_setup_teardown(test_repl_api_is_repl_only_and_nondestructive, setup, teardown),

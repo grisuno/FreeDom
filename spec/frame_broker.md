@@ -205,3 +205,12 @@ Caso: el desafío de reCAPTCHA (`bframe`, `name="c-x"`) hace `parent.frames["a-x
 - **Origen real:** un frame cuya URL redirige es el documento del destino: `tab_report_final_url` lo
   informa el fetcher y `fbk_set_url` corrige el origen antes de procesar ningún mensaje suyo. El pintor
   sigue nombrándolo por el `src` que pidió la página.
+
+## 12. Viewport del frame = caja pintada (tanda 126)
+
+- **Dado** un iframe, **entonces** su viewport es el tamaño con que se pinta (`frame_view_size`, la misma
+  función para pintor y puntero), nunca 300×150 escalado; sin tamaño declarado valen `PV_FRAME_DEF_W/H`
+  o su `aspect-ratio` (`frame_auto_height`).
+- **Dado** que ese tamaño cambia, **entonces** la página recibe `resize` en su ventana
+  (`test_viewport_change_fires_resize`); un reproductor que se coloca con `innerHeight` lo necesita.
+- Su motor MSE: `spec/mse.md`.

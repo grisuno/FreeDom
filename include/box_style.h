@@ -159,8 +159,9 @@ const char *bx_display_name(bx_display d);
  * inset_r are the left/right insets (padding + non-auto margin of that side);
  * width_cap is the content-width cap (min of width/max-width already resolved, 0 =
  * none); center is 1 for `margin: 0 auto` (both horizontal margins auto + a width
- * cap). Pure, no allocation. Negative insets are clamped to 0; avail_w < 1 is
- * raised to 1; the result always has content_w >= 1 and x_off >= 0. With no box
+ * cap). Pure, no allocation. A negative inset (a negative margin, CSS 2.1 10.3.3) pulls that edge
+ * outward: x_off may be negative and content_w exceed avail_w; a non-finite one is 0. avail_w < 1
+ * is raised to 1; the result always has content_w >= 1. With no box
  * (inset_l=inset_r=0, width_cap=0) it returns x_off 0 and content_w == avail_w. */
 bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,
                    double avail_w);

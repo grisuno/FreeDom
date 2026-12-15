@@ -138,6 +138,8 @@ typedef struct decoder_ctx {
     AVPacket        *pkt;
     int64_t          pts_offset_us; /* running sum of segment durations */
     int              eos_sent;      /* have we sent MD_EOS after MD_FLUSH? */
+    AVRational       vtb, atb;      /* time bases of the last segment (what a drain rescales by) */
+    int64_t          shift_us;      /* MD_OFFSET; outlives the stream */
     /* Audio */
     int audio_stream_idx;
     int audio_sample_rate;
@@ -158,6 +160,27 @@ static void decoder_close(decoder_ctx *dc) {
     dc->stream_idx = -1;
     dc->audio_stream_idx = -1;
     dc->out_fd = -1;
+}
+
+/* Opens the picture codec of the stream decoder_init found (an audio-only stream has none). */
+static int video_init(decoder_ctx *dc) {
+    AVCodecParameters *vpar = dc->fmt_ctx->streams[dc->stream_idx]->codecpar;
+    const AVCodec *vcodec = avcodec_find_decoder(vpar->codec_id);
+    if (vcodec == NULL) { send_error(dc->out_fd, "unsupported video codec"); return -1; }
+    dc->video_codec_ctx = avcodec_alloc_context3(vcodec);
+    if (dc->video_codec_ctx == NULL) { send_error(dc->out_fd, "OOM video codec ctx"); return -1; }
+    if (avcodec_parameters_to_context(dc->video_codec_ctx, vpar) < 0
+        || avcodec_open2(dc->video_codec_ctx, vcodec, NULL) < 0) {
+        send_error(dc->out_fd, "video codec init failed");
+        return -1;
+    }
+    dc->w = dc->video_codec_ctx->width;
+    dc->h = dc->video_codec_ctx->height;
+    size_t bytes = mcv_video_bytes(dc->w, dc->h);
+    if (bytes == 0) { send_error(dc->out_fd, "invalid video dimensions"); return -1; }
+    dc->rgb = (uint8_t *)malloc(bytes);
+    if (dc->rgb == NULL) { send_error(dc->out_fd, "OOM frames"); return -1; }
+    return 0;
 }
 
 /* Initialises the decoder from the first TS segment bytes. The caller passes
@@ -183,23 +206,13 @@ static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len) {
             && dc->audio_stream_idx < 0)
             dc->audio_stream_idx = (int)i;
     }
-    if (dc->stream_idx < 0) {
-        send_error(dc->out_fd, "no video stream found");
+    if (dc->stream_idx < 0 && dc->audio_stream_idx < 0) {
+        send_error(dc->out_fd, "no audio or video stream found");
         return -1;
     }
     dc->has_audio = (dc->audio_stream_idx >= 0) ? 1 : 0;
 
-    /* Open video decoder. */
-    AVCodecParameters *vpar = dc->fmt_ctx->streams[dc->stream_idx]->codecpar;
-    const AVCodec *vcodec = avcodec_find_decoder(vpar->codec_id);
-    if (vcodec == NULL) { send_error(dc->out_fd, "unsupported video codec"); return -1; }
-    dc->video_codec_ctx = avcodec_alloc_context3(vcodec);
-    if (dc->video_codec_ctx == NULL) { send_error(dc->out_fd, "OOM video codec ctx"); return -1; }
-    if (avcodec_parameters_to_context(dc->video_codec_ctx, vpar) < 0
-        || avcodec_open2(dc->video_codec_ctx, vcodec, NULL) < 0) {
-        send_error(dc->out_fd, "video codec init failed");
-        return -1;
-    }
+    if (dc->stream_idx >= 0 && video_init(dc) != 0) return -1;
 
     /* Open audio decoder, if present. */
     if (dc->audio_stream_idx >= 0) {
@@ -218,19 +231,11 @@ static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len) {
         }
     }
 
-    dc->w = dc->video_codec_ctx->width;
-    dc->h = dc->video_codec_ctx->height;
-    if (mcv_video_bytes(dc->w, dc->h) == 0) {
-        send_error(dc->out_fd, "invalid video dimensions");
-        return -1;
-    }
-
     /* Allocate frames. */
     dc->frame       = av_frame_alloc();
-    dc->rgb         = (uint8_t *)malloc(mcv_video_bytes(dc->w, dc->h));
     dc->audio_frame = av_frame_alloc();
     dc->pkt         = av_packet_alloc();
-    if (dc->frame == NULL || dc->rgb == NULL || dc->audio_frame == NULL || dc->pkt == NULL) {
+    if (dc->frame == NULL || dc->audio_frame == NULL || dc->pkt == NULL) {
         send_error(dc->out_fd, "OOM frames");
         return -1;
     }
@@ -247,9 +252,15 @@ static int64_t frame_pts_us(const AVFrame *f, AVRational tb, int64_t fallback) {
     return av_rescale_q(f->pts, tb, (AVRational){1, 1000000});
 }
 
+/* Hostile times must not overflow: the sum wraps in unsigned arithmetic. */
+static int64_t shifted(int64_t pts_us, int64_t by_us) {
+    return (int64_t)((uint64_t)pts_us + (uint64_t)by_us);
+}
+
 /* Converts the current dc->frame (YUV) to BGRA and sends it as MD_FRAME with
  * the given PTS in microseconds. */
 static void send_video_frame(decoder_ctx *dc, int64_t pts_us) {
+    pts_us = shifted(pts_us, dc->shift_us);
     if (mcv_video(&dc->sws, dc->frame, dc->rgb, dc->w, dc->h) != 0) return;
     uint8_t tag = MD_FRAME;
     int32_t w32 = (int32_t)dc->w, h32 = (int32_t)dc->h;
@@ -267,6 +278,7 @@ static void send_video_frame(decoder_ctx *dc, int64_t pts_us) {
  * AAC decoder's native output) is converted; other formats emit silence of
  * the right duration so the audio clock stays continuous. */
 static void send_audio_frame(decoder_ctx *dc, int64_t pts_us) {
+    pts_us = shifted(pts_us, dc->shift_us);
     int rate = dc->audio_sample_rate > 0 ? dc->audio_sample_rate : 44100;
     int ch = dc->audio_channels > 0 ? dc->audio_channels : 2;
     size_t pcm_bytes = mcv_pcm_bytes(dc->audio_frame->nb_samples, ch);
@@ -293,7 +305,7 @@ static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len) {
         if (decoder_init(dc, data, len) != 0) return -1;
         /* Send MD_STREAM_INFO to parent. */
         uint8_t tag = MD_STREAM_INFO;
-        int32_t codec = (int32_t)dc->video_codec_ctx->codec_id;
+        int32_t codec = dc->video_codec_ctx != NULL ? (int32_t)dc->video_codec_ctx->codec_id : 0;
         int32_t w32 = (int32_t)dc->w, h32 = (int32_t)dc->h;
         int32_t ha32 = (int32_t)dc->has_audio;
         write_full(dc->out_fd, &tag, 1);
@@ -319,18 +331,24 @@ static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len) {
         if (t == AVMEDIA_TYPE_VIDEO && seg_vstream < 0) seg_vstream = (int)i;
         if (t == AVMEDIA_TYPE_AUDIO && seg_astream < 0) seg_astream = (int)i;
     }
-    if (seg_vstream < 0) {
+    if (dc->video_codec_ctx == NULL) seg_vstream = -1;   /* codecs the stream started without */
+    if (dc->audio_codec_ctx == NULL) seg_astream = -1;
+    if (seg_vstream < 0 && seg_astream < 0) {
         mem_close(&seg_fmt);
-        return 0; /* no video in this segment, not an error */
+        return 0; /* nothing to play in this segment, not an error */
     }
 
     /* v2: PTS come from THIS segment's stream time bases. v1 applied the
      * first segment's time base to every later one, corrupting the clock as
      * soon as stream indices or time bases differed. */
-    AVRational vtb = seg_fmt->streams[seg_vstream]->time_base;
+    AVRational vtb = (seg_vstream >= 0) ? seg_fmt->streams[seg_vstream]->time_base
+                                        : (AVRational){1, 1000000};
     AVRational atb = (seg_astream >= 0)
                      ? seg_fmt->streams[seg_astream]->time_base
                      : (AVRational){1, 1000000};
+
+    dc->vtb = vtb;
+    dc->atb = atb;
 
     /* Send queued packets through the persistent codec contexts. */
     while (av_read_frame(seg_fmt, dc->pkt) >= 0) {
@@ -373,6 +391,35 @@ static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len) {
 
     mem_close(&seg_fmt);
     return nframes;
+}
+
+/* Sends every frame the codecs still hold. A drained codec accepts no further segment. */
+static void drain(decoder_ctx *dc) {
+    if (dc->video_codec_ctx != NULL) {
+        avcodec_send_packet(dc->video_codec_ctx, NULL);
+        while (avcodec_receive_frame(dc->video_codec_ctx, dc->frame) >= 0) {
+            int64_t pts = frame_pts_us(dc->frame, dc->vtb, dc->pts_offset_us);
+            send_video_frame(dc, pts);
+            dc->pts_offset_us = pts + 40000;
+            av_frame_unref(dc->frame);
+        }
+    }
+    if (dc->audio_codec_ctx != NULL) {
+        avcodec_send_packet(dc->audio_codec_ctx, NULL);
+        while (avcodec_receive_frame(dc->audio_codec_ctx, dc->audio_frame) >= 0) {
+            send_audio_frame(dc, frame_pts_us(dc->audio_frame, dc->atb, dc->pts_offset_us));
+            av_frame_unref(dc->audio_frame);
+        }
+    }
+}
+
+/* Ready for a stream of another configuration; the pipe and the shift stay. */
+static void restart(decoder_ctx *dc) {
+    int fd = dc->out_fd;
+    int64_t shift = dc->shift_us;
+    decoder_close(dc);
+    dc->out_fd = fd;
+    dc->shift_us = shift;
 }
 
 /* --- main decoder loop --- */
@@ -430,32 +477,26 @@ void media_decoder_run(int out_fd, int cmd_fd) {
             free(data);
             if (fr < 0) {
                 /* Fatal: reset the decoder for the next stream. */
-                decoder_close(&dc);
-                dc.out_fd = out_fd;
-                dc.stream_idx = -1;
+                restart(&dc);
             }
+            continue;
+        }
+
+        if (cmd == MD_OFFSET) {
+            if (read_full(cmd_fd, &dc.shift_us, sizeof dc.shift_us) != 0) break;
+            continue;
+        }
+
+        if (cmd == MD_NEW_STREAM) {
+            drain(&dc);
+            restart(&dc);
             continue;
         }
 
         if (cmd == MD_FLUSH) {
             /* End of stream: drain both codecs (the ONLY place a NULL packet
              * is sent — a drained codec cannot accept further segments). */
-            if (dc.video_codec_ctx != NULL) {
-                avcodec_send_packet(dc.video_codec_ctx, NULL);
-                while (avcodec_receive_frame(dc.video_codec_ctx, dc.frame) >= 0) {
-                    send_video_frame(&dc, dc.pts_offset_us);
-                    dc.pts_offset_us += 40000;
-                    av_frame_unref(dc.frame);
-                }
-            }
-            if (dc.audio_codec_ctx != NULL) {
-                avcodec_send_packet(dc.audio_codec_ctx, NULL);
-                while (avcodec_receive_frame(dc.audio_codec_ctx, dc.audio_frame) >= 0) {
-                    send_audio_frame(&dc, dc.pts_offset_us);
-                    av_frame_unref(dc.audio_frame);
-                }
-            }
-
+            drain(&dc);
             uint8_t tag = MD_EOS;
             write_full(out_fd, &tag, 1);
             dc.eos_sent = 1;

@@ -422,6 +422,19 @@ pv_input_type classify_input(const char *type) {
     return PV_IN_TEXT;
 }
 
+/* The non-negative integer of a field's size attribute, saturated at PV_CTL_MAX; 0 = none or
+ * unusable (HTML 2.4.4.2, where zero falls back to the default too). */
+int control_chars(lxb_dom_element_t *el, const char *name) {
+    char *v = attr_dup(el, name, strlen(name));
+    if (v == NULL) return 0;
+    const char *p = v;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f') ++p;
+    int n = 0;
+    for (; *p >= '0' && *p <= '9' && n < PV_CTL_MAX; ++p) n = n * 10 + (*p - '0');
+    free(v);
+    return (n > PV_CTL_MAX) ? PV_CTL_MAX : n;
+}
+
 /* Fills owned label/name/value for a control element and its classified type,
  * plus the checked state (-1, 0, 1) and the pipe-separated options string for
  * <select>. Returns 0, or -1 on OOM (caller frees whatever is non-NULL). */
