@@ -5,6 +5,7 @@
 
 #define _GNU_SOURCE
 
+#include "webcrypto.h"
 #include "tab_internal.h"
 
 static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
@@ -543,6 +544,7 @@ void tab_worker_run(int rfd, int wfd) {
     tzset();
     js_prime_stack_limit();   /* getrlimit is not allowed once seccomp is on */
     wg_prime_stack();         /* nor is WAMR's /proc/self/maps + getrlimit probe (spec/js_wasm.md) */
+    wcr_prime();              /* nor libcrypto's lazy provider/config loading (spec/webcrypto.md) */
     {   /* operator debugging prelude: open() is not allowed once seccomp is on either */
         const char *pre = getenv("FREEDOM_JS_PRELUDE");
         FILE *pf = (pre != NULL && pre[0] != '\0') ? fopen(pre, "rb") : NULL;

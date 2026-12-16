@@ -1,10 +1,10 @@
 # `src/css_dispatch.c`
 
-> Source: [src/css_dispatch.c:1](../../src/css_dispatch.c#L1) | language `c` | coverage 33.3% | [API index](../index.md)
+> Source: [src/css_dispatch.c:1](../../src/css_dispatch.c#L1) | language `c` | coverage 22.2% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`multiplying`](#multiplying), [`written`](#written), [`slots`](#slots), [`sentinel`](#sentinel), [`here`](#here), [`interpret_prop`](#interpret_prop), [`drop_record`](#drop_record), [`raw_add`](#raw_add)
+- **Functions:** [`multiplying`](#multiplying), [`written`](#written), [`slots`](#slots), [`sentinel`](#sentinel), [`here`](#here), [`drop_record`](#drop_record), [`raw_add`](#raw_add), [`interpret_prop`](#interpret_prop)
 
 ## Call Graph
 
@@ -20,7 +20,6 @@ flowchart LR
     n_src_css_dispatch_c__written(["written"])
     n_src_css_dispatch_c__sentinel(["sentinel"])
     n_src_css_internal_h__css_wide_keyword["css_internal.css_wide_keyword"]
-    n_src_css_dispatch_c__interpret_prop(["interpret_prop"])
     n_src_css_dispatch_c__drop_record(["drop_record"])
     n_src_css_dispatch_c__raw_add(["raw_add"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
@@ -31,9 +30,6 @@ flowchart LR
     n_src_css_dispatch_c__written -.-> n_gui_bui_tabs_c__strcmp
     n_src_css_dispatch_c__written -.-> n_src_css_internal_h__next_ws_token
     n_src_css_dispatch_c__sentinel -.-> n_src_css_internal_h__css_wide_keyword
-    n_src_css_dispatch_c__interpret_prop -.-> n_gui_bui_tabs_c__strcmp
-    n_src_css_dispatch_c__interpret_prop -.-> n_include_css_select_h__csel_ci_eq
-    n_src_css_dispatch_c__interpret_prop -.-> n_src_css_internal_h__css_wide_keyword
     n_src_css_dispatch_c__drop_record -.-> n_gui_bui_tabs_c__strcmp
     n_src_css_dispatch_c__raw_add -.-> n_src_wamr_glue_c__memcpy
 ```
@@ -130,7 +126,7 @@ flowchart LR
 
 ### `here`
 
-`function` | [src/css_dispatch.c:677](../../src/css_dispatch.c#L677)
+`function` | [src/css_dispatch.c:683](../../src/css_dispatch.c#L683)
 
 ```c
 * servers have no form here (fail closed). */ int o = csel_ci_eq(val, "none") ? CSS_SVG_PAINT_NONE : interp_color(val);
@@ -146,47 +142,11 @@ flowchart LR
 
 ---
 
-<a id="interpret_prop"></a>
-
-### `interpret_prop`
-
-`function` | [src/css_dispatch.c:985](../../src/css_dispatch.c#L985)
-
-```c
-int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap, int *known)
-```
-
-The two value-level rules that hold for EVERY property, applied once around the dispatch so no per-property branch has to remember them.
-
-Order matters: the dispatch runs first, so a property whose own grammar happens to define one of these spellings keeps its meaning.
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `prop` | `char *` |  |  |
-| `val` | `char *` |  |  |
-| `dst` | `css_decl *` |  |  |
-| `cap` | `int` |  |  |
-| `CSS_URL_MAX` | `char (*urltab)[ ]` |  |  |
-| `nurl` | `size_t *` |  |  |
-| `urlcap` | `size_t` |  |  |
-| `CSS_URL_MAX` | `char (*contenttab)[ ]` |  |  |
-| `ncontent` | `size_t *` |  |  |
-| `contentcap` | `size_t` |  |  |
-| `known` | `int *` |  |  |
-
-**Returns:** `int`
-
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`css_wide_keyword`](src.css_internal.h.md#css_wide_keyword)
-
----
-
 <a id="drop_record"></a>
 
 ### `drop_record`
 
-`function` | [src/css_dispatch.c:1033](../../src/css_dispatch.c#L1033)
+`function` | [src/css_dispatch.c:1058](../../src/css_dispatch.c#L1058)
 
 ```c
 void drop_record(css_drop_log *log, const char *prop, const char *val, int cause)
@@ -213,7 +173,7 @@ Records one dropped declaration, coalescing by (property, cause).
 
 ### `raw_add`
 
-`function` | [src/css_dispatch.c:1059](../../src/css_dispatch.c#L1059)
+`function` | [src/css_dispatch.c:1084](../../src/css_dispatch.c#L1084)
 
 ```c
 int raw_add(css_sheet *sh, const char *a, size_t al, const char *b, size_t bl)
@@ -234,5 +194,35 @@ Stores "a\0b" in the sheet's raw pool; returns its index, or -1 (bound/OOM).
 **Returns:** `int`
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---
+
+<a id="interpret_prop"></a>
+
+### `interpret_prop`
+
+`function` | [src/css_dispatch.c:1104](../../src/css_dispatch.c#L1104)
+
+```c
+int interpret_prop(const char *prop, const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap, int *known)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `prop` | `char *` |  |  |
+| `val` | `char *` |  |  |
+| `dst` | `css_decl *` |  |  |
+| `cap` | `int` |  |  |
+| `CSS_URL_MAX` | `char (*urltab)[ ]` |  |  |
+| `nurl` | `size_t *` |  |  |
+| `urlcap` | `size_t` |  |  |
+| `CSS_URL_MAX` | `char (*contenttab)[ ]` |  |  |
+| `ncontent` | `size_t *` |  |  |
+| `contentcap` | `size_t` |  |  |
+| `known` | `int *` |  |  |
+
+**Returns:** `int`
 
 ---

@@ -98,6 +98,21 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `AM_MAX_ROWS` (macro, line 24) `#define AM_MAX_ROWS`
 - Imported by: `fuzz/fuzz_app_menu.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/app_menu.c`, `tests/test_app_menu.c`
 
+## include/audio_sink.h
+- Doc: aus_play: #define AUS_PIPE_HLS (1 << 20)      /* ~6 s of 44.1 kHz stereo: absorbs catch-up...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `aus_sink` (struct, line 22)
+  - `pid` (type_alias, line 21) `typedef struct aus_sink { pid_t pid;`
+  - `aus_init` (function, line 31) `void aus_init(aus_sink *s, int pipe_bytes);`
+  - `aus_play` (function, line 33) `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms);`
+  - `aus_stop` (function, line 35) `void aus_stop(aus_sink *s);`
+  - `FREEDOM_AUDIO_SINK_H` (macro, line 2) `#define FREEDOM_AUDIO_SINK_H`
+  - `AUS_PIPE_HLS` (macro, line 19) `#define AUS_PIPE_HLS`
+  - `AUS_PIPE_LIVE` (macro, line 20) `#define AUS_PIPE_LIVE`
+- Imported by: `gui/bui_window.h`, `src/audio_sink.c`, `src/mse_player.c`
+
 ## include/block_flow.h
 - Doc: block_flow (bf_) -- vertical margin collapsing for block-level boxes.
 - Layer: utility
@@ -140,7 +155,7 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `bx_edges` (struct, line 46)
   - `bx_box` (struct, line 50)
   - `bx_hplace` (struct, line 63)
-  - `bx_bg_layer` (struct, line 327)
+  - `bx_bg_layer` (struct, line 328)
   - `bx_display` (enum, line 35)
   - `bx_status` (enum, line 56)
   - `bx_ua_tag` (enum, line 84)
@@ -148,25 +163,25 @@ Pages: [KB_include.md](KB_include.md), [KB_include_p2.md](KB_include_p2.md), [KB
   - `left` (type_alias, line 46) `typedef struct bx_edges { double top, right, bottom, left;`
   - `display` (type_alias, line 49) `typedef struct bx_box { bx_display display;`
   - `x_off` (type_alias, line 63) `typedef struct bx_hplace { double x_off;`
-  - `nat_h` (type_alias, line 327) `typedef struct bx_bg_layer { double nat_w, nat_h;`
+  - `nat_h` (type_alias, line 328) `typedef struct bx_bg_layer { double nat_w, nat_h;`
   - `box` (function, line 115) `* in_list nonzero when the block sits inside a list item: it then takes * the <li> box (zero margin), keeping items...`
   - `BX_TROLE_NONE` (function, line 144) `* BX_TROLE_NONE (an unrecognised element joins no table -- fail closed). */ bx_table_role bx_table_role_of(const...`
   - `bx_display_name` (function, line 156) `const char *bx_display_name(bx_display d);`
-  - `bx_width_cap` (function, line 182) `double bx_width_cap(int w_px, int w_pct, double avail_w);`
-  - `bx_width_cap2` (function, line 187) `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w);`
-  - `bx_replaced_box` (function, line 206) `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double avail_w, double *out_w, double *out_h);`
-  - `bx_border_box_h` (function, line 220) `double bx_border_box_h(double declared_h, int border_box, double pad_t, double pad_b, double bord_t, double bord_b);`
-  - `block` (function, line 226) `* indefinite containing block (cb_h < 0) the value behaves as auto: -1. * Without a percentage it is px_val...`
-  - `bx_line_height_px` (function, line 239) `double bx_line_height_px(int line_scale, double font_px);`
-  - `bx_definite_content_h` (function, line 241) `double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges);`
-  - `page` (function, line 245) `* instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That * is the case unless BOTH overflow...`
-  - `bx_lp_px` (function, line 267) `double bx_lp_px(int px_val, int pct_pm, double basis);`
-  - `bx_rel_shift` (function, line 273) `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis);`
-  - `bx_content_cap` (function, line 281) `double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);`
-  - `bx_border_span` (function, line 292) `double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);`
-  - `bx_flex_max_clamp` (function, line 298) `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);`
-  - `bx_flex_min_clamp` (function, line 304) `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);`
-  - `bx_background_layer` (function, line 337) `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);`
+  - `bx_width_cap` (function, line 183) `double bx_width_cap(int w_px, int w_pct, double avail_w);`
+  - `bx_width_cap2` (function, line 188) `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w);`
+  - `bx_replaced_box` (function, line 207) `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double avail_w, double *out_w, double *out_h);`
+  - `bx_border_box_h` (function, line 221) `double bx_border_box_h(double declared_h, int border_box, double pad_t, double pad_b, double bord_t, double bord_b);`
+  - `block` (function, line 227) `* indefinite containing block (cb_h < 0) the value behaves as auto: -1. * Without a percentage it is px_val...`
+  - `bx_line_height_px` (function, line 240) `double bx_line_height_px(int line_scale, double font_px);`
+  - `bx_definite_content_h` (function, line 242) `double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges);`
+  - `page` (function, line 246) `* instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That * is the case unless BOTH overflow...`
+  - `bx_lp_px` (function, line 268) `double bx_lp_px(int px_val, int pct_pm, double basis);`
+  - `bx_rel_shift` (function, line 274) `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis);`
+  - `bx_content_cap` (function, line 282) `double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);`
+  - `bx_border_span` (function, line 293) `double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);`
+  - `bx_flex_max_clamp` (function, line 299) `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);`
+  - `bx_flex_min_clamp` (function, line 305) `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);`
+  - `bx_background_layer` (function, line 338) `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);`
   - `FREEDOM_BOX_STYLE_H` (macro, line 2) `#define FREEDOM_BOX_STYLE_H`
   - `BX_TAG_NAME_MAX` (macro, line 33) `#define BX_TAG_NAME_MAX`
 - Depends on: `include/css.h`

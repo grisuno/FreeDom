@@ -2,55 +2,55 @@
 Previous: [KB_include_p2.md](KB_include_p2.md)
 
 ## include/css_select.h
-- Doc: css_attr_match: Sub-selector for :not()/:is()/:where(): a simple compound with only...
+- Doc: css_attr_match: Sub-selector for :not()/:is()/:where(): simple compounds with only *...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `css_attr_match` (struct, line 93)
-  - `css_sub_sel` (struct, line 100)
-  - `css_pseudo_match` (struct, line 117)
-  - `css_compound` (struct, line 127)
-  - `css_sel` (struct, line 144)
-  - `csel_is_alt` (struct, line 198)
-  - `name` (type_alias, line 93) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
-  - `tag` (type_alias, line 99) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
-  - `kind` (type_alias, line 117) `typedef struct css_pseudo_match { int kind;`
-  - `tag` (type_alias, line 127) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
-  - `comb` (type_alias, line 144) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
-  - `text` (type_alias, line 198) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
-  - `csel_anc_reject` (function, line 221) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
-  - `csel_lower_ch` (function, line 266) `static inline char csel_lower_ch(char c)`
-  - `csel_ci_eq` (function, line 270) `static inline int csel_ci_eq(const char *a, const char *b)`
-  - `csel_ci_starts` (function, line 279) `static inline int csel_ci_starts(const char *a, const char *p)`
-  - `csel_span_eq` (function, line 288) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
-  - `csel_substr` (function, line 299) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
-  - `csel_ident_ch` (function, line 307) `static inline int csel_ident_ch(char c)`
-  - `csel_compact_size` (function, line 173) `size_t csel_compact_size(int nparts);`
-  - `csel_compact_dup` (function, line 178) `css_sel *csel_compact_dup(const css_sel *sel);`
-  - `csel_parse` (function, line 182) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
-  - `csel_expand_is` (function, line 202) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
-  - `csel_matches` (function, line 212) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
-  - `csel_element_feature_bits` (function, line 220) `unsigned long long csel_element_feature_bits(const css_element *e);`
-  - `conservative` (function, line 228) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
-  - `identifier` (function, line 234) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
-  - `csel_emit_utf8` (function, line 246) `size_t csel_emit_utf8(unsigned int cp, char *out);`
-  - `csel_unescape` (function, line 248) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
-  - `csel_escape_len` (function, line 250) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
-  - `csel_ident_fold` (function, line 252) `void csel_ident_fold(const char *src, size_t len, char *dst);`
-  - `csel_ident_eq` (function, line 254) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
-  - `csel_read_ident` (function, line 257) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
-  - `csel_decl_end` (function, line 262) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
+  - `css_attr_match` (struct, line 92)
+  - `css_sub_sel` (struct, line 99)
+  - `css_pseudo_match` (struct, line 120)
+  - `css_compound` (struct, line 130)
+  - `css_sel` (struct, line 147)
+  - `csel_is_alt` (struct, line 201)
+  - `name` (type_alias, line 92) `typedef struct css_attr_match { char name[CSS_TOK_MAX];`
+  - `tag` (type_alias, line 98) `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];`
+  - `kind` (type_alias, line 120) `typedef struct css_pseudo_match { int kind;`
+  - `tag` (type_alias, line 130) `typedef struct css_compound { char tag[CSS_TOK_MAX];`
+  - `comb` (type_alias, line 147) `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];`
+  - `text` (type_alias, line 201) `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];`
+  - `csel_anc_reject` (function, line 224) `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)`
+  - `csel_lower_ch` (function, line 269) `static inline char csel_lower_ch(char c)`
+  - `csel_ci_eq` (function, line 273) `static inline int csel_ci_eq(const char *a, const char *b)`
+  - `csel_ci_starts` (function, line 282) `static inline int csel_ci_starts(const char *a, const char *p)`
+  - `csel_span_eq` (function, line 291) `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)`
+  - `csel_substr` (function, line 302) `static inline int csel_substr(const char *hay, const char *needle, int ci)`
+  - `csel_ident_ch` (function, line 310) `static inline int csel_ident_ch(char c)`
+  - `csel_compact_size` (function, line 176) `size_t csel_compact_size(int nparts);`
+  - `csel_compact_dup` (function, line 181) `css_sel *csel_compact_dup(const css_sel *sel);`
+  - `csel_parse` (function, line 185) `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);`
+  - `csel_expand_is` (function, line 205) `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);`
+  - `csel_matches` (function, line 215) `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...`
+  - `csel_element_feature_bits` (function, line 223) `unsigned long long csel_element_feature_bits(const css_element *e);`
+  - `conservative` (function, line 231) `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...`
+  - `identifier` (function, line 237) `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...`
+  - `csel_emit_utf8` (function, line 249) `size_t csel_emit_utf8(unsigned int cp, char *out);`
+  - `csel_unescape` (function, line 251) `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);`
+  - `csel_escape_len` (function, line 253) `size_t csel_escape_len(const char *s, size_t i, size_t b);`
+  - `csel_ident_fold` (function, line 255) `void csel_ident_fold(const char *src, size_t len, char *dst);`
+  - `csel_ident_eq` (function, line 257) `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);`
+  - `csel_read_ident` (function, line 260) `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);`
+  - `csel_decl_end` (function, line 265) `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);`
   - `FREEDOM_CSS_SELECT_H` (macro, line 2) `#define FREEDOM_CSS_SELECT_H`
   - `CSS_TOK_MAX` (macro, line 27) `#define CSS_TOK_MAX`
   - `CSS_MAX_CLASSES_PER_SEL` (macro, line 28) `#define CSS_MAX_CLASSES_PER_SEL`
-  - `CSS_MAX_SUB_SELS` (macro, line 88) `#define CSS_MAX_SUB_SELS`
-  - `CSS_SUB_MAX_ATTRS` (macro, line 89) `#define CSS_SUB_MAX_ATTRS`
-  - `CSS_SUB_MAX_PSEUDOS` (macro, line 90) `#define CSS_SUB_MAX_PSEUDOS`
-  - `CSEL_IS_TEXT_MAX` (macro, line 196) `#define CSEL_IS_TEXT_MAX`
-  - `CSEL_IS_MAX_ALT` (macro, line 197) `#define CSEL_IS_MAX_ALT`
-  - `CSEL_FOLD_PREFIX` (macro, line 241) `#define CSEL_FOLD_PREFIX`
-  - `CSEL_FOLD_MARK` (macro, line 242) `#define CSEL_FOLD_MARK`
-  - `CSEL_IDENT_SCRATCH` (macro, line 243) `#define CSEL_IDENT_SCRATCH`
+  - `CSS_MAX_SUB_SELS` (macro, line 87) `#define CSS_MAX_SUB_SELS`
+  - `CSS_SUB_MAX_ATTRS` (macro, line 88) `#define CSS_SUB_MAX_ATTRS`
+  - `CSS_SUB_MAX_PSEUDOS` (macro, line 89) `#define CSS_SUB_MAX_PSEUDOS`
+  - `CSEL_IS_TEXT_MAX` (macro, line 199) `#define CSEL_IS_TEXT_MAX`
+  - `CSEL_IS_MAX_ALT` (macro, line 200) `#define CSEL_IS_MAX_ALT`
+  - `CSEL_FOLD_PREFIX` (macro, line 244) `#define CSEL_FOLD_PREFIX`
+  - `CSEL_FOLD_MARK` (macro, line 245) `#define CSEL_FOLD_MARK`
+  - `CSEL_IDENT_SCRATCH` (macro, line 246) `#define CSEL_IDENT_SCRATCH`
 - Depends on: `include/css.h`
 - Imported by: `fuzz/fuzz_css.c`, `include/css_chain.h`, `include/css_decl.h`, `include/css_index.h`, `src/css_atrule.c`, `src/css_box.c`, `src/css_chain.c`, `src/css_gradient.c`, `src/css_internal.h`, `src/css_select.c`, `src/css_text.c`, `src/css_values.c`, `src/css_vars.c`, `src/dom.c`, `src/sheet_cache.c`, `tests/test_css.c`
 
@@ -132,7 +132,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `closed` (function, line 65) `* 4 fails closed (DU_ERR_BAD_BASE64) -- never decodes a partial prefix. * b64/out/out_len == NULL (with b64_len !=...`
   - `FREEDOM_DATA_URL_H` (macro, line 2) `#define FREEDOM_DATA_URL_H`
   - `DU_MAX_ENCODED_LEN` (macro, line 43) `#define DU_MAX_ENCODED_LEN`
-- Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_window.h`, `src/data_url.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
+- Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_window.h`, `src/data_url.c`, `src/image_loader.c`, `src/js_canvas.c`, `src/render_doc.c`, `src/render_policy.c`, `src/tab_child_css.c`, `src/tab_child_js.c`, `src/tab_internal.h`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_data_url.c`
 
 ## include/disk_store.h
 - Doc: ds_free: Reads and decrypts path.
@@ -196,7 +196,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `DOM_KIND_COMMENT` (macro, line 236) `#define DOM_KIND_COMMENT`
   - `DOM_MAX_HANDLES` (macro, line 239) `#define DOM_MAX_HANDLES`
 - Depends on: `include/html_parse.h`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_js_dom.c`, `include/anchor.h`, `include/box_hit.h`, `include/js_dom.h`, `include/js_geom.h`, `include/page_view.h`, `src/dom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
 
 ## include/dom_debug.h
 - Doc: dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec...
@@ -366,6 +366,27 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FX_MAUTO_BOTTOM` (macro, line 374) `#define FX_MAUTO_BOTTOM`
 - Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `src/css_internal.h`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
+## include/fmp4.h
+- Doc: default_dur: fmp4 -- cuts an ISO BMFF byte stream (Media Source Extensions) into initialization...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `f4_track` (struct, line 24)
+  - `f4_init` (struct, line 30)
+  - `f4_seg` (struct, line 45)
+  - `f4_kind` (enum, line 37)
+  - `default_dur` (type_alias, line 23) `typedef struct f4_track { uint32_t id, timescale, default_dur;`
+  - `t` (type_alias, line 29) `typedef struct f4_init { f4_track t[F4_MAX_TRACKS];`
+  - `len` (type_alias, line 44) `typedef struct f4_seg { size_t len;`
+  - `FREEDOM_FMP4_H` (macro, line 2) `#define FREEDOM_FMP4_H`
+  - `F4_MAX_TRACKS` (macro, line 16) `#define F4_MAX_TRACKS`
+  - `F4_MAX_DEPTH` (macro, line 17) `#define F4_MAX_DEPTH`
+  - `F4_MAX_BOXES` (macro, line 18) `#define F4_MAX_BOXES`
+  - `F4_MAX_DIM` (macro, line 19) `#define F4_MAX_DIM`
+  - `F4_MAX_TIME_US` (macro, line 20) `#define F4_MAX_TIME_US`
+  - `F4_MAX_SEGMENT` (macro, line 22) `#define F4_MAX_SEGMENT`
+- Imported by: `fuzz/fuzz_fmp4.c`, `src/fmp4.c`, `src/js_mse.c`, `tests/test_mse.c`
+
 ## include/form.h
 - Doc: fm_field: One named control. value == NULL is treated as the empty value; name == NULL is *...
 - Layer: utility
@@ -413,7 +434,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FBK_URL_MAX` (macro, line 20) `#define FBK_URL_MAX`
   - `FBK_NAME_MAX` (macro, line 21) `#define FBK_NAME_MAX`
   - `FBK_MAX_SERIAL` (macro, line 22) `#define FBK_MAX_SERIAL`
-- Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_popup_link.c`
+- Imported by: `fuzz/fuzz_frame_broker.c`, `fuzz/fuzz_popup_link.c`, `gui/bui_window.h`, `src/frame_broker.c`, `src/frame_host.c`, `tests/test_frame_broker.c`, `tests/test_frame_host.c`, `tests/test_popup_link.c`
 
 ## include/frame_clock.h
 - Doc: active: frame_clock (fc_) — pure animation frame scheduler.
@@ -434,61 +455,39 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `fb_buffer` (struct, line 124)
+  - `fb_buffer` (struct, line 136)
   - `fh_host` (type_alias, line 22) `typedef struct fh_host fh_host;`
   - `fh_new` (function, line 31) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);`
   - `fh_set_async` (function, line 37) `void fh_set_async(fh_host *h, int on);`
   - `fh_set_media_decoder` (function, line 41) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);`
-  - `fh_free` (function, line 45) `void fh_free(fh_host *h);`
-  - `fh_apply_top` (function, line 49) `void fh_apply_top(fh_host *h, const tab_page *page);`
-  - `fh_tick` (function, line 53) `int fh_tick(fh_host *h, int elapsed_ms);`
-  - `fh_set_geometry` (function, line 58) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);`
-  - `fh_count` (function, line 61) `int fh_count(const fh_host *h);`
-  - `it` (function, line 64) `* confined worker last built it (NULL when no live frame has that URL);`
-  - `fh_frame_view` (function, line 67) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);`
-  - `fh_frame_video` (function, line 70) `const char *fh_frame_video(const fh_host *h, const char *url);`
-  - `fh_set_window_hooks` (function, line 81) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
-  - `fh_frame_uid` (function, line 84) `uint32_t fh_frame_uid(const fh_host *h, const char *url);`
-  - `fh_window_url` (function, line 87) `const char *fh_window_url(const fh_host *h, uint32_t uid);`
-  - `fh_window_click` (function, line 90) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);`
-  - `fh_window_click_at` (function, line 92) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);`
-  - `fh_window_mouse` (function, line 97) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...`
-  - `fh_window_key` (function, line 103) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);`
-  - `fh_window_event` (function, line 107) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);`
-  - `written` (function, line 111) `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
-  - `fh_set_port_hook` (function, line 116) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);`
-  - `fh_generation` (function, line 119) `unsigned fh_generation(const fh_host *h);`
-  - `fh_console` (function, line 125) `const struct fb_buffer *fh_console(const fh_host *h);`
+  - `fh_set_media_engine` (function, line 48) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
+  - `fh_frame_engine` (function, line 52) `void *fh_frame_engine(const fh_host *h, const char *url);`
+  - `fh_engine_at` (function, line 53) `void *fh_engine_at(const fh_host *h, int i);`
+  - `fh_free` (function, line 57) `void fh_free(fh_host *h);`
+  - `fh_apply_top` (function, line 61) `void fh_apply_top(fh_host *h, const tab_page *page);`
+  - `fh_tick` (function, line 65) `int fh_tick(fh_host *h, int elapsed_ms);`
+  - `fh_set_geometry` (function, line 70) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);`
+  - `fh_count` (function, line 73) `int fh_count(const fh_host *h);`
+  - `it` (function, line 76) `* confined worker last built it (NULL when no live frame has that URL);`
+  - `fh_frame_view` (function, line 79) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);`
+  - `fh_frame_video` (function, line 82) `const char *fh_frame_video(const fh_host *h, const char *url);`
+  - `fh_set_window_hooks` (function, line 93) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
+  - `fh_frame_uid` (function, line 96) `uint32_t fh_frame_uid(const fh_host *h, const char *url);`
+  - `fh_window_url` (function, line 99) `const char *fh_window_url(const fh_host *h, uint32_t uid);`
+  - `fh_window_click` (function, line 102) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);`
+  - `fh_window_click_at` (function, line 104) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);`
+  - `fh_window_mouse` (function, line 109) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...`
+  - `fh_window_key` (function, line 115) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);`
+  - `fh_window_event` (function, line 119) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);`
+  - `written` (function, line 123) `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
+  - `fh_set_port_hook` (function, line 128) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);`
+  - `fh_generation` (function, line 131) `unsigned fh_generation(const fh_host *h);`
+  - `fh_console` (function, line 137) `const struct fb_buffer *fh_console(const fh_host *h);`
   - `FREEDOM_FRAME_HOST_H` (macro, line 2) `#define FREEDOM_FRAME_HOST_H`
   - `FH_MAX_DEPTH` (macro, line 20) `#define FH_MAX_DEPTH`
   - `FH_POLL_MS` (macro, line 21) `#define FH_POLL_MS`
 - Depends on: `include/js_geom.h`, `include/page_view.h`, `include/tab.h`
 - Imported by: `gui/bui_window.h`, `src/frame_host.c`, `src/freedom.c`, `tests/test_frame_host.c`
-
-## include/freebug.h
-- Doc: fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated)....
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fb_entry` (struct, line 36)
-  - `fb_buffer` (struct, line 46)
-  - `fb_level` (enum, line 24)
-  - `level` (type_alias, line 36) `typedef struct fb_entry { int level;`
-  - `fb_buffer_init` (function, line 65) `void fb_buffer_init(fb_buffer *b);`
-  - `truncated` (function, line 69) `* A message longer than FB_MAX_ENTRY_BYTES is stored truncated (not dropped). A * dropped push raises b->overflow...`
-  - `copied` (function, line 75) `* copied (truncated to FB_MAX_FILE_BYTES);`
-  - `fb_buffer_push_loc` (function, line 78) `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len, const char *file, int line, int col);`
-  - `fb_buffer_reset` (function, line 83) `void fb_buffer_reset(fb_buffer *b);`
-  - `fb_buffer_free` (function, line 86) `void fb_buffer_free(fb_buffer *b);`
-  - `fb_buffer_count` (function, line 89) `size_t fb_buffer_count(const fb_buffer *b);`
-  - `fb_buffer_at` (function, line 92) `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i);`
-  - `fb_level_name` (function, line 96) `const char *fb_level_name(int level);`
-  - `FREEDOM_FREEBUG_H` (macro, line 2) `#define FREEDOM_FREEBUG_H`
-  - `FB_MAX_ENTRIES` (macro, line 56) `#define FB_MAX_ENTRIES`
-  - `FB_MAX_ENTRY_BYTES` (macro, line 57) `#define FB_MAX_ENTRY_BYTES`
-  - `FB_MAX_TOTAL_BYTES` (macro, line 58) `#define FB_MAX_TOTAL_BYTES`
-  - `FB_MAX_FILE_BYTES` (macro, line 62) `#define FB_MAX_FILE_BYTES`
-- Imported by: `fuzz/fuzz_freebug.c`, `gui/bui_window.h`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab_internal.h`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

@@ -258,6 +258,7 @@ test_helper_not_linked_to_boringssl  -> (integración) nm sobre build/freedom si
   elegido, §10). **Bloqueo real verificado:** curl-impersonate y BoringSSL **no están empaquetados**
   (Kali/Debian), `ninja` ausente; requiere build de fuente pesado (Go+cmake+ninja). Es el gran lift
   restante; no completable de forma verificable en una sesión de agente.
+- **(2026-12-15: el blend clásico de esta fase queda SUSTITUIDO por `wire_identity`, `spec/wire_identity.md`: toda conexión presenta la huella de Firefox 153 con X25519MLKEM768.)**
 - **Fase 3 — Cableado + blend interino OpenSSL — CERRADA (2026-07-12).** Sin esperar el helper
   BoringSSL, se cableó un **blend interino con OpenSSL** verificado en el cable real: `sf_config`
   gana `impersonate`; con el flag, `secure_fetch` deja el ClientHello **consistente con la identidad

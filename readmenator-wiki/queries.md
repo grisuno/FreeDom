@@ -4,7 +4,11 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 ## Suggested
 
-### Q: What does bui_window.h depend on, and what depends on it? (82 connections)
+### Q: What does bui_window.h depend on, and what depends on it? (84 connections)
+
+- Status: unanswered
+
+### Q: What does tab_internal.h depend on, and what depends on it? (49 connections)
 
 - Status: unanswered
 
@@ -12,15 +16,11 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: What does tab_internal.h depend on, and what depends on it? (46 connections)
+### Q: How are the 109 files in 'include: tab' related to each other?
 
 - Status: unanswered
 
-### Q: How are the 84 files in 'src: tab_internal' related to each other?
-
-- Status: unanswered
-
-### Q: Why are fuzz_media_probe.c and fuzz_style_set.c connected through 9 hops across 4 communities?
+### Q: Why are fuzz_style_set.c and fuzz_wire_identity.c connected through 11 hops across 5 communities?
 
 - Status: unanswered
 

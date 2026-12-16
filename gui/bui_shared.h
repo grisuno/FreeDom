@@ -606,6 +606,9 @@ void dispatch_js_event(browser_window *w, dom_node_id node_id,
 void dispatch_mouse_event(browser_window *w, dom_node_id node_id,
                                  const char *event_type,
                                  int client_x, int client_y, int button);
+/* The press ended: pointerup/mouseup on node_id (none = DOM_NODE_NONE), then the clicks the
+ * press held (spec/input_queue.md "Pulsación"). */
+void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x, int client_y);
 void fip_open_bar(browser_window *w);
 void fip_close_bar(browser_window *w);
 int fip_click(browser_window *w, double x, double y);

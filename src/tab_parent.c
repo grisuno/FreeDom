@@ -28,7 +28,7 @@ tab_status tab_anchor_query_ex(tab *t, const char *fragment, const char *push_ur
 static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out) {
     const tab_net_fn *nf = (const tab_net_fn *)vn;
     int status = 0; char *rbody = NULL; size_t rlen = 0; char *rctype = NULL, *rhdrs = NULL;
-    int ok = tab_fetch_with(nf->fn, nf->ctx, (rqm_ask){ (rqm_dest)rq->dest, rq->initiator }, rq->method, rq->url, rq->body, rq->body_len,
+    int ok = tab_fetch_with(nf->fn, nf->ctx, (rqm_ask){ (rqm_dest)rq->dest, rq->initiator, rq->rpolicy }, rq->method, rq->url, rq->body, rq->body_len,
                             rq->headers, &status, &rbody, &rlen, &rctype, &rhdrs);
     return tab_batch_fill(ok, status, rbody, rlen, rctype, rhdrs, out);
 }
@@ -36,7 +36,7 @@ static int tab_batch_run_stable(void *vn, const sqb_req *rq, sqb_res *out) {
 static int tab_batch_run(void *vt, const sqb_req *rq, sqb_res *out) {
     tab *t = (tab *)vt;
     int status = 0; char *rbody = NULL; size_t rlen = 0; char *rctype = NULL, *rhdrs = NULL;
-    int ok = tab_fetch_one(t, (rqm_ask){ (rqm_dest)rq->dest, rq->initiator }, rq->method, rq->url, rq->body, rq->body_len, rq->headers,
+    int ok = tab_fetch_one(t, (rqm_ask){ (rqm_dest)rq->dest, rq->initiator, rq->rpolicy }, rq->method, rq->url, rq->body, rq->body_len, rq->headers,
                            &status, &rbody, &rlen, &rctype, &rhdrs);
     return tab_batch_fill(ok, status, rbody, rlen, rctype, rhdrs, out);
 }
@@ -81,7 +81,7 @@ static int tab_submit_async(tab *t, int net_granted, int css_granted) {
         rqm_dest dest;
         const char *lines = rqm_take_dest(rawh, &dest);
         if (!refused && lines != NULL) (void)rp_sanitize_request_headers(lines, hdrs, sizeof hdrs);
-        sqb_req rq = { method, url, body, blen, hdrs, (int)dest, t->page_url };
+        sqb_req rq = { method, url, body, blen, hdrs, (int)dest, t->page_url, t->page_rpolicy };
         rc = sqb_submit(t->batch, refused, &rq);
     }
     free(method); free(url); free(body); free(rawh);
@@ -571,6 +571,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     t->last_net_granted = nflag & 1u;
     free(t->page_url);
     t->page_url = (ulen != 0) ? strdup(page_url) : NULL;
+    t->page_rpolicy = (int)rqm_rp_from_html(html, len);
 
     /* While the worker runs the page's scripts it may issue subresource (XHR/fetch)
      * requests, each a TAG_SUBREQ frame the trusted parent services in policy. Loop

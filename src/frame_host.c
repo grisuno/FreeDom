@@ -191,7 +191,7 @@ static void job_run(fh_job *j) {
     size_t blen = 0;
     j->ok = 0;
     free(tab_take_final_url());      /* a stale report of an earlier fetch on this thread */
-    rqm_ask outer = rqm_set_ask((rqm_ask){ RQM_IFRAME, NULL });
+    rqm_ask outer = rqm_set_ask((rqm_ask){ RQM_IFRAME, NULL, 0 });
     int frc = j->fetch(j->fetch_ctx, "GET", j->url, NULL, 0, &status, &body, &blen, &ctype);
     (void)rqm_set_ask(outer);
     if (frc != 0

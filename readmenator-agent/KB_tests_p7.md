@@ -1,6 +1,18 @@
 # Subsystem: tests (page 7 of 11)
 Previous: [KB_tests_p6.md](KB_tests_p6.md)
 
+## tests/test_js_policy.c
+- Doc: test_trusted_requires_both_signals: Hito 28: a host is TRUSTED (full author CSS + images, on top...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_enabled_fail_closed_on_bad_mode` (function, line 31) `static void test_enabled_fail_closed_on_bad_mode(void **state)`
+  - `test_mode_from_str` (function, line 36) `static void test_mode_from_str(void **state)`
+  - `test_mode_str_roundtrip` (function, line 53) `static void test_mode_str_roundtrip(void **state)`
+  - `test_trusted_requires_both_signals` (function, line 68) `static void test_trusted_requires_both_signals(void **state)`
+  - `main` (function, line 89) `int main(void)`
+- Depends on: `include/js_policy.h`
+
 ## tests/test_js_reflect.c
 - Doc: test_js_reflect -- spec/js_reflect.md: each row is one page expression and the answer Firefox...
 - Layer: testing
@@ -159,6 +171,17 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `main` (function, line 139) `int main(void)`
 - Depends on: `include/link_preview.h`
 
+## tests/test_link_sheets.c
+- Doc: test_link_sheets -- spec/link_sheets.md.
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_classify` (function, line 11) `static void test_classify(void **state)`
+  - `test_tree_order_and_stale_reply` (function, line 27) `static void test_tree_order_and_stale_reply(void **state)`
+  - `test_kinds_failures_bounds` (function, line 72) `static void test_kinds_failures_bounds(void **state)`
+  - `main` (function, line 103) `int main(void)`
+- Depends on: `include/link_sheets.h`
+
 ## tests/test_local_store.c
 - Layer: testing
 - Language: c
@@ -267,6 +290,32 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `test_not_media` (function, line 143) `static void test_not_media(void **state)`
   - `main` (function, line 152) `int main(void)`
 - Depends on: `include/media_probe.h`
+
+## tests/test_mse.c
+- Doc: spec/mse.md: the three pure modules of Media Source Extensions -- container cutter (fmp4)...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `bw` (struct, line 16)
+  - `pipe_buf` (struct, line 139)
+  - `d` (type_alias, line 15) `typedef struct bw { uint8_t d[4096];`
+  - `d` (type_alias, line 138) `typedef struct pipe_buf { uint8_t d[8192];`
+  - `u32` (function, line 18) `static void u32(bw *b, uint32_t v)`
+  - `zeros` (function, line 21) `static void zeros(bw *b, size_t n)`
+  - `open_b` (function, line 22) `static size_t open_b(bw *b, const char *type)`
+  - `close_b` (function, line 28) `static void close_b(bw *b, size_t at)`
+  - `put_init` (function, line 33) `static void put_init(bw *b, uint32_t timescale, uint32_t dur)`
+  - `put_media` (function, line 52) `static void put_media(bw *b, uint32_t base, uint32_t samples)`
+  - `test_cutter_reads_times` (function, line 64) `static void test_cutter_reads_times(void **state)`
+  - `test_cutter_refuses_garbage` (function, line 89) `static void test_cutter_refuses_garbage(void **state)`
+  - `test_store_orders_and_merges` (function, line 104) `static void test_store_orders_and_merges(void **state)`
+  - `test_store_replaces_and_obeys_quota` (function, line 124) `static void test_store_replaces_and_obeys_quota(void **state)`
+  - `pw` (function, line 140) `static int pw(void *c, void *b, size_t n)`
+  - `pr` (function, line 146) `static int pr(void *c, void *b, size_t n)`
+  - `test_wire_round_trip` (function, line 153) `static void test_wire_round_trip(void **state)`
+  - `test_wire_refuses_out_of_bounds` (function, line 177) `static void test_wire_refuses_out_of_bounds(void **state)`
+  - `main` (function, line 189) `int main(void)`
+- Depends on: `include/fmp4.h`, `include/mse_store.h`, `include/mse_wire.h`
 
 ## tests/test_msg_port.c
 - Doc: test_msg_port -- CMocka suite for the pure cross-window MessagePort registry (spec/msg_port.md).

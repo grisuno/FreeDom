@@ -188,6 +188,7 @@ static int g_dump_video_url = 0;
 /* When nonzero, the headless render runs the page's inline JS (tab_load_full run_js).
  * Set by --dump-console and by --js resolving to "on". Default off (Secure by Default). */
 static int g_headless_js = 0;
+static int g_headless_rpolicy = 0;   /* the document's Referrer Policy (spec/req_meta.md) */
 
 /* HTTP Basic Authentication for headless mode. Set by --user=username:password. */
 static char g_auth_user[256] = "";
@@ -505,6 +506,7 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
     cfg.dest = ask.dest;
     cfg.referrer_url = (ask.initiator != NULL) ? ask.initiator : base;
     cfg.share_referrer = g_headless_js;   /* --js=on is this mode's trust signal */
+    if (ask.initiator == NULL) cfg.referrer_policy = g_headless_rpolicy;
     apply_identity(&cfg);
     if (g_hosts != NULL) {
         char host[512];
@@ -1087,6 +1089,7 @@ static int fetch_and_render_one(const char *url, char **out_nav) {
         sf_response_free(&resp);
         return EXIT_ERROR;
     }
+    g_headless_rpolicy = (int)rqm_rp_from_html((const char *)resp.body, resp.body_len);
     int rc = render_page((const char *)resp.body, resp.body_len, doc_url, out_nav);
     sf_response_free(&resp);
     return rc;

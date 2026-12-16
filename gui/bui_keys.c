@@ -416,20 +416,36 @@ void dispatch_js_event(browser_window *w, dom_node_id node_id,
     input_post(w, &it);
 }
 
-/* Queues a mouse DOM event; the point is in window pixels. */
+static void mouse_item(browser_window *w, iq_item *it, dom_node_id node_id, const char *event_type,
+                       int client_x, int client_y, int button) {
+    double ctop, ch;
+    content_geometry(w, &ctop, &ch);     /* window pixels -> the page viewport (clientX/Y) */
+    iq_item_init(it, IQ_MOUSE, (int)node_id);
+    snprintf(it->type, sizeof it->type, "%s", event_type);
+    it->x = client_x;
+    it->y = client_y - (int)lround(ctop);
+    it->button = button;
+}
+
+/* Queues a mouse DOM event; the point is in window pixels. A press holds the page's click
+ * until its release (Firefox: pointerup, mouseup, click). */
 void dispatch_mouse_event(browser_window *w, dom_node_id node_id,
                                  const char *event_type,
                                  int client_x, int client_y, int button) {
     if (node_id == DOM_NODE_NONE || event_type == NULL) return;
-    double ctop, ch;
-    content_geometry(w, &ctop, &ch);     /* window pixels -> the page viewport (clientX/Y) */
     iq_item it;
-    iq_item_init(&it, IQ_MOUSE, (int)node_id);
-    snprintf(it.type, sizeof it.type, "%s", event_type);
-    it.x = client_x;
-    it.y = client_y - (int)lround(ctop);
-    it.button = button;
+    mouse_item(w, &it, node_id, event_type, client_x, client_y, button);
     input_post(w, &it);
+    if (strcmp(event_type, IQ_T_DOWN) == 0 && w->caps.js && w->live.tab_worker != NULL)
+        iq_hold(&w->live.inputs);
+}
+
+void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x, int client_y) {
+    if (!w->live.inputs.held) return;
+    iq_item it;
+    if (node_id != DOM_NODE_NONE) mouse_item(w, &it, node_id, IQ_T_UP, client_x, client_y, 0);
+    (void)iq_release(&w->live.inputs, node_id != DOM_NODE_NONE ? &it : NULL);
+    input_pump(w);
 }
 
 /* --- Find bar control (spec/find_text.md) --- */

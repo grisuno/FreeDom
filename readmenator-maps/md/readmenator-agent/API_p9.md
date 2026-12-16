@@ -1,5 +1,159 @@
-# API (page 9 of 18)
+# API (page 9 of 19)
 Previous: [API_p8.md](API_p8.md)
+
+## src/box_hit.c
+Depends on: `include/box_hit.h`
+- `contains` (function) `src/box_hit.c:8` `static int contains(const bh_rect *b, double px, double py)`
+- `inside` (function) `src/box_hit.c:16` `static int inside(int box, int anc, const int *parent, size_t nparent)` -- box_hit -- the element under the pointer when no text is (spec/box_hit.md).
+- `smallest` (function) `src/box_hit.c:25` `static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,
+                ...` -- return 0; return px >= b->x && py >= b->y && px < b->x + b->w && py < b->y + b->h; } /* 1 when `box` is strictly...
+- `bh_pick_tree` (function) `src/box_hit.c:40` `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,
+                      ...`
+- `bh_pick` (function) `src/box_hit.c:52` `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)`
+
+## src/box_style.c
+Depends on: `include/box_style.h`
+- `is_ws` (function) `src/box_style.c:31` `static int is_ws(char c)`
+- `copy_lower_trim` (function) `src/box_style.c:37` `static int copy_lower_trim(const char *in, char *out, size_t out_size)` -- Copies in into out, trimming ASCII whitespace and lowercasing.
+- `name_cmp` (function) `src/box_style.c:50` `static int name_cmp(const void *key, const void *elem)` -- Both row structs start with `const char *name`, so a pointer to a row is also a * pointer to its name field: one...
+- `bx_default_for_tag` (function) `src/box_style.c:163` `bx_box bx_default_for_tag(const char *tag)`
+- `bx_table_role_of` (function) `src/box_style.c:171` `bx_table_role bx_table_role_of(const char *tag, css_display display)`
+- `bx_ua_of_tag` (function) `src/box_style.c:210` `bx_ua_tag bx_ua_of_tag(const char *tag)`
+- `bx_default_for_ua` (function) `src/box_style.c:219` `bx_box bx_default_for_ua(bx_ua_tag id)`
+- `bx_block_ua_box` (function) `src/box_style.c:225` `bx_box bx_block_ua_box(int heading_level, int in_list, bx_ua_tag ua)`
+- `bx_parse_display` (function) `src/box_style.c:261` `bx_status bx_parse_display(const char *token, bx_display *out)`
+- `bx_inset_used` (function) `src/box_style.c:273` `static double bx_inset_used(double v)` -- A negative inset is a negative margin and real (CSS 2.1 10.3.3: the gutters of every grid row); * only what is not a...
+- `bx_place` (function) `src/box_style.c:277` `bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,
+                ...`
+- `bx_width_cap` (function) `src/box_style.c:294` `double bx_width_cap(int w_px, int w_pct, double avail_w)`
+- `take` (function) `src/box_style.c:301` `* caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read...`
+- `bx_width_cap2` (function) `src/box_style.c:319` `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w)`
+- `bx_replaced_box` (function) `src/box_style.c:327` `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den,
+                    doub...`
+- `bx_border_box_h` (function) `src/box_style.c:341` `double bx_border_box_h(double declared_h, int border_box,
+                       double pad_t, do...`
+- `bx_pct_block_size` (function) `src/box_style.c:352` `double bx_pct_block_size(int px_val, int pct_pm, double cb_h)`
+- `bx_definite_content_h` (function) `src/box_style.c:358` `double bx_definite_content_h(double h, double min_h, double max_h,
+                             i...`
+- `bx_content_clipped` (function) `src/box_style.c:367` `int bx_content_clipped(int overflow_x, int overflow_y)`
+- `rel_auto` (function) `src/box_style.c:373` `static int rel_auto(int px, int pct, double basis)`
+- `bx_rel_shift` (function) `src/box_style.c:378` `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)`
+- `bx_lp_px` (function) `src/box_style.c:384` `double bx_lp_px(int px_val, int pct_pm, double basis)`
+- `bx_content_cap` (function) `src/box_style.c:395` `double bx_content_cap(double width_cap, int border_box,
+                      double pad_l, doubl...`
+- `bx_flex_min_clamp` (function) `src/box_style.c:406` `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box,
+                      ...`
+- `bx_border_span` (function) `src/box_style.c:413` `double bx_border_span(double width_cap, int border_box,
+                      double pad_l, doubl...`
+- `bg_size_component` (function) `src/box_style.c:425` `static double bg_size_component(int px_val, int pct_pm, double area)` -- One background-size component in px, or -1 when it is `auto` (Backgrounds 3 section 3.9).
+- `bx_background_layer` (function) `src/box_style.c:432` `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,
+                    ...`
+- `bx_display_name` (function) `src/box_style.c:471` `const char *bx_display_name(bx_display d)`
+- `bx_flex_max_clamp` (function) `src/box_style.c:484` `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box,
+                     ...`
+- `bx_place_ex` (function) `src/box_style.c:491` `bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center,
+             ...`
+- `bx_line_height_px` (function) `src/box_style.c:501` `double bx_line_height_px(int line_scale, double font_px)`
+
+## src/box_tree.c
+Depends on: `include/box_style.h`, `include/box_tree.h`, `include/compositor.h`, `include/css.h`
+- `layout_block` (function) `src/box_tree.c:40` `static bt_status layout_block(bt_node *node, bt_node *const *kids, size_t nk,
+                   ...` -- Block container: stack non-none children vertically, collapsing each child's top * margin with the previous child's...
+- `height` (function) `src/box_tree.c:77` `* exactly that height (Flexbox 9.4 step 15).
+ *
+ * wrap_reverse (node->wrap_reverse): when node->...`
+- `hypothetical_main` (function) `src/box_tree.c:98` `static double hypothetical_main(const bt_node *n)` -- static fx_status apply_auto_margins(bt_node *const *kids, size_t ln, double cw, double gap, fx_result *res) {...
+- `layout_flex` (function) `src/box_tree.c:102` `static bt_status layout_flex(bt_node *node, bt_node *const *kids, size_t nk,
+                    ...`
+- `layout_grid` (function) `src/box_tree.c:286` `static bt_status layout_grid(bt_node *node, bt_node *const *kids, size_t nk,
+                    ...`
+- `sized` (function) `src/box_tree.c:356` `* the tracks are sized (CSS Grid 1 11.5, items spanning several tracks come * last);`
+- `layout_node` (function) `src/box_tree.c:426` `static bt_status layout_node(bt_node *node, double avail_w, unsigned depth)`
+- `bt_layout` (function) `src/box_tree.c:471` `bt_status bt_layout(bt_node *root, double avail_w)`
+- `tree_order` (function) `src/box_tree.c:513` `static void tree_order(const pv_box_def *boxes, size_t nbox, size_t *order)` -- The box tree's depth-first order: order[i] is the rank of box i, children in index order, roots (parent_id == -1)...
+- `find_positioned_ancestor` (function) `src/box_tree.c:543` `static int find_positioned_ancestor(const pv_box_def *boxes, size_t nbox,
+                       ...` -- Walk the parent_id chain from `start` to find the nearest ancestor with position != STATIC.
+- `resolve_inset` (function) `src/box_tree.c:563` `static double resolve_inset(int v, int pct_pm, double basis)` -- Resolves an inset <length-percentage>: PV_LEN_UNSET or BT_LEN_AUTO with no percentage half → 0 (anchor at the...
+- `inset_unset` (function) `src/box_tree.c:572` `static int inset_unset(int v, int pct_pm)` -- Stage 2b: an inset axis the author left undeclared (UNSET) or `auto`.
+- `bt_containing_block` (function) `src/box_tree.c:576` `void bt_containing_block(const pv_box_def *boxes, size_t nbox, size_t i,
+                        ...`
+- `block` (function) `src/box_tree.c:587` `* true block (same flow neighbourhood), strictly better than zeros. NULL
+     * placed keeps lega...`
+- `bt_resolve_positioning` (function) `src/box_tree.c:606` `bt_status bt_resolve_positioning(const pv_box_def *boxes, size_t nbox,
+                          ...`
+- `box_has_transform` (function) `src/box_tree.c:635` `static int box_has_transform(const pv_box_def *b)` -- their own (layer, z, tree order) inside it.
+- `sc_forms` (function) `src/box_tree.c:642` `static int sc_forms(const pv_box_def *b)`
+- `sc_chain_compare` (function) `src/box_tree.c:652` `static int sc_chain_compare(const sc_chain *a, const sc_chain *b, const cx_item *by_ref)`
+- `nest_in_contexts` (function) `src/box_tree.c:661` `static void nest_in_contexts(const pv_box_def *boxes, size_t nbox, const bt_positioned *tmp,
+    ...`
+- `bt_position_of` (function) `src/box_tree.c:731` `int bt_position_of(const pv_box_def *boxes, size_t nbox, size_t i,
+                   const doubl...` -- Where box i goes once it is out of (or offset in) the flow: its border-box origin.
+- `bt_resolve_positioning_ex` (function) `src/box_tree.c:798` `bt_status bt_resolve_positioning_ex(const pv_box_def *boxes, size_t nbox,
+                       ...`
+- `oof_walk` (function) `src/box_tree.c:880` `static int oof_walk(const pv_box_def *boxes, size_t nbox, int bid, int nearest)` -- Shared walk for the Stage 2d classifiers: nearest==1 stops at the first * ABSOLUTE/FIXED box, nearest==0 remembers...
+- `bt_oof_anchor` (function) `src/box_tree.c:897` `int bt_oof_anchor(const pv_box_def *boxes, size_t nbox, int bid)`
+- `bt_oof_root` (function) `src/box_tree.c:901` `int bt_oof_root(const pv_box_def *boxes, size_t nbox, int bid)`
+- `box_captures_fixed` (function) `src/box_tree.c:907` `static int box_captures_fixed(const pv_box_def *b)` -- A transform, a translate percentage or any filter makes a box the containing block of * its fixed descendants.
+- `bt_fixed_pinned` (function) `src/box_tree.c:915` `int bt_fixed_pinned(const pv_box_def *boxes, size_t nbox, int bid)`
+- `bt_box_hidden` (function) `src/box_tree.c:932` `int bt_box_hidden(const pv_box_def *boxes, size_t nbox, size_t bid)`
+- `bt_in_subtree` (function) `src/box_tree.c:945` `int bt_in_subtree(const pv_box_def *boxes, size_t nbox, size_t root, size_t bid)`
+- `bt_oof_avail` (function) `src/box_tree.c:956` `double bt_oof_avail(int a, int a_pct, int b, int b_pct, double cb, int *both)`
+- `bt_defer_roots` (function) `src/box_tree.c:964` `size_t bt_defer_roots(const pv_box_def *boxes, size_t nbox,
+                      const bt_positi...`
+
+## src/browser.c
+Depends on: `include/about_page.h`, `include/browser.h`, `include/util.h`
+- `free_page` (function) `src/browser.c:17` `static void free_page(browser_state *bs)`
+- `clear_status` (function) `src/browser.c:27` `static void clear_status(browser_state *bs)` -- #include <stdlib.h> #include <math.h> #include <string.h> static void free_page(browser_state *bs) { if (bs == NULL)...
+- `free_history` (function) `src/browser.c:32` `static void free_history(browser_state *bs)`
+- `free_stash` (function) `src/browser.c:48` `static void free_stash(browser_state *bs)`
+- `free_pending` (function) `src/browser.c:60` `static void free_pending(browser_state *bs)` -- enum { PENDING_NONE = 0, PENDING_NEW = 1, PENDING_MOVE = 2 }; static void free_stash(browser_state *bs) { for...
+- `begin_pending` (function) `src/browser.c:73` `static void begin_pending(browser_state *bs, int kind)` -- Opens a pending navigation of kind: the committed position and page are saved * (the page moves, it is not copied)...
+- `free_exceptions` (function) `src/browser.c:84` `static void free_exceptions(browser_state *bs)`
+- `is_https_url` (function) `src/browser.c:93` `static int is_https_url(const char *s)`
+- `is_local_path` (function) `src/browser.c:97` `static int is_local_path(const char *s)`
+- `url_is_allowed` (function) `src/browser.c:102` `static int url_is_allowed(const char *url)`
+- `xstrdup` (function) `src/browser.c:116` `static char *xstrdup(const char *s)`
+- `cp1252_to_ucs` (function) `src/browser.c:130` `static unsigned int cp1252_to_ucs(unsigned char c)` -- Unicode scalar for a Windows-1252 byte (only meaningful for c >= 0x80).
+- `utf8_encode` (function) `src/browser.c:144` `static size_t utf8_encode(unsigned int cp, char *out)` -- Encodes a BMP scalar (<= 0xFFFF) as UTF-8 into out (up to 3 bytes); returns the * byte count written.
+- `browser_init` (function) `src/browser.c:198` `browser_status browser_init(browser_state *bs)`
+- `browser_free` (function) `src/browser.c:209` `void browser_free(browser_state *bs)`
+- `browser_set_url_bar` (function) `src/browser.c:221` `browser_status browser_set_url_bar(browser_state *bs, const char *url)`
+- `browser_commit_url_bar` (function) `src/browser.c:233` `browser_status browser_commit_url_bar(browser_state *bs)`
+- `browser_navigate` (function) `src/browser.c:289` `browser_status browser_navigate(browser_state *bs, const char *url)`
+- `browser_push_state` (function) `src/browser.c:321` `browser_status browser_push_state(browser_state *bs, const char *url)`
+- `browser_replace_state` (function) `src/browser.c:329` `browser_status browser_replace_state(browser_state *bs, const char *url)`
+- `browser_set_entry_scroll` (function) `src/browser.c:342` `void browser_set_entry_scroll(browser_state *bs, double scroll)`
+- `browser_entry_scroll` (function) `src/browser.c:347` `double browser_entry_scroll(const browser_state *bs)`
+- `browser_entry_doc` (function) `src/browser.c:352` `int browser_entry_doc(const browser_state *bs, size_t pos)`
+- `browser_doc_index` (function) `src/browser.c:357` `int browser_doc_index(const browser_state *bs)`
+- `browser_back` (function) `src/browser.c:365` `browser_status browser_back(browser_state *bs)`
+- `browser_forward` (function) `src/browser.c:378` `browser_status browser_forward(browser_state *bs)`
+- `browser_can_back` (function) `src/browser.c:391` `int browser_can_back(const browser_state *bs)`
+- `browser_can_forward` (function) `src/browser.c:395` `int browser_can_forward(const browser_state *bs)`
+- `browser_current_url` (function) `src/browser.c:399` `const char *browser_current_url(const browser_state *bs)`
+- `browser_url_bar_selection` (function) `src/browser.c:404` `int browser_url_bar_selection(const browser_state *bs, size_t *start, size_t *len)`
+- `browser_url_bar_delete_selection` (function) `src/browser.c:415` `int browser_url_bar_delete_selection(browser_state *bs)`
+- `browser_url_bar_insert` (function) `src/browser.c:425` `browser_status browser_url_bar_insert(browser_state *bs, char c)`
+- `browser_url_bar_backspace` (function) `src/browser.c:440` `browser_status browser_url_bar_backspace(browser_state *bs)`
+- `browser_url_bar_delete` (function) `src/browser.c:454` `browser_status browser_url_bar_delete(browser_state *bs)`
+- `browser_url_bar_move_cursor` (function) `src/browser.c:465` `browser_status browser_url_bar_move_cursor(browser_state *bs, long delta)`
+- `browser_url_bar_extend_cursor` (function) `src/browser.c:475` `browser_status browser_url_bar_extend_cursor(browser_state *bs, long delta)`
+- `browser_url_bar_set_cursor` (function) `src/browser.c:484` `browser_status browser_url_bar_set_cursor(browser_state *bs, size_t pos, int extend)`
+- `browser_url_bar_select_all` (function) `src/browser.c:492` `browser_status browser_url_bar_select_all(browser_state *bs)`
+- `browser_url_bar_clear` (function) `src/browser.c:499` `browser_status browser_url_bar_clear(browser_state *bs)`
+- `browser_set_page` (function) `src/browser.c:508` `browser_status browser_set_page(browser_state *bs, const char *title,
+                           ...`
+- `browser_set_status` (function) `src/browser.c:530` `browser_status browser_set_status(browser_state *bs, const char *msg, uint64_t now_ms)`
+- `browser_status_text` (function) `src/browser.c:544` `const char *browser_status_text(const browser_state *bs, uint64_t now_ms)`
+- `host_equal` (function) `src/browser.c:552` `static int host_equal(const char *a, const char *b)`
+- `browser_is_exception` (function) `src/browser.c:563` `int browser_is_exception(const browser_state *bs, const char *host)`
+- `browser_add_exception` (function) `src/browser.c:571` `browser_status browser_add_exception(browser_state *bs, const char *host)`
+- `browser_closed_push` (function) `src/browser.c:589` `browser_status browser_closed_push(browser_closed *c, const char *url)`
+- `browser_closed_pop` (function) `src/browser.c:604` `int browser_closed_pop(browser_closed *c, char *out, size_t cap)`
+- `browser_commit_pending` (function) `src/browser.c:616` `void browser_commit_pending(browser_state *bs)`
+- `browser_abort_pending` (function) `src/browser.c:621` `int browser_abort_pending(browser_state *bs)`
+- `browser_has_pending` (function) `src/browser.c:651` `int browser_has_pending(const browser_state *bs)`
 
 ## src/cached_fetch.c
 Depends on: `include/cached_fetch.h`
@@ -329,172 +483,6 @@ Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `includ
  * inset, flex-b...`
 - `cb_expand_box2` (function) `src/css_box.c:1459` `int cb_expand_box2(const char *val, int slot_start, int slot_end,
                        int allo...` -- Expands a two-slot logical shorthand (margin-inline / padding-block / inset-inline: one value sets both sides, two...
-
-## src/css_cascade.c
-Depends on: `src/css_internal.h`
-- `css_resolve_anim_keyframes` (function) `src/css_cascade.c:14` `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);`
-- `cand_cmp` (function) `src/css_cascade.c:17` `static int cand_cmp(const void *pa, const void *pb)`
-- `cq_container_box` (function) `src/css_cascade.c:81` `static void cq_container_box(const css_element *el, double *w, double *h)` -- The element's nearest query container's content box for container query units: cqw/cqi from the nearest inline-size...
-- `cq_resolve_text` (function) `src/css_cascade.c:94` `static int cq_resolve_text(char *v, size_t cap, const css_element *el, const css_sheet *sheet)` -- Rewrites container query units of v in place against el's container (spec/css_length.md * section 12).
-- `apply_var_source` (function) `src/css_cascade.c:109` `static void apply_var_source(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
-        ...`
-- `apply_rule` (function) `src/css_cascade.c:137` `static void apply_rule(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv,
-              ...` -- Applies one matched rule. es == NULL: the page-global meaning of every var() (markers skipped, their spans applied).
-- `fold_font_relative` (function) `src/css_cascade.c:185` `static void fold_font_relative(css_style *o, int *wi, int *ws, int *wo,
-                         ...` -- computed font-size.
-- `css_resolve_el` (function) `src/css_cascade.c:216` `css_style css_resolve_el(const css_sheet *sheet, const css_element *el,
-                         ...`
-- `css_resolve_el_ex` (function) `src/css_cascade.c:221` `css_style css_resolve_el_ex(const css_sheet *sheet, const css_element *el,
-                      ...`
-- `pseudo_of` (function) `src/css_cascade.c:228` `static int pseudo_of(int which)` -- } css_style css_resolve_el(const css_sheet *sheet, const css_element *el, const char *inline_style, size_t...
-- `css_resolve_pseudo` (function) `src/css_cascade.c:237` `css_style css_resolve_pseudo(const css_sheet *sheet, const css_element *el, int which)`
-- `resolve_core` (function) `src/css_cascade.c:248` `static css_style resolve_core(const css_sheet *sheet, const css_element *el,
-                    ...` -- The cascade. want_pseudo 0 resolves the ELEMENT (a ::before/::after rule only hands it `content`)...
-- `css_resolve` (function) `src/css_cascade.c:537` `css_style css_resolve(const css_sheet *sheet, const char *tag, const char *id,
-                  ...`
-- `NULL` (function) `src/css_cascade.c:561` `* Sheet can be NULL (inline style, no @keyframes). */
-void css_resolve_anim_keyframes(css_style *...`
-- `css_font_face_count` (function) `src/css_cascade.c:593` `size_t css_font_face_count(const css_sheet *sheet)`
-- `css_font_face_at` (function) `src/css_cascade.c:597` `int css_font_face_at(const css_sheet *sheet, size_t i,
-                     char *family, size_t ...`
-- `css_parse_inline` (function) `src/css_cascade.c:607` `css_style css_parse_inline(const char *style, size_t len)`
-- `css_sheet_uses_containers` (function) `src/css_cascade.c:611` `int css_sheet_uses_containers(const css_sheet *sheet)`
-- `css_sheet_uses_counters` (function) `src/css_cascade.c:619` `int css_sheet_uses_counters(const css_sheet *sheet)`
-
-## src/css_chain.c
-Depends on: `include/css_chain.h`, `include/css_select.h`
-- `cls_space` (function) `src/css_chain.c:44` `static int cls_space(char c)`
-- `release_node` (function) `src/css_chain.c:91` `static void release_node(cch_node *node)`
-- `release_nodes` (function) `src/css_chain.c:99` `static void release_nodes(cch_node *nodes, int n)` -- while (i < n && !cls_space(buf[i])) ++i; } node->el.classes = ptr; node->el.nclasses = nc; } static void...
-- `capture_attrs` (function) `src/css_chain.c:106` `static void capture_attrs(cch_node *node, lxb_dom_element_t *e)` -- Captures every attribute (name lowercased) for [attr] selectors. id/class/style are attributes too, so [id=...]...
-- `fill_css_node` (function) `src/css_chain.c:161` `static void fill_css_node(lxb_dom_element_t *e, cch_node *node)` -- Fills *node with element e's tag/id/class tokens (no style=, no parent link yet). * Over-long tokens are simply...
-- `sibling_position` (function) `src/css_chain.c:224` `static void sibling_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Computes the 1-based index of n among its ELEMENT siblings and the total element-sibling count (both walks bounded...
-- `sibling_type_position` (function) `src/css_chain.c:242` `static void sibling_type_position(lxb_dom_node_t *n, int *nth, int *nsib)` -- Like sibling_position but only counts siblings with the SAME local name as n. * R2: for :nth-of-type() /...
-- `count_children` (function) `src/css_chain.c:270` `static int count_children(lxb_dom_node_t *n)` -- Counts ALL child nodes (elements, text, comments) of the DOM element n. * R2: for :empty matching.
-- `inputs` (function) `src/css_chain.c:284` `* identical inputs (single source of truth). */
-static const css_element *build_chain(lxb_dom_ele...`
-- `cch_element_style_vars` (function) `src/css_chain.c:353` `css_style cch_element_style_vars(lxb_dom_element_t *el, const css_sheet *sheet,
-                 ...`
-- `cch_path_new` (function) `src/css_chain.c:396` `cch_path *cch_path_new(void)`
-- `path_truncate` (function) `src/css_chain.c:400` `static void path_truncate(cch_path *pa, int keep)`
-- `cch_path_free` (function) `src/css_chain.c:407` `void cch_path_free(cch_path *pa)`
-- `cch_element_style_path` (function) `src/css_chain.c:414` `css_style cch_element_style_path(cch_path *pa, lxb_dom_element_t *el, const css_sheet *sheet,
-   ...`
-- `cch_pseudo_style` (function) `src/css_chain.c:484` `css_style cch_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, int which,
-            ...`
-- `cch_element_style` (function) `src/css_chain.c:503` `css_style cch_element_style(lxb_dom_element_t *el, const css_sheet *sheet)`
-- `matches_in` (function) `src/css_chain.c:508` `static int matches_in(lxb_dom_element_t *el, const css_sel *sel, lxb_dom_element_t *scope)` -- chain[0].el.font_size = font_size; chain[0].el.vars = inherited; } css_style out = css_resolve_pseudo(sheet...
-- `cch_element_matches` (function) `src/css_chain.c:527` `int cch_element_matches(lxb_dom_element_t *el, const css_sel *sel)`
-- `cch_element_matches_any` (function) `src/css_chain.c:531` `int cch_element_matches_any(lxb_dom_element_t *el, const css_sel *sels, size_t n)`
-- `cch_element_matches_any_in` (function) `src/css_chain.c:535` `int cch_element_matches_any_in(lxb_dom_element_t *el, const css_sel *sels, size_t n,
-            ...`
-- `cch_set_target` (function) `src/css_chain.c:549` `int cch_set_target(lxb_dom_node_t *doc_node, lxb_dom_element_t *el)`
-
-## src/css_color.c
-Depends on: `include/css_color.h`
-- `ascii_lower` (function) `src/css_color.c:119` `static int ascii_lower(int c)`
-- `hex_val` (function) `src/css_color.c:123` `static int hex_val(int c)`
-- `normalize` (function) `src/css_color.c:132` `static int normalize(const char *token, char *out)` -- Trims surrounding ASCII spaces and lowercases into out (CC_TOKEN_MAX bytes). * Returns 0, or -1 if the trimmed token...
-- `parse_hex` (function) `src/css_color.c:146` `static int parse_hex(const char *s, cc_rgb *out)` -- static int normalize(const char *token, char *out) { size_t start = 0; while (token[start] == ' ' || token[start] ==...
-- `cc_cws` (function) `src/css_color.c:226` `static void cc_cws(cc_cp *c)`
-- `cc_cfactor` (function) `src/css_color.c:229` `static int cc_cfactor(cc_cp *c, cc_cv *out, int depth)`
-- `cc_cterm` (function) `src/css_color.c:250` `static int cc_cterm(cc_cp *c, cc_cv *out, int depth)`
-- `cc_cexpr` (function) `src/css_color.c:269` `static int cc_cexpr(cc_cp *c, cc_cv *out, int depth)`
-- `cc_fold_calc` (function) `src/css_color.c:285` `static int cc_fold_calc(const char **b, const char **e, char *buf, size_t cap)` -- When [*b, *e) is exactly one calc(...), folds it into buf (cap bytes) and repoints the span there.
-- `cc_round` (function) `src/css_color.c:305` `static long cc_round(double v)` -- cc_cv r; if (cc_cfactor(&c, &r, 0) != 0) return -1; cc_cws(&c); if (c.p != y || r.v != r.v) return -1; if (r.v >...
-- `parse_component` (function) `src/css_color.c:310` `static int parse_component(const char *b, const char *e, int is_alpha, int *out)` -- Parses one rgb() component in [b, e).
-- `parse_hsl_comp` (function) `src/css_color.c:343` `static int parse_hsl_comp(const char *b, const char *e, int is_hue, int *out)` -- Parses one hsl() component: H is integer 0..360, S/L are 0%..100%. * Returns 0 / -1.
-- `span` (function) `src/css_color.c:431` `* span (when a slash is present) into ab/ae, and returns the component count,
- * or -1. Bounded: ...`
-- `parse_func` (function) `src/css_color.c:508` `static int parse_func(const char *s, cc_rgb *out)` -- Parses the functional rgb()/rgba()/hsl()/hsla() form (lowercased token).
-- `lab_comp` (function) `src/css_color.c:581` `static int lab_comp(const char *b, const char *e, double pct_ref, int is_hue, double *out)` -- One component: a <number>, a <percentage> (scaled so 100% == pct_ref), `none` * (0), or -- when is_hue -- an <angle>...
-- `srgb_encode` (function) `src/css_color.c:609` `static unsigned char srgb_encode(double lin)`
-- `oklab_to_rgb` (function) `src/css_color.c:616` `static void oklab_to_rgb(double L, double a, double b, cc_rgb *out)`
-- `lab_to_rgb` (function) `src/css_color.c:627` `static void lab_to_rgb(double L, double a, double b, cc_rgb *out)` -- return (unsigned char)cc_round(v * 255.0); } static void oklab_to_rgb(double L, double a, double b, cc_rgb *out) {...
-- `parse_lab_family` (function) `src/css_color.c:643` `static int parse_lab_family(const char *s, cc_rgb *out)` -- double fy = (L + 16.0) / 116.0, fx = a / 500.0 + fy, fz = fy - b / 200.0; double xr = (fx * fx * fx > e) ? fx * fx *...
-- `named_cmp` (function) `src/css_color.c:681` `static int named_cmp(const void *key, const void *element)`
-- `parse_named` (function) `src/css_color.c:715` `static int parse_named(const char *s, cc_rgb *out)`
-- `cc_parse` (function) `src/css_color.c:728` `cc_status cc_parse(const char *token, cc_rgb *out)`
-- `strncmp` (function) `src/css_color.c:743` `strncmp(buf, "oklab(", 6) == 0 || strncmp(buf, "oklch(", 6) == 0)`
-- `cc_pack` (function) `src/css_color.c:768` `int cc_pack(cc_rgb c)`
-- `cc_unpack` (function) `src/css_color.c:772` `cc_rgb cc_unpack(int packed)`
-
-## src/css_computed.c
-Depends on: `include/css_computed.h`
-- `put` (function) `src/css_computed.c:9` `static size_t put(char *out, size_t cap, const char *s)`
-- `putf` (function) `src/css_computed.c:17` `static size_t putf(char *out, size_t cap, const char *fmt, ...)`
-- `put_rgb` (function) `src/css_computed.c:26` `static size_t put_rgb(char *out, size_t cap, int rgb, int alpha_pct)`
-- `put_len` (function) `src/css_computed.c:37` `static size_t put_len(char *out, size_t cap, int v, const char *unset_text)`
-- `put_enum` (function) `src/css_computed.c:42` `static size_t put_enum(char *out, size_t cap, int v, const char *const *names, size_t n,
-        ...`
-- `ua_display` (function) `src/css_computed.c:49` `static const char *ua_display(const char *tag)` -- The HTML Rendering UA sheet's `display` for a tag when the cascade declared none * (the engine keeps block-ness of...
-- `f_display` (function) `src/css_computed.c:77` `static size_t f_display(const ccm_input *in, char *out, size_t cap)`
-- `f_position` (function) `src/css_computed.c:98` `static size_t f_position(const ccm_input *in, char *out, size_t cap)`
-- `f_visibility` (function) `src/css_computed.c:103` `static size_t f_visibility(const ccm_input *in, char *out, size_t cap)`
-- `f_float` (function) `src/css_computed.c:108` `static size_t f_float(const ccm_input *in, char *out, size_t cap)`
-- `f_clear` (function) `src/css_computed.c:113` `static size_t f_clear(const ccm_input *in, char *out, size_t cap)`
-- `f_overflow_x` (function) `src/css_computed.c:118` `static size_t f_overflow_x(const ccm_input *in, char *out, size_t cap)`
-- `f_overflow_y` (function) `src/css_computed.c:123` `static size_t f_overflow_y(const ccm_input *in, char *out, size_t cap)`
-- `f_text_align` (function) `src/css_computed.c:128` `static size_t f_text_align(const ccm_input *in, char *out, size_t cap)`
-- `f_box_sizing` (function) `src/css_computed.c:133` `static size_t f_box_sizing(const ccm_input *in, char *out, size_t cap)`
-- `f_flex_direction` (function) `src/css_computed.c:138` `static size_t f_flex_direction(const ccm_input *in, char *out, size_t cap)`
-- `f_flex_wrap` (function) `src/css_computed.c:143` `static size_t f_flex_wrap(const ccm_input *in, char *out, size_t cap)`
-- `f_justify` (function) `src/css_computed.c:148` `static size_t f_justify(const ccm_input *in, char *out, size_t cap)`
-- `f_align_items` (function) `src/css_computed.c:154` `static size_t f_align_items(const ccm_input *in, char *out, size_t cap)`
-- `f_cursor` (function) `src/css_computed.c:160` `static size_t f_cursor(const ccm_input *in, char *out, size_t cap)`
-- `f_white_space` (function) `src/css_computed.c:166` `static size_t f_white_space(const ccm_input *in, char *out, size_t cap)`
-- `f_text_transform` (function) `src/css_computed.c:171` `static size_t f_text_transform(const ccm_input *in, char *out, size_t cap)`
-- `f_font_style` (function) `src/css_computed.c:176` `static size_t f_font_style(const ccm_input *in, char *out, size_t cap)`
-- `f_font_weight` (function) `src/css_computed.c:180` `static size_t f_font_weight(const ccm_input *in, char *out, size_t cap)`
-- `f_font_size` (function) `src/css_computed.c:184` `static size_t f_font_size(const ccm_input *in, char *out, size_t cap)`
-- `f_line_height` (function) `src/css_computed.c:190` `static size_t f_line_height(const ccm_input *in, char *out, size_t cap)`
-- `f_color` (function) `src/css_computed.c:196` `static size_t f_color(const ccm_input *in, char *out, size_t cap)`
-- `f_background_color` (function) `src/css_computed.c:201` `static size_t f_background_color(const ccm_input *in, char *out, size_t cap)`
-- `f_opacity` (function) `src/css_computed.c:207` `static size_t f_opacity(const ccm_input *in, char *out, size_t cap)`
-- `f_z_index` (function) `src/css_computed.c:215` `static size_t f_z_index(const ccm_input *in, char *out, size_t cap)`
-- `f_border_style` (function) `src/css_computed.c:220` `static size_t f_border_style(int v, char *out, size_t cap)`
-- `NAME` (function) `src/css_computed.c:227` `static size_t NAME(const ccm_input *in, char *out, size_t cap)` -- define LEN_FIELD(NAME, FIELD, UNSET) \
-- `f_gap` (function) `src/css_computed.c:247` `static size_t f_gap(const ccm_input *in, char *out, size_t cap)`
-- `f_border_top_style` (function) `src/css_computed.c:259` `static size_t f_border_top_style(const ccm_input *in, char *out, size_t cap)`
-- `f_border_right_style` (function) `src/css_computed.c:262` `static size_t f_border_right_style(const ccm_input *in, char *out, size_t cap)`
-- `f_border_bottom_style` (function) `src/css_computed.c:265` `static size_t f_border_bottom_style(const ccm_input *in, char *out, size_t cap)`
-- `f_border_left_style` (function) `src/css_computed.c:268` `static size_t f_border_left_style(const ccm_input *in, char *out, size_t cap)`
-- `f_flex_grow` (function) `src/css_computed.c:272` `static size_t f_flex_grow(const ccm_input *in, char *out, size_t cap)`
-- `f_flex_shrink` (function) `src/css_computed.c:275` `static size_t f_flex_shrink(const ccm_input *in, char *out, size_t cap)`
-- `ccm_get` (function) `src/css_computed.c:313` `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)`
-- `ccm_property_count` (function) `src/css_computed.c:326` `size_t ccm_property_count(void)`
-- `ccm_property_name` (function) `src/css_computed.c:328` `const char *ccm_property_name(size_t i)`
-
-## src/css_counter.c
-Depends on: `include/css_counter.h`
-- `cnt_hash` (function) `src/css_counter.c:18` `unsigned cnt_hash(const char *name, size_t len)`
-- `is_ws` (function) `src/css_counter.c:27` `static int is_ws(char c)`
-- `is_ident_start` (function) `src/css_counter.c:29` `static int is_ident_start(unsigned char c)`
-- `is_ident_char` (function) `src/css_counter.c:32` `static int is_ident_char(unsigned char c)`
-- `ci_eq` (function) `src/css_counter.c:34` `static int ci_eq(const char *a, const char *b)`
-- `valid_name` (function) `src/css_counter.c:45` `static int valid_name(const char *s, size_t n)` -- A <custom-ident> usable as a counter name: identifier syntax, not a CSS-wide * keyword or `none`, and short enough...
-- `cnt_parse_decls` (function) `src/css_counter.c:59` `int cnt_parse_decls(const char *val, int dflt, cnt_decl out[CNT_MAX_DECL])`
-- `put` (function) `src/css_counter.c:102` `static size_t put(char *out, size_t cap, size_t o, const char *s)`
-- `utf8_put` (function) `src/css_counter.c:107` `static void utf8_put(char *buf, unsigned cp)`
-- `cnt_format` (function) `src/css_counter.c:120` `size_t cnt_format(int style, long value, char *out, size_t cap)`
-- `style_of` (function) `src/css_counter.c:174` `static int style_of(const char *name)`
-- `sk_char` (function) `src/css_counter.c:192` `static void sk_char(sink *k, char c)`
-- `sk_str` (function) `src/css_counter.c:196` `static void sk_str(sink *k, const char *s)`
-- `read_string` (function) `src/css_counter.c:201` `static const char *read_string(const char *p, char *dst, size_t cap)` -- A quoted string at p (p[0] is the quote).
-- `split_args` (function) `src/css_counter.c:238` `static int split_args(const char *a, const char *b, char (*f)[CNT_STR_MAX], int max)` -- continue; } cp = (unsigned char)*p; } if (cp >= 0x20 && o + 1 < cap) dst[o++] = (char)cp; else if (cp >= 0x20)...
-- `cnt_is_marker` (function) `src/css_counter.c:272` `int cnt_is_marker(const char *s)`
-- `has_counter_fn` (function) `src/css_counter.c:276` `static int has_counter_fn(const char *v)`
-- `cnt_parse_content` (function) `src/css_counter.c:286` `int cnt_parse_content(const char *val, char *out, size_t cap)`
-- `cnt_state_new` (function) `src/css_counter.c:366` `cnt_state *cnt_state_new(void)`
-- `cnt_state_free` (function) `src/css_counter.c:367` `void cnt_state_free(cnt_state *s)`
-- `top_of` (function) `src/css_counter.c:369` `static cnt_inst *top_of(cnt_state *s, unsigned name)`
-- `clampv` (function) `src/css_counter.c:375` `static int clampv(long v)`
-- `cnt_reset` (function) `src/css_counter.c:379` `void cnt_reset(cnt_state *s, int depth, const cnt_decl *d, int n)`
-- `cnt_increment` (function) `src/css_counter.c:392` `void cnt_increment(cnt_state *s, int depth, const cnt_decl *d, int n)`
-- `cnt_set` (function) `src/css_counter.c:407` `void cnt_set(cnt_state *s, int depth, const cnt_decl *d, int n)`
-- `cnt_leave` (function) `src/css_counter.c:421` `void cnt_leave(cnt_state *s, int depth)`
-- `cnt_resolve` (function) `src/css_counter.c:426` `size_t cnt_resolve(const cnt_state *s, const char *marker, cnt_attr_fn attr, void *ctx,
-         ...`
 
 
 Next: [API_p10.md](API_p10.md)

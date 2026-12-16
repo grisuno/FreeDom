@@ -1,11 +1,11 @@
 # `include/host_conf.h`
 
-> Source: [include/host_conf.h:1](../../include/host_conf.h#L1) | language `h` | coverage 55.6% | [API index](../index.md)
+> Source: [include/host_conf.h:1](../../include/host_conf.h#L1) | language `h` | coverage 60.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`hcf_dirs`](#hcf_dirs)
-- **Functions:** [`hcf_search_dirs`](#hcf_search_dirs), [`hcf_search_dirs_from_env`](#hcf_search_dirs_from_env), [`hcf_load_filter`](#hcf_load_filter), [`hcf_load_allowlist`](#hcf_load_allowlist)
+- **Functions:** [`hcf_shipped_dir`](#hcf_shipped_dir), [`hcf_search_dirs`](#hcf_search_dirs), [`hcf_search_dirs_from_env`](#hcf_search_dirs_from_env), [`hcf_load_filter`](#hcf_load_filter), [`hcf_load_allowlist`](#hcf_load_allowlist)
 - **Macros:** [`HCF_MAX_DIRS`](#hcf_max_dirs), [`HCF_PATH_MAX`](#hcf_path_max), [`HCF_MAX_FILE_BYTES`](#hcf_max_file_bytes)
 
 ## Structs
@@ -24,19 +24,45 @@ typedef struct hcf_dirs
 
 ## Functions
 
-<a id="hcf_search_dirs"></a>
+<a id="hcf_shipped_dir"></a>
 
-### `hcf_search_dirs`
+### `hcf_shipped_dir`
 
-`function` | [include/host_conf.h:28](../../include/host_conf.h#L28)
+`function` | [include/host_conf.h:29](../../include/host_conf.h#L29)
 
 ```c
-void hcf_search_dirs(const char *env, const char *home, hcf_dirs *out);
+int hcf_shipped_dir(const char *exe, char *out, size_t cap);
 ```
 
 Pure.
 
-Fills out with, in order: env (when non-empty), home + "/.config/freedom" (when home is non-empty), and "config". A directory already present is not added twice. out == NULL is a no-op.
+The directory of the lists shipped with the executable at the absolute path exe: PREFIX/bin/NAME gives PREFIX/share/freedom (make install), any other ROOT/DIR/NAME (a build tree) gives ROOT/config. Returns 0, or -1 (out untouched) when exe is NULL, not absolute, has no parent directory, or the result does not fit cap.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `exe` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="hcf_search_dirs"></a>
+
+### `hcf_search_dirs`
+
+`function` | [include/host_conf.h:35](../../include/host_conf.h#L35)
+
+```c
+void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out);
+```
+
+Pure.
+
+Fills out with, in order: env (when non-empty), home + "/.config/freedom" (when home is non-empty), and hcf_shipped_dir(exe). The working directory is never a source: it must not decide which sites are trusted. A directory already present is not added twice. out == NULL is a no-op.
 
 **Parameters**
 
@@ -44,6 +70,7 @@ Fills out with, in order: env (when non-empty), home + "/.config/freedom" (when 
 |---|---|---|---|
 | `env` | `char *` |  |  |
 | `home` | `char *` |  |  |
+| `exe` | `char *` |  |  |
 | `out` | `hcf_dirs *` |  |  |
 
 ---
@@ -52,13 +79,13 @@ Fills out with, in order: env (when non-empty), home + "/.config/freedom" (when 
 
 ### `hcf_search_dirs_from_env`
 
-`function` | [include/host_conf.h:31](../../include/host_conf.h#L31)
+`function` | [include/host_conf.h:38](../../include/host_conf.h#L38)
 
 ```c
 void hcf_search_dirs_from_env(hcf_dirs *out);
 ```
 
-hcf_search_dirs over $FREEDOM_HOSTS_DIR and $HOME.
+hcf_search_dirs over $FREEDOM_HOSTS_DIR, $HOME and /proc/self/exe.
 
 **Parameters**
 
@@ -72,7 +99,7 @@ hcf_search_dirs over $FREEDOM_HOSTS_DIR and $HOME.
 
 ### `hcf_load_filter`
 
-`function` | [include/host_conf.h:35](../../include/host_conf.h#L35)
+`function` | [include/host_conf.h:42](../../include/host_conf.h#L42)
 
 ```c
 hb_set *hcf_load_filter(const hcf_dirs *dirs);
@@ -96,7 +123,7 @@ Missing or unreadable files fail open. NULL only on OOM or dirs == NULL.
 
 ### `hcf_load_allowlist`
 
-`function` | [include/host_conf.h:39](../../include/host_conf.h#L39)
+`function` | [include/host_conf.h:46](../../include/host_conf.h#L46)
 
 ```c
 hb_set *hcf_load_allowlist(const hcf_dirs *dirs, const char *fname);

@@ -22,8 +22,7 @@ flowchart LR
     n_gui_bui_items_c__item_sides_at_level["bui_items.item_sides_at_level"]
     n_gui_bui_shared_h__child_cont_at_level["bui_shared.child_cont_at_level"]
     n_gui_bui_shared_h__def_declared_width["bui_shared.def_declared_width"]
-    n_gui_bui_shared_h__measure_item_content_w["bui_shared.measure_item_content_w"]
-    n_gui_bui_shared_h__measure_item_w_at["bui_shared.measure_item_w_at"]
+    n_gui_bui_shared_h__measure_cell_w["bui_shared.measure_cell_w"]
     n_gui_bui_shared_h__nested_cont_basis["bui_shared.nested_cont_basis"]
     n_src_table_layout_c__tl_columns["table_layout.tl_columns"]
     n_gui_bui_shared_h__band_common_box["bui_shared.band_common_box"]
@@ -35,6 +34,7 @@ flowchart LR
     n_gui_bui_shared_h__close_all_boxes["bui_shared.close_all_boxes"]
     n_gui_bui_shared_h__cont_gap_px["bui_shared.cont_gap_px"]
     n_gui_bui_shared_h__css_align_to_bt["bui_shared.css_align_to_bt"]
+    n_gui_bui_shared_h__deepest_open_on_path["bui_shared.deepest_open_on_path"]
     n_gui_bui_container_c__table_solve --> n_gui_bui_container_c__cont_next_item
     n_gui_bui_container_c__layout_container --> n_gui_bui_container_c__container_inner_h_1438
     n_gui_bui_container_c__cont_next_item -.-> n_gui_bui_shared_h__block_leaves_flow
@@ -43,8 +43,7 @@ flowchart LR
     n_gui_bui_container_c__table_solve -.-> n_gui_bui_shared_h__child_cont_at_level
     n_gui_bui_container_c__table_solve -.-> n_gui_bui_shared_h__def_declared_width
     n_gui_bui_container_c__table_solve -.-> n_gui_bui_shared_h__item_at_level
-    n_gui_bui_container_c__table_solve -.-> n_gui_bui_shared_h__measure_item_content_w
-    n_gui_bui_container_c__table_solve -.-> n_gui_bui_shared_h__measure_item_w_at
+    n_gui_bui_container_c__table_solve -.-> n_gui_bui_shared_h__measure_cell_w
     n_gui_bui_container_c__table_solve -.-> n_gui_bui_shared_h__nested_cont_basis
     n_gui_bui_container_c__table_solve -.-> n_src_table_layout_c__tl_columns
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_items_c__item_sides_at_level
@@ -59,6 +58,7 @@ flowchart LR
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__close_all_boxes
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__cont_gap_px
     n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__css_align_to_bt
+    n_gui_bui_container_c__layout_container -.-> n_gui_bui_shared_h__deepest_open_on_path
 ```
 
 ## Functions
@@ -144,7 +144,7 @@ With out != NULL writes the used column widths for a table laid out in `avail` p
 
 **Returns:** `double`
 
-*Calls:* [`cont_next_item`](#cont_next_item), [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`child_cont_at_level`](gui.bui_shared.h.md#child_cont_at_level), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width), [`item_at_level`](gui.bui_shared.h.md#item_at_level), [`measure_item_content_w`](gui.bui_shared.h.md#measure_item_content_w), [`measure_item_w_at`](gui.bui_shared.h.md#measure_item_w_at), [`nested_cont_basis`](gui.bui_shared.h.md#nested_cont_basis), [`tl_columns`](src.table_layout.c.md#tl_columns)
+*Calls:* [`cont_next_item`](#cont_next_item), [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`child_cont_at_level`](gui.bui_shared.h.md#child_cont_at_level), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width), [`item_at_level`](gui.bui_shared.h.md#item_at_level), [`measure_cell_w`](gui.bui_shared.h.md#measure_cell_w), [`nested_cont_basis`](gui.bui_shared.h.md#nested_cont_basis), [`tl_columns`](src.table_layout.c.md#tl_columns)
 
 ---
 
@@ -174,7 +174,7 @@ void layout_container(cairo_t *cr, const browser_window *w, rc_layout *L, rc_sta
 | `end` | `size_t` |  |  |
 | `cid` | `int` |  |  |
 
-*Calls:* [`container_inner_h`](#container_inner_h), [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`band_shared_box`](gui.bui_shared.h.md#band_shared_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`box_inside_item`](gui.bui_shared.h.md#box_inside_item), [`box_under`](gui.bui_shared.h.md#box_under), [`child_cont_at_level`](gui.bui_shared.h.md#child_cont_at_level), [`clamp_lines`](gui.bui_shared.h.md#clamp_lines), [`close_all_boxes`](gui.bui_shared.h.md#close_all_boxes), [`cont_gap_px`](gui.bui_shared.h.md#cont_gap_px) and 28 more
+*Calls:* [`container_inner_h`](#container_inner_h), [`item_sides_at_level`](gui.bui_items.c.md#item_sides_at_level), [`band_common_box`](gui.bui_shared.h.md#band_common_box), [`band_shared_box`](gui.bui_shared.h.md#band_shared_box), [`block_leaves_flow`](gui.bui_shared.h.md#block_leaves_flow), [`block_margins`](gui.bui_shared.h.md#block_margins), [`box_inside_item`](gui.bui_shared.h.md#box_inside_item), [`box_under`](gui.bui_shared.h.md#box_under), [`child_cont_at_level`](gui.bui_shared.h.md#child_cont_at_level), [`clamp_lines`](gui.bui_shared.h.md#clamp_lines), [`close_all_boxes`](gui.bui_shared.h.md#close_all_boxes), [`cont_gap_px`](gui.bui_shared.h.md#cont_gap_px) and 29 more
 
 ---
 

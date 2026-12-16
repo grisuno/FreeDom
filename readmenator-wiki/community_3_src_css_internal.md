@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 57 file(s) rooted at `src` with dominant language c (cohesion 0.68). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `C2D_COORD_LIMIT`, `C2D_MAX_CLIPS`, `C2D_MAX_CLIP_DATA`, `C2D_MAX_DASH`. Core file: `src/css_internal.h` (197 symbols). Documented purpose: libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets..
+This community groups 57 file(s) rooted at `src` with dominant language c (cohesion 0.68). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `C2D_COORD_LIMIT`, `C2D_MAX_CLIPS`, `C2D_MAX_CLIP_DATA`, `C2D_MAX_DASH`. Core file: `src/css_internal.h` (198 symbols). Documented purpose: libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets..
 
 ## Files
 
@@ -92,13 +92,13 @@ This community groups 57 file(s) rooted at `src` with dominant language c (cohes
 ## Connections
 
 - [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/css_mq.h.
-- [EXTRACTED] depends_on community 6 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_theme.c imports include/css_color.h.
-- [EXTRACTED] depends_on community 1 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/css_color.h.
+- [EXTRACTED] depends_on community 5 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_theme.c imports include/css_color.h.
+- [EXTRACTED] depends_on community 0 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/css_color.h.
 
 ## Risks
 
-- [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
+- [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 
 ## Open Questions
 

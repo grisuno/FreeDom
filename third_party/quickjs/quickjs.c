@@ -8238,6 +8238,27 @@ JSValue JS_NewError(JSContext *ctx)
     return obj;
 }
 
+static bool gk_on(JSContext *ctx);
+
+/* Freedom patch (gecko errors): QuickJS messages whose SpiderMonkey wording is fixed text. */
+static void gk_rewrite(char *buf, size_t cap)
+{
+    static const char *const map[][2] = {
+        { "cannot convert symbol to string", "can't convert symbol to string" },
+        { "cannot convert BigInt to number", "can't convert BigInt to number" },
+        { "cannot convert symbol to number", "can't convert symbol to number" },
+        { "function name expected", "function statement requires a name" },
+    };
+    for (size_t i = 0; i < sizeof map / sizeof map[0]; i++)
+        if (strcmp(buf, map[i][0]) == 0) { snprintf(buf, cap, "%s", map[i][1]); return; }
+    static const char ute[] = "unexpected token in expression: ";
+    if (strncmp(buf, ute, sizeof ute - 1) == 0) {
+        char t[256];
+        snprintf(t, sizeof t, "expected expression, got %s", buf + sizeof ute - 1);
+        snprintf(buf, cap, "%s", t);
+    }
+}
+
 static JSValue JS_MakeError2(JSContext *ctx, JSErrorEnum error_num,
                              bool add_backtrace, const char *message)
 {
@@ -8270,6 +8291,8 @@ JS_MakeError(JSContext *ctx, JSErrorEnum error_num, bool add_backtrace,
     char buf[256];
 
     vsnprintf(buf, sizeof(buf), fmt, ap);
+    if (gk_on(ctx))
+        gk_rewrite(buf, sizeof buf);
     return JS_MakeError2(ctx, error_num, add_backtrace, buf);
 }
 
@@ -8408,10 +8431,18 @@ static JSValue JS_ThrowStackOverflow(JSContext *ctx)
     return JS_ThrowRangeError(ctx, "Maximum call stack size exceeded");
 }
 
+static bool gk_on(JSContext *ctx);
+static bool gk_operand_name(JSContext *ctx, int what, char *out);
+
 static JSValue JS_ThrowTypeErrorNotAConstructor(JSContext *ctx,
                                                 JSValueConst func_obj)
 {
     JSObject *p;
+    {
+        char gn[96];
+        if (gk_on(ctx) && gk_operand_name(ctx, 1, gn))
+            return JS_ThrowTypeError(ctx, "%s is not a constructor", gn);
+    }
     JSAtom name;
 
     if (JS_TAG_OBJECT != JS_VALUE_GET_TAG(func_obj))
@@ -8427,9 +8458,60 @@ fini:
     return JS_ThrowTypeError(ctx, "not a constructor");
 }
 
+/* Freedom patch (gecko errors): SpiderMonkey names the operand that failed ("o.f is not a
+ * function", "can't access property \"y\", q.a is undefined") by decompiling its bytecode. This
+ * is the same idea over QuickJS bytecode: a linear symbolic pass over the current function that
+ * models the value stack with names for the operations SpiderMonkey prints, and "(intermediate
+ * value)" for everything else. Depths at branch targets are recorded so a join resets the model. */
+#define GK_NAME 96
+#define GK_SLOTS 256
+#define GK_IMV "(intermediate value)"
+
+static void gk_set(char *dst, const char *a, const char *b, const char *c)
+{
+    size_t la = strlen(a), lb = b ? strlen(b) : 0, lc = c ? strlen(c) : 0;
+    if (la + lb + lc >= GK_NAME - 1) { memcpy(dst, GK_IMV, sizeof GK_IMV); return; }   /* last byte: a flag */
+    memmove(dst, a, la);
+    if (b) memcpy(dst + la, b, lb);
+    if (c) memcpy(dst + la + lb, c, lc);
+    dst[la + lb + lc] = '\0';
+}
+
+static void gk_atom(JSContext *ctx, char *dst, JSAtom atom)
+{
+    char buf[ATOM_GET_STR_BUF_SIZE];
+    const char *n = JS_AtomGetStr(ctx, buf, sizeof buf, atom);
+    gk_set(dst, n ? n : GK_IMV, NULL, NULL);
+}
+
+static bool gk_operand_name(JSContext *ctx, int what, char *out);
+
+static bool gk_on(JSContext *ctx) { return !JS_IsUndefined(ctx->gecko_stack_sym); }
+
 static JSValue JS_ThrowTypeErrorNotAFunction(JSContext *ctx)
 {
+    char n[GK_NAME];
+    n[GK_NAME - 1] = 0;
+    if (gk_on(ctx) && gk_operand_name(ctx, 1, n))
+        return JS_ThrowTypeError(ctx, n[GK_NAME - 1] == 1 ? "%s is not a constructor" : "%s is not a function", n);
     return JS_ThrowTypeError(ctx, "not a function");
+}
+
+/* can't access property "p" of a null/undefined value, Gecko form when the operand has a name. */
+static JSValue gk_throw_nullish(JSContext *ctx, JSAtom prop, bool is_null)
+{
+    char n[GK_NAME], pb[ATOM_GET_STR_BUF_SIZE];
+    if (!gk_on(ctx))
+        return JS_ThrowTypeErrorAtom(ctx, is_null ? "cannot read property '%s' of null" : "cannot read property '%s' of undefined", prop);
+    if (gk_operand_name(ctx, 0, n) && strcmp(n, "null") != 0 && strcmp(n, "undefined") != 0
+        && strcmp(n, "(void 0)") != 0) {
+        const char *ps = JS_AtomGetStr(ctx, pb, sizeof pb, prop);
+        return JS_ThrowTypeError(ctx, "can't access property \"%s\", %s is %s", ps ? ps : "", n,
+                                 is_null ? "null" : "undefined");
+    }
+    if (JS_AtomGetKind(ctx, prop) == JS_ATOM_KIND_SYMBOL)
+        return JS_ThrowTypeErrorAtom(ctx, is_null ? "can't access property %s of null" : "can't access property %s of undefined", prop);
+    return JS_ThrowTypeErrorAtom(ctx, is_null ? "can't access property \"%s\" of null" : "can't access property \"%s\" of undefined", prop);
 }
 
 static JSValue JS_ThrowTypeErrorNotAnObject(JSContext *ctx)
@@ -8952,9 +9034,9 @@ static JSValue JS_GetPropertyInternal(JSContext *ctx, JSValueConst obj,
     if (unlikely(tag != JS_TAG_OBJECT)) {
         switch(tag) {
         case JS_TAG_NULL:
-            return JS_ThrowTypeErrorAtom(ctx, JS_IsUndefined(ctx->gecko_stack_sym) ? "cannot read property '%s' of null" : "can't access property \"%s\" of null", prop);
+            return gk_throw_nullish(ctx, prop, true);
         case JS_TAG_UNDEFINED:
-            return JS_ThrowTypeErrorAtom(ctx, JS_IsUndefined(ctx->gecko_stack_sym) ? "cannot read property '%s' of undefined" : "can't access property \"%s\" of undefined", prop);
+            return gk_throw_nullish(ctx, prop, false);
         case JS_TAG_EXCEPTION:
             return JS_EXCEPTION;
         case JS_TAG_STRING:
@@ -9880,9 +9962,9 @@ static JSValue JS_GetPropertyValue(JSContext *ctx, JSValueConst this_obj,
         if (unlikely(atom == JS_ATOM_NULL))
             return JS_EXCEPTION;
         if (tag == JS_TAG_NULL) {
-            JS_ThrowTypeErrorAtom(ctx, JS_IsUndefined(ctx->gecko_stack_sym) ? "cannot read property '%s' of null" : "can't access property \"%s\" of null", atom);
+            gk_throw_nullish(ctx, atom, true);
         } else {
-            JS_ThrowTypeErrorAtom(ctx, JS_IsUndefined(ctx->gecko_stack_sym) ? "cannot read property '%s' of undefined" : "can't access property \"%s\" of undefined", atom);
+            gk_throw_nullish(ctx, atom, false);
         }
         JS_FreeAtom(ctx, atom);
         return JS_EXCEPTION;
@@ -22121,6 +22203,185 @@ static const JSOpCode opcode_info[OP_COUNT + (OP_TEMP_END - OP_TEMP_START)] = {
     opcode_info[(op) >= OP_TEMP_START ? \
                 (op) + (OP_TEMP_END - OP_TEMP_START) : (op)]
 
+/* The name of the stack slot an operation reads, for the bytecode instruction that ends at
+ * end_pc in the current frame: what = 0 the object of a property read, 1 the callee of a call.
+ * Returns false when the instruction is not of that kind or cannot be modelled. */
+static bool gk_operand_name(JSContext *ctx, int what, char *out)
+{
+    JSStackFrame *sf = ctx->rt->current_stack_frame;
+    if (!sf || JS_VALUE_GET_TAG(sf->cur_func) != JS_TAG_OBJECT || !sf->cur_pc)
+        return false;
+    JSObject *fo = JS_VALUE_GET_OBJ(sf->cur_func);
+    if (!js_class_has_bytecode(fo->class_id))
+        return false;
+    JSFunctionBytecode *b = fo->u.func.function_bytecode;
+    const uint8_t *bc = b->byte_code_buf;
+    int len = b->byte_code_len;
+    int end_pc = (int)(sf->cur_pc - bc);
+    if (end_pc <= 0 || end_pc > len)
+        return false;
+    char (*st)[GK_NAME] = js_malloc(ctx, sizeof(st[0]) * GK_SLOTS);
+    int16_t *at = js_malloc(ctx, sizeof(at[0]) * (size_t)len);
+    bool ok = false;
+    if (!st || !at)
+        goto done;
+    for (int i = 0; i < len; i++) at[i] = -1;
+    int d = 0;
+    for (int pos = 0; pos < len; ) {
+        int op = bc[pos];
+        if (op == 0 || op >= OP_COUNT) break;
+        const JSOpCode *oi = &short_opcode_info(op);
+        int size = oi->size, n_pop = oi->n_pop, n_push = oi->n_push;
+        if (pos + size > len) break;
+        if (oi->fmt == OP_FMT_npop || oi->fmt == OP_FMT_npop_u16)
+            n_pop += get_u16(bc + pos + 1);
+        else if (oi->fmt == OP_FMT_npopx)
+            n_pop += op - OP_call0;
+        if (at[pos] >= 0 && at[pos] != d) {
+            for (int i = d; i < at[pos] && i < GK_SLOTS; i++) memcpy(st[i], GK_IMV, sizeof GK_IMV);
+            d = at[pos];
+        }
+        if (pos + size == end_pc) {
+            int k = -1;
+            if (what == 0) {
+                if (op == OP_get_field || op == OP_get_field2 || op == OP_get_length) k = 0;
+                else if (op == OP_get_array_el || op == OP_get_array_el2) k = 1;
+            } else {
+                int argc = n_pop - oi->n_pop;
+                if (op == OP_call || op == OP_tail_call || (op >= OP_call0 && op <= OP_call3) || op == OP_eval) k = argc;
+                else if (op == OP_call_method || op == OP_tail_call_method) k = argc;
+                else if (op == OP_call_constructor) k = argc + 1;
+            }
+            if (k >= 0 && d - 1 - k >= 0 && d - 1 - k < GK_SLOTS) {
+                memcpy(out, st[d - 1 - k], GK_NAME);
+                out[GK_NAME - 1] = 0;
+                ok = true;
+                if (what == 1 && op == OP_call_constructor)   /* tells the caller: a `new` */
+                    out[GK_NAME - 1] = 1;
+            }
+            goto done;
+        }
+        int target = -1, tdepth = 0;
+        switch (op) {
+        case OP_goto: target = pos + 1 + (int32_t)get_u32(bc + pos + 1); tdepth = d; break;
+        case OP_goto16: target = pos + 1 + (int16_t)get_u16(bc + pos + 1); tdepth = d; break;
+        case OP_goto8: target = pos + 1 + (int8_t)bc[pos + 1]; tdepth = d; break;
+        case OP_if_true: case OP_if_false:
+            target = pos + 1 + (int32_t)get_u32(bc + pos + 1); tdepth = d - 1; break;
+        case OP_if_true8: case OP_if_false8:
+            target = pos + 1 + (int8_t)bc[pos + 1]; tdepth = d - 1; break;
+        case OP_catch: target = pos + 1 + (int32_t)get_u32(bc + pos + 1); tdepth = d + 1; break;
+        default: break;
+        }
+        if (target > pos && target < len && tdepth >= 0 && at[target] < 0) at[target] = (int16_t)tdepth;
+        if (d < n_pop || d - n_pop + n_push > GK_SLOTS) break;
+        char a[GK_NAME], c[GK_NAME];
+        const char *top = d > 0 ? st[d - 1] : GK_IMV;
+        int idx = -1;
+        bool named = true;
+        switch (op) {
+        case OP_get_loc: case OP_get_loc_check: idx = b->arg_count + get_u16(bc + pos + 1); goto var;
+        case OP_get_loc8: idx = b->arg_count + bc[pos + 1]; goto var;
+        case OP_get_loc0: case OP_get_loc1: case OP_get_loc2: case OP_get_loc3:
+            idx = b->arg_count + op - OP_get_loc0; goto var;
+        case OP_get_arg: idx = get_u16(bc + pos + 1); goto var;
+        case OP_get_arg0: case OP_get_arg1: case OP_get_arg2: case OP_get_arg3:
+            idx = op - OP_get_arg0; goto var;
+        var:
+            if (idx >= 0 && idx < b->arg_count + b->var_count && b->vardefs)
+                gk_atom(ctx, a, b->vardefs[idx].var_name);
+            else memcpy(a, GK_IMV, sizeof GK_IMV);
+            break;
+        case OP_get_var_ref: case OP_get_var_ref_check: idx = get_u16(bc + pos + 1); goto cvar;
+        case OP_get_var_ref0: case OP_get_var_ref1: case OP_get_var_ref2: case OP_get_var_ref3:
+            idx = op - OP_get_var_ref0; goto cvar;
+        cvar:
+            if (idx >= 0 && idx < b->closure_var_count && b->closure_var)
+                gk_atom(ctx, a, b->closure_var[idx].var_name);
+            else memcpy(a, GK_IMV, sizeof GK_IMV);
+            break;
+        case OP_get_var: case OP_get_var_undef: gk_atom(ctx, a, get_u32(bc + pos + 1)); break;
+        case OP_push_atom_value: {
+            gk_atom(ctx, c, get_u32(bc + pos + 1));
+            if (strchr(c, '"') || strchr(c, '\\')) memcpy(a, GK_IMV, sizeof GK_IMV);
+            else gk_set(a, "\"", c, "\"");
+            break; }
+        case OP_push_empty_string: gk_set(a, "\"\"", NULL, NULL); break;
+        case OP_push_i32: snprintf(a, GK_NAME, "%d", (int)get_u32(bc + pos + 1)); break;
+        case OP_push_i16: snprintf(a, GK_NAME, "%d", (int16_t)get_u16(bc + pos + 1)); break;
+        case OP_push_i8: snprintf(a, GK_NAME, "%d", (int8_t)bc[pos + 1]); break;
+        case OP_push_minus1: case OP_push_0: case OP_push_1: case OP_push_2: case OP_push_3:
+        case OP_push_4: case OP_push_5: case OP_push_6: case OP_push_7:
+            snprintf(a, GK_NAME, "%d", op - OP_push_0); break;
+        case OP_undefined: gk_set(a, "(void 0)", NULL, NULL); break;
+        case OP_null: gk_set(a, "null", NULL, NULL); break;
+        case OP_push_true: gk_set(a, "true", NULL, NULL); break;
+        case OP_push_false: gk_set(a, "false", NULL, NULL); break;
+        case OP_push_this: gk_set(a, "this", NULL, NULL); break;
+        case OP_array_from:
+            if (n_pop == 0) gk_set(a, "[]", NULL, NULL); else memcpy(a, GK_IMV, sizeof GK_IMV);
+            break;
+        case OP_get_field: case OP_get_field2:
+            gk_atom(ctx, c, get_u32(bc + pos + 1));
+            gk_set(a, top, ".", c);
+            if (op == OP_get_field2) {             /* obj -> obj obj.f */
+                memcpy(st[d], a, GK_NAME);
+                d++;
+                pos += size;
+                continue;
+            }
+            break;
+        case OP_get_length: gk_set(a, top, ".length", NULL); break;
+        case OP_get_array_el: case OP_get_array_el2:
+            if (d >= 2) { gk_set(c, st[d - 2], "[", st[d - 1]); gk_set(a, c, "]", NULL); }
+            else memcpy(a, GK_IMV, sizeof GK_IMV);
+            if (op == OP_get_array_el2) {           /* obj key -> obj value */
+                memcpy(st[d - 1], a, GK_NAME);
+                pos += size;
+                continue;
+            }
+            break;
+        case OP_call: case OP_tail_call: case OP_call0: case OP_call1: case OP_call2: case OP_call3:
+        case OP_call_method: case OP_tail_call_method: {
+            int argc = n_pop - oi->n_pop, f = d - 1 - argc;
+            gk_set(a, f >= 0 && f < GK_SLOTS ? st[f] : GK_IMV, argc ? "(...)" : "()", NULL);
+            break; }
+        case OP_call_constructor: {
+            int argc = n_pop - oi->n_pop, f = d - 2 - argc;
+            gk_set(c, "(new ", f >= 0 && f < GK_SLOTS ? st[f] : GK_IMV, argc ? "(...)" : "()");
+            gk_set(a, c, ")", NULL);
+            break; }
+        case OP_dup:
+            if (d < 1) goto bail;
+            memcpy(st[d], st[d - 1], GK_NAME); d++; pos += size; continue;
+        case OP_swap:
+            if (d < 2) goto bail;
+            memcpy(c, st[d - 1], GK_NAME); memcpy(st[d - 1], st[d - 2], GK_NAME); memcpy(st[d - 2], c, GK_NAME);
+            pos += size; continue;
+        case OP_nip:
+            if (d < 2) goto bail;
+            memcpy(st[d - 2], st[d - 1], GK_NAME); d--; pos += size; continue;
+        default: named = false; break;
+        }
+        if (named && n_push == 1) {
+            d -= n_pop;
+            memcpy(st[d], a, GK_NAME);
+            d++;
+        } else {
+            d -= n_pop;
+            for (int i = 0; i < n_push; i++) memcpy(st[d + i], GK_IMV, sizeof GK_IMV);
+            d += n_push;
+        }
+        pos += size;
+    }
+bail:
+done:
+    js_free(ctx, st);
+    js_free(ctx, at);
+    return ok;
+}
+
+
 static void json_free_token(JSParseState *s, JSToken *token) {
     // Only free actual allocated values
     switch(token->val) {
@@ -22496,8 +22757,16 @@ static __exception int js_parse_string(JSParseState *s, int sep,
         js_parse_error(s, "invalid UTF-8 sequence");
     goto fail;
  invalid_char:
-    if (do_throw)
-        js_parse_error(s, "unexpected end of string");
+    if (do_throw) {
+        if (gk_on(s->ctx) && sep != '`') {          /* SpiderMonkey's two messages */
+            if (p >= s->buf_end)
+                js_parse_error(s, "%c%c literal not terminated before end of script", sep, sep);
+            else
+                js_parse_error(s, "unterminated string literal");
+        } else {
+            js_parse_error(s, "unexpected end of string");
+        }
+    }
  fail:
     string_buffer_free(b);
     return -1;
@@ -41986,6 +42255,43 @@ static JSValue *build_arg_list(JSContext *ctx, uint32_t *plen,
 
 /* magic value: 0 = normal apply, 1 = apply for constructor, 2 =
    Reflect.apply */
+
+/* Freedom patch (gecko errors): "Function.prototype.apply called on incompatible Object", as
+ * SpiderMonkey names the receiver: a primitive by its type, an object by its class or tag. */
+static JSValue gk_incompatible(JSContext *ctx, const char *method, JSValueConst v, bool lower_object)
+{
+    const char *t;
+    char cls[64];
+    switch (JS_VALUE_GET_TAG(v)) {
+    case JS_TAG_INT: case JS_TAG_FLOAT64: t = "number"; break;
+    case JS_TAG_STRING: case JS_TAG_STRING_ROPE: t = "string"; break;
+    case JS_TAG_NULL: t = "null"; break;
+    case JS_TAG_UNDEFINED: t = "undefined"; break;
+    case JS_TAG_SYMBOL: t = "symbol"; break;
+    case JS_TAG_BIG_INT: case JS_TAG_SHORT_BIG_INT: t = "bigint"; break;
+    case JS_TAG_BOOL: t = "boolean"; break;
+    case JS_TAG_OBJECT: {
+        JSObject *p = JS_VALUE_GET_OBJ(v);
+        t = "Object";
+        if (lower_object) { t = "object"; break; }
+        if (p->class_id != JS_CLASS_OBJECT) {
+            const char *c = JS_AtomGetStr(ctx, cls, sizeof cls, ctx->rt->class_array[p->class_id].class_name);
+            if (c && *c) t = c;
+            break;
+        }
+        JSValue tag = JS_GetProperty(ctx, v, JS_ATOM_Symbol_toStringTag);
+        if (JS_IsException(tag)) { JS_FreeValue(ctx, JS_GetException(ctx)); break; }
+        if (JS_IsString(tag)) {
+            const char *c = JS_ToCString(ctx, tag);
+            if (c) { snprintf(cls, sizeof cls, "%s", c); JS_FreeCString(ctx, c); if (cls[0]) t = cls; }
+        }
+        JS_FreeValue(ctx, tag);
+        break; }
+    default: t = "Object"; break;
+    }
+    return JS_ThrowTypeError(ctx, "Function.prototype.%s called on incompatible %s", method, t);
+}
+
 static JSValue js_function_apply(JSContext *ctx, JSValueConst this_val,
                                  int argc, JSValueConst *argv, int magic)
 {
@@ -41993,6 +42299,8 @@ static JSValue js_function_apply(JSContext *ctx, JSValueConst this_val,
     uint32_t len;
     JSValue *tab, ret;
 
+    if (gk_on(ctx) && !JS_IsFunction(ctx, this_val) && magic != 2)
+        return gk_incompatible(ctx, "apply", this_val, false);
     if (check_function(ctx, this_val))
         return JS_EXCEPTION;
     this_arg = argv[0];
@@ -42016,6 +42324,8 @@ static JSValue js_function_apply(JSContext *ctx, JSValueConst this_val,
 static JSValue js_function_call(JSContext *ctx, JSValueConst this_val,
                                 int argc, JSValueConst *argv)
 {
+    if (gk_on(ctx) && !JS_IsFunction(ctx, this_val))
+        return gk_incompatible(ctx, "call", this_val, false);
     if (argc <= 0) {
         return JS_Call(ctx, this_val, JS_UNDEFINED, 0, NULL);
     } else {
@@ -42031,6 +42341,8 @@ static JSValue js_function_bind(JSContext *ctx, JSValueConst this_val,
     JSObject *p;
     int arg_count, i, ret;
 
+    if (gk_on(ctx) && !JS_IsFunction(ctx, this_val))
+        return gk_incompatible(ctx, "bind", this_val, false);
     if (check_function(ctx, this_val))
         return JS_EXCEPTION;
 
@@ -42114,6 +42426,8 @@ static JSValue js_function_toString(JSContext *ctx, JSValueConst this_val,
     JSObject *p;
     JSFunctionKindEnum func_kind = JS_FUNC_NORMAL;
 
+    if (gk_on(ctx) && !JS_IsFunction(ctx, this_val))
+        return gk_incompatible(ctx, "toString", this_val, true);
     if (check_function(ctx, this_val))
         return JS_EXCEPTION;
 
@@ -43153,7 +43467,11 @@ static JSValue js_array_reduce(JSContext *ctx, JSValueConst this_val,
     } else {
         for(;;) {
             if (k >= len) {
-                JS_ThrowTypeError(ctx, "empty array");
+                if (gk_on(ctx))
+                    JS_ThrowTypeError(ctx, "%s of empty array with no initial value",
+                                      (special & special_reduceRight) ? "reduceRight" : "reduce");
+                else
+                    JS_ThrowTypeError(ctx, "empty array");
                 goto exception;
             }
             k1 = (special & special_reduceRight) ? len - k - 1 : k;
@@ -45761,7 +46079,8 @@ static int js_get_radix(JSContext *ctx, JSValueConst val)
     if (JS_ToInt32Sat(ctx, &radix, val))
         return -1;
     if (radix < 2 || radix > 36) {
-        JS_ThrowRangeError(ctx, "toString() radix argument must be between 2 and 36");
+        JS_ThrowRangeError(ctx, gk_on(ctx) ? "radix must be an integer at least 2 and no greater than 36"
+                                            : "toString() radix argument must be between 2 and 36");
         return -1;
     }
     return radix;
@@ -45816,7 +46135,8 @@ static JSValue js_number_toFixed(JSContext *ctx, JSValueConst this_val,
     if (JS_ToInt32Sat(ctx, &f, argv[0]))
         return JS_EXCEPTION;
     if (f < 0 || f > 100)
-        return JS_ThrowRangeError(ctx, "invalid number of digits");
+        return gk_on(ctx) ? JS_ThrowRangeError(ctx, "precision %d out of range", f)
+                          : JS_ThrowRangeError(ctx, "invalid number of digits");
     if (fabs(d) >= 1e21)
         flags = JS_DTOA_FORMAT_FREE;
     else
@@ -45846,7 +46166,8 @@ static JSValue js_number_toExponential(JSContext *ctx, JSValueConst this_val,
         f = 0;
     } else {
         if (f < 0 || f > 100)
-            return JS_ThrowRangeError(ctx, "invalid number of digits");
+            return gk_on(ctx) ? JS_ThrowRangeError(ctx, "precision %d out of range", f)
+                              : JS_ThrowRangeError(ctx, "invalid number of digits");
         f++;
         flags = JS_DTOA_FORMAT_FIXED;
     }
@@ -45874,7 +46195,8 @@ static JSValue js_number_toPrecision(JSContext *ctx, JSValueConst this_val,
         return JS_ToStringFree(ctx,  __JS_NewFloat64(d));
     }
     if (p < 1 || p > 100)
-        return JS_ThrowRangeError(ctx, "invalid number of digits");
+        return gk_on(ctx) ? JS_ThrowRangeError(ctx, "precision %d out of range", p)
+                          : JS_ThrowRangeError(ctx, "invalid number of digits");
     return js_dtoa2(ctx, d, 10, p, JS_DTOA_FORMAT_FIXED);
 }
 
@@ -47246,7 +47568,11 @@ static JSValue js_string_repeat(JSContext *ctx, JSValueConst this_val,
     if (JS_ToInt64Sat(ctx, &val, argv[0]))
         goto fail;
     if (val < 0 || val > 2147483647) {
-        JS_ThrowRangeError(ctx, "invalid repeat count");
+        if (gk_on(ctx))
+            JS_ThrowRangeError(ctx, val < 0 ? "repeat count must be non-negative"
+                               : "repeat count must be less than infinity and not overflow maximum string size");
+        else
+            JS_ThrowRangeError(ctx, "invalid repeat count");
         goto fail;
     }
     n = val;
@@ -56041,7 +56367,7 @@ static int hex_decode(JSContext *ctx, JSString *p, int k) {
     if (k >= p->len || string_get(p, k) != '%')
         return js_throw_URIError(ctx, "expecting %%");
     if (k + 2 >= p->len || (c = string_get_hex(p, k + 1, 2)) < 0)
-        return js_throw_URIError(ctx, "expecting hex digit");
+        return js_throw_URIError(ctx, gk_on(ctx) ? "malformed URI sequence" : "expecting hex digit");
 
     return c;
 }

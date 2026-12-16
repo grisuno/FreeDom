@@ -18,6 +18,7 @@
 #include "url.h"
 #include "request_policy.h"
 #include "net_guard.h"
+#include "wire_tls.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -556,6 +557,11 @@ typedef struct fetch_ctx {
     sf_policy   pre_policy;
     sf_status   policy_denied;   /* SF_OK, or why PREREQ refused the connection */
     int         request_sent;    /* PREREQ let the request go */
+    /* The ClientHello says what the User-Agent says (spec/wire_identity.md). dc_seen: the
+     * server served a delegated credential OpenSSL cannot verify; the one retry sets no_dc. */
+    wtl_opts    wire;
+    int         dc_seen;
+    int         ws_capture;      /* WebSocket: snapshot TLS at handshake completion */
 } fetch_ctx;
 
 static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len);
@@ -956,7 +962,7 @@ static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const 
         rqm_site hop = rqm_site_of(from, local->redirect_from);
         if (hop > site) site = hop;
     }
-    if (rqm_referer(from, url, local->share_referrer, val, sizeof val)
+    if (rqm_referer_policy(from, url, local->share_referrer, (rqm_rpolicy)local->referrer_policy, val, sizeof val)
         && add_header_kv(hdrs, "Referer", val) != 0) return -1;
     if (rqm_origin(from, url, local->dest, method, local->share_referrer, val, sizeof val)
         && add_header_kv(hdrs, "Origin", val) != 0) return -1;
@@ -969,6 +975,30 @@ static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const 
         && add_header(hdrs, "Sec-Fetch-User: ?1") != 0) return -1;
     const char *pr = rqm_priority(local->dest);
     return (pr != NULL) ? add_header_kv(hdrs, "Priority", pr) : 0;
+}
+
+/* FREEDOM_TRACE_HEADERS: the request headers libcurl sent, one block per request. */
+static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u) {
+    (void)h; (void)u;
+    if (type == CURLINFO_HEADER_OUT) fprintf(stderr, "=== request\n%.*s", (int)size, data);
+    else if (type == CURLINFO_DATA_OUT && getenv("FREEDOM_TRACE_BODIES") != NULL)
+        fprintf(stderr, "=== body %zu\n%.*s\n", size, (int)size, data);
+    return 0;
+}
+
+static void ws_ssl_info_cb(const SSL *ssl, int where, int ret);
+
+/* Every connection's SSL_CTX: Firefox's ClientHello, and for a WebSocket the TLS snapshot hook.
+ * A profile OpenSSL refuses fails the connection closed rather than sending half of it. */
+static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata) {
+    (void)curl;
+    fetch_ctx *ctx = (fetch_ctx *)userdata;
+    if (!wtl_apply(sslctx, &ctx->wire)) return CURLE_SSL_CIPHER;
+    if (ctx->ws_capture) {
+        SSL_CTX_set_app_data((SSL_CTX *)sslctx, &ctx->cap);
+        SSL_CTX_set_info_callback((SSL_CTX *)sslctx, ws_ssl_info_cb);
+    }
+    return CURLE_OK;
 }
 
 /* The ONE place a curl handle is configured for a request (spec/secure_fetch.md): URL,
@@ -1003,22 +1033,25 @@ static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *l
     /* TLS 1.3 is the floor everywhere except the explicit allowlist override, which
      * lowers the floor to TLS 1.2 (1.3 still the ceiling, so it is preferred). The
      * negotiated version is re-checked against the policy in sf_enforce_policy. */
-    long sslmin = (local->policy == SF_POLICY_ALLOWLISTED_INSECURE)
+    /* Like Firefox, the hello offers 1.3 AND 1.2 (spec/wire_identity.md): the version actually
+     * negotiated is judged in PREREQ before the request leaves, and TLS 1.3's downgrade
+     * sentinel stops a forced 1.2. Only --insecure, which skips that judgement, keeps the
+     * floor in the handshake itself. */
+    long sslmin = (local->policy == SF_POLICY_ALLOWLISTED_INSECURE || !local->insecure)
                   ? CURL_SSLVERSION_TLSv1_2 : CURL_SSLVERSION_TLSv1_3;
     curl_easy_setopt(curl, CURLOPT_SSLVERSION,
                      (long)(sslmin | CURL_SSLVERSION_MAX_TLSv1_3));
-    if (local->impersonate) {
-        /* Interim Chrome/Firefox-consistent ClientHello blend (spec/tls_impersonate.md
-         * Fase 3): drop X25519MLKEM768 and order the TLS 1.3 ciphersuites like the
-         * browser we advertise, so the JA3 stops contradicting the UA. Only the KE
-         * strength relaxes to classical -- authenticity (VERIFYPEER) is untouched, and
-         * the caller pairs this with a classical-KE-tolerant policy. */
-        curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES, SF_IMPERSONATE_KEX_GROUPS);
-        curl_easy_setopt(curl, CURLOPT_TLS13_CIPHERS, SF_IMPERSONATE_TLS13_CIPHERS);
-        curl_easy_setopt(curl, CURLOPT_SSL_CIPHER_LIST, SF_IMPERSONATE_TLS12_CIPHERS);
-    } else {
-        curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES, local->kex_groups);
-    }
+    /* Groups, suites, signature algorithms and extensions are Firefox 153's, set on the SSL_CTX
+     * (sf_ssl_ctx_cb). Firefox offers X25519MLKEM768 too, so the PQ hybrid stays first; the
+     * `impersonate` blend that dropped it (tls_impersonate Fase 3) is superseded. A caller's own
+     * group list (a test forcing a classical KE) is honoured. */
+    curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES, local->kex_groups);
+    ctx->wire.groups = (strcmp(local->kex_groups, SF_DEFAULT_KEX_GROUPS) == 0) ? NULL
+                     : local->kex_groups;
+    ctx->wire.strict_pq = (local->policy == SF_POLICY_STRICT_PQ);
+    ctx->wire.dc_seen = &ctx->dc_seen;
+    curl_easy_setopt(curl, CURLOPT_SSL_CTX_FUNCTION, sf_ssl_ctx_cb);
+    curl_easy_setopt(curl, CURLOPT_SSL_CTX_DATA, ctx);
     if (local->insecure) {
         curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
         curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0L);
@@ -1117,9 +1150,9 @@ static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *l
  * GET; otherwise it is a POST carrying body (post_len bytes) with content_type. The
  * full TLS/PQ/chain policy is enforced identically for both methods (Zero Trust:
  * the method changes nothing about how the connection is judged). */
-static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
-                            const void *post_body, size_t post_len,
-                            const char *content_type) {
+static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,
+                                 const void *post_body, size_t post_len,
+                                 const char *content_type, int no_dc, int *dc_seen) {
     if (url == NULL || out == NULL) return SF_ERR_NULL_ARG;
 
     memset(out, 0, sizeof *out);
@@ -1162,6 +1195,7 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
     ctx.cancel_ctx = local.cancel_ctx;
     ctx.pre_enforce = !local.insecure;
     ctx.pre_policy = local.policy;
+    ctx.wire.no_dc = no_dc;
 
     struct curl_slist *hdrs = NULL;
     sf_status result = SF_ERR_INTERNAL;
@@ -1198,6 +1232,10 @@ static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *
             && add_header(&hdrs, hbuf) != 0) { result = SF_ERR_OOM; goto done; }
     }
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, hdrs);
+    if (getenv("FREEDOM_TRACE_HEADERS") != NULL) {   /* operator diagnosis: what left, on stderr */
+        curl_easy_setopt(curl, CURLOPT_DEBUGFUNCTION, sf_trace_headers);
+        curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
+    }
 
     /* Keep-alive across requests: a page makes dozens of fetches to a few hosts and every one used
      * to pay a full TLS 1.3 + ML-KEM handshake. libcurl only reuses a connection whose TLS
@@ -1288,9 +1326,21 @@ done:
     free(ctx.sink.data);
     out->status = result;
     out->request_sent = ctx.request_sent;
+    if (dc_seen != NULL) *dc_seen = ctx.dc_seen;
     curl_slist_free_all(hdrs);
     curl_easy_cleanup(curl);
     return result;
+}
+
+/* A served delegated credential aborts the handshake (OpenSSL cannot verify one): try once more
+ * without announcing it. An aborted handshake sent no request, so even a POST may go again. */
+static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
+                            const void *post_body, size_t post_len, const char *content_type) {
+    int dc_seen = 0;
+    sf_status st = sf_perform_once(url, cfg, out, post_body, post_len, content_type, 0, &dc_seen);
+    if (st == SF_OK || !dc_seen || out->request_sent) return st;
+    sf_response_free(out);
+    return sf_perform_once(url, cfg, out, post_body, post_len, content_type, 1, NULL);
 }
 
 sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out) {
@@ -1483,12 +1533,6 @@ static void ws_ssl_info_cb(const SSL *ssl, int where, int ret) {
     if (cap != NULL) tls_capture_from_ssl(cap, (SSL *)ssl);
 }
 
-static CURLcode ws_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata) {
-    (void)curl;
-    SSL_CTX_set_app_data((SSL_CTX *)sslctx, userdata);
-    SSL_CTX_set_info_callback((SSL_CTX *)sslctx, ws_ssl_info_cb);
-    return CURLE_OK;
-}
 
 struct sf_ws {
     CURL              *curl;
@@ -1539,6 +1583,10 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out) {
     if (ws->ctx == NULL || ws->curl == NULL) { ws_free(ws); return SF_ERR_OOM; }
     ws->ctx->sink.limit = SF_WS_MAX_MESSAGE;
     ws->ctx->cap.curl = ws->curl;
+    ws->ctx->ws_capture = 1;
+    /* The upgrade request carries cookies: judged before it leaves, like any fetch. */
+    ws->ctx->pre_enforce = !local.insecure;
+    ws->ctx->pre_policy = local.policy;
     if (sf_share != NULL) curl_easy_setopt(ws->curl, CURLOPT_SHARE, sf_share);
     curl_easy_setopt(ws->curl, CURLOPT_COOKIEFILE, "");
 
@@ -1547,12 +1595,12 @@ sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out) {
     curl_easy_setopt(ws->curl, CURLOPT_HTTPHEADER, ws->hdrs);
     /* Upgrade, then hand the live connection to curl_ws_send/recv. */
     curl_easy_setopt(ws->curl, CURLOPT_CONNECT_ONLY, 2L);
-    curl_easy_setopt(ws->curl, CURLOPT_SSL_CTX_FUNCTION, ws_ssl_ctx_cb);
-    curl_easy_setopt(ws->curl, CURLOPT_SSL_CTX_DATA, &ws->ctx->cap);
 
     CURLcode rc = curl_easy_perform(ws->curl);
     if (rc != CURLE_OK) {
-        st = ws->ctx->guard_denied ? SF_ERR_PRIVATE_NET : map_curl_error(rc, &ws->ctx->sink, ws->curl);
+        st = ws->ctx->guard_denied ? SF_ERR_PRIVATE_NET
+           : (ws->ctx->policy_denied != SF_OK) ? ws->ctx->policy_denied
+           : map_curl_error(rc, &ws->ctx->sink, ws->curl);
         ws_free(ws);
         return st;
     }

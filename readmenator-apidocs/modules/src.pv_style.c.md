@@ -92,13 +92,13 @@ int pseudo_is_oof(const css_style *ps)
 
 ### `pseudo_inline_box`
 
-`function` | [src/pv_style.c:19](../../src/pv_style.c#L19)
+`function` | [src/pv_style.c:20](../../src/pv_style.c#L20)
 
 ```c
 int pseudo_inline_box(const css_style *ps)
 ```
 
-A plain inline ::before WITH TEXT whose margin/padding/border moves that text (the `margin-right:1ex` after a MediaWiki section number): an inline box of its own, the one a `display:inline` element with the same style gets.
+A plain inline ::before/::after WITH TEXT that paints a background of its own (the run carries its element's) or whose margin/padding/border moves that text (the `margin-right:1ex` after a MediaWiki section number): an inline box of its own, the one a `display:inline` element with the same style gets.
 
 Without text there is nothing in the line to carry it, so the textless paths keep pseudo_generates_box.
 
@@ -118,7 +118,7 @@ Without text there is nothing in the line to carry it, so the textless paths kee
 
 ### `pseudo_is_block`
 
-`function` | [src/pv_style.c:36](../../src/pv_style.c#L36)
+`function` | [src/pv_style.c:38](../../src/pv_style.c#L38)
 
 ```c
 int pseudo_is_block(const css_style *ps)
@@ -138,7 +138,7 @@ int pseudo_is_block(const css_style *ps)
 
 ### `pseudo_key`
 
-`function` `const` | [src/pv_style.c:42](../../src/pv_style.c#L42)
+`function` `const` | [src/pv_style.c:44](../../src/pv_style.c#L44)
 
 ```c
 const void *pseudo_key(const lxb_dom_node_t *el, int which)
@@ -161,7 +161,7 @@ The tagged registry key of el's generated box (see pseudo_box_reg).
 
 ### `pv_style_cache_init`
 
-`function` | [src/pv_style.c:64](../../src/pv_style.c#L64)
+`function` | [src/pv_style.c:66](../../src/pv_style.c#L66)
 
 ```c
 int pv_style_cache_init(pv_style_cache *c)
@@ -181,7 +181,7 @@ int pv_style_cache_init(pv_style_cache *c)
 
 ### `pv_style_cache_free`
 
-`function` | [src/pv_style.c:86](../../src/pv_style.c#L86)
+`function` | [src/pv_style.c:88](../../src/pv_style.c#L88)
 
 ```c
 void pv_style_cache_free(pv_style_cache *c)
@@ -201,7 +201,7 @@ void pv_style_cache_free(pv_style_cache *c)
 
 ### `pv_style_cache_reserve`
 
-`function` | [src/pv_style.c:107](../../src/pv_style.c#L107)
+`function` | [src/pv_style.c:109](../../src/pv_style.c#L109)
 
 ```c
 void pv_style_cache_reserve(pv_style_cache *c, size_t n)
@@ -224,7 +224,7 @@ Growing it one doubling at a time copied the whole 7 KB-per-element style array 
 
 ### `pv_cached_font_px`
 
-`function` | [src/pv_style.c:147](../../src/pv_style.c#L147)
+`function` | [src/pv_style.c:149](../../src/pv_style.c#L149)
 
 ```c
 double pv_cached_font_px(const pv_style_cache *cache, const lxb_dom_node_t *node)
@@ -249,7 +249,7 @@ Every caller that needs it has already gone through cached_element_style for the
 
 ### `pv_parent_element`
 
-`function` | [src/pv_style.c:264](../../src/pv_style.c#L264)
+`function` | [src/pv_style.c:266](../../src/pv_style.c#L266)
 
 ```c
 lxb_dom_element_t *pv_parent_element(lxb_dom_element_t *el)
@@ -273,7 +273,7 @@ The nearest ancestor that is an element, or NULL at the root.
 
 ### `cached_element_style_ref`
 
-`function` `const` | [src/pv_style.c:454](../../src/pv_style.c#L454)
+`function` `const` | [src/pv_style.c:472](../../src/pv_style.c#L472)
 
 ```c
 const css_style *cached_element_style_ref(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache)
@@ -303,7 +303,7 @@ The pointer is valid until the cache is freed (retired blocks, see pv_style_cach
 
 ### `cached_element_style`
 
-`function` | [src/pv_style.c:556](../../src/pv_style.c#L556)
+`function` | [src/pv_style.c:574](../../src/pv_style.c#L574)
 
 ```c
 css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache)
@@ -327,7 +327,7 @@ css_style cached_element_style(lxb_dom_element_t *el, const css_sheet *sheet, pv
 
 ### `inherited_text_color`
 
-`function` | [src/pv_style.c:621](../../src/pv_style.c#L621)
+`function` | [src/pv_style.c:639](../../src/pv_style.c#L639)
 
 ```c
 int inherited_text_color(const lxb_dom_node_t *node, const css_sheet *sheet, pv_style_cache *cache)
@@ -357,7 +357,7 @@ Bounded by PV_FONT_CHAIN_MAX.
 
 ### `is_inline_container_style`
 
-`function` | [src/pv_style.c:634](../../src/pv_style.c#L634)
+`function` | [src/pv_style.c:652](../../src/pv_style.c#L652)
 
 ```c
 int is_inline_container_style(const css_style *cs)
@@ -381,7 +381,7 @@ An inline-level flex/grid container (`inline-flex`, `inline-grid`; CSS Display 3
 
 ### `parent_is_author_container`
 
-`function` | [src/pv_style.c:649](../../src/pv_style.c#L649)
+`function` | [src/pv_style.c:667](../../src/pv_style.c#L667)
 
 ```c
 int parent_is_author_container(const lxb_dom_node_t *node, const css_sheet *sheet, pv_style_cache *cache)
@@ -409,7 +409,7 @@ The parent element's own display is flex or grid (an AUTHOR container, as oppose
 
 ### `box_reg_id_ex`
 
-`function` | [src/pv_style.c:692](../../src/pv_style.c#L692)
+`function` | [src/pv_style.c:737](../../src/pv_style.c#L737)
 
 ```c
 int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs, double font_px, const css_sheet *sheet, pv_style_cache *cache)
@@ -436,7 +436,7 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
 
 ### `none`
 
-`function` | [src/pv_style.c:697](../../src/pv_style.c#L697)
+`function` | [src/pv_style.c:742](../../src/pv_style.c#L742)
 
 ```c
 * inherited when it declares none (every hamburger bar and divider drawn as * a coloured empty box). A box cannot know it from its style alone. */ if (id >= 0 && r->count > before && cs->background ==
@@ -456,7 +456,7 @@ int box_reg_id_ex(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs
 
 ### `cached_pseudo_style`
 
-`function` | [src/pv_style.c:768](../../src/pv_style.c#L768)
+`function` | [src/pv_style.c:814](../../src/pv_style.c#L814)
 
 ```c
 css_style cached_pseudo_style(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache, int which)
@@ -487,7 +487,7 @@ Not memoized -- only elements whose cascade already said `content` generates a b
 
 ### `subtree_is_oof`
 
-`function` | [src/pv_style.c:786](../../src/pv_style.c#L786)
+`function` | [src/pv_style.c:832](../../src/pv_style.c#L832)
 
 ```c
 int subtree_is_oof(const lxb_dom_node_t *el, const css_sheet *sheet, pv_style_cache *cache)
@@ -515,7 +515,7 @@ Such a subtree is removed from normal flow (CSS 2.1 9.7): its runs carry no bloc
 
 ### `size`
 
-`function` | [src/pv_style.c:806](../../src/pv_style.c#L806)
+`function` | [src/pv_style.c:852](../../src/pv_style.c#L852)
 
 ```c
 * viewBox natural size (~100px) instead of the CSS 40px, blowing up flex rows. */ void apply_css_...
@@ -537,7 +537,7 @@ Such a subtree is removed from normal flow (CSS 2.1 9.7): its runs carry no bloc
 
 ### `css_replaced_h_fixed`
 
-`function` | [src/pv_style.c:828](../../src/pv_style.c#L828)
+`function` | [src/pv_style.c:874](../../src/pv_style.c#L874)
 
 ```c
 int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style_cache *cache)
@@ -563,7 +563,7 @@ int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style
 
 ### `builder`
 
-`function` | [src/pv_style.c:846](../../src/pv_style.c#L846)
+`function` | [src/pv_style.c:892](../../src/pv_style.c#L892)
 
 ```c
 * unresolvable in this flat builder (no containing width in hand). box-sizing:border-box * (the ...
@@ -585,7 +585,7 @@ int css_replaced_h_fixed(lxb_dom_element_t *el, const css_sheet *sheet, pv_style
 
 ### `css_to_fx_justify`
 
-`function` | [src/pv_style.c:875](../../src/pv_style.c#L875)
+`function` | [src/pv_style.c:921](../../src/pv_style.c#L921)
 
 ```c
 int css_to_fx_justify(css_justify j)

@@ -186,6 +186,14 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `MAXP` (macro, line 9) `#define MAXP`
 - Depends on: `include/find_text.h`
 
+## fuzz/fuzz_fmp4.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `QUOTA` (macro, line 16) `#define QUOTA`
+- Depends on: `include/fmp4.h`, `include/mse_store.h`
+
 ## fuzz/fuzz_frame_broker.c
 - Layer: utility
 - Language: c
@@ -367,6 +375,16 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/media_probe.h`
 
+## fuzz/fuzz_mse_wire.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `io` (struct, line 14)
+  - `rd` (function, line 16) `static int rd(void *c, void *b, size_t n)`
+  - `wr` (function, line 23) `static int wr(void *c, void *b, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 31) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/mse_wire.h`
+
 ## fuzz/fuzz_msg_port.c
 - Doc: fuzz_msg_port -- random transfer/route/close/gone against a naive model, plus mp_parse.
 - Layer: utility
@@ -452,6 +470,14 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 11) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/scroll_req.h`
 
+## fuzz/fuzz_sel_syntax.c
+- Doc: sel_syntax (spec/sel_syntax.md) over hostile selector strings.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 10) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/sel_syntax.h`
+
 ## fuzz/fuzz_settings_page.c
 - Doc: libFuzzer harness for settings_page + about_page (spec/settings_page.md,
 - Layer: presentation
@@ -469,32 +495,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `check_text` (function, line 20) `static void check_text(const char *s, size_t cap)`
   - `check_rect` (function, line 28) `static void check_rect(chl_rect r)`
   - `LLVMFuzzerTestOneInput` (function, line 33) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-
-## fuzz/fuzz_smooth_scroll.c
-- Doc: libFuzzer harness for smooth_scroll (spec/smooth_scroll.md): drives random sequences of
-- Layer: utility
-- Language: c
-- Symbols:
-  - `take` (function, line 11) `static double take(const uint8_t **d, size_t *n)`
-  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/smooth_scroll.h`
-
-## fuzz/fuzz_style_set.c
-- Doc: libFuzzer: sts_keep_mask over hostile texts (spec/style_set.md).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `lower_ascii` (function, line 12) `static int lower_ascii(int c)`
-  - `oracle_layer` (function, line 14) `static int oracle_layer(const char *s, size_t n)`
-  - `LLVMFuzzerTestOneInput` (function, line 25) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/style_set.h`
-
-## fuzz/fuzz_svg_render.c
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/svg_render.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

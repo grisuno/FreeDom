@@ -11,7 +11,7 @@
 typedef struct sqb_job {
     sqb       *owner;
     char      *method, *url, *body, *headers, *initiator;
-    int        dest;
+    int        dest, rpolicy;
     size_t     body_len;
     int        refused;
     int        started;
@@ -68,7 +68,7 @@ static void *job_main(void *arg) {
     sqb *b = j->owner;
     sem_wait(&b->slots);
     sqb_req rq = { j->method, j->url, j->body, j->body_len, j->headers,
-                   j->dest, j->initiator[0] != '\0' ? j->initiator : NULL };
+                   j->dest, j->initiator[0] != '\0' ? j->initiator : NULL, j->rpolicy };
     sqb_res out;
     memset(&out, 0, sizeof out);
     struct timespec t0, t1;
@@ -140,6 +140,7 @@ int sqb_submit(sqb *b, int refused, const sqb_req *req) {
         j->body_len = req->body_len;
         j->headers = dup_n(req->headers ? req->headers : "", req->headers ? strlen(req->headers) : 0);
         j->initiator = dup_n(req->initiator ? req->initiator : "", req->initiator ? strlen(req->initiator) : 0);
+        j->rpolicy = req->rpolicy;
         j->dest = req->dest;
         if (j->method == NULL || j->url == NULL || j->body == NULL || j->headers == NULL
             || j->initiator == NULL) {

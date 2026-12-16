@@ -11,6 +11,14 @@
   - `unit_of` (function, line 167) `def unit_of(line)`
   - `unstatic` (function, line 198) `def unstatic(s)`
 
+## tools/css_props.py
+- Doc: css_props -- the CSSOM property tables of Firefox 153 (spec/js_cssom.md).
+- Layer: utility
+- Language: py
+- Symbols:
+  - `cstr` (function, line 25) `def cstr(s)`
+  - `main` (function, line 29) `def main()`
+
 ## tools/fbench.py
 - Doc: fbench -- turn the PNG pairs `make parity` leaves behind into something you can act on.
 - Layer: utility
@@ -97,8 +105,8 @@
 - Layer: utility
 - Language: py
 - Symbols:
-  - `xdo` (function, line 38) `def xdo(env)`
-  - `main` (function, line 43) `def main()`
+  - `xdo` (function, line 42) `def xdo(env)`
+  - `main` (function, line 47) `def main()`
 - Depends on: `tools/guitime.py`
 
 ## tools/guistall.py
@@ -122,6 +130,28 @@
   - `one_run` (function, line 67) `def one_run(binary, page, env, hosts_dir, tmp)`
   - `main` (function, line 96) `def main()`
 - Imported by: `tools/guiscroll.py`, `tools/guishot.py`, `tools/guistall.py`
+
+## tools/idl_dump.js
+- Layer: utility
+- Language: js
+- Symbols:
+  - `walk` (function, line 2)
+
+## tools/idl_lengths.py
+- Doc: idl_lengths -- the `length` Firefox 153 gives each platform function, where Freedom's differs.
+- Layer: utility
+- Language: py
+- Symbols:
+  - `load` (function, line 18) `def load(path)`
+  - `keep` (function, line 28) `def keep(key)`
+  - `main` (function, line 37) `def main()`
+
+## tools/idl_parents.py
+- Doc: idl_parents -- the interface each Firefox 153 interface inherits from (WebIDL `: Parent`).
+- Layer: utility
+- Language: py
+- Symbols:
+  - `main` (function, line 32) `def main()`
 
 ## tools/mutate.py
 - Doc: mutate -- compile-time mutation testing for the CMocka suites.

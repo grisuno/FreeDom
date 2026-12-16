@@ -1269,7 +1269,7 @@ int tab_serve_subreq(tab *t, int net_granted, int css_granted) {
     clock_gettime(CLOCK_MONOTONIC, &f0);
     if (!over && tab_subreq_permitted(net_granted, css_granted, method))
     {
-        rqm_ask ask = { RQM_FETCH, t->page_url };
+        rqm_ask ask = { RQM_FETCH, t->page_url, t->page_rpolicy };
         const char *lines = rqm_take_dest(hlen <= RP_HDR_MAX_BYTES ? rawh : NULL, &ask.dest);
         ok = tab_fetch_one(t, ask, method, url, body, blen, lines,
                            &status, &rbody, &rlen, &rctype, &rhdrs);

@@ -216,7 +216,7 @@ url_status url_resolve_https(const char *base, const char *ref, char *out, size_
 
 *Calls:* [`url_authority_len`](#url_authority_len), [`url_has_scheme`](#url_has_scheme), [`url_remove_dot_segments`](#url_remove_dot_segments), [`url_validate_https`](#url_validate_https)
 
-*Called by:* [`live_frame_view`](gui.bui_export.c.md#live_frame_view), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`rd_build`](src.render_doc.c.md#rd_build), [`sf_resolve_redirect`](src.secure_fetch.c.md#sf_resolve_redirect), [`url_history_target`](#url_history_target)
+*Called by:* [`live_frame_view`](gui.bui_export.c.md#live_frame_view), [`ln_resolve`](src.link_nav.c.md#ln_resolve), [`rd_build`](src.render_doc.c.md#rd_build), [`sf_resolve_redirect`](src.secure_fetch.c.md#sf_resolve_redirect), [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve), [`url_history_target`](#url_history_target)
 
 ---
 
@@ -339,7 +339,7 @@ int url_is_file(const char *s)
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`load_images`](gui.bui_fetch.c.md#load_images), [`render_current`](gui.bui_fetch.c.md#render_current), [`build_file_origin`](gui.bui_load.c.md#build_file_origin), [`gui_image_fetch_bg`](gui.bui_load.c.md#gui_image_fetch_bg), [`arrives`](gui.bui_tabs.c.md#arrives), [`url_file_path`](#url_file_path), [`url_history_target`](#url_history_target), [`url_resolve_file`](#url_resolve_file)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_url.c.md#llvmfuzzertestoneinput), [`go_omnibox`](gui.browser_ui.c.md#go_omnibox), [`load_images`](gui.bui_fetch.c.md#load_images), [`render_current`](gui.bui_fetch.c.md#render_current), [`build_file_origin`](gui.bui_load.c.md#build_file_origin), [`gui_image_fetch_bg`](gui.bui_load.c.md#gui_image_fetch_bg), [`arrives`](gui.bui_tabs.c.md#arrives), [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve), [`url_file_path`](#url_file_path), [`url_history_target`](#url_history_target), [`url_resolve_file`](#url_resolve_file)
 
 ---
 
@@ -393,6 +393,8 @@ url_status url_resolve_file(const char *base, const char *ref, char *out, size_t
 **Returns:** `url_status`
 
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`url_has_scheme`](#url_has_scheme), [`url_is_file`](#url_is_file), [`url_remove_dot_segments`](#url_remove_dot_segments)
+
+*Called by:* [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve)
 
 ---
 

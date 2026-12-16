@@ -217,7 +217,7 @@ static void test_reflection(void **state) {
           "return [u('a','href','/x?y'),u('script','src','https://a.b/c.js'),u('img','src','../i.png'),u('a','href',''),document.createElement('a').href,"
           "'src' in $('d'),'href' in $('d')]})()", "https://h.example/x?y,https://a.b/c.js,https://h.example/i.png,https://h.example/d/p,,false,false" },
         { "(function(){'use strict';var e=document.createElement('p');e.style='color: red';e.classList='a b';return [e.getAttribute('style'),e.classList.length]})()",
-          "color: red,2" },
+          "color: red;,2" },   /* Firefox serializes the declaration block */
         { "(function(){'use strict';var a=document.createElement('a');a.href='/x?y';a.hash='z';a.search='?q=1';a.pathname='/w';return a.href})()",
           "https://h.example/w?q=1#z" },
         { "'required' in $('d')", "false" },

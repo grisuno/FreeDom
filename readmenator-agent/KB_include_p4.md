@@ -1,6 +1,31 @@
 # Subsystem: include (page 4 of 8)
 Previous: [KB_include_p3.md](KB_include_p3.md)
 
+## include/freebug.h
+- Doc: fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated)....
+- Layer: utility
+- Language: h
+- Symbols:
+  - `fb_entry` (struct, line 36)
+  - `fb_buffer` (struct, line 46)
+  - `fb_level` (enum, line 24)
+  - `level` (type_alias, line 36) `typedef struct fb_entry { int level;`
+  - `fb_buffer_init` (function, line 65) `void fb_buffer_init(fb_buffer *b);`
+  - `truncated` (function, line 69) `* A message longer than FB_MAX_ENTRY_BYTES is stored truncated (not dropped). A * dropped push raises b->overflow...`
+  - `copied` (function, line 75) `* copied (truncated to FB_MAX_FILE_BYTES);`
+  - `fb_buffer_push_loc` (function, line 78) `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len, const char *file, int line, int col);`
+  - `fb_buffer_reset` (function, line 83) `void fb_buffer_reset(fb_buffer *b);`
+  - `fb_buffer_free` (function, line 86) `void fb_buffer_free(fb_buffer *b);`
+  - `fb_buffer_count` (function, line 89) `size_t fb_buffer_count(const fb_buffer *b);`
+  - `fb_buffer_at` (function, line 92) `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i);`
+  - `fb_level_name` (function, line 96) `const char *fb_level_name(int level);`
+  - `FREEDOM_FREEBUG_H` (macro, line 2) `#define FREEDOM_FREEBUG_H`
+  - `FB_MAX_ENTRIES` (macro, line 56) `#define FB_MAX_ENTRIES`
+  - `FB_MAX_ENTRY_BYTES` (macro, line 57) `#define FB_MAX_ENTRY_BYTES`
+  - `FB_MAX_TOTAL_BYTES` (macro, line 58) `#define FB_MAX_TOTAL_BYTES`
+  - `FB_MAX_FILE_BYTES` (macro, line 62) `#define FB_MAX_FILE_BYTES`
+- Imported by: `fuzz/fuzz_freebug.c`, `gui/bui_window.h`, `include/js_dom.h`, `include/tab.h`, `src/fb_cmdline.c`, `src/frame_host.c`, `src/freebug.c`, `src/freedom.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/tab_internal.h`, `tests/test_fb_cmdline.c`, `tests/test_freebug.c`
+
 ## include/freedom_config.h
 - Layer: infrastructure
 - Language: h
@@ -146,15 +171,16 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
 - Imported by: `fuzz/fuzz_hls.c`, `gui/bui_window.h`, `include/video_controls.h`, `src/freedom.c`, `src/hls.c`, `tests/test_hls.c`
 
 ## include/host_conf.h
-- Doc: hcf_search_dirs: Pure.
+- Doc: hcf_shipped_dir: Pure.
 - Layer: utility
 - Language: h
 - Symbols:
   - `hcf_dirs` (struct, line 20)
-  - `hcf_search_dirs` (function, line 28) `void hcf_search_dirs(const char *env, const char *home, hcf_dirs *out);`
-  - `hcf_search_dirs_from_env` (function, line 31) `void hcf_search_dirs_from_env(hcf_dirs *out);`
-  - `hcf_load_filter` (function, line 35) `hb_set *hcf_load_filter(const hcf_dirs *dirs);`
-  - `hcf_load_allowlist` (function, line 39) `hb_set *hcf_load_allowlist(const hcf_dirs *dirs, const char *fname);`
+  - `hcf_shipped_dir` (function, line 29) `int hcf_shipped_dir(const char *exe, char *out, size_t cap);`
+  - `hcf_search_dirs` (function, line 35) `void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out);`
+  - `hcf_search_dirs_from_env` (function, line 38) `void hcf_search_dirs_from_env(hcf_dirs *out);`
+  - `hcf_load_filter` (function, line 42) `hb_set *hcf_load_filter(const hcf_dirs *dirs);`
+  - `hcf_load_allowlist` (function, line 46) `hb_set *hcf_load_allowlist(const hcf_dirs *dirs, const char *fname);`
   - `FREEDOM_HOST_CONF_H` (macro, line 2) `#define FREEDOM_HOST_CONF_H`
   - `HCF_MAX_DIRS` (macro, line 15) `#define HCF_MAX_DIRS`
   - `HCF_PATH_MAX` (macro, line 16) `#define HCF_PATH_MAX`
@@ -224,7 +250,7 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `HP_DEFAULT_MAX_BYTES` (macro, line 44) `#define HP_DEFAULT_MAX_BYTES`
   - `HP_MAX_SCRIPTS` (macro, line 51) `#define HP_MAX_SCRIPTS`
   - `HP_MAX_STYLESHEETS` (macro, line 123) `#define HP_MAX_STYLESHEETS`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_html_parse.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_page_view.c`, `gui/freedom_view.c`, `include/dom.h`, `include/page_view.h`, `src/dom.c`, `src/freedom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_html_parse.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
+- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_dom.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_html_parse.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_page_view.c`, `gui/freedom_view.c`, `include/dom.h`, `include/page_view.h`, `src/dom.c`, `src/freedom.c`, `src/html_parse.c`, `src/js_dom.c`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/page_view_internal.h`, `src/renderer.c`, `src/tab_internal.h`, `tests/test_anchor.c`, `tests/test_dom.c`, `tests/test_html_parse.c`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_page_view.c`
 
 ## include/http_cache.h
 - Doc: hc_parse_http_date: } hc_class; typedef struct hc_meta { char   final_url[HC_URL_MAX]; char...
@@ -356,24 +382,32 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
 - Imported by: `fuzz/fuzz_import_map.c`, `src/import_map.c`, `src/prefetch.c`, `src/tab_internal.h`, `tests/test_import_map.c`
 
 ## include/input_queue.h
-- Doc: iq_push: char    *href;          /* owned: the link under a click int      submit_node;   /* the...
+- Doc: iq_push: } iq_item; typedef struct iq_queue { iq_item *v;             /* IQ_MAX slots, allocated...
 - Layer: infrastructure
 - Language: h
 - Symbols:
-  - `iq_item` (struct, line 19)
-  - `iq_queue` (struct, line 35)
-  - `iq_kind` (enum, line 17)
-  - `kind` (type_alias, line 18) `typedef struct iq_item { iq_kind kind;`
-  - `iq_item_init` (function, line 40) `void iq_item_init(iq_item *it, iq_kind kind, int node);`
-  - `iq_item_free` (function, line 41) `void iq_item_free(iq_item *it);`
-  - `iq_push` (function, line 44) `int iq_push(iq_queue *q, iq_item *it);`
-  - `iq_pop` (function, line 46) `int iq_pop(iq_queue *q, iq_item *out);`
-  - `iq_has_text` (function, line 48) `int iq_has_text(const iq_queue *q, int node);`
-  - `iq_take_key` (function, line 50) `unsigned iq_take_key(iq_queue *q);`
-  - `iq_clear` (function, line 51) `void iq_clear(iq_queue *q);`
+  - `iq_item` (struct, line 27)
+  - `iq_queue` (struct, line 43)
+  - `iq_kind` (enum, line 25)
+  - `kind` (type_alias, line 26) `typedef struct iq_item { iq_kind kind;`
+  - `iq_item_init` (function, line 51) `void iq_item_init(iq_item *it, iq_kind kind, int node);`
+  - `iq_item_free` (function, line 52) `void iq_item_free(iq_item *it);`
+  - `iq_push` (function, line 55) `int iq_push(iq_queue *q, iq_item *it);`
+  - `iq_pop` (function, line 57) `int iq_pop(iq_queue *q, iq_item *out);`
+  - `iq_has_text` (function, line 59) `int iq_has_text(const iq_queue *q, int node);`
+  - `iq_take_key` (function, line 61) `unsigned iq_take_key(iq_queue *q);`
+  - `iq_clear` (function, line 62) `void iq_clear(iq_queue *q);`
+  - `iq_hold` (function, line 65) `void iq_hold(iq_queue *q);`
+  - `iq_release` (function, line 68) `int iq_release(iq_queue *q, iq_item *up);`
   - `FREEDOM_INPUT_QUEUE_H` (macro, line 6) `#define FREEDOM_INPUT_QUEUE_H`
   - `IQ_MAX` (macro, line 14) `#define IQ_MAX`
   - `IQ_MAX_BYTES` (macro, line 15) `#define IQ_MAX_BYTES`
+  - `IQ_KEPT_MAX` (macro, line 16) `#define IQ_KEPT_MAX`
+  - `IQ_T_MOVE` (macro, line 19) `#define IQ_T_MOVE`
+  - `IQ_T_OVER` (macro, line 20) `#define IQ_T_OVER`
+  - `IQ_T_OUT` (macro, line 21) `#define IQ_T_OUT`
+  - `IQ_T_DOWN` (macro, line 22) `#define IQ_T_DOWN`
+  - `IQ_T_UP` (macro, line 23) `#define IQ_T_UP`
 - Imported by: `fuzz/fuzz_input_queue.c`, `include/tab.h`, `src/input_queue.c`, `tests/test_input_queue.c`
 
 ## include/interp.h
@@ -416,6 +450,25 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
 - Depends on: `include/js_dom.h`
 - Imported by: `src/js_canvas.c`, `src/tab_internal.h`
 
+## include/js_crypto.h
+- Doc: js_crypto (jcr_) -- crypto.subtle over webcrypto (spec/webcrypto.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `digest` (function, line 10) `* digest_fn is the native digest(algorithm, data). 0 on success, -1 on failure. */ int jcr_install(JSContext *ctx...`
+  - `FREEDOM_JS_CRYPTO_H` (macro, line 3) `#define FREEDOM_JS_CRYPTO_H`
+- Imported by: `src/js_crypto.c`, `src/js_env.c`
+
+## include/js_cssom.h
+- Doc: js_cssom -- CSSStyleDeclaration objects shaped like Firefox's (spec/js_cssom.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jcso_install` (function, line 14) `int jcso_install(js_context *ctx);`
+  - `FREEDOM_JS_CSSOM_H` (macro, line 3) `#define FREEDOM_JS_CSSOM_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_cssom.c`, `src/js_dom.c`
+
 ## include/js_doc_all.h
 - Doc: js_doc_all -- document.all, the one [[IsHTMLDDA]] object of the platform (spec/js_doc_all.md).
 - Layer: utility
@@ -425,61 +478,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `FREEDOM_JS_DOC_ALL_H` (macro, line 3) `#define FREEDOM_JS_DOC_ALL_H`
 - Depends on: `include/js_sandbox.h`
 - Imported by: `src/js_doc_all.c`, `src/js_dom.c`
-
-## include/js_dom.h
-- Doc: jd_iframe_track: Tracks iframes already processed by jd_process_iframes, to avoid re-fetching...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jd_iframe_track` (struct, line 41)
-  - `jd_opaque` (struct, line 46)
-  - `jd_status` (enum, line 25)
-  - `jd_click_state` (type_alias, line 35) `typedef struct jd_click_state jd_click_state;`
-  - `processed` (type_alias, line 41) `typedef struct jd_iframe_track { dom_node_id processed[JD_IFRAME_TRACK_MAX];`
-  - `opaque` (function, line 73) `* the engine runtime opaque (unreachable from script);`
-  - `global` (function, line 80) `* globals: page scripts never see them and an existing page global (jQuery's `$`) is * never replaced. Read-only...`
-  - `jd_install_repl_api` (function, line 89) `* jd_install_repl_api (the shim reads and deletes the carrier global, so a page script never * sees it). css == NULL...`
-  - `place` (function, line 94) `* configured place (spec/identity.md), no sensor, no network. Call it ONLY for a trusted host * with geolocation set...`
-  - `getComputedStyle` (function, line 115) `* getComputedStyle (spec/js_computed_style.md). fn writes the computed value of the * kebab-case `prop` of element h...`
-  - `jd_click_state_free` (function, line 125) `* jd_click_state_free(). Bound to one context via jd_install_events(). */ jd_click_state *jd_click_state_new(void);`
-  - `run` (function, line 134) `* run (no handler registered, or handlers ran without calling preventDefault()), * and 0 if a handler called...`
-  - `is` (function, line 139) `* point is (client_x, client_y). The caller zeroes it for an untrusted page (spec/js_geom.md). */ int...`
-  - `preventDefault` (function, line 144) `* preventDefault() was called, 1 if the default (form submission) should proceed. * ctx == NULL or no form found =>...`
-  - `jd_fire_submit_from` (function, line 151) `int jd_fire_submit_from(js_context *ctx, dom_node_id form_node_id, dom_node_id from);`
-  - `jd_fire_mouse_event` (function, line 174) `int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id, const char *event_type, int client_x, int client_y...`
-  - `host` (function, line 181) `* for a trusted host (allow.conf AND js.conf);`
-  - `jd_get_cookies` (function, line 192) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz);`
-  - `out_status` (function, line 200) `* On success returns 0 and sets *out_status (HTTP status, 0 if unknown), *out_body / * *out_body_len (response...`
-  - `jd_process_iframes` (function, line 242) `* BEFORE jd_process_iframes() (so iframes are in the DOM for it to process). * ctx == NULL => JD_ERR_NULL_ARG. */...`
-  - `URLs` (function, line 249) `* video URLs (.m3u8 then .mp4 patterns), and creates <video> elements in the document for * any found. Does NOT...`
-  - `jd_video_from_scripts` (function, line 263) `size_t jd_video_from_scripts(dom_index *idx, const char *const *script_texts, const size_t *script_lens, size_t...`
-  - `jd_flush_custom_elements` (function, line 274) `void jd_flush_custom_elements(js_context *ctx);`
-  - `FREEDOM_JS_DOM_H` (macro, line 2) `#define FREEDOM_JS_DOM_H`
-  - `JD_IFRAME_TRACK_MAX` (macro, line 40) `#define JD_IFRAME_TRACK_MAX`
-  - `JD_REPL_CSS_MAX` (macro, line 86) `#define JD_REPL_CSS_MAX`
-- Depends on: `include/dom.h`, `include/freebug.h`, `include/js_geom.h`, `include/js_location.h`, `include/js_sandbox.h`, `include/url.h`
-- Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_location.h`, `include/js_media.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/js_webgl.h`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_dom_internal.h`, `src/js_embed.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_location.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`
-
-## include/js_env.h
-- Layer: infrastructure
-- Language: h
-- Symbols:
-  - `je_status` (enum, line 27)
-  - `poisoned` (function, line 49) `* readback is poisoned (deterministic within an origin, unlinkable across * sessions and across origins) to defeat...`
-  - `FREEDOM_JS_ENV_H` (macro, line 2) `#define FREEDOM_JS_ENV_H`
-  - `JE_READBACK_EXACT` (macro, line 59) `#define JE_READBACK_EXACT`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_env.c`, `src/tab_internal.h`, `tests/test_js_env.c`, `tests/test_js_native.c`
-
-## include/js_event_model.h
-- Doc: js_event_model -- the DOM event interfaces (spec/js_event_model.md).
-- Layer: business_logic
-- Language: h
-- Symbols:
-  - `jev_install` (function, line 10) `int jev_install(js_context *ctx);`
-  - `FREEDOM_JS_EVENT_MODEL_H` (macro, line 3) `#define FREEDOM_JS_EVENT_MODEL_H`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_dom.c`, `src/js_event_model.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

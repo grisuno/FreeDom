@@ -120,12 +120,22 @@ static const char JID_FINISH[] =
     "    row.slice(i+1).split(' ').forEach(function(m){ var p, k, o;\n"
     "      if((p=m.indexOf('='))>0){ k=m.slice(0,p); [C,P].forEach(function(t){ if(!gopd(t,k)) def(t,k,{value:Number(m.slice(p+1)),enumerable:true}); }); return; }\n"
     "      if((p=m.indexOf('()'))>0){ k=m.slice(0,p); if(gopd(P,k)) return; if((o=up(P,k))&&k!=='toString'){ def(P,k,o); return; }\n"
-    "        o={ [k](){ if(!own(this,k)) throw new TypeError(\"'\"+k+\"' called on an object that does not implement interface \"+n+'.'); return this[k].apply(this,arguments); } };\n"
+    /* An object from another realm (a frame's window, its builtins) carries the member through its
+     * own interface: a Firefox cross-realm call succeeds there too. */
+    "        o={ [k](){ if(own(this,k)) return this[k].apply(this,arguments); var f=(this!==null&&(typeof this==='object'||typeof this==='function'))?this[k]:undefined;\n"
+    "          if(typeof f==='function'&&f!==o[k]&&!(this instanceof C)) return f.apply(this,arguments);\n"
+    "          throw new TypeError(\"'\"+k+\"' called on an object that does not implement interface \"+n+'.'); } };\n"
     "        def(o[k],'length',{value:Number(m.slice(p+2)),configurable:true}); def(P,k,{value:o[k],writable:true,enumerable:true,configurable:true}); return; }\n"
     "      k=m; if(gopd(P,k)) return; if((o=up(P,k))){ def(P,k,o); return; }\n"
     "      o={ get [k](){ if(own(this,k)) return this[k]; if(!(this instanceof C)) throw new TypeError(\"'get \"+k+\"' called on an object that does not implement interface \"+n+'.'); return undefined; },\n"
     "          set [k](v){ if(own(this,k)) this[k]=v; else if(this instanceof C) def(this,k,{value:v,writable:true,enumerable:true,configurable:true}); } };\n"
     "      o=gopd(o,k); def(P,k,{get:o.get,set:o.set,enumerable:true,configurable:true}); }); });\n"
+    /* canPlayType is stateless: ONE function on the prototype, as in Firefox (an own copy per element
+     * made `el.canPlayType !== HTMLMediaElement.prototype.canPlayType`, a probed tell). */
+    "  (function(){ var C=g.HTMLMediaElement, f=g.__canPlayType; if(typeof C!=='function'||typeof f!=='function') return;\n"
+    "    var o={ canPlayType(t){ if(!(this instanceof C)&&!(this!==null&&typeof this==='object'&&typeof this.canPlayType==='function'&&this.canPlayType!==o.canPlayType&&/^(VIDEO|AUDIO)$/.test(String(this.nodeName)))) throw new TypeError(\"'canPlayType' called on an object that does not implement interface HTMLMediaElement.\");\n"
+    "      if(arguments.length<1) throw new TypeError('HTMLMediaElement.canPlayType: At least 1 argument required, but only 0 passed'); return f(t); } };\n"
+    "    def(C.prototype,'canPlayType',{value:o.canPlayType,writable:true,enumerable:true,configurable:true}); })();\n"
     /* window members (HTML 7.2). */
     "  function val(k,v){ if(!(k in g)) def(g,k,{value:v,writable:true,configurable:true,enumerable:true}); }\n"
     "  function acc(k,f){ if(!(k in g)){ var o={ get [k](){ return f(); } }; def(g,k,{get:gopd(o,k).get,set:gopd({ set x(v){ def(g,k,{value:v,writable:true,configurable:true,enumerable:true}); } },'x').set,enumerable:true,configurable:true}); } }\n"

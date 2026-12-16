@@ -9,7 +9,7 @@ static const char *const TAB_LABEL[FBP_COUNT] = { "Console", "HTML", "CSS", "Scr
  * They read the page through the REPL command-line API (rules/styles/box/net), which exists
  * only in the REPL worker, and never write to the page or its console. */
 static const char JS_HTML[] =
-    "var d=document,e=q?d.querySelector(q):d.documentElement;"
+    "var d=document,e;try{e=q?d.querySelector(q):d.documentElement;}catch(z){return '(invalid selector '+q+')';}"
     "if(!e)return '(no element matches '+q+')';"
     "var L=[];"
     "function lb(n){var s='<'+(n.localName||String(n.tagName).toLowerCase()),a=n.attributes,i,v;"
@@ -23,7 +23,7 @@ static const char JS_HTML[] =
     "w(e,0);return L.join('\\n')+(L.length>=800?'\\n... (truncated)':'');";
 
 static const char JS_CSS[] =
-    "var e=document.querySelector(q||'body');"
+    "var e;try{e=document.querySelector(q||'body');}catch(z){return '(invalid selector '+q+')';}"
     "if(!e)return '(no element matches '+q+')';"
     "var o=[],r=[],i,j,k,x;"
     "try{r=rules(e);}catch(z){}"
@@ -70,7 +70,7 @@ static const char JS_THROWS[] =
 
 /* Every read below is a plain property read or a getter of a standard host object; nothing writes. */
 static const char JS_DOM[] =
-    "var e=document.querySelector(q||'body');"
+    "var e;try{e=document.querySelector(q||'body');}catch(z){return '(invalid selector '+q+')';}"
     "if(!e)return '(no element matches '+q+')';"
     "var o=[],i,a=e.attributes,k;"
     "o.push('<'+String(e.tagName).toLowerCase()+'>  nodeType '+e.nodeType+'  children '+(e.childElementCount|0));"

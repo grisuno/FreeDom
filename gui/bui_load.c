@@ -717,6 +717,7 @@ void set_cache(browser_window *w, char *html, size_t len, const char *top) {
     w->cur_html = html;
     w->cur_html_len = len;
     w->cur_top = (top != NULL) ? strdup(top) : NULL;
+    w->cur_rpolicy = (int)rqm_rp_from_html(html, len);
     w->conn_known = 0;
     w->conn_downgrade = SF_DOWNGRADE_NONE;
     w->conn_tls[0] = w->conn_group[0] = '\0';
@@ -889,11 +890,13 @@ static int gui_sub_own(gui_sub_prep *p) {
 
 /* Who asks: the document the caller published (an iframe's, spec/req_meta.md) or the page itself.
  * One that does not fit is asked as its origin, never left out: net_guard needs an initiator. */
-static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted) {
+static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted, int top_rpolicy) {
     rqm_ask ask = rqm_get_ask();
-    const char *from = (ask.initiator != NULL && ask.initiator[0] != '\0') ? ask.initiator : top;
+    int own = (ask.initiator != NULL && ask.initiator[0] != '\0');
+    const char *from = own ? ask.initiator : top;
     p->cfg.dest = ask.dest;
     p->cfg.share_referrer = trusted;
+    p->cfg.referrer_policy = own ? ask.rpolicy : top_rpolicy;
     size_t n = strlen(from);
     if (n < sizeof p->from) memcpy(p->from, from, n + 1);
     else if (rqm_origin_of(from, p->from, sizeof p->from) != 0) p->from[0] = '\0';
@@ -936,7 +939,7 @@ static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int 
     cfg.impersonate = ti_should_impersonate(allowlisted,
         hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);
     p->cfg = cfg;
-    gui_sub_from(p, top, trusted);
+    gui_sub_from(p, top, trusted, w->cur_rpolicy);
     if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
     return gui_sub_own(p);
 }
@@ -1059,7 +1062,8 @@ static int gui_image_prepare(browser_window *w, const char *top, const char *url
     p->cfg.impersonate = ti_should_impersonate(p->relaxed, hb_is_allowlisted(w->js_hosts, host),
                                                w->impersonate_optin);
     gui_sub_from(p, top, rp_host_of(top, phost, sizeof phost) == 0
-                         && hb_is_allowlisted(w->hosts, phost) && hb_is_allowlisted(w->js_hosts, phost));
+                         && hb_is_allowlisted(w->hosts, phost) && hb_is_allowlisted(w->js_hosts, phost),
+                 w->cur_rpolicy);
     p->cfg.dest = RQM_IMAGE;
     if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
     return gui_sub_own(p);

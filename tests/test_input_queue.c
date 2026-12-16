@@ -128,6 +128,55 @@ static void test_key_action_is_taken_once(void **state) {
     iq_clear(&q);
 }
 
+/* A press holds the click (UI Events 3.5): the page sees pointerup/mouseup before click, as in
+ * Firefox; what is not a click keeps its place. */
+static void test_press_holds_the_click_until_release(void **state) {
+    (void)state;
+    iq_queue q = { 0 };
+    push(&q, IQ_MOUSE, 1, IQ_T_DOWN, 5, NULL);
+    iq_hold(&q);
+    push(&q, IQ_EVENT, 1, "focus", 0, NULL);
+    push(&q, IQ_CLICK, 1, "", 5, NULL);
+    expect(&q, 1, IQ_T_DOWN, 5);
+    expect(&q, 1, "focus", 0);
+    iq_item it;
+    assert_int_equal(iq_pop(&q, &it), 0);       /* the click waits for the release */
+    iq_item up;
+    iq_item_init(&up, IQ_MOUSE, 1);
+    strcpy(up.type, IQ_T_UP);
+    up.x = 6;
+    assert_int_equal(iq_release(&q, &up), 0);
+    expect(&q, 1, IQ_T_UP, 6);
+    assert_int_equal(iq_pop(&q, &it), 1);
+    assert_int_equal(it.kind, IQ_CLICK);
+    iq_item_free(&it);
+    assert_int_equal(q.n, 0);
+    /* No hold: a release only queues itself; a lost release still frees the click. */
+    iq_hold(&q);
+    push(&q, IQ_CLICK, 2, "", 0, NULL);
+    assert_int_equal(iq_release(&q, NULL), 0);
+    assert_int_equal(iq_pop(&q, &it), 1);
+    assert_int_equal(it.node, 2);
+    iq_item_free(&it);
+    iq_hold(&q);
+    push(&q, IQ_CLICK, 3, "", 0, NULL);
+    iq_clear(&q);                                /* frees the held click (ASan) */
+}
+
+/* The motion pair merges like a single motion; a pass over a node with the pointer pairs
+ * cancels out. */
+static void test_pointer_pairs_merge(void **state) {
+    (void)state;
+    iq_queue q = { 0 };
+    push(&q, IQ_MOUSE, 1, IQ_T_MOVE, 1, NULL);
+    push(&q, IQ_MOUSE, 1, IQ_T_MOVE, 2, NULL);
+    push(&q, IQ_MOUSE, 4, IQ_T_OVER, 0, NULL);
+    push(&q, IQ_MOUSE, 4, IQ_T_OUT, 0, NULL);
+    assert_int_equal(q.n, 1);
+    expect(&q, 1, IQ_T_MOVE, 2);
+    iq_clear(&q);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_order_is_kept),
@@ -137,6 +186,8 @@ int main(void) {
         cmocka_unit_test(test_keys_and_text_are_never_merged),
         cmocka_unit_test(test_full_refuses),
         cmocka_unit_test(test_key_action_is_taken_once),
+        cmocka_unit_test(test_press_holds_the_click_until_release),
+        cmocka_unit_test(test_pointer_pairs_merge),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

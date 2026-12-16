@@ -175,7 +175,7 @@ LARGE (fixed pools): allocate on the HEAP, never on the stack. width/height are 
 
 ### `sv_fit`
 
-`function` | [include/svg_render.h:131](../../include/svg_render.h#L131)
+`function` | [include/svg_render.h:132](../../include/svg_render.h#L132)
 
 ```c
 void sv_fit(const sv_image *img, double dw, double dh, double *scale, double *off_x, double *off_y);

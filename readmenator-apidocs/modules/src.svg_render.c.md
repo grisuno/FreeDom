@@ -30,17 +30,6 @@ classDiagram
     <<struct>> sv_sheet
 ```
 
-## Call Graph
-
-Solid arrows stay in this module, dashed arrows leave it.
-
-```mermaid
-flowchart LR
-    n_src_svg_render_c__sv_parse(["sv_parse"])
-    n_src_svg_render_c__sv_parse_ex(["sv_parse_ex"])
-    n_src_svg_render_c__sv_parse --> n_src_svg_render_c__sv_parse_ex
-```
-
 ## Structs
 
 <a id="sv_attr"></a>
@@ -153,7 +142,7 @@ typedef struct sv_sheet { sv_rule r[SV_MAX_RULES];
 
 ### `point`
 
-`function` | [src/svg_render.c:732](../../src/svg_render.c#L732)
+`function` | [src/svg_render.c:746](../../src/svg_render.c#L746)
 
 ```c
 * current point (SVG 8.3.6). */ int had = (prev == 'C' || prev == 'c' || prev == 'S' || prev == 's');
@@ -173,7 +162,7 @@ typedef struct sv_sheet { sv_rule r[SV_MAX_RULES];
 
 ### `sv_fit`
 
-`function` | [src/svg_render.c:919](../../src/svg_render.c#L919)
+`function` | [src/svg_render.c:933](../../src/svg_render.c#L933)
 
 ```c
 void sv_fit(const sv_image *img, double dw, double dh, double *scale, double *off_x, double *off_y)
@@ -194,7 +183,7 @@ Writes the scale and the translation the painter must apply. Never divides by ze
 | `off_x` | `double *` |  |  |
 | `off_y` | `double *` |  |  |
 
-> **Inherited:** Documentation from [`sv_fit`](#sv_fit) (include/svg_render.h:131).
+> **Inherited:** Documentation from [`sv_fit`](#sv_fit) (include/svg_render.h:132).
 
 ---
 
@@ -202,7 +191,7 @@ Writes the scale and the translation the painter must apply. Never divides by ze
 
 ### `sv_parse`
 
-`function` | [src/svg_render.c:939](../../src/svg_render.c#L939)
+`function` | [src/svg_render.c:957](../../src/svg_render.c#L957)
 
 ```c
 sv_status sv_parse(const char *markup, size_t len, sv_image *out)
@@ -218,8 +207,6 @@ sv_status sv_parse(const char *markup, size_t len, sv_image *out)
 
 **Returns:** `sv_status`
 
-*Calls:* [`sv_parse_ex`](#sv_parse_ex)
-
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_svg_render.c.md#llvmfuzzertestoneinput), [`sr_rasterize`](src.svg_raster.c.md#sr_rasterize)
 
 ---
@@ -228,7 +215,7 @@ sv_status sv_parse(const char *markup, size_t len, sv_image *out)
 
 ### `sv_parse_ex`
 
-`function` | [src/svg_render.c:943](../../src/svg_render.c#L943)
+`function` | [src/svg_render.c:961](../../src/svg_render.c#L961)
 
 ```c
 sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill)
@@ -244,8 +231,6 @@ sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fi
 | `root_fill` | `int` |  |  |
 
 **Returns:** `sv_status`
-
-*Called by:* [`sv_parse`](#sv_parse)
 
 ---
 

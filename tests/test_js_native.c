@@ -106,7 +106,25 @@ static void test_gecko_errors(void **state) {
     /* Messages. */
     EXPECT(f, "try{ (function r(){ r(); })(); }catch(e){ e.name+': '+e.message }", "InternalError: too much recursion");
     EXPECT(f, "try{ null.x; }catch(e){ e.message }", "can't access property \"x\" of null");
-    EXPECT(f, "try{ var u; u.y; }catch(e){ e.message }", "can't access property \"y\" of undefined");
+    /* The failing operand is named as SpiderMonkey does (measured against Firefox 153). */
+    EXPECT(f, "try{ var u; u.y; }catch(e){ e.message }", "can't access property \"y\", u is undefined");
+    EXPECT(f, "try{ undefined.y; }catch(e){ e.message }", "can't access property \"y\" of undefined");
+    EXPECT(f, "try{ var o={}; o.a.b; }catch(e){ e.message }", "can't access property \"b\", o.a is undefined");
+    EXPECT(f, "try{ var o={}; o.f(); }catch(e){ e.message }", "o.f is not a function");
+    EXPECT(f, "try{ new 5; }catch(e){ e.message }", "5 is not a constructor");
+    EXPECT(f, "try{ eval(\"x='\"); }catch(e){ e.message }", "'' literal not terminated before end of script");
+    EXPECT(f, "try{ (1).toString(0); }catch(e){ e.message }", "radix must be an integer at least 2 and no greater than 36");
+    EXPECT(f, "try{ (1).toFixed(101); }catch(e){ e.message }", "precision 101 out of range");
+    EXPECT(f, "try{ [].reduce(function(){}); }catch(e){ e.message }", "reduce of empty array with no initial value");
+    EXPECT(f, "try{ 'a'.repeat(-1); }catch(e){ e.message }", "repeat count must be non-negative");
+    EXPECT(f, "try{ decodeURIComponent('%'); }catch(e){ e.message }", "malformed URI sequence");
+    EXPECT(f, "try{ ''+Symbol(); }catch(e){ e.message }", "can't convert symbol to string");
+    EXPECT(f, "try{ Function.prototype.apply.call({}); }catch(e){ e.message }",
+           "Function.prototype.apply called on incompatible Object");
+    EXPECT(f, "try{ Function.prototype.call.call(1); }catch(e){ e.message }",
+           "Function.prototype.call called on incompatible number");
+    EXPECT(f, "try{ Function.prototype.toString.call({}); }catch(e){ e.message }",
+           "Function.prototype.toString called on incompatible object");
     /* toString of a host getter and of a bound function carry no prefix. */
     EXPECT(f, "Function.prototype.toString.call(Object.getOwnPropertyDescriptor(Navigator.prototype,'userAgent').get)",
            NATIVE("userAgent"));
@@ -149,6 +167,69 @@ static void test_firefox_small_fields(void **state) {
            "undefined,undefined,false");
     EXPECT(f, "[EventTarget.prototype.addEventListener.length,EventTarget.prototype.removeEventListener.length,"
               " EventTarget.prototype.dispatchEvent.length].join()", "2,2,1");
+}
+
+/* Every platform function answers Firefox's WebIDL `length`, not its shim's parameter count
+ * (spec/js_native.md "Longitudes WebIDL"): setTimeout(f, ms).length === 2 is a one-line probe. */
+static void test_idl_lengths(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "[setTimeout.length,setInterval.length,clearTimeout.length,requestAnimationFrame.length].join()",
+           "1,1,0,1");
+    EXPECT(f, "[document.createTreeWalker.length,document.importNode.length,Node.prototype.cloneNode.length,"
+              " Element.prototype.toggleAttribute.length,Element.prototype.scrollIntoView.length].join()",
+           "1,1,0,1,0");
+    EXPECT(f, "[Date.prototype.toLocaleString.length,Number.prototype.toLocaleString.length,"
+              " String.prototype.localeCompare.length].join()", "0,0,1");
+    EXPECT(f, "[Blob.length,Headers.length,TextDecoder.length,MutationObserver.prototype.observe.length].join()",
+           "0,0,0,1");
+}
+
+/* What a Firefox engine answers that no anti-fingerprinting setting changes (Firefox with
+ * resistFingerprinting answers the same). */
+static void test_engine_tells(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "Object.getOwnPropertyNames(Error.prototype).join()", "toString,message,name,stack,constructor");
+    EXPECT(f, "typeof InstallTrigger+','+Object.prototype.toString.call(InstallTrigger)", "object,[object InstallTriggerImpl]");
+    EXPECT(f, "[screen.availLeft,screen.availTop].join()", "0,0");
+    EXPECT(f, "Object.prototype.toString.call(document.body.style)", "[object CSSStyleProperties]");
+    EXPECT(f, "Object.prototype.toString.call(document.body.childNodes)+','+Array.isArray(document.body.childNodes)",
+           "[object NodeList],false");
+    EXPECT(f, "document.body.childNodes instanceof NodeList", "true");
+    EXPECT(f, "typeof navigator.sendBeacon === 'function' || !('sendBeacon' in navigator)", "true");
+}
+
+/* window and document listen through EventTarget.prototype, as in Firefox: a page (or BotGuard)
+ * that patches EventTarget.prototype.addEventListener sees their registrations too. */
+/* WebIDL inheritance is Firefox's (src/js_idl_parent.inc): prototype chain AND interface chain. */
+static void test_interface_inheritance_is_firefox(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var gp=Object.getPrototypeOf;"
+              "[gp(HTMLVideoElement.prototype)===HTMLMediaElement.prototype, gp(HTMLMediaElement.prototype)===HTMLElement.prototype,"
+              " gp(HTMLDivElement)===HTMLElement, gp(HTMLElement)===Element, gp(Element)===Node, gp(Node)===EventTarget,"
+              " gp(EventTarget)===Function.prototype, document.createElement('video') instanceof HTMLMediaElement].join()",
+           "true,true,true,true,true,true,true,true");
+    /* ECMAScript's own links are not touched; named constructors stay plain functions. */
+    EXPECT(f, "var gp=Object.getPrototypeOf;"
+              "[gp(TypeError)===Error, gp(Int8Array).name, gp(DOMException)===Function.prototype,"
+              " gp(Audio)===Function.prototype, gp(Audio.prototype)===HTMLMediaElement.prototype].join()",
+           "true,TypedArray,true,true,true");
+}
+
+static void test_event_target_is_shared(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "(function(){var P=EventTarget.prototype,o=Object.prototype.hasOwnProperty;"
+              "return [window.addEventListener===P.addEventListener,document.addEventListener===P.addEventListener,"
+              "document.body.addEventListener===P.addEventListener,window.dispatchEvent===P.dispatchEvent,"
+              "o.call(window,'addEventListener'),o.call(document,'addEventListener')].join()})()",
+           "true,true,true,true,false,false");
+    EXPECT(f, "(function(){var P=EventTarget.prototype,a=P.addEventListener,n=[],hits=[];"
+              "P.addEventListener=function(t){n.push(t);return a.apply(this,arguments)};"
+              "window.addEventListener('w1',function(){hits.push('w')});document.addEventListener('d1',function(){hits.push('d')});"
+              "document.body.addEventListener('b1',function(){hits.push('b')});P.addEventListener=a;"
+              "window.dispatchEvent(new Event('w1'));document.dispatchEvent(new Event('d1'));document.body.dispatchEvent(new Event('b1'));"
+              "var unbound=a;unbound.call(undefined,'u1',function(){hits.push('u')});window.dispatchEvent(new Event('u1'));"
+              "return n.join()+'|'+hits.join()})()",
+           "w1,d1,b1|w,d,b,u");
 }
 
 static void test_null_and_idempotent(void **state) {
@@ -310,10 +391,11 @@ static void test_document_shape(void **state) {
     EXPECT(f, "Object.getOwnPropertyNames(document).filter(function(k){return k.slice(0,2)!=='__'&&k!=='location';}).length",
            "0");
     EXPECT(f, "['getElementById','querySelector','querySelectorAll','getElementsByTagName','getElementsByClassName',"
-              "'createElement','addEventListener'].every(function(k){"
+              "'createElement'].every(function(k){"
               " var d=Object.getOwnPropertyDescriptor(Document.prototype,k);"
               " return d&&typeof d.value==='function'&&d.writable&&d.enumerable&&d.configurable;})", "true");
     EXPECT(f, "typeof Object.getOwnPropertyDescriptor(Document.prototype,'body').get", "function");
+    EXPECT(f, "Object.prototype.hasOwnProperty.call(Document.prototype,'addEventListener')", "false");
     EXPECT(f, "document.getElementById('main').id+'|'+document.querySelector('p').textContent+'|'+document.title"
               "+'|'+document.body.tagName+'|'+document.nodeType", "main|Hi|T|BODY|9");
     EXPECT(f, "document.title='U'; document.title", "U");
@@ -344,6 +426,10 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_gecko_errors, setup, teardown),
         cmocka_unit_test_setup_teardown(test_host_keys_hidden, setup, teardown),
         cmocka_unit_test_setup_teardown(test_firefox_small_fields, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_idl_lengths, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_engine_tells, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_interface_inheritance_is_firefox, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_event_target_is_shared, setup, teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

@@ -60,8 +60,11 @@ static JSValue jn_css_ok(JSContext *c, JSValueConst this_val, int argc, JSValueC
 /* The seal factory. Called once per context with the global object and the CSS verdict
  * function; returns run(), which does the work and may be called again later. Every step is
  * idempotent (it only fills what is missing). */
+#include "js_idl_len.inc"
+#include "js_idl_parent.inc"
+
 static const char JN_SEAL[] =
-"(function(g,cssOk){'use strict';"
+"(function(g,cssOk,idlLen,idlPar){'use strict';"
 " var FT=Function.prototype.toString, OP=Object.prototype, TAG=Symbol.toStringTag;"
 " var def=Object.defineProperty, gopd=Object.getOwnPropertyDescriptor, names=Object.getOwnPropertyNames;"
 " var DM=new WeakMap(), PM=Object.create(null);"
@@ -122,9 +125,11 @@ static const char JN_SEAL[] =
 " function isEl(o){ return o!==null&&typeof o==='object'&&o._h!==undefined&&o.nodeType===1; }"
 " function own(o,k){ return (o!==null&&(typeof o==='object'||typeof o==='function'))?gopd(o,k):undefined; }"
 " function shared(k,ds){ var r={enumerable:true,configurable:true};"
-"  if(typeof ds.value==='function'){ var f=ds.value, m=function(){ if(!isEl(this)){ var x=own(this,k);"
-"     if(x&&typeof x.value==='function'&&x.value!==m) return (x.value._orig||x.value).apply(this,arguments); }"
-"    return f.apply(this,arguments); };"
+"  if(typeof ds.value==='function'){ var f=ds.value, m=function(){ var self=(this===undefined||this===null)?g:this;"
+"    if(!isEl(self)){ var x=own(self,k);"
+"     if(x&&typeof x.value==='function'&&x.value!==m) return (x.value._orig||x.value).apply(self,arguments);"
+"     var im=implOf(self,k); if(im) return im.apply(self,arguments); }"
+"    return f.apply(self,arguments); };"
 "   setName(m,k); try{ def(m,'length',{value:f.length,configurable:true}); }catch(e){} r.value=m; r.writable=true; return r; }"
 "  var gt=ds.get||function(){ return ds.value; }, st=ds.set;"
 "  r.get=function(){ if(!isEl(this)){ var x=own(this,k); if(x) return x.get?(x.get._orig||x.get).call(this):x.value; } return gt.call(this); };"
@@ -135,7 +140,35 @@ static const char JN_SEAL[] =
 "   var ds=gopd(H,k)||(P!==E?gopd(E,k):undefined); if(!ds||!ds.configurable) return;"
 "   if(P!==E) ds=shared(k,ds); else ds.enumerable=true;"
 "   def(P,k,ds); delete H[k]; if(P!==E) delete E[k]; }); }); }"
-" function run(){ budget=60000; home();"
+/* EventTarget members of the window, the document and XHR live on EventTarget.prototype too: their
+ * implementations move to IMPL (reached by the receiver's prototype chain), never seen by the page.
+ * A page patching EventTarget.prototype.addEventListener then sees window/document listeners, as in
+ * Firefox (BotGuard and analytics do exactly that). */
+" var IMPL=new WeakMap();"
+" function implOf(o,k){ for(var p=o,i=0;p&&i<16;p=Object.getPrototypeOf(p),i++){ var t=IMPL.get(p); if(t&&t[k]) return t[k]; } return undefined; }"
+" function hoist(){ var ETP=g.EventTarget&&g.EventTarget.prototype; if(!ETP) return;"
+"  var X=g.XMLHttpRequestEventTarget&&g.XMLHttpRequestEventTarget.prototype;"
+"  if(X&&!(ETP.isPrototypeOf(X))&&Object.getPrototypeOf(X)===OP) try{ Object.setPrototypeOf(X,ETP); }catch(e){}"
+"  var C=[g]; try{ for(var p=g.document;p&&p!==ETP&&p!==OP;p=Object.getPrototypeOf(p)) C.push(p); }catch(e){}"
+"  if(X) C.push(X);"
+"  C.forEach(function(o){ ['addEventListener','removeEventListener','dispatchEvent'].forEach(function(k){"
+"   var d=gopd(o,k); if(!d||typeof d.value!=='function'||d.value===ETP[k]||!d.configurable) return;"
+"   var t=IMPL.get(o); if(!t){ t={}; IMPL.set(o,t); } t[k]=d.value._orig||d.value; delete o[k]; }); }); }"
+/* WebIDL inheritance as Firefox's (src/js_idl_parent.inc): both the prototype chain and the
+ * interface objects' own chain (`Object.getPrototypeOf(HTMLDivElement) === HTMLElement`). */
+" function relink(){ var rows=String(idlPar).split('\\n');"
+"  for(var i=0;i<rows.length;i++){ var sp=rows[i].indexOf(' '); if(sp<1) continue;"
+"   var C, D, PP, PC, n=rows[i].slice(0,sp), pn=rows[i].slice(sp+1);"
+"   try{ C=g[n]; }catch(e){ continue; } if(typeof C!=='function'||!C.prototype||typeof C.prototype!=='object') continue;"
+"   if(pn==='Object'){ PP=Object.prototype; PC=Function.prototype; }"
+"   else { try{ D=g[pn]; }catch(e){ continue; } if(typeof D!=='function'||!D.prototype||typeof D.prototype!=='object') continue; PP=D.prototype; PC=D; }"
+"   for(var q=PP;q;q=Object.getPrototypeOf(q)) if(q===C.prototype) break; if(q) continue;"   /* an alias (DOMMatrix = DOMMatrixReadOnly) */
+"   try{ if(Object.getPrototypeOf(C.prototype)!==PP) Object.setPrototypeOf(C.prototype,PP); }catch(e){}"
+/* a named constructor (Audio, Image, Option) and an interface over a JS builtin (DOMException) are
+ * plain functions: only their prototype chain is the interface's */
+"   if(C.prototype.constructor!==C||pn==='Error') PC=Function.prototype;"
+"   try{ if(Object.getPrototypeOf(C)!==PC) Object.setPrototypeOf(C,PC); }catch(e){} } }"
+" function run(){ budget=60000; home(); relink(); hoist();"
 " root(g);"
 " try{ root(g.document); }catch(e){}"
 /* Interfaces: prototype[Symbol.toStringTag]. ECMAScript intrinsics keep their own answer. */
@@ -171,7 +204,10 @@ static const char JN_SEAL[] =
 " for(var j=0;j<S.length;j++){ var v; try{ v=g[S[j][0]]; }catch(e){ continue; } bind(v,S[j][1]); }"
 /* document carries only location, as in Firefox: every other member moves to Document.prototype and
  * dispatches to the receiver's own implementation (spec/js_native.md). */
-" function docImpl(self,k){ var r=(self!==null&&typeof self==='object')?DM.get(self):undefined, x=r&&r[k];"
+/* A document created by the page (createHTMLDocument, a blank frame's) inherits Document.prototype:
+ * what it does not own runs the page document's implementation (BotGuard probes createEvent there). */
+" function docImpl(self,k){ var r=(self!==null&&typeof self==='object')?DM.get(self):undefined;"
+"  if(!r&&self!==null&&typeof self==='object'&&self.nodeType===9){ try{ r=DM.get(g.document); }catch(e){} } var x=r&&r[k];"
 "  if(!x) throw new TypeError(\"'\"+k+\"' called on an object that does not implement interface Document.\"); return x; }"
 " function docMember(P,k,ds){"
 "  if(typeof ds.value==='function'){ var f=ds.value, m=function(){ return docImpl(this,k).value.apply(this,arguments); };"
@@ -209,8 +245,30 @@ static const char JN_SEAL[] =
  * SharedArrayBuffer. */
 " try{ delete g.TouchEvent; }catch(e){} try{ if(!g.crossOriginIsolated) delete g.SharedArrayBuffer; }catch(e){}"
 " try{ var ETP=g.EventTarget&&g.EventTarget.prototype; if(ETP){ [['addEventListener',2],['removeEventListener',2],"
-"  ['dispatchEvent',1]].forEach(function(m){ var fn=ETP[m[0]]; if(typeof fn==='function'&&fn.length!==m[1])"
-"   def(fn,'length',{value:m[1],configurable:true}); }); } }catch(e){}"
+"  ['dispatchEvent',1]].forEach(function(m){ [ETP[m[0]],(own(g,m[0])||{}).value].forEach(function(fn){"
+"   if(typeof fn==='function'&&fn.length!==m[1]) def(fn,'length',{value:m[1],configurable:true}); }); }); } }catch(e){}"
+/* WebIDL lengths (spec/js_native.md "Longitudes WebIDL"): a shim's `length` is its parameter count,
+ * Firefox's is the IDL's required-argument count. The table is Firefox's, where they differ. */
+" try{ idlLen.split('\\n').forEach(function(l){ var sp=l.lastIndexOf(' '); if(sp<0) return; var key=l.slice(0,sp), n=+l.slice(sp+1), f;"
+"   if(key.slice(0,7)==='window.') f=own(g,key.slice(7));"
+"   else if(key.slice(-5)===' ctor'){ var C=g[key.slice(0,-5)]; f=typeof C==='function'?{value:C}:undefined; }"
+"   else { var h=key.indexOf('#.'), C2=g[key.slice(0,h)], P=C2&&C2.prototype; f=P?own(P,key.slice(h+2)):undefined; }"
+"   var v=f&&f.value; if(typeof v==='function'&&v.length!==n) try{ def(v,'length',{value:n,configurable:true}); }catch(e){} }); }catch(e){}"
+/* SpiderMonkey's Error.prototype key order (toString, message, name, stack, constructor). */
+" try{ var EP=g.Error.prototype, EO=['toString','message','name','stack','constructor'];"
+"  if(names(EP).join()!==EO.join()){ var ds=EO.map(function(k){ return gopd(EP,k); });"
+"   if(ds.every(function(x){ return x&&x.configurable; })) EO.forEach(function(k,i){ delete EP[k]; def(EP,k,ds[i]); }); } }catch(e){}"
+/* Firefox 153 still exposes InstallTrigger (the classic "is this Firefox" test); add-on installs
+ * are never offered. */
+" try{ if(typeof g.InstallTrigger==='undefined'){ var IT=function InstallTriggerImpl(){ throw new TypeError('Illegal constructor.'); };"
+"   var ITP=IT.prototype; ['enabled','updateEnabled'].forEach(function(k){ var o={ [k](){ return false; } }; def(ITP,k,{value:o[k],writable:true,enumerable:true,configurable:true}); });"
+"   ['install','installChrome','startSoftwareUpdate'].forEach(function(k){ var o={ [k](){ return false; } }; def(o[k],'length',{value:1,configurable:true});"
+"    def(ITP,k,{value:o[k],writable:true,enumerable:true,configurable:true}); });"
+"   [['SKIN',1],['LOCALE',2],['CONTENT',4],['PACKAGE',7]].forEach(function(c){ def(ITP,c[0],{value:c[1],enumerable:true}); def(IT,c[0],{value:c[1],enumerable:true}); });"
+"   tag(ITP,'InstallTriggerImpl'); def(g,'InstallTrigger',{value:Object.create(ITP),writable:true,configurable:true}); } }catch(e){}"
+/* Screen.availLeft/availTop: Firefox declares both (0 on a single screen). */
+" try{ var SC=g.Screen&&g.Screen.prototype; if(SC&&g.screen){ ['availLeft','availTop'].forEach(function(k){ if(!(k in g.screen)){"
+"   var o={ get [k](){ return 0; } }; def(SC,k,{get:gopd(o,k).get,enumerable:true,configurable:true}); } }); } }catch(e){}"
 /* Host globals (`__name`) are internal: not listed to the page (spec/js_native.md). */
 " try{ if(typeof g.__hostHide==='function'){ g.__hostHide(g,'__'); if(g.document) g.__hostHide(g.document,'__'); } }catch(e){}"
 " } return run; })";
@@ -228,9 +286,13 @@ int jn_seal(js_context *ctx) {
         JSValue factory = jn_host_eval(c, JN_SEAL, sizeof JN_SEAL - 1, "<native-seal>");
         if (JS_IsException(factory)) { JS_FreeValue(c, JS_GetException(c)); return -1; }
         JSValue global = JS_GetGlobalObject(c);
-        JSValue args[2] = { global, JS_NewCFunction(c, jn_css_ok, "supports", 1) };
-        JSValue run = JS_Call(c, factory, JS_UNDEFINED, 2, args);
+        JSValue args[4] = { global, JS_NewCFunction(c, jn_css_ok, "supports", 1),
+                            JS_NewStringLen(c, JN_IDL_LENGTHS, sizeof JN_IDL_LENGTHS - 1),
+                            JS_NewStringLen(c, JN_IDL_PARENTS, sizeof JN_IDL_PARENTS - 1) };
+        JSValue run = JS_Call(c, factory, JS_UNDEFINED, 4, args);
         JS_FreeValue(c, args[1]);
+        JS_FreeValue(c, args[2]);
+        JS_FreeValue(c, args[3]);
         JS_FreeValue(c, global);
         JS_FreeValue(c, factory);
         if (JS_IsException(run)) { JS_FreeValue(c, JS_GetException(c)); return -1; }

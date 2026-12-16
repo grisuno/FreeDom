@@ -22,6 +22,8 @@
 
 #include "quickjs.h"
 #include "web_storage.h"
+#include "sel_syntax.h"
+#include "js_cssom.h"
 #include "js_dom_internal.h"
 
 jd_opaque *jd_opaque_get(JSContext *ctx) {
@@ -507,6 +509,18 @@ static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
     return jd_handle_or_null(ctx, h);
 }
 
+/* __dom.selOk(sel): sel is a well-formed selectors string (spec/sel_syntax.md); the page-facing
+ * wrappers throw SyntaxError when it is not, as Firefox does. */
+static JSValue m_sel_ok(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {
+    (void)this_val; (void)argc;
+    size_t n = 0;
+    const char *sel = JS_ToCStringLen(ctx, &n, argv[0]);
+    if (sel == NULL) return JS_EXCEPTION;
+    int ok = sx_valid(sel, n);
+    JS_FreeCString(ctx, sel);
+    return JS_NewBool(ctx, ok);
+}
+
 #define JD_QSA_INLINE 256
 
 /* __dom.querySelectorAll(root, sel) -> array of handles. */
@@ -619,6 +633,7 @@ static const jd_method JD_METHODS[] = {
     { "removeAttribute", m_remove_attribute, 2 },
     { "setInnerHtml",   m_set_inner_html,    2 },
     { "getInnerHtml",   m_get_inner_html,    1 },
+    { "selOk",            m_sel_ok,             1 },
     { "querySelector",    m_query_selector,     2 },
     { "querySelectorAll", m_query_selector_all, 2 },
     { "matches",          m_matches,            2 },
@@ -885,7 +900,7 @@ static const char JD_DOCUMENT_SHIM[] =
     "      get lastChild(){ var h=this._h; var c=__dom.childNode(h,true); return c===null?null:wrap(c); },"
     "      get lastElementChild(){ var h=this._h; var c=__dom.firstChild(h),l=null; while(c!==null){ l=c; c=__dom.nextSibling(c); } return l===null?null:wrap(l); },"
     "      get children(){ var h=this._h; var r=[]; var c=__dom.firstChild(h); while(c!==null){ r.push(wrap(c)); c=__dom.nextSibling(c); } return r; },"
-    "      get childNodes(){ var h=this._h; var r=[]; var c=__dom.childNode(h,false); while(c!==null){ r.push(wrap(c)); c=__dom.siblingNode(c,false); } return r; },"
+    "      get childNodes(){ var h=this._h; var r=[]; var c=__dom.childNode(h,false); while(c!==null){ r.push(wrap(c)); c=__dom.siblingNode(c,false); } return nodeList(r); },"
     "      get childElementCount(){ var h=this._h; var n=0; var c=__dom.firstChild(h); while(c!==null){ n++; c=__dom.nextSibling(c); } return n; },"
     "      hasChildNodes: function(){ var h=this._h; return __dom.childNode(h,false)!==null; },"
     /* The document node has no handle: it contains o when o's ancestor chain reaches its root
@@ -899,11 +914,11 @@ static const char JD_DOCUMENT_SHIM[] =
       "      addEventListener: function(t,fn,o){ var h=this._h; if(h===undefined) return __G.__evSolo.add(this,t,fn,o); __G.__evAdd('n'+h,t,fn,o); },"
       "      removeEventListener: function(t,fn,o){ var h=this._h; if(h===undefined) return __G.__evSolo.remove(this,t,fn,o); __G.__evRemove('n'+h,t,fn,o); },"
       "      dispatchEvent: function(ev){ var h=this._h; return h===undefined?__G.__evSolo.dispatch(this,ev):__G.__evDispatch('n'+h,ev); },"
-    "      querySelector: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('qs',s); return wrap(__dom.querySelector(h, String(s))); },"
-    "      querySelectorAll: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('qsa',s); return wrapList(__dom.querySelectorAll(h, String(s))); },"
-    "      matches: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('mt',s); return __dom.matches(h, String(s)); },"
-    "      webkitMatchesSelector: function(s){ var h=this._h; return __dom.matches(h, String(s)); },"
-    "      closest: function(s){ var h=this._h; if(__G.__selProf) __G.__selTick('cl',s); return wrap(__dom.closest(h, String(s))); },"
+    "      querySelector: function(s){ var h=this._h; s=__G.__selCk(s,'Element.querySelector'); if(__G.__selProf) __G.__selTick('qs',s); return wrap(__dom.querySelector(h, s)); },"
+    "      querySelectorAll: function(s){ var h=this._h; s=__G.__selCk(s,'Element.querySelectorAll'); if(__G.__selProf) __G.__selTick('qsa',s); return nodeList(wrapList(__dom.querySelectorAll(h, s))); },"
+    "      matches: function(s){ var h=this._h; s=__G.__selCk(s,'Element.matches'); if(__G.__selProf) __G.__selTick('mt',s); return __dom.matches(h, s); },"
+    "      webkitMatchesSelector: function(s){ var h=this._h; return __dom.matches(h, __G.__selCk(s,'Element.webkitMatchesSelector')); },"
+    "      closest: function(s){ var h=this._h; s=__G.__selCk(s,'Element.closest'); if(__G.__selProf) __G.__selTick('cl',s); return wrap(__dom.closest(h, s)); },"
     "      focus: function(){ if(typeof __G.__elFocus==='function') __G.__elFocus(this); },"
     "      blur: function(){ if(typeof __G.__elBlur==='function') __G.__elBlur(this); },"
     /* HTML 6.4.4: synthetic click + activation behaviour (js_dom_ext.c, __elClick). */
@@ -959,39 +974,10 @@ static const char JD_DOCUMENT_SHIM[] =
     "          'next','pingback','preconnect','prefetch','preload','search','stylesheet']);"
     "        if(t==='A'||t==='AREA'||t==='FORM') return this.__tokList('rel',['noreferrer','noopener','opener']);"
     "        return undefined; },"
-    /* style write-through (spec/js_dom.md 7j): el.style reads/writes the real
-     * `style` attribute via __dom.getAttribute/setAttribute, so the next
-     * pv_build_styled sees JS mutations and OP_TICK/OP_EVENT repaints them.
-     * camelCase<->kebab-case converted. Cached per wrapper (same identity). */
     "      set style(v){ this.style.cssText=String(v); },"
-    "      get style(){ var h=this._h; if(this._style) return this._style;"
-    "        function kebab(k){ return String(k).replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();}); }"
-    "        function parse(){ var s=null; try{ s=__dom.getAttribute(h,'style'); }catch(e){} var m={}; if(!s) return m;"
-    "          var parts=s.split(';'); for(var i=0;i<parts.length;i++){ var d=parts[i], ix=d.indexOf(':');"
-    "            if(ix<0) continue; var k=d.slice(0,ix).trim().toLowerCase(), v=d.slice(ix+1).trim();"
-    "            if(k) m[k]=v; } return m; }"
-    "        function ser(m){ var a=[]; for(var k in m) if(Object.prototype.hasOwnProperty.call(m,k)) a.push(k+': '+m[k]);"
-    "          try{ __dom.setAttribute(h,'style',a.length?a.join('; ')+';':''); }catch(e){} }"
-    "        function put(m,k,v){ var s=(v===null||v===undefined)?'':String(v); if(s==='') delete m[k]; else m[k]=s; }"
-    "        var base={ setProperty:function(k,v){ var m=parse(); put(m,kebab(k).toLowerCase(),v); ser(m); },"
-    "          getPropertyValue:function(k){ var m=parse(); var v=m[kebab(k).toLowerCase()]; return v===undefined?'':v; },"
-    "          removeProperty:function(k){ var m=parse(); var kk=kebab(k).toLowerCase(); var v=m[kk];"
-    "            if(v!==undefined){ delete m[kk]; ser(m); } return v===undefined?'':v; } };"
-    "        Object.defineProperty(base,'cssText',{get:function(){ var v=null; try{ v=__dom.getAttribute(h,'style'); }catch(e){}"
-    "          return v===null?'':v; }, set:function(v){ try{ __dom.setAttribute(h,'style',String(v)); }catch(e){} }});"
-    /* `prop in style` (GSAP's "is this a CSS property" test): the parser's verdict on
-     * `prop: inherit`, a CSS-wide keyword being valid in every property it knows. */
-    "        function known(p){ var c=__G.__styleHas||(__G.__styleHas=Object.create(null)); if(p in c) return c[p];"
-    "          var k=kebab(p).toLowerCase(); if(/^(webkit|moz|ms|o)-/.test(k)) k='-'+k;"
-    "          var r=false; try{ r=/^-?[a-z][a-z0-9-]*$/.test(k)&&!!(__G.CSS&&__G.CSS.supports(k,'inherit')); }catch(e){}"
-    "          c[p]=r; return r; }"
-    "        var px=new Proxy(base,{ has:function(t,p){ return (p in t)||(typeof p==='string'&&known(p)); },"
-    "          get:function(t,p){ if(p in t) return t[p];"
-    "            if(typeof p==='string'){ var m=parse(); var v=m[kebab(p).toLowerCase()]; return v===undefined?'':v; }"
-    "            return undefined; },"
-    "          set:function(t,p,v){ if(p==='cssText'){ try{ __dom.setAttribute(h,'style',String(v)); }catch(e){} return true; }"
-    "            if(typeof p==='string'){ var m=parse(); put(m,kebab(p).toLowerCase(),v); ser(m); return true; }"
-    "            t[p]=v; return true; } });"
+    /* A CSSStyleDeclaration over the style attribute (js_cssom, spec/js_cssom.md): writes go
+     * through the attribute, so the next view derivation sees them (spec/js_dom.md 7j). */
+    "      get style(){ if(this._style) return this._style; var px=__G.__cssInline(this);"
     "        Object.defineProperty(this,'_style',{value:px,configurable:true}); return px; }"
     "  };"
     "  function wrap(h){"
@@ -1012,9 +998,6 @@ static const char JD_DOCUMENT_SHIM[] =
     "      el.play=function(){ el.paused=false; return Promise.resolve(); };"
     "      el.pause=function(){ el.paused=true; };"
     "      el.load=function(){};"
-    "      el.canPlayType=function(t){ t=String(t||'').toLowerCase();"
-    "        if(t.indexOf('mp4')>=0||t.indexOf('mpegurl')>=0||t.indexOf('mp2t')>=0) return 'probably';"
-    "        if(t.indexOf('webm')>=0||t.indexOf('ogg')>=0) return 'maybe'; return ''; };"
     "      el.paused=true; el.ended=false; el.seeking=false; el.currentTime=0;"
     "      el.duration=NaN; el.volume=1; el.playbackRate=1; el.defaultPlaybackRate=1;"
     "      el.readyState=0; el.networkState=0; el.error=null; el.videoWidth=0; el.videoHeight=0;"
@@ -1071,6 +1054,12 @@ static const char JD_DOCUMENT_SHIM[] =
     "  }"
     "  __G.__wrap=wrap;"
     "  function wrapList(hs){ var r=[]; for (var i=0;i<hs.length;i++) r.push(wrap(hs[i])); return r; }"
+    /* A NodeList, not an Array (DOM 4.2.10.1): own indices, `length` on the prototype. A page tells an
+     * Array apart in one line (Array.isArray, toString tag, `instanceof NodeList`). */
+    "  var NLN=new WeakMap();"
+    "  function nodeList(a){ var C=__G.NodeList, P=C&&C.prototype; if(!P||typeof P!=='object') return a;"
+    "    var o=Object.create(P); for(var i=0;i<a.length;i++) o[i]=a[i]; NLN.set(o,a.length); return o; }"
+    "  __G.__nodeList=nodeList; __G.__nodeListLen=function(o){ return NLN.get(o); };"
     "  __G.__wrapList=wrapList;"
     "  var loadCbs=[], timers=[];"
     "  __G.__queueTimer=function(fn){ if(typeof fn==='function') timers.push(fn); };"
@@ -1170,8 +1159,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "  __G.__ckDump=function(){ return __ckSer(); };"
     "  Object.defineProperty(d,'cookie',{get:function(){return __ckSer();},set:function(v){__ckAssign(v);},enumerable:true,configurable:true});"
     "  Object.defineProperty(d,'referrer',{get:function(){return '';},enumerable:true,configurable:true});"
-    "  d.querySelector=function(s){ return wrap(__dom.querySelector(-1, String(s))); };"
-    "  d.querySelectorAll=function(s){ return wrapList(__dom.querySelectorAll(-1, String(s))); };"
+    "  __G.__selCk=function(s,w){ s=String(s); if(!__dom.selOk(s)) throw new __G.DOMException(w+\": '\"+s+\"' is not a valid selector\",'SyntaxError'); return s; };"
+    "  d.querySelector=function(s){ return wrap(__dom.querySelector(-1, __G.__selCk(s,'Document.querySelector'))); };"
+    "  d.querySelectorAll=function(s){ return nodeList(wrapList(__dom.querySelectorAll(-1, __G.__selCk(s,'Document.querySelectorAll')))); };"
     "  d.getElementsByName=function(n){ return wrapList(__dom.querySelectorAll(-1, '[name=\"'+String(n).replace(/\"/g,'')+'\"]')); };"
     /* createElementNS: the namespace is ignored (SVG/MathML become plain elements),
      * enough to keep scripts that build namespaced nodes from throwing. */
@@ -1320,6 +1310,17 @@ static const char JD_DOCUMENT_SHIM[] =
     "  if (typeof __G.DOMStringMap==='undefined'){ (function(){"
     "    function DOMStringMap(){ throw new TypeError('Illegal constructor'); }"
     "    Object.defineProperty(__G,'DOMStringMap',{value:DOMStringMap,writable:true,configurable:true,enumerable:false}); })(); }"
+    /* HTMLMediaElement.canPlayType as Firefox 153 on Linux answers it (measured): a container alone
+     * is "maybe", "probably" only when every listed codec is one it decodes; HLS, MPEG-TS and Ogg
+     * video are not native media in Firefox (players then take the MSE path, which exists). */
+    "  __G.__canPlayType=function canPlayType(t){ t=String(t===undefined?'':t); var i=t.indexOf(';'), ess=(i<0?t:t.slice(0,i)).trim().toLowerCase();"
+    "    var C={'video/mp4':'avc1 avc3 hev1 hvc1 av01 mp4a mp3 opus flac','audio/mp4':'mp4a mp3 opus flac','audio/x-m4a':'mp4a','video/x-m4v':'avc1 mp4a',"
+    "      'video/webm':'vp8 vp9 vp09 av01 av1 vorbis opus','audio/webm':'vorbis opus','audio/ogg':'vorbis opus flac','application/ogg':'vorbis opus flac',"
+    "      'audio/mpeg':'mp3','audio/mp3':'mp3','audio/aac':'','audio/wav':'1','audio/wave':'1','audio/x-wav':'1','audio/flac':'flac','audio/x-flac':'flac',"
+    "      'video/quicktime':'avc1 mp4a','video/x-matroska':'avc1 hev1 vp8 vp9 av01 opus vorbis mp4a'}, k=C[ess];"
+    "    if(k===undefined) return ''; var m=/;\\s*codecs\\s*=\\s*(\"([^\"]*)\"|([^;]*))/i.exec(t); if(!m) return 'maybe';"
+    "    var list=(m[2]!==undefined?m[2]:m[3]).split(',').map(function(c){ return c.trim().toLowerCase(); }).filter(Boolean), ok=k.split(' ');"
+    "    if(!list.length) return ''; for(var j=0;j<list.length;j++){ var c=list[j].split('.')[0]; if(ok.indexOf(c)<0) return ''; } return 'probably'; };"
     "  __G.addEventListener=function(type,fn,o){ if(!addL(String(type),fn,'w')) __G.__evAdd('w',type,fn,o); };"
     "  __G.removeEventListener=function(type,fn,o){ delL(String(type),fn,'w'); __G.__evRemove('w',type,fn,o); };"
     "  __G.dispatchEvent=function(ev){ return __G.__evDispatch('w',ev); };"
@@ -1445,7 +1446,10 @@ static const char JD_DOCUMENT_SHIM[] =
      * LS[key][type] = [{f, c(capture), o(once), rm(removed), on(handler slot)}].
      * The path is computed before dispatch and bounded (hostile deep DOM). */
     "  var LS={}, PATH_MAX=4096;"
-    "  var NOBUB={focus:1,blur:1,mouseenter:1,mouseleave:1,scroll:1,load:1};"
+    "  var NOBUB={focus:1,blur:1,mouseenter:1,mouseleave:1,pointerenter:1,pointerleave:1,scroll:1,load:1};"
+    /* What a user action can't be cancelled from (UI Events 5): Firefox marks these false. */
+    "  var NOCANCEL={focus:1,blur:1,focusin:1,focusout:1,mouseenter:1,mouseleave:1,pointerenter:1,pointerleave:1,input:1,change:1,load:1,select:1};"
+    "  var NOCOMPOSE={mouseenter:1,mouseleave:1,pointerenter:1,pointerleave:1};"
     /* 'o'+id keys are standalone event targets (a WebSocket): registered in __objs,
      * dispatched at target only -- they are not in the document tree. */
     "  var OBJS={}; __G.__objRegister=function(id,o){ OBJS[id]=o; };"
@@ -1489,16 +1493,15 @@ static const char JD_DOCUMENT_SHIM[] =
     /* GlobalEventHandlers (HTML 8.1.8.2): the same on<type> slots on every element, the document and
      * the window, as in Firefox (React tests `'oninput' in document`). Desktop Firefox has no touch
      * handlers. load/error/readystatechange of the document and window keep their own path. */
-    "  var GEH=['abort','auxclick','beforeinput','blur','cancel','change','click','close','contextmenu','copy','cut',"
-    "    'dblclick','drag','dragend','dragenter','dragleave','dragover','dragstart','drop','focus','focusin','focusout',"
-    "    'input','invalid','keydown','keypress','keyup','mousedown','mouseenter','mouseleave','mousemove','mouseout',"
-    "    'mouseover','mouseup','paste','pointercancel','pointerdown','pointerenter','pointerleave','pointermove',"
-    "    'pointerout','pointerover','pointerup','reset','resize','scroll','scrollend','select','selectionchange',"
-    "    'selectstart','submit','toggle','wheel','animationstart','animationend','animationiteration',"
-    "    'transitionstart','transitionend','transitionrun','transitioncancel'];"
-    "  __G.__evHandlerPropsP(EB,GEH.concat(['load','error']));"
-    "  __G.__evHandlerProps(d,'d',GEH.filter(function(t){ return !('on'+t in d); }));"
-    "  __G.__evHandlerProps(__G,'w',GEH.concat(['beforeunload','unload','pagehide','pageshow','storage','online','offline','languagechange'])"
+    /* GlobalEventHandlers as Firefox 153 exposes them (measured: element, document and window
+     * sets; no onfocusin/onfocusout, but the webkit-prefixed animation/transition aliases). */
+    "  var GEH='abort animationcancel animationend animationiteration animationstart auxclick beforeinput beforematch beforetoggle blur cancel canplay canplaythrough change click close command contentvisibilityautostatechange contextlost contextmenu contextrestored copy cuechange cut dblclick drag dragend dragenter dragexit dragleave dragover dragstart drop durationchange emptied ended focus formdata gotpointercapture input invalid keydown keypress keyup loadeddata loadedmetadata loadstart lostpointercapture mousedown mouseenter mouseleave mousemove mouseout mouseover mouseup mozfullscreenchange mozfullscreenerror paste pause play playing pointercancel pointerdown pointerenter pointerleave pointermove pointerout pointerover pointerrawupdate pointerup progress ratechange reset resize scroll scrollend securitypolicyviolation seeked seeking select selectionchange selectstart slotchange stalled submit suspend timeupdate toggle transitioncancel transitionend transitionrun transitionstart volumechange waiting webkitanimationend webkitanimationiteration webkitanimationstart webkittransitionend wheel'.split(' ');"
+    "  __G.__evHandlerPropsP(EB,GEH.concat(['load','error','fullscreenchange','fullscreenerror']));"
+    "  __G.__evHandlerProps(d,'d',GEH.concat(['load','error','fullscreenchange','fullscreenerror','pointerlockchange','pointerlockerror','visibilitychange'])"
+    "    .filter(function(t){ return !('on'+t in d); }));"
+    "  __G.__evHandlerProps(__G,'w',GEH.concat(['afterprint','beforeprint','beforeunload','devicemotion','deviceorientation',"
+    "    'deviceorientationabsolute','gamepadconnected','gamepaddisconnected','hashchange','languagechange','message','messageerror',"
+    "    'offline','online','pagehide','pageshow','popstate','rejectionhandled','storage','unhandledrejection','unload'])"
     "    .filter(function(t){ return !('on'+t in __G); }));"
     "  __G.__elBase=EB;"
     "  function invoke(k,ev,phase){ var a=lsArr(k,ev.type,false); if(!a||!a.length) return;"
@@ -1540,8 +1543,9 @@ static const char JD_DOCUMENT_SHIM[] =
     "    try{ el.value=v; }catch(e){} };"
     "  __G.__dispatchEvent=function(n,type,props){"
     "    if(!type) return 1; type=String(type);"
-    "    var init={bubbles:!NOBUB[type],cancelable:true};"
+    "    var init={bubbles:!NOBUB[type],cancelable:!NOCANCEL[type]};"
     "    var ev=evSet(__G.__hostEvent(type,init),props||{});"
+    "    if(NOCOMPOSE[type]) evSet(ev,{composed:false});"
     /* The user's text IS the control's value when its input/change listeners run. */
     "    if(props&&typeof props.value==='string'&&(type==='input'||type==='change')){"
     "      var tg=lsObj('n'+n); if(tg&&('value' in tg)) __G.__hostSetValue(tg,props.value); }"
@@ -1600,8 +1604,20 @@ static const char JD_MODERN_SHIM[] =
      "   'SVGCircleElement','SVGRectElement','SVGTextElement','SVGImageElement',"
      "   'DocumentType','CDATASection','ProcessingInstruction','Window','NamedNodeMap','Range','StaticRange',"
      "   'Selection','TreeWalker','NodeIterator','Location','History','Navigator','Screen','Storage',"
-     "   'StyleSheet','CSSStyleSheet','CSSRule','MediaQueryList','DOMRect','DOMRectReadOnly'].forEach("
+     "   'StyleSheet','CSSStyleSheet','CSSRule','MediaQueryList','DOMRect','DOMRectReadOnly','CSSStyleProperties'].forEach("
     "    function(n){ if(typeof g[n]==='undefined') g[n]=stubCtor(); });"
+    "  try{ Object.setPrototypeOf(g.CSSStyleProperties.prototype, g.CSSStyleDeclaration.prototype); }catch(e){}"
+    /* NodeList.prototype (DOM 4.2.10.1): what __nodeList instances answer through. */
+    "  (function(P){ if(!P||typeof P!=='object'||typeof g.__nodeListLen!=='function') return; var L=g.__nodeListLen, AP=Array.prototype;"
+    "    function n(o){ var x=L(o); if(x===undefined) throw new TypeError(\"'NodeList' method called on an object that does not implement interface NodeList.\"); return x; }"
+    "    var m={ item:function item(i){ n(this); var v=this[i>>>0]; return v===undefined?null:v; },"
+    "      forEach:function forEach(cb,t){ var k=n(this); for(var i=0;i<k;i++) cb.call(t,this[i],i,this); },"
+    "      keys:function keys(){ n(this); return AP.keys.call(this); }, values:function values(){ n(this); return AP.values.call(this); },"
+    "      entries:function entries(){ n(this); return AP.entries.call(this); } };"
+    "    Object.keys(m).forEach(function(k){ Object.defineProperty(P,k,{value:m[k],writable:true,enumerable:true,configurable:true}); });"
+    "    Object.defineProperty(P,'length',{get:Object.getOwnPropertyDescriptor({ get length(){ return n(this); } },'length').get,enumerable:true,configurable:true});"
+    "    Object.defineProperty(P,Symbol.iterator,{value:m.values,writable:true,configurable:true});"
+    "  })(g.NodeList&&g.NodeList.prototype);"
     /* Interface prototype chains (DOM Standard): HTML*Element -> HTMLElement ->
      * Element -> Node -> EventTarget, Document -> Node, so instanceof answers like a
      * browser. Only stub constructors (no native ones) are re-chained. */
@@ -1851,26 +1867,6 @@ static const char JD_MODERN_SHIM[] =
     "    MO.prototype.unobserve=function(){};"
     "    MO.prototype.takeRecords=function(){ return []; };"
     "    g.MutationObserver=MO; })();"
-    "  g.getComputedStyle=function(el){"
-    "    function kebab(k){ return String(k).replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase();}); }"
-    "    var h=(el&&el._h!==undefined)?el._h:undefined;"
-    "    var map={}; try{ var s=(h!==undefined)?__dom.getAttribute(h,'style'):null;"
-    "      if(s){ var parts=s.split(';'); for(var i=0;i<parts.length;i++){ var d=parts[i], ix=d.indexOf(':');"
-    "        if(ix<0) continue; var k=d.slice(0,ix).trim().toLowerCase(), v=d.slice(ix+1).trim();"
-    "        if(k) map[k]=v; } } }catch(e){}"
-    "    var cs=''; try{ var sv=(h!==undefined)?__dom.getAttribute(h,'style'):null;"
-    "      cs=sv===null?'':sv; }catch(e2){}"
-    "    var real=false; try{ real=(h!==undefined)&&typeof __dom.computed(h,'display')==='string'; }catch(e3){}"
-    "    var names=[]; if(real){ try{ names=__dom.computed(h).split('\\n'); }catch(e4){} }"
-    "    function look(k){ k=kebab(k).toLowerCase();"
-    "      if(real){ var rv=__dom.computed(h,k); if(rv) return rv; }"
-    "      var v=map[k]; return v===undefined?'':v; }"
-    "    var o={ getPropertyValue:function(k){ return look(k); },"
-    "      getPropertyPriority:function(){return '';}, length:names.length,"
-    "      item:function(i){ return names[i]||''; }, cssText:cs };"
-    "    return new Proxy(o,{ get:function(t,p){ if(p in t) return t[p];"
-    "      if(typeof p==='string') return look(p);"
-    "      return undefined; } }); };"
     "  function ro(name,val){ if(typeof g[name]==='undefined'){ try{ Object.defineProperty(g,name,"
     "    {get:function(){return val;},configurable:true}); }catch(e){ try{ g[name]=val; }catch(e2){} } } }"
     /* Viewport/scroll: real only with installed geometry (trusted host), else the
@@ -1878,7 +1874,10 @@ static const char JD_MODERN_SHIM[] =
     "  function vro(name,i,val){ if(typeof g[name]==='undefined'){ try{ Object.defineProperty(g,name,"
     "    {get:function(){ return vpt(i,val); },configurable:true}); }"
     "    catch(e){ try{ g[name]=val; }catch(e2){} } } }"
-    "  vro('innerWidth',2,1920); vro('innerHeight',3,1080); ro('outerWidth',1920); ro('outerHeight',1080);"
+    "  vro('innerWidth',2,1920); vro('innerHeight',3,1080);"
+    /* The window is never wider or taller than its viewport says: outer* follows inner* (as Firefox's
+     * resistFingerprinting answers); a 1012-px viewport inside a 1920-px window was a contradiction. */
+    "  vro('outerWidth',2,1920); vro('outerHeight',3,1080);"
     "  ro('screenX',0); ro('screenY',0); ro('screenLeft',0); ro('screenTop',0); ro('mozInnerScreenX',0); ro('mozInnerScreenY',0);"
     "  ro('scrollMaxX',0); ro('scrollMaxY',0); ro('fullScreen',false); ro('crossOriginIsolated',false);"
     "  ro('devicePixelRatio',1); vro('scrollX',0,0); vro('scrollY',1,0); vro('pageXOffset',0,0); vro('pageYOffset',1,0);"
@@ -2106,6 +2105,7 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
     if (jrf_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jit_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jda_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jcso_install(ctx) != 0) return JD_ERR_INTERNAL;
     /* Custom Elements last: it replaces document.createElement and the HTMLElement stub. */
     int ce_ok = (jdce_install(jsctx) == 0);
     /* Close the mutators whether or not every shim succeeded: page script must never be

@@ -239,7 +239,7 @@ uint64_t dom_mutation_count(const dom_index *idx)
 
 **Returns:** `uint64_t`
 
-*Called by:* [`child_computed_style`](src.tab_child.c.md#child_computed_style), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+*Called by:* [`child_computed_style`](src.tab_child.c.md#child_computed_style), [`child_links_sync`](src.tab_child_css.c.md#child_links_sync), [`window`](src.tab_child_css.c.md#window), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -808,8 +808,6 @@ const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)
 **Returns:** `char *`
 
 *Calls:* [`valid`](include.dom.h.md#valid)
-
-*Called by:* [`sheets`](src.tab_child_js.c.md#sheets)
 
 ---
 

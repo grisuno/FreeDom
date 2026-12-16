@@ -1,11 +1,11 @@
 # `include/css_computed.h`
 
-> Source: [include/css_computed.h:1](../../include/css_computed.h#L1) | language `h` | coverage 33.3% | [API index](../index.md)
+> Source: [include/css_computed.h:1](../../include/css_computed.h#L1) | language `h` | coverage 42.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`ccm_input`](#ccm_input)
-- **Functions:** [`ccm_get`](#ccm_get), [`ccm_property_count`](#ccm_property_count), [`ccm_property_name`](#ccm_property_name)
+- **Functions:** [`ccm_get`](#ccm_get), [`ccm_ua_display`](#ccm_ua_display), [`ccm_property_count`](#ccm_property_count), [`ccm_property_name`](#ccm_property_name)
 - **Macros:** [`CCM_VALUE_MAX`](#ccm_value_max)
 
 ## Structs
@@ -51,11 +51,33 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 
 ---
 
+<a id="ccm_ua_display"></a>
+
+### `ccm_ua_display`
+
+`function` `const` | [include/css_computed.h:32](../../include/css_computed.h#L32)
+
+```c
+const char *ccm_ua_display(const char *tag);
+```
+
+The UA stylesheet's display for a lowercase tag name ("inline" for an unknown or NULL one).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `tag` | `char *` |  |  |
+
+**Returns:** `char *`
+
+---
+
 <a id="ccm_property_count"></a>
 
 ### `ccm_property_count`
 
-`function` | [include/css_computed.h:32](../../include/css_computed.h#L32)
+`function` | [include/css_computed.h:35](../../include/css_computed.h#L35)
 
 ```c
 size_t ccm_property_count(void);
@@ -71,7 +93,7 @@ The properties ccm_get knows, for enumeration (length/item/cssText).
 
 ### `ccm_property_name`
 
-`function` `const` | [include/css_computed.h:33](../../include/css_computed.h#L33)
+`function` `const` | [include/css_computed.h:36](../../include/css_computed.h#L36)
 
 ```c
 const char *ccm_property_name(size_t i);

@@ -16,7 +16,11 @@ repository's config/, so the operator's profile, bookmarks and host lists are ne
 or written (the auto-allow of CDN hosts writes to allow.conf). A page pictured with its
 author CSS must be in the repository's allow.conf and js.conf (the trusted-host doctrine).
 
-Usage: guishot.py [--bin PATH] [--out PNG] [--wait S] URL [URL...]
+--profile DIR pictures what a given user sees instead: DIR is copied to the throwaway HOME as
+~/.config/freedom and FREEDOM_HOSTS_DIR is left unset, so the search path is the one a real
+launch has. --cwd DIR starts the window from another working directory.
+
+Usage: guishot.py [--bin PATH] [--out PNG] [--wait S] [--profile DIR] [--cwd DIR] URL [URL...]
 Exit 0 when the picture was written, 1 when it was not, 2 when the environment is missing.
 
 ## Contents
@@ -43,7 +47,7 @@ flowchart LR
 
 ### `xdo`
 
-`function` | [tools/guishot.py:38](../../tools/guishot.py#L38)
+`function` | [tools/guishot.py:42](../../tools/guishot.py#L42)
 
 ```python
 def xdo(env, *args)
@@ -64,7 +68,7 @@ def xdo(env, *args)
 
 ### `main`
 
-`function` | [tools/guishot.py:43](../../tools/guishot.py#L43)
+`function` | [tools/guishot.py:47](../../tools/guishot.py#L47)
 
 ```python
 def main()
@@ -80,7 +84,7 @@ def main()
 
 ### `TAB_GAP_S`
 
-`constant` | [tools/guishot.py:32](../../tools/guishot.py#L32)
+`constant` | [tools/guishot.py:36](../../tools/guishot.py#L36)
 
 ```python
 TAB_GAP_S = 2.5
@@ -92,7 +96,7 @@ TAB_GAP_S = 2.5
 
 ### `KEY_DELAY_MS`
 
-`constant` | [tools/guishot.py:33](../../tools/guishot.py#L33)
+`constant` | [tools/guishot.py:37](../../tools/guishot.py#L37)
 
 ```python
 KEY_DELAY_MS = 20
@@ -104,7 +108,7 @@ KEY_DELAY_MS = 20
 
 ### `SHOT_PERIOD_S`
 
-`constant` | [tools/guishot.py:34](../../tools/guishot.py#L34)
+`constant` | [tools/guishot.py:38](../../tools/guishot.py#L38)
 
 ```python
 SHOT_PERIOD_S = 3.5
@@ -116,7 +120,7 @@ SHOT_PERIOD_S = 3.5
 
 ### `POINTER_PARK`
 
-`constant` | [tools/guishot.py:35](../../tools/guishot.py#L35)
+`constant` | [tools/guishot.py:39](../../tools/guishot.py#L39)
 
 ```python
 POINTER_PARK = ('1290', '890')

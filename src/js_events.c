@@ -219,9 +219,11 @@ int jd_fire_mouse_event(js_context *ctx, dom_node_id node_id,
         "  var up=(t==='mouseup'||t==='pointerup');"
         "  if(t==='mousedown'||t==='pointerdown') b=1;"
         "  var o={clientX:%d,clientY:%d,screenX:%d,screenY:%d,button:%d,buttons:up?0:b};"
-        "  if(t.indexOf('pointer')===0){ o.pointerId=1; o.pointerType='mouse'; o.isPrimary=true;"
+        "  var ptr=t.indexOf('pointer')===0;"
+        "  if(ptr){ o.pointerId=0; o.pointerType='mouse'; o.isPrimary=true;"
         "   o.width=1; o.height=1; o.pressure=o.buttons?0.5:0; }"
-        "  if(t==='pointermove') o.button=-1; else if(t==='mousemove') o.button=0;"
+        /* Only a press or a release names a button (UI Events 3.5): -1 for a pointer, 0 for a mouse. */
+        "  if(!/(down|up)$/.test(t)) o.button=ptr?-1:0;"
         "  var d0=__dispatchEvent(%u,t,o); if(!d0) ok=false; if(up) b=0;"
         "  if(t==='mousedown'&&d0&&typeof __G.__focusFromPointer==='function') __G.__focusFromPointer(__G.__wrap(%u)); });"
         " __G.__ptrButtons=b; return ok; })()",

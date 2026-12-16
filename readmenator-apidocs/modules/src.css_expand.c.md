@@ -687,10 +687,10 @@ counter-reset / counter-increment / counter-set: validated here (hostile text), 
 
 ### `expand_content`
 
-`function` | [src/css_expand.c:1014](../../src/css_expand.c#L1014)
+`function` | [src/css_expand.c:1042](../../src/css_expand.c#L1042)
 
 ```c
-int expand_content(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
+int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
 ```
 
 R8: content property.
@@ -701,7 +701,7 @@ Extracts quoted string, stores in content pool, emits P_CONTENT with pool index.
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `val` | `char *` |  |  |
+| `decl` | `char *` |  |  |
 | `dst` | `css_decl *` |  |  |
 | `cap` | `int` |  |  |
 | `CSS_URL_MAX` | `char (*contenttab)[ ]` |  |  |
@@ -710,7 +710,7 @@ Extracts quoted string, stores in content pool, emits P_CONTENT with pool index.
 
 **Returns:** `int`
 
-*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq)
+*Calls:* [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
 ---
 
@@ -718,7 +718,7 @@ Extracts quoted string, stores in content pool, emits P_CONTENT with pool index.
 
 ### `empty`
 
-`function` | [src/css_expand.c:1018](../../src/css_expand.c#L1018)
+`function` | [src/css_expand.c:1051](../../src/css_expand.c#L1051)
 
 ```c
 * the slot with an explicit empty (ival -1) instead of dropping, or a * lower-priority string would leak through and the drops gate would count * a conforming declaration as a discard. */ if (csel_ci_
@@ -738,7 +738,7 @@ Extracts quoted string, stores in content pool, emits P_CONTENT with pool index.
 
 ### `expand_grid_areas`
 
-`function` | [src/css_expand.c:1065](../../src/css_expand.c#L1065)
+`function` | [src/css_expand.c:1104](../../src/css_expand.c#L1104)
 
 ```c
 int expand_grid_areas(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)
@@ -777,7 +777,7 @@ everywhere else -- a template can never be one, and the guard costs nothing.
 
 ### `expand_grid_line`
 
-`function` | [src/css_expand.c:1118](../../src/css_expand.c#L1118)
+`function` | [src/css_expand.c:1157](../../src/css_expand.c#L1157)
 
 ```c
 int expand_grid_line(const char *val, css_decl *dst, int cap, int p_start, int p_end)
@@ -803,7 +803,7 @@ grid-column / grid-row: `<side> [ / <side> ]` into the axis's two longhands.
 
 ### `expand_grid_area`
 
-`function` | [src/css_expand.c:1127](../../src/css_expand.c#L1127)
+`function` | [src/css_expand.c:1166](../../src/css_expand.c#L1166)
 
 ```c
 int expand_grid_area(const char *val, css_decl *dst, int cap)
@@ -827,7 +827,7 @@ int expand_grid_area(const char *val, css_decl *dst, int cap)
 
 ### `expand_grid_template`
 
-`function` | [src/css_expand.c:1166](../../src/css_expand.c#L1166)
+`function` | [src/css_expand.c:1205](../../src/css_expand.c#L1205)
 
 ```c
 int expand_grid_template(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap)

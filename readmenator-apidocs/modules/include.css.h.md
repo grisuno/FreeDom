@@ -1,6 +1,6 @@
 # `include/css.h`
 
-> Source: [include/css.h:1](../../include/css.h#L1) | language `h` | coverage 71.8% | [API index](../index.md)
+> Source: [include/css.h:1](../../include/css.h#L1) | language `h` | coverage 72.0% | [API index](../index.md)
 
 ## Contents
 
@@ -8,7 +8,7 @@
 - **Enums:** [`css_status`](#css_status), [`css_align`](#css_align), [`css_display`](#css_display), [`css_justify`](#css_justify), [`css_font_family`](#css_font_family), [`css_text_transform`](#css_text_transform), [`css_valign`](#css_valign), [`css_white_space`](#css_white_space), [`css_list_style`](#css_list_style), [`css_position`](#css_position), [`css_box_sizing`](#css_box_sizing), [`css_border_style`](#css_border_style), [`css_flex_direction`](#css_flex_direction), [`css_flex_wrap`](#css_flex_wrap), [`css_align_kw`](#css_align_kw), [`css_grid_flow`](#css_grid_flow), [`css_float`](#css_float), [`css_clear`](#css_clear), [`css_visibility`](#css_visibility), [`css_overflow`](#css_overflow), [`css_cursor`](#css_cursor), [`css_text_overflow`](#css_text_overflow), [`css_word_break`](#css_word_break), [`css_text_decoration_style`](#css_text_decoration_style), [`css_direction`](#css_direction), [`css_border_collapse`](#css_border_collapse), [`css_empty_cells`](#css_empty_cells), [`css_caption_side`](#css_caption_side), [`css_table_layout`](#css_table_layout), [`css_font_variant`](#css_font_variant), [`css_hyphens`](#css_hyphens), [`css_user_select`](#css_user_select), [`css_appearance`](#css_appearance), [`css_pointer_events`](#css_pointer_events), [`css_bg_repeat`](#css_bg_repeat), [`css_bg_size`](#css_bg_size), [`css_bg_clip`](#css_bg_clip), [`css_bg_origin`](#css_bg_origin), [`css_bg_attachment`](#css_bg_attachment), [`css_isolation`](#css_isolation), [`css_content_visibility`](#css_content_visibility), [`css_image_rendering`](#css_image_rendering), [`css_color_scheme`](#css_color_scheme), [`css_print_color_adjust`](#css_print_color_adjust), [`css_forced_color_adjust`](#css_forced_color_adjust), [`css_mix_blend`](#css_mix_blend), [`css_object_fit`](#css_object_fit), [`css_list_pos`](#css_list_pos), [`css_font_kerning`](#css_font_kerning), [`css_text_rendering`](#css_text_rendering), [`css_font_stretch`](#css_font_stretch), [`css_resize`](#css_resize), [`css_scroll_behavior`](#css_scroll_behavior), [`css_touch_action`](#css_touch_action), [`css_overscroll`](#css_overscroll), [`css_column_fill`](#css_column_fill), [`css_column_span`](#css_column_span), [`css_backface`](#css_backface), [`css_pct_slot`](#css_pct_slot), [`css_drop_cause`](#css_drop_cause)
 - **Type Aliases:** [`color`](#color), [`css_sheet`](#css_sheet)
 - **Functions:** [`verbatim`](#verbatim), [`POINTER`](#pointer), [`css_sheet_uses_counters`](#css_sheet_uses_counters), [`css_sheet_viewport_h`](#css_sheet_viewport_h), [`css_sheet_uses_containers`](#css_sheet_uses_containers), [`palette`](#palette), [`css_free`](#css_free), [`order`](#order), [`inherited_px`](#inherited_px), [`css_ua_heading_em`](#css_ua_heading_em), [`name`](#name), [`css_font_face_count`](#css_font_face_count), [`css_font_face_at`](#css_font_face_at), [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes)
-- **Macros:** [`CSS_DISP_INLINE_OUTER`](#css_disp_inline_outer), [`CSS_DISP_INNER_MASK`](#css_disp_inner_mask), [`CSS_GAP_MAX`](#css_gap_max), [`CSS_GRID_COLS_MAX`](#css_grid_cols_max), [`CSS_GRID_TRACKS_MAX`](#css_grid_tracks_max), [`CSS_GRID_AREAS_MAX`](#css_grid_areas_max), [`CSS_GRAD_STOPS_MAX`](#css_grad_stops_max), [`CSS_LINE_MIN`](#css_line_min), [`CSS_LINE_MAX`](#css_line_max), [`CSS_LINE_ABS_BASE`](#css_line_abs_base), [`CSS_LINE_ABS_MAX_PX`](#css_line_abs_max_px), [`CSS_SVG_PAINT_NONE`](#css_svg_paint_none), [`CSS_FONT_LIST_MAX`](#css_font_list_max), [`CSS_URL_MAX`](#css_url_max), [`CSS_DECO_UNDERLINE`](#css_deco_underline), [`CSS_DECO_LINE_THROUGH`](#css_deco_line_through), [`CSS_DECO_OVERLINE`](#css_deco_overline), [`CSS_CONTAIN_SIZE`](#css_contain_size), [`CSS_CONTAIN_LAYOUT`](#css_contain_layout), [`CSS_CONTAIN_STYLE`](#css_contain_style), [`CSS_CONTAIN_PAINT`](#css_contain_paint), [`CSS_OBJPOS_PACK`](#css_objpos_pack), [`CSS_OBJPOS_X`](#css_objpos_x), [`CSS_OBJPOS_Y`](#css_objpos_y), [`CSS_BORDER_W_MAX`](#css_border_w_max), [`CSS_BORDER_SPACING_MAX`](#css_border_spacing_max), [`CSS_FLEX_FACTOR_MAX`](#css_flex_factor_max), [`CSS_GRID_SPAN_MAX`](#css_grid_span_max), [`CSS_SPACING_MAX`](#css_spacing_max), [`CSS_SHADOW_MAX`](#css_shadow_max), [`CSS_BSHADOW_LAYERS`](#css_bshadow_layers), [`CSS_LEN_MAX`](#css_len_max), [`CSS_LEN_UNSET`](#css_len_unset), [`CSS_LEN_AUTO`](#css_len_auto), [`CSS_LEN_END`](#css_len_end), [`CSS_LEN_MIN_CONTENT`](#css_len_min_content), [`CSS_LEN_MAX_CONTENT`](#css_len_max_content), [`CSS_LEN_FIT_CONTENT`](#css_len_fit_content), [`CSS_LEN_IS_INTRINSIC`](#css_len_is_intrinsic), [`CSS_PCT_MAX`](#css_pct_max), [`CSS_EM_MILLI_MAX`](#css_em_milli_max), [`CSS_FONT_SIZE_MAX`](#css_font_size_max), [`CSS_COLUMN_COUNT_MAX`](#css_column_count_max), [`CSS_MAX_COMPOUNDS`](#css_max_compounds), [`CSS_MAX_ATTR_SEL`](#css_max_attr_sel), [`CSS_MAX_PSEUDO_SEL`](#css_max_pseudo_sel), [`CSS_NTH_MAX`](#css_nth_max), [`CSS_MEDIA_DEFAULT_WIDTH`](#css_media_default_width), [`CSS_MEDIA_DEFAULT_HEIGHT`](#css_media_default_height), [`CSS_DROP_PROP_MAX`](#css_drop_prop_max), [`CSS_DROP_VAL_MAX`](#css_drop_val_max), [`CSS_PSEUDO_BEFORE`](#css_pseudo_before), [`CSS_PSEUDO_AFTER`](#css_pseudo_after), [`CSS_PSEUDO_PLACEHOLDER`](#css_pseudo_placeholder)
+- **Macros:** [`CSS_DISP_INLINE_OUTER`](#css_disp_inline_outer), [`CSS_DISP_INNER_MASK`](#css_disp_inner_mask), [`CSS_GAP_MAX`](#css_gap_max), [`CSS_GRID_COLS_MAX`](#css_grid_cols_max), [`CSS_GRID_TRACKS_MAX`](#css_grid_tracks_max), [`CSS_GRID_AREAS_MAX`](#css_grid_areas_max), [`CSS_GRAD_STOPS_MAX`](#css_grad_stops_max), [`CSS_LINE_MIN`](#css_line_min), [`CSS_LINE_NORMAL`](#css_line_normal), [`CSS_LINE_MAX`](#css_line_max), [`CSS_LINE_ABS_BASE`](#css_line_abs_base), [`CSS_LINE_ABS_MAX_PX`](#css_line_abs_max_px), [`CSS_SVG_PAINT_NONE`](#css_svg_paint_none), [`CSS_FONT_LIST_MAX`](#css_font_list_max), [`CSS_URL_MAX`](#css_url_max), [`CSS_DECO_UNDERLINE`](#css_deco_underline), [`CSS_DECO_LINE_THROUGH`](#css_deco_line_through), [`CSS_DECO_OVERLINE`](#css_deco_overline), [`CSS_CONTAIN_SIZE`](#css_contain_size), [`CSS_CONTAIN_LAYOUT`](#css_contain_layout), [`CSS_CONTAIN_STYLE`](#css_contain_style), [`CSS_CONTAIN_PAINT`](#css_contain_paint), [`CSS_OBJPOS_PACK`](#css_objpos_pack), [`CSS_OBJPOS_X`](#css_objpos_x), [`CSS_OBJPOS_Y`](#css_objpos_y), [`CSS_BORDER_W_MAX`](#css_border_w_max), [`CSS_BORDER_SPACING_MAX`](#css_border_spacing_max), [`CSS_FLEX_FACTOR_MAX`](#css_flex_factor_max), [`CSS_GRID_SPAN_MAX`](#css_grid_span_max), [`CSS_SPACING_MAX`](#css_spacing_max), [`CSS_SHADOW_MAX`](#css_shadow_max), [`CSS_BSHADOW_LAYERS`](#css_bshadow_layers), [`CSS_LEN_MAX`](#css_len_max), [`CSS_LEN_UNSET`](#css_len_unset), [`CSS_LEN_AUTO`](#css_len_auto), [`CSS_LEN_END`](#css_len_end), [`CSS_LEN_MIN_CONTENT`](#css_len_min_content), [`CSS_LEN_MAX_CONTENT`](#css_len_max_content), [`CSS_LEN_FIT_CONTENT`](#css_len_fit_content), [`CSS_LEN_IS_INTRINSIC`](#css_len_is_intrinsic), [`CSS_PCT_MAX`](#css_pct_max), [`CSS_EM_MILLI_MAX`](#css_em_milli_max), [`CSS_FONT_SIZE_MAX`](#css_font_size_max), [`CSS_COLUMN_COUNT_MAX`](#css_column_count_max), [`CSS_MAX_COMPOUNDS`](#css_max_compounds), [`CSS_MAX_ATTR_SEL`](#css_max_attr_sel), [`CSS_MAX_PSEUDO_SEL`](#css_max_pseudo_sel), [`CSS_NTH_MAX`](#css_nth_max), [`CSS_MEDIA_DEFAULT_WIDTH`](#css_media_default_width), [`CSS_MEDIA_DEFAULT_HEIGHT`](#css_media_default_height), [`CSS_DROP_PROP_MAX`](#css_drop_prop_max), [`CSS_DROP_VAL_MAX`](#css_drop_val_max), [`CSS_PSEUDO_BEFORE`](#css_pseudo_before), [`CSS_PSEUDO_AFTER`](#css_pseudo_after), [`CSS_PSEUDO_PLACEHOLDER`](#css_pseudo_placeholder)
 
 ## Type Diagram
 
@@ -84,7 +84,7 @@ flowchart LR
 
 ### `css_style`
 
-`struct` | [include/css.h:614](../../include/css.h#L614)
+`struct` | [include/css.h:615](../../include/css.h#L615)
 
 ```c
 typedef struct css_style
@@ -111,7 +111,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.container`
 
-`method` | [include/css.h:686](../../include/css.h#L686)
+`method` | [include/css.h:687](../../include/css.h#L687)
 
 ```c
 * container (Display 3 section 2);
@@ -129,7 +129,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.family`
 
-`method` | [include/css.h:739](../../include/css.h#L739)
+`method` | [include/css.h:740](../../include/css.h#L740)
 
 ```c
 * LOCAL family (spec/text_shape.md section 7);
@@ -147,7 +147,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.translate`
 
-`method` | [include/css.h:913](../../include/css.h#L913)
+`method` | [include/css.h:914](../../include/css.h#L914)
 
 ```c
 * translate()/translateX()/translateY();
@@ -161,7 +161,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.scaleY`
 
-`method` | [include/css.h:914](../../include/css.h#L914)
+`method` | [include/css.h:915](../../include/css.h#L915)
 
 ```c
 * scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);
@@ -173,7 +173,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.declared`
 
-`method` | [include/css.h:918](../../include/css.h#L918)
+`method` | [include/css.h:919](../../include/css.h#L919)
 
 ```c
 * function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not supported (the whole declaration * fails closed to unset -- see expand_transform in css.c
@@ -191,7 +191,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.element`
 
-`method` | [include/css.h:923](../../include/css.h#L923)
+`method` | [include/css.h:924](../../include/css.h#L924)
 
 ```c
 * so two different rules matching the same element (e.g. one setting * translate, a more specific one setting rotate) can still combine -- see * expand_transform's comment. A box with any field set (e
@@ -212,7 +212,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.slots`
 
-`method` | [include/css.h:930](../../include/css.h#L930)
+`method` | [include/css.h:931](../../include/css.h#L931)
 
 ```c
 * parse time into ALL seven slots (singular matrices fail closed);
@@ -230,7 +230,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 #### `css_style.CSS_MAX_KF_STOPS`
 
-`macro` | [include/css.h:953](../../include/css.h#L953)
+`macro` | [include/css.h:954](../../include/css.h#L954)
 
 ```c
 #define CSS_MAX_KF_STOPS
@@ -244,7 +244,7 @@ Resolved @keyframes data (Phase R1c): the keyframe stops from the matching @keyf
 
 ### `css_sel`
 
-`struct` | [include/css.h:1045](../../include/css.h#L1045)
+`struct` | [include/css.h:1046](../../include/css.h#L1046)
 
 ```c
 struct css_sel; /* css_select.h */
@@ -263,7 +263,7 @@ Render-time media context for evaluating @media at parse time. width_px is a fix
 
 #### `css_sel.prefers_dark`
 
-`type_alias` | [include/css.h:1046](../../include/css.h#L1046)
+`type_alias` | [include/css.h:1047](../../include/css.h#L1047)
 
 ```c
 typedef struct css_media { int prefers_dark;
@@ -275,7 +275,7 @@ css_select.h
 
 #### `css_sel.css_media`
 
-`struct` | [include/css.h:1047](../../include/css.h#L1047)
+`struct` | [include/css.h:1048](../../include/css.h#L1048)
 
 ```c
 typedef struct css_media
@@ -287,7 +287,7 @@ typedef struct css_media
 
 ### `css_drop`
 
-`struct` | [include/css.h:1129](../../include/css.h#L1129)
+`struct` | [include/css.h:1130](../../include/css.h#L1130)
 
 ```c
 typedef struct css_drop
@@ -307,7 +307,7 @@ One coalesced drop: every occurrence of the same (property, cause) pair folds in
 
 #### `css_drop.prop`
 
-`type_alias` | [include/css.h:1129](../../include/css.h#L1129)
+`type_alias` | [include/css.h:1130](../../include/css.h#L1130)
 
 ```c
 typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];
@@ -323,7 +323,7 @@ One coalesced drop: every occurrence of the same (property, cause) pair folds in
 
 ### `css_drop_log`
 
-`struct` | [include/css.h:1141](../../include/css.h#L1141)
+`struct` | [include/css.h:1142](../../include/css.h#L1142)
 
 ```c
 typedef struct css_drop_log
@@ -339,7 +339,7 @@ Optional write-only sink the parser fills while parsing.
 
 ### `css_attr`
 
-`struct` | [include/css.h:1170](../../include/css.h#L1170)
+`struct` | [include/css.h:1171](../../include/css.h#L1171)
 
 ```c
 typedef struct css_attr
@@ -355,7 +355,7 @@ Both alias caller storage (nothing is copied/owned).
 
 ### `css_element`
 
-`struct` | [include/css.h:1180](../../include/css.h#L1180)
+`struct` | [include/css.h:1181](../../include/css.h#L1181)
 
 ```c
 typedef struct css_element
@@ -371,7 +371,7 @@ Each field aliases caller storage (nothing is copied/owned). parent walks toward
 
 ### `cvr_table`
 
-`struct` | [include/css.h:1252](../../include/css.h#L1252)
+`struct` | [include/css.h:1253](../../include/css.h#L1253)
 
 ```c
 struct cvr_table;
@@ -433,7 +433,7 @@ typedef enum css_justify { /* justify-content (flex/grid main axis) */
 
 ### `css_font_family`
 
-`enum` | [include/css.h:134](../../include/css.h#L134)
+`enum` | [include/css.h:135](../../include/css.h#L135)
 
 ```c
 typedef enum css_font_family
@@ -449,7 +449,7 @@ A specific family name is mapped to its generic group; an unrecognised name leav
 
 ### `css_text_transform`
 
-`enum` | [include/css.h:140](../../include/css.h#L140)
+`enum` | [include/css.h:141](../../include/css.h#L141)
 
 ```c
 typedef enum css_text_transform
@@ -465,7 +465,7 @@ text-transform.
 
 ### `css_valign`
 
-`enum` | [include/css.h:145](../../include/css.h#L145)
+`enum` | [include/css.h:146](../../include/css.h#L146)
 
 ```c
 typedef enum css_valign
@@ -481,7 +481,7 @@ vertical-align (subset: only the inline shifts).
 
 ### `css_white_space`
 
-`enum` | [include/css.h:151](../../include/css.h#L151)
+`enum` | [include/css.h:152](../../include/css.h#L152)
 
 ```c
 typedef enum css_white_space
@@ -497,7 +497,7 @@ white-space (subset: only the wrap/keep distinction is consumed).
 
 ### `css_list_style`
 
-`enum` | [include/css.h:157](../../include/css.h#L157)
+`enum` | [include/css.h:158](../../include/css.h#L158)
 
 ```c
 typedef enum css_list_style
@@ -513,7 +513,7 @@ list-style-type (and the type token of the list-style shorthand).
 
 ### `css_position`
 
-`enum` | [include/css.h:169](../../include/css.h#L169)
+`enum` | [include/css.h:170](../../include/css.h#L170)
 
 ```c
 typedef enum css_position
@@ -529,7 +529,7 @@ position.
 
 ### `css_box_sizing`
 
-`enum` | [include/css.h:176](../../include/css.h#L176)
+`enum` | [include/css.h:177](../../include/css.h#L177)
 
 ```c
 typedef enum css_box_sizing
@@ -545,7 +545,7 @@ box-sizing.
 
 ### `css_border_style`
 
-`enum` | [include/css.h:183](../../include/css.h#L183)
+`enum` | [include/css.h:184](../../include/css.h#L184)
 
 ```c
 typedef enum css_border_style
@@ -561,7 +561,7 @@ border-style / outline-style (subset).
 
 ### `css_flex_direction`
 
-`enum` | [include/css.h:190](../../include/css.h#L190)
+`enum` | [include/css.h:191](../../include/css.h#L191)
 
 ```c
 typedef enum css_flex_direction
@@ -577,7 +577,7 @@ flex-direction.
 
 ### `css_flex_wrap`
 
-`enum` | [include/css.h:196](../../include/css.h#L196)
+`enum` | [include/css.h:197](../../include/css.h#L197)
 
 ```c
 typedef enum css_flex_wrap
@@ -593,7 +593,7 @@ flex-wrap.
 
 ### `css_align_kw`
 
-`enum` | [include/css.h:202](../../include/css.h#L202)
+`enum` | [include/css.h:203](../../include/css.h#L203)
 
 ```c
 typedef enum css_align_kw
@@ -609,7 +609,7 @@ align-items / align-self / align-content / justify-items (cross-axis alignment).
 
 ### `css_grid_flow`
 
-`enum` | [include/css.h:209](../../include/css.h#L209)
+`enum` | [include/css.h:210](../../include/css.h#L210)
 
 ```c
 typedef enum css_grid_flow
@@ -625,7 +625,7 @@ grid-auto-flow (subset: the row/column axis only; `dense` is ignored).
 
 ### `css_float`
 
-`enum` | [include/css.h:215](../../include/css.h#L215)
+`enum` | [include/css.h:216](../../include/css.h#L216)
 
 ```c
 typedef enum css_float
@@ -641,7 +641,7 @@ float.
 
 ### `css_clear`
 
-`enum` | [include/css.h:221](../../include/css.h#L221)
+`enum` | [include/css.h:222](../../include/css.h#L222)
 
 ```c
 typedef enum css_clear
@@ -657,7 +657,7 @@ clear.
 
 ### `css_visibility`
 
-`enum` | [include/css.h:229](../../include/css.h#L229)
+`enum` | [include/css.h:230](../../include/css.h#L230)
 
 ```c
 typedef enum css_visibility
@@ -673,7 +673,7 @@ visibility.
 
 ### `css_overflow`
 
-`enum` | [include/css.h:238](../../include/css.h#L238)
+`enum` | [include/css.h:239](../../include/css.h#L239)
 
 ```c
 typedef enum css_overflow
@@ -689,7 +689,7 @@ overflow / overflow-x / overflow-y.
 
 ### `css_cursor`
 
-`enum` | [include/css.h:248](../../include/css.h#L248)
+`enum` | [include/css.h:249](../../include/css.h#L249)
 
 ```c
 typedef enum css_cursor
@@ -705,7 +705,7 @@ cursor (subset of the CSS keyword list).
 
 ### `css_text_overflow`
 
-`enum` | [include/css.h:261](../../include/css.h#L261)
+`enum` | [include/css.h:262](../../include/css.h#L262)
 
 ```c
 typedef enum css_text_overflow
@@ -721,7 +721,7 @@ text-overflow.
 
 ### `css_word_break`
 
-`enum` | [include/css.h:275](../../include/css.h#L275)
+`enum` | [include/css.h:276](../../include/css.h#L276)
 
 ```c
 typedef enum css_word_break
@@ -737,7 +737,7 @@ word-break / overflow-wrap / word-wrap.
 
 ### `css_text_decoration_style`
 
-`enum` | [include/css.h:282](../../include/css.h#L282)
+`enum` | [include/css.h:283](../../include/css.h#L283)
 
 ```c
 typedef enum css_text_decoration_style
@@ -753,7 +753,7 @@ text-decoration-style (Hito 23b-6 extension).
 
 ### `css_direction`
 
-`enum` | [include/css.h:289](../../include/css.h#L289)
+`enum` | [include/css.h:290](../../include/css.h#L290)
 
 ```c
 typedef enum css_direction
@@ -769,7 +769,7 @@ direction (Hito 23b-6 extension).
 
 ### `css_border_collapse`
 
-`enum` | [include/css.h:295](../../include/css.h#L295)
+`enum` | [include/css.h:296](../../include/css.h#L296)
 
 ```c
 typedef enum css_border_collapse
@@ -785,7 +785,7 @@ border-collapse.
 
 ### `css_empty_cells`
 
-`enum` | [include/css.h:301](../../include/css.h#L301)
+`enum` | [include/css.h:302](../../include/css.h#L302)
 
 ```c
 typedef enum css_empty_cells
@@ -801,7 +801,7 @@ empty-cells.
 
 ### `css_caption_side`
 
-`enum` | [include/css.h:307](../../include/css.h#L307)
+`enum` | [include/css.h:308](../../include/css.h#L308)
 
 ```c
 typedef enum css_caption_side
@@ -817,7 +817,7 @@ caption-side.
 
 ### `css_table_layout`
 
-`enum` | [include/css.h:313](../../include/css.h#L313)
+`enum` | [include/css.h:314](../../include/css.h#L314)
 
 ```c
 typedef enum css_table_layout
@@ -833,7 +833,7 @@ table-layout.
 
 ### `css_font_variant`
 
-`enum` | [include/css.h:319](../../include/css.h#L319)
+`enum` | [include/css.h:320](../../include/css.h#L320)
 
 ```c
 typedef enum css_font_variant
@@ -849,7 +849,7 @@ font-variant (subset: only small-caps).
 
 ### `css_hyphens`
 
-`enum` | [include/css.h:325](../../include/css.h#L325)
+`enum` | [include/css.h:326](../../include/css.h#L326)
 
 ```c
 typedef enum css_hyphens
@@ -865,7 +865,7 @@ hyphens.
 
 ### `css_user_select`
 
-`enum` | [include/css.h:331](../../include/css.h#L331)
+`enum` | [include/css.h:332](../../include/css.h#L332)
 
 ```c
 typedef enum css_user_select
@@ -881,7 +881,7 @@ user-select.
 
 ### `css_appearance`
 
-`enum` | [include/css.h:337](../../include/css.h#L337)
+`enum` | [include/css.h:338](../../include/css.h#L338)
 
 ```c
 typedef enum css_appearance
@@ -897,7 +897,7 @@ appearance.
 
 ### `css_pointer_events`
 
-`enum` | [include/css.h:343](../../include/css.h#L343)
+`enum` | [include/css.h:344](../../include/css.h#L344)
 
 ```c
 typedef enum css_pointer_events
@@ -913,7 +913,7 @@ pointer-events.
 
 ### `css_bg_repeat`
 
-`enum` | [include/css.h:348](../../include/css.h#L348)
+`enum` | [include/css.h:349](../../include/css.h#L349)
 
 ```c
 typedef enum css_bg_repeat
@@ -929,7 +929,7 @@ background-repeat.
 
 ### `css_bg_size`
 
-`enum` | [include/css.h:353](../../include/css.h#L353)
+`enum` | [include/css.h:354](../../include/css.h#L354)
 
 ```c
 typedef enum css_bg_size
@@ -945,7 +945,7 @@ background-size.
 
 ### `css_bg_clip`
 
-`enum` | [include/css.h:357](../../include/css.h#L357)
+`enum` | [include/css.h:358](../../include/css.h#L358)
 
 ```c
 typedef enum css_bg_clip
@@ -961,7 +961,7 @@ background-clip.
 
 ### `css_bg_origin`
 
-`enum` | [include/css.h:362](../../include/css.h#L362)
+`enum` | [include/css.h:363](../../include/css.h#L363)
 
 ```c
 typedef enum css_bg_origin
@@ -977,7 +977,7 @@ background-origin.
 
 ### `css_bg_attachment`
 
-`enum` | [include/css.h:366](../../include/css.h#L366)
+`enum` | [include/css.h:367](../../include/css.h#L367)
 
 ```c
 typedef enum css_bg_attachment
@@ -993,7 +993,7 @@ background-attachment.
 
 ### `css_isolation`
 
-`enum` | [include/css.h:370](../../include/css.h#L370)
+`enum` | [include/css.h:371](../../include/css.h#L371)
 
 ```c
 typedef enum css_isolation
@@ -1009,7 +1009,7 @@ isolation.
 
 ### `css_content_visibility`
 
-`enum` | [include/css.h:379](../../include/css.h#L379)
+`enum` | [include/css.h:380](../../include/css.h#L380)
 
 ```c
 typedef enum css_content_visibility
@@ -1025,7 +1025,7 @@ content-visibility.
 
 ### `css_image_rendering`
 
-`enum` | [include/css.h:383](../../include/css.h#L383)
+`enum` | [include/css.h:384](../../include/css.h#L384)
 
 ```c
 typedef enum css_image_rendering
@@ -1041,7 +1041,7 @@ image-rendering.
 
 ### `css_color_scheme`
 
-`enum` | [include/css.h:387](../../include/css.h#L387)
+`enum` | [include/css.h:388](../../include/css.h#L388)
 
 ```c
 typedef enum css_color_scheme
@@ -1057,7 +1057,7 @@ color-scheme.
 
 ### `css_print_color_adjust`
 
-`enum` | [include/css.h:391](../../include/css.h#L391)
+`enum` | [include/css.h:392](../../include/css.h#L392)
 
 ```c
 typedef enum css_print_color_adjust
@@ -1073,7 +1073,7 @@ print-color-adjust.
 
 ### `css_forced_color_adjust`
 
-`enum` | [include/css.h:395](../../include/css.h#L395)
+`enum` | [include/css.h:396](../../include/css.h#L396)
 
 ```c
 typedef enum css_forced_color_adjust
@@ -1089,7 +1089,7 @@ forced-color-adjust.
 
 ### `css_mix_blend`
 
-`enum` | [include/css.h:400](../../include/css.h#L400)
+`enum` | [include/css.h:401](../../include/css.h#L401)
 
 ```c
 typedef enum css_mix_blend
@@ -1105,7 +1105,7 @@ mix-blend-mode.
 
 ### `css_object_fit`
 
-`enum` | [include/css.h:408](../../include/css.h#L408)
+`enum` | [include/css.h:409](../../include/css.h#L409)
 
 ```c
 typedef enum css_object_fit
@@ -1121,7 +1121,7 @@ object-fit.
 
 ### `css_list_pos`
 
-`enum` | [include/css.h:420](../../include/css.h#L420)
+`enum` | [include/css.h:421](../../include/css.h#L421)
 
 ```c
 typedef enum css_list_pos
@@ -1137,7 +1137,7 @@ list-style-position.
 
 ### `css_font_kerning`
 
-`enum` | [include/css.h:424](../../include/css.h#L424)
+`enum` | [include/css.h:425](../../include/css.h#L425)
 
 ```c
 typedef enum css_font_kerning
@@ -1153,7 +1153,7 @@ font-kerning.
 
 ### `css_text_rendering`
 
-`enum` | [include/css.h:428](../../include/css.h#L428)
+`enum` | [include/css.h:429](../../include/css.h#L429)
 
 ```c
 typedef enum css_text_rendering
@@ -1169,7 +1169,7 @@ text-rendering.
 
 ### `css_font_stretch`
 
-`enum` | [include/css.h:433](../../include/css.h#L433)
+`enum` | [include/css.h:434](../../include/css.h#L434)
 
 ```c
 typedef enum css_font_stretch
@@ -1185,7 +1185,7 @@ font-stretch.
 
 ### `css_resize`
 
-`enum` | [include/css.h:439](../../include/css.h#L439)
+`enum` | [include/css.h:440](../../include/css.h#L440)
 
 ```c
 typedef enum css_resize
@@ -1201,7 +1201,7 @@ resize.
 
 ### `css_scroll_behavior`
 
-`enum` | [include/css.h:443](../../include/css.h#L443)
+`enum` | [include/css.h:444](../../include/css.h#L444)
 
 ```c
 typedef enum css_scroll_behavior
@@ -1217,7 +1217,7 @@ scroll-behavior.
 
 ### `css_touch_action`
 
-`enum` | [include/css.h:447](../../include/css.h#L447)
+`enum` | [include/css.h:448](../../include/css.h#L448)
 
 ```c
 typedef enum css_touch_action
@@ -1233,7 +1233,7 @@ touch-action.
 
 ### `css_overscroll`
 
-`enum` | [include/css.h:451](../../include/css.h#L451)
+`enum` | [include/css.h:452](../../include/css.h#L452)
 
 ```c
 typedef enum css_overscroll
@@ -1249,7 +1249,7 @@ overscroll-behavior.
 
 ### `css_column_fill`
 
-`enum` | [include/css.h:456](../../include/css.h#L456)
+`enum` | [include/css.h:457](../../include/css.h#L457)
 
 ```c
 typedef enum css_column_fill
@@ -1265,7 +1265,7 @@ column-fill.
 
 ### `css_column_span`
 
-`enum` | [include/css.h:461](../../include/css.h#L461)
+`enum` | [include/css.h:462](../../include/css.h#L462)
 
 ```c
 typedef enum css_column_span
@@ -1281,7 +1281,7 @@ column-span.
 
 ### `css_backface`
 
-`enum` | [include/css.h:465](../../include/css.h#L465)
+`enum` | [include/css.h:466](../../include/css.h#L466)
 
 ```c
 typedef enum css_backface
@@ -1297,7 +1297,7 @@ backface-visibility.
 
 ### `css_pct_slot`
 
-`enum` | [include/css.h:542](../../include/css.h#L542)
+`enum` | [include/css.h:543](../../include/css.h#L543)
 
 ```c
 typedef enum css_pct_slot
@@ -1309,7 +1309,7 @@ typedef enum css_pct_slot
 
 ### `css_drop_cause`
 
-`enum` | [include/css.h:1116](../../include/css.h#L1116)
+`enum` | [include/css.h:1117](../../include/css.h#L1117)
 
 ```c
 typedef enum css_drop_cause
@@ -1327,7 +1327,7 @@ The distinction is the point of the log: the two causes need different fixes, an
 
 ### `color`
 
-`type_alias` | [include/css.h:614](../../include/css.h#L614)
+`type_alias` | [include/css.h:615](../../include/css.h#L615)
 
 ```c
 typedef struct css_style { int color;
@@ -1343,7 +1343,7 @@ Each field uses a sentinel for "unset" so the caller can layer inheritance (take
 
 ### `css_sheet`
 
-`type_alias` | [include/css.h:1039](../../include/css.h#L1039)
+`type_alias` | [include/css.h:1040](../../include/css.h#L1040)
 
 ```c
 typedef struct css_sheet css_sheet;
@@ -1377,7 +1377,7 @@ typedef struct css_sheet css_sheet;
 
 ### `POINTER`
 
-`function` | [include/css.h:243](../../include/css.h#L243)
+`function` | [include/css.h:244](../../include/css.h#L244)
 
 ```c
 * POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);
@@ -1397,7 +1397,7 @@ typedef struct css_sheet css_sheet;
 
 ### `css_sheet_uses_counters`
 
-`function` | [include/css.h:1082](../../include/css.h#L1082)
+`function` | [include/css.h:1083](../../include/css.h#L1083)
 
 ```c
 int css_sheet_uses_counters(const css_sheet *sheet);
@@ -1419,7 +1419,7 @@ int css_sheet_uses_counters(const css_sheet *sheet);
 
 ### `css_sheet_viewport_h`
 
-`function` | [include/css.h:1085](../../include/css.h#L1085)
+`function` | [include/css.h:1086](../../include/css.h#L1086)
 
 ```c
 double css_sheet_viewport_h(const css_sheet *sheet);
@@ -1441,7 +1441,7 @@ Viewport height (px) the sheet was parsed for: the initial containing block's.
 
 ### `css_sheet_uses_containers`
 
-`function` | [include/css.h:1089](../../include/css.h#L1089)
+`function` | [include/css.h:1090](../../include/css.h#L1090)
 
 ```c
 int css_sheet_uses_containers(const css_sheet *sheet);
@@ -1463,7 +1463,7 @@ int css_sheet_uses_containers(const css_sheet *sheet);
 
 ### `palette`
 
-`function` | [include/css.h:1106](../../include/css.h#L1106)
+`function` | [include/css.h:1107](../../include/css.h#L1107)
 
 ```c
 * so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. * css_parse/css_parse_media delegate here with root_scope == NULL. */ css_status css_parse_scoped(
@@ -1483,7 +1483,7 @@ int css_sheet_uses_containers(const css_sheet *sheet);
 
 ### `css_free`
 
-`function` | [include/css.h:1156](../../include/css.h#L1156)
+`function` | [include/css.h:1157](../../include/css.h#L1157)
 
 ```c
 void css_free(css_sheet *s);
@@ -1505,7 +1505,7 @@ Idempotent; NULL-safe.
 
 ### `order`
 
-`function` | [include/css.h:1159](../../include/css.h#L1159)
+`function` | [include/css.h:1160](../../include/css.h#L1160)
 
 ```c
 * cascade order (specificity, then document order), then the element's own * inline_style (which wins). sheet/tag/classes/inline_style may be NULL. Pure, * allocates nothing, reentrant. Inheritance is
@@ -1525,7 +1525,7 @@ Idempotent; NULL-safe.
 
 ### `inherited_px`
 
-`function` | [include/css.h:1276](../../include/css.h#L1276)
+`function` | [include/css.h:1277](../../include/css.h#L1277)
 
 ```c
 * whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that walks the DOM is the one that can supply the * inherited value, and it needs the same
@@ -1545,7 +1545,7 @@ Idempotent; NULL-safe.
 
 ### `css_ua_heading_em`
 
-`function` | [include/css.h:1288](../../include/css.h#L1288)
+`function` | [include/css.h:1289](../../include/css.h#L1289)
 
 ```c
 double css_ua_heading_em(int level);
@@ -1571,7 +1571,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `name`
 
-`function` | [include/css.h:1293](../../include/css.h#L1293)
+`function` | [include/css.h:1294](../../include/css.h#L1294)
 
 ```c
 * name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px, const char *tag);
@@ -1585,7 +1585,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 ### `css_font_face_count`
 
-`function` | [include/css.h:1303](../../include/css.h#L1303)
+`function` | [include/css.h:1304](../../include/css.h#L1304)
 
 ```c
 size_t css_font_face_count(const css_sheet *sheet);
@@ -1609,7 +1609,7 @@ Returns 0 on success, -1 if i is out of range.
 
 ### `css_font_face_at`
 
-`function` | [include/css.h:1304](../../include/css.h#L1304)
+`function` | [include/css.h:1305](../../include/css.h#L1305)
 
 ```c
 int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);
@@ -1634,7 +1634,7 @@ int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_
 
 ### `css_resolve_anim_keyframes`
 
-`function` | [include/css.h:1312](../../include/css.h#L1312)
+`function` | [include/css.h:1313](../../include/css.h#L1313)
 
 ```c
 void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);
@@ -1767,17 +1767,31 @@ cap on linear-gradient color stops (extra kept out)
 
 ---
 
+<a id="css_line_normal"></a>
+
+### `CSS_LINE_NORMAL`
+
+`macro` | [include/css.h:107](../../include/css.h#L107)
+
+```c
+#define CSS_LINE_NORMAL
+```
+
+line-height floor (percent): `line-height:0` is real
+
+---
+
 <a id="css_line_max"></a>
 
 ### `CSS_LINE_MAX`
 
-`macro` | [include/css.h:107](../../include/css.h#L107)
+`macro` | [include/css.h:108](../../include/css.h#L108)
 
 ```c
 #define CSS_LINE_MAX
 ```
 
-line-height clamp floor (percent)
+an explicit `normal`, which stops an inherited value
 
 ---
 
@@ -1785,7 +1799,7 @@ line-height clamp floor (percent)
 
 ### `CSS_LINE_ABS_BASE`
 
-`macro` | [include/css.h:112](../../include/css.h#L112)
+`macro` | [include/css.h:113](../../include/css.h#L113)
 
 ```c
 #define CSS_LINE_ABS_BASE
@@ -1799,7 +1813,7 @@ A line-height that is an absolute <length> (px, pt, rem, ...) is NOT a multiple 
 
 ### `CSS_LINE_ABS_MAX_PX`
 
-`macro` | [include/css.h:113](../../include/css.h#L113)
+`macro` | [include/css.h:114](../../include/css.h#L114)
 
 ```c
 #define CSS_LINE_ABS_MAX_PX
@@ -1811,7 +1825,7 @@ A line-height that is an absolute <length> (px, pt, rem, ...) is NOT a multiple 
 
 ### `CSS_SVG_PAINT_NONE`
 
-`macro` | [include/css.h:114](../../include/css.h#L114)
+`macro` | [include/css.h:115](../../include/css.h#L115)
 
 ```c
 #define CSS_SVG_PAINT_NONE
@@ -1823,7 +1837,7 @@ A line-height that is an absolute <length> (px, pt, rem, ...) is NOT a multiple 
 
 ### `CSS_FONT_LIST_MAX`
 
-`macro` | [include/css.h:115](../../include/css.h#L115)
+`macro` | [include/css.h:116](../../include/css.h#L116)
 
 ```c
 #define CSS_FONT_LIST_MAX
@@ -1837,7 +1851,7 @@ fill/stroke: none (distinct from every CC_COLOR_* sentinel)
 
 ### `CSS_URL_MAX`
 
-`macro` | [include/css.h:116](../../include/css.h#L116)
+`macro` | [include/css.h:117](../../include/css.h#L117)
 
 ```c
 #define CSS_URL_MAX
@@ -1851,7 +1865,7 @@ bytes of a normalized font-family list (truncated at a name boundary)
 
 ### `CSS_DECO_UNDERLINE`
 
-`macro` | [include/css.h:128](../../include/css.h#L128)
+`macro` | [include/css.h:129](../../include/css.h#L129)
 
 ```c
 #define CSS_DECO_UNDERLINE
@@ -1867,7 +1881,7 @@ The field is -1 when unset and 0 for an explicit `none` (so `a { text-decoration
 
 ### `CSS_DECO_LINE_THROUGH`
 
-`macro` | [include/css.h:129](../../include/css.h#L129)
+`macro` | [include/css.h:130](../../include/css.h#L130)
 
 ```c
 #define CSS_DECO_LINE_THROUGH
@@ -1879,7 +1893,7 @@ The field is -1 when unset and 0 for an explicit `none` (so `a { text-decoration
 
 ### `CSS_DECO_OVERLINE`
 
-`macro` | [include/css.h:130](../../include/css.h#L130)
+`macro` | [include/css.h:131](../../include/css.h#L131)
 
 ```c
 #define CSS_DECO_OVERLINE
@@ -1891,7 +1905,7 @@ The field is -1 when unset and 0 for an explicit `none` (so `a { text-decoration
 
 ### `CSS_CONTAIN_SIZE`
 
-`macro` | [include/css.h:374](../../include/css.h#L374)
+`macro` | [include/css.h:375](../../include/css.h#L375)
 
 ```c
 #define CSS_CONTAIN_SIZE
@@ -1907,7 +1921,7 @@ contain bitmask values.
 
 ### `CSS_CONTAIN_LAYOUT`
 
-`macro` | [include/css.h:375](../../include/css.h#L375)
+`macro` | [include/css.h:376](../../include/css.h#L376)
 
 ```c
 #define CSS_CONTAIN_LAYOUT
@@ -1919,7 +1933,7 @@ contain bitmask values.
 
 ### `CSS_CONTAIN_STYLE`
 
-`macro` | [include/css.h:376](../../include/css.h#L376)
+`macro` | [include/css.h:377](../../include/css.h#L377)
 
 ```c
 #define CSS_CONTAIN_STYLE
@@ -1931,7 +1945,7 @@ contain bitmask values.
 
 ### `CSS_CONTAIN_PAINT`
 
-`macro` | [include/css.h:377](../../include/css.h#L377)
+`macro` | [include/css.h:378](../../include/css.h#L378)
 
 ```c
 #define CSS_CONTAIN_PAINT
@@ -1943,7 +1957,7 @@ contain bitmask values.
 
 ### `CSS_OBJPOS_PACK`
 
-`macro` | [include/css.h:416](../../include/css.h#L416)
+`macro` | [include/css.h:417](../../include/css.h#L417)
 
 ```c
 #define CSS_OBJPOS_PACK(x_pm, y_pm)
@@ -1961,7 +1975,7 @@ object-position packed in one int so it crosses the IPC codec as ONE field: ((x_
 
 ### `CSS_OBJPOS_X`
 
-`macro` | [include/css.h:417](../../include/css.h#L417)
+`macro` | [include/css.h:418](../../include/css.h#L418)
 
 ```c
 #define CSS_OBJPOS_X(p)
@@ -1975,7 +1989,7 @@ object-position packed in one int so it crosses the IPC codec as ONE field: ((x_
 
 ### `CSS_OBJPOS_Y`
 
-`macro` | [include/css.h:418](../../include/css.h#L418)
+`macro` | [include/css.h:419](../../include/css.h#L419)
 
 ```c
 #define CSS_OBJPOS_Y(p)
@@ -1989,7 +2003,7 @@ object-position packed in one int so it crosses the IPC codec as ONE field: ((x_
 
 ### `CSS_BORDER_W_MAX`
 
-`macro` | [include/css.h:472](../../include/css.h#L472)
+`macro` | [include/css.h:473](../../include/css.h#L473)
 
 ```c
 #define CSS_BORDER_W_MAX
@@ -2005,7 +2019,7 @@ Insets/z-index/order reuse CSS_LEN_*. Border/outline widths and radius are non-n
 
 ### `CSS_BORDER_SPACING_MAX`
 
-`macro` | [include/css.h:473](../../include/css.h#L473)
+`macro` | [include/css.h:474](../../include/css.h#L474)
 
 ```c
 #define CSS_BORDER_SPACING_MAX
@@ -2017,7 +2031,7 @@ Insets/z-index/order reuse CSS_LEN_*. Border/outline widths and radius are non-n
 
 ### `CSS_FLEX_FACTOR_MAX`
 
-`macro` | [include/css.h:474](../../include/css.h#L474)
+`macro` | [include/css.h:475](../../include/css.h#L475)
 
 ```c
 #define CSS_FLEX_FACTOR_MAX
@@ -2029,7 +2043,7 @@ Insets/z-index/order reuse CSS_LEN_*. Border/outline widths and radius are non-n
 
 ### `CSS_GRID_SPAN_MAX`
 
-`macro` | [include/css.h:475](../../include/css.h#L475)
+`macro` | [include/css.h:476](../../include/css.h#L476)
 
 ```c
 #define CSS_GRID_SPAN_MAX
@@ -2043,7 +2057,7 @@ flex-grow/-shrink stored x100; ~1000.0 cap
 
 ### `CSS_SPACING_MAX`
 
-`macro` | [include/css.h:479](../../include/css.h#L479)
+`macro` | [include/css.h:480](../../include/css.h#L480)
 
 ```c
 #define CSS_SPACING_MAX
@@ -2057,7 +2071,7 @@ Anti-DoS clamps for the new metric properties (px, absolute value). text-indent 
 
 ### `CSS_SHADOW_MAX`
 
-`macro` | [include/css.h:480](../../include/css.h#L480)
+`macro` | [include/css.h:481](../../include/css.h#L481)
 
 ```c
 #define CSS_SHADOW_MAX
@@ -2071,7 +2085,7 @@ letter-spacing / word-spacing
 
 ### `CSS_BSHADOW_LAYERS`
 
-`macro` | [include/css.h:481](../../include/css.h#L481)
+`macro` | [include/css.h:482](../../include/css.h#L482)
 
 ```c
 #define CSS_BSHADOW_LAYERS
@@ -2085,7 +2099,7 @@ text-shadow offsets
 
 ### `CSS_LEN_MAX`
 
-`macro` | [include/css.h:486](../../include/css.h#L486)
+`macro` | [include/css.h:487](../../include/css.h#L487)
 
 ```c
 #define CSS_LEN_MAX
@@ -2101,7 +2115,7 @@ Two out-of-band sentinels distinguish "not declared" and the 'auto' keyword from
 
 ### `CSS_LEN_UNSET`
 
-`macro` | [include/css.h:487](../../include/css.h#L487)
+`macro` | [include/css.h:488](../../include/css.h#L488)
 
 ```c
 #define CSS_LEN_UNSET
@@ -2115,7 +2129,7 @@ Two out-of-band sentinels distinguish "not declared" and the 'auto' keyword from
 
 ### `CSS_LEN_AUTO`
 
-`macro` | [include/css.h:488](../../include/css.h#L488)
+`macro` | [include/css.h:489](../../include/css.h#L489)
 
 ```c
 #define CSS_LEN_AUTO
@@ -2129,7 +2143,7 @@ INT_MIN: property not set
 
 ### `CSS_LEN_END`
 
-`macro` | [include/css.h:489](../../include/css.h#L489)
+`macro` | [include/css.h:490](../../include/css.h#L490)
 
 ```c
 #define CSS_LEN_END
@@ -2143,7 +2157,7 @@ INT_MIN+1: the 'auto' keyword
 
 ### `CSS_LEN_MIN_CONTENT`
 
-`macro` | [include/css.h:496](../../include/css.h#L496)
+`macro` | [include/css.h:497](../../include/css.h#L497)
 
 ```c
 #define CSS_LEN_MIN_CONTENT
@@ -2159,7 +2173,7 @@ Like `auto` these are not lengths -- they name a measurement only layout can tak
 
 ### `CSS_LEN_MAX_CONTENT`
 
-`macro` | [include/css.h:497](../../include/css.h#L497)
+`macro` | [include/css.h:498](../../include/css.h#L498)
 
 ```c
 #define CSS_LEN_MAX_CONTENT
@@ -2173,7 +2187,7 @@ INT_MIN+3
 
 ### `CSS_LEN_FIT_CONTENT`
 
-`macro` | [include/css.h:498](../../include/css.h#L498)
+`macro` | [include/css.h:499](../../include/css.h#L499)
 
 ```c
 #define CSS_LEN_FIT_CONTENT
@@ -2187,7 +2201,7 @@ INT_MIN+4
 
 ### `CSS_LEN_IS_INTRINSIC`
 
-`macro` | [include/css.h:501](../../include/css.h#L501)
+`macro` | [include/css.h:502](../../include/css.h#L502)
 
 ```c
 #define CSS_LEN_IS_INTRINSIC(v)
@@ -2203,7 +2217,7 @@ True when [`v`](src.css_color.c.md#v) is one of the intrinsic keywords above.
 
 ### `CSS_PCT_MAX`
 
-`macro` | [include/css.h:524](../../include/css.h#L524)
+`macro` | [include/css.h:525](../../include/css.h#L525)
 
 ```c
 #define CSS_PCT_MAX
@@ -2235,7 +2249,7 @@ property of the VALUE TYPE, not of [`width`](include.chrome_layout.h.md#width).
 
 ### `CSS_EM_MILLI_MAX`
 
-`macro` | [include/css.h:530](../../include/css.h#L530)
+`macro` | [include/css.h:531](../../include/css.h#L531)
 
 ```c
 #define CSS_EM_MILLI_MAX
@@ -2251,7 +2265,7 @@ Saturating like CSS_PCT_MAX and for the same reason: the value is an author-supp
 
 ### `CSS_FONT_SIZE_MAX`
 
-`macro` | [include/css.h:536](../../include/css.h#L536)
+`macro` | [include/css.h:537](../../include/css.h#L537)
 
 ```c
 #define CSS_FONT_SIZE_MAX
@@ -2267,7 +2281,7 @@ Bounds the value every font-relative length is multiplied by, so a page nesting 
 
 ### `CSS_COLUMN_COUNT_MAX`
 
-`macro` | [include/css.h:540](../../include/css.h#L540)
+`macro` | [include/css.h:541](../../include/css.h#L541)
 
 ```c
 #define CSS_COLUMN_COUNT_MAX
@@ -2283,7 +2297,7 @@ Real stylesheets ask for two to four; a page demanding thousands of columns is l
 
 ### `CSS_MAX_COMPOUNDS`
 
-`macro` | [include/css.h:595](../../include/css.h#L595)
+`macro` | [include/css.h:596](../../include/css.h#L596)
 
 ```c
 #define CSS_MAX_COMPOUNDS
@@ -2299,7 +2313,7 @@ A deeper chain is dropped (fail closed). Real sites nest well past four: a bound
 
 ### `CSS_MAX_ATTR_SEL`
 
-`macro` | [include/css.h:599](../../include/css.h#L599)
+`macro` | [include/css.h:600](../../include/css.h#L600)
 
 ```c
 #define CSS_MAX_ATTR_SEL
@@ -2315,7 +2329,7 @@ More are dropped (the whole selector fails closed).
 
 ### `CSS_MAX_PSEUDO_SEL`
 
-`macro` | [include/css.h:603](../../include/css.h#L603)
+`macro` | [include/css.h:604](../../include/css.h#L604)
 
 ```c
 #define CSS_MAX_PSEUDO_SEL
@@ -2331,7 +2345,7 @@ More are dropped (the whole selector fails closed).
 
 ### `CSS_NTH_MAX`
 
-`macro` | [include/css.h:607](../../include/css.h#L607)
+`macro` | [include/css.h:608](../../include/css.h#L608)
 
 ```c
 #define CSS_NTH_MAX
@@ -2347,7 +2361,7 @@ Bound on the A/B coefficients of :nth-child(An+B) (anti-DoS; larger drops the se
 
 ### `CSS_MEDIA_DEFAULT_WIDTH`
 
-`macro` | [include/css.h:1066](../../include/css.h#L1066)
+`macro` | [include/css.h:1067](../../include/css.h#L1067)
 
 ```c
 #define CSS_MEDIA_DEFAULT_WIDTH
@@ -2359,7 +2373,7 @@ Bound on the A/B coefficients of :nth-child(An+B) (anti-DoS; larger drops the se
 
 ### `CSS_MEDIA_DEFAULT_HEIGHT`
 
-`macro` | [include/css.h:1071](../../include/css.h#L1071)
+`macro` | [include/css.h:1072](../../include/css.h#L1072)
 
 ```c
 #define CSS_MEDIA_DEFAULT_HEIGHT
@@ -2373,7 +2387,7 @@ Normalized viewport height paired with CSS_MEDIA_DEFAULT_WIDTH (16:9 desktop, th
 
 ### `CSS_DROP_PROP_MAX`
 
-`macro` | [include/css.h:1121](../../include/css.h#L1121)
+`macro` | [include/css.h:1122](../../include/css.h#L1122)
 
 ```c
 #define CSS_DROP_PROP_MAX
@@ -2385,7 +2399,7 @@ Normalized viewport height paired with CSS_MEDIA_DEFAULT_WIDTH (16:9 desktop, th
 
 ### `CSS_DROP_VAL_MAX`
 
-`macro` | [include/css.h:1122](../../include/css.h#L1122)
+`macro` | [include/css.h:1123](../../include/css.h#L1123)
 
 ```c
 #define CSS_DROP_VAL_MAX
@@ -2397,7 +2411,7 @@ Normalized viewport height paired with CSS_MEDIA_DEFAULT_WIDTH (16:9 desktop, th
 
 ### `CSS_PSEUDO_BEFORE`
 
-`macro` | [include/css.h:1262](../../include/css.h#L1262)
+`macro` | [include/css.h:1263](../../include/css.h#L1263)
 
 ```c
 #define CSS_PSEUDO_BEFORE
@@ -2411,7 +2425,7 @@ Which generated box css_resolve_pseudo resolves (CSS 2.1 12.1).
 
 ### `CSS_PSEUDO_AFTER`
 
-`macro` | [include/css.h:1263](../../include/css.h#L1263)
+`macro` | [include/css.h:1264](../../include/css.h#L1264)
 
 ```c
 #define CSS_PSEUDO_AFTER
@@ -2423,7 +2437,7 @@ Which generated box css_resolve_pseudo resolves (CSS 2.1 12.1).
 
 ### `CSS_PSEUDO_PLACEHOLDER`
 
-`macro` | [include/css.h:1264](../../include/css.h#L1264)
+`macro` | [include/css.h:1265](../../include/css.h#L1265)
 
 ```c
 #define CSS_PSEUDO_PLACEHOLDER

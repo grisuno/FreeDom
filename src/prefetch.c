@@ -372,7 +372,7 @@ static void *pf_worker(void *arg) {
 
         pf_job *j = &p->jobs[i];
         int st = 0; char *b = NULL; size_t l = 0; char *ct = NULL;
-        rqm_ask outer = rqm_set_ask((rqm_ask){ (rqm_dest)j->dest, NULL });
+        rqm_ask outer = rqm_set_ask((rqm_ask){ (rqm_dest)j->dest, NULL, 0 });
         int rc = p->fetch(p->ctx, "GET", j->url, NULL, 0, &st, &b, &l, &ct);
         (void)rqm_set_ask(outer);
         /* Queue this module's imports BEFORE publishing it: the worker that takes

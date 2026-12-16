@@ -1,5 +1,52 @@
-# Subsystem: src (page 6 of 13)
+# Subsystem: src (page 6 of 14)
 Previous: [KB_src_p5.md](KB_src_p5.md)
+
+## src/host_conf.c
+- Doc: read_conf: } char shipped[HCF_PATH_MAX]; if (hcf_shipped_dir(exe, shipped, sizeof shipped) == 0)...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `add_dir` (function, line 15) `static void add_dir(hcf_dirs *out, const char *path)`
+  - `hcf_shipped_dir` (function, line 25) `int hcf_shipped_dir(const char *exe, char *out, size_t cap)`
+  - `hcf_search_dirs` (function, line 41) `void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out)`
+  - `hcf_search_dirs_from_env` (function, line 54) `void hcf_search_dirs_from_env(hcf_dirs *out)`
+  - `read_conf` (function, line 63) `static char *read_conf(const char *dir, const char *name)`
+  - `load_into` (function, line 84) `static void load_into(hb_set *s, const char *dir, const char *name, hb_list list)`
+  - `hcf_load_filter` (function, line 91) `hb_set *hcf_load_filter(const hcf_dirs *dirs)`
+  - `hcf_load_allowlist` (function, line 102) `hb_set *hcf_load_allowlist(const hcf_dirs *dirs, const char *fname)`
+  - `_DEFAULT_SOURCE` (macro, line 1) `#define _DEFAULT_SOURCE`
+  - `HCF_USER_SUBDIR` (macro, line 9) `#define HCF_USER_SUBDIR`
+  - `HCF_BIN_DIR` (macro, line 10) `#define HCF_BIN_DIR`
+  - `HCF_DATA_SUBDIR` (macro, line 11) `#define HCF_DATA_SUBDIR`
+  - `HCF_REPO_SUBDIR` (macro, line 12) `#define HCF_REPO_SUBDIR`
+  - `HCF_SELF_EXE` (macro, line 13) `#define HCF_SELF_EXE`
+- Depends on: `include/host_conf.h`
+
+## src/hostblock.c
+- Doc: table_probe: Finds the slot for key (length klen) in t, which must have a free slot.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `hb_table` (struct, line 24)
+  - `hb_set` (struct, line 30)
+  - `table_probe` (function, line 38) `static size_t table_probe(const hb_table *t, const char *key, size_t klen)`
+  - `table_grow` (function, line 49) `static int table_grow(hb_table *t, size_t newcap)`
+  - `table_insert` (function, line 71) `static int table_insert(hb_table *t, const char *key, size_t klen)`
+  - `table_contains` (function, line 92) `static int table_contains(const hb_table *t, const char *key)`
+  - `table_free` (function, line 98) `static void table_free(hb_table *t)`
+  - `lower` (function, line 107) `static char lower(char c)`
+  - `is_ip_token` (function, line 113) `static int is_ip_token(const char *s, size_t n)`
+  - `is_domain_char` (function, line 122) `static int is_domain_char(char c)`
+  - `hb_new` (function, line 144) `hb_set *hb_new(void)`
+  - `hb_free` (function, line 149) `void hb_free(hb_set *s)`
+  - `hb_load` (function, line 156) `hb_status hb_load(hb_set *s, const char *text, hb_list list)`
+  - `hb_check` (function, line 193) `hb_decision hb_check(const hb_set *s, const char *host)`
+  - `hb_check_subresource` (function, line 218) `hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_trusted)`
+  - `hb_is_allowlisted` (function, line 223) `int hb_is_allowlisted(const hb_set *s, const char *host)`
+  - `hb_count` (function, line 243) `size_t hb_count(const hb_set *s, hb_list list)`
+  - `HB_MAX_HOST` (macro, line 19) `#define HB_MAX_HOST`
+  - `HB_INIT_CAP` (macro, line 20) `#define HB_INIT_CAP`
+- Depends on: `include/hostblock.h`, `include/util.h`
 
 ## src/hostedit.c
 - Doc: valid_host: #include "hostedit.h" #include <string.h> static char he_lower(char c) { return (c...
@@ -260,14 +307,16 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `iq_item_free` (function, line 16) `void iq_item_free(iq_item *it)`
   - `at` (function, line 24) `static iq_item *at(const iq_queue *q, size_t i)`
   - `is_motion` (function, line 27) `static int is_motion(const iq_item *it)`
-  - `is_type` (function, line 32) `static int is_type(const iq_item *it, const char *type)`
-  - `drop_tail` (function, line 36) `static void drop_tail(iq_queue *q)`
-  - `coalesce` (function, line 44) `static int coalesce(iq_queue *q, const iq_item *it)`
-  - `iq_push` (function, line 62) `int iq_push(iq_queue *q, iq_item *it)`
-  - `iq_pop` (function, line 78) `int iq_pop(iq_queue *q, iq_item *out)`
-  - `iq_has_text` (function, line 88) `int iq_has_text(const iq_queue *q, int node)`
-  - `iq_take_key` (function, line 94) `unsigned iq_take_key(iq_queue *q)`
-  - `iq_clear` (function, line 104) `void iq_clear(iq_queue *q)`
+  - `is_type` (function, line 33) `static int is_type(const iq_item *it, const char *type)`
+  - `drop_tail` (function, line 37) `static void drop_tail(iq_queue *q)`
+  - `coalesce` (function, line 45) `static int coalesce(iq_queue *q, const iq_item *it)`
+  - `iq_push` (function, line 64) `int iq_push(iq_queue *q, iq_item *it)`
+  - `iq_pop` (function, line 92) `int iq_pop(iq_queue *q, iq_item *out)`
+  - `iq_has_text` (function, line 102) `int iq_has_text(const iq_queue *q, int node)`
+  - `iq_take_key` (function, line 108) `unsigned iq_take_key(iq_queue *q)`
+  - `iq_hold` (function, line 118) `void iq_hold(iq_queue *q)`
+  - `iq_release` (function, line 122) `int iq_release(iq_queue *q, iq_item *up)`
+  - `iq_clear` (function, line 132) `void iq_clear(iq_queue *q)`
 - Depends on: `include/input_queue.h`
 
 ## src/interp.c
@@ -352,6 +401,57 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
 - Depends on: `include/canvas2d.h`, `include/data_url.h`, `include/freedom_config.h`, `include/image_decode.h`, `include/js_canvas.h`, `include/js_sandbox.h`, `include/svg_raster.h`, `src/js_native_internal.h`
 
+## src/js_crypto.c
+- Doc: js_crypto -- crypto.subtle over the webcrypto primitives (spec/webcrypto.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ab` (function, line 20) `static const uint8_t *ab(JSContext *ctx, JSValueConst v, size_t *n)`
+  - `to_int` (function, line 31) `static int to_int(JSContext *ctx, JSValueConst v, int lo, int hi, int *out)`
+  - `buf` (function, line 39) `static JSValue buf(JSContext *ctx, const uint8_t *p, size_t n)`
+  - `n_random` (function, line 43) `static JSValue n_random(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_ec_gen` (function, line 53) `static JSValue n_ec_gen(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_ec_check` (function, line 67) `static JSValue n_ec_check(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_ecdh` (function, line 80) `static JSValue n_ecdh(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_ecdsa_sign` (function, line 96) `static JSValue n_ecdsa_sign(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_ecdsa_verify` (function, line 111) `static JSValue n_ecdsa_verify(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_hmac` (function, line 123) `static JSValue n_hmac(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `scratch` (function, line 135) `static uint8_t *scratch(JSContext *ctx, size_t n, size_t slack)`
+  - `n_gcm` (function, line 141) `static JSValue n_gcm(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_cbc` (function, line 159) `static JSValue n_cbc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_ctr` (function, line 175) `static JSValue n_ctr(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_hkdf` (function, line 191) `static JSValue n_hkdf(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_pbkdf2` (function, line 207) `static JSValue n_pbkdf2(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_spki_enc` (function, line 224) `static JSValue n_spki_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_spki_dec` (function, line 237) `static JSValue n_spki_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_pkcs8_enc` (function, line 251) `static JSValue n_pkcs8_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `n_pkcs8_dec` (function, line 267) `static JSValue n_pkcs8_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)`
+  - `jcr_install` (function, line 437) `int jcr_install(JSContext *ctx, JSValueConst crypto, JSValueConst digest_fn)`
+  - `JCR_MAX_DATA` (macro, line 17) `#define JCR_MAX_DATA`
+- Depends on: `include/js_crypto.h`, `include/webcrypto.h`, `src/js_native_internal.h`
+
+## src/js_css_props.inc
+- Doc: Generated by tools/css_props.py from a Firefox 153 dump (make css-props).
+- Layer: utility
+- Language: inc
+- Symbols:
+  - `JCS_COMPUTED` (macro, line 2) `#define JCS_COMPUTED`
+  - `JCS_PROTO` (macro, line 387) `#define JCS_PROTO`
+  - `JCS_NPROTO` (macro, line 1540) `#define JCS_NPROTO`
+  - `JCS_PROTO_NAMES` (macro, line 1541) `#define JCS_PROTO_NAMES`
+- Imported by: `src/js_cssom.c`
+
+## src/js_cssom.c
+- Doc: jcso_ua_display: "  var gcs=function getComputedStyle(el){ var pseudo=arguments[1];\n" "...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jcso_ua_display` (function, line 150) `static JSValue jcso_ua_display(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
+  - `jcso_prop` (function, line 159) `static JSValue jcso_prop(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv, int mag...`
+  - `jcso_accessors` (function, line 168) `static int jcso_accessors(JSContext *ctx, JSValueConst sp, JSValueConst pget, JSValueConst pset)`
+  - `jcso_install` (function, line 192) `int jcso_install(js_context *jc)`
+- Depends on: `include/css_computed.h`, `include/js_cssom.h`, `src/js_css_props.inc`, `src/js_native_internal.h`
+
 ## src/js_custom_elements.c
 - Layer: utility
 - Language: c
@@ -375,111 +475,6 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `jda_flag` (function, line 47) `static JSValue jda_flag(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
   - `jda_install` (function, line 53) `int jda_install(js_context *jc)`
 - Depends on: `include/js_doc_all.h`, `src/js_native_internal.h`
-
-## src/js_dom.c
-- Doc: jd_handle: Coerces a JS argument to a node handle.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jd_method` (struct, line 486)
-  - `jd_opaque_get` (function, line 27) `jd_opaque *jd_opaque_get(JSContext *ctx)`
-  - `jd_idx` (function, line 31) `dom_index *jd_idx(JSContext *ctx)`
-  - `jd_handle` (function, line 40) `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out)`
-  - `jd_handle_or_null` (function, line 47) `JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)`
-  - `m_node_count` (function, line 53) `static JSValue m_node_count(JSContext *ctx, JSValueConst this_val,
-                            in...`
-  - `m_get_element_by_id` (function, line 59) `static JSValue m_get_element_by_id(JSContext *ctx, JSValueConst this_val,
-                       ...`
-  - `jd_query_list` (function, line 70) `static JSValue jd_query_list(JSContext *ctx, JSValueConst arg, int by_class)`
-  - `m_get_by_tag` (function, line 100) `static JSValue m_get_by_tag(JSContext *ctx, JSValueConst this_val,
-                            in...`
-  - `m_get_by_class` (function, line 106) `static JSValue m_get_by_class(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_tag_name` (function, line 112) `static JSValue m_tag_name(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-  - `m_get_attribute` (function, line 122) `static JSValue m_get_attribute(JSContext *ctx, JSValueConst this_val,
-                           ...`
-  - `m_parent` (function, line 135) `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,
-                        int argc, ...`
-  - `m_first_child` (function, line 143) `static JSValue m_first_child(JSContext *ctx, JSValueConst this_val,
-                             ...`
-  - `m_node_kind` (function, line 152) `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_child_node` (function, line 159) `static JSValue m_child_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_sibling_node` (function, line 166) `static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_create_char` (function, line 174) `static JSValue m_create_char(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_next_sibling` (function, line 188) `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_precedes` (function, line 196) `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-  - `m_text_content` (function, line 207) `static JSValue m_text_content(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_set_text` (function, line 217) `static JSValue m_set_text(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-  - `m_get_title` (function, line 231) `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,
-                           int ...`
-  - `m_set_title` (function, line 239) `static JSValue m_set_title(JSContext *ctx, JSValueConst this_val,
-                           int ...`
-  - `m_create_element` (function, line 252) `static JSValue m_create_element(JSContext *ctx, JSValueConst this_val,
-                          ...`
-  - `m_append_child` (function, line 264) `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_move_children` (function, line 275) `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_take_template` (function, line 289) `static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_set_defined` (function, line 298) `static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_clone_node` (function, line 306) `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_insert_before` (function, line 316) `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
-                           ...`
-  - `m_remove_child` (function, line 328) `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
-                            ...`
-  - `m_set_attribute` (function, line 337) `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
-                           ...`
-  - `m_remove_attribute` (function, line 353) `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
-                        ...`
-  - `m_set_inner_html` (function, line 365) `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
-                          ...`
-  - `m_get_inner_html` (function, line 381) `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
-                          ...`
-  - `m_rect` (function, line 422) `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_computed` (function, line 443) `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-  - `m_query_selector` (function, line 495) `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
-                          ...`
-  - `m_query_selector_all` (function, line 510) `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
-                      ...`
-  - `m_matches` (function, line 544) `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
-                         int argc...`
-  - `m_closest` (function, line 556) `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
-                         int argc...`
-  - `m_attr_names` (function, line 568) `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
-                            in...`
-  - `jd_is_mutator` (function, line 638) `static int jd_is_mutator(const char *name)`
-  - `jd_freeze_mutators` (function, line 644) `static int jd_freeze_mutators(JSContext *jsctx)`
-  - `attrNames` (function, line 750) `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
-     * a missing '...`
-  - `js_env` (function, line 1573) `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
- * document shim (uses...`
-  - `jd_install` (function, line 2038) `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
-  - `jd_rebind` (function, line 2122) `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
-  - `jd_flush_custom_elements` (function, line 2132) `void jd_flush_custom_elements(js_context *ctx)`
-  - `fails` (function, line 2146) `* cap is reached or an allocation fails (caller stops), else 0. */
-static int cb_append(char **bu...`
-  - `jd_install_console` (function, line 2260) `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
-  - `jd_set_cookies` (function, line 2297) `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
-  - `jd_get_cookies` (function, line 2317) `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
-  - `jd_set_computed` (function, line 2340) `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
-  - `jd_set_geometry` (function, line 2351) `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
-  - `table` (function, line 678) `* a table (__dom.viewport() non-null);`
-  - `scripts` (function, line 1003) `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
-  - `context` (function, line 1038) `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
-  - `enough` (function, line 1179) `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
-  - `ms` (function, line 1325) `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
-  - `cancels` (function, line 1546) `* cancels (HTML 4.10.5.4 legacy pre-activation);`
-  - `empty` (function, line 1565) `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
-  - `geometry` (function, line 1567) `* constant geometry (zero real leak);`
-  - `size` (function, line 1570) `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
-  - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
-  - `JD_COMPUTED_VALUE_MAX` (macro, line 437) `#define JD_COMPUTED_VALUE_MAX`
-  - `JD_QSA_INLINE` (macro, line 507) `#define JD_QSA_INLINE`
-- Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_doc_all.h`, `include/js_dom.h`, `include/js_event_model.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/js_url.h`, `include/web_storage.h`, `src/js_custom_elements.h`, `src/js_dom_ext.h`, `src/js_dom_internal.h`, `src/js_location_internal.h`, `src/js_native_internal.h`
 
 
 Next: [KB_src_p7.md](KB_src_p7.md)

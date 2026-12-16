@@ -46,6 +46,21 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         if (rqm_site_of(a, a) != RQM_SITE_ORIGIN) abort();
     }
     if (rqm_site_token(rqm_site_of(a, b)) == NULL) abort();
+    /* Referrer Policy: no policy says more than the doctrine allows; the parsers stay in range. */
+    rqm_rpolicy pol = (rqm_rpolicy)(data[0] % RQM_RP_COUNT);
+    char pv[RQM_REFERER_MAX];
+    int got_p = rqm_referer_policy(a, b, share, pol, pv, sizeof pv);
+    if (got_p) {
+        check_value(pv);
+        if (pol == RQM_RP_NO_REFERRER) abort();
+        char oa[RQM_ORIGIN_MAX], ob[RQM_ORIGIN_MAX];
+        int same = rqm_origin_of(a, oa, sizeof oa) == 0 && rqm_origin_of(b, ob, sizeof ob) == 0 && strcmp(oa, ob) == 0;
+        if (!same && !share) abort();
+        if (strncmp(pv, "https:", 6) == 0 && strncmp(b, "http:", 5) == 0) abort();
+    }
+    if (pol == RQM_RP_DEFAULT && got_p != rqm_referer(a, b, share, out, sizeof out)) abort();
+    if ((unsigned)rqm_rp_parse(a, strlen(a)) >= RQM_RP_COUNT || (unsigned)rqm_rp_meta(b, strlen(b)) >= RQM_RP_COUNT
+        || (unsigned)rqm_rp_from_html((const char *)data, size) >= RQM_RP_COUNT) abort();
     rqm_dest got = RQM_WORKER;
     const char *rest = rqm_take_dest(b, &got);
     if (rest < b || rest > b + strlen(b) || (unsigned)got >= RQM_DEST_COUNT) abort();

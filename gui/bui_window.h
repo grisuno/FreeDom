@@ -320,7 +320,7 @@ typedef struct tab_ctx {
     ui_input_state *inputs; size_t input_count; int focused_input;
     ui_image       *images; size_t image_count;
     ui_bg_image    *bg_images; size_t bg_image_count;
-    char           *cur_html; size_t cur_html_len; char *cur_top;
+    char           *cur_html; size_t cur_html_len; char *cur_top; int cur_rpolicy;
     int             conn_known, conn_downgrade; /* transport of cur_html (identity badge) */
     char            conn_tls[24], conn_group[48]; /* negotiated TLS version / KE group */
     int             loading;
@@ -530,6 +530,7 @@ typedef struct browser_window {
     char  *cur_html;
     size_t cur_html_len;
     char  *cur_top;
+    int    cur_rpolicy;  /* the document's Referrer Policy (rqm_rpolicy, spec/req_meta.md) */
     /* How cur_html arrived (spec/chrome_layout.md): set only by the fetch that delivered
      * this document; any other document change clears it (fail-closed badge). */
     int    conn_known;
@@ -846,7 +847,7 @@ typedef struct fetch_job {
     char         *content_type;  /* POST content type (owned), or NULL */
     char         *nav_from;      /* document this navigation leaves (owned), or NULL = typed */
     char         *accept_language;
-    int           nav_scripted, share_referrer;
+    int           nav_scripted, share_referrer, referrer_policy;
     char         *redirect_from; /* hop whose redirect caused this fetch (owned), or NULL */
 
     /* Output (filled by the thread). */

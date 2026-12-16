@@ -1,11 +1,11 @@
 # `src/css_computed.c`
 
-> Source: [src/css_computed.c:1](../../src/css_computed.c#L1) | language `c` | coverage 28.6% | [API index](../index.md)
+> Source: [src/css_computed.c:1](../../src/css_computed.c#L1) | language `c` | coverage 37.5% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`ccm_prop`](#ccm_prop)
-- **Functions:** [`ccm_get`](#ccm_get), [`ccm_property_count`](#ccm_property_count), [`ccm_property_name`](#ccm_property_name)
+- **Functions:** [`ccm_ua_display`](#ccm_ua_display), [`ccm_get`](#ccm_get), [`ccm_property_count`](#ccm_property_count), [`ccm_property_name`](#ccm_property_name)
 - **Macros:** [`LEN_FIELD`](#len_field), [`CCM_NPROPS`](#ccm_nprops)
 
 ## Call Graph
@@ -14,8 +14,10 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_src_css_computed_c__ccm_get(["ccm_get"])
+    n_src_css_computed_c__ccm_ua_display(["ccm_ua_display"])
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
+    n_src_css_computed_c__ccm_get(["ccm_get"])
+    n_src_css_computed_c__ccm_ua_display -.-> n_gui_bui_tabs_c__strcmp
     n_src_css_computed_c__ccm_get -.-> n_gui_bui_tabs_c__strcmp
 ```
 
@@ -25,7 +27,7 @@ flowchart LR
 
 ### `ccm_prop`
 
-`struct` `const` | [src/css_computed.c:279](../../src/css_computed.c#L279)
+`struct` `const` | [src/css_computed.c:303](../../src/css_computed.c#L303)
 
 ```c
 typedef struct ccm_prop { const char *name; ccm_fn fn; } ccm_prop;
@@ -35,11 +37,35 @@ typedef struct ccm_prop { const char *name; ccm_fn fn; } ccm_prop;
 
 ## Functions
 
+<a id="ccm_ua_display"></a>
+
+### `ccm_ua_display`
+
+`function` `const` | [src/css_computed.c:49](../../src/css_computed.c#L49)
+
+```c
+const char *ccm_ua_display(const char *tag)
+```
+
+The HTML Rendering UA sheet's `display` for a tag when the cascade declared none (the engine keeps block-ness of plain tags in its own tables, not in the sheet).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `tag` | `char *` |  |  |
+
+**Returns:** `char *`
+
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
+
+---
+
 <a id="ccm_get"></a>
 
 ### `ccm_get`
 
-`function` | [src/css_computed.c:313](../../src/css_computed.c#L313)
+`function` | [src/css_computed.c:337](../../src/css_computed.c#L337)
 
 ```c
 size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap)
@@ -70,7 +96,7 @@ Returns its length, or 0 when the property is unknown, in which case out is "". 
 
 ### `ccm_property_count`
 
-`function` | [src/css_computed.c:326](../../src/css_computed.c#L326)
+`function` | [src/css_computed.c:350](../../src/css_computed.c#L350)
 
 ```c
 size_t ccm_property_count(void)
@@ -80,7 +106,7 @@ The properties ccm_get knows, for enumeration (length/item/cssText).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`ccm_property_count`](#ccm_property_count) (include/css_computed.h:32).
+> **Inherited:** Documentation from [`ccm_property_count`](#ccm_property_count) (include/css_computed.h:35).
 
 ---
 
@@ -88,7 +114,7 @@ The properties ccm_get knows, for enumeration (length/item/cssText).
 
 ### `ccm_property_name`
 
-`function` `const` | [src/css_computed.c:328](../../src/css_computed.c#L328)
+`function` `const` | [src/css_computed.c:352](../../src/css_computed.c#L352)
 
 ```c
 const char *ccm_property_name(size_t i)
@@ -110,7 +136,7 @@ const char *ccm_property_name(size_t i)
 
 ### `LEN_FIELD`
 
-`macro` | [src/css_computed.c:226](../../src/css_computed.c#L226)
+`macro` | [src/css_computed.c:250](../../src/css_computed.c#L250)
 
 ```c
 #define LEN_FIELD(NAME, FIELD, UNSET)
@@ -122,7 +148,7 @@ const char *ccm_property_name(size_t i)
 
 ### `CCM_NPROPS`
 
-`macro` | [src/css_computed.c:311](../../src/css_computed.c#L311)
+`macro` | [src/css_computed.c:335](../../src/css_computed.c#L335)
 
 ```c
 #define CCM_NPROPS

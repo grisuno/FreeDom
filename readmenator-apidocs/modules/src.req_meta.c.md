@@ -1,12 +1,12 @@
 # `src/req_meta.c`
 
-> Source: [src/req_meta.c:1](../../src/req_meta.c#L1) | language `c` | coverage 31.6% | [API index](../index.md)
+> Source: [src/req_meta.c:1](../../src/req_meta.c#L1) | language `c` | coverage 30.4% | [API index](../index.md)
 
 req_meta -- see include/req_meta.h and spec/req_meta.md.
 
 ## Contents
 
-- **Functions:** [`rqm_accept`](#rqm_accept), [`rqm_dest_token`](#rqm_dest_token), [`rqm_mode`](#rqm_mode), [`rqm_priority`](#rqm_priority), [`rqm_dest_line`](#rqm_dest_line), [`rqm_is_navigation`](#rqm_is_navigation), [`rqm_origin_of`](#rqm_origin_of), [`rqm_site_of`](#rqm_site_of), [`rqm_site_token`](#rqm_site_token), [`rqm_referer`](#rqm_referer), [`rqm_origin`](#rqm_origin), [`rqm_take_dest`](#rqm_take_dest), [`rqm_set_ask`](#rqm_set_ask), [`rqm_get_ask`](#rqm_get_ask)
+- **Functions:** [`rqm_accept`](#rqm_accept), [`rqm_dest_token`](#rqm_dest_token), [`rqm_mode`](#rqm_mode), [`rqm_priority`](#rqm_priority), [`rqm_dest_line`](#rqm_dest_line), [`rqm_is_navigation`](#rqm_is_navigation), [`rqm_origin_of`](#rqm_origin_of), [`rqm_site_of`](#rqm_site_of), [`rqm_site_token`](#rqm_site_token), [`rqm_referer_policy`](#rqm_referer_policy), [`rqm_referer`](#rqm_referer), [`rqm_rp_parse`](#rqm_rp_parse), [`rqm_rp_meta`](#rqm_rp_meta), [`rqm_rp_from_html`](#rqm_rp_from_html), [`rqm_origin`](#rqm_origin), [`rqm_take_dest`](#rqm_take_dest), [`rqm_set_ask`](#rqm_set_ask), [`rqm_get_ask`](#rqm_get_ask)
 - **Macros:** [`ACCEPT_DOC`](#accept_doc), [`ACCEPT_IMAGE`](#accept_image), [`ACCEPT_FONT`](#accept_font), [`ACCEPT_MEDIA`](#accept_media)
 
 ## Call Graph
@@ -17,22 +17,26 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_src_req_meta_c__rqm_site_of(["rqm_site_of"])
     n_src_req_meta_c__rqm_origin_of(["rqm_origin_of"])
+    n_src_req_meta_c__rqm_referer_policy(["rqm_referer_policy"])
     n_src_req_meta_c__rqm_referer(["rqm_referer"])
+    n_src_req_meta_c__rqm_rp_from_html(["rqm_rp_from_html"])
+    n_src_req_meta_c__rqm_rp_meta(["rqm_rp_meta"])
     n_src_req_meta_c__rqm_origin(["rqm_origin"])
     n_src_req_meta_c__rqm_mode(["rqm_mode"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_include_request_policy_h__rp_same_site["request_policy.rp_same_site"]
     n_src_req_meta_c__rqm_site_of --> n_src_req_meta_c__rqm_origin_of
-    n_src_req_meta_c__rqm_referer --> n_src_req_meta_c__rqm_origin_of
+    n_src_req_meta_c__rqm_referer_policy --> n_src_req_meta_c__rqm_origin_of
+    n_src_req_meta_c__rqm_referer --> n_src_req_meta_c__rqm_referer_policy
+    n_src_req_meta_c__rqm_rp_from_html --> n_src_req_meta_c__rqm_rp_meta
     n_src_req_meta_c__rqm_origin --> n_src_req_meta_c__rqm_mode
     n_src_req_meta_c__rqm_origin --> n_src_req_meta_c__rqm_origin_of
     n_src_req_meta_c__rqm_origin --> n_src_req_meta_c__rqm_site_of
     n_src_req_meta_c__rqm_origin_of -.-> n_src_wamr_glue_c__memcpy
     n_src_req_meta_c__rqm_site_of -.-> n_gui_bui_tabs_c__strcmp
     n_src_req_meta_c__rqm_site_of -.-> n_include_request_policy_h__rp_same_site
-    n_src_req_meta_c__rqm_referer -.-> n_gui_bui_tabs_c__strcmp
-    n_src_req_meta_c__rqm_referer -.-> n_src_wamr_glue_c__memcpy
+    n_src_req_meta_c__rqm_referer_policy -.-> n_gui_bui_tabs_c__strcmp
     n_src_req_meta_c__rqm_origin -.-> n_gui_bui_tabs_c__strcmp
     n_src_req_meta_c__rqm_origin -.-> n_src_wamr_glue_c__memcpy
 ```
@@ -147,7 +151,7 @@ That line for a destination (":image\n").
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`rqm_dest_line`](#rqm_dest_line) (include/req_meta.h:50).
+> **Inherited:** Documentation from [`rqm_dest_line`](#rqm_dest_line) (include/req_meta.h:70).
 
 ---
 
@@ -199,7 +203,7 @@ Returns 0, or -1 when url has no such origin (nothing usable is written).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`rqm_origin`](#rqm_origin), [`rqm_referer`](#rqm_referer), [`rqm_site_of`](#rqm_site_of)
+*Called by:* [`rqm_origin`](#rqm_origin), [`rqm_referer_policy`](#rqm_referer_policy), [`rqm_site_of`](#rqm_site_of)
 
 ---
 
@@ -248,11 +252,44 @@ const char *rqm_site_token(rqm_site s)
 
 ---
 
+<a id="rqm_referer_policy"></a>
+
+### `rqm_referer_policy`
+
+`function` | [src/req_meta.c:143](../../src/req_meta.c#L143)
+
+```c
+int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p, char *out, size_t cap)
+```
+
+rqm_referer under the initiator's policy (8.3), capped by the doctrine: across origins only when share, never from an overlay, never https -> http. rqm_referer == policy DEFAULT.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `initiator` | `char *` |  |  |
+| `target` | `char *` |  |  |
+| `share` | `int` |  |  |
+| `p` | `rqm_rpolicy` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`rqm_referer_policy`](#rqm_referer_policy) (include/req_meta.h:51).
+
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`rqm_origin_of`](#rqm_origin_of)
+
+*Called by:* [`rqm_referer`](#rqm_referer)
+
+---
+
 <a id="rqm_referer"></a>
 
 ### `rqm_referer`
 
-`function` | [src/req_meta.c:116](../../src/req_meta.c#L116)
+`function` | [src/req_meta.c:170](../../src/req_meta.c#L170)
 
 ```c
 int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap)
@@ -270,9 +307,80 @@ int rqm_referer(const char *initiator, const char *target, int share, char *out,
 
 **Returns:** `int`
 
-*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`rqm_origin_of`](#rqm_origin_of), [`memcpy`](src.wamr_glue.c.md#memcpy)
+*Calls:* [`rqm_referer_policy`](#rqm_referer_policy)
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="rqm_rp_parse"></a>
+
+### `rqm_rp_parse`
+
+`function` | [src/req_meta.c:190](../../src/req_meta.c#L190)
+
+```c
+rqm_rpolicy rqm_rp_parse(const char *s, size_t n)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `rqm_rpolicy`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="rqm_rp_meta"></a>
+
+### `rqm_rp_meta`
+
+`function` | [src/req_meta.c:204](../../src/req_meta.c#L204)
+
+```c
+rqm_rpolicy rqm_rp_meta(const char *s, size_t n)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `rqm_rpolicy`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput), [`rqm_rp_from_html`](#rqm_rp_from_html)
+
+---
+
+<a id="rqm_rp_from_html"></a>
+
+### `rqm_rp_from_html`
+
+`function` | [src/req_meta.c:251](../../src/req_meta.c#L251)
+
+```c
+rqm_rpolicy rqm_rp_from_html(const char *html, size_t n)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `html` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `rqm_rpolicy`
+
+*Calls:* [`rqm_rp_meta`](#rqm_rp_meta)
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput), [`set_cache`](gui.bui_load.c.md#set_cache), [`HL_JS_NAV_MAX`](src.freedom.c.md#hl_js_nav_max), [`tab_load_full`](src.tab_parent.c.md#tab_load_full)
 
 ---
 
@@ -280,7 +388,7 @@ int rqm_referer(const char *initiator, const char *target, int share, char *out,
 
 ### `rqm_origin`
 
-`function` | [src/req_meta.c:145](../../src/req_meta.c#L145)
+`function` | [src/req_meta.c:282](../../src/req_meta.c#L282)
 
 ```c
 int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method, int share, char *out, size_t cap)
@@ -302,7 +410,7 @@ Origin header for a request: 1 = written ("null" when it must be sent but may no
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`rqm_origin`](#rqm_origin) (include/req_meta.h:42).
+> **Inherited:** Documentation from [`rqm_origin`](#rqm_origin) (include/req_meta.h:62).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`rqm_mode`](#rqm_mode), [`rqm_origin_of`](#rqm_origin_of), [`rqm_site_of`](#rqm_site_of), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -312,7 +420,7 @@ Origin header for a request: 1 = written ("null" when it must be sent but may no
 
 ### `rqm_take_dest`
 
-`function` `const` | [src/req_meta.c:165](../../src/req_meta.c#L165)
+`function` `const` | [src/req_meta.c:302](../../src/req_meta.c#L302)
 
 ```c
 const char *rqm_take_dest(const char *block, rqm_dest *d)
@@ -331,7 +439,7 @@ Stores it (RQM_FETCH when absent, unknown or not the worker's to claim) and retu
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`rqm_take_dest`](#rqm_take_dest) (include/req_meta.h:48).
+> **Inherited:** Documentation from [`rqm_take_dest`](#rqm_take_dest) (include/req_meta.h:68).
 
 ---
 
@@ -339,7 +447,7 @@ Stores it (RQM_FETCH when absent, unknown or not the worker's to claim) and retu
 
 ### `rqm_set_ask`
 
-`function` | [src/req_meta.c:179](../../src/req_meta.c#L179)
+`function` | [src/req_meta.c:316](../../src/req_meta.c#L316)
 
 ```c
 rqm_ask rqm_set_ask(rqm_ask a)
@@ -361,7 +469,7 @@ rqm_ask rqm_set_ask(rqm_ask a)
 
 ### `rqm_get_ask`
 
-`function` | [src/req_meta.c:180](../../src/req_meta.c#L180)
+`function` | [src/req_meta.c:317](../../src/req_meta.c#L317)
 
 ```c
 rqm_ask rqm_get_ask(void)

@@ -114,7 +114,7 @@ void fetch_job_free(fetch_job *j)
 
 ### `nav_supersede`
 
-`function` | [gui/bui_fetch.c:115](../../gui/bui_fetch.c#L115)
+`function` | [gui/bui_fetch.c:116](../../gui/bui_fetch.c#L116)
 
 ```c
 void nav_supersede(browser_window *w)
@@ -138,7 +138,7 @@ Idempotent.
 
 ### `fetch_launch`
 
-`function` | [gui/bui_fetch.c:123](../../gui/bui_fetch.c#L123)
+`function` | [gui/bui_fetch.c:124](../../gui/bui_fetch.c#L124)
 
 ```c
 int fetch_launch(browser_window *w, const char *url, const sf_config *cfg, int allowlisted, int is_post, const void *body, size_t body_len, const char *content_type)
@@ -171,7 +171,7 @@ The caller has bumped w->net_gen for this navigation; the job snapshots it. Retu
 
 ### `memo_surface_free`
 
-`function` | [gui/bui_fetch.c:182](../../gui/bui_fetch.c#L182)
+`function` | [gui/bui_fetch.c:184](../../gui/bui_fetch.c#L184)
 
 ```c
 void memo_surface_free(void *v)
@@ -189,7 +189,7 @@ void memo_surface_free(void *v)
 
 ### `is_frame_href`
 
-`function` | [gui/bui_fetch.c:279](../../gui/bui_fetch.c#L279)
+`function` | [gui/bui_fetch.c:281](../../gui/bui_fetch.c#L281)
 
 ```c
 int is_frame_href(const char *href)
@@ -215,7 +215,7 @@ A live <iframe> run is painted from its frame's own document (spec/frame_broker.
 
 ### `is_canvas_href`
 
-`function` | [gui/bui_fetch.c:282](../../gui/bui_fetch.c#L282)
+`function` | [gui/bui_fetch.c:284](../../gui/bui_fetch.c#L284)
 
 ```c
 int is_canvas_href(const char *href)
@@ -237,7 +237,7 @@ int is_canvas_href(const char *href)
 
 ### `fill_canvas_slot`
 
-`function` | [gui/bui_fetch.c:286](../../gui/bui_fetch.c#L286)
+`function` | [gui/bui_fetch.c:288](../../gui/bui_fetch.c#L288)
 
 ```c
 void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot)
@@ -265,7 +265,7 @@ A canvas without pixels keeps no surface and paints nothing.
 
 ### `image_ask`
 
-`function` | [gui/bui_fetch.c:324](../../gui/bui_fetch.c#L324)
+`function` | [gui/bui_fetch.c:326](../../gui/bui_fetch.c#L326)
 
 ```c
 void image_ask(browser_window *w, const char *href, int *state)
@@ -293,7 +293,7 @@ A URL already on its way is not asked for twice: images_land fills every slot th
 
 ### `load_images`
 
-`function` | [gui/bui_fetch.c:337](../../gui/bui_fetch.c#L337)
+`function` | [gui/bui_fetch.c:339](../../gui/bui_fetch.c#L339)
 
 ```c
 void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_ctx, int defer)
@@ -319,7 +319,7 @@ void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_
 
 ### `string`
 
-`function` | [gui/bui_fetch.c:425](../../gui/bui_fetch.c#L425)
+`function` | [gui/bui_fetch.c:427](../../gui/bui_fetch.c#L427)
 
 ```c
 * or an empty string (unset, blocked, or off by caps.images), so there is no * decision to re-check, unlike load_images which still reads b->img_decision (a * box def carries no decision field, only t
@@ -341,7 +341,7 @@ void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_
 
 ### `toggle`
 
-`function` | [gui/bui_fetch.c:487](../../gui/bui_fetch.c#L487)
+`function` | [gui/bui_fetch.c:489](../../gui/bui_fetch.c#L489)
 
 ```c
 * No network: a capability toggle (images/CSS) re-renders from cache. Does nothing * when there is no cached source (start/error pages stay in plain-text mode). * * allow_js_nav: on a FRESH load (not
@@ -361,7 +361,7 @@ void load_images(browser_window *w, tab *t, tab_fetch_fn img_fetch, void *fetch_
 
 ### `page_js_host_allowlisted`
 
-`function` | [gui/bui_fetch.c:498](../../gui/bui_fetch.c#L498)
+`function` | [gui/bui_fetch.c:500](../../gui/bui_fetch.c#L500)
 
 ```c
 int page_js_host_allowlisted(const browser_window *w)
@@ -389,7 +389,7 @@ Pure read of the window state; reused by render_current_ex and the Freebug REPL'
 
 ### `compute_page_js`
 
-`function` | [gui/bui_fetch.c:504](../../gui/bui_fetch.c#L504)
+`function` | [gui/bui_fetch.c:506](../../gui/bui_fetch.c#L506)
 
 ```c
 int compute_page_js(const browser_window *w)
@@ -411,7 +411,7 @@ int compute_page_js(const browser_window *w)
 
 ### `page_wc`
 
-`function` | [gui/bui_fetch.c:519](../../gui/bui_fetch.c#L519)
+`function` | [gui/bui_fetch.c:521](../../gui/bui_fetch.c#L521)
 
 ```c
 wc_caps page_wc(const browser_window *w)
@@ -435,7 +435,7 @@ One derivation for the load, every re-render and the Freebug REPL worker.
 
 ### `wc_derive`
 
-`function` | [gui/bui_fetch.c:520](../../gui/bui_fetch.c#L520)
+`function` | [gui/bui_fetch.c:522](../../gui/bui_fetch.c#L522)
 
 ```c
 return wc_derive((wc_input)
@@ -457,7 +457,7 @@ return wc_derive((wc_input)
 
 ### `seed_session_cookies`
 
-`function` | [gui/bui_fetch.c:533](../../gui/bui_fetch.c#L533)
+`function` | [gui/bui_fetch.c:535](../../gui/bui_fetch.c#L535)
 
 ```c
 void seed_session_cookies(tab *t, int trusted, const char *url)
@@ -481,7 +481,7 @@ Seeds document.cookie for the next load from the ephemeral network jar (trusted 
 
 ### `seed_local_storage`
 
-`function` | [gui/bui_fetch.c:557](../../gui/bui_fetch.c#L557)
+`function` | [gui/bui_fetch.c:559](../../gui/bui_fetch.c#L559)
 
 ```c
 void seed_local_storage(browser_window *w, tab *t, int trusted)
@@ -503,7 +503,7 @@ Seeds the next load's localStorage from the window's in-memory store (trusted ho
 
 ### `collect_local_storage`
 
-`function` | [gui/bui_fetch.c:572](../../gui/bui_fetch.c#L572)
+`function` | [gui/bui_fetch.c:574](../../gui/bui_fetch.c#L574)
 
 ```c
 void collect_local_storage(browser_window *w, const tab_page *page)
@@ -524,7 +524,7 @@ Takes the page's changed localStorage (already validated by the tab reader) into
 
 ### `live_release`
 
-`function` | [gui/bui_fetch.c:626](../../gui/bui_fetch.c#L626)
+`function` | [gui/bui_fetch.c:632](../../gui/bui_fetch.c#L632)
 
 ```c
 void live_release(page_live *l)
@@ -544,7 +544,7 @@ The tab itself goes away: its worker, sockets, frames and console with it.
 
 ### `close_page_worker`
 
-`function` | [gui/bui_fetch.c:633](../../gui/bui_fetch.c#L633)
+`function` | [gui/bui_fetch.c:639](../../gui/bui_fetch.c#L639)
 
 ```c
 void close_page_worker(browser_window *w)
@@ -564,7 +564,7 @@ void close_page_worker(browser_window *w)
 
 ### `drop_repl_worker`
 
-`function` | [gui/bui_fetch.c:638](../../gui/bui_fetch.c#L638)
+`function` | [gui/bui_fetch.c:644](../../gui/bui_fetch.c#L644)
 
 ```c
 void drop_repl_worker(browser_window *w)
@@ -584,7 +584,7 @@ void drop_repl_worker(browser_window *w)
 
 ### `gui_viewport_w`
 
-`function` | [gui/bui_fetch.c:650](../../gui/bui_fetch.c#L650)
+`function` | [gui/bui_fetch.c:656](../../gui/bui_fetch.c#L656)
 
 ```c
 int gui_viewport_w(const browser_window *w)
@@ -608,7 +608,7 @@ Firefox at a 1012 px window matches min-width:1012px and never max-width:1000px;
 
 ### `schedule_js_tick`
 
-`function` | [gui/bui_fetch.c:664](../../gui/bui_fetch.c#L664)
+`function` | [gui/bui_fetch.c:670](../../gui/bui_fetch.c#L670)
 
 ```c
 void schedule_js_tick(browser_window *w, int next_ms)
@@ -633,7 +633,7 @@ The event loop fires it through the poll timeout; a 16 ms floor keeps a 0 ms cha
 
 ### `window`
 
-`function` | [gui/bui_fetch.c:697](../../gui/bui_fetch.c#L697)
+`function` | [gui/bui_fetch.c:705](../../gui/bui_fetch.c#L705)
 
 ```c
 * after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx = gui_net_ctx_new(w);
@@ -653,7 +653,7 @@ The event loop fires it through the poll timeout; a 16 ms floor keeps a 0 ms cha
 
 ### `fonts_drop`
 
-`function` | [gui/bui_fetch.c:753](../../gui/bui_fetch.c#L753)
+`function` | [gui/bui_fetch.c:762](../../gui/bui_fetch.c#L762)
 
 ```c
 void fonts_drop(pgl_fonts *f)
@@ -671,7 +671,7 @@ void fonts_drop(pgl_fonts *f)
 
 ### `fonts_sync`
 
-`function` | [gui/bui_fetch.c:762](../../gui/bui_fetch.c#L762)
+`function` | [gui/bui_fetch.c:771](../../gui/bui_fetch.c#L771)
 
 ```c
 void fonts_sync(browser_window *w)
@@ -693,7 +693,7 @@ Never opens the network.
 
 ### `show_images`
 
-`function` | [gui/bui_fetch.c:806](../../gui/bui_fetch.c#L806)
+`function` | [gui/bui_fetch.c:815](../../gui/bui_fetch.c#L815)
 
 ```c
 void show_images(browser_window *w)
@@ -715,7 +715,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `ALIVE`
 
-`function` | [gui/bui_fetch.c:912](../../gui/bui_fetch.c#L912)
+`function` | [gui/bui_fetch.c:921](../../gui/bui_fetch.c#L921)
 
 ```c
 * keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */ fb_buffer_free(&w->live.console);
@@ -729,7 +729,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `render_current_ex`
 
-`function` | [gui/bui_fetch.c:940](../../gui/bui_fetch.c#L940)
+`function` | [gui/bui_fetch.c:951](../../gui/bui_fetch.c#L951)
 
 ```c
 void render_current_ex(browser_window *w, int allow_js_nav)
@@ -756,7 +756,7 @@ For a page without network (about:, a local file): it lands before the call retu
 
 ### `render_current`
 
-`function` | [gui/bui_fetch.c:1003](../../gui/bui_fetch.c#L1003)
+`function` | [gui/bui_fetch.c:1014](../../gui/bui_fetch.c#L1014)
 
 ```c
 void render_current(browser_window *w)
@@ -780,7 +780,7 @@ A network page re-runs off this thread and swaps in when ready, keeping its scro
 
 ### `show_busy`
 
-`function` | [gui/bui_fetch.c:1036](../../gui/bui_fetch.c#L1036)
+`function` | [gui/bui_fetch.c:1047](../../gui/bui_fetch.c#L1047)
 
 ```c
 void show_busy(browser_window *w)
@@ -804,7 +804,7 @@ The fetch now runs on a worker thread, so the event loop keeps animating the spi
 
 ### `show_fetch_error`
 
-`function` | [gui/bui_fetch.c:1045](../../gui/bui_fetch.c#L1045)
+`function` | [gui/bui_fetch.c:1056](../../gui/bui_fetch.c#L1056)
 
 ```c
 void show_fetch_error(browser_window *w, const char *url, sf_status ss, int allowlisted)
@@ -831,7 +831,7 @@ Shared by the GET and POST async-result handlers so the message stays in one pla
 
 ### `identity_load`
 
-`function` | [gui/bui_fetch.c:1112](../../gui/bui_fetch.c#L1112)
+`function` | [gui/bui_fetch.c:1123](../../gui/bui_fetch.c#L1123)
 
 ```c
 void identity_load(browser_window *w)

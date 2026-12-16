@@ -134,7 +134,7 @@ Horizontal placement of an author box inside an available width (px).
 
 ### `bx_bg_layer`
 
-`struct` | [include/box_style.h:327](../../include/box_style.h#L327)
+`struct` | [include/box_style.h:328](../../include/box_style.h#L328)
 
 ```c
 typedef struct bx_bg_layer
@@ -170,7 +170,7 @@ caller skips the layer instead of dividing by it. Pure.
 
 #### `bx_bg_layer.nat_h`
 
-`type_alias` | [include/box_style.h:327](../../include/box_style.h#L327)
+`type_alias` | [include/box_style.h:328](../../include/box_style.h#L328)
 
 ```c
 typedef struct bx_bg_layer { double nat_w, nat_h;
@@ -343,7 +343,7 @@ Never NULL; an unknown enum value yields "inline".
 
 ### `bx_width_cap`
 
-`function` | [include/box_style.h:182](../../include/box_style.h#L182)
+`function` | [include/box_style.h:183](../../include/box_style.h#L183)
 
 ```c
 double bx_width_cap(int w_px, int w_pct, double avail_w);
@@ -369,7 +369,7 @@ Never negative. Pure.
 
 ### `bx_width_cap2`
 
-`function` | [include/box_style.h:187](../../include/box_style.h#L187)
+`function` | [include/box_style.h:188](../../include/box_style.h#L188)
 
 ```c
 double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w);
@@ -397,7 +397,7 @@ Pure.
 
 ### `bx_replaced_box`
 
-`function` | [include/box_style.h:206](../../include/box_style.h#L206)
+`function` | [include/box_style.h:207](../../include/box_style.h#L207)
 
 ```c
 int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double avail_w, double *out_w, double *out_h);
@@ -440,7 +440,7 @@ caller's own fallback in place rather than inventing a height. Pure.
 
 ### `bx_border_box_h`
 
-`function` | [include/box_style.h:220](../../include/box_style.h#L220)
+`function` | [include/box_style.h:221](../../include/box_style.h#L221)
 
 ```c
 double bx_border_box_h(double declared_h, int border_box, double pad_t, double pad_b, double bord_t, double bord_b);
@@ -473,7 +473,7 @@ capped and heights are set. Pure.
 
 ### `block`
 
-`function` | [include/box_style.h:226](../../include/box_style.h#L226)
+`function` | [include/box_style.h:227](../../include/box_style.h#L227)
 
 ```c
 * indefinite containing block (cb_h < 0) the value behaves as auto: -1. * Without a percentage it is px_val, whatever cb_h is. Pure. */ double bx_pct_block_size(int px_val, int pct_pm, double cb_h);
@@ -495,7 +495,7 @@ capped and heights are set. Pure.
 
 ### `bx_line_height_px`
 
-`function` | [include/box_style.h:239](../../include/box_style.h#L239)
+`function` | [include/box_style.h:240](../../include/box_style.h#L240)
 
 ```c
 double bx_line_height_px(int line_scale, double font_px);
@@ -518,7 +518,7 @@ The used line-height in px of text at font_px for a css line_scale value (spec/b
 
 ### `bx_definite_content_h`
 
-`function` | [include/box_style.h:241](../../include/box_style.h#L241)
+`function` | [include/box_style.h:242](../../include/box_style.h#L242)
 
 ```c
 double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges);
@@ -542,7 +542,7 @@ double bx_definite_content_h(double h, double min_h, double max_h, int border_bo
 
 ### `page`
 
-`function` | [include/box_style.h:245](../../include/box_style.h#L245)
+`function` | [include/box_style.h:246](../../include/box_style.h#L246)
 
 ```c
 * instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That * is the case unless BOTH overflow axes are visible-or-unset: one non-visible * axis computes the other to auto (CSS Overf
@@ -562,7 +562,7 @@ double bx_definite_content_h(double h, double min_h, double max_h, int border_bo
 
 ### `bx_lp_px`
 
-`function` | [include/box_style.h:267](../../include/box_style.h#L267)
+`function` | [include/box_style.h:268](../../include/box_style.h#L268)
 
 ```c
 double bx_lp_px(int px_val, int pct_pm, double basis);
@@ -598,7 +598,7 @@ usable length contributes nothing while the absolute half survives. Pure.
 
 ### `bx_rel_shift`
 
-`function` | [include/box_style.h:273](../../include/box_style.h#L273)
+`function` | [include/box_style.h:274](../../include/box_style.h#L274)
 
 ```c
 double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis);
@@ -626,7 +626,7 @@ position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px
 
 ### `bx_content_cap`
 
-`function` | [include/box_style.h:281](../../include/box_style.h#L281)
+`function` | [include/box_style.h:282](../../include/box_style.h#L282)
 
 ```c
 double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);
@@ -655,7 +655,7 @@ With border_box set, the declared width includes the horizontal padding and bord
 
 ### `bx_border_span`
 
-`function` | [include/box_style.h:292](../../include/box_style.h#L292)
+`function` | [include/box_style.h:293](../../include/box_style.h#L293)
 
 ```c
 double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);
@@ -684,7 +684,7 @@ CSS 2.1 10.3.3 / CSS Sizing 3 box-sizing: a content-box [`width`](include.chrome
 
 ### `bx_flex_max_clamp`
 
-`function` | [include/box_style.h:298](../../include/box_style.h#L298)
+`function` | [include/box_style.h:299](../../include/box_style.h#L299)
 
 ```c
 double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);
@@ -710,7 +710,7 @@ Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hy
 
 ### `bx_flex_min_clamp`
 
-`function` | [include/box_style.h:304](../../include/box_style.h#L304)
+`function` | [include/box_style.h:305](../../include/box_style.h#L305)
 
 ```c
 double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);
@@ -738,7 +738,7 @@ Pure.
 
 ### `bx_background_layer`
 
-`function` | [include/box_style.h:337](../../include/box_style.h#L337)
+`function` | [include/box_style.h:338](../../include/box_style.h#L338)
 
 ```c
 int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);

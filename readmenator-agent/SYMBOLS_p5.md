@@ -1,65 +1,170 @@
-# Symbols (page 5 of 24)
+# Symbols (page 5 of 26)
 Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
-| `css_font_family` | enum | `include/css.h:134` | `` |
-| `css_font_kerning` | enum | `include/css.h:424` | `` |
-| `css_font_stretch` | enum | `include/css.h:433` | `` |
-| `css_font_variant` | enum | `include/css.h:319` | `` |
-| `css_forced_color_adjust` | enum | `include/css.h:395` | `` |
-| `css_free` | function | `include/css.h:1156` | `void css_free(css_sheet *s);` |
-| `css_grid_flow` | enum | `include/css.h:209` | `` |
-| `css_hyphens` | enum | `include/css.h:325` | `` |
-| `css_image_rendering` | enum | `include/css.h:383` | `` |
-| `css_isolation` | enum | `include/css.h:370` | `` |
+| `h` | type_alias | `include/chrome_layout.h:39` | `typedef struct chl_rect { double x, y, w, h;` |
+| `width` | type_alias | `include/chrome_layout.h:62` | `typedef struct chl_layout { double width;` |
+| `FREEDOM_COMPOSITOR_H` | macro | `include/compositor.h:2` | `#define FREEDOM_COMPOSITOR_H` |
+| `cx_forms_stacking_context` | function | `include/compositor.h:60` | `int cx_forms_stacking_context(const cx_style *s);` |
+| `cx_ink_reach` | function | `include/compositor.h:91` | `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset);` |
+| `cx_item` | struct | `include/compositor.h:69` | `` |
+| `cx_item_compare` | function | `include/compositor.h:80` | `int cx_item_compare(const cx_item *a, const cx_item *b);` |
+| `cx_layer` | enum | `include/compositor.h:27` | `` |
+| `cx_sort` | function | `include/compositor.h:84` | `void cx_sort(cx_item *items, size_t n);` |
+| `cx_span_visible` | function | `include/compositor.h:95` | `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);` |
+| `cx_style` | struct | `include/compositor.h:46` | `` |
+| `layer` | type_alias | `include/compositor.h:69` | `typedef struct cx_item { cx_layer layer;` |
+| `position` | type_alias | `include/compositor.h:46` | `typedef struct cx_style { int position;` |
+| `CSS_BORDER_SPACING_MAX` | macro | `include/css.h:474` | `#define CSS_BORDER_SPACING_MAX` |
+| `CSS_BORDER_W_MAX` | macro | `include/css.h:473` | `#define CSS_BORDER_W_MAX` |
+| `CSS_BSHADOW_LAYERS` | macro | `include/css.h:482` | `#define CSS_BSHADOW_LAYERS` |
+| `CSS_COLUMN_COUNT_MAX` | macro | `include/css.h:541` | `#define CSS_COLUMN_COUNT_MAX` |
+| `CSS_CONTAIN_LAYOUT` | macro | `include/css.h:376` | `#define CSS_CONTAIN_LAYOUT` |
+| `CSS_CONTAIN_PAINT` | macro | `include/css.h:378` | `#define CSS_CONTAIN_PAINT` |
+| `CSS_CONTAIN_SIZE` | macro | `include/css.h:375` | `#define CSS_CONTAIN_SIZE` |
+| `CSS_CONTAIN_STYLE` | macro | `include/css.h:377` | `#define CSS_CONTAIN_STYLE` |
+| `CSS_DECO_LINE_THROUGH` | macro | `include/css.h:130` | `#define CSS_DECO_LINE_THROUGH` |
+| `CSS_DECO_OVERLINE` | macro | `include/css.h:131` | `#define CSS_DECO_OVERLINE` |
+| `CSS_DECO_UNDERLINE` | macro | `include/css.h:129` | `#define CSS_DECO_UNDERLINE` |
+| `CSS_DISP_INLINE_OUTER` | macro | `include/css.h:82` | `#define CSS_DISP_INLINE_OUTER` |
+| `CSS_DISP_INNER_MASK` | macro | `include/css.h:83` | `#define CSS_DISP_INNER_MASK` |
+| `CSS_DROP_PROP_MAX` | macro | `include/css.h:1122` | `#define CSS_DROP_PROP_MAX` |
+| `CSS_DROP_VAL_MAX` | macro | `include/css.h:1123` | `#define CSS_DROP_VAL_MAX` |
+| `CSS_EM_MILLI_MAX` | macro | `include/css.h:531` | `#define CSS_EM_MILLI_MAX` |
+| `CSS_FLEX_FACTOR_MAX` | macro | `include/css.h:475` | `#define CSS_FLEX_FACTOR_MAX` |
+| `CSS_FONT_LIST_MAX` | macro | `include/css.h:116` | `#define CSS_FONT_LIST_MAX` |
+| `CSS_FONT_SIZE_MAX` | macro | `include/css.h:537` | `#define CSS_FONT_SIZE_MAX` |
+| `CSS_GAP_MAX` | macro | `include/css.h:96` | `#define CSS_GAP_MAX` |
+| `CSS_GRAD_STOPS_MAX` | macro | `include/css.h:105` | `#define CSS_GRAD_STOPS_MAX` |
+| `CSS_GRID_AREAS_MAX` | macro | `include/css.h:104` | `#define CSS_GRID_AREAS_MAX` |
+| `CSS_GRID_COLS_MAX` | macro | `include/css.h:97` | `#define CSS_GRID_COLS_MAX` |
+| `CSS_GRID_SPAN_MAX` | macro | `include/css.h:476` | `#define CSS_GRID_SPAN_MAX` |
+| `CSS_GRID_TRACKS_MAX` | macro | `include/css.h:98` | `#define CSS_GRID_TRACKS_MAX` |
+| `CSS_LEN_AUTO` | macro | `include/css.h:489` | `#define CSS_LEN_AUTO` |
+| `CSS_LEN_END` | macro | `include/css.h:490` | `#define CSS_LEN_END` |
+| `CSS_LEN_FIT_CONTENT` | macro | `include/css.h:499` | `#define CSS_LEN_FIT_CONTENT` |
+| `CSS_LEN_IS_INTRINSIC` | macro | `include/css.h:502` | `#define CSS_LEN_IS_INTRINSIC(v)` |
+| `CSS_LEN_MAX` | macro | `include/css.h:487` | `#define CSS_LEN_MAX` |
+| `CSS_LEN_MAX_CONTENT` | macro | `include/css.h:498` | `#define CSS_LEN_MAX_CONTENT` |
+| `CSS_LEN_MIN_CONTENT` | macro | `include/css.h:497` | `#define CSS_LEN_MIN_CONTENT` |
+| `CSS_LEN_UNSET` | macro | `include/css.h:488` | `#define CSS_LEN_UNSET` |
+| `CSS_LINE_ABS_BASE` | macro | `include/css.h:113` | `#define CSS_LINE_ABS_BASE` |
+| `CSS_LINE_ABS_MAX_PX` | macro | `include/css.h:114` | `#define CSS_LINE_ABS_MAX_PX` |
+| `CSS_LINE_MAX` | macro | `include/css.h:108` | `#define CSS_LINE_MAX` |
+| `CSS_LINE_MIN` | macro | `include/css.h:106` | `#define CSS_LINE_MIN` |
+| `CSS_LINE_NORMAL` | macro | `include/css.h:107` | `#define CSS_LINE_NORMAL` |
+| `CSS_MAX_ATTR_SEL` | macro | `include/css.h:600` | `#define CSS_MAX_ATTR_SEL` |
+| `CSS_MAX_COMPOUNDS` | macro | `include/css.h:596` | `#define CSS_MAX_COMPOUNDS` |
+| `CSS_MAX_KF_STOPS` | macro | `include/css.h:954` | `#define CSS_MAX_KF_STOPS` |
+| `CSS_MAX_PSEUDO_SEL` | macro | `include/css.h:604` | `#define CSS_MAX_PSEUDO_SEL` |
+| `CSS_MEDIA_DEFAULT_HEIGHT` | macro | `include/css.h:1072` | `#define CSS_MEDIA_DEFAULT_HEIGHT` |
+| `CSS_MEDIA_DEFAULT_WIDTH` | macro | `include/css.h:1067` | `#define CSS_MEDIA_DEFAULT_WIDTH` |
+| `CSS_NTH_MAX` | macro | `include/css.h:608` | `#define CSS_NTH_MAX` |
+| `CSS_OBJPOS_PACK` | macro | `include/css.h:417` | `#define CSS_OBJPOS_PACK(x_pm, y_pm)` |
+| `CSS_OBJPOS_X` | macro | `include/css.h:418` | `#define CSS_OBJPOS_X(p)` |
+| `CSS_OBJPOS_Y` | macro | `include/css.h:419` | `#define CSS_OBJPOS_Y(p)` |
+| `CSS_PCT_MAX` | macro | `include/css.h:525` | `#define CSS_PCT_MAX` |
+| `CSS_PSEUDO_AFTER` | macro | `include/css.h:1264` | `#define CSS_PSEUDO_AFTER` |
+| `CSS_PSEUDO_BEFORE` | macro | `include/css.h:1263` | `#define CSS_PSEUDO_BEFORE` |
+| `CSS_PSEUDO_PLACEHOLDER` | macro | `include/css.h:1265` | `#define CSS_PSEUDO_PLACEHOLDER` |
+| `CSS_SHADOW_MAX` | macro | `include/css.h:481` | `#define CSS_SHADOW_MAX` |
+| `CSS_SPACING_MAX` | macro | `include/css.h:480` | `#define CSS_SPACING_MAX` |
+| `CSS_SVG_PAINT_NONE` | macro | `include/css.h:115` | `#define CSS_SVG_PAINT_NONE` |
+| `CSS_URL_MAX` | macro | `include/css.h:117` | `#define CSS_URL_MAX` |
+| `FREEDOM_CSS_H` | macro | `include/css.h:2` | `#define FREEDOM_CSS_H` |
+| `POINTER` | function | `include/css.h:244` | `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);` |
+| `color` | type_alias | `include/css.h:615` | `typedef struct css_style { int color;` |
+| `container` | function | `include/css.h:687` | `* container (Display 3 section 2);` |
+| `css_align` | enum | `include/css.h:36` | `` |
+| `css_align_kw` | enum | `include/css.h:203` | `` |
+| `css_appearance` | enum | `include/css.h:338` | `` |
+| `css_attr` | struct | `include/css.h:1171` | `` |
+| `css_backface` | enum | `include/css.h:466` | `` |
+| `css_bg_attachment` | enum | `include/css.h:367` | `` |
+| `css_bg_clip` | enum | `include/css.h:358` | `` |
+| `css_bg_origin` | enum | `include/css.h:363` | `` |
+| `css_bg_repeat` | enum | `include/css.h:349` | `` |
+| `css_bg_size` | enum | `include/css.h:354` | `` |
+| `css_border_collapse` | enum | `include/css.h:296` | `` |
+| `css_border_style` | enum | `include/css.h:184` | `` |
+| `css_box_sizing` | enum | `include/css.h:177` | `` |
+| `css_caption_side` | enum | `include/css.h:308` | `` |
+| `css_clear` | enum | `include/css.h:222` | `` |
+| `css_color_scheme` | enum | `include/css.h:388` | `` |
+| `css_column_fill` | enum | `include/css.h:457` | `` |
+| `css_column_span` | enum | `include/css.h:462` | `` |
+| `css_content_visibility` | enum | `include/css.h:380` | `` |
+| `css_cursor` | enum | `include/css.h:249` | `` |
+| `css_direction` | enum | `include/css.h:290` | `` |
+| `css_display` | enum | `include/css.h:44` | `` |
+| `css_drop` | struct | `include/css.h:1130` | `` |
+| `css_drop_cause` | enum | `include/css.h:1117` | `` |
+| `css_drop_log` | struct | `include/css.h:1142` | `` |
+| `css_element` | struct | `include/css.h:1181` | `` |
+| `css_empty_cells` | enum | `include/css.h:302` | `` |
+| `css_flex_direction` | enum | `include/css.h:191` | `` |
+| `css_flex_wrap` | enum | `include/css.h:197` | `` |
+| `css_float` | enum | `include/css.h:216` | `` |
+| `css_font_face_at` | function | `include/css.h:1305` | `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);` |
+| `css_font_face_count` | function | `include/css.h:1304` | `size_t css_font_face_count(const css_sheet *sheet);` |
+| `css_font_family` | enum | `include/css.h:135` | `` |
+| `css_font_kerning` | enum | `include/css.h:425` | `` |
+| `css_font_stretch` | enum | `include/css.h:434` | `` |
+| `css_font_variant` | enum | `include/css.h:320` | `` |
+| `css_forced_color_adjust` | enum | `include/css.h:396` | `` |
+| `css_free` | function | `include/css.h:1157` | `void css_free(css_sheet *s);` |
+| `css_grid_flow` | enum | `include/css.h:210` | `` |
+| `css_hyphens` | enum | `include/css.h:326` | `` |
+| `css_image_rendering` | enum | `include/css.h:384` | `` |
+| `css_isolation` | enum | `include/css.h:371` | `` |
 | `css_justify` | enum | `include/css.h:85` | `` |
-| `css_list_pos` | enum | `include/css.h:420` | `` |
-| `css_list_style` | enum | `include/css.h:157` | `` |
-| `css_media` | struct | `include/css.h:1047` | `` |
-| `css_mix_blend` | enum | `include/css.h:400` | `` |
-| `css_object_fit` | enum | `include/css.h:408` | `` |
-| `css_overflow` | enum | `include/css.h:238` | `` |
-| `css_overscroll` | enum | `include/css.h:451` | `` |
-| `css_pct_slot` | enum | `include/css.h:542` | `` |
-| `css_pointer_events` | enum | `include/css.h:343` | `` |
-| `css_position` | enum | `include/css.h:169` | `` |
-| `css_print_color_adjust` | enum | `include/css.h:391` | `` |
-| `css_resize` | enum | `include/css.h:439` | `` |
-| `css_resolve_anim_keyframes` | function | `include/css.h:1312` | `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` |
-| `css_scroll_behavior` | enum | `include/css.h:443` | `` |
-| `css_sel` | struct | `include/css.h:1045` | `` |
-| `css_sheet` | type_alias | `include/css.h:1039` | `typedef struct css_sheet css_sheet;` |
-| `css_sheet_uses_containers` | function | `include/css.h:1089` | `int css_sheet_uses_containers(const css_sheet *sheet);` |
-| `css_sheet_uses_counters` | function | `include/css.h:1082` | `int css_sheet_uses_counters(const css_sheet *sheet);` |
-| `css_sheet_viewport_h` | function | `include/css.h:1085` | `double css_sheet_viewport_h(const css_sheet *sheet);` |
+| `css_list_pos` | enum | `include/css.h:421` | `` |
+| `css_list_style` | enum | `include/css.h:158` | `` |
+| `css_media` | struct | `include/css.h:1048` | `` |
+| `css_mix_blend` | enum | `include/css.h:401` | `` |
+| `css_object_fit` | enum | `include/css.h:409` | `` |
+| `css_overflow` | enum | `include/css.h:239` | `` |
+| `css_overscroll` | enum | `include/css.h:452` | `` |
+| `css_pct_slot` | enum | `include/css.h:543` | `` |
+| `css_pointer_events` | enum | `include/css.h:344` | `` |
+| `css_position` | enum | `include/css.h:170` | `` |
+| `css_print_color_adjust` | enum | `include/css.h:392` | `` |
+| `css_resize` | enum | `include/css.h:440` | `` |
+| `css_resolve_anim_keyframes` | function | `include/css.h:1313` | `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` |
+| `css_scroll_behavior` | enum | `include/css.h:444` | `` |
+| `css_sel` | struct | `include/css.h:1046` | `` |
+| `css_sheet` | type_alias | `include/css.h:1040` | `typedef struct css_sheet css_sheet;` |
+| `css_sheet_uses_containers` | function | `include/css.h:1090` | `int css_sheet_uses_containers(const css_sheet *sheet);` |
+| `css_sheet_uses_counters` | function | `include/css.h:1083` | `int css_sheet_uses_counters(const css_sheet *sheet);` |
+| `css_sheet_viewport_h` | function | `include/css.h:1086` | `double css_sheet_viewport_h(const css_sheet *sheet);` |
 | `css_status` | enum | `include/css.h:30` | `` |
-| `css_style` | struct | `include/css.h:614` | `` |
-| `css_table_layout` | enum | `include/css.h:313` | `` |
-| `css_text_decoration_style` | enum | `include/css.h:282` | `` |
-| `css_text_overflow` | enum | `include/css.h:261` | `` |
-| `css_text_rendering` | enum | `include/css.h:428` | `` |
-| `css_text_transform` | enum | `include/css.h:140` | `` |
-| `css_touch_action` | enum | `include/css.h:447` | `` |
-| `css_ua_heading_em` | function | `include/css.h:1288` | `double css_ua_heading_em(int level);` |
-| `css_user_select` | enum | `include/css.h:331` | `` |
-| `css_valign` | enum | `include/css.h:145` | `` |
-| `css_visibility` | enum | `include/css.h:229` | `` |
-| `css_white_space` | enum | `include/css.h:151` | `` |
-| `css_word_break` | enum | `include/css.h:275` | `` |
-| `cvr_table` | struct | `include/css.h:1252` | `` |
-| `declared` | function | `include/css.h:918` | `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...` |
-| `element` | function | `include/css.h:923` | `* so two different rules matching the same element (e.g. one setting * translate, a more specific one setting...` |
-| `family` | function | `include/css.h:739` | `* LOCAL family (spec/text_shape.md section 7);` |
-| `inherited_px` | function | `include/css.h:1276` | `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...` |
-| `name` | function | `include/css.h:1293` | `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...` |
-| `order` | function | `include/css.h:1159` | `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....` |
-| `palette` | function | `include/css.h:1106` | `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...` |
-| `prefers_dark` | type_alias | `include/css.h:1046` | `typedef struct css_media { int prefers_dark;` |
-| `prop` | type_alias | `include/css.h:1129` | `typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];` |
-| `scaleY` | function | `include/css.h:914` | `* scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);` |
-| `slots` | function | `include/css.h:930` | `* parse time into ALL seven slots (singular matrices fail closed);` |
-| `translate` | function | `include/css.h:913` | `* translate()/translateX()/translateY();` |
+| `css_style` | struct | `include/css.h:615` | `` |
+| `css_table_layout` | enum | `include/css.h:314` | `` |
+| `css_text_decoration_style` | enum | `include/css.h:283` | `` |
+| `css_text_overflow` | enum | `include/css.h:262` | `` |
+| `css_text_rendering` | enum | `include/css.h:429` | `` |
+| `css_text_transform` | enum | `include/css.h:141` | `` |
+| `css_touch_action` | enum | `include/css.h:448` | `` |
+| `css_ua_heading_em` | function | `include/css.h:1289` | `double css_ua_heading_em(int level);` |
+| `css_user_select` | enum | `include/css.h:332` | `` |
+| `css_valign` | enum | `include/css.h:146` | `` |
+| `css_visibility` | enum | `include/css.h:230` | `` |
+| `css_white_space` | enum | `include/css.h:152` | `` |
+| `css_word_break` | enum | `include/css.h:276` | `` |
+| `cvr_table` | struct | `include/css.h:1253` | `` |
+| `declared` | function | `include/css.h:919` | `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...` |
+| `element` | function | `include/css.h:924` | `* so two different rules matching the same element (e.g. one setting * translate, a more specific one setting...` |
+| `family` | function | `include/css.h:740` | `* LOCAL family (spec/text_shape.md section 7);` |
+| `inherited_px` | function | `include/css.h:1277` | `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...` |
+| `name` | function | `include/css.h:1294` | `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...` |
+| `order` | function | `include/css.h:1160` | `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....` |
+| `palette` | function | `include/css.h:1107` | `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...` |
+| `prefers_dark` | type_alias | `include/css.h:1047` | `typedef struct css_media { int prefers_dark;` |
+| `prop` | type_alias | `include/css.h:1130` | `typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];` |
+| `scaleY` | function | `include/css.h:915` | `* scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);` |
+| `slots` | function | `include/css.h:931` | `* parse time into ALL seven slots (singular matrices fail closed);` |
+| `translate` | function | `include/css.h:914` | `* translate()/translateX()/translateY();` |
 | `verbatim` | function | `include/css.h:100` | `* the quoted row strings verbatim (flex_layout parses them);` |
 | `CAR_INLINE_SPEC` | macro | `include/css_atrule.h:18` | `#define CAR_INLINE_SPEC` |
 | `CAR_LAYER_NAME_MAX` | macro | `include/css_atrule.h:17` | `#define CAR_LAYER_NAME_MAX` |
@@ -124,8 +229,9 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `FREEDOM_CSS_COMPUTED_H` | macro | `include/css_computed.h:2` | `#define FREEDOM_CSS_COMPUTED_H` |
 | `ccm_get` | function | `include/css_computed.h:29` | `size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);` |
 | `ccm_input` | struct | `include/css_computed.h:19` | `` |
-| `ccm_property_count` | function | `include/css_computed.h:32` | `size_t ccm_property_count(void);` |
-| `ccm_property_name` | function | `include/css_computed.h:33` | `const char *ccm_property_name(size_t i);` |
+| `ccm_property_count` | function | `include/css_computed.h:35` | `size_t ccm_property_count(void);` |
+| `ccm_property_name` | function | `include/css_computed.h:36` | `const char *ccm_property_name(size_t i);` |
+| `ccm_ua_display` | function | `include/css_computed.h:32` | `const char *ccm_ua_display(const char *tag);` |
 | `CNT_MAX_DECL` | macro | `include/css_counter.h:17` | `#define CNT_MAX_DECL` |
 | `CNT_MAX_INSTANCES` | macro | `include/css_counter.h:18` | `#define CNT_MAX_INSTANCES` |
 | `CNT_NAME_MAX` | macro | `include/css_counter.h:19` | `#define CNT_NAME_MAX` |
@@ -251,51 +357,51 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `FREEDOM_CSS_NEST_H` | macro | `include/css_nest.h:10` | `#define FREEDOM_CSS_NEST_H` |
 | `cn_has_nesting` | function | `include/css_nest.h:27` | `int cn_has_nesting(const char *css, size_t len);` |
 | `cn_status` | enum | `include/css_nest.h:23` | `` |
-| `CSEL_FOLD_MARK` | macro | `include/css_select.h:242` | `#define CSEL_FOLD_MARK` |
-| `CSEL_FOLD_PREFIX` | macro | `include/css_select.h:241` | `#define CSEL_FOLD_PREFIX` |
-| `CSEL_IDENT_SCRATCH` | macro | `include/css_select.h:243` | `#define CSEL_IDENT_SCRATCH` |
-| `CSEL_IS_MAX_ALT` | macro | `include/css_select.h:197` | `#define CSEL_IS_MAX_ALT` |
-| `CSEL_IS_TEXT_MAX` | macro | `include/css_select.h:196` | `#define CSEL_IS_TEXT_MAX` |
+| `CSEL_FOLD_MARK` | macro | `include/css_select.h:245` | `#define CSEL_FOLD_MARK` |
+| `CSEL_FOLD_PREFIX` | macro | `include/css_select.h:244` | `#define CSEL_FOLD_PREFIX` |
+| `CSEL_IDENT_SCRATCH` | macro | `include/css_select.h:246` | `#define CSEL_IDENT_SCRATCH` |
+| `CSEL_IS_MAX_ALT` | macro | `include/css_select.h:200` | `#define CSEL_IS_MAX_ALT` |
+| `CSEL_IS_TEXT_MAX` | macro | `include/css_select.h:199` | `#define CSEL_IS_TEXT_MAX` |
 | `CSS_MAX_CLASSES_PER_SEL` | macro | `include/css_select.h:28` | `#define CSS_MAX_CLASSES_PER_SEL` |
-| `CSS_MAX_SUB_SELS` | macro | `include/css_select.h:88` | `#define CSS_MAX_SUB_SELS` |
-| `CSS_SUB_MAX_ATTRS` | macro | `include/css_select.h:89` | `#define CSS_SUB_MAX_ATTRS` |
-| `CSS_SUB_MAX_PSEUDOS` | macro | `include/css_select.h:90` | `#define CSS_SUB_MAX_PSEUDOS` |
+| `CSS_MAX_SUB_SELS` | macro | `include/css_select.h:87` | `#define CSS_MAX_SUB_SELS` |
+| `CSS_SUB_MAX_ATTRS` | macro | `include/css_select.h:88` | `#define CSS_SUB_MAX_ATTRS` |
+| `CSS_SUB_MAX_PSEUDOS` | macro | `include/css_select.h:89` | `#define CSS_SUB_MAX_PSEUDOS` |
 | `CSS_TOK_MAX` | macro | `include/css_select.h:27` | `#define CSS_TOK_MAX` |
 | `FREEDOM_CSS_SELECT_H` | macro | `include/css_select.h:2` | `#define FREEDOM_CSS_SELECT_H` |
-| `comb` | type_alias | `include/css_select.h:144` | `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];` |
-| `conservative` | function | `include/css_select.h:228` | `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...` |
-| `csel_anc_reject` | function | `include/css_select.h:221` | `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)` |
-| `csel_ci_eq` | function | `include/css_select.h:270` | `static inline int csel_ci_eq(const char *a, const char *b)` |
-| `csel_ci_starts` | function | `include/css_select.h:279` | `static inline int csel_ci_starts(const char *a, const char *p)` |
-| `csel_compact_dup` | function | `include/css_select.h:178` | `css_sel *csel_compact_dup(const css_sel *sel);` |
-| `csel_compact_size` | function | `include/css_select.h:173` | `size_t csel_compact_size(int nparts);` |
-| `csel_decl_end` | function | `include/css_select.h:262` | `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);` |
-| `csel_element_feature_bits` | function | `include/css_select.h:220` | `unsigned long long csel_element_feature_bits(const css_element *e);` |
-| `csel_emit_utf8` | function | `include/css_select.h:246` | `size_t csel_emit_utf8(unsigned int cp, char *out);` |
-| `csel_escape_len` | function | `include/css_select.h:250` | `size_t csel_escape_len(const char *s, size_t i, size_t b);` |
-| `csel_expand_is` | function | `include/css_select.h:202` | `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);` |
-| `csel_ident_ch` | function | `include/css_select.h:307` | `static inline int csel_ident_ch(char c)` |
-| `csel_ident_eq` | function | `include/css_select.h:254` | `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);` |
-| `csel_ident_fold` | function | `include/css_select.h:252` | `void csel_ident_fold(const char *src, size_t len, char *dst);` |
-| `csel_is_alt` | struct | `include/css_select.h:198` | `` |
-| `csel_lower_ch` | function | `include/css_select.h:266` | `static inline char csel_lower_ch(char c)` |
-| `csel_matches` | function | `include/css_select.h:212` | `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...` |
-| `csel_parse` | function | `include/css_select.h:182` | `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);` |
-| `csel_read_ident` | function | `include/css_select.h:257` | `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);` |
-| `csel_span_eq` | function | `include/css_select.h:288` | `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)` |
-| `csel_substr` | function | `include/css_select.h:299` | `static inline int csel_substr(const char *hay, const char *needle, int ci)` |
-| `csel_unescape` | function | `include/css_select.h:248` | `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);` |
-| `css_attr_match` | struct | `include/css_select.h:93` | `` |
-| `css_compound` | struct | `include/css_select.h:127` | `` |
-| `css_pseudo_match` | struct | `include/css_select.h:117` | `` |
-| `css_sel` | struct | `include/css_select.h:144` | `` |
-| `css_sub_sel` | struct | `include/css_select.h:100` | `` |
-| `identifier` | function | `include/css_select.h:234` | `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...` |
-| `kind` | type_alias | `include/css_select.h:117` | `typedef struct css_pseudo_match { int kind;` |
-| `name` | type_alias | `include/css_select.h:93` | `typedef struct css_attr_match { char name[CSS_TOK_MAX];` |
-| `tag` | type_alias | `include/css_select.h:99` | `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];` |
-| `tag` | type_alias | `include/css_select.h:127` | `typedef struct css_compound { char tag[CSS_TOK_MAX];` |
-| `text` | type_alias | `include/css_select.h:198` | `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];` |
+| `comb` | type_alias | `include/css_select.h:147` | `typedef struct css_sel { int comb[CSS_MAX_COMPOUNDS];` |
+| `conservative` | function | `include/css_select.h:231` | `* Pure and conservative (anything unrecognised answers 1). A selector that answers 0 matches * from the element's...` |
+| `csel_anc_reject` | function | `include/css_select.h:224` | `static inline int csel_anc_reject(const css_sel *sel, const css_element *el)` |
+| `csel_ci_eq` | function | `include/css_select.h:273` | `static inline int csel_ci_eq(const char *a, const char *b)` |
+| `csel_ci_starts` | function | `include/css_select.h:282` | `static inline int csel_ci_starts(const char *a, const char *p)` |
+| `csel_compact_dup` | function | `include/css_select.h:181` | `css_sel *csel_compact_dup(const css_sel *sel);` |
+| `csel_compact_size` | function | `include/css_select.h:176` | `size_t csel_compact_size(int nparts);` |
+| `csel_decl_end` | function | `include/css_select.h:265` | `size_t csel_decl_end(const char *s, size_t i, size_t b, int stop_brace);` |
+| `csel_element_feature_bits` | function | `include/css_select.h:223` | `unsigned long long csel_element_feature_bits(const css_element *e);` |
+| `csel_emit_utf8` | function | `include/css_select.h:249` | `size_t csel_emit_utf8(unsigned int cp, char *out);` |
+| `csel_escape_len` | function | `include/css_select.h:253` | `size_t csel_escape_len(const char *s, size_t i, size_t b);` |
+| `csel_expand_is` | function | `include/css_select.h:205` | `int csel_expand_is(const char *s, size_t a, size_t b, csel_is_alt *out, size_t cap, size_t *nout);` |
+| `csel_ident_ch` | function | `include/css_select.h:310` | `static inline int csel_ident_ch(char c)` |
+| `csel_ident_eq` | function | `include/css_select.h:257` | `int csel_ident_eq(const char *stored, const char *tok, size_t tlen);` |
+| `csel_ident_fold` | function | `include/css_select.h:255` | `void csel_ident_fold(const char *src, size_t len, char *dst);` |
+| `csel_is_alt` | struct | `include/css_select.h:201` | `` |
+| `csel_lower_ch` | function | `include/css_select.h:269` | `static inline char csel_lower_ch(char c)` |
+| `csel_matches` | function | `include/css_select.h:215` | `int csel_matches(const css_sel *sel, const css_element *el, const char *target_id, int allow_pseudo_el, int...` |
+| `csel_parse` | function | `include/css_select.h:185` | `int csel_parse(const char *s, size_t a, size_t b, css_sel *sel);` |
+| `csel_read_ident` | function | `include/css_select.h:260` | `int csel_read_ident(const char *s, size_t *ip, size_t b, char *dst, int lower);` |
+| `csel_span_eq` | function | `include/css_select.h:291` | `static inline int csel_span_eq(const char *a, const char *b, size_t n, int ci)` |
+| `csel_substr` | function | `include/css_select.h:302` | `static inline int csel_substr(const char *hay, const char *needle, int ci)` |
+| `csel_unescape` | function | `include/css_select.h:251` | `void csel_unescape(char *dst, size_t cap, const char *src, size_t n);` |
+| `css_attr_match` | struct | `include/css_select.h:92` | `` |
+| `css_compound` | struct | `include/css_select.h:130` | `` |
+| `css_pseudo_match` | struct | `include/css_select.h:120` | `` |
+| `css_sel` | struct | `include/css_select.h:147` | `` |
+| `css_sub_sel` | struct | `include/css_select.h:99` | `` |
+| `identifier` | function | `include/css_select.h:237` | `* A selector identifier (tag, .class, #id) is read with CSS escapes decoded * (`.md\:flex` is the class "md:flex")...` |
+| `kind` | type_alias | `include/css_select.h:120` | `typedef struct css_pseudo_match { int kind;` |
+| `name` | type_alias | `include/css_select.h:92` | `typedef struct css_attr_match { char name[CSS_TOK_MAX];` |
+| `tag` | type_alias | `include/css_select.h:98` | `typedef struct css_sub_sel { char tag[CSS_TOK_MAX];` |
+| `tag` | type_alias | `include/css_select.h:130` | `typedef struct css_compound { char tag[CSS_TOK_MAX];` |
+| `text` | type_alias | `include/css_select.h:201` | `typedef struct csel_is_alt { char text[CSEL_IS_TEXT_MAX];` |
 | `FREEDOM_CSS_TEXT_H` | macro | `include/css_text.h:2` | `#define FREEDOM_CSS_TEXT_H` |
 | `ct_emit_spacing` | function | `include/css_text.h:24` | `int ct_emit_spacing(css_decl *dst, int cap, int slot, const char *val);` |
 | `ct_expand_shadow` | function | `include/css_text.h:25` | `int ct_expand_shadow(const char *val, css_decl *dst, int cap);` |
@@ -390,111 +496,5 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `tree` | function | `include/dom.h:59` | `* tree (the index only grows, so a node a script removed is still registered and must not be * found);` |
 | `valid` | function | `include/dom.h:156` | `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...` |
 | `DD_FIELD_MAX` | macro | `include/dom_debug.h:28` | `#define DD_FIELD_MAX` |
-| `FREEDOM_DOM_DEBUG_H` | macro | `include/dom_debug.h:2` | `#define FREEDOM_DOM_DEBUG_H` |
-| `dd_format` | function | `include/dom_debug.h:36` | `size_t dd_format(const rd_doc *doc, char *out, size_t cap);` |
-| `dd_format_css` | function | `include/dom_debug.h:41` | `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap);` |
-| `DL_ERR_OVERFLOW` | function | `include/download.h:56` | `* DL_ERR_OVERFLOW (out left empty). url/content_disposition NULL => absent. */ dl_status dl_pick_name(const char...` |
-| `DL_FALLBACK_NAME` | macro | `include/download.h:30` | `#define DL_FALLBACK_NAME` |
-| `DL_MAX_BYTES` | macro | `include/download.h:31` | `#define DL_MAX_BYTES` |
-| `DL_NAME_MAX` | macro | `include/download.h:29` | `#define DL_NAME_MAX` |
-| `FREEDOM_DOWNLOAD_H` | macro | `include/download.h:2` | `#define FREEDOM_DOWNLOAD_H` |
-| `basename` | function | `include/download.h:61` | `* sanitized basename (a name still containing '/' is rejected => DL_ERR_OVERFLOW, * so the path can never escape...` |
-| `dl_should_download` | function | `include/download.h:43` | `int dl_should_download(const char *content_type, const char *content_disposition);` |
-| `dl_status` | enum | `include/download.h:33` | `` |
-| `literal` | function | `include/download.h:47` | `* a static string literal (never freed). */ const char *dl_ext_for_type(const char *content_type);` |
-| `EK_MAX_BYTES` | macro | `include/exact_key.h:15` | `#define EK_MAX_BYTES` |
-| `FREEDOM_EXACT_KEY_H` | macro | `include/exact_key.h:2` | `#define FREEDOM_EXACT_KEY_H` |
-| `ek_equal` | function | `include/exact_key.h:34` | `int ek_equal(const ek_key *a, const ek_key *b);` |
-| `ek_free` | function | `include/exact_key.h:40` | `void ek_free(ek_key *k);` |
-| `ek_init` | function | `include/exact_key.h:24` | `void ek_init(ek_key *k);` |
-| `ek_key` | struct | `include/exact_key.h:17` | `` |
-| `ek_put` | function | `include/exact_key.h:31` | `void ek_put(ek_key *k, const void *p, size_t len);` |
-| `ek_reset` | function | `include/exact_key.h:27` | `void ek_reset(ek_key *k);` |
-| `ek_swap` | function | `include/exact_key.h:37` | `void ek_swap(ek_key *a, ek_key *b);` |
-| `FBC_BASE_MAX` | macro | `include/fb_cmdline.h:17` | `#define FBC_BASE_MAX` |
-| `FBC_ENTRY_MAX` | macro | `include/fb_cmdline.h:16` | `#define FBC_ENTRY_MAX` |
-| `FBC_HIST_MAX` | macro | `include/fb_cmdline.h:15` | `#define FBC_HIST_MAX` |
-| `FBC_LIST_NAMES` | macro | `include/fb_cmdline.h:18` | `#define FBC_LIST_NAMES` |
-| `FREEDOM_FB_CMDLINE_H` | macro | `include/fb_cmdline.h:2` | `#define FREEDOM_FB_CMDLINE_H` |
-| `fbc_complete_pick` | function | `include/fb_cmdline.h:51` | `size_t fbc_complete_pick(const char *names, const char *prefix, size_t plen, char *ins, size_t ins_cap, char *list...` |
-| `fbc_complete_split` | function | `include/fb_cmdline.h:42` | `long fbc_complete_split(const char *text, size_t n, char *base, size_t cap, size_t *prefix_off);` |
-| `fbc_filter` | enum | `include/fb_cmdline.h:54` | `` |
-| `fbc_filter_label` | function | `include/fb_cmdline.h:64` | `const char *fbc_filter_label(int filter);` |
-| `fbc_filter_next` | function | `include/fb_cmdline.h:63` | `int fbc_filter_next(int filter);` |
-| `fbc_filter_passes` | function | `include/fb_cmdline.h:62` | `int fbc_filter_passes(int filter, int level);` |
-| `fbc_history` | struct | `include/fb_cmdline.h:20` | `` |
-| `fbc_history_free` | function | `include/fb_cmdline.h:28` | `void fbc_history_free(fbc_history *h);` |
-| `fbc_history_init` | function | `include/fb_cmdline.h:27` | `void fbc_history_init(fbc_history *h);` |
-| `fbc_history_next` | function | `include/fb_cmdline.h:38` | `const char *fbc_history_next(fbc_history *h);` |
-| `fbc_history_prev` | function | `include/fb_cmdline.h:35` | `const char *fbc_history_prev(fbc_history *h, const char *cur, size_t curlen);` |
-| `fbc_history_push` | function | `include/fb_cmdline.h:31` | `int fbc_history_push(fbc_history *h, const char *text, size_t len);` |
-| `fbc_names_expr` | function | `include/fb_cmdline.h:46` | `size_t fbc_names_expr(const char *base, char *out, size_t cap);` |
-| `FBP_EXPR_MAX` | macro | `include/fb_panes.h:31` | `#define FBP_EXPR_MAX` |
-| `FBP_SELECTOR_MAX` | macro | `include/fb_panes.h:30` | `#define FBP_SELECTOR_MAX` |
-| `FREEDOM_FB_PANES_H` | macro | `include/fb_panes.h:2` | `#define FREEDOM_FB_PANES_H` |
-| `fbp_expr` | function | `include/fb_panes.h:57` | `size_t fbp_expr(int tab, const char *sel, size_t n, char *out, size_t cap);` |
-| `fbp_is_pane` | function | `include/fb_panes.h:49` | `int fbp_is_pane(int tab);` |
-| `fbp_js_quote` | function | `include/fb_panes.h:53` | `size_t fbp_js_quote(const char *s, size_t n, char *out, size_t cap);` |
-| `fbp_tab` | enum | `include/fb_panes.h:17` | `` |
-| `fbp_tab_at` | function | `include/fb_panes.h:46` | `int fbp_tab_at(double x, double cell_w, double pad_cells);` |
-| `fbp_tab_from_name` | function | `include/fb_panes.h:37` | `int fbp_tab_from_name(const char *name);` |
-| `fbp_tab_label` | function | `include/fb_panes.h:34` | `const char *fbp_tab_label(int tab);` |
-| `fbp_tab_span` | function | `include/fb_panes.h:43` | `void fbp_tab_span(int tab, double cell_w, double pad_cells, double *x, double *w);` |
-| `fbp_tab_wrap` | function | `include/fb_panes.h:40` | `int fbp_tab_wrap(int tab, int dir);` |
-| `FREEDOM_FIND_TEXT_H` | macro | `include/find_text.h:8` | `#define FREEDOM_FIND_TEXT_H` |
-| `FT_MATCH_MAX` | macro | `include/find_text.h:18` | `#define FT_MATCH_MAX` |
-| `FT_QUERY_MAX` | macro | `include/find_text.h:17` | `#define FT_QUERY_MAX` |
-| `end` | type_alias | `include/find_text.h:31` | `typedef struct ft_match { ft_pos start, end;` |
-| `exist` | function | `include/find_text.h:42` | `* cap matches exist (truncated may be NULL). */ ft_status ft_search(const ft_piece *pieces, size_t n, const uint32_t...` |
-| `find_text` | function | `include/find_text.h:2` | `* find_text (ft_) -- find in page over the rendered text (spec/find_text.md). * * Pure: no I/O, no global state...` |
-| `ft_compile` | function | `include/find_text.h:39` | `size_t ft_compile(const char *q, size_t qlen, uint32_t *out, size_t cap);` |
-| `ft_fold` | function | `include/find_text.h:35` | `uint32_t ft_fold(uint32_t cp);` |
-| `ft_match` | struct | `include/find_text.h:31` | `` |
-| `ft_piece` | struct | `include/find_text.h:24` | `` |
-| `ft_pos` | struct | `include/find_text.h:30` | `` |
-| `ft_span` | struct | `include/find_text.h:32` | `` |
-| `ft_spans` | function | `include/find_text.h:48` | `size_t ft_spans(const ft_piece *pieces, size_t n, const ft_match *m, size_t nm, ft_span *out, size_t cap);` |
-| `ft_status` | enum | `include/find_text.h:20` | `` |
-| `ft_step` | function | `include/find_text.h:53` | `long ft_step(long cur, size_t n, int dir);` |
-| `match` | type_alias | `include/find_text.h:32` | `typedef struct ft_span { size_t piece, start, end, match;` |
-| `piece` | type_alias | `include/find_text.h:29` | `typedef struct ft_pos { size_t piece;` |
-| `written` | function | `include/find_text.h:38` | `* number of code points written (<= cap, <= FT_QUERY_MAX);` |
-| `FREEDOM_FLEX_LAYOUT_H` | macro | `include/flex_layout.h:2` | `#define FREEDOM_FLEX_LAYOUT_H` |
-| `FX_AREA_MAX_CELLS` | macro | `include/flex_layout.h:164` | `#define FX_AREA_MAX_CELLS` |
-| `FX_AREA_MAX_COLS` | macro | `include/flex_layout.h:163` | `#define FX_AREA_MAX_COLS` |
-| `FX_AREA_MAX_ROWS` | macro | `include/flex_layout.h:162` | `#define FX_AREA_MAX_ROWS` |
-| `FX_AREA_NAME_MAX` | macro | `include/flex_layout.h:165` | `#define FX_AREA_NAME_MAX` |
-| `FX_ERR_NULL_ARG` | function | `include/flex_layout.h:264` | `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);` |
-| `FX_FLOAT_MIN_LINE` | macro | `include/flex_layout.h:244` | `#define FX_FLOAT_MIN_LINE` |
-| `FX_GL_AUTO` | macro | `include/flex_layout.h:123` | `#define FX_GL_AUTO` |
-| `FX_GL_LINE_MAX` | macro | `include/flex_layout.h:126` | `#define FX_GL_LINE_MAX` |
-| `FX_GL_SPAN_BASE` | macro | `include/flex_layout.h:124` | `#define FX_GL_SPAN_BASE` |
-| `FX_GL_SPAN_MAX` | macro | `include/flex_layout.h:125` | `#define FX_GL_SPAN_MAX` |
-| `FX_GRID_COLS_MAX` | macro | `include/flex_layout.h:148` | `#define FX_GRID_COLS_MAX` |
-| `FX_MAUTO_BOTTOM` | macro | `include/flex_layout.h:374` | `#define FX_MAUTO_BOTTOM` |
-| `FX_MAUTO_TOP` | macro | `include/flex_layout.h:373` | `#define FX_MAUTO_TOP` |
-| `FX_MAX_COLUMNS` | macro | `include/flex_layout.h:306` | `#define FX_MAX_COLUMNS` |
-| `FX_MAX_ITEMS` | macro | `include/flex_layout.h:28` | `#define FX_MAX_ITEMS` |
-| `basis` | type_alias | `include/flex_layout.h:40` | `typedef struct fx_item { double basis;` |
-| `bottom` | type_alias | `include/flex_layout.h:250` | `typedef struct fx_float_rect { double top, bottom;` |
-| `cols` | type_alias | `include/flex_layout.h:170` | `typedef struct fx_area_map { int rows, cols;` |
-| `fx_area_map` | struct | `include/flex_layout.h:170` | `` |
-| `fx_auto_min_size` | function | `include/flex_layout.h:301` | `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);` |
-| `fx_autofill_count` | function | `include/flex_layout.h:145` | `size_t fx_autofill_count(double avail, double gap, double minw);` |
-| `fx_cross_offset` | function | `include/flex_layout.h:390` | `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);` |
-| `fx_float_rect` | struct | `include/flex_layout.h:250` | `` |
-| `fx_grid_area_hash` | function | `include/flex_layout.h:179` | `unsigned fx_grid_area_hash(const char *name);` |
-| `fx_grid_cell` | function | `include/flex_layout.h:78` | `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);` |
-| `fx_grid_column_count` | function | `include/flex_layout.h:155` | `int fx_grid_column_count(int flow, int cols, int rows, size_t items);` |
-| `fx_grid_line_parse` | function | `include/flex_layout.h:133` | `int fx_grid_line_parse(const char *v, int *start, int *end);` |
-| `fx_grid_line_resolve` | function | `include/flex_layout.h:138` | `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);` |
-| `fx_hypothetical` | function | `include/flex_layout.h:49` | `double fx_hypothetical(double basis, double min, double max);` |
-| `fx_item` | struct | `include/flex_layout.h:40` | `` |
-| `fx_justify` | enum | `include/flex_layout.h:30` | `` |
-| `fx_justify_name` | function | `include/flex_layout.h:357` | `const char *fx_justify_name(fx_justify j);` |
-| `fx_result` | struct | `include/flex_layout.h:52` | `` |
-| `fx_status` | enum | `include/flex_layout.h:57` | `` |
-| `height` | function | `include/flex_layout.h:363` | `* used height (h_out);` |
-| `it` | function | `include/flex_layout.h:380` | `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...` |
 
 Next: [SYMBOLS_p6.md](SYMBOLS_p6.md)

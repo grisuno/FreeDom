@@ -38,8 +38,10 @@ flowchart LR
     n_include_box_tree_h__BT_MAUTO_RIGHT(["BT_MAUTO_RIGHT"])
     n_gui_bui_boxes_c__children["bui_boxes.children"]
     n_gui_bui_boxes_c__columns["bui_boxes.columns"]
+    n_src_mse_player_c__track["mse_player.track"]
     n_include_box_tree_h__BT_MAUTO_RIGHT -.-> n_gui_bui_boxes_c__children
     n_include_box_tree_h__BT_MAUTO_RIGHT -.-> n_gui_bui_boxes_c__columns
+    n_include_box_tree_h__BT_MAUTO_RIGHT -.-> n_src_mse_player_c__track
 ```
 
 ## Structs
@@ -702,6 +704,6 @@ bt_node.mauto bits (same values as page_view's PV_MAUTO_*).
 #define BT_MAUTO_RIGHT
 ```
 
-*Calls:* [`children`](gui.bui_boxes.c.md#children), [`columns`](gui.bui_boxes.c.md#columns)
+*Calls:* [`children`](gui.bui_boxes.c.md#children), [`columns`](gui.bui_boxes.c.md#columns), [`track`](src.mse_player.c.md#track)
 
 ---

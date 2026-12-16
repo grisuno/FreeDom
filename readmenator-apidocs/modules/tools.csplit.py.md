@@ -1,6 +1,6 @@
 # `tools.csplit`
 
-> Source: [tools/csplit.py:1](../../tools/csplit.py#L1) | language `py` | coverage 16.7% | [API index](../index.md)
+> Source: [tools/csplit.py:1](../../tools/csplit.py#L1) | language `py` | coverage 33.3% | [API index](../index.md)
 
 Split one C translation unit into several by contract (CLAUDE.md section 3, anti-monolith).
 
@@ -60,13 +60,17 @@ def skip_ws_comments(j)
 def strip_comments(s)
 ```
 
+Removes C-style block comments (never inside a string) and a leading BOM into a fresh NUL-terminated buffer; each comment becomes one space.
+
+NULL on OOM. Caller frees.
+
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `s` |  |  |  |
 
-*Called by:* [`css_parse_logged`](src.css_rebase.c.md#css_parse_logged)
+> **Inherited:** Documentation from [`strip_comments`](#strip_comments) (src/css_internal.h:474).
 
 ---
 

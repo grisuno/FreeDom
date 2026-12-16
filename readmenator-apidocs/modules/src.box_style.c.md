@@ -231,7 +231,7 @@ bx_status bx_parse_display(const char *token, bx_display *out)
 
 ### `bx_place`
 
-`function` | [src/box_style.c:271](../../src/box_style.c#L271)
+`function` | [src/box_style.c:277](../../src/box_style.c#L277)
 
 ```c
 bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center, double avail_w)
@@ -257,7 +257,7 @@ bx_hplace bx_place(double inset_l, double inset_r, double width_cap, int center,
 
 ### `bx_width_cap`
 
-`function` | [src/box_style.c:288](../../src/box_style.c#L288)
+`function` | [src/box_style.c:294](../../src/box_style.c#L294)
 
 ```c
 double bx_width_cap(int w_px, int w_pct, double avail_w)
@@ -277,7 +277,7 @@ Never negative. Pure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_width_cap`](#bx_width_cap) (include/box_style.h:182).
+> **Inherited:** Documentation from [`bx_width_cap`](#bx_width_cap) (include/box_style.h:183).
 
 *Calls:* [`CSS_LEN_IS_INTRINSIC`](include.css.h.md#css_len_is_intrinsic), [`bx_lp_px`](#bx_lp_px)
 
@@ -289,7 +289,7 @@ Never negative. Pure.
 
 ### `take`
 
-`function` | [src/box_style.c:295](../../src/box_style.c#L295)
+`function` | [src/box_style.c:301](../../src/box_style.c#L301)
 
 ```c
 * caller has to take (Sizing 3 section 5.1), so to a resolver that only sums a * px and a percentage half they read exactly like `auto` -- no declared width. * Letting the sentinel through would have
@@ -311,7 +311,7 @@ Never negative. Pure.
 
 ### `bx_width_cap2`
 
-`function` | [src/box_style.c:313](../../src/box_style.c#L313)
+`function` | [src/box_style.c:319](../../src/box_style.c#L319)
 
 ```c
 double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w)
@@ -333,7 +333,7 @@ Pure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_width_cap2`](#bx_width_cap2) (include/box_style.h:187).
+> **Inherited:** Documentation from [`bx_width_cap2`](#bx_width_cap2) (include/box_style.h:188).
 
 *Calls:* [`bx_width_cap`](#bx_width_cap)
 
@@ -343,7 +343,7 @@ Pure.
 
 ### `bx_replaced_box`
 
-`function` | [src/box_style.c:321](../../src/box_style.c#L321)
+`function` | [src/box_style.c:327](../../src/box_style.c#L327)
 
 ```c
 int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double avail_w, double *out_w, double *out_h)
@@ -380,7 +380,7 @@ caller's own fallback in place rather than inventing a height. Pure.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`bx_replaced_box`](#bx_replaced_box) (include/box_style.h:206).
+> **Inherited:** Documentation from [`bx_replaced_box`](#bx_replaced_box) (include/box_style.h:207).
 
 *Calls:* [`bx_width_cap`](#bx_width_cap)
 
@@ -390,7 +390,7 @@ caller's own fallback in place rather than inventing a height. Pure.
 
 ### `bx_border_box_h`
 
-`function` | [src/box_style.c:335](../../src/box_style.c#L335)
+`function` | [src/box_style.c:341](../../src/box_style.c#L341)
 
 ```c
 double bx_border_box_h(double declared_h, int border_box, double pad_t, double pad_b, double bord_t, double bord_b)
@@ -417,7 +417,7 @@ capped and heights are set. Pure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_border_box_h`](#bx_border_box_h) (include/box_style.h:220).
+> **Inherited:** Documentation from [`bx_border_box_h`](#bx_border_box_h) (include/box_style.h:221).
 
 ---
 
@@ -425,7 +425,7 @@ capped and heights are set. Pure.
 
 ### `bx_pct_block_size`
 
-`function` | [src/box_style.c:346](../../src/box_style.c#L346)
+`function` | [src/box_style.c:352](../../src/box_style.c#L352)
 
 ```c
 double bx_pct_block_size(int px_val, int pct_pm, double cb_h)
@@ -447,7 +447,7 @@ double bx_pct_block_size(int px_val, int pct_pm, double cb_h)
 
 ### `bx_definite_content_h`
 
-`function` | [src/box_style.c:352](../../src/box_style.c#L352)
+`function` | [src/box_style.c:358](../../src/box_style.c#L358)
 
 ```c
 double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges)
@@ -471,7 +471,7 @@ double bx_definite_content_h(double h, double min_h, double max_h, int border_bo
 
 ### `bx_content_clipped`
 
-`function` | [src/box_style.c:361](../../src/box_style.c#L361)
+`function` | [src/box_style.c:367](../../src/box_style.c#L367)
 
 ```c
 int bx_content_clipped(int overflow_x, int overflow_y)
@@ -494,7 +494,7 @@ int bx_content_clipped(int overflow_x, int overflow_y)
 
 ### `bx_rel_shift`
 
-`function` | [src/box_style.c:372](../../src/box_style.c#L372)
+`function` | [src/box_style.c:378](../../src/box_style.c#L378)
 
 ```c
 double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis)
@@ -516,7 +516,7 @@ position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_rel_shift`](#bx_rel_shift) (include/box_style.h:273).
+> **Inherited:** Documentation from [`bx_rel_shift`](#bx_rel_shift) (include/box_style.h:274).
 
 *Calls:* [`bx_lp_px`](#bx_lp_px)
 
@@ -526,7 +526,7 @@ position:relative (CSS 2.1 9.4.3): the shift of one axis from its two insets (px
 
 ### `bx_lp_px`
 
-`function` | [src/box_style.c:378](../../src/box_style.c#L378)
+`function` | [src/box_style.c:384](../../src/box_style.c#L384)
 
 ```c
 double bx_lp_px(int px_val, int pct_pm, double basis)
@@ -556,7 +556,7 @@ usable length contributes nothing while the absolute half survives. Pure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_lp_px`](#bx_lp_px) (include/box_style.h:267).
+> **Inherited:** Documentation from [`bx_lp_px`](#bx_lp_px) (include/box_style.h:268).
 
 *Called by:* [`bx_background_layer`](#bx_background_layer), [`bx_rel_shift`](#bx_rel_shift), [`bx_width_cap`](#bx_width_cap)
 
@@ -566,7 +566,7 @@ usable length contributes nothing while the absolute half survives. Pure.
 
 ### `bx_content_cap`
 
-`function` | [src/box_style.c:389](../../src/box_style.c#L389)
+`function` | [src/box_style.c:395](../../src/box_style.c#L395)
 
 ```c
 double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r)
@@ -589,7 +589,7 @@ With border_box set, the declared width includes the horizontal padding and bord
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_content_cap`](#bx_content_cap) (include/box_style.h:281).
+> **Inherited:** Documentation from [`bx_content_cap`](#bx_content_cap) (include/box_style.h:282).
 
 *Called by:* [`bx_border_span`](#bx_border_span)
 
@@ -599,7 +599,7 @@ With border_box set, the declared width includes the horizontal padding and bord
 
 ### `bx_flex_min_clamp`
 
-`function` | [src/box_style.c:400](../../src/box_style.c#L400)
+`function` | [src/box_style.c:406](../../src/box_style.c#L406)
 
 ```c
 double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h)
@@ -621,7 +621,7 @@ Pure.
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_flex_min_clamp`](#bx_flex_min_clamp) (include/box_style.h:304).
+> **Inherited:** Documentation from [`bx_flex_min_clamp`](#bx_flex_min_clamp) (include/box_style.h:305).
 
 ---
 
@@ -629,7 +629,7 @@ Pure.
 
 ### `bx_border_span`
 
-`function` | [src/box_style.c:407](../../src/box_style.c#L407)
+`function` | [src/box_style.c:413](../../src/box_style.c#L413)
 
 ```c
 double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r)
@@ -652,7 +652,7 @@ CSS 2.1 10.3.3 / CSS Sizing 3 box-sizing: a content-box [`width`](include.chrome
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_border_span`](#bx_border_span) (include/box_style.h:292).
+> **Inherited:** Documentation from [`bx_border_span`](#bx_border_span) (include/box_style.h:293).
 
 *Calls:* [`bx_content_cap`](#bx_content_cap)
 
@@ -662,7 +662,7 @@ CSS 2.1 10.3.3 / CSS Sizing 3 box-sizing: a content-box [`width`](include.chrome
 
 ### `bx_background_layer`
 
-`function` | [src/box_style.c:426](../../src/box_style.c#L426)
+`function` | [src/box_style.c:432](../../src/box_style.c#L432)
 
 ```c
 int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y)
@@ -688,7 +688,7 @@ int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, dou
 
 ### `bx_display_name`
 
-`function` `const` | [src/box_style.c:465](../../src/box_style.c#L465)
+`function` `const` | [src/box_style.c:471](../../src/box_style.c#L471)
 
 ```c
 const char *bx_display_name(bx_display d)
@@ -714,7 +714,7 @@ Never NULL; an unknown enum value yields "inline".
 
 ### `bx_flex_max_clamp`
 
-`function` | [src/box_style.c:478](../../src/box_style.c#L478)
+`function` | [src/box_style.c:484](../../src/box_style.c#L484)
 
 ```c
 double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h)
@@ -734,7 +734,7 @@ Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hy
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_flex_max_clamp`](#bx_flex_max_clamp) (include/box_style.h:298).
+> **Inherited:** Documentation from [`bx_flex_max_clamp`](#bx_flex_max_clamp) (include/box_style.h:299).
 
 ---
 
@@ -742,7 +742,7 @@ Flexbox 1 9.2.3: an item's OUTER flex base size clamped by its max-width (the hy
 
 ### `bx_place_ex`
 
-`function` | [src/box_style.c:485](../../src/box_style.c#L485)
+`function` | [src/box_style.c:491](../../src/box_style.c#L491)
 
 ```c
 bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int center, double avail_w, int has_decl_width)
@@ -771,7 +771,7 @@ bx_hplace bx_place_ex(double inset_l, double inset_r, double width_cap, int cent
 
 ### `bx_line_height_px`
 
-`function` | [src/box_style.c:495](../../src/box_style.c#L495)
+`function` | [src/box_style.c:501](../../src/box_style.c#L501)
 
 ```c
 double bx_line_height_px(int line_scale, double font_px)
@@ -788,7 +788,7 @@ The used line-height in px of text at font_px for a css line_scale value (spec/b
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`bx_line_height_px`](#bx_line_height_px) (include/box_style.h:239).
+> **Inherited:** Documentation from [`bx_line_height_px`](#bx_line_height_px) (include/box_style.h:240).
 
 ---
 

@@ -1,11 +1,11 @@
 # `src/css_internal.h`
 
-> Source: [src/css_internal.h:1](../../src/css_internal.h#L1) | language `h` | coverage 9.6% | [API index](../index.md)
+> Source: [src/css_internal.h:1](../../src/css_internal.h#L1) | language `h` | coverage 10.1% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`css_rule`](#css_rule), [`css_sheet`](#css_sheet), [`len_rebase_ctx`](#len_rebase_ctx), [`css_match`](#css_match), [`css_cand`](#css_cand)
-- **Functions:** [`emit`](#emit), [`var`](#var), [`css_decl`](#css_decl), [`through`](#through), [`parse_num`](#parse_num), [`interp_color`](#interp_color), [`color_ok`](#color_ok), [`css_wide_keyword`](#css_wide_keyword), [`bg_alpha_of`](#bg_alpha_of), [`interp_bg`](#interp_bg), [`expand_bg_image`](#expand_bg_image), [`expand_background`](#expand_background), [`emit_len`](#emit_len), [`expand_box4`](#expand_box4), [`expand_box2`](#expand_box2), [`interp_len`](#interp_len), [`interp_lp`](#interp_lp), [`lp_can_be_nonneg`](#lp_can_be_nonneg), [`next_ws_token`](#next_ws_token), [`interp_align`](#interp_align), [`interp_fontsize_ex`](#interp_fontsize_ex), [`anim_iters`](#anim_iters), [`interp_lineheight`](#interp_lineheight), [`interp_weight`](#interp_weight), [`interp_style`](#interp_style), [`interp_textdeco`](#interp_textdeco), [`interp_display`](#interp_display), [`interp_gap`](#interp_gap), [`interp_justify`](#interp_justify), [`expand_grid_template_cols`](#expand_grid_template_cols), [`interp_fontfamily`](#interp_fontfamily), [`interp_texttransform`](#interp_texttransform), [`interp_opacity`](#interp_opacity), [`expand_valign`](#expand_valign), [`interp_transition_property`](#interp_transition_property), [`interp_whitespace`](#interp_whitespace), [`interp_tabsize`](#interp_tabsize), [`interp_textdeco_style`](#interp_textdeco_style), [`interp_textdeco_thickness`](#interp_textdeco_thickness), [`interp_aspect_ratio`](#interp_aspect_ratio), [`interp_direction`](#interp_direction), [`interp_liststyle`](#interp_liststyle), [`emit_spacing`](#emit_spacing), [`expand_shadow`](#expand_shadow), [`interp_position`](#interp_position), [`interp_boxsizing`](#interp_boxsizing), [`interp_float`](#interp_float), [`interp_clear`](#interp_clear), [`interp_visibility`](#interp_visibility), [`interp_overflow`](#interp_overflow), [`expand_overflow`](#expand_overflow), [`interp_cursor`](#interp_cursor), [`interp_text_overflow`](#interp_text_overflow), [`interp_word_break`](#interp_word_break), [`interp_overflow_wrap`](#interp_overflow_wrap), [`interp_border_collapse`](#interp_border_collapse), [`interp_border_spacing`](#interp_border_spacing), [`interp_empty_cells`](#interp_empty_cells), [`interp_caption_side`](#interp_caption_side), [`interp_table_layout`](#interp_table_layout), [`interp_font_variant`](#interp_font_variant), [`interp_hyphens`](#interp_hyphens), [`interp_user_select`](#interp_user_select), [`interp_caret_color`](#interp_caret_color), [`interp_appearance`](#interp_appearance), [`interp_pointer_events`](#interp_pointer_events), [`interp_bg_repeat2`](#interp_bg_repeat2), [`expand_background_layer`](#expand_background_layer), [`expand_mask_geometry`](#expand_mask_geometry), [`emit_mask_image`](#emit_mask_image), [`interp_bg_size`](#interp_bg_size), [`interp_bg_clip`](#interp_bg_clip), [`interp_bg_origin`](#interp_bg_origin), [`interp_bg_attachment`](#interp_bg_attachment), [`interp_isolation`](#interp_isolation), [`interp_contain`](#interp_contain), [`interp_content_visibility`](#interp_content_visibility), [`interp_image_rendering`](#interp_image_rendering), [`interp_color_scheme`](#interp_color_scheme), [`interp_accent_color`](#interp_accent_color), [`interp_print_color_adjust`](#interp_print_color_adjust), [`interp_forced_color_adjust`](#interp_forced_color_adjust), [`interp_mix_blend_mode`](#interp_mix_blend_mode), [`interp_object_pos`](#interp_object_pos), [`interp_object_fit`](#interp_object_fit), [`interp_list_style_pos`](#interp_list_style_pos), [`interp_font_kerning`](#interp_font_kerning), [`interp_text_rendering`](#interp_text_rendering), [`interp_font_stretch`](#interp_font_stretch), [`interp_resize`](#interp_resize), [`interp_scroll_behavior`](#interp_scroll_behavior), [`interp_touch_action`](#interp_touch_action), [`interp_overscroll_behavior`](#interp_overscroll_behavior), [`interp_backface_visibility`](#interp_backface_visibility), [`interp_int`](#interp_int), [`interp_border_style`](#interp_border_style), [`interp_bwidth1`](#interp_bwidth1), [`interp_time_ms`](#interp_time_ms), [`expand_border_radius`](#expand_border_radius), [`emit_radius_corner`](#emit_radius_corner), [`interp_bw_tok`](#interp_bw_tok), [`interp_bs_tok`](#interp_bs_tok), [`interp_border_color`](#interp_border_color), [`interp_bc_tok`](#interp_bc_tok), [`expand_quad`](#expand_quad), [`expand_border_shorthand`](#expand_border_shorthand), [`interp_outline_style`](#interp_outline_style), [`expand_outline`](#expand_outline), [`interp_column_count`](#interp_column_count), [`interp_column_width`](#interp_column_width), [`expand_columns`](#expand_columns), [`expand_flex_flow`](#expand_flex_flow), [`expand_column_rule`](#expand_column_rule), [`first_comma_item`](#first_comma_item), [`anim_easing_iv`](#anim_easing_iv), [`expand_animation`](#expand_animation), [`expand_transition`](#expand_transition), [`expand_filter`](#expand_filter), [`expand_backdrop_filter`](#expand_backdrop_filter), [`expand_bg_position`](#expand_bg_position), [`expand_bg_size`](#expand_bg_size), [`expand_counter_decls`](#expand_counter_decls), [`expand_content`](#expand_content), [`expand_grid_areas`](#expand_grid_areas), [`expand_grid_line`](#expand_grid_line), [`expand_grid_area`](#expand_grid_area), [`expand_grid_template`](#expand_grid_template), [`expand_box_shadow`](#expand_box_shadow), [`interp_flex_factor`](#interp_flex_factor), [`interp_flex_basis`](#interp_flex_basis), [`expand_flex`](#expand_flex), [`interp_align_kw`](#interp_align_kw), [`interp_flex_direction`](#interp_flex_direction), [`interp_box_orient`](#interp_box_orient), [`interp_flex_pack`](#interp_flex_pack), [`interp_flex_line_pack`](#interp_flex_line_pack), [`interp_flex_wrap`](#interp_flex_wrap), [`interp_grid_flow`](#interp_grid_flow), [`copy_trim`](#copy_trim), [`strip_important`](#strip_important), [`has_double_dash`](#has_double_dash), [`selector_matches_root`](#selector_matches_root), [`selector_is_root_scoped`](#selector_is_root_scoped), [`expand_transform`](#expand_transform), [`expand_transform_origin`](#expand_transform_origin), [`expand_gap`](#expand_gap), [`expand_place`](#expand_place), [`expand_clip`](#expand_clip), [`expand_clip_path`](#expand_clip_path), [`font_list_alias`](#font_list_alias), [`expand_fontfamily`](#expand_fontfamily), [`expand_font`](#expand_font), [`interpret_prop`](#interpret_prop), [`drop_record`](#drop_record), [`raw_add`](#raw_add), [`interpret_decls`](#interpret_decls), [`sel_list_comma`](#sel_list_comma), [`cq_holds`](#cq_holds), [`collect_custom_props_scoped`](#collect_custom_props_scoped), [`parse_block`](#parse_block), [`css_media_height`](#css_media_height), [`len_rebase`](#len_rebase), [`apply_decl`](#apply_decl), [`computed_font_size`](#computed_font_size)
+- **Functions:** [`emit`](#emit), [`var`](#var), [`css_decl`](#css_decl), [`through`](#through), [`parse_num`](#parse_num), [`interp_color`](#interp_color), [`color_ok`](#color_ok), [`css_wide_keyword`](#css_wide_keyword), [`bg_alpha_of`](#bg_alpha_of), [`interp_bg`](#interp_bg), [`expand_bg_image`](#expand_bg_image), [`expand_background`](#expand_background), [`emit_len`](#emit_len), [`expand_box4`](#expand_box4), [`expand_box2`](#expand_box2), [`interp_len`](#interp_len), [`interp_lp`](#interp_lp), [`lp_can_be_nonneg`](#lp_can_be_nonneg), [`next_ws_token`](#next_ws_token), [`interp_align`](#interp_align), [`interp_fontsize_ex`](#interp_fontsize_ex), [`anim_iters`](#anim_iters), [`interp_lineheight`](#interp_lineheight), [`interp_weight`](#interp_weight), [`interp_style`](#interp_style), [`interp_textdeco`](#interp_textdeco), [`interp_display`](#interp_display), [`interp_gap`](#interp_gap), [`interp_justify`](#interp_justify), [`expand_grid_template_cols`](#expand_grid_template_cols), [`interp_fontfamily`](#interp_fontfamily), [`interp_texttransform`](#interp_texttransform), [`interp_opacity`](#interp_opacity), [`expand_valign`](#expand_valign), [`interp_transition_property`](#interp_transition_property), [`interp_whitespace`](#interp_whitespace), [`interp_tabsize`](#interp_tabsize), [`interp_textdeco_style`](#interp_textdeco_style), [`interp_textdeco_thickness`](#interp_textdeco_thickness), [`interp_aspect_ratio`](#interp_aspect_ratio), [`interp_direction`](#interp_direction), [`interp_liststyle`](#interp_liststyle), [`emit_spacing`](#emit_spacing), [`expand_shadow`](#expand_shadow), [`interp_position`](#interp_position), [`interp_boxsizing`](#interp_boxsizing), [`interp_float`](#interp_float), [`interp_clear`](#interp_clear), [`interp_visibility`](#interp_visibility), [`interp_overflow`](#interp_overflow), [`expand_overflow`](#expand_overflow), [`interp_cursor`](#interp_cursor), [`interp_text_overflow`](#interp_text_overflow), [`interp_word_break`](#interp_word_break), [`interp_overflow_wrap`](#interp_overflow_wrap), [`interp_border_collapse`](#interp_border_collapse), [`interp_border_spacing`](#interp_border_spacing), [`interp_empty_cells`](#interp_empty_cells), [`interp_caption_side`](#interp_caption_side), [`interp_table_layout`](#interp_table_layout), [`interp_font_variant`](#interp_font_variant), [`interp_hyphens`](#interp_hyphens), [`interp_user_select`](#interp_user_select), [`interp_caret_color`](#interp_caret_color), [`interp_appearance`](#interp_appearance), [`interp_pointer_events`](#interp_pointer_events), [`interp_bg_repeat2`](#interp_bg_repeat2), [`expand_background_layer`](#expand_background_layer), [`expand_mask_geometry`](#expand_mask_geometry), [`emit_mask_image`](#emit_mask_image), [`interp_bg_size`](#interp_bg_size), [`interp_bg_clip`](#interp_bg_clip), [`interp_bg_origin`](#interp_bg_origin), [`interp_bg_attachment`](#interp_bg_attachment), [`interp_isolation`](#interp_isolation), [`interp_contain`](#interp_contain), [`interp_content_visibility`](#interp_content_visibility), [`interp_image_rendering`](#interp_image_rendering), [`interp_color_scheme`](#interp_color_scheme), [`interp_accent_color`](#interp_accent_color), [`interp_print_color_adjust`](#interp_print_color_adjust), [`interp_forced_color_adjust`](#interp_forced_color_adjust), [`interp_mix_blend_mode`](#interp_mix_blend_mode), [`interp_object_pos`](#interp_object_pos), [`interp_object_fit`](#interp_object_fit), [`interp_list_style_pos`](#interp_list_style_pos), [`interp_font_kerning`](#interp_font_kerning), [`interp_text_rendering`](#interp_text_rendering), [`interp_font_stretch`](#interp_font_stretch), [`interp_resize`](#interp_resize), [`interp_scroll_behavior`](#interp_scroll_behavior), [`interp_touch_action`](#interp_touch_action), [`interp_overscroll_behavior`](#interp_overscroll_behavior), [`interp_backface_visibility`](#interp_backface_visibility), [`interp_int`](#interp_int), [`interp_border_style`](#interp_border_style), [`interp_bwidth1`](#interp_bwidth1), [`interp_time_ms`](#interp_time_ms), [`expand_border_radius`](#expand_border_radius), [`emit_radius_corner`](#emit_radius_corner), [`interp_bw_tok`](#interp_bw_tok), [`interp_bs_tok`](#interp_bs_tok), [`interp_border_color`](#interp_border_color), [`interp_bc_tok`](#interp_bc_tok), [`expand_quad`](#expand_quad), [`expand_border_shorthand`](#expand_border_shorthand), [`interp_outline_style`](#interp_outline_style), [`expand_outline`](#expand_outline), [`interp_column_count`](#interp_column_count), [`interp_column_width`](#interp_column_width), [`expand_columns`](#expand_columns), [`expand_flex_flow`](#expand_flex_flow), [`expand_column_rule`](#expand_column_rule), [`first_comma_item`](#first_comma_item), [`anim_easing_iv`](#anim_easing_iv), [`expand_animation`](#expand_animation), [`expand_transition`](#expand_transition), [`expand_filter`](#expand_filter), [`expand_backdrop_filter`](#expand_backdrop_filter), [`expand_bg_position`](#expand_bg_position), [`expand_bg_size`](#expand_bg_size), [`expand_counter_decls`](#expand_counter_decls), [`expand_content`](#expand_content), [`expand_grid_areas`](#expand_grid_areas), [`expand_grid_line`](#expand_grid_line), [`expand_grid_area`](#expand_grid_area), [`expand_grid_template`](#expand_grid_template), [`expand_box_shadow`](#expand_box_shadow), [`interp_flex_factor`](#interp_flex_factor), [`interp_flex_basis`](#interp_flex_basis), [`expand_flex`](#expand_flex), [`interp_align_kw`](#interp_align_kw), [`interp_flex_direction`](#interp_flex_direction), [`interp_box_orient`](#interp_box_orient), [`interp_flex_pack`](#interp_flex_pack), [`interp_flex_line_pack`](#interp_flex_line_pack), [`interp_flex_wrap`](#interp_flex_wrap), [`interp_grid_flow`](#interp_grid_flow), [`copy_trim`](#copy_trim), [`strip_important`](#strip_important), [`has_double_dash`](#has_double_dash), [`selector_matches_root`](#selector_matches_root), [`selector_is_root_scoped`](#selector_is_root_scoped), [`expand_transform`](#expand_transform), [`expand_transform_origin`](#expand_transform_origin), [`expand_gap`](#expand_gap), [`expand_place`](#expand_place), [`expand_clip`](#expand_clip), [`expand_clip_path`](#expand_clip_path), [`font_list_alias`](#font_list_alias), [`expand_fontfamily`](#expand_fontfamily), [`expand_font`](#expand_font), [`interpret_prop`](#interpret_prop), [`drop_record`](#drop_record), [`raw_add`](#raw_add), [`interpret_decls`](#interpret_decls), [`sel_list_comma`](#sel_list_comma), [`cq_holds`](#cq_holds), [`collect_custom_props_scoped`](#collect_custom_props_scoped), [`parse_block`](#parse_block), [`css_media_height`](#css_media_height), [`strip_comments`](#strip_comments), [`len_rebase`](#len_rebase), [`apply_decl`](#apply_decl), [`computed_font_size`](#computed_font_size)
 - **Macros:** [`CSS_INIT_SELS`](#css_init_sels), [`CSS_INIT_DECLS`](#css_init_decls), [`CSS_DECL_SLOTS_MIN`](#css_decl_slots_min), [`CSS_INIT_RULES`](#css_init_rules), [`CSS_SELS_PER_GROUP`](#css_sels_per_group), [`CSS_INLINE_DECLS`](#css_inline_decls), [`P_META_CUSTOM`](#p_meta_custom), [`P_META_VARSRC`](#p_meta_varsrc), [`P_META_CQSRC`](#p_meta_cqsrc), [`CSS_MAX_RAW`](#css_max_raw), [`CSS_WIDE_RESET`](#css_wide_reset), [`AUTO_REJECT`](#auto_reject), [`AUTO_VALUE`](#auto_value), [`AUTO_RESET`](#auto_reset), [`AUTO_RESET_NONE`](#auto_reset_none), [`CSS_ANIM_ITERS_FINITE_MAX`](#css_anim_iters_finite_max), [`CSS_ATTR_MARK`](#css_attr_mark), [`CSS_ATTR_SEP`](#css_attr_sep), [`CSS_MAX_CQ`](#css_max_cq), [`CSS_CQ_TEXT_MAX`](#css_cq_text_max), [`CSS_MEDIA_MAX_DEPTH`](#css_media_max_depth), [`CSS_VAR_POOL`](#css_var_pool)
 
 ## Type Diagram
@@ -363,7 +363,7 @@ int css_wide_keyword(const char *v);
 
 **Returns:** `int`
 
-*Called by:* [`interpret_prop`](src.css_dispatch.c.md#interpret_prop), [`sentinel`](src.css_dispatch.c.md#sentinel), [`expand_backdrop_filter`](src.css_expand.c.md#expand_backdrop_filter), [`shorthand`](src.css_expand_fx.c.md#shorthand), [`writing`](src.css_expand_fx.c.md#writing)
+*Called by:* [`sentinel`](src.css_dispatch.c.md#sentinel), [`expand_backdrop_filter`](src.css_expand.c.md#expand_backdrop_filter), [`shorthand`](src.css_expand_fx.c.md#shorthand), [`writing`](src.css_expand_fx.c.md#writing)
 
 ---
 
@@ -2794,14 +2794,14 @@ int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int c
 `function` | [src/css_internal.h:412](../../src/css_internal.h#L412)
 
 ```c
-int expand_content(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
+int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t contentcap);
 ```
 
 **Parameters**
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `val` | `char *` |  |  |
+| `decl` | `char *` |  |  |
 | `dst` | `css_decl *` |  |  |
 | `cap` | `int` |  |  |
 | `CSS_URL_MAX` | `char (*contenttab)[ ]` |  |  |
@@ -3697,11 +3697,37 @@ int css_media_height(const css_media *m);
 
 ---
 
+<a id="strip_comments"></a>
+
+### `strip_comments`
+
+`function` | [src/css_internal.h:474](../../src/css_internal.h#L474)
+
+```c
+char *strip_comments(const char *text, size_t len, size_t *outlen);
+```
+
+Removes C-style block comments (never inside a string) and a leading BOM into a fresh NUL-terminated buffer; each comment becomes one space.
+
+NULL on OOM. Caller frees.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `text` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+| `outlen` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+---
+
 <a id="len_rebase"></a>
 
 ### `len_rebase`
 
-`function` | [src/css_internal.h:472](../../src/css_internal.h#L472)
+`function` | [src/css_internal.h:475](../../src/css_internal.h#L475)
 
 ```c
 char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outlen);
@@ -3724,7 +3750,7 @@ char *len_rebase(const char *s, size_t n, const len_rebase_ctx *c, size_t *outle
 
 ### `apply_decl`
 
-`function` | [src/css_internal.h:473](../../src/css_internal.h#L473)
+`function` | [src/css_internal.h:476](../../src/css_internal.h#L476)
 
 ```c
 void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, const css_decl *d, int spec, int layer, int ord, const char (*urltab)[CSS_URL_MAX], const char (*contenttab)[CSS_URL_MAX], i
@@ -3753,7 +3779,7 @@ void apply_decl(css_style *o, int *wi, int *ws, int *wo, int *wem, int *wv, cons
 
 ### `computed_font_size`
 
-`function` | [src/css_internal.h:478](../../src/css_internal.h#L478)
+`function` | [src/css_internal.h:481](../../src/css_internal.h#L481)
 
 ```c
 double computed_font_size(const css_style *o, const css_element *el);
@@ -3873,7 +3899,7 @@ proves no declaration in the rule was refused for lack of room.
 
 Meta declarations (spec/css_vars.md, "Alcance por elemento").
 
-They live in a rule's declaration array but never claim a cascade slot: P_META_CUSTOM is a `--name: value` declaration, P_META_VARSRC the raw text of a declaration whose value holds var(), followed by the [`span`](src.css_color.c.md#span) declarations the page-global resolution produced. ival indexes the sheet's raw pool.
+They live in a rule's declaration array but never claim a cascade slot: P_META_CUSTOM is a `--name: value` declaration, P_META_VARSRC the raw text of a declaration whose value holds var(), followed by the [`span`](src.fmp4.c.md#span) declarations the page-global resolution produced. ival indexes the sheet's raw pool.
 
 ---
 

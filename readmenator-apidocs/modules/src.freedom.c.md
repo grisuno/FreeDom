@@ -84,7 +84,7 @@ flowchart LR
 
 ### `hl_frames`
 
-`struct` | [src/freedom.c:211](../../src/freedom.c#L211)
+`struct` | [src/freedom.c:212](../../src/freedom.c#L212)
 
 ```c
 typedef struct hl_frames
@@ -100,7 +100,7 @@ A message a frame posts to the top document is delivered to the page worker; wha
 
 ### `hl_font_stash`
 
-`struct` | [src/freedom.c:642](../../src/freedom.c#L642)
+`struct` | [src/freedom.c:644](../../src/freedom.c#L644)
 
 ```c
 typedef struct
@@ -114,7 +114,7 @@ typedef struct
 
 ### `gets`
 
-`function` | [src/freedom.c:483](../../src/freedom.c#L483)
+`function` | [src/freedom.c:484](../../src/freedom.c#L484)
 
 ```c
 * gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed (fail-closed);
@@ -138,7 +138,7 @@ typedef struct
 
 ### `pool`
 
-`function` | [src/freedom.c:796](../../src/freedom.c#L796)
+`function` | [src/freedom.c:798](../../src/freedom.c#L798)
 
 ```c
 * the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void *)(uintptr_t)top_url);
@@ -159,7 +159,7 @@ typedef struct
 
 ### `first`
 
-`function` | [src/freedom.c:810](../../src/freedom.c#L810)
+`function` | [src/freedom.c:812](../../src/freedom.c#L812)
 
 ```c
 * always cleared first (fetch_and_render may paint several pages per * process). A NULL top_...
@@ -181,7 +181,7 @@ typedef struct
 
 ### `only`
 
-`function` | [src/freedom.c:882](../../src/freedom.c#L882)
+`function` | [src/freedom.c:884](../../src/freedom.c#L884)
 
 ```c
 * styling for the local render only (no network). --images enables image loading * AND rendering, including remote fetches (so --download-png --images actually * shows images in the bitmap). */ rdp_ca
@@ -203,7 +203,7 @@ typedef struct
 
 ### `BLOCKED`
 
-`function` | [src/freedom.c:1058](../../src/freedom.c#L1058)
+`function` | [src/freedom.c:1060](../../src/freedom.c#L1060)
 
 ```c
 * is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);
@@ -223,7 +223,7 @@ typedef struct
 
 ### `elsewhere`
 
-`function` | [src/freedom.c:1098](../../src/freedom.c#L1098)
+`function` | [src/freedom.c:1101](../../src/freedom.c#L1101)
 
 ```c
 * page whose script immediately forwards elsewhere (e.g. a search engine's * JS-capability interstitial) renders as an empty husk instead of its destination. */ static int fetch_and_render(const char *url)
@@ -245,7 +245,7 @@ typedef struct
 
 ### `parent`
 
-`function` | [src/freedom.c:1124](../../src/freedom.c#L1124)
+`function` | [src/freedom.c:1127](../../src/freedom.c#L1127)
 
 ```c
 * gated by the parent (ln_resolve: a local target stays under the document's * directory, a remote one must be https), bounded by HL_JS_NAV_MAX hops. */ static int render_local(const char *target, int hop)
@@ -267,7 +267,7 @@ typedef struct
 
 ### `main`
 
-`function` | [src/freedom.c:1328](../../src/freedom.c#L1328)
+`function` | [src/freedom.c:1331](../../src/freedom.c#L1331)
 
 ```c
 int main(int argc, char **argv)
@@ -370,7 +370,7 @@ The corpus's worst page has ~25; the cap keeps the report readable and the buffe
 
 ### `HL_FONT_MAX_SHEETS`
 
-`macro` | [src/freedom.c:639](../../src/freedom.c#L639)
+`macro` | [src/freedom.c:641](../../src/freedom.c#L641)
 
 ```c
 #define HL_FONT_MAX_SHEETS
@@ -386,7 +386,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_FONT_MAX_BYTES`
 
-`macro` | [src/freedom.c:640](../../src/freedom.c#L640)
+`macro` | [src/freedom.c:642](../../src/freedom.c#L642)
 
 ```c
 #define HL_FONT_MAX_BYTES
@@ -398,7 +398,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_JS_NAV_MAX`
 
-`macro` | [src/freedom.c:1026](../../src/freedom.c#L1026)
+`macro` | [src/freedom.c:1028](../../src/freedom.c#L1028)
 
 ```c
 #define HL_JS_NAV_MAX
@@ -406,6 +406,6 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 Anti-loop cap on JS-requested navigations followed headless (mirrors the GUI's JS_NAV_MAX): a hostile page cannot chain the renderer through endless hops.
 
-*Calls:* [`hb_is_allowlisted`](include.hostblock.h.md#hb_is_allowlisted), [`nr_realm_allows_http`](include.net_realm.h.md#nr_realm_allows_http), [`nr_realm_name`](include.net_realm.h.md#nr_realm_name), [`pt_elapsed_us`](include.perf_trace.h.md#pt_elapsed_us), [`pt_record`](include.perf_trace.h.md#pt_record), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`sf_document_url`](include.secure_fetch.h.md#sf_document_url), [`sf_response_free`](include.secure_fetch.h.md#sf_response_free), [`ti_should_impersonate`](include.tls_impersonate.h.md#ti_should_impersonate), [`nr_classify_url`](src.net_realm.c.md#nr_classify_url), [`nr_route_for`](src.net_realm.c.md#nr_route_for), [`sf_config_default`](src.secure_fetch.c.md#sf_config_default) and 2 more
+*Calls:* [`hb_is_allowlisted`](include.hostblock.h.md#hb_is_allowlisted), [`nr_realm_allows_http`](include.net_realm.h.md#nr_realm_allows_http), [`nr_realm_name`](include.net_realm.h.md#nr_realm_name), [`pt_elapsed_us`](include.perf_trace.h.md#pt_elapsed_us), [`pt_record`](include.perf_trace.h.md#pt_record), [`rp_host_of`](include.request_policy.h.md#rp_host_of), [`sf_document_url`](include.secure_fetch.h.md#sf_document_url), [`sf_response_free`](include.secure_fetch.h.md#sf_response_free), [`ti_should_impersonate`](include.tls_impersonate.h.md#ti_should_impersonate), [`nr_classify_url`](src.net_realm.c.md#nr_classify_url), [`nr_route_for`](src.net_realm.c.md#nr_route_for), [`rqm_rp_from_html`](src.req_meta.c.md#rqm_rp_from_html) and 3 more
 
 ---

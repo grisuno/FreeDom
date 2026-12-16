@@ -1,0 +1,82 @@
+# `src/js_event_target.c`
+
+> Source: [src/js_event_target.c:1](../../src/js_event_target.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
+
+## Contents
+
+- **Classes:** [`EventTarget`](#eventtarget), [`AbortController`](#abortcontroller)
+- **Functions:** [`jet_install`](#jet_install)
+
+## Type Diagram
+
+```mermaid
+classDiagram
+    direction LR
+    class EventTarget
+    class AbortController
+```
+
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_src_js_event_target_c__jet_install(["jet_install"])
+    n_src_js_native_c__jn_host_eval["js_native.jn_host_eval"]
+    n_src_js_sandbox_c__js_context_raw["js_sandbox.js_context_raw"]
+    n_src_js_event_target_c__jet_install -.-> n_src_js_native_c__jn_host_eval
+    n_src_js_event_target_c__jet_install -.-> n_src_js_sandbox_c__js_context_raw
+```
+
+## Classes
+
+<a id="eventtarget"></a>
+
+### `EventTarget`
+
+`class` | [src/js_event_target.c:39](../../src/js_event_target.c#L39)
+
+```c
+" class EventTarget{}\n"
+```
+
+Its three methods are the DOM shims': one function for every kind of receiver.
+
+---
+
+<a id="abortcontroller"></a>
+
+### `AbortController`
+
+`class` | [src/js_event_target.c:55](../../src/js_event_target.c#L55)
+
+```c
+" class AbortController{ constructor(){ CTL.set(this,new AbortSignal(KEY)); }\n"
+```
+
+---
+
+## Functions
+
+<a id="jet_install"></a>
+
+### `jet_install`
+
+`function` | [src/js_event_target.c:63](../../src/js_event_target.c#L63)
+
+```c
+int jet_install(js_context *jc)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `jc` | `js_context *` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`jn_host_eval`](src.js_native.c.md#jn_host_eval), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
+
+---

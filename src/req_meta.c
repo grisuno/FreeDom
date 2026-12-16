@@ -113,23 +113,21 @@ static int origin_is_overlay(const char *origin) {
         || (n > 4 && memcmp(h + n - 4, ".i2p", 4) == 0);
 }
 
-int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap) {
-    char oi[RQM_ORIGIN_MAX], ot[RQM_ORIGIN_MAX];
-    if (out == NULL || cap == 0) return 0;
-    out[0] = '\0';
-    if (rqm_origin_of(initiator, oi, sizeof oi) != 0 || rqm_origin_of(target, ot, sizeof ot) != 0)
-        return 0;
+/* "origin/" (stripped) into out. */
+static int origin_only(const char *oi, char *out, size_t cap) {
     size_t on = strlen(oi);
-    if (strcmp(oi, ot) != 0) {
-        if (!share || origin_is_overlay(oi)) return 0;
-        if (oi[4] == 's' && ot[4] != 's') return 0;           /* never https -> http */
-        if (on + 2 > cap) return 0;
-        memcpy(out, oi, on);
-        memcpy(out + on, "/", 2);
-        return 1;
-    }
+    if (on + 2 > cap) return 0;
+    memcpy(out, oi, on);
+    memcpy(out + on, "/", 2);
+    return 1;
+}
+
+/* The initiator's URL without credentials or fragment (Referrer Policy 8.4); a path that is not
+ * plain ASCII or does not fit is dropped to the origin. */
+static int full_url(const char *initiator, const char *oi, char *out, size_t cap) {
     const char *scheme, *a, *b;
     if (authority_of(initiator, &scheme, &a, &b) != 0) return 0;
+    size_t on = strlen(oi);
     size_t pn = strcspn(b, "#");
     for (size_t i = 0; i < pn; ++i)
         if ((unsigned char)b[i] <= ' ' || (unsigned char)b[i] >= 0x7f) { pn = 0; break; }
@@ -140,6 +138,145 @@ int rqm_referer(const char *initiator, const char *target, int share, char *out,
     memcpy(out + on, b, pn);
     out[on + pn] = '\0';
     return 1;
+}
+
+int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p,
+                       char *out, size_t cap) {
+    char oi[RQM_ORIGIN_MAX], ot[RQM_ORIGIN_MAX];
+    if (out == NULL || cap == 0) return 0;
+    out[0] = '\0';
+    if (rqm_origin_of(initiator, oi, sizeof oi) != 0 || rqm_origin_of(target, ot, sizeof ot) != 0)
+        return 0;
+    int same = (strcmp(oi, ot) == 0);
+    int downgrade = (oi[4] == 's' && ot[4] != 's');
+    if (!same && (!share || origin_is_overlay(oi) || downgrade)) return 0;   /* the doctrine's cap */
+    int full;
+    switch (p) {
+        case RQM_RP_NO_REFERRER:               return 0;
+        case RQM_RP_SAME_ORIGIN:               if (!same) return 0; full = 1; break;
+        case RQM_RP_ORIGIN:
+        case RQM_RP_STRICT_ORIGIN:             full = 0; break;
+        case RQM_RP_NO_REFERRER_WHEN_DOWNGRADE:
+        case RQM_RP_UNSAFE_URL:                full = 1; break;
+        case RQM_RP_ORIGIN_WHEN_CROSS_ORIGIN:
+        case RQM_RP_UNSET:
+        case RQM_RP_STRICT_ORIGIN_WHEN_CROSS_ORIGIN:
+        case RQM_RP_COUNT:
+        default:                               full = same; break;
+    }
+    return full ? full_url(initiator, oi, out, cap) : origin_only(oi, out, cap);
+}
+
+int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap) {
+    return rqm_referer_policy(initiator, target, share, RQM_RP_DEFAULT, out, cap);
+}
+
+static const char *const RP_TOKENS[RQM_RP_COUNT] = {
+    "", "no-referrer", "no-referrer-when-downgrade", "same-origin", "origin", "strict-origin",
+    "origin-when-cross-origin", "strict-origin-when-cross-origin", "unsafe-url"
+};
+
+static int ws_char(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f'; }
+
+/* One token, blanks trimmed, ASCII case-insensitive. */
+static rqm_rpolicy rp_token(const char *s, size_t n) {
+    while (n > 0 && ws_char(s[0])) { s++; n--; }
+    while (n > 0 && ws_char(s[n - 1])) n--;
+    for (int i = 1; i < RQM_RP_COUNT; ++i)
+        if (strlen(RP_TOKENS[i]) == n && strncasecmp(s, RP_TOKENS[i], n) == 0) return (rqm_rpolicy)i;
+    return RQM_RP_UNSET;
+}
+
+rqm_rpolicy rqm_rp_parse(const char *s, size_t n) {
+    rqm_rpolicy last = RQM_RP_UNSET;
+    if (s == NULL) return last;
+    size_t i = 0;
+    while (i <= n) {
+        size_t j = i;
+        while (j < n && s[j] != ',') j++;
+        rqm_rpolicy t = rp_token(s + i, j - i);
+        if (t != RQM_RP_UNSET) last = t;
+        i = j + 1;
+    }
+    return last;
+}
+
+rqm_rpolicy rqm_rp_meta(const char *s, size_t n) {
+    if (s == NULL) return RQM_RP_UNSET;
+    for (size_t i = 0; i < n; ++i) if (s[i] == ',') return RQM_RP_UNSET;
+    static const struct { const char *k; rqm_rpolicy p; } legacy[] = {
+        { "never", RQM_RP_NO_REFERRER }, { "default", RQM_RP_STRICT_ORIGIN_WHEN_CROSS_ORIGIN },
+        { "always", RQM_RP_UNSAFE_URL }, { "origin-when-crossorigin", RQM_RP_ORIGIN_WHEN_CROSS_ORIGIN },
+    };
+    size_t a = 0, b = n;
+    while (a < b && ws_char(s[a])) a++;
+    while (b > a && ws_char(s[b - 1])) b--;
+    for (size_t i = 0; i < sizeof legacy / sizeof legacy[0]; ++i)
+        if (strlen(legacy[i].k) == b - a && strncasecmp(s + a, legacy[i].k, b - a) == 0) return legacy[i].p;
+    return rp_token(s + a, b - a);
+}
+
+/* An attribute's value inside the tag [p, e): name=value, quoted or not. 1 when found. */
+static int attr_of(const char *p, const char *e, const char *name, const char **v, size_t *vn) {
+    size_t nl = strlen(name);
+    while (p < e) {
+        while (p < e && (ws_char(*p) || *p == '/')) p++;
+        const char *k = p;
+        while (p < e && !ws_char(*p) && *p != '=' && *p != '/' && *p != '>') p++;
+        size_t kn = (size_t)(p - k);
+        while (p < e && ws_char(*p)) p++;
+        const char *val = p;
+        size_t valn = 0;
+        if (p < e && *p == '=') {
+            p++;
+            while (p < e && ws_char(*p)) p++;
+            if (p < e && (*p == '"' || *p == '\'')) {
+                char q = *p++;
+                val = p;
+                while (p < e && *p != q) p++;
+                valn = (size_t)(p - val);
+                if (p < e) p++;
+            } else {
+                val = p;
+                while (p < e && !ws_char(*p) && *p != '>') p++;
+                valn = (size_t)(p - val);
+            }
+        }
+        if (kn == nl && strncasecmp(k, name, nl) == 0) { *v = val; *vn = valn; return 1; }
+        if (kn == 0 && p < e) p++;   /* always advance */
+    }
+    return 0;
+}
+
+rqm_rpolicy rqm_rp_from_html(const char *html, size_t n) {
+    rqm_rpolicy last = RQM_RP_UNSET;
+    if (html == NULL) return last;
+    if (n > RQM_RP_SCAN_MAX) n = RQM_RP_SCAN_MAX;
+    const char *p = html, *end = html + n;
+    while (p < end) {
+        const char *lt = memchr(p, '<', (size_t)(end - p));
+        if (lt == NULL) break;
+        if (end - lt >= 4 && memcmp(lt, "<!--", 4) == 0) {         /* a comment hides its markup */
+            const char *c = lt + 4;
+            while (c + 3 <= end && memcmp(c, "-->", 3) != 0) c++;
+            if (c + 3 > end) break;
+            p = c + 3;
+            continue;
+        }
+        const char *gt = memchr(lt, '>', (size_t)(end - lt));
+        if (gt == NULL) break;
+        if (gt - lt > 5 && strncasecmp(lt + 1, "meta", 4) == 0 && (ws_char(lt[5]) || lt[5] == '/')) {
+            const char *v, *c;
+            size_t vn, cn;
+            if (attr_of(lt + 5, gt, "name", &v, &vn) && vn == 8 && strncasecmp(v, "referrer", 8) == 0
+                && attr_of(lt + 5, gt, "content", &c, &cn)) {
+                rqm_rpolicy r = rqm_rp_meta(c, cn);
+                if (r != RQM_RP_UNSET) last = r;
+            }
+        }
+        p = gt + 1;
+    }
+    return last;
 }
 
 int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method,
@@ -174,7 +311,7 @@ const char *rqm_take_dest(const char *block, rqm_dest *d) {
     return block + n;
 }
 
-static _Thread_local rqm_ask g_ask = { RQM_FETCH, NULL };
+static _Thread_local rqm_ask g_ask = { RQM_FETCH, NULL, 0 };
 
 rqm_ask rqm_set_ask(rqm_ask a) { rqm_ask old = g_ask; g_ask = a; return old; }
 rqm_ask rqm_get_ask(void)      { return g_ask; }

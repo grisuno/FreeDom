@@ -212,7 +212,9 @@ Previous: [KB_tests_p4.md](KB_tests_p4.md)
   - `test_keys_and_text_are_never_merged` (function, line 83) `static void test_keys_and_text_are_never_merged(void **state)`
   - `test_full_refuses` (function, line 98) `static void test_full_refuses(void **state)`
   - `test_key_action_is_taken_once` (function, line 115) `static void test_key_action_is_taken_once(void **state)`
-  - `main` (function, line 131) `int main(void)`
+  - `test_press_holds_the_click_until_release` (function, line 133) `static void test_press_holds_the_click_until_release(void **state)`
+  - `test_pointer_pairs_merge` (function, line 168) `static void test_pointer_pairs_merge(void **state)`
+  - `main` (function, line 180) `int main(void)`
   - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
 - Depends on: `include/input_queue.h`
 

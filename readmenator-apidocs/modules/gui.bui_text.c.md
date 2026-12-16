@@ -25,6 +25,7 @@ flowchart LR
     n_gui_bui_text_c__area(["area"])
     n_gui_bui_text_c__rc_add_box(["rc_add_box"])
     n_gui_bui_text_c__flush_line(["flush_line"])
+    n_gui_bui_text_c__leave_inline_box(["leave_inline_box"])
     n_gui_bui_text_c__rc_add_row(["rc_add_row"])
     n_gui_bui_text_c__flow_emit_frag(["flow_emit_frag"])
     n_gui_bui_text_c__rc_add_frag(["rc_add_frag"])
@@ -36,9 +37,8 @@ flowchart LR
     n_gui_bui_shared_h__box_edge_px["bui_shared.box_edge_px"]
     n_gui_bui_shared_h__box_pad_px["bui_shared.box_pad_px"]
     n_gui_bui_shared_h__rc_box_copy_decoration["bui_shared.rc_box_copy_decoration"]
-    n_gui_bui_text_c__leave_inline_box(["leave_inline_box"])
-    n_gui_bui_shared_h__box_path_has["bui_shared.box_path_has"]
-    n_src_pv_container_c__pv_content_hidden["pv_container.pv_content_hidden"]
+    n_gui_bui_shared_h__valign_ibox_offset["bui_shared.valign_ibox_offset"]
+    n_gui_bui_shared_h__valign_ibox_raise["bui_shared.valign_ibox_raise"]
     n_gui_bui_text_c__content_font --> n_gui_bui_text_c__content_font_ex
     n_gui_bui_text_c__styled_advance --> n_gui_bui_text_c__frag_styled
     n_gui_bui_text_c__styled_advance --> n_gui_bui_text_c__utf8_clen
@@ -47,6 +47,7 @@ flowchart LR
     n_gui_bui_text_c__styled_draw --> n_gui_bui_text_c__utf8_clen
     n_gui_bui_text_c__block_margins --> n_gui_bui_text_c__block_style
     n_gui_bui_text_c__area --> n_gui_bui_text_c__rc_add_box
+    n_gui_bui_text_c__flush_line --> n_gui_bui_text_c__leave_inline_box
     n_gui_bui_text_c__flush_line --> n_gui_bui_text_c__rc_add_row
     n_gui_bui_text_c__flow_emit_frag --> n_gui_bui_text_c__rc_add_frag
     n_gui_bui_text_c__flow_smallcaps_word --> n_gui_bui_text_c__content_font_ex
@@ -60,8 +61,8 @@ flowchart LR
     n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__box_edge_px
     n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__box_pad_px
     n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__rc_box_copy_decoration
-    n_gui_bui_text_c__leave_inline_box -.-> n_gui_bui_shared_h__box_path_has
-    n_gui_bui_text_c__flow_emit_frag -.-> n_src_pv_container_c__pv_content_hidden
+    n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__valign_ibox_offset
+    n_gui_bui_text_c__area -.-> n_gui_bui_shared_h__valign_ibox_raise
 ```
 
 ## Functions
@@ -518,7 +519,7 @@ cb_w is the containing block's content width: a PERCENTAGE vertical margin resol
 
 **Returns:** `* box spans its CONTENT`
 
-*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`rc_box_copy_decoration`](gui.bui_shared.h.md#rc_box_copy_decoration), [`rc_add_box`](#rc_add_box)
+*Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`rc_box_copy_decoration`](gui.bui_shared.h.md#rc_box_copy_decoration), [`valign_ibox_offset`](gui.bui_shared.h.md#valign_ibox_offset), [`valign_ibox_raise`](gui.bui_shared.h.md#valign_ibox_raise), [`rc_add_box`](#rc_add_box)
 
 ---
 
@@ -526,7 +527,7 @@ cb_w is the containing block's content width: a PERCENTAGE vertical margin resol
 
 ### `leave_inline_box`
 
-`function` | [gui/bui_text.c:448](../../gui/bui_text.c#L448)
+`function` | [gui/bui_text.c:449](../../gui/bui_text.c#L449)
 
 ```c
 void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id)
@@ -543,13 +544,15 @@ void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id
 
 *Calls:* [`box_path_has`](gui.bui_shared.h.md#box_path_has)
 
+*Called by:* [`flush_line`](#flush_line)
+
 ---
 
 <a id="flush_line"></a>
 
 ### `flush_line`
 
-`function` | [gui/bui_text.c:525](../../gui/bui_text.c#L525)
+`function` | [gui/bui_text.c:545](../../gui/bui_text.c#L545)
 
 ```c
 void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
@@ -563,7 +566,7 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
 | `s` | `rc_state *` |  |  |
 | `th` | `ui_theme *` |  |  |
 
-*Calls:* [`rc_add_row`](#rc_add_row)
+*Calls:* [`valign_extend_line`](gui.bui_shared.h.md#valign_extend_line), [`valign_offset_line`](gui.bui_shared.h.md#valign_offset_line), [`valign_place_line`](gui.bui_shared.h.md#valign_place_line), [`leave_inline_box`](#leave_inline_box), [`rc_add_row`](#rc_add_row)
 
 ---
 
@@ -571,7 +574,7 @@ void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)
 
 ### `open_line_height`
 
-`function` | [gui/bui_text.c:596](../../gui/bui_text.c#L596)
+`function` | [gui/bui_text.c:626](../../gui/bui_text.c#L626)
 
 ```c
 double open_line_height(const rc_state *s, const ui_theme *th)
@@ -596,7 +599,7 @@ Height the currently open line WILL have when it flushes (same formula flush_lin
 
 ### `open_line`
 
-`function` | [gui/bui_text.c:611](../../gui/bui_text.c#L611)
+`function` | [gui/bui_text.c:641](../../gui/bui_text.c#L641)
 
 ```c
 void open_line(rc_layout *L, rc_state *s)
@@ -615,7 +618,7 @@ void open_line(rc_layout *L, rc_state *s)
 
 ### `flow_emit_frag`
 
-`function` | [gui/bui_text.c:630](../../gui/bui_text.c#L630)
+`function` | [gui/bui_text.c:660](../../gui/bui_text.c#L660)
 
 ```c
 void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *text, size_t len, double width, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)
@@ -643,7 +646,7 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const c
 | `block_id` | `int` |  |  |
 | `x` | `rc_ext *` |  |  |
 
-*Calls:* [`rc_add_frag`](#rc_add_frag), [`pv_content_hidden`](src.pv_container.c.md#pv_content_hidden)
+*Calls:* [`valign_note_frag`](gui.bui_shared.h.md#valign_note_frag), [`rc_add_frag`](#rc_add_frag), [`pv_content_hidden`](src.pv_container.c.md#pv_content_hidden)
 
 *Called by:* [`flow_smallcaps_word`](#flow_smallcaps_word)
 
@@ -653,7 +656,7 @@ void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const c
 
 ### `flow_smallcaps_word`
 
-`function` | [gui/bui_text.c:697](../../gui/bui_text.c#L697)
+`function` | [gui/bui_text.c:733](../../gui/bui_text.c#L733)
 
 ```c
 double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s, cairo_font_extents_t *fe, const char *w, size_t wl, double size, int bold, int italic, int underline, int strike, int overline, ui_rgb color, const char *href, dom_node_id node_id, int block_id, const rc_ext *x)

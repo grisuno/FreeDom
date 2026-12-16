@@ -16,10 +16,13 @@ flowchart LR
     n_src_js_env_c__je_install(["je_install"])
     n_src_js_env_c__je_install_identity(["je_install_identity"])
     n_src_js_env_c__je_install_identity_trusted(["je_install_identity_trusted"])
+    n_src_js_env_c__PERF_ORIGIN_EPOCH(["PERF_ORIGIN_EPOCH"])
+    n_src_js_crypto_c__jcr_install["js_crypto.jcr_install"]
     n_src_js_sandbox_c__js_context_raw["js_sandbox.js_context_raw"]
     n_src_js_env_c__je_install_canvas(["je_install_canvas"])
     n_src_js_env_c__je_install --> n_src_js_env_c__je_install_identity
     n_src_js_env_c__je_install_identity --> n_src_js_env_c__je_install_identity_trusted
+    n_src_js_env_c__PERF_ORIGIN_EPOCH -.-> n_src_js_crypto_c__jcr_install
     n_src_js_env_c__je_install_identity_trusted -.-> n_src_js_sandbox_c__js_context_raw
     n_src_js_env_c__je_install_canvas -.-> n_src_js_sandbox_c__js_context_raw
 ```
@@ -50,7 +53,7 @@ flowchart LR
 
 ### `je_install`
 
-`function` | [src/js_env.c:620](../../src/js_env.c#L620)
+`function` | [src/js_env.c:600](../../src/js_env.c#L600)
 
 ```c
 je_status je_install(js_context *ctx, int screen_w, int screen_h)
@@ -74,7 +77,7 @@ je_status je_install(js_context *ctx, int screen_w, int screen_h)
 
 ### `je_install_identity`
 
-`function` | [src/js_env.c:624](../../src/js_env.c#L624)
+`function` | [src/js_env.c:604](../../src/js_env.c#L604)
 
 ```c
 je_status je_install_identity(js_context *ctx, int screen_w, int screen_h, const char *user_agent, const char *languages)
@@ -102,7 +105,7 @@ je_status je_install_identity(js_context *ctx, int screen_w, int screen_h, const
 
 ### `je_install_identity_trusted`
 
-`function` | [src/js_env.c:629](../../src/js_env.c#L629)
+`function` | [src/js_env.c:609](../../src/js_env.c#L609)
 
 ```c
 je_status je_install_identity_trusted(js_context *ctx, int screen_w, int screen_h, const char *user_agent, const char *languages, int trusted)
@@ -131,7 +134,7 @@ je_status je_install_identity_trusted(js_context *ctx, int screen_w, int screen_
 
 ### `je_install_canvas`
 
-`function` | [src/js_env.c:650](../../src/js_env.c#L650)
+`function` | [src/js_env.c:630](../../src/js_env.c#L630)
 
 ```c
 je_status je_install_canvas(js_context *ctx, uint64_t readback_key)
@@ -170,10 +173,12 @@ je_status je_install_canvas(js_context *ctx, uint64_t readback_key)
 
 ### `PERF_ORIGIN_EPOCH`
 
-`macro` | [src/js_env.c:467](../../src/js_env.c#L467)
+`macro` | [src/js_env.c:461](../../src/js_env.c#L461)
 
 ```c
 #define PERF_ORIGIN_EPOCH
 ```
+
+*Calls:* [`jcr_install`](src.js_crypto.c.md#jcr_install)
 
 ---

@@ -106,10 +106,66 @@ static void test_take_dest(void **st) {
     }
 }
 
+/* Referrer Policy 8.3: the page's policy decides, the doctrine still caps it (a page that is not
+ * trusted never tells another origin anything; never https -> http; never from an overlay). */
+static void test_referrer_policy(void **st) {
+    (void)st;
+    char b[RQM_REFERER_MAX];
+    const char *page = "https://a.test/p/q?x=1#f";
+    /* origin: same-origin too (accounts.google.com: <meta name=referrer content=origin>) */
+    assert_int_equal(rqm_referer_policy(page, "https://a.test/api", 0, RQM_RP_ORIGIN, b, sizeof b), 1);
+    assert_string_equal(b, "https://a.test/");
+    assert_int_equal(rqm_referer_policy(page, "https://b.test/", 1, RQM_RP_ORIGIN, b, sizeof b), 1);
+    assert_string_equal(b, "https://a.test/");
+    assert_int_equal(rqm_referer_policy(page, "https://b.test/", 0, RQM_RP_ORIGIN, b, sizeof b), 0);
+    assert_int_equal(rqm_referer_policy(page, "https://a.test/i", 1, RQM_RP_NO_REFERRER, b, sizeof b), 0);
+    assert_int_equal(rqm_referer_policy(page, "https://b.test/", 1, RQM_RP_SAME_ORIGIN, b, sizeof b), 0);
+    assert_int_equal(rqm_referer_policy(page, "https://a.test/i", 1, RQM_RP_SAME_ORIGIN, b, sizeof b), 1);
+    assert_string_equal(b, "https://a.test/p/q?x=1");
+    assert_int_equal(rqm_referer_policy(page, "https://b.test/", 1, RQM_RP_UNSAFE_URL, b, sizeof b), 1);
+    assert_string_equal(b, "https://a.test/p/q?x=1");
+    assert_int_equal(rqm_referer_policy(page, "http://b.test/", 1, RQM_RP_UNSAFE_URL, b, sizeof b), 0);
+    assert_int_equal(rqm_referer_policy(page, "https://b.test/", 1, RQM_RP_ORIGIN_WHEN_CROSS_ORIGIN, b, sizeof b), 1);
+    assert_string_equal(b, "https://a.test/");
+    assert_int_equal(rqm_referer_policy(page, "https://a.test/z", 1, RQM_RP_STRICT_ORIGIN, b, sizeof b), 1);
+    assert_string_equal(b, "https://a.test/");
+    assert_int_equal(rqm_referer_policy(page, "https://b.test/", 1, RQM_RP_NO_REFERRER_WHEN_DOWNGRADE, b, sizeof b), 1);
+    assert_string_equal(b, "https://a.test/p/q?x=1");
+    /* default = what rqm_referer always did */
+    assert_int_equal(rqm_referer_policy(page, "https://b.test/", 1, RQM_RP_DEFAULT, b, sizeof b), 1);
+    assert_string_equal(b, "https://a.test/");
+}
+
+static void test_referrer_policy_parse(void **st) {
+    (void)st;
+    assert_int_equal(rqm_rp_parse("origin", 6), RQM_RP_ORIGIN);
+    assert_int_equal(rqm_rp_parse(" Same-Origin ", 13), RQM_RP_SAME_ORIGIN);
+    /* a header list: the last token this browser knows wins */
+    assert_int_equal(rqm_rp_parse("no-referrer, bogus, unsafe-url, x", 33), RQM_RP_UNSAFE_URL);
+    assert_int_equal(rqm_rp_parse("bogus", 5), RQM_RP_UNSET);
+    assert_int_equal(rqm_rp_parse(NULL, 0), RQM_RP_UNSET);
+    /* legacy <meta> keywords (HTML 4.2.5.3) */
+    assert_int_equal(rqm_rp_meta("never", 5), RQM_RP_NO_REFERRER);
+    assert_int_equal(rqm_rp_meta("always", 6), RQM_RP_UNSAFE_URL);
+    assert_int_equal(rqm_rp_meta("default", 7), RQM_RP_STRICT_ORIGIN_WHEN_CROSS_ORIGIN);
+    assert_int_equal(rqm_rp_meta("origin-when-crossorigin", 23), RQM_RP_ORIGIN_WHEN_CROSS_ORIGIN);
+    assert_int_equal(rqm_rp_meta("a, b", 4), RQM_RP_UNSET);         /* <meta> takes one token */
+    /* the document's <meta name=referrer>: the last one in the head wins; one in the body counts */
+    const char *h = "<html><head><meta charset=utf-8><META content=\"no-referrer\" NAME='Referrer'>"
+                    "<meta name=referrer content=origin><title>x</title></head><body>";
+    assert_int_equal(rqm_rp_from_html(h, strlen(h)), RQM_RP_ORIGIN);
+    const char *n = "<meta name=\"description\" content=\"origin\"><!-- <meta name=referrer content=never> -->";
+    assert_int_equal(rqm_rp_from_html(n, strlen(n)), RQM_RP_UNSET);
+    const char *bad = "<meta name=referrer content=bogus><meta name=referrer content=same-origin>";
+    assert_int_equal(rqm_rp_from_html(bad, strlen(bad)), RQM_RP_SAME_ORIGIN);
+    assert_int_equal(rqm_rp_from_html("<meta name=referrer content=", 28), RQM_RP_UNSET);
+}
+
 int main(void) {
     const struct CMUnitTest t[] = {
         cmocka_unit_test(test_rows), cmocka_unit_test(test_site), cmocka_unit_test(test_referer),
         cmocka_unit_test(test_origin), cmocka_unit_test(test_take_dest),
+        cmocka_unit_test(test_referrer_policy), cmocka_unit_test(test_referrer_policy_parse),
     };
     return cmocka_run_group_tests(t, NULL, NULL);
 }

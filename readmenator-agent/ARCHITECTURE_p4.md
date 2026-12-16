@@ -24,6 +24,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `fuzz/fuzz_exact_key.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_fb_cmdline.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_find_text.c` -> stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_fmp4.c` -> stdlib.h
 - `fuzz/fuzz_frame_broker.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_freebug.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_gl_wire.c` -> stdint.h, stdlib.h, string.h
@@ -45,6 +46,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `fuzz/fuzz_media_convert.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_media_frames.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_media_probe.c` -> math.h, stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_mse_wire.c` -> stdlib.h, string.h
 - `fuzz/fuzz_msg_port.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_nav_token.c` -> stddef.h, stdint.h, stdlib.h
 - `fuzz/fuzz_net_guard.c` -> arpa/inet.h, stddef.h, stdint.h, stdlib.h, string.h
@@ -56,6 +58,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `fuzz/fuzz_req_meta.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_request_headers.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_scroll_req.c` -> math.h, stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_sel_syntax.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_settings_page.c` -> stddef.h, stdint.h, stdlib.h, string.h, strings.h
 - `fuzz/fuzz_site_panel.c` -> math.h, site_panel.h, stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_smooth_scroll.c` -> math.h, stdint.h, stdlib.h, string.h
@@ -70,8 +73,10 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `fuzz/fuzz_video_controls.c` -> math.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_wasm.c` -> stddef.h, stdint.h, string.h, wasm_c_api.h
 - `fuzz/fuzz_web_storage.c` -> stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_webcrypto.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_webfont.c` -> stddef.h, stdint.h
 - `fuzz/fuzz_webfont_register.c` -> stddef.h, stdint.h, stdlib.h
+- `fuzz/fuzz_wire_identity.c` -> stdint.h, stdlib.h, string.h
 - `gui/browser_ui_internal.h` -> cairo/cairo.h, site_panel.h, stddef.h
 - `gui/bui_chrome.c` -> math.h, stdio.h, string.h
 - `gui/bui_mask_img.c` -> cairo.h
@@ -81,6 +86,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `gui/ui_render.c` -> cairo/cairo.h, stdio.h, stdlib.h, string.h, sys/mman.h, unistd.h, wayland-client.h, xdg-decoration-client-protocol.h, xdg-shell-client-protocol.h
 - `include/anchor.h` -> stddef.h
 - `include/anti_fp.h` -> stddef.h, stdint.h
+- `include/audio_sink.h` -> stddef.h, stdint.h, sys/types.h
 - `include/block_flow.h` -> stddef.h
 - `include/box_hit.h` -> stddef.h
 - `include/box_tree.h` -> stddef.h
@@ -113,6 +119,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `include/fb_panes.h` -> stddef.h
 - `include/find_text.h` -> stddef.h, stdint.h
 - `include/flex_layout.h` -> stddef.h
+- `include/fmp4.h` -> stddef.h, stdint.h
 - `include/form.h` -> stddef.h
 - `include/frame_broker.h` -> stddef.h
 - `include/frame_host.h` -> stddef.h, stdint.h
@@ -134,7 +141,9 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `include/input_queue.h` -> stddef.h
 - `include/interp.h` -> stdint.h
 - `include/js_canvas.h` -> stdint.h
+- `include/js_crypto.h` -> quickjs.h
 - `include/js_geom.h` -> stddef.h, stdint.h
+- `include/js_link.h` -> stddef.h, stdint.h
 - `include/js_location.h` -> stddef.h
 - `include/js_media.h` -> stddef.h, stdint.h
 - `include/js_policy.h` -> stdbool.h
@@ -143,12 +152,16 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `include/js_webgl.h` -> stddef.h, stdint.h
 - `include/link_nav.h` -> stddef.h
 - `include/link_preview.h` -> stddef.h
+- `include/link_sheets.h` -> stddef.h, stdint.h
 - `include/local_store.h` -> stddef.h, stdint.h
 - `include/mask_cache.h` -> stddef.h
 - `include/media_convert.h` -> libavutil/frame.h, libswscale/swscale.h, stddef.h, stdint.h
 - `include/media_decoder.h` -> stddef.h, stdint.h, sys/types.h
 - `include/media_frames.h` -> stddef.h, stdint.h
 - `include/media_probe.h` -> stddef.h, stdint.h
+- `include/mse_player.h` -> stddef.h, stdint.h
+- `include/mse_store.h` -> stddef.h, stdint.h
+- `include/mse_wire.h` -> stddef.h, stdint.h
 - `include/msg_port.h` -> stddef.h, stdint.h
 - `include/nav_token.h` -> stdint.h
 - `include/net_guard.h` -> stddef.h
@@ -171,6 +184,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `include/request_policy.h` -> stddef.h
 - `include/scroll_req.h` -> stddef.h, stdint.h
 - `include/secure_fetch.h` -> stddef.h, stdint.h, time.h
+- `include/sel_syntax.h` -> stddef.h
 - `include/settings_page.h` -> stddef.h
 - `include/sha2.h` -> stddef.h, stdint.h
 - `include/sheet_cache.h` -> stddef.h
@@ -194,13 +208,17 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `include/wamr_glue.h` -> stddef.h, stdint.h
 - `include/web_storage.h` -> stddef.h
 - `include/webcaps.h` -> stdbool.h
+- `include/webcrypto.h` -> stddef.h, stdint.h
 - `include/webfont.h` -> stddef.h
 - `include/webfont_load.h` -> stddef.h
+- `include/wire_identity.h` -> stddef.h, stdint.h
 - `include/wl_display.h` -> stddef.h
 - `include/ws_hub.h` -> poll.h, stddef.h
+- `include/xfer_loop.h` -> curl/curl.h
 - `src/about_page.c` -> stddef.h
 - `src/anchor.c` -> math.h, stdlib.h, string.h
 - `src/app_menu.c` -> math.h, stddef.h
+- `src/audio_sink.c` -> errno.h, fcntl.h, signal.h, stdio.h, string.h, sys/wait.h, unistd.h
 - `src/block_flow.c` -> math.h
 - `src/box_blur.c` -> math.h, stdint.h, stdlib.h, string.h
 - `src/box_hit.c` -> math.h
@@ -239,6 +257,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/fb_cmdline.c` -> stdio.h, stdlib.h, string.h
 - `src/fb_panes.c` -> stdio.h, string.h
 - `src/flex_layout.c` -> math.h, stddef.h, string.h
+- `src/fmp4.c` -> string.h
 - `src/form.c` -> string.h
 - `src/frame_broker.c` -> string.h
 - `src/frame_host.c` -> pthread.h, stdio.h, stdlib.h, string.h, time.h
@@ -249,7 +268,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/gpu_proc.c` -> errno.h, fcntl.h, glob.h, poll.h, signal.h, stdio.h, stdlib.h, string.h, sys/wait.h, time.h, unistd.h
 - `src/group_index.c` -> stdint.h
 - `src/hls.c` -> stdlib.h, string.h, strings.h
-- `src/host_conf.c` -> stdio.h, stdlib.h, string.h
+- `src/host_conf.c` -> stdio.h, stdlib.h, string.h, unistd.h
 - `src/hostblock.c` -> stdint.h, stdlib.h, string.h
 - `src/hostedit.c` -> string.h
 - `src/html_parse.c` -> lexbor/html/html.h, lexbor/tag/const.h, stdlib.h, string.h
@@ -262,6 +281,8 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/input_queue.c` -> stdlib.h, string.h
 - `src/interp.c` -> float.h, math.h
 - `src/js_canvas.c` -> math.h, quickjs.h, stdio.h, stdlib.h, string.h
+- `src/js_crypto.c` -> openssl/crypto.h, quickjs.h, string.h
+- `src/js_cssom.c` -> quickjs.h, stdio.h, string.h
 - `src/js_custom_elements.h` -> quickjs.h
 - `src/js_doc_all.c` -> quickjs.h
 - `src/js_dom.c` -> quickjs.h, stdint.h, stdlib.h, string.h
@@ -271,15 +292,18 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/js_embed.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/js_env.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h, sys/random.h, time.h
 - `src/js_event_model.c` -> quickjs.h
+- `src/js_event_target.c` -> quickjs.h
 - `src/js_events.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/js_fetch.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/js_geom.c` -> math.h, stdlib.h, string.h
 - `src/js_idl.c` -> quickjs.h
 - `src/js_inner_text.c` -> string.h
 - `src/js_intl.c` -> quickjs.h, stdbool.h, stddef.h
+- `src/js_link.c` -> quickjs.h, string.h
 - `src/js_location.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/js_location_internal.h` -> quickjs.h
 - `src/js_media.c` -> quickjs.h, stdint.h, stdlib.h, string.h
+- `src/js_mse.c` -> math.h, quickjs.h, stdlib.h, string.h
 - `src/js_native.c` -> stdio.h, string.h
 - `src/js_native_internal.h` -> quickjs.h, stddef.h
 - `src/js_policy.c` -> string.h
@@ -287,9 +311,11 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/js_trusted.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h
 - `src/js_url.c` -> string.h
 - `src/js_wasm.c` -> quickjs.h, stdint.h, stdio.h, stdlib.h, string.h, wasm_c_api.h
+- `src/js_webauthn.c` -> quickjs.h
 - `src/js_webgl.c` -> stdio.h, stdlib.h, string.h
 - `src/link_nav.c` -> string.h
 - `src/link_preview.c` -> stdint.h, stdlib.h, string.h
+- `src/link_sheets.c` -> stdlib.h, string.h
 - `src/local_store.c` -> openssl/core_names.h, openssl/crypto.h, openssl/evp.h, openssl/kdf.h, openssl/params.h, openssl/rand.h, stdlib.h, string.h
 - `src/mask_cache.c` -> stdint.h, stdlib.h
 - `src/media_convert.c` -> libavutil/pixfmt.h, libavutil/samplefmt.h, string.h
@@ -297,6 +323,9 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/media_frames.c` -> stdlib.h, string.h
 - `src/media_frames_run.c` -> errno.h, poll.h, signal.h, stdlib.h, string.h, sys/wait.h, time.h, unistd.h
 - `src/media_probe.c` -> math.h, string.h
+- `src/mse_player.c` -> pthread.h, signal.h, stdlib.h, string.h, sys/wait.h, time.h, unistd.h
+- `src/mse_store.c` -> stdlib.h, string.h
+- `src/mse_wire.c` -> stdlib.h, string.h
 - `src/msg_port.c` -> string.h
 - `src/nav_token.c` -> stdatomic.h, stdlib.h
 - `src/net_guard.c` -> arpa/inet.h, string.h, sys/socket.h
@@ -320,6 +349,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/request_policy.c` -> stdlib.h, string.h
 - `src/scroll_req.c` -> math.h, string.h
 - `src/secure_fetch.c` -> curl/curl.h, inttypes.h, netinet/in.h, openssl/objects.h, openssl/ssl.h, openssl/x509.h, pthread.h, stdio.h, stdlib.h, string.h, strings.h, sys/socket.h, time.h
+- `src/sel_syntax.c` -> stdbool.h
 - `src/settings_page.c` -> stdarg.h, stdio.h, string.h
 - `src/sha2.c` -> string.h
 - `src/sheet_cache.c` -> stdint.h, stdlib.h, string.h
@@ -343,11 +373,16 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/wamr_glue.c` -> platform_api_vmcore.h, stdlib.h, string.h, wasm_c_api.h, wasm_c_api_internal.h, wasm_export.h
 - `src/web_storage.c` -> stdint.h, stdlib.h, string.h
 - `src/webcaps.c` -> stddef.h
+- `src/webcrypto.c` -> openssl/bn.h, openssl/core_names.h, openssl/crypto.h, openssl/ec.h, openssl/evp.h, openssl/kdf.h, openssl/param_build.h, openssl/rand.h, openssl/x509.h, string.h
 - `src/webfont.c` -> stdint.h, stdlib.h, string.h
 - `src/webfont_load.c` -> stdlib.h, string.h
+- `src/wire_h2.c` -> dlfcn.h, nghttp2/nghttp2.h, stdlib.h
+- `src/wire_identity.c` -> string.h
+- `src/wire_tls.c` -> openssl/crypto.h, openssl/rand.h, openssl/ssl.h, string.h
 - `src/wl_display.c` -> dirent.h, stdlib.h, string.h
 - `src/wl_guard.c` -> poll.h, pthread.h, stdatomic.h, stdlib.h, unistd.h, wayland-client.h
 - `src/ws_hub.c` -> curl/curl.h, errno.h, fcntl.h, pthread.h, stdint.h, stdlib.h, string.h, sys/socket.h, unistd.h
+- `src/xfer_loop.c` -> pthread.h, signal.h, stddef.h
 - `tests/itest_secure_fetch.c` -> stdio.h, string.h
 - `tests/test_about_page.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_anchor.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
@@ -394,14 +429,14 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_form.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_frame_broker.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_frame_clock.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
-- `tests/test_frame_host.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, time.h
+- `tests/test_frame_host.c` -> cmocka.h, setjmp.h, stdarg.h, stdatomic.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, time.h
 - `tests/test_freebug.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_freedom.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/wait.h, unistd.h
 - `tests/test_gl_wire.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_gpu_proc.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_group_index.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_hls.c` -> cmocka.h, setjmp.h, stddef.h, stdlib.h, string.h
-- `tests/test_host_conf.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, unistd.h
+- `tests/test_host_conf.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
 - `tests/test_hostblock.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_hostedit.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_html_parse.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
@@ -414,6 +449,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_interp.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_js_dom.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_js_env.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
+- `tests/test_js_event_target.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_js_geom.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_js_intl.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_js_native.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
@@ -423,12 +459,14 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_js_wasm.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_link_nav.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_link_preview.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdlib.h, string.h
+- `tests/test_link_sheets.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_local_store.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_mask_cache.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_media_convert.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_media_decoder.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_media_frames.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/wait.h, unistd.h
 - `tests/test_media_probe.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
+- `tests/test_mse.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdlib.h, string.h
 - `tests/test_msg_port.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_nav_token.c` -> cmocka.h, pthread.h, setjmp.h, stdarg.h, stddef.h, stdint.h
 - `tests/test_net_guard.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
@@ -451,50 +489,12 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_request_policy.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, string.h
 - `tests/test_scroll_req.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_secure_fetch.c` -> arpa/inet.h, cmocka.h, netinet/in.h, openssl/evp.h, openssl/ssl.h, openssl/x509.h, poll.h, pthread.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/socket.h, unistd.h
+- `tests/test_sel_syntax.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_settings_page.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdio.h, stdlib.h, string.h
 - `tests/test_sha2.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_sheet_cache.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_shm_slots.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h
 - `tests/test_site_panel.c` -> cmocka.h, math.h, setjmp.h, site_panel.h, stdarg.h, stddef.h, string.h
 - `tests/test_smooth_scroll.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
-- `tests/test_style_set.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
-- `tests/test_subreq_batch.c` -> cmocka.h, pthread.h, setjmp.h, stdarg.h, stddef.h, stdio.h, stdlib.h, string.h, time.h, unistd.h
-- `tests/test_svg_raster.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_svg_render.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tests/test_tab.c` -> cmocka.h, poll.h, pthread.h, setjmp.h, signal.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/types.h, sys/wait.h, time.h, unistd.h
-- `tests/test_table_layout.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h
-- `tests/test_text_case.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
-- `tests/test_text_shape.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tests/test_textfield.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_tls_impersonate.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
-- `tests/test_ui.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_url.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
-- `tests/test_url_whatwg.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_video_controls.c` -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, string.h
-- `tests/test_video_pick.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
-- `tests/test_web_storage.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tests/test_webcaps.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_webfont.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tests/test_webfont_load.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tests/test_wl_display.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
-- `tests/test_wl_guard.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, sys/socket.h, time.h, unistd.h, wayland-client.h
-- `tests/test_ws_hub.c` -> cmocka.h, poll.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h, time.h
-- `tests/test_zoom.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h
-- `tools/csplit.py` -> json, re, sys
-- `tools/fbench.py` -> PIL, numpy, os, re, subprocess, sys
-- `tools/ffgeom.py` -> re, struct, subprocess, sys, zlib
-- `tools/ffq.py` -> os, selenium, selenium.webdriver.firefox.options, selenium.webdriver.firefox.service, shutil, sys
-- `tools/ffshot.py` -> os, selenium, selenium.webdriver.firefox.options, selenium.webdriver.firefox.service, shutil, sys
-- `tools/fftime.py` -> os, selenium, selenium.webdriver.firefox.options, selenium.webdriver.firefox.service, shutil, statistics, sys, time
-- `tools/gen_psl.c` -> stdio.h, stdlib.h, string.h
-- `tools/guiscroll.py` -> os, shutil, statistics, subprocess, sys, tempfile, time
-- `tools/guishot.py` -> argparse, os, shutil, subprocess, sys, tempfile, time
-- `tools/guistall.py` -> argparse, os, shutil, statistics, subprocess, sys, tempfile, time
-- `tools/guitime.py` -> json, os, shutil, statistics, subprocess, sys, tempfile, time
-- `tools/mutate.py` -> os, re, shutil, subprocess, sys
-- `tools/pngdiff.c` -> math.h, png.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tools/pngprof.py` -> struct, sys, zlib
-- `tools/prune.py` -> lxml, sys
-- `tools/snapshot.py` -> datetime, re, sys, urllib.parse, urllib.request
 
 Next: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)

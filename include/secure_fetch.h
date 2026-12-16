@@ -115,6 +115,7 @@ typedef struct sf_config {
                                   * NULL => the user typed it. Headers only: it is not an
                                   * initiator for the private-network guard. */
     int         nav_scripted;    /* the navigation came from script, not from a user gesture */
+    int         referrer_policy; /* the initiator's Referrer Policy (rqm_rpolicy); 0 = default */
     int         share_referrer;  /* the initiator may tell ANOTHER origin where it is (a page on
                                   * allow.conf AND js.conf); 0 = it stays private */
     const char *extra_headers;   /* page-set XHR/fetch headers, ALREADY filtered by

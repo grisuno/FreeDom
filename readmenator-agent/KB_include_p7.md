@@ -1,6 +1,166 @@
 # Subsystem: include (page 7 of 8)
 Previous: [KB_include_p6.md](KB_include_p6.md)
 
+## include/profile.h
+- Doc: profile_close: Loads and decrypts prefs.bin over an out ALREADY initialised (prefs_init).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `profile_ctx` (struct, line 46)
+  - `profile_status` (enum, line 35)
+  - `dir` (type_alias, line 45) `typedef struct profile_ctx { char dir[1024];`
+  - `absent` (function, line 53) `* the keyfile when absent (0600, atomic write);`
+  - `closed` (function, line 54) `* wrong size fails closed (PROFILE_ERR_KEY, never overwritten). Derives the * AEAD key (Argon2id, per-device salt)...`
+  - `profile_close` (function, line 67) `void profile_close(profile_ctx *ctx);`
+  - `FREEDOM_PROFILE_H` (macro, line 2) `#define FREEDOM_PROFILE_H`
+  - `PROFILE_KEY_FILE` (macro, line 32) `#define PROFILE_KEY_FILE`
+  - `PROFILE_PREFS_FILE` (macro, line 33) `#define PROFILE_PREFS_FILE`
+- Depends on: `include/local_store.h`, `include/prefs.h`
+- Imported by: `gui/bui_window.h`, `src/profile.c`, `tests/test_profile.c`
+
+## include/psl_data.h
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `psl_rules` (variable, line 21) `extern const char *const psl_rules[];`
+  - `psl_rules_n` (variable, line 22) `extern const size_t psl_rules_n;`
+  - `psl_wildcards` (variable, line 23) `extern const char *const psl_wildcards[];`
+  - `psl_wildcards_n` (variable, line 24) `extern const size_t psl_wildcards_n;`
+  - `psl_exceptions` (variable, line 25) `extern const char *const psl_exceptions[];`
+  - `psl_exceptions_n` (variable, line 26) `extern const size_t psl_exceptions_n;`
+  - `FREEDOM_PSL_DATA_H` (macro, line 2) `#define FREEDOM_PSL_DATA_H`
+- Imported by: `src/request_policy.c`
+
+## include/render_doc.h
+- Doc: rd_block: One paint-ready block in document order. text is owned, NUL-terminated and valid...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `rd_block` (struct, line 64)
+  - `rd_doc` (struct, line 270)
+  - `img_fail_reason` (enum, line 34)
+  - `rd_kind` (enum, line 42)
+  - `rd_status` (enum, line 308)
+  - `kind` (type_alias, line 64) `typedef struct rd_block { rd_kind kind;`
+  - `list` (function, line 18) `* inert display list (page_view) and the presentation orchestrator (the GUI and * the --headless writer). It decides...`
+  - `RD_IMAGE` (function, line 59) `* RD_IMAGE (image src) and RD_INPUT (the owning form's action);`
+  - `form` (function, line 63) `* form (-1 = none);`
+  - `default` (function, line 156) `* default (layout is structure, not author styling, and leaks nothing to the * network) so the presentation layer...`
+  - `to` (function, line 256) `* belongs to (-1 = none);`
+  - `rdp_images_warning` (function, line 317) `* rdp_images_warning() is prepended so the user is always told. Each image * becomes an RD_IMAGE block whose...`
+  - `rd_free` (function, line 327) `void rd_free(rd_doc *d);`
+  - `rd_count` (function, line 330) `size_t rd_count(const rd_doc *d);`
+  - `rd_at` (function, line 331) `const rd_block *rd_at(const rd_doc *d, size_t i);`
+  - `rd_canvas_find` (function, line 336) `const pv_canvas *rd_canvas_find(const rd_doc *d, const char *href);`
+  - `rd_box_count` (function, line 337) `size_t rd_box_count(const rd_doc *d);`
+  - `rd_box_at` (function, line 338) `const pv_box_def *rd_box_at(const rd_doc *d, size_t i);`
+  - `rd_cont_count` (function, line 342) `size_t rd_cont_count(const rd_doc *d);`
+  - `rd_cont_at` (function, line 343) `const pv_cont_def *rd_cont_at(const rd_doc *d, size_t i);`
+  - `rd_kind_name` (function, line 347) `const char *rd_kind_name(rd_kind k);`
+  - `rd_block_tag` (function, line 355) `const char *rd_block_tag(const rd_block *b);`
+  - `rd_block_heading_level` (function, line 362) `int rd_block_heading_level(const rd_block *b);`
+  - `decision` (function, line 365) `* decision (e.g. "image (allowed)" / "image blocked: tracking pixel"). Never * NULL. */ const char...`
+  - `IMG_FAIL_OK` (function, line 371) `* IMG_FAIL_OK (not a failure) or the reason is unknown. */ const char *rd_image_fail_label(img_fail_reason reason);`
+  - `rd_input_label` (function, line 376) `const char *rd_input_label(int input_type);`
+  - `rd_input_invisible` (function, line 381) `int rd_input_invisible(int input_type);`
+  - `FREEDOM_RENDER_DOC_H` (macro, line 2) `#define FREEDOM_RENDER_DOC_H`
+- Depends on: `include/page_view.h`, `include/render_policy.h`
+- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/bui_window.h`, `include/dom_debug.h`, `src/freedom.c`, `src/render_doc.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`
+
+## include/render_policy.h
+- Doc: rdp_caps: Render capabilities for a page.
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `rdp_caps` (struct, line 32)
+  - `rdp_img_decision` (enum, line 39)
+  - `images` (type_alias, line 32) `typedef struct rdp_caps { bool images;`
+  - `rdp_is_tracking_pixel` (function, line 53) `int rdp_is_tracking_pixel(int w, int h);`
+  - `size` (function, line 56) `* announced size (e.g. <img width height>);`
+  - `rdp_img_reason` (function, line 66) `const char *rdp_img_reason(rdp_img_decision d);`
+  - `rdp_images_warning` (function, line 69) `const char *rdp_images_warning(void);`
+  - `FREEDOM_RENDER_POLICY_H` (macro, line 2) `#define FREEDOM_RENDER_POLICY_H`
+  - `RDP_TRACKER_MAX_DIM` (macro, line 27) `#define RDP_TRACKER_MAX_DIM`
+- Imported by: `fuzz/fuzz_dom_debug.c`, `gui/bui_window.h`, `include/render_doc.h`, `include/webcaps.h`, `src/freedom.c`, `src/render_policy.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`, `tests/test_render_policy.c`
+
+## include/renderer.h
+- Doc: rd_result_free: Renders untrusted HTML out-of-process and returns an inert title + text. html ==...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `rd_result` (struct, line 29)
+  - `rd_status` (enum, line 20)
+  - `status` (type_alias, line 28) `typedef struct rd_result { rd_status status;`
+  - `rd_result_free` (function, line 46) `void rd_result_free(rd_result *out);`
+  - `FREEDOM_RENDERER_H` (macro, line 2) `#define FREEDOM_RENDERER_H`
+  - `RD_MAX_INPUT` (macro, line 37) `#define RD_MAX_INPUT`
+  - `RD_MAX_FIELD` (macro, line 38) `#define RD_MAX_FIELD`
+- Imported by: `src/renderer.c`, `tests/test_renderer.c`
+
+## include/req_meta.h
+- Doc: req_meta -- the request headers that say what a request is for and who asks (spec/req_meta.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `rqm_ask` (struct, line 75)
+  - `rqm_accept` (function, line 22) `const char *rqm_accept(rqm_dest d);`
+  - `rqm_dest_token` (function, line 23) `const char *rqm_dest_token(rqm_dest d);`
+  - `rqm_mode` (function, line 24) `const char *rqm_mode(rqm_dest d);`
+  - `rqm_priority` (function, line 25) `const char *rqm_priority(rqm_dest d);`
+  - `rqm_is_navigation` (function, line 26) `int rqm_is_navigation(rqm_dest d);`
+  - `rqm_site_token` (function, line 30) `const char *rqm_site_token(rqm_site s);`
+  - `rqm_origin_of` (function, line 34) `int rqm_origin_of(const char *url, char *out, size_t cap);`
+  - `is` (function, line 37) `* origin where it is (a trusted page). */ int rqm_referer(const char *initiator, const char *target, int share, char...`
+  - `rqm_referer_policy` (function, line 51) `int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p, char *out, size_t cap);`
+  - `rqm_origin` (function, line 62) `int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method, int share, char *out...`
+  - `rqm_take_dest` (function, line 68) `const char *rqm_take_dest(const char *block, rqm_dest *d);`
+  - `rqm_dest_line` (function, line 70) `const char *rqm_dest_line(rqm_dest d);`
+  - `FREEDOM_REQ_META_H` (macro, line 4) `#define FREEDOM_REQ_META_H`
+  - `RQM_REFERER_MAX` (macro, line 17) `#define RQM_REFERER_MAX`
+  - `RQM_ORIGIN_MAX` (macro, line 18) `#define RQM_ORIGIN_MAX`
+  - `RQM_RP_DEFAULT` (macro, line 46) `#define RQM_RP_DEFAULT`
+  - `RQM_RP_SCAN_MAX` (macro, line 47) `#define RQM_RP_SCAN_MAX`
+- Imported by: `fuzz/fuzz_req_meta.c`, `include/secure_fetch.h`, `src/frame_host.c`, `src/prefetch.c`, `src/req_meta.c`, `src/tab_child_css.c`, `src/webfont_load.c`, `tests/test_req_meta.c`
+
+## include/request_policy.h
+- Doc: rp_headers_have: 1 when the sanitized block `lines` carries a header called `name`...
+- Layer: business_logic
+- Language: h
+- Symbols:
+  - `rp_decision` (enum, line 21)
+  - `rp_headers_have` (function, line 61) `static inline int rp_headers_have(const char *lines, const char *name)`
+  - `rp_host_of` (function, line 30) `int rp_host_of(const char *url, char *out, size_t out_size);`
+  - `rp_site_of` (function, line 34) `int rp_site_of(const char *host, char *out, size_t out_size);`
+  - `rp_same_site` (function, line 37) `int rp_same_site(const char *top_level_url, const char *request_url);`
+  - `rp_sanitize_request_headers` (function, line 57) `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap);`
+  - `FREEDOM_REQUEST_POLICY_H` (macro, line 2) `#define FREEDOM_REQUEST_POLICY_H`
+  - `RP_HDR_MAX_COUNT` (macro, line 43) `#define RP_HDR_MAX_COUNT`
+  - `RP_HDR_MAX_BYTES` (macro, line 44) `#define RP_HDR_MAX_BYTES`
+  - `RP_HDR_NAME_MAX` (macro, line 45) `#define RP_HDR_NAME_MAX`
+  - `RP_HDR_VALUE_MAX` (macro, line 46) `#define RP_HDR_VALUE_MAX`
+- Imported by: `fuzz/fuzz_hls.c`, `fuzz/fuzz_request_headers.c`, `gui/bui_window.h`, `src/freedom.c`, `src/hls.c`, `src/render_policy.c`, `src/req_meta.c`, `src/request_policy.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_request_policy.c`
+
+## include/scroll_req.h
+- Doc: srq_encode: Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `srq_req` (struct, line 37)
+  - `srq_view` (struct, line 47)
+  - `srq_kind` (enum, line 24)
+  - `srq_behavior` (enum, line 31)
+  - `srq_block` (enum, line 33)
+  - `kind` (type_alias, line 36) `typedef struct srq_req { int kind;`
+  - `scroll` (type_alias, line 46) `typedef struct srq_view { double scroll;`
+  - `srq_encode` (function, line 58) `void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N]);`
+  - `srq_decode` (function, line 64) `int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out);`
+  - `srq_target` (function, line 71) `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom, double *out);`
+  - `srq_smooth` (function, line 76) `int srq_smooth(const srq_req *r, int root_smooth);`
+  - `FREEDOM_SCROLL_REQ_H` (macro, line 2) `#define FREEDOM_SCROLL_REQ_H`
+  - `SRQ_MAX_COORD` (macro, line 21) `#define SRQ_MAX_COORD`
+  - `SRQ_WIRE_N` (macro, line 22) `#define SRQ_WIRE_N`
+- Imported by: `fuzz/fuzz_scroll_req.c`, `gui/bui_window.h`, `include/tab.h`, `src/scroll_req.c`, `src/tab_internal.h`, `tests/test_scroll_req.c`
+
 ## include/secure_fetch.h
 - Doc: sf_chain_info: Minimal view of the verified certificate chain, used by sf_check_chain_policy. *...
 - Layer: utility
@@ -8,56 +168,66 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
 - Symbols:
   - `sf_chain_info` (struct, line 68)
   - `sf_config` (struct, line 87)
-  - `sf_response` (struct, line 150)
+  - `sf_response` (struct, line 151)
   - `sf_status` (enum, line 25)
   - `sf_policy` (enum, line 48)
   - `sf_proxy_type` (enum, line 77)
   - `policy` (type_alias, line 86) `typedef struct sf_config { sf_policy policy;`
-  - `status` (type_alias, line 149) `typedef struct sf_response { sf_status status;`
-  - `sf_ws` (type_alias, line 353) `typedef struct sf_ws sf_ws;`
+  - `status` (type_alias, line 150) `typedef struct sf_response { sf_status status;`
+  - `sf_ws` (type_alias, line 354) `typedef struct sf_ws sf_ws;`
   - `validators` (function, line 19) `* The security logic lives in pure validators (no I/O);`
-  - `rp_sanitize_request_headers` (function, line 121) `* rp_sanitize_request_headers ("Name: value\n" lines);`
-  - `sf_global_init` (function, line 249) `void sf_global_init(void);`
-  - `EXCLUDED` (function, line 255) `* cookies are EXCLUDED (network-only, never exposed to JS) and expired cookies skipped. * Only for a TRUSTED host...`
-  - `sf_cookie_put` (function, line 262) `void sf_cookie_put(const char *url, const char *namevalue);`
-  - `sf_cookie_line_matches` (function, line 267) `int sf_cookie_line_matches(const char *line, const char *host, const char *path, long now, char *out, size_t outsz);`
-  - `sf_user_agent_or_default` (function, line 276) `const char *sf_user_agent_or_default(const char *ua);`
-  - `sf_accept_language_or_default` (function, line 280) `const char *sf_accept_language_or_default(const char *lang);`
-  - `sf_impersonate_kex_groups` (function, line 284) `const char *sf_impersonate_kex_groups(void);`
-  - `sf_impersonate_tls13_ciphers` (function, line 285) `const char *sf_impersonate_tls13_ciphers(void);`
-  - `skipped` (function, line 305) `* skipped (a classical key exchange is accepted);`
-  - `sf_is_redirect_code` (function, line 316) `int sf_is_redirect_code(long http_code);`
-  - `sf_document_url` (function, line 322) `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap);`
-  - `sf_header_value` (function, line 333) `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);`
-  - `bits` (function, line 370) `* *flags receives CURLWS_* bits (text/binary/close/cont);`
-  - `sf_ws_fd` (function, line 377) `int sf_ws_fd(const sf_ws *ws);`
-  - `sf_ws_close` (function, line 380) `void sf_ws_close(sf_ws *ws);`
-  - `connection` (function, line 384) `* on each connection (Zero Trust). Each target is re-validated and a downgrade * to http:// is refused. Exceeding...`
-  - `sf_get` (function, line 393) `* sf_get (Zero Trust): an insecure POST is not representable. Does not follow * redirects (the caller inspects...`
-  - `sf_response_free` (function, line 404) `void sf_response_free(sf_response *resp);`
-  - `exhausted` (function, line 415) `* is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */ int sf_fallback_policy(sf_status...`
-  - `left` (function, line 419) `* POST only if it never left (request_sent 0): resending one that the server may already have * acted on spends a...`
-  - `sf_rcache_put` (function, line 433) `int sf_rcache_put(const char *from, const char *to, time_t now);`
-  - `sf_rcache_get` (function, line 434) `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);`
-  - `sf_rcache_clear` (function, line 435) `void sf_rcache_clear(void);`
-  - `sf_rcache_set_backing` (function, line 444) `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx);`
+  - `rp_sanitize_request_headers` (function, line 122) `* rp_sanitize_request_headers ("Name: value\n" lines);`
+  - `sf_global_init` (function, line 250) `void sf_global_init(void);`
+  - `EXCLUDED` (function, line 256) `* cookies are EXCLUDED (network-only, never exposed to JS) and expired cookies skipped. * Only for a TRUSTED host...`
+  - `sf_cookie_put` (function, line 263) `void sf_cookie_put(const char *url, const char *namevalue);`
+  - `sf_cookie_line_matches` (function, line 268) `int sf_cookie_line_matches(const char *line, const char *host, const char *path, long now, char *out, size_t outsz);`
+  - `sf_user_agent_or_default` (function, line 277) `const char *sf_user_agent_or_default(const char *ua);`
+  - `sf_accept_language_or_default` (function, line 281) `const char *sf_accept_language_or_default(const char *lang);`
+  - `sf_impersonate_kex_groups` (function, line 285) `const char *sf_impersonate_kex_groups(void);`
+  - `sf_impersonate_tls13_ciphers` (function, line 286) `const char *sf_impersonate_tls13_ciphers(void);`
+  - `skipped` (function, line 306) `* skipped (a classical key exchange is accepted);`
+  - `sf_is_redirect_code` (function, line 317) `int sf_is_redirect_code(long http_code);`
+  - `sf_document_url` (function, line 323) `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap);`
+  - `sf_header_value` (function, line 334) `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz);`
+  - `bits` (function, line 371) `* *flags receives CURLWS_* bits (text/binary/close/cont);`
+  - `sf_ws_fd` (function, line 378) `int sf_ws_fd(const sf_ws *ws);`
+  - `sf_ws_close` (function, line 381) `void sf_ws_close(sf_ws *ws);`
+  - `connection` (function, line 385) `* on each connection (Zero Trust). Each target is re-validated and a downgrade * to http:// is refused. Exceeding...`
+  - `sf_get` (function, line 394) `* sf_get (Zero Trust): an insecure POST is not representable. Does not follow * redirects (the caller inspects...`
+  - `sf_response_free` (function, line 405) `void sf_response_free(sf_response *resp);`
+  - `exhausted` (function, line 416) `* is exhausted (*next untouched). `allowlisted` enables the sovereignty rung. */ int sf_fallback_policy(sf_status...`
+  - `left` (function, line 420) `* POST only if it never left (request_sent 0): resending one that the server may already have * acted on spends a...`
+  - `sf_rcache_put` (function, line 434) `int sf_rcache_put(const char *from, const char *to, time_t now);`
+  - `sf_rcache_get` (function, line 435) `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap);`
+  - `sf_rcache_clear` (function, line 436) `void sf_rcache_clear(void);`
+  - `sf_rcache_set_backing` (function, line 445) `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx);`
   - `FREEDOM_SECURE_FETCH_H` (macro, line 2) `#define FREEDOM_SECURE_FETCH_H`
   - `SF_META_MAX` (macro, line 84) `#define SF_META_MAX`
   - `SF_RESPONSE_HEADERS_MAX` (macro, line 85) `#define SF_RESPONSE_HEADERS_MAX`
-  - `SF_DEFAULT_KEX_GROUPS` (macro, line 188) `#define SF_DEFAULT_KEX_GROUPS`
-  - `SF_IMPERSONATE_KEX_GROUPS` (macro, line 197) `#define SF_IMPERSONATE_KEX_GROUPS`
-  - `SF_IMPERSONATE_TLS13_CIPHERS` (macro, line 198) `#define SF_IMPERSONATE_TLS13_CIPHERS`
-  - `SF_IMPERSONATE_TLS12_CIPHERS` (macro, line 202) `#define SF_IMPERSONATE_TLS12_CIPHERS`
-  - `SF_DEFAULT_USER_AGENT` (macro, line 213) `#define SF_DEFAULT_USER_AGENT`
-  - `SF_DEFAULT_MAX_BODY` (macro, line 214) `#define SF_DEFAULT_MAX_BODY`
-  - `SF_DEFAULT_TIMEOUT_MS` (macro, line 215) `#define SF_DEFAULT_TIMEOUT_MS`
-  - `SF_CONNECT_TIMEOUT_MS` (macro, line 238) `#define SF_CONNECT_TIMEOUT_MS`
-  - `SF_SUBRESOURCE_TIMEOUT_MS` (macro, line 239) `#define SF_SUBRESOURCE_TIMEOUT_MS`
-  - `SF_DEFAULT_MAX_REDIRECTS` (macro, line 240) `#define SF_DEFAULT_MAX_REDIRECTS`
-  - `SF_MAX_URL` (macro, line 241) `#define SF_MAX_URL`
-  - `SF_WS_MAX_MESSAGE` (macro, line 352) `#define SF_WS_MAX_MESSAGE`
+  - `SF_DEFAULT_KEX_GROUPS` (macro, line 189) `#define SF_DEFAULT_KEX_GROUPS`
+  - `SF_IMPERSONATE_KEX_GROUPS` (macro, line 198) `#define SF_IMPERSONATE_KEX_GROUPS`
+  - `SF_IMPERSONATE_TLS13_CIPHERS` (macro, line 199) `#define SF_IMPERSONATE_TLS13_CIPHERS`
+  - `SF_IMPERSONATE_TLS12_CIPHERS` (macro, line 203) `#define SF_IMPERSONATE_TLS12_CIPHERS`
+  - `SF_DEFAULT_USER_AGENT` (macro, line 214) `#define SF_DEFAULT_USER_AGENT`
+  - `SF_DEFAULT_MAX_BODY` (macro, line 215) `#define SF_DEFAULT_MAX_BODY`
+  - `SF_DEFAULT_TIMEOUT_MS` (macro, line 216) `#define SF_DEFAULT_TIMEOUT_MS`
+  - `SF_CONNECT_TIMEOUT_MS` (macro, line 239) `#define SF_CONNECT_TIMEOUT_MS`
+  - `SF_SUBRESOURCE_TIMEOUT_MS` (macro, line 240) `#define SF_SUBRESOURCE_TIMEOUT_MS`
+  - `SF_DEFAULT_MAX_REDIRECTS` (macro, line 241) `#define SF_DEFAULT_MAX_REDIRECTS`
+  - `SF_MAX_URL` (macro, line 242) `#define SF_MAX_URL`
+  - `SF_WS_MAX_MESSAGE` (macro, line 353) `#define SF_WS_MAX_MESSAGE`
 - Depends on: `include/anti_fp.h`, `include/req_meta.h`
 - Imported by: `gui/bui_window.h`, `include/cached_fetch.h`, `include/ws_hub.h`, `src/freedom.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/itest_secure_fetch.c`, `tests/test_secure_fetch.c`
+
+## include/sel_syntax.h
+- Doc: sel_syntax (sx_) -- is a selectors string well formed?
+- Layer: utility
+- Language: h
+- Symbols:
+  - `sx_valid` (function, line 14) `int sx_valid(const char *s, size_t n);`
+  - `FREEDOM_SEL_SYNTAX_H` (macro, line 5) `#define FREEDOM_SEL_SYNTAX_H`
+  - `SX_MAX_DEPTH` (macro, line 11) `#define SX_MAX_DEPTH`
+- Imported by: `fuzz/fuzz_sel_syntax.c`, `src/js_dom.c`, `src/sel_syntax.c`, `tests/test_sel_syntax.c`
 
 ## include/settings_page.h
 - Doc: stp_state: typedef enum stp_cat { STP_CAT_GENERAL = 0, STP_CAT_PRIVACY, STP_CAT_NETWORK...
@@ -160,20 +330,20 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
 - Language: h
 - Symbols:
   - `sqb_req` (struct, line 16)
-  - `sqb_res` (struct, line 25)
-  - `ok` (type_alias, line 25) `typedef struct sqb_res { int ok;`
-  - `sqb` (type_alias, line 36) `typedef struct sqb sqb;`
-  - `sqb_new` (function, line 39) `sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx);`
-  - `sqb_new_owned` (function, line 42) `sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *));`
-  - `sqb_abandon` (function, line 45) `void sqb_abandon(sqb *b);`
-  - `sqb_submit` (function, line 49) `int sqb_submit(sqb *b, int refused, const sqb_req *req);`
-  - `sqb_count` (function, line 50) `size_t sqb_count(const sqb *b);`
-  - `sqb_wait_all` (function, line 52) `void sqb_wait_all(sqb *b);`
-  - `sqb_result` (function, line 54) `const sqb_res *sqb_result(const sqb *b, size_t i);`
-  - `sqb_wait_ready` (function, line 58) `size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap);`
-  - `sqb_remove` (function, line 61) `void sqb_remove(sqb *b, const size_t *idx, size_t k);`
-  - `sqb_reset` (function, line 63) `void sqb_reset(sqb *b);`
-  - `sqb_free` (function, line 66) `void sqb_free(sqb *b);`
+  - `sqb_res` (struct, line 26)
+  - `ok` (type_alias, line 26) `typedef struct sqb_res { int ok;`
+  - `sqb` (type_alias, line 37) `typedef struct sqb sqb;`
+  - `sqb_new` (function, line 40) `sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx);`
+  - `sqb_new_owned` (function, line 43) `sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *));`
+  - `sqb_abandon` (function, line 46) `void sqb_abandon(sqb *b);`
+  - `sqb_submit` (function, line 50) `int sqb_submit(sqb *b, int refused, const sqb_req *req);`
+  - `sqb_count` (function, line 51) `size_t sqb_count(const sqb *b);`
+  - `sqb_wait_all` (function, line 53) `void sqb_wait_all(sqb *b);`
+  - `sqb_result` (function, line 55) `const sqb_res *sqb_result(const sqb *b, size_t i);`
+  - `sqb_wait_ready` (function, line 59) `size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap);`
+  - `sqb_remove` (function, line 62) `void sqb_remove(sqb *b, const size_t *idx, size_t k);`
+  - `sqb_reset` (function, line 64) `void sqb_reset(sqb *b);`
+  - `sqb_free` (function, line 67) `void sqb_free(sqb *b);`
   - `SUBREQ_BATCH_H` (macro, line 10) `#define SUBREQ_BATCH_H`
   - `SQB_MAX_JOBS` (macro, line 14) `#define SQB_MAX_JOBS`
 - Imported by: `src/subreq_batch.c`, `src/tab_internal.h`, `tests/test_subreq_batch.c`
@@ -216,7 +386,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `verb` (type_alias, line 64) `typedef struct sv_seg { int verb;`
   - `kind` (type_alias, line 75) `typedef struct sv_shape { int kind;`
   - `height` (type_alias, line 104) `typedef struct sv_image { double width, height;`
-  - `sv_fit` (function, line 131) `void sv_fit(const sv_image *img, double dw, double dh, double *scale, double *off_x, double *off_y);`
+  - `sv_fit` (function, line 132) `void sv_fit(const sv_image *img, double dw, double dh, double *scale, double *off_x, double *off_y);`
   - `FREEDOM_SVG_RENDER_H` (macro, line 2) `#define FREEDOM_SVG_RENDER_H`
   - `SV_MAX_SHAPES` (macro, line 32) `#define SV_MAX_SHAPES`
   - `SV_MAX_POINTS` (macro, line 33) `#define SV_MAX_POINTS`
@@ -233,266 +403,87 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `tab_hist_op` (struct, line 56)
-  - `tab_ws_op` (struct, line 82)
-  - `tab_page` (struct, line 91)
-  - `tab_eval_result` (struct, line 171)
-  - `tab_image` (struct, line 184)
-  - `mf_set` (struct, line 246)
-  - `tab_anchor` (struct, line 507)
-  - `tab_status` (enum, line 33)
-  - `tab_ws_kind` (enum, line 63)
-  - `tab_ws_event_kind` (enum, line 74)
-  - `tab` (type_alias, line 48) `typedef struct tab tab;`
-  - `replace` (type_alias, line 56) `typedef struct tab_hist_op { int replace;`
-  - `kind` (type_alias, line 81) `typedef struct tab_ws_op { int kind;`
-  - `width` (type_alias, line 184) `typedef struct tab_image { uint32_t width;`
-  - `kind` (type_alias, line 507) `typedef struct tab_anchor { int kind;`
-  - `tab_worker_dispatch` (function, line 197) `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...`
-  - `tab_open` (function, line 201) `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...`
-  - `tab_parse_worker_args` (function, line 208) `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);`
-  - `tab_prewarm` (function, line 217) `void tab_prewarm(void);`
-  - `tab_prewarmed` (function, line 220) `int tab_prewarmed(void);`
-  - `tab_prewarmed_pid` (function, line 223) `int tab_prewarmed_pid(void);`
-  - `tab_shutdown_spare` (function, line 226) `void tab_shutdown_spare(void);`
-  - `out_status` (function, line 234) `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...`
-  - `tab_set_media_decoder` (function, line 248) `void tab_set_media_decoder(tab *t, tab_media_fn fn);`
-  - `tab_set_webgl` (function, line 254) `int tab_set_webgl(tab *t, int on, const char *exe);`
-  - `video` (function, line 257) `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...`
-  - `tab_set_fetcher` (function, line 262) `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);`
-  - `tab_inflight_request_headers` (function, line 267) `const char *tab_inflight_request_headers(void);`
-  - `tab_report_final_url` (function, line 272) `void tab_report_final_url(const char *url);`
-  - `tab_take_final_url` (function, line 273) `char *tab_take_final_url(void);`
-  - `tab_report_response_headers` (function, line 278) `void tab_report_response_headers(const char *lines);`
-  - `bytes` (function, line 282) `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....`
-  - `tab_set_css_sink` (function, line 291) `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);`
-  - `free_ctx` (function, line 298) `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...`
-  - `tab_set_net_allowed` (function, line 306) `void tab_set_net_allowed(tab *t, int allowed);`
-  - `none` (function, line 310) `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...`
-  - `tab_page_keep_view` (function, line 317) `void tab_page_keep_view(tab_page *prev, tab_page *next);`
-  - `tab_set_op_net_budget_ms` (function, line 321) `void tab_set_op_net_budget_ms(tab *t, int ms);`
-  - `tab_async_fd` (function, line 326) `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...`
-  - `tab_async_busy` (function, line 332) `int tab_async_busy(const tab *t);`
-  - `tab_async_done` (function, line 333) `int tab_async_done(const tab *t);`
-  - `jar` (function, line 346) `* the trusted parent read from its ephemeral network jar (sf_cookie_header_for). Only * meaningful for a trusted...`
-  - `tab_set_cookies` (function, line 350) `void tab_set_cookies(tab *t, const char *cookies);`
-  - `origin` (function, line 353) `* page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);`
-  - `tab_set_storage` (function, line 355) `void tab_set_storage(tab *t, const char *blob, size_t len);`
-  - `exclusively` (function, line 361) `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...`
-  - `tab_set_viewport_w` (function, line 368) `void tab_set_viewport_w(tab *t, int px);`
-  - `tab_set_viewport` (function, line 372) `void tab_set_viewport(tab *t, int w, int h);`
-  - `load` (function, line 376) `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);`
-  - `tab_set_frame_names` (function, line 383) `void tab_set_frame_names(tab *t, const char *names);`
-  - `tab_set_has_opener` (function, line 387) `void tab_set_has_opener(tab *t, int on);`
-  - `tab_set_identity` (function, line 392) `void tab_set_identity(tab *t, const char *serialized);`
-  - `tab_last_subreq_stats` (function, line 398) `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);`
-  - `tab_subreq_permitted` (function, line 403) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
-  - `view` (function, line 411) `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...`
-  - `string` (function, line 446) `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...`
-  - `granted` (function, line 488) `* granted (allow.conf AND js.conf);`
-  - `returned` (function, line 489) `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...`
-  - `popstate` (function, line 495) `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...`
-  - `preorder` (function, line 500) `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...`
-  - `one` (function, line 517) `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...`
-  - `tab_anchor_free` (function, line 522) `void tab_anchor_free(tab_anchor *a);`
-  - `decode` (function, line 540) `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...`
-  - `tab_alive` (function, line 553) `int tab_alive(const tab *t);`
-  - `tab_child_pid` (function, line 556) `pid_t tab_child_pid(const tab *t);`
-  - `tab_set_cancel` (function, line 560) `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);`
-  - `tab_set_preview` (function, line 565) `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);`
-  - `tab_dispose` (function, line 569) `void tab_dispose(tab *t);`
-  - `tab_close` (function, line 573) `void tab_close(tab *t);`
-  - `tab_page_free` (function, line 576) `void tab_page_free(tab_page *p);`
-  - `tab_eval_result_free` (function, line 577) `void tab_eval_result_free(tab_eval_result *r);`
-  - `tab_image_free` (function, line 578) `void tab_image_free(tab_image *img);`
+  - `tab_hist_op` (struct, line 57)
+  - `tab_ws_op` (struct, line 83)
+  - `tab_page` (struct, line 92)
+  - `tab_eval_result` (struct, line 172)
+  - `tab_image` (struct, line 185)
+  - `mf_set` (struct, line 247)
+  - `tab_anchor` (struct, line 515)
+  - `tab_status` (enum, line 34)
+  - `tab_ws_kind` (enum, line 64)
+  - `tab_ws_event_kind` (enum, line 75)
+  - `tab` (type_alias, line 49) `typedef struct tab tab;`
+  - `replace` (type_alias, line 57) `typedef struct tab_hist_op { int replace;`
+  - `kind` (type_alias, line 82) `typedef struct tab_ws_op { int kind;`
+  - `width` (type_alias, line 185) `typedef struct tab_image { uint32_t width;`
+  - `kind` (type_alias, line 515) `typedef struct tab_anchor { int kind;`
+  - `tab_worker_dispatch` (function, line 198) `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...`
+  - `tab_open` (function, line 202) `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...`
+  - `tab_parse_worker_args` (function, line 209) `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);`
+  - `tab_prewarm` (function, line 218) `void tab_prewarm(void);`
+  - `tab_prewarmed` (function, line 221) `int tab_prewarmed(void);`
+  - `tab_prewarmed_pid` (function, line 224) `int tab_prewarmed_pid(void);`
+  - `tab_shutdown_spare` (function, line 227) `void tab_shutdown_spare(void);`
+  - `out_status` (function, line 235) `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...`
+  - `tab_set_media_decoder` (function, line 249) `void tab_set_media_decoder(tab *t, tab_media_fn fn);`
+  - `tab_set_mse` (function, line 256) `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));`
+  - `tab_set_webgl` (function, line 262) `int tab_set_webgl(tab *t, int on, const char *exe);`
+  - `video` (function, line 265) `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...`
+  - `tab_set_fetcher` (function, line 270) `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);`
+  - `tab_inflight_request_headers` (function, line 275) `const char *tab_inflight_request_headers(void);`
+  - `tab_report_final_url` (function, line 280) `void tab_report_final_url(const char *url);`
+  - `tab_take_final_url` (function, line 281) `char *tab_take_final_url(void);`
+  - `tab_report_response_headers` (function, line 286) `void tab_report_response_headers(const char *lines);`
+  - `bytes` (function, line 290) `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....`
+  - `tab_set_css_sink` (function, line 299) `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);`
+  - `free_ctx` (function, line 306) `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...`
+  - `tab_set_net_allowed` (function, line 314) `void tab_set_net_allowed(tab *t, int allowed);`
+  - `none` (function, line 318) `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...`
+  - `tab_page_keep_view` (function, line 325) `void tab_page_keep_view(tab_page *prev, tab_page *next);`
+  - `tab_set_op_net_budget_ms` (function, line 329) `void tab_set_op_net_budget_ms(tab *t, int ms);`
+  - `tab_async_fd` (function, line 334) `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...`
+  - `tab_async_busy` (function, line 340) `int tab_async_busy(const tab *t);`
+  - `tab_async_done` (function, line 341) `int tab_async_done(const tab *t);`
+  - `jar` (function, line 354) `* the trusted parent read from its ephemeral network jar (sf_cookie_header_for). Only * meaningful for a trusted...`
+  - `tab_set_cookies` (function, line 358) `void tab_set_cookies(tab *t, const char *cookies);`
+  - `origin` (function, line 361) `* page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);`
+  - `tab_set_storage` (function, line 363) `void tab_set_storage(tab *t, const char *blob, size_t len);`
+  - `exclusively` (function, line 369) `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...`
+  - `tab_set_viewport_w` (function, line 376) `void tab_set_viewport_w(tab *t, int px);`
+  - `tab_set_viewport` (function, line 380) `void tab_set_viewport(tab *t, int w, int h);`
+  - `load` (function, line 384) `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);`
+  - `tab_set_frame_names` (function, line 391) `void tab_set_frame_names(tab *t, const char *names);`
+  - `tab_set_has_opener` (function, line 395) `void tab_set_has_opener(tab *t, int on);`
+  - `tab_set_identity` (function, line 400) `void tab_set_identity(tab *t, const char *serialized);`
+  - `tab_last_subreq_stats` (function, line 406) `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);`
+  - `tab_subreq_permitted` (function, line 411) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
+  - `view` (function, line 419) `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...`
+  - `string` (function, line 454) `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...`
+  - `granted` (function, line 496) `* granted (allow.conf AND js.conf);`
+  - `returned` (function, line 497) `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...`
+  - `popstate` (function, line 503) `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...`
+  - `preorder` (function, line 508) `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...`
+  - `one` (function, line 525) `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...`
+  - `tab_anchor_free` (function, line 530) `void tab_anchor_free(tab_anchor *a);`
+  - `decode` (function, line 548) `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...`
+  - `tab_alive` (function, line 561) `int tab_alive(const tab *t);`
+  - `tab_child_pid` (function, line 564) `pid_t tab_child_pid(const tab *t);`
+  - `tab_set_cancel` (function, line 568) `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);`
+  - `tab_set_preview` (function, line 573) `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);`
+  - `tab_dispose` (function, line 577) `void tab_dispose(tab *t);`
+  - `tab_close` (function, line 581) `void tab_close(tab *t);`
+  - `tab_page_free` (function, line 584) `void tab_page_free(tab_page *p);`
+  - `tab_eval_result_free` (function, line 585) `void tab_eval_result_free(tab_eval_result *r);`
+  - `tab_image_free` (function, line 586) `void tab_image_free(tab_image *img);`
   - `FREEDOM_TAB_H` (macro, line 2) `#define FREEDOM_TAB_H`
-  - `TAB_MAX_OPENS` (macro, line 89) `#define TAB_MAX_OPENS`
-  - `TAB_MAX_INPUT` (macro, line 193) `#define TAB_MAX_INPUT`
-  - `TAB_JOB_INPUT` (macro, line 337) `#define TAB_JOB_INPUT`
-  - `TAB_MAX_FRAME_NAMES` (macro, line 382) `#define TAB_MAX_FRAME_NAMES`
-  - `TAB_ANCHOR_REPLACE` (macro, line 519) `#define TAB_ANCHOR_REPLACE`
-- Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/page_view.h`, `include/scroll_req.h`
+  - `TAB_MAX_OPENS` (macro, line 90) `#define TAB_MAX_OPENS`
+  - `TAB_MAX_INPUT` (macro, line 194) `#define TAB_MAX_INPUT`
+  - `TAB_JOB_INPUT` (macro, line 345) `#define TAB_JOB_INPUT`
+  - `TAB_MAX_FRAME_NAMES` (macro, line 390) `#define TAB_MAX_FRAME_NAMES`
+  - `TAB_ANCHOR_REPLACE` (macro, line 527) `#define TAB_ANCHOR_REPLACE`
+- Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/mse_wire.h`, `include/page_view.h`, `include/scroll_req.h`
 - Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_frame_host.c`, `tests/test_js_wasm.c`, `tests/test_page_load.c`, `tests/test_tab.c`
-
-## include/table_layout.h
-- Doc: table_layout (tl_) -- used column widths of a table (automatic table layout).
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `tl_cell` (struct, line 28)
-  - `col` (type_alias, line 27) `typedef struct tl_cell { int col;`
-  - `px` (function, line 41) `* px (< 0 = auto: the table is as wide as its content, capped at avail). gap is the space * between adjacent...`
-  - `tl_intrinsic` (function, line 53) `void tl_intrinsic(const tl_cell *cells, size_t n, size_t ncols, double gap, double *min_total, double *max_total);`
-  - `FREEDOM_TABLE_LAYOUT_H` (macro, line 11) `#define FREEDOM_TABLE_LAYOUT_H`
-  - `TL_MAX_COLS` (macro, line 20) `#define TL_MAX_COLS`
-  - `TL_WIDTH_MAX` (macro, line 23) `#define TL_WIDTH_MAX`
-  - `TL_PER_MILLE` (macro, line 26) `#define TL_PER_MILLE`
-- Imported by: `fuzz/fuzz_table_layout.c`, `gui/bui_window.h`, `src/table_layout.c`, `tests/test_table_layout.c`
-
-## include/text_case.h
-- Doc: Case mapping for text-transform and synthesized small caps (spec/text_case.md).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `tc_run` (struct, line 33)
-  - `cp` (function, line 19) `* cp (identity otherwise), so a transformed text keeps its length. */ uint32_t tc_upper(uint32_t cp);`
-  - `tc_lower` (function, line 21) `uint32_t tc_lower(uint32_t cp);`
-  - `tc_is_lower` (function, line 24) `int tc_is_lower(uint32_t cp);`
-  - `tc_transform` (function, line 29) `size_t tc_transform(const char *s, size_t n, int transform, int word_start, char *out, size_t cap);`
-  - `tc_smallcaps_runs` (function, line 41) `size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap);`
-  - `FREEDOM_TEXT_CASE_H` (macro, line 2) `#define FREEDOM_TEXT_CASE_H`
-  - `TC_SMALLCAPS_SCALE` (macro, line 15) `#define TC_SMALLCAPS_SCALE`
-- Imported by: `fuzz/fuzz_text_case.c`, `gui/bui_window.h`, `src/text_case.c`, `tests/test_text_case.c`
-
-## include/text_shape.h
-- Doc: tsh_font: Font selector: a css_font_family bucket (CSS_FF_*) plus weight/slant flags.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `tsh_font` (struct, line 33)
-  - `tsh_run` (struct, line 138)
-  - `tsh_status` (enum, line 80)
-  - `family` (type_alias, line 33) `typedef struct tsh_font { int family;`
-  - `end` (type_alias, line 138) `typedef struct tsh_run { size_t start, end;`
-  - `content` (function, line 11) `* TEXT is hostile remote content (sanitised UTF-8) and is fuzzed (make fuzz-tsh);`
-  - `tsh_family_is_generic` (function, line 52) `int tsh_family_is_generic(const char *name);`
-  - `wins` (function, line 58) `* the first name the resolver accepts wins (returns 1, family in out). Pure: the * resolver is injected (fontconfig...`
-  - `tsh_pick_family` (function, line 68) `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong, size_t n, int...`
-  - `tsh_local_handle` (function, line 75) `int tsh_local_handle(const char *list);`
-  - `tsh_ready` (function, line 89) `int tsh_ready(void);`
-  - `origin` (function, line 92) `* glyphs are written with positions relative to origin (0,0) on the baseline, * and *out_adv holds the total pen...`
-  - `tsh_measure` (function, line 101) `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len);`
-  - `tsh_webfont_register` (function, line 114) `int tsh_webfont_register(const char *name, const unsigned char *bytes, size_t nbytes, int bold, int italic);`
-  - `tsh_face_generation` (function, line 122) `unsigned tsh_face_generation(void);`
-  - `tsh_webfont_clear` (function, line 126) `void tsh_webfont_clear(void);`
-  - `tsh_face` (function, line 133) `cairo_font_face_t *tsh_face(const tsh_font *f);`
-  - `own` (function, line 142) `* face of their own (controls, combining marks, variation selectors, ZWJ/ZWNJ) * stay in the run before them....`
-  - `tsh_shutdown` (function, line 149) `void tsh_shutdown(void);`
-  - `FREEDOM_TEXT_SHAPE_H` (macro, line 19) `#define FREEDOM_TEXT_SHAPE_H`
-  - `TSH_LOCAL_LISTS` (macro, line 46) `#define TSH_LOCAL_LISTS`
-  - `TSH_LOCAL_FAMILIES` (macro, line 47) `#define TSH_LOCAL_FAMILIES`
-  - `TSH_FAMILY_MAX` (macro, line 48) `#define TSH_FAMILY_MAX`
-  - `TSH_MAX_GLYPHS` (macro, line 77) `#define TSH_MAX_GLYPHS`
-  - `TSH_MAX_TEXT` (macro, line 78) `#define TSH_MAX_TEXT`
-- Imported by: `fuzz/fuzz_text_shape.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/freedom.c`, `src/text_shape.c`, `src/webfont_load.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
-
-## include/textfield.h
-- Doc: tf_init: typedef struct tf_field { char   buf[TF_CAP]; /* content, always NUL-terminated at...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `tf_field` (struct, line 25)
-  - `tf_status` (enum, line 31)
-  - `buf` (type_alias, line 24) `typedef struct tf_field { char buf[TF_CAP];`
-  - `tf_init` (function, line 38) `void tf_init(tf_field *f);`
-  - `tf_clear` (function, line 45) `void tf_clear(tf_field *f);`
-  - `tf_backspace` (function, line 53) `void tf_backspace(tf_field *f);`
-  - `tf_delete` (function, line 56) `void tf_delete(tf_field *f);`
-  - `tf_move` (function, line 59) `void tf_move(tf_field *f, long delta);`
-  - `tf_home` (function, line 62) `void tf_home(tf_field *f);`
-  - `tf_end` (function, line 63) `void tf_end(tf_field *f);`
-  - `tf_text` (function, line 66) `const char *tf_text(const tf_field *f);`
-  - `tf_len` (function, line 67) `size_t tf_len(const tf_field *f);`
-  - `tf_cursor` (function, line 68) `size_t tf_cursor(const tf_field *f);`
-  - `FREEDOM_TEXTFIELD_H` (macro, line 2) `#define FREEDOM_TEXTFIELD_H`
-  - `TF_CAP` (macro, line 23) `#define TF_CAP`
-- Imported by: `gui/bui_window.h`, `src/textfield.c`, `tests/test_textfield.c`
-
-## include/tls_impersonate.h
-- Doc: ti_req: Request: parent -> helper.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ti_req` (struct, line 72)
-  - `ti_resp` (struct, line 82)
-  - `ti_profile` (enum, line 41)
-  - `status` (type_alias, line 82) `typedef struct ti_resp { long status;`
-  - `path` (function, line 26) `* Zero Knowledge path (PQ-hybrid, VERIFYPEER). * * 2. ti_encode_x / ti_decode_x — the length-prefixed, fail-closed...`
-  - `chain` (function, line 32) `* * The response carries the peer certificate chain (DER) and the negotiated group so * the TRUSTED PARENT...`
-  - `ti_should_impersonate` (function, line 56) `int ti_should_impersonate(int host_in_allowlist, int host_js_enabled, int user_opt_in);`
-  - `success` (function, line 97) `* ti_decode_* returns 0 on success (out fully populated), <0 on any malformed, * truncated or over-cap input (out...`
-  - `ti_decode_req` (function, line 101) `int ti_decode_req(const uint8_t *in, size_t len, ti_req *out);`
-  - `ti_req_free` (function, line 102) `void ti_req_free(ti_req *r);`
-  - `ti_encode_resp` (function, line 104) `size_t ti_encode_resp(const ti_resp *r, uint8_t *out, size_t out_cap);`
-  - `ti_decode_resp` (function, line 105) `int ti_decode_resp(const uint8_t *in, size_t len, ti_resp *out);`
-  - `ti_resp_free` (function, line 106) `void ti_resp_free(ti_resp *r);`
-  - `FREEDOM_TLS_IMPERSONATE_H` (macro, line 2) `#define FREEDOM_TLS_IMPERSONATE_H`
-  - `TI_MAGIC` (macro, line 60) `#define TI_MAGIC`
-  - `TI_MAX_URL` (macro, line 61) `#define TI_MAX_URL`
-  - `TI_MAX_METHOD` (macro, line 62) `#define TI_MAX_METHOD`
-  - `TI_MAX_HEADERS` (macro, line 63) `#define TI_MAX_HEADERS`
-  - `TI_MAX_BODY` (macro, line 64) `#define TI_MAX_BODY`
-  - `TI_MAX_RESP_HDR` (macro, line 65) `#define TI_MAX_RESP_HDR`
-  - `TI_MAX_RESP_BODY` (macro, line 66) `#define TI_MAX_RESP_BODY`
-  - `TI_MAX_CHAIN` (macro, line 67) `#define TI_MAX_CHAIN`
-  - `TI_MAX_GROUP` (macro, line 68) `#define TI_MAX_GROUP`
-- Imported by: `fuzz/fuzz_tls_impersonate.c`, `gui/bui_window.h`, `src/freedom.c`, `src/tls_impersonate.c`, `tests/test_tls_impersonate.c`
-
-## include/ui.h
-- Doc: ui_line: A laid-out line is a contiguous slice [offset, offset+len) of the source * text (no...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `ui_line` (struct, line 30)
-  - `ui_layout` (struct, line 35)
-  - `rd_doc` (struct, line 74)
-  - `jg_table` (struct, line 100)
-  - `tab` (struct, line 110)
-  - `fh_host` (struct, line 130)
-  - `ui_status` (enum, line 20)
-  - `offset` (type_alias, line 30) `typedef struct ui_line { size_t offset;`
-  - `space` (function, line 44) `* Breaks at the last fitting space (the break space is consumed), hard-breaks * words longer than max_cols, and...`
-  - `ui_layout_free` (function, line 52) `void ui_layout_free(ui_layout *lay);`
-  - `ui_clamp_scroll` (function, line 55) `size_t ui_clamp_scroll(size_t desired, size_t total_lines, size_t viewport_lines);`
-  - `shortcut` (function, line 71) `* from a keyboard shortcut (Ctrl+Shift+E only relaxes a weak-but-valid certificate). */ void...`
-  - `available` (function, line 91) `* cheapest artifact to inspect a render where no display is available (CI, an AI * agent): export, then read the PNG...`
-  - `out` (function, line 103) `* ui_render_png does and fills *out (jg_init'ed by the caller) with one rect per * element in document coordinates...`
-  - `placeholders` (function, line 113) `* above always draw image placeholders (no worker to decode hostile bytes);`
-  - `disk` (function, line 118) `* images are read from disk (confined to the document directory by render_doc). * top_url is the page origin (https...`
-  - `images` (function, line 120) `* fetcher loads no images (placeholders, as before). Any image that fails falls back * to its placeholder...`
-  - `ui_render_viewport_w` (function, line 156) `int ui_render_viewport_w(void);`
-  - `ui_persisted_prefs` (function, line 161) `int ui_persisted_prefs(prefs_state *out);`
-  - `FREEDOM_UI_H` (macro, line 2) `#define FREEDOM_UI_H`
-- Depends on: `include/prefs.h`
-- Imported by: `gui/bui_window.h`, `gui/freedom_view.c`, `gui/ui_render.c`, `src/freedom.c`, `src/ui_layout.c`, `tests/test_ui.c`
-
-## include/url.h
-- Doc: url_parts: Components of a validated absolute https URL, sliced for a JS location object.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `url_parts` (struct, line 129)
-  - `url_status` (enum, line 32)
-  - `url_omni_kind` (enum, line 78)
-  - `url_is_https` (function, line 42) `int url_is_https(const char *s);`
-  - `url_has_scheme` (function, line 46) `int url_has_scheme(const char *s);`
-  - `url_authority_len` (function, line 51) `size_t url_authority_len(const char *url);`
-  - `URL_ERR_NOT_HTTPS` (function, line 109) `* URL_ERR_NOT_HTTPS (out untouched);`
-  - `path` (function, line 115) `* absolute path ("file:///..."). NULL => 0. */ int url_is_file(const char *s);`
-  - `url_file_path` (function, line 121) `const char *url_file_path(const char *s);`
-  - `url` (function, line 126) `* Every field ALIASES the input url (not owned, valid while url is alive);`
-  - `url_split` (function, line 153) `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
-  - `password` (function, line 159) `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
-  - `FREEDOM_URL_H` (macro, line 2) `#define FREEDOM_URL_H`
-  - `URL_MAX_LEN` (macro, line 30) `#define URL_MAX_LEN`
-  - `URL_SEARCH_ENDPOINT` (macro, line 76) `#define URL_SEARCH_ENDPOINT`
-- Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `include/form.h`, `include/js_dom.h`, `include/js_location.h`, `src/freedom.c`, `src/js_location.c`, `src/link_nav.c`, `src/page_load.c`, `src/prefetch.c`, `src/render_doc.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `src/url.c`, `src/url_whatwg.c`, `src/webfont_load.c`, `tests/test_js_dom.c`, `tests/test_js_reflect.c`, `tests/test_tab.c`, `tests/test_url.c`
-
-## include/url_whatwg.h
-- Doc: uw_url: #include <stddef.h> #define UW_MAX_LEN ((size_t)32 * 1024 * 1024) typedef enum uw_status...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `uw_span` (struct, line 23)
-  - `uw_url` (struct, line 26)
-  - `uw_status` (enum, line 16)
-  - `uw_part` (enum, line 18)
-  - `part` (type_alias, line 26) `typedef struct uw_url { uw_span part[UW_N];`
-  - `setter` (function, line 32) `* UW_ORIGIN has no setter (UW_ERR_INVALID). */ uw_status uw_set(uw_url *u, uw_part part, const char *value, size_t...`
-  - `uw_free` (function, line 36) `void uw_free(uw_url *u);`
-  - `FREEDOM_URL_WHATWG_H` (macro, line 6) `#define FREEDOM_URL_WHATWG_H`
-  - `UW_MAX_LEN` (macro, line 14) `#define UW_MAX_LEN`
-- Imported by: `fuzz/fuzz_url_whatwg.c`, `src/js_url.c`, `src/url_whatwg.c`, `tests/test_url_whatwg.c`
 
 
 Next: [KB_include_p8.md](KB_include_p8.md)

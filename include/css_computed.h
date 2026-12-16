@@ -28,6 +28,9 @@ typedef struct ccm_input {
  * case out is "". in == NULL or cap == 0 => 0. */
 size_t ccm_get(const ccm_input *in, const char *prop, char *out, size_t cap);
 
+/* The UA stylesheet's display for a lowercase tag name ("inline" for an unknown or NULL one). */
+const char *ccm_ua_display(const char *tag);
+
 /* The properties ccm_get knows, for enumeration (length/item/cssText). */
 size_t      ccm_property_count(void);
 const char *ccm_property_name(size_t i);

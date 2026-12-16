@@ -289,6 +289,7 @@ void tab_save(browser_window *w) {
     c->images = w->images; c->image_count = w->image_count;
     c->bg_images = w->bg_images; c->bg_image_count = w->bg_image_count;
     c->cur_html = w->cur_html; c->cur_html_len = w->cur_html_len; c->cur_top = w->cur_top;
+    c->cur_rpolicy = w->cur_rpolicy;
     c->conn_known = w->conn_known; c->conn_downgrade = w->conn_downgrade;
     memcpy(c->conn_tls, w->conn_tls, sizeof c->conn_tls);
     memcpy(c->conn_group, w->conn_group, sizeof c->conn_group);
@@ -316,6 +317,7 @@ void tab_restore(browser_window *w) {
     w->images = c->images; w->image_count = c->image_count;
     w->bg_images = c->bg_images; w->bg_image_count = c->bg_image_count;
     w->cur_html = c->cur_html; w->cur_html_len = c->cur_html_len; w->cur_top = c->cur_top;
+    w->cur_rpolicy = c->cur_rpolicy;
     w->conn_known = c->conn_known; w->conn_downgrade = c->conn_downgrade;
     memcpy(w->conn_tls, c->conn_tls, sizeof w->conn_tls);
     memcpy(w->conn_group, c->conn_group, sizeof w->conn_group);
@@ -425,7 +427,7 @@ void tab_new(browser_window *w, const char *url) {
     w->inputs = NULL; w->input_count = 0; w->focused_input = -1;
     w->images = NULL; w->image_count = 0;
     w->bg_images = NULL; w->bg_image_count = 0;
-    w->cur_html = NULL; w->cur_html_len = 0; w->cur_top = NULL;
+    w->cur_html = NULL; w->cur_html_len = 0; w->cur_top = NULL; w->cur_rpolicy = RQM_RP_UNSET;
     w->scroll = 0.0; w->content_total_h = 0.0; w->loading = 0;
     w->caps = rdp_caps_safe();
     memset(&w->bs, 0, sizeof w->bs);

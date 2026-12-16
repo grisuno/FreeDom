@@ -210,7 +210,7 @@ a zero-token polyglot static analysis tool. Regenerate with
   `yara_rules.yar` (YARA-lite) + `exclusions.yaml` (false-positive blocklist)
 - **[readmenator.mp4](./readmenator.mp4)** -- Cinematic synthwave overview video
 - **[.cursorrules](./.cursorrules)** -- Generated AI assistant rules
-- **`readmenator_audit.sarif`** -- SARIF v2.1.0 audit (written when the security scan is on)
+- **[readmenator_audit.sarif](./readmenator_audit.sarif)** -- SARIF v2.1.0 audit (when security scan is on)
 
 Cache (`.readmenator_cache/`), packaged agent skills (`.claude/skills/`), and the
 GitHub wiki mirror are also produced on `run`/`--rebuild`.

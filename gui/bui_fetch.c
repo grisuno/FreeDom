@@ -68,6 +68,7 @@ static void *fetch_thread(void *arg) {
     cfg.nav_from = j->nav_from;
     cfg.nav_scripted = j->nav_scripted;
     cfg.share_referrer = j->share_referrer;
+    cfg.referrer_policy = j->referrer_policy;
     cfg.accept_language = j->accept_language;
     cfg.cancel_cb = fetch_job_cancelled;
     cfg.cancel_ctx = j;
@@ -151,6 +152,7 @@ int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,
         const char *from = (w->nav_opener != NULL) ? w->nav_opener : w->cur_top;
         j->nav_from = (from != NULL) ? strdup(from) : NULL;
         j->share_referrer = (w->nav_opener != NULL) ? w->nav_opener_trusted : page_trusted(w);
+        j->referrer_policy = (w->nav_opener != NULL) ? RQM_RP_UNSET : w->cur_rpolicy;
         j->nav_scripted = (w->nav_why == NAV_SCRIPT);
     }
     if (is_post) {

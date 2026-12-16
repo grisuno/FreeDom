@@ -1,10 +1,10 @@
 # `src/js_native.c`
 
-> Source: [src/js_native.c:1](../../src/js_native.c#L1) | language `c` | coverage 20.0% | [API index](../index.md)
+> Source: [src/js_native.c:1](../../src/js_native.c#L1) | language `c` | coverage 16.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`jn_class_id`](#jn_class_id), [`jn_host_eval`](#jn_host_eval), [`jn_seal`](#jn_seal)
+- **Functions:** [`jn_class_id`](#jn_class_id), [`jn_host_eval`](#jn_host_eval), [`IMPL`](#impl), [`jn_seal`](#jn_seal)
 - **Macros:** [`JN_SUPPORTS_MAX`](#jn_supports_max)
 
 ## Call Graph
@@ -70,7 +70,27 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 **Returns:** `JSValue`
 
-*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jev_install`](src.js_event_model.c.md#jev_install), [`jd_focus_node`](src.js_events.c.md#jd_focus_node), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jid_finish`](src.js_idl.c.md#jid_finish), [`jid_install`](src.js_idl.c.md#jid_install), [`jit_install`](src.js_inner_text.c.md#jit_install), [`jd_pop_state`](src.js_location.c.md#jd_pop_state), [`jd_set_location`](src.js_location.c.md#jd_set_location) and 18 more
+*Called by:* [`jc_install`](src.js_canvas.c.md#jc_install), [`jcr_install`](src.js_crypto.c.md#jcr_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jdce_install`](src.js_custom_elements.c.md#jdce_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jev_install`](src.js_event_model.c.md#jev_install), [`jet_install`](src.js_event_target.c.md#jet_install), [`jd_focus_node`](src.js_events.c.md#jd_focus_node), [`jd_install_xhr_ex`](src.js_fetch.c.md#jd_install_xhr_ex), [`jid_finish`](src.js_idl.c.md#jid_finish), [`jid_install`](src.js_idl.c.md#jid_install) and 24 more
+
+---
+
+<a id="impl"></a>
+
+### `IMPL`
+
+`function` | [src/js_native.c:144](../../src/js_native.c#L144)
+
+```c
+* implementations move to IMPL (reached by the receiver's prototype chain), never seen by the page. * A page patching EventTarget.prototype.addEventListener then sees window/document listeners, as in
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `chain` | `reached by the receiver's prototype` |  |  |
+
+**Returns:** `* implementations move to`
 
 ---
 
@@ -78,7 +98,7 @@ JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name
 
 ### `jn_seal`
 
-`function` | [src/js_native.c:218](../../src/js_native.c#L218)
+`function` | [src/js_native.c:276](../../src/js_native.c#L276)
 
 ```c
 int jn_seal(js_context *ctx)

@@ -1,8 +1,90 @@
-# Symbols (page 4 of 24)
+# Symbols (page 4 of 26)
 Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `bui_mask_ref_rect` | function | `gui/bui_stack.c:438` | `static int bui_mask_ref_rect(const rc_layout *L, int ref, rc_box *out)` |
+| `bui_paint_backdrop_blur` | function | `gui/bui_stack.c:382` | `void bui_paint_backdrop_blur(cairo_t *cr, const pv_box_def *def,                                 ...` |
+| `bui_pop_group_composite` | function | `gui/bui_stack.c:570` | `void bui_pop_group_composite(cairo_t *cr, const pv_box_def *def, uint64_t elapsed_ms,            ...` |
+| `bui_pop_group_composite` | function | `gui/bui_stack.c:1016` | `bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin,              ...` |
+| `bui_pop_group_composite` | function | `gui/bui_stack.c:1532` | `bui_pop_group_composite(cr, cdef, now_ms() - w->page_load_mono_ms, &L->boxes[j], left, origin,   ...` |
+| `bui_skew_tan` | function | `gui/bui_stack.c:178` | `static double bui_skew_tan(int deg)` |
+| `compositing` | function | `gui/bui_stack.c:1032` | `* * Group compositing (M1.1 increments 3-4): a box that forms a CSS stacking context * (box_forms_stacking_context...` |
+| `corner` | function | `gui/bui_stack.c:603` | `* the shift a filtered box came out displaced by that corner (the window's toolbar). */ cairo_translate(fcr, -x1, -y1);` |
+| `fill` | function | `gui/bui_stack.c:928` | `* fill (paint_content_row's r->bg_rgb branch) cascades the SAME author * background-color as the box, but paints in...` |
+| `fragment` | function | `gui/bui_stack.c:78` | `* first fragment (rc_frag.block_id, stamped at flow_emit_frag time) -- using  * blk->block_id alo...` |
+| `limits` | function | `gui/bui_stack.c:829` | `* documents narrower v1 limits (no overflow:hidden, no negative z-index). A box  * grouped this w...` |
+| `made` | function | `gui/bui_stack.c:639` | `* its zero channels made (255,255,255,alpha 0) -- an invalid * premultiplied value Cairo composites as ADDITIVE...` |
+| `ov_box_bounds` | function | `gui/bui_stack.c:19` | `static int ov_box_bounds(const rd_doc *doc, const rc_layout *L, int bid, rc_box *out)` |
+| `ov_content_rect` | function | `gui/bui_stack.c:62` | `static void ov_content_rect(const rc_box *bx, const pv_box_def *d,                             do...` |
+| `paint_box_and_direct_rows` | function | `gui/bui_stack.c:939` | `void paint_box_and_direct_rows(cairo_t *cr, browser_window *w, const rc_layout *L,               ...` |
+| `paint_box_decoration_grouped` | function | `gui/bui_stack.c:898` | `void paint_box_decoration_grouped(cairo_t *cr, browser_window *w,                                ...` |
+| `paint_nested_children` | function | `gui/bui_stack.c:1509` | `void paint_nested_children(cairo_t *cr, browser_window *w,                                    con...` |
+| `paint_oof_sub` | function | `gui/bui_stack.c:1108` | `void paint_oof_sub(cairo_t *cr, browser_window *w, const rc_oof_sub *sub,                        ...` |
+| `paint_owned_negz` | function | `gui/bui_stack.c:1493` | `void paint_owned_negz(cairo_t *cr, browser_window *w, rc_layout *L, double left,                 ...` |
+| `paint_positioned_one` | function | `gui/bui_stack.c:1215` | `void paint_positioned_one(cairo_t *cr, browser_window *w, const ui_theme *th,                    ...` |
+| `paint_positioned_placed` | function | `gui/bui_stack.c:1239` | `static void paint_positioned_placed(cairo_t *cr, browser_window *w, const ui_theme *th,          ...` |
+| `pinned_dy` | function | `gui/bui_stack.c:1078` | `static double pinned_dy(const browser_window *w, int box_index)` |
+| `pinned_dy_at` | function | `gui/bui_stack.c:1073` | `double pinned_dy_at(const browser_window *w, int box_index, double pin)` |
+| `rows` | function | `gui/bui_stack.c:77` | `* RC_IMAGE rows (see its declaration);` |
+| `sub_defer_root` | function | `gui/bui_stack.c:1085` | `static int sub_defer_root(const rd_doc *doc, int box, int anchor)` |
+| `the` | function | `gui/bui_stack.c:743` | `* the (already filtered) group with the shadow color, blur it, and * paint it under the group at the declared offset...` |
+| `_GNU_SOURCE` | macro | `gui/bui_tabs.c:6` | `#define _GNU_SOURCE` |
+| `apply_settings` | function | `gui/bui_tabs.c:27` | `static void apply_settings(browser_window *w, const stp_changes *c)` |
+| `arrives` | function | `gui/bui_tabs.c:120` | `* on screen until the result arrives (deliver_fetch_result renders it). about:blank  * and local ...` |
+| `chrome_hot_at` | function | `gui/bui_tabs.c:732` | `ui_hot chrome_hot_at(const browser_window *w, double px, double py)` |
+| `chrome_of` | function | `gui/bui_tabs.c:505` | `chl_layout chrome_of(const browser_window *w)` |
+| `content_geometry` | function | `gui/bui_tabs.c:574` | `void content_geometry(const browser_window *w, double *top, double *height)` |
+| `content_margin_x` | function | `gui/bui_tabs.c:608` | `double content_margin_x(const browser_window *w)` |
+| `content_margins_x` | function | `gui/bui_tabs.c:619` | `static double content_margins_x(const browser_window *w)` |
+| `content_width` | function | `gui/bui_tabs.c:624` | `double content_width(const browser_window *w)` |
+| `draw_scrollbar` | function | `gui/bui_tabs.c:693` | `void draw_scrollbar(cairo_t *cr, const browser_window *w)` |
+| `forget_history` | function | `gui/bui_tabs.c:19` | `static void forget_history(browser_window *w)` |
+| `free_live_page` | function | `gui/bui_tabs.c:334` | `static void free_live_page(browser_window *w)` |
+| `hot_actionable` | function | `gui/bui_tabs.c:744` | `int hot_actionable(const browser_window *w, ui_hot hot)` |
+| `html_center_offset` | function | `gui/bui_tabs.c:634` | `double html_center_offset(const browser_window *w)` |
+| `load_settings_page` | function | `gui/bui_tabs.c:73` | `static void load_settings_page(browser_window *w, const char *query, double keep_scroll)` |
+| `menu_layout_of` | function | `gui/bui_tabs.c:756` | `am_layout menu_layout_of(const browser_window *w)` |
+| `page_side` | function | `gui/bui_tabs.c:604` | `static double page_side(const browser_window *w, int side)` |
+| `resolve` | function | `gui/bui_tabs.c:244` | `* origin so its relative references and local images resolve (confined to the * document's directory) -- a local...` |
+| `scrollbar_drag_to` | function | `gui/bui_tabs.c:676` | `void scrollbar_drag_to(browser_window *w)` |
+| `scrollbar_metrics` | function | `gui/bui_tabs.c:648` | `int scrollbar_metrics(const browser_window *w, double *track_x, double *track_y,                 ...` |
+| `settings_state_of` | function | `gui/bui_tabs.c:49` | `static void settings_state_of(const browser_window *w, stp_state *st)` |
+| `strcmp` | function | `gui/bui_tabs.c:207` | `&& strcmp(auth_host_buf, w->auth_host) != 0)` |
+| `tab_ctx_release` | function | `gui/bui_tabs.c:345` | `void tab_ctx_release(tab_ctx *c)` |
+| `tab_move` | function | `gui/bui_tabs.c:516` | `void tab_move(browser_window *w, int from, int to)` |
+| `tab_restore` | function | `gui/bui_tabs.c:309` | `void tab_restore(browser_window *w)` |
+| `tab_save` | function | `gui/bui_tabs.c:281` | `void tab_save(browser_window *w)` |
+| `tab_show_ready` | function | `gui/bui_tabs.c:374` | `static void tab_show_ready(browser_window *w)` |
+| `tab_switch` | function | `gui/bui_tabs.c:383` | `void tab_switch(browser_window *w, int idx)` |
+| `tab_title` | function | `gui/bui_tabs.c:543` | `const char *tab_title(const browser_window *w, int i, char *buf, size_t cap)` |
+| `tabbar_top` | function | `gui/bui_tabs.c:563` | `static double tabbar_top(const browser_window *w)` |
+| `toolbar_top` | function | `gui/bui_tabs.c:570` | `double toolbar_top(const browser_window *w)` |
+| `uitab_close` | function | `gui/bui_tabs.c:449` | `void uitab_close(browser_window *w, int idx)` |
+| `HarfBuzz` | function | `gui/bui_text.c:178` | `* descriptor via HarfBuzz (text_shape);` |
+| `_GNU_SOURCE` | macro | `gui/bui_text.c:6` | `#define _GNU_SOURCE` |
+| `area` | function | `gui/bui_text.c:393` | `* box spans its CONTENT area (the font's ascent + descent plus its vertical padding  * and border...` |
+| `atoms_extend_line` | function | `gui/bui_text.c:478` | `static void atoms_extend_line(const rc_layout *L, rc_state *s, double *h,                        ...` |
+| `block_margins` | function | `gui/bui_text.c:358` | `void block_margins(const ui_theme *th, const rd_block *b,                           double cb_w, ...` |
+| `block_style` | function | `gui/bui_text.c:330` | `void block_style(const ui_theme *th, const rd_block *b,                         double *size, int...` |
+| `content_font` | function | `gui/bui_text.c:211` | `void content_font(cairo_t *cr, double size, int bold, int italic, int family,                    ...` |
+| `content_font_ex` | function | `gui/bui_text.c:189` | `void content_font_ex(cairo_t *cr, double size, int bold, int italic, int family,                 ...` |
+| `draw_slice` | function | `gui/bui_text.c:260` | `void draw_slice(cairo_t *cr, double x, double baseline, const char *s, size_t n)` |
+| `family_face` | function | `gui/bui_text.c:167` | `static const char *family_face(int family)` |
+| `flow_emit_frag` | function | `gui/bui_text.c:660` | `void flow_emit_frag(rc_layout *L, rc_state *s, cairo_font_extents_t *fe,                         ...` |
+| `flow_smallcaps_word` | function | `gui/bui_text.c:733` | `double flow_smallcaps_word(cairo_t *cr, rc_layout *L, rc_state *s,                               ...` |
+| `flush_line` | function | `gui/bui_text.c:545` | `void flush_line(rc_layout *L, rc_state *s, const ui_theme *th)` |
+| `frag_styled` | function | `gui/bui_text.c:278` | `int frag_styled(const rc_frag *f)` |
+| `leave_inline_box` | function | `gui/bui_text.c:449` | `void leave_inline_box(rc_layout *L, rc_state *s, const rd_doc *doc, int block_id)` |
+| `line_limit` | function | `gui/bui_text.c:99` | `double line_limit(const rc_state *s, double content_w)` |
+| `line_owner` | function | `gui/bui_text.c:534` | `static int line_owner(const rc_layout *L, const rc_state *s)` |
+| `open_line` | function | `gui/bui_text.c:641` | `void open_line(rc_layout *L, rc_state *s)` |
+| `open_line_height` | function | `gui/bui_text.c:626` | `double open_line_height(const rc_state *s, const ui_theme *th)` |
+| `rc_add_box` | function | `gui/bui_text.c:127` | `rc_box *rc_add_box(rc_layout *L)` |
+| `rc_add_frag` | function | `gui/bui_text.c:140` | `rc_frag *rc_add_frag(rc_layout *L)` |
+| `rc_add_row` | function | `gui/bui_text.c:155` | `rc_row *rc_add_row(rc_layout *L)` |
+| `rc_float_bottom` | function | `gui/bui_text.c:12` | `static double rc_float_bottom(const rc_state *s)` |
+| `rc_float_clear` | function | `gui/bui_text.c:21` | `void rc_float_clear(rc_state *s)` |
 | `rc_float_fit_line` | function | `gui/bui_text.c:80` | `static void rc_float_fit_line(rc_state *s, double line_h)` |
 | `rc_float_refresh` | function | `gui/bui_text.c:34` | `static void rc_float_refresh(rc_state *s, double line_h)` |
 | `rc_free` | function | `gui/bui_text.c:107` | `void rc_free(rc_layout *L)` |
@@ -17,76 +99,90 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `ui_theme_default` | function | `gui/bui_theme.c:15` | `ui_theme ui_theme_default(void)` |
 | `ui_theme_for` | function | `gui/bui_theme.c:189` | `ui_theme ui_theme_for(int mode)` |
 | `ui_theme_sepia` | function | `gui/bui_theme.c:137` | `ui_theme ui_theme_sepia(void)` |
-| `AA_QUEUE_MAX` | macro | `gui/bui_window.h:180` | `#define AA_QUEUE_MAX` |
+| `valign_extend_line` | function | `gui/bui_valign.c:27` | `void valign_extend_line(const rc_state *s, double *h, double *baseline_off)` |
+| `valign_ibox_offset` | function | `gui/bui_valign.c:85` | `void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y)` |
+| `valign_ibox_raise` | function | `gui/bui_valign.c:73` | `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib)` |
+| `valign_in_atom` | function | `gui/bui_valign.c:118` | `int valign_in_atom(const rc_state *s)` |
+| `valign_note_frag` | function | `gui/bui_valign.c:10` | `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap,  ...` |
+| `valign_offset_line` | function | `gui/bui_valign.c:97` | `void valign_offset_line(rc_layout *L, const rc_state *s)` |
+| `valign_place_line` | function | `gui/bui_valign.c:43` | `void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off)` |
+| `valign_raise_atom` | function | `gui/bui_valign.c:60` | `void valign_raise_atom(const rc_state *s, rc_ibox *ib)` |
+| `AA_QUEUE_MAX` | macro | `gui/bui_window.h:189` | `#define AA_QUEUE_MAX` |
 | `FREEDOM_BUI_WINDOW_H` | macro | `gui/bui_window.h:7` | `#define FREEDOM_BUI_WINDOW_H` |
-| `HIST_STEP_DEPTH_MAX` | macro | `gui/bui_window.h:868` | `#define HIST_STEP_DEPTH_MAX` |
-| `JS_NAV_MAX` | macro | `gui/bui_window.h:866` | `#define JS_NAV_MAX` |
-| `OMNI_MAX_SUGG` | macro | `gui/bui_window.h:141` | `#define OMNI_MAX_SUGG` |
-| `UI_BTN_LEFT` | macro | `gui/bui_window.h:120` | `#define UI_BTN_LEFT` |
-| `UI_BTN_MIDDLE` | macro | `gui/bui_window.h:121` | `#define UI_BTN_MIDDLE` |
-| `UI_BUTTON_HPAD` | macro | `gui/bui_window.h:163` | `#define UI_BUTTON_HPAD` |
-| `UI_CONTROL_FONT` | macro | `gui/bui_window.h:155` | `#define UI_CONTROL_FONT` |
-| `UI_CURSOR_SIZE` | macro | `gui/bui_window.h:139` | `#define UI_CURSOR_SIZE` |
-| `UI_FIELD_PAD_X` | macro | `gui/bui_window.h:148` | `#define UI_FIELD_PAD_X` |
-| `UI_FIELD_PAD_Y` | macro | `gui/bui_window.h:149` | `#define UI_FIELD_PAD_Y` |
-| `UI_FORM_FIELDS_MAX` | macro | `gui/bui_window.h:164` | `#define UI_FORM_FIELDS_MAX` |
-| `UI_HOT_NONE` | macro | `gui/bui_window.h:187` | `#define UI_HOT_NONE` |
-| `UI_HOT_PART` | macro | `gui/bui_window.h:188` | `#define UI_HOT_PART(h)` |
-| `UI_HOT_TAB` | macro | `gui/bui_window.h:189` | `#define UI_HOT_TAB(h)` |
-| `UI_IMAGE_MAX_BODY` | macro | `gui/bui_window.h:202` | `#define UI_IMAGE_MAX_BODY` |
-| `UI_INPUT_MEASURE_W` | macro | `gui/bui_window.h:161` | `#define UI_INPUT_MEASURE_W` |
-| `UI_INPUT_PAD` | macro | `gui/bui_window.h:152` | `#define UI_INPUT_PAD` |
-| `UI_INPUT_WIDTH` | macro | `gui/bui_window.h:162` | `#define UI_INPUT_WIDTH` |
-| `UI_LIST_INDENT` | macro | `gui/bui_window.h:125` | `#define UI_LIST_INDENT` |
-| `UI_MARGIN` | macro | `gui/bui_window.h:119` | `#define UI_MARGIN` |
-| `UI_MAX_TABS` | macro | `gui/bui_window.h:246` | `#define UI_MAX_TABS` |
-| `UI_OMNI_ROW_H` | macro | `gui/bui_window.h:142` | `#define UI_OMNI_ROW_H` |
-| `UI_OVERLINE_OFFSET` | macro | `gui/bui_window.h:172` | `#define UI_OVERLINE_OFFSET` |
-| `UI_PLACEHOLDER_OPACITY` | macro | `gui/bui_window.h:147` | `#define UI_PLACEHOLDER_OPACITY` |
-| `UI_READER_COLUMN_W` | macro | `gui/bui_window.h:753` | `#define UI_READER_COLUMN_W` |
-| `UI_RESIZE_MARGIN` | macro | `gui/bui_window.h:136` | `#define UI_RESIZE_MARGIN` |
-| `UI_SCROLLBAR_MIN` | macro | `gui/bui_window.h:131` | `#define UI_SCROLLBAR_MIN` |
-| `UI_SCROLLBAR_PAD` | macro | `gui/bui_window.h:132` | `#define UI_SCROLLBAR_PAD` |
-| `UI_SCROLLBAR_W` | macro | `gui/bui_window.h:130` | `#define UI_SCROLLBAR_W` |
-| `UI_SELECT_ARROW_W` | macro | `gui/bui_window.h:151` | `#define UI_SELECT_ARROW_W` |
-| `UI_SELECT_PAD_L` | macro | `gui/bui_window.h:150` | `#define UI_SELECT_PAD_L` |
-| `UI_SLICE_MAX` | macro | `gui/bui_window.h:176` | `#define UI_SLICE_MAX` |
-| `UI_STRIKE_OFFSET` | macro | `gui/bui_window.h:171` | `#define UI_STRIKE_OFFSET` |
-| `UI_TOAST_PAD` | macro | `gui/bui_window.h:140` | `#define UI_TOAST_PAD` |
-| `UI_TOOLBAR_H` | macro | `gui/bui_window.h:118` | `#define UI_TOOLBAR_H` |
-| `UI_TWO_PI` | macro | `gui/bui_window.h:143` | `#define UI_TWO_PI` |
-| `UI_UNDERLINE_OFFSET` | macro | `gui/bui_window.h:169` | `#define UI_UNDERLINE_OFFSET` |
-| `UI_UNDERLINE_THICK` | macro | `gui/bui_window.h:170` | `#define UI_UNDERLINE_THICK` |
-| `addr` | type_alias | `gui/bui_window.h:731` | `typedef struct fip_hit { uintptr_t addr;` |
-| `allowlisted` | type_alias | `gui/bui_window.h:808` | `typedef struct fetch_prep { int allowlisted;` |
-| `browser_window` | struct | `gui/bui_window.h:329` | `` |
-| `bs` | type_alias | `gui/bui_window.h:302` | `typedef struct tab_ctx { browser_state bs;` |
-| `delay` | function | `gui/bui_window.h:462` | `* timer delay (tab_page.next_timer_ms);` |
-| `fetch_job` | struct | `gui/bui_window.h:819` | `` |
-| `fetch_prep` | struct | `gui/bui_window.h:808` | `` |
-| `fields` | function | `gui/bui_window.h:250` | `* fields (so the 200+ render/event call sites stay unchanged);` |
-| `fip_hit` | struct | `gui/bui_window.h:732` | `` |
-| `freebug_window` | type_alias | `gui/bui_window.h:741` | `typedef struct freebug_window freebug_window;` |
-| `gui_load` | struct | `gui/bui_window.h:817` | `` |
-| `gui_load` | struct | `gui/bui_window.h:871` | `` |
-| `gui_net_ctx` | struct | `gui/bui_window.h:797` | `` |
-| `gui_sub_prep` | struct | `gui/bui_window.h:785` | `` |
-| `l` | type_alias | `gui/bui_window.h:871` | `typedef struct gui_load { pgl_load l;` |
-| `landed` | function | `gui/bui_window.h:445` | `* yet when the document landed (spec/anchor.md);` |
-| `ln` | type_alias | `gui/bui_window.h:784` | `typedef struct gui_sub_prep { ln_result ln;` |
-| `main` | function | `gui/bui_window.h:640` | `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...` |
-| `page_live` | struct | `gui/bui_window.h:258` | `` |
-| `pl` | type_alias | `gui/bui_window.h:776` | `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;` |
-| `repl_edges` | struct | `gui/bui_window.h:776` | `` |
-| `sub_defer_item` | struct | `gui/bui_window.h:485` | `` |
-| `tab_ctx` | struct | `gui/bui_window.h:303` | `` |
-| `tab_page` | struct | `gui/bui_window.h:744` | `` |
-| `ui_bg_image` | struct | `gui/bui_window.h:235` | `` |
-| `ui_hot` | type_alias | `gui/bui_window.h:186` | `typedef int ui_hot;` |
-| `ui_image` | struct | `gui/bui_window.h:221` | `` |
-| `ui_input_state` | struct | `gui/bui_window.h:194` | `` |
-| `win_act` | struct | `gui/bui_window.h:612` | `` |
-| `write_fd` | type_alias | `gui/bui_window.h:818` | `typedef struct fetch_job { int write_fd;` |
+| `HIST_STEP_DEPTH_MAX` | macro | `gui/bui_window.h:877` | `#define HIST_STEP_DEPTH_MAX` |
+| `JS_NAV_MAX` | macro | `gui/bui_window.h:875` | `#define JS_NAV_MAX` |
+| `OMNI_MAX_SUGG` | macro | `gui/bui_window.h:142` | `#define OMNI_MAX_SUGG` |
+| `UI_AREA_ROWS` | macro | `gui/bui_window.h:154` | `#define UI_AREA_ROWS` |
+| `UI_AREA_SCROLL_W` | macro | `gui/bui_window.h:155` | `#define UI_AREA_SCROLL_W` |
+| `UI_BTN_LEFT` | macro | `gui/bui_window.h:121` | `#define UI_BTN_LEFT` |
+| `UI_BTN_MIDDLE` | macro | `gui/bui_window.h:122` | `#define UI_BTN_MIDDLE` |
+| `UI_BUTTON_HPAD` | macro | `gui/bui_window.h:172` | `#define UI_BUTTON_HPAD` |
+| `UI_CONTROL_FONT` | macro | `gui/bui_window.h:164` | `#define UI_CONTROL_FONT` |
+| `UI_CURSOR_SIZE` | macro | `gui/bui_window.h:140` | `#define UI_CURSOR_SIZE` |
+| `UI_FIELD_AVG_ADVANCE` | macro | `gui/bui_window.h:152` | `#define UI_FIELD_AVG_ADVANCE` |
+| `UI_FIELD_COLS` | macro | `gui/bui_window.h:151` | `#define UI_FIELD_COLS` |
+| `UI_FIELD_MAX_ADVANCE` | macro | `gui/bui_window.h:153` | `#define UI_FIELD_MAX_ADVANCE` |
+| `UI_FIELD_PAD_X` | macro | `gui/bui_window.h:157` | `#define UI_FIELD_PAD_X` |
+| `UI_FIELD_PAD_Y` | macro | `gui/bui_window.h:158` | `#define UI_FIELD_PAD_Y` |
+| `UI_FIELD_RADIUS` | macro | `gui/bui_window.h:156` | `#define UI_FIELD_RADIUS` |
+| `UI_FORM_FIELDS_MAX` | macro | `gui/bui_window.h:173` | `#define UI_FORM_FIELDS_MAX` |
+| `UI_HOT_NONE` | macro | `gui/bui_window.h:196` | `#define UI_HOT_NONE` |
+| `UI_HOT_PART` | macro | `gui/bui_window.h:197` | `#define UI_HOT_PART(h)` |
+| `UI_HOT_TAB` | macro | `gui/bui_window.h:198` | `#define UI_HOT_TAB(h)` |
+| `UI_IMAGE_MAX_BODY` | macro | `gui/bui_window.h:211` | `#define UI_IMAGE_MAX_BODY` |
+| `UI_INPUT_MEASURE_W` | macro | `gui/bui_window.h:170` | `#define UI_INPUT_MEASURE_W` |
+| `UI_INPUT_PAD` | macro | `gui/bui_window.h:161` | `#define UI_INPUT_PAD` |
+| `UI_INPUT_WIDTH` | macro | `gui/bui_window.h:171` | `#define UI_INPUT_WIDTH` |
+| `UI_LIST_INDENT` | macro | `gui/bui_window.h:126` | `#define UI_LIST_INDENT` |
+| `UI_MARGIN` | macro | `gui/bui_window.h:120` | `#define UI_MARGIN` |
+| `UI_MAX_TABS` | macro | `gui/bui_window.h:256` | `#define UI_MAX_TABS` |
+| `UI_OMNI_ROW_H` | macro | `gui/bui_window.h:143` | `#define UI_OMNI_ROW_H` |
+| `UI_OVERLINE_OFFSET` | macro | `gui/bui_window.h:181` | `#define UI_OVERLINE_OFFSET` |
+| `UI_PLACEHOLDER_OPACITY` | macro | `gui/bui_window.h:148` | `#define UI_PLACEHOLDER_OPACITY` |
+| `UI_READER_COLUMN_W` | macro | `gui/bui_window.h:762` | `#define UI_READER_COLUMN_W` |
+| `UI_RESIZE_MARGIN` | macro | `gui/bui_window.h:137` | `#define UI_RESIZE_MARGIN` |
+| `UI_SCROLLBAR_MIN` | macro | `gui/bui_window.h:132` | `#define UI_SCROLLBAR_MIN` |
+| `UI_SCROLLBAR_PAD` | macro | `gui/bui_window.h:133` | `#define UI_SCROLLBAR_PAD` |
+| `UI_SCROLLBAR_W` | macro | `gui/bui_window.h:131` | `#define UI_SCROLLBAR_W` |
+| `UI_SELECT_ARROW_W` | macro | `gui/bui_window.h:160` | `#define UI_SELECT_ARROW_W` |
+| `UI_SELECT_PAD_L` | macro | `gui/bui_window.h:159` | `#define UI_SELECT_PAD_L` |
+| `UI_SLICE_MAX` | macro | `gui/bui_window.h:185` | `#define UI_SLICE_MAX` |
+| `UI_STRIKE_OFFSET` | macro | `gui/bui_window.h:180` | `#define UI_STRIKE_OFFSET` |
+| `UI_TOAST_PAD` | macro | `gui/bui_window.h:141` | `#define UI_TOAST_PAD` |
+| `UI_TOOLBAR_H` | macro | `gui/bui_window.h:119` | `#define UI_TOOLBAR_H` |
+| `UI_TWO_PI` | macro | `gui/bui_window.h:144` | `#define UI_TWO_PI` |
+| `UI_UNDERLINE_OFFSET` | macro | `gui/bui_window.h:178` | `#define UI_UNDERLINE_OFFSET` |
+| `UI_UNDERLINE_THICK` | macro | `gui/bui_window.h:179` | `#define UI_UNDERLINE_THICK` |
+| `addr` | type_alias | `gui/bui_window.h:740` | `typedef struct fip_hit { uintptr_t addr;` |
+| `allowlisted` | type_alias | `gui/bui_window.h:817` | `typedef struct fetch_prep { int allowlisted;` |
+| `browser_window` | struct | `gui/bui_window.h:342` | `` |
+| `bs` | type_alias | `gui/bui_window.h:314` | `typedef struct tab_ctx { browser_state bs;` |
+| `delay` | function | `gui/bui_window.h:475` | `* timer delay (tab_page.next_timer_ms);` |
+| `fetch_job` | struct | `gui/bui_window.h:828` | `` |
+| `fetch_prep` | struct | `gui/bui_window.h:817` | `` |
+| `fields` | function | `gui/bui_window.h:260` | `* fields (so the 200+ render/event call sites stay unchanged);` |
+| `fip_hit` | struct | `gui/bui_window.h:741` | `` |
+| `freebug_window` | type_alias | `gui/bui_window.h:750` | `typedef struct freebug_window freebug_window;` |
+| `gui_load` | struct | `gui/bui_window.h:826` | `` |
+| `gui_load` | struct | `gui/bui_window.h:880` | `` |
+| `gui_net_ctx` | struct | `gui/bui_window.h:806` | `` |
+| `gui_sub_prep` | struct | `gui/bui_window.h:794` | `` |
+| `l` | type_alias | `gui/bui_window.h:880` | `typedef struct gui_load { pgl_load l;` |
+| `landed` | function | `gui/bui_window.h:458` | `* yet when the document landed (spec/anchor.md);` |
+| `ln` | type_alias | `gui/bui_window.h:793` | `typedef struct gui_sub_prep { ln_result ln;` |
+| `main` | function | `gui/bui_window.h:654` | `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...` |
+| `page_live` | struct | `gui/bui_window.h:268` | `` |
+| `pl` | type_alias | `gui/bui_window.h:785` | `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;` |
+| `repl_edges` | struct | `gui/bui_window.h:785` | `` |
+| `sub_defer_item` | struct | `gui/bui_window.h:498` | `` |
+| `tab_ctx` | struct | `gui/bui_window.h:315` | `` |
+| `tab_page` | struct | `gui/bui_window.h:753` | `` |
+| `ui_bg_image` | struct | `gui/bui_window.h:245` | `` |
+| `ui_hot` | type_alias | `gui/bui_window.h:195` | `typedef int ui_hot;` |
+| `ui_image` | struct | `gui/bui_window.h:230` | `` |
+| `ui_input_state` | struct | `gui/bui_window.h:203` | `` |
+| `win_act` | struct | `gui/bui_window.h:626` | `` |
+| `write_fd` | type_alias | `gui/bui_window.h:827` | `typedef struct fetch_job { int write_fd;` |
 | `_POSIX_C_SOURCE` | macro | `gui/freedom_view.c:10` | `#define _POSIX_C_SOURCE` |
 | `main` | function | `gui/freedom_view.c:37` | `int main(int argc, char **argv)` |
 | `UI_BTN_LEFT` | macro | `gui/ui_render.c:32` | `#define UI_BTN_LEFT` |
@@ -186,6 +282,14 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `h` | type_alias | `include/app_menu.h:57` | `typedef struct am_rect { double x, y, w, h;` |
 | `height` | function | `include/app_menu.h:77` | `* bounds the panel height (rows compress down to AM_ROW_MIN_H, never beyond the * panel). Non-finite inputs are...` |
 | `panel` | type_alias | `include/app_menu.h:59` | `typedef struct am_layout { am_rect panel;` |
+| `AUS_PIPE_HLS` | macro | `include/audio_sink.h:19` | `#define AUS_PIPE_HLS` |
+| `AUS_PIPE_LIVE` | macro | `include/audio_sink.h:20` | `#define AUS_PIPE_LIVE` |
+| `FREEDOM_AUDIO_SINK_H` | macro | `include/audio_sink.h:2` | `#define FREEDOM_AUDIO_SINK_H` |
+| `aus_init` | function | `include/audio_sink.h:31` | `void aus_init(aus_sink *s, int pipe_bytes);` |
+| `aus_play` | function | `include/audio_sink.h:33` | `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms);` |
+| `aus_sink` | struct | `include/audio_sink.h:22` | `` |
+| `aus_stop` | function | `include/audio_sink.h:35` | `void aus_stop(aus_sink *s);` |
+| `pid` | type_alias | `include/audio_sink.h:21` | `typedef struct aus_sink { pid_t pid;` |
 | `ABSENT` | function | `include/block_flow.h:26` | `* as ABSENT (0) rather than propagated: a poisoned length must not spread into * the geometry of the rest of the...` |
 | `FREEDOM_BLOCK_FLOW_H` | macro | `include/block_flow.h:11` | `#define FREEDOM_BLOCK_FLOW_H` |
 | `bf_collapse_n` | function | `include/block_flow.h:33` | `* bf_collapse_n((double[])` |
@@ -201,34 +305,34 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `BX_TAG_NAME_MAX` | macro | `include/box_style.h:33` | `#define BX_TAG_NAME_MAX` |
 | `BX_TROLE_NONE` | function | `include/box_style.h:144` | `* BX_TROLE_NONE (an unrecognised element joins no table -- fail closed). */ bx_table_role bx_table_role_of(const...` |
 | `FREEDOM_BOX_STYLE_H` | macro | `include/box_style.h:2` | `#define FREEDOM_BOX_STYLE_H` |
-| `block` | function | `include/box_style.h:226` | `* indefinite containing block (cb_h < 0) the value behaves as auto: -1. * Without a percentage it is px_val...` |
+| `block` | function | `include/box_style.h:227` | `* indefinite containing block (cb_h < 0) the value behaves as auto: -1. * Without a percentage it is px_val...` |
 | `box` | function | `include/box_style.h:115` | `* in_list nonzero when the block sits inside a list item: it then takes * the <li> box (zero margin), keeping items...` |
-| `bx_background_layer` | function | `include/box_style.h:337` | `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);` |
-| `bx_bg_layer` | struct | `include/box_style.h:327` | `` |
-| `bx_border_box_h` | function | `include/box_style.h:220` | `double bx_border_box_h(double declared_h, int border_box, double pad_t, double pad_b, double bord_t, double bord_b);` |
-| `bx_border_span` | function | `include/box_style.h:292` | `double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` |
+| `bx_background_layer` | function | `include/box_style.h:338` | `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h, double *out_x, double *out_y);` |
+| `bx_bg_layer` | struct | `include/box_style.h:328` | `` |
+| `bx_border_box_h` | function | `include/box_style.h:221` | `double bx_border_box_h(double declared_h, int border_box, double pad_t, double pad_b, double bord_t, double bord_b);` |
+| `bx_border_span` | function | `include/box_style.h:293` | `double bx_border_span(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` |
 | `bx_box` | struct | `include/box_style.h:50` | `` |
-| `bx_content_cap` | function | `include/box_style.h:281` | `double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` |
-| `bx_definite_content_h` | function | `include/box_style.h:241` | `double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges);` |
+| `bx_content_cap` | function | `include/box_style.h:282` | `double bx_content_cap(double width_cap, int border_box, double pad_l, double pad_r, double bord_l, double bord_r);` |
+| `bx_definite_content_h` | function | `include/box_style.h:242` | `double bx_definite_content_h(double h, double min_h, double max_h, int border_box, double v_edges);` |
 | `bx_display` | enum | `include/box_style.h:35` | `` |
 | `bx_display_name` | function | `include/box_style.h:156` | `const char *bx_display_name(bx_display d);` |
 | `bx_edges` | struct | `include/box_style.h:46` | `` |
-| `bx_flex_max_clamp` | function | `include/box_style.h:298` | `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);` |
-| `bx_flex_min_clamp` | function | `include/box_style.h:304` | `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);` |
+| `bx_flex_max_clamp` | function | `include/box_style.h:299` | `double bx_flex_max_clamp(double outer_basis, double mw_cap, int border_box, double pad_bord_h, double margin_h);` |
+| `bx_flex_min_clamp` | function | `include/box_style.h:305` | `double bx_flex_min_clamp(double outer_basis, double min_w, int border_box, double pad_bord_h, double margin_h);` |
 | `bx_hplace` | struct | `include/box_style.h:63` | `` |
-| `bx_line_height_px` | function | `include/box_style.h:239` | `double bx_line_height_px(int line_scale, double font_px);` |
-| `bx_lp_px` | function | `include/box_style.h:267` | `double bx_lp_px(int px_val, int pct_pm, double basis);` |
-| `bx_rel_shift` | function | `include/box_style.h:273` | `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis);` |
-| `bx_replaced_box` | function | `include/box_style.h:206` | `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double avail_w, double *out_w, double *out_h);` |
+| `bx_line_height_px` | function | `include/box_style.h:240` | `double bx_line_height_px(int line_scale, double font_px);` |
+| `bx_lp_px` | function | `include/box_style.h:268` | `double bx_lp_px(int px_val, int pct_pm, double basis);` |
+| `bx_rel_shift` | function | `include/box_style.h:274` | `double bx_rel_shift(int start_px, int start_pct, int end_px, int end_pct, double basis);` |
+| `bx_replaced_box` | function | `include/box_style.h:207` | `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double avail_w, double *out_w, double *out_h);` |
 | `bx_status` | enum | `include/box_style.h:56` | `` |
 | `bx_table_role` | enum | `include/box_style.h:127` | `` |
 | `bx_ua_tag` | enum | `include/box_style.h:84` | `` |
-| `bx_width_cap` | function | `include/box_style.h:182` | `double bx_width_cap(int w_px, int w_pct, double avail_w);` |
-| `bx_width_cap2` | function | `include/box_style.h:187` | `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w);` |
+| `bx_width_cap` | function | `include/box_style.h:183` | `double bx_width_cap(int w_px, int w_pct, double avail_w);` |
+| `bx_width_cap2` | function | `include/box_style.h:188` | `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w);` |
 | `display` | type_alias | `include/box_style.h:49` | `typedef struct bx_box { bx_display display;` |
 | `left` | type_alias | `include/box_style.h:46` | `typedef struct bx_edges { double top, right, bottom, left;` |
-| `nat_h` | type_alias | `include/box_style.h:327` | `typedef struct bx_bg_layer { double nat_w, nat_h;` |
-| `page` | function | `include/box_style.h:245` | `* instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That * is the case unless BOTH overflow...` |
+| `nat_h` | type_alias | `include/box_style.h:328` | `typedef struct bx_bg_layer { double nat_w, nat_h;` |
+| `page` | function | `include/box_style.h:246` | `* instead of letting it extend the page (CSS 2.1 section 10.7 + 11.1.1). That * is the case unless BOTH overflow...` |
 | `x_off` | type_alias | `include/box_style.h:63` | `typedef struct bx_hplace { double x_off;` |
 | `BT_ALIGN_CENTER` | macro | `include/box_tree.h:59` | `#define BT_ALIGN_CENTER` |
 | `BT_ALIGN_END` | macro | `include/box_tree.h:60` | `#define BT_ALIGN_END` |
@@ -392,109 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `chl_tab_for_digit` | function | `include/chrome_layout.h:106` | `int chl_tab_for_digit(int digit, int tab_count);` |
 | `chl_tab_rect` | function | `include/chrome_layout.h:87` | `int chl_tab_rect(const chl_layout *l, int i, chl_rect *r);` |
 | `close` | type_alias | `include/chrome_layout.h:129` | `typedef struct chl_findbar { chl_rect bar, field, prev, next, count, close;` |
-| `h` | type_alias | `include/chrome_layout.h:39` | `typedef struct chl_rect { double x, y, w, h;` |
-| `width` | type_alias | `include/chrome_layout.h:62` | `typedef struct chl_layout { double width;` |
-| `FREEDOM_COMPOSITOR_H` | macro | `include/compositor.h:2` | `#define FREEDOM_COMPOSITOR_H` |
-| `cx_forms_stacking_context` | function | `include/compositor.h:60` | `int cx_forms_stacking_context(const cx_style *s);` |
-| `cx_ink_reach` | function | `include/compositor.h:91` | `double cx_ink_reach(const int (*layers)[6], int n, int outline_w, int outline_offset);` |
-| `cx_item` | struct | `include/compositor.h:69` | `` |
-| `cx_item_compare` | function | `include/compositor.h:80` | `int cx_item_compare(const cx_item *a, const cx_item *b);` |
-| `cx_layer` | enum | `include/compositor.h:27` | `` |
-| `cx_sort` | function | `include/compositor.h:84` | `void cx_sort(cx_item *items, size_t n);` |
-| `cx_span_visible` | function | `include/compositor.h:95` | `int cx_span_visible(double top, double h, double reach, double view_top, double view_h);` |
-| `cx_style` | struct | `include/compositor.h:46` | `` |
-| `layer` | type_alias | `include/compositor.h:69` | `typedef struct cx_item { cx_layer layer;` |
-| `position` | type_alias | `include/compositor.h:46` | `typedef struct cx_style { int position;` |
-| `CSS_BORDER_SPACING_MAX` | macro | `include/css.h:473` | `#define CSS_BORDER_SPACING_MAX` |
-| `CSS_BORDER_W_MAX` | macro | `include/css.h:472` | `#define CSS_BORDER_W_MAX` |
-| `CSS_BSHADOW_LAYERS` | macro | `include/css.h:481` | `#define CSS_BSHADOW_LAYERS` |
-| `CSS_COLUMN_COUNT_MAX` | macro | `include/css.h:540` | `#define CSS_COLUMN_COUNT_MAX` |
-| `CSS_CONTAIN_LAYOUT` | macro | `include/css.h:375` | `#define CSS_CONTAIN_LAYOUT` |
-| `CSS_CONTAIN_PAINT` | macro | `include/css.h:377` | `#define CSS_CONTAIN_PAINT` |
-| `CSS_CONTAIN_SIZE` | macro | `include/css.h:374` | `#define CSS_CONTAIN_SIZE` |
-| `CSS_CONTAIN_STYLE` | macro | `include/css.h:376` | `#define CSS_CONTAIN_STYLE` |
-| `CSS_DECO_LINE_THROUGH` | macro | `include/css.h:129` | `#define CSS_DECO_LINE_THROUGH` |
-| `CSS_DECO_OVERLINE` | macro | `include/css.h:130` | `#define CSS_DECO_OVERLINE` |
-| `CSS_DECO_UNDERLINE` | macro | `include/css.h:128` | `#define CSS_DECO_UNDERLINE` |
-| `CSS_DISP_INLINE_OUTER` | macro | `include/css.h:82` | `#define CSS_DISP_INLINE_OUTER` |
-| `CSS_DISP_INNER_MASK` | macro | `include/css.h:83` | `#define CSS_DISP_INNER_MASK` |
-| `CSS_DROP_PROP_MAX` | macro | `include/css.h:1121` | `#define CSS_DROP_PROP_MAX` |
-| `CSS_DROP_VAL_MAX` | macro | `include/css.h:1122` | `#define CSS_DROP_VAL_MAX` |
-| `CSS_EM_MILLI_MAX` | macro | `include/css.h:530` | `#define CSS_EM_MILLI_MAX` |
-| `CSS_FLEX_FACTOR_MAX` | macro | `include/css.h:474` | `#define CSS_FLEX_FACTOR_MAX` |
-| `CSS_FONT_LIST_MAX` | macro | `include/css.h:115` | `#define CSS_FONT_LIST_MAX` |
-| `CSS_FONT_SIZE_MAX` | macro | `include/css.h:536` | `#define CSS_FONT_SIZE_MAX` |
-| `CSS_GAP_MAX` | macro | `include/css.h:96` | `#define CSS_GAP_MAX` |
-| `CSS_GRAD_STOPS_MAX` | macro | `include/css.h:105` | `#define CSS_GRAD_STOPS_MAX` |
-| `CSS_GRID_AREAS_MAX` | macro | `include/css.h:104` | `#define CSS_GRID_AREAS_MAX` |
-| `CSS_GRID_COLS_MAX` | macro | `include/css.h:97` | `#define CSS_GRID_COLS_MAX` |
-| `CSS_GRID_SPAN_MAX` | macro | `include/css.h:475` | `#define CSS_GRID_SPAN_MAX` |
-| `CSS_GRID_TRACKS_MAX` | macro | `include/css.h:98` | `#define CSS_GRID_TRACKS_MAX` |
-| `CSS_LEN_AUTO` | macro | `include/css.h:488` | `#define CSS_LEN_AUTO` |
-| `CSS_LEN_END` | macro | `include/css.h:489` | `#define CSS_LEN_END` |
-| `CSS_LEN_FIT_CONTENT` | macro | `include/css.h:498` | `#define CSS_LEN_FIT_CONTENT` |
-| `CSS_LEN_IS_INTRINSIC` | macro | `include/css.h:501` | `#define CSS_LEN_IS_INTRINSIC(v)` |
-| `CSS_LEN_MAX` | macro | `include/css.h:486` | `#define CSS_LEN_MAX` |
-| `CSS_LEN_MAX_CONTENT` | macro | `include/css.h:497` | `#define CSS_LEN_MAX_CONTENT` |
-| `CSS_LEN_MIN_CONTENT` | macro | `include/css.h:496` | `#define CSS_LEN_MIN_CONTENT` |
-| `CSS_LEN_UNSET` | macro | `include/css.h:487` | `#define CSS_LEN_UNSET` |
-| `CSS_LINE_ABS_BASE` | macro | `include/css.h:112` | `#define CSS_LINE_ABS_BASE` |
-| `CSS_LINE_ABS_MAX_PX` | macro | `include/css.h:113` | `#define CSS_LINE_ABS_MAX_PX` |
-| `CSS_LINE_MAX` | macro | `include/css.h:107` | `#define CSS_LINE_MAX` |
-| `CSS_LINE_MIN` | macro | `include/css.h:106` | `#define CSS_LINE_MIN` |
-| `CSS_MAX_ATTR_SEL` | macro | `include/css.h:599` | `#define CSS_MAX_ATTR_SEL` |
-| `CSS_MAX_COMPOUNDS` | macro | `include/css.h:595` | `#define CSS_MAX_COMPOUNDS` |
-| `CSS_MAX_KF_STOPS` | macro | `include/css.h:953` | `#define CSS_MAX_KF_STOPS` |
-| `CSS_MAX_PSEUDO_SEL` | macro | `include/css.h:603` | `#define CSS_MAX_PSEUDO_SEL` |
-| `CSS_MEDIA_DEFAULT_HEIGHT` | macro | `include/css.h:1071` | `#define CSS_MEDIA_DEFAULT_HEIGHT` |
-| `CSS_MEDIA_DEFAULT_WIDTH` | macro | `include/css.h:1066` | `#define CSS_MEDIA_DEFAULT_WIDTH` |
-| `CSS_NTH_MAX` | macro | `include/css.h:607` | `#define CSS_NTH_MAX` |
-| `CSS_OBJPOS_PACK` | macro | `include/css.h:416` | `#define CSS_OBJPOS_PACK(x_pm, y_pm)` |
-| `CSS_OBJPOS_X` | macro | `include/css.h:417` | `#define CSS_OBJPOS_X(p)` |
-| `CSS_OBJPOS_Y` | macro | `include/css.h:418` | `#define CSS_OBJPOS_Y(p)` |
-| `CSS_PCT_MAX` | macro | `include/css.h:524` | `#define CSS_PCT_MAX` |
-| `CSS_PSEUDO_AFTER` | macro | `include/css.h:1263` | `#define CSS_PSEUDO_AFTER` |
-| `CSS_PSEUDO_BEFORE` | macro | `include/css.h:1262` | `#define CSS_PSEUDO_BEFORE` |
-| `CSS_PSEUDO_PLACEHOLDER` | macro | `include/css.h:1264` | `#define CSS_PSEUDO_PLACEHOLDER` |
-| `CSS_SHADOW_MAX` | macro | `include/css.h:480` | `#define CSS_SHADOW_MAX` |
-| `CSS_SPACING_MAX` | macro | `include/css.h:479` | `#define CSS_SPACING_MAX` |
-| `CSS_SVG_PAINT_NONE` | macro | `include/css.h:114` | `#define CSS_SVG_PAINT_NONE` |
-| `CSS_URL_MAX` | macro | `include/css.h:116` | `#define CSS_URL_MAX` |
-| `FREEDOM_CSS_H` | macro | `include/css.h:2` | `#define FREEDOM_CSS_H` |
-| `POINTER` | function | `include/css.h:243` | `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);` |
-| `color` | type_alias | `include/css.h:614` | `typedef struct css_style { int color;` |
-| `container` | function | `include/css.h:686` | `* container (Display 3 section 2);` |
-| `css_align` | enum | `include/css.h:36` | `` |
-| `css_align_kw` | enum | `include/css.h:202` | `` |
-| `css_appearance` | enum | `include/css.h:337` | `` |
-| `css_attr` | struct | `include/css.h:1170` | `` |
-| `css_backface` | enum | `include/css.h:465` | `` |
-| `css_bg_attachment` | enum | `include/css.h:366` | `` |
-| `css_bg_clip` | enum | `include/css.h:357` | `` |
-| `css_bg_origin` | enum | `include/css.h:362` | `` |
-| `css_bg_repeat` | enum | `include/css.h:348` | `` |
-| `css_bg_size` | enum | `include/css.h:353` | `` |
-| `css_border_collapse` | enum | `include/css.h:295` | `` |
-| `css_border_style` | enum | `include/css.h:183` | `` |
-| `css_box_sizing` | enum | `include/css.h:176` | `` |
-| `css_caption_side` | enum | `include/css.h:307` | `` |
-| `css_clear` | enum | `include/css.h:221` | `` |
-| `css_color_scheme` | enum | `include/css.h:387` | `` |
-| `css_column_fill` | enum | `include/css.h:456` | `` |
-| `css_column_span` | enum | `include/css.h:461` | `` |
-| `css_content_visibility` | enum | `include/css.h:379` | `` |
-| `css_cursor` | enum | `include/css.h:248` | `` |
-| `css_direction` | enum | `include/css.h:289` | `` |
-| `css_display` | enum | `include/css.h:44` | `` |
-| `css_drop` | struct | `include/css.h:1129` | `` |
-| `css_drop_cause` | enum | `include/css.h:1116` | `` |
-| `css_drop_log` | struct | `include/css.h:1141` | `` |
-| `css_element` | struct | `include/css.h:1180` | `` |
-| `css_empty_cells` | enum | `include/css.h:301` | `` |
-| `css_flex_direction` | enum | `include/css.h:190` | `` |
-| `css_flex_wrap` | enum | `include/css.h:196` | `` |
-| `css_float` | enum | `include/css.h:215` | `` |
-| `css_font_face_at` | function | `include/css.h:1304` | `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);` |
-| `css_font_face_count` | function | `include/css.h:1303` | `size_t css_font_face_count(const css_sheet *sheet);` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

@@ -142,7 +142,7 @@ static const char JEV_SHIM[] =
     "  host('__mkEvent',function(t,i){ var n=i&&i.iface||KIND[t]||'Event'; if(n==='InputEvent') n='Event'; return make(n,t,i); });\n"
     "  host('__hostEvent',function(t,i){ var n=KIND[t]; if(!n) return make('Event',t,i);\n"
     "    var e=make(n,t,i), s=S.get(e); if('view' in s) s.view=g; if(CLICKY[t]) s.detail=CLICKY[t]; s.composed=n!=='Event'&&('view' in s);\n"
-    "    if('clientX' in s) s.mozInputSource=1; if('pointerType' in s) s.pointerType='mouse'; return e; });\n"
+    "    if('clientX' in s) s.mozInputSource=1; if('pointerType' in s){ s.pointerType='mouse'; if('isPrimary' in s) s.isPrimary=true; } return e; });\n"
     "  host('__evState',function(e){ return (e!==null&&typeof e==='object')?S.get(e):undefined; });\n"
     /* The host's writes: fields of a real event, plain properties of anything else. */
     "  host('__evSet',function(e,p){ var s=S.get(e); if(!s){ for(var q in p) if(q!=='trusted') try{ e[q]=p[q]; }catch(x){} return e; }\n"

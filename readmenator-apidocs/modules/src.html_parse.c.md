@@ -145,8 +145,6 @@ hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)
 
 *Calls:* [`hp_free_stylesheets`](#hp_free_stylesheets)
 
-*Called by:* [`sheets`](src.tab_child_js.c.md#sheets)
-
 ---
 
 <a id="hp_free_stylesheets"></a>

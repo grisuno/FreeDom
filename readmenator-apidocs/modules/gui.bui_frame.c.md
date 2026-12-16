@@ -19,8 +19,7 @@ flowchart LR
     n_gui_bui_frame_c__paint_structured(["paint_structured"])
     n_gui_bui_frame_c__paint_positioned_layer(["paint_positioned_layer"])
     n_gui_bui_frame_c___GNU_SOURCE(["_GNU_SOURCE"])
-    n_gui_bui_shared_h__image_row_rect["bui_shared.image_row_rect"]
-    n_gui_bui_shared_h__row_align_offset["bui_shared.row_align_offset"]
+    n_gui_bui_replaced_c__replaced_edges["bui_replaced.replaced_edges"]
     n_gui_bui_shared_h__paint_positioned_one["bui_shared.paint_positioned_one"]
     n_gui_bui_frame_c__bui_pop_group_composite(["bui_pop_group_composite"])
     n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
@@ -38,14 +37,14 @@ flowchart LR
     n_gui_bui_shared_h__fip_sync["bui_shared.fip_sync"]
     n_gui_bui_shared_h__html_center_offset["bui_shared.html_center_offset"]
     n_gui_bui_shared_h__negz_owner_box["bui_shared.negz_owner_box"]
+    n_gui_bui_shared_h__page_gutter["bui_shared.page_gutter"]
     n_gui_bui_frame_c__layout_for_frame --> n_gui_bui_frame_c__gui_prof_log
     n_gui_bui_frame_c__layout_for_frame --> n_gui_bui_frame_c__gui_prof_now_ms
     n_gui_bui_frame_c__paint_structured --> n_gui_bui_frame_c__gui_prof_log
     n_gui_bui_frame_c__paint_structured --> n_gui_bui_frame_c__gui_prof_now_ms
     n_gui_bui_frame_c__paint_structured --> n_gui_bui_frame_c__layout_for_frame
     n_gui_bui_frame_c__paint_structured --> n_gui_bui_frame_c__paint_positioned_layer
-    n_gui_bui_frame_c___GNU_SOURCE -.-> n_gui_bui_shared_h__image_row_rect
-    n_gui_bui_frame_c___GNU_SOURCE -.-> n_gui_bui_shared_h__row_align_offset
+    n_gui_bui_frame_c___GNU_SOURCE -.-> n_gui_bui_replaced_c__replaced_edges
     n_gui_bui_frame_c__paint_positioned_layer -.-> n_gui_bui_shared_h__paint_positioned_one
     n_gui_bui_frame_c__bui_pop_group_composite -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_frame_c__once -.-> n_gui_bui_shared_h__image_ask
@@ -62,6 +61,7 @@ flowchart LR
     n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__html_center_offset
     n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__layout_doc
     n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__negz_owner_box
+    n_gui_bui_frame_c__paint_structured -.-> n_gui_bui_shared_h__page_gutter
 ```
 
 ## Functions
@@ -70,7 +70,7 @@ flowchart LR
 
 ### `geom_from_layout`
 
-`function` | [gui/bui_frame.c:49](../../gui/bui_frame.c#L49)
+`function` | [gui/bui_frame.c:73](../../gui/bui_frame.c#L73)
 
 ```c
 void geom_from_layout(const browser_window *w, const rc_layout *L, double left, double top0, double content_w, double pin, jg_table *g)
@@ -98,7 +98,7 @@ Shared by the window and the headless export so both hand page JS the same geome
 
 ### `paint_positioned_layer`
 
-`function` | [gui/bui_frame.c:169](../../gui/bui_frame.c#L169)
+`function` | [gui/bui_frame.c:194](../../gui/bui_frame.c#L194)
 
 ```c
 void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, rc_layout *L, double left, double origin, double content_top, double content_h, double view_w, defer_paint_fn paint_deferred, void *dctx)
@@ -130,7 +130,7 @@ void paint_positioned_layer(cairo_t *cr, browser_window *w, const ui_theme *th, 
 
 ### `bui_pop_group_composite`
 
-`function` | [gui/bui_frame.c:404](../../gui/bui_frame.c#L404)
+`function` | [gui/bui_frame.c:429](../../gui/bui_frame.c#L429)
 
 ```c
 bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, origin, ...
@@ -151,7 +151,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `once`
 
-`function` | [gui/bui_frame.c:501](../../gui/bui_frame.c#L501)
+`function` | [gui/bui_frame.c:526](../../gui/bui_frame.c#L526)
 
 ```c
 * box the layout never placed loads at once (fail open);
@@ -173,7 +173,7 @@ bui_pop_group_composite(cr, def, now_ms() - w->page_load_mono_ms, bx, left, orig
 
 ### `gui_prof_now_ms`
 
-`function` | [gui/bui_frame.c:539](../../gui/bui_frame.c#L539)
+`function` | [gui/bui_frame.c:564](../../gui/bui_frame.c#L564)
 
 ```c
 double gui_prof_now_ms(void)
@@ -191,7 +191,7 @@ FREEDOM_JS_PROFILE=1: GUI-side phase timings on stderr (same switch as the worke
 
 ### `gui_prof_log`
 
-`function` | [gui/bui_frame.c:544](../../gui/bui_frame.c#L544)
+`function` | [gui/bui_frame.c:569](../../gui/bui_frame.c#L569)
 
 ```c
 void gui_prof_log(const char *what, double ms)
@@ -212,7 +212,7 @@ void gui_prof_log(const char *what, double ms)
 
 ### `layout_for_frame`
 
-`function` | [gui/bui_frame.c:639](../../gui/bui_frame.c#L639)
+`function` | [gui/bui_frame.c:666](../../gui/bui_frame.c#L666)
 
 ```c
 rc_layout *layout_for_frame(cairo_t *cr, browser_window *w, double content_w, double content_h)
@@ -243,7 +243,7 @@ NULL only when the retained slot cannot be allocated; the caller then lays out i
 
 ### `layout_cache_free`
 
-`function` | [gui/bui_frame.c:680](../../gui/bui_frame.c#L680)
+`function` | [gui/bui_frame.c:707](../../gui/bui_frame.c#L707)
 
 ```c
 void layout_cache_free(browser_window *w)
@@ -267,7 +267,7 @@ Idempotent.
 
 ### `paint_structured`
 
-`function` | [gui/bui_frame.c:701](../../gui/bui_frame.c#L701)
+`function` | [gui/bui_frame.c:728](../../gui/bui_frame.c#L728)
 
 ```c
 void paint_structured(cairo_t *cr, browser_window *w, double content_top, double content_h)
@@ -298,6 +298,6 @@ void paint_structured(cairo_t *cr, browser_window *w, double content_top, double
 #define _GNU_SOURCE
 ```
 
-*Calls:* [`image_row_rect`](gui.bui_shared.h.md#image_row_rect), [`row_align_offset`](gui.bui_shared.h.md#row_align_offset)
+*Calls:* [`replaced_edges`](gui.bui_replaced.c.md#replaced_edges)
 
 ---

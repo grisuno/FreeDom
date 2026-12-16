@@ -19,6 +19,7 @@
 #include "js_env.h"
 
 #include "anti_fp.h"
+#include "js_crypto.h"
 #include "js_sandbox.h"
 #include "sha2.h"
 
@@ -160,13 +161,6 @@ static JSValue m_random_uuid(JSContext *ctx, JSValueConst this_val,
     if (sn < 0 || (size_t)sn >= sizeof buf) return JS_ThrowInternalError(ctx, "UUID too long");
     return JS_NewString(ctx, buf);
 }
-
-static JSValue m_subtle_null(JSContext *ctx, JSValueConst this_val,
-                              int argc, JSValueConst *argv) {
-    (void)ctx; (void)this_val; (void)argc; (void)argv;
-    return JS_NULL;
-}
-
 
 /* Rejected promise carrying an Error of the given name (WebCrypto reports through DOMException
  * names; the engine has no DOMException, a named Error is what pages test for). */
@@ -469,25 +463,11 @@ static const char *const PERF_TIMING_FIELDS[] = {
 static int build_crypto(JSContext *ctx, JSValueConst global) {
     JSValue crypto = new_iface_obj(ctx);
     if (JS_IsException(crypto)) return -1;
-    JSValue subtle = new_iface_obj(ctx);
-    if (JS_IsException(subtle)) { JS_FreeValue(ctx, crypto); return -1; }
-    int ok = def_fn(ctx, subtle, "digest", m_subtle_digest) == 0
-          && def_fn(ctx, subtle, "encrypt", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "decrypt", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "generateKey", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "importKey", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "exportKey", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "sign", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "verify", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "deriveBits", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "deriveKey", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "wrapKey", m_subtle_null) == 0
-          && def_fn(ctx, subtle, "unwrapKey", m_subtle_null) == 0;
-    if (!ok) { JS_FreeValue(ctx, subtle); JS_FreeValue(ctx, crypto); return -1; }
-    JS_PreventExtensions(ctx, subtle);
-    ok = def_fn(ctx, crypto, "getRandomValues", m_get_random_values) == 0
-      && def_fn(ctx, crypto, "randomUUID", m_random_uuid) == 0
-      && def_val(ctx, crypto, "subtle", subtle) == 0;
+    JSValue digest = JS_NewCFunction(ctx, m_subtle_digest, "digest", 2);
+    int ok = def_fn(ctx, crypto, "getRandomValues", m_get_random_values) == 0
+          && def_fn(ctx, crypto, "randomUUID", m_random_uuid) == 0
+          && jcr_install(ctx, crypto, digest) == 0;
+    JS_FreeValue(ctx, digest);
     if (!ok) { JS_FreeValue(ctx, crypto); return -1; }
     JS_PreventExtensions(ctx, crypto);
     return (JS_DefinePropertyValueStr(ctx, global, "crypto", crypto,

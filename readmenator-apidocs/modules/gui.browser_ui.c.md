@@ -204,7 +204,7 @@ Pointer moved: hit-test what is under it (link, cursor, chrome) and repaint on c
 
 ### `stop_loading`
 
-`function` | [gui/browser_ui.c:276](../../gui/browser_ui.c#L276)
+`function` | [gui/browser_ui.c:277](../../gui/browser_ui.c#L277)
 
 ```c
 int stop_loading(browser_window *w)
@@ -230,7 +230,7 @@ Returns 1 if a load was stopped.
 
 ### `load_current`
 
-`function` | [gui/browser_ui.c:288](../../gui/browser_ui.c#L288)
+`function` | [gui/browser_ui.c:289](../../gui/browser_ui.c#L289)
 
 ```c
 void load_current(browser_window *w)
@@ -252,7 +252,7 @@ void load_current(browser_window *w)
 
 ### `go_omnibox`
 
-`function` | [gui/browser_ui.c:301](../../gui/browser_ui.c#L301)
+`function` | [gui/browser_ui.c:302](../../gui/browser_ui.c#L302)
 
 ```c
 void go_omnibox(browser_window *w)
@@ -409,7 +409,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 **Returns:** `ui_status`
 
-*Calls:* [`apply_theme`](#apply_theme), [`now_ms`](#now_ms), [`aa_commit`](gui.bui_shared.h.md#aa_commit), [`build_host_filter`](gui.bui_shared.h.md#build_host_filter), [`build_impersonate_optin`](gui.bui_shared.h.md#build_impersonate_optin), [`build_js_filter`](gui.bui_shared.h.md#build_js_filter), [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`do_load`](gui.bui_shared.h.md#do_load), [`drain_fetch_results`](gui.bui_shared.h.md#drain_fetch_results), [`frames_drain`](gui.bui_shared.h.md#frames_drain), [`freebug_destroy`](gui.bui_shared.h.md#freebug_destroy), [`freebug_show`](gui.bui_shared.h.md#freebug_show) and 43 more
+*Calls:* [`apply_theme`](#apply_theme), [`now_ms`](#now_ms), [`aa_commit`](gui.bui_shared.h.md#aa_commit), [`build_host_filter`](gui.bui_shared.h.md#build_host_filter), [`build_impersonate_optin`](gui.bui_shared.h.md#build_impersonate_optin), [`build_js_filter`](gui.bui_shared.h.md#build_js_filter), [`clear_doc`](gui.bui_shared.h.md#clear_doc), [`do_load`](gui.bui_shared.h.md#do_load), [`drain_fetch_results`](gui.bui_shared.h.md#drain_fetch_results), [`frames_drain`](gui.bui_shared.h.md#frames_drain), [`freebug_destroy`](gui.bui_shared.h.md#freebug_destroy), [`freebug_show`](gui.bui_shared.h.md#freebug_show) and 45 more
 
 *Called by:* [`main`](src.freedom.c.md#main)
 
@@ -480,7 +480,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `flow`
 
-`function` | [gui/browser_ui.c:1361](../../gui/browser_ui.c#L1361)
+`function` | [gui/browser_ui.c:1367](../../gui/browser_ui.c#L1367)
 
 ```c
 * flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player frame drop);
@@ -500,7 +500,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `cost`
 
-`function` | [gui/browser_ui.c:1383](../../gui/browser_ui.c#L1383)
+`function` | [gui/browser_ui.c:1389](../../gui/browser_ui.c#L1389)
 
 ```c
 * measured cost (floor 33 ms = the existing ~30 fps ceiling): * cheap pages paint at...

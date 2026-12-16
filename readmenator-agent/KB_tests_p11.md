@@ -21,6 +21,24 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `main` (function, line 224) `int main(void)`
 - Depends on: `include/webcaps.h`
 
+## tests/test_webcrypto.c
+- Doc: test_webcrypto -- spec/webcrypto.md.
+- Layer: testing
+- Language: c
+- Symbols:
+  - `unhex` (function, line 12) `static size_t unhex(const char *h, uint8_t *out)`
+  - `test_sizes` (function, line 23) `static void test_sizes(void **st)`
+  - `test_hmac` (function, line 33) `static void test_hmac(void **st)`
+  - `test_hkdf` (function, line 43) `static void test_hkdf(void **st)`
+  - `test_pbkdf2` (function, line 55) `static void test_pbkdf2(void **st)`
+  - `test_aes_gcm` (function, line 65) `static void test_aes_gcm(void **st)`
+  - `test_aes_cbc_ctr` (function, line 85) `static void test_aes_cbc_ctr(void **st)`
+  - `test_ecdh_agree` (function, line 105) `static void test_ecdh_agree(void **st)`
+  - `test_ecdsa` (function, line 126) `static void test_ecdsa(void **st)`
+  - `test_der` (function, line 137) `static void test_der(void **st)`
+  - `main` (function, line 156) `int main(void)`
+- Depends on: `include/webcrypto.h`
+
 ## tests/test_webfont.c
 - Layer: testing
 - Language: c
@@ -63,6 +81,23 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `main` (function, line 350) `int main(void)`
   - `_POSIX_C_SOURCE` (macro, line 13) `#define _POSIX_C_SOURCE`
 - Depends on: `include/css.h`, `include/text_shape.h`, `include/webfont.h`, `include/webfont_load.h`
+
+## tests/test_wire_identity.c
+- Doc: wire_identity: Firefox 153's ClientHello and HTTP/2 shape (spec/wire_identity.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `H` (function, line 10) `static wid_h2_hdr H(const char *n, const char *v)`
+  - `assert_name` (function, line 15) `static void assert_name(const wid_h2_hdr *h, const char *n)`
+  - `test_settings` (function, line 20) `static void test_settings(void **st)`
+  - `test_rank` (function, line 33) `static void test_rank(void **st)`
+  - `test_order` (function, line 44) `static void test_order(void **st)`
+  - `test_order_bounds` (function, line 76) `static void test_order_bounds(void **st)`
+  - `test_rsl` (function, line 89) `static void test_rsl(void **st)`
+  - `test_ech` (function, line 108) `static void test_ech(void **st)`
+  - `test_profile` (function, line 127) `static void test_profile(void **st)`
+  - `main` (function, line 136) `int main(void)`
+- Depends on: `include/wire_identity.h`
 
 ## tests/test_wl_display.c
 - Doc: test_wl_display — CMocka suite for the pure Wayland socket picker.
@@ -107,6 +142,27 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `main` (function, line 142) `int main(void)`
   - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
 - Depends on: `include/ws_hub.h`
+
+## tests/test_xfer_loop.c
+- Doc: test_xfer_loop -- spec/xfer_loop.md: many threads, one pool of connections.
+- Layer: testing
+- Language: c
+- Symbols:
+  - `sink` (struct, line 77)
+  - `b` (type_alias, line 76) `typedef struct sink { char b[256];`
+  - `serve_conn` (function, line 28) `static void *serve_conn(void *arg)`
+  - `accept_main` (function, line 50) `static void *accept_main(void *arg)`
+  - `setup` (function, line 61) `static int setup(void **state)`
+  - `on_body` (function, line 79) `static size_t on_body(char *p, size_t s, size_t n, void *ud)`
+  - `get` (function, line 88) `static CURLcode get(int port, const char *path, sink *k, long *code)`
+  - `client_main` (function, line 102) `static void *client_main(void *arg)`
+  - `test_concurrent_callers_share_connections` (function, line 114) `static void test_concurrent_callers_share_connections(void **state)`
+  - `test_errors_reach_the_caller` (function, line 129) `static void test_errors_reach_the_caller(void **state)`
+  - `main` (function, line 141) `int main(void)`
+  - `_GNU_SOURCE` (macro, line 2) `#define _GNU_SOURCE`
+  - `THREADS` (macro, line 21) `#define THREADS`
+  - `REQUESTS` (macro, line 22) `#define REQUESTS`
+- Depends on: `include/xfer_loop.h`
 
 ## tests/test_zoom.c
 - Layer: testing

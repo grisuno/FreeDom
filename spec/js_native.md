@@ -106,3 +106,53 @@ era señal de bot.
 
 Los campos de los eventos y de los observadores los responden los prototipos (`spec/js_event_model.md`,
 `spec/js_idl.md`), no las instancias.
+
+## Tanda 127 — rasgos de motor que ningún ajuste anti-fp cambia
+
+Firefox con `privacy.resistFingerprinting` pasa los mismos controles que Firefox sin él, así que lo que
+delata a Freedom no es la normalización sino el **motor**. Medido con una sonda de 96 rasgos contra
+Firefox 153 y Firefox-RFP:
+
+- **Longitudes WebIDL:** `src/js_idl_len.inc` (generado por `make idl-lengths`, `tools/idl_lengths.py` desde un volcado de Firefox 153: 254 diferencias) se aplica en `jn_seal`: `setTimeout.length` 1, `createTreeWalker.length` 1, `Blob.length` 0...
+- `childNodes`/`querySelectorAll` son un `NodeList` (no un `Array`), `el.style` es `CSSStyleProperties`, `Error.prototype` con el orden de claves de SpiderMonkey, `InstallTrigger` (sin instalar nada), `screen.availLeft/availTop`, `outer*` = `inner*` (como RFP).
+- **Abierto (medido):** `navigator` no extensible (Firefox sí lo es), orden `for-in` de `navigator`, `Math` (fdlibm), profundidad de recursión (~4 300 frente a ~21 000), columnas de las pilas, `getComputedStyle` (57 frente a 383 propiedades) y lectura de lienzo.
+
+## Tanda 128 — lo que BotGuard sondea por dentro
+
+BotGuard evalúa, desde su VM, sondas cuyo resultado entra en la atestación. Cada punto se midió
+contra Firefox 153 en el mismo Xvfb+weston (sondas `errs.html`, `chain.html`, `cpt.html`, `fap.html`).
+
+- **`EventTarget` compartido:** `addEventListener`/`removeEventListener`/`dispatchEvent` son UNA
+  función en `EventTarget.prototype` (`hoist()` en el sello): ni `window`, ni `document`, ni
+  `XMLHttpRequestEventTarget` los tienen propios; la implementación del receptor vive en un `WeakMap`.
+- **Herencia de interfaces:** `src/js_idl_parent.inc` (`make idl-parents`, `tools/idl_parents.py`,
+  volcado de Firefox) se aplica en `jn_seal` (`relink()`): cadena de prototipos y cadena de los
+  objetos interfaz (`Object.getPrototypeOf(HTMLDivElement) === HTMLElement`,
+  `HTMLVideoElement.prototype` bajo `HTMLMediaElement.prototype`). Se excluyen los constructores de
+  ECMAScript (el motor ya los enlaza: `getPrototypeOf(TypeError) === Error`), los constructores con
+  nombre (`Audio`/`Image`/`Option`) y las interfaces sobre un builtin (`DOMException`) quedan como
+  funciones planas, y un alias (`DOMMatrix = DOMMatrixReadOnly`) no se enlaza consigo mismo.
+- **`canPlayType`** es una sola función en `HTMLMediaElement.prototype` (antes una copia propia por
+  elemento: `el.canPlayType !== HTMLMediaElement.prototype.canPlayType`) y responde la tabla de
+  Firefox en Linux: un contenedor solo es `maybe`, `probably` solo si todos los códecs listados se
+  decodifican; HLS, MPEG-TS y Ogg vídeo son `""` (los reproductores toman la ruta MSE, que existe).
+- **Documentos creados:** `createHTMLDocument` (y el documento de un iframe en blanco) heredan de
+  `Document.prototype`; lo que no poseen ejecuta la implementación del documento de la página
+  (`createEvent`, sondeado por BotGuard a través de la ventana de un iframe en blanco).
+- **Llamada entre realms:** un método de interfaz llamado con un objeto de otro realm (la ventana
+  de un frame) despacha por el miembro del propio objeto, como el chequeo de marca de Firefox.
+- **Mensajes de error SpiderMonkey** (parche de QuickJS, solo en modo gecko): un descompilador
+  simbólico del bytecode nombra el operando que falla (`can't access property "y", z9p3 is undefined`,
+  `o.f is not a function`, `5 is not a constructor`); y los textos fijos de SpiderMonkey para
+  literales sin cerrar, `radix`, `precision N out of range`, `reduce of empty array with no initial
+  value`, `repeat count`, `malformed URI sequence`, conversiones de símbolo/BigInt, `expected
+  expression, got X`, `function statement requires a name` y `Function.prototype.apply/call/bind/
+  toString called on incompatible <tipo o clase>`.
+- **Resultado:** las sondas de BotGuard dan lo mismo que en Firefox, la atestación crece (952 →
+  2 457 bytes) y lleva su clave ECDH (WebCrypto, `spec/webcrypto.md`), pero Google sigue devolviendo
+  `/signin/rejected`; Firefox (también con `resistFingerprinting`) pasa. Sin verificar con una cuenta
+  real.
+- **Abierto (medido):** mensajes de sintaxis (`unexpected token: identifier`, `redeclaration of let`),
+  `JSON.parse`, `Reflect`/`Proxy`, `structuredClone`/`atob`; `querySelector('[')` devuelve `null` en
+  vez de lanzar `SyntaxError`; la ventana de un iframe en blanco comparte las interfaces del padre
+  (`W.HTMLMediaElement === HTMLMediaElement`, falso en Firefox); `ScreenOrientation` sin padre.

@@ -19,6 +19,8 @@
 #include "dom.h"
 #include "html_parse.h"
 #include "js_dom.h"
+#include "js_webauthn.h"
+#include "js_reflect.h"
 #include "js_trusted.h"
 #include "js_native.h"
 #include "js_geom.h"
@@ -193,7 +195,7 @@ static void test_query_selector_from_js(void **state) {
     EXPECT(f, "document.querySelector('table') === null", "true");
     /* Unsupported constructs fail closed (drop the selector, no throw). */
     EXPECT(f, "document.querySelector('p::before') === null", "true");
-    EXPECT(f, "document.querySelectorAll('@#$').length", "0");
+    EXPECT(f, "try{ document.querySelectorAll('@#$'); 'no' }catch(e){ e.name }", "SyntaxError");   /* as Firefox */
 }
 
 static void test_element_matches_closest_query_from_js(void **state) {
@@ -327,7 +329,7 @@ static void test_modern_globals_do_not_throw(void **state) {
     EXPECT(f, "typeof (new MutationObserver(function(){})).observe", "function");
     EXPECT(f, "var seen=false; requestAnimationFrame(function(){seen=true;});"
               "__fireDeferred(); seen", "true");
-    EXPECT(f, "getComputedStyle(document.body).getPropertyValue('color')", "");
+    EXPECT(f, "getComputedStyle(document.body).getPropertyValue('color')", "rgb(0, 0, 0)");
     EXPECT(f, "new Event('x').type", "x");
     EXPECT(f, "document.createElementNS('http://www.w3.org/2000/svg','svg').tagName", "SVG");
     /* SOP by construction: window.open / postMessage stay undefined (no popups). */
@@ -406,7 +408,7 @@ static void test_get_computed_style_inline(void **state) {
               "el.setAttribute('style','color: red');"
               "getComputedStyle(el).getPropertyValue('color')", "red");
     EXPECT(f, "var el=document.createElement('div');"
-              "getComputedStyle(el).getPropertyValue('color')", "");
+              "getComputedStyle(el).getPropertyValue('color')", "rgb(0, 0, 0)");   /* Firefox's initial */
 }
 
 static void test_resize_observer_fires_synthetically(void **state) {
@@ -2675,6 +2677,110 @@ static void test_create_html_document_is_detached(void **state) {
            "2,true,true,T,HTML,HEAD,2,");
 }
 
+/* A created document is a Document: it inherits createEvent & co. (BotGuard probes them through
+ * a blank frame's document). canPlayType answers as Firefox 153 on Linux (measured). */
+static void test_created_document_and_can_play_type(void **state) {
+    fixture *f = (fixture *)*state;
+    assert_int_equal(jn_seal(f->ctx), 0);   /* the page sees the sealed Document.prototype */
+    EXPECT(f, "var doc=document.implementation.createHTMLDocument('');"
+              "[typeof doc.createEvent, typeof doc.createComment, doc.createEvent('Event').type===''].join()",
+           "function,function,true");
+    EXPECT(f, "var v=document.createElement('video');"
+              "['video/mp4','video/mp4; codecs=\"avc1.42E01E, mp4a.40.2\"','video/webm; codecs=\"vp9\"','video/ogg',"
+              "'audio/ogg; codecs=\"opus\"','application/vnd.apple.mpegurl','video/mp2t','video/mp4; codecs=\"zz\"','']"
+              ".map(function(t){ return v.canPlayType(t)||'-'; }).join()",
+           "maybe,probably,probably,-,probably,-,-,-,-");
+    EXPECT(f, "var v=document.createElement('video'), P=HTMLMediaElement.prototype, e='';"
+              "try{ P.canPlayType.call({},'video/mp4'); }catch(x){ e=x.constructor.name; }"
+              "[v.canPlayType===P.canPlayType, Object.prototype.hasOwnProperty.call(v,'canPlayType'), P.canPlayType.length, e].join()",
+           "true,false,1,TypeError");
+}
+
+/* getComputedStyle and el.style are CSSStyleDeclaration objects shaped like Firefox's
+ * (spec/js_cssom.md): prototype, indices, length, accessors, brand checks. */
+static void test_cssom_style_declarations(void **state) {
+    fixture *f = (fixture *)*state;
+    assert_int_equal(jn_seal(f->ctx), 0);
+    EXPECT(f, "var d=document.createElement('div'); document.body.appendChild(d); var c=getComputedStyle(d);"
+              "[String(c), Object.getPrototypeOf(c)===CSSStyleProperties.prototype, c instanceof CSSStyleDeclaration,"
+              " c.length, Object.keys(c).length, c.item(0), c[0], c.fontFamily, c['font-family'], c.cssFloat,"
+              " c.getPropertyValue('fontFamily')==='', typeof c.getPropertyCSSValue, 'color' in c, c.cssText==='',"
+              " c.parentRule, c.WebkitTransform, c.margin].join()",
+           "[object CSSStyleProperties],true,true,383,383,accent-color,accent-color,serif,serif,none,true,"
+           "undefined,true,true,,none,0px");
+    EXPECT(f, "var d=document.createElement('div'); var c=getComputedStyle(d), e='';"
+              "try{ c.setProperty('color','blue'); }catch(x){ e=x.name+':'+x.message; } e",
+           "NoModificationAllowedError:CSSStyleDeclaration.setProperty: Can't set value for property 'color' in computed style");
+    EXPECT(f, "var d=document.createElement('div'); d.setAttribute('style','color:red'); var s=d.style;"
+              "s.marginTop='3px'; s.setProperty('top','1px','important'); s.foo='x';"
+              "[s===d.style, String(s), s.length, s[0], s.item(1), s.cssText, s.getPropertyPriority('top'),"
+              " Object.keys(s).join('.'), d.getAttribute('style'), s.color, s.removeProperty('color'), s.length,"
+              " Object.prototype.hasOwnProperty.call(s,'foo')].join('|')",
+           "true|[object CSSStyleProperties]|3|color|margin-top|color: red; margin-top: 3px; top: 1px !important;|important|"
+           "0.1.2.foo|color: red; margin-top: 3px; top: 1px !important;|red|red|2|true");
+    EXPECT(f, "var d=document.createElement('div'); d.style.margin='1px 2px'; var s=d.style;"
+              "[s.length, s.marginLeft, s.getPropertyValue('margin'), s.cssText].join('|')",
+           "4|2px|1px 2px|margin: 1px 2px;");
+    EXPECT(f, "function t(fn){ try{ fn(); return 'ok'; }catch(e){ return e.constructor.name; } }"
+              "var P=CSSStyleDeclaration.prototype, Q=CSSStyleProperties.prototype;"
+              "[t(function(){ P.item.call({},0); }), t(function(){ Object.getOwnPropertyDescriptor(P,'length').get.call({}); }),"
+              " t(function(){ Object.getOwnPropertyDescriptor(Q,'color').get.call({}); }),"
+              " Object.getOwnPropertyNames(Q).length, Object.getOwnPropertyDescriptor(Q,'color').enumerable,"
+              " Object.getOwnPropertyDescriptor(Q,'color').get.name].join()",
+           "TypeError,TypeError,TypeError,1152,true,get color");
+}
+
+/* WebAuthn answers as Firefox on Linux with no authenticator (spec/js_webauthn.md). */
+static void test_webauthn_without_authenticator(void **state) {
+    fixture *f = (fixture *)*state;
+    set_https_location(f, "https://accounts.example.com/signin");
+    EXPECT(f, "globalThis.navigator=Object.create({}); 1", "1");   /* js_env's, in a page */
+    assert_int_equal(jrf_install_navigator(f->ctx), 0);   /* a trusted host's navigator, as tab_child */
+    assert_int_equal(jwa_install(f->ctx), 0);
+    assert_int_equal(jn_seal(f->ctx), 0);
+    EXPECT(f, "var e=''; try{ new PublicKeyCredential(); }catch(x){ e=x.message; }"
+              "[typeof PublicKeyCredential, Object.getPrototypeOf(PublicKeyCredential.prototype)===Credential.prototype,"
+              " String(navigator.credentials), e, Object.getOwnPropertyNames(PublicKeyCredential).filter(function(k){"
+              "   return /^(is|get|parse)/.test(k); }).join('.')].join('|')",
+           "function|true|[object CredentialsContainer]|Illegal constructor.|"
+           "isConditionalMediationAvailable.isUserVerifyingPlatformAuthenticatorAvailable.getClientCapabilities."
+           "parseCreationOptionsFromJSON.parseRequestOptionsFromJSON");
+    EXPECT(f, "var R=[]; PublicKeyCredential.isConditionalMediationAvailable().then(function(v){ R.push('cond='+v); });"
+              "PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(v){ R.push('uvpa='+v); });"
+              "PublicKeyCredential.getClientCapabilities().then(function(c){ R.push(Object.keys(c).length+':'+c.conditionalGet+':'+c.hybridTransport); });"
+              "navigator.credentials.get({}).catch(function(x){ R.push(x.name); });"
+              "var ac=new AbortController(); navigator.credentials.get({mediation:'conditional',signal:ac.signal,"
+              "  publicKey:{challenge:new Uint8Array(16)}}).then(function(){ R.push('resolved'); },function(x){ R.push('cond:'+x.name); });"
+              "navigator.credentials.get({publicKey:{challenge:new Uint8Array(1),rpId:'evil.test'}}).catch(function(x){ R.push('rp:'+x.name); });"
+              "1", "1");
+    (void)js_pump_jobs(f->ctx, 1000);
+    EXPECT(f, "R.join()", "cond=true,uvpa=false,17:true:false,NotSupportedError,rp:SecurityError");
+    EXPECT(f, "ac.abort(); 1", "1");
+    (void)js_pump_jobs(f->ctx, 1000);
+    EXPECT(f, "R.slice(5).join()", "cond:AbortError");
+    EXPECT(f, "var o=PublicKeyCredential.parseRequestOptionsFromJSON({challenge:'AAEC',allowCredentials:[{type:'public-key',id:'AQID'}]}), m='';"
+              "try{ PublicKeyCredential.parseRequestOptionsFromJSON({}); }catch(x){ m=x.message; }"
+              "[o.challenge instanceof ArrayBuffer, new Uint8Array(o.challenge).join('.'), new Uint8Array(o.allowCredentials[0].id).join('.'),"
+              " Object.keys(o).join(','), m].join('|')",
+           "true|0.1.2|1.2.3|allowCredentials,challenge,extensions,hints,userVerification|"
+           "PublicKeyCredential.parseRequestOptionsFromJSON: Missing required 'challenge' member of PublicKeyCredentialRequestOptionsJSON.");
+}
+
+/* A malformed selector throws SyntaxError with Firefox's text (spec/sel_syntax.md); a valid one
+ * the engine does not support still answers null. */
+static void test_invalid_selector_throws(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "function t(fn){ try{ fn(); return 'ok'; }catch(e){ return e.name+':'+e.message; } }"
+              "var p=document.createElement('p'); document.body.appendChild(p);"
+              "[t(function(){ document.querySelector('['); }), t(function(){ p.matches('a,'); }),"
+              " t(function(){ p.closest('>a'); }), t(function(){ document.querySelectorAll('#'); }),"
+              " t(function(){ document.querySelector(':foo-unknown'); }), String(document.querySelector('p:is('))].join('|')",
+           "SyntaxError:Document.querySelector: '[' is not a valid selector|"
+           "SyntaxError:Element.matches: 'a,' is not a valid selector|"
+           "SyntaxError:Element.closest: '>a' is not a valid selector|"
+           "SyntaxError:Document.querySelectorAll: '#' is not a valid selector|ok|null");
+}
+
 static void test_url_members_shadowed_on_non_anchor(void **state) {
     fixture *f = (fixture *)*state;
     EXPECT(f, "'use strict'; var d=document.createElement('div'); d.search=5; d.host='h'; d.hash='x';"
@@ -4651,6 +4757,10 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_fragment_yields_to_replaced_prototype, setup, teardown),
         cmocka_unit_test_setup_teardown(test_tree_walker_reverse_navigation, setup, teardown),
         cmocka_unit_test_setup_teardown(test_create_html_document_is_detached, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_created_document_and_can_play_type, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_invalid_selector_throws, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_cssom_style_declarations, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_webauthn_without_authenticator, setup, teardown),
         cmocka_unit_test_setup_teardown(test_url_members_shadowed_on_non_anchor, setup, teardown),
         cmocka_unit_test_setup_teardown(test_slotted_nodes_unrendered_when_slot_hidden, setup, teardown),
         cmocka_unit_test_setup_teardown(test_slotted_nodes_unrendered_through_nested_shadow, setup, teardown),

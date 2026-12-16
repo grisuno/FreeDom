@@ -37,6 +37,26 @@ int rqm_origin_of(const char *url, char *out, size_t cap);
  * origin where it is (a trusted page). */
 int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap);
 
+/* Referrer Policy (W3C Referrer Policy 3). UNSET = the document named none: DEFAULT applies. */
+typedef enum {
+    RQM_RP_UNSET = 0, RQM_RP_NO_REFERRER, RQM_RP_NO_REFERRER_WHEN_DOWNGRADE, RQM_RP_SAME_ORIGIN,
+    RQM_RP_ORIGIN, RQM_RP_STRICT_ORIGIN, RQM_RP_ORIGIN_WHEN_CROSS_ORIGIN,
+    RQM_RP_STRICT_ORIGIN_WHEN_CROSS_ORIGIN, RQM_RP_UNSAFE_URL, RQM_RP_COUNT
+} rqm_rpolicy;
+#define RQM_RP_DEFAULT RQM_RP_STRICT_ORIGIN_WHEN_CROSS_ORIGIN
+#define RQM_RP_SCAN_MAX 65536u   /* bytes of a document searched for <meta name=referrer> */
+
+/* rqm_referer under the initiator's policy (8.3), capped by the doctrine: across origins only when
+ * share, never from an overlay, never https -> http. rqm_referer == policy DEFAULT. */
+int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p,
+                       char *out, size_t cap);
+/* A Referrer-Policy header value: the last token this browser knows (8.1), else UNSET. */
+rqm_rpolicy rqm_rp_parse(const char *s, size_t n);
+/* A <meta name=referrer> content: one token, legacy keywords included (HTML 4.2.5.3). */
+rqm_rpolicy rqm_rp_meta(const char *s, size_t n);
+/* The last valid <meta name=referrer> of a document's first RQM_RP_SCAN_MAX bytes, else UNSET. */
+rqm_rpolicy rqm_rp_from_html(const char *html, size_t n);
+
 /* Origin header for a request: 1 = written ("null" when it must be sent but may not be told),
  * 0 = none is sent. */
 int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method,
@@ -52,7 +72,7 @@ const char *rqm_dest_line(rqm_dest d);
 /* Who asks and what for, published by whoever calls a page fetcher and read by the fetcher on the
  * same thread (the fetcher signature is shared by every caller). initiator NULL = the page the
  * fetcher was made for. The default is { RQM_FETCH, NULL }. Returns the previous value, to restore. */
-typedef struct { rqm_dest dest; const char *initiator; } rqm_ask;
+typedef struct { rqm_dest dest; const char *initiator; int rpolicy; /* rqm_rpolicy of initiator */ } rqm_ask;
 rqm_ask rqm_set_ask(rqm_ask a);
 rqm_ask rqm_get_ask(void);
 

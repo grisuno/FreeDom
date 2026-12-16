@@ -354,7 +354,7 @@ dom_node_id frag_at_point(browser_window *w, double px, double py, int *out_bloc
 
 ### `frames_after_input`
 
-`function` | [gui/bui_hit.c:513](../../gui/bui_hit.c#L513)
+`function` | [gui/bui_hit.c:511](../../gui/bui_hit.c#L511)
 
 ```c
 void frames_after_input(browser_window *w)
@@ -378,7 +378,7 @@ After a worker call into a frame: its timers may be armed (hCaptcha: setTimeout(
 
 ### `frame_press`
 
-`function` | [gui/bui_hit.c:520](../../gui/bui_hit.c#L520)
+`function` | [gui/bui_hit.c:518](../../gui/bui_hit.c#L518)
 
 ```c
 int frame_press(browser_window *w, double px, double py)
@@ -402,7 +402,7 @@ int frame_press(browser_window *w, double px, double py)
 
 ### `frame_capture_move`
 
-`function` | [gui/bui_hit.c:546](../../gui/bui_hit.c#L546)
+`function` | [gui/bui_hit.c:544](../../gui/bui_hit.c#L544)
 
 ```c
 int frame_capture_move(browser_window *w, double px, double py)
@@ -428,7 +428,7 @@ A move while a frame holds the pointer: frame-local, to the pressed node (it bub
 
 ### `frame_hover`
 
-`function` | [gui/bui_hit.c:560](../../gui/bui_hit.c#L560)
+`function` | [gui/bui_hit.c:558](../../gui/bui_hit.c#L558)
 
 ```c
 void frame_hover(browser_window *w, double px, double py)
@@ -454,7 +454,7 @@ Throttled to one worker call per 30 ms: each one re-lays out the frame for its h
 
 ### `frame_capture_release`
 
-`function` | [gui/bui_hit.c:588](../../gui/bui_hit.c#L588)
+`function` | [gui/bui_hit.c:586](../../gui/bui_hit.c#L586)
 
 ```c
 int frame_capture_release(browser_window *w, double px, double py)
@@ -480,7 +480,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `SRQ_SMOOTH`
 
-`function` | [gui/bui_hit.c:604](../../gui/bui_hit.c#L604)
+`function` | [gui/bui_hit.c:602](../../gui/bui_hit.c#L602)
 
 ```c
 * lets SRQ_SMOOTH (or SRQ_AUTO under root scroll-behavior: smooth) animate. Returns 1 when * the...
@@ -502,7 +502,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `started`
 
-`function` | [gui/bui_hit.c:654](../../gui/bui_hit.c#L654)
+`function` | [gui/bui_hit.c:652](../../gui/bui_hit.c#L652)
 
 ```c
 * fragment navigation they started (the hash set again) supersedes this one. */ static void scrol...
@@ -524,7 +524,7 @@ The release ends the capture: pointerup/mouseup, then a click when the pointer d
 
 ### `url_fragment`
 
-`function` `const` | [gui/bui_hit.c:693](../../gui/bui_hit.c#L693)
+`function` `const` | [gui/bui_hit.c:691](../../gui/bui_hit.c#L691)
 
 ```c
 const char *url_fragment(const char *url)
@@ -546,7 +546,7 @@ The fragment of url (after the first '#', bounded), or NULL when it has none.
 
 ### `frag_hold_check`
 
-`function` | [gui/bui_hit.c:750](../../gui/bui_hit.c#L750)
+`function` | [gui/bui_hit.c:748](../../gui/bui_hit.c#L748)
 
 ```c
 void frag_hold_check(browser_window *w)
@@ -568,7 +568,7 @@ Called after every frame: re-applies a held fragment when the document height mo
 
 ### `navigate_fragment_ex`
 
-`function` | [gui/bui_hit.c:774](../../gui/bui_hit.c#L774)
+`function` | [gui/bui_hit.c:772](../../gui/bui_hit.c#L772)
 
 ```c
 void navigate_fragment_ex(browser_window *w, const char *fragment, int replace)
@@ -594,7 +594,7 @@ Same-document fragment navigation (spec/anchor.md 3): the entry being left keeps
 
 ### `navigate_fragment`
 
-`function` | [gui/bui_hit.c:800](../../gui/bui_hit.c#L800)
+`function` | [gui/bui_hit.c:798](../../gui/bui_hit.c#L798)
 
 ```c
 void navigate_fragment(browser_window *w, const char *fragment)

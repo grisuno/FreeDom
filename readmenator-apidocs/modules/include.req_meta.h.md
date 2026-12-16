@@ -1,6 +1,6 @@
 # `include/req_meta.h`
 
-> Source: [include/req_meta.h:1](../../include/req_meta.h#L1) | language `h` | coverage 46.7% | [API index](../index.md)
+> Source: [include/req_meta.h:1](../../include/req_meta.h#L1) | language `h` | coverage 44.4% | [API index](../index.md)
 
 req_meta -- the request headers that say what a request is for and who asks (spec/req_meta.md).
 
@@ -9,8 +9,8 @@ Pure: no I/O, no allocation.
 ## Contents
 
 - **Structs:** [`rqm_ask`](#rqm_ask)
-- **Functions:** [`rqm_accept`](#rqm_accept), [`rqm_dest_token`](#rqm_dest_token), [`rqm_mode`](#rqm_mode), [`rqm_priority`](#rqm_priority), [`rqm_is_navigation`](#rqm_is_navigation), [`rqm_site_token`](#rqm_site_token), [`rqm_origin_of`](#rqm_origin_of), [`is`](#is), [`rqm_origin`](#rqm_origin), [`rqm_take_dest`](#rqm_take_dest), [`rqm_dest_line`](#rqm_dest_line)
-- **Macros:** [`RQM_REFERER_MAX`](#rqm_referer_max), [`RQM_ORIGIN_MAX`](#rqm_origin_max)
+- **Functions:** [`rqm_accept`](#rqm_accept), [`rqm_dest_token`](#rqm_dest_token), [`rqm_mode`](#rqm_mode), [`rqm_priority`](#rqm_priority), [`rqm_is_navigation`](#rqm_is_navigation), [`rqm_site_token`](#rqm_site_token), [`rqm_origin_of`](#rqm_origin_of), [`is`](#is), [`rqm_referer_policy`](#rqm_referer_policy), [`rqm_origin`](#rqm_origin), [`rqm_take_dest`](#rqm_take_dest), [`rqm_dest_line`](#rqm_dest_line)
+- **Macros:** [`RQM_REFERER_MAX`](#rqm_referer_max), [`RQM_ORIGIN_MAX`](#rqm_origin_max), [`RQM_RP_DEFAULT`](#rqm_rp_default), [`RQM_RP_SCAN_MAX`](#rqm_rp_scan_max)
 
 ## Structs
 
@@ -18,10 +18,10 @@ Pure: no I/O, no allocation.
 
 ### `rqm_ask`
 
-`struct` `const` | [include/req_meta.h:55](../../include/req_meta.h#L55)
+`struct` `const` | [include/req_meta.h:75](../../include/req_meta.h#L75)
 
 ```c
-typedef struct { rqm_dest dest; const char *initiator; } rqm_ask;
+typedef struct { rqm_dest dest; const char *initiator; int rpolicy; /* rqm_rpolicy of initiator */ } rqm_ask;
 ```
 
 Who asks and what for, published by whoever calls a page fetcher and read by the fetcher on the same thread (the fetcher signature is shared by every caller). initiator NULL = the page the fetcher was made for.
@@ -208,11 +208,40 @@ Returns 0, or -1 when url has no such origin (nothing usable is written).
 
 ---
 
+<a id="rqm_referer_policy"></a>
+
+### `rqm_referer_policy`
+
+`function` | [include/req_meta.h:51](../../include/req_meta.h#L51)
+
+```c
+int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p, char *out, size_t cap);
+```
+
+rqm_referer under the initiator's policy (8.3), capped by the doctrine: across origins only when share, never from an overlay, never https -> http. rqm_referer == policy DEFAULT.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `initiator` | `char *` |  |  |
+| `target` | `char *` |  |  |
+| `share` | `int` |  |  |
+| `p` | `rqm_rpolicy` |  |  |
+| `out` | `char *` |  |  |
+| `cap` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_req_meta.c.md#llvmfuzzertestoneinput)
+
+---
+
 <a id="rqm_origin"></a>
 
 ### `rqm_origin`
 
-`function` | [include/req_meta.h:42](../../include/req_meta.h#L42)
+`function` | [include/req_meta.h:62](../../include/req_meta.h#L62)
 
 ```c
 int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method, int share, char *out, size_t cap);
@@ -242,7 +271,7 @@ Origin header for a request: 1 = written ("null" when it must be sent but may no
 
 ### `rqm_take_dest`
 
-`function` `const` | [include/req_meta.h:48](../../include/req_meta.h#L48)
+`function` `const` | [include/req_meta.h:68](../../include/req_meta.h#L68)
 
 ```c
 const char *rqm_take_dest(const char *block, rqm_dest *d);
@@ -269,7 +298,7 @@ Stores it (RQM_FETCH when absent, unknown or not the worker's to claim) and retu
 
 ### `rqm_dest_line`
 
-`function` `const` | [include/req_meta.h:50](../../include/req_meta.h#L50)
+`function` `const` | [include/req_meta.h:70](../../include/req_meta.h#L70)
 
 ```c
 const char *rqm_dest_line(rqm_dest d);
@@ -309,6 +338,30 @@ That line for a destination (":image\n").
 
 ```c
 #define RQM_ORIGIN_MAX
+```
+
+---
+
+<a id="rqm_rp_default"></a>
+
+### `RQM_RP_DEFAULT`
+
+`macro` | [include/req_meta.h:46](../../include/req_meta.h#L46)
+
+```c
+#define RQM_RP_DEFAULT
+```
+
+---
+
+<a id="rqm_rp_scan_max"></a>
+
+### `RQM_RP_SCAN_MAX`
+
+`macro` | [include/req_meta.h:47](../../include/req_meta.h#L47)
+
+```c
+#define RQM_RP_SCAN_MAX
 ```
 
 ---

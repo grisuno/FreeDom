@@ -1,10 +1,10 @@
 # `gui/bui_keys.c`
 
-> Source: [gui/bui_keys.c:1](../../gui/bui_keys.c#L1) | language `c` | coverage 53.8% | [API index](../index.md)
+> Source: [gui/bui_keys.c:1](../../gui/bui_keys.c#L1) | language `c` | coverage 46.2% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`control`](#control), [`freebug_copy_console`](#freebug_copy_console), [`loop`](#loop), [`dispatch_js_event`](#dispatch_js_event), [`dispatch_mouse_event`](#dispatch_mouse_event), [`fip_open_bar`](#fip_open_bar), [`fip_close_bar`](#fip_close_bar), [`fip_click`](#fip_click), [`fip_hot_at`](#fip_hot_at), [`page_key_default`](#page_key_default), [`key_repeat_fire`](#key_repeat_fire)
+- **Functions:** [`control`](#control), [`freebug_copy_console`](#freebug_copy_console), [`loop`](#loop), [`dispatch_js_event`](#dispatch_js_event), [`dispatch_mouse_release`](#dispatch_mouse_release), [`fip_open_bar`](#fip_open_bar), [`fip_close_bar`](#fip_close_bar), [`fip_click`](#fip_click), [`fip_hot_at`](#fip_hot_at), [`page_key_default`](#page_key_default), [`key_repeat_fire`](#key_repeat_fire)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -24,8 +24,8 @@ flowchart LR
     n_gui_bui_shared_h__now_ms["bui_shared.now_ms"]
     n_include_freebug_h__truncated["freebug.truncated"]
     n_gui_bui_shared_h__input_post["bui_shared.input_post"]
-    n_gui_bui_keys_c__dispatch_mouse_event(["dispatch_mouse_event"])
-    n_gui_bui_shared_h__content_geometry["bui_shared.content_geometry"]
+    n_gui_bui_keys_c__dispatch_mouse_release(["dispatch_mouse_release"])
+    n_gui_bui_shared_h__input_pump["bui_shared.input_pump"]
     n_gui_bui_keys_c__fip_open_bar(["fip_open_bar"])
     n_gui_bui_shared_h__redraw["bui_shared.redraw"]
     n_gui_bui_shared_h__fip_clear_hits["bui_shared.fip_clear_hits"]
@@ -37,6 +37,7 @@ flowchart LR
     n_gui_bui_shared_h__scroll_goal["bui_shared.scroll_goal"]
     n_gui_bui_shared_h__scroll_line_px["bui_shared.scroll_line_px"]
     n_gui_bui_shared_h__video_position_s["bui_shared.video_position_s"]
+    n_gui_bui_shared_h__video_seek_to["bui_shared.video_seek_to"]
     n_gui_bui_keys_c__fip_click --> n_gui_bui_keys_c__fip_close_bar
     n_gui_bui_keys_c__page_key_default --> n_gui_bui_keys_c__dispatch_js_event
     n_gui_bui_keys_c__freebug_copy_console -.-> n_gui_bui_shared_h__con_at
@@ -45,8 +46,7 @@ flowchart LR
     n_gui_bui_keys_c__freebug_copy_console -.-> n_gui_bui_shared_h__now_ms
     n_gui_bui_keys_c__freebug_copy_console -.-> n_include_freebug_h__truncated
     n_gui_bui_keys_c__dispatch_js_event -.-> n_gui_bui_shared_h__input_post
-    n_gui_bui_keys_c__dispatch_mouse_event -.-> n_gui_bui_shared_h__content_geometry
-    n_gui_bui_keys_c__dispatch_mouse_event -.-> n_gui_bui_shared_h__input_post
+    n_gui_bui_keys_c__dispatch_mouse_release -.-> n_gui_bui_shared_h__input_pump
     n_gui_bui_keys_c__fip_open_bar -.-> n_gui_bui_shared_h__redraw
     n_gui_bui_keys_c__fip_close_bar -.-> n_gui_bui_shared_h__fip_clear_hits
     n_gui_bui_keys_c__fip_close_bar -.-> n_gui_bui_shared_h__redraw
@@ -61,6 +61,7 @@ flowchart LR
     n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__scroll_goal
     n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__scroll_line_px
     n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__video_position_s
+    n_gui_bui_keys_c__page_key_default -.-> n_gui_bui_shared_h__video_seek_to
 ```
 
 ## Functions
@@ -159,17 +160,15 @@ Queues a DOM event for node_id (spec/input_queue.md); value is the control's tex
 
 ---
 
-<a id="dispatch_mouse_event"></a>
+<a id="dispatch_mouse_release"></a>
 
-### `dispatch_mouse_event`
+### `dispatch_mouse_release`
 
-`function` | [gui/bui_keys.c:420](../../gui/bui_keys.c#L420)
+`function` | [gui/bui_keys.c:443](../../gui/bui_keys.c#L443)
 
 ```c
-void dispatch_mouse_event(browser_window *w, dom_node_id node_id, const char *event_type, int client_x, int client_y, int button)
+void dispatch_mouse_release(browser_window *w, dom_node_id node_id, int client_x, int client_y)
 ```
-
-Queues a mouse DOM event; the point is in window pixels.
 
 **Parameters**
 
@@ -177,12 +176,10 @@ Queues a mouse DOM event; the point is in window pixels.
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 | `node_id` | `dom_node_id` |  |  |
-| `event_type` | `char *` |  |  |
 | `client_x` | `int` |  |  |
 | `client_y` | `int` |  |  |
-| `button` | `int` |  |  |
 
-*Calls:* [`content_geometry`](gui.bui_shared.h.md#content_geometry), [`input_post`](gui.bui_shared.h.md#input_post)
+*Calls:* [`input_pump`](gui.bui_shared.h.md#input_pump)
 
 ---
 
@@ -190,7 +187,7 @@ Queues a mouse DOM event; the point is in window pixels.
 
 ### `fip_open_bar`
 
-`function` | [gui/bui_keys.c:446](../../gui/bui_keys.c#L446)
+`function` | [gui/bui_keys.c:462](../../gui/bui_keys.c#L462)
 
 ```c
 void fip_open_bar(browser_window *w)
@@ -212,7 +209,7 @@ Ctrl+F: opens the bar (or refocuses it) with the last query selected.
 
 ### `fip_close_bar`
 
-`function` | [gui/bui_keys.c:457](../../gui/bui_keys.c#L457)
+`function` | [gui/bui_keys.c:473](../../gui/bui_keys.c#L473)
 
 ```c
 void fip_close_bar(browser_window *w)
@@ -234,7 +231,7 @@ void fip_close_bar(browser_window *w)
 
 ### `fip_click`
 
-`function` | [gui/bui_keys.c:527](../../gui/bui_keys.c#L527)
+`function` | [gui/bui_keys.c:543](../../gui/bui_keys.c#L543)
 
 ```c
 int fip_click(browser_window *w, double x, double y)
@@ -262,7 +259,7 @@ Returns 1 when the bar took it.
 
 ### `fip_hot_at`
 
-`function` | [gui/bui_keys.c:542](../../gui/bui_keys.c#L542)
+`function` | [gui/bui_keys.c:558](../../gui/bui_keys.c#L558)
 
 ```c
 chl_find_part fip_hot_at(const browser_window *w, double x, double y)
@@ -286,7 +283,7 @@ chl_find_part fip_hot_at(const browser_window *w, double x, double y)
 
 ### `page_key_default`
 
-`function` | [gui/bui_keys.c:550](../../gui/bui_keys.c#L550)
+`function` | [gui/bui_keys.c:566](../../gui/bui_keys.c#L566)
 
 ```c
 void page_key_default(browser_window *w, xkb_keysym_t sym)
@@ -309,7 +306,7 @@ What a key does when no control of the window and no handler of the page took it
 
 ### `key_repeat_fire`
 
-`function` | [gui/bui_keys.c:1111](../../gui/bui_keys.c#L1111)
+`function` | [gui/bui_keys.c:1127](../../gui/bui_keys.c#L1127)
 
 ```c
 void key_repeat_fire(browser_window *w)

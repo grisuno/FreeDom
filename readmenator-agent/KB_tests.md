@@ -172,22 +172,22 @@ Pages: [KB_tests.md](KB_tests.md), [KB_tests_p2.md](KB_tests_p2.md), [KB_tests_p
   - `test_place_centering` (function, line 408) `static void test_place_centering(void **state)`
   - `test_place_insets` (function, line 420) `static void test_place_insets(void **state)`
   - `test_place_failclosed_bounds` (function, line 432) `static void test_place_failclosed_bounds(void **state)`
-  - `test_border_box_height` (function, line 475) `static void test_border_box_height(void **state)`
-  - `test_content_clipped` (function, line 493) `static void test_content_clipped(void **state)`
-  - `test_width_cap_pct` (function, line 509) `static void test_width_cap_pct(void **state)`
-  - `test_width_cap2_is_min_of_two_values` (function, line 524) `static void test_width_cap2_is_min_of_two_values(void **state)`
-  - `percentage` (function, line 543) `* percentage (a plain `width:50%` leaves the px half UNSET, a plain `width:300px`
+  - `test_border_box_height` (function, line 481) `static void test_border_box_height(void **state)`
+  - `test_content_clipped` (function, line 499) `static void test_content_clipped(void **state)`
+  - `test_width_cap_pct` (function, line 515) `static void test_width_cap_pct(void **state)`
+  - `test_width_cap2_is_min_of_two_values` (function, line 530) `static void test_width_cap2_is_min_of_two_values(void **state)`
+  - `percentage` (function, line 549) `* percentage (a plain `width:50%` leaves the px half UNSET, a plain `width:300px`
  * leaves the p...`
-  - `test_flex_max_clamp` (function, line 611) `static void test_flex_max_clamp(void **state)`
-  - `test_place_declared_width_overflows` (function, line 627) `static void test_place_declared_width_overflows(void **state)`
-  - `test_border_span` (function, line 646) `static void test_border_span(void **state)`
-  - `test_flex_min_clamp` (function, line 659) `static void test_flex_min_clamp(void **state)`
-  - `test_pct_block_size` (function, line 672) `static void test_pct_block_size(void **state)`
-  - `test_definite_content_h` (function, line 688) `static void test_definite_content_h(void **state)`
-  - `test_line_height_px` (function, line 701) `static void test_line_height_px(void **state)`
-  - `test_rel_shift` (function, line 713) `static void test_rel_shift(void **state)`
-  - `main` (function, line 726) `int main(void)`
-  - `width` (function, line 553) `* a negative width (CSS Values 4 section 10.1: out-of-range calc() results are * clamped at used-value time). */...`
+  - `test_flex_max_clamp` (function, line 617) `static void test_flex_max_clamp(void **state)`
+  - `test_place_declared_width_overflows` (function, line 633) `static void test_place_declared_width_overflows(void **state)`
+  - `test_border_span` (function, line 652) `static void test_border_span(void **state)`
+  - `test_flex_min_clamp` (function, line 665) `static void test_flex_min_clamp(void **state)`
+  - `test_pct_block_size` (function, line 678) `static void test_pct_block_size(void **state)`
+  - `test_definite_content_h` (function, line 694) `static void test_definite_content_h(void **state)`
+  - `test_line_height_px` (function, line 707) `static void test_line_height_px(void **state)`
+  - `test_rel_shift` (function, line 719) `static void test_rel_shift(void **state)`
+  - `main` (function, line 732) `int main(void)`
+  - `width` (function, line 559) `* a negative width (CSS Values 4 section 10.1: out-of-range calc() results are * clamped at used-value time). */...`
 - Depends on: `include/box_style.h`
 
 ## tests/test_box_tree.c

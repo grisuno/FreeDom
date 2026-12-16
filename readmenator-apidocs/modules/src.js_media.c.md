@@ -70,7 +70,7 @@ The hook rides as the native function's own data (never reachable from page scri
 
 ### `jm_install`
 
-`function` | [src/js_media.c:141](../../src/js_media.c#L141)
+`function` | [src/js_media.c:144](../../src/js_media.c#L144)
 
 ```c
 jd_status jm_install(js_context *ctx, jm_frames_fn frames, void *frames_ctx)

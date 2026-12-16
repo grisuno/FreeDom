@@ -99,7 +99,9 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
   - `test_referer` (function, line 40) `static void test_referer(void **st)`
   - `test_origin` (function, line 66) `static void test_origin(void **st)`
   - `test_take_dest` (function, line 91) `static void test_take_dest(void **st)`
-  - `main` (function, line 109) `int main(void)`
+  - `test_referrer_policy` (function, line 111) `static void test_referrer_policy(void **st)`
+  - `test_referrer_policy_parse` (function, line 139) `static void test_referrer_policy_parse(void **st)`
+  - `main` (function, line 164) `int main(void)`
 - Depends on: `include/req_meta.h`
 
 ## tests/test_request_policy.c
@@ -213,6 +215,21 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
   - `main` (function, line 869) `int main(void)`
   - `allowlist` (function, line 335) `* allowlist (spec/browser.md 3c). */ assert_int_equal(sf_fallback_policy(SF_ERR_CANCELLED, SF_POLICY_PQ_HYBRID_KE...`
 - Depends on: `include/secure_fetch.h`
+
+## tests/test_sel_syntax.c
+- Doc: sel_syntax: selector strings Firefox 153 rejects with SyntaxError (spec/sel_syntax.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `V` (function, line 10) `static int V(const char *s)`
+  - `test_empty_list_items` (function, line 12) `static void test_empty_list_items(void **st)`
+  - `test_combinators` (function, line 20) `static void test_combinators(void **st)`
+  - `test_simple_selectors` (function, line 28) `static void test_simple_selectors(void **st)`
+  - `test_attributes` (function, line 37) `static void test_attributes(void **st)`
+  - `test_pseudos` (function, line 46) `static void test_pseudos(void **st)`
+  - `test_bounds` (function, line 55) `static void test_bounds(void **st)`
+  - `main` (function, line 66) `int main(void)`
+- Depends on: `include/sel_syntax.h`
 
 ## tests/test_settings_page.c
 - Doc: Suite for settings_page (spec/settings_page.md).
@@ -390,9 +407,11 @@ Previous: [KB_tests_p8.md](KB_tests_p8.md)
   - `test_malformed_values_degrade` (function, line 285) `static void test_malformed_values_degrade(void **state)`
   - `test_text_element` (function, line 304) `static void test_text_element(void **state)`
   - `test_fit_uniform_and_centered` (function, line 320) `static void test_fit_uniform_and_centered(void **state)`
-  - `test_internal_style_sheet` (function, line 347) `static void test_internal_style_sheet(void)`
-  - `test_internal_style_sheet_cmocka` (function, line 377) `static void test_internal_style_sheet_cmocka(void **state)`
-  - `main` (function, line 382) `int main(void)`
+  - `test_fit_without_viewbox_is_one_to_one` (function, line 346) `static void test_fit_without_viewbox_is_one_to_one(void **state)`
+  - `test_inline_root_style_belongs_to_the_box` (function, line 359) `static void test_inline_root_style_belongs_to_the_box(void **state)`
+  - `test_internal_style_sheet` (function, line 377) `static void test_internal_style_sheet(void)`
+  - `test_internal_style_sheet_cmocka` (function, line 407) `static void test_internal_style_sheet_cmocka(void **state)`
+  - `main` (function, line 412) `int main(void)`
 - Depends on: `include/svg_render.h`
 
 

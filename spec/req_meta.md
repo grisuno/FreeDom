@@ -50,3 +50,19 @@ nunca lo rellenaba, así que una página pública alcanzaba la red privada; ahor
 `gui_sub_prepare`. Una navegación del usuario usa `nav_from`, que solo produce cabeceras.
 
 Fuera de alcance: `Referrer-Policy` de la página, `TE: trailers`, orden de `Cookie` (lo fija libcurl).
+
+## Política de referrer (tanda 127, W3C Referrer Policy)
+
+- **Dado** un documento con `<meta name="referrer" content="origin">` (accounts.google.com), **cuando** pide un
+  recurso de su mismo origen, **entonces** el `Referer` es `https://origen/`, como en Firefox. Antes Freedom
+  ignoraba la política y mandaba la URL completa: decía de la página **más** de lo que la página permitía.
+- `rqm_referer_policy` aplica la tabla de §8.3 (`no-referrer`, `no-referrer-when-downgrade`, `same-origin`, `origin`,
+  `strict-origin`, `origin-when-cross-origin`, `strict-origin-when-cross-origin` por defecto, `unsafe-url`) y la
+  doctrina la **acota** siempre: entre orígenes solo con `share` (allow∩js), nunca desde `.onion`/`.i2p`, nunca
+  https→http. `rqm_referer` = política por defecto (oráculo en `fuzz-rqm`).
+- Fuentes: `rqm_rp_from_html` (el último `<meta name=referrer>` válido de los primeros `RQM_RP_SCAN_MAX` bytes,
+  comentarios excluidos, palabras legadas `never`/`always`/`default`/`origin-when-crossorigin`) y `rqm_rp_parse`
+  (cabecera: último token conocido). La política viaja con quien pide: `rqm_ask.rpolicy` (cada pestaña e iframe la
+  suya, `tab.page_rpolicy`), `sf_config.referrer_policy`, `fetch_job` para la navegación que sale de la página.
+- **Abierto:** la cabecera `Referrer-Policy` de la respuesta (hoy solo `<meta>`), `referrerpolicy` por elemento y
+  `fetch(…, {referrerPolicy})`.

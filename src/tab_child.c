@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "tab_internal.h"
+#include "js_webauthn.h"
 #include "gl_wire.h"
 
 static int write_view_raw(int wfd, const pv_view *v);
@@ -556,6 +557,7 @@ int child_load(child_state *cs, const char *html, size_t len, int run_js,
     /* indexedDB lives in page memory and only for a trusted host (like localStorage in RAM). */
     if (run_js && net_allowed) (void)jd_install_indexeddb(js);
     if (run_js && net_allowed) (void)jrf_install_navigator(js);
+    if (run_js && net_allowed) (void)jwa_install(js);   /* after navigator.credentials */
     if (run_js && net_allowed) (void)js_set_memory_limit(js, FC_TRUSTED_JS_HEAP_BYTES);
     /* navigator.geolocation: only a trusted host, only when the user fixed a place. */
     if (run_js && net_allowed && idn_cfg.geo_mode == IDN_GEO_FIXED)

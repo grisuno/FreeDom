@@ -4,7 +4,7 @@
 
 ## Contents
 
-- **Functions:** [`pv_build_live`](#pv_build_live), [`url`](#url), [`inside`](#inside), [`control`](#control), [`px`](#px), [`band`](#band), [`height`](#height), [`it`](#it), [`downstream`](#downstream), [`block_id`](#block_id), [`URL`](#url), [`content`](#content), [`block`](#block), [`flow`](#flow), [`engine`](#engine), [`line`](#line)
+- **Functions:** [`pv_build_live`](#pv_build_live), [`url`](#url), [`inside`](#inside), [`control`](#control), [`px`](#px), [`height`](#height), [`it`](#it), [`downstream`](#downstream), [`block_id`](#block_id), [`URL`](#url), [`content`](#content), [`block`](#block), [`would`](#would), [`flow`](#flow), [`engine`](#engine), [`line`](#line)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -33,11 +33,11 @@ flowchart LR
     n_src_page_view_internal_h__attr_dup["page_view_internal.attr_dup"]
     n_src_page_view_internal_h__bg_from_inline["page_view_internal.bg_from_inline"]
     n_src_page_view_internal_h__box_reg_free["page_view_internal.box_reg_free"]
+    n_src_page_view_internal_h__box_reg_has["page_view_internal.box_reg_has"]
     n_src_page_view_internal_h__box_reg_id_ex["page_view_internal.box_reg_id_ex"]
     n_src_page_view_internal_h__cached_element_style_ref["page_view_internal.cached_element_style_ref"]
     n_src_page_view_internal_h__cell_has_nested_table["page_view_internal.cell_has_nested_table"]
     n_src_page_view_internal_h__cell_is_grid_item["page_view_internal.cell_is_grid_item"]
-    n_src_page_view_internal_h__collapse_ws["page_view_internal.collapse_ws"]
     n_src_pv_live_c__pv_build_live -.-> n_include_util_h__mem_contains_ci
     n_src_pv_live_c__pv_build_live -.-> n_src_css_chain_c__cch_element_style
     n_src_pv_live_c__pv_build_live -.-> n_src_css_chain_c__cch_pseudo_style
@@ -57,11 +57,11 @@ flowchart LR
     n_src_pv_live_c__pv_build_live -.-> n_src_page_view_internal_h__attr_dup
     n_src_pv_live_c__pv_build_live -.-> n_src_page_view_internal_h__bg_from_inline
     n_src_pv_live_c__pv_build_live -.-> n_src_page_view_internal_h__box_reg_free
+    n_src_pv_live_c__pv_build_live -.-> n_src_page_view_internal_h__box_reg_has
     n_src_pv_live_c__pv_build_live -.-> n_src_page_view_internal_h__box_reg_id_ex
     n_src_pv_live_c__pv_build_live -.-> n_src_page_view_internal_h__cached_element_style_ref
     n_src_pv_live_c__pv_build_live -.-> n_src_page_view_internal_h__cell_has_nested_table
     n_src_pv_live_c__pv_build_live -.-> n_src_page_view_internal_h__cell_is_grid_item
-    n_src_pv_live_c__pv_build_live -.-> n_src_page_view_internal_h__collapse_ws
 ```
 
 ## Functions
@@ -94,7 +94,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 **Returns:** `pv_status`
 
-*Calls:* [`mem_contains_ci`](include.util.h.md#mem_contains_ci), [`cch_element_style`](src.css_chain.c.md#cch_element_style), [`cch_pseudo_style`](src.css_chain.c.md#cch_pseudo_style), [`node_table_role`](src.page_view.c.md#node_table_role), [`pv_add_box_def`](src.page_view.c.md#pv_add_box_def), [`pv_add_cont_def`](src.page_view.c.md#pv_add_cont_def), [`pv_append`](src.page_view.c.md#pv_append), [`pv_append_image`](src.page_view.c.md#pv_append_image), [`pv_append_input`](src.page_view.c.md#pv_append_input), [`pv_append_svg`](src.page_view.c.md#pv_append_svg), [`pv_append_video`](src.page_view.c.md#pv_append_video), [`acquire_page_sheet`](src.page_view_internal.h.md#acquire_page_sheet) and 120 more
+*Calls:* [`mem_contains_ci`](include.util.h.md#mem_contains_ci), [`cch_element_style`](src.css_chain.c.md#cch_element_style), [`cch_pseudo_style`](src.css_chain.c.md#cch_pseudo_style), [`node_table_role`](src.page_view.c.md#node_table_role), [`pv_add_box_def`](src.page_view.c.md#pv_add_box_def), [`pv_add_cont_def`](src.page_view.c.md#pv_add_cont_def), [`pv_append`](src.page_view.c.md#pv_append), [`pv_append_image`](src.page_view.c.md#pv_append_image), [`pv_append_input`](src.page_view.c.md#pv_append_input), [`pv_append_svg`](src.page_view.c.md#pv_append_svg), [`pv_append_video`](src.page_view.c.md#pv_append_video), [`acquire_page_sheet`](src.page_view_internal.h.md#acquire_page_sheet) and 124 more
 
 *Called by:* [`pv_build_cq`](src.page_view.c.md#pv_build_cq), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
@@ -138,7 +138,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `control`
 
-`function` | [src/pv_live.c:449](../../src/pv_live.c#L449)
+`function` | [src/pv_live.c:446](../../src/pv_live.c#L446)
 
 ```c
 * caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);
@@ -158,7 +158,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `px`
 
-`function` | [src/pv_live.c:638](../../src/pv_live.c#L638)
+`function` | [src/pv_live.c:639](../../src/pv_live.c#L639)
 
 ```c
 * the viewBox extent for intrinsic px (slashdot social-icon balloon). */ if (iw <...
@@ -176,31 +176,11 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ---
 
-<a id="band"></a>
-
-### `band`
-
-`function` | [src/pv_live.c:699](../../src/pv_live.c#L699)
-
-```c
-* run: without its float annotation it cut the band (the icon row of a * `float:right` social list became one float of text plus loose icons). */ pv_set_float(v, svg_cont.float_side, svg_cont.float_id
-```
-
-**Parameters**
-
-| Name | Type | Default | Description |
-|---|---|---|---|
-| `icons` | `` the icon row of a * `float:right` social list became one float of text plus loose `` |  |  |
-
-**Returns:** `* run: without its float annotation it cut the`
-
----
-
 <a id="height"></a>
 
 ### `height`
 
-`function` | [src/pv_live.c:727](../../src/pv_live.c#L727)
+`function` | [src/pv_live.c:724](../../src/pv_live.c#L724)
 
 ```c
 * times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);
@@ -220,7 +200,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `it`
 
-`function` | [src/pv_live.c:768](../../src/pv_live.c#L768)
+`function` | [src/pv_live.c:765](../../src/pv_live.c#L765)
 
 ```c
 * pipeline never fetches it (render_doc/the painter look the frame up). */ int fr = snprintf(frame_src, sizeof frame_src, PV_FRAME_SCHEME "%.*s", (int)(sl < PV_FRAME_URL_MAX ? sl : PV_FRAME_URL_MAX),
@@ -240,7 +220,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `downstream`
 
-`function` | [src/pv_live.c:800](../../src/pv_live.c#L800)
+`function` | [src/pv_live.c:797](../../src/pv_live.c#L797)
 
 ```c
 * downstream (rp_evaluate rejects it). A bare <img> * with nothing to show keeps the old skip. */ const css_style *bcs = cached_element_style_ref(el, sheet, &cache);
@@ -260,7 +240,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `block_id`
 
-`function` | [src/pv_live.c:907](../../src/pv_live.c#L907)
+`function` | [src/pv_live.c:909](../../src/pv_live.c#L909)
 
 ```c
 * box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it falls * into flow as a full-width row. Gated on img_oof, so every * in-flow image keep
@@ -281,7 +261,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `URL`
 
-`function` | [src/pv_live.c:1048](../../src/pv_live.c#L1048)
+`function` | [src/pv_live.c:1051](../../src/pv_live.c#L1051)
 
 ```c
 * path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);
@@ -295,7 +275,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `content`
 
-`function` | [src/pv_live.c:1117](../../src/pv_live.c#L1117)
+`function` | [src/pv_live.c:1120](../../src/pv_live.c#L1120)
 
 ```c
 * gate is the SAME as for elements with content (is_block_like + * css_has_boxdeco): whether a box exists is decided by style, not * by content (CSS semantics). */ const css_style *ecs = cached_elemen
@@ -315,7 +295,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `block`
 
-`function` | [src/pv_live.c:1334](../../src/pv_live.c#L1334)
+`function` | [src/pv_live.c:1347](../../src/pv_live.c#L1347)
 
 ```c
 * block (Gecko): it never resolves as its own block here. */ int opens_line = block != n && (pending_break || block != prev_block);
@@ -325,11 +305,25 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ---
 
+<a id="would"></a>
+
+### `would`
+
+`function` | [src/pv_live.c:1522](../../src/pv_live.c#L1522)
+
+```c
+* one its text would (bg), like the element's own text. */ pv_set_bgcolor(v, bg);
+```
+
+**Returns:** `* one its text`
+
+---
+
 <a id="flow"></a>
 
 ### `flow`
 
-`function` | [src/pv_live.c:1567](../../src/pv_live.c#L1567)
+`function` | [src/pv_live.c:1569](../../src/pv_live.c#L1569)
 
 ```c
 * it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through it. Subtree-wide: the run * may sit deep inside an undecorated abspos wrapper, where
@@ -349,7 +343,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `engine`
 
-`function` | [src/pv_live.c:1698](../../src/pv_live.c#L1698)
+`function` | [src/pv_live.c:1700](../../src/pv_live.c#L1700)
 
 ```c
 * layout engine (contiguous item gather) drops every cell onto its own row and * a 2-col...
@@ -371,7 +365,7 @@ pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader, int 
 
 ### `line`
 
-`function` | [src/pv_live.c:1707](../../src/pv_live.c#L1707)
+`function` | [src/pv_live.c:1709](../../src/pv_live.c#L1709)
 
 ```c
 * to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);

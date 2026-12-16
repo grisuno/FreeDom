@@ -1,6 +1,32 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_smooth_scroll.c
+- Doc: libFuzzer harness for smooth_scroll (spec/smooth_scroll.md): drives random sequences of
+- Layer: utility
+- Language: c
+- Symbols:
+  - `take` (function, line 11) `static double take(const uint8_t **d, size_t *n)`
+  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/smooth_scroll.h`
+
+## fuzz/fuzz_style_set.c
+- Doc: libFuzzer: sts_keep_mask over hostile texts (spec/style_set.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `lower_ascii` (function, line 12) `static int lower_ascii(int c)`
+  - `oracle_layer` (function, line 14) `static int oracle_layer(const char *s, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 25) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/style_set.h`
+
+## fuzz/fuzz_svg_render.c
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 24) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/svg_render.h`
+
 ## fuzz/fuzz_table_layout.c
 - Doc: libFuzzer harness for table_layout and pres_hints (spec/table_layout.md, spec/pres_hints.md).
 - Layer: presentation
@@ -72,6 +98,17 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
 - Language: c
 - Depends on: `include/web_storage.h`
 
+## fuzz/fuzz_webcrypto.c
+- Doc: webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page hands to
+- Layer: utility
+- Language: c
+- Symbols:
+  - `check_keys` (function, line 14) `static void check_keys(const uint8_t *data, size_t size)`
+  - `check_ciphers` (function, line 41) `static void check_ciphers(const uint8_t *data, size_t size)`
+  - `LLVMFuzzerTestOneInput` (function, line 74) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `MAXN` (macro, line 12) `#define MAXN`
+- Depends on: `include/webcrypto.h`
+
 ## fuzz/fuzz_webfont.c
 - Doc: libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
 - Layer: utility
@@ -87,4 +124,13 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `LLVMFuzzerTestOneInput` (function, line 26) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
   - `FZ_GLYPHS` (macro, line 24) `#define FZ_GLYPHS`
 - Depends on: `include/text_shape.h`, `include/webfont.h`
+
+## fuzz/fuzz_wire_identity.c
+- Doc: wire_identity (spec/wire_identity.md) over hostile header lists and extension bodies.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+  - `MAXH` (macro, line 10) `#define MAXH`
+- Depends on: `include/wire_identity.h`
 

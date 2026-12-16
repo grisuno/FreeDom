@@ -1595,7 +1595,7 @@ static void test_load_ex_media_element_facade(void **state) {
         "<script>var v=document.getElementById('v');"
         "var au=new Audio('b.mp3');"
         "document.title=[v.canPlayType('video/mp4'),"
-        "v.canPlayType('application/vnd.apple.mpegurl'),"
+        "v.canPlayType('application/vnd.apple.mpegurl')||'none',"
         "v.canPlayType('audio/flac')||'none',"
         "typeof v.play().then,v.muted,au.tagName].join('|');"
         "</script></body></html>";
@@ -1604,7 +1604,7 @@ static void test_load_ex_media_element_facade(void **state) {
     tab_page p;
     assert_int_equal(tab_load_ex(t, H, sizeof H - 1, 1, &p), TAB_OK);
     assert_non_null(p.title);
-    assert_string_equal(p.title, "probably|probably|none|function|true|AUDIO");
+    assert_string_equal(p.title, "maybe|none|maybe|function|true|AUDIO");
     tab_page_free(&p);
     tab_close(t);
 }
@@ -3251,7 +3251,9 @@ static void test_computed_style_is_inline_only_for_untrusted_host(void **state) 
     char v[160];
     cs_eval(t, "var cs=getComputedStyle(document.getElementById('b'));"
                "'['+cs.display+']['+cs.color+']'+(typeof cs.opacity)", v, sizeof v);
-    assert_string_equal(v, "[][]string");
+    /* No cascade: what is not declared inline is the UA display and Firefox's initial value,
+     * constants that say nothing about the page or the user (spec/js_cssom.md). */
+    assert_string_equal(v, "[block][rgb(0, 0, 0)]string");
     cs_eval(t, "getComputedStyle(document.getElementById('a')).opacity", v, sizeof v);
     assert_string_equal(v, ".5");   /* the inline declaration verbatim: no cascade */
     tab_close(t);
@@ -3584,9 +3586,9 @@ static void test_pointer_drag_sequence(void **state) {
     assert_int_equal(tab_dispatch_mouse(t, nid, "pointerup,mouseup", 12, 6, 0, &q), TAB_OK);
     tab_page_free(&q);
     expect_eval(t, "log.join(' ')",
-                "pointerdown:1:PointerEvent:5:1:mouse mousedown:1:MouseEvent:5 "
-                "pointermove:1:PointerEvent:9:1:mouse mousemove:1:MouseEvent:9 "
-                "pointerup:0:PointerEvent:12:1:mouse mouseup:0:MouseEvent:12");
+                "pointerdown:1:PointerEvent:5:0:mouse mousedown:1:MouseEvent:5 "
+                "pointermove:1:PointerEvent:9:0:mouse mousemove:1:MouseEvent:9 "
+                "pointerup:0:PointerEvent:12:0:mouse mouseup:0:MouseEvent:12");
     tab_close(t);
 }
 

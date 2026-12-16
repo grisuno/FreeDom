@@ -143,7 +143,7 @@ static void process_refs(wf_cursor *cur, const wf_ref *refs, size_t nrefs,
             char *body = NULL;
             size_t blen = 0;
             char *ctype = NULL;
-            rqm_ask outer = rqm_set_ask((rqm_ask){ RQM_FONT, NULL });
+            rqm_ask outer = rqm_set_ask((rqm_ask){ RQM_FONT, NULL, 0 });
             int frc = cur->fetch(cur->fctx, absurl, &st, &body, &blen, &ctype);
             (void)rqm_set_ask(outer);
             if (frc != 0)

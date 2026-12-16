@@ -222,17 +222,18 @@ static void ptr_enter(void *d, struct wl_pointer *p, uint32_t s,
     dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
     if (nid != DOM_NODE_NONE) {
         w->live.mouse_hover_node = nid;
-        dispatch_mouse_event(w, nid, "mouseenter", (int)w->ptr_x, (int)w->ptr_y, 0);
+        dispatch_mouse_event(w, nid, IQ_T_OVER, (int)w->ptr_x, (int)w->ptr_y, -1);
     }
 }
 static void ptr_leave(void *d, struct wl_pointer *p, uint32_t s, struct wl_surface *sf) {
     (void)p; (void)s;
     browser_window *w = (browser_window *)d;
     if (w->ptr_focus == sf) w->ptr_focus = NULL;
+    dispatch_mouse_release(w, DOM_NODE_NONE, 0, 0);   /* a press that never ends frees its click */
     /* Dispatch mouseleave on the last hovered node before clearing. */
     if (w->live.mouse_hover_node != DOM_NODE_NONE) {
-        dispatch_mouse_event(w, w->live.mouse_hover_node, "mouseleave",
-                             (int)w->ptr_x, (int)w->ptr_y, 0);
+        dispatch_mouse_event(w, w->live.mouse_hover_node, IQ_T_OUT,
+                             (int)w->ptr_x, (int)w->ptr_y, -1);
         w->live.mouse_hover_node = DOM_NODE_NONE;
     }
     if (w->hover_href != NULL || w->hot != UI_HOT_NONE) {
@@ -253,20 +254,20 @@ static void ptr_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, 
     if (frame_capture_move(w, w->ptr_x, w->ptr_y)) return;   /* a drag inside an iframe */
     frame_hover(w, w->ptr_x, w->ptr_y);
     update_hover(w);
-    /* Track hovered-node changes for JS mouseover/mouseout events. */
+    /* The page sees the pointer as Firefox reports it: out/over on a node change, then the
+     * move (merged in the queue, spec/input_queue.md). Only over the page, never the chrome. */
     if (w->caps.js && w->live.tab_worker != NULL) {
-        dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
+        dom_node_id nid = (w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H)
+                              ? node_at_point(w, w->ptr_x, w->ptr_y) : DOM_NODE_NONE;
         if (nid != w->live.mouse_hover_node) {
-            if (w->live.mouse_hover_node != DOM_NODE_NONE) {
-                dispatch_mouse_event(w, w->live.mouse_hover_node, "mouseout",
-                                     (int)w->ptr_x, (int)w->ptr_y, 0);
-            }
-            if (nid != DOM_NODE_NONE) {
-                dispatch_mouse_event(w, nid, "mouseover",
-                                     (int)w->ptr_x, (int)w->ptr_y, 0);
-            }
+            if (w->live.mouse_hover_node != DOM_NODE_NONE)
+                dispatch_mouse_event(w, w->live.mouse_hover_node, IQ_T_OUT, (int)w->ptr_x, (int)w->ptr_y, -1);
+            if (nid != DOM_NODE_NONE)
+                dispatch_mouse_event(w, nid, IQ_T_OVER, (int)w->ptr_x, (int)w->ptr_y, -1);
             w->live.mouse_hover_node = nid;
         }
+        if (nid != DOM_NODE_NONE)
+            dispatch_mouse_event(w, nid, IQ_T_MOVE, (int)w->ptr_x, (int)w->ptr_y, -1);
     }
 }
 
@@ -381,16 +382,15 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
     if (state == WL_POINTER_BUTTON_STATE_RELEASED) {
         if (w->dragging_scroll) { w->dragging_scroll = 0; redraw(w); }
         if (w->tab_press >= 0) { w->tab_press = -1; w->tab_dragging = 0; update_hover(w); }
-        if (frame_capture_release(w, w->ptr_x, w->ptr_y)) return;
-        /* Dispatch mouseup on the element under the pointer -- content area only, like
-         * mousedown: a release on the tab strip or the toolbar has no DOM element. */
+        if (frame_capture_release(w, w->ptr_x, w->ptr_y)) { dispatch_mouse_release(w, DOM_NODE_NONE, 0, 0); return; }
+        /* pointerup/mouseup on the element under the pointer -- content area only, like the
+         * press: a release on the tab strip or the toolbar has no DOM element. Then the click. */
+        dom_node_id up_nid = DOM_NODE_NONE;
         if (w->caps.js && w->live.tab_worker != NULL && !freebug_owns_surface(w, w->ptr_focus)
             && w->ptr_y >= toolbar_top(w) + UI_TOOLBAR_H && !w->site_panel_open
-            && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE) {
-            dom_node_id nid = node_at_point(w, w->ptr_x, w->ptr_y);
-            if (nid != DOM_NODE_NONE)
-                dispatch_mouse_event(w, nid, "mouseup", (int)w->ptr_x, (int)w->ptr_y, 0);
-        }
+            && fip_hot_at(w, w->ptr_x, w->ptr_y) == CHL_FIND_NONE)
+            up_nid = node_at_point(w, w->ptr_x, w->ptr_y);
+        dispatch_mouse_release(w, up_nid, (int)w->ptr_x, (int)w->ptr_y);
         return;
     }
     /* state == WL_POINTER_BUTTON_STATE_PRESSED below. */
@@ -406,7 +406,7 @@ static void ptr_button(void *d, struct wl_pointer *p, uint32_t serial, uint32_t 
             const rd_block *pressed = input_at_point(w, w->ptr_x, w->ptr_y);
             dom_node_id nid = (pressed != NULL) ? pressed->node_id : node_at_point(w, w->ptr_x, w->ptr_y);
             if (nid != DOM_NODE_NONE)
-                dispatch_mouse_event(w, nid, "mousedown", (int)w->ptr_x, (int)w->ptr_y, 0);
+                dispatch_mouse_event(w, nid, IQ_T_DOWN, (int)w->ptr_x, (int)w->ptr_y, 0);
         }
     }
 

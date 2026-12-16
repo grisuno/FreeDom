@@ -16,3 +16,16 @@ hilo que dibuja, y antes esperaba al temporizador que estuviera corriendo: 10-20
   su valor; una vista que llega tarde no borra lo que se acaba de escribir, ni el foco ni el cursor.
 - **Tope:** `IQ_MAX` elementos e `IQ_MAX_BYTES`; lo que no entra se rechaza y quien encola decide (fail-closed).
 - Módulo puro: sin hilos, sin red, sin reloj.
+
+## Pulsación y eventos de puntero (tanda 127)
+
+- **Lo que ve la página es lo que dispara Firefox** (UI Events 3.5, Pointer Events 4.1): cada acción es una lista
+  `IQ_T_*`: `pointerover,pointerenter,mouseover,mouseenter` al entrar en un nodo, `pointermove,mousemove` en cada
+  movimiento (fundido en la cola: solo la última posición), `pointerdown,mousedown` al pulsar, `pointerup,mouseup`
+  al soltar. `pointerId` 0, `isPrimary` verdadero, `button` −1 (puntero) / 0 (ratón) fuera de pulsar/soltar.
+  Antes la página no recibía **ningún** `mousemove`/`pointer*` y el `click` llegaba antes del `mouseup`.
+- **Dado** una pulsación, **cuando** la ventana encola el `click` (lo hace al pulsar, por su lógica de controles),
+  **entonces** `iq_hold` lo retiene y `iq_release` encola primero `pointerup,mouseup` y después los clics retenidos,
+  en su orden. Más de `IQ_KEPT_MAX` (4) clics retenidos: los más viejos salen primero, el orden se conserva
+  (hallado por `fuzz-iq`). Una salida del puntero o una captura de iframe liberan la retención.
+- `make fuzz-iq`: oráculo de orden por separado para clics y para lo demás, comprobado con un mutante (orden inverso).

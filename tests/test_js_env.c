@@ -351,6 +351,59 @@ static void test_subtle_digest_rejects_bad_input(void **state) {
     EXPECT(f, "r.join(',')", "NotSupportedError,TypeError,TypeError");
 }
 
+/* --- crypto.subtle keys (spec/webcrypto.md) --- */
+
+/* accounts.google.com, measured in Firefox: ECDH P-256 pair, raw public, jwk private. */
+static void test_subtle_ecdh_pair_like_google(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "var g=[]; crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']).then(function(p){"
+              " g.push(Object.prototype.toString.call(p.privateKey), p.publicKey.type, p.privateKey.type,"
+              "   JSON.stringify(p.publicKey.algorithm), p.publicKey.usages.length, p.privateKey.usages.join());"
+              " return crypto.subtle.exportKey('raw',p.publicKey).then(function(r){ var u=new Uint8Array(r); g.push(u.length,u[0]);"
+              "   return crypto.subtle.exportKey('jwk',p.privateKey); }).then(function(j){"
+              "   g.push(Object.keys(j).join(), j.d.length, j.x.length); }); }).catch(function(e){ g.push('ERR '+e); }); 'q'", "q");
+    (void)js_pump_jobs(f->ctx, 100);
+    EXPECT(f, "g.join('|')", "[object CryptoKey]|public|private|{\"name\":\"ECDH\",\"namedCurve\":\"P-256\"}|0|deriveKey|"
+              "65|4|crv,d,ext,key_ops,kty,x,y|43|43");
+}
+
+static void test_subtle_ecdh_agreement_and_aes(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "function A(s){ return new Uint8Array(s.split('').map(function(c){ return c.charCodeAt(0); })); } var h=[], S=crypto.subtle, E={name:'ECDH',namedCurve:'P-384'};"
+              "Promise.all([S.generateKey(E,false,['deriveBits','deriveKey']),S.generateKey(E,false,['deriveBits'])]).then(function(k){"
+              " return Promise.all([S.deriveBits({name:'ECDH',public:k[1].publicKey},k[0].privateKey,384),"
+              "  S.deriveBits({name:'ECDH',public:k[0].publicKey},k[1].privateKey,384),"
+              "  S.deriveKey({name:'ECDH',public:k[1].publicKey},k[0].privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])]); })"
+              ".then(function(r){ var a=new Uint8Array(r[0]), b=new Uint8Array(r[1]); h.push(a.length, a.every(function(x,i){ return x===b[i]; }));"
+              " var key=r[2], iv=new Uint8Array(12), pt=A('freedom');"
+              " return S.encrypt({name:'AES-GCM',iv:iv},key,pt).then(function(ct){ h.push(ct.byteLength);"
+              "  var bad=new Uint8Array(ct.slice(0)); bad[0]^=1;"
+              "  return S.decrypt({name:'AES-GCM',iv:iv},key,ct).then(function(p){ h.push(String.fromCharCode.apply(null,new Uint8Array(p)));"
+              "   return S.decrypt({name:'AES-GCM',iv:iv},key,bad); }).catch(function(e){ h.push(e.name); }); });"
+              " }).catch(function(e){ h.push('ERR '+e); }); 'q'", "q");
+    (void)js_pump_jobs(f->ctx, 200);
+    EXPECT(f, "h.join('|')", "48|true|23|freedom|OperationError");
+}
+
+static void test_subtle_sign_verify_and_guards(void **state) {
+    fixture *f = (fixture *)*state;
+    EXPECT(f, "function A(s){ return new Uint8Array(s.split('').map(function(c){ return c.charCodeAt(0); })); } var v=[], S=crypto.subtle, m=A('m');"
+              "S.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']).then(function(p){"
+              " return S.sign({name:'ECDSA',hash:'SHA-256'},p.privateKey,m).then(function(sig){ v.push(sig.byteLength);"
+              "  return Promise.all([S.verify({name:'ECDSA',hash:'SHA-256'},p.publicKey,sig,m),"
+              "   S.verify({name:'ECDSA',hash:'SHA-256'},p.publicKey,sig,new Uint8Array([1])),"
+              "   S.exportKey('jwk',p.privateKey).catch(function(e){ return e.name; }),"
+              "   S.sign({name:'ECDSA',hash:'SHA-256'},p.publicKey,m).catch(function(e){ return e.name; })]); }); })"
+              ".then(function(r){ v.push(r.join()); return S.importKey('raw',A('Jefe'),{name:'HMAC',hash:'SHA-256'},false,['sign']); })"
+              ".then(function(k){ return S.sign('HMAC',k,A('what do ya want for nothing?')); })"
+              ".then(function(b){ v.push(new Uint8Array(b)[0].toString(16)); return S.generateKey({name:'RSA-OAEP'},true,['encrypt']); })"
+              ".catch(function(e){ v.push(e.name); }); 'q'", "q");
+    (void)js_pump_jobs(f->ctx, 200);
+    EXPECT(f, "v.join('|')", "64|true,false,InvalidAccessError,InvalidAccessError|5b|NotSupportedError");
+    EXPECT(f, "[typeof CryptoKey, String(crypto.subtle), Object.keys(crypto.subtle).length, crypto.subtle.importKey.length].join()",
+           "function,[object SubtleCrypto],0,5");
+}
+
 /* --- canvas/audio readback poisoning (fp_perturb) --- */
 
 static void test_canvas_readback(void **state) {
@@ -493,6 +546,9 @@ int main(void) {
         cmocka_unit_test(test_canvas_readback_exact_for_trusted),
         cmocka_unit_test_setup_teardown(test_subtle_digest_resolves_known_vectors, setup, teardown),
         cmocka_unit_test_setup_teardown(test_subtle_digest_rejects_bad_input, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_subtle_ecdh_pair_like_google, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_subtle_ecdh_agreement_and_aes, setup, teardown),
+        cmocka_unit_test_setup_teardown(test_subtle_sign_verify_and_guards, setup, teardown),
         cmocka_unit_test(test_canvas_unlinkable),
         cmocka_unit_test(test_canvas_unforgeable),
         cmocka_unit_test(test_coexists_with_dom),

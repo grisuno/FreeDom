@@ -52,7 +52,7 @@ telemetry, mandatory API keys or hidden solver workers.
   and only accepts submissions that carry a per-process random token.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
-- **Tested and fuzzed.** 131 CMocka suites, ASan/UBSan, 70+ libFuzzer targets, and
+- **Tested and fuzzed.** 136 CMocka suites, ASan/UBSan, 70+ libFuzzer targets, and
   measured parity against Firefox (`make parity`, `make wpt`).
 
 ## Quick start

@@ -46,7 +46,7 @@ static size_t put_enum(char *out, size_t cap, int v, const char *const *names, s
 
 /* The HTML Rendering UA sheet's `display` for a tag when the cascade declared none
  * (the engine keeps block-ness of plain tags in its own tables, not in the sheet). */
-static const char *ua_display(const char *tag) {
+const char *ccm_ua_display(const char *tag) {
     static const char *const none[] = { "head", "link", "meta", "script", "style", "title",
         "template", "area", "base", "datalist", "noembed", "noframes", "param", "rp" };
     static const char *const block[] = { "html", "body", "address", "article", "aside",
@@ -91,7 +91,7 @@ static size_t f_display(const ccm_input *in, char *out, size_t cap) {
     case CSS_DISP_TABLE_CAPTION:   return put(out, cap, "table-caption");
     case CSS_DISP_TABLE_COLUMN:    return put(out, cap, "table-column");
     case CSS_DISP_CONTENTS:        return put(out, cap, "contents");
-    default:                       return put(out, cap, ua_display(in->tag));
+    default:                       return put(out, cap, ccm_ua_display(in->tag));
     }
 }
 
@@ -179,6 +179,30 @@ static size_t f_font_style(const ccm_input *in, char *out, size_t cap) {
 
 static size_t f_font_weight(const ccm_input *in, char *out, size_t cap) {
     return put(out, cap, in->st->bold == 1 ? "700" : "400");
+}
+
+static size_t f_font_family(const ccm_input *in, char *out, size_t cap) {
+    const char *l = in->st->font_list;
+    if (l[0] == '\0') return put(out, cap, "serif");
+    /* The normalized list is "a,b c,d": Firefox serializes ", " between names and quotes
+     * a name holding a space (the spelling it was authored with is not kept). */
+    size_t n = 0;
+    for (const char *p = l; *p != '\0';) {
+        const char *e = strchr(p, ',');
+        size_t len = e != NULL ? (size_t)(e - p) : strlen(p);
+        int quote = memchr(p, ' ', len) != NULL;
+        size_t need = len + (quote ? 2u : 0u) + (n > 0 ? 2u : 0u);
+        if (n + need + 1 > cap) return 0;
+        if (n > 0) { out[n++] = ','; out[n++] = ' '; }
+        if (quote) out[n++] = '"';
+        memcpy(out + n, p, len);
+        n += len;
+        if (quote) out[n++] = '"';
+        if (e == NULL) break;
+        p = e + 1;
+    }
+    out[n] = '\0';
+    return n;
 }
 
 static size_t f_font_size(const ccm_input *in, char *out, size_t cap) {
@@ -293,7 +317,7 @@ static const ccm_prop PROPS[] = {
     { "color", f_color }, { "cursor", f_cursor }, { "display", f_display },
     { "flex-direction", f_flex_direction }, { "flex-grow", f_flex_grow },
     { "flex-shrink", f_flex_shrink }, { "flex-wrap", f_flex_wrap }, { "float", f_float },
-    { "font-size", f_font_size }, { "font-style", f_font_style }, { "font-weight", f_font_weight },
+    { "font-family", f_font_family }, { "font-size", f_font_size }, { "font-style", f_font_style }, { "font-weight", f_font_weight },
     { "gap", f_gap }, { "height", f_height }, { "justify-content", f_justify },
     { "left", f_left }, { "line-height", f_line_height },
     { "margin-bottom", f_margin_bottom }, { "margin-left", f_margin_left },

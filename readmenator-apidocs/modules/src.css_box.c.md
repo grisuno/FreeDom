@@ -233,7 +233,7 @@ int cb_interp_lineheight(const char *v)
 
 line-height as a percent of the natural line box.
 
-A unitless multiplier ("1.5" -> 150) or a percent ("160%" -> 160); "normal" is unset (the UA default). Absolute px/em line-heights need a font size we don't have here, so they are dropped (return -1). Clamped to [CSS_LINE_MIN, CSS_LINE_MAX] (anti-DoS).
+A unitless multiplier ("1.5" -> 150) or a percent ("160%" -> 160); "normal" is CSS_LINE_NORMAL. Absolute px/em line-heights need a font size we don't have here, so they are dropped (return -1). Clamped to [CSS_LINE_MIN, CSS_LINE_MAX] (anti-DoS).
 
 **Parameters**
 

@@ -56,7 +56,7 @@ static inline int read_full(int fd, void *buf, size_t n)
 
 **Returns:** `int`
 
-*Called by:* [`ds_read`](src.disk_store.c.md#ds_read), [`media_decoder_run`](src.media_decoder.c.md#media_decoder_run), [`tab_read_full`](src.tab.c.md#tab_read_full)
+*Called by:* [`ds_read`](src.disk_store.c.md#ds_read), [`media_decoder_run`](src.media_decoder.c.md#media_decoder_run), [`GET`](src.mse_player.c.md#get), [`tab_read_full`](src.tab.c.md#tab_read_full)
 
 ---
 

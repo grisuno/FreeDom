@@ -175,6 +175,8 @@ Safe on NULL.
 
 **Returns:** `*`
 
+*Called by:* [`f4_next`](src.fmp4.c.md#f4_next)
+
 ---
 
 <a id="domain"></a>

@@ -329,6 +329,7 @@ struct tab {
     char          *storage_in;    /* localStorage seed for the next load (owned) */
     size_t         storage_in_len;
     char          *page_url;      /* current page URL (owned): base that gates JS navigation */
+    int            page_rpolicy;  /* its Referrer Policy (rqm_rpolicy, spec/req_meta.md) */
     char          *cookies_in;   /* seeds document.cookie for the next load (owned) */
     sqb           *batch;        /* deferred subrequests in flight (spec/subreq_async.md), lazily made */
     size_t         batch_bytes;  /* reply bytes already handed to the worker from this batch */

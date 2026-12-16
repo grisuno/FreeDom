@@ -581,7 +581,7 @@ static const char JT_FRAMES_BODY[] =
     "        o.addEventListener=function(t,fn,c){ if(typeof fn!=='function'&&!(fn&&typeof fn.handleEvent==='function')) return; (L[t]||(L[t]=[])).push(fn); };"
     "        o.removeEventListener=function(t,fn){ var a=L[t]; if(!a) return; var i=a.indexOf(fn); if(i>=0) a.splice(i,1); };"
     "        o.dispatchEvent=function(ev){ var a=(L[ev&&ev.type]||[]).slice(); for(var i=0;i<a.length;i++){ var f=a[i]; try{ if(typeof f==='function') f.call(o,ev); else f.handleEvent(ev); }catch(e){} } return !(ev&&ev.defaultPrevented); }; }"
-    "      if(typeof d.addEventListener!=='function') evTarget(d);"
+    "      if(!Object.prototype.hasOwnProperty.call(d,'addEventListener')) evTarget(d);"
     "      var w={ document:d, parent:g, top:g, frameElement:el, closed:false, postMessage:function(){}, getComputedStyle:function(e){ return g.getComputedStyle(e); },"
     /* an about:blank frame's location (HTML 7.1.3: its origin is its creator's) */
     "        location:{ href:'about:blank', protocol:'about:', host:'', hostname:'', port:'', pathname:'blank', search:'', hash:'',"

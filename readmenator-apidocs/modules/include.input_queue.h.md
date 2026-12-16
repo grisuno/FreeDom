@@ -1,14 +1,14 @@
 # `include/input_queue.h`
 
-> Source: [include/input_queue.h:1](../../include/input_queue.h#L1) | language `h` | coverage 28.6% | [API index](../index.md)
+> Source: [include/input_queue.h:1](../../include/input_queue.h#L1) | language `h` | coverage 31.8% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`iq_item`](#iq_item), [`iq_queue`](#iq_queue)
 - **Enums:** [`iq_kind`](#iq_kind)
 - **Type Aliases:** [`kind`](#kind)
-- **Functions:** [`iq_item_init`](#iq_item_init), [`iq_item_free`](#iq_item_free), [`iq_push`](#iq_push), [`iq_pop`](#iq_pop), [`iq_has_text`](#iq_has_text), [`iq_take_key`](#iq_take_key), [`iq_clear`](#iq_clear)
-- **Macros:** [`IQ_MAX`](#iq_max), [`IQ_MAX_BYTES`](#iq_max_bytes)
+- **Functions:** [`iq_item_init`](#iq_item_init), [`iq_item_free`](#iq_item_free), [`iq_push`](#iq_push), [`iq_pop`](#iq_pop), [`iq_has_text`](#iq_has_text), [`iq_take_key`](#iq_take_key), [`iq_clear`](#iq_clear), [`iq_hold`](#iq_hold), [`iq_release`](#iq_release)
+- **Macros:** [`IQ_MAX`](#iq_max), [`IQ_MAX_BYTES`](#iq_max_bytes), [`IQ_KEPT_MAX`](#iq_kept_max), [`IQ_T_MOVE`](#iq_t_move), [`IQ_T_OVER`](#iq_t_over), [`IQ_T_OUT`](#iq_t_out), [`IQ_T_DOWN`](#iq_t_down), [`IQ_T_UP`](#iq_t_up)
 
 ## Type Diagram
 
@@ -31,7 +31,7 @@ classDiagram
 
 ### `iq_item`
 
-`struct` | [include/input_queue.h:19](../../include/input_queue.h#L19)
+`struct` | [include/input_queue.h:27](../../include/input_queue.h#L27)
 
 ```c
 typedef struct iq_item
@@ -43,7 +43,7 @@ typedef struct iq_item
 
 ### `iq_queue`
 
-`struct` | [include/input_queue.h:35](../../include/input_queue.h#L35)
+`struct` | [include/input_queue.h:43](../../include/input_queue.h#L43)
 
 ```c
 typedef struct iq_queue
@@ -57,7 +57,7 @@ typedef struct iq_queue
 
 ### `iq_kind`
 
-`enum` | [include/input_queue.h:17](../../include/input_queue.h#L17)
+`enum` | [include/input_queue.h:25](../../include/input_queue.h#L25)
 
 ```c
 typedef enum iq_kind { IQ_MOUSE = 0, IQ_EVENT, IQ_CLICK, IQ_SUBMIT, IQ_MESSAGE } iq_kind;
@@ -71,7 +71,7 @@ typedef enum iq_kind { IQ_MOUSE = 0, IQ_EVENT, IQ_CLICK, IQ_SUBMIT, IQ_MESSAGE }
 
 ### `kind`
 
-`type_alias` | [include/input_queue.h:18](../../include/input_queue.h#L18)
+`type_alias` | [include/input_queue.h:26](../../include/input_queue.h#L26)
 
 ```c
 typedef struct iq_item { iq_kind kind;
@@ -85,7 +85,7 @@ typedef struct iq_item { iq_kind kind;
 
 ### `iq_item_init`
 
-`function` | [include/input_queue.h:40](../../include/input_queue.h#L40)
+`function` | [include/input_queue.h:51](../../include/input_queue.h#L51)
 
 ```c
 void iq_item_init(iq_item *it, iq_kind kind, int node);
@@ -107,7 +107,7 @@ void iq_item_init(iq_item *it, iq_kind kind, int node);
 
 ### `iq_item_free`
 
-`function` | [include/input_queue.h:41](../../include/input_queue.h#L41)
+`function` | [include/input_queue.h:52](../../include/input_queue.h#L52)
 
 ```c
 void iq_item_free(iq_item *it);
@@ -127,7 +127,7 @@ void iq_item_free(iq_item *it);
 
 ### `iq_push`
 
-`function` | [include/input_queue.h:44](../../include/input_queue.h#L44)
+`function` | [include/input_queue.h:55](../../include/input_queue.h#L55)
 
 ```c
 int iq_push(iq_queue *q, iq_item *it);
@@ -154,7 +154,7 @@ Takes it (strings included, whatever the result).
 
 ### `iq_pop`
 
-`function` | [include/input_queue.h:46](../../include/input_queue.h#L46)
+`function` | [include/input_queue.h:57](../../include/input_queue.h#L57)
 
 ```c
 int iq_pop(iq_queue *q, iq_item *out);
@@ -181,7 +181,7 @@ Moves the oldest item to *out.
 
 ### `iq_has_text`
 
-`function` | [include/input_queue.h:48](../../include/input_queue.h#L48)
+`function` | [include/input_queue.h:59](../../include/input_queue.h#L59)
 
 ```c
 int iq_has_text(const iq_queue *q, int node);
@@ -204,7 +204,7 @@ int iq_has_text(const iq_queue *q, int node);
 
 ### `iq_take_key`
 
-`function` | [include/input_queue.h:50](../../include/input_queue.h#L50)
+`function` | [include/input_queue.h:61](../../include/input_queue.h#L61)
 
 ```c
 unsigned iq_take_key(iq_queue *q);
@@ -226,7 +226,7 @@ Takes the window's action off the oldest queued key that still has one: its sym,
 
 ### `iq_clear`
 
-`function` | [include/input_queue.h:51](../../include/input_queue.h#L51)
+`function` | [include/input_queue.h:62](../../include/input_queue.h#L62)
 
 ```c
 void iq_clear(iq_queue *q);
@@ -237,6 +237,55 @@ void iq_clear(iq_queue *q);
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `q` | `iq_queue *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_input_queue.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="iq_hold"></a>
+
+### `iq_hold`
+
+`function` | [include/input_queue.h:65](../../include/input_queue.h#L65)
+
+```c
+void iq_hold(iq_queue *q);
+```
+
+A press went down: an IQ_CLICK pushed from now on waits (past IQ_KEPT_MAX the oldest kept ones queue first, in order).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `q` | `iq_queue *` |  |  |
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_input_queue.c.md#llvmfuzzertestoneinput)
+
+---
+
+<a id="iq_release"></a>
+
+### `iq_release`
+
+`function` | [include/input_queue.h:68](../../include/input_queue.h#L68)
+
+```c
+int iq_release(iq_queue *q, iq_item *up);
+```
+
+The press ended: queues `up` (taken; NULL = none), then the clicks it held, in order.
+
+0, or -1 when something was refused.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `q` | `iq_queue *` |  |  |
+| `up` | `iq_item *` |  |  |
+
+**Returns:** `int`
 
 *Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_input_queue.c.md#llvmfuzzertestoneinput)
 
@@ -264,6 +313,80 @@ void iq_clear(iq_queue *q);
 
 ```c
 #define IQ_MAX_BYTES
+```
+
+---
+
+<a id="iq_kept_max"></a>
+
+### `IQ_KEPT_MAX`
+
+`macro` | [include/input_queue.h:16](../../include/input_queue.h#L16)
+
+```c
+#define IQ_KEPT_MAX
+```
+
+---
+
+<a id="iq_t_move"></a>
+
+### `IQ_T_MOVE`
+
+`macro` | [include/input_queue.h:19](../../include/input_queue.h#L19)
+
+```c
+#define IQ_T_MOVE
+```
+
+What one pointer action is, as Firefox fires it (UI Events 3.5, Pointer Events 4.1).
+
+---
+
+<a id="iq_t_over"></a>
+
+### `IQ_T_OVER`
+
+`macro` | [include/input_queue.h:20](../../include/input_queue.h#L20)
+
+```c
+#define IQ_T_OVER
+```
+
+---
+
+<a id="iq_t_out"></a>
+
+### `IQ_T_OUT`
+
+`macro` | [include/input_queue.h:21](../../include/input_queue.h#L21)
+
+```c
+#define IQ_T_OUT
+```
+
+---
+
+<a id="iq_t_down"></a>
+
+### `IQ_T_DOWN`
+
+`macro` | [include/input_queue.h:22](../../include/input_queue.h#L22)
+
+```c
+#define IQ_T_DOWN
+```
+
+---
+
+<a id="iq_t_up"></a>
+
+### `IQ_T_UP`
+
+`macro` | [include/input_queue.h:23](../../include/input_queue.h#L23)
+
+```c
+#define IQ_T_UP
 ```
 
 ---

@@ -1,13 +1,13 @@
 # `include/js_geom.h`
 
-> Source: [include/js_geom.h:1](../../include/js_geom.h#L1) | language `h` | coverage 78.9% | [API index](../index.md)
+> Source: [include/js_geom.h:1](../../include/js_geom.h#L1) | language `h` | coverage 77.3% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jg_rect`](#jg_rect), [`jg_table`](#jg_table)
 - **Type Aliases:** [`node`](#node)
-- **Functions:** [`jg_init`](#jg_init), [`jg_free`](#jg_free), [`jg_add`](#jg_add), [`jg_finish`](#jg_finish), [`jg_find`](#jg_find), [`jg_aggregate`](#jg_aggregate), [`jg_wire_len`](#jg_wire_len), [`jg_encode`](#jg_encode), [`jg_decode`](#jg_decode), [`jg_hash`](#jg_hash)
-- **Macros:** [`JG_MAX_RECTS`](#jg_max_rects), [`JG_MAX_DEPTH`](#jg_max_depth), [`JG_COORD_MAX`](#jg_coord_max), [`JG_HEADER_N`](#jg_header_n), [`JG_RECT_N`](#jg_rect_n)
+- **Functions:** [`jg_init`](#jg_init), [`jg_free`](#jg_free), [`jg_add`](#jg_add), [`jg_add_box`](#jg_add_box), [`jg_finish`](#jg_finish), [`jg_find`](#jg_find), [`jg_aggregate`](#jg_aggregate), [`jg_wire_len`](#jg_wire_len), [`jg_encode`](#jg_encode), [`jg_decode`](#jg_decode), [`jg_hash`](#jg_hash)
+- **Macros:** [`JG_MAX_RECTS`](#jg_max_rects), [`JG_MAX_DEPTH`](#jg_max_depth), [`JG_COORD_MAX`](#jg_coord_max), [`JG_HEADER_N`](#jg_header_n), [`JG_RECT_N`](#jg_rect_n), [`JG_BOX`](#jg_box), [`JG_OOF`](#jg_oof)
 
 ## Type Diagram
 
@@ -39,7 +39,7 @@ flowchart LR
 
 ### `jg_rect`
 
-`struct` | [include/js_geom.h:30](../../include/js_geom.h#L30)
+`struct` | [include/js_geom.h:33](../../include/js_geom.h#L33)
 
 ```c
 typedef struct jg_rect
@@ -51,7 +51,7 @@ typedef struct jg_rect
 
 ### `jg_table`
 
-`struct` | [include/js_geom.h:35](../../include/js_geom.h#L35)
+`struct` | [include/js_geom.h:40](../../include/js_geom.h#L40)
 
 ```c
 typedef struct jg_table
@@ -65,13 +65,13 @@ typedef struct jg_table
 
 ### `node`
 
-`type_alias` | [include/js_geom.h:29](../../include/js_geom.h#L29)
+`type_alias` | [include/js_geom.h:32](../../include/js_geom.h#L32)
 
 ```c
 typedef struct jg_rect { dom_node_id node;
 ```
 
-node, x, y, w, h
+absolute/fixed: never grows a boxless ancestor
 
 ---
 
@@ -81,7 +81,7 @@ node, x, y, w, h
 
 ### `jg_init`
 
-`function` | [include/js_geom.h:44](../../include/js_geom.h#L44)
+`function` | [include/js_geom.h:49](../../include/js_geom.h#L49)
 
 ```c
 void jg_init(jg_table *t);
@@ -103,7 +103,7 @@ Empty table.
 
 ### `jg_free`
 
-`function` | [include/js_geom.h:47](../../include/js_geom.h#L47)
+`function` | [include/js_geom.h:52](../../include/js_geom.h#L52)
 
 ```c
 void jg_free(jg_table *t);
@@ -127,7 +127,7 @@ Idempotent; NULL is a no-op.
 
 ### `jg_add`
 
-`function` | [include/js_geom.h:52](../../include/js_geom.h#L52)
+`function` | [include/js_geom.h:57](../../include/js_geom.h#L57)
 
 ```c
 int jg_add(jg_table *t, dom_node_id node, double x, double y, double w, double h);
@@ -154,17 +154,45 @@ DOM_NODE_NONE or a non-finite value is ignored (returns 0); coordinates are clam
 
 ---
 
+<a id="jg_add_box"></a>
+
+### `jg_add_box`
+
+`function` | [include/js_geom.h:60](../../include/js_geom.h#L60)
+
+```c
+int jg_add_box(jg_table *t, dom_node_id node, double x, double y, double w, double h, int oof);
+```
+
+The same for the element's own box (border box), out of the flow when oof.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `t` | `jg_table *` |  |  |
+| `node` | `dom_node_id` |  |  |
+| `x` | `double` |  |  |
+| `y` | `double` |  |  |
+| `w` | `double` |  |  |
+| `h` | `double` |  |  |
+| `oof` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
 <a id="jg_finish"></a>
 
 ### `jg_finish`
 
-`function` | [include/js_geom.h:56](../../include/js_geom.h#L56)
+`function` | [include/js_geom.h:64](../../include/js_geom.h#L64)
 
 ```c
 int jg_finish(jg_table *t);
 ```
 
-Sorts by node and merges rects of the same node into their bounding box.
+Sorts by node and merges rects of the same node into their bounding box; a JG_BOX rect stands for the node whatever its text fragments say.
 
 Returns 0, or -1 on NULL.
 
@@ -184,7 +212,7 @@ Returns 0, or -1 on NULL.
 
 ### `jg_find`
 
-`function` `const` | [include/js_geom.h:59](../../include/js_geom.h#L59)
+`function` `const` | [include/js_geom.h:67](../../include/js_geom.h#L67)
 
 ```c
 const jg_rect *jg_find(const jg_table *t, dom_node_id node);
@@ -209,15 +237,15 @@ The rect of node in a finished table, or NULL.
 
 ### `jg_aggregate`
 
-`function` | [include/js_geom.h:65](../../include/js_geom.h#L65)
+`function` | [include/js_geom.h:75](../../include/js_geom.h#L75)
 
 ```c
 int jg_aggregate(jg_table *t, dom_node_id (*parent)(void *ctx, dom_node_id node), void *ctx);
 ```
 
-Unions every rect into each of its ancestors (parent(ctx, n) until DOM_NODE_NONE, at most JG_MAX_DEPTH steps, so a cyclic parent function terminates), then finishes the table.
+Carries every rect to its ancestors (parent(ctx, n) until DOM_NODE_NONE, at most JG_MAX_DEPTH steps, so a cyclic parent function terminates), then finishes the table: the extent (ex..eh) of each grows by it; the rect only grows on an ancestor without a box of its own, and never by an out-of-flow descendant.
 
-Returns 0, or -1 on NULL / exhaustion of JG_MAX_RECTS (the table then holds every rect it could fit, finished).
+A boxless element with nothing in flow measures zero height at its extent's corner. Returns 0, or -1 on NULL / exhaustion of JG_MAX_RECTS (the table then holds every rect it could fit, finished).
 
 **Parameters**
 
@@ -239,7 +267,7 @@ Returns 0, or -1 on NULL / exhaustion of JG_MAX_RECTS (the table then holds ever
 
 ### `jg_wire_len`
 
-`function` | [include/js_geom.h:68](../../include/js_geom.h#L68)
+`function` | [include/js_geom.h:78](../../include/js_geom.h#L78)
 
 ```c
 size_t jg_wire_len(const jg_table *t);
@@ -263,7 +291,7 @@ Number of int32 values jg_encode writes: JG_HEADER_N + 1 + n * JG_RECT_N.
 
 ### `jg_encode`
 
-`function` | [include/js_geom.h:71](../../include/js_geom.h#L71)
+`function` | [include/js_geom.h:81](../../include/js_geom.h#L81)
 
 ```c
 int jg_encode(const jg_table *t, int32_t *out, size_t cap);
@@ -291,7 +319,7 @@ Returns 0, or -1 on NULL / too small.
 
 ### `jg_decode`
 
-`function` | [include/js_geom.h:77](../../include/js_geom.h#L77)
+`function` | [include/js_geom.h:87](../../include/js_geom.h#L87)
 
 ```c
 int jg_decode(const int32_t *in, size_t n, jg_table *out);
@@ -319,7 +347,7 @@ Validates the header, the count against n and JG_MAX_RECTS and every value's ran
 
 ### `jg_hash`
 
-`function` | [include/js_geom.h:80](../../include/js_geom.h#L80)
+`function` | [include/js_geom.h:90](../../include/js_geom.h#L90)
 
 ```c
 uint64_t jg_hash(const jg_table *t);
@@ -406,5 +434,31 @@ ancestors walked per rect by jg_aggregate
 ```
 
 scroll_x, scroll_y, view_w, view_h, doc_w, doc_h
+
+---
+
+<a id="jg_box"></a>
+
+### `JG_BOX`
+
+`macro` | [include/js_geom.h:30](../../include/js_geom.h#L30)
+
+```c
+#define JG_BOX
+```
+
+---
+
+<a id="jg_oof"></a>
+
+### `JG_OOF`
+
+`macro` | [include/js_geom.h:31](../../include/js_geom.h#L31)
+
+```c
+#define JG_OOF
+```
+
+the element's own laid-out box: its descendants never grow it
 
 ---

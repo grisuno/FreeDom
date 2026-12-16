@@ -31,7 +31,7 @@ classDiagram
 
 ### `md_pacer`
 
-`struct` | [include/media_decoder.h:67](../../include/media_decoder.h#L67)
+`struct` | [include/media_decoder.h:70](../../include/media_decoder.h#L70)
 
 ```c
 typedef struct md_pacer
@@ -59,7 +59,7 @@ Remote command tags (parent → decoder).
 
 ### `md_resp`
 
-`enum` | [include/media_decoder.h:38](../../include/media_decoder.h#L38)
+`enum` | [include/media_decoder.h:41](../../include/media_decoder.h#L41)
 
 ```c
 enum md_resp
@@ -77,7 +77,7 @@ Protocol v2: all PTS travel in MICROSECONDS (int64), computed with the time base
 
 ### `epoch_ms`
 
-`type_alias` | [include/media_decoder.h:66](../../include/media_decoder.h#L66)
+`type_alias` | [include/media_decoder.h:69](../../include/media_decoder.h#L69)
 
 ```c
 typedef struct md_pacer { uint64_t epoch_ms;
@@ -93,7 +93,7 @@ A forward PTS jump larger than this is treated as a discontinuity and * re-ancho
 
 ### `md_pace_due_ms`
 
-`function` `inline` `static` | [include/media_decoder.h:79](../../include/media_decoder.h#L79)
+`function` `inline` `static` | [include/media_decoder.h:82](../../include/media_decoder.h#L82)
 
 ```c
 static inline uint64_t md_pace_due_ms(md_pacer *p, uint64_t now_ms, int64_t pts_us)
@@ -119,7 +119,7 @@ First frame (or any discontinuity: backwards PTS, absurd forward jump, or the co
 
 ### `media_decoder_run`
 
-`function` | [include/media_decoder.h:99](../../include/media_decoder.h#L99)
+`function` | [include/media_decoder.h:102](../../include/media_decoder.h#L102)
 
 ```c
 void media_decoder_run(int out_fd, int cmd_fd);
@@ -144,7 +144,7 @@ Called from main() when argv matches "--media-decoder <out_fd> <cmd_fd>". Reads 
 
 ### `media_decoder_spawn`
 
-`function` | [include/media_decoder.h:104](../../include/media_decoder.h#L104)
+`function` | [include/media_decoder.h:107](../../include/media_decoder.h#L107)
 
 ```c
 int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd);
@@ -174,7 +174,7 @@ On success stores child pid in *pid, the read-end of the child's output pipe in 
 
 ### `MD_MAX_SEGMENT_BYTES`
 
-`macro` | [include/media_decoder.h:46](../../include/media_decoder.h#L46)
+`macro` | [include/media_decoder.h:49](../../include/media_decoder.h#L49)
 
 ```c
 #define MD_MAX_SEGMENT_BYTES
@@ -186,7 +186,7 @@ On success stores child pid in *pid, the read-end of the child's output pipe in 
 
 ### `MD_PACE_MAX_LAG_MS`
 
-`macro` | [include/media_decoder.h:58](../../include/media_decoder.h#L58)
+`macro` | [include/media_decoder.h:61](../../include/media_decoder.h#L61)
 
 ```c
 #define MD_PACE_MAX_LAG_MS
@@ -200,7 +200,7 @@ Consumer more than this far behind schedule re-anchors to "now" instead of repla
 
 ### `MD_PACE_MAX_STEP_MS`
 
-`macro` | [include/media_decoder.h:62](../../include/media_decoder.h#L62)
+`macro` | [include/media_decoder.h:65](../../include/media_decoder.h#L65)
 
 ```c
 #define MD_PACE_MAX_STEP_MS
@@ -214,7 +214,7 @@ A forward PTS jump larger than this is treated as a discontinuity and re-anchors
 
 ### `MD_MAX_CATCHUP_READS`
 
-`macro` | [include/media_decoder.h:65](../../include/media_decoder.h#L65)
+`macro` | [include/media_decoder.h:68](../../include/media_decoder.h#L68)
 
 ```c
 #define MD_MAX_CATCHUP_READS
