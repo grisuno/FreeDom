@@ -23,6 +23,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_css_import.c` -> `include/css_import.h`
 - `fuzz/fuzz_css_nest.c` -> `include/css_nest.h`
 - `fuzz/fuzz_data_url.c` -> `include/data_url.h`
+- `fuzz/fuzz_dnr.c` -> `include/dnr.h`
 - `fuzz/fuzz_doc_title.c` -> `include/doc_title.h`
 - `fuzz/fuzz_dom.c` -> `include/dom.h`
 - `fuzz/fuzz_dom.c` -> `include/html_parse.h`
@@ -342,6 +343,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/video_pick.h` -> `include/page_view.h`
 - `include/webcaps.h` -> `include/js_policy.h`
 - `include/webcaps.h` -> `include/render_policy.h`
+- `include/webext_store.h` -> `include/dnr.h`
 - `include/webext_store.h` -> `include/host_conf.h`
 - `include/ws_hub.h` -> `include/secure_fetch.h`
 - `src/about_page.c` -> `include/about_page.h`
@@ -442,6 +444,9 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/disk_store.c` -> `include/disk_store.h`
 - `src/disk_store.c` -> `include/local_store.h`
 - `src/disk_store.c` -> `include/util.h`
+- `src/dnr.c` -> `include/dnr.h`
+- `src/dnr.c` -> `include/json_lite.h`
+- `src/dnr.c` -> `include/request_policy.h`
 - `src/doc_title.c` -> `include/doc_title.h`
 - `src/dom.c` -> `include/css_chain.h`
 - `src/dom.c` -> `include/css_select.h`
@@ -491,10 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/freedom.c` -> `include/perf_trace.h`
 - `src/freedom.c` -> `include/prefetch.h`
 - `src/freedom.c` -> `include/render_doc.h`
-- `src/freedom.c` -> `include/render_policy.h`
-- `src/freedom.c` -> `include/request_policy.h`
-- `src/freedom.c` -> `include/secure_fetch.h`
-- `src/freedom.c` -> `include/tab.h`
-- `src/freedom.c` -> `include/text_shape.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

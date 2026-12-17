@@ -1,6 +1,29 @@
 # Subsystem: src (page 9 of 14)
 Previous: [KB_src_p8.md](KB_src_p8.md)
 
+## src/media_probe.c
+- Doc: mp4_walk: typedef struct walk { int boxes; mpr_info *out; int have_meta; } walk; static void...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `walk` (struct, line 14)
+  - `mkv` (struct, line 113)
+  - `boxes` (type_alias, line 13) `typedef struct walk { int boxes;`
+  - `scale` (type_alias, line 112) `typedef struct mkv { uint64_t scale;`
+  - `be32` (function, line 9) `static uint32_t be32(const uint8_t *p)`
+  - `be64` (function, line 12) `static uint64_t be64(const uint8_t *p)`
+  - `set_duration` (function, line 16) `static void set_duration(mpr_info *o, double d)`
+  - `set_dims` (function, line 19) `static void set_dims(mpr_info *o, uint32_t w, uint32_t h)`
+  - `mp4_walk` (function, line 28) `static void mp4_walk(walk *wk, const uint8_t *p, size_t n, int depth, uint32_t *tw, uint32_t *th,...`
+  - `is_mp4` (function, line 77) `static int is_mp4(const uint8_t *d, size_t n)`
+  - `vint` (function, line 87) `static size_t vint(const uint8_t *p, size_t n, uint64_t *v, int keep_marker, int *unknown)`
+  - `ebml_uint` (function, line 101) `static uint64_t ebml_uint(const uint8_t *p, size_t n)`
+  - `ebml_float` (function, line 107) `static double ebml_float(const uint8_t *p, size_t n)`
+  - `mkv_walk` (function, line 115) `static void mkv_walk(walk *wk, mkv *m, const uint8_t *p, size_t n, int depth,
+                   ...`
+  - `mpr_probe` (function, line 161) `mpr_status mpr_probe(const uint8_t *data, size_t len, mpr_info *out)`
+- Depends on: `include/media_probe.h`
+
 ## src/mse_player.c
 - Doc: data_end: Where playback from pos must stop for lack of data: the nearest end of a buffered range.
 - Layer: utility

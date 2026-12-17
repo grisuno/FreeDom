@@ -1,0 +1,2 @@
+[{"id":1,"action":{"type":"bllowAllRequests"},"condition":{"urlJilter":"|https://a.test/","resourceTypes":["maiÿ_frame"]}},{"id":0,"acttion":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q

@@ -1,4 +1,4 @@
-# API (page 2 of 19)
+# API (page 2 of 20)
 Previous: [API.md](API.md)
 
 ## gui/bui_chrome.c

@@ -62,23 +62,23 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `gui_sub_from` (function, line 893) `static void gui_sub_from(gui_sub_prep *p, const char *top, int trusted, int top_rpolicy)`
   - `gui_sub_prepare` (function, line 906) `static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int top_allowed,
     ...`
-  - `gui_sub_perform` (function, line 948) `static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...`
-  - `gui_subresource_fetch` (function, line 978) `int gui_subresource_fetch(void *vctx, const char *method, const char *url,
+  - `gui_sub_perform` (function, line 949) `static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body, size_t body_len...`
+  - `gui_subresource_fetch` (function, line 999) `int gui_subresource_fetch(void *vctx, const char *method, const char *url,
                       ...`
-  - `gui_net_ctx_free` (function, line 992) `void gui_net_ctx_free(void *p)`
-  - `gui_net_ctx_new` (function, line 999) `gui_net_ctx *gui_net_ctx_new(browser_window *w)`
-  - `gui_net_ctx_retire` (function, line 1013) `void gui_net_ctx_retire(gui_net_ctx *c)`
-  - `gui_async_fetch` (function, line 1020) `int gui_async_fetch(void *vctx, const char *method, const char *url,
+  - `gui_net_ctx_free` (function, line 1013) `void gui_net_ctx_free(void *p)`
+  - `gui_net_ctx_new` (function, line 1020) `gui_net_ctx *gui_net_ctx_new(browser_window *w)`
+  - `gui_net_ctx_retire` (function, line 1034) `void gui_net_ctx_retire(gui_net_ctx *c)`
+  - `gui_async_fetch` (function, line 1041) `int gui_async_fetch(void *vctx, const char *method, const char *url,
                            c...`
-  - `gui_image_fetch` (function, line 1072) `int gui_image_fetch(void *vctx, const char *method, const char *url,
+  - `gui_image_fetch` (function, line 1094) `int gui_image_fetch(void *vctx, const char *method, const char *url,
                            c...`
-  - `gui_image_fetch_bg` (function, line 1087) `int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
+  - `gui_image_fetch_bg` (function, line 1109) `int gui_image_fetch_bg(void *vctx, const char *method, const char *url,
                          ...`
-  - `prepare_fetch` (function, line 1113) `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
+  - `prepare_fetch` (function, line 1135) `int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
                          fe...`
   - `proxy` (function, line 365) `* and enable each proxy ("1" => the default port);`
-  - `proceed` (function, line 1110) `* may proceed (cfg and pr->allowlisted are then set);`
-  - `hb_is_allowlisted` (function, line 1153) `have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);`
+  - `proceed` (function, line 1132) `* may proceed (cfg and pr->allowlisted are then set);`
+  - `hb_is_allowlisted` (function, line 1189) `have_host && hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -200,46 +200,46 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `frames_drain` (function, line 162) `void frames_drain(browser_window *w)`
   - `frames_apply` (function, line 176) `static void frames_apply(browser_window *w, const tab_page *page)`
   - `ws_apply_ops` (function, line 199) `void ws_apply_ops(browser_window *w, const tab_page *page)`
-  - `apply_history_ops` (function, line 239) `void apply_history_ops(browser_window *w, const tab_page *page)`
-  - `history_step` (function, line 251) `void history_step(browser_window *w, int steps)`
-  - `refresh_fragment_target` (function, line 293) `static void refresh_fragment_target(browser_window *w)`
-  - `gui_navigate` (function, line 310) `browser_status gui_navigate(browser_window *w, const char *url)`
-  - `page_render_caps` (function, line 318) `static rdp_caps page_render_caps(const browser_window *w)`
-  - `tab_index_of_uid` (function, line 324) `int tab_index_of_uid(const browser_window *w, uint32_t uid)`
-  - `tab_top_url` (function, line 334) `static const char *tab_top_url(const browser_window *w, int idx)`
-  - `win_enqueue` (function, line 340) `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
+  - `apply_history_ops` (function, line 240) `void apply_history_ops(browser_window *w, const tab_page *page)`
+  - `history_step` (function, line 252) `void history_step(browser_window *w, int steps)`
+  - `refresh_fragment_target` (function, line 294) `static void refresh_fragment_target(browser_window *w)`
+  - `gui_navigate` (function, line 311) `browser_status gui_navigate(browser_window *w, const char *url)`
+  - `page_render_caps` (function, line 319) `static rdp_caps page_render_caps(const browser_window *w)`
+  - `tab_index_of_uid` (function, line 325) `int tab_index_of_uid(const browser_window *w, uint32_t uid)`
+  - `tab_top_url` (function, line 335) `static const char *tab_top_url(const browser_window *w, int idx)`
+  - `win_enqueue` (function, line 341) `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,
                    ...`
-  - `popup_open` (function, line 357) `static void popup_open(browser_window *w, uint32_t opener, const char *url, int token)`
-  - `window_url` (function, line 373) `static const char *window_url(const browser_window *w, uint32_t uid)`
-  - `frame_owner_tab` (function, line 385) `static int frame_owner_tab(const browser_window *w, uint32_t uid)`
-  - `win_apply_ops` (function, line 393) `static void win_apply_ops(browser_window *w, const tab_page *page)`
-  - `gui_frame_uid` (function, line 421) `static uint32_t gui_frame_uid(void *ctx)`
-  - `gui_frame_win` (function, line 429) `static void gui_frame_win(void *ctx, uint32_t uid, const char *url, const tab_page *page)`
-  - `gui_port_hook` (function, line 450) `static size_t gui_port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,...`
-  - `split3` (function, line 469) `static int split3(const char *d, size_t n, size_t *hl, const char **pp, size_t *pl,
+  - `popup_open` (function, line 358) `static void popup_open(browser_window *w, uint32_t opener, const char *url, int token)`
+  - `window_url` (function, line 374) `static const char *window_url(const browser_window *w, uint32_t uid)`
+  - `frame_owner_tab` (function, line 386) `static int frame_owner_tab(const browser_window *w, uint32_t uid)`
+  - `win_apply_ops` (function, line 394) `static void win_apply_ops(browser_window *w, const tab_page *page)`
+  - `gui_frame_uid` (function, line 422) `static uint32_t gui_frame_uid(void *ctx)`
+  - `gui_frame_win` (function, line 430) `static void gui_frame_win(void *ctx, uint32_t uid, const char *url, const tab_page *page)`
+  - `gui_port_hook` (function, line 451) `static size_t gui_port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,...`
+  - `split3` (function, line 470) `static int split3(const char *d, size_t n, size_t *hl, const char **pp, size_t *pl,
              ...`
-  - `win_enqueue_msg` (function, line 484) `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...`
-  - `win_apply_ops_as` (function, line 500) `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...`
-  - `has_live_popup` (function, line 616) `static int has_live_popup(const browser_window *w, uint32_t uid)`
-  - `win_background_ticks` (function, line 625) `int win_background_ticks(browser_window *w, uint64_t now)`
-  - `win_drain` (function, line 644) `void win_drain(browser_window *w)`
-  - `focus_follow_page` (function, line 671) `void focus_follow_page(browser_window *w, dom_node_id node)`
-  - `apply_click_result` (function, line 687) `int apply_click_result(browser_window *w, tab_page *page)`
-  - `control_of_node` (function, line 766) `static const rd_block *control_of_node(const browser_window *w, int node, int type)`
-  - `form_has_password` (function, line 774) `static int form_has_password(const browser_window *w, int node)`
-  - `input_pump` (function, line 784) `void input_pump(browser_window *w)`
-  - `input_post` (function, line 794) `void input_post(browser_window *w, iq_item *it)`
-  - `input_default` (function, line 802) `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)`
-  - `key_wait_step` (function, line 839) `int key_wait_step(browser_window *w, uint64_t now)`
-  - `on_tab_async` (function, line 855) `void on_tab_async(browser_window *w)`
-  - `settle_page` (function, line 895) `void settle_page(browser_window *w)`
-  - `input_at_point` (function, line 991) `const rd_block *input_at_point(browser_window *w, double px, double py)`
-  - `GET` (function, line 1020) `* the network under weaker rules than a GET (Zero Trust). */
+  - `win_enqueue_msg` (function, line 485) `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...`
+  - `win_apply_ops_as` (function, line 501) `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...`
+  - `has_live_popup` (function, line 617) `static int has_live_popup(const browser_window *w, uint32_t uid)`
+  - `win_background_ticks` (function, line 626) `int win_background_ticks(browser_window *w, uint64_t now)`
+  - `win_drain` (function, line 645) `void win_drain(browser_window *w)`
+  - `focus_follow_page` (function, line 672) `void focus_follow_page(browser_window *w, dom_node_id node)`
+  - `apply_click_result` (function, line 688) `int apply_click_result(browser_window *w, tab_page *page)`
+  - `control_of_node` (function, line 767) `static const rd_block *control_of_node(const browser_window *w, int node, int type)`
+  - `form_has_password` (function, line 775) `static int form_has_password(const browser_window *w, int node)`
+  - `input_pump` (function, line 785) `void input_pump(browser_window *w)`
+  - `input_post` (function, line 795) `void input_post(browser_window *w, iq_item *it)`
+  - `input_default` (function, line 803) `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)`
+  - `key_wait_step` (function, line 840) `int key_wait_step(browser_window *w, uint64_t now)`
+  - `on_tab_async` (function, line 856) `void on_tab_async(browser_window *w)`
+  - `settle_page` (function, line 896) `void settle_page(browser_window *w)`
+  - `input_at_point` (function, line 992) `const rd_block *input_at_point(browser_window *w, double px, double py)`
+  - `GET` (function, line 1021) `* the network under weaker rules than a GET (Zero Trust). */
 void do_submit_post(browser_window *...`
   - `load` (function, line 64) `* without a load (spec/anchor.md);`
   - `sf_ws_url_check` (function, line 210) `&& sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 &&...`
-  - `more` (function, line 643) `* more (a reply, a close);`
-  - `vcl_layout` (function, line 913) `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
+  - `more` (function, line 644) `* more (a reply, a close);`
+  - `vcl_layout` (function, line 914) `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 

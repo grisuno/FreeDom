@@ -1,5 +1,108 @@
-# API (page 12 of 19)
+# API (page 12 of 20)
 Previous: [API_p11.md](API_p11.md)
+
+## src/css_vars.c
+Depends on: `include/css_select.h`, `include/css_vars.h`
+- `name_hash` (function) `src/css_vars.c:12` `static size_t name_hash(const char *s, size_t n)`
+- `dup_n` (function) `src/css_vars.c:21` `static char *dup_n(const char *s, size_t n)`
+- `find_slot` (function) `src/css_vars.c:32` `static size_t find_slot(const cvr_table *t, const char *name, size_t nlen)` -- Index into t->slot where name lives, or the empty slot where it would go. * Requires t->nslot > t->n (the index is...
+- `grow` (function) `src/css_vars.c:45` `static int grow(cvr_table *t)` -- Requires t->nslot > t->n (the index is never full). static size_t find_slot(const cvr_table *t, const char *name...
+- `cvr_set` (function) `src/css_vars.c:67` `int cvr_set(cvr_table *t, const char *name, size_t nlen, const char *value, size_t vlen)`
+- `cvr_get` (function) `src/css_vars.c:94` `const char *cvr_get(const cvr_table *t, const char *name, size_t nlen)`
+- `cvr_count` (function) `src/css_vars.c:100` `size_t cvr_count(const cvr_table *t)`
+- `cvr_reset` (function) `src/css_vars.c:102` `void cvr_reset(cvr_table *t)`
+- `cvr_free` (function) `src/css_vars.c:112` `void cvr_free(cvr_table *t)`
+- `is_ws` (function) `src/css_vars.c:120` `static int is_ws(char c)`
+- `without_important` (function) `src/css_vars.c:124` `static size_t without_important(const char *val, size_t n)` -- Length of val[0,n) once a trailing !important (optional blanks around the '!') * is removed, trailing blanks included.
+- `cvr_collect_decls` (function) `src/css_vars.c:139` `void cvr_collect_decls(cvr_table *t, const char *s, size_t a, size_t b)`
+- `wide_keyword` (function) `src/css_vars.c:168` `static int wide_keyword(const char *v)` -- A stored value that is a CSS-wide keyword (Cascade 5 §7.3), compared whole and case-insensitively: 1 = initial /...
+- `scope_get` (function) `src/css_vars.c:179` `static const char *scope_get(const cvr_scope *sc, const char *name, size_t nlen)`
+- `env_value` (function) `src/css_vars.c:204` `static const char *env_value(const char *name, size_t n)` -- The value an env() name resolves to on this device class (CSS Environment Variables 1): a desktop window has no...
+- `resolve_rec` (function) `src/css_vars.c:214` `static int resolve_rec(const char *val, size_t vlen, char *out, size_t outcap,
+                  ...`
+- `cvr_resolve` (function) `src/css_vars.c:303` `int cvr_resolve(const char *val, char *out, size_t outcap, const cvr_scope *sc)`
+- `cvr_lookup` (function) `src/css_vars.c:312` `const char *cvr_lookup(const cvr_scope *sc, const char *name, size_t nlen)`
+
+## src/data_url.c
+Depends on: `include/data_url.h`
+- `lower` (function) `src/data_url.c:16` `static int lower(char c)`
+- `ci_starts_with` (function) `src/data_url.c:20` `static int ci_starts_with(const char *s, const char *prefix)`
+- `du_is_data_url` (function) `src/data_url.c:28` `int du_is_data_url(const char *url)`
+- `du_base64_payload` (function) `src/data_url.c:32` `du_status du_base64_payload(const char *url, const char **payload, size_t *payload_len)`
+- `du_shape_ok` (function) `src/data_url.c:59` `du_status du_shape_ok(const char *url)`
+- `b64_val` (function) `src/data_url.c:70` `static int b64_val(unsigned char c)` -- 0-63 for a base64 alphabet character, -1 otherwise.
+- `du_base64_decode` (function) `src/data_url.c:79` `du_status du_base64_decode(const char *b64, size_t b64_len, uint8_t **out, size_t *out_len)`
+- `hexval` (function) `src/data_url.c:117` `static int hexval(char c)`
+- `ascii_ws` (function) `src/data_url.c:124` `static int ascii_ws(char c)`
+- `ends_ci` (function) `src/data_url.c:129` `static int ends_ci(const char *s, size_t n, const char *suf)` -- } static int hexval(char c) { if (c >= '0' && c <= '9') return c - '0'; if (c >= 'a' && c <= 'f') return c - 'a' +...
+- `du_decode` (function) `src/data_url.c:140` `du_status du_decode(const char *url, char *mime, size_t mime_cap, uint8_t **out, size_t *out_len)`
+
+## src/disk_store.c
+Depends on: `include/disk_store.h`, `include/local_store.h`, `include/util.h`
+- `fsync_dir` (function) `src/disk_store.c:32` `static void fsync_dir(const char *path)` -- Best-effort fsync of the directory holding path, for crash durability of the * rename.
+- `map_ls` (function) `src/disk_store.c:50` `static ds_status map_ls(ls_status s)`
+- `ds_write` (function) `src/disk_store.c:66` `ds_status ds_write(const char *path, const uint8_t key[LS_KEY_LEN], ls_aead aead,
+               ...`
+- `ds_read` (function) `src/disk_store.c:103` `ds_status ds_read(const char *path, const uint8_t key[LS_KEY_LEN],
+                  uint8_t **ou...`
+- `ds_free` (function) `src/disk_store.c:136` `void ds_free(uint8_t *buf, size_t len)`
+
+## src/dnr.c
+Depends on: `include/dnr.h`, `include/json_lite.h`, `include/request_policy.h`
+- `act_rank` (function) `src/dnr.c:17` `static int act_rank(int a)`
+- `dnr_type_from_name` (function) `src/dnr.c:58` `int dnr_type_from_name(const char *name)`
+- `method_bit` (function) `src/dnr.c:64` `static unsigned method_bit(const char *m)`
+- `grow` (function) `src/dnr.c:75` `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
+- `arena_put` (function) `src/dnr.c:88` `static size_t arena_put(dnr_engine *e, const char *s, size_t len, int lower)`
+- `dnr_new` (function) `src/dnr.c:101` `dnr_engine *dnr_new(void)`
+- `dnr_rule_count` (function) `src/dnr.c:103` `size_t dnr_rule_count(const dnr_engine *e)`
+- `hindex_free` (function) `src/dnr.c:105` `static void hindex_free(hindex *x)`
+- `dnr_free` (function) `src/dnr.c:107` `void dnr_free(dnr_engine *e)`
+- `ascii_printable` (function) `src/dnr.c:121` `static int ascii_printable(const char *s, size_t n)`
+- `str_cmp` (function) `src/dnr.c:126` `static int str_cmp(const void *a, const void *b)`
+- `parse_domains` (function) `src/dnr.c:129` `static int parse_domains(dnr_engine *e, const jsl_doc *d, int obj, const char *key, dlist *out, i...` -- free(e->generic); free(e); } /* --- parsing --- static int ascii_printable(const char *s, size_t n) { for (size_t i...
+- `parse_types` (function) `src/dnr.c:168` `static int parse_types(const jsl_doc *d, int obj, const char *key, uint32_t *mask, int *present)`
+- `parse_methods` (function) `src/dnr.c:188` `static int parse_methods(const jsl_doc *d, int obj, const char *key, uint32_t *mask)`
+- `int_field` (function) `src/dnr.c:207` `static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *out)`
+- `parse_rule` (function) `src/dnr.c:218` `static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r)` -- return 0; } static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *out) { int node =...
+- `dnr_add_rules` (function) `src/dnr.c:289` `long dnr_add_rules(dnr_engine *e, int ext, const char *json, size_t len)`
+- `fnv` (function) `src/dnr.c:312` `static uint64_t fnv(const char *s, size_t n)`
+- `is_tok` (function) `src/dnr.c:318` `static int is_tok(char c)`
+- `hput` (function) `src/dnr.c:320` `static int hput(hindex *x, uint64_t h, uint32_t rule_i)`
+- `hkey_cmp` (function) `src/dnr.c:328` `static int hkey_cmp(const void *a, const void *b)`
+- `hlower` (function) `src/dnr.c:334` `static size_t hlower(const hindex *x, uint64_t h)`
+- `best_token` (function) `src/dnr.c:344` `static int best_token(const rule *r, const char *body, size_t *ts, size_t *tl)` -- if (x->h != y->h) return x->h < y->h ? -1 : 1; return (x->rule > y->rule) - (x->rule < y->rule); } static size_t...
+- `dnr_finish` (function) `src/dnr.c:360` `int dnr_finish(dnr_engine *e)`
+- `is_sep` (function) `src/dnr.c:397` `static int is_sep(unsigned char c)`
+- `fold` (function) `src/dnr.c:402` `static unsigned char fold(unsigned char c, int cs)`
+- `glob_at` (function) `src/dnr.c:406` `static int glob_at(const char *body, size_t m, const char *u, size_t s0, size_t n, int lead, int ...` -- Wildcard match of body (`*`, `^`, literals) against u[s0..n): single-star backtracking, * O(n*m) at worst. lead: an...
+- `host_range` (function) `src/dnr.c:425` `static int host_range(const char *u, size_t n, size_t *hs, size_t *he)` -- if (trail || s == n) return 1; } else { unsigned char c = (unsigned char)body[p]; if (c == '*') { sp = ++p; ss = s...
+- `filter_match` (function) `src/dnr.c:445` `static int filter_match(const char *body, int left, int domain, int right, int cs, const char *u)`
+- `dnr_url_filter_match` (function) `src/dnr.c:459` `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url)`
+- `list_has` (function) `src/dnr.c:484` `static int list_has(const dnr_engine *e, const dlist *l, const char *host)`
+- `rule_matches` (function) `src/dnr.c:501` `static int rule_matches(const dnr_engine *e, const rule *r, const ctx *c)`
+- `consider` (function) `src/dnr.c:519` `static void consider(best *b, const rule *r)`
+- `eval_rule` (function) `src/dnr.c:530` `static void eval_rule(const dnr_engine *e, uint32_t i, const ctx *c, best *per_ext, int only_allo...` -- Ties go to the earliest rule: the indexed and the brute-force passes visit rules in * different orders and must give...
+- `lookup` (function) `src/dnr.c:536` `static void lookup(const dnr_engine *e, const hindex *x, uint64_t h, const ctx *c, best *pe, int ...`
+- `host_suffixes` (function) `src/dnr.c:540` `static void host_suffixes(const dnr_engine *e, const hindex *x, const char *host, const ctx *c, b...`
+- `collect` (function) `src/dnr.c:549` `static void collect(const dnr_engine *e, const ctx *c, best *pe, int oaa, int slow)`
+- `host_of` (function) `src/dnr.c:573` `static int host_of(const char *url, char *out)`
+- `ctx_init` (function) `src/dnr.c:581` `static int ctx_init(ctx *c, const char *url, const char *init, dnr_type type, const char *method)`
+- `decide` (function) `src/dnr.c:597` `static dnr_result decide(const dnr_engine *e, const dnr_request *req, int slow)`
+- `dnr_decide` (function) `src/dnr.c:639` `dnr_result dnr_decide(const dnr_engine *e, const dnr_request *req)`
+- `dnr_decide_slow` (function) `src/dnr.c:641` `dnr_result dnr_decide_slow(const dnr_engine *e, const dnr_request *req)`
+- `dnr_redirect_paths` (function) `src/dnr.c:643` `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap)`
+
+## src/doc_title.c
+Depends on: `include/doc_title.h`
+- `is_ascii_space` (function) `src/doc_title.c:19` `static int is_ascii_space(unsigned c)`
+- `is_bidi_control` (function) `src/doc_title.c:23` `static int is_bidi_control(uint32_t cp)`
+- `lower` (function) `src/doc_title.c:28` `static unsigned lower(unsigned c)`
+- `utf8_next` (function) `src/doc_title.c:62` `static size_t utf8_next(const unsigned char *s, size_t n, uint32_t *cp)` -- } else { b[0] = (unsigned char)(0xF0u | (cp >> 18)); b[1] = (unsigned char)(0x80u | ((cp >> 12) & 0x3Fu)); b[2] =...
+- `char_ref` (function) `src/doc_title.c:83` `static size_t char_ref(const unsigned char *s, size_t n, uint32_t *cp)` -- A character reference at s[0] == '&'.
+- `at_end_tag` (function) `src/doc_title.c:116` `static int at_end_tag(const unsigned char *s, size_t i, size_t n, const char *name)` -- } if (i == d0) return 0; if (i < n && s[i] == ';') ++i; cp = v; return i; } for (size_t k = 0; k < sizeof named /...
+- `find_end_tag` (function) `src/doc_title.c:125` `static size_t find_end_tag(const unsigned char *s, size_t i, size_t n, const char *name)`
+- `dt_scan` (function) `src/doc_title.c:131` `int dt_scan(const char *html, size_t len, char *out, size_t cap)`
 
 ## src/dom.c
 Depends on: `include/css_chain.h`, `include/css_select.h`, `include/dom.h`, `include/html_parse.h`, `include/util.h`
@@ -373,123 +476,6 @@ Depends on: `include/freebug.h`
 - `fb_buffer_count` (function) `src/freebug.c:101` `size_t fb_buffer_count(const fb_buffer *b)`
 - `fb_buffer_at` (function) `src/freebug.c:105` `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)`
 - `fb_level_name` (function) `src/freebug.c:110` `const char *fb_level_name(int level)`
-
-## src/freedom.c
-Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/gpu_proc.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
-- `print_usage` (function) `src/freedom.c:57` `static void print_usage(FILE *fp, const char *prog)`
-- `is_https_url` (function) `src/freedom.c:86` `static int is_https_url(const char *s)`
-- `is_http_url` (function) `src/freedom.c:90` `static int is_http_url(const char *s)`
-- `is_overlay_http` (function) `src/freedom.c:95` `static int is_overlay_http(const char *s)` -- fprintf(fp, "  --dump-video-url: headless, print the first detected video source URL to stdout (no truncation)\n")...
-- `now_us` (function) `src/freedom.c:151` `static uint64_t now_us(void)`
-- `timings_ensure_init` (function) `src/freedom.c:157` `static void timings_ensure_init(void)`
-- `timings_enabled` (function) `src/freedom.c:161` `static int timings_enabled(void)`
-- `timings_dump` (function) `src/freedom.c:165` `static void timings_dump(void)`
-- `hl_frame_top_msg` (function) `src/freedom.c:219` `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)`
-- `user_impersonate_enabled` (function) `src/freedom.c:240` `static int user_impersonate_enabled(void)`
-- `read_file` (function) `src/freedom.c:247` `static char *read_file(const char *path, size_t *out_len)` -- User opt-in for TLS-impersonation blend: --impersonate or FREEDOM_IMPERSONATE=1.
-- `headless_load_hosts` (function) `src/freedom.c:265` `static void headless_load_hosts(void)`
-- `apply_identity` (function) `src/freedom.c:286` `static void apply_identity(sf_config *cfg)`
-- `apply_as_gui` (function) `src/freedom.c:291` `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)`
-- `is_blank_text` (function) `src/freedom.c:329` `static int is_blank_text(const char *s)` -- .js_mode       = mode, .host_in_js    = host[0] != '\0' && g_js_hosts != NULL && hb_is_allowlisted(g_js_hosts...
-- `print_doc` (function) `src/freedom.c:342` `static void print_doc(const rd_doc *doc)` -- Writes the render document as deterministic, flowing plain text for a terminal and for an AI agent (content as data...
-- `print_console` (function) `src/freedom.c:435` `static void print_console(const fb_buffer *log)` -- Prints the captured Freebug console (the developer-visible JS transcript) to stdout, one entry per line, prefixed...
-- `print_dom` (function) `src/freedom.c:452` `static void print_dom(const rd_doc *doc)` -- Prints the paint-ready render tree (dom_debug) to stdout.
-- `print_dom_css` (function) `src/freedom.c:467` `static void print_dom_css(const rd_doc *doc)` -- Prints the CSS property inspector (dd_format_css) to stdout.
-- `gets` (function) `src/freedom.c:487` `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
-- `headless_fetch` (function) `src/freedom.c:491` `static int headless_fetch(void *ctx, const char *method, const char *url,
-                       ...` -- tab_fetch_fn for the headless renderer: a policy-checked subresource fetch for page XHR/fetch and external <script...
-- `foldback_cookies` (function) `src/freedom.c:586` `static void foldback_cookies(const char *url, const char *jar)` -- Folds a page's document.cookie jar ("a=1; b=2") back into the ephemeral network * jar, one pair at a time, so JS-set...
-- `print_css_drops` (function) `src/freedom.c:610` `static void print_css_drops(const char *html, size_t len)` -- Prints the author-CSS drop report for `html`, sorted by occurrence count.
-- `hl_font_stash_free` (function) `src/freedom.c:655` `static void hl_font_stash_free(hl_font_stash *s)`
-- `hl_css_sink` (function) `src/freedom.c:668` `static void hl_css_sink(void *vctx, const char *url,
-                        const char *body, si...` -- tab_css_sink_fn for headless: retains served 2xx CSS bodies (serial and pool paths alike) with an absolute https...
-- `hl_font_fetch` (function) `src/freedom.c:705` `static int hl_font_fetch(void *vctx, const char *url,
-                         int *out_status, c...` -- wf_fetch_fn around the headless policy gate (font bytes download like any * other subresource of this page). data...
-- `render_page` (function) `src/freedom.c:733` `static int render_page(const char *html, size_t len, const char *top_url,
-                       ...`
-- `pool` (function) `src/freedom.c:808` `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
-- `first` (function) `src/freedom.c:822` `* always cleared first (fetch_and_render may paint several pages per
-     * process). A NULL top_...`
-- `only` (function) `src/freedom.c:894` `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
-- `sf_reason` (function) `src/freedom.c:1020` `static const char *sf_reason(sf_status ss)`
-- `fetch_and_render_one` (function) `src/freedom.c:1042` `static int fetch_and_render_one(const char *url, char **out_nav)` -- Fetches one url with secure_fetch and renders the result.
-- `BLOCKED` (function) `src/freedom.c:1070` `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
-- `elsewhere` (function) `src/freedom.c:1111` `* page whose script immediately forwards elsewhere (e.g. a search engine's
- * JS-capability inter...`
-- `parent` (function) `src/freedom.c:1137` `* gated by the parent (ln_resolve: a local target stays under the document's
- * directory, a remo...`
-- `run_headless` (function) `src/freedom.c:1174` `static int run_headless(const char *target)`
-- `video_fetch_with_fallback` (function) `src/freedom.c:1211` `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
-                     ...` -- Fetches a URL with TLS fallbacks (PQ-hybrid -> classical KE -> allowlisted insecure), same chain as...
-- `run_dump_video` (function) `src/freedom.c:1322` `static int run_dump_video(const char *url)` -- -dump-video handler: fetches a video URL and writes the stream to a file * or stdout.
-- `main` (function) `src/freedom.c:1341` `int main(int argc, char **argv)`
-
-## src/gl_wire.c
-Depends on: `include/gl_wire.h`
-- `any_of` (function) `src/gl_wire.c:105` `static int any_of(uint32_t v, const uint32_t *set, size_t n)`
-- `in_set` (function) `src/gl_wire.c:112` `static int in_set(char k, uint32_t v)`
-- `feedback` (function) `src/gl_wire.c:115` `* transform feedback (out of scope) */ case 'T': return ANY(v, 0x8892, 0x8893, 0x8F36, 0x8F37, 0x8A11);`
-- `arg_ok` (function) `src/gl_wire.c:155` `static glw_status arg_ok(char k, uint32_t v)`
-- `rd32` (function) `src/gl_wire.c:174` `static uint32_t rd32(const uint8_t *p)`
-- `wr32` (function) `src/gl_wire.c:177` `static void wr32(uint8_t *p, uint32_t v)`
-- `glw_image_bytes` (function) `src/gl_wire.c:181` `size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type)`
-- `glw_uniform_comps` (function) `src/gl_wire.c:206` `uint32_t glw_uniform_comps(uint32_t kind)`
-- `glw_is_query` (function) `src/gl_wire.c:211` `int glw_is_query(uint16_t op)`
-- `has_nul` (function) `src/gl_wire.c:213` `static int has_nul(const uint8_t *b, uint32_t n)`
-- `blob_ok` (function) `src/gl_wire.c:219` `static glw_status blob_ok(const glw_cmd *c)` -- uint32_t glw_uniform_comps(uint32_t kind) { static const uint8_t C[GLW_UKIND_COUNT] = { 1, 2, 3, 4, 1, 2, 3, 4, 4...
-- `glw_next` (function) `src/gl_wire.c:245` `int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out)`
-- `glw_read_hdr` (function) `src/gl_wire.c:280` `glw_status glw_read_hdr(const uint8_t *buf, size_t len, glw_hdr *out)`
-- `glw_write_hdr` (function) `src/gl_wire.c:291` `void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h)`
-- `glw_check` (function) `src/gl_wire.c:295` `glw_status glw_check(const uint8_t *buf, size_t len, uint32_t *queries)`
-- `grow` (function) `src/gl_wire.c:311` `static int grow(uint8_t **buf, size_t *cap, size_t need)`
-- `glw_append` (function) `src/gl_wire.c:322` `glw_status glw_append(uint8_t **buf, size_t *len, size_t *cap, uint16_t op,
-                     ...`
-- `glw_reply_next` (function) `src/gl_wire.c:343` `int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out)`
-- `glw_reply_append` (function) `src/gl_wire.c:359` `glw_status glw_reply_append(uint8_t **buf, size_t *len, size_t *cap, uint32_t seq, int32_t value,...`
-
-## src/gpu_exec.c
-Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
-- `process` (function) `src/gpu_exec.c:3` `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...`
-- `has_ext` (function) `src/gpu_exec.c:49` `static int has_ext(const char *list, const char *name)`
-- `gpu_exec_open` (function) `src/gpu_exec.c:57` `gpu_exec *gpu_exec_open(void)`
-- `ctx_free` (function) `src/gpu_exec.c:76` `static void ctx_free(gpu_exec *x, gctx *c)`
-- `gpu_exec_close` (function) `src/gpu_exec.c:88` `void gpu_exec_close(gpu_exec *x)`
-- `canvas_storage` (function) `src/gpu_exec.c:96` `static int canvas_storage(gctx *c, uint32_t w, uint32_t h)` -- } eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); if (c->live) eglDestroyContext(x->dpy...
-- `ctx_get` (function) `src/gpu_exec.c:123` `static gctx *ctx_get(gpu_exec *x, const glw_hdr *h)`
-- `raise_err` (function) `src/gpu_exec.c:154` `static void raise_err(gctx *c, GLenum e)`
-- `obj` (function) `src/gpu_exec.c:157` `static GLuint obj(gctx *c, int k, uint32_t id)` -- return c; } if (!eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, c->egl)) return NULL; if (c->w != (h->w ?...
-- `fbits` (function) `src/gpu_exec.c:163` `static float fbits(uint32_t v)`
-- `reply` (function) `src/gpu_exec.c:165` `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...`
-- `attribs_backed` (function) `src/gpu_exec.c:182` `static int attribs_backed(gctx *c)`
-- `elements_backed` (function) `src/gpu_exec.c:193` `static int elements_backed(gctx *c)`
-- `do_uniform` (function) `src/gpu_exec.c:200` `static void do_uniform(gctx *c, const glw_cmd *m)`
-- `name_of` (function) `src/gpu_exec.c:233` `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])` -- case GLW_U4I: glUniform4iv(u->loc, n, i); break; case GLW_UM2: glUniformMatrix2fv(u->loc, n, tr, f); break; case...
-- `read_rgba` (function) `src/gpu_exec.c:239` `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)` -- case GLW_U3UI: glUniform3uiv(u->loc, n, ui); break; case GLW_U4UI: glUniform4uiv(u->loc, n, ui); break; default...
-- `present` (function) `src/gpu_exec.c:252` `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)`
-- `fbo_target_bind` (function) `src/gpu_exec.c:275` `static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id)`
-- `take_error` (function) `src/gpu_exec.c:286` `static GLenum take_error(gctx *c)` -- return rc; } static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id) { GLuint n = id ? obj(c, K_FBO...
-- `gpu_exec_run` (function) `src/gpu_exec.c:293` `int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)`
-
-## src/gpu_proc.c
-Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `include/os_sandbox.h`
-- `wr_all` (function) `src/gpu_proc.c:24` `static int wr_all(int fd, const void *b, size_t n)`
-- `rd_all` (function) `src/gpu_proc.c:35` `static int rd_all(int fd, void *b, size_t n)`
-- `confine` (function) `src/gpu_proc.c:52` `static int confine(void)` -- Confinement before the driver loads.
-- `denylist` (function) `src/gpu_proc.c:55` `* seccomp denylist (no connect, bind, listen, accept, no non-AF_UNIX socket). */ (void)os_no_dump();`
-- `gpu_proc_main` (function) `src/gpu_proc.c:75` `void gpu_proc_main(int in_fd, int out_fd)`
-- `gpu_client_new` (function) `src/gpu_proc.c:115` `gpu_client *gpu_client_new(const char *exe)`
-- `gpu_client_reset` (function) `src/gpu_proc.c:128` `void gpu_client_reset(gpu_client *g)`
-- `gpu_client_free` (function) `src/gpu_proc.c:140` `void gpu_client_free(gpu_client *g)`
-- `spawn` (function) `src/gpu_proc.c:147` `static int spawn(gpu_client *g)`
-- `now_ms` (function) `src/gpu_proc.c:173` `static int64_t now_ms(void)`
-- `rd_deadline` (function) `src/gpu_proc.c:180` `static int rd_deadline(int fd, void *b, size_t n, int64_t deadline)` -- close(b[1]); g->pid = p; g->to = a[1]; g->from = b[0]; return 0; } static int64_t now_ms(void) { struct timespec t...
-- `gpu_client_exec` (function) `src/gpu_proc.c:198` `gpu_status gpu_client_exec(gpu_client *g, const uint8_t *stream, size_t len,
-                    ...`
-
-## src/group_index.c
-Depends on: `include/group_index.h`
-- `key_ok` (function) `src/group_index.c:6` `static int key_ok(int k, size_t nkeys)`
-- `gi_build` (function) `src/group_index.c:10` `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items)`
 
 
 Next: [API_p13.md](API_p13.md)

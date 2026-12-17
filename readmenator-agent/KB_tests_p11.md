@@ -41,32 +41,35 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
 - Depends on: `include/webcrypto.h`
 
 ## tests/test_webext.c
-- Doc: b: wx_item it[16]; size_t c = 0; assert_int_equal(wx_bundle_decode(b, n, it, 16, &c), 0)...
+- Doc: test_store_network_rules: assert_int_equal(wx_bundle_decode(b, n, it, 16, &k), 0)...
 - Layer: testing
 - Language: c
 - Symbols:
-  - `mz` (struct, line 278)
-  - `b` (type_alias, line 277) `typedef struct mz { uint8_t b[8192];`
-  - `test_match_patterns` (function, line 24) `static void test_match_patterns(void **state)`
-  - `test_path_ok` (function, line 64) `static void test_path_ok(void **state)`
-  - `test_manifest_rejects` (function, line 112) `static void test_manifest_rejects(void **state)`
-  - `test_i18n_expand` (function, line 126) `static void test_i18n_expand(void **state)`
-  - `test_bundle_round_trip_and_corruption` (function, line 140) `static void test_bundle_round_trip_and_corruption(void **state)`
-  - `test_js_program_wraps_without_globals` (function, line 180) `static void test_js_program_wraps_without_globals(void **state)`
-  - `put` (function, line 201) `static void put(const char *rel, const char *text)`
-  - `setup_store` (function, line 210) `static int setup_store(void **state)`
-  - `teardown_store` (function, line 239) `static int teardown_store(void **state)`
-  - `test_store_loads_and_selects` (function, line 246) `static void test_store_loads_and_selects(void **state)`
-  - `mz16` (function, line 280) `static void mz16(uint8_t *p, unsigned v)`
-  - `mz32` (function, line 281) `static void mz32(uint8_t *p, uint32_t v)`
-  - `mz_add` (function, line 283) `static void mz_add(mz *z, const char *name, const char *text)`
-  - `mz_finish` (function, line 303) `static void mz_finish(mz *z)`
-  - `write_bytes` (function, line 314) `static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void...`
-  - `test_store_loads_packages` (function, line 324) `static void test_store_loads_packages(void **state)`
-  - `test_worker_injects_css_and_js` (function, line 377) `static void test_worker_injects_css_and_js(void **state)`
-  - `main` (function, line 412) `int main(int argc, char **argv)`
+  - `mz` (struct, line 279)
+  - `b` (type_alias, line 278) `typedef struct mz { uint8_t b[8192];`
+  - `test_match_patterns` (function, line 25) `static void test_match_patterns(void **state)`
+  - `test_path_ok` (function, line 65) `static void test_path_ok(void **state)`
+  - `test_manifest_rejects` (function, line 113) `static void test_manifest_rejects(void **state)`
+  - `test_i18n_expand` (function, line 127) `static void test_i18n_expand(void **state)`
+  - `test_bundle_round_trip_and_corruption` (function, line 141) `static void test_bundle_round_trip_and_corruption(void **state)`
+  - `test_js_program_wraps_without_globals` (function, line 181) `static void test_js_program_wraps_without_globals(void **state)`
+  - `put` (function, line 202) `static void put(const char *rel, const char *text)`
+  - `setup_store` (function, line 211) `static int setup_store(void **state)`
+  - `teardown_store` (function, line 240) `static int teardown_store(void **state)`
+  - `test_store_loads_and_selects` (function, line 247) `static void test_store_loads_and_selects(void **state)`
+  - `mz16` (function, line 281) `static void mz16(uint8_t *p, unsigned v)`
+  - `mz32` (function, line 282) `static void mz32(uint8_t *p, uint32_t v)`
+  - `mz_add` (function, line 284) `static void mz_add(mz *z, const char *name, const char *text)`
+  - `mz_finish` (function, line 304) `static void mz_finish(mz *z)`
+  - `write_bytes` (function, line 315) `static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void...`
+  - `test_store_loads_packages` (function, line 325) `static void test_store_loads_packages(void **state)`
+  - `test_store_network_rules` (function, line 376) `static void test_store_network_rules(void **state)`
+  - `mz_add` (function, line 393) `mz_add(&x, "war/noop.js", "(function()`
+  - `assert_memory_equal` (function, line 418) `assert_memory_equal(body, "(function()`
+  - `test_worker_injects_css_and_js` (function, line 430) `static void test_worker_injects_css_and_js(void **state)`
+  - `main` (function, line 465) `int main(int argc, char **argv)`
   - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
-- Depends on: `include/tab.h`, `include/webext.h`, `include/webext_store.h`
+- Depends on: `include/req_meta.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
 
 ## tests/test_webfont.c
 - Layer: testing

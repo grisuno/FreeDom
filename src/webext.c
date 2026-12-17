@@ -281,8 +281,40 @@ void wx_manifest_free(wx_manifest *m) {
     for (size_t i = 0; i < m->n_scripts; ++i) cscript_free(&m->scripts[i]);
     free(m->scripts);
     free(m->id); free(m->name); free(m->version); free(m->description); free(m->default_locale);
+    list_free(&m->dnr_paths);
     free(m->json);
     memset(m, 0, sizeof *m);
+}
+
+static int has_permission(const jsl_doc *d, int root, const char *a, const char *b) {
+    int p = jsl_get(d, root, "permissions");
+    for (int c = jsl_first(d, p); c >= 0; c = jsl_next(d, c)) {
+        size_t l = 0;
+        const char *s = jsl_str(d, c, &l);
+        if (s != NULL && strlen(s) == l && (strcmp(s, a) == 0 || strcmp(s, b) == 0)) return 1;
+    }
+    return 0;
+}
+
+/* The enabled static rulesets of declarative_net_request: a bad entry is skipped alone. */
+static int read_dnr(const jsl_doc *d, int root, wx_list *l) {
+    if (!has_permission(d, root, "declarativeNetRequest", "declarativeNetRequestWithHostAccess")) return 0;
+    int rr = jsl_get(d, jsl_get(d, root, "declarative_net_request"), "rule_resources");
+    if (jsl_type_of(d, rr) != JSL_ARRAY) return 0;
+    l->v = (char **)calloc(WX_MAX_RULESETS, sizeof *l->v);
+    if (l->v == NULL) return -1;
+    for (int c = jsl_first(d, rr); c >= 0 && l->n < WX_MAX_RULESETS; c = jsl_next(d, c)) {
+        if (jsl_type_of(d, jsl_get(d, c, "enabled")) != JSL_TRUE) continue;
+        size_t sl = 0;
+        const char *s = jsl_str(d, jsl_get(d, c, "path"), &sl);
+        if (s == NULL || strlen(s) != sl) continue;
+        if (s[0] == '/') { ++s; --sl; }
+        if (!wx_path_ok(s)) continue;
+        if (s[0] == '.' && s[1] == '/') { s += 2; sl -= 2; }
+        if ((l->v[l->n] = dup_n(s, sl)) == NULL) return -1;
+        l->n++;
+    }
+    return 0;
 }
 
 wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out) {
@@ -316,6 +348,7 @@ wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_i
         for (size_t i = 0; i < n; ++i)
             if (read_cscript(d, jsl_at(d, cs, i), &out->scripts[out->n_scripts]) == 0) out->n_scripts++;
     }
+    if (read_dnr(d, r, &out->dnr_paths) != 0) { st = WX_ERR_OOM; goto done; }
     out->json = jsl_write(d, r, &out->json_len);
     if (out->json == NULL) st = WX_ERR_OOM;
 done:

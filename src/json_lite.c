@@ -22,6 +22,7 @@ struct jsl_doc {
     size_t    n, cap;
     char     *arena;
     size_t    an, acap;
+    size_t    max_nodes;
 };
 
 typedef struct parser {
@@ -53,8 +54,8 @@ static int arena_put(jsl_doc *d, const char *b, size_t len) {
 }
 
 static int new_node(jsl_doc *d, jsl_type t, int parent) {
-    if (d->n >= JSL_MAX_NODES) return -1;
-    if (grow((void **)&d->nodes, &d->cap, d->n + 1, sizeof(jsl_node), JSL_MAX_NODES) != 0) return -1;
+    if (d->n >= d->max_nodes) return -1;
+    if (grow((void **)&d->nodes, &d->cap, d->n + 1, sizeof(jsl_node), d->max_nodes) != 0) return -1;
     jsl_node *x = &d->nodes[d->n];
     memset(x, 0, sizeof *x);
     x->type = t;
@@ -302,6 +303,7 @@ jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags) {
     if (text == NULL || len == 0 || len > JSL_MAX_TEXT) return NULL;
     jsl_doc *d = (jsl_doc *)calloc(1, sizeof *d);
     if (d == NULL) return NULL;
+    d->max_nodes = (flags & JSL_LARGE) ? JSL_MAX_NODES_LARGE : JSL_MAX_NODES;
     parser p = { text, len, 0, flags, d };
     if (parse_value(&p) != 0) { jsl_free(d); return NULL; }
     skip_ws(&p);
@@ -344,6 +346,17 @@ int jsl_at(const jsl_doc *d, int node, size_t i) {
     int c = x->first;
     while (i-- > 0 && c >= 0) c = d->nodes[c].next;
     return c;
+}
+
+int jsl_first(const jsl_doc *d, int node) {
+    const jsl_node *x = at(d, node);
+    if (x == NULL || (x->type != JSL_ARRAY && x->type != JSL_OBJECT)) return -1;
+    return x->first;
+}
+
+int jsl_next(const jsl_doc *d, int child) {
+    const jsl_node *x = at(d, child);
+    return x == NULL ? -1 : x->next;
 }
 
 const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len) {

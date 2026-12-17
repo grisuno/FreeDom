@@ -344,6 +344,22 @@ static void test_leading_b...`
   - `_POSIX_C_SOURCE` (macro, line 8) `#define _POSIX_C_SOURCE`
 - Depends on: `include/disk_store.h`, `include/local_store.h`
 
+## tests/test_dnr.c
+- Doc: test_partial_tokens_not_indexed: A token cut by the end of an unanchored filter (or by a `*`) is...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `ask` (function, line 66) `static dnr_result ask(dnr_engine *e, const char *url, const char *init, dnr_type t, const char *m)`
+  - `engine` (function, line 75) `static dnr_engine *engine(void)`
+  - `test_conditions` (function, line 83) `static void test_conditions(void **state)`
+  - `test_redirect_and_allow_all` (function, line 109) `static void test_redirect_and_allow_all(void **state)`
+  - `test_priority_ties_and_extensions` (function, line 124) `static void test_priority_ties_and_extensions(void **state)`
+  - `test_rejects_and_null` (function, line 147) `static void test_rejects_and_null(void **state)`
+  - `test_partial_tokens_not_indexed` (function, line 166) `static void test_partial_tokens_not_indexed(void **state)`
+  - `test_index_scale` (function, line 180) `static void test_index_scale(void **state)`
+  - `main` (function, line 202) `int main(void)`
+- Depends on: `include/dnr.h`
+
 ## tests/test_doc_title.c
 - Doc: Tests for doc_title (spec/doc_title.md).
 - Layer: testing
@@ -473,19 +489,6 @@ static void test_leading_b...`
   - `test_swap_and_null_safety` (function, line 94) `static void test_swap_and_null_safety(void **state)`
   - `main` (function, line 123) `int main(void)`
 - Depends on: `include/exact_key.h`
-
-## tests/test_fb_cmdline.c
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_history_walks_and_restores_the_draft` (function, line 11) `static void test_history_walks_and_restores_the_draft(void **state)`
-  - `test_history_is_bounded_and_push_returns_to_live` (function, line 31) `static void test_history_is_bounded_and_push_returns_to_live(void **state)`
-  - `test_complete_split` (function, line 50) `static void test_complete_split(void **state)`
-  - `test_names_expr_quotes_the_base` (function, line 69) `static void test_names_expr_quotes_the_base(void **state)`
-  - `test_pick_common_prefix_and_list` (function, line 79) `static void test_pick_common_prefix_and_list(void **state)`
-  - `test_filter` (function, line 98) `static void test_filter(void **state)`
-  - `main` (function, line 117) `int main(void)`
-- Depends on: `include/fb_cmdline.h`, `include/freebug.h`
 
 
 Next: [KB_tests_p4.md](KB_tests_p4.md)

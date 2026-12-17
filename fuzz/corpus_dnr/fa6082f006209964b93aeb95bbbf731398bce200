@@ -1,0 +1,4 @@
+[{"id":1,"d":2,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"1lib*0.js|"}}]
+https://xtest/lib1.js?q
+https
+

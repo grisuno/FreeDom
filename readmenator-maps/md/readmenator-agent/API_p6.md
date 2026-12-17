@@ -1,4 +1,4 @@
-# API (page 6 of 19)
+# API (page 6 of 20)
 Previous: [API_p5.md](API_p5.md)
 
 ## include/css_mask.h
@@ -99,6 +99,17 @@ Imported by: `fuzz/fuzz_data_url.c`, `gui/bui_window.h`, `src/data_url.c`, `src/
 Depends on: `include/local_store.h`
 Imported by: `src/disk_store.c`, `src/http_cache.c`, `src/profile.c`, `tests/test_disk_store.c`
 - `ds_free` (function) `include/disk_store.h:47` `void ds_free(uint8_t *buf, size_t len);` -- Reads and decrypts path.
+
+## include/dnr.h
+Imported by: `fuzz/fuzz_dnr.c`, `include/webext_store.h`, `src/dnr.c`, `tests/test_dnr.c`
+- `dnr_new` (function) `include/dnr.h:45` `dnr_engine *dnr_new(void);`
+- `exceeded` (function) `include/dnr.h:50` `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...`
+- `dnr_finish` (function) `include/dnr.h:54` `int dnr_finish(dnr_engine *e);` -- Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the load order).
+- `dnr_rule_count` (function) `include/dnr.h:56` `size_t dnr_rule_count(const dnr_engine *e);`
+- `dnr_redirect_paths` (function) `include/dnr.h:64` `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
+- `dnr_url_filter_match` (function) `include/dnr.h:70` `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
+- `dnr_type_from_name` (function) `include/dnr.h:73` `int dnr_type_from_name(const char *name);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
+- `dnr_free` (function) `include/dnr.h:75` `void dnr_free(dnr_engine *e);`
 
 ## include/doc_title.h
 Imported by: `fuzz/fuzz_doc_title.c`, `gui/bui_window.h`, `src/doc_title.c`, `tests/test_doc_title.c`
@@ -481,16 +492,6 @@ Imported by: `fuzz/fuzz_js_dom.c`, `include/js_canvas.h`, `include/js_link.h`, `
 Depends on: `include/js_sandbox.h`
 Imported by: `src/js_env.c`, `src/tab_internal.h`, `tests/test_js_env.c`, `tests/test_js_native.c`
 - `poisoned` (function) `include/js_env.h:49` `* readback is poisoned (deterministic within an origin, unlinkable across * sessions and across origins) to defeat...`
-
-## include/js_event_model.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_dom.c`, `src/js_event_model.c`
-- `jev_install` (function) `include/js_event_model.h:10` `int jev_install(js_context *ctx);` -- Defines Event and its subclasses, document-independent, and the host's side of them: __mkEvent, __hostEvent...
-
-## include/js_event_target.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_dom.c`, `src/js_event_target.c`
-- `AbortController` (function) `include/js_event_target.h:10` `* AbortController (spec/js_event_target.md). */ #include "js_sandbox.h" /* After jev_install, before the DOM shims...`
 
 
 Next: [API_p7.md](API_p7.md)

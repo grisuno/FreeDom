@@ -3,6 +3,93 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `fx_grid_columns_minmax` | function | `src/flex_layout.c:194` | `fx_status fx_grid_columns_minmax(double avail, size_t ncols, double gap,                         ...` |
+| `fx_grid_columns_weighted` | function | `src/flex_layout.c:160` | `fx_status fx_grid_columns_weighted(double avail, size_t ncols, double gap,                       ...` |
+| `fx_grid_line_parse` | function | `src/flex_layout.c:967` | `int fx_grid_line_parse(const char *v, int *start, int *end)` |
+| `fx_grid_line_resolve` | function | `src/flex_layout.c:987` | `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span)` |
+| `fx_grid_line_side` | function | `src/flex_layout.c:959` | `int fx_grid_line_side(const char *s, int *out)` |
+| `fx_grid_place_span` | function | `src/flex_layout.c:264` | `fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span,                       ...` |
+| `fx_hypothetical` | function | `src/flex_layout.c:24` | `double fx_hypothetical(double basis, double min, double max)` |
+| `fx_justify_name` | function | `src/flex_layout.c:812` | `const char *fx_justify_name(fx_justify j)` |
+| `fx_multicol_balance` | function | `src/flex_layout.c:781` | `fx_status fx_multicol_balance(const double *heights, size_t n, int ncol,                         ...` |
+| `fx_multicol_used` | function | `src/flex_layout.c:744` | `fx_status fx_multicol_used(double avail_w, int column_count, double column_width,                ...` |
+| `gl_int` | function | `src/flex_layout.c:921` | `static int gl_int(const char *p, const char *end, long cap, long *out)` |
+| `gl_is_line` | function | `src/flex_layout.c:985` | `static int gl_is_line(int v)` |
+| `gl_is_span` | function | `src/flex_layout.c:984` | `static int gl_is_span(int v)` |
+| `gl_kw` | function | `src/flex_layout.c:911` | `static int gl_kw(const char *p, const char *end, const char *kw)` |
+| `gl_lower` | function | `src/flex_layout.c:908` | `static int gl_lower(char c)` |
+| `gl_side_range` | function | `src/flex_layout.c:936` | `static int gl_side_range(const char *p, const char *end, int *out)` |
+| `gl_ws` | function | `src/flex_layout.c:904` | `static int gl_ws(char c)` |
+| `nn` | function | `src/flex_layout.c:20` | `static double nn(double v)` |
+| `resolve_flexible` | function | `src/flex_layout.c:32` | `static void resolve_flexible(const fx_item *items, size_t n, double inner, fx_result *out)` |
+| `TFHD_BASE_OFFSET` | macro | `src/fmp4.c:15` | `#define TFHD_BASE_OFFSET` |
+| `TFHD_DESC_INDEX` | macro | `src/fmp4.c:16` | `#define TFHD_DESC_INDEX` |
+| `TFHD_DURATION` | macro | `src/fmp4.c:17` | `#define TFHD_DURATION` |
+| `TRUN_CTS` | macro | `src/fmp4.c:14` | `#define TRUN_CTS` |
+| `TRUN_DATA_OFFSET` | macro | `src/fmp4.c:9` | `#define TRUN_DATA_OFFSET` |
+| `TRUN_DURATION` | macro | `src/fmp4.c:11` | `#define TRUN_DURATION` |
+| `TRUN_FIRST_FLAGS` | macro | `src/fmp4.c:10` | `#define TRUN_FIRST_FLAGS` |
+| `TRUN_FLAGS` | macro | `src/fmp4.c:13` | `#define TRUN_FLAGS` |
+| `TRUN_SIZE` | macro | `src/fmp4.c:12` | `#define TRUN_SIZE` |
+| `US_PER_S` | macro | `src/fmp4.c:8` | `#define US_PER_S` |
+| `add_ok` | function | `src/fmp4.c:151` | `static int add_ok(int64_t a, int64_t b, int64_t *out)` |
+| `be32` | function | `src/fmp4.c:19` | `static uint32_t be32(const uint8_t *p)` |
+| `be64` | function | `src/fmp4.c:22` | `static uint64_t be64(const uint8_t *p)` |
+| `box` | struct | `src/fmp4.c:25` | `` |
+| `box_at` | function | `src/fmp4.c:29` | `static int box_at(const uint8_t *p, size_t n, box *b)` |
+| `boxes` | type_alias | `src/fmp4.c:56` | `typedef struct walk { int boxes;` |
+| `elst` | function | `src/fmp4.c:92` | `static void elst(f4_track *t, const box *b)` |
+| `f4_next` | function | `src/fmp4.c:244` | `f4_kind f4_next(const uint8_t *d, size_t n, f4_init *init, f4_seg *seg)` |
+| `flags24` | function | `src/fmp4.c:23` | `static uint32_t flags24(const uint8_t *p)` |
+| `hi` | type_alias | `src/fmp4.c:149` | `typedef struct span { int64_t dts, lo, hi;` |
+| `is` | function | `src/fmp4.c:46` | `static int is(const box *b, const char *t)` |
+| `mdhd` | function | `src/fmp4.c:85` | `static void mdhd(f4_track *t, const box *b)` |
+| `media` | function | `src/fmp4.c:231` | `static f4_kind media(const box *moof, f4_init *in, f4_seg *seg)` |
+| `mehd` | function | `src/fmp4.c:69` | `static void mehd(walk *wk, const box *b)` |
+| `moov_walk` | function | `src/fmp4.c:108` | `static void moov_walk(walk *wk, const uint8_t *p, size_t n, int depth, f4_track *t, uint32_t *w, ...` |
+| `mvhd` | function | `src/fmp4.c:59` | `static void mvhd(walk *wk, const box *b)` |
+| `span` | struct | `src/fmp4.c:149` | `` |
+| `tkhd` | function | `src/fmp4.c:77` | `static void tkhd(f4_track *t, const box *b, uint32_t *w, uint32_t *h)` |
+| `to_us` | function | `src/fmp4.c:49` | `static int to_us(int64_t v, uint32_t timescale, int64_t *out)` |
+| `track_by_id` | function | `src/fmp4.c:102` | `static f4_track *track_by_id(f4_init *in, uint32_t id)` |
+| `traf` | function | `src/fmp4.c:194` | `static int traf(const uint8_t *p, size_t n, f4_init *in, f4_seg *seg, int *any)` |
+| `trun` | function | `src/fmp4.c:157` | `static int trun(span *s, const box *b, uint32_t dflt)` |
+| `walk` | struct | `src/fmp4.c:57` | `` |
+| `clean_action` | function | `src/form.c:75` | `static int clean_action(const char *action, char *out, size_t outsz)` |
+| `copy_fit` | function | `src/form.c:66` | `static int copy_fit(char *dst, size_t dstsz, const char *src)` |
+| `enc_component` | function | `src/form.c:25` | `static int enc_component(const char *s, char *out, size_t outsz, size_t *pos)` |
+| `fm_build` | function | `src/form.c:120` | `fm_status fm_build(const char *base, const char *action, fm_method method,                    con...` |
+| `fm_encode` | function | `src/form.c:43` | `fm_status fm_encode(const fm_field *fields, size_t n,                     char *out, size_t outsz...` |
+| `put_char` | function | `src/form.c:17` | `static int put_char(char *out, size_t outsz, size_t *pos, char c)` |
+| `resolve_target` | function | `src/form.c:101` | `static fm_block_reason resolve_target(const char *base, const char *act,                         ...` |
+| `strip_query` | function | `src/form.c:93` | `static void strip_query(char *url)` |
+| `fbk_add` | function | `src/frame_broker.c:67` | `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id)` |
+| `fbk_init` | function | `src/frame_broker.c:54` | `int fbk_init(fbk_table *t, const char *top_url)` |
+| `fbk_origin` | function | `src/frame_broker.c:108` | `const char *fbk_origin(const fbk_table *t, int id)` |
+| `fbk_origin_of` | function | `src/frame_broker.c:15` | `int fbk_origin_of(const char *url, char *out, size_t cap)` |
+| `fbk_remove` | function | `src/frame_broker.c:92` | `void fbk_remove(fbk_table *t, int id)` |
+| `fbk_route` | function | `src/frame_broker.c:122` | `fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child,                      ...` |
+| `fbk_serial` | function | `src/frame_broker.c:104` | `int fbk_serial(const fbk_table *t, int id)` |
+| `fbk_set_url` | function | `src/frame_broker.c:87` | `int fbk_set_url(fbk_table *t, int id, const char *url)` |
+| `fbk_target_admits` | function | `src/frame_broker.c:112` | `int fbk_target_admits(const char *target, const char *snd, const char *recv)` |
+| `host_char_ok` | function | `src/frame_broker.c:11` | `static int host_char_ok(char c)` |
+| `lc` | function | `src/frame_broker.c:9` | `static char lc(char c)` |
+| `live` | function | `src/frame_broker.c:63` | `static int live(const fbk_table *t, int id)` |
+| `FC_DEFAULT_INTERVAL_MS` | macro | `src/frame_clock.c:8` | `#define FC_DEFAULT_INTERVAL_MS` |
+| `fc_interval_ms` | function | `src/frame_clock.c:26` | `int fc_interval_ms(const fc_clock *c)` |
+| `fc_needs_tick` | function | `src/frame_clock.c:21` | `int fc_needs_tick(const fc_clock *c)` |
+| `fc_set_active` | function | `src/frame_clock.c:16` | `void fc_set_active(fc_clock *c, int active)` |
+| `FH_SERIAL_BASE` | macro | `src/frame_host.c:88` | `#define FH_SERIAL_BASE` |
+| `_POSIX_C_SOURCE` | macro | `src/frame_host.c:1` | `#define _POSIX_C_SOURCE` |
+| `apply_ops` | function | `src/frame_host.c:546` | `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)` |
+| `collect_jobs` | function | `src/frame_host.c:433` | `static int collect_jobs(fh_host *h)` |
+| `deliver_to` | function | `src/frame_host.c:301` | `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);` |
+| `fh_apply_top` | function | `src/frame_host.c:577` | `void fh_apply_top(fh_host *h, const tab_page *page)` |
+| `fh_console` | function | `src/frame_host.c:665` | `const fb_buffer *fh_console(const fh_host *h)` |
+| `fh_count` | function | `src/frame_host.c:294` | `int fh_count(const fh_host *h)` |
+| `fh_engine_at` | function | `src/frame_host.c:681` | `void *fh_engine_at(const fh_host *h, int i)` |
+| `fh_frame_engine` | function | `src/frame_host.c:685` | `void *fh_frame_engine(const fh_host *h, const char *url)` |
+| `fh_frame_uid` | function | `src/frame_host.c:719` | `uint32_t fh_frame_uid(const fh_host *h, const char *url)` |
 | `fh_frame_video` | function | `src/frame_host.c:693` | `const char *fh_frame_video(const fh_host *h, const char *url)` |
 | `fh_frame_view` | function | `src/frame_host.c:667` | `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)` |
 | `fh_free` | function | `src/frame_host.c:278` | `void fh_free(fh_host *h)` |
@@ -55,56 +142,56 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `fb_buffer_reset` | function | `src/freebug.c:78` | `void fb_buffer_reset(fb_buffer *b)` |
 | `fb_level_name` | function | `src/freebug.c:110` | `const char *fb_level_name(int level)` |
 | `whole` | function | `src/freebug.c:5` | `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);` |
-| `BLOCKED` | function | `src/freedom.c:1070` | `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);` |
+| `BLOCKED` | function | `src/freedom.c:1098` | `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);` |
 | `CSS_DROPS_REPORT_MAX` | macro | `src/freedom.c:176` | `#define CSS_DROPS_REPORT_MAX` |
 | `EXIT_ERROR` | macro | `src/freedom.c:54` | `#define EXIT_ERROR` |
 | `EXIT_OK` | macro | `src/freedom.c:53` | `#define EXIT_OK` |
 | `EXIT_USAGE` | macro | `src/freedom.c:55` | `#define EXIT_USAGE` |
-| `HL_FONT_MAX_BYTES` | macro | `src/freedom.c:645` | `#define HL_FONT_MAX_BYTES` |
-| `HL_FONT_MAX_SHEETS` | macro | `src/freedom.c:644` | `#define HL_FONT_MAX_SHEETS` |
-| `HL_JS_NAV_MAX` | macro | `src/freedom.c:1038` | `#define HL_JS_NAV_MAX` |
+| `HL_FONT_MAX_BYTES` | macro | `src/freedom.c:664` | `#define HL_FONT_MAX_BYTES` |
+| `HL_FONT_MAX_SHEETS` | macro | `src/freedom.c:663` | `#define HL_FONT_MAX_SHEETS` |
+| `HL_JS_NAV_MAX` | macro | `src/freedom.c:1057` | `#define HL_JS_NAV_MAX` |
 | `_DEFAULT_SOURCE` | macro | `src/freedom.c:10` | `#define _DEFAULT_SOURCE` |
 | `_POSIX_C_SOURCE` | macro | `src/freedom.c:9` | `#define _POSIX_C_SOURCE` |
 | `apply_as_gui` | function | `src/freedom.c:291` | `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)` |
 | `apply_identity` | function | `src/freedom.c:286` | `static void apply_identity(sf_config *cfg)` |
-| `elsewhere` | function | `src/freedom.c:1111` | `* page whose script immediately forwards elsewhere (e.g. a search engine's  * JS-capability inter...` |
-| `fetch_and_render_one` | function | `src/freedom.c:1042` | `static int fetch_and_render_one(const char *url, char **out_nav)` |
-| `first` | function | `src/freedom.c:822` | `* always cleared first (fetch_and_render may paint several pages per      * process). A NULL top_...` |
-| `foldback_cookies` | function | `src/freedom.c:586` | `static void foldback_cookies(const char *url, const char *jar)` |
+| `elsewhere` | function | `src/freedom.c:1139` | `* page whose script immediately forwards elsewhere (e.g. a search engine's  * JS-capability inter...` |
+| `fetch_and_render_one` | function | `src/freedom.c:1061` | `static int fetch_and_render_one(const char *url, char **out_nav)` |
+| `first` | function | `src/freedom.c:841` | `* always cleared first (fetch_and_render may paint several pages per      * process). A NULL top_...` |
+| `foldback_cookies` | function | `src/freedom.c:605` | `static void foldback_cookies(const char *url, const char *jar)` |
 | `gets` | function | `src/freedom.c:487` | `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...` |
 | `headless_fetch` | function | `src/freedom.c:491` | `static int headless_fetch(void *ctx, const char *method, const char *url,                        ...` |
 | `headless_load_hosts` | function | `src/freedom.c:265` | `static void headless_load_hosts(void)` |
-| `hl_css_sink` | function | `src/freedom.c:668` | `static void hl_css_sink(void *vctx, const char *url,                         const char *body, si...` |
-| `hl_font_fetch` | function | `src/freedom.c:705` | `static int hl_font_fetch(void *vctx, const char *url,                          int *out_status, c...` |
-| `hl_font_stash` | struct | `src/freedom.c:647` | `` |
-| `hl_font_stash_free` | function | `src/freedom.c:655` | `static void hl_font_stash_free(hl_font_stash *s)` |
+| `hl_css_sink` | function | `src/freedom.c:687` | `static void hl_css_sink(void *vctx, const char *url,                         const char *body, si...` |
+| `hl_font_fetch` | function | `src/freedom.c:724` | `static int hl_font_fetch(void *vctx, const char *url,                          int *out_status, c...` |
+| `hl_font_stash` | struct | `src/freedom.c:666` | `` |
+| `hl_font_stash_free` | function | `src/freedom.c:674` | `static void hl_font_stash_free(hl_font_stash *s)` |
 | `hl_frame_top_msg` | function | `src/freedom.c:219` | `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)` |
 | `hl_frames` | struct | `src/freedom.c:214` | `` |
 | `is_blank_text` | function | `src/freedom.c:329` | `static int is_blank_text(const char *s)` |
 | `is_http_url` | function | `src/freedom.c:90` | `static int is_http_url(const char *s)` |
 | `is_https_url` | function | `src/freedom.c:86` | `static int is_https_url(const char *s)` |
 | `is_overlay_http` | function | `src/freedom.c:95` | `static int is_overlay_http(const char *s)` |
-| `main` | function | `src/freedom.c:1341` | `int main(int argc, char **argv)` |
+| `main` | function | `src/freedom.c:1369` | `int main(int argc, char **argv)` |
 | `now_us` | function | `src/freedom.c:151` | `static uint64_t now_us(void)` |
-| `only` | function | `src/freedom.c:894` | `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...` |
-| `parent` | function | `src/freedom.c:1137` | `* gated by the parent (ln_resolve: a local target stays under the document's  * directory, a remo...` |
-| `pool` | function | `src/freedom.c:808` | `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...` |
+| `only` | function | `src/freedom.c:913` | `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...` |
+| `parent` | function | `src/freedom.c:1165` | `* gated by the parent (ln_resolve: a local target stays under the document's  * directory, a remo...` |
+| `pool` | function | `src/freedom.c:827` | `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...` |
 | `print_console` | function | `src/freedom.c:435` | `static void print_console(const fb_buffer *log)` |
-| `print_css_drops` | function | `src/freedom.c:610` | `static void print_css_drops(const char *html, size_t len)` |
+| `print_css_drops` | function | `src/freedom.c:629` | `static void print_css_drops(const char *html, size_t len)` |
 | `print_doc` | function | `src/freedom.c:342` | `static void print_doc(const rd_doc *doc)` |
 | `print_dom` | function | `src/freedom.c:452` | `static void print_dom(const rd_doc *doc)` |
 | `print_dom_css` | function | `src/freedom.c:467` | `static void print_dom_css(const rd_doc *doc)` |
 | `print_usage` | function | `src/freedom.c:57` | `static void print_usage(FILE *fp, const char *prog)` |
 | `read_file` | function | `src/freedom.c:247` | `static char *read_file(const char *path, size_t *out_len)` |
-| `render_page` | function | `src/freedom.c:733` | `static int render_page(const char *html, size_t len, const char *top_url,                        ...` |
-| `run_dump_video` | function | `src/freedom.c:1322` | `static int run_dump_video(const char *url)` |
-| `run_headless` | function | `src/freedom.c:1174` | `static int run_headless(const char *target)` |
-| `sf_reason` | function | `src/freedom.c:1020` | `static const char *sf_reason(sf_status ss)` |
+| `render_page` | function | `src/freedom.c:752` | `static int render_page(const char *html, size_t len, const char *top_url,                        ...` |
+| `run_dump_video` | function | `src/freedom.c:1350` | `static int run_dump_video(const char *url)` |
+| `run_headless` | function | `src/freedom.c:1202` | `static int run_headless(const char *target)` |
+| `sf_reason` | function | `src/freedom.c:1039` | `static const char *sf_reason(sf_status ss)` |
 | `timings_dump` | function | `src/freedom.c:165` | `static void timings_dump(void)` |
 | `timings_enabled` | function | `src/freedom.c:161` | `static int timings_enabled(void)` |
 | `timings_ensure_init` | function | `src/freedom.c:157` | `static void timings_ensure_init(void)` |
 | `user_impersonate_enabled` | function | `src/freedom.c:240` | `static int user_impersonate_enabled(void)` |
-| `video_fetch_with_fallback` | function | `src/freedom.c:1211` | `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,                      ...` |
+| `video_fetch_with_fallback` | function | `src/freedom.c:1239` | `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,                      ...` |
 | `ANY` | macro | `src/gl_wire.c:109` | `#define ANY(v, ...)` |
 | `any_of` | function | `src/gl_wire.c:105` | `static int any_of(uint32_t v, const uint32_t *set, size_t n)` |
 | `arg_ok` | function | `src/gl_wire.c:155` | `static glw_status arg_ok(char k, uint32_t v)` |
@@ -409,92 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `drop_tail` | function | `src/input_queue.c:37` | `static void drop_tail(iq_queue *q)` |
 | `iq_clear` | function | `src/input_queue.c:132` | `void iq_clear(iq_queue *q)` |
 | `iq_has_text` | function | `src/input_queue.c:102` | `int iq_has_text(const iq_queue *q, int node)` |
-| `iq_hold` | function | `src/input_queue.c:118` | `void iq_hold(iq_queue *q)` |
-| `iq_item_free` | function | `src/input_queue.c:16` | `void iq_item_free(iq_item *it)` |
-| `iq_item_init` | function | `src/input_queue.c:9` | `void iq_item_init(iq_item *it, iq_kind kind, int node)` |
-| `iq_pop` | function | `src/input_queue.c:92` | `int iq_pop(iq_queue *q, iq_item *out)` |
-| `iq_push` | function | `src/input_queue.c:64` | `int iq_push(iq_queue *q, iq_item *it)` |
-| `iq_release` | function | `src/input_queue.c:122` | `int iq_release(iq_queue *q, iq_item *up)` |
-| `iq_take_key` | function | `src/input_queue.c:108` | `unsigned iq_take_key(iq_queue *q)` |
-| `is_motion` | function | `src/input_queue.c:27` | `static int is_motion(const iq_item *it)` |
-| `is_type` | function | `src/input_queue.c:33` | `static int is_type(const iq_item *it, const char *type)` |
-| `anim_effective_dir` | function | `src/interp.c:232` | `static int anim_effective_dir(const ip_anim *a)` |
-| `anim_effective_dir_for` | function | `src/interp.c:222` | `static int anim_effective_dir_for(const ip_anim *a, int iter)` |
-| `ip_anim_current` | function | `src/interp.c:282` | `double ip_anim_current(const ip_anim *a)` |
-| `ip_anim_done` | function | `src/interp.c:320` | `int ip_anim_done(const ip_anim *a)` |
-| `ip_anim_init` | function | `src/interp.c:196` | `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease,                   const ip_...` |
-| `ip_anim_tick` | function | `src/interp.c:236` | `int ip_anim_tick(ip_anim *a, double dt_ms)` |
-| `ip_ease` | function | `src/interp.c:55` | `double ip_ease(double t, const ip_ease_fn *fn)` |
-| `ip_ease` | function | `src/interp.c:64` | `case IP_EASE_EASE:         return ip_ease(t, &(ip_ease_fn)` |
-| `ip_ease` | function | `src/interp.c:70` | `case IP_EASE_EASE_IN:         return ip_ease(t, &(ip_ease_fn)` |
-| `ip_ease` | function | `src/interp.c:76` | `case IP_EASE_EASE_OUT:         return ip_ease(t, &(ip_ease_fn)` |
-| `ip_ease` | function | `src/interp.c:82` | `case IP_EASE_EASE_IN_OUT:         return ip_ease(t, &(ip_ease_fn)` |
-| `ip_interp` | function | `src/interp.c:162` | `double ip_interp(ip_val_kind kind, double a, double b, double t)` |
-| `ip_kf_interp` | function | `src/interp.c:175` | `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf,                     int n_kf, do...` |
-| `ip_lerp` | function | `src/interp.c:134` | `double ip_lerp(double a, double b, double t)` |
-| `ip_lerp_color` | function | `src/interp.c:139` | `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t)` |
-| `sample_bezier_dx` | function | `src/interp.c:23` | `static double sample_bezier_dx(double t, double cx1, double cx2)` |
-| `sample_bezier_x` | function | `src/interp.c:18` | `static double sample_bezier_x(double t, double cx1, double cx2)` |
-| `sample_bezier_y` | function | `src/interp.c:29` | `static double sample_bezier_y(double t, double cy1, double cy2)` |
-| `solve_bezier_t` | function | `src/interp.c:35` | `static double solve_bezier_t(double x, double cx1, double cx2)` |
-| `_GNU_SOURCE` | macro | `src/js_canvas.c:5` | `#define _GNU_SOURCE` |
-| `arg_num` | function | `src/js_canvas.c:105` | `static double arg_num(JSContext *ctx, int argc, JSValueConst *argv, int i)` |
-| `array_len` | function | `src/js_canvas.c:292` | `static int array_len(JSContext *ctx, JSValueConst a, uint32_t *n)` |
-| `canvas_alloc` | function | `src/js_canvas.c:117` | `static void canvas_alloc(jc_canvas *cv, uint32_t w, uint32_t h)` |
-| `canvas_finalizer` | function | `src/js_canvas.c:75` | `static void canvas_finalizer(JSRuntime *rt, JSValue val)` |
-| `canvas_of` | function | `src/js_canvas.c:101` | `static jc_canvas *canvas_of(JSValueConst v)` |
-| `canvas_release` | function | `src/js_canvas.c:61` | `static void canvas_release(jc_canvas *cv)` |
-| `decode_bytes` | function | `src/js_canvas.c:445` | `static JSValue decode_bytes(JSContext *ctx, jc_state *s, const uint8_t *b, size_t n)` |
-| `dim_of` | function | `src/js_canvas.c:110` | `static uint32_t dim_of(double d)` |
-| `image_finalizer` | function | `src/js_canvas.c:84` | `static void image_finalizer(JSRuntime *rt, JSValue val)` |
-| `jc_canvas` | type_alias | `src/js_canvas.c:25` | `typedef struct jc_canvas jc_canvas;` |
-| `jc_canvas` | struct | `src/js_canvas.c:36` | `` |
-| `jc_canvas_pixels` | function | `src/js_canvas.c:893` | `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h)` |
-| `jc_image` | struct | `src/js_canvas.c:43` | `` |
-| `jc_install` | function | `src/js_canvas.c:834` | `jd_status jc_install(js_context *ctx, int load_images)` |
-| `jc_state` | struct | `src/js_canvas.c:26` | `` |
-| `jc_take_dirty` | function | `src/js_canvas.c:885` | `int jc_take_dirty(js_context *ctx)` |
-| `n_bind` | function | `src/js_canvas.c:160` | `static JSValue n_bind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_color` | function | `src/js_canvas.c:276` | `static JSValue n_color(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_composite` | function | `src/js_canvas.c:250` | `static JSValue n_composite(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_create` | function | `src/js_canvas.c:135` | `static JSValue n_create(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_dash` | function | `src/js_canvas.c:337` | `static JSValue n_dash(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_decode` | function | `src/js_canvas.c:454` | `static JSValue n_decode(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_decode_data` | function | `src/js_canvas.c:463` | `static JSValue n_decode_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_dims` | function | `src/js_canvas.c:222` | `static JSValue n_dims(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_draw` | function | `src/js_canvas.c:357` | `static JSValue n_draw(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_from_argb` | function | `src/js_canvas.c:501` | `static JSValue n_from_argb(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_from_rgba` | function | `src/js_canvas.c:479` | `static JSValue n_from_rgba(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_get_data` | function | `src/js_canvas.c:386` | `static JSValue n_get_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_get_transform` | function | `src/js_canvas.c:240` | `static JSValue n_get_transform(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_grad` | function | `src/js_canvas.c:300` | `static JSValue n_grad(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_norm` | function | `src/js_canvas.c:262` | `static JSValue n_norm(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_op` | function | `src/js_canvas.c:176` | `static JSValue n_op(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_put_data` | function | `src/js_canvas.c:405` | `static JSValue n_put_data(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_resize` | function | `src/js_canvas.c:152` | `static JSValue n_resize(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `n_snap` | function | `src/js_canvas.c:516` | `static JSValue n_snap(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `new_image` | function | `src/js_canvas.c:425` | `static JSValue new_image(JSContext *ctx, jc_state *s, img_pixels *px)` |
-| `refs` | type_alias | `src/js_canvas.c:26` | `typedef struct jc_state { int refs;` |
-| `state_finalizer` | function | `src/js_canvas.c:71` | `static void state_finalizer(JSRuntime *rt, JSValue val)` |
-| `state_from` | function | `src/js_canvas.c:874` | `static jc_state *state_from(js_context *ctx)` |
-| `state_of` | function | `src/js_canvas.c:98` | `static jc_state *state_of(JSValueConst this_val)` |
-| `state_unref` | function | `src/js_canvas.c:50` | `static void state_unref(jc_state *s)` |
-| `unbind` | function | `src/js_canvas.c:54` | `static void unbind(jc_canvas *cv)` |
-| `JCR_MAX_DATA` | macro | `src/js_crypto.c:17` | `#define JCR_MAX_DATA` |
-| `ab` | function | `src/js_crypto.c:20` | `static const uint8_t *ab(JSContext *ctx, JSValueConst v, size_t *n)` |
-| `buf` | function | `src/js_crypto.c:39` | `static JSValue buf(JSContext *ctx, const uint8_t *p, size_t n)` |
-| `jcr_install` | function | `src/js_crypto.c:437` | `int jcr_install(JSContext *ctx, JSValueConst crypto, JSValueConst digest_fn)` |
-| `n_cbc` | function | `src/js_crypto.c:159` | `static JSValue n_cbc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_ctr` | function | `src/js_crypto.c:175` | `static JSValue n_ctr(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_ec_check` | function | `src/js_crypto.c:67` | `static JSValue n_ec_check(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_ec_gen` | function | `src/js_crypto.c:53` | `static JSValue n_ec_gen(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_ecdh` | function | `src/js_crypto.c:80` | `static JSValue n_ecdh(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_ecdsa_sign` | function | `src/js_crypto.c:96` | `static JSValue n_ecdsa_sign(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_ecdsa_verify` | function | `src/js_crypto.c:111` | `static JSValue n_ecdsa_verify(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_gcm` | function | `src/js_crypto.c:141` | `static JSValue n_gcm(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_hkdf` | function | `src/js_crypto.c:191` | `static JSValue n_hkdf(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_hmac` | function | `src/js_crypto.c:123` | `static JSValue n_hmac(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_pbkdf2` | function | `src/js_crypto.c:207` | `static JSValue n_pbkdf2(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_pkcs8_dec` | function | `src/js_crypto.c:267` | `static JSValue n_pkcs8_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

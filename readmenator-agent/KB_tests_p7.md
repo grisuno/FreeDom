@@ -123,6 +123,7 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
 - Depends on: `include/tab.h`
 
 ## tests/test_json_lite.c
+- Doc: test_large_and_iteration: } static void test_null_safety(void **state) { (void)state...
 - Layer: testing
 - Language: c
 - Symbols:
@@ -132,7 +133,8 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `test_comments_flag` (function, line 57) `static void test_comments_flag(void **state)`
   - `test_write_is_canonical_and_js_safe` (function, line 78) `static void test_write_is_canonical_and_js_safe(void **state)`
   - `test_null_safety` (function, line 94) `static void test_null_safety(void **state)`
-  - `main` (function, line 105) `int main(void)`
+  - `test_large_and_iteration` (function, line 106) `static void test_large_and_iteration(void **state)`
+  - `main` (function, line 125) `int main(void)`
 - Depends on: `include/json_lite.h`
 
 ## tests/test_link_nav.c

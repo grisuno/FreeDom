@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.tllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["main_frллллллллллллллллллл433,ллллллллллллллллллллллллллллллллллл14лллллллe"]}},{"id":4,"action":{"type":"redirect","redirecter":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+https://a.test/p
+

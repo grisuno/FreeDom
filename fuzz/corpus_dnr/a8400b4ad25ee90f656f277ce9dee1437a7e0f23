@@ -1,0 +1,5 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.tesst"],"domainType":"thirdParty"}},{"id":2,"priori":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"ib*.js|"}}]
+https://x.ads.test://x.ads.test/libt"],"domainType":"thirdParty"}},{"id":2,"priori":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}id":3,"action":{"type":"allowAllps://x.ads.test://x.ads.test/libt"],"domainType":"thirdParty"}},{"id":2,"priori":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}id":3,{"type":"allowAllRequests"},"condition":{"urlFilter":"ib*Requests"},"condition":{"urlFilter":"ib*.js|"}}]
+https://x.aÿds.test://x.ads.test/lib0.js?q
+htt:p//sa.test/p
+

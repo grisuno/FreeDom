@@ -136,20 +136,20 @@ Previous: [KB_gui_p4.md](KB_gui_p4.md)
   - `tab_page` (struct, line 755)
   - `repl_edges` (struct, line 787)
   - `gui_sub_prep` (struct, line 796)
-  - `gui_net_ctx` (struct, line 808)
-  - `fetch_prep` (struct, line 819)
-  - `gui_load` (struct, line 828)
-  - `fetch_job` (struct, line 830)
-  - `gui_load` (struct, line 882)
+  - `gui_net_ctx` (struct, line 809)
+  - `fetch_prep` (struct, line 820)
+  - `gui_load` (struct, line 829)
+  - `fetch_job` (struct, line 831)
+  - `gui_load` (struct, line 883)
   - `ui_hot` (type_alias, line 196) `typedef int ui_hot;`
   - `bs` (type_alias, line 315) `typedef struct tab_ctx { browser_state bs;`
   - `addr` (type_alias, line 742) `typedef struct fip_hit { uintptr_t addr;`
   - `freebug_window` (type_alias, line 752) `typedef struct freebug_window freebug_window;`
   - `pl` (type_alias, line 787) `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;`
   - `ln` (type_alias, line 795) `typedef struct gui_sub_prep { ln_result ln;`
-  - `allowlisted` (type_alias, line 819) `typedef struct fetch_prep { int allowlisted;`
-  - `write_fd` (type_alias, line 829) `typedef struct fetch_job { int write_fd;`
-  - `l` (type_alias, line 882) `typedef struct gui_load { pgl_load l;`
+  - `allowlisted` (type_alias, line 820) `typedef struct fetch_prep { int allowlisted;`
+  - `write_fd` (type_alias, line 830) `typedef struct fetch_job { int write_fd;`
+  - `l` (type_alias, line 883) `typedef struct gui_load { pgl_load l;`
   - `fields` (function, line 261) `* fields (so the 200+ render/event call sites stay unchanged);`
   - `landed` (function, line 460) `* yet when the document landed (spec/anchor.md);`
   - `delay` (function, line 477) `* timer delay (tab_page.next_timer_ms);`
@@ -198,8 +198,8 @@ Previous: [KB_gui_p4.md](KB_gui_p4.md)
   - `UI_IMAGE_MAX_BODY` (macro, line 212) `#define UI_IMAGE_MAX_BODY`
   - `UI_MAX_TABS` (macro, line 257) `#define UI_MAX_TABS`
   - `UI_READER_COLUMN_W` (macro, line 764) `#define UI_READER_COLUMN_W`
-  - `JS_NAV_MAX` (macro, line 877) `#define JS_NAV_MAX`
-  - `HIST_STEP_DEPTH_MAX` (macro, line 879) `#define HIST_STEP_DEPTH_MAX`
+  - `JS_NAV_MAX` (macro, line 878) `#define JS_NAV_MAX`
+  - `HIST_STEP_DEPTH_MAX` (macro, line 880) `#define HIST_STEP_DEPTH_MAX`
 - Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/audio_sink.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/mse_player.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
 - Imported by: `gui/bui_layout.h`
 

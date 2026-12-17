@@ -1,5 +1,122 @@
-# API (page 13 of 19)
+# API (page 13 of 20)
 Previous: [API_p12.md](API_p12.md)
+
+## src/freedom.c
+Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/gpu_proc.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
+- `print_usage` (function) `src/freedom.c:57` `static void print_usage(FILE *fp, const char *prog)`
+- `is_https_url` (function) `src/freedom.c:86` `static int is_https_url(const char *s)`
+- `is_http_url` (function) `src/freedom.c:90` `static int is_http_url(const char *s)`
+- `is_overlay_http` (function) `src/freedom.c:95` `static int is_overlay_http(const char *s)` -- fprintf(fp, "  --dump-video-url: headless, print the first detected video source URL to stdout (no truncation)\n")...
+- `now_us` (function) `src/freedom.c:151` `static uint64_t now_us(void)`
+- `timings_ensure_init` (function) `src/freedom.c:157` `static void timings_ensure_init(void)`
+- `timings_enabled` (function) `src/freedom.c:161` `static int timings_enabled(void)`
+- `timings_dump` (function) `src/freedom.c:165` `static void timings_dump(void)`
+- `hl_frame_top_msg` (function) `src/freedom.c:219` `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)`
+- `user_impersonate_enabled` (function) `src/freedom.c:240` `static int user_impersonate_enabled(void)`
+- `read_file` (function) `src/freedom.c:247` `static char *read_file(const char *path, size_t *out_len)` -- User opt-in for TLS-impersonation blend: --impersonate or FREEDOM_IMPERSONATE=1.
+- `headless_load_hosts` (function) `src/freedom.c:265` `static void headless_load_hosts(void)`
+- `apply_identity` (function) `src/freedom.c:286` `static void apply_identity(sf_config *cfg)`
+- `apply_as_gui` (function) `src/freedom.c:291` `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)`
+- `is_blank_text` (function) `src/freedom.c:329` `static int is_blank_text(const char *s)` -- .js_mode       = mode, .host_in_js    = host[0] != '\0' && g_js_hosts != NULL && hb_is_allowlisted(g_js_hosts...
+- `print_doc` (function) `src/freedom.c:342` `static void print_doc(const rd_doc *doc)` -- Writes the render document as deterministic, flowing plain text for a terminal and for an AI agent (content as data...
+- `print_console` (function) `src/freedom.c:435` `static void print_console(const fb_buffer *log)` -- Prints the captured Freebug console (the developer-visible JS transcript) to stdout, one entry per line, prefixed...
+- `print_dom` (function) `src/freedom.c:452` `static void print_dom(const rd_doc *doc)` -- Prints the paint-ready render tree (dom_debug) to stdout.
+- `print_dom_css` (function) `src/freedom.c:467` `static void print_dom_css(const rd_doc *doc)` -- Prints the CSS property inspector (dd_format_css) to stdout.
+- `gets` (function) `src/freedom.c:487` `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
+- `headless_fetch` (function) `src/freedom.c:491` `static int headless_fetch(void *ctx, const char *method, const char *url,
+                       ...` -- tab_fetch_fn for the headless renderer: a policy-checked subresource fetch for page XHR/fetch and external <script...
+- `foldback_cookies` (function) `src/freedom.c:605` `static void foldback_cookies(const char *url, const char *jar)` -- Folds a page's document.cookie jar ("a=1; b=2") back into the ephemeral network * jar, one pair at a time, so JS-set...
+- `print_css_drops` (function) `src/freedom.c:629` `static void print_css_drops(const char *html, size_t len)` -- Prints the author-CSS drop report for `html`, sorted by occurrence count.
+- `hl_font_stash_free` (function) `src/freedom.c:674` `static void hl_font_stash_free(hl_font_stash *s)`
+- `hl_css_sink` (function) `src/freedom.c:687` `static void hl_css_sink(void *vctx, const char *url,
+                        const char *body, si...` -- tab_css_sink_fn for headless: retains served 2xx CSS bodies (serial and pool paths alike) with an absolute https...
+- `hl_font_fetch` (function) `src/freedom.c:724` `static int hl_font_fetch(void *vctx, const char *url,
+                         int *out_status, c...` -- wf_fetch_fn around the headless policy gate (font bytes download like any * other subresource of this page). data...
+- `render_page` (function) `src/freedom.c:752` `static int render_page(const char *html, size_t len, const char *top_url,
+                       ...`
+- `pool` (function) `src/freedom.c:827` `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
+- `first` (function) `src/freedom.c:841` `* always cleared first (fetch_and_render may paint several pages per
+     * process). A NULL top_...`
+- `only` (function) `src/freedom.c:913` `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
+- `sf_reason` (function) `src/freedom.c:1039` `static const char *sf_reason(sf_status ss)`
+- `fetch_and_render_one` (function) `src/freedom.c:1061` `static int fetch_and_render_one(const char *url, char **out_nav)` -- Fetches one url with secure_fetch and renders the result.
+- `BLOCKED` (function) `src/freedom.c:1098` `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
+- `elsewhere` (function) `src/freedom.c:1139` `* page whose script immediately forwards elsewhere (e.g. a search engine's
+ * JS-capability inter...`
+- `parent` (function) `src/freedom.c:1165` `* gated by the parent (ln_resolve: a local target stays under the document's
+ * directory, a remo...`
+- `run_headless` (function) `src/freedom.c:1202` `static int run_headless(const char *target)`
+- `video_fetch_with_fallback` (function) `src/freedom.c:1239` `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
+                     ...` -- Fetches a URL with TLS fallbacks (PQ-hybrid -> classical KE -> allowlisted insecure), same chain as...
+- `run_dump_video` (function) `src/freedom.c:1350` `static int run_dump_video(const char *url)` -- -dump-video handler: fetches a video URL and writes the stream to a file * or stdout.
+- `main` (function) `src/freedom.c:1369` `int main(int argc, char **argv)`
+
+## src/gl_wire.c
+Depends on: `include/gl_wire.h`
+- `any_of` (function) `src/gl_wire.c:105` `static int any_of(uint32_t v, const uint32_t *set, size_t n)`
+- `in_set` (function) `src/gl_wire.c:112` `static int in_set(char k, uint32_t v)`
+- `feedback` (function) `src/gl_wire.c:115` `* transform feedback (out of scope) */ case 'T': return ANY(v, 0x8892, 0x8893, 0x8F36, 0x8F37, 0x8A11);`
+- `arg_ok` (function) `src/gl_wire.c:155` `static glw_status arg_ok(char k, uint32_t v)`
+- `rd32` (function) `src/gl_wire.c:174` `static uint32_t rd32(const uint8_t *p)`
+- `wr32` (function) `src/gl_wire.c:177` `static void wr32(uint8_t *p, uint32_t v)`
+- `glw_image_bytes` (function) `src/gl_wire.c:181` `size_t glw_image_bytes(uint32_t w, uint32_t h, uint32_t format, uint32_t type)`
+- `glw_uniform_comps` (function) `src/gl_wire.c:206` `uint32_t glw_uniform_comps(uint32_t kind)`
+- `glw_is_query` (function) `src/gl_wire.c:211` `int glw_is_query(uint16_t op)`
+- `has_nul` (function) `src/gl_wire.c:213` `static int has_nul(const uint8_t *b, uint32_t n)`
+- `blob_ok` (function) `src/gl_wire.c:219` `static glw_status blob_ok(const glw_cmd *c)` -- uint32_t glw_uniform_comps(uint32_t kind) { static const uint8_t C[GLW_UKIND_COUNT] = { 1, 2, 3, 4, 1, 2, 3, 4, 4...
+- `glw_next` (function) `src/gl_wire.c:245` `int glw_next(const uint8_t *buf, size_t len, size_t *pos, glw_cmd *out)`
+- `glw_read_hdr` (function) `src/gl_wire.c:280` `glw_status glw_read_hdr(const uint8_t *buf, size_t len, glw_hdr *out)`
+- `glw_write_hdr` (function) `src/gl_wire.c:291` `void glw_write_hdr(uint8_t out[GLW_HDR_BYTES], const glw_hdr *h)`
+- `glw_check` (function) `src/gl_wire.c:295` `glw_status glw_check(const uint8_t *buf, size_t len, uint32_t *queries)`
+- `grow` (function) `src/gl_wire.c:311` `static int grow(uint8_t **buf, size_t *cap, size_t need)`
+- `glw_append` (function) `src/gl_wire.c:322` `glw_status glw_append(uint8_t **buf, size_t *len, size_t *cap, uint16_t op,
+                     ...`
+- `glw_reply_next` (function) `src/gl_wire.c:343` `int glw_reply_next(const uint8_t *buf, size_t len, size_t *pos, glw_reply *out)`
+- `glw_reply_append` (function) `src/gl_wire.c:359` `glw_status glw_reply_append(uint8_t **buf, size_t *len, size_t *cap, uint32_t seq, int32_t value,...`
+
+## src/gpu_exec.c
+Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
+- `process` (function) `src/gpu_exec.c:3` `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...`
+- `has_ext` (function) `src/gpu_exec.c:49` `static int has_ext(const char *list, const char *name)`
+- `gpu_exec_open` (function) `src/gpu_exec.c:57` `gpu_exec *gpu_exec_open(void)`
+- `ctx_free` (function) `src/gpu_exec.c:76` `static void ctx_free(gpu_exec *x, gctx *c)`
+- `gpu_exec_close` (function) `src/gpu_exec.c:88` `void gpu_exec_close(gpu_exec *x)`
+- `canvas_storage` (function) `src/gpu_exec.c:96` `static int canvas_storage(gctx *c, uint32_t w, uint32_t h)` -- } eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); if (c->live) eglDestroyContext(x->dpy...
+- `ctx_get` (function) `src/gpu_exec.c:123` `static gctx *ctx_get(gpu_exec *x, const glw_hdr *h)`
+- `raise_err` (function) `src/gpu_exec.c:154` `static void raise_err(gctx *c, GLenum e)`
+- `obj` (function) `src/gpu_exec.c:157` `static GLuint obj(gctx *c, int k, uint32_t id)` -- return c; } if (!eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, c->egl)) return NULL; if (c->w != (h->w ?...
+- `fbits` (function) `src/gpu_exec.c:163` `static float fbits(uint32_t v)`
+- `reply` (function) `src/gpu_exec.c:165` `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...`
+- `attribs_backed` (function) `src/gpu_exec.c:182` `static int attribs_backed(gctx *c)`
+- `elements_backed` (function) `src/gpu_exec.c:193` `static int elements_backed(gctx *c)`
+- `do_uniform` (function) `src/gpu_exec.c:200` `static void do_uniform(gctx *c, const glw_cmd *m)`
+- `name_of` (function) `src/gpu_exec.c:233` `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])` -- case GLW_U4I: glUniform4iv(u->loc, n, i); break; case GLW_UM2: glUniformMatrix2fv(u->loc, n, tr, f); break; case...
+- `read_rgba` (function) `src/gpu_exec.c:239` `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)` -- case GLW_U3UI: glUniform3uiv(u->loc, n, ui); break; case GLW_U4UI: glUniform4uiv(u->loc, n, ui); break; default...
+- `present` (function) `src/gpu_exec.c:252` `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)`
+- `fbo_target_bind` (function) `src/gpu_exec.c:275` `static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id)`
+- `take_error` (function) `src/gpu_exec.c:286` `static GLenum take_error(gctx *c)` -- return rc; } static GLenum fbo_target_bind(gctx *c, uint32_t target, uint32_t id) { GLuint n = id ? obj(c, K_FBO...
+- `gpu_exec_run` (function) `src/gpu_exec.c:293` `int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)`
+
+## src/gpu_proc.c
+Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `include/os_sandbox.h`
+- `wr_all` (function) `src/gpu_proc.c:24` `static int wr_all(int fd, const void *b, size_t n)`
+- `rd_all` (function) `src/gpu_proc.c:35` `static int rd_all(int fd, void *b, size_t n)`
+- `confine` (function) `src/gpu_proc.c:52` `static int confine(void)` -- Confinement before the driver loads.
+- `denylist` (function) `src/gpu_proc.c:55` `* seccomp denylist (no connect, bind, listen, accept, no non-AF_UNIX socket). */ (void)os_no_dump();`
+- `gpu_proc_main` (function) `src/gpu_proc.c:75` `void gpu_proc_main(int in_fd, int out_fd)`
+- `gpu_client_new` (function) `src/gpu_proc.c:115` `gpu_client *gpu_client_new(const char *exe)`
+- `gpu_client_reset` (function) `src/gpu_proc.c:128` `void gpu_client_reset(gpu_client *g)`
+- `gpu_client_free` (function) `src/gpu_proc.c:140` `void gpu_client_free(gpu_client *g)`
+- `spawn` (function) `src/gpu_proc.c:147` `static int spawn(gpu_client *g)`
+- `now_ms` (function) `src/gpu_proc.c:173` `static int64_t now_ms(void)`
+- `rd_deadline` (function) `src/gpu_proc.c:180` `static int rd_deadline(int fd, void *b, size_t n, int64_t deadline)` -- close(b[1]); g->pid = p; g->to = a[1]; g->from = b[0]; return 0; } static int64_t now_ms(void) { struct timespec t...
+- `gpu_client_exec` (function) `src/gpu_proc.c:198` `gpu_status gpu_client_exec(gpu_client *g, const uint8_t *stream, size_t len,
+                    ...`
+
+## src/group_index.c
+Depends on: `include/group_index.h`
+- `key_ok` (function) `src/group_index.c:6` `static int key_ok(int k, size_t nkeys)`
+- `gi_build` (function) `src/group_index.c:10` `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items)`
 
 ## src/hls.c
 Depends on: `include/hls.h`, `include/request_policy.h`
@@ -368,127 +485,6 @@ Imported by: `src/js_custom_elements.c`, `src/js_dom.c`
 Depends on: `include/js_doc_all.h`, `src/js_native_internal.h`
 - `jda_flag` (function) `src/js_doc_all.c:47` `static JSValue jda_flag(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)`
 - `jda_install` (function) `src/js_doc_all.c:53` `int jda_install(js_context *jc)`
-
-## src/js_dom.c
-Depends on: `include/dom.h`, `include/freebug.h`, `include/html_parse.h`, `include/js_cssom.h`, `include/js_doc_all.h`, `include/js_dom.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/js_url.h`, `include/sel_syntax.h`, `include/web_storage.h`, `src/js_custom_elements.h`, `src/js_dom_ext.h`, `src/js_dom_internal.h`, `src/js_location_internal.h`, `src/js_native_internal.h`
-- `jd_opaque_get` (function) `src/js_dom.c:29` `jd_opaque *jd_opaque_get(JSContext *ctx)`
-- `jd_idx` (function) `src/js_dom.c:33` `dom_index *jd_idx(JSContext *ctx)`
-- `jd_handle` (function) `src/js_dom.c:42` `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out)` -- Coerces a JS argument to a node handle.
-- `jd_handle_or_null` (function) `src/js_dom.c:49` `JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)`
-- `m_node_count` (function) `src/js_dom.c:55` `static JSValue m_node_count(JSContext *ctx, JSValueConst this_val,
-                            in...`
-- `m_get_element_by_id` (function) `src/js_dom.c:61` `static JSValue m_get_element_by_id(JSContext *ctx, JSValueConst this_val,
-                       ...`
-- `jd_query_list` (function) `src/js_dom.c:72` `static JSValue jd_query_list(JSContext *ctx, JSValueConst arg, int by_class)` -- return JS_NewInt64(ctx, (int64_t)dom_node_count(jd_idx(ctx))); } static JSValue m_get_element_by_id(JSContext *ctx...
-- `m_get_by_tag` (function) `src/js_dom.c:102` `static JSValue m_get_by_tag(JSContext *ctx, JSValueConst this_val,
-                            in...`
-- `m_get_by_class` (function) `src/js_dom.c:108` `static JSValue m_get_by_class(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_tag_name` (function) `src/js_dom.c:114` `static JSValue m_tag_name(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-- `m_get_attribute` (function) `src/js_dom.c:124` `static JSValue m_get_attribute(JSContext *ctx, JSValueConst this_val,
-                           ...`
-- `m_parent` (function) `src/js_dom.c:137` `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,
-                        int argc, ...`
-- `m_first_child` (function) `src/js_dom.c:145` `static JSValue m_first_child(JSContext *ctx, JSValueConst this_val,
-                             ...`
-- `m_node_kind` (function) `src/js_dom.c:154` `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- dom_node_id h; if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION; return jd_handle_or_null(ctx...
-- `m_child_node` (function) `src/js_dom.c:161` `static JSValue m_child_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-- `m_sibling_node` (function) `src/js_dom.c:168` `static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
-- `m_create_char` (function) `src/js_dom.c:176` `static JSValue m_create_char(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- (void)this_val; (void)argc; dom_node_id h; if (jd_handle(ctx, argv[0], &h) < 0) return JS_EXCEPTION; return...
-- `m_next_sibling` (function) `src/js_dom.c:190` `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_precedes` (function) `src/js_dom.c:198` `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-- `m_text_content` (function) `src/js_dom.c:209` `static JSValue m_text_content(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_set_text` (function) `src/js_dom.c:219` `static JSValue m_set_text(JSContext *ctx, JSValueConst this_val,
-                          int ar...`
-- `m_get_title` (function) `src/js_dom.c:233` `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,
-                           int ...`
-- `m_set_title` (function) `src/js_dom.c:241` `static JSValue m_set_title(JSContext *ctx, JSValueConst this_val,
-                           int ...`
-- `m_create_element` (function) `src/js_dom.c:254` `static JSValue m_create_element(JSContext *ctx, JSValueConst this_val,
-                          ...`
-- `m_append_child` (function) `src/js_dom.c:266` `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_move_children` (function) `src/js_dom.c:277` `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- __dom.moveChildren(src, parent, where, ref|null): every child node of src (text * included) into parent at where (0...
-- `m_take_template` (function) `src/js_dom.c:291` `static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv) {...
-- `m_set_defined` (function) `src/js_dom.c:300` `static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- if (where < DOM_AT_END || where > DOM_AFTER_REF) return JS_FALSE; return JS_NewBool(ctx...
-- `m_clone_node` (function) `src/js_dom.c:308` `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- if (argc < 2 || jd_handle(ctx, argv[0], &t) < 0 || jd_handle(ctx, argv[1], &h) < 0) return JS_EXCEPTION; return...
-- `m_insert_before` (function) `src/js_dom.c:318` `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,
-                           ...` -- return JS_NewBool(ctx, dom_set_custom_defined(jd_idx(ctx), h) == DOM_OK); } /* __dom.cloneNode(h, deep): a detached...
-- `m_remove_child` (function) `src/js_dom.c:330` `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,
-                            ...`
-- `m_set_attribute` (function) `src/js_dom.c:339` `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,
-                           ...`
-- `m_remove_attribute` (function) `src/js_dom.c:355` `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,
-                        ...`
-- `m_set_inner_html` (function) `src/js_dom.c:367` `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,
-                          ...`
-- `m_get_inner_html` (function) `src/js_dom.c:383` `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
-                          ...` -- innerHTML getter (2026-07-11): serializes the node's children (bounded in dom.c; * over-cap or invalid handle yields...
-- `m_rect` (function) `src/js_dom.c:425` `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- __dom.rect(h): [x, y, w, h, scrollWidth, scrollHeight] of h in document coordinates from the * installed layout...
-- `m_computed` (function) `src/js_dom.c:448` `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- __dom.computed(h, prop): the cascade's computed value of `prop` (kebab-case) for h as a string, "" for an unknown...
-- `m_query_selector` (function) `src/js_dom.c:500` `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,
-                          ...` -- return a; } /* --- install --- typedef struct jd_method { const char *name; JSCFunction *fn; int          nargs; }...
-- `m_sel_ok` (function) `src/js_dom.c:514` `static JSValue m_sel_ok(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- __dom.selOk(sel): sel is a well-formed selectors string (spec/sel_syntax.md); the page-facing * wrappers throw...
-- `m_query_selector_all` (function) `src/js_dom.c:527` `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,
-                      ...` -- wrappers throw SyntaxError when it is not, as Firefox does. static JSValue m_sel_ok(JSContext *ctx, JSValueConst...
-- `m_matches` (function) `src/js_dom.c:561` `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,
-                         int argc...`
-- `m_closest` (function) `src/js_dom.c:573` `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,
-                         int argc...`
-- `m_attr_names` (function) `src/js_dom.c:585` `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,
-                            in...`
-- `jd_is_mutator` (function) `src/js_dom.c:656` `static int jd_is_mutator(const char *name)`
-- `jd_freeze_mutators` (function) `src/js_dom.c:662` `static int jd_freeze_mutators(JSContext *jsctx)`
-- `table` (function) `src/js_dom.c:696` `* a table (__dom.viewport() non-null);`
-- `attrNames` (function) `src/js_dom.c:768` `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so
-     * a missing '...`
-- `scripts` (function) `src/js_dom.c:992` `* player scripts (canPlayType feature-detection, play/pause, muted/loop * reflection, buffered ranges) run without...`
-- `context` (function) `src/js_dom.c:1024` `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...`
-- `line` (function) `src/js_dom.c:1058` `* Array apart in one line (Array.isArray, toString tag, `instanceof NodeList`). */ " var NLN=new WeakMap();`
-- `enough` (function) `src/js_dom.c:1172` `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...`
-- `ms` (function) `src/js_dom.c:1329` `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);`
-- `cancels` (function) `src/js_dom.c:1554` `* cancels (HTML 4.10.5.4 legacy pre-activation);`
-- `empty` (function) `src/js_dom.c:1573` `* inert: DOM interface constructors are empty (instanceof yields false, harmless);`
-- `geometry` (function) `src/js_dom.c:1575` `* constant geometry (zero real leak);`
-- `size` (function) `src/js_dom.c:1578` `* the viewport reads a fixed normalized size (matches the 1920 width * anti_fp uses for @media, not the real window);`
-- `js_env` (function) `src/js_dom.c:1581` `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the
- * document shim (uses...`
-- `jd_install` (function) `src/js_dom.c:2032` `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)`
-- `jd_rebind` (function) `src/js_dom.c:2117` `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)`
-- `jd_flush_custom_elements` (function) `src/js_dom.c:2127` `void jd_flush_custom_elements(js_context *ctx)`
-- `fails` (function) `src/js_dom.c:2141` `* cap is reached or an allocation fails (caller stops), else 0. */
-static int cb_append(char **bu...`
-- `jd_install_console` (function) `src/js_dom.c:2255` `jd_status jd_install_console(js_context *ctx, fb_buffer *log)`
-- `jd_set_cookies` (function) `src/js_dom.c:2292` `jd_status jd_set_cookies(js_context *ctx, const char *cookies)`
-- `jd_get_cookies` (function) `src/js_dom.c:2312` `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)`
-- `jd_set_computed` (function) `src/js_dom.c:2335` `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)`
-- `jd_set_geometry` (function) `src/js_dom.c:2346` `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)`
-
-## src/js_dom_ext.c
-Depends on: `include/js_dom.h`, `include/js_sandbox.h`, `src/js_dom_ext.h`, `src/js_native_internal.h`
-- `identity` (function) `src/js_dom_ext.c:109` `* identity (host/shadowRoot/mode preserved) but every mutation ALSO mirrors * into the host's light DOM via dom.*...`
-- `one` (function) `src/js_dom_ext.c:243` `* cascade parses one (spec/js_dom.md 7k.1). A root with no <style> yet keeps its own id. */ " var...`
-- `registration` (function) `src/js_dom_ext.c:586` `* registration (options, attributeFilter, subtree) and delivered in one microtask. An
- * observer...`
-- `cancels` (function) `src/js_dom_ext.c:1101` `* toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);`
-- `run` (function) `src/js_dom_ext.c:1459` `static int run(JSContext *ctx, const char *src, size_t len, const char *name)`
-- `order` (function) `src/js_dom_ext.c:1474` `* run in insertion order (HTML's "list of scripts that will execute in order as soon as
- * possib...`
-- `focus` (function) `src/js_dom_ext.c:1542` `* focus() did nothing and activeElement was always <body>. */
-static const char JDX_FOCUS_SHIM[] ...`
-- `jdx_install` (function) `src/js_dom_ext.c:1593` `int jdx_install(JSContext *ctx)`
-- `jd_install_repl_api` (function) `src/js_dom_ext.c:1603` `jd_status jd_install_repl_api(js_context *ctx)`
-- `jd_set_repl_css` (function) `src/js_dom_ext.c:1611` `jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)`
-- `jd_install_geolocation` (function) `src/js_dom_ext.c:1624` `jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)`
-- `jd_install_indexeddb` (function) `src/js_dom_ext.c:1643` `jd_status jd_install_indexeddb(js_context *ctx)`
-
-## src/js_dom_ext.h
-Imported by: `src/js_dom.c`, `src/js_dom_ext.c`
-- `jdx_install` (function) `src/js_dom_ext.h:10` `int jdx_install(JSContext *ctx);`
 
 
 Next: [API_p14.md](API_p14.md)

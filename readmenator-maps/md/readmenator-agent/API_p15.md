@@ -1,5 +1,128 @@
-# API (page 15 of 19)
+# API (page 15 of 20)
 Previous: [API_p14.md](API_p14.md)
+
+## src/js_webgl.c
+Depends on: `include/gl_wire.h`, `include/js_webgl.h`, `src/js_native_internal.h`, `src/js_webgl_consts.h`
+- `jgl_finalizer` (function) `src/js_webgl.c:26` `static void jgl_finalizer(JSRuntime *rt, JSValue val)`
+- `st_of` (function) `src/js_webgl.c:35` `static jgl_state *st_of(JSValueConst v)`
+- `stream_of` (function) `src/js_webgl.c:37` `static jgl_stream *stream_of(JSContext *ctx, jgl_state *st, JSValueConst id)`
+- `n_create` (function) `src/js_webgl.c:44` `static JSValue n_create(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- for (uint32_t i = 0; i < GLW_MAX_CONTEXTS; ++i) free(st->s[i].b); free(st); } static JSClassDef JGL_CLASS = {...
+- `blob_of` (function) `src/js_webgl.c:61` `static int blob_of(JSContext *ctx, JSValueConst v, const uint8_t **p, size_t *n, const char **tmp)` -- The bytes of a blob argument: undefined/null = none, a string = its UTF-8, an ArrayBuffer or a typed array view =...
+- `n_op` (function) `src/js_webgl.c:88` `static JSValue n_op(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` -- N.op(id, op, [args], blob) -> 0, or the glw_status that refused the record (nothing kept).
+- `n_size` (function) `src/js_webgl.c:130` `static JSValue n_size(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
+- `jgl_install` (function) `src/js_webgl.c:479` `jd_status jgl_install(js_context *ctx, jgl_exec_fn exec, void *user)`
+
+## src/json_lite.c
+Depends on: `include/json_lite.h`
+- `grow` (function) `src/json_lite.c:35` `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
+- `arena_put` (function) `src/json_lite.c:48` `static int arena_put(jsl_doc *d, const char *b, size_t len)`
+- `new_node` (function) `src/json_lite.c:56` `static int new_node(jsl_doc *d, jsl_type t, int parent)`
+- `skip_ws` (function) `src/json_lite.c:73` `static void skip_ws(parser *p)`
+- `put_utf8` (function) `src/json_lite.c:91` `static int put_utf8(jsl_doc *d, uint32_t cp)`
+- `hex4` (function) `src/json_lite.c:106` `static int hex4(parser *p, uint32_t *out)`
+- `parse_string` (function) `src/json_lite.c:123` `static int parse_string(parser *p, size_t *off, size_t *len)` -- for (int k = 0; k < 4; ++k) { char c = p->s[p->i + (size_t)k]; v <<= 4; if (c >= '0' && c <= '9') v |= (uint32_t)(c...
+- `parse_number` (function) `src/json_lite.c:179` `static int parse_number(parser *p, double *out)`
+- `lit` (function) `src/json_lite.c:211` `static int lit(parser *p, const char *w)`
+- `parse_value` (function) `src/json_lite.c:219` `static int parse_value(parser *p)` -- memcpy(buf, p->s + st, len); buf[len] = '\0'; out = strtod(buf, NULL); return 0; } static int lit(parser *p, const...
+- `jsl_parse` (function) `src/json_lite.c:302` `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags)`
+- `at` (function) `src/json_lite.c:314` `static const jsl_node *at(const jsl_doc *d, int node)`
+- `jsl_root` (function) `src/json_lite.c:319` `int jsl_root(const jsl_doc *d)`
+- `jsl_type_of` (function) `src/json_lite.c:321` `jsl_type jsl_type_of(const jsl_doc *d, int node)`
+- `jsl_str` (function) `src/json_lite.c:326` `const char *jsl_str(const jsl_doc *d, int node, size_t *len)`
+- `jsl_num` (function) `src/json_lite.c:333` `double jsl_num(const jsl_doc *d, int node)`
+- `jsl_len` (function) `src/json_lite.c:338` `size_t jsl_len(const jsl_doc *d, int node)`
+- `jsl_at` (function) `src/json_lite.c:343` `int jsl_at(const jsl_doc *d, int node, size_t i)`
+- `jsl_first` (function) `src/json_lite.c:351` `int jsl_first(const jsl_doc *d, int node)`
+- `jsl_next` (function) `src/json_lite.c:357` `int jsl_next(const jsl_doc *d, int child)`
+- `jsl_key_at` (function) `src/json_lite.c:362` `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len)`
+- `jsl_get` (function) `src/json_lite.c:370` `int jsl_get(const jsl_doc *d, int node, const char *key)`
+- `jsl_get_str` (function) `src/json_lite.c:382` `const char *jsl_get_str(const jsl_doc *d, int node, const char *key)`
+- `wput` (function) `src/json_lite.c:392` `static void wput(wbuf *w, const char *s, size_t len)`
+- `wstr` (function) `src/json_lite.c:401` `static void wstr(wbuf *w, const char *s, size_t len)`
+- `wnum` (function) `src/json_lite.c:423` `static void wnum(wbuf *w, double v)`
+- `jsl_write` (function) `src/json_lite.c:431` `char *jsl_write(const jsl_doc *d, int node, size_t *len)`
+- `jsl_free` (function) `src/json_lite.c:472` `void jsl_free(jsl_doc *d)`
+
+## src/link_nav.c
+Depends on: `include/link_nav.h`, `include/url.h`
+- `clean_href` (function) `src/link_nav.c:19` `static int clean_href(const char *href, char *out, size_t outsz)` -- Removes tab/newline/CR anywhere and trims leading/trailing spaces, in place * into out.
+- `ci_prefix` (function) `src/link_nav.c:38` `static int ci_prefix(const char *s, const char *prefix)` -- if (o + 1 >= outsz) return -1; out[o++] = (char)c; } out[o] = '\0'; size_t start = 0; while (out[start] == ' ')...
+- `classify_block` (function) `src/link_nav.c:62` `static ln_block_reason classify_block(const char *ref)` -- Splits the fragment (everything after the first '#') out of ref: copies the fragment id (without '#') into frag...
+- `file_dir_len` (function) `src/link_nav.c:69` `static size_t file_dir_len(const char *base)` -- const char *f = hash + 1; size_t fl = strlen(f); if (fl + 1 <= fragsz) memcpy(frag, f, fl + 1); hash = '\0'; } /*...
+- `last_seg_is_dotdot` (function) `src/link_nav.c:79` `static int last_seg_is_dotdot(const char *body, size_t blen)` -- return LN_BLOCK_UNSUPPORTED; } /* Length of base up to and including the last '/'; 0 when base has no '/'. static...
+- `append_seg` (function) `src/link_nav.c:86` `static int append_seg(char *body, size_t bodysz, size_t *blen,
+                      const char *...` -- for (size_t i = 0; base[i] != '\0'; ++i) { if (base[i] == '/') { last = i; found = 1; } } return found ? last + 1...
+- `pop_seg` (function) `src/link_nav.c:98` `static void pop_seg(char *body, size_t *blen)` -- /* Appends seg to body (with a '/' separator when non-empty).
+- `resolve_file` (function) `src/link_nav.c:149` `static int resolve_file(const char *base, const char *ref, char *out, size_t outsz)` -- Resolves a local file reference (relative or absolute path) against base into * out.
+- `ln_resolve` (function) `src/link_nav.c:172` `ln_status ln_resolve(const char *base, const char *href, ln_result *out)`
+- `ln_block_reason_text` (function) `src/link_nav.c:241` `const char *ln_block_reason_text(ln_block_reason reason)`
+
+## src/link_preview.c
+Depends on: `include/link_nav.h`, `include/link_preview.h`
+- `put_raw` (function) `src/link_preview.c:17` `static void put_raw(lp_sink *s, const char *src, size_t n)`
+- `put_escaped` (function) `src/link_preview.c:22` `static void put_escaped(lp_sink *s, const char *src, size_t n)`
+- `host_span` (function) `src/link_preview.c:37` `static void host_span(const char *s, size_t n, size_t *off, size_t *len)` -- static const char hex[] = "0123456789ABCDEF"; for (size_t i = 0; i < n; ++i) { unsigned char c = (unsigned...
+- `fit` (function) `src/link_preview.c:64` `static void fit(const char *s, size_t n, size_t hoff, size_t hlen, lp_preview *out)` -- Copies s[0..n) into out->text, eliding the middle of the path when it does not fit * and keeping scheme + host (+...
+- `frag_free_len` (function) `src/link_preview.c:100` `static size_t frag_free_len(const char *base)`
+- `lp_describe` (function) `src/link_preview.c:105` `lp_status lp_describe(const char *base, const char *href, lp_preview *out)`
+
+## src/link_sheets.c
+Depends on: `include/link_sheets.h`
+- `lower` (function) `src/link_sheets.c:17` `static char lower(char c)`
+- `is_space` (function) `src/link_sheets.c:19` `static int is_space(char c)`
+- `has_token` (function) `src/link_sheets.c:24` `static int has_token(const char *list, const char *want)` -- struct lks_set { lks_entry e[LKS_MAX]; size_t    n; uint32_t  next_id; }; static char lower(char c) { return (c >=...
+- `lks_classify` (function) `src/link_sheets.c:36` `lks_kind lks_classify(const char *rel, const char *href, const char *as)`
+- `entry_clear` (function) `src/link_sheets.c:46` `static void entry_clear(lks_entry *e)`
+- `lks_new` (function) `src/link_sheets.c:53` `lks_set *lks_new(void)`
+- `lks_free` (function) `src/link_sheets.c:59` `void lks_free(lks_set *s)`
+- `same_text` (function) `src/link_sheets.c:65` `static int same_text(const char *a, const char *b)`
+- `lks_applies` (function) `src/link_sheets.c:69` `int lks_applies(const lks_entry *e)`
+- `find_entry` (function) `src/link_sheets.c:73` `static size_t find_entry(const lks_set *s, const lks_item *it, const unsigned char *used, size_t ...`
+- `composition_differs` (function) `src/link_sheets.c:83` `static int composition_differs(const lks_entry *a, size_t na, const lks_entry *b, size_t nb)` -- int lks_applies(const lks_entry *e) { return e != NULL && e->kind == LKS_SHEET && e->state == LKS_READY &&...
+- `lks_sync` (function) `src/link_sheets.c:95` `int lks_sync(lks_set *s, const lks_item *items, size_t n)`
+- `lks_count` (function) `src/link_sheets.c:143` `size_t lks_count(const lks_set *s)`
+- `lks_at` (function) `src/link_sheets.c:145` `const lks_entry *lks_at(const lks_set *s, size_t i)`
+- `lks_take_new` (function) `src/link_sheets.c:149` `const lks_entry *lks_take_new(lks_set *s)`
+- `lks_deliver` (function) `src/link_sheets.c:158` `int lks_deliver(lks_set *s, uint32_t id, const char *text, size_t len)`
+
+## src/local_store.c
+Depends on: `include/local_store.h`
+- `cipher_for` (function) `src/local_store.c:69` `static const EVP_CIPHER *cipher_for(ls_aead aead)`
+- `argon2id_derive` (function) `src/local_store.c:79` `static ls_status argon2id_derive(const uint8_t *pass, size_t pass_len,
+                          ...`
+- `ls_derive_key` (function) `src/local_store.c:108` `ls_status ls_derive_key(const uint8_t *passphrase, size_t pass_len,
+                        const...`
+- `aead_encrypt` (function) `src/local_store.c:117` `static ls_status aead_encrypt(const EVP_CIPHER *cipher, const uint8_t *key,
+                     ...`
+- `aead_decrypt` (function) `src/local_store.c:143` `static ls_status aead_decrypt(const EVP_CIPHER *cipher, const uint8_t *key,
+                     ...`
+- `seal_core` (function) `src/local_store.c:171` `static ls_status seal_core(const uint8_t *key, ls_aead aead, uint8_t kdf_id,
+                    ...`
+- `decrypt_blob` (function) `src/local_store.c:208` `static ls_status decrypt_blob(const uint8_t *key, const uint8_t *blob, size_t blob_len,
+         ...`
+- `ls_seal` (function) `src/local_store.c:239` `ls_status ls_seal(const uint8_t key[LS_KEY_LEN], ls_aead aead,
+                  const uint8_t *p...`
+- `ls_open` (function) `src/local_store.c:252` `ls_status ls_open(const uint8_t key[LS_KEY_LEN],
+                  const uint8_t *blob, size_t bl...`
+- `ls_seal_passphrase` (function) `src/local_store.c:263` `ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead aead,
+          ...`
+- `ls_open_passphrase` (function) `src/local_store.c:284` `ls_status ls_open_passphrase(const uint8_t *passphrase, size_t pass_len,
+                        ...`
+- `ls_free` (function) `src/local_store.c:304` `void ls_free(uint8_t *buf, size_t len)`
+
+## src/mask_cache.c
+Depends on: `include/mask_cache.h`
+- `key_eq` (function) `src/mask_cache.c:22` `static int key_eq(const mkc_key *a, const mkc_key *b)` -- mkc_key        key; unsigned char *buf; size_t         bytes; int            stride; uint64_t       tick; }...
+- `drop` (function) `src/mask_cache.c:28` `static void drop(mkc_cache *c, mkc_entry *e)`
+- `find` (function) `src/mask_cache.c:36` `static mkc_entry *find(mkc_cache *c, const mkc_key *k)`
+- `oldest` (function) `src/mask_cache.c:42` `static mkc_entry *oldest(mkc_cache *c)`
+- `mkc_new` (function) `src/mask_cache.c:49` `mkc_cache *mkc_new(size_t byte_budget, size_t max_entries)`
+- `mkc_clear` (function) `src/mask_cache.c:60` `void mkc_clear(mkc_cache *c)`
+- `mkc_free` (function) `src/mask_cache.c:65` `void mkc_free(mkc_cache *c)`
+- `mkc_get` (function) `src/mask_cache.c:72` `const unsigned char *mkc_get(mkc_cache *c, const mkc_key *k, int *stride)`
+- `mkc_put` (function) `src/mask_cache.c:81` `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride)`
+- `mkc_bytes` (function) `src/mask_cache.c:111` `size_t mkc_bytes(const mkc_cache *c)`
+- `mkc_count` (function) `src/mask_cache.c:113` `size_t mkc_count(const mkc_cache *c)`
 
 ## src/media_convert.c
 Depends on: `include/media_convert.h`
@@ -247,154 +370,6 @@ Depends on: `include/link_nav.h`, `include/page_load.h`, `include/prefetch.h`, `
 - `pgl_fonts_apply` (function) `src/page_load.c:162` `int pgl_fonts_apply(pgl_fonts *f)`
 - `pgl_fonts_url` (function) `src/page_load.c:167` `const char *pgl_fonts_url(const pgl_fonts *f)`
 - `pgl_fonts_free` (function) `src/page_load.c:169` `void pgl_fonts_free(pgl_fonts *f)`
-
-## src/page_view.c
-Depends on: `include/style_set.h`, `src/page_view_internal.h`
-- `round_pct` (function) `src/page_view.c:32` `int round_pct(double pct)` -- Rounds a font-size percent to int, clamped to the same window one declaration gets.
-- `cp1252_to_ucs` (function) `src/page_view.c:51` `static unsigned int cp1252_to_ucs(unsigned char c)` -- Unicode scalar for a Windows-1252 byte (only meaningful for c >= 0x80).
-- `utf8_encode` (function) `src/page_view.c:65` `static size_t utf8_encode(unsigned int cp, char *out)` -- Encodes a BMP scalar (<= 0xFFFF, which covers all Windows-1252 targets) as * UTF-8 into out (up to 3 bytes); returns...
-- `utf8_sanitized_dup` (function) `src/page_view.c:78` `static char *utf8_sanitized_dup(const char *s)`
-- `positions` (function) `src/page_view.c:101` `* positions (cp == 0) keep the legacy '?' fallback. */ unsigned int cp = cp1252_to_ucs(c);`
-- `dup_n` (function) `src/page_view.c:112` `char *dup_n(const char *s, size_t n)`
-- `run_init_common` (function) `src/page_view.c:126` `static void run_init_common(pv_run *r)` -- Common field initialization shared by all append helpers.
-- `pv_ptrmap_slot` (function) `src/page_view.c:250` `static size_t pv_ptrmap_slot(const pv_ptrmap *m, const void *k)`
-- `pv_ptrmap_get` (function) `src/page_view.c:260` `int pv_ptrmap_get(const pv_ptrmap *m, const void *k, int *out)`
-- `pv_ptrmap_put` (function) `src/page_view.c:268` `void pv_ptrmap_put(pv_ptrmap *m, const void *k, int v)`
-- `pv_ptrmap_free` (function) `src/page_view.c:290` `void pv_ptrmap_free(pv_ptrmap *m)`
-- `pv_node_map_init` (function) `src/page_view.c:296` `static int pv_node_map_init(pv_node_map *m)`
-- `pv_node_map_free` (function) `src/page_view.c:306` `void pv_node_map_free(pv_node_map *m)`
-- `pv_node_map_build` (function) `src/page_view.c:358` `int pv_node_map_build(pv_node_map *m, const lxb_dom_node_t *root,
-                             co...` -- Builds a document-order map of all element nodes under root.
-- `pv_new` (function) `src/page_view.c:369` `pv_view *pv_new(void)`
-- `pv_append` (function) `src/page_view.c:373` `pv_status pv_append(pv_view *v, pv_kind kind, int heading, int block_break,
-                    c...`
-- `pv_append_image` (function) `src/page_view.c:408` `pv_status pv_append_image(pv_view *v, int heading, int block_break,
-                          con...`
-- `pv_append_input` (function) `src/page_view.c:438` `pv_status pv_append_input(pv_view *v, int heading, int block_break,
-                          pv_...`
-- `pv_append_video` (function) `src/page_view.c:478` `pv_status pv_append_video(pv_view *v, int heading, int block_break,
-                          con...`
-- `pv_append_svg` (function) `src/page_view.c:514` `pv_status pv_append_svg(pv_view *v, int heading, int block_break,
-                        const c...`
-- `pv_set_emphasis` (function) `src/page_view.c:543` `void pv_set_emphasis(pv_view *v, int bold, int italic)`
-- `pv_set_indent` (function) `src/page_view.c:550` `void pv_set_indent(pv_view *v, int indent)`
-- `pv_set_color` (function) `src/page_view.c:555` `void pv_set_color(pv_view *v, int fg_rgb)`
-- `pv_set_bgcolor` (function) `src/page_view.c:560` `void pv_set_bgcolor(pv_view *v, int bg_rgb)`
-- `pv_set_text_style` (function) `src/page_view.c:565` `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs,
-                ...`
-- `pv_set_grad_text` (function) `src/page_view.c:576` `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4)`
-- `pv_set_text_ext` (function) `src/page_view.c:584` `void pv_set_text_ext(pv_view *v, const pv_text_ext *e)`
-- `ignored` (function) `src/page_view.c:628` `* source is ignored (fail-visible: never invisible text from half a
-     * pattern). A real text-...`
-- `pv_set_container` (function) `src/page_view.c:643` `void pv_set_container(pv_view *v, int cont_id, int cont_display,
-                      int cont_g...`
-- `pv_set_row_span` (function) `src/page_view.c:658` `void pv_set_row_span(pv_view *v, int row_span)`
-- `pv_set_grid_area` (function) `src/page_view.c:662` `void pv_set_grid_area(pv_view *v, int row_start, int col_start)`
-- `pv_set_grid` (function) `src/page_view.c:669` `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span)`
-- `pv_set_grid_rows` (function) `src/page_view.c:679` `void pv_set_grid_rows(pv_view *v, int grid_rows)`
-- `pv_set_cont_box` (function) `src/page_view.c:683` `void pv_set_cont_box(pv_view *v, int cont_box_id)`
-- `pv_set_flex` (function) `src/page_view.c:687` `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis,
-                 int...`
-- `pv_set_flex_mauto` (function) `src/page_view.c:699` `void pv_set_flex_mauto(pv_view *v, int mauto)`
-- `pv_set_cont_item` (function) `src/page_view.c:705` `void pv_set_cont_item(pv_view *v, int cont_item)`
-- `pv_set_float_w` (function) `src/page_view.c:710` `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box,
-                    ...`
-- `pv_set_float` (function) `src/page_view.c:721` `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear,
-                int ...`
-- `pv_set_box` (function) `src/page_view.c:743` `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w,
-                int box_center, int ...`
-- `pv_set_box_pct` (function) `src/page_view.c:755` `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct,
-                    ...`
-- `pv_set_box_maxw` (function) `src/page_view.c:766` `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct)`
-- `pv_set_ua_tag` (function) `src/page_view.c:773` `void pv_set_ua_tag(pv_view *v, int ua_tag)`
-- `pv_set_node_id` (function) `src/page_view.c:779` `void pv_set_node_id(pv_view *v, dom_node_id node_id)`
-- `pv_set_block_id` (function) `src/page_view.c:784` `void pv_set_block_id(pv_view *v, int block_id)`
-- `pv_set_own_box` (function) `src/page_view.c:789` `void pv_set_own_box(pv_view *v, int box_id)`
-- `pv_set_replaced_valign` (function) `src/page_view.c:794` `void pv_set_replaced_valign(pv_view *v, const css_style *cs)`
-- `pv_set_oof` (function) `src/page_view.c:803` `void pv_set_oof(pv_view *v, int oof)`
-- `pv_set_justify_self` (function) `src/page_view.c:808` `void pv_set_justify_self(pv_view *v, int justify_self)`
-- `pv_set_block_node` (function) `src/page_view.c:813` `void pv_set_block_node(pv_view *v, dom_node_id id)`
-- `pv_set_br_line` (function) `src/page_view.c:818` `void pv_set_br_line(pv_view *v, int br_line)`
-- `pv_set_input_checked` (function) `src/page_view.c:823` `void pv_set_input_checked(pv_view *v, int checked)`
-- `pv_set_input_extent` (function) `src/page_view.c:828` `void pv_set_input_extent(pv_view *v, int cols, int rows)`
-- `pv_set_input_placeholder` (function) `src/page_view.c:835` `void pv_set_input_placeholder(pv_view *v, int ph_color)`
-- `pv_svg_append_root_attrs` (function) `src/page_view.c:840` `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs,
-               ...`
-- `pv_placeholder_color` (function) `src/page_view.c:869` `int pv_placeholder_color(const css_style *ph)`
-- `pv_set_input_select_opts` (function) `src/page_view.c:877` `void pv_set_input_select_opts(pv_view *v, const char *select_opts)`
-- `pv_add_cont_def` (function) `src/page_view.c:885` `pv_status pv_add_cont_def(pv_view *v, const pv_cont_def *d)`
-- `pv_cont_count` (function) `src/page_view.c:898` `size_t pv_cont_count(const pv_view *v)`
-- `pv_cont_at` (function) `src/page_view.c:902` `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i)`
-- `pv_add_box_def` (function) `src/page_view.c:907` `pv_status pv_add_box_def(pv_view *v, const pv_box_def *d)`
-- `pv_free` (function) `src/page_view.c:920` `void pv_free(pv_view *v)`
-- `pv_count` (function) `src/page_view.c:939` `size_t pv_count(const pv_view *v)`
-- `pv_at` (function) `src/page_view.c:943` `const pv_run *pv_at(const pv_view *v, size_t i)`
-- `pv_box_count` (function) `src/page_view.c:948` `size_t pv_box_count(const pv_view *v)`
-- `pv_box_at` (function) `src/page_view.c:952` `const pv_box_def *pv_box_at(const pv_view *v, size_t i)`
-- `li_ordinal` (function) `src/page_view.c:962` `static int li_ordinal(const lxb_dom_node_t *li)` -- 1-based position of an <li> among its <li> siblings (an <ol> counter, basic: the `start`/`value` attributes are out...
-- `roman_marker` (function) `src/page_view.c:988` `static void roman_marker(int n, int upper, char *out, size_t cap)` -- int k = 0; if (n < 1) n = 1; while (n > 0 && k < (int)sizeof buf) { int r = (n - 1) % 26; buf[k++] = (char)((upper ?...
-- `list_marker` (function) `src/page_view.c:1013` `void list_marker(int ordered, const lxb_dom_node_t *li, int list_style,
-                        c...` -- Builds the list marker for the first run of an <li>.
-- `node_table_role` (function) `src/page_view.c:1038` `bx_table_role node_table_role(const lxb_dom_node_t *n, const pv_flow_reg *fr)` -- The table role of an element: its computed `display` when that names one, else the role the HTML user-agent sheet...
-- `nearest_table` (function) `src/page_view.c:1056` `const lxb_dom_node_t *nearest_table(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
-        ...` -- const lxb_char_t *nm = lxb_dom_element_local_name(el, &nl); char tag[BX_TAG_NAME_MAX]; const char *tagp = NULL; if...
-- `parent_is_table_internal` (function) `src/page_view.c:1095` `int parent_is_table_internal(const lxb_dom_node_t *n, const pv_flow_reg *fr)` -- Nonzero when n's DIRECT parent is table structure that is not a cell -- a table, a row group, a row or a column group.
-- `cell_has_nested_table` (function) `src/page_view.c:1127` `int cell_has_nested_table(const lxb_dom_node_t *cell, const pv_flow_reg *fr)` -- Nonzero if cell has a descendant table box: it is then a structural CONTAINER, not a leaf cell.
-- `next_skip` (function) `src/page_view.c:1141` `static lxb_dom_node_t *next_skip(lxb_dom_node_t *n, const lxb_dom_node_t *root)` -- Pre-order successor that does NOT descend into n's children (used to skip an * already-decided subtree during the...
-- `cell_span_attr` (function) `src/page_view.c:1151` `int cell_span_attr(const lxb_dom_node_t *cell, const char *name, size_t name_len,
-               ...` -- Pre-order successor that does NOT descend into n's children (used to skip an * already-decided subtree during the...
-- `table_next_row` (function) `src/page_view.c:1164` `static const lxb_dom_node_t *table_next_row(const lxb_dom_node_t *table,
-                        ...` -- The row after `from` among the rows of `table` in document order (from == NULL: the * first), skipping nested...
-- `cell_is_rich` (function) `src/page_view.c:1225` `static int cell_is_rich(const lxb_dom_node_t *cell)` -- Nonzero when flattening the cell to one text run would lose structure: it holds a line break, a replaced element or...
-- `cell_kind` (function) `src/page_view.c:1249` `static unsigned cell_kind(pv_flow_reg *fr, const lxb_dom_node_t *cell)` -- break; } if (is_block_tag(t)) return 1; if (t == LXB_TAG_A) { size_t hl = 0; const lxb_char_t *h =...
-- `cell_is_grid_item` (function) `src/page_view.c:1258` `int cell_is_grid_item(const lxb_dom_node_t *cell, const lxb_dom_node_t *base,
-                   ...`
-- `in_collected_cell` (function) `src/page_view.c:1268` `int in_collected_cell(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
-                      ...` -- Nonzero if n's NEAREST <td>/<th> ancestor (up to base) is a COLLECTED leaf cell: its text was already emitted as one...
-- `table_columns` (function) `src/page_view.c:1284` `int table_columns(const lxb_dom_node_t *table, const pv_flow_reg *fr)` -- Memoised per table: every run of every rich cell asks, and the scan is the whole table.
-- `table_columns_scan` (function) `src/page_view.c:1293` `static int table_columns_scan(const lxb_dom_node_t *table, const pv_flow_reg *fr)`
-- `style_single_text` (function) `src/page_view.c:1319` `static const char *style_single_text(const lxb_dom_node_t *n, size_t *len)` -- The single text child of <style> n (its whole sheet), or NULL when it has none or several: * only a one-piece sheet...
-- `append_style_text` (function) `src/page_view.c:1333` `static int append_style_text(const lxb_dom_node_t *n, char **buf, size_t *len, size_t *cap)` -- static const char *style_single_text(const lxb_dom_node_t *n, size_t *len) { const char *one = NULL; len = 0; for...
-- `collect_style_text` (function) `src/page_view.c:1361` `static char *collect_style_text(lxb_dom_node_t *root, size_t *outlen)` -- Concatenates the text of every <style> element in the document (head included) into one owned, NUL-terminated...
-- `in_hidden_subtree` (function) `src/page_view.c:1411` `int in_hidden_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
-                      ...` -- Nonzero if n or any ancestor up to base has display:none (from the <style> sheet or its inline style=). display:none...
-- `in_boilerplate_subtree` (function) `src/page_view.c:1442` `int in_boilerplate_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` -- Nonzero if n or any ancestor up to base is page boilerplate (<nav>/<header>/ <footer>/<aside>).
-- `in_closed_details_subtree` (function) `src/page_view.c:1457` `int in_closed_details_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base)` -- Nonzero if n or any ancestor up to base is inside a <details> without an `open` attribute and n is NOT inside its...
-- `pv_build` (function) `src/page_view.c:1477` `pv_status pv_build(const hp_document *doc, pv_view **out)`
-- `pv_build_ex` (function) `src/page_view.c:1481` `pv_status pv_build_ex(const hp_document *doc, int js_enabled, pv_view **out)`
-- `pv_build_full` (function) `src/page_view.c:1485` `pv_status pv_build_full(const hp_document *doc, int js_enabled, int reader,
-                     ...`
-- `annotate_replaced_run` (function) `src/page_view.c:1507` `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
-                                  p...` -- Attaches the layout membership a replaced run needs to take part in its surroundings: flex/grid container identity...
-- `pv_root_insets` (function) `src/page_view.c:1591` `void pv_root_insets(const css_style *body, int out[4])`
-- `collect_page_css` (function) `src/page_view.c:1601` `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
-                            ...`
-- `pv_cnt_attr` (function) `src/page_view.c:1630` `static const char *pv_cnt_attr(void *ctx, const char *name)`
-- `pv_cnt_resolve_field` (function) `src/page_view.c:1643` `static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field)` -- static const char *pv_cnt_attr(void *ctx, const char *name) { pv_cnt_attr_ctx *c = (pv_cnt_attr_ctx *)ctx; size_t vl...
-- `pv_cnt_enter` (function) `src/page_view.c:1654` `static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
-    ...` -- Element entry: its own counter operations, then its ::before's, then the resolution of the generated text.
-- `pv_cnt_exit` (function) `src/page_view.c:1680` `static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
-    ...` -- Re-read the entry: asking for the pseudo style may have grown (and retired) * the block the first pointer pointed...
-- `pv_counters_pass` (function) `src/page_view.c:1693` `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)`
-- `pv_build_styled` (function) `src/page_view.c:1717` `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
-                   ...`
-- `bg_from_inline` (function) `src/page_view.c:1727` `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
-                        ...` -- True when the background a text run takes (resolve_context: the nearest ancestor's) is an INLINE element's: some...
-- `pv_build_cached` (function) `src/page_view.c:1738` `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
-                   ...`
-- `pv_build_cq` (function) `src/page_view.c:1745` `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
-                      i...`
-- `append_hidden_controls` (function) `src/page_view.c:1755` `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
-      ...` -- display:none keeps a control out of the page, not out of its form (HTML 4.10.21.4): a CSRF token in a hidden <div>...
-- `pv_css_drops` (function) `src/page_view.c:1785` `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
-                       const cha...` -- Diagnostic counterpart to pv_build_styled: same document, same collected CSS text, same @media/root-scope context...
-- `pv_computed_new` (function) `src/page_view.c:1815` `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
-  ...`
-- `pv_computed_new_cached` (function) `src/page_view.c:1820` `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
-                   ...`
-- `pv_computed_get` (function) `src/page_view.c:1834` `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
-                    do...`
-- `pv_computed_free` (function) `src/page_view.c:1856` `void pv_computed_free(pv_computed *pc)`
 
 
 Next: [API_p16.md](API_p16.md)

@@ -1,6 +1,69 @@
 # Subsystem: src (page 5 of 14)
 Previous: [KB_src_p4.md](KB_src_p4.md)
 
+## src/dom_debug.c
+- Doc: dd_cursor: Bounded write cursor: `pos` bytes are committed to `out` (always leaving room for the...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `dd_cursor` (struct, line 24)
+  - `dd_putc` (function, line 31) `static void dd_putc(dd_cursor *c, char ch)`
+  - `dd_emit` (function, line 36) `static void dd_emit(dd_cursor *c, const char *s, size_t len)`
+  - `dd_puts` (function, line 40) `static void dd_puts(dd_cursor *c, const char *s)`
+  - `dd_printf` (function, line 48) `static void dd_printf(dd_cursor *c, const char *fmt, ...)`
+  - `dd_w` (function, line 80) `static int dd_w(int v)`
+  - `dd_color` (function, line 83) `static void dd_color(dd_cursor *c, int rgb)`
+  - `dd_display_name` (function, line 88) `static const char *dd_display_name(int d)`
+  - `dd_justify_name` (function, line 96) `static const char *dd_justify_name(int j)`
+  - `dd_align_name` (function, line 108) `static const char *dd_align_name(int a)`
+  - `dd_position_name` (function, line 118) `static const char *dd_position_name(int p)`
+  - `dd_visibility_name` (function, line 129) `static const char *dd_visibility_name(int v)`
+  - `dd_mix_blend_name` (function, line 137) `static const char *dd_mix_blend_name(int m)`
+  - `dd_overflow_name` (function, line 157) `static const char *dd_overflow_name(int o)`
+  - `dd_cursor_name` (function, line 166) `static const char *dd_cursor_name(int c)`
+  - `dd_text_overflow_name` (function, line 199) `static const char *dd_text_overflow_name(int t)`
+  - `dd_inset` (function, line 204) `static int dd_inset(int v)`
+  - `dd_object_fit_name` (function, line 208) `static const char *dd_object_fit_name(int o)`
+  - `dd_image_rendering_name` (function, line 219) `static const char *dd_image_rendering_name(int r)`
+  - `dd_border_style_name` (function, line 228) `static const char *dd_border_style_name(int s)`
+  - `dd_box_line` (function, line 261) `static void dd_box_line(dd_cursor *c, size_t id, const pv_box_def *b)`
+  - `dd_block_line` (function, line 323) `static void dd_block_line(dd_cursor *c, size_t i, const rd_block *b)`
+  - `dd_format` (function, line 400) `size_t dd_format(const rd_doc *doc, char *out, size_t cap)`
+  - `dd_format_css` (function, line 432) `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap)`
+- Depends on: `include/box_style.h`, `include/css.h`, `include/dom_debug.h`, `include/flex_layout.h`, `include/page_view.h`
+
+## src/download.c
+- Doc: lc: download — pure helpers for "save this resource to disk".
+- Layer: utility
+- Language: c
+- Symbols:
+  - `lc` (function, line 13) `static int lc(int c)`
+  - `ci_find` (function, line 19) `static const char *ci_find(const char *hay, const char *needle)`
+  - `media_type` (function, line 33) `static void media_type(const char *content_type, char *buf, size_t bufsz)`
+  - `dl_should_download` (function, line 47) `int dl_should_download(const char *content_type, const char *content_disposition)`
+  - `dl_ext_for_type` (function, line 58) `const char *dl_ext_for_type(const char *content_type)`
+  - `copy_span` (function, line 85) `static void copy_span(const char *src, const char *end, char *buf, size_t bufsz)`
+  - `extract_disposition_name` (function, line 96) `static int extract_disposition_name(const char *cd, char *buf, size_t bufsz)`
+  - `extract_url_name` (function, line 134) `static int extract_url_name(const char *url, char *buf, size_t bufsz)`
+  - `has_extension` (function, line 148) `static int has_extension(const char *name)`
+  - `dl_pick_name` (function, line 153) `dl_status dl_pick_name(const char *url, const char *content_disposition,
+                       c...`
+  - `dl_build_path` (function, line 195) `dl_status dl_build_path(const char *dir, const char *name, char *out, size_t outsz)`
+  - `dl_check_size` (function, line 213) `dl_status dl_check_size(size_t len)`
+- Depends on: `include/download.h`, `include/pdf_export.h`
+
+## src/exact_key.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ek_init` (function, line 6) `void ek_init(ek_key *k)`
+  - `ek_reset` (function, line 13) `void ek_reset(ek_key *k)`
+  - `ek_put` (function, line 19) `void ek_put(ek_key *k, const void *p, size_t len)`
+  - `ek_equal` (function, line 36) `int ek_equal(const ek_key *a, const ek_key *b)`
+  - `ek_swap` (function, line 41) `void ek_swap(ek_key *a, ek_key *b)`
+  - `ek_free` (function, line 48) `void ek_free(ek_key *k)`
+- Depends on: `include/exact_key.h`
+
 ## src/fb_cmdline.c
 - Layer: utility
 - Language: c
@@ -297,7 +360,7 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
 - Language: c
 - Symbols:
   - `hl_frames` (struct, line 214)
-  - `hl_font_stash` (struct, line 647)
+  - `hl_font_stash` (struct, line 666)
   - `print_usage` (function, line 57) `static void print_usage(FILE *fp, const char *prog)`
   - `is_https_url` (function, line 86) `static int is_https_url(const char *s)`
   - `is_http_url` (function, line 90) `static int is_http_url(const char *s)`
@@ -319,41 +382,41 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `print_dom_css` (function, line 467) `static void print_dom_css(const rd_doc *doc)`
   - `headless_fetch` (function, line 491) `static int headless_fetch(void *ctx, const char *method, const char *url,
                        ...`
-  - `foldback_cookies` (function, line 586) `static void foldback_cookies(const char *url, const char *jar)`
-  - `print_css_drops` (function, line 610) `static void print_css_drops(const char *html, size_t len)`
-  - `hl_font_stash_free` (function, line 655) `static void hl_font_stash_free(hl_font_stash *s)`
-  - `hl_css_sink` (function, line 668) `static void hl_css_sink(void *vctx, const char *url,
+  - `foldback_cookies` (function, line 605) `static void foldback_cookies(const char *url, const char *jar)`
+  - `print_css_drops` (function, line 629) `static void print_css_drops(const char *html, size_t len)`
+  - `hl_font_stash_free` (function, line 674) `static void hl_font_stash_free(hl_font_stash *s)`
+  - `hl_css_sink` (function, line 687) `static void hl_css_sink(void *vctx, const char *url,
                         const char *body, si...`
-  - `hl_font_fetch` (function, line 705) `static int hl_font_fetch(void *vctx, const char *url,
+  - `hl_font_fetch` (function, line 724) `static int hl_font_fetch(void *vctx, const char *url,
                          int *out_status, c...`
-  - `render_page` (function, line 733) `static int render_page(const char *html, size_t len, const char *top_url,
+  - `render_page` (function, line 752) `static int render_page(const char *html, size_t len, const char *top_url,
                        ...`
-  - `first` (function, line 822) `* always cleared first (fetch_and_render may paint several pages per
+  - `first` (function, line 841) `* always cleared first (fetch_and_render may paint several pages per
      * process). A NULL top_...`
-  - `sf_reason` (function, line 1020) `static const char *sf_reason(sf_status ss)`
-  - `fetch_and_render_one` (function, line 1042) `static int fetch_and_render_one(const char *url, char **out_nav)`
-  - `elsewhere` (function, line 1111) `* page whose script immediately forwards elsewhere (e.g. a search engine's
+  - `sf_reason` (function, line 1039) `static const char *sf_reason(sf_status ss)`
+  - `fetch_and_render_one` (function, line 1061) `static int fetch_and_render_one(const char *url, char **out_nav)`
+  - `elsewhere` (function, line 1139) `* page whose script immediately forwards elsewhere (e.g. a search engine's
  * JS-capability inter...`
-  - `parent` (function, line 1137) `* gated by the parent (ln_resolve: a local target stays under the document's
+  - `parent` (function, line 1165) `* gated by the parent (ln_resolve: a local target stays under the document's
  * directory, a remo...`
-  - `run_headless` (function, line 1174) `static int run_headless(const char *target)`
-  - `video_fetch_with_fallback` (function, line 1211) `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
+  - `run_headless` (function, line 1202) `static int run_headless(const char *target)`
+  - `video_fetch_with_fallback` (function, line 1239) `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
                      ...`
-  - `run_dump_video` (function, line 1322) `static int run_dump_video(const char *url)`
-  - `main` (function, line 1341) `int main(int argc, char **argv)`
+  - `run_dump_video` (function, line 1350) `static int run_dump_video(const char *url)`
+  - `main` (function, line 1369) `int main(int argc, char **argv)`
   - `gets` (function, line 487) `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
-  - `pool` (function, line 808) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
-  - `only` (function, line 894) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
-  - `BLOCKED` (function, line 1070) `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
+  - `pool` (function, line 827) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
+  - `only` (function, line 913) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
+  - `BLOCKED` (function, line 1098) `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
   - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
   - `_DEFAULT_SOURCE` (macro, line 10) `#define _DEFAULT_SOURCE`
   - `EXIT_OK` (macro, line 53) `#define EXIT_OK`
   - `EXIT_ERROR` (macro, line 54) `#define EXIT_ERROR`
   - `EXIT_USAGE` (macro, line 55) `#define EXIT_USAGE`
   - `CSS_DROPS_REPORT_MAX` (macro, line 176) `#define CSS_DROPS_REPORT_MAX`
-  - `HL_FONT_MAX_SHEETS` (macro, line 644) `#define HL_FONT_MAX_SHEETS`
-  - `HL_FONT_MAX_BYTES` (macro, line 645) `#define HL_FONT_MAX_BYTES`
-  - `HL_JS_NAV_MAX` (macro, line 1038) `#define HL_JS_NAV_MAX`
+  - `HL_FONT_MAX_SHEETS` (macro, line 663) `#define HL_FONT_MAX_SHEETS`
+  - `HL_FONT_MAX_BYTES` (macro, line 664) `#define HL_FONT_MAX_BYTES`
+  - `HL_JS_NAV_MAX` (macro, line 1057) `#define HL_JS_NAV_MAX`
 - Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/gpu_proc.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
 
 ## src/gl_wire.c
@@ -420,68 +483,6 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `CREATE` (macro, line 308) `#define CREATE(KIND, GEN)`
   - `DELETE` (macro, line 310) `#define DELETE(KIND, DEL)`
 - Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
-
-## src/gpu_proc.c
-- Doc: confine: Confinement before the driver loads.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `gpu_client` (struct, line 108)
-  - `wr_all` (function, line 24) `static int wr_all(int fd, const void *b, size_t n)`
-  - `rd_all` (function, line 35) `static int rd_all(int fd, void *b, size_t n)`
-  - `confine` (function, line 52) `static int confine(void)`
-  - `gpu_proc_main` (function, line 75) `void gpu_proc_main(int in_fd, int out_fd)`
-  - `gpu_client_new` (function, line 115) `gpu_client *gpu_client_new(const char *exe)`
-  - `gpu_client_reset` (function, line 128) `void gpu_client_reset(gpu_client *g)`
-  - `gpu_client_free` (function, line 140) `void gpu_client_free(gpu_client *g)`
-  - `spawn` (function, line 147) `static int spawn(gpu_client *g)`
-  - `now_ms` (function, line 173) `static int64_t now_ms(void)`
-  - `rd_deadline` (function, line 180) `static int rd_deadline(int fd, void *b, size_t n, int64_t deadline)`
-  - `gpu_client_exec` (function, line 198) `gpu_status gpu_client_exec(gpu_client *g, const uint8_t *stream, size_t len,
-                    ...`
-  - `denylist` (function, line 55) `* seccomp denylist (no connect, bind, listen, accept, no non-AF_UNIX socket). */ (void)os_no_dump();`
-  - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-- Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `include/os_sandbox.h`
-
-## src/group_index.c
-- Doc: group_index (gi_) -- spec/group_index.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `key_ok` (function, line 6) `static int key_ok(int k, size_t nkeys)`
-  - `gi_build` (function, line 10) `size_t gi_build(const int *keys, size_t n, size_t nkeys, size_t *offs, size_t *items)`
-- Depends on: `include/group_index.h`
-
-## src/hls.c
-- Doc: last_char: Finds the last occurrence of character `c` in `s` (length `n`). * Returns NULL if not...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `last_char` (function, line 43) `static const char *last_char(const char *s, size_t n, int c)`
-  - `parse_attr_long` (function, line 53) `static int parse_attr_long(const char *attrs, const char *end,
-                           const c...`
-  - `parse_attr_resolution` (function, line 67) `static void parse_attr_resolution(const char *attrs, const char *end,
-                           ...`
-  - `hls_parse` (function, line 85) `hls_status hls_parse(const char *text, size_t len, hls_playlist **out)`
-  - `hls_select_variant` (function, line 215) `size_t hls_select_variant(const hls_playlist *pl, int max_w, int max_h)`
-  - `hls_resolve_url` (function, line 236) `size_t hls_resolve_url(const char *base_url, const char *segment_url,
-                       char...`
-  - `hls_playlist_free` (function, line 266) `void hls_playlist_free(hls_playlist *pl)`
-  - `ts_sync_at` (function, line 281) `static int ts_sync_at(const unsigned char *b, size_t len, size_t off)`
-  - `hls_segment_payload` (function, line 290) `long hls_segment_payload(long http_code, const unsigned char *body, size_t len)`
-  - `https_authority` (function, line 309) `static int https_authority(const char *url, const char **a, size_t *alen)`
-  - `host_parts` (function, line 321) `static int host_parts(const char *a, size_t alen, char host[HLS_HOST_MAX], char site[HLS_HOST_MAX...`
-  - `authority_seen_before` (function, line 338) `static int authority_seen_before(const hls_playlist *pl, size_t i, const char *a, size_t alen)`
-  - `hls_mirror_url` (function, line 348) `size_t hls_mirror_url(const hls_playlist *pl, const char *seg_abs, size_t k,
-                    ...`
-  - `name` (function, line 51) `* attr is the attribute name (e.g. "BANDWIDTH=");`
-  - `_GNU_SOURCE` (macro, line 21) `#define _GNU_SOURCE`
-  - `_POSIX_C_SOURCE` (macro, line 22) `#define _POSIX_C_SOURCE`
-  - `HLS_TAG_MAX` (macro, line 32) `#define HLS_TAG_MAX`
-  - `HLS_TS_PACKET` (macro, line 277) `#define HLS_TS_PACKET`
-  - `HLS_TS_PROBE` (macro, line 278) `#define HLS_TS_PROBE`
-  - `HLS_HOST_MAX` (macro, line 305) `#define HLS_HOST_MAX`
-- Depends on: `include/hls.h`, `include/request_policy.h`
 
 
 Next: [KB_src_p6.md](KB_src_p6.md)

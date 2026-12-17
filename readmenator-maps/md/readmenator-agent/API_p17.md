@@ -1,5 +1,182 @@
-# API (page 17 of 19)
+# API (page 17 of 20)
 Previous: [API_p16.md](API_p16.md)
+
+## src/pv_container.c
+Depends on: `src/page_view_internal.h`
+- `node_next` (function) `src/pv_container.c:14` `lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` -- pv_container — author flex/grid containers as structure: the builder helpers, the container registry and the per-run...
+- `is_block_tag` (function) `src/pv_container.c:24` `int is_block_tag(lxb_tag_id_t t)`
+- `is_block_like` (function) `src/pv_container.c:49` `int is_block_like(lxb_tag_id_t t, css_display display)` -- An element should be treated as block-like (eligible for box registration, hbox, float) when its CSS display...
+- `resolves` (function) `src/pv_container.c:78` `* box_tree already resolves (R4/R8) had nothing to place -- every badge/close
+ * button/tooltip w...`
+- `is_block_like_style` (function) `src/pv_container.c:90` `int is_block_like_style(lxb_tag_id_t t, const css_style *cs)` -- is_block_like with the out-of-flow coercion applied.
+- `generates_box` (function) `src/pv_container.c:94` `static int generates_box(lxb_tag_id_t t, css_display display)`
+- `generates_box_style` (function) `src/pv_container.c:106` `int generates_box_style(lxb_tag_id_t t, const css_style *cs)` -- Form controls (input/select/textarea/button) are inline-block by default but can carry author CSS like...
+- `causes_block_break` (function) `src/pv_container.c:113` `int causes_block_break(lxb_tag_id_t t, css_display display)` -- Returns 1 when the element should cause a block break (start a new line). display:inline-block and display:inline do...
+- `pre_ancestor` (function) `src/pv_container.c:126` `int pre_ancestor(const lxb_dom_node_t *n)` -- True when an ancestor element of `n` (inclusive) is one whose UA style is * `white-space: pre` (HTML Rendering...
+- `text_node_is_blank` (function) `src/pv_container.c:137` `int text_node_is_blank(const lxb_dom_node_t *c)`
+- `ua_tag_of` (function) `src/pv_container.c:158` `bx_ua_tag ua_tag_of(lxb_tag_id_t t)` -- User-agent box identity of a block-level element, from its lexbor tag id.
+- `heading_level` (function) `src/pv_container.c:180` `int heading_level(lxb_tag_id_t t)`
+- `is_skipped_tag` (function) `src/pv_container.c:192` `static int is_skipped_tag(lxb_tag_id_t t)`
+- `node_tag` (function) `src/pv_container.c:213` `lxb_tag_id_t node_tag(const lxb_dom_node_t *n)`
+- `content` (function) `src/pv_container.c:218` `* a <noscript> ancestor also suppresses content (the script would run, so the * fallback is hidden);`
+- `in_skipped_subtree` (function) `src/pv_container.c:221` `int in_skipped_subtree(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                     ...` -- Nonzero if any ancestor up to base is a non-rendered container.
+- `color_attr` (function) `src/pv_container.c:240` `static int color_attr(lxb_dom_element_t *el, const char *name, size_t name_len)` -- A color-valued legacy attribute (e.g. <font color>, bgcolor) as a packed 0xRRGGBB, or -1.
+- `font_color_attr` (function) `src/pv_container.c:257` `int font_color_attr(lxb_dom_element_t *el)`
+- `item_space_before` (function) `src/pv_container.c:260` `static int item_space_before(const lxb_dom_node_t *item)`
+- `item_ordinal` (function) `src/pv_container.c:275` `int item_ordinal(pv_item_track *tr, int cid, const lxb_dom_node_t *item)` -- Ordinal for a run of container `cid` whose direct-child item is `item` (NULL = * anonymous: every such run is its...
+- `it` (function) `src/pv_container.c:298` `* it (they inherit in CSS). list_style drives the <li> marker (structural);`
+- `pv_content_hidden` (function) `src/pv_container.c:302` `int pv_content_hidden(int box_hidden, int run_visibility)` -- The author text-presentation extensions struct (pv_text_ext) is public now (include/page_view.h): each field...
+- `pv_text_ext_reset` (function) `src/pv_container.c:308` `void pv_text_ext_reset(pv_text_ext *e)`
+- `pv_text_ext_merge` (function) `src/pv_container.c:340` `void pv_text_ext_merge(pv_text_ext *e, const css_style *cs)` -- Merges one ancestor's resolved css_style into ext, nearest ancestor first (a field * already set is not overwritten...
+- `css_has_hbox` (function) `src/pv_container.c:412` `int css_has_hbox(const css_style *cs)` -- True if the resolved style declares any HORIZONTAL box property, in either half of the <length-percentage>: `width...
+- `pv_mauto_of` (function) `src/pv_container.c:426` `int pv_mauto_of(const css_style *cs)` -- Pre-resolves the horizontal box (px) into a run's wire fields: l/r insets = padding + non-auto margin of each side...
+- `css_hbox_resolve` (function) `src/pv_container.c:433` `void css_hbox_resolve(const css_style *cs, pv_box_info *out)`
+- `css_has_position` (function) `src/pv_container.c:499` `static int css_has_position(const css_style *cs)` -- A real (non-static) position makes a block box-carrying too, so its position/insets/ * z-index ride the box-def tree...
+- `border_side_cleared` (function) `src/pv_container.c:506` `static int border_side_cleared(int width, int style)` -- A side whose border the author zeroed (`border:0`, `border-width:0`) or switched off * (`border:none`); an unset...
+- `pv_control_frame_cleared` (function) `src/pv_container.c:512` `int pv_control_frame_cleared(const css_style *cs)` -- The author cleared the control's frame on all four sides (pure): Firefox then paints * no native field chrome at all.
+- `ua_field_background` (function) `src/pv_container.c:524` `void ua_field_background(pv_box_def *d, int frame_cleared, int ua_color)` -- A text field whose author frame replaces the native chrome (frame cleared, a border or a radius: the painter then...
+- `css_has_boxdeco` (function) `src/pv_container.c:531` `int css_has_boxdeco(const css_style *cs)`
+- `cont_def_reset` (function) `src/pv_container.c:663` `static void cont_def_reset(pv_cont_def *d)` -- clip:rect(...) (2026-07-30): a positioned box with a clip rect needs the box def so paint_positioned_one can apply...
+- `cont_reg_init` (function) `src/pv_container.c:683` `int cont_reg_init(pv_container_reg *reg, size_t cap)` -- Allocates a registry of `cap` slots.
+- `cont_reg_free` (function) `src/pv_container.c:696` `void cont_reg_free(pv_container_reg *reg)`
+- `container_id` (function) `src/pv_container.c:702` `int container_id(pv_container_reg *reg, const lxb_dom_node_t *node)` -- free(reg->node); free(reg->def); reg->node = NULL; reg->def = NULL; return -1; } reg->cap = cap; return 0; } void...
+- `annotate_flow_run` (function) `src/pv_container.c:790` `void annotate_flow_run(pv_view *v, pv_container_reg *reg, pv_item_track *items,
+                 ...` -- Stamps the last run with its element's layout annotation: container membership and item slot, flex/grid item...
+- `after_pending_emit` (function) `src/pv_container.c:819` `pv_status after_pending_emit(pv_view *v, pv_container_reg *reg, pv_item_track *items,
+           ...`
+- `trying` (function) `src/pv_container.c:847` `* a real page passes without trying (slashdot's front page saturates it), and past
+ * it box_reg_...`
+- `box_reg_has` (function) `src/pv_container.c:876` `int box_reg_has(const pv_box_reg *r, const lxb_dom_node_t *node)`
+- `box_reg_free` (function) `src/pv_container.c:882` `void box_reg_free(pv_box_reg *r)`
+- `border_side_off` (function) `src/pv_container.c:888` `static int border_side_off(int style)`
+- `boxdef_from_style` (function) `src/pv_container.c:895` `static void boxdef_from_style(pv_box_def *d, const css_style *cs)` -- Fills *d (decoration + hbox + bg; parent_id defaults to -1) from a resolved style.
+- `here` (function) `src/pv_container.c:1006` `* always 0 here (the engine sizes boxes by their content). An intrinsic * keyword on the block axis (CSS Sizing 3...`
+- `glyphs` (function) `src/pv_container.c:1057` `* glyphs (the runs carry it as their fill source);`
+- `box_reg_id` (function) `src/pv_container.c:1155` `int box_reg_id(pv_box_reg *r, const lxb_dom_node_t *node, const css_style *cs,
+                  ...` -- Registers (or finds) the box for `node`. font_px is the element's COMPUTED font-size, needed because the user-agent...
+- `pseudo_box_reg` (function) `src/pv_container.c:1184` `int pseudo_box_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
+                          ...` -- Registers (or finds) the GENERATED box of el's ::before / ::after (which = CSS_PSEUDO_BEFORE / CSS_PSEUDO_AFTER)...
+- `pseudo_inline_reg` (function) `src/pv_container.c:1202` `int pseudo_inline_reg(pv_box_reg *r, const lxb_dom_node_t *el, int which,
+                      c...`
+- `pseudo_generates_box` (function) `src/pv_container.c:1228` `int pseudo_generates_box(const css_style *ps)` -- True iff a generated box paints or sizes something of its own: the same gate as any element's box, plus a declared...
+
+## src/pv_inline.c
+Depends on: `src/page_view_internal.h`
+- `is_bold_tag` (function) `src/pv_inline.c:20` `static int is_bold_tag(lxb_tag_id_t t)` -- Tags the user-agent sheet renders bold.
+- `is_italic_tag` (function) `src/pv_inline.c:25` `static int is_italic_tag(lxb_tag_id_t t)`
+- `is_mono_tag` (function) `src/pv_inline.c:31` `static int is_mono_tag(lxb_tag_id_t t)` -- Tags the UA sheet sets in monospace (HTML 15.3.4; <pre> is handled with its * white-space default).
+- `mono_generic_size` (function) `src/pv_inline.c:38` `void mono_generic_size(const pv_text_ext *ext, int *font_scale)` -- A bare generic monospace (the UA family of code/kbd/samp/tt/pre, or an author list that is exactly `monospace`)...
+- `is_inline_level_style` (function) `src/pv_inline.c:47` `static int is_inline_level_style(lxb_tag_id_t t, const css_style *cs)` -- Inline-level box (CSS 2.1 9.2.2): display inline or inline-block, or a tag the UA * sheet makes inline, and not...
+- `inline_raise` (function) `src/pv_inline.c:56` `static void inline_raise(const lxb_dom_node_t *p, const css_style *cs,
+                         c...` -- The baseline shift an inline element gives the text inside it (CSS 2.1 10.8.1), added to the one of the inline...
+- `inline_rel_shift` (function) `src/pv_inline.c:82` `static void inline_rel_shift(const css_style *cs, pv_text_ext *ext)` -- position:relative of an inline-level element (CSS 2.1 9.4.3): left wins over right, top over * bottom.
+- `in_mixed_line` (function) `src/pv_inline.c:91` `static int in_mixed_line(const lxb_dom_node_t *p, const css_sheet *sheet,
+                       ...` -- True when `p` shares a line with inline content: a sibling that is non-blank text * or an inline-level element.
+- `is_float_container_style` (function) `src/pv_inline.c:112` `static int is_float_container_style(const css_style *cs)` -- A FLOATED flex/grid container (in flow otherwise).
+- `row_lone_float_side` (function) `src/pv_inline.c:120` `static int row_lone_float_side(const lxb_dom_node_t *p, const css_sheet *sheet,
+                 ...` -- The float side of `p`'s LONE in-flow child when that child is a floated flex/grid * container and `p` has no text of...
+- `children_all_inline_block` (function) `src/pv_inline.c:139` `static int children_all_inline_block(const lxb_dom_node_t *p, const css_sheet *sheet,
+           ...`
+- `it` (function) `src/pv_inline.c:167` `* without it (minified markup) keeps the row gapless -- the mixed case is a known limit. */
+stati...`
+- `col_has_free_space` (function) `src/pv_inline.c:192` `static int col_has_free_space(const css_style *cs)` -- True iff a column can have FREE space on its main axis: a px height or a px min-height floor.
+- `flex_column_flows_as_block` (function) `src/pv_inline.c:197` `static int flex_column_flows_as_block(const lxb_dom_node_t *el, const css_style *cs,
+            ...`
+- `flex_column_flows_as_block_uncached` (function) `src/pv_inline.c:206` `static int flex_column_flows_as_block_uncached(const lxb_dom_node_t *el, const css_style *cs,
+   ...`
+- `fold_column_gap` (function) `src/pv_inline.c:274` `static void fold_column_gap(const lxb_dom_node_t *el, css_style *cs,
+                            ...` -- The gap of a column that flows as block (above) is the space BETWEEN its items (Flexbox 8.1), so every item but the...
+- `column_gap_candidate` (function) `src/pv_inline.c:299` `static int column_gap_candidate(const lxb_dom_node_t *el, const css_sheet *sheet,
+               ...` -- Cheap prefilter: could fold_column_gap change this element's style?
+- `is_layout_container` (function) `src/pv_inline.c:309` `int is_layout_container(const lxb_dom_node_t *el, const css_style *cs,
+                          ...` -- Cheap prefilter: could fold_column_gap change this element's style?
+- `css_has_hmargin` (function) `src/pv_inline.c:341` `static int css_has_hmargin(const css_style *cs)` -- A display:contents parent is transparent: the item belongs to the first * box-generating ancestor (Display 3 2.5).
+- `stops_decoration` (function) `src/pv_inline.c:352` `static int stops_decoration(const lxb_dom_node_t *p, const css_style *cs,
+                       ...` -- True when the decorations of p's ancestors do not reach its contents (CSS Text Decoration 3 2): an out-of-flow box...
+- `item_sizes_itself` (function) `src/pv_inline.c:388` `static int item_sizes_itself(const lxb_dom_node_t *el, const css_style *cs,
+                     ...`
+- `li_is_list_item` (function) `src/pv_inline.c:404` `int li_is_list_item(const lxb_dom_node_t *li, const css_sheet *sheet,
+                           ...` -- A marker is generated by a `display:list-item` box (CSS Lists 3 3.1), which is what the UA sheet makes an <li>; an...
+- `pv_element_has_before` (function) `src/pv_inline.c:481` `int pv_element_has_before(lxb_dom_node_t *n, const css_sheet *sheet,
+                            ...` -- True when the element's resolved style carries ::before generated content (spec/css.md ::before/::after: only...
+- `subtree_has_own_text` (function) `src/pv_inline.c:500` `int subtree_has_own_text(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                   ...` -- True when the subtree holds no non-blank text of its own outside skipped / hidden / closed-details subtrees...
+- `is_plain_wrapper` (function) `src/pv_inline.c:522` `static int is_plain_wrapper(const lxb_dom_node_t *c, const css_style *cs)` -- A plain wrapper: a generic container with no decoration and no size of its own, so * it adds nothing to its parent's...
+- `element_is_content_leaf_d` (function) `src/pv_inline.c:534` `static int element_is_content_leaf_d(const lxb_dom_node_t *n, const css_sheet *sheet,
+           ...`
+- `media_has_source` (function) `src/pv_inline.c:560` `int media_has_source(const lxb_dom_node_t *n)` -- Whether a <video>/<audio> names anything to play: its own `src`, or a <source> child with one.
+- `element_is_content_leaf` (function) `src/pv_inline.c:574` `int element_is_content_leaf(const lxb_dom_node_t *n, const css_sheet *sheet,
+                    ...`
+- `resolve_context` (function) `src/pv_inline.c:579` `void resolve_context(const lxb_dom_node_t *n, const lxb_dom_node_t *base,
+                       ...`
+- `node_tag` (function) `src/pv_inline.c:744` `&& node_tag(p) != LXB_TAG_TD && node_tag(p) != LXB_TAG_TH && is_inline_level_style(t, cs);`
+- `outermost` (function) `src/pv_inline.c:902` `* nearest IS the outermost (single-level float, old path). */ cont->float_oid = container_id(float_reg, p);`
+- `opens` (function) `src/pv_inline.c:961` `* painter applies it when the box opens (band/shared context) — seeding
+             * it onto ru...`
+- `css_inline_boxdeco` (function) `src/pv_inline.c:1018` `css_inline_boxdeco(cs) &&
+                           !is_layout_item(p, sheet, style_cache))`
+- `margins` (function) `src/pv_inline.c:1057` `* margins (boxdef_from_style) and the painter applies them when
+                         * it ope...`
+- `container` (function) `src/pv_inline.c:1192` `* membership in this container (and none in any container further out,
+                 * since i...`
+- `walk` (function) `src/pv_inline.c:1315` `* far on this walk (they are all inside this element). */
+
+                        /* The innermo...`
+- `float` (function) `src/pv_inline.c:1461` `* genuinely nested float (oid != id) takes the deferred-column path. */
+    if (cont->float_oid =...`
+- `collapse_ws` (function) `src/pv_inline.c:1505` `char *collapse_ws(const char *s, size_t n)` -- The DESCRIPTOR must learn it too: the presentation layer lays a container out from the table, so leaving the...
+- `pv_frame_marked` (function) `src/pv_inline.c:1526` `int pv_frame_marked(const lxb_dom_node_t *n)`
+- `parse_dim` (function) `src/pv_inline.c:1535` `int parse_dim(const lxb_char_t *s, size_t len)`
+
+## src/pv_live.c
+Depends on: `src/page_view_internal.h`
+- `pv_build_live` (function) `src/pv_live.c:10` `pv_status pv_build_live(const hp_document *doc, int js_enabled, int reader,
+                     ...`
+- `url` (function) `src/pv_live.c:35` `* fetches and drops url()/@-rules). A NULL sheet is treated as empty by the css * module, so OOM here degrades to...`
+- `inside` (function) `src/pv_live.c:126` `* page inside (the top one collapses with the first child's margin), so a * margin-only body stays box-less. */...`
+- `control` (function) `src/pv_live.c:446` `* caret_color tints the caret of the focused control (2026-07-10). */ pv_set_text_ext(v, &ctl_ext);`
+- `px` (function) `src/pv_live.c:639` `* the viewBox extent for intrinsic px (slashdot social-icon balloon). */
+                if (iw <...`
+- `height` (function) `src/pv_live.c:724` `* times its height (jkanime's donghuas/ovas panes). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+- `it` (function) `src/pv_live.c:765` `* pipeline never fetches it (render_doc/the painter look the frame up). */ int fr = snprintf(frame_src, sizeof...`
+- `downstream` (function) `src/pv_live.c:797` `* downstream (rp_evaluate rejects it). A bare <img> * with nothing to show keeps the old skip. */ const css_style...`
+- `block_id` (function) `src/pv_live.c:909` `* box block_id (spec/float.md §7d, slashdot rail): without an * anchor the layout layer cannot position it and it...`
+- `URL` (function) `src/pv_live.c:1051` `* path resolves it against the page URL (ln_resolve). */ lxb_dom_element_t *el = lxb_dom_interface_element(n);`
+- `content` (function) `src/pv_live.c:1120` `* gate is the SAME as for elements with content (is_block_like + * css_has_boxdeco): whether a box exists is decided...`
+- `block` (function) `src/pv_live.c:1347` `* block (Gecko): it never resolves as its own block here. */ int opens_line = block != n && (pending_break || block...`
+- `would` (function) `src/pv_live.c:1522` `* one its text would (bg), like the element's own text. */ pv_set_bgcolor(v, bg);`
+- `flow` (function) `src/pv_live.c:1569` `* it is removed from flow (CSS 2.1 9.7), so neither a block change nor * a pending break may flush the band through...`
+- `engine` (function) `src/pv_live.c:1700` `* layout engine (contiguous item gather) drops every cell onto its own row and
+         * a 2-col...`
+- `line` (function) `src/pv_live.c:1709` `* to paint an empty line (Wikipedia: 412 such runs = ~11000px of blank page);`
+
+## src/pv_media.c
+Depends on: `src/page_view_internal.h`
+- `present` (function) `src/pv_media.c:15` `* when no width descriptors are present (density-only or bare URLs). */
+void srcset_best_url(cons...`
+- `srcset_slot_width` (function) `src/pv_media.c:110` `int srcset_slot_width(const lxb_char_t *sizes, size_t slen,
+                              int vie...` -- Parses a sizes attribute ("(max-width: 600px) 100vw, 50vw") and returns the effective slot width in px for the given...
+- `dimensions` (function) `src/pv_media.c:156` `* viewport dimensions (data: inline detection, <picture> <source> scanning). */
+void srcset_first...`
+- `find_body` (function) `src/pv_media.c:188` `lxb_dom_node_t *find_body(lxb_dom_node_t *root)`
+- `find_root_els` (function) `src/pv_media.c:195` `pv_root_els find_root_els(lxb_dom_node_t *root)`
+- `root_style_dup` (function) `src/pv_media.c:208` `char *root_style_dup(const pv_root_els *roots)` -- css_media.root_style: <html>'s style attribute as a string.
+- `attributes` (function) `src/pv_media.c:224` `* carries those attributes (spec/css.md, "Root matcher"). */
+int root_els_match(void *ctx, const ...`
+- `string` (function) `src/pv_media.c:235` `* Returns a heap string (caller frees) or NULL when neither carries a class —
+ * NULL simply mean...`
+- `acquire_page_sheet` (function) `src/pv_media.c:271` `shc_sheet *acquire_page_sheet(lxb_dom_node_t *root, const char *extern_css,
+                     ...` -- The page's parsed sheet: collects the CSS text and every other parse input and asks the sheet cache for it (cache ==...
+- `forms_free` (function) `src/pv_media.c:310` `void forms_free(form_table *ft)`
+- `ascii_ieq` (function) `src/pv_media.c:317` `static int ascii_ieq(const char *s, const char *lit)` -- } free(root_scope); free(root_style); free(style_text); return sh; } void forms_free(form_table *ft) { for (size_t i...
+- `attr_dup` (function) `src/pv_media.c:329` `char *attr_dup(lxb_dom_element_t *el, const char *name, size_t namelen)` -- Owned NUL-terminated copy of an attribute value, or NULL when the attribute is * absent.
+- `forms_add` (function) `src/pv_media.c:338` `int forms_add(form_table *ft, const lxb_dom_node_t *node)` -- Owned NUL-terminated copy of an attribute value, or NULL when the attribute is * absent.
+- `form_for` (function) `src/pv_media.c:358` `int form_for(const form_table *ft, const lxb_dom_node_t *n,
+                    const lxb_dom_nod...` -- } lxb_dom_element_t *el = lxb_dom_interface_element((lxb_dom_node_t *)node); char *method = attr_dup(el, "method"...
+- `under_unrendered` (function) `src/pv_media.c:374` `static int under_unrendered(const lxb_dom_node_t *n, const lxb_dom_node_t *el)` -- Nonzero if a descendant text node sits under a non-rendered element (a <style> or <script> nested in the collected...
+- `collect_text` (function) `src/pv_media.c:387` `char *collect_text(const lxb_dom_node_t *el)` -- Concatenates the descendant text of el into an owned NUL-terminated string (the value of a <textarea> / the label of...
+- `classify_input` (function) `src/pv_media.c:411` `pv_input_type classify_input(const char *type)`
 
 ## src/pv_style.c
 Depends on: `src/page_view_internal.h`
@@ -298,172 +475,6 @@ Depends on: `include/sel_syntax.h`
 - `complex_sel` (function) `src/sel_syntax.c:207` `static size_t complex_sel(sx_in *in, size_t p, bool relative)` -- } } while (!ends_compound(in, p)) { unsigned char c = in->s[p]; if (c == '#' || c == '.') p = ident(in, p + 1); else...
 - `list` (function) `src/sel_syntax.c:227` `static size_t list(sx_in *in, size_t p, bool nested, bool relative)`
 - `sx_valid` (function) `src/sel_syntax.c:237` `int sx_valid(const char *s, size_t n)`
-
-## src/settings_page.c
-Depends on: `include/settings_page.h`
-- `put` (function) `src/settings_page.c:24` `static void put(stp_buf *o, const char *s)`
-- `putf` (function) `src/settings_page.c:33` `static void putf(stp_buf *o, const char *fmt, ...)`
-- `put_esc` (function) `src/settings_page.c:44` `static void put_esc(stp_buf *o, const char *s)`
-- `stp_cat_from_name` (function) `src/settings_page.c:85` `stp_cat stp_cat_from_name(const char *name, size_t n)`
-- `stp_cat_name` (function) `src/settings_page.c:92` `const char *stp_cat_name(stp_cat c)`
-- `is_lower_hex` (function) `src/settings_page.c:98` `static int is_lower_hex(char c)`
-- `token_shape` (function) `src/settings_page.c:100` `static int token_shape(const char *t)`
-- `stp_token_ok` (function) `src/settings_page.c:107` `int stp_token_ok(const char *a, const char *b)`
-- `stp_token_from_bytes` (function) `src/settings_page.c:114` `void stp_token_from_bytes(const unsigned char bytes[STP_TOKEN_LEN / 2], char out[STP_TOKEN_LEN + 1])`
-- `open_form` (function) `src/settings_page.c:202` `static void open_form(stp_buf *o, const stp_state *s, const char *marker)`
-- `checkbox` (function) `src/settings_page.c:209` `static void checkbox(stp_buf *o, const char *name, int on, const char *label, const char *sub)`
-- `radio` (function) `src/settings_page.c:216` `static void radio(stp_buf *o, const char *name, const char *value, int on, const char *label,
-   ...`
-- `open_section` (function) `src/settings_page.c:224` `static void open_section(stp_buf *o, const stp_state *s, stp_cat c)`
-- `section_general` (function) `src/settings_page.c:230` `static void section_general(stp_buf *o, const stp_state *s)`
-- `section_privacy` (function) `src/settings_page.c:255` `static void section_privacy(stp_buf *o, const stp_state *s, const idn_config *id)`
-- `section_network` (function) `src/settings_page.c:306` `static void section_network(stp_buf *o, const stp_state *s)`
-- `text_field` (function) `src/settings_page.c:319` `static void text_field(stp_buf *o, const char *label, const char *name, const char *value)`
-- `section_identity` (function) `src/settings_page.c:325` `static void section_identity(stp_buf *o, const stp_state *s, const idn_config *id)`
-- `section_about` (function) `src/settings_page.c:362` `static void section_about(stp_buf *o, const stp_state *s)`
-- `stp_render` (function) `src/settings_page.c:389` `size_t stp_render(const stp_state *s, char *out, size_t cap)`
-- `hexval` (function) `src/settings_page.c:430` `static int hexval(char c)`
-- `decode` (function) `src/settings_page.c:439` `static int decode(const char *s, size_t n, char *out, size_t cap)` -- Percent-decodes s[0..n) into out (cap bytes, terminated); '+' is a space.
-- `box_field` (function) `src/settings_page.c:475` `static int *box_field(stp_changes *c, unsigned bit)`
-- `is_identity_key` (function) `src/settings_page.c:487` `static int is_identity_key(const char *k)`
-- `stp_parse` (function) `src/settings_page.c:498` `void stp_parse(const char *query, const char *token, stp_changes *out)`
-
-## src/sha2.c
-Depends on: `include/sha2.h`
-- `sha_digest_len` (function) `src/sha2.c:12` `size_t sha_digest_len(sha_alg alg)`
-- `ieq` (function) `src/sha2.c:22` `static int ieq(const char *a, const char *b)`
-- `sha_alg_from_name` (function) `src/sha2.c:31` `int sha_alg_from_name(const char *name, sha_alg *out)`
-- `be32` (function) `src/sha2.c:40` `static uint32_t be32(const uint8_t *p)`
-- `be64` (function) `src/sha2.c:43` `static uint64_t be64(const uint8_t *p)`
-- `put32` (function) `src/sha2.c:44` `static void put32(uint8_t *p, uint32_t v)`
-- `put64` (function) `src/sha2.c:45` `static void put64(uint8_t *p, uint64_t v)`
-- `pad_tail` (function) `src/sha2.c:49` `static size_t pad_tail(uint8_t *blk, size_t bs, size_t lenbytes, const uint8_t *tail, size_t tl,
-...` -- Pads the tail of a message into at most two blocks of `bs` bytes with a `lenbytes`-byte * big-endian bit length.
-- `sha1_block` (function) `src/sha2.c:61` `static void sha1_block(uint32_t h[5], const uint8_t *p)`
-- `sha256_block` (function) `src/sha2.c:88` `static void sha256_block(uint32_t h[8], const uint8_t *p)`
-- `sha512_block` (function) `src/sha2.c:131` `static void sha512_block(uint64_t h[8], const uint8_t *p)`
-- `sha_digest` (function) `src/sha2.c:152` `int sha_digest(sha_alg alg, const void *data, size_t len, uint8_t *out)`
-
-## src/sheet_cache.c
-Depends on: `include/css_select.h`, `include/freedom_config.h`, `include/sheet_cache.h`
-- `shc_probe_match` (function) `src/sheet_cache.c:48` `static int shc_probe_match(void *ctx, const struct css_sel *sel)`
-- `shc_queries_free` (function) `src/sheet_cache.c:68` `static void shc_queries_free(shc_query *q, size_t n)`
-- `shc_dup` (function) `src/sheet_cache.c:73` `static char *shc_dup(const char *src, size_t len)`
-- `shc_sheet_destroy` (function) `src/sheet_cache.c:82` `static void shc_sheet_destroy(shc_sheet *s)`
-- `shc_new` (function) `src/sheet_cache.c:91` `shc_cache *shc_new(size_t max_text_bytes)`
-- `shc_release` (function) `src/sheet_cache.c:98` `void shc_release(shc_sheet *s)`
-- `shc_free` (function) `src/sheet_cache.c:103` `void shc_free(shc_cache *c)`
-- `shc_css` (function) `src/sheet_cache.c:109` `const css_sheet *shc_css(const shc_sheet *s)`
-- `shc_stats_get` (function) `src/sheet_cache.c:113` `void shc_stats_get(const shc_cache *c, shc_stats *out)`
-- `shc_key_matches` (function) `src/sheet_cache.c:119` `static int shc_key_matches(const shc_sheet *s, const shc_key *k)`
-- `shc_key_store` (function) `src/sheet_cache.c:141` `static int shc_key_store(shc_sheet *s, const shc_key *k)` -- Copies the static key into *s.
-- `shc_acquire` (function) `src/sheet_cache.c:165` `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key)`
-
-## src/smooth_scroll.c
-Depends on: `include/smooth_scroll.h`
-- `sms_init` (function) `src/smooth_scroll.c:7` `void sms_init(sms_state *s, double pos)`
-- `sms_jump` (function) `src/smooth_scroll.c:15` `void sms_jump(sms_state *s, double pos)`
-- `sms_retarget` (function) `src/smooth_scroll.c:21` `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms)`
-- `sms_sample` (function) `src/smooth_scroll.c:35` `double sms_sample(sms_state *s, double now_ms)`
-- `sms_goal` (function) `src/smooth_scroll.c:59` `double sms_goal(const sms_state *s)`
-- `sms_active` (function) `src/smooth_scroll.c:64` `int sms_active(const sms_state *s)`
-
-## src/style_set.c
-Depends on: `include/style_set.h`
-- `fnv1a` (function) `src/style_set.c:7` `static uint64_t fnv1a(const char *s, size_t n)`
-- `lower_ascii` (function) `src/style_set.c:13` `static int lower_ascii(int c)`
-- `has_layer` (function) `src/style_set.c:18` `static int has_layer(const char *s, size_t n)` -- #include <stdlib.h> #include <string.h> static uint64_t fnv1a(const char *s, size_t n) { uint64_t h =...
-- `sts_keep_mask` (function) `src/style_set.c:30` `size_t sts_keep_mask(const char *const *txt, const size_t *len, size_t n, unsigned char *keep)`
-
-## src/subreq_batch.c
-Depends on: `include/subreq_batch.h`
-- `dup_n` (function) `src/subreq_batch.c:38` `static char *dup_n(const char *s, size_t n)`
-- `res_clear` (function) `src/subreq_batch.c:47` `static void res_clear(sqb_res *r)`
-- `job_free` (function) `src/subreq_batch.c:52` `static void job_free(sqb_job *j)`
-- `batch_destroy` (function) `src/subreq_batch.c:59` `static void batch_destroy(sqb *b)`
-- `job_main` (function) `src/subreq_batch.c:66` `static void *job_main(void *arg)`
-- `sqb_new` (function) `src/subreq_batch.c:99` `sqb *sqb_new(int max_threads, sqb_run_fn run, void *ctx)`
-- `sqb_new_owned` (function) `src/subreq_batch.c:103` `sqb *sqb_new_owned(int max_threads, sqb_run_fn run, void *ctx, void (*free_ctx)(void *))`
-- `sqb_submit` (function) `src/subreq_batch.c:129` `int sqb_submit(sqb *b, int refused, const sqb_req *req)`
-- `sqb_count` (function) `src/subreq_batch.c:160` `size_t sqb_count(const sqb *b)`
-- `sqb_wait_all` (function) `src/subreq_batch.c:162` `void sqb_wait_all(sqb *b)`
-- `all_done_locked` (function) `src/subreq_batch.c:170` `static int all_done_locked(const sqb *b)`
-- `sqb_wait_ready` (function) `src/subreq_batch.c:175` `size_t sqb_wait_ready(sqb *b, long wait_ms, size_t *idx, size_t cap)`
-- `sqb_remove` (function) `src/subreq_batch.c:197` `void sqb_remove(sqb *b, const size_t *idx, size_t k)`
-- `sqb_result` (function) `src/subreq_batch.c:219` `const sqb_res *sqb_result(const sqb *b, size_t i)`
-- `sqb_reset` (function) `src/subreq_batch.c:223` `void sqb_reset(sqb *b)`
-- `sqb_abandon` (function) `src/subreq_batch.c:230` `void sqb_abandon(sqb *b)`
-- `sqb_free` (function) `src/subreq_batch.c:253` `void sqb_free(sqb *b)`
-
-## src/svg_paint.c
-Depends on: `include/css_color.h`, `include/freedom_config.h`, `include/svg_paint.h`
-- `svp_alpha` (function) `src/svg_paint.c:31` `static double svp_alpha(int opacity, int paint_opacity)` -- Resolves a shape's packed paint into an RGB triple.
-- `svp_rect_path` (function) `src/svg_paint.c:38` `static void svp_rect_path(cairo_t *cr, const sv_shape *sh)` -- r = (double)((c >> 16) & 0xFF) / 255.0; g = (double)((c >> 8) & 0xFF) / 255.0; b = (double)(c & 0xFF) / 255.0...
-- `svp_shape_path` (function) `src/svg_paint.c:73` `static void svp_shape_path(cairo_t *cr, const sv_image *img, const sv_shape *sh)`
-- `svp_draw_text` (function) `src/svg_paint.c:126` `static void svp_draw_text(cairo_t *cr, const sv_shape *sh, int current_rgb)`
-- `svp_draw` (function) `src/svg_paint.c:139` `void svp_draw(cairo_t *cr, const sv_image *img,
-              double x, double y, double w, doubl...`
-- `svp_draw_ex` (function) `src/svg_paint.c:144` `void svp_draw_ex(cairo_t *cr, const sv_image *img,
-                 double x, double y, double w,...`
-
-## src/svg_raster.c
-Depends on: `include/svg_paint.h`, `include/svg_raster.h`, `include/svg_render.h`
-- `sr_ws` (function) `src/svg_raster.c:14` `static int sr_ws(uint8_t c)`
-- `sr_skip_past` (function) `src/svg_raster.c:18` `static size_t sr_skip_past(const uint8_t *b, size_t i, size_t n, const char *end)` -- Skips past the first occurrence of the NUL-terminated `end` in b[i, n); returns * the index just after it, or n when...
-- `sr_sniff` (function) `src/svg_raster.c:25` `int sr_sniff(const uint8_t *bytes, size_t len)`
-- `sr_rasterize` (function) `src/svg_raster.c:50` `img_status sr_rasterize(const uint8_t *bytes, size_t len, img_pixels *out)`
-
-## src/svg_render.c
-Depends on: `include/css_color.h`, `include/svg_render.h`
-- `sv_is_space` (function) `src/svg_render.c:23` `static int sv_is_space(char c)`
-- `sv_is_digit` (function) `src/svg_render.c:27` `static int sv_is_digit(char c)`
-- `sv_lower` (function) `src/svg_render.c:29` `static char sv_lower(char c)`
-- `sv_span_eq` (function) `src/svg_render.c:34` `static int sv_span_eq(const char *s, size_t n, const char *lit)` -- /* --- small scanning helpers (no locale, no allocation) --- static int sv_is_space(char c) { return c == ' ' || c...
-- `sv_sep` (function) `src/svg_render.c:84` `static void sv_sep(const char *s, size_t n, size_t *i)` -- if (ev > 300) ev = 300; double m = pow(10.0, eneg ? -(double)ev : (double)ev); v *= m; p = q; } } if (neg) v = -v...
-- `sv_attr_get` (function) `src/svg_render.c:101` `static const char *sv_attr_get(const sv_attr *at, size_t nat, const char *name, size_t *len)` -- while (*i < n && sv_is_space(s[*i])) ++*i; } /* --- attribute lookup
-- `sv_attr_num` (function) `src/svg_render.c:110` `static double sv_attr_num(const sv_attr *at, size_t nat, const char *name, double dflt)` -- Numeric attribute, or `dflt` when absent/malformed.
-- `sv_mat_identity` (function) `src/svg_render.c:163` `static void sv_mat_identity(double *m)`
-- `sv_mat_mul` (function) `src/svg_render.c:168` `static void sv_mat_mul(const double *a, const double *b, double *out)` -- int    fill, stroke; double stroke_w; int    opacity, fill_opacity, stroke_opacity; int    fill_even_odd; int...
-- `sv_parse_transform` (function) `src/svg_render.c:181` `static void sv_parse_transform(const char *s, size_t n, double *m)` -- Parses a `transform` list and composes it onto ctx->m.
-- `sv_style_next` (function) `src/svg_render.c:240` `static int sv_style_next(const char *s, size_t n, size_t *i,
-                         const char ...` -- Reads one `name:value` declaration out of a style="" attribute.
-- `sv_apply_prop` (function) `src/svg_render.c:266` `static void sv_apply_prop(sv_ctx *ctx, const char *nm, size_t nl,
-                          const...` -- } ++*i; size_t vs = *i; while (*i < n && s[*i] != ';') ++*i; size_t ve = *i; while (ne > ns && sv_is_space(s[ne...
-- `id` (function) `src/svg_render.c:312` `* one optional class and one optional id (comma lists split);`
-- `sv_ident_ch` (function) `src/svg_render.c:331` `static int sv_ident_ch(char c)`
-- `sv_rule_selector` (function) `src/svg_render.c:337` `static int sv_rule_selector(const char *s, size_t n, sv_rule *r)` -- int         spec;               /* id 100, class 10, type 1 } sv_rule; typedef struct sv_sheet { sv_rule...
-- `sv_sheet_parse` (function) `src/svg_render.c:361` `static void sv_sheet_parse(sv_sheet *sh, const char *s, size_t n)` -- } while (i < n) { char k = s[i++]; size_t st = i; while (i < n && sv_ident_ch(s[i])) ++i; if (i == st) return 0; if...
-- `sv_sheet_collect` (function) `src/svg_render.c:404` `static void sv_sheet_collect(sv_sheet *sh, const char *m, size_t n)` -- for (size_t k = ps; k <= pe && sh->n < SV_MAX_RULES; ++k) { if (k == pe || s[k] == ',') { sv_rule r; if...
-- `sv_has_token` (function) `src/svg_render.c:421` `static int sv_has_token(const char *l, size_t ln, const char *t, size_t tl)` -- if (m[i] != '<' || !sv_span_eq(m + i + 1, 5, "style")) continue; if (sv_ident_ch(m[i + 6])) continue;           /*...
-- `sv_rule_matches` (function) `src/svg_render.c:432` `static int sv_rule_matches(const sv_rule *r, const char *name, size_t nl,
-                       ...`
-- `sv_apply_decls` (function) `src/svg_render.c:452` `static void sv_apply_decls(sv_ctx *ctx, const char *st, size_t sl)`
-- `sv_ctx_from_attrs` (function) `src/svg_render.c:464` `static void sv_ctx_from_attrs(sv_ctx *ctx, const sv_attr *at, size_t nat,
-                       ...` -- Folds every presentation attribute of the current tag, then the matching rules of the SVG's own <style> (ascending...
-- `sv_ctx_from_inline_root` (function) `src/svg_render.c:489` `static void sv_ctx_from_inline_root(sv_ctx *ctx, const sv_attr *at, size_t nat, const sv_sheet *sh)` -- The outer <svg> of inline markup: opacity and transform declared in its `style` belong to its CSS * box, which the...
-- `sv_new_shape` (function) `src/svg_render.c:503` `static sv_shape *sv_new_shape(sv_image *im, int kind, const sv_ctx *ctx)`
-- `sv_parse_points` (function) `src/svg_render.c:522` `static void sv_parse_points(sv_image *im, sv_shape *sh, const char *s, size_t n)` -- sh->fill = ctx->fill; sh->stroke = ctx->stroke; sh->stroke_w = ctx->stroke_w; sh->opacity = ctx->opacity...
-- `sv_new_seg` (function) `src/svg_render.c:542` `static sv_seg *sv_new_seg(sv_image *im, sv_shape *sh)`
-- `sv_seg_move` (function) `src/svg_render.c:550` `static int sv_seg_move(sv_image *im, sv_shape *sh, double x, double y)`
-- `sv_seg_line` (function) `src/svg_render.c:557` `static int sv_seg_line(sv_image *im, sv_shape *sh, double x, double y)`
-- `sv_seg_cubic` (function) `src/svg_render.c:564` `static int sv_seg_cubic(sv_image *im, sv_shape *sh,
-                        double x1, double y1,...`
-- `sv_arc_to_cubics` (function) `src/svg_render.c:578` `static int sv_arc_to_cubics(sv_image *im, sv_shape *sh,
-                            double x0, do...` -- Endpoint-parameterised elliptical arc -> up to 4 cubic segments (F.6.5 of the SVG spec).
-- `sv_flag` (function) `src/svg_render.c:656` `static int sv_flag(const char *s, size_t n, size_t *i, double *out)` -- An arc flag (SVG 1.1 path grammar): exactly one '0' or '1' character, with no separator required after it -- `a5 5 0...
-- `sv_parse_path` (function) `src/svg_render.c:667` `static void sv_parse_path(sv_image *im, sv_shape *sh, const char *s, size_t n)` -- Parses path data.
-- `point` (function) `src/svg_render.c:746` `* current point (SVG 8.3.6). */ int had = (prev == 'C' || prev == 'c' || prev == 'S' || prev == 's');`
-- `sv_is_dropped_element` (function) `src/svg_render.c:825` `static int sv_is_dropped_element(const char *name, size_t n)` -- True for elements whose whole subtree is dropped. <image>/<use>/<foreignObject> can name external resources...
-- `sv_scan_attrs` (function) `src/svg_render.c:837` `static void sv_scan_attrs(const char *s, size_t n, size_t *i,
-                          sv_attr *...` -- Scans the attributes of a tag whose body starts at s[*i] (just past the name). * Stops at '>' and reports whether...
-- `sv_skip_subtree` (function) `src/svg_render.c:883` `static void sv_skip_subtree(const char *s, size_t n, size_t *i, const char *name, size_t nlen)` -- Skips to just past the matching close tag of `name`, honouring nesting.
-- `sv_collect_text` (function) `src/svg_render.c:915` `static void sv_collect_text(const char *s, size_t n, size_t *i, char *dst, size_t cap)` -- Collects the literal text of the element that just opened, up to its close tag, * into a bounded buffer.
-- `sv_fit` (function) `src/svg_render.c:933` `void sv_fit(const sv_image *img, double dw, double dh,
-            double *scale, double *off_x, ...`
-- `sv_parse` (function) `src/svg_render.c:957` `sv_status sv_parse(const char *markup, size_t len, sv_image *out)`
-- `sv_parse_ex` (function) `src/svg_render.c:961` `sv_status sv_parse_ex(const char *markup, size_t len, sv_image *out, int root_fill)`
-- `sv_parse_root` (function) `src/svg_render.c:965` `static sv_status sv_parse_root(const char *markup, size_t len, sv_image *out, int root_fill,
-    ...`
 
 
 Next: [API_p18.md](API_p18.md)

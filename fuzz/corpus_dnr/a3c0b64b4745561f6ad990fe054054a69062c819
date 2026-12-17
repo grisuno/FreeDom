@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.tedParty"}},{"id":2,"prity":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|http/:s/a.test/test","resourceTypes":["main_frame"]}},{"id":8,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"b*1.lijs|"}}]
+https://x.ads.test/lib1.s?q
+https://a.ssl./p
+

@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||JSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSStestSSSSSSSSSSSiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiSSSSSSS://adsSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSKSSSSSSSiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiSSSS.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"prior":{"type":"redirec|"}}]
+https://.aty.yokoh
+https://a.test/p
+

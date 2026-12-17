@@ -307,6 +307,70 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
   - `_POSIX_C_SOURCE` (macro, line 11) `#define _POSIX_C_SOURCE`
 - Depends on: `include/disk_store.h`, `include/local_store.h`, `include/util.h`
 
+## src/dnr.c
+- Doc: Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `dlist` (struct, line 23)
+  - `rule` (struct, line 25)
+  - `hkey` (struct, line 35)
+  - `hindex` (struct, line 37)
+  - `dnr_engine` (struct, line 39)
+  - `ctx` (struct, line 475)
+  - `best` (struct, line 517)
+  - `n` (type_alias, line 22) `typedef struct dlist { size_t off, n;`
+  - `priority` (type_alias, line 24) `typedef struct rule { int id, ext, priority;`
+  - `h` (type_alias, line 34) `typedef struct hkey { uint64_t h;`
+  - `rank` (type_alias, line 516) `typedef struct best { int set, prio, rank;`
+  - `act_rank` (function, line 17) `static int act_rank(int a)`
+  - `dnr_type_from_name` (function, line 58) `int dnr_type_from_name(const char *name)`
+  - `method_bit` (function, line 64) `static unsigned method_bit(const char *m)`
+  - `grow` (function, line 75) `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
+  - `arena_put` (function, line 88) `static size_t arena_put(dnr_engine *e, const char *s, size_t len, int lower)`
+  - `dnr_new` (function, line 101) `dnr_engine *dnr_new(void)`
+  - `dnr_rule_count` (function, line 103) `size_t dnr_rule_count(const dnr_engine *e)`
+  - `hindex_free` (function, line 105) `static void hindex_free(hindex *x)`
+  - `dnr_free` (function, line 107) `void dnr_free(dnr_engine *e)`
+  - `ascii_printable` (function, line 121) `static int ascii_printable(const char *s, size_t n)`
+  - `str_cmp` (function, line 126) `static int str_cmp(const void *a, const void *b)`
+  - `parse_domains` (function, line 129) `static int parse_domains(dnr_engine *e, const jsl_doc *d, int obj, const char *key, dlist *out, i...`
+  - `parse_types` (function, line 168) `static int parse_types(const jsl_doc *d, int obj, const char *key, uint32_t *mask, int *present)`
+  - `parse_methods` (function, line 188) `static int parse_methods(const jsl_doc *d, int obj, const char *key, uint32_t *mask)`
+  - `int_field` (function, line 207) `static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *out)`
+  - `parse_rule` (function, line 218) `static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r)`
+  - `dnr_add_rules` (function, line 289) `long dnr_add_rules(dnr_engine *e, int ext, const char *json, size_t len)`
+  - `fnv` (function, line 312) `static uint64_t fnv(const char *s, size_t n)`
+  - `is_tok` (function, line 318) `static int is_tok(char c)`
+  - `hput` (function, line 320) `static int hput(hindex *x, uint64_t h, uint32_t rule_i)`
+  - `hkey_cmp` (function, line 328) `static int hkey_cmp(const void *a, const void *b)`
+  - `hlower` (function, line 334) `static size_t hlower(const hindex *x, uint64_t h)`
+  - `best_token` (function, line 344) `static int best_token(const rule *r, const char *body, size_t *ts, size_t *tl)`
+  - `dnr_finish` (function, line 360) `int dnr_finish(dnr_engine *e)`
+  - `is_sep` (function, line 397) `static int is_sep(unsigned char c)`
+  - `fold` (function, line 402) `static unsigned char fold(unsigned char c, int cs)`
+  - `glob_at` (function, line 406) `static int glob_at(const char *body, size_t m, const char *u, size_t s0, size_t n, int lead, int ...`
+  - `host_range` (function, line 425) `static int host_range(const char *u, size_t n, size_t *hs, size_t *he)`
+  - `filter_match` (function, line 445) `static int filter_match(const char *body, int left, int domain, int right, int cs, const char *u)`
+  - `dnr_url_filter_match` (function, line 459) `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url)`
+  - `list_has` (function, line 484) `static int list_has(const dnr_engine *e, const dlist *l, const char *host)`
+  - `rule_matches` (function, line 501) `static int rule_matches(const dnr_engine *e, const rule *r, const ctx *c)`
+  - `consider` (function, line 519) `static void consider(best *b, const rule *r)`
+  - `eval_rule` (function, line 530) `static void eval_rule(const dnr_engine *e, uint32_t i, const ctx *c, best *per_ext, int only_allo...`
+  - `lookup` (function, line 536) `static void lookup(const dnr_engine *e, const hindex *x, uint64_t h, const ctx *c, best *pe, int ...`
+  - `host_suffixes` (function, line 540) `static void host_suffixes(const dnr_engine *e, const hindex *x, const char *host, const ctx *c, b...`
+  - `collect` (function, line 549) `static void collect(const dnr_engine *e, const ctx *c, best *pe, int oaa, int slow)`
+  - `host_of` (function, line 573) `static int host_of(const char *url, char *out)`
+  - `ctx_init` (function, line 581) `static int ctx_init(ctx *c, const char *url, const char *init, dnr_type type, const char *method)`
+  - `decide` (function, line 597) `static dnr_result decide(const dnr_engine *e, const dnr_request *req, int slow)`
+  - `dnr_decide` (function, line 639) `dnr_result dnr_decide(const dnr_engine *e, const dnr_request *req)`
+  - `dnr_decide_slow` (function, line 641) `dnr_result dnr_decide_slow(const dnr_engine *e, const dnr_request *req)`
+  - `dnr_redirect_paths` (function, line 643) `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap)`
+  - `DNR_MAX_EXTS` (macro, line 10) `#define DNR_MAX_EXTS`
+  - `DNR_HOST_MAX` (macro, line 11) `#define DNR_HOST_MAX`
+  - `DNR_RULES_FILE` (macro, line 12) `#define DNR_RULES_FILE`
+- Depends on: `include/dnr.h`, `include/json_lite.h`, `include/request_policy.h`
+
 ## src/doc_title.c
 - Doc: doc_title -- the <title> of a received document that has not been laid out yet.
 - Layer: utility
@@ -430,69 +494,6 @@ static dom_node_id qs_walk(const dom_inde...`
   - `DOM_QS_MAX_SELECTORS` (macro, line 448) `#define DOM_QS_MAX_SELECTORS`
   - `IH_BLOCK_SIZE` (macro, line 916) `#define IH_BLOCK_SIZE`
 - Depends on: `include/css_chain.h`, `include/css_select.h`, `include/dom.h`, `include/html_parse.h`, `include/util.h`
-
-## src/dom_debug.c
-- Doc: dd_cursor: Bounded write cursor: `pos` bytes are committed to `out` (always leaving room for the...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `dd_cursor` (struct, line 24)
-  - `dd_putc` (function, line 31) `static void dd_putc(dd_cursor *c, char ch)`
-  - `dd_emit` (function, line 36) `static void dd_emit(dd_cursor *c, const char *s, size_t len)`
-  - `dd_puts` (function, line 40) `static void dd_puts(dd_cursor *c, const char *s)`
-  - `dd_printf` (function, line 48) `static void dd_printf(dd_cursor *c, const char *fmt, ...)`
-  - `dd_w` (function, line 80) `static int dd_w(int v)`
-  - `dd_color` (function, line 83) `static void dd_color(dd_cursor *c, int rgb)`
-  - `dd_display_name` (function, line 88) `static const char *dd_display_name(int d)`
-  - `dd_justify_name` (function, line 96) `static const char *dd_justify_name(int j)`
-  - `dd_align_name` (function, line 108) `static const char *dd_align_name(int a)`
-  - `dd_position_name` (function, line 118) `static const char *dd_position_name(int p)`
-  - `dd_visibility_name` (function, line 129) `static const char *dd_visibility_name(int v)`
-  - `dd_mix_blend_name` (function, line 137) `static const char *dd_mix_blend_name(int m)`
-  - `dd_overflow_name` (function, line 157) `static const char *dd_overflow_name(int o)`
-  - `dd_cursor_name` (function, line 166) `static const char *dd_cursor_name(int c)`
-  - `dd_text_overflow_name` (function, line 199) `static const char *dd_text_overflow_name(int t)`
-  - `dd_inset` (function, line 204) `static int dd_inset(int v)`
-  - `dd_object_fit_name` (function, line 208) `static const char *dd_object_fit_name(int o)`
-  - `dd_image_rendering_name` (function, line 219) `static const char *dd_image_rendering_name(int r)`
-  - `dd_border_style_name` (function, line 228) `static const char *dd_border_style_name(int s)`
-  - `dd_box_line` (function, line 261) `static void dd_box_line(dd_cursor *c, size_t id, const pv_box_def *b)`
-  - `dd_block_line` (function, line 323) `static void dd_block_line(dd_cursor *c, size_t i, const rd_block *b)`
-  - `dd_format` (function, line 400) `size_t dd_format(const rd_doc *doc, char *out, size_t cap)`
-  - `dd_format_css` (function, line 432) `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap)`
-- Depends on: `include/box_style.h`, `include/css.h`, `include/dom_debug.h`, `include/flex_layout.h`, `include/page_view.h`
-
-## src/download.c
-- Doc: lc: download — pure helpers for "save this resource to disk".
-- Layer: utility
-- Language: c
-- Symbols:
-  - `lc` (function, line 13) `static int lc(int c)`
-  - `ci_find` (function, line 19) `static const char *ci_find(const char *hay, const char *needle)`
-  - `media_type` (function, line 33) `static void media_type(const char *content_type, char *buf, size_t bufsz)`
-  - `dl_should_download` (function, line 47) `int dl_should_download(const char *content_type, const char *content_disposition)`
-  - `dl_ext_for_type` (function, line 58) `const char *dl_ext_for_type(const char *content_type)`
-  - `copy_span` (function, line 85) `static void copy_span(const char *src, const char *end, char *buf, size_t bufsz)`
-  - `extract_disposition_name` (function, line 96) `static int extract_disposition_name(const char *cd, char *buf, size_t bufsz)`
-  - `extract_url_name` (function, line 134) `static int extract_url_name(const char *url, char *buf, size_t bufsz)`
-  - `has_extension` (function, line 148) `static int has_extension(const char *name)`
-  - `dl_pick_name` (function, line 153) `dl_status dl_pick_name(const char *url, const char *content_disposition,
-                       c...`
-  - `dl_build_path` (function, line 195) `dl_status dl_build_path(const char *dir, const char *name, char *out, size_t outsz)`
-  - `dl_check_size` (function, line 213) `dl_status dl_check_size(size_t len)`
-- Depends on: `include/download.h`, `include/pdf_export.h`
-
-## src/exact_key.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `ek_init` (function, line 6) `void ek_init(ek_key *k)`
-  - `ek_reset` (function, line 13) `void ek_reset(ek_key *k)`
-  - `ek_put` (function, line 19) `void ek_put(ek_key *k, const void *p, size_t len)`
-  - `ek_equal` (function, line 36) `int ek_equal(const ek_key *a, const ek_key *b)`
-  - `ek_swap` (function, line 41) `void ek_swap(ek_key *a, ek_key *b)`
-  - `ek_free` (function, line 48) `void ek_free(ek_key *k)`
-- Depends on: `include/exact_key.h`
 
 
 Next: [KB_src_p5.md](KB_src_p5.md)

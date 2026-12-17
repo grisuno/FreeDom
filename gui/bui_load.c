@@ -940,6 +940,7 @@ static int gui_sub_prepare(browser_window *w, const char *top, int trusted, int 
         hb_is_allowlisted(w->js_hosts, host), w->impersonate_optin);
     p->cfg = cfg;
     gui_sub_from(p, top, trusted, w->cur_rpolicy);
+    p->wx = w->webext;
     if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
     return gui_sub_own(p);
 }
@@ -950,6 +951,26 @@ static int gui_sub_perform(gui_sub_prep *p, const char *method, const void *body
                            char **out_ctype) {
     const char *abs = p->ln.target;
     int dg = 0;
+    /* The extensions' declarativeNetRequest rules (spec/dnr.md): a blocked request never leaves;
+     * a redirect is served from the extension's own file, still without the network. */
+    dnr_result dr = wxs_net_decide(p->wx, abs, p->from[0] ? p->from : NULL, (int)p->cfg.dest, method);
+    if (dr.verdict != DNR_PASS && getenv("FREEDOM_TRACE_FETCH") != NULL)
+        fprintf(stderr, "fetch[gui] %s -> %s by extension rule %d\n", abs,
+                dr.verdict == DNR_BLOCK ? "blocked" : "redirected", dr.rule_id);
+    if (dr.verdict == DNR_BLOCK) return -1;
+    if (dr.verdict == DNR_REDIRECT) {
+        size_t n = 0;
+        const char *b = wxs_redirect_body(p->wx, dr.ext, dr.path, &n);
+        char *rb = b ? (char *)malloc(n + 1) : NULL;
+        if (rb == NULL) return -1;
+        memcpy(rb, b, n);
+        rb[n] = '\0';
+        *out_status = 200;
+        *out_body = rb;
+        *out_body_len = n;
+        *out_ctype = strdup(wxs_mime_of(dr.path));
+        return 0;
+    }
     p->cfg.extra_headers = tab_inflight_request_headers();   /* the page's own XHR/fetch headers */
     sf_response resp; memset(&resp, 0, sizeof resp);
     int is_post = (method != NULL && (strcmp(method, "POST") == 0 || strcmp(method, "post") == 0));
@@ -1065,6 +1086,7 @@ static int gui_image_prepare(browser_window *w, const char *top, const char *url
                          && hb_is_allowlisted(w->hosts, phost) && hb_is_allowlisted(w->js_hosts, phost),
                  w->cur_rpolicy);
     p->cfg.dest = RQM_IMAGE;
+    p->wx = w->webext;
     if (rp_host_of(top, p->part, sizeof p->part) != 0) p->part[0] = '\0';
     return gui_sub_own(p);
 }
@@ -1129,6 +1151,20 @@ int prepare_fetch(browser_window *w, const char *url, sf_config *cfg,
             "Lists are read from $FREEDOM_HOSTS_DIR, ~/.config/freedom, and the lists shipped with the binary\n"
             "in /etc/hosts format (one domain per line, or '0.0.0.0 domain').",
             host);
+        return 0;
+    }
+
+    /* An extension's declarativeNetRequest rule for the document itself (spec/dnr.md): a
+     * main_frame block -- or a redirect, whose extension page Freedom does not serve yet --
+     * stops the navigation and says who asked for it. */
+    dnr_result dr = wxs_net_decide(w->webext, url, NULL, RQM_DOCUMENT, "GET");
+    if (dr.verdict != DNR_PASS) {
+        const char *who = wxs_name(w->webext, (size_t)dr.ext);
+        snprintf(pr->err, sizeof pr->err,
+            "Blocked '%s' by the extension '%s' (rule %d).\n\n"
+            "An extension you installed lists this page in its network rules.\n"
+            "To load it anyway, remove or disable that extension and reload.",
+            have_host ? host : url, who ? who : "?", dr.rule_id);
         return 0;
     }
 

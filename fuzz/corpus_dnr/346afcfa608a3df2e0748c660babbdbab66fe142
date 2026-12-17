@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomainlFilter":"|htiiiiiiiiiiiiiiiiiect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"b*1.lijs|"}}]
+https://x.ads.test/lib1.s?q
+https://a.ssl./pnn1nn~a\nn:n\nnn~a£Nn~a\n:n\na\nn\"za\nn\nn\"~a\nn\nna\n:n\nzn~ate\n:n://\nzn~ann~a\n:n\nnn~a£nn~a\nn\nna\n:n\nnn~a£Nn~a\n:n\na\nn\"za\nn\nn\"~a\nn\nna\na\n:n\faa\nn1nn~a\nn:n\nnn~a£Nn~a\n:n\na\nn\"za\nn\nn\"~aa\nn:n\nnn~a£Nn~a\n:n\na\nn\"za\nn\nn\"~a\nn\naa\nn0nn~a\nn:n\nnn~a£Nn~a\n:n\na\nn\"za\nn\nn\"~a\nn\nna\n:n\nzn~ate\n:n://\nzn~ann~a\n:n\nnn~a£nn~a\nn\nna\n:n\nnn~a£Nn~a\n:n\na\nn\"za\nn\nn\"
+

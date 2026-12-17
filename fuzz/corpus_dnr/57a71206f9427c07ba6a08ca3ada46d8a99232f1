@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainTy™e":"thirdParty"}},{"id":2,"pr":2,"priori":{"type":"allow"},"condition":{"requestDoma—ns":["x.ads.test"]}},{"id":3,"act":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainTy™e":"thirdParty"}},{"id":2,"priori":{"type":"allow"},"conondition":{"requestDomains":["x.ads.tet"]}},{"id":3,"act":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainTy™e":"thirdParty"}},{"id":2,"priori":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"ur":"ib*.js|"}}]
+https:/[x.ads.test://x.ads.test/lib0.js33333333333333333333333333333333333333333?q
+htt:p//sawsgloa.test/p
+

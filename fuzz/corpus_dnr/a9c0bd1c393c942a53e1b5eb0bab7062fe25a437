@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["!.tast"],"domainType":"thirdParty"}},{"id":2,"priority":2,"actd":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["!.tasT"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"reilter":"/lib*.js|"}}]
+https://x.aaction":{"type":"red.js|"/a.ion":{"type":"allow"},"condition":{"rekuestDomains":["x.ads.test"]}:{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"re.test/lib1.js?‰
+@ttps://a.ssl./p
+

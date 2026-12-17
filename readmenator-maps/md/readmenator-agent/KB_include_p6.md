@@ -1,6 +1,26 @@
 # Subsystem: include (page 6 of 9)
 Previous: [KB_include_p5.md](KB_include_p5.md)
 
+## include/media_decoder.h
+- Doc: md_cmd: Communicates with the parent over two pipes: out_fd: decoder → parent (frames, stream...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `md_pacer` (struct, line 70)
+  - `md_cmd` (enum, line 29)
+  - `md_resp` (enum, line 41)
+  - `epoch_ms` (type_alias, line 69) `typedef struct md_pacer { uint64_t epoch_ms;`
+  - `md_pace_due_ms` (function, line 82) `static inline uint64_t md_pace_due_ms(md_pacer *p, uint64_t now_ms,
+                             ...`
+  - `media_decoder_run` (function, line 102) `void media_decoder_run(int out_fd, int cmd_fd);`
+  - `media_decoder_spawn` (function, line 107) `int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd);`
+  - `FREEDOM_MEDIA_DECODER_H` (macro, line 2) `#define FREEDOM_MEDIA_DECODER_H`
+  - `MD_MAX_SEGMENT_BYTES` (macro, line 49) `#define MD_MAX_SEGMENT_BYTES`
+  - `MD_PACE_MAX_LAG_MS` (macro, line 61) `#define MD_PACE_MAX_LAG_MS`
+  - `MD_PACE_MAX_STEP_MS` (macro, line 65) `#define MD_PACE_MAX_STEP_MS`
+  - `MD_MAX_CATCHUP_READS` (macro, line 68) `#define MD_MAX_CATCHUP_READS`
+- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/media_decoder.c`, `src/media_frames_run.c`, `src/mse_player.c`, `tests/test_media_decoder.c`, `tests/test_media_frames.c`
+
 ## include/media_frames.h
 - Doc: mf_frame: media_frames -- bounded decoded video frames for drawImage(video) on trusted pages...
 - Layer: utility
@@ -457,41 +477,6 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `PQS_CT_LEN` (macro, line 22) `#define PQS_CT_LEN`
 - Depends on: `include/local_store.h`
 - Imported by: `src/http_cache.c`, `src/pq_seal.c`, `tests/test_pq_seal.c`
-
-## include/prefetch.h
-- Doc: pf_ref: One scanned reference. url is the RAW attribute value (the policy-gated fetcher *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `pf_ref` (struct, line 43)
-  - `pf_list` (struct, line 54)
-  - `pf_job` (struct, line 81)
-  - `pf_pool` (struct, line 92)
-  - `pf_gated_fetch` (struct, line 161)
-  - `pf_kind` (enum, line 35)
-  - `pf_job_state` (enum, line 74)
-  - `kind` (type_alias, line 43) `typedef struct pf_ref { pf_kind kind;`
-  - `refs` (type_alias, line 53) `typedef struct pf_list { pf_ref refs[PF_MAX_REFS];`
-  - `jobs` (type_alias, line 91) `typedef struct pf_pool { pf_job jobs[PF_MAX_JOBS];`
-  - `inner` (type_alias, line 161) `typedef struct pf_gated_fetch { pf_fetch_fn inner;`
-  - `pf_scan` (function, line 63) `int pf_scan(const char *html, size_t len, pf_list *out);`
-  - `pf_list_free` (function, line 64) `void pf_list_free(pf_list *l);`
-  - `specifiers` (function, line 112) `* specifiers (each < PF_SPEC_MAX) into out[k] and returns how many. Pure. */ size_t pf_scan_imports(const char *js...`
-  - `pf_find_importmap` (function, line 117) `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n);`
-  - `started` (function, line 123) `* to fetch or no thread started (the caller fetches serially). */ int pf_pool_start_page(pf_pool *p, const char...`
-  - `pf_pool_add` (function, line 129) `int pf_pool_add(pf_pool *p, const char *url);`
-  - `fetch` (function, line 134) `* claiming jobs and running fetch(ctx, "GET", url, ...). Returns 0 on success or * -1 when no thread could start...`
-  - `pf_pool_take` (function, line 147) `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype);`
-  - `pf_pool_finish` (function, line 153) `void pf_pool_finish(pf_pool *p);`
-  - `pool` (function, line 157) `* whose URL is pooled is served from the pool (a failed prefetch propagates the * failure -- never refetched);`
-  - `pf_pooled_fetch` (function, line 167) `int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
-  - `FREEDOM_PREFETCH_H` (macro, line 2) `#define FREEDOM_PREFETCH_H`
-  - `PF_MAX_REFS` (macro, line 48) `#define PF_MAX_REFS`
-  - `PF_MAX_THREADS` (macro, line 49) `#define PF_MAX_THREADS`
-  - `PF_MAX_JOBS` (macro, line 50) `#define PF_MAX_JOBS`
-  - `PF_MAX_IMPORTS` (macro, line 51) `#define PF_MAX_IMPORTS`
-  - `PF_SPEC_MAX` (macro, line 52) `#define PF_SPEC_MAX`
-- Imported by: `fuzz/fuzz_prefetch.c`, `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/prefetch.c`, `tests/test_prefetch.c`
 
 
 Next: [KB_include_p7.md](KB_include_p7.md)

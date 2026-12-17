@@ -1,5 +1,5 @@
-# API (page 1 of 19)
-Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md)
+# API (page 1 of 20)
+Pages: [API.md](API.md), [API_p2.md](API_p2.md), [API_p3.md](API_p3.md), [API_p4.md](API_p4.md), [API_p5.md](API_p5.md), [API_p6.md](API_p6.md), [API_p7.md](API_p7.md), [API_p8.md](API_p8.md), [API_p9.md](API_p9.md), [API_p10.md](API_p10.md), [API_p11.md](API_p11.md), [API_p12.md](API_p12.md), [API_p13.md](API_p13.md), [API_p14.md](API_p14.md), [API_p15.md](API_p15.md), [API_p16.md](API_p16.md), [API_p17.md](API_p17.md), [API_p18.md](API_p18.md), [API_p19.md](API_p19.md), [API_p20.md](API_p20.md)
 
 ## app.py
 - `read_fuzz_stats` (function) `app.py:30` `def read_fuzz_stats()` -- Reads the current status of the active AFL++ fuzzing session.
@@ -77,6 +77,13 @@ Depends on: `include/css_nest.h`
 Depends on: `include/data_url.h`
 - `worker` (function) `fuzz/fuzz_data_url.c:6` `* confined tab worker (OP_DECODE_IMAGE_B64) on bytes the parent only sliced, never
  * interpreted...`
+
+## fuzz/fuzz_dnr.c
+Depends on: `include/dnr.h`
+- `lo` (function) `fuzz/fuzz_dnr.c:17` `static unsigned char lo(unsigned char c)`
+- `ref_glob` (function) `fuzz/fuzz_dnr.c:20` `static int ref_glob(const char *b, size_t m, const char *u, size_t s0, size_t n, int lead, int tr...` -- #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include <string.h> #include "dnr.h" static int...
+- `ref_match` (function) `fuzz/fuzz_dnr.c:38` `static int ref_match(const char *f, const char *u)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_dnr.c:62` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 ## fuzz/fuzz_doc_title.c
 Depends on: `include/doc_title.h`

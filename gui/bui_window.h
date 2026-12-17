@@ -800,6 +800,7 @@ typedef struct gui_sub_prep {
     char       part[256];          /* cache partition (page host); "" = uncached */
     char       own[5][512];        /* what cfg points at: the window may change it meanwhile */
     char       from[RQM_REFERER_MAX]; /* cfg.referrer_url: the document that asks */
+    const wxs_store *wx;           /* the extensions' network rules (read-only after load) */
 } gui_sub_prep;
 
 /* The page's DEFERRED XHR/fetch (tab_set_async_fetcher, spec/subreq_async.md): one per page,

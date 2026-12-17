@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFiltjr":"||ads.test^","iins":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlfilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFliter":"/lib*.js|"}}]
+https://x.lib1.js?q
+httpä≈//a.test/p
+

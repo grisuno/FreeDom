@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"ie":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+https://a.test/p
+

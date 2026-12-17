@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"u2lFilteromaie":"thirdParty"}},{"id":2,"lrior:ty":2,"action":{"type":"allow"},"condition":{"requestDoì•ins":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"conditio-":{"urlFiltespe":"block"},"condition":{"urlêma[ie":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFmmter":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+https://a.test/p
+

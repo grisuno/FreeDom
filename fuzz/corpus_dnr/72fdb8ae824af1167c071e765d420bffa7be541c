@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter**":"||ads.test^","initiatorDomains":["st"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|httÿÿz²>¿åRpsirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+https://a.test/p
+

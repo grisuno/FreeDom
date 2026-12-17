@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "dnr.h"
 #include "host_conf.h"
 
 #ifdef __cplusplus
@@ -38,6 +39,21 @@ uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_
 /* 1 when some extension has CSS for a load of url (wc_input.ext_styles): the user's own styles open
  * the page's presentation, never its network (spec/webext.md section 6). */
 int wxs_styles(const wxs_store *s, const char *url, int is_frame);
+
+/* The network verdict of the extensions' declarativeNetRequest rules for a request the
+ * parent is about to make (spec/dnr.md): dest is an rqm_dest, initiator the asking document
+ * (NULL = the user), method NULL = GET. A NULL store passes. */
+dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, const char *method);
+
+/* The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borrowed, NULL
+ * when the extension does not ship that file. */
+const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len);
+
+/* The Content-Type a redirect target is served with, by its file extension. */
+const char *wxs_mime_of(const char *path);
+
+/* Number of network rules the extensions brought. */
+size_t wxs_net_rule_count(const wxs_store *s);
 
 /* Idempotent on NULL. */
 void wxs_free(wxs_store *s);

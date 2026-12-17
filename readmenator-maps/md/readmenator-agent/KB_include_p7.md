@@ -1,6 +1,41 @@
 # Subsystem: include (page 7 of 9)
 Previous: [KB_include_p6.md](KB_include_p6.md)
 
+## include/prefetch.h
+- Doc: pf_ref: One scanned reference. url is the RAW attribute value (the policy-gated fetcher *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `pf_ref` (struct, line 43)
+  - `pf_list` (struct, line 54)
+  - `pf_job` (struct, line 81)
+  - `pf_pool` (struct, line 92)
+  - `pf_gated_fetch` (struct, line 161)
+  - `pf_kind` (enum, line 35)
+  - `pf_job_state` (enum, line 74)
+  - `kind` (type_alias, line 43) `typedef struct pf_ref { pf_kind kind;`
+  - `refs` (type_alias, line 53) `typedef struct pf_list { pf_ref refs[PF_MAX_REFS];`
+  - `jobs` (type_alias, line 91) `typedef struct pf_pool { pf_job jobs[PF_MAX_JOBS];`
+  - `inner` (type_alias, line 161) `typedef struct pf_gated_fetch { pf_fetch_fn inner;`
+  - `pf_scan` (function, line 63) `int pf_scan(const char *html, size_t len, pf_list *out);`
+  - `pf_list_free` (function, line 64) `void pf_list_free(pf_list *l);`
+  - `specifiers` (function, line 112) `* specifiers (each < PF_SPEC_MAX) into out[k] and returns how many. Pure. */ size_t pf_scan_imports(const char *js...`
+  - `pf_find_importmap` (function, line 117) `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n);`
+  - `started` (function, line 123) `* to fetch or no thread started (the caller fetches serially). */ int pf_pool_start_page(pf_pool *p, const char...`
+  - `pf_pool_add` (function, line 129) `int pf_pool_add(pf_pool *p, const char *url);`
+  - `fetch` (function, line 134) `* claiming jobs and running fetch(ctx, "GET", url, ...). Returns 0 on success or * -1 when no thread could start...`
+  - `pf_pool_take` (function, line 147) `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype);`
+  - `pf_pool_finish` (function, line 153) `void pf_pool_finish(pf_pool *p);`
+  - `pool` (function, line 157) `* whose URL is pooled is served from the pool (a failed prefetch propagates the * failure -- never refetched);`
+  - `pf_pooled_fetch` (function, line 167) `int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
+  - `FREEDOM_PREFETCH_H` (macro, line 2) `#define FREEDOM_PREFETCH_H`
+  - `PF_MAX_REFS` (macro, line 48) `#define PF_MAX_REFS`
+  - `PF_MAX_THREADS` (macro, line 49) `#define PF_MAX_THREADS`
+  - `PF_MAX_JOBS` (macro, line 50) `#define PF_MAX_JOBS`
+  - `PF_MAX_IMPORTS` (macro, line 51) `#define PF_MAX_IMPORTS`
+  - `PF_SPEC_MAX` (macro, line 52) `#define PF_SPEC_MAX`
+- Imported by: `fuzz/fuzz_prefetch.c`, `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/prefetch.c`, `tests/test_prefetch.c`
+
 ## include/prefs.h
 - Doc: prefs_init: Safe defaults (a virgin session: everything private/off, zoom 100%, *...
 - Layer: utility
@@ -163,7 +198,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `RQM_ORIGIN_MAX` (macro, line 18) `#define RQM_ORIGIN_MAX`
   - `RQM_RP_DEFAULT` (macro, line 46) `#define RQM_RP_DEFAULT`
   - `RQM_RP_SCAN_MAX` (macro, line 47) `#define RQM_RP_SCAN_MAX`
-- Imported by: `fuzz/fuzz_req_meta.c`, `include/secure_fetch.h`, `src/frame_host.c`, `src/prefetch.c`, `src/req_meta.c`, `src/tab_child_css.c`, `src/webfont_load.c`, `tests/test_req_meta.c`
+- Imported by: `fuzz/fuzz_req_meta.c`, `include/secure_fetch.h`, `src/frame_host.c`, `src/prefetch.c`, `src/req_meta.c`, `src/tab_child_css.c`, `src/webext_store.c`, `src/webfont_load.c`, `tests/test_req_meta.c`, `tests/test_webext.c`
 
 ## include/request_policy.h
 - Doc: rp_headers_have: 1 when the sanitized block `lines` carries a header called `name`...
@@ -181,7 +216,7 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `RP_HDR_MAX_BYTES` (macro, line 44) `#define RP_HDR_MAX_BYTES`
   - `RP_HDR_NAME_MAX` (macro, line 45) `#define RP_HDR_NAME_MAX`
   - `RP_HDR_VALUE_MAX` (macro, line 46) `#define RP_HDR_VALUE_MAX`
-- Imported by: `fuzz/fuzz_hls.c`, `fuzz/fuzz_request_headers.c`, `gui/bui_window.h`, `src/freedom.c`, `src/hls.c`, `src/render_policy.c`, `src/req_meta.c`, `src/request_policy.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_request_policy.c`
+- Imported by: `fuzz/fuzz_hls.c`, `fuzz/fuzz_request_headers.c`, `gui/bui_window.h`, `src/dnr.c`, `src/freedom.c`, `src/hls.c`, `src/render_policy.c`, `src/req_meta.c`, `src/request_policy.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_request_policy.c`
 
 ## include/scroll_req.h
 - Doc: srq_encode: Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom...

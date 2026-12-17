@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"}},{"id":2,"pd":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x":{".test/lib2.js?q
+https://aétest/p
+

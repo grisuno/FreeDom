@@ -1,5 +1,15 @@
-# API (page 7 of 19)
+# API (page 7 of 20)
 Previous: [API_p6.md](API_p6.md)
+
+## include/js_event_model.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_event_model.c`
+- `jev_install` (function) `include/js_event_model.h:10` `int jev_install(js_context *ctx);` -- Defines Event and its subclasses, document-independent, and the host's side of them: __mkEvent, __hostEvent...
+
+## include/js_event_target.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_dom.c`, `src/js_event_target.c`
+- `AbortController` (function) `include/js_event_target.h:10` `* AbortController (spec/js_event_target.md). */ #include "js_sandbox.h" /* After jev_install, before the DOM shims...`
 
 ## include/js_geom.h
 Depends on: `include/dom.h`
@@ -130,18 +140,20 @@ Imported by: `src/js_webauthn.c`, `src/tab_child.c`, `tests/test_js_dom.c`
 - `jwa_install` (function) `include/js_webauthn.h:13` `int jwa_install(js_context *ctx);` -- Defines Credential, PublicKeyCredential and the authenticator responses, and replaces the * CredentialsContainer...
 
 ## include/json_lite.h
-Imported by: `fuzz/fuzz_json_lite.c`, `src/json_lite.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`
-- `jsl_parse` (function) `include/json_lite.h:33` `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
-- `jsl_root` (function) `include/json_lite.h:36` `int jsl_root(const jsl_doc *d);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
-- `jsl_str` (function) `include/json_lite.h:42` `const char *jsl_str(const jsl_doc *d, int node, size_t *len);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
-- `jsl_num` (function) `include/json_lite.h:45` `double jsl_num(const jsl_doc *d, int node);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
-- `jsl_len` (function) `include/json_lite.h:48` `size_t jsl_len(const jsl_doc *d, int node);` -- /* The root node (always 0 for a parsed document); -1 for NULL. int jsl_root(const jsl_doc *d); /* Type of node...
-- `jsl_at` (function) `include/json_lite.h:51` `int jsl_at(const jsl_doc *d, int node, size_t i);` -- /* Type of node; JSL_NULL for an invalid node. jsl_type jsl_type_of(const jsl_doc *d, int node); /* String value...
-- `jsl_key_at` (function) `include/json_lite.h:54` `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);` -- /* String value (decoded, NUL-terminated) and its byte length; NULL when not a string. const char *jsl_str(const...
-- `jsl_get` (function) `include/json_lite.h:57` `int jsl_get(const jsl_doc *d, int node, const char *key);` -- /* Number value; 0 when not a number. double jsl_num(const jsl_doc *d, int node); /* Elements of an array / members...
-- `jsl_get_str` (function) `include/json_lite.h:60` `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` -- /* Elements of an array / members of an object; 0 otherwise. size_t jsl_len(const jsl_doc *d, int node); /* i-th...
-- `expression` (function) `include/json_lite.h:63` `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
-- `jsl_free` (function) `include/json_lite.h:68` `void jsl_free(jsl_doc *d);` -- Canonical JSON text of node (malloc'd, NUL-terminated; *len its length).
+Imported by: `fuzz/fuzz_json_lite.c`, `src/dnr.c`, `src/json_lite.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`
+- `jsl_parse` (function) `include/json_lite.h:35` `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_root` (function) `include/json_lite.h:38` `int jsl_root(const jsl_doc *d);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_str` (function) `include/json_lite.h:44` `const char *jsl_str(const jsl_doc *d, int node, size_t *len);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_num` (function) `include/json_lite.h:47` `double jsl_num(const jsl_doc *d, int node);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_len` (function) `include/json_lite.h:50` `size_t jsl_len(const jsl_doc *d, int node);` -- /* The root node (always 0 for a parsed document); -1 for NULL. int jsl_root(const jsl_doc *d); /* Type of node...
+- `jsl_at` (function) `include/json_lite.h:53` `int jsl_at(const jsl_doc *d, int node, size_t i);` -- /* Type of node; JSL_NULL for an invalid node. jsl_type jsl_type_of(const jsl_doc *d, int node); /* String value...
+- `jsl_first` (function) `include/json_lite.h:57` `int jsl_first(const jsl_doc *d, int node);` -- O(1) iteration over an array's elements / an object's member values: the first child of * node and the sibling after...
+- `jsl_next` (function) `include/json_lite.h:58` `int jsl_next(const jsl_doc *d, int child);`
+- `jsl_key_at` (function) `include/json_lite.h:61` `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);` -- O(1) iteration over an array's elements / an object's member values: the first child of * node and the sibling after...
+- `jsl_get` (function) `include/json_lite.h:64` `int jsl_get(const jsl_doc *d, int node, const char *key);` -- O(1) iteration over an array's elements / an object's member values: the first child of * node and the sibling after...
+- `jsl_get_str` (function) `include/json_lite.h:67` `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` -- O(1) iteration over an array's elements / an object's member values: the first child of * node and the sibling after...
+- `expression` (function) `include/json_lite.h:70` `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
+- `jsl_free` (function) `include/json_lite.h:75` `void jsl_free(jsl_doc *d);` -- Canonical JSON text of node (malloc'd, NUL-terminated; *len its length).
 
 ## include/link_nav.h
 Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/page_load.c`, `src/tab_internal.h`, `tests/test_link_nav.c`
@@ -469,29 +481,6 @@ Imported by: `fuzz/fuzz_dom_debug.c`, `gui/bui_window.h`, `include/render_doc.h`
 ## include/renderer.h
 Imported by: `src/renderer.c`, `tests/test_renderer.c`
 - `rd_result_free` (function) `include/renderer.h:46` `void rd_result_free(rd_result *out);` -- Renders untrusted HTML out-of-process and returns an inert title + text. html == NULL or out == NULL => RD_ERR_NULL_ARG.
-
-## include/req_meta.h
-Imported by: `fuzz/fuzz_req_meta.c`, `include/secure_fetch.h`, `src/frame_host.c`, `src/prefetch.c`, `src/req_meta.c`, `src/tab_child_css.c`, `src/webfont_load.c`, `tests/test_req_meta.c`
-- `rqm_accept` (function) `include/req_meta.h:22` `const char *rqm_accept(rqm_dest d);` -- Header values for a destination; never NULL except rqm_priority (NULL = header not sent).
-- `rqm_dest_token` (function) `include/req_meta.h:23` `const char *rqm_dest_token(rqm_dest d);`
-- `rqm_mode` (function) `include/req_meta.h:24` `const char *rqm_mode(rqm_dest d);`
-- `rqm_priority` (function) `include/req_meta.h:25` `const char *rqm_priority(rqm_dest d);`
-- `rqm_is_navigation` (function) `include/req_meta.h:26` `int rqm_is_navigation(rqm_dest d);`
-- `rqm_site_token` (function) `include/req_meta.h:30` `const char *rqm_site_token(rqm_site s);`
-- `rqm_origin_of` (function) `include/req_meta.h:34` `int rqm_origin_of(const char *url, char *out, size_t cap);` -- "scheme://host[:port]" of url, lower case, default port dropped; wss reads as https.
-- `is` (function) `include/req_meta.h:37` `* origin where it is (a trusted page). */ int rqm_referer(const char *initiator, const char *target, int share, char...`
-- `rqm_referer_policy` (function) `include/req_meta.h:51` `int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p, char *out, size_t cap);` -- rqm_referer under the initiator's policy (8.3), capped by the doctrine: across origins only when * share, never from...
-- `rqm_origin` (function) `include/req_meta.h:62` `int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method, int share, char *out...` -- Origin header for a request: 1 = written ("null" when it must be sent but may not be told), * 0 = none is sent.
-- `rqm_take_dest` (function) `include/req_meta.h:68` `const char *rqm_take_dest(const char *block, rqm_dest *d);` -- The worker's header block may start with one line ":token" naming the destination.
-- `rqm_dest_line` (function) `include/req_meta.h:70` `const char *rqm_dest_line(rqm_dest d);` -- The worker's header block may start with one line ":token" naming the destination.
-
-## include/request_policy.h
-Imported by: `fuzz/fuzz_hls.c`, `fuzz/fuzz_request_headers.c`, `gui/bui_window.h`, `src/freedom.c`, `src/hls.c`, `src/render_policy.c`, `src/req_meta.c`, `src/request_policy.c`, `src/secure_fetch.c`, `src/tab_internal.h`, `tests/test_request_policy.c`
-- `rp_host_of` (function) `include/request_policy.h:30` `int rp_host_of(const char *url, char *out, size_t out_size);` -- Lowercased host of an absolute URL into out.
-- `rp_site_of` (function) `include/request_policy.h:34` `int rp_site_of(const char *host, char *out, size_t out_size);` -- Registrable domain ("site") of a host into out (simplified public-suffix * rule).
-- `rp_same_site` (function) `include/request_policy.h:37` `int rp_same_site(const char *top_level_url, const char *request_url);` -- Registrable domain ("site") of a host into out (simplified public-suffix * rule).
-- `rp_sanitize_request_headers` (function) `include/request_policy.h:57` `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap);` -- Filters the page-supplied header block `raw` ("Name: value" lines separated by '\n') into `out` (same format...
-- `rp_headers_have` (function) `include/request_policy.h:61` `static inline int rp_headers_have(const char *lines, const char *name)` -- 1 when the sanitized block `lines` carries a header called `name` (case-insensitive).
 
 
 Next: [API_p8.md](API_p8.md)

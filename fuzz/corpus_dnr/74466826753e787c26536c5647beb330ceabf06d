@@ -1,0 +1,4 @@
+[{"id":1,"ondition":{"type":"allow"},"condition":{"requestDomains":["x"]}},{"id":4,"action":{"type":"redirect","rediršct":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lock"},"condition":{"type":"allow"},"condition":{"requestDomains":["x"]}},{"id":4,"action":{"type":"redirect","rediršct":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+hib*.js|"}}]
+https://x.ads.t

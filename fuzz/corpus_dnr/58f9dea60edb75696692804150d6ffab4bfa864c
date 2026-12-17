@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFiltjr":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":22,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|htxtensionPast/","resourceTypes":["main_frame"]}},{"ie":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.
+https://x.ads.tests://a.test/p
+

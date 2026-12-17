@@ -1,12 +1,12 @@
 # `include/json_lite.h`
 
-> Source: [include/json_lite.h:1](../../include/json_lite.h#L1) | language `h` | coverage 70.6% | [API index](../index.md)
+> Source: [include/json_lite.h:1](../../include/json_lite.h#L1) | language `h` | coverage 71.4% | [API index](../index.md)
 
 ## Contents
 
 - **Type Aliases:** [`jsl_doc`](#jsl_doc)
-- **Functions:** [`jsl_parse`](#jsl_parse), [`jsl_root`](#jsl_root), [`jsl_str`](#jsl_str), [`jsl_num`](#jsl_num), [`jsl_len`](#jsl_len), [`jsl_at`](#jsl_at), [`jsl_key_at`](#jsl_key_at), [`jsl_get`](#jsl_get), [`jsl_get_str`](#jsl_get_str), [`expression`](#expression), [`jsl_free`](#jsl_free)
-- **Macros:** [`JSL_MAX_TEXT`](#jsl_max_text), [`JSL_MAX_NODES`](#jsl_max_nodes), [`JSL_MAX_DEPTH`](#jsl_max_depth), [`JSL_COMMENTS`](#jsl_comments)
+- **Functions:** [`jsl_parse`](#jsl_parse), [`jsl_root`](#jsl_root), [`jsl_str`](#jsl_str), [`jsl_num`](#jsl_num), [`jsl_len`](#jsl_len), [`jsl_at`](#jsl_at), [`jsl_first`](#jsl_first), [`jsl_next`](#jsl_next), [`jsl_key_at`](#jsl_key_at), [`jsl_get`](#jsl_get), [`jsl_get_str`](#jsl_get_str), [`expression`](#expression), [`jsl_free`](#jsl_free)
+- **Macros:** [`JSL_MAX_TEXT`](#jsl_max_text), [`JSL_MAX_NODES`](#jsl_max_nodes), [`JSL_MAX_NODES_LARGE`](#jsl_max_nodes_large), [`JSL_MAX_DEPTH`](#jsl_max_depth), [`JSL_COMMENTS`](#jsl_comments), [`JSL_LARGE`](#jsl_large)
 
 ## Type Aliases
 
@@ -14,13 +14,13 @@
 
 ### `jsl_doc`
 
-`type_alias` | [include/json_lite.h:28](../../include/json_lite.h#L28)
+`type_alias` | [include/json_lite.h:30](../../include/json_lite.h#L30)
 
 ```c
 typedef struct jsl_doc jsl_doc;
 ```
 
-accept // and block comments as whitespace (Chrome manifests)
+node cap JSL_MAX_NODES_LARGE instead of JSL_MAX_NODES
 
 ---
 
@@ -30,7 +30,7 @@ accept // and block comments as whitespace (Chrome manifests)
 
 ### `jsl_parse`
 
-`function` | [include/json_lite.h:33](../../include/json_lite.h#L33)
+`function` | [include/json_lite.h:35](../../include/json_lite.h#L35)
 
 ```c
 jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);
@@ -50,7 +50,7 @@ NULL on any syntax error, bound overrun or OOM.
 
 **Returns:** `jsl_doc *`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
 
 ---
 
@@ -58,7 +58,7 @@ NULL on any syntax error, bound overrun or OOM.
 
 ### `jsl_root`
 
-`function` | [include/json_lite.h:36](../../include/json_lite.h#L36)
+`function` | [include/json_lite.h:38](../../include/json_lite.h#L38)
 
 ```c
 int jsl_root(const jsl_doc *d);
@@ -74,7 +74,7 @@ The root node (always 0 for a parsed document); -1 for NULL.
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
 
 ---
 
@@ -82,7 +82,7 @@ The root node (always 0 for a parsed document); -1 for NULL.
 
 ### `jsl_str`
 
-`function` `const` | [include/json_lite.h:42](../../include/json_lite.h#L42)
+`function` `const` | [include/json_lite.h:44](../../include/json_lite.h#L44)
 
 ```c
 const char *jsl_str(const jsl_doc *d, int node, size_t *len);
@@ -106,7 +106,7 @@ String value (decoded, NUL-terminated) and its byte length; NULL when not a stri
 
 ### `jsl_num`
 
-`function` | [include/json_lite.h:45](../../include/json_lite.h#L45)
+`function` | [include/json_lite.h:47](../../include/json_lite.h#L47)
 
 ```c
 double jsl_num(const jsl_doc *d, int node);
@@ -131,7 +131,7 @@ Number value; 0 when not a number.
 
 ### `jsl_len`
 
-`function` | [include/json_lite.h:48](../../include/json_lite.h#L48)
+`function` | [include/json_lite.h:50](../../include/json_lite.h#L50)
 
 ```c
 size_t jsl_len(const jsl_doc *d, int node);
@@ -156,7 +156,7 @@ Elements of an array / members of an object; 0 otherwise.
 
 ### `jsl_at`
 
-`function` | [include/json_lite.h:51](../../include/json_lite.h#L51)
+`function` | [include/json_lite.h:53](../../include/json_lite.h#L53)
 
 ```c
 int jsl_at(const jsl_doc *d, int node, size_t i);
@@ -178,11 +178,59 @@ i-th element of an array, or i-th member VALUE of an object (document order); -1
 
 ---
 
+<a id="jsl_first"></a>
+
+### `jsl_first`
+
+`function` | [include/json_lite.h:57](../../include/json_lite.h#L57)
+
+```c
+int jsl_first(const jsl_doc *d, int node);
+```
+
+O(1) iteration over an array's elements / an object's member values: the first child of node and the sibling after child, or -1. jsl_at is O(i).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `jsl_doc *` |  |  |
+| `node` | `int` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules)
+
+---
+
+<a id="jsl_next"></a>
+
+### `jsl_next`
+
+`function` | [include/json_lite.h:58](../../include/json_lite.h#L58)
+
+```c
+int jsl_next(const jsl_doc *d, int child);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `jsl_doc *` |  |  |
+| `child` | `int` |  |  |
+
+**Returns:** `int`
+
+*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules)
+
+---
+
 <a id="jsl_key_at"></a>
 
 ### `jsl_key_at`
 
-`function` `const` | [include/json_lite.h:54](../../include/json_lite.h#L54)
+`function` `const` | [include/json_lite.h:61](../../include/json_lite.h#L61)
 
 ```c
 const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);
@@ -207,7 +255,7 @@ i-th member KEY of an object (decoded, NUL-terminated); NULL if none.
 
 ### `jsl_get`
 
-`function` | [include/json_lite.h:57](../../include/json_lite.h#L57)
+`function` | [include/json_lite.h:64](../../include/json_lite.h#L64)
 
 ```c
 int jsl_get(const jsl_doc *d, int node, const char *key);
@@ -233,7 +281,7 @@ Value of member key in an object (the LAST one wins, as JSON.parse); -1 if absen
 
 ### `jsl_get_str`
 
-`function` `const` | [include/json_lite.h:60](../../include/json_lite.h#L60)
+`function` `const` | [include/json_lite.h:67](../../include/json_lite.h#L67)
 
 ```c
 const char *jsl_get_str(const jsl_doc *d, int node, const char *key);
@@ -257,7 +305,7 @@ Convenience: member key as a C string (no embedded NUL), or NULL.
 
 ### `expression`
 
-`function` | [include/json_lite.h:63](../../include/json_lite.h#L63)
+`function` | [include/json_lite.h:70](../../include/json_lite.h#L70)
 
 ```c
 * escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM or over JSL_MAX_TEXT. */ char *jsl_write(const jsl_doc *d, int node, size_t *len);
@@ -278,7 +326,7 @@ Convenience: member key as a C string (no embedded NUL), or NULL.
 
 ### `jsl_free`
 
-`function` | [include/json_lite.h:68](../../include/json_lite.h#L68)
+`function` | [include/json_lite.h:75](../../include/json_lite.h#L75)
 
 ```c
 void jsl_free(jsl_doc *d);
@@ -292,7 +340,7 @@ Idempotent on NULL.
 |---|---|---|---|
 | `d` | `jsl_doc *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
 
 ---
 
@@ -322,15 +370,29 @@ Idempotent on NULL.
 
 ---
 
-<a id="jsl_max_depth"></a>
+<a id="jsl_max_nodes_large"></a>
 
-### `JSL_MAX_DEPTH`
+### `JSL_MAX_NODES_LARGE`
 
 `macro` | [include/json_lite.h:20](../../include/json_lite.h#L20)
 
 ```c
+#define JSL_MAX_NODES_LARGE
+```
+
+---
+
+<a id="jsl_max_depth"></a>
+
+### `JSL_MAX_DEPTH`
+
+`macro` | [include/json_lite.h:21](../../include/json_lite.h#L21)
+
+```c
 #define JSL_MAX_DEPTH
 ```
+
+with JSL_LARGE: rule files (spec/dnr.md)
 
 ---
 
@@ -338,12 +400,26 @@ Idempotent on NULL.
 
 ### `JSL_COMMENTS`
 
-`macro` | [include/json_lite.h:27](../../include/json_lite.h#L27)
+`macro` | [include/json_lite.h:28](../../include/json_lite.h#L28)
 
 ```c
 #define JSL_COMMENTS
 ```
 
 Parser flags.
+
+---
+
+<a id="jsl_large"></a>
+
+### `JSL_LARGE`
+
+`macro` | [include/json_lite.h:29](../../include/json_lite.h#L29)
+
+```c
+#define JSL_LARGE
+```
+
+accept // and block comments as whitespace (Chrome manifests)
 
 ---

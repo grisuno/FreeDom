@@ -1,4 +1,4 @@
-# API (page 5 of 19)
+# API (page 5 of 20)
 Previous: [API_p4.md](API_p4.md)
 
 ## gui/bui_tabs.c

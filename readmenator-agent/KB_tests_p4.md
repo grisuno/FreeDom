@@ -1,6 +1,19 @@
 # Subsystem: tests (page 4 of 11)
 Previous: [KB_tests_p3.md](KB_tests_p3.md)
 
+## tests/test_fb_cmdline.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_history_walks_and_restores_the_draft` (function, line 11) `static void test_history_walks_and_restores_the_draft(void **state)`
+  - `test_history_is_bounded_and_push_returns_to_live` (function, line 31) `static void test_history_is_bounded_and_push_returns_to_live(void **state)`
+  - `test_complete_split` (function, line 50) `static void test_complete_split(void **state)`
+  - `test_names_expr_quotes_the_base` (function, line 69) `static void test_names_expr_quotes_the_base(void **state)`
+  - `test_pick_common_prefix_and_list` (function, line 79) `static void test_pick_common_prefix_and_list(void **state)`
+  - `test_filter` (function, line 98) `static void test_filter(void **state)`
+  - `main` (function, line 117) `int main(void)`
+- Depends on: `include/fb_cmdline.h`, `include/freebug.h`
+
 ## tests/test_fb_panes.c
 - Doc: test_net_pane_shows_timing_and_headers: assert_int_equal(fbp_expr(FBP_CONSOLE, "", 0, out...
 - Layer: testing

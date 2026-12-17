@@ -102,6 +102,26 @@ static void test_null_safety(void **state) {
     jsl_free(NULL);
 }
 
+/* Rule files (spec/dnr.md) need more nodes than a manifest, and O(1) iteration. */
+static void test_large_and_iteration(void **state) {
+    (void)state;
+    size_t n = 70000, cap = n * 2 + 2, k = 0;
+    char *t = malloc(cap + 1);
+    t[k++] = '[';
+    for (size_t i = 0; i < n; ++i) { t[k++] = '1'; t[k++] = (i + 1 < n) ? ',' : ']'; }
+    assert_null(jsl_parse(t, k, 0));                       /* over JSL_MAX_NODES */
+    jsl_doc *d = jsl_parse(t, k, JSL_LARGE);
+    assert_non_null(d);
+    size_t cnt = 0;
+    for (int c = jsl_first(d, jsl_root(d)); c >= 0; c = jsl_next(d, c)) ++cnt;
+    assert_int_equal(cnt, n);
+    assert_int_equal(jsl_first(d, jsl_first(d, jsl_root(d))), -1);   /* a number has no children */
+    assert_int_equal(jsl_next(d, jsl_root(d)), -1);
+    assert_int_equal(jsl_first(NULL, 0), -1);
+    jsl_free(d);
+    free(t);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_scalars_and_containers),
@@ -111,6 +131,7 @@ int main(void) {
         cmocka_unit_test(test_depth_bound),
         cmocka_unit_test(test_write_is_canonical_and_js_safe),
         cmocka_unit_test(test_null_safety),
+        cmocka_unit_test(test_large_and_iteration),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

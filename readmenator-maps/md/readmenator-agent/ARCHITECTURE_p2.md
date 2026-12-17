@@ -2,6 +2,11 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/freedom.c` -> `include/render_policy.h`
+- `src/freedom.c` -> `include/request_policy.h`
+- `src/freedom.c` -> `include/secure_fetch.h`
+- `src/freedom.c` -> `include/tab.h`
+- `src/freedom.c` -> `include/text_shape.h`
 - `src/freedom.c` -> `include/tls_impersonate.h`
 - `src/freedom.c` -> `include/ui.h`
 - `src/freedom.c` -> `include/url.h`
@@ -364,6 +369,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/webext.c` -> `include/json_lite.h`
 - `src/webext.c` -> `include/webext.h`
 - `src/webext_store.c` -> `include/json_lite.h`
+- `src/webext_store.c` -> `include/req_meta.h`
 - `src/webext_store.c` -> `include/webext.h`
 - `src/webext_store.c` -> `include/webext_store.h`
 - `src/webext_store.c` -> `include/zip_read.h`
@@ -437,6 +443,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_data_url.c` -> `include/data_url.h`
 - `tests/test_disk_store.c` -> `include/disk_store.h`
 - `tests/test_disk_store.c` -> `include/local_store.h`
+- `tests/test_dnr.c` -> `include/dnr.h`
 - `tests/test_doc_title.c` -> `include/doc_title.h`
 - `tests/test_dom.c` -> `include/dom.h`
 - `tests/test_dom.c` -> `include/html_parse.h`
@@ -489,12 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_js_dom.c` -> `include/js_dom.h`
 - `tests/test_js_dom.c` -> `include/js_geom.h`
 - `tests/test_js_dom.c` -> `include/js_native.h`
-- `tests/test_js_dom.c` -> `include/js_reflect.h`
-- `tests/test_js_dom.c` -> `include/js_sandbox.h`
-- `tests/test_js_dom.c` -> `include/js_trusted.h`
-- `tests/test_js_dom.c` -> `include/js_webauthn.h`
-- `tests/test_js_dom.c` -> `include/url.h`
-- `tests/test_js_dom.c` -> `include/web_storage.h`
-- `tests/test_js_env.c` -> `include/dom.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

@@ -503,9 +503,28 @@ static int headless_fetch(void *ctx, const char *method, const char *url,
         return -1; /* no base to resolve against: absolute https only */
     }
 
+    rqm_ask ask = rqm_get_ask();
+    /* The extensions' declarativeNetRequest rules (spec/dnr.md), as in the window. */
+    {
+        dnr_result dr = wxs_net_decide(g_webext, url, ask.initiator != NULL ? ask.initiator : base,
+                                       (int)ask.dest, method);
+        if (dr.verdict != DNR_PASS && getenv("FREEDOM_TRACE_FETCH") != NULL)
+            fprintf(stderr, "fetch[headless] %s -> %s by extension rule %d\n", url,
+                    dr.verdict == DNR_BLOCK ? "blocked" : "redirected", dr.rule_id);
+        if (dr.verdict == DNR_BLOCK) return -1;
+        if (dr.verdict == DNR_REDIRECT) {
+            size_t n = 0;
+            const char *b = wxs_redirect_body(g_webext, dr.ext, dr.path, &n);
+            char *rb = b ? (char *)malloc(n + 1) : NULL;
+            if (rb == NULL) return -1;
+            memcpy(rb, b, n);
+            rb[n] = '\0';
+            *st = 200; *ob = rb; *ol = n; *oct = strdup(wxs_mime_of(dr.path));
+            return 0;
+        }
+    }
     sf_config cfg = sf_config_default();
     cfg.extra_headers = tab_inflight_request_headers();   /* the page's own XHR/fetch headers */
-    rqm_ask ask = rqm_get_ask();
     cfg.dest = ask.dest;
     cfg.referrer_url = (ask.initiator != NULL) ? ask.initiator : base;
     cfg.share_referrer = g_headless_js;   /* --js=on is this mode's trust signal */
@@ -1065,6 +1084,15 @@ static int fetch_and_render_one(const char *url, char **out_nav) {
     }
     if (global_insecure) { cfg.policy = SF_POLICY_PERMISSIVE; cfg.insecure = 1; }
     if (g_auth_user[0] != '\0') { cfg.username = g_auth_user; cfg.password = g_auth_pass; }
+
+    /* An extension's main_frame rule (spec/dnr.md), as in the window's prepare_fetch. */
+    dnr_result dr = wxs_net_decide(g_webext, url, NULL, RQM_DOCUMENT, "GET");
+    if (dr.verdict != DNR_PASS) {
+        const char *who = wxs_name(g_webext, (size_t)dr.ext);
+        fprintf(stderr, "freedom: '%s' blocked by the extension '%s' (rule %d)\n", url, who ? who : "?", dr.rule_id);
+        sf_response_free(&resp);
+        return EXIT_ERROR;
+    }
 
     /* Socket-level anonymity routing. A .onion/.i2p target whose proxy is not enabled
      * is BLOCKED (fail closed), never leaked over the clearnet. */

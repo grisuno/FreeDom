@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `context` | function | `gui/bui_oof.c:196` | `* side by side inside the current box context (spec/float.md). Blocks are grouped by * float_id into items (document...` |
+| `defer_append` | function | `gui/bui_oof.c:410` | `static int defer_append(rc_defer *d, int key, int side,                         int ml, int mlpct...` |
+| `defer_col_shrink_w` | function | `gui/bui_oof.c:490` | `static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_theme *th,       ...` |
+| `defer_flush` | function | `gui/bui_oof.c:573` | `static void defer_flush(cairo_t *cr, const browser_window *w, rc_layout *L,                      ...` |
 | `defer_key_block` | function | `gui/bui_oof.c:222` | `static int defer_key_block(const rd_block *bk)` |
 | `defer_split` | function | `gui/bui_oof.c:254` | `static int defer_split(rc_defer *d, const rd_doc *doc, size_t start, size_t end,                 ...` |
 | `first` | function | `gui/bui_oof.c:1520` | `* flush first (no-op when nothing is deferred). */ /* The open line beside the float is committed where it is BEFORE...` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `ws_apply_ops` | function | `gui/bui_shared.h:532` | `void ws_apply_ops(browser_window *w, const tab_page *page);` |
 | `xdg_surface_listener` | variable | `gui/bui_shared.h:575` | `extern const struct xdg_surface_listener xdg_surface_listener;` |
 | `H2R` | macro | `gui/bui_stack.c:695` | `#define H2R(p,q,t)` |
-| `_GNU_SOURCE` | macro | `gui/bui_stack.c:6` | `#define _GNU_SOURCE` |
-| `apply_ancestor_transforms` | function | `gui/bui_stack.c:1186` | `static int apply_ancestor_transforms(cairo_t *cr, const browser_window *w, const rc_layout *L,   ...` |
-| `box` | function | `gui/bui_stack.c:1376` | `* content belongs to that box (painted by its own positioned entry). */     if (sub == NULL)` |
-| `box_forms_stacking_context` | function | `gui/bui_stack.c:134` | `int box_forms_stacking_context(const pv_box_def *def)` |
 
 Next: [SYMBOLS_p4.md](SYMBOLS_p4.md)

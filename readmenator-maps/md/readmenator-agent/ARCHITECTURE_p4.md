@@ -17,6 +17,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `fuzz/fuzz_css_import.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_css_nest.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_data_url.c` -> stdint.h, stdlib.h, string.h
+- `fuzz/fuzz_dnr.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_doc_title.c` -> stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_dom.c` -> stddef.h, stdint.h, stdlib.h, string.h
 - `fuzz/fuzz_dom_debug.c` -> stddef.h, stdint.h, string.h
@@ -113,6 +114,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `include/css_vars.h` -> stddef.h
 - `include/data_url.h` -> stddef.h, stdint.h
 - `include/disk_store.h` -> stddef.h, stdint.h
+- `include/dnr.h` -> stddef.h
 - `include/doc_title.h` -> stddef.h
 - `include/dom.h` -> stddef.h, stdint.h
 - `include/dom_debug.h` -> stddef.h
@@ -256,6 +258,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `src/css_vars.c` -> stdint.h, stdlib.h, string.h
 - `src/data_url.c` -> stdlib.h, string.h
 - `src/disk_store.c` -> errno.h, fcntl.h, stdint.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
+- `src/dnr.c` -> stdint.h, stdlib.h, string.h
 - `src/doc_title.c` -> stdint.h, string.h
 - `src/dom.c` -> lexbor/html/html.h, stdint.h, stdlib.h, string.h
 - `src/dom_debug.c` -> stdarg.h, stddef.h, stdio.h
@@ -428,6 +431,7 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_css_vars.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_data_url.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
 - `tests/test_disk_store.c` -> cmocka.h, dirent.h, fcntl.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
+- `tests/test_dnr.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_doc_title.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - `tests/test_dom.c` -> cmocka.h, malloc.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, time.h, unistd.h
 - `tests/test_dom_debug.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
@@ -492,9 +496,5 @@ Previous: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)
 - `tests/test_pq_seal.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, string.h
 - `tests/test_prefetch.c` -> cmocka.h, pthread.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
 - `tests/test_prefs.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h
-- `tests/test_pres_hints.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
-- `tests/test_profile.c` -> cmocka.h, dirent.h, fcntl.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdio.h, stdlib.h, string.h, sys/stat.h, unistd.h
-- `tests/test_render_doc.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, stdlib.h, string.h
-- `tests/test_render_policy.c` -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 
 Next: [ARCHITECTURE_p5.md](ARCHITECTURE_p5.md)

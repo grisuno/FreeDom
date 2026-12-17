@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","i":"allow"},"co[{{tion":{"requesype":"thirdParty"}},{"id":2,"priowity":2,"action":{"type":"allow"},"condition":{"req‡uestDomains":["x.ads.test"]}},{"id":3,"action":{"tes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFi=ter":"/lib|"}}]
+fttps://x.ads.test/lib0.js?q
+https://a.ssl./p
+

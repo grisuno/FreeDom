@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS://ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"prior":{"type":"redirec|"}}]
+https://.as.tdexst/lib1.js?q
+https://a.test/p
+

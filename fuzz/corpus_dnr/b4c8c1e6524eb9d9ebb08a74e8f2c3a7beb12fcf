@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter**":"||ads.test^","initiatorDomains":["st"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|httÿÿz²>¿*.js|"}}]
+httpst/p
+

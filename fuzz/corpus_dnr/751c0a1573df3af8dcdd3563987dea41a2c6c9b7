@@ -1,0 +1,2 @@
+[{"id":1,"action":{"typer":"|h://a.test/","resourceTypes":["main_frame"]}},{"id":5,"action":{"type":"redirect","redirect":{"extensionPath":"/..js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+htdittion["main_frame"]}dA

@@ -1,6 +1,14 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_settings_page.c
+- Doc: libFuzzer harness for settings_page + about_page (spec/settings_page.md,
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/about_page.h`, `include/settings_page.h`
+
 ## fuzz/fuzz_site_panel.c
 - Doc: libFuzzer harness for site_panel (spec/site_panel.md): a hostile URL and KE-group text
 - Layer: utility

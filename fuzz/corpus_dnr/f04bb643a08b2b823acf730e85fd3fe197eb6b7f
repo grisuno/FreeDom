@@ -1,0 +1,4 @@
+[{"id":1,"acion":{"type":"bloc"},"condition":{"urlÿÿes":["main_frame"]}},{"id":2,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"1lib*0.js|"}}]
+https://x.ads.test/lib1.js?q
+https
+

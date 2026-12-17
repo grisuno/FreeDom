@@ -1,0 +1,6 @@
+[{"id":1,"action":{"type":"block"},"":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+https://a.wAllRequests"},"cion":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+https://a.ssl./p
+

@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"condition":{"regexFilter":["main_frame"]}},{"id":4,"action":{"type":"redirect","dricFilter":"/li.js|"}}]
+https://.tesps://a.test/p
+

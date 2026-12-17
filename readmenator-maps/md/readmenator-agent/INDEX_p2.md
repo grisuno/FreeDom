@@ -3,6 +3,9 @@ Previous: [INDEX.md](INDEX.md)
 
 | File | Purpose | Subsystem | Symbols | Used by |
 |------|---------|-----------|---------|---------|
+| `src/zip_read.c` | find_eocd: skip = 12u + hs; } else if (ver == 2) { if (len < 16) return NULL; uint64_t ks =... | src | 21 | 0 |
+| `src/zoom.c` | - | src | 7 | 0 |
+| `tests/itest_secure_fetch.c` | - | tests | 3 | 0 |
 | `tests/test_about_page.c` | Suite for about_page (spec/about_page.md). | tests | 5 | 0 |
 | `tests/test_anchor.c` | — CMocka suite for the anchor module (spec/anchor.md). | tests | 16 | 0 |
 | `tests/test_anti_fp.c` | test_origin_key_unlinks_readback: The property that actually matters: the same canvas buffer... | tests | 15 | 0 |
@@ -36,6 +39,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_css_vars.c` | test_css_vars -- the custom-property table and var() substitution (spec/css_vars.md). | tests | 15 | 0 |
 | `tests/test_data_url.c` | - | tests | 26 | 0 |
 | `tests/test_disk_store.c` | - | tests | 16 | 0 |
+| `tests/test_dnr.c` | test_partial_tokens_not_indexed: A token cut by the end of an unanchored filter (or by a `*`) is... | tests | 9 | 0 |
 | `tests/test_doc_title.c` | Tests for doc_title (spec/doc_title.md). | tests | 7 | 0 |
 | `tests/test_dom.c` | setup_doc: #include "dom.h" #include "html_parse.h" static const char HTML[] = "<!DOCTYPE... | tests | 48 | 0 |
 | `tests/test_dom_debug.c` | build: #include "dom_debug.h" #include "page_view.h" #include "render_doc.h" #include... | tests | 11 | 0 |
@@ -76,7 +80,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_js_reflect.c` | test_js_reflect -- spec/js_reflect.md: each row is one page expression and the answer Firefox... | tests | 21 | 0 |
 | `tests/test_js_sandbox.c` | test_limits_default_heap_holds_real_bundles: A real site bundle (YouTube: ~1.2 MB of minified... | tests | 50 | 0 |
 | `tests/test_js_wasm.c` | test_standalone_memory: new WebAssembly.Memory(descriptor) (JS API 5.2): a standalone memory... | tests | 17 | 0 |
-| `tests/test_json_lite.c` | - | tests | 7 | 0 |
+| `tests/test_json_lite.c` | test_large_and_iteration: } static void test_null_safety(void **state) { (void)state... | tests | 8 | 0 |
 | `tests/test_link_nav.c` | test_resolve_long_bundle_target: Modern bundle URLs exceed the old 4096 target cap (google's xjs... | tests | 22 | 0 |
 | `tests/test_link_preview.c` | Suite for link_preview (spec/link_preview.md). | tests | 13 | 0 |
 | `tests/test_link_sheets.c` | test_link_sheets -- spec/link_sheets.md. | tests | 4 | 0 |
@@ -134,7 +138,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_web_storage.c` | - | tests | 9 | 0 |
 | `tests/test_webcaps.c` | mk: projection, and the headless operator-flag path.  #include <setjmp.h> #include <stdarg.h>... | tests | 14 | 0 |
 | `tests/test_webcrypto.c` | test_webcrypto -- spec/webcrypto.md. | tests | 11 | 0 |
-| `tests/test_webext.c` | b: wx_item it[16]; size_t c = 0; assert_int_equal(wx_bundle_decode(b, n, it, 16, &c), 0)... | tests | 21 | 0 |
+| `tests/test_webext.c` | test_store_network_rules: assert_int_equal(wx_bundle_decode(b, n, it, 16, &k), 0)... | tests | 24 | 0 |
 | `tests/test_webfont.c` | - | tests | 13 | 0 |
 | `tests/test_webfont_load.c` | test_b64: if (b == NULL) { fclose(f); return NULL; } if (fread(b, 1, (size_t)sz, f) !=... | tests | 16 | 0 |
 | `tests/test_wire_identity.c` | wire_identity: Firefox 153's ClientHello and HTTP/2 shape (spec/wire_identity.md). | tests | 10 | 0 |

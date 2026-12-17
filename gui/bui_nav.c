@@ -209,7 +209,8 @@ void ws_apply_ops(browser_window *w, const tab_page *page) {
             int ok = (w->live.ws_hub != NULL && page_trusted(w)
                       && sf_ws_url_check(op->data) == SF_OK
                       && rp_host_of(op->data, host, sizeof host) == 0
-                      && hb_check_subresource(w->hosts, host, 1) != HB_BLOCK);
+                      && hb_check_subresource(w->hosts, host, 1) != HB_BLOCK
+                      && wxs_net_decide(w->webext, op->data, w->cur_top, RQM_WEBSOCKET, "GET").verdict == DNR_PASS);
             sf_config cfg = sf_config_default();
             if (ok) {
                 /* The page is trusted: the allowlist's relaxed strength, certificate

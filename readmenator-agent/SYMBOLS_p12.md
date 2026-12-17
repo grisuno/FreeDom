@@ -3,6 +3,36 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `cl_unit_eq` | function | `src/css_length.c:30` | `static int cl_unit_eq(const char *unit, size_t len, const char *lit)` |
+| `cl_unit_is_font_relative` | function | `src/css_length.c:174` | `int cl_unit_is_font_relative(const char *unit, size_t unit_len)` |
+| `cl_unit_scale` | function | `src/css_length.c:117` | `cl_status cl_unit_scale(const char *unit, size_t unit_len,                         const cl_ctx *...` |
+| `cl_viewport_scale` | function | `src/css_length.c:80` | `static int cl_viewport_scale(const char *u, size_t len, const cl_ctx *ctx, double *per)` |
+| `cq_format_px` | function | `src/css_length.c:425` | `static size_t cq_format_px(double v, char *buf)` |
+| `cq_ident_ch` | function | `src/css_length.c:404` | `static int cq_ident_ch(char c)` |
+| `cq_scan` | function | `src/css_length.c:452` | `static size_t cq_scan(const char *s, double w, double h, char *out, size_t cap, int *found)` |
+| `cq_unit` | function | `src/css_length.c:411` | `static int cq_unit(const char *s, size_t n)` |
+| `know` | function | `src/css_length.c:7` | `* this module cannot know (real font metrics, the viewport) arrives through  * cl_ctx rather than...` |
+| `CM_MAX_TOKS` | macro | `src/css_mask.c:11` | `#define CM_MAX_TOKS` |
+| `CM_TOK_MAX` | macro | `src/css_mask.c:10` | `#define CM_TOK_MAX` |
+| `clip_word` | function | `src/css_mask.c:106` | `static int clip_word(const char *t)` |
+| `cm_decode_layer` | function | `src/css_mask.c:47` | `void cm_decode_layer(int meta, int alphas, int poss, cm_layer *out)` |
+| `cm_encode_layer` | function | `src/css_mask.c:26` | `void cm_encode_layer(const cm_layer *l, int *meta, int *alphas, int *poss)` |
+| `cm_expand` | function | `src/css_mask.c:201` | `int cm_expand(const char *prop, const char *val, css_decl *dst, int cap, int webkit_vocab)` |
+| `cm_is_mask_prop` | function | `src/css_mask.c:19` | `int cm_is_mask_prop(const char *prop)` |
+| `composite_word` | function | `src/css_mask.c:92` | `static int composite_word(const char *t, int webkit)` |
+| `emit_layers` | function | `src/css_mask.c:132` | `static int emit_layers(css_decl *dst, int cap, int shorthand, const char *val)` |
+| `ieq` | function | `src/css_mask.c:13` | `static int ieq(const char *a, const char *b)` |
+| `image_layer` | function | `src/css_mask.c:114` | `static int image_layer(const char *tok, cm_layer *l)` |
+| `split` | function | `src/css_mask.c:65` | `static int split(const char *s, int comma, char (*out)[CM_TOK_MAX], int max)` |
+| `CMQ_CM_PER_IN` | macro | `src/css_mq.c:24` | `#define CMQ_CM_PER_IN` |
+| `CMQ_COLOR_BITS` | macro | `src/css_mq.c:22` | `#define CMQ_COLOR_BITS` |
+| `CMQ_DEVICE_H` | macro | `src/css_mq.c:20` | `#define CMQ_DEVICE_H` |
+| `CMQ_DEVICE_W` | macro | `src/css_mq.c:19` | `#define CMQ_DEVICE_W` |
+| `CMQ_DPI_PER_DPPX` | macro | `src/css_mq.c:23` | `#define CMQ_DPI_PER_DPPX` |
+| `CMQ_DPPX` | macro | `src/css_mq.c:21` | `#define CMQ_DPPX` |
+| `MQ_EPS` | macro | `src/css_mq.c:205` | `#define MQ_EPS` |
+| `and3` | function | `src/css_mq.c:67` | `static int and3(int a, int b)` |
+| `bool_ctx` | function | `src/css_mq.c:231` | `static int bool_ctx(const fval *v)` |
 | `cmp_op` | function | `src/css_mq.c:208` | `static int cmp_op(double lhs, int op, double rhs)` |
 | `cmq_container_decl` | function | `src/css_mq.c:618` | `int cmq_container_decl(const char *prop, const char *val, int *type,                        unsig...` |
 | `cmq_container_holds` | function | `src/css_mq.c:556` | `int cmq_container_holds(const char *s, size_t len, const cmq_container *scope, int max_width)` |
@@ -216,6 +246,63 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `ds_write` | function | `src/disk_store.c:66` | `ds_status ds_write(const char *path, const uint8_t key[LS_KEY_LEN], ls_aead aead,                ...` |
 | `fsync_dir` | function | `src/disk_store.c:32` | `static void fsync_dir(const char *path)` |
 | `map_ls` | function | `src/disk_store.c:50` | `static ds_status map_ls(ls_status s)` |
+| `DNR_HOST_MAX` | macro | `src/dnr.c:11` | `#define DNR_HOST_MAX` |
+| `DNR_MAX_EXTS` | macro | `src/dnr.c:10` | `#define DNR_MAX_EXTS` |
+| `DNR_RULES_FILE` | macro | `src/dnr.c:12` | `#define DNR_RULES_FILE` |
+| `act_rank` | function | `src/dnr.c:17` | `static int act_rank(int a)` |
+| `arena_put` | function | `src/dnr.c:88` | `static size_t arena_put(dnr_engine *e, const char *s, size_t len, int lower)` |
+| `ascii_printable` | function | `src/dnr.c:121` | `static int ascii_printable(const char *s, size_t n)` |
+| `best` | struct | `src/dnr.c:517` | `` |
+| `best_token` | function | `src/dnr.c:344` | `static int best_token(const rule *r, const char *body, size_t *ts, size_t *tl)` |
+| `collect` | function | `src/dnr.c:549` | `static void collect(const dnr_engine *e, const ctx *c, best *pe, int oaa, int slow)` |
+| `consider` | function | `src/dnr.c:519` | `static void consider(best *b, const rule *r)` |
+| `ctx` | struct | `src/dnr.c:475` | `` |
+| `ctx_init` | function | `src/dnr.c:581` | `static int ctx_init(ctx *c, const char *url, const char *init, dnr_type type, const char *method)` |
+| `decide` | function | `src/dnr.c:597` | `static dnr_result decide(const dnr_engine *e, const dnr_request *req, int slow)` |
+| `dlist` | struct | `src/dnr.c:23` | `` |
+| `dnr_add_rules` | function | `src/dnr.c:289` | `long dnr_add_rules(dnr_engine *e, int ext, const char *json, size_t len)` |
+| `dnr_decide` | function | `src/dnr.c:639` | `dnr_result dnr_decide(const dnr_engine *e, const dnr_request *req)` |
+| `dnr_decide_slow` | function | `src/dnr.c:641` | `dnr_result dnr_decide_slow(const dnr_engine *e, const dnr_request *req)` |
+| `dnr_engine` | struct | `src/dnr.c:39` | `` |
+| `dnr_finish` | function | `src/dnr.c:360` | `int dnr_finish(dnr_engine *e)` |
+| `dnr_free` | function | `src/dnr.c:107` | `void dnr_free(dnr_engine *e)` |
+| `dnr_new` | function | `src/dnr.c:101` | `dnr_engine *dnr_new(void)` |
+| `dnr_redirect_paths` | function | `src/dnr.c:643` | `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap)` |
+| `dnr_rule_count` | function | `src/dnr.c:103` | `size_t dnr_rule_count(const dnr_engine *e)` |
+| `dnr_type_from_name` | function | `src/dnr.c:58` | `int dnr_type_from_name(const char *name)` |
+| `dnr_url_filter_match` | function | `src/dnr.c:459` | `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url)` |
+| `eval_rule` | function | `src/dnr.c:530` | `static void eval_rule(const dnr_engine *e, uint32_t i, const ctx *c, best *per_ext, int only_allo...` |
+| `filter_match` | function | `src/dnr.c:445` | `static int filter_match(const char *body, int left, int domain, int right, int cs, const char *u)` |
+| `fnv` | function | `src/dnr.c:312` | `static uint64_t fnv(const char *s, size_t n)` |
+| `fold` | function | `src/dnr.c:402` | `static unsigned char fold(unsigned char c, int cs)` |
+| `glob_at` | function | `src/dnr.c:406` | `static int glob_at(const char *body, size_t m, const char *u, size_t s0, size_t n, int lead, int ...` |
+| `grow` | function | `src/dnr.c:75` | `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)` |
+| `h` | type_alias | `src/dnr.c:34` | `typedef struct hkey { uint64_t h;` |
+| `hindex` | struct | `src/dnr.c:37` | `` |
+| `hindex_free` | function | `src/dnr.c:105` | `static void hindex_free(hindex *x)` |
+| `hkey` | struct | `src/dnr.c:35` | `` |
+| `hkey_cmp` | function | `src/dnr.c:328` | `static int hkey_cmp(const void *a, const void *b)` |
+| `hlower` | function | `src/dnr.c:334` | `static size_t hlower(const hindex *x, uint64_t h)` |
+| `host_of` | function | `src/dnr.c:573` | `static int host_of(const char *url, char *out)` |
+| `host_range` | function | `src/dnr.c:425` | `static int host_range(const char *u, size_t n, size_t *hs, size_t *he)` |
+| `host_suffixes` | function | `src/dnr.c:540` | `static void host_suffixes(const dnr_engine *e, const hindex *x, const char *host, const ctx *c, b...` |
+| `hput` | function | `src/dnr.c:320` | `static int hput(hindex *x, uint64_t h, uint32_t rule_i)` |
+| `int_field` | function | `src/dnr.c:207` | `static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *out)` |
+| `is_sep` | function | `src/dnr.c:397` | `static int is_sep(unsigned char c)` |
+| `is_tok` | function | `src/dnr.c:318` | `static int is_tok(char c)` |
+| `list_has` | function | `src/dnr.c:484` | `static int list_has(const dnr_engine *e, const dlist *l, const char *host)` |
+| `lookup` | function | `src/dnr.c:536` | `static void lookup(const dnr_engine *e, const hindex *x, uint64_t h, const ctx *c, best *pe, int ...` |
+| `method_bit` | function | `src/dnr.c:64` | `static unsigned method_bit(const char *m)` |
+| `n` | type_alias | `src/dnr.c:22` | `typedef struct dlist { size_t off, n;` |
+| `parse_domains` | function | `src/dnr.c:129` | `static int parse_domains(dnr_engine *e, const jsl_doc *d, int obj, const char *key, dlist *out, i...` |
+| `parse_methods` | function | `src/dnr.c:188` | `static int parse_methods(const jsl_doc *d, int obj, const char *key, uint32_t *mask)` |
+| `parse_rule` | function | `src/dnr.c:218` | `static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r)` |
+| `parse_types` | function | `src/dnr.c:168` | `static int parse_types(const jsl_doc *d, int obj, const char *key, uint32_t *mask, int *present)` |
+| `priority` | type_alias | `src/dnr.c:24` | `typedef struct rule { int id, ext, priority;` |
+| `rank` | type_alias | `src/dnr.c:516` | `typedef struct best { int set, prio, rank;` |
+| `rule` | struct | `src/dnr.c:25` | `` |
+| `rule_matches` | function | `src/dnr.c:501` | `static int rule_matches(const dnr_engine *e, const rule *r, const ctx *c)` |
+| `str_cmp` | function | `src/dnr.c:126` | `static int str_cmp(const void *a, const void *b)` |
 | `DT_MAX_CP` | macro | `src/doc_title.c:9` | `#define DT_MAX_CP` |
 | `DT_REF_DIGITS` | macro | `src/doc_title.c:10` | `#define DT_REF_DIGITS` |
 | `DT_REPLACEMENT` | macro | `src/doc_title.c:8` | `#define DT_REPLACEMENT` |
@@ -409,92 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `fx_grid_cell` | function | `src/flex_layout.c:692` | `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col)` |
 | `fx_grid_column_count` | function | `src/flex_layout.c:142` | `int fx_grid_column_count(int flow, int cols, int rows, size_t items)` |
 | `fx_grid_columns` | function | `src/flex_layout.c:137` | `fx_status fx_grid_columns(double avail, size_t ncols, double gap,                           doubl...` |
-| `fx_grid_columns_minmax` | function | `src/flex_layout.c:194` | `fx_status fx_grid_columns_minmax(double avail, size_t ncols, double gap,                         ...` |
-| `fx_grid_columns_weighted` | function | `src/flex_layout.c:160` | `fx_status fx_grid_columns_weighted(double avail, size_t ncols, double gap,                       ...` |
-| `fx_grid_line_parse` | function | `src/flex_layout.c:967` | `int fx_grid_line_parse(const char *v, int *start, int *end)` |
-| `fx_grid_line_resolve` | function | `src/flex_layout.c:987` | `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span)` |
-| `fx_grid_line_side` | function | `src/flex_layout.c:959` | `int fx_grid_line_side(const char *s, int *out)` |
-| `fx_grid_place_span` | function | `src/flex_layout.c:264` | `fx_status fx_grid_place_span(size_t nitems, size_t ncols, const int *span,                       ...` |
-| `fx_hypothetical` | function | `src/flex_layout.c:24` | `double fx_hypothetical(double basis, double min, double max)` |
-| `fx_justify_name` | function | `src/flex_layout.c:812` | `const char *fx_justify_name(fx_justify j)` |
-| `fx_multicol_balance` | function | `src/flex_layout.c:781` | `fx_status fx_multicol_balance(const double *heights, size_t n, int ncol,                         ...` |
-| `fx_multicol_used` | function | `src/flex_layout.c:744` | `fx_status fx_multicol_used(double avail_w, int column_count, double column_width,                ...` |
-| `gl_int` | function | `src/flex_layout.c:921` | `static int gl_int(const char *p, const char *end, long cap, long *out)` |
-| `gl_is_line` | function | `src/flex_layout.c:985` | `static int gl_is_line(int v)` |
-| `gl_is_span` | function | `src/flex_layout.c:984` | `static int gl_is_span(int v)` |
-| `gl_kw` | function | `src/flex_layout.c:911` | `static int gl_kw(const char *p, const char *end, const char *kw)` |
-| `gl_lower` | function | `src/flex_layout.c:908` | `static int gl_lower(char c)` |
-| `gl_side_range` | function | `src/flex_layout.c:936` | `static int gl_side_range(const char *p, const char *end, int *out)` |
-| `gl_ws` | function | `src/flex_layout.c:904` | `static int gl_ws(char c)` |
-| `nn` | function | `src/flex_layout.c:20` | `static double nn(double v)` |
-| `resolve_flexible` | function | `src/flex_layout.c:32` | `static void resolve_flexible(const fx_item *items, size_t n, double inner, fx_result *out)` |
-| `TFHD_BASE_OFFSET` | macro | `src/fmp4.c:15` | `#define TFHD_BASE_OFFSET` |
-| `TFHD_DESC_INDEX` | macro | `src/fmp4.c:16` | `#define TFHD_DESC_INDEX` |
-| `TFHD_DURATION` | macro | `src/fmp4.c:17` | `#define TFHD_DURATION` |
-| `TRUN_CTS` | macro | `src/fmp4.c:14` | `#define TRUN_CTS` |
-| `TRUN_DATA_OFFSET` | macro | `src/fmp4.c:9` | `#define TRUN_DATA_OFFSET` |
-| `TRUN_DURATION` | macro | `src/fmp4.c:11` | `#define TRUN_DURATION` |
-| `TRUN_FIRST_FLAGS` | macro | `src/fmp4.c:10` | `#define TRUN_FIRST_FLAGS` |
-| `TRUN_FLAGS` | macro | `src/fmp4.c:13` | `#define TRUN_FLAGS` |
-| `TRUN_SIZE` | macro | `src/fmp4.c:12` | `#define TRUN_SIZE` |
-| `US_PER_S` | macro | `src/fmp4.c:8` | `#define US_PER_S` |
-| `add_ok` | function | `src/fmp4.c:151` | `static int add_ok(int64_t a, int64_t b, int64_t *out)` |
-| `be32` | function | `src/fmp4.c:19` | `static uint32_t be32(const uint8_t *p)` |
-| `be64` | function | `src/fmp4.c:22` | `static uint64_t be64(const uint8_t *p)` |
-| `box` | struct | `src/fmp4.c:25` | `` |
-| `box_at` | function | `src/fmp4.c:29` | `static int box_at(const uint8_t *p, size_t n, box *b)` |
-| `boxes` | type_alias | `src/fmp4.c:56` | `typedef struct walk { int boxes;` |
-| `elst` | function | `src/fmp4.c:92` | `static void elst(f4_track *t, const box *b)` |
-| `f4_next` | function | `src/fmp4.c:244` | `f4_kind f4_next(const uint8_t *d, size_t n, f4_init *init, f4_seg *seg)` |
-| `flags24` | function | `src/fmp4.c:23` | `static uint32_t flags24(const uint8_t *p)` |
-| `hi` | type_alias | `src/fmp4.c:149` | `typedef struct span { int64_t dts, lo, hi;` |
-| `is` | function | `src/fmp4.c:46` | `static int is(const box *b, const char *t)` |
-| `mdhd` | function | `src/fmp4.c:85` | `static void mdhd(f4_track *t, const box *b)` |
-| `media` | function | `src/fmp4.c:231` | `static f4_kind media(const box *moof, f4_init *in, f4_seg *seg)` |
-| `mehd` | function | `src/fmp4.c:69` | `static void mehd(walk *wk, const box *b)` |
-| `moov_walk` | function | `src/fmp4.c:108` | `static void moov_walk(walk *wk, const uint8_t *p, size_t n, int depth, f4_track *t, uint32_t *w, ...` |
-| `mvhd` | function | `src/fmp4.c:59` | `static void mvhd(walk *wk, const box *b)` |
-| `span` | struct | `src/fmp4.c:149` | `` |
-| `tkhd` | function | `src/fmp4.c:77` | `static void tkhd(f4_track *t, const box *b, uint32_t *w, uint32_t *h)` |
-| `to_us` | function | `src/fmp4.c:49` | `static int to_us(int64_t v, uint32_t timescale, int64_t *out)` |
-| `track_by_id` | function | `src/fmp4.c:102` | `static f4_track *track_by_id(f4_init *in, uint32_t id)` |
-| `traf` | function | `src/fmp4.c:194` | `static int traf(const uint8_t *p, size_t n, f4_init *in, f4_seg *seg, int *any)` |
-| `trun` | function | `src/fmp4.c:157` | `static int trun(span *s, const box *b, uint32_t dflt)` |
-| `walk` | struct | `src/fmp4.c:57` | `` |
-| `clean_action` | function | `src/form.c:75` | `static int clean_action(const char *action, char *out, size_t outsz)` |
-| `copy_fit` | function | `src/form.c:66` | `static int copy_fit(char *dst, size_t dstsz, const char *src)` |
-| `enc_component` | function | `src/form.c:25` | `static int enc_component(const char *s, char *out, size_t outsz, size_t *pos)` |
-| `fm_build` | function | `src/form.c:120` | `fm_status fm_build(const char *base, const char *action, fm_method method,                    con...` |
-| `fm_encode` | function | `src/form.c:43` | `fm_status fm_encode(const fm_field *fields, size_t n,                     char *out, size_t outsz...` |
-| `put_char` | function | `src/form.c:17` | `static int put_char(char *out, size_t outsz, size_t *pos, char c)` |
-| `resolve_target` | function | `src/form.c:101` | `static fm_block_reason resolve_target(const char *base, const char *act,                         ...` |
-| `strip_query` | function | `src/form.c:93` | `static void strip_query(char *url)` |
-| `fbk_add` | function | `src/frame_broker.c:67` | `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id)` |
-| `fbk_init` | function | `src/frame_broker.c:54` | `int fbk_init(fbk_table *t, const char *top_url)` |
-| `fbk_origin` | function | `src/frame_broker.c:108` | `const char *fbk_origin(const fbk_table *t, int id)` |
-| `fbk_origin_of` | function | `src/frame_broker.c:15` | `int fbk_origin_of(const char *url, char *out, size_t cap)` |
-| `fbk_remove` | function | `src/frame_broker.c:92` | `void fbk_remove(fbk_table *t, int id)` |
-| `fbk_route` | function | `src/frame_broker.c:122` | `fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child,                      ...` |
-| `fbk_serial` | function | `src/frame_broker.c:104` | `int fbk_serial(const fbk_table *t, int id)` |
-| `fbk_set_url` | function | `src/frame_broker.c:87` | `int fbk_set_url(fbk_table *t, int id, const char *url)` |
-| `fbk_target_admits` | function | `src/frame_broker.c:112` | `int fbk_target_admits(const char *target, const char *snd, const char *recv)` |
-| `host_char_ok` | function | `src/frame_broker.c:11` | `static int host_char_ok(char c)` |
-| `lc` | function | `src/frame_broker.c:9` | `static char lc(char c)` |
-| `live` | function | `src/frame_broker.c:63` | `static int live(const fbk_table *t, int id)` |
-| `FC_DEFAULT_INTERVAL_MS` | macro | `src/frame_clock.c:8` | `#define FC_DEFAULT_INTERVAL_MS` |
-| `fc_interval_ms` | function | `src/frame_clock.c:26` | `int fc_interval_ms(const fc_clock *c)` |
-| `fc_needs_tick` | function | `src/frame_clock.c:21` | `int fc_needs_tick(const fc_clock *c)` |
-| `fc_set_active` | function | `src/frame_clock.c:16` | `void fc_set_active(fc_clock *c, int active)` |
-| `FH_SERIAL_BASE` | macro | `src/frame_host.c:88` | `#define FH_SERIAL_BASE` |
-| `_POSIX_C_SOURCE` | macro | `src/frame_host.c:1` | `#define _POSIX_C_SOURCE` |
-| `apply_ops` | function | `src/frame_host.c:546` | `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)` |
-| `collect_jobs` | function | `src/frame_host.c:433` | `static int collect_jobs(fh_host *h)` |
-| `deliver_to` | function | `src/frame_host.c:301` | `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);` |
-| `fh_apply_top` | function | `src/frame_host.c:577` | `void fh_apply_top(fh_host *h, const tab_page *page)` |
-| `fh_console` | function | `src/frame_host.c:665` | `const fb_buffer *fh_console(const fh_host *h)` |
-| `fh_count` | function | `src/frame_host.c:294` | `int fh_count(const fh_host *h)` |
-| `fh_engine_at` | function | `src/frame_host.c:681` | `void *fh_engine_at(const fh_host *h, int i)` |
-| `fh_frame_engine` | function | `src/frame_host.c:685` | `void *fh_frame_engine(const fh_host *h, const char *url)` |
-| `fh_frame_uid` | function | `src/frame_host.c:719` | `uint32_t fh_frame_uid(const fh_host *h, const char *url)` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

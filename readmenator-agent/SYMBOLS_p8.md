@@ -3,6 +3,31 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `PV_MAUTO_LEFT` | macro | `include/page_view.h:46` | `#define PV_MAUTO_LEFT` |
+| `PV_MAUTO_RIGHT` | macro | `include/page_view.h:47` | `#define PV_MAUTO_RIGHT` |
+| `PV_MAUTO_TOP` | macro | `include/page_view.h:65` | `#define PV_MAUTO_TOP` |
+| `PV_MAX_CONTAINERS` | macro | `include/page_view.h:82` | `#define PV_MAX_CONTAINERS` |
+| `PV_MAX_FLOATS` | macro | `include/page_view.h:84` | `#define PV_MAX_FLOATS` |
+| `PV_PH_HIDDEN` | macro | `include/page_view.h:1374` | `#define PV_PH_HIDDEN` |
+| `PV_PH_THEME` | macro | `include/page_view.h:1373` | `#define PV_PH_THEME` |
+| `PV_RAISE` | macro | `include/page_view.h:60` | `#define PV_RAISE(tenths)` |
+| `PV_RAISE_BASE` | macro | `include/page_view.h:58` | `#define PV_RAISE_BASE` |
+| `PV_RAISE_MAX` | macro | `include/page_view.h:59` | `#define PV_RAISE_MAX` |
+| `PV_RAISE_PX` | macro | `include/page_view.h:62` | `#define PV_RAISE_PX(v)` |
+| `PV_UA_BODY_MARGIN` | macro | `include/page_view.h:930` | `#define PV_UA_BODY_MARGIN` |
+| `PV_UA_FIELD_BG` | macro | `include/page_view.h:932` | `#define PV_UA_FIELD_BG` |
+| `PV_VALIGN_IS_LEN` | macro | `include/page_view.h:52` | `#define PV_VALIGN_IS_LEN(v)` |
+| `PV_VALIGN_LEN` | macro | `include/page_view.h:51` | `#define PV_VALIGN_LEN(px)` |
+| `PV_VALIGN_LEN_BASE` | macro | `include/page_view.h:49` | `#define PV_VALIGN_LEN_BASE` |
+| `PV_VALIGN_LEN_MAX` | macro | `include/page_view.h:50` | `#define PV_VALIGN_LEN_MAX` |
+| `PV_VALIGN_LINE_BOTTOM` | macro | `include/page_view.h:64` | `#define PV_VALIGN_LINE_BOTTOM` |
+| `PV_VALIGN_LINE_TOP` | macro | `include/page_view.h:63` | `#define PV_VALIGN_LINE_TOP` |
+| `PV_VALIGN_PX` | macro | `include/page_view.h:54` | `#define PV_VALIGN_PX(v)` |
+| `PV_VIEWPORT` | macro | `include/page_view.h:972` | `#define PV_VIEWPORT(w, h)` |
+| `PV_VIEWPORT_H` | macro | `include/page_view.h:975` | `#define PV_VIEWPORT_H(v)` |
+| `PV_VIEWPORT_MAX` | macro | `include/page_view.h:971` | `#define PV_VIEWPORT_MAX` |
+| `PV_VIEWPORT_W` | macro | `include/page_view.h:974` | `#define PV_VIEWPORT_W(v)` |
+| `ancestors` | function | `include/page_view.h:1219` | `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...` |
 | `bx_display` | function | `include/page_view.h:262` | `* bx_display (flex/grid);` |
 | `cause` | function | `include/page_view.h:1058` | `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...` |
 | `container` | function | `include/page_view.h:261` | `* cont_id groups runs of one container (-1 = none);` |
@@ -471,30 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `returned` | function | `include/tab.h:502` | `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...` |
 | `string` | function | `include/tab.h:459` | `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...` |
 | `tab` | type_alias | `include/tab.h:49` | `typedef struct tab tab;` |
-| `tab_alive` | function | `include/tab.h:566` | `int tab_alive(const tab *t);` |
-| `tab_anchor` | struct | `include/tab.h:520` | `` |
-| `tab_anchor_free` | function | `include/tab.h:535` | `void tab_anchor_free(tab_anchor *a);` |
-| `tab_async_busy` | function | `include/tab.h:340` | `int tab_async_busy(const tab *t);` |
-| `tab_async_done` | function | `include/tab.h:341` | `int tab_async_done(const tab *t);` |
-| `tab_async_fd` | function | `include/tab.h:334` | `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...` |
-| `tab_child_pid` | function | `include/tab.h:569` | `pid_t tab_child_pid(const tab *t);` |
-| `tab_close` | function | `include/tab.h:586` | `void tab_close(tab *t);` |
-| `tab_dispose` | function | `include/tab.h:582` | `void tab_dispose(tab *t);` |
-| `tab_eval_result` | struct | `include/tab.h:172` | `` |
-| `tab_eval_result_free` | function | `include/tab.h:590` | `void tab_eval_result_free(tab_eval_result *r);` |
-| `tab_hist_op` | struct | `include/tab.h:57` | `` |
-| `tab_image` | struct | `include/tab.h:185` | `` |
-| `tab_image_free` | function | `include/tab.h:591` | `void tab_image_free(tab_image *img);` |
-| `tab_inflight_request_headers` | function | `include/tab.h:275` | `const char *tab_inflight_request_headers(void);` |
-| `tab_last_subreq_stats` | function | `include/tab.h:411` | `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` |
-| `tab_open` | function | `include/tab.h:202` | `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...` |
-| `tab_page` | struct | `include/tab.h:92` | `` |
-| `tab_page_free` | function | `include/tab.h:589` | `void tab_page_free(tab_page *p);` |
-| `tab_page_keep_view` | function | `include/tab.h:325` | `void tab_page_keep_view(tab_page *prev, tab_page *next);` |
-| `tab_parse_worker_args` | function | `include/tab.h:209` | `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);` |
-| `tab_prewarm` | function | `include/tab.h:218` | `void tab_prewarm(void);` |
-| `tab_prewarmed` | function | `include/tab.h:221` | `int tab_prewarmed(void);` |
-| `tab_prewarmed_pid` | function | `include/tab.h:224` | `int tab_prewarmed_pid(void);` |
-| `tab_report_final_url` | function | `include/tab.h:280` | `void tab_report_final_url(const char *url);` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

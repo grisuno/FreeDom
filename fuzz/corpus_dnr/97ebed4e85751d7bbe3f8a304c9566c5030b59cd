@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||a.dstest^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.testvvvvvvvvvvvvvvvvvvvvv"]}},{"id":3,"action":{"type":"allowAllRequests|"}}]
+http//a.test/p
+

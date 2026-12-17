@@ -11,6 +11,7 @@
 #include <unistd.h>
 
 #include "json_lite.h"
+#include "req_meta.h"
 #include "webext.h"
 #include "zip_read.h"
 
@@ -29,11 +30,18 @@ typedef struct wxs_ext {
     char       *meta;
     size_t      meta_len;
     wxs_entry  *entries;   /* parallel to m.scripts */
+    char      **war;       /* DNR redirect targets, preloaded (spec/dnr.md) */
+    wxs_file   *war_body;
+    size_t      nwar;
 } wxs_ext;
 
+#define WXS_MAX_RULES_FILE ((size_t)(16u * 1024u * 1024u))
+#define WXS_MAX_REDIRECTS  256u
+
 struct wxs_store {
-    wxs_ext *e;
-    size_t   n;
+    wxs_ext    *e;
+    size_t      n;
+    dnr_engine *dnr;
 };
 
 /* Opens rel (a wx_path_ok path) beneath dirfd without following any symlink, and reads it
@@ -111,6 +119,9 @@ static void ext_free(wxs_ext *x) {
         files_free(x->entries[i].js, x->m.scripts[i].js.n);
     }
     free(x->entries);
+    for (size_t i = 0; i < x->nwar; ++i) { free(x->war[i]); free(x->war_body[i].data); }
+    free(x->war);
+    free(x->war_body);
     wx_manifest_free(&x->m);
     free(x->display_name);
     free(x->meta);
@@ -190,7 +201,37 @@ static void src_close(wxs_src *src, char *pkg) {
     free(pkg);
 }
 
-static int load_one(int rootfd, const char *name, wxs_ext *x) {
+/* The extension's enabled rulesets into the store's engine as extension ext, and the files
+ * its redirects name. Runs last in load_one: nothing after it can fail. */
+static void load_dnr(wxs_store *s, const wxs_src *src, const char *name, int ext, wxs_ext *x) {
+    if (x->m.dnr_paths.n == 0 || s->dnr == NULL) return;
+    size_t kept = 0;
+    for (size_t i = 0; i < x->m.dnr_paths.n; ++i) {
+        size_t n = 0;
+        char *t = src_read(src, x->m.dnr_paths.v[i], WXS_MAX_RULES_FILE, &n);
+        long k = t ? dnr_add_rules(s->dnr, ext, t, n) : -1;
+        if (k < 0) fprintf(stderr, "freedom: extension '%s': ruleset %s unreadable, skipped\n", name, x->m.dnr_paths.v[i]);
+        else kept += (size_t)k;
+        free(t);
+    }
+    const char *paths[WXS_MAX_REDIRECTS];
+    size_t np = dnr_redirect_paths(s->dnr, ext, paths, WXS_MAX_REDIRECTS);
+    x->war = (char **)calloc(np ? np : 1, sizeof *x->war);
+    x->war_body = (wxs_file *)calloc(np ? np : 1, sizeof *x->war_body);
+    for (size_t i = 0; x->war != NULL && x->war_body != NULL && i < np; ++i) {
+        size_t n = 0;
+        char *b = src_read(src, paths[i], WX_MAX_FILE_BYTES, &n);
+        char *p = b ? strdup(paths[i]) : NULL;
+        if (p == NULL) { free(b); continue; }
+        x->war[x->nwar] = p;
+        x->war_body[x->nwar].data = b;
+        x->war_body[x->nwar].len = n;
+        x->nwar++;
+    }
+    fprintf(stderr, "freedom: extension '%s': %zu network rules\n", name, kept);
+}
+
+static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x) {
     memset(x, 0, sizeof *x);
     wxs_src src;
     char *pkg = NULL;
@@ -205,6 +246,8 @@ static int load_one(int rootfd, const char *name, wxs_ext *x) {
         return -1;
     }
     free(mt);
+    for (size_t k = 0; k < s->n; ++k)
+        if (strcmp(s->e[k].m.id, x->m.id) == 0) { src_close(&src, pkg); ext_free(x); return -1; }
     size_t msl = 0;
     char *msgs = messages_of(&src, &x->m, &msl);
     x->display_name = wx_i18n_expand(x->m.name, msgs, msl);
@@ -235,6 +278,7 @@ static int load_one(int rootfd, const char *name, wxs_ext *x) {
             x->entries[i].css = x->entries[i].js = NULL;
         }
     }
+    load_dnr(s, &src, name, (int)s->n, x);
     src_close(&src, pkg);
     return 0;
 }
@@ -257,12 +301,7 @@ static void load_into(wxs_store *s, const char *root) {
     for (size_t i = 0; i < nn; ++i) {
         if (s->n >= WX_MAX_EXTS) { free(names[i]); continue; }
         wxs_ext x;
-        if (load_one(rfd, names[i], &x) == 0) {
-            int dup_id = 0;
-            for (size_t k = 0; k < s->n; ++k) if (strcmp(s->e[k].m.id, x.m.id) == 0) dup_id = 1;
-            if (dup_id) ext_free(&x);
-            else s->e[s->n++] = x;
-        }
+        if (load_one(s, rfd, names[i], &x) == 0) s->e[s->n++] = x;
         free(names[i]);
     }
     close(rfd);
@@ -272,7 +311,8 @@ static wxs_store *store_new(void) {
     wxs_store *s = (wxs_store *)calloc(1, sizeof *s);
     if (s == NULL) return NULL;
     s->e = (wxs_ext *)calloc(WX_MAX_EXTS, sizeof *s->e);
-    if (s->e == NULL) { free(s); return NULL; }
+    s->dnr = dnr_new();
+    if (s->e == NULL || s->dnr == NULL) { free(s->e); dnr_free(s->dnr); free(s); return NULL; }
     return s;
 }
 
@@ -280,6 +320,7 @@ wxs_store *wxs_load_root(const char *root) {
     if (root == NULL) return NULL;
     wxs_store *s = store_new();
     if (s != NULL) load_into(s, root);
+    if (s != NULL) (void)dnr_finish(s->dnr);
     return s;
 }
 
@@ -292,6 +333,7 @@ wxs_store *wxs_load_dirs(const hcf_dirs *dirs) {
         int r = snprintf(root, sizeof root, "%s/extensions", dirs->path[i]);
         if (r > 0 && (size_t)r < sizeof root) load_into(s, root);
     }
+    (void)dnr_finish(s->dnr);
     return s;
 }
 
@@ -335,9 +377,58 @@ int wxs_styles(const wxs_store *s, const char *url, int is_frame) {
     return 0;
 }
 
+static dnr_type dnr_type_of(int dest) {
+    switch (dest) {
+    case RQM_DOCUMENT: return DNR_T_MAIN_FRAME;
+    case RQM_IFRAME:   return DNR_T_SUB_FRAME;
+    case RQM_STYLE:    return DNR_T_STYLESHEET;
+    case RQM_SCRIPT: case RQM_MODULE: case RQM_WORKER: return DNR_T_SCRIPT;
+    case RQM_IMAGE:    return DNR_T_IMAGE;
+    case RQM_FONT:     return DNR_T_FONT;
+    case RQM_MEDIA:    return DNR_T_MEDIA;
+    case RQM_FETCH: case RQM_XHR: return DNR_T_XHR;
+    case RQM_BEACON:   return DNR_T_PING;
+    case RQM_WEBSOCKET: return DNR_T_WEBSOCKET;
+    default:           return DNR_T_OTHER;
+    }
+}
+
+dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, const char *method) {
+    dnr_request q = { url, initiator, dnr_type_of(dest), method };
+    return dnr_decide(s ? s->dnr : NULL, &q);
+}
+
+const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len) {
+    if (len) *len = 0;
+    if (s == NULL || path == NULL || ext < 0 || (size_t)ext >= s->n) return NULL;
+    const wxs_ext *x = &s->e[ext];
+    for (size_t i = 0; i < x->nwar; ++i)
+        if (strcmp(x->war[i], path) == 0) { if (len) *len = x->war_body[i].len; return x->war_body[i].data; }
+    return NULL;
+}
+
+const char *wxs_mime_of(const char *path) {
+    static const char *const map[][2] = {
+        { ".js", "text/javascript" }, { ".mjs", "text/javascript" }, { ".css", "text/css" },
+        { ".html", "text/html" }, { ".json", "application/json" }, { ".txt", "text/plain" },
+        { ".png", "image/png" }, { ".gif", "image/gif" }, { ".jpg", "image/jpeg" },
+        { ".svg", "image/svg+xml" }, { ".webp", "image/webp" }, { ".mp4", "video/mp4" },
+        { ".mp3", "audio/mpeg" }, { ".wav", "audio/wav" }, { ".xml", "application/xml" },
+    };
+    size_t n = path ? strlen(path) : 0;
+    for (size_t i = 0; i < sizeof map / sizeof map[0]; ++i) {
+        size_t l = strlen(map[i][0]);
+        if (n > l && strcmp(path + n - l, map[i][0]) == 0) return map[i][1];
+    }
+    return "application/octet-stream";
+}
+
+size_t wxs_net_rule_count(const wxs_store *s) { return s ? dnr_rule_count(s->dnr) : 0; }
+
 void wxs_free(wxs_store *s) {
     if (s == NULL) return;
     for (size_t i = 0; i < s->n; ++i) ext_free(&s->e[i]);
     free(s->e);
+    dnr_free(s->dnr);
     free(s);
 }

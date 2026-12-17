@@ -311,7 +311,7 @@ typedef struct gui_sub_prep
 
 ### `gui_net_ctx`
 
-`struct` | [gui/bui_window.h:808](../../gui/bui_window.h#L808)
+`struct` | [gui/bui_window.h:809](../../gui/bui_window.h#L809)
 
 ```c
 typedef struct gui_net_ctx
@@ -327,7 +327,7 @@ It snapshots the page it serves, and once the page is gone (retired) a request s
 
 ### `fetch_prep`
 
-`struct` | [gui/bui_window.h:819](../../gui/bui_window.h#L819)
+`struct` | [gui/bui_window.h:820](../../gui/bui_window.h#L820)
 
 ```c
 typedef struct fetch_prep
@@ -343,7 +343,7 @@ Both MUST pass through the SAME host filter, per-host exception, allowlist overr
 
 ### `gui_load`
 
-`struct` | [gui/bui_window.h:828](../../gui/bui_window.h#L828)
+`struct` | [gui/bui_window.h:829](../../gui/bui_window.h#L829)
 
 ```c
 struct gui_load;
@@ -359,7 +359,7 @@ It owns deep copies of every input string (the window's buffers may change while
 
 ### `fetch_job`
 
-`struct` | [gui/bui_window.h:830](../../gui/bui_window.h#L830)
+`struct` | [gui/bui_window.h:831](../../gui/bui_window.h#L831)
 
 ```c
 typedef struct fetch_job
@@ -371,7 +371,7 @@ typedef struct fetch_job
 
 ### `gui_load`
 
-`struct` | [gui/bui_window.h:882](../../gui/bui_window.h#L882)
+`struct` | [gui/bui_window.h:883](../../gui/bui_window.h#L883)
 
 ```c
 typedef struct gui_load
@@ -389,7 +389,7 @@ One page's load (spec/page_load.md): prepared and applied on this thread, run on
 
 #### `gui_load.l`
 
-`type_alias` | [gui/bui_window.h:882](../../gui/bui_window.h#L882)
+`type_alias` | [gui/bui_window.h:883](../../gui/bui_window.h#L883)
 
 ```c
 typedef struct gui_load { pgl_load l;
@@ -487,7 +487,7 @@ typedef struct gui_sub_prep { ln_result ln;
 
 ### `allowlisted`
 
-`type_alias` | [gui/bui_window.h:819](../../gui/bui_window.h#L819)
+`type_alias` | [gui/bui_window.h:820](../../gui/bui_window.h#L820)
 
 ```c
 typedef struct fetch_prep { int allowlisted;
@@ -503,7 +503,7 @@ Both MUST pass through the SAME host filter, per-host exception, allowlist overr
 
 ### `write_fd`
 
-`type_alias` | [gui/bui_window.h:829](../../gui/bui_window.h#L829)
+`type_alias` | [gui/bui_window.h:830](../../gui/bui_window.h#L830)
 
 ```c
 typedef struct fetch_job { int write_fd;
@@ -1099,7 +1099,7 @@ Comfortable reading-column width (px) used by distraction-free mode: the text is
 
 ### `JS_NAV_MAX`
 
-`macro` | [gui/bui_window.h:877](../../gui/bui_window.h#L877)
+`macro` | [gui/bui_window.h:878](../../gui/bui_window.h#L878)
 
 ```c
 #define JS_NAV_MAX
@@ -1115,7 +1115,7 @@ Reset when a page settles.
 
 ### `HIST_STEP_DEPTH_MAX`
 
-`macro` | [gui/bui_window.h:879](../../gui/bui_window.h#L879)
+`macro` | [gui/bui_window.h:880](../../gui/bui_window.h#L880)
 
 ```c
 #define HIST_STEP_DEPTH_MAX

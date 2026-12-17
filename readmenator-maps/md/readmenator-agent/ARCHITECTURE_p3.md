@@ -2,6 +2,13 @@
 Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 ## Internal Dependencies (continued)
+- `tests/test_js_dom.c` -> `include/js_reflect.h`
+- `tests/test_js_dom.c` -> `include/js_sandbox.h`
+- `tests/test_js_dom.c` -> `include/js_trusted.h`
+- `tests/test_js_dom.c` -> `include/js_webauthn.h`
+- `tests/test_js_dom.c` -> `include/url.h`
+- `tests/test_js_dom.c` -> `include/web_storage.h`
+- `tests/test_js_env.c` -> `include/dom.h`
 - `tests/test_js_env.c` -> `include/html_parse.h`
 - `tests/test_js_env.c` -> `include/js_dom.h`
 - `tests/test_js_env.c` -> `include/js_env.h`
@@ -128,6 +135,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_web_storage.c` -> `include/web_storage.h`
 - `tests/test_webcaps.c` -> `include/webcaps.h`
 - `tests/test_webcrypto.c` -> `include/webcrypto.h`
+- `tests/test_webext.c` -> `include/req_meta.h`
 - `tests/test_webext.c` -> `include/tab.h`
 - `tests/test_webext.c` -> `include/webext.h`
 - `tests/test_webext.c` -> `include/webext_store.h`

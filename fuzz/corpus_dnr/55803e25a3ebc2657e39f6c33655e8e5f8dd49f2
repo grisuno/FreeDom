@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"u2lFilts":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"conditio-":{"urlFiltespe":"block"},"condition":{"urlFilter":"||aes.test^","initiator¡êma[ie":"redirect","reer":"||aes.test^","initiagorDomains":["a.taka"],"domainType":"thirdParty"}},{"id":2,"prior:ty":2,"action":{"type":"allow"},"condition":{"requestDoì•ins":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"conditio-":{"urlFiltespe":"block"},"condition":{"initiator¡êma[ie":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFmmter":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+https://a.test/p
+

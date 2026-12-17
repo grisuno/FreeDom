@@ -1,0 +1,2 @@
+[{"id":1,"actionn":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"tipe":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"typree":"direct","rdirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.tes|/lib1.js?

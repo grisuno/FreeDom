@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ad|.test^","initiatorDomains":["a.test"],"domapestDomains":["x"]}},{"id":4,"actkon":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.test/lib1.$js?q
+https://a.test/p
+

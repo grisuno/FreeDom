@@ -33,7 +33,7 @@ flowchart LR
     n_src_webext_c__wx_buf_free(["wx_buf_free"])
     n_src_webext_c__wx_js_program(["wx_js_program"])
     n_src_webext_c__SLIT(["SLIT"])
-    n_src_webext_c__SLIT_538(["SLIT"])
+    n_src_webext_c__SLIT_571(["SLIT"])
     n_src_webext_c__WX_ITEM_HDR(["WX_ITEM_HDR"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_webext_c__wx_match_pattern(["wx_match_pattern"])
@@ -54,7 +54,7 @@ flowchart LR
     n_src_webext_c__wx_manifest_parse --> n_src_webext_c__wx_manifest_free
     n_src_webext_c__wx_buf_take --> n_src_webext_c__wx_buf_free
     n_src_webext_c__wx_js_program --> n_src_webext_c__SLIT
-    n_src_webext_c__SLIT_538 --> n_src_webext_c__SLIT
+    n_src_webext_c__SLIT_571 --> n_src_webext_c__SLIT
     n_src_webext_c__WX_ITEM_HDR -.-> n_src_wamr_glue_c__memcpy
     n_src_webext_c__wx_match_pattern -.-> n_gui_bui_tabs_c__strcmp
     n_src_webext_c__wx_manifest_parse -.-> n_include_json_lite_h__jsl_at
@@ -72,7 +72,7 @@ flowchart LR
     n_src_webext_c__wx_i18n_expand -.-> n_src_wamr_glue_c__memcpy
     n_src_webext_c__wx_buf_add -.-> n_src_wamr_glue_c__memcpy
     n_src_webext_c__wx_js_program -.-> n_src_css_expand_fx_c__function
-    n_src_webext_c__SLIT_538 -.-> n_src_css_expand_fx_c__function
+    n_src_webext_c__SLIT_571 -.-> n_src_css_expand_fx_c__function
 ```
 
 ## Structs
@@ -93,7 +93,7 @@ typedef struct url_parts
 
 ### `sbuf`
 
-`struct` | [src/webext.c:506](../../src/webext.c#L506)
+`struct` | [src/webext.c:539](../../src/webext.c#L539)
 
 ```c
 typedef struct sbuf { char *p; size_t n, cap; int bad; } sbuf;
@@ -125,7 +125,7 @@ A leading "./" is allowed.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_path_ok`](#wx_path_ok) (include/webext.h:71).
+> **Inherited:** Documentation from [`wx_path_ok`](#wx_path_ok) (include/webext.h:73).
 
 ---
 
@@ -152,7 +152,7 @@ The URL's fragment is ignored.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_match_pattern`](#wx_match_pattern) (include/webext.h:75).
+> **Inherited:** Documentation from [`wx_match_pattern`](#wx_match_pattern) (include/webext.h:77).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -181,7 +181,7 @@ Bounded work.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_glob`](#wx_glob) (include/webext.h:78).
+> **Inherited:** Documentation from [`wx_glob`](#wx_glob) (include/webext.h:80).
 
 ---
 
@@ -207,7 +207,7 @@ int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_cscript_applies`](#wx_cscript_applies) (include/webext.h:82).
+> **Inherited:** Documentation from [`wx_cscript_applies`](#wx_cscript_applies) (include/webext.h:84).
 
 ---
 
@@ -229,7 +229,7 @@ Idempotent; leaves *m zeroed.
 |---|---|---|---|
 | `m` | `wx_manifest *` |  |  |
 
-> **Inherited:** Documentation from [`wx_manifest_free`](#wx_manifest_free) (include/webext.h:67).
+> **Inherited:** Documentation from [`wx_manifest_free`](#wx_manifest_free) (include/webext.h:69).
 
 *Called by:* [`wx_manifest_parse`](#wx_manifest_parse)
 
@@ -239,7 +239,7 @@ Idempotent; leaves *m zeroed.
 
 ### `wx_manifest_parse`
 
-`function` | [src/webext.c:288](../../src/webext.c#L288)
+`function` | [src/webext.c:320](../../src/webext.c#L320)
 
 ```c
 wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)
@@ -266,7 +266,7 @@ wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_i
 
 ### `wx_i18n_expand`
 
-`function` | [src/webext.c:343](../../src/webext.c#L343)
+`function` | [src/webext.c:376](../../src/webext.c#L376)
 
 ```c
 char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)
@@ -286,7 +286,7 @@ Returns a malloc'd string, or NULL on OOM / over WX_MAX_TEXT_FIELD. messages may
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`wx_i18n_expand`](#wx_i18n_expand) (include/webext.h:87).
+> **Inherited:** Documentation from [`wx_i18n_expand`](#wx_i18n_expand) (include/webext.h:89).
 
 *Calls:* [`jsl_free`](include.json_lite.h.md#jsl_free), [`jsl_parse`](include.json_lite.h.md#jsl_parse), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -296,7 +296,7 @@ Returns a malloc'd string, or NULL on OOM / over WX_MAX_TEXT_FIELD. messages may
 
 ### `wx_buf_init`
 
-`function` | [src/webext.c:377](../../src/webext.c#L377)
+`function` | [src/webext.c:410](../../src/webext.c#L410)
 
 ```c
 void wx_buf_init(wx_buf *b)
@@ -310,7 +310,7 @@ Starts an empty bundle.
 |---|---|---|---|
 | `b` | `wx_buf *` |  |  |
 
-> **Inherited:** Documentation from [`wx_buf_init`](#wx_buf_init) (include/webext.h:98).
+> **Inherited:** Documentation from [`wx_buf_init`](#wx_buf_init) (include/webext.h:100).
 
 ---
 
@@ -318,7 +318,7 @@ Starts an empty bundle.
 
 ### `wx_buf_free`
 
-`function` | [src/webext.c:379](../../src/webext.c#L379)
+`function` | [src/webext.c:412](../../src/webext.c#L412)
 
 ```c
 void wx_buf_free(wx_buf *b)
@@ -338,7 +338,7 @@ void wx_buf_free(wx_buf *b)
 
 ### `wx_buf_add`
 
-`function` | [src/webext.c:381](../../src/webext.c#L381)
+`function` | [src/webext.c:414](../../src/webext.c#L414)
 
 ```c
 int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len)
@@ -359,7 +359,7 @@ Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MA
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`wx_buf_add`](#wx_buf_add) (include/webext.h:102).
+> **Inherited:** Documentation from [`wx_buf_add`](#wx_buf_add) (include/webext.h:104).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -369,7 +369,7 @@ Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MA
 
 ### `wx_buf_mark`
 
-`function` | [src/webext.c:409](../../src/webext.c#L409)
+`function` | [src/webext.c:442](../../src/webext.c#L442)
 
 ```c
 size_t wx_buf_mark(const wx_buf *b, uint32_t *count)
@@ -386,7 +386,7 @@ Size of the bundle as it stands (to roll back a partly added extension).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`wx_buf_mark`](#wx_buf_mark) (include/webext.h:106).
+> **Inherited:** Documentation from [`wx_buf_mark`](#wx_buf_mark) (include/webext.h:108).
 
 ---
 
@@ -394,7 +394,7 @@ Size of the bundle as it stands (to roll back a partly added extension).
 
 ### `wx_buf_rollback`
 
-`function` | [src/webext.c:414](../../src/webext.c#L414)
+`function` | [src/webext.c:447](../../src/webext.c#L447)
 
 ```c
 void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)
@@ -414,7 +414,7 @@ void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)
 
 ### `wx_buf_take`
 
-`function` | [src/webext.c:420](../../src/webext.c#L420)
+`function` | [src/webext.c:453](../../src/webext.c#L453)
 
 ```c
 uint8_t *wx_buf_take(wx_buf *b, size_t *len)
@@ -433,7 +433,7 @@ NULL for an empty bundle or OOM. The buffer is reset either way.
 
 **Returns:** `uint8_t *`
 
-> **Inherited:** Documentation from [`wx_buf_take`](#wx_buf_take) (include/webext.h:111).
+> **Inherited:** Documentation from [`wx_buf_take`](#wx_buf_take) (include/webext.h:113).
 
 *Calls:* [`wx_buf_free`](#wx_buf_free)
 
@@ -443,7 +443,7 @@ NULL for an empty bundle or OOM. The buffer is reset either way.
 
 ### `wx_bundle_decode`
 
-`function` | [src/webext.c:431](../../src/webext.c#L431)
+`function` | [src/webext.c:464](../../src/webext.c#L464)
 
 ```c
 int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)
@@ -469,7 +469,7 @@ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, siz
 
 ### `wx_js_program`
 
-`function` | [src/webext.c:526](../../src/webext.c#L526)
+`function` | [src/webext.c:559](../../src/webext.c#L559)
 
 ```c
 char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)
@@ -497,7 +497,7 @@ char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_
 
 ### `SLIT`
 
-`function` | [src/webext.c:538](../../src/webext.c#L538)
+`function` | [src/webext.c:571](../../src/webext.c#L571)
 
 ```c
 SLIT(&s, "(function()
@@ -582,7 +582,7 @@ SLIT(&s, "(function()
 
 ### `SLIT`
 
-`macro` | [src/webext.c:524](../../src/webext.c#L524)
+`macro` | [src/webext.c:557](../../src/webext.c#L557)
 
 ```c
 #define SLIT(s, lit)

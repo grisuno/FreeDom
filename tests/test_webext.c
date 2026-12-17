@@ -16,6 +16,7 @@
 #include <zlib.h>
 
 #include "webext.h"
+#include "req_meta.h"
 #include "webext_store.h"
 #include "tab.h"
 
@@ -371,6 +372,58 @@ static void test_store_loads_packages(void **state) {
     assert_int_equal(system(cmd), 0);
 }
 
+/* declarativeNetRequest (spec/dnr.md): enabled rulesets of an extension with the permission. */
+static void test_store_network_rules(void **state) {
+    (void)state;
+    char root[64];
+    strcpy(root, "/tmp/freedom-wxn-XXXXXX");
+    assert_non_null(mkdtemp(root));
+    mz x = {0};
+    mz_add(&x, "manifest.json",
+           "{\"manifest_version\":3,\"name\":\"Blocker\",\"version\":\"1\",\"permissions\":[\"declarativeNetRequest\"],"
+           "\"declarative_net_request\":{\"rule_resources\":["
+           "{\"id\":\"a\",\"enabled\":true,\"path\":\"/rules/a.json\"},"
+           "{\"id\":\"b\",\"enabled\":false,\"path\":\"/rules/b.json\"}]}}");
+    mz_add(&x, "rules/a.json",
+           "[{\"id\":1,\"action\":{\"type\":\"block\"},\"condition\":{\"urlFilter\":\"||ads.test^\"}},"
+           " {\"id\":2,\"action\":{\"type\":\"redirect\",\"redirect\":{\"extensionPath\":\"/war/noop.js\"}},"
+           "  \"condition\":{\"urlFilter\":\"/lib.js\",\"resourceTypes\":[\"script\"]}}]");
+    mz_add(&x, "rules/b.json",
+           "[{\"id\":9,\"action\":{\"type\":\"block\"},\"condition\":{\"urlFilter\":\"||off.test^\"}}]");
+    mz_add(&x, "war/noop.js", "(function(){})();");
+    mz_finish(&x);
+    write_bytes(root, "blocker.zip", NULL, 0, x.b, x.n);
+    mz y = {0};       /* the same rules without the permission: ignored */
+    mz_add(&y, "manifest.json",
+           "{\"manifest_version\":3,\"name\":\"NoPerm\",\"version\":\"1\","
+           "\"declarative_net_request\":{\"rule_resources\":[{\"id\":\"a\",\"enabled\":true,\"path\":\"r.json\"}]}}");
+    mz_add(&y, "r.json", "[{\"id\":1,\"action\":{\"type\":\"block\"},\"condition\":{\"urlFilter\":\"||noperm.test^\"}}]");
+    mz_finish(&y);
+    write_bytes(root, "noperm.zip", NULL, 0, y.b, y.n);
+    wxs_store *s = wxs_load_root(root);
+    assert_non_null(s);
+    assert_int_equal(wxs_count(s), 2);
+    assert_int_equal(wxs_net_rule_count(s), 2);
+    const char *page = "https://news.test/";
+    assert_int_equal(wxs_net_decide(s, "https://x.ads.test/a.png", page, RQM_IMAGE, NULL).verdict, DNR_BLOCK);
+    assert_int_equal(wxs_net_decide(s, "https://x.ads.test/", NULL, RQM_DOCUMENT, NULL).verdict, DNR_PASS);
+    assert_int_equal(wxs_net_decide(s, "https://off.test/a.png", page, RQM_IMAGE, NULL).verdict, DNR_PASS);
+    assert_int_equal(wxs_net_decide(s, "https://noperm.test/a.png", page, RQM_IMAGE, NULL).verdict, DNR_PASS);
+    dnr_result r = wxs_net_decide(s, "https://cdn.test/lib.js", page, RQM_SCRIPT, NULL);
+    assert_int_equal(r.verdict, DNR_REDIRECT);
+    size_t n = 0;
+    const char *body = wxs_redirect_body(s, r.ext, r.path, &n);
+    assert_non_null(body);
+    assert_int_equal(n, 17);
+    assert_memory_equal(body, "(function(){})();", 17);
+    assert_null(wxs_redirect_body(s, r.ext, "war/other.js", &n));
+    assert_int_equal(wxs_net_decide(NULL, "https://x.ads.test/", page, RQM_IMAGE, NULL).verdict, DNR_PASS);
+    wxs_free(s);
+    char cmd[128];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);
+    assert_int_equal(system(cmd), 0);
+}
+
 static const char PAGE[] = "<title>T</title><p id=o>none</p><p class=hide>h</p>"
                            "<script>document.getElementById('o').textContent = String(window.__early);</script>";
 
@@ -423,6 +476,7 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_store_loads_and_selects),
         cmocka_unit_test(test_worker_injects_css_and_js),
         cmocka_unit_test(test_store_loads_packages),
+        cmocka_unit_test(test_store_network_rules),
     };
     return cmocka_run_group_tests(tests, setup_store, teardown_store);
 }

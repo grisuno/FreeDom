@@ -19,6 +19,7 @@
 #define WX_MAX_SCRIPTS    64u
 #define WX_MAX_PATTERNS   32u
 #define WX_MAX_FILES      32u
+#define WX_MAX_RULESETS   50u   /* enabled static rulesets per extension (Chrome's limit) */
 #define WX_MAX_FILE_BYTES ((size_t)(4u * 1024u * 1024u))
 #define WX_MAX_BUNDLE     ((size_t)(8u * 1024u * 1024u))
 #define WX_MAX_ITEMS      4096u
@@ -53,6 +54,7 @@ typedef struct wx_manifest {
     char       *name, *version, *description, *default_locale;   /* raw (may hold __MSG_x__) */
     wx_cscript *scripts;
     size_t      n_scripts;
+    wx_list     dnr_paths;          /* enabled declarative_net_request rule files (spec/dnr.md) */
     char       *json;               /* canonical manifest text (runtime.getManifest) */
     size_t      json_len;
 } wx_manifest;

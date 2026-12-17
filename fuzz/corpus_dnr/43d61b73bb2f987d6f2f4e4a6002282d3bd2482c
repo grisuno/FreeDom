@@ -1,0 +1,3 @@
+[{"id":1,"action":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|httpw://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"edirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x[{"id":12,ãaction":{"[["id":1,est/p
+

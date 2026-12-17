@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilatorDomains":["a.test"],"domainType":"thirdParty"}},{"i://d":2,"priority":2,"action":{"type":"allow"},"condition":{"rlter":"/lib*.js|"}}]
+https://x.city.kitakyushu.jp
+https://a.ssl./p
+

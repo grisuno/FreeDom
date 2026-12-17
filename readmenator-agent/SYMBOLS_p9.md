@@ -3,6 +3,31 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `tab_alive` | function | `include/tab.h:566` | `int tab_alive(const tab *t);` |
+| `tab_anchor` | struct | `include/tab.h:520` | `` |
+| `tab_anchor_free` | function | `include/tab.h:535` | `void tab_anchor_free(tab_anchor *a);` |
+| `tab_async_busy` | function | `include/tab.h:340` | `int tab_async_busy(const tab *t);` |
+| `tab_async_done` | function | `include/tab.h:341` | `int tab_async_done(const tab *t);` |
+| `tab_async_fd` | function | `include/tab.h:334` | `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...` |
+| `tab_child_pid` | function | `include/tab.h:569` | `pid_t tab_child_pid(const tab *t);` |
+| `tab_close` | function | `include/tab.h:586` | `void tab_close(tab *t);` |
+| `tab_dispose` | function | `include/tab.h:582` | `void tab_dispose(tab *t);` |
+| `tab_eval_result` | struct | `include/tab.h:172` | `` |
+| `tab_eval_result_free` | function | `include/tab.h:590` | `void tab_eval_result_free(tab_eval_result *r);` |
+| `tab_hist_op` | struct | `include/tab.h:57` | `` |
+| `tab_image` | struct | `include/tab.h:185` | `` |
+| `tab_image_free` | function | `include/tab.h:591` | `void tab_image_free(tab_image *img);` |
+| `tab_inflight_request_headers` | function | `include/tab.h:275` | `const char *tab_inflight_request_headers(void);` |
+| `tab_last_subreq_stats` | function | `include/tab.h:411` | `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` |
+| `tab_open` | function | `include/tab.h:202` | `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...` |
+| `tab_page` | struct | `include/tab.h:92` | `` |
+| `tab_page_free` | function | `include/tab.h:589` | `void tab_page_free(tab_page *p);` |
+| `tab_page_keep_view` | function | `include/tab.h:325` | `void tab_page_keep_view(tab_page *prev, tab_page *next);` |
+| `tab_parse_worker_args` | function | `include/tab.h:209` | `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);` |
+| `tab_prewarm` | function | `include/tab.h:218` | `void tab_prewarm(void);` |
+| `tab_prewarmed` | function | `include/tab.h:221` | `int tab_prewarmed(void);` |
+| `tab_prewarmed_pid` | function | `include/tab.h:224` | `int tab_prewarmed_pid(void);` |
+| `tab_report_final_url` | function | `include/tab.h:280` | `void tab_report_final_url(const char *url);` |
 | `tab_report_response_headers` | function | `include/tab.h:286` | `void tab_report_response_headers(const char *lines);` |
 | `tab_set_cancel` | function | `include/tab.h:573` | `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);` |
 | `tab_set_cookies` | function | `include/tab.h:358` | `void tab_set_cookies(tab *t, const char *cookies);` |
@@ -250,48 +275,53 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 | `wcr_spki_decode` | function | `include/webcrypto.h:57` | `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q);` |
 | `wcr_spki_encode` | function | `include/webcrypto.h:56` | `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);` |
 | `FREEDOM_WEBEXT_H` | macro | `include/webext.h:2` | `#define FREEDOM_WEBEXT_H` |
-| `WX_MAX_BUNDLE` | macro | `include/webext.h:23` | `#define WX_MAX_BUNDLE` |
-| `WX_MAX_EXTS` | macro | `include/webext.h:25` | `#define WX_MAX_EXTS` |
+| `WX_MAX_BUNDLE` | macro | `include/webext.h:24` | `#define WX_MAX_BUNDLE` |
+| `WX_MAX_EXTS` | macro | `include/webext.h:26` | `#define WX_MAX_EXTS` |
 | `WX_MAX_FILES` | macro | `include/webext.h:21` | `#define WX_MAX_FILES` |
-| `WX_MAX_FILE_BYTES` | macro | `include/webext.h:22` | `#define WX_MAX_FILE_BYTES` |
-| `WX_MAX_ITEMS` | macro | `include/webext.h:24` | `#define WX_MAX_ITEMS` |
+| `WX_MAX_FILE_BYTES` | macro | `include/webext.h:23` | `#define WX_MAX_FILE_BYTES` |
+| `WX_MAX_ITEMS` | macro | `include/webext.h:25` | `#define WX_MAX_ITEMS` |
 | `WX_MAX_MANIFEST` | macro | `include/webext.h:18` | `#define WX_MAX_MANIFEST` |
 | `WX_MAX_PATTERNS` | macro | `include/webext.h:20` | `#define WX_MAX_PATTERNS` |
+| `WX_MAX_RULESETS` | macro | `include/webext.h:22` | `#define WX_MAX_RULESETS` |
 | `WX_MAX_SCRIPTS` | macro | `include/webext.h:19` | `#define WX_MAX_SCRIPTS` |
-| `WX_MAX_TEXT_FIELD` | macro | `include/webext.h:26` | `#define WX_MAX_TEXT_FIELD` |
-| `WX_URL_MAX` | macro | `include/webext.h:27` | `#define WX_URL_MAX` |
-| `exclude_globs` | type_alias | `include/webext.h:43` | `typedef struct wx_cscript { wx_list matches, exclude_matches, include_globs, exclude_globs;` |
-| `global` | function | `include/webext.h:130` | `* defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META, * or on OOM. */ char...` |
-| `inconsistency` | function | `include/webext.h:124` | `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...` |
-| `kind` | type_alias | `include/webext.h:114` | `typedef struct wx_item { wx_item_kind kind;` |
-| `manifest_version` | type_alias | `include/webext.h:49` | `typedef struct wx_manifest { int manifest_version;` |
-| `wx_buf` | struct | `include/webext.h:91` | `` |
-| `wx_buf_add` | function | `include/webext.h:102` | `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);` |
-| `wx_buf_free` | function | `include/webext.h:113` | `void wx_buf_free(wx_buf *b);` |
-| `wx_buf_init` | function | `include/webext.h:98` | `void wx_buf_init(wx_buf *b);` |
-| `wx_buf_mark` | function | `include/webext.h:106` | `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);` |
-| `wx_buf_rollback` | function | `include/webext.h:107` | `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);` |
-| `wx_buf_take` | function | `include/webext.h:111` | `uint8_t *wx_buf_take(wx_buf *b, size_t *len);` |
-| `wx_cscript` | struct | `include/webext.h:43` | `` |
-| `wx_cscript_applies` | function | `include/webext.h:82` | `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);` |
-| `wx_glob` | function | `include/webext.h:78` | `int wx_glob(const char *glob, const char *url);` |
-| `wx_i18n_expand` | function | `include/webext.h:87` | `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);` |
-| `wx_item` | struct | `include/webext.h:115` | `` |
-| `wx_list` | struct | `include/webext.h:37` | `` |
-| `wx_manifest` | struct | `include/webext.h:50` | `` |
-| `wx_manifest_free` | function | `include/webext.h:67` | `void wx_manifest_free(wx_manifest *m);` |
-| `wx_match_pattern` | function | `include/webext.h:75` | `int wx_match_pattern(const char *pattern, const char *url);` |
-| `wx_path_ok` | function | `include/webext.h:71` | `int wx_path_ok(const char *rel);` |
+| `WX_MAX_TEXT_FIELD` | macro | `include/webext.h:27` | `#define WX_MAX_TEXT_FIELD` |
+| `WX_URL_MAX` | macro | `include/webext.h:28` | `#define WX_URL_MAX` |
+| `exclude_globs` | type_alias | `include/webext.h:44` | `typedef struct wx_cscript { wx_list matches, exclude_matches, include_globs, exclude_globs;` |
+| `global` | function | `include/webext.h:132` | `* defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META, * or on OOM. */ char...` |
+| `inconsistency` | function | `include/webext.h:126` | `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...` |
+| `kind` | type_alias | `include/webext.h:116` | `typedef struct wx_item { wx_item_kind kind;` |
+| `manifest_version` | type_alias | `include/webext.h:50` | `typedef struct wx_manifest { int manifest_version;` |
+| `wx_buf` | struct | `include/webext.h:93` | `` |
+| `wx_buf_add` | function | `include/webext.h:104` | `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);` |
+| `wx_buf_free` | function | `include/webext.h:115` | `void wx_buf_free(wx_buf *b);` |
+| `wx_buf_init` | function | `include/webext.h:100` | `void wx_buf_init(wx_buf *b);` |
+| `wx_buf_mark` | function | `include/webext.h:108` | `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);` |
+| `wx_buf_rollback` | function | `include/webext.h:109` | `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);` |
+| `wx_buf_take` | function | `include/webext.h:113` | `uint8_t *wx_buf_take(wx_buf *b, size_t *len);` |
+| `wx_cscript` | struct | `include/webext.h:44` | `` |
+| `wx_cscript_applies` | function | `include/webext.h:84` | `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);` |
+| `wx_glob` | function | `include/webext.h:80` | `int wx_glob(const char *glob, const char *url);` |
+| `wx_i18n_expand` | function | `include/webext.h:89` | `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);` |
+| `wx_item` | struct | `include/webext.h:117` | `` |
+| `wx_list` | struct | `include/webext.h:38` | `` |
+| `wx_manifest` | struct | `include/webext.h:51` | `` |
+| `wx_manifest_free` | function | `include/webext.h:69` | `void wx_manifest_free(wx_manifest *m);` |
+| `wx_match_pattern` | function | `include/webext.h:77` | `int wx_match_pattern(const char *pattern, const char *url);` |
+| `wx_path_ok` | function | `include/webext.h:73` | `int wx_path_ok(const char *rel);` |
 | `FREEDOM_WEBEXT_STORE_H` | macro | `include/webext_store.h:2` | `#define FREEDOM_WEBEXT_STORE_H` |
-| `wxs_bundle_for` | function | `include/webext_store.h:36` | `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);` |
-| `wxs_count` | function | `include/webext_store.h:30` | `size_t wxs_count(const wxs_store *s);` |
-| `wxs_free` | function | `include/webext_store.h:43` | `void wxs_free(wxs_store *s);` |
-| `wxs_id` | function | `include/webext_store.h:31` | `const char *wxs_id(const wxs_store *s, size_t i);` |
-| `wxs_load_dirs` | function | `include/webext_store.h:28` | `wxs_store *wxs_load_dirs(const hcf_dirs *dirs);` |
-| `wxs_load_root` | function | `include/webext_store.h:25` | `wxs_store *wxs_load_root(const char *root);` |
-| `wxs_name` | function | `include/webext_store.h:32` | `const char *wxs_name(const wxs_store *s, size_t i);` |
-| `wxs_store` | type_alias | `include/webext_store.h:19` | `typedef struct wxs_store wxs_store;` |
-| `wxs_styles` | function | `include/webext_store.h:40` | `int wxs_styles(const wxs_store *s, const char *url, int is_frame);` |
+| `make` | function | `include/webext_store.h:44` | `* parent is about to make (spec/dnr.md): dest is an rqm_dest, initiator the asking document * (NULL = the user)...` |
+| `wxs_bundle_for` | function | `include/webext_store.h:37` | `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);` |
+| `wxs_count` | function | `include/webext_store.h:31` | `size_t wxs_count(const wxs_store *s);` |
+| `wxs_free` | function | `include/webext_store.h:59` | `void wxs_free(wxs_store *s);` |
+| `wxs_id` | function | `include/webext_store.h:32` | `const char *wxs_id(const wxs_store *s, size_t i);` |
+| `wxs_load_dirs` | function | `include/webext_store.h:29` | `wxs_store *wxs_load_dirs(const hcf_dirs *dirs);` |
+| `wxs_load_root` | function | `include/webext_store.h:26` | `wxs_store *wxs_load_root(const char *root);` |
+| `wxs_mime_of` | function | `include/webext_store.h:53` | `const char *wxs_mime_of(const char *path);` |
+| `wxs_name` | function | `include/webext_store.h:33` | `const char *wxs_name(const wxs_store *s, size_t i);` |
+| `wxs_net_rule_count` | function | `include/webext_store.h:56` | `size_t wxs_net_rule_count(const wxs_store *s);` |
+| `wxs_redirect_body` | function | `include/webext_store.h:50` | `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len);` |
+| `wxs_store` | type_alias | `include/webext_store.h:20` | `typedef struct wxs_store wxs_store;` |
+| `wxs_styles` | function | `include/webext_store.h:41` | `int wxs_styles(const wxs_store *s, const char *url, int is_frame);` |
 | `FREEDOM_WEBFONT_H` | macro | `include/webfont.h:2` | `#define FREEDOM_WEBFONT_H` |
 | `WF_DATA_URL_MAX` | macro | `include/webfont.h:29` | `#define WF_DATA_URL_MAX` |
 | `WF_FAMILY_MAX` | macro | `include/webfont.h:20` | `#define WF_FAMILY_MAX` |
@@ -466,35 +496,5 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 | `box_cols` | function | `src/box_blur.c:56` | `static void box_cols(unsigned char *buf, int w, int h, int stride, int bw,                      u...` |
 | `box_line` | function | `src/box_blur.c:39` | `static void box_line(unsigned char *p, int n, int step, int bw, unsigned char *tmp)` |
 | `box_recip` | function | `src/box_blur.c:32` | `static uint64_t box_recip(int bw)` |
-| `variance` | function | `src/box_blur.c:11` | `* width w has variance (w^2 - 1) / 12): the ideal common width, rounded down * to an odd wl and up to wu = wl + 2...` |
-| `bh_pick` | function | `src/box_hit.c:52` | `dom_node_id bh_pick(const bh_rect *r, size_t n, double px, double py)` |
-| `bh_pick_tree` | function | `src/box_hit.c:40` | `dom_node_id bh_pick_tree(const bh_rect *r, size_t n, double px, double py,                       ...` |
-| `contains` | function | `src/box_hit.c:8` | `static int contains(const bh_rect *b, double px, double py)` |
-| `inside` | function | `src/box_hit.c:16` | `static int inside(int box, int anc, const int *parent, size_t nparent)` |
-| `smallest` | function | `src/box_hit.c:25` | `static const bh_rect *smallest(const bh_rect *r, size_t n, double px, double py,                 ...` |
-| `BLOCK` | macro | `src/box_style.c:67` | `#define BLOCK` |
-| `BX_DISPLAY_MAX` | macro | `src/box_style.c:25` | `#define BX_DISPLAY_MAX` |
-| `BX_TAG_MAX` | macro | `src/box_style.c:24` | `#define BX_TAG_MAX` |
-| `DISP_N` | macro | `src/box_style.c:259` | `#define DISP_N` |
-| `EDG` | macro | `src/box_style.c:72` | `#define EDG(t, r, b, l)` |
-| `IBLOCK` | macro | `src/box_style.c:69` | `#define IBLOCK` |
-| `INLINE` | macro | `src/box_style.c:68` | `#define INLINE` |
-| `LITEM` | macro | `src/box_style.c:70` | `#define LITEM` |
-| `NONE` | macro | `src/box_style.c:71` | `#define NONE` |
-| `TAG_N` | macro | `src/box_style.c:161` | `#define TAG_N` |
-| `T_CAP` | macro | `src/box_style.c:80` | `#define T_CAP` |
-| `T_CELL` | macro | `src/box_style.c:79` | `#define T_CELL` |
-| `T_COL` | macro | `src/box_style.c:81` | `#define T_COL` |
-| `T_GRP` | macro | `src/box_style.c:77` | `#define T_GRP` |
-| `T_NO` | macro | `src/box_style.c:75` | `#define T_NO` |
-| `T_ROW` | macro | `src/box_style.c:78` | `#define T_ROW` |
-| `T_TBL` | macro | `src/box_style.c:76` | `#define T_TBL` |
-| `ZERO` | macro | `src/box_style.c:73` | `#define ZERO` |
-| `bg_size_component` | function | `src/box_style.c:425` | `static double bg_size_component(int px_val, int pct_pm, double area)` |
-| `bx_background_layer` | function | `src/box_style.c:432` | `int bx_background_layer(const bx_bg_layer *in, double *out_w, double *out_h,                     ...` |
-| `bx_block_ua_box` | function | `src/box_style.c:225` | `bx_box bx_block_ua_box(int heading_level, int in_list, bx_ua_tag ua)` |
-| `bx_border_box_h` | function | `src/box_style.c:341` | `double bx_border_box_h(double declared_h, int border_box,                        double pad_t, do...` |
-| `bx_border_span` | function | `src/box_style.c:413` | `double bx_border_span(double width_cap, int border_box,                       double pad_l, doubl...` |
-| `bx_content_cap` | function | `src/box_style.c:395` | `double bx_content_cap(double width_cap, int border_box,                       double pad_l, doubl...` |
 
 Next: [SYMBOLS_p10.md](SYMBOLS_p10.md)

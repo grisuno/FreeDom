@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFiltjr":"||ads.test^","initiatorDomains":["a.test"],"doestDomaitorDomains":["a.test"],"doestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"ction":{"":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+https://a.tawa/p
+

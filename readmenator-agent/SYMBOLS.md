@@ -43,6 +43,10 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `fz_resolve` | function | `fuzz/fuzz_css_import.c:25` | `static int fz_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz)` |
 | `there` | function | `fuzz/fuzz_css_nest.c:7` | `* safety and the bound are required there (spec/css_nest.md). */ #include <stddef.h> #include <st...` |
 | `worker` | function | `fuzz/fuzz_data_url.c:6` | `* confined tab worker (OP_DECODE_IMAGE_B64) on bytes the parent only sliced, never  * interpreted...` |
+| `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_dnr.c:62` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
+| `lo` | function | `fuzz/fuzz_dnr.c:17` | `static unsigned char lo(unsigned char c)` |
+| `ref_glob` | function | `fuzz/fuzz_dnr.c:20` | `static int ref_glob(const char *b, size_t m, const char *u, size_t s0, size_t n, int lead, int tr...` |
+| `ref_match` | function | `fuzz/fuzz_dnr.c:38` | `static int ref_match(const char *f, const char *u)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_doc_title.c:26` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_dom.c:48` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `ensure_built` | function | `fuzz/fuzz_dom.c:41` | `static void ensure_built(void)` |
@@ -492,9 +496,5 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `memo_surface_free` | function | `gui/bui_fetch.c:184` | `void memo_surface_free(void *v)` |
 | `nav_supersede` | function | `gui/bui_fetch.c:116` | `void nav_supersede(browser_window *w)` |
 | `page_images` | function | `gui/bui_fetch.c:306` | `static il_loader *page_images(browser_window *w)` |
-| `page_js_host_allowlisted` | function | `gui/bui_fetch.c:500` | `int page_js_host_allowlisted(const browser_window *w)` |
-| `page_wc` | function | `gui/bui_fetch.c:521` | `wc_caps page_wc(const browser_window *w)` |
-| `post_preview` | function | `gui/bui_fetch.c:973` | `static void post_preview(void *ctx, char *title, pv_view *view)` |
-| `records` | function | `gui/bui_fetch.c:3` | `* completion records (spec/page_load.md, spec/image_loader.md). */ #define _GNU_SOURCE #include "bui_shared.h"...` |
 
 Next: [SYMBOLS_p2.md](SYMBOLS_p2.md)

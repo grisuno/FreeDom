@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"donaimTypr":"/lib*.js|"}}]
+https://x.ads.test/lib1.js?q
+ht://://a.ssl./p
+

@@ -1,6 +1,51 @@
 # Subsystem: src (page 8 of 14)
 Previous: [KB_src_p7.md](KB_src_p7.md)
 
+## src/js_native.c
+- Doc: jn_css_ok: __cssOk(decl): 1 when the cascade keeps `decl` ("prop: value") whole.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `jn_class_id` (function, line 16) `JSClassID jn_class_id(JSRuntime *rt, JSClassID *id)`
+  - `jn_host_eval` (function, line 26) `JSValue jn_host_eval(JSContext *c, const char *src, size_t len, const char *name)`
+  - `jn_css_ok` (function, line 36) `static JSValue jn_css_ok(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv)`
+  - `jn_seal` (function, line 276) `int jn_seal(js_context *ctx)`
+  - `IMPL` (function, line 144) `* implementations move to IMPL (reached by the receiver's prototype chain), never seen by the page. * A page...`
+  - `JN_SUPPORTS_MAX` (macro, line 14) `#define JN_SUPPORTS_MAX`
+- Depends on: `include/css.h`, `include/js_idl.h`, `include/js_native.h`, `src/js_idl_len.inc`, `src/js_idl_parent.inc`, `src/js_native_internal.h`
+
+## src/js_native_internal.h
+- Doc: js_context: One engine value the host keeps for the lifetime of a context, out of the page's...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `js_context` (struct, line 20)
+  - `js_host_slot` (function, line 21) `JSValue *js_host_slot(struct js_context *ctx);`
+  - `FREEDOM_JS_NATIVE_INTERNAL_H` (macro, line 6) `#define FREEDOM_JS_NATIVE_INTERNAL_H`
+- Imported by: `src/js_canvas.c`, `src/js_crypto.c`, `src/js_cssom.c`, `src/js_custom_elements.c`, `src/js_doc_all.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_event_model.c`, `src/js_event_target.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_idl.c`, `src/js_inner_text.c`, `src/js_link.c`, `src/js_location.c`, `src/js_media.c`, `src/js_mse.c`, `src/js_native.c`, `src/js_reflect.c`, `src/js_trusted.c`, `src/js_url.c`, `src/js_wasm.c`, `src/js_webauthn.c`, `src/js_webgl.c`
+
+## src/js_policy.c
+- Doc: eq_ci: js_policy — implementation: pure per-host JavaScript policy decision.
+- Layer: business_logic
+- Language: c
+- Symbols:
+  - `eq_ci` (function, line 12) `static int eq_ci(const char *a, const char *b)`
+  - `jsp_enabled` (function, line 22) `bool jsp_enabled(jsp_mode mode, int host_allowlisted)`
+  - `jsp_trusted` (function, line 31) `bool jsp_trusted(bool js_enabled, int host_allowlisted)`
+  - `jsp_present_trusted` (function, line 35) `bool jsp_present_trusted(int host_allowlisted)`
+  - `jsp_mode_from_str` (function, line 39) `jsp_mode jsp_mode_from_str(const char *s)`
+  - `jsp_mode_str` (function, line 51) `const char *jsp_mode_str(jsp_mode mode)`
+- Depends on: `include/js_policy.h`
+
+## src/js_reflect.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `run` (function, line 393) `static int run(js_context *jc, const char *src, size_t len, const char *name)`
+  - `jrf_install` (function, line 403) `int jrf_install(js_context *ctx)`
+  - `jrf_install_navigator` (function, line 407) `int jrf_install_navigator(js_context *ctx)`
+- Depends on: `include/js_reflect.h`, `src/js_native_internal.h`
+
 ## src/js_sandbox.c
 - Doc: js_mem_state: We enforce the heap cap ourselves (not via JS_SetMemoryLimit, whose check runs...
 - Layer: utility
@@ -207,35 +252,37 @@ static const char JT_W...`
 - Symbols:
   - `jsl_node` (struct, line 9)
   - `jsl_doc` (struct, line 20)
-  - `parser` (struct, line 27)
-  - `wbuf` (struct, line 377)
+  - `parser` (struct, line 28)
+  - `wbuf` (struct, line 390)
   - `type` (type_alias, line 8) `typedef struct jsl_node { jsl_type type;`
-  - `grow` (function, line 34) `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
-  - `arena_put` (function, line 47) `static int arena_put(jsl_doc *d, const char *b, size_t len)`
-  - `new_node` (function, line 55) `static int new_node(jsl_doc *d, jsl_type t, int parent)`
-  - `skip_ws` (function, line 72) `static void skip_ws(parser *p)`
-  - `put_utf8` (function, line 90) `static int put_utf8(jsl_doc *d, uint32_t cp)`
-  - `hex4` (function, line 105) `static int hex4(parser *p, uint32_t *out)`
-  - `parse_string` (function, line 122) `static int parse_string(parser *p, size_t *off, size_t *len)`
-  - `parse_number` (function, line 178) `static int parse_number(parser *p, double *out)`
-  - `lit` (function, line 210) `static int lit(parser *p, const char *w)`
-  - `parse_value` (function, line 218) `static int parse_value(parser *p)`
-  - `jsl_parse` (function, line 301) `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags)`
-  - `at` (function, line 312) `static const jsl_node *at(const jsl_doc *d, int node)`
-  - `jsl_root` (function, line 317) `int jsl_root(const jsl_doc *d)`
-  - `jsl_type_of` (function, line 319) `jsl_type jsl_type_of(const jsl_doc *d, int node)`
-  - `jsl_str` (function, line 324) `const char *jsl_str(const jsl_doc *d, int node, size_t *len)`
-  - `jsl_num` (function, line 331) `double jsl_num(const jsl_doc *d, int node)`
-  - `jsl_len` (function, line 336) `size_t jsl_len(const jsl_doc *d, int node)`
-  - `jsl_at` (function, line 341) `int jsl_at(const jsl_doc *d, int node, size_t i)`
-  - `jsl_key_at` (function, line 349) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len)`
-  - `jsl_get` (function, line 357) `int jsl_get(const jsl_doc *d, int node, const char *key)`
-  - `jsl_get_str` (function, line 369) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key)`
-  - `wput` (function, line 379) `static void wput(wbuf *w, const char *s, size_t len)`
-  - `wstr` (function, line 388) `static void wstr(wbuf *w, const char *s, size_t len)`
-  - `wnum` (function, line 410) `static void wnum(wbuf *w, double v)`
-  - `jsl_write` (function, line 418) `char *jsl_write(const jsl_doc *d, int node, size_t *len)`
-  - `jsl_free` (function, line 459) `void jsl_free(jsl_doc *d)`
+  - `grow` (function, line 35) `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
+  - `arena_put` (function, line 48) `static int arena_put(jsl_doc *d, const char *b, size_t len)`
+  - `new_node` (function, line 56) `static int new_node(jsl_doc *d, jsl_type t, int parent)`
+  - `skip_ws` (function, line 73) `static void skip_ws(parser *p)`
+  - `put_utf8` (function, line 91) `static int put_utf8(jsl_doc *d, uint32_t cp)`
+  - `hex4` (function, line 106) `static int hex4(parser *p, uint32_t *out)`
+  - `parse_string` (function, line 123) `static int parse_string(parser *p, size_t *off, size_t *len)`
+  - `parse_number` (function, line 179) `static int parse_number(parser *p, double *out)`
+  - `lit` (function, line 211) `static int lit(parser *p, const char *w)`
+  - `parse_value` (function, line 219) `static int parse_value(parser *p)`
+  - `jsl_parse` (function, line 302) `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags)`
+  - `at` (function, line 314) `static const jsl_node *at(const jsl_doc *d, int node)`
+  - `jsl_root` (function, line 319) `int jsl_root(const jsl_doc *d)`
+  - `jsl_type_of` (function, line 321) `jsl_type jsl_type_of(const jsl_doc *d, int node)`
+  - `jsl_str` (function, line 326) `const char *jsl_str(const jsl_doc *d, int node, size_t *len)`
+  - `jsl_num` (function, line 333) `double jsl_num(const jsl_doc *d, int node)`
+  - `jsl_len` (function, line 338) `size_t jsl_len(const jsl_doc *d, int node)`
+  - `jsl_at` (function, line 343) `int jsl_at(const jsl_doc *d, int node, size_t i)`
+  - `jsl_first` (function, line 351) `int jsl_first(const jsl_doc *d, int node)`
+  - `jsl_next` (function, line 357) `int jsl_next(const jsl_doc *d, int child)`
+  - `jsl_key_at` (function, line 362) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len)`
+  - `jsl_get` (function, line 370) `int jsl_get(const jsl_doc *d, int node, const char *key)`
+  - `jsl_get_str` (function, line 382) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key)`
+  - `wput` (function, line 392) `static void wput(wbuf *w, const char *s, size_t len)`
+  - `wstr` (function, line 401) `static void wstr(wbuf *w, const char *s, size_t len)`
+  - `wnum` (function, line 423) `static void wnum(wbuf *w, double v)`
+  - `jsl_write` (function, line 431) `char *jsl_write(const jsl_doc *d, int node, size_t *len)`
+  - `jsl_free` (function, line 472) `void jsl_free(jsl_doc *d)`
 - Depends on: `include/json_lite.h`
 
 ## src/link_nav.c
@@ -439,29 +486,6 @@ static const char JT_W...`
   - `mf_decode_media` (function, line 93) `int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out)`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/media_decoder.h`, `include/media_frames.h`
-
-## src/media_probe.c
-- Doc: mp4_walk: typedef struct walk { int boxes; mpr_info *out; int have_meta; } walk; static void...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `walk` (struct, line 14)
-  - `mkv` (struct, line 113)
-  - `boxes` (type_alias, line 13) `typedef struct walk { int boxes;`
-  - `scale` (type_alias, line 112) `typedef struct mkv { uint64_t scale;`
-  - `be32` (function, line 9) `static uint32_t be32(const uint8_t *p)`
-  - `be64` (function, line 12) `static uint64_t be64(const uint8_t *p)`
-  - `set_duration` (function, line 16) `static void set_duration(mpr_info *o, double d)`
-  - `set_dims` (function, line 19) `static void set_dims(mpr_info *o, uint32_t w, uint32_t h)`
-  - `mp4_walk` (function, line 28) `static void mp4_walk(walk *wk, const uint8_t *p, size_t n, int depth, uint32_t *tw, uint32_t *th,...`
-  - `is_mp4` (function, line 77) `static int is_mp4(const uint8_t *d, size_t n)`
-  - `vint` (function, line 87) `static size_t vint(const uint8_t *p, size_t n, uint64_t *v, int keep_marker, int *unknown)`
-  - `ebml_uint` (function, line 101) `static uint64_t ebml_uint(const uint8_t *p, size_t n)`
-  - `ebml_float` (function, line 107) `static double ebml_float(const uint8_t *p, size_t n)`
-  - `mkv_walk` (function, line 115) `static void mkv_walk(walk *wk, mkv *m, const uint8_t *p, size_t n, int depth,
-                   ...`
-  - `mpr_probe` (function, line 161) `mpr_status mpr_probe(const uint8_t *data, size_t len, mpr_info *out)`
-- Depends on: `include/media_probe.h`
 
 
 Next: [KB_src_p9.md](KB_src_p9.md)

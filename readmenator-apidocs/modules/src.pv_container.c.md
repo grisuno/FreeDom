@@ -256,7 +256,7 @@ Returns 1 when the element should cause a block break (start a new line). displa
 int pre_ancestor(const lxb_dom_node_t *n)
 ```
 
-True when an ancestor element of `n` (inclusive) is one whose UA style is `white-space: pre` (HTML Rendering 15.3.3: pre, listing, xmp, plaintext).
+True when an ancestor element of [`n`](src.dnr.c.md#n) (inclusive) is one whose UA style is `white-space: pre` (HTML Rendering 15.3.3: pre, listing, xmp, plaintext).
 
 **Parameters**
 

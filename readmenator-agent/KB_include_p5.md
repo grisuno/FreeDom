@@ -1,6 +1,35 @@
 # Subsystem: include (page 5 of 9)
 Previous: [KB_include_p4.md](KB_include_p4.md)
 
+## include/js_crypto.h
+- Doc: js_crypto (jcr_) -- crypto.subtle over webcrypto (spec/webcrypto.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `digest` (function, line 10) `* digest_fn is the native digest(algorithm, data). 0 on success, -1 on failure. */ int jcr_install(JSContext *ctx...`
+  - `FREEDOM_JS_CRYPTO_H` (macro, line 3) `#define FREEDOM_JS_CRYPTO_H`
+- Imported by: `src/js_crypto.c`, `src/js_env.c`
+
+## include/js_cssom.h
+- Doc: js_cssom -- CSSStyleDeclaration objects shaped like Firefox's (spec/js_cssom.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jcso_install` (function, line 14) `int jcso_install(js_context *ctx);`
+  - `FREEDOM_JS_CSSOM_H` (macro, line 3) `#define FREEDOM_JS_CSSOM_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_cssom.c`, `src/js_dom.c`
+
+## include/js_doc_all.h
+- Doc: js_doc_all -- document.all, the one [[IsHTMLDDA]] object of the platform (spec/js_doc_all.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `prototypes` (function, line 8) `* prototypes (jrf_install). 0 or -1. */ int jda_install(js_context *ctx);`
+  - `FREEDOM_JS_DOC_ALL_H` (macro, line 3) `#define FREEDOM_JS_DOC_ALL_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_doc_all.c`, `src/js_dom.c`
+
 ## include/js_dom.h
 - Doc: jd_iframe_track: Tracks iframes already processed by jd_process_iframes, to avoid re-fetching...
 - Layer: utility
@@ -323,24 +352,28 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `jsl_doc` (type_alias, line 28) `typedef struct jsl_doc jsl_doc;`
-  - `jsl_parse` (function, line 33) `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);`
-  - `jsl_root` (function, line 36) `int jsl_root(const jsl_doc *d);`
-  - `jsl_str` (function, line 42) `const char *jsl_str(const jsl_doc *d, int node, size_t *len);`
-  - `jsl_num` (function, line 45) `double jsl_num(const jsl_doc *d, int node);`
-  - `jsl_len` (function, line 48) `size_t jsl_len(const jsl_doc *d, int node);`
-  - `jsl_at` (function, line 51) `int jsl_at(const jsl_doc *d, int node, size_t i);`
-  - `jsl_key_at` (function, line 54) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);`
-  - `jsl_get` (function, line 57) `int jsl_get(const jsl_doc *d, int node, const char *key);`
-  - `jsl_get_str` (function, line 60) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);`
-  - `expression` (function, line 63) `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
-  - `jsl_free` (function, line 68) `void jsl_free(jsl_doc *d);`
+  - `jsl_doc` (type_alias, line 30) `typedef struct jsl_doc jsl_doc;`
+  - `jsl_parse` (function, line 35) `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);`
+  - `jsl_root` (function, line 38) `int jsl_root(const jsl_doc *d);`
+  - `jsl_str` (function, line 44) `const char *jsl_str(const jsl_doc *d, int node, size_t *len);`
+  - `jsl_num` (function, line 47) `double jsl_num(const jsl_doc *d, int node);`
+  - `jsl_len` (function, line 50) `size_t jsl_len(const jsl_doc *d, int node);`
+  - `jsl_at` (function, line 53) `int jsl_at(const jsl_doc *d, int node, size_t i);`
+  - `jsl_first` (function, line 57) `int jsl_first(const jsl_doc *d, int node);`
+  - `jsl_next` (function, line 58) `int jsl_next(const jsl_doc *d, int child);`
+  - `jsl_key_at` (function, line 61) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);`
+  - `jsl_get` (function, line 64) `int jsl_get(const jsl_doc *d, int node, const char *key);`
+  - `jsl_get_str` (function, line 67) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);`
+  - `expression` (function, line 70) `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
+  - `jsl_free` (function, line 75) `void jsl_free(jsl_doc *d);`
   - `FREEDOM_JSON_LITE_H` (macro, line 2) `#define FREEDOM_JSON_LITE_H`
   - `JSL_MAX_TEXT` (macro, line 18) `#define JSL_MAX_TEXT`
   - `JSL_MAX_NODES` (macro, line 19) `#define JSL_MAX_NODES`
-  - `JSL_MAX_DEPTH` (macro, line 20) `#define JSL_MAX_DEPTH`
-  - `JSL_COMMENTS` (macro, line 27) `#define JSL_COMMENTS`
-- Imported by: `fuzz/fuzz_json_lite.c`, `src/json_lite.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`
+  - `JSL_MAX_NODES_LARGE` (macro, line 20) `#define JSL_MAX_NODES_LARGE`
+  - `JSL_MAX_DEPTH` (macro, line 21) `#define JSL_MAX_DEPTH`
+  - `JSL_COMMENTS` (macro, line 28) `#define JSL_COMMENTS`
+  - `JSL_LARGE` (macro, line 29) `#define JSL_LARGE`
+- Imported by: `fuzz/fuzz_json_lite.c`, `src/dnr.c`, `src/json_lite.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`
 
 ## include/lazy_load.h
 - Layer: utility
@@ -451,26 +484,6 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `MCV_MAX_CHANNELS` (macro, line 17) `#define MCV_MAX_CHANNELS`
   - `MCV_MAX_SAMPLES` (macro, line 18) `#define MCV_MAX_SAMPLES`
 - Imported by: `fuzz/fuzz_media_convert.c`, `src/media_convert.c`, `src/media_decoder.c`, `tests/test_media_convert.c`
-
-## include/media_decoder.h
-- Doc: md_cmd: Communicates with the parent over two pipes: out_fd: decoder → parent (frames, stream...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `md_pacer` (struct, line 70)
-  - `md_cmd` (enum, line 29)
-  - `md_resp` (enum, line 41)
-  - `epoch_ms` (type_alias, line 69) `typedef struct md_pacer { uint64_t epoch_ms;`
-  - `md_pace_due_ms` (function, line 82) `static inline uint64_t md_pace_due_ms(md_pacer *p, uint64_t now_ms,
-                             ...`
-  - `media_decoder_run` (function, line 102) `void media_decoder_run(int out_fd, int cmd_fd);`
-  - `media_decoder_spawn` (function, line 107) `int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd);`
-  - `FREEDOM_MEDIA_DECODER_H` (macro, line 2) `#define FREEDOM_MEDIA_DECODER_H`
-  - `MD_MAX_SEGMENT_BYTES` (macro, line 49) `#define MD_MAX_SEGMENT_BYTES`
-  - `MD_PACE_MAX_LAG_MS` (macro, line 61) `#define MD_PACE_MAX_LAG_MS`
-  - `MD_PACE_MAX_STEP_MS` (macro, line 65) `#define MD_PACE_MAX_STEP_MS`
-  - `MD_MAX_CATCHUP_READS` (macro, line 68) `#define MD_MAX_CATCHUP_READS`
-- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/media_decoder.c`, `src/media_frames_run.c`, `src/mse_player.c`, `tests/test_media_decoder.c`, `tests/test_media_frames.c`
 
 
 Next: [KB_include_p6.md](KB_include_p6.md)

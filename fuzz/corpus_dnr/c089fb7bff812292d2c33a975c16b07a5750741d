@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ad|.test^","initiatorDomains":["a.test"],"domainTrity":2,"ac":"allow"},"cendition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urllter":"„ ttps://a.teslib*.js|"}}]
+https://x.rs-east-¾ds.test/tps://a.test/p
+

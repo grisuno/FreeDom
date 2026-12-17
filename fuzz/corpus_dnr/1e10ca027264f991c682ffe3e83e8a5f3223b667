@@ -1,0 +1,3 @@
+[{"id":1,"actcondition":{"requestDomains":["x.ads."]}},{"id":7,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"'lib*.|"}}]
+http:///x.ads.test//a.test/p
+

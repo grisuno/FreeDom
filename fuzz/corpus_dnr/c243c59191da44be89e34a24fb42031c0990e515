@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initëatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"prioritid":3,"action":{"type":"allowAll","resourceTypes":["maiÿ_frame"]}},{"id":4,"acorDo":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"conditi$on":{"urlFilter":"/lib*.js|"}}]
+https://xhttps://a.test/p
+

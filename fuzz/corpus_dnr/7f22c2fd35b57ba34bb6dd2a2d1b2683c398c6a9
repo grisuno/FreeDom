@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||aes.test^","initiatorDomains":["a.test"],"domainType":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFmlter":"/lib*.js|"}}]
+https://x.ads.test/lib1.s?q
+https://a.test/p
+

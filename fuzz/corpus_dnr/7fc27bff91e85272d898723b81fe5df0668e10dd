@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||a.dsinsequests"},"condition":{"urlFilter":"ssl.ps://a.test/","resour":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"ssl.ps://a.test/","resourceTypes":["maiÿ_frame"]}},{"id":8,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.ออออออออออออออออออออออออออออออออออออออออออออออออออออออjs|"}}]
+https://x.ads.test/lib1.”sh
+t?qtps://a.test/p
+

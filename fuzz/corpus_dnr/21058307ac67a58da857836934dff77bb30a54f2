@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condittion":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https:/uuu://uuu/lib1.jsh
+t?qtps://a.test/p
+

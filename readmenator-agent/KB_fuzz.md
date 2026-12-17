@@ -129,6 +129,17 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
  * interpreted...`
 - Depends on: `include/data_url.h`
 
+## fuzz/fuzz_dnr.c
+- Doc: ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include <string.h>...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `lo` (function, line 17) `static unsigned char lo(unsigned char c)`
+  - `ref_glob` (function, line 20) `static int ref_glob(const char *b, size_t m, const char *u, size_t s0, size_t n, int lead, int tr...`
+  - `ref_match` (function, line 38) `static int ref_match(const char *f, const char *u)`
+  - `LLVMFuzzerTestOneInput` (function, line 62) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/dnr.h`
+
 ## fuzz/fuzz_doc_title.c
 - Doc: Fuzzer for doc_title (spec/doc_title.md): the title is always valid UTF-8, bounded by
 - Layer: utility
@@ -484,14 +495,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 10) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/sel_syntax.h`
-
-## fuzz/fuzz_settings_page.c
-- Doc: libFuzzer harness for settings_page + about_page (spec/settings_page.md,
-- Layer: presentation
-- Language: c
-- Symbols:
-  - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/about_page.h`, `include/settings_page.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

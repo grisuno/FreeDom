@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}}]
+https://x.ads.test://x.ads.test/lib1.js?q
+https://a.test/p
+

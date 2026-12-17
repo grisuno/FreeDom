@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||a.dstest^","initiatorDomains":["a.test"],"domainourceTypes":["maiˇ_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionwi.usPath":"/n.js"}},"condition":{"urlFilteType":"thirdParty"}},{"id":2,"priority":2,"n":{"urlFilter":"|ht/","resourceTypes":["maiˇ_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionwi.usPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.tewb1.j
+stpthq?s://a‹‹‹‹‹‹‹.test/p
+

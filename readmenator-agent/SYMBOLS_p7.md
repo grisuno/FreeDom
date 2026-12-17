@@ -3,6 +3,27 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `algorithm` | function | `include/import_map.h:13` | `* resolution algorithm (scopes, exact and prefix matches). URL resolution is the * caller's (the same resolver the...` |
+| `im_count` | function | `include/import_map.h:37` | `size_t im_count(const im_map *m);` |
+| `im_free` | function | `include/import_map.h:40` | `void im_free(im_map *m);` |
+| `im_map` | type_alias | `include/import_map.h:23` | `typedef struct im_map im_map;` |
+| `im_resolve` | function | `include/import_map.h:33` | `int im_resolve(const im_map *m, const char *base, const char *specifier, im_url_fn resolve, void *ctx, char *out...` |
+| `map` | function | `include/import_map.h:28` | `* map (fail closed = no mapping). NULL only on OOM. */ im_map *im_parse(const char *json, size_t len, const char...` |
+| `FREEDOM_INPUT_QUEUE_H` | macro | `include/input_queue.h:6` | `#define FREEDOM_INPUT_QUEUE_H` |
+| `IQ_KEPT_MAX` | macro | `include/input_queue.h:16` | `#define IQ_KEPT_MAX` |
+| `IQ_MAX` | macro | `include/input_queue.h:14` | `#define IQ_MAX` |
+| `IQ_MAX_BYTES` | macro | `include/input_queue.h:15` | `#define IQ_MAX_BYTES` |
+| `IQ_T_DOWN` | macro | `include/input_queue.h:22` | `#define IQ_T_DOWN` |
+| `IQ_T_MOVE` | macro | `include/input_queue.h:19` | `#define IQ_T_MOVE` |
+| `IQ_T_OUT` | macro | `include/input_queue.h:21` | `#define IQ_T_OUT` |
+| `IQ_T_OVER` | macro | `include/input_queue.h:20` | `#define IQ_T_OVER` |
+| `IQ_T_UP` | macro | `include/input_queue.h:23` | `#define IQ_T_UP` |
+| `iq_clear` | function | `include/input_queue.h:62` | `void iq_clear(iq_queue *q);` |
+| `iq_has_text` | function | `include/input_queue.h:59` | `int iq_has_text(const iq_queue *q, int node);` |
+| `iq_hold` | function | `include/input_queue.h:65` | `void iq_hold(iq_queue *q);` |
+| `iq_item` | struct | `include/input_queue.h:27` | `` |
+| `iq_item_free` | function | `include/input_queue.h:52` | `void iq_item_free(iq_item *it);` |
+| `iq_item_init` | function | `include/input_queue.h:51` | `void iq_item_init(iq_item *it, iq_kind kind, int node);` |
 | `iq_kind` | enum | `include/input_queue.h:25` | `` |
 | `iq_pop` | function | `include/input_queue.h:57` | `int iq_pop(iq_queue *q, iq_item *out);` |
 | `iq_push` | function | `include/input_queue.h:55` | `int iq_push(iq_queue *q, iq_item *it);` |
@@ -199,22 +220,26 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `jwa_install` | function | `include/js_webauthn.h:13` | `int jwa_install(js_context *ctx);` |
 | `FREEDOM_JS_WEBGL_H` | macro | `include/js_webgl.h:2` | `#define FREEDOM_JS_WEBGL_H` |
 | `FREEDOM_JSON_LITE_H` | macro | `include/json_lite.h:2` | `#define FREEDOM_JSON_LITE_H` |
-| `JSL_COMMENTS` | macro | `include/json_lite.h:27` | `#define JSL_COMMENTS` |
-| `JSL_MAX_DEPTH` | macro | `include/json_lite.h:20` | `#define JSL_MAX_DEPTH` |
+| `JSL_COMMENTS` | macro | `include/json_lite.h:28` | `#define JSL_COMMENTS` |
+| `JSL_LARGE` | macro | `include/json_lite.h:29` | `#define JSL_LARGE` |
+| `JSL_MAX_DEPTH` | macro | `include/json_lite.h:21` | `#define JSL_MAX_DEPTH` |
 | `JSL_MAX_NODES` | macro | `include/json_lite.h:19` | `#define JSL_MAX_NODES` |
+| `JSL_MAX_NODES_LARGE` | macro | `include/json_lite.h:20` | `#define JSL_MAX_NODES_LARGE` |
 | `JSL_MAX_TEXT` | macro | `include/json_lite.h:18` | `#define JSL_MAX_TEXT` |
-| `expression` | function | `include/json_lite.h:63` | `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...` |
-| `jsl_at` | function | `include/json_lite.h:51` | `int jsl_at(const jsl_doc *d, int node, size_t i);` |
-| `jsl_doc` | type_alias | `include/json_lite.h:28` | `typedef struct jsl_doc jsl_doc;` |
-| `jsl_free` | function | `include/json_lite.h:68` | `void jsl_free(jsl_doc *d);` |
-| `jsl_get` | function | `include/json_lite.h:57` | `int jsl_get(const jsl_doc *d, int node, const char *key);` |
-| `jsl_get_str` | function | `include/json_lite.h:60` | `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` |
-| `jsl_key_at` | function | `include/json_lite.h:54` | `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);` |
-| `jsl_len` | function | `include/json_lite.h:48` | `size_t jsl_len(const jsl_doc *d, int node);` |
-| `jsl_num` | function | `include/json_lite.h:45` | `double jsl_num(const jsl_doc *d, int node);` |
-| `jsl_parse` | function | `include/json_lite.h:33` | `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);` |
-| `jsl_root` | function | `include/json_lite.h:36` | `int jsl_root(const jsl_doc *d);` |
-| `jsl_str` | function | `include/json_lite.h:42` | `const char *jsl_str(const jsl_doc *d, int node, size_t *len);` |
+| `expression` | function | `include/json_lite.h:70` | `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...` |
+| `jsl_at` | function | `include/json_lite.h:53` | `int jsl_at(const jsl_doc *d, int node, size_t i);` |
+| `jsl_doc` | type_alias | `include/json_lite.h:30` | `typedef struct jsl_doc jsl_doc;` |
+| `jsl_first` | function | `include/json_lite.h:57` | `int jsl_first(const jsl_doc *d, int node);` |
+| `jsl_free` | function | `include/json_lite.h:75` | `void jsl_free(jsl_doc *d);` |
+| `jsl_get` | function | `include/json_lite.h:64` | `int jsl_get(const jsl_doc *d, int node, const char *key);` |
+| `jsl_get_str` | function | `include/json_lite.h:67` | `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` |
+| `jsl_key_at` | function | `include/json_lite.h:61` | `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);` |
+| `jsl_len` | function | `include/json_lite.h:50` | `size_t jsl_len(const jsl_doc *d, int node);` |
+| `jsl_next` | function | `include/json_lite.h:58` | `int jsl_next(const jsl_doc *d, int child);` |
+| `jsl_num` | function | `include/json_lite.h:47` | `double jsl_num(const jsl_doc *d, int node);` |
+| `jsl_parse` | function | `include/json_lite.h:35` | `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);` |
+| `jsl_root` | function | `include/json_lite.h:38` | `int jsl_root(const jsl_doc *d);` |
+| `jsl_str` | function | `include/json_lite.h:44` | `const char *jsl_str(const jsl_doc *d, int node, size_t *len);` |
 | `FREEDOM_LAZY_LOAD_H` | macro | `include/lazy_load.h:2` | `#define FREEDOM_LAZY_LOAD_H` |
 | `FREEDOM_LINK_NAV_H` | macro | `include/link_nav.h:2` | `#define FREEDOM_LINK_NAV_H` |
 | `LN_MAX_FRAGMENT` | macro | `include/link_nav.h:38` | `#define LN_MAX_FRAGMENT` |
@@ -471,30 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `PV_LEN_UNSET` | macro | `include/page_view.h:70` | `#define PV_LEN_UNSET` |
 | `PV_MASK_GEO_N` | macro | `include/page_view.h:96` | `#define PV_MASK_GEO_N` |
 | `PV_MAUTO_BOTTOM` | macro | `include/page_view.h:66` | `#define PV_MAUTO_BOTTOM` |
-| `PV_MAUTO_LEFT` | macro | `include/page_view.h:46` | `#define PV_MAUTO_LEFT` |
-| `PV_MAUTO_RIGHT` | macro | `include/page_view.h:47` | `#define PV_MAUTO_RIGHT` |
-| `PV_MAUTO_TOP` | macro | `include/page_view.h:65` | `#define PV_MAUTO_TOP` |
-| `PV_MAX_CONTAINERS` | macro | `include/page_view.h:82` | `#define PV_MAX_CONTAINERS` |
-| `PV_MAX_FLOATS` | macro | `include/page_view.h:84` | `#define PV_MAX_FLOATS` |
-| `PV_PH_HIDDEN` | macro | `include/page_view.h:1374` | `#define PV_PH_HIDDEN` |
-| `PV_PH_THEME` | macro | `include/page_view.h:1373` | `#define PV_PH_THEME` |
-| `PV_RAISE` | macro | `include/page_view.h:60` | `#define PV_RAISE(tenths)` |
-| `PV_RAISE_BASE` | macro | `include/page_view.h:58` | `#define PV_RAISE_BASE` |
-| `PV_RAISE_MAX` | macro | `include/page_view.h:59` | `#define PV_RAISE_MAX` |
-| `PV_RAISE_PX` | macro | `include/page_view.h:62` | `#define PV_RAISE_PX(v)` |
-| `PV_UA_BODY_MARGIN` | macro | `include/page_view.h:930` | `#define PV_UA_BODY_MARGIN` |
-| `PV_UA_FIELD_BG` | macro | `include/page_view.h:932` | `#define PV_UA_FIELD_BG` |
-| `PV_VALIGN_IS_LEN` | macro | `include/page_view.h:52` | `#define PV_VALIGN_IS_LEN(v)` |
-| `PV_VALIGN_LEN` | macro | `include/page_view.h:51` | `#define PV_VALIGN_LEN(px)` |
-| `PV_VALIGN_LEN_BASE` | macro | `include/page_view.h:49` | `#define PV_VALIGN_LEN_BASE` |
-| `PV_VALIGN_LEN_MAX` | macro | `include/page_view.h:50` | `#define PV_VALIGN_LEN_MAX` |
-| `PV_VALIGN_LINE_BOTTOM` | macro | `include/page_view.h:64` | `#define PV_VALIGN_LINE_BOTTOM` |
-| `PV_VALIGN_LINE_TOP` | macro | `include/page_view.h:63` | `#define PV_VALIGN_LINE_TOP` |
-| `PV_VALIGN_PX` | macro | `include/page_view.h:54` | `#define PV_VALIGN_PX(v)` |
-| `PV_VIEWPORT` | macro | `include/page_view.h:972` | `#define PV_VIEWPORT(w, h)` |
-| `PV_VIEWPORT_H` | macro | `include/page_view.h:975` | `#define PV_VIEWPORT_H(v)` |
-| `PV_VIEWPORT_MAX` | macro | `include/page_view.h:971` | `#define PV_VIEWPORT_MAX` |
-| `PV_VIEWPORT_W` | macro | `include/page_view.h:974` | `#define PV_VIEWPORT_W(v)` |
-| `ancestors` | function | `include/page_view.h:1219` | `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

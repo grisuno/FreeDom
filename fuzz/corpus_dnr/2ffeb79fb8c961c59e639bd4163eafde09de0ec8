@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||aes.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDo“¥ins":["x.ads.test"]}},{"iddition":{"”urlFilter":"|https://a.test/","resyercoTupes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFmlter":"/lib*.js|"}}]
+https://x.ads.test/libs?q
+hs://a.test/p
+

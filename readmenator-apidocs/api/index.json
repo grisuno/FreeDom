@@ -2,11 +2,11 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 513,
-  "entities": 7314,
+  "modules": 516,
+  "entities": 7375,
   "languages": {
-   "c": 302,
-   "h": 183,
+   "c": 304,
+   "h": 184,
    "inc": 3,
    "js": 1,
    "py": 19,
@@ -16,22 +16,22 @@
    "class": 4,
    "constant": 40,
    "enum": 197,
-   "function": 4590,
-   "macro": 1209,
+   "function": 4621,
+   "macro": 1221,
    "method": 29,
-   "module": 513,
-   "struct": 455,
-   "type_alias": 256,
+   "module": 516,
+   "struct": 464,
+   "type_alias": 262,
    "variable": 21
   },
   "truncated": false,
-  "skipped_files": 144,
+  "skipped_files": 145,
   "privacy_mode": false
  },
  "coverage": {
   "overall": {
-   "documented": 2990,
-   "total": 7253,
+   "documented": 3011,
+   "total": 7314,
    "percent": 41.2
   },
   "by_kind": {
@@ -46,14 +46,14 @@
     "percent": 41.6
    },
    "function": {
-    "documented": 1926,
-    "total": 4590,
+    "documented": 1942,
+    "total": 4621,
     "percent": 42.0
    },
    "macro": {
-    "documented": 512,
-    "total": 1209,
-    "percent": 42.3
+    "documented": 515,
+    "total": 1221,
+    "percent": 42.2
    },
    "method": {
     "documented": 0,
@@ -61,19 +61,19 @@
     "percent": 0.0
    },
    "module": {
-    "documented": 130,
-    "total": 513,
-    "percent": 25.3
+    "documented": 131,
+    "total": 516,
+    "percent": 25.4
    },
    "struct": {
     "documented": 174,
-    "total": 455,
-    "percent": 38.2
+    "total": 464,
+    "percent": 37.5
    },
    "type_alias": {
-    "documented": 165,
-    "total": 256,
-    "percent": 64.5
+    "documented": 166,
+    "total": 262,
+    "percent": 63.4
    }
   },
   "by_module": {
@@ -158,6 +158,11 @@
     "percent": 50.0
    },
    "fuzz/fuzz_data_url.c": {
+    "documented": 0,
+    "total": 2,
+    "percent": 0.0
+   },
+   "fuzz/fuzz_dnr.c": {
     "documented": 0,
     "total": 2,
     "percent": 0.0
@@ -847,6 +852,11 @@
     "total": 3,
     "percent": 33.3
    },
+   "include/dnr.h": {
+    "documented": 4,
+    "total": 17,
+    "percent": 23.5
+   },
    "include/doc_title.h": {
     "documented": 3,
     "total": 3,
@@ -1133,9 +1143,9 @@
     "percent": 0.0
    },
    "include/json_lite.h": {
-    "documented": 12,
-    "total": 17,
-    "percent": 70.6
+    "documented": 15,
+    "total": 21,
+    "percent": 71.4
    },
    "include/lazy_load.h": {
     "documented": 0,
@@ -1458,14 +1468,14 @@
     "percent": 61.5
    },
    "include/webext.h": {
-    "documented": 12,
-    "total": 33,
-    "percent": 36.4
+    "documented": 13,
+    "total": 34,
+    "percent": 38.2
    },
    "include/webext_store.h": {
-    "documented": 6,
-    "total": 10,
-    "percent": 60.0
+    "documented": 9,
+    "total": 14,
+    "percent": 64.3
    },
    "include/webfont.h": {
     "documented": 3,
@@ -1731,6 +1741,11 @@
     "documented": 1,
     "total": 5,
     "percent": 20.0
+   },
+   "src/dnr.c": {
+    "documented": 6,
+    "total": 25,
+    "percent": 24.0
    },
    "src/doc_title.c": {
     "documented": 2,
@@ -2093,9 +2108,9 @@
     "percent": 100.0
    },
    "src/json_lite.c": {
-    "documented": 11,
-    "total": 18,
-    "percent": 61.1
+    "documented": 12,
+    "total": 20,
+    "percent": 60.0
    },
    "src/link_nav.c": {
     "documented": 1,
@@ -2478,9 +2493,9 @@
     "percent": 44.0
    },
    "src/webext_store.c": {
-    "documented": 7,
-    "total": 17,
-    "percent": 41.2
+    "documented": 10,
+    "total": 23,
+    "percent": 43.5
    },
    "src/webfont.c": {
     "documented": 0,
@@ -2728,6 +2743,11 @@
   {
    "uid": "fuzz/fuzz_data_url.c",
    "path": "modules/fuzz.fuzz_data_url.c.jsonl",
+   "entities": 2
+  },
+  {
+   "uid": "fuzz/fuzz_dnr.c",
+   "path": "modules/fuzz.fuzz_dnr.c.jsonl",
    "entities": 2
   },
   {
@@ -3416,6 +3436,11 @@
    "entities": 3
   },
   {
+   "uid": "include/dnr.h",
+   "path": "modules/include.dnr.h.jsonl",
+   "entities": 17
+  },
+  {
    "uid": "include/doc_title.h",
    "path": "modules/include.doc_title.h.jsonl",
    "entities": 3
@@ -3703,7 +3728,7 @@
   {
    "uid": "include/json_lite.h",
    "path": "modules/include.json_lite.h.jsonl",
-   "entities": 17
+   "entities": 21
   },
   {
    "uid": "include/lazy_load.h",
@@ -4028,12 +4053,12 @@
   {
    "uid": "include/webext.h",
    "path": "modules/include.webext.h.jsonl",
-   "entities": 33
+   "entities": 34
   },
   {
    "uid": "include/webext_store.h",
    "path": "modules/include.webext_store.h.jsonl",
-   "entities": 10
+   "entities": 14
   },
   {
    "uid": "include/webfont.h",
@@ -4299,6 +4324,11 @@
    "uid": "src/disk_store.c",
    "path": "modules/src.disk_store.c.jsonl",
    "entities": 5
+  },
+  {
+   "uid": "src/dnr.c",
+   "path": "modules/src.dnr.c.jsonl",
+   "entities": 25
   },
   {
    "uid": "src/doc_title.c",
@@ -4663,7 +4693,7 @@
   {
    "uid": "src/json_lite.c",
    "path": "modules/src.json_lite.c.jsonl",
-   "entities": 18
+   "entities": 20
   },
   {
    "uid": "src/link_nav.c",
@@ -5048,7 +5078,7 @@
   {
    "uid": "src/webext_store.c",
    "path": "modules/src.webext_store.c.jsonl",
-   "entities": 17
+   "entities": 23
   },
   {
    "uid": "src/webfont.c",
@@ -5213,7 +5243,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4264
+  "total": 4304
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

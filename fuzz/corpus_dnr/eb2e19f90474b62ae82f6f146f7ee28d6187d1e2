@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"coion":{"urlFilter":"|https://ÿÿÿÿÿÿÿÿa.test/","resourceTypes":["main_frame"]}},{"id":8,"action":{"type":"redirect","redirect":{"extensionPath":"/nÉjs"}},"condition":{"urlFilter":"/lib*.jsÿÿÿÿ|"}}]
+htest/p
+

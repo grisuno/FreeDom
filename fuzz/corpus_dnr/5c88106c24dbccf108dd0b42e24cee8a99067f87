@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"bloc"},"condition":{"urlFilter":"|http/:s/a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"1lib*0.js|"}}]
+https://x.ads.test/lib1.js?q
+https://a.ssl./p
+

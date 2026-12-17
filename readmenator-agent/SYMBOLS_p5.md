@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `chl_part` | enum | `include/chrome_layout.h:42` | `` |
+| `chl_rect` | struct | `include/chrome_layout.h:40` | `` |
+| `chl_rect_has` | function | `include/chrome_layout.h:91` | `int chl_rect_has(chl_rect r, double x, double y);` |
+| `chl_status` | enum | `include/chrome_layout.h:38` | `` |
 | `chl_tab_close_rect` | function | `include/chrome_layout.h:88` | `int chl_tab_close_rect(const chl_layout *l, int i, chl_rect *r);` |
 | `chl_tab_drop_index` | function | `include/chrome_layout.h:99` | `int chl_tab_drop_index(const chl_layout *l, double x);` |
 | `chl_tab_fallback_title` | function | `include/chrome_layout.h:111` | `void chl_tab_fallback_title(const char *url, char *out, size_t cap);` |
@@ -463,6 +467,23 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `FREEDOM_DISK_STORE_H` | macro | `include/disk_store.h:2` | `#define FREEDOM_DISK_STORE_H` |
 | `ds_free` | function | `include/disk_store.h:47` | `void ds_free(uint8_t *buf, size_t len);` |
 | `ds_status` | enum | `include/disk_store.h:25` | `` |
+| `DNR_MAX_DOMAIN_ENTRIES` | macro | `include/dnr.h:18` | `#define DNR_MAX_DOMAIN_ENTRIES` |
+| `DNR_MAX_EXT_PATH` | macro | `include/dnr.h:19` | `#define DNR_MAX_EXT_PATH` |
+| `DNR_MAX_FILTER` | macro | `include/dnr.h:17` | `#define DNR_MAX_FILTER` |
+| `DNR_MAX_RULES` | macro | `include/dnr.h:16` | `#define DNR_MAX_RULES` |
+| `FREEDOM_DNR_H` | macro | `include/dnr.h:2` | `#define FREEDOM_DNR_H` |
+| `dnr_engine` | type_alias | `include/dnr.h:28` | `typedef struct dnr_engine dnr_engine;` |
+| `dnr_finish` | function | `include/dnr.h:54` | `int dnr_finish(dnr_engine *e);` |
+| `dnr_free` | function | `include/dnr.h:75` | `void dnr_free(dnr_engine *e);` |
+| `dnr_new` | function | `include/dnr.h:45` | `dnr_engine *dnr_new(void);` |
+| `dnr_redirect_paths` | function | `include/dnr.h:64` | `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);` |
+| `dnr_request` | struct | `include/dnr.h:31` | `` |
+| `dnr_result` | struct | `include/dnr.h:38` | `` |
+| `dnr_rule_count` | function | `include/dnr.h:56` | `size_t dnr_rule_count(const dnr_engine *e);` |
+| `dnr_type_from_name` | function | `include/dnr.h:73` | `int dnr_type_from_name(const char *name);` |
+| `dnr_url_filter_match` | function | `include/dnr.h:70` | `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);` |
+| `exceeded` | function | `include/dnr.h:50` | `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...` |
+| `verdict` | type_alias | `include/dnr.h:37` | `typedef struct dnr_result { dnr_verdict verdict;` |
 | `DT_SCAN_MAX` | macro | `include/doc_title.h:14` | `#define DT_SCAN_MAX` |
 | `FREEDOM_DOC_TITLE_H` | macro | `include/doc_title.h:5` | `#define FREEDOM_DOC_TITLE_H` |
 | `dt_scan` | function | `include/doc_title.h:20` | `int dt_scan(const char *html, size_t len, char *out, size_t cap);` |
@@ -475,26 +496,5 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `DOM_NODE_NONE` | macro | `include/dom.h:37` | `#define DOM_NODE_NONE` |
 | `FREEDOM_DOM_H` | macro | `include/dom.h:2` | `#define FREEDOM_DOM_H` |
 | `count` | function | `include/dom.h:68` | `* match count (which may exceed cap, so the caller can size a buffer). */ /* getElementsByTagName: the elements IN...` |
-| `cycle` | function | `include/dom.h:190` | `* Rejects a cycle (child being an ancestor of parent). Invalid handle / self / cycle * => DOM_ERR_NULL_ARG. */...` |
-| `document` | function | `include/dom.h:147` | `* repeated reads never grow the document (spec/dom.md 12). Copy it to keep it. */ const char...` |
-| `dom_attribute_names` | function | `include/dom.h:141` | `size_t dom_attribute_names(const dom_index *idx, dom_node_id node, const char **names, size_t *lens, size_t cap);` |
-| `dom_document_position` | function | `include/dom.h:114` | `size_t dom_document_position(const dom_index *idx, dom_node_id node);` |
-| `dom_document_title` | function | `include/dom.h:151` | `const char *dom_document_title(const dom_index *idx, size_t *len);` |
-| `dom_free` | function | `include/dom.h:48` | `void dom_free(dom_index *idx);` |
-| `dom_get_attribute` | function | `include/dom.h:134` | `const char *dom_get_attribute(const dom_index *idx, dom_node_id node, const char *name, size_t *len);` |
-| `dom_get_by_class` | function | `include/dom.h:75` | `size_t dom_get_by_class(const dom_index *idx, const char *cls, dom_node_id *out, size_t cap);` |
-| `dom_get_by_tag` | function | `include/dom.h:73` | `size_t dom_get_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap);` |
-| `dom_index` | type_alias | `include/dom.h:40` | `typedef struct dom_index dom_index;` |
-| `dom_is_connected` | function | `include/dom.h:65` | `int dom_is_connected(const dom_index *idx, dom_node_id node);` |
-| `dom_matches` | function | `include/dom.h:104` | `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector);` |
-| `dom_node_count` | function | `include/dom.h:51` | `size_t dom_node_count(const dom_index *idx);` |
-| `dom_node_id` | type_alias | `include/dom.h:34` | `typedef uint32_t dom_node_id;` |
-| `dom_node_kind` | function | `include/dom.h:242` | `int dom_node_kind(const dom_index *idx, dom_node_id node);` |
-| `dom_place` | enum | `include/dom.h:208` | `` |
-| `dom_precedes` | function | `include/dom.h:117` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b);` |
-| `dom_status` | enum | `include/dom.h:26` | `` |
-| `dom_tag_name` | function | `include/dom.h:131` | `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len);` |
-| `index` | function | `include/dom.h:258` | `* stays valid in the index (not freed). Invalid handle / not-a-child => DOM_ERR_NULL_ARG. */ dom_status...` |
-| `length` | function | `include/dom.h:283` | `* length (no children => an owned empty string). Uses a chain of fixed-size * blocks internally so there is no hard...` |
 
 Next: [SYMBOLS_p6.md](SYMBOLS_p6.md)

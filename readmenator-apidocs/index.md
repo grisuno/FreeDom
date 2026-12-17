@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 513 modules, 7314 documented entities, documentation coverage 41.2% (2990/7253 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 516 modules, 7375 documented entities, documentation coverage 41.2% (3011/7314 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (302), h (183), inc (3), js (1), py (19), sh (5)
+Languages: c (304), h (184), inc (3), js (1), py (19), sh (5)
 
 ## Modules
 
@@ -36,6 +36,7 @@ Languages: c (302), h (183), inc (3), js (1), py (19), sh (5)
 | [`fuzz/fuzz_css_import.c`](modules/fuzz.fuzz_css_import.c.md) | fuzz_css_import -- hostile stylesheet text through the @import prelude reader | 1 | 1 | 33.3% |
 | [`fuzz/fuzz_css_nest.c`](modules/fuzz.fuzz_css_nest.c.md) | libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets. | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_data_url.c`](modules/fuzz.fuzz_data_url.c.md) |  | 0 | 1 | 0.0% |
+| [`fuzz/fuzz_dnr.c`](modules/fuzz.fuzz_dnr.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_doc_title.c`](modules/fuzz.fuzz_doc_title.c.md) | Fuzzer for doc_title (spec/doc_title.md): the title is always valid UTF-8, bounded by | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_dom.c`](modules/fuzz.fuzz_dom.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_dom_debug.c`](modules/fuzz.fuzz_dom_debug.c.md) |  | 0 | 1 | 0.0% |
@@ -183,6 +184,7 @@ Languages: c (302), h (183), inc (3), js (1), py (19), sh (5)
 | [`include/css_vars.h`](modules/include.css_vars.h.md) |  | 4 | 14 | 73.7% |
 | [`include/data_url.h`](modules/include.data_url.h.md) |  | 1 | 5 | 28.6% |
 | [`include/disk_store.h`](modules/include.disk_store.h.md) |  | 1 | 1 | 33.3% |
+| [`include/dnr.h`](modules/include.dnr.h.md) |  | 4 | 12 | 23.5% |
 | [`include/doc_title.h`](modules/include.doc_title.h.md) | doc_title -- the <title> of a received document that has not been laid out yet | 0 | 2 | 100.0% |
 | [`include/dom.h`](modules/include.dom.h.md) |  | 4 | 30 | 51.4% |
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) |  | 0 | 3 | 75.0% |
@@ -240,7 +242,7 @@ Languages: c (302), h (183), inc (3), js (1), py (19), sh (5)
 | [`include/js_wasm.h`](modules/include.js_wasm.h.md) |  | 0 | 1 | 0.0% |
 | [`include/js_webauthn.h`](modules/include.js_webauthn.h.md) | js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md). | 0 | 1 | 100.0% |
 | [`include/js_webgl.h`](modules/include.js_webgl.h.md) |  | 0 | 0 | 0.0% |
-| [`include/json_lite.h`](modules/include.json_lite.h.md) |  | 1 | 15 | 70.6% |
+| [`include/json_lite.h`](modules/include.json_lite.h.md) |  | 1 | 19 | 71.4% |
 | [`include/lazy_load.h`](modules/include.lazy_load.h.md) |  | 0 | 0 | 0.0% |
 | [`include/link_nav.h`](modules/include.link_nav.h.md) |  | 6 | 4 | 36.4% |
 | [`include/link_preview.h`](modules/include.link_preview.h.md) |  | 4 | 1 | 16.7% |
@@ -305,8 +307,8 @@ Languages: c (302), h (183), inc (3), js (1), py (19), sh (5)
 | [`include/web_storage.h`](modules/include.web_storage.h.md) |  | 1 | 11 | 61.5% |
 | [`include/webcaps.h`](modules/include.webcaps.h.md) |  | 4 | 3 | 75.0% |
 | [`include/webcrypto.h`](modules/include.webcrypto.h.md) | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | 0 | 25 | 61.5% |
-| [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 24 | 36.4% |
-| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 1 | 8 | 60.0% |
+| [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 25 | 38.2% |
+| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 1 | 12 | 64.3% |
 | [`include/webfont.h`](modules/include.webfont.h.md) |  | 3 | 13 | 17.6% |
 | [`include/webfont_load.h`](modules/include.webfont_load.h.md) |  | 1 | 6 | 25.0% |
 | [`include/wire_identity.h`](modules/include.wire_identity.h.md) | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | 2 | 23 | 46.2% |
@@ -363,6 +365,7 @@ Languages: c (302), h (183), inc (3), js (1), py (19), sh (5)
 | [`src/css_vars.c`](modules/src.css_vars.c.md) |  | 0 | 8 | 55.6% |
 | [`src/data_url.c`](modules/src.data_url.c.md) |  | 0 | 5 | 16.7% |
 | [`src/disk_store.c`](modules/src.disk_store.c.md) |  | 0 | 4 | 20.0% |
+| [`src/dnr.c`](modules/src.dnr.c.md) | Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect. | 11 | 13 | 24.0% |
 | [`src/doc_title.c`](modules/src.doc_title.c.md) | doc_title -- the <title> of a received document that has not been laid out yet. | 1 | 4 | 33.3% |
 | [`src/dom.c`](modules/src.dom.c.md) |  | 7 | 50 | 22.4% |
 | [`src/dom_debug.c`](modules/src.dom_debug.c.md) |  | 1 | 2 | 75.0% |
@@ -435,7 +438,7 @@ Languages: c (302), h (183), inc (3), js (1), py (19), sh (5)
 | [`src/js_webauthn.c`](modules/src.js_webauthn.c.md) |  | 0 | 1 | 50.0% |
 | [`src/js_webgl.c`](modules/src.js_webgl.c.md) |  | 3 | 1 | 0.0% |
 | [`src/js_webgl_consts.h`](modules/src.js_webgl_consts.h.md) | WebGL constants (generated once from the GLES 2/3 headers plus the WebGL-only names). | 0 | 0 | 100.0% |
-| [`src/json_lite.c`](modules/src.json_lite.c.md) |  | 5 | 12 | 61.1% |
+| [`src/json_lite.c`](modules/src.json_lite.c.md) |  | 5 | 14 | 60.0% |
 | [`src/link_nav.c`](modules/src.link_nav.c.md) |  | 0 | 2 | 33.3% |
 | [`src/link_preview.c`](modules/src.link_preview.c.md) | link_preview -- the status-strip description of a hovered link (spec/link_preview.md). | 1 | 1 | 66.7% |
 | [`src/link_sheets.c`](modules/src.link_sheets.c.md) |  | 1 | 10 | 50.0% |
@@ -512,7 +515,7 @@ Languages: c (302), h (183), inc (3), js (1), py (19), sh (5)
 | [`src/webcaps.c`](modules/src.webcaps.c.md) |  | 0 | 5 | 16.7% |
 | [`src/webcrypto.c`](modules/src.webcrypto.c.md) | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | 0 | 21 | 68.2% |
 | [`src/webext.c`](modules/src.webext.c.md) | --- small helpers --- | 2 | 22 | 44.0% |
-| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 7 | 9 | 41.2% |
+| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 7 | 15 | 43.5% |
 | [`src/webfont.c`](modules/src.webfont.c.md) |  | 0 | 6 | 0.0% |
 | [`src/webfont_load.c`](modules/src.webfont_load.c.md) |  | 4 | 5 | 60.0% |
 | [`src/wire_h2.c`](modules/src.wire_h2.c.md) |  | 0 | 5 | 16.7% |

@@ -1,0 +1,59 @@
+# `fuzz/fuzz_dnr.c`
+
+> Source: [fuzz/fuzz_dnr.c:1](../../fuzz/fuzz_dnr.c#L1) | language `c` | coverage 0.0% | [API index](../index.md)
+
+## Contents
+
+- **Functions:** [`LLVMFuzzerTestOneInput`](#llvmfuzzertestoneinput)
+
+## Call Graph
+
+Solid arrows stay in this module, dashed arrows leave it.
+
+```mermaid
+flowchart LR
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput(["LLVMFuzzerTestOneInput"])
+    n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
+    n_include_dnr_h__dnr_finish["dnr.dnr_finish"]
+    n_include_dnr_h__dnr_free["dnr.dnr_free"]
+    n_include_dnr_h__dnr_new["dnr.dnr_new"]
+    n_include_dnr_h__dnr_url_filter_match["dnr.dnr_url_filter_match"]
+    n_src_dnr_c__dnr_add_rules["dnr.dnr_add_rules"]
+    n_src_dnr_c__dnr_decide["dnr.dnr_decide"]
+    n_src_dnr_c__dnr_decide_slow["dnr.dnr_decide_slow"]
+    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput -.-> n_gui_bui_tabs_c__strcmp
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput -.-> n_include_dnr_h__dnr_finish
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput -.-> n_include_dnr_h__dnr_free
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput -.-> n_include_dnr_h__dnr_new
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput -.-> n_include_dnr_h__dnr_url_filter_match
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput -.-> n_src_dnr_c__dnr_add_rules
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput -.-> n_src_dnr_c__dnr_decide
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput -.-> n_src_dnr_c__dnr_decide_slow
+    n_fuzz_fuzz_dnr_c__LLVMFuzzerTestOneInput -.-> n_src_wamr_glue_c__memcpy
+```
+
+## Functions
+
+<a id="llvmfuzzertestoneinput"></a>
+
+### `LLVMFuzzerTestOneInput`
+
+`function` | [fuzz/fuzz_dnr.c:62](../../fuzz/fuzz_dnr.c#L62)
+
+```c
+int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `data` | `uint8_t *` |  |  |
+| `size` | `size_t` |  |  |
+
+**Returns:** `int`
+
+*Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`dnr_finish`](include.dnr.h.md#dnr_finish), [`dnr_free`](include.dnr.h.md#dnr_free), [`dnr_new`](include.dnr.h.md#dnr_new), [`dnr_url_filter_match`](include.dnr.h.md#dnr_url_filter_match), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`dnr_decide`](src.dnr.c.md#dnr_decide), [`dnr_decide_slow`](src.dnr.c.md#dnr_decide_slow), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---

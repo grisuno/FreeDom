@@ -17,6 +17,7 @@
 
 #define JSL_MAX_TEXT  ((size_t)(8u * 1024u * 1024u))
 #define JSL_MAX_NODES 65536u
+#define JSL_MAX_NODES_LARGE 1048576u   /* with JSL_LARGE: rule files (spec/dnr.md) */
 #define JSL_MAX_DEPTH 64u
 
 typedef enum {
@@ -25,6 +26,7 @@ typedef enum {
 
 /* Parser flags. */
 #define JSL_COMMENTS 1u   /* accept // and block comments as whitespace (Chrome manifests) */
+#define JSL_LARGE    2u   /* node cap JSL_MAX_NODES_LARGE instead of JSL_MAX_NODES */
 
 typedef struct jsl_doc jsl_doc;
 
@@ -49,6 +51,11 @@ size_t jsl_len(const jsl_doc *d, int node);
 
 /* i-th element of an array, or i-th member VALUE of an object (document order); -1 if none. */
 int jsl_at(const jsl_doc *d, int node, size_t i);
+
+/* O(1) iteration over an array's elements / an object's member values: the first child of
+ * node and the sibling after child, or -1. jsl_at is O(i). */
+int jsl_first(const jsl_doc *d, int node);
+int jsl_next(const jsl_doc *d, int child);
 
 /* i-th member KEY of an object (decoded, NUL-terminated); NULL if none. */
 const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);

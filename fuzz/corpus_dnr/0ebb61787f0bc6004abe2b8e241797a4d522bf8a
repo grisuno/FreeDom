@@ -1,0 +1,2 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFthanr":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ad_frame"]}},{"id":8,"action":{"type":"redirect","t":{"exten;ionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+h
