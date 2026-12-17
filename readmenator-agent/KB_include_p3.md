@@ -169,6 +169,23 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `DNR_MAX_EXT_PATH` (macro, line 19) `#define DNR_MAX_EXT_PATH`
 - Imported by: `fuzz/fuzz_dnr.c`, `include/webext_store.h`, `src/dnr.c`, `tests/test_dnr.c`
 
+## include/dnr_regex.h
+- Doc: drx_search: #define DRX_MAX_REPEAT  1000u   /* n and m of {n,m}, as RE2 typedef enum drx_status...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `drx_status` (enum, line 21)
+  - `drx` (type_alias, line 26) `typedef struct drx drx;`
+  - `drx_search` (function, line 33) `int drx_search(const drx *r, const char *text, size_t len);`
+  - `drx_search_slow` (function, line 37) `int drx_search_slow(const drx *r, const char *text, size_t len);`
+  - `drx_free` (function, line 39) `void drx_free(drx *r);`
+  - `FREEDOM_DNR_REGEX_H` (macro, line 2) `#define FREEDOM_DNR_REGEX_H`
+  - `DRX_MAX_PATTERN` (macro, line 16) `#define DRX_MAX_PATTERN`
+  - `DRX_MAX_PROG` (macro, line 17) `#define DRX_MAX_PROG`
+  - `DRX_MAX_DEPTH` (macro, line 18) `#define DRX_MAX_DEPTH`
+  - `DRX_MAX_REPEAT` (macro, line 19) `#define DRX_MAX_REPEAT`
+- Imported by: `fuzz/fuzz_dnr_regex.c`, `src/dnr.c`, `src/dnr_regex.c`, `src/ext_api.c`, `tests/test_dnr_regex.c`
+
 ## include/doc_title.h
 - Doc: doc_title -- the <title> of a received document that has not been laid out yet
 - Layer: utility
@@ -271,33 +288,34 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Layer: presentation
 - Language: h
 - Symbols:
-  - `xa_result` (struct, line 25)
-  - `xa_tab` (struct, line 48)
-  - `xa_state` (type_alias, line 22) `typedef struct xa_state xa_state;`
-  - `id` (type_alias, line 48) `typedef struct xa_tab { uint32_t id;`
-  - `xa_new` (function, line 57) `xa_state *xa_new(void);`
-  - `xa_free` (function, line 58) `void xa_free(xa_state *s);`
-  - `xa_add_ext` (function, line 61) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
-  - `xa_call` (function, line 65) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
-  - `xa_result_free` (function, line 66) `void xa_result_free(xa_result *r);`
-  - `res` (function, line 70) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-  - `xa_inject_message` (function, line 79) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);`
-  - `xa_scripts_manifest` (function, line 83) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
-  - `rules` (function, line 86) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
-  - `xa_storage_restore` (function, line 94) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);`
-  - `xa_set_tabs` (function, line 98) `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);`
-  - `xa_net_state` (function, line 100) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+  - `xa_result` (struct, line 26)
+  - `xa_tab` (struct, line 49)
+  - `xa_state` (type_alias, line 23) `typedef struct xa_state xa_state;`
+  - `id` (type_alias, line 49) `typedef struct xa_tab { uint32_t id;`
+  - `xa_new` (function, line 58) `xa_state *xa_new(void);`
+  - `xa_free` (function, line 59) `void xa_free(xa_state *s);`
+  - `xa_add_ext` (function, line 62) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
+  - `xa_call` (function, line 66) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
+  - `xa_result_free` (function, line 67) `void xa_result_free(xa_result *r);`
+  - `res` (function, line 71) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+  - `xa_inject_message` (function, line 80) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);`
+  - `xa_scripts_manifest` (function, line 84) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
+  - `rules` (function, line 87) `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
+  - `xa_storage_restore` (function, line 95) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);`
+  - `xa_set_tabs` (function, line 99) `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);`
+  - `xa_net_state` (function, line 101) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
   - `FREEDOM_EXT_API_H` (macro, line 8) `#define FREEDOM_EXT_API_H`
   - `XA_MAX_EXTS` (macro, line 13) `#define XA_MAX_EXTS`
   - `XA_MAX_AREA` (macro, line 14) `#define XA_MAX_AREA`
   - `XA_MAX_KEYS` (macro, line 15) `#define XA_MAX_KEYS`
   - `XA_MAX_SCRIPTS` (macro, line 16) `#define XA_MAX_SCRIPTS`
   - `XA_MAX_RULES` (macro, line 17) `#define XA_MAX_RULES`
-  - `XA_MAX_CALL` (macro, line 18) `#define XA_MAX_CALL`
-  - `XA_MAX_TARGETS` (macro, line 19) `#define XA_MAX_TARGETS`
-  - `XA_MAX_FILES` (macro, line 20) `#define XA_MAX_FILES`
-  - `XA_MAX_INJECT` (macro, line 21) `#define XA_MAX_INJECT`
-  - `XA_MAX_TABS` (macro, line 55) `#define XA_MAX_TABS`
+  - `XA_MAX_REGEX_RULES` (macro, line 18) `#define XA_MAX_REGEX_RULES`
+  - `XA_MAX_CALL` (macro, line 19) `#define XA_MAX_CALL`
+  - `XA_MAX_TARGETS` (macro, line 20) `#define XA_MAX_TARGETS`
+  - `XA_MAX_FILES` (macro, line 21) `#define XA_MAX_FILES`
+  - `XA_MAX_INJECT` (macro, line 22) `#define XA_MAX_INJECT`
+  - `XA_MAX_TABS` (macro, line 56) `#define XA_MAX_TABS`
 - Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`
 
 ## include/ext_host.h

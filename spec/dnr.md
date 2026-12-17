@@ -18,9 +18,12 @@ Dentro:
   `excludedDomains` (alias MV2-era de los de iniciador), `resourceTypes`,
   `excludedResourceTypes`, `requestMethods`, `excludedRequestMethods`, `domainType`.
 
-Fuera (la regla se **descarta** al cargar, la extensión sigue): `regexFilter` (RE2 no está;
-un intérprete con backtracking en el lado confiable sería un ReDoS a manos de una URL
-hostil), `redirect` a `url`/`transform`/`regexSubstitution`, `modifyHeaders`, `tabIds`,
+`regexFilter` (tanda 136) con el motor lineal propio `dnr_regex` (`spec/dnr_regex.md`: máquina
+de Pike, sin backtracking, subconjunto de RE2; lo que RE2 rechaza también se rechaza), excluyente
+con `urlFilter`; a lo sumo `DNR_MAX_REGEX_RULES` en el motor y 1000 por extensión en reglas
+dinámicas + de sesión, como Chrome. `isRegexSupported` responde con el mismo compilador.
+
+Fuera (la regla se **descarta** al cargar, la extensión sigue): `redirect` a `url`/`transform`/`regexSubstitution`, `modifyHeaders`, `tabIds`,
 y, hasta la tanda 132, las reglas dinámicas/de sesión y los conjuntos activados en tiempo de
 ejecución (ahora §1b).
 
@@ -135,9 +138,13 @@ de archivo) sin tocar la red; si el archivo no existe, se bloquea.
   la navegación del usuario la detiene en `prepare_fetch` con una página de error que nombra
   la extensión y la regla (ventana real) y en el fetcher headless (`EXIT_ERROR`).
 
-Abierto: `modifyHeaders`, `redirect.transform`/`url`, `regexFilter` (necesita un
-motor lineal), reglas dinámicas y el filtrado cosmético de uBOL (lo registra su `background`
-con `scripting.registerContentScripts`).
+Abierto: `modifyHeaders`, `redirect.transform`/`url`/`regexSubstitution`.
+
+**Verificado (tanda 136).** uBOL valida sus ~600 expresiones con `isRegexSupported` y las añade
+como reglas dinámicas: acepta 591 de 597 (las 3 expresiones rechazadas también las rechaza RE2:
+`\i`, `{1300,}`). Ventana real: la regla 116 (`^https?:\/\/.*\/easylist\/[0-9]{5}`) bloquea
+`lobste.rs/easylist/12345.png` y deja pasar `…/1234.png`. ~19 µs por decisión con todas las reglas
+regex de uBOL (prefiltro por literales obligatorios).
 
 ## 5. Garantías
 

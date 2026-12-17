@@ -64,7 +64,7 @@ Free it before the context.
 
 **Returns:** `jx_port *`
 
-> **Inherited:** Documentation from [`jx_port_new`](#jx_port_new) (include/js_ext.h:32).
+> **Inherited:** Documentation from [`jx_port_new`](#jx_port_new) (include/js_ext.h:35).
 
 *Calls:* [`jx_port_free`](#jx_port_free), [`js_context_raw`](src.js_sandbox.c.md#js_context_raw)
 
@@ -110,7 +110,7 @@ The last id ch() handed out, and seeding it: a worker carries it from one docume
 
 **Returns:** `int32_t`
 
-> **Inherited:** Documentation from [`jx_port_seq`](#jx_port_seq) (include/js_ext.h:36).
+> **Inherited:** Documentation from [`jx_port_seq`](#jx_port_seq) (include/js_ext.h:39).
 
 ---
 
@@ -137,7 +137,7 @@ void jx_port_set_seq(jx_port *p, int32_t seq)
 
 ### `jx_port_offer`
 
-`function` | [src/js_ext.c:102](../../src/js_ext.c#L102)
+`function` | [src/js_ext.c:108](../../src/js_ext.c#L108)
 
 ```c
 int jx_port_offer(jx_port *p, uint16_t ext, char *name)
@@ -163,7 +163,7 @@ int jx_port_offer(jx_port *p, uint16_t ext, char *name)
 
 ### `jx_port_push`
 
-`function` | [src/js_ext.c:129](../../src/js_ext.c#L129)
+`function` | [src/js_ext.c:143](../../src/js_ext.c#L143)
 
 ```c
 int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len)
@@ -184,7 +184,7 @@ Queues a message for ext from C (a "nobody listens" answer).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jx_port_push`](#jx_port_push) (include/js_ext.h:50).
+> **Inherited:** Documentation from [`jx_port_push`](#jx_port_push) (include/js_ext.h:53).
 
 ---
 
@@ -192,13 +192,13 @@ Queues a message for ext from C (a "nobody listens" answer).
 
 ### `jx_port_take`
 
-`function` | [src/js_ext.c:141](../../src/js_ext.c#L141)
+`function` | [src/js_ext.c:156](../../src/js_ext.c#L156)
 
 ```c
 size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap)
 ```
 
-Moves out up to cap queued messages (release with jx_msgs_free).
+Moves out up to cap queued messages and at most JX_MAX_QUEUE_BYTES of them (release with jx_msgs_free); the rest stays queued, in order, for the next response.
 
 **Parameters**
 
@@ -210,7 +210,7 @@ Moves out up to cap queued messages (release with jx_msgs_free).
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`jx_port_take`](#jx_port_take) (include/js_ext.h:53).
+> **Inherited:** Documentation from [`jx_port_take`](#jx_port_take) (include/js_ext.h:57).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -220,7 +220,7 @@ Moves out up to cap queued messages (release with jx_msgs_free).
 
 ### `jx_msgs_free`
 
-`function` | [src/js_ext.c:171](../../src/js_ext.c#L171)
+`function` | [src/js_ext.c:199](../../src/js_ext.c#L199)
 
 ```c
 void jx_msgs_free(jx_msg *m, size_t n)
@@ -239,7 +239,7 @@ void jx_msgs_free(jx_msg *m, size_t n)
 
 ### `jx_port_deliver`
 
-`function` | [src/js_ext.c:176](../../src/js_ext.c#L176)
+`function` | [src/js_ext.c:204](../../src/js_ext.c#L204)
 
 ```c
 int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len)
@@ -260,7 +260,7 @@ Returns how many took it (0: nobody listens).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jx_port_deliver`](#jx_port_deliver) (include/js_ext.h:58).
+> **Inherited:** Documentation from [`jx_port_deliver`](#jx_port_deliver) (include/js_ext.h:62).
 
 ---
 

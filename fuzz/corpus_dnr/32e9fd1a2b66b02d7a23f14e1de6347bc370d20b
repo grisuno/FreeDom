@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":4,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|htiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiitp/:s/a.s3-wtest/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFshee.ckter":"b*1.lijs|"}}]
+https://x.a
+https

@@ -1,6 +1,6 @@
 # Documentation Coverage
 
-Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data members are excluded from the ratio.
+Overall: **41.5%** (3147 of 7588 public modules, types, and callables). Data members are excluded from the ratio.
 
 [Back to index](index.md)
 
@@ -9,13 +9,13 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | Kind | Documented | Total | Coverage |
 |---|---|---|---|
 | class | 1 | 4 | 25.0% |
-| enum | 82 | 198 | 41.4% |
-| function | 2027 | 4761 | 42.6% |
-| macro | 535 | 1257 | 42.6% |
+| enum | 82 | 199 | 41.2% |
+| function | 2031 | 4768 | 42.6% |
+| macro | 542 | 1269 | 42.7% |
 | method | 0 | 29 | 0.0% |
-| module | 131 | 531 | 24.7% |
-| struct | 182 | 494 | 36.8% |
-| type_alias | 176 | 278 | 63.3% |
+| module | 131 | 534 | 24.5% |
+| struct | 182 | 502 | 36.3% |
+| type_alias | 178 | 283 | 62.9% |
 
 ## By module (lowest first)
 
@@ -27,6 +27,7 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | [`fuzz/fuzz_css.c`](modules/fuzz.fuzz_css.c.md) | 0 | 2 | 0.0% |
 | [`fuzz/fuzz_data_url.c`](modules/fuzz.fuzz_data_url.c.md) | 0 | 2 | 0.0% |
 | [`fuzz/fuzz_dnr.c`](modules/fuzz.fuzz_dnr.c.md) | 0 | 2 | 0.0% |
+| [`fuzz/fuzz_dnr_regex.c`](modules/fuzz.fuzz_dnr_regex.c.md) | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_dom.c`](modules/fuzz.fuzz_dom.c.md) | 0 | 2 | 0.0% |
 | [`fuzz/fuzz_dom_debug.c`](modules/fuzz.fuzz_dom_debug.c.md) | 0 | 2 | 0.0% |
 | [`fuzz/fuzz_download.c`](modules/fuzz.fuzz_download.c.md) | 0 | 2 | 0.0% |
@@ -125,6 +126,7 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | [`include/net_realm.h`](modules/include.net_realm.h.md) | 2 | 10 | 20.0% |
 | [`src/css_values.c`](modules/src.css_values.c.md) | 2 | 10 | 20.0% |
 | [`src/disk_store.c`](modules/src.disk_store.c.md) | 1 | 5 | 20.0% |
+| [`src/dnr_regex.c`](modules/src.dnr_regex.c.md) | 4 | 20 | 20.0% |
 | [`src/ext_persist.c`](modules/src.ext_persist.c.md) | 1 | 5 | 20.0% |
 | [`src/freedom.c`](modules/src.freedom.c.md) | 4 | 20 | 20.0% |
 | [`src/js_css_props.inc`](modules/src.js_css_props.inc.md) | 1 | 5 | 20.0% |
@@ -144,7 +146,6 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | [`src/gpu_exec.c`](modules/src.gpu_exec.c.md) | 3 | 13 | 23.1% |
 | [`src/tab_parent.c`](modules/src.tab_parent.c.md) | 9 | 39 | 23.1% |
 | [`include/dnr.h`](modules/include.dnr.h.md) | 4 | 17 | 23.5% |
-| [`src/dnr.c`](modules/src.dnr.c.md) | 6 | 25 | 24.0% |
 | [`fuzz/fuzz_ext_msg.c`](modules/fuzz.fuzz_ext_msg.c.md) | 1 | 4 | 25.0% |
 | [`fuzz/fuzz_gpu_exec.c`](modules/fuzz.fuzz_gpu_exec.c.md) | 1 | 4 | 25.0% |
 | [`fuzz/fuzz_js_sandbox.c`](modules/fuzz.fuzz_js_sandbox.c.md) | 1 | 4 | 25.0% |
@@ -160,6 +161,7 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | [`src/wl_display.c`](modules/src.wl_display.c.md) | 2 | 8 | 25.0% |
 | [`tools.ffgeom`](modules/tools.ffgeom.py.md) | 2 | 8 | 25.0% |
 | [`tools.idl_lengths`](modules/tools.idl_lengths.py.md) | 1 | 4 | 25.0% |
+| [`src/dnr.c`](modules/src.dnr.c.md) | 7 | 26 | 26.9% |
 | [`include/form.h`](modules/include.form.h.md) | 3 | 11 | 27.3% |
 | [`src/js_trusted.c`](modules/src.js_trusted.c.md) | 5 | 18 | 27.8% |
 | [`gui/bui_ext.c`](modules/gui.bui_ext.c.md) | 2 | 7 | 28.6% |
@@ -291,7 +293,6 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | [`src/tab_child.c`](modules/src.tab_child.c.md) | 11 | 25 | 44.0% |
 | [`src/css_box.c`](modules/src.css_box.c.md) | 15 | 34 | 44.1% |
 | [`gui/bui_text.c`](modules/gui.bui_text.c.md) | 12 | 27 | 44.4% |
-| [`include/ext_api.h`](modules/include.ext_api.h.md) | 12 | 27 | 44.4% |
 | [`include/find_text.h`](modules/include.find_text.h.md) | 8 | 18 | 44.4% |
 | [`include/js_location.h`](modules/include.js_location.h.md) | 4 | 9 | 44.4% |
 | [`include/req_meta.h`](modules/include.req_meta.h.md) | 8 | 18 | 44.4% |
@@ -305,6 +306,7 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | [`gui/bui_keys.c`](modules/gui.bui_keys.c.md) | 6 | 13 | 46.2% |
 | [`include/wire_identity.h`](modules/include.wire_identity.h.md) | 12 | 26 | 46.2% |
 | [`src/textfield.c`](modules/src.textfield.c.md) | 6 | 13 | 46.2% |
+| [`include/ext_api.h`](modules/include.ext_api.h.md) | 13 | 28 | 46.4% |
 | [`include/render_doc.h`](modules/include.render_doc.h.md) | 13 | 28 | 46.4% |
 | [`include/link_sheets.h`](modules/include.link_sheets.h.md) | 7 | 15 | 46.7% |
 | [`include/os_sandbox.h`](modules/include.os_sandbox.h.md) | 7 | 15 | 46.7% |
@@ -351,6 +353,7 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | [`include/cached_fetch.h`](modules/include.cached_fetch.h.md) | 2 | 4 | 50.0% |
 | [`include/css_index.h`](modules/include.css_index.h.md) | 4 | 8 | 50.0% |
 | [`include/css_mask.h`](modules/include.css_mask.h.md) | 5 | 10 | 50.0% |
+| [`include/dnr_regex.h`](modules/include.dnr_regex.h.md) | 5 | 10 | 50.0% |
 | [`include/hostblock.h`](modules/include.hostblock.h.md) | 5 | 10 | 50.0% |
 | [`include/html_parse.h`](modules/include.html_parse.h.md) | 13 | 26 | 50.0% |
 | [`include/js_crypto.h`](modules/include.js_crypto.h.md) | 1 | 2 | 50.0% |
@@ -397,7 +400,6 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | [`src/mse_player.c`](modules/src.mse_player.c.md) | 14 | 27 | 51.9% |
 | [`include/secure_fetch.h`](modules/include.secure_fetch.h.md) | 26 | 50 | 52.0% |
 | [`gui/bui_chrome.c`](modules/gui.bui_chrome.c.md) | 19 | 36 | 52.8% |
-| [`include/js_ext.h`](modules/include.js_ext.h.md) | 9 | 17 | 52.9% |
 | [`include/perf_trace.h`](modules/include.perf_trace.h.md) | 9 | 17 | 52.9% |
 | [`include/textfield.h`](modules/include.textfield.h.md) | 8 | 15 | 53.3% |
 | [`src/ext_msg.c`](modules/src.ext_msg.c.md) | 8 | 15 | 53.3% |
@@ -411,6 +413,7 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 | [`src/pv_style.c`](modules/src.pv_style.c.md) | 13 | 24 | 54.2% |
 | [`include/hls.h`](modules/include.hls.h.md) | 6 | 11 | 54.5% |
 | [`include/request_policy.h`](modules/include.request_policy.h.md) | 6 | 11 | 54.5% |
+| [`include/js_ext.h`](modules/include.js_ext.h.md) | 11 | 20 | 55.0% |
 | [`include/video_controls.h`](modules/include.video_controls.h.md) | 11 | 20 | 55.0% |
 | [`gui/bui_layout.h`](modules/gui.bui_layout.h.md) | 43 | 78 | 55.1% |
 | [`include/js_sandbox.h`](modules/include.js_sandbox.h.md) | 21 | 38 | 55.3% |
@@ -557,7 +560,7 @@ Overall: **41.5%** (3134 of 7552 public modules, types, and callables). Data mem
 
 DOC001 undocumented public item, DOC002 parameter not documented, DOC003 documented parameter missing from the signature (stale doc), DOC004 return value not documented, DOC005 raised exception not documented.
 
-DOC001: 4418, DOC004: 1
+DOC001: 4441, DOC004: 1
 
 - DOC004 `app.py:47` return value of run_freedom_headless is not documented
 - DOC001 `docker-entrypoint.sh:1` module docker-entrypoint.sh is not documented
@@ -586,6 +589,7 @@ DOC001: 4418, DOC004: 1
 - DOC001 `fuzz/fuzz_data_url.c:6` function worker is not documented
 - DOC001 `fuzz/fuzz_dnr.c:1` module fuzz/fuzz_dnr.c is not documented
 - DOC001 `fuzz/fuzz_dnr.c:62` function LLVMFuzzerTestOneInput is not documented
+- DOC001 `fuzz/fuzz_dnr_regex.c:1` module fuzz/fuzz_dnr_regex.c is not documented
 - DOC001 `fuzz/fuzz_doc_title.c:26` function LLVMFuzzerTestOneInput is not documented
 - DOC001 `fuzz/fuzz_dom.c:1` module fuzz/fuzz_dom.c is not documented
 - DOC001 `fuzz/fuzz_dom.c:48` function LLVMFuzzerTestOneInput is not documented
@@ -1058,5 +1062,4 @@ DOC001: 4418, DOC004: 1
 - DOC001 `gui/bui_shared.h:16` function read_file is not documented
 - DOC001 `gui/bui_shared.h:17` function read_file_bounded is not documented
 - DOC001 `gui/bui_shared.h:18` function build_file_origin is not documented
-- DOC001 `gui/bui_shared.h:19` function build_host_filter is not documented
-- ... 3919 more in `api/warnings.jsonl`
+- ... 3942 more in `api/warnings.jsonl`

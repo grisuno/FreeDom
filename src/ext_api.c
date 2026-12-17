@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "dnr_regex.h"
 #include "json_lite.h"
 #include "webext.h"
 
@@ -487,7 +488,10 @@ static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result 
     return answer_b(o, &b);
 }
 
-static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o) {
+static int is_regex_rule(const char *json) { return strstr(json, "\"regexFilter\":") != NULL; }
+
+/* other: the extension's other run-time set; Chrome caps regex rules over dynamic + session. */
+static int rules_update(xa_rules *r, const xa_rules *other, const jsl_doc *d, int opt, xa_result *o) {
     if (jsl_type_of(d, opt) != JSL_OBJECT) return fail(o, "updateRules: the argument must be an object");
     int rm = jsl_get(d, opt, "removeRuleIds"), add = jsl_get(d, opt, "addRules");
     /* validate first: an invalid update changes nothing */
@@ -512,6 +516,17 @@ static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o) {
         }
     }
     if (kept + adds > XA_MAX_RULES) return fail(o, "The number of rules exceeds the maximum");
+    size_t nre = 0;
+    for (size_t i = 0; i < other->n; ++i) nre += (size_t)is_regex_rule(other->v[i].json);
+    for (size_t i = 0; i < r->n; ++i) {
+        int gone = 0;
+        for (int q = jsl_first(d, rm); q >= 0; q = jsl_next(d, q))
+            if (jsl_type_of(d, q) == JSL_NUMBER && (long)jsl_num(d, q) == r->v[i].id) gone = 1;
+        if (!gone) nre += (size_t)is_regex_rule(r->v[i].json);
+    }
+    for (int c = jsl_first(d, add); c >= 0; c = jsl_next(d, c))
+        nre += (size_t)(jsl_get(d, jsl_get(d, c, "condition"), "regexFilter") >= 0);
+    if (nre > XA_MAX_REGEX_RULES) return fail(o, "The number of regex rules exceeds the maximum");
     for (int c = jsl_first(d, rm); c >= 0; c = jsl_next(d, c)) {
         if (jsl_type_of(d, c) != JSL_NUMBER) continue;
         long id = (long)jsl_num(d, c);
@@ -574,9 +589,19 @@ static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_resul
     }
     if (strcmp(what, "getDynamicRules") == 0) return rules_get(&x->dyn, d, a0, o);
     if (strcmp(what, "getSessionRules") == 0) return rules_get(&x->ses, d, a0, o);
-    if (strcmp(what, "updateDynamicRules") == 0) return rules_update(&x->dyn, d, a0, o);
-    if (strcmp(what, "updateSessionRules") == 0) return rules_update(&x->ses, d, a0, o);
-    if (strcmp(what, "isRegexSupported") == 0) return answer(o, "{\"isSupported\":false,\"reason\":\"syntaxError\"}");
+    if (strcmp(what, "updateDynamicRules") == 0) return rules_update(&x->dyn, &x->ses, d, a0, o);
+    if (strcmp(what, "updateSessionRules") == 0) return rules_update(&x->ses, &x->dyn, d, a0, o);
+    if (strcmp(what, "isRegexSupported") == 0) {   /* the same compiler the rules use (spec/dnr_regex.md) */
+        size_t rl = 0;
+        const char *re = jsl_str(d, jsl_get(d, a0, "regex"), &rl);
+        if (re == NULL) return fail(o, "isRegexSupported: regex must be a string");
+        drx *c = NULL;
+        drx_status st = drx_compile(re, rl, jsl_type_of(d, jsl_get(d, a0, "isCaseSensitive")) != JSL_FALSE, &c);
+        drx_free(c);
+        if (st == DRX_OK) return answer(o, "{\"isSupported\":true}");
+        return answer(o, st == DRX_ERR_MEMORY ? "{\"isSupported\":false,\"reason\":\"memoryLimitExceeded\"}"
+                                              : "{\"isSupported\":false,\"reason\":\"syntaxError\"}");
+    }
     if (strcmp(what, "getAvailableStaticRuleCount") == 0) return answer(o, "30000");
     if (strcmp(what, "getMatchedRules") == 0) return answer(o, "{\"rulesMatchedInfo\":[]}");
     if (strcmp(what, "setExtensionActionOptions") == 0) return answer(o, "null");

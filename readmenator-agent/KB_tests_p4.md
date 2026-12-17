@@ -1,6 +1,18 @@
 # Subsystem: tests (page 4 of 11)
 Previous: [KB_tests_p3.md](KB_tests_p3.md)
 
+## tests/test_exact_key.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_same_puts_equal` (function, line 11) `static void test_same_puts_equal(void **state)`
+  - `test_byte_or_length_differs` (function, line 28) `static void test_byte_or_length_differs(void **state)`
+  - `test_growth_across_many_puts` (function, line 48) `static void test_growth_across_many_puts(void **state)`
+  - `test_bad_never_equal` (function, line 67) `static void test_bad_never_equal(void **state)`
+  - `test_swap_and_null_safety` (function, line 94) `static void test_swap_and_null_safety(void **state)`
+  - `main` (function, line 123) `int main(void)`
+- Depends on: `include/exact_key.h`
+
 ## tests/test_ext_api.c
 - Doc: call: #include <string.h> #include <cmocka.h> #include "ext_api.h" static const char MANIFEST[]...
 - Layer: testing
@@ -10,14 +22,14 @@ Previous: [KB_tests_p3.md](KB_tests_p3.md)
   - `fresh` (function, line 33) `static xa_state *fresh(void)`
   - `test_storage` (function, line 41) `static void test_storage(void **state)`
   - `test_permissions_and_rulesets` (function, line 75) `static void test_permissions_and_rulesets(void **state)`
-  - `test_registered_content_scripts` (function, line 120) `static void test_registered_content_scripts(void **state)`
-  - `test_wire` (function, line 155) `static void test_wire(void **state)`
-  - `test_inject` (function, line 197) `static void test_inject(void **state)`
-  - `changes` (function, line 256) `static const char *changes(xa_state *s, const char *c, int *bg_only)`
-  - `test_storage_changes` (function, line 266) `static void test_storage_changes(void **state)`
-  - `test_tabs` (function, line 311) `static void test_tabs(void **state)`
-  - `test_storage_persist` (function, line 357) `static void test_storage_persist(void **state)`
-  - `main` (function, line 401) `int main(void)`
+  - `test_registered_content_scripts` (function, line 145) `static void test_registered_content_scripts(void **state)`
+  - `test_wire` (function, line 180) `static void test_wire(void **state)`
+  - `test_inject` (function, line 222) `static void test_inject(void **state)`
+  - `changes` (function, line 281) `static const char *changes(xa_state *s, const char *c, int *bg_only)`
+  - `test_storage_changes` (function, line 291) `static void test_storage_changes(void **state)`
+  - `test_tabs` (function, line 336) `static void test_tabs(void **state)`
+  - `test_storage_persist` (function, line 382) `static void test_storage_persist(void **state)`
+  - `main` (function, line 426) `int main(void)`
 - Depends on: `include/ext_api.h`
 
 ## tests/test_ext_msg.c
@@ -480,18 +492,6 @@ static void tes...`
   - `OPB` (macro, line 24) `#define OPB(s, op, blob, bl, ...)`
   - `OP0` (macro, line 26) `#define OP0(s, op)`
 - Depends on: `include/gl_wire.h`, `include/gpu_proc.h`
-
-## tests/test_group_index.c
-- Doc: Tests for group_index (spec/group_index.md).
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_groups_stable_and_excludes_out_of_range` (function, line 10) `static void test_groups_stable_and_excludes_out_of_range(void **state)`
-  - `test_empty_input` (function, line 24) `static void test_empty_input(void **state)`
-  - `test_no_keys` (function, line 31) `static void test_no_keys(void **state)`
-  - `test_invalid_arguments` (function, line 40) `static void test_invalid_arguments(void **state)`
-  - `main` (function, line 50) `int main(void)`
-- Depends on: `include/group_index.h`
 
 
 Next: [KB_tests_p5.md](KB_tests_p5.md)

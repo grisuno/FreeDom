@@ -174,7 +174,7 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
                $(BUILD_DIR)/test_css_vars $(BUILD_DIR)/test_css_atrule $(BUILD_DIR)/test_css_mq \
                $(BUILD_DIR)/test_js_geom $(BUILD_DIR)/test_ws_hub \
                $(BUILD_DIR)/test_web_storage $(BUILD_DIR)/test_import_map \
-               $(BUILD_DIR)/test_json_lite $(BUILD_DIR)/test_webext $(BUILD_DIR)/test_zip_read $(BUILD_DIR)/test_dnr $(BUILD_DIR)/test_ext_msg $(BUILD_DIR)/test_js_adopt $(BUILD_DIR)/test_ext_api $(BUILD_DIR)/test_ext_persist \
+               $(BUILD_DIR)/test_json_lite $(BUILD_DIR)/test_webext $(BUILD_DIR)/test_zip_read $(BUILD_DIR)/test_dnr $(BUILD_DIR)/test_dnr_regex $(BUILD_DIR)/test_ext_msg $(BUILD_DIR)/test_js_adopt $(BUILD_DIR)/test_ext_api $(BUILD_DIR)/test_ext_persist \
                $(BUILD_DIR)/test_webfont $(BUILD_DIR)/test_webfont_load \
                $(BUILD_DIR)/test_css_index $(BUILD_DIR)/test_box_blur \
                $(BUILD_DIR)/test_text_case $(BUILD_DIR)/test_css_computed \
@@ -184,7 +184,7 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
                $(BUILD_DIR)/test_find_text $(BUILD_DIR)/test_style_set $(BUILD_DIR)/test_anchor $(BUILD_DIR)/test_scroll_req $(BUILD_DIR)/test_video_pick $(BUILD_DIR)/test_video_controls \
                $(BUILD_DIR)/test_about_page $(BUILD_DIR)/test_app_menu $(BUILD_DIR)/test_settings_page
 
-.PHONY: css-props fuzz-sx fuzz-wcr idl-parents idl-lengths fuzz-wid fuzz-f4 fuzz-mw fuzz-rqm fuzz-uw fuzz-mcv gstall fuzz-sts fuzz-iq fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-jsl fuzz-wx fuzz-zr fuzz-xm fuzz-xa fuzz-dnr fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
+.PHONY: css-props fuzz-sx fuzz-wcr idl-parents idl-lengths fuzz-wid fuzz-f4 fuzz-mw fuzz-rqm fuzz-uw fuzz-mcv gstall fuzz-sts fuzz-iq fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-jsl fuzz-wx fuzz-zr fuzz-xm fuzz-drx fuzz-xa fuzz-dnr fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
         deps run deb docker view clean \
         parity parity-update layout-diff layout-update geom bench wpt wpt-update drops drops-update
 
@@ -193,7 +193,7 @@ all: $(BUILD_DIR)/freedom
 # tab is split by contract into units sharing src/tab_internal.h.
 TAB_UNITS = tab tab_child tab_child_css tab_child_js tab_child_ev tab_parent
 # WebExtensions (spec/webext.md): the worker decodes the bundle, both trusted sides load the store.
-WX_OBJ = $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/webext_store.o $(BUILD_DIR)/zip_read.o $(BUILD_DIR)/dnr.o $(BUILD_DIR)/js_ext.o $(BUILD_DIR)/ext_msg.o $(BUILD_DIR)/ext_host.o $(BUILD_DIR)/ext_api.o
+WX_OBJ = $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/webext_store.o $(BUILD_DIR)/zip_read.o $(BUILD_DIR)/dnr.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/js_ext.o $(BUILD_DIR)/ext_msg.o $(BUILD_DIR)/ext_host.o $(BUILD_DIR)/ext_api.o
 TAB_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(TAB_UNITS)) $(WX_OBJ)
 TAB_SRC = $(patsubst %,$(SRC_DIR)/%.c,$(TAB_UNITS))
 
@@ -562,10 +562,13 @@ $(BUILD_DIR)/test_web_storage: $(TEST_DIR)/test_web_storage.c $(BUILD_DIR)/web_s
 $(BUILD_DIR)/test_json_lite: $(TEST_DIR)/test_json_lite.c $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_dnr: $(TEST_DIR)/test_dnr.c $(BUILD_DIR)/dnr.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PSL_OBJ) | $(BUILD_DIR)
+$(BUILD_DIR)/test_dnr_regex: $(TEST_DIR)/test_dnr_regex.c $(BUILD_DIR)/dnr_regex.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+$(BUILD_DIR)/test_dnr: $(TEST_DIR)/test_dnr.c $(BUILD_DIR)/dnr.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/request_policy.o $(BUILD_DIR)/req_meta.o $(PSL_OBJ) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
 
-$(BUILD_DIR)/test_ext_api: $(TEST_DIR)/test_ext_api.c $(BUILD_DIR)/ext_api.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
+$(BUILD_DIR)/test_ext_api: $(TEST_DIR)/test_ext_api.c $(BUILD_DIR)/ext_api.o $(BUILD_DIR)/dnr_regex.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) -lm $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_ext_persist: $(TEST_DIR)/test_ext_persist.c $(BUILD_DIR)/ext_persist.o $(BUILD_DIR)/disk_store.o $(BUILD_DIR)/local_store.o | $(BUILD_DIR)
@@ -1530,7 +1533,7 @@ fuzz-wx: | $(BUILD_DIR)
 
 fuzz-dnr: $(BUILD_DIR)/psl_data.c | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-	  $(FUZZ_DIR)/fuzz_dnr.c $(SRC_DIR)/dnr.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/request_policy.c $(SRC_DIR)/req_meta.c $(BUILD_DIR)/psl_data.c \
+	  $(FUZZ_DIR)/fuzz_dnr.c $(SRC_DIR)/dnr.c $(SRC_DIR)/dnr_regex.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/request_policy.c $(SRC_DIR)/req_meta.c $(BUILD_DIR)/psl_data.c \
 	  -o $(BUILD_DIR)/fuzz_dnr -lm
 	./$(BUILD_DIR)/fuzz_dnr -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/corpus_dnr
 
@@ -1540,9 +1543,15 @@ fuzz-xm: | $(BUILD_DIR)
 	mkdir -p $(FUZZ_DIR)/corpus_xm
 	./$(BUILD_DIR)/fuzz_ext_msg -max_total_time=30 $(FUZZ_DIR)/corpus_xm
 
+fuzz-drx: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_dnr_regex.c $(SRC_DIR)/dnr_regex.c -o $(BUILD_DIR)/fuzz_dnr_regex
+	mkdir -p $(FUZZ_DIR)/corpus_drx
+	./$(BUILD_DIR)/fuzz_dnr_regex -max_total_time=30 -max_len=256 $(FUZZ_DIR)/corpus_drx
+
 fuzz-xa: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
-	  $(FUZZ_DIR)/fuzz_ext_api.c $(SRC_DIR)/ext_api.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/css_atrule.c \
+	  $(FUZZ_DIR)/fuzz_ext_api.c $(SRC_DIR)/ext_api.c $(SRC_DIR)/dnr_regex.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c $(SRC_DIR)/css_atrule.c \
 	  -o $(BUILD_DIR)/fuzz_ext_api -lm
 	mkdir -p $(FUZZ_DIR)/corpus_xa
 	./$(BUILD_DIR)/fuzz_ext_api -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/corpus_xa

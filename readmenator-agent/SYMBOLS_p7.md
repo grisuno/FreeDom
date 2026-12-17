@@ -3,6 +3,17 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `hb_count` | function | `include/hostblock.h:85` | `size_t hb_count(const hb_set *s, hb_list list);` |
+| `hb_decision` | enum | `include/hostblock.h:37` | `` |
+| `hb_free` | function | `include/hostblock.h:52` | `void hb_free(hb_set *s);` |
+| `hb_is_allowlisted` | function | `include/hostblock.h:75` | `int hb_is_allowlisted(const hb_set *s, const char *host);` |
+| `hb_list` | enum | `include/hostblock.h:32` | `` |
+| `hb_new` | function | `include/hostblock.h:49` | `hb_set *hb_new(void);` |
+| `hb_set` | type_alias | `include/hostblock.h:29` | `typedef struct hb_set hb_set;` |
+| `hb_status` | enum | `include/hostblock.h:42` | `` |
+| `walked` | function | `include/hostblock.h:65` | `* walked (the host, then without its first label, ...): any suffix on the allowlist * => HB_ALLOW (allow wins...` |
+| `FREEDOM_HOSTEDIT_H` | macro | `include/hostedit.h:2` | `#define FREEDOM_HOSTEDIT_H` |
+| `HE_MAX_HOST` | macro | `include/hostedit.h:32` | `#define HE_MAX_HOST` |
 | `he_cdn_kind` | function | `include/hostedit.h:62` | `he_cdn_kind_t he_cdn_kind(const char *url);` |
 | `he_cdn_kind_t` | enum | `include/hostedit.h:61` | `` |
 | `he_status` | enum | `include/hostedit.h:24` | `` |
@@ -212,22 +223,25 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `AbortController` | function | `include/js_event_target.h:10` | `* AbortController (spec/js_event_target.md). */ #include "js_sandbox.h" /* After jev_install, before the DOM shims...` |
 | `FREEDOM_JS_EVENT_TARGET_H` | macro | `include/js_event_target.h:2` | `#define FREEDOM_JS_EVENT_TARGET_H` |
 | `FREEDOM_JS_EXT_H` | macro | `include/js_ext.h:2` | `#define FREEDOM_JS_EXT_H` |
-| `JX_MAX_LISTEN` | macro | `include/js_ext.h:20` | `#define JX_MAX_LISTEN` |
-| `JX_MAX_MSG` | macro | `include/js_ext.h:21` | `#define JX_MAX_MSG` |
+| `JX_MAX_LISTEN` | macro | `include/js_ext.h:23` | `#define JX_MAX_LISTEN` |
+| `JX_MAX_MSG` | macro | `include/js_ext.h:24` | `#define JX_MAX_MSG` |
+| `JX_MAX_PENDING` | macro | `include/js_ext.h:21` | `#define JX_MAX_PENDING` |
+| `JX_MAX_PENDING_BYTES` | macro | `include/js_ext.h:22` | `#define JX_MAX_PENDING_BYTES` |
 | `JX_MAX_QUEUE` | macro | `include/js_ext.h:19` | `#define JX_MAX_QUEUE` |
+| `JX_MAX_QUEUE_BYTES` | macro | `include/js_ext.h:20` | `#define JX_MAX_QUEUE_BYTES` |
 | `JX_NAME_LEN` | macro | `include/js_ext.h:18` | `#define JX_NAME_LEN` |
-| `ch` | function | `include/js_ext.h:43` | `* ch(string) queues one message (false past the bounds);` |
-| `ext` | type_alias | `include/js_ext.h:24` | `typedef struct jx_msg { uint16_t ext;` |
-| `jx_msg` | struct | `include/js_ext.h:25` | `` |
-| `jx_msgs_free` | function | `include/js_ext.h:54` | `void jx_msgs_free(jx_msg *m, size_t n);` |
-| `jx_port` | type_alias | `include/js_ext.h:22` | `typedef struct jx_port jx_port;` |
-| `jx_port_deliver` | function | `include/js_ext.h:58` | `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);` |
-| `jx_port_free` | function | `include/js_ext.h:38` | `void jx_port_free(jx_port *p);` |
-| `jx_port_new` | function | `include/js_ext.h:32` | `jx_port *jx_port_new(js_context *ctx);` |
-| `jx_port_push` | function | `include/js_ext.h:50` | `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);` |
-| `jx_port_seq` | function | `include/js_ext.h:36` | `int32_t jx_port_seq(const jx_port *p);` |
-| `jx_port_set_seq` | function | `include/js_ext.h:37` | `void jx_port_set_seq(jx_port *p, int32_t seq);` |
-| `jx_port_take` | function | `include/js_ext.h:53` | `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);` |
+| `ch` | function | `include/js_ext.h:46` | `* ch(string) queues one message (false past the bounds);` |
+| `ext` | type_alias | `include/js_ext.h:27` | `typedef struct jx_msg { uint16_t ext;` |
+| `jx_msg` | struct | `include/js_ext.h:28` | `` |
+| `jx_msgs_free` | function | `include/js_ext.h:58` | `void jx_msgs_free(jx_msg *m, size_t n);` |
+| `jx_port` | type_alias | `include/js_ext.h:25` | `typedef struct jx_port jx_port;` |
+| `jx_port_deliver` | function | `include/js_ext.h:62` | `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);` |
+| `jx_port_free` | function | `include/js_ext.h:41` | `void jx_port_free(jx_port *p);` |
+| `jx_port_new` | function | `include/js_ext.h:35` | `jx_port *jx_port_new(js_context *ctx);` |
+| `jx_port_push` | function | `include/js_ext.h:53` | `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);` |
+| `jx_port_seq` | function | `include/js_ext.h:39` | `int32_t jx_port_seq(const jx_port *p);` |
+| `jx_port_set_seq` | function | `include/js_ext.h:40` | `void jx_port_set_seq(jx_port *p, int32_t seq);` |
+| `jx_port_take` | function | `include/js_ext.h:57` | `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);` |
 | `FREEDOM_JS_GEOM_H` | macro | `include/js_geom.h:2` | `#define FREEDOM_JS_GEOM_H` |
 | `JG_BOX` | macro | `include/js_geom.h:30` | `#define JG_BOX` |
 | `JG_COORD_MAX` | macro | `include/js_geom.h:26` | `#define JG_COORD_MAX` |
@@ -482,19 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `msp_hub` | type_alias | `include/mse_player.h:20` | `typedef struct msp_hub msp_hub;` |
 | `msp_lock_frame` | function | `include/mse_player.h:43` | `const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px);` |
 | `msp_new` | function | `include/mse_player.h:24` | `msp_hub *msp_new(int audio);` |
-| `msp_next_ms` | function | `include/mse_player.h:39` | `int msp_next_ms(msp_hub *h);` |
-| `msp_ref` | function | `include/mse_player.h:25` | `msp_hub *msp_ref(msp_hub *h);` |
-| `msp_request` | function | `include/mse_player.h:34` | `void msp_request(msp_hub *h, const mw_req *q, mw_rep *rep);` |
-| `msp_size_serial` | function | `include/mse_player.h:48` | `unsigned msp_size_serial(msp_hub *h);` |
-| `msp_stop` | function | `include/mse_player.h:29` | `void msp_stop(msp_hub *h);` |
-| `msp_unlock_frame` | function | `include/mse_player.h:44` | `void msp_unlock_frame(msp_hub *h);` |
-| `msp_unref` | function | `include/mse_player.h:31` | `void msp_unref(msp_hub *h);` |
-| `msp_video_size` | function | `include/mse_player.h:46` | `int msp_video_size(msp_hub *h, int node, int *w, int *h_px);` |
-| `FREEDOM_MSE_STORE_H` | macro | `include/mse_store.h:2` | `#define FREEDOM_MSE_STORE_H` |
-| `MST_GAP_US` | macro | `include/mse_store.h:23` | `#define MST_GAP_US` |
-| `MST_MAX_BYTES_AUDIO` | macro | `include/mse_store.h:21` | `#define MST_MAX_BYTES_AUDIO` |
-| `MST_MAX_BYTES_VIDEO` | macro | `include/mse_store.h:20` | `#define MST_MAX_BYTES_VIDEO` |
-| `MST_MAX_INITS` | macro | `include/mse_store.h:18` | `#define MST_MAX_INITS` |
-| `MST_MAX_INIT_BYTES` | macro | `include/mse_store.h:19` | `#define MST_MAX_INIT_BYTES` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

@@ -1,6 +1,6 @@
 # freedom-0.0.3
 
-> Static analysis knowledge base for freedom-0.0.3: 24 communities, 680 files, 3524 imports, 6 languages, 13108 symbols.
+> Static analysis knowledge base for freedom-0.0.3: 22 communities, 684 files, 3546 imports, 6 languages, 13181 symbols.
 
 Generated offline by readmenator (zero LLM tokens). Start with the wiki index for the big picture, then the agent INDEX for file lookup.
 
@@ -12,27 +12,27 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/API_p10.md](md/readmenator-agent/API_p10.md): Depends on: src/cssinternal.h
 - [readmenator-agent/API_p11.md](md/readmenator-agent/API_p11.md): Depends on: include/csscolor.h, include/cssdecl.h, include/cssgradient.h, include/csslength.h, include/cssselect.h, include/cssvalues.h
 - [readmenator-agent/API_p12.md](md/readmenator-agent/API_p12.md): Depends on: include/cssselect.h, include/cssvars.h
-- [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/form.h
-- [readmenator-agent/API_p14.md](md/readmenator-agent/API_p14.md): Depends on: include/interp.h
-- [readmenator-agent/API_p15.md](md/readmenator-agent/API_p15.md): Depends on: include/jssandbox.h
-- [readmenator-agent/API_p16.md](md/readmenator-agent/API_p16.md): Depends on: include/linknav.h, include/pageload.h, include/prefetch.h, include/url.h, include/webfontload.h
-- [readmenator-agent/API_p17.md](md/readmenator-agent/API_p17.md): Depends on: src/pageviewinternal.h
-- [readmenator-agent/API_p18.md](md/readmenator-agent/API_p18.md): Depends on: include/settingspage.h
-- [readmenator-agent/API_p19.md](md/readmenator-agent/API_p19.md): Depends on: include/glwire.h, include/gpuproc.h, src/tabinternal.h
+- [readmenator-agent/API_p13.md](md/readmenator-agent/API_p13.md): Depends on: include/flexlayout.h
+- [readmenator-agent/API_p14.md](md/readmenator-agent/API_p14.md): Depends on: include/dataurl.h, include/freedomconfig.h, include/imageloader.h
+- [readmenator-agent/API_p15.md](md/readmenator-agent/API_p15.md): Depends on: include/jsdom.h, include/url.h, src/jslocationinternal.h, src/jsnativeinternal.h
+- [readmenator-agent/API_p16.md](md/readmenator-agent/API_p16.md): Depends on: include/netguard.h
+- [readmenator-agent/API_p17.md](md/readmenator-agent/API_p17.md): Depends on: include/prefs.h, include/zoom.h
+- [readmenator-agent/API_p18.md](md/readmenator-agent/API_p18.md): Depends on: include/antifp.h, include/netguard.h, include/requestpolicy.h, include/securefetch.h, include/url.h, include/wiretls.h, include/xferloop.h
+- [readmenator-agent/API_p19.md](md/readmenator-agent/API_p19.md): Depends on: include/dataurl.h, include/jswebgl.h, src/tabinternal.h
 - [readmenator-agent/API_p2.md](md/readmenator-agent/API_p2.md): Depends on: gui/browseruiinternal.h
-- [readmenator-agent/API_p20.md](md/readmenator-agent/API_p20.md): Depends on: include/dataurl.h, include/webfont.h
+- [readmenator-agent/API_p20.md](md/readmenator-agent/API_p20.md): Depends on: include/jsonlite.h, include/webext.h
 - [readmenator-agent/API_p3.md](md/readmenator-agent/API_p3.md): Depends on: gui/buishared.h
 - [readmenator-agent/API_p4.md](md/readmenator-agent/API_p4.md): Depends on: gui/builayout.h
 - [readmenator-agent/API_p5.md](md/readmenator-agent/API_p5.md): Depends on: gui/buishared.h
 - [readmenator-agent/API_p6.md](md/readmenator-agent/API_p6.md): Depends on: include/cssdecl.h
-- [readmenator-agent/API_p7.md](md/readmenator-agent/API_p7.md): Depends on: include/jssandbox.h
-- [readmenator-agent/API_p8.md](md/readmenator-agent/API_p8.md): Imported by: fuzz/fuzzprefs.c, gui/buiwindow.h, include/profile.h, include/ui.h, src/prefs.c, tests/testprefs.c, tests/testprofile.c
-- [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Imported by: fuzz/fuzzwireidentity.c, src/wireh2.c, src/wireidentity.c, src/wiretls.c, tests/testwireidentity.c
+- [readmenator-agent/API_p7.md](md/readmenator-agent/API_p7.md): Imported by: gui/buiwindow.h, src/cssinternal.h, src/interp.c, tests/testinterp.c
+- [readmenator-agent/API_p8.md](md/readmenator-agent/API_p8.md): Imported by: fuzz/fuzzprefetch.c, gui/buiwindow.h, src/freedom.c, src/pageload.c, src/prefetch.c, tests/testprefetch.c
+- [readmenator-agent/API_p9.md](md/readmenator-agent/API_p9.md): Imported by: fuzz/fuzzwebfont.c, fuzz/fuzzwebfontregister.c, gui/buiwindow.h, src/cssinternal.h, src/freedom.c, src/textshape.c, src/webfont.c...
 - [readmenator-agent/ARCHITECTURE.md](md/readmenator-agent/ARCHITECTURE.md): fuzz/fuzzanchor.c -> include/anchor.h
-- [readmenator-agent/ARCHITECTURE_p2.md](md/readmenator-agent/ARCHITECTURE_p2.md): src/framehost.c -> include/framehost.h
-- [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): tests/testfindtext.c -> include/findtext.h
+- [readmenator-agent/ARCHITECTURE_p2.md](md/readmenator-agent/ARCHITECTURE_p2.md): src/fmp4.c -> include/fmp4.h
+- [readmenator-agent/ARCHITECTURE_p3.md](md/readmenator-agent/ARCHITECTURE_p3.md): tests/testextapi.c -> include/extapi.h
 - [readmenator-agent/ARCHITECTURE_p4.md](md/readmenator-agent/ARCHITECTURE_p4.md): app.py -> logging, mcp.server.fastmcp, os, subprocess, sys
-- [readmenator-agent/ARCHITECTURE_p5.md](md/readmenator-agent/ARCHITECTURE_p5.md): tests/testmaskcache.c -> cmocka.h, math.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
+- [readmenator-agent/ARCHITECTURE_p5.md](md/readmenator-agent/ARCHITECTURE_p5.md): tests/testlinknav.c -> cmocka.h, setjmp.h, stdarg.h, stddef.h, stdint.h, string.h
 - [readmenator-agent/CONCEPTS.md](md/readmenator-agent/CONCEPTS.md): Nouns map atomically to file sets (EXTRACTED); verbs aggregate structural edges (INFERRED).
 - [readmenator-agent/INDEX_p2.md](md/readmenator-agent/INDEX_p2.md)
 - [readmenator-agent/KB_fuzz.md](md/readmenator-agent/KB_fuzz.md): Doc: Fuzzer for anchor (spec/anchor.md) and urlsplitlocation: a hostile document x a
@@ -53,16 +53,16 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/KB_include_p9.md](md/readmenator-agent/KB_include_p9.md): Doc: uwurl: #include <stddef.h> #define UWMAXLEN ((sizet)32 1024 1024) typedef enum uwstatus...
 - [readmenator-agent/KB_root.md](md/readmenator-agent/KB_root.md): Doc: Author: Gris Iscomeback Email: grisun0[at]proton[dot]me Creation Date: 06/18/2026 License: GPL...
 - [readmenator-agent/KB_src.md](md/readmenator-agent/KB_src.md): Doc: matchci: Length of the case-insensitive match of the literal lit at s, or 0 when s does not ...
-- [readmenator-agent/KB_src_p10.md](md/readmenator-agent/KB_src_p10.md): Doc: roundpct: Rounds a font-size percent to int, clamped to the same window one declaration gets.
-- [readmenator-agent/KB_src_p11.md](md/readmenator-agent/KB_src_p11.md): Doc: urlvalid: A representable URL: 1..PREFSMAXURL-1 bytes, no control bytes, no DEL. Space is...
-- [readmenator-agent/KB_src_p12.md](md/readmenator-agent/KB_src_p12.md): Doc: tlscapture: Snapshot of the negotiated TLS state. curl exposes the live SSL only while a...
-- [readmenator-agent/KB_src_p13.md](md/readmenator-agent/KB_src_p13.md): Doc: childcqwidth: pvcqsrc.width: the element's laid-out border-box width from the last geometry...
-- [readmenator-agent/KB_src_p14.md](md/readmenator-agent/KB_src_p14.md): whole (function, line 6) the buffer is rejected whole (fail closed), never applied partially.
-- [readmenator-agent/KB_src_p15.md](md/readmenator-agent/KB_src_p15.md): wlguard (struct, line 19)
+- [readmenator-agent/KB_src_p10.md](md/readmenator-agent/KB_src_p10.md): Doc: endswithrealm: True if the lowercased host (length n) ends with ".suffix" AND has at least one...
+- [readmenator-agent/KB_src_p11.md](md/readmenator-agent/KB_src_p11.md): plinit (function, line 10) void plinit(pltable t)
+- [readmenator-agent/KB_src_p12.md](md/readmenator-agent/KB_src_p12.md): Doc: reqmeta -- see include/reqmeta.h and spec/reqmeta.md.
+- [readmenator-agent/KB_src_p13.md](md/readmenator-agent/KB_src_p13.md): Doc: tabwritefull: The buffered pipe I/O of the tab protocol.
+- [readmenator-agent/KB_src_p14.md](md/readmenator-agent/KB_src_p14.md): Doc: ftlib: A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo...
+- [readmenator-agent/KB_src_p15.md](md/readmenator-agent/KB_src_p15.md): Doc: cieqspan: #include <stdint.h> #include <stdlib.h> #include <string.h> static int isws(char c)...
 - [readmenator-agent/KB_src_p2.md](md/readmenator-agent/KB_src_p2.md): Doc: parsenum: Parses a leading non-negative number (digits + optional fraction).
 - [readmenator-agent/KB_src_p3.md](md/readmenator-agent/KB_src_p3.md): Doc: interptimems: Parses a CSS time: "2s" → 2000, "500ms" → 500, "0s" → 0. Returns -1 on...
 - [readmenator-agent/KB_src_p4.md](md/readmenator-agent/KB_src_p4.md): Doc: readword: static int isspace(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'...
-- [readmenator-agent/KB_src_p5.md](md/readmenator-agent/KB_src_p5.md): Doc: ddcursor: Bounded write cursor: pos bytes are committed to out (always leaving room for the...
+- [readmenator-agent/KB_src_p5.md](md/readmenator-agent/KB_src_p5.md): Doc: tolowerbuf: #include <stdint.h> #include <stdlib.h> #include <string.h> #include...
 
 ## Project Docs
 

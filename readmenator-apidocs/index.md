@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 531 modules, 7613 documented entities, documentation coverage 41.5% (3134/7552 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 534 modules, 7649 documented entities, documentation coverage 41.5% (3147/7588 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (313), h (190), inc (3), js (1), py (19), sh (5)
+Languages: c (315), h (191), inc (3), js (1), py (19), sh (5)
 
 ## Modules
 
@@ -37,6 +37,7 @@ Languages: c (313), h (190), inc (3), js (1), py (19), sh (5)
 | [`fuzz/fuzz_css_nest.c`](modules/fuzz.fuzz_css_nest.c.md) | libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets. | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_data_url.c`](modules/fuzz.fuzz_data_url.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_dnr.c`](modules/fuzz.fuzz_dnr.c.md) |  | 0 | 1 | 0.0% |
+| [`fuzz/fuzz_dnr_regex.c`](modules/fuzz.fuzz_dnr_regex.c.md) |  | 0 | 0 | 0.0% |
 | [`fuzz/fuzz_doc_title.c`](modules/fuzz.fuzz_doc_title.c.md) | Fuzzer for doc_title (spec/doc_title.md): the title is always valid UTF-8, bounded by | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_dom.c`](modules/fuzz.fuzz_dom.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_dom_debug.c`](modules/fuzz.fuzz_dom_debug.c.md) |  | 0 | 1 | 0.0% |
@@ -188,12 +189,13 @@ Languages: c (313), h (190), inc (3), js (1), py (19), sh (5)
 | [`include/data_url.h`](modules/include.data_url.h.md) |  | 1 | 5 | 28.6% |
 | [`include/disk_store.h`](modules/include.disk_store.h.md) |  | 1 | 1 | 33.3% |
 | [`include/dnr.h`](modules/include.dnr.h.md) |  | 4 | 12 | 23.5% |
+| [`include/dnr_regex.h`](modules/include.dnr_regex.h.md) |  | 2 | 7 | 50.0% |
 | [`include/doc_title.h`](modules/include.doc_title.h.md) | doc_title -- the <title> of a received document that has not been laid out yet | 0 | 2 | 100.0% |
 | [`include/dom.h`](modules/include.dom.h.md) |  | 4 | 30 | 51.4% |
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) |  | 0 | 3 | 75.0% |
 | [`include/download.h`](modules/include.download.h.md) |  | 1 | 7 | 11.1% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
-| [`include/ext_api.h`](modules/include.ext_api.h.md) |  | 4 | 22 | 44.4% |
+| [`include/ext_api.h`](modules/include.ext_api.h.md) |  | 4 | 23 | 46.4% |
 | [`include/ext_host.h`](modules/include.ext_host.h.md) |  | 3 | 8 | 83.3% |
 | [`include/ext_msg.h`](modules/include.ext_msg.h.md) |  | 12 | 19 | 65.6% |
 | [`include/ext_persist.h`](modules/include.ext_persist.h.md) |  | 1 | 5 | 28.6% |
@@ -233,7 +235,7 @@ Languages: c (313), h (190), inc (3), js (1), py (19), sh (5)
 | [`include/js_env.h`](modules/include.js_env.h.md) |  | 1 | 2 | 25.0% |
 | [`include/js_event_model.h`](modules/include.js_event_model.h.md) | js_event_model -- the DOM event interfaces (spec/js_event_model.md). | 0 | 1 | 100.0% |
 | [`include/js_event_target.h`](modules/include.js_event_target.h.md) |  | 0 | 1 | 0.0% |
-| [`include/js_ext.h`](modules/include.js_ext.h.md) |  | 3 | 13 | 52.9% |
+| [`include/js_ext.h`](modules/include.js_ext.h.md) |  | 3 | 16 | 55.0% |
 | [`include/js_geom.h`](modules/include.js_geom.h.md) |  | 3 | 18 | 77.3% |
 | [`include/js_idl.h`](modules/include.js_idl.h.md) | js_idl -- what the platform's interfaces declare, over the host's own objects (spec/js_idl.md). | 0 | 2 | 100.0% |
 | [`include/js_inner_text.h`](modules/include.js_inner_text.h.md) | js_inner_text -- HTMLElement.innerText as rendered (HTML 3.2.7, spec/js_inner_text.md). | 0 | 1 | 100.0% |
@@ -374,7 +376,8 @@ Languages: c (313), h (190), inc (3), js (1), py (19), sh (5)
 | [`src/css_vars.c`](modules/src.css_vars.c.md) |  | 0 | 8 | 55.6% |
 | [`src/data_url.c`](modules/src.data_url.c.md) |  | 0 | 5 | 16.7% |
 | [`src/disk_store.c`](modules/src.disk_store.c.md) |  | 0 | 4 | 20.0% |
-| [`src/dnr.c`](modules/src.dnr.c.md) | Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect. | 11 | 13 | 24.0% |
+| [`src/dnr.c`](modules/src.dnr.c.md) | Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect. | 11 | 14 | 26.9% |
+| [`src/dnr_regex.c`](modules/src.dnr_regex.c.md) |  | 12 | 7 | 20.0% |
 | [`src/doc_title.c`](modules/src.doc_title.c.md) | doc_title -- the <title> of a received document that has not been laid out yet. | 1 | 4 | 33.3% |
 | [`src/dom.c`](modules/src.dom.c.md) |  | 7 | 50 | 22.4% |
 | [`src/dom_debug.c`](modules/src.dom_debug.c.md) |  | 1 | 2 | 75.0% |

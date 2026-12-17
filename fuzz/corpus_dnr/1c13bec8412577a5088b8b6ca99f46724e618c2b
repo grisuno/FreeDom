@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||a.dstest^","initiatorDomains":["A.test"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["xFadstetvvvvv;;;;;;;;;;;;;://;;;;;#;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;B;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;B;;;;;;;;;;;;;;;;*;;;;;;;;;;;;;;;;;;;;;;;;;"]}},{"id":7,"action":{"type":"allowEllRequests|"}}]
+https:/xpw://a.test/p
+

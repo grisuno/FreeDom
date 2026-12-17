@@ -1,6 +1,104 @@
 # Subsystem: src (page 14 of 15)
 Previous: [KB_src_p13.md](KB_src_p13.md)
 
+## src/text_shape.c
+- Doc: ft_lib: A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `tsh_entry` (struct, line 39)
+  - `ft_lib` (struct, line 107)
+  - `ft_owned` (struct, line 155)
+  - `tsh_web` (struct, line 274)
+  - `tsh_lfam` (struct, line 622)
+  - `tsh_llist` (struct, line 628)
+  - `tsh_fb` (struct, line 824)
+  - `tsh_cover_ctx` (struct, line 968)
+  - `tsh_fb_cp` (struct, line 840)
+  - `tsh_measure_slot` (struct, line 1099)
+  - `loaded` (type_alias, line 38) `typedef struct tsh_entry { int loaded;`
+  - `ft` (type_alias, line 107) `typedef struct ft_lib { FT_Library ft;`
+  - `face` (type_alias, line 154) `typedef struct ft_owned { FT_Face face;`
+  - `used` (type_alias, line 273) `typedef struct tsh_web { int used;`
+  - `name` (type_alias, line 621) `typedef struct tsh_lfam { char name[TSH_FAMILY_MAX];`
+  - `file` (type_alias, line 823) `typedef struct tsh_fb { char file[512];`
+  - `entry_opsz_for` (function, line 57) `static int entry_opsz_for(const tsh_entry *e, double px)`
+  - `entry_apply_size` (function, line 66) `static void entry_apply_size(tsh_entry *e, double px)`
+  - `generic_name` (function, line 93) `static const char *generic_name(int family)`
+  - `lib_unref` (function, line 113) `static void lib_unref(ft_lib *l)`
+  - `backend_init` (function, line 119) `static int backend_init(void)`
+  - `read_font_file` (function, line 139) `static unsigned char *read_font_file(const char *path, long *out_n)`
+  - `ft_owned_free` (function, line 161) `static void ft_owned_free(void *p)`
+  - `cairo_owning` (function, line 170) `static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes)`
+  - `load_entry_named` (function, line 193) `static int load_entry_named(tsh_entry *e, const char *fam, int bold, int italic)`
+  - `load_entry_file` (function, line 223) `static int load_entry_file(tsh_entry *e, const char *path, int index)`
+  - `load_entry` (function, line 252) `static int load_entry(tsh_entry *e, int family, int bold, int italic)`
+  - `get_entry` (function, line 256) `static tsh_entry *get_entry(int family, int bold, int italic)`
+  - `web_entry_free` (function, line 284) `static void web_entry_free(tsh_web *w)`
+  - `web_magic_ok` (function, line 295) `static int web_magic_ok(const unsigned char *b, size_t n)`
+  - `web_make_entry` (function, line 352) `static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, int bold,
+    ...`
+  - `tsh_face_generation` (function, line 407) `unsigned tsh_face_generation(void)`
+  - `tsh_webfont_register` (function, line 409) `int tsh_webfont_register(const char *name,
+                         const unsigned char *bytes, s...`
+  - `tsh_webfont_clear` (function, line 466) `void tsh_webfont_clear(void)`
+  - `web_find` (function, line 472) `static tsh_entry *web_find(unsigned h, int bold, int italic)`
+  - `entry_free` (function, line 484) `static void entry_free(tsh_entry *e)`
+  - `ascii_ieq` (function, line 495) `static int ascii_ieq(const char *a, const char *b)`
+  - `tsh_family_is_generic` (function, line 504) `int tsh_family_is_generic(const char *name)`
+  - `tsh_pick_from_list` (function, line 516) `int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx,
+                  ...`
+  - `tsh_pick_family` (function, line 537) `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong,
+        ...`
+  - `fc_installed` (function, line 550) `static int fc_installed(const char *name, void *ctx)`
+  - `fc_resolve` (function, line 593) `static int fc_resolve(const char *name, char *out, size_t cap, void *ctx)`
+  - `local_clear` (function, line 638) `static void local_clear(void)`
+  - `lfam_index` (function, line 649) `static int lfam_index(const char *fam)`
+  - `tsh_local_handle` (function, line 657) `int tsh_local_handle(const char *list)`
+  - `local_entry` (function, line 676) `static tsh_entry *local_entry(int handle, int bold, int italic)`
+  - `get_entry_ex` (function, line 696) `static tsh_entry *get_entry_ex(const tsh_font *f)`
+  - `tsh_ready` (function, line 708) `int tsh_ready(void)`
+  - `tsh_shape` (function, line 713) `tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len,
+                ...`
+  - `utf8_next` (function, line 763) `static unsigned utf8_next(const char *s, size_t n, size_t *len)`
+  - `is_private_use` (function, line 782) `static int is_private_use(unsigned cp)`
+  - `rides_previous` (function, line 787) `static int rides_previous(unsigned cp)`
+  - `tsh_segment` (function, line 795) `int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,
+                tsh_...`
+  - `fb_clear` (function, line 848) `static void fb_clear(void)`
+  - `fb_match_covering` (function, line 868) `static FcPattern *fb_match_covering(FcPattern *pat, FcCharSet *cs)`
+  - `fb_entry` (function, line 890) `static tsh_entry *fb_entry(unsigned cp, int bold)`
+  - `fb_entry_uncached` (function, line 907) `static tsh_entry *fb_entry_uncached(unsigned cp, int bold)`
+  - `cover_cp` (function, line 977) `static int cover_cp(unsigned cp, void *vctx)`
+  - `shape_entry` (function, line 991) `static tsh_status shape_entry(tsh_entry *e, double px, const char *text, size_t len,
+            ...`
+  - `shape_runs` (function, line 1028) `static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x,
+               ...`
+  - `tsh_measure` (function, line 1109) `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len)`
+  - `tsh_draw` (function, line 1144) `tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px,
+                    double x, doub...`
+  - `tsh_face` (function, line 1151) `cairo_font_face_t *tsh_face(const tsh_font *f)`
+  - `tsh_shutdown` (function, line 1157) `void tsh_shutdown(void)`
+  - `characters` (function, line 190) `* hold characters ('-', ':') that the pattern syntax treats specially. */ static int load_entry_file(tsh_entry *e...`
+  - `slice` (function, line 294) `* woff2 slice (spec/webfont.md);`
+  - `blob` (function, line 371) `* blob (it shaped every character to .notdef): its face is built over the tables * FreeType already decoded. A bare...`
+  - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
+  - `TSH_MAX_FONT_BYTES` (macro, line 33) `#define TSH_MAX_FONT_BYTES`
+  - `TSH_CACHE_SLOTS` (macro, line 37) `#define TSH_CACHE_SLOTS`
+  - `TSH_WEB_SLOTS` (macro, line 272) `#define TSH_WEB_SLOTS`
+  - `TSH_WGHT_REGULAR` (macro, line 310) `#define TSH_WGHT_REGULAR`
+  - `TSH_WGHT_BOLD` (macro, line 311) `#define TSH_WGHT_BOLD`
+  - `TSH_VAR_AXES_MAX` (macro, line 312) `#define TSH_VAR_AXES_MAX`
+  - `TSH_SUBS_MAX` (macro, line 564) `#define TSH_SUBS_MAX`
+  - `TSH_BLANK_GLYPH` (macro, line 779) `#define TSH_BLANK_GLYPH`
+  - `TSH_FB_SLOTS` (macro, line 821) `#define TSH_FB_SLOTS`
+  - `TSH_FB_BLOCKS` (macro, line 822) `#define TSH_FB_BLOCKS`
+  - `TSH_FB_CP_SLOTS` (macro, line 839) `#define TSH_FB_CP_SLOTS`
+  - `TSH_MAX_RUNS` (macro, line 1024) `#define TSH_MAX_RUNS`
+  - `TSH_MEASURE_SLOTS` (macro, line 1097) `#define TSH_MEASURE_SLOTS`
+  - `TSH_MEASURE_TEXT_MAX` (macro, line 1098) `#define TSH_MEASURE_TEXT_MAX`
+- Depends on: `include/css.h`, `include/text_shape.h`, `include/webfont.h`
+
 ## src/textfield.c
 - Layer: utility
 - Language: c
@@ -383,112 +481,6 @@ static int looks_like_host(const c...`
   - `WXS_MAX_RULES_FILE` (macro, line 53) `#define WXS_MAX_RULES_FILE`
   - `WXS_MAX_REDIRECTS` (macro, line 54) `#define WXS_MAX_REDIRECTS`
 - Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/req_meta.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`
-
-## src/webfont.c
-- Doc: ci_eq_span: #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c)...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `is_ws` (function, line 19) `static int is_ws(char c)`
-  - `lower_ch` (function, line 23) `static int lower_ch(char c)`
-  - `ci_eq_span` (function, line 28) `static int ci_eq_span(const char *s, size_t n, const char *kw)`
-  - `wf_list_free` (function, line 49) `void wf_list_free(wf_list *l)`
-  - `wf_ref_move` (function, line 64) `void wf_ref_move(wf_ref *dst, wf_ref *src)`
-  - `wf_supported_format` (function, line 74) `int wf_supported_format(const char *fmt)`
-  - `emit_slot` (function, line 86) `static wf_ref *emit_slot(wf_list *out)`
-  - `emit_family_format` (function, line 101) `static void emit_family_format(wf_ref *r, const char *family, const char *format)`
-  - `span_is_data` (function, line 117) `static int span_is_data(const char *span, size_t slen)`
-  - `emit` (function, line 129) `static void emit(wf_list *out, const char *family,
-                 const char *url, size_t ulen,...`
-  - `emit_data` (function, line 145) `static void emit_data(wf_list *out, const char *family,
-                      const char *span, s...`
-  - `scan_face_block` (function, line 182) `static void scan_face_block(const char *s, size_t bstart, size_t bend,
-                          ...`
-  - `lower_ch` (function, line 313) `&& lower_ch(s[k]) == 's' && k + 3 < bend
-                && lower_ch(s[k + 1]) == 'r' && lower_ch...`
-  - `wf_scan` (function, line 429) `int wf_scan(const char *css, size_t len, wf_list *out)`
-  - `candidates` (function, line 7) `* understanding just far enough to find candidates (family + first url() per * src entry + weight/style descriptors);`
-- Depends on: `include/data_url.h`, `include/webfont.h`
-
-## src/webfont_load.c
-- Doc: wf_key: size_t k = 0; while (PREF[i][k] != '\0') ++k; size_t j = 0; for (; j < k; ++j) { char a...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wf_key` (struct, line 47)
-  - `wf_cursor` (struct, line 57)
-  - `hash` (type_alias, line 47) `typedef struct wf_key { unsigned hash;`
-  - `fetch` (type_alias, line 57) `typedef struct wf_cursor { wf_fetch_fn fetch;`
-  - `ctype_ok` (function, line 25) `static int ctype_ok(const char *ct)`
-  - `key_find` (function, line 68) `static int key_find(wf_key *keys, size_t nkeys, unsigned h, int b, int i)`
-  - `scan_inline` (function, line 183) `static void scan_inline(const char *html, size_t len, const char *page_url,
-                     ...`
-  - `document_pass` (function, line 234) `static int document_pass(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                   ...`
-  - `wf_load_document` (function, line 269) `int wf_load_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                     co...`
-  - `wf_prefetch_document` (function, line 275) `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url,
-                   ...`
-  - `here` (function, line 23) `* filtered here (a "" hint may still name one);`
-  - `ref` (function, line 172) `* their ref (the register call copies what it keeps). */ if (!is_data) free(fbytes);`
-  - `WF_DATA_URL_MAX` (macro, line 93) `#define WF_DATA_URL_MAX`
-- Depends on: `include/data_url.h`, `include/req_meta.h`, `include/text_shape.h`, `include/url.h`, `include/webfont.h`, `include/webfont_load.h`
-
-## src/wire_h2.c
-- Doc: Firefox 153's HTTP/2 shape under libcurl (spec/wire_identity.md section 2.2).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `real_of` (function, line 30) `static void *real_of(const char *name)`
-  - `nghttp2_submit_settings` (function, line 32) `WH2_EXPORT int nghttp2_submit_settings(nghttp2_session *session, uint8_t flags,
-                 ...`
-  - `nghttp2_session_set_local_window_size` (function, line 42) `WH2_EXPORT int nghttp2_session_set_local_window_size(nghttp2_session *session, uint8_t flags,
-   ...`
-  - `nghttp2_submit_request` (function, line 50) `WH2_EXPORT int32_t nghttp2_submit_request(nghttp2_session *session,
-                             ...`
-  - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
-  - `WH2_EXPORT` (macro, line 15) `#define WH2_EXPORT`
-- Depends on: `include/wire_identity.h`
-
-## src/wire_identity.c
-- Doc: The connection says what the User-Agent says (spec/wire_identity.md).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wid_h2_settings` (function, line 8) `size_t wid_h2_settings(wid_h2_setting *out, size_t cap)`
-  - `wid_h2_rank` (function, line 20) `int wid_h2_rank(const uint8_t *name, size_t len)`
-  - `wid_h2_order` (function, line 40) `size_t wid_h2_order(const wid_h2_hdr *in, size_t n, wid_h2_hdr *out, size_t cap)`
-  - `wid_rsl_parse` (function, line 57) `int wid_rsl_parse(const uint8_t *in, size_t len, unsigned *fragment)`
-  - `wid_ech_grease` (function, line 65) `size_t wid_ech_grease(const uint8_t *rnd, size_t rnd_len, uint8_t *out, size_t cap)`
-- Depends on: `include/wire_identity.h`
-
-## src/wire_tls.c
-- Doc: Firefox 153's ClientHello on an OpenSSL SSL_CTX (spec/wire_identity.md section 2.1).
-- Layer: utility
-- Language: c
-- Symbols:
-  - `add_ext` (function, line 10) `static int add_ext(SSL *s, unsigned int type, unsigned int context, const unsigned char **out,
-  ...`
-  - `free_ext` (function, line 40) `static void free_ext(SSL *s, unsigned int type, unsigned int context, const unsigned char *out,
- ...`
-  - `parse_ext` (function, line 46) `static int parse_ext(SSL *s, unsigned int type, unsigned int context, const unsigned char *in,
-  ...`
-  - `wtl_apply` (function, line 68) `int wtl_apply(void *ssl_ctx, const wtl_opts *opts)`
-- Depends on: `include/wire_identity.h`, `include/wire_tls.h`
-
-## src/wl_display.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `wd_index` (function, line 13) `static int wd_index(const char *name, unsigned long *idx)`
-  - `wd_pick` (function, line 27) `int wd_pick(const char *const *names, size_t n, char *out, size_t cap)`
-  - `wd_resolve_env` (function, line 42) `int wd_resolve_env(void)`
-  - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
-  - `WD_PREFIX` (macro, line 8) `#define WD_PREFIX`
-  - `WD_PREFIX_LEN` (macro, line 9) `#define WD_PREFIX_LEN`
-  - `WD_MAX_NAMES` (macro, line 10) `#define WD_MAX_NAMES`
-  - `WD_NAME_MAX` (macro, line 11) `#define WD_NAME_MAX`
-- Depends on: `include/wl_display.h`
 
 
 Next: [KB_src_p15.md](KB_src_p15.md)

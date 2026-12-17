@@ -1,14 +1,14 @@
 # src: page_view_internal
 
-*Community 2 | 76 files | cohesion 0.55*
+*Community 2 | 82 files | cohesion 0.56*
 
 ## Definition
 
-This community groups 76 file(s) rooted at `src` with dominant language c (cohesion 0.55). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`. Core file: `tests/test_css.c` (381 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 82 file(s) rooted at `src` with dominant language c (cohesion 0.56). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`. Core file: `tests/test_css.c` (381 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
-### `src` (27 files)
+### `src` (29 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -18,7 +18,7 @@ This community groups 76 file(s) rooted at `src` with dominant language c (cohes
 | `src/css_atrule.c` | c | utility | 12 | no |
 | `src/css_chain.c` | c | utility | 32 | no |
 
-### `include` (22 files)
+### `include` (24 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -28,7 +28,7 @@ This community groups 76 file(s) rooted at `src` with dominant language c (cohes
 | `include/css.h` | h | utility | 152 | no |
 | `include/css_atrule.h` | h | utility | 11 | no |
 
-### `tests` (19 files)
+### `tests` (21 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -53,7 +53,7 @@ This community groups 76 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `gui/bui_mask_img.c` | c | utility | 1 | yes |
 
-*... and 56 more files in this community.*
+*... and 62 more files in this community.*
 
 
 ## Key Symbols
@@ -91,16 +91,16 @@ This community groups 76 file(s) rooted at `src` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 141
+- Internal resolved imports (EXTRACTED): 149
 - Cross-boundary resolved imports (EXTRACTED): 117
 
 ## Connections
 
 - [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/css_mq.h.
-- [EXTRACTED] depends_on community 2 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 11 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
+- [EXTRACTED] depends_on community 2 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 6 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
 - [EXTRACTED] depends_on community 9 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
-- [EXTRACTED] depends_on community 1 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
+- [EXTRACTED] depends_on community 0 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
 
 ## Risks
 
@@ -122,9 +122,9 @@ This community groups 76 file(s) rooted at `src` with dominant language c (cohes
 
 ## Open Questions
 
-- Why do 60 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
+- Why do 66 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
 - What would break if the most connected file in src: page_view_internal changed?
-- Should src: page_view_internal be split, given cohesion 0.55?
+- Should src: page_view_internal be split, given cohesion 0.56?
 
 ## Sources
 
@@ -148,4 +148,4 @@ This community groups 76 file(s) rooted at `src` with dominant language c (cohes
 - `include/dom_debug.h`
 - `include/flex_layout.h`
 - `include/freedom_config.h`
-- *... and 56 more*
+- *... and 62 more*

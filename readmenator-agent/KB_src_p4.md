@@ -312,64 +312,122 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `dlist` (struct, line 23)
-  - `rule` (struct, line 25)
-  - `hkey` (struct, line 35)
-  - `hindex` (struct, line 37)
-  - `dnr_engine` (struct, line 39)
-  - `ctx` (struct, line 475)
-  - `best` (struct, line 517)
-  - `n` (type_alias, line 22) `typedef struct dlist { size_t off, n;`
-  - `priority` (type_alias, line 24) `typedef struct rule { int id, ext, priority;`
-  - `h` (type_alias, line 34) `typedef struct hkey { uint64_t h;`
-  - `rank` (type_alias, line 516) `typedef struct best { int set, prio, rank;`
-  - `act_rank` (function, line 17) `static int act_rank(int a)`
-  - `dnr_type_from_name` (function, line 58) `int dnr_type_from_name(const char *name)`
-  - `method_bit` (function, line 64) `static unsigned method_bit(const char *m)`
-  - `grow` (function, line 75) `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
-  - `arena_put` (function, line 88) `static size_t arena_put(dnr_engine *e, const char *s, size_t len, int lower)`
-  - `dnr_new` (function, line 101) `dnr_engine *dnr_new(void)`
-  - `dnr_rule_count` (function, line 103) `size_t dnr_rule_count(const dnr_engine *e)`
-  - `hindex_free` (function, line 105) `static void hindex_free(hindex *x)`
-  - `dnr_free` (function, line 107) `void dnr_free(dnr_engine *e)`
-  - `ascii_printable` (function, line 121) `static int ascii_printable(const char *s, size_t n)`
-  - `str_cmp` (function, line 126) `static int str_cmp(const void *a, const void *b)`
-  - `parse_domains` (function, line 129) `static int parse_domains(dnr_engine *e, const jsl_doc *d, int obj, const char *key, dlist *out, i...`
-  - `parse_types` (function, line 168) `static int parse_types(const jsl_doc *d, int obj, const char *key, uint32_t *mask, int *present)`
-  - `parse_methods` (function, line 188) `static int parse_methods(const jsl_doc *d, int obj, const char *key, uint32_t *mask)`
-  - `int_field` (function, line 207) `static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *out)`
-  - `parse_rule` (function, line 218) `static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r)`
-  - `dnr_add_rules` (function, line 289) `long dnr_add_rules(dnr_engine *e, int ext, const char *json, size_t len)`
-  - `fnv` (function, line 312) `static uint64_t fnv(const char *s, size_t n)`
-  - `is_tok` (function, line 318) `static int is_tok(char c)`
-  - `hput` (function, line 320) `static int hput(hindex *x, uint64_t h, uint32_t rule_i)`
-  - `hkey_cmp` (function, line 328) `static int hkey_cmp(const void *a, const void *b)`
-  - `hlower` (function, line 334) `static size_t hlower(const hindex *x, uint64_t h)`
-  - `best_token` (function, line 344) `static int best_token(const rule *r, const char *body, size_t *ts, size_t *tl)`
-  - `dnr_finish` (function, line 360) `int dnr_finish(dnr_engine *e)`
-  - `is_sep` (function, line 397) `static int is_sep(unsigned char c)`
-  - `fold` (function, line 402) `static unsigned char fold(unsigned char c, int cs)`
-  - `glob_at` (function, line 406) `static int glob_at(const char *body, size_t m, const char *u, size_t s0, size_t n, int lead, int ...`
-  - `host_range` (function, line 425) `static int host_range(const char *u, size_t n, size_t *hs, size_t *he)`
-  - `filter_match` (function, line 445) `static int filter_match(const char *body, int left, int domain, int right, int cs, const char *u)`
-  - `dnr_url_filter_match` (function, line 459) `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url)`
-  - `list_has` (function, line 484) `static int list_has(const dnr_engine *e, const dlist *l, const char *host)`
-  - `rule_matches` (function, line 501) `static int rule_matches(const dnr_engine *e, const rule *r, const ctx *c)`
-  - `consider` (function, line 519) `static void consider(best *b, const rule *r)`
-  - `eval_rule` (function, line 530) `static void eval_rule(const dnr_engine *e, uint32_t i, const ctx *c, best *per_ext, int only_allo...`
-  - `lookup` (function, line 536) `static void lookup(const dnr_engine *e, const hindex *x, uint64_t h, const ctx *c, best *pe, int ...`
-  - `host_suffixes` (function, line 540) `static void host_suffixes(const dnr_engine *e, const hindex *x, const char *host, const ctx *c, b...`
-  - `collect` (function, line 549) `static void collect(const dnr_engine *e, const ctx *c, best *pe, int oaa, int slow)`
-  - `host_of` (function, line 573) `static int host_of(const char *url, char *out)`
-  - `ctx_init` (function, line 581) `static int ctx_init(ctx *c, const char *url, const char *init, dnr_type type, const char *method)`
-  - `decide` (function, line 597) `static dnr_result decide(const dnr_engine *e, const dnr_request *req, int slow)`
-  - `dnr_decide` (function, line 639) `dnr_result dnr_decide(const dnr_engine *e, const dnr_request *req)`
-  - `dnr_decide_slow` (function, line 641) `dnr_result dnr_decide_slow(const dnr_engine *e, const dnr_request *req)`
-  - `dnr_redirect_paths` (function, line 643) `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap)`
-  - `DNR_MAX_EXTS` (macro, line 10) `#define DNR_MAX_EXTS`
-  - `DNR_HOST_MAX` (macro, line 11) `#define DNR_HOST_MAX`
-  - `DNR_RULES_FILE` (macro, line 12) `#define DNR_RULES_FILE`
-- Depends on: `include/dnr.h`, `include/json_lite.h`, `include/request_policy.h`
+  - `dlist` (struct, line 25)
+  - `rule` (struct, line 27)
+  - `hkey` (struct, line 38)
+  - `hindex` (struct, line 40)
+  - `dnr_engine` (struct, line 42)
+  - `ctx` (struct, line 498)
+  - `best` (struct, line 541)
+  - `n` (type_alias, line 24) `typedef struct dlist { size_t off, n;`
+  - `priority` (type_alias, line 26) `typedef struct rule { int id, ext, priority;`
+  - `h` (type_alias, line 37) `typedef struct hkey { uint64_t h;`
+  - `rank` (type_alias, line 540) `typedef struct best { int set, prio, rank;`
+  - `act_rank` (function, line 19) `static int act_rank(int a)`
+  - `dnr_type_from_name` (function, line 63) `int dnr_type_from_name(const char *name)`
+  - `method_bit` (function, line 69) `static unsigned method_bit(const char *m)`
+  - `grow` (function, line 80) `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
+  - `arena_put` (function, line 93) `static size_t arena_put(dnr_engine *e, const char *s, size_t len, int lower)`
+  - `dnr_new` (function, line 106) `dnr_engine *dnr_new(void)`
+  - `dnr_rule_count` (function, line 108) `size_t dnr_rule_count(const dnr_engine *e)`
+  - `hindex_free` (function, line 110) `static void hindex_free(hindex *x)`
+  - `dnr_free` (function, line 112) `void dnr_free(dnr_engine *e)`
+  - `ascii_printable` (function, line 128) `static int ascii_printable(const char *s, size_t n)`
+  - `str_cmp` (function, line 133) `static int str_cmp(const void *a, const void *b)`
+  - `parse_domains` (function, line 136) `static int parse_domains(dnr_engine *e, const jsl_doc *d, int obj, const char *key, dlist *out, i...`
+  - `parse_types` (function, line 175) `static int parse_types(const jsl_doc *d, int obj, const char *key, uint32_t *mask, int *present)`
+  - `parse_methods` (function, line 195) `static int parse_methods(const jsl_doc *d, int obj, const char *key, uint32_t *mask)`
+  - `int_field` (function, line 214) `static int int_field(const jsl_doc *d, int obj, const char *key, int dflt, int *out)`
+  - `parse_rule` (function, line 225) `static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r)`
+  - `dnr_add_rules` (function, line 309) `long dnr_add_rules(dnr_engine *e, int ext, const char *json, size_t len)`
+  - `fnv` (function, line 335) `static uint64_t fnv(const char *s, size_t n)`
+  - `is_tok` (function, line 341) `static int is_tok(char c)`
+  - `hput` (function, line 343) `static int hput(hindex *x, uint64_t h, uint32_t rule_i)`
+  - `hkey_cmp` (function, line 351) `static int hkey_cmp(const void *a, const void *b)`
+  - `hlower` (function, line 357) `static size_t hlower(const hindex *x, uint64_t h)`
+  - `best_token` (function, line 367) `static int best_token(const rule *r, const char *body, size_t *ts, size_t *tl)`
+  - `dnr_finish` (function, line 383) `int dnr_finish(dnr_engine *e)`
+  - `is_sep` (function, line 420) `static int is_sep(unsigned char c)`
+  - `fold` (function, line 425) `static unsigned char fold(unsigned char c, int cs)`
+  - `glob_at` (function, line 429) `static int glob_at(const char *body, size_t m, const char *u, size_t s0, size_t n, int lead, int ...`
+  - `host_range` (function, line 448) `static int host_range(const char *u, size_t n, size_t *hs, size_t *he)`
+  - `filter_match` (function, line 468) `static int filter_match(const char *body, int left, int domain, int right, int cs, const char *u)`
+  - `dnr_url_filter_match` (function, line 482) `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url)`
+  - `list_has` (function, line 507) `static int list_has(const dnr_engine *e, const dlist *l, const char *host)`
+  - `rule_matches` (function, line 524) `static int rule_matches(const dnr_engine *e, const rule *r, const ctx *c)`
+  - `consider` (function, line 543) `static void consider(best *b, const rule *r)`
+  - `eval_rule` (function, line 554) `static void eval_rule(const dnr_engine *e, uint32_t i, const ctx *c, best *per_ext, int only_allo...`
+  - `lookup` (function, line 560) `static void lookup(const dnr_engine *e, const hindex *x, uint64_t h, const ctx *c, best *pe, int ...`
+  - `host_suffixes` (function, line 564) `static void host_suffixes(const dnr_engine *e, const hindex *x, const char *host, const ctx *c, b...`
+  - `collect` (function, line 573) `static void collect(const dnr_engine *e, const ctx *c, best *pe, int oaa, int slow)`
+  - `host_of` (function, line 597) `static int host_of(const char *url, char *out)`
+  - `ctx_init` (function, line 605) `static int ctx_init(ctx *c, const char *url, const char *init, dnr_type type, const char *method)`
+  - `decide` (function, line 621) `static dnr_result decide(const dnr_engine *e, const dnr_request *req, int slow)`
+  - `dnr_decide` (function, line 663) `dnr_result dnr_decide(const dnr_engine *e, const dnr_request *req)`
+  - `dnr_decide_slow` (function, line 665) `dnr_result dnr_decide_slow(const dnr_engine *e, const dnr_request *req)`
+  - `dnr_redirect_paths` (function, line 667) `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap)`
+  - `DNR_MAX_EXTS` (macro, line 11) `#define DNR_MAX_EXTS`
+  - `DNR_MAX_REGEX_RULES` (macro, line 12) `#define DNR_MAX_REGEX_RULES`
+  - `DNR_HOST_MAX` (macro, line 13) `#define DNR_HOST_MAX`
+  - `DNR_RULES_FILE` (macro, line 14) `#define DNR_RULES_FILE`
+- Depends on: `include/dnr.h`, `include/dnr_regex.h`, `include/json_lite.h`, `include/request_policy.h`
+
+## src/dnr_regex.c
+- Doc: perl_class: return (int)r->nn++; } static int new_class(parser *ps) { drx *r = ps->r; if (r->nc...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `node` (struct, line 21)
+  - `instr` (struct, line 27)
+  - `cls` (struct, line 29)
+  - `drx` (struct, line 31)
+  - `parser` (struct, line 44)
+  - `vm` (struct, line 448)
+  - `kont` (struct, line 536)
+  - `bt` (struct, line 537)
+  - `greedy` (type_alias, line 20) `typedef struct node { uint8_t type, c, greedy;`
+  - `arg` (type_alias, line 26) `typedef struct instr { uint8_t op, arg;`
+  - `bits` (type_alias, line 28) `typedef struct cls { uint8_t bits[32];`
+  - `count` (type_alias, line 535) `typedef struct kont { int node, count;`
+  - `lower` (function, line 51) `static int lower(int c)`
+  - `is_word` (function, line 52) `static int is_word(int c)`
+  - `new_node` (function, line 56) `static int new_node(parser *ps, uint8_t type)`
+  - `new_class` (function, line 66) `static int new_class(parser *ps)`
+  - `set_bit` (function, line 73) `static void set_bit(cls *c, int b)`
+  - `has_bit` (function, line 74) `static int has_bit(const cls *c, int b)`
+  - `perl_class` (function, line 77) `static int perl_class(cls *c, char e)`
+  - `hexv` (function, line 90) `static int hexv(char c)`
+  - `byte_escape` (function, line 97) `static int byte_escape(parser *ps)`
+  - `fold_class` (function, line 121) `static void fold_class(cls *c)`
+  - `parse_class` (function, line 126) `static int parse_class(parser *ps)`
+  - `leaf_class` (function, line 164) `static int leaf_class(parser *ps, char e)`
+  - `leaf_byte` (function, line 174) `static int leaf_byte(parser *ps, int b)`
+  - `leaf_assert` (function, line 180) `static int leaf_assert(parser *ps, int k)`
+  - `pair` (function, line 186) `static int pair(parser *ps, uint8_t type, int a, int b)`
+  - `parse_atom` (function, line 194) `static int parse_atom(parser *ps, unsigned depth)`
+  - `parse_count` (function, line 239) `static int parse_count(parser *ps, unsigned *mn, unsigned *mx)`
+  - `parse_rep` (function, line 261) `static int parse_rep(parser *ps, unsigned depth)`
+  - `parse_cat` (function, line 292) `static int parse_cat(parser *ps, unsigned depth)`
+  - `parse_alt` (function, line 303) `static int parse_alt(parser *ps, unsigned depth)`
+  - `top_items` (function, line 316) `static void top_items(const drx *r, int ni, int *out, size_t *n, size_t cap)`
+  - `find_literal` (function, line 322) `static void find_literal(drx *r)`
+  - `emit` (function, line 344) `static int emit(drx *r, uint8_t op, uint8_t arg, int x, int y)`
+  - `gen` (function, line 350) `static int gen(drx *r, int ni)`
+  - `drx_free` (function, line 400) `void drx_free(drx *r)`
+  - `drx_compile` (function, line 408) `drx_status drx_compile(const char *pat, size_t len, int case_sensitive, drx **out)`
+  - `assert_holds` (function, line 437) `static int assert_holds(int k, const unsigned char *t, size_t len, size_t pos)`
+  - `add` (function, line 458) `static int add(vm *v, int *l, size_t *ln, int pc, size_t pos, uint32_t g)`
+  - `has_run` (function, line 478) `static int has_run(const drx *r, const char *lit, size_t ln, const unsigned char *t, size_t len)`
+  - `has_literal` (function, line 487) `static int has_literal(const drx *r, const unsigned char *t, size_t len)`
+  - `drx_search` (function, line 495) `int drx_search(const drx *r, const char *text, size_t len)`
+  - `bt_node` (function, line 541) `static int bt_node(bt *b, int ni, size_t pos, const kont *k)`
+  - `bt_rep` (function, line 565) `static int bt_rep(bt *b, const node *x, int ni, int count, size_t pos, const kont *next)`
+  - `bt_cont` (function, line 574) `static int bt_cont(bt *b, size_t pos, const kont *k)`
+  - `drx_search_slow` (function, line 584) `int drx_search_slow(const drx *r, const char *text, size_t len)`
+  - `REP_INF` (macro, line 18) `#define REP_INF`
+  - `DRX_LITS` (macro, line 19) `#define DRX_LITS`
+  - `DRX_STACK_PROG` (macro, line 493) `#define DRX_STACK_PROG`
+- Depends on: `include/dnr_regex.h`
 
 ## src/doc_title.c
 - Doc: doc_title -- the <title> of a received document that has not been laid out yet.
@@ -389,111 +447,6 @@ Previous: [KB_src_p3.md](KB_src_p3.md)
   - `DT_MAX_CP` (macro, line 9) `#define DT_MAX_CP`
   - `DT_REF_DIGITS` (macro, line 10) `#define DT_REF_DIGITS`
 - Depends on: `include/doc_title.h`
-
-## src/dom.c
-- Doc: to_lower_buf: #include <stdint.h> #include <stdlib.h> #include <string.h> #include...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sm_entry` (struct, line 55)
-  - `strmap` (struct, line 64)
-  - `pm_entry` (struct, line 154)
-  - `ptrmap` (struct, line 160)
-  - `dom_index` (struct, line 220)
-  - `ih_block` (struct, line 918)
-  - `ih_acc` (struct, line 923)
-  - `to_lower_buf` (function, line 33) `static int to_lower_buf(const char *s, size_t n, char *out, size_t outcap)`
-  - `ptr_hash` (function, line 45) `static size_t ptr_hash(const void *p)`
-  - `sm_entry_append` (function, line 70) `static int sm_entry_append(sm_entry *e, dom_node_id id)`
-  - `sm_grow` (function, line 82) `static int sm_grow(strmap *m)`
-  - `sm_put` (function, line 99) `static int sm_put(strmap *m, const char *key, size_t klen, dom_node_id id)`
-  - `sm_find` (function, line 127) `static const sm_entry *sm_find(const strmap *m, const char *key, size_t klen)`
-  - `sm_free` (function, line 139) `static void sm_free(strmap *m)`
-  - `pm_grow` (function, line 166) `static int pm_grow(ptrmap *m)`
-  - `pm_put` (function, line 183) `static int pm_put(ptrmap *m, const void *key, dom_node_id id)`
-  - `pm_get` (function, line 200) `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)`
-  - `pm_free` (function, line 211) `static void pm_free(ptrmap *m)`
-  - `node_next` (function, line 236) `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)`
-  - `valid` (function, line 246) `static int valid(const dom_index *idx, dom_node_id n)`
-  - `index_element` (function, line 258) `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)`
-  - `dom_build` (function, line 295) `dom_status dom_build(const hp_document *doc, dom_index **out)`
-  - `dom_free` (function, line 337) `void dom_free(dom_index *idx)`
-  - `dom_mutation_count` (function, line 349) `uint64_t dom_mutation_count(const dom_index *idx)`
-  - `dom_note_repaint` (function, line 353) `void dom_note_repaint(dom_index *idx)`
-  - `dom_node_count` (function, line 357) `size_t dom_node_count(const dom_index *idx)`
-  - `node_in_document` (function, line 365) `static int node_in_document(const lxb_dom_node_t *node)`
-  - `dom_get_element_by_id` (function, line 371) `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
-  - `dom_is_connected` (function, line 377) `int dom_is_connected(const dom_index *idx, dom_node_id node)`
-  - `dom_get_connected_by_id` (function, line 381) `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
-  - `copy_ids` (function, line 404) `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
-  - `dom_live_by_tag` (function, line 411) `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)`
-  - `dom_get_by_tag` (function, line 429) `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
-                      dom_node_id *o...`
-  - `dom_get_by_class` (function, line 438) `size_t dom_get_by_class(const dom_index *idx, const char *cls,
-                        dom_node_i...`
-  - `id_of` (function, line 451) `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)`
-  - `parse_selector_list` (function, line 461) `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)`
-  - `node_matches_any` (function, line 503) `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
-         ...`
-  - `count` (function, line 512) `* count (may exceed cap), and returns DOM_NODE_NONE. */
-static dom_node_id qs_walk(const dom_inde...`
-  - `dom_query_selector` (function, line 542) `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
-                          ...`
-  - `dom_query_selector_all` (function, line 551) `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
-                           ...`
-  - `dom_matches` (function, line 562) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
-  - `dom_closest` (function, line 571) `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
-                        const cha...`
-  - `dom_document_position` (function, line 587) `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
-  - `dom_precedes` (function, line 592) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
-  - `dom_node_at` (function, line 597) `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
-  - `dom_parent` (function, line 602) `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
-  - `dom_first_child` (function, line 612) `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
-  - `dom_next_sibling` (function, line 620) `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
-  - `dom_tag_name` (function, line 628) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
-  - `dom_get_attribute` (function, line 639) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
-                           ...`
-  - `dom_attribute_names` (function, line 661) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
-                           con...`
-  - `dom_text_content` (function, line 679) `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)`
-  - `dom_document_title` (function, line 705) `const char *dom_document_title(const dom_index *idx, size_t *len)`
-  - `dom_set_text_content` (function, line 718) `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
-                               ...`
-  - `dom_set_document_title` (function, line 753) `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
-  - `idx_push` (function, line 765) `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)`
-  - `dom_create_element` (function, line 783) `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
-  - `dom_append_child` (function, line 803) `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-  - `dom_remove_child` (function, line 818) `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
-  - `dom_set_attribute` (function, line 827) `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
-                             const...`
-  - `dom_remove_attribute` (function, line 857) `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
-  - `index_subtree` (function, line 867) `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)`
-  - `dom_set_inner_html` (function, line 877) `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
-                              con...`
-  - `ih_append` (function, line 931) `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
-  - `ih_free` (function, line 958) `static void ih_free(ih_acc *a)`
-  - `dom_get_inner_html` (function, line 985) `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
-                           ...`
-  - `dom_insert_before` (function, line 1015) `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
-             ...`
-  - `dom_clone_node` (function, line 1033) `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
-  - `dom_move_children` (function, line 1047) `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
-               ...`
-  - `char_kind` (function, line 1081) `static int char_kind(const lxb_dom_node_t *n)`
-  - `handle_of` (function, line 1092) `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)`
-  - `dom_node_kind` (function, line 1100) `int dom_node_kind(const dom_index *idx, dom_node_id node)`
-  - `dom_child_node` (function, line 1104) `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
-  - `dom_sibling_node` (function, line 1111) `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
-  - `dom_create_char_node` (function, line 1118) `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
-         ...`
-  - `dom_handle_of_native` (function, line 1132) `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
-  - `dom_native_node` (function, line 1138) `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
-  - `dom_take_template_content` (function, line 1142) `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)`
-  - `dom_set_custom_defined` (function, line 1160) `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)`
-  - `_POSIX_C_SOURCE` (macro, line 11) `#define _POSIX_C_SOURCE`
-  - `DOM_QS_MAX_SELECTORS` (macro, line 448) `#define DOM_QS_MAX_SELECTORS`
-  - `IH_BLOCK_SIZE` (macro, line 916) `#define IH_BLOCK_SIZE`
-- Depends on: `include/css_chain.h`, `include/css_select.h`, `include/dom.h`, `include/html_parse.h`, `include/util.h`
 
 
 Next: [KB_src_p5.md](KB_src_p5.md)

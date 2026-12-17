@@ -14,8 +14,8 @@
 
 #include "webext_store.h"
 
-#define XH_MAX_INBOX   256u   /* messages waiting for one background */
-#define XH_MAX_OUTBOX  512u   /* messages waiting for the caller, all backgrounds */
+#define XH_MAX_INBOX   2048u  /* messages waiting for one background (answers to a burst of API calls) */
+#define XH_MAX_OUTBOX  4096u  /* messages waiting for the caller, all backgrounds */
 
 typedef struct xh_group xh_group;
 

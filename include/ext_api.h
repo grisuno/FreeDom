@@ -15,6 +15,7 @@
 #define XA_MAX_KEYS     4096u
 #define XA_MAX_SCRIPTS  256u
 #define XA_MAX_RULES    30000u
+#define XA_MAX_REGEX_RULES 1000u   /* dynamic + session, as Chrome's MAX_NUMBER_OF_REGEX_RULES */
 #define XA_MAX_CALL     ((size_t)16u << 20)  /* one call's JSON */
 #define XA_MAX_TARGETS  16u                  /* windows one executeScript/insertCSS reaches */
 #define XA_MAX_FILES    32u

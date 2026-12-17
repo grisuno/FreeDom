@@ -1,0 +1,5 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"domainType":"thirdParty"}},{"id":4,"‚priority":2,"action":{"type":"allow"},"condition":{"requestMethods":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"con":{"urlFilter":"|htiiiirty"}},{"id":4,"priority":2,"action":{"type":"allow"},"condition":{"request":"thirdParty"}},{"id":4,"priority":2,"action":{"type":"allow"},"condition":{"requestMethods":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"con":{"urlFilter":"|htiiiirty"}},{"id":4,"priority":2,"action":{"type":"allow"},"condition":{"requestMethods":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|htiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiaÿiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiis/a.s3-wtest/","resourceTypes":["main_frame"]}},{"id":4,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"condition":{"urlFiltstylesheewww.ckter":"b*1.lijs|"}}]
+https://x.a
+httpsiiiiiiiiiiiition":{"type":"redirect",":{"type":"redirect","redirect":{"extition":{"urlFiltstylesheewion":{"urlFiltstylesheewww.ckter":"b*1.lijs|"}}]
+https://x.a
+https

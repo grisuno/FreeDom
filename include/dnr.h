@@ -45,7 +45,7 @@ typedef struct dnr_result {
 dnr_engine *dnr_new(void);
 
 /* Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the load
- * order). Rules out of scope (regexFilter, modifyHeaders, redirect other than extensionPath,
+ * order). Rules out of scope (modifyHeaders, redirect other than extensionPath,
  * malformed ones) are dropped; the rest are kept. Returns the number kept, or -1 when the
  * file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */
 long dnr_add_rules(dnr_engine *e, int ext, const char *json, size_t len);

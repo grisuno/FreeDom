@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"b"},"conprty":2,"action":{"type":"allow"},"condition":{"requestDomains":["ZWZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"]}},{"id":3,"action":{"ts":["main_frame"]}},{"id":4,"act":{"urlFilter":"/lib*.js|"}}]
+https:/?t/rlFil
+https:2/a.test/p
+

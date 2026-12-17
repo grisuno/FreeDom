@@ -1,0 +1,3 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilomains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|htups://`.test/","resourceTypes":["main_frame"]}},{"id":4,"ac://tion":{"type":"r|ads.test^","initiains":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|htups://a.test/","resourceTypes":["main_frame"]}},{"id":4,"actionon":{"urlFilter":"/lb*.js|"}}]
+https://x.ads.te/a.etst/p
+

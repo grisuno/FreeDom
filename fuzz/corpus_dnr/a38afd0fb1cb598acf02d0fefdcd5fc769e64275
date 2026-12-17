@@ -1,0 +1,4 @@
+[{"id":1,"action":{"tyฯฯฯฯPฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯฯsour":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"ssl.ps://a.test/","resourceTypes":["maiÿ_frame"]}},{"id":9,"action":{"type":"redirect","redirect":{"extensionPath":"/n.js"}},"cond`tion":{"urlFilter":"/lib*.ออออออÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿฟÿests"},"condition":{"urlFilter":"ssl.ps://a.test/","resour":["x.ads.test"]}},{"id":2,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"ssl.ps://a.test/","resourceTypes":["maiÿ_frame"]}},{"id":8,"action":{"type":"rÿÿออออออออออออออออออออออออออออออออออออออออออออออออjs|"}}]
+https://x
+t?qtps://a.test/p
+

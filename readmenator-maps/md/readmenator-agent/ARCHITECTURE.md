@@ -24,6 +24,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_css_nest.c` -> `include/css_nest.h`
 - `fuzz/fuzz_data_url.c` -> `include/data_url.h`
 - `fuzz/fuzz_dnr.c` -> `include/dnr.h`
+- `fuzz/fuzz_dnr_regex.c` -> `include/dnr_regex.h`
 - `fuzz/fuzz_doc_title.c` -> `include/doc_title.h`
 - `fuzz/fuzz_dom.c` -> `include/dom.h`
 - `fuzz/fuzz_dom.c` -> `include/html_parse.h`
@@ -459,8 +460,10 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/disk_store.c` -> `include/local_store.h`
 - `src/disk_store.c` -> `include/util.h`
 - `src/dnr.c` -> `include/dnr.h`
+- `src/dnr.c` -> `include/dnr_regex.h`
 - `src/dnr.c` -> `include/json_lite.h`
 - `src/dnr.c` -> `include/request_policy.h`
+- `src/dnr_regex.c` -> `include/dnr_regex.h`
 - `src/doc_title.c` -> `include/doc_title.h`
 - `src/dom.c` -> `include/css_chain.h`
 - `src/dom.c` -> `include/css_select.h`
@@ -475,10 +478,12 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/download.c` -> `include/download.h`
 - `src/download.c` -> `include/pdf_export.h`
 - `src/exact_key.c` -> `include/exact_key.h`
+- `src/ext_api.c` -> `include/dnr_regex.h`
 - `src/ext_api.c` -> `include/ext_api.h`
 - `src/ext_api.c` -> `include/json_lite.h`
 - `src/ext_api.c` -> `include/webext.h`
 - `src/ext_host.c` -> `include/ext_host.h`
+- `src/ext_host.c` -> `include/js_ext.h`
 - `src/ext_host.c` -> `include/tab.h`
 - `src/ext_host.c` -> `include/webext.h`
 - `src/ext_host.c` -> `include/webext_store.h`
@@ -491,10 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/fb_panes.c` -> `include/fb_panes.h`
 - `src/find_text.c` -> `include/find_text.h`
 - `src/flex_layout.c` -> `include/flex_layout.h`
-- `src/fmp4.c` -> `include/fmp4.h`
-- `src/form.c` -> `include/form.h`
-- `src/frame_broker.c` -> `include/frame_broker.h`
-- `src/frame_clock.c` -> `include/frame_clock.h`
-- `src/frame_host.c` -> `include/frame_broker.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

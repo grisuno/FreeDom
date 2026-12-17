@@ -1,6 +1,116 @@
 # Subsystem: src (page 6 of 15)
 Previous: [KB_src_p5.md](KB_src_p5.md)
 
+## src/form.c
+- Doc: put_char: No I/O, no global state.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `put_char` (function, line 17) `static int put_char(char *out, size_t outsz, size_t *pos, char c)`
+  - `enc_component` (function, line 25) `static int enc_component(const char *s, char *out, size_t outsz, size_t *pos)`
+  - `fm_encode` (function, line 43) `fm_status fm_encode(const fm_field *fields, size_t n,
+                    char *out, size_t outsz...`
+  - `copy_fit` (function, line 66) `static int copy_fit(char *dst, size_t dstsz, const char *src)`
+  - `clean_action` (function, line 75) `static int clean_action(const char *action, char *out, size_t outsz)`
+  - `strip_query` (function, line 93) `static void strip_query(char *url)`
+  - `resolve_target` (function, line 101) `static fm_block_reason resolve_target(const char *base, const char *act,
+                        ...`
+  - `fm_build` (function, line 120) `fm_status fm_build(const char *base, const char *action, fm_method method,
+                   con...`
+- Depends on: `include/form.h`
+
+## src/frame_broker.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `lc` (function, line 9) `static char lc(char c)`
+  - `host_char_ok` (function, line 11) `static int host_char_ok(char c)`
+  - `fbk_origin_of` (function, line 15) `int fbk_origin_of(const char *url, char *out, size_t cap)`
+  - `fbk_init` (function, line 54) `int fbk_init(fbk_table *t, const char *top_url)`
+  - `live` (function, line 63) `static int live(const fbk_table *t, int id)`
+  - `fbk_add` (function, line 67) `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id)`
+  - `fbk_set_url` (function, line 87) `int fbk_set_url(fbk_table *t, int id, const char *url)`
+  - `fbk_remove` (function, line 92) `void fbk_remove(fbk_table *t, int id)`
+  - `fbk_serial` (function, line 104) `int fbk_serial(const fbk_table *t, int id)`
+  - `fbk_origin` (function, line 108) `const char *fbk_origin(const fbk_table *t, int id)`
+  - `fbk_target_admits` (function, line 112) `int fbk_target_admits(const char *target, const char *snd, const char *recv)`
+  - `fbk_route` (function, line 122) `fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child,
+                     ...`
+- Depends on: `include/frame_broker.h`
+
+## src/frame_clock.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fc_set_active` (function, line 16) `void fc_set_active(fc_clock *c, int active)`
+  - `fc_needs_tick` (function, line 21) `int fc_needs_tick(const fc_clock *c)`
+  - `fc_interval_ms` (function, line 26) `int fc_interval_ms(const fc_clock *c)`
+  - `FC_DEFAULT_INTERVAL_MS` (macro, line 8) `#define FC_DEFAULT_INTERVAL_MS`
+- Depends on: `include/frame_clock.h`
+
+## src/frame_host.c
+- Doc: fh_job: One frame load: fetch + confined worker + its first load.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fh_job` (struct, line 24)
+  - `fh_slot` (struct, line 45)
+  - `fh_host` (struct, line 65)
+  - `mu` (type_alias, line 24) `typedef struct fh_job { pthread_mutex_t mu;`
+  - `frame_result` (function, line 107) `static void frame_result(fh_host *h, int id, tab_page *pg)`
+  - `settle_frame` (function, line 124) `static void settle_frame(fh_host *h, int id)`
+  - `fh_new` (function, line 135) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
+                fh_top_...`
+  - `fh_set_extensions` (function, line 148) `void fh_set_extensions(fh_host *h, const struct wxs_store *s)`
+  - `fh_set_media_decoder` (function, line 152) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn)`
+  - `fh_set_media_engine` (function, line 156) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)`
+  - `slot_close_engine` (function, line 163) `static void slot_close_engine(fh_host *h, fh_slot *sl)`
+  - `slot_release_view` (function, line 168) `static void slot_release_view(fh_slot *sl)`
+  - `job_destroy` (function, line 182) `static void job_destroy(fh_job *j)`
+  - `job_run` (function, line 195) `static void job_run(fh_job *j)`
+  - `job_main` (function, line 234) `static void *job_main(void *arg)`
+  - `job_abandon` (function, line 246) `static void job_abandon(fh_job *j)`
+  - `reap` (function, line 258) `static void reap(fh_host *h)`
+  - `fh_free` (function, line 278) `void fh_free(fh_host *h)`
+  - `fh_count` (function, line 294) `int fh_count(const fh_host *h)`
+  - `integrate` (function, line 317) `static void integrate(fh_host *h, fh_job *j)`
+  - `frame_names` (function, line 352) `static char *frame_names(const fh_host *h, int id)`
+  - `names_changed` (function, line 379) `static void names_changed(fh_host *h)`
+  - `sync_names` (function, line 383) `static void sync_names(fh_host *h, int id)`
+  - `collect_jobs` (function, line 433) `static int collect_jobs(fh_host *h)`
+  - `fh_set_async` (function, line 449) `void fh_set_async(fh_host *h, int on)`
+  - `find_child` (function, line 453) `static int find_child(const fh_host *h, int parent, int token)`
+  - `token_seen_by` (function, line 461) `static int token_seen_by(const fh_host *h, int dest, int from)`
+  - `uid_of` (function, line 467) `static uint32_t uid_of(const fh_host *h, int id)`
+  - `post_op` (function, line 488) `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
+  - `apply_ops` (function, line 546) `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
+  - `fh_apply_top` (function, line 577) `void fh_apply_top(fh_host *h, const tab_page *page)`
+  - `tick_frame` (function, line 585) `static int tick_frame(fh_host *h, int i, int elapsed_ms)`
+  - `fh_set_geometry` (function, line 620) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
+  - `fh_tick` (function, line 643) `int fh_tick(fh_host *h, int elapsed_ms)`
+  - `fh_generation` (function, line 663) `unsigned fh_generation(const fh_host *h)`
+  - `fh_console` (function, line 665) `const fb_buffer *fh_console(const fh_host *h)`
+  - `fh_frame_view` (function, line 667) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
+  - `fh_engine_at` (function, line 681) `void *fh_engine_at(const fh_host *h, int i)`
+  - `fh_frame_engine` (function, line 685) `void *fh_frame_engine(const fh_host *h, const char *url)`
+  - `fh_frame_video` (function, line 693) `const char *fh_frame_video(const fh_host *h, const char *url)`
+  - `fh_set_window_hooks` (function, line 705) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
+  - `slot_of_uid` (function, line 712) `static int slot_of_uid(const fh_host *h, uint32_t uid)`
+  - `fh_frame_uid` (function, line 719) `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
+  - `fh_window_url` (function, line 727) `const char *fh_window_url(const fh_host *h, uint32_t uid)`
+  - `fh_window_click` (function, line 732) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
+  - `fh_window_click_at` (function, line 736) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
+  - `fh_window_mouse` (function, line 749) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
+              ...`
+  - `fh_window_key` (function, line 763) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
+  - `fh_set_port_hook` (function, line 778) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
+  - `fh_window_event` (function, line 785) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
+  - `thread` (function, line 22) `* thread (fh_set_async);`
+  - `deliver_to` (function, line 301) `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
+  - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
+  - `FH_SERIAL_BASE` (macro, line 88) `#define FH_SERIAL_BASE`
+- Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/freebug.h`, `include/req_meta.h`, `include/video_scan.h`, `include/webext_store.h`
+
 ## src/freebug.c
 - Layer: utility
 - Language: c
@@ -369,111 +479,6 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `HC_EVICT_EVERY` (macro, line 34) `#define HC_EVICT_EVERY`
   - `HC_MAX_AGE_CAP` (macro, line 35) `#define HC_MAX_AGE_CAP`
 - Depends on: `include/disk_store.h`, `include/http_cache.h`, `include/pq_seal.h`
-
-## src/identity.c
-- Doc: tag_valid: size_t n = strlen(ua); if (n >= IDN_UA_MAX) return -1; int printable = 0; for (size_t...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `is_alpha` (function, line 20) `static int is_alpha(char c)`
-  - `is_alnum` (function, line 21) `static int is_alnum(char c)`
-  - `idn_defaults` (function, line 23) `void idn_defaults(idn_config *c)`
-  - `idn_is_default` (function, line 29) `int idn_is_default(const idn_config *c)`
-  - `idn_set_user_agent` (function, line 35) `int idn_set_user_agent(idn_config *c, const char *ua)`
-  - `tag_valid` (function, line 51) `static int tag_valid(const char *s, size_t n)`
-  - `idn_set_languages` (function, line 64) `int idn_set_languages(idn_config *c, const char *list)`
-  - `idn_set_geo` (function, line 92) `int idn_set_geo(idn_config *c, double lat, double lon, double accuracy_m)`
-  - `idn_clear_geo` (function, line 104) `void idn_clear_geo(idn_config *c)`
-  - `idn_user_agent` (function, line 110) `const char *idn_user_agent(const idn_config *c)`
-  - `idn_accept_language` (function, line 114) `size_t idn_accept_language(const idn_config *c, char *out, size_t cap)`
-  - `idn_primary_language` (function, line 144) `size_t idn_primary_language(const idn_config *c, char *out, size_t cap)`
-  - `hexval` (function, line 158) `static int hexval(int ch)`
-  - `pct_decode` (function, line 167) `static long pct_decode(const char *s, size_t n, char *out, size_t cap, int plus)`
-  - `append` (function, line 187) `static int append(char *buf, size_t *n, size_t cap, const char *fmt, ...)`
-  - `append_pct` (function, line 198) `static int append_pct(char *buf, size_t *n, size_t cap, const char *s)`
-  - `idn_serialize` (function, line 207) `size_t idn_serialize(const idn_config *c, char *out, size_t cap)`
-  - `parse_geo` (function, line 228) `static int parse_geo(const char *s, double *lat, double *lon, double *acc)`
-  - `idn_parse` (function, line 241) `void idn_parse(idn_config *c, const char *text)`
-  - `parse_number` (function, line 275) `static int parse_number(const char *s, double *out)`
-  - `idn_apply_query` (function, line 282) `unsigned idn_apply_query(idn_config *c, const char *query)`
-  - `_GNU_SOURCE` (macro, line 7) `#define _GNU_SOURCE`
-  - `IDN_QUERY_FIELD_MAX` (macro, line 18) `#define IDN_QUERY_FIELD_MAX`
-- Depends on: `include/anti_fp.h`, `include/identity.h`
-
-## src/image_decode.c
-- Doc: jpeg_err_ctx: libjpeg error manager that longjmps instead of calling exit(), so a hostile JPEG *...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `jpeg_err_ctx` (struct, line 154)
-  - `gif_reader` (struct, line 256)
-  - `gif_bits` (struct, line 291)
-  - `read_be32` (function, line 52) `static uint32_t read_be32(const uint8_t *p)`
-  - `img_png_dimensions` (function, line 57) `img_status img_png_dimensions(const uint8_t *bytes, size_t len,
-                              uin...`
-  - `img_dimensions_ok` (function, line 68) `int img_dimensions_ok(uint32_t w, uint32_t h)`
-  - `img_fit` (function, line 76) `void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h,
-             double *out_w, do...`
-  - `premultiply` (function, line 90) `static void premultiply(uint8_t *data, size_t pixels)`
-  - `img_decode_png` (function, line 102) `img_status img_decode_png(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `jpeg_error_longjmp` (function, line 159) `static void jpeg_error_longjmp(j_common_ptr cinfo)`
-  - `jpeg_silence` (function, line 165) `static void jpeg_silence(j_common_ptr cinfo)`
-  - `img_decode_jpeg` (function, line 167) `img_status img_decode_jpeg(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `gr_u8` (function, line 261) `static int gr_u8(gif_reader *r, uint8_t *out)`
-  - `gr_u16le` (function, line 267) `static int gr_u16le(gif_reader *r, uint16_t *out)`
-  - `gr_skip` (function, line 274) `static int gr_skip(gif_reader *r, size_t n)`
-  - `gr_skip_subblocks` (function, line 281) `static int gr_skip_subblocks(gif_reader *r)`
-  - `gb_next_code` (function, line 299) `static int gb_next_code(gif_bits *b, unsigned width, unsigned *out)`
-  - `gif_deinterlace_row` (function, line 320) `static uint32_t gif_deinterlace_row(uint32_t r, uint32_t fh)`
-  - `gif_put_pixel` (function, line 335) `static void gif_put_pixel(uint32_t *canvas, uint32_t cw, uint32_t ch,
-                          u...`
-  - `img_decode_gif` (function, line 355) `img_status img_decode_gif(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_decode_webp` (function, line 521) `img_status img_decode_webp(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_decode` (function, line 554) `img_status img_decode(const uint8_t *bytes, size_t len, img_pixels *out)`
-  - `img_pixels_free` (function, line 567) `void img_pixels_free(img_pixels *p)`
-  - `img_format_name` (function, line 576) `const char *img_format_name(img_format f)`
-  - `exit` (function, line 6) `* malformed stream fails closed instead of calling exit(). GIF uses an own pure-C * bounded LZW decoder (no giflib)....`
-  - `PNG_IHDR_MIN` (macro, line 34) `#define PNG_IHDR_MIN`
-  - `GIF_LZW_MAX_CODES` (macro, line 254) `#define GIF_LZW_MAX_CODES`
-- Depends on: `include/image_decode.h`
-
-## src/image_loader.c
-- Doc: destroy: if (free_ctx != NULL) free_ctx(fetch_ctx); return NULL; }...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `il_req` (struct, line 17)
-  - `il_loader` (struct, line 22)
-  - `il_result_free` (function, line 38) `void il_result_free(il_result *r)`
-  - `il_uid` (function, line 45) `uint64_t il_uid(const il_loader *l)`
-  - `il_new` (function, line 47) `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd)`
-  - `destroy` (function, line 64) `static void destroy(il_loader *l)`
-  - `decode` (function, line 72) `static void decode(il_loader *l, const char *href, const char *body, size_t len, tab_image *out)`
-  - `serve` (function, line 87) `static void serve(il_loader *l, char *href)`
-  - `thread_main` (function, line 106) `static void *thread_main(void *arg)`
-  - `il_request` (function, line 126) `int il_request(il_loader *l, const char *href)`
-  - `il_close` (function, line 151) `void il_close(il_loader *l)`
-  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
-- Depends on: `include/data_url.h`, `include/freedom_config.h`, `include/image_loader.h`
-
-## src/img_memo.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `imc_entry` (struct, line 11)
-  - `imc_cache` (struct, line 19)
-  - `imc_new` (function, line 26) `imc_cache *imc_new(size_t max_entries, size_t max_bytes, imc_free_fn free_fn)`
-  - `drop` (function, line 38) `static void drop(imc_cache *c, size_t i)`
-  - `imc_clear` (function, line 46) `void imc_clear(imc_cache *c)`
-  - `imc_free` (function, line 51) `void imc_free(imc_cache *c)`
-  - `find` (function, line 58) `static long find(const imc_cache *c, const char *key)`
-  - `imc_get` (function, line 64) `void *imc_get(imc_cache *c, const char *key, int *w, int *h)`
-  - `evict_lru` (function, line 74) `static void evict_lru(imc_cache *c)`
-  - `imc_put` (function, line 81) `int imc_put(imc_cache *c, const char *key, void *value, int w, int h, size_t bytes)`
-  - `imc_count` (function, line 102) `size_t imc_count(const imc_cache *c)`
-  - `imc_bytes` (function, line 103) `size_t imc_bytes(const imc_cache *c)`
-  - `_POSIX_C_SOURCE` (macro, line 4) `#define _POSIX_C_SOURCE`
-- Depends on: `include/img_memo.h`
 
 
 Next: [KB_src_p7.md](KB_src_p7.md)

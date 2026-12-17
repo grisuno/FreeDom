@@ -2,6 +2,12 @@
 Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 ## Internal Dependencies (continued)
+- `tests/test_ext_api.c` -> `include/ext_api.h`
+- `tests/test_ext_msg.c` -> `include/ext_msg.h`
+- `tests/test_ext_persist.c` -> `include/ext_persist.h`
+- `tests/test_fb_cmdline.c` -> `include/fb_cmdline.h`
+- `tests/test_fb_cmdline.c` -> `include/freebug.h`
+- `tests/test_fb_panes.c` -> `include/fb_panes.h`
 - `tests/test_find_text.c` -> `include/find_text.h`
 - `tests/test_flex_layout.c` -> `include/flex_layout.h`
 - `tests/test_form.c` -> `include/form.h`
@@ -175,6 +181,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_webcaps.c` -> `include/webcaps.h`
 - `tests/test_webcrypto.c` -> `include/webcrypto.h`
 - `tests/test_webext.c` -> `include/ext_msg.h`
+- `tests/test_webext.c` -> `include/js_ext.h`
 - `tests/test_webext.c` -> `include/req_meta.h`
 - `tests/test_webext.c` -> `include/tab.h`
 - `tests/test_webext.c` -> `include/webext.h`

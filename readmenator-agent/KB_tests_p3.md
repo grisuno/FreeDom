@@ -357,8 +357,22 @@ static void test_leading_b...`
   - `test_rejects_and_null` (function, line 147) `static void test_rejects_and_null(void **state)`
   - `test_partial_tokens_not_indexed` (function, line 166) `static void test_partial_tokens_not_indexed(void **state)`
   - `test_index_scale` (function, line 180) `static void test_index_scale(void **state)`
-  - `main` (function, line 202) `int main(void)`
+  - `test_regex_filter` (function, line 203) `static void test_regex_filter(void **state)`
+  - `main` (function, line 229) `int main(void)`
 - Depends on: `include/dnr.h`
+
+## tests/test_dnr_regex.c
+- Doc: test_linear: drx_status st = drx_compile(bad[i], strlen(bad[i]), 1, &r); if (st == DRX_OK)...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `m` (function, line 16) `static int m(const char *pat, int cs, const char *text)`
+  - `test_basics` (function, line 27) `static void test_basics(void **state)`
+  - `assert_int_equal` (function, line 48) `assert_int_equal(m("(?<n>q)`
+  - `test_rejects` (function, line 59) `static void test_rejects(void **state)`
+  - `test_linear` (function, line 81) `static void test_linear(void **state)`
+  - `main` (function, line 101) `int main(void)`
+- Depends on: `include/dnr_regex.h`
 
 ## tests/test_doc_title.c
 - Doc: Tests for doc_title (spec/doc_title.md).
@@ -477,18 +491,6 @@ static void test_leading_b...`
   - `test_check_size` (function, line 197) `static void test_check_size(void **state)`
   - `main` (function, line 204) `int main(void)`
 - Depends on: `include/download.h`
-
-## tests/test_exact_key.c
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_same_puts_equal` (function, line 11) `static void test_same_puts_equal(void **state)`
-  - `test_byte_or_length_differs` (function, line 28) `static void test_byte_or_length_differs(void **state)`
-  - `test_growth_across_many_puts` (function, line 48) `static void test_growth_across_many_puts(void **state)`
-  - `test_bad_never_equal` (function, line 67) `static void test_bad_never_equal(void **state)`
-  - `test_swap_and_null_safety` (function, line 94) `static void test_swap_and_null_safety(void **state)`
-  - `main` (function, line 123) `int main(void)`
-- Depends on: `include/exact_key.h`
 
 
 Next: [KB_tests_p4.md](KB_tests_p4.md)

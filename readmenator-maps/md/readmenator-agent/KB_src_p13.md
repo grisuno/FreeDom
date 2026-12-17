@@ -1,6 +1,86 @@
 # Subsystem: src (page 13 of 15)
 Previous: [KB_src_p12.md](KB_src_p12.md)
 
+## src/tab.c
+- Doc: tab_write_full: The buffered pipe I/O of the tab protocol.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `tab_wflush` (function, line 18) `int tab_wflush(void)`
+  - `tab_write_full` (function, line 29) `int tab_write_full(int fd, const void *buf, size_t n)`
+  - `tab_read_full` (function, line 41) `int tab_read_full(int fd, void *buf, size_t n)`
+  - `clip_pm_ok` (function, line 69) `static int clip_pm_ok(int32_t v)`
+  - `rad_len_ok` (function, line 75) `static int rad_len_ok(int32_t v, int dflt)`
+  - `parse_worker_fd` (function, line 85) `static int parse_worker_fd(const char *s, int *out)`
+  - `tab_parse_worker_args` (function, line 97) `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd)`
+  - `tab_worker_dispatch` (function, line 107) `void tab_worker_dispatch(int argc, char **argv)`
+  - `ignore_sigpipe` (function, line 117) `void ignore_sigpipe(void)`
+  - `tab_refresh_alive` (function, line 124) `void tab_refresh_alive(tab *t)`
+  - `read_field` (function, line 143) `int read_field(int fd, char **out, size_t *out_len)`
+  - `read_view` (function, line 156) `int read_view(int fd, pv_view **out)`
+  - `read_view_raw` (function, line 164) `static int read_view_raw(int fd, pv_view **out)`
+  - `read_console` (function, line 752) `int read_console(int fd, fb_buffer *out)`
+  - `write_op` (function, line 790) `int write_op(tab *t, uint8_t op)`
+  - `send_request` (function, line 797) `tab_status send_request(tab *t, uint8_t op, const char *payload, size_t len)`
+  - `io_failure` (function, line 807) `tab_status io_failure(tab *t)`
+  - `lifeline_forked` (function, line 817) `static void lifeline_forked(void)`
+  - `lifeline_open` (function, line 821) `static void lifeline_open(void)`
+  - `lifeline_hold` (function, line 835) `static void lifeline_hold(void)`
+  - `exec_worker_child` (function, line 850) `static void exec_worker_child(int rfd, int wfd)`
+  - `spawn_worker` (function, line 877) `static tab_status spawn_worker(tab_spawned *sp)`
+  - `reap_spawned` (function, line 908) `static void reap_spawned(const tab_spawned *sp, int kill_it)`
+  - `adopt_worker` (function, line 917) `static tab_status adopt_worker(const tab_spawned *sp, tab **out)`
+  - `tab_prewarm` (function, line 939) `void tab_prewarm(void)`
+  - `tab_prewarmed` (function, line 945) `int tab_prewarmed(void)`
+  - `tab_prewarmed_pid` (function, line 952) `int tab_prewarmed_pid(void)`
+  - `tab_shutdown_spare` (function, line 959) `void tab_shutdown_spare(void)`
+  - `tab_open` (function, line 968) `tab_status tab_open(tab **out)`
+  - `tab_set_live_frames` (function, line 991) `void tab_set_live_frames(tab *t, int on)`
+  - `tab_set_webgl` (function, line 993) `int tab_set_webgl(tab *t, int on, const char *exe)`
+  - `tab_set_media_decoder` (function, line 1012) `void tab_set_media_decoder(tab *t, tab_media_fn fn)`
+  - `tab_set_mse` (function, line 1016) `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *))`
+  - `tab_set_fetcher` (function, line 1024) `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx)`
+  - `tab_retire_batch` (function, line 1030) `void tab_retire_batch(tab *t)`
+  - `tab_set_async_fetcher` (function, line 1041) `void tab_set_async_fetcher(tab *t, tab_fetch_fn fn, void *ctx, void (*free_ctx)(void *))`
+  - `tab_set_css_sink` (function, line 1049) `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx)`
+  - `tab_set_op_net_budget_ms` (function, line 1055) `void tab_set_op_net_budget_ms(tab *t, int ms)`
+  - `tab_set_net_allowed` (function, line 1059) `void tab_set_net_allowed(tab *t, int allowed)`
+  - `tab_set_lazy_ticks` (function, line 1064) `void tab_set_lazy_ticks(tab *t, int on)`
+  - `tab_page_keep_view` (function, line 1069) `void tab_page_keep_view(tab_page *prev, tab_page *next)`
+  - `tab_set_css_allowed` (function, line 1080) `void tab_set_css_allowed(tab *t, int allowed)`
+  - `tab_last_subreq_stats` (function, line 1085) `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us)`
+  - `tab_set_identity` (function, line 1090) `void tab_set_identity(tab *t, const char *serialized)`
+  - `tab_set_has_opener` (function, line 1098) `void tab_set_has_opener(tab *t, int on)`
+  - `tab_set_frame_id` (function, line 1102) `void tab_set_frame_id(tab *t, int id)`
+  - `tab_set_frame_names` (function, line 1107) `void tab_set_frame_names(tab *t, const char *names)`
+  - `tab_set_viewport_w` (function, line 1113) `void tab_set_viewport_w(tab *t, int px)`
+  - `tab_set_viewport` (function, line 1118) `void tab_set_viewport(tab *t, int w, int h)`
+  - `tab_set_extensions` (function, line 1122) `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len)`
+  - `tab_set_cookies` (function, line 1133) `void tab_set_cookies(tab *t, const char *cookies)`
+  - `tab_subreq_permitted` (function, line 1139) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method)`
+  - `tab_report_response_headers` (function, line 1153) `void tab_report_response_headers(const char *lines)`
+  - `tab_report_final_url` (function, line 1167) `void tab_report_final_url(const char *url)`
+  - `tab_take_final_url` (function, line 1172) `char *tab_take_final_url(void)`
+  - `tab_inflight_request_headers` (function, line 1178) `const char *tab_inflight_request_headers(void)`
+  - `tab_write_reply` (function, line 1184) `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,
+                 ...`
+  - `tab_fetch_one` (function, line 1230) `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, siz...`
+  - `tab_read_subreq_fields` (function, line 1238) `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen,
+        ...`
+  - `tab_op_budget_us` (function, line 1249) `int64_t tab_op_budget_us(const tab *t)`
+  - `tab_note_css_served` (function, line 1253) `static void tab_note_css_served(tab *t, int ok, int status, const char *url, const char *rbody,
+ ...`
+  - `tab_serve_subreq` (function, line 1269) `int tab_serve_subreq(tab *t, int net_granted, int css_granted)`
+  - `tab_net_fn_free` (function, line 1298) `void tab_net_fn_free(void *p)`
+  - `tab_batch_fill` (function, line 1305) `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs,
+     ...`
+  - `tests` (function, line 239) `* here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed...`
+  - `layout` (function, line 357) `* only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property....`
+  - `column` (function, line 368) `* a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation...`
+  - `fn` (function, line 1221) `&& fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);`
+  - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
+- Depends on: `include/gpu_proc.h`, `src/tab_internal.h`
+
 ## src/tab_child.c
 - Doc: child_cq_width: pv_cq_src.width: the element's laid-out border-box width from the last geometry...
 - Layer: utility
@@ -397,104 +477,6 @@ void child_fetch_stylesheets(child_state *cs)`
                     c...`
   - `tc_smallcaps_runs` (function, line 117) `size_t tc_smallcaps_runs(const char *s, size_t n, tc_run *out, size_t cap)`
 - Depends on: `include/css.h`, `include/text_case.h`
-
-## src/text_shape.c
-- Doc: ft_lib: A FreeType face and the bytes it reads live as long as cairo's reference to them: cairo...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `tsh_entry` (struct, line 39)
-  - `ft_lib` (struct, line 107)
-  - `ft_owned` (struct, line 155)
-  - `tsh_web` (struct, line 274)
-  - `tsh_lfam` (struct, line 622)
-  - `tsh_llist` (struct, line 628)
-  - `tsh_fb` (struct, line 824)
-  - `tsh_cover_ctx` (struct, line 968)
-  - `tsh_fb_cp` (struct, line 840)
-  - `tsh_measure_slot` (struct, line 1099)
-  - `loaded` (type_alias, line 38) `typedef struct tsh_entry { int loaded;`
-  - `ft` (type_alias, line 107) `typedef struct ft_lib { FT_Library ft;`
-  - `face` (type_alias, line 154) `typedef struct ft_owned { FT_Face face;`
-  - `used` (type_alias, line 273) `typedef struct tsh_web { int used;`
-  - `name` (type_alias, line 621) `typedef struct tsh_lfam { char name[TSH_FAMILY_MAX];`
-  - `file` (type_alias, line 823) `typedef struct tsh_fb { char file[512];`
-  - `entry_opsz_for` (function, line 57) `static int entry_opsz_for(const tsh_entry *e, double px)`
-  - `entry_apply_size` (function, line 66) `static void entry_apply_size(tsh_entry *e, double px)`
-  - `generic_name` (function, line 93) `static const char *generic_name(int family)`
-  - `lib_unref` (function, line 113) `static void lib_unref(ft_lib *l)`
-  - `backend_init` (function, line 119) `static int backend_init(void)`
-  - `read_font_file` (function, line 139) `static unsigned char *read_font_file(const char *path, long *out_n)`
-  - `ft_owned_free` (function, line 161) `static void ft_owned_free(void *p)`
-  - `cairo_owning` (function, line 170) `static cairo_font_face_t *cairo_owning(FT_Face ft, unsigned char *bytes)`
-  - `load_entry_named` (function, line 193) `static int load_entry_named(tsh_entry *e, const char *fam, int bold, int italic)`
-  - `load_entry_file` (function, line 223) `static int load_entry_file(tsh_entry *e, const char *path, int index)`
-  - `load_entry` (function, line 252) `static int load_entry(tsh_entry *e, int family, int bold, int italic)`
-  - `get_entry` (function, line 256) `static tsh_entry *get_entry(int family, int bold, int italic)`
-  - `web_entry_free` (function, line 284) `static void web_entry_free(tsh_web *w)`
-  - `web_magic_ok` (function, line 295) `static int web_magic_ok(const unsigned char *b, size_t n)`
-  - `web_make_entry` (function, line 352) `static int web_make_entry(tsh_entry *e, const unsigned char *bytes, size_t nbytes, int bold,
-    ...`
-  - `tsh_face_generation` (function, line 407) `unsigned tsh_face_generation(void)`
-  - `tsh_webfont_register` (function, line 409) `int tsh_webfont_register(const char *name,
-                         const unsigned char *bytes, s...`
-  - `tsh_webfont_clear` (function, line 466) `void tsh_webfont_clear(void)`
-  - `web_find` (function, line 472) `static tsh_entry *web_find(unsigned h, int bold, int italic)`
-  - `entry_free` (function, line 484) `static void entry_free(tsh_entry *e)`
-  - `ascii_ieq` (function, line 495) `static int ascii_ieq(const char *a, const char *b)`
-  - `tsh_family_is_generic` (function, line 504) `int tsh_family_is_generic(const char *name)`
-  - `tsh_pick_from_list` (function, line 516) `int tsh_pick_from_list(const char *list, tsh_name_resolver resolve, void *ctx,
-                  ...`
-  - `tsh_pick_family` (function, line 537) `const char *tsh_pick_family(const char *req, const char *const *subs, const int *strong,
-        ...`
-  - `fc_installed` (function, line 550) `static int fc_installed(const char *name, void *ctx)`
-  - `fc_resolve` (function, line 593) `static int fc_resolve(const char *name, char *out, size_t cap, void *ctx)`
-  - `local_clear` (function, line 638) `static void local_clear(void)`
-  - `lfam_index` (function, line 649) `static int lfam_index(const char *fam)`
-  - `tsh_local_handle` (function, line 657) `int tsh_local_handle(const char *list)`
-  - `local_entry` (function, line 676) `static tsh_entry *local_entry(int handle, int bold, int italic)`
-  - `get_entry_ex` (function, line 696) `static tsh_entry *get_entry_ex(const tsh_font *f)`
-  - `tsh_ready` (function, line 708) `int tsh_ready(void)`
-  - `tsh_shape` (function, line 713) `tsh_status tsh_shape(const tsh_font *f, double px, const char *text, size_t len,
-                ...`
-  - `utf8_next` (function, line 763) `static unsigned utf8_next(const char *s, size_t n, size_t *len)`
-  - `is_private_use` (function, line 782) `static int is_private_use(unsigned cp)`
-  - `rides_previous` (function, line 787) `static int rides_previous(unsigned cp)`
-  - `tsh_segment` (function, line 795) `int tsh_segment(const char *text, size_t len, tsh_cover_fn cover, void *ctx,
-                tsh_...`
-  - `fb_clear` (function, line 848) `static void fb_clear(void)`
-  - `fb_match_covering` (function, line 868) `static FcPattern *fb_match_covering(FcPattern *pat, FcCharSet *cs)`
-  - `fb_entry` (function, line 890) `static tsh_entry *fb_entry(unsigned cp, int bold)`
-  - `fb_entry_uncached` (function, line 907) `static tsh_entry *fb_entry_uncached(unsigned cp, int bold)`
-  - `cover_cp` (function, line 977) `static int cover_cp(unsigned cp, void *vctx)`
-  - `shape_entry` (function, line 991) `static tsh_status shape_entry(tsh_entry *e, double px, const char *text, size_t len,
-            ...`
-  - `shape_runs` (function, line 1028) `static tsh_status shape_runs(cairo_t *cr, const tsh_font *f, double px, double x,
-               ...`
-  - `tsh_measure` (function, line 1109) `double tsh_measure(const tsh_font *f, double px, const char *text, size_t len)`
-  - `tsh_draw` (function, line 1144) `tsh_status tsh_draw(cairo_t *cr, const tsh_font *f, double px,
-                    double x, doub...`
-  - `tsh_face` (function, line 1151) `cairo_font_face_t *tsh_face(const tsh_font *f)`
-  - `tsh_shutdown` (function, line 1157) `void tsh_shutdown(void)`
-  - `characters` (function, line 190) `* hold characters ('-', ':') that the pattern syntax treats specially. */ static int load_entry_file(tsh_entry *e...`
-  - `slice` (function, line 294) `* woff2 slice (spec/webfont.md);`
-  - `blob` (function, line 371) `* blob (it shaped every character to .notdef): its face is built over the tables * FreeType already decoded. A bare...`
-  - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
-  - `TSH_MAX_FONT_BYTES` (macro, line 33) `#define TSH_MAX_FONT_BYTES`
-  - `TSH_CACHE_SLOTS` (macro, line 37) `#define TSH_CACHE_SLOTS`
-  - `TSH_WEB_SLOTS` (macro, line 272) `#define TSH_WEB_SLOTS`
-  - `TSH_WGHT_REGULAR` (macro, line 310) `#define TSH_WGHT_REGULAR`
-  - `TSH_WGHT_BOLD` (macro, line 311) `#define TSH_WGHT_BOLD`
-  - `TSH_VAR_AXES_MAX` (macro, line 312) `#define TSH_VAR_AXES_MAX`
-  - `TSH_SUBS_MAX` (macro, line 564) `#define TSH_SUBS_MAX`
-  - `TSH_BLANK_GLYPH` (macro, line 779) `#define TSH_BLANK_GLYPH`
-  - `TSH_FB_SLOTS` (macro, line 821) `#define TSH_FB_SLOTS`
-  - `TSH_FB_BLOCKS` (macro, line 822) `#define TSH_FB_BLOCKS`
-  - `TSH_FB_CP_SLOTS` (macro, line 839) `#define TSH_FB_CP_SLOTS`
-  - `TSH_MAX_RUNS` (macro, line 1024) `#define TSH_MAX_RUNS`
-  - `TSH_MEASURE_SLOTS` (macro, line 1097) `#define TSH_MEASURE_SLOTS`
-  - `TSH_MEASURE_TEXT_MAX` (macro, line 1098) `#define TSH_MEASURE_TEXT_MAX`
-- Depends on: `include/css.h`, `include/text_shape.h`, `include/webfont.h`
 
 
 Next: [KB_src_p14.md](KB_src_p14.md)

@@ -3,6 +3,9 @@ Previous: [INDEX.md](INDEX.md)
 
 | File | Purpose | Subsystem | Symbols | Used by |
 |------|---------|-----------|---------|---------|
+| `src/video_controls.c` | - | src | 11 | 0 |
+| `src/video_pick.c` | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored... | src | 3 | 0 |
+| `src/video_scan.c` | vsc_document: Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs. | src | 1 | 0 |
 | `src/wamr_glue.c` | - | src | 15 | 0 |
 | `src/web_storage.c` | utf8_ok: Well-formed UTF-8, allowing encoded surrogates (WTF-8): a JS string may hold a lone... | src | 17 | 0 |
 | `src/webcaps.c` | - | src | 5 | 0 |
@@ -54,7 +57,8 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_css_vars.c` | test_css_vars -- the custom-property table and var() substitution (spec/css_vars.md). | tests | 15 | 0 |
 | `tests/test_data_url.c` | - | tests | 26 | 0 |
 | `tests/test_disk_store.c` | - | tests | 16 | 0 |
-| `tests/test_dnr.c` | test_partial_tokens_not_indexed: A token cut by the end of an unanchored filter (or by a `*`) is... | tests | 9 | 0 |
+| `tests/test_dnr.c` | test_partial_tokens_not_indexed: A token cut by the end of an unanchored filter (or by a `*`) is... | tests | 10 | 0 |
+| `tests/test_dnr_regex.c` | test_linear: drx_status st = drx_compile(bad[i], strlen(bad[i]), 1, &r); if (st == DRX_OK)... | tests | 6 | 0 |
 | `tests/test_doc_title.c` | Tests for doc_title (spec/doc_title.md). | tests | 7 | 0 |
 | `tests/test_dom.c` | setup_doc: #include "dom.h" #include "html_parse.h" static const char HTML[] = "<!DOCTYPE... | tests | 48 | 0 |
 | `tests/test_dom_debug.c` | build: #include "dom_debug.h" #include "page_view.h" #include "render_doc.h" #include... | tests | 11 | 0 |

@@ -140,6 +140,11 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 62) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/dnr.h`
 
+## fuzz/fuzz_dnr_regex.c
+- Layer: utility
+- Language: c
+- Depends on: `include/dnr_regex.h`
+
 ## fuzz/fuzz_doc_title.c
 - Doc: Fuzzer for doc_title (spec/doc_title.md): the title is always valid UTF-8, bounded by
 - Layer: utility

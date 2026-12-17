@@ -1,0 +1,3 @@
+[{"id":1,"action":{"tns":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["stylesheet"]}},{"id":5,"acorDo":{"type":"edis|"}}]
+httÿpçs://x.ad/p
+

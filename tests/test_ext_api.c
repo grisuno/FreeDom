@@ -94,12 +94,37 @@ static void test_permissions_and_rulesets(void **state) {
     assert_string_equal(call(s, "[\"declarativeNetRequest.updateDynamicRules\",[{\"addRules\":[{\"id\":3,\"action\":{\"type\":\"block\"},\"condition\":{}},{\"id\":4,\"action\":{\"type\":\"block\"},\"condition\":{}}]}]]"), "null");
     assert_true(strncmp(call(s, "[\"declarativeNetRequest.updateDynamicRules\",[{\"addRules\":[{\"id\":3,\"action\":{\"type\":\"block\"},\"condition\":{}}]}]]"), "E:", 2) == 0);
     assert_string_equal(call(s, "[\"declarativeNetRequest.updateDynamicRules\",[{\"removeRuleIds\":[3]}]]"), "null");
+    {   /* at most XA_MAX_REGEX_RULES regex rules over dynamic + session (Chrome) */
+        size_t cap = 128 * (XA_MAX_REGEX_RULES + 1) + 128, n = 0;
+        char *q = (char *)malloc(cap);
+        assert_non_null(q);
+        n += (size_t)snprintf(q + n, cap - n, "[\"declarativeNetRequest.updateDynamicRules\",[{\"addRules\":[");
+        for (unsigned i = 0; i < XA_MAX_REGEX_RULES; ++i)
+            n += (size_t)snprintf(q + n, cap - n, "%s{\"id\":%u,\"action\":{\"type\":\"block\"},\"condition\":{\"regexFilter\":\"a\"}}",
+                                  i ? "," : "", 1000 + i);
+        n += (size_t)snprintf(q + n, cap - n, "]}]]");
+        assert_true(n < cap);
+        assert_string_equal(call(s, q), "null");
+        assert_string_equal(call(s, "[\"declarativeNetRequest.updateSessionRules\",[{\"addRules\":[{\"id\":9,\"action\":{\"type\":\"block\"},\"condition\":{\"regexFilter\":\"b\"}}]}]]"),
+                            "E:\"The number of regex rules exceeds the maximum\"");
+        assert_string_equal(call(s, "[\"declarativeNetRequest.updateSessionRules\",[{\"addRules\":[{\"id\":9,\"action\":{\"type\":\"block\"},\"condition\":{\"urlFilter\":\"b\"}}]}]]"), "null");
+        assert_string_equal(call(s, "[\"declarativeNetRequest.updateSessionRules\",[{\"removeRuleIds\":[9]}]]"), "null");
+        n = (size_t)snprintf(q, cap, "[\"declarativeNetRequest.updateDynamicRules\",[{\"removeRuleIds\":[");
+        for (unsigned i = 0; i < XA_MAX_REGEX_RULES; ++i) n += (size_t)snprintf(q + n, cap - n, "%s%u", i ? "," : "", 1000 + i);
+        snprintf(q + n, cap - n, "]}]]");
+        assert_string_equal(call(s, q), "null");
+        free(q);
+    }
     assert_string_equal(call(s, "[\"declarativeNetRequest.getDynamicRules\",[]]"),
                         "[{\"id\":4,\"action\":{\"type\":\"block\"},\"condition\":{}}]");
     assert_string_equal(call(s, "[\"declarativeNetRequest.getDynamicRules\",[{\"ruleIds\":[9]}]]"), "[]");
     assert_string_equal(call(s, "[\"declarativeNetRequest.getSessionRules\",[]]"), "[]");
     assert_string_equal(call(s, "[\"declarativeNetRequest.isRegexSupported\",[{\"regex\":\"a+\"}]]"),
+                        "{\"isSupported\":true}");
+    assert_string_equal(call(s, "[\"declarativeNetRequest.isRegexSupported\",[{\"regex\":\"(a)\\\\1\"}]]"),
                         "{\"isSupported\":false,\"reason\":\"syntaxError\"}");
+    assert_string_equal(call(s, "[\"declarativeNetRequest.isRegexSupported\",[{\"regex\":\"(a{1000}){1000}\"}]]"),
+                        "{\"isSupported\":false,\"reason\":\"memoryLimitExceeded\"}");
     /* the state the store rebuilds from (spec/dnr.md 1b): enabled ids, then dynamic + session rules */
     assert_string_equal(call(s, "[\"declarativeNetRequest.updateSessionRules\",[{\"addRules\":[{\"id\":7,\"action\":{\"type\":\"block\"},\"condition\":{}}]}]]"), "null");
     char *ids = NULL, *rules = NULL;

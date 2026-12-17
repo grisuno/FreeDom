@@ -239,6 +239,6 @@ Idempotent on NULL.
 #define XH_MAX_OUTBOX
 ```
 
-messages waiting for one background
+messages waiting for one background (answers to a burst of API calls)
 
 ---

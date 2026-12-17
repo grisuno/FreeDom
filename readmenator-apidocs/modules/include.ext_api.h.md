@@ -1,13 +1,13 @@
 # `include/ext_api.h`
 
-> Source: [include/ext_api.h:1](../../include/ext_api.h#L1) | language `h` | coverage 44.4% | [API index](../index.md)
+> Source: [include/ext_api.h:1](../../include/ext_api.h#L1) | language `h` | coverage 46.4% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`xa_result`](#xa_result), [`xa_tab`](#xa_tab)
 - **Type Aliases:** [`xa_state`](#xa_state), [`id`](#id)
 - **Functions:** [`xa_new`](#xa_new), [`xa_free`](#xa_free), [`xa_add_ext`](#xa_add_ext), [`xa_call`](#xa_call), [`xa_result_free`](#xa_result_free), [`res`](#res), [`xa_inject_message`](#xa_inject_message), [`xa_scripts_manifest`](#xa_scripts_manifest), [`rules`](#rules), [`xa_storage_restore`](#xa_storage_restore), [`xa_set_tabs`](#xa_set_tabs), [`xa_net_state`](#xa_net_state)
-- **Macros:** [`XA_MAX_EXTS`](#xa_max_exts), [`XA_MAX_AREA`](#xa_max_area), [`XA_MAX_KEYS`](#xa_max_keys), [`XA_MAX_SCRIPTS`](#xa_max_scripts), [`XA_MAX_RULES`](#xa_max_rules), [`XA_MAX_CALL`](#xa_max_call), [`XA_MAX_TARGETS`](#xa_max_targets), [`XA_MAX_FILES`](#xa_max_files), [`XA_MAX_INJECT`](#xa_max_inject), [`XA_MAX_TABS`](#xa_max_tabs)
+- **Macros:** [`XA_MAX_EXTS`](#xa_max_exts), [`XA_MAX_AREA`](#xa_max_area), [`XA_MAX_KEYS`](#xa_max_keys), [`XA_MAX_SCRIPTS`](#xa_max_scripts), [`XA_MAX_RULES`](#xa_max_rules), [`XA_MAX_REGEX_RULES`](#xa_max_regex_rules), [`XA_MAX_CALL`](#xa_max_call), [`XA_MAX_TARGETS`](#xa_max_targets), [`XA_MAX_FILES`](#xa_max_files), [`XA_MAX_INJECT`](#xa_max_inject), [`XA_MAX_TABS`](#xa_max_tabs)
 
 ## Type Diagram
 
@@ -30,7 +30,7 @@ classDiagram
 
 ### `xa_result`
 
-`struct` | [include/ext_api.h:25](../../include/ext_api.h#L25)
+`struct` | [include/ext_api.h:26](../../include/ext_api.h#L26)
 
 ```c
 typedef struct xa_result
@@ -42,7 +42,7 @@ typedef struct xa_result
 
 ### `xa_tab`
 
-`struct` | [include/ext_api.h:48](../../include/ext_api.h#L48)
+`struct` | [include/ext_api.h:49](../../include/ext_api.h#L49)
 
 ```c
 typedef struct xa_tab
@@ -58,7 +58,7 @@ One tab of the window, as tabs.query sees it (the caller's strings are copied).
 
 ### `xa_state`
 
-`type_alias` | [include/ext_api.h:22](../../include/ext_api.h#L22)
+`type_alias` | [include/ext_api.h:23](../../include/ext_api.h#L23)
 
 ```c
 typedef struct xa_state xa_state;
@@ -72,7 +72,7 @@ code or CSS of one injection
 
 ### `id`
 
-`type_alias` | [include/ext_api.h:48](../../include/ext_api.h#L48)
+`type_alias` | [include/ext_api.h:49](../../include/ext_api.h#L49)
 
 ```c
 typedef struct xa_tab { uint32_t id;
@@ -88,7 +88,7 @@ One tab of the window, as tabs.query sees it (the caller's strings are copied).
 
 ### `xa_new`
 
-`function` | [include/ext_api.h:57](../../include/ext_api.h#L57)
+`function` | [include/ext_api.h:58](../../include/ext_api.h#L58)
 
 ```c
 xa_state *xa_new(void);
@@ -104,7 +104,7 @@ xa_state *xa_new(void);
 
 ### `xa_free`
 
-`function` | [include/ext_api.h:58](../../include/ext_api.h#L58)
+`function` | [include/ext_api.h:59](../../include/ext_api.h#L59)
 
 ```c
 void xa_free(xa_state *s);
@@ -124,7 +124,7 @@ void xa_free(xa_state *s);
 
 ### `xa_add_ext`
 
-`function` | [include/ext_api.h:61](../../include/ext_api.h#L61)
+`function` | [include/ext_api.h:62](../../include/ext_api.h#L62)
 
 ```c
 int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);
@@ -153,7 +153,7 @@ Declares extension ext from its manifest JSON.
 
 ### `xa_call`
 
-`function` | [include/ext_api.h:65](../../include/ext_api.h#L65)
+`function` | [include/ext_api.h:66](../../include/ext_api.h#L66)
 
 ```c
 int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);
@@ -183,7 +183,7 @@ Runs one call.
 
 ### `xa_result_free`
 
-`function` | [include/ext_api.h:66](../../include/ext_api.h#L66)
+`function` | [include/ext_api.h:67](../../include/ext_api.h#L67)
 
 ```c
 void xa_result_free(xa_result *r);
@@ -203,7 +203,7 @@ void xa_result_free(xa_result *r);
 
 ### `res`
 
-`function` | [include/ext_api.h:70](../../include/ext_api.h#L70)
+`function` | [include/ext_api.h:71](../../include/ext_api.h#L71)
 
 ```c
 * the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call returns 0 (route it as a runtime message). A malformed call returns 1 with *reply * NULL:
@@ -223,7 +223,7 @@ void xa_result_free(xa_result *r);
 
 ### `xa_inject_message`
 
-`function` | [include/ext_api.h:79](../../include/ext_api.h#L79)
+`function` | [include/ext_api.h:80](../../include/ext_api.h#L80)
 
 ```c
 char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);
@@ -248,7 +248,7 @@ The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code
 
 ### `xa_scripts_manifest`
 
-`function` | [include/ext_api.h:83](../../include/ext_api.h#L83)
+`function` | [include/ext_api.h:84](../../include/ext_api.h#L84)
 
 ```c
 char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);
@@ -276,7 +276,7 @@ For the store's dynamic layer. NULL on OOM.
 
 ### `rules`
 
-`function` | [include/ext_api.h:86](../../include/ext_api.h#L86)
+`function` | [include/ext_api.h:87](../../include/ext_api.h#L87)
 
 ```c
 * and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent areas (local, sync) of ext as one image (spec/ext_background.md 4b, tanda 134): * "FX
@@ -296,7 +296,7 @@ For the store's dynamic layer. NULL on OOM.
 
 ### `xa_storage_restore`
 
-`function` | [include/ext_api.h:94](../../include/ext_api.h#L94)
+`function` | [include/ext_api.h:95](../../include/ext_api.h#L95)
 
 ```c
 int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);
@@ -325,7 +325,7 @@ Replaces ext's local and sync areas with an image from xa_storage_dump, after ch
 
 ### `xa_set_tabs`
 
-`function` | [include/ext_api.h:98](../../include/ext_api.h#L98)
+`function` | [include/ext_api.h:99](../../include/ext_api.h#L99)
 
 ```c
 int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);
@@ -353,7 +353,7 @@ The window's tabs now, for tabs.query/tabs.get (replaces the previous list).
 
 ### `xa_net_state`
 
-`function` | [include/ext_api.h:100](../../include/ext_api.h#L100)
+`function` | [include/ext_api.h:101](../../include/ext_api.h#L101)
 
 ```c
 int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);
@@ -440,15 +440,29 @@ bytes per storage area per extension
 
 ---
 
-<a id="xa_max_call"></a>
+<a id="xa_max_regex_rules"></a>
 
-### `XA_MAX_CALL`
+### `XA_MAX_REGEX_RULES`
 
 `macro` | [include/ext_api.h:18](../../include/ext_api.h#L18)
 
 ```c
+#define XA_MAX_REGEX_RULES
+```
+
+---
+
+<a id="xa_max_call"></a>
+
+### `XA_MAX_CALL`
+
+`macro` | [include/ext_api.h:19](../../include/ext_api.h#L19)
+
+```c
 #define XA_MAX_CALL
 ```
+
+dynamic + session, as Chrome's MAX_NUMBER_OF_REGEX_RULES
 
 ---
 
@@ -456,7 +470,7 @@ bytes per storage area per extension
 
 ### `XA_MAX_TARGETS`
 
-`macro` | [include/ext_api.h:19](../../include/ext_api.h#L19)
+`macro` | [include/ext_api.h:20](../../include/ext_api.h#L20)
 
 ```c
 #define XA_MAX_TARGETS
@@ -470,7 +484,7 @@ one call's JSON
 
 ### `XA_MAX_FILES`
 
-`macro` | [include/ext_api.h:20](../../include/ext_api.h#L20)
+`macro` | [include/ext_api.h:21](../../include/ext_api.h#L21)
 
 ```c
 #define XA_MAX_FILES
@@ -484,7 +498,7 @@ windows one executeScript/insertCSS reaches
 
 ### `XA_MAX_INJECT`
 
-`macro` | [include/ext_api.h:21](../../include/ext_api.h#L21)
+`macro` | [include/ext_api.h:22](../../include/ext_api.h#L22)
 
 ```c
 #define XA_MAX_INJECT
@@ -496,7 +510,7 @@ windows one executeScript/insertCSS reaches
 
 ### `XA_MAX_TABS`
 
-`macro` | [include/ext_api.h:55](../../include/ext_api.h#L55)
+`macro` | [include/ext_api.h:56](../../include/ext_api.h#L56)
 
 ```c
 #define XA_MAX_TABS

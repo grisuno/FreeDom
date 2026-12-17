@@ -111,6 +111,12 @@ Imported by: `fuzz/fuzz_dnr.c`, `include/webext_store.h`, `src/dnr.c`, `tests/te
 - `dnr_type_from_name` (function) `include/dnr.h:73` `int dnr_type_from_name(const char *name);` -- The distinct redirect paths of extension ext, at most cap of them, into out (pointers into * the engine, valid until...
 - `dnr_free` (function) `include/dnr.h:75` `void dnr_free(dnr_engine *e);`
 
+## include/dnr_regex.h
+Imported by: `fuzz/fuzz_dnr_regex.c`, `src/dnr.c`, `src/dnr_regex.c`, `src/ext_api.c`, `tests/test_dnr_regex.c`
+- `drx_search` (function) `include/dnr_regex.h:33` `int drx_search(const drx *r, const char *text, size_t len);` -- #define DRX_MAX_REPEAT  1000u   /* n and m of {n,m}, as RE2 typedef enum drx_status { DRX_OK = 0, DRX_ERR_SYNTAX...
+- `drx_search_slow` (function) `include/dnr_regex.h:37` `int drx_search_slow(const drx *r, const char *text, size_t len);` -- Reference search by backtracking over the parsed tree (the fuzz oracle): 1, 0, or -1 when its * step budget ran out.
+- `drx_free` (function) `include/dnr_regex.h:39` `void drx_free(drx *r);`
+
 ## include/doc_title.h
 Imported by: `fuzz/fuzz_doc_title.c`, `gui/bui_window.h`, `src/doc_title.c`, `tests/test_doc_title.c`
 - `dt_scan` (function) `include/doc_title.h:20` `int dt_scan(const char *html, size_t len, char *out, size_t cap);` -- Writes the text of the document's first <title> into out (NUL-terminated, valid UTF-8, whitespace collapsed and...
@@ -167,18 +173,18 @@ Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `te
 
 ## include/ext_api.h
 Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_ext_api.c`
-- `xa_new` (function) `include/ext_api.h:57` `xa_state *xa_new(void);`
-- `xa_free` (function) `include/ext_api.h:58` `void xa_free(xa_state *s);`
-- `xa_add_ext` (function) `include/ext_api.h:61` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- /* One tab of the window, as tabs.query sees it (the caller's strings are copied). typedef struct xa_tab { uint32_t...
-- `xa_call` (function) `include/ext_api.h:65` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
-- `xa_result_free` (function) `include/ext_api.h:66` `void xa_result_free(xa_result *r);`
-- `res` (function) `include/ext_api.h:70` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
-- `xa_inject_message` (function) `include/ext_api.h:79` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` -- The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code":"..."}" (2: user origin, taken by...
-- `xa_scripts_manifest` (function) `include/ext_api.h:83` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
-- `rules` (function) `include/ext_api.h:86` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
-- `xa_storage_restore` (function) `include/ext_api.h:94` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` -- Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it * (known area, key...
-- `xa_set_tabs` (function) `include/ext_api.h:98` `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` -- The window's tabs now, for tabs.query/tabs.get (replaces the previous list).
-- `xa_net_state` (function) `include/ext_api.h:100` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
+- `xa_new` (function) `include/ext_api.h:58` `xa_state *xa_new(void);`
+- `xa_free` (function) `include/ext_api.h:59` `void xa_free(xa_state *s);`
+- `xa_add_ext` (function) `include/ext_api.h:62` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- /* One tab of the window, as tabs.query sees it (the caller's strings are copied). typedef struct xa_tab { uint32_t...
+- `xa_call` (function) `include/ext_api.h:66` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
+- `xa_result_free` (function) `include/ext_api.h:67` `void xa_result_free(xa_result *r);`
+- `res` (function) `include/ext_api.h:71` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+- `xa_inject_message` (function) `include/ext_api.h:80` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` -- The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code":"..."}" (2: user origin, taken by...
+- `xa_scripts_manifest` (function) `include/ext_api.h:84` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
+- `rules` (function) `include/ext_api.h:87` `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...`
+- `xa_storage_restore` (function) `include/ext_api.h:95` `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` -- Replaces ext's local and sync areas with an image from xa_storage_dump, after checking ALL of it * (known area, key...
+- `xa_set_tabs` (function) `include/ext_api.h:99` `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` -- The window's tabs now, for tabs.query/tabs.get (replaces the previous list).
+- `xa_net_state` (function) `include/ext_api.h:101` `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);`
 
 ## include/ext_host.h
 Depends on: `include/webext_store.h`
@@ -480,18 +486,6 @@ Imported by: `fuzz/fuzz_input_queue.c`, `include/tab.h`, `src/input_queue.c`, `t
 - `iq_clear` (function) `include/input_queue.h:62` `void iq_clear(iq_queue *q);`
 - `iq_hold` (function) `include/input_queue.h:65` `void iq_hold(iq_queue *q);` -- A press went down: an IQ_CLICK pushed from now on waits (past IQ_KEPT_MAX the oldest kept * ones queue first, in order).
 - `iq_release` (function) `include/input_queue.h:68` `int iq_release(iq_queue *q, iq_item *up);` -- The press ended: queues `up` (taken; NULL = none), then the clicks it held, in order.
-
-## include/interp.h
-Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/interp.c`, `tests/test_interp.c`
-- `ip_ease` (function) `include/interp.h:48` `double ip_ease(double t, const ip_ease_fn *fn);` -- Compute eased t for normalized t ∈ [0,1].
-- `ip_lerp` (function) `include/interp.h:60` `double ip_lerp(double a, double b, double t);`
-- `ip_lerp_color` (function) `include/interp.h:61` `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t);`
-- `ip_interp` (function) `include/interp.h:62` `double ip_interp(ip_val_kind kind, double a, double b, double t);`
-- `ip_kf_interp` (function) `include/interp.h:78` `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf, int n_kf, double pct);` -- Interpolate between the two keyframes bracketing `pct` (0..100).
-- `ip_anim_init` (function) `include/interp.h:121` `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease, const ip_keyframe *kf, int n_kf, double...` -- double duration_ms; double delay_ms; int iteration_count; int direction; int fill_mode; /* Runtime state double...
-- `ip_anim_tick` (function) `include/interp.h:128` `int ip_anim_tick(ip_anim *a, double dt_ms);` -- Advance time by dt_ms.
-- `ip_anim_current` (function) `include/interp.h:131` `double ip_anim_current(const ip_anim *a);` -- Advance time by dt_ms.
-- `ip_anim_done` (function) `include/interp.h:134` `int ip_anim_done(const ip_anim *a);` -- Advance time by dt_ms.
 
 
 Next: [API_p7.md](API_p7.md)

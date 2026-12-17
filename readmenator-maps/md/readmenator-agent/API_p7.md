@@ -1,6 +1,18 @@
 # API (page 7 of 20)
 Previous: [API_p6.md](API_p6.md)
 
+## include/interp.h
+Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/interp.c`, `tests/test_interp.c`
+- `ip_ease` (function) `include/interp.h:48` `double ip_ease(double t, const ip_ease_fn *fn);` -- Compute eased t for normalized t ∈ [0,1].
+- `ip_lerp` (function) `include/interp.h:60` `double ip_lerp(double a, double b, double t);`
+- `ip_lerp_color` (function) `include/interp.h:61` `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t);`
+- `ip_interp` (function) `include/interp.h:62` `double ip_interp(ip_val_kind kind, double a, double b, double t);`
+- `ip_kf_interp` (function) `include/interp.h:78` `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf, int n_kf, double pct);` -- Interpolate between the two keyframes bracketing `pct` (0..100).
+- `ip_anim_init` (function) `include/interp.h:121` `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease, const ip_keyframe *kf, int n_kf, double...` -- double duration_ms; double delay_ms; int iteration_count; int direction; int fill_mode; /* Runtime state double...
+- `ip_anim_tick` (function) `include/interp.h:128` `int ip_anim_tick(ip_anim *a, double dt_ms);` -- Advance time by dt_ms.
+- `ip_anim_current` (function) `include/interp.h:131` `double ip_anim_current(const ip_anim *a);` -- Advance time by dt_ms.
+- `ip_anim_done` (function) `include/interp.h:134` `int ip_anim_done(const ip_anim *a);` -- Advance time by dt_ms.
+
 ## include/js_adopt.h
 Depends on: `include/js_sandbox.h`
 Imported by: `src/js_adopt.c`, `src/js_dom.c`, `src/tab_child_css.c`
@@ -67,16 +79,16 @@ Imported by: `src/js_dom.c`, `src/js_event_target.c`
 
 ## include/js_ext.h
 Depends on: `include/js_sandbox.h`
-Imported by: `src/js_ext.c`, `src/tab_internal.h`
-- `jx_port_new` (function) `include/js_ext.h:32` `jx_port *jx_port_new(js_context *ctx);` -- #define JX_NAME_LEN    36u   /* "__fx" + 32 hex digits #define JX_MAX_QUEUE   64u   /* messages one operation may...
-- `jx_port_seq` (function) `include/js_ext.h:36` `int32_t jx_port_seq(const jx_port *p);` -- The last id ch() handed out, and seeding it: a worker carries it from one document's port to * the next so a late...
-- `jx_port_set_seq` (function) `include/js_ext.h:37` `void jx_port_set_seq(jx_port *p, int32_t seq);`
-- `jx_port_free` (function) `include/js_ext.h:38` `void jx_port_free(jx_port *p);`
-- `ch` (function) `include/js_ext.h:43` `* ch(string) queues one message (false past the bounds);`
-- `jx_port_push` (function) `include/js_ext.h:50` `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);` -- Defines a global with a fresh random name (written to name, JX_NAME_LEN + 1 bytes) holding the channel of extension ext.
-- `jx_port_take` (function) `include/js_ext.h:53` `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);` -- Defines a global with a fresh random name (written to name, JX_NAME_LEN + 1 bytes) holding the channel of extension ext.
-- `jx_msgs_free` (function) `include/js_ext.h:54` `void jx_msgs_free(jx_msg *m, size_t n);`
-- `jx_port_deliver` (function) `include/js_ext.h:58` `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);` -- Calls every receiver of ext with data (a JS string VALUE, never source) and runs the * microtasks.
+Imported by: `src/ext_host.c`, `src/js_ext.c`, `src/tab_internal.h`, `tests/test_webext.c`
+- `jx_port_new` (function) `include/js_ext.h:35` `jx_port *jx_port_new(js_context *ctx);` -- #define JX_MAX_PENDING 8192u   /* messages waiting in the worker (uBOL validates ~600 regexes at once) #define...
+- `jx_port_seq` (function) `include/js_ext.h:39` `int32_t jx_port_seq(const jx_port *p);` -- The last id ch() handed out, and seeding it: a worker carries it from one document's port to * the next so a late...
+- `jx_port_set_seq` (function) `include/js_ext.h:40` `void jx_port_set_seq(jx_port *p, int32_t seq);`
+- `jx_port_free` (function) `include/js_ext.h:41` `void jx_port_free(jx_port *p);`
+- `ch` (function) `include/js_ext.h:46` `* ch(string) queues one message (false past the bounds);`
+- `jx_port_push` (function) `include/js_ext.h:53` `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);` -- Defines a global with a fresh random name (written to name, JX_NAME_LEN + 1 bytes) holding the channel of extension ext.
+- `jx_port_take` (function) `include/js_ext.h:57` `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);` -- Moves out up to cap queued messages and at most JX_MAX_QUEUE_BYTES of them (release with * jx_msgs_free); the rest...
+- `jx_msgs_free` (function) `include/js_ext.h:58` `void jx_msgs_free(jx_msg *m, size_t n);`
+- `jx_port_deliver` (function) `include/js_ext.h:62` `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);` -- Calls every receiver of ext with data (a JS string VALUE, never source) and runs the * microtasks.
 
 ## include/js_geom.h
 Depends on: `include/dom.h`
@@ -474,20 +486,6 @@ Depends on: `include/local_store.h`
 Imported by: `src/http_cache.c`, `src/pq_seal.c`, `tests/test_pq_seal.c`
 - `pqs_free` (function) `include/pq_seal.h:41` `void pqs_free(pqs_keys *k);`
 - `pqs_buf_free` (function) `include/pq_seal.h:51` `void pqs_buf_free(uint8_t *buf, size_t len);` -- DER of the PRIVATE key: secret, the caller seals it before it touches disk. *der is owned * (release with...
-
-## include/prefetch.h
-Imported by: `fuzz/fuzz_prefetch.c`, `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/prefetch.c`, `tests/test_prefetch.c`
-- `pf_scan` (function) `include/prefetch.h:63` `int pf_scan(const char *html, size_t len, pf_list *out);` -- Lookahead scan of hostile HTML.
-- `pf_list_free` (function) `include/prefetch.h:64` `void pf_list_free(pf_list *l);`
-- `specifiers` (function) `include/prefetch.h:112` `* specifiers (each < PF_SPEC_MAX) into out[k] and returns how many. Pure. */ size_t pf_scan_imports(const char *js...`
-- `pf_find_importmap` (function) `include/prefetch.h:117` `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n);` -- Span of the first <script type=importmap> body in html (pure, bounded): 1 with * [*start, *start + *n) set, or 0...
-- `started` (function) `include/prefetch.h:123` `* to fetch or no thread started (the caller fetches serially). */ int pf_pool_start_page(pf_pool *p, const char...`
-- `pf_pool_add` (function) `include/prefetch.h:129` `int pf_pool_add(pf_pool *p, const char *url);` -- Queues one more URL on a started pool (deduplicated, bounded by PF_MAX_JOBS). * Returns 1 when added, 0 when already...
-- `fetch` (function) `include/prefetch.h:134` `* claiming jobs and running fetch(ctx, "GET", url, ...). Returns 0 on success or * -1 when no thread could start...`
-- `pf_pool_take` (function) `include/prefetch.h:147` `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status, char **body, size_t *len, char **ctype);` -- Cache-first take.
-- `pf_pool_finish` (function) `include/prefetch.h:153` `void pf_pool_finish(pf_pool *p);` -- Joins the worker threads and frees every unconsumed result.
-- `pool` (function) `include/prefetch.h:157` `* whose URL is pooled is served from the pool (a failed prefetch propagates the * failure -- never refetched);`
-- `pf_pooled_fetch` (function) `include/prefetch.h:167` `int pf_pooled_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, int...`
 
 
 Next: [API_p8.md](API_p8.md)

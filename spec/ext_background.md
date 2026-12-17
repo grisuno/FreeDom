@@ -220,3 +220,11 @@ avisan al otro extremo, tabla llena ⇒ `d` inmediato); `test_webext` extremo a 
 reales (eco por el puerto, `postMessage` tras `disconnect` lanza, `onDisconnect` del fondo, fondo
 sin `onConnect`, `storage.onChanged` en un fondo con `alarms`). `fuzz-xm` con modelo sombra de
 puertos. Ventana real: tres ida-vuelta y, tras recargar, `opened=2 closed=1`.
+
+**Ráfagas (tanda 136).** Una operación del worker puede encolar hasta `JX_MAX_PENDING` (8192)
+mensajes / `JX_MAX_PENDING_BYTES` (64 MiB); cada respuesta lleva a lo sumo `JX_MAX_QUEUE` (1024) /
+`JX_MAX_QUEUE_BYTES` (16 MiB) y el resto espera, en orden, a la siguiente. El fondo vuelve a dar un
+paso de inmediato cuando su respuesta salió llena, y solo si el buzón de salida
+(`XH_MAX_OUTBOX`) tiene sitio para una respuesta entera (nunca se descarta). El padre acepta por
+respuesta las operaciones de la página MÁS las de las extensiones (antes un tope compartido de 64
+podía dar por muerto al worker). Antes: más de 64 mensajes en una operación ⇒ rechazo.

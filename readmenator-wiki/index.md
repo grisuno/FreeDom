@@ -1,15 +1,15 @@
 # Second Brain
 
-*Last synthesized: 2026-12-17 | 680 files | 25 concept pages | offline, zero tokens*
+*Last synthesized: 2026-12-17 | 684 files | 23 concept pages | offline, zero tokens*
 
 > Raw sources -> readmenator wiki -> links (Karpathy LLM Wiki Pattern, deterministic).
 > Start here, then open one community page. Prefer grep over full reads.
 
 ## Vault Overview
 
-The codebase centres on `bui_window.h`, `tab_internal.h`, `css.h`. Architecturally it is 6 layers, dominant utility (451 files) across 25 import-based communities. Recorded risk surface: 0 security findings and 1 dependency cycles.
+The codebase centres on `bui_window.h`, `tab_internal.h`, `css.h`. Architecturally it is 6 layers, dominant utility (454 files) across 23 import-based communities. Recorded risk surface: 0 security findings and 1 dependency cycles.
 
-Surprising tissue lives between src: tab_internal, include: tab, src: page_view_internal: 20 extracted cross-community imports and 0 inferred bridges. Follow `connections.json` sorted by strength before refactoring.
+Surprising tissue lives between include: tab, src: tab_internal, src: page_view_internal: 20 extracted cross-community imports and 0 inferred bridges. Follow `connections.json` sorted by strength before refactoring.
 
 Open work clusters around documentation (28% file coverage), 0 security findings, 20 taint paths, and 5 suggested exploration questions in `queries.md`.
 
@@ -17,14 +17,14 @@ Open work clusters around documentation (28% file coverage), 0 security findings
 
 | Metric | Value |
 |--------|-------|
-| Files | 680 |
-| Symbols | 13108 |
-| Resolved imports | 1180 |
+| Files | 684 |
+| Symbols | 13181 |
+| Resolved imports | 1187 |
 | Languages | c, h, inc, js, py, sh |
-| Communities | 25 |
-| Doc coverage | 28% (193/680 files) |
+| Communities | 23 |
+| Doc coverage | 28% (193/684 files) |
 | Security findings | 0 |
-| Estimated read cost | ~371255 tokens (chars/4, offline so $0) |
+| Estimated read cost | ~372523 tokens (chars/4, offline so $0) |
 | Large files (>256KB, maybe generated) | 4: `test_css.c`, `test_js_dom.c`, `test_page_view.c`, `test_tab.c` |
 
 ## Reading Order
@@ -40,31 +40,29 @@ readmenator query "<question>" --target freedom-0.0.3
 
 ## Concept Wiki
 
-- [src: tab_internal (104 files, cohesion 0.72)](./community_0_src_tab_internal.md)
-- [include: tab (99 files, cohesion 0.55)](./community_1_include_tab.md)
-- [src: page_view_internal (76 files, cohesion 0.55)](./community_2_src_page_view_internal.md)
+- [include: tab (110 files, cohesion 0.58)](./community_0_include_tab.md)
+- [src: tab_internal (107 files, cohesion 0.72)](./community_1_src_tab_internal.md)
+- [src: page_view_internal (82 files, cohesion 0.56)](./community_2_src_page_view_internal.md)
 - [src: css_internal (46 files, cohesion 0.65)](./community_3_src_css_internal.md)
 - [src: secure_fetch (45 files, cohesion 0.71)](./community_4_src_secure_fetch.md)
-- [include: http_cache (32 files, cohesion 0.78)](./community_5_include_http_cache.md)
-- [gui (30 files, cohesion 0.94)](./community_6_gui.md)
-- [src: frame_host (29 files, cohesion 0.51)](./community_7_src_frame_host.md)
-- [include: mse_player (28 files, cohesion 0.57)](./community_8_include_mse_player.md)
-- [include: bui_chrome (26 files, cohesion 0.59)](./community_9_include_bui_chrome.md)
-- [src: tab_parent (26 files, cohesion 0.69)](./community_10_src_tab_parent.md)
-- [src: ext_api (20 files, cohesion 0.69)](./community_11_src_ext_api.md)
-- [src: text_shape (17 files, cohesion 0.48)](./community_12_src_text_shape.md)
-- [src: prefetch (17 files, cohesion 0.55)](./community_13_src_prefetch.md)
-- [src: svg_render (15 files, cohesion 0.53)](./community_14_src_svg_render.md)
-- [include: download (8 files, cohesion 0.78)](./community_15_include_download.md)
-- [include: pres_hints (7 files, cohesion 0.60)](./community_16_include_pres_hints.md)
-- [src: tab_child_ev (7 files, cohesion 0.67)](./community_17_src_tab_child_ev.md)
-- [src: page_view (5 files, cohesion 0.80)](./community_18_src_page_view.md)
-- [include: media_probe (4 files, cohesion 0.75)](./community_19_include_media_probe.md)
-- [include: sel_syntax (4 files, cohesion 0.75)](./community_20_include_sel_syntax.md)
-- [tools (4 files, cohesion 1.00)](./community_21_tools.md)
-- [include: sha2 (3 files, cohesion 0.67)](./community_22_include_sha2.md)
-- [include: subreq_batch (3 files, cohesion 0.67)](./community_23_include_subreq_batch.md)
-- [orphans (25 files, cohesion 0.00)](./community_24_orphans.md)
+- [src: text_shape (44 files, cohesion 0.54)](./community_5_src_text_shape.md)
+- [include: ext_api (34 files, cohesion 0.70)](./community_6_include_ext_api.md)
+- [include: http_cache (32 files, cohesion 0.78)](./community_7_include_http_cache.md)
+- [gui (30 files, cohesion 0.94)](./community_8_gui.md)
+- [include: bui_chrome (24 files, cohesion 0.63)](./community_9_include_bui_chrome.md)
+- [src: mse_player (24 files, cohesion 0.64)](./community_10_src_mse_player.md)
+- [src: tab_parent (21 files, cohesion 0.67)](./community_11_src_tab_parent.md)
+- [src: svg_render (15 files, cohesion 0.53)](./community_12_src_svg_render.md)
+- [include: download (8 files, cohesion 0.78)](./community_13_include_download.md)
+- [include: pres_hints (7 files, cohesion 0.60)](./community_14_include_pres_hints.md)
+- [src: tab_child_ev (7 files, cohesion 0.67)](./community_15_src_tab_child_ev.md)
+- [src: page_view (5 files, cohesion 0.80)](./community_16_src_page_view.md)
+- [include: media_probe (4 files, cohesion 0.75)](./community_17_include_media_probe.md)
+- [include: sel_syntax (4 files, cohesion 0.75)](./community_18_include_sel_syntax.md)
+- [tools (4 files, cohesion 1.00)](./community_19_tools.md)
+- [include: sha2 (3 files, cohesion 0.67)](./community_20_include_sha2.md)
+- [include: subreq_batch (3 files, cohesion 0.67)](./community_21_include_subreq_batch.md)
+- [orphans (25 files, cohesion 0.00)](./community_22_orphans.md)
 
 ## God Nodes
 
@@ -79,15 +77,15 @@ readmenator query "<question>" --target freedom-0.0.3
 ## Strongest Connections
 
 - 2 -> 3: depends_on (strength 0.9, EXTRACTED)
-- 2 -> 0: depends_on (strength 0.9, EXTRACTED)
-- 11 -> 2: depends_on (strength 0.9, EXTRACTED)
-- 8 -> 0: depends_on (strength 0.9, EXTRACTED)
-- 13 -> 0: depends_on (strength 0.9, EXTRACTED)
+- 2 -> 1: depends_on (strength 0.9, EXTRACTED)
+- 6 -> 2: depends_on (strength 0.9, EXTRACTED)
+- 9 -> 1: depends_on (strength 0.9, EXTRACTED)
 - 9 -> 2: depends_on (strength 0.9, EXTRACTED)
-- 9 -> 13: depends_on (strength 0.9, EXTRACTED)
-- 5 -> 6: depends_on (strength 0.9, EXTRACTED)
-- 6 -> 1: depends_on (strength 0.9, EXTRACTED)
+- 7 -> 8: depends_on (strength 0.9, EXTRACTED)
+- 8 -> 0: depends_on (strength 0.9, EXTRACTED)
 - 9 -> 3: depends_on (strength 0.9, EXTRACTED)
+- 0 -> 1: depends_on (strength 0.9, EXTRACTED)
+- 0 -> 4: depends_on (strength 0.9, EXTRACTED)
 
 ## Navigation Tips
 

@@ -15,7 +15,12 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "js_ext.h"
 #include "tab.h"
+
+/* One operation of a background may emit JX_MAX_QUEUE messages, and each API call is answered:
+ * both boxes must hold a whole burst or its tail is dropped and its promises never settle. */
+_Static_assert(XH_MAX_OUTBOX >= 2u * JX_MAX_QUEUE && XH_MAX_INBOX >= JX_MAX_QUEUE, "ext_host boxes smaller than a burst");
 #include "webext.h"
 #include "webext_store.h"
 
@@ -75,18 +80,25 @@ static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)
     (void)w;
 }
 
-/* The page's extension messages go out; returns its next timer (-1: none). */
+/* The page's extension messages go out; returns its next timer (-1: none), or 0 when the response
+ * was full (JX_MAX_QUEUE messages or near JX_MAX_QUEUE_BYTES): the worker holds more, so the host
+ * steps again at once instead of leaving them until the next event. */
 static int collect(xh_host *h, tab_page *p) {
+    size_t nmsg = 0, bytes = 0;
     for (size_t i = 0; i < fb_buffer_count(&p->console); ++i) {
         const fb_entry *e = fb_buffer_at(&p->console, i);
         if (e->level == FB_ERROR || h->g->verbose) fprintf(stderr, "freedom: extension background %s: %s\n", h->base, e->text);
     }
     pthread_mutex_lock(&h->g->mu);
     for (size_t i = 0; i < p->nws; ++i)
-        if (p->ws[i].kind == TAB_WS_EXT_MSG && p->ws[i].id == (int)h->ext)
+        if (p->ws[i].kind == TAB_WS_EXT_MSG && p->ws[i].id == (int)h->ext) {
             emit_locked(h->g, h->ext, p->ws[i].data, p->ws[i].len);
+            ++nmsg;
+            bytes += p->ws[i].len;
+        }
     pthread_mutex_unlock(&h->g->mu);
     int next = p->next_timer_ms;
+    if (nmsg >= JX_MAX_QUEUE || (nmsg > 0 && bytes + JX_MAX_MSG > JX_MAX_QUEUE_BYTES)) next = 0;
     tab_page_free(p);
     return next;
 }
@@ -158,6 +170,14 @@ static void *host_main(void *arg) {
             }
         }
         if (g->stop) break;
+        if (g->nout + JX_MAX_QUEUE > XH_MAX_OUTBOX) {   /* the window has not drained: never drop */
+            struct timespec ts;
+            clock_gettime(CLOCK_REALTIME, &ts);
+            ts.tv_nsec += 10000000L;
+            if (ts.tv_nsec >= 1000000000L) { ts.tv_sec++; ts.tv_nsec -= 1000000000L; }
+            (void)pthread_cond_timedwait(&g->cv, &g->mu, &ts);
+            continue;
+        }
         xh_msg m = { NULL, 0 };
         if (h->nin > 0) {
             m = h->in[0];

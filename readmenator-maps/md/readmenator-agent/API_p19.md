@@ -1,6 +1,105 @@
 # API (page 19 of 20)
 Previous: [API_p18.md](API_p18.md)
 
+## src/tab_child_js.c
+Depends on: `include/data_url.h`, `include/js_webgl.h`, `src/tab_internal.h`
+- `tab_url_resolve` (function) `src/tab_child_js.c:15` `int tab_url_resolve(void *ctx, const char *base, const char *ref,
+                    char *out, ...`
+- `tab_mod_resolve` (function) `src/tab_child_js.c:29` `static int tab_mod_resolve(void *host, const char *base, const char *spec,
+                      ...` -- Resolves a module specifier against the importing module's URL.
+- `tab_mod_fetch` (function) `src/tab_child_js.c:59` `static char *tab_mod_fetch(void *host, const char *url, size_t *len)` -- Loads a module's source through the trusted parent (TAG_SUBREQ: the full network policy applies), only inside a...
+- `write_history` (function) `src/tab_child_js.c:81` `int write_history(int wfd, child_state *cs)` -- Writes the history block of a response: [len][ops "K url\n"...][go:int32] * (spec/js_dom.md 7e).
+- `write_scroll` (function) `src/tab_child_js.c:113` `int write_scroll(int wfd, child_state *cs)` -- The page's pending scroll request (spec/scroll_req.md): [SRQ_WIRE_N x int32] then, for SRQ_ELEMENT, the target's...
+- `child_prescript_view` (function) `src/tab_child_js.c:162` `static pv_view *child_prescript_view(child_state *cs, const char *html, size_t len,
+             ...` -- The pre-script view, rebuilt on demand.
+- `child_send_preview` (function) `src/tab_child_js.c:194` `static void child_send_preview(int wfd, child_state *cs, const hp_script *scripts, size_t n)` -- } free(texts); free(lens); } hp_free_scripts(scripts, nscripts); pv_view *view = NULL; if (pv_build_cq(doc, run_js...
+- `child_ext_decode` (function) `src/tab_child_js.c:216` `wx_item *child_ext_decode(child_state *cs, size_t *n)`
+- `child_ext_run` (function) `src/tab_child_js.c:246` `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at)`
+- `child_handle_load` (function) `src/tab_child_js.c:283` `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
+                  ...`
+- `does` (function) `src/tab_child_js.c:387` `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);`
+- `libraries` (function) `src/tab_child_js.c:417` `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...`
+- `buffer` (function) `src/tab_child_js.c:486` `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...`
+- `WHERE` (function) `src/tab_child_js.c:608` `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...`
+- `content` (function) `src/tab_child_js.c:688` `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...`
+- `page` (function) `src/tab_child_js.c:696` `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...`
+- `once` (function) `src/tab_child_js.c:752` `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);`
+- `swap` (function) `src/tab_child_js.c:761` `* display:none hiding an element via class swap (CSS, not
+     * DOM removal). */
+    if (ok && v...`
+- `tab_write_full` (function) `src/tab_child_js.c:782` `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
+
+## src/tab_internal.h
+Depends on: `include/anchor.h`, `include/anti_fp.h`, `include/box_tree.h`, `include/css.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_gradient.h`, `include/css_import.h`, `include/data_url.h`, `include/dom.h`, `include/flex_layout.h`, `include/freebug.h`, `include/freedom_config.h`, `include/html_parse.h`, `include/identity.h`, `include/image_decode.h`, `include/import_map.h`, `include/js_canvas.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_ext.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/link_nav.h`, `include/link_sheets.h`, `include/media_frames.h`, `include/os_sandbox.h`, `include/page_view.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/sheet_cache.h`, `include/subreq_batch.h`, `include/svg_raster.h`, `include/tab.h`, `include/url.h`, `include/util.h`, `include/wamr_glue.h`, `include/web_storage.h`, `include/webext.h`
+Imported by: `src/tab.c`, `src/tab_child.c`, `src/tab_child_css.c`, `src/tab_child_ev.c`, `src/tab_child_js.c`, `src/tab_parent.c`
+- `unchanged` (function) `src/tab_internal.h:244` `* is unchanged (spec/sheet_cache.md);`
+- `load` (function) `src/tab_internal.h:301` `* subresource requests this load (set per page: host in allow.conf AND js.conf);`
+- `tab_wflush` (function) `src/tab_internal.h:386` `int tab_wflush(void);`
+- `tab_write_full` (function) `src/tab_internal.h:387` `int tab_write_full(int fd, const void *buf, size_t n);`
+- `tab_read_full` (function) `src/tab_internal.h:388` `int tab_read_full(int fd, void *buf, size_t n);`
+- `child_cq` (function) `src/tab_internal.h:390` `pv_cq_src *child_cq(child_state *cs);`
+- `child_cq_geometry_changed` (function) `src/tab_internal.h:391` `void child_cq_geometry_changed(child_state *cs);`
+- `child_sheets` (function) `src/tab_internal.h:392` `shc_cache *child_sheets(child_state *cs);`
+- `child_reset_page` (function) `src/tab_internal.h:393` `void child_reset_page(child_state *cs);`
+- `child_computed_style` (function) `src/tab_internal.h:394` `int child_computed_style(child_state *cs, dom_node_id h, css_style *st, double *font_px, int *inherited);`
+- `child_computed` (function) `src/tab_internal.h:396` `int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);`
+- `child_fetch` (function) `src/tab_internal.h:397` `int child_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, const char...`
+- `fd_write_io` (function) `src/tab_internal.h:401` `int fd_write_io(void *c, void *buf, size_t n);`
+- `child_media_frames` (function) `src/tab_internal.h:402` `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);`
+- `child_mse` (function) `src/tab_internal.h:403` `int child_mse(void *vctx, const mw_req *q, mw_rep *rep);`
+- `child_gl_exec` (function) `src/tab_internal.h:404` `int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);`
+- `child_net_drain` (function) `src/tab_internal.h:405` `void child_net_drain(child_state *cs, int settle_ms);`
+- `child_start_parser_async` (function) `src/tab_internal.h:406` `int child_start_parser_async(child_state *cs, const char *src);`
+- `prof_now_ms` (function) `src/tab_internal.h:407` `double prof_now_ms(void);`
+- `prof_on` (function) `src/tab_internal.h:408` `int prof_on(void);`
+- `prof_lap` (function) `src/tab_internal.h:409` `void prof_lap(const char *what, double *t0);`
+- `child_prepare_js` (function) `src/tab_internal.h:410` `void child_prepare_js(child_state *cs);`
+- `child_load` (function) `src/tab_internal.h:411` `int child_load(child_state *cs, const char *html, size_t len, int run_js, int net_allowed, const char *page_url);`
+- `write_view` (function) `src/tab_internal.h:413` `int write_view(int wfd, const pv_view *v);`
+- `write_console` (function) `src/tab_internal.h:414` `int write_console(int wfd, const fb_buffer *log);`
+- `budget_remaining_ms` (function) `src/tab_internal.h:415` `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms);`
+- `ctype_is_javascript` (function) `src/tab_internal.h:416` `int ctype_is_javascript(const char *ctype);`
+- `ctype_is_css` (function) `src/tab_internal.h:417` `int ctype_is_css(const char *ctype);`
+- `tab_url_resolve` (function) `src/tab_internal.h:420` `int tab_url_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz);` -- Plain URL resolution of ref against base (https, or a local file confined to its document's * directory). ctx is...
+- `child_fetch_stylesheets` (function) `src/tab_internal.h:421` `void child_fetch_stylesheets(child_state *cs);`
+- `child_links_install` (function) `src/tab_internal.h:422` `int child_links_install(child_state *cs);`
+- `child_links_sync` (function) `src/tab_internal.h:423` `void child_links_sync(child_state *cs);`
+- `child_links_free` (function) `src/tab_internal.h:424` `void child_links_free(child_state *cs);`
+- `fetched` (function) `src/tab_internal.h:427` `* load whose author sheets are not fetched (with them, every links compose includes it). */ void...`
+- `child_js_flush` (function) `src/tab_internal.h:431` `void child_js_flush(child_state *cs);` -- Flushes custom elements and shadow scoping, then takes the page's adopted sheets: a change * recomposes the sheet...
+- `child_user_css` (function) `src/tab_internal.h:434` `int child_user_css(child_state *cs, const char *data, size_t len);` -- An extension's user-origin CSS from the parent ("e\t0\t{"css":2,...}"): kept for this page and * composed.
+- `child_ext_decode` (function) `src/tab_internal.h:438` `wx_item *child_ext_decode(child_state *cs, size_t *n);` -- Decodes this load's bundle and keeps its sheets in cs->ext_css.
+- `child_ext_run` (function) `src/tab_internal.h:441` `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at);` -- Decodes this load's bundle and keeps its sheets in cs->ext_css.
+- `log_external_skip` (function) `src/tab_internal.h:442` `void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src);`
+- `inject_video_into_view` (function) `src/tab_internal.h:444` `void inject_video_into_view(child_state *cs, pv_view **vp);`
+- `data_script` (function) `src/tab_internal.h:445` `char *data_script(const char *url, size_t *len);`
+- `write_history` (function) `src/tab_internal.h:446` `int write_history(int wfd, child_state *cs);`
+- `child_scroll_margins` (function) `src/tab_internal.h:447` `void child_scroll_margins(child_state *cs, dom_node_id h, double *top, double *bottom);`
+- `write_scroll` (function) `src/tab_internal.h:448` `int write_scroll(int wfd, child_state *cs);`
+- `child_handle_load` (function) `src/tab_internal.h:449` `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, int run_js, int net, int reader, int...`
+- `write_ws` (function) `src/tab_internal.h:453` `int write_ws(int wfd, child_state *cs);`
+- `write_storage` (function) `src/tab_internal.h:454` `int write_storage(int wfd, child_state *cs);`
+- `write_opens` (function) `src/tab_internal.h:455` `int write_opens(int wfd, child_state *cs);`
+- `child_next_timer_ms` (function) `src/tab_internal.h:456` `int32_t child_next_timer_ms(child_state *cs);`
+- `child_attach_canvases` (function) `src/tab_internal.h:457` `void child_attach_canvases(js_context *js, pv_view *v);`
+- `tab_worker_run` (function) `src/tab_internal.h:458` `void tab_worker_run(int rfd, int wfd);`
+- `ignore_sigpipe` (function) `src/tab_internal.h:459` `void ignore_sigpipe(void);`
+- `tab_refresh_alive` (function) `src/tab_internal.h:460` `void tab_refresh_alive(tab *t);`
+- `read_field` (function) `src/tab_internal.h:461` `int read_field(int fd, char **out, size_t *out_len);`
+- `read_view` (function) `src/tab_internal.h:462` `int read_view(int fd, pv_view **out);`
+- `read_console` (function) `src/tab_internal.h:463` `int read_console(int fd, fb_buffer *out);`
+- `write_op` (function) `src/tab_internal.h:464` `int write_op(tab *t, uint8_t op);`
+- `tab_retire_batch` (function) `src/tab_internal.h:467` `void tab_retire_batch(tab *t);`
+- `tab_subreq_permitted` (function) `src/tab_internal.h:468` `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
+- `tab_write_reply` (function) `src/tab_internal.h:469` `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen, const char *rctype, const char...`
+- `tab_fetch_with` (function) `src/tab_internal.h:471` `int tab_fetch_with(tab_fetch_fn fn, void *fctx, rqm_ask ask, const char *method, const char *url, const char *body...`
+- `tab_fetch_one` (function) `src/tab_internal.h:474` `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, size_t blen, const...`
+- `tab_read_subreq_fields` (function) `src/tab_internal.h:477` `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen, char **rawh, size_t *hlen);`
+- `tab_op_budget_us` (function) `src/tab_internal.h:479` `int64_t tab_op_budget_us(const tab *t);`
+- `tab_serve_subreq` (function) `src/tab_internal.h:480` `int tab_serve_subreq(tab *t, int net_granted, int css_granted);`
+- `tab_net_fn_free` (function) `src/tab_internal.h:481` `void tab_net_fn_free(void *p);`
+- `tab_batch_fill` (function) `src/tab_internal.h:482` `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs, sqb_res *out);`
+
 ## src/tab_parent.c
 Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `src/tab_internal.h`
 - `tab_async_join` (function) `src/tab_parent.c:21` `static void tab_async_join(tab *t);`
@@ -22,7 +121,7 @@ Depends on: `include/gl_wire.h`, `include/gpu_proc.h`, `src/tab_internal.h`
 - `read_opens` (function) `src/tab_parent.c:308` `static tab_status read_opens(tab *t, const char *page_url, int gesture,
                          ...` -- Reads the window.open block (see write_opens): "token\turl" lines.
 - `ws_ops_free` (function) `src/tab_parent.c:354` `static void ws_ops_free(tab_ws_op *ops, size_t n)`
-- `read_ws` (function) `src/tab_parent.c:363` `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)` -- Reads the WebSocket block (see write_ws), bounded by JT_WS_MAX_OPS ops and JT_WS_MAX_BYTES of payload.
+- `read_ws` (function) `src/tab_parent.c:363` `static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout)` -- Reads the WebSocket block (see write_ws), bounded by JT_WS_MAX_OPS ops and JT_WS_MAX_BYTES of payload for the page...
 - `read_scroll` (function) `src/tab_parent.c:431` `static tab_status read_scroll(tab *t, tab_page *out)` -- Reads the scroll block of a response (see write_scroll) into out->scroll / out->scroll_handles.
 - `gate_js_nav` (function) `src/tab_parent.c:461` `static char *gate_js_nav(const char *page_url, const char *navreq, size_t nlen, int *oom,
        ...` -- Gates a raw JS navigation request against the page URL in the trusted parent (Zero Trust: a compromised worker...
@@ -386,95 +485,6 @@ Depends on: `include/webcrypto.h`
 - `wcr_pkcs8_encode` (function) `src/webcrypto.c:363` `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, s...`
 - `wcr_pkcs8_decode` (function) `src/webcrypto.c:377` `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q)`
 - `wcr_prime` (function) `src/webcrypto.c:395` `void wcr_prime(void)`
-
-## src/webext.c
-Depends on: `include/json_lite.h`, `include/webext.h`
-- `dup_n` (function) `src/webext.c:16` `static char *dup_n(const char *s, size_t n)`
-- `lower` (function) `src/webext.c:25` `static char lower(char c)`
-- `eq_ci` (function) `src/webext.c:27` `static int eq_ci(const char *a, size_t al, const char *b, size_t bl)`
-- `list_free` (function) `src/webext.c:33` `static void list_free(wx_list *l)`
-- `star_match` (function) `src/webext.c:41` `static int star_match(const char *p, size_t pl, const char *s, size_t sl, int qmark)` -- static int eq_ci(const char *a, size_t al, const char *b, size_t bl) { if (al != bl) return 0; for (size_t i = 0; i...
-- `wx_path_ok` (function) `src/webext.c:55` `int wx_path_ok(const char *rel)`
-- `split_url` (function) `src/webext.c:80` `static int split_url(const char *url, url_parts *u)`
-- `scheme_is` (function) `src/webext.c:108` `static int scheme_is(const url_parts *u, const char *s)`
-- `web_scheme` (function) `src/webext.c:110` `static int web_scheme(const url_parts *u)`
-- `wx_match_pattern` (function) `src/webext.c:114` `int wx_match_pattern(const char *pattern, const char *url)`
-- `wx_glob` (function) `src/webext.c:161` `int wx_glob(const char *glob, const char *url)`
-- `url_no_fragment` (function) `src/webext.c:166` `static size_t url_no_fragment(const char *url)`
-- `any_pattern` (function) `src/webext.c:168` `static int any_pattern(const wx_list *l, const char *url)`
-- `any_glob` (function) `src/webext.c:173` `static int any_glob(const wx_list *l, const char *url)`
-- `wx_cscript_applies` (function) `src/webext.c:182` `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame)`
-- `cscript_free` (function) `src/webext.c:220` `static void cscript_free(wx_cscript *c)`
-- `read_cscript` (function) `src/webext.c:226` `static int read_cscript(const jsl_doc *d, int o, wx_cscript *c)`
-- `sanitized_id` (function) `src/webext.c:248` `static char *sanitized_id(const char *s, int braces)`
-- `text_field` (function) `src/webext.c:262` `static char *text_field(const jsl_doc *d, int root, const char *key)`
-- `gecko_id` (function) `src/webext.c:269` `static const char *gecko_id(const jsl_doc *d, int root)`
-- `wx_manifest_free` (function) `src/webext.c:279` `void wx_manifest_free(wx_manifest *m)`
-- `has_permission` (function) `src/webext.c:292` `static int has_permission(const jsl_doc *d, int root, const char *a, const char *b)`
-- `read_dnr` (function) `src/webext.c:304` `static int read_dnr(const jsl_doc *d, int root, wx_manifest *m)` -- The declared static rulesets of declarative_net_request, with their ids and which are enabled * (the first...
-- `wx_manifest_parse` (function) `src/webext.c:361` `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
-- `name_char` (function) `src/webext.c:403` `static int name_char(char c)`
-- `message_of` (function) `src/webext.c:407` `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
-- `wx_i18n_expand` (function) `src/webext.c:417` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
-- `le32` (function) `src/webext.c:448` `static void le32(uint8_t *p, uint32_t v)`
-- `rd32` (function) `src/webext.c:449` `static uint32_t rd32(const uint8_t *p)`
-- `wx_buf_init` (function) `src/webext.c:451` `void wx_buf_init(wx_buf *b)`
-- `wx_buf_free` (function) `src/webext.c:453` `void wx_buf_free(wx_buf *b)`
-- `wx_buf_add` (function) `src/webext.c:455` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
-- `wx_buf_mark` (function) `src/webext.c:483` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
-- `wx_buf_rollback` (function) `src/webext.c:488` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
-- `wx_buf_take` (function) `src/webext.c:494` `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
-- `wx_bundle_ext_mask` (function) `src/webext.c:505` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n)`
-- `wx_bundle_decode` (function) `src/webext.c:522` `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
-- `sput` (function) `src/webext.c:698` `static void sput(sbuf *s, const char *t, size_t l)`
-- `ident_ok` (function) `src/webext.c:716` `static int ident_ok(const char *c)`
-- `wx_js_program_ch` (function) `src/webext.c:725` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at,
-          ...`
-- `SLIT` (function) `src/webext.c:738` `SLIT(&s, "(function()`
-- `wx_js_program` (function) `src/webext.c:766` `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
-
-## src/webext_store.c
-Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/req_meta.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`
-- `read_beneath` (function) `src/webext_store.c:75` `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)` -- Opens rel (a wx_path_ok path) beneath dirfd without following any symlink, and reads it * whole when it is a regular...
-- `src_read` (function) `src/webext_store.c:120` `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
-- `files_free` (function) `src/webext_store.c:129` `static void files_free(wxs_file *f, size_t n)`
-- `entries_free` (function) `src/webext_store.c:137` `static void entries_free(wxs_entry *en, const wx_manifest *m)`
-- `dyn_free` (function) `src/webext_store.c:145` `static void dyn_free(wxs_dyn *d)`
-- `ext_free` (function) `src/webext_store.c:152` `static void ext_free(wxs_ext *x)`
-- `read_list` (function) `src/webext_store.c:168` `static wxs_file *read_list(const wxs_src *src, const wx_list *l)`
-- `messages_of` (function) `src/webext_store.c:181` `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)` -- static wxs_file *read_list(const wxs_src *src, const wx_list *l) { if (l->n == 0) return NULL; wxs_file *f =...
-- `package_suffix` (function) `src/webext_store.c:198` `static const char *package_suffix(const char *name)`
-- `src_close` (function) `src/webext_store.c:235` `static void src_close(wxs_src *src, char *pkg)`
-- `net_build` (function) `src/webext_store.c:243` `static dnr_engine *net_build(const wxs_store *s, int verbose)` -- A new engine from every extension's enabled rulesets and run-time rules (spec/dnr.md 1b), * read again from its package.
-- `war_extend` (function) `src/webext_store.c:267` `static void war_extend(wxs_store *s, const dnr_engine *e)` -- The files the engine's redirects name, read from each package and appended to its table. * Only this (the writer)...
-- `net_start` (function) `src/webext_store.c:292` `static void net_start(wxs_store *s)` -- char *b = src_read(&x->src, paths[k], WX_MAX_FILE_BYTES, &n); char *p = b ? strdup(paths[k]) : NULL; if (p == NULL)...
-- `load_one` (function) `src/webext_store.c:297` `static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x)`
-- `name_cmp` (function) `src/webext_store.c:366` `static int name_cmp(const void *a, const void *b)`
-- `load_into` (function) `src/webext_store.c:368` `static void load_into(wxs_store *s, const char *root)`
-- `store_new` (function) `src/webext_store.c:390` `static wxs_store *store_new(void)`
-- `wxs_load_root` (function) `src/webext_store.c:404` `wxs_store *wxs_load_root(const char *root)`
-- `wxs_load_dirs` (function) `src/webext_store.c:412` `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
-- `wxs_count` (function) `src/webext_store.c:425` `size_t wxs_count(const wxs_store *s)`
-- `wxs_id` (function) `src/webext_store.c:426` `const char *wxs_id(const wxs_store *s, size_t i)`
-- `wxs_name` (function) `src/webext_store.c:427` `const char *wxs_name(const wxs_store *s, size_t i)`
-- `wxs_bundle_for` (function) `src/webext_store.c:447` `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
-- `wxs_styles` (function) `src/webext_store.c:468` `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
-- `wxs_ext_applies` (function) `src/webext_store.c:479` `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame)`
-- `wxs_manifest_json` (function) `src/webext_store.c:488` `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len)`
-- `wxs_set_dynamic` (function) `src/webext_store.c:495` `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len)`
-- `dnr_type_of` (function) `src/webext_store.c:531` `static dnr_type dnr_type_of(int dest)`
-- `wxs_net_decide` (function) `src/webext_store.c:547` `dnr_result wxs_net_decide(const wxs_store *s, const char *url, const char *initiator, int dest, c...`
-- `wxs_redirect_body` (function) `src/webext_store.c:557` `const char *wxs_redirect_body(const wxs_store *s, int ext, const char *path, size_t *len)`
-- `wxs_mime_of` (function) `src/webext_store.c:570` `const char *wxs_mime_of(const char *path)`
-- `wxs_net_rule_count` (function) `src/webext_store.c:586` `size_t wxs_net_rule_count(const wxs_store *s)`
-- `wxs_set_net` (function) `src/webext_store.c:595` `int wxs_set_net(wxs_store *s, size_t ext, const char *enabled_ids, size_t ids_len,
-              ...`
-- `wxs_free` (function) `src/webext_store.c:641` `void wxs_free(wxs_store *s)`
-- `wxs_ext_id` (function) `src/webext_store.c:653` `const char *wxs_ext_id(const wxs_store *s, size_t ext)`
-- `wxs_read` (function) `src/webext_store.c:657` `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len)`
-- `wxs_bg_bundle` (function) `src/webext_store.c:666` `uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len)`
-- `wxs_bg_doc` (function) `src/webext_store.c:683` `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len)`
-- `wxs_apply_api` (function) `src/webext_store.c:716` `int wxs_apply_api(wxs_store *s, const xa_state *api, size_t ext, const xa_result *res)`
 
 
 Next: [API_p20.md](API_p20.md)

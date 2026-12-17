@@ -1,6 +1,111 @@
 # Subsystem: src (page 5 of 15)
 Previous: [KB_src_p4.md](KB_src_p4.md)
 
+## src/dom.c
+- Doc: to_lower_buf: #include <stdint.h> #include <stdlib.h> #include <string.h> #include...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `sm_entry` (struct, line 55)
+  - `strmap` (struct, line 64)
+  - `pm_entry` (struct, line 154)
+  - `ptrmap` (struct, line 160)
+  - `dom_index` (struct, line 220)
+  - `ih_block` (struct, line 918)
+  - `ih_acc` (struct, line 923)
+  - `to_lower_buf` (function, line 33) `static int to_lower_buf(const char *s, size_t n, char *out, size_t outcap)`
+  - `ptr_hash` (function, line 45) `static size_t ptr_hash(const void *p)`
+  - `sm_entry_append` (function, line 70) `static int sm_entry_append(sm_entry *e, dom_node_id id)`
+  - `sm_grow` (function, line 82) `static int sm_grow(strmap *m)`
+  - `sm_put` (function, line 99) `static int sm_put(strmap *m, const char *key, size_t klen, dom_node_id id)`
+  - `sm_find` (function, line 127) `static const sm_entry *sm_find(const strmap *m, const char *key, size_t klen)`
+  - `sm_free` (function, line 139) `static void sm_free(strmap *m)`
+  - `pm_grow` (function, line 166) `static int pm_grow(ptrmap *m)`
+  - `pm_put` (function, line 183) `static int pm_put(ptrmap *m, const void *key, dom_node_id id)`
+  - `pm_get` (function, line 200) `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)`
+  - `pm_free` (function, line 211) `static void pm_free(ptrmap *m)`
+  - `node_next` (function, line 236) `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)`
+  - `valid` (function, line 246) `static int valid(const dom_index *idx, dom_node_id n)`
+  - `index_element` (function, line 258) `static int index_element(dom_index *idx, lxb_dom_element_t *el, dom_node_id id)`
+  - `dom_build` (function, line 295) `dom_status dom_build(const hp_document *doc, dom_index **out)`
+  - `dom_free` (function, line 337) `void dom_free(dom_index *idx)`
+  - `dom_mutation_count` (function, line 349) `uint64_t dom_mutation_count(const dom_index *idx)`
+  - `dom_note_repaint` (function, line 353) `void dom_note_repaint(dom_index *idx)`
+  - `dom_node_count` (function, line 357) `size_t dom_node_count(const dom_index *idx)`
+  - `node_in_document` (function, line 365) `static int node_in_document(const lxb_dom_node_t *node)`
+  - `dom_get_element_by_id` (function, line 371) `dom_node_id dom_get_element_by_id(const dom_index *idx, const char *id)`
+  - `dom_is_connected` (function, line 377) `int dom_is_connected(const dom_index *idx, dom_node_id node)`
+  - `dom_get_connected_by_id` (function, line 381) `dom_node_id dom_get_connected_by_id(const dom_index *idx, const char *id)`
+  - `copy_ids` (function, line 404) `static size_t copy_ids(const sm_entry *e, dom_node_id *out, size_t cap)`
+  - `dom_live_by_tag` (function, line 411) `size_t dom_live_by_tag(const dom_index *idx, const char *tag, dom_node_id *out, size_t cap)`
+  - `dom_get_by_tag` (function, line 429) `size_t dom_get_by_tag(const dom_index *idx, const char *tag,
+                      dom_node_id *o...`
+  - `dom_get_by_class` (function, line 438) `size_t dom_get_by_class(const dom_index *idx, const char *cls,
+                        dom_node_i...`
+  - `id_of` (function, line 451) `static dom_node_id id_of(const dom_index *idx, const lxb_dom_node_t *node)`
+  - `parse_selector_list` (function, line 461) `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)`
+  - `node_matches_any` (function, line 503) `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,
+         ...`
+  - `count` (function, line 512) `* count (may exceed cap), and returns DOM_NODE_NONE. */
+static dom_node_id qs_walk(const dom_inde...`
+  - `dom_query_selector` (function, line 542) `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,
+                          ...`
+  - `dom_query_selector_all` (function, line 551) `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,
+                           ...`
+  - `dom_matches` (function, line 562) `int dom_matches(const dom_index *idx, dom_node_id node, const char *selector)`
+  - `dom_closest` (function, line 571) `dom_node_id dom_closest(const dom_index *idx, dom_node_id node,
+                        const cha...`
+  - `dom_document_position` (function, line 587) `size_t dom_document_position(const dom_index *idx, dom_node_id node)`
+  - `dom_precedes` (function, line 592) `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)`
+  - `dom_node_at` (function, line 597) `dom_node_id dom_node_at(const dom_index *idx, size_t position)`
+  - `dom_parent` (function, line 602) `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)`
+  - `dom_first_child` (function, line 612) `dom_node_id dom_first_child(const dom_index *idx, dom_node_id node)`
+  - `dom_next_sibling` (function, line 620) `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)`
+  - `dom_tag_name` (function, line 628) `const char *dom_tag_name(const dom_index *idx, dom_node_id node, size_t *len)`
+  - `dom_get_attribute` (function, line 639) `const char *dom_get_attribute(const dom_index *idx, dom_node_id node,
+                           ...`
+  - `dom_attribute_names` (function, line 661) `size_t dom_attribute_names(const dom_index *idx, dom_node_id node,
+                           con...`
+  - `dom_text_content` (function, line 679) `const char *dom_text_content(dom_index *idx, dom_node_id node, size_t *len)`
+  - `dom_document_title` (function, line 705) `const char *dom_document_title(const dom_index *idx, size_t *len)`
+  - `dom_set_text_content` (function, line 718) `dom_status dom_set_text_content(dom_index *idx, dom_node_id node,
+                               ...`
+  - `dom_set_document_title` (function, line 753) `dom_status dom_set_document_title(dom_index *idx, const char *text, size_t len)`
+  - `idx_push` (function, line 765) `static dom_status idx_push(dom_index *idx, lxb_dom_node_t *node, dom_node_id *out_id)`
+  - `dom_create_element` (function, line 783) `dom_status dom_create_element(dom_index *idx, const char *tag, dom_node_id *out_id)`
+  - `dom_append_child` (function, line 803) `dom_status dom_append_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+  - `dom_remove_child` (function, line 818) `dom_status dom_remove_child(dom_index *idx, dom_node_id parent, dom_node_id child)`
+  - `dom_set_attribute` (function, line 827) `dom_status dom_set_attribute(dom_index *idx, dom_node_id node,
+                             const...`
+  - `dom_remove_attribute` (function, line 857) `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)`
+  - `index_subtree` (function, line 867) `static dom_status index_subtree(dom_index *idx, lxb_dom_node_t *sub)`
+  - `dom_set_inner_html` (function, line 877) `dom_status dom_set_inner_html(dom_index *idx, dom_node_id node,
+                              con...`
+  - `ih_append` (function, line 931) `static lxb_status_t ih_append(const lxb_char_t *data, size_t len, void *ctx)`
+  - `ih_free` (function, line 958) `static void ih_free(ih_acc *a)`
+  - `dom_get_inner_html` (function, line 985) `dom_status dom_get_inner_html(const dom_index *idx, dom_node_id node,
+                           ...`
+  - `dom_insert_before` (function, line 1015) `dom_status dom_insert_before(dom_index *idx, dom_node_id parent, dom_node_id child,
+             ...`
+  - `dom_clone_node` (function, line 1033) `dom_status dom_clone_node(dom_index *idx, dom_node_id node, int deep, dom_node_id *out_id)`
+  - `dom_move_children` (function, line 1047) `dom_status dom_move_children(dom_index *idx, dom_node_id src, dom_node_id parent,
+               ...`
+  - `char_kind` (function, line 1081) `static int char_kind(const lxb_dom_node_t *n)`
+  - `handle_of` (function, line 1092) `static dom_node_id handle_of(dom_index *idx, lxb_dom_node_t *n)`
+  - `dom_node_kind` (function, line 1100) `int dom_node_kind(const dom_index *idx, dom_node_id node)`
+  - `dom_child_node` (function, line 1104) `dom_node_id dom_child_node(dom_index *idx, dom_node_id node, int last)`
+  - `dom_sibling_node` (function, line 1111) `dom_node_id dom_sibling_node(dom_index *idx, dom_node_id node, int prev)`
+  - `dom_create_char_node` (function, line 1118) `dom_status dom_create_char_node(dom_index *idx, int kind, const char *text, size_t len,
+         ...`
+  - `dom_handle_of_native` (function, line 1132) `dom_node_id dom_handle_of_native(dom_index *idx, const void *native)`
+  - `dom_native_node` (function, line 1138) `const void *dom_native_node(const dom_index *idx, dom_node_id node)`
+  - `dom_take_template_content` (function, line 1142) `dom_status dom_take_template_content(dom_index *idx, dom_node_id tmpl, dom_node_id holder)`
+  - `dom_set_custom_defined` (function, line 1160) `dom_status dom_set_custom_defined(dom_index *idx, dom_node_id node)`
+  - `_POSIX_C_SOURCE` (macro, line 11) `#define _POSIX_C_SOURCE`
+  - `DOM_QS_MAX_SELECTORS` (macro, line 448) `#define DOM_QS_MAX_SELECTORS`
+  - `IH_BLOCK_SIZE` (macro, line 916) `#define IH_BLOCK_SIZE`
+- Depends on: `include/css_chain.h`, `include/css_select.h`, `include/dom.h`, `include/html_parse.h`, `include/util.h`
+
 ## src/dom_debug.c
 - Doc: dd_cursor: Bounded write cursor: `pos` bytes are committed to `out` (always leaving room for the...
 - Layer: utility
@@ -69,102 +174,102 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
 - Layer: presentation
 - Language: c
 - Symbols:
-  - `xb` (struct, line 15)
-  - `xa_kv` (struct, line 49)
-  - `xa_area` (struct, line 50)
-  - `xa_sl` (struct, line 51)
-  - `xa_cs` (struct, line 53)
-  - `xa_rule` (struct, line 60)
-  - `xa_rules` (struct, line 61)
-  - `xa_ext` (struct, line 63)
-  - `xa_tabrec` (struct, line 74)
-  - `xa_state` (struct, line 76)
-  - `id` (type_alias, line 59) `typedef struct xa_rule { long id;`
-  - `on` (type_alias, line 62) `typedef struct xa_ext { int on;`
-  - `id` (type_alias, line 73) `typedef struct xa_tabrec { uint32_t id;`
-  - `put` (function, line 17) `static void put(xb *b, const char *s, size_t l)`
-  - `puts_` (function, line 33) `static void puts_(xb *b, const char *s)`
-  - `put_str` (function, line 35) `static void put_str(xb *b, const char *s, size_t l)`
-  - `dupn` (function, line 78) `static char *dupn(const char *s, size_t n)`
-  - `sl_free` (function, line 87) `static void sl_free(xa_sl *l)`
-  - `sl_add` (function, line 94) `static int sl_add(xa_sl *l, const char *s, size_t n)`
-  - `sl_has` (function, line 103) `static int sl_has(const xa_sl *l, const char *s)`
-  - `sl_from` (function, line 109) `static int sl_from(const jsl_doc *d, int node, xa_sl *l)`
-  - `put_sl` (function, line 120) `static void put_sl(xb *b, const xa_sl *l)`
-  - `area_free` (function, line 126) `static void area_free(xa_area *a)`
-  - `cs_free` (function, line 132) `static void cs_free(xa_cs *c)`
-  - `rules_free` (function, line 141) `static void rules_free(xa_rules *r)`
-  - `ext_clear` (function, line 148) `static void ext_clear(xa_ext *x)`
-  - `xa_new` (function, line 161) `xa_state *xa_new(void)`
-  - `xa_free` (function, line 163) `void xa_free(xa_state *s)`
-  - `is_origin` (function, line 171) `static int is_origin(const char *p)`
-  - `xa_add_ext` (function, line 175) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)`
-  - `ok_json` (function, line 213) `static void ok_json(xa_result *o, xb *b)`
-  - `fail` (function, line 219) `static int fail(xa_result *o, const char *msg)`
-  - `answer` (function, line 228) `static int answer(xa_result *o, const char *json)`
-  - `answer_b` (function, line 236) `static int answer_b(xa_result *o, xb *b)`
-  - `area_find` (function, line 244) `static long area_find(const xa_area *a, const char *k, size_t kl)`
-  - `put_kv` (function, line 250) `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)`
-  - `st_get` (function, line 258) `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
-  - `put_change` (function, line 296) `static void put_change(xb *ch, const char *k, size_t kl, const char *ov, size_t ol, const char *n...`
-  - `st_set` (function, line 306) `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
-  - `area_drop` (function, line 355) `static void area_drop(xa_area *a, long i)`
-  - `st_remove` (function, line 363) `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
-  - `st_op` (function, line 378) `static int st_op(xa_area *a, const char *what, const jsl_doc *d, int a0, xa_result *o, xb *ch)`
-  - `storage` (function, line 386) `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-  - `covers` (function, line 430) `static int covers(const xa_sl *origins, const char *want)`
-  - `permissions` (function, line 448) `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-  - `rules_has` (function, line 467) `static int rules_has(const xa_rules *r, long id)`
-  - `rules_get` (function, line 472) `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)`
-  - `rules_update` (function, line 490) `static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o)`
-  - `dnr` (function, line 541) `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-  - `cs_find` (function, line 588) `static long cs_find(const xa_ext *x, const char *id)`
-  - `cs_take` (function, line 594) `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)`
-  - `put_cs` (function, line 621) `static void put_cs(xb *b, const xa_cs *c, int manifest)`
-  - `cs_register` (function, line 644) `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)`
-  - `wanted` (function, line 696) `static int wanted(const jsl_doc *d, int filter, const char *id)`
-  - `inject` (function, line 708) `static int inject(const jsl_doc *d, int det, int css, xa_result *o)`
-  - `scripting` (function, line 754) `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
-  - `tab_visible` (function, line 794) `static int tab_visible(const xa_ext *x, const char *url)`
-  - `put_tab` (function, line 801) `static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t)`
-  - `tab_passes` (function, line 817) `static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int q)`
-  - `tabs` (function, line 843) `static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args,...`
-  - `xa_set_tabs` (function, line 874) `int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)`
-  - `xa_call` (function, line 894) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)`
-  - `xa_wire` (function, line 926) `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
+  - `xb` (struct, line 16)
+  - `xa_kv` (struct, line 50)
+  - `xa_area` (struct, line 51)
+  - `xa_sl` (struct, line 52)
+  - `xa_cs` (struct, line 54)
+  - `xa_rule` (struct, line 61)
+  - `xa_rules` (struct, line 62)
+  - `xa_ext` (struct, line 64)
+  - `xa_tabrec` (struct, line 75)
+  - `xa_state` (struct, line 77)
+  - `id` (type_alias, line 60) `typedef struct xa_rule { long id;`
+  - `on` (type_alias, line 63) `typedef struct xa_ext { int on;`
+  - `id` (type_alias, line 74) `typedef struct xa_tabrec { uint32_t id;`
+  - `put` (function, line 18) `static void put(xb *b, const char *s, size_t l)`
+  - `puts_` (function, line 34) `static void puts_(xb *b, const char *s)`
+  - `put_str` (function, line 36) `static void put_str(xb *b, const char *s, size_t l)`
+  - `dupn` (function, line 79) `static char *dupn(const char *s, size_t n)`
+  - `sl_free` (function, line 88) `static void sl_free(xa_sl *l)`
+  - `sl_add` (function, line 95) `static int sl_add(xa_sl *l, const char *s, size_t n)`
+  - `sl_has` (function, line 104) `static int sl_has(const xa_sl *l, const char *s)`
+  - `sl_from` (function, line 110) `static int sl_from(const jsl_doc *d, int node, xa_sl *l)`
+  - `put_sl` (function, line 121) `static void put_sl(xb *b, const xa_sl *l)`
+  - `area_free` (function, line 127) `static void area_free(xa_area *a)`
+  - `cs_free` (function, line 133) `static void cs_free(xa_cs *c)`
+  - `rules_free` (function, line 142) `static void rules_free(xa_rules *r)`
+  - `ext_clear` (function, line 149) `static void ext_clear(xa_ext *x)`
+  - `xa_new` (function, line 162) `xa_state *xa_new(void)`
+  - `xa_free` (function, line 164) `void xa_free(xa_state *s)`
+  - `is_origin` (function, line 172) `static int is_origin(const char *p)`
+  - `xa_add_ext` (function, line 176) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)`
+  - `ok_json` (function, line 214) `static void ok_json(xa_result *o, xb *b)`
+  - `fail` (function, line 220) `static int fail(xa_result *o, const char *msg)`
+  - `answer` (function, line 229) `static int answer(xa_result *o, const char *json)`
+  - `answer_b` (function, line 237) `static int answer_b(xa_result *o, xb *b)`
+  - `area_find` (function, line 245) `static long area_find(const xa_area *a, const char *k, size_t kl)`
+  - `put_kv` (function, line 251) `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)`
+  - `st_get` (function, line 259) `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
+  - `put_change` (function, line 297) `static void put_change(xb *ch, const char *k, size_t kl, const char *ov, size_t ol, const char *n...`
+  - `st_set` (function, line 307) `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
+  - `area_drop` (function, line 356) `static void area_drop(xa_area *a, long i)`
+  - `st_remove` (function, line 364) `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o, xb *ch)`
+  - `st_op` (function, line 379) `static int st_op(xa_area *a, const char *what, const jsl_doc *d, int a0, xa_result *o, xb *ch)`
+  - `storage` (function, line 387) `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `covers` (function, line 431) `static int covers(const xa_sl *origins, const char *want)`
+  - `permissions` (function, line 449) `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `rules_has` (function, line 468) `static int rules_has(const xa_rules *r, long id)`
+  - `rules_get` (function, line 473) `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)`
+  - `is_regex_rule` (function, line 491) `static int is_regex_rule(const char *json)`
+  - `rules_update` (function, line 494) `static int rules_update(xa_rules *r, const xa_rules *other, const jsl_doc *d, int opt, xa_result *o)`
+  - `dnr` (function, line 556) `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `cs_find` (function, line 613) `static long cs_find(const xa_ext *x, const char *id)`
+  - `cs_take` (function, line 619) `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)`
+  - `put_cs` (function, line 646) `static void put_cs(xb *b, const xa_cs *c, int manifest)`
+  - `cs_register` (function, line 669) `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)`
+  - `wanted` (function, line 721) `static int wanted(const jsl_doc *d, int filter, const char *id)`
+  - `inject` (function, line 733) `static int inject(const jsl_doc *d, int det, int css, xa_result *o)`
+  - `scripting` (function, line 779) `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `tab_visible` (function, line 819) `static int tab_visible(const xa_ext *x, const char *url)`
+  - `put_tab` (function, line 826) `static void put_tab(xb *b, const xa_ext *x, const xa_tabrec *t)`
+  - `tab_passes` (function, line 842) `static int tab_passes(const xa_ext *x, const xa_tabrec *t, const jsl_doc *d, int q)`
+  - `tabs` (function, line 868) `static int tabs(const xa_state *s, const xa_ext *x, const char *what, const jsl_doc *d, int args,...`
+  - `xa_set_tabs` (function, line 899) `int xa_set_tabs(xa_state *s, const xa_tab *t, size_t n)`
+  - `xa_call` (function, line 919) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)`
+  - `xa_wire` (function, line 951) `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
    ...`
-  - `xa_inject_message` (function, line 970) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)`
-  - `xa_result_free` (function, line 982) `void xa_result_free(xa_result *r)`
-  - `xa_scripts_manifest` (function, line 991) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
-  - `xa_net_state` (function, line 1004) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...`
-  - `put_u32` (function, line 1040) `static void put_u32(xb *b, size_t v)`
-  - `get_u32` (function, line 1045) `static uint32_t get_u32(const uint8_t *p)`
-  - `xa_storage_dump` (function, line 1049) `uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)`
-  - `xa_storage_restore` (function, line 1072) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)`
-  - `XA_IMG_MAGIC` (macro, line 1038) `#define XA_IMG_MAGIC`
-- Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/webext.h`
+  - `xa_inject_message` (function, line 995) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)`
+  - `xa_result_free` (function, line 1007) `void xa_result_free(xa_result *r)`
+  - `xa_scripts_manifest` (function, line 1016) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
+  - `xa_net_state` (function, line 1029) `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size...`
+  - `put_u32` (function, line 1065) `static void put_u32(xb *b, size_t v)`
+  - `get_u32` (function, line 1070) `static uint32_t get_u32(const uint8_t *p)`
+  - `xa_storage_dump` (function, line 1074) `uint8_t *xa_storage_dump(const xa_state *s, uint16_t ext, size_t *len)`
+  - `xa_storage_restore` (function, line 1097) `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len)`
+  - `XA_IMG_MAGIC` (macro, line 1063) `#define XA_IMG_MAGIC`
+- Depends on: `include/dnr_regex.h`, `include/ext_api.h`, `include/json_lite.h`, `include/webext.h`
 
 ## src/ext_host.c
 - Doc: emit_locked: int             efd; xh_host        *h[WX_MAX_EXTS]; size_t          n; xh_out...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `xh_msg` (struct, line 22)
-  - `xh_host` (struct, line 24)
-  - `xh_group` (struct, line 42)
-  - `now_ms` (function, line 54) `static uint64_t now_ms(void)`
-  - `emit_locked` (function, line 61) `static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)`
-  - `collect` (function, line 79) `static int collect(xh_host *h, tab_page *p)`
-  - `host_main` (function, line 126) `static void *host_main(void *arg)`
-  - `xh_group_start` (function, line 201) `xh_group *xh_group_start(const wxs_store *s, int verbose)`
-  - `xh_group_fd` (function, line 235) `int xh_group_fd(const xh_group *g)`
-  - `host_of` (function, line 237) `static xh_host *host_of(const xh_group *g, uint16_t ext)`
-  - `xh_group_has` (function, line 243) `int xh_group_has(const xh_group *g, uint16_t ext)`
-  - `xh_group_post` (function, line 252) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)`
-  - `xh_group_take` (function, line 267) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)`
-  - `xh_group_free` (function, line 282) `void xh_group_free(xh_group *g)`
+  - `xh_msg` (struct, line 27)
+  - `xh_host` (struct, line 29)
+  - `xh_group` (struct, line 47)
+  - `now_ms` (function, line 59) `static uint64_t now_ms(void)`
+  - `emit_locked` (function, line 66) `static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)`
+  - `host_main` (function, line 138) `static void *host_main(void *arg)`
+  - `xh_group_start` (function, line 221) `xh_group *xh_group_start(const wxs_store *s, int verbose)`
+  - `xh_group_fd` (function, line 255) `int xh_group_fd(const xh_group *g)`
+  - `host_of` (function, line 257) `static xh_host *host_of(const xh_group *g, uint16_t ext)`
+  - `xh_group_has` (function, line 263) `int xh_group_has(const xh_group *g, uint16_t ext)`
+  - `xh_group_post` (function, line 272) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)`
+  - `xh_group_take` (function, line 287) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)`
+  - `xh_group_free` (function, line 302) `void xh_group_free(xh_group *g)`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-- Depends on: `include/ext_host.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
+- Depends on: `include/ext_host.h`, `include/js_ext.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
 
 ## src/ext_msg.c
 - Doc: json_str: char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32...
@@ -373,116 +478,6 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `TFHD_DESC_INDEX` (macro, line 16) `#define TFHD_DESC_INDEX`
   - `TFHD_DURATION` (macro, line 17) `#define TFHD_DURATION`
 - Depends on: `include/fmp4.h`
-
-## src/form.c
-- Doc: put_char: No I/O, no global state.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `put_char` (function, line 17) `static int put_char(char *out, size_t outsz, size_t *pos, char c)`
-  - `enc_component` (function, line 25) `static int enc_component(const char *s, char *out, size_t outsz, size_t *pos)`
-  - `fm_encode` (function, line 43) `fm_status fm_encode(const fm_field *fields, size_t n,
-                    char *out, size_t outsz...`
-  - `copy_fit` (function, line 66) `static int copy_fit(char *dst, size_t dstsz, const char *src)`
-  - `clean_action` (function, line 75) `static int clean_action(const char *action, char *out, size_t outsz)`
-  - `strip_query` (function, line 93) `static void strip_query(char *url)`
-  - `resolve_target` (function, line 101) `static fm_block_reason resolve_target(const char *base, const char *act,
-                        ...`
-  - `fm_build` (function, line 120) `fm_status fm_build(const char *base, const char *action, fm_method method,
-                   con...`
-- Depends on: `include/form.h`
-
-## src/frame_broker.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `lc` (function, line 9) `static char lc(char c)`
-  - `host_char_ok` (function, line 11) `static int host_char_ok(char c)`
-  - `fbk_origin_of` (function, line 15) `int fbk_origin_of(const char *url, char *out, size_t cap)`
-  - `fbk_init` (function, line 54) `int fbk_init(fbk_table *t, const char *top_url)`
-  - `live` (function, line 63) `static int live(const fbk_table *t, int id)`
-  - `fbk_add` (function, line 67) `int fbk_add(fbk_table *t, int parent, const char *url, int *out_id)`
-  - `fbk_set_url` (function, line 87) `int fbk_set_url(fbk_table *t, int id, const char *url)`
-  - `fbk_remove` (function, line 92) `void fbk_remove(fbk_table *t, int id)`
-  - `fbk_serial` (function, line 104) `int fbk_serial(const fbk_table *t, int id)`
-  - `fbk_origin` (function, line 108) `const char *fbk_origin(const fbk_table *t, int id)`
-  - `fbk_target_admits` (function, line 112) `int fbk_target_admits(const char *target, const char *snd, const char *recv)`
-  - `fbk_route` (function, line 122) `fbk_verdict fbk_route(const fbk_table *t, int from, fbk_rel rel, int child,
-                     ...`
-- Depends on: `include/frame_broker.h`
-
-## src/frame_clock.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fc_set_active` (function, line 16) `void fc_set_active(fc_clock *c, int active)`
-  - `fc_needs_tick` (function, line 21) `int fc_needs_tick(const fc_clock *c)`
-  - `fc_interval_ms` (function, line 26) `int fc_interval_ms(const fc_clock *c)`
-  - `FC_DEFAULT_INTERVAL_MS` (macro, line 8) `#define FC_DEFAULT_INTERVAL_MS`
-- Depends on: `include/frame_clock.h`
-
-## src/frame_host.c
-- Doc: fh_job: One frame load: fetch + confined worker + its first load.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fh_job` (struct, line 24)
-  - `fh_slot` (struct, line 45)
-  - `fh_host` (struct, line 65)
-  - `mu` (type_alias, line 24) `typedef struct fh_job { pthread_mutex_t mu;`
-  - `frame_result` (function, line 107) `static void frame_result(fh_host *h, int id, tab_page *pg)`
-  - `settle_frame` (function, line 124) `static void settle_frame(fh_host *h, int id)`
-  - `fh_new` (function, line 135) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
-                fh_top_...`
-  - `fh_set_extensions` (function, line 148) `void fh_set_extensions(fh_host *h, const struct wxs_store *s)`
-  - `fh_set_media_decoder` (function, line 152) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn)`
-  - `fh_set_media_engine` (function, line 156) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)`
-  - `slot_close_engine` (function, line 163) `static void slot_close_engine(fh_host *h, fh_slot *sl)`
-  - `slot_release_view` (function, line 168) `static void slot_release_view(fh_slot *sl)`
-  - `job_destroy` (function, line 182) `static void job_destroy(fh_job *j)`
-  - `job_run` (function, line 195) `static void job_run(fh_job *j)`
-  - `job_main` (function, line 234) `static void *job_main(void *arg)`
-  - `job_abandon` (function, line 246) `static void job_abandon(fh_job *j)`
-  - `reap` (function, line 258) `static void reap(fh_host *h)`
-  - `fh_free` (function, line 278) `void fh_free(fh_host *h)`
-  - `fh_count` (function, line 294) `int fh_count(const fh_host *h)`
-  - `integrate` (function, line 317) `static void integrate(fh_host *h, fh_job *j)`
-  - `frame_names` (function, line 352) `static char *frame_names(const fh_host *h, int id)`
-  - `names_changed` (function, line 379) `static void names_changed(fh_host *h)`
-  - `sync_names` (function, line 383) `static void sync_names(fh_host *h, int id)`
-  - `collect_jobs` (function, line 433) `static int collect_jobs(fh_host *h)`
-  - `fh_set_async` (function, line 449) `void fh_set_async(fh_host *h, int on)`
-  - `find_child` (function, line 453) `static int find_child(const fh_host *h, int parent, int token)`
-  - `token_seen_by` (function, line 461) `static int token_seen_by(const fh_host *h, int dest, int from)`
-  - `uid_of` (function, line 467) `static uint32_t uid_of(const fh_host *h, int id)`
-  - `post_op` (function, line 488) `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
-  - `apply_ops` (function, line 546) `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
-  - `fh_apply_top` (function, line 577) `void fh_apply_top(fh_host *h, const tab_page *page)`
-  - `tick_frame` (function, line 585) `static int tick_frame(fh_host *h, int i, int elapsed_ms)`
-  - `fh_set_geometry` (function, line 620) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
-  - `fh_tick` (function, line 643) `int fh_tick(fh_host *h, int elapsed_ms)`
-  - `fh_generation` (function, line 663) `unsigned fh_generation(const fh_host *h)`
-  - `fh_console` (function, line 665) `const fb_buffer *fh_console(const fh_host *h)`
-  - `fh_frame_view` (function, line 667) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
-  - `fh_engine_at` (function, line 681) `void *fh_engine_at(const fh_host *h, int i)`
-  - `fh_frame_engine` (function, line 685) `void *fh_frame_engine(const fh_host *h, const char *url)`
-  - `fh_frame_video` (function, line 693) `const char *fh_frame_video(const fh_host *h, const char *url)`
-  - `fh_set_window_hooks` (function, line 705) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
-  - `slot_of_uid` (function, line 712) `static int slot_of_uid(const fh_host *h, uint32_t uid)`
-  - `fh_frame_uid` (function, line 719) `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
-  - `fh_window_url` (function, line 727) `const char *fh_window_url(const fh_host *h, uint32_t uid)`
-  - `fh_window_click` (function, line 732) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
-  - `fh_window_click_at` (function, line 736) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
-  - `fh_window_mouse` (function, line 749) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
-              ...`
-  - `fh_window_key` (function, line 763) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
-  - `fh_set_port_hook` (function, line 778) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
-  - `fh_window_event` (function, line 785) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
-  - `thread` (function, line 22) `* thread (fh_set_async);`
-  - `deliver_to` (function, line 301) `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
-  - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
-  - `FH_SERIAL_BASE` (macro, line 88) `#define FH_SERIAL_BASE`
-- Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/freebug.h`, `include/req_meta.h`, `include/video_scan.h`, `include/webext_store.h`
 
 
 Next: [KB_src_p6.md](KB_src_p6.md)

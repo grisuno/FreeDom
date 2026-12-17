@@ -1,6 +1,18 @@
 # Subsystem: tests (page 5 of 11)
 Previous: [KB_tests_p4.md](KB_tests_p4.md)
 
+## tests/test_group_index.c
+- Doc: Tests for group_index (spec/group_index.md).
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_groups_stable_and_excludes_out_of_range` (function, line 10) `static void test_groups_stable_and_excludes_out_of_range(void **state)`
+  - `test_empty_input` (function, line 24) `static void test_empty_input(void **state)`
+  - `test_no_keys` (function, line 31) `static void test_no_keys(void **state)`
+  - `test_invalid_arguments` (function, line 40) `static void test_invalid_arguments(void **state)`
+  - `main` (function, line 50) `int main(void)`
+- Depends on: `include/group_index.h`
+
 ## tests/test_hls.c
 - Doc: test_unterminated_tag_stays_in_bounds: static void test_segment_single_packet_and_bmff(void...
 - Layer: testing

@@ -1,6 +1,84 @@
 # Subsystem: src (page 11 of 15)
 Previous: [KB_src_p10.md](KB_src_p10.md)
 
+## src/popup_link.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `pl_init` (function, line 10) `void pl_init(pl_table *t)`
+  - `find_popup` (function, line 14) `static const pl_link_entry *find_popup(const pl_table *t, uint32_t popup)`
+  - `find_token` (function, line 21) `static const pl_link_entry *find_token(const pl_table *t, uint32_t opener, int token)`
+  - `pl_link` (function, line 28) `int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token)`
+  - `pl_opener_of` (function, line 42) `int pl_opener_of(const pl_table *t, uint32_t popup_uid, uint32_t *opener_uid, int *token)`
+  - `pl_popup_of` (function, line 50) `uint32_t pl_popup_of(const pl_table *t, uint32_t opener_uid, int token)`
+  - `pl_route` (function, line 55) `int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t ...`
+  - `pl_gone` (function, line 65) `size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap)`
+- Depends on: `include/popup_link.h`
+
+## src/pq_seal.c
+- Doc: derive_key: pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out) { if (der ==...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `pqs_keys` (struct, line 19)
+  - `pqs_buf_free` (function, line 23) `void pqs_buf_free(uint8_t *buf, size_t len)`
+  - `pqs_free` (function, line 29) `void pqs_free(pqs_keys *k)`
+  - `keys_wrap` (function, line 35) `static pqs_keys *keys_wrap(EVP_PKEY *pkey)`
+  - `pqs_generate` (function, line 42) `pqs_status pqs_generate(pqs_keys **out)`
+  - `pqs_export` (function, line 55) `pqs_status pqs_export(const pqs_keys *k, uint8_t **der, size_t *len)`
+  - `pqs_import` (function, line 68) `pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out)`
+  - `derive_key` (function, line 81) `static int derive_key(const uint8_t ss[PQS_SS_LEN], const uint8_t wrap[LS_KEY_LEN],
+             ...`
+  - `pqs_seal` (function, line 106) `pqs_status pqs_seal(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],
+                    const ...`
+  - `pqs_open` (function, line 147) `pqs_status pqs_open(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],
+                    const ...`
+  - `PQS_SS_LEN` (macro, line 17) `#define PQS_SS_LEN`
+- Depends on: `include/pq_seal.h`
+
+## src/prefetch.c
+- Doc: ci_starts: static int is_ws(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' ||...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `attr_span` (struct, line 66)
+  - `is_ws` (function, line 27) `static int is_ws(char c)`
+  - `is_name_char` (function, line 31) `static int is_name_char(char c)`
+  - `lower` (function, line 36) `static int lower(int c)`
+  - `ci_starts` (function, line 41) `static int ci_starts(const char *p, const char *end, const char *kw)`
+  - `ci_find` (function, line 50) `static const char *ci_find(const char *p, const char *end, const char *kw)`
+  - `ci_eq_span` (function, line 59) `static int ci_eq_span(const char *s, size_t n, const char *kw)`
+  - `emit` (function, line 121) `static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen)`
+  - `pf_scan` (function, line 134) `int pf_scan(const char *html, size_t len, pf_list *out)`
+  - `pf_list_free` (function, line 203) `void pf_list_free(pf_list *l)`
+  - `js_ident_ch` (function, line 214) `static int js_ident_ch(char c)`
+  - `js_skip_ws` (function, line 219) `static size_t js_skip_ws(const char *s, size_t i, size_t n)`
+  - `js_skip_string` (function, line 226) `static size_t js_skip_string(const char *s, size_t i, size_t n)`
+  - `js_take_spec` (function, line 233) `static void js_take_spec(const char *s, size_t i, size_t n,
+                         char (*out)[...`
+  - `pf_scan_imports` (function, line 248) `size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap)`
+  - `pf_pool_add` (function, line 295) `int pf_pool_add(pf_pool *p, const char *url)`
+  - `pf_is_js` (function, line 319) `static int pf_is_js(const char *url, const char *ctype)`
+  - `pf_url_cb` (function, line 327) `static int pf_url_cb(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
+  - `pf_url_shaped` (function, line 332) `static int pf_url_shaped(const char *sp)`
+  - `pf_follow_imports` (function, line 341) `static void pf_follow_imports(pf_pool *p, const char *base, const char *body, size_t len)`
+  - `pf_worker` (function, line 357) `static void *pf_worker(void *arg)`
+  - `pf_pool_start` (function, line 397) `int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls,
+                  pf_fetch_f...`
+  - `pool_start` (function, line 404) `static int pool_start(pf_pool *p, const char *const *urls, const int *dests, size_t nurls,
+      ...`
+  - `pf_pool_take` (function, line 455) `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status,
+                 char **body,...`
+  - `pf_find_importmap` (function, line 494) `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n)`
+  - `pf_pool_start_page` (function, line 515) `int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url,
+          ...`
+  - `pf_pool_finish` (function, line 554) `void pf_pool_finish(pf_pool *p)`
+  - `pf_pooled_fetch` (function, line 575) `int pf_pooled_fetch(void *vctx, const char *method, const char *url,
+                    const ch...`
+  - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
+  - `PF_MAX_URL` (macro, line 25) `#define PF_MAX_URL`
+- Depends on: `include/import_map.h`, `include/prefetch.h`, `include/req_meta.h`, `include/url.h`
+
 ## src/prefs.c
 - Doc: url_valid: A representable URL: 1..PREFS_MAX_URL-1 bytes, no control bytes, no DEL. * Space is...
 - Layer: utility
@@ -415,86 +493,6 @@ static void gate_box_image_...`
   - `write_full` (function, line 40) `&& write_full(wfd, &tl, sizeof tl) == 0 && (tl == 0 || write_full(wfd, title, tl) == 0) && write_full(wfd, &xl...`
   - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
 - Depends on: `include/html_parse.h`, `include/os_sandbox.h`, `include/renderer.h`, `include/util.h`
-
-## src/req_meta.c
-- Doc: req_meta -- see include/req_meta.h and spec/req_meta.md.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `dest_row` (struct, line 14)
-  - `rqm_accept` (function, line 36) `const char *rqm_accept(rqm_dest d)`
-  - `rqm_dest_token` (function, line 37) `const char *rqm_dest_token(rqm_dest d)`
-  - `rqm_mode` (function, line 38) `const char *rqm_mode(rqm_dest d)`
-  - `rqm_priority` (function, line 39) `const char *rqm_priority(rqm_dest d)`
-  - `rqm_dest_line` (function, line 40) `const char *rqm_dest_line(rqm_dest d)`
-  - `rqm_is_navigation` (function, line 41) `int rqm_is_navigation(rqm_dest d)`
-  - `authority_of` (function, line 44) `static int authority_of(const char *url, const char **scheme, const char **a, const char **b)`
-  - `rqm_origin_of` (function, line 61) `int rqm_origin_of(const char *url, char *out, size_t cap)`
-  - `rqm_site_of` (function, line 86) `rqm_site rqm_site_of(const char *initiator, const char *target)`
-  - `rqm_site_token` (function, line 97) `const char *rqm_site_token(rqm_site s)`
-  - `origin_is_overlay` (function, line 108) `static int origin_is_overlay(const char *origin)`
-  - `origin_only` (function, line 117) `static int origin_only(const char *oi, char *out, size_t cap)`
-  - `full_url` (function, line 127) `static int full_url(const char *initiator, const char *oi, char *out, size_t cap)`
-  - `rqm_referer_policy` (function, line 143) `int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p,
-     ...`
-  - `rqm_referer` (function, line 170) `int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap)`
-  - `ws_char` (function, line 179) `static int ws_char(char c)`
-  - `rp_token` (function, line 182) `static rqm_rpolicy rp_token(const char *s, size_t n)`
-  - `rqm_rp_parse` (function, line 190) `rqm_rpolicy rqm_rp_parse(const char *s, size_t n)`
-  - `rqm_rp_meta` (function, line 204) `rqm_rpolicy rqm_rp_meta(const char *s, size_t n)`
-  - `attr_of` (function, line 220) `static int attr_of(const char *p, const char *e, const char *name, const char **v, size_t *vn)`
-  - `rqm_rp_from_html` (function, line 251) `rqm_rpolicy rqm_rp_from_html(const char *html, size_t n)`
-  - `rqm_origin` (function, line 282) `int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method,
-       ...`
-  - `rqm_take_dest` (function, line 302) `const char *rqm_take_dest(const char *block, rqm_dest *d)`
-  - `rqm_set_ask` (function, line 316) `rqm_ask rqm_set_ask(rqm_ask a)`
-  - `rqm_get_ask` (function, line 317) `rqm_ask rqm_get_ask(void)`
-  - `ACCEPT_DOC` (macro, line 9) `#define ACCEPT_DOC`
-  - `ACCEPT_IMAGE` (macro, line 10) `#define ACCEPT_IMAGE`
-  - `ACCEPT_FONT` (macro, line 11) `#define ACCEPT_FONT`
-  - `ACCEPT_MEDIA` (macro, line 12) `#define ACCEPT_MEDIA`
-- Depends on: `include/req_meta.h`, `include/request_policy.h`
-
-## src/request_policy.c
-- Doc: public_suffix_labels: Number of labels of the public suffix (eTLD) of a lowercased host...
-- Layer: business_logic
-- Language: c
-- Symbols:
-  - `lower` (function, line 22) `static char lower(char c)`
-  - `ci_starts_with` (function, line 26) `static int ci_starts_with(const char *s, const char *prefix)`
-  - `psl_cmp` (function, line 36) `static int psl_cmp(const void *key, const void *elem)`
-  - `psl_in` (function, line 40) `static int psl_in(const char *const *arr, size_t n, const char *key)`
-  - `public_suffix_labels` (function, line 48) `static size_t public_suffix_labels(const char *host, const size_t *off, size_t n)`
-  - `rp_host_of` (function, line 76) `int rp_host_of(const char *url, char *out, size_t out_size)`
-  - `rp_site_of` (function, line 102) `int rp_site_of(const char *host, char *out, size_t out_size)`
-  - `rp_same_site` (function, line 134) `int rp_same_site(const char *top_level_url, const char *request_url)`
-  - `rp_evaluate` (function, line 143) `rp_decision rp_evaluate(const char *top_level_url, const char *request_url)`
-  - `hdr_lower` (function, line 162) `static int hdr_lower(int c)`
-  - `hdr_name_ieq` (function, line 164) `static int hdr_name_ieq(const char *a, size_t alen, const char *lit)`
-  - `hdr_name_has_prefix` (function, line 171) `static int hdr_name_has_prefix(const char *a, size_t alen, const char *lit)`
-  - `hdr_token_char` (function, line 178) `static int hdr_token_char(unsigned char c)`
-  - `hdr_forbidden` (function, line 184) `static int hdr_forbidden(const char *n, size_t len)`
-  - `rp_sanitize_request_headers` (function, line 197) `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap)`
-  - `RP_MAX_HOST` (macro, line 17) `#define RP_MAX_HOST`
-  - `RP_MAX_LABELS` (macro, line 18) `#define RP_MAX_LABELS`
-- Depends on: `include/psl_data.h`, `include/request_policy.h`
-
-## src/scroll_req.c
-- Doc: element_scroll: The element's scroll for one block alignment inside the optimal viewing region *...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `clamp_coord` (function, line 10) `static int32_t clamp_coord(double v)`
-  - `clamp_count` (function, line 17) `static int32_t clamp_count(size_t n)`
-  - `srq_encode` (function, line 21) `void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N])`
-  - `coord_ok` (function, line 33) `static int coord_ok(int32_t v)`
-  - `srq_decode` (function, line 37) `int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out)`
-  - `element_scroll` (function, line 60) `static double element_scroll(int block, double cur, double h, double pt, double pb,
-             ...`
-  - `srq_target` (function, line 80) `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom,
-            ...`
-  - `srq_smooth` (function, line 110) `int srq_smooth(const srq_req *r, int root_smooth)`
-- Depends on: `include/scroll_req.h`
 
 
 Next: [KB_src_p12.md](KB_src_p12.md)

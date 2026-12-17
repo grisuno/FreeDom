@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"blockdPuarty"}},{"id":1,"priority":2,"action":{"type":"allow"},"condition":{"requestDomains":["x.ads.test"]}},{"id":3,"action":{"type":"allow"},"cont":{"urlFilter":"/lib*.js|"}}]
+https://x.ads.telib1.js?q
+h//s:ptta.ssl./p
+

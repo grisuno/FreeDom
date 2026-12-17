@@ -1,0 +1,2 @@
+[{"id":1,"action":{"type":"block"},"condition":{"requestDomains":["x.a"]}},{"n":{"urlFilter":"b*.js|"}}]
+https:{"id":0,

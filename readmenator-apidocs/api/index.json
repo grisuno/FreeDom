@@ -2,11 +2,11 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 531,
-  "entities": 7613,
+  "modules": 534,
+  "entities": 7649,
   "languages": {
-   "c": 313,
-   "h": 190,
+   "c": 315,
+   "h": 191,
    "inc": 3,
    "js": 1,
    "py": 19,
@@ -15,23 +15,23 @@
   "kinds": {
    "class": 4,
    "constant": 40,
-   "enum": 198,
-   "function": 4761,
-   "macro": 1257,
+   "enum": 199,
+   "function": 4768,
+   "macro": 1269,
    "method": 29,
-   "module": 531,
-   "struct": 494,
-   "type_alias": 278,
+   "module": 534,
+   "struct": 502,
+   "type_alias": 283,
    "variable": 21
   },
   "truncated": false,
-  "skipped_files": 149,
+  "skipped_files": 150,
   "privacy_mode": false
  },
  "coverage": {
   "overall": {
-   "documented": 3134,
-   "total": 7552,
+   "documented": 3147,
+   "total": 7588,
    "percent": 41.5
   },
   "by_kind": {
@@ -42,18 +42,18 @@
    },
    "enum": {
     "documented": 82,
-    "total": 198,
-    "percent": 41.4
+    "total": 199,
+    "percent": 41.2
    },
    "function": {
-    "documented": 2027,
-    "total": 4761,
+    "documented": 2031,
+    "total": 4768,
     "percent": 42.6
    },
    "macro": {
-    "documented": 535,
-    "total": 1257,
-    "percent": 42.6
+    "documented": 542,
+    "total": 1269,
+    "percent": 42.7
    },
    "method": {
     "documented": 0,
@@ -62,18 +62,18 @@
    },
    "module": {
     "documented": 131,
-    "total": 531,
-    "percent": 24.7
+    "total": 534,
+    "percent": 24.5
    },
    "struct": {
     "documented": 182,
-    "total": 494,
-    "percent": 36.8
+    "total": 502,
+    "percent": 36.3
    },
    "type_alias": {
-    "documented": 176,
-    "total": 278,
-    "percent": 63.3
+    "documented": 178,
+    "total": 283,
+    "percent": 62.9
    }
   },
   "by_module": {
@@ -165,6 +165,11 @@
    "fuzz/fuzz_dnr.c": {
     "documented": 0,
     "total": 2,
+    "percent": 0.0
+   },
+   "fuzz/fuzz_dnr_regex.c": {
+    "documented": 0,
+    "total": 1,
     "percent": 0.0
    },
    "fuzz/fuzz_doc_title.c": {
@@ -872,6 +877,11 @@
     "total": 17,
     "percent": 23.5
    },
+   "include/dnr_regex.h": {
+    "documented": 5,
+    "total": 10,
+    "percent": 50.0
+   },
    "include/doc_title.h": {
     "documented": 3,
     "total": 3,
@@ -898,9 +908,9 @@
     "percent": 88.9
    },
    "include/ext_api.h": {
-    "documented": 12,
-    "total": 27,
-    "percent": 44.4
+    "documented": 13,
+    "total": 28,
+    "percent": 46.4
    },
    "include/ext_host.h": {
     "documented": 10,
@@ -1098,9 +1108,9 @@
     "percent": 0.0
    },
    "include/js_ext.h": {
-    "documented": 9,
-    "total": 17,
-    "percent": 52.9
+    "documented": 11,
+    "total": 20,
+    "percent": 55.0
    },
    "include/js_geom.h": {
     "documented": 17,
@@ -1788,9 +1798,14 @@
     "percent": 20.0
    },
    "src/dnr.c": {
-    "documented": 6,
-    "total": 25,
-    "percent": 24.0
+    "documented": 7,
+    "total": 26,
+    "percent": 26.9
+   },
+   "src/dnr_regex.c": {
+    "documented": 4,
+    "total": 20,
+    "percent": 20.0
    },
    "src/doc_title.c": {
     "documented": 2,
@@ -2826,6 +2841,11 @@
    "entities": 2
   },
   {
+   "uid": "fuzz/fuzz_dnr_regex.c",
+   "path": "modules/fuzz.fuzz_dnr_regex.c.jsonl",
+   "entities": 1
+  },
+  {
    "uid": "fuzz/fuzz_doc_title.c",
    "path": "modules/fuzz.fuzz_doc_title.c.jsonl",
    "entities": 2
@@ -3531,6 +3551,11 @@
    "entities": 17
   },
   {
+   "uid": "include/dnr_regex.h",
+   "path": "modules/include.dnr_regex.h.jsonl",
+   "entities": 10
+  },
+  {
    "uid": "include/doc_title.h",
    "path": "modules/include.doc_title.h.jsonl",
    "entities": 3
@@ -3558,7 +3583,7 @@
   {
    "uid": "include/ext_api.h",
    "path": "modules/include.ext_api.h.jsonl",
-   "entities": 27
+   "entities": 28
   },
   {
    "uid": "include/ext_host.h",
@@ -3758,7 +3783,7 @@
   {
    "uid": "include/js_ext.h",
    "path": "modules/include.js_ext.h.jsonl",
-   "entities": 17
+   "entities": 20
   },
   {
    "uid": "include/js_geom.h",
@@ -4448,7 +4473,12 @@
   {
    "uid": "src/dnr.c",
    "path": "modules/src.dnr.c.jsonl",
-   "entities": 25
+   "entities": 26
+  },
+  {
+   "uid": "src/dnr_regex.c",
+   "path": "modules/src.dnr_regex.c.jsonl",
+   "entities": 20
   },
   {
    "uid": "src/doc_title.c",
@@ -5393,7 +5423,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4419
+  "total": 4442
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

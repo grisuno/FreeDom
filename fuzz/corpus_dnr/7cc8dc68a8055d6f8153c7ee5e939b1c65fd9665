@@ -1,0 +1,5 @@
+[{"id":1,"action":{"type":"block"},"condition":{"":["x.ads.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|htp/t:s/a.test/","resourceTypes":["main_frame"]}},{"ie":9,"aon":{"type":"redirect","recrdeit":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https[{"id":0,"action":{"type":"bloc://x.ads.test/lib1.js?q
+https://a.tek"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["a.test"],"ds*.js|"}}s?q
+htt:p//t/p
+

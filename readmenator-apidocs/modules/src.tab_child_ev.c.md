@@ -360,7 +360,7 @@ Returns how many took it (0: nobody listens).
 
 **Returns:** `&&`
 
-> **Inherited:** Documentation from [`jx_port_deliver`](#jx_port_deliver) (include/js_ext.h:58).
+> **Inherited:** Documentation from [`jx_port_deliver`](#jx_port_deliver) (include/js_ext.h:62).
 
 ---
 

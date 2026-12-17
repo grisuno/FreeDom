@@ -116,6 +116,7 @@
 - [`approximation`](modules/gui.bui_docflow.c.md#approximation) function in `gui/bui_docflow.c`
 - [`area`](modules/gui.browser_ui_internal.h.md#area) function in `gui/browser_ui_internal.h`
 - [`area`](modules/gui.bui_text.c.md#area) function in `gui/bui_text.c`
+- [`arg`](modules/src.dnr_regex.c.md#arg) type_alias in `src/dnr_regex.c`
 - [`arrives`](modules/gui.bui_tabs.c.md#arrives) function in `gui/bui_tabs.c`
 - [`ASCII`](modules/fuzz.fuzz_text_shape.c.md#ascii) function in `fuzz/fuzz_text_shape.c`
 - [`assumed`](modules/src.url.c.md#assumed) function in `src/url.c`
@@ -192,6 +193,7 @@
 - [`bh_pick_tree`](modules/src.box_hit.c.md#bh_pick_tree) function in `src/box_hit.c`
 - [`bh_rect`](modules/include.box_hit.h.md#bh_rect) struct in `include/box_hit.h`
 - [`bits`](modules/include.secure_fetch.h.md#bits) function in `include/secure_fetch.h`
+- [`bits`](modules/src.dnr_regex.c.md#bits) type_alias in `src/dnr_regex.c`
 - [`black`](modules/include.css_values.h.md#black) function in `include/css_values.h`
 - [`blit_frame_box`](modules/gui.bui_export.c.md#blit_frame_box) function in `gui/bui_export.c`
 - [`blit_frame_box`](modules/gui.bui_shared.h.md#blit_frame_box) function in `gui/bui_shared.h`
@@ -338,6 +340,7 @@
 - [`BROWSER_URL_MAX`](modules/include.browser.h.md#browser_url_max) macro in `include/browser.h`
 - [`browser_window`](modules/gui.bui_window.h.md#browser_window) struct in `gui/bui_window.h`
 - [`bs`](modules/gui.bui_window.h.md#bs) type_alias in `gui/bui_window.h`
+- [`bt`](modules/src.dnr_regex.c.md#bt) struct in `src/dnr_regex.c`
 - [`BT_ALIGN_CENTER`](modules/include.box_tree.h.md#bt_align_center) macro in `include/box_tree.h`
 - [`BT_ALIGN_END`](modules/include.box_tree.h.md#bt_align_end) macro in `include/box_tree.h`
 - [`BT_ALIGN_START`](modules/include.box_tree.h.md#bt_align_start) macro in `include/box_tree.h`
@@ -995,6 +998,7 @@
 - [`closed`](modules/include.data_url.h.md#closed) function in `include/data_url.h`
 - [`closed`](modules/include.profile.h.md#closed) function in `include/profile.h`
 - [`closed`](modules/include.wire_tls.h.md#closed) function in `include/wire_tls.h`
+- [`cls`](modules/src.dnr_regex.c.md#cls) struct in `src/dnr_regex.c`
 - [`cm_clip`](modules/include.css_mask.h.md#cm_clip) enum in `include/css_mask.h`
 - [`cm_comp`](modules/include.css_mask.h.md#cm_comp) enum in `include/css_mask.h`
 - [`cm_decode_layer`](modules/include.css_mask.h.md#cm_decode_layer) function in `include/css_mask.h`
@@ -1174,6 +1178,7 @@
 - [`cost`](modules/gui.browser_ui.c.md#cost) function in `gui/browser_ui.c`
 - [`count`](modules/gui.bui_docflow.c.md#count) function in `gui/bui_docflow.c`
 - [`count`](modules/include.dom.h.md#count) function in `include/dom.h`
+- [`count`](modules/src.dnr_regex.c.md#count) type_alias in `src/dnr_regex.c`
 - [`count`](modules/src.dom.c.md#count) function in `src/dom.c`
 - [`cp`](modules/include.text_case.h.md#cp) function in `include/text_case.h`
 - [`cq_holds`](modules/src.css.c.md#cq_holds) function in `src/css.c`
@@ -1629,6 +1634,7 @@
 - [`DNR_MAX_EXT_PATH`](modules/include.dnr.h.md#dnr_max_ext_path) macro in `include/dnr.h`
 - [`DNR_MAX_EXTS`](modules/src.dnr.c.md#dnr_max_exts) macro in `src/dnr.c`
 - [`DNR_MAX_FILTER`](modules/include.dnr.h.md#dnr_max_filter) macro in `include/dnr.h`
+- [`DNR_MAX_REGEX_RULES`](modules/src.dnr.c.md#dnr_max_regex_rules) macro in `src/dnr.c`
 - [`DNR_MAX_RULES`](modules/include.dnr.h.md#dnr_max_rules) macro in `include/dnr.h`
 - [`dnr_new`](modules/include.dnr.h.md#dnr_new) function in `include/dnr.h`
 - [`dnr_new`](modules/src.dnr.c.md#dnr_new) function in `src/dnr.c`
@@ -1741,6 +1747,22 @@
 - [`dropped`](modules/include.html_parse.h.md#dropped) function in `include/html_parse.h`
 - [`dropped`](modules/include.link_nav.h.md#dropped) function in `include/link_nav.h`
 - [`dropped`](modules/src.media_decoder.c.md#dropped) function in `src/media_decoder.c`
+- [`drx`](modules/include.dnr_regex.h.md#drx) type_alias in `include/dnr_regex.h`
+- [`drx`](modules/src.dnr_regex.c.md#drx) struct in `src/dnr_regex.c`
+- [`drx_compile`](modules/src.dnr_regex.c.md#drx_compile) function in `src/dnr_regex.c`
+- [`drx_free`](modules/include.dnr_regex.h.md#drx_free) function in `include/dnr_regex.h`
+- [`drx_free`](modules/src.dnr_regex.c.md#drx_free) function in `src/dnr_regex.c`
+- [`DRX_LITS`](modules/src.dnr_regex.c.md#drx_lits) macro in `src/dnr_regex.c`
+- [`DRX_MAX_DEPTH`](modules/include.dnr_regex.h.md#drx_max_depth) macro in `include/dnr_regex.h`
+- [`DRX_MAX_PATTERN`](modules/include.dnr_regex.h.md#drx_max_pattern) macro in `include/dnr_regex.h`
+- [`DRX_MAX_PROG`](modules/include.dnr_regex.h.md#drx_max_prog) macro in `include/dnr_regex.h`
+- [`DRX_MAX_REPEAT`](modules/include.dnr_regex.h.md#drx_max_repeat) macro in `include/dnr_regex.h`
+- [`drx_search`](modules/include.dnr_regex.h.md#drx_search) function in `include/dnr_regex.h`
+- [`drx_search`](modules/src.dnr_regex.c.md#drx_search) function in `src/dnr_regex.c`
+- [`drx_search_slow`](modules/include.dnr_regex.h.md#drx_search_slow) function in `include/dnr_regex.h`
+- [`drx_search_slow`](modules/src.dnr_regex.c.md#drx_search_slow) function in `src/dnr_regex.c`
+- [`DRX_STACK_PROG`](modules/src.dnr_regex.c.md#drx_stack_prog) macro in `src/dnr_regex.c`
+- [`drx_status`](modules/include.dnr_regex.h.md#drx_status) enum in `include/dnr_regex.h`
 - [`ds_free`](modules/include.disk_store.h.md#ds_free) function in `include/disk_store.h`
 - [`ds_free`](modules/src.disk_store.c.md#ds_free) function in `src/disk_store.c`
 - [`ds_read`](modules/src.disk_store.c.md#ds_read) function in `src/disk_store.c`
@@ -2650,6 +2672,7 @@
 - [`gpu_status`](modules/include.gpu_proc.h.md#gpu_status) enum in `include/gpu_proc.h`
 - [`gradient`](modules/src.css_gradient.c.md#gradient) function in `src/css_gradient.c`
 - [`granted`](modules/include.tab.h.md#granted) function in `include/tab.h`
+- [`greedy`](modules/src.dnr_regex.c.md#greedy) type_alias in `src/dnr_regex.c`
 - [`group`](modules/src.secure_fetch.c.md#group) function in `src/secure_fetch.c`
 - [`group_index`](modules/include.group_index.h.md#group_index) function in `include/group_index.h`
 - [`guards`](modules/include.image_decode.h.md#guards) function in `include/image_decode.h`
@@ -3083,6 +3106,7 @@
 - [`insets`](modules/include.box_tree.h.md#insets) function in `include/box_tree.h`
 - [`inside`](modules/gui.bui_items.c.md#inside) function in `gui/bui_items.c`
 - [`inside`](modules/src.pv_live.c.md#inside) function in `src/pv_live.c`
+- [`instr`](modules/src.dnr_regex.c.md#instr) struct in `src/dnr_regex.c`
 - [`interp_accent_color`](modules/src.css.c.md#interp_accent_color) function in `src/css.c`
 - [`interp_accent_color`](modules/src.css_internal.h.md#interp_accent_color) function in `src/css_internal.h`
 - [`interp_align`](modules/src.css.c.md#interp_align) function in `src/css.c`
@@ -3709,7 +3733,10 @@
 - [`jwa_install`](modules/src.js_webauthn.c.md#jwa_install) function in `src/js_webauthn.c`
 - [`JX_MAX_LISTEN`](modules/include.js_ext.h.md#jx_max_listen) macro in `include/js_ext.h`
 - [`JX_MAX_MSG`](modules/include.js_ext.h.md#jx_max_msg) macro in `include/js_ext.h`
+- [`JX_MAX_PENDING`](modules/include.js_ext.h.md#jx_max_pending) macro in `include/js_ext.h`
+- [`JX_MAX_PENDING_BYTES`](modules/include.js_ext.h.md#jx_max_pending_bytes) macro in `include/js_ext.h`
 - [`JX_MAX_QUEUE`](modules/include.js_ext.h.md#jx_max_queue) macro in `include/js_ext.h`
+- [`JX_MAX_QUEUE_BYTES`](modules/include.js_ext.h.md#jx_max_queue_bytes) macro in `include/js_ext.h`
 - [`jx_msg`](modules/include.js_ext.h.md#jx_msg) struct in `include/js_ext.h`
 - [`jx_msgs_free`](modules/include.js_ext.h.md#jx_msgs_free) function in `include/js_ext.h`
 - [`jx_msgs_free`](modules/src.js_ext.c.md#jx_msgs_free) function in `src/js_ext.c`
@@ -3771,6 +3798,7 @@
 - [`kind`](modules/src.canvas2d.c.md#kind) type_alias in `src/canvas2d.c`
 - [`kind`](modules/src.css_mq.c.md#kind) type_alias in `src/css_mq.c`
 - [`know`](modules/src.css_length.c.md#know) function in `src/css_length.c`
+- [`kont`](modules/src.dnr_regex.c.md#kont) struct in `src/dnr_regex.c`
 - [`kv`](modules/fuzz.fuzz_ext_api.c.md#kv) struct in `fuzz/fuzz_ext_api.c`
 
 <a id="l"></a>
@@ -4352,6 +4380,7 @@
 - [`node`](modules/include.box_tree.h.md#node) function in `include/box_tree.h`
 - [`node`](modules/include.js_geom.h.md#node) type_alias in `include/js_geom.h`
 - [`node`](modules/include.page_view.h.md#node) type_alias in `include/page_view.h`
+- [`node`](modules/src.dnr_regex.c.md#node) struct in `src/dnr_regex.c`
 - [`node_at_point`](modules/gui.bui_hit.c.md#node_at_point) function in `gui/bui_hit.c`
 - [`node_next`](modules/src.page_view_internal.h.md#node_next) function in `src/page_view_internal.h`
 - [`node_next`](modules/src.pv_container.c.md#node_next) function in `src/pv_container.c`
@@ -4623,6 +4652,7 @@
 - [`parse_dim`](modules/src.pv_inline.c.md#parse_dim) function in `src/pv_inline.c`
 - [`parse_num`](modules/src.css.c.md#parse_num) function in `src/css.c`
 - [`parse_num`](modules/src.css_internal.h.md#parse_num) function in `src/css_internal.h`
+- [`parser`](modules/src.dnr_regex.c.md#parser) struct in `src/dnr_regex.c`
 - [`parser`](modules/src.js_mse.c.md#parser) struct in `src/js_mse.c`
 - [`parser`](modules/src.json_lite.c.md#parser) struct in `src/json_lite.c`
 - [`part`](modules/include.css_decl.h.md#part) function in `include/css_decl.h`
@@ -5420,6 +5450,7 @@
 - [`render_glyph`](modules/tools.pngprof.py.md#render_glyph) function in `tools.pngprof`
 - [`reopen_closed_tab`](modules/gui.bui_events.c.md#reopen_closed_tab) function in `gui/bui_events.c`
 - [`reopen_closed_tab`](modules/gui.bui_shared.h.md#reopen_closed_tab) function in `gui/bui_shared.h`
+- [`REP_INF`](modules/src.dnr_regex.c.md#rep_inf) macro in `src/dnr_regex.c`
 - [`repaint_frames_of`](modules/gui.bui_export.c.md#repaint_frames_of) function in `gui/bui_export.c`
 - [`repaint_frames_of`](modules/gui.bui_shared.h.md#repaint_frames_of) function in `gui/bui_shared.h`
 - [`repeat`](modules/src.css_box.c.md#repeat) function in `src/css_box.c`
@@ -6642,6 +6673,7 @@
 - [`video_toggle_pause`](modules/gui.bui_media.c.md#video_toggle_pause) function in `gui/bui_media.c`
 - [`video_toggle_pause`](modules/gui.bui_shared.h.md#video_toggle_pause) function in `gui/bui_shared.h`
 - [`view`](modules/include.tab.h.md#view) function in `include/tab.h`
+- [`vm`](modules/src.dnr_regex.c.md#vm) struct in `src/dnr_regex.c`
 - [`vpk_first_video`](modules/include.video_pick.h.md#vpk_first_video) function in `include/video_pick.h`
 - [`vpk_first_video`](modules/src.video_pick.c.md#vpk_first_video) function in `src/video_pick.c`
 - [`vpk_for_frame`](modules/include.video_pick.h.md#vpk_for_frame) function in `include/video_pick.h`
@@ -7055,6 +7087,7 @@
 - [`XA_MAX_FILES`](modules/include.ext_api.h.md#xa_max_files) macro in `include/ext_api.h`
 - [`XA_MAX_INJECT`](modules/include.ext_api.h.md#xa_max_inject) macro in `include/ext_api.h`
 - [`XA_MAX_KEYS`](modules/include.ext_api.h.md#xa_max_keys) macro in `include/ext_api.h`
+- [`XA_MAX_REGEX_RULES`](modules/include.ext_api.h.md#xa_max_regex_rules) macro in `include/ext_api.h`
 - [`XA_MAX_RULES`](modules/include.ext_api.h.md#xa_max_rules) macro in `include/ext_api.h`
 - [`XA_MAX_SCRIPTS`](modules/include.ext_api.h.md#xa_max_scripts) macro in `include/ext_api.h`
 - [`XA_MAX_TABS`](modules/include.ext_api.h.md#xa_max_tabs) macro in `include/ext_api.h`

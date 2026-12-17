@@ -1,6 +1,86 @@
 # Subsystem: src (page 12 of 15)
 Previous: [KB_src_p11.md](KB_src_p11.md)
 
+## src/req_meta.c
+- Doc: req_meta -- see include/req_meta.h and spec/req_meta.md.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `dest_row` (struct, line 14)
+  - `rqm_accept` (function, line 36) `const char *rqm_accept(rqm_dest d)`
+  - `rqm_dest_token` (function, line 37) `const char *rqm_dest_token(rqm_dest d)`
+  - `rqm_mode` (function, line 38) `const char *rqm_mode(rqm_dest d)`
+  - `rqm_priority` (function, line 39) `const char *rqm_priority(rqm_dest d)`
+  - `rqm_dest_line` (function, line 40) `const char *rqm_dest_line(rqm_dest d)`
+  - `rqm_is_navigation` (function, line 41) `int rqm_is_navigation(rqm_dest d)`
+  - `authority_of` (function, line 44) `static int authority_of(const char *url, const char **scheme, const char **a, const char **b)`
+  - `rqm_origin_of` (function, line 61) `int rqm_origin_of(const char *url, char *out, size_t cap)`
+  - `rqm_site_of` (function, line 86) `rqm_site rqm_site_of(const char *initiator, const char *target)`
+  - `rqm_site_token` (function, line 97) `const char *rqm_site_token(rqm_site s)`
+  - `origin_is_overlay` (function, line 108) `static int origin_is_overlay(const char *origin)`
+  - `origin_only` (function, line 117) `static int origin_only(const char *oi, char *out, size_t cap)`
+  - `full_url` (function, line 127) `static int full_url(const char *initiator, const char *oi, char *out, size_t cap)`
+  - `rqm_referer_policy` (function, line 143) `int rqm_referer_policy(const char *initiator, const char *target, int share, rqm_rpolicy p,
+     ...`
+  - `rqm_referer` (function, line 170) `int rqm_referer(const char *initiator, const char *target, int share, char *out, size_t cap)`
+  - `ws_char` (function, line 179) `static int ws_char(char c)`
+  - `rp_token` (function, line 182) `static rqm_rpolicy rp_token(const char *s, size_t n)`
+  - `rqm_rp_parse` (function, line 190) `rqm_rpolicy rqm_rp_parse(const char *s, size_t n)`
+  - `rqm_rp_meta` (function, line 204) `rqm_rpolicy rqm_rp_meta(const char *s, size_t n)`
+  - `attr_of` (function, line 220) `static int attr_of(const char *p, const char *e, const char *name, const char **v, size_t *vn)`
+  - `rqm_rp_from_html` (function, line 251) `rqm_rpolicy rqm_rp_from_html(const char *html, size_t n)`
+  - `rqm_origin` (function, line 282) `int rqm_origin(const char *initiator, const char *target, rqm_dest d, const char *method,
+       ...`
+  - `rqm_take_dest` (function, line 302) `const char *rqm_take_dest(const char *block, rqm_dest *d)`
+  - `rqm_set_ask` (function, line 316) `rqm_ask rqm_set_ask(rqm_ask a)`
+  - `rqm_get_ask` (function, line 317) `rqm_ask rqm_get_ask(void)`
+  - `ACCEPT_DOC` (macro, line 9) `#define ACCEPT_DOC`
+  - `ACCEPT_IMAGE` (macro, line 10) `#define ACCEPT_IMAGE`
+  - `ACCEPT_FONT` (macro, line 11) `#define ACCEPT_FONT`
+  - `ACCEPT_MEDIA` (macro, line 12) `#define ACCEPT_MEDIA`
+- Depends on: `include/req_meta.h`, `include/request_policy.h`
+
+## src/request_policy.c
+- Doc: public_suffix_labels: Number of labels of the public suffix (eTLD) of a lowercased host...
+- Layer: business_logic
+- Language: c
+- Symbols:
+  - `lower` (function, line 22) `static char lower(char c)`
+  - `ci_starts_with` (function, line 26) `static int ci_starts_with(const char *s, const char *prefix)`
+  - `psl_cmp` (function, line 36) `static int psl_cmp(const void *key, const void *elem)`
+  - `psl_in` (function, line 40) `static int psl_in(const char *const *arr, size_t n, const char *key)`
+  - `public_suffix_labels` (function, line 48) `static size_t public_suffix_labels(const char *host, const size_t *off, size_t n)`
+  - `rp_host_of` (function, line 76) `int rp_host_of(const char *url, char *out, size_t out_size)`
+  - `rp_site_of` (function, line 102) `int rp_site_of(const char *host, char *out, size_t out_size)`
+  - `rp_same_site` (function, line 134) `int rp_same_site(const char *top_level_url, const char *request_url)`
+  - `rp_evaluate` (function, line 143) `rp_decision rp_evaluate(const char *top_level_url, const char *request_url)`
+  - `hdr_lower` (function, line 162) `static int hdr_lower(int c)`
+  - `hdr_name_ieq` (function, line 164) `static int hdr_name_ieq(const char *a, size_t alen, const char *lit)`
+  - `hdr_name_has_prefix` (function, line 171) `static int hdr_name_has_prefix(const char *a, size_t alen, const char *lit)`
+  - `hdr_token_char` (function, line 178) `static int hdr_token_char(unsigned char c)`
+  - `hdr_forbidden` (function, line 184) `static int hdr_forbidden(const char *n, size_t len)`
+  - `rp_sanitize_request_headers` (function, line 197) `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap)`
+  - `RP_MAX_HOST` (macro, line 17) `#define RP_MAX_HOST`
+  - `RP_MAX_LABELS` (macro, line 18) `#define RP_MAX_LABELS`
+- Depends on: `include/psl_data.h`, `include/request_policy.h`
+
+## src/scroll_req.c
+- Doc: element_scroll: The element's scroll for one block alignment inside the optimal viewing region *...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `clamp_coord` (function, line 10) `static int32_t clamp_coord(double v)`
+  - `clamp_count` (function, line 17) `static int32_t clamp_count(size_t n)`
+  - `srq_encode` (function, line 21) `void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N])`
+  - `coord_ok` (function, line 33) `static int coord_ok(int32_t v)`
+  - `srq_decode` (function, line 37) `int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out)`
+  - `element_scroll` (function, line 60) `static double element_scroll(int block, double cur, double h, double pt, double pb,
+             ...`
+  - `srq_target` (function, line 80) `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom,
+            ...`
+  - `srq_smooth` (function, line 110) `int srq_smooth(const srq_req *r, int root_smooth)`
+- Depends on: `include/scroll_req.h`
+
 ## src/secure_fetch.c
 - Doc: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
 - Layer: utility
@@ -371,86 +451,6 @@ static void sf_guard_init(fetch_ctx *ctx, cons...`
   - `SV_MAX_ATTRS` (macro, line 98) `#define SV_MAX_ATTRS`
   - `SV_MAX_RULES` (macro, line 316) `#define SV_MAX_RULES`
 - Depends on: `include/css_color.h`, `include/svg_render.h`
-
-## src/tab.c
-- Doc: tab_write_full: The buffered pipe I/O of the tab protocol.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `tab_wflush` (function, line 18) `int tab_wflush(void)`
-  - `tab_write_full` (function, line 29) `int tab_write_full(int fd, const void *buf, size_t n)`
-  - `tab_read_full` (function, line 41) `int tab_read_full(int fd, void *buf, size_t n)`
-  - `clip_pm_ok` (function, line 69) `static int clip_pm_ok(int32_t v)`
-  - `rad_len_ok` (function, line 75) `static int rad_len_ok(int32_t v, int dflt)`
-  - `parse_worker_fd` (function, line 85) `static int parse_worker_fd(const char *s, int *out)`
-  - `tab_parse_worker_args` (function, line 97) `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd)`
-  - `tab_worker_dispatch` (function, line 107) `void tab_worker_dispatch(int argc, char **argv)`
-  - `ignore_sigpipe` (function, line 117) `void ignore_sigpipe(void)`
-  - `tab_refresh_alive` (function, line 124) `void tab_refresh_alive(tab *t)`
-  - `read_field` (function, line 143) `int read_field(int fd, char **out, size_t *out_len)`
-  - `read_view` (function, line 156) `int read_view(int fd, pv_view **out)`
-  - `read_view_raw` (function, line 164) `static int read_view_raw(int fd, pv_view **out)`
-  - `read_console` (function, line 752) `int read_console(int fd, fb_buffer *out)`
-  - `write_op` (function, line 790) `int write_op(tab *t, uint8_t op)`
-  - `send_request` (function, line 797) `tab_status send_request(tab *t, uint8_t op, const char *payload, size_t len)`
-  - `io_failure` (function, line 807) `tab_status io_failure(tab *t)`
-  - `lifeline_forked` (function, line 817) `static void lifeline_forked(void)`
-  - `lifeline_open` (function, line 821) `static void lifeline_open(void)`
-  - `lifeline_hold` (function, line 835) `static void lifeline_hold(void)`
-  - `exec_worker_child` (function, line 850) `static void exec_worker_child(int rfd, int wfd)`
-  - `spawn_worker` (function, line 877) `static tab_status spawn_worker(tab_spawned *sp)`
-  - `reap_spawned` (function, line 908) `static void reap_spawned(const tab_spawned *sp, int kill_it)`
-  - `adopt_worker` (function, line 917) `static tab_status adopt_worker(const tab_spawned *sp, tab **out)`
-  - `tab_prewarm` (function, line 939) `void tab_prewarm(void)`
-  - `tab_prewarmed` (function, line 945) `int tab_prewarmed(void)`
-  - `tab_prewarmed_pid` (function, line 952) `int tab_prewarmed_pid(void)`
-  - `tab_shutdown_spare` (function, line 959) `void tab_shutdown_spare(void)`
-  - `tab_open` (function, line 968) `tab_status tab_open(tab **out)`
-  - `tab_set_live_frames` (function, line 991) `void tab_set_live_frames(tab *t, int on)`
-  - `tab_set_webgl` (function, line 993) `int tab_set_webgl(tab *t, int on, const char *exe)`
-  - `tab_set_media_decoder` (function, line 1012) `void tab_set_media_decoder(tab *t, tab_media_fn fn)`
-  - `tab_set_mse` (function, line 1016) `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *))`
-  - `tab_set_fetcher` (function, line 1024) `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx)`
-  - `tab_retire_batch` (function, line 1030) `void tab_retire_batch(tab *t)`
-  - `tab_set_async_fetcher` (function, line 1041) `void tab_set_async_fetcher(tab *t, tab_fetch_fn fn, void *ctx, void (*free_ctx)(void *))`
-  - `tab_set_css_sink` (function, line 1049) `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx)`
-  - `tab_set_op_net_budget_ms` (function, line 1055) `void tab_set_op_net_budget_ms(tab *t, int ms)`
-  - `tab_set_net_allowed` (function, line 1059) `void tab_set_net_allowed(tab *t, int allowed)`
-  - `tab_set_lazy_ticks` (function, line 1064) `void tab_set_lazy_ticks(tab *t, int on)`
-  - `tab_page_keep_view` (function, line 1069) `void tab_page_keep_view(tab_page *prev, tab_page *next)`
-  - `tab_set_css_allowed` (function, line 1080) `void tab_set_css_allowed(tab *t, int allowed)`
-  - `tab_last_subreq_stats` (function, line 1085) `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us)`
-  - `tab_set_identity` (function, line 1090) `void tab_set_identity(tab *t, const char *serialized)`
-  - `tab_set_has_opener` (function, line 1098) `void tab_set_has_opener(tab *t, int on)`
-  - `tab_set_frame_id` (function, line 1102) `void tab_set_frame_id(tab *t, int id)`
-  - `tab_set_frame_names` (function, line 1107) `void tab_set_frame_names(tab *t, const char *names)`
-  - `tab_set_viewport_w` (function, line 1113) `void tab_set_viewport_w(tab *t, int px)`
-  - `tab_set_viewport` (function, line 1118) `void tab_set_viewport(tab *t, int w, int h)`
-  - `tab_set_extensions` (function, line 1122) `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len)`
-  - `tab_set_cookies` (function, line 1133) `void tab_set_cookies(tab *t, const char *cookies)`
-  - `tab_subreq_permitted` (function, line 1139) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method)`
-  - `tab_report_response_headers` (function, line 1153) `void tab_report_response_headers(const char *lines)`
-  - `tab_report_final_url` (function, line 1167) `void tab_report_final_url(const char *url)`
-  - `tab_take_final_url` (function, line 1172) `char *tab_take_final_url(void)`
-  - `tab_inflight_request_headers` (function, line 1178) `const char *tab_inflight_request_headers(void)`
-  - `tab_write_reply` (function, line 1184) `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,
-                 ...`
-  - `tab_fetch_one` (function, line 1230) `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, siz...`
-  - `tab_read_subreq_fields` (function, line 1238) `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen,
-        ...`
-  - `tab_op_budget_us` (function, line 1249) `int64_t tab_op_budget_us(const tab *t)`
-  - `tab_note_css_served` (function, line 1253) `static void tab_note_css_served(tab *t, int ok, int status, const char *url, const char *rbody,
- ...`
-  - `tab_serve_subreq` (function, line 1269) `int tab_serve_subreq(tab *t, int net_granted, int css_granted)`
-  - `tab_net_fn_free` (function, line 1298) `void tab_net_fn_free(void *p)`
-  - `tab_batch_fill` (function, line 1305) `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs,
-     ...`
-  - `tests` (function, line 239) `* here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed...`
-  - `layout` (function, line 357) `* only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property....`
-  - `column` (function, line 368) `* a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation...`
-  - `fn` (function, line 1221) `&& fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);`
-  - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
-- Depends on: `include/gpu_proc.h`, `src/tab_internal.h`
 
 
 Next: [KB_src_p13.md](KB_src_p13.md)

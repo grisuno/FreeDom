@@ -16,7 +16,10 @@
 #include "js_sandbox.h"
 
 #define JX_NAME_LEN    36u   /* "__fx" + 32 hex digits */
-#define JX_MAX_QUEUE   64u   /* messages one operation may emit */
+#define JX_MAX_QUEUE   1024u   /* messages one response carries; the rest waits for the next */
+#define JX_MAX_QUEUE_BYTES ((size_t)16u << 20)   /* and their bytes */
+#define JX_MAX_PENDING 8192u   /* messages waiting in the worker (uBOL validates ~600 regexes at once) */
+#define JX_MAX_PENDING_BYTES ((size_t)64u << 20)
 #define JX_MAX_LISTEN  64u   /* listeners per port (one per program) */
 #define JX_MAX_MSG     ((1u << 20) + 64u)
 
@@ -49,7 +52,8 @@ int jx_port_offer(jx_port *p, uint16_t ext, char *name);
 /* Queues a message for ext from C (a "nobody listens" answer). 0, or -1 past the bounds. */
 int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);
 
-/* Moves out up to cap queued messages (release with jx_msgs_free). */
+/* Moves out up to cap queued messages and at most JX_MAX_QUEUE_BYTES of them (release with
+ * jx_msgs_free); the rest stays queued, in order, for the next response. */
 size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);
 void   jx_msgs_free(jx_msg *m, size_t n);
 

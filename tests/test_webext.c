@@ -18,6 +18,7 @@
 #include "webext.h"
 #include "req_meta.h"
 #include "webext_store.h"
+#include "js_ext.h"
 #include "tab.h"
 #include "ext_msg.h"
 
@@ -674,6 +675,9 @@ static void test_background_messaging(void **state) {
           "if(location.search==='?port'){var p=chrome.runtime.connect({name:'n'});"
           "p.onMessage.addListener(function(m){document.title=m;p.disconnect();"
           "try{p.postMessage(2);}catch(e){document.title+='|threw';}});p.postMessage(1);}"
+          "else if(location.search==='?many'){var big='x'.repeat(900000);"
+          "for(var i=0;i<1100;i++)chrome.runtime.sendMessage({op:'none',i:i}).catch(function(){});"
+          "for(var k=0;k<6;k++)chrome.runtime.sendMessage({op:'none',b:big}).catch(function(){});}"
           "else document.title='sent';");
     snprintf(d, sizeof d, "%s/deaf", root);
     mkdir(d, 0700);
@@ -758,6 +762,33 @@ static void test_background_messaging(void **state) {
         tab_eval_result_free(&r);
         free(pb);
         free(pc);
+    }
+
+    /* one operation may post many messages (uBOL validates ~600 regexes at once): none is refused */
+    {
+        tab_set_extensions(t, cb, cl);
+        static const char MANY[] = "<title>T</title><p>many</p>";
+        assert_int_equal(tab_load_full(t, MANY, sizeof MANY - 1, "https://m.test/p?many", 0, 0, 0, &pp), TAB_OK);
+        size_t nm = 0;
+        for (size_t i = 0; i < pp.nws; ++i) nm += pp.ws[i].kind == TAB_WS_EXT_MSG;
+        assert_int_equal(nm, JX_MAX_QUEUE);   /* a full response; the rest waits in the worker */
+        tab_page_free(&pp);
+        memset(&pp, 0, sizeof pp);
+        assert_int_equal(tab_tick(t, 1, &pp), TAB_OK);
+        size_t more = 0, big = 0;
+        int last_i = -1, ordered = 1;
+        for (size_t i = 0; i < pp.nws; ++i) {
+            if (pp.ws[i].kind != TAB_WS_EXT_MSG) continue;
+            ++more;
+            big += pp.ws[i].len > 800000;
+            const char *q = strstr(pp.ws[i].data, "\"i\":");
+            if (q != NULL) { int v = atoi(q + 4); if (v <= last_i) ordered = 0; last_i = v; }
+        }
+        assert_int_equal(more, 5 + 1100 + 6 - JX_MAX_QUEUE);   /* five other messages, 1100 small, 6 of 900 KB */
+        assert_int_equal(big, 6);
+        assert_int_equal(last_i, 1099);
+        assert_true(ordered);
+        tab_page_free(&pp);
     }
 
     /* a background without listeners: NOCONN */

@@ -4,10 +4,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "dnr_regex.h"
 #include "json_lite.h"
 #include "request_policy.h"
 
 #define DNR_MAX_EXTS   64
+#define DNR_MAX_REGEX_RULES 4000u   /* across extensions; Chrome allows 1000 per extension */
 #define DNR_HOST_MAX   256
 #define DNR_RULES_FILE ((size_t)(16u * 1024u * 1024u))
 
@@ -29,6 +31,7 @@ typedef struct rule {
     uint32_t methods, xmethods;    /* 0 = no condition */
     size_t   filter;               /* arena offset of the filter body, SIZE_MAX = none */
     size_t   path;                 /* arena offset of the redirect path, SIZE_MAX = none */
+    uint32_t re;                   /* index in e->rx of its regexFilter, UINT32_MAX = none */
     dlist    req, xreq, init, xinit;
 } rule;
 
@@ -46,6 +49,8 @@ struct dnr_engine {
     hindex  by_req, by_tok, by_init;
     uint32_t *generic;
     size_t  ngeneric, gcap;
+    drx   **rx;                    /* compiled regexFilters (spec/dnr_regex.md) */
+    size_t  nrx, rxcap;
     int     built;
     int     n_ext;
 };
@@ -113,6 +118,8 @@ void dnr_free(dnr_engine *e) {
     hindex_free(&e->by_tok);
     hindex_free(&e->by_init);
     free(e->generic);
+    for (size_t i = 0; i < e->nrx; ++i) drx_free(e->rx[i]);
+    free(e->rx);
     free(e);
 }
 
@@ -219,6 +226,7 @@ static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r
     memset(r, 0, sizeof *r);
     r->ext = ext;
     r->filter = r->path = SIZE_MAX;
+    r->re = UINT32_MAX;
     if (jsl_type_of(d, obj) != JSL_OBJECT) return -1;
     if (int_field(d, obj, "id", 0, &r->id) != 0 || r->id == 0) return -1;
     if (int_field(d, obj, "priority", 1, &r->priority) != 0) return -1;
@@ -242,8 +250,9 @@ static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r
     } else {
         return -1;                                       /* modifyHeaders and unknown types */
     }
-    if (jsl_get(d, c, "regexFilter") >= 0 || jsl_get(d, c, "tabIds") >= 0 || jsl_get(d, c, "excludedTabIds") >= 0)
-        return -1;
+    if (jsl_get(d, c, "tabIds") >= 0 || jsl_get(d, c, "excludedTabIds") >= 0) return -1;
+    int rxnode = jsl_get(d, c, "regexFilter");
+    if (rxnode >= 0 && jsl_get(d, c, "urlFilter") >= 0) return -1;   /* one or the other, as Chrome */
     int cs = jsl_get(d, c, "isUrlFilterCaseSensitive");
     r->case_sens = (jsl_type_of(d, cs) == JSL_TRUE);
     int fnode = jsl_get(d, c, "urlFilter");
@@ -283,6 +292,17 @@ static int parse_rule(dnr_engine *e, int ext, const jsl_doc *d, int obj, rule *r
     if (!p1 && parse_domains(e, d, c, "domains", &r->init, NULL) != 0) return -1;
     if (parse_domains(e, d, c, "excludedInitiatorDomains", &r->xinit, &p2) != 0) return -1;
     if (!p2 && parse_domains(e, d, c, "excludedDomains", &r->xinit, NULL) != 0) return -1;
+    if (rxnode >= 0) {   /* last: nothing after it can drop the rule and leak the program */
+        size_t xl = 0;
+        const char *x = jsl_str(d, rxnode, &xl);
+        drx *re = NULL;
+        if (x == NULL || xl == 0 || xl > DNR_MAX_FILTER || !ascii_printable(x, xl) || e->nrx >= DNR_MAX_REGEX_RULES
+            || grow((void **)&e->rx, &e->rxcap, e->nrx + 1, sizeof *e->rx, DNR_MAX_REGEX_RULES) != 0
+            || drx_compile(x, xl, r->case_sens, &re) != DRX_OK)
+            return -1;
+        r->re = (uint32_t)e->nrx;
+        e->rx[e->nrx++] = re;
+    }
     return 0;
 }
 
@@ -290,12 +310,15 @@ long dnr_add_rules(dnr_engine *e, int ext, const char *json, size_t len) {
     if (e == NULL || json == NULL || ext < 0 || ext >= DNR_MAX_EXTS || len > DNR_RULES_FILE) return -1;
     jsl_doc *d = jsl_parse(json, len, JSL_LARGE);
     if (d == NULL || jsl_type_of(d, jsl_root(d)) != JSL_ARRAY) { jsl_free(d); return -1; }
-    size_t n0 = e->n, an0 = e->an, dn0 = e->dn;
+    size_t n0 = e->n, an0 = e->an, dn0 = e->dn, rx0 = e->nrx;
     long kept = 0;
     for (int c = jsl_first(d, jsl_root(d)); c >= 0; c = jsl_next(d, c)) {
-        if (e->n >= DNR_MAX_RULES) { e->n = n0; e->an = an0; e->dn = dn0; jsl_free(d); return -1; }
-        if (grow((void **)&e->r, &e->cap, e->n + 1, sizeof *e->r, DNR_MAX_RULES) != 0) {
-            e->n = n0; e->an = an0; e->dn = dn0; jsl_free(d); return -1;
+        if (e->n >= DNR_MAX_RULES
+            || grow((void **)&e->r, &e->cap, e->n + 1, sizeof *e->r, DNR_MAX_RULES) != 0) {
+            e->n = n0; e->an = an0; e->dn = dn0;
+            while (e->nrx > rx0) drx_free(e->rx[--e->nrx]);
+            jsl_free(d);
+            return -1;
         }
         size_t an1 = e->an, dn1 = e->dn;
         if (parse_rule(e, ext, d, c, &e->r[e->n]) == 0) { e->n++; kept++; }
@@ -511,6 +534,7 @@ static int rule_matches(const dnr_engine *e, const rule *r, const ctx *c) {
     if (r->filter != SIZE_MAX &&
         !filter_match(e->arena + r->filter, r->anchor_left, r->anchor_domain, r->anchor_right, r->case_sens, c->url))
         return 0;
+    if (r->re != UINT32_MAX && !drx_search(e->rx[r->re], c->url, strlen(c->url))) return 0;
     return 1;
 }
 

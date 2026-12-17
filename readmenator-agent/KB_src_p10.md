@@ -1,6 +1,106 @@
 # Subsystem: src (page 10 of 15)
 Previous: [KB_src_p9.md](KB_src_p9.md)
 
+## src/net_realm.c
+- Doc: ends_with_realm: True if the lowercased host (length n) ends with ".suffix" AND has at least one...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `lower` (function, line 17) `static char lower(char c)`
+  - `ends_with_realm` (function, line 23) `static int ends_with_realm(const char *host, size_t n, const char *suffix)`
+  - `nr_classify_host` (function, line 34) `nr_realm nr_classify_host(const char *host)`
+  - `host_of` (function, line 52) `static int host_of(const char *url, char *out, size_t out_size)`
+  - `nr_classify_url` (function, line 68) `nr_realm nr_classify_url(const char *url)`
+  - `nr_route_for` (function, line 74) `nr_route nr_route_for(const char *url, nr_config cfg)`
+  - `nr_realm_allows_http` (function, line 88) `int nr_realm_allows_http(nr_realm r)`
+  - `nr_realm_name` (function, line 94) `const char *nr_realm_name(nr_realm r)`
+  - `nr_route_name` (function, line 103) `const char *nr_route_name(nr_route r)`
+  - `NR_MAX_HOST` (macro, line 15) `#define NR_MAX_HOST`
+- Depends on: `include/net_realm.h`
+
+## src/os_sandbox.c
+- Doc: os_prot_allowed: W^X mirror: mmap/mprotect keep their membership but lose any request that asks...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `os_decoder_soft_denies` (function, line 63) `int os_decoder_soft_denies(long syscall_nr)`
+  - `os_policy_allows` (function, line 69) `int os_policy_allows(long syscall_nr)`
+  - `os_policy_size` (function, line 76) `size_t os_policy_size(void)`
+  - `os_prot_allowed` (function, line 82) `int os_prot_allowed(long syscall_nr, unsigned long prot)`
+  - `os_no_dump` (function, line 92) `os_status os_no_dump(void)`
+  - `os_cap_memory` (function, line 110) `os_status os_cap_memory(size_t bytes)`
+  - `excluded` (function, line 129) `* intentionally excluded (they need /proc remounting and a post-unshare fork). */
+int os_namespac...`
+  - `os_isolate_namespaces` (function, line 134) `os_status os_isolate_namespaces(void)`
+  - `os_policy_allows` (function, line 146) `int os_policy_allows(long syscall_nr)`
+  - `os_policy_size` (function, line 147) `size_t os_policy_size(void)`
+  - `os_prot_allowed` (function, line 148) `int os_prot_allowed(long syscall_nr, unsigned long prot)`
+  - `os_no_dump` (function, line 151) `os_status os_no_dump(void)`
+  - `os_cap_memory` (function, line 152) `os_status os_cap_memory(size_t bytes)`
+  - `os_harden` (function, line 154) `os_status os_harden(os_violation action)`
+  - `os_harden_decoder` (function, line 155) `os_status os_harden_decoder(void)`
+  - `os_namespace_flags` (function, line 157) `int os_namespace_flags(void)`
+  - `os_isolate_namespaces` (function, line 158) `os_status os_isolate_namespaces(void)`
+  - `os_helper_denies` (function, line 159) `int os_helper_denies(long syscall_nr)`
+  - `os_helper_harden` (function, line 160) `os_status os_helper_harden(void)`
+  - `harden_filter` (function, line 189) `static os_status harden_filter(os_violation action, int soft_open)`
+  - `os_harden` (function, line 269) `os_status os_harden(os_violation action)`
+  - `os_harden_decoder` (function, line 271) `os_status os_harden_decoder(void)`
+  - `os_helper_denies` (function, line 291) `int os_helper_denies(long syscall_nr)`
+  - `os_helper_harden` (function, line 297) `os_status os_helper_harden(void)`
+  - `os_helper_denies` (function, line 329) `int os_helper_denies(long syscall_nr)`
+  - `os_helper_harden` (function, line 330) `os_status os_helper_harden(void)`
+  - `os_harden_decoder` (function, line 336) `os_status os_harden_decoder(void)`
+  - `ll_create_ruleset` (function, line 354) `static long ll_create_ruleset(const struct landlock_ruleset_attr *attr,
+                         ...`
+  - `ll_add_rule` (function, line 359) `static long ll_add_rule(int fd, enum landlock_rule_type type,
+                        const void ...`
+  - `ll_restrict_self` (function, line 364) `static long ll_restrict_self(int fd, uint32_t flags)`
+  - `ll_handled` (function, line 380) `static uint64_t ll_handled(int abi)`
+  - `ll_read_access` (function, line 394) `static uint64_t ll_read_access(uint64_t handled)`
+  - `ll_file_access` (function, line 400) `static uint64_t ll_file_access(uint64_t handled)`
+  - `os_landlock_abi` (function, line 411) `int os_landlock_abi(void)`
+  - `os_landlock_restrict` (function, line 417) `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)`
+  - `os_landlock_abi` (function, line 460) `int os_landlock_abi(void)`
+  - `os_landlock_restrict` (function, line 461) `os_status os_landlock_restrict(const os_fs_rule *rules, size_t n)`
+  - `number` (function, line 201) `* number (x32/i386 on x86_64, AArch32 on aarch64). */ prog[n++] = (struct sock_filter)BPF_STMT(BPF_LD | BPF_W |...`
+  - `headroom` (function, line 256) `* wide headroom (room for ~125 allowed syscalls). */ prog[at_mmap].jt = (unsigned char)(prot_check - (at_mmap + 1));`
+  - `fields` (function, line 429) `* long as the unknown trailing fields (net/scoped) are zero, which they are. */ int rfd =...`
+  - `_GNU_SOURCE` (macro, line 13) `#define _GNU_SOURCE`
+  - `OS_ALLOWED_N` (macro, line 51) `#define OS_ALLOWED_N`
+  - `OS_SOFT_OPEN_N` (macro, line 61) `#define OS_SOFT_OPEN_N`
+  - `__has_feature` (macro, line 103) `#define __has_feature(x)`
+  - `OS_UNDER_ASAN` (macro, line 106) `#define OS_UNDER_ASAN`
+  - `OS_SECCOMP_ARCH` (macro, line 184) `#  define OS_SECCOMP_ARCH`
+  - `OS_SECCOMP_ARCH` (macro, line 186) `#  define OS_SECCOMP_ARCH`
+  - `OS_HELPER_DENIED_N` (macro, line 289) `#define OS_HELPER_DENIED_N`
+  - `LL_FS_BASE` (macro, line 369) `#define LL_FS_BASE`
+- Depends on: `include/os_sandbox.h`
+
+## src/page_load.c
+- Doc: css_sink: c[n] = '\0'; return c; } void pgl_css_free(pgl_css *c) { if (c == NULL) return; for...
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `pgl_fonts` (struct, line 96)
+  - `dup_n` (function, line 21) `static char *dup_n(const char *s, size_t n)`
+  - `pgl_css_free` (function, line 30) `void pgl_css_free(pgl_css *c)`
+  - `css_sink` (function, line 40) `static void css_sink(void *ctx, const char *url, const char *body, size_t len, const char *ctype)`
+  - `pgl_run` (function, line 70) `void pgl_run(pgl_load *l)`
+  - `pgl_fonts_new` (function, line 108) `pgl_fonts *pgl_fonts_new(pgl_css *css, const char *html, size_t html_len, const char *url,
+      ...`
+  - `fetch_keep` (function, line 130) `static int fetch_keep(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype)`
+  - `fetch_kept` (function, line 144) `static int fetch_kept(void *ctx, const char *url, int *st, char **body, size_t *len, char **ctype)`
+  - `pgl_fonts_run` (function, line 157) `void pgl_fonts_run(pgl_fonts *f)`
+  - `pgl_fonts_apply` (function, line 162) `int pgl_fonts_apply(pgl_fonts *f)`
+  - `pgl_fonts_url` (function, line 167) `const char *pgl_fonts_url(const pgl_fonts *f)`
+  - `pgl_fonts_free` (function, line 169) `void pgl_fonts_free(pgl_fonts *f)`
+  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
+  - `PGL_CSS_MAX_SHEETS` (macro, line 17) `#define PGL_CSS_MAX_SHEETS`
+  - `PGL_CSS_MAX_BYTES` (macro, line 18) `#define PGL_CSS_MAX_BYTES`
+  - `PGL_FONTS_MAX` (macro, line 19) `#define PGL_FONTS_MAX`
+- Depends on: `include/link_nav.h`, `include/page_load.h`, `include/prefetch.h`, `include/url.h`, `include/webfont_load.h`
+
 ## src/page_view.c
 - Doc: round_pct: Rounds a font-size percent to int, clamped to the same window one declaration gets.
 - Layer: presentation
@@ -394,84 +494,6 @@ Previous: [KB_src_p9.md](KB_src_p9.md)
   - `pt_format` (function, line 109) `size_t pt_format(const pt_trace *t, char *buf, size_t cap)`
   - `PT_LINE_CAP` (macro, line 107) `#define PT_LINE_CAP`
 - Depends on: `include/perf_trace.h`
-
-## src/popup_link.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `pl_init` (function, line 10) `void pl_init(pl_table *t)`
-  - `find_popup` (function, line 14) `static const pl_link_entry *find_popup(const pl_table *t, uint32_t popup)`
-  - `find_token` (function, line 21) `static const pl_link_entry *find_token(const pl_table *t, uint32_t opener, int token)`
-  - `pl_link` (function, line 28) `int pl_link(pl_table *t, uint32_t opener_uid, uint32_t popup_uid, int token)`
-  - `pl_opener_of` (function, line 42) `int pl_opener_of(const pl_table *t, uint32_t popup_uid, uint32_t *opener_uid, int *token)`
-  - `pl_popup_of` (function, line 50) `uint32_t pl_popup_of(const pl_table *t, uint32_t opener_uid, int token)`
-  - `pl_route` (function, line 55) `int pl_route(const pl_table *t, uint32_t from_uid, int id, uint32_t *dest_uid, char *rel, size_t ...`
-  - `pl_gone` (function, line 65) `size_t pl_gone(pl_table *t, uint32_t uid, pl_note *out, size_t cap)`
-- Depends on: `include/popup_link.h`
-
-## src/pq_seal.c
-- Doc: derive_key: pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out) { if (der ==...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `pqs_keys` (struct, line 19)
-  - `pqs_buf_free` (function, line 23) `void pqs_buf_free(uint8_t *buf, size_t len)`
-  - `pqs_free` (function, line 29) `void pqs_free(pqs_keys *k)`
-  - `keys_wrap` (function, line 35) `static pqs_keys *keys_wrap(EVP_PKEY *pkey)`
-  - `pqs_generate` (function, line 42) `pqs_status pqs_generate(pqs_keys **out)`
-  - `pqs_export` (function, line 55) `pqs_status pqs_export(const pqs_keys *k, uint8_t **der, size_t *len)`
-  - `pqs_import` (function, line 68) `pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out)`
-  - `derive_key` (function, line 81) `static int derive_key(const uint8_t ss[PQS_SS_LEN], const uint8_t wrap[LS_KEY_LEN],
-             ...`
-  - `pqs_seal` (function, line 106) `pqs_status pqs_seal(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],
-                    const ...`
-  - `pqs_open` (function, line 147) `pqs_status pqs_open(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],
-                    const ...`
-  - `PQS_SS_LEN` (macro, line 17) `#define PQS_SS_LEN`
-- Depends on: `include/pq_seal.h`
-
-## src/prefetch.c
-- Doc: ci_starts: static int is_ws(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' ||...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `attr_span` (struct, line 66)
-  - `is_ws` (function, line 27) `static int is_ws(char c)`
-  - `is_name_char` (function, line 31) `static int is_name_char(char c)`
-  - `lower` (function, line 36) `static int lower(int c)`
-  - `ci_starts` (function, line 41) `static int ci_starts(const char *p, const char *end, const char *kw)`
-  - `ci_find` (function, line 50) `static const char *ci_find(const char *p, const char *end, const char *kw)`
-  - `ci_eq_span` (function, line 59) `static int ci_eq_span(const char *s, size_t n, const char *kw)`
-  - `emit` (function, line 121) `static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen)`
-  - `pf_scan` (function, line 134) `int pf_scan(const char *html, size_t len, pf_list *out)`
-  - `pf_list_free` (function, line 203) `void pf_list_free(pf_list *l)`
-  - `js_ident_ch` (function, line 214) `static int js_ident_ch(char c)`
-  - `js_skip_ws` (function, line 219) `static size_t js_skip_ws(const char *s, size_t i, size_t n)`
-  - `js_skip_string` (function, line 226) `static size_t js_skip_string(const char *s, size_t i, size_t n)`
-  - `js_take_spec` (function, line 233) `static void js_take_spec(const char *s, size_t i, size_t n,
-                         char (*out)[...`
-  - `pf_scan_imports` (function, line 248) `size_t pf_scan_imports(const char *js, size_t len, char (*out)[PF_SPEC_MAX], size_t cap)`
-  - `pf_pool_add` (function, line 295) `int pf_pool_add(pf_pool *p, const char *url)`
-  - `pf_is_js` (function, line 319) `static int pf_is_js(const char *url, const char *ctype)`
-  - `pf_url_cb` (function, line 327) `static int pf_url_cb(void *ctx, const char *base, const char *ref, char *out, size_t outsz)`
-  - `pf_url_shaped` (function, line 332) `static int pf_url_shaped(const char *sp)`
-  - `pf_follow_imports` (function, line 341) `static void pf_follow_imports(pf_pool *p, const char *base, const char *body, size_t len)`
-  - `pf_worker` (function, line 357) `static void *pf_worker(void *arg)`
-  - `pf_pool_start` (function, line 397) `int pf_pool_start(pf_pool *p, const char *const *urls, size_t nurls,
-                  pf_fetch_f...`
-  - `pool_start` (function, line 404) `static int pool_start(pf_pool *p, const char *const *urls, const int *dests, size_t nurls,
-      ...`
-  - `pf_pool_take` (function, line 455) `int pf_pool_take(pf_pool *p, const char *url, int *rc, int *status,
-                 char **body,...`
-  - `pf_find_importmap` (function, line 494) `int pf_find_importmap(const char *html, size_t len, size_t *start, size_t *n)`
-  - `pf_pool_start_page` (function, line 515) `int pf_pool_start_page(pf_pool *p, const char *html, size_t len, const char *page_url,
-          ...`
-  - `pf_pool_finish` (function, line 554) `void pf_pool_finish(pf_pool *p)`
-  - `pf_pooled_fetch` (function, line 575) `int pf_pooled_fetch(void *vctx, const char *method, const char *url,
-                    const ch...`
-  - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
-  - `PF_MAX_URL` (macro, line 25) `#define PF_MAX_URL`
-- Depends on: `include/import_map.h`, `include/prefetch.h`, `include/req_meta.h`, `include/url.h`
 
 
 Next: [KB_src_p11.md](KB_src_p11.md)

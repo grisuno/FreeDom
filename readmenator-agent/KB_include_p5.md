@@ -250,29 +250,32 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
 - Imported by: `src/js_dom.c`, `src/js_event_target.c`
 
 ## include/js_ext.h
-- Doc: jx_port_new: #define JX_NAME_LEN    36u   /* "__fx" + 32 hex digits #define JX_MAX_QUEUE   64u...
+- Doc: jx_port_new: #define JX_MAX_PENDING 8192u   /* messages waiting in the worker (uBOL validates...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `jx_msg` (struct, line 25)
-  - `jx_port` (type_alias, line 22) `typedef struct jx_port jx_port;`
-  - `ext` (type_alias, line 24) `typedef struct jx_msg { uint16_t ext;`
-  - `jx_port_new` (function, line 32) `jx_port *jx_port_new(js_context *ctx);`
-  - `jx_port_seq` (function, line 36) `int32_t jx_port_seq(const jx_port *p);`
-  - `jx_port_set_seq` (function, line 37) `void jx_port_set_seq(jx_port *p, int32_t seq);`
-  - `jx_port_free` (function, line 38) `void jx_port_free(jx_port *p);`
-  - `ch` (function, line 43) `* ch(string) queues one message (false past the bounds);`
-  - `jx_port_push` (function, line 50) `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);`
-  - `jx_port_take` (function, line 53) `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);`
-  - `jx_msgs_free` (function, line 54) `void jx_msgs_free(jx_msg *m, size_t n);`
-  - `jx_port_deliver` (function, line 58) `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);`
+  - `jx_msg` (struct, line 28)
+  - `jx_port` (type_alias, line 25) `typedef struct jx_port jx_port;`
+  - `ext` (type_alias, line 27) `typedef struct jx_msg { uint16_t ext;`
+  - `jx_port_new` (function, line 35) `jx_port *jx_port_new(js_context *ctx);`
+  - `jx_port_seq` (function, line 39) `int32_t jx_port_seq(const jx_port *p);`
+  - `jx_port_set_seq` (function, line 40) `void jx_port_set_seq(jx_port *p, int32_t seq);`
+  - `jx_port_free` (function, line 41) `void jx_port_free(jx_port *p);`
+  - `ch` (function, line 46) `* ch(string) queues one message (false past the bounds);`
+  - `jx_port_push` (function, line 53) `int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len);`
+  - `jx_port_take` (function, line 57) `size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap);`
+  - `jx_msgs_free` (function, line 58) `void jx_msgs_free(jx_msg *m, size_t n);`
+  - `jx_port_deliver` (function, line 62) `int jx_port_deliver(jx_port *p, uint16_t ext, const char *data, size_t len);`
   - `FREEDOM_JS_EXT_H` (macro, line 2) `#define FREEDOM_JS_EXT_H`
   - `JX_NAME_LEN` (macro, line 18) `#define JX_NAME_LEN`
   - `JX_MAX_QUEUE` (macro, line 19) `#define JX_MAX_QUEUE`
-  - `JX_MAX_LISTEN` (macro, line 20) `#define JX_MAX_LISTEN`
-  - `JX_MAX_MSG` (macro, line 21) `#define JX_MAX_MSG`
+  - `JX_MAX_QUEUE_BYTES` (macro, line 20) `#define JX_MAX_QUEUE_BYTES`
+  - `JX_MAX_PENDING` (macro, line 21) `#define JX_MAX_PENDING`
+  - `JX_MAX_PENDING_BYTES` (macro, line 22) `#define JX_MAX_PENDING_BYTES`
+  - `JX_MAX_LISTEN` (macro, line 23) `#define JX_MAX_LISTEN`
+  - `JX_MAX_MSG` (macro, line 24) `#define JX_MAX_MSG`
 - Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_ext.c`, `src/tab_internal.h`
+- Imported by: `src/ext_host.c`, `src/js_ext.c`, `src/tab_internal.h`, `tests/test_webext.c`
 
 ## include/js_geom.h
 - Doc: jg_init: int32_t     x, y, w, h;       /* document coordinates, px int32_t     flags...

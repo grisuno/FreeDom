@@ -175,7 +175,7 @@ Content rect (left, width) the current run/box is laid out in: the innermost ope
 
 *Calls:* [`box_edge_px`](gui.bui_shared.h.md#box_edge_px), [`box_pad_px`](gui.bui_shared.h.md#box_pad_px), [`def_declared_width`](gui.bui_shared.h.md#def_declared_width), [`def_width_cap`](gui.bui_shared.h.md#def_width_cap), [`flush_line`](gui.bui_shared.h.md#flush_line), [`rc_add_box`](gui.bui_shared.h.md#rc_add_box), [`rc_box_copy_decoration`](gui.bui_shared.h.md#rc_box_copy_decoration), [`bf_collapse`](src.block_flow.c.md#bf_collapse), [`bx_content_clipped`](src.box_style.c.md#bx_content_clipped), [`bx_place_ex`](src.box_style.c.md#bx_place_ex), [`fx_multicol_used`](src.flex_layout.c.md#fx_multicol_used)
 
-*Called by:* [`BT_MAUTO_RIGHT`](include.box_tree.h.md#bt_mauto_right)
+*Called by:* [`BT_MAUTO_RIGHT`](include.box_tree.h.md#bt_mauto_right), [`DRX_LITS`](src.dnr_regex.c.md#drx_lits)
 
 ---
 

@@ -21,6 +21,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `fuzz/fuzz_css_nest.c` | libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets. | fuzz | 1 | 0 |
 | `fuzz/fuzz_data_url.c` | - | fuzz | 1 | 0 |
 | `fuzz/fuzz_dnr.c` | ref_glob: #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include <string.h>... | fuzz | 4 | 0 |
+| `fuzz/fuzz_dnr_regex.c` | - | fuzz | 0 | 0 |
 | `fuzz/fuzz_doc_title.c` | Fuzzer for doc_title (spec/doc_title.md): the title is always valid UTF-8, bounded by | fuzz | 1 | 0 |
 | `fuzz/fuzz_dom.c` | - | fuzz | 2 | 0 |
 | `fuzz/fuzz_dom_debug.c` | - | fuzz | 1 | 0 |
@@ -162,12 +163,13 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/data_url.h` | du_is_data_url: 16 MiB of encoded text (~12 MiB decoded) -- generous for any real inline icon/... | include | 7 | 13 |
 | `include/disk_store.h` | ds_free: Reads and decrypts path. | include | 3 | 5 |
 | `include/dnr.h` | dnr_finish: Adds one rule-resource file (a JSON array of rules) of extension ext (0-based, the... | include | 17 | 4 |
+| `include/dnr_regex.h` | drx_search: #define DRX_MAX_REPEAT  1000u   /* n and m of {n,m}, as RE2 typedef enum drx_status... | include | 10 | 5 |
 | `include/doc_title.h` | doc_title -- the <title> of a received document that has not been laid out yet | include | 3 | 4 |
 | `include/dom.h` | dom_place: Where dom_move_children places the moved nodes (insertAdjacent* needs all four: *... | include | 35 | 25 |
 | `include/dom_debug.h` | dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec... | include | 4 | 4 |
 | `include/download.h` | dl_should_download: 1 if the response should be saved (attachment, or a non-renderable media... | include | 9 | 4 |
 | `include/exact_key.h` | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | include | 9 | 4 |
-| `include/ext_api.h` | xa_tab: storage.onChanged: "c\t0\t{"area":...,"changes":{...}}" to broadcast... | include | 27 | 6 |
+| `include/ext_api.h` | xa_tab: storage.onChanged: "c\t0\t{"area":...,"changes":{...}}" to broadcast... | include | 28 | 6 |
 | `include/ext_host.h` | xh_out: A message a background produced; data == NULL means that background is gone (crashed or... | include | 12 | 3 |
 | `include/ext_msg.h` | xm_parsed: #error "Freedom is C11 only" #endif #include <stddef.h> #include <stdint.h> #define... | include | 32 | 5 |
 | `include/ext_persist.h` | xp_file_name: #define XP_DIR        "extdata" #define XP_NAME_LEN   64u                       /*... | include | 7 | 3 |
@@ -207,7 +209,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/js_env.h` | - | include | 4 | 4 |
 | `include/js_event_model.h` | js_event_model -- the DOM event interfaces (spec/js_event_model.md). | include | 2 | 2 |
 | `include/js_event_target.h` | - | include | 2 | 2 |
-| `include/js_ext.h` | jx_port_new: #define JX_NAME_LEN    36u   /* "__fx" + 32 hex digits #define JX_MAX_QUEUE   64u... | include | 17 | 2 |
+| `include/js_ext.h` | jx_port_new: #define JX_MAX_PENDING 8192u   /* messages waiting in the worker (uBOL validates... | include | 20 | 4 |
 | `include/js_geom.h` | jg_init: int32_t     x, y, w, h;       /* document coordinates, px int32_t     flags... | include | 22 | 11 |
 | `include/js_idl.h` | js_idl -- what the platform's interfaces declare, over the host's own objects (spec/js_idl.md). | include | 3 | 3 |
 | `include/js_inner_text.h` | js_inner_text -- HTMLElement.innerText as rendered (HTML 3.2.7, spec/js_inner_text.md). | include | 2 | 2 |
@@ -345,14 +347,15 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/css_vars.c` | find_slot: Index into t->slot where name lives, or the empty slot where it would go. * Requires... | src | 18 | 0 |
 | `src/data_url.c` | b64_val: 0-63 for a base64 alphabet character, -1 otherwise. | src | 11 | 0 |
 | `src/disk_store.c` | fsync_dir: Best-effort fsync of the directory holding path, for crash durability of the * rename. | src | 6 | 0 |
-| `src/dnr.c` | Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect. | src | 57 | 0 |
+| `src/dnr.c` | Within one priority: allow = allowAllRequests > block > upgradeScheme > redirect. | src | 58 | 0 |
+| `src/dnr_regex.c` | perl_class: return (int)r->nn++; } static int new_class(parser *ps) { drx *r = ps->r; if (r->nc... | src | 50 | 0 |
 | `src/doc_title.c` | doc_title -- the <title> of a received document that has not been laid out yet. | src | 12 | 0 |
 | `src/dom.c` | to_lower_buf: #include <stdint.h> #include <stdlib.h> #include <string.h> #include... | src | 82 | 0 |
 | `src/dom_debug.c` | dd_cursor: Bounded write cursor: `pos` bytes are committed to `out` (always leaving room for the... | src | 24 | 0 |
 | `src/download.c` | lc: download — pure helpers for "save this resource to disk". | src | 12 | 0 |
 | `src/exact_key.c` | - | src | 6 | 0 |
-| `src/ext_api.c` | sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1... | src | 72 | 0 |
-| `src/ext_host.c` | emit_locked: int             efd; xh_host        *h[WX_MAX_EXTS]; size_t          n; xh_out... | src | 15 | 0 |
+| `src/ext_api.c` | sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1... | src | 73 | 0 |
+| `src/ext_host.c` | emit_locked: int             efd; xh_host        *h[WX_MAX_EXTS]; size_t          n; xh_out... | src | 14 | 0 |
 | `src/ext_msg.c` | json_str: char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32... | src | 21 | 0 |
 | `src/ext_persist.c` | - | src | 5 | 0 |
 | `src/fb_cmdline.c` | - | src | 13 | 0 |
@@ -400,7 +403,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/js_event_model.c` | - | src | 1 | 0 |
 | `src/js_event_target.c` | EventTarget: "    a.push({f:f,c:c,once:!!(o&&typeof o==='object'&&o.once),gone:false}); }\n" "... | src | 3 | 0 |
 | `src/js_events.c` | jd_eval_default_action: Runs one engine event-dispatch expression and maps its result to the C... | src | 15 | 0 |
-| `src/js_ext.c` | jx_channel: void jx_port_set_seq(jx_port *p, int32_t seq) { if (p != NULL && seq >= 0 && seq <... | src | 13 | 0 |
+| `src/js_ext.c` | jx_channel: void jx_port_set_seq(jx_port *p, int32_t seq) { if (p != NULL && seq >= 0 && seq <... | src | 14 | 0 |
 | `src/js_fetch.c` | jd_pack_ptr: Carry the host fetch fn + its ctx as a function's closure data, each split into... | src | 12 | 0 |
 | `src/js_geom.c` | unite: Grows the rect at *x..*h to contain bx..bh; returns 1 if it changed. | src | 27 | 0 |
 | `src/js_idl.c` | - | src | 2 | 0 |
@@ -493,8 +496,5 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/ui_layout.c` | - | src | 4 | 0 |
 | `src/url.c` | ci_prefix: produced; every assembly is bounded and reports overflow rather than truncate.... | src | 32 | 0 |
 | `src/url_whatwg.c` | url_whatwg -- see include/url_whatwg.h and spec/url_whatwg.md. | src | 24 | 0 |
-| `src/video_controls.c` | - | src | 11 | 0 |
-| `src/video_pick.c` | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored... | src | 3 | 0 |
-| `src/video_scan.c` | vsc_document: Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs. | src | 1 | 0 |
 
 Next: [INDEX_p2.md](INDEX_p2.md)

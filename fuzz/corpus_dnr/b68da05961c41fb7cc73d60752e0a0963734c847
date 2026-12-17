@@ -1,0 +1,4 @@
+[{"in":{"type":"block"},"con":{"type":"allow"},"coqdition":{"requestDomains":["x.ads.test"]}},{"id":6,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["main_frame"]}},{"id":4,"action":{"pe":"allow"},"condition":{"requestDomains":["x.ads.testZZZZZZZZZZZZZZZZZZZZZZZZZZ"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"u":"|https://a.test/","resourceTypes":["main_frame"]}},{"id":2,"action":{"typt/rlFilter":"/lib*.js|"}}]
+https://ltest/lib1.js?q
+https://a.test/p
+

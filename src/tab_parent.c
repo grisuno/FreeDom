@@ -357,15 +357,15 @@ static void ws_ops_free(tab_ws_op *ops, size_t n) {
     free(ops);
 }
 
-/* Reads the WebSocket block (see write_ws), bounded by JT_WS_MAX_OPS ops and
- * JT_WS_MAX_BYTES of payload. Kept only for a load the parent granted net (trusted);
+/* Reads the WebSocket block (see write_ws), bounded by JT_WS_MAX_OPS ops and JT_WS_MAX_BYTES of
+ * payload for the page plus JX_MAX_QUEUE messages and JX_MAX_QUEUE_BYTES for its extensions. Kept only for a load the parent granted net (trusted);
  * otherwise read and discarded -- a compromised worker cannot open a socket. */
 static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
     *out = NULL;
     *nout = 0;
     int32_t cnt = 0;
     if (tab_read_full(t->resp_fd, &cnt, sizeof cnt) != 0) return io_failure(t);
-    if (cnt < 0 || (size_t)cnt > JT_WS_MAX_OPS) return io_failure(t);
+    if (cnt < 0 || (size_t)cnt > JT_WS_MAX_OPS + JX_MAX_QUEUE) return io_failure(t);   /* page ops + extension messages */
     if (cnt == 0) return TAB_OK;
     tab_ws_op *ops = (tab_ws_op *)calloc((size_t)cnt, sizeof *ops);
     if (ops == NULL) return TAB_ERR_OOM;
@@ -376,7 +376,7 @@ static tab_status read_ws(tab *t, tab_ws_op **out, size_t *nout) {
         if (tab_read_full(t->resp_fd, &kind, sizeof kind) != 0
          || tab_read_full(t->resp_fd, &id, sizeof id) != 0
          || tab_read_full(t->resp_fd, &len, sizeof len) != 0
-         || len > JT_WS_MAX_BYTES - bytes) {
+         || len > JT_WS_MAX_BYTES + JX_MAX_QUEUE_BYTES - bytes) {
             ws_ops_free(ops, k);
             return io_failure(t);
         }

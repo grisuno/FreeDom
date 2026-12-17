@@ -1,6 +1,130 @@
 # API (page 18 of 20)
 Previous: [API_p17.md](API_p17.md)
 
+## src/secure_fetch.c
+Depends on: `include/anti_fp.h`, `include/net_guard.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/url.h`, `include/wire_tls.h`, `include/xfer_loop.h`
+- `ci_starts_with` (function) `src/secure_fetch.c:51` `static int ci_starts_with(const char *haystack, const char *prefix)` -- /* --- small helpers (no libc locale dependence) --- static int ci_equal(const char *a, const char *b) { while (*a...
+- `ci_index` (function) `src/secure_fetch.c:63` `static long ci_index(const char *haystack, const char *needle)` -- /* Case-insensitive: does haystack start with prefix? static int ci_starts_with(const char *haystack, const char...
+- `sf_share_lock` (function) `src/secure_fetch.c:79` `static void sf_share_lock(CURL *handle, curl_lock_data data,
+                          curl_lock_...`
+- `sf_share_unlock` (function) `src/secure_fetch.c:85` `static void sf_share_unlock(CURL *handle, curl_lock_data data, void *userptr)`
+- `sf_global_init` (function) `src/secure_fetch.c:92` `void sf_global_init(void)`
+- `sf_cookie_line_matches` (function) `src/secure_fetch.c:113` `int sf_cookie_line_matches(const char *line, const char *host, const char *path,
+                ...`
+- `sf_url_host_path` (function) `src/secure_fetch.c:168` `static int sf_url_host_path(const char *url, char *host, size_t hostsz,
+                         ...` -- Extracts host + path from a validated https url into caller buffers (path defaults * to "/").
+- `sf_cookie_header_for` (function) `src/secure_fetch.c:183` `size_t sf_cookie_header_for(const char *url, char *out, size_t outsz)`
+- `sf_cookie_put` (function) `src/secure_fetch.c:212` `void sf_cookie_put(const char *url, const char *namevalue)`
+- `sf_config_default` (function) `src/secure_fetch.c:233` `sf_config sf_config_default(void)`
+- `header_value_clean` (function) `src/secure_fetch.c:264` `static int header_value_clean(const char *s)` -- c.dest = RQM_DOCUMENT; c.nav_from = NULL; c.nav_scripted = 0; c.share_referrer = 0; c.progress_ctx = NULL...
+- `sf_user_agent_or_default` (function) `src/secure_fetch.c:270` `const char *sf_user_agent_or_default(const char *ua)`
+- `sf_accept_language_or_default` (function) `src/secure_fetch.c:274` `const char *sf_accept_language_or_default(const char *lang)`
+- `sf_impersonate_kex_groups` (function) `src/secure_fetch.c:278` `const char *sf_impersonate_kex_groups(void)`
+- `sf_impersonate_tls13_ciphers` (function) `src/secure_fetch.c:279` `const char *sf_impersonate_tls13_ciphers(void)`
+- `sf_validate_url` (function) `src/secure_fetch.c:283` `sf_status sf_validate_url(const char *url)`
+- `sf_url_is_http` (function) `src/secure_fetch.c:291` `static int sf_url_is_http(const char *url)` -- Nonzero iff url is "http://host..." (case-insensitive) with a non-empty host.
+- `sf_check_tls_version` (function) `src/secure_fetch.c:303` `sf_status sf_check_tls_version(const char *negotiated_version)`
+- `sf_check_group_is_pq` (function) `src/secure_fetch.c:308` `sf_status sf_check_group_is_pq(const char *negotiated_group)`
+- `sf_check_chain_policy` (function) `src/secure_fetch.c:317` `sf_status sf_check_chain_policy(const sf_chain_info *chain, sf_policy policy)`
+- `sf_enforce_policy` (function) `src/secure_fetch.c:327` `sf_status sf_enforce_policy(const char *tls_version, const char *group,
+                         ...`
+- `copy_checked` (function) `src/secure_fetch.c:358` `static int copy_checked(char *dst, size_t dstsz, const char *src)`
+- `sf_is_redirect_code` (function) `src/secure_fetch.c:367` `int sf_is_redirect_code(long http_code)`
+- `sf_document_url` (function) `src/secure_fetch.c:374` `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap)`
+- `sf_header_value` (function) `src/secure_fetch.c:387` `int sf_header_value(const char *header_line, const char *name, char *out, size_t outsz)`
+- `sf_parse_location_header` (function) `src/secure_fetch.c:409` `sf_status sf_parse_location_header(const char *header_line, char *out, size_t outsz)`
+- `sf_resolve_redirect` (function) `src/secure_fetch.c:427` `sf_status sf_resolve_redirect(const char *base_url, const char *location,
+                       ...`
+- `module` (function) `src/secure_fetch.c:432` `* pure url module (DRY);`
+- `sf_ci_prefix` (function) `src/secure_fetch.c:439` `static int sf_ci_prefix(const char *s, const char *p)` -- Reference resolution + the https-only / no-downgrade policy live in the pure url module (DRY); a redirect is just a...
+- `sf_response_free` (function) `src/secure_fetch.c:479` `void sf_response_free(sf_response *resp)`
+- `progress` (function) `src/secure_fetch.c:518` `* transfer is in progress (via CURLINFO_TLS_SSL_PTR);`
+- `copy_bounded` (function) `src/secure_fetch.c:569` `static void copy_bounded(char *dst, size_t dstsz, const char *src)`
+- `get_negotiated_group_name` (function) `src/secure_fetch.c:580` `static const char *get_negotiated_group_name(SSL *ssl)` -- static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len); static void...
+- `database` (function) `src/secure_fetch.c:584` `* NID in the OBJ database (OBJ_sn2nid returns 0 on OpenSSL 3.6), so the * NID path below reports every PQ-hybrid...`
+- `group` (function) `src/secure_fetch.c:598` `* group (for both TLS 1.2 ECDHE and TLS 1.3). */ nid = SSL_get_shared_group(ssl, 0);`
+- `tls_capture_try` (function) `src/secure_fetch.c:613` `static void tls_capture_try(tls_capture *cap)` -- nid = SSL_get_shared_group(ssl, 0); #endif if (nid == 0) { return NULL; /* There is no negotiated group (e.g., TLS...
+- `tls_capture_from_ssl` (function) `src/secure_fetch.c:623` `static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl)` -- static void tls_capture_from_ssl(tls_capture *cap, SSL *ssl); /* Idempotent: takes the TLS snapshot the first time...
+- `this` (function) `src/secure_fetch.c:630` `* We must NOT hardcode this (e.g., to "X25519"), as it breaks the checks. * PQ for groups that are not X25519 and...`
+- `header_cb` (function) `src/secure_fetch.c:649` `static size_t header_cb(char *buffer, size_t size, size_t nitems, void *userdata)` -- Fires for every HTTP response (status line + headers) even when there is no * body, so it is the reliable point to...
+- `write_cb` (function) `src/secure_fetch.c:706` `static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)`
+- `name_is_pq_sig` (function) `src/secure_fetch.c:738` `static int name_is_pq_sig(int pknid)` -- if (grown == NULL) { sink->overflow = 2; /* OOM marker return 0; } sink->data = grown; sink->cap = newcap; }...
+- `inspect_chain` (function) `src/secure_fetch.c:748` `static int inspect_chain(SSL *ssl, sf_chain_info *info, char *sigbuf, size_t sigbuf_len)` -- Walks the verified chain into *info. sigbuf receives the leaf signature alg name. * Returns 0 on success, nonzero if...
+- `refused` (function) `src/secure_fetch.c:806` `* a private peer is then refused (fail closed). */
+static void sf_guard_init(fetch_ctx *ctx, cons...`
+- `sf_guard_opensocket` (function) `src/secure_fetch.c:833` `static curl_socket_t sf_guard_opensocket(void *clientp, curlsocktype purpose,
+                   ...` -- CURLOPT_OPENSOCKETFUNCTION: judged on the RESOLVED address before a socket exists, so a refused request sends...
+- `sf_guard_prereq` (function) `src/secure_fetch.c:860` `static int sf_guard_prereq(void *clientp, char *conn_primary_ip, char *conn_local_ip,
+           ...` -- CURLOPT_PREREQFUNCTION: the same decision on the peer of the connection actually used, which covers one REUSED from...
+- `add_header` (function) `src/secure_fetch.c:933` `static int add_header(struct curl_slist **h, const char *line)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
+- `sf_accept_encoding` (function) `src/secure_fetch.c:941` `static const char *sf_accept_encoding(void)` -- Appends one header line without losing the list on OOM (the plain "h = curl_slist_append(h, ...)" idiom dropped the...
+- `add_header_kv` (function) `src/secure_fetch.c:947` `static int add_header_kv(struct curl_slist **h, const char *name, const char *value)`
+- `sf_add_request_meta` (function) `src/secure_fetch.c:956` `static int sf_add_request_meta(struct curl_slist **hdrs, const char *url, const sf_config *local,...` -- What the request is for and who asks (spec/req_meta.md): Referer, Origin, Sec-Fetch-*, Priority. * A redirect hop...
+- `sf_trace_headers` (function) `src/secure_fetch.c:981` `static int sf_trace_headers(CURL *h, curl_infotype type, char *data, size_t size, void *u)` -- if (rqm_origin(from, url, local->dest, method, local->share_referrer, val, sizeof val) && add_header_kv(hdrs...
+- `sf_ssl_ctx_cb` (function) `src/secure_fetch.c:993` `static CURLcode sf_ssl_ctx_cb(CURL *curl, void *sslctx, void *userdata)` -- Every connection's SSL_CTX: Firefox's ClientHello, and for a WebSocket the TLS snapshot hook. * A profile OpenSSL...
+- `sf_setup_handle` (function) `src/secure_fetch.c:1011` `static sf_status sf_setup_handle(CURL *curl, const char *url, const sf_config *local,
+           ...` -- The ONE place a curl handle is configured for a request (spec/secure_fetch.md): URL, realm proxy, TLS floor + KE...
+- `list` (function) `src/secure_fetch.c:1047` `* group list (a test forcing a classical KE) is honoured. */ curl_easy_setopt(curl, CURLOPT_SSL_EC_CURVES...`
+- `redirect` (function) `src/secure_fetch.c:1096` `* redirect (CURLOPT_UNRESTRICTED_AUTH is 0), so credentials never leak to a
+     * different orig...`
+- `sf_perform_once` (function) `src/secure_fetch.c:1153` `static sf_status sf_perform_once(const char *url, const sf_config *cfg, sf_response *out,
+       ...` -- The shared request engine for sf_get and sf_post.
+- `configuration` (function) `src/secure_fetch.c:1242` `* configuration (version, curves, ciphers, verification) matches, and sf_enforce_policy still * runs on the live...`
+- `sf_perform` (function) `src/secure_fetch.c:1337` `static sf_status sf_perform(const char *url, const sf_config *cfg, sf_response *out,
+            ...` -- A served delegated credential aborts the handshake (OpenSSL cannot verify one): try once more * without announcing it.
+- `sf_get` (function) `src/secure_fetch.c:1346` `sf_status sf_get(const char *url, const sf_config *cfg, sf_response *out)`
+- `sf_post` (function) `src/secure_fetch.c:1350` `sf_status sf_post(const char *url, const sf_config *cfg,
+                  const void *body, size...`
+- `sf_rcache_clear` (function) `src/secure_fetch.c:1380` `void sf_rcache_clear(void)`
+- `sf_rcache_set_backing` (function) `src/secure_fetch.c:1391` `void sf_rcache_set_backing(sf_rcache_load_fn load, sf_rcache_save_fn save, void *ctx)`
+- `rcache_put_ram` (function) `src/secure_fetch.c:1399` `static int rcache_put_ram(const char *from, const char *to, time_t now)`
+- `sf_rcache_put` (function) `src/secure_fetch.c:1418` `int sf_rcache_put(const char *from, const char *to, time_t now)`
+- `sf_rcache_get` (function) `src/secure_fetch.c:1428` `int sf_rcache_get(const char *from, time_t now, char *out, size_t cap)`
+- `sf_get_follow` (function) `src/secure_fetch.c:1457` `sf_status sf_get_follow(const char *url, const sf_config *cfg, sf_response *out,
+                ...`
+- `ws_ssl_info_cb` (function) `src/secure_fetch.c:1529` `static void ws_ssl_info_cb(const SSL *ssl, int where, int ret)` -- An upgraded (CONNECT_ONLY) connection never runs the header callback that snapshots TLS for a fetch, and curl no...
+- `sf_ws_url_check` (function) `src/secure_fetch.c:1544` `sf_status sf_ws_url_check(const char *url)`
+- `ws_free` (function) `src/secure_fetch.c:1556` `static void ws_free(sf_ws *ws)`
+- `sf_ws_open` (function) `src/secure_fetch.c:1565` `sf_status sf_ws_open(const char *url, const sf_config *cfg, sf_ws **out)`
+- `sf_ws_send` (function) `src/secure_fetch.c:1624` `sf_status sf_ws_send(sf_ws *ws, const void *data, size_t len, int binary)`
+- `sf_ws_recv` (function) `src/secure_fetch.c:1647` `sf_status sf_ws_recv(sf_ws *ws, void *buf, size_t cap, size_t *got, int *flags, size_t *left)`
+- `sf_ws_fd` (function) `src/secure_fetch.c:1669` `int sf_ws_fd(const sf_ws *ws)`
+- `sf_ws_close` (function) `src/secure_fetch.c:1676` `void sf_ws_close(sf_ws *ws)`
+- `sf_may_resend` (function) `src/secure_fetch.c:1687` `int sf_may_resend(int idempotent, int request_sent)`
+- `sf_fallback_policy` (function) `src/secure_fetch.c:1691` `int sf_fallback_policy(sf_status failed, sf_policy tried, int allowlisted, sf_policy *next)`
+- `sf_downgrade_of` (function) `src/secure_fetch.c:1712` `static int sf_downgrade_of(sf_policy p)`
+- `sf_attempt_get` (function) `src/secure_fetch.c:1721` `static sf_status sf_attempt_get(const char *url, const sf_config *cfg, sf_response *out,
+        ...`
+- `sf_attempt_post` (function) `src/secure_fetch.c:1727` `static sf_status sf_attempt_post(const char *url, const sf_config *cfg, sf_response *out,
+       ...`
+- `sf_navigable` (function) `src/secure_fetch.c:1732` `static sf_status sf_navigable(sf_attempt_fn attempt, int idempotent, const char *url,
+           ...`
+- `sf_get_follow_navigable` (function) `src/secure_fetch.c:1754` `sf_status sf_get_follow_navigable(const char *url, sf_config *cfg, sf_response *out,
+            ...`
+- `sf_post_navigable` (function) `src/secure_fetch.c:1759` `sf_status sf_post_navigable(const char *url, sf_config *cfg, const void *body,
+                  ...`
+
+## src/sel_syntax.c
+Depends on: `include/sel_syntax.h`
+- `is_ws` (function) `src/sel_syntax.c:13` `static bool is_ws(unsigned char c)`
+- `is_hex` (function) `src/sel_syntax.c:14` `static bool is_hex(unsigned char c)`
+- `name_start` (function) `src/sel_syntax.c:17` `static bool name_start(unsigned char c)`
+- `name_ch` (function) `src/sel_syntax.c:20` `static bool name_ch(unsigned char c)`
+- `skip_ws` (function) `src/sel_syntax.c:23` `static size_t skip_ws(const sx_in *in, size_t p)` -- #define FAIL ((size_t)-1) typedef struct { const unsigned char *s; size_t n; int depth; } sx_in; static bool...
+- `escape` (function) `src/sel_syntax.c:37` `static size_t escape(const sx_in *in, size_t p)` -- static size_t skip_ws(const sx_in *in, size_t p) { for (;;) { while (p < in->n && is_ws(in->s[p])) p++; if (p + 1 <...
+- `starts_escape` (function) `src/sel_syntax.c:51` `static bool starts_escape(const sx_in *in, size_t p)`
+- `ident` (function) `src/sel_syntax.c:56` `static size_t ident(const sx_in *in, size_t p)`
+- `string` (function) `src/sel_syntax.c:73` `static size_t string(const sx_in *in, size_t p)` -- q++; if (!(q < in->n && (in->s[q] == '-' || name_start(in->s[q]) || starts_escape(in, q)))) return FAIL; } else if...
+- `balanced` (function) `src/sel_syntax.c:86` `static size_t balanced(sx_in *in, size_t p, bool *nonempty)` -- /* A quoted string; a raw newline is a bad string, EOF closes it. static size_t string(const sx_in *in, size_t p) {...
+- `name_is` (function) `src/sel_syntax.c:106` `static bool name_is(const sx_in *in, size_t a, size_t b, const char *w)`
+- `pseudo` (function) `src/sel_syntax.c:116` `static size_t pseudo(sx_in *in, size_t p)`
+- `attribute` (function) `src/sel_syntax.c:139` `static size_t attribute(const sx_in *in, size_t p)`
+- `ends_compound` (function) `src/sel_syntax.c:175` `static bool ends_compound(const sx_in *in, size_t p)`
+- `compound` (function) `src/sel_syntax.c:182` `static size_t compound(sx_in *in, size_t p)`
+- `complex_sel` (function) `src/sel_syntax.c:207` `static size_t complex_sel(sx_in *in, size_t p, bool relative)` -- } } while (!ends_compound(in, p)) { unsigned char c = in->s[p]; if (c == '#' || c == '.') p = ident(in, p + 1); else...
+- `list` (function) `src/sel_syntax.c:227` `static size_t list(sx_in *in, size_t p, bool nested, bool relative)`
+- `sx_valid` (function) `src/sel_syntax.c:237` `int sx_valid(const char *s, size_t n)`
+
 ## src/settings_page.c
 Depends on: `include/settings_page.h`
 - `put` (function) `src/settings_page.c:24` `static void put(stp_buf *o, const char *s)`
@@ -346,105 +470,6 @@ Depends on: `include/webcrypto.h`, `src/tab_internal.h`
 - `depth` (function) `src/tab_child_ev.c:568` `* defense in depth (seccomp already excludes open/socket/exec);`
 - `jx_port_deliver` (function) `src/tab_child_ev.c:636` `&& jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0
                     && wlen > 2 && ...`
-
-## src/tab_child_js.c
-Depends on: `include/data_url.h`, `include/js_webgl.h`, `src/tab_internal.h`
-- `tab_url_resolve` (function) `src/tab_child_js.c:15` `int tab_url_resolve(void *ctx, const char *base, const char *ref,
-                    char *out, ...`
-- `tab_mod_resolve` (function) `src/tab_child_js.c:29` `static int tab_mod_resolve(void *host, const char *base, const char *spec,
-                      ...` -- Resolves a module specifier against the importing module's URL.
-- `tab_mod_fetch` (function) `src/tab_child_js.c:59` `static char *tab_mod_fetch(void *host, const char *url, size_t *len)` -- Loads a module's source through the trusted parent (TAG_SUBREQ: the full network policy applies), only inside a...
-- `write_history` (function) `src/tab_child_js.c:81` `int write_history(int wfd, child_state *cs)` -- Writes the history block of a response: [len][ops "K url\n"...][go:int32] * (spec/js_dom.md 7e).
-- `write_scroll` (function) `src/tab_child_js.c:113` `int write_scroll(int wfd, child_state *cs)` -- The page's pending scroll request (spec/scroll_req.md): [SRQ_WIRE_N x int32] then, for SRQ_ELEMENT, the target's...
-- `child_prescript_view` (function) `src/tab_child_js.c:162` `static pv_view *child_prescript_view(child_state *cs, const char *html, size_t len,
-             ...` -- The pre-script view, rebuilt on demand.
-- `child_send_preview` (function) `src/tab_child_js.c:194` `static void child_send_preview(int wfd, child_state *cs, const hp_script *scripts, size_t n)` -- } free(texts); free(lens); } hp_free_scripts(scripts, nscripts); pv_view *view = NULL; if (pv_build_cq(doc, run_js...
-- `child_ext_decode` (function) `src/tab_child_js.c:216` `wx_item *child_ext_decode(child_state *cs, size_t *n)`
-- `child_ext_run` (function) `src/tab_child_js.c:246` `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at)`
-- `child_handle_load` (function) `src/tab_child_js.c:283` `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
-                  ...`
-- `does` (function) `src/tab_child_js.c:387` `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);`
-- `libraries` (function) `src/tab_child_js.c:417` `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...`
-- `buffer` (function) `src/tab_child_js.c:486` `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...`
-- `WHERE` (function) `src/tab_child_js.c:608` `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...`
-- `content` (function) `src/tab_child_js.c:688` `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...`
-- `page` (function) `src/tab_child_js.c:696` `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...`
-- `once` (function) `src/tab_child_js.c:752` `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);`
-- `swap` (function) `src/tab_child_js.c:761` `* display:none hiding an element via class swap (CSS, not
-     * DOM removal). */
-    if (ok && v...`
-- `tab_write_full` (function) `src/tab_child_js.c:782` `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
-
-## src/tab_internal.h
-Depends on: `include/anchor.h`, `include/anti_fp.h`, `include/box_tree.h`, `include/css.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_gradient.h`, `include/css_import.h`, `include/data_url.h`, `include/dom.h`, `include/flex_layout.h`, `include/freebug.h`, `include/freedom_config.h`, `include/html_parse.h`, `include/identity.h`, `include/image_decode.h`, `include/import_map.h`, `include/js_canvas.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_ext.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/link_nav.h`, `include/link_sheets.h`, `include/media_frames.h`, `include/os_sandbox.h`, `include/page_view.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/sheet_cache.h`, `include/subreq_batch.h`, `include/svg_raster.h`, `include/tab.h`, `include/url.h`, `include/util.h`, `include/wamr_glue.h`, `include/web_storage.h`, `include/webext.h`
-Imported by: `src/tab.c`, `src/tab_child.c`, `src/tab_child_css.c`, `src/tab_child_ev.c`, `src/tab_child_js.c`, `src/tab_parent.c`
-- `unchanged` (function) `src/tab_internal.h:244` `* is unchanged (spec/sheet_cache.md);`
-- `load` (function) `src/tab_internal.h:301` `* subresource requests this load (set per page: host in allow.conf AND js.conf);`
-- `tab_wflush` (function) `src/tab_internal.h:386` `int tab_wflush(void);`
-- `tab_write_full` (function) `src/tab_internal.h:387` `int tab_write_full(int fd, const void *buf, size_t n);`
-- `tab_read_full` (function) `src/tab_internal.h:388` `int tab_read_full(int fd, void *buf, size_t n);`
-- `child_cq` (function) `src/tab_internal.h:390` `pv_cq_src *child_cq(child_state *cs);`
-- `child_cq_geometry_changed` (function) `src/tab_internal.h:391` `void child_cq_geometry_changed(child_state *cs);`
-- `child_sheets` (function) `src/tab_internal.h:392` `shc_cache *child_sheets(child_state *cs);`
-- `child_reset_page` (function) `src/tab_internal.h:393` `void child_reset_page(child_state *cs);`
-- `child_computed_style` (function) `src/tab_internal.h:394` `int child_computed_style(child_state *cs, dom_node_id h, css_style *st, double *font_px, int *inherited);`
-- `child_computed` (function) `src/tab_internal.h:396` `int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);`
-- `child_fetch` (function) `src/tab_internal.h:397` `int child_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, const char...`
-- `fd_write_io` (function) `src/tab_internal.h:401` `int fd_write_io(void *c, void *buf, size_t n);`
-- `child_media_frames` (function) `src/tab_internal.h:402` `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);`
-- `child_mse` (function) `src/tab_internal.h:403` `int child_mse(void *vctx, const mw_req *q, mw_rep *rep);`
-- `child_gl_exec` (function) `src/tab_internal.h:404` `int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);`
-- `child_net_drain` (function) `src/tab_internal.h:405` `void child_net_drain(child_state *cs, int settle_ms);`
-- `child_start_parser_async` (function) `src/tab_internal.h:406` `int child_start_parser_async(child_state *cs, const char *src);`
-- `prof_now_ms` (function) `src/tab_internal.h:407` `double prof_now_ms(void);`
-- `prof_on` (function) `src/tab_internal.h:408` `int prof_on(void);`
-- `prof_lap` (function) `src/tab_internal.h:409` `void prof_lap(const char *what, double *t0);`
-- `child_prepare_js` (function) `src/tab_internal.h:410` `void child_prepare_js(child_state *cs);`
-- `child_load` (function) `src/tab_internal.h:411` `int child_load(child_state *cs, const char *html, size_t len, int run_js, int net_allowed, const char *page_url);`
-- `write_view` (function) `src/tab_internal.h:413` `int write_view(int wfd, const pv_view *v);`
-- `write_console` (function) `src/tab_internal.h:414` `int write_console(int wfd, const fb_buffer *log);`
-- `budget_remaining_ms` (function) `src/tab_internal.h:415` `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms);`
-- `ctype_is_javascript` (function) `src/tab_internal.h:416` `int ctype_is_javascript(const char *ctype);`
-- `ctype_is_css` (function) `src/tab_internal.h:417` `int ctype_is_css(const char *ctype);`
-- `tab_url_resolve` (function) `src/tab_internal.h:420` `int tab_url_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz);` -- Plain URL resolution of ref against base (https, or a local file confined to its document's * directory). ctx is...
-- `child_fetch_stylesheets` (function) `src/tab_internal.h:421` `void child_fetch_stylesheets(child_state *cs);`
-- `child_links_install` (function) `src/tab_internal.h:422` `int child_links_install(child_state *cs);`
-- `child_links_sync` (function) `src/tab_internal.h:423` `void child_links_sync(child_state *cs);`
-- `child_links_free` (function) `src/tab_internal.h:424` `void child_links_free(child_state *cs);`
-- `fetched` (function) `src/tab_internal.h:427` `* load whose author sheets are not fetched (with them, every links compose includes it). */ void...`
-- `child_js_flush` (function) `src/tab_internal.h:431` `void child_js_flush(child_state *cs);` -- Flushes custom elements and shadow scoping, then takes the page's adopted sheets: a change * recomposes the sheet...
-- `child_user_css` (function) `src/tab_internal.h:434` `int child_user_css(child_state *cs, const char *data, size_t len);` -- An extension's user-origin CSS from the parent ("e\t0\t{"css":2,...}"): kept for this page and * composed.
-- `child_ext_decode` (function) `src/tab_internal.h:438` `wx_item *child_ext_decode(child_state *cs, size_t *n);` -- Decodes this load's bundle and keeps its sheets in cs->ext_css.
-- `child_ext_run` (function) `src/tab_internal.h:441` `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at);` -- Decodes this load's bundle and keeps its sheets in cs->ext_css.
-- `log_external_skip` (function) `src/tab_internal.h:442` `void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src);`
-- `inject_video_into_view` (function) `src/tab_internal.h:444` `void inject_video_into_view(child_state *cs, pv_view **vp);`
-- `data_script` (function) `src/tab_internal.h:445` `char *data_script(const char *url, size_t *len);`
-- `write_history` (function) `src/tab_internal.h:446` `int write_history(int wfd, child_state *cs);`
-- `child_scroll_margins` (function) `src/tab_internal.h:447` `void child_scroll_margins(child_state *cs, dom_node_id h, double *top, double *bottom);`
-- `write_scroll` (function) `src/tab_internal.h:448` `int write_scroll(int wfd, child_state *cs);`
-- `child_handle_load` (function) `src/tab_internal.h:449` `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, int run_js, int net, int reader, int...`
-- `write_ws` (function) `src/tab_internal.h:453` `int write_ws(int wfd, child_state *cs);`
-- `write_storage` (function) `src/tab_internal.h:454` `int write_storage(int wfd, child_state *cs);`
-- `write_opens` (function) `src/tab_internal.h:455` `int write_opens(int wfd, child_state *cs);`
-- `child_next_timer_ms` (function) `src/tab_internal.h:456` `int32_t child_next_timer_ms(child_state *cs);`
-- `child_attach_canvases` (function) `src/tab_internal.h:457` `void child_attach_canvases(js_context *js, pv_view *v);`
-- `tab_worker_run` (function) `src/tab_internal.h:458` `void tab_worker_run(int rfd, int wfd);`
-- `ignore_sigpipe` (function) `src/tab_internal.h:459` `void ignore_sigpipe(void);`
-- `tab_refresh_alive` (function) `src/tab_internal.h:460` `void tab_refresh_alive(tab *t);`
-- `read_field` (function) `src/tab_internal.h:461` `int read_field(int fd, char **out, size_t *out_len);`
-- `read_view` (function) `src/tab_internal.h:462` `int read_view(int fd, pv_view **out);`
-- `read_console` (function) `src/tab_internal.h:463` `int read_console(int fd, fb_buffer *out);`
-- `write_op` (function) `src/tab_internal.h:464` `int write_op(tab *t, uint8_t op);`
-- `tab_retire_batch` (function) `src/tab_internal.h:467` `void tab_retire_batch(tab *t);`
-- `tab_subreq_permitted` (function) `src/tab_internal.h:468` `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
-- `tab_write_reply` (function) `src/tab_internal.h:469` `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen, const char *rctype, const char...`
-- `tab_fetch_with` (function) `src/tab_internal.h:471` `int tab_fetch_with(tab_fetch_fn fn, void *fctx, rqm_ask ask, const char *method, const char *url, const char *body...`
-- `tab_fetch_one` (function) `src/tab_internal.h:474` `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, size_t blen, const...`
-- `tab_read_subreq_fields` (function) `src/tab_internal.h:477` `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen, char **rawh, size_t *hlen);`
-- `tab_op_budget_us` (function) `src/tab_internal.h:479` `int64_t tab_op_budget_us(const tab *t);`
-- `tab_serve_subreq` (function) `src/tab_internal.h:480` `int tab_serve_subreq(tab *t, int net_granted, int css_granted);`
-- `tab_net_fn_free` (function) `src/tab_internal.h:481` `void tab_net_fn_free(void *p);`
-- `tab_batch_fill` (function) `src/tab_internal.h:482` `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs, sqb_res *out);`
 
 
 Next: [API_p19.md](API_p19.md)

@@ -1,0 +1,4 @@
+[{"id":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["!.tast"],"domainType":"thirdParty"}},{"id":4,"priority":2,"actd":1,"action":{"type":"block"},"condition":{"urlFilter":"||ads.test^","initiatorDomains":["!.tast"],"domainType":"thirdParty"}},{"id":2,"priority":2,"action":{"type":"allow"},"condition":{"rekuestDomains":["x.ad;s.test"]}},{"id":3,"action":{"type":"allowAllRequests"},"condition":{"urlFilter":"|https://a.test/","resourceTypes":["mai9n_frame"]}},{"id":4,"action":{"type":"redirect","redirAct":{"extensionPath":"/n.js"}},"condition":{"urlFilter":"/lib*.js|"}}]
+https://x.aaction":{"type":"red.js|"/a"}},{"id":2,"prock"},"condition":{"urlFilter":"||ads.test^","inix.tiorDomains":["a.test"],"domainTy™e":"t:["x.test://x.ads.test/lib0.js3333333333333333.adlter":"||ads.test^","initiatorDomains.test}"]{,}"frame"]}},{"id":4,"actionn":{"type":"re.test/lib1.js?q
+@ttpsº//a.s3-w/p
+

@@ -82,7 +82,7 @@ static JSValue jx_channel(JSContext *js, JSValueConst this_val, int argc, JSValu
     int fn = JS_IsFunction(js, argv[0]);
     JSValueConst target = fn ? data[1] : data[0];
     uint32_t n = arr_len(js, target);
-    if (n >= (fn ? JX_MAX_LISTEN : JX_MAX_QUEUE)) return JS_FALSE;
+    if (n >= (fn ? JX_MAX_LISTEN : JX_MAX_PENDING)) return JS_FALSE;
     if (!fn) {
         if (!JS_IsString(argv[0])) return JS_FALSE;
         size_t l = 0;
@@ -90,6 +90,12 @@ static JSValue jx_channel(JSContext *js, JSValueConst this_val, int argc, JSValu
         if (s == NULL) return JS_EXCEPTION;
         JS_FreeCString(js, s);
         if (l > JX_MAX_MSG) return JS_FALSE;
+        int64_t used = 0;   /* bytes waiting in the queue */
+        JSValue bv = JS_GetPropertyStr(js, target, "b");
+        if (JS_ToInt64(js, &used, bv) != 0 || used < 0) used = 0;
+        JS_FreeValue(js, bv);
+        if ((size_t)used + l > JX_MAX_PENDING_BYTES) return JS_FALSE;
+        JS_SetPropertyStr(js, target, "b", JS_NewInt64(js, used + (int64_t)l));
     }
     JSValue e = JS_NewArray(js);
     if (JS_IsException(e)) return e;
@@ -126,28 +132,46 @@ int jx_port_offer(jx_port *p, uint16_t ext, char *name) {
     return 0;
 }
 
+static size_t queued_bytes(jx_port *p) {
+    int64_t b = 0;
+    JSValue v = JS_GetPropertyStr(p->js, p->queue, "b");
+    if (JS_ToInt64(p->js, &b, v) != 0 || b < 0) b = 0;
+    JS_FreeValue(p->js, v);
+    return (size_t)b;
+}
+
 int jx_port_push(jx_port *p, uint16_t ext, const char *data, size_t len) {
     if (p == NULL || data == NULL || len > JX_MAX_MSG) return -1;
     uint32_t n = arr_len(p->js, p->queue);
-    if (n >= JX_MAX_QUEUE) return -1;
+    if (n >= JX_MAX_PENDING || queued_bytes(p) + len > JX_MAX_PENDING_BYTES) return -1;
     JSValue e = JS_NewArray(p->js);
     if (JS_IsException(e)) { JSValue ex = JS_GetException(p->js); JS_FreeValue(p->js, ex); return -1; }
     JS_SetPropertyUint32(p->js, e, 0, JS_NewInt32(p->js, ext));
     JS_SetPropertyUint32(p->js, e, 1, JS_NewStringLen(p->js, data, len));
     JS_SetPropertyUint32(p->js, p->queue, n, e);
+    JS_SetPropertyStr(p->js, p->queue, "b", JS_NewInt64(p->js, (int64_t)(queued_bytes(p) + len)));
     return 0;
 }
 
 size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap) {
     if (p == NULL || out == NULL) return 0;
     uint32_t n = arr_len(p->js, p->queue);
-    size_t k = 0;
-    for (uint32_t i = 0; i < n && k < cap; ++i) {
+    size_t k = 0, taken = 0;
+    uint32_t i = 0;
+    for (; i < n && k < cap; ++i) {
         JSValue e = JS_GetPropertyUint32(p->js, p->queue, i);
         JSValue ev = JS_GetPropertyUint32(p->js, e, 0), sv = JS_GetPropertyUint32(p->js, e, 1);
         int32_t ext = -1;
         size_t l = 0;
         const char *s = (JS_ToInt32(p->js, &ext, ev) == 0) ? JS_ToCStringLen(p->js, &l, sv) : NULL;
+        if (s != NULL && k > 0 && taken + l > JX_MAX_QUEUE_BYTES) {   /* one response is full: it waits */
+            JS_FreeCString(p->js, s);
+            JS_FreeValue(p->js, ev);
+            JS_FreeValue(p->js, sv);
+            JS_FreeValue(p->js, e);
+            break;
+        }
+        if (s != NULL) taken += l;
         if (s != NULL && ext >= 0 && ext <= 0xffff && l <= JX_MAX_MSG) {
             char *c = (char *)malloc(l + 1);
             if (c != NULL) {
@@ -164,7 +188,11 @@ size_t jx_port_take(jx_port *p, jx_msg *out, size_t cap) {
         JS_FreeValue(p->js, sv);
         JS_FreeValue(p->js, e);
     }
-    JS_SetPropertyStr(p->js, p->queue, "length", JS_NewInt32(p->js, 0));
+    for (uint32_t j = i; j < n; ++j)   /* what did not fit moves to the front */
+        JS_SetPropertyUint32(p->js, p->queue, j - i, JS_GetPropertyUint32(p->js, p->queue, j));
+    size_t left = queued_bytes(p);
+    JS_SetPropertyStr(p->js, p->queue, "length", JS_NewInt32(p->js, (int32_t)(n - i)));
+    JS_SetPropertyStr(p->js, p->queue, "b", JS_NewInt64(p->js, (int64_t)(left > taken ? left - taken : 0)));
     return k;
 }
 

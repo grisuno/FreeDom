@@ -54,7 +54,7 @@ flowchart LR
 
 ### `xh_msg`
 
-`struct` | [src/ext_host.c:22](../../src/ext_host.c#L22)
+`struct` | [src/ext_host.c:27](../../src/ext_host.c#L27)
 
 ```c
 typedef struct xh_msg { char *data; size_t len; } xh_msg;
@@ -66,7 +66,7 @@ typedef struct xh_msg { char *data; size_t len; } xh_msg;
 
 ### `xh_host`
 
-`struct` | [src/ext_host.c:24](../../src/ext_host.c#L24)
+`struct` | [src/ext_host.c:29](../../src/ext_host.c#L29)
 
 ```c
 typedef struct xh_host
@@ -78,7 +78,7 @@ typedef struct xh_host
 
 ### `xh_group`
 
-`struct` | [src/ext_host.c:42](../../src/ext_host.c#L42)
+`struct` | [src/ext_host.c:47](../../src/ext_host.c#L47)
 
 ```c
 struct xh_group
@@ -92,7 +92,7 @@ struct xh_group
 
 ### `xh_group_start`
 
-`function` | [src/ext_host.c:201](../../src/ext_host.c#L201)
+`function` | [src/ext_host.c:221](../../src/ext_host.c#L221)
 
 ```c
 xh_group *xh_group_start(const wxs_store *s, int verbose)
@@ -121,7 +121,7 @@ The store must outlive the group. Returns NULL when there is none (or on OOM).
 
 ### `xh_group_fd`
 
-`function` | [src/ext_host.c:235](../../src/ext_host.c#L235)
+`function` | [src/ext_host.c:255](../../src/ext_host.c#L255)
 
 ```c
 int xh_group_fd(const xh_group *g)
@@ -145,7 +145,7 @@ Readable while messages wait (eventfd), or -1.
 
 ### `xh_group_has`
 
-`function` | [src/ext_host.c:243](../../src/ext_host.c#L243)
+`function` | [src/ext_host.c:263](../../src/ext_host.c#L263)
 
 ```c
 int xh_group_has(const xh_group *g, uint16_t ext)
@@ -170,7 +170,7 @@ int xh_group_has(const xh_group *g, uint16_t ext)
 
 ### `xh_group_post`
 
-`function` | [src/ext_host.c:252](../../src/ext_host.c#L252)
+`function` | [src/ext_host.c:272](../../src/ext_host.c#L272)
 
 ```c
 int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)
@@ -201,7 +201,7 @@ Queues one wire message for extension ext's background.
 
 ### `xh_group_take`
 
-`function` | [src/ext_host.c:267](../../src/ext_host.c#L267)
+`function` | [src/ext_host.c:287](../../src/ext_host.c#L287)
 
 ```c
 size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)
@@ -231,7 +231,7 @@ Clears the fd.
 
 ### `xh_group_free`
 
-`function` | [src/ext_host.c:282](../../src/ext_host.c#L282)
+`function` | [src/ext_host.c:302](../../src/ext_host.c#L302)
 
 ```c
 void xh_group_free(xh_group *g)

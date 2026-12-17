@@ -3,6 +3,20 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `interp_isolation` | function | `src/css.c:624` | `int interp_isolation(const char *v)` |
+| `interp_justify` | function | `src/css.c:149` | `int interp_justify(const char *v)` |
+| `interp_len` | function | `src/css.c:95` | `int interp_len(const char *v, int allow_auto, int *out)` |
+| `interp_lineheight` | function | `src/css.c:125` | `int interp_lineheight(const char *v)` |
+| `interp_list_style_pos` | function | `src/css.c:775` | `int interp_list_style_pos(const char *v)` |
+| `interp_liststyle` | function | `src/css.c:170` | `int interp_liststyle(const char *v)` |
+| `interp_lp` | function | `src/css.c:99` | `int interp_lp(const char *v, int allow_auto, int allow_pct,                      int *out_px, int...` |
+| `interp_mix_blend_mode` | function | `src/css.c:701` | `int interp_mix_blend_mode(const char *v)` |
+| `interp_object_fit` | function | `src/css.c:766` | `int interp_object_fit(const char *v)` |
+| `interp_object_pos` | function | `src/css.c:724` | `int interp_object_pos(const char *v)` |
+| `interp_opacity` | function | `src/css.c:161` | `int interp_opacity(const char *v)` |
+| `interp_overflow` | function | `src/css.c:215` | `int interp_overflow(const char *v)` |
+| `interp_overflow_wrap` | function | `src/css.c:293` | `int interp_overflow_wrap(const char *v)` |
+| `interp_overscroll_behavior` | function | `src/css.c:839` | `int interp_overscroll_behavior(const char *v)` |
 | `interp_pointer_events` | function | `src/css.c:411` | `int interp_pointer_events(const char *v)` |
 | `interp_position` | function | `src/css.c:176` | `int interp_position(const char *v)` |
 | `interp_print_color_adjust` | function | `src/css.c:688` | `int interp_print_color_adjust(const char *v)` |
@@ -482,19 +496,5 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `emit_spacing` | function | `src/css_internal.h:329` | `int emit_spacing(css_decl *dst, int cap, int slot, const char *val);` |
 | `expand_animation` | function | `src/css_internal.h:403` | `int expand_animation(const char *val, css_decl *dst, int cap);` |
 | `expand_backdrop_filter` | function | `src/css_internal.h:406` | `int expand_backdrop_filter(const char *val, css_decl *dst, int cap);` |
-| `expand_background` | function | `src/css_internal.h:293` | `int expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...` |
-| `expand_background_layer` | function | `src/css_internal.h:354` | `int expand_background_layer(const char *val, css_decl *dst, int cap);` |
-| `expand_bg_image` | function | `src/css_internal.h:291` | `int expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap);` |
-| `expand_bg_position` | function | `src/css_internal.h:407` | `int expand_bg_position(const char *val, css_decl *dst, int cap);` |
-| `expand_bg_size` | function | `src/css_internal.h:408` | `int expand_bg_size(const char *val, css_decl *dst, int cap);` |
-| `expand_border_radius` | function | `src/css_internal.h:386` | `int expand_border_radius(const char *val, css_decl *dst, int cap);` |
-| `expand_border_shorthand` | function | `src/css_internal.h:393` | `int expand_border_shorthand(const char *val, int mask, css_decl *dst, int cap);` |
-| `expand_box2` | function | `src/css_internal.h:299` | `int expand_box2(const char *val, int slot_start, int slot_end, int allow_auto, int allow_neg, css_decl *dst, int cap);` |
-| `expand_box4` | function | `src/css_internal.h:297` | `int expand_box4(const char *val, int slot_top, int allow_auto, int allow_neg, css_decl *dst, int cap);` |
-| `expand_box_shadow` | function | `src/css_internal.h:422` | `int expand_box_shadow(const char *val, css_decl *dst, int cap);` |
-| `expand_clip` | function | `src/css_internal.h:444` | `int expand_clip(const char *val, css_decl *dst, int cap);` |
-| `expand_clip_path` | function | `src/css_internal.h:445` | `int expand_clip_path(const char *val, css_decl *dst, int cap);` |
-| `expand_column_rule` | function | `src/css_internal.h:400` | `int expand_column_rule(const char *val, css_decl *dst, int cap);` |
-| `expand_columns` | function | `src/css_internal.h:398` | `int expand_columns(const char *val, css_decl *dst, int cap);` |
 
 Next: [SYMBOLS_p12.md](SYMBOLS_p12.md)

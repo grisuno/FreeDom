@@ -3,6 +3,20 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `wf_list` | struct | `include/webfont.h:46` | `` |
+| `wf_list_free` | function | `include/webfont.h:53` | `void wf_list_free(wf_list *l);` |
+| `wf_name_hash` | function | `include/webfont.h:69` | `static inline unsigned wf_name_hash(const char *s, size_t n)` |
+| `wf_ref` | struct | `include/webfont.h:31` | `` |
+| `wf_scan` | function | `include/webfont.h:52` | `int wf_scan(const char *css, size_t len, wf_list *out);` |
+| `wf_supported_format` | function | `include/webfont.h:60` | `int wf_supported_format(const char *fmt);` |
+| `FREEDOM_WEBFONT_LOAD_H` | macro | `include/webfont_load.h:2` | `#define FREEDOM_WEBFONT_LOAD_H` |
+| `WF_LOAD_MAX_FETCHES` | macro | `include/webfont_load.h:54` | `#define WF_LOAD_MAX_FETCHES` |
+| `WF_LOAD_MAX_KEYS` | macro | `include/webfont_load.h:53` | `#define WF_LOAD_MAX_KEYS` |
+| `WF_LOAD_TRIES_PER_KEY` | macro | `include/webfont_load.h:52` | `#define WF_LOAD_TRIES_PER_KEY` |
+| `free` | function | `include/webfont_load.h:31` | `* free()), *out_status the HTTP status. Nonzero on refusal/error (fail-closed: * the face is skipped, never the...` |
+| `skipped` | function | `include/webfont_load.h:47` | `* URLs are skipped (no base). Returns faces registered (>= 0) otherwise. */ int wf_load_document(wf_fetch_fn fetch...` |
+| `wf_prefetch_document` | function | `include/webfont_load.h:58` | `int wf_prefetch_document(wf_fetch_fn fetch, void *fctx, const char *page_url, const wf_sheet *extern_sheets, size_t...` |
+| `wf_sheet` | struct | `include/webfont_load.h:24` | `` |
 | `FREEDOM_WIRE_IDENTITY_H` | macro | `include/wire_identity.h:2` | `#define FREEDOM_WIRE_IDENTITY_H` |
 | `WID_DC_LEN` | macro | `include/wire_identity.h:42` | `#define WID_DC_LEN` |
 | `WID_ECH_ENC` | macro | `include/wire_identity.h:36` | `#define WID_ECH_ENC` |
@@ -482,19 +496,5 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `interp_gap` | function | `src/css.c:145` | `int interp_gap(const char *v)` |
 | `interp_hyphens` | function | `src/css.c:364` | `int interp_hyphens(const char *v)` |
 | `interp_image_rendering` | function | `src/css.c:658` | `int interp_image_rendering(const char *v)` |
-| `interp_isolation` | function | `src/css.c:624` | `int interp_isolation(const char *v)` |
-| `interp_justify` | function | `src/css.c:149` | `int interp_justify(const char *v)` |
-| `interp_len` | function | `src/css.c:95` | `int interp_len(const char *v, int allow_auto, int *out)` |
-| `interp_lineheight` | function | `src/css.c:125` | `int interp_lineheight(const char *v)` |
-| `interp_list_style_pos` | function | `src/css.c:775` | `int interp_list_style_pos(const char *v)` |
-| `interp_liststyle` | function | `src/css.c:170` | `int interp_liststyle(const char *v)` |
-| `interp_lp` | function | `src/css.c:99` | `int interp_lp(const char *v, int allow_auto, int allow_pct,                      int *out_px, int...` |
-| `interp_mix_blend_mode` | function | `src/css.c:701` | `int interp_mix_blend_mode(const char *v)` |
-| `interp_object_fit` | function | `src/css.c:766` | `int interp_object_fit(const char *v)` |
-| `interp_object_pos` | function | `src/css.c:724` | `int interp_object_pos(const char *v)` |
-| `interp_opacity` | function | `src/css.c:161` | `int interp_opacity(const char *v)` |
-| `interp_overflow` | function | `src/css.c:215` | `int interp_overflow(const char *v)` |
-| `interp_overflow_wrap` | function | `src/css.c:293` | `int interp_overflow_wrap(const char *v)` |
-| `interp_overscroll_behavior` | function | `src/css.c:839` | `int interp_overscroll_behavior(const char *v)` |
 
 Next: [SYMBOLS_p11.md](SYMBOLS_p11.md)

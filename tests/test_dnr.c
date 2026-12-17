@@ -50,7 +50,7 @@ static const char RULES[] =
     "   \"resourceTypes\":[\"image\"]}},"
     " {\"id\":6,\"action\":{\"type\":\"block\"},\"condition\":{\"urlFilter\":\"/beacon\","
     "   \"requestMethods\":[\"post\"]}},"
-    " {\"id\":7,\"action\":{\"type\":\"block\"},\"condition\":{\"regexFilter\":\"^https://.*\"}},"
+    " {\"id\":7,\"action\":{\"type\":\"block\"},\"condition\":{\"regexFilter\":\"^https://(?=x)\"}},"
     " {\"id\":8,\"action\":{\"type\":\"modifyHeaders\",\"requestHeaders\":[]},\"condition\":{\"urlFilter\":\"x\"}},"
     " {\"id\":9,\"priority\":5,\"action\":{\"type\":\"redirect\",\"redirect\":{\"extensionPath\":\"/war/noop.js\"}},"
     "   \"condition\":{\"urlFilter\":\"||cdn.test/lib.js\",\"resourceTypes\":[\"script\"]}},"
@@ -199,6 +199,33 @@ static void test_index_scale(void **state) {
     free(j);
 }
 
+/* regexFilter (spec/dnr_regex.md, tanda 136) */
+static void test_regex_filter(void **state) {
+    (void)state;
+    dnr_engine *e = dnr_new();
+    static const char R[] = "["
+        "{\"id\":1,\"action\":{\"type\":\"block\"},\"condition\":{\"regexFilter\":\"^https?://([a-z]+\\\\.)?ads\\\\.example/\"}},"
+        "{\"id\":2,\"action\":{\"type\":\"block\"},\"condition\":{\"regexFilter\":\"/track\\\\d{2,4}\\\\.js\",\"isUrlFilterCaseSensitive\":true,"
+        "\"requestDomains\":[\"cdn.test\"]}},"
+        "{\"id\":3,\"action\":{\"type\":\"block\"},\"condition\":{\"regexFilter\":\"(a\",\"resourceTypes\":[\"image\"]}},"
+        "{\"id\":4,\"action\":{\"type\":\"block\"},\"condition\":{\"regexFilter\":\"x\",\"urlFilter\":\"x\"}},"
+        "{\"id\":5,\"action\":{\"type\":\"allow\"},\"priority\":2,\"condition\":{\"regexFilter\":\"[?&]ok=1\"}}"
+        "]";
+    assert_int_equal(dnr_add_rules(e, 0, R, sizeof R - 1), 3);   /* the bad regex and the both-filters rule dropped */
+    assert_int_equal(dnr_finish(e), 0);
+    const char *page = "https://news.test/";
+    assert_int_equal(ask(e, "https://x.ads.example/a.js", page, DNR_T_SCRIPT, NULL).verdict, DNR_BLOCK);
+    assert_int_equal(ask(e, "https://example.com/?u=https://ads.example/", page, DNR_T_SCRIPT, NULL).verdict, DNR_PASS);
+    assert_int_equal(ask(e, "https://x.ads.example/a.js?ok=1", page, DNR_T_SCRIPT, NULL).verdict, DNR_PASS);
+    assert_int_equal(ask(e, "https://cdn.test/track123.js", page, DNR_T_SCRIPT, NULL).verdict, DNR_BLOCK);
+    assert_int_equal(ask(e, "https://cdn.test/TRACK123.js", page, DNR_T_SCRIPT, NULL).verdict, DNR_PASS);
+    assert_int_equal(ask(e, "https://other.test/track123.js", page, DNR_T_SCRIPT, NULL).verdict, DNR_PASS);
+    assert_int_equal(ask(e, "https://a/(a", page, DNR_T_IMAGE, NULL).verdict, DNR_PASS);
+    dnr_request q = { "https://x.ads.example/b", page, DNR_T_IMAGE, NULL };
+    assert_int_equal(dnr_decide_slow(e, &q).verdict, DNR_BLOCK);
+    dnr_free(e);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_url_filter_syntax),
@@ -208,6 +235,7 @@ int main(void) {
         cmocka_unit_test(test_rejects_and_null),
         cmocka_unit_test(test_partial_tokens_not_indexed),
         cmocka_unit_test(test_index_scale),
+        cmocka_unit_test(test_regex_filter),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

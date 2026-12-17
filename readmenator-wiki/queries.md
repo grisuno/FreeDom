@@ -16,7 +16,7 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: How are the 104 files in 'src: tab_internal' related to each other?
+### Q: How are the 110 files in 'include: tab' related to each other?
 
 - Status: unanswered
 

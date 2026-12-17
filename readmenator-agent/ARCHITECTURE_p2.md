@@ -2,6 +2,11 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/fmp4.c` -> `include/fmp4.h`
+- `src/form.c` -> `include/form.h`
+- `src/frame_broker.c` -> `include/frame_broker.h`
+- `src/frame_clock.c` -> `include/frame_clock.h`
+- `src/frame_host.c` -> `include/frame_broker.h`
 - `src/frame_host.c` -> `include/frame_host.h`
 - `src/frame_host.c` -> `include/freebug.h`
 - `src/frame_host.c` -> `include/req_meta.h`
@@ -478,6 +483,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_disk_store.c` -> `include/disk_store.h`
 - `tests/test_disk_store.c` -> `include/local_store.h`
 - `tests/test_dnr.c` -> `include/dnr.h`
+- `tests/test_dnr_regex.c` -> `include/dnr_regex.h`
 - `tests/test_doc_title.c` -> `include/doc_title.h`
 - `tests/test_dom.c` -> `include/dom.h`
 - `tests/test_dom.c` -> `include/html_parse.h`
@@ -490,11 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_dom_debug.c` -> `include/render_policy.h`
 - `tests/test_download.c` -> `include/download.h`
 - `tests/test_exact_key.c` -> `include/exact_key.h`
-- `tests/test_ext_api.c` -> `include/ext_api.h`
-- `tests/test_ext_msg.c` -> `include/ext_msg.h`
-- `tests/test_ext_persist.c` -> `include/ext_persist.h`
-- `tests/test_fb_cmdline.c` -> `include/fb_cmdline.h`
-- `tests/test_fb_cmdline.c` -> `include/freebug.h`
-- `tests/test_fb_panes.c` -> `include/fb_panes.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

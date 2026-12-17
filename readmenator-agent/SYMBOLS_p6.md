@@ -22,6 +22,16 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `dnr_url_filter_match` | function | `include/dnr.h:70` | `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);` |
 | `exceeded` | function | `include/dnr.h:50` | `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...` |
 | `verdict` | type_alias | `include/dnr.h:37` | `typedef struct dnr_result { dnr_verdict verdict;` |
+| `DRX_MAX_DEPTH` | macro | `include/dnr_regex.h:18` | `#define DRX_MAX_DEPTH` |
+| `DRX_MAX_PATTERN` | macro | `include/dnr_regex.h:16` | `#define DRX_MAX_PATTERN` |
+| `DRX_MAX_PROG` | macro | `include/dnr_regex.h:17` | `#define DRX_MAX_PROG` |
+| `DRX_MAX_REPEAT` | macro | `include/dnr_regex.h:19` | `#define DRX_MAX_REPEAT` |
+| `FREEDOM_DNR_REGEX_H` | macro | `include/dnr_regex.h:2` | `#define FREEDOM_DNR_REGEX_H` |
+| `drx` | type_alias | `include/dnr_regex.h:26` | `typedef struct drx drx;` |
+| `drx_free` | function | `include/dnr_regex.h:39` | `void drx_free(drx *r);` |
+| `drx_search` | function | `include/dnr_regex.h:33` | `int drx_search(const drx *r, const char *text, size_t len);` |
+| `drx_search_slow` | function | `include/dnr_regex.h:37` | `int drx_search_slow(const drx *r, const char *text, size_t len);` |
+| `drx_status` | enum | `include/dnr_regex.h:21` | `` |
 | `DT_SCAN_MAX` | macro | `include/doc_title.h:14` | `#define DT_SCAN_MAX` |
 | `FREEDOM_DOC_TITLE_H` | macro | `include/doc_title.h:5` | `#define FREEDOM_DOC_TITLE_H` |
 | `dt_scan` | function | `include/doc_title.h:20` | `int dt_scan(const char *html, size_t len, char *out, size_t cap);` |
@@ -84,31 +94,32 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `ek_swap` | function | `include/exact_key.h:37` | `void ek_swap(ek_key *a, ek_key *b);` |
 | `FREEDOM_EXT_API_H` | macro | `include/ext_api.h:8` | `#define FREEDOM_EXT_API_H` |
 | `XA_MAX_AREA` | macro | `include/ext_api.h:14` | `#define XA_MAX_AREA` |
-| `XA_MAX_CALL` | macro | `include/ext_api.h:18` | `#define XA_MAX_CALL` |
+| `XA_MAX_CALL` | macro | `include/ext_api.h:19` | `#define XA_MAX_CALL` |
 | `XA_MAX_EXTS` | macro | `include/ext_api.h:13` | `#define XA_MAX_EXTS` |
-| `XA_MAX_FILES` | macro | `include/ext_api.h:20` | `#define XA_MAX_FILES` |
-| `XA_MAX_INJECT` | macro | `include/ext_api.h:21` | `#define XA_MAX_INJECT` |
+| `XA_MAX_FILES` | macro | `include/ext_api.h:21` | `#define XA_MAX_FILES` |
+| `XA_MAX_INJECT` | macro | `include/ext_api.h:22` | `#define XA_MAX_INJECT` |
 | `XA_MAX_KEYS` | macro | `include/ext_api.h:15` | `#define XA_MAX_KEYS` |
+| `XA_MAX_REGEX_RULES` | macro | `include/ext_api.h:18` | `#define XA_MAX_REGEX_RULES` |
 | `XA_MAX_RULES` | macro | `include/ext_api.h:17` | `#define XA_MAX_RULES` |
 | `XA_MAX_SCRIPTS` | macro | `include/ext_api.h:16` | `#define XA_MAX_SCRIPTS` |
-| `XA_MAX_TABS` | macro | `include/ext_api.h:55` | `#define XA_MAX_TABS` |
-| `XA_MAX_TARGETS` | macro | `include/ext_api.h:19` | `#define XA_MAX_TARGETS` |
-| `id` | type_alias | `include/ext_api.h:48` | `typedef struct xa_tab { uint32_t id;` |
-| `res` | function | `include/ext_api.h:70` | `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...` |
-| `rules` | function | `include/ext_api.h:86` | `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...` |
-| `xa_add_ext` | function | `include/ext_api.h:61` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` |
-| `xa_call` | function | `include/ext_api.h:65` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` |
-| `xa_free` | function | `include/ext_api.h:58` | `void xa_free(xa_state *s);` |
-| `xa_inject_message` | function | `include/ext_api.h:79` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` |
-| `xa_net_state` | function | `include/ext_api.h:100` | `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);` |
-| `xa_new` | function | `include/ext_api.h:57` | `xa_state *xa_new(void);` |
-| `xa_result` | struct | `include/ext_api.h:25` | `` |
-| `xa_result_free` | function | `include/ext_api.h:66` | `void xa_result_free(xa_result *r);` |
-| `xa_scripts_manifest` | function | `include/ext_api.h:83` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` |
-| `xa_set_tabs` | function | `include/ext_api.h:98` | `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` |
-| `xa_state` | type_alias | `include/ext_api.h:22` | `typedef struct xa_state xa_state;` |
-| `xa_storage_restore` | function | `include/ext_api.h:94` | `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` |
-| `xa_tab` | struct | `include/ext_api.h:48` | `` |
+| `XA_MAX_TABS` | macro | `include/ext_api.h:56` | `#define XA_MAX_TABS` |
+| `XA_MAX_TARGETS` | macro | `include/ext_api.h:20` | `#define XA_MAX_TARGETS` |
+| `id` | type_alias | `include/ext_api.h:49` | `typedef struct xa_tab { uint32_t id;` |
+| `res` | function | `include/ext_api.h:71` | `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...` |
+| `rules` | function | `include/ext_api.h:87` | `* and *rules its dynamic then session rules (JSON array), both malloc'd. 0, or -1 (none set). */ /* The persistent...` |
+| `xa_add_ext` | function | `include/ext_api.h:62` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` |
+| `xa_call` | function | `include/ext_api.h:66` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` |
+| `xa_free` | function | `include/ext_api.h:59` | `void xa_free(xa_state *s);` |
+| `xa_inject_message` | function | `include/ext_api.h:80` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` |
+| `xa_net_state` | function | `include/ext_api.h:101` | `int xa_net_state(const xa_state *s, uint16_t ext, char **ids, size_t *ids_len, char **rules, size_t *rules_len);` |
+| `xa_new` | function | `include/ext_api.h:58` | `xa_state *xa_new(void);` |
+| `xa_result` | struct | `include/ext_api.h:26` | `` |
+| `xa_result_free` | function | `include/ext_api.h:67` | `void xa_result_free(xa_result *r);` |
+| `xa_scripts_manifest` | function | `include/ext_api.h:84` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` |
+| `xa_set_tabs` | function | `include/ext_api.h:99` | `int xa_set_tabs(xa_state *s, const xa_tab *tabs, size_t n);` |
+| `xa_state` | type_alias | `include/ext_api.h:23` | `typedef struct xa_state xa_state;` |
+| `xa_storage_restore` | function | `include/ext_api.h:95` | `int xa_storage_restore(xa_state *s, uint16_t ext, const uint8_t *img, size_t len);` |
+| `xa_tab` | struct | `include/ext_api.h:49` | `` |
 | `FREEDOM_EXT_HOST_H` | macro | `include/ext_host.h:2` | `#define FREEDOM_EXT_HOST_H` |
 | `XH_MAX_INBOX` | macro | `include/ext_host.h:17` | `#define XH_MAX_INBOX` |
 | `XH_MAX_OUTBOX` | macro | `include/ext_host.h:18` | `#define XH_MAX_OUTBOX` |
@@ -485,16 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `hcf_search_dirs_from_env` | function | `include/host_conf.h:38` | `void hcf_search_dirs_from_env(hcf_dirs *out);` |
 | `hcf_shipped_dir` | function | `include/host_conf.h:29` | `int hcf_shipped_dir(const char *exe, char *out, size_t cap);` |
 | `FREEDOM_HOSTBLOCK_H` | macro | `include/hostblock.h:2` | `#define FREEDOM_HOSTBLOCK_H` |
-| `hb_count` | function | `include/hostblock.h:85` | `size_t hb_count(const hb_set *s, hb_list list);` |
-| `hb_decision` | enum | `include/hostblock.h:37` | `` |
-| `hb_free` | function | `include/hostblock.h:52` | `void hb_free(hb_set *s);` |
-| `hb_is_allowlisted` | function | `include/hostblock.h:75` | `int hb_is_allowlisted(const hb_set *s, const char *host);` |
-| `hb_list` | enum | `include/hostblock.h:32` | `` |
-| `hb_new` | function | `include/hostblock.h:49` | `hb_set *hb_new(void);` |
-| `hb_set` | type_alias | `include/hostblock.h:29` | `typedef struct hb_set hb_set;` |
-| `hb_status` | enum | `include/hostblock.h:42` | `` |
-| `walked` | function | `include/hostblock.h:65` | `* walked (the host, then without its first label, ...): any suffix on the allowlist * => HB_ALLOW (allow wins...` |
-| `FREEDOM_HOSTEDIT_H` | macro | `include/hostedit.h:2` | `#define FREEDOM_HOSTEDIT_H` |
-| `HE_MAX_HOST` | macro | `include/hostedit.h:32` | `#define HE_MAX_HOST` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

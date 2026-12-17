@@ -74,9 +74,11 @@ Solid arrows stay in this module, dashed arrows leave it.
 flowchart LR
     n_gui_bui_layout_h__RC_FLOAT_FIT_MIN(["RC_FLOAT_FIT_MIN"])
     n_gui_bui_docflow_c__margin["bui_docflow.margin"]
+    n_src_dnr_regex_c__greedy["dnr_regex.greedy"]
     n_gui_bui_layout_h__RC_DEFER_RANGES(["RC_DEFER_RANGES"])
     n_src_pv_inline_c__margins["pv_inline.margins"]
     n_gui_bui_layout_h__RC_FLOAT_FIT_MIN -.-> n_gui_bui_docflow_c__margin
+    n_gui_bui_layout_h__RC_FLOAT_FIT_MIN -.-> n_src_dnr_regex_c__greedy
     n_gui_bui_layout_h__RC_DEFER_RANGES -.-> n_src_pv_inline_c__margins
 ```
 
@@ -680,7 +682,7 @@ Narrowest strip beside a float that still counts as room for a line box.
 
 Below it the line is shifted under the float instead (CSS 2.1 9.5). It is a width in px, not a heuristic about content: a strip narrower than one average word cannot hold a line box, and pretending it can is what makes text paint on top of the float.
 
-*Calls:* [`margin`](gui.bui_docflow.c.md#margin)
+*Calls:* [`margin`](gui.bui_docflow.c.md#margin), [`greedy`](src.dnr_regex.c.md#greedy)
 
 ---
 
