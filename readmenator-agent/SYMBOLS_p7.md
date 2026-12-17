@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `hcf_shipped_dir` | function | `include/host_conf.h:29` | `int hcf_shipped_dir(const char *exe, char *out, size_t cap);` |
 | `FREEDOM_HOSTBLOCK_H` | macro | `include/hostblock.h:2` | `#define FREEDOM_HOSTBLOCK_H` |
 | `hb_count` | function | `include/hostblock.h:85` | `size_t hb_count(const hb_set *s, hb_list list);` |
 | `hb_decision` | enum | `include/hostblock.h:37` | `` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `FREEDOM_MSE_PLAYER_H` | macro | `include/mse_player.h:2` | `#define FREEDOM_MSE_PLAYER_H` |
 | `msp_advance` | function | `include/mse_player.h:37` | `int msp_advance(msp_hub *h);` |
 | `msp_hub` | type_alias | `include/mse_player.h:20` | `typedef struct msp_hub msp_hub;` |
-| `msp_lock_frame` | function | `include/mse_player.h:43` | `const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px);` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

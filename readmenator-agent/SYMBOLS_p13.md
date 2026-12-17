@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `has_run` | function | `src/dnr_regex.c:478` | `static int has_run(const drx *r, const char *lit, size_t ln, const unsigned char *t, size_t len)` |
 | `hexv` | function | `src/dnr_regex.c:90` | `static int hexv(char c)` |
 | `instr` | struct | `src/dnr_regex.c:27` | `` |
 | `is_word` | function | `src/dnr_regex.c:52` | `static int is_word(int c)` |
@@ -412,58 +413,59 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `fc_set_active` | function | `src/frame_clock.c:16` | `void fc_set_active(fc_clock *c, int active)` |
 | `FH_SERIAL_BASE` | macro | `src/frame_host.c:88` | `#define FH_SERIAL_BASE` |
 | `_POSIX_C_SOURCE` | macro | `src/frame_host.c:1` | `#define _POSIX_C_SOURCE` |
-| `apply_ops` | function | `src/frame_host.c:546` | `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)` |
-| `collect_jobs` | function | `src/frame_host.c:433` | `static int collect_jobs(fh_host *h)` |
-| `deliver_to` | function | `src/frame_host.c:301` | `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);` |
-| `fh_apply_top` | function | `src/frame_host.c:577` | `void fh_apply_top(fh_host *h, const tab_page *page)` |
-| `fh_console` | function | `src/frame_host.c:665` | `const fb_buffer *fh_console(const fh_host *h)` |
+| `apply_ops` | function | `src/frame_host.c:554` | `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)` |
+| `collect_jobs` | function | `src/frame_host.c:441` | `static int collect_jobs(fh_host *h)` |
+| `deliver_to` | function | `src/frame_host.c:309` | `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);` |
+| `fh_apply_top` | function | `src/frame_host.c:585` | `void fh_apply_top(fh_host *h, const tab_page *page)` |
+| `fh_console` | function | `src/frame_host.c:673` | `const fb_buffer *fh_console(const fh_host *h)` |
 | `fh_count` | function | `src/frame_host.c:294` | `int fh_count(const fh_host *h)` |
-| `fh_engine_at` | function | `src/frame_host.c:681` | `void *fh_engine_at(const fh_host *h, int i)` |
-| `fh_frame_engine` | function | `src/frame_host.c:685` | `void *fh_frame_engine(const fh_host *h, const char *url)` |
-| `fh_frame_uid` | function | `src/frame_host.c:719` | `uint32_t fh_frame_uid(const fh_host *h, const char *url)` |
-| `fh_frame_video` | function | `src/frame_host.c:693` | `const char *fh_frame_video(const fh_host *h, const char *url)` |
-| `fh_frame_view` | function | `src/frame_host.c:667` | `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)` |
+| `fh_engine_at` | function | `src/frame_host.c:689` | `void *fh_engine_at(const fh_host *h, int i)` |
+| `fh_frame_engine` | function | `src/frame_host.c:693` | `void *fh_frame_engine(const fh_host *h, const char *url)` |
+| `fh_frame_uid` | function | `src/frame_host.c:727` | `uint32_t fh_frame_uid(const fh_host *h, const char *url)` |
+| `fh_frame_video` | function | `src/frame_host.c:701` | `const char *fh_frame_video(const fh_host *h, const char *url)` |
+| `fh_frame_view` | function | `src/frame_host.c:675` | `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)` |
 | `fh_free` | function | `src/frame_host.c:278` | `void fh_free(fh_host *h)` |
-| `fh_generation` | function | `src/frame_host.c:663` | `unsigned fh_generation(const fh_host *h)` |
+| `fh_generation` | function | `src/frame_host.c:671` | `unsigned fh_generation(const fh_host *h)` |
 | `fh_host` | struct | `src/frame_host.c:65` | `` |
 | `fh_job` | struct | `src/frame_host.c:24` | `` |
 | `fh_new` | function | `src/frame_host.c:135` | `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,                 fh_top_...` |
-| `fh_set_async` | function | `src/frame_host.c:449` | `void fh_set_async(fh_host *h, int on)` |
+| `fh_set_async` | function | `src/frame_host.c:457` | `void fh_set_async(fh_host *h, int on)` |
 | `fh_set_extensions` | function | `src/frame_host.c:148` | `void fh_set_extensions(fh_host *h, const struct wxs_store *s)` |
-| `fh_set_geometry` | function | `src/frame_host.c:620` | `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)` |
+| `fh_set_geometry` | function | `src/frame_host.c:628` | `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)` |
 | `fh_set_media_decoder` | function | `src/frame_host.c:152` | `void fh_set_media_decoder(fh_host *h, tab_media_fn fn)` |
 | `fh_set_media_engine` | function | `src/frame_host.c:156` | `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)` |
-| `fh_set_port_hook` | function | `src/frame_host.c:778` | `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)` |
-| `fh_set_window_hooks` | function | `src/frame_host.c:705` | `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)` |
+| `fh_set_port_hook` | function | `src/frame_host.c:786` | `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)` |
+| `fh_set_window_hooks` | function | `src/frame_host.c:713` | `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)` |
 | `fh_slot` | struct | `src/frame_host.c:45` | `` |
-| `fh_tick` | function | `src/frame_host.c:643` | `int fh_tick(fh_host *h, int elapsed_ms)` |
-| `fh_window_click` | function | `src/frame_host.c:732` | `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)` |
-| `fh_window_click_at` | function | `src/frame_host.c:736` | `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)` |
-| `fh_window_event` | function | `src/frame_host.c:785` | `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)` |
-| `fh_window_key` | function | `src/frame_host.c:763` | `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)` |
-| `fh_window_mouse` | function | `src/frame_host.c:749` | `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,               ...` |
-| `fh_window_url` | function | `src/frame_host.c:727` | `const char *fh_window_url(const fh_host *h, uint32_t uid)` |
-| `find_child` | function | `src/frame_host.c:453` | `static int find_child(const fh_host *h, int parent, int token)` |
-| `frame_names` | function | `src/frame_host.c:352` | `static char *frame_names(const fh_host *h, int id)` |
+| `fh_tick` | function | `src/frame_host.c:651` | `int fh_tick(fh_host *h, int elapsed_ms)` |
+| `fh_window_click` | function | `src/frame_host.c:740` | `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)` |
+| `fh_window_click_at` | function | `src/frame_host.c:744` | `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)` |
+| `fh_window_event` | function | `src/frame_host.c:793` | `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)` |
+| `fh_window_key` | function | `src/frame_host.c:771` | `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)` |
+| `fh_window_mouse` | function | `src/frame_host.c:757` | `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,               ...` |
+| `fh_window_uids` | function | `src/frame_host.c:301` | `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap)` |
+| `fh_window_url` | function | `src/frame_host.c:735` | `const char *fh_window_url(const fh_host *h, uint32_t uid)` |
+| `find_child` | function | `src/frame_host.c:461` | `static int find_child(const fh_host *h, int parent, int token)` |
+| `frame_names` | function | `src/frame_host.c:360` | `static char *frame_names(const fh_host *h, int id)` |
 | `frame_result` | function | `src/frame_host.c:107` | `static void frame_result(fh_host *h, int id, tab_page *pg)` |
-| `integrate` | function | `src/frame_host.c:317` | `static void integrate(fh_host *h, fh_job *j)` |
+| `integrate` | function | `src/frame_host.c:325` | `static void integrate(fh_host *h, fh_job *j)` |
 | `job_abandon` | function | `src/frame_host.c:246` | `static void job_abandon(fh_job *j)` |
 | `job_destroy` | function | `src/frame_host.c:182` | `static void job_destroy(fh_job *j)` |
 | `job_main` | function | `src/frame_host.c:234` | `static void *job_main(void *arg)` |
 | `job_run` | function | `src/frame_host.c:195` | `static void job_run(fh_job *j)` |
 | `mu` | type_alias | `src/frame_host.c:24` | `typedef struct fh_job { pthread_mutex_t mu;` |
-| `names_changed` | function | `src/frame_host.c:379` | `static void names_changed(fh_host *h)` |
-| `post_op` | function | `src/frame_host.c:488` | `static void post_op(fh_host *h, int from, const tab_ws_op *op)` |
+| `names_changed` | function | `src/frame_host.c:387` | `static void names_changed(fh_host *h)` |
+| `post_op` | function | `src/frame_host.c:496` | `static void post_op(fh_host *h, int from, const tab_ws_op *op)` |
 | `reap` | function | `src/frame_host.c:258` | `static void reap(fh_host *h)` |
 | `settle_frame` | function | `src/frame_host.c:124` | `static void settle_frame(fh_host *h, int id)` |
 | `slot_close_engine` | function | `src/frame_host.c:163` | `static void slot_close_engine(fh_host *h, fh_slot *sl)` |
-| `slot_of_uid` | function | `src/frame_host.c:712` | `static int slot_of_uid(const fh_host *h, uint32_t uid)` |
+| `slot_of_uid` | function | `src/frame_host.c:720` | `static int slot_of_uid(const fh_host *h, uint32_t uid)` |
 | `slot_release_view` | function | `src/frame_host.c:168` | `static void slot_release_view(fh_slot *sl)` |
-| `sync_names` | function | `src/frame_host.c:383` | `static void sync_names(fh_host *h, int id)` |
+| `sync_names` | function | `src/frame_host.c:391` | `static void sync_names(fh_host *h, int id)` |
 | `thread` | function | `src/frame_host.c:22` | `* thread (fh_set_async);` |
-| `tick_frame` | function | `src/frame_host.c:585` | `static int tick_frame(fh_host *h, int i, int elapsed_ms)` |
-| `token_seen_by` | function | `src/frame_host.c:461` | `static int token_seen_by(const fh_host *h, int dest, int from)` |
-| `uid_of` | function | `src/frame_host.c:467` | `static uint32_t uid_of(const fh_host *h, int id)` |
+| `tick_frame` | function | `src/frame_host.c:593` | `static int tick_frame(fh_host *h, int i, int elapsed_ms)` |
+| `token_seen_by` | function | `src/frame_host.c:469` | `static int token_seen_by(const fh_host *h, int dest, int from)` |
+| `uid_of` | function | `src/frame_host.c:475` | `static uint32_t uid_of(const fh_host *h, int id)` |
 | `fb_buffer_at` | function | `src/freebug.c:105` | `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)` |
 | `fb_buffer_count` | function | `src/freebug.c:101` | `size_t fb_buffer_count(const fb_buffer *b)` |
 | `fb_buffer_free` | function | `src/freebug.c:91` | `void fb_buffer_free(fb_buffer *b)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `headless_load_hosts` | function | `src/freedom.c:269` | `static void headless_load_hosts(void)` |
 | `hl_css_sink` | function | `src/freedom.c:691` | `static void hl_css_sink(void *vctx, const char *url,                         const char *body, si...` |
 | `hl_font_fetch` | function | `src/freedom.c:728` | `static int hl_font_fetch(void *vctx, const char *url,                          int *out_status, c...` |
-| `hl_font_stash` | struct | `src/freedom.c:670` | `` |
-| `hl_font_stash_free` | function | `src/freedom.c:678` | `static void hl_font_stash_free(hl_font_stash *s)` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

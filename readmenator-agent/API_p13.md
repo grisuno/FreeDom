@@ -138,39 +138,40 @@ Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/freebug.h
 - `reap` (function) `src/frame_host.c:258` `static void reap(fh_host *h)` -- /* Owner thread: forget a job; a running one finishes and frees itself. static void job_abandon(fh_job *j) { if (j...
 - `fh_free` (function) `src/frame_host.c:278` `void fh_free(fh_host *h)`
 - `fh_count` (function) `src/frame_host.c:294` `int fh_count(const fh_host *h)`
-- `deliver_to` (function) `src/frame_host.c:301` `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
-- `integrate` (function) `src/frame_host.c:317` `static void integrate(fh_host *h, fh_job *j)` -- Installs a finished load into slot `id` and processes the ops of its load.
-- `frame_names` (function) `src/frame_host.c:352` `static char *frame_names(const fh_host *h, int id)` -- if (h->slot[id].url == NULL || fbk_set_url(&h->tbl, id, h->slot[id].url) != 0) { fbk_remove(&h->tbl, id)...
-- `names_changed` (function) `src/frame_host.c:379` `static void names_changed(fh_host *h)` -- if (best < 0) break; last = fbk_serial(&h->tbl, best); for (int top = 0; top < 2; ++top) { if (h->tbl.f[best].parent...
-- `sync_names` (function) `src/frame_host.c:383` `static void sync_names(fh_host *h, int id)`
-- `collect_jobs` (function) `src/frame_host.c:433` `static int collect_jobs(fh_host *h)` -- j->engine_close = h->engine_close; j->fetch_ctx = h->fetch_ctx; j->id = id; j->names = frame_names(h, id); if...
-- `fh_set_async` (function) `src/frame_host.c:449` `void fh_set_async(fh_host *h, int on)`
-- `find_child` (function) `src/frame_host.c:453` `static int find_child(const fh_host *h, int parent, int token)`
-- `token_seen_by` (function) `src/frame_host.c:461` `static int token_seen_by(const fh_host *h, int dest, int from)` -- Token a receiving frame knows `from` by: from's own token when it is a direct child, otherwise * that of the...
-- `uid_of` (function) `src/frame_host.c:467` `static uint32_t uid_of(const fh_host *h, int id)`
-- `post_op` (function) `src/frame_host.c:488` `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
-- `apply_ops` (function) `src/frame_host.c:546` `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
-- `fh_apply_top` (function) `src/frame_host.c:577` `void fh_apply_top(fh_host *h, const tab_page *page)`
-- `tick_frame` (function) `src/frame_host.c:585` `static int tick_frame(fh_host *h, int i, int elapsed_ms)` -- One frame's timers.
-- `fh_set_geometry` (function) `src/frame_host.c:620` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
-- `fh_tick` (function) `src/frame_host.c:643` `int fh_tick(fh_host *h, int elapsed_ms)`
-- `fh_generation` (function) `src/frame_host.c:663` `unsigned fh_generation(const fh_host *h)`
-- `fh_console` (function) `src/frame_host.c:665` `const fb_buffer *fh_console(const fh_host *h)`
-- `fh_frame_view` (function) `src/frame_host.c:667` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
-- `fh_engine_at` (function) `src/frame_host.c:681` `void *fh_engine_at(const fh_host *h, int i)`
-- `fh_frame_engine` (function) `src/frame_host.c:685` `void *fh_frame_engine(const fh_host *h, const char *url)`
-- `fh_frame_video` (function) `src/frame_host.c:693` `const char *fh_frame_video(const fh_host *h, const char *url)`
-- `fh_set_window_hooks` (function) `src/frame_host.c:705` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
-- `slot_of_uid` (function) `src/frame_host.c:712` `static int slot_of_uid(const fh_host *h, uint32_t uid)`
-- `fh_frame_uid` (function) `src/frame_host.c:719` `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
-- `fh_window_url` (function) `src/frame_host.c:727` `const char *fh_window_url(const fh_host *h, uint32_t uid)`
-- `fh_window_click` (function) `src/frame_host.c:732` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
-- `fh_window_click_at` (function) `src/frame_host.c:736` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
-- `fh_window_mouse` (function) `src/frame_host.c:749` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
+- `fh_window_uids` (function) `src/frame_host.c:301` `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap)`
+- `deliver_to` (function) `src/frame_host.c:309` `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
+- `integrate` (function) `src/frame_host.c:325` `static void integrate(fh_host *h, fh_job *j)` -- Installs a finished load into slot `id` and processes the ops of its load.
+- `frame_names` (function) `src/frame_host.c:360` `static char *frame_names(const fh_host *h, int id)` -- if (h->slot[id].url == NULL || fbk_set_url(&h->tbl, id, h->slot[id].url) != 0) { fbk_remove(&h->tbl, id)...
+- `names_changed` (function) `src/frame_host.c:387` `static void names_changed(fh_host *h)` -- if (best < 0) break; last = fbk_serial(&h->tbl, best); for (int top = 0; top < 2; ++top) { if (h->tbl.f[best].parent...
+- `sync_names` (function) `src/frame_host.c:391` `static void sync_names(fh_host *h, int id)`
+- `collect_jobs` (function) `src/frame_host.c:441` `static int collect_jobs(fh_host *h)` -- j->engine_close = h->engine_close; j->fetch_ctx = h->fetch_ctx; j->id = id; j->names = frame_names(h, id); if...
+- `fh_set_async` (function) `src/frame_host.c:457` `void fh_set_async(fh_host *h, int on)`
+- `find_child` (function) `src/frame_host.c:461` `static int find_child(const fh_host *h, int parent, int token)`
+- `token_seen_by` (function) `src/frame_host.c:469` `static int token_seen_by(const fh_host *h, int dest, int from)` -- Token a receiving frame knows `from` by: from's own token when it is a direct child, otherwise * that of the...
+- `uid_of` (function) `src/frame_host.c:475` `static uint32_t uid_of(const fh_host *h, int id)`
+- `post_op` (function) `src/frame_host.c:496` `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
+- `apply_ops` (function) `src/frame_host.c:554` `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
+- `fh_apply_top` (function) `src/frame_host.c:585` `void fh_apply_top(fh_host *h, const tab_page *page)`
+- `tick_frame` (function) `src/frame_host.c:593` `static int tick_frame(fh_host *h, int i, int elapsed_ms)` -- One frame's timers.
+- `fh_set_geometry` (function) `src/frame_host.c:628` `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
+- `fh_tick` (function) `src/frame_host.c:651` `int fh_tick(fh_host *h, int elapsed_ms)`
+- `fh_generation` (function) `src/frame_host.c:671` `unsigned fh_generation(const fh_host *h)`
+- `fh_console` (function) `src/frame_host.c:673` `const fb_buffer *fh_console(const fh_host *h)`
+- `fh_frame_view` (function) `src/frame_host.c:675` `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
+- `fh_engine_at` (function) `src/frame_host.c:689` `void *fh_engine_at(const fh_host *h, int i)`
+- `fh_frame_engine` (function) `src/frame_host.c:693` `void *fh_frame_engine(const fh_host *h, const char *url)`
+- `fh_frame_video` (function) `src/frame_host.c:701` `const char *fh_frame_video(const fh_host *h, const char *url)`
+- `fh_set_window_hooks` (function) `src/frame_host.c:713` `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
+- `slot_of_uid` (function) `src/frame_host.c:720` `static int slot_of_uid(const fh_host *h, uint32_t uid)`
+- `fh_frame_uid` (function) `src/frame_host.c:727` `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
+- `fh_window_url` (function) `src/frame_host.c:735` `const char *fh_window_url(const fh_host *h, uint32_t uid)`
+- `fh_window_click` (function) `src/frame_host.c:740` `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
+- `fh_window_click_at` (function) `src/frame_host.c:744` `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
+- `fh_window_mouse` (function) `src/frame_host.c:757` `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
               ...`
-- `fh_window_key` (function) `src/frame_host.c:763` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
-- `fh_set_port_hook` (function) `src/frame_host.c:778` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
-- `fh_window_event` (function) `src/frame_host.c:785` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
+- `fh_window_key` (function) `src/frame_host.c:771` `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
+- `fh_set_port_hook` (function) `src/frame_host.c:786` `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
+- `fh_window_event` (function) `src/frame_host.c:793` `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
 
 ## src/freebug.c
 Depends on: `include/freebug.h`

@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `family` | type_alias | `include/webfont.h:30` | `typedef struct wf_ref { char family[WF_FAMILY_MAX];` |
 | `here` | function | `include/webfont.h:38` | `* set with the decoded bytes owned here (freed by wf_list_free);` |
 | `wf_list` | struct | `include/webfont.h:46` | `` |
 | `wf_list_free` | function | `include/webfont.h:53` | `void wf_list_free(wf_list *l);` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `interp_fontsize_ex` | function | `src/css.c:116` | `int interp_fontsize_ex(const char *v, int *abs_out)` |
 | `interp_forced_color_adjust` | function | `src/css.c:694` | `int interp_forced_color_adjust(const char *v)` |
 | `interp_gap` | function | `src/css.c:145` | `int interp_gap(const char *v)` |
-| `interp_hyphens` | function | `src/css.c:364` | `int interp_hyphens(const char *v)` |
 
 Next: [SYMBOLS_p11.md](SYMBOLS_p11.md)

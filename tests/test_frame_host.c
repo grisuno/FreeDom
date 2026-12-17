@@ -121,6 +121,11 @@ static void test_frame_window_click_open_and_message(void **state) {
     uint32_t uid = fh_frame_uid(h, "https://btn.test/b");
     assert_int_equal(uid, 101);
     assert_string_equal(fh_window_url(h, uid), "https://btn.test/b");
+    uint32_t uids[4] = { 0 };
+    assert_int_equal(fh_window_uids(h, uids, 4), 1);   /* storage.onChanged reaches this frame */
+    assert_int_equal(uids[0], 101);
+    assert_int_equal(fh_window_uids(h, uids, 0), 0);
+    assert_int_equal(fh_window_uids(NULL, uids, 4), 0);
     tab *ft = NULL;
     const pv_view *v = fh_frame_view(h, "https://btn.test/b", &ft);
     assert_non_null(v);

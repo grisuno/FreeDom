@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p18.md](SYMBOLS_p18.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `tab_async_fd` | function | `src/tab_parent.c:1370` | `int tab_async_fd(tab *t)` |
+| `tab_async_finish` | function | `src/tab_parent.c:1443` | `tab_status tab_async_finish(tab *t, tab_page *out, tab_status *job_status, int *was_tick)` |
 | `tab_async_join` | function | `src/tab_parent.c:21` | `static void tab_async_join(tab *t);` |
 | `tab_async_sync` | function | `src/tab_parent.c:1311` | `static void tab_async_sync(tab *t)` |
 | `tab_await_result` | function | `src/tab_parent.c:908` | `static tab_status tab_await_result(tab *t)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p18.md](SYMBOLS_p18.md)
 | `wh_conn` | struct | `src/ws_hub.c:24` | `` |
 | `wh_count` | function | `src/ws_hub.c:313` | `size_t wh_count(const wh_hub *h)` |
 | `wh_free` | function | `src/ws_hub.c:129` | `void wh_free(wh_hub *h)` |
-| `wh_hub` | struct | `src/ws_hub.c:35` | `` |
-| `wh_job` | struct | `src/ws_hub.c:43` | `` |
 
 Next: [SYMBOLS_p20.md](SYMBOLS_p20.md)

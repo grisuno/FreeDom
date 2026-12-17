@@ -264,44 +264,44 @@ static void test_floa...`
   - `uid_src` (function, line 93) `static uint32_t uid_src(void *ctx)`
   - `win_sink` (function, line 95) `static void win_sink(void *ctx, uint32_t uid, const char *url, const tab_page *page)`
   - `test_frame_window_click_open_and_message` (function, line 107) `static void test_frame_window_click_open_and_message(void **state)`
-  - `port_fetch` (function, line 164) `static int port_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
-  - `port_hook` (function, line 177) `static size_t port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,
+  - `port_fetch` (function, line 169) `static int port_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
+  - `port_hook` (function, line 182) `static size_t port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,
    ...`
-  - `test_transferred_port_round_trip` (function, line 193) `static void test_transferred_port_round_trip(void **state)`
-  - `sib_fetch` (function, line 272) `static int sib_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
-  - `test_sibling_frames_by_name` (function, line 286) `static void test_sibling_frames_by_name(void **state)`
-  - `redir_fetch` (function, line 313) `static int redir_fetch(void *ctx, const char *method, const char *url, const char *body, size_t b...`
-  - `test_redirected_frame_has_its_real_origin` (function, line 324) `static void test_redirected_frame_has_its_real_origin(void **state)`
-  - `test_open_route_both_ways_and_drop_mismatch` (function, line 344) `static void test_open_route_both_ways_and_drop_mismatch(void **state)`
-  - `test_frame_view_is_exposed_for_painting` (function, line 378) `static void test_frame_view_is_exposed_for_painting(void **state)`
-  - `test_removing_iframe_closes_worker` (function, line 402) `static void test_removing_iframe_closes_worker(void **state)`
-  - `test_failed_fetch_leaves_no_frame` (function, line 427) `static void test_failed_fetch_leaves_no_frame(void **state)`
-  - `sleep_ms` (function, line 446) `static void sleep_ms(long ms)`
-  - `slow_stub_fetch` (function, line 451) `static int slow_stub_fetch(void *ctx, const char *method, const char *url, const char *body, size...`
-  - `ms_since` (function, line 457) `static long ms_since(const struct timespec *a)`
-  - `test_async_frames_load_off_thread` (function, line 463) `static void test_async_frames_load_off_thread(void **state)`
-  - `eng_open` (function, line 506) `static void *eng_open(tab *t)`
-  - `eng_close` (function, line 507) `static void eng_close(void *e)`
-  - `test_frame_media_engine_is_balanced` (function, line 509) `static void test_frame_media_engine_is_balanced(void **state)`
-  - `test_bad_args` (function, line 549) `static void test_bad_args(void **state)`
-  - `log_fetch` (function, line 566) `static int log_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
-  - `count_text` (function, line 578) `static size_t count_text(const fb_buffer *b, const char *needle, const char *file)`
-  - `test_frame_console_reaches_host_once` (function, line 588) `static void test_frame_console_reaches_host_once(void **state)`
-  - `busy_fetch` (function, line 628) `static int busy_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
-  - `test_async_frame_ticks_do_not_block` (function, line 640) `static void test_async_frame_ticks_do_not_block(void **state)`
-  - `geom_fetch` (function, line 676) `static int geom_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
-  - `geometry_case` (function, line 688) `static void geometry_case(int async)`
-  - `test_frame_geometry_reaches_frame_js` (function, line 725) `static void test_frame_geometry_reaches_frame_js(void **state)`
-  - `drag_fetch` (function, line 740) `static int drag_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
-  - `test_frame_pointer_drag` (function, line 752) `static void test_frame_pointer_drag(void **state)`
-  - `vid_fetch` (function, line 793) `static int vid_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
-  - `red_frames` (function, line 810) `static int red_frames(const uint8_t *b, size_t n, mf_set *out)`
-  - `video_frame_case` (function, line 820) `static void video_frame_case(tab_media_fn dec, const char *want)`
-  - `test_frame_draws_its_video` (function, line 839) `static void test_frame_draws_its_video(void **state)`
-  - `key_fetch` (function, line 853) `static int key_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
-  - `test_frame_keyboard` (function, line 865) `static void test_frame_keyboard(void **state)`
-  - `test_frame_load_event_reaches_parent` (function, line 900) `static void test_frame_load_event_reaches_parent(void **state)`
-  - `main` (function, line 933) `int main(int argc, char **argv)`
+  - `test_transferred_port_round_trip` (function, line 198) `static void test_transferred_port_round_trip(void **state)`
+  - `sib_fetch` (function, line 277) `static int sib_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
+  - `test_sibling_frames_by_name` (function, line 291) `static void test_sibling_frames_by_name(void **state)`
+  - `redir_fetch` (function, line 318) `static int redir_fetch(void *ctx, const char *method, const char *url, const char *body, size_t b...`
+  - `test_redirected_frame_has_its_real_origin` (function, line 329) `static void test_redirected_frame_has_its_real_origin(void **state)`
+  - `test_open_route_both_ways_and_drop_mismatch` (function, line 349) `static void test_open_route_both_ways_and_drop_mismatch(void **state)`
+  - `test_frame_view_is_exposed_for_painting` (function, line 383) `static void test_frame_view_is_exposed_for_painting(void **state)`
+  - `test_removing_iframe_closes_worker` (function, line 407) `static void test_removing_iframe_closes_worker(void **state)`
+  - `test_failed_fetch_leaves_no_frame` (function, line 432) `static void test_failed_fetch_leaves_no_frame(void **state)`
+  - `sleep_ms` (function, line 451) `static void sleep_ms(long ms)`
+  - `slow_stub_fetch` (function, line 456) `static int slow_stub_fetch(void *ctx, const char *method, const char *url, const char *body, size...`
+  - `ms_since` (function, line 462) `static long ms_since(const struct timespec *a)`
+  - `test_async_frames_load_off_thread` (function, line 468) `static void test_async_frames_load_off_thread(void **state)`
+  - `eng_open` (function, line 511) `static void *eng_open(tab *t)`
+  - `eng_close` (function, line 512) `static void eng_close(void *e)`
+  - `test_frame_media_engine_is_balanced` (function, line 514) `static void test_frame_media_engine_is_balanced(void **state)`
+  - `test_bad_args` (function, line 554) `static void test_bad_args(void **state)`
+  - `log_fetch` (function, line 571) `static int log_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
+  - `count_text` (function, line 583) `static size_t count_text(const fb_buffer *b, const char *needle, const char *file)`
+  - `test_frame_console_reaches_host_once` (function, line 593) `static void test_frame_console_reaches_host_once(void **state)`
+  - `busy_fetch` (function, line 633) `static int busy_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
+  - `test_async_frame_ticks_do_not_block` (function, line 645) `static void test_async_frame_ticks_do_not_block(void **state)`
+  - `geom_fetch` (function, line 681) `static int geom_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
+  - `geometry_case` (function, line 693) `static void geometry_case(int async)`
+  - `test_frame_geometry_reaches_frame_js` (function, line 730) `static void test_frame_geometry_reaches_frame_js(void **state)`
+  - `drag_fetch` (function, line 745) `static int drag_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...`
+  - `test_frame_pointer_drag` (function, line 757) `static void test_frame_pointer_drag(void **state)`
+  - `vid_fetch` (function, line 798) `static int vid_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
+  - `red_frames` (function, line 815) `static int red_frames(const uint8_t *b, size_t n, mf_set *out)`
+  - `video_frame_case` (function, line 825) `static void video_frame_case(tab_media_fn dec, const char *want)`
+  - `test_frame_draws_its_video` (function, line 844) `static void test_frame_draws_its_video(void **state)`
+  - `key_fetch` (function, line 858) `static int key_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...`
+  - `test_frame_keyboard` (function, line 870) `static void test_frame_keyboard(void **state)`
+  - `test_frame_load_event_reaches_parent` (function, line 905) `static void test_frame_load_event_reaches_parent(void **state)`
+  - `main` (function, line 938) `int main(int argc, char **argv)`
   - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
 - Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/media_frames.h`, `include/msg_port.h`, `include/tab.h`, `tests/tiny_mp4.h`
 

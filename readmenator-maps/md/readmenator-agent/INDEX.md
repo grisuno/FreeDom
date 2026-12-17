@@ -181,7 +181,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/form.h` | fm_field: One named control. value == NULL is treated as the empty value; name == NULL is *... | include | 12 | 3 |
 | `include/frame_broker.h` | fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for... | include | 22 | 8 |
 | `include/frame_clock.h` | active: frame_clock (fc_) — pure animation frame scheduler. | include | 7 | 3 |
-| `include/frame_host.h` | wxs_store: The user's WebExtensions (spec/webext.md): each frame document gets the content... | include | 33 | 4 |
+| `include/frame_host.h` | wxs_store: The user's WebExtensions (spec/webext.md): each frame document gets the content... | include | 34 | 4 |
 | `include/freebug.h` | fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated).... | include | 18 | 15 |
 | `include/freedom_config.h` | - | include | 52 | 15 |
 | `include/gl_wire.h` | glw_reply: or GLW_ERR_SIZE on allocation failure. | include | 34 | 10 |
@@ -366,7 +366,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/form.c` | put_char: No I/O, no global state. | src | 8 | 0 |
 | `src/frame_broker.c` | - | src | 12 | 0 |
 | `src/frame_clock.c` | - | src | 4 | 0 |
-| `src/frame_host.c` | fh_job: One frame load: fetch + confined worker + its first load. | src | 54 | 0 |
+| `src/frame_host.c` | fh_job: One frame load: fetch + confined worker + its first load. | src | 55 | 0 |
 | `src/freebug.c` | - | src | 9 | 0 |
 | `src/freedom.c` | hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the... | src | 51 | 0 |
 | `src/gl_wire.c` | blob_kind: Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MAX   z... | src | 22 | 0 |

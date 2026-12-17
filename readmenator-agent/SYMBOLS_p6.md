@@ -326,17 +326,17 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `FH_MAX_DEPTH` | macro | `include/frame_host.h:20` | `#define FH_MAX_DEPTH` |
 | `FH_POLL_MS` | macro | `include/frame_host.h:21` | `#define FH_POLL_MS` |
 | `FREEDOM_FRAME_HOST_H` | macro | `include/frame_host.h:2` | `#define FREEDOM_FRAME_HOST_H` |
-| `fb_buffer` | struct | `include/frame_host.h:141` | `` |
+| `fb_buffer` | struct | `include/frame_host.h:145` | `` |
 | `fh_apply_top` | function | `include/frame_host.h:66` | `void fh_apply_top(fh_host *h, const tab_page *page);` |
-| `fh_console` | function | `include/frame_host.h:142` | `const struct fb_buffer *fh_console(const fh_host *h);` |
+| `fh_console` | function | `include/frame_host.h:146` | `const struct fb_buffer *fh_console(const fh_host *h);` |
 | `fh_count` | function | `include/frame_host.h:78` | `int fh_count(const fh_host *h);` |
 | `fh_engine_at` | function | `include/frame_host.h:58` | `void *fh_engine_at(const fh_host *h, int i);` |
 | `fh_frame_engine` | function | `include/frame_host.h:57` | `void *fh_frame_engine(const fh_host *h, const char *url);` |
-| `fh_frame_uid` | function | `include/frame_host.h:101` | `uint32_t fh_frame_uid(const fh_host *h, const char *url);` |
-| `fh_frame_video` | function | `include/frame_host.h:87` | `const char *fh_frame_video(const fh_host *h, const char *url);` |
-| `fh_frame_view` | function | `include/frame_host.h:84` | `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` |
+| `fh_frame_uid` | function | `include/frame_host.h:105` | `uint32_t fh_frame_uid(const fh_host *h, const char *url);` |
+| `fh_frame_video` | function | `include/frame_host.h:91` | `const char *fh_frame_video(const fh_host *h, const char *url);` |
+| `fh_frame_view` | function | `include/frame_host.h:88` | `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` |
 | `fh_free` | function | `include/frame_host.h:62` | `void fh_free(fh_host *h);` |
-| `fh_generation` | function | `include/frame_host.h:136` | `unsigned fh_generation(const fh_host *h);` |
+| `fh_generation` | function | `include/frame_host.h:140` | `unsigned fh_generation(const fh_host *h);` |
 | `fh_host` | type_alias | `include/frame_host.h:22` | `typedef struct fh_host fh_host;` |
 | `fh_new` | function | `include/frame_host.h:31` | `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);` |
 | `fh_set_async` | function | `include/frame_host.h:37` | `void fh_set_async(fh_host *h, int on);` |
@@ -344,17 +344,18 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `fh_set_geometry` | function | `include/frame_host.h:75` | `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);` |
 | `fh_set_media_decoder` | function | `include/frame_host.h:41` | `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);` |
 | `fh_set_media_engine` | function | `include/frame_host.h:53` | `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);` |
-| `fh_set_port_hook` | function | `include/frame_host.h:133` | `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` |
-| `fh_set_window_hooks` | function | `include/frame_host.h:98` | `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);` |
+| `fh_set_port_hook` | function | `include/frame_host.h:137` | `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` |
+| `fh_set_window_hooks` | function | `include/frame_host.h:102` | `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);` |
 | `fh_tick` | function | `include/frame_host.h:70` | `int fh_tick(fh_host *h, int elapsed_ms);` |
-| `fh_window_click` | function | `include/frame_host.h:107` | `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` |
-| `fh_window_click_at` | function | `include/frame_host.h:109` | `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` |
-| `fh_window_event` | function | `include/frame_host.h:124` | `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` |
-| `fh_window_key` | function | `include/frame_host.h:120` | `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` |
-| `fh_window_mouse` | function | `include/frame_host.h:114` | `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` |
-| `fh_window_url` | function | `include/frame_host.h:104` | `const char *fh_window_url(const fh_host *h, uint32_t uid);` |
-| `it` | function | `include/frame_host.h:81` | `* confined worker last built it (NULL when no live frame has that URL);` |
-| `written` | function | `include/frame_host.h:128` | `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...` |
+| `fh_window_click` | function | `include/frame_host.h:111` | `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` |
+| `fh_window_click_at` | function | `include/frame_host.h:113` | `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` |
+| `fh_window_event` | function | `include/frame_host.h:128` | `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` |
+| `fh_window_key` | function | `include/frame_host.h:124` | `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` |
+| `fh_window_mouse` | function | `include/frame_host.h:118` | `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` |
+| `fh_window_uids` | function | `include/frame_host.h:82` | `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);` |
+| `fh_window_url` | function | `include/frame_host.h:108` | `const char *fh_window_url(const fh_host *h, uint32_t uid);` |
+| `it` | function | `include/frame_host.h:85` | `* confined worker last built it (NULL when no live frame has that URL);` |
+| `written` | function | `include/frame_host.h:132` | `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...` |
 | `wxs_store` | struct | `include/frame_host.h:45` | `` |
 | `FB_MAX_ENTRIES` | macro | `include/freebug.h:56` | `#define FB_MAX_ENTRIES` |
 | `FB_MAX_ENTRY_BYTES` | macro | `include/freebug.h:57` | `#define FB_MAX_ENTRY_BYTES` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `hcf_load_filter` | function | `include/host_conf.h:42` | `hb_set *hcf_load_filter(const hcf_dirs *dirs);` |
 | `hcf_search_dirs` | function | `include/host_conf.h:35` | `void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out);` |
 | `hcf_search_dirs_from_env` | function | `include/host_conf.h:38` | `void hcf_search_dirs_from_env(hcf_dirs *out);` |
-| `hcf_shipped_dir` | function | `include/host_conf.h:29` | `int hcf_shipped_dir(const char *exe, char *out, size_t cap);` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

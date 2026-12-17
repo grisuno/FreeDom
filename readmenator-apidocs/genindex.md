@@ -2210,6 +2210,8 @@
 - [`fh_window_key`](modules/src.frame_host.c.md#fh_window_key) function in `src/frame_host.c`
 - [`fh_window_mouse`](modules/include.frame_host.h.md#fh_window_mouse) function in `include/frame_host.h`
 - [`fh_window_mouse`](modules/src.frame_host.c.md#fh_window_mouse) function in `src/frame_host.c`
+- [`fh_window_uids`](modules/include.frame_host.h.md#fh_window_uids) function in `include/frame_host.h`
+- [`fh_window_uids`](modules/src.frame_host.c.md#fh_window_uids) function in `src/frame_host.c`
 - [`fh_window_url`](modules/include.frame_host.h.md#fh_window_url) function in `include/frame_host.h`
 - [`fh_window_url`](modules/src.frame_host.c.md#fh_window_url) function in `src/frame_host.c`
 - [`field_chars_width`](modules/gui.bui_control.c.md#field_chars_width) function in `gui/bui_control.c`

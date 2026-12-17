@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `expand_animation` | function | `src/css_internal.h:403` | `int expand_animation(const char *val, css_decl *dst, int cap);` |
 | `expand_backdrop_filter` | function | `src/css_internal.h:406` | `int expand_backdrop_filter(const char *val, css_decl *dst, int cap);` |
 | `expand_background` | function | `src/css_internal.h:293` | `int expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...` |
 | `expand_background_layer` | function | `src/css_internal.h:354` | `int expand_background_layer(const char *val, css_decl *dst, int cap);` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `greedy` | type_alias | `src/dnr_regex.c:20` | `typedef struct node { uint8_t type, c, greedy;` |
 | `has_bit` | function | `src/dnr_regex.c:74` | `static int has_bit(const cls *c, int b)` |
 | `has_literal` | function | `src/dnr_regex.c:487` | `static int has_literal(const drx *r, const unsigned char *t, size_t len)` |
-| `has_run` | function | `src/dnr_regex.c:478` | `static int has_run(const drx *r, const char *lit, size_t ln, const unsigned char *t, size_t len)` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

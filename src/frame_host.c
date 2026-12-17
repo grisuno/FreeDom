@@ -298,6 +298,14 @@ int fh_count(const fh_host *h) {
     return n;
 }
 
+size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap) {
+    size_t k = 0;
+    if (h == NULL || out == NULL) return 0;
+    for (int i = 1; i < FBK_MAX_FRAMES && k < cap; ++i)
+        if (h->slot[i].t != NULL && h->slot[i].uid != 0) out[k++] = h->slot[i].uid;
+    return k;
+}
+
 static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);
 
 /* HTML 7.3.1: the <iframe> element fires `load` once its document finished loading, also when the

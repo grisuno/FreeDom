@@ -126,13 +126,16 @@ static int is_tabs_call(const char *d, size_t len) {
 }
 
 /* storage.onChanged to every context of ext: its background and, unless the area is session,
- * every tab (a tab where ext does not inject has no channel and drops it). */
+ * every tab and every frame of it (a window where ext does not inject has no channel and drops it). */
 static void broadcast_changes(browser_window *w, uint16_t ext, const xa_result *f) {
     (void)xh_group_post(w->xhosts, ext, f->changes, f->changes_len);
     if (f->changes_bg_only) return;
     for (int i = 0; i < w->tab_count; ++i) {
-        uint32_t uid = i == w->active_tab ? w->live.uid : w->tab_slots[i].live.uid;
-        if (uid != 0) win_enqueue(w, WIN_ACT_EVENT, uid, TAB_WSE_EXT_MSG, ext, f->changes, f->changes_len);
+        const page_live *lv = i == w->active_tab ? &w->live : &w->tab_slots[i].live;
+        if (lv->uid != 0) win_enqueue(w, WIN_ACT_EVENT, lv->uid, TAB_WSE_EXT_MSG, ext, f->changes, f->changes_len);
+        uint32_t fr[FBK_MAX_FRAMES];
+        size_t nf = fh_window_uids(lv->frames, fr, FBK_MAX_FRAMES);
+        for (size_t j = 0; j < nf; ++j) win_enqueue(w, WIN_ACT_EVENT, fr[j], TAB_WSE_EXT_MSG, ext, f->changes, f->changes_len);
     }
 }
 

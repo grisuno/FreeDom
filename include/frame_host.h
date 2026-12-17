@@ -77,6 +77,10 @@ int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);
 /* Number of live frame workers (excludes the top). */
 int fh_count(const fh_host *h);
 
+/* The window uids of the live frames (the top excluded, frames without one skipped), up to cap;
+ * returns how many were written. */
+size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap);
+
 /* Painting (spec/frame_broker.md section 5). The document of the frame loaded from `url`, as its
  * confined worker last built it (NULL when no live frame has that URL); *t_out (optional) is that
  * worker, which decodes the frame's own images. Both stay owned by the host and are valid until the

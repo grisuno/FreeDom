@@ -16,7 +16,7 @@ flowchart TB
     subgraph lane_0["Tier 1 - entry / orchestration"]
         direction LR
         n_c16["src: page_view<br/>4 files, 121 symbols<br/>Core / utility"]:::default
-        n_c0["include: tab<br/>79 files, 842 symbols<br/>Core / utility"]:::cycle
+        n_c0["include: tab<br/>79 files, 844 symbols<br/>Core / utility"]:::cycle
         n_c11["src: tab_parent<br/>17 files, 371 symbols<br/>Core / utility"]:::cycle
         n_c15["src: tab_child_ev<br/>6 files, 107 symbols<br/>Core / utility"]:::cycle
         n_d_tools["tools<br/>17 files, 78 symbols<br/>Core / utility"]:::default

@@ -65,11 +65,11 @@ This community groups 32 file(s) rooted at `include` with dominant language c (c
 - `ext_bg_stop` (function, `gui/bui_ext.c:61`) `void ext_bg_stop(browser_window *w)`
 - `tabs_to_api` (function, `gui/bui_ext.c:108`) `static void tabs_to_api(browser_window *w)` - memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ? 1 : 3); n += f->inject_css ? 1 : 3;
 - `is_tabs_call` (function, `gui/bui_ext.c:121`) `static int is_tabs_call(const char *d, size_t len)` - /* The window's tabs as tabs.query sees them (spec/ext_background.md 4b). static void tabs_to_api(br
-- `deliver` (function, `gui/bui_ext.c:165`) `static void deliver(browser_window *w, xm_delivery *d)` - Hands one delivery to its end: a window through the cross-window queue (it may be parked or a * fram
-- `notices` (function, `gui/bui_ext.c:178`) `static void notices(browser_window *w, const xm_req *g, size_t n)`
-- `ext_route_page` (function, `gui/bui_ext.c:185`) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha`
-- `ext_from_bg` (function, `gui/bui_ext.c:200`) `void ext_from_bg(browser_window *w)`
-- `ext_window_gone` (function, `gui/bui_ext.c:220`) `void ext_window_gone(browser_window *w, uint32_t uid)`
+- `deliver` (function, `gui/bui_ext.c:168`) `static void deliver(browser_window *w, xm_delivery *d)` - Hands one delivery to its end: a window through the cross-window queue (it may be parked or a * fram
+- `notices` (function, `gui/bui_ext.c:181`) `static void notices(browser_window *w, const xm_req *g, size_t n)`
+- `ext_route_page` (function, `gui/bui_ext.c:188`) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha`
+- `ext_from_bg` (function, `gui/bui_ext.c:203`) `void ext_from_bg(browser_window *w)`
+- `ext_window_gone` (function, `gui/bui_ext.c:223`) `void ext_window_gone(browser_window *w, uint32_t uid)`
 - `_POSIX_C_SOURCE` (macro, `gui/freedom_view.c:10`) `#define _POSIX_C_SOURCE`
 - `main` (function, `gui/freedom_view.c:37`) `int main(int argc, char **argv)`
 - `_GNU_SOURCE` (macro, `gui/ui_render.c:10`) `#define _GNU_SOURCE`

@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `set` | function | `tests/test_css_vars.c:15` | `static int set(cvr_table *t, const char *n, const char *v)` |
+| `test_bounds_drop_whole` | function | `tests/test_css_vars.c:46` | `static void test_bounds_drop_whole(void **state)` |
 | `test_collect_keeps_semicolon_inside_url` | function | `tests/test_css_vars.c:98` | `static void test_collect_keeps_semicolon_inside_url(void **state)` |
 | `test_collect_strips_important_and_trims` | function | `tests/test_css_vars.c:86` | `static void test_collect_strips_important_and_trims(void **state)` |
 | `test_css_wide_keyword_values` | function | `tests/test_css_vars.c:185` | `static void test_css_wide_keyword_values(void **state)` |
@@ -336,47 +338,47 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 | `test_set_active_twice` | function | `tests/test_frame_clock.c:36` | `static void test_set_active_twice(void **state)` |
 | `_POSIX_C_SOURCE` | macro | `tests/test_frame_host.c:1` | `#define _POSIX_C_SOURCE` |
 | `btn_fetch` | function | `tests/test_frame_host.c:77` | `static int btn_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
-| `busy_fetch` | function | `tests/test_frame_host.c:628` | `static int busy_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...` |
-| `count_text` | function | `tests/test_frame_host.c:578` | `static size_t count_text(const fb_buffer *b, const char *needle, const char *file)` |
-| `drag_fetch` | function | `tests/test_frame_host.c:740` | `static int drag_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...` |
-| `eng_close` | function | `tests/test_frame_host.c:507` | `static void eng_close(void *e)` |
-| `eng_open` | function | `tests/test_frame_host.c:506` | `static void *eng_open(tab *t)` |
-| `geom_fetch` | function | `tests/test_frame_host.c:676` | `static int geom_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...` |
-| `geometry_case` | function | `tests/test_frame_host.c:688` | `static void geometry_case(int async)` |
-| `key_fetch` | function | `tests/test_frame_host.c:853` | `static int key_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
-| `log_fetch` | function | `tests/test_frame_host.c:566` | `static int log_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
-| `main` | function | `tests/test_frame_host.c:933` | `int main(int argc, char **argv)` |
-| `ms_since` | function | `tests/test_frame_host.c:457` | `static long ms_since(const struct timespec *a)` |
+| `busy_fetch` | function | `tests/test_frame_host.c:633` | `static int busy_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...` |
+| `count_text` | function | `tests/test_frame_host.c:583` | `static size_t count_text(const fb_buffer *b, const char *needle, const char *file)` |
+| `drag_fetch` | function | `tests/test_frame_host.c:745` | `static int drag_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...` |
+| `eng_close` | function | `tests/test_frame_host.c:512` | `static void eng_close(void *e)` |
+| `eng_open` | function | `tests/test_frame_host.c:511` | `static void *eng_open(tab *t)` |
+| `geom_fetch` | function | `tests/test_frame_host.c:681` | `static int geom_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...` |
+| `geometry_case` | function | `tests/test_frame_host.c:693` | `static void geometry_case(int async)` |
+| `key_fetch` | function | `tests/test_frame_host.c:858` | `static int key_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
+| `log_fetch` | function | `tests/test_frame_host.c:571` | `static int log_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
+| `main` | function | `tests/test_frame_host.c:938` | `int main(int argc, char **argv)` |
+| `ms_since` | function | `tests/test_frame_host.c:462` | `static long ms_since(const struct timespec *a)` |
 | `on_top_msg` | function | `tests/test_frame_host.c:45` | `static void on_top_msg(void *ctx, const char *data, size_t len)` |
-| `port_fetch` | function | `tests/test_frame_host.c:164` | `static int port_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...` |
-| `port_hook` | function | `tests/test_frame_host.c:177` | `static size_t port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,    ...` |
-| `red_frames` | function | `tests/test_frame_host.c:810` | `static int red_frames(const uint8_t *b, size_t n, mf_set *out)` |
-| `redir_fetch` | function | `tests/test_frame_host.c:313` | `static int redir_fetch(void *ctx, const char *method, const char *url, const char *body, size_t b...` |
-| `sib_fetch` | function | `tests/test_frame_host.c:272` | `static int sib_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
-| `sleep_ms` | function | `tests/test_frame_host.c:446` | `static void sleep_ms(long ms)` |
-| `slow_stub_fetch` | function | `tests/test_frame_host.c:451` | `static int slow_stub_fetch(void *ctx, const char *method, const char *url, const char *body, size...` |
+| `port_fetch` | function | `tests/test_frame_host.c:169` | `static int port_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...` |
+| `port_hook` | function | `tests/test_frame_host.c:182` | `static size_t port_hook(void *ctx, uint32_t from, uint32_t to, const char *ports, size_t len,    ...` |
+| `red_frames` | function | `tests/test_frame_host.c:815` | `static int red_frames(const uint8_t *b, size_t n, mf_set *out)` |
+| `redir_fetch` | function | `tests/test_frame_host.c:318` | `static int redir_fetch(void *ctx, const char *method, const char *url, const char *body, size_t b...` |
+| `sib_fetch` | function | `tests/test_frame_host.c:277` | `static int sib_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
+| `sleep_ms` | function | `tests/test_frame_host.c:451` | `static void sleep_ms(long ms)` |
+| `slow_stub_fetch` | function | `tests/test_frame_host.c:456` | `static int slow_stub_fetch(void *ctx, const char *method, const char *url, const char *body, size...` |
 | `stub_fetch` | function | `tests/test_frame_host.c:52` | `static int stub_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl...` |
-| `test_async_frame_ticks_do_not_block` | function | `tests/test_frame_host.c:640` | `static void test_async_frame_ticks_do_not_block(void **state)` |
-| `test_async_frames_load_off_thread` | function | `tests/test_frame_host.c:463` | `static void test_async_frames_load_off_thread(void **state)` |
-| `test_bad_args` | function | `tests/test_frame_host.c:549` | `static void test_bad_args(void **state)` |
-| `test_failed_fetch_leaves_no_frame` | function | `tests/test_frame_host.c:427` | `static void test_failed_fetch_leaves_no_frame(void **state)` |
-| `test_frame_console_reaches_host_once` | function | `tests/test_frame_host.c:588` | `static void test_frame_console_reaches_host_once(void **state)` |
-| `test_frame_draws_its_video` | function | `tests/test_frame_host.c:839` | `static void test_frame_draws_its_video(void **state)` |
-| `test_frame_geometry_reaches_frame_js` | function | `tests/test_frame_host.c:725` | `static void test_frame_geometry_reaches_frame_js(void **state)` |
-| `test_frame_keyboard` | function | `tests/test_frame_host.c:865` | `static void test_frame_keyboard(void **state)` |
-| `test_frame_load_event_reaches_parent` | function | `tests/test_frame_host.c:900` | `static void test_frame_load_event_reaches_parent(void **state)` |
-| `test_frame_media_engine_is_balanced` | function | `tests/test_frame_host.c:509` | `static void test_frame_media_engine_is_balanced(void **state)` |
-| `test_frame_pointer_drag` | function | `tests/test_frame_host.c:752` | `static void test_frame_pointer_drag(void **state)` |
-| `test_frame_view_is_exposed_for_painting` | function | `tests/test_frame_host.c:378` | `static void test_frame_view_is_exposed_for_painting(void **state)` |
+| `test_async_frame_ticks_do_not_block` | function | `tests/test_frame_host.c:645` | `static void test_async_frame_ticks_do_not_block(void **state)` |
+| `test_async_frames_load_off_thread` | function | `tests/test_frame_host.c:468` | `static void test_async_frames_load_off_thread(void **state)` |
+| `test_bad_args` | function | `tests/test_frame_host.c:554` | `static void test_bad_args(void **state)` |
+| `test_failed_fetch_leaves_no_frame` | function | `tests/test_frame_host.c:432` | `static void test_failed_fetch_leaves_no_frame(void **state)` |
+| `test_frame_console_reaches_host_once` | function | `tests/test_frame_host.c:593` | `static void test_frame_console_reaches_host_once(void **state)` |
+| `test_frame_draws_its_video` | function | `tests/test_frame_host.c:844` | `static void test_frame_draws_its_video(void **state)` |
+| `test_frame_geometry_reaches_frame_js` | function | `tests/test_frame_host.c:730` | `static void test_frame_geometry_reaches_frame_js(void **state)` |
+| `test_frame_keyboard` | function | `tests/test_frame_host.c:870` | `static void test_frame_keyboard(void **state)` |
+| `test_frame_load_event_reaches_parent` | function | `tests/test_frame_host.c:905` | `static void test_frame_load_event_reaches_parent(void **state)` |
+| `test_frame_media_engine_is_balanced` | function | `tests/test_frame_host.c:514` | `static void test_frame_media_engine_is_balanced(void **state)` |
+| `test_frame_pointer_drag` | function | `tests/test_frame_host.c:757` | `static void test_frame_pointer_drag(void **state)` |
+| `test_frame_view_is_exposed_for_painting` | function | `tests/test_frame_host.c:383` | `static void test_frame_view_is_exposed_for_painting(void **state)` |
 | `test_frame_window_click_open_and_message` | function | `tests/test_frame_host.c:107` | `static void test_frame_window_click_open_and_message(void **state)` |
-| `test_open_route_both_ways_and_drop_mismatch` | function | `tests/test_frame_host.c:344` | `static void test_open_route_both_ways_and_drop_mismatch(void **state)` |
-| `test_redirected_frame_has_its_real_origin` | function | `tests/test_frame_host.c:324` | `static void test_redirected_frame_has_its_real_origin(void **state)` |
-| `test_removing_iframe_closes_worker` | function | `tests/test_frame_host.c:402` | `static void test_removing_iframe_closes_worker(void **state)` |
-| `test_sibling_frames_by_name` | function | `tests/test_frame_host.c:286` | `static void test_sibling_frames_by_name(void **state)` |
-| `test_transferred_port_round_trip` | function | `tests/test_frame_host.c:193` | `static void test_transferred_port_round_trip(void **state)` |
+| `test_open_route_both_ways_and_drop_mismatch` | function | `tests/test_frame_host.c:349` | `static void test_open_route_both_ways_and_drop_mismatch(void **state)` |
+| `test_redirected_frame_has_its_real_origin` | function | `tests/test_frame_host.c:329` | `static void test_redirected_frame_has_its_real_origin(void **state)` |
+| `test_removing_iframe_closes_worker` | function | `tests/test_frame_host.c:407` | `static void test_removing_iframe_closes_worker(void **state)` |
+| `test_sibling_frames_by_name` | function | `tests/test_frame_host.c:291` | `static void test_sibling_frames_by_name(void **state)` |
+| `test_transferred_port_round_trip` | function | `tests/test_frame_host.c:198` | `static void test_transferred_port_round_trip(void **state)` |
 | `uid_src` | function | `tests/test_frame_host.c:93` | `static uint32_t uid_src(void *ctx)` |
-| `vid_fetch` | function | `tests/test_frame_host.c:793` | `static int vid_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
-| `video_frame_case` | function | `tests/test_frame_host.c:820` | `static void video_frame_case(tab_media_fn dec, const char *want)` |
+| `vid_fetch` | function | `tests/test_frame_host.c:798` | `static int vid_fetch(void *ctx, const char *method, const char *url, const char *body, size_t bl,...` |
+| `video_frame_case` | function | `tests/test_frame_host.c:825` | `static void video_frame_case(tab_media_fn dec, const char *want)` |
 | `win_sink` | function | `tests/test_frame_host.c:95` | `static void win_sink(void *ctx, uint32_t uid, const char *url, const tab_page *page)` |
 | `main` | function | `tests/test_freebug.c:228` | `int main(void)` |
 | `test_count_cap_fails_closed` | function | `tests/test_freebug.c:59` | `static void test_count_cap_fails_closed(void **state)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 | `test_grid_item_nested_box_keeps_padding` | function | `tests/test_freedom.c:645` | `static void test_grid_item_nested_box_keeps_padding(void **state)` |
 | `test_heading_colour_matches_body_text` | function | `tests/test_freedom.c:1351` | `static void test_heading_colour_matches_body_text(void **state)` |
 | `test_headless_intersection_observer_reveals_visible_only` | function | `tests/test_freedom.c:191` | `static void test_headless_intersection_observer_reveals_visible_only(void **state)` |
-| `test_headless_js_measures_real_geometry` | function | `tests/test_freedom.c:163` | `static void test_headless_js_measures_real_geometry(void **state)` |
-| `test_headless_timer_navigation_followed` | function | `tests/test_freedom.c:220` | `static void test_headless_timer_navigation_followed(void **state)` |
 
 Next: [SYMBOLS_p23.md](SYMBOLS_p23.md)

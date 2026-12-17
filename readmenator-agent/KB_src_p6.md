@@ -73,40 +73,41 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `reap` (function, line 258) `static void reap(fh_host *h)`
   - `fh_free` (function, line 278) `void fh_free(fh_host *h)`
   - `fh_count` (function, line 294) `int fh_count(const fh_host *h)`
-  - `integrate` (function, line 317) `static void integrate(fh_host *h, fh_job *j)`
-  - `frame_names` (function, line 352) `static char *frame_names(const fh_host *h, int id)`
-  - `names_changed` (function, line 379) `static void names_changed(fh_host *h)`
-  - `sync_names` (function, line 383) `static void sync_names(fh_host *h, int id)`
-  - `collect_jobs` (function, line 433) `static int collect_jobs(fh_host *h)`
-  - `fh_set_async` (function, line 449) `void fh_set_async(fh_host *h, int on)`
-  - `find_child` (function, line 453) `static int find_child(const fh_host *h, int parent, int token)`
-  - `token_seen_by` (function, line 461) `static int token_seen_by(const fh_host *h, int dest, int from)`
-  - `uid_of` (function, line 467) `static uint32_t uid_of(const fh_host *h, int id)`
-  - `post_op` (function, line 488) `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
-  - `apply_ops` (function, line 546) `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
-  - `fh_apply_top` (function, line 577) `void fh_apply_top(fh_host *h, const tab_page *page)`
-  - `tick_frame` (function, line 585) `static int tick_frame(fh_host *h, int i, int elapsed_ms)`
-  - `fh_set_geometry` (function, line 620) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
-  - `fh_tick` (function, line 643) `int fh_tick(fh_host *h, int elapsed_ms)`
-  - `fh_generation` (function, line 663) `unsigned fh_generation(const fh_host *h)`
-  - `fh_console` (function, line 665) `const fb_buffer *fh_console(const fh_host *h)`
-  - `fh_frame_view` (function, line 667) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
-  - `fh_engine_at` (function, line 681) `void *fh_engine_at(const fh_host *h, int i)`
-  - `fh_frame_engine` (function, line 685) `void *fh_frame_engine(const fh_host *h, const char *url)`
-  - `fh_frame_video` (function, line 693) `const char *fh_frame_video(const fh_host *h, const char *url)`
-  - `fh_set_window_hooks` (function, line 705) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
-  - `slot_of_uid` (function, line 712) `static int slot_of_uid(const fh_host *h, uint32_t uid)`
-  - `fh_frame_uid` (function, line 719) `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
-  - `fh_window_url` (function, line 727) `const char *fh_window_url(const fh_host *h, uint32_t uid)`
-  - `fh_window_click` (function, line 732) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
-  - `fh_window_click_at` (function, line 736) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
-  - `fh_window_mouse` (function, line 749) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
+  - `fh_window_uids` (function, line 301) `size_t fh_window_uids(const fh_host *h, uint32_t *out, size_t cap)`
+  - `integrate` (function, line 325) `static void integrate(fh_host *h, fh_job *j)`
+  - `frame_names` (function, line 360) `static char *frame_names(const fh_host *h, int id)`
+  - `names_changed` (function, line 387) `static void names_changed(fh_host *h)`
+  - `sync_names` (function, line 391) `static void sync_names(fh_host *h, int id)`
+  - `collect_jobs` (function, line 441) `static int collect_jobs(fh_host *h)`
+  - `fh_set_async` (function, line 457) `void fh_set_async(fh_host *h, int on)`
+  - `find_child` (function, line 461) `static int find_child(const fh_host *h, int parent, int token)`
+  - `token_seen_by` (function, line 469) `static int token_seen_by(const fh_host *h, int dest, int from)`
+  - `uid_of` (function, line 475) `static uint32_t uid_of(const fh_host *h, int id)`
+  - `post_op` (function, line 496) `static void post_op(fh_host *h, int from, const tab_ws_op *op)`
+  - `apply_ops` (function, line 554) `static void apply_ops(fh_host *h, int from, const tab_ws_op *ops, size_t n)`
+  - `fh_apply_top` (function, line 585) `void fh_apply_top(fh_host *h, const tab_page *page)`
+  - `tick_frame` (function, line 593) `static int tick_frame(fh_host *h, int i, int elapsed_ms)`
+  - `fh_set_geometry` (function, line 628) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)`
+  - `fh_tick` (function, line 651) `int fh_tick(fh_host *h, int elapsed_ms)`
+  - `fh_generation` (function, line 671) `unsigned fh_generation(const fh_host *h)`
+  - `fh_console` (function, line 673) `const fb_buffer *fh_console(const fh_host *h)`
+  - `fh_frame_view` (function, line 675) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)`
+  - `fh_engine_at` (function, line 689) `void *fh_engine_at(const fh_host *h, int i)`
+  - `fh_frame_engine` (function, line 693) `void *fh_frame_engine(const fh_host *h, const char *url)`
+  - `fh_frame_video` (function, line 701) `const char *fh_frame_video(const fh_host *h, const char *url)`
+  - `fh_set_window_hooks` (function, line 713) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)`
+  - `slot_of_uid` (function, line 720) `static int slot_of_uid(const fh_host *h, uint32_t uid)`
+  - `fh_frame_uid` (function, line 727) `uint32_t fh_frame_uid(const fh_host *h, const char *url)`
+  - `fh_window_url` (function, line 735) `const char *fh_window_url(const fh_host *h, uint32_t uid)`
+  - `fh_window_click` (function, line 740) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)`
+  - `fh_window_click_at` (function, line 744) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)`
+  - `fh_window_mouse` (function, line 757) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,
               ...`
-  - `fh_window_key` (function, line 763) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
-  - `fh_set_port_hook` (function, line 778) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
-  - `fh_window_event` (function, line 785) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
+  - `fh_window_key` (function, line 771) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)`
+  - `fh_set_port_hook` (function, line 786) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)`
+  - `fh_window_event` (function, line 793) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)`
   - `thread` (function, line 22) `* thread (fh_set_async);`
-  - `deliver_to` (function, line 301) `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
+  - `deliver_to` (function, line 309) `static void deliver_to(fh_host *h, int dest, const char *msg, size_t ml);`
   - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
   - `FH_SERIAL_BASE` (macro, line 88) `#define FH_SERIAL_BASE`
 - Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/freebug.h`, `include/req_meta.h`, `include/video_scan.h`, `include/webext_store.h`

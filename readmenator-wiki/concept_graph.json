@@ -341,7 +341,7 @@
         "tools/prune.py",
         "tools/snapshot.py"
       ],
-      "mentions": 1090,
+      "mentions": 1091,
       "confidence": "EXTRACTED"
     },
     {
@@ -4642,7 +4642,7 @@
         "tools/guitime.py",
         "tools/pngdiff.c"
       ],
-      "mentions": 457,
+      "mentions": 458,
       "confidence": "EXTRACTED"
     },
     {
@@ -7988,7 +7988,7 @@
         "tests/test_wl_display.c",
         "tools/gen_psl.c"
       ],
-      "mentions": 370,
+      "mentions": 371,
       "confidence": "EXTRACTED"
     },
     {

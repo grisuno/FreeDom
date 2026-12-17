@@ -1,6 +1,6 @@
 # Documentation Coverage
 
-Overall: **41.5%** (3148 of 7589 public modules, types, and callables). Data members are excluded from the ratio.
+Overall: **41.5%** (3150 of 7591 public modules, types, and callables). Data members are excluded from the ratio.
 
 [Back to index](index.md)
 
@@ -10,7 +10,7 @@ Overall: **41.5%** (3148 of 7589 public modules, types, and callables). Data mem
 |---|---|---|---|
 | class | 1 | 4 | 25.0% |
 | enum | 82 | 199 | 41.2% |
-| function | 2031 | 4768 | 42.6% |
+| function | 2033 | 4770 | 42.6% |
 | macro | 543 | 1270 | 42.8% |
 | method | 0 | 29 | 0.0% |
 | module | 131 | 534 | 24.5% |
@@ -471,7 +471,6 @@ Overall: **41.5%** (3148 of 7589 public modules, types, and callables). Data mem
 | [`include/video_scan.h`](modules/include.video_scan.h.md) | 2 | 3 | 66.7% |
 | [`src/css_atrule.c`](modules/src.css_atrule.c.md) | 4 | 6 | 66.7% |
 | [`src/fb_cmdline.c`](modules/src.fb_cmdline.c.md) | 8 | 12 | 66.7% |
-| [`src/frame_host.c`](modules/src.frame_host.c.md) | 22 | 33 | 66.7% |
 | [`src/js_idl.c`](modules/src.js_idl.c.md) | 2 | 3 | 66.7% |
 | [`src/js_reflect.c`](modules/src.js_reflect.c.md) | 2 | 3 | 66.7% |
 | [`src/link_preview.c`](modules/src.link_preview.c.md) | 2 | 3 | 66.7% |
@@ -481,6 +480,7 @@ Overall: **41.5%** (3148 of 7589 public modules, types, and callables). Data mem
 | [`src/svg_raster.c`](modules/src.svg_raster.c.md) | 2 | 3 | 66.7% |
 | [`src/table_layout.c`](modules/src.table_layout.c.md) | 2 | 3 | 66.7% |
 | [`src/url_whatwg.c`](modules/src.url_whatwg.c.md) | 6 | 9 | 66.7% |
+| [`src/frame_host.c`](modules/src.frame_host.c.md) | 23 | 34 | 67.6% |
 | [`src/webcrypto.c`](modules/src.webcrypto.c.md) | 15 | 22 | 68.2% |
 | [`include/wamr_glue.h`](modules/include.wamr_glue.h.md) | 7 | 10 | 70.0% |
 | [`src/freebug.c`](modules/src.freebug.c.md) | 7 | 10 | 70.0% |
@@ -499,10 +499,10 @@ Overall: **41.5%** (3148 of 7589 public modules, types, and callables). Data mem
 | [`include/text_shape.h`](modules/include.text_shape.h.md) | 18 | 25 | 72.0% |
 | [`include/freebug.h`](modules/include.freebug.h.md) | 13 | 18 | 72.2% |
 | [`src/chrome_layout.c`](modules/src.chrome_layout.c.md) | 13 | 18 | 72.2% |
-| [`include/frame_host.h`](modules/include.frame_host.h.md) | 24 | 33 | 72.7% |
 | [`include/json_lite.h`](modules/include.json_lite.h.md) | 16 | 22 | 72.7% |
 | [`src/mask_cache.c`](modules/src.mask_cache.c.md) | 8 | 11 | 72.7% |
 | [`include/ws_hub.h`](modules/include.ws_hub.h.md) | 11 | 15 | 73.3% |
+| [`include/frame_host.h`](modules/include.frame_host.h.md) | 25 | 34 | 73.5% |
 | [`include/css_vars.h`](modules/include.css_vars.h.md) | 14 | 19 | 73.7% |
 | [`src/anti_fp.c`](modules/src.anti_fp.c.md) | 17 | 23 | 73.9% |
 | [`include/css_mq.h`](modules/include.css_mq.h.md) | 9 | 12 | 75.0% |
@@ -823,9 +823,9 @@ DOC001: 4441, DOC004: 1
 - DOC001 `gui/bui_export.c:855` function in is not documented
 - DOC001 `gui/bui_ext.c:1` module gui/bui_ext.c is not documented
 - DOC001 `gui/bui_ext.c:61` function ext_bg_stop is not documented
-- DOC001 `gui/bui_ext.c:185` function ext_route_page is not documented
-- DOC001 `gui/bui_ext.c:200` function ext_from_bg is not documented
-- DOC001 `gui/bui_ext.c:220` function ext_window_gone is not documented
+- DOC001 `gui/bui_ext.c:188` function ext_route_page is not documented
+- DOC001 `gui/bui_ext.c:203` function ext_from_bg is not documented
+- DOC001 `gui/bui_ext.c:223` function ext_window_gone is not documented
 - DOC001 `gui/bui_fetch.c:1` module gui/bui_fetch.c is not documented
 - DOC001 `gui/bui_fetch.c:3` function records is not documented
 - DOC001 `gui/bui_fetch.c:6` macro _GNU_SOURCE is not documented

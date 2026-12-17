@@ -1,6 +1,6 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 534 modules, 7650 documented entities, documentation coverage 41.5% (3148/7589 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 534 modules, 7652 documented entities, documentation coverage 41.5% (3150/7591 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
@@ -207,7 +207,7 @@ Languages: c (315), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/form.h`](modules/include.form.h.md) |  | 7 | 3 | 27.3% |
 | [`include/frame_broker.h`](modules/include.frame_broker.h.md) |  | 6 | 15 | 31.8% |
 | [`include/frame_clock.h`](modules/include.frame_clock.h.md) |  | 2 | 4 | 14.3% |
-| [`include/frame_host.h`](modules/include.frame_host.h.md) |  | 3 | 29 | 72.7% |
+| [`include/frame_host.h`](modules/include.frame_host.h.md) |  | 3 | 30 | 73.5% |
 | [`include/freebug.h`](modules/include.freebug.h.md) |  | 4 | 13 | 72.2% |
 | [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 49 | 86.0% |
 | [`include/gl_wire.h`](modules/include.gl_wire.h.md) |  | 9 | 24 | 47.1% |
@@ -395,7 +395,7 @@ Languages: c (315), h (191), inc (3), js (1), py (19), sh (5)
 | [`src/form.c`](modules/src.form.c.md) |  | 0 | 2 | 0.0% |
 | [`src/frame_broker.c`](modules/src.frame_broker.c.md) |  | 0 | 9 | 60.0% |
 | [`src/frame_clock.c`](modules/src.frame_clock.c.md) |  | 0 | 4 | 0.0% |
-| [`src/frame_host.c`](modules/src.frame_host.c.md) |  | 4 | 28 | 66.7% |
+| [`src/frame_host.c`](modules/src.frame_host.c.md) |  | 4 | 29 | 67.6% |
 | [`src/freebug.c`](modules/src.freebug.c.md) |  | 0 | 9 | 70.0% |
 | [`src/freedom.c`](modules/src.freedom.c.md) |  | 2 | 17 | 20.0% |
 | [`src/gl_wire.c`](modules/src.gl_wire.c.md) |  | 2 | 12 | 40.0% |

@@ -449,12 +449,12 @@ static void oof_s...`
   - `ext_bg_stop` (function, line 61) `void ext_bg_stop(browser_window *w)`
   - `tabs_to_api` (function, line 108) `static void tabs_to_api(browser_window *w)`
   - `is_tabs_call` (function, line 121) `static int is_tabs_call(const char *d, size_t len)`
-  - `deliver` (function, line 165) `static void deliver(browser_window *w, xm_delivery *d)`
-  - `notices` (function, line 178) `static void notices(browser_window *w, const xm_req *g, size_t n)`
-  - `ext_route_page` (function, line 185) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
+  - `deliver` (function, line 168) `static void deliver(browser_window *w, xm_delivery *d)`
+  - `notices` (function, line 181) `static void notices(browser_window *w, const xm_req *g, size_t n)`
+  - `ext_route_page` (function, line 188) `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
          ...`
-  - `ext_from_bg` (function, line 200) `void ext_from_bg(browser_window *w)`
-  - `ext_window_gone` (function, line 220) `void ext_window_gone(browser_window *w, uint32_t uid)`
+  - `ext_from_bg` (function, line 203) `void ext_from_bg(browser_window *w)`
+  - `ext_window_gone` (function, line 223) `void ext_window_gone(browser_window *w, uint32_t uid)`
 - Depends on: `gui/bui_shared.h`, `include/ext_persist.h`
 
 

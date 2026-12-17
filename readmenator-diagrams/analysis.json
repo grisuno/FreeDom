@@ -1,7 +1,7 @@
 {
  "metadata": {
-  "generated_at": "2026-12-17T14:56:00.893236+00:00",
-  "source_tree_hash": "5ed6f0dfa7ff09177b0a2f600e72ffe785fc01c04f7a6a15244e0508feb53c10",
+  "generated_at": "2026-12-17T15:19:01.302295+00:00",
+  "source_tree_hash": "b1a60b9588498672efd08412a0d9001787270e21a41c2cff719494a5cc980bfd",
   "repo_name": "freedom-0.0.3",
   "depth_level": 2,
   "depth_cap": 3,
@@ -729,7 +729,7 @@
   },
   "include/frame_host.h": {
    "language": "h",
-   "symbols": 33
+   "symbols": 34
   },
   "include/freebug.h": {
    "language": "h",
@@ -1469,7 +1469,7 @@
   },
   "src/frame_host.c": {
    "language": "c",
-   "symbols": 54
+   "symbols": 55
   },
   "src/freebug.c": {
    "language": "c",
@@ -6541,49 +6541,49 @@
    "file_path": "gui/bui_ext.c",
    "qualified_name": "gui/bui_ext.c::is_tabs_call",
    "start_line": 121,
-   "end_line": 164,
+   "end_line": 167,
    "type": "FUNCTION",
    "content_hash": "e8316103baf27459"
   },
   "gui/bui_ext.c|gui/bui_ext.c::deliver": {
    "file_path": "gui/bui_ext.c",
    "qualified_name": "gui/bui_ext.c::deliver",
-   "start_line": 165,
-   "end_line": 177,
+   "start_line": 168,
+   "end_line": 180,
    "type": "FUNCTION",
-   "content_hash": "153155b1c897cfd1"
+   "content_hash": "79baaf03cddf0aca"
   },
   "gui/bui_ext.c|gui/bui_ext.c::notices": {
    "file_path": "gui/bui_ext.c",
    "qualified_name": "gui/bui_ext.c::notices",
-   "start_line": 178,
-   "end_line": 184,
+   "start_line": 181,
+   "end_line": 187,
    "type": "FUNCTION",
-   "content_hash": "e99a773a844b28a3"
+   "content_hash": "5e748bd343113d8c"
   },
   "gui/bui_ext.c|gui/bui_ext.c::ext_route_page": {
    "file_path": "gui/bui_ext.c",
    "qualified_name": "gui/bui_ext.c::ext_route_page",
-   "start_line": 185,
-   "end_line": 199,
+   "start_line": 188,
+   "end_line": 202,
    "type": "FUNCTION",
-   "content_hash": "1c80eb8b8c4668af"
+   "content_hash": "690ef5e719ab47cf"
   },
   "gui/bui_ext.c|gui/bui_ext.c::ext_from_bg": {
    "file_path": "gui/bui_ext.c",
    "qualified_name": "gui/bui_ext.c::ext_from_bg",
-   "start_line": 200,
-   "end_line": 219,
+   "start_line": 203,
+   "end_line": 222,
    "type": "FUNCTION",
-   "content_hash": "2e241bcab2e6921c"
+   "content_hash": "930cb9556b8990f2"
   },
   "gui/bui_ext.c|gui/bui_ext.c::ext_window_gone": {
    "file_path": "gui/bui_ext.c",
    "qualified_name": "gui/bui_ext.c::ext_window_gone",
-   "start_line": 220,
-   "end_line": 225,
+   "start_line": 223,
+   "end_line": 228,
    "type": "FUNCTION",
-   "content_hash": "6fca3e300008b1f2"
+   "content_hash": "722d141186e3457c"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::records": {
    "file_path": "gui/bui_fetch.c",
@@ -25037,137 +25037,145 @@
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_count",
    "start_line": 78,
-   "end_line": 80,
+   "end_line": 81,
    "type": "FUNCTION",
    "content_hash": "c29eaea7fbe27f20"
+  },
+  "include/frame_host.h|include/frame_host.h::fh_window_uids": {
+   "file_path": "include/frame_host.h",
+   "qualified_name": "include/frame_host.h::fh_window_uids",
+   "start_line": 82,
+   "end_line": 84,
+   "type": "FUNCTION",
+   "content_hash": "30ae9fa01a403811"
   },
   "include/frame_host.h|include/frame_host.h::it": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::it",
-   "start_line": 81,
-   "end_line": 83,
+   "start_line": 85,
+   "end_line": 87,
    "type": "FUNCTION",
-   "content_hash": "078d8326cbe6c0b6"
+   "content_hash": "22615fb9d34d60dc"
   },
   "include/frame_host.h|include/frame_host.h::fh_frame_view": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_frame_view",
-   "start_line": 84,
-   "end_line": 86,
+   "start_line": 88,
+   "end_line": 90,
    "type": "FUNCTION",
-   "content_hash": "afb8e0cb018ec302"
+   "content_hash": "6f882cbb94d84f75"
   },
   "include/frame_host.h|include/frame_host.h::fh_frame_video": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_frame_video",
-   "start_line": 87,
-   "end_line": 97,
+   "start_line": 91,
+   "end_line": 101,
    "type": "FUNCTION",
-   "content_hash": "d3d5ab883f20e6b7"
+   "content_hash": "5c4efde2566b9b64"
   },
   "include/frame_host.h|include/frame_host.h::fh_set_window_hooks": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_set_window_hooks",
-   "start_line": 98,
-   "end_line": 100,
+   "start_line": 102,
+   "end_line": 104,
    "type": "FUNCTION",
-   "content_hash": "11d839c52c52af3d"
+   "content_hash": "babf25cb79eda0e1"
   },
   "include/frame_host.h|include/frame_host.h::fh_frame_uid": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_frame_uid",
-   "start_line": 101,
-   "end_line": 103,
+   "start_line": 105,
+   "end_line": 107,
    "type": "FUNCTION",
-   "content_hash": "77cbc2e893242cc5"
+   "content_hash": "fe62c9d0e357dc4b"
   },
   "include/frame_host.h|include/frame_host.h::fh_window_url": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_window_url",
-   "start_line": 104,
-   "end_line": 106,
+   "start_line": 108,
+   "end_line": 110,
    "type": "FUNCTION",
-   "content_hash": "f0ce9d436e6f0585"
+   "content_hash": "3d0331646d744d40"
   },
   "include/frame_host.h|include/frame_host.h::fh_window_click": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_window_click",
-   "start_line": 107,
-   "end_line": 108,
+   "start_line": 111,
+   "end_line": 112,
    "type": "FUNCTION",
-   "content_hash": "c14985b075cf792e"
+   "content_hash": "4df1c6c239e060a0"
   },
   "include/frame_host.h|include/frame_host.h::fh_window_click_at": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_window_click_at",
-   "start_line": 109,
-   "end_line": 113,
+   "start_line": 113,
+   "end_line": 117,
    "type": "FUNCTION",
-   "content_hash": "ac028336b6ac65d5"
+   "content_hash": "a4eaace00ed2be98"
   },
   "include/frame_host.h|include/frame_host.h::fh_window_mouse": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_window_mouse",
-   "start_line": 114,
-   "end_line": 119,
+   "start_line": 118,
+   "end_line": 123,
    "type": "FUNCTION",
-   "content_hash": "ced285823ea85553"
+   "content_hash": "5d86d9af8e4b8f36"
   },
   "include/frame_host.h|include/frame_host.h::fh_window_key": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_window_key",
-   "start_line": 120,
-   "end_line": 123,
+   "start_line": 124,
+   "end_line": 127,
    "type": "FUNCTION",
-   "content_hash": "8fc3c2ef5b7dfc5b"
+   "content_hash": "3665b7074ec217ec"
   },
   "include/frame_host.h|include/frame_host.h::fh_window_event": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_window_event",
-   "start_line": 124,
-   "end_line": 127,
+   "start_line": 128,
+   "end_line": 131,
    "type": "FUNCTION",
-   "content_hash": "585dbf498cf0a843"
+   "content_hash": "5a010d3a4f2c445b"
   },
   "include/frame_host.h|include/frame_host.h::written": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::written",
-   "start_line": 128,
-   "end_line": 132,
+   "start_line": 132,
+   "end_line": 136,
    "type": "FUNCTION",
-   "content_hash": "51a49cb6373910d6"
+   "content_hash": "d08b6414d1e16b4f"
   },
   "include/frame_host.h|include/frame_host.h::fh_set_port_hook": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_set_port_hook",
-   "start_line": 133,
-   "end_line": 135,
+   "start_line": 137,
+   "end_line": 139,
    "type": "FUNCTION",
-   "content_hash": "fb16305cde30ab46"
+   "content_hash": "cf414aa04d0d5abe"
   },
   "include/frame_host.h|include/frame_host.h::fh_generation": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_generation",
-   "start_line": 136,
-   "end_line": 140,
+   "start_line": 140,
+   "end_line": 144,
    "type": "FUNCTION",
-   "content_hash": "90415f8aa2e1a627"
+   "content_hash": "ec8acc12b667c619"
   },
   "include/frame_host.h|include/frame_host.h::fb_buffer": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fb_buffer",
-   "start_line": 141,
-   "end_line": 141,
+   "start_line": 145,
+   "end_line": 145,
    "type": "CLASS",
-   "content_hash": "dbcc2f7569897c2d"
+   "content_hash": "024de5bb60b36f60"
   },
   "include/frame_host.h|include/frame_host.h::fh_console": {
    "file_path": "include/frame_host.h",
    "qualified_name": "include/frame_host.h::fh_console",
-   "start_line": 142,
-   "end_line": 144,
+   "start_line": 146,
+   "end_line": 148,
    "type": "FUNCTION",
-   "content_hash": "4893e766b184203f"
+   "content_hash": "cf87cb2410608d5c"
   },
   "include/freebug.h|include/freebug.h::FREEDOM_FREEBUG_H": {
    "file_path": "include/freebug.h",
@@ -53329,261 +53337,269 @@
    "type": "FUNCTION",
    "content_hash": "4a4ce0cfce3448d7"
   },
+  "src/frame_host.c|src/frame_host.c::fh_window_uids": {
+   "file_path": "src/frame_host.c",
+   "qualified_name": "src/frame_host.c::fh_window_uids",
+   "start_line": 301,
+   "end_line": 308,
+   "type": "FUNCTION",
+   "content_hash": "52ed60f5ea09aa29"
+  },
   "src/frame_host.c|src/frame_host.c::deliver_to": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::deliver_to",
-   "start_line": 301,
-   "end_line": 316,
+   "start_line": 309,
+   "end_line": 324,
    "type": "FUNCTION",
-   "content_hash": "dd2d2a101027ecfd"
+   "content_hash": "2695170385d112b2"
   },
   "src/frame_host.c|src/frame_host.c::integrate": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::integrate",
-   "start_line": 317,
-   "end_line": 351,
+   "start_line": 325,
+   "end_line": 359,
    "type": "FUNCTION",
-   "content_hash": "1911ad5529369ea7"
+   "content_hash": "0b520c8d57a940e9"
   },
   "src/frame_host.c|src/frame_host.c::frame_names": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::frame_names",
-   "start_line": 352,
-   "end_line": 378,
+   "start_line": 360,
+   "end_line": 386,
    "type": "FUNCTION",
-   "content_hash": "9f28d71ade02c4d5"
+   "content_hash": "ee4ce7a7a3dd72eb"
   },
   "src/frame_host.c|src/frame_host.c::names_changed": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::names_changed",
-   "start_line": 379,
-   "end_line": 382,
+   "start_line": 387,
+   "end_line": 390,
    "type": "FUNCTION",
-   "content_hash": "33a5be92ae038da6"
+   "content_hash": "189750f49f5a1428"
   },
   "src/frame_host.c|src/frame_host.c::sync_names": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::sync_names",
-   "start_line": 383,
-   "end_line": 432,
+   "start_line": 391,
+   "end_line": 440,
    "type": "FUNCTION",
-   "content_hash": "1f06d5d3db9acc84"
+   "content_hash": "16406af7361a2a9b"
   },
   "src/frame_host.c|src/frame_host.c::collect_jobs": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::collect_jobs",
-   "start_line": 433,
-   "end_line": 448,
+   "start_line": 441,
+   "end_line": 456,
    "type": "FUNCTION",
-   "content_hash": "192afa4ebab66957"
+   "content_hash": "6e34a26add47e160"
   },
   "src/frame_host.c|src/frame_host.c::fh_set_async": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_set_async",
-   "start_line": 449,
-   "end_line": 452,
+   "start_line": 457,
+   "end_line": 460,
    "type": "FUNCTION",
-   "content_hash": "aa969cbabbb325ba"
+   "content_hash": "00fba516a01dd2ba"
   },
   "src/frame_host.c|src/frame_host.c::find_child": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::find_child",
-   "start_line": 453,
-   "end_line": 460,
+   "start_line": 461,
+   "end_line": 468,
    "type": "FUNCTION",
-   "content_hash": "e708cbc4ff99e4e6"
+   "content_hash": "14e6ec7f059ec131"
   },
   "src/frame_host.c|src/frame_host.c::token_seen_by": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::token_seen_by",
-   "start_line": 461,
-   "end_line": 466,
+   "start_line": 469,
+   "end_line": 474,
    "type": "FUNCTION",
-   "content_hash": "aa848174f2b7bb2d"
+   "content_hash": "8786192f06f87477"
   },
   "src/frame_host.c|src/frame_host.c::uid_of": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::uid_of",
-   "start_line": 467,
-   "end_line": 487,
+   "start_line": 475,
+   "end_line": 495,
    "type": "FUNCTION",
-   "content_hash": "37ed02ddfcf93fe6"
+   "content_hash": "4d22cd270cfcf6c7"
   },
   "src/frame_host.c|src/frame_host.c::post_op": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::post_op",
-   "start_line": 488,
-   "end_line": 545,
+   "start_line": 496,
+   "end_line": 553,
    "type": "FUNCTION",
-   "content_hash": "547cf6ab2fc6383f"
+   "content_hash": "e683ba84b3ee080d"
   },
   "src/frame_host.c|src/frame_host.c::apply_ops": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::apply_ops",
-   "start_line": 546,
-   "end_line": 576,
+   "start_line": 554,
+   "end_line": 584,
    "type": "FUNCTION",
-   "content_hash": "930be648248445ed"
+   "content_hash": "4b1ee9130c72ba6d"
   },
   "src/frame_host.c|src/frame_host.c::fh_apply_top": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_apply_top",
-   "start_line": 577,
-   "end_line": 584,
+   "start_line": 585,
+   "end_line": 592,
    "type": "FUNCTION",
-   "content_hash": "ae95afd98a9248f2"
+   "content_hash": "ce3e282c4c34b8ac"
   },
   "src/frame_host.c|src/frame_host.c::tick_frame": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::tick_frame",
-   "start_line": 585,
-   "end_line": 619,
+   "start_line": 593,
+   "end_line": 627,
    "type": "FUNCTION",
-   "content_hash": "aae0e8897b96d890"
+   "content_hash": "cdae56790ac01e85"
   },
   "src/frame_host.c|src/frame_host.c::fh_set_geometry": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_set_geometry",
-   "start_line": 620,
-   "end_line": 642,
+   "start_line": 628,
+   "end_line": 650,
    "type": "FUNCTION",
-   "content_hash": "c226f3175d459168"
+   "content_hash": "92fa96564220da05"
   },
   "src/frame_host.c|src/frame_host.c::fh_tick": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_tick",
-   "start_line": 643,
-   "end_line": 662,
+   "start_line": 651,
+   "end_line": 670,
    "type": "FUNCTION",
-   "content_hash": "dc41cf8a3938a6e8"
+   "content_hash": "966190d345f1c669"
   },
   "src/frame_host.c|src/frame_host.c::fh_generation": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_generation",
-   "start_line": 663,
-   "end_line": 664,
+   "start_line": 671,
+   "end_line": 672,
    "type": "FUNCTION",
-   "content_hash": "62599f6dcd649db0"
+   "content_hash": "a2eeef142aeba63a"
   },
   "src/frame_host.c|src/frame_host.c::fh_console": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_console",
-   "start_line": 665,
-   "end_line": 666,
+   "start_line": 673,
+   "end_line": 674,
    "type": "FUNCTION",
-   "content_hash": "834e32db32d1625d"
+   "content_hash": "1c7c016ae63df0c5"
   },
   "src/frame_host.c|src/frame_host.c::fh_frame_view": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_frame_view",
-   "start_line": 667,
-   "end_line": 680,
+   "start_line": 675,
+   "end_line": 688,
    "type": "FUNCTION",
-   "content_hash": "917ac9676e452fb8"
+   "content_hash": "b76bbf8612d53740"
   },
   "src/frame_host.c|src/frame_host.c::fh_engine_at": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_engine_at",
-   "start_line": 681,
-   "end_line": 684,
+   "start_line": 689,
+   "end_line": 692,
    "type": "FUNCTION",
-   "content_hash": "e3fe26e7774ad682"
+   "content_hash": "1a4e3cacedb4ebf6"
   },
   "src/frame_host.c|src/frame_host.c::fh_frame_engine": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_frame_engine",
-   "start_line": 685,
-   "end_line": 692,
+   "start_line": 693,
+   "end_line": 700,
    "type": "FUNCTION",
-   "content_hash": "f7f0dd337d6dd7ee"
+   "content_hash": "77dc4a5b02040e47"
   },
   "src/frame_host.c|src/frame_host.c::fh_frame_video": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_frame_video",
-   "start_line": 693,
-   "end_line": 704,
+   "start_line": 701,
+   "end_line": 712,
    "type": "FUNCTION",
-   "content_hash": "f20838d0287dd279"
+   "content_hash": "2ab78d42fdedc4c2"
   },
   "src/frame_host.c|src/frame_host.c::fh_set_window_hooks": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_set_window_hooks",
-   "start_line": 705,
-   "end_line": 711,
+   "start_line": 713,
+   "end_line": 719,
    "type": "FUNCTION",
-   "content_hash": "9b2f8ef98ec4bc08"
+   "content_hash": "7e90bd04e56c35a8"
   },
   "src/frame_host.c|src/frame_host.c::slot_of_uid": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::slot_of_uid",
-   "start_line": 712,
-   "end_line": 718,
+   "start_line": 720,
+   "end_line": 726,
    "type": "FUNCTION",
-   "content_hash": "ebe38178986612b0"
+   "content_hash": "cfb88610215c7713"
   },
   "src/frame_host.c|src/frame_host.c::fh_frame_uid": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_frame_uid",
-   "start_line": 719,
-   "end_line": 726,
+   "start_line": 727,
+   "end_line": 734,
    "type": "FUNCTION",
-   "content_hash": "8d12db3c59831fbd"
+   "content_hash": "aa1ac1b2c4ae7d0d"
   },
   "src/frame_host.c|src/frame_host.c::fh_window_url": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_window_url",
-   "start_line": 727,
-   "end_line": 731,
+   "start_line": 735,
+   "end_line": 739,
    "type": "FUNCTION",
-   "content_hash": "4d8ef96478e1b7ec"
+   "content_hash": "0dfbfa92818f6b7a"
   },
   "src/frame_host.c|src/frame_host.c::fh_window_click": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_window_click",
-   "start_line": 732,
-   "end_line": 735,
+   "start_line": 740,
+   "end_line": 743,
    "type": "FUNCTION",
-   "content_hash": "7856a13c577f2f0a"
+   "content_hash": "bcc9be6c76cd9f19"
   },
   "src/frame_host.c|src/frame_host.c::fh_window_click_at": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_window_click_at",
-   "start_line": 736,
-   "end_line": 748,
+   "start_line": 744,
+   "end_line": 756,
    "type": "FUNCTION",
-   "content_hash": "91f6bd19d1cbafbf"
+   "content_hash": "8135352f12de5736"
   },
   "src/frame_host.c|src/frame_host.c::fh_window_mouse": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_window_mouse",
-   "start_line": 749,
-   "end_line": 762,
+   "start_line": 757,
+   "end_line": 770,
    "type": "FUNCTION",
-   "content_hash": "1178cfcd28caa06c"
+   "content_hash": "7019434586761a95"
   },
   "src/frame_host.c|src/frame_host.c::fh_window_key": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_window_key",
-   "start_line": 763,
-   "end_line": 777,
+   "start_line": 771,
+   "end_line": 785,
    "type": "FUNCTION",
-   "content_hash": "3180ffd4b47cdab4"
+   "content_hash": "8105a432bb3b6624"
   },
   "src/frame_host.c|src/frame_host.c::fh_set_port_hook": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_set_port_hook",
-   "start_line": 778,
-   "end_line": 784,
+   "start_line": 786,
+   "end_line": 792,
    "type": "FUNCTION",
-   "content_hash": "da104bd19f8ed24e"
+   "content_hash": "39579d354f5ab44d"
   },
   "src/frame_host.c|src/frame_host.c::fh_window_event": {
    "file_path": "src/frame_host.c",
    "qualified_name": "src/frame_host.c::fh_window_event",
-   "start_line": 785,
-   "end_line": 798,
+   "start_line": 793,
+   "end_line": 806,
    "type": "FUNCTION",
-   "content_hash": "3a8c66b9af966014"
+   "content_hash": "6b960044c3f3d837"
   },
   "src/freebug.c|src/freebug.c::whole": {
    "file_path": "src/freebug.c",
@@ -87701,305 +87717,305 @@
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_frame_window_click_open_and_message",
    "start_line": 107,
-   "end_line": 163,
+   "end_line": 168,
    "type": "FUNCTION",
    "content_hash": "4732759b5703cf32"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::port_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::port_fetch",
-   "start_line": 164,
-   "end_line": 176,
+   "start_line": 169,
+   "end_line": 181,
    "type": "FUNCTION",
-   "content_hash": "a311cede2b9b44b7"
+   "content_hash": "4a4cb1c4ea765640"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::port_hook": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::port_hook",
-   "start_line": 177,
-   "end_line": 192,
+   "start_line": 182,
+   "end_line": 197,
    "type": "FUNCTION",
-   "content_hash": "06362711b4e21948"
+   "content_hash": "6edfbd98cd3c55b6"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_transferred_port_round_trip": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_transferred_port_round_trip",
-   "start_line": 193,
-   "end_line": 271,
+   "start_line": 198,
+   "end_line": 276,
    "type": "FUNCTION",
-   "content_hash": "2645258b04ffb615"
+   "content_hash": "c59b49bdb1ecdb45"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::sib_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::sib_fetch",
-   "start_line": 272,
-   "end_line": 285,
+   "start_line": 277,
+   "end_line": 290,
    "type": "FUNCTION",
-   "content_hash": "a093d64935ef0e4a"
+   "content_hash": "a4eee5ff88ab90f4"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_sibling_frames_by_name": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_sibling_frames_by_name",
-   "start_line": 286,
-   "end_line": 312,
+   "start_line": 291,
+   "end_line": 317,
    "type": "FUNCTION",
-   "content_hash": "22243e3e2fca84dd"
+   "content_hash": "97e17b854e0b1050"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::redir_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::redir_fetch",
-   "start_line": 313,
-   "end_line": 323,
+   "start_line": 318,
+   "end_line": 328,
    "type": "FUNCTION",
-   "content_hash": "c859d5be031455a5"
+   "content_hash": "172fc5ca85675e41"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_redirected_frame_has_its_real_origin": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_redirected_frame_has_its_real_origin",
-   "start_line": 324,
-   "end_line": 343,
+   "start_line": 329,
+   "end_line": 348,
    "type": "FUNCTION",
-   "content_hash": "09fadaf61cf5f859"
+   "content_hash": "20f29fbbf7ddcc6e"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_open_route_both_ways_and_drop_mismatch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_open_route_both_ways_and_drop_mismatch",
-   "start_line": 344,
-   "end_line": 377,
+   "start_line": 349,
+   "end_line": 382,
    "type": "FUNCTION",
-   "content_hash": "08c61c2009a901dc"
+   "content_hash": "73b9b2b3054a411f"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_frame_view_is_exposed_for_painting": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_frame_view_is_exposed_for_painting",
-   "start_line": 378,
-   "end_line": 401,
+   "start_line": 383,
+   "end_line": 406,
    "type": "FUNCTION",
-   "content_hash": "af2f739c2c3b7c9e"
+   "content_hash": "eb0ea22265c9088a"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_removing_iframe_closes_worker": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_removing_iframe_closes_worker",
-   "start_line": 402,
-   "end_line": 426,
+   "start_line": 407,
+   "end_line": 431,
    "type": "FUNCTION",
-   "content_hash": "0c11a4bcc3277089"
+   "content_hash": "7966c8c98719cc1a"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_failed_fetch_leaves_no_frame": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_failed_fetch_leaves_no_frame",
-   "start_line": 427,
-   "end_line": 445,
+   "start_line": 432,
+   "end_line": 450,
    "type": "FUNCTION",
-   "content_hash": "45028f9419137139"
+   "content_hash": "129c8f169b966be1"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::sleep_ms": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::sleep_ms",
-   "start_line": 446,
-   "end_line": 450,
+   "start_line": 451,
+   "end_line": 455,
    "type": "FUNCTION",
-   "content_hash": "cfb9789a05f61a21"
+   "content_hash": "19676aeb49736a2a"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::slow_stub_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::slow_stub_fetch",
-   "start_line": 451,
-   "end_line": 456,
+   "start_line": 456,
+   "end_line": 461,
    "type": "FUNCTION",
-   "content_hash": "98621f396d1d63e6"
+   "content_hash": "2c79f6a32536da70"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::ms_since": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::ms_since",
-   "start_line": 457,
-   "end_line": 462,
+   "start_line": 462,
+   "end_line": 467,
    "type": "FUNCTION",
-   "content_hash": "fe2a84428e1ad55c"
+   "content_hash": "10a33e9d9f97bd75"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_async_frames_load_off_thread": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_async_frames_load_off_thread",
-   "start_line": 463,
-   "end_line": 505,
+   "start_line": 468,
+   "end_line": 510,
    "type": "FUNCTION",
-   "content_hash": "65cc253c1d911006"
+   "content_hash": "70900dea36178958"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::eng_open": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::eng_open",
-   "start_line": 506,
-   "end_line": 506,
+   "start_line": 511,
+   "end_line": 511,
    "type": "FUNCTION",
-   "content_hash": "e3c9b25bf772cedd"
+   "content_hash": "812ecae013172242"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::eng_close": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::eng_close",
-   "start_line": 507,
-   "end_line": 508,
+   "start_line": 512,
+   "end_line": 513,
    "type": "FUNCTION",
-   "content_hash": "6da01c252da90b9f"
+   "content_hash": "57dbb76c9769d5b0"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_frame_media_engine_is_balanced": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_frame_media_engine_is_balanced",
-   "start_line": 509,
-   "end_line": 548,
+   "start_line": 514,
+   "end_line": 553,
    "type": "FUNCTION",
-   "content_hash": "154c0de02acb6429"
+   "content_hash": "da806774c42d3d90"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_bad_args": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_bad_args",
-   "start_line": 549,
-   "end_line": 565,
+   "start_line": 554,
+   "end_line": 570,
    "type": "FUNCTION",
-   "content_hash": "7a40390377525bc6"
+   "content_hash": "816c93df03d42193"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::log_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::log_fetch",
-   "start_line": 566,
-   "end_line": 577,
+   "start_line": 571,
+   "end_line": 582,
    "type": "FUNCTION",
-   "content_hash": "5a9a9979742f8c01"
+   "content_hash": "67953b2f802bc337"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::count_text": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::count_text",
-   "start_line": 578,
-   "end_line": 587,
+   "start_line": 583,
+   "end_line": 592,
    "type": "FUNCTION",
-   "content_hash": "9926ea107922ffe7"
+   "content_hash": "0bc352d701ad2f0a"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_frame_console_reaches_host_once": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_frame_console_reaches_host_once",
-   "start_line": 588,
-   "end_line": 627,
+   "start_line": 593,
+   "end_line": 632,
    "type": "FUNCTION",
-   "content_hash": "2f13dd39a8039d3e"
+   "content_hash": "1f8f61cd39391b85"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::busy_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::busy_fetch",
-   "start_line": 628,
-   "end_line": 639,
+   "start_line": 633,
+   "end_line": 644,
    "type": "FUNCTION",
-   "content_hash": "551f0818b4bf991a"
+   "content_hash": "e88e1cbd139cf5d9"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_async_frame_ticks_do_not_block": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_async_frame_ticks_do_not_block",
-   "start_line": 640,
-   "end_line": 675,
+   "start_line": 645,
+   "end_line": 680,
    "type": "FUNCTION",
-   "content_hash": "119529f633ba96ae"
+   "content_hash": "e814e88af35434fe"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::geom_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::geom_fetch",
-   "start_line": 676,
-   "end_line": 687,
+   "start_line": 681,
+   "end_line": 692,
    "type": "FUNCTION",
-   "content_hash": "1670aa86625d40fe"
+   "content_hash": "058e6c3ef6c7dd4e"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::geometry_case": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::geometry_case",
-   "start_line": 688,
-   "end_line": 724,
+   "start_line": 693,
+   "end_line": 729,
    "type": "FUNCTION",
-   "content_hash": "16a40cd511a35d9f"
+   "content_hash": "927481b20394bd58"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_frame_geometry_reaches_frame_js": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_frame_geometry_reaches_frame_js",
-   "start_line": 725,
-   "end_line": 739,
+   "start_line": 730,
+   "end_line": 744,
    "type": "FUNCTION",
-   "content_hash": "a5b9669a7edd7e7e"
+   "content_hash": "62fe91b96d41d558"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::drag_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::drag_fetch",
-   "start_line": 740,
-   "end_line": 751,
+   "start_line": 745,
+   "end_line": 756,
    "type": "FUNCTION",
-   "content_hash": "634ee108f977d8fc"
+   "content_hash": "e336ee1758714fca"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_frame_pointer_drag": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_frame_pointer_drag",
-   "start_line": 752,
-   "end_line": 792,
+   "start_line": 757,
+   "end_line": 797,
    "type": "FUNCTION",
-   "content_hash": "4019c6a96678e0c8"
+   "content_hash": "dd8b8dec7d9254f4"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::vid_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::vid_fetch",
-   "start_line": 793,
-   "end_line": 809,
+   "start_line": 798,
+   "end_line": 814,
    "type": "FUNCTION",
-   "content_hash": "c5b993c395f5180f"
+   "content_hash": "da00c2bf24bfe68e"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::red_frames": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::red_frames",
-   "start_line": 810,
-   "end_line": 819,
+   "start_line": 815,
+   "end_line": 824,
    "type": "FUNCTION",
-   "content_hash": "0d0554bd92ff0ce5"
+   "content_hash": "85223cd180dd6ee3"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::video_frame_case": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::video_frame_case",
-   "start_line": 820,
-   "end_line": 838,
+   "start_line": 825,
+   "end_line": 843,
    "type": "FUNCTION",
-   "content_hash": "decd336e24b4de8a"
+   "content_hash": "9cd4b47b1b6a4557"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_frame_draws_its_video": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_frame_draws_its_video",
-   "start_line": 839,
-   "end_line": 852,
+   "start_line": 844,
+   "end_line": 857,
    "type": "FUNCTION",
-   "content_hash": "4d53b0d15f9b8d0a"
+   "content_hash": "0e1a6c91ec688579"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::key_fetch": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::key_fetch",
-   "start_line": 853,
-   "end_line": 864,
+   "start_line": 858,
+   "end_line": 869,
    "type": "FUNCTION",
-   "content_hash": "15ec20ad49d551f5"
+   "content_hash": "ea7b83970ca59662"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_frame_keyboard": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_frame_keyboard",
-   "start_line": 865,
-   "end_line": 899,
+   "start_line": 870,
+   "end_line": 904,
    "type": "FUNCTION",
-   "content_hash": "a90834735c90fa69"
+   "content_hash": "6257fe0359760456"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::test_frame_load_event_reaches_parent": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::test_frame_load_event_reaches_parent",
-   "start_line": 900,
-   "end_line": 932,
+   "start_line": 905,
+   "end_line": 937,
    "type": "FUNCTION",
-   "content_hash": "e16b5ae795c85d5f"
+   "content_hash": "5e08b40dc95779ad"
   },
   "tests/test_frame_host.c|tests/test_frame_host.c::main": {
    "file_path": "tests/test_frame_host.c",
    "qualified_name": "tests/test_frame_host.c::main",
-   "start_line": 933,
-   "end_line": 956,
+   "start_line": 938,
+   "end_line": 961,
    "type": "FUNCTION",
-   "content_hash": "5e7061d4cdb54e10"
+   "content_hash": "ffb9944f8d46afdc"
   },
   "tests/test_freebug.c|tests/test_freebug.c::test_push_and_read": {
    "file_path": "tests/test_freebug.c",
@@ -107498,6 +107514,7 @@
       "include/frame_host.h::fh_tick",
       "include/frame_host.h::fh_set_geometry",
       "include/frame_host.h::fh_count",
+      "include/frame_host.h::fh_window_uids",
       "include/frame_host.h::it",
       "include/frame_host.h::fh_frame_view",
       "include/frame_host.h::fh_frame_video",
@@ -108091,6 +108108,7 @@
       "src/frame_host.c::reap",
       "src/frame_host.c::fh_free",
       "src/frame_host.c::fh_count",
+      "src/frame_host.c::fh_window_uids",
       "src/frame_host.c::deliver_to",
       "src/frame_host.c::integrate",
       "src/frame_host.c::frame_names",
@@ -109433,6 +109451,7 @@
         "include/frame_host.h::fh_tick",
         "include/frame_host.h::fh_set_geometry",
         "include/frame_host.h::fh_count",
+        "include/frame_host.h::fh_window_uids",
         "include/frame_host.h::it",
         "include/frame_host.h::fh_frame_view",
         "include/frame_host.h::fh_frame_video",
@@ -109857,7 +109876,7 @@
      "components": [],
      "components_relations": [],
      "layer": "utility",
-     "symbol_count": 446,
+     "symbol_count": 447,
      "top_symbols": [
       {
        "n": "FREEDOM_FREEBUG_H",
@@ -109872,7 +109891,7 @@
        "k": "struct"
       }
      ],
-     "top_symbols_more": 434
+     "top_symbols_more": 435
     },
     {
      "name": "src",
@@ -110104,6 +110123,7 @@
         "src/frame_host.c::reap",
         "src/frame_host.c::fh_free",
         "src/frame_host.c::fh_count",
+        "src/frame_host.c::fh_window_uids",
         "src/frame_host.c::deliver_to",
         "src/frame_host.c::integrate",
         "src/frame_host.c::frame_names",
@@ -110368,7 +110388,7 @@
      "components": [],
      "components_relations": [],
      "layer": "utility",
-     "symbol_count": 293,
+     "symbol_count": 294,
      "top_symbols": [
       {
        "n": "finite_or_zero",
@@ -110383,7 +110403,7 @@
        "k": "function"
       }
      ],
-     "top_symbols_more": 284
+     "top_symbols_more": 285
     },
     {
      "name": "tests",
@@ -112458,7 +112478,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_origin",
        "call_sites": [
         {
-         "line": 308,
+         "line": 316,
          "column": 25
         }
        ],
@@ -112469,7 +112489,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_origin",
        "call_sites": [
         {
-         "line": 319,
+         "line": 327,
          "column": 34
         }
        ],
@@ -112480,7 +112500,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_origin",
        "call_sites": [
         {
-         "line": 320,
+         "line": 328,
          "column": 12
         }
        ],
@@ -112491,7 +112511,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_remove",
        "call_sites": [
         {
-         "line": 320,
+         "line": 328,
          "column": 69
         }
        ],
@@ -112502,7 +112522,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_set_url",
        "call_sites": [
         {
-         "line": 338,
+         "line": 346,
          "column": 35
         }
        ],
@@ -112513,7 +112533,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_remove",
        "call_sites": [
         {
-         "line": 339,
+         "line": 347,
          "column": 8
         }
        ],
@@ -112524,7 +112544,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_remove",
        "call_sites": [
         {
-         "line": 410,
+         "line": 418,
          "column": 17
         }
        ],
@@ -112535,7 +112555,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_remove",
        "call_sites": [
         {
-         "line": 413,
+         "line": 421,
          "column": 66
         }
        ],
@@ -112546,7 +112566,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_origin",
        "call_sites": [
         {
-         "line": 515,
+         "line": 523,
          "column": 32
         }
        ],
@@ -112557,7 +112577,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_add",
        "call_sites": [
         {
-         "line": 559,
+         "line": 567,
          "column": 16
         }
        ],
@@ -112568,7 +112588,7 @@
        "target": "include/frame_broker.h|include/frame_broker.h::fbk_remove",
        "call_sites": [
         {
-         "line": 569,
+         "line": 577,
          "column": 25
         }
        ],
@@ -112646,9 +112666,9 @@
      "relation": "calls into",
      "src_name": "tests",
      "dst_name": "include",
-     "evidence": "39 imports, 1126 calls across the boundary",
+     "evidence": "39 imports, 1129 calls across the boundary",
      "import_count": 39,
-     "call_count": 1126,
+     "call_count": 1129,
      "key_edges": [
       {
        "source": "tests/test_block_flow.c|tests/test_block_flow.c::test_collapse_n_matches_binary",
@@ -113950,7 +113970,7 @@
     }
    ],
    "layer": "utility",
-   "symbol_count": 1172,
+   "symbol_count": 1174,
    "top_symbols": [
     {
      "n": "FREEDOM_BUI_WINDOW_H",
@@ -113965,7 +113985,7 @@
      "k": "macro"
     }
    ],
-   "top_symbols_more": 937,
+   "top_symbols_more": 938,
    "hub": false
   },
   {
@@ -156853,19 +156873,19 @@
        "qualified_name": "gui/bui_ext.c::is_tabs_call",
        "reference_file": "gui/bui_ext.c",
        "reference_start_line": 121,
-       "reference_end_line": 164
+       "reference_end_line": 167
       },
       {
        "qualified_name": "gui/bui_ext.c::deliver",
        "reference_file": "gui/bui_ext.c",
-       "reference_start_line": 165,
-       "reference_end_line": 177
+       "reference_start_line": 168,
+       "reference_end_line": 180
       },
       {
        "qualified_name": "gui/bui_ext.c::notices",
        "reference_file": "gui/bui_ext.c",
-       "reference_start_line": 178,
-       "reference_end_line": 184
+       "reference_start_line": 181,
+       "reference_end_line": 187
       }
      ],
      "source_cluster_ids": [],
@@ -183400,7 +183420,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_ws_event",
      "call_sites": [
       {
-       "line": 396,
+       "line": 404,
        "column": 12
       }
      ],
@@ -183411,7 +183431,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_ws_event",
      "call_sites": [
       {
-       "line": 482,
+       "line": 490,
        "column": 15
       }
      ],
@@ -183422,7 +183442,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_set_geometry",
      "call_sites": [
       {
-       "line": 594,
+       "line": 602,
        "column": 60
       }
      ],
@@ -183433,7 +183453,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_tick",
      "call_sites": [
       {
-       "line": 595,
+       "line": 603,
        "column": 12
       }
      ],
@@ -183444,7 +183464,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_async_finish",
      "call_sites": [
       {
-       "line": 604,
+       "line": 612,
        "column": 12
       }
      ],
@@ -183455,7 +183475,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_geometry_async",
      "call_sites": [
       {
-       "line": 611,
+       "line": 619,
        "column": 28
       }
      ],
@@ -183466,7 +183486,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_tick_async",
      "call_sites": [
       {
-       "line": 615,
+       "line": 623,
        "column": 8
       }
      ],
@@ -183477,7 +183497,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_click_at",
      "call_sites": [
       {
-       "line": 743,
+       "line": 751,
        "column": 14
       }
      ],
@@ -183488,7 +183508,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_dispatch_mouse",
      "call_sites": [
       {
-       "line": 757,
+       "line": 765,
        "column": 14
       }
      ],
@@ -183499,7 +183519,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_dispatch_event",
      "call_sites": [
       {
-       "line": 770,
+       "line": 778,
        "column": 14
       }
      ],
@@ -183510,7 +183530,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_ws_event",
      "call_sites": [
       {
-       "line": 794,
+       "line": 802,
        "column": 14
       }
      ],
@@ -183532,7 +183552,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 205,
+       "line": 210,
        "column": 21
       }
      ],
@@ -183543,7 +183563,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_ws_event",
      "call_sites": [
       {
-       "line": 223,
+       "line": 228,
        "column": 21
       }
      ],
@@ -183554,7 +183574,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_ws_event",
      "call_sites": [
       {
-       "line": 238,
+       "line": 243,
        "column": 21
       }
      ],
@@ -183565,7 +183585,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_tick",
      "call_sites": [
       {
-       "line": 240,
+       "line": 245,
        "column": 21
       }
      ],
@@ -183576,7 +183596,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_eval",
      "call_sites": [
       {
-       "line": 243,
+       "line": 248,
        "column": 21
       }
      ],
@@ -183587,7 +183607,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 295,
+       "line": 300,
        "column": 21
       }
      ],
@@ -184399,7 +184419,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 333,
+       "line": 341,
        "column": 4
       }
      ],
@@ -184410,7 +184430,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 392,
+       "line": 400,
        "column": 8
       }
      ],
@@ -184421,7 +184441,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 393,
+       "line": 401,
        "column": 8
       }
      ],
@@ -184935,7 +184955,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 152,
+       "line": 157,
        "column": 24
       }
      ],
@@ -184946,7 +184966,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 158,
+       "line": 163,
        "column": 39
       }
      ],
@@ -184957,7 +184977,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 160,
+       "line": 165,
        "column": 22
       }
      ],
@@ -184968,7 +184988,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 254,
+       "line": 259,
        "column": 39
       }
      ],
@@ -184979,7 +184999,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 260,
+       "line": 265,
        "column": 39
       }
      ],
@@ -184990,7 +185010,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 267,
+       "line": 272,
        "column": 39
       }
      ],
@@ -185001,7 +185021,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 562,
+       "line": 567,
        "column": 16
       }
      ],
@@ -185012,7 +185032,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 624,
+       "line": 629,
        "column": 36
       }
      ],
@@ -185023,7 +185043,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 671,
+       "line": 676,
        "column": 58
       }
      ],
@@ -185034,7 +185054,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 735,
+       "line": 740,
        "column": 45
       }
      ],
@@ -185045,7 +185065,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 736,
+       "line": 741,
        "column": 41
       }
      ],
@@ -185056,7 +185076,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 788,
+       "line": 793,
        "column": 37
       }
      ],
@@ -185067,7 +185087,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 849,
+       "line": 854,
        "column": 32
       }
      ],
@@ -185078,7 +185098,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 898,
+       "line": 903,
        "column": 14
       }
      ],
@@ -185890,7 +185910,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 624,
+       "line": 632,
        "column": 48
       }
      ],
@@ -185901,7 +185921,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 672,
+       "line": 680,
        "column": 68
       }
      ],
@@ -185912,7 +185932,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 688,
+       "line": 696,
        "column": 48
       }
      ],
@@ -185923,7 +185943,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 697,
+       "line": 705,
        "column": 48
       }
      ],
@@ -185934,7 +185954,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 722,
+       "line": 730,
        "column": 62
       }
      ],
@@ -186044,7 +186064,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 168,
+       "line": 173,
        "column": 8
       }
      ],
@@ -186055,7 +186075,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 276,
+       "line": 281,
        "column": 21
       }
      ],
@@ -186066,7 +186086,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 277,
+       "line": 282,
        "column": 21
       }
      ],
@@ -186077,7 +186097,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 570,
+       "line": 575,
        "column": 8
       }
      ],
@@ -186088,7 +186108,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 582,
+       "line": 587,
        "column": 84
       }
      ],
@@ -186099,7 +186119,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 632,
+       "line": 637,
        "column": 8
       }
      ],
@@ -186110,7 +186130,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 680,
+       "line": 685,
        "column": 8
       }
      ],
@@ -186121,7 +186141,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 705,
+       "line": 710,
        "column": 41
       }
      ],
@@ -186132,7 +186152,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 744,
+       "line": 749,
        "column": 8
       }
      ],
@@ -186143,7 +186163,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 770,
+       "line": 775,
        "column": 41
       }
      ],
@@ -186154,7 +186174,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 798,
+       "line": 803,
        "column": 8
       }
      ],
@@ -186165,7 +186185,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 799,
+       "line": 804,
        "column": 13
       }
      ],
@@ -186176,7 +186196,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 857,
+       "line": 862,
        "column": 8
       }
      ],
@@ -224579,7 +224599,7 @@
      "target": "src/ext_api.c|src/ext_api.c::xa_wire",
      "call_sites": [
       {
-       "line": 146,
+       "line": 149,
        "column": 8
       }
      ],
@@ -224590,7 +224610,7 @@
      "target": "src/ext_api.c|src/ext_api.c::inject",
      "call_sites": [
       {
-       "line": 149,
+       "line": 152,
        "column": 25
       }
      ],
@@ -224601,7 +224621,7 @@
      "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
      "call_sites": [
       {
-       "line": 223,
+       "line": 226,
        "column": 15
       }
      ],
@@ -224639,7 +224659,7 @@
      "target": "src/ext_api.c|src/ext_api.c::xa_wire",
      "call_sites": [
       {
-       "line": 146,
+       "line": 149,
        "column": 8
       }
      ],
@@ -224650,7 +224670,7 @@
      "target": "src/ext_api.c|src/ext_api.c::inject",
      "call_sites": [
       {
-       "line": 149,
+       "line": 152,
        "column": 25
       }
      ],
@@ -224661,7 +224681,7 @@
      "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
      "call_sites": [
       {
-       "line": 223,
+       "line": 226,
        "column": 15
       }
      ],
@@ -224673,9 +224693,9 @@
    "relation": "calls into",
    "src_name": "include: http_cache",
    "dst_name": "gui",
-   "evidence": "1 imports, 43 calls across the boundary",
+   "evidence": "1 imports, 44 calls across the boundary",
    "import_count": 1,
-   "call_count": 43,
+   "call_count": 44,
    "key_edges": [
     {
      "source": "gui/bui_ext.c|gui/bui_ext.c::ext_bg_stop",
@@ -224694,7 +224714,7 @@
      "call_sites": [
       {
        "line": 135,
-       "column": 22
+       "column": 26
       }
      ],
      "description": ""
@@ -224704,7 +224724,18 @@
      "target": "gui/bui_shared.h|gui/bui_shared.h::win_enqueue",
      "call_sites": [
       {
-       "line": 154,
+       "line": 138,
+       "column": 40
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "gui/bui_ext.c|gui/bui_ext.c::is_tabs_call",
+     "target": "gui/bui_shared.h|gui/bui_shared.h::win_enqueue",
+     "call_sites": [
+      {
+       "line": 157,
        "column": 13
       }
      ],
@@ -224715,7 +224746,7 @@
      "target": "gui/bui_shared.h|gui/bui_shared.h::win_enqueue",
      "call_sites": [
       {
-       "line": 173,
+       "line": 176,
        "column": 8
       }
      ],
@@ -224753,17 +224784,6 @@
       }
      ],
      "description": ""
-    },
-    {
-     "source": "gui/ui_render.c|gui/ui_render.c::registry_global",
-     "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
-     "call_sites": [
-      {
-       "line": 394,
-       "column": 15
-      }
-     ],
-     "description": ""
     }
    ],
    "src_id": "8",
@@ -224787,7 +224807,7 @@
      "call_sites": [
       {
        "line": 135,
-       "column": 22
+       "column": 26
       }
      ],
      "description": ""
@@ -224797,7 +224817,18 @@
      "target": "gui/bui_shared.h|gui/bui_shared.h::win_enqueue",
      "call_sites": [
       {
-       "line": 154,
+       "line": 138,
+       "column": 40
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "gui/bui_ext.c|gui/bui_ext.c::is_tabs_call",
+     "target": "gui/bui_shared.h|gui/bui_shared.h::win_enqueue",
+     "call_sites": [
+      {
+       "line": 157,
        "column": 13
       }
      ],
@@ -224808,7 +224839,7 @@
      "target": "gui/bui_shared.h|gui/bui_shared.h::win_enqueue",
      "call_sites": [
       {
-       "line": 173,
+       "line": 176,
        "column": 8
       }
      ],

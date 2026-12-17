@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `sf_config` | struct | `include/secure_fetch.h:87` | `` |
 | `sf_cookie_line_matches` | function | `include/secure_fetch.h:268` | `int sf_cookie_line_matches(const char *line, const char *host, const char *path, long now, char *out, size_t outsz);` |
 | `sf_cookie_put` | function | `include/secure_fetch.h:263` | `void sf_cookie_put(const char *url, const char *namevalue);` |
 | `sf_document_url` | function | `include/secure_fetch.h:323` | `int sf_document_url(const char *requested, const char *final_url, char *out, size_t cap);` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p8.md](SYMBOLS_p8.md)
 | `WF_MAX_TOTAL_BYTES` | macro | `include/webfont.h:25` | `#define WF_MAX_TOTAL_BYTES` |
 | `WF_URL_MAX` | macro | `include/webfont.h:21` | `#define WF_URL_MAX` |
 | `boundaries` | function | `include/webfont.h:57` | `* boundaries (scan_inline accumulation, loader collection). */ void wf_ref_move(wf_ref *dst, wf_ref *src);` |
-| `family` | type_alias | `include/webfont.h:30` | `typedef struct wf_ref { char family[WF_FAMILY_MAX];` |
 
 Next: [SYMBOLS_p10.md](SYMBOLS_p10.md)

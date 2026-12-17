@@ -157,7 +157,8 @@ dicen qué extensiones hay. `session` nunca toca el disco (Chrome: memoria).
 **`storage.onChanged` (tanda 133).** Un `set`/`remove`/`clear` que cambia algo produce
 `c\t0\t{"area":"local","changes":{"k":{"oldValue":…,"newValue":…}}}` (claves cuyo valor no cambió,
 omitidas; `set` valida la cuota de TODO el objeto antes de escribir: o se escribe entero o nada). El
-padre lo manda al fondo y a cada pestaña; el worker solo lo entrega al canal de ESA extensión (una
+padre lo manda al fondo, a cada pestaña y a cada iframe vivo de cada pestaña (`fh_window_uids`,
+tanda 137b; antes los content scripts con `all_frames` dentro de un iframe nunca lo veían); el worker solo lo entrega al canal de ESA extensión (una
 pestaña donde no inyecta no tiene canal y lo descarta). El área `session` va solo al fondo (Chrome:
 `session` no es accesible a content scripts por defecto). En JS: `storage.onChanged(changes, area)`
 y `storage.<area>.onChanged(changes)`.

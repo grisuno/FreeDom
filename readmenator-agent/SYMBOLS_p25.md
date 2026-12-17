@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p24.md](SYMBOLS_p24.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_harden_blocks_exec_mprotect` | function | `tests/test_os_sandbox.c:222` | `static void test_harden_blocks_exec_mprotect(void **state)` |
+| `test_harden_decoder_soft_open` | function | `tests/test_os_sandbox.c:97` | `static void test_harden_decoder_soft_open(void **state)` |
 | `test_harden_errno_denies_with_eperm` | function | `tests/test_os_sandbox.c:152` | `static void test_harden_errno_denies_with_eperm(void **state)` |
 | `test_harden_kills_denied_syscall` | function | `tests/test_os_sandbox.c:79` | `static void test_harden_kills_denied_syscall(void **state)` |
 | `test_harden_kills_io_uring_setup` | function | `tests/test_os_sandbox.c:170` | `static void test_harden_kills_io_uring_setup(void **state)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p24.md](SYMBOLS_p24.md)
 | `test_referrer_policy` | function | `tests/test_req_meta.c:111` | `static void test_referrer_policy(void **st)` |
 | `test_referrer_policy_parse` | function | `tests/test_req_meta.c:139` | `static void test_referrer_policy_parse(void **st)` |
 | `test_rows` | function | `tests/test_req_meta.c:10` | `static void test_rows(void **st)` |
-| `test_site` | function | `tests/test_req_meta.c:25` | `static void test_site(void **st)` |
-| `test_take_dest` | function | `tests/test_req_meta.c:91` | `static void test_take_dest(void **st)` |
 
 Next: [SYMBOLS_p26.md](SYMBOLS_p26.md)

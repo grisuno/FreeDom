@@ -104,7 +104,7 @@ void ext_bg_stop(browser_window *w)
 
 ### `ext_route_page`
 
-`function` | [gui/bui_ext.c:185](../../gui/bui_ext.c#L185)
+`function` | [gui/bui_ext.c:188](../../gui/bui_ext.c#L188)
 
 ```c
 void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int frame_id, const tab_page *page)
@@ -128,7 +128,7 @@ void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha
 
 ### `ext_from_bg`
 
-`function` | [gui/bui_ext.c:200](../../gui/bui_ext.c#L200)
+`function` | [gui/bui_ext.c:203](../../gui/bui_ext.c#L203)
 
 ```c
 void ext_from_bg(browser_window *w)
@@ -146,7 +146,7 @@ void ext_from_bg(browser_window *w)
 
 ### `ext_window_gone`
 
-`function` | [gui/bui_ext.c:220](../../gui/bui_ext.c#L220)
+`function` | [gui/bui_ext.c:223](../../gui/bui_ext.c#L223)
 
 ```c
 void ext_window_gone(browser_window *w, uint32_t uid)

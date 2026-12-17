@@ -3,6 +3,8 @@ Previous: [SYMBOLS_p22.md](SYMBOLS_p22.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_headless_js_measures_real_geometry` | function | `tests/test_freedom.c:163` | `static void test_headless_js_measures_real_geometry(void **state)` |
+| `test_headless_timer_navigation_followed` | function | `tests/test_freedom.c:220` | `static void test_headless_timer_navigation_followed(void **state)` |
 | `test_help` | function | `tests/test_freedom.c:109` | `static void test_help(void **state)` |
 | `test_inline_box_paints_padding_around_text` | function | `tests/test_freedom.c:820` | `static void test_inline_box_paints_padding_around_text(void **state)` |
 | `test_inline_horizontal_padding_spaces_neighbours` | function | `tests/test_freedom.c:796` | `static void test_inline_horizontal_padding_spaces_neighbours(void **state)` |
@@ -494,7 +496,5 @@ Previous: [SYMBOLS_p22.md](SYMBOLS_p22.md)
 | `test_location_pathname_defaults_slash` | function | `tests/test_js_dom.c:1262` | `static void test_location_pathname_defaults_slash(void **state)` |
 | `test_location_reads_real_components` | function | `tests/test_js_dom.c:1245` | `static void test_location_reads_real_components(void **state)` |
 | `test_location_replace_sets_replace_flag` | function | `tests/test_js_dom.c:1284` | `static void test_location_replace_sets_replace_flag(void **state)` |
-| `test_match_media_follows_the_real_viewport` | function | `tests/test_js_dom.c:3801` | `static void test_match_media_follows_the_real_viewport(void **state)` |
-| `test_methods_are_frozen` | function | `tests/test_js_dom.c:161` | `static void test_methods_are_frozen(void **state)` |
 
 Next: [SYMBOLS_p24.md](SYMBOLS_p24.md)

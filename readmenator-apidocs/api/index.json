@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 534,
-  "entities": 7650,
+  "entities": 7652,
   "languages": {
    "c": 315,
    "h": 191,
@@ -16,7 +16,7 @@
    "class": 4,
    "constant": 40,
    "enum": 199,
-   "function": 4768,
+   "function": 4770,
    "macro": 1270,
    "method": 29,
    "module": 534,
@@ -30,8 +30,8 @@
  },
  "coverage": {
   "overall": {
-   "documented": 3148,
-   "total": 7589,
+   "documented": 3150,
+   "total": 7591,
    "percent": 41.5
   },
   "by_kind": {
@@ -46,8 +46,8 @@
     "percent": 41.2
    },
    "function": {
-    "documented": 2031,
-    "total": 4768,
+    "documented": 2033,
+    "total": 4770,
     "percent": 42.6
    },
    "macro": {
@@ -968,9 +968,9 @@
     "percent": 14.3
    },
    "include/frame_host.h": {
-    "documented": 24,
-    "total": 33,
-    "percent": 72.7
+    "documented": 25,
+    "total": 34,
+    "percent": 73.5
    },
    "include/freebug.h": {
     "documented": 13,
@@ -1893,9 +1893,9 @@
     "percent": 0.0
    },
    "src/frame_host.c": {
-    "documented": 22,
-    "total": 33,
-    "percent": 66.7
+    "documented": 23,
+    "total": 34,
+    "percent": 67.6
    },
    "src/freebug.c": {
     "documented": 7,
@@ -3643,7 +3643,7 @@
   {
    "uid": "include/frame_host.h",
    "path": "modules/include.frame_host.h.jsonl",
-   "entities": 33
+   "entities": 34
   },
   {
    "uid": "include/freebug.h",
@@ -4568,7 +4568,7 @@
   {
    "uid": "src/frame_host.c",
    "path": "modules/src.frame_host.c.jsonl",
-   "entities": 33
+   "entities": 34
   },
   {
    "uid": "src/freebug.c",
