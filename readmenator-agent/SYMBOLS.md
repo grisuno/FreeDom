@@ -56,9 +56,13 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_ext_api.c:45` | `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` |
 | `kv` | struct | `fuzz/fuzz_ext_api.c:24` | `` |
 | `run` | function | `fuzz/fuzz_ext_api.c:28` | `static char *run(xa_state *s, const char *c)` |
-| `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_ext_msg.c:25` | `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` |
+| `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_ext_msg.c:42` | `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` |
 | `find` | function | `fuzz/fuzz_ext_msg.c:18` | `static shadow *find(uint64_t id)` |
 | `live` | function | `fuzz/fuzz_ext_msg.c:23` | `static size_t live(void)` |
+| `pbg` | function | `fuzz/fuzz_ext_msg.c:35` | `static pshadow *pbg(uint16_t ext, uint64_t id)` |
+| `plive` | function | `fuzz/fuzz_ext_msg.c:40` | `static size_t plive(void)` |
+| `pshadow` | struct | `fuzz/fuzz_ext_msg.c:26` | `` |
+| `pwin` | function | `fuzz/fuzz_ext_msg.c:30` | `static pshadow *pwin(uint32_t uid, uint16_t ext, uint64_t local)` |
 | `shadow` | struct | `fuzz/fuzz_ext_msg.c:14` | `` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_fb_cmdline.c:5` | `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_find_text.c:11` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
@@ -483,18 +487,14 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `notices` | function | `gui/bui_ext.c:178` | `static void notices(browser_window *w, const xm_req *g, size_t n)` |
 | `storage_restore` | function | `gui/bui_ext.c:15` | `static void storage_restore(browser_window *w, size_t i)` |
 | `tabs_to_api` | function | `gui/bui_ext.c:108` | `static void tabs_to_api(browser_window *w)` |
-| `ALIVE` | function | `gui/bui_fetch.c:930` | `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...` |
+| `ALIVE` | function | `gui/bui_fetch.c:931` | `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...` |
 | `_GNU_SOURCE` | macro | `gui/bui_fetch.c:6` | `#define _GNU_SOURCE` |
 | `close_page_worker` | function | `gui/bui_fetch.c:647` | `void close_page_worker(browser_window *w)` |
 | `collect_local_storage` | function | `gui/bui_fetch.c:582` | `void collect_local_storage(browser_window *w, const tab_page *page)` |
 | `compute_page_js` | function | `gui/bui_fetch.c:506` | `int compute_page_js(const browser_window *w)` |
-| `drop_repl_worker` | function | `gui/bui_fetch.c:652` | `void drop_repl_worker(browser_window *w)` |
+| `drop_repl_worker` | function | `gui/bui_fetch.c:653` | `void drop_repl_worker(browser_window *w)` |
 | `fetch_decode_image` | function | `gui/bui_fetch.c:185` | `static img_fail_reason fetch_decode_image(browser_window *w, tab *t, tab_fetch_fn img_fetch,     ...` |
 | `fetch_decode_image_now` | function | `gui/bui_fetch.c:222` | `static img_fail_reason fetch_decode_image_now(browser_window *w, tab *t, tab_fetch_fn img_fetch, ...` |
 | `fetch_job_cancelled` | function | `gui/bui_fetch.c:46` | `static int fetch_job_cancelled(void *ctx)` |
-| `fetch_job_free` | function | `gui/bui_fetch.c:19` | `void fetch_job_free(fetch_job *j)` |
-| `fetch_launch` | function | `gui/bui_fetch.c:124` | `int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,                       ...` |
-| `fetch_thread` | function | `gui/bui_fetch.c:54` | `static void *fetch_thread(void *arg)` |
-| `fill_canvas_slot` | function | `gui/bui_fetch.c:288` | `void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot)` |
 
 Next: [SYMBOLS_p2.md](SYMBOLS_p2.md)

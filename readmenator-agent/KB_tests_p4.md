@@ -21,14 +21,17 @@ Previous: [KB_tests_p3.md](KB_tests_p3.md)
 - Depends on: `include/ext_api.h`
 
 ## tests/test_ext_msg.c
+- Doc: win: /* a tab that owes an answer goes away: the bg hears "x" assert_int_equal(xm_from_bg(&x, 2...
 - Layer: testing
 - Language: c
 - Symbols:
-  - `test_parse_and_format` (function, line 11) `static void test_parse_and_format(void **state)`
-  - `test_router` (function, line 38) `static void test_router(void **state)`
-  - `test_capacity` (function, line 75) `static void test_capacity(void **state)`
-  - `test_round_trips` (function, line 89) `static void test_round_trips(void **state)`
-  - `main` (function, line 142) `int main(void)`
+  - `test_parse_and_format` (function, line 13) `static void test_parse_and_format(void **state)`
+  - `test_router` (function, line 40) `static void test_router(void **state)`
+  - `test_capacity` (function, line 77) `static void test_capacity(void **state)`
+  - `test_round_trips` (function, line 91) `static void test_round_trips(void **state)`
+  - `win` (function, line 145) `static void win(xm_router *x, uint32_t uid, uint16_t ext, const char *m, xm_delivery *d, int want)`
+  - `test_ports` (function, line 150) `static void test_ports(void **state)`
+  - `main` (function, line 240) `int main(void)`
 - Depends on: `include/ext_msg.h`
 
 ## tests/test_ext_persist.c

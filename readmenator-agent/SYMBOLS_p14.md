@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `loc` | type_alias | `src/gpu_exec.c:28` | `typedef struct ulocation { GLint loc;` |
+| `name_of` | function | `src/gpu_exec.c:233` | `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])` |
+| `obj` | function | `src/gpu_exec.c:157` | `static GLuint obj(gctx *c, int k, uint32_t id)` |
+| `present` | function | `src/gpu_exec.c:252` | `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)` |
+| `process` | function | `src/gpu_exec.c:3` | `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...` |
+| `raise_err` | function | `src/gpu_exec.c:154` | `static void raise_err(gctx *c, GLenum e)` |
+| `read_rgba` | function | `src/gpu_exec.c:239` | `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)` |
+| `reply` | function | `src/gpu_exec.c:165` | `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...` |
+| `take_error` | function | `src/gpu_exec.c:286` | `static GLenum take_error(gctx *c)` |
+| `ulocation` | struct | `src/gpu_exec.c:29` | `` |
+| `_GNU_SOURCE` | macro | `src/gpu_proc.c:6` | `#define _GNU_SOURCE` |
+| `confine` | function | `src/gpu_proc.c:52` | `static int confine(void)` |
+| `denylist` | function | `src/gpu_proc.c:55` | `* seccomp denylist (no connect, bind, listen, accept, no non-AF_UNIX socket). */ (void)os_no_dump();` |
 | `gpu_client` | struct | `src/gpu_proc.c:108` | `` |
 | `gpu_client_exec` | function | `src/gpu_proc.c:198` | `gpu_status gpu_client_exec(gpu_client *g, const uint8_t *stream, size_t len,                     ...` |
 | `gpu_client_free` | function | `src/gpu_proc.c:140` | `void gpu_client_free(gpu_client *g)` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 | `m_perf_now` | function | `src/js_env.c:60` | `static JSValue m_perf_now(JSContext *ctx, JSValueConst this_val,                           int ar...` |
 | `m_perf_now_exact` | function | `src/js_env.c:80` | `static JSValue m_perf_now_exact(JSContext *ctx, JSValueConst this_val,                           ...` |
 | `m_random_uuid` | function | `src/js_env.c:148` | `static JSValue m_random_uuid(JSContext *ctx, JSValueConst this_val,                              ...` |
-| `m_subtle_digest` | function | `src/js_env.c:184` | `static JSValue m_subtle_digest(JSContext *ctx, JSValueConst this_val,                            ...` |
-| `make_readback` | function | `src/js_env.c:579` | `static JSValue make_readback(JSContext *ctx, uint64_t key)` |
-| `monotonic_ms` | function | `src/js_env.c:44` | `static double monotonic_ms(void)` |
-| `override_date_now` | function | `src/js_env.c:535` | `static int override_date_now(JSContext *ctx, JSValueConst global, int exact)` |
-| `primitives` | function | `src/js_env.c:6` | `* the pure anti_fp primitives (one audited source of normalized constants);` |
-| `promote_to_getters` | function | `src/js_env.c:301` | `static int promote_to_getters(JSContext *ctx, JSValueConst vals, JSValueConst proto)` |
-| `reject_named` | function | `src/js_env.c:167` | `static JSValue reject_named(JSContext *ctx, const char *name, const char *msg)` |
-| `wall_clock_ms` | function | `src/js_env.c:38` | `static uint64_t wall_clock_ms(void)` |
-| `jev_install` | function | `src/js_event_model.c:158` | `int jev_install(js_context *jc)` |
-| `AbortController` | class | `src/js_event_target.c:55` | `` |
-| `EventTarget` | class | `src/js_event_target.c:39` | `` |
-| `jet_install` | function | `src/js_event_target.c:63` | `int jet_install(js_context *jc)` |
-| `_GNU_SOURCE` | macro | `src/js_events.c:6` | `#define _GNU_SOURCE` |
 
 Next: [SYMBOLS_p15.md](SYMBOLS_p15.md)

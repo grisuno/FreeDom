@@ -207,6 +207,7 @@
 {"confidence": "INFERRED", "description": "concept bytes appears in doc_title.c", "relation": "documents", "source": "concept:bytes", "target": "file:src/doc_title.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept bytes appears in dom_debug.c", "relation": "documents", "source": "concept:bytes", "target": "file:src/dom_debug.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept bytes appears in download.c", "relation": "documents", "source": "concept:bytes", "target": "file:src/download.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept bytes appears in ext_msg.c", "relation": "documents", "source": "concept:bytes", "target": "file:src/ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept bytes appears in find_text.c", "relation": "documents", "source": "concept:bytes", "target": "file:src/find_text.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept bytes appears in fmp4.c", "relation": "documents", "source": "concept:bytes", "target": "file:src/fmp4.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept bytes appears in freedom.c", "relation": "documents", "source": "concept:bytes", "target": "file:src/freedom.c", "weight": 0.45}
@@ -1549,6 +1550,7 @@
 {"confidence": "INFERRED", "description": "concept define appears in css_mq.c", "relation": "documents", "source": "concept:define", "target": "file:src/css_mq.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept define appears in dnr.c", "relation": "documents", "source": "concept:define", "target": "file:src/dnr.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept define appears in dom.c", "relation": "documents", "source": "concept:define", "target": "file:src/dom.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept define appears in ext_msg.c", "relation": "documents", "source": "concept:define", "target": "file:src/ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept define appears in flex_layout.c", "relation": "documents", "source": "concept:define", "target": "file:src/flex_layout.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept define appears in hls.c", "relation": "documents", "source": "concept:define", "target": "file:src/hls.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept define appears in http_cache.c", "relation": "documents", "source": "concept:define", "target": "file:src/http_cache.c", "weight": 0.45}
@@ -2275,6 +2277,7 @@
 {"confidence": "INFERRED", "description": "concept free appears in test_dnr.c", "relation": "documents", "source": "concept:free", "target": "file:tests/test_dnr.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept free appears in test_dom.c", "relation": "documents", "source": "concept:free", "target": "file:tests/test_dom.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept free appears in test_ext_api.c", "relation": "documents", "source": "concept:free", "target": "file:tests/test_ext_api.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept free appears in test_ext_msg.c", "relation": "documents", "source": "concept:free", "target": "file:tests/test_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept free appears in test_flex_layout.c", "relation": "documents", "source": "concept:free", "target": "file:tests/test_flex_layout.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept free appears in test_freebug.c", "relation": "documents", "source": "concept:free", "target": "file:tests/test_freebug.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept free appears in test_freedom.c", "relation": "documents", "source": "concept:free", "target": "file:tests/test_freedom.c", "weight": 0.45}
@@ -2536,6 +2539,7 @@
 {"confidence": "INFERRED", "description": "concept freedom appears in idl_lengths.py", "relation": "documents", "source": "concept:freedom", "target": "file:tools/idl_lengths.py", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept freedom appears in pngprof.py", "relation": "documents", "source": "concept:freedom", "target": "file:tools/pngprof.py", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept include appears in fuzz_dnr.c", "relation": "documents", "source": "concept:include", "target": "file:fuzz/fuzz_dnr.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept include appears in fuzz_ext_msg.c", "relation": "documents", "source": "concept:include", "target": "file:fuzz/fuzz_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept include appears in fuzz_fb_cmdline.c", "relation": "documents", "source": "concept:include", "target": "file:fuzz/fuzz_fb_cmdline.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept include appears in fuzz_js_geom.c", "relation": "documents", "source": "concept:include", "target": "file:fuzz/fuzz_js_geom.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept include appears in fuzz_webext.c", "relation": "documents", "source": "concept:include", "target": "file:fuzz/fuzz_webext.c", "weight": 0.45}
@@ -2930,6 +2934,7 @@
 {"confidence": "INFERRED", "description": "int depends_on max", "relation": "depends_on", "source": "concept:int", "target": "concept:max", "weight": 0.6}
 {"confidence": "INFERRED", "description": "int depends_on null", "relation": "depends_on", "source": "concept:int", "target": "concept:null", "weight": 0.6}
 {"confidence": "INFERRED", "description": "concept int appears in fuzz_dnr.c", "relation": "documents", "source": "concept:int", "target": "file:fuzz/fuzz_dnr.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept int appears in fuzz_ext_msg.c", "relation": "documents", "source": "concept:int", "target": "file:fuzz/fuzz_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept int appears in browser_ui.c", "relation": "documents", "source": "concept:int", "target": "file:gui/browser_ui.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept int appears in browser_ui_internal.h", "relation": "documents", "source": "concept:int", "target": "file:gui/browser_ui_internal.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept int appears in bui_chrome.c", "relation": "documents", "source": "concept:int", "target": "file:gui/bui_chrome.c", "weight": 0.45}
@@ -3136,6 +3141,7 @@
 {"confidence": "INFERRED", "description": "concept int appears in test_css_mq.c", "relation": "documents", "source": "concept:int", "target": "file:tests/test_css_mq.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept int appears in test_dnr.c", "relation": "documents", "source": "concept:int", "target": "file:tests/test_dnr.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept int appears in test_ext_api.c", "relation": "documents", "source": "concept:int", "target": "file:tests/test_ext_api.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept int appears in test_ext_msg.c", "relation": "documents", "source": "concept:int", "target": "file:tests/test_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept int appears in test_ext_persist.c", "relation": "documents", "source": "concept:int", "target": "file:tests/test_ext_persist.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept int appears in test_fb_panes.c", "relation": "documents", "source": "concept:int", "target": "file:tests/test_fb_panes.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept int appears in test_flex_layout.c", "relation": "documents", "source": "concept:int", "target": "file:tests/test_flex_layout.c", "weight": 0.45}
@@ -4011,6 +4017,7 @@
 {"confidence": "INFERRED", "description": "concept must appears in css_mq.h", "relation": "documents", "source": "concept:must", "target": "file:include/css_mq.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept must appears in dom.h", "relation": "documents", "source": "concept:must", "target": "file:include/dom.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept must appears in ext_host.h", "relation": "documents", "source": "concept:must", "target": "file:include/ext_host.h", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept must appears in ext_msg.h", "relation": "documents", "source": "concept:must", "target": "file:include/ext_msg.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept must appears in frame_host.h", "relation": "documents", "source": "concept:must", "target": "file:include/frame_host.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept must appears in host_conf.h", "relation": "documents", "source": "concept:must", "target": "file:include/host_conf.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept must appears in html_parse.h", "relation": "documents", "source": "concept:must", "target": "file:include/html_parse.h", "weight": 0.45}
@@ -4880,6 +4887,7 @@
 {"confidence": "INFERRED", "description": "concept not appears in doc_title.c", "relation": "documents", "source": "concept:not", "target": "file:src/doc_title.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept not appears in dom.c", "relation": "documents", "source": "concept:not", "target": "file:src/dom.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept not appears in download.c", "relation": "documents", "source": "concept:not", "target": "file:src/download.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept not appears in ext_msg.c", "relation": "documents", "source": "concept:not", "target": "file:src/ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept not appears in flex_layout.c", "relation": "documents", "source": "concept:not", "target": "file:src/flex_layout.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept not appears in form.c", "relation": "documents", "source": "concept:not", "target": "file:src/form.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept not appears in frame_host.c", "relation": "documents", "source": "concept:not", "target": "file:src/frame_host.c", "weight": 0.45}
@@ -5013,6 +5021,7 @@
 {"confidence": "INFERRED", "description": "null depends_on spec", "relation": "depends_on", "source": "concept:null", "target": "concept:spec", "weight": 0.6}
 {"confidence": "INFERRED", "description": "null depends_on when", "relation": "depends_on", "source": "concept:null", "target": "concept:when", "weight": 0.6}
 {"confidence": "INFERRED", "description": "concept null appears in fuzz_css_import.c", "relation": "documents", "source": "concept:null", "target": "file:fuzz/fuzz_css_import.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept null appears in fuzz_ext_msg.c", "relation": "documents", "source": "concept:null", "target": "file:fuzz/fuzz_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept null appears in browser_ui.c", "relation": "documents", "source": "concept:null", "target": "file:gui/browser_ui.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept null appears in browser_ui_internal.h", "relation": "documents", "source": "concept:null", "target": "file:gui/browser_ui_internal.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept null appears in bui_container.c", "relation": "documents", "source": "concept:null", "target": "file:gui/bui_container.c", "weight": 0.45}
@@ -5271,6 +5280,7 @@
 {"confidence": "INFERRED", "description": "concept null appears in test_download.c", "relation": "documents", "source": "concept:null", "target": "file:tests/test_download.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept null appears in test_exact_key.c", "relation": "documents", "source": "concept:null", "target": "file:tests/test_exact_key.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept null appears in test_ext_api.c", "relation": "documents", "source": "concept:null", "target": "file:tests/test_ext_api.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept null appears in test_ext_msg.c", "relation": "documents", "source": "concept:null", "target": "file:tests/test_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept null appears in test_fb_panes.c", "relation": "documents", "source": "concept:null", "target": "file:tests/test_fb_panes.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept null appears in test_flex_layout.c", "relation": "documents", "source": "concept:null", "target": "file:tests/test_flex_layout.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept null appears in test_form.c", "relation": "documents", "source": "concept:null", "target": "file:tests/test_form.c", "weight": 0.45}
@@ -6026,6 +6036,7 @@
 {"confidence": "INFERRED", "description": "concept out appears in dom.c", "relation": "documents", "source": "concept:out", "target": "file:src/dom.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept out appears in dom_debug.c", "relation": "documents", "source": "concept:out", "target": "file:src/dom_debug.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept out appears in ext_host.c", "relation": "documents", "source": "concept:out", "target": "file:src/ext_host.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept out appears in ext_msg.c", "relation": "documents", "source": "concept:out", "target": "file:src/ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept out appears in find_text.c", "relation": "documents", "source": "concept:out", "target": "file:src/find_text.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept out appears in flex_layout.c", "relation": "documents", "source": "concept:out", "target": "file:src/flex_layout.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept out appears in form.c", "relation": "documents", "source": "concept:out", "target": "file:src/form.c", "weight": 0.45}
@@ -6165,6 +6176,7 @@
 {"confidence": "INFERRED", "description": "concept own appears in css_length.h", "relation": "documents", "source": "concept:own", "target": "file:include/css_length.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept own appears in css_select.h", "relation": "documents", "source": "concept:own", "target": "file:include/css_select.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept own appears in ext_api.h", "relation": "documents", "source": "concept:own", "target": "file:include/ext_api.h", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept own appears in ext_msg.h", "relation": "documents", "source": "concept:own", "target": "file:include/ext_msg.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept own appears in flex_layout.h", "relation": "documents", "source": "concept:own", "target": "file:include/flex_layout.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept own appears in frame_host.h", "relation": "documents", "source": "concept:own", "target": "file:include/frame_host.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept own appears in js_adopt.h", "relation": "documents", "source": "concept:own", "target": "file:include/js_adopt.h", "weight": 0.45}
@@ -6609,6 +6621,7 @@
 {"confidence": "INFERRED", "description": "return depends_on freedom", "relation": "depends_on", "source": "concept:return", "target": "concept:freedom", "weight": 0.6}
 {"confidence": "INFERRED", "description": "concept return appears in fuzz_css_import.c", "relation": "documents", "source": "concept:return", "target": "file:fuzz/fuzz_css_import.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept return appears in fuzz_dnr.c", "relation": "documents", "source": "concept:return", "target": "file:fuzz/fuzz_dnr.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept return appears in fuzz_ext_msg.c", "relation": "documents", "source": "concept:return", "target": "file:fuzz/fuzz_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept return appears in browser_ui.c", "relation": "documents", "source": "concept:return", "target": "file:gui/browser_ui.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept return appears in bui_chrome.c", "relation": "documents", "source": "concept:return", "target": "file:gui/bui_chrome.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept return appears in bui_control.c", "relation": "documents", "source": "concept:return", "target": "file:gui/bui_control.c", "weight": 0.45}
@@ -7296,6 +7309,7 @@
 {"confidence": "INFERRED", "description": "size depends_on max", "relation": "depends_on", "source": "concept:size", "target": "concept:max", "weight": 0.6}
 {"confidence": "INFERRED", "description": "size depends_on null", "relation": "depends_on", "source": "concept:size", "target": "concept:null", "weight": 0.6}
 {"confidence": "INFERRED", "description": "concept size appears in fuzz_box_blur.c", "relation": "documents", "source": "concept:size", "target": "file:fuzz/fuzz_box_blur.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept size appears in fuzz_ext_msg.c", "relation": "documents", "source": "concept:size", "target": "file:fuzz/fuzz_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept size appears in fuzz_js_geom.c", "relation": "documents", "source": "concept:size", "target": "file:fuzz/fuzz_js_geom.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept size appears in browser_ui.c", "relation": "documents", "source": "concept:size", "target": "file:gui/browser_ui.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept size appears in browser_ui_internal.h", "relation": "documents", "source": "concept:size", "target": "file:gui/browser_ui_internal.h", "weight": 0.45}
@@ -7948,6 +7962,7 @@
 {"confidence": "INFERRED", "description": "concept spec appears in test_css_vars.c", "relation": "documents", "source": "concept:spec", "target": "file:tests/test_css_vars.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept spec appears in test_doc_title.c", "relation": "documents", "source": "concept:spec", "target": "file:tests/test_doc_title.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept spec appears in test_ext_api.c", "relation": "documents", "source": "concept:spec", "target": "file:tests/test_ext_api.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept spec appears in test_ext_msg.c", "relation": "documents", "source": "concept:spec", "target": "file:tests/test_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept spec appears in test_find_text.c", "relation": "documents", "source": "concept:spec", "target": "file:tests/test_find_text.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept spec appears in test_flex_layout.c", "relation": "documents", "source": "concept:spec", "target": "file:tests/test_flex_layout.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept spec appears in test_frame_host.c", "relation": "documents", "source": "concept:spec", "target": "file:tests/test_frame_host.c", "weight": 0.45}
@@ -8140,6 +8155,7 @@
 {"confidence": "INFERRED", "description": "static depends_on freedom", "relation": "depends_on", "source": "concept:static", "target": "concept:freedom", "weight": 0.6}
 {"confidence": "INFERRED", "description": "static depends_on include", "relation": "depends_on", "source": "concept:static", "target": "concept:include", "weight": 0.6}
 {"confidence": "INFERRED", "description": "concept static appears in fuzz_dnr.c", "relation": "documents", "source": "concept:static", "target": "file:fuzz/fuzz_dnr.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept static appears in fuzz_ext_msg.c", "relation": "documents", "source": "concept:static", "target": "file:fuzz/fuzz_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept static appears in browser_ui.c", "relation": "documents", "source": "concept:static", "target": "file:gui/browser_ui.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept static appears in bui_chrome.c", "relation": "documents", "source": "concept:static", "target": "file:gui/bui_chrome.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept static appears in bui_control.c", "relation": "documents", "source": "concept:static", "target": "file:gui/bui_control.c", "weight": 0.45}
@@ -8965,6 +8981,7 @@
 {"confidence": "INFERRED", "description": "concept value appears in ffq.py", "relation": "documents", "source": "concept:value", "target": "file:tools/ffq.py", "weight": 0.45}
 {"confidence": "INFERRED", "description": "void depends_on freedom", "relation": "depends_on", "source": "concept:void", "target": "concept:freedom", "weight": 0.6}
 {"confidence": "INFERRED", "description": "void depends_on include", "relation": "depends_on", "source": "concept:void", "target": "concept:include", "weight": 0.6}
+{"confidence": "INFERRED", "description": "concept void appears in fuzz_ext_msg.c", "relation": "documents", "source": "concept:void", "target": "file:fuzz/fuzz_ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept void appears in browser_ui.c", "relation": "documents", "source": "concept:void", "target": "file:gui/browser_ui.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept void appears in browser_ui_internal.h", "relation": "documents", "source": "concept:void", "target": "file:gui/browser_ui_internal.h", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept void appears in bui_chrome.c", "relation": "documents", "source": "concept:void", "target": "file:gui/bui_chrome.c", "weight": 0.45}
@@ -9330,6 +9347,7 @@
 {"confidence": "INFERRED", "description": "concept when appears in dom.c", "relation": "documents", "source": "concept:when", "target": "file:src/dom.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept when appears in dom_debug.c", "relation": "documents", "source": "concept:when", "target": "file:src/dom_debug.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept when appears in ext_api.c", "relation": "documents", "source": "concept:when", "target": "file:src/ext_api.c", "weight": 0.45}
+{"confidence": "INFERRED", "description": "concept when appears in ext_msg.c", "relation": "documents", "source": "concept:when", "target": "file:src/ext_msg.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept when appears in fmp4.c", "relation": "documents", "source": "concept:when", "target": "file:src/fmp4.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept when appears in frame_host.c", "relation": "documents", "source": "concept:when", "target": "file:src/frame_host.c", "weight": 0.45}
 {"confidence": "INFERRED", "description": "concept when appears in freedom.c", "relation": "documents", "source": "concept:when", "target": "file:src/freedom.c", "weight": 0.45}
@@ -9598,9 +9616,13 @@
 {"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c imports external stdlib.h", "relation": "imports", "source": "file:fuzz/fuzz_ext_msg.c", "target": "ext:stdlib.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c imports external string.h", "relation": "imports", "source": "file:fuzz/fuzz_ext_msg.c", "target": "ext:string.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c imports ext_msg.h", "relation": "resolved_imports", "source": "file:fuzz/fuzz_ext_msg.c", "target": "file:include/ext_msg.h", "weight": 0.85}
-{"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c defines function LLVMFuzzerTestOneInput", "relation": "defines", "source": "file:fuzz/fuzz_ext_msg.c", "target": "sym:fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput@25", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c defines function LLVMFuzzerTestOneInput", "relation": "defines", "source": "file:fuzz/fuzz_ext_msg.c", "target": "sym:fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput@42", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c defines function find", "relation": "defines", "source": "file:fuzz/fuzz_ext_msg.c", "target": "sym:fuzz/fuzz_ext_msg.c::find@18", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c defines function live", "relation": "defines", "source": "file:fuzz/fuzz_ext_msg.c", "target": "sym:fuzz/fuzz_ext_msg.c::live@23", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c defines function pbg", "relation": "defines", "source": "file:fuzz/fuzz_ext_msg.c", "target": "sym:fuzz/fuzz_ext_msg.c::pbg@35", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c defines function plive", "relation": "defines", "source": "file:fuzz/fuzz_ext_msg.c", "target": "sym:fuzz/fuzz_ext_msg.c::plive@40", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c defines struct pshadow", "relation": "defines", "source": "file:fuzz/fuzz_ext_msg.c", "target": "sym:fuzz/fuzz_ext_msg.c::pshadow@26", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c defines function pwin", "relation": "defines", "source": "file:fuzz/fuzz_ext_msg.c", "target": "sym:fuzz/fuzz_ext_msg.c::pwin@30", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "fuzz_ext_msg.c defines struct shadow", "relation": "defines", "source": "file:fuzz/fuzz_ext_msg.c", "target": "sym:fuzz/fuzz_ext_msg.c::shadow@14", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "fuzz_fb_cmdline.c imports external stdint.h", "relation": "imports", "source": "file:fuzz/fuzz_fb_cmdline.c", "target": "ext:stdint.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "fuzz_fb_cmdline.c imports external stdlib.h", "relation": "imports", "source": "file:fuzz/fuzz_fb_cmdline.c", "target": "ext:stdlib.h", "weight": 0.85}
@@ -10339,12 +10361,12 @@
 {"confidence": "EXTRACTED", "description": "bui_ext.c defines function storage_restore", "relation": "defines", "source": "file:gui/bui_ext.c", "target": "sym:gui/bui_ext.c::storage_restore@15", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_ext.c defines function tabs_to_api", "relation": "defines", "source": "file:gui/bui_ext.c", "target": "sym:gui/bui_ext.c::tabs_to_api@108", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c imports bui_shared.h", "relation": "resolved_imports", "source": "file:gui/bui_fetch.c", "target": "file:gui/bui_shared.h", "weight": 0.85}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function ALIVE", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::ALIVE@930", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function ALIVE", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::ALIVE@931", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines macro _GNU_SOURCE", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::_GNU_SOURCE@6", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function close_page_worker", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::close_page_worker@647", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function collect_local_storage", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::collect_local_storage@582", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function compute_page_js", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::compute_page_js@506", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function drop_repl_worker", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::drop_repl_worker@652", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function drop_repl_worker", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::drop_repl_worker@653", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function fetch_decode_image", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::fetch_decode_image@185", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function fetch_decode_image_now", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::fetch_decode_image_now@222", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function fetch_job_cancelled", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::fetch_job_cancelled@46", "weight": 0.7}
@@ -10353,14 +10375,14 @@
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function fetch_thread", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::fetch_thread@54", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function fill_canvas_slot", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::fill_canvas_slot@288", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function foldback_session_cookies", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::foldback_session_cookies@592", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function fonts_drop", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::fonts_drop@771", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function fonts_sync", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::fonts_sync@780", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function fonts_drop", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::fonts_drop@772", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function fonts_sync", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::fonts_sync@781", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function frame_image_ask", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::frame_image_ask@313", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function gui_load_free", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::gui_load_free@689", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function gui_load_new", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::gui_load_new@703", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function gui_load_free", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::gui_load_free@690", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function gui_load_new", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::gui_load_new@704", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function gui_seed_extensions", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::gui_seed_extensions@534", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function gui_viewport_w", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::gui_viewport_w@664", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function identity_load", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::identity_load@1132", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function gui_viewport_w", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::gui_viewport_w@665", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function identity_load", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::identity_load@1133", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function image_ask", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::image_ask@326", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function is_canvas_href", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::is_canvas_href@284", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function is_frame_href", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::is_frame_href@281", "weight": 0.7}
@@ -10372,22 +10394,22 @@
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function page_images", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::page_images@306", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function page_js_host_allowlisted", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::page_js_host_allowlisted@500", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function page_wc", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::page_wc@521", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function post_preview", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::post_preview@973", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function post_preview", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::post_preview@974", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function records", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::records@3", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function render_current", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::render_current@1023", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function render_current_ex", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::render_current_ex@960", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function schedule_js_tick", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::schedule_js_tick@678", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function render_current", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::render_current@1024", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function render_current_ex", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::render_current_ex@961", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function schedule_js_tick", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::schedule_js_tick@679", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function seed_local_storage", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::seed_local_storage@567", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function seed_session_cookies", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::seed_session_cookies@543", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function show_busy", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::show_busy@1056", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function show_fetch_error", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::show_fetch_error@1065", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function show_images", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::show_images@824", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function stage_launch", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::stage_launch@760", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function stage_thread", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::stage_thread@752", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function show_busy", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::show_busy@1057", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function show_fetch_error", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::show_fetch_error@1066", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function show_images", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::show_images@825", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function stage_launch", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::stage_launch@761", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function stage_thread", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::stage_thread@753", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function string", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::string@427", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function toggle", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::toggle@489", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_fetch.c defines function wc_derive", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::wc_derive@522", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function window", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::window@713", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "bui_fetch.c defines function window", "relation": "defines", "source": "file:gui/bui_fetch.c", "target": "sym:gui/bui_fetch.c::window@714", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_flow.c imports bui_shared.h", "relation": "resolved_imports", "source": "file:gui/bui_flow.c", "target": "file:gui/bui_shared.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "bui_flow.c defines macro _GNU_SOURCE", "relation": "defines", "source": "file:gui/bui_flow.c", "target": "sym:gui/bui_flow.c::_GNU_SOURCE@6", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "bui_flow.c defines function block", "relation": "defines", "source": "file:gui/bui_flow.c", "target": "sym:gui/bui_flow.c::block@3", "weight": 0.7}
@@ -12678,31 +12700,36 @@
 {"confidence": "EXTRACTED", "description": "ext_msg.h imports external stdint.h", "relation": "imports", "source": "file:include/ext_msg.h", "target": "ext:stdint.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "ext_msg.h defines macro FREEDOM_EXT_MSG_H", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::FREEDOM_EXT_MSG_H@2", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.h defines macro XM_BG_UID", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::XM_BG_UID@18", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines macro XM_MAX_GONE", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::XM_MAX_GONE@20", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.h defines macro XM_MAX_ID", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::XM_MAX_ID@17", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.h defines macro XM_MAX_MSG", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::XM_MAX_MSG@15", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.h defines macro XM_MAX_PENDING", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::XM_MAX_PENDING@16", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias id", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::id@37", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias kind", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::kind@21", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function out", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::out@65", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias r", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::r@46", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias to_bg", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::to_bg@78", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias uid", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::uid@87", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_bg_gone", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_bg_gone@70", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_close", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_close@62", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_delivery", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_delivery@78", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_delivery_free", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_delivery_free@107", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_format", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_format@34", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_from_bg", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_from_bg@102", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_from_window", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_from_window@98", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_init", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_init@52", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_live", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_live@72", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_notice", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_notice@105", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_open", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_open@56", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_parse", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_parse@30", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_parsed", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_parsed@21", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_req", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_req@38", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_router", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_router@47", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_sender", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_sender@87", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines macro XM_MAX_PORTS", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::XM_MAX_PORTS@19", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias id", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::id@41", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias id", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::id@52", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias kind", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::kind@23", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function out", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::out@78", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias r", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::r@58", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias to_bg", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::to_bg@92", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines type_alias uid", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::uid@101", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_bg_gone", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_bg_gone@83", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_close", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_close@75", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_delivery", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_delivery@92", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_delivery_free", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_delivery_free@122", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_format", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_format@36", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_from_bg", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_from_bg@116", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_from_window", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_from_window@112", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_init", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_init@65", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_live", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_live@85", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_notice", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_notice@120", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_open", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_open@69", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_parse", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_parse@32", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_parsed", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_parsed@23", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_port", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_port@52", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines function xm_ports_live", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_ports_live@86", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_req", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_req@42", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_router", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_router@59", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.h defines struct xm_sender", "relation": "defines", "source": "file:include/ext_msg.h", "target": "sym:include/ext_msg.h::xm_sender@101", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_persist.h imports external stddef.h", "relation": "imports", "source": "file:include/ext_persist.h", "target": "ext:stddef.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "ext_persist.h imports external stdint.h", "relation": "imports", "source": "file:include/ext_persist.h", "target": "ext:stdint.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "ext_persist.h imports local_store.h", "relation": "resolved_imports", "source": "file:include/ext_persist.h", "target": "file:include/local_store.h", "weight": 0.85}
@@ -16680,23 +16707,27 @@
 {"confidence": "EXTRACTED", "description": "ext_msg.c imports external stdlib.h", "relation": "imports", "source": "file:src/ext_msg.c", "target": "ext:stdlib.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "ext_msg.c imports external string.h", "relation": "imports", "source": "file:src/ext_msg.c", "target": "ext:string.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "ext_msg.c imports ext_msg.h", "relation": "resolved_imports", "source": "file:src/ext_msg.c", "target": "file:include/ext_msg.h", "weight": 0.85}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines macro XM_URL_JSON", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::XM_URL_JSON@155", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines function deliver", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::deliver@118", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines macro XM_URL_JSON", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::XM_URL_JSON@181", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function deliver", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::deliver@144", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.c defines function drop_where", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::drop_where@85", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines function json_str", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::json_str@137", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function json_str", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::json_str@163", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.c defines function kind_ok", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::kind_ok@11", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_bg_gone", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_bg_gone@105", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function port_of_bg", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::port_of_bg@129", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function port_of_window", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::port_of_window@123", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function sender_json", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::sender_json@184", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_bg_gone", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_bg_gone@112", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_close", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_close@72", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_delivery_free", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_delivery_free@215", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_delivery_free", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_delivery_free@278", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_format", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_format@36", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_from_bg", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_from_bg@184", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_from_window", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_from_window@157", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_gone", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_gone@100", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_from_bg", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_from_bg@234", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_from_window", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_from_window@192", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_gone", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_gone@107", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_init", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_init@47", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_live", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_live@109", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_notice", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_notice@210", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_live", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_live@135", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_notice", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_notice@269", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_open", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_open@51", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_parse", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_parse@13", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "ext_msg.c defines function xm_ports_live", "relation": "defines", "source": "file:src/ext_msg.c", "target": "sym:src/ext_msg.c::xm_ports_live@116", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "ext_persist.c imports external errno.h", "relation": "imports", "source": "file:src/ext_persist.c", "target": "ext:errno.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "ext_persist.c imports external openssl/evp.h", "relation": "imports", "source": "file:src/ext_persist.c", "target": "ext:openssl/evp.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "ext_persist.c imports external openssl/hmac.h", "relation": "imports", "source": "file:src/ext_persist.c", "target": "ext:openssl/hmac.h", "weight": 0.85}
@@ -20568,8 +20599,8 @@
 {"confidence": "EXTRACTED", "description": "webext.c imports external string.h", "relation": "imports", "source": "file:src/webext.c", "target": "ext:string.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "webext.c imports json_lite.h", "relation": "resolved_imports", "source": "file:src/webext.c", "target": "file:include/json_lite.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "webext.c imports webext.h", "relation": "resolved_imports", "source": "file:src/webext.c", "target": "file:include/webext.h", "weight": 0.85}
-{"confidence": "EXTRACTED", "description": "webext.c defines macro SLIT", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::SLIT@698", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "webext.c defines function SLIT", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::SLIT@722", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "webext.c defines macro SLIT", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::SLIT@714", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "webext.c defines function SLIT", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::SLIT@738", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines macro WX_HDR", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::WX_HDR@11", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines macro WX_ID_MAX", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::WX_ID_MAX@10", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines macro WX_ITEM_HDR", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::WX_ITEM_HDR@12", "weight": 0.7}
@@ -20582,7 +20613,7 @@
 {"confidence": "EXTRACTED", "description": "webext.c defines function eq_ci", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::eq_ci@27", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function gecko_id", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::gecko_id@269", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function has_permission", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::has_permission@292", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "webext.c defines function ident_ok", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::ident_ok@700", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "webext.c defines function ident_ok", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::ident_ok@716", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function le32", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::le32@448", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function list_free", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::list_free@33", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function lower", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::lower@25", "weight": 0.7}
@@ -20592,10 +20623,10 @@
 {"confidence": "EXTRACTED", "description": "webext.c defines function read_cscript", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::read_cscript@226", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function read_dnr", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::read_dnr@304", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function sanitized_id", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::sanitized_id@248", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "webext.c defines struct sbuf", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::sbuf@680", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "webext.c defines struct sbuf", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::sbuf@696", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function scheme_is", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::scheme_is@108", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function split_url", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::split_url@80", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "webext.c defines function sput", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::sput@682", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "webext.c defines function sput", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::sput@698", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function star_match", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::star_match@41", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function text_field", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::text_field@262", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function url_no_fragment", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::url_no_fragment@166", "weight": 0.7}
@@ -20612,8 +20643,8 @@
 {"confidence": "EXTRACTED", "description": "webext.c defines function wx_cscript_applies", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_cscript_applies@182", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function wx_glob", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_glob@161", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function wx_i18n_expand", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_i18n_expand@417", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "webext.c defines function wx_js_program", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_js_program@750", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "webext.c defines function wx_js_program_ch", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_js_program_ch@709", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "webext.c defines function wx_js_program", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_js_program@766", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "webext.c defines function wx_js_program_ch", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_js_program_ch@725", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function wx_manifest_free", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_manifest_free@279", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function wx_manifest_parse", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_manifest_parse@361", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "webext.c defines function wx_match_pattern", "relation": "defines", "source": "file:src/webext.c", "target": "sym:src/webext.c::wx_match_pattern@114", "weight": 0.7}
@@ -22311,14 +22342,17 @@
 {"confidence": "EXTRACTED", "description": "test_ext_msg.c imports external stdarg.h", "relation": "imports", "source": "file:tests/test_ext_msg.c", "target": "ext:stdarg.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "test_ext_msg.c imports external stddef.h", "relation": "imports", "source": "file:tests/test_ext_msg.c", "target": "ext:stddef.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "test_ext_msg.c imports external stdint.h", "relation": "imports", "source": "file:tests/test_ext_msg.c", "target": "ext:stdint.h", "weight": 0.85}
+{"confidence": "EXTRACTED", "description": "test_ext_msg.c imports external stdio.h", "relation": "imports", "source": "file:tests/test_ext_msg.c", "target": "ext:stdio.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "test_ext_msg.c imports external stdlib.h", "relation": "imports", "source": "file:tests/test_ext_msg.c", "target": "ext:stdlib.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "test_ext_msg.c imports external string.h", "relation": "imports", "source": "file:tests/test_ext_msg.c", "target": "ext:string.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "test_ext_msg.c imports ext_msg.h", "relation": "resolved_imports", "source": "file:tests/test_ext_msg.c", "target": "file:include/ext_msg.h", "weight": 0.85}
-{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function main", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::main@142", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function test_capacity", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::test_capacity@75", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function test_parse_and_format", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::test_parse_and_format@11", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function test_round_trips", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::test_round_trips@89", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function test_router", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::test_router@38", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function main", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::main@240", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function test_capacity", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::test_capacity@77", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function test_parse_and_format", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::test_parse_and_format@13", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function test_ports", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::test_ports@150", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function test_round_trips", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::test_round_trips@91", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function test_router", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::test_router@40", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_ext_msg.c defines function win", "relation": "defines", "source": "file:tests/test_ext_msg.c", "target": "sym:tests/test_ext_msg.c::win@145", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_ext_persist.c imports external cmocka.h", "relation": "imports", "source": "file:tests/test_ext_persist.c", "target": "ext:cmocka.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "test_ext_persist.c imports external dirent.h", "relation": "imports", "source": "file:tests/test_ext_persist.c", "target": "ext:dirent.h", "weight": 0.85}
 {"confidence": "EXTRACTED", "description": "test_ext_persist.c imports external setjmp.h", "relation": "imports", "source": "file:tests/test_ext_persist.c", "target": "ext:setjmp.h", "weight": 0.85}
@@ -25634,7 +25668,7 @@
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function assert_true", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::assert_true@238", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function assert_true", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::assert_true@248", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines type_alias b", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::b@352", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "test_webext.c defines function main", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::main@843", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_webext.c defines function main", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::main@896", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function mz16", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::mz16@355", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function mz32", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::mz32@356", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines struct mz", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::mz@353", "weight": 0.7}
@@ -25654,12 +25688,12 @@
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function test_match_patterns", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_match_patterns@26", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function test_path_ok", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_path_ok@66", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function test_program_takes_channel_first", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_program_takes_channel_first@228", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "test_webext.c defines function test_store_dynamic_scripts", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_store_dynamic_scripts@752", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_webext.c defines function test_store_dynamic_scripts", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_store_dynamic_scripts@805", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function test_store_loads_and_selects", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_store_loads_and_selects@321", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function test_store_loads_packages", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_store_loads_packages@399", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function test_store_network_rules", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_store_network_rules@450", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function test_worker_injects_css_and_js", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_worker_injects_css_and_js@532", "weight": 0.7}
-{"confidence": "EXTRACTED", "description": "test_webext.c defines function test_worker_storage_on_changed", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_worker_storage_on_changed@795", "weight": 0.7}
+{"confidence": "EXTRACTED", "description": "test_webext.c defines function test_worker_storage_on_changed", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::test_worker_storage_on_changed@848", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function wfile", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::wfile@613", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webext.c defines function write_bytes", "relation": "defines", "source": "file:tests/test_webext.c", "target": "sym:tests/test_webext.c::write_bytes@389", "weight": 0.7}
 {"confidence": "EXTRACTED", "description": "test_webfont.c imports external cmocka.h", "relation": "imports", "source": "file:tests/test_webfont.c", "target": "ext:cmocka.h", "weight": 0.85}

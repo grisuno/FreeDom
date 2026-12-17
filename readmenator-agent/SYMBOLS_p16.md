@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `put` | function | `src/mse_player.c:179` | `static int put(int fd, uint8_t cmd, const void *p, size_t n)` |
+| `queue_pic` | function | `src/mse_player.c:280` | `static void queue_pic(track *k, pic c)` |
+| `queue_pic` | function | `src/mse_player.c:312` | `queue_pic(k, (pic)` |
+| `raw_pos` | function | `src/mse_player.c:83` | `static int64_t raw_pos(const player *p, uint64_t t)` |
+| `read_msg` | function | `src/mse_player.c:299` | `static int read_msg(track *k)` |
+| `reader_main` | function | `src/mse_player.c:338` | `static void *reader_main(void *arg)` |
+| `run` | function | `src/mse_player.c:92` | `static void run(player *p, int on, uint64_t t)` |
+| `scale_pcm` | function | `src/mse_player.c:237` | `static void scale_pcm(uint8_t *b, size_t len, int volume)` |
+| `seek` | function | `src/mse_player.c:396` | `static void seek(player *p, int64_t us)` |
+| `serve` | function | `src/mse_player.c:436` | `static void serve(msp_hub *h, const mw_req *q, mw_rep *rep)` |
+| `set_pos` | function | `src/mse_player.c:90` | `static void set_pos(player *p, int64_t us, uint64_t t)` |
+| `show` | function | `src/mse_player.c:130` | `static void show(player *p, track *k)` |
+| `step` | function | `src/mse_player.c:140` | `static void step(player *p, uint64_t t)` |
 | `stop_locked` | function | `src/mse_player.c:593` | `static void stop_locked(msp_hub *h)` |
 | `store` | function | `src/mse_player.c:428` | `static int store(player *p, track *k, const mw_req *q)` |
 | `track` | struct | `src/mse_player.c:34` | `` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 | `pqs_free` | function | `src/pq_seal.c:29` | `void pqs_free(pqs_keys *k)` |
 | `pqs_generate` | function | `src/pq_seal.c:42` | `pqs_status pqs_generate(pqs_keys **out)` |
 | `pqs_import` | function | `src/pq_seal.c:68` | `pqs_status pqs_import(const uint8_t *der, size_t len, pqs_keys **out)` |
-| `pqs_keys` | struct | `src/pq_seal.c:19` | `` |
-| `pqs_open` | function | `src/pq_seal.c:147` | `pqs_status pqs_open(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],                     const ...` |
-| `pqs_seal` | function | `src/pq_seal.c:106` | `pqs_status pqs_seal(const pqs_keys *k, const uint8_t wrap[LS_KEY_LEN],                     const ...` |
-| `PF_MAX_URL` | macro | `src/prefetch.c:25` | `#define PF_MAX_URL` |
-| `_POSIX_C_SOURCE` | macro | `src/prefetch.c:12` | `#define _POSIX_C_SOURCE` |
-| `attr_span` | struct | `src/prefetch.c:66` | `` |
-| `ci_eq_span` | function | `src/prefetch.c:59` | `static int ci_eq_span(const char *s, size_t n, const char *kw)` |
-| `ci_find` | function | `src/prefetch.c:50` | `static const char *ci_find(const char *p, const char *end, const char *kw)` |
-| `ci_starts` | function | `src/prefetch.c:41` | `static int ci_starts(const char *p, const char *end, const char *kw)` |
-| `emit` | function | `src/prefetch.c:121` | `static void emit(pf_list *out, pf_kind kind, const char *val, size_t vlen)` |
-| `is_name_char` | function | `src/prefetch.c:31` | `static int is_name_char(char c)` |
-| `is_ws` | function | `src/prefetch.c:27` | `static int is_ws(char c)` |
-| `js_ident_ch` | function | `src/prefetch.c:214` | `static int js_ident_ch(char c)` |
 
 Next: [SYMBOLS_p17.md](SYMBOLS_p17.md)

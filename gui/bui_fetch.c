@@ -646,6 +646,7 @@ void live_release(page_live *l) {
 
 void close_page_worker(browser_window *w) {
     mp_gone(&w->ports, w->live.uid);   /* the document's ports die with it (spec/msg_port.md) */
+    ext_window_gone(w, w->live.uid);   /* and its runtime.connect ports (spec/ext_background.md 3) */
     live_close(&w->live);
 }
 

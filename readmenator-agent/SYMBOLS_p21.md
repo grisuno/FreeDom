@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p20.md](SYMBOLS_p20.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_inline_clip_path_inset_sets_clip_edges` | function | `tests/test_css.c:4758` | `static void test_inline_clip_path_inset_sets_clip_edges(void **state)` |
+| `test_inline_color_scheme` | function | `tests/test_css.c:4827` | `static void test_inline_color_scheme(void **state)` |
+| `test_inline_contain` | function | `tests/test_css.c:4794` | `static void test_inline_contain(void **state)` |
+| `test_inline_container_props` | function | `tests/test_css.c:333` | `static void test_inline_container_props(void **state)` |
+| `test_inline_content_visibility` | function | `tests/test_css.c:4809` | `static void test_inline_content_visibility(void **state)` |
+| `test_inline_direction` | function | `tests/test_css.c:3418` | `static void test_inline_direction(void **state)` |
+| `test_inline_display` | function | `tests/test_css.c:295` | `static void test_inline_display(void **state)` |
+| `test_inline_display_table_family` | function | `tests/test_css.c:308` | `static void test_inline_display_table_family(void **state)` |
+| `test_inline_empty_cells` | function | `tests/test_css.c:4607` | `static void test_inline_empty_cells(void **state)` |
+| `test_inline_font_kerning` | function | `tests/test_css.c:5233` | `static void test_inline_font_kerning(void **state)` |
+| `test_inline_font_size` | function | `tests/test_css.c:45` | `static void test_inline_font_size(void **state)` |
+| `test_inline_font_size_absolute_flag` | function | `tests/test_css.c:60` | `static void test_inline_font_size_absolute_flag(void **state)` |
+| `test_inline_font_stretch` | function | `tests/test_css.c:5252` | `static void test_inline_font_stretch(void **state)` |
 | `test_inline_font_variant` | function | `tests/test_css.c:4634` | `static void test_inline_font_variant(void **state)` |
 | `test_inline_font_weight_style` | function | `tests/test_css.c:104` | `static void test_inline_font_weight_style(void **state)` |
 | `test_inline_hyphens` | function | `tests/test_css.c:4643` | `static void test_inline_hyphens(void **state)` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p20.md](SYMBOLS_p20.md)
 | `test_scan_bound` | function | `tests/test_doc_title.c:59` | `static void test_scan_bound(void **state)` |
 | `test_skips_raw_text_and_comments` | function | `tests/test_doc_title.c:27` | `static void test_skips_raw_text_and_comments(void **state)` |
 | `test_utf8_sanitized` | function | `tests/test_doc_title.c:50` | `static void test_utf8_sanitized(void **state)` |
-| `DOC` | macro | `tests/test_dom.c:60` | `#define DOC(state)` |
-| `IDX` | macro | `tests/test_dom.c:61` | `#define IDX(state)` |
-| `_POSIX_C_SOURCE` | macro | `tests/test_dom.c:1` | `#define _POSIX_C_SOURCE` |
-| `main` | function | `tests/test_dom.c:961` | `int main(void)` |
-| `rule` | function | `tests/test_dom.c:543` | `* silently drops the whole rule (fail closed), so the title read black-on-teal  * instead of the ...` |
-| `setup_doc` | function | `tests/test_dom.c:37` | `static int setup_doc(void **state)` |
-| `teardown_doc` | function | `tests/test_dom.c:50` | `static int teardown_doc(void **state)` |
-| `test_append_rejects_cycle` | function | `tests/test_dom.c:264` | `static void test_append_rejects_cycle(void **state)` |
-| `test_attr_selector_behind_a_long_attribute` | function | `tests/test_dom.c:395` | `static void test_attr_selector_behind_a_long_attribute(void **state)` |
-| `test_attributes` | function | `tests/test_dom.c:176` | `static void test_attributes(void **state)` |
-| `test_build_null_args` | function | `tests/test_dom.c:65` | `static void test_build_null_args(void **state)` |
-| `test_by_class` | function | `tests/test_dom.c:114` | `static void test_by_class(void **state)` |
-| `test_by_tag` | function | `tests/test_dom.c:123` | `static void test_by_tag(void **state)` |
 
 Next: [SYMBOLS_p22.md](SYMBOLS_p22.md)

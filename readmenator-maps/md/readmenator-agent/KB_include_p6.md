@@ -1,6 +1,43 @@
 # Subsystem: include (page 6 of 9)
 Previous: [KB_include_p5.md](KB_include_p5.md)
 
+## include/js_url.h
+- Doc: js_url -- the page-visible URL and URLSearchParams classes (spec/url_whatwg.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ju_install` (function, line 8) `int ju_install(js_context *ctx);`
+  - `FREEDOM_JS_URL_H` (macro, line 3) `#define FREEDOM_JS_URL_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_dom.c`, `src/js_url.c`
+
+## include/js_wasm.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `page` (function, line 12) `* Installed for a trusted page (allow.conf AND js.conf) only, before the page's scripts. */ /* Installs...`
+  - `FREEDOM_JS_WASM_H` (macro, line 2) `#define FREEDOM_JS_WASM_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_wasm.c`, `src/tab_internal.h`
+
+## include/js_webauthn.h
+- Doc: js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jwa_install` (function, line 13) `int jwa_install(js_context *ctx);`
+  - `FREEDOM_JS_WEBAUTHN_H` (macro, line 3) `#define FREEDOM_JS_WEBAUTHN_H`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_webauthn.c`, `src/tab_child.c`, `tests/test_js_dom.c`
+
+## include/js_webgl.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `FREEDOM_JS_WEBGL_H` (macro, line 2) `#define FREEDOM_JS_WEBGL_H`
+- Depends on: `include/js_dom.h`
+- Imported by: `src/js_webgl.c`, `src/tab_child_js.c`
+
 ## include/json_lite.h
 - Doc: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
 - Layer: utility

@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `CHL_FIND_BTN` | macro | `include/chrome_layout.h:118` | `#define CHL_FIND_BTN` |
+| `CHL_FIND_COUNT_W` | macro | `include/chrome_layout.h:119` | `#define CHL_FIND_COUNT_W` |
+| `CHL_FIND_FIELD_H` | macro | `include/chrome_layout.h:117` | `#define CHL_FIND_FIELD_H` |
+| `CHL_FIND_FIELD_W` | macro | `include/chrome_layout.h:116` | `#define CHL_FIND_FIELD_W` |
 | `CHL_FIND_H` | macro | `include/chrome_layout.h:115` | `#define CHL_FIND_H` |
 | `CHL_ID_W` | macro | `include/chrome_layout.h:32` | `#define CHL_ID_W` |
 | `CHL_MORE_W` | macro | `include/chrome_layout.h:35` | `#define CHL_MORE_W` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `du_status` | enum | `include/data_url.h:27` | `` |
 | `worker` | function | `include/data_url.h:59` | `* the confined worker (du_decode). */ du_status du_shape_ok(const char *url);` |
 | `FREEDOM_DISK_STORE_H` | macro | `include/disk_store.h:2` | `#define FREEDOM_DISK_STORE_H` |
-| `ds_free` | function | `include/disk_store.h:47` | `void ds_free(uint8_t *buf, size_t len);` |
-| `ds_status` | enum | `include/disk_store.h:25` | `` |
-| `DNR_MAX_DOMAIN_ENTRIES` | macro | `include/dnr.h:18` | `#define DNR_MAX_DOMAIN_ENTRIES` |
-| `DNR_MAX_EXT_PATH` | macro | `include/dnr.h:19` | `#define DNR_MAX_EXT_PATH` |
 
 Next: [SYMBOLS_p6.md](SYMBOLS_p6.md)

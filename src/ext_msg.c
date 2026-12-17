@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int kind_ok(char k) { return k != '\0' && strchr("mrxtRX", k) != NULL; }
+static int kind_ok(char k) { return k != '\0' && strchr("mrxtRXopd", k) != NULL; }
 
 int xm_parse(const char *d, size_t len, xm_parsed *out) {
     if (d == NULL || out == NULL || len < 5) return -1;
@@ -85,6 +85,13 @@ int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_r
 static size_t drop_where(xm_router *x, int bg, uint32_t uid, uint16_t ext, xm_req *out, size_t cap) {
     if (x == NULL) return 0;
     size_t k = 0;
+    for (size_t i = 0; i < XM_MAX_PORTS; ++i) {
+        xm_port *p = &x->p[i];
+        if (p->id == 0 || (bg ? p->ext != ext : p->uid != uid)) continue;
+        if (out != NULL && k < cap)
+            out[k++] = (xm_req){ p->id, p->local, bg ? XM_BG_UID : p->uid, bg ? p->uid : XM_BG_UID, p->ext, XM_PORT };
+        memset(p, 0, sizeof *p);
+    }
     for (size_t i = 0; i < XM_MAX_PENDING; ++i) {
         xm_req *q = &x->r[i];
         if (q->id == 0) continue;
@@ -104,6 +111,25 @@ size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap) {
 
 size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap) {
     return drop_where(x, 1, 0, ext, out, cap);
+}
+
+size_t xm_ports_live(const xm_router *x) {
+    if (x == NULL) return 0;
+    size_t k = 0;
+    for (size_t i = 0; i < XM_MAX_PORTS; ++i) k += (x->p[i].id != 0);
+    return k;
+}
+
+static xm_port *port_of_window(xm_router *x, uint32_t uid, uint16_t ext, uint64_t local) {
+    for (size_t i = 0; i < XM_MAX_PORTS; ++i)
+        if (x->p[i].id != 0 && x->p[i].uid == uid && x->p[i].ext == ext && x->p[i].local == local) return &x->p[i];
+    return NULL;
+}
+
+static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t id) {
+    for (size_t i = 0; i < XM_MAX_PORTS; ++i)
+        if (x->p[i].id == id && id != 0 && x->p[i].ext == ext) return &x->p[i];
+    return NULL;
 }
 
 size_t xm_live(const xm_router *x) {
@@ -154,6 +180,15 @@ static size_t json_str(const char *s, char *out, size_t cap) {
 
 #define XM_URL_JSON 8300   /* two URLs of <= 2048 bytes, escaped */
 
+/* The sender as the parent knows it, as JSON; 0 when it does not fit. */
+static size_t sender_json(const xm_sender *s, char *out, size_t cap) {
+    char u[XM_URL_JSON / 2], tu[XM_URL_JSON / 2];
+    if (json_str(s->url, u, sizeof u) == 0 || json_str(s->tab_url, tu, sizeof tu) == 0) return 0;
+    int sl = snprintf(out, cap, "{\"url\":%s,\"tab\":{\"id\":%lu,\"url\":%s},\"frameId\":%d}",
+                      u, (unsigned long)s->tab_uid, tu, s->frame_id < 0 ? 0 : s->frame_id);
+    return (sl < 0 || (size_t)sl >= cap) ? 0 : (size_t)sl;
+}
+
 int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,
                    xm_delivery *out) {
     xm_parsed m;
@@ -163,15 +198,30 @@ int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d
     if (m.kind == 'm') {
         uint64_t id = xm_open(x, XM_TO_BG, s->uid, XM_BG_UID, m.n, ext);
         if (id == 0) return deliver(out, 0, s->uid, ext, 'x', m.n, "0", 1, NULL, 0);
-        char u[XM_URL_JSON / 2], tu[XM_URL_JSON / 2], snd[XM_URL_JSON + 96];
-        if (json_str(s->url, u, sizeof u) == 0 || json_str(s->tab_url, tu, sizeof tu) == 0) {
+        char snd[XM_URL_JSON + 96];
+        size_t sl = sender_json(s, snd, sizeof snd);
+        if (sl == 0) {
             (void)xm_close(x, id, XM_BG_UID, ext, NULL);
             return deliver(out, 0, s->uid, ext, 'x', m.n, "0", 1, NULL, 0);
         }
-        int sl = snprintf(snd, sizeof snd, "{\"url\":%s,\"tab\":{\"id\":%lu,\"url\":%s},\"frameId\":%d}",
-                          u, (unsigned long)s->tab_uid, tu, s->frame_id < 0 ? 0 : s->frame_id);
-        if (sl < 0 || (size_t)sl >= sizeof snd) { (void)xm_close(x, id, XM_BG_UID, ext, NULL); return 0; }
-        return deliver(out, 1, XM_BG_UID, ext, 'm', id, snd, (size_t)sl, m.json, m.json_len);
+        return deliver(out, 1, XM_BG_UID, ext, 'm', id, snd, sl, m.json, m.json_len);
+    }
+    if (m.kind == 'o') {
+        if (port_of_window(x, s->uid, ext, m.n) != NULL) return 0;
+        char snd[XM_URL_JSON + 96];
+        size_t sl = sender_json(s, snd, sizeof snd);
+        xm_port *p = NULL;
+        for (size_t i = 0; sl != 0 && i < XM_MAX_PORTS && p == NULL; ++i) if (x->p[i].id == 0) p = &x->p[i];
+        if (p == NULL || x->next >= XM_MAX_ID) return deliver(out, 0, s->uid, ext, 'd', m.n, "0", 1, NULL, 0);
+        *p = (xm_port){ ++x->next, m.n, s->uid, ext };
+        return deliver(out, 1, XM_BG_UID, ext, 'o', p->id, snd, sl, m.json, m.json_len);
+    }
+    if (m.kind == 'p' || m.kind == 'd') {
+        xm_port *p = port_of_window(x, s->uid, ext, m.n);
+        if (p == NULL) return 0;
+        uint64_t id = p->id;
+        if (m.kind == 'd') { memset(p, 0, sizeof *p); return deliver(out, 1, XM_BG_UID, ext, 'd', id, "0", 1, NULL, 0); }
+        return deliver(out, 1, XM_BG_UID, ext, 'p', id, m.json, m.json_len, NULL, 0);
     }
     if (m.kind == 'R' || m.kind == 'X') {
         xm_req q;
@@ -191,6 +241,15 @@ int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_deliver
         if (xm_close(x, m.n, XM_BG_UID, ext, &q) != 0 || q.dir != XM_TO_BG) return 0;
         return deliver(out, 0, q.from_uid, ext, m.kind, q.local, m.json, m.json_len, NULL, 0);
     }
+    if (m.kind == 'p' || m.kind == 'd') {
+        if (m.json_len > XM_MAX_MSG) return 0;
+        xm_port *p = port_of_bg(x, ext, m.n);
+        if (p == NULL) return 0;
+        uint32_t uid = p->uid;
+        uint64_t local = p->local;
+        if (m.kind == 'd') { memset(p, 0, sizeof *p); return deliver(out, 0, uid, ext, 'd', local, "0", 1, NULL, 0); }
+        return deliver(out, 0, uid, ext, 'p', local, m.json, m.json_len, NULL, 0);
+    }
     if (m.kind == 't') {
         /* json = "<tabId>\t<json>" */
         size_t i = 0;
@@ -209,6 +268,10 @@ int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_deliver
 
 int xm_notice(const xm_req *q, xm_delivery *out) {
     if (q == NULL || out == NULL || q->id == 0) return 0;
+    if (q->dir == XM_PORT) {
+        int bg = q->to_uid == XM_BG_UID;
+        return deliver(out, bg, q->to_uid, q->ext, 'd', bg ? q->id : q->local, "0", 1, NULL, 0);
+    }
     return deliver(out, q->from_uid == XM_BG_UID, q->from_uid, q->ext, 'x', q->local, "0", 1, NULL, 0);
 }
 

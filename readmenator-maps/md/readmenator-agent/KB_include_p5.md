@@ -1,6 +1,62 @@
 # Subsystem: include (page 5 of 9)
 Previous: [KB_include_p4.md](KB_include_p4.md)
 
+## include/image_decode.h
+- Doc: img_pixels: A decoded bitmap that owns its pixel buffer.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `img_pixels` (struct, line 56)
+  - `img_format` (enum, line 33)
+  - `img_status` (enum, line 41)
+  - `width` (type_alias, line 56) `typedef struct img_pixels { uint32_t width;`
+  - `guards` (function, line 25) `* guards (in-memory source only, longjmp error manager so a bad stream never * calls exit(), dimension caps before...`
+  - `img_dimensions_ok` (function, line 84) `int img_dimensions_ok(uint32_t w, uint32_t h);`
+  - `inputs` (function, line 87) `* Degenerate inputs (<= 0) yield (0,0). Pure. */ void img_fit(uint32_t iw, uint32_t ih, double box_w, double box_h...`
+  - `decode` (function, line 98) `* the declared dimensions BEFORE the full decode (anti-bomb), decodes to RGB and * expands to BGRA. Rejects non-JPEG...`
+  - `img_pixels_free` (function, line 127) `void img_pixels_free(img_pixels *p);`
+  - `img_format_name` (function, line 130) `const char *img_format_name(img_format f);`
+  - `FREEDOM_IMAGE_DECODE_H` (macro, line 2) `#define FREEDOM_IMAGE_DECODE_H`
+  - `IMG_MAX_SCALE` (macro, line 67) `#define IMG_MAX_SCALE`
+  - `IMG_MAX_DIM` (macro, line 71) `#define IMG_MAX_DIM`
+  - `IMG_MAX_PIXELS` (macro, line 72) `#define IMG_MAX_PIXELS`
+- Imported by: `fuzz/fuzz_image_decode.c`, `gui/bui_window.h`, `include/svg_raster.h`, `src/image_decode.c`, `src/js_canvas.c`, `src/tab_internal.h`, `tests/test_freedom.c`, `tests/test_image_decode.c`
+
+## include/image_loader.h
+- Doc: il_result: #ifdef __cplusplus #error "Freedom is pure C (C11).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `il_result` (struct, line 22)
+  - `il_loader` (type_alias, line 18) `typedef struct il_loader il_loader;`
+  - `uid` (type_alias, line 22) `typedef struct il_result { uint64_t uid;`
+  - `il_new` (function, line 30) `il_loader *il_new(tab_fetch_fn fetch, void *fetch_ctx, void (*free_ctx)(void *), int write_fd);`
+  - `il_request` (function, line 33) `int il_request(il_loader *l, const char *href);`
+  - `il_uid` (function, line 34) `uint64_t il_uid(const il_loader *l);`
+  - `il_close` (function, line 37) `void il_close(il_loader *l);`
+  - `il_result_free` (function, line 38) `void il_result_free(il_result *r);`
+  - `FREEDOM_IMAGE_LOADER_H` (macro, line 6) `#define FREEDOM_IMAGE_LOADER_H`
+  - `IL_MAX_PENDING` (macro, line 17) `#define IL_MAX_PENDING`
+- Depends on: `include/tab.h`
+- Imported by: `gui/bui_window.h`, `src/image_loader.c`, `tests/test_page_load.c`
+
+## include/img_memo.h
+- Doc: imc_new: img_memo -- a bounded LRU of decoded images by URL, reused across repaints of one page...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `imc_cache` (type_alias, line 18) `typedef struct imc_cache imc_cache;`
+  - `imc_new` (function, line 21) `imc_cache *imc_new(size_t max_entries, size_t max_bytes, imc_free_fn free_fn);`
+  - `imc_free` (function, line 22) `void imc_free(imc_cache *c);`
+  - `imc_clear` (function, line 23) `void imc_clear(imc_cache *c);`
+  - `imc_get` (function, line 26) `void *imc_get(imc_cache *c, const char *key, int *w, int *h);`
+  - `imc_put` (function, line 29) `int imc_put(imc_cache *c, const char *key, void *value, int w, int h, size_t bytes);`
+  - `imc_count` (function, line 31) `size_t imc_count(const imc_cache *c);`
+  - `imc_bytes` (function, line 32) `size_t imc_bytes(const imc_cache *c);`
+  - `FREEDOM_IMG_MEMO_H` (macro, line 2) `#define FREEDOM_IMG_MEMO_H`
+  - `IMC_KEY_MAX` (macro, line 15) `#define IMC_KEY_MAX`
+- Imported by: `fuzz/fuzz_img_memo.c`, `gui/bui_window.h`, `src/img_memo.c`, `tests/test_img_memo.c`
+
 ## include/import_map.h
 - Doc: im_resolve: Resolves specifier as imported from base (the importing module's URL).
 - Layer: utility
@@ -433,43 +489,6 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `JT_WS_MAX_BYTES` (macro, line 53) `#define JT_WS_MAX_BYTES`
 - Depends on: `include/js_dom.h`, `include/js_sandbox.h`
 - Imported by: `fuzz/fuzz_js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `tests/test_js_dom.c`
-
-## include/js_url.h
-- Doc: js_url -- the page-visible URL and URLSearchParams classes (spec/url_whatwg.md).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ju_install` (function, line 8) `int ju_install(js_context *ctx);`
-  - `FREEDOM_JS_URL_H` (macro, line 3) `#define FREEDOM_JS_URL_H`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_dom.c`, `src/js_url.c`
-
-## include/js_wasm.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `page` (function, line 12) `* Installed for a trusted page (allow.conf AND js.conf) only, before the page's scripts. */ /* Installs...`
-  - `FREEDOM_JS_WASM_H` (macro, line 2) `#define FREEDOM_JS_WASM_H`
-- Depends on: `include/js_dom.h`
-- Imported by: `src/js_wasm.c`, `src/tab_internal.h`
-
-## include/js_webauthn.h
-- Doc: js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md).
-- Layer: utility
-- Language: h
-- Symbols:
-  - `jwa_install` (function, line 13) `int jwa_install(js_context *ctx);`
-  - `FREEDOM_JS_WEBAUTHN_H` (macro, line 3) `#define FREEDOM_JS_WEBAUTHN_H`
-- Depends on: `include/js_sandbox.h`
-- Imported by: `src/js_webauthn.c`, `src/tab_child.c`, `tests/test_js_dom.c`
-
-## include/js_webgl.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `FREEDOM_JS_WEBGL_H` (macro, line 2) `#define FREEDOM_JS_WEBGL_H`
-- Depends on: `include/js_dom.h`
-- Imported by: `src/js_webgl.c`, `src/tab_child_js.c`
 
 
 Next: [KB_include_p6.md](KB_include_p6.md)

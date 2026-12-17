@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `he_cdn_kind` | function | `include/hostedit.h:62` | `he_cdn_kind_t he_cdn_kind(const char *url);` |
+| `he_cdn_kind_t` | enum | `include/hostedit.h:61` | `` |
+| `he_status` | enum | `include/hostedit.h:24` | `` |
+| `he_suggest` | function | `include/hostedit.h:55` | `int he_suggest(const char *text, const char *query, char results[][HE_MAX_HOST + 1], int max);` |
+| `he_text_has_host` | function | `include/hostedit.h:46` | `int he_text_has_host(const char *text, const char *host);` |
+| `FREEDOM_HTML_PARSE_H` | macro | `include/html_parse.h:2` | `#define FREEDOM_HTML_PARSE_H` |
+| `HP_DEFAULT_MAX_BYTES` | macro | `include/html_parse.h:44` | `#define HP_DEFAULT_MAX_BYTES` |
+| `HP_MAX_SCRIPTS` | macro | `include/html_parse.h:51` | `#define HP_MAX_SCRIPTS` |
+| `HP_MAX_STYLESHEETS` | macro | `include/html_parse.h:123` | `#define HP_MAX_STYLESHEETS` |
 | `NULL` | function | `include/html_parse.h:137` | `* NULL (with *out_count == 0) when there are none or on allocation failure. * Release with hp_free_stylesheets. */...` |
 | `cfg` | function | `include/html_parse.h:60` | `* policy in cfg (cfg == NULL => secure defaults). No script is ever executed. * html == NULL or out == NULL =>...` |
 | `dropped` | function | `include/html_parse.h:50` | `* dropped (not executed). */ #define HP_MAX_SCRIPTS ((size_t)4096) /* Returns a configuration with the secure...` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `MST_MAX_BYTES_VIDEO` | macro | `include/mse_store.h:20` | `#define MST_MAX_BYTES_VIDEO` |
 | `MST_MAX_INITS` | macro | `include/mse_store.h:18` | `#define MST_MAX_INITS` |
 | `MST_MAX_INIT_BYTES` | macro | `include/mse_store.h:19` | `#define MST_MAX_INIT_BYTES` |
-| `MST_MAX_SEGS` | macro | `include/mse_store.h:17` | `#define MST_MAX_SEGS` |
-| `end_us` | type_alias | `include/mse_store.h:26` | `typedef struct mst_seg { int64_t start_us, end_us;` |
-| `end_us` | type_alias | `include/mse_store.h:46` | `typedef struct mst_range { int64_t start_us, end_us;` |
-| `init` | type_alias | `include/mse_store.h:34` | `typedef struct mst_store { mst_init init[MST_MAX_INITS];` |
-| `mst_close` | function | `include/mse_store.h:50` | `void mst_close(mst_store *s);` |
-| `mst_find` | function | `include/mse_store.h:63` | `long mst_find(const mst_store *s, int64_t t_us);` |
-| `mst_init` | struct | `include/mse_store.h:25` | `` |
-| `mst_open` | function | `include/mse_store.h:49` | `void mst_open(mst_store *s, size_t max_bytes);` |
-| `mst_range` | struct | `include/mse_store.h:47` | `` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

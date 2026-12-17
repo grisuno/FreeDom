@@ -1,6 +1,38 @@
 # Subsystem: src (page 9 of 15)
 Previous: [KB_src_p8.md](KB_src_p8.md)
 
+## src/link_nav.c
+- Doc: clean_href: Removes tab/newline/CR anywhere and trims leading/trailing spaces, in place * into out.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `clean_href` (function, line 19) `static int clean_href(const char *href, char *out, size_t outsz)`
+  - `ci_prefix` (function, line 38) `static int ci_prefix(const char *s, const char *prefix)`
+  - `classify_block` (function, line 62) `static ln_block_reason classify_block(const char *ref)`
+  - `file_dir_len` (function, line 69) `static size_t file_dir_len(const char *base)`
+  - `last_seg_is_dotdot` (function, line 79) `static int last_seg_is_dotdot(const char *body, size_t blen)`
+  - `append_seg` (function, line 86) `static int append_seg(char *body, size_t bodysz, size_t *blen,
+                      const char *...`
+  - `pop_seg` (function, line 98) `static void pop_seg(char *body, size_t *blen)`
+  - `resolve_file` (function, line 149) `static int resolve_file(const char *base, const char *ref, char *out, size_t outsz)`
+  - `ln_resolve` (function, line 172) `ln_status ln_resolve(const char *base, const char *href, ln_result *out)`
+  - `ln_block_reason_text` (function, line 241) `const char *ln_block_reason_text(ln_block_reason reason)`
+- Depends on: `include/link_nav.h`, `include/url.h`
+
+## src/link_preview.c
+- Doc: link_preview -- the status-strip description of a hovered link (spec/link_preview.md).
+- Layer: utility
+- Language: c
+- Symbols:
+  - `lp_sink` (struct, line 12)
+  - `put_raw` (function, line 17) `static void put_raw(lp_sink *s, const char *src, size_t n)`
+  - `put_escaped` (function, line 22) `static void put_escaped(lp_sink *s, const char *src, size_t n)`
+  - `host_span` (function, line 37) `static void host_span(const char *s, size_t n, size_t *off, size_t *len)`
+  - `fit` (function, line 64) `static void fit(const char *s, size_t n, size_t hoff, size_t hlen, lp_preview *out)`
+  - `frag_free_len` (function, line 100) `static size_t frag_free_len(const char *base)`
+  - `lp_describe` (function, line 105) `lp_status lp_describe(const char *base, const char *href, lp_preview *out)`
+- Depends on: `include/link_nav.h`, `include/link_preview.h`
+
 ## src/link_sheets.c
 - Doc: has_token: struct lks_set { lks_entry e[LKS_MAX]; size_t    n; uint32_t  next_id; }; static char...
 - Layer: utility

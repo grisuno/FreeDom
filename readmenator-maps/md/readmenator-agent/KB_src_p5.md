@@ -179,18 +179,22 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   ...`
   - `xm_close` (function, line 72) `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out)`
   - `drop_where` (function, line 85) `static size_t drop_where(xm_router *x, int bg, uint32_t uid, uint16_t ext, xm_req *out, size_t cap)`
-  - `xm_gone` (function, line 100) `size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)`
-  - `xm_bg_gone` (function, line 105) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)`
-  - `xm_live` (function, line 109) `size_t xm_live(const xm_router *x)`
-  - `deliver` (function, line 118) `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n,
+  - `xm_gone` (function, line 107) `size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)`
+  - `xm_bg_gone` (function, line 112) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)`
+  - `xm_ports_live` (function, line 116) `size_t xm_ports_live(const xm_router *x)`
+  - `port_of_window` (function, line 123) `static xm_port *port_of_window(xm_router *x, uint32_t uid, uint16_t ext, uint64_t local)`
+  - `port_of_bg` (function, line 129) `static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t id)`
+  - `xm_live` (function, line 135) `size_t xm_live(const xm_router *x)`
+  - `deliver` (function, line 144) `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n,
 ...`
-  - `json_str` (function, line 137) `static size_t json_str(const char *s, char *out, size_t cap)`
-  - `xm_from_window` (function, line 157) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,
+  - `json_str` (function, line 163) `static size_t json_str(const char *s, char *out, size_t cap)`
+  - `sender_json` (function, line 184) `static size_t sender_json(const xm_sender *s, char *out, size_t cap)`
+  - `xm_from_window` (function, line 192) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,
    ...`
-  - `xm_from_bg` (function, line 184) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)`
-  - `xm_notice` (function, line 210) `int xm_notice(const xm_req *q, xm_delivery *out)`
-  - `xm_delivery_free` (function, line 215) `void xm_delivery_free(xm_delivery *d)`
-  - `XM_URL_JSON` (macro, line 155) `#define XM_URL_JSON`
+  - `xm_from_bg` (function, line 234) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)`
+  - `xm_notice` (function, line 269) `int xm_notice(const xm_req *q, xm_delivery *out)`
+  - `xm_delivery_free` (function, line 278) `void xm_delivery_free(xm_delivery *d)`
+  - `XM_URL_JSON` (macro, line 181) `#define XM_URL_JSON`
 - Depends on: `include/ext_msg.h`
 
 ## src/ext_persist.c
@@ -479,22 +483,6 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `_POSIX_C_SOURCE` (macro, line 1) `#define _POSIX_C_SOURCE`
   - `FH_SERIAL_BASE` (macro, line 88) `#define FH_SERIAL_BASE`
 - Depends on: `include/frame_broker.h`, `include/frame_host.h`, `include/freebug.h`, `include/req_meta.h`, `include/video_scan.h`, `include/webext_store.h`
-
-## src/freebug.c
-- Layer: utility
-- Language: c
-- Symbols:
-  - `fb_buffer_init` (function, line 15) `void fb_buffer_init(fb_buffer *b)`
-  - `fb_buffer_push` (function, line 19) `int fb_buffer_push(fb_buffer *b, int level, const char *text, size_t len)`
-  - `fb_buffer_push_loc` (function, line 23) `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len,
-                   ...`
-  - `fb_buffer_reset` (function, line 78) `void fb_buffer_reset(fb_buffer *b)`
-  - `fb_buffer_free` (function, line 91) `void fb_buffer_free(fb_buffer *b)`
-  - `fb_buffer_count` (function, line 101) `size_t fb_buffer_count(const fb_buffer *b)`
-  - `fb_buffer_at` (function, line 105) `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)`
-  - `fb_level_name` (function, line 110) `const char *fb_level_name(int level)`
-  - `whole` (function, line 5) `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);`
-- Depends on: `include/freebug.h`
 
 
 Next: [KB_src_p6.md](KB_src_p6.md)

@@ -2898,6 +2898,7 @@
 - [`icon_atom_box`](modules/gui.bui_shared.h.md#icon_atom_box) function in `gui/bui_shared.h`
 - [`id`](modules/include.ext_api.h.md#id) type_alias in `include/ext_api.h`
 - [`id`](modules/include.ext_msg.h.md#id) type_alias in `include/ext_msg.h`
+- [`id`](modules/include.ext_msg.h.md#id) type_alias in `include/ext_msg.h`
 - [`id`](modules/include.link_sheets.h.md#id) type_alias in `include/link_sheets.h`
 - [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
 - [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
@@ -4913,6 +4914,7 @@
 - [`pseudo_key`](modules/src.page_view_internal.h.md#pseudo_key) function in `src/page_view_internal.h`
 - [`pseudo_key`](modules/src.pv_style.c.md#pseudo_key) function in `src/pv_style.c`
 - [`pseudo_text_style`](modules/src.page_view_internal.h.md#pseudo_text_style) function in `src/page_view_internal.h`
+- [`pshadow`](modules/fuzz.fuzz_ext_msg.c.md#pshadow) struct in `fuzz/fuzz_ext_msg.c`
 - [`psl_exceptions`](modules/include.psl_data.h.md#psl_exceptions) variable in `include/psl_data.h`
 - [`psl_exceptions_n`](modules/include.psl_data.h.md#psl_exceptions_n) variable in `include/psl_data.h`
 - [`psl_rules`](modules/include.psl_data.h.md#psl_rules) variable in `include/psl_data.h`
@@ -7127,9 +7129,11 @@
 - [`xm_init`](modules/src.ext_msg.c.md#xm_init) function in `src/ext_msg.c`
 - [`xm_live`](modules/include.ext_msg.h.md#xm_live) function in `include/ext_msg.h`
 - [`xm_live`](modules/src.ext_msg.c.md#xm_live) function in `src/ext_msg.c`
+- [`XM_MAX_GONE`](modules/include.ext_msg.h.md#xm_max_gone) macro in `include/ext_msg.h`
 - [`XM_MAX_ID`](modules/include.ext_msg.h.md#xm_max_id) macro in `include/ext_msg.h`
 - [`XM_MAX_MSG`](modules/include.ext_msg.h.md#xm_max_msg) macro in `include/ext_msg.h`
 - [`XM_MAX_PENDING`](modules/include.ext_msg.h.md#xm_max_pending) macro in `include/ext_msg.h`
+- [`XM_MAX_PORTS`](modules/include.ext_msg.h.md#xm_max_ports) macro in `include/ext_msg.h`
 - [`xm_notice`](modules/include.ext_msg.h.md#xm_notice) function in `include/ext_msg.h`
 - [`xm_notice`](modules/src.ext_msg.c.md#xm_notice) function in `src/ext_msg.c`
 - [`xm_open`](modules/include.ext_msg.h.md#xm_open) function in `include/ext_msg.h`
@@ -7137,6 +7141,9 @@
 - [`xm_parse`](modules/include.ext_msg.h.md#xm_parse) function in `include/ext_msg.h`
 - [`xm_parse`](modules/src.ext_msg.c.md#xm_parse) function in `src/ext_msg.c`
 - [`xm_parsed`](modules/include.ext_msg.h.md#xm_parsed) struct in `include/ext_msg.h`
+- [`xm_port`](modules/include.ext_msg.h.md#xm_port) struct in `include/ext_msg.h`
+- [`xm_ports_live`](modules/include.ext_msg.h.md#xm_ports_live) function in `include/ext_msg.h`
+- [`xm_ports_live`](modules/src.ext_msg.c.md#xm_ports_live) function in `src/ext_msg.c`
 - [`xm_req`](modules/include.ext_msg.h.md#xm_req) struct in `include/ext_msg.h`
 - [`xm_router`](modules/include.ext_msg.h.md#xm_router) struct in `include/ext_msg.h`
 - [`xm_sender`](modules/include.ext_msg.h.md#xm_sender) struct in `include/ext_msg.h`

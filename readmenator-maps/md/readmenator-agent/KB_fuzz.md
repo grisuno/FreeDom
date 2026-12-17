@@ -190,13 +190,18 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Depends on: `include/css.h`, `include/ext_api.h`, `include/json_lite.h`
 
 ## fuzz/fuzz_ext_msg.c
+- Doc: pshadow: #include "ext_msg.h" typedef struct { uint64_t id, local; uint32_t from, to; uint16_t...
 - Layer: utility
 - Language: c
 - Symbols:
   - `shadow` (struct, line 14)
+  - `pshadow` (struct, line 26)
   - `find` (function, line 18) `static shadow *find(uint64_t id)`
   - `live` (function, line 23) `static size_t live(void)`
-  - `LLVMFuzzerTestOneInput` (function, line 25) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+  - `pwin` (function, line 30) `static pshadow *pwin(uint32_t uid, uint16_t ext, uint64_t local)`
+  - `pbg` (function, line 35) `static pshadow *pbg(uint16_t ext, uint64_t id)`
+  - `plive` (function, line 40) `static size_t plive(void)`
+  - `LLVMFuzzerTestOneInput` (function, line 42) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - Depends on: `include/ext_msg.h`
 
 ## fuzz/fuzz_fb_cmdline.c
@@ -484,15 +489,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 21) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/prefs.h`
-
-## fuzz/fuzz_req_meta.c
-- Doc: Request metadata (spec/req_meta.md) over two hostile URLs.
-- Layer: utility
-- Language: c
-- Symbols:
-  - `check_value` (function, line 10) `static void check_value(const char *v)`
-  - `LLVMFuzzerTestOneInput` (function, line 19) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- Depends on: `include/req_meta.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

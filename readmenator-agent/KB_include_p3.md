@@ -321,37 +321,42 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`
 
 ## include/ext_msg.h
-- Doc: xm_parsed: #ifdef __cplusplus #error "Freedom is C11 only" #endif #include <stddef.h> #include...
+- Doc: xm_parsed: #error "Freedom is C11 only" #endif #include <stddef.h> #include <stdint.h> #define...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `xm_parsed` (struct, line 21)
-  - `xm_req` (struct, line 38)
-  - `xm_router` (struct, line 47)
-  - `xm_delivery` (struct, line 78)
-  - `xm_sender` (struct, line 87)
-  - `kind` (type_alias, line 21) `typedef struct xm_parsed { char kind;`
-  - `id` (type_alias, line 37) `typedef struct xm_req { uint64_t id;`
-  - `r` (type_alias, line 46) `typedef struct xm_router { xm_req r[XM_MAX_PENDING];`
-  - `to_bg` (type_alias, line 78) `typedef struct xm_delivery { int to_bg;`
-  - `uid` (type_alias, line 87) `typedef struct xm_sender { uint32_t uid;`
-  - `xm_parse` (function, line 30) `int xm_parse(const char *d, size_t len, xm_parsed *out);`
-  - `xm_format` (function, line 34) `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);`
-  - `xm_init` (function, line 52) `void xm_init(xm_router *x);`
-  - `xm_open` (function, line 56) `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);`
-  - `xm_close` (function, line 62) `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);`
-  - `out` (function, line 65) `* answer is closed and copied to out (up to cap) so the asker can be told. Returns the count * copied. */ size_t...`
-  - `xm_bg_gone` (function, line 70) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);`
-  - `xm_live` (function, line 72) `size_t xm_live(const xm_router *x);`
-  - `xm_from_window` (function, line 98) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
-  - `xm_from_bg` (function, line 102) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
-  - `xm_notice` (function, line 105) `int xm_notice(const xm_req *q, xm_delivery *out);`
-  - `xm_delivery_free` (function, line 107) `void xm_delivery_free(xm_delivery *d);`
+  - `xm_parsed` (struct, line 23)
+  - `xm_req` (struct, line 42)
+  - `xm_port` (struct, line 52)
+  - `xm_router` (struct, line 59)
+  - `xm_delivery` (struct, line 92)
+  - `xm_sender` (struct, line 101)
+  - `kind` (type_alias, line 23) `typedef struct xm_parsed { char kind;`
+  - `id` (type_alias, line 41) `typedef struct xm_req { uint64_t id;`
+  - `id` (type_alias, line 52) `typedef struct xm_port { uint64_t id;`
+  - `r` (type_alias, line 58) `typedef struct xm_router { xm_req r[XM_MAX_PENDING];`
+  - `to_bg` (type_alias, line 92) `typedef struct xm_delivery { int to_bg;`
+  - `uid` (type_alias, line 101) `typedef struct xm_sender { uint32_t uid;`
+  - `xm_parse` (function, line 32) `int xm_parse(const char *d, size_t len, xm_parsed *out);`
+  - `xm_format` (function, line 36) `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);`
+  - `xm_init` (function, line 65) `void xm_init(xm_router *x);`
+  - `xm_open` (function, line 69) `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);`
+  - `xm_close` (function, line 75) `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);`
+  - `out` (function, line 78) `* answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and...`
+  - `xm_bg_gone` (function, line 83) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);`
+  - `xm_live` (function, line 85) `size_t xm_live(const xm_router *x);`
+  - `xm_ports_live` (function, line 86) `size_t xm_ports_live(const xm_router *x);`
+  - `xm_from_window` (function, line 112) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
+  - `xm_from_bg` (function, line 116) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
+  - `xm_notice` (function, line 120) `int xm_notice(const xm_req *q, xm_delivery *out);`
+  - `xm_delivery_free` (function, line 122) `void xm_delivery_free(xm_delivery *d);`
   - `FREEDOM_EXT_MSG_H` (macro, line 2) `#define FREEDOM_EXT_MSG_H`
   - `XM_MAX_MSG` (macro, line 15) `#define XM_MAX_MSG`
   - `XM_MAX_PENDING` (macro, line 16) `#define XM_MAX_PENDING`
   - `XM_MAX_ID` (macro, line 17) `#define XM_MAX_ID`
   - `XM_BG_UID` (macro, line 18) `#define XM_BG_UID`
+  - `XM_MAX_PORTS` (macro, line 19) `#define XM_MAX_PORTS`
+  - `XM_MAX_GONE` (macro, line 20) `#define XM_MAX_GONE`
 - Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/test_ext_msg.c`, `tests/test_webext.c`
 
 ## include/ext_persist.h
@@ -437,61 +442,6 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `FT_QUERY_MAX` (macro, line 17) `#define FT_QUERY_MAX`
   - `FT_MATCH_MAX` (macro, line 18) `#define FT_MATCH_MAX`
 - Imported by: `fuzz/fuzz_find_text.c`, `gui/bui_window.h`, `src/find_text.c`, `tests/test_find_text.c`
-
-## include/flex_layout.h
-- Doc: fx_item: Upper bound on items per flex line / grid columns.
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `fx_item` (struct, line 40)
-  - `fx_result` (struct, line 52)
-  - `fx_area_map` (struct, line 170)
-  - `fx_float_rect` (struct, line 250)
-  - `fx_justify` (enum, line 30)
-  - `fx_status` (enum, line 57)
-  - `basis` (type_alias, line 40) `typedef struct fx_item { double basis;`
-  - `pos` (type_alias, line 52) `typedef struct fx_result { double pos;`
-  - `cols` (type_alias, line 170) `typedef struct fx_area_map { int rows, cols;`
-  - `bottom` (type_alias, line 250) `typedef struct fx_float_rect { double top, bottom;`
-  - `fx_hypothetical` (function, line 49) `double fx_hypothetical(double basis, double min, double max);`
-  - `size` (function, line 64) `* content size (px);`
-  - `out` (function, line 66) `* fx_result to out (caller-owned). n == 0 is a no-op (out may be NULL). */ fx_status fx_flex_line(const fx_item...`
-  - `fx_grid_cell` (function, line 78) `void fx_grid_cell(size_t index, size_t ncols, size_t *row, size_t *col);`
-  - `shrunk` (function, line 97) `* shrunk (the grid overflows). minv NULL = all zero. Same errors otherwise. */ fx_status...`
-  - `number` (function, line 122) `* line number (negative counts from the end). */ #define FX_GL_AUTO 0 #define FX_GL_SPAN_BASE (1 << 20) #define...`
-  - `fx_grid_line_parse` (function, line 133) `int fx_grid_line_parse(const char *v, int *start, int *end);`
-  - `fx_grid_line_resolve` (function, line 138) `void fx_grid_line_resolve(int start, int end, int ntracks, int *pos0, int *span);`
-  - `fx_autofill_count` (function, line 145) `size_t fx_autofill_count(double avail, double gap, double minw);`
-  - `fx_grid_column_count` (function, line 155) `int fx_grid_column_count(int flow, int cols, int rows, size_t items);`
-  - `fx_grid_area_hash` (function, line 179) `unsigned fx_grid_area_hash(const char *name);`
-  - `offset` (function, line 197) `* offset (from the content start, clamped to >= 0) to out_x[n]. The band does NOT wrap * (v1): an item that would...`
-  - `required` (function, line 210) `* out_row is required (NULL with n > 0 yields FX_ERR_NULL_ARG);`
-  - `widths` (function, line 220) `* the OUTER widths (width + ml + mr, clamped >= 0, so a negative margin narrows * the slot and a positive one widens...`
-  - `stored` (function, line 234) `* stored (a % width travels as per-mille: half a per-mille of its basis). An item * still fits a row when the...`
-  - `FX_ERR_NULL_ARG` (function, line 264) `* Returns FX_ERR_NULL_ARG (a required pointer NULL with n > 0), FX_ERR_RANGE * (negative h/avail, or n > FX_MAX_ITEMS);`
-  - `space` (function, line 270) `* line order: positive free space (avail - sizes - gaps) is split equally among every * auto margin...`
-  - `fx_auto_min_size` (function, line 301) `double fx_auto_min_size(double min_content, double basis, double author_min, int scroll_container);`
-  - `fx_justify_name` (function, line 357) `const char *fx_justify_name(fx_justify j);`
-  - `height` (function, line 363) `* used height (h_out);`
-  - `it` (function, line 380) `* children that claim it (spec/flex_layout.md, tanda 44): proportionally to * grow[i] (x100) when any grows, else...`
-  - `win` (function, line 388) `* margins win (both = centre, left only = end);`
-  - `fx_cross_offset` (function, line 390) `double fx_cross_offset(double avail, double w, int align, int mauto_l, int mauto_r);`
-  - `FREEDOM_FLEX_LAYOUT_H` (macro, line 2) `#define FREEDOM_FLEX_LAYOUT_H`
-  - `FX_MAX_ITEMS` (macro, line 28) `#define FX_MAX_ITEMS`
-  - `FX_GL_AUTO` (macro, line 123) `#define FX_GL_AUTO`
-  - `FX_GL_SPAN_BASE` (macro, line 124) `#define FX_GL_SPAN_BASE`
-  - `FX_GL_SPAN_MAX` (macro, line 125) `#define FX_GL_SPAN_MAX`
-  - `FX_GL_LINE_MAX` (macro, line 126) `#define FX_GL_LINE_MAX`
-  - `FX_GRID_COLS_MAX` (macro, line 148) `#define FX_GRID_COLS_MAX`
-  - `FX_AREA_MAX_ROWS` (macro, line 162) `#define FX_AREA_MAX_ROWS`
-  - `FX_AREA_MAX_COLS` (macro, line 163) `#define FX_AREA_MAX_COLS`
-  - `FX_AREA_MAX_CELLS` (macro, line 164) `#define FX_AREA_MAX_CELLS`
-  - `FX_AREA_NAME_MAX` (macro, line 165) `#define FX_AREA_NAME_MAX`
-  - `FX_FLOAT_MIN_LINE` (macro, line 244) `#define FX_FLOAT_MIN_LINE`
-  - `FX_MAX_COLUMNS` (macro, line 306) `#define FX_MAX_COLUMNS`
-  - `FX_MAUTO_TOP` (macro, line 373) `#define FX_MAUTO_TOP`
-  - `FX_MAUTO_BOTTOM` (macro, line 374) `#define FX_MAUTO_BOTTOM`
-- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_grid_minmax.c`, `include/box_tree.h`, `src/css_internal.h`, `src/dom_debug.c`, `src/flex_layout.c`, `src/page_view_internal.h`, `src/tab_internal.h`, `tests/test_css.c`, `tests/test_dom_debug.c`, `tests/test_flex_layout.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

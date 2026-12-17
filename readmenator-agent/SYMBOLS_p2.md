@@ -3,15 +3,19 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `fetch_job_free` | function | `gui/bui_fetch.c:19` | `void fetch_job_free(fetch_job *j)` |
+| `fetch_launch` | function | `gui/bui_fetch.c:124` | `int fetch_launch(browser_window *w, const char *url, const sf_config *cfg,                       ...` |
+| `fetch_thread` | function | `gui/bui_fetch.c:54` | `static void *fetch_thread(void *arg)` |
+| `fill_canvas_slot` | function | `gui/bui_fetch.c:288` | `void fill_canvas_slot(const rd_doc *doc, const rd_block *b, ui_image *slot)` |
 | `foldback_session_cookies` | function | `gui/bui_fetch.c:592` | `static void foldback_session_cookies(const char *url, const char *jar)` |
-| `fonts_drop` | function | `gui/bui_fetch.c:771` | `void fonts_drop(pgl_fonts *f)` |
-| `fonts_sync` | function | `gui/bui_fetch.c:780` | `void fonts_sync(browser_window *w)` |
+| `fonts_drop` | function | `gui/bui_fetch.c:772` | `void fonts_drop(pgl_fonts *f)` |
+| `fonts_sync` | function | `gui/bui_fetch.c:781` | `void fonts_sync(browser_window *w)` |
 | `frame_image_ask` | function | `gui/bui_fetch.c:313` | `static void frame_image_ask(browser_window *w, const char *href)` |
-| `gui_load_free` | function | `gui/bui_fetch.c:689` | `static void gui_load_free(gui_load *g)` |
-| `gui_load_new` | function | `gui/bui_fetch.c:703` | `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)` |
+| `gui_load_free` | function | `gui/bui_fetch.c:690` | `static void gui_load_free(gui_load *g)` |
+| `gui_load_new` | function | `gui/bui_fetch.c:704` | `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)` |
 | `gui_seed_extensions` | function | `gui/bui_fetch.c:534` | `void gui_seed_extensions(browser_window *w, tab *t, const char *url)` |
-| `gui_viewport_w` | function | `gui/bui_fetch.c:664` | `int gui_viewport_w(const browser_window *w)` |
-| `identity_load` | function | `gui/bui_fetch.c:1132` | `void identity_load(browser_window *w)` |
+| `gui_viewport_w` | function | `gui/bui_fetch.c:665` | `int gui_viewport_w(const browser_window *w)` |
+| `identity_load` | function | `gui/bui_fetch.c:1133` | `void identity_load(browser_window *w)` |
 | `image_ask` | function | `gui/bui_fetch.c:326` | `void image_ask(browser_window *w, const char *href, int *state)` |
 | `is_canvas_href` | function | `gui/bui_fetch.c:284` | `int is_canvas_href(const char *href)` |
 | `is_frame_href` | function | `gui/bui_fetch.c:281` | `int is_frame_href(const char *href)` |
@@ -23,22 +27,22 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `page_images` | function | `gui/bui_fetch.c:306` | `static il_loader *page_images(browser_window *w)` |
 | `page_js_host_allowlisted` | function | `gui/bui_fetch.c:500` | `int page_js_host_allowlisted(const browser_window *w)` |
 | `page_wc` | function | `gui/bui_fetch.c:521` | `wc_caps page_wc(const browser_window *w)` |
-| `post_preview` | function | `gui/bui_fetch.c:973` | `static void post_preview(void *ctx, char *title, pv_view *view)` |
+| `post_preview` | function | `gui/bui_fetch.c:974` | `static void post_preview(void *ctx, char *title, pv_view *view)` |
 | `records` | function | `gui/bui_fetch.c:3` | `* completion records (spec/page_load.md, spec/image_loader.md). */ #define _GNU_SOURCE #include "bui_shared.h"...` |
-| `render_current` | function | `gui/bui_fetch.c:1023` | `void render_current(browser_window *w)` |
-| `render_current_ex` | function | `gui/bui_fetch.c:960` | `void render_current_ex(browser_window *w, int allow_js_nav)` |
-| `schedule_js_tick` | function | `gui/bui_fetch.c:678` | `void schedule_js_tick(browser_window *w, int next_ms)` |
+| `render_current` | function | `gui/bui_fetch.c:1024` | `void render_current(browser_window *w)` |
+| `render_current_ex` | function | `gui/bui_fetch.c:961` | `void render_current_ex(browser_window *w, int allow_js_nav)` |
+| `schedule_js_tick` | function | `gui/bui_fetch.c:679` | `void schedule_js_tick(browser_window *w, int next_ms)` |
 | `seed_local_storage` | function | `gui/bui_fetch.c:567` | `void seed_local_storage(browser_window *w, tab *t, int trusted)` |
 | `seed_session_cookies` | function | `gui/bui_fetch.c:543` | `void seed_session_cookies(tab *t, int trusted, const char *url)` |
-| `show_busy` | function | `gui/bui_fetch.c:1056` | `void show_busy(browser_window *w)` |
-| `show_fetch_error` | function | `gui/bui_fetch.c:1065` | `void show_fetch_error(browser_window *w, const char *url, sf_status ss,                          ...` |
-| `show_images` | function | `gui/bui_fetch.c:824` | `void show_images(browser_window *w)` |
-| `stage_launch` | function | `gui/bui_fetch.c:760` | `static int stage_launch(browser_window *w, fetch_job *j)` |
-| `stage_thread` | function | `gui/bui_fetch.c:752` | `static void *stage_thread(void *arg)` |
+| `show_busy` | function | `gui/bui_fetch.c:1057` | `void show_busy(browser_window *w)` |
+| `show_fetch_error` | function | `gui/bui_fetch.c:1066` | `void show_fetch_error(browser_window *w, const char *url, sf_status ss,                          ...` |
+| `show_images` | function | `gui/bui_fetch.c:825` | `void show_images(browser_window *w)` |
+| `stage_launch` | function | `gui/bui_fetch.c:761` | `static int stage_launch(browser_window *w, fetch_job *j)` |
+| `stage_thread` | function | `gui/bui_fetch.c:753` | `static void *stage_thread(void *arg)` |
 | `string` | function | `gui/bui_fetch.c:427` | `* or an empty string (unset, blocked, or off by caps.images), so there is no * decision to re-check, unlike...` |
 | `toggle` | function | `gui/bui_fetch.c:489` | `* No network: a capability toggle (images/CSS) re-renders from cache. Does nothing * when there is no cached source...` |
 | `wc_derive` | function | `gui/bui_fetch.c:522` | `return wc_derive((wc_input)` |
-| `window` | function | `gui/bui_fetch.c:713` | `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...` |
+| `window` | function | `gui/bui_fetch.c:714` | `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...` |
 | `_GNU_SOURCE` | macro | `gui/bui_flow.c:6` | `#define _GNU_SOURCE` |
 | `block` | function | `gui/bui_flow.c:3` | `* style of a block (CSS 2.1 9.4.2, 10.8). */ #define _GNU_SOURCE #include "bui_shared.h" /* Places the words of text...` |
 | `block_text_style` | function | `gui/bui_flow.c:773` | `void block_text_style(const browser_window *w, const ui_theme *th, const rd_block *b,            ...` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `set_page_url` | function | `gui/bui_nav.c:111` | `void set_page_url(browser_window *w, const char *url)` |
 | `settle_page` | function | `gui/bui_nav.c:903` | `void settle_page(browser_window *w)` |
 | `sf_ws_url_check` | function | `gui/bui_nav.c:210` | `&& sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 &&...` |
-| `split3` | function | `gui/bui_nav.c:477` | `static int split3(const char *d, size_t n, size_t *hl, const char **pp, size_t *pl,              ...` |
-| `tab_index_of_uid` | function | `gui/bui_nav.c:325` | `int tab_index_of_uid(const browser_window *w, uint32_t uid)` |
-| `tab_new_from_page` | function | `gui/bui_nav.c:38` | `static void tab_new_from_page(browser_window *w, const char *url, nav_cause why)` |
-| `tab_top_url` | function | `gui/bui_nav.c:335` | `static const char *tab_top_url(const browser_window *w, int idx)` |
 
 Next: [SYMBOLS_p3.md](SYMBOLS_p3.md)

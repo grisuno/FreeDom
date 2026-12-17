@@ -391,6 +391,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`hp_stylesheet`](modules/include.html_parse.h.md#hp_stylesheet) struct in `include/html_parse.h`
 - [`id`](modules/include.ext_api.h.md#id) type_alias in `include/ext_api.h`
 - [`id`](modules/include.ext_msg.h.md#id) type_alias in `include/ext_msg.h`
+- [`id`](modules/include.ext_msg.h.md#id) type_alias in `include/ext_msg.h`
 - [`id`](modules/include.link_sheets.h.md#id) type_alias in `include/link_sheets.h`
 - [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
 - [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
@@ -653,6 +654,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`profile_status`](modules/include.profile.h.md#profile_status) enum in `include/profile.h`
 - [`css_drop.prop`](modules/include.css.h.md#css_drop-prop) type_alias in `include/css.h`
 - [`prop`](modules/include.css_decl.h.md#prop) type_alias in `include/css_decl.h`
+- [`pshadow`](modules/fuzz.fuzz_ext_msg.c.md#pshadow) struct in `fuzz/fuzz_ext_msg.c`
 - [`pt_stage_stats`](modules/include.perf_trace.h.md#pt_stage_stats) struct in `include/perf_trace.h`
 - [`pt_trace`](modules/include.perf_trace.h.md#pt_trace) struct in `include/perf_trace.h`
 - [`ptrmap`](modules/src.dom.c.md#ptrmap) struct in `src/dom.c`
@@ -968,6 +970,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`xl_job`](modules/src.xfer_loop.c.md#xl_job) struct in `src/xfer_loop.c`
 - [`xm_delivery`](modules/include.ext_msg.h.md#xm_delivery) struct in `include/ext_msg.h`
 - [`xm_parsed`](modules/include.ext_msg.h.md#xm_parsed) struct in `include/ext_msg.h`
+- [`xm_port`](modules/include.ext_msg.h.md#xm_port) struct in `include/ext_msg.h`
 - [`xm_req`](modules/include.ext_msg.h.md#xm_req) struct in `include/ext_msg.h`
 - [`xm_router`](modules/include.ext_msg.h.md#xm_router) struct in `include/ext_msg.h`
 - [`xm_sender`](modules/include.ext_msg.h.md#xm_sender) struct in `include/ext_msg.h`

@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `dom_mutation_count` | function | `src/dom.c:349` | `uint64_t dom_mutation_count(const dom_index *idx)` |
+| `dom_native_node` | function | `src/dom.c:1138` | `const void *dom_native_node(const dom_index *idx, dom_node_id node)` |
+| `dom_next_sibling` | function | `src/dom.c:620` | `dom_node_id dom_next_sibling(const dom_index *idx, dom_node_id node)` |
+| `dom_node_at` | function | `src/dom.c:597` | `dom_node_id dom_node_at(const dom_index *idx, size_t position)` |
+| `dom_node_count` | function | `src/dom.c:357` | `size_t dom_node_count(const dom_index *idx)` |
+| `dom_node_kind` | function | `src/dom.c:1100` | `int dom_node_kind(const dom_index *idx, dom_node_id node)` |
+| `dom_note_repaint` | function | `src/dom.c:353` | `void dom_note_repaint(dom_index *idx)` |
+| `dom_parent` | function | `src/dom.c:602` | `dom_node_id dom_parent(const dom_index *idx, dom_node_id node)` |
+| `dom_precedes` | function | `src/dom.c:592` | `int dom_precedes(const dom_index *idx, dom_node_id a, dom_node_id b)` |
 | `dom_query_selector` | function | `src/dom.c:542` | `dom_node_id dom_query_selector(const dom_index *idx, dom_node_id root,                           ...` |
 | `dom_query_selector_all` | function | `src/dom.c:551` | `size_t dom_query_selector_all(const dom_index *idx, dom_node_id root,                            ...` |
 | `dom_remove_attribute` | function | `src/dom.c:857` | `dom_status dom_remove_attribute(dom_index *idx, dom_node_id node, const char *name)` |
@@ -174,23 +183,27 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `xh_group_take` | function | `src/ext_host.c:267` | `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)` |
 | `xh_host` | struct | `src/ext_host.c:24` | `` |
 | `xh_msg` | struct | `src/ext_host.c:22` | `` |
-| `XM_URL_JSON` | macro | `src/ext_msg.c:155` | `#define XM_URL_JSON` |
-| `deliver` | function | `src/ext_msg.c:118` | `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n, ...` |
+| `XM_URL_JSON` | macro | `src/ext_msg.c:181` | `#define XM_URL_JSON` |
+| `deliver` | function | `src/ext_msg.c:144` | `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n, ...` |
 | `drop_where` | function | `src/ext_msg.c:85` | `static size_t drop_where(xm_router *x, int bg, uint32_t uid, uint16_t ext, xm_req *out, size_t cap)` |
-| `json_str` | function | `src/ext_msg.c:137` | `static size_t json_str(const char *s, char *out, size_t cap)` |
+| `json_str` | function | `src/ext_msg.c:163` | `static size_t json_str(const char *s, char *out, size_t cap)` |
 | `kind_ok` | function | `src/ext_msg.c:11` | `static int kind_ok(char k)` |
-| `xm_bg_gone` | function | `src/ext_msg.c:105` | `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)` |
+| `port_of_bg` | function | `src/ext_msg.c:129` | `static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t id)` |
+| `port_of_window` | function | `src/ext_msg.c:123` | `static xm_port *port_of_window(xm_router *x, uint32_t uid, uint16_t ext, uint64_t local)` |
+| `sender_json` | function | `src/ext_msg.c:184` | `static size_t sender_json(const xm_sender *s, char *out, size_t cap)` |
+| `xm_bg_gone` | function | `src/ext_msg.c:112` | `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)` |
 | `xm_close` | function | `src/ext_msg.c:72` | `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out)` |
-| `xm_delivery_free` | function | `src/ext_msg.c:215` | `void xm_delivery_free(xm_delivery *d)` |
+| `xm_delivery_free` | function | `src/ext_msg.c:278` | `void xm_delivery_free(xm_delivery *d)` |
 | `xm_format` | function | `src/ext_msg.c:36` | `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap)` |
-| `xm_from_bg` | function | `src/ext_msg.c:184` | `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)` |
-| `xm_from_window` | function | `src/ext_msg.c:157` | `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,    ...` |
-| `xm_gone` | function | `src/ext_msg.c:100` | `size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)` |
+| `xm_from_bg` | function | `src/ext_msg.c:234` | `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)` |
+| `xm_from_window` | function | `src/ext_msg.c:192` | `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,    ...` |
+| `xm_gone` | function | `src/ext_msg.c:107` | `size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)` |
 | `xm_init` | function | `src/ext_msg.c:47` | `void xm_init(xm_router *x)` |
-| `xm_live` | function | `src/ext_msg.c:109` | `size_t xm_live(const xm_router *x)` |
-| `xm_notice` | function | `src/ext_msg.c:210` | `int xm_notice(const xm_req *q, xm_delivery *out)` |
+| `xm_live` | function | `src/ext_msg.c:135` | `size_t xm_live(const xm_router *x)` |
+| `xm_notice` | function | `src/ext_msg.c:269` | `int xm_notice(const xm_req *q, xm_delivery *out)` |
 | `xm_open` | function | `src/ext_msg.c:51` | `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local,   ...` |
 | `xm_parse` | function | `src/ext_msg.c:13` | `int xm_parse(const char *d, size_t len, xm_parsed *out)` |
+| `xm_ports_live` | function | `src/ext_msg.c:116` | `size_t xm_ports_live(const xm_router *x)` |
 | `path_of` | function | `src/ext_persist.c:33` | `static int path_of(const char *dir, const uint8_t key[LS_KEY_LEN], const char *id, char *p, size_...` |
 | `xp_file_name` | function | `src/ext_persist.c:16` | `int xp_file_name(const uint8_t key[LS_KEY_LEN], const char *ext_id, char out[XP_NAME_LEN + 1])` |
 | `xp_free` | function | `src/ext_persist.c:66` | `void xp_free(uint8_t *buf, size_t len)` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `gpu_exec_run` | function | `src/gpu_exec.c:293` | `int gpu_exec_run(gpu_exec *x, const uint8_t *s, size_t len, uint8_t **r, size_t *rn, size_t *rcap)` |
 | `has_ext` | function | `src/gpu_exec.c:49` | `static int has_ext(const char *list, const char *name)` |
 | `live` | type_alias | `src/gpu_exec.c:30` | `typedef struct gctx { int live;` |
-| `loc` | type_alias | `src/gpu_exec.c:28` | `typedef struct ulocation { GLint loc;` |
-| `name_of` | function | `src/gpu_exec.c:233` | `static void name_of(const glw_cmd *m, char out[GLW_MAX_NAME + 1])` |
-| `obj` | function | `src/gpu_exec.c:157` | `static GLuint obj(gctx *c, int k, uint32_t id)` |
-| `present` | function | `src/gpu_exec.c:252` | `static int present(gctx *c, uint8_t **r, size_t *rn, size_t *rcap, uint32_t seq)` |
-| `process` | function | `src/gpu_exec.c:3` | `* the GPU process (or in-process in its test). Page ids are never GL names: each context maps * them through its own...` |
-| `raise_err` | function | `src/gpu_exec.c:154` | `static void raise_err(gctx *c, GLenum e)` |
-| `read_rgba` | function | `src/gpu_exec.c:239` | `static int read_rgba(gctx *c, GLint x0, GLint y0, uint32_t w, uint32_t h, int canvas, uint8_t **out)` |
-| `reply` | function | `src/gpu_exec.c:165` | `static int reply(uint8_t **r, size_t *n, size_t *cap, uint32_t seq, int32_t v, const void *b, uin...` |
-| `take_error` | function | `src/gpu_exec.c:286` | `static GLenum take_error(gctx *c)` |
-| `ulocation` | struct | `src/gpu_exec.c:29` | `` |
-| `_GNU_SOURCE` | macro | `src/gpu_proc.c:6` | `#define _GNU_SOURCE` |
-| `confine` | function | `src/gpu_proc.c:52` | `static int confine(void)` |
-| `denylist` | function | `src/gpu_proc.c:55` | `* seccomp denylist (no connect, bind, listen, accept, no non-AF_UNIX socket). */ (void)os_no_dump();` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

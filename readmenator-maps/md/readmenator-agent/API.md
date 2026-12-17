@@ -117,7 +117,10 @@ Depends on: `include/css.h`, `include/ext_api.h`, `include/json_lite.h`
 Depends on: `include/ext_msg.h`
 - `find` (function) `fuzz/fuzz_ext_msg.c:18` `static shadow *find(uint64_t id)`
 - `live` (function) `fuzz/fuzz_ext_msg.c:23` `static size_t live(void)`
-- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_msg.c:25` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- `pwin` (function) `fuzz/fuzz_ext_msg.c:30` `static pshadow *pwin(uint32_t uid, uint16_t ext, uint64_t local)`
+- `pbg` (function) `fuzz/fuzz_ext_msg.c:35` `static pshadow *pbg(uint16_t ext, uint64_t id)`
+- `plive` (function) `fuzz/fuzz_ext_msg.c:40` `static size_t plive(void)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_msg.c:42` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 
 ## fuzz/fuzz_fb_cmdline.c
 Depends on: `include/fb_cmdline.h`

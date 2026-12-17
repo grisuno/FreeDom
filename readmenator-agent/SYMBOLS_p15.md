@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `m_subtle_digest` | function | `src/js_env.c:184` | `static JSValue m_subtle_digest(JSContext *ctx, JSValueConst this_val,                            ...` |
+| `make_readback` | function | `src/js_env.c:579` | `static JSValue make_readback(JSContext *ctx, uint64_t key)` |
+| `monotonic_ms` | function | `src/js_env.c:44` | `static double monotonic_ms(void)` |
+| `override_date_now` | function | `src/js_env.c:535` | `static int override_date_now(JSContext *ctx, JSValueConst global, int exact)` |
+| `primitives` | function | `src/js_env.c:6` | `* the pure anti_fp primitives (one audited source of normalized constants);` |
+| `promote_to_getters` | function | `src/js_env.c:301` | `static int promote_to_getters(JSContext *ctx, JSValueConst vals, JSValueConst proto)` |
+| `reject_named` | function | `src/js_env.c:167` | `static JSValue reject_named(JSContext *ctx, const char *name, const char *msg)` |
+| `wall_clock_ms` | function | `src/js_env.c:38` | `static uint64_t wall_clock_ms(void)` |
+| `jev_install` | function | `src/js_event_model.c:158` | `int jev_install(js_context *jc)` |
+| `AbortController` | class | `src/js_event_target.c:55` | `` |
+| `EventTarget` | class | `src/js_event_target.c:39` | `` |
+| `jet_install` | function | `src/js_event_target.c:63` | `int jet_install(js_context *jc)` |
+| `_GNU_SOURCE` | macro | `src/js_events.c:6` | `#define _GNU_SOURCE` |
 | `jd_call_host` | function | `src/js_events.c:115` | `static int32_t jd_call_host(JSContext *jsctx, const char *name, int argc, JSValue *argv, int32_t ...` |
 | `jd_click_state` | struct | `src/js_events.c:26` | `` |
 | `jd_click_state_free` | function | `src/js_events.c:35` | `void jd_click_state_free(jd_click_state *s)` |
@@ -483,18 +496,5 @@ Previous: [SYMBOLS_p14.md](SYMBOLS_p14.md)
 | `player_close` | function | `src/mse_player.c:406` | `static void player_close(player *p)` |
 | `player_open` | function | `src/mse_player.c:421` | `static void player_open(player *p, int node)` |
 | `pts` | type_alias | `src/mse_player.c:30` | `typedef struct pic { int64_t pts;` |
-| `put` | function | `src/mse_player.c:179` | `static int put(int fd, uint8_t cmd, const void *p, size_t n)` |
-| `queue_pic` | function | `src/mse_player.c:280` | `static void queue_pic(track *k, pic c)` |
-| `queue_pic` | function | `src/mse_player.c:312` | `queue_pic(k, (pic)` |
-| `raw_pos` | function | `src/mse_player.c:83` | `static int64_t raw_pos(const player *p, uint64_t t)` |
-| `read_msg` | function | `src/mse_player.c:299` | `static int read_msg(track *k)` |
-| `reader_main` | function | `src/mse_player.c:338` | `static void *reader_main(void *arg)` |
-| `run` | function | `src/mse_player.c:92` | `static void run(player *p, int on, uint64_t t)` |
-| `scale_pcm` | function | `src/mse_player.c:237` | `static void scale_pcm(uint8_t *b, size_t len, int volume)` |
-| `seek` | function | `src/mse_player.c:396` | `static void seek(player *p, int64_t us)` |
-| `serve` | function | `src/mse_player.c:436` | `static void serve(msp_hub *h, const mw_req *q, mw_rep *rep)` |
-| `set_pos` | function | `src/mse_player.c:90` | `static void set_pos(player *p, int64_t us, uint64_t t)` |
-| `show` | function | `src/mse_player.c:130` | `static void show(player *p, track *k)` |
-| `step` | function | `src/mse_player.c:140` | `static void step(player *p, uint64_t t)` |
 
 Next: [SYMBOLS_p16.md](SYMBOLS_p16.md)

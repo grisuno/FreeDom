@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `FREEDOM_WIRE_IDENTITY_H` | macro | `include/wire_identity.h:2` | `#define FREEDOM_WIRE_IDENTITY_H` |
+| `WID_DC_LEN` | macro | `include/wire_identity.h:42` | `#define WID_DC_LEN` |
+| `WID_ECH_ENC` | macro | `include/wire_identity.h:36` | `#define WID_ECH_ENC` |
+| `WID_ECH_LEN` | macro | `include/wire_identity.h:39` | `#define WID_ECH_LEN` |
+| `WID_ECH_PAYLOAD` | macro | `include/wire_identity.h:37` | `#define WID_ECH_PAYLOAD` |
+| `WID_ECH_RANDOM` | macro | `include/wire_identity.h:38` | `#define WID_ECH_RANDOM` |
+| `WID_EXT_DELEGATED_CRED` | macro | `include/wire_identity.h:30` | `#define WID_EXT_DELEGATED_CRED` |
+| `WID_EXT_ECH` | macro | `include/wire_identity.h:31` | `#define WID_EXT_ECH` |
+| `WID_EXT_RECORD_SIZE_LIMIT` | macro | `include/wire_identity.h:29` | `#define WID_EXT_RECORD_SIZE_LIMIT` |
 | `WID_GROUPS` | macro | `include/wire_identity.h:22` | `#define WID_GROUPS` |
 | `WID_H2_CONN_WINDOW` | macro | `include/wire_identity.h:48` | `#define WID_H2_CONN_WINDOW` |
 | `WID_H2_MAX_HDRS` | macro | `include/wire_identity.h:49` | `#define WID_H2_MAX_HDRS` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p9.md](SYMBOLS_p9.md)
 | `interp_overflow` | function | `src/css.c:215` | `int interp_overflow(const char *v)` |
 | `interp_overflow_wrap` | function | `src/css.c:293` | `int interp_overflow_wrap(const char *v)` |
 | `interp_overscroll_behavior` | function | `src/css.c:839` | `int interp_overscroll_behavior(const char *v)` |
-| `interp_pointer_events` | function | `src/css.c:411` | `int interp_pointer_events(const char *v)` |
-| `interp_position` | function | `src/css.c:176` | `int interp_position(const char *v)` |
-| `interp_print_color_adjust` | function | `src/css.c:688` | `int interp_print_color_adjust(const char *v)` |
-| `interp_resize` | function | `src/css.c:809` | `int interp_resize(const char *v)` |
-| `interp_scroll_behavior` | function | `src/css.c:817` | `int interp_scroll_behavior(const char *v)` |
-| `interp_style` | function | `src/css.c:133` | `int interp_style(const char *v)` |
-| `interp_table_layout` | function | `src/css.c:349` | `int interp_table_layout(const char *v)` |
-| `interp_tabsize` | function | `src/css.c:165` | `int interp_tabsize(const char *v)` |
-| `interp_text_overflow` | function | `src/css.c:279` | `int interp_text_overflow(const char *v)` |
 
 Next: [SYMBOLS_p11.md](SYMBOLS_p11.md)

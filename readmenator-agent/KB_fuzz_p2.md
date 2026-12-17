@@ -1,6 +1,15 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_req_meta.c
+- Doc: Request metadata (spec/req_meta.md) over two hostile URLs.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `check_value` (function, line 10) `static void check_value(const char *v)`
+  - `LLVMFuzzerTestOneInput` (function, line 19) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/req_meta.h`
+
 ## fuzz/fuzz_request_headers.c
 - Layer: utility
 - Language: c

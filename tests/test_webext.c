@@ -657,7 +657,12 @@ static void test_background_messaging(void **state) {
           "if(m.op==='add'){n+=m.v;reply({sum:n,url:s.url,tab:s.tab.id,id:s.id});return;}"
           "if(m.op==='later'){setTimeout(function(){reply('late:'+n);},30);return true;}"
           "if(m.op==='async')return Promise.resolve('p'+n);"
-          "if(m.op==='ping'){browser.tabs.sendMessage(s.tab.id,'hi').then(reply);return true;}});");
+          "if(m.op==='ping'){browser.tabs.sendMessage(s.tab.id,'hi').then(reply);return true;}});"
+          "self.plog=[];chrome.alarms.onAlarm.addListener(function(){});"
+          "chrome.storage.onChanged.addListener(function(c){self.chg=Object.keys(c).join(',');});"
+          "chrome.runtime.onConnect.addListener(function(p){plog.push('conn:'+p.name+':'+p.sender.tab.id);"
+          "p.onMessage.addListener(function(m,q){plog.push('msg:'+m);q.postMessage('echo:'+m+':'+p.name+':'+p.sender.tab.id);});"
+          "p.onDisconnect.addListener(function(q){plog.push('disc:'+q.name);});});");
     wfile(d, "cs.js",
           "var out=[];function show(){document.title=out.join('|');}"
           "browser.runtime.onMessage.addListener(function(m,s,reply){reply('cs:'+m+':'+s.id);});"
@@ -666,14 +671,19 @@ static void test_background_messaging(void **state) {
           "browser.runtime.sendMessage({op:'none'}).then(function(r){out[2]=String(r);show();});"
           "chrome.runtime.sendMessage({op:'later'},function(r){out[3]=r;show();});"
           "browser.runtime.sendMessage({op:'ping'}).then(function(r){out[4]=r;show();});"
-          "document.title='sent';");
+          "if(location.search==='?port'){var p=chrome.runtime.connect({name:'n'});"
+          "p.onMessage.addListener(function(m){document.title=m;p.disconnect();"
+          "try{p.postMessage(2);}catch(e){document.title+='|threw';}});p.postMessage(1);}"
+          "else document.title='sent';");
     snprintf(d, sizeof d, "%s/deaf", root);
     mkdir(d, 0700);
     wfile(d, "manifest.json", "{\"manifest_version\":2,\"name\":\"D\",\"version\":\"1\","
           "\"applications\":{\"gecko\":{\"id\":\"deaf@t\"}},\"background\":{\"scripts\":[\"bg.js\"]},"
           "\"content_scripts\":[{\"matches\":[\"https://d.test/*\"],\"js\":[\"cs.js\"],\"run_at\":\"document_start\"}]}");
     wfile(d, "bg.js", "self.quiet=1;");
-    wfile(d, "cs.js", "browser.runtime.sendMessage(1).then(function(){document.title='resolved';},"
+    wfile(d, "cs.js", "var q=browser.runtime.connect();q.onDisconnect.addListener(function(){"
+                      "document.documentElement.setAttribute('data-dc',String(browser.runtime.lastError&&1));});"
+                      "browser.runtime.sendMessage(1).then(function(){document.title='resolved';},"
                       "function(e){document.title='rejected:'+e.message+'|'+window.__leak;});");
 
     wxs_store *s = wxs_load_root(root);
@@ -715,6 +725,41 @@ static void test_background_messaging(void **state) {
     tab_page_free(&pp);
     assert_int_equal(xm_live(&x), 0);
 
+    /* runtime.connect: a long-lived port both ways, then disconnect (tanda 135) */
+    {
+        static const char PBG[] = "<!doctype html><title>bg</title>";
+        uint8_t *pb = NULL, *pc = NULL;
+        size_t pbl = 0, pcl = 0;
+        pb = wxs_bg_bundle(s, ext, &pbl);
+        pc = wxs_bundle_for(s, "https://m.test/p", 0, &pcl);
+        tab_set_extensions(bg, pb, pbl);
+        assert_int_equal(tab_load_full(bg, PBG, sizeof PBG - 1, "moz-extension://msg@t/_generated_background_page.html",
+                                       1, 0, 0, &bp), TAB_OK);
+        tab_page_free(&bp);
+        static const char PPG[] = "<title>T</title><p>port</p>";
+        tab_set_extensions(t, pc, pcl);
+        assert_int_equal(tab_load_full(t, PPG, sizeof PPG - 1, "https://m.test/p?port", 0, 0, 0, &pp), TAB_OK);
+        pump(&x, t, bg, &pp, 0, 0);
+        tab_page_free(&pp);
+        assert_string_equal(g_title, "echo:1:n:7|threw");
+        static const char LOG[] = "self.plog.join(';')";
+        tab_eval_result r;
+        assert_int_equal(tab_eval(bg, LOG, sizeof LOG - 1, &r), TAB_OK);
+        assert_string_equal(r.value, "conn:n:7;msg:1;disc:n");
+        tab_eval_result_free(&r);
+        assert_int_equal(xm_ports_live(&x), 0);
+        /* the background's storage.onChanged runs although it also uses alarms */
+        static const char CHG[] = "c\t0\t{\"area\":\"local\",\"changes\":{\"k\":{\"newValue\":1}}}";
+        assert_int_equal(tab_ws_event(bg, (int)ext, TAB_WSE_EXT_MSG, 0, CHG, sizeof CHG - 1, &bp), TAB_OK);
+        tab_page_free(&bp);
+        static const char CH[] = "String(self.chg)";
+        assert_int_equal(tab_eval(bg, CH, sizeof CH - 1, &r), TAB_OK);
+        assert_string_equal(r.value, "k");
+        tab_eval_result_free(&r);
+        free(pb);
+        free(pc);
+    }
+
     /* a background without listeners: NOCONN */
     size_t dl = 0;
     uint8_t *db = wxs_bg_bundle(s, deaf, &bl);
@@ -730,6 +775,14 @@ static void test_background_messaging(void **state) {
     assert_int_equal(tab_load_full(t, DPG, sizeof DPG - 1, "https://d.test/", 1, 0, 0, &pp), TAB_OK);
     pump(&x, t, bg, &pp, 0, 0);
     assert_string_equal(g_title, "rejected:Could not establish connection. Receiving end does not exist.|0undefinedundefined");
+    {
+        static const char DC[] = "document.documentElement.getAttribute('data-dc')";
+        tab_eval_result r;
+        assert_int_equal(tab_eval(t, DC, sizeof DC - 1, &r), TAB_OK);
+        assert_string_equal(r.value, "undefined");   /* the background had no onConnect */
+        tab_eval_result_free(&r);
+        assert_int_equal(xm_ports_live(&x), 0);
+    }
     tab_page_free(&pp);
 
     /* a worker cannot speak for an extension it was not given */

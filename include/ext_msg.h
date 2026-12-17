@@ -16,10 +16,12 @@
 #define XM_MAX_PENDING  256u         /* live requests, whole window */
 #define XM_MAX_ID       9007199254740991ull   /* 2^53 - 1: a JS-safe integer */
 #define XM_BG_UID       0u           /* the background is not a window: uid 0 + ext */
+#define XM_MAX_PORTS    256u         /* open runtime.connect ports, whole window */
+#define XM_MAX_GONE     (XM_MAX_PENDING + XM_MAX_PORTS)   /* what one xm_gone/xm_bg_gone can report */
 
 /* One wire message: "<kind>\t<n>\t<json>". */
 typedef struct xm_parsed {
-    char        kind;     /* one of "mrxtRX" */
+    char        kind;     /* one of "mrxtRXopd" */
     uint64_t    n;        /* <= XM_MAX_ID */
     const char *json;     /* points into the input; not NUL-terminated */
     size_t      json_len; /* <= XM_MAX_MSG (a 't' carries "<tabId>\t<json>") */
@@ -33,7 +35,9 @@ int xm_parse(const char *d, size_t len, xm_parsed *out);
  * Returns the length, or 0 when it does not fit or an argument is invalid. */
 size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);
 
-typedef enum { XM_TO_BG = 1, XM_TO_TAB = 2 } xm_dir;
+/* XM_PORT marks a port closed by xm_gone/xm_bg_gone: to_uid is the end to tell (XM_BG_UID: the
+ * background of ext, which knows the port as id; a window knows it as local). */
+typedef enum { XM_TO_BG = 1, XM_TO_TAB = 2, XM_PORT = 3 } xm_dir;
 
 typedef struct xm_req {
     uint64_t id;        /* the parent's id (0 = free slot) */
@@ -44,8 +48,17 @@ typedef struct xm_req {
     uint8_t  dir;       /* xm_dir */
 } xm_req;
 
+/* A runtime.connect port between a content script of window uid and the background of ext. */
+typedef struct xm_port {
+    uint64_t id;        /* the parent's id, the background's name for it (0 = free slot) */
+    uint64_t local;     /* the content script's own id for it */
+    uint32_t uid;
+    uint16_t ext;
+} xm_port;
+
 typedef struct xm_router {
     xm_req   r[XM_MAX_PENDING];
+    xm_port  p[XM_MAX_PORTS];
     uint64_t next;      /* last id handed out */
 } xm_router;
 
@@ -62,14 +75,15 @@ uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, u
 int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);
 
 /* Window uid is gone: every request it asked is closed silently, every request it had to
- * answer is closed and copied to out (up to cap) so the asker can be told. Returns the count
- * copied. */
+ * answer is closed and copied to out (up to cap) so the asker can be told, and every port it
+ * held is closed and copied (XM_PORT) so the background is told. Returns the count copied. */
 size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap);
 
 /* The background of ext is gone (crashed, failed to load): same as xm_gone for it. */
 size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);
 
 size_t xm_live(const xm_router *x);
+size_t xm_ports_live(const xm_router *x);
 
 /* --- routing steps: what one message turns into --- */
 
@@ -101,7 +115,8 @@ int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d
 /* The background of extension ext spoke. Same contract. */
 int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);
 
-/* The notice for a request closed by xm_gone/xm_bg_gone: "x" (no answer) to whoever asked. */
+/* The notice for what xm_gone/xm_bg_gone closed: "x" (no answer) to whoever asked a request,
+ * "d" (disconnect) to the other end of a port. */
 int xm_notice(const xm_req *q, xm_delivery *out);
 
 void xm_delivery_free(xm_delivery *d);

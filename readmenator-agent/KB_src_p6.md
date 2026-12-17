@@ -1,6 +1,22 @@
 # Subsystem: src (page 6 of 15)
 Previous: [KB_src_p5.md](KB_src_p5.md)
 
+## src/freebug.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `fb_buffer_init` (function, line 15) `void fb_buffer_init(fb_buffer *b)`
+  - `fb_buffer_push` (function, line 19) `int fb_buffer_push(fb_buffer *b, int level, const char *text, size_t len)`
+  - `fb_buffer_push_loc` (function, line 23) `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len,
+                   ...`
+  - `fb_buffer_reset` (function, line 78) `void fb_buffer_reset(fb_buffer *b)`
+  - `fb_buffer_free` (function, line 91) `void fb_buffer_free(fb_buffer *b)`
+  - `fb_buffer_count` (function, line 101) `size_t fb_buffer_count(const fb_buffer *b)`
+  - `fb_buffer_at` (function, line 105) `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)`
+  - `fb_level_name` (function, line 110) `const char *fb_level_name(int level)`
+  - `whole` (function, line 5) `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);`
+- Depends on: `include/freebug.h`
+
 ## src/freedom.c
 - Doc: hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the...
 - Layer: utility
@@ -458,38 +474,6 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `imc_bytes` (function, line 103) `size_t imc_bytes(const imc_cache *c)`
   - `_POSIX_C_SOURCE` (macro, line 4) `#define _POSIX_C_SOURCE`
 - Depends on: `include/img_memo.h`
-
-## src/import_map.c
-- Doc: str: A JSON string into an owned UTF-8 buffer (escapes decoded; a lone surrogate or a * raw...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `im_entry` (struct, line 19)
-  - `im_map` (struct, line 25)
-  - `jr` (struct, line 34)
-  - `scope` (type_alias, line 18) `typedef struct im_entry { int scope;`
-  - `ws` (function, line 39) `static void ws(jr *r)`
-  - `eat` (function, line 44) `static int eat(jr *r, char c)`
-  - `hex4` (function, line 50) `static int hex4(const char *s, uint32_t *out)`
-  - `put_utf8` (function, line 64) `static size_t put_utf8(char *o, uint32_t cp)`
-  - `str` (function, line 78) `static char *str(jr *r)`
-  - `skip` (function, line 128) `static void skip(jr *r, int depth)`
-  - `url_like` (function, line 156) `static int url_like(const char *s)`
-  - `dup_s` (function, line 168) `static char *dup_s(const char *s)`
-  - `clear` (function, line 175) `static void clear(im_map *m)`
-  - `add` (function, line 185) `static int add(im_map *m, int scope, const char *key, const char *addr, const char *doc_url,
-    ...`
-  - `specifier_map` (function, line 209) `static void specifier_map(jr *r, im_map *m, int scope, const char *doc_url,
-                     ...`
-  - `im_parse` (function, line 225) `im_map *im_parse(const char *json, size_t len, const char *doc_url, im_url_fn resolve, void *ctx)`
-  - `match` (function, line 272) `static int match(const im_map *m, int scope, const char *key, char *out, size_t outsz)`
-  - `im_resolve` (function, line 301) `int im_resolve(const im_map *m, const char *base, const char *specifier,
-               im_url_fn...`
-  - `im_count` (function, line 339) `size_t im_count(const im_map *m)`
-  - `im_free` (function, line 343) `void im_free(im_map *m)`
-  - `IM_MAX_DEPTH` (macro, line 16) `#define IM_MAX_DEPTH`
-  - `IM_URL_MAX` (macro, line 17) `#define IM_URL_MAX`
-- Depends on: `include/import_map.h`
 
 
 Next: [KB_src_p7.md](KB_src_p7.md)

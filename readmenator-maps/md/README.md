@@ -64,7 +64,8 @@ telemetry, mandatory API keys or hidden solver workers.
   network rules apply to the next request, `storage.onChanged` reaches every tab of the
   extension, and `tabs.query` sees the real tabs (URLs only with permission). An extension's
   `storage.local` and `storage.sync` survive restarts, sealed with the profile key in files whose
-  names do not reveal the extension. Popups are not supported yet. See `spec/webext.md` and `spec/ext_background.md`.
+  names do not reveal the extension. Long-lived `runtime.connect` ports work between content
+  scripts and the background, and close when the page goes away. Popups are not supported yet. See `spec/webext.md` and `spec/ext_background.md`.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
 - **Tested and fuzzed.** 144 CMocka suites, ASan/UBSan, 75+ libFuzzer targets, and

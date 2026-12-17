@@ -21,13 +21,13 @@ Editing these files can break the listed number of dependents. Run their tests a
 - `include/css_decl.h` -- 12 direct, 69 total dependents
 - `include/freedom_config.h` -- 15 direct, 68 total dependents
 - `include/flex_layout.h` -- 13 direct, 67 total dependents
+- `include/css_color.h` -- 15 direct, 65 total dependents
 - `include/mse_store.h` -- 4 direct, 64 total dependents
 - `include/mse_wire.h` -- 6 direct, 61 total dependents
 - `include/box_style.h` -- 12 direct, 59 total dependents
-- `include/css_color.h` -- 15 direct, 59 total dependents
-- `include/dom.h` -- 25 direct, 59 total dependents
 - `include/req_meta.h` -- 10 direct, 58 total dependents
 - `include/input_queue.h` -- 4 direct, 57 total dependents
+- `include/scroll_req.h` -- 6 direct, 57 total dependents
 
 ## Hotspots (complexity + centrality)
 

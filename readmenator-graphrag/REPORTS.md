@@ -1,6 +1,6 @@
 # GraphRAG Community Reports
 
-Entities: 13944 | Relationships: 26192 | Communities: 25 | Themes: 6 | Text units: 13144
+Entities: 13959 | Relationships: 26226 | Communities: 25 | Themes: 6 | Text units: 13159
 
 Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank; global: map-reduce over these reports) or the MCP tool `readmenator.graphrag`.
 
@@ -143,7 +143,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - Hotspot `include/tab.h`: 80 symbols, 28 connections (score 0.16).
 - 2 layer violations, e.g. test_js_adopt.c (testing) -> page_view.h (presentation).
 - Taint: 8 paths reach this group via input.
-- Key entities: file:gui/bui_window.h, file:include/tab.h, file:tests/test_frame_host.c, file:include/frame_host.h, file:tests/test_webext.c, file:include/webext_store.h, file:include/ext_msg.h, file:include/tls_impersonate.h
+- Key entities: file:gui/bui_window.h, file:include/tab.h, file:tests/test_frame_host.c, file:include/frame_host.h, file:tests/test_webext.c, file:include/ext_msg.h, file:include/webext_store.h, file:include/tls_impersonate.h
 - Rating 5.7/10 = 7 x PageRank share 0.81 + 3 x risk 0.00. Internal imports: 113.
 
 ## src: css_internal (`c3`, community, rating 3.2)
@@ -324,7 +324,7 @@ Theme of 1 communities and 4 files: tools (4 files, rating 0.2).
 - `fuzz/fuzz_download.c` ranks 3 by PageRank, 0 importers, 1 symbols.
 - Hotspot `tests/test_pdf_export.c`: 30 symbols, 8 connections (score 0.05).
 - Hotspot `tests/test_download.c`: 21 symbols, 8 connections (score 0.04).
-- Key entities: file:tests/test_pdf_export.c, file:tests/test_download.c, file:src/download.c, file:include/pdf_export.h, file:include/download.h, file:src/pdf_export.c, file:fuzz/fuzz_download.c, file:fuzz/fuzz_pdf_export.c
+- Key entities: file:tests/test_pdf_export.c, file:tests/test_download.c, file:src/download.c, file:include/pdf_export.h, file:include/download.h, file:src/pdf_export.c, file:fuzz/fuzz_pdf_export.c, file:fuzz/fuzz_download.c
 - Rating 0.4/10 = 7 x PageRank share 0.06 + 3 x risk 0.00. Internal imports: 7.
 
 ## include: pres_hints (`c16`, community, rating 0.3)

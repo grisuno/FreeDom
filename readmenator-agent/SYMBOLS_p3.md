@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `split3` | function | `gui/bui_nav.c:477` | `static int split3(const char *d, size_t n, size_t *hl, const char **pp, size_t *pl,              ...` |
+| `tab_index_of_uid` | function | `gui/bui_nav.c:325` | `int tab_index_of_uid(const browser_window *w, uint32_t uid)` |
+| `tab_new_from_page` | function | `gui/bui_nav.c:38` | `static void tab_new_from_page(browser_window *w, const char *url, nav_cause why)` |
+| `tab_top_url` | function | `gui/bui_nav.c:335` | `static const char *tab_top_url(const browser_window *w, int idx)` |
 | `vcl_layout` | function | `gui/bui_nav.c:921` | `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);` |
 | `win_apply_ops` | function | `gui/bui_nav.c:394` | `static void win_apply_ops(browser_window *w, const tab_page *page)` |
 | `win_apply_ops_as` | function | `gui/bui_nav.c:508` | `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `toolbar_top` | function | `gui/bui_shared.h:154` | `double toolbar_top(const browser_window *w);` |
 | `toplevel_listener` | variable | `gui/bui_shared.h:586` | `extern const struct xdg_toplevel_listener toplevel_listener;` |
 | `uitab_close` | function | `gui/bui_shared.h:149` | `void uitab_close(browser_window *w, int idx);` |
-| `update_hover` | function | `gui/bui_shared.h:588` | `void update_hover(browser_window *w);` |
-| `url_fragment` | function | `gui/bui_shared.h:521` | `const char *url_fragment(const char *url);` |
-| `utf8_clen` | function | `gui/bui_shared.h:182` | `size_t utf8_clen(const char *s, size_t n);` |
-| `valign_extend_line` | function | `gui/bui_shared.h:427` | `void valign_extend_line(const rc_state *s, double *h, double *baseline_off);` |
 
 Next: [SYMBOLS_p4.md](SYMBOLS_p4.md)

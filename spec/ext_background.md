@@ -57,6 +57,23 @@ Mensaje del worker al padre (`TAB_WS_EXT_MSG`, dato del op): `"<k>\t<n>\t<json>"
 | `t` | fondo | `tabs.sendMessage`: `n` = id local, `json` = `"<tabId>\t<json>"` |
 | `R`/`X` | content | respuesta / sin respuesta a una petición `t` del fondo |
 
+Puertos largos (`runtime.connect`/`onConnect`, tanda 135):
+
+| k | origen | significado |
+| :-- | :-- | :-- |
+| `o` | content | abre un puerto: `n` = id local del content, `json` = nombre (cadena JSON) |
+| `p` | content / fondo | `postMessage` por el puerto `n` (content: su id local; fondo: id del padre) |
+| `d` | content / fondo | `disconnect` del puerto `n` (`json` = `0`) |
+
+El padre (`xm_`, puro) guarda cada puerto abierto como `(id del padre, id local, ventana, extensión)`
+(a lo sumo `XM_MAX_PORTS`). Al fondo le entrega `o\t<id>\t<senderJSON>\t<nombre>`, `p\t<id>\t<json>`
+y `d\t<id>\t0`; a la ventana, `p\t<local>\t<json>` y `d\t<local>\t0`. Un `p`/`d` sobre un puerto
+que no es de quien habla (otra ventana, otra extensión, id desconocido o ya cerrado) se descarta.
+Cuando la ventana se va (navega, se cierra) sus puertos se cierran y el fondo recibe `d`; cuando el
+fondo cae, cada ventana con un puerto suyo recibe `d`. Un fondo sin oyentes de `onConnect` cierra
+el puerto (el content ve `onDisconnect`). Tabla llena ⇒ `d` inmediato al content. Fuera de alcance:
+`tabs.connect` (puerto iniciado por el fondo) y `connectNative`.
+
 Entrega del padre al worker (`TAB_WSE_EXT_MSG`, `id` = índice de la extensión en el paquete
 de esa carga): `"<k>\t<n>\t<json>"` con `k` = `m` (al fondo: `json` = `"<senderJSON>\t<json>"`),
 `r`/`x` (al content: respuesta a su id local), `t` (al content: `n` = id del padre), `R`/`X`
@@ -75,6 +92,12 @@ de esa carga): `"<k>\t<n>\t<json>"` con `k` = `m` (al fondo: `json` = `"<senderJ
 | `background.service_worker` con `"type":"module"` | carga | la extensión corre sin fondo (fail closed), sus content scripts sí |
 | un fondo que lanza al cargar | — | el error va a stderr/Freebug; los content scripts siguen; `sendMessage` ⇒ `NOCONN` |
 | el fondo llama `tabs.sendMessage(tab.id, x)` con el `sender.tab.id` recibido | — | el oyente del content de esa pestaña lo recibe y su respuesta vuelve al fondo |
+| un content llama `runtime.connect({name:'n'})` y el fondo tiene `onConnect` | el content hace `postMessage(1)` y el fondo responde por `port.postMessage` | el fondo ve `port.name === 'n'` y `port.sender.tab.id`; el `onMessage` del content recibe la respuesta |
+| ídem | el content llama `disconnect()` | el `onDisconnect` del fondo corre; un `postMessage` posterior del content lanza |
+| ídem | la pestaña navega o se cierra | el `onDisconnect` del fondo corre |
+| un fondo sin `onConnect` | `connect()` | el `onDisconnect` del content corre |
+| otra ventana o extensión | envía `p` con el id de un puerto ajeno | se descarta |
+| un fondo con `storage.onChanged` y `alarms` | cambia `storage.local` | el oyente del fondo corre (antes `alarms` pisaba el despachador de eventos) |
 | el fondo usa `setTimeout(f, 50)` | — | `f` corre ~50 ms después sin que nadie le escriba |
 
 ## 4b. Plataforma de API (`ext_api`, puro) — tanda 132
@@ -190,3 +213,10 @@ texto plano en disco, otra clave ⇒ otro nombre, archivo manipulado ⇒ `XP_ERR
 la imagen (ida-vuelta y recuento de claves por área contra los registros; mutante «no restaura
 `sync`» muerto). Ventana real con HOME conservado: `visits=1` en el primer arranque, `visits=2` en el
 segundo; el archivo, 72 bytes 0600 en `extdata/` 0700, no contiene `visits` ni `FXS1`.
+
+**Tanda 135 (2026-12-17).** `test_ext_msg` `test_ports` (abrir, enviar en los dos sentidos,
+puerto ajeno por ventana/extensión descartado, desconexión por cada lado, `xm_gone`/`xm_bg_gone`
+avisan al otro extremo, tabla llena ⇒ `d` inmediato); `test_webext` extremo a extremo con workers
+reales (eco por el puerto, `postMessage` tras `disconnect` lanza, `onDisconnect` del fondo, fondo
+sin `onConnect`, `storage.onChanged` en un fondo con `alarms`). `fuzz-xm` con modelo sombra de
+puertos. Ventana real: tres ida-vuelta y, tras recargar, `opened=2 closed=1`.

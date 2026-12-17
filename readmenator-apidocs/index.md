@@ -1,6 +1,6 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 531 modules, 7606 documented entities, documentation coverage 41.5% (3129/7545 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 531 modules, 7613 documented entities, documentation coverage 41.5% (3134/7552 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
@@ -43,7 +43,7 @@ Languages: c (313), h (190), inc (3), js (1), py (19), sh (5)
 | [`fuzz/fuzz_download.c`](modules/fuzz.fuzz_download.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_exact_key.c`](modules/fuzz.fuzz_exact_key.c.md) | libFuzzer harness for exact_key (spec/exact_key.md). | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_ext_api.c`](modules/fuzz.fuzz_ext_api.c.md) |  | 1 | 1 | 0.0% |
-| [`fuzz/fuzz_ext_msg.c`](modules/fuzz.fuzz_ext_msg.c.md) |  | 1 | 1 | 0.0% |
+| [`fuzz/fuzz_ext_msg.c`](modules/fuzz.fuzz_ext_msg.c.md) |  | 2 | 1 | 25.0% |
 | [`fuzz/fuzz_fb_cmdline.c`](modules/fuzz.fuzz_fb_cmdline.c.md) |  | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_find_text.c`](modules/fuzz.fuzz_find_text.c.md) | libFuzzer harness for find_text (spec/find_text.md). | 0 | 2 | 33.3% |
 | [`fuzz/fuzz_fmp4.c`](modules/fuzz.fuzz_fmp4.c.md) |  | 0 | 2 | 0.0% |
@@ -195,7 +195,7 @@ Languages: c (313), h (190), inc (3), js (1), py (19), sh (5)
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
 | [`include/ext_api.h`](modules/include.ext_api.h.md) |  | 4 | 22 | 44.4% |
 | [`include/ext_host.h`](modules/include.ext_host.h.md) |  | 3 | 8 | 83.3% |
-| [`include/ext_msg.h`](modules/include.ext_msg.h.md) |  | 10 | 16 | 63.0% |
+| [`include/ext_msg.h`](modules/include.ext_msg.h.md) |  | 12 | 19 | 65.6% |
 | [`include/ext_persist.h`](modules/include.ext_persist.h.md) |  | 1 | 5 | 28.6% |
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) |  | 2 | 15 | 61.1% |
 | [`include/fb_panes.h`](modules/include.fb_panes.h.md) |  | 1 | 10 | 75.0% |
@@ -382,7 +382,7 @@ Languages: c (313), h (190), inc (3), js (1), py (19), sh (5)
 | [`src/exact_key.c`](modules/src.exact_key.c.md) |  | 0 | 6 | 85.7% |
 | [`src/ext_api.c`](modules/src.ext_api.c.md) |  | 13 | 13 | 22.2% |
 | [`src/ext_host.c`](modules/src.ext_host.c.md) |  | 3 | 7 | 63.6% |
-| [`src/ext_msg.c`](modules/src.ext_msg.c.md) |  | 0 | 13 | 57.1% |
+| [`src/ext_msg.c`](modules/src.ext_msg.c.md) |  | 0 | 14 | 53.3% |
 | [`src/ext_persist.c`](modules/src.ext_persist.c.md) |  | 0 | 4 | 20.0% |
 | [`src/fb_cmdline.c`](modules/src.fb_cmdline.c.md) |  | 0 | 11 | 66.7% |
 | [`src/fb_panes.c`](modules/src.fb_panes.c.md) |  | 0 | 8 | 88.9% |

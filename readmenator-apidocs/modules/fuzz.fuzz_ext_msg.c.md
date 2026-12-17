@@ -1,11 +1,22 @@
 # `fuzz/fuzz_ext_msg.c`
 
-> Source: [fuzz/fuzz_ext_msg.c:1](../../fuzz/fuzz_ext_msg.c#L1) | language `c` | coverage 0.0% | [API index](../index.md)
+> Source: [fuzz/fuzz_ext_msg.c:1](../../fuzz/fuzz_ext_msg.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
 
 ## Contents
 
-- **Structs:** [`shadow`](#shadow)
+- **Structs:** [`shadow`](#shadow), [`pshadow`](#pshadow)
 - **Functions:** [`LLVMFuzzerTestOneInput`](#llvmfuzzertestoneinput)
+
+## Type Diagram
+
+```mermaid
+classDiagram
+    direction LR
+    class shadow
+    <<struct>> shadow
+    class pshadow
+    <<struct>> pshadow
+```
 
 ## Call Graph
 
@@ -22,6 +33,7 @@ flowchart LR
     n_include_ext_msg_h__xm_live["ext_msg.xm_live"]
     n_include_ext_msg_h__xm_notice["ext_msg.xm_notice"]
     n_include_ext_msg_h__xm_parse["ext_msg.xm_parse"]
+    n_include_ext_msg_h__xm_ports_live["ext_msg.xm_ports_live"]
     n_src_ext_msg_c__xm_gone["ext_msg.xm_gone"]
     n_src_gpu_exec_c__live["gpu_exec.live"]
     n_fuzz_fuzz_ext_msg_c__LLVMFuzzerTestOneInput -.-> n_include_ext_msg_h__xm_bg_gone
@@ -32,6 +44,7 @@ flowchart LR
     n_fuzz_fuzz_ext_msg_c__LLVMFuzzerTestOneInput -.-> n_include_ext_msg_h__xm_live
     n_fuzz_fuzz_ext_msg_c__LLVMFuzzerTestOneInput -.-> n_include_ext_msg_h__xm_notice
     n_fuzz_fuzz_ext_msg_c__LLVMFuzzerTestOneInput -.-> n_include_ext_msg_h__xm_parse
+    n_fuzz_fuzz_ext_msg_c__LLVMFuzzerTestOneInput -.-> n_include_ext_msg_h__xm_ports_live
     n_fuzz_fuzz_ext_msg_c__LLVMFuzzerTestOneInput -.-> n_src_ext_msg_c__xm_gone
     n_fuzz_fuzz_ext_msg_c__LLVMFuzzerTestOneInput -.-> n_src_gpu_exec_c__live
 ```
@@ -50,13 +63,27 @@ typedef struct { uint64_t id, local; uint32_t from, to; uint16_t ext; int open; 
 
 ---
 
+<a id="pshadow"></a>
+
+### `pshadow`
+
+`struct` | [fuzz/fuzz_ext_msg.c:26](../../fuzz/fuzz_ext_msg.c#L26)
+
+```c
+typedef struct { uint64_t id, local; uint32_t uid; uint16_t ext; int open; } pshadow;
+```
+
+runtime.connect ports
+
+---
+
 ## Functions
 
 <a id="llvmfuzzertestoneinput"></a>
 
 ### `LLVMFuzzerTestOneInput`
 
-`function` | [fuzz/fuzz_ext_msg.c:25](../../fuzz/fuzz_ext_msg.c#L25)
+`function` | [fuzz/fuzz_ext_msg.c:42](../../fuzz/fuzz_ext_msg.c#L42)
 
 ```c
 int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
@@ -71,6 +98,6 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 
 **Returns:** `int`
 
-*Calls:* [`xm_bg_gone`](include.ext_msg.h.md#xm_bg_gone), [`xm_delivery_free`](include.ext_msg.h.md#xm_delivery_free), [`xm_from_bg`](include.ext_msg.h.md#xm_from_bg), [`xm_from_window`](include.ext_msg.h.md#xm_from_window), [`xm_init`](include.ext_msg.h.md#xm_init), [`xm_live`](include.ext_msg.h.md#xm_live), [`xm_notice`](include.ext_msg.h.md#xm_notice), [`xm_parse`](include.ext_msg.h.md#xm_parse), [`xm_gone`](src.ext_msg.c.md#xm_gone), [`live`](src.gpu_exec.c.md#live)
+*Calls:* [`xm_bg_gone`](include.ext_msg.h.md#xm_bg_gone), [`xm_delivery_free`](include.ext_msg.h.md#xm_delivery_free), [`xm_from_bg`](include.ext_msg.h.md#xm_from_bg), [`xm_from_window`](include.ext_msg.h.md#xm_from_window), [`xm_init`](include.ext_msg.h.md#xm_init), [`xm_live`](include.ext_msg.h.md#xm_live), [`xm_notice`](include.ext_msg.h.md#xm_notice), [`xm_parse`](include.ext_msg.h.md#xm_parse), [`xm_ports_live`](include.ext_msg.h.md#xm_ports_live), [`xm_gone`](src.ext_msg.c.md#xm_gone), [`live`](src.gpu_exec.c.md#live)
 
 ---

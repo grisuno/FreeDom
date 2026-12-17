@@ -3,6 +3,21 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_split_fragment_without_query` | function | `tests/test_url.c:495` | `static void test_split_fragment_without_query(void **state)` |
+| `test_split_full_url` | function | `tests/test_url.c:454` | `static void test_split_full_url(void **state)` |
+| `test_split_ipv6_literal_with_port` | function | `tests/test_url.c:534` | `static void test_split_ipv6_literal_with_port(void **state)` |
+| `test_split_location_file` | function | `tests/test_url.c:506` | `static void test_split_location_file(void **state)` |
+| `test_split_no_port_no_path` | function | `tests/test_url.c:473` | `static void test_split_no_port_no_path(void **state)` |
+| `test_split_query_without_fragment` | function | `tests/test_url.c:486` | `static void test_split_query_without_fragment(void **state)` |
+| `test_validate_https` | function | `tests/test_url.c:36` | `static void test_validate_https(void **state)` |
+| `test_validate_long_bundle_url` | function | `tests/test_url.c:49` | `static void test_validate_long_bundle_url(void **state)` |
+| `main` | function | `tests/test_url_whatwg.c:84` | `int main(void)` |
+| `parse` | function | `tests/test_url_whatwg.c:11` | `static uw_status parse(const char *in, const char *base, uw_url *u)` |
+| `test_parse` | function | `tests/test_url_whatwg.c:15` | `static void test_parse(void **state)` |
+| `test_rejects` | function | `tests/test_url_whatwg.c:41` | `static void test_rejects(void **state)` |
+| `test_setters` | function | `tests/test_url_whatwg.c:55` | `static void test_setters(void **state)` |
+| `frac_and_time_format` | function | `tests/test_video_controls.c:107` | `static void frac_and_time_format(void **st)` |
+| `hit_classifies_button_track_bar_surface` | function | `tests/test_video_controls.c:40` | `static void hit_classifies_button_track_bar_surface(void **st)` |
 | `hostile_durations_stay_finite` | function | `tests/test_video_controls.c:62` | `static void hostile_durations_stay_finite(void **st)` |
 | `layout_puts_bar_at_bottom_and_rejects_tiny` | function | `tests/test_video_controls.c:24` | `static void layout_puts_bar_at_bottom_and_rejects_tiny(void **st)` |
 | `main` | function | `tests/test_video_controls.c:131` | `int main(void)` |
@@ -58,7 +73,7 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 | `assert_true` | function | `tests/test_webext.c:238` | `assert_true(strncmp(src, "(function()` |
 | `assert_true` | function | `tests/test_webext.c:248` | `assert_true(strncmp(src, "(function()` |
 | `b` | type_alias | `tests/test_webext.c:352` | `typedef struct mz { uint8_t b[8192];` |
-| `main` | function | `tests/test_webext.c:843` | `int main(int argc, char **argv)` |
+| `main` | function | `tests/test_webext.c:896` | `int main(int argc, char **argv)` |
 | `mz` | struct | `tests/test_webext.c:353` | `` |
 | `mz16` | function | `tests/test_webext.c:355` | `static void mz16(uint8_t *p, unsigned v)` |
 | `mz32` | function | `tests/test_webext.c:356` | `static void mz32(uint8_t *p, uint32_t v)` |
@@ -78,12 +93,12 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 | `test_match_patterns` | function | `tests/test_webext.c:26` | `static void test_match_patterns(void **state)` |
 | `test_path_ok` | function | `tests/test_webext.c:66` | `static void test_path_ok(void **state)` |
 | `test_program_takes_channel_first` | function | `tests/test_webext.c:228` | `static void test_program_takes_channel_first(void **state)` |
-| `test_store_dynamic_scripts` | function | `tests/test_webext.c:752` | `static void test_store_dynamic_scripts(void **state)` |
+| `test_store_dynamic_scripts` | function | `tests/test_webext.c:805` | `static void test_store_dynamic_scripts(void **state)` |
 | `test_store_loads_and_selects` | function | `tests/test_webext.c:321` | `static void test_store_loads_and_selects(void **state)` |
 | `test_store_loads_packages` | function | `tests/test_webext.c:399` | `static void test_store_loads_packages(void **state)` |
 | `test_store_network_rules` | function | `tests/test_webext.c:450` | `static void test_store_network_rules(void **state)` |
 | `test_worker_injects_css_and_js` | function | `tests/test_webext.c:532` | `static void test_worker_injects_css_and_js(void **state)` |
-| `test_worker_storage_on_changed` | function | `tests/test_webext.c:795` | `static void test_worker_storage_on_changed(void **state)` |
+| `test_worker_storage_on_changed` | function | `tests/test_webext.c:848` | `static void test_worker_storage_on_changed(void **state)` |
 | `wfile` | function | `tests/test_webext.c:613` | `static void wfile(const char *dir, const char *rel, const char *text)` |
 | `write_bytes` | function | `tests/test_webext.c:389` | `static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void...` |
 | `main` | function | `tests/test_webfont.c:251` | `int main(void)` |

@@ -68,7 +68,11 @@ This community groups 99 file(s) rooted at `include` with dominant language c (c
 - `shadow` (struct, `fuzz/fuzz_ext_msg.c:14`)
 - `find` (function, `fuzz/fuzz_ext_msg.c:18`) `static shadow *find(uint64_t id)`
 - `live` (function, `fuzz/fuzz_ext_msg.c:23`) `static size_t live(void)`
-- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_ext_msg.c:25`) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- `pshadow` (struct, `fuzz/fuzz_ext_msg.c:26`) - #include "ext_msg.h" typedef struct { uint64_t id, local; uint32_t from, to; uint16_t ext; int open;
+- `pwin` (function, `fuzz/fuzz_ext_msg.c:30`) `static pshadow *pwin(uint32_t uid, uint16_t ext, uint64_t local)`
+- `pbg` (function, `fuzz/fuzz_ext_msg.c:35`) `static pshadow *pbg(uint16_t ext, uint64_t id)`
+- `plive` (function, `fuzz/fuzz_ext_msg.c:40`) `static size_t plive(void)`
+- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_ext_msg.c:42`) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - `MAXP` (macro, `fuzz/fuzz_find_text.c:9`) `#define MAXP`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_find_text.c:11`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_group_index.c:9`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -84,10 +88,6 @@ This community groups 99 file(s) rooted at `include` with dominant language c (c
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_nav_token.c:13`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_scroll_req.c:11`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `take` (function, `fuzz/fuzz_smooth_scroll.c:11`) `static double take(const uint8_t **d, size_t *n)`
-- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_smooth_scroll.c:18`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- `FREEDOM_BUI_WINDOW_H` (macro, `gui/bui_window.h:7`) `#define FREEDOM_BUI_WINDOW_H`
-- `UI_TOOLBAR_H` (macro, `gui/bui_window.h:123`) `#define UI_TOOLBAR_H`
-- `UI_MARGIN` (macro, `gui/bui_window.h:124`) `#define UI_MARGIN`
 
 ## Internal vs External Edges
 
@@ -112,16 +112,16 @@ This community groups 99 file(s) rooted at `include` with dominant language c (c
 - [taint medium] `fuzz/fuzz_input_queue.c` -> `fuzz/fuzz_input_queue.c` via `input` (0 hops)
 - [taint medium] `fuzz/fuzz_input_queue.c` -> `include/input_queue.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/tab.h` via `input` (0 hops)
-- [taint medium] `include/tab.h` -> `include/scroll_req.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/input_queue.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/mse_wire.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
 - [taint medium] `include/tab.h` -> `include/page_view.h` via `input` (1 hops)
-- [taint medium] `include/tab.h` -> `include/mse_store.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/freebug.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/js_geom.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/mse_wire.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/scroll_req.h` via `input` (1 hops)
+- [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/dom.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/html_parse.h` via `input` (2 hops)
-- [taint medium] `include/tab.h` -> `include/css.h` via `input` (2 hops)
+- [taint medium] `include/tab.h` -> `include/mse_store.h` via `input` (2 hops)
 - [taint medium] `include/tab.h` -> `include/css_color.h` via `input` (3 hops)
 - [taint medium] `include/tab.h` -> `include/css_mq.h` via `input` (3 hops)
 

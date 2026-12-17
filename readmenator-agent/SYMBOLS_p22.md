@@ -3,6 +3,19 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `DOC` | macro | `tests/test_dom.c:60` | `#define DOC(state)` |
+| `IDX` | macro | `tests/test_dom.c:61` | `#define IDX(state)` |
+| `_POSIX_C_SOURCE` | macro | `tests/test_dom.c:1` | `#define _POSIX_C_SOURCE` |
+| `main` | function | `tests/test_dom.c:961` | `int main(void)` |
+| `rule` | function | `tests/test_dom.c:543` | `* silently drops the whole rule (fail closed), so the title read black-on-teal  * instead of the ...` |
+| `setup_doc` | function | `tests/test_dom.c:37` | `static int setup_doc(void **state)` |
+| `teardown_doc` | function | `tests/test_dom.c:50` | `static int teardown_doc(void **state)` |
+| `test_append_rejects_cycle` | function | `tests/test_dom.c:264` | `static void test_append_rejects_cycle(void **state)` |
+| `test_attr_selector_behind_a_long_attribute` | function | `tests/test_dom.c:395` | `static void test_attr_selector_behind_a_long_attribute(void **state)` |
+| `test_attributes` | function | `tests/test_dom.c:176` | `static void test_attributes(void **state)` |
+| `test_build_null_args` | function | `tests/test_dom.c:65` | `static void test_build_null_args(void **state)` |
+| `test_by_class` | function | `tests/test_dom.c:114` | `static void test_by_class(void **state)` |
+| `test_by_tag` | function | `tests/test_dom.c:123` | `static void test_by_tag(void **state)` |
 | `test_by_tag_results_in_document_order` | function | `tests/test_dom.c:132` | `static void test_by_tag_results_in_document_order(void **state)` |
 | `test_char_nodes` | function | `tests/test_dom.c:853` | `static void test_char_nodes(void **state)` |
 | `test_clone_node` | function | `tests/test_dom.c:663` | `static void test_clone_node(void **state)` |
@@ -88,11 +101,13 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 | `test_storage_persist` | function | `tests/test_ext_api.c:357` | `static void test_storage_persist(void **state)` |
 | `test_tabs` | function | `tests/test_ext_api.c:311` | `static void test_tabs(void **state)` |
 | `test_wire` | function | `tests/test_ext_api.c:155` | `static void test_wire(void **state)` |
-| `main` | function | `tests/test_ext_msg.c:142` | `int main(void)` |
-| `test_capacity` | function | `tests/test_ext_msg.c:75` | `static void test_capacity(void **state)` |
-| `test_parse_and_format` | function | `tests/test_ext_msg.c:11` | `static void test_parse_and_format(void **state)` |
-| `test_round_trips` | function | `tests/test_ext_msg.c:89` | `static void test_round_trips(void **state)` |
-| `test_router` | function | `tests/test_ext_msg.c:38` | `static void test_router(void **state)` |
+| `main` | function | `tests/test_ext_msg.c:240` | `int main(void)` |
+| `test_capacity` | function | `tests/test_ext_msg.c:77` | `static void test_capacity(void **state)` |
+| `test_parse_and_format` | function | `tests/test_ext_msg.c:13` | `static void test_parse_and_format(void **state)` |
+| `test_ports` | function | `tests/test_ext_msg.c:150` | `static void test_ports(void **state)` |
+| `test_round_trips` | function | `tests/test_ext_msg.c:91` | `static void test_round_trips(void **state)` |
+| `test_router` | function | `tests/test_ext_msg.c:40` | `static void test_router(void **state)` |
+| `win` | function | `tests/test_ext_msg.c:145` | `static void win(xm_router *x, uint32_t uid, uint16_t ext, const char *m, xm_delivery *d, int want)` |
 | `_GNU_SOURCE` | macro | `tests/test_ext_persist.c:4` | `#define _GNU_SOURCE` |
 | `main` | function | `tests/test_ext_persist.c:115` | `int main(void)` |
 | `only_file` | function | `tests/test_ext_persist.c:35` | `static void only_file(char *out, size_t cap)` |
@@ -481,20 +496,5 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 | `write_file` | function | `tests/test_host_conf.c:21` | `static void write_file(const char *dir, const char *name, const char *text)` |
 | `main` | function | `tests/test_hostblock.c:297` | `int main(void)` |
 | `test_allow_wins_and_covers_subdomains` | function | `tests/test_hostblock.c:225` | `static void test_allow_wins_and_covers_subdomains(void **state)` |
-| `test_bare_domain_per_line` | function | `tests/test_hostblock.c:88` | `static void test_bare_domain_per_line(void **state)` |
-| `test_block_covers_subdomains` | function | `tests/test_hostblock.c:212` | `static void test_block_covers_subdomains(void **state)` |
-| `test_check_fail_open_edges` | function | `tests/test_hostblock.c:267` | `static void test_check_fail_open_edges(void **state)` |
-| `test_comments_and_blanks` | function | `tests/test_hostblock.c:98` | `static void test_comments_and_blanks(void **state)` |
-| `test_count_null_set` | function | `tests/test_hostblock.c:52` | `static void test_count_null_set(void **state)` |
-| `test_dedup_and_accumulate` | function | `tests/test_hostblock.c:189` | `static void test_dedup_and_accumulate(void **state)` |
-| `test_free_null_idempotent` | function | `tests/test_hostblock.c:47` | `static void test_free_null_idempotent(void **state)` |
-| `test_hosts_line_drops_ip` | function | `tests/test_hostblock.c:70` | `static void test_hosts_line_drops_ip(void **state)` |
-| `test_invalid_tokens_skipped` | function | `tests/test_hostblock.c:154` | `static void test_invalid_tokens_skipped(void **state)` |
-| `test_is_allowlisted` | function | `tests/test_hostblock.c:246` | `static void test_is_allowlisted(void **state)` |
-| `test_lists_independent` | function | `tests/test_hostblock.c:200` | `static void test_lists_independent(void **state)` |
-| `test_load_null_args` | function | `tests/test_hostblock.c:60` | `static void test_load_null_args(void **state)` |
-| `test_lowercased` | function | `tests/test_hostblock.c:133` | `static void test_lowercased(void **state)` |
-| `test_multiple_tokens_per_line` | function | `tests/test_hostblock.c:114` | `static void test_multiple_tokens_per_line(void **state)` |
-| `test_new_free` | function | `tests/test_hostblock.c:38` | `static void test_new_free(void **state)` |
 
 Next: [SYMBOLS_p23.md](SYMBOLS_p23.md)

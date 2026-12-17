@@ -1,7 +1,7 @@
 {
  "metadata": {
-  "generated_at": "2026-12-17T11:36:44.223169+00:00",
-  "source_tree_hash": "4dda7ba0cbed43fd3ff195ff73c29aba65a47c226a920ece032de438a04d15f7",
+  "generated_at": "2026-12-17T13:40:49.682786+00:00",
+  "source_tree_hash": "b83bffb8ba8b0f575ad3b3d2677ccf31aad4e2ec1278cdbb765f0f96b5996e33",
   "repo_name": "freedom-0.0.3",
   "depth_level": 2,
   "depth_cap": 3,
@@ -113,7 +113,7 @@
   },
   "fuzz/fuzz_ext_msg.c": {
    "language": "c",
-   "symbols": 4
+   "symbols": 8
   },
   "fuzz/fuzz_fb_cmdline.c": {
    "language": "c",
@@ -681,7 +681,7 @@
   },
   "include/ext_msg.h": {
    "language": "h",
-   "symbols": 27
+   "symbols": 32
   },
   "include/ext_persist.h": {
    "language": "h",
@@ -1417,7 +1417,7 @@
   },
   "src/ext_msg.c": {
    "language": "c",
-   "symbols": 17
+   "symbols": 21
   },
   "src/ext_persist.c": {
    "language": "c",
@@ -2221,7 +2221,7 @@
   },
   "tests/test_ext_msg.c": {
    "language": "c",
-   "symbols": 5
+   "symbols": 7
   },
   "tests/test_ext_persist.c": {
    "language": "c",
@@ -3181,17 +3181,49 @@
    "file_path": "fuzz/fuzz_ext_msg.c",
    "qualified_name": "fuzz/fuzz_ext_msg.c::live",
    "start_line": 23,
-   "end_line": 24,
+   "end_line": 25,
    "type": "FUNCTION",
    "content_hash": "54dcabcf28a7de32"
+  },
+  "fuzz/fuzz_ext_msg.c|fuzz/fuzz_ext_msg.c::pshadow": {
+   "file_path": "fuzz/fuzz_ext_msg.c",
+   "qualified_name": "fuzz/fuzz_ext_msg.c::pshadow",
+   "start_line": 26,
+   "end_line": 29,
+   "type": "CLASS",
+   "content_hash": "08e3e59b649447f0"
+  },
+  "fuzz/fuzz_ext_msg.c|fuzz/fuzz_ext_msg.c::pwin": {
+   "file_path": "fuzz/fuzz_ext_msg.c",
+   "qualified_name": "fuzz/fuzz_ext_msg.c::pwin",
+   "start_line": 30,
+   "end_line": 34,
+   "type": "FUNCTION",
+   "content_hash": "75c5cf353c20792d"
+  },
+  "fuzz/fuzz_ext_msg.c|fuzz/fuzz_ext_msg.c::pbg": {
+   "file_path": "fuzz/fuzz_ext_msg.c",
+   "qualified_name": "fuzz/fuzz_ext_msg.c::pbg",
+   "start_line": 35,
+   "end_line": 39,
+   "type": "FUNCTION",
+   "content_hash": "b2251a7497934832"
+  },
+  "fuzz/fuzz_ext_msg.c|fuzz/fuzz_ext_msg.c::plive": {
+   "file_path": "fuzz/fuzz_ext_msg.c",
+   "qualified_name": "fuzz/fuzz_ext_msg.c::plive",
+   "start_line": 40,
+   "end_line": 41,
+   "type": "FUNCTION",
+   "content_hash": "bd5026e9e602e8cb"
   },
   "fuzz/fuzz_ext_msg.c|fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput": {
    "file_path": "fuzz/fuzz_ext_msg.c",
    "qualified_name": "fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput",
-   "start_line": 25,
-   "end_line": 118,
+   "start_line": 42,
+   "end_line": 171,
    "type": "FUNCTION",
-   "content_hash": "bb1d0646247497f0"
+   "content_hash": "efd514def329416f"
   },
   "fuzz/fuzz_fb_cmdline.c|fuzz/fuzz_fb_cmdline.c::LLVMFuzzerTestOneInput": {
    "file_path": "fuzz/fuzz_fb_cmdline.c",
@@ -6781,153 +6813,153 @@
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::close_page_worker",
    "start_line": 647,
-   "end_line": 651,
+   "end_line": 652,
    "type": "FUNCTION",
    "content_hash": "ef0671c066ca34be"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::drop_repl_worker": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::drop_repl_worker",
-   "start_line": 652,
-   "end_line": 663,
+   "start_line": 653,
+   "end_line": 664,
    "type": "FUNCTION",
-   "content_hash": "3e0ddd99e7a93e94"
+   "content_hash": "7ebf0304aacb0fd0"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::gui_viewport_w": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::gui_viewport_w",
-   "start_line": 664,
-   "end_line": 677,
+   "start_line": 665,
+   "end_line": 678,
    "type": "FUNCTION",
-   "content_hash": "e465d378838158e3"
+   "content_hash": "90271efae2839e69"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::schedule_js_tick": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::schedule_js_tick",
-   "start_line": 678,
-   "end_line": 688,
+   "start_line": 679,
+   "end_line": 689,
    "type": "FUNCTION",
-   "content_hash": "f85b5a84943ab3c4"
+   "content_hash": "ac532bd9dde8f9d4"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::gui_load_free": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::gui_load_free",
-   "start_line": 689,
-   "end_line": 702,
+   "start_line": 690,
+   "end_line": 703,
    "type": "FUNCTION",
-   "content_hash": "005917122dfb570a"
+   "content_hash": "d43aab62408ea699"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::gui_load_new": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::gui_load_new",
-   "start_line": 703,
-   "end_line": 712,
+   "start_line": 704,
+   "end_line": 713,
    "type": "FUNCTION",
-   "content_hash": "f7ae43808bea13de"
+   "content_hash": "1a539c51f2f187ab"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::window": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::window",
-   "start_line": 713,
-   "end_line": 751,
+   "start_line": 714,
+   "end_line": 752,
    "type": "FUNCTION",
-   "content_hash": "4374b5ef13ea7123"
+   "content_hash": "228427c42e07fcb2"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::stage_thread": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::stage_thread",
-   "start_line": 752,
-   "end_line": 759,
+   "start_line": 753,
+   "end_line": 760,
    "type": "FUNCTION",
-   "content_hash": "6e069ff094f851cc"
+   "content_hash": "f6d8ebab00be7602"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::stage_launch": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::stage_launch",
-   "start_line": 760,
-   "end_line": 770,
+   "start_line": 761,
+   "end_line": 771,
    "type": "FUNCTION",
-   "content_hash": "18b51511b1af5a4a"
+   "content_hash": "792508586a4e3f73"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::fonts_drop": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::fonts_drop",
-   "start_line": 771,
-   "end_line": 779,
+   "start_line": 772,
+   "end_line": 780,
    "type": "FUNCTION",
-   "content_hash": "b0f977a51846734c"
+   "content_hash": "5512af906e10b176"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::fonts_sync": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::fonts_sync",
-   "start_line": 780,
-   "end_line": 823,
+   "start_line": 781,
+   "end_line": 824,
    "type": "FUNCTION",
-   "content_hash": "4e169c749e2f8a87"
+   "content_hash": "88bba241deb3eb68"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::show_images": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::show_images",
-   "start_line": 824,
-   "end_line": 929,
+   "start_line": 825,
+   "end_line": 930,
    "type": "FUNCTION",
-   "content_hash": "5473124734dc7c95"
+   "content_hash": "9c5774988eb9ae28"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::ALIVE": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::ALIVE",
-   "start_line": 930,
-   "end_line": 959,
+   "start_line": 931,
+   "end_line": 960,
    "type": "FUNCTION",
-   "content_hash": "01448a662d33f4da"
+   "content_hash": "235cd3ebcc4f6b39"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::render_current_ex": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::render_current_ex",
-   "start_line": 960,
-   "end_line": 972,
+   "start_line": 961,
+   "end_line": 973,
    "type": "FUNCTION",
-   "content_hash": "853a46f3e7c7d1d3"
+   "content_hash": "f8731e9342262d9d"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::post_preview": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::post_preview",
-   "start_line": 973,
-   "end_line": 1022,
+   "start_line": 974,
+   "end_line": 1023,
    "type": "FUNCTION",
-   "content_hash": "5dfdd737af95bc62"
+   "content_hash": "6ba053f1d66c4b8b"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::render_current": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::render_current",
-   "start_line": 1023,
-   "end_line": 1055,
+   "start_line": 1024,
+   "end_line": 1056,
    "type": "FUNCTION",
-   "content_hash": "f7c260d848f9d732"
+   "content_hash": "5081f7aadb704e0a"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::show_busy": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::show_busy",
-   "start_line": 1056,
-   "end_line": 1064,
+   "start_line": 1057,
+   "end_line": 1065,
    "type": "FUNCTION",
-   "content_hash": "6f0d26e179c4d917"
+   "content_hash": "c41988e8c7bb5888"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::show_fetch_error": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::show_fetch_error",
-   "start_line": 1065,
-   "end_line": 1131,
+   "start_line": 1066,
+   "end_line": 1132,
    "type": "FUNCTION",
-   "content_hash": "d5068490835d1864"
+   "content_hash": "899125c5859d52e6"
   },
   "gui/bui_fetch.c|gui/bui_fetch.c::identity_load": {
    "file_path": "gui/bui_fetch.c",
    "qualified_name": "gui/bui_fetch.c::identity_load",
-   "start_line": 1132,
-   "end_line": 1135,
+   "start_line": 1133,
+   "end_line": 1136,
    "type": "FUNCTION",
-   "content_hash": "0678502a9d02e1ae"
+   "content_hash": "249094e8b7d1110d"
   },
   "gui/bui_flow.c|gui/bui_flow.c::block": {
    "file_path": "gui/bui_flow.c",
@@ -23285,185 +23317,217 @@
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::XM_BG_UID",
    "start_line": 18,
-   "end_line": 20,
+   "end_line": 18,
    "type": "FUNCTION",
    "content_hash": "6ccf345adf038674"
+  },
+  "include/ext_msg.h|include/ext_msg.h::XM_MAX_PORTS": {
+   "file_path": "include/ext_msg.h",
+   "qualified_name": "include/ext_msg.h::XM_MAX_PORTS",
+   "start_line": 19,
+   "end_line": 19,
+   "type": "FUNCTION",
+   "content_hash": "dc93eeb1787b2b42"
+  },
+  "include/ext_msg.h|include/ext_msg.h::XM_MAX_GONE": {
+   "file_path": "include/ext_msg.h",
+   "qualified_name": "include/ext_msg.h::XM_MAX_GONE",
+   "start_line": 20,
+   "end_line": 22,
+   "type": "FUNCTION",
+   "content_hash": "ad11f8f2c3b22fb7"
   },
   "include/ext_msg.h|include/ext_msg.h::kind": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::kind",
-   "start_line": 21,
-   "end_line": 21,
+   "start_line": 23,
+   "end_line": 23,
    "type": "FUNCTION",
-   "content_hash": "75e18bfa932aad05"
+   "content_hash": "02ed5df1d4ef45b1"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_parsed": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_parsed",
-   "start_line": 21,
-   "end_line": 29,
+   "start_line": 23,
+   "end_line": 31,
    "type": "CLASS",
-   "content_hash": "8748470e6463a400"
+   "content_hash": "783dd34eb29c65b6"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_parse": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_parse",
-   "start_line": 30,
-   "end_line": 33,
+   "start_line": 32,
+   "end_line": 35,
    "type": "FUNCTION",
-   "content_hash": "a352c6c7fa09dcc6"
+   "content_hash": "f1d0dc8e081a8d28"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_format": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_format",
-   "start_line": 34,
-   "end_line": 36,
+   "start_line": 36,
+   "end_line": 40,
    "type": "FUNCTION",
-   "content_hash": "614901987596dbb5"
+   "content_hash": "4993822a011931cf"
   },
   "include/ext_msg.h|include/ext_msg.h::id": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::id",
-   "start_line": 37,
-   "end_line": 37,
+   "start_line": 52,
+   "end_line": 52,
    "type": "FUNCTION",
-   "content_hash": "94d08d56bedf3f04"
+   "content_hash": "4148480bbc12c7b8"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_req": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_req",
-   "start_line": 38,
-   "end_line": 45,
+   "start_line": 42,
+   "end_line": 51,
    "type": "CLASS",
-   "content_hash": "584e8a85fa59666b"
+   "content_hash": "c98c4a6b71a0e1c5"
+  },
+  "include/ext_msg.h|include/ext_msg.h::xm_port": {
+   "file_path": "include/ext_msg.h",
+   "qualified_name": "include/ext_msg.h::xm_port",
+   "start_line": 52,
+   "end_line": 57,
+   "type": "CLASS",
+   "content_hash": "261372d00230f7b0"
   },
   "include/ext_msg.h|include/ext_msg.h::r": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::r",
-   "start_line": 46,
-   "end_line": 46,
+   "start_line": 58,
+   "end_line": 58,
    "type": "FUNCTION",
-   "content_hash": "23851ec6529e1a8d"
+   "content_hash": "e111790b25182892"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_router": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_router",
-   "start_line": 47,
-   "end_line": 51,
+   "start_line": 59,
+   "end_line": 64,
    "type": "CLASS",
-   "content_hash": "cc2fea61779df4ad"
+   "content_hash": "673fb5aae788ccc7"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_init": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_init",
-   "start_line": 52,
-   "end_line": 55,
+   "start_line": 65,
+   "end_line": 68,
    "type": "FUNCTION",
-   "content_hash": "52138900331dde25"
+   "content_hash": "329f9c20214b7fd0"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_open": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_open",
-   "start_line": 56,
-   "end_line": 61,
+   "start_line": 69,
+   "end_line": 74,
    "type": "FUNCTION",
-   "content_hash": "fb7246d9a23433dd"
+   "content_hash": "be37d3a720bf9a6e"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_close": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_close",
-   "start_line": 62,
-   "end_line": 64,
+   "start_line": 75,
+   "end_line": 77,
    "type": "FUNCTION",
-   "content_hash": "1cb7a196de896b7a"
+   "content_hash": "f54c58e9fc137eb0"
   },
   "include/ext_msg.h|include/ext_msg.h::out": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::out",
-   "start_line": 65,
-   "end_line": 69,
+   "start_line": 78,
+   "end_line": 82,
    "type": "FUNCTION",
-   "content_hash": "23261c458808e6a2"
+   "content_hash": "157458ad147c013a"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_bg_gone": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_bg_gone",
-   "start_line": 70,
-   "end_line": 71,
+   "start_line": 83,
+   "end_line": 84,
    "type": "FUNCTION",
-   "content_hash": "c0d8663678857b87"
+   "content_hash": "4e7e6304d283d7b0"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_live": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_live",
-   "start_line": 72,
-   "end_line": 77,
+   "start_line": 85,
+   "end_line": 85,
    "type": "FUNCTION",
-   "content_hash": "54e3375c35c47fb3"
+   "content_hash": "6625f4231ce0a8e9"
+  },
+  "include/ext_msg.h|include/ext_msg.h::xm_ports_live": {
+   "file_path": "include/ext_msg.h",
+   "qualified_name": "include/ext_msg.h::xm_ports_live",
+   "start_line": 86,
+   "end_line": 91,
+   "type": "FUNCTION",
+   "content_hash": "f1ac1d5cd2ef9386"
   },
   "include/ext_msg.h|include/ext_msg.h::to_bg": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::to_bg",
-   "start_line": 78,
-   "end_line": 78,
+   "start_line": 92,
+   "end_line": 92,
    "type": "FUNCTION",
-   "content_hash": "af334b927346921e"
+   "content_hash": "826082098025fea6"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_delivery": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_delivery",
-   "start_line": 78,
-   "end_line": 86,
+   "start_line": 92,
+   "end_line": 100,
    "type": "CLASS",
-   "content_hash": "a777aa5743abab4f"
+   "content_hash": "cdb145b65fe61676"
   },
   "include/ext_msg.h|include/ext_msg.h::uid": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::uid",
-   "start_line": 87,
-   "end_line": 87,
+   "start_line": 101,
+   "end_line": 101,
    "type": "FUNCTION",
-   "content_hash": "ffa9209056ad20db"
+   "content_hash": "113a7679b86f31a3"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_sender": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_sender",
-   "start_line": 87,
-   "end_line": 97,
+   "start_line": 101,
+   "end_line": 111,
    "type": "CLASS",
-   "content_hash": "b4b8c76201a15f17"
+   "content_hash": "6039524d55385892"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_from_window": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_from_window",
-   "start_line": 98,
-   "end_line": 101,
+   "start_line": 112,
+   "end_line": 115,
    "type": "FUNCTION",
-   "content_hash": "8540fc1971ea8744"
+   "content_hash": "4ad23f95394af113"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_from_bg": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_from_bg",
-   "start_line": 102,
-   "end_line": 104,
+   "start_line": 116,
+   "end_line": 119,
    "type": "FUNCTION",
-   "content_hash": "90e64abbe7f1a6b1"
+   "content_hash": "656d614f89873029"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_notice": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_notice",
-   "start_line": 105,
-   "end_line": 106,
+   "start_line": 120,
+   "end_line": 121,
    "type": "FUNCTION",
-   "content_hash": "805b950ae69ca9b2"
+   "content_hash": "a0ea7cb0f2ddb88a"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_delivery_free": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_delivery_free",
-   "start_line": 107,
-   "end_line": 109,
+   "start_line": 122,
+   "end_line": 124,
    "type": "FUNCTION",
-   "content_hash": "2aa79ea627d39bef"
+   "content_hash": "c8fef3e8d8ec6dd8"
   },
   "include/ext_persist.h|include/ext_persist.h::FREEDOM_EXT_PERSIST_H": {
    "file_path": "include/ext_persist.h",
@@ -51309,89 +51373,121 @@
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::drop_where",
    "start_line": 85,
-   "end_line": 99,
+   "end_line": 106,
    "type": "FUNCTION",
    "content_hash": "e6b4a0dc1023cad2"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_gone": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_gone",
-   "start_line": 100,
-   "end_line": 104,
+   "start_line": 107,
+   "end_line": 111,
    "type": "FUNCTION",
-   "content_hash": "4e9c3bbc709261ba"
+   "content_hash": "e96db8617650d564"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_bg_gone": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_bg_gone",
-   "start_line": 105,
-   "end_line": 108,
+   "start_line": 112,
+   "end_line": 115,
    "type": "FUNCTION",
-   "content_hash": "2662902e02ef37eb"
+   "content_hash": "38b33f2400ccf000"
+  },
+  "src/ext_msg.c|src/ext_msg.c::xm_ports_live": {
+   "file_path": "src/ext_msg.c",
+   "qualified_name": "src/ext_msg.c::xm_ports_live",
+   "start_line": 116,
+   "end_line": 122,
+   "type": "FUNCTION",
+   "content_hash": "e15bf468fd620335"
+  },
+  "src/ext_msg.c|src/ext_msg.c::port_of_window": {
+   "file_path": "src/ext_msg.c",
+   "qualified_name": "src/ext_msg.c::port_of_window",
+   "start_line": 123,
+   "end_line": 128,
+   "type": "FUNCTION",
+   "content_hash": "bf00ef05050aedc9"
+  },
+  "src/ext_msg.c|src/ext_msg.c::port_of_bg": {
+   "file_path": "src/ext_msg.c",
+   "qualified_name": "src/ext_msg.c::port_of_bg",
+   "start_line": 129,
+   "end_line": 134,
+   "type": "FUNCTION",
+   "content_hash": "abcad22f51a88f42"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_live": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_live",
-   "start_line": 109,
-   "end_line": 117,
+   "start_line": 135,
+   "end_line": 143,
    "type": "FUNCTION",
-   "content_hash": "11193b6c7cefbe40"
+   "content_hash": "a582d6b97f08013a"
   },
   "src/ext_msg.c|src/ext_msg.c::deliver": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::deliver",
-   "start_line": 118,
-   "end_line": 136,
+   "start_line": 144,
+   "end_line": 162,
    "type": "FUNCTION",
-   "content_hash": "f996ffe0951d4616"
+   "content_hash": "02d5aa4b37c780be"
   },
   "src/ext_msg.c|src/ext_msg.c::json_str": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::json_str",
-   "start_line": 137,
-   "end_line": 154,
+   "start_line": 163,
+   "end_line": 180,
    "type": "FUNCTION",
-   "content_hash": "fb58a2d3c7e3af87"
+   "content_hash": "80ef5d9ef321417e"
   },
   "src/ext_msg.c|src/ext_msg.c::XM_URL_JSON": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::XM_URL_JSON",
-   "start_line": 155,
-   "end_line": 156,
+   "start_line": 181,
+   "end_line": 183,
    "type": "FUNCTION",
-   "content_hash": "18ec5a85402831af"
+   "content_hash": "f8001a18b09094b5"
+  },
+  "src/ext_msg.c|src/ext_msg.c::sender_json": {
+   "file_path": "src/ext_msg.c",
+   "qualified_name": "src/ext_msg.c::sender_json",
+   "start_line": 184,
+   "end_line": 191,
+   "type": "FUNCTION",
+   "content_hash": "6a52abc5b7884635"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_from_window": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_from_window",
-   "start_line": 157,
-   "end_line": 183,
+   "start_line": 192,
+   "end_line": 233,
    "type": "FUNCTION",
-   "content_hash": "0d317e2c2cdd0817"
+   "content_hash": "d545d133b6ef8da3"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_from_bg": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_from_bg",
-   "start_line": 184,
-   "end_line": 209,
+   "start_line": 234,
+   "end_line": 268,
    "type": "FUNCTION",
-   "content_hash": "0e5a73c4a52cef73"
+   "content_hash": "78bb21314b666dbf"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_notice": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_notice",
-   "start_line": 210,
-   "end_line": 214,
+   "start_line": 269,
+   "end_line": 277,
    "type": "FUNCTION",
-   "content_hash": "d4438f75ef779539"
+   "content_hash": "bbb6722300be11d7"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_delivery_free": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_delivery_free",
-   "start_line": 215,
-   "end_line": 219,
+   "start_line": 278,
+   "end_line": 282,
    "type": "FUNCTION",
-   "content_hash": "34c2aa16f472452e"
+   "content_hash": "31eeb002a69e13ae"
   },
   "src/ext_persist.c|src/ext_persist.c::xp_file_name": {
    "file_path": "src/ext_persist.c",
@@ -75525,57 +75621,57 @@
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::wx_bundle_decode",
    "start_line": 522,
-   "end_line": 679,
+   "end_line": 695,
    "type": "FUNCTION",
    "content_hash": "87b8010f0663c48e"
   },
   "src/webext.c|src/webext.c::sbuf": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::sbuf",
-   "start_line": 680,
-   "end_line": 681,
+   "start_line": 696,
+   "end_line": 697,
    "type": "CLASS",
-   "content_hash": "624da4007b6e0959"
+   "content_hash": "098c79cfb7a0efe8"
   },
   "src/webext.c|src/webext.c::sput": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::sput",
-   "start_line": 682,
-   "end_line": 697,
+   "start_line": 698,
+   "end_line": 713,
    "type": "FUNCTION",
-   "content_hash": "7b673beb3a312100"
+   "content_hash": "b98b7bed4dd53f6a"
   },
   "src/webext.c|src/webext.c::SLIT": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::SLIT",
-   "start_line": 722,
-   "end_line": 749,
+   "start_line": 738,
+   "end_line": 765,
    "type": "FUNCTION",
-   "content_hash": "8d303da1259c2a23"
+   "content_hash": "d09ec6e156268746"
   },
   "src/webext.c|src/webext.c::ident_ok": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::ident_ok",
-   "start_line": 700,
-   "end_line": 708,
+   "start_line": 716,
+   "end_line": 724,
    "type": "FUNCTION",
-   "content_hash": "901bc484f60b67a4"
+   "content_hash": "2d77e092c88322b4"
   },
   "src/webext.c|src/webext.c::wx_js_program_ch": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::wx_js_program_ch",
-   "start_line": 709,
-   "end_line": 721,
+   "start_line": 725,
+   "end_line": 737,
    "type": "FUNCTION",
-   "content_hash": "bfd282fd68dfc26e"
+   "content_hash": "34e147c554322810"
   },
   "src/webext.c|src/webext.c::wx_js_program": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::wx_js_program",
-   "start_line": 750,
-   "end_line": 752,
+   "start_line": 766,
+   "end_line": 768,
    "type": "FUNCTION",
-   "content_hash": "bf0a0efff2b3823f"
+   "content_hash": "599e82dbe4576c24"
   },
   "src/webext_store.c|src/webext_store.c::_GNU_SOURCE": {
    "file_path": "src/webext_store.c",
@@ -85676,42 +85772,58 @@
   "tests/test_ext_msg.c|tests/test_ext_msg.c::test_parse_and_format": {
    "file_path": "tests/test_ext_msg.c",
    "qualified_name": "tests/test_ext_msg.c::test_parse_and_format",
-   "start_line": 11,
-   "end_line": 37,
+   "start_line": 13,
+   "end_line": 39,
    "type": "FUNCTION",
-   "content_hash": "b06b02382cdc6cf0"
+   "content_hash": "ddc87012064713a2"
   },
   "tests/test_ext_msg.c|tests/test_ext_msg.c::test_router": {
    "file_path": "tests/test_ext_msg.c",
    "qualified_name": "tests/test_ext_msg.c::test_router",
-   "start_line": 38,
-   "end_line": 74,
+   "start_line": 40,
+   "end_line": 76,
    "type": "FUNCTION",
-   "content_hash": "2d3dd6358a158303"
+   "content_hash": "03dea2a2552f0480"
   },
   "tests/test_ext_msg.c|tests/test_ext_msg.c::test_capacity": {
    "file_path": "tests/test_ext_msg.c",
    "qualified_name": "tests/test_ext_msg.c::test_capacity",
-   "start_line": 75,
-   "end_line": 88,
+   "start_line": 77,
+   "end_line": 90,
    "type": "FUNCTION",
-   "content_hash": "4b9fc7381c13a746"
+   "content_hash": "a03dfd8729edc6db"
   },
   "tests/test_ext_msg.c|tests/test_ext_msg.c::test_round_trips": {
    "file_path": "tests/test_ext_msg.c",
    "qualified_name": "tests/test_ext_msg.c::test_round_trips",
-   "start_line": 89,
-   "end_line": 141,
+   "start_line": 91,
+   "end_line": 144,
    "type": "FUNCTION",
-   "content_hash": "251d20eee937091c"
+   "content_hash": "9b229e86ec23f72b"
+  },
+  "tests/test_ext_msg.c|tests/test_ext_msg.c::win": {
+   "file_path": "tests/test_ext_msg.c",
+   "qualified_name": "tests/test_ext_msg.c::win",
+   "start_line": 145,
+   "end_line": 149,
+   "type": "FUNCTION",
+   "content_hash": "1aeeb18a5ffa3e99"
+  },
+  "tests/test_ext_msg.c|tests/test_ext_msg.c::test_ports": {
+   "file_path": "tests/test_ext_msg.c",
+   "qualified_name": "tests/test_ext_msg.c::test_ports",
+   "start_line": 150,
+   "end_line": 239,
+   "type": "FUNCTION",
+   "content_hash": "5ccf090fde4806fb"
   },
   "tests/test_ext_msg.c|tests/test_ext_msg.c::main": {
    "file_path": "tests/test_ext_msg.c",
    "qualified_name": "tests/test_ext_msg.c::main",
-   "start_line": 142,
-   "end_line": 150,
+   "start_line": 240,
+   "end_line": 249,
    "type": "FUNCTION",
-   "content_hash": "7dea1d2cb83e9d57"
+   "content_hash": "7bcf03097fd62656"
   },
   "tests/test_ext_persist.c|tests/test_ext_persist.c::_GNU_SOURCE": {
    "file_path": "tests/test_ext_persist.c",
@@ -104757,33 +104869,33 @@
    "file_path": "tests/test_webext.c",
    "qualified_name": "tests/test_webext.c::test_background_messaging",
    "start_line": 645,
-   "end_line": 751,
+   "end_line": 804,
    "type": "FUNCTION",
    "content_hash": "97d5b58783c435e8"
   },
   "tests/test_webext.c|tests/test_webext.c::test_store_dynamic_scripts": {
    "file_path": "tests/test_webext.c",
    "qualified_name": "tests/test_webext.c::test_store_dynamic_scripts",
-   "start_line": 752,
-   "end_line": 794,
+   "start_line": 805,
+   "end_line": 847,
    "type": "FUNCTION",
-   "content_hash": "76ecbc8a428c1e31"
+   "content_hash": "0e31760e5e4e7528"
   },
   "tests/test_webext.c|tests/test_webext.c::test_worker_storage_on_changed": {
    "file_path": "tests/test_webext.c",
    "qualified_name": "tests/test_webext.c::test_worker_storage_on_changed",
-   "start_line": 795,
-   "end_line": 842,
+   "start_line": 848,
+   "end_line": 895,
    "type": "FUNCTION",
-   "content_hash": "0580b15c26e2ba19"
+   "content_hash": "9ad5e3da6567e1e2"
   },
   "tests/test_webext.c|tests/test_webext.c::main": {
    "file_path": "tests/test_webext.c",
    "qualified_name": "tests/test_webext.c::main",
-   "start_line": 843,
-   "end_line": 866,
+   "start_line": 896,
+   "end_line": 919,
    "type": "FUNCTION",
-   "content_hash": "29bb4dd5b383ec01"
+   "content_hash": "fda348e81cfa1bc7"
   },
   "tests/test_webfont.c|tests/test_webfont.c::test_scan_basic_two_formats": {
    "file_path": "tests/test_webfont.c",
@@ -115311,6 +115423,10 @@
       "fuzz/fuzz_ext_msg.c::shadow",
       "fuzz/fuzz_ext_msg.c::find",
       "fuzz/fuzz_ext_msg.c::live",
+      "fuzz/fuzz_ext_msg.c::pshadow",
+      "fuzz/fuzz_ext_msg.c::pwin",
+      "fuzz/fuzz_ext_msg.c::pbg",
+      "fuzz/fuzz_ext_msg.c::plive",
       "fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput"
      ]
     },
@@ -115534,12 +115650,16 @@
       "include/ext_msg.h::XM_MAX_PENDING",
       "include/ext_msg.h::XM_MAX_ID",
       "include/ext_msg.h::XM_BG_UID",
+      "include/ext_msg.h::XM_MAX_PORTS",
+      "include/ext_msg.h::XM_MAX_GONE",
       "include/ext_msg.h::kind",
       "include/ext_msg.h::xm_parsed",
       "include/ext_msg.h::xm_parse",
       "include/ext_msg.h::xm_format",
       "include/ext_msg.h::id",
       "include/ext_msg.h::xm_req",
+      "include/ext_msg.h::id",
+      "include/ext_msg.h::xm_port",
       "include/ext_msg.h::r",
       "include/ext_msg.h::xm_router",
       "include/ext_msg.h::xm_init",
@@ -115548,6 +115668,7 @@
       "include/ext_msg.h::out",
       "include/ext_msg.h::xm_bg_gone",
       "include/ext_msg.h::xm_live",
+      "include/ext_msg.h::xm_ports_live",
       "include/ext_msg.h::to_bg",
       "include/ext_msg.h::xm_delivery",
       "include/ext_msg.h::uid",
@@ -116139,10 +116260,14 @@
       "src/ext_msg.c::drop_where",
       "src/ext_msg.c::xm_gone",
       "src/ext_msg.c::xm_bg_gone",
+      "src/ext_msg.c::xm_ports_live",
+      "src/ext_msg.c::port_of_window",
+      "src/ext_msg.c::port_of_bg",
       "src/ext_msg.c::xm_live",
       "src/ext_msg.c::deliver",
       "src/ext_msg.c::json_str",
       "src/ext_msg.c::XM_URL_JSON",
+      "src/ext_msg.c::sender_json",
       "src/ext_msg.c::xm_from_window",
       "src/ext_msg.c::xm_from_bg",
       "src/ext_msg.c::xm_notice",
@@ -116488,6 +116613,8 @@
       "tests/test_ext_msg.c::test_router",
       "tests/test_ext_msg.c::test_capacity",
       "tests/test_ext_msg.c::test_round_trips",
+      "tests/test_ext_msg.c::win",
+      "tests/test_ext_msg.c::test_ports",
       "tests/test_ext_msg.c::main"
      ]
     },
@@ -116993,6 +117120,10 @@
         "fuzz/fuzz_ext_msg.c::shadow",
         "fuzz/fuzz_ext_msg.c::find",
         "fuzz/fuzz_ext_msg.c::live",
+        "fuzz/fuzz_ext_msg.c::pshadow",
+        "fuzz/fuzz_ext_msg.c::pwin",
+        "fuzz/fuzz_ext_msg.c::pbg",
+        "fuzz/fuzz_ext_msg.c::plive",
         "fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput"
        ]
       },
@@ -117067,7 +117198,7 @@
      "components": [],
      "components_relations": [],
      "layer": "utility",
-     "symbol_count": 27,
+     "symbol_count": 31,
      "top_symbols": [
       {
        "n": "ref_line",
@@ -117082,7 +117213,7 @@
        "k": "macro"
       }
      ],
-     "top_symbols_more": 11
+     "top_symbols_more": 15
     },
     {
      "name": "gui",
@@ -117372,12 +117503,16 @@
         "include/ext_msg.h::XM_MAX_PENDING",
         "include/ext_msg.h::XM_MAX_ID",
         "include/ext_msg.h::XM_BG_UID",
+        "include/ext_msg.h::XM_MAX_PORTS",
+        "include/ext_msg.h::XM_MAX_GONE",
         "include/ext_msg.h::kind",
         "include/ext_msg.h::xm_parsed",
         "include/ext_msg.h::xm_parse",
         "include/ext_msg.h::xm_format",
         "include/ext_msg.h::id",
         "include/ext_msg.h::xm_req",
+        "include/ext_msg.h::id",
+        "include/ext_msg.h::xm_port",
         "include/ext_msg.h::r",
         "include/ext_msg.h::xm_router",
         "include/ext_msg.h::xm_init",
@@ -117386,6 +117521,7 @@
         "include/ext_msg.h::out",
         "include/ext_msg.h::xm_bg_gone",
         "include/ext_msg.h::xm_live",
+        "include/ext_msg.h::xm_ports_live",
         "include/ext_msg.h::to_bg",
         "include/ext_msg.h::xm_delivery",
         "include/ext_msg.h::uid",
@@ -117890,7 +118026,7 @@
      "components": [],
      "components_relations": [],
      "layer": "utility",
-     "symbol_count": 436,
+     "symbol_count": 441,
      "top_symbols": [
       {
        "n": "FREEDOM_TAB_H",
@@ -117905,7 +118041,7 @@
        "k": "type_alias"
       }
      ],
-     "top_symbols_more": 422
+     "top_symbols_more": 426
     },
     {
      "name": "src",
@@ -118055,10 +118191,14 @@
         "src/ext_msg.c::drop_where",
         "src/ext_msg.c::xm_gone",
         "src/ext_msg.c::xm_bg_gone",
+        "src/ext_msg.c::xm_ports_live",
+        "src/ext_msg.c::port_of_window",
+        "src/ext_msg.c::port_of_bg",
         "src/ext_msg.c::xm_live",
         "src/ext_msg.c::deliver",
         "src/ext_msg.c::json_str",
         "src/ext_msg.c::XM_URL_JSON",
+        "src/ext_msg.c::sender_json",
         "src/ext_msg.c::xm_from_window",
         "src/ext_msg.c::xm_from_bg",
         "src/ext_msg.c::xm_notice",
@@ -118336,7 +118476,7 @@
      "components": [],
      "components_relations": [],
      "layer": "utility",
-     "symbol_count": 248,
+     "symbol_count": 252,
      "top_symbols": [
       {
        "n": "finite_or_zero",
@@ -118351,7 +118491,7 @@
        "k": "function"
       }
      ],
-     "top_symbols_more": 238
+     "top_symbols_more": 242
     },
     {
      "name": "tests",
@@ -118482,6 +118622,8 @@
         "tests/test_ext_msg.c::test_router",
         "tests/test_ext_msg.c::test_capacity",
         "tests/test_ext_msg.c::test_round_trips",
+        "tests/test_ext_msg.c::win",
+        "tests/test_ext_msg.c::test_ports",
         "tests/test_ext_msg.c::main"
        ]
       },
@@ -118901,7 +119043,7 @@
      "components": [],
      "components_relations": [],
      "layer": "testing",
-     "symbol_count": 342,
+     "symbol_count": 344,
      "top_symbols": [
       {
        "n": "dbl_eq",
@@ -118916,7 +119058,7 @@
        "k": "function"
       }
      ],
-     "top_symbols_more": 301
+     "top_symbols_more": 303
     }
    ],
    "components_relations": [
@@ -118924,9 +119066,9 @@
      "relation": "calls into",
      "src_name": "fuzz",
      "dst_name": "include",
-     "evidence": "15 imports, 97 calls across the boundary",
+     "evidence": "15 imports, 101 calls across the boundary",
      "import_count": 15,
-     "call_count": 97,
+     "call_count": 101,
      "key_edges": [
       {
        "source": "fuzz/fuzz_box_blur.c|fuzz/fuzz_box_blur.c::LLVMFuzzerTestOneInput",
@@ -119158,7 +119300,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_init",
        "call_sites": [
         {
-         "line": 27,
+         "line": 44,
          "column": 4
         }
        ],
@@ -119169,7 +119311,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_from_window",
        "call_sites": [
         {
-         "line": 42,
+         "line": 60,
          "column": 22
         }
        ],
@@ -119180,7 +119322,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 46,
+         "line": 64,
          "column": 23
         }
        ],
@@ -119191,7 +119333,29 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 60,
+         "line": 78,
+         "column": 27
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "fuzz/fuzz_ext_msg.c|fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput",
+       "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
+       "call_sites": [
+        {
+         "line": 87,
+         "column": 27
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "fuzz/fuzz_ext_msg.c|fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput",
+       "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
+       "call_sites": [
+        {
+         "line": 101,
          "column": 27
         }
        ],
@@ -119202,7 +119366,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_from_bg",
        "call_sites": [
         {
-         "line": 68,
+         "line": 109,
          "column": 22
         }
        ],
@@ -119213,7 +119377,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 75,
+         "line": 116,
          "column": 27
         }
        ],
@@ -119224,8 +119388,19 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 82,
+         "line": 123,
          "column": 23
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "fuzz/fuzz_ext_msg.c|fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput",
+       "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
+       "call_sites": [
+        {
+         "line": 136,
+         "column": 27
         }
        ],
        "description": ""
@@ -119235,8 +119410,8 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_bg_gone",
        "call_sites": [
         {
-         "line": 95,
-         "column": 71
+         "line": 145,
+         "column": 68
         }
        ],
        "description": ""
@@ -119246,7 +119421,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_notice",
        "call_sites": [
         {
-         "line": 107,
+         "line": 159,
          "column": 23
         }
        ],
@@ -119257,7 +119432,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_delivery_free",
        "call_sites": [
         {
-         "line": 108,
+         "line": 160,
          "column": 16
         }
        ],
@@ -119268,7 +119443,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 112,
+         "line": 164,
          "column": 18
         }
        ],
@@ -119279,7 +119454,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_delivery_free",
        "call_sites": [
         {
-         "line": 114,
+         "line": 166,
          "column": 8
         }
        ],
@@ -119290,7 +119465,18 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_live",
        "call_sites": [
         {
-         "line": 115,
+         "line": 167,
+         "column": 15
+        }
+       ],
+       "description": ""
+      },
+      {
+       "source": "fuzz/fuzz_ext_msg.c|fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput",
+       "target": "include/ext_msg.h|include/ext_msg.h::xm_ports_live",
+       "call_sites": [
+        {
+         "line": 168,
          "column": 15
         }
        ],
@@ -119526,50 +119712,6 @@
         }
        ],
        "description": ""
-      },
-      {
-       "source": "fuzz/fuzz_input_queue.c|fuzz/fuzz_input_queue.c::LLVMFuzzerTestOneInput",
-       "target": "include/input_queue.h|include/input_queue.h::iq_pop",
-       "call_sites": [
-        {
-         "line": 64,
-         "column": 11
-        }
-       ],
-       "description": ""
-      },
-      {
-       "source": "fuzz/fuzz_input_queue.c|fuzz/fuzz_input_queue.c::LLVMFuzzerTestOneInput",
-       "target": "include/input_queue.h|include/input_queue.h::iq_item_free",
-       "call_sites": [
-        {
-         "line": 67,
-         "column": 8
-        }
-       ],
-       "description": ""
-      },
-      {
-       "source": "fuzz/fuzz_input_queue.c|fuzz/fuzz_input_queue.c::LLVMFuzzerTestOneInput",
-       "target": "include/input_queue.h|include/input_queue.h::iq_clear",
-       "call_sites": [
-        {
-         "line": 70,
-         "column": 4
-        }
-       ],
-       "description": ""
-      },
-      {
-       "source": "fuzz/fuzz_mask_cache.c|fuzz/fuzz_mask_cache.c::LLVMFuzzerTestOneInput",
-       "target": "include/mask_cache.h|include/mask_cache.h::mkc_new",
-       "call_sites": [
-        {
-         "line": 23,
-         "column": 19
-        }
-       ],
-       "description": ""
       }
      ]
     },
@@ -119619,7 +119761,7 @@
        "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
        "call_sites": [
         {
-         "line": 95,
+         "line": 145,
          "column": 33
         }
        ],
@@ -119701,7 +119843,7 @@
        "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
        "call_sites": [
         {
-         "line": 95,
+         "line": 145,
          "column": 33
         }
        ],
@@ -119928,7 +120070,7 @@
        "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
        "call_sites": [
         {
-         "line": 67,
+         "line": 80,
          "column": 7
         }
        ],
@@ -120021,7 +120163,7 @@
        "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
        "call_sites": [
         {
-         "line": 67,
+         "line": 80,
          "column": 7
         }
        ],
@@ -120444,9 +120586,9 @@
      "relation": "calls into",
      "src_name": "tests",
      "dst_name": "include",
-     "evidence": "35 imports, 1140 calls across the boundary",
+     "evidence": "35 imports, 1178 calls across the boundary",
      "import_count": 35,
-     "call_count": 1140,
+     "call_count": 1178,
      "key_edges": [
       {
        "source": "tests/test_block_flow.c|tests/test_block_flow.c::test_collapse_n_matches_binary",
@@ -121097,9 +121239,9 @@
      "relation": "calls into",
      "src_name": "tests",
      "dst_name": "src",
-     "evidence": "0 imports, 205 calls across the boundary",
+     "evidence": "0 imports, 206 calls across the boundary",
      "import_count": 0,
-     "call_count": 205,
+     "call_count": 206,
      "key_edges": [
       {
        "source": "tests/test_block_flow.c|tests/test_block_flow.c::test_two_positive_collapse_to_max",
@@ -121738,7 +121880,7 @@
        "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
        "call_sites": [
         {
-         "line": 58,
+         "line": 60,
          "column": 21
         }
        ],
@@ -121748,7 +121890,7 @@
     }
    ],
    "layer": "utility",
-   "symbol_count": 1129,
+   "symbol_count": 1144,
    "top_symbols": [
     {
      "n": "FREEDOM_BUI_WINDOW_H",
@@ -121763,7 +121905,7 @@
      "k": "macro"
     }
    ],
-   "top_symbols_more": 928,
+   "top_symbols_more": 941,
    "hub": false
   },
   {
@@ -168560,7 +168702,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 579,
+         "line": 588,
          "column": 54
         }
        ],
@@ -168571,7 +168713,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 581,
+         "line": 590,
          "column": 68
         }
        ],
@@ -168582,7 +168724,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 586,
+         "line": 595,
          "column": 98
         }
        ],
@@ -168593,7 +168735,7 @@
        "target": "tests/test_dnr.c|tests/test_dnr.c::ask",
        "call_sites": [
         {
-         "line": 594,
+         "line": 603,
          "column": 10
         }
        ],
@@ -168604,7 +168746,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 624,
+         "line": 638,
          "column": 10
         }
        ],
@@ -168653,7 +168795,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 579,
+         "line": 588,
          "column": 54
         }
        ],
@@ -168664,7 +168806,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 581,
+         "line": 590,
          "column": 68
         }
        ],
@@ -168675,7 +168817,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 586,
+         "line": 595,
          "column": 98
         }
        ],
@@ -168686,7 +168828,7 @@
        "target": "tests/test_dnr.c|tests/test_dnr.c::ask",
        "call_sites": [
         {
-         "line": 594,
+         "line": 603,
          "column": 10
         }
        ],
@@ -168697,7 +168839,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 624,
+         "line": 638,
          "column": 10
         }
        ],
@@ -168708,7 +168850,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 628,
+         "line": 642,
          "column": 65
         }
        ],
@@ -168719,7 +168861,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 628,
+         "line": 642,
          "column": 139
         }
        ],
@@ -168730,7 +168872,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 630,
+         "line": 644,
          "column": 63
         }
        ],
@@ -168741,7 +168883,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 633,
+         "line": 647,
          "column": 52
         }
        ],
@@ -168752,7 +168894,7 @@
        "target": "tests/test_dnr.c|tests/test_dnr.c::ask",
        "call_sites": [
         {
-         "line": 634,
+         "line": 648,
          "column": 38
         }
        ],
@@ -168763,7 +168905,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 643,
+         "line": 659,
          "column": 76
         }
        ],
@@ -168774,7 +168916,7 @@
        "target": "tests/test_dnr.c|tests/test_dnr.c::ask",
        "call_sites": [
         {
-         "line": 644,
+         "line": 660,
          "column": 8
         }
        ],
@@ -168785,7 +168927,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 650,
+         "line": 666,
          "column": 8
         }
        ],
@@ -168796,7 +168938,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 744,
+         "line": 760,
          "column": 17
         }
        ],
@@ -199034,9 +199176,9 @@
    "relation": "calls into",
    "src_name": "src: ext_api",
    "dst_name": "src: tab_internal",
-   "evidence": "0 imports, 56 calls across the boundary",
+   "evidence": "0 imports, 60 calls across the boundary",
    "import_count": 0,
-   "call_count": 56,
+   "call_count": 60,
    "key_edges": [
     {
      "source": "fuzz/fuzz_dnr.c|fuzz/fuzz_dnr.c::LLVMFuzzerTestOneInput",
@@ -199422,8 +199564,8 @@
      "target": "include/js_ext.h|include/js_ext.h::ch",
      "call_sites": [
       {
-       "line": 597,
-       "column": 8
+       "line": 577,
+       "column": 44
       }
      ],
      "description": ""
@@ -199433,41 +199575,8 @@
      "target": "include/js_ext.h|include/js_ext.h::ch",
      "call_sites": [
       {
-       "line": 598,
-       "column": 5
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "include/js_ext.h|include/js_ext.h::ch",
-     "call_sites": [
-      {
-       "line": 602,
-       "column": 113
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "include/js_ext.h|include/js_ext.h::ch",
-     "call_sites": [
-      {
-       "line": 604,
-       "column": 116
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "include/js_ext.h|include/js_ext.h::ch",
-     "call_sites": [
-      {
-       "line": 605,
-       "column": 28
+       "line": 578,
+       "column": 62
       }
      ],
      "description": ""
@@ -199478,7 +199587,7 @@
      "call_sites": [
       {
        "line": 606,
-       "column": 7
+       "column": 8
       }
      ],
      "description": ""
@@ -199488,19 +199597,96 @@
      "target": "include/js_ext.h|include/js_ext.h::ch",
      "call_sites": [
       {
-       "line": 626,
-       "column": 7
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "include/js_ext.h|include/js_ext.h::ch",
-     "call_sites": [
-      {
-       "line": 627,
+       "line": 607,
        "column": 5
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "include/js_ext.h|include/js_ext.h::ch",
+     "call_sites": [
+      {
+       "line": 611,
+       "column": 113
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "include/js_ext.h|include/js_ext.h::ch",
+     "call_sites": [
+      {
+       "line": 613,
+       "column": 116
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "include/js_ext.h|include/js_ext.h::ch",
+     "call_sites": [
+      {
+       "line": 614,
+       "column": 28
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "include/js_ext.h|include/js_ext.h::ch",
+     "call_sites": [
+      {
+       "line": 615,
+       "column": 7
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "include/js_ext.h|include/js_ext.h::ch",
+     "call_sites": [
+      {
+       "line": 640,
+       "column": 7
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "include/js_ext.h|include/js_ext.h::ch",
+     "call_sites": [
+      {
+       "line": 641,
+       "column": 5
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "include/js_ext.h|include/js_ext.h::ch",
+     "call_sites": [
+      {
+       "line": 651,
+       "column": 7
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "include/js_ext.h|include/js_ext.h::ch",
+     "call_sites": [
+      {
+       "line": 651,
+       "column": 31
       }
      ],
      "description": ""
@@ -199510,7 +199696,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 693,
+       "line": 709,
        "column": 4
       }
      ],
@@ -199632,50 +199818,6 @@
      "call_sites": [
       {
        "line": 389,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_zip_read.c|tests/test_zip_read.c::app",
-     "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
-     "call_sites": [
-      {
-       "line": 23,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_zip_read.c|tests/test_zip_read.c::add",
-     "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
-     "call_sites": [
-      {
-       "line": 58,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_zip_read.c|tests/test_zip_read.c::add",
-     "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
-     "call_sites": [
-      {
-       "line": 59,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_zip_read.c|tests/test_zip_read.c::test_corruption_is_refused",
-     "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
-     "call_sites": [
-      {
-       "line": 129,
        "column": 4
       }
      ],
@@ -199909,7 +200051,7 @@
      "target": "src/gpu_exec.c|src/gpu_exec.c::reply",
      "call_sites": [
       {
-       "line": 602,
+       "line": 611,
        "column": 10
       }
      ],
@@ -199925,7 +200067,7 @@
      "target": "src/gpu_exec.c|src/gpu_exec.c::reply",
      "call_sites": [
       {
-       "line": 602,
+       "line": 611,
        "column": 10
       }
      ],
@@ -199937,9 +200079,9 @@
    "relation": "calls into",
    "src_name": "src: ext_api",
    "dst_name": "src: text_shape",
-   "evidence": "0 imports, 9 calls across the boundary",
+   "evidence": "0 imports, 11 calls across the boundary",
    "import_count": 0,
-   "call_count": 9,
+   "call_count": 11,
    "key_edges": [
     {
      "source": "src/webext.c|src/webext.c::wx_bundle_decode",
@@ -199968,7 +200110,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 587,
+       "line": 596,
        "column": 62
       }
      ],
@@ -199979,7 +200121,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 603,
+       "line": 612,
        "column": 5
       }
      ],
@@ -199990,7 +200132,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 606,
+       "line": 615,
        "column": 78
       }
      ],
@@ -200001,7 +200143,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 606,
+       "line": 615,
        "column": 96
       }
      ],
@@ -200012,8 +200154,8 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 619,
-       "column": 60
+       "line": 624,
+       "column": 94
       }
      ],
      "description": ""
@@ -200023,8 +200165,8 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 620,
-       "column": 69
+       "line": 624,
+       "column": 126
       }
      ],
      "description": ""
@@ -200061,7 +200203,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 587,
+       "line": 596,
        "column": 62
       }
      ],
@@ -200072,7 +200214,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 603,
+       "line": 612,
        "column": 5
       }
      ],
@@ -200083,7 +200225,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 606,
+       "line": 615,
        "column": 78
       }
      ],
@@ -200094,7 +200236,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 606,
+       "line": 615,
        "column": 96
       }
      ],
@@ -200105,7 +200247,29 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 619,
+       "line": 624,
+       "column": 94
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/text_shape.c|src/text_shape.c::slice",
+     "call_sites": [
+      {
+       "line": 624,
+       "column": 126
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/text_shape.c|src/text_shape.c::slice",
+     "call_sites": [
+      {
+       "line": 633,
        "column": 60
       }
      ],
@@ -200116,7 +200280,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 620,
+       "line": 634,
        "column": 69
       }
      ],
@@ -200127,7 +200291,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 661,
+       "line": 677,
        "column": 4
       }
      ],
@@ -200170,7 +200334,7 @@
      "target": "include/tab.h|include/tab.h::replace",
      "call_sites": [
       {
-       "line": 585,
+       "line": 594,
        "column": 50
       }
      ],
@@ -200208,7 +200372,7 @@
      "target": "include/tab.h|include/tab.h::replace",
      "call_sites": [
       {
-       "line": 585,
+       "line": 594,
        "column": 50
       }
      ],
@@ -200279,9 +200443,9 @@
    "relation": "calls into",
    "src_name": "src: ext_api",
    "dst_name": "src: css_internal",
-   "evidence": "0 imports, 76 calls across the boundary",
+   "evidence": "0 imports, 77 calls across the boundary",
    "import_count": 0,
-   "call_count": 76,
+   "call_count": 77,
    "key_edges": [
     {
      "source": "src/ext_api.c|src/ext_api.c::storage",
@@ -200568,282 +200732,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 573,
-       "column": 71
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 578,
-       "column": 43
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 580,
-       "column": 12
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 581,
-       "column": 5
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 582,
-       "column": 8
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 582,
-       "column": 56
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 583,
-       "column": 7
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 584,
-       "column": 15
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 585,
-       "column": 87
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 591,
-       "column": 19
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 592,
-       "column": 22
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 593,
-       "column": 46
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 597,
-       "column": 27
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 599,
-       "column": 35
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 599,
-       "column": 55
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 603,
-       "column": 21
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 604,
-       "column": 85
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 606,
-       "column": 10
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 623,
-       "column": 54
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 623,
-       "column": 74
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 626,
-       "column": 26
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 628,
-       "column": 26
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 629,
-       "column": 46
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 630,
-       "column": 24
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 632,
-       "column": 47
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 633,
+       "line": 576,
        "column": 13
       }
      ],
@@ -200854,8 +200743,8 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 635,
-       "column": 9
+       "line": 578,
+       "column": 12
       }
      ],
      "description": ""
@@ -200865,8 +200754,8 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 635,
-       "column": 93
+       "line": 580,
+       "column": 48
       }
      ],
      "description": ""
@@ -200876,18 +200765,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 635,
-       "column": 117
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 636,
+       "line": 582,
        "column": 71
       }
      ],
@@ -200898,8 +200776,8 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 637,
-       "column": 17
+       "line": 587,
+       "column": 43
       }
      ],
      "description": ""
@@ -200909,7 +200787,128 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 639,
+       "line": 589,
+       "column": 12
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 590,
+       "column": 5
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 591,
+       "column": 8
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 591,
+       "column": 56
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 592,
+       "column": 7
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 593,
+       "column": 15
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 594,
+       "column": 87
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 600,
+       "column": 19
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 601,
+       "column": 22
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 602,
+       "column": 46
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 606,
+       "column": 27
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 608,
        "column": 35
       }
      ],
@@ -200920,8 +200919,173 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 639,
-       "column": 82
+       "line": 608,
+       "column": 55
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 612,
+       "column": 21
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 613,
+       "column": 85
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 615,
+       "column": 10
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 637,
+       "column": 54
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 637,
+       "column": 74
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 640,
+       "column": 26
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 642,
+       "column": 26
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 643,
+       "column": 46
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 644,
+       "column": 24
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 646,
+       "column": 47
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 647,
+       "column": 13
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 649,
+       "column": 9
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 652,
+       "column": 71
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 653,
+       "column": 17
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "src/webext.c|src/webext.c::wx_bundle_decode",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 655,
+       "column": 35
       }
      ],
      "description": ""
@@ -200932,9 +201096,9 @@
    "relation": "calls into",
    "src_name": "src: ext_api",
    "dst_name": "gui",
-   "evidence": "0 imports, 81 calls across the boundary",
+   "evidence": "0 imports, 82 calls across the boundary",
    "import_count": 0,
-   "call_count": 81,
+   "call_count": 82,
    "key_edges": [
     {
      "source": "fuzz/fuzz_dnr.c|fuzz/fuzz_dnr.c::LLVMFuzzerTestOneInput",
@@ -213425,7 +213589,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 128,
+       "line": 154,
        "column": 4
       }
      ],
@@ -213436,7 +213600,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 130,
+       "line": 156,
        "column": 36
       }
      ],
@@ -213958,9 +214122,9 @@
    "relation": "calls into",
    "src_name": "include: tab",
    "dst_name": "src: tab_parent",
-   "evidence": "0 imports, 97 calls across the boundary",
+   "evidence": "0 imports, 103 calls across the boundary",
    "import_count": 0,
-   "call_count": 97,
+   "call_count": 103,
    "key_edges": [
     {
      "source": "include/tab.h|include/tab.h::video",
@@ -214611,9 +214775,9 @@
    "relation": "calls into",
    "src_name": "include: tab",
    "dst_name": "src: ext_api",
-   "evidence": "4 imports, 109 calls across the boundary",
+   "evidence": "4 imports, 110 calls across the boundary",
    "import_count": 4,
-   "call_count": 109,
+   "call_count": 110,
    "key_edges": [
     {
      "source": "gui/bui_window.h|gui/bui_window.h::gui_sub_prep",
@@ -214631,7 +214795,7 @@
      "target": "src/ext_api.c|src/ext_api.c::answer",
      "call_sites": [
       {
-       "line": 42,
+       "line": 46,
        "column": 44
       }
      ],
@@ -214724,7 +214888,7 @@
      "target": "src/ext_api.c|src/ext_api.c::answer",
      "call_sites": [
       {
-       "line": 42,
+       "line": 46,
        "column": 44
       }
      ],
@@ -215706,9 +215870,9 @@
    "relation": "calls into",
    "src_name": "include: tab",
    "dst_name": "src: css_internal",
-   "evidence": "5 imports, 47 calls across the boundary",
+   "evidence": "5 imports, 54 calls across the boundary",
    "import_count": 5,
-   "call_count": 47,
+   "call_count": 54,
    "key_edges": [
     {
      "source": "src/ext_host.c|src/ext_host.c::collect",
@@ -216193,29 +216357,7 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 663,
-       "column": 49
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 664,
-       "column": 60
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 665,
+       "line": 661,
        "column": 58
       }
      ],
@@ -216226,8 +216368,8 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 666,
-       "column": 57
+       "line": 662,
+       "column": 48
       }
      ],
      "description": ""
@@ -216237,8 +216379,30 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 667,
-       "column": 51
+       "line": 663,
+       "column": 48
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 664,
+       "column": 35
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 665,
+       "column": 38
       }
      ],
      "description": ""
@@ -216249,6 +216413,39 @@
      "call_sites": [
       {
        "line": 668,
+       "column": 49
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 669,
+       "column": 60
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 670,
+       "column": 58
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 671,
        "column": 57
       }
      ],
@@ -216259,7 +216456,51 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 676,
+       "line": 672,
+       "column": 51
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 673,
+       "column": 57
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 675,
+       "column": 35
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 684,
+       "column": 82
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
+     "call_sites": [
+      {
+       "line": 686,
        "column": 59
       }
      ],
@@ -216270,52 +216511,8 @@
      "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
      "call_sites": [
       {
-       "line": 677,
+       "line": 687,
        "column": 23
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 729,
-       "column": 17
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_worker_storage_on_changed",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 808,
-       "column": 48
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_worker_storage_on_changed",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 809,
-       "column": 54
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_worker_storage_on_changed",
-     "target": "src/css_expand_fx.c|src/css_expand_fx.c::function",
-     "call_sites": [
-      {
-       "line": 810,
-       "column": 53
       }
      ],
      "description": ""
@@ -216865,7 +217062,7 @@
      "target": "gui/bui_tabs.c|gui/bui_tabs.c::strcmp",
      "call_sites": [
       {
-       "line": 681,
+       "line": 691,
        "column": 17
       }
      ],
@@ -216890,9 +217087,9 @@
    "relation": "calls into",
    "src_name": "include: tab",
    "dst_name": "include: mse_player",
-   "evidence": "7 imports, 128 calls across the boundary",
+   "evidence": "7 imports, 138 calls across the boundary",
    "import_count": 7,
-   "call_count": 128,
+   "call_count": 138,
    "key_edges": [
     {
      "source": "gui/bui_window.h|gui/bui_window.h::sub_defer_item",
@@ -217190,7 +217387,7 @@
      "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
      "call_sites": [
       {
-       "line": 32,
+       "line": 34,
        "column": 4
       }
      ],
@@ -217201,7 +217398,7 @@
      "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
      "call_sites": [
       {
-       "line": 99,
+       "line": 101,
        "column": 4
       }
      ],
@@ -217212,7 +217409,7 @@
      "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
      "call_sites": [
       {
-       "line": 106,
+       "line": 108,
        "column": 4
       }
      ],
@@ -217223,7 +217420,7 @@
      "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
      "call_sites": [
       {
-       "line": 116,
+       "line": 118,
        "column": 4
       }
      ],
@@ -217234,7 +217431,7 @@
      "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
      "call_sites": [
       {
-       "line": 122,
+       "line": 124,
        "column": 4
       }
      ],
@@ -217245,7 +217442,7 @@
      "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
      "call_sites": [
       {
-       "line": 127,
+       "line": 129,
        "column": 4
       }
      ],
@@ -217256,7 +217453,73 @@
      "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
      "call_sites": [
       {
-       "line": 136,
+       "line": 138,
+       "column": 4
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_ext_msg.c|tests/test_ext_msg.c::test_ports",
+     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
+     "call_sites": [
+      {
+       "line": 172,
+       "column": 4
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_ext_msg.c|tests/test_ext_msg.c::test_ports",
+     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
+     "call_sites": [
+      {
+       "line": 180,
+       "column": 4
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_ext_msg.c|tests/test_ext_msg.c::test_ports",
+     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
+     "call_sites": [
+      {
+       "line": 186,
+       "column": 4
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_ext_msg.c|tests/test_ext_msg.c::test_ports",
+     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
+     "call_sites": [
+      {
+       "line": 199,
+       "column": 4
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_ext_msg.c|tests/test_ext_msg.c::test_ports",
+     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
+     "call_sites": [
+      {
+       "line": 221,
+       "column": 4
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_ext_msg.c|tests/test_ext_msg.c::test_ports",
+     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
+     "call_sites": [
+      {
+       "line": 235,
        "column": 4
       }
      ],
@@ -217466,72 +217729,6 @@
      "call_sites": [
       {
        "line": 229,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_frame_host.c|tests/test_frame_host.c::test_transferred_port_round_trip",
-     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
-     "call_sites": [
-      {
-       "line": 244,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_frame_host.c|tests/test_frame_host.c::test_sibling_frames_by_name",
-     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
-     "call_sites": [
-      {
-       "line": 304,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_frame_host.c|tests/test_frame_host.c::test_redirected_frame_has_its_real_origin",
-     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
-     "call_sites": [
-      {
-       "line": 338,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_frame_host.c|tests/test_frame_host.c::test_open_route_both_ways_and_drop_mismatch",
-     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
-     "call_sites": [
-      {
-       "line": 362,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_frame_host.c|tests/test_frame_host.c::test_open_route_both_ways_and_drop_mismatch",
-     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
-     "call_sites": [
-      {
-       "line": 370,
-       "column": 4
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_frame_host.c|tests/test_frame_host.c::test_async_frames_load_off_thread",
-     "target": "tests/test_css_import.c|tests/test_css_import.c::assert_string_equal",
-     "call_sites": [
-      {
-       "line": 486,
        "column": 4
       }
      ],
@@ -233257,19 +233454,8 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 983,
+       "line": 984,
        "column": 8
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "gui/bui_fetch.c|gui/bui_fetch.c::post_preview",
-     "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
-     "call_sites": [
-      {
-       "line": 990,
-       "column": 4
       }
      ],
      "description": ""
@@ -233286,11 +233472,22 @@
      "description": ""
     },
     {
+     "source": "gui/bui_fetch.c|gui/bui_fetch.c::post_preview",
+     "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
+     "call_sites": [
+      {
+       "line": 992,
+       "column": 4
+      }
+     ],
+     "description": ""
+    },
+    {
      "source": "gui/bui_fetch.c|gui/bui_fetch.c::render_current",
      "target": "src/url.c|src/url.c::url_is_file",
      "call_sites": [
       {
-       "line": 1024,
+       "line": 1025,
        "column": 69
       }
      ],
@@ -233301,7 +233498,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 1035,
+       "line": 1036,
        "column": 12
       }
      ],
@@ -233312,7 +233509,7 @@
      "target": "include/js_dom.h|include/js_dom.h::host",
      "call_sites": [
       {
-       "line": 1097,
+       "line": 1098,
        "column": 44
       }
      ],
@@ -234261,7 +234458,7 @@
      "target": "src/tab.c|src/tab.c::tab_set_async_fetcher",
      "call_sites": [
       {
-       "line": 715,
+       "line": 716,
        "column": 25
       }
      ],
@@ -234272,7 +234469,7 @@
      "target": "src/tab.c|src/tab.c::tab_set_lazy_ticks",
      "call_sites": [
       {
-       "line": 717,
+       "line": 718,
        "column": 4
       }
      ],
@@ -234283,7 +234480,7 @@
      "target": "src/tab.c|src/tab.c::tab_set_css_allowed",
      "call_sites": [
       {
-       "line": 725,
+       "line": 726,
        "column": 4
       }
      ],
@@ -234294,7 +234491,7 @@
      "target": "src/tab.c|src/tab.c::tab_set_live_frames",
      "call_sites": [
       {
-       "line": 731,
+       "line": 732,
        "column": 4
       }
      ],
@@ -234354,7 +234551,7 @@
      "target": "src/tab.c|src/tab.c::tab_set_async_fetcher",
      "call_sites": [
       {
-       "line": 715,
+       "line": 716,
        "column": 25
       }
      ],
@@ -234365,7 +234562,7 @@
      "target": "src/tab.c|src/tab.c::tab_set_lazy_ticks",
      "call_sites": [
       {
-       "line": 717,
+       "line": 718,
        "column": 4
       }
      ],
@@ -234376,7 +234573,7 @@
      "target": "src/tab.c|src/tab.c::tab_set_css_allowed",
      "call_sites": [
       {
-       "line": 725,
+       "line": 726,
        "column": 4
       }
      ],
@@ -234387,7 +234584,7 @@
      "target": "src/tab.c|src/tab.c::tab_set_live_frames",
      "call_sites": [
       {
-       "line": 731,
+       "line": 732,
        "column": 4
       }
      ],
@@ -234724,7 +234921,7 @@
      "target": "src/page_load.c|src/page_load.c::pgl_fonts_new",
      "call_sites": [
       {
-       "line": 794,
+       "line": 795,
        "column": 19
       }
      ],
@@ -234817,7 +235014,7 @@
      "target": "src/page_load.c|src/page_load.c::pgl_fonts_new",
      "call_sites": [
       {
-       "line": 794,
+       "line": 795,
        "column": 19
       }
      ],
@@ -236047,7 +236244,7 @@
      "target": "src/webcaps.c|src/webcaps.c::wc_render_caps",
      "call_sites": [
       {
-       "line": 902,
+       "line": 903,
        "column": 28
       }
      ],
@@ -237122,7 +237319,7 @@
      "target": "src/browser.c|src/browser.c::browser_set_status",
      "call_sites": [
       {
-       "line": 835,
+       "line": 836,
        "column": 8
       }
      ],
@@ -237133,7 +237330,7 @@
      "target": "src/browser.c|src/browser.c::browser_set_status",
      "call_sites": [
       {
-       "line": 883,
+       "line": 884,
        "column": 8
       }
      ],

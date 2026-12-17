@@ -165,8 +165,8 @@ static void notices(browser_window *w, const xm_req *g, size_t n);
 static void deliver(browser_window *w, xm_delivery *d) {
     if (d->to_bg) {
         if (xh_group_post(w->xhosts, d->ext, d->data, d->len) != 0) {
-            xm_req g[XM_MAX_PENDING];
-            size_t k = xm_bg_gone(w->xmr, d->ext, g, XM_MAX_PENDING);
+            xm_req g[XM_MAX_GONE];
+            size_t k = xm_bg_gone(w->xmr, d->ext, g, XM_MAX_GONE);
             notices(w, g, k);
         }
     } else if (d->uid != 0) {
@@ -203,8 +203,8 @@ void ext_from_bg(browser_window *w) {
     while ((n = xh_group_take(w->xhosts, out, sizeof out / sizeof out[0])) > 0) {
         for (size_t i = 0; i < n; ++i) {
             if (out[i].data == NULL) {
-                xm_req g[XM_MAX_PENDING];
-                size_t k = xm_bg_gone(w->xmr, out[i].ext, g, XM_MAX_PENDING);
+                xm_req g[XM_MAX_GONE];
+                size_t k = xm_bg_gone(w->xmr, out[i].ext, g, XM_MAX_GONE);
                 notices(w, g, k);
                 continue;
             }
@@ -219,7 +219,7 @@ void ext_from_bg(browser_window *w) {
 
 void ext_window_gone(browser_window *w, uint32_t uid) {
     if (w->xmr == NULL || uid == 0) return;
-    xm_req g[XM_MAX_PENDING];
-    size_t k = xm_gone(w->xmr, uid, g, XM_MAX_PENDING);
+    xm_req g[XM_MAX_GONE];
+    size_t k = xm_gone(w->xmr, uid, g, XM_MAX_GONE);
     notices(w, g, k);
 }

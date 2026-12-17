@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `interp_pointer_events` | function | `src/css.c:411` | `int interp_pointer_events(const char *v)` |
+| `interp_position` | function | `src/css.c:176` | `int interp_position(const char *v)` |
+| `interp_print_color_adjust` | function | `src/css.c:688` | `int interp_print_color_adjust(const char *v)` |
+| `interp_resize` | function | `src/css.c:809` | `int interp_resize(const char *v)` |
+| `interp_scroll_behavior` | function | `src/css.c:817` | `int interp_scroll_behavior(const char *v)` |
+| `interp_style` | function | `src/css.c:133` | `int interp_style(const char *v)` |
+| `interp_table_layout` | function | `src/css.c:349` | `int interp_table_layout(const char *v)` |
+| `interp_tabsize` | function | `src/css.c:165` | `int interp_tabsize(const char *v)` |
+| `interp_text_overflow` | function | `src/css.c:279` | `int interp_text_overflow(const char *v)` |
 | `interp_text_rendering` | function | `src/css.c:788` | `int interp_text_rendering(const char *v)` |
 | `interp_textdeco` | function | `src/css.c:137` | `int interp_textdeco(const char *v)` |
 | `interp_textdeco_style` | function | `src/css.c:166` | `int interp_textdeco_style(const char *v)` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `expand_clip_path` | function | `src/css_internal.h:445` | `int expand_clip_path(const char *val, css_decl *dst, int cap);` |
 | `expand_column_rule` | function | `src/css_internal.h:400` | `int expand_column_rule(const char *val, css_decl *dst, int cap);` |
 | `expand_columns` | function | `src/css_internal.h:398` | `int expand_columns(const char *val, css_decl *dst, int cap);` |
-| `expand_content` | function | `src/css_internal.h:412` | `int expand_content(const char *decl, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...` |
-| `expand_counter_decls` | function | `src/css_internal.h:409` | `int expand_counter_decls(const char *prop, const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX]...` |
-| `expand_filter` | function | `src/css_internal.h:405` | `int expand_filter(const char *val, css_decl *dst, int cap);` |
-| `expand_flex` | function | `src/css_internal.h:425` | `int expand_flex(const char *val, css_decl *dst, int cap);` |
-| `expand_flex_flow` | function | `src/css_internal.h:399` | `int expand_flex_flow(const char *val, css_decl *dst, int cap);` |
-| `expand_font` | function | `src/css_internal.h:450` | `int expand_font(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent, size_t...` |
-| `expand_fontfamily` | function | `src/css_internal.h:447` | `int expand_fontfamily(const char *val, css_decl *dst, int cap, char (*contenttab)[CSS_URL_MAX], size_t *ncontent...` |
-| `expand_gap` | function | `src/css_internal.h:442` | `int expand_gap(const char *val, css_decl *dst, int cap);` |
-| `expand_grid_area` | function | `src/css_internal.h:418` | `int expand_grid_area(const char *val, css_decl *dst, int cap);` |
 
 Next: [SYMBOLS_p12.md](SYMBOLS_p12.md)

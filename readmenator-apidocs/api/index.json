@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 531,
-  "entities": 7606,
+  "entities": 7613,
   "languages": {
    "c": 313,
    "h": 190,
@@ -16,12 +16,12 @@
    "class": 4,
    "constant": 40,
    "enum": 198,
-   "function": 4759,
-   "macro": 1255,
+   "function": 4761,
+   "macro": 1257,
    "method": 29,
    "module": 531,
-   "struct": 492,
-   "type_alias": 277,
+   "struct": 494,
+   "type_alias": 278,
    "variable": 21
   },
   "truncated": false,
@@ -30,8 +30,8 @@
  },
  "coverage": {
   "overall": {
-   "documented": 3129,
-   "total": 7545,
+   "documented": 3134,
+   "total": 7552,
    "percent": 41.5
   },
   "by_kind": {
@@ -47,13 +47,13 @@
    },
    "function": {
     "documented": 2027,
-    "total": 4759,
+    "total": 4761,
     "percent": 42.6
    },
    "macro": {
-    "documented": 533,
-    "total": 1255,
-    "percent": 42.5
+    "documented": 535,
+    "total": 1257,
+    "percent": 42.6
    },
    "method": {
     "documented": 0,
@@ -66,14 +66,14 @@
     "percent": 24.7
    },
    "struct": {
-    "documented": 180,
-    "total": 492,
-    "percent": 36.6
+    "documented": 182,
+    "total": 494,
+    "percent": 36.8
    },
    "type_alias": {
-    "documented": 175,
-    "total": 277,
-    "percent": 63.2
+    "documented": 176,
+    "total": 278,
+    "percent": 63.3
    }
   },
   "by_module": {
@@ -198,9 +198,9 @@
     "percent": 0.0
    },
    "fuzz/fuzz_ext_msg.c": {
-    "documented": 0,
-    "total": 3,
-    "percent": 0.0
+    "documented": 1,
+    "total": 4,
+    "percent": 25.0
    },
    "fuzz/fuzz_fb_cmdline.c": {
     "documented": 1,
@@ -908,9 +908,9 @@
     "percent": 83.3
    },
    "include/ext_msg.h": {
-    "documented": 17,
-    "total": 27,
-    "percent": 63.0
+    "documented": 21,
+    "total": 32,
+    "percent": 65.6
    },
    "include/ext_persist.h": {
     "documented": 2,
@@ -1829,8 +1829,8 @@
    },
    "src/ext_msg.c": {
     "documented": 8,
-    "total": 14,
-    "percent": 57.1
+    "total": 15,
+    "percent": 53.3
    },
    "src/ext_persist.c": {
     "documented": 1,
@@ -2858,7 +2858,7 @@
   {
    "uid": "fuzz/fuzz_ext_msg.c",
    "path": "modules/fuzz.fuzz_ext_msg.c.jsonl",
-   "entities": 3
+   "entities": 4
   },
   {
    "uid": "fuzz/fuzz_fb_cmdline.c",
@@ -3568,7 +3568,7 @@
   {
    "uid": "include/ext_msg.h",
    "path": "modules/include.ext_msg.h.jsonl",
-   "entities": 27
+   "entities": 32
   },
   {
    "uid": "include/ext_persist.h",
@@ -4488,7 +4488,7 @@
   {
    "uid": "src/ext_msg.c",
    "path": "modules/src.ext_msg.c.jsonl",
-   "entities": 14
+   "entities": 15
   },
   {
    "uid": "src/ext_persist.c",
@@ -5393,7 +5393,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4417
+  "total": 4419
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

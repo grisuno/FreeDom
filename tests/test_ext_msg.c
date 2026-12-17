@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <stdlib.h>
 #include <setjmp.h>
 #include <stdarg.h>
 #include <stddef.h>
@@ -139,12 +141,109 @@ static void test_round_trips(void **state) {
     assert_int_equal(xm_from_window(&x, NULL, 2, m1, sizeof m1 - 1, &d), 0);
 }
 
+/* Long-lived ports (spec/ext_background.md 3, tanda 135) */
+static void win(xm_router *x, uint32_t uid, uint16_t ext, const char *m, xm_delivery *d, int want) {
+    xm_sender sn = { uid, uid, "https://p.test/", "https://p.test/", 0 };
+    assert_int_equal(xm_from_window(x, &sn, ext, m, strlen(m), d), want);
+}
+
+static void test_ports(void **state) {
+    (void)state;
+    xm_router *x = (xm_router *)calloc(1, sizeof *x);
+    assert_non_null(x);
+    xm_init(x);
+    xm_delivery d;
+    win(x, 5, 1, "o\t3\t\"chan\"", &d, 1);                 /* open: to the background, with sender + name */
+    assert_true(d.to_bg && d.ext == 1);
+    xm_parsed m;
+    assert_int_equal(xm_parse(d.data, d.len, &m), 0);
+    assert_int_equal(m.kind, 'o');
+    uint64_t id = m.n;
+    assert_true(id > 0);
+    assert_non_null(strstr(d.data, "\"tab\":{\"id\":5"));
+    assert_int_equal(memcmp(d.data + d.len - 7, "\t\"chan\"", 7), 0);
+    xm_delivery_free(&d);
+    assert_int_equal(xm_ports_live(x), 1);
+    win(x, 5, 1, "o\t3\t\"again\"", &d, 0);                /* same local id twice: dropped */
+    win(x, 5, 1, "p\t3\t{\"a\":1}", &d, 1);                /* content posts: by parent id to bg */
+    assert_true(d.to_bg);
+    char want[64];
+    snprintf(want, sizeof want, "p\t%llu\t{\"a\":1}", (unsigned long long)id);
+    assert_string_equal(d.data, want);
+    xm_delivery_free(&d);
+    win(x, 6, 1, "p\t3\t1", &d, 0);                        /* another window: not its port */
+    win(x, 5, 2, "p\t3\t1", &d, 0);                        /* another extension */
+    snprintf(want, sizeof want, "p\t%llu\t[2]", (unsigned long long)id);
+    assert_int_equal(xm_from_bg(x, 1, want, strlen(want), &d), 1);   /* bg posts: by local id to the window */
+    assert_false(d.to_bg);
+    assert_int_equal(d.uid, 5);
+    assert_string_equal(d.data, "p\t3\t[2]");
+    xm_delivery_free(&d);
+    assert_int_equal(xm_from_bg(x, 2, want, strlen(want), &d), 0);   /* another extension's bg */
+    win(x, 5, 1, "d\t3\t0", &d, 1);                        /* content disconnects: bg told */
+    snprintf(want, sizeof want, "d\t%llu\t0", (unsigned long long)id);
+    assert_true(d.to_bg);
+    assert_string_equal(d.data, want);
+    xm_delivery_free(&d);
+    assert_int_equal(xm_ports_live(x), 0);
+    snprintf(want, sizeof want, "p\t%llu\t1", (unsigned long long)id);
+    assert_int_equal(xm_from_bg(x, 1, want, strlen(want), &d), 0);  /* closed */
+
+    /* bg disconnects: the window is told by its local id */
+    win(x, 5, 1, "o\t9\t\"\"", &d, 1);
+    assert_int_equal(xm_parse(d.data, d.len, &m), 0);
+    id = m.n;
+    xm_delivery_free(&d);
+    snprintf(want, sizeof want, "d\t%llu\t0", (unsigned long long)id);
+    assert_int_equal(xm_from_bg(x, 1, want, strlen(want), &d), 1);
+    assert_string_equal(d.data, "d\t9\t0");
+    assert_int_equal(d.uid, 5);
+    xm_delivery_free(&d);
+
+    /* the window goes: bg told; the bg goes: the window told */
+    win(x, 5, 1, "o\t10\t\"a\"", &d, 1);
+    xm_delivery_free(&d);
+    win(x, 8, 1, "o\t1\t\"b\"", &d, 1);
+    assert_int_equal(xm_parse(d.data, d.len, &m), 0);
+    xm_delivery_free(&d);
+    xm_req g[XM_MAX_GONE];
+    size_t k = xm_gone(x, 5, g, XM_MAX_GONE);
+    assert_int_equal(k, 1);
+    assert_int_equal(xm_notice(&g[0], &d), 1);
+    assert_true(d.to_bg);
+    assert_int_equal(d.data[0], 'd');
+    xm_delivery_free(&d);
+    k = xm_bg_gone(x, 1, g, XM_MAX_GONE);
+    assert_int_equal(k, 1);
+    assert_int_equal(xm_notice(&g[0], &d), 1);
+    assert_false(d.to_bg);
+    assert_int_equal(d.uid, 8);
+    assert_string_equal(d.data, "d\t1\t0");
+    xm_delivery_free(&d);
+    assert_int_equal(xm_ports_live(x), 0);
+
+    /* a full table answers the opener with a disconnect */
+    for (unsigned i = 0; i < XM_MAX_PORTS; ++i) {
+        char o[32];
+        snprintf(o, sizeof o, "o\t%u\t\"\"", i + 1);
+        win(x, 3, 0, o, &d, 1);
+        assert_true(d.to_bg);
+        xm_delivery_free(&d);
+    }
+    win(x, 3, 0, "o\t999\t\"\"", &d, 1);
+    assert_false(d.to_bg);
+    assert_string_equal(d.data, "d\t999\t0");
+    xm_delivery_free(&d);
+    free(x);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_parse_and_format),
         cmocka_unit_test(test_router),
         cmocka_unit_test(test_capacity),
         cmocka_unit_test(test_round_trips),
+        cmocka_unit_test(test_ports),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

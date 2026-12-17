@@ -1,10 +1,10 @@
 # `src/ext_msg.c`
 
-> Source: [src/ext_msg.c:1](../../src/ext_msg.c#L1) | language `c` | coverage 57.1% | [API index](../index.md)
+> Source: [src/ext_msg.c:1](../../src/ext_msg.c#L1) | language `c` | coverage 53.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`xm_parse`](#xm_parse), [`xm_format`](#xm_format), [`xm_init`](#xm_init), [`xm_open`](#xm_open), [`xm_close`](#xm_close), [`xm_gone`](#xm_gone), [`xm_bg_gone`](#xm_bg_gone), [`xm_live`](#xm_live), [`xm_from_window`](#xm_from_window), [`xm_from_bg`](#xm_from_bg), [`xm_notice`](#xm_notice), [`xm_delivery_free`](#xm_delivery_free)
+- **Functions:** [`xm_parse`](#xm_parse), [`xm_format`](#xm_format), [`xm_init`](#xm_init), [`xm_open`](#xm_open), [`xm_close`](#xm_close), [`xm_gone`](#xm_gone), [`xm_bg_gone`](#xm_bg_gone), [`xm_ports_live`](#xm_ports_live), [`xm_live`](#xm_live), [`xm_from_window`](#xm_from_window), [`xm_from_bg`](#xm_from_bg), [`xm_notice`](#xm_notice), [`xm_delivery_free`](#xm_delivery_free)
 - **Macros:** [`XM_URL_JSON`](#xm_url_json)
 
 ## Call Graph
@@ -53,7 +53,7 @@ int xm_parse(const char *d, size_t len, xm_parsed *out)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_parse`](#xm_parse) (include/ext_msg.h:30).
+> **Inherited:** Documentation from [`xm_parse`](#xm_parse) (include/ext_msg.h:32).
 
 *Called by:* [`xm_from_bg`](#xm_from_bg), [`xm_from_window`](#xm_from_window)
 
@@ -86,7 +86,7 @@ Returns the length, or 0 when it does not fit or an argument is invalid.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`xm_format`](#xm_format) (include/ext_msg.h:34).
+> **Inherited:** Documentation from [`xm_format`](#xm_format) (include/ext_msg.h:36).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -135,7 +135,7 @@ Opens a request and returns its parent id (> 0), or 0 when the table is full or 
 
 **Returns:** `uint64_t`
 
-> **Inherited:** Documentation from [`xm_open`](#xm_open) (include/ext_msg.h:56).
+> **Inherited:** Documentation from [`xm_open`](#xm_open) (include/ext_msg.h:69).
 
 *Called by:* [`xm_from_bg`](#xm_from_bg), [`xm_from_window`](#xm_from_window)
 
@@ -167,7 +167,7 @@ Closes request id when `replier_uid` (XM_BG_UID for a background) answering for 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_close`](#xm_close) (include/ext_msg.h:62).
+> **Inherited:** Documentation from [`xm_close`](#xm_close) (include/ext_msg.h:75).
 
 *Called by:* [`xm_from_bg`](#xm_from_bg), [`xm_from_window`](#xm_from_window)
 
@@ -177,7 +177,7 @@ Closes request id when `replier_uid` (XM_BG_UID for a background) answering for 
 
 ### `xm_gone`
 
-`function` | [src/ext_msg.c:100](../../src/ext_msg.c#L100)
+`function` | [src/ext_msg.c:107](../../src/ext_msg.c#L107)
 
 ```c
 size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)
@@ -202,7 +202,7 @@ size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)
 
 ### `xm_bg_gone`
 
-`function` | [src/ext_msg.c:105](../../src/ext_msg.c#L105)
+`function` | [src/ext_msg.c:112](../../src/ext_msg.c#L112)
 
 ```c
 size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)
@@ -221,7 +221,27 @@ The background of ext is gone (crashed, failed to load): same as xm_gone for it.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`xm_bg_gone`](#xm_bg_gone) (include/ext_msg.h:70).
+> **Inherited:** Documentation from [`xm_bg_gone`](#xm_bg_gone) (include/ext_msg.h:83).
+
+---
+
+<a id="xm_ports_live"></a>
+
+### `xm_ports_live`
+
+`function` | [src/ext_msg.c:116](../../src/ext_msg.c#L116)
+
+```c
+size_t xm_ports_live(const xm_router *x)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `x` | `xm_router *` |  |  |
+
+**Returns:** `size_t`
 
 ---
 
@@ -229,7 +249,7 @@ The background of ext is gone (crashed, failed to load): same as xm_gone for it.
 
 ### `xm_live`
 
-`function` | [src/ext_msg.c:109](../../src/ext_msg.c#L109)
+`function` | [src/ext_msg.c:135](../../src/ext_msg.c#L135)
 
 ```c
 size_t xm_live(const xm_router *x)
@@ -249,7 +269,7 @@ size_t xm_live(const xm_router *x)
 
 ### `xm_from_window`
 
-`function` | [src/ext_msg.c:157](../../src/ext_msg.c#L157)
+`function` | [src/ext_msg.c:192](../../src/ext_msg.c#L192)
 
 ```c
 int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out)
@@ -272,7 +292,7 @@ Returns 1 with *out filled, or 0 when the message is dropped. A request the tabl
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_from_window`](#xm_from_window) (include/ext_msg.h:98).
+> **Inherited:** Documentation from [`xm_from_window`](#xm_from_window) (include/ext_msg.h:112).
 
 *Calls:* [`xm_close`](#xm_close), [`xm_open`](#xm_open), [`xm_parse`](#xm_parse)
 
@@ -282,7 +302,7 @@ Returns 1 with *out filled, or 0 when the message is dropped. A request the tabl
 
 ### `xm_from_bg`
 
-`function` | [src/ext_msg.c:184](../../src/ext_msg.c#L184)
+`function` | [src/ext_msg.c:234](../../src/ext_msg.c#L234)
 
 ```c
 int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)
@@ -304,7 +324,7 @@ Same contract.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_from_bg`](#xm_from_bg) (include/ext_msg.h:102).
+> **Inherited:** Documentation from [`xm_from_bg`](#xm_from_bg) (include/ext_msg.h:116).
 
 *Calls:* [`xm_close`](#xm_close), [`xm_open`](#xm_open), [`xm_parse`](#xm_parse)
 
@@ -314,13 +334,13 @@ Same contract.
 
 ### `xm_notice`
 
-`function` | [src/ext_msg.c:210](../../src/ext_msg.c#L210)
+`function` | [src/ext_msg.c:269](../../src/ext_msg.c#L269)
 
 ```c
 int xm_notice(const xm_req *q, xm_delivery *out)
 ```
 
-The notice for a request closed by xm_gone/xm_bg_gone: "x" (no answer) to whoever asked.
+The notice for what xm_gone/xm_bg_gone closed: "x" (no answer) to whoever asked a request, "d" (disconnect) to the other end of a port.
 
 **Parameters**
 
@@ -331,7 +351,7 @@ The notice for a request closed by xm_gone/xm_bg_gone: "x" (no answer) to whoeve
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_notice`](#xm_notice) (include/ext_msg.h:105).
+> **Inherited:** Documentation from [`xm_notice`](#xm_notice) (include/ext_msg.h:120).
 
 ---
 
@@ -339,7 +359,7 @@ The notice for a request closed by xm_gone/xm_bg_gone: "x" (no answer) to whoeve
 
 ### `xm_delivery_free`
 
-`function` | [src/ext_msg.c:215](../../src/ext_msg.c#L215)
+`function` | [src/ext_msg.c:278](../../src/ext_msg.c#L278)
 
 ```c
 void xm_delivery_free(xm_delivery *d)
@@ -359,7 +379,7 @@ void xm_delivery_free(xm_delivery *d)
 
 ### `XM_URL_JSON`
 
-`macro` | [src/ext_msg.c:155](../../src/ext_msg.c#L155)
+`macro` | [src/ext_msg.c:181](../../src/ext_msg.c#L181)
 
 ```c
 #define XM_URL_JSON

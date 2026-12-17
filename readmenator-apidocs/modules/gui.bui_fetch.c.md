@@ -580,6 +580,8 @@ void close_page_worker(browser_window *w)
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
+*Calls:* [`ext_window_gone`](gui.bui_shared.h.md#ext_window_gone)
+
 *Called by:* [`drop_repl_worker`](#drop_repl_worker)
 
 ---
@@ -588,7 +590,7 @@ void close_page_worker(browser_window *w)
 
 ### `drop_repl_worker`
 
-`function` | [gui/bui_fetch.c:652](../../gui/bui_fetch.c#L652)
+`function` | [gui/bui_fetch.c:653](../../gui/bui_fetch.c#L653)
 
 ```c
 void drop_repl_worker(browser_window *w)
@@ -608,7 +610,7 @@ void drop_repl_worker(browser_window *w)
 
 ### `gui_viewport_w`
 
-`function` | [gui/bui_fetch.c:664](../../gui/bui_fetch.c#L664)
+`function` | [gui/bui_fetch.c:665](../../gui/bui_fetch.c#L665)
 
 ```c
 int gui_viewport_w(const browser_window *w)
@@ -632,7 +634,7 @@ Firefox at a 1012 px window matches min-width:1012px and never max-width:1000px;
 
 ### `schedule_js_tick`
 
-`function` | [gui/bui_fetch.c:678](../../gui/bui_fetch.c#L678)
+`function` | [gui/bui_fetch.c:679](../../gui/bui_fetch.c#L679)
 
 ```c
 void schedule_js_tick(browser_window *w, int next_ms)
@@ -657,7 +659,7 @@ The event loop fires it through the poll timeout; a 16 ms floor keeps a 0 ms cha
 
 ### `window`
 
-`function` | [gui/bui_fetch.c:713](../../gui/bui_fetch.c#L713)
+`function` | [gui/bui_fetch.c:714](../../gui/bui_fetch.c#L714)
 
 ```c
 * after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx = gui_net_ctx_new(w);
@@ -677,7 +679,7 @@ The event loop fires it through the poll timeout; a 16 ms floor keeps a 0 ms cha
 
 ### `fonts_drop`
 
-`function` | [gui/bui_fetch.c:771](../../gui/bui_fetch.c#L771)
+`function` | [gui/bui_fetch.c:772](../../gui/bui_fetch.c#L772)
 
 ```c
 void fonts_drop(pgl_fonts *f)
@@ -695,7 +697,7 @@ void fonts_drop(pgl_fonts *f)
 
 ### `fonts_sync`
 
-`function` | [gui/bui_fetch.c:780](../../gui/bui_fetch.c#L780)
+`function` | [gui/bui_fetch.c:781](../../gui/bui_fetch.c#L781)
 
 ```c
 void fonts_sync(browser_window *w)
@@ -717,7 +719,7 @@ Never opens the network.
 
 ### `show_images`
 
-`function` | [gui/bui_fetch.c:824](../../gui/bui_fetch.c#L824)
+`function` | [gui/bui_fetch.c:825](../../gui/bui_fetch.c#L825)
 
 ```c
 void show_images(browser_window *w)
@@ -739,7 +741,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `ALIVE`
 
-`function` | [gui/bui_fetch.c:930](../../gui/bui_fetch.c#L930)
+`function` | [gui/bui_fetch.c:931](../../gui/bui_fetch.c#L931)
 
 ```c
 * keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */ fb_buffer_free(&w->live.console);
@@ -753,7 +755,7 @@ Asks for the page's images; they land as they arrive, backgrounds near the viewp
 
 ### `render_current_ex`
 
-`function` | [gui/bui_fetch.c:960](../../gui/bui_fetch.c#L960)
+`function` | [gui/bui_fetch.c:961](../../gui/bui_fetch.c#L961)
 
 ```c
 void render_current_ex(browser_window *w, int allow_js_nav)
@@ -780,7 +782,7 @@ For a page without network (about:, a local file): it lands before the call retu
 
 ### `render_current`
 
-`function` | [gui/bui_fetch.c:1023](../../gui/bui_fetch.c#L1023)
+`function` | [gui/bui_fetch.c:1024](../../gui/bui_fetch.c#L1024)
 
 ```c
 void render_current(browser_window *w)
@@ -804,7 +806,7 @@ A network page re-runs off this thread and swaps in when ready, keeping its scro
 
 ### `show_busy`
 
-`function` | [gui/bui_fetch.c:1056](../../gui/bui_fetch.c#L1056)
+`function` | [gui/bui_fetch.c:1057](../../gui/bui_fetch.c#L1057)
 
 ```c
 void show_busy(browser_window *w)
@@ -828,7 +830,7 @@ The fetch now runs on a worker thread, so the event loop keeps animating the spi
 
 ### `show_fetch_error`
 
-`function` | [gui/bui_fetch.c:1065](../../gui/bui_fetch.c#L1065)
+`function` | [gui/bui_fetch.c:1066](../../gui/bui_fetch.c#L1066)
 
 ```c
 void show_fetch_error(browser_window *w, const char *url, sf_status ss, int allowlisted)
@@ -855,7 +857,7 @@ Shared by the GET and POST async-result handlers so the message stays in one pla
 
 ### `identity_load`
 
-`function` | [gui/bui_fetch.c:1132](../../gui/bui_fetch.c#L1132)
+`function` | [gui/bui_fetch.c:1133](../../gui/bui_fetch.c#L1133)
 
 ```c
 void identity_load(browser_window *w)

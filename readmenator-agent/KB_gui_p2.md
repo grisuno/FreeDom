@@ -37,28 +37,28 @@ Previous: [KB_gui.md](KB_gui.md)
   - `live_close` (function, line 607) `static void live_close(page_live *l)`
   - `live_release` (function, line 640) `void live_release(page_live *l)`
   - `close_page_worker` (function, line 647) `void close_page_worker(browser_window *w)`
-  - `drop_repl_worker` (function, line 652) `void drop_repl_worker(browser_window *w)`
-  - `gui_viewport_w` (function, line 664) `int gui_viewport_w(const browser_window *w)`
-  - `schedule_js_tick` (function, line 678) `void schedule_js_tick(browser_window *w, int next_ms)`
-  - `gui_load_free` (function, line 689) `static void gui_load_free(gui_load *g)`
-  - `gui_load_new` (function, line 703) `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)`
-  - `stage_thread` (function, line 752) `static void *stage_thread(void *arg)`
-  - `stage_launch` (function, line 760) `static int stage_launch(browser_window *w, fetch_job *j)`
-  - `fonts_drop` (function, line 771) `void fonts_drop(pgl_fonts *f)`
-  - `fonts_sync` (function, line 780) `void fonts_sync(browser_window *w)`
-  - `show_images` (function, line 824) `void show_images(browser_window *w)`
-  - `render_current_ex` (function, line 960) `void render_current_ex(browser_window *w, int allow_js_nav)`
-  - `post_preview` (function, line 973) `static void post_preview(void *ctx, char *title, pv_view *view)`
-  - `render_current` (function, line 1023) `void render_current(browser_window *w)`
-  - `show_busy` (function, line 1056) `void show_busy(browser_window *w)`
-  - `show_fetch_error` (function, line 1065) `void show_fetch_error(browser_window *w, const char *url, sf_status ss,
+  - `drop_repl_worker` (function, line 653) `void drop_repl_worker(browser_window *w)`
+  - `gui_viewport_w` (function, line 665) `int gui_viewport_w(const browser_window *w)`
+  - `schedule_js_tick` (function, line 679) `void schedule_js_tick(browser_window *w, int next_ms)`
+  - `gui_load_free` (function, line 690) `static void gui_load_free(gui_load *g)`
+  - `gui_load_new` (function, line 704) `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)`
+  - `stage_thread` (function, line 753) `static void *stage_thread(void *arg)`
+  - `stage_launch` (function, line 761) `static int stage_launch(browser_window *w, fetch_job *j)`
+  - `fonts_drop` (function, line 772) `void fonts_drop(pgl_fonts *f)`
+  - `fonts_sync` (function, line 781) `void fonts_sync(browser_window *w)`
+  - `show_images` (function, line 825) `void show_images(browser_window *w)`
+  - `render_current_ex` (function, line 961) `void render_current_ex(browser_window *w, int allow_js_nav)`
+  - `post_preview` (function, line 974) `static void post_preview(void *ctx, char *title, pv_view *view)`
+  - `render_current` (function, line 1024) `void render_current(browser_window *w)`
+  - `show_busy` (function, line 1057) `void show_busy(browser_window *w)`
+  - `show_fetch_error` (function, line 1066) `void show_fetch_error(browser_window *w, const char *url, sf_status ss,
                          ...`
-  - `identity_load` (function, line 1132) `void identity_load(browser_window *w)`
+  - `identity_load` (function, line 1133) `void identity_load(browser_window *w)`
   - `records` (function, line 3) `* completion records (spec/page_load.md, spec/image_loader.md). */ #define _GNU_SOURCE #include "bui_shared.h"...`
   - `string` (function, line 427) `* or an empty string (unset, blocked, or off by caps.images), so there is no * decision to re-check, unlike...`
   - `toggle` (function, line 489) `* No network: a capability toggle (images/CSS) re-renders from cache. Does nothing * when there is no cached source...`
-  - `window` (function, line 713) `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...`
-  - `ALIVE` (function, line 930) `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...`
+  - `window` (function, line 714) `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...`
+  - `ALIVE` (function, line 931) `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 

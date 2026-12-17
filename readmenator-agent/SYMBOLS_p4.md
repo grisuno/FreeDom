@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `update_hover` | function | `gui/bui_shared.h:588` | `void update_hover(browser_window *w);` |
+| `url_fragment` | function | `gui/bui_shared.h:521` | `const char *url_fragment(const char *url);` |
+| `utf8_clen` | function | `gui/bui_shared.h:182` | `size_t utf8_clen(const char *s, size_t n);` |
+| `valign_extend_line` | function | `gui/bui_shared.h:427` | `void valign_extend_line(const rc_state *s, double *h, double *baseline_off);` |
 | `valign_feed_parent` | function | `gui/bui_shared.h:430` | `int valign_feed_parent(rc_state *s, const rc_ibox *ib);` |
 | `valign_ibox_offset` | function | `gui/bui_shared.h:432` | `void valign_ibox_offset(const rc_state *s, const rc_ibox *ib, double *x, double *y);` |
 | `valign_ibox_raise` | function | `gui/bui_shared.h:434` | `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p3.md](SYMBOLS_p3.md)
 | `CHL_BTN_GAP` | macro | `include/chrome_layout.h:30` | `#define CHL_BTN_GAP` |
 | `CHL_DRAG_MIN` | macro | `include/chrome_layout.h:28` | `#define CHL_DRAG_MIN` |
 | `CHL_DRAG_THRESHOLD` | macro | `include/chrome_layout.h:36` | `#define CHL_DRAG_THRESHOLD` |
-| `CHL_FIND_BTN` | macro | `include/chrome_layout.h:118` | `#define CHL_FIND_BTN` |
-| `CHL_FIND_COUNT_W` | macro | `include/chrome_layout.h:119` | `#define CHL_FIND_COUNT_W` |
-| `CHL_FIND_FIELD_H` | macro | `include/chrome_layout.h:117` | `#define CHL_FIND_FIELD_H` |
-| `CHL_FIND_FIELD_W` | macro | `include/chrome_layout.h:116` | `#define CHL_FIND_FIELD_W` |
 
 Next: [SYMBOLS_p5.md](SYMBOLS_p5.md)

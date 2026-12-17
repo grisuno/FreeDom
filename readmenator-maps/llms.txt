@@ -1,6 +1,6 @@
 # freedom-0.0.3
 
-> Static analysis knowledge base for freedom-0.0.3: 24 communities, 680 files, 3523 imports, 6 languages, 13093 symbols.
+> Static analysis knowledge base for freedom-0.0.3: 24 communities, 680 files, 3524 imports, 6 languages, 13108 symbols.
 
 Generated offline by readmenator (zero LLM tokens). Start with the wiki index for the big picture, then the agent INDEX for file lookup.
 
@@ -36,7 +36,7 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/CONCEPTS.md](md/readmenator-agent/CONCEPTS.md): Nouns map atomically to file sets (EXTRACTED); verbs aggregate structural edges (INFERRED).
 - [readmenator-agent/INDEX_p2.md](md/readmenator-agent/INDEX_p2.md)
 - [readmenator-agent/KB_fuzz.md](md/readmenator-agent/KB_fuzz.md): Doc: Fuzzer for anchor (spec/anchor.md) and urlsplitlocation: a hostile document x a
-- [readmenator-agent/KB_fuzz_p2.md](md/readmenator-agent/KB_fuzz_p2.md): Depends on: include/requestpolicy.h
+- [readmenator-agent/KB_fuzz_p2.md](md/readmenator-agent/KB_fuzz_p2.md): Doc: Request metadata (spec/reqmeta.md) over two hostile URLs.
 - [readmenator-agent/KB_gui.md](md/readmenator-agent/KB_gui.md): Doc: nowms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer, the...
 - [readmenator-agent/KB_gui_p2.md](md/readmenator-agent/KB_gui_p2.md): Doc: fetchjobcancelled: Polled by libcurl on the fetch thread: a job whose navigation was...
 - [readmenator-agent/KB_gui_p3.md](md/readmenator-agent/KB_gui_p3.md): Doc: buildfileorigin: Builds a "file:///<canonical absolute path>" origin from a local path (or...
@@ -45,9 +45,9 @@ Generated offline by readmenator (zero LLM tokens). Start with the wiki index fo
 - [readmenator-agent/KB_include.md](md/readmenator-agent/KB_include.md): Doc: abquerylen: Classifies url (case-insensitive name).
 - [readmenator-agent/KB_include_p2.md](md/readmenator-agent/KB_include_p2.md): Doc: cssstyle: A resolved presentation.
 - [readmenator-agent/KB_include_p3.md](md/readmenator-agent/KB_include_p3.md): Doc: cssattrmatch: Sub-selector for :not()/:is()/:where(): simple compounds with only ...
-- [readmenator-agent/KB_include_p4.md](md/readmenator-agent/KB_include_p4.md): Doc: defaultdur: fmp4 -- cuts an ISO BMFF byte stream (Media Source Extensions) into initialization...
-- [readmenator-agent/KB_include_p5.md](md/readmenator-agent/KB_include_p5.md): Doc: imresolve: Resolves specifier as imported from base (the importing module's URL).
-- [readmenator-agent/KB_include_p6.md](md/readmenator-agent/KB_include_p6.md): Doc: jslparse: Parses one JSON value (surrounding whitespace allowed, nothing else).
+- [readmenator-agent/KB_include_p4.md](md/readmenator-agent/KB_include_p4.md): Doc: fxitem: Upper bound on items per flex line / grid columns.
+- [readmenator-agent/KB_include_p5.md](md/readmenator-agent/KB_include_p5.md): Doc: imgpixels: A decoded bitmap that owns its pixel buffer.
+- [readmenator-agent/KB_include_p6.md](md/readmenator-agent/KB_include_p6.md): Doc: jsurl -- the page-visible URL and URLSearchParams classes (spec/urlwhatwg.md).
 - [readmenator-agent/KB_include_p7.md](md/readmenator-agent/KB_include_p7.md): Doc: Separates the sheets that precede the document's <style> text (extension, <link>, @import) from...
 - [readmenator-agent/KB_include_p8.md](md/readmenator-agent/KB_include_p8.md): Doc: sfchaininfo: Minimal view of the verified certificate chain, used by sfcheckchainpolicy. ...
 - [readmenator-agent/KB_include_p9.md](md/readmenator-agent/KB_include_p9.md): Doc: uwurl: #include <stddef.h> #define UWMAXLEN ((sizet)32 1024 1024) typedef enum uwstatus...
