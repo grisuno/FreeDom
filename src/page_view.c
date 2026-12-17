@@ -1598,10 +1598,42 @@ void pv_root_insets(const css_style *body, int out[4]) {
         out[k] = (side[k] == CSS_LEN_UNSET && pct[k] == 0) ? PV_UA_BODY_MARGIN : 0;
 }
 
+/* The adopted tail of extern_css: the text after its LAST PV_ADOPTED_MARK (only the page writes on
+ * either side, so a forged mark merely reorders the page's own sheets). */
+static const char *adopted_tail(const char *ext, size_t len, size_t *head_len, size_t *tail_len) {
+    static const char mark[] = PV_ADOPTED_MARK;
+    const size_t ml = sizeof mark - 1;
+    *head_len = len;
+    *tail_len = 0;
+    for (size_t i = len >= ml ? len - ml + 1 : 0; i-- > 0;) {
+        if (memcmp(ext + i, mark, ml) != 0) continue;
+        *head_len = i;
+        *tail_len = len - i - ml;
+        return ext + i + ml;
+    }
+    return NULL;
+}
+
+/* Appends tail after the document's text in *text (owned; realloc'd), capped. */
+static void append_after(char **text, size_t *len, const char *tail, size_t tl) {
+    if (tail == NULL || tl == 0 || *len >= PV_MAX_STYLE_BYTES) return;
+    if (tl > PV_MAX_STYLE_BYTES - *len) return;          /* all or nothing (spec/js_adopt.md) */
+    char *g = (char *)realloc(*text, *len + 1 + tl + 1);
+    if (g == NULL) return;
+    g[*len] = '\n';
+    memcpy(g + *len + 1, tail, tl);
+    *len += 1 + tl;
+    g[*len] = '\0';
+    *text = g;
+}
+
 char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
                               size_t extern_len, size_t *outlen) {
     size_t style_len = 0;
     char *style_text = collect_style_text(root, &style_len);
+    if (style_text != NULL) (void)css_defang_origin(style_text, style_len);   /* page text: no origin wrapper */
+    size_t tail_len = 0;
+    const char *tail = (extern_css != NULL) ? adopted_tail(extern_css, extern_len, &extern_len, &tail_len) : NULL;
     if (extern_css != NULL && extern_len != 0) {
         if (extern_len > PV_MAX_STYLE_BYTES) extern_len = PV_MAX_STYLE_BYTES;
         size_t dlen = style_len;
@@ -1619,6 +1651,7 @@ char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
             }
         }
     }
+    append_after(&style_text, &style_len, tail, tail_len);
     /* The UA layer goes FIRST of everything, external sheets included: a layer's
      * rank is the order of its first declaration. */
     char *ua = prepend_ua_css(style_text, &style_len);

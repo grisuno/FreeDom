@@ -135,34 +135,36 @@ Depends on: `include/style_set.h`, `src/page_view_internal.h`
 - `annotate_replaced_run` (function) `src/page_view.c:1507` `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
                                   p...` -- Attaches the layout membership a replaced run needs to take part in its surroundings: flex/grid container identity...
 - `pv_root_insets` (function) `src/page_view.c:1591` `void pv_root_insets(const css_style *body, int out[4])`
-- `collect_page_css` (function) `src/page_view.c:1601` `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
+- `adopted_tail` (function) `src/page_view.c:1603` `static const char *adopted_tail(const char *ext, size_t len, size_t *head_len, size_t *tail_len)` -- The adopted tail of extern_css: the text after its LAST PV_ADOPTED_MARK (only the page writes on * either side, so a...
+- `append_after` (function) `src/page_view.c:1618` `static void append_after(char **text, size_t *len, const char *tail, size_t tl)` -- static const char mark[] = PV_ADOPTED_MARK; const size_t ml = sizeof mark - 1; head_len = len; tail_len = 0; for...
+- `collect_page_css` (function) `src/page_view.c:1630` `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
                             ...`
-- `pv_cnt_attr` (function) `src/page_view.c:1630` `static const char *pv_cnt_attr(void *ctx, const char *name)`
-- `pv_cnt_resolve_field` (function) `src/page_view.c:1643` `static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field)` -- static const char *pv_cnt_attr(void *ctx, const char *name) { pv_cnt_attr_ctx *c = (pv_cnt_attr_ctx *)ctx; size_t vl...
-- `pv_cnt_enter` (function) `src/page_view.c:1654` `static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
+- `pv_cnt_attr` (function) `src/page_view.c:1663` `static const char *pv_cnt_attr(void *ctx, const char *name)`
+- `pv_cnt_resolve_field` (function) `src/page_view.c:1676` `static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field)` -- static const char *pv_cnt_attr(void *ctx, const char *name) { pv_cnt_attr_ctx *c = (pv_cnt_attr_ctx *)ctx; size_t vl...
+- `pv_cnt_enter` (function) `src/page_view.c:1687` `static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
     ...` -- Element entry: its own counter operations, then its ::before's, then the resolution of the generated text.
-- `pv_cnt_exit` (function) `src/page_view.c:1680` `static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
+- `pv_cnt_exit` (function) `src/page_view.c:1713` `static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
     ...` -- Re-read the entry: asking for the pseudo style may have grown (and retired) * the block the first pointer pointed...
-- `pv_counters_pass` (function) `src/page_view.c:1693` `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)`
-- `pv_build_styled` (function) `src/page_view.c:1717` `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
+- `pv_counters_pass` (function) `src/page_view.c:1726` `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)`
+- `pv_build_styled` (function) `src/page_view.c:1750` `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
                    ...`
-- `bg_from_inline` (function) `src/page_view.c:1727` `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
+- `bg_from_inline` (function) `src/page_view.c:1760` `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
                         ...` -- True when the background a text run takes (resolve_context: the nearest ancestor's) is an INLINE element's: some...
-- `pv_build_cached` (function) `src/page_view.c:1738` `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
+- `pv_build_cached` (function) `src/page_view.c:1771` `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
                    ...`
-- `pv_build_cq` (function) `src/page_view.c:1745` `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
+- `pv_build_cq` (function) `src/page_view.c:1778` `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
                       i...`
-- `append_hidden_controls` (function) `src/page_view.c:1755` `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
+- `append_hidden_controls` (function) `src/page_view.c:1788` `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
       ...` -- display:none keeps a control out of the page, not out of its form (HTML 4.10.21.4): a CSRF token in a hidden <div>...
-- `pv_css_drops` (function) `src/page_view.c:1785` `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
+- `pv_css_drops` (function) `src/page_view.c:1818` `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
                        const cha...` -- Diagnostic counterpart to pv_build_styled: same document, same collected CSS text, same @media/root-scope context...
-- `pv_computed_new` (function) `src/page_view.c:1815` `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
+- `pv_computed_new` (function) `src/page_view.c:1848` `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
   ...`
-- `pv_computed_new_cached` (function) `src/page_view.c:1820` `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
+- `pv_computed_new_cached` (function) `src/page_view.c:1853` `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
                    ...`
-- `pv_computed_get` (function) `src/page_view.c:1834` `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
+- `pv_computed_get` (function) `src/page_view.c:1867` `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
                     do...`
-- `pv_computed_free` (function) `src/page_view.c:1856` `void pv_computed_free(pv_computed *pc)`
+- `pv_computed_free` (function) `src/page_view.c:1889` `void pv_computed_free(pv_computed *pc)`
 
 ## src/page_view_internal.h
 Depends on: `include/box_style.h`, `include/box_tree.h`, `include/css.h`, `include/css_chain.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_vars.h`, `include/dom.h`, `include/flex_layout.h`, `include/freedom_config.h`, `include/html_parse.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `include/svg_render.h`, `include/util.h`

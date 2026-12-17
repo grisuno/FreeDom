@@ -1,0 +1,70 @@
+/*
+ * ext_api -- the browser side of the WebExtension APIs whose state outlives one worker or is
+ * shared by an extension's background and its content scripts (spec/ext_background.md 4b).
+ * Pure: no I/O, no threads (the caller serializes). Calls arrive as JSON ["method",[args]] and
+ * answer JSON; ext is the extension index the trusted parent attached, never one the caller named.
+ */
+#ifndef FREEDOM_EXT_API_H
+#define FREEDOM_EXT_API_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define XA_MAX_EXTS     64u
+#define XA_MAX_AREA     ((size_t)64u << 20)  /* bytes per storage area per extension */
+#define XA_MAX_KEYS     4096u
+#define XA_MAX_SCRIPTS  256u
+#define XA_MAX_RULES    30000u
+#define XA_MAX_CALL     ((size_t)16u << 20)  /* one call's JSON */
+#define XA_MAX_TARGETS  16u                  /* windows one executeScript/insertCSS reaches */
+#define XA_MAX_FILES    32u
+#define XA_MAX_INJECT   ((size_t)4u << 20)   /* code or CSS of one injection */
+
+typedef struct xa_state xa_state;
+
+typedef struct xa_result {
+    char  *json;             /* the answer (or, with error, a JSON string with the message) */
+    size_t len;
+    int    error;
+    int    scripts_changed;  /* registered content scripts changed: refresh the store's layer */
+    int    rulesets_changed;
+    /* scripting.executeScript / insertCSS: what to inject where (the caller reads the files from
+     * the package and sends xa_inject_message to every target window). n_targets 0: nothing. */
+    int      inject_css;                    /* 0: JavaScript; 1: author CSS; 2: user-origin CSS */
+    uint32_t targets[XA_MAX_TARGETS];       /* window uids: the tab (frameId 0) or a frame */
+    size_t   n_targets;
+    char    *files[XA_MAX_FILES];           /* package paths, wx_path_ok, leading '/' dropped */
+    size_t   n_files;
+    char    *code;                          /* func source + call, or the css text; NULL if none */
+    size_t   code_len;
+} xa_result;
+
+xa_state *xa_new(void);
+void xa_free(xa_state *s);
+
+/* Declares extension ext from its manifest JSON. 0, or -1 (bad index, bad JSON, OOM). */
+int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);
+
+/* Runs one call. 0 with *out filled (answer or error), -1 on OOM / no such extension (out has
+ * nothing to free). */
+int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);
+void xa_result_free(xa_result *r);
+
+/* One wire message from a window or background of ext. A call "a\t<n>\t<json>" is run and
+ * answered: returns 1 with *reply = "b\t<n>\t<answer>" (or "B\t<n>\t<message>"), malloc'd, and
+ * the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is
+ * not a call returns 0 (route it as a runtime message). A malformed call returns 1 with *reply
+ * NULL: drop it. */
+int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
+            xa_result *res);   /* release res with xa_result_free */
+
+/* The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code":"..."}"
+ * (2: user origin, taken by the worker itself, never by page-reachable code).
+ * malloc'd; NULL on OOM or when text exceeds XA_MAX_INJECT. */
+char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);
+
+/* ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON
+ * array (owned; "[]" when none). For the store's dynamic layer. NULL on OOM. */
+char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);
+
+#endif

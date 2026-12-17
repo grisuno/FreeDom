@@ -58,6 +58,30 @@ size_t wxs_net_rule_count(const wxs_store *s);
 /* Idempotent on NULL. */
 void wxs_free(wxs_store *s);
 
+/* Reads a file of extension ext's package by its path from the package root (a leading '/' is
+ * allowed; wx_path_ok decides the rest: no "..", no absolute escape, no symlink followed).
+ * Owned, NUL-terminated; NULL when absent, unsafe or over WX_MAX_FILE_BYTES. Thread-safe: the
+ * store is read-only after loading. */
+/* Replaces extension ext's run-time content scripts (scripting.registerContentScripts) with
+ * scripts, a JSON array in the manifest's content_scripts shape; their files are read now from
+ * the package. Later wxs_bundle_for/wxs_styles include them. 0, or -1 (nothing changed).
+ * Thread-safe against bundle building. */
+int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);
+
+/* 1 when extension ext injects at least one content script (manifest or registered) into a
+ * document at url: the parent's own test of who may speak for ext from that window. */
+int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);
+
+/* ext's manifest as canonical JSON (borrowed), or NULL. */
+const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);
+
+char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);
+
+/* The generated background page of extension ext: a blank document, plus one module script per
+ * background file when the background is an ES module (loaded from moz-extension://<id>/...).
+ * Owned; NULL on OOM or a bad index. */
+char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);
+
 /* The id of extension ext, or NULL. */
 const char *wxs_ext_id(const wxs_store *s, size_t ext);
 

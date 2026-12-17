@@ -266,6 +266,33 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `EK_MAX_BYTES` (macro, line 15) `#define EK_MAX_BYTES`
 - Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `tests/test_exact_key.c`
 
+## include/ext_api.h
+- Doc: xa_add_ext: the package and sends xa_inject_message to every target window). n_targets 0...
+- Layer: presentation
+- Language: h
+- Symbols:
+  - `xa_result` (struct, line 25)
+  - `xa_state` (type_alias, line 22) `typedef struct xa_state xa_state;`
+  - `xa_new` (function, line 42) `xa_state *xa_new(void);`
+  - `xa_free` (function, line 43) `void xa_free(xa_state *s);`
+  - `xa_add_ext` (function, line 46) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);`
+  - `xa_call` (function, line 50) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);`
+  - `xa_result_free` (function, line 51) `void xa_result_free(xa_result *r);`
+  - `res` (function, line 55) `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+  - `xa_inject_message` (function, line 64) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);`
+  - `xa_scripts_manifest` (function, line 68) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);`
+  - `FREEDOM_EXT_API_H` (macro, line 8) `#define FREEDOM_EXT_API_H`
+  - `XA_MAX_EXTS` (macro, line 13) `#define XA_MAX_EXTS`
+  - `XA_MAX_AREA` (macro, line 14) `#define XA_MAX_AREA`
+  - `XA_MAX_KEYS` (macro, line 15) `#define XA_MAX_KEYS`
+  - `XA_MAX_SCRIPTS` (macro, line 16) `#define XA_MAX_SCRIPTS`
+  - `XA_MAX_RULES` (macro, line 17) `#define XA_MAX_RULES`
+  - `XA_MAX_CALL` (macro, line 18) `#define XA_MAX_CALL`
+  - `XA_MAX_TARGETS` (macro, line 19) `#define XA_MAX_TARGETS`
+  - `XA_MAX_FILES` (macro, line 20) `#define XA_MAX_FILES`
+  - `XA_MAX_INJECT` (macro, line 21) `#define XA_MAX_INJECT`
+- Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `tests/test_ext_api.c`
+
 ## include/ext_host.h
 - Doc: xh_out: A message a background produced; data == NULL means that background is gone (crashed or...
 - Layer: utility
@@ -274,7 +301,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `xh_out` (struct, line 24)
   - `xh_group` (type_alias, line 19) `typedef struct xh_group xh_group;`
   - `ext` (type_alias, line 24) `typedef struct xh_out { uint16_t ext;`
-  - `xh_group_start` (function, line 32) `xh_group *xh_group_start(const wxs_store *s);`
+  - `xh_group_start` (function, line 32) `xh_group *xh_group_start(const wxs_store *s, int verbose);`
   - `xh_group_fd` (function, line 35) `int xh_group_fd(const xh_group *g);`
   - `xh_group_has` (function, line 38) `int xh_group_has(const xh_group *g, uint16_t ext);`
   - `xh_group_post` (function, line 42) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);`
@@ -284,7 +311,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `XH_MAX_INBOX` (macro, line 17) `#define XH_MAX_INBOX`
   - `XH_MAX_OUTBOX` (macro, line 18) `#define XH_MAX_OUTBOX`
 - Depends on: `include/webext_store.h`
-- Imported by: `gui/bui_window.h`, `src/ext_host.c`
+- Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`
 
 ## include/ext_msg.h
 - Doc: xm_parsed: #ifdef __cplusplus #error "Freedom is C11 only" #endif #include <stddef.h> #include...
@@ -464,26 +491,6 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `F4_MAX_TIME_US` (macro, line 20) `#define F4_MAX_TIME_US`
   - `F4_MAX_SEGMENT` (macro, line 22) `#define F4_MAX_SEGMENT`
 - Imported by: `fuzz/fuzz_fmp4.c`, `src/fmp4.c`, `src/js_mse.c`, `tests/test_mse.c`
-
-## include/form.h
-- Doc: fm_field: One named control. value == NULL is treated as the empty value; name == NULL is *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `fm_field` (struct, line 37)
-  - `fm_plan` (struct, line 52)
-  - `fm_method` (enum, line 33)
-  - `fm_kind` (enum, line 39)
-  - `fm_block_reason` (enum, line 45)
-  - `fm_status` (enum, line 61)
-  - `kind` (type_alias, line 51) `typedef struct fm_plan { fm_kind kind;`
-  - `FM_CONTENT_TYPE_URLENCODED` (variable, line 68) `extern const char FM_CONTENT_TYPE_URLENCODED[];`
-  - `FREEDOM_FORM_H` (macro, line 2) `#define FREEDOM_FORM_H`
-  - `FM_URL_MAX` (macro, line 29) `#define FM_URL_MAX`
-  - `FM_BODY_MAX` (macro, line 30) `#define FM_BODY_MAX`
-  - `FM_MAX_FIELDS` (macro, line 31) `#define FM_MAX_FIELDS`
-- Depends on: `include/url.h`
-- Imported by: `gui/bui_window.h`, `src/form.c`, `tests/test_form.c`
 
 
 Next: [KB_include_p4.md](KB_include_p4.md)

@@ -1,6 +1,21 @@
 # Subsystem: tests (page 4 of 11)
 Previous: [KB_tests_p3.md](KB_tests_p3.md)
 
+## tests/test_ext_api.c
+- Doc: call: #include <string.h> #include <cmocka.h> #include "ext_api.h" static const char MANIFEST[]...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `call` (function, line 24) `static const char *call(xa_state *s, const char *c)`
+  - `fresh` (function, line 33) `static xa_state *fresh(void)`
+  - `test_storage` (function, line 41) `static void test_storage(void **state)`
+  - `test_permissions_and_rulesets` (function, line 75) `static void test_permissions_and_rulesets(void **state)`
+  - `test_registered_content_scripts` (function, line 106) `static void test_registered_content_scripts(void **state)`
+  - `test_wire` (function, line 141) `static void test_wire(void **state)`
+  - `test_inject` (function, line 181) `static void test_inject(void **state)`
+  - `main` (function, line 239) `int main(void)`
+- Depends on: `include/ext_api.h`
+
 ## tests/test_ext_msg.c
 - Layer: testing
 - Language: c
@@ -456,38 +471,6 @@ static void tes...`
   - `test_invalid_arguments` (function, line 40) `static void test_invalid_arguments(void **state)`
   - `main` (function, line 50) `int main(void)`
 - Depends on: `include/group_index.h`
-
-## tests/test_hls.c
-- Doc: test_unterminated_tag_stays_in_bounds: static void test_segment_single_packet_and_bmff(void...
-- Layer: testing
-- Language: c
-- Symbols:
-  - `test_not_m3u8_returns_parse_error` (function, line 15) `static void test_not_m3u8_returns_parse_error(void **state)`
-  - `test_empty_m3u8_is_ok` (function, line 22) `static void test_empty_m3u8_is_ok(void **state)`
-  - `test_single_segment` (function, line 31) `static void test_single_segment(void **state)`
-  - `test_multiple_segments` (function, line 46) `static void test_multiple_segments(void **state)`
-  - `test_target_duration_is_parsed` (function, line 68) `static void test_target_duration_is_parsed(void **state)`
-  - `test_variant_playlist_detected` (function, line 83) `static void test_variant_playlist_detected(void **state)`
-  - `test_variant_playlist_collects_variants` (function, line 97) `static void test_variant_playlist_collects_variants(void **state)`
-  - `test_multi_variant_collects_all` (function, line 114) `static void test_multi_variant_collects_all(void **state)`
-  - `test_select_variant_highest_bandwidth_no_limit` (function, line 135) `static void test_select_variant_highest_bandwidth_no_limit(void **state)`
-  - `test_select_variant_respects_max_dimensions` (function, line 152) `static void test_select_variant_respects_max_dimensions(void **state)`
-  - `test_select_variant_empty_returns_error` (function, line 170) `static void test_select_variant_empty_returns_error(void **state)`
-  - `test_resolve_url_absolute_passthrough` (function, line 180) `static void test_resolve_url_absolute_passthrough(void **state)`
-  - `test_resolve_url_relative` (function, line 190) `static void test_resolve_url_relative(void **state)`
-  - `test_resolve_url_deep_relative` (function, line 200) `static void test_resolve_url_deep_relative(void **state)`
-  - `test_handles_windows_line_endings` (function, line 209) `static void test_handles_windows_line_endings(void **state)`
-  - `fill_ts` (function, line 219) `static void fill_ts(unsigned char *b, size_t off, size_t packets)`
-  - `test_segment_error_status_rejected` (function, line 226) `static void test_segment_error_status_rejected(void **state)`
-  - `test_segment_text_body_rejected` (function, line 237) `static void test_segment_text_body_rejected(void **state)`
-  - `test_segment_ts_behind_fake_png` (function, line 249) `static void test_segment_ts_behind_fake_png(void **state)`
-  - `test_segment_single_packet_and_bmff` (function, line 259) `static void test_segment_single_packet_and_bmff(void **state)`
-  - `test_unterminated_tag_stays_in_bounds` (function, line 273) `static void test_unterminated_tag_stays_in_bounds(void **state)`
-  - `mirror_pl` (function, line 293) `static hls_playlist *mirror_pl(void)`
-  - `test_mirror_uses_declared_sibling_hosts` (function, line 307) `static void test_mirror_uses_declared_sibling_hosts(void **state)`
-  - `test_mirror_rejects_bad_inputs` (function, line 321) `static void test_mirror_rejects_bad_inputs(void **state)`
-  - `main` (function, line 337) `int main(void)`
-- Depends on: `include/hls.h`
 
 
 Next: [KB_tests_p5.md](KB_tests_p5.md)

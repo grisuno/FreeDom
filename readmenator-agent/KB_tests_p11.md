@@ -45,8 +45,8 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
 - Layer: testing
 - Language: c
 - Symbols:
-  - `mz` (struct, line 352)
-  - `b` (type_alias, line 351) `typedef struct mz { uint8_t b[8192];`
+  - `mz` (struct, line 353)
+  - `b` (type_alias, line 352) `typedef struct mz { uint8_t b[8192];`
   - `test_match_patterns` (function, line 26) `static void test_match_patterns(void **state)`
   - `test_path_ok` (function, line 66) `static void test_path_ok(void **state)`
   - `test_manifest_rejects` (function, line 114) `static void test_manifest_rejects(void **state)`
@@ -54,27 +54,27 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `test_bundle_round_trip_and_corruption` (function, line 142) `static void test_bundle_round_trip_and_corruption(void **state)`
   - `test_js_program_wraps_without_globals` (function, line 182) `static void test_js_program_wraps_without_globals(void **state)`
   - `test_manifest_background` (function, line 199) `static void test_manifest_background(void **state)`
-  - `test_program_takes_channel_first` (function, line 227) `static void test_program_takes_channel_first(void **state)`
-  - `assert_true` (function, line 237) `assert_true(strncmp(src, "(function()`
-  - `assert_true` (function, line 247) `assert_true(strncmp(src, "(function()`
-  - `put` (function, line 275) `static void put(const char *rel, const char *text)`
-  - `setup_store` (function, line 284) `static int setup_store(void **state)`
-  - `teardown_store` (function, line 313) `static int teardown_store(void **state)`
-  - `test_store_loads_and_selects` (function, line 320) `static void test_store_loads_and_selects(void **state)`
-  - `mz16` (function, line 354) `static void mz16(uint8_t *p, unsigned v)`
-  - `mz32` (function, line 355) `static void mz32(uint8_t *p, uint32_t v)`
-  - `mz_add` (function, line 357) `static void mz_add(mz *z, const char *name, const char *text)`
-  - `mz_finish` (function, line 377) `static void mz_finish(mz *z)`
-  - `write_bytes` (function, line 388) `static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void...`
-  - `test_store_loads_packages` (function, line 398) `static void test_store_loads_packages(void **state)`
-  - `test_store_network_rules` (function, line 449) `static void test_store_network_rules(void **state)`
-  - `mz_add` (function, line 466) `mz_add(&x, "war/noop.js", "(function()`
-  - `assert_memory_equal` (function, line 491) `assert_memory_equal(body, "(function()`
-  - `test_worker_injects_css_and_js` (function, line 503) `static void test_worker_injects_css_and_js(void **state)`
-  - `wfile` (function, line 540) `static void wfile(const char *dir, const char *rel, const char *text)`
-  - `pump` (function, line 553) `static void pump(xm_router *x, tab *t, tab *bg, tab_page *pg, int from_bg, int depth)`
-  - `test_background_messaging` (function, line 572) `static void test_background_messaging(void **state)`
-  - `main` (function, line 678) `int main(int argc, char **argv)`
+  - `test_program_takes_channel_first` (function, line 228) `static void test_program_takes_channel_first(void **state)`
+  - `assert_true` (function, line 238) `assert_true(strncmp(src, "(function()`
+  - `assert_true` (function, line 248) `assert_true(strncmp(src, "(function()`
+  - `put` (function, line 276) `static void put(const char *rel, const char *text)`
+  - `setup_store` (function, line 285) `static int setup_store(void **state)`
+  - `teardown_store` (function, line 314) `static int teardown_store(void **state)`
+  - `test_store_loads_and_selects` (function, line 321) `static void test_store_loads_and_selects(void **state)`
+  - `mz16` (function, line 355) `static void mz16(uint8_t *p, unsigned v)`
+  - `mz32` (function, line 356) `static void mz32(uint8_t *p, uint32_t v)`
+  - `mz_add` (function, line 358) `static void mz_add(mz *z, const char *name, const char *text)`
+  - `mz_finish` (function, line 378) `static void mz_finish(mz *z)`
+  - `write_bytes` (function, line 389) `static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void...`
+  - `test_store_loads_packages` (function, line 399) `static void test_store_loads_packages(void **state)`
+  - `test_store_network_rules` (function, line 450) `static void test_store_network_rules(void **state)`
+  - `mz_add` (function, line 467) `mz_add(&x, "war/noop.js", "(function()`
+  - `assert_memory_equal` (function, line 492) `assert_memory_equal(body, "(function()`
+  - `test_worker_injects_css_and_js` (function, line 504) `static void test_worker_injects_css_and_js(void **state)`
+  - `wfile` (function, line 585) `static void wfile(const char *dir, const char *rel, const char *text)`
+  - `pump` (function, line 598) `static void pump(xm_router *x, tab *t, tab *bg, tab_page *pg, int from_bg, int depth)`
+  - `test_background_messaging` (function, line 617) `static void test_background_messaging(void **state)`
+  - `test_store_dynamic_scripts` (function, line 724) `static void test_store_dynamic_scripts(void **state)`
   - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
 - Depends on: `include/ext_msg.h`, `include/req_meta.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
 

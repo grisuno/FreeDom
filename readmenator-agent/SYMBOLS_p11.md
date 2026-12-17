@@ -3,6 +3,46 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `CAR_TEXT_MAX` | macro | `src/css_atrule.c:14` | `#define CAR_TEXT_MAX` |
+| `car_effective_spec` | function | `src/css_atrule.c:183` | `int car_effective_spec(int spec, int layer, int important)` |
+| `car_layer_rank` | function | `src/css_atrule.c:149` | `int car_layer_rank(car_layers *L, const char *name, size_t len)` |
+| `car_supports` | function | `src/css_atrule.c:142` | `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops)` |
+| `close_paren` | function | `src/css_atrule.c:34` | `static size_t close_paren(const char *s, size_t open, size_t b)` |
+| `copy_trimmed` | function | `src/css_atrule.c:55` | `static int copy_trimmed(const char *s, size_t a, size_t b, char *dst, size_t cap, int lower)` |
+| `css_defang_origin` | function | `src/css_atrule.c:172` | `size_t css_defang_origin(char *s, size_t n)` |
+| `eval_condition` | function | `src/css_atrule.c:115` | `static int eval_condition(const char *s, size_t a, size_t b, const car_ops *ops,                 ...` |
+| `eval_declaration` | function | `src/css_atrule.c:69` | `static int eval_declaration(const char *s, size_t a, size_t b, const car_ops *ops, int *ok)` |
+| `eval_in_parens` | function | `src/css_atrule.c:86` | `static int eval_in_parens(const char *s, size_t *i, size_t b, const car_ops *ops,                ...` |
+| `keyword_at` | function | `src/css_atrule.c:24` | `static int keyword_at(const char *s, size_t i, size_t b, const char *kw)` |
+| `skip_ws` | function | `src/css_atrule.c:18` | `static size_t skip_ws(const char *s, size_t i, size_t b)` |
+| `AUTO_REJECT` | macro | `src/css_box.c:1285` | `#define AUTO_REJECT` |
+| `AUTO_RESET` | macro | `src/css_box.c:1287` | `#define AUTO_RESET` |
+| `AUTO_RESET_NONE` | macro | `src/css_box.c:1291` | `#define AUTO_RESET_NONE` |
+| `AUTO_VALUE` | macro | `src/css_box.c:1286` | `#define AUTO_VALUE` |
+| `CSS_CALC_MAX_DEPTH` | macro | `src/css_box.c:751` | `#define CSS_CALC_MAX_DEPTH` |
+| `CSS_MATHFN_MAX_ARGS` | macro | `src/css_box.c:755` | `#define CSS_MATHFN_MAX_ARGS` |
+| `RELATIVE` | function | `src/css_box.c:63` | `* or RELATIVE (of the inherited size). Absolute: px/pt/rem/viewport units and the * absolute keywords. Relative: em...` |
+| `accepts` | function | `src/css_box.c:743` | `* itself accepts (no %: this engine has no containing block to resolve it * against, so calc() cannot reach further...` |
+| `calc_eval_em` | function | `src/css_box.c:1011` | `static int calc_eval_em(const char *v, size_t vlen, double *out_em)` |
+| `calc_eval_full` | function | `src/css_box.c:997` | `static int calc_eval_full(const char *v, size_t vlen, double *out_px, double *out_em,            ...` |
+| `calc_expr` | function | `src/css_box.c:975` | `static int calc_expr(calc_parser *p, calc_val *out, int depth)` |
+| `calc_match_fn` | function | `src/css_box.c:783` | `static int calc_match_fn(calc_parser *p, const char *name)` |
+| `calc_mathfn` | function | `src/css_box.c:825` | `static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind)` |
+| `calc_parser` | struct | `src/css_box.c:774` | `` |
+| `calc_piecewise` | function | `src/css_box.c:810` | `static double calc_piecewise(const calc_val *args, int nargs, int want_pct)` |
+| `calc_skip_ws` | function | `src/css_box.c:776` | `static void calc_skip_ws(calc_parser *p)` |
+| `calc_term` | function | `src/css_box.c:948` | `static int calc_term(calc_parser *p, calc_val *out, int depth)` |
+| `calc_unwrap` | function | `src/css_box.c:1019` | `static int calc_unwrap(const char *s, size_t *inner_start, size_t *inner_len)` |
+| `calc_val` | struct | `src/css_box.c:773` | `` |
+| `cb_clip_inset` | function | `src/css_box.c:1178` | `int cb_clip_inset(const char *val, int px[4], int pm[4])` |
+| `cb_copy_trim` | function | `src/css_box.c:25` | `static size_t cb_copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)` |
+| `cb_expand_box2` | function | `src/css_box.c:1459` | `int cb_expand_box2(const char *val, int slot_start, int slot_end,                        int allo...` |
+| `cb_expand_grid_template_cols` | function | `src/css_box.c:657` | `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap)` |
+| `cb_expand_grid_template_rows` | function | `src/css_box.c:683` | `int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)` |
+| `cb_interp_align` | function | `src/css_box.c:54` | `int cb_interp_align(const char *v)` |
+| `cb_interp_display` | function | `src/css_box.c:233` | `int cb_interp_display(const char *v)` |
+| `cb_interp_fontsize_ex` | function | `src/css_box.c:72` | `int cb_interp_fontsize_ex(const char *v, int *abs_out)` |
+| `cb_interp_gap` | function | `src/css_box.c:315` | `int cb_interp_gap(const char *v)` |
 | `cb_interp_justify` | function | `src/css_box.c:322` | `int cb_interp_justify(const char *v)` |
 | `cb_interp_len` | function | `src/css_box.c:1079` | `int cb_interp_len(const char *v, int allow_auto, int *out)` |
 | `cb_interp_lineheight` | function | `src/css_box.c:145` | `int cb_interp_lineheight(const char *v)` |
@@ -456,45 +496,5 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `interp_aspect_ratio` | function | `src/css_internal.h:326` | `int interp_aspect_ratio(const char *v, int *num, int *den);` |
 | `interp_backface_visibility` | function | `src/css_internal.h:381` | `int interp_backface_visibility(const char *v);` |
 | `interp_bc_tok` | function | `src/css_internal.h:391` | `int interp_bc_tok(const char *t, int *o);` |
-| `interp_bg` | function | `src/css_internal.h:290` | `int interp_bg(const char *v);` |
-| `interp_bg_attachment` | function | `src/css_internal.h:361` | `int interp_bg_attachment(const char *v);` |
-| `interp_bg_clip` | function | `src/css_internal.h:359` | `int interp_bg_clip(const char *v);` |
-| `interp_bg_origin` | function | `src/css_internal.h:360` | `int interp_bg_origin(const char *v);` |
-| `interp_bg_repeat2` | function | `src/css_internal.h:353` | `int interp_bg_repeat2(const char *v);` |
-| `interp_bg_size` | function | `src/css_internal.h:358` | `int interp_bg_size(const char *v);` |
-| `interp_border_collapse` | function | `src/css_internal.h:342` | `int interp_border_collapse(const char *v);` |
-| `interp_border_color` | function | `src/css_internal.h:390` | `int interp_border_color(const char *v);` |
-| `interp_border_spacing` | function | `src/css_internal.h:343` | `int interp_border_spacing(const char *v);` |
-| `interp_border_style` | function | `src/css_internal.h:383` | `int interp_border_style(const char *v);` |
-| `interp_box_orient` | function | `src/css_internal.h:428` | `int interp_box_orient(const char *v);` |
-| `interp_boxsizing` | function | `src/css_internal.h:332` | `int interp_boxsizing(const char *v);` |
-| `interp_bs_tok` | function | `src/css_internal.h:389` | `int interp_bs_tok(const char *t, int *o);` |
-| `interp_bw_tok` | function | `src/css_internal.h:388` | `int interp_bw_tok(const char *t, int *o);` |
-| `interp_bwidth1` | function | `src/css_internal.h:384` | `int interp_bwidth1(const char *v);` |
-| `interp_caption_side` | function | `src/css_internal.h:345` | `int interp_caption_side(const char *v);` |
-| `interp_caret_color` | function | `src/css_internal.h:350` | `int interp_caret_color(const char *v);` |
-| `interp_clear` | function | `src/css_internal.h:334` | `int interp_clear(const char *v);` |
-| `interp_color` | function | `src/css_internal.h:286` | `int interp_color(const char *v);` |
-| `interp_color_scheme` | function | `src/css_internal.h:366` | `int interp_color_scheme(const char *v);` |
-| `interp_column_count` | function | `src/css_internal.h:396` | `int interp_column_count(const char *v);` |
-| `interp_column_width` | function | `src/css_internal.h:397` | `int interp_column_width(const char *v);` |
-| `interp_contain` | function | `src/css_internal.h:363` | `int interp_contain(const char *v);` |
-| `interp_content_visibility` | function | `src/css_internal.h:364` | `int interp_content_visibility(const char *v);` |
-| `interp_cursor` | function | `src/css_internal.h:338` | `int interp_cursor(const char *v);` |
-| `interp_direction` | function | `src/css_internal.h:327` | `int interp_direction(const char *v);` |
-| `interp_display` | function | `src/css_internal.h:313` | `int interp_display(const char *v);` |
-| `interp_empty_cells` | function | `src/css_internal.h:344` | `int interp_empty_cells(const char *v);` |
-| `interp_flex_basis` | function | `src/css_internal.h:424` | `int interp_flex_basis(const char *v, int *out);` |
-| `interp_flex_direction` | function | `src/css_internal.h:427` | `int interp_flex_direction(const char *v);` |
-| `interp_flex_factor` | function | `src/css_internal.h:423` | `int interp_flex_factor(const char *v);` |
-| `interp_flex_line_pack` | function | `src/css_internal.h:430` | `int interp_flex_line_pack(const char *v);` |
-| `interp_flex_pack` | function | `src/css_internal.h:429` | `int interp_flex_pack(const char *v);` |
-| `interp_flex_wrap` | function | `src/css_internal.h:431` | `int interp_flex_wrap(const char *v);` |
-| `interp_float` | function | `src/css_internal.h:333` | `int interp_float(const char *v);` |
-| `interp_font_kerning` | function | `src/css_internal.h:374` | `int interp_font_kerning(const char *v);` |
-| `interp_font_stretch` | function | `src/css_internal.h:376` | `int interp_font_stretch(const char *v);` |
-| `interp_font_variant` | function | `src/css_internal.h:347` | `int interp_font_variant(const char *v);` |
-| `interp_fontfamily` | function | `src/css_internal.h:317` | `int interp_fontfamily(const char *v);` |
-| `interp_fontsize_ex` | function | `src/css_internal.h:307` | `int interp_fontsize_ex(const char *v, int *abs_out);` |
 
 Next: [SYMBOLS_p12.md](SYMBOLS_p12.md)

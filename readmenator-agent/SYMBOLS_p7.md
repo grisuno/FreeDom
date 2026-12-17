@@ -3,6 +3,32 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `modules` | function | `include/html_parse.h:102` | `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...` |
+| `src` | function | `include/html_parse.h:98` | `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...` |
+| `FREEDOM_HTTP_CACHE_H` | macro | `include/http_cache.h:2` | `#define FREEDOM_HTTP_CACHE_H` |
+| `HC_HEURISTIC_CAP` | macro | `include/http_cache.h:26` | `#define HC_HEURISTIC_CAP` |
+| `HC_MAX_ENTRY` | macro | `include/http_cache.h:23` | `#define HC_MAX_ENTRY` |
+| `HC_MAX_TOTAL` | macro | `include/http_cache.h:24` | `#define HC_MAX_TOTAL` |
+| `HC_REDIRECT_TTL` | macro | `include/http_cache.h:25` | `#define HC_REDIRECT_TTL` |
+| `HC_TYPE_MAX` | macro | `include/http_cache.h:22` | `#define HC_TYPE_MAX` |
+| `HC_URL_MAX` | macro | `include/http_cache.h:21` | `#define HC_URL_MAX` |
+| `HC_VAL_MAX` | macro | `include/http_cache.h:20` | `#define HC_VAL_MAX` |
+| `by` | function | `include/http_cache.h:59` | `* something to reuse it by (validator, max-age or Expires). */ int hc_storable(long http_code, const hc_meta *m...` |
+| `final_url` | type_alias | `include/http_cache.h:43` | `typedef struct hc_meta { char final_url[HC_URL_MAX];` |
+| `hc_body_free` | function | `include/http_cache.h:78` | `void hc_body_free(uint8_t *body, size_t len);` |
+| `hc_class` | enum | `include/http_cache.h:38` | `` |
+| `hc_clear` | function | `include/http_cache.h:84` | `void hc_clear(hc_store *s);` |
+| `hc_close` | function | `include/http_cache.h:72` | `void hc_close(hc_store *s);` |
+| `hc_lifetime` | function | `include/http_cache.h:63` | `long hc_lifetime(const hc_meta *m);` |
+| `hc_meta` | struct | `include/http_cache.h:44` | `` |
+| `hc_parse_http_date` | function | `include/http_cache.h:56` | `time_t hc_parse_http_date(const char *s);` |
+| `hc_status` | enum | `include/http_cache.h:28` | `` |
+| `hc_store` | type_alias | `include/http_cache.h:66` | `typedef struct hc_store hc_store;` |
+| `FREEDOM_IDENTITY_H` | macro | `include/identity.h:2` | `#define FREEDOM_IDENTITY_H` |
+| `IDN_GEO_ACC_MAX` | macro | `include/identity.h:22` | `#define IDN_GEO_ACC_MAX` |
+| `IDN_GEO_ACC_MIN` | macro | `include/identity.h:21` | `#define IDN_GEO_ACC_MIN` |
+| `IDN_LANG_MAX` | macro | `include/identity.h:17` | `#define IDN_LANG_MAX` |
+| `IDN_LANG_TAGS_MAX` | macro | `include/identity.h:18` | `#define IDN_LANG_TAGS_MAX` |
 | `IDN_SERIAL_MAX` | macro | `include/identity.h:19` | `#define IDN_SERIAL_MAX` |
 | `IDN_UA_MAX` | macro | `include/identity.h:16` | `#define IDN_UA_MAX` |
 | `idn_accept_language` | function | `include/identity.h:62` | `size_t idn_accept_language(const idn_config *c, char *out, size_t cap);` |
@@ -108,6 +134,11 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `kind` | type_alias | `include/interp.h:37` | `typedef struct ip_ease_fn { ip_easing kind;` |
 | `pct` | type_alias | `include/interp.h:69` | `typedef struct ip_keyframe { double pct;` |
 | `val_kind` | type_alias | `include/interp.h:100` | `typedef struct ip_anim { ip_val_kind val_kind;` |
+| `FREEDOM_JS_ADOPT_H` | macro | `include/js_adopt.h:9` | `#define FREEDOM_JS_ADOPT_H` |
+| `JAD_MAX_BYTES` | macro | `include/js_adopt.h:16` | `#define JAD_MAX_BYTES` |
+| `change` | function | `include/js_adopt.h:23` | `* change (nothing allocated). Shadow-root sheets come out rewritten to their scope. */ int jad_take(js_context *ctx...` |
+| `jad_install` | function | `include/js_adopt.h:19` | `int jad_install(js_context *ctx);` |
+| `text` | function | `include/js_adopt.h:22` | `* composed text (owned, NUL-terminated, possibly empty: *out may be NULL with *len 0);` |
 | `FREEDOM_JS_CANVAS_H` | macro | `include/js_canvas.h:2` | `#define FREEDOM_JS_CANVAS_H` |
 | `jc_canvas_pixels` | function | `include/js_canvas.h:28` | `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h);` |
 | `jc_take_dirty` | function | `include/js_canvas.h:23` | `int jc_take_dirty(js_context *ctx);` |
@@ -298,14 +329,15 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `JSL_MAX_NODES` | macro | `include/json_lite.h:19` | `#define JSL_MAX_NODES` |
 | `JSL_MAX_NODES_LARGE` | macro | `include/json_lite.h:20` | `#define JSL_MAX_NODES_LARGE` |
 | `JSL_MAX_TEXT` | macro | `include/json_lite.h:18` | `#define JSL_MAX_TEXT` |
-| `expression` | function | `include/json_lite.h:70` | `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...` |
+| `expression` | function | `include/json_lite.h:74` | `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...` |
 | `jsl_at` | function | `include/json_lite.h:53` | `int jsl_at(const jsl_doc *d, int node, size_t i);` |
 | `jsl_doc` | type_alias | `include/json_lite.h:30` | `typedef struct jsl_doc jsl_doc;` |
 | `jsl_first` | function | `include/json_lite.h:57` | `int jsl_first(const jsl_doc *d, int node);` |
-| `jsl_free` | function | `include/json_lite.h:75` | `void jsl_free(jsl_doc *d);` |
-| `jsl_get` | function | `include/json_lite.h:64` | `int jsl_get(const jsl_doc *d, int node, const char *key);` |
-| `jsl_get_str` | function | `include/json_lite.h:67` | `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` |
+| `jsl_free` | function | `include/json_lite.h:79` | `void jsl_free(jsl_doc *d);` |
+| `jsl_get` | function | `include/json_lite.h:68` | `int jsl_get(const jsl_doc *d, int node, const char *key);` |
+| `jsl_get_str` | function | `include/json_lite.h:71` | `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` |
 | `jsl_key_at` | function | `include/json_lite.h:61` | `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);` |
+| `jsl_key_of` | function | `include/json_lite.h:65` | `const char *jsl_key_of(const jsl_doc *d, int child, size_t *len);` |
 | `jsl_len` | function | `include/json_lite.h:50` | `size_t jsl_len(const jsl_doc *d, int node);` |
 | `jsl_next` | function | `include/json_lite.h:58` | `int jsl_next(const jsl_doc *d, int child);` |
 | `jsl_num` | function | `include/json_lite.h:47` | `double jsl_num(const jsl_doc *d, int node);` |
@@ -464,37 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `mw_op` | enum | `include/mse_wire.h:26` | `` |
 | `mw_read_rep` | function | `include/mse_wire.h:72` | `int mw_read_rep(mw_io r, void *ctx, mw_rep *p);` |
 | `mw_read_req` | function | `include/mse_wire.h:70` | `int mw_read_req(mw_io r, void *ctx, mw_req *q);` |
-| `mw_rep` | struct | `include/mse_wire.h:55` | `` |
-| `mw_req` | struct | `include/mse_wire.h:42` | `` |
-| `mw_req_ok` | function | `include/mse_wire.h:67` | `int mw_req_ok(const mw_req *q);` |
-| `mw_write_rep` | function | `include/mse_wire.h:71` | `int mw_write_rep(mw_io w, void *ctx, const mw_rep *p);` |
-| `mw_write_req` | function | `include/mse_wire.h:69` | `int mw_write_req(mw_io w, void *ctx, const mw_req *q);` |
-| `sb` | type_alias | `include/mse_wire.h:41` | `typedef struct mw_req { uint32_t op, player, sb;` |
-| `status` | type_alias | `include/mse_wire.h:54` | `typedef struct mw_rep { int32_t status;` |
-| `FREEDOM_MSG_PORT_H` | macro | `include/msg_port.h:2` | `#define FREEDOM_MSG_PORT_H` |
-| `MP_GID_MAX` | macro | `include/msg_port.h:19` | `#define MP_GID_MAX` |
-| `MP_MAX_CHANNELS` | macro | `include/msg_port.h:17` | `#define MP_MAX_CHANNELS` |
-| `MP_MAX_PER_MSG` | macro | `include/msg_port.h:18` | `#define MP_MAX_PER_MSG` |
-| `c` | type_alias | `include/msg_port.h:25` | `typedef struct mp_table { mp_chan c[MP_MAX_CHANNELS];` |
-| `gid` | type_alias | `include/msg_port.h:20` | `typedef struct mp_chan { uint64_t gid;` |
-| `gid` | type_alias | `include/msg_port.h:27` | `typedef struct mp_ref { uint64_t gid;` |
-| `mp_chan` | struct | `include/msg_port.h:21` | `` |
-| `mp_close` | function | `include/msg_port.h:40` | `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side);` |
-| `mp_gone` | function | `include/msg_port.h:43` | `void mp_gone(mp_table *t, uint32_t uid);` |
-| `mp_init` | function | `include/msg_port.h:30` | `void mp_init(mp_table *t);` |
-| `mp_parse` | function | `include/msg_port.h:48` | `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap);` |
-| `mp_ref` | struct | `include/msg_port.h:28` | `` |
-| `mp_route` | function | `include/msg_port.h:37` | `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest);` |
-| `mp_table` | struct | `include/msg_port.h:26` | `` |
-| `mp_transfer` | function | `include/msg_port.h:34` | `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side);` |
-| `FREEDOM_NAV_TOKEN_H` | macro | `include/nav_token.h:2` | `#define FREEDOM_NAV_TOKEN_H` |
-| `nt_cancel` | function | `include/nav_token.h:23` | `void nt_cancel(nt_token *t);` |
-| `nt_cancelled` | function | `include/nav_token.h:24` | `int nt_cancelled(const nt_token *t);` |
-| `nt_foreground` | function | `include/nav_token.h:26` | `int nt_foreground(const nt_token *t);` |
-| `nt_id` | function | `include/nav_token.h:27` | `uint64_t nt_id(const nt_token *t);` |
-| `nt_new` | function | `include/nav_token.h:20` | `nt_token *nt_new(void);` |
-| `nt_ref` | function | `include/nav_token.h:21` | `nt_token *nt_ref(nt_token *t);` |
-| `nt_route_kind` | enum | `include/nav_token.h:18` | `` |
-| `nt_set_foreground` | function | `include/nav_token.h:25` | `void nt_set_foreground(nt_token *t, int on);` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)

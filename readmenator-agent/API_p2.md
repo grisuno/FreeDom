@@ -226,14 +226,14 @@ Depends on: `gui/bui_shared.h`
 
 ## gui/bui_ext.c
 Depends on: `gui/bui_shared.h`
-- `ext_bg_start` (function) `gui/bui_ext.c:11` `void ext_bg_start(browser_window *w)`
-- `ext_bg_stop` (function) `gui/bui_ext.c:18` `void ext_bg_stop(browser_window *w)`
-- `deliver` (function) `gui/bui_ext.c:29` `static void deliver(browser_window *w, xm_delivery *d)` -- Hands one delivery to its end: a window through the cross-window queue (it may be parked or a * frame), a background...
-- `notices` (function) `gui/bui_ext.c:42` `static void notices(browser_window *w, const xm_req *g, size_t n)`
-- `ext_route_page` (function) `gui/bui_ext.c:49` `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
+- `ext_bg_start` (function) `gui/bui_ext.c:12` `void ext_bg_start(browser_window *w)`
+- `ext_bg_stop` (function) `gui/bui_ext.c:26` `void ext_bg_stop(browser_window *w)`
+- `deliver` (function) `gui/bui_ext.c:99` `static void deliver(browser_window *w, xm_delivery *d)` -- Hands one delivery to its end: a window through the cross-window queue (it may be parked or a * frame), a background...
+- `notices` (function) `gui/bui_ext.c:112` `static void notices(browser_window *w, const xm_req *g, size_t n)`
+- `ext_route_page` (function) `gui/bui_ext.c:119` `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,
          ...`
-- `ext_from_bg` (function) `gui/bui_ext.c:62` `void ext_from_bg(browser_window *w)`
-- `ext_window_gone` (function) `gui/bui_ext.c:81` `void ext_window_gone(browser_window *w, uint32_t uid)`
+- `ext_from_bg` (function) `gui/bui_ext.c:134` `void ext_from_bg(browser_window *w)`
+- `ext_window_gone` (function) `gui/bui_ext.c:154` `void ext_window_gone(browser_window *w, uint32_t uid)`
 
 ## gui/bui_fetch.c
 Depends on: `gui/bui_shared.h`

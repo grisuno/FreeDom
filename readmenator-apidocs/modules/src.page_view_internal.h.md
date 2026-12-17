@@ -679,7 +679,7 @@ Returns NULL on allocation failure.
 
 **Returns:** `pv_view *`
 
-> **Inherited:** Documentation from [`pv_new`](#pv_new) (include/page_view.h:1070).
+> **Inherited:** Documentation from [`pv_new`](#pv_new) (include/page_view.h:1074).
 
 *Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -707,7 +707,7 @@ No-op on an empty or NULL view. Both append helpers default a new run to bold=0,
 | `bold` | `int` |  |  |
 | `italic` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_emphasis`](#pv_set_emphasis) (include/page_view.h:1121).
+> **Inherited:** Documentation from [`pv_set_emphasis`](#pv_set_emphasis) (include/page_view.h:1125).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -776,7 +776,7 @@ No-op when the view is empty or NULL. Both append helpers default a new run's bg
 | `v` | `pv_view *` |  |  |
 | `bg_rgb` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_bgcolor`](#pv_set_bgcolor) (include/page_view.h:1136).
+> **Inherited:** Documentation from [`pv_set_bgcolor`](#pv_set_bgcolor) (include/page_view.h:1140).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -807,7 +807,7 @@ No-op on an empty or NULL view. The append helpers default text_align/font_scale
 | `line_scale` | `int` |  |  |
 | `text_decoration` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_text_style`](#pv_set_text_style) (include/page_view.h:1145).
+> **Inherited:** Documentation from [`pv_set_text_style`](#pv_set_text_style) (include/page_view.h:1149).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -883,7 +883,7 @@ No-op on an empty or NULL view. The append helpers default everything to 0.
 | `v` | `pv_view *` |  |  |
 | `row_span` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_row_span`](#pv_set_row_span) (include/page_view.h:1251).
+> **Inherited:** Documentation from [`pv_set_row_span`](#pv_set_row_span) (include/page_view.h:1255).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -911,7 +911,7 @@ See spec/grid_areas.md; the name matching happens in pv_build, never downstream.
 | `row_start` | `int` |  |  |
 | `col_start` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_grid_area`](#pv_set_grid_area) (include/page_view.h:1255).
+> **Inherited:** Documentation from [`pv_set_grid_area`](#pv_set_grid_area) (include/page_view.h:1259).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -982,7 +982,7 @@ No-op on an empty view.
 | `v` | `pv_view *` |  |  |
 | `cont_box_id` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_cont_box`](#pv_set_cont_box) (include/page_view.h:1265).
+> **Inherited:** Documentation from [`pv_set_cont_box`](#pv_set_cont_box) (include/page_view.h:1269).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1014,7 +1014,7 @@ No-op on an empty or NULL view. The append helpers default them to the unset sen
 | `flex_direction` | `int` |  |  |
 | `flex_align_self` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_flex`](#pv_set_flex) (include/page_view.h:1274).
+> **Inherited:** Documentation from [`pv_set_flex`](#pv_set_flex) (include/page_view.h:1278).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1039,7 +1039,7 @@ Stamps the last run's PV_MAUTO_* bits (other bits dropped).
 | `v` | `pv_view *` |  |  |
 | `mauto` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_flex_mauto`](#pv_set_flex_mauto) (include/page_view.h:1277).
+> **Inherited:** Documentation from [`pv_set_flex_mauto`](#pv_set_flex_mauto) (include/page_view.h:1281).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1066,7 +1066,7 @@ No-op on an empty or NULL view; the append helpers default cont_item to -1.
 | `v` | `pv_view *` |  |  |
 | `cont_item` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_cont_item`](#pv_set_cont_item) (include/page_view.h:1281).
+> **Inherited:** Documentation from [`pv_set_cont_item`](#pv_set_cont_item) (include/page_view.h:1285).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1096,7 +1096,7 @@ Stamps the float founder's own declared width halves (pv_run.float_w) on the mos
 | `float_ow_pct` | `int` |  |  |
 | `float_obox` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_float_w`](#pv_set_float_w) (include/page_view.h:1292).
+> **Inherited:** Documentation from [`pv_set_float_w`](#pv_set_float_w) (include/page_view.h:1296).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1161,7 +1161,7 @@ No-op on an empty or NULL view. The append helpers default box_l/r/w/center to 0
 | `box_mt` | `int` |  |  |
 | `box_mb` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_box`](#pv_set_box) (include/page_view.h:1305).
+> **Inherited:** Documentation from [`pv_set_box`](#pv_set_box) (include/page_view.h:1309).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1192,7 +1192,7 @@ No-op on an empty or NULL view; the append helpers default box_w_pct to 0.
 | `box_mt_pct` | `int` |  |  |
 | `box_mb_pct` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_box_pct`](#pv_set_box_pct) (include/page_view.h:1311).
+> **Inherited:** Documentation from [`pv_set_box_pct`](#pv_set_box_pct) (include/page_view.h:1315).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1220,7 +1220,7 @@ No-op on an empty or NULL view; appends default to 0/0.
 | `box_mw` | `int` |  |  |
 | `box_mw_pct` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_box_maxw`](#pv_set_box_maxw) (include/page_view.h:1316).
+> **Inherited:** Documentation from [`pv_set_box_maxw`](#pv_set_box_maxw) (include/page_view.h:1320).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1247,7 +1247,7 @@ Out-of-range values fail closed to BX_UA_NONE, i.e. no user-agent margin. No-op 
 | `v` | `pv_view *` |  |  |
 | `ua_tag` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_ua_tag`](#pv_set_ua_tag) (include/page_view.h:1261).
+> **Inherited:** Documentation from [`pv_set_ua_tag`](#pv_set_ua_tag) (include/page_view.h:1265).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1274,7 +1274,7 @@ No-op on an empty or NULL view; the append helpers default node_id to DOM_NODE_N
 | `v` | `pv_view *` |  |  |
 | `node_id` | `dom_node_id` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_node_id`](#pv_set_node_id) (include/page_view.h:1321).
+> **Inherited:** Documentation from [`pv_set_node_id`](#pv_set_node_id) (include/page_view.h:1325).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1301,7 +1301,7 @@ No-op on an empty or NULL view; the append helpers default block_id to -1. The b
 | `v` | `pv_view *` |  |  |
 | `block_id` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_block_id`](#pv_set_block_id) (include/page_view.h:1326).
+> **Inherited:** Documentation from [`pv_set_block_id`](#pv_set_block_id) (include/page_view.h:1330).
 
 *Called by:* [`after_pending_emit`](src.pv_container.c.md#after_pending_emit), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1328,7 +1328,7 @@ See pv_run.own_box_id for why this is separate from pv_set_block_id.
 | `v` | `pv_view *` |  |  |
 | `box_id` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_own_box`](#pv_set_own_box) (include/page_view.h:1330).
+> **Inherited:** Documentation from [`pv_set_own_box`](#pv_set_own_box) (include/page_view.h:1334).
 
 *Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1355,7 +1355,7 @@ No-op on an empty or NULL view.
 | `v` | `pv_view *` |  |  |
 | `oof` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_oof`](#pv_set_oof) (include/page_view.h:1334).
+> **Inherited:** Documentation from [`pv_set_oof`](#pv_set_oof) (include/page_view.h:1338).
 
 *Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1403,7 +1403,7 @@ Sets the last appended run's justify_self (see pv_run.justify_self).
 | `v` | `pv_view *` |  |  |
 | `justify_self` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_justify_self`](#pv_set_justify_self) (include/page_view.h:1337).
+> **Inherited:** Documentation from [`pv_set_justify_self`](#pv_set_justify_self) (include/page_view.h:1341).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1428,7 +1428,7 @@ Sets the last appended run's block_node (see pv_run.block_node).
 | `v` | `pv_view *` |  |  |
 | `id` | `dom_node_id` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_block_node`](#pv_set_block_node) (include/page_view.h:1340).
+> **Inherited:** Documentation from [`pv_set_block_node`](#pv_set_block_node) (include/page_view.h:1344).
 
 *Called by:* [`annotate_flow_run`](src.pv_container.c.md#annotate_flow_run), [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1455,7 +1455,7 @@ No-op on an empty or NULL view.
 | `v` | `pv_view *` |  |  |
 | `br_line` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_br_line`](#pv_set_br_line) (include/page_view.h:1352).
+> **Inherited:** Documentation from [`pv_set_br_line`](#pv_set_br_line) (include/page_view.h:1356).
 
 *Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1482,7 +1482,7 @@ No-op on an empty or NULL view.
 | `v` | `pv_view *` |  |  |
 | `checked` | `int` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_input_checked`](#pv_set_input_checked) (include/page_view.h:1372).
+> **Inherited:** Documentation from [`pv_set_input_checked`](#pv_set_input_checked) (include/page_view.h:1376).
 
 *Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1534,7 +1534,7 @@ Appends attrs (e.g.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs) (include/page_view.h:1383).
+> **Inherited:** Documentation from [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs) (include/page_view.h:1387).
 
 *Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1560,7 +1560,7 @@ ph_color for a resolved ::placeholder style (pure).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`pv_placeholder_color`](#pv_placeholder_color) (include/page_view.h:1386).
+> **Inherited:** Documentation from [`pv_placeholder_color`](#pv_placeholder_color) (include/page_view.h:1390).
 
 *Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1587,7 +1587,7 @@ No-op on a NULL view or empty cap.
 | `v` | `pv_view *` |  |  |
 | `select_opts` | `char *` |  |  |
 
-> **Inherited:** Documentation from [`pv_set_input_select_opts`](#pv_set_input_select_opts) (include/page_view.h:1390).
+> **Inherited:** Documentation from [`pv_set_input_select_opts`](#pv_set_input_select_opts) (include/page_view.h:1394).
 
 *Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1611,7 +1611,7 @@ Idempotent; safe on NULL and safe to call twice.
 |---|---|---|---|
 | `v` | `pv_view *` |  |  |
 
-> **Inherited:** Documentation from [`pv_free`](#pv_free) (include/page_view.h:1393).
+> **Inherited:** Documentation from [`pv_free`](#pv_free) (include/page_view.h:1397).
 
 *Called by:* [`pv_build_live`](src.pv_live.c.md#pv_build_live)
 
@@ -1952,7 +1952,7 @@ NULL-safe.
 |---|---|---|---|
 | `e` | `pv_text_ext *` |  |  |
 
-> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1214).
+> **Inherited:** Documentation from [`pv_text_ext_reset`](#pv_text_ext_reset) (include/page_view.h:1218).
 
 *Called by:* [`resolve_context`](src.pv_inline.c.md#resolve_context)
 

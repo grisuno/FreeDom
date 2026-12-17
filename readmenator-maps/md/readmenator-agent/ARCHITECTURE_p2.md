@@ -2,6 +2,18 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/frame_host.c` -> `include/webext_store.h`
+- `src/freebug.c` -> `include/freebug.h`
+- `src/freedom.c` -> `include/dom_debug.h`
+- `src/freedom.c` -> `include/ext_api.h`
+- `src/freedom.c` -> `include/ext_host.h`
+- `src/freedom.c` -> `include/fb_panes.h`
+- `src/freedom.c` -> `include/frame_host.h`
+- `src/freedom.c` -> `include/freebug.h`
+- `src/freedom.c` -> `include/gpu_proc.h`
+- `src/freedom.c` -> `include/hls.h`
+- `src/freedom.c` -> `include/host_conf.h`
+- `src/freedom.c` -> `include/hostblock.h`
 - `src/freedom.c` -> `include/html_parse.h`
 - `src/freedom.c` -> `include/identity.h`
 - `src/freedom.c` -> `include/js_policy.h`
@@ -54,6 +66,8 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/import_map.c` -> `include/import_map.h`
 - `src/input_queue.c` -> `include/input_queue.h`
 - `src/interp.c` -> `include/interp.h`
+- `src/js_adopt.c` -> `include/js_adopt.h`
+- `src/js_adopt.c` -> `src/js_native_internal.h`
 - `src/js_canvas.c` -> `include/canvas2d.h`
 - `src/js_canvas.c` -> `include/data_url.h`
 - `src/js_canvas.c` -> `include/freedom_config.h`
@@ -76,6 +90,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_dom.c` -> `include/dom.h`
 - `src/js_dom.c` -> `include/freebug.h`
 - `src/js_dom.c` -> `include/html_parse.h`
+- `src/js_dom.c` -> `include/js_adopt.h`
 - `src/js_dom.c` -> `include/js_cssom.h`
 - `src/js_dom.c` -> `include/js_doc_all.h`
 - `src/js_dom.c` -> `include/js_dom.h`
@@ -302,7 +317,9 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/tab_child.c` -> `include/js_webauthn.h`
 - `src/tab_child.c` -> `src/tab_internal.h`
 - `src/tab_child_css.c` -> `include/data_url.h`
+- `src/tab_child_css.c` -> `include/js_adopt.h`
 - `src/tab_child_css.c` -> `include/js_link.h`
+- `src/tab_child_css.c` -> `include/json_lite.h`
 - `src/tab_child_css.c` -> `include/link_sheets.h`
 - `src/tab_child_css.c` -> `include/req_meta.h`
 - `src/tab_child_css.c` -> `src/tab_internal.h`
@@ -468,6 +485,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_dom_debug.c` -> `include/render_policy.h`
 - `tests/test_download.c` -> `include/download.h`
 - `tests/test_exact_key.c` -> `include/exact_key.h`
+- `tests/test_ext_api.c` -> `include/ext_api.h`
 - `tests/test_ext_msg.c` -> `include/ext_msg.h`
 - `tests/test_fb_cmdline.c` -> `include/fb_cmdline.h`
 - `tests/test_fb_cmdline.c` -> `include/freebug.h`
@@ -478,23 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_frame_broker.c` -> `include/frame_broker.h`
 - `tests/test_frame_clock.c` -> `include/frame_clock.h`
 - `tests/test_frame_host.c` -> `include/frame_broker.h`
-- `tests/test_frame_host.c` -> `include/frame_host.h`
-- `tests/test_frame_host.c` -> `include/media_frames.h`
-- `tests/test_frame_host.c` -> `include/msg_port.h`
-- `tests/test_frame_host.c` -> `include/tab.h`
-- `tests/test_frame_host.c` -> `tests/tiny_mp4.h`
-- `tests/test_freebug.c` -> `include/freebug.h`
-- `tests/test_freedom.c` -> `include/image_decode.h`
-- `tests/test_gl_wire.c` -> `include/gl_wire.h`
-- `tests/test_gpu_proc.c` -> `include/gl_wire.h`
-- `tests/test_gpu_proc.c` -> `include/gpu_proc.h`
-- `tests/test_group_index.c` -> `include/group_index.h`
-- `tests/test_hls.c` -> `include/hls.h`
-- `tests/test_host_conf.c` -> `include/host_conf.h`
-- `tests/test_hostblock.c` -> `include/hostblock.h`
-- `tests/test_hostedit.c` -> `include/hostedit.h`
-- `tests/test_html_parse.c` -> `include/html_parse.h`
-- `tests/test_http_cache.c` -> `include/http_cache.h`
-- `tests/test_identity.c` -> `include/anti_fp.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

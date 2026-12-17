@@ -1,32 +1,32 @@
 # src: page_view_internal
 
-*Community 2 | 71 files | cohesion 0.53*
+*Community 2 | 76 files | cohesion 0.55*
 
 ## Definition
 
-This community groups 71 file(s) rooted at `src` with dominant language c (cohesion 0.53). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`. Core file: `tests/test_css.c` (380 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 76 file(s) rooted at `src` with dominant language c (cohesion 0.55). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`. Core file: `tests/test_css.c` (381 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
-### `src` (24 files)
+### `src` (27 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/box_style.c` | c | utility | 51 | no |
 | `src/box_tree.c` | c | utility | 35 | no |
 | `src/compositor.c` | c | utility | 10 | no |
-| `src/css_counter.c` | c | utility | 35 | no |
-| `src/dom_debug.c` | c | utility | 24 | no |
+| `src/css_atrule.c` | c | utility | 12 | no |
+| `src/css_chain.c` | c | utility | 32 | no |
 
-### `include` (20 files)
+### `include` (22 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/box_style.h` | h | utility | 32 | no |
 | `include/box_tree.h` | h | utility | 36 | no |
 | `include/compositor.h` | h | utility | 11 | no |
-| `include/css.h` | h | utility | 150 | no |
-| `include/css_counter.h` | h | utility | 20 | no |
+| `include/css.h` | h | utility | 152 | no |
+| `include/css_atrule.h` | h | utility | 11 | no |
 
 ### `tests` (19 files)
 
@@ -35,8 +35,8 @@ This community groups 71 file(s) rooted at `src` with dominant language c (cohes
 | `tests/test_box_style.c` | c | testing | 50 | no |
 | `tests/test_box_tree.c` | c | testing | 78 | no |
 | `tests/test_compositor.c` | c | testing | 24 | no |
-| `tests/test_css.c` | c | testing | 380 | no |
-| `tests/test_css_counter.c` | c | testing | 14 | yes |
+| `tests/test_css.c` | c | testing | 381 | no |
+| `tests/test_css_atrule.c` | c | testing | 10 | yes |
 
 ### `fuzz` (7 files)
 
@@ -53,7 +53,7 @@ This community groups 71 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `gui/bui_mask_img.c` | c | utility | 1 | yes |
 
-*... and 51 more files in this community.*
+*... and 56 more files in this community.*
 
 
 ## Key Symbols
@@ -91,15 +91,16 @@ This community groups 71 file(s) rooted at `src` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 126
-- Cross-boundary resolved imports (EXTRACTED): 110
+- Internal resolved imports (EXTRACTED): 141
+- Cross-boundary resolved imports (EXTRACTED): 117
 
 ## Connections
 
 - [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/css_mq.h.
-- [EXTRACTED] depends_on community 2 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 6 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
-- [EXTRACTED] depends_on community 0 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
+- [EXTRACTED] depends_on community 2 <-> 0 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
+- [EXTRACTED] depends_on community 11 <-> 2 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_ext_api.c imports include/css.h.
+- [EXTRACTED] depends_on community 9 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
+- [EXTRACTED] depends_on community 1 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
 
 ## Risks
 
@@ -114,16 +115,16 @@ This community groups 71 file(s) rooted at `src` with dominant language c (cohes
 - [layer strict] `tests/test_dom_debug.c` (testing) -> `include/render_doc.h` (presentation)
 - [layer strict] `tests/test_dom_debug.c` (testing) -> `include/render_policy.h` (presentation)
 - [layer strict] `tests/test_flex_layout.c` (testing) -> `include/flex_layout.h` (presentation)
+- [layer strict] `tests/test_js_adopt.c` (testing) -> `include/page_view.h` (presentation)
 - [layer strict] `tests/test_page_view.c` (testing) -> `include/flex_layout.h` (presentation)
 - [layer strict] `tests/test_page_view.c` (testing) -> `include/page_view.h` (presentation)
 - [layer strict] `tests/test_page_view.c` (testing) -> `src/page_view_internal.h` (presentation)
-- [layer strict] `tests/test_render_doc.c` (testing) -> `include/flex_layout.h` (presentation)
 
 ## Open Questions
 
-- Why do 58 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
+- Why do 60 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
 - What would break if the most connected file in src: page_view_internal changed?
-- Should src: page_view_internal be split, given cohesion 0.53?
+- Should src: page_view_internal be split, given cohesion 0.55?
 
 ## Sources
 
@@ -139,12 +140,12 @@ This community groups 71 file(s) rooted at `src` with dominant language c (cohes
 - `include/box_tree.h`
 - `include/compositor.h`
 - `include/css.h`
+- `include/css_atrule.h`
+- `include/css_chain.h`
 - `include/css_counter.h`
+- `include/css_select.h`
+- `include/css_vars.h`
 - `include/dom_debug.h`
 - `include/flex_layout.h`
 - `include/freedom_config.h`
-- `include/host_conf.h`
-- `include/hostblock.h`
-- `include/js_policy.h`
-- `include/page_view.h`
-- *... and 51 more*
+- *... and 56 more*

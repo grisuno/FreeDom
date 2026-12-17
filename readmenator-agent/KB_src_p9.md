@@ -1,6 +1,78 @@
 # Subsystem: src (page 9 of 15)
 Previous: [KB_src_p8.md](KB_src_p8.md)
 
+## src/link_sheets.c
+- Doc: has_token: struct lks_set { lks_entry e[LKS_MAX]; size_t    n; uint32_t  next_id; }; static char...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `lks_set` (struct, line 11)
+  - `lower` (function, line 17) `static char lower(char c)`
+  - `is_space` (function, line 19) `static int is_space(char c)`
+  - `has_token` (function, line 24) `static int has_token(const char *list, const char *want)`
+  - `lks_classify` (function, line 36) `lks_kind lks_classify(const char *rel, const char *href, const char *as)`
+  - `entry_clear` (function, line 46) `static void entry_clear(lks_entry *e)`
+  - `lks_new` (function, line 53) `lks_set *lks_new(void)`
+  - `lks_free` (function, line 59) `void lks_free(lks_set *s)`
+  - `same_text` (function, line 65) `static int same_text(const char *a, const char *b)`
+  - `lks_applies` (function, line 69) `int lks_applies(const lks_entry *e)`
+  - `find_entry` (function, line 73) `static size_t find_entry(const lks_set *s, const lks_item *it, const unsigned char *used, size_t ...`
+  - `composition_differs` (function, line 83) `static int composition_differs(const lks_entry *a, size_t na, const lks_entry *b, size_t nb)`
+  - `lks_sync` (function, line 95) `int lks_sync(lks_set *s, const lks_item *items, size_t n)`
+  - `lks_count` (function, line 143) `size_t lks_count(const lks_set *s)`
+  - `lks_at` (function, line 145) `const lks_entry *lks_at(const lks_set *s, size_t i)`
+  - `lks_take_new` (function, line 149) `const lks_entry *lks_take_new(lks_set *s)`
+  - `lks_deliver` (function, line 158) `int lks_deliver(lks_set *s, uint32_t id, const char *text, size_t len)`
+  - `_GNU_SOURCE` (macro, line 4) `#define _GNU_SOURCE`
+- Depends on: `include/link_sheets.h`
+
+## src/local_store.c
+- Layer: data_access
+- Language: c
+- Symbols:
+  - `cipher_for` (function, line 69) `static const EVP_CIPHER *cipher_for(ls_aead aead)`
+  - `argon2id_derive` (function, line 79) `static ls_status argon2id_derive(const uint8_t *pass, size_t pass_len,
+                          ...`
+  - `ls_derive_key` (function, line 108) `ls_status ls_derive_key(const uint8_t *passphrase, size_t pass_len,
+                        const...`
+  - `aead_encrypt` (function, line 117) `static ls_status aead_encrypt(const EVP_CIPHER *cipher, const uint8_t *key,
+                     ...`
+  - `aead_decrypt` (function, line 143) `static ls_status aead_decrypt(const EVP_CIPHER *cipher, const uint8_t *key,
+                     ...`
+  - `seal_core` (function, line 171) `static ls_status seal_core(const uint8_t *key, ls_aead aead, uint8_t kdf_id,
+                    ...`
+  - `decrypt_blob` (function, line 208) `static ls_status decrypt_blob(const uint8_t *key, const uint8_t *blob, size_t blob_len,
+         ...`
+  - `ls_seal` (function, line 239) `ls_status ls_seal(const uint8_t key[LS_KEY_LEN], ls_aead aead,
+                  const uint8_t *p...`
+  - `ls_open` (function, line 252) `ls_status ls_open(const uint8_t key[LS_KEY_LEN],
+                  const uint8_t *blob, size_t bl...`
+  - `ls_seal_passphrase` (function, line 263) `ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead aead,
+          ...`
+  - `ls_open_passphrase` (function, line 284) `ls_status ls_open_passphrase(const uint8_t *passphrase, size_t pass_len,
+                        ...`
+  - `ls_free` (function, line 304) `void ls_free(uint8_t *buf, size_t len)`
+  - `_GNU_SOURCE` (macro, line 13) `#define _GNU_SOURCE`
+  - `OSSL_KDF_PARAM_ARGON2_LANES` (macro, line 25) `#define OSSL_KDF_PARAM_ARGON2_LANES`
+  - `OSSL_KDF_PARAM_ARGON2_MEMCOST` (macro, line 28) `#define OSSL_KDF_PARAM_ARGON2_MEMCOST`
+  - `OSSL_KDF_PARAM_THREADS` (macro, line 31) `#define OSSL_KDF_PARAM_THREADS`
+  - `OSSL_KDF_PARAM_ARGON2_LANES` (macro, line 39) `#define OSSL_KDF_PARAM_ARGON2_LANES`
+  - `OSSL_KDF_PARAM_ARGON2_MEMCOST` (macro, line 42) `#define OSSL_KDF_PARAM_ARGON2_MEMCOST`
+  - `OSSL_KDF_PARAM_THREADS` (macro, line 45) `#define OSSL_KDF_PARAM_THREADS`
+  - `LS_VERSION` (macro, line 48) `#define LS_VERSION`
+  - `LS_KDF_NONE` (macro, line 49) `#define LS_KDF_NONE`
+  - `LS_KDF_ARGON2ID` (macro, line 50) `#define LS_KDF_ARGON2ID`
+  - `LS_ARGON2_T` (macro, line 53) `#define LS_ARGON2_T`
+  - `LS_ARGON2_M_KIB` (macro, line 54) `#define LS_ARGON2_M_KIB`
+  - `LS_ARGON2_P` (macro, line 55) `#define LS_ARGON2_P`
+  - `OFF_MAGIC` (macro, line 58) `#define OFF_MAGIC`
+  - `OFF_VERSION` (macro, line 59) `#define OFF_VERSION`
+  - `OFF_AEAD` (macro, line 60) `#define OFF_AEAD`
+  - `OFF_KDF` (macro, line 61) `#define OFF_KDF`
+  - `OFF_SALT` (macro, line 62) `#define OFF_SALT`
+  - `OFF_NONCE` (macro, line 63) `#define OFF_NONCE`
+- Depends on: `include/local_store.h`
+
 ## src/mask_cache.c
 - Doc: One retained mask. tick orders recency (larger = more recent); buf NULL = free slot.
 - Layer: infrastructure

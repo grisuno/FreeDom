@@ -64,27 +64,92 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `ek_free` (function, line 48) `void ek_free(ek_key *k)`
 - Depends on: `include/exact_key.h`
 
+## src/ext_api.c
+- Doc: sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1...
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `xb` (struct, line 15)
+  - `xa_kv` (struct, line 49)
+  - `xa_area` (struct, line 50)
+  - `xa_sl` (struct, line 51)
+  - `xa_cs` (struct, line 53)
+  - `xa_rule` (struct, line 60)
+  - `xa_rules` (struct, line 61)
+  - `xa_ext` (struct, line 63)
+  - `xa_state` (struct, line 74)
+  - `id` (type_alias, line 59) `typedef struct xa_rule { long id;`
+  - `on` (type_alias, line 62) `typedef struct xa_ext { int on;`
+  - `put` (function, line 17) `static void put(xb *b, const char *s, size_t l)`
+  - `puts_` (function, line 33) `static void puts_(xb *b, const char *s)`
+  - `put_str` (function, line 35) `static void put_str(xb *b, const char *s, size_t l)`
+  - `dupn` (function, line 76) `static char *dupn(const char *s, size_t n)`
+  - `sl_free` (function, line 85) `static void sl_free(xa_sl *l)`
+  - `sl_add` (function, line 92) `static int sl_add(xa_sl *l, const char *s, size_t n)`
+  - `sl_has` (function, line 101) `static int sl_has(const xa_sl *l, const char *s)`
+  - `sl_from` (function, line 107) `static int sl_from(const jsl_doc *d, int node, xa_sl *l)`
+  - `put_sl` (function, line 118) `static void put_sl(xb *b, const xa_sl *l)`
+  - `area_free` (function, line 124) `static void area_free(xa_area *a)`
+  - `cs_free` (function, line 130) `static void cs_free(xa_cs *c)`
+  - `rules_free` (function, line 139) `static void rules_free(xa_rules *r)`
+  - `ext_clear` (function, line 146) `static void ext_clear(xa_ext *x)`
+  - `xa_new` (function, line 159) `xa_state *xa_new(void)`
+  - `xa_free` (function, line 161) `void xa_free(xa_state *s)`
+  - `is_origin` (function, line 168) `static int is_origin(const char *p)`
+  - `xa_add_ext` (function, line 172) `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)`
+  - `ok_json` (function, line 210) `static void ok_json(xa_result *o, xb *b)`
+  - `fail` (function, line 216) `static int fail(xa_result *o, const char *msg)`
+  - `answer` (function, line 225) `static int answer(xa_result *o, const char *json)`
+  - `answer_b` (function, line 233) `static int answer_b(xa_result *o, xb *b)`
+  - `area_find` (function, line 241) `static long area_find(const xa_area *a, const char *k, size_t kl)`
+  - `put_kv` (function, line 247) `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)`
+  - `st_get` (function, line 255) `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
+  - `st_set` (function, line 292) `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
+  - `area_drop` (function, line 327) `static void area_drop(xa_area *a, long i)`
+  - `st_remove` (function, line 335) `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o)`
+  - `storage` (function, line 348) `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `covers` (function, line 378) `static int covers(const xa_sl *origins, const char *want)`
+  - `permissions` (function, line 396) `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `rules_has` (function, line 415) `static int rules_has(const xa_rules *r, long id)`
+  - `rules_get` (function, line 420) `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)`
+  - `rules_update` (function, line 438) `static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o)`
+  - `dnr` (function, line 488) `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `cs_find` (function, line 535) `static long cs_find(const xa_ext *x, const char *id)`
+  - `cs_take` (function, line 541) `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)`
+  - `put_cs` (function, line 568) `static void put_cs(xb *b, const xa_cs *c, int manifest)`
+  - `cs_register` (function, line 591) `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)`
+  - `wanted` (function, line 643) `static int wanted(const jsl_doc *d, int filter, const char *id)`
+  - `inject` (function, line 655) `static int inject(const jsl_doc *d, int det, int css, xa_result *o)`
+  - `scripting` (function, line 701) `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)`
+  - `xa_call` (function, line 737) `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)`
+  - `xa_wire` (function, line 769) `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
+   ...`
+  - `xa_inject_message` (function, line 813) `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)`
+  - `xa_result_free` (function, line 825) `void xa_result_free(xa_result *r)`
+  - `xa_scripts_manifest` (function, line 833) `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)`
+- Depends on: `include/ext_api.h`, `include/json_lite.h`, `include/webext.h`
+
 ## src/ext_host.c
-- Doc: emit_locked: size_t          n; xh_out          out[XH_MAX_OUTBOX]; size_t          nout; }...
+- Doc: emit_locked: int             efd; xh_host        *h[WX_MAX_EXTS]; size_t          n; xh_out...
 - Layer: utility
 - Language: c
 - Symbols:
-  - `xh_msg` (struct, line 21)
-  - `xh_host` (struct, line 23)
-  - `xh_group` (struct, line 37)
-  - `now_ms` (function, line 50) `static uint64_t now_ms(void)`
-  - `emit_locked` (function, line 57) `static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)`
-  - `collect` (function, line 75) `static int collect(xh_host *h, tab_page *p)`
-  - `host_main` (function, line 86) `static void *host_main(void *arg)`
-  - `xh_group_start` (function, line 166) `xh_group *xh_group_start(const wxs_store *s)`
-  - `xh_group_fd` (function, line 195) `int xh_group_fd(const xh_group *g)`
-  - `host_of` (function, line 197) `static xh_host *host_of(const xh_group *g, uint16_t ext)`
-  - `xh_group_has` (function, line 203) `int xh_group_has(const xh_group *g, uint16_t ext)`
-  - `xh_group_post` (function, line 212) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)`
-  - `xh_group_take` (function, line 227) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)`
-  - `xh_group_free` (function, line 242) `void xh_group_free(xh_group *g)`
+  - `xh_msg` (struct, line 22)
+  - `xh_host` (struct, line 24)
+  - `xh_group` (struct, line 42)
+  - `now_ms` (function, line 54) `static uint64_t now_ms(void)`
+  - `emit_locked` (function, line 61) `static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)`
+  - `collect` (function, line 79) `static int collect(xh_host *h, tab_page *p)`
+  - `host_main` (function, line 126) `static void *host_main(void *arg)`
+  - `xh_group_start` (function, line 201) `xh_group *xh_group_start(const wxs_store *s, int verbose)`
+  - `xh_group_fd` (function, line 235) `int xh_group_fd(const xh_group *g)`
+  - `host_of` (function, line 237) `static xh_host *host_of(const xh_group *g, uint16_t ext)`
+  - `xh_group_has` (function, line 243) `int xh_group_has(const xh_group *g, uint16_t ext)`
+  - `xh_group_post` (function, line 252) `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)`
+  - `xh_group_take` (function, line 267) `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)`
+  - `xh_group_free` (function, line 282) `void xh_group_free(xh_group *g)`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-- Depends on: `include/ext_host.h`, `include/tab.h`, `include/webext.h`
+- Depends on: `include/ext_host.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
 
 ## src/ext_msg.c
 - Doc: json_str: char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32...
@@ -402,71 +467,6 @@ Previous: [KB_src_p4.md](KB_src_p4.md)
   - `fb_level_name` (function, line 110) `const char *fb_level_name(int level)`
   - `whole` (function, line 5) `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);`
 - Depends on: `include/freebug.h`
-
-## src/freedom.c
-- Doc: hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `hl_frames` (struct, line 214)
-  - `hl_font_stash` (struct, line 666)
-  - `print_usage` (function, line 57) `static void print_usage(FILE *fp, const char *prog)`
-  - `is_https_url` (function, line 86) `static int is_https_url(const char *s)`
-  - `is_http_url` (function, line 90) `static int is_http_url(const char *s)`
-  - `is_overlay_http` (function, line 95) `static int is_overlay_http(const char *s)`
-  - `now_us` (function, line 151) `static uint64_t now_us(void)`
-  - `timings_ensure_init` (function, line 157) `static void timings_ensure_init(void)`
-  - `timings_enabled` (function, line 161) `static int timings_enabled(void)`
-  - `timings_dump` (function, line 165) `static void timings_dump(void)`
-  - `hl_frame_top_msg` (function, line 219) `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)`
-  - `user_impersonate_enabled` (function, line 240) `static int user_impersonate_enabled(void)`
-  - `read_file` (function, line 247) `static char *read_file(const char *path, size_t *out_len)`
-  - `headless_load_hosts` (function, line 265) `static void headless_load_hosts(void)`
-  - `apply_identity` (function, line 286) `static void apply_identity(sf_config *cfg)`
-  - `apply_as_gui` (function, line 291) `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)`
-  - `is_blank_text` (function, line 329) `static int is_blank_text(const char *s)`
-  - `print_doc` (function, line 342) `static void print_doc(const rd_doc *doc)`
-  - `print_console` (function, line 435) `static void print_console(const fb_buffer *log)`
-  - `print_dom` (function, line 452) `static void print_dom(const rd_doc *doc)`
-  - `print_dom_css` (function, line 467) `static void print_dom_css(const rd_doc *doc)`
-  - `headless_fetch` (function, line 491) `static int headless_fetch(void *ctx, const char *method, const char *url,
-                       ...`
-  - `foldback_cookies` (function, line 605) `static void foldback_cookies(const char *url, const char *jar)`
-  - `print_css_drops` (function, line 629) `static void print_css_drops(const char *html, size_t len)`
-  - `hl_font_stash_free` (function, line 674) `static void hl_font_stash_free(hl_font_stash *s)`
-  - `hl_css_sink` (function, line 687) `static void hl_css_sink(void *vctx, const char *url,
-                        const char *body, si...`
-  - `hl_font_fetch` (function, line 724) `static int hl_font_fetch(void *vctx, const char *url,
-                         int *out_status, c...`
-  - `render_page` (function, line 752) `static int render_page(const char *html, size_t len, const char *top_url,
-                       ...`
-  - `first` (function, line 841) `* always cleared first (fetch_and_render may paint several pages per
-     * process). A NULL top_...`
-  - `sf_reason` (function, line 1039) `static const char *sf_reason(sf_status ss)`
-  - `fetch_and_render_one` (function, line 1061) `static int fetch_and_render_one(const char *url, char **out_nav)`
-  - `elsewhere` (function, line 1139) `* page whose script immediately forwards elsewhere (e.g. a search engine's
- * JS-capability inter...`
-  - `parent` (function, line 1165) `* gated by the parent (ln_resolve: a local target stays under the document's
- * directory, a remo...`
-  - `run_headless` (function, line 1202) `static int run_headless(const char *target)`
-  - `video_fetch_with_fallback` (function, line 1239) `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
-                     ...`
-  - `run_dump_video` (function, line 1350) `static int run_dump_video(const char *url)`
-  - `main` (function, line 1369) `int main(int argc, char **argv)`
-  - `gets` (function, line 487) `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
-  - `pool` (function, line 827) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
-  - `only` (function, line 913) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
-  - `BLOCKED` (function, line 1098) `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
-  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
-  - `_DEFAULT_SOURCE` (macro, line 10) `#define _DEFAULT_SOURCE`
-  - `EXIT_OK` (macro, line 53) `#define EXIT_OK`
-  - `EXIT_ERROR` (macro, line 54) `#define EXIT_ERROR`
-  - `EXIT_USAGE` (macro, line 55) `#define EXIT_USAGE`
-  - `CSS_DROPS_REPORT_MAX` (macro, line 176) `#define CSS_DROPS_REPORT_MAX`
-  - `HL_FONT_MAX_SHEETS` (macro, line 663) `#define HL_FONT_MAX_SHEETS`
-  - `HL_FONT_MAX_BYTES` (macro, line 664) `#define HL_FONT_MAX_BYTES`
-  - `HL_JS_NAV_MAX` (macro, line 1057) `#define HL_JS_NAV_MAX`
-- Depends on: `include/dom_debug.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/gpu_proc.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
 
 
 Next: [KB_src_p6.md](KB_src_p6.md)

@@ -29,7 +29,7 @@ typedef struct xh_out {
 
 /* Starts a host for every extension of s that has a background. The store must outlive the
  * group. Returns NULL when there is none (or on OOM). */
-xh_group *xh_group_start(const wxs_store *s);
+xh_group *xh_group_start(const wxs_store *s, int verbose);
 
 /* Readable while messages wait (eventfd), or -1. */
 int xh_group_fd(const xh_group *g);

@@ -172,14 +172,15 @@ Depends on: `include/json_lite.h`
 - `jsl_at` (function) `src/json_lite.c:343` `int jsl_at(const jsl_doc *d, int node, size_t i)`
 - `jsl_first` (function) `src/json_lite.c:351` `int jsl_first(const jsl_doc *d, int node)`
 - `jsl_next` (function) `src/json_lite.c:357` `int jsl_next(const jsl_doc *d, int child)`
-- `jsl_key_at` (function) `src/json_lite.c:362` `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len)`
-- `jsl_get` (function) `src/json_lite.c:370` `int jsl_get(const jsl_doc *d, int node, const char *key)`
-- `jsl_get_str` (function) `src/json_lite.c:382` `const char *jsl_get_str(const jsl_doc *d, int node, const char *key)`
-- `wput` (function) `src/json_lite.c:392` `static void wput(wbuf *w, const char *s, size_t len)`
-- `wstr` (function) `src/json_lite.c:401` `static void wstr(wbuf *w, const char *s, size_t len)`
-- `wnum` (function) `src/json_lite.c:423` `static void wnum(wbuf *w, double v)`
-- `jsl_write` (function) `src/json_lite.c:431` `char *jsl_write(const jsl_doc *d, int node, size_t *len)`
-- `jsl_free` (function) `src/json_lite.c:472` `void jsl_free(jsl_doc *d)`
+- `jsl_key_of` (function) `src/json_lite.c:362` `const char *jsl_key_of(const jsl_doc *d, int child, size_t *len)`
+- `jsl_key_at` (function) `src/json_lite.c:369` `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len)`
+- `jsl_get` (function) `src/json_lite.c:377` `int jsl_get(const jsl_doc *d, int node, const char *key)`
+- `jsl_get_str` (function) `src/json_lite.c:389` `const char *jsl_get_str(const jsl_doc *d, int node, const char *key)`
+- `wput` (function) `src/json_lite.c:399` `static void wput(wbuf *w, const char *s, size_t len)`
+- `wstr` (function) `src/json_lite.c:408` `static void wstr(wbuf *w, const char *s, size_t len)`
+- `wnum` (function) `src/json_lite.c:430` `static void wnum(wbuf *w, double v)`
+- `jsl_write` (function) `src/json_lite.c:438` `char *jsl_write(const jsl_doc *d, int node, size_t *len)`
+- `jsl_free` (function) `src/json_lite.c:479` `void jsl_free(jsl_doc *d)`
 
 ## src/link_nav.c
 Depends on: `include/link_nav.h`, `include/url.h`

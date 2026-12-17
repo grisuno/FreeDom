@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `win_drain` | function | `gui/bui_nav.c:652` | `void win_drain(browser_window *w)` |
+| `win_enqueue` | function | `gui/bui_nav.c:341` | `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,                    ...` |
+| `win_enqueue_msg` | function | `gui/bui_nav.c:492` | `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...` |
 | `window_url` | function | `gui/bui_nav.c:374` | `static const char *window_url(const browser_window *w, uint32_t uid)` |
 | `ws_apply_ops` | function | `gui/bui_nav.c:199` | `void ws_apply_ops(browser_window *w, const tab_page *page)` |
 | `_GNU_SOURCE` | macro | `gui/bui_oof.c:6` | `#define _GNU_SOURCE` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `valign_ibox_raise` | function | `gui/bui_shared.h:434` | `double valign_ibox_raise(const rc_state *s, const rc_ibox *ib);` |
 | `valign_in_atom` | function | `gui/bui_shared.h:429` | `int valign_in_atom(const rc_state *s);` |
 | `valign_note_frag` | function | `gui/bui_shared.h:425` | `void valign_note_frag(rc_state *s, rc_frag *f, const cairo_font_extents_t *fe, double half_gap, double size, const...` |
-| `valign_offset_line` | function | `gui/bui_shared.h:433` | `void valign_offset_line(rc_layout *L, const rc_state *s);` |
-| `valign_place_line` | function | `gui/bui_shared.h:428` | `void valign_place_line(rc_layout *L, const rc_state *s, double h, double baseline_off);` |
-| `valign_raise_atom` | function | `gui/bui_shared.h:431` | `void valign_raise_atom(const rc_state *s, rc_ibox *ib);` |
 
 Next: [SYMBOLS_p4.md](SYMBOLS_p4.md)

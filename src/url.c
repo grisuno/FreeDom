@@ -712,3 +712,53 @@ url_status url_split_location(const char *url, url_parts *out) {
     if (out->search_len == 1) out->search_len = 0;
     return URL_OK;
 }
+
+static const char EXT_SCHEME[] = "moz-extension://";
+
+int url_is_extension(const char *s) {
+    if (s == NULL || strncmp(s, EXT_SCHEME, sizeof EXT_SCHEME - 1) != 0) return 0;
+    const char *a = s + sizeof EXT_SCHEME - 1;
+    size_t al = strcspn(a, "/?#");
+    return al > 0;
+}
+
+url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz) {
+    if (base == NULL || ref == NULL || out == NULL || outsz == 0) return URL_ERR_NULL_ARG;
+    if (!url_is_extension(base)) return URL_ERR_NOT_LOCAL;
+    const char *auth = base + sizeof EXT_SCHEME - 1;
+    size_t al = strcspn(auth, "/?#");
+    size_t prefix = (size_t)(auth - base) + al;            /* "moz-extension://<id>" */
+    char merged[URL_MAX_LEN + 1];
+    if (url_has_scheme(ref)) {
+        if (strncmp(ref, base, prefix) != 0 || (ref[prefix] != '/' && ref[prefix] != '\0')) return URL_ERR_NOT_LOCAL;
+        ref += prefix;
+        if (*ref == '\0') ref = "/";
+    }
+    if (ref[0] == '/' && ref[1] == '/') return URL_ERR_NOT_LOCAL;
+    size_t rl = strcspn(ref, "?#");
+    const char *tail = ref + rl;
+    if (ref[0] == '/') {
+        if (rl >= sizeof merged) return URL_ERR_OVERFLOW;
+        memcpy(merged, ref, rl);
+        merged[rl] = '\0';
+    } else {
+        const char *bp = base + prefix;                    /* base path, up to its last '/' */
+        size_t bl = strcspn(bp, "?#");
+        while (bl > 0 && bp[bl - 1] != '/') --bl;
+        if (bl == 0) { bp = "/"; bl = 1; }
+        if (bl + rl >= sizeof merged) return URL_ERR_OVERFLOW;
+        memcpy(merged, bp, bl);
+        memcpy(merged + bl, ref, rl);
+        merged[bl + rl] = '\0';
+    }
+    char norm[URL_MAX_LEN + 1];
+    url_status st = url_remove_dot_segments(merged, norm, sizeof norm);
+    if (st != URL_OK) return st;
+    size_t nl = strlen(norm), tl = strlen(tail);
+    if (prefix + nl + tl + 1 > outsz) return URL_ERR_OVERFLOW;
+    memcpy(out, base, prefix);
+    memcpy(out + prefix, norm, nl);
+    memcpy(out + prefix + nl, tail, tl);
+    out[prefix + nl + tl] = '\0';
+    return URL_OK;
+}

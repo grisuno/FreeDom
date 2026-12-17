@@ -165,10 +165,21 @@ Imported by: `fuzz/fuzz_exact_key.c`, `gui/bui_window.h`, `src/exact_key.c`, `te
 - `ek_swap` (function) `include/exact_key.h:37` `void ek_swap(ek_key *a, ek_key *b);` -- Appends len bytes of p.
 - `ek_free` (function) `include/exact_key.h:40` `void ek_free(ek_key *k);` -- Appends len bytes of p.
 
+## include/ext_api.h
+Imported by: `fuzz/fuzz_ext_api.c`, `gui/bui_window.h`, `src/ext_api.c`, `src/freedom.c`, `tests/test_ext_api.c`
+- `xa_new` (function) `include/ext_api.h:42` `xa_state *xa_new(void);`
+- `xa_free` (function) `include/ext_api.h:43` `void xa_free(xa_state *s);`
+- `xa_add_ext` (function) `include/ext_api.h:46` `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` -- the package and sends xa_inject_message to every target window). n_targets 0: nothing. int      inject_css...
+- `xa_call` (function) `include/ext_api.h:50` `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` -- Runs one call.
+- `xa_result_free` (function) `include/ext_api.h:51` `void xa_result_free(xa_result *r);`
+- `res` (function) `include/ext_api.h:55` `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...`
+- `xa_inject_message` (function) `include/ext_api.h:64` `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` -- The wire message that makes a window run an injection: "e\t0\t{"css":0|1|2,"code":"..."}" (2: user origin, taken by...
+- `xa_scripts_manifest` (function) `include/ext_api.h:68` `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` -- ext's registered content scripts in the manifest's own shape (snake_case keys), as a JSON * array (owned; "[]" when...
+
 ## include/ext_host.h
 Depends on: `include/webext_store.h`
-Imported by: `gui/bui_window.h`, `src/ext_host.c`
-- `xh_group_start` (function) `include/ext_host.h:32` `xh_group *xh_group_start(const wxs_store *s);` -- Starts a host for every extension of s that has a background.
+Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`
+- `xh_group_start` (function) `include/ext_host.h:32` `xh_group *xh_group_start(const wxs_store *s, int verbose);` -- Starts a host for every extension of s that has a background.
 - `xh_group_fd` (function) `include/ext_host.h:35` `int xh_group_fd(const xh_group *g);` -- Starts a host for every extension of s that has a background.
 - `xh_group_has` (function) `include/ext_host.h:38` `int xh_group_has(const xh_group *g, uint16_t ext);` -- Starts a host for every extension of s that has a background.
 - `xh_group_post` (function) `include/ext_host.h:42` `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);` -- Queues one wire message for extension ext's background.
@@ -471,25 +482,18 @@ Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/interp.c`, `tests/te
 - `ip_anim_current` (function) `include/interp.h:131` `double ip_anim_current(const ip_anim *a);` -- Advance time by dt_ms.
 - `ip_anim_done` (function) `include/interp.h:134` `int ip_anim_done(const ip_anim *a);` -- Advance time by dt_ms.
 
+## include/js_adopt.h
+Depends on: `include/js_sandbox.h`
+Imported by: `src/js_adopt.c`, `src/js_dom.c`, `src/tab_child_css.c`
+- `jad_install` (function) `include/js_adopt.h:19` `int jad_install(js_context *ctx);` -- document or on a shadow root.
+- `text` (function) `include/js_adopt.h:22` `* composed text (owned, NUL-terminated, possibly empty: *out may be NULL with *len 0);`
+- `change` (function) `include/js_adopt.h:23` `* change (nothing allocated). Shadow-root sheets come out rewritten to their scope. */ int jad_take(js_context *ctx...`
+
 ## include/js_canvas.h
 Depends on: `include/js_dom.h`
 Imported by: `src/js_canvas.c`, `src/tab_internal.h`
 - `jc_take_dirty` (function) `include/js_canvas.h:23` `int jc_take_dirty(js_context *ctx);` -- Installs the 2D context for every scripted page; with load_images != 0 (a trusted page, * where fetch exists) <img>...
 - `jc_canvas_pixels` (function) `include/js_canvas.h:28` `const uint8_t *jc_canvas_pixels(js_context *ctx, int32_t node, uint32_t *w, uint32_t *h);` -- The pixels of the canvas whose element is live handle `node`: premultiplied ARGB32 with stride == width*4, valid...
-
-## include/js_crypto.h
-Imported by: `src/js_crypto.c`, `src/js_env.c`
-- `digest` (function) `include/js_crypto.h:10` `* digest_fn is the native digest(algorithm, data). 0 on success, -1 on failure. */ int jcr_install(JSContext *ctx...`
-
-## include/js_cssom.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_cssom.c`, `src/js_dom.c`
-- `jcso_install` (function) `include/js_cssom.h:14` `int jcso_install(js_context *ctx);` -- Installs getComputedStyle and the factory behind every element's `style` (__cssInline), and rebuilds...
-
-## include/js_doc_all.h
-Depends on: `include/js_sandbox.h`
-Imported by: `src/js_doc_all.c`, `src/js_dom.c`
-- `prototypes` (function) `include/js_doc_all.h:8` `* prototypes (jrf_install). 0 or -1. */ int jda_install(js_context *ctx);`
 
 
 Next: [API_p7.md](API_p7.md)

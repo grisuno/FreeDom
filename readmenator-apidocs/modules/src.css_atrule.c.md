@@ -1,10 +1,10 @@
 # `src/css_atrule.c`
 
-> Source: [src/css_atrule.c:1](../../src/css_atrule.c#L1) | language `c` | coverage 80.0% | [API index](../index.md)
+> Source: [src/css_atrule.c:1](../../src/css_atrule.c#L1) | language `c` | coverage 66.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`car_supports`](#car_supports), [`car_layer_rank`](#car_layer_rank), [`car_effective_spec`](#car_effective_spec)
+- **Functions:** [`car_supports`](#car_supports), [`car_layer_rank`](#car_layer_rank), [`css_defang_origin`](#css_defang_origin), [`car_effective_spec`](#car_effective_spec)
 - **Macros:** [`CAR_TEXT_MAX`](#car_text_max)
 
 ## Call Graph
@@ -24,7 +24,7 @@ flowchart LR
 
 ### `car_supports`
 
-`function` | [src/css_atrule.c:141](../../src/css_atrule.c#L141)
+`function` | [src/css_atrule.c:142](../../src/css_atrule.c#L142)
 
 ```c
 int car_supports(const char *s, size_t a, size_t b, const car_ops *ops)
@@ -45,7 +45,7 @@ Evaluates the @supports prelude s[a,b).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`car_supports`](#car_supports) (include/css_atrule.h:29).
+> **Inherited:** Documentation from [`car_supports`](#car_supports) (include/css_atrule.h:30).
 
 ---
 
@@ -53,7 +53,7 @@ Evaluates the @supports prelude s[a,b).
 
 ### `car_layer_rank`
 
-`function` | [src/css_atrule.c:148](../../src/css_atrule.c#L148)
+`function` | [src/css_atrule.c:149](../../src/css_atrule.c#L149)
 
 ```c
 int car_layer_rank(car_layers *L, const char *name, size_t len)
@@ -73,9 +73,32 @@ A name at/over CAR_LAYER_NAME_MAX, or a full registry, maps to CAR_MAX_LAYERS.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`car_layer_rank`](#car_layer_rank) (include/css_atrule.h:40).
+> **Inherited:** Documentation from [`car_layer_rank`](#car_layer_rank) (include/css_atrule.h:41).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+---
+
+<a id="css_defang_origin"></a>
+
+### `css_defang_origin`
+
+`function` | [src/css_atrule.c:172](../../src/css_atrule.c#L172)
+
+```c
+size_t css_defang_origin(char *s, size_t n)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+| `n` | `size_t` |  |  |
+
+**Returns:** `size_t`
+
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`collect_page_css`](src.page_view.c.md#collect_page_css), [`child_user_css`](src.tab_child_css.c.md#child_user_css)
 
 ---
 
@@ -83,7 +106,7 @@ A name at/over CAR_LAYER_NAME_MAX, or a full registry, maps to CAR_MAX_LAYERS.
 
 ### `car_effective_spec`
 
-`function` | [src/css_atrule.c:171](../../src/css_atrule.c#L171)
+`function` | [src/css_atrule.c:183](../../src/css_atrule.c#L183)
 
 ```c
 int car_effective_spec(int spec, int layer, int important)
@@ -103,7 +126,7 @@ Important declarations reverse the layer order.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`car_effective_spec`](#car_effective_spec) (include/css_atrule.h:44).
+> **Inherited:** Documentation from [`car_effective_spec`](#car_effective_spec) (include/css_atrule.h:45).
 
 ---
 
@@ -113,7 +136,7 @@ Important declarations reverse the layer order.
 
 ### `CAR_TEXT_MAX`
 
-`macro` | [src/css_atrule.c:13](../../src/css_atrule.c#L13)
+`macro` | [src/css_atrule.c:14](../../src/css_atrule.c#L14)
 
 ```c
 #define CAR_TEXT_MAX

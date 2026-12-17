@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `dnr_free` | function | `include/dnr.h:75` | `void dnr_free(dnr_engine *e);` |
+| `dnr_new` | function | `include/dnr.h:45` | `dnr_engine *dnr_new(void);` |
+| `dnr_redirect_paths` | function | `include/dnr.h:64` | `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);` |
+| `dnr_request` | struct | `include/dnr.h:31` | `` |
+| `dnr_result` | struct | `include/dnr.h:38` | `` |
+| `dnr_rule_count` | function | `include/dnr.h:56` | `size_t dnr_rule_count(const dnr_engine *e);` |
 | `dnr_type_from_name` | function | `include/dnr.h:73` | `int dnr_type_from_name(const char *name);` |
 | `dnr_url_filter_match` | function | `include/dnr.h:70` | `int dnr_url_filter_match(const char *filter, int case_sensitive, const char *url);` |
 | `exceeded` | function | `include/dnr.h:50` | `* file is not a JSON array or a bound would be exceeded (nothing of it is kept then). */ long...` |
@@ -67,6 +73,26 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `ek_put` | function | `include/exact_key.h:31` | `void ek_put(ek_key *k, const void *p, size_t len);` |
 | `ek_reset` | function | `include/exact_key.h:27` | `void ek_reset(ek_key *k);` |
 | `ek_swap` | function | `include/exact_key.h:37` | `void ek_swap(ek_key *a, ek_key *b);` |
+| `FREEDOM_EXT_API_H` | macro | `include/ext_api.h:8` | `#define FREEDOM_EXT_API_H` |
+| `XA_MAX_AREA` | macro | `include/ext_api.h:14` | `#define XA_MAX_AREA` |
+| `XA_MAX_CALL` | macro | `include/ext_api.h:18` | `#define XA_MAX_CALL` |
+| `XA_MAX_EXTS` | macro | `include/ext_api.h:13` | `#define XA_MAX_EXTS` |
+| `XA_MAX_FILES` | macro | `include/ext_api.h:20` | `#define XA_MAX_FILES` |
+| `XA_MAX_INJECT` | macro | `include/ext_api.h:21` | `#define XA_MAX_INJECT` |
+| `XA_MAX_KEYS` | macro | `include/ext_api.h:15` | `#define XA_MAX_KEYS` |
+| `XA_MAX_RULES` | macro | `include/ext_api.h:17` | `#define XA_MAX_RULES` |
+| `XA_MAX_SCRIPTS` | macro | `include/ext_api.h:16` | `#define XA_MAX_SCRIPTS` |
+| `XA_MAX_TARGETS` | macro | `include/ext_api.h:19` | `#define XA_MAX_TARGETS` |
+| `res` | function | `include/ext_api.h:55` | `* the flags in *res (its json is moved into the reply: nothing to free in res). Anything that is * not a call...` |
+| `xa_add_ext` | function | `include/ext_api.h:46` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len);` |
+| `xa_call` | function | `include/ext_api.h:50` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out);` |
+| `xa_free` | function | `include/ext_api.h:43` | `void xa_free(xa_state *s);` |
+| `xa_inject_message` | function | `include/ext_api.h:64` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len);` |
+| `xa_new` | function | `include/ext_api.h:42` | `xa_state *xa_new(void);` |
+| `xa_result` | struct | `include/ext_api.h:25` | `` |
+| `xa_result_free` | function | `include/ext_api.h:51` | `void xa_result_free(xa_result *r);` |
+| `xa_scripts_manifest` | function | `include/ext_api.h:68` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len);` |
+| `xa_state` | type_alias | `include/ext_api.h:22` | `typedef struct xa_state xa_state;` |
 | `FREEDOM_EXT_HOST_H` | macro | `include/ext_host.h:2` | `#define FREEDOM_EXT_HOST_H` |
 | `XH_MAX_INBOX` | macro | `include/ext_host.h:17` | `#define XH_MAX_INBOX` |
 | `XH_MAX_OUTBOX` | macro | `include/ext_host.h:18` | `#define XH_MAX_OUTBOX` |
@@ -76,7 +102,7 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `xh_group_free` | function | `include/ext_host.h:48` | `void xh_group_free(xh_group *g);` |
 | `xh_group_has` | function | `include/ext_host.h:38` | `int xh_group_has(const xh_group *g, uint16_t ext);` |
 | `xh_group_post` | function | `include/ext_host.h:42` | `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len);` |
-| `xh_group_start` | function | `include/ext_host.h:32` | `xh_group *xh_group_start(const wxs_store *s);` |
+| `xh_group_start` | function | `include/ext_host.h:32` | `xh_group *xh_group_start(const wxs_store *s, int verbose);` |
 | `xh_group_take` | function | `include/ext_host.h:45` | `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);` |
 | `xh_out` | struct | `include/ext_host.h:24` | `` |
 | `FREEDOM_EXT_MSG_H` | macro | `include/ext_msg.h:2` | `#define FREEDOM_EXT_MSG_H` |
@@ -470,31 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `hp_status` | enum | `include/html_parse.h:22` | `` |
 | `hp_stylesheet` | struct | `include/html_parse.h:127` | `` |
 | `max_bytes` | type_alias | `include/html_parse.h:31` | `typedef struct hp_config { size_t max_bytes;` |
-| `modules` | function | `include/html_parse.h:102` | `* ES modules (import/export cannot run as a classic script), and template blocks * (text/x-jquery-tmpl, text/html...` |
-| `src` | function | `include/html_parse.h:98` | `* carry their raw src (a <script src> with an inline body lists ONLY the src -- * browser rule: when src is present...` |
-| `FREEDOM_HTTP_CACHE_H` | macro | `include/http_cache.h:2` | `#define FREEDOM_HTTP_CACHE_H` |
-| `HC_HEURISTIC_CAP` | macro | `include/http_cache.h:26` | `#define HC_HEURISTIC_CAP` |
-| `HC_MAX_ENTRY` | macro | `include/http_cache.h:23` | `#define HC_MAX_ENTRY` |
-| `HC_MAX_TOTAL` | macro | `include/http_cache.h:24` | `#define HC_MAX_TOTAL` |
-| `HC_REDIRECT_TTL` | macro | `include/http_cache.h:25` | `#define HC_REDIRECT_TTL` |
-| `HC_TYPE_MAX` | macro | `include/http_cache.h:22` | `#define HC_TYPE_MAX` |
-| `HC_URL_MAX` | macro | `include/http_cache.h:21` | `#define HC_URL_MAX` |
-| `HC_VAL_MAX` | macro | `include/http_cache.h:20` | `#define HC_VAL_MAX` |
-| `by` | function | `include/http_cache.h:59` | `* something to reuse it by (validator, max-age or Expires). */ int hc_storable(long http_code, const hc_meta *m...` |
-| `final_url` | type_alias | `include/http_cache.h:43` | `typedef struct hc_meta { char final_url[HC_URL_MAX];` |
-| `hc_body_free` | function | `include/http_cache.h:78` | `void hc_body_free(uint8_t *body, size_t len);` |
-| `hc_class` | enum | `include/http_cache.h:38` | `` |
-| `hc_clear` | function | `include/http_cache.h:84` | `void hc_clear(hc_store *s);` |
-| `hc_close` | function | `include/http_cache.h:72` | `void hc_close(hc_store *s);` |
-| `hc_lifetime` | function | `include/http_cache.h:63` | `long hc_lifetime(const hc_meta *m);` |
-| `hc_meta` | struct | `include/http_cache.h:44` | `` |
-| `hc_parse_http_date` | function | `include/http_cache.h:56` | `time_t hc_parse_http_date(const char *s);` |
-| `hc_status` | enum | `include/http_cache.h:28` | `` |
-| `hc_store` | type_alias | `include/http_cache.h:66` | `typedef struct hc_store hc_store;` |
-| `FREEDOM_IDENTITY_H` | macro | `include/identity.h:2` | `#define FREEDOM_IDENTITY_H` |
-| `IDN_GEO_ACC_MAX` | macro | `include/identity.h:22` | `#define IDN_GEO_ACC_MAX` |
-| `IDN_GEO_ACC_MIN` | macro | `include/identity.h:21` | `#define IDN_GEO_ACC_MIN` |
-| `IDN_LANG_MAX` | macro | `include/identity.h:17` | `#define IDN_LANG_MAX` |
-| `IDN_LANG_TAGS_MAX` | macro | `include/identity.h:18` | `#define IDN_LANG_TAGS_MAX` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

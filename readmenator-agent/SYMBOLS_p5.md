@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `CHL_STAR_MIN_URL` | macro | `include/chrome_layout.h:34` | `#define CHL_STAR_MIN_URL` |
+| `CHL_STAR_W` | macro | `include/chrome_layout.h:33` | `#define CHL_STAR_W` |
+| `CHL_TABBAR_H` | macro | `include/chrome_layout.h:17` | `#define CHL_TABBAR_H` |
 | `CHL_TAB_CLOSE` | macro | `include/chrome_layout.h:24` | `#define CHL_TAB_CLOSE` |
 | `CHL_TAB_CLOSE_MIN_W` | macro | `include/chrome_layout.h:25` | `#define CHL_TAB_CLOSE_MIN_W` |
 | `CHL_TAB_GAP` | macro | `include/chrome_layout.h:23` | `#define CHL_TAB_GAP` |
@@ -91,13 +94,14 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `CSS_OBJPOS_X` | macro | `include/css.h:418` | `#define CSS_OBJPOS_X(p)` |
 | `CSS_OBJPOS_Y` | macro | `include/css.h:419` | `#define CSS_OBJPOS_Y(p)` |
 | `CSS_PCT_MAX` | macro | `include/css.h:525` | `#define CSS_PCT_MAX` |
-| `CSS_PSEUDO_AFTER` | macro | `include/css.h:1264` | `#define CSS_PSEUDO_AFTER` |
-| `CSS_PSEUDO_BEFORE` | macro | `include/css.h:1263` | `#define CSS_PSEUDO_BEFORE` |
-| `CSS_PSEUDO_PLACEHOLDER` | macro | `include/css.h:1265` | `#define CSS_PSEUDO_PLACEHOLDER` |
+| `CSS_PSEUDO_AFTER` | macro | `include/css.h:1274` | `#define CSS_PSEUDO_AFTER` |
+| `CSS_PSEUDO_BEFORE` | macro | `include/css.h:1273` | `#define CSS_PSEUDO_BEFORE` |
+| `CSS_PSEUDO_PLACEHOLDER` | macro | `include/css.h:1275` | `#define CSS_PSEUDO_PLACEHOLDER` |
 | `CSS_SHADOW_MAX` | macro | `include/css.h:481` | `#define CSS_SHADOW_MAX` |
 | `CSS_SPACING_MAX` | macro | `include/css.h:480` | `#define CSS_SPACING_MAX` |
 | `CSS_SVG_PAINT_NONE` | macro | `include/css.h:115` | `#define CSS_SVG_PAINT_NONE` |
 | `CSS_URL_MAX` | macro | `include/css.h:117` | `#define CSS_URL_MAX` |
+| `CSS_USER_ORIGIN_AT` | macro | `include/css.h:1160` | `#define CSS_USER_ORIGIN_AT` |
 | `FREEDOM_CSS_H` | macro | `include/css.h:2` | `#define FREEDOM_CSS_H` |
 | `POINTER` | function | `include/css.h:244` | `* POINTER (shows the hand cursor already used for links) from every other value * (shows the default arrow);` |
 | `color` | type_alias | `include/css.h:615` | `typedef struct css_style { int color;` |
@@ -105,7 +109,7 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `css_align` | enum | `include/css.h:36` | `` |
 | `css_align_kw` | enum | `include/css.h:203` | `` |
 | `css_appearance` | enum | `include/css.h:338` | `` |
-| `css_attr` | struct | `include/css.h:1171` | `` |
+| `css_attr` | struct | `include/css.h:1181` | `` |
 | `css_backface` | enum | `include/css.h:466` | `` |
 | `css_bg_attachment` | enum | `include/css.h:367` | `` |
 | `css_bg_clip` | enum | `include/css.h:358` | `` |
@@ -127,19 +131,19 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `css_drop` | struct | `include/css.h:1130` | `` |
 | `css_drop_cause` | enum | `include/css.h:1117` | `` |
 | `css_drop_log` | struct | `include/css.h:1142` | `` |
-| `css_element` | struct | `include/css.h:1181` | `` |
+| `css_element` | struct | `include/css.h:1191` | `` |
 | `css_empty_cells` | enum | `include/css.h:302` | `` |
 | `css_flex_direction` | enum | `include/css.h:191` | `` |
 | `css_flex_wrap` | enum | `include/css.h:197` | `` |
 | `css_float` | enum | `include/css.h:216` | `` |
-| `css_font_face_at` | function | `include/css.h:1305` | `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);` |
-| `css_font_face_count` | function | `include/css.h:1304` | `size_t css_font_face_count(const css_sheet *sheet);` |
+| `css_font_face_at` | function | `include/css.h:1315` | `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);` |
+| `css_font_face_count` | function | `include/css.h:1314` | `size_t css_font_face_count(const css_sheet *sheet);` |
 | `css_font_family` | enum | `include/css.h:135` | `` |
 | `css_font_kerning` | enum | `include/css.h:425` | `` |
 | `css_font_stretch` | enum | `include/css.h:434` | `` |
 | `css_font_variant` | enum | `include/css.h:320` | `` |
 | `css_forced_color_adjust` | enum | `include/css.h:396` | `` |
-| `css_free` | function | `include/css.h:1157` | `void css_free(css_sheet *s);` |
+| `css_free` | function | `include/css.h:1167` | `void css_free(css_sheet *s);` |
 | `css_grid_flow` | enum | `include/css.h:210` | `` |
 | `css_hyphens` | enum | `include/css.h:326` | `` |
 | `css_image_rendering` | enum | `include/css.h:384` | `` |
@@ -157,7 +161,7 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `css_position` | enum | `include/css.h:170` | `` |
 | `css_print_color_adjust` | enum | `include/css.h:392` | `` |
 | `css_resize` | enum | `include/css.h:440` | `` |
-| `css_resolve_anim_keyframes` | function | `include/css.h:1313` | `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` |
+| `css_resolve_anim_keyframes` | function | `include/css.h:1323` | `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);` |
 | `css_scroll_behavior` | enum | `include/css.h:444` | `` |
 | `css_sel` | struct | `include/css.h:1046` | `` |
 | `css_sheet` | type_alias | `include/css.h:1040` | `typedef struct css_sheet css_sheet;` |
@@ -172,36 +176,38 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `css_text_rendering` | enum | `include/css.h:429` | `` |
 | `css_text_transform` | enum | `include/css.h:141` | `` |
 | `css_touch_action` | enum | `include/css.h:448` | `` |
-| `css_ua_heading_em` | function | `include/css.h:1289` | `double css_ua_heading_em(int level);` |
+| `css_ua_heading_em` | function | `include/css.h:1299` | `double css_ua_heading_em(int level);` |
 | `css_user_select` | enum | `include/css.h:332` | `` |
 | `css_valign` | enum | `include/css.h:146` | `` |
 | `css_visibility` | enum | `include/css.h:230` | `` |
 | `css_white_space` | enum | `include/css.h:152` | `` |
 | `css_word_break` | enum | `include/css.h:276` | `` |
-| `cvr_table` | struct | `include/css.h:1253` | `` |
+| `cvr_table` | struct | `include/css.h:1263` | `` |
 | `declared` | function | `include/css.h:919` | `* function was not declared (identity: 0 offset / 100% scale / 0deg). * Percentage translate arguments are not...` |
 | `element` | function | `include/css.h:924` | `* so two different rules matching the same element (e.g. one setting * translate, a more specific one setting...` |
 | `family` | function | `include/css.h:740` | `* LOCAL family (spec/text_shape.md section 7);` |
-| `inherited_px` | function | `include/css.h:1277` | `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...` |
-| `name` | function | `include/css.h:1294` | `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...` |
-| `order` | function | `include/css.h:1160` | `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....` |
+| `inherited_px` | function | `include/css.h:1287` | `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...` |
+| `name` | function | `include/css.h:1304` | `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...` |
+| `order` | function | `include/css.h:1170` | `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....` |
 | `palette` | function | `include/css.h:1107` | `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...` |
 | `prefers_dark` | type_alias | `include/css.h:1047` | `typedef struct css_media { int prefers_dark;` |
 | `prop` | type_alias | `include/css.h:1130` | `typedef struct css_drop { char prop[CSS_DROP_PROP_MAX];` |
 | `scaleY` | function | `include/css.h:915` | `* scaleY() as a PERCENT of identity (100 = scale(1), matching font_scale's * convention);` |
 | `slots` | function | `include/css.h:931` | `* parse time into ALL seven slots (singular matrices fail closed);` |
+| `them` | function | `include/css.h:1159` | `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...` |
 | `translate` | function | `include/css.h:914` | `* translate()/translateX()/translateY();` |
 | `verbatim` | function | `include/css.h:100` | `* the quoted row strings verbatim (flex_layout parses them);` |
 | `CAR_INLINE_SPEC` | macro | `include/css_atrule.h:18` | `#define CAR_INLINE_SPEC` |
 | `CAR_LAYER_NAME_MAX` | macro | `include/css_atrule.h:17` | `#define CAR_LAYER_NAME_MAX` |
+| `CAR_LAYER_USER` | macro | `include/css_atrule.h:19` | `#define CAR_LAYER_USER` |
 | `CAR_MAX_DEPTH` | macro | `include/css_atrule.h:15` | `#define CAR_MAX_DEPTH` |
 | `CAR_MAX_LAYERS` | macro | `include/css_atrule.h:16` | `#define CAR_MAX_LAYERS` |
 | `FREEDOM_CSS_ATRULE_H` | macro | `include/css_atrule.h:2` | `#define FREEDOM_CSS_ATRULE_H` |
-| `car_effective_spec` | function | `include/css_atrule.h:44` | `int car_effective_spec(int spec, int layer, int important);` |
-| `car_layer_rank` | function | `include/css_atrule.h:40` | `int car_layer_rank(car_layers *L, const char *name, size_t len);` |
-| `car_layers` | struct | `include/css_atrule.h:31` | `` |
-| `car_ops` | struct | `include/css_atrule.h:22` | `` |
-| `car_supports` | function | `include/css_atrule.h:29` | `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);` |
+| `car_effective_spec` | function | `include/css_atrule.h:45` | `int car_effective_spec(int spec, int layer, int important);` |
+| `car_layer_rank` | function | `include/css_atrule.h:41` | `int car_layer_rank(car_layers *L, const char *name, size_t len);` |
+| `car_layers` | struct | `include/css_atrule.h:32` | `` |
+| `car_ops` | struct | `include/css_atrule.h:23` | `` |
+| `car_supports` | function | `include/css_atrule.h:30` | `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);` |
 | `CB_AUTO_REJECT` | macro | `include/css_box.h:10` | `#define CB_AUTO_REJECT` |
 | `CB_AUTO_RESET` | macro | `include/css_box.h:12` | `#define CB_AUTO_RESET` |
 | `CB_AUTO_RESET_NONE` | macro | `include/css_box.h:13` | `#define CB_AUTO_RESET_NONE` |
@@ -490,11 +496,5 @@ Previous: [SYMBOLS_p4.md](SYMBOLS_p4.md)
 | `FREEDOM_DNR_H` | macro | `include/dnr.h:2` | `#define FREEDOM_DNR_H` |
 | `dnr_engine` | type_alias | `include/dnr.h:28` | `typedef struct dnr_engine dnr_engine;` |
 | `dnr_finish` | function | `include/dnr.h:54` | `int dnr_finish(dnr_engine *e);` |
-| `dnr_free` | function | `include/dnr.h:75` | `void dnr_free(dnr_engine *e);` |
-| `dnr_new` | function | `include/dnr.h:45` | `dnr_engine *dnr_new(void);` |
-| `dnr_redirect_paths` | function | `include/dnr.h:64` | `size_t dnr_redirect_paths(const dnr_engine *e, int ext, const char **out, size_t cap);` |
-| `dnr_request` | struct | `include/dnr.h:31` | `` |
-| `dnr_result` | struct | `include/dnr.h:38` | `` |
-| `dnr_rule_count` | function | `include/dnr.h:56` | `size_t dnr_rule_count(const dnr_engine *e);` |
 
 Next: [SYMBOLS_p6.md](SYMBOLS_p6.md)

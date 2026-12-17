@@ -659,6 +659,7 @@
 - [`CAR_LAYER_NAME_MAX`](modules/include.css_atrule.h.md#car_layer_name_max) macro in `include/css_atrule.h`
 - [`car_layer_rank`](modules/include.css_atrule.h.md#car_layer_rank) function in `include/css_atrule.h`
 - [`car_layer_rank`](modules/src.css_atrule.c.md#car_layer_rank) function in `src/css_atrule.c`
+- [`CAR_LAYER_USER`](modules/include.css_atrule.h.md#car_layer_user) macro in `include/css_atrule.h`
 - [`car_layers`](modules/include.css_atrule.h.md#car_layers) struct in `include/css_atrule.h`
 - [`CAR_MAX_DEPTH`](modules/include.css_atrule.h.md#car_max_depth) macro in `include/css_atrule.h`
 - [`CAR_MAX_LAYERS`](modules/include.css_atrule.h.md#car_max_layers) macro in `include/css_atrule.h`
@@ -810,6 +811,7 @@
 - [`chain`](modules/gui.bui_oof.c.md#chain) function in `gui/bui_oof.c`
 - [`chain`](modules/include.tls_impersonate.h.md#chain) function in `include/tls_impersonate.h`
 - [`chain`](modules/src.page_view_internal.h.md#chain) type_alias in `src/page_view_internal.h`
+- [`change`](modules/include.js_adopt.h.md#change) function in `include/js_adopt.h`
 - [`characters`](modules/src.text_shape.c.md#characters) function in `src/text_shape.c`
 - [`child`](modules/src.page_view_internal.h.md#child) function in `src/page_view_internal.h`
 - [`child_attach_canvases`](modules/src.tab_child_ev.c.md#child_attach_canvases) function in `src/tab_child_ev.c`
@@ -833,6 +835,8 @@
 - [`child_gl_exec`](modules/src.tab_internal.h.md#child_gl_exec) function in `src/tab_internal.h`
 - [`child_handle_load`](modules/src.tab_child_js.c.md#child_handle_load) function in `src/tab_child_js.c`
 - [`child_handle_load`](modules/src.tab_internal.h.md#child_handle_load) function in `src/tab_internal.h`
+- [`child_js_flush`](modules/src.tab_child_css.c.md#child_js_flush) function in `src/tab_child_css.c`
+- [`child_js_flush`](modules/src.tab_internal.h.md#child_js_flush) function in `src/tab_internal.h`
 - [`child_links_free`](modules/src.tab_child_css.c.md#child_links_free) function in `src/tab_child_css.c`
 - [`child_links_free`](modules/src.tab_internal.h.md#child_links_free) function in `src/tab_internal.h`
 - [`child_links_install`](modules/src.tab_child_css.c.md#child_links_install) function in `src/tab_child_css.c`
@@ -858,6 +862,8 @@
 - [`child_start_parser_async`](modules/src.tab_child.c.md#child_start_parser_async) function in `src/tab_child.c`
 - [`child_start_parser_async`](modules/src.tab_internal.h.md#child_start_parser_async) function in `src/tab_internal.h`
 - [`child_state`](modules/src.tab_internal.h.md#child_state) struct in `src/tab_internal.h`
+- [`child_user_css`](modules/src.tab_child_css.c.md#child_user_css) function in `src/tab_child_css.c`
+- [`child_user_css`](modules/src.tab_internal.h.md#child_user_css) function in `src/tab_internal.h`
 - [`children`](modules/gui.bui_boxes.c.md#children) function in `gui/bui_boxes.c`
 - [`CHL_BTN`](modules/include.chrome_layout.h.md#chl_btn) macro in `include/chrome_layout.h`
 - [`CHL_BTN_GAP`](modules/include.chrome_layout.h.md#chl_btn_gap) macro in `include/chrome_layout.h`
@@ -1261,6 +1267,7 @@
 - [`CSS_DECO_LINE_THROUGH`](modules/include.css.h.md#css_deco_line_through) macro in `include/css.h`
 - [`CSS_DECO_OVERLINE`](modules/include.css.h.md#css_deco_overline) macro in `include/css.h`
 - [`CSS_DECO_UNDERLINE`](modules/include.css.h.md#css_deco_underline) macro in `include/css.h`
+- [`css_defang_origin`](modules/src.css_atrule.c.md#css_defang_origin) function in `src/css_atrule.c`
 - [`css_direction`](modules/include.css.h.md#css_direction) enum in `include/css.h`
 - [`CSS_DISP_INLINE_OUTER`](modules/include.css.h.md#css_disp_inline_outer) macro in `include/css.h`
 - [`CSS_DISP_INNER_MASK`](modules/include.css.h.md#css_disp_inner_mask) macro in `include/css.h`
@@ -1422,6 +1429,7 @@
 - [`css_ua_heading_em`](modules/include.css.h.md#css_ua_heading_em) function in `include/css.h`
 - [`css_ua_heading_em`](modules/src.css_rebase.c.md#css_ua_heading_em) function in `src/css_rebase.c`
 - [`CSS_URL_MAX`](modules/include.css.h.md#css_url_max) macro in `include/css.h`
+- [`CSS_USER_ORIGIN_AT`](modules/include.css.h.md#css_user_origin_at) macro in `include/css.h`
 - [`css_user_select`](modules/include.css.h.md#css_user_select) enum in `include/css.h`
 - [`css_valign`](modules/include.css.h.md#css_valign) enum in `include/css.h`
 - [`CSS_VAR_POOL`](modules/src.css_internal.h.md#css_var_pool) macro in `src/css_internal.h`
@@ -2887,6 +2895,8 @@
 - [`icon_atom_box`](modules/gui.bui_shared.h.md#icon_atom_box) function in `gui/bui_shared.h`
 - [`id`](modules/include.ext_msg.h.md#id) type_alias in `include/ext_msg.h`
 - [`id`](modules/include.link_sheets.h.md#id) type_alias in `include/link_sheets.h`
+- [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
+- [`id`](modules/src.js_dom_ext.c.md#id) function in `src/js_dom_ext.c`
 - [`id`](modules/src.svg_render.c.md#id) function in `src/svg_render.c`
 - [`id`](modules/src.page_view_internal.h.md#pv_cont_info-id) method of `pv_cont_info` in `src/page_view_internal.h`
 - [`identifier`](modules/include.css_select.h.md#identifier) function in `include/css_select.h`
@@ -3366,6 +3376,10 @@
 
 ## J
 
+- [`jad_install`](modules/include.js_adopt.h.md#jad_install) function in `include/js_adopt.h`
+- [`jad_install`](modules/src.js_adopt.c.md#jad_install) function in `src/js_adopt.c`
+- [`JAD_MAX_BYTES`](modules/include.js_adopt.h.md#jad_max_bytes) macro in `include/js_adopt.h`
+- [`jad_take`](modules/src.js_adopt.c.md#jad_take) function in `src/js_adopt.c`
 - [`jar`](modules/include.tab.h.md#jar) function in `include/tab.h`
 - [`jc_canvas`](modules/src.js_canvas.c.md#jc_canvas) type_alias in `src/js_canvas.c`
 - [`jc_canvas`](modules/src.js_canvas.c.md#jc_canvas) struct in `src/js_canvas.c`
@@ -3620,6 +3634,8 @@
 - [`jsl_get_str`](modules/src.json_lite.c.md#jsl_get_str) function in `src/json_lite.c`
 - [`jsl_key_at`](modules/include.json_lite.h.md#jsl_key_at) function in `include/json_lite.h`
 - [`jsl_key_at`](modules/src.json_lite.c.md#jsl_key_at) function in `src/json_lite.c`
+- [`jsl_key_of`](modules/include.json_lite.h.md#jsl_key_of) function in `include/json_lite.h`
+- [`jsl_key_of`](modules/src.json_lite.c.md#jsl_key_of) function in `src/json_lite.c`
 - [`JSL_LARGE`](modules/include.json_lite.h.md#jsl_large) macro in `include/json_lite.h`
 - [`jsl_len`](modules/include.json_lite.h.md#jsl_len) function in `include/json_lite.h`
 - [`jsl_len`](modules/src.json_lite.c.md#jsl_len) function in `src/json_lite.c`
@@ -3696,6 +3712,7 @@
 - [`jx_port`](modules/src.js_ext.c.md#jx_port) struct in `src/js_ext.c`
 - [`jx_port_deliver`](modules/include.js_ext.h.md#jx_port_deliver) function in `include/js_ext.h`
 - [`jx_port_deliver`](modules/src.js_ext.c.md#jx_port_deliver) function in `src/js_ext.c`
+- [`jx_port_deliver`](modules/src.tab_child_ev.c.md#jx_port_deliver) function in `src/tab_child_ev.c`
 - [`jx_port_free`](modules/include.js_ext.h.md#jx_port_free) function in `include/js_ext.h`
 - [`jx_port_free`](modules/src.js_ext.c.md#jx_port_free) function in `src/js_ext.c`
 - [`jx_port_new`](modules/include.js_ext.h.md#jx_port_new) function in `include/js_ext.h`
@@ -3748,6 +3765,7 @@
 - [`kind`](modules/src.canvas2d.c.md#kind) type_alias in `src/canvas2d.c`
 - [`kind`](modules/src.css_mq.c.md#kind) type_alias in `src/css_mq.c`
 - [`know`](modules/src.css_length.c.md#know) function in `src/css_length.c`
+- [`kv`](modules/fuzz.fuzz_ext_api.c.md#kv) struct in `fuzz/fuzz_ext_api.c`
 
 <a id="l"></a>
 
@@ -3857,6 +3875,7 @@
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_dom.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_dom.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_download.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_download.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_exact_key.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_exact_key.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_ext_api.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_ext_msg.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_ext_msg.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_fb_cmdline.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_fb_cmdline.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_find_text.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_find_text.c`
@@ -3988,6 +4007,7 @@
 ## M
 
 - [`m`](modules/src.canvas2d.c.md#m) type_alias in `src/canvas2d.c`
+- [`m`](modules/src.webext_store.c.md#m) type_alias in `src/webext_store.c`
 - [`m`](modules/src.webext_store.c.md#m) type_alias in `src/webext_store.c`
 - [`made`](modules/gui.bui_stack.c.md#made) function in `gui/bui_stack.c`
 - [`main`](modules/gui.bui_window.h.md#browser_window-main) method of `browser_window` in `gui/bui_window.h`
@@ -4401,6 +4421,7 @@
 - [`OMNI_MAX_SUGG`](modules/gui.bui_window.h.md#omni_max_sugg) macro in `gui/bui_window.h`
 - [`omni_refresh`](modules/gui.bui_load.c.md#omni_refresh) function in `gui/bui_load.c`
 - [`omni_refresh`](modules/gui.bui_shared.h.md#omni_refresh) function in `gui/bui_shared.h`
+- [`on`](modules/src.ext_api.c.md#on) type_alias in `src/ext_api.c`
 - [`on_tab_async`](modules/gui.bui_nav.c.md#on_tab_async) function in `gui/bui_nav.c`
 - [`on_tab_async`](modules/gui.bui_shared.h.md#on_tab_async) function in `gui/bui_shared.h`
 - [`once`](modules/gui.bui_frame.c.md#once) function in `gui/bui_frame.c`
@@ -4926,6 +4947,7 @@
 - [`put`](modules/src.css_nest.c.md#put) function in `src/css_nest.c`
 - [`pv_add_box_def`](modules/src.page_view.c.md#pv_add_box_def) function in `src/page_view.c`
 - [`pv_add_cont_def`](modules/src.page_view.c.md#pv_add_cont_def) function in `src/page_view.c`
+- [`PV_ADOPTED_MARK`](modules/include.page_view.h.md#pv_adopted_mark) macro in `include/page_view.h`
 - [`pv_after_pending`](modules/src.page_view_internal.h.md#pv_after_pending) struct in `src/page_view_internal.h`
 - [`pv_append`](modules/src.page_view.c.md#pv_append) function in `src/page_view.c`
 - [`pv_append_image`](modules/src.page_view.c.md#pv_append_image) function in `src/page_view.c`
@@ -5413,6 +5435,7 @@
 - [`replaced_is_inline_level`](modules/gui.bui_shared.h.md#replaced_is_inline_level) function in `gui/bui_shared.h`
 - [`replaced_opens_inline_line`](modules/gui.bui_shared.h.md#replaced_opens_inline_line) function in `gui/bui_shared.h`
 - [`required`](modules/include.flex_layout.h.md#required) function in `include/flex_layout.h`
+- [`res`](modules/include.ext_api.h.md#res) function in `include/ext_api.h`
 - [`resize_edge_at`](modules/gui.bui_shared.h.md#resize_edge_at) function in `gui/bui_shared.h`
 - [`resizes`](modules/gui.bui_events.c.md#resizes) function in `gui/bui_events.c`
 - [`resolve`](modules/gui.bui_tabs.c.md#resolve) function in `gui/bui_tabs.c`
@@ -6037,6 +6060,7 @@
 - [`TAB_MAX_SUBREQ`](modules/src.tab_internal.h.md#tab_max_subreq) macro in `src/tab_internal.h`
 - [`TAB_MAX_SUBRESOURCE`](modules/src.tab_internal.h.md#tab_max_subresource) macro in `src/tab_internal.h`
 - [`TAB_MAX_URL`](modules/src.tab_internal.h.md#tab_max_url) macro in `src/tab_internal.h`
+- [`TAB_MAX_USER_CSS`](modules/src.tab_internal.h.md#tab_max_user_css) macro in `src/tab_internal.h`
 - [`TAB_MAX_WS_MSG`](modules/src.tab_internal.h.md#tab_max_ws_msg) macro in `src/tab_internal.h`
 - [`tab_move`](modules/gui.bui_shared.h.md#tab_move) function in `gui/bui_shared.h`
 - [`tab_move`](modules/gui.bui_tabs.c.md#tab_move) function in `gui/bui_tabs.c`
@@ -6195,6 +6219,7 @@
 - [`tests`](modules/src.tab.c.md#tests) function in `src/tab.c`
 - [`text`](modules/include.css_select.h.md#csel_is_alt-text) type_alias of `csel_is_alt` in `include/css_select.h`
 - [`text`](modules/gui.bui_paint.c.md#text) function in `gui/bui_paint.c`
+- [`text`](modules/include.js_adopt.h.md#text) function in `include/js_adopt.h`
 - [`text_atom_continues_line`](modules/gui.bui_items.c.md#text_atom_continues_line) function in `gui/bui_items.c`
 - [`text_atom_continues_line`](modules/gui.bui_shared.h.md#text_atom_continues_line) function in `gui/bui_shared.h`
 - [`text_node_is_blank`](modules/src.page_view_internal.h.md#text_node_is_blank) function in `src/page_view_internal.h`
@@ -6229,6 +6254,7 @@
 - [`the`](modules/gui.bui_stack.c.md#the) function in `gui/bui_stack.c`
 - [`them`](modules/src.page_view_internal.h.md#pv_item_track-them) method of `pv_item_track` in `src/page_view_internal.h`
 - [`them`](modules/gui.bui_items.c.md#them) function in `gui/bui_items.c`
+- [`them`](modules/include.css.h.md#them) function in `include/css.h`
 - [`theme_mode`](modules/include.prefs.h.md#theme_mode) type_alias in `include/prefs.h`
 - [`there`](modules/fuzz.fuzz_css_nest.c.md#there) function in `fuzz/fuzz_css_nest.c`
 - [`this`](modules/src.secure_fetch.c.md#this) function in `src/secure_fetch.c`
@@ -6487,6 +6513,8 @@
 - [`url_has_scheme`](modules/include.url.h.md#url_has_scheme) function in `include/url.h`
 - [`url_has_scheme`](modules/src.url.c.md#url_has_scheme) function in `src/url.c`
 - [`url_history_target`](modules/src.url.c.md#url_history_target) function in `src/url.c`
+- [`url_is_extension`](modules/include.url.h.md#url_is_extension) function in `include/url.h`
+- [`url_is_extension`](modules/src.url.c.md#url_is_extension) function in `src/url.c`
 - [`url_is_file`](modules/src.url.c.md#url_is_file) function in `src/url.c`
 - [`url_is_https`](modules/include.url.h.md#url_is_https) function in `include/url.h`
 - [`url_is_https`](modules/src.url.c.md#url_is_https) function in `src/url.c`
@@ -6496,6 +6524,7 @@
 - [`url_parts`](modules/include.url.h.md#url_parts) struct in `include/url.h`
 - [`url_parts`](modules/src.webext.c.md#url_parts) struct in `src/webext.c`
 - [`url_remove_dot_segments`](modules/src.url.c.md#url_remove_dot_segments) function in `src/url.c`
+- [`url_resolve_extension`](modules/src.url.c.md#url_resolve_extension) function in `src/url.c`
 - [`url_resolve_file`](modules/src.url.c.md#url_resolve_file) function in `src/url.c`
 - [`url_resolve_https`](modules/src.url.c.md#url_resolve_https) function in `src/url.c`
 - [`URL_SEARCH_ENDPOINT`](modules/include.url.h.md#url_search_endpoint) macro in `include/url.h`
@@ -6942,12 +6971,17 @@
 - [`wx_path_ok`](modules/src.webext.c.md#wx_path_ok) function in `src/webext.c`
 - [`WX_URL_MAX`](modules/include.webext.h.md#wx_url_max) macro in `include/webext.h`
 - [`wxs_bg_bundle`](modules/src.webext_store.c.md#wxs_bg_bundle) function in `src/webext_store.c`
+- [`wxs_bg_doc`](modules/include.webext_store.h.md#wxs_bg_doc) function in `include/webext_store.h`
+- [`wxs_bg_doc`](modules/src.webext_store.c.md#wxs_bg_doc) function in `src/webext_store.c`
 - [`wxs_bundle_for`](modules/include.webext_store.h.md#wxs_bundle_for) function in `include/webext_store.h`
 - [`wxs_bundle_for`](modules/src.webext_store.c.md#wxs_bundle_for) function in `src/webext_store.c`
 - [`wxs_count`](modules/include.webext_store.h.md#wxs_count) function in `include/webext_store.h`
 - [`wxs_count`](modules/src.webext_store.c.md#wxs_count) function in `src/webext_store.c`
+- [`wxs_dyn`](modules/src.webext_store.c.md#wxs_dyn) struct in `src/webext_store.c`
 - [`wxs_entry`](modules/src.webext_store.c.md#wxs_entry) struct in `src/webext_store.c`
 - [`wxs_ext`](modules/src.webext_store.c.md#wxs_ext) struct in `src/webext_store.c`
+- [`wxs_ext_applies`](modules/include.webext_store.h.md#wxs_ext_applies) function in `include/webext_store.h`
+- [`wxs_ext_applies`](modules/src.webext_store.c.md#wxs_ext_applies) function in `src/webext_store.c`
 - [`wxs_ext_id`](modules/include.webext_store.h.md#wxs_ext_id) function in `include/webext_store.h`
 - [`wxs_ext_id`](modules/src.webext_store.c.md#wxs_ext_id) function in `src/webext_store.c`
 - [`wxs_file`](modules/src.webext_store.c.md#wxs_file) struct in `src/webext_store.c`
@@ -6959,6 +6993,8 @@
 - [`wxs_load_dirs`](modules/src.webext_store.c.md#wxs_load_dirs) function in `src/webext_store.c`
 - [`wxs_load_root`](modules/include.webext_store.h.md#wxs_load_root) function in `include/webext_store.h`
 - [`wxs_load_root`](modules/src.webext_store.c.md#wxs_load_root) function in `src/webext_store.c`
+- [`wxs_manifest_json`](modules/include.webext_store.h.md#wxs_manifest_json) function in `include/webext_store.h`
+- [`wxs_manifest_json`](modules/src.webext_store.c.md#wxs_manifest_json) function in `src/webext_store.c`
 - [`WXS_MAX_REDIRECTS`](modules/src.webext_store.c.md#wxs_max_redirects) macro in `src/webext_store.c`
 - [`WXS_MAX_RULES_FILE`](modules/src.webext_store.c.md#wxs_max_rules_file) macro in `src/webext_store.c`
 - [`wxs_mime_of`](modules/include.webext_store.h.md#wxs_mime_of) function in `include/webext_store.h`
@@ -6968,8 +7004,12 @@
 - [`wxs_net_decide`](modules/src.webext_store.c.md#wxs_net_decide) function in `src/webext_store.c`
 - [`wxs_net_rule_count`](modules/include.webext_store.h.md#wxs_net_rule_count) function in `include/webext_store.h`
 - [`wxs_net_rule_count`](modules/src.webext_store.c.md#wxs_net_rule_count) function in `src/webext_store.c`
+- [`wxs_read`](modules/include.webext_store.h.md#wxs_read) function in `include/webext_store.h`
+- [`wxs_read`](modules/src.webext_store.c.md#wxs_read) function in `src/webext_store.c`
 - [`wxs_redirect_body`](modules/include.webext_store.h.md#wxs_redirect_body) function in `include/webext_store.h`
 - [`wxs_redirect_body`](modules/src.webext_store.c.md#wxs_redirect_body) function in `src/webext_store.c`
+- [`wxs_set_dynamic`](modules/include.webext_store.h.md#wxs_set_dynamic) function in `include/webext_store.h`
+- [`wxs_set_dynamic`](modules/src.webext_store.c.md#wxs_set_dynamic) function in `src/webext_store.c`
 - [`wxs_src`](modules/src.webext_store.c.md#wxs_src) struct in `src/webext_store.c`
 - [`wxs_store`](modules/include.frame_host.h.md#wxs_store) struct in `include/frame_host.h`
 - [`wxs_store`](modules/include.webext_store.h.md#wxs_store) type_alias in `include/webext_store.h`
@@ -6983,6 +7023,41 @@
 
 - [`x`](modules/gui.bui_oof.c.md#x) function in `gui/bui_oof.c`
 - [`x_off`](modules/include.box_style.h.md#bx_hplace-x_off) type_alias of `bx_hplace` in `include/box_style.h`
+- [`xa_add_ext`](modules/include.ext_api.h.md#xa_add_ext) function in `include/ext_api.h`
+- [`xa_add_ext`](modules/src.ext_api.c.md#xa_add_ext) function in `src/ext_api.c`
+- [`xa_area`](modules/src.ext_api.c.md#xa_area) struct in `src/ext_api.c`
+- [`xa_call`](modules/include.ext_api.h.md#xa_call) function in `include/ext_api.h`
+- [`xa_call`](modules/src.ext_api.c.md#xa_call) function in `src/ext_api.c`
+- [`xa_cs`](modules/src.ext_api.c.md#xa_cs) struct in `src/ext_api.c`
+- [`xa_ext`](modules/src.ext_api.c.md#xa_ext) struct in `src/ext_api.c`
+- [`xa_free`](modules/include.ext_api.h.md#xa_free) function in `include/ext_api.h`
+- [`xa_free`](modules/src.ext_api.c.md#xa_free) function in `src/ext_api.c`
+- [`xa_inject_message`](modules/include.ext_api.h.md#xa_inject_message) function in `include/ext_api.h`
+- [`xa_inject_message`](modules/src.ext_api.c.md#xa_inject_message) function in `src/ext_api.c`
+- [`xa_kv`](modules/src.ext_api.c.md#xa_kv) struct in `src/ext_api.c`
+- [`XA_MAX_AREA`](modules/include.ext_api.h.md#xa_max_area) macro in `include/ext_api.h`
+- [`XA_MAX_CALL`](modules/include.ext_api.h.md#xa_max_call) macro in `include/ext_api.h`
+- [`XA_MAX_EXTS`](modules/include.ext_api.h.md#xa_max_exts) macro in `include/ext_api.h`
+- [`XA_MAX_FILES`](modules/include.ext_api.h.md#xa_max_files) macro in `include/ext_api.h`
+- [`XA_MAX_INJECT`](modules/include.ext_api.h.md#xa_max_inject) macro in `include/ext_api.h`
+- [`XA_MAX_KEYS`](modules/include.ext_api.h.md#xa_max_keys) macro in `include/ext_api.h`
+- [`XA_MAX_RULES`](modules/include.ext_api.h.md#xa_max_rules) macro in `include/ext_api.h`
+- [`XA_MAX_SCRIPTS`](modules/include.ext_api.h.md#xa_max_scripts) macro in `include/ext_api.h`
+- [`XA_MAX_TARGETS`](modules/include.ext_api.h.md#xa_max_targets) macro in `include/ext_api.h`
+- [`xa_new`](modules/include.ext_api.h.md#xa_new) function in `include/ext_api.h`
+- [`xa_new`](modules/src.ext_api.c.md#xa_new) function in `src/ext_api.c`
+- [`xa_result`](modules/include.ext_api.h.md#xa_result) struct in `include/ext_api.h`
+- [`xa_result_free`](modules/include.ext_api.h.md#xa_result_free) function in `include/ext_api.h`
+- [`xa_result_free`](modules/src.ext_api.c.md#xa_result_free) function in `src/ext_api.c`
+- [`xa_rule`](modules/src.ext_api.c.md#xa_rule) struct in `src/ext_api.c`
+- [`xa_rules`](modules/src.ext_api.c.md#xa_rules) struct in `src/ext_api.c`
+- [`xa_scripts_manifest`](modules/include.ext_api.h.md#xa_scripts_manifest) function in `include/ext_api.h`
+- [`xa_scripts_manifest`](modules/src.ext_api.c.md#xa_scripts_manifest) function in `src/ext_api.c`
+- [`xa_sl`](modules/src.ext_api.c.md#xa_sl) struct in `src/ext_api.c`
+- [`xa_state`](modules/include.ext_api.h.md#xa_state) type_alias in `include/ext_api.h`
+- [`xa_state`](modules/src.ext_api.c.md#xa_state) struct in `src/ext_api.c`
+- [`xa_wire`](modules/src.ext_api.c.md#xa_wire) function in `src/ext_api.c`
+- [`xb`](modules/src.ext_api.c.md#xb) struct in `src/ext_api.c`
 - [`xdg_surface_listener`](modules/gui.bui_shared.h.md#xdg_surface_listener) variable in `gui/bui_shared.h`
 - [`xdo`](modules/tools.guishot.py.md#xdo) function in `tools.guishot`
 - [`xh_group`](modules/include.ext_host.h.md#xh_group) type_alias in `include/ext_host.h`

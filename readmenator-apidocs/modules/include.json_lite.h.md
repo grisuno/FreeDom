@@ -1,11 +1,11 @@
 # `include/json_lite.h`
 
-> Source: [include/json_lite.h:1](../../include/json_lite.h#L1) | language `h` | coverage 71.4% | [API index](../index.md)
+> Source: [include/json_lite.h:1](../../include/json_lite.h#L1) | language `h` | coverage 72.7% | [API index](../index.md)
 
 ## Contents
 
 - **Type Aliases:** [`jsl_doc`](#jsl_doc)
-- **Functions:** [`jsl_parse`](#jsl_parse), [`jsl_root`](#jsl_root), [`jsl_str`](#jsl_str), [`jsl_num`](#jsl_num), [`jsl_len`](#jsl_len), [`jsl_at`](#jsl_at), [`jsl_first`](#jsl_first), [`jsl_next`](#jsl_next), [`jsl_key_at`](#jsl_key_at), [`jsl_get`](#jsl_get), [`jsl_get_str`](#jsl_get_str), [`expression`](#expression), [`jsl_free`](#jsl_free)
+- **Functions:** [`jsl_parse`](#jsl_parse), [`jsl_root`](#jsl_root), [`jsl_str`](#jsl_str), [`jsl_num`](#jsl_num), [`jsl_len`](#jsl_len), [`jsl_at`](#jsl_at), [`jsl_first`](#jsl_first), [`jsl_next`](#jsl_next), [`jsl_key_at`](#jsl_key_at), [`jsl_key_of`](#jsl_key_of), [`jsl_get`](#jsl_get), [`jsl_get_str`](#jsl_get_str), [`expression`](#expression), [`jsl_free`](#jsl_free)
 - **Macros:** [`JSL_MAX_TEXT`](#jsl_max_text), [`JSL_MAX_NODES`](#jsl_max_nodes), [`JSL_MAX_NODES_LARGE`](#jsl_max_nodes_large), [`JSL_MAX_DEPTH`](#jsl_max_depth), [`JSL_COMMENTS`](#jsl_comments), [`JSL_LARGE`](#jsl_large)
 
 ## Type Aliases
@@ -50,7 +50,7 @@ NULL on any syntax error, bound overrun or OOM.
 
 **Returns:** `jsl_doc *`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
 
 ---
 
@@ -74,7 +74,7 @@ The root node (always 0 for a parsed document); -1 for NULL.
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
 
 ---
 
@@ -99,6 +99,8 @@ String value (decoded, NUL-terminated) and its byte length; NULL when not a stri
 | `len` | `size_t *` |  |  |
 
 **Returns:** `char *`
+
+*Called by:* [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css)
 
 ---
 
@@ -148,7 +150,7 @@ Elements of an array / members of an object; 0 otherwise.
 
 **Returns:** `size_t`
 
-*Called by:* [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
 
 ---
 
@@ -174,7 +176,7 @@ i-th element of an array, or i-th member VALUE of an object (document order); -1
 
 **Returns:** `int`
 
-*Called by:* [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`xa_call`](src.ext_api.c.md#xa_call), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
 
 ---
 
@@ -199,7 +201,7 @@ O(1) iteration over an array's elements / an object's member values: the first c
 
 **Returns:** `int`
 
-*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules)
+*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext)
 
 ---
 
@@ -222,7 +224,7 @@ int jsl_next(const jsl_doc *d, int child);
 
 **Returns:** `int`
 
-*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules)
+*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext)
 
 ---
 
@@ -251,11 +253,35 @@ i-th member KEY of an object (decoded, NUL-terminated); NULL if none.
 
 ---
 
+<a id="jsl_key_of"></a>
+
+### `jsl_key_of`
+
+`function` `const` | [include/json_lite.h:65](../../include/json_lite.h#L65)
+
+```c
+const char *jsl_key_of(const jsl_doc *d, int child, size_t *len);
+```
+
+The member KEY of child (an object member value from jsl_first/jsl_next), O(1); NULL if child is not an object member.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `jsl_doc *` |  |  |
+| `child` | `int` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+---
+
 <a id="jsl_get"></a>
 
 ### `jsl_get`
 
-`function` | [include/json_lite.h:64](../../include/json_lite.h#L64)
+`function` | [include/json_lite.h:68](../../include/json_lite.h#L68)
 
 ```c
 int jsl_get(const jsl_doc *d, int node, const char *key);
@@ -273,7 +299,7 @@ Value of member key in an object (the LAST one wins, as JSON.parse); -1 if absen
 
 **Returns:** `int`
 
-*Called by:* [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
 
 ---
 
@@ -281,7 +307,7 @@ Value of member key in an object (the LAST one wins, as JSON.parse); -1 if absen
 
 ### `jsl_get_str`
 
-`function` `const` | [include/json_lite.h:67](../../include/json_lite.h#L67)
+`function` `const` | [include/json_lite.h:71](../../include/json_lite.h#L71)
 
 ```c
 const char *jsl_get_str(const jsl_doc *d, int node, const char *key);
@@ -305,7 +331,7 @@ Convenience: member key as a C string (no embedded NUL), or NULL.
 
 ### `expression`
 
-`function` | [include/json_lite.h:70](../../include/json_lite.h#L70)
+`function` | [include/json_lite.h:74](../../include/json_lite.h#L74)
 
 ```c
 * escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM or over JSL_MAX_TEXT. */ char *jsl_write(const jsl_doc *d, int node, size_t *len);
@@ -326,7 +352,7 @@ Convenience: member key as a C string (no embedded NUL), or NULL.
 
 ### `jsl_free`
 
-`function` | [include/json_lite.h:75](../../include/json_lite.h#L75)
+`function` | [include/json_lite.h:79](../../include/json_lite.h#L79)
 
 ```c
 void jsl_free(jsl_doc *d);
@@ -340,7 +366,7 @@ Idempotent on NULL.
 |---|---|---|---|
 | `d` | `jsl_doc *` |  |  |
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`LLVMFuzzerTestOneInput`](fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`child_user_css`](src.tab_child_css.c.md#child_user_css), [`wx_i18n_expand`](src.webext.c.md#wx_i18n_expand), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
 
 ---
 

@@ -171,8 +171,8 @@ Depends on: `tools/guitime.py`
 
 ## tools/guishot.py
 Depends on: `tools/guitime.py`
-- `xdo` (function) `tools/guishot.py:42` `def xdo(env)`
-- `main` (function) `tools/guishot.py:47` `def main()`
+- `xdo` (function) `tools/guishot.py:45` `def xdo(env)`
+- `main` (function) `tools/guishot.py:50` `def main()`
 
 ## tools/guistall.py
 Depends on: `tools/guitime.py`

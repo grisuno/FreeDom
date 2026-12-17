@@ -1,6 +1,13 @@
 # API (page 8 of 20)
 Previous: [API_p7.md](API_p7.md)
 
+## include/profile.h
+Depends on: `include/local_store.h`, `include/prefs.h`
+Imported by: `gui/bui_window.h`, `src/profile.c`, `tests/test_profile.c`
+- `absent` (function) `include/profile.h:53` `* the keyfile when absent (0600, atomic write);`
+- `closed` (function) `include/profile.h:54` `* wrong size fails closed (PROFILE_ERR_KEY, never overwritten). Derives the * AEAD key (Argon2id, per-device salt)...`
+- `profile_close` (function) `include/profile.h:67` `void profile_close(profile_ctx *ctx);` -- Loads and decrypts prefs.bin over an out ALREADY initialised (prefs_init).
+
 ## include/render_doc.h
 Depends on: `include/page_view.h`, `include/render_policy.h`
 Imported by: `fuzz/fuzz_dom_debug.c`, `gui/bui_window.h`, `include/dom_debug.h`, `src/freedom.c`, `src/render_doc.c`, `tests/test_dom_debug.c`, `tests/test_render_doc.c`
@@ -176,7 +183,7 @@ Imported by: `fuzz/fuzz_svg_render.c`, `gui/bui_window.h`, `include/svg_paint.h`
 
 ## include/tab.h
 Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/mse_wire.h`, `include/page_view.h`, `include/scroll_req.h`
-Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/ext_host.c`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_frame_host.c`, `tests/test_js_wasm.c`, `tests/test_page_load.c`, `tests/test_tab.c`, `tests/test_webext.c`
+Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/ext_host.c`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_frame_host.c`, `tests/test_js_adopt.c`, `tests/test_js_wasm.c`, `tests/test_page_load.c`, `tests/test_tab.c`, `tests/test_webext.c`
 - `tab_worker_dispatch` (function) `include/tab.h:202` `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...`
 - `tab_open` (function) `include/tab.h:206` `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...`
 - `tab_parse_worker_args` (function) `include/tab.h:213` `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);` -- Pure validator of the worker handoff arguments (the security-relevant surface of the exec): returns nonzero and...
@@ -318,6 +325,7 @@ Imported by: `fuzz/fuzz_anchor.c`, `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_url.c`, `gui
 - `url` (function) `include/url.h:126` `* Every field ALIASES the input url (not owned, valid while url is alive);`
 - `url_split` (function) `include/url.h:153` `* it for a network or storage decision: those take url_split (https-only). */ url_status url_split_location(const...`
 - `password` (function) `include/url.h:159` `* username and password (owned, must be freed) into *username_out and * *password_out, and returns URL_OK. When...`
+- `url_is_extension` (function) `include/url.h:183` `int url_is_extension(const char *s);` -- moz-extension://<id>/path (spec/ext_background.md): an extension page's own package.
 
 ## include/url_whatwg.h
 Imported by: `fuzz/fuzz_url_whatwg.c`, `src/js_url.c`, `src/url_whatwg.c`, `tests/test_url_whatwg.c`
@@ -407,27 +415,27 @@ Imported by: `fuzz/fuzz_webcrypto.c`, `src/js_crypto.c`, `src/tab_child_ev.c`, `
 - `wcr_prime` (function) `include/webcrypto.h:61` `void wcr_prime(void);` -- uint8_t *out, size_t cap, size_t *outlen); /* AES-CTR; the low ctr_bits (1..128) of the 16-byte counter count...
 
 ## include/webext.h
-Imported by: `fuzz/fuzz_webext.c`, `fuzz/fuzz_zip_read.c`, `src/ext_host.c`, `src/tab_internal.h`, `src/webext.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_webext.c`
-- `wx_manifest_free` (function) `include/webext.h:71` `void wx_manifest_free(wx_manifest *m);` -- Parses manifest.json (comments allowed). fallback_id (the directory name) is sanitized to [A-Za-z0-9._@-] and used...
-- `wx_path_ok` (function) `include/webext.h:75` `int wx_path_ok(const char *rel);` -- 1 when rel is a safe relative path inside the extension: non-empty, <= 255 bytes, no NUL, * no leading '/', no '\\'...
-- `wx_match_pattern` (function) `include/webext.h:79` `int wx_match_pattern(const char *pattern, const char *url);` -- 1 when url matches the match pattern (spec/webext.md section 4); a malformed pattern * matches nothing.
-- `wx_glob` (function) `include/webext.h:82` `int wx_glob(const char *glob, const char *url);` -- 1 when url matches the match pattern (spec/webext.md section 4); a malformed pattern * matches nothing.
-- `wx_cscript_applies` (function) `include/webext.h:86` `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);` -- 1 when entry cs injects into url (matches AND include_globs AND NOT excludes), and * is_frame is 0 or the entry has...
-- `wx_i18n_expand` (function) `include/webext.h:91` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);` -- Replaces every __MSG_name__ in text with the message of that name from a messages.json document (name compared ASCII...
-- `wx_buf_init` (function) `include/webext.h:102` `void wx_buf_init(wx_buf *b);` -- Replaces every __MSG_name__ in text with the message of that name from a messages.json document (name compared ASCII...
-- `wx_buf_add` (function) `include/webext.h:106` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);` -- Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MAX_ITEMS, * kind/run_at are invalid...
-- `wx_buf_mark` (function) `include/webext.h:110` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);` -- Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MAX_ITEMS, * kind/run_at are invalid...
-- `wx_buf_rollback` (function) `include/webext.h:111` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);`
-- `wx_buf_take` (function) `include/webext.h:115` `uint8_t *wx_buf_take(wx_buf *b, size_t *len);` -- Finalizes the header and hands out the bytes (malloc'd; *len their size).
-- `wx_buf_free` (function) `include/webext.h:117` `void wx_buf_free(wx_buf *b);`
-- `wx_bundle_ext_mask` (function) `include/webext.h:128` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);` -- empty bundle or OOM.
-- `inconsistency` (function) `include/webext.h:131` `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...`
-- `global` (function) `include/webext.h:137` `* defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META, * or on OOM. */ char...`
-- `wx_js_program_ch` (function) `include/webext.h:144` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);` -- wx_js_program whose code receives the messaging channel offered under the global `chan` (js_ext.h: an identifier...
+Imported by: `fuzz/fuzz_webext.c`, `fuzz/fuzz_zip_read.c`, `src/ext_api.c`, `src/ext_host.c`, `src/tab_internal.h`, `src/webext.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_webext.c`
+- `wx_manifest_free` (function) `include/webext.h:72` `void wx_manifest_free(wx_manifest *m);` -- Parses manifest.json (comments allowed). fallback_id (the directory name) is sanitized to [A-Za-z0-9._@-] and used...
+- `wx_path_ok` (function) `include/webext.h:76` `int wx_path_ok(const char *rel);` -- 1 when rel is a safe relative path inside the extension: non-empty, <= 255 bytes, no NUL, * no leading '/', no '\\'...
+- `wx_match_pattern` (function) `include/webext.h:80` `int wx_match_pattern(const char *pattern, const char *url);` -- 1 when url matches the match pattern (spec/webext.md section 4); a malformed pattern * matches nothing.
+- `wx_glob` (function) `include/webext.h:83` `int wx_glob(const char *glob, const char *url);` -- 1 when url matches the match pattern (spec/webext.md section 4); a malformed pattern * matches nothing.
+- `wx_cscript_applies` (function) `include/webext.h:87` `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);` -- 1 when entry cs injects into url (matches AND include_globs AND NOT excludes), and * is_frame is 0 or the entry has...
+- `wx_i18n_expand` (function) `include/webext.h:92` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);` -- Replaces every __MSG_name__ in text with the message of that name from a messages.json document (name compared ASCII...
+- `wx_buf_init` (function) `include/webext.h:103` `void wx_buf_init(wx_buf *b);` -- Replaces every __MSG_name__ in text with the message of that name from a messages.json document (name compared ASCII...
+- `wx_buf_add` (function) `include/webext.h:107` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);` -- Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MAX_ITEMS, * kind/run_at are invalid...
+- `wx_buf_mark` (function) `include/webext.h:111` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);` -- Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MAX_ITEMS, * kind/run_at are invalid...
+- `wx_buf_rollback` (function) `include/webext.h:112` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);`
+- `wx_buf_take` (function) `include/webext.h:116` `uint8_t *wx_buf_take(wx_buf *b, size_t *len);` -- Finalizes the header and hands out the bytes (malloc'd; *len their size).
+- `wx_buf_free` (function) `include/webext.h:118` `void wx_buf_free(wx_buf *b);`
+- `wx_bundle_ext_mask` (function) `include/webext.h:129` `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);` -- empty bundle or OOM.
+- `inconsistency` (function) `include/webext.h:132` `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...`
+- `global` (function) `include/webext.h:138` `* defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META, * or on OOM. */ char...`
+- `wx_js_program_ch` (function) `include/webext.h:145` `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);` -- wx_js_program whose code receives the messaging channel offered under the global `chan` (js_ext.h: an identifier...
 
 ## include/webext_store.h
 Depends on: `include/dnr.h`, `include/host_conf.h`
-Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/frame_host.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_webext.c`
+Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/ext_host.c`, `src/frame_host.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_webext.c`
 - `wxs_load_root` (function) `include/webext_store.h:26` `wxs_store *wxs_load_root(const char *root);` -- Loads every extension under root (a directory whose subdirectories are extensions), in name order.
 - `wxs_load_dirs` (function) `include/webext_store.h:29` `wxs_store *wxs_load_dirs(const hcf_dirs *dirs);` -- Loads every extension under root (a directory whose subdirectories are extensions), in name order.
 - `wxs_count` (function) `include/webext_store.h:31` `size_t wxs_count(const wxs_store *s);`
@@ -440,8 +448,13 @@ Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/frame_host.c`, `src/
 - `wxs_mime_of` (function) `include/webext_store.h:53` `const char *wxs_mime_of(const char *path);` -- The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borrowed, NULL * when the extension does...
 - `wxs_net_rule_count` (function) `include/webext_store.h:56` `size_t wxs_net_rule_count(const wxs_store *s);` -- The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borrowed, NULL * when the extension does...
 - `wxs_free` (function) `include/webext_store.h:59` `void wxs_free(wxs_store *s);` -- The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borrowed, NULL * when the extension does...
-- `wxs_ext_id` (function) `include/webext_store.h:62` `const char *wxs_ext_id(const wxs_store *s, size_t ext);` -- The bytes of a DNR redirect target (r->ext, r->path), preloaded at startup: borrowed, NULL * when the extension does...
-- `none` (function) `include/webext_store.h:65` `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
+- `wxs_set_dynamic` (function) `include/webext_store.h:69` `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);` -- Replaces extension ext's run-time content scripts (scripting.registerContentScripts) with scripts, a JSON array in...
+- `wxs_ext_applies` (function) `include/webext_store.h:73` `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);` -- 1 when extension ext injects at least one content script (manifest or registered) into a * document at url: the...
+- `wxs_manifest_json` (function) `include/webext_store.h:76` `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);` -- 1 when extension ext injects at least one content script (manifest or registered) into a * document at url: the...
+- `wxs_read` (function) `include/webext_store.h:78` `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);`
+- `wxs_bg_doc` (function) `include/webext_store.h:83` `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);` -- The generated background page of extension ext: a blank document, plus one module script per background file when...
+- `wxs_ext_id` (function) `include/webext_store.h:86` `const char *wxs_ext_id(const wxs_store *s, size_t ext);` -- The generated background page of extension ext: a blank document, plus one module script per background file when...
+- `none` (function) `include/webext_store.h:89` `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
 
 ## include/webfont.h
 Imported by: `fuzz/fuzz_webfont.c`, `fuzz/fuzz_webfont_register.c`, `gui/bui_window.h`, `src/css_internal.h`, `src/freedom.c`, `src/text_shape.c`, `src/webfont.c`, `src/webfont_load.c`, `tests/test_css.c`, `tests/test_page_view.c`, `tests/test_text_shape.c`, `tests/test_webfont.c`, `tests/test_webfont_load.c`
@@ -480,21 +493,6 @@ Imported by: `src/freedom.c`, `src/wl_display.c`, `tests/test_wl_display.c`
 Imported by: `gui/bui_window.h`, `src/wl_guard.c`, `tests/test_wl_guard.c`
 - `wlg_start` (function) `include/wl_guard.h:25` `wl_guard *wlg_start(struct wl_display *display);` -- wl_guard -- keeps the Wayland connection drained while the GUI thread is busy.
 - `wlg_stop` (function) `include/wl_guard.h:28` `void wlg_stop(wl_guard *g);` -- client that does not read for a few seconds while the pointer moves gets DISCONNECTED ("libwayland: Data too big for...
-
-## include/ws_hub.h
-Depends on: `include/secure_fetch.h`
-Imported by: `gui/bui_window.h`, `src/ws_hub.c`, `tests/test_ws_hub.c`
-- `wh_new` (function) `include/ws_hub.h:34` `wh_hub *wh_new(void);` -- #define WH_MAX 8   /* == JD_WS_MAX: sockets per page /* Event kinds delivered to the page; values match...
-- `wh_free` (function) `include/ws_hub.h:38` `void wh_free(wh_hub *h);` -- Closes every connection and frees the hub.
-- `wh_notify_fd` (function) `include/ws_hub.h:41` `int wh_notify_fd(const wh_hub *h);` -- Closes every connection and frees the hub.
-- `wh_open_async` (function) `include/ws_hub.h:46` `int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg);` -- Starts opening url for page socket id on a thread (cfg and all its strings are copied).
-- `generation` (function) `include/ws_hub.h:50` `* previous generation (before wh_close_all) are closed and dropped silently. */ void wh_on_notify(wh_hub *h...`
-- `wh_send` (function) `include/ws_hub.h:54` `int wh_send(wh_hub *h, int id, const void *data, size_t len, int binary);` -- Drains finished opens: success => the connection joins the hub and WH_EV_OPEN is emitted; failure => WH_EV_ERROR...
-- `wh_close` (function) `include/ws_hub.h:58` `void wh_close(wh_hub *h, int id);` -- The page closed socket id: sends a close frame and frees it (also cancels a * pending open for that id: its result...
-- `wh_close_all` (function) `include/ws_hub.h:61` `void wh_close_all(wh_hub *h);` -- The page closed socket id: sends a close frame and frees it (also cancels a * pending open for that id: its result...
-- `wh_poll_fds` (function) `include/ws_hub.h:65` `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap);` -- Fills up to cap pollfds (POLLIN) and the matching page ids for the open * connections.
-- `wh_on_readable` (function) `include/ws_hub.h:70` `void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx);` -- Reads everything pending on socket id without blocking, emitting each complete message; a close frame emits...
-- `wh_count` (function) `include/ws_hub.h:73` `size_t wh_count(const wh_hub *h);` -- Reads everything pending on socket id without blocking, emitting each complete message; a close frame emits...
 
 
 Next: [API_p9.md](API_p9.md)

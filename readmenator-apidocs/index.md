@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 524 modules, 7490 documented entities, documentation coverage 41.4% (3076/7429 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 529 modules, 7570 documented entities, documentation coverage 41.4% (3112/7509 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
+Languages: c (312), h (189), inc (3), js (1), py (19), sh (5)
 
 ## Modules
 
@@ -42,6 +42,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`fuzz/fuzz_dom_debug.c`](modules/fuzz.fuzz_dom_debug.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_download.c`](modules/fuzz.fuzz_download.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_exact_key.c`](modules/fuzz.fuzz_exact_key.c.md) | libFuzzer harness for exact_key (spec/exact_key.md). | 0 | 1 | 50.0% |
+| [`fuzz/fuzz_ext_api.c`](modules/fuzz.fuzz_ext_api.c.md) |  | 1 | 1 | 0.0% |
 | [`fuzz/fuzz_ext_msg.c`](modules/fuzz.fuzz_ext_msg.c.md) |  | 1 | 1 | 0.0% |
 | [`fuzz/fuzz_fb_cmdline.c`](modules/fuzz.fuzz_fb_cmdline.c.md) |  | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_find_text.c`](modules/fuzz.fuzz_find_text.c.md) | libFuzzer harness for find_text (spec/find_text.md). | 0 | 2 | 33.3% |
@@ -165,8 +166,8 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`include/canvas2d.h`](modules/include.canvas2d.h.md) |  | 4 | 47 | 25.0% |
 | [`include/chrome_layout.h`](modules/include.chrome_layout.h.md) |  | 10 | 28 | 53.8% |
 | [`include/compositor.h`](modules/include.compositor.h.md) |  | 5 | 5 | 90.9% |
-| [`include/css.h`](modules/include.css.h.md) |  | 72 | 77 | 72.0% |
-| [`include/css_atrule.h`](modules/include.css_atrule.h.md) |  | 2 | 7 | 70.0% |
+| [`include/css.h`](modules/include.css.h.md) |  | 72 | 79 | 71.7% |
+| [`include/css_atrule.h`](modules/include.css_atrule.h.md) |  | 2 | 8 | 63.6% |
 | [`include/css_box.h`](modules/include.css_box.h.md) |  | 0 | 27 | 0.0% |
 | [`include/css_chain.h`](modules/include.css_chain.h.md) |  | 3 | 10 | 28.6% |
 | [`include/css_color.h`](modules/include.css_color.h.md) |  | 3 | 3 | 42.9% |
@@ -192,6 +193,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`include/dom_debug.h`](modules/include.dom_debug.h.md) |  | 0 | 3 | 75.0% |
 | [`include/download.h`](modules/include.download.h.md) |  | 1 | 7 | 11.1% |
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
+| [`include/ext_api.h`](modules/include.ext_api.h.md) |  | 2 | 17 | 40.0% |
 | [`include/ext_host.h`](modules/include.ext_host.h.md) |  | 3 | 8 | 83.3% |
 | [`include/ext_msg.h`](modules/include.ext_msg.h.md) |  | 10 | 16 | 63.0% |
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) |  | 2 | 15 | 61.1% |
@@ -221,6 +223,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`include/import_map.h`](modules/include.import_map.h.md) |  | 1 | 8 | 30.0% |
 | [`include/input_queue.h`](modules/include.input_queue.h.md) |  | 4 | 17 | 31.8% |
 | [`include/interp.h`](modules/include.interp.h.md) |  | 10 | 11 | 31.8% |
+| [`include/js_adopt.h`](modules/include.js_adopt.h.md) |  | 0 | 4 | 40.0% |
 | [`include/js_canvas.h`](modules/include.js_canvas.h.md) |  | 0 | 2 | 66.7% |
 | [`include/js_crypto.h`](modules/include.js_crypto.h.md) | js_crypto (jcr_) -- crypto.subtle over webcrypto (spec/webcrypto.md). | 0 | 1 | 50.0% |
 | [`include/js_cssom.h`](modules/include.js_cssom.h.md) | js_cssom -- CSSStyleDeclaration objects shaped like Firefox's (spec/js_cssom.md). | 0 | 1 | 100.0% |
@@ -247,7 +250,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`include/js_wasm.h`](modules/include.js_wasm.h.md) |  | 0 | 1 | 0.0% |
 | [`include/js_webauthn.h`](modules/include.js_webauthn.h.md) | js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md). | 0 | 1 | 100.0% |
 | [`include/js_webgl.h`](modules/include.js_webgl.h.md) |  | 0 | 0 | 0.0% |
-| [`include/json_lite.h`](modules/include.json_lite.h.md) |  | 1 | 19 | 71.4% |
+| [`include/json_lite.h`](modules/include.json_lite.h.md) |  | 1 | 20 | 72.7% |
 | [`include/lazy_load.h`](modules/include.lazy_load.h.md) |  | 0 | 0 | 0.0% |
 | [`include/link_nav.h`](modules/include.link_nav.h.md) |  | 6 | 4 | 36.4% |
 | [`include/link_preview.h`](modules/include.link_preview.h.md) |  | 4 | 1 | 16.7% |
@@ -267,7 +270,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`include/net_realm.h`](modules/include.net_realm.h.md) |  | 4 | 5 | 20.0% |
 | [`include/os_sandbox.h`](modules/include.os_sandbox.h.md) |  | 4 | 10 | 46.7% |
 | [`include/page_load.h`](modules/include.page_load.h.md) |  | 4 | 7 | 41.7% |
-| [`include/page_view.h`](modules/include.page_view.h.md) |  | 19 | 110 | 55.4% |
+| [`include/page_view.h`](modules/include.page_view.h.md) |  | 19 | 111 | 55.7% |
 | [`include/pdf_export.h`](modules/include.pdf_export.h.md) |  | 1 | 8 | 30.0% |
 | [`include/perf_trace.h`](modules/include.perf_trace.h.md) |  | 5 | 11 | 52.9% |
 | [`include/popup_link.h`](modules/include.popup_link.h.md) |  | 6 | 9 | 50.0% |
@@ -302,7 +305,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`include/textfield.h`](modules/include.textfield.h.md) |  | 3 | 11 | 53.3% |
 | [`include/tls_impersonate.h`](modules/include.tls_impersonate.h.md) |  | 4 | 18 | 30.4% |
 | [`include/ui.h`](modules/include.ui.h.md) |  | 8 | 11 | 35.0% |
-| [`include/url.h`](modules/include.url.h.md) |  | 3 | 11 | 46.7% |
+| [`include/url.h`](modules/include.url.h.md) |  | 3 | 12 | 50.0% |
 | [`include/url_whatwg.h`](modules/include.url_whatwg.h.md) |  | 5 | 3 | 33.3% |
 | [`include/util.h`](modules/include.util.h.md) | util.h — shared pure helpers (no I/O except where noted). | 0 | 5 | 33.3% |
 | [`include/video_controls.h`](modules/include.video_controls.h.md) |  | 5 | 14 | 55.0% |
@@ -313,7 +316,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`include/webcaps.h`](modules/include.webcaps.h.md) |  | 4 | 3 | 75.0% |
 | [`include/webcrypto.h`](modules/include.webcrypto.h.md) | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | 0 | 25 | 61.5% |
 | [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 27 | 41.7% |
-| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 1 | 14 | 62.5% |
+| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 1 | 19 | 66.7% |
 | [`include/webfont.h`](modules/include.webfont.h.md) |  | 3 | 13 | 17.6% |
 | [`include/webfont_load.h`](modules/include.webfont_load.h.md) |  | 1 | 6 | 25.0% |
 | [`include/wire_identity.h`](modules/include.wire_identity.h.md) | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | 2 | 23 | 46.2% |
@@ -345,7 +348,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`src/chrome_layout.c`](modules/src.chrome_layout.c.md) | chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md | 0 | 17 | 72.2% |
 | [`src/compositor.c`](modules/src.compositor.c.md) |  | 0 | 9 | 60.0% |
 | [`src/css.c`](modules/src.css.c.md) |  | 0 | 95 | 43.8% |
-| [`src/css_atrule.c`](modules/src.css_atrule.c.md) |  | 0 | 4 | 80.0% |
+| [`src/css_atrule.c`](modules/src.css_atrule.c.md) |  | 0 | 5 | 66.7% |
 | [`src/css_box.c`](modules/src.css_box.c.md) |  | 3 | 30 | 44.1% |
 | [`src/css_cascade.c`](modules/src.css_cascade.c.md) |  | 0 | 11 | 33.3% |
 | [`src/css_chain.c`](modules/src.css_chain.c.md) |  | 3 | 19 | 43.5% |
@@ -376,6 +379,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`src/dom_debug.c`](modules/src.dom_debug.c.md) |  | 1 | 2 | 75.0% |
 | [`src/download.c`](modules/src.download.c.md) |  | 0 | 5 | 16.7% |
 | [`src/exact_key.c`](modules/src.exact_key.c.md) |  | 0 | 6 | 85.7% |
+| [`src/ext_api.c`](modules/src.ext_api.c.md) |  | 11 | 8 | 20.0% |
 | [`src/ext_host.c`](modules/src.ext_host.c.md) |  | 3 | 7 | 63.6% |
 | [`src/ext_msg.c`](modules/src.ext_msg.c.md) |  | 0 | 13 | 57.1% |
 | [`src/fb_cmdline.c`](modules/src.fb_cmdline.c.md) |  | 0 | 11 | 66.7% |
@@ -406,6 +410,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`src/import_map.c`](modules/src.import_map.c.md) |  | 4 | 6 | 45.5% |
 | [`src/input_queue.c`](modules/src.input_queue.c.md) |  | 0 | 9 | 60.0% |
 | [`src/interp.c`](modules/src.interp.c.md) |  | 0 | 13 | 71.4% |
+| [`src/js_adopt.c`](modules/src.js_adopt.c.md) |  | 0 | 2 | 33.3% |
 | [`src/js_canvas.c`](modules/src.js_canvas.c.md) |  | 5 | 4 | 40.0% |
 | [`src/js_crypto.c`](modules/src.js_crypto.c.md) | js_crypto -- crypto.subtle over the webcrypto primitives (spec/webcrypto.md). | 0 | 2 | 33.3% |
 | [`src/js_css_props.inc`](modules/src.js_css_props.inc.md) |  | 0 | 4 | 20.0% |
@@ -414,7 +419,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`src/js_custom_elements.h`](modules/src.js_custom_elements.h.md) | Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the document facade. | 0 | 1 | 50.0% |
 | [`src/js_doc_all.c`](modules/src.js_doc_all.c.md) |  | 0 | 1 | 0.0% |
 | [`src/js_dom.c`](modules/src.js_dom.c.md) |  | 1 | 28 | 10.0% |
-| [`src/js_dom_ext.c`](modules/src.js_dom_ext.c.md) |  | 0 | 12 | 0.0% |
+| [`src/js_dom_ext.c`](modules/src.js_dom_ext.c.md) |  | 0 | 13 | 0.0% |
 | [`src/js_dom_ext.h`](modules/src.js_dom_ext.h.md) | Private to js_dom.c / js_dom_ext.c: installs the DOM Standard extras (tree | 0 | 1 | 50.0% |
 | [`src/js_dom_internal.h`](modules/src.js_dom_internal.h.md) | Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): the context accessors every native needs. | 0 | 3 | 50.0% |
 | [`src/js_embed.c`](modules/src.js_embed.c.md) |  | 0 | 4 | 40.0% |
@@ -446,7 +451,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`src/js_webauthn.c`](modules/src.js_webauthn.c.md) |  | 0 | 1 | 50.0% |
 | [`src/js_webgl.c`](modules/src.js_webgl.c.md) |  | 3 | 1 | 0.0% |
 | [`src/js_webgl_consts.h`](modules/src.js_webgl_consts.h.md) | WebGL constants (generated once from the GLES 2/3 headers plus the WebGL-only names). | 0 | 0 | 100.0% |
-| [`src/json_lite.c`](modules/src.json_lite.c.md) |  | 5 | 14 | 60.0% |
+| [`src/json_lite.c`](modules/src.json_lite.c.md) |  | 5 | 15 | 61.9% |
 | [`src/link_nav.c`](modules/src.link_nav.c.md) |  | 0 | 2 | 33.3% |
 | [`src/link_preview.c`](modules/src.link_preview.c.md) | link_preview -- the status-strip description of a hovered link (spec/link_preview.md). | 1 | 1 | 66.7% |
 | [`src/link_sheets.c`](modules/src.link_sheets.c.md) |  | 1 | 10 | 50.0% |
@@ -502,10 +507,10 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`src/svg_render.c`](modules/src.svg_render.c.md) | svg_render — inline <svg> markup -> a bounded list of geometric shapes. | 6 | 7 | 42.9% |
 | [`src/tab.c`](modules/src.tab.c.md) |  | 0 | 57 | 53.4% |
 | [`src/tab_child.c`](modules/src.tab_child.c.md) |  | 0 | 24 | 44.0% |
-| [`src/tab_child_css.c`](modules/src.tab_child_css.c.md) |  | 0 | 6 | 14.3% |
-| [`src/tab_child_ev.c`](modules/src.tab_child_ev.c.md) |  | 0 | 13 | 42.9% |
+| [`src/tab_child_css.c`](modules/src.tab_child_css.c.md) |  | 0 | 8 | 33.3% |
+| [`src/tab_child_ev.c`](modules/src.tab_child_ev.c.md) |  | 0 | 14 | 46.7% |
 | [`src/tab_child_js.c`](modules/src.tab_child_js.c.md) |  | 0 | 16 | 29.4% |
-| [`src/tab_internal.h`](modules/src.tab_internal.h.md) |  | 10 | 94 | 32.4% |
+| [`src/tab_internal.h`](modules/src.tab_internal.h.md) |  | 10 | 97 | 33.3% |
 | [`src/tab_parent.c`](modules/src.tab_parent.c.md) |  | 0 | 38 | 23.1% |
 | [`src/table_layout.c`](modules/src.table_layout.c.md) | table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md. | 0 | 2 | 66.7% |
 | [`src/text_case.c`](modules/src.text_case.c.md) |  | 0 | 5 | 50.0% |
@@ -513,7 +518,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`src/textfield.c`](modules/src.textfield.c.md) |  | 0 | 12 | 46.2% |
 | [`src/tls_impersonate.c`](modules/src.tls_impersonate.c.md) |  | 2 | 7 | 10.0% |
 | [`src/ui_layout.c`](modules/src.ui_layout.c.md) |  | 0 | 3 | 50.0% |
-| [`src/url.c`](modules/src.url.c.md) |  | 0 | 17 | 22.2% |
+| [`src/url.c`](modules/src.url.c.md) |  | 0 | 19 | 25.0% |
 | [`src/url_whatwg.c`](modules/src.url_whatwg.c.md) | url_whatwg -- see include/url_whatwg.h and spec/url_whatwg.md. | 3 | 5 | 66.7% |
 | [`src/video_controls.c`](modules/src.video_controls.c.md) |  | 0 | 9 | 70.0% |
 | [`src/video_pick.c`](modules/src.video_pick.c.md) | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored in src ("[object Object]", blob:, javascript:) is not a video. | 0 | 3 | 75.0% |
@@ -523,7 +528,7 @@ Languages: c (309), h (187), inc (3), js (1), py (19), sh (5)
 | [`src/webcaps.c`](modules/src.webcaps.c.md) |  | 0 | 5 | 16.7% |
 | [`src/webcrypto.c`](modules/src.webcrypto.c.md) | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | 0 | 21 | 68.2% |
 | [`src/webext.c`](modules/src.webext.c.md) | --- small helpers --- | 2 | 24 | 48.1% |
-| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 7 | 17 | 44.0% |
+| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 9 | 22 | 53.1% |
 | [`src/webfont.c`](modules/src.webfont.c.md) |  | 0 | 6 | 0.0% |
 | [`src/webfont_load.c`](modules/src.webfont_load.c.md) |  | 4 | 5 | 60.0% |
 | [`src/wire_h2.c`](modules/src.wire_h2.c.md) |  | 0 | 5 | 16.7% |

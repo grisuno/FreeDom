@@ -180,6 +180,15 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `LLVMFuzzerTestOneInput` (function, line 22) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/exact_key.h`
 
+## fuzz/fuzz_ext_api.c
+- Layer: presentation
+- Language: c
+- Symbols:
+  - `kv` (struct, line 24)
+  - `run` (function, line 26) `static char *run(xa_state *s, const char *c)`
+  - `LLVMFuzzerTestOneInput` (function, line 36) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+- Depends on: `include/css.h`, `include/ext_api.h`, `include/json_lite.h`
+
 ## fuzz/fuzz_ext_msg.c
 - Layer: utility
 - Language: c
@@ -484,11 +493,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `check_value` (function, line 10) `static void check_value(const char *v)`
   - `LLVMFuzzerTestOneInput` (function, line 19) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/req_meta.h`
-
-## fuzz/fuzz_request_headers.c
-- Layer: utility
-- Language: c
-- Depends on: `include/request_policy.h`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

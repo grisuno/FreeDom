@@ -740,6 +740,32 @@ static void test_history_target_bad_args(void **state) {
     assert_int_equal(url_history_target("about:blank", "x", out, sizeof out), URL_ERR_NOT_HTTPS);
 }
 
+/* moz-extension: an extension's own package, nothing else (spec/ext_background.md). */
+static void test_resolve_extension(void **state) {
+    (void)state;
+    char o[256];
+    const char *b = "moz-extension://ext@x/js/background.js";
+    assert_int_equal(url_is_extension(b), 1);
+    assert_int_equal(url_is_extension("https://a.test/"), 0);
+    assert_int_equal(url_resolve_extension(b, "./ext.js", o, sizeof o), URL_OK);
+    assert_string_equal(o, "moz-extension://ext@x/js/ext.js");
+    assert_int_equal(url_resolve_extension(b, "../rulesets/a.json?x=1", o, sizeof o), URL_OK);
+    assert_string_equal(o, "moz-extension://ext@x/rulesets/a.json?x=1");
+    assert_int_equal(url_resolve_extension(b, "/lib/x.js", o, sizeof o), URL_OK);
+    assert_string_equal(o, "moz-extension://ext@x/lib/x.js");
+    assert_int_equal(url_resolve_extension(b, "../../../../etc/passwd", o, sizeof o), URL_OK);
+    assert_string_equal(o, "moz-extension://ext@x/etc/passwd");          /* clamped at the root */
+    assert_int_equal(url_resolve_extension(b, "moz-extension://ext@x/a.js", o, sizeof o), URL_OK);
+    assert_string_equal(o, "moz-extension://ext@x/a.js");
+    /* another extension, the network, or no authority: refused */
+    assert_int_not_equal(url_resolve_extension(b, "moz-extension://other@x/a.js", o, sizeof o), URL_OK);
+    assert_int_not_equal(url_resolve_extension(b, "https://evil.test/a.js", o, sizeof o), URL_OK);
+    assert_int_not_equal(url_resolve_extension(b, "//evil.test/a.js", o, sizeof o), URL_OK);
+    assert_int_not_equal(url_resolve_extension("https://a.test/", "x.js", o, sizeof o), URL_OK);
+    assert_int_not_equal(url_resolve_extension("moz-extension:///x", "x.js", o, sizeof o), URL_OK);
+    assert_int_not_equal(url_resolve_extension(b, "a.js", o, 20), URL_OK);   /* overflow */
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_is_https),
@@ -792,6 +818,7 @@ int main(void) {
         cmocka_unit_test(test_history_target_cross_origin_rejected),
         cmocka_unit_test(test_history_target_file_query_fragment_only),
         cmocka_unit_test(test_history_target_bad_args),
+        cmocka_unit_test(test_resolve_extension),
     };
     int r1 = cmocka_run_group_tests(tests, NULL, NULL);
     int r2 = cmocka_run_group_tests(extract_tests, NULL, NULL);

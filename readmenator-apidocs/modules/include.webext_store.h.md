@@ -1,11 +1,11 @@
 # `include/webext_store.h`
 
-> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 62.5% | [API index](../index.md)
+> Source: [include/webext_store.h:1](../../include/webext_store.h#L1) | language `h` | coverage 66.7% | [API index](../index.md)
 
 ## Contents
 
 - **Type Aliases:** [`wxs_store`](#wxs_store)
-- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free), [`wxs_ext_id`](#wxs_ext_id), [`none`](#none)
+- **Functions:** [`wxs_load_root`](#wxs_load_root), [`wxs_load_dirs`](#wxs_load_dirs), [`wxs_count`](#wxs_count), [`wxs_id`](#wxs_id), [`wxs_name`](#wxs_name), [`wxs_bundle_for`](#wxs_bundle_for), [`wxs_styles`](#wxs_styles), [`make`](#make), [`wxs_redirect_body`](#wxs_redirect_body), [`wxs_mime_of`](#wxs_mime_of), [`wxs_net_rule_count`](#wxs_net_rule_count), [`wxs_free`](#wxs_free), [`wxs_set_dynamic`](#wxs_set_dynamic), [`wxs_ext_applies`](#wxs_ext_applies), [`wxs_manifest_json`](#wxs_manifest_json), [`wxs_read`](#wxs_read), [`wxs_bg_doc`](#wxs_bg_doc), [`wxs_ext_id`](#wxs_ext_id), [`none`](#none)
 
 ## Type Aliases
 
@@ -90,6 +90,8 @@ size_t wxs_count(const wxs_store *s);
 | `s` | `wxs_store *` |  |  |
 
 **Returns:** `size_t`
+
+*Called by:* [`xh_group_start`](src.ext_host.c.md#xh_group_start)
 
 ---
 
@@ -299,11 +301,138 @@ Idempotent on NULL.
 
 ---
 
+<a id="wxs_set_dynamic"></a>
+
+### `wxs_set_dynamic`
+
+`function` | [include/webext_store.h:69](../../include/webext_store.h#L69)
+
+```c
+int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);
+```
+
+Replaces extension ext's run-time content scripts (scripting.registerContentScripts) with scripts, a JSON array in the manifest's content_scripts shape; their files are read now from the package.
+
+Later wxs_bundle_for/wxs_styles include them. 0, or -1 (nothing changed). Thread-safe against bundle building.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+| `scripts` | `char *` |  |  |
+| `len` | `size_t` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="wxs_ext_applies"></a>
+
+### `wxs_ext_applies`
+
+`function` | [include/webext_store.h:73](../../include/webext_store.h#L73)
+
+```c
+int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);
+```
+
+1 when extension ext injects at least one content script (manifest or registered) into a document at url: the parent's own test of who may speak for ext from that window.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+| `url` | `char *` |  |  |
+| `is_frame` | `int` |  |  |
+
+**Returns:** `int`
+
+---
+
+<a id="wxs_manifest_json"></a>
+
+### `wxs_manifest_json`
+
+`function` `const` | [include/webext_store.h:76](../../include/webext_store.h#L76)
+
+```c
+const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);
+```
+
+ext's manifest as canonical JSON (borrowed), or NULL.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+---
+
+<a id="wxs_read"></a>
+
+### `wxs_read`
+
+`function` | [include/webext_store.h:78](../../include/webext_store.h#L78)
+
+```c
+char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+| `path` | `char *` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+---
+
+<a id="wxs_bg_doc"></a>
+
+### `wxs_bg_doc`
+
+`function` | [include/webext_store.h:83](../../include/webext_store.h#L83)
+
+```c
+char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);
+```
+
+The generated background page of extension ext: a blank document, plus one module script per background file when the background is an ES module (loaded from moz-extension://<id>/...).
+
+Owned; NULL on OOM or a bad index.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `wxs_store *` |  |  |
+| `ext` | `size_t` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+*Called by:* [`xh_group_start`](src.ext_host.c.md#xh_group_start)
+
+---
+
 <a id="wxs_ext_id"></a>
 
 ### `wxs_ext_id`
 
-`function` `const` | [include/webext_store.h:62](../../include/webext_store.h#L62)
+`function` `const` | [include/webext_store.h:86](../../include/webext_store.h#L86)
 
 ```c
 const char *wxs_ext_id(const wxs_store *s, size_t ext);
@@ -320,13 +449,15 @@ The id of extension ext, or NULL.
 
 **Returns:** `char *`
 
+*Called by:* [`xh_group_start`](src.ext_host.c.md#xh_group_start)
+
 ---
 
 <a id="none"></a>
 
 ### `none`
 
-`function` | [include/webext_store.h:65](../../include/webext_store.h#L65)
+`function` | [include/webext_store.h:89](../../include/webext_store.h#L89)
 
 ```c
 * when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len);

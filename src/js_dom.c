@@ -401,6 +401,7 @@ static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,
 #include "js_event_target.h"
 #include "js_idl.h"
 #include "js_inner_text.h"
+#include "js_adopt.h"
 #include "js_reflect.h"
 #include "js_url.h"
 #include "js_custom_elements.h"
@@ -2104,6 +2105,7 @@ jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque) {
     if (jdx_install(jsctx) != 0) return JD_ERR_INTERNAL;
     if (jrf_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jit_install(ctx) != 0) return JD_ERR_INTERNAL;
+    if (jad_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jda_install(ctx) != 0) return JD_ERR_INTERNAL;
     if (jcso_install(ctx) != 0) return JD_ERR_INTERNAL;
     /* Custom Elements last: it replaces document.createElement and the HTMLElement stub. */

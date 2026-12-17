@@ -1,12 +1,12 @@
 # `include/css_atrule.h`
 
-> Source: [include/css_atrule.h:1](../../include/css_atrule.h#L1) | language `h` | coverage 70.0% | [API index](../index.md)
+> Source: [include/css_atrule.h:1](../../include/css_atrule.h#L1) | language `h` | coverage 63.6% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`car_ops`](#car_ops), [`car_layers`](#car_layers)
 - **Functions:** [`car_supports`](#car_supports), [`car_layer_rank`](#car_layer_rank), [`car_effective_spec`](#car_effective_spec)
-- **Macros:** [`CAR_MAX_DEPTH`](#car_max_depth), [`CAR_MAX_LAYERS`](#car_max_layers), [`CAR_LAYER_NAME_MAX`](#car_layer_name_max), [`CAR_INLINE_SPEC`](#car_inline_spec)
+- **Macros:** [`CAR_MAX_DEPTH`](#car_max_depth), [`CAR_MAX_LAYERS`](#car_max_layers), [`CAR_LAYER_NAME_MAX`](#car_layer_name_max), [`CAR_INLINE_SPEC`](#car_inline_spec), [`CAR_LAYER_USER`](#car_layer_user)
 
 ## Type Diagram
 
@@ -25,7 +25,7 @@ classDiagram
 
 ### `car_ops`
 
-`struct` | [include/css_atrule.h:22](../../include/css_atrule.h#L22)
+`struct` | [include/css_atrule.h:23](../../include/css_atrule.h#L23)
 
 ```c
 typedef struct car_ops
@@ -41,7 +41,7 @@ Nonzero = supported.
 
 ### `car_layers`
 
-`struct` | [include/css_atrule.h:31](../../include/css_atrule.h#L31)
+`struct` | [include/css_atrule.h:32](../../include/css_atrule.h#L32)
 
 ```c
 typedef struct car_layers
@@ -55,7 +55,7 @@ typedef struct car_layers
 
 ### `car_supports`
 
-`function` | [include/css_atrule.h:29](../../include/css_atrule.h#L29)
+`function` | [include/css_atrule.h:30](../../include/css_atrule.h#L30)
 
 ```c
 int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);
@@ -82,7 +82,7 @@ Evaluates the @supports prelude s[a,b).
 
 ### `car_layer_rank`
 
-`function` | [include/css_atrule.h:40](../../include/css_atrule.h#L40)
+`function` | [include/css_atrule.h:41](../../include/css_atrule.h#L41)
 
 ```c
 int car_layer_rank(car_layers *L, const char *name, size_t len);
@@ -108,7 +108,7 @@ A name at/over CAR_LAYER_NAME_MAX, or a full registry, maps to CAR_MAX_LAYERS.
 
 ### `car_effective_spec`
 
-`function` | [include/css_atrule.h:44](../../include/css_atrule.h#L44)
+`function` | [include/css_atrule.h:45](../../include/css_atrule.h#L45)
 
 ```c
 int car_effective_spec(int spec, int layer, int important);
@@ -183,5 +183,17 @@ distinct named/anonymous layers per sheet
 ```
 
 bytes of a full dotted layer name, exclusive
+
+---
+
+<a id="car_layer_user"></a>
+
+### `CAR_LAYER_USER`
+
+`macro` | [include/css_atrule.h:19](../../include/css_atrule.h#L19)
+
+```c
+#define CAR_LAYER_USER
+```
 
 ---

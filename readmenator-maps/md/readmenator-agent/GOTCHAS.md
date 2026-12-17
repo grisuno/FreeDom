@@ -4,40 +4,40 @@
 
 These files have the most connections. Changes here have high blast radius.
 
-- `gui/bui_window.h` (score: 181.60, imported by 1 files)
-- `src/tab_internal.h` (score: 112.80, imported by 6 files)
-- `include/css.h` (score: 105.00, imported by 42 files)
+- `gui/bui_window.h` (score: 183.60, imported by 1 files)
+- `src/tab_internal.h` (score: 113.10, imported by 6 files)
+- `include/css.h` (score: 109.20, imported by 44 files)
 - `gui/bui_shared.h` (score: 102.20, imported by 29 files)
-- `include/js_sandbox.h` (score: 77.80, imported by 37 files)
+- `include/js_sandbox.h` (score: 79.80, imported by 38 files)
+- `src/freedom.c` (score: 71.10)
 - `src/page_view_internal.h` (score: 70.10, imported by 8 files)
 - `src/css_internal.h` (score: 67.80, imported by 6 files)
-- `src/freedom.c` (score: 67.00)
 - `include/html_parse.h` (score: 58.60, imported by 28 files)
 
 ## Blast Radius (change impact)
 
 Editing these files can break the listed number of dependents. Run their tests after any change.
 
-- `include/page_view.h` -- 17 direct, 78 total dependents
 - `include/css_decl.h` -- 12 direct, 69 total dependents
 - `include/freedom_config.h` -- 15 direct, 68 total dependents
 - `include/flex_layout.h` -- 13 direct, 67 total dependents
-- `include/mse_store.h` -- 4 direct, 63 total dependents
-- `include/mse_wire.h` -- 6 direct, 60 total dependents
+- `include/mse_store.h` -- 4 direct, 64 total dependents
+- `include/mse_wire.h` -- 6 direct, 61 total dependents
 - `include/box_style.h` -- 12 direct, 59 total dependents
-- `include/dom.h` -- 25 direct, 58 total dependents
 - `include/req_meta.h` -- 10 direct, 58 total dependents
-- `include/input_queue.h` -- 4 direct, 56 total dependents
+- `include/input_queue.h` -- 4 direct, 57 total dependents
+- `include/scroll_req.h` -- 6 direct, 57 total dependents
+- `include/anti_fp.h` -- 8 direct, 55 total dependents
 
 ## Hotspots (complexity + centrality)
 
 - `gui/bui_window.h` -- complexity: 0.2, centrality: 1.0, combined: 0.7
 - `gui/bui_shared.h` -- complexity: 1.0, centrality: 0.2, combined: 0.5
-- `src/tab_internal.h` -- complexity: 0.3, centrality: 0.6, combined: 0.4
+- `src/tab_internal.h` -- complexity: 0.3, centrality: 0.5, combined: 0.4
 - `src/page_view_internal.h` -- complexity: 0.5, centrality: 0.3, combined: 0.3
 - `src/css_internal.h` -- complexity: 0.5, centrality: 0.2, combined: 0.3
 - `include/css.h` -- complexity: 0.4, centrality: 0.2, combined: 0.3
-- `src/freedom.c` -- complexity: 0.1, centrality: 0.3, combined: 0.2
+- `src/freedom.c` -- complexity: 0.1, centrality: 0.4, combined: 0.3
 - `src/js_dom.c` -- complexity: 0.2, centrality: 0.2, combined: 0.2
 - `include/page_view.h` -- complexity: 0.3, centrality: 0.1, combined: 0.2
 - `src/secure_fetch.c` -- complexity: 0.2, centrality: 0.1, combined: 0.2

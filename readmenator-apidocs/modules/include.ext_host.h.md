@@ -77,7 +77,7 @@ A message a background produced; data == NULL means that background is gone (cra
 `function` | [include/ext_host.h:32](../../include/ext_host.h#L32)
 
 ```c
-xh_group *xh_group_start(const wxs_store *s);
+xh_group *xh_group_start(const wxs_store *s, int verbose);
 ```
 
 Starts a host for every extension of s that has a background.
@@ -89,6 +89,7 @@ The store must outlive the group. Returns NULL when there is none (or on OOM).
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `s` | `wxs_store *` |  |  |
+| `verbose` | `int` |  |  |
 
 **Returns:** `xh_group *`
 

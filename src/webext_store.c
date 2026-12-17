@@ -2,6 +2,7 @@
 #include "webext_store.h"
 
 #include <dirent.h>
+#include <pthread.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -24,6 +25,13 @@ typedef struct wxs_entry {
     wxs_file *css, *js;    /* parallel to the manifest entry's css/js lists */
 } wxs_entry;
 
+/* Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip
+ * package (spec/webext.md section 8). Every read goes through src_read. */
+typedef struct wxs_src {
+    int         dfd;   /* -1 for a package */
+    zr_archive *zip;
+} wxs_src;
+
 typedef struct wxs_ext {
     wx_manifest m;
     char       *display_name;
@@ -34,15 +42,27 @@ typedef struct wxs_ext {
     wxs_file   *war_body;
     size_t      nwar;
     wxs_file   *bg;        /* parallel to m.bg_scripts; NULL: no background */
+    wxs_src     src;       /* kept open: a background and its registrations read files later */
+    char       *pkg;       /* the package bytes the archive borrows; NULL for a directory */
 } wxs_ext;
 
 #define WXS_MAX_RULES_FILE ((size_t)(16u * 1024u * 1024u))
 #define WXS_MAX_REDIRECTS  256u
 
+/* Content scripts an extension registered at run time (scripting.registerContentScripts): a
+ * second manifest-shaped layer, replaced whole under dmu (bundles are built on other threads). */
+typedef struct wxs_dyn {
+    wx_manifest m;
+    wxs_entry  *entries;
+    int         on;
+} wxs_dyn;
+
 struct wxs_store {
-    wxs_ext    *e;
-    size_t      n;
-    dnr_engine *dnr;
+    wxs_ext        *e;
+    size_t          n;
+    dnr_engine     *dnr;
+    wxs_dyn        *dyn;   /* WX_MAX_EXTS */
+    pthread_mutex_t dmu;
 };
 
 /* Opens rel (a wx_path_ok path) beneath dirfd without following any symlink, and reads it
@@ -92,13 +112,6 @@ static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len) {
     return buf;
 }
 
-/* Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip
- * package (spec/webext.md section 8). Every read goes through src_read. */
-typedef struct wxs_src {
-    int         dfd;   /* -1 for a package */
-    zr_archive *zip;
-} wxs_src;
-
 static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len) {
     *len = 0;
     if (s->zip == NULL) return read_beneath(s->dfd, rel, cap, len);
@@ -114,12 +127,25 @@ static void files_free(wxs_file *f, size_t n) {
     free(f);
 }
 
-static void ext_free(wxs_ext *x) {
-    for (size_t i = 0; x->entries != NULL && i < x->m.n_scripts; ++i) {
-        files_free(x->entries[i].css, x->m.scripts[i].css.n);
-        files_free(x->entries[i].js, x->m.scripts[i].js.n);
+static void src_close(wxs_src *src, char *pkg);
+
+static void entries_free(wxs_entry *en, const wx_manifest *m) {
+    for (size_t i = 0; en != NULL && i < m->n_scripts; ++i) {
+        files_free(en[i].css, m->scripts[i].css.n);
+        files_free(en[i].js, m->scripts[i].js.n);
     }
-    free(x->entries);
+    free(en);
+}
+
+static void dyn_free(wxs_dyn *d) {
+    if (!d->on) return;
+    entries_free(d->entries, &d->m);
+    wx_manifest_free(&d->m);
+    memset(d, 0, sizeof *d);
+}
+
+static void ext_free(wxs_ext *x) {
+    entries_free(x->entries, &x->m);
     for (size_t i = 0; i < x->nwar; ++i) { free(x->war[i]); free(x->war_body[i].data); }
     free(x->war);
     free(x->war_body);
@@ -127,7 +153,9 @@ static void ext_free(wxs_ext *x) {
     wx_manifest_free(&x->m);
     free(x->display_name);
     free(x->meta);
+    if (x->src.dfd >= 0 || x->src.zip != NULL) src_close(&x->src, x->pkg);
     memset(x, 0, sizeof *x);
+    x->src.dfd = -1;
 }
 
 static wxs_file *read_list(const wxs_src *src, const wx_list *l) {
@@ -235,6 +263,7 @@ static void load_dnr(wxs_store *s, const wxs_src *src, const char *name, int ext
 
 static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x) {
     memset(x, 0, sizeof *x);
+    x->src.dfd = -1;
     wxs_src src;
     char *pkg = NULL;
     char stem[256];
@@ -280,11 +309,19 @@ static int load_one(wxs_store *s, int rootfd, const char *name, wxs_ext *x) {
             x->entries[i].css = x->entries[i].js = NULL;
         }
     }
-    x->bg = read_list(&src, &x->m.bg_scripts);
-    if (x->m.bg_scripts.n > 0 && x->bg == NULL)
+    x->bg = x->m.bg_module ? NULL : read_list(&src, &x->m.bg_scripts);
+    if (x->m.bg_module) {   /* modules load by URL from the package; check they are there */
+        for (size_t i = 0; x->m.bg_module && i < x->m.bg_scripts.n; ++i) {
+            size_t n = 0;
+            char *t = src_read(&src, x->m.bg_scripts.v[i], WX_MAX_FILE_BYTES, &n);
+            if (t == NULL) { fprintf(stderr, "freedom: extension '%s': background module %s unreadable, no background\n", name, x->m.bg_scripts.v[i]); x->m.bg_module = 0; }
+            free(t);
+        }
+    } else if (x->m.bg_scripts.n > 0 && x->bg == NULL)
         fprintf(stderr, "freedom: extension '%s': a background script is unreadable, no background\n", name);
     load_dnr(s, &src, name, (int)s->n, x);
-    src_close(&src, pkg);
+    x->src = src;
+    x->pkg = pkg;
     return 0;
 }
 
@@ -317,7 +354,10 @@ static wxs_store *store_new(void) {
     if (s == NULL) return NULL;
     s->e = (wxs_ext *)calloc(WX_MAX_EXTS, sizeof *s->e);
     s->dnr = dnr_new();
-    if (s->e == NULL || s->dnr == NULL) { free(s->e); dnr_free(s->dnr); free(s); return NULL; }
+    s->dyn = (wxs_dyn *)calloc(WX_MAX_EXTS, sizeof *s->dyn);
+    if (s->e == NULL || s->dnr == NULL || s->dyn == NULL || pthread_mutex_init(&s->dmu, NULL) != 0) {
+        free(s->e); free(s->dyn); dnr_free(s->dnr); free(s); return NULL;
+    }
     return s;
 }
 
@@ -346,39 +386,105 @@ size_t wxs_count(const wxs_store *s) { return s ? s->n : 0; }
 const char *wxs_id(const wxs_store *s, size_t i) { return (s && i < s->n) ? s->e[i].m.id : NULL; }
 const char *wxs_name(const wxs_store *s, size_t i) { return (s && i < s->n) ? s->e[i].display_name : NULL; }
 
+/* The scripts of one layer (manifest or registered) that apply to url, into b. b NULL: only
+ * reports (1) whether any of them applies (css_only: and carries CSS). Returns -1 on OOM. */
+static int add_layer(wx_buf *b, uint16_t ext, const wx_manifest *m, const wxs_entry *entries,
+                     const char *url, int is_frame, int *any, int css_only) {
+    for (size_t k = 0; entries != NULL && k < m->n_scripts; ++k) {
+        const wx_cscript *c = &m->scripts[k];
+        const wxs_entry *en = &entries[k];
+        if ((c->css.n > 0 && en->css == NULL) || (c->js.n > 0 && en->js == NULL)) continue;
+        if (!wx_cscript_applies(c, url, is_frame)) continue;
+        if (b == NULL) { if (!css_only || c->css.n > 0) return 1; continue; }
+        for (size_t f = 0; f < c->css.n; ++f, *any = 1)
+            if (wx_buf_add(b, WX_ITEM_CSS, WX_RUN_START, ext, en->css[f].data, en->css[f].len) != 0) return -1;
+        for (size_t f = 0; f < c->js.n; ++f, *any = 1)
+            if (wx_buf_add(b, WX_ITEM_JS, c->run_at, ext, en->js[f].data, en->js[f].len) != 0) return -1;
+    }
+    return 0;
+}
+
 uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len) {
     if (len) *len = 0;
     if (s == NULL || url == NULL || s->n == 0) return NULL;
     wx_buf b;
     wx_buf_init(&b);
+    pthread_mutex_lock((pthread_mutex_t *)&s->dmu);
     for (size_t i = 0; i < s->n; ++i) {
         const wxs_ext *x = &s->e[i];
+        const wxs_dyn *d = &s->dyn[i];
         uint32_t c0;
         size_t mark = wx_buf_mark(&b, &c0);
         uint16_t ext = (uint16_t)i;
         int any = 0, ok = wx_buf_add(&b, WX_ITEM_META, WX_RUN_IDLE, ext, x->meta, x->meta_len) == 0;
-        for (size_t k = 0; ok && k < x->m.n_scripts; ++k) {
-            const wx_cscript *c = &x->m.scripts[k];
-            const wxs_entry *en = &x->entries[k];
-            if ((c->css.n > 0 && en->css == NULL) || (c->js.n > 0 && en->js == NULL)) continue;
-            if (!wx_cscript_applies(c, url, is_frame)) continue;
-            for (size_t f = 0; ok && f < c->css.n; ++f, any = 1)
-                ok = wx_buf_add(&b, WX_ITEM_CSS, WX_RUN_START, ext, en->css[f].data, en->css[f].len) == 0;
-            for (size_t f = 0; ok && f < c->js.n; ++f, any = 1)
-                ok = wx_buf_add(&b, WX_ITEM_JS, c->run_at, ext, en->js[f].data, en->js[f].len) == 0;
-        }
+        ok = ok && add_layer(&b, ext, &x->m, x->entries, url, is_frame, &any, 0) == 0;
+        ok = ok && (!d->on || add_layer(&b, ext, &d->m, d->entries, url, is_frame, &any, 0) == 0);
         if (!ok || !any) wx_buf_rollback(&b, mark, c0);
     }
+    pthread_mutex_unlock((pthread_mutex_t *)&s->dmu);
     return wx_buf_take(&b, len);
 }
 
 int wxs_styles(const wxs_store *s, const char *url, int is_frame) {
     if (s == NULL || url == NULL) return 0;
-    for (size_t i = 0; i < s->n; ++i)
-        for (size_t k = 0; k < s->e[i].m.n_scripts; ++k) {
-            const wx_cscript *c = &s->e[i].m.scripts[k];
-            if (c->css.n > 0 && s->e[i].entries[k].css != NULL && wx_cscript_applies(c, url, is_frame)) return 1;
-        }
+    int yes = 0;
+    pthread_mutex_lock((pthread_mutex_t *)&s->dmu);
+    for (size_t i = 0; i < s->n && !yes; ++i)
+        yes = add_layer(NULL, 0, &s->e[i].m, s->e[i].entries, url, is_frame, NULL, 1) == 1
+              || (s->dyn[i].on && add_layer(NULL, 0, &s->dyn[i].m, s->dyn[i].entries, url, is_frame, NULL, 1) == 1);
+    pthread_mutex_unlock((pthread_mutex_t *)&s->dmu);
+    return yes;
+}
+
+int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame) {
+    if (s == NULL || url == NULL || ext >= s->n || ext > 0xffff) return 0;
+    pthread_mutex_lock((pthread_mutex_t *)&s->dmu);
+    int yes = add_layer(NULL, 0, &s->e[ext].m, s->e[ext].entries, url, is_frame, NULL, 0) == 1
+              || (s->dyn[ext].on && add_layer(NULL, 0, &s->dyn[ext].m, s->dyn[ext].entries, url, is_frame, NULL, 0) == 1);
+    pthread_mutex_unlock((pthread_mutex_t *)&s->dmu);
+    return yes;
+}
+
+const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len) {
+    if (len) *len = 0;
+    if (s == NULL || ext >= s->n || s->e[ext].m.json == NULL) return NULL;
+    if (len) *len = s->e[ext].m.json_len;
+    return s->e[ext].m.json;
+}
+
+int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len) {
+    if (s == NULL || ext >= s->n || scripts == NULL || len > WX_MAX_MANIFEST - 128) return -1;
+    jsl_doc *chk = jsl_parse(scripts, len, 0);   /* the whole text must be one array */
+    int arr = chk != NULL && jsl_type_of(chk, jsl_root(chk)) == JSL_ARRAY;
+    jsl_free(chk);
+    if (!arr) return -1;
+    const wxs_ext *x = &s->e[ext];
+    static const char pre[] = "{\"manifest_version\":3,\"name\":\"r\",\"version\":\"1\",\"content_scripts\":";
+    char *t = (char *)malloc(sizeof pre + len + 2);
+    if (t == NULL) return -1;
+    memcpy(t, pre, sizeof pre - 1);
+    memcpy(t + sizeof pre - 1, scripts, len);
+    t[sizeof pre - 1 + len] = '}';
+    wxs_dyn d;
+    memset(&d, 0, sizeof d);
+    wx_status st = wx_manifest_parse(t, sizeof pre + len, x->m.id, &d.m);
+    free(t);
+    if (st != WX_OK) return -1;
+    d.on = 1;
+    if (d.m.n_scripts > 0 && (d.entries = (wxs_entry *)calloc(d.m.n_scripts, sizeof *d.entries)) == NULL) {
+        dyn_free(&d);
+        return -1;
+    }
+    for (size_t i = 0; i < d.m.n_scripts; ++i) {   /* unreadable files: that script is off */
+        const wx_cscript *c = &d.m.scripts[i];
+        d.entries[i].css = read_list(&x->src, &c->css);
+        d.entries[i].js = read_list(&x->src, &c->js);
+    }
+    pthread_mutex_lock(&s->dmu);
+    wxs_dyn old = s->dyn[ext];
+    s->dyn[ext] = d;
+    pthread_mutex_unlock(&s->dmu);
+    dyn_free(&old);
     return 0;
 }
 
@@ -432,8 +538,10 @@ size_t wxs_net_rule_count(const wxs_store *s) { return s ? dnr_rule_count(s->dnr
 
 void wxs_free(wxs_store *s) {
     if (s == NULL) return;
-    for (size_t i = 0; i < s->n; ++i) ext_free(&s->e[i]);
+    for (size_t i = 0; i < s->n; ++i) { ext_free(&s->e[i]); dyn_free(&s->dyn[i]); }
     free(s->e);
+    free(s->dyn);
+    pthread_mutex_destroy(&s->dmu);
     dnr_free(s->dnr);
     free(s);
 }
@@ -443,16 +551,61 @@ const char *wxs_ext_id(const wxs_store *s, size_t ext) {
     return (s != NULL && ext < s->n) ? s->e[ext].m.id : NULL;
 }
 
+char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len) {
+    if (len != NULL) *len = 0;
+    if (s == NULL || ext >= s->n || path == NULL || len == NULL) return NULL;
+    while (*path == '/') ++path;
+    const wxs_ext *x = &s->e[ext];
+    if (x->src.dfd < 0 && x->src.zip == NULL) return NULL;
+    return src_read(&x->src, path, WX_MAX_FILE_BYTES, len);
+}
+
 uint8_t *wxs_bg_bundle(const wxs_store *s, size_t ext, size_t *len) {
     if (len) *len = 0;
     if (s == NULL || ext >= s->n || ext > 0xffff) return NULL;
     const wxs_ext *x = &s->e[ext];
-    if (x->bg == NULL || x->m.bg_scripts.n == 0) return NULL;
+    if (x->m.bg_scripts.n == 0 || (x->bg == NULL && !x->m.bg_module)) return NULL;
+    /* An extension page's realm is the extension's own: browser and chrome are globals there. */
+    static const char globals[] = "window.browser=browser;window.chrome=chrome;";
     wx_buf b;
     wx_buf_init(&b);
-    int ok = wx_buf_add(&b, WX_ITEM_META, WX_RUN_IDLE, (uint16_t)ext, x->meta, x->meta_len) == 0;
-    for (size_t i = 0; ok && i < x->m.bg_scripts.n; ++i)
+    int ok = wx_buf_add(&b, WX_ITEM_META, WX_RUN_IDLE, (uint16_t)ext, x->meta, x->meta_len) == 0
+             && wx_buf_add(&b, WX_ITEM_JS, WX_RUN_BG, (uint16_t)ext, globals, sizeof globals - 1) == 0;
+    for (size_t i = 0; ok && x->bg != NULL && i < x->m.bg_scripts.n; ++i)
         ok = wx_buf_add(&b, WX_ITEM_JS, WX_RUN_BG, (uint16_t)ext, x->bg[i].data, x->bg[i].len) == 0;
     if (!ok) { wx_buf_free(&b); return NULL; }
     return wx_buf_take(&b, len);
+}
+
+char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len) {
+    if (len) *len = 0;
+    if (s == NULL || ext >= s->n || len == NULL) return NULL;
+    const wxs_ext *x = &s->e[ext];
+    static const char head[] = "<!doctype html><meta charset=utf-8><title>background</title>";
+    size_t cap = sizeof head + 1;
+    for (size_t i = 0; x->m.bg_module && i < x->m.bg_scripts.n; ++i)
+        cap += strlen(x->m.id) + 3 * strlen(x->m.bg_scripts.v[i]) + 80;
+    char *d = (char *)malloc(cap);
+    if (d == NULL) return NULL;
+    size_t n = sizeof head - 1;
+    memcpy(d, head, n);
+    for (size_t i = 0; x->m.bg_module && i < x->m.bg_scripts.n; ++i) {
+        int r = snprintf(d + n, cap - n, "<script type=module src=\"moz-extension://%s/", x->m.id);
+        if (r < 0 || (size_t)r >= cap - n) { free(d); return NULL; }
+        n += (size_t)r;
+        for (const char *p = x->m.bg_scripts.v[i]; *p != '\0'; ++p) {   /* percent-encode outside a safe set */
+            unsigned char c = (unsigned char)*p;
+            int safe = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || strchr("/._-~", c) != NULL;
+            if (cap - n < 4) { free(d); return NULL; }
+            if (safe) d[n++] = (char)c;
+            else { snprintf(d + n, 4, "%%%02X", c); n += 3; }
+        }
+        static const char tail[] = "\"></script>";
+        if (cap - n < sizeof tail) { free(d); return NULL; }
+        memcpy(d + n, tail, sizeof tail - 1);
+        n += sizeof tail - 1;
+    }
+    d[n] = '\0';
+    *len = n;
+    return d;
 }

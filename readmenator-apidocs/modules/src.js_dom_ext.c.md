@@ -4,7 +4,7 @@
 
 ## Contents
 
-- **Functions:** [`identity`](#identity), [`one`](#one), [`registration`](#registration), [`cancels`](#cancels), [`order`](#order), [`__async`](#__async), [`focus`](#focus), [`jdx_install`](#jdx_install), [`jd_install_repl_api`](#jd_install_repl_api), [`jd_set_repl_css`](#jd_set_repl_css), [`jd_install_geolocation`](#jd_install_geolocation), [`jd_install_indexeddb`](#jd_install_indexeddb)
+- **Functions:** [`identity`](#identity), [`one`](#one), [`id`](#id), [`registration`](#registration), [`cancels`](#cancels), [`order`](#order), [`__async`](#__async), [`focus`](#focus), [`jdx_install`](#jdx_install), [`jd_install_repl_api`](#jd_install_repl_api), [`jd_set_repl_css`](#jd_set_repl_css), [`jd_install_geolocation`](#jd_install_geolocation), [`jd_install_indexeddb`](#jd_install_indexeddb)
 
 ## Functions
 
@@ -50,11 +50,31 @@
 
 ---
 
+<a id="id"></a>
+
+### `id`
+
+`function` | [src/js_dom_ext.c:261](../../src/js_dom_ext.c#L261)
+
+```c
+* reddit and left hosts on a stale scope id (spec/js_dom.md 7k.1). */ " g.__shRoots=function()
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `k` | `spec/js_dom.md 7 .1` |  |  |
+
+**Returns:** `* reddit and left hosts on a stale scope`
+
+---
+
 <a id="registration"></a>
 
 ### `registration`
 
-`function` | [src/js_dom_ext.c:586](../../src/js_dom_ext.c#L586)
+`function` | [src/js_dom_ext.c:590](../../src/js_dom_ext.c#L590)
 
 ```c
 * registration (options, attributeFilter, subtree) and delivered in one microtask. An * observer...
@@ -68,7 +88,7 @@
 
 ### `cancels`
 
-`function` | [src/js_dom_ext.c:1101](../../src/js_dom_ext.c#L1101)
+`function` | [src/js_dom_ext.c:1105](../../src/js_dom_ext.c#L1105)
 
 ```c
 * toggled BEFORE the dispatch and restored when a listener cancels (legacy pre-activation);
@@ -88,7 +108,7 @@
 
 ### `order`
 
-`function` | [src/js_dom_ext.c:1474](../../src/js_dom_ext.c#L1474)
+`function` | [src/js_dom_ext.c:1478](../../src/js_dom_ext.c#L1478)
 
 ```c
 * run in insertion order (HTML's "list of scripts that will execute in order as soon as * possible"). Modules go through import(). A throw is reported like any uncaught * error and never propagates into the inserting script. Bounds: 4096 started scripts. */ static const char JDX_DYNSCRIPT_SHIM[] = "(function()
@@ -108,7 +128,7 @@
 
 ### `__async`
 
-`function` | [src/js_dom_ext.c:1516](../../src/js_dom_ext.c#L1516)
+`function` | [src/js_dom_ext.c:1520](../../src/js_dom_ext.c#L1520)
 
 ```c
 * The written value lives in __async (js_reflect);
@@ -122,7 +142,7 @@
 
 ### `focus`
 
-`function` | [src/js_dom_ext.c:1542](../../src/js_dom_ext.c#L1542)
+`function` | [src/js_dom_ext.c:1546](../../src/js_dom_ext.c#L1546)
 
 ```c
 * focus() did nothing and activeElement was always <body>. */ static const char JDX_FOCUS_SHIM[] ...
@@ -136,7 +156,7 @@
 
 ### `jdx_install`
 
-`function` | [src/js_dom_ext.c:1593](../../src/js_dom_ext.c#L1593)
+`function` | [src/js_dom_ext.c:1597](../../src/js_dom_ext.c#L1597)
 
 ```c
 int jdx_install(JSContext *ctx)
@@ -156,7 +176,7 @@ int jdx_install(JSContext *ctx)
 
 ### `jd_install_repl_api`
 
-`function` | [src/js_dom_ext.c:1603](../../src/js_dom_ext.c#L1603)
+`function` | [src/js_dom_ext.c:1607](../../src/js_dom_ext.c#L1607)
 
 ```c
 jd_status jd_install_repl_api(js_context *ctx)
@@ -176,7 +196,7 @@ jd_status jd_install_repl_api(js_context *ctx)
 
 ### `jd_set_repl_css`
 
-`function` | [src/js_dom_ext.c:1611](../../src/js_dom_ext.c#L1611)
+`function` | [src/js_dom_ext.c:1615](../../src/js_dom_ext.c#L1615)
 
 ```c
 jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
@@ -198,7 +218,7 @@ jd_status jd_set_repl_css(js_context *ctx, const char *css, size_t len)
 
 ### `jd_install_geolocation`
 
-`function` | [src/js_dom_ext.c:1624](../../src/js_dom_ext.c#L1624)
+`function` | [src/js_dom_ext.c:1628](../../src/js_dom_ext.c#L1628)
 
 ```c
 jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double accuracy_m)
@@ -223,7 +243,7 @@ jd_status jd_install_geolocation(js_context *ctx, double lat, double lon, double
 
 ### `jd_install_indexeddb`
 
-`function` | [src/js_dom_ext.c:1643](../../src/js_dom_ext.c#L1643)
+`function` | [src/js_dom_ext.c:1647](../../src/js_dom_ext.c#L1647)
 
 ```c
 jd_status jd_install_indexeddb(js_context *ctx)

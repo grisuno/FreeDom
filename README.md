@@ -57,7 +57,11 @@ telemetry, mandatory API keys or hidden solver workers.
   `declarativeNetRequest` work too: **uBlock Origin Lite** loads its 18,800 static rules
   (about 10 µs per request) and blocks trackers and ads in the browser's own fetch path.
   Background scripts run in their own sandboxed worker (no network) and talk to pages through
-  `runtime.sendMessage` and `tabs.sendMessage`. Popups are not supported yet. See `spec/webext.md`.
+  `runtime.sendMessage` and `tabs.sendMessage`, and use `storage`, `scripting`
+  (`registerContentScripts`, `executeScript`, `insertCSS`), `alarms` and `permissions`, all held
+  by the trusted parent. With that, uBlock Origin Lite's cosmetic filtering hides page ads too,
+  including its user-origin CSS that outranks a page's `!important`. Popups and persistent
+  extension storage are not supported yet. See `spec/webext.md` and `spec/ext_background.md`.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
 - **Tested and fuzzed.** 144 CMocka suites, ASan/UBSan, 75+ libFuzzer targets, and

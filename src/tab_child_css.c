@@ -6,6 +6,8 @@
 #define _GNU_SOURCE
 
 #include "tab_internal.h"
+#include "js_adopt.h"
+#include "json_lite.h"
 #include "data_url.h"
 #include "js_link.h"
 #include "link_sheets.h"
@@ -151,7 +153,9 @@ static int sheet_expand(child_state *cs, const char *base, const char *body, siz
 
 /* Appends one expanded sheet to cs->extern_css, newline-terminated, or drops it
  * whole (fail closed, never truncated mid-rule). */
-static void extern_css_append(child_state *cs, const css_text *t, const char *src) {
+/* Appends t to the external CSS. Page and extension text is defanged (css_defang_origin) so only
+ * this file's own marks and the user-origin wrapper can carry U+FFFF; raw is for those. */
+static void extern_append(child_state *cs, const css_text *t, const char *src, int raw) {
     if (t->n == 0) return;
     if (t->n > TAB_MAX_EXTERN_CSS || cs->extern_css_len > TAB_MAX_EXTERN_CSS - t->n - 1) {
         log_external_skip(&cs->log, "stylesheet", "dropped (over budget)", src);
@@ -161,9 +165,14 @@ static void extern_css_append(child_state *cs, const css_text *t, const char *sr
     if (grown == NULL) return;
     cs->extern_css = grown;
     memcpy(cs->extern_css + cs->extern_css_len, t->p, t->n);
+    if (!raw) (void)css_defang_origin(cs->extern_css + cs->extern_css_len, t->n);
     cs->extern_css_len += t->n;
     cs->extern_css[cs->extern_css_len++] = '\n';
     cs->extern_css[cs->extern_css_len] = '\0';
+}
+
+static void extern_css_append(child_state *cs, const css_text *t, const char *src) {
+    extern_append(cs, t, src, 0);
 }
 
 /* The sheet's own text after its @import tree. NULL text (t->p) for an empty sheet. */
@@ -188,8 +197,33 @@ static void ext_css_first(child_state *cs) {
     extern_css_append(cs, &t, "extension content script");
 }
 
+/* The adopted sheets close the text, after the page's own (collect_page_css splits at the mark). */
+static void adopted_last(child_state *cs) {
+    if (cs->adopted_len == 0) return;
+    static const char mark[] = PV_ADOPTED_MARK;
+    css_text m = { (char *)mark, sizeof mark - 1, sizeof mark - 1 };
+    css_text t = { cs->adopted_css, cs->adopted_len, cs->adopted_len };
+    extern_append(cs, &m, "adopted", 1);
+    extern_css_append(cs, &t, "adoptedStyleSheets");
+}
+
+/* The extensions' user-origin CSS, wrapped in the one at-rule only this composer writes. Its
+ * place in the text does not matter: the origin outranks (or yields to) every author rule. */
+static void user_last(child_state *cs) {
+    if (cs->user_len == 0) return;
+    static const char open[] = "@" CSS_USER_ORIGIN_AT "{\n", close[] = "\n}";
+    css_text o = { (char *)open, sizeof open - 1, sizeof open - 1 };
+    css_text b = { cs->user_css, cs->user_len, cs->user_len };   /* defanged when taken */
+    css_text c = { (char *)close, sizeof close - 1, sizeof close - 1 };
+    extern_append(cs, &o, "user", 1);
+    extern_append(cs, &b, "user", 1);
+    extern_append(cs, &c, "user", 1);
+}
+
 void child_ext_css_compose(child_state *cs) {
     ext_css_first(cs);
+    adopted_last(cs);
+    user_last(cs);
     pv_computed_free(cs->computed);
     cs->computed = NULL;
 }
@@ -217,6 +251,8 @@ static void links_compose(child_state *cs) {
         free(t.p);
     }
     extern_css_append(cs, &cs->inline_imports, "inline <style> @import");
+    adopted_last(cs);
+    user_last(cs);
     pv_computed_free(cs->computed);
     cs->computed = NULL;
     if (cs->idx != NULL) dom_note_repaint(cs->idx);
@@ -359,4 +395,39 @@ void child_links_sync(child_state *cs) {
             (void)jl_fire(cs->js, node, 0);
         }
     }
+}
+
+int child_user_css(child_state *cs, const char *data, size_t len) {
+    static const char pre[] = "e\t0\t{\"css\":2,";
+    if (cs == NULL || data == NULL || len < sizeof pre - 1 || memcmp(data, pre, sizeof pre - 1) != 0) return 0;
+    jsl_doc *d = jsl_parse(data + 4, len - 4, 0);
+    size_t n = 0;
+    const char *code = d != NULL ? jsl_str(d, jsl_get(d, jsl_root(d), "code"), &n) : NULL;
+    if (code != NULL && n > 0 && n <= TAB_MAX_USER_CSS && cs->user_len <= TAB_MAX_USER_CSS - n - 1) {
+        char *g = (char *)realloc(cs->user_css, cs->user_len + n + 2);
+        if (g != NULL) {
+            memcpy(g + cs->user_len, code, n);
+            (void)css_defang_origin(g + cs->user_len, n);
+            for (size_t i = cs->user_len; i < cs->user_len + n; ++i) if (g[i] == '\0') g[i] = ' ';
+            cs->user_len += n;
+            g[cs->user_len++] = '\n';
+            g[cs->user_len] = '\0';
+            cs->user_css = g;
+            links_compose(cs);
+        }
+    }
+    jsl_free(d);
+    return 1;
+}
+
+void child_js_flush(child_state *cs) {
+    if (cs == NULL || cs->js == NULL) return;
+    jd_flush_custom_elements(cs->js);
+    char *t = NULL;
+    size_t n = 0;
+    if (!jad_take(cs->js, &t, &n)) return;
+    free(cs->adopted_css);
+    cs->adopted_css = t;
+    cs->adopted_len = n;
+    links_compose(cs);
 }

@@ -2,11 +2,11 @@
  "schema_version": 1,
  "format": "jsonl",
  "meta": {
-  "modules": 524,
-  "entities": 7490,
+  "modules": 529,
+  "entities": 7570,
   "languages": {
-   "c": 309,
-   "h": 187,
+   "c": 312,
+   "h": 189,
    "inc": 3,
    "js": 1,
    "py": 19,
@@ -16,22 +16,22 @@
    "class": 4,
    "constant": 40,
    "enum": 197,
-   "function": 4694,
-   "macro": 1234,
+   "function": 4739,
+   "macro": 1248,
    "method": 29,
-   "module": 524,
-   "struct": 476,
-   "type_alias": 271,
+   "module": 529,
+   "struct": 488,
+   "type_alias": 275,
    "variable": 21
   },
   "truncated": false,
-  "skipped_files": 146,
+  "skipped_files": 148,
   "privacy_mode": false
  },
  "coverage": {
   "overall": {
-   "documented": 3076,
-   "total": 7429,
+   "documented": 3112,
+   "total": 7509,
    "percent": 41.4
   },
   "by_kind": {
@@ -46,13 +46,13 @@
     "percent": 41.6
    },
    "function": {
-    "documented": 1988,
-    "total": 4694,
-    "percent": 42.4
+    "documented": 2015,
+    "total": 4739,
+    "percent": 42.5
    },
    "macro": {
-    "documented": 524,
-    "total": 1234,
+    "documented": 530,
+    "total": 1248,
     "percent": 42.5
    },
    "method": {
@@ -62,18 +62,18 @@
    },
    "module": {
     "documented": 131,
-    "total": 524,
-    "percent": 25.0
+    "total": 529,
+    "percent": 24.8
    },
    "struct": {
-    "documented": 178,
-    "total": 476,
-    "percent": 37.4
+    "documented": 179,
+    "total": 488,
+    "percent": 36.7
    },
    "type_alias": {
-    "documented": 172,
-    "total": 271,
-    "percent": 63.5
+    "documented": 174,
+    "total": 275,
+    "percent": 63.3
    }
   },
   "by_module": {
@@ -191,6 +191,11 @@
     "documented": 1,
     "total": 2,
     "percent": 50.0
+   },
+   "fuzz/fuzz_ext_api.c": {
+    "documented": 0,
+    "total": 3,
+    "percent": 0.0
    },
    "fuzz/fuzz_ext_msg.c": {
     "documented": 0,
@@ -758,14 +763,14 @@
     "percent": 90.9
    },
    "include/css.h": {
-    "documented": 108,
-    "total": 150,
-    "percent": 72.0
+    "documented": 109,
+    "total": 152,
+    "percent": 71.7
    },
    "include/css_atrule.h": {
     "documented": 7,
-    "total": 10,
-    "percent": 70.0
+    "total": 11,
+    "percent": 63.6
    },
    "include/css_box.h": {
     "documented": 0,
@@ -891,6 +896,11 @@
     "documented": 8,
     "total": 9,
     "percent": 88.9
+   },
+   "include/ext_api.h": {
+    "documented": 8,
+    "total": 20,
+    "percent": 40.0
    },
    "include/ext_host.h": {
     "documented": 10,
@@ -1037,6 +1047,11 @@
     "total": 22,
     "percent": 31.8
    },
+   "include/js_adopt.h": {
+    "documented": 2,
+    "total": 5,
+    "percent": 40.0
+   },
    "include/js_canvas.h": {
     "documented": 2,
     "total": 3,
@@ -1168,9 +1183,9 @@
     "percent": 0.0
    },
    "include/json_lite.h": {
-    "documented": 15,
-    "total": 21,
-    "percent": 71.4
+    "documented": 16,
+    "total": 22,
+    "percent": 72.7
    },
    "include/lazy_load.h": {
     "documented": 0,
@@ -1268,9 +1283,9 @@
     "percent": 41.7
    },
    "include/page_view.h": {
-    "documented": 72,
-    "total": 130,
-    "percent": 55.4
+    "documented": 73,
+    "total": 131,
+    "percent": 55.7
    },
    "include/pdf_export.h": {
     "documented": 3,
@@ -1443,9 +1458,9 @@
     "percent": 35.0
    },
    "include/url.h": {
-    "documented": 7,
-    "total": 15,
-    "percent": 46.7
+    "documented": 8,
+    "total": 16,
+    "percent": 50.0
    },
    "include/url_whatwg.h": {
     "documented": 3,
@@ -1498,9 +1513,9 @@
     "percent": 41.7
    },
    "include/webext_store.h": {
-    "documented": 10,
-    "total": 16,
-    "percent": 62.5
+    "documented": 14,
+    "total": 21,
+    "percent": 66.7
    },
    "include/webfont.h": {
     "documented": 3,
@@ -1644,8 +1659,8 @@
    },
    "src/css_atrule.c": {
     "documented": 4,
-    "total": 5,
-    "percent": 80.0
+    "total": 6,
+    "percent": 66.7
    },
    "src/css_box.c": {
     "documented": 15,
@@ -1797,6 +1812,11 @@
     "total": 7,
     "percent": 85.7
    },
+   "src/ext_api.c": {
+    "documented": 4,
+    "total": 20,
+    "percent": 20.0
+   },
    "src/ext_host.c": {
     "documented": 7,
     "total": 11,
@@ -1947,6 +1967,11 @@
     "total": 14,
     "percent": 71.4
    },
+   "src/js_adopt.c": {
+    "documented": 1,
+    "total": 3,
+    "percent": 33.3
+   },
    "src/js_canvas.c": {
     "documented": 4,
     "total": 10,
@@ -1989,7 +2014,7 @@
    },
    "src/js_dom_ext.c": {
     "documented": 0,
-    "total": 13,
+    "total": 14,
     "percent": 0.0
    },
    "src/js_dom_ext.h": {
@@ -2148,9 +2173,9 @@
     "percent": 100.0
    },
    "src/json_lite.c": {
-    "documented": 12,
-    "total": 20,
-    "percent": 60.0
+    "documented": 13,
+    "total": 21,
+    "percent": 61.9
    },
    "src/link_nav.c": {
     "documented": 1,
@@ -2428,14 +2453,14 @@
     "percent": 44.0
    },
    "src/tab_child_css.c": {
-    "documented": 1,
-    "total": 7,
-    "percent": 14.3
+    "documented": 3,
+    "total": 9,
+    "percent": 33.3
    },
    "src/tab_child_ev.c": {
-    "documented": 6,
-    "total": 14,
-    "percent": 42.9
+    "documented": 7,
+    "total": 15,
+    "percent": 46.7
    },
    "src/tab_child_js.c": {
     "documented": 5,
@@ -2443,9 +2468,9 @@
     "percent": 29.4
    },
    "src/tab_internal.h": {
-    "documented": 34,
-    "total": 105,
-    "percent": 32.4
+    "documented": 36,
+    "total": 108,
+    "percent": 33.3
    },
    "src/tab_parent.c": {
     "documented": 9,
@@ -2483,9 +2508,9 @@
     "percent": 50.0
    },
    "src/url.c": {
-    "documented": 4,
-    "total": 18,
-    "percent": 22.2
+    "documented": 5,
+    "total": 20,
+    "percent": 25.0
    },
    "src/url_whatwg.c": {
     "documented": 6,
@@ -2533,9 +2558,9 @@
     "percent": 48.1
    },
    "src/webext_store.c": {
-    "documented": 11,
-    "total": 25,
-    "percent": 44.0
+    "documented": 17,
+    "total": 32,
+    "percent": 53.1
    },
    "src/webfont.c": {
     "documented": 0,
@@ -2814,6 +2839,11 @@
    "uid": "fuzz/fuzz_exact_key.c",
    "path": "modules/fuzz.fuzz_exact_key.c.jsonl",
    "entities": 2
+  },
+  {
+   "uid": "fuzz/fuzz_ext_api.c",
+   "path": "modules/fuzz.fuzz_ext_api.c.jsonl",
+   "entities": 3
   },
   {
    "uid": "fuzz/fuzz_ext_msg.c",
@@ -3383,12 +3413,12 @@
   {
    "uid": "include/css.h",
    "path": "modules/include.css.h.jsonl",
-   "entities": 150
+   "entities": 152
   },
   {
    "uid": "include/css_atrule.h",
    "path": "modules/include.css_atrule.h.jsonl",
-   "entities": 10
+   "entities": 11
   },
   {
    "uid": "include/css_box.h",
@@ -3514,6 +3544,11 @@
    "uid": "include/exact_key.h",
    "path": "modules/include.exact_key.h.jsonl",
    "entities": 9
+  },
+  {
+   "uid": "include/ext_api.h",
+   "path": "modules/include.ext_api.h.jsonl",
+   "entities": 20
   },
   {
    "uid": "include/ext_host.h",
@@ -3661,6 +3696,11 @@
    "entities": 22
   },
   {
+   "uid": "include/js_adopt.h",
+   "path": "modules/include.js_adopt.h.jsonl",
+   "entities": 5
+  },
+  {
    "uid": "include/js_canvas.h",
    "path": "modules/include.js_canvas.h.jsonl",
    "entities": 3
@@ -3793,7 +3833,7 @@
   {
    "uid": "include/json_lite.h",
    "path": "modules/include.json_lite.h.jsonl",
-   "entities": 21
+   "entities": 22
   },
   {
    "uid": "include/lazy_load.h",
@@ -3893,7 +3933,7 @@
   {
    "uid": "include/page_view.h",
    "path": "modules/include.page_view.h.jsonl",
-   "entities": 130
+   "entities": 131
   },
   {
    "uid": "include/pdf_export.h",
@@ -4068,7 +4108,7 @@
   {
    "uid": "include/url.h",
    "path": "modules/include.url.h.jsonl",
-   "entities": 15
+   "entities": 16
   },
   {
    "uid": "include/url_whatwg.h",
@@ -4123,7 +4163,7 @@
   {
    "uid": "include/webext_store.h",
    "path": "modules/include.webext_store.h.jsonl",
-   "entities": 16
+   "entities": 21
   },
   {
    "uid": "include/webfont.h",
@@ -4268,7 +4308,7 @@
   {
    "uid": "src/css_atrule.c",
    "path": "modules/src.css_atrule.c.jsonl",
-   "entities": 5
+   "entities": 6
   },
   {
    "uid": "src/css_box.c",
@@ -4421,6 +4461,11 @@
    "entities": 7
   },
   {
+   "uid": "src/ext_api.c",
+   "path": "modules/src.ext_api.c.jsonl",
+   "entities": 20
+  },
+  {
    "uid": "src/ext_host.c",
    "path": "modules/src.ext_host.c.jsonl",
    "entities": 11
@@ -4571,6 +4616,11 @@
    "entities": 14
   },
   {
+   "uid": "src/js_adopt.c",
+   "path": "modules/src.js_adopt.c.jsonl",
+   "entities": 3
+  },
+  {
    "uid": "src/js_canvas.c",
    "path": "modules/src.js_canvas.c.jsonl",
    "entities": 10
@@ -4613,7 +4663,7 @@
   {
    "uid": "src/js_dom_ext.c",
    "path": "modules/src.js_dom_ext.c.jsonl",
-   "entities": 13
+   "entities": 14
   },
   {
    "uid": "src/js_dom_ext.h",
@@ -4773,7 +4823,7 @@
   {
    "uid": "src/json_lite.c",
    "path": "modules/src.json_lite.c.jsonl",
-   "entities": 20
+   "entities": 21
   },
   {
    "uid": "src/link_nav.c",
@@ -5053,12 +5103,12 @@
   {
    "uid": "src/tab_child_css.c",
    "path": "modules/src.tab_child_css.c.jsonl",
-   "entities": 7
+   "entities": 9
   },
   {
    "uid": "src/tab_child_ev.c",
    "path": "modules/src.tab_child_ev.c.jsonl",
-   "entities": 14
+   "entities": 15
   },
   {
    "uid": "src/tab_child_js.c",
@@ -5068,7 +5118,7 @@
   {
    "uid": "src/tab_internal.h",
    "path": "modules/src.tab_internal.h.jsonl",
-   "entities": 107
+   "entities": 110
   },
   {
    "uid": "src/tab_parent.c",
@@ -5108,7 +5158,7 @@
   {
    "uid": "src/url.c",
    "path": "modules/src.url.c.jsonl",
-   "entities": 18
+   "entities": 20
   },
   {
    "uid": "src/url_whatwg.c",
@@ -5158,7 +5208,7 @@
   {
    "uid": "src/webext_store.c",
    "path": "modules/src.webext_store.c.jsonl",
-   "entities": 25
+   "entities": 32
   },
   {
    "uid": "src/webfont.c",
@@ -5323,7 +5373,7 @@
  ],
  "warnings": {
   "path": "warnings.jsonl",
-  "total": 4354
+  "total": 4398
  },
  "usage": [
   "grep -h '\"name\":\"<Name>\"' readmenator-apidocs/api/modules/*.jsonl",

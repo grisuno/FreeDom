@@ -30,12 +30,18 @@ flowchart LR
     n_src_ext_host_c__xh_group_start(["xh_group_start"])
     n_src_ext_host_c__xh_group_free(["xh_group_free"])
     n_include_chrome_layout_h__close["chrome_layout.close"]
+    n_include_webext_store_h__wxs_bg_doc["webext_store.wxs_bg_doc"]
+    n_include_webext_store_h__wxs_count["webext_store.wxs_count"]
+    n_include_webext_store_h__wxs_ext_id["webext_store.wxs_ext_id"]
     n_src_webext_store_c__wxs_bg_bundle["webext_store.wxs_bg_bundle"]
     n_src_ext_host_c__xh_group_post(["xh_group_post"])
     n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_ext_host_c__xh_group_take(["xh_group_take"])
     n_src_ext_host_c__xh_group_start --> n_src_ext_host_c__xh_group_free
     n_src_ext_host_c__xh_group_start -.-> n_include_chrome_layout_h__close
+    n_src_ext_host_c__xh_group_start -.-> n_include_webext_store_h__wxs_bg_doc
+    n_src_ext_host_c__xh_group_start -.-> n_include_webext_store_h__wxs_count
+    n_src_ext_host_c__xh_group_start -.-> n_include_webext_store_h__wxs_ext_id
     n_src_ext_host_c__xh_group_start -.-> n_src_webext_store_c__wxs_bg_bundle
     n_src_ext_host_c__xh_group_post -.-> n_src_wamr_glue_c__memcpy
     n_src_ext_host_c__xh_group_take -.-> n_src_wamr_glue_c__memcpy
@@ -48,7 +54,7 @@ flowchart LR
 
 ### `xh_msg`
 
-`struct` | [src/ext_host.c:21](../../src/ext_host.c#L21)
+`struct` | [src/ext_host.c:22](../../src/ext_host.c#L22)
 
 ```c
 typedef struct xh_msg { char *data; size_t len; } xh_msg;
@@ -60,7 +66,7 @@ typedef struct xh_msg { char *data; size_t len; } xh_msg;
 
 ### `xh_host`
 
-`struct` | [src/ext_host.c:23](../../src/ext_host.c#L23)
+`struct` | [src/ext_host.c:24](../../src/ext_host.c#L24)
 
 ```c
 typedef struct xh_host
@@ -72,7 +78,7 @@ typedef struct xh_host
 
 ### `xh_group`
 
-`struct` | [src/ext_host.c:37](../../src/ext_host.c#L37)
+`struct` | [src/ext_host.c:42](../../src/ext_host.c#L42)
 
 ```c
 struct xh_group
@@ -86,10 +92,10 @@ struct xh_group
 
 ### `xh_group_start`
 
-`function` | [src/ext_host.c:166](../../src/ext_host.c#L166)
+`function` | [src/ext_host.c:201](../../src/ext_host.c#L201)
 
 ```c
-xh_group *xh_group_start(const wxs_store *s)
+xh_group *xh_group_start(const wxs_store *s, int verbose)
 ```
 
 Starts a host for every extension of s that has a background.
@@ -101,12 +107,13 @@ The store must outlive the group. Returns NULL when there is none (or on OOM).
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `s` | `wxs_store *` |  |  |
+| `verbose` | `int` |  |  |
 
 **Returns:** `xh_group *`
 
 > **Inherited:** Documentation from [`xh_group_start`](#xh_group_start) (include/ext_host.h:32).
 
-*Calls:* [`close`](include.chrome_layout.h.md#close), [`xh_group_free`](#xh_group_free), [`wxs_bg_bundle`](src.webext_store.c.md#wxs_bg_bundle)
+*Calls:* [`close`](include.chrome_layout.h.md#close), [`wxs_bg_doc`](include.webext_store.h.md#wxs_bg_doc), [`wxs_count`](include.webext_store.h.md#wxs_count), [`wxs_ext_id`](include.webext_store.h.md#wxs_ext_id), [`xh_group_free`](#xh_group_free), [`wxs_bg_bundle`](src.webext_store.c.md#wxs_bg_bundle)
 
 ---
 
@@ -114,7 +121,7 @@ The store must outlive the group. Returns NULL when there is none (or on OOM).
 
 ### `xh_group_fd`
 
-`function` | [src/ext_host.c:195](../../src/ext_host.c#L195)
+`function` | [src/ext_host.c:235](../../src/ext_host.c#L235)
 
 ```c
 int xh_group_fd(const xh_group *g)
@@ -138,7 +145,7 @@ Readable while messages wait (eventfd), or -1.
 
 ### `xh_group_has`
 
-`function` | [src/ext_host.c:203](../../src/ext_host.c#L203)
+`function` | [src/ext_host.c:243](../../src/ext_host.c#L243)
 
 ```c
 int xh_group_has(const xh_group *g, uint16_t ext)
@@ -163,7 +170,7 @@ int xh_group_has(const xh_group *g, uint16_t ext)
 
 ### `xh_group_post`
 
-`function` | [src/ext_host.c:212](../../src/ext_host.c#L212)
+`function` | [src/ext_host.c:252](../../src/ext_host.c#L252)
 
 ```c
 int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)
@@ -194,7 +201,7 @@ Queues one wire message for extension ext's background.
 
 ### `xh_group_take`
 
-`function` | [src/ext_host.c:227](../../src/ext_host.c#L227)
+`function` | [src/ext_host.c:267](../../src/ext_host.c#L267)
 
 ```c
 size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)
@@ -224,7 +231,7 @@ Clears the fd.
 
 ### `xh_group_free`
 
-`function` | [src/ext_host.c:242](../../src/ext_host.c#L242)
+`function` | [src/ext_host.c:282](../../src/ext_host.c#L282)
 
 ```c
 void xh_group_free(xh_group *g)

@@ -429,7 +429,8 @@ static void tes...`
   - `test_history_target_cross_origin_rejected` (function, line 692) `static void test_history_target_cross_origin_rejected(void **state)`
   - `test_history_target_file_query_fragment_only` (function, line 707) `static void test_history_target_file_query_fragment_only(void **state)`
   - `test_history_target_bad_args` (function, line 732) `static void test_history_target_bad_args(void **state)`
-  - `main` (function, line 743) `int main(void)`
+  - `test_resolve_extension` (function, line 744) `static void test_resolve_extension(void **state)`
+  - `main` (function, line 769) `int main(void)`
 - Depends on: `include/url.h`
 
 ## tests/test_url_whatwg.c

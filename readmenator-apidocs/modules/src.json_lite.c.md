@@ -1,12 +1,12 @@
 # `src/json_lite.c`
 
-> Source: [src/json_lite.c:1](../../src/json_lite.c#L1) | language `c` | coverage 60.0% | [API index](../index.md)
+> Source: [src/json_lite.c:1](../../src/json_lite.c#L1) | language `c` | coverage 61.9% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`jsl_node`](#jsl_node), [`jsl_doc`](#jsl_doc), [`parser`](#parser), [`wbuf`](#wbuf)
 - **Type Aliases:** [`type`](#type)
-- **Functions:** [`jsl_parse`](#jsl_parse), [`jsl_root`](#jsl_root), [`jsl_type_of`](#jsl_type_of), [`jsl_str`](#jsl_str), [`jsl_num`](#jsl_num), [`jsl_len`](#jsl_len), [`jsl_at`](#jsl_at), [`jsl_first`](#jsl_first), [`jsl_next`](#jsl_next), [`jsl_key_at`](#jsl_key_at), [`jsl_get`](#jsl_get), [`jsl_get_str`](#jsl_get_str), [`jsl_write`](#jsl_write), [`jsl_free`](#jsl_free)
+- **Functions:** [`jsl_parse`](#jsl_parse), [`jsl_root`](#jsl_root), [`jsl_type_of`](#jsl_type_of), [`jsl_str`](#jsl_str), [`jsl_num`](#jsl_num), [`jsl_len`](#jsl_len), [`jsl_at`](#jsl_at), [`jsl_first`](#jsl_first), [`jsl_next`](#jsl_next), [`jsl_key_of`](#jsl_key_of), [`jsl_key_at`](#jsl_key_at), [`jsl_get`](#jsl_get), [`jsl_get_str`](#jsl_get_str), [`jsl_write`](#jsl_write), [`jsl_free`](#jsl_free)
 
 ## Type Diagram
 
@@ -88,7 +88,7 @@ typedef struct parser
 
 ### `wbuf`
 
-`struct` | [src/json_lite.c:390](../../src/json_lite.c#L390)
+`struct` | [src/json_lite.c:397](../../src/json_lite.c#L397)
 
 ```c
 typedef struct wbuf { char *p; size_t n, cap; int bad; } wbuf;
@@ -187,7 +187,7 @@ jsl_type jsl_type_of(const jsl_doc *d, int node)
 
 **Returns:** `jsl_type`
 
-*Called by:* [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`jsl_key_at`](#jsl_key_at), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_ext_api.c.md#llvmfuzzertestoneinput), [`dnr_add_rules`](src.dnr.c.md#dnr_add_rules), [`xa_add_ext`](src.ext_api.c.md#xa_add_ext), [`xa_call`](src.ext_api.c.md#xa_call), [`jsl_key_at`](#jsl_key_at), [`wx_manifest_parse`](src.webext.c.md#wx_manifest_parse), [`wxs_set_dynamic`](src.webext_store.c.md#wxs_set_dynamic)
 
 ---
 
@@ -343,11 +343,37 @@ int jsl_next(const jsl_doc *d, int child)
 
 ---
 
+<a id="jsl_key_of"></a>
+
+### `jsl_key_of`
+
+`function` `const` | [src/json_lite.c:362](../../src/json_lite.c#L362)
+
+```c
+const char *jsl_key_of(const jsl_doc *d, int child, size_t *len)
+```
+
+The member KEY of child (an object member value from jsl_first/jsl_next), O(1); NULL if child is not an object member.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `d` | `jsl_doc *` |  |  |
+| `child` | `int` |  |  |
+| `len` | `size_t *` |  |  |
+
+**Returns:** `char *`
+
+> **Inherited:** Documentation from [`jsl_key_of`](#jsl_key_of) (include/json_lite.h:65).
+
+---
+
 <a id="jsl_key_at"></a>
 
 ### `jsl_key_at`
 
-`function` `const` | [src/json_lite.c:362](../../src/json_lite.c#L362)
+`function` `const` | [src/json_lite.c:369](../../src/json_lite.c#L369)
 
 ```c
 const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len)
@@ -376,7 +402,7 @@ i-th member KEY of an object (decoded, NUL-terminated); NULL if none.
 
 ### `jsl_get`
 
-`function` | [src/json_lite.c:370](../../src/json_lite.c#L370)
+`function` | [src/json_lite.c:377](../../src/json_lite.c#L377)
 
 ```c
 int jsl_get(const jsl_doc *d, int node, const char *key)
@@ -394,7 +420,7 @@ Value of member key in an object (the LAST one wins, as JSON.parse); -1 if absen
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`jsl_get`](#jsl_get) (include/json_lite.h:64).
+> **Inherited:** Documentation from [`jsl_get`](#jsl_get) (include/json_lite.h:68).
 
 *Called by:* [`jsl_get_str`](#jsl_get_str)
 
@@ -404,7 +430,7 @@ Value of member key in an object (the LAST one wins, as JSON.parse); -1 if absen
 
 ### `jsl_get_str`
 
-`function` `const` | [src/json_lite.c:382](../../src/json_lite.c#L382)
+`function` `const` | [src/json_lite.c:389](../../src/json_lite.c#L389)
 
 ```c
 const char *jsl_get_str(const jsl_doc *d, int node, const char *key)
@@ -422,7 +448,7 @@ Convenience: member key as a C string (no embedded NUL), or NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`jsl_get_str`](#jsl_get_str) (include/json_lite.h:67).
+> **Inherited:** Documentation from [`jsl_get_str`](#jsl_get_str) (include/json_lite.h:71).
 
 *Calls:* [`jsl_get`](#jsl_get), [`jsl_str`](#jsl_str)
 
@@ -432,7 +458,7 @@ Convenience: member key as a C string (no embedded NUL), or NULL.
 
 ### `jsl_write`
 
-`function` | [src/json_lite.c:431](../../src/json_lite.c#L431)
+`function` | [src/json_lite.c:438](../../src/json_lite.c#L438)
 
 ```c
 char *jsl_write(const jsl_doc *d, int node, size_t *len)
@@ -456,7 +482,7 @@ char *jsl_write(const jsl_doc *d, int node, size_t *len)
 
 ### `jsl_free`
 
-`function` | [src/json_lite.c:472](../../src/json_lite.c#L472)
+`function` | [src/json_lite.c:479](../../src/json_lite.c#L479)
 
 ```c
 void jsl_free(jsl_doc *d)
@@ -470,7 +496,7 @@ Idempotent on NULL.
 |---|---|---|---|
 | `d` | `jsl_doc *` |  |  |
 
-> **Inherited:** Documentation from [`jsl_free`](#jsl_free) (include/json_lite.h:75).
+> **Inherited:** Documentation from [`jsl_free`](#jsl_free) (include/json_lite.h:79).
 
 *Called by:* [`jsl_parse`](#jsl_parse)
 

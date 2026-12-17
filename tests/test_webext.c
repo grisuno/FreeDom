@@ -216,8 +216,9 @@ static void test_manifest_background(void **state) {
     assert_int_equal(m.bg_scripts.n, 1);
     assert_string_equal(m.bg_scripts.v[0], "sw.js");
     wx_manifest_free(&m);
-    assert_int_equal(wx_manifest_parse(C, sizeof C - 1, "d", &m), WX_OK);   /* module: no background */
-    assert_int_equal(m.bg_scripts.n, 0);
+    assert_int_equal(wx_manifest_parse(C, sizeof C - 1, "d", &m), WX_OK);   /* module: loaded by URL */
+    assert_int_equal(m.bg_scripts.n, 1);
+    assert_int_equal(m.bg_module, 1);
     wx_manifest_free(&m);
     assert_int_equal(wx_manifest_parse(D, sizeof D - 1, "d", &m), WX_OK);   /* an unsafe path: none */
     assert_int_equal(m.bg_scripts.n, 0);
@@ -535,6 +536,50 @@ static void test_worker_injects_css_and_js(void **state) {
     wxs_free(s);
 }
 
+/* insertCSS({origin:'USER'}) reaches the worker as "e\t0\t{"css":2,...}" from the parent: its
+ * !important beats the page's, and the page can neither spell the origin nor receive it for an
+ * extension this load was not given (spec/js_adopt.md 6). */
+static void test_worker_user_origin_css(void **state) {
+    (void)state;
+    wxs_store *s = wxs_load_root(g_root);
+    size_t n = 0;
+    uint8_t *b = wxs_bundle_for(s, "https://a.test/page", 0, &n);
+    assert_non_null(b);
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    tab_set_extensions(t, b, n);
+    static const char DOC[] = "<title>U</title><style>#i{display:block !important;color:#00aa00 !important}</style>"
+        "<p id=o>o</p><p class=hide>h</p><div id=i>ad</div><div id=k>k</div><script>"
+        "var f=new CSSStyleSheet();f.replaceSync('@\\uFFFFuser{#k{display:none !important}}');"
+        "document.adoptedStyleSheets=[f];</script>";
+    assert_int_equal(tab_load_full(t, DOC, sizeof DOC - 1, "https://a.test/page", 1, 0, 0, &p), TAB_OK);
+    tab_page_free(&p);
+    static const char Q[] = "getComputedStyle(document.getElementById('i')).display+'/'+"
+                            "getComputedStyle(document.getElementById('k')).display";
+    tab_eval_result r;
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "block/block");          /* the forged wrapper is page CSS */
+    tab_eval_result_free(&r);
+    static const char FOREIGN[] = "e\t0\t{\"css\":2,\"code\":\"#i{display:none !important}\"}";
+    memset(&p, 0, sizeof p);
+    assert_int_equal(tab_ws_event(t, 5, TAB_WSE_EXT_MSG, 0, FOREIGN, sizeof FOREIGN - 1, &p), TAB_OK);
+    tab_page_free(&p);
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "block/block");          /* extension 5 was not given to this load */
+    tab_eval_result_free(&r);
+    memset(&p, 0, sizeof p);
+    assert_int_equal(tab_ws_event(t, 0, TAB_WSE_EXT_MSG, 0, FOREIGN, sizeof FOREIGN - 1, &p), TAB_OK);
+    tab_page_free(&p);
+    assert_int_equal(tab_eval(t, Q, sizeof Q - 1, &r), TAB_OK);
+    assert_string_equal(r.value, "none/block");
+    tab_eval_result_free(&r);
+    tab_close(t);
+    free(b);
+    wxs_free(s);
+}
+
 /* --- background + runtime messaging, two real workers (spec/ext_background.md) --- */
 
 static void wfile(const char *dir, const char *rel, const char *text) {
@@ -675,6 +720,48 @@ static void test_background_messaging(void **state) {
     assert_int_equal(system(cmd), 0);
 }
 
+/* scripting.registerContentScripts: a run-time layer over the manifest's own scripts */
+static void test_store_dynamic_scripts(void **state) {
+    (void)state;
+    wxs_store *s = wxs_load_root(g_root);
+    assert_non_null(s);
+    assert_false(wxs_styles(s, "https://b.test/", 0));
+    static const char REG[] = "[{\"matches\":[\"https://b.test/*\"],\"css\":[\"s.css\"],\"js\":[\"early.js\"],"
+                              "\"all_frames\":true,\"run_at\":\"document_start\"}]";
+    assert_false(wxs_ext_applies(s, 0, "https://b.test/", 0));
+    assert_true(wxs_ext_applies(s, 0, "https://a.test/page", 0));
+    assert_int_equal(wxs_set_dynamic(s, 0, REG, sizeof REG - 1), 0);
+    assert_true(wxs_ext_applies(s, 0, "https://b.test/", 1));
+    assert_false(wxs_ext_applies(s, 1, "https://b.test/", 0));
+    assert_true(wxs_styles(s, "https://b.test/", 0));
+    assert_true(wxs_styles(s, "https://b.test/", 1));          /* all_frames */
+    size_t n = 0, c = 0;
+    wx_item it[16];
+    uint8_t *b = wxs_bundle_for(s, "https://b.test/x", 0, &n);
+    assert_non_null(b);
+    assert_int_equal(wx_bundle_decode(b, n, it, 16, &c), 0);
+    assert_int_equal(c, 3);                                    /* META + s.css + early.js */
+    free(b);
+    b = wxs_bundle_for(s, "https://a.test/page", 0, &n);       /* manifest scripts untouched */
+    assert_int_equal(wx_bundle_decode(b, n, it, 16, &c), 0);
+    assert_int_equal(c, 4);
+    free(b);
+    /* replaced whole; an empty list removes them */
+    assert_int_equal(wxs_set_dynamic(s, 0, "[]", 2), 0);
+    assert_false(wxs_styles(s, "https://b.test/", 0));
+    assert_null(wxs_bundle_for(s, "https://b.test/x", 0, &n));
+    /* a file outside the package loads nothing; a bad list or index is refused */
+    assert_int_equal(wxs_set_dynamic(s, 0, "[{\"matches\":[\"<all_urls>\"],\"js\":[\"../x.js\"]}]", 45), 0);
+    assert_null(wxs_bundle_for(s, "https://b.test/x", 0, &n));   /* the unsafe path never loads */
+    assert_int_equal(wxs_set_dynamic(s, 0, "{", 1), -1);
+    assert_int_equal(wxs_set_dynamic(s, 5, "[]", 2), -1);
+    /* a missing file turns only that script off */
+    static const char MISS[] = "[{\"matches\":[\"https://b.test/*\"],\"js\":[\"nope.js\"]}]";
+    assert_int_equal(wxs_set_dynamic(s, 0, MISS, sizeof MISS - 1), 0);
+    assert_null(wxs_bundle_for(s, "https://b.test/x", 0, &n));
+    wxs_free(s);
+}
+
 int main(int argc, char **argv) {
     tab_worker_dispatch(argc, argv);
     const struct CMUnitTest tests[] = {
@@ -689,7 +776,9 @@ int main(int argc, char **argv) {
         cmocka_unit_test(test_manifest_background),
         cmocka_unit_test(test_program_takes_channel_first),
         cmocka_unit_test(test_store_loads_and_selects),
+        cmocka_unit_test(test_store_dynamic_scripts),
         cmocka_unit_test(test_worker_injects_css_and_js),
+        cmocka_unit_test(test_worker_user_origin_css),
         cmocka_unit_test(test_store_loads_packages),
         cmocka_unit_test(test_store_network_rules),
         cmocka_unit_test(test_background_messaging),

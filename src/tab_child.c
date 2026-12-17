@@ -75,6 +75,13 @@ void child_reset_page(child_state *cs) {
     free(cs->extern_css);
     cs->extern_css = NULL;
     cs->extern_css_len = 0;
+    free(cs->adopted_css);
+    cs->adopted_css = NULL;
+    cs->adopted_len = 0;
+    cs->ext_given = 0;
+    free(cs->user_css);
+    cs->user_css = NULL;
+    cs->user_len = 0;
     child_links_free(cs);
     pv_free(cs->preserved_view);
     cs->preserved_view = NULL;

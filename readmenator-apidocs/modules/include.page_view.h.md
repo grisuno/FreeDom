@@ -1,6 +1,6 @@
 # `include/page_view.h`
 
-> Source: [include/page_view.h:1](../../include/page_view.h#L1) | language `h` | coverage 55.4% | [API index](../index.md)
+> Source: [include/page_view.h:1](../../include/page_view.h#L1) | language `h` | coverage 55.7% | [API index](../index.md)
 
 ## Contents
 
@@ -8,7 +8,7 @@
 - **Enums:** [`pv_status`](#pv_status), [`pv_kind`](#pv_kind), [`pv_input_type`](#pv_input_type), [`pv_form_method`](#pv_form_method)
 - **Type Aliases:** [`kind`](#kind), [`parent_id`](#parent_id), [`parent_id`](#parent_id), [`pv_computed`](#pv_computed), [`node`](#node)
 - **Functions:** [`declare`](#declare), [`nonzero`](#nonzero), [`resolved`](#resolved), [`policy`](#policy), [`pv_computed_new`](#pv_computed_new), [`pv_computed_new_cached`](#pv_computed_new_cached), [`pv_computed_get`](#pv_computed_get), [`pv_computed_free`](#pv_computed_free), [`cause`](#cause), [`pv_new`](#pv_new), [`form`](#form), [`pv_set_emphasis`](#pv_set_emphasis), [`default`](#default), [`pv_set_color`](#pv_set_color), [`pv_set_bgcolor`](#pv_set_bgcolor), [`pv_set_text_style`](#pv_set_text_style), [`pv_text_ext_reset`](#pv_text_ext_reset), [`ancestors`](#ancestors), [`pv_set_text_ext`](#pv_set_text_ext), [`pv_set_grad_text`](#pv_set_grad_text), [`run`](#run), [`pv_set_row_span`](#pv_set_row_span), [`pv_set_grid_area`](#pv_set_grid_area), [`pv_set_grid_rows`](#pv_set_grid_rows), [`pv_set_ua_tag`](#pv_set_ua_tag), [`pv_set_cont_box`](#pv_set_cont_box), [`pv_set_grid`](#pv_set_grid), [`pv_set_flex`](#pv_set_flex), [`pv_set_flex_mauto`](#pv_set_flex_mauto), [`pv_set_cont_item`](#pv_set_cont_item), [`pv_set_float_w`](#pv_set_float_w), [`pv_set_float`](#pv_set_float), [`pv_set_box`](#pv_set_box), [`pv_set_box_pct`](#pv_set_box_pct), [`pv_set_box_maxw`](#pv_set_box_maxw), [`pv_set_node_id`](#pv_set_node_id), [`pv_set_block_id`](#pv_set_block_id), [`pv_set_own_box`](#pv_set_own_box), [`pv_set_oof`](#pv_set_oof), [`pv_set_justify_self`](#pv_set_justify_self), [`pv_set_block_node`](#pv_set_block_node), [`pv_set_br_line`](#pv_set_br_line), [`pv_cont_count`](#pv_cont_count), [`pv_cont_at`](#pv_cont_at), [`pv_set_input_checked`](#pv_set_input_checked), [`pv_set_input_extent`](#pv_set_input_extent), [`pv_set_input_placeholder`](#pv_set_input_placeholder), [`pv_svg_append_root_attrs`](#pv_svg_append_root_attrs), [`pv_placeholder_color`](#pv_placeholder_color), [`pv_set_input_select_opts`](#pv_set_input_select_opts), [`pv_free`](#pv_free), [`pv_count`](#pv_count), [`pv_at`](#pv_at), [`pv_box_count`](#pv_box_count), [`pv_box_at`](#pv_box_at), [`pv_canvas_find`](#pv_canvas_find), [`pv_canvas_count`](#pv_canvas_count), [`pv_canvas_at`](#pv_canvas_at), [`pv_canvas_clear`](#pv_canvas_clear), [`pv_canvas_src_node`](#pv_canvas_src_node)
-- **Macros:** [`PV_BSHADOW_LAYERS`](#pv_bshadow_layers), [`PV_MAUTO_LEFT`](#pv_mauto_left), [`PV_MAUTO_RIGHT`](#pv_mauto_right), [`PV_VALIGN_LEN_BASE`](#pv_valign_len_base), [`PV_VALIGN_LEN_MAX`](#pv_valign_len_max), [`PV_VALIGN_LEN`](#pv_valign_len), [`PV_VALIGN_IS_LEN`](#pv_valign_is_len), [`PV_VALIGN_PX`](#pv_valign_px), [`PV_RAISE_BASE`](#pv_raise_base), [`PV_RAISE_MAX`](#pv_raise_max), [`PV_RAISE`](#pv_raise), [`PV_IS_RAISE`](#pv_is_raise), [`PV_RAISE_PX`](#pv_raise_px), [`PV_VALIGN_LINE_TOP`](#pv_valign_line_top), [`PV_VALIGN_LINE_BOTTOM`](#pv_valign_line_bottom), [`PV_MAUTO_TOP`](#pv_mauto_top), [`PV_MAUTO_BOTTOM`](#pv_mauto_bottom), [`PV_LEN_UNSET`](#pv_len_unset), [`PV_LEN_AUTO`](#pv_len_auto), [`PV_LEN_END`](#pv_len_end), [`PV_GRID_TRACKS`](#pv_grid_tracks), [`PV_MAX_CONTAINERS`](#pv_max_containers), [`PV_MAX_FLOATS`](#pv_max_floats), [`PV_CONT_DEPTH`](#pv_cont_depth), [`PV_BG_URL_MAX`](#pv_bg_url_max), [`PV_MASK_GEO_N`](#pv_mask_geo_n), [`PV_GAP_WORD_SPACE`](#pv_gap_word_space), [`PV_UA_BODY_MARGIN`](#pv_ua_body_margin), [`PV_UA_FIELD_BG`](#pv_ua_field_bg), [`PV_VIEWPORT_MAX`](#pv_viewport_max), [`PV_VIEWPORT`](#pv_viewport), [`PV_VIEWPORT_W`](#pv_viewport_w), [`PV_CQ_MAX`](#pv_cq_max), [`PV_BR_EMPTY`](#pv_br_empty), [`PV_BR_CONT`](#pv_br_cont), [`PV_BR_ATOM_SPACE`](#pv_br_atom_space), [`PV_PH_THEME`](#pv_ph_theme), [`PV_PH_HIDDEN`](#pv_ph_hidden), [`PV_FRAME_SCHEME`](#pv_frame_scheme), [`PV_FRAME_DEF_W`](#pv_frame_def_w), [`PV_CANVAS_SCHEME`](#pv_canvas_scheme), [`PV_CANVAS_DEF_W`](#pv_canvas_def_w)
+- **Macros:** [`PV_ADOPTED_MARK`](#pv_adopted_mark), [`PV_BSHADOW_LAYERS`](#pv_bshadow_layers), [`PV_MAUTO_LEFT`](#pv_mauto_left), [`PV_MAUTO_RIGHT`](#pv_mauto_right), [`PV_VALIGN_LEN_BASE`](#pv_valign_len_base), [`PV_VALIGN_LEN_MAX`](#pv_valign_len_max), [`PV_VALIGN_LEN`](#pv_valign_len), [`PV_VALIGN_IS_LEN`](#pv_valign_is_len), [`PV_VALIGN_PX`](#pv_valign_px), [`PV_RAISE_BASE`](#pv_raise_base), [`PV_RAISE_MAX`](#pv_raise_max), [`PV_RAISE`](#pv_raise), [`PV_IS_RAISE`](#pv_is_raise), [`PV_RAISE_PX`](#pv_raise_px), [`PV_VALIGN_LINE_TOP`](#pv_valign_line_top), [`PV_VALIGN_LINE_BOTTOM`](#pv_valign_line_bottom), [`PV_MAUTO_TOP`](#pv_mauto_top), [`PV_MAUTO_BOTTOM`](#pv_mauto_bottom), [`PV_LEN_UNSET`](#pv_len_unset), [`PV_LEN_AUTO`](#pv_len_auto), [`PV_LEN_END`](#pv_len_end), [`PV_GRID_TRACKS`](#pv_grid_tracks), [`PV_MAX_CONTAINERS`](#pv_max_containers), [`PV_MAX_FLOATS`](#pv_max_floats), [`PV_CONT_DEPTH`](#pv_cont_depth), [`PV_BG_URL_MAX`](#pv_bg_url_max), [`PV_MASK_GEO_N`](#pv_mask_geo_n), [`PV_GAP_WORD_SPACE`](#pv_gap_word_space), [`PV_UA_BODY_MARGIN`](#pv_ua_body_margin), [`PV_UA_FIELD_BG`](#pv_ua_field_bg), [`PV_VIEWPORT_MAX`](#pv_viewport_max), [`PV_VIEWPORT`](#pv_viewport), [`PV_VIEWPORT_W`](#pv_viewport_w), [`PV_CQ_MAX`](#pv_cq_max), [`PV_BR_EMPTY`](#pv_br_empty), [`PV_BR_CONT`](#pv_br_cont), [`PV_BR_ATOM_SPACE`](#pv_br_atom_space), [`PV_PH_THEME`](#pv_ph_theme), [`PV_PH_HIDDEN`](#pv_ph_hidden), [`PV_FRAME_SCHEME`](#pv_frame_scheme), [`PV_FRAME_DEF_W`](#pv_frame_def_w), [`PV_CANVAS_SCHEME`](#pv_canvas_scheme), [`PV_CANVAS_DEF_W`](#pv_canvas_def_w)
 
 ## Type Diagram
 
@@ -84,7 +84,7 @@ flowchart LR
 
 ### `pv_run`
 
-`struct` | [include/page_view.h:148](../../include/page_view.h#L148)
+`struct` | [include/page_view.h:152](../../include/page_view.h#L152)
 
 ```c
 typedef struct pv_run
@@ -108,7 +108,7 @@ An image is never a link, so href and src are never both set. fg_rgb carries the
 
 #### `pv_run.container`
 
-`method` | [include/page_view.h:261](../../include/page_view.h#L261)
+`method` | [include/page_view.h:265](../../include/page_view.h#L265)
 
 ```c
 * cont_id groups runs of one container (-1 = none);
@@ -126,7 +126,7 @@ An image is never a link, so href and src are never both set. fg_rgb carries the
 
 #### `pv_run.bx_display`
 
-`method` | [include/page_view.h:262](../../include/page_view.h#L262)
+`method` | [include/page_view.h:266](../../include/page_view.h#L266)
 
 ```c
 * bx_display (flex/grid);
@@ -146,7 +146,7 @@ An image is never a link, so href and src are never both set. fg_rgb carries the
 
 #### `pv_run.order`
 
-`method` | [include/page_view.h:326](../../include/page_view.h#L326)
+`method` | [include/page_view.h:330](../../include/page_view.h#L330)
 
 ```c
 * groups the runs of ONE floated element in document order (-1 = not in a float);
@@ -164,7 +164,7 @@ An image is never a link, so href and src are never both set. fg_rgb carries the
 
 #### `pv_run.itself`
 
-`method` | [include/page_view.h:390](../../include/page_view.h#L390)
+`method` | [include/page_view.h:394](../../include/page_view.h#L394)
 
 ```c
 * by itself (bx_width_cap2);
@@ -176,7 +176,7 @@ An image is never a link, so href and src are never both set. fg_rgb carries the
 
 #### `pv_run.PV_CTL_MAX`
 
-`macro` | [include/page_view.h:474](../../include/page_view.h#L474)
+`macro` | [include/page_view.h:478](../../include/page_view.h#L478)
 
 ```c
 #define PV_CTL_MAX
@@ -188,7 +188,7 @@ An image is never a link, so href and src are never both set. fg_rgb carries the
 
 ### `pv_box_def`
 
-`struct` | [include/page_view.h:499](../../include/page_view.h#L499)
+`struct` | [include/page_view.h:503](../../include/page_view.h#L503)
 
 ```c
 typedef struct pv_box_def
@@ -210,7 +210,7 @@ The box decoration and the parent link live here, not on each run, so a box is d
 
 #### `pv_box_def.CSS_LEN_UNSET`
 
-`method` | [include/page_view.h:607](../../include/page_view.h#L607)
+`method` | [include/page_view.h:611](../../include/page_view.h#L611)
 
 ```c
 * CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an in-flow offset, reader-safe);
@@ -224,7 +224,7 @@ The box decoration and the parent link live here, not on each run, so a box is d
 
 #### `pv_box_def.scale`
 
-`method` | [include/page_view.h:682](../../include/page_view.h#L682)
+`method` | [include/page_view.h:686](../../include/page_view.h#L686)
 
 ```c
 * scale(1)) and rotate in whole degrees (transform_rotate);
@@ -242,7 +242,7 @@ The box decoration and the parent link live here, not on each run, so a box is d
 
 #### `pv_box_def.tree`
 
-`method` | [include/page_view.h:727](../../include/page_view.h#L727)
+`method` | [include/page_view.h:731](../../include/page_view.h#L731)
 
 ```c
 * box tree (a mask covers its whole subtree);
@@ -264,7 +264,7 @@ The box decoration and the parent link live here, not on each run, so a box is d
 
 ### `pv_cont_def`
 
-`struct` | [include/page_view.h:847](../../include/page_view.h#L847)
+`struct` | [include/page_view.h:851](../../include/page_view.h#L851)
 
 ```c
 typedef struct pv_cont_def
@@ -276,7 +276,7 @@ typedef struct pv_cont_def
 
 ### `pv_view`
 
-`struct` | [include/page_view.h:898](../../include/page_view.h#L898)
+`struct` | [include/page_view.h:902](../../include/page_view.h#L902)
 
 ```c
 typedef struct pv_view
@@ -288,7 +288,7 @@ typedef struct pv_view
 
 ### `shc_cache`
 
-`struct` | [include/page_view.h:992](../../include/page_view.h#L992)
+`struct` | [include/page_view.h:996](../../include/page_view.h#L996)
 
 ```c
 struct shc_cache;
@@ -304,7 +304,7 @@ The produced view is the same either way; the cache is owned by the caller and m
 
 ### `pv_cq_src`
 
-`struct` | [include/page_view.h:1003](../../include/page_view.h#L1003)
+`struct` | [include/page_view.h:1007](../../include/page_view.h#L1007)
 
 ```c
 typedef struct pv_cq_src
@@ -320,7 +320,7 @@ The caller supplies width(): the laid-out BORDER-box width in px of an element, 
 
 ### `pv_node_ids`
 
-`struct` | [include/page_view.h:1023](../../include/page_view.h#L1023)
+`struct` | [include/page_view.h:1027](../../include/page_view.h#L1027)
 
 ```c
 typedef struct pv_node_ids
@@ -336,7 +336,7 @@ Every node id the view carries is then that handle instead of the element's docu
 
 ### `pv_text_ext`
 
-`struct` | [include/page_view.h:1161](../../include/page_view.h#L1161)
+`struct` | [include/page_view.h:1165](../../include/page_view.h#L1165)
 
 ```c
 typedef struct pv_text_ext
@@ -356,7 +356,7 @@ The 20+ fields used to be positional parameters of pv_set_text_ext -- a signatur
 
 #### `pv_text_ext.word_spacing`
 
-`type_alias` | [include/page_view.h:1161](../../include/page_view.h#L1161)
+`type_alias` | [include/page_view.h:1165](../../include/page_view.h#L1165)
 
 ```c
 typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;
@@ -372,7 +372,7 @@ The 20+ fields used to be positional parameters of pv_set_text_ext -- a signatur
 
 ### `pv_canvas`
 
-`struct` | [include/page_view.h:1419](../../include/page_view.h#L1419)
+`struct` | [include/page_view.h:1423](../../include/page_view.h#L1423)
 
 ```c
 typedef struct pv_canvas
@@ -388,7 +388,7 @@ One canvas bitmap: premultiplied ARGB32, stride == w*4, data owned.
 
 ### `pv_status`
 
-`enum` | [include/page_view.h:34](../../include/page_view.h#L34)
+`enum` | [include/page_view.h:38](../../include/page_view.h#L38)
 
 ```c
 typedef enum pv_status
@@ -400,7 +400,7 @@ typedef enum pv_status
 
 ### `pv_kind`
 
-`enum` | [include/page_view.h:98](../../include/page_view.h#L98)
+`enum` | [include/page_view.h:102](../../include/page_view.h#L102)
 
 ```c
 typedef enum pv_kind
@@ -412,7 +412,7 @@ typedef enum pv_kind
 
 ### `pv_input_type`
 
-`enum` | [include/page_view.h:114](../../include/page_view.h#L114)
+`enum` | [include/page_view.h:118](../../include/page_view.h#L118)
 
 ```c
 typedef enum pv_input_type
@@ -428,7 +428,7 @@ Drives how the GUI paints and submits it. Unknown input types collapse to PV_IN_
 
 ### `pv_form_method`
 
-`enum` | [include/page_view.h:134](../../include/page_view.h#L134)
+`enum` | [include/page_view.h:138](../../include/page_view.h#L138)
 
 ```c
 typedef enum pv_form_method
@@ -444,7 +444,7 @@ Form method carried on a PV_INPUT run (denormalised from the owning <form>).
 
 ### `kind`
 
-`type_alias` | [include/page_view.h:148](../../include/page_view.h#L148)
+`type_alias` | [include/page_view.h:152](../../include/page_view.h#L152)
 
 ```c
 typedef struct pv_run { pv_kind kind;
@@ -460,7 +460,7 @@ An image is never a link, so href and src are never both set. fg_rgb carries the
 
 ### `parent_id`
 
-`type_alias` | [include/page_view.h:499](../../include/page_view.h#L499)
+`type_alias` | [include/page_view.h:503](../../include/page_view.h#L503)
 
 ```c
 typedef struct pv_box_def { int parent_id;
@@ -476,7 +476,7 @@ The box decoration and the parent link live here, not on each run, so a box is d
 
 ### `parent_id`
 
-`type_alias` | [include/page_view.h:846](../../include/page_view.h#L846)
+`type_alias` | [include/page_view.h:850](../../include/page_view.h#L850)
 
 ```c
 typedef struct pv_cont_def { int parent_id;
@@ -492,7 +492,7 @@ Never set on an author container. define PV_GAP_WORD_SPACE (-2)
 
 ### `pv_computed`
 
-`type_alias` | [include/page_view.h:1039](../../include/page_view.h#L1039)
+`type_alias` | [include/page_view.h:1043](../../include/page_view.h#L1043)
 
 ```c
 typedef struct pv_computed pv_computed;
@@ -508,7 +508,7 @@ A pv_computed retains the parsed sheet of a document so single elements can be r
 
 ### `node`
 
-`type_alias` | [include/page_view.h:1419](../../include/page_view.h#L1419)
+`type_alias` | [include/page_view.h:1423](../../include/page_view.h#L1423)
 
 ```c
 typedef struct pv_canvas { int32_t node;
@@ -524,7 +524,7 @@ One canvas bitmap: premultiplied ARGB32, stride == w*4, data owned.
 
 ### `declare`
 
-`function` | [include/page_view.h:935](../../include/page_view.h#L935)
+`function` | [include/page_view.h:939](../../include/page_view.h#L939)
 
 ```c
 * margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns it). Order top, right, bottom, left. Pure. */ void pv_root_insets(const css_style *bod
@@ -544,7 +544,7 @@ One canvas bitmap: premultiplied ARGB32, stride == w*4, data owned.
 
 ### `nonzero`
 
-`function` | [include/page_view.h:947](../../include/page_view.h#L947)
+`function` | [include/page_view.h:951](../../include/page_view.h#L951)
 
 ```c
 * when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const hp_document *doc, int js_enabled, pv_view **out);
@@ -564,7 +564,7 @@ One canvas bitmap: premultiplied ARGB32, stride == w*4, data owned.
 
 ### `resolved`
 
-`function` | [include/page_view.h:954](../../include/page_view.h#L954)
+`function` | [include/page_view.h:958](../../include/page_view.h#L958)
 
 ```c
 * author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full with reader == 0 and prefers_dark == 0. */ pv_status pv_build_full(const hp_document
@@ -584,7 +584,7 @@ One canvas bitmap: premultiplied ARGB32, stride == w*4, data owned.
 
 ### `policy`
 
-`function` | [include/page_view.h:962](../../include/page_view.h#L962)
+`function` | [include/page_view.h:966](../../include/page_view.h#L966)
 
 ```c
 * TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The external text precedes the document's own <style> * blocks in the parsed sheet (document-or
@@ -606,7 +606,7 @@ One canvas bitmap: premultiplied ARGB32, stride == w*4, data owned.
 
 ### `pv_computed_new`
 
-`function` | [include/page_view.h:1040](../../include/page_view.h#L1040)
+`function` | [include/page_view.h:1044](../../include/page_view.h#L1044)
 
 ```c
 pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w);
@@ -630,7 +630,7 @@ pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const cha
 
 ### `pv_computed_new_cached`
 
-`function` | [include/page_view.h:1043](../../include/page_view.h#L1043)
+`function` | [include/page_view.h:1047](../../include/page_view.h#L1047)
 
 ```c
 pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len, int viewport_w, struct shc_cache *sheets);
@@ -657,7 +657,7 @@ As pv_computed_new, sharing the parsed sheet with *sheets (NULL == pv_computed_n
 
 ### `pv_computed_get`
 
-`function` | [include/page_view.h:1051](../../include/page_view.h#L1051)
+`function` | [include/page_view.h:1055](../../include/page_view.h#L1055)
 
 ```c
 int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color);
@@ -685,7 +685,7 @@ Resolves native_el (a dom_native_node pointer of the SAME document) into *st; wh
 
 ### `pv_computed_free`
 
-`function` | [include/page_view.h:1054](../../include/page_view.h#L1054)
+`function` | [include/page_view.h:1058](../../include/page_view.h#L1058)
 
 ```c
 void pv_computed_free(pv_computed *pc);
@@ -703,7 +703,7 @@ void pv_computed_free(pv_computed *pc);
 
 ### `cause`
 
-`function` | [include/page_view.h:1058](../../include/page_view.h#L1058)
+`function` | [include/page_view.h:1062](../../include/page_view.h#L1062)
 
 ```c
 * cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?" is a measurement instead of a grep over the * dispatch, which sees property names on
@@ -723,7 +723,7 @@ void pv_computed_free(pv_computed *pc);
 
 ### `pv_new`
 
-`function` | [include/page_view.h:1070](../../include/page_view.h#L1070)
+`function` | [include/page_view.h:1074](../../include/page_view.h#L1074)
 
 ```c
 pv_view *pv_new(void);
@@ -741,7 +741,7 @@ Returns NULL on allocation failure.
 
 ### `form`
 
-`function` | [include/page_view.h:1089](../../include/page_view.h#L1089)
+`function` | [include/page_view.h:1093](../../include/page_view.h#L1093)
 
 ```c
 * form (-1 if none);
@@ -761,7 +761,7 @@ Returns NULL on allocation failure.
 
 ### `pv_set_emphasis`
 
-`function` | [include/page_view.h:1121](../../include/page_view.h#L1121)
+`function` | [include/page_view.h:1125](../../include/page_view.h#L1125)
 
 ```c
 void pv_set_emphasis(pv_view *v, int bold, int italic);
@@ -785,7 +785,7 @@ No-op on an empty or NULL view. Both append helpers default a new run to bold=0,
 
 ### `default`
 
-`function` | [include/page_view.h:1126](../../include/page_view.h#L1126)
+`function` | [include/page_view.h:1130](../../include/page_view.h#L1130)
 
 ```c
 * structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);
@@ -805,7 +805,7 @@ No-op on an empty or NULL view. Both append helpers default a new run to bold=0,
 
 ### `pv_set_color`
 
-`function` | [include/page_view.h:1129](../../include/page_view.h#L1129)
+`function` | [include/page_view.h:1133](../../include/page_view.h#L1133)
 
 ```c
 void pv_set_color(pv_view *v, int fg_rgb);
@@ -824,7 +824,7 @@ void pv_set_color(pv_view *v, int fg_rgb);
 
 ### `pv_set_bgcolor`
 
-`function` | [include/page_view.h:1136](../../include/page_view.h#L1136)
+`function` | [include/page_view.h:1140](../../include/page_view.h#L1140)
 
 ```c
 void pv_set_bgcolor(pv_view *v, int bg_rgb);
@@ -847,7 +847,7 @@ No-op when the view is empty or NULL. Both append helpers default a new run's bg
 
 ### `pv_set_text_style`
 
-`function` | [include/page_view.h:1145](../../include/page_view.h#L1145)
+`function` | [include/page_view.h:1149](../../include/page_view.h#L1149)
 
 ```c
 void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);
@@ -874,7 +874,7 @@ No-op on an empty or NULL view. The append helpers default text_align/font_scale
 
 ### `pv_text_ext_reset`
 
-`function` | [include/page_view.h:1214](../../include/page_view.h#L1214)
+`function` | [include/page_view.h:1218](../../include/page_view.h#L1218)
 
 ```c
 void pv_text_ext_reset(pv_text_ext *e);
@@ -896,7 +896,7 @@ NULL-safe.
 
 ### `ancestors`
 
-`function` | [include/page_view.h:1219](../../include/page_view.h#L1219)
+`function` | [include/page_view.h:1223](../../include/page_view.h#L1223)
 
 ```c
 * itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box stack in both directions: that is * what makes `visibility` inherited-but-overridable,
@@ -916,7 +916,7 @@ NULL-safe.
 
 ### `pv_set_text_ext`
 
-`function` | [include/page_view.h:1229](../../include/page_view.h#L1229)
+`function` | [include/page_view.h:1233](../../include/page_view.h#L1233)
 
 ```c
 void pv_set_text_ext(pv_view *v, const pv_text_ext *e);
@@ -935,7 +935,7 @@ void pv_set_text_ext(pv_view *v, const pv_text_ext *e);
 
 ### `pv_set_grad_text`
 
-`function` | [include/page_view.h:1235](../../include/page_view.h#L1235)
+`function` | [include/page_view.h:1239](../../include/page_view.h#L1239)
 
 ```c
 void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);
@@ -960,7 +960,7 @@ Used by the IPC read path, which receives the already-resolved fields; the build
 
 ### `run`
 
-`function` | [include/page_view.h:1238](../../include/page_view.h#L1238)
+`function` | [include/page_view.h:1242](../../include/page_view.h#L1242)
 
 ```c
 * run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an empty or NULL view. Both append helpers * default cont_id to -1 (no container), cont_wr
@@ -982,7 +982,7 @@ Used by the IPC read path, which receives the already-resolved fields; the build
 
 ### `pv_set_row_span`
 
-`function` | [include/page_view.h:1251](../../include/page_view.h#L1251)
+`function` | [include/page_view.h:1255](../../include/page_view.h#L1255)
 
 ```c
 void pv_set_row_span(pv_view *v, int row_span);
@@ -1005,7 +1005,7 @@ No-op on an empty or NULL view. The append helpers default everything to 0.
 
 ### `pv_set_grid_area`
 
-`function` | [include/page_view.h:1255](../../include/page_view.h#L1255)
+`function` | [include/page_view.h:1259](../../include/page_view.h#L1259)
 
 ```c
 void pv_set_grid_area(pv_view *v, int row_start, int col_start);
@@ -1029,7 +1029,7 @@ See spec/grid_areas.md; the name matching happens in pv_build, never downstream.
 
 ### `pv_set_grid_rows`
 
-`function` | [include/page_view.h:1256](../../include/page_view.h#L1256)
+`function` | [include/page_view.h:1260](../../include/page_view.h#L1260)
 
 ```c
 void pv_set_grid_rows(pv_view *v, int grid_rows);
@@ -1048,7 +1048,7 @@ void pv_set_grid_rows(pv_view *v, int grid_rows);
 
 ### `pv_set_ua_tag`
 
-`function` | [include/page_view.h:1261](../../include/page_view.h#L1261)
+`function` | [include/page_view.h:1265](../../include/page_view.h#L1265)
 
 ```c
 void pv_set_ua_tag(pv_view *v, int ua_tag);
@@ -1071,7 +1071,7 @@ Out-of-range values fail closed to BX_UA_NONE, i.e. no user-agent margin. No-op 
 
 ### `pv_set_cont_box`
 
-`function` | [include/page_view.h:1265](../../include/page_view.h#L1265)
+`function` | [include/page_view.h:1269](../../include/page_view.h#L1269)
 
 ```c
 void pv_set_cont_box(pv_view *v, int cont_box_id);
@@ -1094,7 +1094,7 @@ No-op on an empty view.
 
 ### `pv_set_grid`
 
-`function` | [include/page_view.h:1266](../../include/page_view.h#L1266)
+`function` | [include/page_view.h:1270](../../include/page_view.h#L1270)
 
 ```c
 void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);
@@ -1115,7 +1115,7 @@ void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);
 
 ### `pv_set_flex`
 
-`function` | [include/page_view.h:1274](../../include/page_view.h#L1274)
+`function` | [include/page_view.h:1278](../../include/page_view.h#L1278)
 
 ```c
 void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int flex_align_self);
@@ -1143,7 +1143,7 @@ No-op on an empty or NULL view. The append helpers default them to the unset sen
 
 ### `pv_set_flex_mauto`
 
-`function` | [include/page_view.h:1277](../../include/page_view.h#L1277)
+`function` | [include/page_view.h:1281](../../include/page_view.h#L1281)
 
 ```c
 void pv_set_flex_mauto(pv_view *v, int mauto);
@@ -1164,7 +1164,7 @@ Stamps the last run's PV_MAUTO_* bits (other bits dropped).
 
 ### `pv_set_cont_item`
 
-`function` | [include/page_view.h:1281](../../include/page_view.h#L1281)
+`function` | [include/page_view.h:1285](../../include/page_view.h#L1285)
 
 ```c
 void pv_set_cont_item(pv_view *v, int cont_item);
@@ -1187,7 +1187,7 @@ No-op on an empty or NULL view; the append helpers default cont_item to -1.
 
 ### `pv_set_float_w`
 
-`function` | [include/page_view.h:1292](../../include/page_view.h#L1292)
+`function` | [include/page_view.h:1296](../../include/page_view.h#L1296)
 
 ```c
 void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int float_obox);
@@ -1213,7 +1213,7 @@ Stamps the float founder's own declared width halves (pv_run.float_w) on the mos
 
 ### `pv_set_float`
 
-`function` | [include/page_view.h:1295](../../include/page_view.h#L1295)
+`function` | [include/page_view.h:1299](../../include/page_view.h#L1299)
 
 ```c
 void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int float_mr, int float_mr_pct, int float_oid, int float_oside, int float_oml, int float_oml_pct, int float_omr, int float_omr_pct)
@@ -1244,7 +1244,7 @@ void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int
 
 ### `pv_set_box`
 
-`function` | [include/page_view.h:1305](../../include/page_view.h#L1305)
+`function` | [include/page_view.h:1309](../../include/page_view.h#L1309)
 
 ```c
 void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);
@@ -1272,7 +1272,7 @@ No-op on an empty or NULL view. The append helpers default box_l/r/w/center to 0
 
 ### `pv_set_box_pct`
 
-`function` | [include/page_view.h:1311](../../include/page_view.h#L1311)
+`function` | [include/page_view.h:1315](../../include/page_view.h#L1315)
 
 ```c
 void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);
@@ -1299,7 +1299,7 @@ No-op on an empty or NULL view; the append helpers default box_w_pct to 0.
 
 ### `pv_set_box_maxw`
 
-`function` | [include/page_view.h:1316](../../include/page_view.h#L1316)
+`function` | [include/page_view.h:1320](../../include/page_view.h#L1320)
 
 ```c
 void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);
@@ -1323,7 +1323,7 @@ No-op on an empty or NULL view; appends default to 0/0.
 
 ### `pv_set_node_id`
 
-`function` | [include/page_view.h:1321](../../include/page_view.h#L1321)
+`function` | [include/page_view.h:1325](../../include/page_view.h#L1325)
 
 ```c
 void pv_set_node_id(pv_view *v, dom_node_id node_id);
@@ -1346,7 +1346,7 @@ No-op on an empty or NULL view; the append helpers default node_id to DOM_NODE_N
 
 ### `pv_set_block_id`
 
-`function` | [include/page_view.h:1326](../../include/page_view.h#L1326)
+`function` | [include/page_view.h:1330](../../include/page_view.h#L1330)
 
 ```c
 void pv_set_block_id(pv_view *v, int block_id);
@@ -1369,7 +1369,7 @@ No-op on an empty or NULL view; the append helpers default block_id to -1. The b
 
 ### `pv_set_own_box`
 
-`function` | [include/page_view.h:1330](../../include/page_view.h#L1330)
+`function` | [include/page_view.h:1334](../../include/page_view.h#L1334)
 
 ```c
 void pv_set_own_box(pv_view *v, int box_id);
@@ -1392,7 +1392,7 @@ See pv_run.own_box_id for why this is separate from pv_set_block_id.
 
 ### `pv_set_oof`
 
-`function` | [include/page_view.h:1334](../../include/page_view.h#L1334)
+`function` | [include/page_view.h:1338](../../include/page_view.h#L1338)
 
 ```c
 void pv_set_oof(pv_view *v, int oof);
@@ -1415,7 +1415,7 @@ No-op on an empty or NULL view.
 
 ### `pv_set_justify_self`
 
-`function` | [include/page_view.h:1337](../../include/page_view.h#L1337)
+`function` | [include/page_view.h:1341](../../include/page_view.h#L1341)
 
 ```c
 void pv_set_justify_self(pv_view *v, int justify_self);
@@ -1436,7 +1436,7 @@ Sets the last appended run's justify_self (see pv_run.justify_self).
 
 ### `pv_set_block_node`
 
-`function` | [include/page_view.h:1340](../../include/page_view.h#L1340)
+`function` | [include/page_view.h:1344](../../include/page_view.h#L1344)
 
 ```c
 void pv_set_block_node(pv_view *v, dom_node_id id);
@@ -1457,7 +1457,7 @@ Sets the last appended run's block_node (see pv_run.block_node).
 
 ### `pv_set_br_line`
 
-`function` | [include/page_view.h:1352](../../include/page_view.h#L1352)
+`function` | [include/page_view.h:1356](../../include/page_view.h#L1356)
 
 ```c
 void pv_set_br_line(pv_view *v, int br_line);
@@ -1480,7 +1480,7 @@ No-op on an empty or NULL view.
 
 ### `pv_cont_count`
 
-`function` | [include/page_view.h:1367](../../include/page_view.h#L1367)
+`function` | [include/page_view.h:1371](../../include/page_view.h#L1371)
 
 ```c
 size_t pv_cont_count(const pv_view *v);
@@ -1502,7 +1502,7 @@ pv_cont_count is v->ncont (0 when v is NULL); pv_cont_at returns conts[i] (i == 
 
 ### `pv_cont_at`
 
-`function` `const` | [include/page_view.h:1368](../../include/page_view.h#L1368)
+`function` `const` | [include/page_view.h:1372](../../include/page_view.h#L1372)
 
 ```c
 const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);
@@ -1523,7 +1523,7 @@ const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);
 
 ### `pv_set_input_checked`
 
-`function` | [include/page_view.h:1372](../../include/page_view.h#L1372)
+`function` | [include/page_view.h:1376](../../include/page_view.h#L1376)
 
 ```c
 void pv_set_input_checked(pv_view *v, int checked);
@@ -1546,7 +1546,7 @@ No-op on an empty or NULL view.
 
 ### `pv_set_input_extent`
 
-`function` | [include/page_view.h:1376](../../include/page_view.h#L1376)
+`function` | [include/page_view.h:1380](../../include/page_view.h#L1380)
 
 ```c
 void pv_set_input_extent(pv_view *v, int cols, int rows);
@@ -1568,7 +1568,7 @@ Sets the last run's ph_color (PV_PH_THEME, PV_PH_HIDDEN or 0xRRGGBB).
 
 ### `pv_set_input_placeholder`
 
-`function` | [include/page_view.h:1377](../../include/page_view.h#L1377)
+`function` | [include/page_view.h:1381](../../include/page_view.h#L1381)
 
 ```c
 void pv_set_input_placeholder(pv_view *v, int ph_color);
@@ -1587,7 +1587,7 @@ void pv_set_input_placeholder(pv_view *v, int ph_color);
 
 ### `pv_svg_append_root_attrs`
 
-`function` | [include/page_view.h:1383](../../include/page_view.h#L1383)
+`function` | [include/page_view.h:1387](../../include/page_view.h#L1387)
 
 ```c
 char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);
@@ -1614,7 +1614,7 @@ Appends attrs (e.g.
 
 ### `pv_placeholder_color`
 
-`function` | [include/page_view.h:1386](../../include/page_view.h#L1386)
+`function` | [include/page_view.h:1390](../../include/page_view.h#L1390)
 
 ```c
 int pv_placeholder_color(const css_style *ph);
@@ -1636,7 +1636,7 @@ ph_color for a resolved ::placeholder style (pure).
 
 ### `pv_set_input_select_opts`
 
-`function` | [include/page_view.h:1390](../../include/page_view.h#L1390)
+`function` | [include/page_view.h:1394](../../include/page_view.h#L1394)
 
 ```c
 void pv_set_input_select_opts(pv_view *v, const char *select_opts);
@@ -1659,7 +1659,7 @@ No-op on a NULL view or empty cap.
 
 ### `pv_free`
 
-`function` | [include/page_view.h:1393](../../include/page_view.h#L1393)
+`function` | [include/page_view.h:1397](../../include/page_view.h#L1397)
 
 ```c
 void pv_free(pv_view *v);
@@ -1679,7 +1679,7 @@ Idempotent; safe on NULL and safe to call twice.
 
 ### `pv_count`
 
-`function` | [include/page_view.h:1396](../../include/page_view.h#L1396)
+`function` | [include/page_view.h:1400](../../include/page_view.h#L1400)
 
 ```c
 size_t pv_count(const pv_view *v);
@@ -1703,7 +1703,7 @@ NULL-safe.
 
 ### `pv_at`
 
-`function` `const` | [include/page_view.h:1397](../../include/page_view.h#L1397)
+`function` `const` | [include/page_view.h:1401](../../include/page_view.h#L1401)
 
 ```c
 const pv_run *pv_at(const pv_view *v, size_t i);
@@ -1724,7 +1724,7 @@ const pv_run *pv_at(const pv_view *v, size_t i);
 
 ### `pv_box_count`
 
-`function` | [include/page_view.h:1401](../../include/page_view.h#L1401)
+`function` | [include/page_view.h:1405](../../include/page_view.h#L1405)
 
 ```c
 size_t pv_box_count(const pv_view *v);
@@ -1746,7 +1746,7 @@ Box tree accessors (Step D). pv_box_count is the number of box definitions; pv_b
 
 ### `pv_box_at`
 
-`function` `const` | [include/page_view.h:1402](../../include/page_view.h#L1402)
+`function` `const` | [include/page_view.h:1406](../../include/page_view.h#L1406)
 
 ```c
 const pv_box_def *pv_box_at(const pv_view *v, size_t i);
@@ -1767,7 +1767,7 @@ const pv_box_def *pv_box_at(const pv_view *v, size_t i);
 
 ### `pv_canvas_find`
 
-`function` `const` | [include/page_view.h:1428](../../include/page_view.h#L1428)
+`function` `const` | [include/page_view.h:1432](../../include/page_view.h#L1432)
 
 ```c
 const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);
@@ -1788,7 +1788,7 @@ const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);
 
 ### `pv_canvas_count`
 
-`function` | [include/page_view.h:1429](../../include/page_view.h#L1429)
+`function` | [include/page_view.h:1433](../../include/page_view.h#L1433)
 
 ```c
 size_t pv_canvas_count(const pv_view *v);
@@ -1808,7 +1808,7 @@ size_t pv_canvas_count(const pv_view *v);
 
 ### `pv_canvas_at`
 
-`function` `const` | [include/page_view.h:1430](../../include/page_view.h#L1430)
+`function` `const` | [include/page_view.h:1434](../../include/page_view.h#L1434)
 
 ```c
 const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);
@@ -1829,7 +1829,7 @@ const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);
 
 ### `pv_canvas_clear`
 
-`function` | [include/page_view.h:1431](../../include/page_view.h#L1431)
+`function` | [include/page_view.h:1435](../../include/page_view.h#L1435)
 
 ```c
 void pv_canvas_clear(pv_view *v);
@@ -1847,7 +1847,7 @@ void pv_canvas_clear(pv_view *v);
 
 ### `pv_canvas_src_node`
 
-`function` | [include/page_view.h:1433](../../include/page_view.h#L1433)
+`function` | [include/page_view.h:1437](../../include/page_view.h#L1437)
 
 ```c
 int32_t pv_canvas_src_node(const char *src);
@@ -1867,11 +1867,27 @@ The node id a canvas src names, or -1 when src is not a well-formed PV_CANVAS_SC
 
 ## Macros
 
+<a id="pv_adopted_mark"></a>
+
+### `PV_ADOPTED_MARK`
+
+`macro` | [include/page_view.h:13](../../include/page_view.h#L13)
+
+```c
+#define PV_ADOPTED_MARK
+```
+
+Separates the sheets that precede the document's <style> text (extension, <link>, @import) from the adopted sheets that follow it (spec/js_adopt.md).
+
+A comment, so it is inert if ever parsed.
+
+---
+
 <a id="pv_bshadow_layers"></a>
 
 ### `PV_BSHADOW_LAYERS`
 
-`macro` | [include/page_view.h:44](../../include/page_view.h#L44)
+`macro` | [include/page_view.h:48](../../include/page_view.h#L48)
 
 ```c
 #define PV_BSHADOW_LAYERS
@@ -1885,7 +1901,7 @@ box-shadow layers a box carries (mirrors CSS_BSHADOW_LAYERS).
 
 ### `PV_MAUTO_LEFT`
 
-`macro` | [include/page_view.h:46](../../include/page_view.h#L46)
+`macro` | [include/page_view.h:50](../../include/page_view.h#L50)
 
 ```c
 #define PV_MAUTO_LEFT
@@ -1897,7 +1913,7 @@ box-shadow layers a box carries (mirrors CSS_BSHADOW_LAYERS).
 
 ### `PV_MAUTO_RIGHT`
 
-`macro` | [include/page_view.h:47](../../include/page_view.h#L47)
+`macro` | [include/page_view.h:51](../../include/page_view.h#L51)
 
 ```c
 #define PV_MAUTO_RIGHT
@@ -1909,7 +1925,7 @@ box-shadow layers a box carries (mirrors CSS_BSHADOW_LAYERS).
 
 ### `PV_VALIGN_LEN_BASE`
 
-`macro` | [include/page_view.h:49](../../include/page_view.h#L49)
+`macro` | [include/page_view.h:53](../../include/page_view.h#L53)
 
 ```c
 #define PV_VALIGN_LEN_BASE
@@ -1923,7 +1939,7 @@ pv_run.valign of a replaced run whose vertical-align is a length (positive = rai
 
 ### `PV_VALIGN_LEN_MAX`
 
-`macro` | [include/page_view.h:50](../../include/page_view.h#L50)
+`macro` | [include/page_view.h:54](../../include/page_view.h#L54)
 
 ```c
 #define PV_VALIGN_LEN_MAX
@@ -1935,7 +1951,7 @@ pv_run.valign of a replaced run whose vertical-align is a length (positive = rai
 
 ### `PV_VALIGN_LEN`
 
-`macro` | [include/page_view.h:51](../../include/page_view.h#L51)
+`macro` | [include/page_view.h:55](../../include/page_view.h#L55)
 
 ```c
 #define PV_VALIGN_LEN(px)
@@ -1949,7 +1965,7 @@ pv_run.valign of a replaced run whose vertical-align is a length (positive = rai
 
 ### `PV_VALIGN_IS_LEN`
 
-`macro` | [include/page_view.h:52](../../include/page_view.h#L52)
+`macro` | [include/page_view.h:56](../../include/page_view.h#L56)
 
 ```c
 #define PV_VALIGN_IS_LEN(v)
@@ -1963,7 +1979,7 @@ pv_run.valign of a replaced run whose vertical-align is a length (positive = rai
 
 ### `PV_VALIGN_PX`
 
-`macro` | [include/page_view.h:54](../../include/page_view.h#L54)
+`macro` | [include/page_view.h:58](../../include/page_view.h#L58)
 
 ```c
 #define PV_VALIGN_PX(v)
@@ -1977,7 +1993,7 @@ pv_run.valign of a replaced run whose vertical-align is a length (positive = rai
 
 ### `PV_RAISE_BASE`
 
-`macro` | [include/page_view.h:58](../../include/page_view.h#L58)
+`macro` | [include/page_view.h:62](../../include/page_view.h#L62)
 
 ```c
 #define PV_RAISE_BASE
@@ -1993,7 +2009,7 @@ The inline elements around the text give the sum of their shifts, in tenths of a
 
 ### `PV_RAISE_MAX`
 
-`macro` | [include/page_view.h:59](../../include/page_view.h#L59)
+`macro` | [include/page_view.h:63](../../include/page_view.h#L63)
 
 ```c
 #define PV_RAISE_MAX
@@ -2005,7 +2021,7 @@ The inline elements around the text give the sum of their shifts, in tenths of a
 
 ### `PV_RAISE`
 
-`macro` | [include/page_view.h:60](../../include/page_view.h#L60)
+`macro` | [include/page_view.h:64](../../include/page_view.h#L64)
 
 ```c
 #define PV_RAISE(tenths)
@@ -2019,7 +2035,7 @@ The inline elements around the text give the sum of their shifts, in tenths of a
 
 ### `PV_IS_RAISE`
 
-`macro` | [include/page_view.h:61](../../include/page_view.h#L61)
+`macro` | [include/page_view.h:65](../../include/page_view.h#L65)
 
 ```c
 #define PV_IS_RAISE(v)
@@ -2033,7 +2049,7 @@ The inline elements around the text give the sum of their shifts, in tenths of a
 
 ### `PV_RAISE_PX`
 
-`macro` | [include/page_view.h:62](../../include/page_view.h#L62)
+`macro` | [include/page_view.h:66](../../include/page_view.h#L66)
 
 ```c
 #define PV_RAISE_PX(v)
@@ -2047,7 +2063,7 @@ The inline elements around the text give the sum of their shifts, in tenths of a
 
 ### `PV_VALIGN_LINE_TOP`
 
-`macro` | [include/page_view.h:63](../../include/page_view.h#L63)
+`macro` | [include/page_view.h:67](../../include/page_view.h#L67)
 
 ```c
 #define PV_VALIGN_LINE_TOP
@@ -2059,7 +2075,7 @@ The inline elements around the text give the sum of their shifts, in tenths of a
 
 ### `PV_VALIGN_LINE_BOTTOM`
 
-`macro` | [include/page_view.h:64](../../include/page_view.h#L64)
+`macro` | [include/page_view.h:68](../../include/page_view.h#L68)
 
 ```c
 #define PV_VALIGN_LINE_BOTTOM
@@ -2071,7 +2087,7 @@ The inline elements around the text give the sum of their shifts, in tenths of a
 
 ### `PV_MAUTO_TOP`
 
-`macro` | [include/page_view.h:65](../../include/page_view.h#L65)
+`macro` | [include/page_view.h:69](../../include/page_view.h#L69)
 
 ```c
 #define PV_MAUTO_TOP
@@ -2083,7 +2099,7 @@ The inline elements around the text give the sum of their shifts, in tenths of a
 
 ### `PV_MAUTO_BOTTOM`
 
-`macro` | [include/page_view.h:66](../../include/page_view.h#L66)
+`macro` | [include/page_view.h:70](../../include/page_view.h#L70)
 
 ```c
 #define PV_MAUTO_BOTTOM
@@ -2097,7 +2113,7 @@ vertical auto margins: the main axis of a column
 
 ### `PV_LEN_UNSET`
 
-`macro` | [include/page_view.h:70](../../include/page_view.h#L70)
+`macro` | [include/page_view.h:74](../../include/page_view.h#L74)
 
 ```c
 #define PV_LEN_UNSET
@@ -2113,7 +2129,7 @@ Matches CSS_LEN_UNSET.
 
 ### `PV_LEN_AUTO`
 
-`macro` | [include/page_view.h:71](../../include/page_view.h#L71)
+`macro` | [include/page_view.h:75](../../include/page_view.h#L75)
 
 ```c
 #define PV_LEN_AUTO
@@ -2125,7 +2141,7 @@ Matches CSS_LEN_UNSET.
 
 ### `PV_LEN_END`
 
-`macro` | [include/page_view.h:72](../../include/page_view.h#L72)
+`macro` | [include/page_view.h:76](../../include/page_view.h#L76)
 
 ```c
 #define PV_LEN_END
@@ -2139,7 +2155,7 @@ matches CSS_LEN_AUTO: center
 
 ### `PV_GRID_TRACKS`
 
-`macro` | [include/page_view.h:75](../../include/page_view.h#L75)
+`macro` | [include/page_view.h:79](../../include/page_view.h#L79)
 
 ```c
 #define PV_GRID_TRACKS
@@ -2155,7 +2171,7 @@ Mirrors CSS_GRID_TRACKS_MAX in css.h (page_view.c static-asserts they agree); tr
 
 ### `PV_MAX_CONTAINERS`
 
-`macro` | [include/page_view.h:82](../../include/page_view.h#L82)
+`macro` | [include/page_view.h:86](../../include/page_view.h#L86)
 
 ```c
 #define PV_MAX_CONTAINERS
@@ -2171,7 +2187,7 @@ Sized so no ordinary page is truncated: a design-system front page makes every l
 
 ### `PV_MAX_FLOATS`
 
-`macro` | [include/page_view.h:84](../../include/page_view.h#L84)
+`macro` | [include/page_view.h:88](../../include/page_view.h#L88)
 
 ```c
 #define PV_MAX_FLOATS
@@ -2185,7 +2201,7 @@ Bound on distinct floated elements (float ids), unchanged.
 
 ### `PV_CONT_DEPTH`
 
-`macro` | [include/page_view.h:89](../../include/page_view.h#L89)
+`macro` | [include/page_view.h:93](../../include/page_view.h#L93)
 
 ```c
 #define PV_CONT_DEPTH
@@ -2201,7 +2217,7 @@ A React application nests dozens (Facebook's login form sits under 26 flex colum
 
 ### `PV_BG_URL_MAX`
 
-`macro` | [include/page_view.h:95](../../include/page_view.h#L95)
+`macro` | [include/page_view.h:99](../../include/page_view.h#L99)
 
 ```c
 #define PV_BG_URL_MAX
@@ -2217,7 +2233,7 @@ Mirrors CSS_URL_MAX in css.h (page_view.c static-asserts they agree); page_view 
 
 ### `PV_MASK_GEO_N`
 
-`macro` | [include/page_view.h:96](../../include/page_view.h#L96)
+`macro` | [include/page_view.h:100](../../include/page_view.h#L100)
 
 ```c
 #define PV_MASK_GEO_N
@@ -2229,7 +2245,7 @@ Mirrors CSS_URL_MAX in css.h (page_view.c static-asserts they agree); page_view 
 
 ### `PV_GAP_WORD_SPACE`
 
-`macro` | [include/page_view.h:845](../../include/page_view.h#L845)
+`macro` | [include/page_view.h:849](../../include/page_view.h#L849)
 
 ```c
 #define PV_GAP_WORD_SPACE
@@ -2247,7 +2263,7 @@ Never set on an author container.
 
 ### `PV_UA_BODY_MARGIN`
 
-`macro` | [include/page_view.h:930](../../include/page_view.h#L930)
+`macro` | [include/page_view.h:934](../../include/page_view.h#L934)
 
 ```c
 #define PV_UA_BODY_MARGIN
@@ -2261,7 +2277,7 @@ The UA stylesheet's body margin (HTML Rendering 15.3.1).
 
 ### `PV_UA_FIELD_BG`
 
-`macro` | [include/page_view.h:932](../../include/page_view.h#L932)
+`macro` | [include/page_view.h:936](../../include/page_view.h#L936)
 
 ```c
 #define PV_UA_FIELD_BG
@@ -2275,7 +2291,7 @@ UA `background-color: Field` of a text control (Firefox light: white).
 
 ### `PV_VIEWPORT_MAX`
 
-`macro` | [include/page_view.h:971](../../include/page_view.h#L971)
+`macro` | [include/page_view.h:975](../../include/page_view.h#L975)
 
 ```c
 #define PV_VIEWPORT_MAX
@@ -2291,7 +2307,7 @@ Out of range falls back to the width.
 
 ### `PV_VIEWPORT`
 
-`macro` | [include/page_view.h:972](../../include/page_view.h#L972)
+`macro` | [include/page_view.h:976](../../include/page_view.h#L976)
 
 ```c
 #define PV_VIEWPORT(w, h)
@@ -2305,7 +2321,7 @@ Out of range falls back to the width.
 
 ### `PV_VIEWPORT_W`
 
-`macro` | [include/page_view.h:974](../../include/page_view.h#L974)
+`macro` | [include/page_view.h:978](../../include/page_view.h#L978)
 
 ```c
 #define PV_VIEWPORT_W(v)
@@ -2319,7 +2335,7 @@ Out of range falls back to the width.
 
 ### `PV_CQ_MAX`
 
-`macro` | [include/page_view.h:1002](../../include/page_view.h#L1002)
+`macro` | [include/page_view.h:1006](../../include/page_view.h#L1006)
 
 ```c
 #define PV_CQ_MAX
@@ -2335,7 +2351,7 @@ The caller supplies width(): the laid-out BORDER-box width in px of an element, 
 
 ### `PV_BR_EMPTY`
 
-`macro` | [include/page_view.h:1343](../../include/page_view.h#L1343)
+`macro` | [include/page_view.h:1347](../../include/page_view.h#L1347)
 
 ```c
 #define PV_BR_EMPTY
@@ -2349,7 +2365,7 @@ pv_run.br_line flags.
 
 ### `PV_BR_CONT`
 
-`macro` | [include/page_view.h:1344](../../include/page_view.h#L1344)
+`macro` | [include/page_view.h:1348](../../include/page_view.h#L1348)
 
 ```c
 #define PV_BR_CONT
@@ -2361,7 +2377,7 @@ pv_run.br_line flags.
 
 ### `PV_BR_ATOM_SPACE`
 
-`macro` | [include/page_view.h:1348](../../include/page_view.h#L1348)
+`macro` | [include/page_view.h:1352](../../include/page_view.h#L1352)
 
 ```c
 #define PV_BR_ATOM_SPACE
@@ -2377,7 +2393,7 @@ Set by pv_build only.
 
 ### `PV_PH_THEME`
 
-`macro` | [include/page_view.h:1373](../../include/page_view.h#L1373)
+`macro` | [include/page_view.h:1377](../../include/page_view.h#L1377)
 
 ```c
 #define PV_PH_THEME
@@ -2389,7 +2405,7 @@ Set by pv_build only.
 
 ### `PV_PH_HIDDEN`
 
-`macro` | [include/page_view.h:1374](../../include/page_view.h#L1374)
+`macro` | [include/page_view.h:1378](../../include/page_view.h#L1378)
 
 ```c
 #define PV_PH_HIDDEN
@@ -2401,7 +2417,7 @@ Set by pv_build only.
 
 ### `PV_FRAME_SCHEME`
 
-`macro` | [include/page_view.h:1407](../../include/page_view.h#L1407)
+`macro` | [include/page_view.h:1411](../../include/page_view.h#L1411)
 
 ```c
 #define PV_FRAME_SCHEME
@@ -2417,7 +2433,7 @@ No <img> can resolve it.
 
 ### `PV_FRAME_DEF_W`
 
-`macro` | [include/page_view.h:1409](../../include/page_view.h#L1409)
+`macro` | [include/page_view.h:1413](../../include/page_view.h#L1413)
 
 ```c
 #define PV_FRAME_DEF_W
@@ -2431,7 +2447,7 @@ An <iframe> that declares no size (HTML Rendering 15.4.1).
 
 ### `PV_CANVAS_SCHEME`
 
-`macro` | [include/page_view.h:1414](../../include/page_view.h#L1414)
+`macro` | [include/page_view.h:1418](../../include/page_view.h#L1418)
 
 ```c
 #define PV_CANVAS_SCHEME
@@ -2447,7 +2463,7 @@ Its pixels are the pv_canvas of that node in the same view, never a fetched imag
 
 ### `PV_CANVAS_DEF_W`
 
-`macro` | [include/page_view.h:1415](../../include/page_view.h#L1415)
+`macro` | [include/page_view.h:1419](../../include/page_view.h#L1419)
 
 ```c
 #define PV_CANVAS_DEF_W

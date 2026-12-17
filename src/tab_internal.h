@@ -180,6 +180,7 @@ _Static_assert(FC_MAX_BOXES == BT_MAX_POSITIONED, "box cap coupling");
  * PV_MAX_STYLE_BYTES): a sheet that would overflow it is dropped WHOLE (fail
  * closed, never truncated mid-rule). */
 #define TAB_MAX_EXTERN_CSS FC_MAX_AUTHOR_CSS_BYTES
+#define TAB_MAX_USER_CSS ((size_t)4u << 20)   /* extensions' user-origin CSS per page */
 
 /* A growable CSS text bounded by TAB_MAX_EXTERN_CSS (a protocol-level cap, so a
  * realloc'd buffer is enough). put fails WHOLE when the text would not fit. */
@@ -256,6 +257,11 @@ typedef struct child_state {
     size_t   ext_len;
     char    *ext_css;       /* its content-script sheets, first of the external CSS */
     size_t   ext_css_len;
+    char    *adopted_css;   /* the page's adopted sheets, composed after its own (spec/js_adopt.md) */
+    size_t   adopted_len;
+    uint64_t ext_given;     /* extensions (bit = index) this page's load was given */
+    char    *user_css;      /* extensions' insertCSS({origin:'USER'}) for this page (spec/js_adopt.md 6) */
+    size_t   user_len;
     jx_port *xport;         /* the extensions' messaging channel (spec/ext_background.md); dies with js */
     int32_t  xseq;          /* its last id, carried to the next document's port */
     size_t prelude_len;
@@ -420,6 +426,12 @@ void child_links_free(child_state *cs);
 /* Rebuilds the external CSS with the extensions' sheets FIRST (spec/webext.md section 6), for a
  * load whose author sheets are not fetched (with them, every links compose includes it). */
 void child_ext_css_compose(child_state *cs);
+/* Flushes custom elements and shadow scoping, then takes the page's adopted sheets: a change
+ * recomposes the sheet text and marks the page for repaint. Call before deriving a view. */
+void child_js_flush(child_state *cs);
+/* An extension's user-origin CSS from the parent ("e\t0\t{"css":2,...}"): kept for this page and
+ * composed. Returns 1 when data was such a message (taken or refused), 0 otherwise. */
+int child_user_css(child_state *cs, const char *data, size_t len);
 
 /* Decodes this load's bundle and keeps its sheets in cs->ext_css. Returns the items (pointing
  * into cs->ext; caller frees the array) or NULL, with *n their count. */

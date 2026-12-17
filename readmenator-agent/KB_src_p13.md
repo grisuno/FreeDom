@@ -10,44 +10,44 @@ Previous: [KB_src_p12.md](KB_src_p12.md)
   - `child_cq` (function, line 31) `pv_cq_src *child_cq(child_state *cs)`
   - `child_sheets` (function, line 57) `shc_cache *child_sheets(child_state *cs)`
   - `child_reset_page` (function, line 62) `void child_reset_page(child_state *cs)`
-  - `sig_mix` (function, line 90) `static uint64_t sig_mix(uint64_t h, const char *s, size_t n)`
-  - `computed_signature` (function, line 98) `static uint64_t computed_signature(dom_index *idx)`
-  - `child_computed_style` (function, line 141) `int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
+  - `sig_mix` (function, line 97) `static uint64_t sig_mix(uint64_t h, const char *s, size_t n)`
+  - `computed_signature` (function, line 105) `static uint64_t computed_signature(dom_index *idx)`
+  - `child_computed_style` (function, line 148) `int child_computed_style(child_state *cs, dom_node_id h, css_style *st,
                          ...`
-  - `net_reply_free` (function, line 202) `static void net_reply_free(net_reply *r)`
-  - `child_write_subreq` (function, line 205) `static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, const char *url,
+  - `net_reply_free` (function, line 209) `static void net_reply_free(net_reply *r)`
+  - `child_write_subreq` (function, line 212) `static int child_write_subreq(child_state *cs, uint8_t tag, const char *method, const char *url,
 ...`
-  - `child_read_reply` (function, line 230) `static int child_read_reply(child_state *cs, net_reply *out)`
-  - `child_fetch` (function, line 258) `int child_fetch(void *vctx, const char *method, const char *url,
+  - `child_read_reply` (function, line 237) `static int child_read_reply(child_state *cs, net_reply *out)`
+  - `child_fetch` (function, line 265) `int child_fetch(void *vctx, const char *method, const char *url,
                        const cha...`
-  - `fd_read_io` (function, line 273) `static int fd_read_io(void *c, void *buf, size_t n)`
-  - `fd_write_io` (function, line 274) `int fd_write_io(void *c, void *buf, size_t n)`
-  - `child_media_frames` (function, line 279) `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out)`
-  - `child_mse` (function, line 293) `int child_mse(void *vctx, const mw_req *q, mw_rep *rep)`
-  - `child_fetch_async` (function, line 327) `static int child_fetch_async(void *vctx, const char *method, const char *url,
+  - `fd_read_io` (function, line 280) `static int fd_read_io(void *c, void *buf, size_t n)`
+  - `fd_write_io` (function, line 281) `int fd_write_io(void *c, void *buf, size_t n)`
+  - `child_media_frames` (function, line 286) `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out)`
+  - `child_mse` (function, line 300) `int child_mse(void *vctx, const mw_req *q, mw_rep *rep)`
+  - `child_fetch_async` (function, line 334) `static int child_fetch_async(void *vctx, const char *method, const char *url,
                    ...`
-  - `child_net_drain` (function, line 343) `void child_net_drain(child_state *cs, int settle_ms)`
-  - `child_start_parser_async` (function, line 389) `int child_start_parser_async(child_state *cs, const char *src)`
-  - `prof_now_ms` (function, line 424) `double prof_now_ms(void)`
-  - `prof_on` (function, line 429) `int prof_on(void)`
-  - `prof_lap` (function, line 434) `void prof_lap(const char *what, double *t0)`
-  - `run_js` (function, line 445) `* regardless of run_js (a no-JS load simply never records a request). */
+  - `child_net_drain` (function, line 350) `void child_net_drain(child_state *cs, int settle_ms)`
+  - `child_start_parser_async` (function, line 396) `int child_start_parser_async(child_state *cs, const char *src)`
+  - `prof_now_ms` (function, line 431) `double prof_now_ms(void)`
+  - `prof_on` (function, line 436) `int prof_on(void)`
+  - `prof_lap` (function, line 441) `void prof_lap(const char *what, double *t0)`
+  - `run_js` (function, line 452) `* regardless of run_js (a no-JS load simply never records a request). */
 /* Installs the page-ind...`
-  - `child_load` (function, line 472) `int child_load(child_state *cs, const char *html, size_t len, int run_js,
+  - `child_load` (function, line 479) `int child_load(child_state *cs, const char *html, size_t len, int run_js,
                       i...`
-  - `write_field` (function, line 580) `static int write_field(int fd, const char *s)`
-  - `write_view` (function, line 586) `int write_view(int wfd, const pv_view *v)`
-  - `write_view_raw` (function, line 597) `static int write_view_raw(int wfd, const pv_view *v)`
-  - `FB_MAX_FILE_BYTES` (function, line 1055) `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify
+  - `write_field` (function, line 587) `static int write_field(int fd, const char *s)`
+  - `write_view` (function, line 593) `int write_view(int wfd, const pv_view *v)`
+  - `write_view_raw` (function, line 604) `static int write_view_raw(int wfd, const pv_view *v)`
+  - `FB_MAX_FILE_BYTES` (function, line 1062) `* FB_MAX_FILE_BYTES (the buffer enforces all), so a hostile worker cannot amplify
  * the stream. ...`
-  - `budget_remaining_ms` (function, line 1085) `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)`
-  - `ctype_is_javascript` (function, line 1099) `int ctype_is_javascript(const char *ctype)`
-  - `ctype_is_css` (function, line 1108) `int ctype_is_css(const char *ctype)`
-  - `log_external_skip` (function, line 1116) `void log_external_skip(fb_buffer *log, const char *kind, const char *why,
+  - `budget_remaining_ms` (function, line 1092) `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms)`
+  - `ctype_is_javascript` (function, line 1106) `int ctype_is_javascript(const char *ctype)`
+  - `ctype_is_css` (function, line 1115) `int ctype_is_css(const char *ctype)`
+  - `log_external_skip` (function, line 1123) `void log_external_skip(fb_buffer *log, const char *kind, const char *why,
                        ...`
-  - `run` (function, line 1129) `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).
+  - `run` (function, line 1136) `* already contains a PV_VIDEO run (avoids duplicates on repeated injection).
  * Call after every ...`
-  - `buffer` (function, line 541) `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...`
+  - `buffer` (function, line 548) `* the buffer (stable child_state member) is wired into the new context's runtime * opaque. Installed regardless of...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/gl_wire.h`, `include/js_webauthn.h`, `src/tab_internal.h`
 
@@ -56,27 +56,32 @@ Previous: [KB_src_p12.md](KB_src_p12.md)
 - Layer: utility
 - Language: c
 - Symbols:
-  - `css_text_put` (function, line 14) `static int css_text_put(css_text *t, const char *s, size_t n)`
-  - `css_text_emit` (function, line 31) `static int css_text_emit(void *ctx, const char *s, size_t n)`
-  - `css_text_wrap` (function, line 77) `static int css_text_wrap(css_text *t, const ci_import *cond)`
-  - `sheet_expand` (function, line 106) `static int sheet_expand(child_state *cs, const char *base, const char *body, size_t blen,
+  - `css_text_put` (function, line 16) `static int css_text_put(css_text *t, const char *s, size_t n)`
+  - `css_text_emit` (function, line 33) `static int css_text_emit(void *ctx, const char *s, size_t n)`
+  - `css_text_wrap` (function, line 79) `static int css_text_wrap(css_text *t, const ci_import *cond)`
+  - `sheet_expand` (function, line 108) `static int sheet_expand(child_state *cs, const char *base, const char *body, size_t blen,
        ...`
-  - `sheet_text` (function, line 170) `static int sheet_text(child_state *cs, const char *url, const char *body, size_t blen, css_text *...`
-  - `ext_css_first` (function, line 182) `static void ext_css_first(child_state *cs)`
-  - `child_ext_css_compose` (function, line 191) `void child_ext_css_compose(child_state *cs)`
-  - `links_compose` (function, line 197) `static void links_compose(child_state *cs)`
-  - `links_scan` (function, line 226) `static int links_scan(child_state *cs)`
-  - `inline_imports_fetch` (function, line 259) `static void inline_imports_fetch(child_state *cs)`
-  - `window` (function, line 281) `* the net window (cs->net_active). */
+  - `extern_append` (function, line 158) `static void extern_append(child_state *cs, const css_text *t, const char *src, int raw)`
+  - `extern_css_append` (function, line 174) `static void extern_css_append(child_state *cs, const css_text *t, const char *src)`
+  - `sheet_text` (function, line 179) `static int sheet_text(child_state *cs, const char *url, const char *body, size_t blen, css_text *...`
+  - `ext_css_first` (function, line 191) `static void ext_css_first(child_state *cs)`
+  - `adopted_last` (function, line 201) `static void adopted_last(child_state *cs)`
+  - `child_ext_css_compose` (function, line 223) `void child_ext_css_compose(child_state *cs)`
+  - `links_compose` (function, line 231) `static void links_compose(child_state *cs)`
+  - `links_scan` (function, line 262) `static int links_scan(child_state *cs)`
+  - `inline_imports_fetch` (function, line 295) `static void inline_imports_fetch(child_state *cs)`
+  - `window` (function, line 317) `* the net window (cs->net_active). */
 void child_fetch_stylesheets(child_state *cs)`
-  - `child_links_free` (function, line 301) `void child_links_free(child_state *cs)`
-  - `link_accept` (function, line 309) `static int link_accept(child_state *cs, uint32_t id, const char *body, size_t len)`
-  - `link_reply` (function, line 324) `static int link_reply(void *vctx, uint32_t id, int status, const char *ctype,
+  - `child_links_free` (function, line 337) `void child_links_free(child_state *cs)`
+  - `link_accept` (function, line 345) `static int link_accept(child_state *cs, uint32_t id, const char *body, size_t len)`
+  - `link_reply` (function, line 360) `static int link_reply(void *vctx, uint32_t id, int status, const char *ctype,
                    ...`
-  - `child_links_install` (function, line 336) `int child_links_install(child_state *cs)`
-  - `child_links_sync` (function, line 342) `void child_links_sync(child_state *cs)`
+  - `child_links_install` (function, line 372) `int child_links_install(child_state *cs)`
+  - `child_links_sync` (function, line 378) `void child_links_sync(child_state *cs)`
+  - `child_user_css` (function, line 400) `int child_user_css(child_state *cs, const char *data, size_t len)`
+  - `child_js_flush` (function, line 423) `void child_js_flush(child_state *cs)`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
-- Depends on: `include/data_url.h`, `include/js_link.h`, `include/link_sheets.h`, `include/req_meta.h`, `src/tab_internal.h`
+- Depends on: `include/data_url.h`, `include/js_adopt.h`, `include/js_link.h`, `include/json_lite.h`, `include/link_sheets.h`, `include/req_meta.h`, `src/tab_internal.h`
 
 ## src/tab_child_ev.c
 - Doc: write_ws: Writes the WebSocket block of a response: [n:int32] then per op *...
@@ -106,6 +111,8 @@ void child_fetch_stylesheets(child_state *cs)`
   - `child_handle_decode_image_data` (function, line 494) `static void child_handle_decode_image_data(int wfd, const char *url, size_t len)`
   - `gen_session_key` (function, line 514) `static uint64_t gen_session_key(void)`
   - `tab_worker_run` (function, line 534) `void tab_worker_run(int rfd, int wfd)`
+  - `jx_port_deliver` (function, line 636) `&& jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0
+                    && wlen > 2 && ...`
   - `here` (function, line 140) `* here (click, message, socket, popstate) resolved settles now, not at a timer tick that a * page without timers...`
   - `tab_write_full` (function, line 199) `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
   - `EPIPE` (function, line 536) `* surfaces as EPIPE (graceful loop exit), not a signal. */ ignore_sigpipe();`
@@ -121,29 +128,29 @@ void child_fetch_stylesheets(child_state *cs)`
 - Symbols:
   - `tab_url_resolve` (function, line 15) `int tab_url_resolve(void *ctx, const char *base, const char *ref,
                     char *out, ...`
-  - `tab_mod_resolve` (function, line 28) `static int tab_mod_resolve(void *host, const char *base, const char *spec,
+  - `tab_mod_resolve` (function, line 29) `static int tab_mod_resolve(void *host, const char *base, const char *spec,
                       ...`
-  - `tab_mod_fetch` (function, line 58) `static char *tab_mod_fetch(void *host, const char *url, size_t *len)`
-  - `write_history` (function, line 80) `int write_history(int wfd, child_state *cs)`
-  - `write_scroll` (function, line 112) `int write_scroll(int wfd, child_state *cs)`
-  - `child_prescript_view` (function, line 161) `static pv_view *child_prescript_view(child_state *cs, const char *html, size_t len,
+  - `tab_mod_fetch` (function, line 59) `static char *tab_mod_fetch(void *host, const char *url, size_t *len)`
+  - `write_history` (function, line 81) `int write_history(int wfd, child_state *cs)`
+  - `write_scroll` (function, line 113) `int write_scroll(int wfd, child_state *cs)`
+  - `child_prescript_view` (function, line 162) `static pv_view *child_prescript_view(child_state *cs, const char *html, size_t len,
              ...`
-  - `child_send_preview` (function, line 193) `static void child_send_preview(int wfd, child_state *cs, const hp_script *scripts, size_t n)`
-  - `child_ext_decode` (function, line 215) `wx_item *child_ext_decode(child_state *cs, size_t *n)`
-  - `child_ext_run` (function, line 245) `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at)`
-  - `child_handle_load` (function, line 282) `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
+  - `child_send_preview` (function, line 194) `static void child_send_preview(int wfd, child_state *cs, const hp_script *scripts, size_t n)`
+  - `child_ext_decode` (function, line 216) `wx_item *child_ext_decode(child_state *cs, size_t *n)`
+  - `child_ext_run` (function, line 246) `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at)`
+  - `child_handle_load` (function, line 283) `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                   ...`
-  - `swap` (function, line 760) `* display:none hiding an element via class swap (CSS, not
+  - `swap` (function, line 761) `* display:none hiding an element via class swap (CSS, not
      * DOM removal). */
     if (ok && v...`
-  - `does` (function, line 386) `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);`
-  - `libraries` (function, line 416) `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...`
-  - `buffer` (function, line 485) `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...`
-  - `WHERE` (function, line 607) `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...`
-  - `content` (function, line 687) `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...`
-  - `page` (function, line 695) `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...`
-  - `once` (function, line 751) `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);`
-  - `tab_write_full` (function, line 781) `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
+  - `does` (function, line 387) `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);`
+  - `libraries` (function, line 417) `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...`
+  - `buffer` (function, line 486) `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...`
+  - `WHERE` (function, line 608) `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...`
+  - `content` (function, line 688) `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...`
+  - `page` (function, line 696) `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...`
+  - `once` (function, line 752) `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);`
+  - `tab_write_full` (function, line 782) `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/data_url.h`, `include/js_webgl.h`, `src/tab_internal.h`
 
@@ -153,82 +160,84 @@ void child_fetch_stylesheets(child_state *cs)`
 - Language: h
 - Symbols:
   - `tab_iobuf` (struct, line 68)
-  - `css_text` (struct, line 186)
-  - `child_state` (struct, line 192)
-  - `net_reply` (struct, line 276)
-  - `tab` (struct, line 288)
-  - `tab_net_fn` (struct, line 371)
-  - `tab_spawned` (struct, line 362)
+  - `css_text` (struct, line 187)
+  - `child_state` (struct, line 193)
+  - `net_reply` (struct, line 282)
+  - `tab` (struct, line 294)
+  - `tab_net_fn` (struct, line 377)
+  - `tab_spawned` (struct, line 368)
   - `fd` (type_alias, line 68) `typedef struct tab_iobuf { int fd;`
-  - `status` (type_alias, line 276) `typedef struct net_reply { int32_t status;`
-  - `fn` (type_alias, line 371) `typedef struct tab_net_fn { tab_fetch_fn fn;`
-  - `unchanged` (function, line 243) `* is unchanged (spec/sheet_cache.md);`
-  - `load` (function, line 295) `* subresource requests this load (set per page: host in allow.conf AND js.conf);`
-  - `tab_wflush` (function, line 380) `int tab_wflush(void);`
-  - `tab_write_full` (function, line 381) `int tab_write_full(int fd, const void *buf, size_t n);`
-  - `tab_read_full` (function, line 382) `int tab_read_full(int fd, void *buf, size_t n);`
-  - `child_cq` (function, line 384) `pv_cq_src *child_cq(child_state *cs);`
-  - `child_cq_geometry_changed` (function, line 385) `void child_cq_geometry_changed(child_state *cs);`
-  - `child_sheets` (function, line 386) `shc_cache *child_sheets(child_state *cs);`
-  - `child_reset_page` (function, line 387) `void child_reset_page(child_state *cs);`
-  - `child_computed_style` (function, line 388) `int child_computed_style(child_state *cs, dom_node_id h, css_style *st, double *font_px, int *inherited);`
-  - `child_computed` (function, line 390) `int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);`
-  - `child_fetch` (function, line 391) `int child_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, const char...`
-  - `fd_write_io` (function, line 395) `int fd_write_io(void *c, void *buf, size_t n);`
-  - `child_media_frames` (function, line 396) `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);`
-  - `child_mse` (function, line 397) `int child_mse(void *vctx, const mw_req *q, mw_rep *rep);`
-  - `child_gl_exec` (function, line 398) `int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);`
-  - `child_net_drain` (function, line 399) `void child_net_drain(child_state *cs, int settle_ms);`
-  - `child_start_parser_async` (function, line 400) `int child_start_parser_async(child_state *cs, const char *src);`
-  - `prof_now_ms` (function, line 401) `double prof_now_ms(void);`
-  - `prof_on` (function, line 402) `int prof_on(void);`
-  - `prof_lap` (function, line 403) `void prof_lap(const char *what, double *t0);`
-  - `child_prepare_js` (function, line 404) `void child_prepare_js(child_state *cs);`
-  - `child_load` (function, line 405) `int child_load(child_state *cs, const char *html, size_t len, int run_js, int net_allowed, const char *page_url);`
-  - `write_view` (function, line 407) `int write_view(int wfd, const pv_view *v);`
-  - `write_console` (function, line 408) `int write_console(int wfd, const fb_buffer *log);`
-  - `budget_remaining_ms` (function, line 409) `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms);`
-  - `ctype_is_javascript` (function, line 410) `int ctype_is_javascript(const char *ctype);`
-  - `ctype_is_css` (function, line 411) `int ctype_is_css(const char *ctype);`
-  - `tab_url_resolve` (function, line 414) `int tab_url_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz);`
-  - `child_fetch_stylesheets` (function, line 415) `void child_fetch_stylesheets(child_state *cs);`
-  - `child_links_install` (function, line 416) `int child_links_install(child_state *cs);`
-  - `child_links_sync` (function, line 417) `void child_links_sync(child_state *cs);`
-  - `child_links_free` (function, line 418) `void child_links_free(child_state *cs);`
-  - `fetched` (function, line 421) `* load whose author sheets are not fetched (with them, every links compose includes it). */ void...`
-  - `child_ext_decode` (function, line 426) `wx_item *child_ext_decode(child_state *cs, size_t *n);`
-  - `child_ext_run` (function, line 429) `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at);`
-  - `log_external_skip` (function, line 430) `void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src);`
-  - `inject_video_into_view` (function, line 432) `void inject_video_into_view(child_state *cs, pv_view **vp);`
-  - `data_script` (function, line 433) `char *data_script(const char *url, size_t *len);`
-  - `write_history` (function, line 434) `int write_history(int wfd, child_state *cs);`
-  - `child_scroll_margins` (function, line 435) `void child_scroll_margins(child_state *cs, dom_node_id h, double *top, double *bottom);`
-  - `write_scroll` (function, line 436) `int write_scroll(int wfd, child_state *cs);`
-  - `child_handle_load` (function, line 437) `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, int run_js, int net, int reader, int...`
-  - `write_ws` (function, line 441) `int write_ws(int wfd, child_state *cs);`
-  - `write_storage` (function, line 442) `int write_storage(int wfd, child_state *cs);`
-  - `write_opens` (function, line 443) `int write_opens(int wfd, child_state *cs);`
-  - `child_next_timer_ms` (function, line 444) `int32_t child_next_timer_ms(child_state *cs);`
-  - `child_attach_canvases` (function, line 445) `void child_attach_canvases(js_context *js, pv_view *v);`
-  - `tab_worker_run` (function, line 446) `void tab_worker_run(int rfd, int wfd);`
-  - `ignore_sigpipe` (function, line 447) `void ignore_sigpipe(void);`
-  - `tab_refresh_alive` (function, line 448) `void tab_refresh_alive(tab *t);`
-  - `read_field` (function, line 449) `int read_field(int fd, char **out, size_t *out_len);`
-  - `read_view` (function, line 450) `int read_view(int fd, pv_view **out);`
-  - `read_console` (function, line 451) `int read_console(int fd, fb_buffer *out);`
-  - `write_op` (function, line 452) `int write_op(tab *t, uint8_t op);`
-  - `tab_retire_batch` (function, line 455) `void tab_retire_batch(tab *t);`
-  - `tab_subreq_permitted` (function, line 456) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
-  - `tab_write_reply` (function, line 457) `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen, const char *rctype, const char...`
-  - `tab_fetch_with` (function, line 459) `int tab_fetch_with(tab_fetch_fn fn, void *fctx, rqm_ask ask, const char *method, const char *url, const char *body...`
-  - `tab_fetch_one` (function, line 462) `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, size_t blen, const...`
-  - `tab_read_subreq_fields` (function, line 465) `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen, char **rawh, size_t *hlen);`
-  - `tab_op_budget_us` (function, line 467) `int64_t tab_op_budget_us(const tab *t);`
-  - `tab_serve_subreq` (function, line 468) `int tab_serve_subreq(tab *t, int net_granted, int css_granted);`
-  - `tab_net_fn_free` (function, line 469) `void tab_net_fn_free(void *p);`
-  - `tab_batch_fill` (function, line 470) `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs, sqb_res *out);`
-  - `tl_rbuf` (variable, line 378) `extern _Thread_local tab_iobuf tl_rbuf;`
-  - `tl_wbuf` (variable, line 379) `extern _Thread_local tab_iobuf tl_wbuf;`
+  - `status` (type_alias, line 282) `typedef struct net_reply { int32_t status;`
+  - `fn` (type_alias, line 377) `typedef struct tab_net_fn { tab_fetch_fn fn;`
+  - `unchanged` (function, line 244) `* is unchanged (spec/sheet_cache.md);`
+  - `load` (function, line 301) `* subresource requests this load (set per page: host in allow.conf AND js.conf);`
+  - `tab_wflush` (function, line 386) `int tab_wflush(void);`
+  - `tab_write_full` (function, line 387) `int tab_write_full(int fd, const void *buf, size_t n);`
+  - `tab_read_full` (function, line 388) `int tab_read_full(int fd, void *buf, size_t n);`
+  - `child_cq` (function, line 390) `pv_cq_src *child_cq(child_state *cs);`
+  - `child_cq_geometry_changed` (function, line 391) `void child_cq_geometry_changed(child_state *cs);`
+  - `child_sheets` (function, line 392) `shc_cache *child_sheets(child_state *cs);`
+  - `child_reset_page` (function, line 393) `void child_reset_page(child_state *cs);`
+  - `child_computed_style` (function, line 394) `int child_computed_style(child_state *cs, dom_node_id h, css_style *st, double *font_px, int *inherited);`
+  - `child_computed` (function, line 396) `int child_computed(void *ctx, dom_node_id h, const char *prop, char *out, size_t cap);`
+  - `child_fetch` (function, line 397) `int child_fetch(void *vctx, const char *method, const char *url, const char *body, size_t body_len, const char...`
+  - `fd_write_io` (function, line 401) `int fd_write_io(void *c, void *buf, size_t n);`
+  - `child_media_frames` (function, line 402) `int child_media_frames(void *vctx, const uint8_t *bytes, size_t len, mf_set *out);`
+  - `child_mse` (function, line 403) `int child_mse(void *vctx, const mw_req *q, mw_rep *rep);`
+  - `child_gl_exec` (function, line 404) `int child_gl_exec(void *vctx, const uint8_t *stream, size_t len, uint8_t **reply, size_t *rlen);`
+  - `child_net_drain` (function, line 405) `void child_net_drain(child_state *cs, int settle_ms);`
+  - `child_start_parser_async` (function, line 406) `int child_start_parser_async(child_state *cs, const char *src);`
+  - `prof_now_ms` (function, line 407) `double prof_now_ms(void);`
+  - `prof_on` (function, line 408) `int prof_on(void);`
+  - `prof_lap` (function, line 409) `void prof_lap(const char *what, double *t0);`
+  - `child_prepare_js` (function, line 410) `void child_prepare_js(child_state *cs);`
+  - `child_load` (function, line 411) `int child_load(child_state *cs, const char *html, size_t len, int run_js, int net_allowed, const char *page_url);`
+  - `write_view` (function, line 413) `int write_view(int wfd, const pv_view *v);`
+  - `write_console` (function, line 414) `int write_console(int wfd, const fb_buffer *log);`
+  - `budget_remaining_ms` (function, line 415) `uint64_t budget_remaining_ms(const struct timespec *start, uint64_t budget_ms);`
+  - `ctype_is_javascript` (function, line 416) `int ctype_is_javascript(const char *ctype);`
+  - `ctype_is_css` (function, line 417) `int ctype_is_css(const char *ctype);`
+  - `tab_url_resolve` (function, line 420) `int tab_url_resolve(void *ctx, const char *base, const char *ref, char *out, size_t outsz);`
+  - `child_fetch_stylesheets` (function, line 421) `void child_fetch_stylesheets(child_state *cs);`
+  - `child_links_install` (function, line 422) `int child_links_install(child_state *cs);`
+  - `child_links_sync` (function, line 423) `void child_links_sync(child_state *cs);`
+  - `child_links_free` (function, line 424) `void child_links_free(child_state *cs);`
+  - `fetched` (function, line 427) `* load whose author sheets are not fetched (with them, every links compose includes it). */ void...`
+  - `child_js_flush` (function, line 431) `void child_js_flush(child_state *cs);`
+  - `child_user_css` (function, line 434) `int child_user_css(child_state *cs, const char *data, size_t len);`
+  - `child_ext_decode` (function, line 438) `wx_item *child_ext_decode(child_state *cs, size_t *n);`
+  - `child_ext_run` (function, line 441) `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at);`
+  - `log_external_skip` (function, line 442) `void log_external_skip(fb_buffer *log, const char *kind, const char *why, const char *src);`
+  - `inject_video_into_view` (function, line 444) `void inject_video_into_view(child_state *cs, pv_view **vp);`
+  - `data_script` (function, line 445) `char *data_script(const char *url, size_t *len);`
+  - `write_history` (function, line 446) `int write_history(int wfd, child_state *cs);`
+  - `child_scroll_margins` (function, line 447) `void child_scroll_margins(child_state *cs, dom_node_id h, double *top, double *bottom);`
+  - `write_scroll` (function, line 448) `int write_scroll(int wfd, child_state *cs);`
+  - `child_handle_load` (function, line 449) `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len, int run_js, int net, int reader, int...`
+  - `write_ws` (function, line 453) `int write_ws(int wfd, child_state *cs);`
+  - `write_storage` (function, line 454) `int write_storage(int wfd, child_state *cs);`
+  - `write_opens` (function, line 455) `int write_opens(int wfd, child_state *cs);`
+  - `child_next_timer_ms` (function, line 456) `int32_t child_next_timer_ms(child_state *cs);`
+  - `child_attach_canvases` (function, line 457) `void child_attach_canvases(js_context *js, pv_view *v);`
+  - `tab_worker_run` (function, line 458) `void tab_worker_run(int rfd, int wfd);`
+  - `ignore_sigpipe` (function, line 459) `void ignore_sigpipe(void);`
+  - `tab_refresh_alive` (function, line 460) `void tab_refresh_alive(tab *t);`
+  - `read_field` (function, line 461) `int read_field(int fd, char **out, size_t *out_len);`
+  - `read_view` (function, line 462) `int read_view(int fd, pv_view **out);`
+  - `read_console` (function, line 463) `int read_console(int fd, fb_buffer *out);`
+  - `write_op` (function, line 464) `int write_op(tab *t, uint8_t op);`
+  - `tab_retire_batch` (function, line 467) `void tab_retire_batch(tab *t);`
+  - `tab_subreq_permitted` (function, line 468) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
+  - `tab_write_reply` (function, line 469) `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen, const char *rctype, const char...`
+  - `tab_fetch_with` (function, line 471) `int tab_fetch_with(tab_fetch_fn fn, void *fctx, rqm_ask ask, const char *method, const char *url, const char *body...`
+  - `tab_fetch_one` (function, line 474) `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, size_t blen, const...`
+  - `tab_read_subreq_fields` (function, line 477) `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen, char **rawh, size_t *hlen);`
+  - `tab_op_budget_us` (function, line 479) `int64_t tab_op_budget_us(const tab *t);`
+  - `tab_serve_subreq` (function, line 480) `int tab_serve_subreq(tab *t, int net_granted, int css_granted);`
+  - `tab_net_fn_free` (function, line 481) `void tab_net_fn_free(void *p);`
+  - `tab_batch_fill` (function, line 482) `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs, sqb_res *out);`
+  - `tl_rbuf` (variable, line 384) `extern _Thread_local tab_iobuf tl_rbuf;`
+  - `tl_wbuf` (variable, line 385) `extern _Thread_local tab_iobuf tl_wbuf;`
   - `FREEDOM_TAB_INTERNAL_H` (macro, line 7) `#define FREEDOM_TAB_INTERNAL_H`
   - `TAB_IOBUF_BYTES` (macro, line 67) `#define TAB_IOBUF_BYTES`
   - `TAB_SCREEN_W` (macro, line 93) `#define TAB_SCREEN_W`
@@ -258,8 +267,9 @@ void child_fetch_stylesheets(child_state *cs)`
   - `TAB_MAX_SUBRESOURCE` (macro, line 167) `#define TAB_MAX_SUBRESOURCE`
   - `TAB_MAX_JS_JOBS` (macro, line 168) `#define TAB_MAX_JS_JOBS`
   - `TAB_MAX_EXTERN_CSS` (macro, line 182) `#define TAB_MAX_EXTERN_CSS`
-  - `TAB_CQ_REDERIVE_MAX` (macro, line 267) `#define TAB_CQ_REDERIVE_MAX`
-  - `TAB_CANCEL_POLL_MS` (macro, line 374) `#define TAB_CANCEL_POLL_MS`
+  - `TAB_MAX_USER_CSS` (macro, line 183) `#define TAB_MAX_USER_CSS`
+  - `TAB_CQ_REDERIVE_MAX` (macro, line 273) `#define TAB_CQ_REDERIVE_MAX`
+  - `TAB_CANCEL_POLL_MS` (macro, line 380) `#define TAB_CANCEL_POLL_MS`
 - Depends on: `include/anchor.h`, `include/anti_fp.h`, `include/box_tree.h`, `include/css.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_gradient.h`, `include/css_import.h`, `include/data_url.h`, `include/dom.h`, `include/flex_layout.h`, `include/freebug.h`, `include/freedom_config.h`, `include/html_parse.h`, `include/identity.h`, `include/image_decode.h`, `include/import_map.h`, `include/js_canvas.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_ext.h`, `include/js_media.h`, `include/js_mse.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_sandbox.h`, `include/js_trusted.h`, `include/js_wasm.h`, `include/link_nav.h`, `include/link_sheets.h`, `include/media_frames.h`, `include/os_sandbox.h`, `include/page_view.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/sheet_cache.h`, `include/subreq_batch.h`, `include/svg_raster.h`, `include/tab.h`, `include/url.h`, `include/util.h`, `include/wamr_glue.h`, `include/web_storage.h`, `include/webext.h`
 - Imported by: `src/tab.c`, `src/tab_child.c`, `src/tab_child_css.c`, `src/tab_child_ev.c`, `src/tab_child_js.c`, `src/tab_parent.c`
 

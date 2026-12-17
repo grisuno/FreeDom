@@ -141,7 +141,7 @@ static void child_handle_mutation_ex(int wfd, child_state *cs, int is_tick,
          * page without timers never gets. */
         if (!is_tick && cs->js != NULL) (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
         child_net_drain(cs, FC_NET_TICK_SETTLE_MS);
-        if (cs->js != NULL) jd_flush_custom_elements(cs->js);
+        child_js_flush(cs);
         if (cs->js != NULL && jc_take_dirty(cs->js)) dom_note_repaint(cs->idx);  /* canvas pixels */
         uint64_t gen_now = dom_mutation_count(cs->idx);
         if (cs->op_lazy && cs->view_gen_ok && gen_now == cs->view_gen) {
@@ -629,7 +629,10 @@ void tab_worker_run(int rfd, int wfd) {
             if (wkind == TAB_WSE_EXT_MSG) {
                 /* An extension's message (spec/ext_background.md), for any page: to the code of
                  * that extension only, through its channel. Nobody listening answers at once. */
-                if (cs.xport != NULL && wid >= 0 && wid <= 0xffff
+                if (wid >= 0 && wid < 64 && ((cs.ext_given >> wid) & 1u)
+                    && child_user_css(&cs, wdata, wlen)) {
+                    /* the parent's user-origin CSS for an extension this load was given */
+                } else if (cs.xport != NULL && wid >= 0 && wid <= 0xffff
                     && jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0
                     && wlen > 2 && (wdata[0] == 'm' || wdata[0] == 't')) {
                     const char *tab2 = memchr(wdata + 2, '\t', wlen - 2);

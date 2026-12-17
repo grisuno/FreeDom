@@ -545,7 +545,7 @@ js_status js_eval(js_context *ctx, const char *src, size_t len, js_result *res)
 
 *Calls:* [`js_eval_named`](#js_eval_named)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`js_eval_once`](#js_eval_once), [`child_start_parser_async`](src.tab_child.c.md#child_start_parser_async), [`child_next_timer_ms`](src.tab_child_ev.c.md#child_next_timer_ms), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput), [`jad_take`](src.js_adopt.c.md#jad_take), [`js_eval_once`](#js_eval_once), [`child_start_parser_async`](src.tab_child.c.md#child_start_parser_async), [`child_next_timer_ms`](src.tab_child_ev.c.md#child_next_timer_ms), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 
@@ -726,7 +726,7 @@ void *js_context_raw(js_context *ctx)
 
 **Returns:** `void *`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jev_install`](src.js_event_model.c.md#jev_install), [`jet_install`](src.js_event_target.c.md#jet_install), [`jd_fire_click_at`](src.js_events.c.md#jd_fire_click_at), [`jd_fire_event`](src.js_events.c.md#jd_fire_event) and 41 more
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`jad_install`](src.js_adopt.c.md#jad_install), [`jc_install`](src.js_canvas.c.md#jc_install), [`jcso_install`](src.js_cssom.c.md#jcso_install), [`jda_install`](src.js_doc_all.c.md#jda_install), [`jd_inject_video_shim`](src.js_embed.c.md#jd_inject_video_shim), [`jd_process_iframes`](src.js_embed.c.md#jd_process_iframes), [`je_install_canvas`](src.js_env.c.md#je_install_canvas), [`je_install_identity_trusted`](src.js_env.c.md#je_install_identity_trusted), [`jev_install`](src.js_event_model.c.md#jev_install), [`jet_install`](src.js_event_target.c.md#jet_install), [`jd_fire_click_at`](src.js_events.c.md#jd_fire_click_at) and 42 more
 
 ---
 

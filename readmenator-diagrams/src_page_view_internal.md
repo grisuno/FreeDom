@@ -1,6 +1,6 @@
 # src: page_view_internal
 
-src: page_view_internal groups 71 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. Hostile box trees (any parent graph, cycles included) through the positioned paint
+src: page_view_internal groups 76 files (c, h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. Hostile box trees (any parent graph, cycles included) through the positioned paint
 
 ```mermaid
 graph LR
@@ -30,11 +30,11 @@ gui groups 1 files (c) around bui_paint_mask_image. bui_mask_img -- paints a mas
 
 ## include (3.3)
 
-include groups 20 files (h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. bx_edges: anything longer fails closed instead of truncating into a wrong match....
+include groups 22 files (h) around FREEDOM_CSS_H, css_status, css_align, css_display, CSS_DISP_INLINE_OUTER. bx_edges: anything longer fails closed instead of truncating into a wrong match....
 
 ## src (3.4)
 
-src groups 24 files (c, h) around FREEDOM_PAGE_VIEW_INTERNAL_H, PV_MAX_DIM, PV_FONT_REL_MIN, PV_FONT_REL_MAX, PV_FONT_CHAIN_MAX. tag_row: One row of the user-agent sheet.
+src groups 27 files (c, h) around FREEDOM_PAGE_VIEW_INTERNAL_H, PV_MAX_DIM, PV_FONT_REL_MIN, PV_FONT_REL_MAX, PV_FONT_CHAIN_MAX. tag_row: One row of the user-agent sheet.
 
 ## tests (3.5)
 
@@ -54,12 +54,14 @@ tests groups 19 files (c) around dbl_eq, assert_edges, test_body_has_no_margin, 
 - include/box_tree.h
 - include/compositor.h
 - include/css.h
+- include/css_atrule.h
+- include/css_chain.h
 - include/css_counter.h
+- include/css_select.h
+- include/css_vars.h
 - include/dom_debug.h
 - include/flex_layout.h
 - include/freedom_config.h
-- include/host_conf.h
-- include/hostblock.h
 - include/js_policy.h
 - include/page_view.h
 - include/perf_trace.h
@@ -73,12 +75,15 @@ tests groups 19 files (c) around dbl_eq, assert_edges, test_body_has_no_margin, 
 - src/box_style.c
 - src/box_tree.c
 - src/compositor.c
+- src/css_atrule.c
+- src/css_chain.c
 - src/css_counter.c
+- src/css_select.c
+- src/css_vars.c
+- src/dom.c
 - src/dom_debug.c
 - src/flex_layout.c
 - src/freedom.c
-- src/host_conf.c
-- src/hostblock.c
 - src/js_policy.c
 - src/page_view_internal.h
 - src/perf_trace.c
@@ -98,12 +103,12 @@ tests groups 19 files (c) around dbl_eq, assert_edges, test_body_has_no_margin, 
 - tests/test_box_tree.c
 - tests/test_compositor.c
 - tests/test_css.c
+- tests/test_css_atrule.c
 - tests/test_css_counter.c
 - tests/test_css_drops.c
+- tests/test_css_vars.c
 - tests/test_dom_debug.c
 - tests/test_flex_layout.c
-- tests/test_host_conf.c
-- tests/test_hostblock.c
 - tests/test_js_policy.c
 - tests/test_page_view.c
 - tests/test_perf_trace.c

@@ -49,7 +49,7 @@ If found, copies the stops into s->anim_kf_* fields and updates s->anim_name wit
 | `s` | `css_style *` |  |  |
 | `sheet` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes) (include/css.h:1313).
+> **Inherited:** Documentation from [`css_resolve_anim_keyframes`](#css_resolve_anim_keyframes) (include/css.h:1323).
 
 *Called by:* [`NULL`](#null)
 
@@ -207,7 +207,7 @@ Returns 0 on success, -1 if i is out of range.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1304).
+> **Inherited:** Documentation from [`css_font_face_count`](#css_font_face_count) (include/css.h:1314).
 
 ---
 

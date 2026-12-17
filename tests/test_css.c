@@ -1129,6 +1129,39 @@ static void test_layer_important_reverses(void **state) {
     css_free(sh);
 }
 
+/* An extension's insertCSS({origin:'USER'}) (spec/js_adopt.md 6): a user-origin !important beats
+ * every author !important, inline included; a user-origin normal declaration loses to every
+ * author one. Only the composer can spell the wrapper: css_defang_origin breaks it in page text. */
+static void test_user_origin(void **state) {
+    (void)state;
+    static const char T[] =
+        "#i{color:#00aa00 !important;display:block !important} @layer z{div{color:#0000aa !important}}"
+        " p{color:#654321}"
+        " @" CSS_USER_ORIGIN_AT "{div{color:#aa0000 !important;display:none !important} p{color:#123456} span{color:#333333}}";
+    css_sheet *sh = NULL;
+    assert_int_equal(css_parse(T, sizeof T - 1, &sh), CSS_OK);
+    static const char INL[] = "color:#777777 !important";
+    css_style st = css_resolve(sh, "div", "i", NULL, 0, INL, sizeof INL - 1);
+    assert_int_equal(st.color, 0xaa0000);
+    assert_int_equal(st.display, CSS_DISP_NONE);
+    assert_int_equal(css_resolve(sh, "p", NULL, NULL, 0, NULL, 0).color, 0x654321);
+    assert_int_equal(css_resolve(sh, "span", NULL, NULL, 0, NULL, 0).color, 0x333333);
+    css_free(sh);
+
+    /* the page's own text cannot claim the origin once defanged */
+    char forged[] = "#i{color:#00aa00 !important} @" CSS_USER_ORIGIN_AT "{div{color:#aa0000 !important}}";
+    assert_true(css_defang_origin(forged, sizeof forged - 1) > 0);
+    assert_null(strstr(forged, CSS_USER_ORIGIN_AT));
+    assert_int_equal(css_parse(forged, sizeof forged - 1, &sh), CSS_OK);
+    assert_int_equal(css_resolve(sh, "div", "i", NULL, 0, NULL, 0).color, 0x00aa00);
+    css_free(sh);
+    /* nested inside another block it is not an origin either */
+    static const char N[] = "#i{color:#00aa00 !important} @media screen{@" CSS_USER_ORIGIN_AT "{div{color:#aa0000 !important}}}";
+    assert_int_equal(css_parse(N, sizeof N - 1, &sh), CSS_OK);
+    assert_int_equal(css_resolve(sh, "div", "i", NULL, 0, NULL, 0).color, 0x00aa00);
+    css_free(sh);
+}
+
 static void test_layer_inline_still_wins(void **state) {
     (void)state;
     css_sheet *sh = NULL;
@@ -6458,6 +6491,7 @@ int main(void) {
         cmocka_unit_test(test_unlayered_beats_layer_despite_specificity),
         cmocka_unit_test(test_layer_order_statement),
         cmocka_unit_test(test_layer_important_reverses),
+        cmocka_unit_test(test_user_origin),
         cmocka_unit_test(test_layer_inline_still_wins),
         cmocka_unit_test(test_container_block_still_skipped),
         cmocka_unit_test(test_custom_prop_long_value_survives),

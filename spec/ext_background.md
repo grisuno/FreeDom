@@ -77,6 +77,41 @@ de esa carga): `"<k>\t<n>\t<json>"` con `k` = `m` (al fondo: `json` = `"<senderJ
 | el fondo llama `tabs.sendMessage(tab.id, x)` con el `sender.tab.id` recibido | — | el oyente del content de esa pestaña lo recibe y su respuesta vuelve al fondo |
 | el fondo usa `setTimeout(f, 50)` | — | `f` corre ~50 ms después sin que nadie le escriba |
 
+## 4b. Plataforma de API (`ext_api`, puro) — tanda 132
+
+Lo que un fondo y sus content scripts piden al navegador y que **no** puede vivir en un solo
+worker (porque lo comparten varios, o porque cambia cargas futuras) vive en el padre, en el
+estado puro `xa_state` del grupo de fondos (un mutex). Cable: `a\t<n>\t["método",[args]]` desde
+cualquier ventana de la extensión o su fondo; respuesta `b\t<n>\t<json>` o `B\t<n>\t"mensaje"`
+**solo** a quien preguntó (el padre no lo enruta a otra ventana). El índice de extensión lo fija
+el padre (máscara de la carga / host del fondo): una página nunca toca el estado de otra
+extensión.
+
+| Método | Semántica | Topes |
+| :-- | :-- | :-- |
+| `storage.{local,session,sync}.{get,set,remove,clear,getKeys,getBytesInUse}` | Chrome/Firefox: `get(null|clave|lista|objeto-con-defaults)`; valores = JSON | 64 MiB por área y extensión (`XA_MAX_AREA`), 4096 claves; **solo RAM** (persistencia cifrada: abierto) |
+| `permissions.getAll/contains/request/remove` | lo que declara el manifest (`permissions` + `host_permissions`); `request` concede solo lo ya declarado (sin diálogo); `remove` ⇒ `false` | — |
+| `scripting.registerContentScripts/getRegisteredContentScripts/unregisterContentScripts/updateContentScripts` | ids únicos (error `Duplicate script ID`); los registrados entran en el paquete de cada carga **siguiente** igual que los del manifest (`wxs_set_dynamic`) | 256 por extensión |
+| `declarativeNetRequest.getEnabledRulesets/updateEnabledRulesets` | conjunto inicial = `enabled` del manifest; id desconocido ⇒ error | — |
+| `declarativeNetRequest.{get,update}{Dynamic,Session}Rules` | se guardan con id único; **todavía no se aplican al motor** (abierto) | 30 000 |
+| `declarativeNetRequest.isRegexSupported` | `{isSupported:false}` en el propio worker (sin viaje: uBOL pregunta cientos de veces por turno): `regexFilter` no está implementado | — |
+| `tabs.query` | `[]` en el grupo; la ventana responde con sus pestañas | — |
+
+`scripting.executeScript({files|func,args,target})` e `insertCSS({css|files,origin,target})`: el
+fondo convierte `func`+`args` en texto (`(func).apply(null, args)`; el padre nunca ve una función),
+el padre valida rutas (`wx_path_ok`) y destinos (`tabId` = uid de la pestaña, `frameIds` = uids de
+frames, 0 = la pestaña), lee los archivos del PAQUETE de la extensión y manda a cada ventana
+`e\t0\t{"css":0|1|2,"code":…}` **antes** de responder al fondo (misma cola por ventana: quien
+esperaba la inyección la encuentra hecha). Solo el canal de esa extensión en esa ventana la toma; una
+ventana donde la extensión no inyecta no tiene canal y la descarta. `css:2` es origen usuario
+(`spec/js_adopt.md` §6). `InjectionResult.result` es siempre `null` (no vuelve el valor).
+
+El padre además comprueba que la extensión inyecta en la URL de la ventana que habla por ella
+(`wxs_ext_applies`, manifest + registradas): un worker no habla por una extensión ajena.
+
+Lo que es local al worker (sin estado compartido): `alarms` (temporizadores del propio worker),
+`action.*` (sin barra de herramientas: no-op), `commands`, `runtime.reload` (no-op).
+
 ## 5. Verificado
 
 - `test_ext_msg` (4) y `test_webext` (15, incluye E2E con dos workers confinados reales: fondo que
@@ -98,3 +133,11 @@ de esa carga): `"<k>\t<n>\t<json>"` con `k` = `m` (al fondo: `json` = `"<senderJ
 **Abierto:** service worker de MV3 con `type: module`, `storage` persistente, `alarms`, `tabs.query`/
 `tabs.create`, `connect`/puertos largos, popup de acción, `scripting.registerContentScripts`
 (filtrado cosmético de uBOL).
+
+**Tanda 132 (2026-12-17).** `test_ext_api` 5/5 (storage, permisos, rulesets, scripts registrados,
+cable, inyección con `origin:'USER'`), `test_webext` 17/17 (capa dinámica, `wxs_ext_applies`, CSS de
+usuario en un worker real: vence `!important` de autor; falsificado por la página o de una extensión
+ajena a la carga, no), `test_css` `test_user_origin` (rojo con mutante). `fuzz-xa` con modelo sombra
+de `storage` (mutante «remove no borra» muerto). Ventana real (weston): el fondo de módulo de uBOL
+registra sus scripts cosméticos y slashdot.org oculta `#slashdot_deals`, `.deals-wrapper` y los
+`article-nel-*` (HEAD: visibles, `display:block`), altura del documento 10 383 → 9 829 px.

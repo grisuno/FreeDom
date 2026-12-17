@@ -3,6 +3,38 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `mw_rep` | struct | `include/mse_wire.h:55` | `` |
+| `mw_req` | struct | `include/mse_wire.h:42` | `` |
+| `mw_req_ok` | function | `include/mse_wire.h:67` | `int mw_req_ok(const mw_req *q);` |
+| `mw_write_rep` | function | `include/mse_wire.h:71` | `int mw_write_rep(mw_io w, void *ctx, const mw_rep *p);` |
+| `mw_write_req` | function | `include/mse_wire.h:69` | `int mw_write_req(mw_io w, void *ctx, const mw_req *q);` |
+| `sb` | type_alias | `include/mse_wire.h:41` | `typedef struct mw_req { uint32_t op, player, sb;` |
+| `status` | type_alias | `include/mse_wire.h:54` | `typedef struct mw_rep { int32_t status;` |
+| `FREEDOM_MSG_PORT_H` | macro | `include/msg_port.h:2` | `#define FREEDOM_MSG_PORT_H` |
+| `MP_GID_MAX` | macro | `include/msg_port.h:19` | `#define MP_GID_MAX` |
+| `MP_MAX_CHANNELS` | macro | `include/msg_port.h:17` | `#define MP_MAX_CHANNELS` |
+| `MP_MAX_PER_MSG` | macro | `include/msg_port.h:18` | `#define MP_MAX_PER_MSG` |
+| `c` | type_alias | `include/msg_port.h:25` | `typedef struct mp_table { mp_chan c[MP_MAX_CHANNELS];` |
+| `gid` | type_alias | `include/msg_port.h:20` | `typedef struct mp_chan { uint64_t gid;` |
+| `gid` | type_alias | `include/msg_port.h:27` | `typedef struct mp_ref { uint64_t gid;` |
+| `mp_chan` | struct | `include/msg_port.h:21` | `` |
+| `mp_close` | function | `include/msg_port.h:40` | `void mp_close(mp_table *t, uint32_t from, uint64_t gid, int side);` |
+| `mp_gone` | function | `include/msg_port.h:43` | `void mp_gone(mp_table *t, uint32_t uid);` |
+| `mp_init` | function | `include/msg_port.h:30` | `void mp_init(mp_table *t);` |
+| `mp_parse` | function | `include/msg_port.h:48` | `int mp_parse(const char *s, size_t n, mp_ref *out, size_t cap);` |
+| `mp_ref` | struct | `include/msg_port.h:28` | `` |
+| `mp_route` | function | `include/msg_port.h:37` | `int mp_route(const mp_table *t, uint32_t from, uint64_t gid, int side, uint32_t *dest);` |
+| `mp_table` | struct | `include/msg_port.h:26` | `` |
+| `mp_transfer` | function | `include/msg_port.h:34` | `int mp_transfer(mp_table *t, uint32_t from, uint32_t to, uint64_t gid, int side);` |
+| `FREEDOM_NAV_TOKEN_H` | macro | `include/nav_token.h:2` | `#define FREEDOM_NAV_TOKEN_H` |
+| `nt_cancel` | function | `include/nav_token.h:23` | `void nt_cancel(nt_token *t);` |
+| `nt_cancelled` | function | `include/nav_token.h:24` | `int nt_cancelled(const nt_token *t);` |
+| `nt_foreground` | function | `include/nav_token.h:26` | `int nt_foreground(const nt_token *t);` |
+| `nt_id` | function | `include/nav_token.h:27` | `uint64_t nt_id(const nt_token *t);` |
+| `nt_new` | function | `include/nav_token.h:20` | `nt_token *nt_new(void);` |
+| `nt_ref` | function | `include/nav_token.h:21` | `nt_token *nt_ref(nt_token *t);` |
+| `nt_route_kind` | enum | `include/nav_token.h:18` | `` |
+| `nt_set_foreground` | function | `include/nav_token.h:25` | `void nt_set_foreground(nt_token *t, int on);` |
 | `nt_token` | type_alias | `include/nav_token.h:15` | `typedef struct nt_token nt_token;` |
 | `nt_unref` | function | `include/nav_token.h:22` | `void nt_unref(nt_token **t);` |
 | `FREEDOM_NET_GUARD_H` | macro | `include/net_guard.h:9` | `#define FREEDOM_NET_GUARD_H` |
@@ -51,139 +83,140 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `pgl_load` | struct | `include/page_load.h:26` | `` |
 | `pgl_run` | function | `include/page_load.h:48` | `void pgl_run(pgl_load *l);` |
 | `scan` | function | `include/page_load.h:54` | `* there is nothing to scan (css and fetch_ctx are then released too). */ pgl_fonts *pgl_fonts_new(pgl_css *css...` |
-| `CSS_LEN_UNSET` | function | `include/page_view.h:607` | `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...` |
+| `CSS_LEN_UNSET` | function | `include/page_view.h:611` | `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...` |
 | `FREEDOM_PAGE_VIEW_H` | macro | `include/page_view.h:2` | `#define FREEDOM_PAGE_VIEW_H` |
-| `PV_BG_URL_MAX` | macro | `include/page_view.h:95` | `#define PV_BG_URL_MAX` |
-| `PV_BR_ATOM_SPACE` | macro | `include/page_view.h:1348` | `#define PV_BR_ATOM_SPACE` |
-| `PV_BR_CONT` | macro | `include/page_view.h:1344` | `#define PV_BR_CONT` |
-| `PV_BR_EMPTY` | macro | `include/page_view.h:1343` | `#define PV_BR_EMPTY` |
-| `PV_BSHADOW_LAYERS` | macro | `include/page_view.h:44` | `#define PV_BSHADOW_LAYERS` |
-| `PV_CANVAS_DEF_H` | macro | `include/page_view.h:1416` | `#define PV_CANVAS_DEF_H` |
-| `PV_CANVAS_DEF_W` | macro | `include/page_view.h:1415` | `#define PV_CANVAS_DEF_W` |
-| `PV_CANVAS_SCHEME` | macro | `include/page_view.h:1414` | `#define PV_CANVAS_SCHEME` |
-| `PV_CONT_DEPTH` | macro | `include/page_view.h:89` | `#define PV_CONT_DEPTH` |
-| `PV_CQ_MAX` | macro | `include/page_view.h:1002` | `#define PV_CQ_MAX` |
-| `PV_CTL_MAX` | macro | `include/page_view.h:474` | `#define PV_CTL_MAX` |
-| `PV_FRAME_DEF_H` | macro | `include/page_view.h:1410` | `#define PV_FRAME_DEF_H` |
-| `PV_FRAME_DEF_W` | macro | `include/page_view.h:1409` | `#define PV_FRAME_DEF_W` |
-| `PV_FRAME_SCHEME` | macro | `include/page_view.h:1407` | `#define PV_FRAME_SCHEME` |
-| `PV_GAP_WORD_SPACE` | macro | `include/page_view.h:845` | `#define PV_GAP_WORD_SPACE` |
-| `PV_GRID_TRACKS` | macro | `include/page_view.h:75` | `#define PV_GRID_TRACKS` |
-| `PV_IS_RAISE` | macro | `include/page_view.h:61` | `#define PV_IS_RAISE(v)` |
-| `PV_LEN_AUTO` | macro | `include/page_view.h:71` | `#define PV_LEN_AUTO` |
-| `PV_LEN_END` | macro | `include/page_view.h:72` | `#define PV_LEN_END` |
-| `PV_LEN_UNSET` | macro | `include/page_view.h:70` | `#define PV_LEN_UNSET` |
-| `PV_MASK_GEO_N` | macro | `include/page_view.h:96` | `#define PV_MASK_GEO_N` |
-| `PV_MAUTO_BOTTOM` | macro | `include/page_view.h:66` | `#define PV_MAUTO_BOTTOM` |
-| `PV_MAUTO_LEFT` | macro | `include/page_view.h:46` | `#define PV_MAUTO_LEFT` |
-| `PV_MAUTO_RIGHT` | macro | `include/page_view.h:47` | `#define PV_MAUTO_RIGHT` |
-| `PV_MAUTO_TOP` | macro | `include/page_view.h:65` | `#define PV_MAUTO_TOP` |
-| `PV_MAX_CONTAINERS` | macro | `include/page_view.h:82` | `#define PV_MAX_CONTAINERS` |
-| `PV_MAX_FLOATS` | macro | `include/page_view.h:84` | `#define PV_MAX_FLOATS` |
-| `PV_PH_HIDDEN` | macro | `include/page_view.h:1374` | `#define PV_PH_HIDDEN` |
-| `PV_PH_THEME` | macro | `include/page_view.h:1373` | `#define PV_PH_THEME` |
-| `PV_RAISE` | macro | `include/page_view.h:60` | `#define PV_RAISE(tenths)` |
-| `PV_RAISE_BASE` | macro | `include/page_view.h:58` | `#define PV_RAISE_BASE` |
-| `PV_RAISE_MAX` | macro | `include/page_view.h:59` | `#define PV_RAISE_MAX` |
-| `PV_RAISE_PX` | macro | `include/page_view.h:62` | `#define PV_RAISE_PX(v)` |
-| `PV_UA_BODY_MARGIN` | macro | `include/page_view.h:930` | `#define PV_UA_BODY_MARGIN` |
-| `PV_UA_FIELD_BG` | macro | `include/page_view.h:932` | `#define PV_UA_FIELD_BG` |
-| `PV_VALIGN_IS_LEN` | macro | `include/page_view.h:52` | `#define PV_VALIGN_IS_LEN(v)` |
-| `PV_VALIGN_LEN` | macro | `include/page_view.h:51` | `#define PV_VALIGN_LEN(px)` |
-| `PV_VALIGN_LEN_BASE` | macro | `include/page_view.h:49` | `#define PV_VALIGN_LEN_BASE` |
-| `PV_VALIGN_LEN_MAX` | macro | `include/page_view.h:50` | `#define PV_VALIGN_LEN_MAX` |
-| `PV_VALIGN_LINE_BOTTOM` | macro | `include/page_view.h:64` | `#define PV_VALIGN_LINE_BOTTOM` |
-| `PV_VALIGN_LINE_TOP` | macro | `include/page_view.h:63` | `#define PV_VALIGN_LINE_TOP` |
-| `PV_VALIGN_PX` | macro | `include/page_view.h:54` | `#define PV_VALIGN_PX(v)` |
-| `PV_VIEWPORT` | macro | `include/page_view.h:972` | `#define PV_VIEWPORT(w, h)` |
-| `PV_VIEWPORT_H` | macro | `include/page_view.h:975` | `#define PV_VIEWPORT_H(v)` |
-| `PV_VIEWPORT_MAX` | macro | `include/page_view.h:971` | `#define PV_VIEWPORT_MAX` |
-| `PV_VIEWPORT_W` | macro | `include/page_view.h:974` | `#define PV_VIEWPORT_W(v)` |
-| `ancestors` | function | `include/page_view.h:1219` | `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...` |
-| `bx_display` | function | `include/page_view.h:262` | `* bx_display (flex/grid);` |
-| `cause` | function | `include/page_view.h:1058` | `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...` |
-| `container` | function | `include/page_view.h:261` | `* cont_id groups runs of one container (-1 = none);` |
-| `declare` | function | `include/page_view.h:935` | `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...` |
-| `default` | function | `include/page_view.h:1126` | `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);` |
-| `form` | function | `include/page_view.h:1089` | `* form (-1 if none);` |
-| `itself` | function | `include/page_view.h:390` | `* by itself (bx_width_cap2);` |
-| `kind` | type_alias | `include/page_view.h:148` | `typedef struct pv_run { pv_kind kind;` |
-| `node` | type_alias | `include/page_view.h:1419` | `typedef struct pv_canvas { int32_t node;` |
-| `nonzero` | function | `include/page_view.h:947` | `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...` |
-| `order` | function | `include/page_view.h:326` | `* groups the runs of ONE floated element in document order (-1 = not in a float);` |
-| `parent_id` | type_alias | `include/page_view.h:499` | `typedef struct pv_box_def { int parent_id;` |
-| `parent_id` | type_alias | `include/page_view.h:846` | `typedef struct pv_cont_def { int parent_id;` |
-| `policy` | function | `include/page_view.h:962` | `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...` |
-| `pv_at` | function | `include/page_view.h:1397` | `const pv_run *pv_at(const pv_view *v, size_t i);` |
-| `pv_box_at` | function | `include/page_view.h:1402` | `const pv_box_def *pv_box_at(const pv_view *v, size_t i);` |
-| `pv_box_count` | function | `include/page_view.h:1401` | `size_t pv_box_count(const pv_view *v);` |
-| `pv_box_def` | struct | `include/page_view.h:499` | `` |
-| `pv_canvas` | struct | `include/page_view.h:1419` | `` |
-| `pv_canvas_at` | function | `include/page_view.h:1430` | `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);` |
-| `pv_canvas_clear` | function | `include/page_view.h:1431` | `void pv_canvas_clear(pv_view *v);` |
-| `pv_canvas_count` | function | `include/page_view.h:1429` | `size_t pv_canvas_count(const pv_view *v);` |
-| `pv_canvas_find` | function | `include/page_view.h:1428` | `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);` |
-| `pv_canvas_src_node` | function | `include/page_view.h:1433` | `int32_t pv_canvas_src_node(const char *src);` |
-| `pv_computed` | type_alias | `include/page_view.h:1039` | `typedef struct pv_computed pv_computed;` |
-| `pv_computed_free` | function | `include/page_view.h:1054` | `void pv_computed_free(pv_computed *pc);` |
-| `pv_computed_get` | function | `include/page_view.h:1051` | `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color);` |
-| `pv_computed_new` | function | `include/page_view.h:1040` | `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...` |
-| `pv_computed_new_cached` | function | `include/page_view.h:1043` | `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...` |
-| `pv_cont_at` | function | `include/page_view.h:1368` | `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);` |
-| `pv_cont_count` | function | `include/page_view.h:1367` | `size_t pv_cont_count(const pv_view *v);` |
-| `pv_cont_def` | struct | `include/page_view.h:847` | `` |
-| `pv_count` | function | `include/page_view.h:1396` | `size_t pv_count(const pv_view *v);` |
-| `pv_cq_src` | struct | `include/page_view.h:1003` | `` |
-| `pv_form_method` | enum | `include/page_view.h:134` | `` |
-| `pv_free` | function | `include/page_view.h:1393` | `void pv_free(pv_view *v);` |
-| `pv_input_type` | enum | `include/page_view.h:114` | `` |
-| `pv_kind` | enum | `include/page_view.h:98` | `` |
-| `pv_new` | function | `include/page_view.h:1070` | `pv_view *pv_new(void);` |
-| `pv_node_ids` | struct | `include/page_view.h:1023` | `` |
-| `pv_placeholder_color` | function | `include/page_view.h:1386` | `int pv_placeholder_color(const css_style *ph);` |
-| `pv_run` | struct | `include/page_view.h:148` | `` |
-| `pv_set_bgcolor` | function | `include/page_view.h:1136` | `void pv_set_bgcolor(pv_view *v, int bg_rgb);` |
-| `pv_set_block_id` | function | `include/page_view.h:1326` | `void pv_set_block_id(pv_view *v, int block_id);` |
-| `pv_set_block_node` | function | `include/page_view.h:1340` | `void pv_set_block_node(pv_view *v, dom_node_id id);` |
-| `pv_set_box` | function | `include/page_view.h:1305` | `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);` |
-| `pv_set_box_maxw` | function | `include/page_view.h:1316` | `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);` |
-| `pv_set_box_pct` | function | `include/page_view.h:1311` | `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);` |
-| `pv_set_br_line` | function | `include/page_view.h:1352` | `void pv_set_br_line(pv_view *v, int br_line);` |
-| `pv_set_color` | function | `include/page_view.h:1129` | `void pv_set_color(pv_view *v, int fg_rgb);` |
-| `pv_set_cont_box` | function | `include/page_view.h:1265` | `void pv_set_cont_box(pv_view *v, int cont_box_id);` |
-| `pv_set_cont_item` | function | `include/page_view.h:1281` | `void pv_set_cont_item(pv_view *v, int cont_item);` |
-| `pv_set_emphasis` | function | `include/page_view.h:1121` | `void pv_set_emphasis(pv_view *v, int bold, int italic);` |
-| `pv_set_flex` | function | `include/page_view.h:1274` | `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...` |
-| `pv_set_flex_mauto` | function | `include/page_view.h:1277` | `void pv_set_flex_mauto(pv_view *v, int mauto);` |
-| `pv_set_float` | function | `include/page_view.h:1295` | `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...` |
-| `pv_set_float_w` | function | `include/page_view.h:1292` | `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...` |
-| `pv_set_grad_text` | function | `include/page_view.h:1235` | `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);` |
-| `pv_set_grid` | function | `include/page_view.h:1266` | `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);` |
-| `pv_set_grid_area` | function | `include/page_view.h:1255` | `void pv_set_grid_area(pv_view *v, int row_start, int col_start);` |
-| `pv_set_grid_rows` | function | `include/page_view.h:1256` | `void pv_set_grid_rows(pv_view *v, int grid_rows);` |
-| `pv_set_input_checked` | function | `include/page_view.h:1372` | `void pv_set_input_checked(pv_view *v, int checked);` |
-| `pv_set_input_extent` | function | `include/page_view.h:1376` | `void pv_set_input_extent(pv_view *v, int cols, int rows);` |
-| `pv_set_input_placeholder` | function | `include/page_view.h:1377` | `void pv_set_input_placeholder(pv_view *v, int ph_color);` |
-| `pv_set_input_select_opts` | function | `include/page_view.h:1390` | `void pv_set_input_select_opts(pv_view *v, const char *select_opts);` |
-| `pv_set_justify_self` | function | `include/page_view.h:1337` | `void pv_set_justify_self(pv_view *v, int justify_self);` |
-| `pv_set_node_id` | function | `include/page_view.h:1321` | `void pv_set_node_id(pv_view *v, dom_node_id node_id);` |
-| `pv_set_oof` | function | `include/page_view.h:1334` | `void pv_set_oof(pv_view *v, int oof);` |
-| `pv_set_own_box` | function | `include/page_view.h:1330` | `void pv_set_own_box(pv_view *v, int box_id);` |
-| `pv_set_row_span` | function | `include/page_view.h:1251` | `void pv_set_row_span(pv_view *v, int row_span);` |
-| `pv_set_text_ext` | function | `include/page_view.h:1229` | `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);` |
-| `pv_set_text_style` | function | `include/page_view.h:1145` | `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);` |
-| `pv_set_ua_tag` | function | `include/page_view.h:1261` | `void pv_set_ua_tag(pv_view *v, int ua_tag);` |
-| `pv_status` | enum | `include/page_view.h:34` | `` |
-| `pv_svg_append_root_attrs` | function | `include/page_view.h:1383` | `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);` |
-| `pv_text_ext` | struct | `include/page_view.h:1161` | `` |
-| `pv_text_ext_reset` | function | `include/page_view.h:1214` | `void pv_text_ext_reset(pv_text_ext *e);` |
-| `pv_view` | struct | `include/page_view.h:898` | `` |
-| `resolved` | function | `include/page_view.h:954` | `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...` |
-| `run` | function | `include/page_view.h:1238` | `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...` |
-| `scale` | function | `include/page_view.h:682` | `* scale(1)) and rotate in whole degrees (transform_rotate);` |
-| `shc_cache` | struct | `include/page_view.h:992` | `` |
-| `tree` | function | `include/page_view.h:727` | `* box tree (a mask covers its whole subtree);` |
-| `word_spacing` | type_alias | `include/page_view.h:1161` | `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;` |
+| `PV_ADOPTED_MARK` | macro | `include/page_view.h:13` | `#define PV_ADOPTED_MARK` |
+| `PV_BG_URL_MAX` | macro | `include/page_view.h:99` | `#define PV_BG_URL_MAX` |
+| `PV_BR_ATOM_SPACE` | macro | `include/page_view.h:1352` | `#define PV_BR_ATOM_SPACE` |
+| `PV_BR_CONT` | macro | `include/page_view.h:1348` | `#define PV_BR_CONT` |
+| `PV_BR_EMPTY` | macro | `include/page_view.h:1347` | `#define PV_BR_EMPTY` |
+| `PV_BSHADOW_LAYERS` | macro | `include/page_view.h:48` | `#define PV_BSHADOW_LAYERS` |
+| `PV_CANVAS_DEF_H` | macro | `include/page_view.h:1420` | `#define PV_CANVAS_DEF_H` |
+| `PV_CANVAS_DEF_W` | macro | `include/page_view.h:1419` | `#define PV_CANVAS_DEF_W` |
+| `PV_CANVAS_SCHEME` | macro | `include/page_view.h:1418` | `#define PV_CANVAS_SCHEME` |
+| `PV_CONT_DEPTH` | macro | `include/page_view.h:93` | `#define PV_CONT_DEPTH` |
+| `PV_CQ_MAX` | macro | `include/page_view.h:1006` | `#define PV_CQ_MAX` |
+| `PV_CTL_MAX` | macro | `include/page_view.h:478` | `#define PV_CTL_MAX` |
+| `PV_FRAME_DEF_H` | macro | `include/page_view.h:1414` | `#define PV_FRAME_DEF_H` |
+| `PV_FRAME_DEF_W` | macro | `include/page_view.h:1413` | `#define PV_FRAME_DEF_W` |
+| `PV_FRAME_SCHEME` | macro | `include/page_view.h:1411` | `#define PV_FRAME_SCHEME` |
+| `PV_GAP_WORD_SPACE` | macro | `include/page_view.h:849` | `#define PV_GAP_WORD_SPACE` |
+| `PV_GRID_TRACKS` | macro | `include/page_view.h:79` | `#define PV_GRID_TRACKS` |
+| `PV_IS_RAISE` | macro | `include/page_view.h:65` | `#define PV_IS_RAISE(v)` |
+| `PV_LEN_AUTO` | macro | `include/page_view.h:75` | `#define PV_LEN_AUTO` |
+| `PV_LEN_END` | macro | `include/page_view.h:76` | `#define PV_LEN_END` |
+| `PV_LEN_UNSET` | macro | `include/page_view.h:74` | `#define PV_LEN_UNSET` |
+| `PV_MASK_GEO_N` | macro | `include/page_view.h:100` | `#define PV_MASK_GEO_N` |
+| `PV_MAUTO_BOTTOM` | macro | `include/page_view.h:70` | `#define PV_MAUTO_BOTTOM` |
+| `PV_MAUTO_LEFT` | macro | `include/page_view.h:50` | `#define PV_MAUTO_LEFT` |
+| `PV_MAUTO_RIGHT` | macro | `include/page_view.h:51` | `#define PV_MAUTO_RIGHT` |
+| `PV_MAUTO_TOP` | macro | `include/page_view.h:69` | `#define PV_MAUTO_TOP` |
+| `PV_MAX_CONTAINERS` | macro | `include/page_view.h:86` | `#define PV_MAX_CONTAINERS` |
+| `PV_MAX_FLOATS` | macro | `include/page_view.h:88` | `#define PV_MAX_FLOATS` |
+| `PV_PH_HIDDEN` | macro | `include/page_view.h:1378` | `#define PV_PH_HIDDEN` |
+| `PV_PH_THEME` | macro | `include/page_view.h:1377` | `#define PV_PH_THEME` |
+| `PV_RAISE` | macro | `include/page_view.h:64` | `#define PV_RAISE(tenths)` |
+| `PV_RAISE_BASE` | macro | `include/page_view.h:62` | `#define PV_RAISE_BASE` |
+| `PV_RAISE_MAX` | macro | `include/page_view.h:63` | `#define PV_RAISE_MAX` |
+| `PV_RAISE_PX` | macro | `include/page_view.h:66` | `#define PV_RAISE_PX(v)` |
+| `PV_UA_BODY_MARGIN` | macro | `include/page_view.h:934` | `#define PV_UA_BODY_MARGIN` |
+| `PV_UA_FIELD_BG` | macro | `include/page_view.h:936` | `#define PV_UA_FIELD_BG` |
+| `PV_VALIGN_IS_LEN` | macro | `include/page_view.h:56` | `#define PV_VALIGN_IS_LEN(v)` |
+| `PV_VALIGN_LEN` | macro | `include/page_view.h:55` | `#define PV_VALIGN_LEN(px)` |
+| `PV_VALIGN_LEN_BASE` | macro | `include/page_view.h:53` | `#define PV_VALIGN_LEN_BASE` |
+| `PV_VALIGN_LEN_MAX` | macro | `include/page_view.h:54` | `#define PV_VALIGN_LEN_MAX` |
+| `PV_VALIGN_LINE_BOTTOM` | macro | `include/page_view.h:68` | `#define PV_VALIGN_LINE_BOTTOM` |
+| `PV_VALIGN_LINE_TOP` | macro | `include/page_view.h:67` | `#define PV_VALIGN_LINE_TOP` |
+| `PV_VALIGN_PX` | macro | `include/page_view.h:58` | `#define PV_VALIGN_PX(v)` |
+| `PV_VIEWPORT` | macro | `include/page_view.h:976` | `#define PV_VIEWPORT(w, h)` |
+| `PV_VIEWPORT_H` | macro | `include/page_view.h:979` | `#define PV_VIEWPORT_H(v)` |
+| `PV_VIEWPORT_MAX` | macro | `include/page_view.h:975` | `#define PV_VIEWPORT_MAX` |
+| `PV_VIEWPORT_W` | macro | `include/page_view.h:978` | `#define PV_VIEWPORT_W(v)` |
+| `ancestors` | function | `include/page_view.h:1223` | `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...` |
+| `bx_display` | function | `include/page_view.h:266` | `* bx_display (flex/grid);` |
+| `cause` | function | `include/page_view.h:1062` | `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...` |
+| `container` | function | `include/page_view.h:265` | `* cont_id groups runs of one container (-1 = none);` |
+| `declare` | function | `include/page_view.h:939` | `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...` |
+| `default` | function | `include/page_view.h:1130` | `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);` |
+| `form` | function | `include/page_view.h:1093` | `* form (-1 if none);` |
+| `itself` | function | `include/page_view.h:394` | `* by itself (bx_width_cap2);` |
+| `kind` | type_alias | `include/page_view.h:152` | `typedef struct pv_run { pv_kind kind;` |
+| `node` | type_alias | `include/page_view.h:1423` | `typedef struct pv_canvas { int32_t node;` |
+| `nonzero` | function | `include/page_view.h:951` | `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...` |
+| `order` | function | `include/page_view.h:330` | `* groups the runs of ONE floated element in document order (-1 = not in a float);` |
+| `parent_id` | type_alias | `include/page_view.h:503` | `typedef struct pv_box_def { int parent_id;` |
+| `parent_id` | type_alias | `include/page_view.h:850` | `typedef struct pv_cont_def { int parent_id;` |
+| `policy` | function | `include/page_view.h:966` | `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...` |
+| `pv_at` | function | `include/page_view.h:1401` | `const pv_run *pv_at(const pv_view *v, size_t i);` |
+| `pv_box_at` | function | `include/page_view.h:1406` | `const pv_box_def *pv_box_at(const pv_view *v, size_t i);` |
+| `pv_box_count` | function | `include/page_view.h:1405` | `size_t pv_box_count(const pv_view *v);` |
+| `pv_box_def` | struct | `include/page_view.h:503` | `` |
+| `pv_canvas` | struct | `include/page_view.h:1423` | `` |
+| `pv_canvas_at` | function | `include/page_view.h:1434` | `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);` |
+| `pv_canvas_clear` | function | `include/page_view.h:1435` | `void pv_canvas_clear(pv_view *v);` |
+| `pv_canvas_count` | function | `include/page_view.h:1433` | `size_t pv_canvas_count(const pv_view *v);` |
+| `pv_canvas_find` | function | `include/page_view.h:1432` | `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);` |
+| `pv_canvas_src_node` | function | `include/page_view.h:1437` | `int32_t pv_canvas_src_node(const char *src);` |
+| `pv_computed` | type_alias | `include/page_view.h:1043` | `typedef struct pv_computed pv_computed;` |
+| `pv_computed_free` | function | `include/page_view.h:1058` | `void pv_computed_free(pv_computed *pc);` |
+| `pv_computed_get` | function | `include/page_view.h:1055` | `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color);` |
+| `pv_computed_new` | function | `include/page_view.h:1044` | `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...` |
+| `pv_computed_new_cached` | function | `include/page_view.h:1047` | `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...` |
+| `pv_cont_at` | function | `include/page_view.h:1372` | `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);` |
+| `pv_cont_count` | function | `include/page_view.h:1371` | `size_t pv_cont_count(const pv_view *v);` |
+| `pv_cont_def` | struct | `include/page_view.h:851` | `` |
+| `pv_count` | function | `include/page_view.h:1400` | `size_t pv_count(const pv_view *v);` |
+| `pv_cq_src` | struct | `include/page_view.h:1007` | `` |
+| `pv_form_method` | enum | `include/page_view.h:138` | `` |
+| `pv_free` | function | `include/page_view.h:1397` | `void pv_free(pv_view *v);` |
+| `pv_input_type` | enum | `include/page_view.h:118` | `` |
+| `pv_kind` | enum | `include/page_view.h:102` | `` |
+| `pv_new` | function | `include/page_view.h:1074` | `pv_view *pv_new(void);` |
+| `pv_node_ids` | struct | `include/page_view.h:1027` | `` |
+| `pv_placeholder_color` | function | `include/page_view.h:1390` | `int pv_placeholder_color(const css_style *ph);` |
+| `pv_run` | struct | `include/page_view.h:152` | `` |
+| `pv_set_bgcolor` | function | `include/page_view.h:1140` | `void pv_set_bgcolor(pv_view *v, int bg_rgb);` |
+| `pv_set_block_id` | function | `include/page_view.h:1330` | `void pv_set_block_id(pv_view *v, int block_id);` |
+| `pv_set_block_node` | function | `include/page_view.h:1344` | `void pv_set_block_node(pv_view *v, dom_node_id id);` |
+| `pv_set_box` | function | `include/page_view.h:1309` | `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);` |
+| `pv_set_box_maxw` | function | `include/page_view.h:1320` | `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);` |
+| `pv_set_box_pct` | function | `include/page_view.h:1315` | `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);` |
+| `pv_set_br_line` | function | `include/page_view.h:1356` | `void pv_set_br_line(pv_view *v, int br_line);` |
+| `pv_set_color` | function | `include/page_view.h:1133` | `void pv_set_color(pv_view *v, int fg_rgb);` |
+| `pv_set_cont_box` | function | `include/page_view.h:1269` | `void pv_set_cont_box(pv_view *v, int cont_box_id);` |
+| `pv_set_cont_item` | function | `include/page_view.h:1285` | `void pv_set_cont_item(pv_view *v, int cont_item);` |
+| `pv_set_emphasis` | function | `include/page_view.h:1125` | `void pv_set_emphasis(pv_view *v, int bold, int italic);` |
+| `pv_set_flex` | function | `include/page_view.h:1278` | `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...` |
+| `pv_set_flex_mauto` | function | `include/page_view.h:1281` | `void pv_set_flex_mauto(pv_view *v, int mauto);` |
+| `pv_set_float` | function | `include/page_view.h:1299` | `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...` |
+| `pv_set_float_w` | function | `include/page_view.h:1296` | `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...` |
+| `pv_set_grad_text` | function | `include/page_view.h:1239` | `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);` |
+| `pv_set_grid` | function | `include/page_view.h:1270` | `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);` |
+| `pv_set_grid_area` | function | `include/page_view.h:1259` | `void pv_set_grid_area(pv_view *v, int row_start, int col_start);` |
+| `pv_set_grid_rows` | function | `include/page_view.h:1260` | `void pv_set_grid_rows(pv_view *v, int grid_rows);` |
+| `pv_set_input_checked` | function | `include/page_view.h:1376` | `void pv_set_input_checked(pv_view *v, int checked);` |
+| `pv_set_input_extent` | function | `include/page_view.h:1380` | `void pv_set_input_extent(pv_view *v, int cols, int rows);` |
+| `pv_set_input_placeholder` | function | `include/page_view.h:1381` | `void pv_set_input_placeholder(pv_view *v, int ph_color);` |
+| `pv_set_input_select_opts` | function | `include/page_view.h:1394` | `void pv_set_input_select_opts(pv_view *v, const char *select_opts);` |
+| `pv_set_justify_self` | function | `include/page_view.h:1341` | `void pv_set_justify_self(pv_view *v, int justify_self);` |
+| `pv_set_node_id` | function | `include/page_view.h:1325` | `void pv_set_node_id(pv_view *v, dom_node_id node_id);` |
+| `pv_set_oof` | function | `include/page_view.h:1338` | `void pv_set_oof(pv_view *v, int oof);` |
+| `pv_set_own_box` | function | `include/page_view.h:1334` | `void pv_set_own_box(pv_view *v, int box_id);` |
+| `pv_set_row_span` | function | `include/page_view.h:1255` | `void pv_set_row_span(pv_view *v, int row_span);` |
+| `pv_set_text_ext` | function | `include/page_view.h:1233` | `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);` |
+| `pv_set_text_style` | function | `include/page_view.h:1149` | `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);` |
+| `pv_set_ua_tag` | function | `include/page_view.h:1265` | `void pv_set_ua_tag(pv_view *v, int ua_tag);` |
+| `pv_status` | enum | `include/page_view.h:38` | `` |
+| `pv_svg_append_root_attrs` | function | `include/page_view.h:1387` | `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);` |
+| `pv_text_ext` | struct | `include/page_view.h:1165` | `` |
+| `pv_text_ext_reset` | function | `include/page_view.h:1218` | `void pv_text_ext_reset(pv_text_ext *e);` |
+| `pv_view` | struct | `include/page_view.h:902` | `` |
+| `resolved` | function | `include/page_view.h:958` | `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...` |
+| `run` | function | `include/page_view.h:1242` | `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...` |
+| `scale` | function | `include/page_view.h:686` | `* scale(1)) and rotate in whole degrees (transform_rotate);` |
+| `shc_cache` | struct | `include/page_view.h:996` | `` |
+| `tree` | function | `include/page_view.h:731` | `* box tree (a mask covers its whole subtree);` |
+| `word_spacing` | type_alias | `include/page_view.h:1165` | `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;` |
 | `FREEDOM_PDF_EXPORT_H` | macro | `include/pdf_export.h:2` | `#define FREEDOM_PDF_EXPORT_H` |
 | `PE_EXT` | macro | `include/pdf_export.h:29` | `#define PE_EXT` |
 | `PE_EXT_PNG` | macro | `include/pdf_export.h:30` | `#define PE_EXT_PNG` |
@@ -463,38 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `stp_token_ok` | function | `include/settings_page.h:95` | `int stp_token_ok(const char *a, const char *b);` |
 | `token_ok` | type_alias | `include/settings_page.h:68` | `typedef struct stp_changes { int token_ok;` |
 | `FREEDOM_SHA2_H` | macro | `include/sha2.h:2` | `#define FREEDOM_SHA2_H` |
-| `SHA_MAX_DIGEST` | macro | `include/sha2.h:18` | `#define SHA_MAX_DIGEST` |
-| `sha_alg` | enum | `include/sha2.h:16` | `` |
-| `sha_alg_from_name` | function | `include/sha2.h:24` | `int sha_alg_from_name(const char *name, sha_alg *out);` |
-| `sha_digest` | function | `include/sha2.h:28` | `int sha_digest(sha_alg alg, const void *data, size_t len, uint8_t *out);` |
-| `sha_digest_len` | function | `include/sha2.h:21` | `size_t sha_digest_len(sha_alg alg);` |
-| `FREEDOM_SHEET_CACHE_H` | macro | `include/sheet_cache.h:14` | `#define FREEDOM_SHEET_CACHE_H` |
-| `hits` | type_alias | `include/sheet_cache.h:42` | `typedef struct shc_stats { unsigned long hits;` |
-| `shc_acquire` | function | `include/sheet_cache.h:60` | `shc_sheet *shc_acquire(shc_cache *cache, const shc_key *key);` |
-| `shc_cache` | type_alias | `include/sheet_cache.h:26` | `typedef struct shc_cache shc_cache;` |
-| `shc_css` | function | `include/sheet_cache.h:64` | `const css_sheet *shc_css(const shc_sheet *s);` |
-| `shc_free` | function | `include/sheet_cache.h:55` | `void shc_free(shc_cache *c);` |
-| `shc_key` | struct | `include/sheet_cache.h:36` | `` |
-| `shc_new` | function | `include/sheet_cache.h:52` | `shc_cache *shc_new(size_t max_text_bytes);` |
-| `shc_release` | function | `include/sheet_cache.h:67` | `void shc_release(shc_sheet *s);` |
-| `shc_sheet` | type_alias | `include/sheet_cache.h:28` | `typedef struct shc_sheet shc_sheet;` |
-| `shc_stats` | struct | `include/sheet_cache.h:43` | `` |
-| `shc_stats_get` | function | `include/sheet_cache.h:70` | `void shc_stats_get(const shc_cache *c, shc_stats *out);` |
-| `FREEDOM_SHM_SLOTS_H` | macro | `include/shm_slots.h:2` | `#define FREEDOM_SHM_SLOTS_H` |
-| `SS_COUNT` | macro | `include/shm_slots.h:17` | `#define SS_COUNT` |
-| `busy` | type_alias | `include/shm_slots.h:18` | `typedef struct ss_state { int busy[SS_COUNT];` |
-| `ss_committed` | function | `include/shm_slots.h:41` | `static inline void ss_committed(ss_state *s, int i)` |
-| `ss_init` | function | `include/shm_slots.h:24` | `static inline void ss_init(ss_state *s)` |
-| `ss_released` | function | `include/shm_slots.h:49` | `static inline int ss_released(ss_state *s, int i)` |
-| `ss_state` | struct | `include/shm_slots.h:19` | `` |
-| `FREEDOM_SMOOTH_SCROLL_H` | macro | `include/smooth_scroll.h:2` | `#define FREEDOM_SMOOTH_SCROLL_H` |
-| `from` | type_alias | `include/smooth_scroll.h:17` | `typedef struct sms_state { double from;` |
-| `sms_active` | function | `include/smooth_scroll.h:32` | `int sms_active(const sms_state *s);` |
-| `sms_goal` | function | `include/smooth_scroll.h:31` | `double sms_goal(const sms_state *s);` |
-| `sms_init` | function | `include/smooth_scroll.h:27` | `void sms_init(sms_state *s, double pos);` |
-| `sms_jump` | function | `include/smooth_scroll.h:28` | `void sms_jump(sms_state *s, double pos);` |
-| `sms_retarget` | function | `include/smooth_scroll.h:29` | `void sms_retarget(sms_state *s, double target, double now_ms, double dur_ms);` |
-| `sms_sample` | function | `include/smooth_scroll.h:30` | `double sms_sample(sms_state *s, double now_ms);` |
-| `sms_state` | struct | `include/smooth_scroll.h:18` | `` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

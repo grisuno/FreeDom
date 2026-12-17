@@ -3,6 +3,11 @@ Previous: [INDEX.md](INDEX.md)
 
 | File | Purpose | Subsystem | Symbols | Used by |
 |------|---------|-----------|---------|---------|
+| `src/webcaps.c` | - | src | 5 | 0 |
+| `src/webcrypto.c` | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | src | 26 | 0 |
+| `src/webext.c` | --- small helpers --- | src | 50 | 0 |
+| `src/webext_store.c` | wxs_src: Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip *... | src | 47 | 0 |
+| `src/webfont.c` | ci_eq_span: #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c)... | src | 15 | 0 |
 | `src/webfont_load.c` | wf_key: size_t k = 0; while (PREF[i][k] != '\0') ++k; size_t j = 0; for (; j < k; ++j) { char a... | src | 13 | 0 |
 | `src/wire_h2.c` | Firefox 153's HTTP/2 shape under libcurl (spec/wire_identity.md section 2.2). | src | 6 | 0 |
 | `src/wire_identity.c` | The connection says what the User-Agent says (spec/wire_identity.md). | src | 5 | 0 |
@@ -28,7 +33,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_canvas2d.c` | test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not explode... | tests | 21 | 0 |
 | `tests/test_chrome_layout.c` | Suite for chrome_layout (spec/chrome_layout.md). | tests | 20 | 0 |
 | `tests/test_compositor.c` | test_sort_matches_zindex_only_ordering: The positioned subset the painter already orders by... | tests | 24 | 0 |
-| `tests/test_css.c` | test_inline_font_size_absolute_flag: 2026-07-31: a font-size carries whether its percent is OF... | tests | 380 | 0 |
+| `tests/test_css.c` | test_inline_font_size_absolute_flag: 2026-07-31: a font-size carries whether its percent is OF... | tests | 381 | 0 |
 | `tests/test_css_atrule.c` | test_css_atrule -- @supports evaluation and @layer ranks (spec/css_atrule.md). | tests | 10 | 0 |
 | `tests/test_css_box.c` | test_lineheight_abs_vs_scale: line-height (CSS 2.1 10.8.1): a number, a percentage and an em... | tests | 15 | 0 |
 | `tests/test_css_color.c` | test_hsl_fractional_hue: A fractional hue is a <number> too (and hsl() takes an <angle>, whose... | tests | 37 | 0 |
@@ -53,6 +58,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_dom_debug.c` | build: #include "dom_debug.h" #include "page_view.h" #include "render_doc.h" #include... | tests | 11 | 0 |
 | `tests/test_download.c` | - | tests | 21 | 0 |
 | `tests/test_exact_key.c` | - | tests | 6 | 0 |
+| `tests/test_ext_api.c` | call: #include <string.h> #include <cmocka.h> #include "ext_api.h" static const char MANIFEST[]... | tests | 8 | 0 |
 | `tests/test_ext_msg.c` | - | tests | 5 | 0 |
 | `tests/test_fb_cmdline.c` | - | tests | 7 | 0 |
 | `tests/test_fb_panes.c` | test_net_pane_shows_timing_and_headers: assert_int_equal(fbp_expr(FBP_CONSOLE, "", 0, out... | tests | 11 | 0 |
@@ -79,6 +85,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_import_map.c` | tres: Test URL resolver: absolute https passes, "/x" is origin-relative, "./x" and "../x" * are... | tests | 8 | 0 |
 | `tests/test_input_queue.c` | test_input_queue -- spec/input_queue.md | tests | 13 | 0 |
 | `tests/test_interp.c` | assert_float_equal: ip_ease_fn fns_0to0[] = { { .kind = IP_EASE_LINEAR }, { .kind = IP_EASE_EASE... | tests | 37 | 0 |
+| `tests/test_js_adopt.c` | - | tests | 8 | 0 |
 | `tests/test_js_dom.c` | fake_net: HTMLAnchorElement URL decomposition (HTML 4.6.3): YouTube routes on a.pathname and... | tests | 316 | 0 |
 | `tests/test_js_env.c` | test_install_identity_override: The user's identity override (spec/identity.md) reaches... | tests | 37 | 0 |
 | `tests/test_js_event_target.c` | test_js_event_target -- spec/js_event_target.md, after the native seal as a page sees it. | tests | 8 | 0 |
@@ -140,7 +147,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_textfield.c` | - | tests | 8 | 0 |
 | `tests/test_tls_impersonate.c` | - | tests | 11 | 0 |
 | `tests/test_ui.c` | assert_line: Build: make test   ;   ASan: make asan  #include <stdarg.h> #include <stddef.h>... | tests | 13 | 0 |
-| `tests/test_url.c` | test_validate_long_bundle_url: Modern bundle URLs exceed 2048 bytes (google.com's xjs script URL... | tests | 50 | 0 |
+| `tests/test_url.c` | test_validate_long_bundle_url: Modern bundle URLs exceed 2048 bytes (google.com's xjs script URL... | tests | 51 | 0 |
 | `tests/test_url_whatwg.c` | test_url_whatwg -- spec/url_whatwg.md. | tests | 5 | 0 |
 | `tests/test_video_controls.c` | - | tests | 8 | 0 |
 | `tests/test_video_pick.c` | page_driven_player_keeps_its_click: pv_view *f = view_with(fs, 1)... | tests | 10 | 0 |

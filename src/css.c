@@ -1515,6 +1515,19 @@ void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
             /* @layer: a block is parsed inside its layer (its rules carry the rank,
              * which the cascade compares before specificity); a statement
              * `@layer a, b;` only fixes the order. CSS Cascade 5 section 6.4. */
+            /* The user origin: only at the top level, and only the composer can spell it
+                 * (every page-controlled text went through css_defang_origin). */
+            if (depth == 0 && at_keyword(s, i, end, CSS_USER_ORIGIN_AT)) {
+                size_t q, ba, bb, be;
+                if (at_block(s, i + 1 + sizeof CSS_USER_ORIGIN_AT - 1, end, &q, &ba, &bb, &be)) {
+                    int saved = sh->cur_layer;
+                    sh->cur_layer = CAR_LAYER_USER;
+                    parse_block(sh, s, ba, bb, media, depth + 1, log);
+                    sh->cur_layer = saved;
+                }
+                i = be;
+                continue;
+            }
             if (at_keyword(s, i, end, "layer")) {
                 size_t q, ba, bb, be;
                 if (at_block(s, i + 6, end, &q, &ba, &bb, &be)) {

@@ -1,6 +1,6 @@
 # src: tab_internal
 
-src: tab_internal groups 98 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab_internal groups 104 files (c, h, inc) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 ```mermaid
 graph LR
@@ -11,27 +11,27 @@ graph LR
     fuzz -- "calls into" --> include
     fuzz -- "calls into" --> src
     include -- "calls into" --> src
-    src -- "depends on" --> include
+    src -- "calls into" --> include
     src -- "calls into" --> tests
     tests -- "calls into" --> include
     tests -- "calls into" --> src
 ```
 
-## fuzz (2.1)
+## fuzz (1.1)
 
 fuzz groups 8 files (c) around check_decode, check_location, LLVMFuzzerTestOneInput, ensure_built, LLVMFuzzerTestOneInput. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
-## include (2.2)
+## include (1.2)
 
-include groups 31 files (h) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
+include groups 33 files (h) around FREEDOM_JS_SANDBOX_H, js_status, js_limits, max_source_bytes, js_context. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
 
-## src (2.3)
+## src (1.3)
 
-src groups 44 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
+src groups 47 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
 
-## tests (2.4)
+## tests (1.4)
 
-tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka suite for the anchor module (spec/anchor.md).
+tests groups 16 files (c) around fixture, load, unload, tag, attr. — CMocka suite for the anchor module (spec/anchor.md).
 
 **Files**:
 
@@ -47,6 +47,7 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/css_computed.h
 - include/dom.h
 - include/html_parse.h
+- include/js_adopt.h
 - include/js_canvas.h
 - include/js_cssom.h
 - include/js_doc_all.h
@@ -70,6 +71,7 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/js_url.h
 - include/js_wasm.h
 - include/js_webauthn.h
+- include/link_sheets.h
 - include/url.h
 - include/url_whatwg.h
 - include/wamr_glue.h
@@ -77,6 +79,7 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/anchor.c
 - src/css_computed.c
 - src/html_parse.c
+- src/js_adopt.c
 - src/js_css_props.inc
 - src/js_cssom.c
 - src/js_custom_elements.c
@@ -112,7 +115,9 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/js_url.c
 - src/js_wasm.c
 - src/js_webauthn.c
+- src/link_sheets.c
 - src/tab_child.c
+- src/tab_child_css.c
 - src/tab_internal.h
 - src/url.c
 - src/url_whatwg.c
@@ -130,6 +135,7 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - tests/test_js_native.c
 - tests/test_js_reflect.c
 - tests/test_js_sandbox.c
+- tests/test_link_sheets.c
 - tests/test_url.c
 - tests/test_url_whatwg.c
 - tests/test_web_storage.c

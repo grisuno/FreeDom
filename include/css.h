@@ -1153,6 +1153,16 @@ css_status css_parse_logged(const char *text, size_t len, const css_media *media
                             const char *root_scope, css_sheet **out,
                             css_drop_log *log);
 
+/* The at-rule name only the trusted composer writes around an extension's user-origin CSS
+ * (insertCSS origin USER, spec/js_adopt.md 6): "@<U+FFFF>user{...}" at the top level of a sheet
+ * is the user origin -- its !important beats every author declaration, its normal ones lose to
+ * all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */
+#define CSS_USER_ORIGIN_AT "\xef\xbf\xbfuser"
+
+/* Replaces every U+FFFF in s[0,n) (UTF-8 EF BF BF) by U+FFFD in place, so hostile text can never
+ * spell CSS_USER_ORIGIN_AT (nor a composer mark). Returns how many were replaced. */
+size_t css_defang_origin(char *s, size_t n);
+
 /* Idempotent; NULL-safe. */
 void css_free(css_sheet *s);
 

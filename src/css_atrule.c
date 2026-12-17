@@ -3,6 +3,7 @@
  * and spec/css_atrule.md.
  */
 #include "css_atrule.h"
+#include "css.h"
 #include "css_select.h"  /* csel_lower_ch, csel_ident_ch */
 
 #include <string.h>
@@ -168,9 +169,23 @@ int car_layer_rank(car_layers *L, const char *name, size_t len) {
     return (int)++L->n;
 }
 
+size_t css_defang_origin(char *s, size_t n) {
+    size_t k = 0;
+    for (size_t i = 0; s != NULL && n >= 3 && i + 2 < n; ++i)
+        if ((unsigned char)s[i] == 0xEF && (unsigned char)s[i + 1] == 0xBF && (unsigned char)s[i + 2] == 0xBF) {
+            s[i + 2] = (char)0xBD;
+            ++k;
+            i += 2;
+        }
+    return k;
+}
+
 int car_effective_spec(int spec, int layer, int important) {
     if (spec < 0) spec = 0;
     if (spec > 0xFFFF) spec = 0xFFFF;
+    /* User origin: its !important outranks every author one, inline included; its normal
+     * declarations lose to every author layer (CSS Cascade 5 section 6.2). */
+    if (layer == CAR_LAYER_USER) return ((important ? CAR_MAX_LAYERS + 3 : 0) << 16) | spec;
     if (layer < 0) layer = 0;
     if (layer > CAR_MAX_LAYERS) layer = CAR_MAX_LAYERS;
     int rank = (layer == 0) ? CAR_MAX_LAYERS + 1 : layer;

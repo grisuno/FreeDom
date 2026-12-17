@@ -105,8 +105,8 @@
 - Layer: utility
 - Language: py
 - Symbols:
-  - `xdo` (function, line 42) `def xdo(env)`
-  - `main` (function, line 47) `def main()`
+  - `xdo` (function, line 45) `def xdo(env)`
+  - `main` (function, line 50) `def main()`
 - Depends on: `tools/guitime.py`
 
 ## tools/guistall.py

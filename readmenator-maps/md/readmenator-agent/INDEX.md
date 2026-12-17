@@ -26,6 +26,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `fuzz/fuzz_dom_debug.c` | - | fuzz | 1 | 0 |
 | `fuzz/fuzz_download.c` | - | fuzz | 1 | 0 |
 | `fuzz/fuzz_exact_key.c` | libFuzzer harness for exact_key (spec/exact_key.md). | fuzz | 1 | 0 |
+| `fuzz/fuzz_ext_api.c` | - | fuzz | 3 | 0 |
 | `fuzz/fuzz_ext_msg.c` | - | fuzz | 4 | 0 |
 | `fuzz/fuzz_fb_cmdline.c` | LLVMFuzzerTestOneInput: include <stdint.h> include <stdlib.h> include <string.h> include... | fuzz | 1 | 0 |
 | `fuzz/fuzz_find_text.c` | libFuzzer harness for find_text (spec/find_text.md). | fuzz | 2 | 0 |
@@ -139,8 +140,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/canvas2d.h` | c2d_save: Setting width/height: cleared to transparent and the context state reset (also for the... | include | 52 | 4 |
 | `include/chrome_layout.h` | chl_tab_rect: Computes the layout. tab_count >= 1 and 0 <= active < tab_count, else CHL_EINVAL *... | include | 44 | 4 |
 | `include/compositor.h` | cx_style: A box's resolved style, in the SAME value-spaces as css.h: position uses css_position... | include | 11 | 4 |
-| `include/css.h` | css_style: A resolved presentation. | include | 150 | 42 |
-| `include/css_atrule.h` | car_ops: The questions @supports asks the caller's own engine. prop is lowercased and * both... | include | 10 | 3 |
+| `include/css.h` | css_style: A resolved presentation. | include | 152 | 44 |
+| `include/css_atrule.h` | car_ops: The questions @supports asks the caller's own engine. prop is lowercased and * both... | include | 11 | 3 |
 | `include/css_box.h` | - | include | 28 | 5 |
 | `include/css_chain.h` | cch_element_matches: Nonzero iff the parsed selector *sel matches element `el`, built against... | include | 14 | 5 |
 | `include/css_color.h` | cc_pack: Packs a color into a non-negative 0x00RRGGBB integer (suitable for transport * and for... | include | 7 | 15 |
@@ -166,7 +167,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/dom_debug.h` | dd_format: Formats doc into out[0..cap) as a NUL-terminated, line-oriented dump (see the spec... | include | 4 | 4 |
 | `include/download.h` | dl_should_download: 1 if the response should be saved (attachment, or a non-renderable media... | include | 9 | 4 |
 | `include/exact_key.h` | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | include | 9 | 4 |
-| `include/ext_host.h` | xh_out: A message a background produced; data == NULL means that background is gone (crashed or... | include | 12 | 2 |
+| `include/ext_api.h` | xa_add_ext: the package and sends xa_inject_message to every target window). n_targets 0... | include | 20 | 5 |
+| `include/ext_host.h` | xh_out: A message a background produced; data == NULL means that background is gone (crashed or... | include | 12 | 3 |
 | `include/ext_msg.h` | xm_parsed: #ifdef __cplusplus #error "Freedom is C11 only" #endif #include <stddef.h> #include... | include | 27 | 5 |
 | `include/fb_cmdline.h` | fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define... | include | 18 | 5 |
 | `include/fb_panes.h` | fbp_tab_label: FBP_CSS, FBP_SCRIPT, FBP_NET, FBP_PROFILE,   /* where the JS time went (sampling... | include | 12 | 6 |
@@ -195,6 +197,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/import_map.h` | im_resolve: Resolves specifier as imported from base (the importing module's URL). | include | 10 | 5 |
 | `include/input_queue.h` | iq_push: } iq_item; typedef struct iq_queue { iq_item *v;             /* IQ_MAX slots, allocated... | include | 22 | 4 |
 | `include/interp.h` | ip_ease: Compute eased t for normalized t ∈ [0,1]. | include | 22 | 4 |
+| `include/js_adopt.h` | jad_install: document or on a shadow root. | include | 5 | 3 |
 | `include/js_canvas.h` | jc_take_dirty: Installs the 2D context for every scripted page; with load_images != 0 (a trusted... | include | 3 | 2 |
 | `include/js_crypto.h` | js_crypto (jcr_) -- crypto.subtle over webcrypto (spec/webcrypto.md). | include | 2 | 2 |
 | `include/js_cssom.h` | js_cssom -- CSSStyleDeclaration objects shaped like Firefox's (spec/js_cssom.md). | include | 2 | 2 |
@@ -215,13 +218,13 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/js_native.h` | - | include | 2 | 7 |
 | `include/js_policy.h` | jsp_trusted: Trusted-host doctrine (Hito 28): a host the user declared trustworthy TWICE -- its... | include | 7 | 5 |
 | `include/js_reflect.h` | jrf_install: js_reflect -- the DOM surface every browser has and pages call unguarded... | include | 3 | 6 |
-| `include/js_sandbox.h` | js_limits: Per-evaluation resource limits. | include | 38 | 37 |
+| `include/js_sandbox.h` | js_limits: Per-evaluation resource limits. | include | 38 | 38 |
 | `include/js_trusted.h` | jt_take_opens: Drains the recorded window.open targets as "token\turl\n" lines (token 0 =... | include | 17 | 4 |
 | `include/js_url.h` | js_url -- the page-visible URL and URLSearchParams classes (spec/url_whatwg.md). | include | 2 | 2 |
 | `include/js_wasm.h` | - | include | 2 | 2 |
 | `include/js_webauthn.h` | js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md). | include | 2 | 3 |
 | `include/js_webgl.h` | - | include | 1 | 2 |
-| `include/json_lite.h` | jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else). | include | 21 | 6 |
+| `include/json_lite.h` | jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else). | include | 22 | 9 |
 | `include/lazy_load.h` | - | include | 1 | 2 |
 | `include/link_nav.h` | ln_block_reason: Why a reference was blocked, for a precise user-facing notice and for *... | include | 11 | 9 |
 | `include/link_preview.h` | - | include | 6 | 4 |
@@ -241,7 +244,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/net_realm.h` | nr_realm_allows_http: 1 iff plain http:// is acceptable for this realm. | include | 10 | 4 |
 | `include/os_sandbox.h` | os_violation: See spec/os_sandbox.md for the full contract.  typedef enum os_status { OS_OK = 0... | include | 15 | 6 |
 | `include/page_load.h` | pgl_css: Contract: spec/page_load.md. | include | 12 | 3 |
-| `include/page_view.h` | pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt... | include | 133 | 17 |
+| `include/page_view.h` | Separates the sheets that precede the document's <style> text (extension, <link>, @import) from... | include | 134 | 18 |
 | `include/pdf_export.h` | pe_paginate: Deterministic pagination: lays the rows (document-space tops + heights, in order)... | include | 10 | 5 |
 | `include/perf_trace.h` | pt_init: #define PT_MAX_SAMPLES 256 typedef struct pt_stage_stats { uint64_t... | include | 17 | 3 |
 | `include/popup_link.h` | pl_note: #define PL_MAX_LINKS 32 #define PL_MAX_TOKEN 65535 #define PL_REL_MAX   8      /*... | include | 16 | 4 |
@@ -269,14 +272,14 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/svg_paint.h` | svp_draw: Paints `img` into the rect [x, y, w, h] of `cr`, scaled uniformly and centred... | include | 3 | 3 |
 | `include/svg_raster.h` | sr_sniff: 1 when the first element of the document (after BOM, whitespace, the XML *... | include | 5 | 5 |
 | `include/svg_render.h` | sv_shape: One paintable shape, already resolved: presentation attributes inherited from the <g>... | include | 19 | 7 |
-| `include/tab.h` | tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState... | include | 80 | 12 |
+| `include/tab.h` | tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState... | include | 80 | 13 |
 | `include/table_layout.h` | table_layout (tl_) -- used column widths of a table (automatic table layout). | include | 8 | 4 |
 | `include/text_case.h` | Case mapping for text-transform and synthesized small caps (spec/text_case.md). | include | 8 | 4 |
 | `include/text_shape.h` | tsh_font: Font selector: a css_font_family bucket (CSS_FF_*) plus weight/slant flags. | include | 25 | 8 |
 | `include/textfield.h` | tf_init: typedef struct tf_field { char   buf[TF_CAP]; /* content, always NUL-terminated at... | include | 15 | 3 |
 | `include/tls_impersonate.h` | ti_req: Request: parent -> helper. | include | 23 | 5 |
 | `include/ui.h` | ui_line: A laid-out line is a contiguous slice [offset, offset+len) of the source * text (no... | include | 20 | 6 |
-| `include/url.h` | url_parts: Components of a validated absolute https URL, sliced for a JS location object. | include | 15 | 23 |
+| `include/url.h` | url_parts: Components of a validated absolute https URL, sliced for a JS location object. | include | 16 | 23 |
 | `include/url_whatwg.h` | uw_url: #include <stddef.h> #define UW_MAX_LEN ((size_t)32 * 1024 * 1024) typedef enum uw_status... | include | 9 | 4 |
 | `include/util.h` | — shared pure helpers (no I/O except where noted). | include | 6 | 11 |
 | `include/video_controls.h` | vcl_layout: Lays out the bar inside the video rect (x,y,w,h). | include | 23 | 5 |
@@ -286,8 +289,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/web_storage.h` | wst_new: web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing... | include | 13 | 10 |
 | `include/webcaps.h` | wc_caps: Full capability table for one page. | include | 8 | 4 |
 | `include/webcrypto.h` | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | include | 26 | 5 |
-| `include/webext.h` | wx_cscript: WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE, WX_ERR_OOM }... | include | 36 | 8 |
-| `include/webext_store.h` | wxs_load_root: Loads every extension under root (a directory whose subdirectories are... | include | 16 | 6 |
+| `include/webext.h` | wx_cscript: WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE, WX_ERR_OOM }... | include | 36 | 9 |
+| `include/webext_store.h` | wxs_load_root: Loads every extension under root (a directory whose subdirectories are... | include | 21 | 7 |
 | `include/webfont.h` | wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names. | include | 17 | 13 |
 | `include/webfont_load.h` | wf_sheet: One collected stylesheet: text plus the URL it was fetched from (the * resolution base... | include | 8 | 5 |
 | `include/wire_identity.h` | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | include | 27 | 5 |
@@ -316,7 +319,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/chrome_layout.c` | chrome_layout -- browser chrome geometry + identity badge. spec/chrome_layout.md | src | 22 | 0 |
 | `src/compositor.c` | eff_z: Not a stacking context: a positioned box with z:auto still paints in the *... | src | 10 | 0 |
 | `src/css.c` | parse_num: Parses a leading non-negative number (digits + optional fraction). | src | 109 | 0 |
-| `src/css_atrule.c` | keyword_at: Scratch size for one declaration or selector handed to the caller. | src | 11 | 0 |
+| `src/css_atrule.c` | keyword_at: Scratch size for one declaration or selector handed to the caller. | src | 12 | 0 |
 | `src/css_box.c` | calc_val: bare0: the token was a unitless 0. | src | 53 | 0 |
 | `src/css_cascade.c` | cq_container_box: The element's nearest query container's content box for container query units... | src | 19 | 0 |
 | `src/css_chain.c` | cch_node: One element's selector inputs (tag/id/classes) plus its css_element view, with *... | src | 32 | 0 |
@@ -347,7 +350,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/dom_debug.c` | dd_cursor: Bounded write cursor: `pos` bytes are committed to `out` (always leaving room for the... | src | 24 | 0 |
 | `src/download.c` | lc: download — pure helpers for "save this resource to disk". | src | 12 | 0 |
 | `src/exact_key.c` | - | src | 6 | 0 |
-| `src/ext_host.c` | emit_locked: size_t          n; xh_out          out[XH_MAX_OUTBOX]; size_t          nout; }... | src | 15 | 0 |
+| `src/ext_api.c` | sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1... | src | 57 | 0 |
+| `src/ext_host.c` | emit_locked: int             efd; xh_host        *h[WX_MAX_EXTS]; size_t          n; xh_out... | src | 15 | 0 |
 | `src/ext_msg.c` | json_str: char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32... | src | 17 | 0 |
 | `src/fb_cmdline.c` | - | src | 13 | 0 |
 | `src/fb_panes.c` | - | src | 10 | 0 |
@@ -359,7 +363,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/frame_clock.c` | - | src | 4 | 0 |
 | `src/frame_host.c` | fh_job: One frame load: fetch + confined worker + its first load. | src | 54 | 0 |
 | `src/freebug.c` | - | src | 9 | 0 |
-| `src/freedom.c` | hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the... | src | 50 | 0 |
+| `src/freedom.c` | hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the... | src | 51 | 0 |
 | `src/gl_wire.c` | blob_kind: Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MAX   z... | src | 22 | 0 |
 | `src/gpu_exec.c` | canvas_storage: } eglMakeCurrent(x->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT); if... | src | 28 | 0 |
 | `src/gpu_proc.c` | confine: Confinement before the driver loads. | src | 14 | 0 |
@@ -377,6 +381,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/import_map.c` | str: A JSON string into an owned UTF-8 buffer (escapes decoded; a lone surrogate or a * raw... | src | 22 | 0 |
 | `src/input_queue.c` | is_motion: it->submit_node = -1; } void iq_item_free(iq_item *it) { if (it == NULL) return... | src | 14 | 0 |
 | `src/interp.c` | solve_bezier_t: } static double sample_bezier_dx(double t, double cx1, double cx2) { return 3.0... | src | 19 | 0 |
+| `src/js_adopt.c` | - | src | 2 | 0 |
 | `src/js_canvas.c` | canvas_alloc: return cv; } static double arg_num(JSContext *ctx, int argc, JSValueConst *argv... | src | 43 | 0 |
 | `src/js_crypto.c` | js_crypto -- crypto.subtle over the webcrypto primitives (spec/webcrypto.md). | src | 22 | 0 |
 | `src/js_css_props.inc` | Generated by tools/css_props.py from a Firefox 153 dump (make css-props). | src | 4 | 1 |
@@ -385,7 +390,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/js_custom_elements.h` | Private to js_dom.c: installs Custom Elements v1 (spec/js_custom_elements.md) on top of the... | src | 2 | 2 |
 | `src/js_doc_all.c` | - | src | 2 | 0 |
 | `src/js_dom.c` | jd_handle: Coerces a JS argument to a node handle. | src | 70 | 0 |
-| `src/js_dom_ext.c` | - | src | 13 | 0 |
+| `src/js_dom_ext.c` | - | src | 14 | 0 |
 | `src/js_dom_ext.h` | Private to js_dom.c / js_dom_ext.c: installs the DOM Standard extras (tree | src | 2 | 2 |
 | `src/js_dom_internal.h` | Private to the js_dom family (js_dom.c, js_fetch.c, js_events.c, js_embed.c): the context... | src | 4 | 4 |
 | `src/js_embed.c` | try_create_iframe_from_script: Scans an inline script body for `video[N]` or `video_data`... | src | 5 | 0 |
@@ -407,7 +412,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/js_media.c` | jm_hook: The hook rides as the native function's own data (never reachable from page script): a... | src | 5 | 0 |
 | `src/js_mse.c` | state_of: if (s != NULL) { s->fn = fn; s->ctx = ctx; } return s; } static void... | src | 19 | 0 |
 | `src/js_native.c` | jn_css_ok: __cssOk(decl): 1 when the cascade keeps `decl` ("prop: value") whole. | src | 6 | 0 |
-| `src/js_native_internal.h` | js_context: One engine value the host keeps for the lifetime of a context, out of the page's... | src | 3 | 26 |
+| `src/js_native_internal.h` | js_context: One engine value the host keeps for the lifetime of a context, out of the page's... | src | 3 | 27 |
 | `src/js_policy.c` | eq_ci: js_policy — implementation: pure per-host JavaScript policy decision. | src | 6 | 0 |
 | `src/js_reflect.c` | - | src | 3 | 0 |
 | `src/js_sandbox.c` | js_mem_state: We enforce the heap cap ourselves (not via JS_SetMemoryLimit, whose check runs... | src | 69 | 0 |
@@ -417,7 +422,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/js_webauthn.c` | - | src | 1 | 0 |
 | `src/js_webgl.c` | n_create: for (uint32_t i = 0; i < GLW_MAX_CONTEXTS; ++i) free(st->s[i].b); free(st); } static... | src | 11 | 0 |
 | `src/js_webgl_consts.h` | WebGL constants (generated once from the GLES 2/3 headers plus the WebGL-only names). | src | 1 | 1 |
-| `src/json_lite.c` | parse_string: for (int k = 0; k < 4; ++k) { char c = p->s[p->i + (size_t)k]; v <<= 4; if (c >=... | src | 33 | 0 |
+| `src/json_lite.c` | parse_string: for (int k = 0; k < 4; ++k) { char c = p->s[p->i + (size_t)k]; v <<= 4; if (c >=... | src | 34 | 0 |
 | `src/link_nav.c` | clean_href: Removes tab/newline/CR anywhere and trims leading/trailing spaces, in place * into out. | src | 10 | 0 |
 | `src/link_preview.c` | link_preview -- the status-strip description of a hovered link (spec/link_preview.md). | src | 7 | 0 |
 | `src/link_sheets.c` | has_token: struct lks_set { lks_entry e[LKS_MAX]; size_t    n; uint32_t  next_id; }; static char... | src | 18 | 0 |
@@ -437,7 +442,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/net_realm.c` | ends_with_realm: True if the lowercased host (length n) ends with ".suffix" AND has at least one... | src | 10 | 0 |
 | `src/os_sandbox.c` | os_prot_allowed: W^X mirror: mmap/mprotect keep their membership but lose any request that asks... | src | 49 | 0 |
 | `src/page_load.c` | css_sink: c[n] = '\0'; return c; } void pgl_css_free(pgl_css *c) { if (c == NULL) return; for... | src | 16 | 0 |
-| `src/page_view.c` | round_pct: Rounds a font-size percent to int, clamped to the same window one declaration gets. | src | 110 | 0 |
+| `src/page_view.c` | round_pct: Rounds a font-size percent to int, clamped to the same window one declaration gets. | src | 112 | 0 |
 | `src/page_view_internal.h` | pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box... | src | 201 | 8 |
 | `src/pdf_export.c` | - | src | 4 | 0 |
 | `src/perf_trace.c` | - | src | 12 | 0 |
@@ -473,10 +478,10 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/svg_render.c` | svg_render — inline <svg> markup -> a bounded list of geometric shapes. | src | 48 | 0 |
 | `src/tab.c` | tab_write_full: The buffered pipe I/O of the tab protocol. | src | 69 | 0 |
 | `src/tab_child.c` | child_cq_width: pv_cq_src.width: the element's laid-out border-box width from the last geometry... | src | 34 | 0 |
-| `src/tab_child_css.c` | css_text_wrap: Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper. | src | 17 | 0 |
-| `src/tab_child_ev.c` | write_ws: Writes the WebSocket block of a response: [n:int32] then per op *... | src | 26 | 0 |
+| `src/tab_child_css.c` | css_text_wrap: Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper. | src | 22 | 0 |
+| `src/tab_child_ev.c` | write_ws: Writes the WebSocket block of a response: [n:int32] then per op *... | src | 27 | 0 |
 | `src/tab_child_js.c` | tab_mod_resolve: Resolves a module specifier against the importing module's URL. | src | 20 | 0 |
-| `src/tab_internal.h` | tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and... | src | 108 | 6 |
+| `src/tab_internal.h` | tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and... | src | 111 | 6 |
 | `src/tab_parent.c` | tab_batch: The batch, created on first use: with a stable fetcher it owns a copy of the pair and... | src | 75 | 0 |
 | `src/table_layout.c` | table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md. | src | 5 | 0 |
 | `src/text_case.c` | Latin Extended-A and the Cyrillic historic block pair letters on adjacent code | src | 9 | 0 |
@@ -484,17 +489,12 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/textfield.c` | - | src | 12 | 0 |
 | `src/tls_impersonate.c` | get_bytes: \| ((uint32_t)r->p[r->off + 3] << 24); r->off += 4; return v; } static uint64_t... | src | 20 | 0 |
 | `src/ui_layout.c` | - | src | 4 | 0 |
-| `src/url.c` | ci_prefix: produced; every assembly is bounded and reports overflow rather than truncate.... | src | 30 | 0 |
+| `src/url.c` | ci_prefix: produced; every assembly is bounded and reports overflow rather than truncate.... | src | 32 | 0 |
 | `src/url_whatwg.c` | url_whatwg -- see include/url_whatwg.h and spec/url_whatwg.md. | src | 24 | 0 |
 | `src/video_controls.c` | - | src | 11 | 0 |
 | `src/video_pick.c` | Only an absolute http(s) URL names a stream the decoder can fetch; anything else a script stored... | src | 3 | 0 |
 | `src/video_scan.c` | vsc_document: Scans a body buffer for `.m3u8` (HLS) or `.mp4` (progressive) video URLs. | src | 1 | 0 |
 | `src/wamr_glue.c` | - | src | 15 | 0 |
 | `src/web_storage.c` | utf8_ok: Well-formed UTF-8, allowing encoded surrogates (WTF-8): a JS string may hold a lone... | src | 17 | 0 |
-| `src/webcaps.c` | - | src | 5 | 0 |
-| `src/webcrypto.c` | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | src | 26 | 0 |
-| `src/webext.c` | --- small helpers --- | src | 50 | 0 |
-| `src/webext_store.c` | wxs_src: Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip *... | src | 38 | 0 |
-| `src/webfont.c` | ci_eq_span: #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c)... | src | 15 | 0 |
 
 Next: [INDEX_p2.md](INDEX_p2.md)

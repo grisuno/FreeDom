@@ -248,6 +248,9 @@ static const char JDX_SHIM[] =
     "      if(String(__dom.tagName(x)).toLowerCase()==='style'&&__dom.getAttribute(x,'data-fzr')===null) txt.push(String(__dom.textContent(x)||''));\n"
     "      var k=__dom.childNode(x,false), kids=[]; while(k!==null){ if(!TOPH.has(k)) kids.push(k); k=__dom.siblingNode(k,false); }\n"
     "      st=kids.concat(st); }\n"
+    /* adopted sheets (spec/js_adopt.md) join the signature by identity: instances that share them share the id */
+    "    var ad=null; try{ ad=sr.adoptedStyleSheets; }catch(e){}\n"
+    "    if(ad&&ad.length&&typeof g.__sheetKey==='function'){ var ks=[]; for(var a=0;a<ad.length&&a<1024;a++) ks.push(g.__sheetKey(ad[a])); txt.push('\\u0002'+ks.join(',')); }\n"
     "    if(!txt.length) return String(sr.__sid);\n"
     "    var sig=txt.join('\\u0001'), c=CANON[sig]; if(c===undefined){ c=String(sr.__sid); CANON[sig]=c; }\n"
     "    sr.__canon=c; return c; }\n"
@@ -256,6 +259,7 @@ static const char JDX_SHIM[] =
      * (cheap), each root isolated, display memoized per pass: the slot verdicts asked the cascade
      * for every ancestor of every light child after every operation, overran the task budget on
      * reddit and left hosts on a stale scope id (spec/js_dom.md 7k.1). */
+    "  g.__shRoots=function(){ return SHR; }; g.__shScope=scopeCss; g.__shCanon=shCanon;\n"
     "  var LASTM=-1;\n"
     "  g.__shSync=function(){\n"
     "    if(__dom.mutations()===LASTM) return;\n"

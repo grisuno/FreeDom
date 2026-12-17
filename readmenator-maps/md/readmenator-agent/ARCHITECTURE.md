@@ -34,6 +34,9 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_dom_debug.c` -> `include/render_policy.h`
 - `fuzz/fuzz_download.c` -> `include/download.h`
 - `fuzz/fuzz_exact_key.c` -> `include/exact_key.h`
+- `fuzz/fuzz_ext_api.c` -> `include/css.h`
+- `fuzz/fuzz_ext_api.c` -> `include/ext_api.h`
+- `fuzz/fuzz_ext_api.c` -> `include/json_lite.h`
 - `fuzz/fuzz_ext_msg.c` -> `include/ext_msg.h`
 - `fuzz/fuzz_fb_cmdline.c` -> `include/fb_cmdline.h`
 - `fuzz/fuzz_find_text.c` -> `include/find_text.h`
@@ -184,6 +187,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_window.h` -> `include/doc_title.h`
 - `gui/bui_window.h` -> `include/download.h`
 - `gui/bui_window.h` -> `include/exact_key.h`
+- `gui/bui_window.h` -> `include/ext_api.h`
 - `gui/bui_window.h` -> `include/ext_host.h`
 - `gui/bui_window.h` -> `include/ext_msg.h`
 - `gui/bui_window.h` -> `include/fb_cmdline.h`
@@ -287,6 +291,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/host_conf.h` -> `include/hostblock.h`
 - `include/http_cache.h` -> `include/local_store.h`
 - `include/image_loader.h` -> `include/tab.h`
+- `include/js_adopt.h` -> `include/js_sandbox.h`
 - `include/js_canvas.h` -> `include/js_dom.h`
 - `include/js_cssom.h` -> `include/js_sandbox.h`
 - `include/js_doc_all.h` -> `include/js_sandbox.h`
@@ -376,6 +381,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/compositor.c` -> `include/compositor.h`
 - `src/compositor.c` -> `include/css.h`
 - `src/css.c` -> `src/css_internal.h`
+- `src/css_atrule.c` -> `include/css.h`
 - `src/css_atrule.c` -> `include/css_atrule.h`
 - `src/css_atrule.c` -> `include/css_select.h`
 - `src/css_box.c` -> `include/css.h`
@@ -467,9 +473,13 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/download.c` -> `include/download.h`
 - `src/download.c` -> `include/pdf_export.h`
 - `src/exact_key.c` -> `include/exact_key.h`
+- `src/ext_api.c` -> `include/ext_api.h`
+- `src/ext_api.c` -> `include/json_lite.h`
+- `src/ext_api.c` -> `include/webext.h`
 - `src/ext_host.c` -> `include/ext_host.h`
 - `src/ext_host.c` -> `include/tab.h`
 - `src/ext_host.c` -> `include/webext.h`
+- `src/ext_host.c` -> `include/webext_store.h`
 - `src/ext_msg.c` -> `include/ext_msg.h`
 - `src/fb_cmdline.c` -> `include/fb_cmdline.h`
 - `src/fb_cmdline.c` -> `include/fb_panes.h`
@@ -486,15 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/frame_host.c` -> `include/freebug.h`
 - `src/frame_host.c` -> `include/req_meta.h`
 - `src/frame_host.c` -> `include/video_scan.h`
-- `src/frame_host.c` -> `include/webext_store.h`
-- `src/freebug.c` -> `include/freebug.h`
-- `src/freedom.c` -> `include/dom_debug.h`
-- `src/freedom.c` -> `include/fb_panes.h`
-- `src/freedom.c` -> `include/frame_host.h`
-- `src/freedom.c` -> `include/freebug.h`
-- `src/freedom.c` -> `include/gpu_proc.h`
-- `src/freedom.c` -> `include/hls.h`
-- `src/freedom.c` -> `include/host_conf.h`
-- `src/freedom.c` -> `include/hostblock.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

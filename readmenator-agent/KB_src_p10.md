@@ -122,34 +122,36 @@ Previous: [KB_src_p9.md](KB_src_p9.md)
   - `annotate_replaced_run` (function, line 1507) `void annotate_replaced_run(pv_view *v, pv_container_reg *reg,
                                   p...`
   - `pv_root_insets` (function, line 1591) `void pv_root_insets(const css_style *body, int out[4])`
-  - `collect_page_css` (function, line 1601) `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
+  - `adopted_tail` (function, line 1603) `static const char *adopted_tail(const char *ext, size_t len, size_t *head_len, size_t *tail_len)`
+  - `append_after` (function, line 1618) `static void append_after(char **text, size_t *len, const char *tail, size_t tl)`
+  - `collect_page_css` (function, line 1630) `char *collect_page_css(lxb_dom_node_t *root, const char *extern_css,
                             ...`
-  - `pv_cnt_attr` (function, line 1630) `static const char *pv_cnt_attr(void *ctx, const char *name)`
-  - `pv_cnt_resolve_field` (function, line 1643) `static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field)`
-  - `pv_cnt_enter` (function, line 1654) `static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
+  - `pv_cnt_attr` (function, line 1663) `static const char *pv_cnt_attr(void *ctx, const char *name)`
+  - `pv_cnt_resolve_field` (function, line 1676) `static void pv_cnt_resolve_field(const cnt_state *st, lxb_dom_element_t *el, char *field)`
+  - `pv_cnt_enter` (function, line 1687) `static int pv_cnt_enter(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
     ...`
-  - `pv_cnt_exit` (function, line 1680) `static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
+  - `pv_cnt_exit` (function, line 1713) `static void pv_cnt_exit(cnt_state *st, lxb_dom_node_t *n, int depth, const css_sheet *sheet,
     ...`
-  - `pv_counters_pass` (function, line 1693) `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)`
-  - `pv_build_styled` (function, line 1717) `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
+  - `pv_counters_pass` (function, line 1726) `void pv_counters_pass(lxb_dom_node_t *root, const css_sheet *sheet, pv_style_cache *cache)`
+  - `pv_build_styled` (function, line 1750) `pv_status pv_build_styled(const hp_document *doc, int js_enabled, int reader,
                    ...`
-  - `bg_from_inline` (function, line 1727) `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
+  - `bg_from_inline` (function, line 1760) `int bg_from_inline(const lxb_dom_node_t *p, const lxb_dom_node_t *block,
                         ...`
-  - `pv_build_cached` (function, line 1738) `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
+  - `pv_build_cached` (function, line 1771) `pv_status pv_build_cached(const hp_document *doc, int js_enabled, int reader,
                    ...`
-  - `pv_build_cq` (function, line 1745) `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
+  - `pv_build_cq` (function, line 1778) `pv_status pv_build_cq(const hp_document *doc, int js_enabled, int reader,
                       i...`
-  - `append_hidden_controls` (function, line 1755) `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
+  - `append_hidden_controls` (function, line 1788) `int append_hidden_controls(pv_view *v, const lxb_dom_node_t *base, const css_sheet *sheet,
       ...`
-  - `pv_css_drops` (function, line 1785) `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
+  - `pv_css_drops` (function, line 1818) `pv_status pv_css_drops(const hp_document *doc, int prefers_dark,
                        const cha...`
-  - `pv_computed_new` (function, line 1815) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
+  - `pv_computed_new` (function, line 1848) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css,
   ...`
-  - `pv_computed_new_cached` (function, line 1820) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
+  - `pv_computed_new_cached` (function, line 1853) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark,
                    ...`
-  - `pv_computed_get` (function, line 1834) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
+  - `pv_computed_get` (function, line 1867) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st,
                     do...`
-  - `pv_computed_free` (function, line 1856) `void pv_computed_free(pv_computed *pc)`
+  - `pv_computed_free` (function, line 1889) `void pv_computed_free(pv_computed *pc)`
   - `positions` (function, line 101) `* positions (cp == 0) keep the legacy '?' fallback. */ unsigned int cp = cp1252_to_ucs(c);`
   - `_POSIX_C_SOURCE` (macro, line 7) `#define _POSIX_C_SOURCE`
 - Depends on: `include/style_set.h`, `src/page_view_internal.h`

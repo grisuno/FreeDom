@@ -1,45 +1,45 @@
 # src: css_internal
 
-*Community 3 | 57 files | cohesion 0.68*
+*Community 3 | 46 files | cohesion 0.65*
 
 ## Definition
 
-This community groups 57 file(s) rooted at `src` with dominant language c (cohesion 0.68). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `C2D_COORD_LIMIT`, `C2D_MAX_CLIPS`, `C2D_MAX_CLIP_DATA`, `C2D_MAX_DASH`. Core file: `src/css_internal.h` (198 symbols). Documented purpose: libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets..
+This community groups 46 file(s) rooted at `src` with dominant language c (cohesion 0.65). Central symbols: `AUTO_REJECT`, `AUTO_RESET`, `AUTO_RESET_NONE`, `AUTO_VALUE`, `C2D_COORD_LIMIT`, `C2D_MAX_CLIPS`, `C2D_MAX_CLIP_DATA`, `C2D_MAX_DASH`. Core file: `src/css_internal.h` (198 symbols). Documented purpose: libFuzzer harness for css_nest (spec/css_nest.md): hostile nested stylesheets..
 
 ## Files
 
-### `src` (24 files)
+### `src` (19 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `src/canvas2d.c` | c | utility | 80 | no |
 | `src/css.c` | c | utility | 109 | no |
-| `src/css_atrule.c` | c | utility | 11 | no |
 | `src/css_box.c` | c | utility | 53 | no |
 | `src/css_cascade.c` | c | utility | 19 | no |
-| `src/css_chain.c` | c | utility | 32 | no |
+| `src/css_color.c` | c | utility | 36 | no |
+| `src/css_dispatch.c` | c | utility | 15 | no |
 
-### `include` (17 files)
+### `include` (13 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `include/canvas2d.h` | h | utility | 52 | no |
-| `include/css_atrule.h` | h | utility | 10 | no |
 | `include/css_box.h` | h | utility | 28 | no |
-| `include/css_chain.h` | h | utility | 14 | no |
 | `include/css_color.h` | h | utility | 7 | no |
 | `include/css_decl.h` | h | utility | 15 | yes |
+| `include/css_gradient.h` | h | utility | 14 | yes |
+| `include/css_index.h` | h | utility | 8 | no |
 
-### `tests` (14 files)
+### `tests` (12 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
 | `tests/test_canvas2d.c` | c | testing | 21 | no |
-| `tests/test_css_atrule.c` | c | testing | 10 | yes |
 | `tests/test_css_box.c` | c | testing | 15 | no |
 | `tests/test_css_color.c` | c | testing | 37 | no |
 | `tests/test_css_gradient.c` | c | testing | 14 | no |
 | `tests/test_css_index.c` | c | testing | 14 | yes |
+| `tests/test_css_length.c` | c | testing | 26 | no |
 
 ### `fuzz` (2 files)
 
@@ -48,7 +48,7 @@ This community groups 57 file(s) rooted at `src` with dominant language c (cohes
 | `fuzz/fuzz_canvas2d.c` | c | utility | 2 | no |
 | `fuzz/fuzz_css_nest.c` | c | utility | 1 | yes |
 
-*... and 37 more files in this community.*
+*... and 26 more files in this community.*
 
 
 ## Key Symbols
@@ -86,14 +86,14 @@ This community groups 57 file(s) rooted at `src` with dominant language c (cohes
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 92
-- Cross-boundary resolved imports (EXTRACTED): 44
+- Internal resolved imports (EXTRACTED): 71
+- Cross-boundary resolved imports (EXTRACTED): 39
 
 ## Connections
 
 - [EXTRACTED] depends_on community 2 <-> 3 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_css.c imports include/css_mq.h.
-- [EXTRACTED] depends_on community 6 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_theme.c imports include/css_color.h.
-- [EXTRACTED] depends_on community 0 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/css_color.h.
+- [EXTRACTED] depends_on community 9 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_theme.c imports include/css_color.h.
+- [EXTRACTED] depends_on community 1 <-> 3 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/css_color.h.
 
 ## Risks
 
@@ -102,18 +102,16 @@ This community groups 57 file(s) rooted at `src` with dominant language c (cohes
 
 ## Open Questions
 
-- Why do 44 file(s) lack file-level docs (e.g. `fuzz/fuzz_canvas2d.c`)? What purpose do they serve?
+- Why do 35 file(s) lack file-level docs (e.g. `fuzz/fuzz_canvas2d.c`)? What purpose do they serve?
 - What would break if the most connected file in src: css_internal changed?
-- Should src: css_internal be split, given cohesion 0.68?
+- Should src: css_internal be split, given cohesion 0.65?
 
 ## Sources
 
 - `fuzz/fuzz_canvas2d.c`
 - `fuzz/fuzz_css_nest.c`
 - `include/canvas2d.h`
-- `include/css_atrule.h`
 - `include/css_box.h`
-- `include/css_chain.h`
 - `include/css_color.h`
 - `include/css_decl.h`
 - `include/css_gradient.h`
@@ -122,10 +120,12 @@ This community groups 57 file(s) rooted at `src` with dominant language c (cohes
 - `include/css_mask.h`
 - `include/css_mq.h`
 - `include/css_nest.h`
-- `include/css_select.h`
 - `include/css_text.h`
 - `include/css_values.h`
-- `include/css_vars.h`
 - `include/interp.h`
 - `src/canvas2d.c`
-- *... and 37 more*
+- `src/css.c`
+- `src/css_box.c`
+- `src/css_cascade.c`
+- `src/css_color.c`
+- *... and 26 more*

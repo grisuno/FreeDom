@@ -1,6 +1,26 @@
 # Subsystem: include (page 4 of 9)
 Previous: [KB_include_p3.md](KB_include_p3.md)
 
+## include/form.h
+- Doc: fm_field: One named control. value == NULL is treated as the empty value; name == NULL is *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `fm_field` (struct, line 37)
+  - `fm_plan` (struct, line 52)
+  - `fm_method` (enum, line 33)
+  - `fm_kind` (enum, line 39)
+  - `fm_block_reason` (enum, line 45)
+  - `fm_status` (enum, line 61)
+  - `kind` (type_alias, line 51) `typedef struct fm_plan { fm_kind kind;`
+  - `FM_CONTENT_TYPE_URLENCODED` (variable, line 68) `extern const char FM_CONTENT_TYPE_URLENCODED[];`
+  - `FREEDOM_FORM_H` (macro, line 2) `#define FREEDOM_FORM_H`
+  - `FM_URL_MAX` (macro, line 29) `#define FM_URL_MAX`
+  - `FM_BODY_MAX` (macro, line 30) `#define FM_BODY_MAX`
+  - `FM_MAX_FIELDS` (macro, line 31) `#define FM_MAX_FIELDS`
+- Depends on: `include/url.h`
+- Imported by: `gui/bui_window.h`, `src/form.c`, `tests/test_form.c`
+
 ## include/frame_broker.h
 - Doc: fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for...
 - Layer: utility
@@ -465,35 +485,6 @@ Previous: [KB_include_p3.md](KB_include_p3.md)
   - `IM_MAX_ENTRIES` (macro, line 18) `#define IM_MAX_ENTRIES`
   - `IM_MAX_SCOPES` (macro, line 19) `#define IM_MAX_SCOPES`
 - Imported by: `fuzz/fuzz_import_map.c`, `src/import_map.c`, `src/prefetch.c`, `src/tab_internal.h`, `tests/test_import_map.c`
-
-## include/input_queue.h
-- Doc: iq_push: } iq_item; typedef struct iq_queue { iq_item *v;             /* IQ_MAX slots, allocated...
-- Layer: infrastructure
-- Language: h
-- Symbols:
-  - `iq_item` (struct, line 27)
-  - `iq_queue` (struct, line 43)
-  - `iq_kind` (enum, line 25)
-  - `kind` (type_alias, line 26) `typedef struct iq_item { iq_kind kind;`
-  - `iq_item_init` (function, line 51) `void iq_item_init(iq_item *it, iq_kind kind, int node);`
-  - `iq_item_free` (function, line 52) `void iq_item_free(iq_item *it);`
-  - `iq_push` (function, line 55) `int iq_push(iq_queue *q, iq_item *it);`
-  - `iq_pop` (function, line 57) `int iq_pop(iq_queue *q, iq_item *out);`
-  - `iq_has_text` (function, line 59) `int iq_has_text(const iq_queue *q, int node);`
-  - `iq_take_key` (function, line 61) `unsigned iq_take_key(iq_queue *q);`
-  - `iq_clear` (function, line 62) `void iq_clear(iq_queue *q);`
-  - `iq_hold` (function, line 65) `void iq_hold(iq_queue *q);`
-  - `iq_release` (function, line 68) `int iq_release(iq_queue *q, iq_item *up);`
-  - `FREEDOM_INPUT_QUEUE_H` (macro, line 6) `#define FREEDOM_INPUT_QUEUE_H`
-  - `IQ_MAX` (macro, line 14) `#define IQ_MAX`
-  - `IQ_MAX_BYTES` (macro, line 15) `#define IQ_MAX_BYTES`
-  - `IQ_KEPT_MAX` (macro, line 16) `#define IQ_KEPT_MAX`
-  - `IQ_T_MOVE` (macro, line 19) `#define IQ_T_MOVE`
-  - `IQ_T_OVER` (macro, line 20) `#define IQ_T_OVER`
-  - `IQ_T_OUT` (macro, line 21) `#define IQ_T_OUT`
-  - `IQ_T_DOWN` (macro, line 22) `#define IQ_T_DOWN`
-  - `IQ_T_UP` (macro, line 23) `#define IQ_T_UP`
-- Imported by: `fuzz/fuzz_input_queue.c`, `include/tab.h`, `src/input_queue.c`, `tests/test_input_queue.c`
 
 
 Next: [KB_include_p5.md](KB_include_p5.md)

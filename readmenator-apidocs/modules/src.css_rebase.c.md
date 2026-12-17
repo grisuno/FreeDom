@@ -318,7 +318,7 @@ Idempotent; NULL-safe.
 |---|---|---|---|
 | `s` | `css_sheet *` |  |  |
 
-> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1157).
+> **Inherited:** Documentation from [`css_free`](#css_free) (include/css.h:1167).
 
 *Called by:* [`css_parse_logged`](#css_parse_logged)
 
@@ -420,7 +420,7 @@ The user-agent sheet's font-size of <h1>..<h6> as a multiple of the parent's (HT
 
 **Returns:** `double`
 
-> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1289).
+> **Inherited:** Documentation from [`css_ua_heading_em`](#css_ua_heading_em) (include/css.h:1299).
 
 *Called by:* [`css_computed_font_size_for_tag`](#css_computed_font_size_for_tag)
 

@@ -1,6 +1,35 @@
 # Subsystem: include (page 5 of 9)
 Previous: [KB_include_p4.md](KB_include_p4.md)
 
+## include/input_queue.h
+- Doc: iq_push: } iq_item; typedef struct iq_queue { iq_item *v;             /* IQ_MAX slots, allocated...
+- Layer: infrastructure
+- Language: h
+- Symbols:
+  - `iq_item` (struct, line 27)
+  - `iq_queue` (struct, line 43)
+  - `iq_kind` (enum, line 25)
+  - `kind` (type_alias, line 26) `typedef struct iq_item { iq_kind kind;`
+  - `iq_item_init` (function, line 51) `void iq_item_init(iq_item *it, iq_kind kind, int node);`
+  - `iq_item_free` (function, line 52) `void iq_item_free(iq_item *it);`
+  - `iq_push` (function, line 55) `int iq_push(iq_queue *q, iq_item *it);`
+  - `iq_pop` (function, line 57) `int iq_pop(iq_queue *q, iq_item *out);`
+  - `iq_has_text` (function, line 59) `int iq_has_text(const iq_queue *q, int node);`
+  - `iq_take_key` (function, line 61) `unsigned iq_take_key(iq_queue *q);`
+  - `iq_clear` (function, line 62) `void iq_clear(iq_queue *q);`
+  - `iq_hold` (function, line 65) `void iq_hold(iq_queue *q);`
+  - `iq_release` (function, line 68) `int iq_release(iq_queue *q, iq_item *up);`
+  - `FREEDOM_INPUT_QUEUE_H` (macro, line 6) `#define FREEDOM_INPUT_QUEUE_H`
+  - `IQ_MAX` (macro, line 14) `#define IQ_MAX`
+  - `IQ_MAX_BYTES` (macro, line 15) `#define IQ_MAX_BYTES`
+  - `IQ_KEPT_MAX` (macro, line 16) `#define IQ_KEPT_MAX`
+  - `IQ_T_MOVE` (macro, line 19) `#define IQ_T_MOVE`
+  - `IQ_T_OVER` (macro, line 20) `#define IQ_T_OVER`
+  - `IQ_T_OUT` (macro, line 21) `#define IQ_T_OUT`
+  - `IQ_T_DOWN` (macro, line 22) `#define IQ_T_DOWN`
+  - `IQ_T_UP` (macro, line 23) `#define IQ_T_UP`
+- Imported by: `fuzz/fuzz_input_queue.c`, `include/tab.h`, `src/input_queue.c`, `tests/test_input_queue.c`
+
 ## include/interp.h
 - Doc: ip_ease: Compute eased t for normalized t ∈ [0,1].
 - Layer: utility
@@ -29,6 +58,19 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `IP_MAX_KEYFRAMES` (macro, line 68) `#define IP_MAX_KEYFRAMES`
   - `IP_ITERATION_INFINITE` (macro, line 85) `#define IP_ITERATION_INFINITE`
 - Imported by: `gui/bui_window.h`, `src/css_internal.h`, `src/interp.c`, `tests/test_interp.c`
+
+## include/js_adopt.h
+- Doc: jad_install: document or on a shadow root.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jad_install` (function, line 19) `int jad_install(js_context *ctx);`
+  - `text` (function, line 22) `* composed text (owned, NUL-terminated, possibly empty: *out may be NULL with *len 0);`
+  - `change` (function, line 23) `* change (nothing allocated). Shadow-root sheets come out rewritten to their scope. */ int jad_take(js_context *ctx...`
+  - `FREEDOM_JS_ADOPT_H` (macro, line 9) `#define FREEDOM_JS_ADOPT_H`
+  - `JAD_MAX_BYTES` (macro, line 16) `#define JAD_MAX_BYTES`
+- Depends on: `include/js_sandbox.h`
+- Imported by: `src/js_adopt.c`, `src/js_dom.c`, `src/tab_child_css.c`
 
 ## include/js_canvas.h
 - Doc: jc_take_dirty: Installs the 2D context for every scripted page; with load_images != 0 (a trusted...
@@ -348,7 +390,7 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `JS_THROW_SLOTS` (macro, line 190) `#define JS_THROW_SLOTS`
   - `JS_REALM_MAX` (macro, line 231) `#define JS_REALM_MAX`
   - `JS_REJECT_MAX` (macro, line 234) `#define JS_REJECT_MAX`
-- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_cssom.h`, `include/js_doc_all.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_ext.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_trusted.h`, `include/js_url.h`, `include/js_webauthn.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_link.c`, `src/js_media.c`, `src/js_mse.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_js_sandbox.c`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_js_sandbox.c`, `include/js_adopt.h`, `include/js_cssom.h`, `include/js_doc_all.h`, `include/js_dom.h`, `include/js_env.h`, `include/js_event_model.h`, `include/js_event_target.h`, `include/js_ext.h`, `include/js_idl.h`, `include/js_inner_text.h`, `include/js_intl.h`, `include/js_location.h`, `include/js_native.h`, `include/js_reflect.h`, `include/js_trusted.h`, `include/js_url.h`, `include/js_webauthn.h`, `src/js_canvas.c`, `src/js_dom.c`, `src/js_dom_ext.c`, `src/js_embed.c`, `src/js_env.c`, `src/js_events.c`, `src/js_fetch.c`, `src/js_link.c`, `src/js_media.c`, `src/js_mse.c`, `src/js_sandbox.c`, `src/tab_internal.h`, `tests/test_js_dom.c`, `tests/test_js_env.c`, `tests/test_js_event_target.c`, `tests/test_js_intl.c`, `tests/test_js_native.c`, `tests/test_js_reflect.c`, `tests/test_js_sandbox.c`
 
 ## include/js_trusted.h
 - Doc: jt_take_opens: Drains the recorded window.open targets as "token\turl\n" lines (token 0 =...
@@ -427,10 +469,11 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `jsl_first` (function, line 57) `int jsl_first(const jsl_doc *d, int node);`
   - `jsl_next` (function, line 58) `int jsl_next(const jsl_doc *d, int child);`
   - `jsl_key_at` (function, line 61) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);`
-  - `jsl_get` (function, line 64) `int jsl_get(const jsl_doc *d, int node, const char *key);`
-  - `jsl_get_str` (function, line 67) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);`
-  - `expression` (function, line 70) `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
-  - `jsl_free` (function, line 75) `void jsl_free(jsl_doc *d);`
+  - `jsl_key_of` (function, line 65) `const char *jsl_key_of(const jsl_doc *d, int child, size_t *len);`
+  - `jsl_get` (function, line 68) `int jsl_get(const jsl_doc *d, int node, const char *key);`
+  - `jsl_get_str` (function, line 71) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);`
+  - `expression` (function, line 74) `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
+  - `jsl_free` (function, line 79) `void jsl_free(jsl_doc *d);`
   - `FREEDOM_JSON_LITE_H` (macro, line 2) `#define FREEDOM_JSON_LITE_H`
   - `JSL_MAX_TEXT` (macro, line 18) `#define JSL_MAX_TEXT`
   - `JSL_MAX_NODES` (macro, line 19) `#define JSL_MAX_NODES`
@@ -438,7 +481,7 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `JSL_MAX_DEPTH` (macro, line 21) `#define JSL_MAX_DEPTH`
   - `JSL_COMMENTS` (macro, line 28) `#define JSL_COMMENTS`
   - `JSL_LARGE` (macro, line 29) `#define JSL_LARGE`
-- Imported by: `fuzz/fuzz_json_lite.c`, `src/dnr.c`, `src/json_lite.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`
+- Imported by: `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_json_lite.c`, `src/dnr.c`, `src/ext_api.c`, `src/json_lite.c`, `src/tab_child_css.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`
 
 ## include/lazy_load.h
 - Layer: utility
@@ -446,36 +489,6 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
 - Symbols:
   - `FREEDOM_LAZY_LOAD_H` (macro, line 2) `#define FREEDOM_LAZY_LOAD_H`
 - Imported by: `gui/bui_window.h`, `tests/test_ui.c`
-
-## include/link_nav.h
-- Doc: ln_block_reason: Why a reference was blocked, for a precise user-facing notice and for *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ln_result` (struct, line 62)
-  - `ln_action` (enum, line 40)
-  - `ln_target_kind` (enum, line 46)
-  - `ln_block_reason` (enum, line 54)
-  - `ln_status` (enum, line 70)
-  - `action` (type_alias, line 61) `typedef struct ln_result { ln_action action;`
-  - `dropped` (function, line 36) `* A longer fragment is dropped (stored as "");`
-  - `ln_block_reason_text` (function, line 85) `const char *ln_block_reason_text(ln_block_reason reason);`
-  - `FREEDOM_LINK_NAV_H` (macro, line 2) `#define FREEDOM_LINK_NAV_H`
-  - `LN_MAX_TARGET` (macro, line 33) `#define LN_MAX_TARGET`
-  - `LN_MAX_FRAGMENT` (macro, line 38) `#define LN_MAX_FRAGMENT`
-- Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/page_load.c`, `src/tab_internal.h`, `tests/test_link_nav.c`
-
-## include/link_preview.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `lp_preview` (struct, line 29)
-  - `lp_kind` (enum, line 23)
-  - `lp_status` (enum, line 36)
-  - `kind` (type_alias, line 28) `typedef struct lp_preview { lp_kind kind;`
-  - `FREEDOM_LINK_PREVIEW_H` (macro, line 2) `#define FREEDOM_LINK_PREVIEW_H`
-  - `LP_TEXT_MAX` (macro, line 21) `#define LP_TEXT_MAX`
-- Imported by: `fuzz/fuzz_link_preview.c`, `gui/browser_ui_internal.h`, `src/link_preview.c`, `tests/test_link_preview.c`
 
 
 Next: [KB_include_p6.md](KB_include_p6.md)

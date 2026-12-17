@@ -83,7 +83,7 @@ flowchart LR
 
 ### `hl_frames`
 
-`struct` | [src/freedom.c:214](../../src/freedom.c#L214)
+`struct` | [src/freedom.c:218](../../src/freedom.c#L218)
 
 ```c
 typedef struct hl_frames
@@ -99,7 +99,7 @@ A message a frame posts to the top document is delivered to the page worker; wha
 
 ### `hl_font_stash`
 
-`struct` | [src/freedom.c:666](../../src/freedom.c#L666)
+`struct` | [src/freedom.c:670](../../src/freedom.c#L670)
 
 ```c
 typedef struct
@@ -113,7 +113,7 @@ typedef struct
 
 ### `gets`
 
-`function` | [src/freedom.c:487](../../src/freedom.c#L487)
+`function` | [src/freedom.c:491](../../src/freedom.c#L491)
 
 ```c
 * gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed (fail-closed);
@@ -137,7 +137,7 @@ typedef struct
 
 ### `pool`
 
-`function` | [src/freedom.c:827](../../src/freedom.c#L827)
+`function` | [src/freedom.c:831](../../src/freedom.c#L831)
 
 ```c
 * the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void *)(uintptr_t)top_url);
@@ -158,7 +158,7 @@ typedef struct
 
 ### `first`
 
-`function` | [src/freedom.c:841](../../src/freedom.c#L841)
+`function` | [src/freedom.c:845](../../src/freedom.c#L845)
 
 ```c
 * always cleared first (fetch_and_render may paint several pages per * process). A NULL top_...
@@ -180,7 +180,7 @@ typedef struct
 
 ### `only`
 
-`function` | [src/freedom.c:913](../../src/freedom.c#L913)
+`function` | [src/freedom.c:917](../../src/freedom.c#L917)
 
 ```c
 * styling for the local render only (no network). --images enables image loading * AND rendering, including remote fetches (so --download-png --images actually * shows images in the bitmap). */ rdp_ca
@@ -202,7 +202,7 @@ typedef struct
 
 ### `BLOCKED`
 
-`function` | [src/freedom.c:1098](../../src/freedom.c#L1098)
+`function` | [src/freedom.c:1102](../../src/freedom.c#L1102)
 
 ```c
 * is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);
@@ -222,7 +222,7 @@ typedef struct
 
 ### `elsewhere`
 
-`function` | [src/freedom.c:1139](../../src/freedom.c#L1139)
+`function` | [src/freedom.c:1143](../../src/freedom.c#L1143)
 
 ```c
 * page whose script immediately forwards elsewhere (e.g. a search engine's * JS-capability interstitial) renders as an empty husk instead of its destination. */ static int fetch_and_render(const char *url)
@@ -244,7 +244,7 @@ typedef struct
 
 ### `parent`
 
-`function` | [src/freedom.c:1165](../../src/freedom.c#L1165)
+`function` | [src/freedom.c:1169](../../src/freedom.c#L1169)
 
 ```c
 * gated by the parent (ln_resolve: a local target stays under the document's * directory, a remote one must be https), bounded by HL_JS_NAV_MAX hops. */ static int render_local(const char *target, int hop)
@@ -266,7 +266,7 @@ typedef struct
 
 ### `main`
 
-`function` | [src/freedom.c:1369](../../src/freedom.c#L1369)
+`function` | [src/freedom.c:1423](../../src/freedom.c#L1423)
 
 ```c
 int main(int argc, char **argv)
@@ -281,7 +281,7 @@ int main(int argc, char **argv)
 
 **Returns:** `int`
 
-*Calls:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`ui_set_operator_insecure`](gui.bui_load.c.md#ui_set_operator_insecure), [`strcmp`](gui.bui_tabs.c.md#strcmp), [`fbp_expr`](include.fb_panes.h.md#fbp_expr), [`fbp_is_pane`](include.fb_panes.h.md#fbp_is_pane), [`fbp_tab_from_name`](include.fb_panes.h.md#fbp_tab_from_name), [`gpu_proc_main`](include.gpu_proc.h.md#gpu_proc_main), [`media_decoder_run`](include.media_decoder.h.md#media_decoder_run), [`tab_worker_dispatch`](include.tab.h.md#tab_worker_dispatch), [`start`](include.video_controls.h.md#start), [`wd_resolve_env`](include.wl_display.h.md#wd_resolve_env), [`strncmp`](src.css_color.c.md#strncmp) and 2 more
+*Calls:* [`ui_run_browser`](gui.browser_ui.c.md#ui_run_browser), [`ui_set_operator_insecure`](gui.bui_load.c.md#ui_set_operator_insecure), [`strcmp`](gui.bui_tabs.c.md#strcmp), [`fbp_expr`](include.fb_panes.h.md#fbp_expr), [`fbp_is_pane`](include.fb_panes.h.md#fbp_is_pane), [`fbp_tab_from_name`](include.fb_panes.h.md#fbp_tab_from_name), [`gpu_proc_main`](include.gpu_proc.h.md#gpu_proc_main), [`media_decoder_run`](include.media_decoder.h.md#media_decoder_run), [`tab_worker_dispatch`](include.tab.h.md#tab_worker_dispatch), [`start`](include.video_controls.h.md#start), [`wd_resolve_env`](include.wl_display.h.md#wd_resolve_env), [`strncmp`](src.css_color.c.md#strncmp) and 3 more
 
 ---
 
@@ -315,7 +315,7 @@ int main(int argc, char **argv)
 
 ### `EXIT_OK`
 
-`macro` | [src/freedom.c:53](../../src/freedom.c#L53)
+`macro` | [src/freedom.c:56](../../src/freedom.c#L56)
 
 ```c
 #define EXIT_OK
@@ -327,7 +327,7 @@ int main(int argc, char **argv)
 
 ### `EXIT_ERROR`
 
-`macro` | [src/freedom.c:54](../../src/freedom.c#L54)
+`macro` | [src/freedom.c:57](../../src/freedom.c#L57)
 
 ```c
 #define EXIT_ERROR
@@ -339,7 +339,7 @@ int main(int argc, char **argv)
 
 ### `EXIT_USAGE`
 
-`macro` | [src/freedom.c:55](../../src/freedom.c#L55)
+`macro` | [src/freedom.c:58](../../src/freedom.c#L58)
 
 ```c
 #define EXIT_USAGE
@@ -353,7 +353,7 @@ int main(int argc, char **argv)
 
 ### `CSS_DROPS_REPORT_MAX`
 
-`macro` | [src/freedom.c:176](../../src/freedom.c#L176)
+`macro` | [src/freedom.c:180](../../src/freedom.c#L180)
 
 ```c
 #define CSS_DROPS_REPORT_MAX
@@ -369,7 +369,7 @@ The corpus's worst page has ~25; the cap keeps the report readable and the buffe
 
 ### `HL_FONT_MAX_SHEETS`
 
-`macro` | [src/freedom.c:663](../../src/freedom.c#L663)
+`macro` | [src/freedom.c:667](../../src/freedom.c#L667)
 
 ```c
 #define HL_FONT_MAX_SHEETS
@@ -385,7 +385,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_FONT_MAX_BYTES`
 
-`macro` | [src/freedom.c:664](../../src/freedom.c#L664)
+`macro` | [src/freedom.c:668](../../src/freedom.c#L668)
 
 ```c
 #define HL_FONT_MAX_BYTES
@@ -397,7 +397,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_JS_NAV_MAX`
 
-`macro` | [src/freedom.c:1057](../../src/freedom.c#L1057)
+`macro` | [src/freedom.c:1061](../../src/freedom.c#L1061)
 
 ```c
 #define HL_JS_NAV_MAX

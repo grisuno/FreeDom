@@ -1,6 +1,11 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_request_headers.c
+- Layer: utility
+- Language: c
+- Depends on: `include/request_policy.h`
+
 ## fuzz/fuzz_scroll_req.c
 - Doc: fuzz_scroll_req -- spec/scroll_req.md: a hostile wire record either decodes to an
 - Layer: utility

@@ -1,6 +1,175 @@
 # Subsystem: include (page 9 of 9)
 Previous: [KB_include_p8.md](KB_include_p8.md)
 
+## include/url_whatwg.h
+- Doc: uw_url: #include <stddef.h> #define UW_MAX_LEN ((size_t)32 * 1024 * 1024) typedef enum uw_status...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `uw_span` (struct, line 23)
+  - `uw_url` (struct, line 26)
+  - `uw_status` (enum, line 16)
+  - `uw_part` (enum, line 18)
+  - `part` (type_alias, line 26) `typedef struct uw_url { uw_span part[UW_N];`
+  - `setter` (function, line 32) `* UW_ORIGIN has no setter (UW_ERR_INVALID). */ uw_status uw_set(uw_url *u, uw_part part, const char *value, size_t...`
+  - `uw_free` (function, line 36) `void uw_free(uw_url *u);`
+  - `FREEDOM_URL_WHATWG_H` (macro, line 6) `#define FREEDOM_URL_WHATWG_H`
+  - `UW_MAX_LEN` (macro, line 14) `#define UW_MAX_LEN`
+- Imported by: `fuzz/fuzz_url_whatwg.c`, `src/js_url.c`, `src/url_whatwg.c`, `tests/test_url_whatwg.c`
+
+## include/util.h
+- Doc: — shared pure helpers (no I/O except where noted).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `write_full` (function, line 15) `static inline int write_full(int fd, const void *buf, size_t n)`
+  - `read_full` (function, line 26) `static inline int read_full(int fd, void *buf, size_t n)`
+  - `mem_contains_ci` (function, line 43) `static inline int mem_contains_ci(const void *hay, size_t hlen, const char *needle)`
+  - `utf8_seq_len` (function, line 57) `static inline size_t utf8_seq_len(unsigned char c)`
+  - `fnv1a` (function, line 67) `static inline uint64_t fnv1a(const char *s, size_t n)`
+  - `UTIL_H` (macro, line 5) `#define UTIL_H`
+- Imported by: `src/browser.c`, `src/disk_store.c`, `src/dom.c`, `src/hostblock.c`, `src/html_parse.c`, `src/media_decoder.c`, `src/mse_player.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/renderer.c`, `src/tab_internal.h`
+
+## include/video_controls.h
+- Doc: vcl_layout: Lays out the bar inside the video rect (x,y,w,h).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `vcl_rect` (struct, line 27)
+  - `vcl_geom` (struct, line 29)
+  - `vcl_hit_kind` (enum, line 38)
+  - `h` (type_alias, line 26) `typedef struct vcl_rect { double x, y, w, h;`
+  - `bar` (type_alias, line 28) `typedef struct vcl_geom { vcl_rect bar;`
+  - `vcl_layout` (function, line 47) `int vcl_layout(double x, double y, double w, double h, vcl_geom *g);`
+  - `frac` (function, line 50) `* *frac (may be NULL) receives the track position for VCL_HIT_SEEK, else 0. */ vcl_hit_kind vcl_hit(const vcl_geom...`
+  - `vcl_seg_duration` (function, line 55) `double vcl_seg_duration(double d);`
+  - `vcl_total` (function, line 58) `double vcl_total(const hls_playlist *pl);`
+  - `start` (function, line 61) `* in *start (may be NULL). NULL/empty playlist => 0 and *start = 0. */ size_t vcl_segment_at(const hls_playlist *pl...`
+  - `vcl_segment_start` (function, line 65) `double vcl_segment_start(const hls_playlist *pl, size_t idx);`
+  - `vcl_position` (function, line 68) `double vcl_position(double base_s, int64_t pts0_us, int64_t pts_us, double total);`
+  - `vcl_clamp_frac` (function, line 71) `double vcl_clamp_frac(double f);`
+  - `vcl_format_time` (function, line 75) `size_t vcl_format_time(double seconds, char *buf, size_t cap);`
+  - `FREEDOM_VIDEO_CONTROLS_H` (macro, line 2) `#define FREEDOM_VIDEO_CONTROLS_H`
+  - `VCL_BAR_H` (macro, line 18) `#define VCL_BAR_H`
+  - `VCL_MIN_W` (macro, line 19) `#define VCL_MIN_W`
+  - `VCL_MIN_H` (macro, line 20) `#define VCL_MIN_H`
+  - `VCL_PAD` (macro, line 21) `#define VCL_PAD`
+  - `VCL_TEXT_W` (macro, line 22) `#define VCL_TEXT_W`
+  - `VCL_TRACK_H` (macro, line 23) `#define VCL_TRACK_H`
+  - `VCL_MAX_SEGMENT_S` (macro, line 24) `#define VCL_MAX_SEGMENT_S`
+  - `VCL_SEEK_STEP_S` (macro, line 25) `#define VCL_SEEK_STEP_S`
+- Depends on: `include/hls.h`
+- Imported by: `fuzz/fuzz_video_controls.c`, `gui/browser_ui_internal.h`, `gui/bui_window.h`, `src/video_controls.c`, `tests/test_video_controls.c`
+
+## include/video_pick.h
+- Doc: Which video a click plays (spec/video_pick.md).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `vpk_playable` (function, line 15) `int vpk_playable(const char *src);`
+  - `vpk_first_video` (function, line 18) `const char *vpk_first_video(const pv_view *v);`
+  - `page` (function, line 21) `* click belongs to the page (spec/mse.md). */ int vpk_own_player(const pv_view *v);`
+  - `vpk_for_frame` (function, line 27) `const char *vpk_for_frame(const pv_view *frame_view, const char *frame_video, const char *top_video);`
+  - `FREEDOM_VIDEO_PICK_H` (macro, line 2) `#define FREEDOM_VIDEO_PICK_H`
+- Depends on: `include/page_view.h`
+- Imported by: `gui/bui_window.h`, `src/video_pick.c`, `tests/test_video_pick.c`
+
+## include/video_scan.h
+- Doc: First `.m3u8` (else `.mp4`) URL written in a document's bytes, scripts included: a player page
+- Layer: utility
+- Language: h
+- Symbols:
+  - `vsc_document` (function, line 15) `int vsc_document(const char *body, size_t blen, char *out, size_t outsz);`
+  - `FREEDOM_VIDEO_SCAN_H` (macro, line 2) `#define FREEDOM_VIDEO_SCAN_H`
+  - `VSC_URL_MAX` (macro, line 10) `#define VSC_URL_MAX`
+- Imported by: `src/frame_host.c`, `src/js_embed.c`, `src/video_scan.c`, `tests/test_video_pick.c`
+
+## include/wamr_glue.h
+- Doc: wg_engine_new: WAMR's engine over a BUDGETED allocator: at most budget bytes live (anti-DoS: a...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wasm_instance_t` (struct, line 17)
+  - `wasm_engine_t` (struct, line 18)
+  - `wg_engine_new` (function, line 24) `struct wasm_engine_t *wg_engine_new(size_t budget);`
+  - `wg_heap_used` (function, line 27) `size_t wg_heap_used(void);`
+  - `wg_set_budget` (function, line 30) `int wg_set_budget(struct wasm_instance_t *inst, int instructions);`
+  - `wg_memory` (function, line 34) `int wg_memory(struct wasm_instance_t *inst, uint8_t **base, size_t *size);`
+  - `wg_memory_grow` (function, line 38) `int64_t wg_memory_grow(struct wasm_instance_t *inst, uint32_t delta);`
+  - `wg_prime_stack` (function, line 42) `void wg_prime_stack(void);`
+  - `wg_quiet` (function, line 45) `void wg_quiet(void);`
+  - `FREEDOM_WAMR_GLUE_H` (macro, line 2) `#define FREEDOM_WAMR_GLUE_H`
+- Imported by: `fuzz/fuzz_wasm.c`, `src/js_wasm.c`, `src/tab_internal.h`, `src/wamr_glue.c`
+
+## include/web_storage.h
+- Doc: wst_new: web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing...
+- Layer: data_access
+- Language: h
+- Symbols:
+  - `wst_db` (type_alias, line 21) `typedef struct wst_db wst_db;`
+  - `wst_new` (function, line 25) `wst_db *wst_new(void);`
+  - `wst_free` (function, line 28) `void wst_free(wst_db *db);`
+  - `wst_encode` (function, line 33) `int wst_encode(const wst_db *db, const char *origin, char **out, size_t *len);`
+  - `wst_decode_check` (function, line 37) `int wst_decode_check(const char *blob, size_t len);`
+  - `wst_replace` (function, line 42) `int wst_replace(wst_db *db, const char *origin, const char *blob, size_t len);`
+  - `full` (function, line 45) `* validating it in full (wst_decode_check). Returns 0, or -1 when invalid (fn is then * never called). The one...`
+  - `wst_origin_bytes` (function, line 59) `size_t wst_origin_bytes(const wst_db *db, const char *origin);`
+  - `FREEDOM_WEB_STORAGE_H` (macro, line 2) `#define FREEDOM_WEB_STORAGE_H`
+  - `WST_MAX_ORIGINS` (macro, line 17) `#define WST_MAX_ORIGINS`
+  - `WST_MAX_KEYS` (macro, line 18) `#define WST_MAX_KEYS`
+  - `WST_QUOTA` (macro, line 19) `#define WST_QUOTA`
+  - `WST_ORIGIN_MAX` (macro, line 20) `#define WST_ORIGIN_MAX`
+- Imported by: `fuzz/fuzz_js_dom.c`, `fuzz/fuzz_web_storage.c`, `gui/bui_window.h`, `src/js_dom.c`, `src/js_trusted.c`, `src/tab_internal.h`, `src/web_storage.c`, `tests/test_js_dom.c`, `tests/test_tab.c`, `tests/test_web_storage.c`
+
+## include/webcaps.h
+- Doc: wc_caps: Full capability table for one page.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wc_caps` (struct, line 38)
+  - `wc_input` (struct, line 58)
+  - `js` (type_alias, line 38) `typedef struct wc_caps { /* leak-free (global): granted by user toggle or allow.conf presentation-trust. */ bool js;`
+  - `js_mode` (type_alias, line 58) `typedef struct wc_input { jsp_mode js_mode;`
+  - `wc_tick_quota` (function, line 92) `int wc_tick_quota(const wc_caps *c);`
+  - `FREEDOM_WEBCAPS_H` (macro, line 2) `#define FREEDOM_WEBCAPS_H`
+  - `WC_TICKS_UNTRUSTED` (macro, line 90) `#define WC_TICKS_UNTRUSTED`
+  - `WC_TICKS_UNLIMITED` (macro, line 91) `#define WC_TICKS_UNLIMITED`
+- Depends on: `include/js_policy.h`, `include/render_policy.h`
+- Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/webcaps.c`, `tests/test_webcaps.c`
+
+## include/webcrypto.h
+- Doc: webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `wcr_scalar_len` (function, line 19) `size_t wcr_scalar_len(wcr_curve c);`
+  - `wcr_point_len` (function, line 20) `size_t wcr_point_len(wcr_curve c);`
+  - `wcr_hash_len` (function, line 21) `size_t wcr_hash_len(wcr_hash h);`
+  - `wcr_random` (function, line 23) `int wcr_random(uint8_t *out, size_t n);`
+  - `wcr_ec_generate` (function, line 25) `int wcr_ec_generate(wcr_curve c, uint8_t *d, uint8_t *q);`
+  - `wcr_ec_check` (function, line 27) `int wcr_ec_check(wcr_curve c, const uint8_t *q, size_t qlen);`
+  - `wcr_ec_pair_check` (function, line 29) `int wcr_ec_pair_check(wcr_curve c, const uint8_t *d, const uint8_t *q);`
+  - `wcr_ecdh` (function, line 31) `int wcr_ecdh(wcr_curve c, const uint8_t *d, const uint8_t *peer_q, uint8_t *z);`
+  - `wcr_ecdsa_sign` (function, line 33) `int wcr_ecdsa_sign(wcr_curve c, wcr_hash h, const uint8_t *d, const uint8_t *q, const uint8_t *msg, size_t n...`
+  - `wcr_ecdsa_verify` (function, line 36) `int wcr_ecdsa_verify(wcr_curve c, wcr_hash h, const uint8_t *q, const uint8_t *msg, size_t n, const uint8_t *sig...`
+  - `wcr_hmac` (function, line 39) `int wcr_hmac(wcr_hash h, const uint8_t *key, size_t klen, const uint8_t *msg, size_t n, uint8_t *out);`
+  - `wcr_aes_gcm` (function, line 42) `int wcr_aes_gcm(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, size_t ivlen, const uint8_t *aad...`
+  - `wcr_aes_cbc` (function, line 46) `int wcr_aes_cbc(int enc, const uint8_t *key, size_t klen, const uint8_t *iv, const uint8_t *in, size_t n, uint8_t...`
+  - `wcr_aes_ctr` (function, line 49) `int wcr_aes_ctr(const uint8_t *key, size_t klen, const uint8_t *counter, unsigned ctr_bits, const uint8_t *in...`
+  - `wcr_hkdf` (function, line 51) `int wcr_hkdf(wcr_hash h, const uint8_t *ikm, size_t n, const uint8_t *salt, size_t sn, const uint8_t *info, size_t...`
+  - `wcr_pbkdf2` (function, line 53) `int wcr_pbkdf2(wcr_hash h, const uint8_t *pw, size_t pn, const uint8_t *salt, size_t sn, unsigned iterations...`
+  - `wcr_spki_encode` (function, line 56) `int wcr_spki_encode(wcr_curve c, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);`
+  - `wcr_spki_decode` (function, line 57) `int wcr_spki_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *q);`
+  - `wcr_pkcs8_encode` (function, line 58) `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, size_t *len);`
+  - `wcr_pkcs8_decode` (function, line 59) `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q);`
+  - `wcr_prime` (function, line 61) `void wcr_prime(void);`
+  - `FREEDOM_WEBCRYPTO_H` (macro, line 4) `#define FREEDOM_WEBCRYPTO_H`
+  - `WCR_MAX_SCALAR` (macro, line 14) `#define WCR_MAX_SCALAR`
+  - `WCR_MAX_POINT` (macro, line 15) `#define WCR_MAX_POINT`
+  - `WCR_MAX_DER` (macro, line 16) `#define WCR_MAX_DER`
+  - `WCR_MAX_DIGEST` (macro, line 17) `#define WCR_MAX_DIGEST`
+- Imported by: `fuzz/fuzz_webcrypto.c`, `src/js_crypto.c`, `src/tab_child_ev.c`, `src/webcrypto.c`, `tests/test_webcrypto.c`
+
 ## include/webext.h
 - Doc: wx_cscript: WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE, WX_ERR_OOM }...
 - Layer: utility
@@ -9,27 +178,27 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `wx_list` (struct, line 39)
   - `wx_cscript` (struct, line 45)
   - `wx_manifest` (struct, line 52)
-  - `wx_buf` (struct, line 95)
-  - `wx_item` (struct, line 119)
+  - `wx_buf` (struct, line 96)
+  - `wx_item` (struct, line 120)
   - `exclude_globs` (type_alias, line 45) `typedef struct wx_cscript { wx_list matches, exclude_matches, include_globs, exclude_globs;`
   - `manifest_version` (type_alias, line 51) `typedef struct wx_manifest { int manifest_version;`
-  - `kind` (type_alias, line 118) `typedef struct wx_item { wx_item_kind kind;`
-  - `wx_manifest_free` (function, line 71) `void wx_manifest_free(wx_manifest *m);`
-  - `wx_path_ok` (function, line 75) `int wx_path_ok(const char *rel);`
-  - `wx_match_pattern` (function, line 79) `int wx_match_pattern(const char *pattern, const char *url);`
-  - `wx_glob` (function, line 82) `int wx_glob(const char *glob, const char *url);`
-  - `wx_cscript_applies` (function, line 86) `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);`
-  - `wx_i18n_expand` (function, line 91) `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);`
-  - `wx_buf_init` (function, line 102) `void wx_buf_init(wx_buf *b);`
-  - `wx_buf_add` (function, line 106) `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);`
-  - `wx_buf_mark` (function, line 110) `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);`
-  - `wx_buf_rollback` (function, line 111) `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);`
-  - `wx_buf_take` (function, line 115) `uint8_t *wx_buf_take(wx_buf *b, size_t *len);`
-  - `wx_buf_free` (function, line 117) `void wx_buf_free(wx_buf *b);`
-  - `wx_bundle_ext_mask` (function, line 128) `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);`
-  - `inconsistency` (function, line 131) `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...`
-  - `global` (function, line 137) `* defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META, * or on OOM. */ char...`
-  - `wx_js_program_ch` (function, line 144) `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);`
+  - `kind` (type_alias, line 119) `typedef struct wx_item { wx_item_kind kind;`
+  - `wx_manifest_free` (function, line 72) `void wx_manifest_free(wx_manifest *m);`
+  - `wx_path_ok` (function, line 76) `int wx_path_ok(const char *rel);`
+  - `wx_match_pattern` (function, line 80) `int wx_match_pattern(const char *pattern, const char *url);`
+  - `wx_glob` (function, line 83) `int wx_glob(const char *glob, const char *url);`
+  - `wx_cscript_applies` (function, line 87) `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);`
+  - `wx_i18n_expand` (function, line 92) `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);`
+  - `wx_buf_init` (function, line 103) `void wx_buf_init(wx_buf *b);`
+  - `wx_buf_add` (function, line 107) `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);`
+  - `wx_buf_mark` (function, line 111) `size_t wx_buf_mark(const wx_buf *b, uint32_t *count);`
+  - `wx_buf_rollback` (function, line 112) `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);`
+  - `wx_buf_take` (function, line 116) `uint8_t *wx_buf_take(wx_buf *b, size_t *len);`
+  - `wx_buf_free` (function, line 118) `void wx_buf_free(wx_buf *b);`
+  - `wx_bundle_ext_mask` (function, line 129) `uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);`
+  - `inconsistency` (function, line 132) `* inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same...`
+  - `global` (function, line 138) `* defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META, * or on OOM. */ char...`
+  - `wx_js_program_ch` (function, line 145) `char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);`
   - `FREEDOM_WEBEXT_H` (macro, line 2) `#define FREEDOM_WEBEXT_H`
   - `WX_MAX_MANIFEST` (macro, line 18) `#define WX_MAX_MANIFEST`
   - `WX_MAX_SCRIPTS` (macro, line 19) `#define WX_MAX_SCRIPTS`
@@ -42,7 +211,7 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `WX_MAX_EXTS` (macro, line 26) `#define WX_MAX_EXTS`
   - `WX_MAX_TEXT_FIELD` (macro, line 27) `#define WX_MAX_TEXT_FIELD`
   - `WX_URL_MAX` (macro, line 28) `#define WX_URL_MAX`
-- Imported by: `fuzz/fuzz_webext.c`, `fuzz/fuzz_zip_read.c`, `src/ext_host.c`, `src/tab_internal.h`, `src/webext.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_webext.c`
+- Imported by: `fuzz/fuzz_webext.c`, `fuzz/fuzz_zip_read.c`, `src/ext_api.c`, `src/ext_host.c`, `src/tab_internal.h`, `src/webext.c`, `src/webext_store.c`, `src/zip_read.c`, `tests/test_webext.c`
 
 ## include/webext_store.h
 - Doc: wxs_load_root: Loads every extension under root (a directory whose subdirectories are...
@@ -62,11 +231,16 @@ Previous: [KB_include_p8.md](KB_include_p8.md)
   - `wxs_mime_of` (function, line 53) `const char *wxs_mime_of(const char *path);`
   - `wxs_net_rule_count` (function, line 56) `size_t wxs_net_rule_count(const wxs_store *s);`
   - `wxs_free` (function, line 59) `void wxs_free(wxs_store *s);`
-  - `wxs_ext_id` (function, line 62) `const char *wxs_ext_id(const wxs_store *s, size_t ext);`
-  - `none` (function, line 65) `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
+  - `wxs_set_dynamic` (function, line 69) `int wxs_set_dynamic(wxs_store *s, size_t ext, const char *scripts, size_t len);`
+  - `wxs_ext_applies` (function, line 73) `int wxs_ext_applies(const wxs_store *s, size_t ext, const char *url, int is_frame);`
+  - `wxs_manifest_json` (function, line 76) `const char *wxs_manifest_json(const wxs_store *s, size_t ext, size_t *len);`
+  - `wxs_read` (function, line 78) `char *wxs_read(const wxs_store *s, size_t ext, const char *path, size_t *len);`
+  - `wxs_bg_doc` (function, line 83) `char *wxs_bg_doc(const wxs_store *s, size_t ext, size_t *len);`
+  - `wxs_ext_id` (function, line 86) `const char *wxs_ext_id(const wxs_store *s, size_t ext);`
+  - `none` (function, line 89) `* when it has none (spec/ext_background.md). Free with free(). */ uint8_t *wxs_bg_bundle(const wxs_store *s, size_t...`
   - `FREEDOM_WEBEXT_STORE_H` (macro, line 2) `#define FREEDOM_WEBEXT_STORE_H`
 - Depends on: `include/dnr.h`, `include/host_conf.h`
-- Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/frame_host.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_webext.c`
+- Imported by: `gui/bui_window.h`, `include/ext_host.h`, `src/ext_host.c`, `src/frame_host.c`, `src/freedom.c`, `src/webext_store.c`, `tests/test_webext.c`
 
 ## include/webfont.h
 - Doc: wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names.

@@ -18,7 +18,10 @@ author CSS must be in the repository's allow.conf and js.conf (the trusted-host 
 ~/.config/freedom and FREEDOM_HOSTS_DIR is left unset, so the search path is the one a real
 launch has. --cwd DIR starts the window from another working directory.
 
-Usage: guishot.py [--bin PATH] [--out PNG] [--wait S] [--profile DIR] [--cwd DIR] URL [URL...]
+--reload reloads the first tab once after --wait: an extension's background registers its
+content scripts at start-up (scripting.registerContentScripts), so only a later load has them.
+
+Usage: guishot.py [--bin PATH] [--out PNG] [--wait S] [--profile DIR] [--cwd DIR] [--reload] URL [URL...]
 Exit 0 when the picture was written, 1 when it was not, 2 when the environment is missing.
 """
 
@@ -52,6 +55,8 @@ def main():
     ap.add_argument("--log", default=None, help="keep the window's stderr in this file")
     ap.add_argument("--profile", default=None, help="copy this config directory into the session")
     ap.add_argument("--cwd", default=None, help="working directory of the window")
+    ap.add_argument("--reload", action="store_true",
+                    help="reload the first tab after --wait (content scripts an extension registers at start-up)")
     ap.add_argument("urls", nargs="+")
     a = ap.parse_args()
     if shutil.which("xdotool") is None:
@@ -83,6 +88,9 @@ def main():
                                 stdout=subprocess.DEVNULL, stderr=errf)
         time.sleep(a.wait)
         xdo(xenv, "mousemove", "650", "450")
+        if a.reload:
+            xdo(xenv, "key", "F5")
+            time.sleep(a.wait)
         for url in a.urls[1:]:
             xdo(xenv, "key", "ctrl+t")
             time.sleep(0.6)

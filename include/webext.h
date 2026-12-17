@@ -56,7 +56,8 @@ typedef struct wx_manifest {
     wx_cscript *scripts;
     size_t      n_scripts;
     wx_list     dnr_paths;          /* enabled declarative_net_request rule files (spec/dnr.md) */
-    wx_list     bg_scripts;         /* background.scripts or a classic service_worker, in order */
+    wx_list     bg_scripts;         /* background.scripts or a service_worker, in order */
+    int         bg_module;          /* background type "module": the scripts are ES modules */
     char       *json;               /* canonical manifest text (runtime.getManifest) */
     size_t      json_len;
 } wx_manifest;

@@ -18,6 +18,7 @@ int tab_url_resolve(void *ctx, const char *base, const char *ref,
     if (base == NULL || ref == NULL) return -1;
     if (url_is_https(base)) return url_resolve_https(base, ref, out, outsz) == URL_OK ? 0 : -1;
     if (url_is_file(base)) return url_resolve_file(base, ref, out, outsz) == URL_OK ? 0 : -1;
+    if (url_is_extension(base)) return url_resolve_extension(base, ref, out, outsz) == URL_OK ? 0 : -1;
     return -1;
 }
 
@@ -274,7 +275,7 @@ void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at) {
         js_result_free(&r);
         free(src);
         (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
-        jd_flush_custom_elements(cs->js);
+        child_js_flush(cs);
         (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
     }
 }
@@ -625,7 +626,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
              * so continuations run before the next script / view derivation. */
             (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
             /* Custom elements: upgrade what this script defined, run the lifecycle. */
-            jd_flush_custom_elements(cs->js);
+            child_js_flush(cs);
             (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
         }
         } /* pass loop: sync first, then deferred */
@@ -714,7 +715,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         }
     }
     if (ok) {
-        if (cs->js != NULL) jd_flush_custom_elements(cs->js);
+        child_js_flush(cs);
         prof_lap("scripts", &ph);
         title = hp_get_title(cs->doc, &tl);
         text  = hp_extract_text(cs->doc, &xl);
@@ -800,6 +801,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     hp_free(text);
     pv_free(view);
     free(wxi);
+    cs->ext_given = wx_bundle_ext_mask(cs->ext, cs->ext_len);   /* who may still speak to this page */
     free(cs->ext);       /* the items pointed into it; the sheets live on in cs->ext_css */
     cs->ext = NULL;
     cs->ext_len = 0;

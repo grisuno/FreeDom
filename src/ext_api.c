@@ -1,0 +1,844 @@
+/*
+ * ext_api -- see include/ext_api.h and spec/ext_background.md 4b.
+ */
+#include "ext_api.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "json_lite.h"
+#include "webext.h"
+
+/* --- growable text --- */
+
+typedef struct xb { char *p; size_t n, cap; int bad; } xb;
+
+static void put(xb *b, const char *s, size_t l) {
+    if (b->bad) return;
+    if (l > XA_MAX_CALL * 4 || b->n > XA_MAX_CALL * 4 - l) { b->bad = 1; return; }
+    if (b->n + l + 1 > b->cap) {
+        size_t c = b->cap ? b->cap : 256;
+        while (c < b->n + l + 1) c *= 2;
+        char *g = (char *)realloc(b->p, c);
+        if (g == NULL) { b->bad = 1; return; }
+        b->p = g;
+        b->cap = c;
+    }
+    memcpy(b->p + b->n, s, l);
+    b->n += l;
+    b->p[b->n] = '\0';
+}
+
+static void puts_(xb *b, const char *s) { put(b, s, strlen(s)); }
+
+static void put_str(xb *b, const char *s, size_t l) {
+    put(b, "\"", 1);
+    for (size_t i = 0; i < l; ++i) {
+        unsigned char c = (unsigned char)s[i];
+        char e[8];
+        if (c == '"' || c == '\\') { e[0] = '\\'; e[1] = (char)c; put(b, e, 2); }
+        else if (c < 0x20 || c == '<') { snprintf(e, sizeof e, "\\u%04x", c); put(b, e, 6); }
+        else put(b, (const char *)&s[i], 1);
+    }
+    put(b, "\"", 1);
+}
+
+/* --- state --- */
+
+typedef struct xa_kv { char *key; size_t klen; char *val; size_t vlen; } xa_kv;
+typedef struct xa_area { xa_kv *v; size_t n, cap, bytes; } xa_area;
+typedef struct xa_sl { char **v; size_t n; } xa_sl;
+
+typedef struct xa_cs {
+    char *id;
+    xa_sl js, css, matches, exclude;
+    int   all_frames;       /* -1 unset */
+    char  run_at[24];       /* "" unset */
+} xa_cs;
+
+typedef struct xa_rule { long id; char *json; size_t len; } xa_rule;
+typedef struct xa_rules { xa_rule *v; size_t n; } xa_rules;
+
+typedef struct xa_ext {
+    int      on;
+    xa_area  area[3];       /* local, session, sync */
+    xa_sl    perms, origins;
+    xa_sl    rulesets;      /* declared ids */
+    unsigned char *enabled; /* parallel to rulesets */
+    xa_cs   *cs;
+    size_t   ncs;
+    xa_rules dyn, ses;
+} xa_ext;
+
+struct xa_state { xa_ext e[XA_MAX_EXTS]; };
+
+static char *dupn(const char *s, size_t n) {
+    if (n == (size_t)-1) return NULL;
+    char *c = (char *)malloc(n + 1);
+    if (c == NULL) return NULL;
+    memcpy(c, s, n);
+    c[n] = '\0';
+    return c;
+}
+
+static void sl_free(xa_sl *l) {
+    for (size_t i = 0; i < l->n; ++i) free(l->v[i]);
+    free(l->v);
+    l->v = NULL;
+    l->n = 0;
+}
+
+static int sl_add(xa_sl *l, const char *s, size_t n) {
+    char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g);
+    if (g == NULL) return -1;
+    l->v = g;
+    if ((l->v[l->n] = dupn(s, n)) == NULL) return -1;
+    l->n++;
+    return 0;
+}
+
+static int sl_has(const xa_sl *l, const char *s) {
+    for (size_t i = 0; i < l->n; ++i) if (strcmp(l->v[i], s) == 0) return 1;
+    return 0;
+}
+
+/* A JSON array of strings into l (replacing it). Non-strings or NUL inside: -1. */
+static int sl_from(const jsl_doc *d, int node, xa_sl *l) {
+    sl_free(l);
+    if (jsl_type_of(d, node) != JSL_ARRAY) return -1;
+    for (int c = jsl_first(d, node); c >= 0; c = jsl_next(d, c)) {
+        size_t n = 0;
+        const char *s = jsl_str(d, c, &n);
+        if (s == NULL || strlen(s) != n || sl_add(l, s, n) != 0) return -1;
+    }
+    return 0;
+}
+
+static void put_sl(xb *b, const xa_sl *l) {
+    put(b, "[", 1);
+    for (size_t i = 0; i < l->n; ++i) { if (i) put(b, ",", 1); put_str(b, l->v[i], strlen(l->v[i])); }
+    put(b, "]", 1);
+}
+
+static void area_free(xa_area *a) {
+    for (size_t i = 0; i < a->n; ++i) { free(a->v[i].key); free(a->v[i].val); }
+    free(a->v);
+    memset(a, 0, sizeof *a);
+}
+
+static void cs_free(xa_cs *c) {
+    free(c->id);
+    sl_free(&c->js);
+    sl_free(&c->css);
+    sl_free(&c->matches);
+    sl_free(&c->exclude);
+    memset(c, 0, sizeof *c);
+}
+
+static void rules_free(xa_rules *r) {
+    for (size_t i = 0; i < r->n; ++i) free(r->v[i].json);
+    free(r->v);
+    r->v = NULL;
+    r->n = 0;
+}
+
+static void ext_clear(xa_ext *x) {
+    for (int a = 0; a < 3; ++a) area_free(&x->area[a]);
+    sl_free(&x->perms);
+    sl_free(&x->origins);
+    sl_free(&x->rulesets);
+    free(x->enabled);
+    for (size_t i = 0; i < x->ncs; ++i) cs_free(&x->cs[i]);
+    free(x->cs);
+    rules_free(&x->dyn);
+    rules_free(&x->ses);
+    memset(x, 0, sizeof *x);
+}
+
+xa_state *xa_new(void) { return (xa_state *)calloc(1, sizeof(xa_state)); }
+
+void xa_free(xa_state *s) {
+    if (s == NULL) return;
+    for (size_t i = 0; i < XA_MAX_EXTS; ++i) ext_clear(&s->e[i]);
+    free(s);
+}
+
+/* An MV2 permission that names hosts is an origin. */
+static int is_origin(const char *p) {
+    return strcmp(p, "<all_urls>") == 0 || strstr(p, "://") != NULL;
+}
+
+int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len) {
+    if (s == NULL || ext >= XA_MAX_EXTS || manifest == NULL) return -1;
+    jsl_doc *d = jsl_parse(manifest, len, JSL_COMMENTS);
+    if (d == NULL) return -1;
+    xa_ext *x = &s->e[ext];
+    ext_clear(x);
+    int r = jsl_root(d), ok = jsl_type_of(d, r) == JSL_OBJECT;
+    int lists[2] = { jsl_get(d, r, "permissions"), jsl_get(d, r, "host_permissions") };
+    for (int k = 0; ok && k < 2; ++k) {
+        if (jsl_type_of(d, lists[k]) != JSL_ARRAY) continue;
+        for (int c = jsl_first(d, lists[k]); ok && c >= 0; c = jsl_next(d, c)) {
+            size_t n = 0;
+            const char *p = jsl_str(d, c, &n);
+            if (p == NULL || strlen(p) != n) continue;
+            xa_sl *to = (k == 1 || is_origin(p)) ? &x->origins : &x->perms;
+            if (!sl_has(to, p) && sl_add(to, p, n) != 0) ok = 0;
+        }
+    }
+    int rr = jsl_get(d, jsl_get(d, r, "declarative_net_request"), "rule_resources");
+    if (ok && jsl_type_of(d, rr) == JSL_ARRAY) {
+        x->enabled = (unsigned char *)calloc(jsl_len(d, rr) + 1, 1);
+        if (x->enabled == NULL) ok = 0;
+        for (int c = jsl_first(d, rr); ok && c >= 0; c = jsl_next(d, c)) {
+            size_t n = 0;
+            const char *id = jsl_str(d, jsl_get(d, c, "id"), &n);
+            if (id == NULL || strlen(id) != n || sl_has(&x->rulesets, id)) continue;
+            if (sl_add(&x->rulesets, id, n) != 0) { ok = 0; break; }
+            x->enabled[x->rulesets.n - 1] = jsl_type_of(d, jsl_get(d, c, "enabled")) == JSL_TRUE;
+        }
+    }
+    jsl_free(d);
+    if (!ok) { ext_clear(x); return -1; }
+    x->on = 1;
+    return 0;
+}
+
+/* --- answers --- */
+
+static void ok_json(xa_result *o, xb *b) {
+    o->json = b->p;
+    o->len = b->n;
+    b->p = NULL;
+}
+
+static int fail(xa_result *o, const char *msg) {
+    xb b = { 0 };
+    put_str(&b, msg, strlen(msg));
+    if (b.bad) { free(b.p); return -1; }
+    ok_json(o, &b);
+    o->error = 1;
+    return 0;
+}
+
+static int answer(xa_result *o, const char *json) {
+    xb b = { 0 };
+    puts_(&b, json);
+    if (b.bad) { free(b.p); return -1; }
+    ok_json(o, &b);
+    return 0;
+}
+
+static int answer_b(xa_result *o, xb *b) {
+    if (b->bad) { free(b->p); return -1; }
+    ok_json(o, b);
+    return 0;
+}
+
+/* --- storage --- */
+
+static long area_find(const xa_area *a, const char *k, size_t kl) {
+    for (size_t i = 0; i < a->n; ++i)
+        if (a->v[i].klen == kl && memcmp(a->v[i].key, k, kl) == 0) return (long)i;
+    return -1;
+}
+
+static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl) {
+    if (!*first) put(b, ",", 1);
+    *first = 0;
+    put_str(b, k, kl);
+    put(b, ":", 1);
+    put(b, v, vl);
+}
+
+static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o) {
+    xb b = { 0 };
+    int first = 1;
+    put(&b, "{", 1);
+    jsl_type t = arg < 0 ? JSL_NULL : jsl_type_of(d, arg);
+    if (t == JSL_NULL) {
+        for (size_t i = 0; i < a->n; ++i) put_kv(&b, &first, a->v[i].key, a->v[i].klen, a->v[i].val, a->v[i].vlen);
+    } else if (t == JSL_STRING || t == JSL_ARRAY) {
+        int one = t == JSL_STRING;
+        for (int c = one ? arg : jsl_first(d, arg); c >= 0; c = one ? -1 : jsl_next(d, c)) {
+            size_t kl = 0;
+            const char *k = jsl_str(d, c, &kl);
+            long i = k ? area_find(a, k, kl) : -1;
+            if (i >= 0) put_kv(&b, &first, k, kl, a->v[i].val, a->v[i].vlen);
+        }
+    } else if (t == JSL_OBJECT) {
+        for (int c = jsl_first(d, arg); c >= 0; c = jsl_next(d, c)) {
+            size_t kl = 0;
+            const char *k = jsl_key_of(d, c, &kl);
+            long i = k ? area_find(a, k, kl) : -1;
+            if (i >= 0) put_kv(&b, &first, k, kl, a->v[i].val, a->v[i].vlen);
+            else {
+                size_t vl = 0;
+                char *v = jsl_write(d, c, &vl);
+                if (v == NULL) { free(b.p); return -1; }
+                put_kv(&b, &first, k, kl, v, vl);
+                free(v);
+            }
+        }
+    } else {
+        free(b.p);
+        return fail(o, "storage.get: keys must be null, a string, an array or an object");
+    }
+    put(&b, "}", 1);
+    return answer_b(o, &b);
+}
+
+static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o) {
+    if (jsl_type_of(d, arg) != JSL_OBJECT) return fail(o, "storage.set: the argument must be an object");
+    for (int c = jsl_first(d, arg); c >= 0; c = jsl_next(d, c)) {
+        size_t kl = 0, vl = 0;
+        const char *k = jsl_key_of(d, c, &kl);
+        if (k == NULL || memchr(k, '\0', kl) != NULL) return fail(o, "storage.set: bad key");
+        char *v = jsl_write(d, c, &vl);
+        if (v == NULL) return -1;
+        long i = area_find(a, k, kl);
+        size_t old = i >= 0 ? a->v[i].klen + a->v[i].vlen : 0;
+        if (a->bytes - old + kl + vl > XA_MAX_AREA || (i < 0 && a->n >= XA_MAX_KEYS)) {
+            free(v);
+            return fail(o, "QuotaExceededError: storage quota exceeded");
+        }
+        if (i >= 0) {
+            free(a->v[i].val);
+            a->v[i].val = v;
+            a->v[i].vlen = vl;
+        } else {
+            if (a->n == a->cap) {
+                size_t nc = a->cap ? a->cap * 2 : 16;
+                xa_kv *g = (xa_kv *)realloc(a->v, nc * sizeof *g);
+                if (g == NULL) { free(v); return -1; }
+                a->v = g;
+                a->cap = nc;
+            }
+            char *kk = dupn(k, kl);
+            if (kk == NULL) { free(v); return -1; }
+            a->v[a->n++] = (xa_kv){ kk, kl, v, vl };
+        }
+        a->bytes = a->bytes - old + kl + vl;
+    }
+    return answer(o, "null");
+}
+
+static void area_drop(xa_area *a, long i) {
+    a->bytes -= a->v[i].klen + a->v[i].vlen;
+    free(a->v[i].key);
+    free(a->v[i].val);
+    memmove(&a->v[i], &a->v[i + 1], (a->n - (size_t)i - 1) * sizeof a->v[0]);
+    a->n--;
+}
+
+static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o) {
+    jsl_type t = jsl_type_of(d, arg);
+    if (t != JSL_STRING && t != JSL_ARRAY) return fail(o, "storage.remove: keys must be a string or an array");
+    int one = t == JSL_STRING;
+    for (int c = one ? arg : jsl_first(d, arg); c >= 0; c = one ? -1 : jsl_next(d, c)) {
+        size_t kl = 0;
+        const char *k = jsl_str(d, c, &kl);
+        long i = k ? area_find(a, k, kl) : -1;
+        if (i >= 0) area_drop(a, i);
+    }
+    return answer(o, "null");
+}
+
+static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o) {
+    static const char *const names[3] = { "local.", "session.", "sync." };
+    int ai = -1;
+    for (int i = 0; i < 3; ++i)
+        if (strncmp(what, names[i], strlen(names[i])) == 0) { ai = i; what += strlen(names[i]); break; }
+    if (ai < 0) return fail(o, "storage: no such area");
+    xa_area *a = &x->area[ai];
+    int a0 = jsl_at(d, args, 0);
+    if (strcmp(what, "get") == 0) return st_get(a, d, a0, o);
+    if (strcmp(what, "set") == 0) return st_set(a, d, a0, o);
+    if (strcmp(what, "remove") == 0) return st_remove(a, d, a0, o);
+    if (strcmp(what, "clear") == 0) { area_free(a); return answer(o, "null"); }
+    if (strcmp(what, "getKeys") == 0) {
+        xb b = { 0 };
+        put(&b, "[", 1);
+        for (size_t i = 0; i < a->n; ++i) { if (i) put(&b, ",", 1); put_str(&b, a->v[i].key, a->v[i].klen); }
+        put(&b, "]", 1);
+        return answer_b(o, &b);
+    }
+    if (strcmp(what, "getBytesInUse") == 0) {
+        char t[32];
+        snprintf(t, sizeof t, "%zu", a->bytes);
+        return answer(o, t);
+    }
+    if (strcmp(what, "setAccessLevel") == 0) return answer(o, "null");
+    return fail(o, "storage: no such method");
+}
+
+/* --- permissions --- */
+
+static int covers(const xa_sl *origins, const char *want) {
+    if (sl_has(origins, want)) return 1;
+    return sl_has(origins, "<all_urls>") || sl_has(origins, "*://*/*");
+}
+
+static int perm_has(const xa_ext *x, const jsl_doc *d, int arg) {
+    int p = jsl_get(d, arg, "permissions"), q = jsl_get(d, arg, "origins");
+    for (int c = jsl_first(d, p); c >= 0; c = jsl_next(d, c)) {
+        const char *s = jsl_str(d, c, NULL);
+        if (s == NULL || !sl_has(&x->perms, s)) return 0;
+    }
+    for (int c = jsl_first(d, q); c >= 0; c = jsl_next(d, c)) {
+        const char *s = jsl_str(d, c, NULL);
+        if (s == NULL || !covers(&x->origins, s)) return 0;
+    }
+    return 1;
+}
+
+static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o) {
+    int a0 = jsl_at(d, args, 0);
+    if (strcmp(what, "getAll") == 0) {
+        xb b = { 0 };
+        puts_(&b, "{\"permissions\":");
+        put_sl(&b, &x->perms);
+        puts_(&b, ",\"origins\":");
+        put_sl(&b, &x->origins);
+        put(&b, "}", 1);
+        return answer_b(o, &b);
+    }
+    if (strcmp(what, "contains") == 0 || strcmp(what, "request") == 0)
+        return answer(o, jsl_type_of(d, a0) == JSL_OBJECT && perm_has(x, d, a0) ? "true" : "false");
+    if (strcmp(what, "remove") == 0) return answer(o, "false");
+    return fail(o, "permissions: no such method");
+}
+
+/* --- declarativeNetRequest --- */
+
+static int rules_has(const xa_rules *r, long id) {
+    for (size_t i = 0; i < r->n; ++i) if (r->v[i].id == id) return 1;
+    return 0;
+}
+
+static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o) {
+    int ids = jsl_get(d, filter, "ruleIds");
+    xb b = { 0 };
+    int first = 1;
+    put(&b, "[", 1);
+    for (size_t i = 0; i < r->n; ++i) {
+        int want = ids < 0;
+        for (int c = jsl_first(d, ids); !want && c >= 0; c = jsl_next(d, c))
+            want = jsl_type_of(d, c) == JSL_NUMBER && (long)jsl_num(d, c) == r->v[i].id;
+        if (!want) continue;
+        if (!first) put(&b, ",", 1);
+        first = 0;
+        put(&b, r->v[i].json, r->v[i].len);
+    }
+    put(&b, "]", 1);
+    return answer_b(o, &b);
+}
+
+static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o) {
+    if (jsl_type_of(d, opt) != JSL_OBJECT) return fail(o, "updateRules: the argument must be an object");
+    int rm = jsl_get(d, opt, "removeRuleIds"), add = jsl_get(d, opt, "addRules");
+    /* validate first: an invalid update changes nothing */
+    size_t kept = r->n, adds = 0;
+    for (int c = jsl_first(d, rm); c >= 0; c = jsl_next(d, c))
+        if (jsl_type_of(d, c) == JSL_NUMBER && rules_has(r, (long)jsl_num(d, c))) kept--;
+    for (int c = jsl_first(d, add); c >= 0; c = jsl_next(d, c), ++adds) {
+        int idn = jsl_get(d, c, "id");
+        if (jsl_type_of(d, c) != JSL_OBJECT || jsl_type_of(d, idn) != JSL_NUMBER || jsl_num(d, idn) < 1)
+            return fail(o, "Rule with id must be an object with a positive integer id");
+        long id = (long)jsl_num(d, idn);
+        int removed = 0;
+        for (int q = jsl_first(d, rm); q >= 0; q = jsl_next(d, q))
+            if (jsl_type_of(d, q) == JSL_NUMBER && (long)jsl_num(d, q) == id) removed = 1;
+        int dup = rules_has(r, id) && !removed;
+        for (int c2 = jsl_first(d, add); !dup && c2 >= 0 && c2 != c; c2 = jsl_next(d, c2))
+            dup = (long)jsl_num(d, jsl_get(d, c2, "id")) == id;
+        if (dup) {
+            char m[96];
+            snprintf(m, sizeof m, "Rule with id %ld does not have a unique ID.", id);
+            return fail(o, m);
+        }
+    }
+    if (kept + adds > XA_MAX_RULES) return fail(o, "The number of rules exceeds the maximum");
+    for (int c = jsl_first(d, rm); c >= 0; c = jsl_next(d, c)) {
+        if (jsl_type_of(d, c) != JSL_NUMBER) continue;
+        long id = (long)jsl_num(d, c);
+        for (size_t i = 0; i < r->n; ++i)
+            if (r->v[i].id == id) {
+                free(r->v[i].json);
+                memmove(&r->v[i], &r->v[i + 1], (r->n - i - 1) * sizeof r->v[0]);
+                r->n--;
+                break;
+            }
+    }
+    if (adds > 0) {
+        xa_rule *g = (xa_rule *)realloc(r->v, (r->n + adds) * sizeof *g);
+        if (g == NULL) return -1;
+        r->v = g;
+        for (int c = jsl_first(d, add); c >= 0; c = jsl_next(d, c)) {
+            size_t l = 0;
+            char *j = jsl_write(d, c, &l);
+            if (j == NULL) return -1;
+            r->v[r->n++] = (xa_rule){ (long)jsl_num(d, jsl_get(d, c, "id")), j, l };
+        }
+    }
+    return answer(o, "null");
+}
+
+static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o) {
+    int a0 = jsl_at(d, args, 0);
+    if (strcmp(what, "getEnabledRulesets") == 0) {
+        xb b = { 0 };
+        int first = 1;
+        put(&b, "[", 1);
+        for (size_t i = 0; i < x->rulesets.n; ++i) {
+            if (!x->enabled[i]) continue;
+            if (!first) put(&b, ",", 1);
+            first = 0;
+            put_str(&b, x->rulesets.v[i], strlen(x->rulesets.v[i]));
+        }
+        put(&b, "]", 1);
+        return answer_b(o, &b);
+    }
+    if (strcmp(what, "updateEnabledRulesets") == 0) {
+        if (jsl_type_of(d, a0) != JSL_OBJECT) return fail(o, "updateEnabledRulesets: the argument must be an object");
+        const char *keys[2] = { "disableRulesetIds", "enableRulesetIds" };
+        for (int pass = 0; pass < 2; ++pass)      /* validate, then apply */
+            for (int k = 0; k < 2; ++k)
+                for (int c = jsl_first(d, jsl_get(d, a0, keys[k])); c >= 0; c = jsl_next(d, c)) {
+                    const char *id = jsl_str(d, c, NULL);
+                    size_t i = 0;
+                    while (id != NULL && i < x->rulesets.n && strcmp(x->rulesets.v[i], id) != 0) ++i;
+                    if (id == NULL || i == x->rulesets.n) {
+                        char m[160];
+                        snprintf(m, sizeof m, "Invalid ruleset id: %.100s.", id ? id : "?");
+                        return fail(o, m);
+                    }
+                    if (pass == 1) x->enabled[i] = (unsigned char)k;
+                }
+        o->rulesets_changed = 1;
+        return answer(o, "null");
+    }
+    if (strcmp(what, "getDynamicRules") == 0) return rules_get(&x->dyn, d, a0, o);
+    if (strcmp(what, "getSessionRules") == 0) return rules_get(&x->ses, d, a0, o);
+    if (strcmp(what, "updateDynamicRules") == 0) return rules_update(&x->dyn, d, a0, o);
+    if (strcmp(what, "updateSessionRules") == 0) return rules_update(&x->ses, d, a0, o);
+    if (strcmp(what, "isRegexSupported") == 0) return answer(o, "{\"isSupported\":false,\"reason\":\"syntaxError\"}");
+    if (strcmp(what, "getAvailableStaticRuleCount") == 0) return answer(o, "30000");
+    if (strcmp(what, "getMatchedRules") == 0) return answer(o, "{\"rulesMatchedInfo\":[]}");
+    if (strcmp(what, "setExtensionActionOptions") == 0) return answer(o, "null");
+    return fail(o, "declarativeNetRequest: no such method");
+}
+
+/* --- scripting --- */
+
+static long cs_find(const xa_ext *x, const char *id) {
+    for (size_t i = 0; i < x->ncs; ++i) if (strcmp(x->cs[i].id, id) == 0) return (long)i;
+    return -1;
+}
+
+/* Fields present in the RegisteredContentScript object c, onto cs. */
+static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why) {
+    struct { const char *k; xa_sl *l; int path; } f[4] = {
+        { "js", &cs->js, 1 }, { "css", &cs->css, 1 }, { "matches", &cs->matches, 0 }, { "excludeMatches", &cs->exclude, 0 } };
+    for (int i = 0; i < 4; ++i) {
+        int n = jsl_get(d, c, f[i].k);
+        if (n < 0) continue;
+        if (sl_from(d, n, f[i].l) != 0) { *why = "a list field is not a list of strings"; return -1; }
+        for (size_t k = 0; f[i].path && k < f[i].l->n; ++k) {
+            char *p = f[i].l->v[k], *q = p;
+            while (*q == '/') ++q;
+            if (!wx_path_ok(q)) { *why = "a file path leaves the extension"; return -1; }
+            memmove(p, q, strlen(q) + 1);
+        }
+    }
+    int af = jsl_get(d, c, "allFrames");
+    if (af >= 0) cs->all_frames = jsl_type_of(d, af) == JSL_TRUE;
+    const char *ra = jsl_get_str(d, c, "runAt");
+    if (ra != NULL) {
+        if (strcmp(ra, "document_start") != 0 && strcmp(ra, "document_end") != 0 && strcmp(ra, "document_idle") != 0) {
+            *why = "runAt is not a run_at value";
+            return -1;
+        }
+        snprintf(cs->run_at, sizeof cs->run_at, "%s", ra);
+    }
+    return 0;
+}
+
+static void put_cs(xb *b, const xa_cs *c, int manifest) {
+    put(b, "{", 1);
+    if (!manifest) { puts_(b, "\"id\":"); put_str(b, c->id, strlen(c->id)); put(b, ",", 1); }
+    if (manifest) {
+        puts_(b, "\"matches\":"); put_sl(b, &c->matches);
+        if (c->exclude.n) { puts_(b, ",\"exclude_matches\":"); put_sl(b, &c->exclude); }
+        if (c->css.n) { puts_(b, ",\"css\":"); put_sl(b, &c->css); }
+        if (c->js.n) { puts_(b, ",\"js\":"); put_sl(b, &c->js); }
+        if (c->all_frames >= 0) puts_(b, c->all_frames ? ",\"all_frames\":true" : ",\"all_frames\":false");
+        if (c->run_at[0]) { puts_(b, ",\"run_at\":"); put_str(b, c->run_at, strlen(c->run_at)); }
+    } else {
+        int any = 0;
+        if (c->js.n) { puts_(b, "\"js\":"); put_sl(b, &c->js); any = 1; }
+        if (c->css.n) { puts_(b, any ? ",\"css\":" : "\"css\":"); put_sl(b, &c->css); any = 1; }
+        puts_(b, any ? ",\"matches\":" : "\"matches\":"); put_sl(b, &c->matches);
+        if (c->exclude.n) { puts_(b, ",\"excludeMatches\":"); put_sl(b, &c->exclude); }
+        if (c->all_frames >= 0) puts_(b, c->all_frames ? ",\"allFrames\":true" : ",\"allFrames\":false");
+        if (c->run_at[0]) { puts_(b, ",\"runAt\":"); put_str(b, c->run_at, strlen(c->run_at)); }
+    }
+    put(b, "}", 1);
+}
+
+/* The registration paths stored as given (a leading '/' kept) for getRegisteredContentScripts. */
+static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o) {
+    if (jsl_type_of(d, list) != JSL_ARRAY) return fail(o, "scripting: the argument must be an array");
+    size_t n = jsl_len(d, list);
+    if (!update && x->ncs + n > XA_MAX_SCRIPTS) return fail(o, "scripting: too many registered scripts");
+    xa_cs *tmp = (xa_cs *)calloc(n ? n : 1, sizeof *tmp);
+    if (tmp == NULL) return -1;
+    const char *why = NULL;
+    size_t k = 0;
+    for (int c = jsl_first(d, list); c >= 0 && why == NULL; c = jsl_next(d, c), ++k) {
+        const char *id = jsl_get_str(d, c, "id");
+        if (id == NULL || id[0] == '\0' || id[0] == '_') { why = "a script needs a non-empty id not starting with '_'"; break; }
+        long at = cs_find(x, id);
+        for (size_t j = 0; j < k && at < 0 && !update; ++j) if (strcmp(tmp[j].id, id) == 0) at = 0;
+        if (!update && at >= 0) { why = "Duplicate script ID"; break; }
+        if (update && at < 0) { why = "No script with the given ID"; break; }
+        tmp[k].all_frames = -1;
+        if ((tmp[k].id = dupn(id, strlen(id))) == NULL) { why = "out of memory"; break; }
+        if (update) {   /* start from the registered one */
+            const xa_cs *old = &x->cs[at];
+            const xa_sl *src[4] = { &old->js, &old->css, &old->matches, &old->exclude };
+            xa_sl *dst[4] = { &tmp[k].js, &tmp[k].css, &tmp[k].matches, &tmp[k].exclude };
+            for (int i = 0; i < 4; ++i)
+                for (size_t q = 0; q < src[i]->n; ++q) if (sl_add(dst[i], src[i]->v[q], strlen(src[i]->v[q])) != 0) why = "out of memory";
+            tmp[k].all_frames = old->all_frames;
+            memcpy(tmp[k].run_at, old->run_at, sizeof tmp[k].run_at);
+        }
+        if (why == NULL && cs_take(d, c, &tmp[k], &why) == 0 && tmp[k].matches.n == 0) why = "a script needs matches";
+        if (why == NULL && tmp[k].js.n == 0 && tmp[k].css.n == 0) why = "a script needs js or css";
+    }
+    if (why != NULL) {
+        for (size_t j = 0; j < n; ++j) cs_free(&tmp[j]);
+        free(tmp);
+        return fail(o, why);
+    }
+    if (update) {
+        for (size_t j = 0; j < n; ++j) {
+            long at = cs_find(x, tmp[j].id);
+            cs_free(&x->cs[at]);
+            x->cs[at] = tmp[j];
+        }
+    } else {
+        xa_cs *g = (xa_cs *)realloc(x->cs, (x->ncs + n) * sizeof *g);
+        if (g == NULL) { for (size_t j = 0; j < n; ++j) cs_free(&tmp[j]); free(tmp); return -1; }
+        x->cs = g;
+        memcpy(&x->cs[x->ncs], tmp, n * sizeof *tmp);
+        x->ncs += n;
+    }
+    free(tmp);
+    o->scripts_changed = 1;
+    return answer(o, "null");
+}
+
+static int wanted(const jsl_doc *d, int filter, const char *id) {
+    int ids = jsl_get(d, filter, "ids");
+    if (ids < 0) return 1;
+    for (int c = jsl_first(d, ids); c >= 0; c = jsl_next(d, c)) {
+        const char *s = jsl_str(d, c, NULL);
+        if (s != NULL && strcmp(s, id) == 0) return 1;
+    }
+    return 0;
+}
+
+/* executeScript / insertCSS: Chrome's InjectionDetails / CSSInjection. "code" is what the worker
+ * built from func+args (the parent never sees a function). Tabs and frames are window uids. */
+static int inject(const jsl_doc *d, int det, int css, xa_result *o) {
+    if (jsl_type_of(d, det) != JSL_OBJECT) return fail(o, "scripting: the argument must be an object");
+    int tg = jsl_get(d, det, "target"), tab = jsl_get(d, tg, "tabId"), fr = jsl_get(d, tg, "frameIds");
+    if (jsl_type_of(d, tab) != JSL_NUMBER || jsl_num(d, tab) < 1 || jsl_num(d, tab) > 4294967295.0)
+        return fail(o, "scripting: target.tabId must be a tab id");
+    uint32_t tid = (uint32_t)jsl_num(d, tab);
+    if (fr < 0) o->targets[o->n_targets++] = tid;
+    for (int c = jsl_first(d, fr); c >= 0; c = jsl_next(d, c)) {
+        if (jsl_type_of(d, c) != JSL_NUMBER || jsl_num(d, c) < 0 || jsl_num(d, c) > 4294967295.0) return fail(o, "scripting: bad frame id");
+        if (o->n_targets >= XA_MAX_TARGETS) return fail(o, "scripting: too many frames");
+        uint32_t f = (uint32_t)jsl_num(d, c);
+        o->targets[o->n_targets++] = f == 0 ? tid : f;
+    }
+    int files = jsl_get(d, det, "files");
+    for (int c = jsl_first(d, files); c >= 0; c = jsl_next(d, c)) {
+        size_t n = 0;
+        const char *p = jsl_str(d, c, &n);
+        if (p == NULL || strlen(p) != n) return fail(o, "scripting: files must be strings");
+        while (*p == '/') { ++p; --n; }
+        if (!wx_path_ok(p)) return fail(o, "scripting: a file path leaves the extension");
+        if (o->n_files >= XA_MAX_FILES) return fail(o, "scripting: too many files");
+        if ((o->files[o->n_files] = dupn(p, n)) == NULL) return -1;
+        o->n_files++;
+    }
+    size_t cl = 0;
+    const char *code = jsl_str(d, jsl_get(d, det, css ? "css" : "code"), &cl);
+    if (code != NULL) {
+        if (cl > XA_MAX_INJECT) return fail(o, "scripting: the code is too large");
+        if ((o->code = dupn(code, cl)) == NULL) return -1;
+        o->code_len = cl;
+    }
+    if (o->n_files == 0 && o->code == NULL) return fail(o, css ? "scripting: insertCSS needs css or files" : "scripting: executeScript needs func or files");
+    const char *org = jsl_get_str(d, det, "origin");
+    o->inject_css = css && org != NULL && strcmp(org, "USER") == 0 ? 2 : css;
+    if (css) return answer(o, "null");
+    xb b = { 0 };   /* one InjectionResult per frame; the result is not carried back */
+    put(&b, "[", 1);
+    for (size_t i = 0; i < o->n_targets; ++i) {
+        char t[64];
+        snprintf(t, sizeof t, "%s{\"frameId\":%u,\"result\":null}", i ? "," : "", o->targets[i] == tid ? 0u : o->targets[i]);
+        puts_(&b, t);
+    }
+    put(&b, "]", 1);
+    return answer_b(o, &b);
+}
+
+static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o) {
+    int a0 = jsl_at(d, args, 0);
+    if (strcmp(what, "executeScript") == 0) return inject(d, a0, 0, o);
+    if (strcmp(what, "insertCSS") == 0) return inject(d, a0, 1, o);
+    if (strcmp(what, "removeCSS") == 0) return answer(o, "null");
+    if (strcmp(what, "registerContentScripts") == 0) return cs_register(x, d, a0, 0, o);
+    if (strcmp(what, "updateContentScripts") == 0) return cs_register(x, d, a0, 1, o);
+    if (strcmp(what, "getRegisteredContentScripts") == 0) {
+        xb b = { 0 };
+        int first = 1;
+        put(&b, "[", 1);
+        for (size_t i = 0; i < x->ncs; ++i) {
+            if (!wanted(d, a0, x->cs[i].id)) continue;
+            if (!first) put(&b, ",", 1);
+            first = 0;
+            put_cs(&b, &x->cs[i], 0);
+        }
+        put(&b, "]", 1);
+        return answer_b(o, &b);
+    }
+    if (strcmp(what, "unregisterContentScripts") == 0) {
+        size_t w = 0;
+        for (size_t i = 0; i < x->ncs; ++i) {
+            if (wanted(d, a0, x->cs[i].id)) cs_free(&x->cs[i]);
+            else x->cs[w++] = x->cs[i];
+        }
+        x->ncs = w;
+        o->scripts_changed = 1;
+        return answer(o, "null");
+    }
+    return fail(o, "scripting: no such method");
+}
+
+/* get/getKeys display paths: getRegisteredContentScripts answers the paths as registered. The
+ * manifest form drops the leading '/' (done at registration, so both agree on the file). */
+
+int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out) {
+    if (out != NULL) memset(out, 0, sizeof *out);
+    if (s == NULL || out == NULL || call == NULL || ext >= XA_MAX_EXTS || !s->e[ext].on) return -1;
+    if (len > XA_MAX_CALL) return fail(out, "the call is too large");
+    jsl_doc *d = jsl_parse(call, len, JSL_LARGE);
+    if (d == NULL) return fail(out, "the call is not JSON");
+    int r = jsl_root(d), args = jsl_at(d, r, 1);
+    const char *name = jsl_str(d, jsl_at(d, r, 0), NULL);
+    int rc;
+    if (jsl_type_of(d, r) != JSL_ARRAY || name == NULL || (args >= 0 && jsl_type_of(d, args) != JSL_ARRAY))
+        rc = fail(out, "a call is [\"method\",[args]]");
+    else {
+        xa_ext *x = &s->e[ext];
+        const char *dot = strchr(name, '.');
+        size_t ns = dot ? (size_t)(dot - name) : 0;
+        const char *what = dot ? dot + 1 : "";
+        if (ns == 7 && strncmp(name, "storage", 7) == 0) rc = storage(x, what, d, args, out);
+        else if (ns == 11 && strncmp(name, "permissions", 11) == 0) rc = permissions(x, what, d, args, out);
+        else if (ns == 21 && strncmp(name, "declarativeNetRequest", 21) == 0) rc = dnr(x, what, d, args, out);
+        else if (ns == 9 && strncmp(name, "scripting", 9) == 0) rc = scripting(x, what, d, args, out);
+        else if (strcmp(name, "tabs.query") == 0) rc = answer(out, "[]");
+        else {
+            char m[160];
+            snprintf(m, sizeof m, "%.100s is not supported", name);
+            rc = fail(out, m);
+        }
+    }
+    jsl_free(d);
+    if (rc != 0) { xa_result_free(out); return -1; }
+    return 0;
+}
+
+int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,
+            xa_result *res) {
+    if (reply) *reply = NULL;
+    if (rlen) *rlen = 0;
+    if (res) memset(res, 0, sizeof *res);
+    if (d == NULL || len < 4 || d[0] != 'a' || d[1] != '\t') return 0;
+    if (reply == NULL || rlen == NULL || res == NULL) return 1;
+    size_t i = 2;
+    unsigned long long n = 0;
+    while (i < len && i < 20 && d[i] >= '0' && d[i] <= '9') n = n * 10u + (unsigned)(d[i++] - '0');
+    if (i == 2 || i >= len || d[i] != '\t' || n > 9007199254740991ull) return 1;
+    ++i;
+    xa_result r;
+    if (xa_call(s, ext, d + i, len - i, &r) != 0) {   /* unknown extension / OOM: answer an error */
+        memset(&r, 0, sizeof r);
+        r.error = 1;
+        r.json = dupn("\"the extension API is unavailable\"", 34);
+        if (r.json == NULL) return 1;
+        r.len = 34;
+    }
+    char head[32];
+    int h = snprintf(head, sizeof head, "%c\t%llu\t", r.error ? 'B' : 'b', n);
+    char *out = (h > 0 && (size_t)h < sizeof head && r.len <= XA_MAX_CALL * 4) ? (char *)malloc((size_t)h + r.len + 1) : NULL;
+    if (out != NULL) {
+        memcpy(out, head, (size_t)h);
+        memcpy(out + h, r.json, r.len);
+        out[(size_t)h + r.len] = '\0';
+        *reply = out;
+        *rlen = (size_t)h + r.len;
+    }
+    free(r.json);
+    r.json = NULL;
+    r.len = 0;
+    if (r.error) {   /* a failed call injects nothing */
+        for (size_t k = 0; k < r.n_files; ++k) free(r.files[k]);
+        free(r.code);
+        r.n_files = 0;
+        r.code = NULL;
+        r.n_targets = 0;
+    }
+    *res = r;
+    return 1;
+}
+
+char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len) {
+    if (out_len) *out_len = 0;
+    if (text == NULL || len > XA_MAX_INJECT) return NULL;
+    xb b = { 0 };
+    puts_(&b, css == 2 ? "e\t0\t{\"css\":2,\"code\":" : css ? "e\t0\t{\"css\":1,\"code\":" : "e\t0\t{\"css\":0,\"code\":");
+    put_str(&b, text, len);
+    put(&b, "}", 1);
+    if (b.bad) { free(b.p); return NULL; }
+    if (out_len) *out_len = b.n;
+    return b.p;
+}
+
+void xa_result_free(xa_result *r) {
+    if (r == NULL) return;
+    for (size_t i = 0; i < r->n_files; ++i) free(r->files[i]);
+    free(r->code);
+    free(r->json);
+    memset(r, 0, sizeof *r);
+}
+
+char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len) {
+    if (len) *len = 0;
+    if (s == NULL || ext >= XA_MAX_EXTS) return NULL;
+    const xa_ext *x = &s->e[ext];
+    xb b = { 0 };
+    put(&b, "[", 1);
+    for (size_t i = 0; i < x->ncs; ++i) { if (i) put(&b, ",", 1); put_cs(&b, &x->cs[i], 1); }
+    put(&b, "]", 1);
+    if (b.bad) { free(b.p); return NULL; }
+    if (len) *len = b.n;
+    return b.p;
+}

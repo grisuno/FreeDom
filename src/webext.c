@@ -320,11 +320,12 @@ static int read_dnr(const jsl_doc *d, int root, wx_list *l) {
 
 /* background.scripts, or a classic background.service_worker; a module worker or any unsafe
  * path leaves the extension without background (fail closed). */
-static int read_bg(const jsl_doc *d, int root, wx_list *l) {
+static int read_bg(const jsl_doc *d, int root, wx_list *l, int *module) {
     int b = jsl_get(d, root, "background");
     if (jsl_type_of(d, b) != JSL_OBJECT) return 0;
     const char *type = jsl_get_str(d, b, "type");
-    if (type != NULL && strcmp(type, "classic") != 0) return 0;
+    *module = type != NULL && strcmp(type, "module") == 0;
+    if (type != NULL && strcmp(type, "classic") != 0 && !*module) return 0;
     if (jsl_get(d, b, "scripts") >= 0) {
         if (read_list(d, b, "scripts", 1, l) != 0) list_free(l);
         return 0;
@@ -372,7 +373,7 @@ wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_i
         for (size_t i = 0; i < n; ++i)
             if (read_cscript(d, jsl_at(d, cs, i), &out->scripts[out->n_scripts]) == 0) out->n_scripts++;
     }
-    if (read_dnr(d, r, &out->dnr_paths) != 0 || read_bg(d, r, &out->bg_scripts) != 0) { st = WX_ERR_OOM; goto done; }
+    if (read_dnr(d, r, &out->dnr_paths) != 0 || read_bg(d, r, &out->bg_scripts, &out->bg_module) != 0) { st = WX_ERR_OOM; goto done; }
     out->json = jsl_write(d, r, &out->json_len);
     if (out->json == NULL) st = WX_ERR_OOM;
 done:
@@ -585,6 +586,11 @@ static const char WX_FACTORY[] =
 "if(!done&&!keep){done=true;ch(no+'\\t'+n+'\\t1');}}"
 "if(ch)ch(function(s){s=String(s);var a=s.indexOf('\\t',2),k=s.charAt(0),n=+s.slice(2,a),rest=s.slice(a+1);"
 "if(a<0||!(n>=0))return false;"
+"if(k==='e'&&!bg){var o;try{o=JSON.parse(rest);}catch(e){return false;}var code=String(o&&o.code);"
+"if(o&&o.css===2)return true;if(o&&o.css){try{var sh=new CSSStyleSheet();sh.replaceSync(code);document.adoptedStyleSheets=document.adoptedStyleSheets.concat([sh]);}catch(e){Promise.reject(e);}}"
+"else{try{(new Function('browser','chrome',code))(api,api);}catch(e){Promise.reject(e);}}return true;}"
+"if(k==='b'||k==='B'){var c=pend[n];if(!c)return false;delete pend[n];var w;try{w=JSON.parse(rest);}catch(e){w=null;}"
+"if(k==='B')c.rej(new Error(String(w)));else c.res(w===null?undefined:w);return true;}"
 "if(k==='r'||k==='x'){var q=pend[n];if(!q)return false;delete pend[n];"
 "if(k==='x'){if(rest==='1')q.res(undefined);else q.rej(new Error(NOCONN));return true;}"
 "var v;try{v=JSON.parse(rest);}catch(e){v=undefined;}q.res(v);return true;}"
@@ -593,18 +599,60 @@ static const char WX_FACTORY[] =
 "try{snd.origin=new URL(o.url).origin;}catch(e){}msg=JSON.parse(rest.slice(t+1));}else msg=JSON.parse(rest);}catch(e){return false;}"
 "dispatch(k,n,msg,snd);return true;}"
 "return false;});"
+"function cbp(p,cb){if(typeof cb==='function'){p.then(function(v){cb(v);},function(e){rt.lastError={message:String(e&&e.message||e)};try{cb(undefined);}finally{rt.lastError=undefined;}});return undefined;}return p;}"
+"function call(name,args,cb){var j;try{j=JSON.stringify([name,args]);}catch(e){return cbp(Promise.reject(e),cb);}"
+"if(!ch)return cbp(Promise.reject(new Error(name+' is not available')),cb);"
+"var n=ch(),p=new Promise(function(res,rej){pend[n]={res:res,rej:rej};});"
+"if(!ch('a\\t'+n+'\\t'+j)){delete pend[n];p=Promise.reject(new Error(NOCONN));}return cbp(p,cb);}"
+"function fn(name){return function(){var a=Array.prototype.slice.call(arguments),cb;if(typeof a[a.length-1]==='function')cb=a.pop();return call(name,a,cb);};}"
+"function ns(pre,list,o){o=o||{};list.forEach(function(x){o[x]=fn(pre+'.'+x);});return o;}"
+"function nop(v){return function(){var a=Array.prototype.slice.call(arguments);return done(v,typeof a[a.length-1]==='function'?a.pop():undefined);};}"
+"function sarea(name){return ch?ns('storage.'+name,['get','set','remove','clear','getKeys','getBytesInUse','setAccessLevel']):area();}"
 "var rt={id:id,lastError:undefined,getManifest:function(){return locv(clone(m.manifest));},getURL:url,"
 "sendMessage:function(){var a=Array.prototype.slice.call(arguments),cb;if(typeof a[a.length-1]==='function')cb=a.pop();"
 "var msg=a.length>=3?a[1]:a[0];return ask('m','',msg,cb);},"
 "connect:function(){var od=ev();var port={name:'',onMessage:ev(),onDisconnect:od,postMessage:function(){},disconnect:function(){}};return port;},"
-"onMessage:onMsg,onConnect:ev(),onInstalled:ev(),onStartup:ev(),"
+"onMessage:onMsg,onConnect:ev(),onInstalled:ev(),onStartup:ev(),reload:function(){},openOptionsPage:nop(undefined),setUninstallURL:nop(undefined),"
 "getPlatformInfo:function(cb){return done({os:'linux',arch:'x86-64'},cb);}};"
 "var api={runtime:rt,"
 "i18n:{getMessage:gm,getUILanguage:function(){return 'en-US';},getAcceptLanguages:function(cb){return done(['en-US','en'],cb);}},"
-"storage:{local:area(),sync:area(),session:area(),onChanged:ev()},"
+"storage:{local:sarea('local'),sync:sarea('sync'),session:sarea('session'),managed:{get:nop({}),onChanged:ev()},onChanged:ev()},"
+"permissions:ns('permissions',['getAll','contains','request','remove'],{onAdded:ev(),onRemoved:ev()}),"
 "extension:{getURL:url,inIncognitoContext:false}};"
 "if(bg){api.tabs={sendMessage:function(tab,msg){var a=Array.prototype.slice.call(arguments,2),cb;if(typeof a[a.length-1]==='function')cb=a.pop();"
-"return ask('t',(Number(tab)>>>0)+'\\t',msg,cb);},onUpdated:ev(),onRemoved:ev(),onActivated:ev()};"
+"return ask('t',(Number(tab)>>>0)+'\\t',msg,cb);},onUpdated:ev(),onRemoved:ev(),onActivated:ev(),onCreated:ev(),"
+"query:fn('tabs.query'),get:nop(undefined),update:nop(undefined),reload:nop(undefined),create:nop(undefined),remove:nop(undefined),TAB_ID_NONE:-1};"
+"api.scripting=ns('scripting',['registerContentScripts','getRegisteredContentScripts','unregisterContentScripts','updateContentScripts'],"
+"{removeCSS:nop(undefined),"
+"executeScript:function(det,cb){var o={};try{o=Object.assign({},det);if(typeof o.func==='function'){var a=Array.isArray(o.args)?o.args:[];"
+"o.code='('+String(o.func)+').apply(null,'+JSON.stringify(a)+');';}delete o.func;delete o.args;}catch(e){return cbp(Promise.reject(e),cb);}"
+"return call('scripting.executeScript',[o],cb);},insertCSS:fn('scripting.insertCSS')});"
+"api.declarativeNetRequest=ns('declarativeNetRequest',['getEnabledRulesets','updateEnabledRulesets','getDynamicRules','updateDynamicRules',"
+"'getSessionRules','updateSessionRules','getAvailableStaticRuleCount','getMatchedRules','setExtensionActionOptions'],"
+"{isRegexSupported:nop({isSupported:false,reason:'syntaxError'}),DYNAMIC_RULESET_ID:'_dynamic',SESSION_RULESET_ID:'_session',MAX_NUMBER_OF_REGEX_RULES:1000,MAX_NUMBER_OF_ENABLED_STATIC_RULESETS:50,"
+"MAX_NUMBER_OF_STATIC_RULESETS:100,MAX_NUMBER_OF_DYNAMIC_RULES:30000,MAX_NUMBER_OF_SESSION_RULES:5000,GUARANTEED_MINIMUM_STATIC_RULES:30000,"
+"onRuleMatchedDebug:ev()});"
+"var alarms=Object.create(null),onAlarm=ev(),fire=onAlarm.addListener,al=[];"
+"onAlarm.addListener=function(f){fire(f);if(typeof f==='function'&&al.indexOf(f)<0)al.push(f);};"
+"function aclear(n){var a=alarms[n];if(!a)return false;clearTimeout(a.t);delete alarms[n];return true;}"
+"function arm(a){var d=Math.max(0,a.scheduledTime-Date.now());a.t=setTimeout(function(){"
+"var info={name:a.name,scheduledTime:a.scheduledTime};if(a.periodInMinutes){info.periodInMinutes=a.periodInMinutes;a.scheduledTime=Date.now()+a.periodInMinutes*60000;arm(a);}else delete alarms[a.name];"
+"al.slice().forEach(function(f){try{f(info);}catch(e){Promise.reject(e);}});},d);}"
+"function aview(a){var o={name:a.name,scheduledTime:a.scheduledTime};if(a.periodInMinutes)o.periodInMinutes=a.periodInMinutes;return o;}"
+"api.alarms={create:function(n,i,cb){if(typeof n==='object'&&n!==null){cb=i;i=n;n='';}n=String(n===undefined?'':n);i=i||{};aclear(n);"
+"var p=+i.periodInMinutes||0,w=i.when!==undefined?+i.when:Date.now()+(i.delayInMinutes!==undefined?+i.delayInMinutes:p)*60000;"
+"var a={name:n,scheduledTime:w,periodInMinutes:p>0?p:undefined};alarms[n]=a;arm(a);return done(undefined,cb);},"
+"clear:function(n,cb){if(typeof n==='function'){cb=n;n='';}return done(aclear(String(n===undefined?'':n)),cb);},"
+"clearAll:function(cb){Object.keys(alarms).forEach(aclear);return done(true,cb);},"
+"get:function(n,cb){if(typeof n==='function'){cb=n;n='';}var a=alarms[String(n===undefined?'':n)];return done(a?aview(a):undefined,cb);},"
+"getAll:function(cb){return done(Object.keys(alarms).map(function(k){return aview(alarms[k]);}),cb);},onAlarm:onAlarm};"
+"api.action={setIcon:nop(undefined),setBadgeText:nop(undefined),getBadgeText:nop(''),setBadgeBackgroundColor:nop(undefined),"
+"setBadgeTextColor:nop(undefined),setTitle:nop(undefined),getTitle:nop(''),setPopup:nop(undefined),enable:nop(undefined),disable:nop(undefined),onClicked:ev()};"
+"api.browserAction=api.action;"
+"api.commands={getAll:nop([]),onCommand:ev()};"
+"api.windows={create:nop(undefined),getAll:nop([]),getCurrent:nop({id:1,focused:true}),update:nop(undefined),WINDOW_ID_CURRENT:-2,onFocusChanged:ev(),onRemoved:ev()};"
+"api.contextMenus=api.menus={create:nop(undefined),removeAll:nop(undefined),remove:nop(undefined),update:nop(undefined),onClicked:ev()};"
+"api.webNavigation={onCommitted:ev(),onBeforeNavigate:ev(),onCompleted:ev(),onDOMContentLoaded:ev()};"
 "Promise.resolve().then(function(){});}"
 "return api;}";
 

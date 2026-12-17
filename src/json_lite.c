@@ -359,6 +359,13 @@ int jsl_next(const jsl_doc *d, int child) {
     return x == NULL ? -1 : x->next;
 }
 
+const char *jsl_key_of(const jsl_doc *d, int child, size_t *len) {
+    const jsl_node *c = at(d, child);
+    if (c == NULL || !c->has_key) return NULL;
+    if (len) *len = c->klen;
+    return d->arena + c->koff;
+}
+
 const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len) {
     if (jsl_type_of(d, node) != JSL_OBJECT) return NULL;
     const jsl_node *c = at(d, jsl_at(d, node, i));

@@ -76,7 +76,7 @@ typedef struct wx_manifest
 
 ### `wx_buf`
 
-`struct` | [include/webext.h:95](../../include/webext.h#L95)
+`struct` | [include/webext.h:96](../../include/webext.h#L96)
 
 ```c
 typedef struct wx_buf
@@ -88,7 +88,7 @@ typedef struct wx_buf
 
 ### `wx_item`
 
-`struct` | [include/webext.h:119](../../include/webext.h#L119)
+`struct` | [include/webext.h:120](../../include/webext.h#L120)
 
 ```c
 typedef struct wx_item
@@ -128,7 +128,7 @@ typedef struct wx_manifest { int manifest_version;
 
 ### `kind`
 
-`type_alias` | [include/webext.h:118](../../include/webext.h#L118)
+`type_alias` | [include/webext.h:119](../../include/webext.h#L119)
 
 ```c
 typedef struct wx_item { wx_item_kind kind;
@@ -142,7 +142,7 @@ typedef struct wx_item { wx_item_kind kind;
 
 ### `wx_manifest_free`
 
-`function` | [include/webext.h:71](../../include/webext.h#L71)
+`function` | [include/webext.h:72](../../include/webext.h#L72)
 
 ```c
 void wx_manifest_free(wx_manifest *m);
@@ -164,7 +164,7 @@ Idempotent; leaves *m zeroed.
 
 ### `wx_path_ok`
 
-`function` | [include/webext.h:75](../../include/webext.h#L75)
+`function` | [include/webext.h:76](../../include/webext.h#L76)
 
 ```c
 int wx_path_ok(const char *rel);
@@ -190,7 +190,7 @@ A leading "./" is allowed.
 
 ### `wx_match_pattern`
 
-`function` | [include/webext.h:79](../../include/webext.h#L79)
+`function` | [include/webext.h:80](../../include/webext.h#L80)
 
 ```c
 int wx_match_pattern(const char *pattern, const char *url);
@@ -217,7 +217,7 @@ The URL's fragment is ignored.
 
 ### `wx_glob`
 
-`function` | [include/webext.h:82](../../include/webext.h#L82)
+`function` | [include/webext.h:83](../../include/webext.h#L83)
 
 ```c
 int wx_glob(const char *glob, const char *url);
@@ -244,7 +244,7 @@ Bounded work.
 
 ### `wx_cscript_applies`
 
-`function` | [include/webext.h:86](../../include/webext.h#L86)
+`function` | [include/webext.h:87](../../include/webext.h#L87)
 
 ```c
 int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);
@@ -262,7 +262,7 @@ int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);
 
 **Returns:** `int`
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`wxs_bundle_for`](src.webext_store.c.md#wxs_bundle_for), [`wxs_styles`](src.webext_store.c.md#wxs_styles)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput)
 
 ---
 
@@ -270,7 +270,7 @@ int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame);
 
 ### `wx_i18n_expand`
 
-`function` | [include/webext.h:91](../../include/webext.h#L91)
+`function` | [include/webext.h:92](../../include/webext.h#L92)
 
 ```c
 char *wx_i18n_expand(const char *text, const char *messages, size_t mlen);
@@ -298,7 +298,7 @@ Returns a malloc'd string, or NULL on OOM / over WX_MAX_TEXT_FIELD. messages may
 
 ### `wx_buf_init`
 
-`function` | [include/webext.h:102](../../include/webext.h#L102)
+`function` | [include/webext.h:103](../../include/webext.h#L103)
 
 ```c
 void wx_buf_init(wx_buf *b);
@@ -320,7 +320,7 @@ Starts an empty bundle.
 
 ### `wx_buf_add`
 
-`function` | [include/webext.h:106](../../include/webext.h#L106)
+`function` | [include/webext.h:107](../../include/webext.h#L107)
 
 ```c
 int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, size_t len);
@@ -349,7 +349,7 @@ Appends one item. -1 (bundle unchanged) when it would exceed WX_MAX_BUNDLE/WX_MA
 
 ### `wx_buf_mark`
 
-`function` | [include/webext.h:110](../../include/webext.h#L110)
+`function` | [include/webext.h:111](../../include/webext.h#L111)
 
 ```c
 size_t wx_buf_mark(const wx_buf *b, uint32_t *count);
@@ -374,7 +374,7 @@ Size of the bundle as it stands (to roll back a partly added extension).
 
 ### `wx_buf_rollback`
 
-`function` | [include/webext.h:111](../../include/webext.h#L111)
+`function` | [include/webext.h:112](../../include/webext.h#L112)
 
 ```c
 void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);
@@ -396,7 +396,7 @@ void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count);
 
 ### `wx_buf_take`
 
-`function` | [include/webext.h:115](../../include/webext.h#L115)
+`function` | [include/webext.h:116](../../include/webext.h#L116)
 
 ```c
 uint8_t *wx_buf_take(wx_buf *b, size_t *len);
@@ -423,7 +423,7 @@ NULL for an empty bundle or OOM. The buffer is reset either way.
 
 ### `wx_buf_free`
 
-`function` | [include/webext.h:117](../../include/webext.h#L117)
+`function` | [include/webext.h:118](../../include/webext.h#L118)
 
 ```c
 void wx_buf_free(wx_buf *b);
@@ -443,7 +443,7 @@ void wx_buf_free(wx_buf *b);
 
 ### `wx_bundle_ext_mask`
 
-`function` | [include/webext.h:128](../../include/webext.h#L128)
+`function` | [include/webext.h:129](../../include/webext.h#L129)
 
 ```c
 uint64_t wx_bundle_ext_mask(const uint8_t *p, size_t n);
@@ -466,7 +466,7 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ### `inconsistency`
 
-`function` | [include/webext.h:131](../../include/webext.h#L131)
+`function` | [include/webext.h:132](../../include/webext.h#L132)
 
 ```c
 * inconsistency (the bundle is then ignored whole). Every JS/CSS item's ext must have a * META item with the same ext. */ int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, s
@@ -486,7 +486,7 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ### `global`
 
-`function` | [include/webext.h:137](../../include/webext.h#L137)
+`function` | [include/webext.h:138](../../include/webext.h#L138)
 
 ```c
 * defines no global (spec/webext.md section 6). NULL when there is nothing to run, no META, * or on OOM. */ char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *
@@ -506,7 +506,7 @@ The extensions (bit = ext index < 64) a bundle carries a META for; 0 for anythin
 
 ### `wx_js_program_ch`
 
-`function` | [include/webext.h:144](../../include/webext.h#L144)
+`function` | [include/webext.h:145](../../include/webext.h#L145)
 
 ```c
 char *wx_js_program_ch(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, const char *chan, size_t *len);

@@ -23,7 +23,7 @@ flowchart LR
 
 ### `ext_bg_start`
 
-`function` | [gui/bui_ext.c:11](../../gui/bui_ext.c#L11)
+`function` | [gui/bui_ext.c:12](../../gui/bui_ext.c#L12)
 
 ```c
 void ext_bg_start(browser_window *w)
@@ -45,7 +45,7 @@ WebExtension backgrounds and runtime messaging (gui/bui_ext.c, spec/ext_backgrou
 
 ### `ext_bg_stop`
 
-`function` | [gui/bui_ext.c:18](../../gui/bui_ext.c#L18)
+`function` | [gui/bui_ext.c:26](../../gui/bui_ext.c#L26)
 
 ```c
 void ext_bg_stop(browser_window *w)
@@ -63,7 +63,7 @@ void ext_bg_stop(browser_window *w)
 
 ### `ext_route_page`
 
-`function` | [gui/bui_ext.c:49](../../gui/bui_ext.c#L49)
+`function` | [gui/bui_ext.c:119](../../gui/bui_ext.c#L119)
 
 ```c
 void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url, const char *tab_url, int frame_id, const tab_page *page)
@@ -87,7 +87,7 @@ void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha
 
 ### `ext_from_bg`
 
-`function` | [gui/bui_ext.c:62](../../gui/bui_ext.c#L62)
+`function` | [gui/bui_ext.c:134](../../gui/bui_ext.c#L134)
 
 ```c
 void ext_from_bg(browser_window *w)
@@ -105,7 +105,7 @@ void ext_from_bg(browser_window *w)
 
 ### `ext_window_gone`
 
-`function` | [gui/bui_ext.c:81](../../gui/bui_ext.c#L81)
+`function` | [gui/bui_ext.c:154](../../gui/bui_ext.c#L154)
 
 ```c
 void ext_window_gone(browser_window *w, uint32_t uid)

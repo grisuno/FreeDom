@@ -127,7 +127,7 @@ int interp_border_spacing(...`
                        ...`
   - `parse_block` (function, line 1493) `void parse_block(css_sheet *sh, const char *s, size_t start, size_t end,
                         ...`
-  - `download` (function, line 1670) `* the download (spec/webfont.md b3b). An empty src_url
+  - `download` (function, line 1683) `* the download (spec/webfont.md b3b). An empty src_url
                      * simply never resolv...`
   - `csel_substr` (function, line 1271) `return known && csel_substr(val, "var(", 1);`
 - Depends on: `src/css_internal.h`
@@ -137,20 +137,21 @@ int interp_border_spacing(...`
 - Layer: utility
 - Language: c
 - Symbols:
-  - `skip_ws` (function, line 17) `static size_t skip_ws(const char *s, size_t i, size_t b)`
-  - `keyword_at` (function, line 23) `static int keyword_at(const char *s, size_t i, size_t b, const char *kw)`
-  - `close_paren` (function, line 33) `static size_t close_paren(const char *s, size_t open, size_t b)`
-  - `copy_trimmed` (function, line 54) `static int copy_trimmed(const char *s, size_t a, size_t b, char *dst, size_t cap, int lower)`
-  - `eval_declaration` (function, line 68) `static int eval_declaration(const char *s, size_t a, size_t b, const car_ops *ops, int *ok)`
-  - `eval_in_parens` (function, line 85) `static int eval_in_parens(const char *s, size_t *i, size_t b, const car_ops *ops,
+  - `skip_ws` (function, line 18) `static size_t skip_ws(const char *s, size_t i, size_t b)`
+  - `keyword_at` (function, line 24) `static int keyword_at(const char *s, size_t i, size_t b, const char *kw)`
+  - `close_paren` (function, line 34) `static size_t close_paren(const char *s, size_t open, size_t b)`
+  - `copy_trimmed` (function, line 55) `static int copy_trimmed(const char *s, size_t a, size_t b, char *dst, size_t cap, int lower)`
+  - `eval_declaration` (function, line 69) `static int eval_declaration(const char *s, size_t a, size_t b, const car_ops *ops, int *ok)`
+  - `eval_in_parens` (function, line 86) `static int eval_in_parens(const char *s, size_t *i, size_t b, const car_ops *ops,
                ...`
-  - `eval_condition` (function, line 114) `static int eval_condition(const char *s, size_t a, size_t b, const car_ops *ops,
+  - `eval_condition` (function, line 115) `static int eval_condition(const char *s, size_t a, size_t b, const car_ops *ops,
                 ...`
-  - `car_supports` (function, line 141) `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops)`
-  - `car_layer_rank` (function, line 148) `int car_layer_rank(car_layers *L, const char *name, size_t len)`
-  - `car_effective_spec` (function, line 171) `int car_effective_spec(int spec, int layer, int important)`
-  - `CAR_TEXT_MAX` (macro, line 13) `#define CAR_TEXT_MAX`
-- Depends on: `include/css_atrule.h`, `include/css_select.h`
+  - `car_supports` (function, line 142) `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops)`
+  - `car_layer_rank` (function, line 149) `int car_layer_rank(car_layers *L, const char *name, size_t len)`
+  - `css_defang_origin` (function, line 172) `size_t css_defang_origin(char *s, size_t n)`
+  - `car_effective_spec` (function, line 183) `int car_effective_spec(int spec, int layer, int important)`
+  - `CAR_TEXT_MAX` (macro, line 14) `#define CAR_TEXT_MAX`
+- Depends on: `include/css.h`, `include/css_atrule.h`, `include/css_select.h`
 
 ## src/css_box.c
 - Doc: calc_val: bare0: the token was a unitless 0.

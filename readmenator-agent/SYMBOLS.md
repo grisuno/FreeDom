@@ -53,6 +53,9 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `pass` | function | `fuzz/fuzz_dom_debug.c:8` | `* the measure pass (cap 0) must agree with the would-write return value.  *  * Build & run: make ...` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_download.c:31` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_exact_key.c:22` | `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)` |
+| `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_ext_api.c:36` | `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` |
+| `kv` | struct | `fuzz/fuzz_ext_api.c:24` | `` |
+| `run` | function | `fuzz/fuzz_ext_api.c:26` | `static char *run(xa_state *s, const char *c)` |
 | `LLVMFuzzerTestOneInput` | function | `fuzz/fuzz_ext_msg.c:25` | `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)` |
 | `find` | function | `fuzz/fuzz_ext_msg.c:18` | `static shadow *find(uint64_t id)` |
 | `live` | function | `fuzz/fuzz_ext_msg.c:23` | `static size_t live(void)` |
@@ -469,13 +472,13 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `ui_render_viewport_w` | function | `gui/bui_export.c:185` | `int ui_render_viewport_w(void)` |
 | `write_doc_pdf` | function | `gui/bui_export.c:26` | `static long write_doc_pdf(browser_window *w, const char *path)` |
 | `write_doc_png` | function | `gui/bui_export.c:348` | `static long write_doc_png(browser_window *w, const char *path)` |
-| `deliver` | function | `gui/bui_ext.c:29` | `static void deliver(browser_window *w, xm_delivery *d)` |
-| `ext_bg_start` | function | `gui/bui_ext.c:11` | `void ext_bg_start(browser_window *w)` |
-| `ext_bg_stop` | function | `gui/bui_ext.c:18` | `void ext_bg_stop(browser_window *w)` |
-| `ext_from_bg` | function | `gui/bui_ext.c:62` | `void ext_from_bg(browser_window *w)` |
-| `ext_route_page` | function | `gui/bui_ext.c:49` | `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,          ...` |
-| `ext_window_gone` | function | `gui/bui_ext.c:81` | `void ext_window_gone(browser_window *w, uint32_t uid)` |
-| `notices` | function | `gui/bui_ext.c:42` | `static void notices(browser_window *w, const xm_req *g, size_t n)` |
+| `deliver` | function | `gui/bui_ext.c:99` | `static void deliver(browser_window *w, xm_delivery *d)` |
+| `ext_bg_start` | function | `gui/bui_ext.c:12` | `void ext_bg_start(browser_window *w)` |
+| `ext_bg_stop` | function | `gui/bui_ext.c:26` | `void ext_bg_stop(browser_window *w)` |
+| `ext_from_bg` | function | `gui/bui_ext.c:134` | `void ext_from_bg(browser_window *w)` |
+| `ext_route_page` | function | `gui/bui_ext.c:119` | `void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const char *url,          ...` |
+| `ext_window_gone` | function | `gui/bui_ext.c:154` | `void ext_window_gone(browser_window *w, uint32_t uid)` |
+| `notices` | function | `gui/bui_ext.c:112` | `static void notices(browser_window *w, const xm_req *g, size_t n)` |
 | `ALIVE` | function | `gui/bui_fetch.c:930` | `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...` |
 | `_GNU_SOURCE` | macro | `gui/bui_fetch.c:6` | `#define _GNU_SOURCE` |
 | `close_page_worker` | function | `gui/bui_fetch.c:647` | `void close_page_worker(browser_window *w)` |
@@ -493,8 +496,5 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `fonts_drop` | function | `gui/bui_fetch.c:771` | `void fonts_drop(pgl_fonts *f)` |
 | `fonts_sync` | function | `gui/bui_fetch.c:780` | `void fonts_sync(browser_window *w)` |
 | `frame_image_ask` | function | `gui/bui_fetch.c:313` | `static void frame_image_ask(browser_window *w, const char *href)` |
-| `gui_load_free` | function | `gui/bui_fetch.c:689` | `static void gui_load_free(gui_load *g)` |
-| `gui_load_new` | function | `gui/bui_fetch.c:703` | `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)` |
-| `gui_seed_extensions` | function | `gui/bui_fetch.c:534` | `void gui_seed_extensions(browser_window *w, tab *t, const char *url)` |
 
 Next: [SYMBOLS_p2.md](SYMBOLS_p2.md)

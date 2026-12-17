@@ -5,14 +5,22 @@
  */
 #include "bui_shared.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 void ext_bg_start(browser_window *w) {
-    w->xhosts = xh_group_start(w->webext);
-    if (w->xhosts == NULL) return;
+    size_t n = wxs_count(w->webext);
+    if (n == 0) return;
+    w->xapi = xa_new();
+    for (size_t i = 0; w->xapi != NULL && i < n && i < XA_MAX_EXTS; ++i) {
+        size_t ml = 0;
+        const char *mj = wxs_manifest_json(w->webext, i, &ml);
+        if (mj != NULL) (void)xa_add_ext(w->xapi, (uint16_t)i, mj, ml);
+    }
     w->xmr = (xm_router *)calloc(1, sizeof *w->xmr);
-    if (w->xmr == NULL) { xh_group_free(w->xhosts); w->xhosts = NULL; }
+    if (w->xmr == NULL) { xa_free(w->xapi); w->xapi = NULL; return; }
+    w->xhosts = xh_group_start(w->webext, 0);
 }
 
 void ext_bg_stop(browser_window *w) {
@@ -20,6 +28,68 @@ void ext_bg_stop(browser_window *w) {
     w->xhosts = NULL;
     free(w->xmr);
     w->xmr = NULL;
+    xa_free(w->xapi);
+    w->xapi = NULL;
+}
+
+/* scripting.executeScript / insertCSS: the files come from the extension's own package, read by
+ * the parent; the code goes to each target window, where only ext's content-script channel can
+ * take it (a window ext does not inject into has none, and drops it). */
+static void inject(browser_window *w, uint16_t ext, const xa_result *f) {
+    size_t cap = 0, n = 0;
+    char *text = NULL;
+    int ok = 1;
+    for (size_t i = 0; ok && i <= f->n_files; ++i) {
+        size_t l = 0;
+        char *part = i < f->n_files ? wxs_read(w->webext, ext, f->files[i], &l) : NULL;
+        const char *src = i < f->n_files ? part : f->code;
+        if (i == f->n_files) l = f->code_len;
+        if (src == NULL) { ok = i == f->n_files; free(part); continue; }
+        if (l > XA_MAX_INJECT || n + l + 3 > XA_MAX_INJECT) { ok = 0; free(part); break; }
+        if (n + l + 3 > cap) {
+            size_t nc = (n + l + 3) * 2;
+            char *g = (char *)realloc(text, nc);
+            if (g == NULL) { ok = 0; free(part); break; }
+            text = g;
+            cap = nc;
+        }
+        memcpy(text + n, src, l);
+        n += l;
+        memcpy(text + n, f->inject_css ? "\n" : "\n;\n", f->inject_css ? 1 : 3);
+        n += f->inject_css ? 1 : 3;
+        free(part);
+    }
+    size_t ml = 0;
+    char *m = (ok && text != NULL) ? xa_inject_message(f->inject_css, text, n, &ml) : NULL;
+    if (m == NULL) fprintf(stderr, "freedom: extension %u: injection not delivered (unreadable file or too large)\n", (unsigned)ext);
+    for (size_t i = 0; m != NULL && i < f->n_targets; ++i)
+        win_enqueue(w, WIN_ACT_EVENT, f->targets[i], TAB_WSE_EXT_MSG, ext, m, ml);
+    free(m);
+    free(text);
+}
+
+/* An API call ("a\t...") from a window or background of ext: run it and answer the asker only.
+ * Returns 1 when d was a call (answered or dropped). */
+static int api_call(browser_window *w, uint16_t ext, uint32_t uid, int to_bg, const char *d, size_t len) {
+    char *rep = NULL;
+    size_t rl = 0;
+    xa_result f;
+    if (xa_wire(w->xapi, ext, d, len, &rep, &rl, &f) == 0) return 0;
+    if (f.scripts_changed) {   /* later loads carry the registered scripts */
+        size_t ml = 0;
+        char *m = xa_scripts_manifest(w->xapi, ext, &ml);
+        if (m != NULL && wxs_set_dynamic(w->webext, ext, m, ml) != 0)
+            fprintf(stderr, "freedom: extension %u: registered content scripts not applied\n", (unsigned)ext);
+        free(m);
+    }
+    if (f.n_targets > 0) inject(w, ext, &f);   /* before the answer: the asker may wait on it */
+    if (rep != NULL) {
+        if (to_bg) (void)xh_group_post(w->xhosts, ext, rep, rl);
+        else win_enqueue(w, WIN_ACT_EVENT, uid, TAB_WSE_EXT_MSG, ext, rep, rl);
+    }
+    free(rep);
+    xa_result_free(&f);
+    return 1;
 }
 
 static void notices(browser_window *w, const xm_req *g, size_t n);
@@ -53,9 +123,11 @@ void ext_route_page(browser_window *w, uint32_t uid, uint32_t tab_uid, const cha
     for (size_t i = 0; i < page->nws; ++i) {
         const tab_ws_op *op = &page->ws[i];
         xm_delivery d;
-        if (op->kind == TAB_WS_EXT_MSG && op->id >= 0 && op->id <= 0xffff
-            && xm_from_window(w->xmr, &s, (uint16_t)op->id, op->data, op->len, &d))
-            deliver(w, &d);
+        if (op->kind != TAB_WS_EXT_MSG || op->id < 0 || op->id > 0xffff) continue;
+        /* the parent's own test: ext injects into this window's URL, or it cannot speak here */
+        if (!wxs_ext_applies(w->webext, (size_t)op->id, url, frame_id != 0)) continue;
+        if (api_call(w, (uint16_t)op->id, uid, 0, op->data, op->len)) continue;
+        if (xm_from_window(w->xmr, &s, (uint16_t)op->id, op->data, op->len, &d)) deliver(w, &d);
     }
 }
 
@@ -71,6 +143,7 @@ void ext_from_bg(browser_window *w) {
                 continue;
             }
             xm_delivery d;
+            if (api_call(w, out[i].ext, 0, 1, out[i].data, out[i].len)) { free(out[i].data); continue; }
             if (w->xmr != NULL && xm_from_bg(w->xmr, out[i].ext, out[i].data, out[i].len, &d)) deliver(w, &d);
             free(out[i].data);
         }

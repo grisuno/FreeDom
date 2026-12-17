@@ -3,6 +3,46 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `interp_bg` | function | `src/css_internal.h:290` | `int interp_bg(const char *v);` |
+| `interp_bg_attachment` | function | `src/css_internal.h:361` | `int interp_bg_attachment(const char *v);` |
+| `interp_bg_clip` | function | `src/css_internal.h:359` | `int interp_bg_clip(const char *v);` |
+| `interp_bg_origin` | function | `src/css_internal.h:360` | `int interp_bg_origin(const char *v);` |
+| `interp_bg_repeat2` | function | `src/css_internal.h:353` | `int interp_bg_repeat2(const char *v);` |
+| `interp_bg_size` | function | `src/css_internal.h:358` | `int interp_bg_size(const char *v);` |
+| `interp_border_collapse` | function | `src/css_internal.h:342` | `int interp_border_collapse(const char *v);` |
+| `interp_border_color` | function | `src/css_internal.h:390` | `int interp_border_color(const char *v);` |
+| `interp_border_spacing` | function | `src/css_internal.h:343` | `int interp_border_spacing(const char *v);` |
+| `interp_border_style` | function | `src/css_internal.h:383` | `int interp_border_style(const char *v);` |
+| `interp_box_orient` | function | `src/css_internal.h:428` | `int interp_box_orient(const char *v);` |
+| `interp_boxsizing` | function | `src/css_internal.h:332` | `int interp_boxsizing(const char *v);` |
+| `interp_bs_tok` | function | `src/css_internal.h:389` | `int interp_bs_tok(const char *t, int *o);` |
+| `interp_bw_tok` | function | `src/css_internal.h:388` | `int interp_bw_tok(const char *t, int *o);` |
+| `interp_bwidth1` | function | `src/css_internal.h:384` | `int interp_bwidth1(const char *v);` |
+| `interp_caption_side` | function | `src/css_internal.h:345` | `int interp_caption_side(const char *v);` |
+| `interp_caret_color` | function | `src/css_internal.h:350` | `int interp_caret_color(const char *v);` |
+| `interp_clear` | function | `src/css_internal.h:334` | `int interp_clear(const char *v);` |
+| `interp_color` | function | `src/css_internal.h:286` | `int interp_color(const char *v);` |
+| `interp_color_scheme` | function | `src/css_internal.h:366` | `int interp_color_scheme(const char *v);` |
+| `interp_column_count` | function | `src/css_internal.h:396` | `int interp_column_count(const char *v);` |
+| `interp_column_width` | function | `src/css_internal.h:397` | `int interp_column_width(const char *v);` |
+| `interp_contain` | function | `src/css_internal.h:363` | `int interp_contain(const char *v);` |
+| `interp_content_visibility` | function | `src/css_internal.h:364` | `int interp_content_visibility(const char *v);` |
+| `interp_cursor` | function | `src/css_internal.h:338` | `int interp_cursor(const char *v);` |
+| `interp_direction` | function | `src/css_internal.h:327` | `int interp_direction(const char *v);` |
+| `interp_display` | function | `src/css_internal.h:313` | `int interp_display(const char *v);` |
+| `interp_empty_cells` | function | `src/css_internal.h:344` | `int interp_empty_cells(const char *v);` |
+| `interp_flex_basis` | function | `src/css_internal.h:424` | `int interp_flex_basis(const char *v, int *out);` |
+| `interp_flex_direction` | function | `src/css_internal.h:427` | `int interp_flex_direction(const char *v);` |
+| `interp_flex_factor` | function | `src/css_internal.h:423` | `int interp_flex_factor(const char *v);` |
+| `interp_flex_line_pack` | function | `src/css_internal.h:430` | `int interp_flex_line_pack(const char *v);` |
+| `interp_flex_pack` | function | `src/css_internal.h:429` | `int interp_flex_pack(const char *v);` |
+| `interp_flex_wrap` | function | `src/css_internal.h:431` | `int interp_flex_wrap(const char *v);` |
+| `interp_float` | function | `src/css_internal.h:333` | `int interp_float(const char *v);` |
+| `interp_font_kerning` | function | `src/css_internal.h:374` | `int interp_font_kerning(const char *v);` |
+| `interp_font_stretch` | function | `src/css_internal.h:376` | `int interp_font_stretch(const char *v);` |
+| `interp_font_variant` | function | `src/css_internal.h:347` | `int interp_font_variant(const char *v);` |
+| `interp_fontfamily` | function | `src/css_internal.h:317` | `int interp_fontfamily(const char *v);` |
+| `interp_fontsize_ex` | function | `src/css_internal.h:307` | `int interp_fontsize_ex(const char *v, int *abs_out);` |
 | `interp_forced_color_adjust` | function | `src/css_internal.h:369` | `int interp_forced_color_adjust(const char *v);` |
 | `interp_gap` | function | `src/css_internal.h:314` | `int interp_gap(const char *v);` |
 | `interp_grid_flow` | function | `src/css_internal.h:432` | `int interp_grid_flow(const char *v);` |
@@ -456,45 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `node_in_document` | function | `src/dom.c:365` | `static int node_in_document(const lxb_dom_node_t *node)` |
 | `node_matches_any` | function | `src/dom.c:503` | `static int node_matches_any(const lxb_dom_node_t *cn, const css_sel *sels, size_t nsel,          ...` |
 | `node_next` | function | `src/dom.c:236` | `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` |
-| `parse_selector_list` | function | `src/dom.c:461` | `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` |
-| `pm_entry` | struct | `src/dom.c:154` | `` |
-| `pm_free` | function | `src/dom.c:211` | `static void pm_free(ptrmap *m)` |
-| `pm_get` | function | `src/dom.c:200` | `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)` |
-| `pm_grow` | function | `src/dom.c:166` | `static int pm_grow(ptrmap *m)` |
-| `pm_put` | function | `src/dom.c:183` | `static int pm_put(ptrmap *m, const void *key, dom_node_id id)` |
-| `ptr_hash` | function | `src/dom.c:45` | `static size_t ptr_hash(const void *p)` |
-| `ptrmap` | struct | `src/dom.c:160` | `` |
-| `sm_entry` | struct | `src/dom.c:55` | `` |
-| `sm_entry_append` | function | `src/dom.c:70` | `static int sm_entry_append(sm_entry *e, dom_node_id id)` |
-| `sm_find` | function | `src/dom.c:127` | `static const sm_entry *sm_find(const strmap *m, const char *key, size_t klen)` |
-| `sm_free` | function | `src/dom.c:139` | `static void sm_free(strmap *m)` |
-| `sm_grow` | function | `src/dom.c:82` | `static int sm_grow(strmap *m)` |
-| `sm_put` | function | `src/dom.c:99` | `static int sm_put(strmap *m, const char *key, size_t klen, dom_node_id id)` |
-| `strmap` | struct | `src/dom.c:64` | `` |
-| `to_lower_buf` | function | `src/dom.c:33` | `static int to_lower_buf(const char *s, size_t n, char *out, size_t outcap)` |
-| `valid` | function | `src/dom.c:246` | `static int valid(const dom_index *idx, dom_node_id n)` |
-| `dd_align_name` | function | `src/dom_debug.c:108` | `static const char *dd_align_name(int a)` |
-| `dd_block_line` | function | `src/dom_debug.c:323` | `static void dd_block_line(dd_cursor *c, size_t i, const rd_block *b)` |
-| `dd_border_style_name` | function | `src/dom_debug.c:228` | `static const char *dd_border_style_name(int s)` |
-| `dd_box_line` | function | `src/dom_debug.c:261` | `static void dd_box_line(dd_cursor *c, size_t id, const pv_box_def *b)` |
-| `dd_color` | function | `src/dom_debug.c:83` | `static void dd_color(dd_cursor *c, int rgb)` |
-| `dd_cursor` | struct | `src/dom_debug.c:24` | `` |
-| `dd_cursor_name` | function | `src/dom_debug.c:166` | `static const char *dd_cursor_name(int c)` |
-| `dd_display_name` | function | `src/dom_debug.c:88` | `static const char *dd_display_name(int d)` |
-| `dd_emit` | function | `src/dom_debug.c:36` | `static void dd_emit(dd_cursor *c, const char *s, size_t len)` |
-| `dd_format` | function | `src/dom_debug.c:400` | `size_t dd_format(const rd_doc *doc, char *out, size_t cap)` |
-| `dd_format_css` | function | `src/dom_debug.c:432` | `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap)` |
-| `dd_image_rendering_name` | function | `src/dom_debug.c:219` | `static const char *dd_image_rendering_name(int r)` |
-| `dd_inset` | function | `src/dom_debug.c:204` | `static int dd_inset(int v)` |
-| `dd_justify_name` | function | `src/dom_debug.c:96` | `static const char *dd_justify_name(int j)` |
-| `dd_mix_blend_name` | function | `src/dom_debug.c:137` | `static const char *dd_mix_blend_name(int m)` |
-| `dd_object_fit_name` | function | `src/dom_debug.c:208` | `static const char *dd_object_fit_name(int o)` |
-| `dd_overflow_name` | function | `src/dom_debug.c:157` | `static const char *dd_overflow_name(int o)` |
-| `dd_position_name` | function | `src/dom_debug.c:118` | `static const char *dd_position_name(int p)` |
-| `dd_printf` | function | `src/dom_debug.c:48` | `static void dd_printf(dd_cursor *c, const char *fmt, ...)` |
-| `dd_putc` | function | `src/dom_debug.c:31` | `static void dd_putc(dd_cursor *c, char ch)` |
-| `dd_puts` | function | `src/dom_debug.c:40` | `static void dd_puts(dd_cursor *c, const char *s)` |
-| `dd_text_overflow_name` | function | `src/dom_debug.c:199` | `static const char *dd_text_overflow_name(int t)` |
-| `dd_visibility_name` | function | `src/dom_debug.c:129` | `static const char *dd_visibility_name(int v)` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

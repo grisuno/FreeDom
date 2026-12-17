@@ -3,6 +3,46 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `parse_selector_list` | function | `src/dom.c:461` | `static size_t parse_selector_list(const char *sel, css_sel *out, size_t cap)` |
+| `pm_entry` | struct | `src/dom.c:154` | `` |
+| `pm_free` | function | `src/dom.c:211` | `static void pm_free(ptrmap *m)` |
+| `pm_get` | function | `src/dom.c:200` | `static int pm_get(const ptrmap *m, const void *key, dom_node_id *out)` |
+| `pm_grow` | function | `src/dom.c:166` | `static int pm_grow(ptrmap *m)` |
+| `pm_put` | function | `src/dom.c:183` | `static int pm_put(ptrmap *m, const void *key, dom_node_id id)` |
+| `ptr_hash` | function | `src/dom.c:45` | `static size_t ptr_hash(const void *p)` |
+| `ptrmap` | struct | `src/dom.c:160` | `` |
+| `sm_entry` | struct | `src/dom.c:55` | `` |
+| `sm_entry_append` | function | `src/dom.c:70` | `static int sm_entry_append(sm_entry *e, dom_node_id id)` |
+| `sm_find` | function | `src/dom.c:127` | `static const sm_entry *sm_find(const strmap *m, const char *key, size_t klen)` |
+| `sm_free` | function | `src/dom.c:139` | `static void sm_free(strmap *m)` |
+| `sm_grow` | function | `src/dom.c:82` | `static int sm_grow(strmap *m)` |
+| `sm_put` | function | `src/dom.c:99` | `static int sm_put(strmap *m, const char *key, size_t klen, dom_node_id id)` |
+| `strmap` | struct | `src/dom.c:64` | `` |
+| `to_lower_buf` | function | `src/dom.c:33` | `static int to_lower_buf(const char *s, size_t n, char *out, size_t outcap)` |
+| `valid` | function | `src/dom.c:246` | `static int valid(const dom_index *idx, dom_node_id n)` |
+| `dd_align_name` | function | `src/dom_debug.c:108` | `static const char *dd_align_name(int a)` |
+| `dd_block_line` | function | `src/dom_debug.c:323` | `static void dd_block_line(dd_cursor *c, size_t i, const rd_block *b)` |
+| `dd_border_style_name` | function | `src/dom_debug.c:228` | `static const char *dd_border_style_name(int s)` |
+| `dd_box_line` | function | `src/dom_debug.c:261` | `static void dd_box_line(dd_cursor *c, size_t id, const pv_box_def *b)` |
+| `dd_color` | function | `src/dom_debug.c:83` | `static void dd_color(dd_cursor *c, int rgb)` |
+| `dd_cursor` | struct | `src/dom_debug.c:24` | `` |
+| `dd_cursor_name` | function | `src/dom_debug.c:166` | `static const char *dd_cursor_name(int c)` |
+| `dd_display_name` | function | `src/dom_debug.c:88` | `static const char *dd_display_name(int d)` |
+| `dd_emit` | function | `src/dom_debug.c:36` | `static void dd_emit(dd_cursor *c, const char *s, size_t len)` |
+| `dd_format` | function | `src/dom_debug.c:400` | `size_t dd_format(const rd_doc *doc, char *out, size_t cap)` |
+| `dd_format_css` | function | `src/dom_debug.c:432` | `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap)` |
+| `dd_image_rendering_name` | function | `src/dom_debug.c:219` | `static const char *dd_image_rendering_name(int r)` |
+| `dd_inset` | function | `src/dom_debug.c:204` | `static int dd_inset(int v)` |
+| `dd_justify_name` | function | `src/dom_debug.c:96` | `static const char *dd_justify_name(int j)` |
+| `dd_mix_blend_name` | function | `src/dom_debug.c:137` | `static const char *dd_mix_blend_name(int m)` |
+| `dd_object_fit_name` | function | `src/dom_debug.c:208` | `static const char *dd_object_fit_name(int o)` |
+| `dd_overflow_name` | function | `src/dom_debug.c:157` | `static const char *dd_overflow_name(int o)` |
+| `dd_position_name` | function | `src/dom_debug.c:118` | `static const char *dd_position_name(int p)` |
+| `dd_printf` | function | `src/dom_debug.c:48` | `static void dd_printf(dd_cursor *c, const char *fmt, ...)` |
+| `dd_putc` | function | `src/dom_debug.c:31` | `static void dd_putc(dd_cursor *c, char ch)` |
+| `dd_puts` | function | `src/dom_debug.c:40` | `static void dd_puts(dd_cursor *c, const char *s)` |
+| `dd_text_overflow_name` | function | `src/dom_debug.c:199` | `static const char *dd_text_overflow_name(int t)` |
+| `dd_visibility_name` | function | `src/dom_debug.c:129` | `static const char *dd_visibility_name(int v)` |
 | `dd_w` | function | `src/dom_debug.c:80` | `static int dd_w(int v)` |
 | `ci_find` | function | `src/download.c:19` | `static const char *ci_find(const char *hay, const char *needle)` |
 | `copy_span` | function | `src/download.c:85` | `static void copy_span(const char *src, const char *end, char *buf, size_t bufsz)` |
@@ -22,21 +62,78 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `ek_put` | function | `src/exact_key.c:19` | `void ek_put(ek_key *k, const void *p, size_t len)` |
 | `ek_reset` | function | `src/exact_key.c:13` | `void ek_reset(ek_key *k)` |
 | `ek_swap` | function | `src/exact_key.c:41` | `void ek_swap(ek_key *a, ek_key *b)` |
+| `answer` | function | `src/ext_api.c:225` | `static int answer(xa_result *o, const char *json)` |
+| `answer_b` | function | `src/ext_api.c:233` | `static int answer_b(xa_result *o, xb *b)` |
+| `area_drop` | function | `src/ext_api.c:327` | `static void area_drop(xa_area *a, long i)` |
+| `area_find` | function | `src/ext_api.c:241` | `static long area_find(const xa_area *a, const char *k, size_t kl)` |
+| `area_free` | function | `src/ext_api.c:124` | `static void area_free(xa_area *a)` |
+| `covers` | function | `src/ext_api.c:378` | `static int covers(const xa_sl *origins, const char *want)` |
+| `cs_find` | function | `src/ext_api.c:535` | `static long cs_find(const xa_ext *x, const char *id)` |
+| `cs_free` | function | `src/ext_api.c:130` | `static void cs_free(xa_cs *c)` |
+| `cs_register` | function | `src/ext_api.c:591` | `static int cs_register(xa_ext *x, const jsl_doc *d, int list, int update, xa_result *o)` |
+| `cs_take` | function | `src/ext_api.c:541` | `static int cs_take(const jsl_doc *d, int c, xa_cs *cs, const char **why)` |
+| `dnr` | function | `src/ext_api.c:488` | `static int dnr(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `dupn` | function | `src/ext_api.c:76` | `static char *dupn(const char *s, size_t n)` |
+| `ext_clear` | function | `src/ext_api.c:146` | `static void ext_clear(xa_ext *x)` |
+| `fail` | function | `src/ext_api.c:216` | `static int fail(xa_result *o, const char *msg)` |
+| `id` | type_alias | `src/ext_api.c:59` | `typedef struct xa_rule { long id;` |
+| `inject` | function | `src/ext_api.c:655` | `static int inject(const jsl_doc *d, int det, int css, xa_result *o)` |
+| `is_origin` | function | `src/ext_api.c:168` | `static int is_origin(const char *p)` |
+| `ok_json` | function | `src/ext_api.c:210` | `static void ok_json(xa_result *o, xb *b)` |
+| `on` | type_alias | `src/ext_api.c:62` | `typedef struct xa_ext { int on;` |
+| `permissions` | function | `src/ext_api.c:396` | `static int permissions(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `put` | function | `src/ext_api.c:17` | `static void put(xb *b, const char *s, size_t l)` |
+| `put_cs` | function | `src/ext_api.c:568` | `static void put_cs(xb *b, const xa_cs *c, int manifest)` |
+| `put_kv` | function | `src/ext_api.c:247` | `static void put_kv(xb *b, int *first, const char *k, size_t kl, const char *v, size_t vl)` |
+| `put_sl` | function | `src/ext_api.c:118` | `static void put_sl(xb *b, const xa_sl *l)` |
+| `put_str` | function | `src/ext_api.c:35` | `static void put_str(xb *b, const char *s, size_t l)` |
+| `puts_` | function | `src/ext_api.c:33` | `static void puts_(xb *b, const char *s)` |
+| `rules_free` | function | `src/ext_api.c:139` | `static void rules_free(xa_rules *r)` |
+| `rules_get` | function | `src/ext_api.c:420` | `static int rules_get(const xa_rules *r, const jsl_doc *d, int filter, xa_result *o)` |
+| `rules_has` | function | `src/ext_api.c:415` | `static int rules_has(const xa_rules *r, long id)` |
+| `rules_update` | function | `src/ext_api.c:438` | `static int rules_update(xa_rules *r, const jsl_doc *d, int opt, xa_result *o)` |
+| `scripting` | function | `src/ext_api.c:701` | `static int scripting(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `sl_add` | function | `src/ext_api.c:92` | `static int sl_add(xa_sl *l, const char *s, size_t n)` |
+| `sl_free` | function | `src/ext_api.c:85` | `static void sl_free(xa_sl *l)` |
+| `sl_from` | function | `src/ext_api.c:107` | `static int sl_from(const jsl_doc *d, int node, xa_sl *l)` |
+| `sl_has` | function | `src/ext_api.c:101` | `static int sl_has(const xa_sl *l, const char *s)` |
+| `st_get` | function | `src/ext_api.c:255` | `static int st_get(xa_area *a, const jsl_doc *d, int arg, xa_result *o)` |
+| `st_remove` | function | `src/ext_api.c:335` | `static int st_remove(xa_area *a, const jsl_doc *d, int arg, xa_result *o)` |
+| `st_set` | function | `src/ext_api.c:292` | `static int st_set(xa_area *a, const jsl_doc *d, int arg, xa_result *o)` |
+| `storage` | function | `src/ext_api.c:348` | `static int storage(xa_ext *x, const char *what, const jsl_doc *d, int args, xa_result *o)` |
+| `wanted` | function | `src/ext_api.c:643` | `static int wanted(const jsl_doc *d, int filter, const char *id)` |
+| `xa_add_ext` | function | `src/ext_api.c:172` | `int xa_add_ext(xa_state *s, uint16_t ext, const char *manifest, size_t len)` |
+| `xa_area` | struct | `src/ext_api.c:50` | `` |
+| `xa_call` | function | `src/ext_api.c:737` | `int xa_call(xa_state *s, uint16_t ext, const char *call, size_t len, xa_result *out)` |
+| `xa_cs` | struct | `src/ext_api.c:53` | `` |
+| `xa_ext` | struct | `src/ext_api.c:63` | `` |
+| `xa_free` | function | `src/ext_api.c:161` | `void xa_free(xa_state *s)` |
+| `xa_inject_message` | function | `src/ext_api.c:813` | `char *xa_inject_message(int css, const char *text, size_t len, size_t *out_len)` |
+| `xa_kv` | struct | `src/ext_api.c:49` | `` |
+| `xa_new` | function | `src/ext_api.c:159` | `xa_state *xa_new(void)` |
+| `xa_result_free` | function | `src/ext_api.c:825` | `void xa_result_free(xa_result *r)` |
+| `xa_rule` | struct | `src/ext_api.c:60` | `` |
+| `xa_rules` | struct | `src/ext_api.c:61` | `` |
+| `xa_scripts_manifest` | function | `src/ext_api.c:833` | `char *xa_scripts_manifest(const xa_state *s, uint16_t ext, size_t *len)` |
+| `xa_sl` | struct | `src/ext_api.c:51` | `` |
+| `xa_state` | struct | `src/ext_api.c:74` | `` |
+| `xa_wire` | function | `src/ext_api.c:769` | `int xa_wire(xa_state *s, uint16_t ext, const char *d, size_t len, char **reply, size_t *rlen,    ...` |
+| `xb` | struct | `src/ext_api.c:15` | `` |
 | `_GNU_SOURCE` | macro | `src/ext_host.c:6` | `#define _GNU_SOURCE` |
-| `collect` | function | `src/ext_host.c:75` | `static int collect(xh_host *h, tab_page *p)` |
-| `emit_locked` | function | `src/ext_host.c:57` | `static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)` |
-| `host_main` | function | `src/ext_host.c:86` | `static void *host_main(void *arg)` |
-| `host_of` | function | `src/ext_host.c:197` | `static xh_host *host_of(const xh_group *g, uint16_t ext)` |
-| `now_ms` | function | `src/ext_host.c:50` | `static uint64_t now_ms(void)` |
-| `xh_group` | struct | `src/ext_host.c:37` | `` |
-| `xh_group_fd` | function | `src/ext_host.c:195` | `int xh_group_fd(const xh_group *g)` |
-| `xh_group_free` | function | `src/ext_host.c:242` | `void xh_group_free(xh_group *g)` |
-| `xh_group_has` | function | `src/ext_host.c:203` | `int xh_group_has(const xh_group *g, uint16_t ext)` |
-| `xh_group_post` | function | `src/ext_host.c:212` | `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)` |
-| `xh_group_start` | function | `src/ext_host.c:166` | `xh_group *xh_group_start(const wxs_store *s)` |
-| `xh_group_take` | function | `src/ext_host.c:227` | `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)` |
-| `xh_host` | struct | `src/ext_host.c:23` | `` |
-| `xh_msg` | struct | `src/ext_host.c:21` | `` |
+| `collect` | function | `src/ext_host.c:79` | `static int collect(xh_host *h, tab_page *p)` |
+| `emit_locked` | function | `src/ext_host.c:61` | `static void emit_locked(xh_group *g, uint16_t ext, const char *data, size_t len)` |
+| `host_main` | function | `src/ext_host.c:126` | `static void *host_main(void *arg)` |
+| `host_of` | function | `src/ext_host.c:237` | `static xh_host *host_of(const xh_group *g, uint16_t ext)` |
+| `now_ms` | function | `src/ext_host.c:54` | `static uint64_t now_ms(void)` |
+| `xh_group` | struct | `src/ext_host.c:42` | `` |
+| `xh_group_fd` | function | `src/ext_host.c:235` | `int xh_group_fd(const xh_group *g)` |
+| `xh_group_free` | function | `src/ext_host.c:282` | `void xh_group_free(xh_group *g)` |
+| `xh_group_has` | function | `src/ext_host.c:243` | `int xh_group_has(const xh_group *g, uint16_t ext)` |
+| `xh_group_post` | function | `src/ext_host.c:252` | `int xh_group_post(xh_group *g, uint16_t ext, const char *data, size_t len)` |
+| `xh_group_start` | function | `src/ext_host.c:201` | `xh_group *xh_group_start(const wxs_store *s, int verbose)` |
+| `xh_group_take` | function | `src/ext_host.c:267` | `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)` |
+| `xh_host` | struct | `src/ext_host.c:24` | `` |
+| `xh_msg` | struct | `src/ext_host.c:22` | `` |
 | `XM_URL_JSON` | macro | `src/ext_msg.c:155` | `#define XM_URL_JSON` |
 | `deliver` | function | `src/ext_msg.c:118` | `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n, ...` |
 | `drop_where` | function | `src/ext_msg.c:85` | `static size_t drop_where(xm_router *x, int bg, uint32_t uid, uint16_t ext, xm_req *out, size_t cap)` |
@@ -250,56 +347,57 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `fb_buffer_reset` | function | `src/freebug.c:78` | `void fb_buffer_reset(fb_buffer *b)` |
 | `fb_level_name` | function | `src/freebug.c:110` | `const char *fb_level_name(int level)` |
 | `whole` | function | `src/freebug.c:5` | `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);` |
-| `BLOCKED` | function | `src/freedom.c:1098` | `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);` |
-| `CSS_DROPS_REPORT_MAX` | macro | `src/freedom.c:176` | `#define CSS_DROPS_REPORT_MAX` |
-| `EXIT_ERROR` | macro | `src/freedom.c:54` | `#define EXIT_ERROR` |
-| `EXIT_OK` | macro | `src/freedom.c:53` | `#define EXIT_OK` |
-| `EXIT_USAGE` | macro | `src/freedom.c:55` | `#define EXIT_USAGE` |
-| `HL_FONT_MAX_BYTES` | macro | `src/freedom.c:664` | `#define HL_FONT_MAX_BYTES` |
-| `HL_FONT_MAX_SHEETS` | macro | `src/freedom.c:663` | `#define HL_FONT_MAX_SHEETS` |
-| `HL_JS_NAV_MAX` | macro | `src/freedom.c:1057` | `#define HL_JS_NAV_MAX` |
+| `BLOCKED` | function | `src/freedom.c:1102` | `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);` |
+| `CSS_DROPS_REPORT_MAX` | macro | `src/freedom.c:180` | `#define CSS_DROPS_REPORT_MAX` |
+| `EXIT_ERROR` | macro | `src/freedom.c:57` | `#define EXIT_ERROR` |
+| `EXIT_OK` | macro | `src/freedom.c:56` | `#define EXIT_OK` |
+| `EXIT_USAGE` | macro | `src/freedom.c:58` | `#define EXIT_USAGE` |
+| `HL_FONT_MAX_BYTES` | macro | `src/freedom.c:668` | `#define HL_FONT_MAX_BYTES` |
+| `HL_FONT_MAX_SHEETS` | macro | `src/freedom.c:667` | `#define HL_FONT_MAX_SHEETS` |
+| `HL_JS_NAV_MAX` | macro | `src/freedom.c:1061` | `#define HL_JS_NAV_MAX` |
 | `_DEFAULT_SOURCE` | macro | `src/freedom.c:10` | `#define _DEFAULT_SOURCE` |
 | `_POSIX_C_SOURCE` | macro | `src/freedom.c:9` | `#define _POSIX_C_SOURCE` |
-| `apply_as_gui` | function | `src/freedom.c:291` | `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)` |
-| `apply_identity` | function | `src/freedom.c:286` | `static void apply_identity(sf_config *cfg)` |
-| `elsewhere` | function | `src/freedom.c:1139` | `* page whose script immediately forwards elsewhere (e.g. a search engine's  * JS-capability inter...` |
-| `fetch_and_render_one` | function | `src/freedom.c:1061` | `static int fetch_and_render_one(const char *url, char **out_nav)` |
-| `first` | function | `src/freedom.c:841` | `* always cleared first (fetch_and_render may paint several pages per      * process). A NULL top_...` |
-| `foldback_cookies` | function | `src/freedom.c:605` | `static void foldback_cookies(const char *url, const char *jar)` |
-| `gets` | function | `src/freedom.c:487` | `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...` |
-| `headless_fetch` | function | `src/freedom.c:491` | `static int headless_fetch(void *ctx, const char *method, const char *url,                        ...` |
-| `headless_load_hosts` | function | `src/freedom.c:265` | `static void headless_load_hosts(void)` |
-| `hl_css_sink` | function | `src/freedom.c:687` | `static void hl_css_sink(void *vctx, const char *url,                         const char *body, si...` |
-| `hl_font_fetch` | function | `src/freedom.c:724` | `static int hl_font_fetch(void *vctx, const char *url,                          int *out_status, c...` |
-| `hl_font_stash` | struct | `src/freedom.c:666` | `` |
-| `hl_font_stash_free` | function | `src/freedom.c:674` | `static void hl_font_stash_free(hl_font_stash *s)` |
-| `hl_frame_top_msg` | function | `src/freedom.c:219` | `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)` |
-| `hl_frames` | struct | `src/freedom.c:214` | `` |
-| `is_blank_text` | function | `src/freedom.c:329` | `static int is_blank_text(const char *s)` |
-| `is_http_url` | function | `src/freedom.c:90` | `static int is_http_url(const char *s)` |
-| `is_https_url` | function | `src/freedom.c:86` | `static int is_https_url(const char *s)` |
-| `is_overlay_http` | function | `src/freedom.c:95` | `static int is_overlay_http(const char *s)` |
-| `main` | function | `src/freedom.c:1369` | `int main(int argc, char **argv)` |
-| `now_us` | function | `src/freedom.c:151` | `static uint64_t now_us(void)` |
-| `only` | function | `src/freedom.c:913` | `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...` |
-| `parent` | function | `src/freedom.c:1165` | `* gated by the parent (ln_resolve: a local target stays under the document's  * directory, a remo...` |
-| `pool` | function | `src/freedom.c:827` | `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...` |
-| `print_console` | function | `src/freedom.c:435` | `static void print_console(const fb_buffer *log)` |
-| `print_css_drops` | function | `src/freedom.c:629` | `static void print_css_drops(const char *html, size_t len)` |
-| `print_doc` | function | `src/freedom.c:342` | `static void print_doc(const rd_doc *doc)` |
-| `print_dom` | function | `src/freedom.c:452` | `static void print_dom(const rd_doc *doc)` |
-| `print_dom_css` | function | `src/freedom.c:467` | `static void print_dom_css(const rd_doc *doc)` |
-| `print_usage` | function | `src/freedom.c:57` | `static void print_usage(FILE *fp, const char *prog)` |
-| `read_file` | function | `src/freedom.c:247` | `static char *read_file(const char *path, size_t *out_len)` |
-| `render_page` | function | `src/freedom.c:752` | `static int render_page(const char *html, size_t len, const char *top_url,                        ...` |
-| `run_dump_video` | function | `src/freedom.c:1350` | `static int run_dump_video(const char *url)` |
-| `run_headless` | function | `src/freedom.c:1202` | `static int run_headless(const char *target)` |
-| `sf_reason` | function | `src/freedom.c:1039` | `static const char *sf_reason(sf_status ss)` |
-| `timings_dump` | function | `src/freedom.c:165` | `static void timings_dump(void)` |
-| `timings_enabled` | function | `src/freedom.c:161` | `static int timings_enabled(void)` |
-| `timings_ensure_init` | function | `src/freedom.c:157` | `static void timings_ensure_init(void)` |
-| `user_impersonate_enabled` | function | `src/freedom.c:240` | `static int user_impersonate_enabled(void)` |
-| `video_fetch_with_fallback` | function | `src/freedom.c:1239` | `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,                      ...` |
+| `apply_as_gui` | function | `src/freedom.c:295` | `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)` |
+| `apply_identity` | function | `src/freedom.c:290` | `static void apply_identity(sf_config *cfg)` |
+| `elsewhere` | function | `src/freedom.c:1143` | `* page whose script immediately forwards elsewhere (e.g. a search engine's  * JS-capability inter...` |
+| `fetch_and_render_one` | function | `src/freedom.c:1065` | `static int fetch_and_render_one(const char *url, char **out_nav)` |
+| `first` | function | `src/freedom.c:845` | `* always cleared first (fetch_and_render may paint several pages per      * process). A NULL top_...` |
+| `foldback_cookies` | function | `src/freedom.c:609` | `static void foldback_cookies(const char *url, const char *jar)` |
+| `gets` | function | `src/freedom.c:491` | `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...` |
+| `headless_fetch` | function | `src/freedom.c:495` | `static int headless_fetch(void *ctx, const char *method, const char *url,                        ...` |
+| `headless_load_hosts` | function | `src/freedom.c:269` | `static void headless_load_hosts(void)` |
+| `hl_css_sink` | function | `src/freedom.c:691` | `static void hl_css_sink(void *vctx, const char *url,                         const char *body, si...` |
+| `hl_font_fetch` | function | `src/freedom.c:728` | `static int hl_font_fetch(void *vctx, const char *url,                          int *out_status, c...` |
+| `hl_font_stash` | struct | `src/freedom.c:670` | `` |
+| `hl_font_stash_free` | function | `src/freedom.c:678` | `static void hl_font_stash_free(hl_font_stash *s)` |
+| `hl_frame_top_msg` | function | `src/freedom.c:223` | `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)` |
+| `hl_frames` | struct | `src/freedom.c:218` | `` |
+| `is_blank_text` | function | `src/freedom.c:333` | `static int is_blank_text(const char *s)` |
+| `is_http_url` | function | `src/freedom.c:94` | `static int is_http_url(const char *s)` |
+| `is_https_url` | function | `src/freedom.c:90` | `static int is_https_url(const char *s)` |
+| `is_overlay_http` | function | `src/freedom.c:99` | `static int is_overlay_http(const char *s)` |
+| `main` | function | `src/freedom.c:1423` | `int main(int argc, char **argv)` |
+| `now_us` | function | `src/freedom.c:155` | `static uint64_t now_us(void)` |
+| `only` | function | `src/freedom.c:917` | `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...` |
+| `parent` | function | `src/freedom.c:1169` | `* gated by the parent (ln_resolve: a local target stays under the document's  * directory, a remo...` |
+| `pool` | function | `src/freedom.c:831` | `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...` |
+| `print_console` | function | `src/freedom.c:439` | `static void print_console(const fb_buffer *log)` |
+| `print_css_drops` | function | `src/freedom.c:633` | `static void print_css_drops(const char *html, size_t len)` |
+| `print_doc` | function | `src/freedom.c:346` | `static void print_doc(const rd_doc *doc)` |
+| `print_dom` | function | `src/freedom.c:456` | `static void print_dom(const rd_doc *doc)` |
+| `print_dom_css` | function | `src/freedom.c:471` | `static void print_dom_css(const rd_doc *doc)` |
+| `print_usage` | function | `src/freedom.c:60` | `static void print_usage(FILE *fp, const char *prog)` |
+| `read_file` | function | `src/freedom.c:251` | `static char *read_file(const char *path, size_t *out_len)` |
+| `render_page` | function | `src/freedom.c:756` | `static int render_page(const char *html, size_t len, const char *top_url,                        ...` |
+| `run_dump_video` | function | `src/freedom.c:1354` | `static int run_dump_video(const char *url)` |
+| `run_ext_backgrounds` | function | `src/freedom.c:1375` | `static int run_ext_backgrounds(long ms)` |
+| `run_headless` | function | `src/freedom.c:1206` | `static int run_headless(const char *target)` |
+| `sf_reason` | function | `src/freedom.c:1043` | `static const char *sf_reason(sf_status ss)` |
+| `timings_dump` | function | `src/freedom.c:169` | `static void timings_dump(void)` |
+| `timings_enabled` | function | `src/freedom.c:165` | `static int timings_enabled(void)` |
+| `timings_ensure_init` | function | `src/freedom.c:161` | `static void timings_ensure_init(void)` |
+| `user_impersonate_enabled` | function | `src/freedom.c:244` | `static int user_impersonate_enabled(void)` |
+| `video_fetch_with_fallback` | function | `src/freedom.c:1243` | `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,                      ...` |
 | `ANY` | macro | `src/gl_wire.c:109` | `#define ANY(v, ...)` |
 | `any_of` | function | `src/gl_wire.c:105` | `static int any_of(uint32_t v, const uint32_t *set, size_t n)` |
 | `arg_ok` | function | `src/gl_wire.c:155` | `static glw_status arg_ok(char k, uint32_t v)` |
@@ -398,103 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `hcf_search_dirs` | function | `src/host_conf.c:41` | `void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out)` |
 | `hcf_search_dirs_from_env` | function | `src/host_conf.c:54` | `void hcf_search_dirs_from_env(hcf_dirs *out)` |
 | `hcf_shipped_dir` | function | `src/host_conf.c:25` | `int hcf_shipped_dir(const char *exe, char *out, size_t cap)` |
-| `load_into` | function | `src/host_conf.c:84` | `static void load_into(hb_set *s, const char *dir, const char *name, hb_list list)` |
-| `read_conf` | function | `src/host_conf.c:63` | `static char *read_conf(const char *dir, const char *name)` |
-| `HB_INIT_CAP` | macro | `src/hostblock.c:20` | `#define HB_INIT_CAP` |
-| `HB_MAX_HOST` | macro | `src/hostblock.c:19` | `#define HB_MAX_HOST` |
-| `hb_check` | function | `src/hostblock.c:193` | `hb_decision hb_check(const hb_set *s, const char *host)` |
-| `hb_check_subresource` | function | `src/hostblock.c:218` | `hb_decision hb_check_subresource(const hb_set *s, const char *host, int page_trusted)` |
-| `hb_count` | function | `src/hostblock.c:243` | `size_t hb_count(const hb_set *s, hb_list list)` |
-| `hb_free` | function | `src/hostblock.c:149` | `void hb_free(hb_set *s)` |
-| `hb_is_allowlisted` | function | `src/hostblock.c:223` | `int hb_is_allowlisted(const hb_set *s, const char *host)` |
-| `hb_load` | function | `src/hostblock.c:156` | `hb_status hb_load(hb_set *s, const char *text, hb_list list)` |
-| `hb_new` | function | `src/hostblock.c:144` | `hb_set *hb_new(void)` |
-| `hb_set` | struct | `src/hostblock.c:30` | `` |
-| `hb_table` | struct | `src/hostblock.c:24` | `` |
-| `is_domain_char` | function | `src/hostblock.c:122` | `static int is_domain_char(char c)` |
-| `is_ip_token` | function | `src/hostblock.c:113` | `static int is_ip_token(const char *s, size_t n)` |
-| `lower` | function | `src/hostblock.c:107` | `static char lower(char c)` |
-| `table_contains` | function | `src/hostblock.c:92` | `static int table_contains(const hb_table *t, const char *key)` |
-| `table_free` | function | `src/hostblock.c:98` | `static void table_free(hb_table *t)` |
-| `table_grow` | function | `src/hostblock.c:49` | `static int table_grow(hb_table *t, size_t newcap)` |
-| `table_insert` | function | `src/hostblock.c:71` | `static int table_insert(hb_table *t, const char *key, size_t klen)` |
-| `table_probe` | function | `src/hostblock.c:38` | `static size_t table_probe(const hb_table *t, const char *key, size_t klen)` |
-| `contains_ci` | function | `src/hostedit.c:115` | `static int contains_ci(const char *hs, size_t hl, const char *needle)` |
-| `has_host_cb` | function | `src/hostedit.c:105` | `static int has_host_cb(const char *ts, size_t tl, void *ctx)` |
-| `he_cdn_kind` | function | `src/hostedit.c:173` | `he_cdn_kind_t he_cdn_kind(const char *url)` |
-| `he_lower` | function | `src/hostedit.c:12` | `static char he_lower(char c)` |
-| `he_make_line` | function | `src/hostedit.c:41` | `he_status he_make_line(const char *host, char *out, size_t cap)` |
-| `he_scan` | function | `src/hostedit.c:80` | `static int he_scan(const char *text, int (*fn)(const char *, size_t, void *), void *ctx)` |
-| `he_suggest` | function | `src/hostedit.c:164` | `int he_suggest(const char *text, const char *query,                char results[][HE_MAX_HOST + 1...` |
-| `he_text_has_host` | function | `src/hostedit.c:109` | `int he_text_has_host(const char *text, const char *host)` |
-| `is_ip_token` | function | `src/hostedit.c:67` | `static int is_ip_token(const char *ts, const char *te)` |
-| `is_label_char` | function | `src/hostedit.c:16` | `static int is_label_char(char c)` |
-| `starts_with_ci` | function | `src/hostedit.c:128` | `static int starts_with_ci(const char *hs, size_t hl, const char *pfx)` |
-| `suggest_cb` | function | `src/hostedit.c:144` | `static int suggest_cb(const char *ts, size_t tl, void *vctx)` |
-| `suggest_ctx` | struct | `src/hostedit.c:136` | `` |
-| `valid_host` | function | `src/hostedit.c:22` | `static int valid_host(const char *host, size_t n)` |
-| `_POSIX_C_SOURCE` | macro | `src/html_parse.c:9` | `#define _POSIX_C_SOURCE` |
-| `attr_has_token_ci` | function | `src/html_parse.c:272` | `static int attr_has_token_ci(const lxb_char_t *val, size_t vlen, const char *needle)` |
-| `attr_is_event_handler` | function | `src/html_parse.c:47` | `static int attr_is_event_handler(const lxb_dom_attr_t *attr)` |
-| `dup_bytes` | function | `src/html_parse.c:27` | `static char *dup_bytes(const lxb_char_t *src, size_t len)` |
-| `hp_config_default` | function | `src/html_parse.c:370` | `hp_config hp_config_default(void)` |
-| `hp_document` | struct | `src/html_parse.c:21` | `` |
-| `hp_document_free` | function | `src/html_parse.c:499` | `void hp_document_free(hp_document *doc)` |
-| `hp_document_root` | function | `src/html_parse.c:505` | `const void *hp_document_root(const hp_document *doc)` |
-| `hp_element_count` | function | `src/html_parse.c:425` | `size_t hp_element_count(const hp_document *doc)` |
-| `hp_event_handler_count` | function | `src/html_parse.c:445` | `size_t hp_event_handler_count(const hp_document *doc)` |
-| `hp_extract_script_list` | function | `src/html_parse.c:180` | `hp_script *hp_extract_script_list(const hp_document *doc, size_t *out_count)` |
-| `hp_extract_stylesheets` | function | `src/html_parse.c:312` | `hp_stylesheet *hp_extract_stylesheets(const hp_document *doc, size_t *out_count)` |
-| `hp_extract_text` | function | `src/html_parse.c:461` | `char *hp_extract_text(const hp_document *doc, size_t *out_len)` |
-| `hp_free` | function | `src/html_parse.c:495` | `void hp_free(char *buf)` |
-| `hp_free_scripts` | function | `src/html_parse.c:259` | `void hp_free_scripts(hp_script *scripts, size_t count)` |
-| `hp_free_stylesheets` | function | `src/html_parse.c:341` | `void hp_free_stylesheets(hp_stylesheet *sheets, size_t count)` |
-| `hp_get_title` | function | `src/html_parse.c:480` | `char *hp_get_title(const hp_document *doc, size_t *out_len)` |
-| `hp_line_of` | function | `src/html_parse.c:510` | `size_t hp_line_of(const char *html, size_t hlen, const char *needle, size_t nlen, size_t *from)` |
-| `hp_parse` | function | `src/html_parse.c:389` | `hp_status hp_parse(const char *html, size_t len, const hp_config *cfg, hp_document **out)` |
-| `hp_script_count` | function | `src/html_parse.c:435` | `size_t hp_script_count(const hp_document *doc)` |
-| `hp_validate_input` | function | `src/html_parse.c:379` | `hp_status hp_validate_input(const char *html, size_t len, const hp_config *cfg)` |
-| `link_is_stylesheet` | function | `src/html_parse.c:293` | `static int link_is_stylesheet(lxb_dom_element_t *el, const lxb_char_t **href, size_t *hlen,      ...` |
-| `lxb_dom_element_has_attribute` | function | `src/html_parse.c:251` | `&& lxb_dom_element_has_attribute(sel, (const lxb_char_t *)"nomodule", 8);` |
-| `node_is_script` | function | `src/html_parse.c:54` | `static int node_is_script(const lxb_dom_node_t *node)` |
-| `node_next` | function | `src/html_parse.c:37` | `static lxb_dom_node_t *node_next(lxb_dom_node_t *node, const lxb_dom_node_t *root)` |
-| `script_classify` | function | `src/html_parse.c:139` | `static int script_classify(const lxb_dom_node_t *n,                            const lxb_char_t *...` |
-| `strip_event_handlers` | function | `src/html_parse.c:347` | `static void strip_event_handlers(lxb_html_document_t *document)` |
-| `strip_scripts` | function | `src/html_parse.c:60` | `static void strip_scripts(lxb_html_document_t *document)` |
-| `type_is` | function | `src/html_parse.c:100` | `static int type_is(const lxb_char_t *t, size_t len, const char *word)` |
-| `type_is_javascript` | function | `src/html_parse.c:124` | `static int type_is_javascript(const lxb_char_t *t, size_t len)` |
-| `type_is_module` | function | `src/html_parse.c:117` | `static int type_is_module(const lxb_char_t *t, size_t len)` |
-| `HC_EVICT_EVERY` | macro | `src/http_cache.c:34` | `#define HC_EVICT_EVERY` |
-| `HC_KEY_FILE` | macro | `src/http_cache.c:31` | `#define HC_KEY_FILE` |
-| `HC_MAGIC` | macro | `src/http_cache.c:32` | `#define HC_MAGIC` |
-| `HC_MAX_AGE_CAP` | macro | `src/http_cache.c:35` | `#define HC_MAX_AGE_CAP` |
-| `HC_NAME_HEX` | macro | `src/http_cache.c:33` | `#define HC_NAME_HEX` |
-| `_POSIX_C_SOURCE` | macro | `src/http_cache.c:7` | `#define _POSIX_C_SOURCE` |
-| `cc_find` | function | `src/http_cache.c:74` | `static int cc_find(const char *cc, const char *name, const char **val)` |
-| `cc_max_age` | function | `src/http_cache.c:92` | `static int cc_max_age(const char *cc, long *out)` |
-| `days_from_civil` | function | `src/http_cache.c:46` | `static long days_from_civil(int y, int m, int d)` |
-| `days_in_month` | function | `src/http_cache.c:39` | `static int days_in_month(int y, int m)` |
-| `ent` | struct | `src/http_cache.c:397` | `` |
-| `entry_path` | function | `src/http_cache.c:162` | `static int entry_path(const hc_store *s, char kind, const char *partition, const char *url,      ...` |
-| `evict` | function | `src/http_cache.c:396` | `static void evict(hc_store *s)` |
-| `get_locked` | function | `src/http_cache.c:385` | `static hc_status get_locked(hc_store *s, const char *partition, const char *url, hc_meta *meta,  ...` |
-| `has_nl` | function | `src/http_cache.c:293` | `static int has_nl(const char *s)` |
-| `hc_body_free` | function | `src/http_cache.c:287` | `void hc_body_free(uint8_t *body, size_t len)` |
-| `hc_classify` | function | `src/http_cache.c:136` | `hc_class hc_classify(const hc_meta *m, time_t now)` |
-| `hc_clear` | function | `src/http_cache.c:473` | `void hc_clear(hc_store *s)` |
-| `hc_close` | function | `src/http_cache.c:279` | `void hc_close(hc_store *s)` |
-| `hc_get` | function | `src/http_cache.c:480` | `hc_status hc_get(hc_store *s, const char *partition, const char *url, hc_meta *meta,             ...` |
-| `hc_lifetime` | function | `src/http_cache.c:115` | `long hc_lifetime(const hc_meta *m)` |
-| `hc_open` | function | `src/http_cache.c:230` | `hc_status hc_open(hc_store **out, const char *dir, const uint8_t wrap[LS_KEY_LEN])` |
-| `hc_parse_http_date` | function | `src/http_cache.c:55` | `time_t hc_parse_http_date(const char *s)` |
-| `hc_put` | function | `src/http_cache.c:489` | `hc_status hc_put(hc_store *s, const char *partition, const char *url, const hc_meta *meta,       ...` |
-| `hc_redirect_get` | function | `src/http_cache.c:506` | `hc_status hc_redirect_get(hc_store *s, const char *from, time_t now, char *out, size_t cap)` |
-| `hc_redirect_put` | function | `src/http_cache.c:498` | `hc_status hc_redirect_put(hc_store *s, const char *from, const char *to, time_t now)` |
-| `hc_storable` | function | `src/http_cache.c:107` | `int hc_storable(long http_code, const hc_meta *m, size_t body_len)` |
-| `hc_store` | struct | `src/http_cache.c:146` | `` |
-| `hex_of` | function | `src/http_cache.c:155` | `static void hex_of(const uint8_t *b, size_t n, char *out)` |
-| `load_entry` | function | `src/http_cache.c:327` | `static hc_status load_entry(hc_store *s, const char *path, hc_meta *m, uint8_t **body,           ...` |
-| `meta_ok` | function | `src/http_cache.c:295` | `static int meta_ok(const hc_meta *m)` |
-| `put_locked` | function | `src/http_cache.c:434` | `static hc_status put_locked(hc_store *s, const char *partition, const char *url, const hc_meta *m...` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

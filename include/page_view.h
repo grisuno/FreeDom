@@ -8,6 +8,10 @@
 #include "html_parse.h"
 #include "css.h"   /* css_drop_log, for the pv_css_drops diagnostic */
 
+/* Separates the sheets that precede the document's <style> text (extension, <link>, @import) from
+ * the adopted sheets that follow it (spec/js_adopt.md). A comment, so it is inert if ever parsed. */
+#define PV_ADOPTED_MARK "\n/*\xef\xbf\xbf adopted */\n"
+
 #ifdef __cplusplus
 #error "Freedom is pure C (C11). C++ is not supported."
 #endif

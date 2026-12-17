@@ -178,6 +178,15 @@ url_status url_extract_userinfo(const char *url, char *out, size_t outsz,
  * NULL args / outsz == 0 => URL_ERR_NULL_ARG; overflow => URL_ERR_OVERFLOW. */
 url_status url_resolve_file(const char *base, const char *ref, char *out, size_t outsz);
 
+/* moz-extension://<id>/path (spec/ext_background.md): an extension page's own package. 1 when s
+ * is such a URL with a non-empty authority. */
+int url_is_extension(const char *s);
+
+/* Resolves ref against an extension base: relative, root-relative or a moz-extension URL of the
+ * SAME extension; dot segments never climb above the package root. Any other scheme, a
+ * network-path reference ("//") or another extension is refused (URL_ERR_NOT_LOCAL). */
+url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz);
+
 /* Target of history.pushState/replaceState (spec/url.md 2.x): resolves ref against
  * the document base and requires the SAME origin (HTML 7.4.4). https base: resolved
  * with url_resolve_https, origin must match (else URL_ERR_NOT_HTTPS). file:// base:

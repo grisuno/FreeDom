@@ -3,6 +3,9 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `gui_load_free` | function | `gui/bui_fetch.c:689` | `static void gui_load_free(gui_load *g)` |
+| `gui_load_new` | function | `gui/bui_fetch.c:703` | `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)` |
+| `gui_seed_extensions` | function | `gui/bui_fetch.c:534` | `void gui_seed_extensions(browser_window *w, tab *t, const char *url)` |
 | `gui_viewport_w` | function | `gui/bui_fetch.c:664` | `int gui_viewport_w(const browser_window *w)` |
 | `identity_load` | function | `gui/bui_fetch.c:1132` | `void identity_load(browser_window *w)` |
 | `image_ask` | function | `gui/bui_fetch.c:326` | `void image_ask(browser_window *w, const char *href, int *state)` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS.md](SYMBOLS.md)
 | `win_apply_ops` | function | `gui/bui_nav.c:394` | `static void win_apply_ops(browser_window *w, const tab_page *page)` |
 | `win_apply_ops_as` | function | `gui/bui_nav.c:508` | `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...` |
 | `win_background_ticks` | function | `gui/bui_nav.c:633` | `int win_background_ticks(browser_window *w, uint64_t now)` |
-| `win_drain` | function | `gui/bui_nav.c:652` | `void win_drain(browser_window *w)` |
-| `win_enqueue` | function | `gui/bui_nav.c:341` | `void win_enqueue(browser_window *w, int act, uint32_t dest, int kind, int id,                    ...` |
-| `win_enqueue_msg` | function | `gui/bui_nav.c:492` | `static void win_enqueue_msg(browser_window *w, uint32_t dest, int kind, const char *a, const char...` |
 
 Next: [SYMBOLS_p3.md](SYMBOLS_p3.md)

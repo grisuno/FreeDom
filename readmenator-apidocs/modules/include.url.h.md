@@ -1,12 +1,12 @@
 # `include/url.h`
 
-> Source: [include/url.h:1](../../include/url.h#L1) | language `h` | coverage 46.7% | [API index](../index.md)
+> Source: [include/url.h:1](../../include/url.h#L1) | language `h` | coverage 50.0% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`url_parts`](#url_parts)
 - **Enums:** [`url_status`](#url_status), [`url_omni_kind`](#url_omni_kind)
-- **Functions:** [`url_is_https`](#url_is_https), [`url_has_scheme`](#url_has_scheme), [`url_authority_len`](#url_authority_len), [`URL_ERR_NOT_HTTPS`](#url_err_not_https), [`path`](#path), [`url_file_path`](#url_file_path), [`url`](#url), [`url_split`](#url_split), [`password`](#password)
+- **Functions:** [`url_is_https`](#url_is_https), [`url_has_scheme`](#url_has_scheme), [`url_authority_len`](#url_authority_len), [`URL_ERR_NOT_HTTPS`](#url_err_not_https), [`path`](#path), [`url_file_path`](#url_file_path), [`url`](#url), [`url_split`](#url_split), [`password`](#password), [`url_is_extension`](#url_is_extension)
 - **Macros:** [`URL_MAX_LEN`](#url_max_len), [`URL_SEARCH_ENDPOINT`](#url_search_endpoint)
 
 ## Type Diagram
@@ -264,6 +264,30 @@ The pointer aliases s (not owned).
 **Returns:** `* username and`
 
 *Called by:* [`SF_RESPONSE_HEADERS_MAX`](include.secure_fetch.h.md#sf_response_headers_max)
+
+---
+
+<a id="url_is_extension"></a>
+
+### `url_is_extension`
+
+`function` | [include/url.h:183](../../include/url.h#L183)
+
+```c
+int url_is_extension(const char *s);
+```
+
+moz-extension://<id>/path (spec/ext_background.md): an extension page's own package.
+
+1 when s is such a URL with a non-empty authority.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+
+**Returns:** `int`
 
 ---
 

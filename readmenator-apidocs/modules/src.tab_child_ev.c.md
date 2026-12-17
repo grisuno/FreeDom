@@ -1,10 +1,10 @@
 # `src/tab_child_ev.c`
 
-> Source: [src/tab_child_ev.c:1](../../src/tab_child_ev.c#L1) | language `c` | coverage 42.9% | [API index](../index.md)
+> Source: [src/tab_child_ev.c:1](../../src/tab_child_ev.c#L1) | language `c` | coverage 46.7% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`write_ws`](#write_ws), [`write_storage`](#write_storage), [`write_opens`](#write_opens), [`child_next_timer_ms`](#child_next_timer_ms), [`here`](#here), [`tab_write_full`](#tab_write_full), [`navigation`](#navigation), [`child_attach_canvases`](#child_attach_canvases), [`tab_worker_run`](#tab_worker_run), [`EPIPE`](#epipe), [`tzset`](#tzset), [`depth`](#depth)
+- **Functions:** [`write_ws`](#write_ws), [`write_storage`](#write_storage), [`write_opens`](#write_opens), [`child_next_timer_ms`](#child_next_timer_ms), [`here`](#here), [`tab_write_full`](#tab_write_full), [`navigation`](#navigation), [`child_attach_canvases`](#child_attach_canvases), [`tab_worker_run`](#tab_worker_run), [`EPIPE`](#epipe), [`tzset`](#tzset), [`depth`](#depth), [`jx_port_deliver`](#jx_port_deliver)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -39,7 +39,7 @@ flowchart LR
     n_src_tab_internal_h__child_handle_load["tab_internal.child_handle_load"]
     n_src_tab_internal_h__child_prepare_js["tab_internal.child_prepare_js"]
     n_src_tab_internal_h__child_reset_page["tab_internal.child_reset_page"]
-    n_src_tab_internal_h__ignore_sigpipe["tab_internal.ignore_sigpipe"]
+    n_src_tab_internal_h__child_user_css["tab_internal.child_user_css"]
     n_src_tab_child_ev_c__write_ws --> n_src_tab_child_ev_c__tab_write_full
     n_src_tab_child_ev_c__write_storage --> n_src_tab_child_ev_c__tab_write_full
     n_src_tab_child_ev_c__write_opens --> n_src_tab_child_ev_c__tab_write_full
@@ -63,7 +63,7 @@ flowchart LR
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_handle_load
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_prepare_js
     n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_reset_page
-    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__ignore_sigpipe
+    n_src_tab_child_ev_c__tab_worker_run -.-> n_src_tab_internal_h__child_user_css
 ```
 
 ## Functions
@@ -275,7 +275,7 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 | `rfd` | `int` |  |  |
 | `wfd` | `int` |  |  |
 
-*Calls:* [`view`](include.tab.h.md#view), [`wcr_prime`](include.webcrypto.h.md#wcr_prime), [`os_cap_memory`](src.os_sandbox.c.md#os_cap_memory), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_handle_load`](src.tab_internal.h.md#child_handle_load), [`child_prepare_js`](src.tab_internal.h.md#child_prepare_js), [`child_reset_page`](src.tab_internal.h.md#child_reset_page) and 4 more
+*Calls:* [`view`](include.tab.h.md#view), [`wcr_prime`](include.webcrypto.h.md#wcr_prime), [`os_cap_memory`](src.os_sandbox.c.md#os_cap_memory), [`os_harden`](src.os_sandbox.c.md#os_harden), [`os_isolate_namespaces`](src.os_sandbox.c.md#os_isolate_namespaces), [`os_landlock_restrict`](src.os_sandbox.c.md#os_landlock_restrict), [`os_no_dump`](src.os_sandbox.c.md#os_no_dump), [`tab_write_full`](#tab_write_full), [`tzset`](#tzset), [`child_handle_load`](src.tab_internal.h.md#child_handle_load), [`child_prepare_js`](src.tab_internal.h.md#child_prepare_js), [`child_reset_page`](src.tab_internal.h.md#child_reset_page) and 5 more
 
 ---
 
@@ -334,6 +334,33 @@ Runs in the re-exec'd worker image (see tab_worker_dispatch). Never returns to t
 **Returns:** `* defense in`
 
 *Called by:* [`form`](include.render_doc.h.md#form), [`img_decode_png`](src.image_decode.c.md#img_decode_png)
+
+---
+
+<a id="jx_port_deliver"></a>
+
+### `jx_port_deliver`
+
+`function` | [src/tab_child_ev.c:636](../../src/tab_child_ev.c#L636)
+
+```c
+&& jx_port_deliver(cs.xport, (uint16_t)wid, wdata, wlen) == 0 && wlen > 2 && ...
+```
+
+Calls every receiver of ext with data (a JS string VALUE, never source) and runs the microtasks.
+
+Returns how many took it (0: nobody listens).
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `xport` | `cs.` |  |  |
+| `wid` | `(uint16_t)` |  |  |
+
+**Returns:** `&&`
+
+> **Inherited:** Documentation from [`jx_port_deliver`](#jx_port_deliver) (include/js_ext.h:58).
 
 ---
 

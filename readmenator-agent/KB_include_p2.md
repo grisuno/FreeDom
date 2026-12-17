@@ -11,9 +11,9 @@ Previous: [KB_include.md](KB_include.md)
   - `css_media` (struct, line 1048)
   - `css_drop` (struct, line 1130)
   - `css_drop_log` (struct, line 1142)
-  - `css_attr` (struct, line 1171)
-  - `css_element` (struct, line 1181)
-  - `cvr_table` (struct, line 1253)
+  - `css_attr` (struct, line 1181)
+  - `css_element` (struct, line 1191)
+  - `cvr_table` (struct, line 1263)
   - `css_status` (enum, line 30)
   - `css_align` (enum, line 36)
   - `css_display` (enum, line 44)
@@ -91,14 +91,15 @@ Previous: [KB_include.md](KB_include.md)
   - `css_sheet_viewport_h` (function, line 1086) `double css_sheet_viewport_h(const css_sheet *sheet);`
   - `css_sheet_uses_containers` (function, line 1090) `int css_sheet_uses_containers(const css_sheet *sheet);`
   - `palette` (function, line 1107) `* so an inactive theme * palette (a dark palette in a light render) can never clobber the active one. *...`
-  - `css_free` (function, line 1157) `void css_free(css_sheet *s);`
-  - `order` (function, line 1160) `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
-  - `inherited_px` (function, line 1277) `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
-  - `css_ua_heading_em` (function, line 1289) `double css_ua_heading_em(int level);`
-  - `name` (function, line 1294) `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
-  - `css_font_face_count` (function, line 1304) `size_t css_font_face_count(const css_sheet *sheet);`
-  - `css_font_face_at` (function, line 1305) `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
-  - `css_resolve_anim_keyframes` (function, line 1313) `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);`
+  - `them` (function, line 1159) `* all of them (CSS Cascade 5 section 6.2). Page text must pass through css_defang_origin first. */ #define...`
+  - `css_free` (function, line 1167) `void css_free(css_sheet *s);`
+  - `order` (function, line 1170) `* cascade order (specificity, then document order), then the element's own * inline_style (which wins)....`
+  - `inherited_px` (function, line 1287) `* whose PARENT computes to inherited_px (<= 0 = unknown -> the CSS initial). * * Exported because the caller that...`
+  - `css_ua_heading_em` (function, line 1299) `double css_ua_heading_em(int level);`
+  - `name` (function, line 1304) `* name (NULL = not a heading). */ double css_computed_font_size_for_tag(const css_style *o, double inherited_px...`
+  - `css_font_face_count` (function, line 1314) `size_t css_font_face_count(const css_sheet *sheet);`
+  - `css_font_face_at` (function, line 1315) `int css_font_face_at(const css_sheet *sheet, size_t i, char *family, size_t fam_cap, char *src_url, size_t url_cap);`
+  - `css_resolve_anim_keyframes` (function, line 1323) `void css_resolve_anim_keyframes(css_style *s, const css_sheet *sheet);`
   - `FREEDOM_CSS_H` (macro, line 2) `#define FREEDOM_CSS_H`
   - `CSS_DISP_INLINE_OUTER` (macro, line 82) `#define CSS_DISP_INLINE_OUTER`
   - `CSS_DISP_INNER_MASK` (macro, line 83) `#define CSS_DISP_INNER_MASK`
@@ -153,27 +154,29 @@ Previous: [KB_include.md](KB_include.md)
   - `CSS_MEDIA_DEFAULT_HEIGHT` (macro, line 1072) `#define CSS_MEDIA_DEFAULT_HEIGHT`
   - `CSS_DROP_PROP_MAX` (macro, line 1122) `#define CSS_DROP_PROP_MAX`
   - `CSS_DROP_VAL_MAX` (macro, line 1123) `#define CSS_DROP_VAL_MAX`
-  - `CSS_PSEUDO_BEFORE` (macro, line 1263) `#define CSS_PSEUDO_BEFORE`
-  - `CSS_PSEUDO_AFTER` (macro, line 1264) `#define CSS_PSEUDO_AFTER`
-  - `CSS_PSEUDO_PLACEHOLDER` (macro, line 1265) `#define CSS_PSEUDO_PLACEHOLDER`
+  - `CSS_USER_ORIGIN_AT` (macro, line 1160) `#define CSS_USER_ORIGIN_AT`
+  - `CSS_PSEUDO_BEFORE` (macro, line 1273) `#define CSS_PSEUDO_BEFORE`
+  - `CSS_PSEUDO_AFTER` (macro, line 1274) `#define CSS_PSEUDO_AFTER`
+  - `CSS_PSEUDO_PLACEHOLDER` (macro, line 1275) `#define CSS_PSEUDO_PLACEHOLDER`
 - Depends on: `include/css_color.h`, `include/css_counter.h`, `include/css_mq.h`
-- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_text_case.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `gui/bui_window.h`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/box_tree.c`, `src/compositor.c`, `src/css_box.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/js_native.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/tab_internal.h`, `src/text_case.c`, `src/text_shape.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
+- Imported by: `fuzz/fuzz_css.c`, `fuzz/fuzz_ext_api.c`, `fuzz/fuzz_text_case.c`, `gui/bui_mask_img.c`, `gui/bui_theme.c`, `gui/bui_window.h`, `include/box_style.h`, `include/css_chain.h`, `include/css_computed.h`, `include/css_decl.h`, `include/css_select.h`, `include/page_view.h`, `include/pres_hints.h`, `include/sheet_cache.h`, `src/box_tree.c`, `src/compositor.c`, `src/css_atrule.c`, `src/css_box.c`, `src/css_internal.h`, `src/css_length.c`, `src/css_text.c`, `src/css_values.c`, `src/dom_debug.c`, `src/js_native.c`, `src/page_view_internal.h`, `src/render_doc.c`, `src/tab_internal.h`, `src/text_case.c`, `src/text_shape.c`, `tests/test_box_tree.c`, `tests/test_compositor.c`, `tests/test_css.c`, `tests/test_css_drops.c`, `tests/test_css_gradient.c`, `tests/test_css_length.c`, `tests/test_css_text.c`, `tests/test_css_values.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`, `tests/test_tab.c`, `tests/test_text_case.c`, `tests/test_text_shape.c`, `tests/test_webfont_load.c`
 
 ## include/css_atrule.h
 - Doc: car_ops: The questions @supports asks the caller's own engine. prop is lowercased and * both...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `car_ops` (struct, line 22)
-  - `car_layers` (struct, line 31)
-  - `car_supports` (function, line 29) `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);`
-  - `car_layer_rank` (function, line 40) `int car_layer_rank(car_layers *L, const char *name, size_t len);`
-  - `car_effective_spec` (function, line 44) `int car_effective_spec(int spec, int layer, int important);`
+  - `car_ops` (struct, line 23)
+  - `car_layers` (struct, line 32)
+  - `car_supports` (function, line 30) `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops);`
+  - `car_layer_rank` (function, line 41) `int car_layer_rank(car_layers *L, const char *name, size_t len);`
+  - `car_effective_spec` (function, line 45) `int car_effective_spec(int spec, int layer, int important);`
   - `FREEDOM_CSS_ATRULE_H` (macro, line 2) `#define FREEDOM_CSS_ATRULE_H`
   - `CAR_MAX_DEPTH` (macro, line 15) `#define CAR_MAX_DEPTH`
   - `CAR_MAX_LAYERS` (macro, line 16) `#define CAR_MAX_LAYERS`
   - `CAR_LAYER_NAME_MAX` (macro, line 17) `#define CAR_LAYER_NAME_MAX`
   - `CAR_INLINE_SPEC` (macro, line 18) `#define CAR_INLINE_SPEC`
+  - `CAR_LAYER_USER` (macro, line 19) `#define CAR_LAYER_USER`
 - Imported by: `src/css_atrule.c`, `src/css_internal.h`, `tests/test_css_atrule.c`
 
 ## include/css_box.h

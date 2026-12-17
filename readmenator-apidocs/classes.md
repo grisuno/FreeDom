@@ -391,6 +391,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`hp_stylesheet`](modules/include.html_parse.h.md#hp_stylesheet) struct in `include/html_parse.h`
 - [`id`](modules/include.ext_msg.h.md#id) type_alias in `include/ext_msg.h`
 - [`id`](modules/include.link_sheets.h.md#id) type_alias in `include/link_sheets.h`
+- [`id`](modules/src.ext_api.c.md#id) type_alias in `src/ext_api.c`
 - [`idn_config`](modules/include.identity.h.md#idn_config) struct in `include/identity.h`
 - [`idn_geo_mode`](modules/include.identity.h.md#idn_geo_mode) enum in `include/identity.h`
 - [`css_cand.idx`](modules/src.css_internal.h.md#css_cand-idx) type_alias in `src/css_internal.h`
@@ -497,6 +498,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`kind`](modules/include.webext.h.md#kind) type_alias in `include/webext.h`
 - [`kind`](modules/src.canvas2d.c.md#kind) type_alias in `src/canvas2d.c`
 - [`kind`](modules/src.css_mq.c.md#kind) type_alias in `src/css_mq.c`
+- [`kv`](modules/fuzz.fuzz_ext_api.c.md#kv) struct in `fuzz/fuzz_ext_api.c`
 - [`gui_load.l`](modules/gui.bui_window.h.md#gui_load-l) type_alias in `gui/bui_window.h`
 - [`cx_item.layer`](modules/include.compositor.h.md#cx_item-layer) type_alias in `include/compositor.h`
 - [`bx_edges.left`](modules/include.box_style.h.md#bx_edges-left) type_alias in `include/box_style.h`
@@ -525,6 +527,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`ls_aead`](modules/include.local_store.h.md#ls_aead) enum in `include/local_store.h`
 - [`ls_status`](modules/include.local_store.h.md#ls_status) enum in `include/local_store.h`
 - [`m`](modules/src.canvas2d.c.md#m) type_alias in `src/canvas2d.c`
+- [`m`](modules/src.webext_store.c.md#m) type_alias in `src/webext_store.c`
 - [`m`](modules/src.webext_store.c.md#m) type_alias in `src/webext_store.c`
 - [`manifest_version`](modules/include.webext.h.md#manifest_version) type_alias in `include/webext.h`
 - [`mark`](modules/src.url_whatwg.c.md#mark) struct in `src/url_whatwg.c`
@@ -588,6 +591,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`nt_token`](modules/src.nav_token.c.md#nt_token) struct in `src/nav_token.c`
 - [`offset`](modules/include.ui.h.md#offset) type_alias in `include/ui.h`
 - [`ok`](modules/include.subreq_batch.h.md#ok) type_alias in `include/subreq_batch.h`
+- [`on`](modules/src.ext_api.c.md#on) type_alias in `src/ext_api.c`
 - [`op`](modules/include.gl_wire.h.md#op) type_alias in `include/gl_wire.h`
 - [`op_def`](modules/src.gl_wire.c.md#op_def) struct in `src/gl_wire.c`
 - [`opener`](modules/include.popup_link.h.md#opener) type_alias in `include/popup_link.h`
@@ -930,6 +934,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`wx_item`](modules/include.webext.h.md#wx_item) struct in `include/webext.h`
 - [`wx_list`](modules/include.webext.h.md#wx_list) struct in `include/webext.h`
 - [`wx_manifest`](modules/include.webext.h.md#wx_manifest) struct in `include/webext.h`
+- [`wxs_dyn`](modules/src.webext_store.c.md#wxs_dyn) struct in `src/webext_store.c`
 - [`wxs_entry`](modules/src.webext_store.c.md#wxs_entry) struct in `src/webext_store.c`
 - [`wxs_ext`](modules/src.webext_store.c.md#wxs_ext) struct in `src/webext_store.c`
 - [`wxs_file`](modules/src.webext_store.c.md#wxs_file) struct in `src/webext_store.c`
@@ -938,6 +943,17 @@ Project types nested under the project types they derive from. External bases ar
 - [`wxs_store`](modules/include.webext_store.h.md#wxs_store) type_alias in `include/webext_store.h`
 - [`wxs_store`](modules/src.webext_store.c.md#wxs_store) struct in `src/webext_store.c`
 - [`bx_hplace.x_off`](modules/include.box_style.h.md#bx_hplace-x_off) type_alias in `include/box_style.h`
+- [`xa_area`](modules/src.ext_api.c.md#xa_area) struct in `src/ext_api.c`
+- [`xa_cs`](modules/src.ext_api.c.md#xa_cs) struct in `src/ext_api.c`
+- [`xa_ext`](modules/src.ext_api.c.md#xa_ext) struct in `src/ext_api.c`
+- [`xa_kv`](modules/src.ext_api.c.md#xa_kv) struct in `src/ext_api.c`
+- [`xa_result`](modules/include.ext_api.h.md#xa_result) struct in `include/ext_api.h`
+- [`xa_rule`](modules/src.ext_api.c.md#xa_rule) struct in `src/ext_api.c`
+- [`xa_rules`](modules/src.ext_api.c.md#xa_rules) struct in `src/ext_api.c`
+- [`xa_sl`](modules/src.ext_api.c.md#xa_sl) struct in `src/ext_api.c`
+- [`xa_state`](modules/include.ext_api.h.md#xa_state) type_alias in `include/ext_api.h`
+- [`xa_state`](modules/src.ext_api.c.md#xa_state) struct in `src/ext_api.c`
+- [`xb`](modules/src.ext_api.c.md#xb) struct in `src/ext_api.c`
 - [`xh_group`](modules/include.ext_host.h.md#xh_group) type_alias in `include/ext_host.h`
 - [`xh_group`](modules/src.ext_host.c.md#xh_group) struct in `src/ext_host.c`
 - [`xh_host`](modules/src.ext_host.c.md#xh_host) struct in `src/ext_host.c`

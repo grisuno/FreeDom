@@ -108,6 +108,11 @@ Depends on: `include/download.h`
 Depends on: `include/exact_key.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_exact_key.c:22` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_ext_api.c
+Depends on: `include/css.h`, `include/ext_api.h`, `include/json_lite.h`
+- `run` (function) `fuzz/fuzz_ext_api.c:26` `static char *run(xa_state *s, const char *c)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_ext_api.c:36` `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
+
 ## fuzz/fuzz_ext_msg.c
 Depends on: `include/ext_msg.h`
 - `find` (function) `fuzz/fuzz_ext_msg.c:18` `static shadow *find(uint64_t id)`

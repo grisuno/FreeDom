@@ -19,6 +19,8 @@
 #include "hostblock.h"
 #include "host_conf.h"
 #include "webext_store.h"
+#include "ext_api.h"
+#include "ext_host.h"
 #include "identity.h"
 #include "js_policy.h"
 #include "link_nav.h"
@@ -44,6 +46,7 @@
 #include "webfont_load.h"
 #include "text_shape.h"
 
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,6 +63,7 @@ static void print_usage(FILE *fp, const char *prog) {
     fprintf(fp, "  --headless: render the page to stdout and exit\n");
     fprintf(fp, "  --download-pdf=PATH: headless render to a vector PDF at PATH (implies --headless)\n");
     fprintf(fp, "  --download-png=PATH: headless render to a single PNG image at PATH (implies --headless)\n");
+    fprintf(fp, "  --ext-backgrounds=MS: run the installed extensions' backgrounds for MS ms and print their errors\n");
     fprintf(fp, "  --author-css: apply author CSS (colors/sizing/line-height) in the headless render (local only)\n");
     fprintf(fp, "  --as-gui: headless render with the capabilities the GUI derives for the page host (allow.conf/js.conf)\n");
     fprintf(fp, "  --as-host=HOST: --as-gui, with HOST standing in for a local file's host\n");
@@ -1366,6 +1370,56 @@ static int run_dump_video(const char *url) {
     return rc;
 }
 
+/* --ext-backgrounds=MS: runs the user's extension backgrounds for MS milliseconds and reports what
+ * they printed (diagnosis; spec/ext_background.md). Messages they send have no page to go to. */
+static int run_ext_backgrounds(long ms) {
+    headless_load_hosts();
+    xh_group *g = xh_group_start(g_webext, 1);
+    if (g == NULL) { fprintf(stderr, "freedom: no extension has a background\n"); wxs_free(g_webext); return EXIT_OK; }
+    xa_state *api = xa_new();
+    for (size_t i = 0; api != NULL && i < wxs_count(g_webext) && i < XA_MAX_EXTS; ++i) {
+        size_t ml = 0;
+        const char *mj = wxs_manifest_json(g_webext, i, &ml);
+        if (mj != NULL) (void)xa_add_ext(api, (uint16_t)i, mj, ml);
+    }
+    struct timespec t0, tn;
+    clock_gettime(CLOCK_MONOTONIC, &t0);
+    for (;;) {
+        clock_gettime(CLOCK_MONOTONIC, &tn);
+        long el = (long)((tn.tv_sec - t0.tv_sec) * 1000L + (tn.tv_nsec - t0.tv_nsec) / 1000000L);
+        if (el >= ms) break;
+        struct pollfd pf = { xh_group_fd(g), POLLIN, 0 };
+        if (poll(&pf, 1, (int)(ms - el)) <= 0) continue;
+        xh_out out[64];
+        size_t n = xh_group_take(g, out, 64);
+        for (size_t i = 0; i < n; ++i) {
+            char *rep = NULL;
+            size_t rl = 0;
+            xa_result f;
+            if (out[i].data == NULL) fprintf(stderr, "freedom: extension %u: background ended\n", (unsigned)out[i].ext);
+            else if (xa_wire(api, out[i].ext, out[i].data, out[i].len, &rep, &rl, &f) == 1) {
+                fprintf(stderr, "freedom: extension %u calls: %.160s -> %.120s\n", (unsigned)out[i].ext, out[i].data, rep ? rep : "(dropped)");
+                if (f.scripts_changed) {
+                    size_t ml = 0;
+                    char *m = xa_scripts_manifest(api, out[i].ext, &ml);
+                    if (m != NULL) fprintf(stderr, "freedom: extension %u registered: %s (%s)\n", (unsigned)out[i].ext, m,
+                                           wxs_set_dynamic(g_webext, out[i].ext, m, ml) == 0 ? "applied" : "NOT applied");
+                    free(m);
+                }
+                if (f.n_targets > 0) fprintf(stderr, "freedom: extension %u injects %zu file(s) (no windows here)\n", (unsigned)out[i].ext, f.n_files);
+                if (rep != NULL) (void)xh_group_post(g, out[i].ext, rep, rl);
+                free(rep);
+                xa_result_free(&f);
+            } else fprintf(stderr, "freedom: extension %u says: %.200s\n", (unsigned)out[i].ext, out[i].data);
+            free(out[i].data);
+        }
+    }
+    xh_group_free(g);
+    xa_free(api);
+    wxs_free(g_webext);
+    return EXIT_OK;
+}
+
 int main(int argc, char **argv) {
     /* A per-tab worker is spawned by re-exec'ing this binary (tab.c fork+exec) so it
      * inherits none of the GUI's memory. When invoked as --tab-worker, run the confined
@@ -1411,6 +1465,14 @@ int main(int argc, char **argv) {
             }
             g_pdf_out = path;
             headless = 1; /* PDF export is a headless operation (no window) */
+        } else if (strncmp(arg, "--ext-backgrounds=", 18) == 0) {
+            char *end = NULL;
+            long ms = strtol(arg + 18, &end, 10);
+            if (end == arg + 18 || *end != '\0' || ms <= 0 || ms > 600000) {
+                fprintf(stderr, "freedom: --ext-backgrounds needs a duration in ms (1..600000)\n");
+                return EXIT_USAGE;
+            }
+            return run_ext_backgrounds(ms);
         } else if (strncmp(arg, "--download-png=", 15) == 0) {
             /* Bare "--download-png" (no =PATH) falls through to the unknown-option
              * branch below -> usage error: never guess an output path. */

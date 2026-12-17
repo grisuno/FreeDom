@@ -1,6 +1,72 @@
 # Subsystem: src (page 6 of 15)
 Previous: [KB_src_p5.md](KB_src_p5.md)
 
+## src/freedom.c
+- Doc: hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `hl_frames` (struct, line 218)
+  - `hl_font_stash` (struct, line 670)
+  - `print_usage` (function, line 60) `static void print_usage(FILE *fp, const char *prog)`
+  - `is_https_url` (function, line 90) `static int is_https_url(const char *s)`
+  - `is_http_url` (function, line 94) `static int is_http_url(const char *s)`
+  - `is_overlay_http` (function, line 99) `static int is_overlay_http(const char *s)`
+  - `now_us` (function, line 155) `static uint64_t now_us(void)`
+  - `timings_ensure_init` (function, line 161) `static void timings_ensure_init(void)`
+  - `timings_enabled` (function, line 165) `static int timings_enabled(void)`
+  - `timings_dump` (function, line 169) `static void timings_dump(void)`
+  - `hl_frame_top_msg` (function, line 223) `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)`
+  - `user_impersonate_enabled` (function, line 244) `static int user_impersonate_enabled(void)`
+  - `read_file` (function, line 251) `static char *read_file(const char *path, size_t *out_len)`
+  - `headless_load_hosts` (function, line 269) `static void headless_load_hosts(void)`
+  - `apply_identity` (function, line 290) `static void apply_identity(sf_config *cfg)`
+  - `apply_as_gui` (function, line 295) `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)`
+  - `is_blank_text` (function, line 333) `static int is_blank_text(const char *s)`
+  - `print_doc` (function, line 346) `static void print_doc(const rd_doc *doc)`
+  - `print_console` (function, line 439) `static void print_console(const fb_buffer *log)`
+  - `print_dom` (function, line 456) `static void print_dom(const rd_doc *doc)`
+  - `print_dom_css` (function, line 471) `static void print_dom_css(const rd_doc *doc)`
+  - `headless_fetch` (function, line 495) `static int headless_fetch(void *ctx, const char *method, const char *url,
+                       ...`
+  - `foldback_cookies` (function, line 609) `static void foldback_cookies(const char *url, const char *jar)`
+  - `print_css_drops` (function, line 633) `static void print_css_drops(const char *html, size_t len)`
+  - `hl_font_stash_free` (function, line 678) `static void hl_font_stash_free(hl_font_stash *s)`
+  - `hl_css_sink` (function, line 691) `static void hl_css_sink(void *vctx, const char *url,
+                        const char *body, si...`
+  - `hl_font_fetch` (function, line 728) `static int hl_font_fetch(void *vctx, const char *url,
+                         int *out_status, c...`
+  - `render_page` (function, line 756) `static int render_page(const char *html, size_t len, const char *top_url,
+                       ...`
+  - `first` (function, line 845) `* always cleared first (fetch_and_render may paint several pages per
+     * process). A NULL top_...`
+  - `sf_reason` (function, line 1043) `static const char *sf_reason(sf_status ss)`
+  - `fetch_and_render_one` (function, line 1065) `static int fetch_and_render_one(const char *url, char **out_nav)`
+  - `elsewhere` (function, line 1143) `* page whose script immediately forwards elsewhere (e.g. a search engine's
+ * JS-capability inter...`
+  - `parent` (function, line 1169) `* gated by the parent (ln_resolve: a local target stays under the document's
+ * directory, a remo...`
+  - `run_headless` (function, line 1206) `static int run_headless(const char *target)`
+  - `video_fetch_with_fallback` (function, line 1243) `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,
+                     ...`
+  - `run_dump_video` (function, line 1354) `static int run_dump_video(const char *url)`
+  - `run_ext_backgrounds` (function, line 1375) `static int run_ext_backgrounds(long ms)`
+  - `main` (function, line 1423) `int main(int argc, char **argv)`
+  - `gets` (function, line 491) `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...`
+  - `pool` (function, line 831) `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...`
+  - `only` (function, line 917) `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...`
+  - `BLOCKED` (function, line 1102) `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);`
+  - `_POSIX_C_SOURCE` (macro, line 9) `#define _POSIX_C_SOURCE`
+  - `_DEFAULT_SOURCE` (macro, line 10) `#define _DEFAULT_SOURCE`
+  - `EXIT_OK` (macro, line 56) `#define EXIT_OK`
+  - `EXIT_ERROR` (macro, line 57) `#define EXIT_ERROR`
+  - `EXIT_USAGE` (macro, line 58) `#define EXIT_USAGE`
+  - `CSS_DROPS_REPORT_MAX` (macro, line 180) `#define CSS_DROPS_REPORT_MAX`
+  - `HL_FONT_MAX_SHEETS` (macro, line 667) `#define HL_FONT_MAX_SHEETS`
+  - `HL_FONT_MAX_BYTES` (macro, line 668) `#define HL_FONT_MAX_BYTES`
+  - `HL_JS_NAV_MAX` (macro, line 1061) `#define HL_JS_NAV_MAX`
+- Depends on: `include/dom_debug.h`, `include/ext_api.h`, `include/ext_host.h`, `include/fb_panes.h`, `include/frame_host.h`, `include/freebug.h`, `include/gpu_proc.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/html_parse.h`, `include/identity.h`, `include/js_policy.h`, `include/link_nav.h`, `include/media_decoder.h`, `include/net_realm.h`, `include/page_view.h`, `include/perf_trace.h`, `include/prefetch.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/secure_fetch.h`, `include/tab.h`, `include/text_shape.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_display.h`
+
 ## src/gl_wire.c
 - Doc: blob_kind: Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MAX   z...
 - Layer: utility
@@ -424,59 +490,6 @@ Previous: [KB_src_p5.md](KB_src_p5.md)
   - `IM_MAX_DEPTH` (macro, line 16) `#define IM_MAX_DEPTH`
   - `IM_URL_MAX` (macro, line 17) `#define IM_URL_MAX`
 - Depends on: `include/import_map.h`
-
-## src/input_queue.c
-- Doc: is_motion: it->submit_node = -1; } void iq_item_free(iq_item *it) { if (it == NULL) return...
-- Layer: infrastructure
-- Language: c
-- Symbols:
-  - `iq_item_init` (function, line 9) `void iq_item_init(iq_item *it, iq_kind kind, int node)`
-  - `iq_item_free` (function, line 16) `void iq_item_free(iq_item *it)`
-  - `at` (function, line 24) `static iq_item *at(const iq_queue *q, size_t i)`
-  - `is_motion` (function, line 27) `static int is_motion(const iq_item *it)`
-  - `is_type` (function, line 33) `static int is_type(const iq_item *it, const char *type)`
-  - `drop_tail` (function, line 37) `static void drop_tail(iq_queue *q)`
-  - `coalesce` (function, line 45) `static int coalesce(iq_queue *q, const iq_item *it)`
-  - `iq_push` (function, line 64) `int iq_push(iq_queue *q, iq_item *it)`
-  - `iq_pop` (function, line 92) `int iq_pop(iq_queue *q, iq_item *out)`
-  - `iq_has_text` (function, line 102) `int iq_has_text(const iq_queue *q, int node)`
-  - `iq_take_key` (function, line 108) `unsigned iq_take_key(iq_queue *q)`
-  - `iq_hold` (function, line 118) `void iq_hold(iq_queue *q)`
-  - `iq_release` (function, line 122) `int iq_release(iq_queue *q, iq_item *up)`
-  - `iq_clear` (function, line 132) `void iq_clear(iq_queue *q)`
-- Depends on: `include/input_queue.h`
-
-## src/interp.c
-- Doc: solve_bezier_t: } static double sample_bezier_dx(double t, double cx1, double cx2) { return 3.0...
-- Layer: utility
-- Language: c
-- Symbols:
-  - `sample_bezier_x` (function, line 18) `static double sample_bezier_x(double t, double cx1, double cx2)`
-  - `sample_bezier_dx` (function, line 23) `static double sample_bezier_dx(double t, double cx1, double cx2)`
-  - `sample_bezier_y` (function, line 29) `static double sample_bezier_y(double t, double cy1, double cy2)`
-  - `solve_bezier_t` (function, line 35) `static double solve_bezier_t(double x, double cx1, double cx2)`
-  - `ip_ease` (function, line 55) `double ip_ease(double t, const ip_ease_fn *fn)`
-  - `ip_ease` (function, line 64) `case IP_EASE_EASE:
-        return ip_ease(t, &(ip_ease_fn)`
-  - `ip_ease` (function, line 70) `case IP_EASE_EASE_IN:
-        return ip_ease(t, &(ip_ease_fn)`
-  - `ip_ease` (function, line 76) `case IP_EASE_EASE_OUT:
-        return ip_ease(t, &(ip_ease_fn)`
-  - `ip_ease` (function, line 82) `case IP_EASE_EASE_IN_OUT:
-        return ip_ease(t, &(ip_ease_fn)`
-  - `ip_lerp` (function, line 134) `double ip_lerp(double a, double b, double t)`
-  - `ip_lerp_color` (function, line 139) `uint32_t ip_lerp_color(uint32_t c1, uint32_t c2, double t)`
-  - `ip_interp` (function, line 162) `double ip_interp(ip_val_kind kind, double a, double b, double t)`
-  - `ip_kf_interp` (function, line 175) `double ip_kf_interp(ip_val_kind val_kind, const ip_keyframe *kf,
-                    int n_kf, do...`
-  - `ip_anim_init` (function, line 196) `void ip_anim_init(ip_anim *a, ip_val_kind vk, const ip_ease_fn *ease,
-                  const ip_...`
-  - `anim_effective_dir_for` (function, line 222) `static int anim_effective_dir_for(const ip_anim *a, int iter)`
-  - `anim_effective_dir` (function, line 232) `static int anim_effective_dir(const ip_anim *a)`
-  - `ip_anim_tick` (function, line 236) `int ip_anim_tick(ip_anim *a, double dt_ms)`
-  - `ip_anim_current` (function, line 282) `double ip_anim_current(const ip_anim *a)`
-  - `ip_anim_done` (function, line 320) `int ip_anim_done(const ip_anim *a)`
-- Depends on: `include/interp.h`
 
 
 Next: [KB_src_p7.md](KB_src_p7.md)

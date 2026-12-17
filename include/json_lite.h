@@ -60,6 +60,10 @@ int jsl_next(const jsl_doc *d, int child);
 /* i-th member KEY of an object (decoded, NUL-terminated); NULL if none. */
 const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);
 
+/* The member KEY of child (an object member value from jsl_first/jsl_next), O(1); NULL if child
+ * is not an object member. */
+const char *jsl_key_of(const jsl_doc *d, int child, size_t *len);
+
 /* Value of member key in an object (the LAST one wins, as JSON.parse); -1 if absent. */
 int jsl_get(const jsl_doc *d, int node, const char *key);
 

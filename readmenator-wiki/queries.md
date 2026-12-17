@@ -4,7 +4,7 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 ## Suggested
 
-### Q: What does bui_window.h depend on, and what depends on it? (87 connections)
+### Q: What does bui_window.h depend on, and what depends on it? (88 connections)
 
 - Status: unanswered
 
@@ -12,11 +12,11 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 - Status: unanswered
 
-### Q: What does css.h depend on, and what depends on it? (45 connections)
+### Q: What does css.h depend on, and what depends on it? (47 connections)
 
 - Status: unanswered
 
-### Q: How are the 100 files in 'include: tab' related to each other?
+### Q: How are the 104 files in 'src: tab_internal' related to each other?
 
 - Status: unanswered
 

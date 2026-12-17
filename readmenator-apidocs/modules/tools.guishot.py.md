@@ -20,7 +20,10 @@ author CSS must be in the repository's allow.conf and js.conf (the trusted-host 
 ~/.config/freedom and FREEDOM_HOSTS_DIR is left unset, so the search path is the one a real
 launch has. --cwd DIR starts the window from another working directory.
 
-Usage: guishot.py [--bin PATH] [--out PNG] [--wait S] [--profile DIR] [--cwd DIR] URL [URL...]
+--reload reloads the first tab once after --wait: an extension's background registers its
+content scripts at start-up (scripting.registerContentScripts), so only a later load has them.
+
+Usage: guishot.py [--bin PATH] [--out PNG] [--wait S] [--profile DIR] [--cwd DIR] [--reload] URL [URL...]
 Exit 0 when the picture was written, 1 when it was not, 2 when the environment is missing.
 
 ## Contents
@@ -47,7 +50,7 @@ flowchart LR
 
 ### `xdo`
 
-`function` | [tools/guishot.py:42](../../tools/guishot.py#L42)
+`function` | [tools/guishot.py:45](../../tools/guishot.py#L45)
 
 ```python
 def xdo(env, *args)
@@ -68,7 +71,7 @@ def xdo(env, *args)
 
 ### `main`
 
-`function` | [tools/guishot.py:47](../../tools/guishot.py#L47)
+`function` | [tools/guishot.py:50](../../tools/guishot.py#L50)
 
 ```python
 def main()
@@ -84,7 +87,7 @@ def main()
 
 ### `TAB_GAP_S`
 
-`constant` | [tools/guishot.py:36](../../tools/guishot.py#L36)
+`constant` | [tools/guishot.py:39](../../tools/guishot.py#L39)
 
 ```python
 TAB_GAP_S = 2.5
@@ -96,7 +99,7 @@ TAB_GAP_S = 2.5
 
 ### `KEY_DELAY_MS`
 
-`constant` | [tools/guishot.py:37](../../tools/guishot.py#L37)
+`constant` | [tools/guishot.py:40](../../tools/guishot.py#L40)
 
 ```python
 KEY_DELAY_MS = 20
@@ -108,7 +111,7 @@ KEY_DELAY_MS = 20
 
 ### `SHOT_PERIOD_S`
 
-`constant` | [tools/guishot.py:38](../../tools/guishot.py#L38)
+`constant` | [tools/guishot.py:41](../../tools/guishot.py#L41)
 
 ```python
 SHOT_PERIOD_S = 3.5
@@ -120,7 +123,7 @@ SHOT_PERIOD_S = 3.5
 
 ### `POINTER_PARK`
 
-`constant` | [tools/guishot.py:39](../../tools/guishot.py#L39)
+`constant` | [tools/guishot.py:42](../../tools/guishot.py#L42)
 
 ```python
 POINTER_PARK = ('1290', '890')

@@ -1,6 +1,36 @@
 # Subsystem: include (page 6 of 9)
 Previous: [KB_include_p5.md](KB_include_p5.md)
 
+## include/link_nav.h
+- Doc: ln_block_reason: Why a reference was blocked, for a precise user-facing notice and for *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ln_result` (struct, line 62)
+  - `ln_action` (enum, line 40)
+  - `ln_target_kind` (enum, line 46)
+  - `ln_block_reason` (enum, line 54)
+  - `ln_status` (enum, line 70)
+  - `action` (type_alias, line 61) `typedef struct ln_result { ln_action action;`
+  - `dropped` (function, line 36) `* A longer fragment is dropped (stored as "");`
+  - `ln_block_reason_text` (function, line 85) `const char *ln_block_reason_text(ln_block_reason reason);`
+  - `FREEDOM_LINK_NAV_H` (macro, line 2) `#define FREEDOM_LINK_NAV_H`
+  - `LN_MAX_TARGET` (macro, line 33) `#define LN_MAX_TARGET`
+  - `LN_MAX_FRAGMENT` (macro, line 38) `#define LN_MAX_FRAGMENT`
+- Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/page_load.c`, `src/tab_internal.h`, `tests/test_link_nav.c`
+
+## include/link_preview.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `lp_preview` (struct, line 29)
+  - `lp_kind` (enum, line 23)
+  - `lp_status` (enum, line 36)
+  - `kind` (type_alias, line 28) `typedef struct lp_preview { lp_kind kind;`
+  - `FREEDOM_LINK_PREVIEW_H` (macro, line 2) `#define FREEDOM_LINK_PREVIEW_H`
+  - `LP_TEXT_MAX` (macro, line 21) `#define LP_TEXT_MAX`
+- Imported by: `fuzz/fuzz_link_preview.c`, `gui/browser_ui_internal.h`, `src/link_preview.c`, `tests/test_link_preview.c`
+
 ## include/link_sheets.h
 - Doc: lks_item: #include <stddef.h> #include <stdint.h> #define LKS_MAX 256u            /* links...
 - Layer: utility
@@ -329,164 +359,6 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `FREEDOM_PAGE_LOAD_H` (macro, line 6) `#define FREEDOM_PAGE_LOAD_H`
 - Depends on: `include/tab.h`
 - Imported by: `gui/bui_window.h`, `src/page_load.c`, `tests/test_page_load.c`
-
-## include/page_view.h
-- Doc: pv_run: One inline run in document order. text is owned, NUL-terminated, valid UTF-8 (the alt...
-- Layer: presentation
-- Language: h
-- Symbols:
-  - `pv_run` (struct, line 148)
-  - `pv_box_def` (struct, line 499)
-  - `pv_cont_def` (struct, line 847)
-  - `pv_view` (struct, line 898)
-  - `shc_cache` (struct, line 992)
-  - `pv_cq_src` (struct, line 1003)
-  - `pv_node_ids` (struct, line 1023)
-  - `pv_text_ext` (struct, line 1161)
-  - `pv_canvas` (struct, line 1419)
-  - `pv_status` (enum, line 34)
-  - `pv_kind` (enum, line 98)
-  - `pv_input_type` (enum, line 114)
-  - `pv_form_method` (enum, line 134)
-  - `kind` (type_alias, line 148) `typedef struct pv_run { pv_kind kind;`
-  - `parent_id` (type_alias, line 499) `typedef struct pv_box_def { int parent_id;`
-  - `parent_id` (type_alias, line 846) `typedef struct pv_cont_def { int parent_id;`
-  - `pv_computed` (type_alias, line 1039) `typedef struct pv_computed pv_computed;`
-  - `word_spacing` (type_alias, line 1161) `typedef struct pv_text_ext { int font_family, text_transform, letter_spacing, word_spacing;`
-  - `node` (type_alias, line 1419) `typedef struct pv_canvas { int32_t node;`
-  - `container` (function, line 261) `* cont_id groups runs of one container (-1 = none);`
-  - `bx_display` (function, line 262) `* bx_display (flex/grid);`
-  - `order` (function, line 326) `* groups the runs of ONE floated element in document order (-1 = not in a float);`
-  - `itself` (function, line 390) `* by itself (bx_width_cap2);`
-  - `CSS_LEN_UNSET` (function, line 607) `* CSS_LEN_UNSET (unset) / CSS_LEN_AUTO. z_index is signed, or CSS_LEN_UNSET. v1 * paints only position:relative (an...`
-  - `scale` (function, line 682) `* scale(1)) and rotate in whole degrees (transform_rotate);`
-  - `tree` (function, line 727) `* box tree (a mask covers its whole subtree);`
-  - `declare` (function, line 935) `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...`
-  - `nonzero` (function, line 947) `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...`
-  - `resolved` (function, line 954) `* author CSS is still resolved (the presentation layer decides whether to apply it). * pv_build_ex is pv_build_full...`
-  - `policy` (function, line 962) `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...`
-  - `pv_computed_new` (function, line 1040) `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...`
-  - `pv_computed_new_cached` (function, line 1043) `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...`
-  - `pv_computed_get` (function, line 1051) `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color);`
-  - `pv_computed_free` (function, line 1054) `void pv_computed_free(pv_computed *pc);`
-  - `cause` (function, line 1058) `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...`
-  - `pv_new` (function, line 1070) `pv_view *pv_new(void);`
-  - `form` (function, line 1089) `* form (-1 if none);`
-  - `pv_set_emphasis` (function, line 1121) `void pv_set_emphasis(pv_view *v, int bold, int italic);`
-  - `default` (function, line 1126) `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);`
-  - `pv_set_color` (function, line 1129) `void pv_set_color(pv_view *v, int fg_rgb);`
-  - `pv_set_bgcolor` (function, line 1136) `void pv_set_bgcolor(pv_view *v, int bg_rgb);`
-  - `pv_set_text_style` (function, line 1145) `void pv_set_text_style(pv_view *v, int text_align, int font_scale, int font_abs, int line_scale, int text_decoration);`
-  - `pv_text_ext_reset` (function, line 1214) `void pv_text_ext_reset(pv_text_ext *e);`
-  - `ancestors` (function, line 1219) `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...`
-  - `pv_set_text_ext` (function, line 1229) `void pv_set_text_ext(pv_view *v, const pv_text_ext *e);`
-  - `pv_set_grad_text` (function, line 1235) `void pv_set_grad_text(pv_view *v, int n, int angle, const int *c4);`
-  - `run` (function, line 1238) `* run (cont_id, the bx_display, the parsed gap/justify/cols, plus flex-wrap/ * row-gap/align-items). No-op on an...`
-  - `pv_set_row_span` (function, line 1251) `void pv_set_row_span(pv_view *v, int row_span);`
-  - `pv_set_grid_area` (function, line 1255) `void pv_set_grid_area(pv_view *v, int row_start, int col_start);`
-  - `pv_set_grid_rows` (function, line 1256) `void pv_set_grid_rows(pv_view *v, int grid_rows);`
-  - `pv_set_ua_tag` (function, line 1261) `void pv_set_ua_tag(pv_view *v, int ua_tag);`
-  - `pv_set_cont_box` (function, line 1265) `void pv_set_cont_box(pv_view *v, int cont_box_id);`
-  - `pv_set_grid` (function, line 1266) `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);`
-  - `pv_set_flex` (function, line 1274) `void pv_set_flex(pv_view *v, int flex_grow, int flex_shrink, int flex_basis, int flex_order, int flex_direction, int...`
-  - `pv_set_flex_mauto` (function, line 1277) `void pv_set_flex_mauto(pv_view *v, int mauto);`
-  - `pv_set_cont_item` (function, line 1281) `void pv_set_cont_item(pv_view *v, int cont_item);`
-  - `pv_set_float_w` (function, line 1292) `void pv_set_float_w(pv_view *v, int float_w, int float_w_pct, int float_box, int float_ow, int float_ow_pct, int...`
-  - `pv_set_float` (function, line 1295) `void pv_set_float(pv_view *v, int float_side, int float_id, int float_clear, int float_ml, int float_ml_pct, int...`
-  - `pv_set_box` (function, line 1305) `void pv_set_box(pv_view *v, int box_l, int box_r, int box_w, int box_center, int box_mt, int box_mb);`
-  - `pv_set_box_pct` (function, line 1311) `void pv_set_box_pct(pv_view *v, int box_w_pct, int box_l_pct, int box_r_pct, int box_mt_pct, int box_mb_pct);`
-  - `pv_set_box_maxw` (function, line 1316) `void pv_set_box_maxw(pv_view *v, int box_mw, int box_mw_pct);`
-  - `pv_set_node_id` (function, line 1321) `void pv_set_node_id(pv_view *v, dom_node_id node_id);`
-  - `pv_set_block_id` (function, line 1326) `void pv_set_block_id(pv_view *v, int block_id);`
-  - `pv_set_own_box` (function, line 1330) `void pv_set_own_box(pv_view *v, int box_id);`
-  - `pv_set_oof` (function, line 1334) `void pv_set_oof(pv_view *v, int oof);`
-  - `pv_set_justify_self` (function, line 1337) `void pv_set_justify_self(pv_view *v, int justify_self);`
-  - `pv_set_block_node` (function, line 1340) `void pv_set_block_node(pv_view *v, dom_node_id id);`
-  - `pv_set_br_line` (function, line 1352) `void pv_set_br_line(pv_view *v, int br_line);`
-  - `pv_cont_count` (function, line 1367) `size_t pv_cont_count(const pv_view *v);`
-  - `pv_cont_at` (function, line 1368) `const pv_cont_def *pv_cont_at(const pv_view *v, size_t i);`
-  - `pv_set_input_checked` (function, line 1372) `void pv_set_input_checked(pv_view *v, int checked);`
-  - `pv_set_input_extent` (function, line 1376) `void pv_set_input_extent(pv_view *v, int cols, int rows);`
-  - `pv_set_input_placeholder` (function, line 1377) `void pv_set_input_placeholder(pv_view *v, int ph_color);`
-  - `pv_svg_append_root_attrs` (function, line 1383) `char *pv_svg_append_root_attrs(const char *markup, size_t len, const char *attrs, size_t *out_len);`
-  - `pv_placeholder_color` (function, line 1386) `int pv_placeholder_color(const css_style *ph);`
-  - `pv_set_input_select_opts` (function, line 1390) `void pv_set_input_select_opts(pv_view *v, const char *select_opts);`
-  - `pv_free` (function, line 1393) `void pv_free(pv_view *v);`
-  - `pv_count` (function, line 1396) `size_t pv_count(const pv_view *v);`
-  - `pv_at` (function, line 1397) `const pv_run *pv_at(const pv_view *v, size_t i);`
-  - `pv_box_count` (function, line 1401) `size_t pv_box_count(const pv_view *v);`
-  - `pv_box_at` (function, line 1402) `const pv_box_def *pv_box_at(const pv_view *v, size_t i);`
-  - `pv_canvas_find` (function, line 1428) `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);`
-  - `pv_canvas_count` (function, line 1429) `size_t pv_canvas_count(const pv_view *v);`
-  - `pv_canvas_at` (function, line 1430) `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);`
-  - `pv_canvas_clear` (function, line 1431) `void pv_canvas_clear(pv_view *v);`
-  - `pv_canvas_src_node` (function, line 1433) `int32_t pv_canvas_src_node(const char *src);`
-  - `FREEDOM_PAGE_VIEW_H` (macro, line 2) `#define FREEDOM_PAGE_VIEW_H`
-  - `PV_BSHADOW_LAYERS` (macro, line 44) `#define PV_BSHADOW_LAYERS`
-  - `PV_MAUTO_LEFT` (macro, line 46) `#define PV_MAUTO_LEFT`
-  - `PV_MAUTO_RIGHT` (macro, line 47) `#define PV_MAUTO_RIGHT`
-  - `PV_VALIGN_LEN_BASE` (macro, line 49) `#define PV_VALIGN_LEN_BASE`
-  - `PV_VALIGN_LEN_MAX` (macro, line 50) `#define PV_VALIGN_LEN_MAX`
-  - `PV_VALIGN_LEN` (macro, line 51) `#define PV_VALIGN_LEN(px)`
-  - `PV_VALIGN_IS_LEN` (macro, line 52) `#define PV_VALIGN_IS_LEN(v)`
-  - `PV_VALIGN_PX` (macro, line 54) `#define PV_VALIGN_PX(v)`
-  - `PV_RAISE_BASE` (macro, line 58) `#define PV_RAISE_BASE`
-  - `PV_RAISE_MAX` (macro, line 59) `#define PV_RAISE_MAX`
-  - `PV_RAISE` (macro, line 60) `#define PV_RAISE(tenths)`
-  - `PV_IS_RAISE` (macro, line 61) `#define PV_IS_RAISE(v)`
-  - `PV_RAISE_PX` (macro, line 62) `#define PV_RAISE_PX(v)`
-  - `PV_VALIGN_LINE_TOP` (macro, line 63) `#define PV_VALIGN_LINE_TOP`
-  - `PV_VALIGN_LINE_BOTTOM` (macro, line 64) `#define PV_VALIGN_LINE_BOTTOM`
-  - `PV_MAUTO_TOP` (macro, line 65) `#define PV_MAUTO_TOP`
-  - `PV_MAUTO_BOTTOM` (macro, line 66) `#define PV_MAUTO_BOTTOM`
-  - `PV_LEN_UNSET` (macro, line 70) `#define PV_LEN_UNSET`
-  - `PV_LEN_AUTO` (macro, line 71) `#define PV_LEN_AUTO`
-  - `PV_LEN_END` (macro, line 72) `#define PV_LEN_END`
-  - `PV_GRID_TRACKS` (macro, line 75) `#define PV_GRID_TRACKS`
-  - `PV_MAX_CONTAINERS` (macro, line 82) `#define PV_MAX_CONTAINERS`
-  - `PV_MAX_FLOATS` (macro, line 84) `#define PV_MAX_FLOATS`
-  - `PV_CONT_DEPTH` (macro, line 89) `#define PV_CONT_DEPTH`
-  - `PV_BG_URL_MAX` (macro, line 95) `#define PV_BG_URL_MAX`
-  - `PV_MASK_GEO_N` (macro, line 96) `#define PV_MASK_GEO_N`
-  - `PV_CTL_MAX` (macro, line 474) `#define PV_CTL_MAX`
-  - `PV_GAP_WORD_SPACE` (macro, line 845) `#define PV_GAP_WORD_SPACE`
-  - `PV_UA_BODY_MARGIN` (macro, line 930) `#define PV_UA_BODY_MARGIN`
-  - `PV_UA_FIELD_BG` (macro, line 932) `#define PV_UA_FIELD_BG`
-  - `PV_VIEWPORT_MAX` (macro, line 971) `#define PV_VIEWPORT_MAX`
-  - `PV_VIEWPORT` (macro, line 972) `#define PV_VIEWPORT(w, h)`
-  - `PV_VIEWPORT_W` (macro, line 974) `#define PV_VIEWPORT_W(v)`
-  - `PV_VIEWPORT_H` (macro, line 975) `#define PV_VIEWPORT_H(v)`
-  - `PV_CQ_MAX` (macro, line 1002) `#define PV_CQ_MAX`
-  - `PV_BR_EMPTY` (macro, line 1343) `#define PV_BR_EMPTY`
-  - `PV_BR_CONT` (macro, line 1344) `#define PV_BR_CONT`
-  - `PV_BR_ATOM_SPACE` (macro, line 1348) `#define PV_BR_ATOM_SPACE`
-  - `PV_PH_THEME` (macro, line 1373) `#define PV_PH_THEME`
-  - `PV_PH_HIDDEN` (macro, line 1374) `#define PV_PH_HIDDEN`
-  - `PV_FRAME_SCHEME` (macro, line 1407) `#define PV_FRAME_SCHEME`
-  - `PV_FRAME_DEF_W` (macro, line 1409) `#define PV_FRAME_DEF_W`
-  - `PV_FRAME_DEF_H` (macro, line 1410) `#define PV_FRAME_DEF_H`
-  - `PV_CANVAS_SCHEME` (macro, line 1414) `#define PV_CANVAS_SCHEME`
-  - `PV_CANVAS_DEF_W` (macro, line 1415) `#define PV_CANVAS_DEF_W`
-  - `PV_CANVAS_DEF_H` (macro, line 1416) `#define PV_CANVAS_DEF_H`
-- Depends on: `include/css.h`, `include/dom.h`, `include/html_parse.h`
-- Imported by: `fuzz/fuzz_box_tree.c`, `fuzz/fuzz_dom_debug.c`, `fuzz/fuzz_page_view.c`, `include/box_tree.h`, `include/frame_host.h`, `include/render_doc.h`, `include/tab.h`, `include/video_pick.h`, `src/dom_debug.c`, `src/freedom.c`, `src/page_view_internal.h`, `src/pv_canvas.c`, `src/tab_internal.h`, `tests/test_box_tree.c`, `tests/test_dom_debug.c`, `tests/test_page_view.c`, `tests/test_render_doc.c`
-
-## include/pdf_export.h
-- Doc: pe_paginate: Deterministic pagination: lays the rows (document-space tops + heights, in order)...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `pe_status` (enum, line 33)
-  - `fallback` (function, line 46) `* fallback (PE_ERR_OVERFLOW, out left empty). title == NULL is treated as empty. * Does NOT append the extension...`
-  - `trusted` (function, line 51) `* dir is trusted (chosen by the app from XDG/$HOME);`
-  - `literal` (function, line 52) `* trusted literal (e.g. PE_EXT / PE_EXT_PNG);`
-  - `pe_paginate` (function, line 70) `size_t pe_paginate(const double *tops, const double *heights, size_t n, double page_h, int *out_page, double...`
-  - `FREEDOM_PDF_EXPORT_H` (macro, line 2) `#define FREEDOM_PDF_EXPORT_H`
-  - `PE_NAME_MAX` (macro, line 28) `#define PE_NAME_MAX`
-  - `PE_EXT` (macro, line 29) `#define PE_EXT`
-  - `PE_EXT_PNG` (macro, line 30) `#define PE_EXT_PNG`
-  - `PE_FALLBACK_NAME` (macro, line 31) `#define PE_FALLBACK_NAME`
-- Imported by: `fuzz/fuzz_pdf_export.c`, `gui/bui_window.h`, `src/download.c`, `src/pdf_export.c`, `tests/test_pdf_export.c`
 
 
 Next: [KB_include_p7.md](KB_include_p7.md)

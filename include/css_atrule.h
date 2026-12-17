@@ -16,6 +16,7 @@
 #define CAR_MAX_LAYERS     256    /* distinct named/anonymous layers per sheet */
 #define CAR_LAYER_NAME_MAX 128    /* bytes of a full dotted layer name, exclusive */
 #define CAR_INLINE_SPEC    ((CAR_MAX_LAYERS + 2) << 16)
+#define CAR_LAYER_USER     (CAR_MAX_LAYERS + 16)   /* the user origin (css.h CSS_USER_ORIGIN_AT) */
 
 /* The questions @supports asks the caller's own engine. prop is lowercased and
  * both strings are trimmed and NUL-terminated. Nonzero = supported. */

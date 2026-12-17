@@ -1,10 +1,10 @@
 # `src/url.c`
 
-> Source: [src/url.c:1](../../src/url.c#L1) | language `c` | coverage 22.2% | [API index](../index.md)
+> Source: [src/url.c:1](../../src/url.c#L1) | language `c` | coverage 25.0% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`url_has_scheme`](#url_has_scheme), [`url_is_https`](#url_is_https), [`url_validate_https`](#url_validate_https), [`url_authority_len`](#url_authority_len), [`url_remove_dot_segments`](#url_remove_dot_segments), [`url_resolve_https`](#url_resolve_https), [`assumed`](#assumed), [`url_omnibox`](#url_omnibox), [`url_search_rewrite`](#url_search_rewrite), [`url_extract_userinfo`](#url_extract_userinfo), [`url_is_file`](#url_is_file), [`url_file_path`](#url_file_path), [`url_resolve_file`](#url_resolve_file), [`url_split`](#url_split), [`url_history_target`](#url_history_target), [`url_split_location`](#url_split_location)
+- **Functions:** [`url_has_scheme`](#url_has_scheme), [`url_is_https`](#url_is_https), [`url_validate_https`](#url_validate_https), [`url_authority_len`](#url_authority_len), [`url_remove_dot_segments`](#url_remove_dot_segments), [`url_resolve_https`](#url_resolve_https), [`assumed`](#assumed), [`url_omnibox`](#url_omnibox), [`url_search_rewrite`](#url_search_rewrite), [`url_extract_userinfo`](#url_extract_userinfo), [`url_is_file`](#url_is_file), [`url_file_path`](#url_file_path), [`url_resolve_file`](#url_resolve_file), [`url_split`](#url_split), [`url_history_target`](#url_history_target), [`url_split_location`](#url_split_location), [`url_is_extension`](#url_is_extension), [`url_resolve_extension`](#url_resolve_extension)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source)
 
 ## Call Graph
@@ -28,9 +28,10 @@ flowchart LR
     n_src_url_c__url_resolve_file(["url_resolve_file"])
     n_src_url_c__url_history_target(["url_history_target"])
     n_src_url_c__url_split_location(["url_split_location"])
+    n_src_url_c__url_resolve_extension(["url_resolve_extension"])
+    n_src_url_c__url_is_extension(["url_is_extension"])
     n_gui_bui_tabs_c__strcmp["bui_tabs.strcmp"]
     n_src_css_color_c__strncmp["css_color.strncmp"]
-    n_src_wamr_glue_c__memcpy["wamr_glue.memcpy"]
     n_src_url_c__url_validate_https --> n_src_url_c__url_is_https
     n_src_url_c__url_resolve_https --> n_src_url_c__url_authority_len
     n_src_url_c__url_resolve_https --> n_src_url_c__url_has_scheme
@@ -50,11 +51,11 @@ flowchart LR
     n_src_url_c__url_history_target --> n_src_url_c__url_split
     n_src_url_c__url_history_target --> n_src_url_c__url_validate_https
     n_src_url_c__url_split_location --> n_src_url_c__url_split
+    n_src_url_c__url_resolve_extension --> n_src_url_c__url_has_scheme
+    n_src_url_c__url_resolve_extension --> n_src_url_c__url_is_extension
+    n_src_url_c__url_resolve_extension --> n_src_url_c__url_remove_dot_segments
     n_src_url_c__url_remove_dot_segments -.-> n_gui_bui_tabs_c__strcmp
     n_src_url_c__url_remove_dot_segments -.-> n_src_css_color_c__strncmp
-    n_src_url_c__url_remove_dot_segments -.-> n_src_wamr_glue_c__memcpy
-    n_src_url_c__url_omnibox -.-> n_src_wamr_glue_c__memcpy
-    n_src_url_c__url_search_rewrite -.-> n_src_wamr_glue_c__memcpy
 ```
 
 ## Functions
@@ -83,7 +84,7 @@ NULL => 0.
 
 > **Inherited:** Documentation from [`url_has_scheme`](#url_has_scheme) (include/url.h:46).
 
-*Called by:* [`url_resolve_file`](#url_resolve_file), [`url_resolve_https`](#url_resolve_https)
+*Called by:* [`url_resolve_extension`](#url_resolve_extension), [`url_resolve_file`](#url_resolve_file), [`url_resolve_https`](#url_resolve_https)
 
 ---
 
@@ -189,7 +190,7 @@ url_status url_remove_dot_segments(const char *path, char *out, size_t outsz)
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp), [`strncmp`](src.css_color.c.md#strncmp), [`memcpy`](src.wamr_glue.c.md#memcpy)
 
-*Called by:* [`url_resolve_file`](#url_resolve_file), [`url_resolve_https`](#url_resolve_https)
+*Called by:* [`url_resolve_extension`](#url_resolve_extension), [`url_resolve_file`](#url_resolve_file), [`url_resolve_https`](#url_resolve_https)
 
 ---
 
@@ -472,6 +473,63 @@ url_status url_split_location(const char *url, url_parts *out)
 *Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`url_split`](#url_split)
 
 *Called by:* [`jl_m_hist_target`](src.js_location.c.md#jl_m_hist_target), [`child_load`](src.tab_child.c.md#child_load)
+
+---
+
+<a id="url_is_extension"></a>
+
+### `url_is_extension`
+
+`function` | [src/url.c:718](../../src/url.c#L718)
+
+```c
+int url_is_extension(const char *s)
+```
+
+moz-extension://<id>/path (spec/ext_background.md): an extension page's own package.
+
+1 when s is such a URL with a non-empty authority.
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `s` | `char *` |  |  |
+
+**Returns:** `int`
+
+> **Inherited:** Documentation from [`url_is_extension`](#url_is_extension) (include/url.h:183).
+
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp)
+
+*Called by:* [`url_resolve_extension`](#url_resolve_extension)
+
+---
+
+<a id="url_resolve_extension"></a>
+
+### `url_resolve_extension`
+
+`function` | [src/url.c:725](../../src/url.c#L725)
+
+```c
+url_status url_resolve_extension(const char *base, const char *ref, char *out, size_t outsz)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `base` | `char *` |  |  |
+| `ref` | `char *` |  |  |
+| `out` | `char *` |  |  |
+| `outsz` | `size_t` |  |  |
+
+**Returns:** `url_status`
+
+*Calls:* [`strncmp`](src.css_color.c.md#strncmp), [`url_has_scheme`](#url_has_scheme), [`url_is_extension`](#url_is_extension), [`url_remove_dot_segments`](#url_remove_dot_segments), [`memcpy`](src.wamr_glue.c.md#memcpy)
+
+*Called by:* [`tab_url_resolve`](src.tab_child_js.c.md#tab_url_resolve)
 
 ---
 
