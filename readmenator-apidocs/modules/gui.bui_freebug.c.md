@@ -237,7 +237,7 @@ int freebug_is_open(const browser_window *w)
 
 ### `freebug_panes_invalidate`
 
-`function` | [gui/bui_freebug.c:589](../../gui/bui_freebug.c#L589)
+`function` | [gui/bui_freebug.c:590](../../gui/bui_freebug.c#L590)
 
 ```c
 void freebug_panes_invalidate(browser_window *w)
@@ -257,7 +257,7 @@ A new page (or a dropped worker) makes every fetched panel stale: forget them an
 
 ### `freebug_handle_key`
 
-`function` | [gui/bui_freebug.c:677](../../gui/bui_freebug.c#L677)
+`function` | [gui/bui_freebug.c:678](../../gui/bui_freebug.c#L678)
 
 ```c
 void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, int n, int ctrl, int shift)
@@ -282,7 +282,7 @@ void freebug_handle_key(browser_window *w, xkb_keysym_t sym, const char *utf8, i
 
 ### `freebug_pointer_button`
 
-`function` | [gui/bui_freebug.c:730](../../gui/bui_freebug.c#L730)
+`function` | [gui/bui_freebug.c:731](../../gui/bui_freebug.c#L731)
 
 ```c
 void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button, uint32_t state)
@@ -305,7 +305,7 @@ void freebug_pointer_button(browser_window *w, uint32_t serial, uint32_t button,
 
 ### `freebug_pointer_motion`
 
-`function` | [gui/bui_freebug.c:759](../../gui/bui_freebug.c#L759)
+`function` | [gui/bui_freebug.c:760](../../gui/bui_freebug.c#L760)
 
 ```c
 void freebug_pointer_motion(browser_window *w)
@@ -323,7 +323,7 @@ void freebug_pointer_motion(browser_window *w)
 
 ### `freebug_pointer_axis`
 
-`function` | [gui/bui_freebug.c:781](../../gui/bui_freebug.c#L781)
+`function` | [gui/bui_freebug.c:782](../../gui/bui_freebug.c#L782)
 
 ```c
 void freebug_pointer_axis(browser_window *w, wl_fixed_t value)

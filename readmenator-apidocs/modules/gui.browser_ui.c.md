@@ -480,7 +480,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `flow`
 
-`function` | [gui/browser_ui.c:1367](../../gui/browser_ui.c#L1367)
+`function` | [gui/browser_ui.c:1372](../../gui/browser_ui.c#L1372)
 
 ```c
 * flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player frame drop);
@@ -500,7 +500,7 @@ ui_status ui_run_browser(const char *start_url_arg)
 
 ### `cost`
 
-`function` | [gui/browser_ui.c:1389](../../gui/browser_ui.c#L1389)
+`function` | [gui/browser_ui.c:1394](../../gui/browser_ui.c#L1394)
 
 ```c
 * measured cost (floor 33 ms = the existing ~30 fps ceiling): * cheap pages paint at...

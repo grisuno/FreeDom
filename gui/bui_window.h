@@ -47,6 +47,7 @@
 #include "net_realm.h"
 #include "pdf_export.h"
 #include "prefetch.h"
+#include "webext_store.h"
 #include "prefs.h"
 #include "profile.h"
 #include "cached_fetch.h"
@@ -438,6 +439,7 @@ typedef struct browser_window {
     rdp_caps  caps;     /* per-page render capabilities (images off by default) */
     hb_set   *hosts;    /* /etc/hosts-format blocklist + allowlist; consulted pre-fetch */
     hb_set   *js_hosts; /* js.conf allowlist (HB_LIST_ALLOW): hosts permitted to run JS */
+    wxs_store *webext;  /* the user's WebExtensions, loaded once, read-only (spec/webext.md) */
     int       impersonate_optin; /* user opt-in: FREEDOM_IMPERSONATE=1 or --impersonate (no file) */
     jsp_mode  js_mode;  /* global JS policy (Secure by Default: JSP_ALLOWLIST) */
     nr_config net_cfg;  /* Tor/I2P routing (Privacy by Default: opt-in, off by default) */

@@ -124,83 +124,83 @@ Previous: [KB_gui_p4.md](KB_gui_p4.md)
 - Layer: utility
 - Language: h
 - Symbols:
-  - `ui_input_state` (struct, line 203)
-  - `ui_image` (struct, line 230)
-  - `ui_bg_image` (struct, line 245)
-  - `page_live` (struct, line 268)
-  - `tab_ctx` (struct, line 315)
-  - `browser_window` (struct, line 342)
-  - `sub_defer_item` (struct, line 498)
-  - `win_act` (struct, line 626)
-  - `fip_hit` (struct, line 741)
-  - `tab_page` (struct, line 753)
-  - `repl_edges` (struct, line 785)
-  - `gui_sub_prep` (struct, line 794)
-  - `gui_net_ctx` (struct, line 806)
-  - `fetch_prep` (struct, line 817)
-  - `gui_load` (struct, line 826)
-  - `fetch_job` (struct, line 828)
-  - `gui_load` (struct, line 880)
-  - `ui_hot` (type_alias, line 195) `typedef int ui_hot;`
-  - `bs` (type_alias, line 314) `typedef struct tab_ctx { browser_state bs;`
-  - `addr` (type_alias, line 740) `typedef struct fip_hit { uintptr_t addr;`
-  - `freebug_window` (type_alias, line 750) `typedef struct freebug_window freebug_window;`
-  - `pl` (type_alias, line 785) `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;`
-  - `ln` (type_alias, line 793) `typedef struct gui_sub_prep { ln_result ln;`
-  - `allowlisted` (type_alias, line 817) `typedef struct fetch_prep { int allowlisted;`
-  - `write_fd` (type_alias, line 827) `typedef struct fetch_job { int write_fd;`
-  - `l` (type_alias, line 880) `typedef struct gui_load { pgl_load l;`
-  - `fields` (function, line 260) `* fields (so the 200+ render/event call sites stay unchanged);`
-  - `landed` (function, line 458) `* yet when the document landed (spec/anchor.md);`
-  - `delay` (function, line 475) `* timer delay (tab_page.next_timer_ms);`
-  - `main` (function, line 654) `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
+  - `ui_input_state` (struct, line 204)
+  - `ui_image` (struct, line 231)
+  - `ui_bg_image` (struct, line 246)
+  - `page_live` (struct, line 269)
+  - `tab_ctx` (struct, line 316)
+  - `browser_window` (struct, line 343)
+  - `sub_defer_item` (struct, line 500)
+  - `win_act` (struct, line 628)
+  - `fip_hit` (struct, line 743)
+  - `tab_page` (struct, line 755)
+  - `repl_edges` (struct, line 787)
+  - `gui_sub_prep` (struct, line 796)
+  - `gui_net_ctx` (struct, line 808)
+  - `fetch_prep` (struct, line 819)
+  - `gui_load` (struct, line 828)
+  - `fetch_job` (struct, line 830)
+  - `gui_load` (struct, line 882)
+  - `ui_hot` (type_alias, line 196) `typedef int ui_hot;`
+  - `bs` (type_alias, line 315) `typedef struct tab_ctx { browser_state bs;`
+  - `addr` (type_alias, line 742) `typedef struct fip_hit { uintptr_t addr;`
+  - `freebug_window` (type_alias, line 752) `typedef struct freebug_window freebug_window;`
+  - `pl` (type_alias, line 787) `typedef struct repl_edges { double mt, mr, mb, ml, bt, br, bb, bl, pt, pr, pb, pl;`
+  - `ln` (type_alias, line 795) `typedef struct gui_sub_prep { ln_result ln;`
+  - `allowlisted` (type_alias, line 819) `typedef struct fetch_prep { int allowlisted;`
+  - `write_fd` (type_alias, line 829) `typedef struct fetch_job { int write_fd;`
+  - `l` (type_alias, line 882) `typedef struct gui_load { pgl_load l;`
+  - `fields` (function, line 261) `* fields (so the 200+ render/event call sites stay unchanged);`
+  - `landed` (function, line 460) `* yet when the document landed (spec/anchor.md);`
+  - `delay` (function, line 477) `* timer delay (tab_page.next_timer_ms);`
+  - `main` (function, line 656) `* * Feeder thread: downloads TS segments and writes them to the decoder pipe * so the main (Wayland) thread never...`
   - `FREEDOM_BUI_WINDOW_H` (macro, line 7) `#define FREEDOM_BUI_WINDOW_H`
-  - `UI_TOOLBAR_H` (macro, line 119) `#define UI_TOOLBAR_H`
-  - `UI_MARGIN` (macro, line 120) `#define UI_MARGIN`
-  - `UI_BTN_LEFT` (macro, line 121) `#define UI_BTN_LEFT`
-  - `UI_BTN_MIDDLE` (macro, line 122) `#define UI_BTN_MIDDLE`
-  - `UI_LIST_INDENT` (macro, line 126) `#define UI_LIST_INDENT`
-  - `UI_SCROLLBAR_W` (macro, line 131) `#define UI_SCROLLBAR_W`
-  - `UI_SCROLLBAR_MIN` (macro, line 132) `#define UI_SCROLLBAR_MIN`
-  - `UI_SCROLLBAR_PAD` (macro, line 133) `#define UI_SCROLLBAR_PAD`
-  - `UI_RESIZE_MARGIN` (macro, line 137) `#define UI_RESIZE_MARGIN`
-  - `UI_CURSOR_SIZE` (macro, line 140) `#define UI_CURSOR_SIZE`
-  - `UI_TOAST_PAD` (macro, line 141) `#define UI_TOAST_PAD`
-  - `OMNI_MAX_SUGG` (macro, line 142) `#define OMNI_MAX_SUGG`
-  - `UI_OMNI_ROW_H` (macro, line 143) `#define UI_OMNI_ROW_H`
-  - `UI_TWO_PI` (macro, line 144) `#define UI_TWO_PI`
-  - `UI_PLACEHOLDER_OPACITY` (macro, line 148) `#define UI_PLACEHOLDER_OPACITY`
-  - `UI_FIELD_COLS` (macro, line 151) `#define UI_FIELD_COLS`
-  - `UI_FIELD_AVG_ADVANCE` (macro, line 152) `#define UI_FIELD_AVG_ADVANCE`
-  - `UI_FIELD_MAX_ADVANCE` (macro, line 153) `#define UI_FIELD_MAX_ADVANCE`
-  - `UI_AREA_ROWS` (macro, line 154) `#define UI_AREA_ROWS`
-  - `UI_AREA_SCROLL_W` (macro, line 155) `#define UI_AREA_SCROLL_W`
-  - `UI_FIELD_RADIUS` (macro, line 156) `#define UI_FIELD_RADIUS`
-  - `UI_FIELD_PAD_X` (macro, line 157) `#define UI_FIELD_PAD_X`
-  - `UI_FIELD_PAD_Y` (macro, line 158) `#define UI_FIELD_PAD_Y`
-  - `UI_SELECT_PAD_L` (macro, line 159) `#define UI_SELECT_PAD_L`
-  - `UI_SELECT_ARROW_W` (macro, line 160) `#define UI_SELECT_ARROW_W`
-  - `UI_INPUT_PAD` (macro, line 161) `#define UI_INPUT_PAD`
-  - `UI_CONTROL_FONT` (macro, line 164) `#define UI_CONTROL_FONT`
-  - `UI_INPUT_MEASURE_W` (macro, line 170) `#define UI_INPUT_MEASURE_W`
-  - `UI_INPUT_WIDTH` (macro, line 171) `#define UI_INPUT_WIDTH`
-  - `UI_BUTTON_HPAD` (macro, line 172) `#define UI_BUTTON_HPAD`
-  - `UI_FORM_FIELDS_MAX` (macro, line 173) `#define UI_FORM_FIELDS_MAX`
-  - `UI_UNDERLINE_OFFSET` (macro, line 178) `#define UI_UNDERLINE_OFFSET`
-  - `UI_UNDERLINE_THICK` (macro, line 179) `#define UI_UNDERLINE_THICK`
-  - `UI_STRIKE_OFFSET` (macro, line 180) `#define UI_STRIKE_OFFSET`
-  - `UI_OVERLINE_OFFSET` (macro, line 181) `#define UI_OVERLINE_OFFSET`
-  - `UI_SLICE_MAX` (macro, line 185) `#define UI_SLICE_MAX`
-  - `AA_QUEUE_MAX` (macro, line 189) `#define AA_QUEUE_MAX`
-  - `UI_HOT_NONE` (macro, line 196) `#define UI_HOT_NONE`
-  - `UI_HOT_PART` (macro, line 197) `#define UI_HOT_PART(h)`
-  - `UI_HOT_TAB` (macro, line 198) `#define UI_HOT_TAB(h)`
-  - `UI_IMAGE_MAX_BODY` (macro, line 211) `#define UI_IMAGE_MAX_BODY`
-  - `UI_MAX_TABS` (macro, line 256) `#define UI_MAX_TABS`
-  - `UI_READER_COLUMN_W` (macro, line 762) `#define UI_READER_COLUMN_W`
-  - `JS_NAV_MAX` (macro, line 875) `#define JS_NAV_MAX`
-  - `HIST_STEP_DEPTH_MAX` (macro, line 877) `#define HIST_STEP_DEPTH_MAX`
-- Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/audio_sink.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/mse_player.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
+  - `UI_TOOLBAR_H` (macro, line 120) `#define UI_TOOLBAR_H`
+  - `UI_MARGIN` (macro, line 121) `#define UI_MARGIN`
+  - `UI_BTN_LEFT` (macro, line 122) `#define UI_BTN_LEFT`
+  - `UI_BTN_MIDDLE` (macro, line 123) `#define UI_BTN_MIDDLE`
+  - `UI_LIST_INDENT` (macro, line 127) `#define UI_LIST_INDENT`
+  - `UI_SCROLLBAR_W` (macro, line 132) `#define UI_SCROLLBAR_W`
+  - `UI_SCROLLBAR_MIN` (macro, line 133) `#define UI_SCROLLBAR_MIN`
+  - `UI_SCROLLBAR_PAD` (macro, line 134) `#define UI_SCROLLBAR_PAD`
+  - `UI_RESIZE_MARGIN` (macro, line 138) `#define UI_RESIZE_MARGIN`
+  - `UI_CURSOR_SIZE` (macro, line 141) `#define UI_CURSOR_SIZE`
+  - `UI_TOAST_PAD` (macro, line 142) `#define UI_TOAST_PAD`
+  - `OMNI_MAX_SUGG` (macro, line 143) `#define OMNI_MAX_SUGG`
+  - `UI_OMNI_ROW_H` (macro, line 144) `#define UI_OMNI_ROW_H`
+  - `UI_TWO_PI` (macro, line 145) `#define UI_TWO_PI`
+  - `UI_PLACEHOLDER_OPACITY` (macro, line 149) `#define UI_PLACEHOLDER_OPACITY`
+  - `UI_FIELD_COLS` (macro, line 152) `#define UI_FIELD_COLS`
+  - `UI_FIELD_AVG_ADVANCE` (macro, line 153) `#define UI_FIELD_AVG_ADVANCE`
+  - `UI_FIELD_MAX_ADVANCE` (macro, line 154) `#define UI_FIELD_MAX_ADVANCE`
+  - `UI_AREA_ROWS` (macro, line 155) `#define UI_AREA_ROWS`
+  - `UI_AREA_SCROLL_W` (macro, line 156) `#define UI_AREA_SCROLL_W`
+  - `UI_FIELD_RADIUS` (macro, line 157) `#define UI_FIELD_RADIUS`
+  - `UI_FIELD_PAD_X` (macro, line 158) `#define UI_FIELD_PAD_X`
+  - `UI_FIELD_PAD_Y` (macro, line 159) `#define UI_FIELD_PAD_Y`
+  - `UI_SELECT_PAD_L` (macro, line 160) `#define UI_SELECT_PAD_L`
+  - `UI_SELECT_ARROW_W` (macro, line 161) `#define UI_SELECT_ARROW_W`
+  - `UI_INPUT_PAD` (macro, line 162) `#define UI_INPUT_PAD`
+  - `UI_CONTROL_FONT` (macro, line 165) `#define UI_CONTROL_FONT`
+  - `UI_INPUT_MEASURE_W` (macro, line 171) `#define UI_INPUT_MEASURE_W`
+  - `UI_INPUT_WIDTH` (macro, line 172) `#define UI_INPUT_WIDTH`
+  - `UI_BUTTON_HPAD` (macro, line 173) `#define UI_BUTTON_HPAD`
+  - `UI_FORM_FIELDS_MAX` (macro, line 174) `#define UI_FORM_FIELDS_MAX`
+  - `UI_UNDERLINE_OFFSET` (macro, line 179) `#define UI_UNDERLINE_OFFSET`
+  - `UI_UNDERLINE_THICK` (macro, line 180) `#define UI_UNDERLINE_THICK`
+  - `UI_STRIKE_OFFSET` (macro, line 181) `#define UI_STRIKE_OFFSET`
+  - `UI_OVERLINE_OFFSET` (macro, line 182) `#define UI_OVERLINE_OFFSET`
+  - `UI_SLICE_MAX` (macro, line 186) `#define UI_SLICE_MAX`
+  - `AA_QUEUE_MAX` (macro, line 190) `#define AA_QUEUE_MAX`
+  - `UI_HOT_NONE` (macro, line 197) `#define UI_HOT_NONE`
+  - `UI_HOT_PART` (macro, line 198) `#define UI_HOT_PART(h)`
+  - `UI_HOT_TAB` (macro, line 199) `#define UI_HOT_TAB(h)`
+  - `UI_IMAGE_MAX_BODY` (macro, line 212) `#define UI_IMAGE_MAX_BODY`
+  - `UI_MAX_TABS` (macro, line 257) `#define UI_MAX_TABS`
+  - `UI_READER_COLUMN_W` (macro, line 764) `#define UI_READER_COLUMN_W`
+  - `JS_NAV_MAX` (macro, line 877) `#define JS_NAV_MAX`
+  - `HIST_STEP_DEPTH_MAX` (macro, line 879) `#define HIST_STEP_DEPTH_MAX`
+- Depends on: `gui/browser_ui_internal.h`, `include/about_page.h`, `include/anchor.h`, `include/app_menu.h`, `include/audio_sink.h`, `include/block_flow.h`, `include/box_blur.h`, `include/box_hit.h`, `include/box_style.h`, `include/box_tree.h`, `include/browser.h`, `include/cached_fetch.h`, `include/compositor.h`, `include/css.h`, `include/css_color.h`, `include/css_gradient.h`, `include/css_mask.h`, `include/css_values.h`, `include/data_url.h`, `include/doc_title.h`, `include/download.h`, `include/exact_key.h`, `include/fb_cmdline.h`, `include/fb_panes.h`, `include/find_text.h`, `include/form.h`, `include/frame_broker.h`, `include/frame_clock.h`, `include/frame_host.h`, `include/freebug.h`, `include/group_index.h`, `include/hls.h`, `include/host_conf.h`, `include/hostblock.h`, `include/hostedit.h`, `include/identity.h`, `include/image_decode.h`, `include/image_loader.h`, `include/img_memo.h`, `include/interp.h`, `include/js_policy.h`, `include/lazy_load.h`, `include/link_nav.h`, `include/mask_cache.h`, `include/media_decoder.h`, `include/media_frames.h`, `include/mse_player.h`, `include/msg_port.h`, `include/nav_token.h`, `include/net_realm.h`, `include/page_load.h`, `include/pdf_export.h`, `include/popup_link.h`, `include/prefetch.h`, `include/prefs.h`, `include/profile.h`, `include/render_doc.h`, `include/render_policy.h`, `include/request_policy.h`, `include/scroll_req.h`, `include/secure_fetch.h`, `include/settings_page.h`, `include/shm_slots.h`, `include/smooth_scroll.h`, `include/svg_paint.h`, `include/svg_render.h`, `include/tab.h`, `include/table_layout.h`, `include/text_case.h`, `include/text_shape.h`, `include/textfield.h`, `include/tls_impersonate.h`, `include/ui.h`, `include/url.h`, `include/video_controls.h`, `include/video_pick.h`, `include/web_storage.h`, `include/webcaps.h`, `include/webext_store.h`, `include/webfont.h`, `include/webfont_load.h`, `include/wl_guard.h`, `include/ws_hub.h`, `include/zoom.h`
 - Imported by: `gui/bui_layout.h`
 
 ## gui/freedom_view.c

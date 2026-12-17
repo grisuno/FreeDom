@@ -117,6 +117,8 @@ int compute_page_js(const browser_window *w);
 int page_trusted(const browser_window *w);
 wc_caps page_wc(const browser_window *w);
 void seed_session_cookies(tab *t, int trusted, const char *url);
+/* The user's WebExtension content scripts for a top document at url (spec/webext.md). */
+void gui_seed_extensions(browser_window *w, tab *t, const char *url);
 void seed_local_storage(browser_window *w, tab *t, int trusted);
 void collect_local_storage(browser_window *w, const tab_page *page);
 void live_release(page_live *l);

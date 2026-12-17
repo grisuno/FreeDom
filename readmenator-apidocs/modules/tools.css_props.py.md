@@ -50,7 +50,7 @@ def cstr(s)
 |---|---|---|---|
 | `s` |  |  |  |
 
-*Called by:* [`main`](#main)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput), [`main`](#main)
 
 ---
 

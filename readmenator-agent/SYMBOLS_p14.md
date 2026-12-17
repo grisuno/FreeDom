@@ -3,6 +3,89 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `n_pkcs8_enc` | function | `src/js_crypto.c:251` | `static JSValue n_pkcs8_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
+| `n_random` | function | `src/js_crypto.c:43` | `static JSValue n_random(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
+| `n_spki_dec` | function | `src/js_crypto.c:237` | `static JSValue n_spki_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
+| `n_spki_enc` | function | `src/js_crypto.c:224` | `static JSValue n_spki_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
+| `scratch` | function | `src/js_crypto.c:135` | `static uint8_t *scratch(JSContext *ctx, size_t n, size_t slack)` |
+| `to_int` | function | `src/js_crypto.c:31` | `static int to_int(JSContext *ctx, JSValueConst v, int lo, int hi, int *out)` |
+| `JCS_COMPUTED` | macro | `src/js_css_props.inc:2` | `#define JCS_COMPUTED` |
+| `JCS_NPROTO` | macro | `src/js_css_props.inc:1540` | `#define JCS_NPROTO` |
+| `JCS_PROTO` | macro | `src/js_css_props.inc:387` | `#define JCS_PROTO` |
+| `JCS_PROTO_NAMES` | macro | `src/js_css_props.inc:1541` | `#define JCS_PROTO_NAMES` |
+| `jcso_accessors` | function | `src/js_cssom.c:168` | `static int jcso_accessors(JSContext *ctx, JSValueConst sp, JSValueConst pget, JSValueConst pset)` |
+| `jcso_install` | function | `src/js_cssom.c:192` | `int jcso_install(js_context *jc)` |
+| `jcso_prop` | function | `src/js_cssom.c:159` | `static JSValue jcso_prop(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv, int mag...` |
+| `jcso_ua_display` | function | `src/js_cssom.c:150` | `static JSValue jcso_ua_display(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)` |
+| `jdce_install` | function | `src/js_custom_elements.c:213` | `int jdce_install(JSContext *ctx)` |
+| `FREEDOM_JS_CUSTOM_ELEMENTS_H` | macro | `src/js_custom_elements.h:2` | `#define FREEDOM_JS_CUSTOM_ELEMENTS_H` |
+| `jdce_install` | function | `src/js_custom_elements.h:9` | `int jdce_install(JSContext *ctx);` |
+| `jda_flag` | function | `src/js_doc_all.c:47` | `static JSValue jda_flag(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)` |
+| `jda_install` | function | `src/js_doc_all.c:53` | `int jda_install(js_context *jc)` |
+| `JD_COMPUTED_VALUE_MAX` | macro | `src/js_dom.c:442` | `#define JD_COMPUTED_VALUE_MAX` |
+| `JD_QSA_INLINE` | macro | `src/js_dom.c:524` | `#define JD_QSA_INLINE` |
+| `_GNU_SOURCE` | macro | `src/js_dom.c:10` | `#define _GNU_SOURCE` |
+| `attrNames` | function | `src/js_dom.c:768` | `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so      * a missing '...` |
+| `cancels` | function | `src/js_dom.c:1554` | `* cancels (HTML 4.10.5.4 legacy pre-activation);` |
+| `context` | function | `src/js_dom.c:1024` | `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...` |
+| `empty` | function | `src/js_dom.c:1573` | `* inert: DOM interface constructors are empty (instanceof yields false, harmless);` |
+| `enough` | function | `src/js_dom.c:1172` | `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...` |
+| `fails` | function | `src/js_dom.c:2141` | `* cap is reached or an allocation fails (caller stops), else 0. */ static int cb_append(char **bu...` |
+| `geometry` | function | `src/js_dom.c:1575` | `* constant geometry (zero real leak);` |
+| `jd_flush_custom_elements` | function | `src/js_dom.c:2127` | `void jd_flush_custom_elements(js_context *ctx)` |
+| `jd_freeze_mutators` | function | `src/js_dom.c:662` | `static int jd_freeze_mutators(JSContext *jsctx)` |
+| `jd_get_cookies` | function | `src/js_dom.c:2312` | `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)` |
+| `jd_handle` | function | `src/js_dom.c:42` | `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out)` |
+| `jd_handle_or_null` | function | `src/js_dom.c:49` | `JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)` |
+| `jd_idx` | function | `src/js_dom.c:33` | `dom_index *jd_idx(JSContext *ctx)` |
+| `jd_install` | function | `src/js_dom.c:2032` | `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)` |
+| `jd_install_console` | function | `src/js_dom.c:2255` | `jd_status jd_install_console(js_context *ctx, fb_buffer *log)` |
+| `jd_is_mutator` | function | `src/js_dom.c:656` | `static int jd_is_mutator(const char *name)` |
+| `jd_method` | struct | `src/js_dom.c:491` | `` |
+| `jd_opaque_get` | function | `src/js_dom.c:29` | `jd_opaque *jd_opaque_get(JSContext *ctx)` |
+| `jd_query_list` | function | `src/js_dom.c:72` | `static JSValue jd_query_list(JSContext *ctx, JSValueConst arg, int by_class)` |
+| `jd_rebind` | function | `src/js_dom.c:2117` | `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)` |
+| `jd_set_computed` | function | `src/js_dom.c:2335` | `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)` |
+| `jd_set_cookies` | function | `src/js_dom.c:2292` | `jd_status jd_set_cookies(js_context *ctx, const char *cookies)` |
+| `jd_set_geometry` | function | `src/js_dom.c:2346` | `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)` |
+| `js_env` | function | `src/js_dom.c:1581` | `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the  * document shim (uses...` |
+| `line` | function | `src/js_dom.c:1058` | `* Array apart in one line (Array.isArray, toString tag, `instanceof NodeList`). */ " var NLN=new WeakMap();` |
+| `m_append_child` | function | `src/js_dom.c:266` | `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,                             ...` |
+| `m_attr_names` | function | `src/js_dom.c:585` | `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,                             in...` |
+| `m_child_node` | function | `src/js_dom.c:161` | `static JSValue m_child_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_clone_node` | function | `src/js_dom.c:308` | `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_closest` | function | `src/js_dom.c:573` | `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,                          int argc...` |
+| `m_computed` | function | `src/js_dom.c:448` | `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_create_char` | function | `src/js_dom.c:176` | `static JSValue m_create_char(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_create_element` | function | `src/js_dom.c:254` | `static JSValue m_create_element(JSContext *ctx, JSValueConst this_val,                           ...` |
+| `m_first_child` | function | `src/js_dom.c:145` | `static JSValue m_first_child(JSContext *ctx, JSValueConst this_val,                              ...` |
+| `m_get_attribute` | function | `src/js_dom.c:124` | `static JSValue m_get_attribute(JSContext *ctx, JSValueConst this_val,                            ...` |
+| `m_get_by_class` | function | `src/js_dom.c:108` | `static JSValue m_get_by_class(JSContext *ctx, JSValueConst this_val,                             ...` |
+| `m_get_by_tag` | function | `src/js_dom.c:102` | `static JSValue m_get_by_tag(JSContext *ctx, JSValueConst this_val,                             in...` |
+| `m_get_element_by_id` | function | `src/js_dom.c:61` | `static JSValue m_get_element_by_id(JSContext *ctx, JSValueConst this_val,                        ...` |
+| `m_get_inner_html` | function | `src/js_dom.c:383` | `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,                           ...` |
+| `m_get_title` | function | `src/js_dom.c:233` | `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,                            int ...` |
+| `m_insert_before` | function | `src/js_dom.c:318` | `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,                            ...` |
+| `m_matches` | function | `src/js_dom.c:561` | `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,                          int argc...` |
+| `m_move_children` | function | `src/js_dom.c:277` | `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_next_sibling` | function | `src/js_dom.c:190` | `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,                             ...` |
+| `m_node_count` | function | `src/js_dom.c:55` | `static JSValue m_node_count(JSContext *ctx, JSValueConst this_val,                             in...` |
+| `m_node_kind` | function | `src/js_dom.c:154` | `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_parent` | function | `src/js_dom.c:137` | `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,                         int argc, ...` |
+| `m_precedes` | function | `src/js_dom.c:198` | `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,                           int ar...` |
+| `m_query_selector` | function | `src/js_dom.c:500` | `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,                           ...` |
+| `m_query_selector_all` | function | `src/js_dom.c:527` | `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,                       ...` |
+| `m_rect` | function | `src/js_dom.c:425` | `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_remove_attribute` | function | `src/js_dom.c:355` | `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,                         ...` |
+| `m_remove_child` | function | `src/js_dom.c:330` | `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,                             ...` |
+| `m_sel_ok` | function | `src/js_dom.c:514` | `static JSValue m_sel_ok(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_set_attribute` | function | `src/js_dom.c:339` | `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,                            ...` |
+| `m_set_defined` | function | `src/js_dom.c:300` | `static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_set_inner_html` | function | `src/js_dom.c:367` | `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,                           ...` |
+| `m_set_text` | function | `src/js_dom.c:219` | `static JSValue m_set_text(JSContext *ctx, JSValueConst this_val,                           int ar...` |
+| `m_set_title` | function | `src/js_dom.c:241` | `static JSValue m_set_title(JSContext *ctx, JSValueConst this_val,                            int ...` |
+| `m_sibling_node` | function | `src/js_dom.c:168` | `static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
+| `m_tag_name` | function | `src/js_dom.c:114` | `static JSValue m_tag_name(JSContext *ctx, JSValueConst this_val,                           int ar...` |
 | `m_take_template` | function | `src/js_dom.c:291` | `static JSValue m_take_template(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
 | `m_text_content` | function | `src/js_dom.c:209` | `static JSValue m_text_content(JSContext *ctx, JSValueConst this_val,                             ...` |
 | `ms` | function | `src/js_dom.c:1329` | `* due is the remaining virtual ms (the trusted parent advances the clock via * OP_TICK -> __tickTimers(elapsed);` |
@@ -329,6 +412,37 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 | `st_of` | function | `src/js_webgl.c:35` | `static jgl_state *st_of(JSValueConst v)` |
 | `stream_of` | function | `src/js_webgl.c:37` | `static jgl_stream *stream_of(JSContext *ctx, jgl_state *st, JSValueConst id)` |
 | `FREEDOM_JS_WEBGL_CONSTS_H` | macro | `src/js_webgl_consts.h:3` | `#define FREEDOM_JS_WEBGL_CONSTS_H` |
+| `arena_put` | function | `src/json_lite.c:47` | `static int arena_put(jsl_doc *d, const char *b, size_t len)` |
+| `at` | function | `src/json_lite.c:312` | `static const jsl_node *at(const jsl_doc *d, int node)` |
+| `grow` | function | `src/json_lite.c:34` | `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)` |
+| `hex4` | function | `src/json_lite.c:105` | `static int hex4(parser *p, uint32_t *out)` |
+| `jsl_at` | function | `src/json_lite.c:341` | `int jsl_at(const jsl_doc *d, int node, size_t i)` |
+| `jsl_doc` | struct | `src/json_lite.c:20` | `` |
+| `jsl_free` | function | `src/json_lite.c:459` | `void jsl_free(jsl_doc *d)` |
+| `jsl_get` | function | `src/json_lite.c:357` | `int jsl_get(const jsl_doc *d, int node, const char *key)` |
+| `jsl_get_str` | function | `src/json_lite.c:369` | `const char *jsl_get_str(const jsl_doc *d, int node, const char *key)` |
+| `jsl_key_at` | function | `src/json_lite.c:349` | `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len)` |
+| `jsl_len` | function | `src/json_lite.c:336` | `size_t jsl_len(const jsl_doc *d, int node)` |
+| `jsl_node` | struct | `src/json_lite.c:9` | `` |
+| `jsl_num` | function | `src/json_lite.c:331` | `double jsl_num(const jsl_doc *d, int node)` |
+| `jsl_parse` | function | `src/json_lite.c:301` | `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags)` |
+| `jsl_root` | function | `src/json_lite.c:317` | `int jsl_root(const jsl_doc *d)` |
+| `jsl_str` | function | `src/json_lite.c:324` | `const char *jsl_str(const jsl_doc *d, int node, size_t *len)` |
+| `jsl_type_of` | function | `src/json_lite.c:319` | `jsl_type jsl_type_of(const jsl_doc *d, int node)` |
+| `jsl_write` | function | `src/json_lite.c:418` | `char *jsl_write(const jsl_doc *d, int node, size_t *len)` |
+| `lit` | function | `src/json_lite.c:210` | `static int lit(parser *p, const char *w)` |
+| `new_node` | function | `src/json_lite.c:55` | `static int new_node(jsl_doc *d, jsl_type t, int parent)` |
+| `parse_number` | function | `src/json_lite.c:178` | `static int parse_number(parser *p, double *out)` |
+| `parse_string` | function | `src/json_lite.c:122` | `static int parse_string(parser *p, size_t *off, size_t *len)` |
+| `parse_value` | function | `src/json_lite.c:218` | `static int parse_value(parser *p)` |
+| `parser` | struct | `src/json_lite.c:27` | `` |
+| `put_utf8` | function | `src/json_lite.c:90` | `static int put_utf8(jsl_doc *d, uint32_t cp)` |
+| `skip_ws` | function | `src/json_lite.c:72` | `static void skip_ws(parser *p)` |
+| `type` | type_alias | `src/json_lite.c:8` | `typedef struct jsl_node { jsl_type type;` |
+| `wbuf` | struct | `src/json_lite.c:377` | `` |
+| `wnum` | function | `src/json_lite.c:410` | `static void wnum(wbuf *w, double v)` |
+| `wput` | function | `src/json_lite.c:379` | `static void wput(wbuf *w, const char *s, size_t len)` |
+| `wstr` | function | `src/json_lite.c:388` | `static void wstr(wbuf *w, const char *s, size_t len)` |
 | `append_seg` | function | `src/link_nav.c:86` | `static int append_seg(char *body, size_t bodysz, size_t *blen,                       const char *...` |
 | `ci_prefix` | function | `src/link_nav.c:38` | `static int ci_prefix(const char *s, const char *prefix)` |
 | `classify_block` | function | `src/link_nav.c:62` | `static ln_block_reason classify_block(const char *ref)` |
@@ -382,119 +496,5 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 | `OSSL_KDF_PARAM_ARGON2_MEMCOST` | macro | `src/local_store.c:42` | `#define OSSL_KDF_PARAM_ARGON2_MEMCOST` |
 | `OSSL_KDF_PARAM_THREADS` | macro | `src/local_store.c:31` | `#define OSSL_KDF_PARAM_THREADS` |
 | `OSSL_KDF_PARAM_THREADS` | macro | `src/local_store.c:45` | `#define OSSL_KDF_PARAM_THREADS` |
-| `_GNU_SOURCE` | macro | `src/local_store.c:13` | `#define _GNU_SOURCE` |
-| `aead_decrypt` | function | `src/local_store.c:143` | `static ls_status aead_decrypt(const EVP_CIPHER *cipher, const uint8_t *key,                      ...` |
-| `aead_encrypt` | function | `src/local_store.c:117` | `static ls_status aead_encrypt(const EVP_CIPHER *cipher, const uint8_t *key,                      ...` |
-| `argon2id_derive` | function | `src/local_store.c:79` | `static ls_status argon2id_derive(const uint8_t *pass, size_t pass_len,                           ...` |
-| `cipher_for` | function | `src/local_store.c:69` | `static const EVP_CIPHER *cipher_for(ls_aead aead)` |
-| `decrypt_blob` | function | `src/local_store.c:208` | `static ls_status decrypt_blob(const uint8_t *key, const uint8_t *blob, size_t blob_len,          ...` |
-| `ls_derive_key` | function | `src/local_store.c:108` | `ls_status ls_derive_key(const uint8_t *passphrase, size_t pass_len,                         const...` |
-| `ls_free` | function | `src/local_store.c:304` | `void ls_free(uint8_t *buf, size_t len)` |
-| `ls_open` | function | `src/local_store.c:252` | `ls_status ls_open(const uint8_t key[LS_KEY_LEN],                   const uint8_t *blob, size_t bl...` |
-| `ls_open_passphrase` | function | `src/local_store.c:284` | `ls_status ls_open_passphrase(const uint8_t *passphrase, size_t pass_len,                         ...` |
-| `ls_seal` | function | `src/local_store.c:239` | `ls_status ls_seal(const uint8_t key[LS_KEY_LEN], ls_aead aead,                   const uint8_t *p...` |
-| `ls_seal_passphrase` | function | `src/local_store.c:263` | `ls_status ls_seal_passphrase(const uint8_t *passphrase, size_t pass_len, ls_aead aead,           ...` |
-| `seal_core` | function | `src/local_store.c:171` | `static ls_status seal_core(const uint8_t *key, ls_aead aead, uint8_t kdf_id,                     ...` |
-| `drop` | function | `src/mask_cache.c:28` | `static void drop(mkc_cache *c, mkc_entry *e)` |
-| `find` | function | `src/mask_cache.c:36` | `static mkc_entry *find(mkc_cache *c, const mkc_key *k)` |
-| `key` | type_alias | `src/mask_cache.c:7` | `typedef struct mkc_entry { mkc_key key;` |
-| `key_eq` | function | `src/mask_cache.c:22` | `static int key_eq(const mkc_key *a, const mkc_key *b)` |
-| `mkc_bytes` | function | `src/mask_cache.c:111` | `size_t mkc_bytes(const mkc_cache *c)` |
-| `mkc_cache` | struct | `src/mask_cache.c:15` | `` |
-| `mkc_clear` | function | `src/mask_cache.c:60` | `void mkc_clear(mkc_cache *c)` |
-| `mkc_count` | function | `src/mask_cache.c:113` | `size_t mkc_count(const mkc_cache *c)` |
-| `mkc_entry` | struct | `src/mask_cache.c:7` | `` |
-| `mkc_free` | function | `src/mask_cache.c:65` | `void mkc_free(mkc_cache *c)` |
-| `mkc_get` | function | `src/mask_cache.c:72` | `const unsigned char *mkc_get(mkc_cache *c, const mkc_key *k, int *stride)` |
-| `mkc_new` | function | `src/mask_cache.c:49` | `mkc_cache *mkc_new(size_t byte_budget, size_t max_entries)` |
-| `mkc_put` | function | `src/mask_cache.c:81` | `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride)` |
-| `oldest` | function | `src/mask_cache.c:42` | `static mkc_entry *oldest(mkc_cache *c)` |
-| `MCV_ALIGN` | macro | `src/media_convert.c:11` | `#define MCV_ALIGN` |
-| `MCV_BGRA_BYTES` | macro | `src/media_convert.c:12` | `#define MCV_BGRA_BYTES` |
-| `MCV_S16_MAX` | macro | `src/media_convert.c:13` | `#define MCV_S16_MAX` |
-| `dim_ok` | function | `src/media_convert.c:15` | `static int dim_ok(int v)` |
-| `mcv_audio` | function | `src/media_convert.c:55` | `void mcv_audio(const AVFrame *f, uint8_t *dst, int channels)` |
-| `mcv_pcm_bytes` | function | `src/media_convert.c:43` | `size_t mcv_pcm_bytes(int samples, int channels)` |
-| `mcv_video` | function | `src/media_convert.c:26` | `int mcv_video(struct SwsContext **sws, const AVFrame *f, uint8_t *dst, int w, int h)` |
-| `mcv_video_bytes` | function | `src/media_convert.c:21` | `size_t mcv_video_bytes(int w, int h)` |
-| `row_stride` | function | `src/media_convert.c:17` | `static size_t row_stride(int w)` |
-| `to_s16` | function | `src/media_convert.c:48` | `static int16_t to_s16(float v)` |
-| `_POSIX_C_SOURCE` | macro | `src/media_decoder.c:23` | `#define _POSIX_C_SOURCE` |
-| `av_rescale_q` | function | `src/media_decoder.c:252` | `return av_rescale_q(f->pts, tb, (AVRational)` |
-| `decode_segment` | function | `src/media_decoder.c:303` | `static int decode_segment(decoder_ctx *dc, const uint8_t *data, size_t len)` |
-| `decoder_close` | function | `src/media_decoder.c:150` | `static void decoder_close(decoder_ctx *dc)` |
-| `decoder_confine` | function | `src/media_decoder.c:434` | `static int decoder_confine(void)` |
-| `decoder_ctx` | struct | `src/media_decoder.c:124` | `` |
-| `decoder_init` | function | `src/media_decoder.c:189` | `static int decoder_init(decoder_ctx *dc, const uint8_t *data, size_t len)` |
-| `drain` | function | `src/media_decoder.c:397` | `static void drain(decoder_ctx *dc)` |
-| `dropped` | function | `src/media_decoder.c:388` | `* the codec in permanent EOF state: every segment after the first decoded * one was silently dropped ("plays a...` |
-| `fd` | function | `src/media_decoder.c:531` | `* prevent the Wayland display fd (inherited from the parent) from * surviving the exec. An inherited Wayland fd...` |
-| `frame_pts_us` | function | `src/media_decoder.c:250` | `static int64_t frame_pts_us(const AVFrame *f, AVRational tb, int64_t fallback)` |
-| `media_decoder_run` | function | `src/media_decoder.c:446` | `void media_decoder_run(int out_fd, int cmd_fd)` |
-| `media_decoder_spawn` | function | `src/media_decoder.c:511` | `int media_decoder_spawn(pid_t *pid, int *out_fd, int *cmd_fd)` |
-| `mem_close` | function | `src/media_decoder.c:89` | `static void mem_close(AVFormatContext **f)` |
-| `mem_open` | function | `src/media_decoder.c:97` | `static AVFormatContext *mem_open(const uint8_t *data, size_t len)` |
-| `mem_pb_free` | function | `src/media_decoder.c:81` | `static void mem_pb_free(AVIOContext *pb)` |
-| `mem_read` | function | `src/media_decoder.c:58` | `static int mem_read(void *o, uint8_t *buf, int n)` |
-| `mem_seek` | function | `src/media_decoder.c:68` | `static int64_t mem_seek(void *o, int64_t off, int whence)` |
-| `mem_src` | struct | `src/media_decoder.c:56` | `` |
-| `out_fd` | type_alias | `src/media_decoder.c:123` | `typedef struct decoder_ctx { int out_fd;` |
-| `restart` | function | `src/media_decoder.c:417` | `static void restart(decoder_ctx *dc)` |
-| `send_audio_frame` | function | `src/media_decoder.c:280` | `static void send_audio_frame(decoder_ctx *dc, int64_t pts_us)` |
-| `send_error` | function | `src/media_decoder.c:46` | `static void send_error(int fd, const char *msg)` |
-| `send_video_frame` | function | `src/media_decoder.c:262` | `static void send_video_frame(decoder_ctx *dc, int64_t pts_us)` |
-| `shifted` | function | `src/media_decoder.c:256` | `static int64_t shifted(int64_t pts_us, int64_t by_us)` |
-| `video_init` | function | `src/media_decoder.c:166` | `static int video_init(decoder_ctx *dc)` |
-| `frame_bytes` | function | `src/media_frames.c:20` | `static size_t frame_bytes(uint32_t w, uint32_t h)` |
-| `mf_admit` | function | `src/media_frames.c:22` | `int mf_admit(const mf_set *s, int64_t pts_us, uint32_t w, uint32_t h)` |
-| `mf_at` | function | `src/media_frames.c:40` | `int mf_at(const mf_set *s, int64_t t_us)` |
-| `mf_free` | function | `src/media_frames.c:14` | `void mf_free(mf_set *s)` |
-| `mf_init` | function | `src/media_frames.c:10` | `void mf_init(mf_set *s)` |
-| `mf_push` | function | `src/media_frames.c:32` | `int mf_push(mf_set *s, int64_t pts_us, uint32_t w, uint32_t h, uint8_t *argb)` |
-| `mf_read` | function | `src/media_frames.c:63` | `int mf_read(mf_io_fn rd, void *ctx, mf_set *out)` |
-| `mf_write` | function | `src/media_frames.c:48` | `int mf_write(mf_io_fn wr, void *ctx, const mf_set *s)` |
-| `_GNU_SOURCE` | macro | `src/media_frames_run.c:6` | `#define _GNU_SOURCE` |
-| `collect` | function | `src/media_frames_run.c:60` | `static void collect(int fd, mf_set *out, int64_t deadline)` |
-| `mf_decode_media` | function | `src/media_frames_run.c:93` | `int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out)` |
-| `now_ms` | function | `src/media_frames_run.c:20` | `static int64_t now_ms(void)` |
-| `rd_until` | function | `src/media_frames_run.c:27` | `static int rd_until(int fd, void *dst, size_t n, int64_t deadline)` |
-| `wr_all` | function | `src/media_frames_run.c:48` | `static int wr_all(int fd, const void *src, size_t n)` |
-| `be32` | function | `src/media_probe.c:9` | `static uint32_t be32(const uint8_t *p)` |
-| `be64` | function | `src/media_probe.c:12` | `static uint64_t be64(const uint8_t *p)` |
-| `boxes` | type_alias | `src/media_probe.c:13` | `typedef struct walk { int boxes;` |
-| `ebml_float` | function | `src/media_probe.c:107` | `static double ebml_float(const uint8_t *p, size_t n)` |
-| `ebml_uint` | function | `src/media_probe.c:101` | `static uint64_t ebml_uint(const uint8_t *p, size_t n)` |
-| `is_mp4` | function | `src/media_probe.c:77` | `static int is_mp4(const uint8_t *d, size_t n)` |
-| `mkv` | struct | `src/media_probe.c:113` | `` |
-| `mkv_walk` | function | `src/media_probe.c:115` | `static void mkv_walk(walk *wk, mkv *m, const uint8_t *p, size_t n, int depth,                    ...` |
-| `mp4_walk` | function | `src/media_probe.c:28` | `static void mp4_walk(walk *wk, const uint8_t *p, size_t n, int depth, uint32_t *tw, uint32_t *th,...` |
-| `mpr_probe` | function | `src/media_probe.c:161` | `mpr_status mpr_probe(const uint8_t *data, size_t len, mpr_info *out)` |
-| `scale` | type_alias | `src/media_probe.c:112` | `typedef struct mkv { uint64_t scale;` |
-| `set_dims` | function | `src/media_probe.c:19` | `static void set_dims(mpr_info *o, uint32_t w, uint32_t h)` |
-| `set_duration` | function | `src/media_probe.c:16` | `static void set_duration(mpr_info *o, double d)` |
-| `vint` | function | `src/media_probe.c:87` | `static size_t vint(const uint8_t *p, size_t n, uint64_t *v, int keep_marker, int *unknown)` |
-| `walk` | struct | `src/media_probe.c:14` | `` |
-| `AUDIO_LEAD_US` | macro | `src/mse_player.c:25` | `#define AUDIO_LEAD_US` |
-| `GET` | macro | `src/mse_player.c:296` | `#define GET(v)` |
-| `MAX_PCM` | macro | `src/mse_player.c:28` | `#define MAX_PCM` |
-| `MAX_PIC_BYTES` | macro | `src/mse_player.c:29` | `#define MAX_PIC_BYTES` |
-| `PICS` | macro | `src/mse_player.c:24` | `#define PICS` |
-| `POLL_MS` | macro | `src/mse_player.c:27` | `#define POLL_MS` |
-| `RESUME_US` | macro | `src/mse_player.c:26` | `#define RESUME_US` |
-| `_GNU_SOURCE` | macro | `src/mse_player.c:9` | `#define _GNU_SOURCE` |
-| `data_end` | function | `src/mse_player.c:101` | `static int64_t data_end(const player *p, int64_t pos)` |
-| `feeder_main` | function | `src/mse_player.c:183` | `static void *feeder_main(void *arg)` |
-| `msp_advance` | function | `src/mse_player.c:499` | `int msp_advance(msp_hub *h)` |
-| `msp_hub` | struct | `src/mse_player.c:65` | `` |
-| `msp_lock_frame` | function | `src/mse_player.c:539` | `const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px)` |
-| `msp_new` | function | `src/mse_player.c:569` | `msp_hub *msp_new(int audio)` |
-| `msp_next_ms` | function | `src/mse_player.c:515` | `int msp_next_ms(msp_hub *h)` |
-| `msp_ref` | function | `src/mse_player.c:584` | `msp_hub *msp_ref(msp_hub *h)` |
-| `msp_request` | function | `src/mse_player.c:487` | `void msp_request(msp_hub *h, const mw_req *q, mw_rep *rep)` |
-| `msp_size_serial` | function | `src/mse_player.c:559` | `unsigned msp_size_serial(msp_hub *h)` |
-| `msp_stop` | function | `src/mse_player.c:599` | `void msp_stop(msp_hub *h)` |
-| `msp_unlock_frame` | function | `src/mse_player.c:567` | `void msp_unlock_frame(msp_hub *h)` |
-| `msp_unref` | function | `src/mse_player.c:606` | `void msp_unref(msp_hub *h)` |
-| `msp_video_size` | function | `src/mse_player.c:553` | `int msp_video_size(msp_hub *h, int node, int *w, int *h_px)` |
 
 Next: [SYMBOLS_p15.md](SYMBOLS_p15.md)

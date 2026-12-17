@@ -29,35 +29,36 @@ Previous: [KB_gui.md](KB_gui.md)
   - `compute_page_js` (function, line 506) `int compute_page_js(const browser_window *w)`
   - `page_wc` (function, line 521) `wc_caps page_wc(const browser_window *w)`
   - `wc_derive` (function, line 522) `return wc_derive((wc_input)`
-  - `seed_session_cookies` (function, line 535) `void seed_session_cookies(tab *t, int trusted, const char *url)`
-  - `seed_local_storage` (function, line 559) `void seed_local_storage(browser_window *w, tab *t, int trusted)`
-  - `collect_local_storage` (function, line 574) `void collect_local_storage(browser_window *w, const tab_page *page)`
-  - `foldback_session_cookies` (function, line 584) `static void foldback_session_cookies(const char *url, const char *jar)`
-  - `live_close` (function, line 599) `static void live_close(page_live *l)`
-  - `live_release` (function, line 632) `void live_release(page_live *l)`
-  - `close_page_worker` (function, line 639) `void close_page_worker(browser_window *w)`
-  - `drop_repl_worker` (function, line 644) `void drop_repl_worker(browser_window *w)`
-  - `gui_viewport_w` (function, line 656) `int gui_viewport_w(const browser_window *w)`
-  - `schedule_js_tick` (function, line 670) `void schedule_js_tick(browser_window *w, int next_ms)`
-  - `gui_load_free` (function, line 681) `static void gui_load_free(gui_load *g)`
-  - `gui_load_new` (function, line 695) `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)`
-  - `stage_thread` (function, line 743) `static void *stage_thread(void *arg)`
-  - `stage_launch` (function, line 751) `static int stage_launch(browser_window *w, fetch_job *j)`
-  - `fonts_drop` (function, line 762) `void fonts_drop(pgl_fonts *f)`
-  - `fonts_sync` (function, line 771) `void fonts_sync(browser_window *w)`
-  - `show_images` (function, line 815) `void show_images(browser_window *w)`
-  - `render_current_ex` (function, line 951) `void render_current_ex(browser_window *w, int allow_js_nav)`
-  - `post_preview` (function, line 964) `static void post_preview(void *ctx, char *title, pv_view *view)`
-  - `render_current` (function, line 1014) `void render_current(browser_window *w)`
-  - `show_busy` (function, line 1047) `void show_busy(browser_window *w)`
-  - `show_fetch_error` (function, line 1056) `void show_fetch_error(browser_window *w, const char *url, sf_status ss,
+  - `gui_seed_extensions` (function, line 534) `void gui_seed_extensions(browser_window *w, tab *t, const char *url)`
+  - `seed_session_cookies` (function, line 543) `void seed_session_cookies(tab *t, int trusted, const char *url)`
+  - `seed_local_storage` (function, line 567) `void seed_local_storage(browser_window *w, tab *t, int trusted)`
+  - `collect_local_storage` (function, line 582) `void collect_local_storage(browser_window *w, const tab_page *page)`
+  - `foldback_session_cookies` (function, line 592) `static void foldback_session_cookies(const char *url, const char *jar)`
+  - `live_close` (function, line 607) `static void live_close(page_live *l)`
+  - `live_release` (function, line 640) `void live_release(page_live *l)`
+  - `close_page_worker` (function, line 647) `void close_page_worker(browser_window *w)`
+  - `drop_repl_worker` (function, line 652) `void drop_repl_worker(browser_window *w)`
+  - `gui_viewport_w` (function, line 664) `int gui_viewport_w(const browser_window *w)`
+  - `schedule_js_tick` (function, line 678) `void schedule_js_tick(browser_window *w, int next_ms)`
+  - `gui_load_free` (function, line 689) `static void gui_load_free(gui_load *g)`
+  - `gui_load_new` (function, line 703) `static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, const char *top)`
+  - `stage_thread` (function, line 752) `static void *stage_thread(void *arg)`
+  - `stage_launch` (function, line 760) `static int stage_launch(browser_window *w, fetch_job *j)`
+  - `fonts_drop` (function, line 771) `void fonts_drop(pgl_fonts *f)`
+  - `fonts_sync` (function, line 780) `void fonts_sync(browser_window *w)`
+  - `show_images` (function, line 824) `void show_images(browser_window *w)`
+  - `render_current_ex` (function, line 960) `void render_current_ex(browser_window *w, int allow_js_nav)`
+  - `post_preview` (function, line 973) `static void post_preview(void *ctx, char *title, pv_view *view)`
+  - `render_current` (function, line 1023) `void render_current(browser_window *w)`
+  - `show_busy` (function, line 1056) `void show_busy(browser_window *w)`
+  - `show_fetch_error` (function, line 1065) `void show_fetch_error(browser_window *w, const char *url, sf_status ss,
                          ...`
-  - `identity_load` (function, line 1123) `void identity_load(browser_window *w)`
+  - `identity_load` (function, line 1132) `void identity_load(browser_window *w)`
   - `records` (function, line 3) `* completion records (spec/page_load.md, spec/image_loader.md). */ #define _GNU_SOURCE #include "bui_shared.h"...`
   - `string` (function, line 427) `* or an empty string (unset, blocked, or off by caps.images), so there is no * decision to re-check, unlike...`
   - `toggle` (function, line 489) `* No network: a capability toggle (images/CSS) re-renders from cache. Does nothing * when there is no cached source...`
-  - `window` (function, line 705) `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...`
-  - `ALIVE` (function, line 921) `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...`
+  - `window` (function, line 713) `* after the first paint and no fetch thread ever reads the window (spec/subreq_async.md). */ g->nctx =...`
+  - `ALIVE` (function, line 930) `* keep the worker ALIVE (tab_worker): its handlers, timers and the console REPL run in it. */...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 
@@ -169,18 +170,18 @@ Previous: [KB_gui.md](KB_gui.md)
   - `freebug_owns_surface` (function, line 486) `int freebug_owns_surface(const browser_window *w, const struct wl_surface *sf)`
   - `freebug_is_open` (function, line 490) `int freebug_is_open(const browser_window *w)`
   - `freebug_repl_worker` (function, line 497) `static tab *freebug_repl_worker(browser_window *w)`
-  - `freebug_pane_refresh` (function, line 534) `static void freebug_pane_refresh(browser_window *w)`
-  - `freebug_set_tab` (function, line 571) `static void freebug_set_tab(browser_window *w, int which)`
-  - `freebug_panes_invalidate` (function, line 589) `void freebug_panes_invalidate(browser_window *w)`
-  - `freebug_eval` (function, line 596) `static void freebug_eval(browser_window *w)`
-  - `freebug_set_editor` (function, line 639) `static void freebug_set_editor(freebug_window *fb, const char *s)`
-  - `freebug_complete` (function, line 647) `static void freebug_complete(browser_window *w)`
-  - `freebug_handle_key` (function, line 677) `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
+  - `freebug_pane_refresh` (function, line 535) `static void freebug_pane_refresh(browser_window *w)`
+  - `freebug_set_tab` (function, line 572) `static void freebug_set_tab(browser_window *w, int which)`
+  - `freebug_panes_invalidate` (function, line 590) `void freebug_panes_invalidate(browser_window *w)`
+  - `freebug_eval` (function, line 597) `static void freebug_eval(browser_window *w)`
+  - `freebug_set_editor` (function, line 640) `static void freebug_set_editor(freebug_window *fb, const char *s)`
+  - `freebug_complete` (function, line 648) `static void freebug_complete(browser_window *w)`
+  - `freebug_handle_key` (function, line 678) `void freebug_handle_key(browser_window *w, xkb_keysym_t sym,
                                const...`
-  - `freebug_pointer_button` (function, line 730) `void freebug_pointer_button(browser_window *w, uint32_t serial,
+  - `freebug_pointer_button` (function, line 731) `void freebug_pointer_button(browser_window *w, uint32_t serial,
                                  ...`
-  - `freebug_pointer_motion` (function, line 759) `void freebug_pointer_motion(browser_window *w)`
-  - `freebug_pointer_axis` (function, line 781) `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)`
+  - `freebug_pointer_motion` (function, line 760) `void freebug_pointer_motion(browser_window *w)`
+  - `freebug_pointer_axis` (function, line 782) `void freebug_pointer_axis(browser_window *w, wl_fixed_t value)`
   - `sees` (function, line 504) `* what the user already sees (present-trust included). */ wc_caps wc = page_wc(w);`
   - `_GNU_SOURCE` (macro, line 5) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`

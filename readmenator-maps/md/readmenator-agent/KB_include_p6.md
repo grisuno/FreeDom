@@ -1,5 +1,47 @@
-# Subsystem: include (page 6 of 8)
+# Subsystem: include (page 6 of 9)
 Previous: [KB_include_p5.md](KB_include_p5.md)
+
+## include/media_frames.h
+- Doc: mf_frame: media_frames -- bounded decoded video frames for drawImage(video) on trusted pages...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `mf_frame` (struct, line 26)
+  - `mf_set` (struct, line 32)
+  - `pts_us` (type_alias, line 26) `typedef struct mf_frame { int64_t pts_us;`
+  - `f` (type_alias, line 31) `typedef struct mf_set { mf_frame f[MF_MAX_FRAMES];`
+  - `mf_init` (function, line 38) `void mf_init(mf_set *s);`
+  - `mf_free` (function, line 40) `void mf_free(mf_set *s);`
+  - `mf_admit` (function, line 45) `int mf_admit(const mf_set *s, int64_t pts_us, uint32_t w, uint32_t h);`
+  - `mf_push` (function, line 49) `int mf_push(mf_set *s, int64_t pts_us, uint32_t w, uint32_t h, uint8_t *argb);`
+  - `mf_at` (function, line 53) `int mf_at(const mf_set *s, int64_t t_us);`
+  - `mf_write` (function, line 57) `int mf_write(mf_io_fn wr, void *ctx, const mf_set *s);`
+  - `mf_read` (function, line 60) `int mf_read(mf_io_fn rd, void *ctx, mf_set *out);`
+  - `mf_decode_media` (function, line 64) `int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out);`
+  - `FREEDOM_MEDIA_FRAMES_H` (macro, line 2) `#define FREEDOM_MEDIA_FRAMES_H`
+  - `MF_MAX_INPUT` (macro, line 17) `#define MF_MAX_INPUT`
+  - `MF_MAX_FRAMES` (macro, line 18) `#define MF_MAX_FRAMES`
+  - `MF_STEP_US` (macro, line 19) `#define MF_STEP_US`
+  - `MF_MAX_SIDE` (macro, line 20) `#define MF_MAX_SIDE`
+  - `MF_MAX_TOTAL_BYTES` (macro, line 21) `#define MF_MAX_TOTAL_BYTES`
+  - `MF_DEADLINE_MS` (macro, line 22) `#define MF_DEADLINE_MS`
+  - `MF_MAX_PTS_US` (macro, line 23) `#define MF_MAX_PTS_US`
+- Imported by: `fuzz/fuzz_media_frames.c`, `gui/bui_window.h`, `include/js_media.h`, `src/media_frames.c`, `src/media_frames_run.c`, `src/tab_internal.h`, `tests/test_frame_host.c`, `tests/test_media_frames.c`, `tests/test_tab.c`
+
+## include/media_probe.h
+- Layer: utility
+- Language: h
+- Symbols:
+  - `mpr_info` (struct, line 23)
+  - `mpr_container` (enum, line 21)
+  - `mpr_status` (enum, line 30)
+  - `container` (type_alias, line 22) `typedef struct mpr_info { mpr_container container;`
+  - `FREEDOM_MEDIA_PROBE_H` (macro, line 2) `#define FREEDOM_MEDIA_PROBE_H`
+  - `MPR_MAX_DEPTH` (macro, line 16) `#define MPR_MAX_DEPTH`
+  - `MPR_MAX_BOXES` (macro, line 17) `#define MPR_MAX_BOXES`
+  - `MPR_MAX_DIM` (macro, line 18) `#define MPR_MAX_DIM`
+  - `MPR_MAX_DURATION_S` (macro, line 19) `#define MPR_MAX_DURATION_S`
+- Imported by: `fuzz/fuzz_media_probe.c`, `src/js_media.c`, `src/media_probe.c`, `tests/test_media_probe.c`
 
 ## include/mse_player.h
 - Doc: msp_new: page.
@@ -450,49 +492,6 @@ Previous: [KB_include_p5.md](KB_include_p5.md)
   - `PF_MAX_IMPORTS` (macro, line 51) `#define PF_MAX_IMPORTS`
   - `PF_SPEC_MAX` (macro, line 52) `#define PF_SPEC_MAX`
 - Imported by: `fuzz/fuzz_prefetch.c`, `gui/bui_window.h`, `src/freedom.c`, `src/page_load.c`, `src/prefetch.c`, `tests/test_prefetch.c`
-
-## include/prefs.h
-- Doc: prefs_init: Safe defaults (a virgin session: everything private/off, zoom 100%, *...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `prefs_entry` (struct, line 45)
-  - `prefs_state` (struct, line 50)
-  - `prefs_status` (enum, line 36)
-  - `theme_mode` (type_alias, line 49) `typedef struct prefs_state { int theme_mode;`
-  - `prefs_init` (function, line 66) `void prefs_init(prefs_state *p);`
-  - `prefs_free` (function, line 69) `void prefs_free(prefs_state *p);`
-  - `free` (function, line 72) `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
-  - `prefs_bookmark_index` (function, line 82) `int prefs_bookmark_index(const prefs_state *p, const char *url);`
-  - `prefs_suggest` (function, line 101) `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);`
-  - `anyway` (function, line 106) `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());`
-  - `FREEDOM_PREFS_H` (macro, line 2) `#define FREEDOM_PREFS_H`
-  - `PREFS_VERSION` (macro, line 26) `#define PREFS_VERSION`
-  - `PREFS_MAX_URL` (macro, line 27) `#define PREFS_MAX_URL`
-  - `PREFS_MAX_TITLE` (macro, line 28) `#define PREFS_MAX_TITLE`
-  - `PREFS_MAX_BOOKMARKS` (macro, line 29) `#define PREFS_MAX_BOOKMARKS`
-  - `PREFS_MAX_HISTORY` (macro, line 30) `#define PREFS_MAX_HISTORY`
-  - `PREFS_MAX_TEXT` (macro, line 31) `#define PREFS_MAX_TEXT`
-  - `PREFS_PAGE_HISTORY` (macro, line 34) `#define PREFS_PAGE_HISTORY`
-- Imported by: `fuzz/fuzz_prefs.c`, `gui/bui_window.h`, `include/profile.h`, `include/ui.h`, `src/prefs.c`, `tests/test_prefs.c`, `tests/test_profile.c`
-
-## include/pres_hints.h
-- Doc: pres_hints (ph_) -- HTML presentational attributes as zero-specificity style.
-- Layer: utility
-- Language: h
-- Symbols:
-  - `ph_parse_dimension` (function, line 24) `int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille);`
-  - `ph_apply` (function, line 31) `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs);`
-  - `ph_parse_nonneg` (function, line 34) `int ph_parse_nonneg(const char *s, size_t len, int *out);`
-  - `ph_table_cellpadding` (function, line 37) `int ph_table_cellpadding(ph_attr_fn get, void *ctx);`
-  - `ph_cell_padding` (function, line 41) `void ph_cell_padding(int cellpad, css_style *cs);`
-  - `FREEDOM_PRES_HINTS_H` (macro, line 8) `#define FREEDOM_PRES_HINTS_H`
-  - `PH_ATTR_MAX` (macro, line 17) `#define PH_ATTR_MAX`
-  - `PH_DIM_MAX_PX` (macro, line 18) `#define PH_DIM_MAX_PX`
-  - `PH_CENTERED` (macro, line 26) `#define PH_CENTERED`
-  - `PH_QUIRKS` (macro, line 27) `#define PH_QUIRKS`
-- Depends on: `include/css.h`
-- Imported by: `fuzz/fuzz_table_layout.c`, `src/page_view_internal.h`, `src/pres_hints.c`, `tests/test_pres_hints.c`
 
 
 Next: [KB_include_p7.md](KB_include_p7.md)

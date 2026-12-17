@@ -1,14 +1,14 @@
 # src: page_view_internal
 
-*Community 2 | 75 files | cohesion 0.55*
+*Community 2 | 65 files | cohesion 0.52*
 
 ## Definition
 
-This community groups 75 file(s) rooted at `src` with dominant language c (cohesion 0.55). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`. Core file: `tests/test_css.c` (380 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
+This community groups 65 file(s) rooted at `src` with dominant language c (cohesion 0.52). Central symbols: `BLOCK`, `BLOCKED`, `BOX`, `BT_ALIGN_CENTER`, `BT_ALIGN_END`, `BT_ALIGN_START`, `BT_ALIGN_STRETCH`, `BT_LEN_AUTO`. Core file: `tests/test_css.c` (380 symbols). Documented purpose: Hostile box trees (any parent graph, cycles included) through the positioned paint.
 
 ## Files
 
-### `src` (26 files)
+### `src` (22 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -18,7 +18,7 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 | `src/css_counter.c` | c | utility | 35 | no |
 | `src/dom_debug.c` | c | utility | 24 | no |
 
-### `include` (21 files)
+### `include` (18 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -28,7 +28,7 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 | `include/css.h` | h | utility | 150 | no |
 | `include/css_counter.h` | h | utility | 20 | no |
 
-### `tests` (19 files)
+### `tests` (17 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -38,7 +38,7 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 | `tests/test_css.c` | c | testing | 380 | no |
 | `tests/test_css_counter.c` | c | testing | 14 | yes |
 
-### `fuzz` (8 files)
+### `fuzz` (7 files)
 
 | File | Language | Layer | Symbols | Doc |
 |------|----------|-------|---------|-----|
@@ -53,7 +53,7 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 |------|----------|-------|---------|-----|
 | `gui/bui_mask_img.c` | c | utility | 1 | yes |
 
-*... and 55 more files in this community.*
+*... and 45 more files in this community.*
 
 
 ## Key Symbols
@@ -69,7 +69,6 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 - `rd_i32` (function, `fuzz/fuzz_grid_minmax.c:14`) `static int rd_i32(const uint8_t **p, size_t *n)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_grid_minmax.c:22`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_text_case.c:13`) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
-- `LLVMFuzzerTestOneInput` (function, `fuzz/fuzz_wasm.c:14`) `int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)`
 - `bui_paint_mask_image` (function, `gui/bui_mask_img.c:17`) `int bui_paint_mask_image(cairo_t *c, cairo_surface_t *img, int nat_w, int nat_h,`
 - `FREEDOM_BOX_STYLE_H` (macro, `include/box_style.h:2`) `#define FREEDOM_BOX_STYLE_H`
 - `BX_TAG_NAME_MAX` (macro, `include/box_style.h:33`) `#define BX_TAG_NAME_MAX`
@@ -88,11 +87,12 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 - `bx_display_name` (function, `include/box_style.h:156`) `const char *bx_display_name(bx_display d);` - Stable, short English name of a display type for structured/agent output. Never * NULL; an unknown e
 - `bx_width_cap` (function, `include/box_style.h:183`) `double bx_width_cap(int w_px, int w_pct, double avail_w);` - Effective width cap combining the px cap (w_px, 0 = none) with a symbolic per-mille cap (w_pct, 0 =
 - `bx_width_cap2` (function, `include/box_style.h:188`) `double bx_width_cap2(int w_px, int w_pct, int mw_px, int mw_pct, double avail_w)` - The used width cap of an element: the tighter of its `width` (w_px, w_pct) and its `max-width` (mw_p
+- `bx_replaced_box` (function, `include/box_style.h:207`) `int bx_replaced_box(int w_px, int w_pct, int aspect_num, int aspect_den, double` - CSS Sizing 4 section 4: when one axis is definite and an aspect-ratio is present, the ratio supplies
 
 ## Internal vs External Edges
 
-- Internal resolved imports (EXTRACTED): 131
-- Cross-boundary resolved imports (EXTRACTED): 109
+- Internal resolved imports (EXTRACTED): 118
+- Cross-boundary resolved imports (EXTRACTED): 110
 
 ## Connections
 
@@ -100,7 +100,6 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 - [EXTRACTED] depends_on community 2 <-> 1 (strength 0.9): Extracted import edge crosses communities: fuzz/fuzz_dom_debug.c imports include/html_parse.h.
 - [EXTRACTED] depends_on community 5 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/browser_ui_internal.h imports include/freedom_config.h.
 - [EXTRACTED] depends_on community 0 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/box_style.h.
-- [EXTRACTED] depends_on community 9 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/ui_render.c imports include/freedom_config.h.
 
 ## Risks
 
@@ -122,9 +121,9 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 
 ## Open Questions
 
-- Why do 61 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
+- Why do 52 file(s) lack file-level docs (e.g. `fuzz/fuzz_css.c`)? What purpose do they serve?
 - What would break if the most connected file in src: page_view_internal changed?
-- Should src: page_view_internal be split, given cohesion 0.55?
+- Should src: page_view_internal be split, given cohesion 0.52?
 
 ## Sources
 
@@ -135,7 +134,6 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 - `fuzz/fuzz_grid_minmax.c`
 - `fuzz/fuzz_page_view.c`
 - `fuzz/fuzz_text_case.c`
-- `fuzz/fuzz_wasm.c`
 - `gui/bui_mask_img.c`
 - `include/box_style.h`
 - `include/box_tree.h`
@@ -145,7 +143,8 @@ This community groups 75 file(s) rooted at `src` with dominant language c (cohes
 - `include/dom_debug.h`
 - `include/flex_layout.h`
 - `include/freedom_config.h`
-- `include/host_conf.h`
-- `include/hostblock.h`
 - `include/js_policy.h`
-- *... and 55 more*
+- `include/page_view.h`
+- `include/perf_trace.h`
+- `include/render_doc.h`
+- *... and 45 more*

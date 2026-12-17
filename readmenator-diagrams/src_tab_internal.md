@@ -1,6 +1,6 @@
 # src: tab_internal
 
-src: tab_internal groups 92 files (c, h, inc) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+src: tab_internal groups 96 files (c, h, inc) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 ```mermaid
 graph LR
@@ -19,15 +19,15 @@ graph LR
 
 ## fuzz (2.1)
 
-fuzz groups 7 files (c) around check_decode, check_location, LLVMFuzzerTestOneInput, ensure_built, LLVMFuzzerTestOneInput. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
+fuzz groups 8 files (c) around check_decode, check_location, LLVMFuzzerTestOneInput, ensure_built, LLVMFuzzerTestOneInput. Fuzzer for anchor (spec/anchor.md) and url_split_location: a hostile document x a
 
 ## include (2.2)
 
-include groups 29 files (h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
+include groups 30 files (h) around FREEDOM_HTML_PARSE_H, hp_status, max_bytes, hp_config, hp_document. anc_collect: Writes target and its element subtree in preorder (*nsub handles), then...
 
 ## src (2.3)
 
-src groups 41 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
+src groups 43 files (c, h, inc) around FREEDOM_JS_NATIVE_INTERNAL_H, js_context, js_host_slot, FREEDOM_TAB_INTERNAL_H, TAB_IOBUF_BYTES. — the indicated part of a document and where it sits (spec/anchor.md).
 
 ## tests (2.4)
 
@@ -41,6 +41,7 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - fuzz/fuzz_js_geom.c
 - fuzz/fuzz_js_sandbox.c
 - fuzz/fuzz_url_whatwg.c
+- fuzz/fuzz_wasm.c
 - fuzz/fuzz_web_storage.c
 - include/anchor.h
 - include/css_computed.h
@@ -70,6 +71,7 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - include/js_webauthn.h
 - include/url.h
 - include/url_whatwg.h
+- include/wamr_glue.h
 - include/web_storage.h
 - src/anchor.c
 - src/css_computed.c
@@ -106,11 +108,13 @@ tests groups 15 files (c) around fixture, load, unload, tag, attr. — CMocka su
 - src/js_sandbox.c
 - src/js_trusted.c
 - src/js_url.c
+- src/js_wasm.c
 - src/js_webauthn.c
 - src/tab_child.c
 - src/tab_internal.h
 - src/url.c
 - src/url_whatwg.c
+- src/wamr_glue.c
 - src/web_storage.c
 - tests/test_anchor.c
 - tests/test_css_computed.c

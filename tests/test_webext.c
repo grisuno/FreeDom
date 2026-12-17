@@ -1,0 +1,428 @@
+#define _GNU_SOURCE
+/*
+ * TDD suite for webext + webext_store + the worker injection (spec/webext.md).
+ */
+
+#include <stdarg.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <setjmp.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <cmocka.h>
+#include <zlib.h>
+
+#include "webext.h"
+#include "webext_store.h"
+#include "tab.h"
+
+/* --- match patterns --- */
+
+static void test_match_patterns(void **state) {
+    (void)state;
+    assert_true(wx_match_pattern("<all_urls>", "https://a.test/x"));
+    assert_true(wx_match_pattern("<all_urls>", "file:///tmp/a.html"));
+    assert_false(wx_match_pattern("<all_urls>", "about:blank"));
+    assert_true(wx_match_pattern("*://*.example.org/*", "https://www.example.org/a?b"));
+    assert_true(wx_match_pattern("*://*.example.org/*", "http://example.org/"));
+    assert_false(wx_match_pattern("*://*.example.org/*", "https://badexample.org/"));
+    assert_false(wx_match_pattern("*://*.example.org/*", "https://example.org.evil.test/"));
+    assert_false(wx_match_pattern("*://*.example.org/*", "file:///example.org/"));
+    assert_true(wx_match_pattern("https://a.test/foo*", "https://a.test/foobar"));
+    assert_false(wx_match_pattern("https://a.test/foo*", "https://a.test/bar"));
+    assert_false(wx_match_pattern("https://a.test/foo*", "http://a.test/foo"));
+    assert_true(wx_match_pattern("https://a.test/*", "https://a.test:8443/z"));   /* port ignored */
+    assert_true(wx_match_pattern("https://a.test/a", "https://a.test/a#frag"));
+    assert_true(wx_match_pattern("*://*/*", "https://anything.test/"));
+    assert_true(wx_match_pattern("file:///*", "file:///home/u/x.html"));
+    assert_true(wx_match_pattern("https://a.test/*", "https://user:pw@a.test/"));
+    /* malformed patterns match nothing */
+    const char *bad[] = { "", "https://", "https://a.test", "ftp://a.test/*", "https://a*.test/*",
+                          "https://*a.test/*", "*://*.example.org", "https://a.test:80/*" };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i)
+        assert_false(wx_match_pattern(bad[i], "https://a.test/x"));
+}
+
+static void test_globs(void **state) {
+    (void)state;
+    assert_true(wx_glob("https://*.test/*", "https://a.test/x"));
+    assert_true(wx_glob("*/x?z", "https://a.test/xyz"));
+    assert_false(wx_glob("*/x?z", "https://a.test/xz"));
+    assert_true(wx_glob("*", ""));
+    assert_true(wx_glob("*", "*x"));                        /* a '*' in the URL is not the wildcard (fuzz-wx) */
+    assert_true(wx_match_pattern("https://a.test/*", "https://a.test/*x"));
+    /* pathological backtracking stays bounded and correct */
+    char url[600];
+    memset(url, 'a', sizeof url - 1);
+    url[sizeof url - 1] = '\0';
+    assert_false(wx_glob("*a*a*a*a*a*a*a*a*a*a*b", url));
+}
+
+static void test_path_ok(void **state) {
+    (void)state;
+    assert_true(wx_path_ok("a.css"));
+    assert_true(wx_path_ok("./lib/x.js"));
+    assert_true(wx_path_ok("dir/sub/y.js"));
+    const char *bad[] = { "", "/etc/passwd", "../x", "a/../../x", "a//b", "a\\b", "a/./b", "a/", "." };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; ++i) assert_false(wx_path_ok(bad[i]));
+}
+
+/* --- manifest --- */
+
+static const char MANIFEST[] =
+    "// Chrome tolerates comments\n"
+    "{ \"manifest_version\": 3, \"name\": \"__MSG_extName__\", \"version\": \"1.2\",\n"
+    "  \"default_locale\": \"en\",\n"
+    "  \"browser_specific_settings\": { \"gecko\": { \"id\": \"demo@freedom.test\" } },\n"
+    "  \"content_scripts\": [\n"
+    "    { \"matches\": [\"*://*.a.test/*\"], \"css\": [\"s.css\"], \"js\": [\"a.js\", \"b.js\"],\n"
+    "      \"run_at\": \"document_start\" },\n"
+    "    { \"matches\": [\"<all_urls>\"], \"exclude_matches\": [\"*://b.test/*\"], \"js\": [\"c.js\"],\n"
+    "      \"all_frames\": true },\n"
+    "    { \"matches\": [\"*://*/*\"], \"js\": [\"../escape.js\"] },\n"
+    "    { \"js\": [\"nomatch.js\"] }\n"
+    "  ] }";
+
+static void test_manifest_parse(void **state) {
+    (void)state;
+    wx_manifest m;
+    assert_int_equal(wx_manifest_parse(MANIFEST, sizeof MANIFEST - 1, "dir", &m), WX_OK);
+    assert_int_equal(m.manifest_version, 3);
+    assert_string_equal(m.id, "demo@freedom.test");
+    assert_string_equal(m.name, "__MSG_extName__");
+    assert_int_equal(m.n_scripts, 2);                 /* unsafe path and no-matches entries dropped */
+    assert_int_equal(m.scripts[0].run_at, WX_RUN_START);
+    assert_int_equal(m.scripts[0].js.n, 2);
+    assert_string_equal(m.scripts[0].css.v[0], "s.css");
+    assert_int_equal(m.scripts[1].run_at, WX_RUN_IDLE);
+    assert_true(m.scripts[1].all_frames);
+    assert_non_null(m.json);
+    assert_non_null(strstr(m.json, "\"manifest_version\":3"));
+    assert_true(wx_cscript_applies(&m.scripts[0], "https://www.a.test/", 0));
+    assert_false(wx_cscript_applies(&m.scripts[0], "https://www.a.test/", 1));   /* not all_frames */
+    assert_true(wx_cscript_applies(&m.scripts[1], "https://c.test/", 1));
+    assert_false(wx_cscript_applies(&m.scripts[1], "https://b.test/q", 0));     /* excluded */
+    wx_manifest_free(&m);
+    wx_manifest_free(&m);                            /* idempotent */
+}
+
+static void test_manifest_rejects(void **state) {
+    (void)state;
+    wx_manifest m;
+    assert_int_equal(wx_manifest_parse("{\"manifest_version\":4}", 22, "d", &m), WX_ERR_VERSION);
+    assert_int_equal(wx_manifest_parse("[1]", 3, "d", &m), WX_ERR_SHAPE);
+    assert_int_equal(wx_manifest_parse("{", 1, "d", &m), WX_ERR_JSON);
+    assert_int_equal(wx_manifest_parse(NULL, 0, "d", &m), WX_ERR_NULL);
+    /* no gecko id: the sanitized directory name */
+    static const char M2[] = "{\"manifest_version\":2,\"name\":\"n\",\"version\":\"1\"}";
+    assert_int_equal(wx_manifest_parse(M2, sizeof M2 - 1, "my ext/../x", &m), WX_OK);
+    assert_string_equal(m.id, "my_ext_.._x");
+    wx_manifest_free(&m);
+}
+
+static void test_i18n_expand(void **state) {
+    (void)state;
+    static const char MSG[] = "{\"extName\":{\"message\":\"Demo Ext\"},\"x\":{\"message\":\"X\"}}";
+    char *s = wx_i18n_expand("[__MSG_extname__|__MSG_x__|__MSG_none__|__MSG_]", MSG, sizeof MSG - 1);
+    assert_non_null(s);
+    assert_string_equal(s, "[Demo Ext|X||__MSG_]");
+    free(s);
+    s = wx_i18n_expand("plain", NULL, 0);
+    assert_string_equal(s, "plain");
+    free(s);
+}
+
+/* --- bundle codec --- */
+
+static void test_bundle_round_trip_and_corruption(void **state) {
+    (void)state;
+    wx_buf b;
+    wx_buf_init(&b);
+    assert_int_equal(wx_buf_add(&b, WX_ITEM_META, WX_RUN_IDLE, 0, "{\"id\":\"e\"}", 10), 0);
+    assert_int_equal(wx_buf_add(&b, WX_ITEM_CSS, WX_RUN_START, 0, "p{}", 3), 0);
+    assert_int_equal(wx_buf_add(&b, WX_ITEM_JS, WX_RUN_END, 0, "x=1", 3), 0);
+    assert_int_equal(wx_buf_add(&b, (wx_item_kind)9, WX_RUN_END, 0, "x", 1), -1);
+    size_t n = 0;
+    uint8_t *p = wx_buf_take(&b, &n);
+    assert_non_null(p);
+    wx_item it[8];
+    size_t c = 0;
+    assert_int_equal(wx_bundle_decode(p, n, it, 8, &c), 0);
+    assert_int_equal(c, 3);
+    assert_int_equal(it[2].kind, WX_ITEM_JS);
+    assert_int_equal(it[2].run_at, WX_RUN_END);
+    assert_memory_equal(it[1].data, "p{}", 3);
+    /* every truncation is refused whole */
+    for (size_t k = 0; k < n; ++k) assert_int_equal(wx_bundle_decode(p, k, it, 8, &c), -1);
+    /* trailing garbage, a bad kind, too small an item array */
+    uint8_t *q = malloc(n + 1);
+    memcpy(q, p, n);
+    q[n] = 0;
+    assert_int_equal(wx_bundle_decode(q, n + 1, it, 8, &c), -1);
+    assert_int_equal(wx_bundle_decode(p, n, it, 2, &c), -1);
+    memcpy(q, p, n);
+    q[8] = 7;                                   /* first item's kind */
+    assert_int_equal(wx_bundle_decode(q, n, it, 8, &c), -1);
+    free(q);
+    free(p);
+    /* a JS item without its META is refused */
+    wx_buf_init(&b);
+    assert_int_equal(wx_buf_add(&b, WX_ITEM_JS, WX_RUN_END, 3, "x", 1), 0);
+    p = wx_buf_take(&b, &n);
+    assert_int_equal(wx_bundle_decode(p, n, it, 8, &c), -1);
+    free(p);
+    wx_buf_free(&b);
+}
+
+static void test_js_program_wraps_without_globals(void **state) {
+    (void)state;
+    wx_item it[3] = {
+        { WX_ITEM_META, WX_RUN_IDLE, 0, "{\"id\":\"e\"}", 10 },
+        { WX_ITEM_JS, WX_RUN_IDLE, 0, "var a = 1 // no newline", 23 },
+        { WX_ITEM_JS, WX_RUN_IDLE, 0, "a++", 3 },
+    };
+    size_t n = 0;
+    char *src = wx_js_program(it, 3, 0, WX_RUN_IDLE, &n);
+    assert_non_null(src);
+    assert_non_null(strstr(src, "var a = 1 // no newline\n"));
+    assert_non_null(strstr(src, "function(browser,chrome)"));
+    free(src);
+    assert_null(wx_js_program(it, 3, 0, WX_RUN_START, &n));   /* nothing at that phase */
+    assert_null(wx_js_program(it + 1, 2, 0, WX_RUN_IDLE, &n)); /* no META */
+}
+
+/* --- store + worker, end to end --- */
+
+static char g_root[64];
+
+static void put(const char *rel, const char *text) {
+    char p[256];
+    snprintf(p, sizeof p, "%s/%s", g_root, rel);
+    FILE *f = fopen(p, "w");
+    assert_non_null(f);
+    fputs(text, f);
+    fclose(f);
+}
+
+static int setup_store(void **state) {
+    (void)state;
+    strcpy(g_root, "/tmp/freedom-wx-XXXXXX");
+    if (mkdtemp(g_root) == NULL) return -1;
+    char p[256];
+    snprintf(p, sizeof p, "%s/demo", g_root);            mkdir(p, 0700);
+    snprintf(p, sizeof p, "%s/demo/_locales", g_root);   mkdir(p, 0700);
+    snprintf(p, sizeof p, "%s/demo/_locales/en", g_root); mkdir(p, 0700);
+    snprintf(p, sizeof p, "%s/broken", g_root);          mkdir(p, 0700);
+    put("demo/manifest.json",
+        "{\"manifest_version\":2,\"name\":\"__MSG_n__\",\"version\":\"1\",\"default_locale\":\"en\","
+        "\"applications\":{\"gecko\":{\"id\":\"demo@t\"}},"
+        "\"content_scripts\":["
+        "{\"matches\":[\"https://a.test/*\"],\"js\":[\"early.js\"],\"run_at\":\"document_start\"},"
+        "{\"matches\":[\"https://a.test/*\"],\"css\":[\"s.css\"],\"js\":[\"late.js\"]}]}");
+    put("demo/_locales/en/messages.json",
+        "{\"n\":{\"message\":\"Demo\"},\"hi\":{\"message\":\"hi $NAME$\","
+        "\"placeholders\":{\"name\":{\"content\":\"$1\"}}}}");
+    put("demo/early.js", "window.__early = (typeof browser) + '/' + (typeof window.chrome);");
+    put("demo/s.css", "p.hide { display: none }");
+    put("demo/late.js",
+        "document.title = [browser.runtime.id, chrome.i18n.getMessage('hi', ['Ana']),"
+        " document.getElementById('o').textContent,"
+        " getComputedStyle(document.querySelector('p.hide')).display, browser.runtime.getManifest().name,"
+        " browser.runtime.getURL('/x.png'), typeof __wx].join('|');");
+    put("broken/manifest.json", "{ nope");
+    return 0;
+}
+
+static int teardown_store(void **state) {
+    (void)state;
+    char cmd[128];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", g_root);
+    return system(cmd) == 0 ? 0 : -1;
+}
+
+static void test_store_loads_and_selects(void **state) {
+    (void)state;
+    wxs_store *s = wxs_load_root(g_root);
+    assert_non_null(s);
+    assert_int_equal(wxs_count(s), 1);                    /* the broken one is skipped */
+    assert_string_equal(wxs_id(s, 0), "demo@t");
+    assert_string_equal(wxs_name(s, 0), "Demo");
+    assert_true(wxs_styles(s, "https://a.test/page", 0));
+    assert_false(wxs_styles(s, "https://other.test/", 0));
+    assert_false(wxs_styles(s, "https://a.test/page", 1));     /* not all_frames */
+    assert_false(wxs_styles(NULL, "https://a.test/page", 0));
+    size_t n = 0;
+    uint8_t *b = wxs_bundle_for(s, "https://other.test/", 0, &n);
+    assert_null(b);
+    assert_int_equal(n, 0);
+    b = wxs_bundle_for(s, "https://a.test/page", 0, &n);
+    assert_non_null(b);
+    wx_item it[16];
+    size_t c = 0;
+    assert_int_equal(wx_bundle_decode(b, n, it, 16, &c), 0);
+    assert_int_equal(c, 4);                               /* META + early.js + s.css + late.js */
+    free(b);
+    wxs_free(s);
+    wxs_free(NULL);
+    s = wxs_load_root("/nonexistent/freedom-wx");
+    assert_non_null(s);
+    assert_int_equal(wxs_count(s), 0);
+    wxs_free(s);
+}
+
+/* --- packages (.xpi / .crx), spec/webext.md section 8 --- */
+
+typedef struct mz { uint8_t b[8192]; size_t n; uint8_t cd[4096]; size_t cdn; unsigned count; } mz;
+
+static void mz16(uint8_t *p, unsigned v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
+static void mz32(uint8_t *p, uint32_t v) { mz16(p, v & 0xffff); mz16(p + 2, v >> 16); }
+
+static void mz_add(mz *z, const char *name, const char *text) {
+    size_t nl = strlen(name), tl = strlen(text);
+    uint32_t crc = (uint32_t)crc32(0L, (const Bytef *)text, (uInt)tl);
+    uint8_t *h = z->b + z->n;
+    memset(h, 0, 30);
+    mz32(h, 0x04034b50); mz16(h + 4, 10); mz32(h + 14, crc); mz32(h + 18, (uint32_t)tl); mz32(h + 22, (uint32_t)tl);
+    mz16(h + 26, (unsigned)nl);
+    uint32_t off = (uint32_t)z->n;
+    memcpy(h + 30, name, nl);
+    memcpy(h + 30 + nl, text, tl);
+    z->n += 30 + nl + tl;
+    uint8_t *c = z->cd + z->cdn;
+    memset(c, 0, 46);
+    mz32(c, 0x02014b50); mz16(c + 4, 10); mz16(c + 6, 10); mz32(c + 16, crc);
+    mz32(c + 20, (uint32_t)tl); mz32(c + 24, (uint32_t)tl); mz16(c + 28, (unsigned)nl); mz32(c + 42, off);
+    memcpy(c + 46, name, nl);
+    z->cdn += 46 + nl;
+    z->count++;
+}
+
+static void mz_finish(mz *z) {
+    uint32_t cdo = (uint32_t)z->n;
+    memcpy(z->b + z->n, z->cd, z->cdn);
+    z->n += z->cdn;
+    uint8_t *e = z->b + z->n;
+    memset(e, 0, 22);
+    mz32(e, 0x06054b50); mz16(e + 8, z->count); mz16(e + 10, z->count);
+    mz32(e + 12, (uint32_t)z->cdn); mz32(e + 16, cdo);
+    z->n += 22;
+}
+
+static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void *d, size_t n) {
+    char p[256];
+    snprintf(p, sizeof p, "%s/%s", dir, name);
+    FILE *f = fopen(p, "wb");
+    assert_non_null(f);
+    if (pl) fwrite(pre, 1, pl, f);
+    fwrite(d, 1, n, f);
+    fclose(f);
+}
+
+static void test_store_loads_packages(void **state) {
+    (void)state;
+    char root[64];
+    strcpy(root, "/tmp/freedom-wxp-XXXXXX");
+    assert_non_null(mkdtemp(root));
+    mz x = {0};
+    mz_add(&x, "manifest.json",
+           "{\"manifest_version\":2,\"name\":\"Packed\",\"version\":\"1\","
+           "\"browser_specific_settings\":{\"gecko\":{\"id\":\"pkg@t\"}},"
+           "\"content_scripts\":[{\"matches\":[\"https://a.test/*\"],\"css\":[\"css/p.css\"],\"js\":[\"p.js\"]},"
+           "{\"matches\":[\"https://a.test/*\"],\"js\":[\"../escape.js\"]}]}");
+    mz_add(&x, "css/p.css", "p { color: red }");
+    mz_add(&x, "p.js", "document.title = 'packed';");
+    mz_add(&x, "META-INF/mozilla.rsa", "signature bytes");
+    mz_finish(&x);
+    write_bytes(root, "packed.xpi", NULL, 0, x.b, x.n);
+    mz c = {0};
+    mz_add(&c, "manifest.json",
+           "{\"manifest_version\":3,\"name\":\"Chromey\",\"version\":\"2\","
+           "\"content_scripts\":[{\"matches\":[\"https://b.test/*\"],\"js\":[\"c.js\"]}]}");
+    mz_add(&c, "c.js", "void 0;");
+    mz_finish(&c);
+    uint8_t crx[16] = { 'C', 'r', '2', '4' };
+    mz32(crx + 4, 3); mz32(crx + 8, 4); memcpy(crx + 12, "HDR!", 4);
+    write_bytes(root, "chromey.crx", crx, sizeof crx, c.b, c.n);
+    write_bytes(root, "junk.xpi", NULL, 0, "PK not a zip", 12);
+    wxs_store *s = wxs_load_root(root);
+    assert_non_null(s);
+    assert_int_equal(wxs_count(s), 2);                    /* junk.xpi is skipped */
+    assert_string_equal(wxs_id(s, 0), "chromey");         /* fallback id: the name without suffix */
+    assert_string_equal(wxs_id(s, 1), "pkg@t");
+    assert_true(wxs_styles(s, "https://a.test/x", 0));
+    size_t n = 0;
+    uint8_t *b = wxs_bundle_for(s, "https://a.test/x", 0, &n);
+    assert_non_null(b);
+    wx_item it[16];
+    size_t k = 0;
+    assert_int_equal(wx_bundle_decode(b, n, it, 16, &k), 0);
+    assert_int_equal(k, 3);                               /* META + p.css + p.js; the escaping script is off */
+    int saw_css = 0;
+    for (size_t i = 0; i < k; ++i)
+        if (it[i].kind == WX_ITEM_CSS && it[i].len == 16 && memcmp(it[i].data, "p { color: red }", 16) == 0) saw_css = 1;
+    assert_true(saw_css);
+    free(b);
+    wxs_free(s);
+    char cmd[128];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);
+    assert_int_equal(system(cmd), 0);
+}
+
+static const char PAGE[] = "<title>T</title><p id=o>none</p><p class=hide>h</p>"
+                           "<script>document.getElementById('o').textContent = String(window.__early);</script>";
+
+static void test_worker_injects_css_and_js(void **state) {
+    (void)state;
+    wxs_store *s = wxs_load_root(g_root);
+    size_t n = 0;
+    uint8_t *b = wxs_bundle_for(s, "https://a.test/page", 0, &n);
+    assert_non_null(b);
+    tab *t = NULL;
+    tab_page p;
+    assert_int_equal(tab_open(&t), TAB_OK);
+    tab_set_net_allowed(t, 1);
+    tab_set_extensions(t, b, n);
+    assert_int_equal(tab_load_full(t, PAGE, sizeof PAGE - 1, "https://a.test/page", 1, 0, 0, &p), TAB_OK);
+    assert_non_null(p.title);
+    assert_string_equal(p.title,
+        "demo@t|hi Ana|object/undefined|none|Demo|moz-extension://demo@t/x.png|undefined");
+    tab_page_free(&p);
+
+    /* Page JS off (as Firefox with javascript.enabled=false): the PAGE's script does not run, the
+     * user's extension still does */
+    tab_set_extensions(t, b, n);
+    assert_int_equal(tab_load_full(t, PAGE, sizeof PAGE - 1, "https://a.test/page", 0, 0, 0, &p), TAB_OK);
+    assert_non_null(strstr(p.title, "demo@t|hi Ana|none|"));
+    tab_page_free(&p);
+
+    /* a corrupt bundle is ignored whole; the page still loads */
+    b[5] ^= 0x7f;
+    tab_set_extensions(t, b, n);
+    assert_int_equal(tab_load_full(t, PAGE, sizeof PAGE - 1, "https://a.test/page", 1, 0, 0, &p), TAB_OK);
+    assert_string_equal(p.title, "T");
+    tab_page_free(&p);
+    tab_close(t);
+    free(b);
+    wxs_free(s);
+}
+
+int main(int argc, char **argv) {
+    tab_worker_dispatch(argc, argv);
+    const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_match_patterns),
+        cmocka_unit_test(test_globs),
+        cmocka_unit_test(test_path_ok),
+        cmocka_unit_test(test_manifest_parse),
+        cmocka_unit_test(test_manifest_rejects),
+        cmocka_unit_test(test_i18n_expand),
+        cmocka_unit_test(test_bundle_round_trip_and_corruption),
+        cmocka_unit_test(test_js_program_wraps_without_globals),
+        cmocka_unit_test(test_store_loads_and_selects),
+        cmocka_unit_test(test_worker_injects_css_and_js),
+        cmocka_unit_test(test_store_loads_packages),
+    };
+    return cmocka_run_group_tests(tests, setup_store, teardown_store);
+}

@@ -509,6 +509,7 @@ static tab *freebug_repl_worker(browser_window *w) {
     tab_set_net_allowed(t, wc.net);
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, wc.css);
+    gui_seed_extensions(w, t, w->cur_top);
     seed_session_cookies(t, wc.cookies, w->cur_top); /* REPL worker sees the same cookies */
     seed_local_storage(w, t, wc.cookies);
     tab_set_viewport_w(t, gui_viewport_w(w));

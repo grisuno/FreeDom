@@ -18,7 +18,8 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `test_from_flags_headless` (function, line 180) `static void test_from_flags_headless(void **state)`
   - `assert_memory_equal` (function, line 203) `assert_memory_equal(&(rdp_caps)`
   - `test_tick_quota` (function, line 211) `static void test_tick_quota(void **state)`
-  - `main` (function, line 224) `int main(void)`
+  - `test_extension_styles_open_presentation_only` (function, line 226) `static void test_extension_styles_open_presentation_only(void **state)`
+  - `main` (function, line 241) `int main(void)`
 - Depends on: `include/webcaps.h`
 
 ## tests/test_webcrypto.c
@@ -38,6 +39,34 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `test_der` (function, line 137) `static void test_der(void **st)`
   - `main` (function, line 156) `int main(void)`
 - Depends on: `include/webcrypto.h`
+
+## tests/test_webext.c
+- Doc: b: wx_item it[16]; size_t c = 0; assert_int_equal(wx_bundle_decode(b, n, it, 16, &c), 0)...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `mz` (struct, line 278)
+  - `b` (type_alias, line 277) `typedef struct mz { uint8_t b[8192];`
+  - `test_match_patterns` (function, line 24) `static void test_match_patterns(void **state)`
+  - `test_path_ok` (function, line 64) `static void test_path_ok(void **state)`
+  - `test_manifest_rejects` (function, line 112) `static void test_manifest_rejects(void **state)`
+  - `test_i18n_expand` (function, line 126) `static void test_i18n_expand(void **state)`
+  - `test_bundle_round_trip_and_corruption` (function, line 140) `static void test_bundle_round_trip_and_corruption(void **state)`
+  - `test_js_program_wraps_without_globals` (function, line 180) `static void test_js_program_wraps_without_globals(void **state)`
+  - `put` (function, line 201) `static void put(const char *rel, const char *text)`
+  - `setup_store` (function, line 210) `static int setup_store(void **state)`
+  - `teardown_store` (function, line 239) `static int teardown_store(void **state)`
+  - `test_store_loads_and_selects` (function, line 246) `static void test_store_loads_and_selects(void **state)`
+  - `mz16` (function, line 280) `static void mz16(uint8_t *p, unsigned v)`
+  - `mz32` (function, line 281) `static void mz32(uint8_t *p, uint32_t v)`
+  - `mz_add` (function, line 283) `static void mz_add(mz *z, const char *name, const char *text)`
+  - `mz_finish` (function, line 303) `static void mz_finish(mz *z)`
+  - `write_bytes` (function, line 314) `static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void...`
+  - `test_store_loads_packages` (function, line 324) `static void test_store_loads_packages(void **state)`
+  - `test_worker_injects_css_and_js` (function, line 377) `static void test_worker_injects_css_and_js(void **state)`
+  - `main` (function, line 412) `int main(int argc, char **argv)`
+  - `_GNU_SOURCE` (macro, line 1) `#define _GNU_SOURCE`
+- Depends on: `include/tab.h`, `include/webext.h`, `include/webext_store.h`
 
 ## tests/test_webfont.c
 - Layer: testing
@@ -163,6 +192,26 @@ Previous: [KB_tests_p10.md](KB_tests_p10.md)
   - `THREADS` (macro, line 21) `#define THREADS`
   - `REQUESTS` (macro, line 22) `#define REQUESTS`
 - Depends on: `include/xfer_loop.h`
+
+## tests/test_zip_read.c
+- Doc: add: #include "zip_read.h" typedef struct zb { uint8_t *p; size_t n; uint8_t cd[8192]; size_t...
+- Layer: testing
+- Language: c
+- Symbols:
+  - `zb` (struct, line 16)
+  - `put16` (function, line 18) `static void put16(uint8_t *p, unsigned v)`
+  - `put32` (function, line 19) `static void put32(uint8_t *p, uint32_t v)`
+  - `app` (function, line 21) `static void app(zb *z, const void *d, size_t n)`
+  - `add` (function, line 28) `static void add(zb *z, const char *name, const void *data, size_t len, int method, uint32_t usize...`
+  - `finish` (function, line 64) `static void finish(zb *z)`
+  - `test_reads_stored_and_deflated` (function, line 76) `static void test_reads_stored_and_deflated(void **state)`
+  - `test_unsafe_names_are_not_listed` (function, line 105) `static void test_unsafe_names_are_not_listed(void **state)`
+  - `test_corruption_is_refused` (function, line 121) `static void test_corruption_is_refused(void **state)`
+  - `test_size_lie_and_bomb` (function, line 155) `static void test_size_lie_and_bomb(void **state)`
+  - `test_crx_headers` (function, line 173) `static void test_crx_headers(void **state)`
+  - `test_null_and_garbage` (function, line 207) `static void test_null_and_garbage(void **state)`
+  - `main` (function, line 218) `int main(void)`
+- Depends on: `include/zip_read.h`
 
 ## tests/test_zoom.c
 - Layer: testing

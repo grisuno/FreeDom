@@ -1119,6 +1119,17 @@ void tab_set_viewport(tab *t, int w, int h) {
     tab_set_viewport_w(t, PV_VIEWPORT(w, h));
 }
 
+void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len) {
+    if (t == NULL) return;
+    free(t->ext_in);
+    t->ext_in = NULL;
+    t->ext_in_len = 0;
+    if (bundle == NULL || len == 0 || len > WX_MAX_BUNDLE) return;
+    if ((t->ext_in = (uint8_t *)malloc(len)) == NULL) return;
+    memcpy(t->ext_in, bundle, len);
+    t->ext_in_len = len;
+}
+
 void tab_set_cookies(tab *t, const char *cookies) {
     if (t == NULL) return;
     free(t->cookies_in);

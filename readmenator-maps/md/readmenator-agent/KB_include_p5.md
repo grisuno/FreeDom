@@ -1,4 +1,4 @@
-# Subsystem: include (page 5 of 8)
+# Subsystem: include (page 5 of 9)
 Previous: [KB_include_p4.md](KB_include_p4.md)
 
 ## include/js_dom.h
@@ -318,6 +318,30 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
 - Depends on: `include/js_dom.h`
 - Imported by: `src/js_webgl.c`, `src/tab_child_js.c`
 
+## include/json_lite.h
+- Doc: jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else).
+- Layer: utility
+- Language: h
+- Symbols:
+  - `jsl_doc` (type_alias, line 28) `typedef struct jsl_doc jsl_doc;`
+  - `jsl_parse` (function, line 33) `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);`
+  - `jsl_root` (function, line 36) `int jsl_root(const jsl_doc *d);`
+  - `jsl_str` (function, line 42) `const char *jsl_str(const jsl_doc *d, int node, size_t *len);`
+  - `jsl_num` (function, line 45) `double jsl_num(const jsl_doc *d, int node);`
+  - `jsl_len` (function, line 48) `size_t jsl_len(const jsl_doc *d, int node);`
+  - `jsl_at` (function, line 51) `int jsl_at(const jsl_doc *d, int node, size_t i);`
+  - `jsl_key_at` (function, line 54) `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);`
+  - `jsl_get` (function, line 57) `int jsl_get(const jsl_doc *d, int node, const char *key);`
+  - `jsl_get_str` (function, line 60) `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);`
+  - `expression` (function, line 63) `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
+  - `jsl_free` (function, line 68) `void jsl_free(jsl_doc *d);`
+  - `FREEDOM_JSON_LITE_H` (macro, line 2) `#define FREEDOM_JSON_LITE_H`
+  - `JSL_MAX_TEXT` (macro, line 18) `#define JSL_MAX_TEXT`
+  - `JSL_MAX_NODES` (macro, line 19) `#define JSL_MAX_NODES`
+  - `JSL_MAX_DEPTH` (macro, line 20) `#define JSL_MAX_DEPTH`
+  - `JSL_COMMENTS` (macro, line 27) `#define JSL_COMMENTS`
+- Imported by: `fuzz/fuzz_json_lite.c`, `src/json_lite.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`
+
 ## include/lazy_load.h
 - Layer: utility
 - Language: h
@@ -447,48 +471,6 @@ Previous: [KB_include_p4.md](KB_include_p4.md)
   - `MD_PACE_MAX_STEP_MS` (macro, line 65) `#define MD_PACE_MAX_STEP_MS`
   - `MD_MAX_CATCHUP_READS` (macro, line 68) `#define MD_MAX_CATCHUP_READS`
 - Imported by: `gui/bui_window.h`, `src/freedom.c`, `src/media_decoder.c`, `src/media_frames_run.c`, `src/mse_player.c`, `tests/test_media_decoder.c`, `tests/test_media_frames.c`
-
-## include/media_frames.h
-- Doc: mf_frame: media_frames -- bounded decoded video frames for drawImage(video) on trusted pages...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `mf_frame` (struct, line 26)
-  - `mf_set` (struct, line 32)
-  - `pts_us` (type_alias, line 26) `typedef struct mf_frame { int64_t pts_us;`
-  - `f` (type_alias, line 31) `typedef struct mf_set { mf_frame f[MF_MAX_FRAMES];`
-  - `mf_init` (function, line 38) `void mf_init(mf_set *s);`
-  - `mf_free` (function, line 40) `void mf_free(mf_set *s);`
-  - `mf_admit` (function, line 45) `int mf_admit(const mf_set *s, int64_t pts_us, uint32_t w, uint32_t h);`
-  - `mf_push` (function, line 49) `int mf_push(mf_set *s, int64_t pts_us, uint32_t w, uint32_t h, uint8_t *argb);`
-  - `mf_at` (function, line 53) `int mf_at(const mf_set *s, int64_t t_us);`
-  - `mf_write` (function, line 57) `int mf_write(mf_io_fn wr, void *ctx, const mf_set *s);`
-  - `mf_read` (function, line 60) `int mf_read(mf_io_fn rd, void *ctx, mf_set *out);`
-  - `mf_decode_media` (function, line 64) `int mf_decode_media(const uint8_t *bytes, size_t len, mf_set *out);`
-  - `FREEDOM_MEDIA_FRAMES_H` (macro, line 2) `#define FREEDOM_MEDIA_FRAMES_H`
-  - `MF_MAX_INPUT` (macro, line 17) `#define MF_MAX_INPUT`
-  - `MF_MAX_FRAMES` (macro, line 18) `#define MF_MAX_FRAMES`
-  - `MF_STEP_US` (macro, line 19) `#define MF_STEP_US`
-  - `MF_MAX_SIDE` (macro, line 20) `#define MF_MAX_SIDE`
-  - `MF_MAX_TOTAL_BYTES` (macro, line 21) `#define MF_MAX_TOTAL_BYTES`
-  - `MF_DEADLINE_MS` (macro, line 22) `#define MF_DEADLINE_MS`
-  - `MF_MAX_PTS_US` (macro, line 23) `#define MF_MAX_PTS_US`
-- Imported by: `fuzz/fuzz_media_frames.c`, `gui/bui_window.h`, `include/js_media.h`, `src/media_frames.c`, `src/media_frames_run.c`, `src/tab_internal.h`, `tests/test_frame_host.c`, `tests/test_media_frames.c`, `tests/test_tab.c`
-
-## include/media_probe.h
-- Layer: utility
-- Language: h
-- Symbols:
-  - `mpr_info` (struct, line 23)
-  - `mpr_container` (enum, line 21)
-  - `mpr_status` (enum, line 30)
-  - `container` (type_alias, line 22) `typedef struct mpr_info { mpr_container container;`
-  - `FREEDOM_MEDIA_PROBE_H` (macro, line 2) `#define FREEDOM_MEDIA_PROBE_H`
-  - `MPR_MAX_DEPTH` (macro, line 16) `#define MPR_MAX_DEPTH`
-  - `MPR_MAX_BOXES` (macro, line 17) `#define MPR_MAX_BOXES`
-  - `MPR_MAX_DIM` (macro, line 18) `#define MPR_MAX_DIM`
-  - `MPR_MAX_DURATION_S` (macro, line 19) `#define MPR_MAX_DURATION_S`
-- Imported by: `fuzz/fuzz_media_probe.c`, `src/js_media.c`, `src/media_probe.c`, `tests/test_media_probe.c`
 
 
 Next: [KB_include_p6.md](KB_include_p6.md)

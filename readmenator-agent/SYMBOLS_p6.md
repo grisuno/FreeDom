@@ -3,6 +3,12 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `parent` | function | `include/dom.h:217` | `* child of parent (for the *_REF places) or an invalid handle => DOM_ERR_NULL_ARG. */ dom_status...` |
+| `process` | function | `include/dom.h:290` | `* modules in the same process (style resolution). NULL for a bad or non-element * handle. Valid until the next...` |
+| `sight` | function | `include/dom.h:295` | `* first sight (an innerHTML subtree has no handles until something asks). Registration * is not a tree change...` |
+| `tree` | function | `include/dom.h:59` | `* tree (the index only grows, so a node a script removed is still registered and must not be * found);` |
+| `valid` | function | `include/dom.h:156` | `* detached node stays valid (it just becomes unreachable from the root and is no * longer rendered). These never...` |
+| `DD_FIELD_MAX` | macro | `include/dom_debug.h:28` | `#define DD_FIELD_MAX` |
 | `FREEDOM_DOM_DEBUG_H` | macro | `include/dom_debug.h:2` | `#define FREEDOM_DOM_DEBUG_H` |
 | `dd_format` | function | `include/dom_debug.h:36` | `size_t dd_format(const rd_doc *doc, char *out, size_t cap);` |
 | `dd_format_css` | function | `include/dom_debug.h:41` | `size_t dd_format_css(const rd_doc *doc, char *out, size_t cap);` |
@@ -178,34 +184,36 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `FH_MAX_DEPTH` | macro | `include/frame_host.h:20` | `#define FH_MAX_DEPTH` |
 | `FH_POLL_MS` | macro | `include/frame_host.h:21` | `#define FH_POLL_MS` |
 | `FREEDOM_FRAME_HOST_H` | macro | `include/frame_host.h:2` | `#define FREEDOM_FRAME_HOST_H` |
-| `fb_buffer` | struct | `include/frame_host.h:136` | `` |
-| `fh_apply_top` | function | `include/frame_host.h:61` | `void fh_apply_top(fh_host *h, const tab_page *page);` |
-| `fh_console` | function | `include/frame_host.h:137` | `const struct fb_buffer *fh_console(const fh_host *h);` |
-| `fh_count` | function | `include/frame_host.h:73` | `int fh_count(const fh_host *h);` |
-| `fh_engine_at` | function | `include/frame_host.h:53` | `void *fh_engine_at(const fh_host *h, int i);` |
-| `fh_frame_engine` | function | `include/frame_host.h:52` | `void *fh_frame_engine(const fh_host *h, const char *url);` |
-| `fh_frame_uid` | function | `include/frame_host.h:96` | `uint32_t fh_frame_uid(const fh_host *h, const char *url);` |
-| `fh_frame_video` | function | `include/frame_host.h:82` | `const char *fh_frame_video(const fh_host *h, const char *url);` |
-| `fh_frame_view` | function | `include/frame_host.h:79` | `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` |
-| `fh_free` | function | `include/frame_host.h:57` | `void fh_free(fh_host *h);` |
-| `fh_generation` | function | `include/frame_host.h:131` | `unsigned fh_generation(const fh_host *h);` |
+| `fb_buffer` | struct | `include/frame_host.h:141` | `` |
+| `fh_apply_top` | function | `include/frame_host.h:66` | `void fh_apply_top(fh_host *h, const tab_page *page);` |
+| `fh_console` | function | `include/frame_host.h:142` | `const struct fb_buffer *fh_console(const fh_host *h);` |
+| `fh_count` | function | `include/frame_host.h:78` | `int fh_count(const fh_host *h);` |
+| `fh_engine_at` | function | `include/frame_host.h:58` | `void *fh_engine_at(const fh_host *h, int i);` |
+| `fh_frame_engine` | function | `include/frame_host.h:57` | `void *fh_frame_engine(const fh_host *h, const char *url);` |
+| `fh_frame_uid` | function | `include/frame_host.h:101` | `uint32_t fh_frame_uid(const fh_host *h, const char *url);` |
+| `fh_frame_video` | function | `include/frame_host.h:87` | `const char *fh_frame_video(const fh_host *h, const char *url);` |
+| `fh_frame_view` | function | `include/frame_host.h:84` | `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);` |
+| `fh_free` | function | `include/frame_host.h:62` | `void fh_free(fh_host *h);` |
+| `fh_generation` | function | `include/frame_host.h:136` | `unsigned fh_generation(const fh_host *h);` |
 | `fh_host` | type_alias | `include/frame_host.h:22` | `typedef struct fh_host fh_host;` |
 | `fh_new` | function | `include/frame_host.h:31` | `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);` |
 | `fh_set_async` | function | `include/frame_host.h:37` | `void fh_set_async(fh_host *h, int on);` |
-| `fh_set_geometry` | function | `include/frame_host.h:70` | `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);` |
+| `fh_set_extensions` | function | `include/frame_host.h:46` | `void fh_set_extensions(fh_host *h, const struct wxs_store *s);` |
+| `fh_set_geometry` | function | `include/frame_host.h:75` | `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);` |
 | `fh_set_media_decoder` | function | `include/frame_host.h:41` | `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);` |
-| `fh_set_media_engine` | function | `include/frame_host.h:48` | `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);` |
-| `fh_set_port_hook` | function | `include/frame_host.h:128` | `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` |
-| `fh_set_window_hooks` | function | `include/frame_host.h:93` | `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);` |
-| `fh_tick` | function | `include/frame_host.h:65` | `int fh_tick(fh_host *h, int elapsed_ms);` |
-| `fh_window_click` | function | `include/frame_host.h:102` | `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` |
-| `fh_window_click_at` | function | `include/frame_host.h:104` | `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` |
-| `fh_window_event` | function | `include/frame_host.h:119` | `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` |
-| `fh_window_key` | function | `include/frame_host.h:115` | `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` |
-| `fh_window_mouse` | function | `include/frame_host.h:109` | `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` |
-| `fh_window_url` | function | `include/frame_host.h:99` | `const char *fh_window_url(const fh_host *h, uint32_t uid);` |
-| `it` | function | `include/frame_host.h:76` | `* confined worker last built it (NULL when no live frame has that URL);` |
-| `written` | function | `include/frame_host.h:123` | `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...` |
+| `fh_set_media_engine` | function | `include/frame_host.h:53` | `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);` |
+| `fh_set_port_hook` | function | `include/frame_host.h:133` | `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);` |
+| `fh_set_window_hooks` | function | `include/frame_host.h:98` | `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);` |
+| `fh_tick` | function | `include/frame_host.h:70` | `int fh_tick(fh_host *h, int elapsed_ms);` |
+| `fh_window_click` | function | `include/frame_host.h:107` | `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);` |
+| `fh_window_click_at` | function | `include/frame_host.h:109` | `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);` |
+| `fh_window_event` | function | `include/frame_host.h:124` | `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);` |
+| `fh_window_key` | function | `include/frame_host.h:120` | `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);` |
+| `fh_window_mouse` | function | `include/frame_host.h:114` | `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...` |
+| `fh_window_url` | function | `include/frame_host.h:104` | `const char *fh_window_url(const fh_host *h, uint32_t uid);` |
+| `it` | function | `include/frame_host.h:81` | `* confined worker last built it (NULL when no live frame has that URL);` |
+| `written` | function | `include/frame_host.h:128` | `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...` |
+| `wxs_store` | struct | `include/frame_host.h:45` | `` |
 | `FB_MAX_ENTRIES` | macro | `include/freebug.h:56` | `#define FB_MAX_ENTRIES` |
 | `FB_MAX_ENTRY_BYTES` | macro | `include/freebug.h:57` | `#define FB_MAX_ENTRY_BYTES` |
 | `FB_MAX_FILE_BYTES` | macro | `include/freebug.h:62` | `#define FB_MAX_FILE_BYTES` |
@@ -225,54 +233,55 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `level` | type_alias | `include/freebug.h:36` | `typedef struct fb_entry { int level;` |
 | `truncated` | function | `include/freebug.h:69` | `* A message longer than FB_MAX_ENTRY_BYTES is stored truncated (not dropped). A * dropped push raises b->overflow...` |
 | `FC_ANCHOR_HOLD_MS` | macro | `include/freedom_config.h:50` | `#define FC_ANCHOR_HOLD_MS` |
-| `FC_CANVAS_MAX_LIVE` | macro | `include/freedom_config.h:178` | `#define FC_CANVAS_MAX_LIVE` |
-| `FC_CANVAS_MAX_PIXELS` | macro | `include/freedom_config.h:176` | `#define FC_CANVAS_MAX_PIXELS` |
-| `FC_CANVAS_TOTAL_BYTES` | macro | `include/freedom_config.h:177` | `#define FC_CANVAS_TOTAL_BYTES` |
-| `FC_CANVAS_VIEW_BYTES` | macro | `include/freedom_config.h:179` | `#define FC_CANVAS_VIEW_BYTES` |
-| `FC_FLEX_MEASURE_W` | macro | `include/freedom_config.h:84` | `#define FC_FLEX_MEASURE_W` |
-| `FC_FLEX_MIN_MEASURE_W` | macro | `include/freedom_config.h:90` | `#define FC_FLEX_MIN_MEASURE_W` |
-| `FC_FONT_CHAIN_MAX` | macro | `include/freedom_config.h:95` | `#define FC_FONT_CHAIN_MAX` |
-| `FC_FONT_FALLBACK_PX` | macro | `include/freedom_config.h:105` | `#define FC_FONT_FALLBACK_PX` |
-| `FC_FRAME_IMG_MEMO_BYTES` | macro | `include/freedom_config.h:181` | `#define FC_FRAME_IMG_MEMO_BYTES` |
-| `FC_FRAME_IMG_MEMO_ENTRIES` | macro | `include/freedom_config.h:180` | `#define FC_FRAME_IMG_MEMO_ENTRIES` |
+| `FC_CANVAS_MAX_LIVE` | macro | `include/freedom_config.h:182` | `#define FC_CANVAS_MAX_LIVE` |
+| `FC_CANVAS_MAX_PIXELS` | macro | `include/freedom_config.h:180` | `#define FC_CANVAS_MAX_PIXELS` |
+| `FC_CANVAS_TOTAL_BYTES` | macro | `include/freedom_config.h:181` | `#define FC_CANVAS_TOTAL_BYTES` |
+| `FC_CANVAS_VIEW_BYTES` | macro | `include/freedom_config.h:183` | `#define FC_CANVAS_VIEW_BYTES` |
+| `FC_FLEX_MEASURE_W` | macro | `include/freedom_config.h:88` | `#define FC_FLEX_MEASURE_W` |
+| `FC_FLEX_MIN_MEASURE_W` | macro | `include/freedom_config.h:94` | `#define FC_FLEX_MIN_MEASURE_W` |
+| `FC_FONT_CHAIN_MAX` | macro | `include/freedom_config.h:99` | `#define FC_FONT_CHAIN_MAX` |
+| `FC_FONT_FALLBACK_PX` | macro | `include/freedom_config.h:109` | `#define FC_FONT_FALLBACK_PX` |
+| `FC_FRAME_IMG_MEMO_BYTES` | macro | `include/freedom_config.h:185` | `#define FC_FRAME_IMG_MEMO_BYTES` |
+| `FC_FRAME_IMG_MEMO_ENTRIES` | macro | `include/freedom_config.h:184` | `#define FC_FRAME_IMG_MEMO_ENTRIES` |
 | `FC_GUI_STALL_LOG_MS` | macro | `include/freedom_config.h:35` | `#define FC_GUI_STALL_LOG_MS` |
 | `FC_HEADLESS_VIEW_H` | macro | `include/freedom_config.h:57` | `#define FC_HEADLESS_VIEW_H` |
 | `FC_IMG_THREADS` | macro | `include/freedom_config.h:37` | `#define FC_IMG_THREADS` |
 | `FC_JS_FRAGMENT_DEPTH` | macro | `include/freedom_config.h:53` | `#define FC_JS_FRAGMENT_DEPTH` |
-| `FC_JS_IMAGE_BYTES` | macro | `include/freedom_config.h:182` | `#define FC_JS_IMAGE_BYTES` |
+| `FC_JS_IMAGE_BYTES` | macro | `include/freedom_config.h:186` | `#define FC_JS_IMAGE_BYTES` |
 | `FC_KEY_RESPONSE_MS` | macro | `include/freedom_config.h:40` | `#define FC_KEY_RESPONSE_MS` |
-| `FC_LAZY_IMAGE_MARGIN_PX` | macro | `include/freedom_config.h:138` | `#define FC_LAZY_IMAGE_MARGIN_PX` |
-| `FC_MASK_CACHE_BYTES` | macro | `include/freedom_config.h:134` | `#define FC_MASK_CACHE_BYTES` |
-| `FC_MASK_CACHE_ENTRIES` | macro | `include/freedom_config.h:135` | `#define FC_MASK_CACHE_ENTRIES` |
-| `FC_MAX_AUTHOR_CSS_BYTES` | macro | `include/freedom_config.h:117` | `#define FC_MAX_AUTHOR_CSS_BYTES` |
-| `FC_MAX_BOXES` | macro | `include/freedom_config.h:100` | `#define FC_MAX_BOXES` |
+| `FC_LAZY_IMAGE_MARGIN_PX` | macro | `include/freedom_config.h:142` | `#define FC_LAZY_IMAGE_MARGIN_PX` |
+| `FC_MASK_CACHE_BYTES` | macro | `include/freedom_config.h:138` | `#define FC_MASK_CACHE_BYTES` |
+| `FC_MASK_CACHE_ENTRIES` | macro | `include/freedom_config.h:139` | `#define FC_MASK_CACHE_ENTRIES` |
+| `FC_MAX_AUTHOR_CSS_BYTES` | macro | `include/freedom_config.h:121` | `#define FC_MAX_AUTHOR_CSS_BYTES` |
+| `FC_MAX_BOXES` | macro | `include/freedom_config.h:104` | `#define FC_MAX_BOXES` |
 | `FC_MONO_DEFAULT_PX` | macro | `include/freedom_config.h:26` | `#define FC_MONO_DEFAULT_PX` |
-| `FC_NET_LOAD_SETTLE_MS` | macro | `include/freedom_config.h:151` | `#define FC_NET_LOAD_SETTLE_MS` |
-| `FC_NET_POLL_MS` | macro | `include/freedom_config.h:152` | `#define FC_NET_POLL_MS` |
-| `FC_NET_TICK_SETTLE_MS` | macro | `include/freedom_config.h:155` | `#define FC_NET_TICK_SETTLE_MS` |
-| `FC_PNG_MARGIN` | macro | `include/freedom_config.h:73` | `#define FC_PNG_MARGIN` |
-| `FC_PNG_MAX_H` | macro | `include/freedom_config.h:78` | `#define FC_PNG_MAX_H` |
+| `FC_NET_LOAD_SETTLE_MS` | macro | `include/freedom_config.h:155` | `#define FC_NET_LOAD_SETTLE_MS` |
+| `FC_NET_POLL_MS` | macro | `include/freedom_config.h:156` | `#define FC_NET_POLL_MS` |
+| `FC_NET_TICK_SETTLE_MS` | macro | `include/freedom_config.h:159` | `#define FC_NET_TICK_SETTLE_MS` |
+| `FC_PNG_MARGIN` | macro | `include/freedom_config.h:77` | `#define FC_PNG_MARGIN` |
+| `FC_PNG_MAX_H` | macro | `include/freedom_config.h:82` | `#define FC_PNG_MAX_H` |
 | `FC_PNG_PAGE_W` | macro | `include/freedom_config.h:20` | `#define FC_PNG_PAGE_W` |
 | `FC_PREVIEW_HOLD_MS` | macro | `include/freedom_config.h:44` | `#define FC_PREVIEW_HOLD_MS` |
 | `FC_PREVIEW_SCRIPT_BYTES` | macro | `include/freedom_config.h:43` | `#define FC_PREVIEW_SCRIPT_BYTES` |
-| `FC_SHC_MAX_QUERIES` | macro | `include/freedom_config.h:129` | `#define FC_SHC_MAX_QUERIES` |
-| `FC_SHC_MAX_TEXT_BYTES` | macro | `include/freedom_config.h:123` | `#define FC_SHC_MAX_TEXT_BYTES` |
+| `FC_SHC_MAX_QUERIES` | macro | `include/freedom_config.h:133` | `#define FC_SHC_MAX_QUERIES` |
+| `FC_SHC_MAX_TEXT_BYTES` | macro | `include/freedom_config.h:127` | `#define FC_SHC_MAX_TEXT_BYTES` |
 | `FC_SMOOTH_SCROLL_ANCHOR_MS` | macro | `include/freedom_config.h:47` | `#define FC_SMOOTH_SCROLL_ANCHOR_MS` |
 | `FC_SMOOTH_SCROLL_FRAME_MS` | macro | `include/freedom_config.h:32` | `#define FC_SMOOTH_SCROLL_FRAME_MS` |
 | `FC_SMOOTH_SCROLL_MS` | macro | `include/freedom_config.h:31` | `#define FC_SMOOTH_SCROLL_MS` |
-| `FC_TABLE_TRACK_MAX_PX` | macro | `include/freedom_config.h:159` | `#define FC_TABLE_TRACK_MAX_PX` |
-| `FC_TAB_OP_NET_BUDGET_MS` | macro | `include/freedom_config.h:144` | `#define FC_TAB_OP_NET_BUDGET_MS` |
+| `FC_TABLE_TRACK_MAX_PX` | macro | `include/freedom_config.h:163` | `#define FC_TABLE_TRACK_MAX_PX` |
+| `FC_TAB_OP_NET_BUDGET_MS` | macro | `include/freedom_config.h:148` | `#define FC_TAB_OP_NET_BUDGET_MS` |
 | `FC_TRUSTED_JS_BUDGET_MS` | macro | `include/freedom_config.h:63` | `#define FC_TRUSTED_JS_BUDGET_MS` |
-| `FC_TRUSTED_JS_HEAP_BYTES` | macro | `include/freedom_config.h:172` | `#define FC_TRUSTED_JS_HEAP_BYTES` |
+| `FC_TRUSTED_JS_HEAP_BYTES` | macro | `include/freedom_config.h:176` | `#define FC_TRUSTED_JS_HEAP_BYTES` |
 | `FC_TRUSTED_TASK_BUDGET_MS` | macro | `include/freedom_config.h:69` | `#define FC_TRUSTED_TASK_BUDGET_MS` |
-| `FC_UI_FONT_SIZE` | macro | `include/freedom_config.h:109` | `#define FC_UI_FONT_SIZE` |
-| `FC_WASM_HEAP_BYTES` | macro | `include/freedom_config.h:173` | `#define FC_WASM_HEAP_BYTES` |
-| `FC_WASM_INSN_PER_CALL` | macro | `include/freedom_config.h:165` | `#define FC_WASM_INSN_PER_CALL` |
-| `FC_WASM_MAX_IMPORTS` | macro | `include/freedom_config.h:166` | `#define FC_WASM_MAX_IMPORTS` |
-| `FC_WASM_MAX_MODULE_BYTES` | macro | `include/freedom_config.h:162` | `#define FC_WASM_MAX_MODULE_BYTES` |
-| `FC_WASM_MAX_PAGES` | macro | `include/freedom_config.h:163` | `#define FC_WASM_MAX_PAGES` |
-| `FC_WASM_STACK_BYTES` | macro | `include/freedom_config.h:164` | `#define FC_WASM_STACK_BYTES` |
-| `FC_WORKER_DATA_BYTES` | macro | `include/freedom_config.h:169` | `#define FC_WORKER_DATA_BYTES` |
+| `FC_UI_FONT_SIZE` | macro | `include/freedom_config.h:113` | `#define FC_UI_FONT_SIZE` |
+| `FC_WASM_HEAP_BYTES` | macro | `include/freedom_config.h:177` | `#define FC_WASM_HEAP_BYTES` |
+| `FC_WASM_INSN_PER_CALL` | macro | `include/freedom_config.h:169` | `#define FC_WASM_INSN_PER_CALL` |
+| `FC_WASM_MAX_IMPORTS` | macro | `include/freedom_config.h:170` | `#define FC_WASM_MAX_IMPORTS` |
+| `FC_WASM_MAX_MODULE_BYTES` | macro | `include/freedom_config.h:166` | `#define FC_WASM_MAX_MODULE_BYTES` |
+| `FC_WASM_MAX_PAGES` | macro | `include/freedom_config.h:167` | `#define FC_WASM_MAX_PAGES` |
+| `FC_WASM_STACK_BYTES` | macro | `include/freedom_config.h:168` | `#define FC_WASM_STACK_BYTES` |
+| `FC_WEBEXT_TASK_BUDGET_MS` | macro | `include/freedom_config.h:73` | `#define FC_WEBEXT_TASK_BUDGET_MS` |
+| `FC_WORKER_DATA_BYTES` | macro | `include/freedom_config.h:173` | `#define FC_WORKER_DATA_BYTES` |
 | `FREEDOM_CONFIG_H` | macro | `include/freedom_config.h:14` | `#define FREEDOM_CONFIG_H` |
 | `FREEDOM_GL_WIRE_H` | macro | `include/gl_wire.h:2` | `#define FREEDOM_GL_WIRE_H` |
 | `GLW_FLAG_ALPHA` | macro | `include/gl_wire.h:144` | `#define GLW_FLAG_ALPHA` |
@@ -487,14 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `iq_item` | struct | `include/input_queue.h:27` | `` |
 | `iq_item_free` | function | `include/input_queue.h:52` | `void iq_item_free(iq_item *it);` |
 | `iq_item_init` | function | `include/input_queue.h:51` | `void iq_item_init(iq_item *it, iq_kind kind, int node);` |
-| `iq_kind` | enum | `include/input_queue.h:25` | `` |
-| `iq_pop` | function | `include/input_queue.h:57` | `int iq_pop(iq_queue *q, iq_item *out);` |
-| `iq_push` | function | `include/input_queue.h:55` | `int iq_push(iq_queue *q, iq_item *it);` |
-| `iq_queue` | struct | `include/input_queue.h:43` | `` |
-| `iq_release` | function | `include/input_queue.h:68` | `int iq_release(iq_queue *q, iq_item *up);` |
-| `iq_take_key` | function | `include/input_queue.h:61` | `unsigned iq_take_key(iq_queue *q);` |
-| `kind` | type_alias | `include/input_queue.h:26` | `typedef struct iq_item { iq_kind kind;` |
-| `FREEDOM_INTERP_H` | macro | `include/interp.h:2` | `#define FREEDOM_INTERP_H` |
-| `IP_ITERATION_INFINITE` | macro | `include/interp.h:85` | `#define IP_ITERATION_INFINITE` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

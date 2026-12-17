@@ -40,6 +40,7 @@ typedef struct wc_caps {
     bool js;        /* run page JavaScript */
     bool css;       /* apply author CSS + fetch external <link rel=stylesheet> */
     bool images;    /* load/render images */
+    bool ext_styles; /* a user's WebExtension styles this page: render presentation only (spec/webext.md 6) */
     /* privacy-sensitive (allow.conf AND js.conf, i.e. jsp_trusted). */
     bool net;       /* real XHR/fetch + external <script src> (parent-gated) */
     bool cookies;   /* seed/foldback ephemeral session cookies */
@@ -62,6 +63,7 @@ typedef struct wc_input {
     int      user_css;
     int      user_images;
     int      internal;   /* the browser's own about: page: js + css, never net/images */
+    int      ext_styles; /* a user's WebExtension has CSS for this page (wxs_styles) */
 } wc_input;
 
 /* The safe default: every capability off. Identical to (wc_caps){0}. */
@@ -78,7 +80,7 @@ wc_caps wc_derive(wc_input in);
 wc_caps wc_from_flags(bool js, bool css, bool images);
 
 /* Projects the leak-free triple to rdp_caps for rd_build, whose signature is
- * unchanged: { images, css, js }. (rd_build ignores caps.js; projected anyway for
+ * unchanged: { images, css || ext_styles, js }. (rd_build ignores caps.js; projected anyway for
  * completeness.) */
 rdp_caps wc_render_caps(wc_caps c);
 

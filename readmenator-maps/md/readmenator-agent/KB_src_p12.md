@@ -282,28 +282,29 @@ Previous: [KB_src_p11.md](KB_src_p11.md)
   - `tab_set_frame_names` (function, line 1107) `void tab_set_frame_names(tab *t, const char *names)`
   - `tab_set_viewport_w` (function, line 1113) `void tab_set_viewport_w(tab *t, int px)`
   - `tab_set_viewport` (function, line 1118) `void tab_set_viewport(tab *t, int w, int h)`
-  - `tab_set_cookies` (function, line 1122) `void tab_set_cookies(tab *t, const char *cookies)`
-  - `tab_subreq_permitted` (function, line 1128) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method)`
-  - `tab_report_response_headers` (function, line 1142) `void tab_report_response_headers(const char *lines)`
-  - `tab_report_final_url` (function, line 1156) `void tab_report_final_url(const char *url)`
-  - `tab_take_final_url` (function, line 1161) `char *tab_take_final_url(void)`
-  - `tab_inflight_request_headers` (function, line 1167) `const char *tab_inflight_request_headers(void)`
-  - `tab_write_reply` (function, line 1173) `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,
+  - `tab_set_extensions` (function, line 1122) `void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len)`
+  - `tab_set_cookies` (function, line 1133) `void tab_set_cookies(tab *t, const char *cookies)`
+  - `tab_subreq_permitted` (function, line 1139) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method)`
+  - `tab_report_response_headers` (function, line 1153) `void tab_report_response_headers(const char *lines)`
+  - `tab_report_final_url` (function, line 1167) `void tab_report_final_url(const char *url)`
+  - `tab_take_final_url` (function, line 1172) `char *tab_take_final_url(void)`
+  - `tab_inflight_request_headers` (function, line 1178) `const char *tab_inflight_request_headers(void)`
+  - `tab_write_reply` (function, line 1184) `int tab_write_reply(tab *t, int ok, int status, const char *rbody, size_t rlen,
                  ...`
-  - `tab_fetch_one` (function, line 1219) `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, siz...`
-  - `tab_read_subreq_fields` (function, line 1227) `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen,
+  - `tab_fetch_one` (function, line 1230) `int tab_fetch_one(tab *t, rqm_ask ask, const char *method, const char *url, const char *body, siz...`
+  - `tab_read_subreq_fields` (function, line 1238) `int tab_read_subreq_fields(tab *t, char **method, char **url, char **body, size_t *blen,
         ...`
-  - `tab_op_budget_us` (function, line 1238) `int64_t tab_op_budget_us(const tab *t)`
-  - `tab_note_css_served` (function, line 1242) `static void tab_note_css_served(tab *t, int ok, int status, const char *url, const char *rbody,
+  - `tab_op_budget_us` (function, line 1249) `int64_t tab_op_budget_us(const tab *t)`
+  - `tab_note_css_served` (function, line 1253) `static void tab_note_css_served(tab *t, int ok, int status, const char *url, const char *rbody,
  ...`
-  - `tab_serve_subreq` (function, line 1258) `int tab_serve_subreq(tab *t, int net_granted, int css_granted)`
-  - `tab_net_fn_free` (function, line 1287) `void tab_net_fn_free(void *p)`
-  - `tab_batch_fill` (function, line 1294) `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs,
+  - `tab_serve_subreq` (function, line 1269) `int tab_serve_subreq(tab *t, int net_granted, int css_granted)`
+  - `tab_net_fn_free` (function, line 1298) `void tab_net_fn_free(void *p)`
+  - `tab_batch_fill` (function, line 1305) `int tab_batch_fill(int ok, int status, char *rbody, size_t rlen, char *rctype, char *rhdrs,
      ...`
   - `tests` (function, line 239) `* here lost the reserved box in the real browser while the page_view * tests (which never cross the pipe) stayed...`
   - `layout` (function, line 357) `* only at layout (bx_lp_px): setting one without the other would make * the pair disagree about the same property....`
   - `column` (function, line 368) `* a narrow column (jkanime's player). Mirrors the emission side, where a * control now carries the same annotation...`
-  - `fn` (function, line 1210) `&& fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);`
+  - `fn` (function, line 1221) `&& fn(fctx, method, url, body, blen, status, rbody, rlen, rctype) == 0);`
   - `_GNU_SOURCE` (macro, line 8) `#define _GNU_SOURCE`
 - Depends on: `include/gpu_proc.h`, `src/tab_internal.h`
 
@@ -368,17 +369,19 @@ Previous: [KB_src_p11.md](KB_src_p11.md)
   - `sheet_expand` (function, line 106) `static int sheet_expand(child_state *cs, const char *base, const char *body, size_t blen,
        ...`
   - `sheet_text` (function, line 170) `static int sheet_text(child_state *cs, const char *url, const char *body, size_t blen, css_text *...`
-  - `links_compose` (function, line 182) `static void links_compose(child_state *cs)`
-  - `links_scan` (function, line 213) `static int links_scan(child_state *cs)`
-  - `inline_imports_fetch` (function, line 246) `static void inline_imports_fetch(child_state *cs)`
-  - `window` (function, line 268) `* the net window (cs->net_active). */
+  - `ext_css_first` (function, line 182) `static void ext_css_first(child_state *cs)`
+  - `child_ext_css_compose` (function, line 191) `void child_ext_css_compose(child_state *cs)`
+  - `links_compose` (function, line 197) `static void links_compose(child_state *cs)`
+  - `links_scan` (function, line 226) `static int links_scan(child_state *cs)`
+  - `inline_imports_fetch` (function, line 259) `static void inline_imports_fetch(child_state *cs)`
+  - `window` (function, line 281) `* the net window (cs->net_active). */
 void child_fetch_stylesheets(child_state *cs)`
-  - `child_links_free` (function, line 288) `void child_links_free(child_state *cs)`
-  - `link_accept` (function, line 296) `static int link_accept(child_state *cs, uint32_t id, const char *body, size_t len)`
-  - `link_reply` (function, line 311) `static int link_reply(void *vctx, uint32_t id, int status, const char *ctype,
+  - `child_links_free` (function, line 301) `void child_links_free(child_state *cs)`
+  - `link_accept` (function, line 309) `static int link_accept(child_state *cs, uint32_t id, const char *body, size_t len)`
+  - `link_reply` (function, line 324) `static int link_reply(void *vctx, uint32_t id, int status, const char *ctype,
                    ...`
-  - `child_links_install` (function, line 323) `int child_links_install(child_state *cs)`
-  - `child_links_sync` (function, line 329) `void child_links_sync(child_state *cs)`
+  - `child_links_install` (function, line 336) `int child_links_install(child_state *cs)`
+  - `child_links_sync` (function, line 342) `void child_links_sync(child_state *cs)`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/data_url.h`, `include/js_link.h`, `include/link_sheets.h`, `include/req_meta.h`, `src/tab_internal.h`
 
@@ -433,19 +436,21 @@ void child_fetch_stylesheets(child_state *cs)`
   - `child_prescript_view` (function, line 161) `static pv_view *child_prescript_view(child_state *cs, const char *html, size_t len,
              ...`
   - `child_send_preview` (function, line 193) `static void child_send_preview(int wfd, child_state *cs, const hp_script *scripts, size_t n)`
-  - `child_handle_load` (function, line 215) `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
+  - `child_ext_decode` (function, line 215) `wx_item *child_ext_decode(child_state *cs, size_t *n)`
+  - `child_ext_run` (function, line 245) `void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at)`
+  - `child_handle_load` (function, line 269) `void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                   ...`
-  - `swap` (function, line 676) `* display:none hiding an element via class swap (CSS, not
+  - `swap` (function, line 745) `* display:none hiding an element via class swap (CSS, not
      * DOM removal). */
     if (ok && v...`
-  - `does` (function, line 314) `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);`
-  - `libraries` (function, line 344) `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...`
-  - `buffer` (function, line 411) `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...`
-  - `WHERE` (function, line 533) `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...`
-  - `content` (function, line 611) `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...`
-  - `page` (function, line 619) `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...`
-  - `once` (function, line 667) `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);`
-  - `tab_write_full` (function, line 697) `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
+  - `does` (function, line 373) `* native browser does (spec/js_native.md). Best effort -- an unsealed page still runs. */ (void)jc_install(cs->js, net);`
+  - `libraries` (function, line 403) `* load heavier libraries (jQuery, Bootstrap, etc.) that need more time. * Untrusted hosts get the default budget...`
+  - `buffer` (function, line 471) `* longer than any URL buffer (reddit ships one > 8 KiB). Its name is * the URL when it fits, else a per-script...`
+  - `WHERE` (function, line 593) `* the console still says WHERE (a module's URL, "inline #n", a src). */ if (es != JS_OK && r.is_exception && r.value...`
+  - `content` (function, line 673) `* content (same-origin fetches through the trusted parent), scan for * video URLs (.m3u8), and create <video>...`
+  - `page` (function, line 681) `* threshold for a trusted page (its ticks run off the window's thread), 1 s otherwise. */ js_set_time_budget(cs->js...`
+  - `once` (function, line 736) `* ensures the preserved view gets the video only once (initial load). */ inject_video_into_view(cs, &view);`
+  - `tab_write_full` (function, line 766) `&& tab_write_full(wfd, &xl, sizeof xl) == 0 && (xl == 0 || tab_write_full(wfd, text, xl) == 0) && write_view(wfd...`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `include/data_url.h`, `include/js_webgl.h`, `src/tab_internal.h`
 

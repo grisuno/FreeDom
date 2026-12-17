@@ -68,6 +68,10 @@
  * the frames' ticks run off the window's thread, so a long task is slow, not a frozen window. */
 #define FC_TRUSTED_TASK_BUDGET_MS 10000
 
+/* Clock budget of one extension's content scripts in one phase (spec/webext.md section 6): its own,
+ * so a page that spent its budget does not silence the user's extensions. */
+#define FC_WEBEXT_TASK_BUDGET_MS 1000
+
 /* Padding around the PNG export canvas (px): the document's content box is
  * FC_PNG_PAGE_W minus twice this. A page's own <html> margin overrides it. */
 #define FC_PNG_MARGIN 24.0

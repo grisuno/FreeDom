@@ -181,6 +181,7 @@ static void frames_apply(browser_window *w, const tab_page *page) {
     if (w->live.frames == NULL) {
         w->live.frames = fh_new(w->cur_top, gui_async_fetch, w->live.net_ctx, gui_frame_top_msg, w);
         fh_set_media_decoder(w->live.frames, mf_decode_media);
+        fh_set_extensions(w->live.frames, w->webext);
         fh_set_media_engine(w->live.frames, mse_for_frame, mse_close_frame);
         fh_set_window_hooks(w->live.frames, gui_frame_uid, gui_frame_win, w);
         fh_set_port_hook(w->live.frames, gui_port_hook, w, w->live.uid);

@@ -4,11 +4,11 @@ Log each answered question here so the wiki compounds. Format: question, answer,
 
 ## Suggested
 
-### Q: What does bui_window.h depend on, and what depends on it? (84 connections)
+### Q: What does bui_window.h depend on, and what depends on it? (85 connections)
 
 - Status: unanswered
 
-### Q: What does tab_internal.h depend on, and what depends on it? (49 connections)
+### Q: What does tab_internal.h depend on, and what depends on it? (50 connections)
 
 - Status: unanswered
 

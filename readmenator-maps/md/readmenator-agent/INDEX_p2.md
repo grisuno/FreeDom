@@ -3,6 +3,17 @@ Previous: [INDEX.md](INDEX.md)
 
 | File | Purpose | Subsystem | Symbols | Used by |
 |------|---------|-----------|---------|---------|
+| `tests/test_about_page.c` | Suite for about_page (spec/about_page.md). | tests | 5 | 0 |
+| `tests/test_anchor.c` | — CMocka suite for the anchor module (spec/anchor.md). | tests | 16 | 0 |
+| `tests/test_anti_fp.c` | test_origin_key_unlinks_readback: The property that actually matters: the same canvas buffer... | tests | 15 | 0 |
+| `tests/test_app_menu.c` | Suite for app_menu (spec/app_menu.md). | tests | 8 | 0 |
+| `tests/test_block_flow.c` | test_two_positive_collapse_to_max: Two positive margins collapse to the LARGER, never to their... | tests | 8 | 0 |
+| `tests/test_box_blur.c` | ref_line: put_px(argb, W * 4, 30, 20, 255); int r[4]; assert_int_equal(bb_ink_rect(argb, W, H, W... | tests | 15 | 0 |
+| `tests/test_box_hit.c` | test_descendant_beats_smaller_ancestor: A child that overflows a narrower parent is still the... | tests | 6 | 0 |
+| `tests/test_box_style.c` | dbl_eq: #include <setjmp.h> #include <stdarg.h> #include <stddef.h> #include <stdint.h> #include... | tests | 50 | 0 |
+| `tests/test_box_tree.c` | test_flex_auto_margin_pushes_item: Flexbox 8.1: an item's auto margin takes the free space... | tests | 78 | 0 |
+| `tests/test_browser.c` | nav: #include <stdarg.h> #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include... | tests | 28 | 0 |
+| `tests/test_cached_fetch.c` | - | tests | 14 | 0 |
 | `tests/test_canvas2d.c` | test_dash_work_is_bounded: A dash pattern with tiny segments over a huge path must not explode... | tests | 21 | 0 |
 | `tests/test_chrome_layout.c` | Suite for chrome_layout (spec/chrome_layout.md). | tests | 20 | 0 |
 | `tests/test_compositor.c` | test_sort_matches_zindex_only_ordering: The positioned subset the painter already orders by... | tests | 24 | 0 |
@@ -65,6 +76,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_js_reflect.c` | test_js_reflect -- spec/js_reflect.md: each row is one page expression and the answer Firefox... | tests | 21 | 0 |
 | `tests/test_js_sandbox.c` | test_limits_default_heap_holds_real_bundles: A real site bundle (YouTube: ~1.2 MB of minified... | tests | 50 | 0 |
 | `tests/test_js_wasm.c` | test_standalone_memory: new WebAssembly.Memory(descriptor) (JS API 5.2): a standalone memory... | tests | 17 | 0 |
+| `tests/test_json_lite.c` | - | tests | 7 | 0 |
 | `tests/test_link_nav.c` | test_resolve_long_bundle_target: Modern bundle URLs exceed the old 4096 target cap (google's xjs... | tests | 22 | 0 |
 | `tests/test_link_preview.c` | Suite for link_preview (spec/link_preview.md). | tests | 13 | 0 |
 | `tests/test_link_sheets.c` | test_link_sheets -- spec/link_sheets.md. | tests | 4 | 0 |
@@ -120,8 +132,9 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_video_controls.c` | - | tests | 8 | 0 |
 | `tests/test_video_pick.c` | page_driven_player_keeps_its_click: pv_view *f = view_with(fs, 1)... | tests | 10 | 0 |
 | `tests/test_web_storage.c` | - | tests | 9 | 0 |
-| `tests/test_webcaps.c` | mk: projection, and the headless operator-flag path.  #include <setjmp.h> #include <stdarg.h>... | tests | 13 | 0 |
+| `tests/test_webcaps.c` | mk: projection, and the headless operator-flag path.  #include <setjmp.h> #include <stdarg.h>... | tests | 14 | 0 |
 | `tests/test_webcrypto.c` | test_webcrypto -- spec/webcrypto.md. | tests | 11 | 0 |
+| `tests/test_webext.c` | b: wx_item it[16]; size_t c = 0; assert_int_equal(wx_bundle_decode(b, n, it, 16, &c), 0)... | tests | 21 | 0 |
 | `tests/test_webfont.c` | - | tests | 13 | 0 |
 | `tests/test_webfont_load.c` | test_b64: if (b == NULL) { fclose(f); return NULL; } if (fread(b, 1, (size_t)sz, f) !=... | tests | 16 | 0 |
 | `tests/test_wire_identity.c` | wire_identity: Firefox 153's ClientHello and HTTP/2 shape (spec/wire_identity.md). | tests | 10 | 0 |
@@ -129,6 +142,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_wl_guard.c` | test_guard_starts_idles_and_stops_promptly: The helper starts on a live display, tolerates an... | tests | 5 | 0 |
 | `tests/test_ws_hub.c` | wait_notify: #include <string.h> #include <cmocka.h> #include "ws_hub.h" typedef struct rec {... | tests | 13 | 0 |
 | `tests/test_xfer_loop.c` | test_xfer_loop -- spec/xfer_loop.md: many threads, one pool of connections. | tests | 14 | 0 |
+| `tests/test_zip_read.c` | add: #include "zip_read.h" typedef struct zb { uint8_t *p; size_t n; uint8_t cd[8192]; size_t... | tests | 13 | 0 |
 | `tests/test_zoom.c` | - | tests | 11 | 0 |
 | `tests/tiny_mp4.h` | 64x48, 2 s H.264 test clip (ffmpeg testsrc, faststart): the <video> load tests... | tests | 0 | 3 |
 | `tests/tiny_ts.h` | 32x32, 10 frames H.264 in MPEG-TS (ffmpeg testsrc): carries an SDT, whose service name makes... | tests | 0 | 1 |

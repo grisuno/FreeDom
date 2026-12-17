@@ -1,10 +1,10 @@
 # `src/tab_child_css.c`
 
-> Source: [src/tab_child_css.c:1](../../src/tab_child_css.c#L1) | language `c` | coverage 16.7% | [API index](../index.md)
+> Source: [src/tab_child_css.c:1](../../src/tab_child_css.c#L1) | language `c` | coverage 14.3% | [API index](../index.md)
 
 ## Contents
 
-- **Functions:** [`window`](#window), [`child_links_free`](#child_links_free), [`child_links_install`](#child_links_install), [`child_links_sync`](#child_links_sync)
+- **Functions:** [`child_ext_css_compose`](#child_ext_css_compose), [`window`](#window), [`child_links_free`](#child_links_free), [`child_links_install`](#child_links_install), [`child_links_sync`](#child_links_sync)
 - **Macros:** [`_GNU_SOURCE`](#_gnu_source)
 
 ## Call Graph
@@ -46,11 +46,31 @@ flowchart LR
 
 ## Functions
 
+<a id="child_ext_css_compose"></a>
+
+### `child_ext_css_compose`
+
+`function` | [src/tab_child_css.c:191](../../src/tab_child_css.c#L191)
+
+```c
+void child_ext_css_compose(child_state *cs)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `cs` | `child_state *` |  |  |
+
+*Called by:* [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+
+---
+
 <a id="window"></a>
 
 ### `window`
 
-`function` | [src/tab_child_css.c:268](../../src/tab_child_css.c#L268)
+`function` | [src/tab_child_css.c:281](../../src/tab_child_css.c#L281)
 
 ```c
 * the net window (cs->net_active). */ void child_fetch_stylesheets(child_state *cs)
@@ -72,7 +92,7 @@ flowchart LR
 
 ### `child_links_free`
 
-`function` | [src/tab_child_css.c:288](../../src/tab_child_css.c#L288)
+`function` | [src/tab_child_css.c:301](../../src/tab_child_css.c#L301)
 
 ```c
 void child_links_free(child_state *cs)
@@ -92,7 +112,7 @@ void child_links_free(child_state *cs)
 
 ### `child_links_install`
 
-`function` | [src/tab_child_css.c:323](../../src/tab_child_css.c#L323)
+`function` | [src/tab_child_css.c:336](../../src/tab_child_css.c#L336)
 
 ```c
 int child_links_install(child_state *cs)
@@ -114,7 +134,7 @@ int child_links_install(child_state *cs)
 
 ### `child_links_sync`
 
-`function` | [src/tab_child_css.c:329](../../src/tab_child_css.c#L329)
+`function` | [src/tab_child_css.c:342](../../src/tab_child_css.c#L342)
 
 ```c
 void child_links_sync(child_state *cs)

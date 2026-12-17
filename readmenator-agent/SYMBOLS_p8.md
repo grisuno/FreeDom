@@ -3,6 +3,32 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `bx_display` | function | `include/page_view.h:262` | `* bx_display (flex/grid);` |
+| `cause` | function | `include/page_view.h:1058` | `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...` |
+| `container` | function | `include/page_view.h:261` | `* cont_id groups runs of one container (-1 = none);` |
+| `declare` | function | `include/page_view.h:935` | `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...` |
+| `default` | function | `include/page_view.h:1126` | `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);` |
+| `form` | function | `include/page_view.h:1089` | `* form (-1 if none);` |
+| `itself` | function | `include/page_view.h:390` | `* by itself (bx_width_cap2);` |
+| `kind` | type_alias | `include/page_view.h:148` | `typedef struct pv_run { pv_kind kind;` |
+| `node` | type_alias | `include/page_view.h:1419` | `typedef struct pv_canvas { int32_t node;` |
+| `nonzero` | function | `include/page_view.h:947` | `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...` |
+| `order` | function | `include/page_view.h:326` | `* groups the runs of ONE floated element in document order (-1 = not in a float);` |
+| `parent_id` | type_alias | `include/page_view.h:499` | `typedef struct pv_box_def { int parent_id;` |
+| `parent_id` | type_alias | `include/page_view.h:846` | `typedef struct pv_cont_def { int parent_id;` |
+| `policy` | function | `include/page_view.h:962` | `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...` |
+| `pv_at` | function | `include/page_view.h:1397` | `const pv_run *pv_at(const pv_view *v, size_t i);` |
+| `pv_box_at` | function | `include/page_view.h:1402` | `const pv_box_def *pv_box_at(const pv_view *v, size_t i);` |
+| `pv_box_count` | function | `include/page_view.h:1401` | `size_t pv_box_count(const pv_view *v);` |
+| `pv_box_def` | struct | `include/page_view.h:499` | `` |
+| `pv_canvas` | struct | `include/page_view.h:1419` | `` |
+| `pv_canvas_at` | function | `include/page_view.h:1430` | `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);` |
+| `pv_canvas_clear` | function | `include/page_view.h:1431` | `void pv_canvas_clear(pv_view *v);` |
+| `pv_canvas_count` | function | `include/page_view.h:1429` | `size_t pv_canvas_count(const pv_view *v);` |
+| `pv_canvas_find` | function | `include/page_view.h:1428` | `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);` |
+| `pv_canvas_src_node` | function | `include/page_view.h:1433` | `int32_t pv_canvas_src_node(const char *src);` |
+| `pv_computed` | type_alias | `include/page_view.h:1039` | `typedef struct pv_computed pv_computed;` |
+| `pv_computed_free` | function | `include/page_view.h:1054` | `void pv_computed_free(pv_computed *pc);` |
 | `pv_computed_get` | function | `include/page_view.h:1051` | `int pv_computed_get(pv_computed *pc, const void *native_el, css_style *st, double *font_px, int *inherited_color);` |
 | `pv_computed_new` | function | `include/page_view.h:1040` | `pv_computed *pv_computed_new(const hp_document *doc, int prefers_dark, const char *extern_css, size_t extern_len...` |
 | `pv_computed_new_cached` | function | `include/page_view.h:1043` | `pv_computed *pv_computed_new_cached(const hp_document *doc, int prefers_dark, const char *extern_css, size_t...` |
@@ -420,81 +446,55 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `sv_verb` | enum | `include/svg_render.h:58` | `` |
 | `verb` | type_alias | `include/svg_render.h:64` | `typedef struct sv_seg { int verb;` |
 | `FREEDOM_TAB_H` | macro | `include/tab.h:2` | `#define FREEDOM_TAB_H` |
-| `TAB_ANCHOR_REPLACE` | macro | `include/tab.h:527` | `#define TAB_ANCHOR_REPLACE` |
+| `TAB_ANCHOR_REPLACE` | macro | `include/tab.h:532` | `#define TAB_ANCHOR_REPLACE` |
 | `TAB_JOB_INPUT` | macro | `include/tab.h:345` | `#define TAB_JOB_INPUT` |
 | `TAB_MAX_FRAME_NAMES` | macro | `include/tab.h:390` | `#define TAB_MAX_FRAME_NAMES` |
 | `TAB_MAX_INPUT` | macro | `include/tab.h:194` | `#define TAB_MAX_INPUT` |
 | `TAB_MAX_OPENS` | macro | `include/tab.h:90` | `#define TAB_MAX_OPENS` |
 | `bytes` | function | `include/tab.h:290` | `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....` |
-| `decode` | function | `include/tab.h:548` | `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...` |
+| `decode` | function | `include/tab.h:553` | `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...` |
 | `exclusively` | function | `include/tab.h:369` | `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...` |
 | `free_ctx` | function | `include/tab.h:306` | `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...` |
-| `granted` | function | `include/tab.h:496` | `* granted (allow.conf AND js.conf);` |
+| `granted` | function | `include/tab.h:501` | `* granted (allow.conf AND js.conf);` |
 | `jar` | function | `include/tab.h:354` | `* the trusted parent read from its ephemeral network jar (sf_cookie_header_for). Only * meaningful for a trusted...` |
 | `kind` | type_alias | `include/tab.h:82` | `typedef struct tab_ws_op { int kind;` |
-| `kind` | type_alias | `include/tab.h:515` | `typedef struct tab_anchor { int kind;` |
+| `kind` | type_alias | `include/tab.h:520` | `typedef struct tab_anchor { int kind;` |
 | `load` | function | `include/tab.h:384` | `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);` |
 | `mf_set` | struct | `include/tab.h:247` | `` |
 | `none` | function | `include/tab.h:318` | `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...` |
-| `one` | function | `include/tab.h:525` | `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...` |
+| `one` | function | `include/tab.h:530` | `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...` |
 | `origin` | function | `include/tab.h:361` | `* page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);` |
 | `out_status` | function | `include/tab.h:235` | `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...` |
-| `popstate` | function | `include/tab.h:503` | `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...` |
-| `preorder` | function | `include/tab.h:508` | `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...` |
+| `popstate` | function | `include/tab.h:508` | `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...` |
+| `preorder` | function | `include/tab.h:513` | `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...` |
 | `replace` | type_alias | `include/tab.h:57` | `typedef struct tab_hist_op { int replace;` |
-| `returned` | function | `include/tab.h:497` | `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...` |
-| `string` | function | `include/tab.h:454` | `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...` |
+| `returned` | function | `include/tab.h:502` | `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...` |
+| `string` | function | `include/tab.h:459` | `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...` |
 | `tab` | type_alias | `include/tab.h:49` | `typedef struct tab tab;` |
-| `tab_alive` | function | `include/tab.h:561` | `int tab_alive(const tab *t);` |
-| `tab_anchor` | struct | `include/tab.h:515` | `` |
-| `tab_anchor_free` | function | `include/tab.h:530` | `void tab_anchor_free(tab_anchor *a);` |
+| `tab_alive` | function | `include/tab.h:566` | `int tab_alive(const tab *t);` |
+| `tab_anchor` | struct | `include/tab.h:520` | `` |
+| `tab_anchor_free` | function | `include/tab.h:535` | `void tab_anchor_free(tab_anchor *a);` |
 | `tab_async_busy` | function | `include/tab.h:340` | `int tab_async_busy(const tab *t);` |
 | `tab_async_done` | function | `include/tab.h:341` | `int tab_async_done(const tab *t);` |
 | `tab_async_fd` | function | `include/tab.h:334` | `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...` |
-| `tab_child_pid` | function | `include/tab.h:564` | `pid_t tab_child_pid(const tab *t);` |
-| `tab_close` | function | `include/tab.h:581` | `void tab_close(tab *t);` |
-| `tab_dispose` | function | `include/tab.h:577` | `void tab_dispose(tab *t);` |
+| `tab_child_pid` | function | `include/tab.h:569` | `pid_t tab_child_pid(const tab *t);` |
+| `tab_close` | function | `include/tab.h:586` | `void tab_close(tab *t);` |
+| `tab_dispose` | function | `include/tab.h:582` | `void tab_dispose(tab *t);` |
 | `tab_eval_result` | struct | `include/tab.h:172` | `` |
-| `tab_eval_result_free` | function | `include/tab.h:585` | `void tab_eval_result_free(tab_eval_result *r);` |
+| `tab_eval_result_free` | function | `include/tab.h:590` | `void tab_eval_result_free(tab_eval_result *r);` |
 | `tab_hist_op` | struct | `include/tab.h:57` | `` |
 | `tab_image` | struct | `include/tab.h:185` | `` |
-| `tab_image_free` | function | `include/tab.h:586` | `void tab_image_free(tab_image *img);` |
+| `tab_image_free` | function | `include/tab.h:591` | `void tab_image_free(tab_image *img);` |
 | `tab_inflight_request_headers` | function | `include/tab.h:275` | `const char *tab_inflight_request_headers(void);` |
-| `tab_last_subreq_stats` | function | `include/tab.h:406` | `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` |
+| `tab_last_subreq_stats` | function | `include/tab.h:411` | `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);` |
 | `tab_open` | function | `include/tab.h:202` | `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...` |
 | `tab_page` | struct | `include/tab.h:92` | `` |
-| `tab_page_free` | function | `include/tab.h:584` | `void tab_page_free(tab_page *p);` |
+| `tab_page_free` | function | `include/tab.h:589` | `void tab_page_free(tab_page *p);` |
 | `tab_page_keep_view` | function | `include/tab.h:325` | `void tab_page_keep_view(tab_page *prev, tab_page *next);` |
 | `tab_parse_worker_args` | function | `include/tab.h:209` | `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);` |
 | `tab_prewarm` | function | `include/tab.h:218` | `void tab_prewarm(void);` |
 | `tab_prewarmed` | function | `include/tab.h:221` | `int tab_prewarmed(void);` |
 | `tab_prewarmed_pid` | function | `include/tab.h:224` | `int tab_prewarmed_pid(void);` |
 | `tab_report_final_url` | function | `include/tab.h:280` | `void tab_report_final_url(const char *url);` |
-| `tab_report_response_headers` | function | `include/tab.h:286` | `void tab_report_response_headers(const char *lines);` |
-| `tab_set_cancel` | function | `include/tab.h:568` | `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);` |
-| `tab_set_cookies` | function | `include/tab.h:358` | `void tab_set_cookies(tab *t, const char *cookies);` |
-| `tab_set_css_sink` | function | `include/tab.h:299` | `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);` |
-| `tab_set_fetcher` | function | `include/tab.h:270` | `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);` |
-| `tab_set_frame_names` | function | `include/tab.h:391` | `void tab_set_frame_names(tab *t, const char *names);` |
-| `tab_set_has_opener` | function | `include/tab.h:395` | `void tab_set_has_opener(tab *t, int on);` |
-| `tab_set_identity` | function | `include/tab.h:400` | `void tab_set_identity(tab *t, const char *serialized);` |
-| `tab_set_media_decoder` | function | `include/tab.h:249` | `void tab_set_media_decoder(tab *t, tab_media_fn fn);` |
-| `tab_set_mse` | function | `include/tab.h:256` | `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));` |
-| `tab_set_net_allowed` | function | `include/tab.h:314` | `void tab_set_net_allowed(tab *t, int allowed);` |
-| `tab_set_op_net_budget_ms` | function | `include/tab.h:329` | `void tab_set_op_net_budget_ms(tab *t, int ms);` |
-| `tab_set_preview` | function | `include/tab.h:573` | `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);` |
-| `tab_set_storage` | function | `include/tab.h:363` | `void tab_set_storage(tab *t, const char *blob, size_t len);` |
-| `tab_set_viewport` | function | `include/tab.h:380` | `void tab_set_viewport(tab *t, int w, int h);` |
-| `tab_set_viewport_w` | function | `include/tab.h:376` | `void tab_set_viewport_w(tab *t, int px);` |
-| `tab_set_webgl` | function | `include/tab.h:262` | `int tab_set_webgl(tab *t, int on, const char *exe);` |
-| `tab_shutdown_spare` | function | `include/tab.h:227` | `void tab_shutdown_spare(void);` |
-| `tab_status` | enum | `include/tab.h:34` | `` |
-| `tab_subreq_permitted` | function | `include/tab.h:411` | `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);` |
-| `tab_take_final_url` | function | `include/tab.h:281` | `char *tab_take_final_url(void);` |
-| `tab_worker_dispatch` | function | `include/tab.h:198` | `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...` |
-| `tab_ws_event_kind` | enum | `include/tab.h:75` | `` |
-| `tab_ws_kind` | enum | `include/tab.h:64` | `` |
-| `tab_ws_op` | struct | `include/tab.h:83` | `` |
-| `video` | function | `include/tab.h:265` | `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

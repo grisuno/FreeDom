@@ -776,6 +776,20 @@ void tab_worker_run(int rfd, int wfd) {
                 }
                 cs.frame_names[sizeof FN_HEAD - 1 + fnlen] = '\0';
             }
+            size_t exlen = 0;
+            free(cs.ext);
+            cs.ext = NULL;
+            cs.ext_len = 0;
+            if (tab_read_full(rfd, &exlen, sizeof exlen) != 0 || exlen > WX_MAX_BUNDLE) {
+                free(storage); free(cookies); free(url); break;
+            }
+            if (exlen != 0) {
+                if ((cs.ext = (uint8_t *)malloc(exlen)) == NULL
+                    || tab_read_full(rfd, cs.ext, exlen) != 0) {
+                    free(storage); free(cookies); free(url); break;
+                }
+                cs.ext_len = exlen;
+            }
         }
 
         size_t len = 0;

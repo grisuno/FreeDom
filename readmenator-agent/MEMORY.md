@@ -2,15 +2,15 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 643 files at commit `4f2d7db1093e`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 657 files at commit `784fdb6645fa`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (317), `null` (302), `spec` (276), `max` (245), `not` (242), `size` (238), `out` (237), `include` (228), `const` (226), `its` (225), `freedom` (212), `free` (205), `char` (187), `text` (186), `void` (185)
+- Domain vocabulary (term, files): `one` (324), `null` (313), `spec` (282), `max` (251), `size` (248), `not` (246), `out` (240), `include` (235), `const` (234), `its` (230), `freedom` (217), `free` (214), `char` (194), `text` (190), `void` (187)
 - Subsystem `include: tab`: 109 files, core `include/tab.h`: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
-- Subsystem `src: tab_internal`: 92 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
-- Subsystem `src: page_view_internal`: 75 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
+- Subsystem `src: tab_internal`: 96 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
+- Subsystem `src: page_view_internal`: 65 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
 - Subsystem `src: css_internal`: 57 files, core `src/css_internal.h`: css_cq: @container conditions (spec/css_mq.md): a rule inside one is kept and gated per element....
 - Subsystem `src: secure_fetch`: 45 files, core `src/secure_fetch.c`: tls_capture: Snapshot of the negotiated TLS state. curl exposes the live SSL* only while a...
 - Subsystem `include: bui_chrome`: 34 files, core `gui/bui_chrome.c`: tab_path: void bui_round_rect(cairo_t *cr, double x, double y, double w, double h, double r) {...
@@ -68,11 +68,11 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 434 files, 8619 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (3%); median file 183 lines, max 7223.
-- h: 181 files, 3685 symbols; docstrings on 28% of symbols; functions snake_case (99%); types PascalCase (0%); median file 64 lines, max 1435.
+- c: 444 files, 8797 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (3%); median file 183 lines, max 7223.
+- h: 185 files, 3765 symbols; docstrings on 29% of symbols; functions snake_case (99%); types PascalCase (0%); median file 64 lines, max 1435.
 - py: 19 files, 72 symbols; docstrings on 17% of symbols; functions snake_case (100%); median file 123 lines, max 345.
-- sh: 5 files, 0 symbols; median file 11 lines, max 90.
-- Tests: 141 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
+- sh: 5 files, 0 symbols; median file 10 lines, max 90.
+- Tests: 144 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).
 
 ## 5. Minimum deliverables
 

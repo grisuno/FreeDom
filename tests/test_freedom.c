@@ -18,6 +18,7 @@
 #include <setjmp.h>
 #include <string.h>
 #include <stdio.h>
+#include <dirent.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <cmocka.h>
@@ -333,6 +334,31 @@ static void test_download_png_local(void **state) {
 
     unlink(path);
     unlink(png);
+}
+
+/* Every page shipped in examples/ exports: a painter crash on any of them is reachable by a
+ * page (examples/float.html segfaulted run_width_in_float on a float founder outside the box
+ * table). */
+static void test_examples_all_export_png(void **state) {
+    (void)state;
+    DIR *d = opendir("examples");
+    if (d == NULL) skip();
+    const char *png = "__freedom_ex.png";
+    size_t n = 0;
+    for (struct dirent *de; (de = readdir(d)) != NULL;) {
+        size_t l = strlen(de->d_name);
+        if (l < 6 || strcmp(de->d_name + l - 5, ".html") != 0) continue;
+        char args[512];
+        assert_true((size_t)snprintf(args, sizeof args, "--download-png=%s examples/%s", png, de->d_name) < sizeof args);
+        (void)unlink(png);
+        int rc = -1;
+        assert_int_equal(run_freedom_raw(args, &rc), 0);
+        if (rc != 0 || !is_png_file(png)) fail_msg("examples/%s: exit %d", de->d_name, rc);
+        ++n;
+    }
+    closedir(d);
+    unlink(png);
+    assert_true(n > 0);
 }
 
 /* Leftmost dark pixel of the first dark row at or below y0, scanning a decoded PNG.
@@ -4630,6 +4656,7 @@ int main(void) {
         cmocka_unit_test(test_version),
         cmocka_unit_test(test_no_args),
         cmocka_unit_test(test_local_html),
+        cmocka_unit_test(test_examples_all_export_png),
         cmocka_unit_test(test_headless_js_measures_real_geometry),
         cmocka_unit_test(test_headless_intersection_observer_reveals_visible_only),
         cmocka_unit_test(test_download_png_svg_in_button_stays_in_its_box),

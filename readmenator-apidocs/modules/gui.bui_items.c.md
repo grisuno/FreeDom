@@ -997,7 +997,7 @@ Box `bid` lies strictly below the box `cbox` a container lays its items out in.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`box_inside_item`](#box_inside_item) (gui/bui_shared.h:284).
+> **Inherited:** Documentation from [`box_inside_item`](#box_inside_item) (gui/bui_shared.h:286).
 
 *Calls:* [`box_under`](#box_under)
 

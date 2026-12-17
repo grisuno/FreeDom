@@ -329,6 +329,13 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
   - `js_sandbox` (function, line 2) `* libFuzzer harness for js_sandbox (Hito 3). * * Goal: arbitrary bytes treated as untrusted script through the full...`
 - Depends on: `include/js_sandbox.h`
 
+## fuzz/fuzz_json_lite.c
+- Layer: utility
+- Language: c
+- Symbols:
+  - `LLVMFuzzerTestOneInput` (function, line 28) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/json_lite.h`
+
 ## fuzz/fuzz_link_preview.c
 - Doc: Fuzzer for link_preview (spec/link_preview.md): input = base NUL href.
 - Layer: utility
@@ -485,16 +492,6 @@ Pages: [KB_fuzz.md](KB_fuzz.md), [KB_fuzz_p2.md](KB_fuzz_p2.md)
 - Symbols:
   - `LLVMFuzzerTestOneInput` (function, line 18) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 - Depends on: `include/about_page.h`, `include/settings_page.h`
-
-## fuzz/fuzz_site_panel.c
-- Doc: libFuzzer harness for site_panel (spec/site_panel.md): a hostile URL and KE-group text
-- Layer: utility
-- Language: c
-- Symbols:
-  - `take_double` (function, line 14) `static double take_double(const uint8_t **p, size_t *n)`
-  - `check_text` (function, line 20) `static void check_text(const char *s, size_t cap)`
-  - `check_rect` (function, line 28) `static void check_rect(chl_rect r)`
-  - `LLVMFuzzerTestOneInput` (function, line 33) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
 
 Next: [KB_fuzz_p2.md](KB_fuzz_p2.md)

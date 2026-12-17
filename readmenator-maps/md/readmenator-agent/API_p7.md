@@ -129,6 +129,20 @@ Depends on: `include/js_sandbox.h`
 Imported by: `src/js_webauthn.c`, `src/tab_child.c`, `tests/test_js_dom.c`
 - `jwa_install` (function) `include/js_webauthn.h:13` `int jwa_install(js_context *ctx);` -- Defines Credential, PublicKeyCredential and the authenticator responses, and replaces the * CredentialsContainer...
 
+## include/json_lite.h
+Imported by: `fuzz/fuzz_json_lite.c`, `src/json_lite.c`, `src/webext.c`, `src/webext_store.c`, `tests/test_json_lite.c`
+- `jsl_parse` (function) `include/json_lite.h:33` `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_root` (function) `include/json_lite.h:36` `int jsl_root(const jsl_doc *d);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_str` (function) `include/json_lite.h:42` `const char *jsl_str(const jsl_doc *d, int node, size_t *len);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_num` (function) `include/json_lite.h:45` `double jsl_num(const jsl_doc *d, int node);` -- Parses one JSON value (surrounding whitespace allowed, nothing else).
+- `jsl_len` (function) `include/json_lite.h:48` `size_t jsl_len(const jsl_doc *d, int node);` -- /* The root node (always 0 for a parsed document); -1 for NULL. int jsl_root(const jsl_doc *d); /* Type of node...
+- `jsl_at` (function) `include/json_lite.h:51` `int jsl_at(const jsl_doc *d, int node, size_t i);` -- /* Type of node; JSL_NULL for an invalid node. jsl_type jsl_type_of(const jsl_doc *d, int node); /* String value...
+- `jsl_key_at` (function) `include/json_lite.h:54` `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);` -- /* String value (decoded, NUL-terminated) and its byte length; NULL when not a string. const char *jsl_str(const...
+- `jsl_get` (function) `include/json_lite.h:57` `int jsl_get(const jsl_doc *d, int node, const char *key);` -- /* Number value; 0 when not a number. double jsl_num(const jsl_doc *d, int node); /* Elements of an array / members...
+- `jsl_get_str` (function) `include/json_lite.h:60` `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` -- /* Elements of an array / members of an object; 0 otherwise. size_t jsl_len(const jsl_doc *d, int node); /* i-th...
+- `expression` (function) `include/json_lite.h:63` `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...`
+- `jsl_free` (function) `include/json_lite.h:68` `void jsl_free(jsl_doc *d);` -- Canonical JSON text of node (malloc'd, NUL-terminated; *len its length).
+
 ## include/link_nav.h
 Imported by: `fuzz/fuzz_link_preview.c`, `fuzz/fuzz_url.c`, `gui/bui_window.h`, `src/freedom.c`, `src/link_nav.c`, `src/link_preview.c`, `src/page_load.c`, `src/tab_internal.h`, `tests/test_link_nav.c`
 - `dropped` (function) `include/link_nav.h:36` `* A longer fragment is dropped (stored as "");`
@@ -478,13 +492,6 @@ Imported by: `fuzz/fuzz_hls.c`, `fuzz/fuzz_request_headers.c`, `gui/bui_window.h
 - `rp_same_site` (function) `include/request_policy.h:37` `int rp_same_site(const char *top_level_url, const char *request_url);` -- Registrable domain ("site") of a host into out (simplified public-suffix * rule).
 - `rp_sanitize_request_headers` (function) `include/request_policy.h:57` `int rp_sanitize_request_headers(const char *raw, char *out, size_t cap);` -- Filters the page-supplied header block `raw` ("Name: value" lines separated by '\n') into `out` (same format...
 - `rp_headers_have` (function) `include/request_policy.h:61` `static inline int rp_headers_have(const char *lines, const char *name)` -- 1 when the sanitized block `lines` carries a header called `name` (case-insensitive).
-
-## include/scroll_req.h
-Imported by: `fuzz/fuzz_scroll_req.c`, `gui/bui_window.h`, `include/tab.h`, `src/scroll_req.c`, `src/tab_internal.h`, `tests/test_scroll_req.c`
-- `srq_encode` (function) `include/scroll_req.h:58` `void srq_encode(const srq_req *r, int32_t out[SRQ_WIRE_N]);` -- Writes r as SRQ_WIRE_N int32: kind, behavior, block, y, margin_top, margin_bottom, n, nsub.
-- `srq_decode` (function) `include/scroll_req.h:64` `int srq_decode(const int32_t in[SRQ_WIRE_N], size_t max_handles, srq_req *out);` -- Reads a record written by srq_encode, validating EVERY field: enums in range, |coords| <= SRQ_MAX_COORD, n <=...
-- `srq_target` (function) `include/scroll_req.h:71` `int srq_target(const srq_req *r, const srq_view *v, double el_top, double el_bottom, double *out);` -- The scroll offset r asks for, in [0, v->max_scroll]. el_top/el_bottom are the target's document box (SRQ_ELEMENT...
-- `srq_smooth` (function) `include/scroll_req.h:76` `int srq_smooth(const srq_req *r, int root_smooth);` -- 1 when the scroll should animate: SRQ_SMOOTH, or SRQ_AUTO with the root's computed * scroll-behavior smooth...
 
 
 Next: [API_p8.md](API_p8.md)

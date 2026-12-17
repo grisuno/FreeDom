@@ -124,9 +124,9 @@ Depends on: `include/web_storage.h`
 Depends on: `include/webcaps.h`
 - `wc_safe` (function) `src/webcaps.c:12` `wc_caps wc_safe(void)`
 - `wc_derive` (function) `src/webcaps.c:17` `wc_caps wc_derive(wc_input in)`
-- `wc_from_flags` (function) `src/webcaps.c:45` `wc_caps wc_from_flags(bool js, bool css, bool images)`
-- `wc_render_caps` (function) `src/webcaps.c:56` `rdp_caps wc_render_caps(wc_caps c)`
-- `wc_tick_quota` (function) `src/webcaps.c:63` `int wc_tick_quota(const wc_caps *c)`
+- `wc_from_flags` (function) `src/webcaps.c:46` `wc_caps wc_from_flags(bool js, bool css, bool images)`
+- `wc_render_caps` (function) `src/webcaps.c:57` `rdp_caps wc_render_caps(wc_caps c)`
+- `wc_tick_quota` (function) `src/webcaps.c:64` `int wc_tick_quota(const wc_caps *c)`
 
 ## src/webcrypto.c
 Depends on: `include/webcrypto.h`
@@ -162,6 +162,69 @@ Depends on: `include/webcrypto.h`
 - `wcr_pkcs8_encode` (function) `src/webcrypto.c:363` `int wcr_pkcs8_encode(wcr_curve c, const uint8_t *d, const uint8_t *q, uint8_t *out, size_t cap, s...`
 - `wcr_pkcs8_decode` (function) `src/webcrypto.c:377` `int wcr_pkcs8_decode(const uint8_t *der, size_t n, wcr_curve *c, uint8_t *d, uint8_t *q)`
 - `wcr_prime` (function) `src/webcrypto.c:395` `void wcr_prime(void)`
+
+## src/webext.c
+Depends on: `include/json_lite.h`, `include/webext.h`
+- `dup_n` (function) `src/webext.c:16` `static char *dup_n(const char *s, size_t n)`
+- `lower` (function) `src/webext.c:25` `static char lower(char c)`
+- `eq_ci` (function) `src/webext.c:27` `static int eq_ci(const char *a, size_t al, const char *b, size_t bl)`
+- `list_free` (function) `src/webext.c:33` `static void list_free(wx_list *l)`
+- `star_match` (function) `src/webext.c:41` `static int star_match(const char *p, size_t pl, const char *s, size_t sl, int qmark)` -- static int eq_ci(const char *a, size_t al, const char *b, size_t bl) { if (al != bl) return 0; for (size_t i = 0; i...
+- `wx_path_ok` (function) `src/webext.c:55` `int wx_path_ok(const char *rel)`
+- `split_url` (function) `src/webext.c:80` `static int split_url(const char *url, url_parts *u)`
+- `scheme_is` (function) `src/webext.c:108` `static int scheme_is(const url_parts *u, const char *s)`
+- `web_scheme` (function) `src/webext.c:110` `static int web_scheme(const url_parts *u)`
+- `wx_match_pattern` (function) `src/webext.c:114` `int wx_match_pattern(const char *pattern, const char *url)`
+- `wx_glob` (function) `src/webext.c:161` `int wx_glob(const char *glob, const char *url)`
+- `url_no_fragment` (function) `src/webext.c:166` `static size_t url_no_fragment(const char *url)`
+- `any_pattern` (function) `src/webext.c:168` `static int any_pattern(const wx_list *l, const char *url)`
+- `any_glob` (function) `src/webext.c:173` `static int any_glob(const wx_list *l, const char *url)`
+- `wx_cscript_applies` (function) `src/webext.c:182` `int wx_cscript_applies(const wx_cscript *cs, const char *url, int is_frame)`
+- `cscript_free` (function) `src/webext.c:220` `static void cscript_free(wx_cscript *c)`
+- `read_cscript` (function) `src/webext.c:226` `static int read_cscript(const jsl_doc *d, int o, wx_cscript *c)`
+- `sanitized_id` (function) `src/webext.c:248` `static char *sanitized_id(const char *s, int braces)`
+- `text_field` (function) `src/webext.c:262` `static char *text_field(const jsl_doc *d, int root, const char *key)`
+- `gecko_id` (function) `src/webext.c:269` `static const char *gecko_id(const jsl_doc *d, int root)`
+- `wx_manifest_free` (function) `src/webext.c:279` `void wx_manifest_free(wx_manifest *m)`
+- `wx_manifest_parse` (function) `src/webext.c:288` `wx_status wx_manifest_parse(const char *text, size_t len, const char *fallback_id, wx_manifest *out)`
+- `name_char` (function) `src/webext.c:329` `static int name_char(char c)`
+- `message_of` (function) `src/webext.c:333` `static const char *message_of(const jsl_doc *d, const char *name, size_t nl)`
+- `wx_i18n_expand` (function) `src/webext.c:343` `char *wx_i18n_expand(const char *text, const char *messages, size_t mlen)`
+- `le32` (function) `src/webext.c:374` `static void le32(uint8_t *p, uint32_t v)`
+- `rd32` (function) `src/webext.c:375` `static uint32_t rd32(const uint8_t *p)`
+- `wx_buf_init` (function) `src/webext.c:377` `void wx_buf_init(wx_buf *b)`
+- `wx_buf_free` (function) `src/webext.c:379` `void wx_buf_free(wx_buf *b)`
+- `wx_buf_add` (function) `src/webext.c:381` `int wx_buf_add(wx_buf *b, wx_item_kind kind, wx_run_at run_at, uint16_t ext, const char *data, si...`
+- `wx_buf_mark` (function) `src/webext.c:409` `size_t wx_buf_mark(const wx_buf *b, uint32_t *count)`
+- `wx_buf_rollback` (function) `src/webext.c:414` `void wx_buf_rollback(wx_buf *b, size_t mark, uint32_t count)`
+- `wx_buf_take` (function) `src/webext.c:420` `uint8_t *wx_buf_take(wx_buf *b, size_t *len)`
+- `wx_bundle_decode` (function) `src/webext.c:431` `int wx_bundle_decode(const uint8_t *p, size_t n, wx_item *items, size_t cap, size_t *count)`
+- `sput` (function) `src/webext.c:508` `static void sput(sbuf *s, const char *t, size_t l)`
+- `wx_js_program` (function) `src/webext.c:526` `char *wx_js_program(const wx_item *items, size_t n, uint16_t ext, wx_run_at run_at, size_t *len)`
+- `SLIT` (function) `src/webext.c:538` `SLIT(&s, "(function()`
+
+## src/webext_store.c
+Depends on: `include/json_lite.h`, `include/webext.h`, `include/webext_store.h`, `include/zip_read.h`
+- `read_beneath` (function) `src/webext_store.c:41` `static char *read_beneath(int dirfd, const char *rel, size_t cap, size_t *len)` -- Opens rel (a wx_path_ok path) beneath dirfd without following any symlink, and reads it * whole when it is a regular...
+- `src_read` (function) `src/webext_store.c:93` `static char *src_read(const wxs_src *s, const char *rel, size_t cap, size_t *len)`
+- `files_free` (function) `src/webext_store.c:102` `static void files_free(wxs_file *f, size_t n)`
+- `ext_free` (function) `src/webext_store.c:108` `static void ext_free(wxs_ext *x)`
+- `read_list` (function) `src/webext_store.c:120` `static wxs_file *read_list(const wxs_src *src, const wx_list *l)`
+- `messages_of` (function) `src/webext_store.c:133` `static char *messages_of(const wxs_src *src, const wx_manifest *m, size_t *len)` -- static wxs_file *read_list(const wxs_src *src, const wx_list *l) { if (l->n == 0) return NULL; wxs_file *f =...
+- `package_suffix` (function) `src/webext_store.c:150` `static const char *package_suffix(const char *name)`
+- `src_close` (function) `src/webext_store.c:187` `static void src_close(wxs_src *src, char *pkg)`
+- `load_one` (function) `src/webext_store.c:193` `static int load_one(int rootfd, const char *name, wxs_ext *x)`
+- `name_cmp` (function) `src/webext_store.c:242` `static int name_cmp(const void *a, const void *b)`
+- `load_into` (function) `src/webext_store.c:244` `static void load_into(wxs_store *s, const char *root)`
+- `store_new` (function) `src/webext_store.c:271` `static wxs_store *store_new(void)`
+- `wxs_load_root` (function) `src/webext_store.c:279` `wxs_store *wxs_load_root(const char *root)`
+- `wxs_load_dirs` (function) `src/webext_store.c:286` `wxs_store *wxs_load_dirs(const hcf_dirs *dirs)`
+- `wxs_count` (function) `src/webext_store.c:298` `size_t wxs_count(const wxs_store *s)`
+- `wxs_id` (function) `src/webext_store.c:299` `const char *wxs_id(const wxs_store *s, size_t i)`
+- `wxs_name` (function) `src/webext_store.c:300` `const char *wxs_name(const wxs_store *s, size_t i)`
+- `wxs_bundle_for` (function) `src/webext_store.c:302` `uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len)`
+- `wxs_styles` (function) `src/webext_store.c:328` `int wxs_styles(const wxs_store *s, const char *url, int is_frame)`
+- `wxs_free` (function) `src/webext_store.c:338` `void wxs_free(wxs_store *s)`
 
 ## src/webfont.c
 Depends on: `include/data_url.h`, `include/webfont.h`
@@ -270,6 +333,19 @@ Depends on: `include/xfer_loop.h`
 - `loop_main` (function) `src/xfer_loop.c:64` `static void *loop_main(void *arg)`
 - `start_loop` (function) `src/xfer_loop.c:76` `static void start_loop(void)`
 - `xl_run` (function) `src/xfer_loop.c:96` `CURLcode xl_run(CURL *h)`
+
+## src/zip_read.c
+Depends on: `include/webext.h`, `include/zip_read.h`
+- `rd16` (function) `src/zip_read.c:31` `static uint16_t rd16(const uint8_t *p)`
+- `rd32` (function) `src/zip_read.c:32` `static uint32_t rd32(const uint8_t *p)`
+- `zr_crx_payload` (function) `src/zip_read.c:34` `const uint8_t *zr_crx_payload(const uint8_t *data, size_t len, size_t *zip_len)`
+- `find_eocd` (function) `src/zip_read.c:61` `static long find_eocd(const uint8_t *d, size_t n)` -- skip = 12u + hs; } else if (ver == 2) { if (len < 16) return NULL; uint64_t ks = rd32(data + 8), ss = rd32(data +...
+- `zr_open` (function) `src/zip_read.c:70` `zr_archive *zr_open(const uint8_t *data, size_t len)`
+- `zr_count` (function) `src/zip_read.c:111` `size_t zr_count(const zr_archive *a)`
+- `zr_name` (function) `src/zip_read.c:113` `const char *zr_name(const zr_archive *a, size_t i)`
+- `zr_find` (function) `src/zip_read.c:115` `long zr_find(const zr_archive *a, const char *name)`
+- `zr_extract` (function) `src/zip_read.c:121` `uint8_t *zr_extract(const zr_archive *a, size_t i, size_t cap, size_t *len)`
+- `zr_free` (function) `src/zip_read.c:156` `void zr_free(zr_archive *a)`
 
 ## src/zoom.c
 Depends on: `include/zoom.h`

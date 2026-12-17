@@ -5,6 +5,7 @@
  * frame_broker has decided the addressee and the origin match.
  */
 #include "frame_host.h"
+#include "webext_store.h"
 #include "req_meta.h"
 #include "video_scan.h"
 
@@ -26,6 +27,7 @@ typedef struct fh_job {
     int          threaded, done, orphan;
     tab_fetch_fn fetch;
     tab_media_fn media;
+    const wxs_store *wx;  /* the user's extensions (spec/webext.md); NULL = none */
     void        *fetch_ctx;
     int          id;
     char        *url;        /* asked for */
@@ -66,6 +68,7 @@ struct fh_host {
     tab_fetch_fn  fetch;
     void         *fetch_ctx;
     tab_media_fn  media;   /* video frames for drawImage(video) (spec/media_frames.md) */
+    const wxs_store *wx;   /* the user's extensions (spec/webext.md) */
     fh_engine_open  engine_open;   /* MediaSource per frame (spec/mse.md) */
     fh_engine_close engine_close;
     fh_top_msg_fn top_msg;
@@ -142,6 +145,10 @@ fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,
     return h;
 }
 
+void fh_set_extensions(fh_host *h, const struct wxs_store *s) {
+    if (h != NULL) h->wx = s;
+}
+
 void fh_set_media_decoder(fh_host *h, tab_media_fn fn) {
     if (h != NULL) h->media = fn;
 }
@@ -212,6 +219,12 @@ static void job_run(fh_job *j) {
     if (j->media != NULL) (void)tab_set_webgl(j->t, 1, "/proc/self/exe");   /* the browser, not a test */
     tab_set_frame_id(j->t, j->id);
     tab_set_frame_names(j->t, j->names);
+    if (j->wx != NULL) {
+        size_t wl = 0;
+        uint8_t *wb = wxs_bundle_for(j->wx, doc_url, 1, &wl);
+        tab_set_extensions(j->t, wb, wl);
+        free(wb);
+    }
     (void)vsc_document(body, blen, j->video, sizeof j->video);
     memset(&j->pg, 0, sizeof j->pg);
     j->ok = (tab_load_full(j->t, body, blen, doc_url, 1, 0, 0, &j->pg) == TAB_OK);
@@ -401,6 +414,7 @@ static void load_frame(fh_host *h, int id, const char *url) {
     memcpy(j->url, url, ul + 1);
     j->fetch = h->fetch;
     j->media = h->media;
+    j->wx = h->wx;
     j->engine_open = h->engine_open;
     j->engine_close = h->engine_close;
     j->fetch_ctx = h->fetch_ctx;

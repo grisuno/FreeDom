@@ -256,136 +256,136 @@ static void test_floa...`
 - Layer: testing
 - Language: c
 - Symbols:
-  - `run_freedom` (function, line 31) `static int run_freedom(const char *arg, char *out, size_t out_size, int *exit_status)`
-  - `run_freedom_raw` (function, line 53) `static int run_freedom_raw(const char *args, int *exit_status)`
-  - `is_pdf_file` (function, line 65) `static int is_pdf_file(const char *path)`
-  - `is_png_file` (function, line 75) `static int is_png_file(const char *path)`
-  - `cleanup_files` (function, line 85) `static void cleanup_files(void)`
-  - `read_file_all` (function, line 91) `static uint8_t *read_file_all(const char *path, size_t *out_len)`
-  - `test_help` (function, line 108) `static void test_help(void **state)`
-  - `test_version` (function, line 117) `static void test_version(void **state)`
-  - `test_no_args` (function, line 126) `static void test_no_args(void **state)`
-  - `test_local_html` (function, line 136) `static void test_local_html(void **state)`
-  - `test_headless_js_measures_real_geometry` (function, line 162) `static void test_headless_js_measures_real_geometry(void **state)`
-  - `test_headless_intersection_observer_reveals_visible_only` (function, line 190) `static void test_headless_intersection_observer_reveals_visible_only(void **state)`
-  - `test_headless_timer_navigation_followed` (function, line 219) `static void test_headless_timer_navigation_followed(void **state)`
-  - `test_local_form_renders_inputs` (function, line 242) `static void test_local_form_renders_inputs(void **state)`
-  - `test_missing_file` (function, line 268) `static void test_missing_file(void **state)`
-  - `test_download_pdf_local` (function, line 278) `static void test_download_pdf_local(void **state)`
-  - `test_download_pdf_requires_path` (function, line 304) `static void test_download_pdf_requires_path(void **state)`
-  - `test_download_png_local` (function, line 313) `static void test_download_png_local(void **state)`
-  - `png_leftmost_ink` (function, line 340) `static int png_leftmost_ink(const img_pixels *px, uint32_t y0, uint32_t y1, uint32_t *row)`
-  - `lost` (function, line 356) `* lost (every code sample on animate.css lost its leading characters). */
+  - `run_freedom` (function, line 32) `static int run_freedom(const char *arg, char *out, size_t out_size, int *exit_status)`
+  - `run_freedom_raw` (function, line 54) `static int run_freedom_raw(const char *args, int *exit_status)`
+  - `is_pdf_file` (function, line 66) `static int is_pdf_file(const char *path)`
+  - `is_png_file` (function, line 76) `static int is_png_file(const char *path)`
+  - `cleanup_files` (function, line 86) `static void cleanup_files(void)`
+  - `read_file_all` (function, line 92) `static uint8_t *read_file_all(const char *path, size_t *out_len)`
+  - `test_help` (function, line 109) `static void test_help(void **state)`
+  - `test_version` (function, line 118) `static void test_version(void **state)`
+  - `test_no_args` (function, line 127) `static void test_no_args(void **state)`
+  - `test_local_html` (function, line 137) `static void test_local_html(void **state)`
+  - `test_headless_js_measures_real_geometry` (function, line 163) `static void test_headless_js_measures_real_geometry(void **state)`
+  - `test_headless_intersection_observer_reveals_visible_only` (function, line 191) `static void test_headless_intersection_observer_reveals_visible_only(void **state)`
+  - `test_headless_timer_navigation_followed` (function, line 220) `static void test_headless_timer_navigation_followed(void **state)`
+  - `test_local_form_renders_inputs` (function, line 243) `static void test_local_form_renders_inputs(void **state)`
+  - `test_missing_file` (function, line 269) `static void test_missing_file(void **state)`
+  - `test_download_pdf_local` (function, line 279) `static void test_download_pdf_local(void **state)`
+  - `test_download_pdf_requires_path` (function, line 305) `static void test_download_pdf_requires_path(void **state)`
+  - `test_download_png_local` (function, line 314) `static void test_download_png_local(void **state)`
+  - `png_leftmost_ink` (function, line 366) `static int png_leftmost_ink(const img_pixels *px, uint32_t y0, uint32_t y1, uint32_t *row)`
+  - `lost` (function, line 382) `* lost (every code sample on animate.css lost its leading characters). */
 static void test_pre_le...`
-  - `test_download_png_svg_in_button_stays_in_its_box` (function, line 401) `static void test_download_png_svg_in_button_stays_in_its_box(void **state)`
-  - `test_download_png_overflow_clips_at_padding_box` (function, line 439) `static void test_download_png_overflow_clips_at_padding_box(void **state)`
-  - `test_download_png_background_clip_content_and_padding_box` (function, line 480) `static void test_download_png_background_clip_content_and_padding_box(void **state)`
-  - `test_grid_item_nested_box_keeps_padding` (function, line 619) `static void test_grid_item_nested_box_keeps_padding(void **state)`
-  - `test_line_height_leading_is_split_above_and_below` (function, line 688) `static void test_line_height_leading_is_split_above_and_below(void **state)`
-  - `render_html_pixels` (function, line 730) `static int render_html_pixels(const char *html, img_pixels *out)`
-  - `count_color_in_row` (function, line 757) `static int count_color_in_row(const img_pixels *px, uint32_t y, uint32_t rgb)`
-  - `test_inline_horizontal_padding_spaces_neighbours` (function, line 770) `static void test_inline_horizontal_padding_spaces_neighbours(void **state)`
-  - `test_inline_box_paints_padding_around_text` (function, line 794) `static void test_inline_box_paints_padding_around_text(void **state)`
-  - `test_download_png_images_local` (function, line 819) `static void test_download_png_images_local(void **state)`
-  - `test_download_png_requires_path` (function, line 880) `static void test_download_png_requires_path(void **state)`
-  - `test_download_png_negative_zindex_paints_behind_inflow` (function, line 896) `static void test_download_png_negative_zindex_paints_behind_inflow(void **state)`
-  - `test_download_png_overflow_cell_clip_not_shifted` (function, line 953) `static void test_download_png_overflow_cell_clip_not_shifted(void **state)`
-  - `test_download_png_degenerate_transform_paints_rest` (function, line 1002) `static void test_download_png_degenerate_transform_paints_rest(void **state)`
-  - `test_download_png_positioned_overflow_clips_own_content` (function, line 1053) `static void test_download_png_positioned_overflow_clips_own_content(void **state)`
-  - `blend` (function, line 1101) `* not some other blend (double-composited or wrong alpha). */
+  - `test_download_png_svg_in_button_stays_in_its_box` (function, line 427) `static void test_download_png_svg_in_button_stays_in_its_box(void **state)`
+  - `test_download_png_overflow_clips_at_padding_box` (function, line 465) `static void test_download_png_overflow_clips_at_padding_box(void **state)`
+  - `test_download_png_background_clip_content_and_padding_box` (function, line 506) `static void test_download_png_background_clip_content_and_padding_box(void **state)`
+  - `test_grid_item_nested_box_keeps_padding` (function, line 645) `static void test_grid_item_nested_box_keeps_padding(void **state)`
+  - `test_line_height_leading_is_split_above_and_below` (function, line 714) `static void test_line_height_leading_is_split_above_and_below(void **state)`
+  - `render_html_pixels` (function, line 756) `static int render_html_pixels(const char *html, img_pixels *out)`
+  - `count_color_in_row` (function, line 783) `static int count_color_in_row(const img_pixels *px, uint32_t y, uint32_t rgb)`
+  - `test_inline_horizontal_padding_spaces_neighbours` (function, line 796) `static void test_inline_horizontal_padding_spaces_neighbours(void **state)`
+  - `test_inline_box_paints_padding_around_text` (function, line 820) `static void test_inline_box_paints_padding_around_text(void **state)`
+  - `test_download_png_images_local` (function, line 845) `static void test_download_png_images_local(void **state)`
+  - `test_download_png_requires_path` (function, line 906) `static void test_download_png_requires_path(void **state)`
+  - `test_download_png_negative_zindex_paints_behind_inflow` (function, line 922) `static void test_download_png_negative_zindex_paints_behind_inflow(void **state)`
+  - `test_download_png_overflow_cell_clip_not_shifted` (function, line 979) `static void test_download_png_overflow_cell_clip_not_shifted(void **state)`
+  - `test_download_png_degenerate_transform_paints_rest` (function, line 1028) `static void test_download_png_degenerate_transform_paints_rest(void **state)`
+  - `test_download_png_positioned_overflow_clips_own_content` (function, line 1079) `static void test_download_png_positioned_overflow_clips_own_content(void **state)`
+  - `blend` (function, line 1127) `* not some other blend (double-composited or wrong alpha). */
 static void test_download_png_group...`
-  - `test_download_png_absolute_shrinks_and_anchors_right` (function, line 1166) `static void test_download_png_absolute_shrinks_and_anchors_right(void **state)`
-  - `ink_width` (function, line 1240) `static double ink_width(const char *html)`
-  - `test_absolute_font_size_lands_exact` (function, line 1287) `static void test_absolute_font_size_lands_exact(void **state)`
-  - `test_author_font_size_on_heading_replaces_ua_scale` (function, line 1305) `static void test_author_font_size_on_heading_replaces_ua_scale(void **state)`
-  - `test_heading_colour_matches_body_text` (function, line 1325) `static void test_heading_colour_matches_body_text(void **state)`
-  - `test_author_can_unbold_a_heading` (function, line 1380) `static void test_author_can_unbold_a_heading(void **state)`
-  - `test_absolute_span_honours_right_bottom` (function, line 1399) `static void test_absolute_span_honours_right_bottom(void **state)`
-  - `test_download_png_nested_flex_lays_out_on_one_row` (function, line 1469) `static void test_download_png_nested_flex_lays_out_on_one_row(void **state)`
-  - `test_download_png_inline_block_flows_in_line` (function, line 1548) `static void test_download_png_inline_block_flows_in_line(void **state)`
-  - `test_inline_run_boundary_does_not_invent_space` (function, line 1621) `static void test_inline_run_boundary_does_not_invent_space(void **state)`
-  - `test_inline_run_boundary_collapses_runs_of_space` (function, line 1642) `static void test_inline_run_boundary_collapses_runs_of_space(void **state)`
-  - `test_download_png_inline_replaced_share_row` (function, line 1662) `static void test_download_png_inline_replaced_share_row(void **state)`
-  - `test_download_png_broken_image_keeps_row_order` (function, line 1722) `static void test_download_png_broken_image_keeps_row_order(void **state)`
-  - `test_download_png_replaced_pct_width` (function, line 1774) `static void test_download_png_replaced_pct_width(void **state)`
-  - `wf_test_host_font` (function, line 1853) `static uint8_t *wf_test_host_font(const char *name, size_t *out_n)`
-  - `test_download_png_webfont_shapes` (function, line 1874) `static void test_download_png_webfont_shapes(void **state)`
-  - `test_download_png_line_height_zero_does_not_shrink_line` (function, line 1996) `static void test_download_png_line_height_zero_does_not_shrink_line(void **state)`
-  - `blend` (function, line 2127) `* visibly different from either input color or an OVER blend (which would show
+  - `test_download_png_absolute_shrinks_and_anchors_right` (function, line 1192) `static void test_download_png_absolute_shrinks_and_anchors_right(void **state)`
+  - `ink_width` (function, line 1266) `static double ink_width(const char *html)`
+  - `test_absolute_font_size_lands_exact` (function, line 1313) `static void test_absolute_font_size_lands_exact(void **state)`
+  - `test_author_font_size_on_heading_replaces_ua_scale` (function, line 1331) `static void test_author_font_size_on_heading_replaces_ua_scale(void **state)`
+  - `test_heading_colour_matches_body_text` (function, line 1351) `static void test_heading_colour_matches_body_text(void **state)`
+  - `test_author_can_unbold_a_heading` (function, line 1406) `static void test_author_can_unbold_a_heading(void **state)`
+  - `test_absolute_span_honours_right_bottom` (function, line 1425) `static void test_absolute_span_honours_right_bottom(void **state)`
+  - `test_download_png_nested_flex_lays_out_on_one_row` (function, line 1495) `static void test_download_png_nested_flex_lays_out_on_one_row(void **state)`
+  - `test_download_png_inline_block_flows_in_line` (function, line 1574) `static void test_download_png_inline_block_flows_in_line(void **state)`
+  - `test_inline_run_boundary_does_not_invent_space` (function, line 1647) `static void test_inline_run_boundary_does_not_invent_space(void **state)`
+  - `test_inline_run_boundary_collapses_runs_of_space` (function, line 1668) `static void test_inline_run_boundary_collapses_runs_of_space(void **state)`
+  - `test_download_png_inline_replaced_share_row` (function, line 1688) `static void test_download_png_inline_replaced_share_row(void **state)`
+  - `test_download_png_broken_image_keeps_row_order` (function, line 1748) `static void test_download_png_broken_image_keeps_row_order(void **state)`
+  - `test_download_png_replaced_pct_width` (function, line 1800) `static void test_download_png_replaced_pct_width(void **state)`
+  - `wf_test_host_font` (function, line 1879) `static uint8_t *wf_test_host_font(const char *name, size_t *out_n)`
+  - `test_download_png_webfont_shapes` (function, line 1900) `static void test_download_png_webfont_shapes(void **state)`
+  - `test_download_png_line_height_zero_does_not_shrink_line` (function, line 2022) `static void test_download_png_line_height_zero_does_not_shrink_line(void **state)`
+  - `blend` (function, line 2153) `* visibly different from either input color or an OVER blend (which would show
  * opaque blue). E...`
-  - `markup` (function, line 2257) `* against an unrotated control render of the identical markup (a 50-char-wide box
+  - `markup` (function, line 2283) `* against an unrotated control render of the identical markup (a 50-char-wide box
  * at x:[24,975...`
-  - `markup` (function, line 2316) `* unscaled control render of the identical markup (box y:[24,49] at x=500,
+  - `markup` (function, line 2342) `* unscaled control render of the identical markup (box y:[24,49] at x=500,
  * center y~36.5): y=2...`
-  - `test_dump_console_shows_output_and_error` (function, line 2375) `static void test_dump_console_shows_output_and_error(void **state)`
-  - `test_no_dump_console_without_flag` (function, line 2410) `static void test_no_dump_console_without_flag(void **state)`
-  - `test_dump_dom_prints_render_tree` (function, line 2435) `static void test_dump_dom_prints_render_tree(void **state)`
-  - `ballooned` (function, line 2468) `* ballooned (body + wrapper re-opened per child) and the LAST wrapper piece
+  - `test_dump_console_shows_output_and_error` (function, line 2401) `static void test_dump_console_shows_output_and_error(void **state)`
+  - `test_no_dump_console_without_flag` (function, line 2436) `static void test_no_dump_console_without_flag(void **state)`
+  - `test_dump_dom_prints_render_tree` (function, line 2461) `static void test_dump_dom_prints_render_tree(void **state)`
+  - `ballooned` (function, line 2494) `* ballooned (body + wrapper re-opened per child) and the LAST wrapper piece
  * became the contain...`
-  - `test_dump_layout_oof_subtree_real_layout` (function, line 2537) `static void test_dump_layout_oof_subtree_real_layout(void **state)`
-  - `test_dump_layout_total_h_covers_overflowing_content` (function, line 2581) `static void test_dump_layout_total_h_covers_overflowing_content(void **state)`
-  - `dump_layout_of` (function, line 2609) `static void dump_layout_of(const char *html, const char *path, char *out, size_t cap)`
-  - `test_dump_layout_table_cells_do_not_reopen_wrappers` (function, line 2653) `static void test_dump_layout_table_cells_do_not_reopen_wrappers(void **state)`
-  - `test_dump_layout_margin_before_container_in_wrapper` (function, line 2678) `static void test_dump_layout_margin_before_container_in_wrapper(void **state)`
-  - `it` (function, line 2707) `* the clip does not hide it (slashdot with JS on, tanda 53). */
+  - `test_dump_layout_oof_subtree_real_layout` (function, line 2563) `static void test_dump_layout_oof_subtree_real_layout(void **state)`
+  - `test_dump_layout_total_h_covers_overflowing_content` (function, line 2607) `static void test_dump_layout_total_h_covers_overflowing_content(void **state)`
+  - `dump_layout_of` (function, line 2635) `static void dump_layout_of(const char *html, const char *path, char *out, size_t cap)`
+  - `test_dump_layout_table_cells_do_not_reopen_wrappers` (function, line 2679) `static void test_dump_layout_table_cells_do_not_reopen_wrappers(void **state)`
+  - `test_dump_layout_margin_before_container_in_wrapper` (function, line 2704) `static void test_dump_layout_margin_before_container_in_wrapper(void **state)`
+  - `it` (function, line 2733) `* the clip does not hide it (slashdot with JS on, tanda 53). */
 static void test_dump_layout_rail...`
-  - `nav_layout_of` (function, line 2745) `static void nav_layout_of(const char *html, const char *path, char *out, size_t cap)`
-  - `test_dump_layout_fixed_header_float_navs` (function, line 2810) `static void test_dump_layout_fixed_header_float_navs(void **state)`
-  - `test_dump_layout_float_counts_icon_atom` (function, line 2838) `static void test_dump_layout_float_counts_icon_atom(void **state)`
-  - `test_dump_layout_flex_item_sibling_boxes` (function, line 2858) `static void test_dump_layout_flex_item_sibling_boxes(void **state)`
-  - `test_dump_layout_two_auto_floats_shrink_to_fit` (function, line 2976) `static void test_dump_layout_two_auto_floats_shrink_to_fit(void **state)`
-  - `test_dump_layout_deferred_float_column_shrinks_to_content` (function, line 3015) `static void test_dump_layout_deferred_float_column_shrinks_to_content(void **state)`
-  - `test_dump_layout_float_band_keeps_wrapper_width` (function, line 3054) `static void test_dump_layout_float_band_keeps_wrapper_width(void **state)`
-  - `test_dump_layout_nested_padded_item_opens_once` (function, line 3093) `static void test_dump_layout_nested_padded_item_opens_once(void **state)`
-  - `test_dump_layout_float_pct_widths_resolve_once` (function, line 3137) `static void test_dump_layout_float_pct_widths_resolve_once(void **state)`
-  - `layout_of` (function, line 3173) `static void layout_of(const char *html, const char *path, char *out, size_t cap)`
-  - `has_box` (function, line 3187) `static int has_box(const char *out, double w, double h, double t0, double t1)`
-  - `has_box_x` (function, line 3201) `static int has_box_x(const char *out, double x0, double w0)`
-  - `has_row_x` (function, line 3214) `static int has_row_x(const char *out, double x0)`
-  - `has_sub_x` (function, line 3225) `static int has_sub_x(const char *out, double x0)`
-  - `test_dump_layout_relative_offset_moves_content` (function, line 3237) `static void test_dump_layout_relative_offset_moves_content(void **state)`
-  - `test_dump_layout_inline_abs_static_position_on_line` (function, line 3254) `static void test_dump_layout_inline_abs_static_position_on_line(void **state)`
-  - `test_dump_layout_bounded_wrapper_around_lone_right_float` (function, line 3270) `static void test_dump_layout_bounded_wrapper_around_lone_right_float(void **state)`
-  - `test_dump_layout_sticky_footer` (function, line 3431) `static void test_dump_layout_sticky_footer(void **state)`
-  - `test_dump_layout_root_box_survives_replaced_run` (function, line 3466) `static void test_dump_layout_root_box_survives_replaced_run(void **state)`
-  - `test_dump_layout_pulled_rail_single_margin` (function, line 3559) `static void test_dump_layout_pulled_rail_single_margin(void **state)`
-  - `test_dump_layout_row_nested_in_column` (function, line 3676) `static void test_dump_layout_row_nested_in_column(void **state)`
-  - `test_dump_layout_inline_box_second_run_stays` (function, line 3727) `static void test_dump_layout_inline_box_second_run_stays(void **state)`
-  - `band` (function, line 3756) `* band (which already recurses into nested containers) owns it. */
+  - `nav_layout_of` (function, line 2771) `static void nav_layout_of(const char *html, const char *path, char *out, size_t cap)`
+  - `test_dump_layout_fixed_header_float_navs` (function, line 2836) `static void test_dump_layout_fixed_header_float_navs(void **state)`
+  - `test_dump_layout_float_counts_icon_atom` (function, line 2864) `static void test_dump_layout_float_counts_icon_atom(void **state)`
+  - `test_dump_layout_flex_item_sibling_boxes` (function, line 2884) `static void test_dump_layout_flex_item_sibling_boxes(void **state)`
+  - `test_dump_layout_two_auto_floats_shrink_to_fit` (function, line 3002) `static void test_dump_layout_two_auto_floats_shrink_to_fit(void **state)`
+  - `test_dump_layout_deferred_float_column_shrinks_to_content` (function, line 3041) `static void test_dump_layout_deferred_float_column_shrinks_to_content(void **state)`
+  - `test_dump_layout_float_band_keeps_wrapper_width` (function, line 3080) `static void test_dump_layout_float_band_keeps_wrapper_width(void **state)`
+  - `test_dump_layout_nested_padded_item_opens_once` (function, line 3119) `static void test_dump_layout_nested_padded_item_opens_once(void **state)`
+  - `test_dump_layout_float_pct_widths_resolve_once` (function, line 3163) `static void test_dump_layout_float_pct_widths_resolve_once(void **state)`
+  - `layout_of` (function, line 3199) `static void layout_of(const char *html, const char *path, char *out, size_t cap)`
+  - `has_box` (function, line 3213) `static int has_box(const char *out, double w, double h, double t0, double t1)`
+  - `has_box_x` (function, line 3227) `static int has_box_x(const char *out, double x0, double w0)`
+  - `has_row_x` (function, line 3240) `static int has_row_x(const char *out, double x0)`
+  - `has_sub_x` (function, line 3251) `static int has_sub_x(const char *out, double x0)`
+  - `test_dump_layout_relative_offset_moves_content` (function, line 3263) `static void test_dump_layout_relative_offset_moves_content(void **state)`
+  - `test_dump_layout_inline_abs_static_position_on_line` (function, line 3280) `static void test_dump_layout_inline_abs_static_position_on_line(void **state)`
+  - `test_dump_layout_bounded_wrapper_around_lone_right_float` (function, line 3296) `static void test_dump_layout_bounded_wrapper_around_lone_right_float(void **state)`
+  - `test_dump_layout_sticky_footer` (function, line 3457) `static void test_dump_layout_sticky_footer(void **state)`
+  - `test_dump_layout_root_box_survives_replaced_run` (function, line 3492) `static void test_dump_layout_root_box_survives_replaced_run(void **state)`
+  - `test_dump_layout_pulled_rail_single_margin` (function, line 3585) `static void test_dump_layout_pulled_rail_single_margin(void **state)`
+  - `test_dump_layout_row_nested_in_column` (function, line 3702) `static void test_dump_layout_row_nested_in_column(void **state)`
+  - `test_dump_layout_inline_box_second_run_stays` (function, line 3753) `static void test_dump_layout_inline_box_second_run_stays(void **state)`
+  - `band` (function, line 3782) `* band (which already recurses into nested containers) owns it. */
 static void test_dump_layout_c...`
-  - `test_dump_layout_line_opening_image_is_inline` (function, line 3799) `static void test_dump_layout_line_opening_image_is_inline(void **state)`
-  - `test_dump_layout_band_flushes_line_before_clear` (function, line 3825) `static void test_dump_layout_band_flushes_line_before_clear(void **state)`
-  - `test_dump_layout_flex_auto_margin_push_right` (function, line 3865) `static void test_dump_layout_flex_auto_margin_push_right(void **state)`
-  - `test_dump_layout_flex_item_negative_margin_widens_sibling` (function, line 3905) `static void test_dump_layout_flex_item_negative_margin_widens_sibling(void **state)`
-  - `test_dump_layout_flex_item_is_wrapper_around_nested_container` (function, line 3935) `static void test_dump_layout_flex_item_is_wrapper_around_nested_container(void **state)`
-  - `test_dump_layout_nested_column_takes_max` (function, line 3968) `static void test_dump_layout_nested_column_takes_max(void **state)`
-  - `test_rejects_http_url` (function, line 4018) `static void test_rejects_http_url(void **state)`
-  - `white` (function, line 4080) `* and not white (the old behaviour where only text rows got background fills). */
+  - `test_dump_layout_line_opening_image_is_inline` (function, line 3825) `static void test_dump_layout_line_opening_image_is_inline(void **state)`
+  - `test_dump_layout_band_flushes_line_before_clear` (function, line 3851) `static void test_dump_layout_band_flushes_line_before_clear(void **state)`
+  - `test_dump_layout_flex_auto_margin_push_right` (function, line 3891) `static void test_dump_layout_flex_auto_margin_push_right(void **state)`
+  - `test_dump_layout_flex_item_negative_margin_widens_sibling` (function, line 3931) `static void test_dump_layout_flex_item_negative_margin_widens_sibling(void **state)`
+  - `test_dump_layout_flex_item_is_wrapper_around_nested_container` (function, line 3961) `static void test_dump_layout_flex_item_is_wrapper_around_nested_container(void **state)`
+  - `test_dump_layout_nested_column_takes_max` (function, line 3994) `static void test_dump_layout_nested_column_takes_max(void **state)`
+  - `test_rejects_http_url` (function, line 4044) `static void test_rejects_http_url(void **state)`
+  - `white` (function, line 4106) `* and not white (the old behaviour where only text rows got background fills). */
 static void tes...`
-  - `test_png_leading_inline_block_shares_line` (function, line 4186) `static void test_png_leading_inline_block_shares_line(void **state)`
-  - `test_download_png_gradient_box_text_keeps_gradient` (function, line 4206) `static void test_download_png_gradient_box_text_keeps_gradient(void **state)`
-  - `test_download_png_flex_container_paints_one_band` (function, line 4231) `static void test_download_png_flex_container_paints_one_band(void **state)`
-  - `test_download_png_inline_block_shrinks_and_centers` (function, line 4251) `static void test_download_png_inline_block_shrinks_and_centers(void **state)`
-  - `test_download_png_inline_svg_path_and_drops_image` (function, line 4295) `static void test_download_png_inline_svg_path_and_drops_image(void **state)`
-  - `test_dump_timings_prints_stages` (function, line 4311) `static void test_dump_timings_prints_stages(void **state)`
-  - `test_dump_layout_shrink_pill_nested_container` (function, line 4341) `static void test_dump_layout_shrink_pill_nested_container(void **state)`
-  - `test_dump_layout_inline_input_shares_line` (function, line 4378) `static void test_dump_layout_inline_input_shares_line(void **state)`
-  - `test_dump_layout_oof_label_does_not_widen_nested_container` (function, line 4424) `static void test_dump_layout_oof_label_does_not_widen_nested_container(void **state)`
-  - `test_dump_layout_br_after_block_is_a_line` (function, line 4459) `static void test_dump_layout_br_after_block_is_a_line(void **state)`
-  - `test_dump_layout_flex_item_contains_block_margins` (function, line 4479) `static void test_dump_layout_flex_item_contains_block_margins(void **state)`
-  - `test_dump_layout_flex_definite_height_centres_item` (function, line 4504) `static void test_dump_layout_flex_definite_height_centres_item(void **state)`
-  - `test_download_png_text_color_alpha_blends` (function, line 4528) `static void test_download_png_text_color_alpha_blends(void **state)`
-  - `test_dump_layout_ua_margin_scales_with_font_size` (function, line 4565) `static void test_dump_layout_ua_margin_scales_with_font_size(void **state)`
-  - `main` (function, line 4611) `int main(void)`
-  - `rows` (function, line 1602) `* rows (the bug) made it several times taller. */ assert_true(px.height < 60);`
-  - `bottom` (function, line 3539) `* at the page bottom (the grey-stripe bug had npositioned pushing it away). */ /* (Each sized float now has a box of...`
+  - `test_png_leading_inline_block_shares_line` (function, line 4212) `static void test_png_leading_inline_block_shares_line(void **state)`
+  - `test_download_png_gradient_box_text_keeps_gradient` (function, line 4232) `static void test_download_png_gradient_box_text_keeps_gradient(void **state)`
+  - `test_download_png_flex_container_paints_one_band` (function, line 4257) `static void test_download_png_flex_container_paints_one_band(void **state)`
+  - `test_download_png_inline_block_shrinks_and_centers` (function, line 4277) `static void test_download_png_inline_block_shrinks_and_centers(void **state)`
+  - `test_download_png_inline_svg_path_and_drops_image` (function, line 4321) `static void test_download_png_inline_svg_path_and_drops_image(void **state)`
+  - `test_dump_timings_prints_stages` (function, line 4337) `static void test_dump_timings_prints_stages(void **state)`
+  - `test_dump_layout_shrink_pill_nested_container` (function, line 4367) `static void test_dump_layout_shrink_pill_nested_container(void **state)`
+  - `test_dump_layout_inline_input_shares_line` (function, line 4404) `static void test_dump_layout_inline_input_shares_line(void **state)`
+  - `test_dump_layout_oof_label_does_not_widen_nested_container` (function, line 4450) `static void test_dump_layout_oof_label_does_not_widen_nested_container(void **state)`
+  - `test_dump_layout_br_after_block_is_a_line` (function, line 4485) `static void test_dump_layout_br_after_block_is_a_line(void **state)`
+  - `test_dump_layout_flex_item_contains_block_margins` (function, line 4505) `static void test_dump_layout_flex_item_contains_block_margins(void **state)`
+  - `test_dump_layout_flex_definite_height_centres_item` (function, line 4530) `static void test_dump_layout_flex_definite_height_centres_item(void **state)`
+  - `test_download_png_text_color_alpha_blends` (function, line 4554) `static void test_download_png_text_color_alpha_blends(void **state)`
+  - `test_dump_layout_ua_margin_scales_with_font_size` (function, line 4591) `static void test_dump_layout_ua_margin_scales_with_font_size(void **state)`
+  - `main` (function, line 4637) `int main(void)`
+  - `rows` (function, line 1628) `* rows (the bug) made it several times taller. */ assert_true(px.height < 60);`
+  - `bottom` (function, line 3565) `* at the page bottom (the grey-stripe bug had npositioned pushing it away). */ /* (Each sized float now has a box of...`
   - `_DEFAULT_SOURCE` (macro, line 1) `#define _DEFAULT_SOURCE`
   - `_POSIX_C_SOURCE` (macro, line 12) `#define _POSIX_C_SOURCE`
-  - `FREEDOM_BIN` (macro, line 27) `#define FREEDOM_BIN`
-  - `OUT_FILE` (macro, line 28) `#define OUT_FILE`
-  - `ERR_FILE` (macro, line 29) `#define ERR_FILE`
-  - `PIXEL` (macro, line 509) `#define PIXEL(yy, xx)`
-  - `NAV_CSS` (macro, line 2758) `#define NAV_CSS`
+  - `FREEDOM_BIN` (macro, line 28) `#define FREEDOM_BIN`
+  - `OUT_FILE` (macro, line 29) `#define OUT_FILE`
+  - `ERR_FILE` (macro, line 30) `#define ERR_FILE`
+  - `PIXEL` (macro, line 535) `#define PIXEL(yy, xx)`
+  - `NAV_CSS` (macro, line 2784) `#define NAV_CSS`
 - Depends on: `include/image_decode.h`
 
 ## tests/test_gl_wire.c

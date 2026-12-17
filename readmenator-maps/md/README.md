@@ -50,9 +50,14 @@ telemetry, mandatory API keys or hidden solver workers.
   `about:config`) is an HTML/CSS/JS page of the browser's own, with categories, Find in
   Settings and changes that apply at once. It runs sandboxed like any page, without network,
   and only accepts submissions that carry a per-process random token.
+- **Firefox, Chrome and Brave extensions (first step: content scripts).** Put a WebExtension
+  in `~/.config/freedom/extensions/`, either as a folder with its `manifest.json` (MV2 or MV3)
+  or as a `.xpi`, `.crx` or `.zip` package (read in memory and never unpacked to disk). Its CSS and JS content scripts run in the page's
+  sandboxed worker with no network, no disk and no new powers. Background scripts, popups,
+  and `webRequest` blockers are not supported yet. See `spec/webext.md`.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
-- **Tested and fuzzed.** 136 CMocka suites, ASan/UBSan, 70+ libFuzzer targets, and
+- **Tested and fuzzed.** 142 CMocka suites, ASan/UBSan, 75+ libFuzzer targets, and
   measured parity against Firefox (`make parity`, `make wpt`).
 
 ## Quick start
@@ -210,7 +215,7 @@ a zero-token polyglot static analysis tool. Regenerate with
   `yara_rules.yar` (YARA-lite) + `exclusions.yaml` (false-positive blocklist)
 - **[readmenator.mp4](./readmenator.mp4)** -- Cinematic synthwave overview video
 - **[.cursorrules](./.cursorrules)** -- Generated AI assistant rules
-- **`readmenator_audit.sarif`** -- SARIF v2.1.0 audit (written when the security scan is on)
+- **[readmenator_audit.sarif](./readmenator_audit.sarif)** -- SARIF v2.1.0 audit (when security scan is on)
 
 Cache (`.readmenator_cache/`), packaged agent skills (`.claude/skills/`), and the
 GitHub wiki mirror are also produced on `run`/`--rebuild`.

@@ -609,7 +609,7 @@ int selector_matches_root(const char *s, size_t a, size_t b, const css_media *m,
 
 *Calls:* [`css_style.translate`](include.css.h.md#css_style-translate), [`csel_ci_eq`](include.css_select.h.md#csel_ci_eq), [`csel_span_eq`](include.css_select.h.md#csel_span_eq), [`copy_trim`](#copy_trim), [`expand_transform_list`](#expand_transform_list), [`matrix`](#matrix), [`parse_angle_deg`](#parse_angle_deg), [`translate3d`](#translate3d), [`expand_transform`](src.css_internal.h.md#expand_transform), [`interp_lp`](src.css_internal.h.md#interp_lp)
 
-*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows)
+*Called by:* [`fbc_names_expr`](src.fb_cmdline.c.md#fbc_names_expr), [`fbp_expr`](src.fb_panes.c.md#fbp_expr), [`jd_fire_event`](src.js_events.c.md#jd_fire_event), [`jd_fire_mouse_event`](src.js_events.c.md#jd_fire_mouse_event), [`jt_enable_frames`](src.js_trusted.c.md#jt_enable_frames), [`jt_enable_windows`](src.js_trusted.c.md#jt_enable_windows), [`SLIT`](src.webext.c.md#slit), [`wx_js_program`](src.webext.c.md#wx_js_program)
 
 ---
 

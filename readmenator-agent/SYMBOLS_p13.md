@@ -3,25 +3,108 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
-| `only` | function | `src/freedom.c:884` | `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...` |
-| `parent` | function | `src/freedom.c:1127` | `* gated by the parent (ln_resolve: a local target stays under the document's  * directory, a remo...` |
-| `pool` | function | `src/freedom.c:798` | `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...` |
-| `print_console` | function | `src/freedom.c:432` | `static void print_console(const fb_buffer *log)` |
-| `print_css_drops` | function | `src/freedom.c:607` | `static void print_css_drops(const char *html, size_t len)` |
-| `print_doc` | function | `src/freedom.c:339` | `static void print_doc(const rd_doc *doc)` |
-| `print_dom` | function | `src/freedom.c:449` | `static void print_dom(const rd_doc *doc)` |
-| `print_dom_css` | function | `src/freedom.c:464` | `static void print_dom_css(const rd_doc *doc)` |
-| `print_usage` | function | `src/freedom.c:56` | `static void print_usage(FILE *fp, const char *prog)` |
-| `read_file` | function | `src/freedom.c:245` | `static char *read_file(const char *path, size_t *out_len)` |
-| `render_page` | function | `src/freedom.c:730` | `static int render_page(const char *html, size_t len, const char *top_url,                        ...` |
-| `run_dump_video` | function | `src/freedom.c:1312` | `static int run_dump_video(const char *url)` |
-| `run_headless` | function | `src/freedom.c:1164` | `static int run_headless(const char *target)` |
-| `sf_reason` | function | `src/freedom.c:1010` | `static const char *sf_reason(sf_status ss)` |
-| `timings_dump` | function | `src/freedom.c:164` | `static void timings_dump(void)` |
-| `timings_enabled` | function | `src/freedom.c:160` | `static int timings_enabled(void)` |
-| `timings_ensure_init` | function | `src/freedom.c:156` | `static void timings_ensure_init(void)` |
-| `user_impersonate_enabled` | function | `src/freedom.c:238` | `static int user_impersonate_enabled(void)` |
-| `video_fetch_with_fallback` | function | `src/freedom.c:1201` | `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,                      ...` |
+| `fh_frame_video` | function | `src/frame_host.c:693` | `const char *fh_frame_video(const fh_host *h, const char *url)` |
+| `fh_frame_view` | function | `src/frame_host.c:667` | `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)` |
+| `fh_free` | function | `src/frame_host.c:278` | `void fh_free(fh_host *h)` |
+| `fh_generation` | function | `src/frame_host.c:663` | `unsigned fh_generation(const fh_host *h)` |
+| `fh_host` | struct | `src/frame_host.c:65` | `` |
+| `fh_job` | struct | `src/frame_host.c:24` | `` |
+| `fh_new` | function | `src/frame_host.c:135` | `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx,                 fh_top_...` |
+| `fh_set_async` | function | `src/frame_host.c:449` | `void fh_set_async(fh_host *h, int on)` |
+| `fh_set_extensions` | function | `src/frame_host.c:148` | `void fh_set_extensions(fh_host *h, const struct wxs_store *s)` |
+| `fh_set_geometry` | function | `src/frame_host.c:620` | `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)` |
+| `fh_set_media_decoder` | function | `src/frame_host.c:152` | `void fh_set_media_decoder(fh_host *h, tab_media_fn fn)` |
+| `fh_set_media_engine` | function | `src/frame_host.c:156` | `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)` |
+| `fh_set_port_hook` | function | `src/frame_host.c:778` | `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)` |
+| `fh_set_window_hooks` | function | `src/frame_host.c:705` | `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)` |
+| `fh_slot` | struct | `src/frame_host.c:45` | `` |
+| `fh_tick` | function | `src/frame_host.c:643` | `int fh_tick(fh_host *h, int elapsed_ms)` |
+| `fh_window_click` | function | `src/frame_host.c:732` | `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)` |
+| `fh_window_click_at` | function | `src/frame_host.c:736` | `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)` |
+| `fh_window_event` | function | `src/frame_host.c:785` | `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)` |
+| `fh_window_key` | function | `src/frame_host.c:763` | `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)` |
+| `fh_window_mouse` | function | `src/frame_host.c:749` | `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types,               ...` |
+| `fh_window_url` | function | `src/frame_host.c:727` | `const char *fh_window_url(const fh_host *h, uint32_t uid)` |
+| `find_child` | function | `src/frame_host.c:453` | `static int find_child(const fh_host *h, int parent, int token)` |
+| `frame_names` | function | `src/frame_host.c:352` | `static char *frame_names(const fh_host *h, int id)` |
+| `frame_result` | function | `src/frame_host.c:107` | `static void frame_result(fh_host *h, int id, tab_page *pg)` |
+| `integrate` | function | `src/frame_host.c:317` | `static void integrate(fh_host *h, fh_job *j)` |
+| `job_abandon` | function | `src/frame_host.c:246` | `static void job_abandon(fh_job *j)` |
+| `job_destroy` | function | `src/frame_host.c:182` | `static void job_destroy(fh_job *j)` |
+| `job_main` | function | `src/frame_host.c:234` | `static void *job_main(void *arg)` |
+| `job_run` | function | `src/frame_host.c:195` | `static void job_run(fh_job *j)` |
+| `mu` | type_alias | `src/frame_host.c:24` | `typedef struct fh_job { pthread_mutex_t mu;` |
+| `names_changed` | function | `src/frame_host.c:379` | `static void names_changed(fh_host *h)` |
+| `post_op` | function | `src/frame_host.c:488` | `static void post_op(fh_host *h, int from, const tab_ws_op *op)` |
+| `reap` | function | `src/frame_host.c:258` | `static void reap(fh_host *h)` |
+| `settle_frame` | function | `src/frame_host.c:124` | `static void settle_frame(fh_host *h, int id)` |
+| `slot_close_engine` | function | `src/frame_host.c:163` | `static void slot_close_engine(fh_host *h, fh_slot *sl)` |
+| `slot_of_uid` | function | `src/frame_host.c:712` | `static int slot_of_uid(const fh_host *h, uint32_t uid)` |
+| `slot_release_view` | function | `src/frame_host.c:168` | `static void slot_release_view(fh_slot *sl)` |
+| `sync_names` | function | `src/frame_host.c:383` | `static void sync_names(fh_host *h, int id)` |
+| `thread` | function | `src/frame_host.c:22` | `* thread (fh_set_async);` |
+| `tick_frame` | function | `src/frame_host.c:585` | `static int tick_frame(fh_host *h, int i, int elapsed_ms)` |
+| `token_seen_by` | function | `src/frame_host.c:461` | `static int token_seen_by(const fh_host *h, int dest, int from)` |
+| `uid_of` | function | `src/frame_host.c:467` | `static uint32_t uid_of(const fh_host *h, int id)` |
+| `fb_buffer_at` | function | `src/freebug.c:105` | `const fb_entry *fb_buffer_at(const fb_buffer *b, size_t i)` |
+| `fb_buffer_count` | function | `src/freebug.c:101` | `size_t fb_buffer_count(const fb_buffer *b)` |
+| `fb_buffer_free` | function | `src/freebug.c:91` | `void fb_buffer_free(fb_buffer *b)` |
+| `fb_buffer_init` | function | `src/freebug.c:15` | `void fb_buffer_init(fb_buffer *b)` |
+| `fb_buffer_push` | function | `src/freebug.c:19` | `int fb_buffer_push(fb_buffer *b, int level, const char *text, size_t len)` |
+| `fb_buffer_push_loc` | function | `src/freebug.c:23` | `int fb_buffer_push_loc(fb_buffer *b, int level, const char *text, size_t len,                    ...` |
+| `fb_buffer_reset` | function | `src/freebug.c:78` | `void fb_buffer_reset(fb_buffer *b)` |
+| `fb_level_name` | function | `src/freebug.c:110` | `const char *fb_level_name(int level)` |
+| `whole` | function | `src/freebug.c:5` | `* FB_MAX_TOTAL_BYTES is dropped whole (overflow flag raised, prior entries kept);` |
+| `BLOCKED` | function | `src/freedom.c:1070` | `* is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);` |
+| `CSS_DROPS_REPORT_MAX` | macro | `src/freedom.c:176` | `#define CSS_DROPS_REPORT_MAX` |
+| `EXIT_ERROR` | macro | `src/freedom.c:54` | `#define EXIT_ERROR` |
+| `EXIT_OK` | macro | `src/freedom.c:53` | `#define EXIT_OK` |
+| `EXIT_USAGE` | macro | `src/freedom.c:55` | `#define EXIT_USAGE` |
+| `HL_FONT_MAX_BYTES` | macro | `src/freedom.c:645` | `#define HL_FONT_MAX_BYTES` |
+| `HL_FONT_MAX_SHEETS` | macro | `src/freedom.c:644` | `#define HL_FONT_MAX_SHEETS` |
+| `HL_JS_NAV_MAX` | macro | `src/freedom.c:1038` | `#define HL_JS_NAV_MAX` |
+| `_DEFAULT_SOURCE` | macro | `src/freedom.c:10` | `#define _DEFAULT_SOURCE` |
+| `_POSIX_C_SOURCE` | macro | `src/freedom.c:9` | `#define _POSIX_C_SOURCE` |
+| `apply_as_gui` | function | `src/freedom.c:291` | `static void apply_as_gui(const char *top_url, int flag_js, int flag_css, int flag_images)` |
+| `apply_identity` | function | `src/freedom.c:286` | `static void apply_identity(sf_config *cfg)` |
+| `elsewhere` | function | `src/freedom.c:1111` | `* page whose script immediately forwards elsewhere (e.g. a search engine's  * JS-capability inter...` |
+| `fetch_and_render_one` | function | `src/freedom.c:1042` | `static int fetch_and_render_one(const char *url, char **out_nav)` |
+| `first` | function | `src/freedom.c:822` | `* always cleared first (fetch_and_render may paint several pages per      * process). A NULL top_...` |
+| `foldback_cookies` | function | `src/freedom.c:586` | `static void foldback_cookies(const char *url, const char *jar)` |
+| `gets` | function | `src/freedom.c:487` | `* gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed...` |
+| `headless_fetch` | function | `src/freedom.c:491` | `static int headless_fetch(void *ctx, const char *method, const char *url,                        ...` |
+| `headless_load_hosts` | function | `src/freedom.c:265` | `static void headless_load_hosts(void)` |
+| `hl_css_sink` | function | `src/freedom.c:668` | `static void hl_css_sink(void *vctx, const char *url,                         const char *body, si...` |
+| `hl_font_fetch` | function | `src/freedom.c:705` | `static int hl_font_fetch(void *vctx, const char *url,                          int *out_status, c...` |
+| `hl_font_stash` | struct | `src/freedom.c:647` | `` |
+| `hl_font_stash_free` | function | `src/freedom.c:655` | `static void hl_font_stash_free(hl_font_stash *s)` |
+| `hl_frame_top_msg` | function | `src/freedom.c:219` | `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)` |
+| `hl_frames` | struct | `src/freedom.c:214` | `` |
+| `is_blank_text` | function | `src/freedom.c:329` | `static int is_blank_text(const char *s)` |
+| `is_http_url` | function | `src/freedom.c:90` | `static int is_http_url(const char *s)` |
+| `is_https_url` | function | `src/freedom.c:86` | `static int is_https_url(const char *s)` |
+| `is_overlay_http` | function | `src/freedom.c:95` | `static int is_overlay_http(const char *s)` |
+| `main` | function | `src/freedom.c:1341` | `int main(int argc, char **argv)` |
+| `now_us` | function | `src/freedom.c:151` | `static uint64_t now_us(void)` |
+| `only` | function | `src/freedom.c:894` | `* styling for the local render only (no network). --images enables image loading * AND rendering, including remote...` |
+| `parent` | function | `src/freedom.c:1137` | `* gated by the parent (ln_resolve: a local target stays under the document's  * directory, a remo...` |
+| `pool` | function | `src/freedom.c:808` | `* the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void...` |
+| `print_console` | function | `src/freedom.c:435` | `static void print_console(const fb_buffer *log)` |
+| `print_css_drops` | function | `src/freedom.c:610` | `static void print_css_drops(const char *html, size_t len)` |
+| `print_doc` | function | `src/freedom.c:342` | `static void print_doc(const rd_doc *doc)` |
+| `print_dom` | function | `src/freedom.c:452` | `static void print_dom(const rd_doc *doc)` |
+| `print_dom_css` | function | `src/freedom.c:467` | `static void print_dom_css(const rd_doc *doc)` |
+| `print_usage` | function | `src/freedom.c:57` | `static void print_usage(FILE *fp, const char *prog)` |
+| `read_file` | function | `src/freedom.c:247` | `static char *read_file(const char *path, size_t *out_len)` |
+| `render_page` | function | `src/freedom.c:733` | `static int render_page(const char *html, size_t len, const char *top_url,                        ...` |
+| `run_dump_video` | function | `src/freedom.c:1322` | `static int run_dump_video(const char *url)` |
+| `run_headless` | function | `src/freedom.c:1174` | `static int run_headless(const char *target)` |
+| `sf_reason` | function | `src/freedom.c:1020` | `static const char *sf_reason(sf_status ss)` |
+| `timings_dump` | function | `src/freedom.c:165` | `static void timings_dump(void)` |
+| `timings_enabled` | function | `src/freedom.c:161` | `static int timings_enabled(void)` |
+| `timings_ensure_init` | function | `src/freedom.c:157` | `static void timings_ensure_init(void)` |
+| `user_impersonate_enabled` | function | `src/freedom.c:240` | `static int user_impersonate_enabled(void)` |
+| `video_fetch_with_fallback` | function | `src/freedom.c:1211` | `static sf_status video_fetch_with_fallback(const char *url, sf_config *cfg,                      ...` |
 | `ANY` | macro | `src/gl_wire.c:109` | `#define ANY(v, ...)` |
 | `any_of` | function | `src/gl_wire.c:105` | `static int any_of(uint32_t v, const uint32_t *set, size_t n)` |
 | `arg_ok` | function | `src/gl_wire.c:155` | `static glw_status arg_ok(char k, uint32_t v)` |
@@ -413,88 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `n_hmac` | function | `src/js_crypto.c:123` | `static JSValue n_hmac(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
 | `n_pbkdf2` | function | `src/js_crypto.c:207` | `static JSValue n_pbkdf2(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
 | `n_pkcs8_dec` | function | `src/js_crypto.c:267` | `static JSValue n_pkcs8_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_pkcs8_enc` | function | `src/js_crypto.c:251` | `static JSValue n_pkcs8_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_random` | function | `src/js_crypto.c:43` | `static JSValue n_random(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_spki_dec` | function | `src/js_crypto.c:237` | `static JSValue n_spki_dec(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `n_spki_enc` | function | `src/js_crypto.c:224` | `static JSValue n_spki_enc(JSContext *ctx, JSValueConst t, int argc, JSValueConst *argv)` |
-| `scratch` | function | `src/js_crypto.c:135` | `static uint8_t *scratch(JSContext *ctx, size_t n, size_t slack)` |
-| `to_int` | function | `src/js_crypto.c:31` | `static int to_int(JSContext *ctx, JSValueConst v, int lo, int hi, int *out)` |
-| `JCS_COMPUTED` | macro | `src/js_css_props.inc:2` | `#define JCS_COMPUTED` |
-| `JCS_NPROTO` | macro | `src/js_css_props.inc:1540` | `#define JCS_NPROTO` |
-| `JCS_PROTO` | macro | `src/js_css_props.inc:387` | `#define JCS_PROTO` |
-| `JCS_PROTO_NAMES` | macro | `src/js_css_props.inc:1541` | `#define JCS_PROTO_NAMES` |
-| `jcso_accessors` | function | `src/js_cssom.c:168` | `static int jcso_accessors(JSContext *ctx, JSValueConst sp, JSValueConst pget, JSValueConst pset)` |
-| `jcso_install` | function | `src/js_cssom.c:192` | `int jcso_install(js_context *jc)` |
-| `jcso_prop` | function | `src/js_cssom.c:159` | `static JSValue jcso_prop(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv, int mag...` |
-| `jcso_ua_display` | function | `src/js_cssom.c:150` | `static JSValue jcso_ua_display(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)` |
-| `jdce_install` | function | `src/js_custom_elements.c:213` | `int jdce_install(JSContext *ctx)` |
-| `FREEDOM_JS_CUSTOM_ELEMENTS_H` | macro | `src/js_custom_elements.h:2` | `#define FREEDOM_JS_CUSTOM_ELEMENTS_H` |
-| `jdce_install` | function | `src/js_custom_elements.h:9` | `int jdce_install(JSContext *ctx);` |
-| `jda_flag` | function | `src/js_doc_all.c:47` | `static JSValue jda_flag(JSContext *ctx, JSValueConst self, int argc, JSValueConst *argv)` |
-| `jda_install` | function | `src/js_doc_all.c:53` | `int jda_install(js_context *jc)` |
-| `JD_COMPUTED_VALUE_MAX` | macro | `src/js_dom.c:442` | `#define JD_COMPUTED_VALUE_MAX` |
-| `JD_QSA_INLINE` | macro | `src/js_dom.c:524` | `#define JD_QSA_INLINE` |
-| `_GNU_SOURCE` | macro | `src/js_dom.c:10` | `#define _GNU_SOURCE` |
-| `attrNames` | function | `src/js_dom.c:768` | `* native attrNames(). jQuery's feature detection reads attrs[name].expando, so      * a missing '...` |
-| `cancels` | function | `src/js_dom.c:1554` | `* cancels (HTML 4.10.5.4 legacy pre-activation);` |
-| `context` | function | `src/js_dom.c:1024` | `* gives the software 2D context ('2d' only -- webgl is null, the standard "not * supported" answer), buffer area...` |
-| `empty` | function | `src/js_dom.c:1573` | `* inert: DOM interface constructors are empty (instanceof yields false, harmless);` |
-| `enough` | function | `src/js_dom.c:1172` | `* enough (cloneNode/lastChild/removeChild/insertBefore) that library feature * detection does not throw: jQuery...` |
-| `fails` | function | `src/js_dom.c:2141` | `* cap is reached or an allocation fails (caller stops), else 0. */ static int cb_append(char **bu...` |
-| `geometry` | function | `src/js_dom.c:1575` | `* constant geometry (zero real leak);` |
-| `jd_flush_custom_elements` | function | `src/js_dom.c:2127` | `void jd_flush_custom_elements(js_context *ctx)` |
-| `jd_freeze_mutators` | function | `src/js_dom.c:662` | `static int jd_freeze_mutators(JSContext *jsctx)` |
-| `jd_get_cookies` | function | `src/js_dom.c:2312` | `int jd_get_cookies(js_context *ctx, char *buf, size_t bufsz)` |
-| `jd_handle` | function | `src/js_dom.c:42` | `int jd_handle(JSContext *ctx, JSValueConst v, dom_node_id *out)` |
-| `jd_handle_or_null` | function | `src/js_dom.c:49` | `JSValue jd_handle_or_null(JSContext *ctx, dom_node_id h)` |
-| `jd_idx` | function | `src/js_dom.c:33` | `dom_index *jd_idx(JSContext *ctx)` |
-| `jd_install` | function | `src/js_dom.c:2032` | `jd_status jd_install(js_context *ctx, dom_index *idx, jd_opaque *opaque)` |
-| `jd_install_console` | function | `src/js_dom.c:2255` | `jd_status jd_install_console(js_context *ctx, fb_buffer *log)` |
-| `jd_is_mutator` | function | `src/js_dom.c:656` | `static int jd_is_mutator(const char *name)` |
-| `jd_method` | struct | `src/js_dom.c:491` | `` |
-| `jd_opaque_get` | function | `src/js_dom.c:29` | `jd_opaque *jd_opaque_get(JSContext *ctx)` |
-| `jd_query_list` | function | `src/js_dom.c:72` | `static JSValue jd_query_list(JSContext *ctx, JSValueConst arg, int by_class)` |
-| `jd_rebind` | function | `src/js_dom.c:2117` | `jd_status jd_rebind(js_context *ctx, dom_index *idx, jd_opaque *from, jd_opaque *to)` |
-| `jd_set_computed` | function | `src/js_dom.c:2335` | `jd_status jd_set_computed(js_context *ctx, jd_computed_fn fn, void *fn_ctx)` |
-| `jd_set_cookies` | function | `src/js_dom.c:2292` | `jd_status jd_set_cookies(js_context *ctx, const char *cookies)` |
-| `jd_set_geometry` | function | `src/js_dom.c:2346` | `jd_status jd_set_geometry(js_context *ctx, const jg_table *geom)` |
-| `js_env` | function | `src/js_dom.c:1581` | `* are owned by js_env (anti_fp) and are NOT redefined here. Runs after the  * document shim (uses...` |
-| `line` | function | `src/js_dom.c:1058` | `* Array apart in one line (Array.isArray, toString tag, `instanceof NodeList`). */ " var NLN=new WeakMap();` |
-| `m_append_child` | function | `src/js_dom.c:266` | `static JSValue m_append_child(JSContext *ctx, JSValueConst this_val,                             ...` |
-| `m_attr_names` | function | `src/js_dom.c:585` | `static JSValue m_attr_names(JSContext *ctx, JSValueConst this_val,                             in...` |
-| `m_child_node` | function | `src/js_dom.c:161` | `static JSValue m_child_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_clone_node` | function | `src/js_dom.c:308` | `static JSValue m_clone_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_closest` | function | `src/js_dom.c:573` | `static JSValue m_closest(JSContext *ctx, JSValueConst this_val,                          int argc...` |
-| `m_computed` | function | `src/js_dom.c:448` | `static JSValue m_computed(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_create_char` | function | `src/js_dom.c:176` | `static JSValue m_create_char(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_create_element` | function | `src/js_dom.c:254` | `static JSValue m_create_element(JSContext *ctx, JSValueConst this_val,                           ...` |
-| `m_first_child` | function | `src/js_dom.c:145` | `static JSValue m_first_child(JSContext *ctx, JSValueConst this_val,                              ...` |
-| `m_get_attribute` | function | `src/js_dom.c:124` | `static JSValue m_get_attribute(JSContext *ctx, JSValueConst this_val,                            ...` |
-| `m_get_by_class` | function | `src/js_dom.c:108` | `static JSValue m_get_by_class(JSContext *ctx, JSValueConst this_val,                             ...` |
-| `m_get_by_tag` | function | `src/js_dom.c:102` | `static JSValue m_get_by_tag(JSContext *ctx, JSValueConst this_val,                             in...` |
-| `m_get_element_by_id` | function | `src/js_dom.c:61` | `static JSValue m_get_element_by_id(JSContext *ctx, JSValueConst this_val,                        ...` |
-| `m_get_inner_html` | function | `src/js_dom.c:383` | `static JSValue m_get_inner_html(JSContext *ctx, JSValueConst this_val,                           ...` |
-| `m_get_title` | function | `src/js_dom.c:233` | `static JSValue m_get_title(JSContext *ctx, JSValueConst this_val,                            int ...` |
-| `m_insert_before` | function | `src/js_dom.c:318` | `static JSValue m_insert_before(JSContext *ctx, JSValueConst this_val,                            ...` |
-| `m_matches` | function | `src/js_dom.c:561` | `static JSValue m_matches(JSContext *ctx, JSValueConst this_val,                          int argc...` |
-| `m_move_children` | function | `src/js_dom.c:277` | `static JSValue m_move_children(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_next_sibling` | function | `src/js_dom.c:190` | `static JSValue m_next_sibling(JSContext *ctx, JSValueConst this_val,                             ...` |
-| `m_node_count` | function | `src/js_dom.c:55` | `static JSValue m_node_count(JSContext *ctx, JSValueConst this_val,                             in...` |
-| `m_node_kind` | function | `src/js_dom.c:154` | `static JSValue m_node_kind(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_parent` | function | `src/js_dom.c:137` | `static JSValue m_parent(JSContext *ctx, JSValueConst this_val,                         int argc, ...` |
-| `m_precedes` | function | `src/js_dom.c:198` | `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,                           int ar...` |
-| `m_query_selector` | function | `src/js_dom.c:500` | `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,                           ...` |
-| `m_query_selector_all` | function | `src/js_dom.c:527` | `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,                       ...` |
-| `m_rect` | function | `src/js_dom.c:425` | `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_remove_attribute` | function | `src/js_dom.c:355` | `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,                         ...` |
-| `m_remove_child` | function | `src/js_dom.c:330` | `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,                             ...` |
-| `m_sel_ok` | function | `src/js_dom.c:514` | `static JSValue m_sel_ok(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_set_attribute` | function | `src/js_dom.c:339` | `static JSValue m_set_attribute(JSContext *ctx, JSValueConst this_val,                            ...` |
-| `m_set_defined` | function | `src/js_dom.c:300` | `static JSValue m_set_defined(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_set_inner_html` | function | `src/js_dom.c:367` | `static JSValue m_set_inner_html(JSContext *ctx, JSValueConst this_val,                           ...` |
-| `m_set_text` | function | `src/js_dom.c:219` | `static JSValue m_set_text(JSContext *ctx, JSValueConst this_val,                           int ar...` |
-| `m_set_title` | function | `src/js_dom.c:241` | `static JSValue m_set_title(JSContext *ctx, JSValueConst this_val,                            int ...` |
-| `m_sibling_node` | function | `src/js_dom.c:168` | `static JSValue m_sibling_node(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_tag_name` | function | `src/js_dom.c:114` | `static JSValue m_tag_name(JSContext *ctx, JSValueConst this_val,                           int ar...` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

@@ -1,10 +1,10 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 502 modules, 7144 documented entities, documentation coverage 41.1% (2909/7083 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 513 modules, 7314 documented entities, documentation coverage 41.2% (2990/7253 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
-Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
+Languages: c (302), h (183), inc (3), js (1), py (19), sh (5)
 
 ## Modules
 
@@ -17,7 +17,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`docker_run.sh`](modules/docker_run.sh.md) | Thin wrapper. | 0 | 0 | 100.0% |
 | [`fuzz.sh`](modules/fuzz.sh.md) | Thin wrapper. | 0 | 0 | 100.0% |
 | [`install.sh`](modules/install.sh.md) | Exit immediately if a command exits with a non-zero status, | 0 | 0 | 100.0% |
-| [`run_freedom.sh`](modules/run_freedom.sh.md) | Thin wrapper. | 0 | 0 | 100.0% |
+| [`run_freedom.sh`](modules/run_freedom.sh.md) | Thin wrapper over the Makefile (single source of truth). | 0 | 0 | 100.0% |
 
 ### `fuzz`
 
@@ -60,6 +60,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`fuzz/fuzz_js_dom.c`](modules/fuzz.fuzz_js_dom.c.md) |  | 0 | 2 | 33.3% |
 | [`fuzz/fuzz_js_geom.c`](modules/fuzz.fuzz_js_geom.c.md) |  | 1 | 1 | 0.0% |
 | [`fuzz/fuzz_js_sandbox.c`](modules/fuzz.fuzz_js_sandbox.c.md) |  | 1 | 2 | 25.0% |
+| [`fuzz/fuzz_json_lite.c`](modules/fuzz.fuzz_json_lite.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_link_preview.c`](modules/fuzz.fuzz_link_preview.c.md) | Fuzzer for link_preview (spec/link_preview.md): input = base NUL href. | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_mask_cache.c`](modules/fuzz.fuzz_mask_cache.c.md) | libFuzzer harness for mask_cache (spec/mask_cache.md). | 0 | 2 | 33.3% |
 | [`fuzz/fuzz_media_convert.c`](modules/fuzz.fuzz_media_convert.c.md) | fuzz_media_convert -- one converter across frames of hostile geometry and pixel format | 0 | 3 | 25.0% |
@@ -93,9 +94,11 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`fuzz/fuzz_wasm.c`](modules/fuzz.fuzz_wasm.c.md) | fuzz_wasm -- hostile bytes into WAMR's loader, then instantiate and run every nullary export under the same metering and memory cap the worker uses... | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_web_storage.c`](modules/fuzz.fuzz_web_storage.c.md) |  | 0 | 0 | 0.0% |
 | [`fuzz/fuzz_webcrypto.c`](modules/fuzz.fuzz_webcrypto.c.md) | webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page hands to | 0 | 2 | 33.3% |
+| [`fuzz/fuzz_webext.c`](modules/fuzz.fuzz_webext.c.md) |  | 0 | 1 | 0.0% |
 | [`fuzz/fuzz_webfont.c`](modules/fuzz.fuzz_webfont.c.md) | libFuzzer harness for the webfont lookahead scanner (spec/webfont.md). | 0 | 1 | 50.0% |
 | [`fuzz/fuzz_webfont_register.c`](modules/fuzz.fuzz_webfont_register.c.md) |  | 0 | 2 | 0.0% |
 | [`fuzz/fuzz_wire_identity.c`](modules/fuzz.fuzz_wire_identity.c.md) | wire_identity (spec/wire_identity.md) over hostile header lists and extension bodies. | 0 | 2 | 33.3% |
+| [`fuzz/fuzz_zip_read.c`](modules/fuzz.fuzz_zip_read.c.md) |  | 0 | 0 | 0.0% |
 
 ### `gui`
 
@@ -112,7 +115,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_docflow.c`](modules/gui.bui_docflow.c.md) |  | 0 | 12 | 23.1% |
 | [`gui/bui_events.c`](modules/gui.bui_events.c.md) |  | 0 | 19 | 50.0% |
 | [`gui/bui_export.c`](modules/gui.bui_export.c.md) |  | 0 | 22 | 39.1% |
-| [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) |  | 0 | 35 | 55.6% |
+| [`gui/bui_fetch.c`](modules/gui.bui_fetch.c.md) |  | 0 | 36 | 56.8% |
 | [`gui/bui_flow.c`](modules/gui.bui_flow.c.md) |  | 0 | 12 | 38.5% |
 | [`gui/bui_frame.c`](modules/gui.bui_frame.c.md) |  | 0 | 10 | 36.4% |
 | [`gui/bui_freebug.c`](modules/gui.bui_freebug.c.md) |  | 0 | 16 | 11.8% |
@@ -130,7 +133,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`gui/bui_oof.c`](modules/gui.bui_oof.c.md) |  | 0 | 24 | 12.0% |
 | [`gui/bui_paint.c`](modules/gui.bui_paint.c.md) |  | 0 | 22 | 21.7% |
 | [`gui/bui_replaced.c`](modules/gui.bui_replaced.c.md) |  | 0 | 8 | 33.3% |
-| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 403 | 1.5% |
+| [`gui/bui_shared.h`](modules/gui.bui_shared.h.md) |  | 1 | 404 | 1.7% |
 | [`gui/bui_stack.c`](modules/gui.bui_stack.c.md) |  | 0 | 26 | 29.6% |
 | [`gui/bui_tabs.c`](modules/gui.bui_tabs.c.md) |  | 0 | 23 | 58.3% |
 | [`gui/bui_text.c`](modules/gui.bui_text.c.md) |  | 0 | 26 | 44.4% |
@@ -193,9 +196,9 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`include/form.h`](modules/include.form.h.md) |  | 7 | 3 | 27.3% |
 | [`include/frame_broker.h`](modules/include.frame_broker.h.md) |  | 6 | 15 | 31.8% |
 | [`include/frame_clock.h`](modules/include.frame_clock.h.md) |  | 2 | 4 | 14.3% |
-| [`include/frame_host.h`](modules/include.frame_host.h.md) |  | 2 | 28 | 74.2% |
+| [`include/frame_host.h`](modules/include.frame_host.h.md) |  | 3 | 29 | 72.7% |
 | [`include/freebug.h`](modules/include.freebug.h.md) |  | 4 | 13 | 72.2% |
-| [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 47 | 85.4% |
+| [`include/freedom_config.h`](modules/include.freedom_config.h.md) |  | 0 | 48 | 85.7% |
 | [`include/gl_wire.h`](modules/include.gl_wire.h.md) |  | 9 | 24 | 47.1% |
 | [`include/gpu_proc.h`](modules/include.gpu_proc.h.md) |  | 3 | 8 | 66.7% |
 | [`include/group_index.h`](modules/include.group_index.h.md) |  | 0 | 2 | 33.3% |
@@ -237,6 +240,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`include/js_wasm.h`](modules/include.js_wasm.h.md) |  | 0 | 1 | 0.0% |
 | [`include/js_webauthn.h`](modules/include.js_webauthn.h.md) | js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md). | 0 | 1 | 100.0% |
 | [`include/js_webgl.h`](modules/include.js_webgl.h.md) |  | 0 | 0 | 0.0% |
+| [`include/json_lite.h`](modules/include.json_lite.h.md) |  | 1 | 15 | 70.6% |
 | [`include/lazy_load.h`](modules/include.lazy_load.h.md) |  | 0 | 0 | 0.0% |
 | [`include/link_nav.h`](modules/include.link_nav.h.md) |  | 6 | 4 | 36.4% |
 | [`include/link_preview.h`](modules/include.link_preview.h.md) |  | 4 | 1 | 16.7% |
@@ -284,7 +288,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`include/svg_paint.h`](modules/include.svg_paint.h.md) |  | 0 | 2 | 33.3% |
 | [`include/svg_raster.h`](modules/include.svg_raster.h.md) |  | 0 | 4 | 60.0% |
 | [`include/svg_render.h`](modules/include.svg_render.h.md) |  | 9 | 8 | 38.9% |
-| [`include/tab.h`](modules/include.tab.h.md) |  | 15 | 63 | 53.2% |
+| [`include/tab.h`](modules/include.tab.h.md) |  | 15 | 64 | 53.8% |
 | [`include/table_layout.h`](modules/include.table_layout.h.md) | table_layout (tl_) -- used column widths of a table (automatic table layout). | 2 | 5 | 75.0% |
 | [`include/text_case.h`](modules/include.text_case.h.md) | Case mapping for text-transform and synthesized small caps (spec/text_case.md). | 1 | 6 | 75.0% |
 | [`include/text_shape.h`](modules/include.text_shape.h.md) |  | 5 | 19 | 72.0% |
@@ -301,6 +305,8 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`include/web_storage.h`](modules/include.web_storage.h.md) |  | 1 | 11 | 61.5% |
 | [`include/webcaps.h`](modules/include.webcaps.h.md) |  | 4 | 3 | 75.0% |
 | [`include/webcrypto.h`](modules/include.webcrypto.h.md) | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | 0 | 25 | 61.5% |
+| [`include/webext.h`](modules/include.webext.h.md) |  | 8 | 24 | 36.4% |
+| [`include/webext_store.h`](modules/include.webext_store.h.md) |  | 1 | 8 | 60.0% |
 | [`include/webfont.h`](modules/include.webfont.h.md) |  | 3 | 13 | 17.6% |
 | [`include/webfont_load.h`](modules/include.webfont_load.h.md) |  | 1 | 6 | 25.0% |
 | [`include/wire_identity.h`](modules/include.wire_identity.h.md) | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | 2 | 23 | 46.2% |
@@ -309,6 +315,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`include/wl_guard.h`](modules/include.wl_guard.h.md) |  | 2 | 2 | 60.0% |
 | [`include/ws_hub.h`](modules/include.ws_hub.h.md) |  | 1 | 13 | 73.3% |
 | [`include/xfer_loop.h`](modules/include.xfer_loop.h.md) |  | 0 | 0 | 0.0% |
+| [`include/zip_read.h`](modules/include.zip_read.h.md) |  | 1 | 10 | 50.0% |
 | [`include/zoom.h`](modules/include.zoom.h.md) |  | 0 | 9 | 60.0% |
 
 ### `src`
@@ -369,7 +376,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`src/form.c`](modules/src.form.c.md) |  | 0 | 2 | 0.0% |
 | [`src/frame_broker.c`](modules/src.frame_broker.c.md) |  | 0 | 9 | 60.0% |
 | [`src/frame_clock.c`](modules/src.frame_clock.c.md) |  | 0 | 4 | 0.0% |
-| [`src/frame_host.c`](modules/src.frame_host.c.md) |  | 4 | 27 | 68.8% |
+| [`src/frame_host.c`](modules/src.frame_host.c.md) |  | 4 | 28 | 66.7% |
 | [`src/freebug.c`](modules/src.freebug.c.md) |  | 0 | 9 | 70.0% |
 | [`src/freedom.c`](modules/src.freedom.c.md) |  | 2 | 17 | 20.0% |
 | [`src/gl_wire.c`](modules/src.gl_wire.c.md) |  | 2 | 12 | 40.0% |
@@ -428,6 +435,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`src/js_webauthn.c`](modules/src.js_webauthn.c.md) |  | 0 | 1 | 50.0% |
 | [`src/js_webgl.c`](modules/src.js_webgl.c.md) |  | 3 | 1 | 0.0% |
 | [`src/js_webgl_consts.h`](modules/src.js_webgl_consts.h.md) | WebGL constants (generated once from the GLES 2/3 headers plus the WebGL-only names). | 0 | 0 | 100.0% |
+| [`src/json_lite.c`](modules/src.json_lite.c.md) |  | 5 | 12 | 61.1% |
 | [`src/link_nav.c`](modules/src.link_nav.c.md) |  | 0 | 2 | 33.3% |
 | [`src/link_preview.c`](modules/src.link_preview.c.md) | link_preview -- the status-strip description of a hovered link (spec/link_preview.md). | 1 | 1 | 66.7% |
 | [`src/link_sheets.c`](modules/src.link_sheets.c.md) |  | 1 | 10 | 50.0% |
@@ -481,12 +489,12 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`src/svg_paint.c`](modules/src.svg_paint.c.md) | svg_paint — Cairo back end for the shapes svg_render extracted. | 0 | 2 | 66.7% |
 | [`src/svg_raster.c`](modules/src.svg_raster.c.md) | svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md. | 0 | 2 | 66.7% |
 | [`src/svg_render.c`](modules/src.svg_render.c.md) | svg_render — inline <svg> markup -> a bounded list of geometric shapes. | 6 | 7 | 42.9% |
-| [`src/tab.c`](modules/src.tab.c.md) |  | 0 | 56 | 52.6% |
+| [`src/tab.c`](modules/src.tab.c.md) |  | 0 | 57 | 53.4% |
 | [`src/tab_child.c`](modules/src.tab_child.c.md) |  | 0 | 24 | 44.0% |
-| [`src/tab_child_css.c`](modules/src.tab_child_css.c.md) |  | 0 | 5 | 16.7% |
+| [`src/tab_child_css.c`](modules/src.tab_child_css.c.md) |  | 0 | 6 | 14.3% |
 | [`src/tab_child_ev.c`](modules/src.tab_child_ev.c.md) |  | 0 | 13 | 42.9% |
-| [`src/tab_child_js.c`](modules/src.tab_child_js.c.md) |  | 0 | 14 | 20.0% |
-| [`src/tab_internal.h`](modules/src.tab_internal.h.md) |  | 10 | 91 | 31.4% |
+| [`src/tab_child_js.c`](modules/src.tab_child_js.c.md) |  | 0 | 16 | 29.4% |
+| [`src/tab_internal.h`](modules/src.tab_internal.h.md) |  | 10 | 94 | 32.4% |
 | [`src/tab_parent.c`](modules/src.tab_parent.c.md) |  | 0 | 38 | 23.1% |
 | [`src/table_layout.c`](modules/src.table_layout.c.md) | table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md. | 0 | 2 | 66.7% |
 | [`src/text_case.c`](modules/src.text_case.c.md) |  | 0 | 5 | 50.0% |
@@ -503,6 +511,8 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`src/web_storage.c`](modules/src.web_storage.c.md) |  | 3 | 8 | 50.0% |
 | [`src/webcaps.c`](modules/src.webcaps.c.md) |  | 0 | 5 | 16.7% |
 | [`src/webcrypto.c`](modules/src.webcrypto.c.md) | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | 0 | 21 | 68.2% |
+| [`src/webext.c`](modules/src.webext.c.md) | --- small helpers --- | 2 | 22 | 44.0% |
+| [`src/webext_store.c`](modules/src.webext_store.c.md) |  | 7 | 9 | 41.2% |
 | [`src/webfont.c`](modules/src.webfont.c.md) |  | 0 | 6 | 0.0% |
 | [`src/webfont_load.c`](modules/src.webfont_load.c.md) |  | 4 | 5 | 60.0% |
 | [`src/wire_h2.c`](modules/src.wire_h2.c.md) |  | 0 | 5 | 16.7% |
@@ -512,6 +522,7 @@ Languages: c (295), h (179), inc (3), js (1), py (19), sh (5)
 | [`src/wl_guard.c`](modules/src.wl_guard.c.md) |  | 1 | 4 | 33.3% |
 | [`src/ws_hub.c`](modules/src.ws_hub.c.md) |  | 5 | 14 | 70.0% |
 | [`src/xfer_loop.c`](modules/src.xfer_loop.c.md) |  | 1 | 5 | 57.1% |
+| [`src/zip_read.c`](modules/src.zip_read.c.md) |  | 3 | 15 | 31.6% |
 | [`src/zoom.c`](modules/src.zoom.c.md) |  | 0 | 7 | 75.0% |
 
 ### `tools`

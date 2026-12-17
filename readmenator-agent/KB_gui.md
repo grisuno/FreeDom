@@ -52,12 +52,12 @@ Pages: [KB_gui.md](KB_gui.md), [KB_gui_p2.md](KB_gui_p2.md), [KB_gui_p3.md](KB_g
   - `startup_abort_release` (function, line 868) `static void startup_abort_release(browser_window *w)`
   - `absolute_start` (function, line 883) `static const char *absolute_start(const char *start, char *abs, size_t cap)`
   - `ui_run_browser` (function, line 889) `ui_status ui_run_browser(const char *start_url_arg)`
-  - `cost` (function, line 1389) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+  - `cost` (function, line 1394) `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
   - `saving` (function, line 914) `* disables saving (never clobber);`
   - `redraws` (function, line 1020) `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
   - `moves` (function, line 1033) `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-  - `flow` (function, line 1367) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+  - `flow` (function, line 1372) `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
   - `_GNU_SOURCE` (macro, line 10) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 

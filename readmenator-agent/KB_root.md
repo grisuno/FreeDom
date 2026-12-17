@@ -29,6 +29,6 @@
 - Language: sh
 
 ## run_freedom.sh
-- Doc: Thin wrapper.
+- Doc: Thin wrapper over the Makefile (single source of truth).
 - Layer: utility
 - Language: sh

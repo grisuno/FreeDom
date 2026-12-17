@@ -527,7 +527,15 @@ wc_caps page_wc(const browser_window *w) {
         .user_css      = w->caps.css,
         .user_images   = w->caps.images,
         .internal      = w->config_page,
+        .ext_styles    = w->cur_top != NULL && wxs_styles(w->webext, w->cur_top, 0),
     });
+}
+
+void gui_seed_extensions(browser_window *w, tab *t, const char *url) {
+    size_t n = 0;
+    uint8_t *b = (url != NULL) ? wxs_bundle_for(w->webext, url, 0, &n) : NULL;
+    tab_set_extensions(t, b, n);
+    free(b);
 }
 
 /* Seeds document.cookie for the next load from the ephemeral network jar (trusted host
@@ -715,6 +723,7 @@ static gui_load *gui_load_new(browser_window *w, const char *html, size_t len, c
     tab_set_net_allowed(t, g->wc.net);
     tab_set_identity(t, w->prefs.identity);
     tab_set_css_allowed(t, g->wc.css);
+    gui_seed_extensions(w, t, w->cur_top);
     seed_session_cookies(t, g->wc.cookies, w->cur_top);
     seed_local_storage(w, t, g->wc.cookies);
     tab_set_media_decoder(t, mf_decode_media);   /* drawImage(video) (spec/media_frames.md) */

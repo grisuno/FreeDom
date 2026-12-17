@@ -1087,6 +1087,11 @@ ui_status ui_run_browser(const char *start_url_arg) {
      * the fallible Wayland setup so its error returns above never leak it. */
     w.hosts = build_host_filter();
     w.js_hosts = build_js_filter();        /* per-host JS allowlist (js.conf) */
+    {   /* the user's WebExtensions (spec/webext.md): <dir>/extensions/<name>/ */
+        hcf_dirs wd;
+        hcf_search_dirs_from_env(&wd);
+        w.webext = wxs_load_dirs(&wd);
+    }
     w.impersonate_optin = build_impersonate_optin(); /* user flag, no file */
     w.omni_sel = -1;
     load_favorites(&w);                    /* omnibox autocomplete from allow.conf */
@@ -1459,6 +1464,7 @@ ui_status ui_run_browser(const char *start_url_arg) {
     clear_doc(&w);
     hb_free(w.hosts);
     hb_free(w.js_hosts);
+    wxs_free(w.webext);
     /* impersonate_optin is a plain int flag: nothing to free. */
     free(w.favorites);
     free(w.cur_html);

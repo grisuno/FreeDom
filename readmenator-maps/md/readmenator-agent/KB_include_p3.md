@@ -1,4 +1,4 @@
-# Subsystem: include (page 3 of 8)
+# Subsystem: include (page 3 of 9)
 Previous: [KB_include_p2.md](KB_include_p2.md)
 
 ## include/css_select.h
@@ -451,38 +451,40 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Imported by: `gui/bui_window.h`, `src/frame_clock.c`, `tests/test_frame_clock.c`
 
 ## include/frame_host.h
-- Doc: fb_buffer: Every frame's console.* output and uncaught exceptions, in arrival order, append-only...
+- Doc: wxs_store: The user's WebExtensions (spec/webext.md): each frame document gets the content...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `fb_buffer` (struct, line 136)
+  - `wxs_store` (struct, line 45)
+  - `fb_buffer` (struct, line 141)
   - `fh_host` (type_alias, line 22) `typedef struct fh_host fh_host;`
   - `fh_new` (function, line 31) `fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx);`
   - `fh_set_async` (function, line 37) `void fh_set_async(fh_host *h, int on);`
   - `fh_set_media_decoder` (function, line 41) `void fh_set_media_decoder(fh_host *h, tab_media_fn fn);`
-  - `fh_set_media_engine` (function, line 48) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
-  - `fh_frame_engine` (function, line 52) `void *fh_frame_engine(const fh_host *h, const char *url);`
-  - `fh_engine_at` (function, line 53) `void *fh_engine_at(const fh_host *h, int i);`
-  - `fh_free` (function, line 57) `void fh_free(fh_host *h);`
-  - `fh_apply_top` (function, line 61) `void fh_apply_top(fh_host *h, const tab_page *page);`
-  - `fh_tick` (function, line 65) `int fh_tick(fh_host *h, int elapsed_ms);`
-  - `fh_set_geometry` (function, line 70) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);`
-  - `fh_count` (function, line 73) `int fh_count(const fh_host *h);`
-  - `it` (function, line 76) `* confined worker last built it (NULL when no live frame has that URL);`
-  - `fh_frame_view` (function, line 79) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);`
-  - `fh_frame_video` (function, line 82) `const char *fh_frame_video(const fh_host *h, const char *url);`
-  - `fh_set_window_hooks` (function, line 93) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
-  - `fh_frame_uid` (function, line 96) `uint32_t fh_frame_uid(const fh_host *h, const char *url);`
-  - `fh_window_url` (function, line 99) `const char *fh_window_url(const fh_host *h, uint32_t uid);`
-  - `fh_window_click` (function, line 102) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);`
-  - `fh_window_click_at` (function, line 104) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);`
-  - `fh_window_mouse` (function, line 109) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...`
-  - `fh_window_key` (function, line 115) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);`
-  - `fh_window_event` (function, line 119) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);`
-  - `written` (function, line 123) `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
-  - `fh_set_port_hook` (function, line 128) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);`
-  - `fh_generation` (function, line 131) `unsigned fh_generation(const fh_host *h);`
-  - `fh_console` (function, line 137) `const struct fb_buffer *fh_console(const fh_host *h);`
+  - `fh_set_extensions` (function, line 46) `void fh_set_extensions(fh_host *h, const struct wxs_store *s);`
+  - `fh_set_media_engine` (function, line 53) `void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close);`
+  - `fh_frame_engine` (function, line 57) `void *fh_frame_engine(const fh_host *h, const char *url);`
+  - `fh_engine_at` (function, line 58) `void *fh_engine_at(const fh_host *h, int i);`
+  - `fh_free` (function, line 62) `void fh_free(fh_host *h);`
+  - `fh_apply_top` (function, line 66) `void fh_apply_top(fh_host *h, const tab_page *page);`
+  - `fh_tick` (function, line 70) `int fh_tick(fh_host *h, int elapsed_ms);`
+  - `fh_set_geometry` (function, line 75) `int fh_set_geometry(fh_host *h, const char *url, const jg_table *g);`
+  - `fh_count` (function, line 78) `int fh_count(const fh_host *h);`
+  - `it` (function, line 81) `* confined worker last built it (NULL when no live frame has that URL);`
+  - `fh_frame_view` (function, line 84) `const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out);`
+  - `fh_frame_video` (function, line 87) `const char *fh_frame_video(const fh_host *h, const char *url);`
+  - `fh_set_window_hooks` (function, line 98) `void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx);`
+  - `fh_frame_uid` (function, line 101) `uint32_t fh_frame_uid(const fh_host *h, const char *url);`
+  - `fh_window_url` (function, line 104) `const char *fh_window_url(const fh_host *h, uint32_t uid);`
+  - `fh_window_click` (function, line 107) `int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node);`
+  - `fh_window_click_at` (function, line 109) `int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y);`
+  - `fh_window_mouse` (function, line 114) `int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int...`
+  - `fh_window_key` (function, line 120) `int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text);`
+  - `fh_window_event` (function, line 124) `int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len);`
+  - `written` (function, line 128) `* Returns the length written (0 = none). Without a hook every transferred port is dropped. */ typedef size_t...`
+  - `fh_set_port_hook` (function, line 133) `void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid);`
+  - `fh_generation` (function, line 136) `unsigned fh_generation(const fh_host *h);`
+  - `fh_console` (function, line 142) `const struct fb_buffer *fh_console(const fh_host *h);`
   - `FREEDOM_FRAME_HOST_H` (macro, line 2) `#define FREEDOM_FRAME_HOST_H`
   - `FH_MAX_DEPTH` (macro, line 20) `#define FH_MAX_DEPTH`
   - `FH_POLL_MS` (macro, line 21) `#define FH_POLL_MS`

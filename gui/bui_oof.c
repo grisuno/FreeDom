@@ -534,19 +534,25 @@ static double defer_col_shrink_w(cairo_t *cr, const browser_window *w, const ui_
  * the nearest one, and the width of a block AROUND the float (`.bar{width:300px}` holding
  * `.x{float:right}`) is its available width, not its own. */
 static int run_width_in_float(const rd_doc *doc, const rd_block *b) {
-    if (b->float_box < 0) return 1;                    /* a founder nobody recorded: as before */
-    int above = rd_box_at(doc, (size_t)b->float_box)->parent_id;
+    /* A founder nobody recorded, or one outside the box table: as before. */
+    const pv_box_def *fb = b->float_box >= 0 ? rd_box_at(doc, (size_t)b->float_box) : NULL;
+    if (fb == NULL) return 1;
+    int above = fb->parent_id;
     size_t guard = rd_box_count(doc);
-    for (int p = above; p >= 0 && guard > 0; p = rd_box_at(doc, (size_t)p)->parent_id, --guard) {
+    for (int p = above; p >= 0 && guard > 0; --guard) {
         const pv_box_def *d = rd_box_at(doc, (size_t)p);
+        if (d == NULL) break;
+        p = d->parent_id;
         if (d->box_w <= 0 && d->box_w_pct <= 0) continue;
         if (d->box_w != b->box_w || d->box_w_pct != b->box_w_pct) return 1;
         break;
     }
     if (guard == 0) return 1;
-    for (int q = b->block_id; q >= 0 && q != above && guard > 0; q = rd_box_at(doc, (size_t)q)->parent_id, --guard) {
+    for (int q = b->block_id; q >= 0 && q != above && guard > 0; --guard) {
         const pv_box_def *d = rd_box_at(doc, (size_t)q);
+        if (d == NULL) break;
         if (d->box_w > 0 || d->box_w_pct > 0) return 1;
+        q = d->parent_id;
     }
     return above < 0;
 }

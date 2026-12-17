@@ -1,11 +1,11 @@
 # `src/frame_host.c`
 
-> Source: [src/frame_host.c:1](../../src/frame_host.c#L1) | language `c` | coverage 68.8% | [API index](../index.md)
+> Source: [src/frame_host.c:1](../../src/frame_host.c#L1) | language `c` | coverage 66.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`fh_job`](#fh_job), [`fh_slot`](#fh_slot), [`fh_host`](#fh_host)
-- **Functions:** [`thread`](#thread), [`fh_new`](#fh_new), [`fh_set_media_decoder`](#fh_set_media_decoder), [`fh_set_media_engine`](#fh_set_media_engine), [`fh_free`](#fh_free), [`fh_count`](#fh_count), [`fh_set_async`](#fh_set_async), [`fh_apply_top`](#fh_apply_top), [`fh_set_geometry`](#fh_set_geometry), [`fh_tick`](#fh_tick), [`fh_generation`](#fh_generation), [`fh_console`](#fh_console), [`fh_frame_view`](#fh_frame_view), [`fh_engine_at`](#fh_engine_at), [`fh_frame_engine`](#fh_frame_engine), [`fh_frame_video`](#fh_frame_video), [`fh_set_window_hooks`](#fh_set_window_hooks), [`fh_frame_uid`](#fh_frame_uid), [`fh_window_url`](#fh_window_url), [`fh_window_click`](#fh_window_click), [`fh_window_click_at`](#fh_window_click_at), [`fh_window_mouse`](#fh_window_mouse), [`fh_window_key`](#fh_window_key), [`fh_set_port_hook`](#fh_set_port_hook), [`fh_window_event`](#fh_window_event)
+- **Functions:** [`thread`](#thread), [`fh_new`](#fh_new), [`fh_set_extensions`](#fh_set_extensions), [`fh_set_media_decoder`](#fh_set_media_decoder), [`fh_set_media_engine`](#fh_set_media_engine), [`fh_free`](#fh_free), [`fh_count`](#fh_count), [`fh_set_async`](#fh_set_async), [`fh_apply_top`](#fh_apply_top), [`fh_set_geometry`](#fh_set_geometry), [`fh_tick`](#fh_tick), [`fh_generation`](#fh_generation), [`fh_console`](#fh_console), [`fh_frame_view`](#fh_frame_view), [`fh_engine_at`](#fh_engine_at), [`fh_frame_engine`](#fh_frame_engine), [`fh_frame_video`](#fh_frame_video), [`fh_set_window_hooks`](#fh_set_window_hooks), [`fh_frame_uid`](#fh_frame_uid), [`fh_window_url`](#fh_window_url), [`fh_window_click`](#fh_window_click), [`fh_window_click_at`](#fh_window_click_at), [`fh_window_mouse`](#fh_window_mouse), [`fh_window_key`](#fh_window_key), [`fh_set_port_hook`](#fh_set_port_hook), [`fh_window_event`](#fh_window_event)
 - **Macros:** [`_POSIX_C_SOURCE`](#_posix_c_source), [`FH_SERIAL_BASE`](#fh_serial_base)
 
 ## Type Diagram
@@ -73,7 +73,7 @@ flowchart LR
 
 ### `fh_job`
 
-`struct` | [src/frame_host.c:23](../../src/frame_host.c#L23)
+`struct` | [src/frame_host.c:24](../../src/frame_host.c#L24)
 
 ```c
 typedef struct fh_job
@@ -93,7 +93,7 @@ Run inline (headless) or on its own thread (fh_set_async); `done`/`orphan` are g
 
 #### `fh_job.mu`
 
-`type_alias` | [src/frame_host.c:23](../../src/frame_host.c#L23)
+`type_alias` | [src/frame_host.c:24](../../src/frame_host.c#L24)
 
 ```c
 typedef struct fh_job { pthread_mutex_t mu;
@@ -109,7 +109,7 @@ Run inline (headless) or on its own thread (fh_set_async); `done`/`orphan` are g
 
 ### `fh_slot`
 
-`struct` | [src/frame_host.c:43](../../src/frame_host.c#L43)
+`struct` | [src/frame_host.c:45](../../src/frame_host.c#L45)
 
 ```c
 typedef struct fh_slot
@@ -121,7 +121,7 @@ typedef struct fh_slot
 
 ### `fh_host`
 
-`struct` | [src/frame_host.c:63](../../src/frame_host.c#L63)
+`struct` | [src/frame_host.c:65](../../src/frame_host.c#L65)
 
 ```c
 struct fh_host
@@ -135,7 +135,7 @@ struct fh_host
 
 ### `thread`
 
-`function` | [src/frame_host.c:21](../../src/frame_host.c#L21)
+`function` | [src/frame_host.c:22](../../src/frame_host.c#L22)
 
 ```c
 * thread (fh_set_async);
@@ -151,7 +151,7 @@ struct fh_host
 
 ### `fh_new`
 
-`function` | [src/frame_host.c:132](../../src/frame_host.c#L132)
+`function` | [src/frame_host.c:135](../../src/frame_host.c#L135)
 
 ```c
 fh_host *fh_new(const char *top_url, tab_fetch_fn fetch, void *fetch_ctx, fh_top_msg_fn top_msg, void *top_ctx)
@@ -179,11 +179,30 @@ NULL on OOM or bad args.
 
 ---
 
+<a id="fh_set_extensions"></a>
+
+### `fh_set_extensions`
+
+`function` | [src/frame_host.c:148](../../src/frame_host.c#L148)
+
+```c
+void fh_set_extensions(fh_host *h, const struct wxs_store *s)
+```
+
+**Parameters**
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `h` | `fh_host *` |  |  |
+| `s` | `struct wxs_store *` |  |  |
+
+---
+
 <a id="fh_set_media_decoder"></a>
 
 ### `fh_set_media_decoder`
 
-`function` | [src/frame_host.c:145](../../src/frame_host.c#L145)
+`function` | [src/frame_host.c:152](../../src/frame_host.c#L152)
 
 ```c
 void fh_set_media_decoder(fh_host *h, tab_media_fn fn)
@@ -208,7 +227,7 @@ Set before the first fh_apply_top.
 
 ### `fh_set_media_engine`
 
-`function` | [src/frame_host.c:149](../../src/frame_host.c#L149)
+`function` | [src/frame_host.c:156](../../src/frame_host.c#L156)
 
 ```c
 void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)
@@ -228,7 +247,7 @@ void fh_set_media_engine(fh_host *h, fh_engine_open open, fh_engine_close close)
 
 ### `fh_free`
 
-`function` | [src/frame_host.c:265](../../src/frame_host.c#L265)
+`function` | [src/frame_host.c:278](../../src/frame_host.c#L278)
 
 ```c
 void fh_free(fh_host *h)
@@ -244,7 +263,7 @@ Idempotent on NULL.
 |---|---|---|---|
 | `h` | `fh_host *` |  |  |
 
-> **Inherited:** Documentation from [`fh_free`](#fh_free) (include/frame_host.h:57).
+> **Inherited:** Documentation from [`fh_free`](#fh_free) (include/frame_host.h:62).
 
 *Calls:* [`fb_buffer_free`](include.freebug.h.md#fb_buffer_free)
 
@@ -254,7 +273,7 @@ Idempotent on NULL.
 
 ### `fh_count`
 
-`function` | [src/frame_host.c:281](../../src/frame_host.c#L281)
+`function` | [src/frame_host.c:294](../../src/frame_host.c#L294)
 
 ```c
 int fh_count(const fh_host *h)
@@ -270,7 +289,7 @@ Number of live frame workers (excludes the top).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fh_count`](#fh_count) (include/frame_host.h:73).
+> **Inherited:** Documentation from [`fh_count`](#fh_count) (include/frame_host.h:78).
 
 ---
 
@@ -278,7 +297,7 @@ Number of live frame workers (excludes the top).
 
 ### `fh_set_async`
 
-`function` | [src/frame_host.c:435](../../src/frame_host.c#L435)
+`function` | [src/frame_host.c:449](../../src/frame_host.c#L449)
 
 ```c
 void fh_set_async(fh_host *h, int on)
@@ -303,7 +322,7 @@ Set before the first fh_apply_top.
 
 ### `fh_apply_top`
 
-`function` | [src/frame_host.c:563](../../src/frame_host.c#L563)
+`function` | [src/frame_host.c:577](../../src/frame_host.c#L577)
 
 ```c
 void fh_apply_top(fh_host *h, const tab_page *page)
@@ -318,7 +337,7 @@ Processes the frame ops (kinds FRAME_OPEN/CLOSE/POST) among page->ws of the TOP 
 | `h` | `fh_host *` |  |  |
 | `page` | `tab_page *` |  |  |
 
-> **Inherited:** Documentation from [`fh_apply_top`](#fh_apply_top) (include/frame_host.h:61).
+> **Inherited:** Documentation from [`fh_apply_top`](#fh_apply_top) (include/frame_host.h:66).
 
 ---
 
@@ -326,7 +345,7 @@ Processes the frame ops (kinds FRAME_OPEN/CLOSE/POST) among page->ws of the TOP 
 
 ### `fh_set_geometry`
 
-`function` | [src/frame_host.c:606](../../src/frame_host.c#L606)
+`function` | [src/frame_host.c:620](../../src/frame_host.c#L620)
 
 ```c
 int fh_set_geometry(fh_host *h, const char *url, const jg_table *g)
@@ -346,7 +365,7 @@ Returns 1 when queued, 0 when identical to the last one, -1 when no live frame h
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fh_set_geometry`](#fh_set_geometry) (include/frame_host.h:70).
+> **Inherited:** Documentation from [`fh_set_geometry`](#fh_set_geometry) (include/frame_host.h:75).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -356,7 +375,7 @@ Returns 1 when queued, 0 when identical to the last one, -1 when no live frame h
 
 ### `fh_tick`
 
-`function` | [src/frame_host.c:629](../../src/frame_host.c#L629)
+`function` | [src/frame_host.c:643](../../src/frame_host.c#L643)
 
 ```c
 int fh_tick(fh_host *h, int elapsed_ms)
@@ -375,7 +394,7 @@ Returns the smallest pending frame timer in ms, or -1 when none.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fh_tick`](#fh_tick) (include/frame_host.h:65).
+> **Inherited:** Documentation from [`fh_tick`](#fh_tick) (include/frame_host.h:70).
 
 ---
 
@@ -383,7 +402,7 @@ Returns the smallest pending frame timer in ms, or -1 when none.
 
 ### `fh_generation`
 
-`function` | [src/frame_host.c:649](../../src/frame_host.c#L649)
+`function` | [src/frame_host.c:663](../../src/frame_host.c#L663)
 
 ```c
 unsigned fh_generation(const fh_host *h)
@@ -399,7 +418,7 @@ Changes whenever any frame view appears, is replaced or goes away: repaint the f
 
 **Returns:** `unsigned`
 
-> **Inherited:** Documentation from [`fh_generation`](#fh_generation) (include/frame_host.h:131).
+> **Inherited:** Documentation from [`fh_generation`](#fh_generation) (include/frame_host.h:136).
 
 ---
 
@@ -407,7 +426,7 @@ Changes whenever any frame view appears, is replaced or goes away: repaint the f
 
 ### `fh_console`
 
-`function` `const` | [src/frame_host.c:651](../../src/frame_host.c#L651)
+`function` `const` | [src/frame_host.c:665](../../src/frame_host.c#L665)
 
 ```c
 const fb_buffer *fh_console(const fh_host *h)
@@ -427,7 +446,7 @@ const fb_buffer *fh_console(const fh_host *h)
 
 ### `fh_frame_view`
 
-`function` `const` | [src/frame_host.c:653](../../src/frame_host.c#L653)
+`function` `const` | [src/frame_host.c:667](../../src/frame_host.c#L667)
 
 ```c
 const pv_view *fh_frame_view(const fh_host *h, const char *url, tab **t_out)
@@ -447,7 +466,7 @@ The document of the frame loaded from [`url`](include.css_import.h.md#url), as i
 
 **Returns:** `pv_view *`
 
-> **Inherited:** Documentation from [`fh_frame_view`](#fh_frame_view) (include/frame_host.h:79).
+> **Inherited:** Documentation from [`fh_frame_view`](#fh_frame_view) (include/frame_host.h:84).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -457,7 +476,7 @@ The document of the frame loaded from [`url`](include.css_import.h.md#url), as i
 
 ### `fh_engine_at`
 
-`function` | [src/frame_host.c:667](../../src/frame_host.c#L667)
+`function` | [src/frame_host.c:681](../../src/frame_host.c#L681)
 
 ```c
 void *fh_engine_at(const fh_host *h, int i)
@@ -478,7 +497,7 @@ void *fh_engine_at(const fh_host *h, int i)
 
 ### `fh_frame_engine`
 
-`function` | [src/frame_host.c:671](../../src/frame_host.c#L671)
+`function` | [src/frame_host.c:685](../../src/frame_host.c#L685)
 
 ```c
 void *fh_frame_engine(const fh_host *h, const char *url)
@@ -497,7 +516,7 @@ Valid until the frame goes away.
 
 **Returns:** `void *`
 
-> **Inherited:** Documentation from [`fh_frame_engine`](#fh_frame_engine) (include/frame_host.h:52).
+> **Inherited:** Documentation from [`fh_frame_engine`](#fh_frame_engine) (include/frame_host.h:57).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -507,7 +526,7 @@ Valid until the frame goes away.
 
 ### `fh_frame_video`
 
-`function` `const` | [src/frame_host.c:679](../../src/frame_host.c#L679)
+`function` `const` | [src/frame_host.c:693](../../src/frame_host.c#L693)
 
 ```c
 const char *fh_frame_video(const fh_host *h, const char *url)
@@ -524,7 +543,7 @@ The stream the markup of the frame loaded from [`url`](include.css_import.h.md#u
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fh_frame_video`](#fh_frame_video) (include/frame_host.h:82).
+> **Inherited:** Documentation from [`fh_frame_video`](#fh_frame_video) (include/frame_host.h:87).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -534,7 +553,7 @@ The stream the markup of the frame loaded from [`url`](include.css_import.h.md#u
 
 ### `fh_set_window_hooks`
 
-`function` | [src/frame_host.c:691](../../src/frame_host.c#L691)
+`function` | [src/frame_host.c:705](../../src/frame_host.c#L705)
 
 ```c
 void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)
@@ -555,7 +574,7 @@ void fh_set_window_hooks(fh_host *h, fh_uid_fn uid, fh_win_fn sink, void *ctx)
 
 ### `fh_frame_uid`
 
-`function` | [src/frame_host.c:705](../../src/frame_host.c#L705)
+`function` | [src/frame_host.c:719](../../src/frame_host.c#L719)
 
 ```c
 uint32_t fh_frame_uid(const fh_host *h, const char *url)
@@ -572,7 +591,7 @@ The uid of the live frame loaded from url, or 0.
 
 **Returns:** `uint32_t`
 
-> **Inherited:** Documentation from [`fh_frame_uid`](#fh_frame_uid) (include/frame_host.h:96).
+> **Inherited:** Documentation from [`fh_frame_uid`](#fh_frame_uid) (include/frame_host.h:101).
 
 *Calls:* [`strcmp`](gui.bui_tabs.c.md#strcmp)
 
@@ -582,7 +601,7 @@ The uid of the live frame loaded from url, or 0.
 
 ### `fh_window_url`
 
-`function` `const` | [src/frame_host.c:713](../../src/frame_host.c#L713)
+`function` `const` | [src/frame_host.c:727](../../src/frame_host.c#L727)
 
 ```c
 const char *fh_window_url(const fh_host *h, uint32_t uid)
@@ -599,7 +618,7 @@ The URL of live frame uid, or NULL.
 
 **Returns:** `char *`
 
-> **Inherited:** Documentation from [`fh_window_url`](#fh_window_url) (include/frame_host.h:99).
+> **Inherited:** Documentation from [`fh_window_url`](#fh_window_url) (include/frame_host.h:104).
 
 ---
 
@@ -607,7 +626,7 @@ The URL of live frame uid, or NULL.
 
 ### `fh_window_click`
 
-`function` | [src/frame_host.c:718](../../src/frame_host.c#L718)
+`function` | [src/frame_host.c:732](../../src/frame_host.c#L732)
 
 ```c
 int fh_window_click(fh_host *h, uint32_t uid, dom_node_id node)
@@ -627,7 +646,7 @@ A user click on node inside frame uid (a gesture).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fh_window_click`](#fh_window_click) (include/frame_host.h:102).
+> **Inherited:** Documentation from [`fh_window_click`](#fh_window_click) (include/frame_host.h:107).
 
 *Calls:* [`fh_window_click_at`](#fh_window_click_at)
 
@@ -637,7 +656,7 @@ A user click on node inside frame uid (a gesture).
 
 ### `fh_window_click_at`
 
-`function` | [src/frame_host.c:722](../../src/frame_host.c#L722)
+`function` | [src/frame_host.c:736](../../src/frame_host.c#L736)
 
 ```c
 int fh_window_click_at(fh_host *h, uint32_t uid, dom_node_id node, int client_x, int client_y)
@@ -657,7 +676,7 @@ fh_window_click with the point in the frame's viewport (CSS px).
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fh_window_click_at`](#fh_window_click_at) (include/frame_host.h:104).
+> **Inherited:** Documentation from [`fh_window_click_at`](#fh_window_click_at) (include/frame_host.h:109).
 
 *Calls:* [`tab_click_at`](src.tab_parent.c.md#tab_click_at)
 
@@ -669,7 +688,7 @@ fh_window_click with the point in the frame's viewport (CSS px).
 
 ### `fh_window_mouse`
 
-`function` | [src/frame_host.c:735](../../src/frame_host.c#L735)
+`function` | [src/frame_host.c:749](../../src/frame_host.c#L749)
 
 ```c
 int fh_window_mouse(fh_host *h, uint32_t uid, dom_node_id node, const char *types, int client_x, int client_y, int button)
@@ -693,7 +712,7 @@ Pointer events on node inside frame uid at frame-local (client_x, client_y): `ty
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fh_window_mouse`](#fh_window_mouse) (include/frame_host.h:109).
+> **Inherited:** Documentation from [`fh_window_mouse`](#fh_window_mouse) (include/frame_host.h:114).
 
 *Calls:* [`tab_dispatch_mouse`](src.tab_parent.c.md#tab_dispatch_mouse)
 
@@ -703,7 +722,7 @@ Pointer events on node inside frame uid at frame-local (client_x, client_y): `ty
 
 ### `fh_window_key`
 
-`function` | [src/frame_host.c:749](../../src/frame_host.c#L749)
+`function` | [src/frame_host.c:763](../../src/frame_host.c#L763)
 
 ```c
 int fh_window_key(fh_host *h, uint32_t uid, const char *key, int key_code, const char *text)
@@ -725,7 +744,7 @@ One key typed while frame uid holds the keyboard: to its document.activeElement 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fh_window_key`](#fh_window_key) (include/frame_host.h:115).
+> **Inherited:** Documentation from [`fh_window_key`](#fh_window_key) (include/frame_host.h:120).
 
 *Calls:* [`tab_dispatch_event`](src.tab_parent.c.md#tab_dispatch_event)
 
@@ -735,7 +754,7 @@ One key typed while frame uid holds the keyboard: to its document.activeElement 
 
 ### `fh_set_port_hook`
 
-`function` | [src/frame_host.c:764](../../src/frame_host.c#L764)
+`function` | [src/frame_host.c:778](../../src/frame_host.c#L778)
 
 ```c
 void fh_set_port_hook(fh_host *h, fh_port_fn fn, void *ctx, uint32_t top_uid)
@@ -752,7 +771,7 @@ top_uid is the window uid of the top document (frames get theirs from the uid ho
 | `ctx` | `void *` |  |  |
 | `top_uid` | `uint32_t` |  |  |
 
-> **Inherited:** Documentation from [`fh_set_port_hook`](#fh_set_port_hook) (include/frame_host.h:128).
+> **Inherited:** Documentation from [`fh_set_port_hook`](#fh_set_port_hook) (include/frame_host.h:133).
 
 ---
 
@@ -760,7 +779,7 @@ top_uid is the window uid of the top document (frames get theirs from the uid ho
 
 ### `fh_window_event`
 
-`function` | [src/frame_host.c:771](../../src/frame_host.c#L771)
+`function` | [src/frame_host.c:785](../../src/frame_host.c#L785)
 
 ```c
 int fh_window_event(fh_host *h, uint32_t uid, int kind, int id, const char *data, size_t len)
@@ -783,7 +802,7 @@ Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_P
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`fh_window_event`](#fh_window_event) (include/frame_host.h:119).
+> **Inherited:** Documentation from [`fh_window_event`](#fh_window_event) (include/frame_host.h:124).
 
 *Calls:* [`tab_ws_event`](src.tab_parent.c.md#tab_ws_event)
 
@@ -807,7 +826,7 @@ Delivers a parent-routed event (TAB_WSE_WIN_MSG / TAB_WSE_WIN_CLOSED / TAB_WSE_P
 
 ### `FH_SERIAL_BASE`
 
-`macro` | [src/frame_host.c:85](../../src/frame_host.c#L85)
+`macro` | [src/frame_host.c:88](../../src/frame_host.c#L88)
 
 ```c
 #define FH_SERIAL_BASE

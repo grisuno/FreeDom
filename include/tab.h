@@ -399,6 +399,11 @@ void tab_set_has_opener(tab *t, int on);
  * geolocation. "" / NULL (or a string that does not fit) is the normalized default. */
 void tab_set_identity(tab *t, const char *serialized);
 
+/* The WebExtension bundle (webext.h, wxs_bundle_for) for the NEXT load only: copied, sent with
+ * that load and then dropped, so a bundle chosen for one URL never reaches another document.
+ * NULL/0 or over WX_MAX_BUNDLE => none. The worker validates it whole (spec/webext.md). */
+void tab_set_extensions(tab *t, const uint8_t *bundle, size_t len);
+
 /* Subresources the parent served for the LAST load (the worker's TAG_SUBREQ: XHR,
  * fetch, external scripts, ES modules): how many, and the total wall time the
  * worker spent blocked on them, in microseconds. A diagnostic (FREEDOM_PERF): it

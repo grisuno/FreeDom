@@ -1,6 +1,71 @@
 # API (page 9 of 19)
 Previous: [API_p8.md](API_p8.md)
 
+## src/anti_fp.c
+Depends on: `include/anti_fp.h`
+- `fp_coarsen_time_ms` (function) `src/anti_fp.c:17` `uint64_t fp_coarsen_time_ms(uint64_t raw_ms)`
+- `fp_user_agent` (function) `src/anti_fp.c:23` `const char *fp_user_agent(void)`
+- `fp_accept_language` (function) `src/anti_fp.c:27` `const char *fp_accept_language(void)`
+- `fp_accept_language_header` (function) `src/anti_fp.c:31` `const char *fp_accept_language_header(void)`
+- `fp_timezone` (function) `src/anti_fp.c:35` `const char *fp_timezone(void)`
+- `fp_platform` (function) `src/anti_fp.c:39` `const char *fp_platform(void)`
+- `fp_vendor` (function) `src/anti_fp.c:43` `const char *fp_vendor(void)`
+- `fp_hardware_concurrency` (function) `src/anti_fp.c:47` `int fp_hardware_concurrency(void)`
+- `fp_device_memory_gb` (function) `src/anti_fp.c:51` `int fp_device_memory_gb(void)`
+- `fp_app_version` (function) `src/anti_fp.c:57` `const char *fp_app_version(void)`
+- `fp_app_code_name` (function) `src/anti_fp.c:61` `const char *fp_app_code_name(void)`
+- `fp_product` (function) `src/anti_fp.c:65` `const char *fp_product(void)`
+- `fp_app_name` (function) `src/anti_fp.c:69` `const char *fp_app_name(void)`
+- `fp_product_sub` (function) `src/anti_fp.c:73` `const char *fp_product_sub(void)`
+- `fp_oscpu` (function) `src/anti_fp.c:77` `const char *fp_oscpu(void)`
+- `fp_build_id` (function) `src/anti_fp.c:81` `const char *fp_build_id(void)`
+- `fp_max_touch_points` (function) `src/anti_fp.c:85` `int fp_max_touch_points(void)`
+- `fp_on_line` (function) `src/anti_fp.c:89` `int fp_on_line(void)`
+- `fp_cookie_enabled` (function) `src/anti_fp.c:93` `int fp_cookie_enabled(void)`
+- `fp_bucket_screen` (function) `src/anti_fp.c:99` `void fp_bucket_screen(int w, int h, int *out_w, int *out_h)`
+- `splitmix64` (function) `src/anti_fp.c:121` `static uint64_t splitmix64(uint64_t *state)`
+- `fp_perturb` (function) `src/anti_fp.c:128` `void fp_perturb(uint8_t *buf, size_t len, uint64_t session_key)`
+- `fp_origin_key` (function) `src/anti_fp.c:139` `uint64_t fp_origin_key(uint64_t session_key, const char *registrable_domain)`
+
+## src/app_menu.c
+Depends on: `include/app_menu.h`
+- `am_count` (function) `src/app_menu.c:35` `int am_count(void)`
+- `am_item_at` (function) `src/app_menu.c:37` `const am_item *am_item_at(int row)`
+- `am_row_of` (function) `src/app_menu.c:41` `int am_row_of(am_action a)`
+- `finite_or_zero` (function) `src/app_menu.c:47` `static double finite_or_zero(double v)`
+- `natural_h` (function) `src/app_menu.c:49` `static double natural_h(am_action a)`
+- `am_compute` (function) `src/app_menu.c:55` `void am_compute(double right, double top, double max_h, am_layout *out)`
+- `inside` (function) `src/app_menu.c:106` `static int inside(am_rect r, double x, double y)`
+- `am_hit` (function) `src/app_menu.c:110` `int am_hit(const am_layout *l, double x, double y, am_part *part)`
+- `am_step` (function) `src/app_menu.c:131` `int am_step(int row, int dir)`
+
+## src/audio_sink.c
+Depends on: `include/audio_sink.h`
+- `aus_init` (function) `src/audio_sink.c:18` `void aus_init(aus_sink *s, int pipe_bytes)`
+- `aus_stop` (function) `src/audio_sink.c:25` `void aus_stop(aus_sink *s)`
+- `exec_player` (function) `src/audio_sink.c:41` `static void exec_player(int idx, int rate, int ch)` -- SIGKILL + blocking reap: a raw PCM player holds no state, and it MUST have released the * device before a respawn...
+- `spawn` (function) `src/audio_sink.c:55` `static void spawn(aus_sink *s, int rate, int ch, uint64_t now_ms)`
+- `aus_play` (function) `src/audio_sink.c:82` `void aus_play(aus_sink *s, const uint8_t *pcm, size_t len, int rate, int ch, uint64_t now_ms)`
+
+## src/block_flow.c
+Depends on: `include/block_flow.h`
+- `finite_or_zero` (function) `src/block_flow.c:11` `static double finite_or_zero(double v)` -- A margin the caller could not compute (NaN from a hostile calc(), an infinity from an overflowing unit conversion)...
+- `bf_collapse_n` (function) `src/block_flow.c:15` `double bf_collapse_n(const double *m, size_t n)`
+- `bf_collapse` (function) `src/block_flow.c:30` `double bf_collapse(double a, double b)`
+- `bf_margins_adjoin` (function) `src/block_flow.c:35` `int bf_margins_adjoin(double border_px, double padding_px)`
+
+## src/box_blur.c
+Depends on: `include/box_blur.h`
+- `bb_box_sizes` (function) `src/box_blur.c:8` `int bb_box_sizes(double sigma, int sizes[3])`
+- `variance` (function) `src/box_blur.c:11` `* width w has variance (w^2 - 1) / 12): the ideal common width, rounded down * to an odd wl and up to wu = wl + 2...`
+- `box_recip` (function) `src/box_blur.c:32` `static uint64_t box_recip(int bw)` -- floor((sum + bw/2) / bw) without a division: m = floor(2^32 / bw) + 1 makes (n * m) >> 32 exact for every n < 2^32 /...
+- `box_avg` (function) `src/box_blur.c:33` `static unsigned char box_avg(long sum, int bw, uint64_t m)`
+- `box_line` (function) `src/box_blur.c:39` `static void box_line(unsigned char *p, int n, int step, int bw, unsigned char *tmp)` -- One box pass of odd width bw over n samples spaced `step` apart, through tmp * (n bytes).
+- `box_cols` (function) `src/box_blur.c:56` `static void box_cols(unsigned char *buf, int w, int h, int stride, int bw,
+                     u...` -- One box pass of odd width bw down every column at once: the same running sums as box_line with step = stride, but...
+- `bb_blur_a8` (function) `src/box_blur.c:82` `int bb_blur_a8(unsigned char *buf, int w, int h, int stride, double sigma)`
+- `bb_ink_rect` (function) `src/box_blur.c:102` `int bb_ink_rect(const unsigned char *argb, int w, int h, int stride, double sigma, int rect[4])`
+
 ## src/box_hit.c
 Depends on: `include/box_hit.h`
 - `contains` (function) `src/box_hit.c:8` `static int contains(const bh_rect *b, double px, double py)`
@@ -416,73 +481,6 @@ int interp_border_spacing(...`
                         ...` -- Parses rules in s[start,end).
 - `download` (function) `src/css.c:1670` `* the download (spec/webfont.md b3b). An empty src_url
                      * simply never resolv...`
-
-## src/css_atrule.c
-Depends on: `include/css_atrule.h`, `include/css_select.h`
-- `skip_ws` (function) `src/css_atrule.c:17` `static size_t skip_ws(const char *s, size_t i, size_t b)`
-- `keyword_at` (function) `src/css_atrule.c:23` `static int keyword_at(const char *s, size_t i, size_t b, const char *kw)` -- Scratch size for one declaration or selector handed to the caller.
-- `close_paren` (function) `src/css_atrule.c:33` `static size_t close_paren(const char *s, size_t open, size_t b)` -- Index of the ')' matching the '(' at s[open], or b when unbalanced.
-- `copy_trimmed` (function) `src/css_atrule.c:54` `static int copy_trimmed(const char *s, size_t a, size_t b, char *dst, size_t cap, int lower)` -- Copies s[a,b) trimmed into dst (cap bytes, NUL-terminated); 0 if it does not fit * or is empty. lower != 0...
-- `eval_declaration` (function) `src/css_atrule.c:68` `static int eval_declaration(const char *s, size_t a, size_t b, const car_ops *ops, int *ok)` -- True when s[a,b) (inside a pair of parens) is a declaration `prop: value` * rather than a nested condition.
-- `eval_in_parens` (function) `src/css_atrule.c:85` `static int eval_in_parens(const char *s, size_t *i, size_t b, const car_ops *ops,
-               ...` -- while (i < b && (csel_ident_ch(s[i]) || s[i] == '-')) ++i; if (i == n0) { *ok = 0; return 0; } size_t n1 = i; i =...
-- `eval_condition` (function) `src/css_atrule.c:114` `static int eval_condition(const char *s, size_t a, size_t b, const car_ops *ops,
-                ...`
-- `car_supports` (function) `src/css_atrule.c:141` `int car_supports(const char *s, size_t a, size_t b, const car_ops *ops)`
-- `car_layer_rank` (function) `src/css_atrule.c:148` `int car_layer_rank(car_layers *L, const char *name, size_t len)`
-- `car_effective_spec` (function) `src/css_atrule.c:171` `int car_effective_spec(int spec, int layer, int important)`
-
-## src/css_box.c
-Depends on: `include/css.h`, `include/css_box.h`, `include/css_color.h`, `include/css_decl.h`, `include/css_length.h`, `include/css_select.h`, `include/css_values.h`
-- `cb_parse_num` (function) `src/css_box.c:13` `static int cb_parse_num(const char *s, double *out, const char **endp)`
-- `cb_wide_keyword` (function) `src/css_box.c:18` `static int cb_wide_keyword(const char *v)`
-- `cb_copy_trim` (function) `src/css_box.c:25` `static size_t cb_copy_trim(const char *s, size_t a, size_t b, char *dst, size_t cap)`
-- `cb_length_px` (function) `src/css_box.c:49` `int cb_length_px(const char *v, double *px)` -- Resolves a NUL-terminated <length> token to px through the canonical resolver.
-- `cb_interp_align` (function) `src/css_box.c:54` `int cb_interp_align(const char *v)`
-- `RELATIVE` (function) `src/css_box.c:63` `* or RELATIVE (of the inherited size). Absolute: px/pt/rem/viewport units and the * absolute keywords. Relative: em...`
-- `cb_interp_fontsize_ex` (function) `src/css_box.c:72` `int cb_interp_fontsize_ex(const char *v, int *abs_out)`
-- `cb_interp_lineheight` (function) `src/css_box.c:145` `int cb_interp_lineheight(const char *v)` -- line-height as a percent of the natural line box.
-- `cb_interp_weight` (function) `src/css_box.c:194` `int cb_interp_weight(const char *v)`
-- `cb_interp_style` (function) `src/css_box.c:203` `int cb_interp_style(const char *v)`
-- `cb_interp_textdeco` (function) `src/css_box.c:213` `int cb_interp_textdeco(const char *v)` -- text-decoration / text-decoration-line: OR of the line keywords underline / overline / line-through found in the...
-- `cb_interp_display` (function) `src/css_box.c:233` `int cb_interp_display(const char *v)`
-- `cb_interp_gap` (function) `src/css_box.c:315` `int cb_interp_gap(const char *v)` -- One gap length.
-- `cb_interp_justify` (function) `src/css_box.c:322` `int cb_interp_justify(const char *v)`
-- `repeat` (function) `src/css_box.c:343` `* repeat(<positive-integer>, <track-list>) into (count * tracks-in-pattern). * repeat(auto-fill|...) /...`
-- `cb_starts_with_ci` (function) `src/css_box.c:354` `static int cb_starts_with_ci(const char *s, const char *pre)`
-- `count_tracks` (function) `src/css_box.c:360` `static int count_tracks(const char *s, size_t n)`
-- `track_size_of` (function) `src/css_box.c:394` `static int track_size_of(const char *tok)` -- Size of ONE track token: `<N>fr` -> -(N*100); a px/em/rem length -> px (> 0); minmax(a,b) -> the size of its max...
-- `count_one_repeat` (function) `src/css_box.c:424` `static int count_one_repeat(const char *s, size_t tokstart, size_t toklen,
-                      ...`
-- `walk_tracks` (function) `src/css_box.c:471` `static int walk_tracks(const char *s, size_t n, int *sizes, int *mins, int szcap, int *pos)`
-- `track_min_of` (function) `src/css_box.c:541` `static int track_min_of(const char *tok)` -- Minimum width of ONE track token for repeat(auto-fill): minmax(a,b) takes a's length; a plain track takes itself....
-- `expand_auto_fill` (function) `src/css_box.c:579` `static int expand_auto_fill(const char *val, css_decl *dst, int cap)` -- repeat(auto-fill|auto-fit, <single-track pattern>) tried as a whole value: returns 1 and emits grid_cols = -min_px...
-- `cb_expand_grid_template_cols` (function) `src/css_box.c:657` `int cb_expand_grid_template_cols(const char *val, css_decl *dst, int cap)` -- grid-template-columns: track count PLUS the first CSS_GRID_TRACKS_MAX track sizes, emitted in lock-step (P_GRIDCOLS...
-- `cb_expand_grid_template_rows` (function) `src/css_box.c:683` `int cb_expand_grid_template_rows(const char *val, css_decl *dst, int cap)`
-- `accepts` (function) `src/css_box.c:743` `* itself accepts (no %: this engine has no containing block to resolve it * against, so calc() cannot reach further...`
-- `calc_skip_ws` (function) `src/css_box.c:776` `static void calc_skip_ws(calc_parser *p)`
-- `calc_match_fn` (function) `src/css_box.c:783` `static int calc_match_fn(calc_parser *p, const char *name)` -- bare0: the token was a unitless 0.
-- `calc_piecewise` (function) `src/css_box.c:810` `static double calc_piecewise(const calc_val *args, int nargs, int want_pct)` -- Shared by BOTH symbolic components: the percentage is piecewise for exactly the same reason the em derivative is...
-- `calc_mathfn` (function) `src/css_box.c:825` `static int calc_mathfn(calc_parser *p, calc_val *out, int depth, int kind)` -- min()/max()/clamp() (2026-07-10): comma-separated full expressions, every argument the same shape (all lengths or...
-- `min` (function) `src/css_box.c:844` `* without the basis: min(50%, 600px) would compare a px half of 0 against 600 * and pick 0, i.e. collapse the...`
-- `calc_term` (function) `src/css_box.c:948` `static int calc_term(calc_parser *p, calc_val *out, int depth)` -- out->pct = num; out->is_length = 1;   /* a <percentage> is dimensional, like a length ++p->i; return 1; } out->px =...
-- `calc_expr` (function) `src/css_box.c:975` `static int calc_expr(calc_parser *p, calc_val *out, int depth)`
-- `calc_eval_full` (function) `src/css_box.c:997` `static int calc_eval_full(const char *v, size_t vlen, double *out_px, double *out_em,
-           ...` -- Evaluates the inside of a calc(...) (v[0,vlen), the "calc(" prefix and matching ")" already stripped by the caller).
-- `calc_eval_em` (function) `src/css_box.c:1011` `static int calc_eval_em(const char *v, size_t vlen, double *out_em)` -- static int calc_eval_full(const char *v, size_t vlen, double *out_px, double *out_em, double *out_pct) { calc_parser...
-- `calc_unwrap` (function) `src/css_box.c:1019` `static int calc_unwrap(const char *s, size_t *inner_start, size_t *inner_len)` -- True if s (already trimmed) is a "calc(...)" call spanning the whole string (case-insensitive keyword, balanced...
-- `cb_math_length_px` (function) `src/css_box.c:1070` `int cb_math_length_px(const char *v, double *px)`
-- `cb_interp_len` (function) `src/css_box.c:1079` `int cb_interp_len(const char *v, int allow_auto, int *out)`
-- `pct_slot_of` (function) `src/css_box.c:1108` `static int pct_slot_of(int slot)` -- The css_pct_slot mirroring a px length slot, or -1 when the property does not accept the <length-percentage> type.
-- `cb_value_em_milli` (function) `src/css_box.c:1158` `int cb_value_em_milli(const char *v)` -- The font-relative derivative of `v`, in thousandths of an em, saturating at CSS_EM_MILLI_MAX.
-- `cb_clip_inset` (function) `src/css_box.c:1178` `int cb_clip_inset(const char *val, int px[4], int pm[4])`
-- `cb_interp_lp` (function) `src/css_box.c:1212` `int cb_interp_lp(const char *v, int allow_auto, int allow_pct,
-                     int *out_px, ...`
-- `term` (function) `src/css_box.c:1219` `* the same expression and failed closed on the percentage term (its property * may not accept one);`
-- `interp_len` (function) `src/css_box.c:1388` `* this file that might hand a token to interp_len (transitively: margin/padding/
- * inset, flex-b...`
-- `cb_expand_box2` (function) `src/css_box.c:1459` `int cb_expand_box2(const char *val, int slot_start, int slot_end,
-                       int allo...` -- Expands a two-slot logical shorthand (margin-inline / padding-block / inset-inline: one value sets both sides, two...
 
 
 Next: [API_p10.md](API_p10.md)

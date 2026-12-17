@@ -1,6 +1,16 @@
 # API (page 15 of 19)
 Previous: [API_p14.md](API_p14.md)
 
+## src/media_convert.c
+Depends on: `include/media_convert.h`
+- `dim_ok` (function) `src/media_convert.c:15` `static int dim_ok(int v)`
+- `row_stride` (function) `src/media_convert.c:17` `static size_t row_stride(int w)`
+- `mcv_video_bytes` (function) `src/media_convert.c:21` `size_t mcv_video_bytes(int w, int h)`
+- `mcv_video` (function) `src/media_convert.c:26` `int mcv_video(struct SwsContext **sws, const AVFrame *f, uint8_t *dst, int w, int h)`
+- `mcv_pcm_bytes` (function) `src/media_convert.c:43` `size_t mcv_pcm_bytes(int samples, int channels)`
+- `to_s16` (function) `src/media_convert.c:48` `static int16_t to_s16(float v)`
+- `mcv_audio` (function) `src/media_convert.c:55` `void mcv_audio(const AVFrame *f, uint8_t *dst, int channels)`
+
 ## src/media_decoder.c
 Depends on: `include/media_convert.h`, `include/media_decoder.h`, `include/os_sandbox.h`, `include/util.h`
 - `send_error` (function) `src/media_decoder.c:46` `static void send_error(int fd, const char *msg)` -- #include <signal.h> #include <stdint.h> #include <stdio.h> #include <stdlib.h> #include <string.h> #include...

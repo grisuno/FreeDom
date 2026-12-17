@@ -526,7 +526,7 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
     t->lazy_ok = 0;
 
     /* OP_LOAD framing: [op][run_js:1][net:1][reader:1][dark:1][css:1][frame:1][vpw:4][url_len][url]
-     * [ck_len][cookies][st_len][storage][id_len][identity][fn_len][frame names][len][html] (the flags, viewport width, URL and cookie seed
+     * [ck_len][cookies][st_len][storage][id_len][identity][fn_len][frame names][ext_len][ext bundle][len][html] (the flags, viewport width, URL and cookie seed
      * precede the payload so the html stays zero-copy). net grants XHR/fetch and is only
      * meaningful with JS on; css grants GET-only external stylesheet fetches (Hito 27);
      * vpw is the @media render width; cookies seed document.cookie for a trusted host. */
@@ -562,11 +562,14 @@ tab_status tab_load_full(tab *t, const char *html, size_t len, const char *page_
      || (idlen != 0 && tab_write_full(t->req_fd, t->identity, idlen) != 0)
      || tab_write_full(t->req_fd, &fnlen, sizeof fnlen) != 0
      || (fnlen != 0 && tab_write_full(t->req_fd, t->frame_names, fnlen) != 0)
+     || tab_write_full(t->req_fd, &t->ext_in_len, sizeof t->ext_in_len) != 0
+     || (t->ext_in_len != 0 && tab_write_full(t->req_fd, t->ext_in, t->ext_in_len) != 0)
      || tab_write_full(t->req_fd, &len, sizeof len) != 0
      || (len != 0 && tab_write_full(t->req_fd, html, len) != 0)) {
         tab_refresh_alive(t);
         return t->alive ? TAB_ERR_IO : TAB_ERR_DEAD;
     }
+    tab_set_extensions(t, NULL, 0);   /* one load only: never reaches another document */
 
     t->last_net_granted = nflag & 1u;
     free(t->page_url);
@@ -1177,6 +1180,7 @@ void tab_close(tab *t) {
     free(t->cookies_in);
     free(t->page_url);
     free(t->storage_in);
+    free(t->ext_in);
     free(t);
 }
 

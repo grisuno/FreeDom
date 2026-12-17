@@ -44,6 +44,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `fuzz/fuzz_js_dom.c` | - | fuzz | 3 | 0 |
 | `fuzz/fuzz_js_geom.c` | fz_parent_of: trigger UB, and a decoded table must re-encode to a table that decodes again. | fuzz | 3 | 0 |
 | `fuzz/fuzz_js_sandbox.c` | fz_mod: Module host for the fuzzer: every "./" specifier resolves, and "./self.js" loads the... | fuzz | 5 | 0 |
+| `fuzz/fuzz_json_lite.c` | - | fuzz | 1 | 0 |
 | `fuzz/fuzz_link_preview.c` | Fuzzer for link_preview (spec/link_preview.md): input = base NUL href. | fuzz | 1 | 0 |
 | `fuzz/fuzz_mask_cache.c` | libFuzzer harness for mask_cache (spec/mask_cache.md). | fuzz | 3 | 0 |
 | `fuzz/fuzz_media_convert.c` | fuzz_media_convert -- one converter across frames of hostile geometry and pixel format | fuzz | 3 | 0 |
@@ -77,9 +78,11 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `fuzz/fuzz_wasm.c` | fuzz_wasm -- hostile bytes into WAMR's loader, then instantiate and run every nullary export... | fuzz | 1 | 0 |
 | `fuzz/fuzz_web_storage.c` | - | fuzz | 0 | 0 |
 | `fuzz/fuzz_webcrypto.c` | webcrypto (spec/webcrypto.md) over hostile key material and ciphertext -- what a page hands to | fuzz | 4 | 0 |
+| `fuzz/fuzz_webext.c` | ref_glob: 0 manifest (every kept path is safe, lists are bounded), 1 match pattern + URL (the... | fuzz | 3 | 0 |
 | `fuzz/fuzz_webfont.c` | libFuzzer harness for the webfont lookahead scanner (spec/webfont.md). | fuzz | 1 | 0 |
 | `fuzz/fuzz_webfont_register.c` | - | fuzz | 2 | 0 |
 | `fuzz/fuzz_wire_identity.c` | wire_identity (spec/wire_identity.md) over hostile header lists and extension bodies. | fuzz | 2 | 0 |
+| `fuzz/fuzz_zip_read.c` | - | fuzz | 0 | 0 |
 | `gui/browser_ui.c` | now_ms: Owns the window lifecycle: shm buffers, the redraw entry point, the pointer, the... | gui | 47 | 0 |
 | `gui/browser_ui_internal.h` | bui_chrome_view: ui_theme ui_theme_for(int mode);          /* maps a ui_theme_mode to a palette... | gui | 28 | 5 |
 | `gui/bui_border.c` | bui_border -- the four borders of a box (CSS Backgrounds 3 section 5). | gui | 8 | 0 |
@@ -91,7 +94,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `gui/bui_docflow.c` | defer_root_of: An in-flow positioned subtree that follows an out-of-flow box in the tree paints... | gui | 13 | 0 |
 | `gui/bui_events.c` | ensure_download_dir: Builds ~/Downloads/freedom into out and creates both levels (best effort... | gui | 38 | 0 |
 | `gui/bui_export.c` | write_doc_pdf: Writes the window's current laid-out document to a vector PDF at `path`... | gui | 33 | 0 |
-| `gui/bui_fetch.c` | fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was... | gui | 48 | 0 |
+| `gui/bui_fetch.c` | fetch_job_cancelled: Polled by libcurl on the fetch thread: a job whose navigation was... | gui | 49 | 0 |
 | `gui/bui_flow.c` | ibx_advance: Advances the pen by the inter-word space `adv` before a word. | gui | 21 | 0 |
 | `gui/bui_frame.c` | geom_add_layout: The rows and boxes of one layout (the page's or an out-of-flow subtree's own)... | gui | 24 | 0 |
 | `gui/bui_freebug.c` | fbw_split_y: bui_freebug — Freebug, the developer console in its own Wayland window... | gui | 37 | 0 |
@@ -109,7 +112,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `gui/bui_oof.c` | box_path_of: Box path root..block_id via the box-def parent_id chain (root first), written into... | gui | 37 | 0 |
 | `gui/bui_paint.c` | row_align_offset: Horizontal shift a row's text gets from author text-align (center/right): the... | gui | 37 | 0 |
 | `gui/bui_replaced.c` | repl_ascent: The part of an inline picture h px tall (margin box) above the baseline: all of it... | gui | 10 | 0 |
-| `gui/bui_shared.h` | repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const... | gui | 416 | 28 |
+| `gui/bui_shared.h` | repl_fx: void fip_clear_hits(browser_window *w); void fip_sync(browser_window *w, const... | gui | 417 | 28 |
 | `gui/bui_stack.c` | ov_box_bounds: Fills *out (x/top/w/h only) with the UNION of every rc_box fragment carrying... | gui | 37 | 0 |
 | `gui/bui_tabs.c` | forget_history: #define _GNU_SOURCE #include "bui_shared.h" /* --- about:preferences... | gui | 32 | 0 |
 | `gui/bui_text.c` | rc_float_bottom: bui_text — text primitives of the content layout: fonts, shaped slices... | gui | 32 | 0 |
@@ -167,14 +170,14 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/form.h` | fm_field: One named control. value == NULL is treated as the empty value; name == NULL is *... | include | 12 | 3 |
 | `include/frame_broker.h` | fbk_origin_of: Serialized origin ("https://host[:port]", lowercase) or "null" for... | include | 22 | 8 |
 | `include/frame_clock.h` | active: frame_clock (fc_) — pure animation frame scheduler. | include | 7 | 3 |
-| `include/frame_host.h` | fb_buffer: Every frame's console.* output and uncaught exceptions, in arrival order, append-only... | include | 31 | 4 |
+| `include/frame_host.h` | wxs_store: The user's WebExtensions (spec/webext.md): each frame document gets the content... | include | 33 | 4 |
 | `include/freebug.h` | fb_entry: One captured console message. text and file are owned by the buffer (NUL-terminated).... | include | 18 | 15 |
-| `include/freedom_config.h` | - | include | 50 | 15 |
+| `include/freedom_config.h` | - | include | 51 | 15 |
 | `include/gl_wire.h` | glw_reply: or GLW_ERR_SIZE on allocation failure. | include | 34 | 10 |
 | `include/gpu_proc.h` | gpu_status: Parent side: gpu_client spawns the process lazily (fork + exec of this binary with... | include | 12 | 7 |
 | `include/group_index.h` | gi_build: Groups item i under keys[i] when 0 <= keys[i] < nkeys (other keys are left out). | include | 3 | 4 |
 | `include/hls.h` | hls_segment: or variant info. | include | 11 | 6 |
-| `include/host_conf.h` | hcf_shipped_dir: Pure. | include | 10 | 4 |
+| `include/host_conf.h` | hcf_shipped_dir: Pure. | include | 10 | 5 |
 | `include/hostblock.h` | hb_new: } hb_list; typedef enum hb_decision { HB_ALLOW = 0,  /* the host may be contacted... | include | 10 | 5 |
 | `include/hostedit.h` | he_cdn_kind_t: Which auto-allow switch (config page) a subresource falls under, decided from the... | include | 7 | 4 |
 | `include/html_parse.h` | hp_script: One executable <script>. | include | 26 | 28 |
@@ -211,6 +214,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/js_wasm.h` | - | include | 2 | 2 |
 | `include/js_webauthn.h` | js_webauthn -- WebAuthn as Firefox on Linux answers with no authenticator (spec/js_webauthn.md). | include | 2 | 3 |
 | `include/js_webgl.h` | - | include | 1 | 2 |
+| `include/json_lite.h` | jsl_parse: Parses one JSON value (surrounding whitespace allowed, nothing else). | include | 17 | 5 |
 | `include/lazy_load.h` | - | include | 1 | 2 |
 | `include/link_nav.h` | ln_block_reason: Why a reference was blocked, for a precise user-facing notice and for *... | include | 11 | 9 |
 | `include/link_preview.h` | - | include | 6 | 4 |
@@ -258,7 +262,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/svg_paint.h` | svp_draw: Paints `img` into the rect [x, y, w, h] of `cr`, scaled uniformly and centred... | include | 3 | 3 |
 | `include/svg_raster.h` | sr_sniff: 1 when the first element of the document (after BOM, whitespace, the XML *... | include | 5 | 5 |
 | `include/svg_render.h` | sv_shape: One paintable shape, already resolved: presentation attributes inherited from the <g>... | include | 19 | 7 |
-| `include/tab.h` | tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState... | include | 79 | 10 |
+| `include/tab.h` | tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState... | include | 80 | 11 |
 | `include/table_layout.h` | table_layout (tl_) -- used column widths of a table (automatic table layout). | include | 8 | 4 |
 | `include/text_case.h` | Case mapping for text-transform and synthesized small caps (spec/text_case.md). | include | 8 | 4 |
 | `include/text_shape.h` | tsh_font: Font selector: a css_font_family bucket (CSS_FF_*) plus weight/slant flags. | include | 25 | 8 |
@@ -275,6 +279,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/web_storage.h` | wst_new: web_storage — in-MEMORY localStorage for trusted hosts (owner decision: nothing... | include | 13 | 10 |
 | `include/webcaps.h` | wc_caps: Full capability table for one page. | include | 8 | 4 |
 | `include/webcrypto.h` | webcrypto (wcr_) -- the primitives behind crypto.subtle (spec/webcrypto.md), over bytes. | include | 26 | 5 |
+| `include/webext.h` | wx_cscript: typedef enum { WX_OK = 0, WX_ERR_NULL, WX_ERR_JSON, WX_ERR_VERSION, WX_ERR_SHAPE... | include | 33 | 7 |
+| `include/webext_store.h` | wxs_load_root: Loads every extension under root (a directory whose subdirectories are... | include | 10 | 5 |
 | `include/webfont.h` | wf_name_hash: FNV-1a (32-bit) over s[0,n), lowercased per byte, for author family names. | include | 17 | 13 |
 | `include/webfont_load.h` | wf_sheet: One collected stylesheet: text plus the URL it was fetched from (the * resolution base... | include | 8 | 5 |
 | `include/wire_identity.h` | The connection says what the User-Agent says (spec/wire_identity.md): Firefox 153's TLS | include | 27 | 5 |
@@ -283,9 +289,10 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/wl_guard.h` | wlg_start: wl_guard -- keeps the Wayland connection drained while the GUI thread is busy. | include | 5 | 3 |
 | `include/ws_hub.h` | wh_new: #define WH_MAX 8   /* == JD_WS_MAX: sockets per page /* Event kinds delivered to the... | include | 15 | 3 |
 | `include/xfer_loop.h` | - | include | 1 | 3 |
+| `include/zip_read.h` | zr_open: Parses the central directory of the ZIP in data (borrowed: it must outlive the... | include | 12 | 4 |
 | `include/zoom.h` | zm_clamp: stops (50..300) so Ctrl + / Ctrl - land on predictable values, like a mainstream browser. | include | 10 | 5 |
 | `install.sh` | Exit immediately if a command exits with a non-zero status, | root | 0 | 0 |
-| `run_freedom.sh` | Thin wrapper. | root | 0 | 0 |
+| `run_freedom.sh` | Thin wrapper over the Makefile (single source of truth). | root | 0 | 0 |
 | `src/about_page.c` | match_ci: Length of the case-insensitive match of the literal lit at s, or 0 when s does not *... | src | 6 | 0 |
 | `src/anchor.c` | — the indicated part of a document and where it sits (spec/anchor.md). | src | 11 | 0 |
 | `src/anti_fp.c` | - | src | 23 | 0 |
@@ -340,7 +347,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/form.c` | put_char: No I/O, no global state. | src | 8 | 0 |
 | `src/frame_broker.c` | - | src | 12 | 0 |
 | `src/frame_clock.c` | - | src | 4 | 0 |
-| `src/frame_host.c` | fh_job: One frame load: fetch + confined worker + its first load. | src | 53 | 0 |
+| `src/frame_host.c` | fh_job: One frame load: fetch + confined worker + its first load. | src | 54 | 0 |
 | `src/freebug.c` | - | src | 9 | 0 |
 | `src/freedom.c` | hl_frames: Frames of a trusted page, headless: the same frame_host the window drives, so the... | src | 50 | 0 |
 | `src/gl_wire.c` | blob_kind: Argument kinds, one char per argument: i any 32 bits   f float bits   n id 1..MAX   z... | src | 22 | 0 |
@@ -399,6 +406,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/js_webauthn.c` | - | src | 1 | 0 |
 | `src/js_webgl.c` | n_create: for (uint32_t i = 0; i < GLW_MAX_CONTEXTS; ++i) free(st->s[i].b); free(st); } static... | src | 11 | 0 |
 | `src/js_webgl_consts.h` | WebGL constants (generated once from the GLES 2/3 headers plus the WebGL-only names). | src | 1 | 1 |
+| `src/json_lite.c` | parse_string: for (int k = 0; k < 4; ++k) { char c = p->s[p->i + (size_t)k]; v <<= 4; if (c >=... | src | 31 | 0 |
 | `src/link_nav.c` | clean_href: Removes tab/newline/CR anywhere and trims leading/trailing spaces, in place * into out. | src | 10 | 0 |
 | `src/link_preview.c` | link_preview -- the status-strip description of a hovered link (spec/link_preview.md). | src | 7 | 0 |
 | `src/link_sheets.c` | has_token: struct lks_set { lks_entry e[LKS_MAX]; size_t    n; uint32_t  next_id; }; static char... | src | 18 | 0 |
@@ -452,12 +460,12 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/svg_paint.c` | svg_paint — Cairo back end for the shapes svg_render extracted. | src | 6 | 0 |
 | `src/svg_raster.c` | svg_raster -- SVG served as an image, rasterized inside the confined worker. spec/svg_raster.md. | src | 4 | 0 |
 | `src/svg_render.c` | svg_render — inline <svg> markup -> a bounded list of geometric shapes. | src | 48 | 0 |
-| `src/tab.c` | tab_write_full: The buffered pipe I/O of the tab protocol. | src | 68 | 0 |
+| `src/tab.c` | tab_write_full: The buffered pipe I/O of the tab protocol. | src | 69 | 0 |
 | `src/tab_child.c` | child_cq_width: pv_cq_src.width: the element's laid-out border-box width from the last geometry... | src | 34 | 0 |
-| `src/tab_child_css.c` | css_text_wrap: Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper. | src | 15 | 0 |
+| `src/tab_child_css.c` | css_text_wrap: Replaces t with "<open>t\n<close>" for cond's layer/supports/media wrapper. | src | 17 | 0 |
 | `src/tab_child_ev.c` | write_ws: Writes the WebSocket block of a response: [n:int32] then per op *... | src | 26 | 0 |
-| `src/tab_child_js.c` | tab_mod_resolve: Resolves a module specifier against the importing module's URL. | src | 18 | 0 |
-| `src/tab_internal.h` | tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and... | src | 105 | 6 |
+| `src/tab_child_js.c` | tab_mod_resolve: Resolves a module specifier against the importing module's URL. | src | 20 | 0 |
+| `src/tab_internal.h` | tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and... | src | 108 | 6 |
 | `src/tab_parent.c` | tab_batch: The batch, created on first use: with a stable fetcher it owns a copy of the pair and... | src | 75 | 0 |
 | `src/table_layout.c` | table_layout (tl_) -- see include/table_layout.h and spec/table_layout.md. | src | 5 | 0 |
 | `src/text_case.c` | Latin Extended-A and the Cyrillic historic block pair letters on adjacent code | src | 9 | 0 |
@@ -474,6 +482,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/web_storage.c` | utf8_ok: Well-formed UTF-8, allowing encoded surrogates (WTF-8): a JS string may hold a lone... | src | 17 | 0 |
 | `src/webcaps.c` | - | src | 5 | 0 |
 | `src/webcrypto.c` | webcrypto -- the primitives behind crypto.subtle (spec/webcrypto.md). | src | 26 | 0 |
+| `src/webext.c` | --- small helpers --- | src | 45 | 0 |
+| `src/webext_store.c` | wxs_src: Where an extension's files come from: its directory, or the ZIP of a .xpi/.crx/.zip *... | src | 28 | 0 |
 | `src/webfont.c` | ci_eq_span: #include <stdint.h> #include <stdlib.h> #include <string.h> static int is_ws(char c)... | src | 15 | 0 |
 | `src/webfont_load.c` | wf_key: size_t k = 0; while (PREF[i][k] != '\0') ++k; size_t j = 0; for (; j < k; ++j) { char a... | src | 13 | 0 |
 | `src/wire_h2.c` | Firefox 153's HTTP/2 shape under libcurl (spec/wire_identity.md section 2.2). | src | 6 | 0 |
@@ -483,18 +493,8 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/wl_guard.c` | - | src | 6 | 0 |
 | `src/ws_hub.c` | wh_job: One open, owned by its thread until handed over through the pipe. | src | 27 | 0 |
 | `src/xfer_loop.c` | xl_job: #define _GNU_SOURCE #include "xfer_loop.h" #include <pthread.h> #include <signal.h>... | src | 11 | 0 |
+| `src/zip_read.c` | find_eocd: skip = 12u + hs; } else if (ver == 2) { if (len < 16) return NULL; uint64_t ks =... | src | 21 | 0 |
 | `src/zoom.c` | - | src | 7 | 0 |
 | `tests/itest_secure_fetch.c` | - | tests | 3 | 0 |
-| `tests/test_about_page.c` | Suite for about_page (spec/about_page.md). | tests | 5 | 0 |
-| `tests/test_anchor.c` | — CMocka suite for the anchor module (spec/anchor.md). | tests | 16 | 0 |
-| `tests/test_anti_fp.c` | test_origin_key_unlinks_readback: The property that actually matters: the same canvas buffer... | tests | 15 | 0 |
-| `tests/test_app_menu.c` | Suite for app_menu (spec/app_menu.md). | tests | 8 | 0 |
-| `tests/test_block_flow.c` | test_two_positive_collapse_to_max: Two positive margins collapse to the LARGER, never to their... | tests | 8 | 0 |
-| `tests/test_box_blur.c` | ref_line: put_px(argb, W * 4, 30, 20, 255); int r[4]; assert_int_equal(bb_ink_rect(argb, W, H, W... | tests | 15 | 0 |
-| `tests/test_box_hit.c` | test_descendant_beats_smaller_ancestor: A child that overflows a narrower parent is still the... | tests | 6 | 0 |
-| `tests/test_box_style.c` | dbl_eq: #include <setjmp.h> #include <stdarg.h> #include <stddef.h> #include <stdint.h> #include... | tests | 50 | 0 |
-| `tests/test_box_tree.c` | test_flex_auto_margin_pushes_item: Flexbox 8.1: an item's auto margin takes the free space... | tests | 78 | 0 |
-| `tests/test_browser.c` | nav: #include <stdarg.h> #include <stddef.h> #include <stdint.h> #include <stdlib.h> #include... | tests | 28 | 0 |
-| `tests/test_cached_fetch.c` | - | tests | 14 | 0 |
 
 Next: [INDEX_p2.md](INDEX_p2.md)

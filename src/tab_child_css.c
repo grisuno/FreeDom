@@ -179,10 +179,23 @@ static int sheet_text(child_state *cs, const char *url, const char *body, size_t
 
 /* cs->extern_css = the applied <link> sheets in tree order, each under its media condition, then
  * the @import trees of the document's inline sheets. Whatever was derived from it is stale. */
-static void links_compose(child_state *cs) {
+static void ext_css_first(child_state *cs) {
     free(cs->extern_css);
     cs->extern_css = NULL;
     cs->extern_css_len = 0;
+    if (cs->ext_css_len == 0) return;
+    css_text t = { cs->ext_css, cs->ext_css_len, cs->ext_css_len };
+    extern_css_append(cs, &t, "extension content script");
+}
+
+void child_ext_css_compose(child_state *cs) {
+    ext_css_first(cs);
+    pv_computed_free(cs->computed);
+    cs->computed = NULL;
+}
+
+static void links_compose(child_state *cs) {
+    ext_css_first(cs);
     for (size_t i = 0; i < lks_count(cs->links); ++i) {
         const lks_entry *e = lks_at(cs->links, i);
         if (!lks_applies(e)) continue;

@@ -2,6 +2,14 @@
 Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Internal Dependencies (continued)
+- `src/freedom.c` -> `include/tls_impersonate.h`
+- `src/freedom.c` -> `include/ui.h`
+- `src/freedom.c` -> `include/url.h`
+- `src/freedom.c` -> `include/webcaps.h`
+- `src/freedom.c` -> `include/webext_store.h`
+- `src/freedom.c` -> `include/webfont.h`
+- `src/freedom.c` -> `include/webfont_load.h`
+- `src/freedom.c` -> `include/wl_display.h`
 - `src/gl_wire.c` -> `include/gl_wire.h`
 - `src/gpu_exec.c` -> `include/gl_wire.h`
 - `src/gpu_exec.c` -> `include/gpu_proc.h`
@@ -156,6 +164,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/js_webgl.c` -> `include/js_webgl.h`
 - `src/js_webgl.c` -> `src/js_native_internal.h`
 - `src/js_webgl.c` -> `src/js_webgl_consts.h`
+- `src/json_lite.c` -> `include/json_lite.h`
 - `src/link_nav.c` -> `include/link_nav.h`
 - `src/link_nav.c` -> `include/url.h`
 - `src/link_preview.c` -> `include/link_nav.h`
@@ -329,6 +338,7 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/tab_internal.h` -> `include/util.h`
 - `src/tab_internal.h` -> `include/wamr_glue.h`
 - `src/tab_internal.h` -> `include/web_storage.h`
+- `src/tab_internal.h` -> `include/webext.h`
 - `src/tab_parent.c` -> `include/gl_wire.h`
 - `src/tab_parent.c` -> `include/gpu_proc.h`
 - `src/tab_parent.c` -> `src/tab_internal.h`
@@ -351,6 +361,12 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/web_storage.c` -> `include/web_storage.h`
 - `src/webcaps.c` -> `include/webcaps.h`
 - `src/webcrypto.c` -> `include/webcrypto.h`
+- `src/webext.c` -> `include/json_lite.h`
+- `src/webext.c` -> `include/webext.h`
+- `src/webext_store.c` -> `include/json_lite.h`
+- `src/webext_store.c` -> `include/webext.h`
+- `src/webext_store.c` -> `include/webext_store.h`
+- `src/webext_store.c` -> `include/zip_read.h`
 - `src/webfont.c` -> `include/data_url.h`
 - `src/webfont.c` -> `include/webfont.h`
 - `src/webfont_load.c` -> `include/data_url.h`
@@ -367,6 +383,8 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `src/wl_guard.c` -> `include/wl_guard.h`
 - `src/ws_hub.c` -> `include/ws_hub.h`
 - `src/xfer_loop.c` -> `include/xfer_loop.h`
+- `src/zip_read.c` -> `include/webext.h`
+- `src/zip_read.c` -> `include/zip_read.h`
 - `src/zoom.c` -> `include/zoom.h`
 - `tests/itest_secure_fetch.c` -> `include/secure_fetch.h`
 - `tests/test_about_page.c` -> `include/about_page.h`
@@ -478,23 +496,5 @@ Previous: [ARCHITECTURE.md](ARCHITECTURE.md)
 - `tests/test_js_dom.c` -> `include/url.h`
 - `tests/test_js_dom.c` -> `include/web_storage.h`
 - `tests/test_js_env.c` -> `include/dom.h`
-- `tests/test_js_env.c` -> `include/html_parse.h`
-- `tests/test_js_env.c` -> `include/js_dom.h`
-- `tests/test_js_env.c` -> `include/js_env.h`
-- `tests/test_js_env.c` -> `include/js_sandbox.h`
-- `tests/test_js_event_target.c` -> `include/dom.h`
-- `tests/test_js_event_target.c` -> `include/html_parse.h`
-- `tests/test_js_event_target.c` -> `include/js_dom.h`
-- `tests/test_js_event_target.c` -> `include/js_native.h`
-- `tests/test_js_event_target.c` -> `include/js_reflect.h`
-- `tests/test_js_event_target.c` -> `include/js_sandbox.h`
-- `tests/test_js_event_target.c` -> `include/url.h`
-- `tests/test_js_geom.c` -> `include/js_geom.h`
-- `tests/test_js_intl.c` -> `include/js_intl.h`
-- `tests/test_js_intl.c` -> `include/js_sandbox.h`
-- `tests/test_js_native.c` -> `include/dom.h`
-- `tests/test_js_native.c` -> `include/html_parse.h`
-- `tests/test_js_native.c` -> `include/js_dom.h`
-- `tests/test_js_native.c` -> `include/js_env.h`
 
 Next: [ARCHITECTURE_p3.md](ARCHITECTURE_p3.md)

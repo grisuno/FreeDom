@@ -18,6 +18,7 @@
 #include "fb_panes.h"
 #include "hostblock.h"
 #include "host_conf.h"
+#include "webext_store.h"
 #include "identity.h"
 #include "js_policy.h"
 #include "link_nav.h"
@@ -206,6 +207,7 @@ static char global_i2p_addr[64] = "127.0.0.1:4444";
 
 static hb_set *g_hosts = NULL;
 static hb_set *g_js_hosts = NULL;
+static wxs_store *g_webext = NULL;   /* the user's WebExtensions (spec/webext.md) */
 /* Frames of a trusted page, headless: the same frame_host the window drives, so the export shows
  * what the window paints. A message a frame posts to the top document is delivered to the page
  * worker; whatever that produces (further frame ops) goes back to the host. */
@@ -265,6 +267,7 @@ static void headless_load_hosts(void) {
     hcf_search_dirs_from_env(&dirs);
     g_hosts = hcf_load_filter(&dirs);
     g_js_hosts = hcf_load_allowlist(&dirs, "js.conf");
+    g_webext = wxs_load_dirs(&dirs);
     /* The GUI initialises libcurl's shared state (keep-alive connections, session jar) once at
      * startup; --as-gui must fetch the same way or it measures a browser nobody runs. */
     if (g_as_gui) sf_global_init();
@@ -748,10 +751,17 @@ static int render_page(const char *html, size_t len, const char *top_url,
     wc_caps wc = g_as_gui ? g_gui_wc
                           : wc_from_flags(g_headless_js, g_author_css,
                                           g_images || getenv("FREEDOM_IMAGES") != NULL);
+    wc.ext_styles = wxs_styles(g_webext, top_url, 0);   /* the user's styles: presentation only */
     tab_set_net_allowed(t, wc.net);
     (void)tab_set_webgl(t, 1, "/proc/self/exe");   /* served only on allow∩js loads (spec/webgl.md) */
     tab_set_identity(t, g_identity_ser);
     tab_set_css_allowed(t, wc.css);
+    {
+        size_t wl = 0;
+        uint8_t *wb = wxs_bundle_for(g_webext, top_url, 0, &wl);
+        tab_set_extensions(t, wb, wl);
+        free(wb);
+    }
 
     /* Hito 29 (lookahead prefetch): pre-scan the HTML and download the external
      * stylesheets/scripts the worker will request in parallel, through the same

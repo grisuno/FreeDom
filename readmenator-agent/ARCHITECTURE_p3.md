@@ -2,6 +2,24 @@
 Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 
 ## Internal Dependencies (continued)
+- `tests/test_js_env.c` -> `include/html_parse.h`
+- `tests/test_js_env.c` -> `include/js_dom.h`
+- `tests/test_js_env.c` -> `include/js_env.h`
+- `tests/test_js_env.c` -> `include/js_sandbox.h`
+- `tests/test_js_event_target.c` -> `include/dom.h`
+- `tests/test_js_event_target.c` -> `include/html_parse.h`
+- `tests/test_js_event_target.c` -> `include/js_dom.h`
+- `tests/test_js_event_target.c` -> `include/js_native.h`
+- `tests/test_js_event_target.c` -> `include/js_reflect.h`
+- `tests/test_js_event_target.c` -> `include/js_sandbox.h`
+- `tests/test_js_event_target.c` -> `include/url.h`
+- `tests/test_js_geom.c` -> `include/js_geom.h`
+- `tests/test_js_intl.c` -> `include/js_intl.h`
+- `tests/test_js_intl.c` -> `include/js_sandbox.h`
+- `tests/test_js_native.c` -> `include/dom.h`
+- `tests/test_js_native.c` -> `include/html_parse.h`
+- `tests/test_js_native.c` -> `include/js_dom.h`
+- `tests/test_js_native.c` -> `include/js_env.h`
 - `tests/test_js_native.c` -> `include/js_native.h`
 - `tests/test_js_native.c` -> `include/js_sandbox.h`
 - `tests/test_js_policy.c` -> `include/js_policy.h`
@@ -14,6 +32,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_js_reflect.c` -> `include/url.h`
 - `tests/test_js_sandbox.c` -> `include/js_sandbox.h`
 - `tests/test_js_wasm.c` -> `include/tab.h`
+- `tests/test_json_lite.c` -> `include/json_lite.h`
 - `tests/test_link_nav.c` -> `include/link_nav.h`
 - `tests/test_link_preview.c` -> `include/link_preview.h`
 - `tests/test_link_sheets.c` -> `include/link_sheets.h`
@@ -109,6 +128,9 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_web_storage.c` -> `include/web_storage.h`
 - `tests/test_webcaps.c` -> `include/webcaps.h`
 - `tests/test_webcrypto.c` -> `include/webcrypto.h`
+- `tests/test_webext.c` -> `include/tab.h`
+- `tests/test_webext.c` -> `include/webext.h`
+- `tests/test_webext.c` -> `include/webext_store.h`
 - `tests/test_webfont.c` -> `include/webfont.h`
 - `tests/test_webfont_load.c` -> `include/css.h`
 - `tests/test_webfont_load.c` -> `include/text_shape.h`
@@ -119,6 +141,7 @@ Previous: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)
 - `tests/test_wl_guard.c` -> `include/wl_guard.h`
 - `tests/test_ws_hub.c` -> `include/ws_hub.h`
 - `tests/test_xfer_loop.c` -> `include/xfer_loop.h`
+- `tests/test_zip_read.c` -> `include/zip_read.h`
 - `tests/test_zoom.c` -> `include/zoom.h`
 - `tools/guiscroll.py` -> `tools/guitime.py`
 - `tools/guishot.py` -> `tools/guitime.py`

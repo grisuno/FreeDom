@@ -1,0 +1,45 @@
+#ifndef FREEDOM_WEBEXT_STORE_H
+#define FREEDOM_WEBEXT_STORE_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include "host_conf.h"
+
+#ifdef __cplusplus
+#error "Freedom is pure C (C11). C++ is not supported."
+#endif
+
+/*
+ * webext_store -- the trusted side of WebExtensions: loads the user's unpacked extensions
+ * from <dir>/extensions/<name>/ once, and picks the per-load bundle (webext.h) for a URL.
+ * Reads only regular files inside each extension directory (O_NOFOLLOW, no "..", bounded).
+ * Read-only after load, so one store may serve several threads. See spec/webext.md.
+ */
+
+typedef struct wxs_store wxs_store;
+
+/* Loads every extension under root (a directory whose subdirectories are extensions), in
+ * name order. A broken extension is skipped (a line on stderr), never fatal. NULL only on
+ * OOM or root == NULL; a missing root gives an empty store. */
+wxs_store *wxs_load_root(const char *root);
+
+/* Loads <d>/extensions for every directory of dirs (first wins on a repeated id). */
+wxs_store *wxs_load_dirs(const hcf_dirs *dirs);
+
+size_t      wxs_count(const wxs_store *s);
+const char *wxs_id(const wxs_store *s, size_t i);
+const char *wxs_name(const wxs_store *s, size_t i);   /* __MSG_x__ resolved */
+
+/* The bundle for a load of url (is_frame: an iframe document). NULL (*len 0) when no
+ * extension applies. malloc'd. */
+uint8_t *wxs_bundle_for(const wxs_store *s, const char *url, int is_frame, size_t *len);
+
+/* 1 when some extension has CSS for a load of url (wc_input.ext_styles): the user's own styles open
+ * the page's presentation, never its network (spec/webext.md section 6). */
+int wxs_styles(const wxs_store *s, const char *url, int is_frame);
+
+/* Idempotent on NULL. */
+void wxs_free(wxs_store *s);
+
+#endif /* FREEDOM_WEBEXT_STORE_H */

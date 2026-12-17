@@ -4,7 +4,7 @@
 
 ## Definition
 
-This community groups 30 file(s) rooted at `gui` with dominant language c (cohesion 0.97). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (416 symbols). Documented purpose: bui_border -- the four borders of a box (CSS Backgrounds 3 section 5)..
+This community groups 30 file(s) rooted at `gui` with dominant language c (cohesion 0.97). Central symbols: `ALIVE`, `BALANCE_MAX_LINES`, `BOX_HIT_MAX`, `BUI_CONIC_SLICES`, `FBW_COPY_BTN_H`, `FBW_COPY_BTN_W`, `FBW_GUTTER`, `FBW_H`. Core file: `gui/bui_shared.h` (417 symbols). Documented purpose: bui_border -- the four borders of a box (CSS Backgrounds 3 section 5)..
 
 ## Files
 
@@ -21,7 +21,7 @@ This community groups 30 file(s) rooted at `gui` with dominant language c (cohes
 | `gui/bui_docflow.c` | c | utility | 13 | no |
 | `gui/bui_events.c` | c | infrastructure | 38 | no |
 | `gui/bui_export.c` | c | utility | 33 | no |
-| `gui/bui_fetch.c` | c | utility | 48 | no |
+| `gui/bui_fetch.c` | c | utility | 49 | no |
 | `gui/bui_flow.c` | c | utility | 21 | no |
 | `gui/bui_frame.c` | c | utility | 24 | no |
 | `gui/bui_freebug.c` | c | utility | 37 | no |

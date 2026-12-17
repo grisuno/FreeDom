@@ -84,7 +84,7 @@ flowchart LR
 
 ### `hl_frames`
 
-`struct` | [src/freedom.c:212](../../src/freedom.c#L212)
+`struct` | [src/freedom.c:214](../../src/freedom.c#L214)
 
 ```c
 typedef struct hl_frames
@@ -100,7 +100,7 @@ A message a frame posts to the top document is delivered to the page worker; wha
 
 ### `hl_font_stash`
 
-`struct` | [src/freedom.c:644](../../src/freedom.c#L644)
+`struct` | [src/freedom.c:647](../../src/freedom.c#L647)
 
 ```c
 typedef struct
@@ -114,7 +114,7 @@ typedef struct
 
 ### `gets`
 
-`function` | [src/freedom.c:484](../../src/freedom.c#L484)
+`function` | [src/freedom.c:487](../../src/freedom.c#L487)
 
 ```c
 * gate a click gets (https-only, no downgrade, no foreign scheme), so relative * subresources work. Realm-routed (fail-closed);
@@ -138,7 +138,7 @@ typedef struct
 
 ### `pool`
 
-`function` | [src/freedom.c:798](../../src/freedom.c#L798)
+`function` | [src/freedom.c:808](../../src/freedom.c#L808)
 
 ```c
 * the pool (unconsumed results freed, in-flight fetches joined). */ tab_set_fetcher(t, headless_fetch, (void *)(uintptr_t)top_url);
@@ -159,7 +159,7 @@ typedef struct
 
 ### `first`
 
-`function` | [src/freedom.c:812](../../src/freedom.c#L812)
+`function` | [src/freedom.c:822](../../src/freedom.c#L822)
 
 ```c
 * always cleared first (fetch_and_render may paint several pages per * process). A NULL top_...
@@ -181,7 +181,7 @@ typedef struct
 
 ### `only`
 
-`function` | [src/freedom.c:884](../../src/freedom.c#L884)
+`function` | [src/freedom.c:894](../../src/freedom.c#L894)
 
 ```c
 * styling for the local render only (no network). --images enables image loading * AND rendering, including remote fetches (so --download-png --images actually * shows images in the bitmap). */ rdp_ca
@@ -203,7 +203,7 @@ typedef struct
 
 ### `BLOCKED`
 
-`function` | [src/freedom.c:1060](../../src/freedom.c#L1060)
+`function` | [src/freedom.c:1070](../../src/freedom.c#L1070)
 
 ```c
 * is BLOCKED (fail closed), never leaked over the clearnet. */ nr_route route = nr_route_for(url, global_net);
@@ -223,7 +223,7 @@ typedef struct
 
 ### `elsewhere`
 
-`function` | [src/freedom.c:1101](../../src/freedom.c#L1101)
+`function` | [src/freedom.c:1111](../../src/freedom.c#L1111)
 
 ```c
 * page whose script immediately forwards elsewhere (e.g. a search engine's * JS-capability interstitial) renders as an empty husk instead of its destination. */ static int fetch_and_render(const char *url)
@@ -245,7 +245,7 @@ typedef struct
 
 ### `parent`
 
-`function` | [src/freedom.c:1127](../../src/freedom.c#L1127)
+`function` | [src/freedom.c:1137](../../src/freedom.c#L1137)
 
 ```c
 * gated by the parent (ln_resolve: a local target stays under the document's * directory, a remote one must be https), bounded by HL_JS_NAV_MAX hops. */ static int render_local(const char *target, int hop)
@@ -267,7 +267,7 @@ typedef struct
 
 ### `main`
 
-`function` | [src/freedom.c:1331](../../src/freedom.c#L1331)
+`function` | [src/freedom.c:1341](../../src/freedom.c#L1341)
 
 ```c
 int main(int argc, char **argv)
@@ -316,7 +316,7 @@ int main(int argc, char **argv)
 
 ### `EXIT_OK`
 
-`macro` | [src/freedom.c:52](../../src/freedom.c#L52)
+`macro` | [src/freedom.c:53](../../src/freedom.c#L53)
 
 ```c
 #define EXIT_OK
@@ -328,7 +328,7 @@ int main(int argc, char **argv)
 
 ### `EXIT_ERROR`
 
-`macro` | [src/freedom.c:53](../../src/freedom.c#L53)
+`macro` | [src/freedom.c:54](../../src/freedom.c#L54)
 
 ```c
 #define EXIT_ERROR
@@ -340,7 +340,7 @@ int main(int argc, char **argv)
 
 ### `EXIT_USAGE`
 
-`macro` | [src/freedom.c:54](../../src/freedom.c#L54)
+`macro` | [src/freedom.c:55](../../src/freedom.c#L55)
 
 ```c
 #define EXIT_USAGE
@@ -354,7 +354,7 @@ int main(int argc, char **argv)
 
 ### `CSS_DROPS_REPORT_MAX`
 
-`macro` | [src/freedom.c:175](../../src/freedom.c#L175)
+`macro` | [src/freedom.c:176](../../src/freedom.c#L176)
 
 ```c
 #define CSS_DROPS_REPORT_MAX
@@ -370,7 +370,7 @@ The corpus's worst page has ~25; the cap keeps the report readable and the buffe
 
 ### `HL_FONT_MAX_SHEETS`
 
-`macro` | [src/freedom.c:641](../../src/freedom.c#L641)
+`macro` | [src/freedom.c:644](../../src/freedom.c#L644)
 
 ```c
 #define HL_FONT_MAX_SHEETS
@@ -386,7 +386,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_FONT_MAX_BYTES`
 
-`macro` | [src/freedom.c:642](../../src/freedom.c#L642)
+`macro` | [src/freedom.c:645](../../src/freedom.c#L645)
 
 ```c
 #define HL_FONT_MAX_BYTES
@@ -398,7 +398,7 @@ Same 16-sheet / 2 MiB bounds as the GUI stash (anti-DoS).
 
 ### `HL_JS_NAV_MAX`
 
-`macro` | [src/freedom.c:1028](../../src/freedom.c#L1028)
+`macro` | [src/freedom.c:1038](../../src/freedom.c#L1038)
 
 ```c
 #define HL_JS_NAV_MAX

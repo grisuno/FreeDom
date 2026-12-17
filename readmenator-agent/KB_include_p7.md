@@ -1,5 +1,48 @@
-# Subsystem: include (page 7 of 8)
+# Subsystem: include (page 7 of 9)
 Previous: [KB_include_p6.md](KB_include_p6.md)
+
+## include/prefs.h
+- Doc: prefs_init: Safe defaults (a virgin session: everything private/off, zoom 100%, *...
+- Layer: utility
+- Language: h
+- Symbols:
+  - `prefs_entry` (struct, line 45)
+  - `prefs_state` (struct, line 50)
+  - `prefs_status` (enum, line 36)
+  - `theme_mode` (type_alias, line 49) `typedef struct prefs_state { int theme_mode;`
+  - `prefs_init` (function, line 66) `void prefs_init(prefs_state *p);`
+  - `prefs_free` (function, line 69) `void prefs_free(prefs_state *p);`
+  - `free` (function, line 72) `* free(). */ prefs_status prefs_format(const prefs_state *p, char **out, size_t *out_len);`
+  - `prefs_bookmark_index` (function, line 82) `int prefs_bookmark_index(const prefs_state *p, const char *url);`
+  - `prefs_suggest` (function, line 101) `int prefs_suggest(const prefs_state *p, const char *query, char *out, size_t row_len, int max_rows);`
+  - `anyway` (function, line 106) `* page is rendered by the normal confined pipeline anyway (defence in depth). * *out is owned (free());`
+  - `FREEDOM_PREFS_H` (macro, line 2) `#define FREEDOM_PREFS_H`
+  - `PREFS_VERSION` (macro, line 26) `#define PREFS_VERSION`
+  - `PREFS_MAX_URL` (macro, line 27) `#define PREFS_MAX_URL`
+  - `PREFS_MAX_TITLE` (macro, line 28) `#define PREFS_MAX_TITLE`
+  - `PREFS_MAX_BOOKMARKS` (macro, line 29) `#define PREFS_MAX_BOOKMARKS`
+  - `PREFS_MAX_HISTORY` (macro, line 30) `#define PREFS_MAX_HISTORY`
+  - `PREFS_MAX_TEXT` (macro, line 31) `#define PREFS_MAX_TEXT`
+  - `PREFS_PAGE_HISTORY` (macro, line 34) `#define PREFS_PAGE_HISTORY`
+- Imported by: `fuzz/fuzz_prefs.c`, `gui/bui_window.h`, `include/profile.h`, `include/ui.h`, `src/prefs.c`, `tests/test_prefs.c`, `tests/test_profile.c`
+
+## include/pres_hints.h
+- Doc: pres_hints (ph_) -- HTML presentational attributes as zero-specificity style.
+- Layer: utility
+- Language: h
+- Symbols:
+  - `ph_parse_dimension` (function, line 24) `int ph_parse_dimension(const char *s, size_t len, int *px, int *per_mille);`
+  - `ph_apply` (function, line 31) `void ph_apply(const char *tag, ph_attr_fn get, void *ctx, unsigned flags, css_style *cs);`
+  - `ph_parse_nonneg` (function, line 34) `int ph_parse_nonneg(const char *s, size_t len, int *out);`
+  - `ph_table_cellpadding` (function, line 37) `int ph_table_cellpadding(ph_attr_fn get, void *ctx);`
+  - `ph_cell_padding` (function, line 41) `void ph_cell_padding(int cellpad, css_style *cs);`
+  - `FREEDOM_PRES_HINTS_H` (macro, line 8) `#define FREEDOM_PRES_HINTS_H`
+  - `PH_ATTR_MAX` (macro, line 17) `#define PH_ATTR_MAX`
+  - `PH_DIM_MAX_PX` (macro, line 18) `#define PH_DIM_MAX_PX`
+  - `PH_CENTERED` (macro, line 26) `#define PH_CENTERED`
+  - `PH_QUIRKS` (macro, line 27) `#define PH_QUIRKS`
+- Depends on: `include/css.h`
+- Imported by: `fuzz/fuzz_table_layout.c`, `src/page_view_internal.h`, `src/pres_hints.c`, `tests/test_pres_hints.c`
 
 ## include/profile.h
 - Doc: profile_close: Loads and decrypts prefs.bin over an out ALREADY initialised (prefs_init).
@@ -397,93 +440,6 @@ Previous: [KB_include_p6.md](KB_include_p6.md)
   - `SV_DEFAULT_W` (macro, line 41) `#define SV_DEFAULT_W`
   - `SV_DEFAULT_H` (macro, line 42) `#define SV_DEFAULT_H`
 - Imported by: `fuzz/fuzz_svg_render.c`, `gui/bui_window.h`, `include/svg_paint.h`, `src/page_view_internal.h`, `src/svg_raster.c`, `src/svg_render.c`, `tests/test_svg_render.c`
-
-## include/tab.h
-- Doc: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
-- Layer: utility
-- Language: h
-- Symbols:
-  - `tab_hist_op` (struct, line 57)
-  - `tab_ws_op` (struct, line 83)
-  - `tab_page` (struct, line 92)
-  - `tab_eval_result` (struct, line 172)
-  - `tab_image` (struct, line 185)
-  - `mf_set` (struct, line 247)
-  - `tab_anchor` (struct, line 515)
-  - `tab_status` (enum, line 34)
-  - `tab_ws_kind` (enum, line 64)
-  - `tab_ws_event_kind` (enum, line 75)
-  - `tab` (type_alias, line 49) `typedef struct tab tab;`
-  - `replace` (type_alias, line 57) `typedef struct tab_hist_op { int replace;`
-  - `kind` (type_alias, line 82) `typedef struct tab_ws_op { int kind;`
-  - `width` (type_alias, line 185) `typedef struct tab_image { uint32_t width;`
-  - `kind` (type_alias, line 515) `typedef struct tab_anchor { int kind;`
-  - `tab_worker_dispatch` (function, line 198) `* Call tab_worker_dispatch(argc, argv) as the FIRST thing in main(): if argv is the * internal "--tab-worker <rfd>...`
-  - `tab_open` (function, line 202) `* and reaches tab_open (the app and the test harness) must call this first. */ void tab_worker_dispatch(int argc...`
-  - `tab_parse_worker_args` (function, line 209) `int tab_parse_worker_args(int argc, const char *const *argv, int *rfd, int *wfd);`
-  - `tab_prewarm` (function, line 218) `void tab_prewarm(void);`
-  - `tab_prewarmed` (function, line 221) `int tab_prewarmed(void);`
-  - `tab_prewarmed_pid` (function, line 224) `int tab_prewarmed_pid(void);`
-  - `tab_shutdown_spare` (function, line 227) `void tab_shutdown_spare(void);`
-  - `out_status` (function, line 235) `* On success return 0 and set *out_status (HTTP status), *out_body / *out_body_len * (malloc'd response bytes, tab...`
-  - `tab_set_media_decoder` (function, line 249) `void tab_set_media_decoder(tab *t, tab_media_fn fn);`
-  - `tab_set_mse` (function, line 256) `void tab_set_mse(tab *t, tab_mse_fn fn, void *ctx, void (*free_ctx)(void *));`
-  - `tab_set_webgl` (function, line 262) `int tab_set_webgl(tab *t, int on, const char *exe);`
-  - `video` (function, line 265) `* each one a second time to look for a video (a one-time frame URL would be spent twice). */ void...`
-  - `tab_set_fetcher` (function, line 270) `void tab_set_fetcher(tab *t, tab_fetch_fn fn, void *ctx);`
-  - `tab_inflight_request_headers` (function, line 275) `const char *tab_inflight_request_headers(void);`
-  - `tab_report_final_url` (function, line 280) `void tab_report_final_url(const char *url);`
-  - `tab_take_final_url` (function, line 281) `char *tab_take_final_url(void);`
-  - `tab_report_response_headers` (function, line 286) `void tab_report_response_headers(const char *lines);`
-  - `bytes` (function, line 290) `* so the parent can retain the bytes (spec/webfont.md b3b feeds them to the * @font-face loader as extern sheets)....`
-  - `tab_set_css_sink` (function, line 299) `void tab_set_css_sink(tab *t, tab_css_sink_fn fn, void *ctx);`
-  - `free_ctx` (function, line 306) `* free_ctx(ctx) (may be NULL) runs once the tab is closed AND its last abandoned request ended, * so the fetcher may...`
-  - `tab_set_net_allowed` (function, line 314) `void tab_set_net_allowed(tab *t, int allowed);`
-  - `none` (function, line 318) `* worker sent carries none (tab_page.unchanged) -- on a live page that is almost every tick. * The caller must then...`
-  - `tab_page_keep_view` (function, line 325) `void tab_page_keep_view(tab_page *prev, tab_page *next);`
-  - `tab_set_op_net_budget_ms` (function, line 329) `void tab_set_op_net_budget_ms(tab *t, int ms);`
-  - `tab_async_fd` (function, line 334) `* the completion is signalled on tab_async_fd (readable). The pipe to the worker is a single * channel, so EVERY...`
-  - `tab_async_busy` (function, line 340) `int tab_async_busy(const tab *t);`
-  - `tab_async_done` (function, line 341) `int tab_async_done(const tab *t);`
-  - `jar` (function, line 354) `* the trusted parent read from its ephemeral network jar (sf_cookie_header_for). Only * meaningful for a trusted...`
-  - `tab_set_cookies` (function, line 358) `void tab_set_cookies(tab *t, const char *cookies);`
-  - `origin` (function, line 361) `* page origin (web_storage snapshot, copied). Used only when the load is trusted * (net granted);`
-  - `tab_set_storage` (function, line 363) `void tab_set_storage(tab *t, const char *blob, size_t len);`
-  - `exclusively` (function, line 369) `* exclusively (tab_subreq_permitted). Default 0: zero fetches, Privacy by Default. */ void tab_set_css_allowed(tab...`
-  - `tab_set_viewport_w` (function, line 376) `void tab_set_viewport_w(tab *t, int px);`
-  - `tab_set_viewport` (function, line 380) `void tab_set_viewport(tab *t, int w, int h);`
-  - `load` (function, line 384) `* trusted load (net granted). */ void tab_set_frame_id(tab *t, int id);`
-  - `tab_set_frame_names` (function, line 391) `void tab_set_frame_names(tab *t, const char *names);`
-  - `tab_set_has_opener` (function, line 395) `void tab_set_has_opener(tab *t, int on);`
-  - `tab_set_identity` (function, line 400) `void tab_set_identity(tab *t, const char *serialized);`
-  - `tab_last_subreq_stats` (function, line 406) `void tab_last_subreq_stats(const tab *t, size_t *count, uint64_t *total_us);`
-  - `tab_subreq_permitted` (function, line 411) `int tab_subreq_permitted(int net_allowed, int css_allowed, const char *method);`
-  - `view` (function, line 419) `* <noscript> handling in the built view (off => fallback shown, on => suppressed) * and is where allowlisted...`
-  - `string` (function, line 454) `* event_type is a JS event type string (e.g. "mouseover", "mouseout", "mousemove", * "mouseenter", "mouseleave"...`
-  - `granted` (function, line 496) `* granted (allow.conf AND js.conf);`
-  - `returned` (function, line 497) `* returned (the page keeps its zeros). The worker re-checks the same condition. * g must be finished (jg_finish). */...`
-  - `popstate` (function, line 503) `* popstate (+ hashchange) and re-derives the view like a click. */ tab_status tab_popstate(tab *t, int index...`
-  - `preorder` (function, line 508) `* preorder (out->nsub handles) followed by the elements after it, at most * ANC_MAX_HANDLES -- live DOM handles, the...`
-  - `one` (function, line 525) `* history entry with push_url instead of adding one (location.replace('#x'), a fragment * set while the document...`
-  - `tab_anchor_free` (function, line 530) `void tab_anchor_free(tab_anchor *a);`
-  - `decode` (function, line 548) `* could not decode (caller shows the placeholder), which is not a transport error. * TAB_ERR_* is reserved for...`
-  - `tab_alive` (function, line 561) `int tab_alive(const tab *t);`
-  - `tab_child_pid` (function, line 564) `pid_t tab_child_pid(const tab *t);`
-  - `tab_set_cancel` (function, line 568) `void tab_set_cancel(tab *t, int (*cancelled)(void *ctx), void *ctx);`
-  - `tab_set_preview` (function, line 573) `void tab_set_preview(tab *t, tab_preview_fn fn, void *ctx);`
-  - `tab_dispose` (function, line 577) `void tab_dispose(tab *t);`
-  - `tab_close` (function, line 581) `void tab_close(tab *t);`
-  - `tab_page_free` (function, line 584) `void tab_page_free(tab_page *p);`
-  - `tab_eval_result_free` (function, line 585) `void tab_eval_result_free(tab_eval_result *r);`
-  - `tab_image_free` (function, line 586) `void tab_image_free(tab_image *img);`
-  - `FREEDOM_TAB_H` (macro, line 2) `#define FREEDOM_TAB_H`
-  - `TAB_MAX_OPENS` (macro, line 90) `#define TAB_MAX_OPENS`
-  - `TAB_MAX_INPUT` (macro, line 194) `#define TAB_MAX_INPUT`
-  - `TAB_JOB_INPUT` (macro, line 345) `#define TAB_JOB_INPUT`
-  - `TAB_MAX_FRAME_NAMES` (macro, line 390) `#define TAB_MAX_FRAME_NAMES`
-  - `TAB_ANCHOR_REPLACE` (macro, line 527) `#define TAB_ANCHOR_REPLACE`
-- Depends on: `include/freebug.h`, `include/input_queue.h`, `include/js_geom.h`, `include/mse_wire.h`, `include/page_view.h`, `include/scroll_req.h`
-- Imported by: `gui/bui_window.h`, `include/frame_host.h`, `include/image_loader.h`, `include/page_load.h`, `src/freedom.c`, `src/tab_internal.h`, `tests/test_frame_host.c`, `tests/test_js_wasm.c`, `tests/test_page_load.c`, `tests/test_tab.c`
 
 
 Next: [KB_include_p8.md](KB_include_p8.md)

@@ -48,6 +48,7 @@
 #include "secure_fetch.h"
 #include "url.h"
 #include "web_storage.h"
+#include "webext.h"
 #include "import_map.h"
 #include "subreq_batch.h"
 #include "util.h"
@@ -250,6 +251,10 @@ typedef struct child_state {
     dom_index      *prep_idx;
     jd_opaque       prep_op;
     char   prelude[32768];  /* FREEDOM_JS_PRELUDE text, read before seccomp */
+    uint8_t *ext;           /* this load's WebExtension bundle as received (spec/webext.md) */
+    size_t   ext_len;
+    char    *ext_css;       /* its content-script sheets, first of the external CSS */
+    size_t   ext_css_len;
     size_t prelude_len;
 } child_state;
 
@@ -327,6 +332,8 @@ struct tab {
     uint64_t       subreq_us;     /* wall time spent serving them (microseconds) */
     int            last_net_granted; /* the current page was loaded with net granted */
     char          *storage_in;    /* localStorage seed for the next load (owned) */
+    uint8_t       *ext_in;        /* WebExtension bundle for the next load only (owned, spec/webext.md) */
+    size_t         ext_in_len;
     size_t         storage_in_len;
     char          *page_url;      /* current page URL (owned): base that gates JS navigation */
     int            page_rpolicy;  /* its Referrer Policy (rqm_rpolicy, spec/req_meta.md) */
@@ -405,6 +412,17 @@ void child_fetch_stylesheets(child_state *cs);
 int child_links_install(child_state *cs);
 void child_links_sync(child_state *cs);
 void child_links_free(child_state *cs);
+
+/* Rebuilds the external CSS with the extensions' sheets FIRST (spec/webext.md section 6), for a
+ * load whose author sheets are not fetched (with them, every links compose includes it). */
+void child_ext_css_compose(child_state *cs);
+
+/* Decodes this load's bundle and keeps its sheets in cs->ext_css. Returns the items (pointing
+ * into cs->ext; caller frees the array) or NULL, with *n their count. */
+wx_item *child_ext_decode(child_state *cs, size_t *n);
+
+/* Runs the extensions' content scripts of phase at (spec/webext.md section 6). */
+void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at);
 void log_external_skip(fb_buffer *log, const char *kind, const char *why,
                               const char *src);
 void inject_video_into_view(child_state *cs, pv_view **vp);

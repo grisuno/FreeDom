@@ -98,7 +98,6 @@ This community groups 28 file(s) rooted at `include` with dominant language c (c
 
 - [EXTRACTED] depends_on community 0 <-> 9 (strength 0.9): Extracted import edge crosses communities: gui/bui_window.h imports include/prefs.h.
 - [EXTRACTED] depends_on community 9 <-> 1 (strength 0.9): Extracted import edge crosses communities: gui/freedom_view.c imports include/html_parse.h.
-- [EXTRACTED] depends_on community 9 <-> 2 (strength 0.9): Extracted import edge crosses communities: gui/ui_render.c imports include/freedom_config.h.
 
 ## Risks
 

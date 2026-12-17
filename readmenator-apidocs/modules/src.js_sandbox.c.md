@@ -573,7 +573,7 @@ js_status js_eval_named(js_context *ctx, const char *src, size_t len, const char
 
 *Calls:* [`js_eval_named_at`](#js_eval_named_at)
 
-*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`js_eval`](#js_eval), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
+*Called by:* [`LLVMFuzzerTestOneInput`](fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput), [`js_eval`](#js_eval), [`child_ext_run`](src.tab_child_js.c.md#child_ext_run), [`child_handle_load`](src.tab_child_js.c.md#child_handle_load)
 
 ---
 

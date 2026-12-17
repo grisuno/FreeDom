@@ -66,6 +66,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_js_dom.c` -> `include/web_storage.h`
 - `fuzz/fuzz_js_geom.c` -> `include/js_geom.h`
 - `fuzz/fuzz_js_sandbox.c` -> `include/js_sandbox.h`
+- `fuzz/fuzz_json_lite.c` -> `include/json_lite.h`
 - `fuzz/fuzz_link_preview.c` -> `include/link_nav.h`
 - `fuzz/fuzz_link_preview.c` -> `include/link_preview.h`
 - `fuzz/fuzz_mask_cache.c` -> `include/mask_cache.h`
@@ -108,10 +109,13 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `fuzz/fuzz_wasm.c` -> `include/wamr_glue.h`
 - `fuzz/fuzz_web_storage.c` -> `include/web_storage.h`
 - `fuzz/fuzz_webcrypto.c` -> `include/webcrypto.h`
+- `fuzz/fuzz_webext.c` -> `include/webext.h`
 - `fuzz/fuzz_webfont.c` -> `include/webfont.h`
 - `fuzz/fuzz_webfont_register.c` -> `include/text_shape.h`
 - `fuzz/fuzz_webfont_register.c` -> `include/webfont.h`
 - `fuzz/fuzz_wire_identity.c` -> `include/wire_identity.h`
+- `fuzz/fuzz_zip_read.c` -> `include/webext.h`
+- `fuzz/fuzz_zip_read.c` -> `include/zip_read.h`
 - `gui/browser_ui.c` -> `gui/bui_shared.h`
 - `gui/browser_ui_internal.h` -> `include/app_menu.h`
 - `gui/browser_ui_internal.h` -> `include/chrome_layout.h`
@@ -233,6 +237,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `gui/bui_window.h` -> `include/video_pick.h`
 - `gui/bui_window.h` -> `include/web_storage.h`
 - `gui/bui_window.h` -> `include/webcaps.h`
+- `gui/bui_window.h` -> `include/webext_store.h`
 - `gui/bui_window.h` -> `include/webfont.h`
 - `gui/bui_window.h` -> `include/webfont_load.h`
 - `gui/bui_window.h` -> `include/wl_guard.h`
@@ -337,6 +342,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `include/video_pick.h` -> `include/page_view.h`
 - `include/webcaps.h` -> `include/js_policy.h`
 - `include/webcaps.h` -> `include/render_policy.h`
+- `include/webext_store.h` -> `include/host_conf.h`
 - `include/ws_hub.h` -> `include/secure_fetch.h`
 - `src/about_page.c` -> `include/about_page.h`
 - `src/anchor.c` -> `include/anchor.h`
@@ -465,6 +471,7 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/frame_host.c` -> `include/freebug.h`
 - `src/frame_host.c` -> `include/req_meta.h`
 - `src/frame_host.c` -> `include/video_scan.h`
+- `src/frame_host.c` -> `include/webext_store.h`
 - `src/freebug.c` -> `include/freebug.h`
 - `src/freedom.c` -> `include/dom_debug.h`
 - `src/freedom.c` -> `include/fb_panes.h`
@@ -489,12 +496,5 @@ Pages: [ARCHITECTURE.md](ARCHITECTURE.md), [ARCHITECTURE_p2.md](ARCHITECTURE_p2.
 - `src/freedom.c` -> `include/secure_fetch.h`
 - `src/freedom.c` -> `include/tab.h`
 - `src/freedom.c` -> `include/text_shape.h`
-- `src/freedom.c` -> `include/tls_impersonate.h`
-- `src/freedom.c` -> `include/ui.h`
-- `src/freedom.c` -> `include/url.h`
-- `src/freedom.c` -> `include/webcaps.h`
-- `src/freedom.c` -> `include/webfont.h`
-- `src/freedom.c` -> `include/webfont_load.h`
-- `src/freedom.c` -> `include/wl_display.h`
 
 Next: [ARCHITECTURE_p2.md](ARCHITECTURE_p2.md)

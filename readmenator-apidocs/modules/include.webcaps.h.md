@@ -46,7 +46,7 @@ The zero value ({0}) is the safe baseline: every capability off. Only an explici
 
 ### `wc_input`
 
-`struct` | [include/webcaps.h:57](../../include/webcaps.h#L57)
+`struct` | [include/webcaps.h:58](../../include/webcaps.h#L58)
 
 ```c
 typedef struct wc_input
@@ -78,7 +78,7 @@ The zero value ({0}) is the safe baseline: every capability off. Only an explici
 
 ### `js_mode`
 
-`type_alias` | [include/webcaps.h:57](../../include/webcaps.h#L57)
+`type_alias` | [include/webcaps.h:58](../../include/webcaps.h#L58)
 
 ```c
 typedef struct wc_input { jsp_mode js_mode;
@@ -94,7 +94,7 @@ Per-host derivation inputs (GUI path). host_in_js / host_in_allow are nonzero if
 
 ### `wc_tick_quota`
 
-`function` | [include/webcaps.h:90](../../include/webcaps.h#L90)
+`function` | [include/webcaps.h:92](../../include/webcaps.h#L92)
 
 ```c
 int wc_tick_quota(const wc_caps *c);
@@ -120,7 +120,7 @@ A trusted page (js AND net, allow∩js) is unlimited, as in Firefox: its timers,
 
 ### `WC_TICKS_UNTRUSTED`
 
-`macro` | [include/webcaps.h:88](../../include/webcaps.h#L88)
+`macro` | [include/webcaps.h:90](../../include/webcaps.h#L90)
 
 ```c
 #define WC_TICKS_UNTRUSTED
@@ -136,7 +136,7 @@ A trusted page (js AND net, allow∩js) is unlimited, as in Firefox: its timers,
 
 ### `WC_TICKS_UNLIMITED`
 
-`macro` | [include/webcaps.h:89](../../include/webcaps.h#L89)
+`macro` | [include/webcaps.h:91](../../include/webcaps.h#L91)
 
 ```c
 #define WC_TICKS_UNLIMITED

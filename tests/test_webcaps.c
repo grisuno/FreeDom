@@ -221,6 +221,23 @@ static void test_tick_quota(void **state) {
     assert_int_equal(wc_tick_quota(NULL), 0);
 }
 
+/* A user's WebExtension that styles the page opens its PRESENTATION (render css) but never the
+ * author-sheet fetch (css) nor anything else; reader mode still wins (spec/webext.md 6). */
+static void test_extension_styles_open_presentation_only(void **state) {
+    (void)state;
+    wc_input in = { .js_mode = JSP_OFF, .ext_styles = 1 };
+    wc_caps c = wc_derive(in);
+    assert_false(c.css);
+    assert_true(c.ext_styles);
+    assert_false(c.net);
+    assert_true(wc_render_caps(c).css);
+    assert_false(wc_render_caps(c).images);
+    in.reader = 1;
+    c = wc_derive(in);
+    assert_false(wc_render_caps(c).css);
+    assert_false(wc_render_caps(wc_safe()).css);
+}
+
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_safe_is_all_off),
@@ -235,6 +252,7 @@ int main(void) {
         cmocka_unit_test(test_render_caps_projection),
         cmocka_unit_test(test_from_flags_headless),
         cmocka_unit_test(test_tick_quota),
+        cmocka_unit_test(test_extension_styles_open_presentation_only),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

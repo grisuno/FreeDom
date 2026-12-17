@@ -384,6 +384,35 @@ Depends on: `include/gl_wire.h`, `include/js_webgl.h`, `src/js_native_internal.h
 - `n_size` (function) `src/js_webgl.c:130` `static JSValue n_size(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)`
 - `jgl_install` (function) `src/js_webgl.c:479` `jd_status jgl_install(js_context *ctx, jgl_exec_fn exec, void *user)`
 
+## src/json_lite.c
+Depends on: `include/json_lite.h`
+- `grow` (function) `src/json_lite.c:34` `static int grow(void **p, size_t *cap, size_t need, size_t elem, size_t max)`
+- `arena_put` (function) `src/json_lite.c:47` `static int arena_put(jsl_doc *d, const char *b, size_t len)`
+- `new_node` (function) `src/json_lite.c:55` `static int new_node(jsl_doc *d, jsl_type t, int parent)`
+- `skip_ws` (function) `src/json_lite.c:72` `static void skip_ws(parser *p)`
+- `put_utf8` (function) `src/json_lite.c:90` `static int put_utf8(jsl_doc *d, uint32_t cp)`
+- `hex4` (function) `src/json_lite.c:105` `static int hex4(parser *p, uint32_t *out)`
+- `parse_string` (function) `src/json_lite.c:122` `static int parse_string(parser *p, size_t *off, size_t *len)` -- for (int k = 0; k < 4; ++k) { char c = p->s[p->i + (size_t)k]; v <<= 4; if (c >= '0' && c <= '9') v |= (uint32_t)(c...
+- `parse_number` (function) `src/json_lite.c:178` `static int parse_number(parser *p, double *out)`
+- `lit` (function) `src/json_lite.c:210` `static int lit(parser *p, const char *w)`
+- `parse_value` (function) `src/json_lite.c:218` `static int parse_value(parser *p)` -- memcpy(buf, p->s + st, len); buf[len] = '\0'; out = strtod(buf, NULL); return 0; } static int lit(parser *p, const...
+- `jsl_parse` (function) `src/json_lite.c:301` `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags)`
+- `at` (function) `src/json_lite.c:312` `static const jsl_node *at(const jsl_doc *d, int node)`
+- `jsl_root` (function) `src/json_lite.c:317` `int jsl_root(const jsl_doc *d)`
+- `jsl_type_of` (function) `src/json_lite.c:319` `jsl_type jsl_type_of(const jsl_doc *d, int node)`
+- `jsl_str` (function) `src/json_lite.c:324` `const char *jsl_str(const jsl_doc *d, int node, size_t *len)`
+- `jsl_num` (function) `src/json_lite.c:331` `double jsl_num(const jsl_doc *d, int node)`
+- `jsl_len` (function) `src/json_lite.c:336` `size_t jsl_len(const jsl_doc *d, int node)`
+- `jsl_at` (function) `src/json_lite.c:341` `int jsl_at(const jsl_doc *d, int node, size_t i)`
+- `jsl_key_at` (function) `src/json_lite.c:349` `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len)`
+- `jsl_get` (function) `src/json_lite.c:357` `int jsl_get(const jsl_doc *d, int node, const char *key)`
+- `jsl_get_str` (function) `src/json_lite.c:369` `const char *jsl_get_str(const jsl_doc *d, int node, const char *key)`
+- `wput` (function) `src/json_lite.c:379` `static void wput(wbuf *w, const char *s, size_t len)`
+- `wstr` (function) `src/json_lite.c:388` `static void wstr(wbuf *w, const char *s, size_t len)`
+- `wnum` (function) `src/json_lite.c:410` `static void wnum(wbuf *w, double v)`
+- `jsl_write` (function) `src/json_lite.c:418` `char *jsl_write(const jsl_doc *d, int node, size_t *len)`
+- `jsl_free` (function) `src/json_lite.c:459` `void jsl_free(jsl_doc *d)`
+
 ## src/link_nav.c
 Depends on: `include/link_nav.h`, `include/url.h`
 - `clean_href` (function) `src/link_nav.c:19` `static int clean_href(const char *href, char *out, size_t outsz)` -- Removes tab/newline/CR anywhere and trims leading/trailing spaces, in place * into out.
@@ -464,16 +493,6 @@ Depends on: `include/mask_cache.h`
 - `mkc_put` (function) `src/mask_cache.c:81` `unsigned char *mkc_put(mkc_cache *c, const mkc_key *k, int stride)`
 - `mkc_bytes` (function) `src/mask_cache.c:111` `size_t mkc_bytes(const mkc_cache *c)`
 - `mkc_count` (function) `src/mask_cache.c:113` `size_t mkc_count(const mkc_cache *c)`
-
-## src/media_convert.c
-Depends on: `include/media_convert.h`
-- `dim_ok` (function) `src/media_convert.c:15` `static int dim_ok(int v)`
-- `row_stride` (function) `src/media_convert.c:17` `static size_t row_stride(int w)`
-- `mcv_video_bytes` (function) `src/media_convert.c:21` `size_t mcv_video_bytes(int w, int h)`
-- `mcv_video` (function) `src/media_convert.c:26` `int mcv_video(struct SwsContext **sws, const AVFrame *f, uint8_t *dst, int w, int h)`
-- `mcv_pcm_bytes` (function) `src/media_convert.c:43` `size_t mcv_pcm_bytes(int samples, int channels)`
-- `to_s16` (function) `src/media_convert.c:48` `static int16_t to_s16(float v)`
-- `mcv_audio` (function) `src/media_convert.c:55` `void mcv_audio(const AVFrame *f, uint8_t *dst, int channels)`
 
 
 Next: [API_p15.md](API_p15.md)

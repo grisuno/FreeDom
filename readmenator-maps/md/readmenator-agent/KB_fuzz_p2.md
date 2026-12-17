@@ -1,6 +1,16 @@
 # Subsystem: fuzz (page 2 of 2)
 Previous: [KB_fuzz.md](KB_fuzz.md)
 
+## fuzz/fuzz_site_panel.c
+- Doc: libFuzzer harness for site_panel (spec/site_panel.md): a hostile URL and KE-group text
+- Layer: utility
+- Language: c
+- Symbols:
+  - `take_double` (function, line 14) `static double take_double(const uint8_t **p, size_t *n)`
+  - `check_text` (function, line 20) `static void check_text(const char *s, size_t cap)`
+  - `check_rect` (function, line 28) `static void check_rect(chl_rect r)`
+  - `LLVMFuzzerTestOneInput` (function, line 33) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_smooth_scroll.c
 - Doc: libFuzzer harness for smooth_scroll (spec/smooth_scroll.md): drives random sequences of
 - Layer: utility
@@ -109,6 +119,16 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `MAXN` (macro, line 12) `#define MAXN`
 - Depends on: `include/webcrypto.h`
 
+## fuzz/fuzz_webext.c
+- Doc: ref_glob: 0 manifest (every kept path is safe, lists are bounded), 1 match pattern + URL (the...
+- Layer: utility
+- Language: c
+- Symbols:
+  - `ref_glob` (function, line 17) `static int ref_glob(const char *p, const char *s)`
+  - `cstr` (function, line 31) `static char *cstr(const uint8_t *d, size_t n)`
+  - `LLVMFuzzerTestOneInput` (function, line 40) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+- Depends on: `include/webext.h`
+
 ## fuzz/fuzz_webfont.c
 - Doc: libFuzzer harness for the webfont lookahead scanner (spec/webfont.md).
 - Layer: utility
@@ -133,4 +153,9 @@ Previous: [KB_fuzz.md](KB_fuzz.md)
   - `LLVMFuzzerTestOneInput` (function, line 12) `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
   - `MAXH` (macro, line 10) `#define MAXH`
 - Depends on: `include/wire_identity.h`
+
+## fuzz/fuzz_zip_read.c
+- Layer: utility
+- Language: c
+- Depends on: `include/webext.h`, `include/zip_read.h`
 

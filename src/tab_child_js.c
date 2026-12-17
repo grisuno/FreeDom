@@ -212,6 +212,60 @@ static void child_send_preview(int wfd, child_state *cs, const hp_script *script
     pv_free(v);
 }
 
+wx_item *child_ext_decode(child_state *cs, size_t *n) {
+    *n = 0;
+    free(cs->ext_css);
+    cs->ext_css = NULL;
+    cs->ext_css_len = 0;
+    if (cs->ext == NULL || cs->ext_len == 0) return NULL;
+    wx_item *it = (wx_item *)calloc(WX_MAX_ITEMS, sizeof *it);
+    if (it == NULL) return NULL;
+    if (wx_bundle_decode(cs->ext, cs->ext_len, it, WX_MAX_ITEMS, n) != 0) {
+        static const char why[] = "extension bundle refused (malformed): no content script applied";
+        fb_buffer_push(&cs->log, FB_ERROR, why, sizeof why - 1);
+        free(it);
+        *n = 0;
+        return NULL;
+    }
+    size_t total = 0;
+    for (size_t i = 0; i < *n; ++i)
+        if (it[i].kind == WX_ITEM_CSS && it[i].len <= TAB_MAX_EXTERN_CSS - total - 1) total += it[i].len + 1;
+    if (total > 0 && (cs->ext_css = (char *)malloc(total + 1)) != NULL) {
+        for (size_t i = 0; i < *n; ++i) {
+            if (it[i].kind != WX_ITEM_CSS || it[i].len + 1 > total - cs->ext_css_len) continue;
+            memcpy(cs->ext_css + cs->ext_css_len, it[i].data, it[i].len);
+            cs->ext_css_len += it[i].len;
+            cs->ext_css[cs->ext_css_len++] = '\n';
+        }
+        cs->ext_css[cs->ext_css_len] = '\0';
+    }
+    return it;
+}
+
+void child_ext_run(child_state *cs, const wx_item *it, size_t n, wx_run_at at) {
+    if (cs->js == NULL || it == NULL) return;
+    for (size_t i = 0; i < n; ++i) {
+        if (it[i].kind != WX_ITEM_META) continue;
+        size_t pl = 0;
+        char *src = wx_js_program(it, n, it[i].ext, at, &pl);
+        if (src == NULL) continue;
+        char name[48];
+        int nr = snprintf(name, sizeof name, "extension #%u content script", (unsigned)it[i].ext);
+        if (nr < 0 || (size_t)nr >= sizeof name) name[sizeof name - 1] = '\0';
+        js_set_time_budget(cs->js, FC_WEBEXT_TASK_BUDGET_MS);
+        js_result r;
+        memset(&r, 0, sizeof r);
+        if (js_eval_named(cs->js, src, pl, name, &r) != JS_OK && r.is_exception && r.value != NULL)
+            fb_buffer_push_loc(&cs->log, FB_ERROR, r.value, r.value_len,
+                               r.file != NULL ? r.file : name, r.line, r.col);
+        js_result_free(&r);
+        free(src);
+        (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
+        jd_flush_custom_elements(cs->js);
+        (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS);
+    }
+}
+
 void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
                               int run_js, int net, int reader, int prefers_dark,
                               int css, int viewport_w, const char *page_url,
@@ -243,6 +297,11 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     /* In-memory localStorage (spec/web_storage.md): trusted host only, seeded from
      * the parent's store for this origin before any script runs. */
     if (ok && net && run_js) (void)jt_enable_storage(cs->js, storage, storage_len);
+    /* WebExtension content scripts (spec/webext.md): the sheets lead the external CSS whether or
+     * not author sheets are fetched; the scripts run only where the page's own JS runs. */
+    size_t wxn = 0;
+    wx_item *wxi = ok ? child_ext_decode(cs, &wxn) : NULL;
+    if (ok && !css && cs->ext_css_len > 0) child_ext_css_compose(cs);
     if (ok && css) {
         /* External stylesheets (Hito 27) come before the scripts, as a browser
          * fetches them. Independent of run_js: author CSS needs no JS. The parent
@@ -365,6 +424,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             (void)js_eval_named(cs->js, cs->prelude, cs->prelude_len, "<prelude>", &pr);
             js_result_free(&pr);
         }
+        child_ext_run(cs, wxi, wxn, WX_RUN_START);
         /* Document line of each inline script, found in document order (hp_line_of). */
         size_t *slines = (size_t *)calloc(nscripts > 0 ? nscripts : 1, sizeof *slines);
         if (slines != NULL) {
@@ -557,6 +617,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         } /* pass loop: sync first, then deferred */
         free(slines);
         hp_free_scripts(scripts, nscripts);
+        child_ext_run(cs, wxi, wxn, WX_RUN_END);
         prof_lap("js-run", &ph);
         /* Async scripts (and the page's own early XHR) that land within the plazo run before
          * DOMContentLoaded/load, as they mostly would in a browser; both drains share it. */
@@ -576,6 +637,7 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
             js_result_free(&fr);
             (void)js_pump_jobs(cs->js, TAB_MAX_JS_JOBS); /* drain deferred promise jobs */
         }
+        child_ext_run(cs, wxi, wxn, WX_RUN_IDLE);
         /* Deferred XHR/fetch: the parent ran them in parallel; settle what arrives in time
          * before the first view, the rest lands on later ticks. */
         {
@@ -623,11 +685,18 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
         int rep = 0;
         (void)jd_take_nav_request(cs->js, navbuf, sizeof navbuf, &rep);
         nav_replace = rep ? 1 : 0;
-    } else if (scripts != NULL) {
+    } else {
         /* Scripts were extracted for native video extraction but not executed
          * (run_js == 0). Free them explicitly since hp_free_scripts is inside
          * the run_js branch above. */
-        hp_free_scripts(scripts, nscripts);
+        if (scripts != NULL) hp_free_scripts(scripts, nscripts);
+        /* The user's extensions run although the page's JS does not, as in Firefox with
+         * javascript.enabled=false: their code is the user's opt-in, not the page's. */
+        if (ok) {
+            child_ext_run(cs, wxi, wxn, WX_RUN_START);
+            child_ext_run(cs, wxi, wxn, WX_RUN_END);
+            child_ext_run(cs, wxi, wxn, WX_RUN_IDLE);
+        }
     }
     if (ok) {
         if (cs->js != NULL) jd_flush_custom_elements(cs->js);
@@ -715,4 +784,8 @@ void child_handle_load(int wfd, child_state *cs, const char *html, size_t len,
     hp_free(title);
     hp_free(text);
     pv_free(view);
+    free(wxi);
+    free(cs->ext);       /* the items pointed into it; the sheets live on in cs->ext_css */
+    cs->ext = NULL;
+    cs->ext_len = 0;
 }

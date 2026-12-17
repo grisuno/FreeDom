@@ -29,6 +29,7 @@ wc_caps wc_derive(wc_input in) {
     c.js     = js_enabled;
     c.css    = (in.user_css != 0 || present) && not_reader;
     c.images = (in.user_images != 0 || present) && not_reader;
+    c.ext_styles = in.ext_styles != 0 && not_reader;
     /* privacy-sensitive: the allow.conf AND js.conf double-consent. */
     c.net = c.cookies = c.persist = c.readback = c.gpu = c.sw = c.rtc = trusted;
     /* The browser's own page: its script and style are ours, so they run under any
@@ -56,7 +57,7 @@ wc_caps wc_from_flags(bool js, bool css, bool images) {
 rdp_caps wc_render_caps(wc_caps c) {
     rdp_caps r;
     r.images = c.images;
-    r.css    = c.css;
+    r.css    = c.css || c.ext_styles;
     r.js     = c.js;
     return r;
 }

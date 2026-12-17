@@ -1,6 +1,64 @@
 # Subsystem: src (page 9 of 14)
 Previous: [KB_src_p8.md](KB_src_p8.md)
 
+## src/mse_player.c
+- Doc: data_end: Where playback from pos must stop for lack of data: the nearest end of a buffered range.
+- Layer: utility
+- Language: c
+- Symbols:
+  - `pic` (struct, line 31)
+  - `track` (struct, line 34)
+  - `player` (struct, line 53)
+  - `msp_hub` (struct, line 65)
+  - `pts` (type_alias, line 30) `typedef struct pic { int64_t pts;`
+  - `player` (type_alias, line 32) `typedef struct player player;`
+  - `now_ns` (function, line 75) `static uint64_t now_ns(void)`
+  - `raw_pos` (function, line 83) `static int64_t raw_pos(const player *p, uint64_t t)`
+  - `set_pos` (function, line 90) `static void set_pos(player *p, int64_t us, uint64_t t)`
+  - `run` (function, line 92) `static void run(player *p, int on, uint64_t t)`
+  - `data_end` (function, line 101) `static int64_t data_end(const player *p, int64_t pos)`
+  - `tracks_ready` (function, line 122) `static int tracks_ready(const player *p)`
+  - `pic_free` (function, line 128) `static void pic_free(pic *c)`
+  - `show` (function, line 130) `static void show(player *p, track *k)`
+  - `step` (function, line 140) `static void step(player *p, uint64_t t)`
+  - `wait_ms` (function, line 171) `static void wait_ms(msp_hub *h, int ms)`
+  - `put` (function, line 179) `static int put(int fd, uint8_t cmd, const void *p, size_t n)`
+  - `feeder_main` (function, line 183) `static void *feeder_main(void *arg)`
+  - `scale_pcm` (function, line 237) `static void scale_pcm(uint8_t *b, size_t len, int volume)`
+  - `play_pcm` (function, line 248) `static void play_pcm(track *k, int64_t pts, uint8_t *b, size_t len, int rate, int ch)`
+  - `queue_pic` (function, line 280) `static void queue_pic(track *k, pic c)`
+  - `read_msg` (function, line 299) `static int read_msg(track *k)`
+  - `queue_pic` (function, line 312) `queue_pic(k, (pic)`
+  - `reader_main` (function, line 338) `static void *reader_main(void *arg)`
+  - `track_down` (function, line 350) `static void track_down(track *k)`
+  - `track_up` (function, line 372) `static void track_up(track *k, int64_t from_us)`
+  - `seek` (function, line 396) `static void seek(player *p, int64_t us)`
+  - `player_close` (function, line 406) `static void player_close(player *p)`
+  - `player_open` (function, line 421) `static void player_open(player *p, int node)`
+  - `store` (function, line 428) `static int store(player *p, track *k, const mw_req *q)`
+  - `serve` (function, line 436) `static void serve(msp_hub *h, const mw_req *q, mw_rep *rep)`
+  - `msp_request` (function, line 487) `void msp_request(msp_hub *h, const mw_req *q, mw_rep *rep)`
+  - `msp_advance` (function, line 499) `int msp_advance(msp_hub *h)`
+  - `msp_next_ms` (function, line 515) `int msp_next_ms(msp_hub *h)`
+  - `msp_lock_frame` (function, line 539) `const uint8_t *msp_lock_frame(msp_hub *h, int node, int *w, int *h_px)`
+  - `msp_video_size` (function, line 553) `int msp_video_size(msp_hub *h, int node, int *w, int *h_px)`
+  - `msp_size_serial` (function, line 559) `unsigned msp_size_serial(msp_hub *h)`
+  - `msp_unlock_frame` (function, line 567) `void msp_unlock_frame(msp_hub *h)`
+  - `msp_new` (function, line 569) `msp_hub *msp_new(int audio)`
+  - `msp_ref` (function, line 584) `msp_hub *msp_ref(msp_hub *h)`
+  - `stop_locked` (function, line 593) `static void stop_locked(msp_hub *h)`
+  - `msp_stop` (function, line 599) `void msp_stop(msp_hub *h)`
+  - `msp_unref` (function, line 606) `void msp_unref(msp_hub *h)`
+  - `_GNU_SOURCE` (macro, line 9) `#define _GNU_SOURCE`
+  - `PICS` (macro, line 24) `#define PICS`
+  - `AUDIO_LEAD_US` (macro, line 25) `#define AUDIO_LEAD_US`
+  - `RESUME_US` (macro, line 26) `#define RESUME_US`
+  - `POLL_MS` (macro, line 27) `#define POLL_MS`
+  - `MAX_PCM` (macro, line 28) `#define MAX_PCM`
+  - `MAX_PIC_BYTES` (macro, line 29) `#define MAX_PIC_BYTES`
+  - `GET` (macro, line 296) `#define GET(v)`
+- Depends on: `include/audio_sink.h`, `include/media_decoder.h`, `include/mse_player.h`, `include/util.h`
+
 ## src/mse_store.c
 - Doc: free_init_slot: if (s == NULL) return; for (uint32_t i = 0; i < s->ninit; ++i)...
 - Layer: data_access

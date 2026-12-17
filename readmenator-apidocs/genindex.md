@@ -820,6 +820,11 @@
 - [`child_cq`](modules/src.tab_child.c.md#child_cq) function in `src/tab_child.c`
 - [`child_cq`](modules/src.tab_internal.h.md#child_cq) function in `src/tab_internal.h`
 - [`child_cq_geometry_changed`](modules/src.tab_internal.h.md#child_cq_geometry_changed) function in `src/tab_internal.h`
+- [`child_ext_css_compose`](modules/src.tab_child_css.c.md#child_ext_css_compose) function in `src/tab_child_css.c`
+- [`child_ext_decode`](modules/src.tab_child_js.c.md#child_ext_decode) function in `src/tab_child_js.c`
+- [`child_ext_decode`](modules/src.tab_internal.h.md#child_ext_decode) function in `src/tab_internal.h`
+- [`child_ext_run`](modules/src.tab_child_js.c.md#child_ext_run) function in `src/tab_child_js.c`
+- [`child_ext_run`](modules/src.tab_internal.h.md#child_ext_run) function in `src/tab_internal.h`
 - [`child_fetch`](modules/src.tab_child.c.md#child_fetch) function in `src/tab_child.c`
 - [`child_fetch`](modules/src.tab_internal.h.md#child_fetch) function in `src/tab_internal.h`
 - [`child_fetch_stylesheets`](modules/src.tab_internal.h.md#child_fetch_stylesheets) function in `src/tab_internal.h`
@@ -1573,6 +1578,7 @@
 - [`describe_control`](modules/src.page_view_internal.h.md#describe_control) function in `src/page_view_internal.h`
 - [`descriptor`](modules/gui.bui_container.c.md#descriptor) function in `gui/bui_container.c`
 - [`dest`](modules/include.popup_link.h.md#dest) type_alias in `include/popup_link.h`
+- [`dfd`](modules/src.webext_store.c.md#dfd) type_alias in `src/webext_store.c`
 - [`digest`](modules/include.js_crypto.h.md#digest) function in `include/js_crypto.h`
 - [`dimensions`](modules/src.pv_media.c.md#dimensions) function in `src/pv_media.c`
 - [`dir`](modules/include.profile.h.md#dir) type_alias in `include/profile.h`
@@ -1774,6 +1780,7 @@
 - [`epoch_ms`](modules/include.media_decoder.h.md#epoch_ms) type_alias in `include/media_decoder.h`
 - [`EventTarget`](modules/src.js_event_target.c.md#eventtarget) class in `src/js_event_target.c`
 - [`exactly`](modules/gui.bui_paint.c.md#exactly) function in `gui/bui_paint.c`
+- [`exclude_globs`](modules/include.webext.h.md#exclude_globs) type_alias in `include/webext.h`
 - [`EXCLUDED`](modules/include.secure_fetch.h.md#excluded) function in `include/secure_fetch.h`
 - [`excluded`](modules/src.os_sandbox.c.md#excluded) function in `src/os_sandbox.c`
 - [`exclusively`](modules/include.tab.h.md#exclusively) function in `include/tab.h`
@@ -1856,6 +1863,7 @@
 - [`export_pdf`](modules/gui.bui_shared.h.md#export_pdf) function in `gui/bui_shared.h`
 - [`export_png`](modules/gui.bui_export.c.md#export_png) function in `gui/bui_export.c`
 - [`export_png`](modules/gui.bui_shared.h.md#export_png) function in `gui/bui_shared.h`
+- [`expression`](modules/include.json_lite.h.md#expression) function in `include/json_lite.h`
 
 <a id="f"></a>
 
@@ -2048,6 +2056,7 @@
 - [`FC_WASM_MAX_MODULE_BYTES`](modules/include.freedom_config.h.md#fc_wasm_max_module_bytes) macro in `include/freedom_config.h`
 - [`FC_WASM_MAX_PAGES`](modules/include.freedom_config.h.md#fc_wasm_max_pages) macro in `include/freedom_config.h`
 - [`FC_WASM_STACK_BYTES`](modules/include.freedom_config.h.md#fc_wasm_stack_bytes) macro in `include/freedom_config.h`
+- [`FC_WEBEXT_TASK_BUDGET_MS`](modules/include.freedom_config.h.md#fc_webext_task_budget_ms) macro in `include/freedom_config.h`
 - [`FC_WORKER_DATA_BYTES`](modules/include.freedom_config.h.md#fc_worker_data_bytes) macro in `include/freedom_config.h`
 - [`fd`](modules/src.media_decoder.c.md#fd) function in `src/media_decoder.c`
 - [`fd`](modules/src.tab_internal.h.md#fd) type_alias in `src/tab_internal.h`
@@ -2066,6 +2075,7 @@
 - [`fetch_launch`](modules/gui.bui_shared.h.md#fetch_launch) function in `gui/bui_shared.h`
 - [`fetch_post_navigable`](modules/gui.bui_load.c.md#fetch_post_navigable) function in `gui/bui_load.c`
 - [`fetch_prep`](modules/gui.bui_window.h.md#fetch_prep) struct in `gui/bui_window.h`
+- [`fetched`](modules/src.tab_internal.h.md#fetched) function in `src/tab_internal.h`
 - [`fh_apply_top`](modules/include.frame_host.h.md#fh_apply_top) function in `include/frame_host.h`
 - [`fh_apply_top`](modules/src.frame_host.c.md#fh_apply_top) function in `src/frame_host.c`
 - [`fh_console`](modules/include.frame_host.h.md#fh_console) function in `include/frame_host.h`
@@ -2097,6 +2107,8 @@
 - [`FH_SERIAL_BASE`](modules/src.frame_host.c.md#fh_serial_base) macro in `src/frame_host.c`
 - [`fh_set_async`](modules/include.frame_host.h.md#fh_set_async) function in `include/frame_host.h`
 - [`fh_set_async`](modules/src.frame_host.c.md#fh_set_async) function in `src/frame_host.c`
+- [`fh_set_extensions`](modules/include.frame_host.h.md#fh_set_extensions) function in `include/frame_host.h`
+- [`fh_set_extensions`](modules/src.frame_host.c.md#fh_set_extensions) function in `src/frame_host.c`
 - [`fh_set_geometry`](modules/include.frame_host.h.md#fh_set_geometry) function in `include/frame_host.h`
 - [`fh_set_geometry`](modules/src.frame_host.c.md#fh_set_geometry) function in `src/frame_host.c`
 - [`fh_set_media_decoder`](modules/include.frame_host.h.md#fh_set_media_decoder) function in `include/frame_host.h`
@@ -2460,6 +2472,7 @@
 - [`gif_reader`](modules/src.image_decode.c.md#gif_reader) struct in `src/image_decode.c`
 - [`global`](modules/include.js_dom.h.md#global) function in `include/js_dom.h`
 - [`global`](modules/include.js_sandbox.h.md#global) function in `include/js_sandbox.h`
+- [`global`](modules/include.webext.h.md#global) function in `include/webext.h`
 - [`glw_append`](modules/src.gl_wire.c.md#glw_append) function in `src/gl_wire.c`
 - [`glw_check`](modules/src.gl_wire.c.md#glw_check) function in `src/gl_wire.c`
 - [`glw_cmd`](modules/include.gl_wire.h.md#glw_cmd) struct in `include/gl_wire.h`
@@ -2551,6 +2564,7 @@
 - [`_GNU_SOURCE`](modules/src.tab_child_ev.c.md#_gnu_source) macro in `src/tab_child_ev.c`
 - [`_GNU_SOURCE`](modules/src.tab_child_js.c.md#_gnu_source) macro in `src/tab_child_js.c`
 - [`_GNU_SOURCE`](modules/src.tab_parent.c.md#_gnu_source) macro in `src/tab_parent.c`
+- [`_GNU_SOURCE`](modules/src.webext_store.c.md#_gnu_source) macro in `src/webext_store.c`
 - [`_GNU_SOURCE`](modules/src.wire_h2.c.md#_gnu_source) macro in `src/wire_h2.c`
 - [`_GNU_SOURCE`](modules/src.xfer_loop.c.md#_gnu_source) macro in `src/xfer_loop.c`
 - [`go_omnibox`](modules/gui.browser_ui.c.md#go_omnibox) function in `gui/browser_ui.c`
@@ -2602,6 +2616,8 @@
 - [`gui_prof_log`](modules/gui.bui_shared.h.md#gui_prof_log) function in `gui/bui_shared.h`
 - [`gui_prof_now_ms`](modules/gui.bui_frame.c.md#gui_prof_now_ms) function in `gui/bui_frame.c`
 - [`gui_prof_now_ms`](modules/gui.bui_shared.h.md#gui_prof_now_ms) function in `gui/bui_shared.h`
+- [`gui_seed_extensions`](modules/gui.bui_fetch.c.md#gui_seed_extensions) function in `gui/bui_fetch.c`
+- [`gui_seed_extensions`](modules/gui.bui_shared.h.md#gui_seed_extensions) function in `gui/bui_shared.h`
 - [`gui_sub_prep`](modules/gui.bui_window.h.md#gui_sub_prep) struct in `gui/bui_window.h`
 - [`gui_subresource_fetch`](modules/gui.bui_load.c.md#gui_subresource_fetch) function in `gui/bui_load.c`
 - [`gui_subresource_fetch`](modules/gui.bui_shared.h.md#gui_subresource_fetch) function in `gui/bui_shared.h`
@@ -2965,6 +2981,7 @@
 - [`in_hidden_subtree`](modules/src.page_view_internal.h.md#in_hidden_subtree) function in `src/page_view_internal.h`
 - [`in_skipped_subtree`](modules/src.page_view_internal.h.md#in_skipped_subtree) function in `src/page_view_internal.h`
 - [`in_skipped_subtree`](modules/src.pv_container.c.md#in_skipped_subtree) function in `src/pv_container.c`
+- [`inconsistency`](modules/include.webext.h.md#inconsistency) function in `include/webext.h`
 - [`index`](modules/include.css_index.h.md#index) function in `include/css_index.h`
 - [`index`](modules/include.dom.h.md#index) function in `include/dom.h`
 - [`inherited_px`](modules/include.css.h.md#inherited_px) function in `include/css.h`
@@ -3537,6 +3554,35 @@
 - [`js_throws_report`](modules/include.js_sandbox.h.md#js_throws_report) function in `include/js_sandbox.h`
 - [`js_throws_report`](modules/src.js_sandbox.c.md#js_throws_report) function in `src/js_sandbox.c`
 - [`js_validate_source`](modules/src.js_sandbox.c.md#js_validate_source) function in `src/js_sandbox.c`
+- [`jsl_at`](modules/include.json_lite.h.md#jsl_at) function in `include/json_lite.h`
+- [`jsl_at`](modules/src.json_lite.c.md#jsl_at) function in `src/json_lite.c`
+- [`JSL_COMMENTS`](modules/include.json_lite.h.md#jsl_comments) macro in `include/json_lite.h`
+- [`jsl_doc`](modules/include.json_lite.h.md#jsl_doc) type_alias in `include/json_lite.h`
+- [`jsl_doc`](modules/src.json_lite.c.md#jsl_doc) struct in `src/json_lite.c`
+- [`jsl_free`](modules/include.json_lite.h.md#jsl_free) function in `include/json_lite.h`
+- [`jsl_free`](modules/src.json_lite.c.md#jsl_free) function in `src/json_lite.c`
+- [`jsl_get`](modules/include.json_lite.h.md#jsl_get) function in `include/json_lite.h`
+- [`jsl_get`](modules/src.json_lite.c.md#jsl_get) function in `src/json_lite.c`
+- [`jsl_get_str`](modules/include.json_lite.h.md#jsl_get_str) function in `include/json_lite.h`
+- [`jsl_get_str`](modules/src.json_lite.c.md#jsl_get_str) function in `src/json_lite.c`
+- [`jsl_key_at`](modules/include.json_lite.h.md#jsl_key_at) function in `include/json_lite.h`
+- [`jsl_key_at`](modules/src.json_lite.c.md#jsl_key_at) function in `src/json_lite.c`
+- [`jsl_len`](modules/include.json_lite.h.md#jsl_len) function in `include/json_lite.h`
+- [`jsl_len`](modules/src.json_lite.c.md#jsl_len) function in `src/json_lite.c`
+- [`JSL_MAX_DEPTH`](modules/include.json_lite.h.md#jsl_max_depth) macro in `include/json_lite.h`
+- [`JSL_MAX_NODES`](modules/include.json_lite.h.md#jsl_max_nodes) macro in `include/json_lite.h`
+- [`JSL_MAX_TEXT`](modules/include.json_lite.h.md#jsl_max_text) macro in `include/json_lite.h`
+- [`jsl_node`](modules/src.json_lite.c.md#jsl_node) struct in `src/json_lite.c`
+- [`jsl_num`](modules/include.json_lite.h.md#jsl_num) function in `include/json_lite.h`
+- [`jsl_num`](modules/src.json_lite.c.md#jsl_num) function in `src/json_lite.c`
+- [`jsl_parse`](modules/include.json_lite.h.md#jsl_parse) function in `include/json_lite.h`
+- [`jsl_parse`](modules/src.json_lite.c.md#jsl_parse) function in `src/json_lite.c`
+- [`jsl_root`](modules/include.json_lite.h.md#jsl_root) function in `include/json_lite.h`
+- [`jsl_root`](modules/src.json_lite.c.md#jsl_root) function in `src/json_lite.c`
+- [`jsl_str`](modules/include.json_lite.h.md#jsl_str) function in `include/json_lite.h`
+- [`jsl_str`](modules/src.json_lite.c.md#jsl_str) function in `src/json_lite.c`
+- [`jsl_type_of`](modules/src.json_lite.c.md#jsl_type_of) function in `src/json_lite.c`
+- [`jsl_write`](modules/src.json_lite.c.md#jsl_write) function in `src/json_lite.c`
 - [`jsp_enabled`](modules/src.js_policy.c.md#jsp_enabled) function in `src/js_policy.c`
 - [`jsp_mode`](modules/include.js_policy.h.md#jsp_mode) enum in `include/js_policy.h`
 - [`jsp_mode_from_str`](modules/src.js_policy.c.md#jsp_mode_from_str) function in `src/js_policy.c`
@@ -3616,6 +3662,7 @@
 - [`kind`](modules/include.svg_render.h.md#kind) type_alias in `include/svg_render.h`
 - [`kind`](modules/include.tab.h.md#kind) type_alias in `include/tab.h`
 - [`kind`](modules/include.tab.h.md#kind) type_alias in `include/tab.h`
+- [`kind`](modules/include.webext.h.md#kind) type_alias in `include/webext.h`
 - [`kind`](modules/src.canvas2d.c.md#kind) type_alias in `src/canvas2d.c`
 - [`kind`](modules/src.css_mq.c.md#kind) type_alias in `src/css_mq.c`
 - [`know`](modules/src.css_length.c.md#know) function in `src/css_length.c`
@@ -3744,6 +3791,7 @@
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_js_dom.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_js_dom.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_js_geom.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_js_geom.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_js_sandbox.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_js_sandbox.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_json_lite.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_json_lite.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_link_preview.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_link_preview.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_mask_cache.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_mask_cache.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_media_convert.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_media_convert.c`
@@ -3773,6 +3821,7 @@
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_video_controls.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_video_controls.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_wasm.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_wasm.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_webcrypto.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_webcrypto.c`
+- [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_webext.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_webext.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_webfont.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_webfont.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_webfont_register.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_webfont_register.c`
 - [`LLVMFuzzerTestOneInput`](modules/fuzz.fuzz_wire_identity.c.md#llvmfuzzertestoneinput) function in `fuzz/fuzz_wire_identity.c`
@@ -3855,6 +3904,7 @@
 ## M
 
 - [`m`](modules/src.canvas2d.c.md#m) type_alias in `src/canvas2d.c`
+- [`m`](modules/src.webext_store.c.md#m) type_alias in `src/webext_store.c`
 - [`made`](modules/gui.bui_stack.c.md#made) function in `gui/bui_stack.c`
 - [`main`](modules/gui.bui_window.h.md#browser_window-main) method of `browser_window` in `gui/bui_window.h`
 - [`main`](modules/gui.freedom_view.c.md#main) function in `gui/freedom_view.c`
@@ -3879,6 +3929,7 @@
 - [`main`](modules/tools.snapshot.py.md#main) function in `tools.snapshot`
 - [`main`](modules/tools.snapshot_age.py.md#main) function in `tools.snapshot_age`
 - [`malformed`](modules/include.css_mask.h.md#malformed) function in `include/css_mask.h`
+- [`manifest_version`](modules/include.webext.h.md#manifest_version) type_alias in `include/webext.h`
 - [`map`](modules/include.import_map.h.md#map) function in `include/import_map.h`
 - [`margin`](modules/gui.bui_docflow.c.md#margin) function in `gui/bui_docflow.c`
 - [`margins`](modules/src.pv_inline.c.md#margins) function in `src/pv_inline.c`
@@ -4134,6 +4185,7 @@
 - [`name`](modules/include.css_vars.h.md#name) function in `include/css_vars.h`
 - [`name`](modules/src.hls.c.md#name) function in `src/hls.c`
 - [`name`](modules/src.text_shape.c.md#name) type_alias in `src/text_shape.c`
+- [`name`](modules/src.zip_read.c.md#name) type_alias in `src/zip_read.c`
 - [`names`](modules/include.css_mq.h.md#cmq_container-names) type_alias of `cmq_container` in `include/css_mq.h`
 - [`namespace`](modules/include.os_sandbox.h.md#namespace) function in `include/os_sandbox.h`
 - [`nat_h`](modules/include.box_style.h.md#bx_bg_layer-nat_h) type_alias of `bx_bg_layer` in `include/box_style.h`
@@ -4362,6 +4414,7 @@
 - [`out`](modules/include.flex_layout.h.md#out) function in `include/flex_layout.h`
 - [`out`](modules/include.js_sandbox.h.md#out) function in `include/js_sandbox.h`
 - [`out`](modules/include.ui.h.md#out) function in `include/ui.h`
+- [`out`](modules/include.zip_read.h.md#out) function in `include/zip_read.h`
 - [`out`](modules/src.page_view_internal.h.md#out) function in `src/page_view_internal.h`
 - [`out_fd`](modules/src.media_decoder.c.md#out_fd) type_alias in `src/media_decoder.c`
 - [`out_status`](modules/include.js_dom.h.md#out_status) function in `include/js_dom.h`
@@ -4456,6 +4509,7 @@
 - [`parse_num`](modules/src.css.c.md#parse_num) function in `src/css.c`
 - [`parse_num`](modules/src.css_internal.h.md#parse_num) function in `src/css_internal.h`
 - [`parser`](modules/src.js_mse.c.md#parser) struct in `src/js_mse.c`
+- [`parser`](modules/src.json_lite.c.md#parser) struct in `src/json_lite.c`
 - [`part`](modules/include.css_decl.h.md#part) function in `include/css_decl.h`
 - [`part`](modules/include.url_whatwg.h.md#part) type_alias in `include/url_whatwg.h`
 - [`pass`](modules/fuzz.fuzz_dom_debug.c.md#pass) function in `fuzz/fuzz_dom_debug.c`
@@ -5378,6 +5432,7 @@
 - [`sb`](modules/include.mse_wire.h.md#sb) type_alias in `include/mse_wire.h`
 - [`sbs`](modules/tools.fbench.py.md#sbs) function in `tools.fbench`
 - [`sbuf`](modules/src.prefs.c.md#sbuf) struct in `src/prefs.c`
+- [`sbuf`](modules/src.webext.c.md#sbuf) struct in `src/webext.c`
 - [`sc_chain`](modules/src.box_tree.c.md#sc_chain) struct in `src/box_tree.c`
 - [`scale`](modules/include.page_view.h.md#pv_box_def-scale) method of `pv_box_def` in `include/page_view.h`
 - [`scale`](modules/src.media_probe.c.md#scale) type_alias in `src/media_probe.c`
@@ -5590,6 +5645,8 @@
 - [`skipped`](modules/include.secure_fetch.h.md#skipped) function in `include/secure_fetch.h`
 - [`skipped`](modules/include.webfont_load.h.md#skipped) function in `include/webfont_load.h`
 - [`slice`](modules/src.text_shape.c.md#slice) function in `src/text_shape.c`
+- [`SLIT`](modules/src.webext.c.md#slit) macro in `src/webext.c`
+- [`SLIT`](modules/src.webext.c.md#slit) function in `src/webext.c`
 - [`slot`](modules/gui.bui_container.c.md#slot) function in `gui/bui_container.c`
 - [`slots`](modules/include.css.h.md#css_style-slots) method of `css_style` in `include/css.h`
 - [`slots`](modules/src.css_dispatch.c.md#slots) function in `src/css_dispatch.c`
@@ -5943,6 +6000,8 @@
 - [`tab_set_css_allowed`](modules/src.tab.c.md#tab_set_css_allowed) function in `src/tab.c`
 - [`tab_set_css_sink`](modules/include.tab.h.md#tab_set_css_sink) function in `include/tab.h`
 - [`tab_set_css_sink`](modules/src.tab.c.md#tab_set_css_sink) function in `src/tab.c`
+- [`tab_set_extensions`](modules/include.tab.h.md#tab_set_extensions) function in `include/tab.h`
+- [`tab_set_extensions`](modules/src.tab.c.md#tab_set_extensions) function in `src/tab.c`
 - [`tab_set_fetcher`](modules/include.tab.h.md#tab_set_fetcher) function in `include/tab.h`
 - [`tab_set_fetcher`](modules/src.tab.c.md#tab_set_fetcher) function in `src/tab.c`
 - [`tab_set_frame_id`](modules/src.tab.c.md#tab_set_frame_id) function in `src/tab.c`
@@ -6212,6 +6271,7 @@
 - [`tsh_webfont_register`](modules/src.text_shape.c.md#tsh_webfont_register) function in `src/text_shape.c`
 - [`TSH_WGHT_BOLD`](modules/src.text_shape.c.md#tsh_wght_bold) macro in `src/text_shape.c`
 - [`TSH_WGHT_REGULAR`](modules/src.text_shape.c.md#tsh_wght_regular) macro in `src/text_shape.c`
+- [`type`](modules/src.json_lite.c.md#type) type_alias in `src/json_lite.c`
 - [`TYPED`](modules/tools.guistall.py.md#typed) constant in `tools.guistall`
 - [`tzset`](modules/src.tab_child_ev.c.md#tzset) function in `src/tab_child_ev.c`
 
@@ -6339,6 +6399,7 @@
 - [`url_omni_kind`](modules/include.url.h.md#url_omni_kind) enum in `include/url.h`
 - [`url_omnibox`](modules/src.url.c.md#url_omnibox) function in `src/url.c`
 - [`url_parts`](modules/include.url.h.md#url_parts) struct in `include/url.h`
+- [`url_parts`](modules/src.webext.c.md#url_parts) struct in `src/webext.c`
 - [`url_remove_dot_segments`](modules/src.url.c.md#url_remove_dot_segments) function in `src/url.c`
 - [`url_resolve_file`](modules/src.url.c.md#url_resolve_file) function in `src/url.c`
 - [`url_resolve_https`](modules/src.url.c.md#url_resolve_https) function in `src/url.c`
@@ -6470,6 +6531,7 @@
 - [`wasm_engine_t`](modules/include.wamr_glue.h.md#wasm_engine_t) struct in `include/wamr_glue.h`
 - [`wasm_instance_t`](modules/include.wamr_glue.h.md#wasm_instance_t) struct in `include/wamr_glue.h`
 - [`way`](modules/include.svg_paint.h.md#way) function in `include/svg_paint.h`
+- [`wbuf`](modules/src.json_lite.c.md#wbuf) struct in `src/json_lite.c`
 - [`wc_caps`](modules/include.webcaps.h.md#wc_caps) struct in `include/webcaps.h`
 - [`wc_derive`](modules/gui.bui_fetch.c.md#wc_derive) function in `gui/bui_fetch.c`
 - [`wc_derive`](modules/src.webcaps.c.md#wc_derive) function in `src/webcaps.c`
@@ -6731,6 +6793,76 @@
 - [`wst_replace`](modules/src.web_storage.c.md#wst_replace) function in `src/web_storage.c`
 - [`wtl_apply`](modules/src.wire_tls.c.md#wtl_apply) function in `src/wire_tls.c`
 - [`wtl_opts`](modules/include.wire_tls.h.md#wtl_opts) struct in `include/wire_tls.h`
+- [`wx_buf`](modules/include.webext.h.md#wx_buf) struct in `include/webext.h`
+- [`wx_buf_add`](modules/include.webext.h.md#wx_buf_add) function in `include/webext.h`
+- [`wx_buf_add`](modules/src.webext.c.md#wx_buf_add) function in `src/webext.c`
+- [`wx_buf_free`](modules/include.webext.h.md#wx_buf_free) function in `include/webext.h`
+- [`wx_buf_free`](modules/src.webext.c.md#wx_buf_free) function in `src/webext.c`
+- [`wx_buf_init`](modules/include.webext.h.md#wx_buf_init) function in `include/webext.h`
+- [`wx_buf_init`](modules/src.webext.c.md#wx_buf_init) function in `src/webext.c`
+- [`wx_buf_mark`](modules/include.webext.h.md#wx_buf_mark) function in `include/webext.h`
+- [`wx_buf_mark`](modules/src.webext.c.md#wx_buf_mark) function in `src/webext.c`
+- [`wx_buf_rollback`](modules/include.webext.h.md#wx_buf_rollback) function in `include/webext.h`
+- [`wx_buf_rollback`](modules/src.webext.c.md#wx_buf_rollback) function in `src/webext.c`
+- [`wx_buf_take`](modules/include.webext.h.md#wx_buf_take) function in `include/webext.h`
+- [`wx_buf_take`](modules/src.webext.c.md#wx_buf_take) function in `src/webext.c`
+- [`wx_bundle_decode`](modules/src.webext.c.md#wx_bundle_decode) function in `src/webext.c`
+- [`wx_cscript`](modules/include.webext.h.md#wx_cscript) struct in `include/webext.h`
+- [`wx_cscript_applies`](modules/include.webext.h.md#wx_cscript_applies) function in `include/webext.h`
+- [`wx_cscript_applies`](modules/src.webext.c.md#wx_cscript_applies) function in `src/webext.c`
+- [`wx_glob`](modules/include.webext.h.md#wx_glob) function in `include/webext.h`
+- [`wx_glob`](modules/src.webext.c.md#wx_glob) function in `src/webext.c`
+- [`WX_HDR`](modules/src.webext.c.md#wx_hdr) macro in `src/webext.c`
+- [`wx_i18n_expand`](modules/include.webext.h.md#wx_i18n_expand) function in `include/webext.h`
+- [`wx_i18n_expand`](modules/src.webext.c.md#wx_i18n_expand) function in `src/webext.c`
+- [`WX_ID_MAX`](modules/src.webext.c.md#wx_id_max) macro in `src/webext.c`
+- [`wx_item`](modules/include.webext.h.md#wx_item) struct in `include/webext.h`
+- [`WX_ITEM_HDR`](modules/src.webext.c.md#wx_item_hdr) macro in `src/webext.c`
+- [`wx_js_program`](modules/src.webext.c.md#wx_js_program) function in `src/webext.c`
+- [`wx_list`](modules/include.webext.h.md#wx_list) struct in `include/webext.h`
+- [`wx_manifest`](modules/include.webext.h.md#wx_manifest) struct in `include/webext.h`
+- [`wx_manifest_free`](modules/include.webext.h.md#wx_manifest_free) function in `include/webext.h`
+- [`wx_manifest_free`](modules/src.webext.c.md#wx_manifest_free) function in `src/webext.c`
+- [`wx_manifest_parse`](modules/src.webext.c.md#wx_manifest_parse) function in `src/webext.c`
+- [`wx_match_pattern`](modules/include.webext.h.md#wx_match_pattern) function in `include/webext.h`
+- [`wx_match_pattern`](modules/src.webext.c.md#wx_match_pattern) function in `src/webext.c`
+- [`WX_MAX_BUNDLE`](modules/include.webext.h.md#wx_max_bundle) macro in `include/webext.h`
+- [`WX_MAX_EXTS`](modules/include.webext.h.md#wx_max_exts) macro in `include/webext.h`
+- [`WX_MAX_FILE_BYTES`](modules/include.webext.h.md#wx_max_file_bytes) macro in `include/webext.h`
+- [`WX_MAX_FILES`](modules/include.webext.h.md#wx_max_files) macro in `include/webext.h`
+- [`WX_MAX_ITEMS`](modules/include.webext.h.md#wx_max_items) macro in `include/webext.h`
+- [`WX_MAX_MANIFEST`](modules/include.webext.h.md#wx_max_manifest) macro in `include/webext.h`
+- [`WX_MAX_PATH_LEN`](modules/src.webext.c.md#wx_max_path_len) macro in `src/webext.c`
+- [`WX_MAX_PATTERN_LEN`](modules/src.webext.c.md#wx_max_pattern_len) macro in `src/webext.c`
+- [`WX_MAX_PATTERNS`](modules/include.webext.h.md#wx_max_patterns) macro in `include/webext.h`
+- [`WX_MAX_SCRIPTS`](modules/include.webext.h.md#wx_max_scripts) macro in `include/webext.h`
+- [`WX_MAX_TEXT_FIELD`](modules/include.webext.h.md#wx_max_text_field) macro in `include/webext.h`
+- [`wx_path_ok`](modules/include.webext.h.md#wx_path_ok) function in `include/webext.h`
+- [`wx_path_ok`](modules/src.webext.c.md#wx_path_ok) function in `src/webext.c`
+- [`WX_URL_MAX`](modules/include.webext.h.md#wx_url_max) macro in `include/webext.h`
+- [`wxs_bundle_for`](modules/include.webext_store.h.md#wxs_bundle_for) function in `include/webext_store.h`
+- [`wxs_bundle_for`](modules/src.webext_store.c.md#wxs_bundle_for) function in `src/webext_store.c`
+- [`wxs_count`](modules/include.webext_store.h.md#wxs_count) function in `include/webext_store.h`
+- [`wxs_count`](modules/src.webext_store.c.md#wxs_count) function in `src/webext_store.c`
+- [`wxs_entry`](modules/src.webext_store.c.md#wxs_entry) struct in `src/webext_store.c`
+- [`wxs_ext`](modules/src.webext_store.c.md#wxs_ext) struct in `src/webext_store.c`
+- [`wxs_file`](modules/src.webext_store.c.md#wxs_file) struct in `src/webext_store.c`
+- [`wxs_free`](modules/include.webext_store.h.md#wxs_free) function in `include/webext_store.h`
+- [`wxs_free`](modules/src.webext_store.c.md#wxs_free) function in `src/webext_store.c`
+- [`wxs_id`](modules/include.webext_store.h.md#wxs_id) function in `include/webext_store.h`
+- [`wxs_id`](modules/src.webext_store.c.md#wxs_id) function in `src/webext_store.c`
+- [`wxs_load_dirs`](modules/include.webext_store.h.md#wxs_load_dirs) function in `include/webext_store.h`
+- [`wxs_load_dirs`](modules/src.webext_store.c.md#wxs_load_dirs) function in `src/webext_store.c`
+- [`wxs_load_root`](modules/include.webext_store.h.md#wxs_load_root) function in `include/webext_store.h`
+- [`wxs_load_root`](modules/src.webext_store.c.md#wxs_load_root) function in `src/webext_store.c`
+- [`wxs_name`](modules/include.webext_store.h.md#wxs_name) function in `include/webext_store.h`
+- [`wxs_name`](modules/src.webext_store.c.md#wxs_name) function in `src/webext_store.c`
+- [`wxs_src`](modules/src.webext_store.c.md#wxs_src) struct in `src/webext_store.c`
+- [`wxs_store`](modules/include.frame_host.h.md#wxs_store) struct in `include/frame_host.h`
+- [`wxs_store`](modules/include.webext_store.h.md#wxs_store) type_alias in `include/webext_store.h`
+- [`wxs_store`](modules/src.webext_store.c.md#wxs_store) struct in `src/webext_store.c`
+- [`wxs_styles`](modules/include.webext_store.h.md#wxs_styles) function in `include/webext_store.h`
+- [`wxs_styles`](modules/src.webext_store.c.md#wxs_styles) function in `src/webext_store.c`
 
 <a id="x"></a>
 
@@ -6775,3 +6907,30 @@
 - [`zm_zoom_in`](modules/src.zoom.c.md#zm_zoom_in) function in `src/zoom.c`
 - [`zm_zoom_out`](modules/include.zoom.h.md#zm_zoom_out) function in `include/zoom.h`
 - [`zm_zoom_out`](modules/src.zoom.c.md#zm_zoom_out) function in `src/zoom.c`
+- [`zr_archive`](modules/include.zip_read.h.md#zr_archive) type_alias in `include/zip_read.h`
+- [`zr_archive`](modules/src.zip_read.c.md#zr_archive) struct in `src/zip_read.c`
+- [`ZR_CEN_LEN`](modules/src.zip_read.c.md#zr_cen_len) macro in `src/zip_read.c`
+- [`ZR_CEN_SIG`](modules/src.zip_read.c.md#zr_cen_sig) macro in `src/zip_read.c`
+- [`zr_count`](modules/include.zip_read.h.md#zr_count) function in `include/zip_read.h`
+- [`zr_count`](modules/src.zip_read.c.md#zr_count) function in `src/zip_read.c`
+- [`zr_crx_payload`](modules/include.zip_read.h.md#zr_crx_payload) function in `include/zip_read.h`
+- [`zr_crx_payload`](modules/src.zip_read.c.md#zr_crx_payload) function in `src/zip_read.c`
+- [`zr_entry`](modules/src.zip_read.c.md#zr_entry) struct in `src/zip_read.c`
+- [`ZR_EOCD_LEN`](modules/src.zip_read.c.md#zr_eocd_len) macro in `src/zip_read.c`
+- [`ZR_EOCD_SIG`](modules/src.zip_read.c.md#zr_eocd_sig) macro in `src/zip_read.c`
+- [`zr_extract`](modules/src.zip_read.c.md#zr_extract) function in `src/zip_read.c`
+- [`zr_find`](modules/include.zip_read.h.md#zr_find) function in `include/zip_read.h`
+- [`zr_find`](modules/src.zip_read.c.md#zr_find) function in `src/zip_read.c`
+- [`ZR_FLAG_ENCRYPTED`](modules/src.zip_read.c.md#zr_flag_encrypted) macro in `src/zip_read.c`
+- [`zr_free`](modules/include.zip_read.h.md#zr_free) function in `include/zip_read.h`
+- [`zr_free`](modules/src.zip_read.c.md#zr_free) function in `src/zip_read.c`
+- [`ZR_LOC_LEN`](modules/src.zip_read.c.md#zr_loc_len) macro in `src/zip_read.c`
+- [`ZR_LOC_SIG`](modules/src.zip_read.c.md#zr_loc_sig) macro in `src/zip_read.c`
+- [`ZR_MAX_ARCHIVE`](modules/include.zip_read.h.md#zr_max_archive) macro in `include/zip_read.h`
+- [`ZR_MAX_COMMENT`](modules/src.zip_read.c.md#zr_max_comment) macro in `src/zip_read.c`
+- [`ZR_MAX_ENTRIES`](modules/include.zip_read.h.md#zr_max_entries) macro in `include/zip_read.h`
+- [`ZR_MAX_NAME`](modules/include.zip_read.h.md#zr_max_name) macro in `include/zip_read.h`
+- [`zr_name`](modules/include.zip_read.h.md#zr_name) function in `include/zip_read.h`
+- [`zr_name`](modules/src.zip_read.c.md#zr_name) function in `src/zip_read.c`
+- [`zr_open`](modules/include.zip_read.h.md#zr_open) function in `include/zip_read.h`
+- [`zr_open`](modules/src.zip_read.c.md#zr_open) function in `src/zip_read.c`

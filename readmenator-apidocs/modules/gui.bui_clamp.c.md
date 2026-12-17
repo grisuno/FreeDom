@@ -64,6 +64,6 @@ Keeps the first `lines` rows of a block whose content is rows [row0, nrow) and b
 | `lines` | `int` |  |  |
 | `right` | `double` |  |  |
 
-> **Inherited:** Documentation from [`clamp_lines`](#clamp_lines) (gui/bui_shared.h:173).
+> **Inherited:** Documentation from [`clamp_lines`](#clamp_lines) (gui/bui_shared.h:175).
 
 ---

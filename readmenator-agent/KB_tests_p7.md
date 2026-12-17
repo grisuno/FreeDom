@@ -122,6 +122,19 @@ Previous: [KB_tests_p6.md](KB_tests_p6.md)
   - `WASM_BIG` (macro, line 30) `#define WASM_BIG`
 - Depends on: `include/tab.h`
 
+## tests/test_json_lite.c
+- Layer: testing
+- Language: c
+- Symbols:
+  - `test_scalars_and_containers` (function, line 17) `static void test_scalars_and_containers(void **state)`
+  - `test_string_escapes` (function, line 38) `static void test_string_escapes(void **state)`
+  - `test_rejects_malformed` (function, line 49) `static void test_rejects_malformed(void **state)`
+  - `test_comments_flag` (function, line 57) `static void test_comments_flag(void **state)`
+  - `test_write_is_canonical_and_js_safe` (function, line 78) `static void test_write_is_canonical_and_js_safe(void **state)`
+  - `test_null_safety` (function, line 94) `static void test_null_safety(void **state)`
+  - `main` (function, line 105) `int main(void)`
+- Depends on: `include/json_lite.h`
+
 ## tests/test_link_nav.c
 - Doc: test_resolve_long_bundle_target: Modern bundle URLs exceed the old 4096 target cap (google's xjs...
 - Layer: testing

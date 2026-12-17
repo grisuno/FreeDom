@@ -40,6 +40,11 @@ void fh_set_async(fh_host *h, int on);
  * first fh_apply_top. */
 void fh_set_media_decoder(fh_host *h, tab_media_fn fn);
 
+/* The user's WebExtensions (spec/webext.md): each frame document gets the content scripts whose
+ * entry says all_frames. s must outlive the host; NULL = none. Set before the first fh_apply_top. */
+struct wxs_store;
+void fh_set_extensions(fh_host *h, const struct wxs_store *s);
+
 /* Each frame worker's MediaSource engine (spec/mse.md): `open` wires one to a worker about to load
  * and returns it (NULL = that frame has none; may run on a frame's loading thread); `close` ends it
  * when the frame goes away. The host never looks inside. Set before the first fh_apply_top. */

@@ -182,6 +182,10 @@ Depends on: `include/js_sandbox.h`
 - `fz_fetch` (function) `fuzz/fuzz_js_sandbox.c:34` `static char *fz_fetch(void *host, const char *url, size_t *len)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_js_sandbox.c:49` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_json_lite.c
+Depends on: `include/json_lite.h`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_json_lite.c:28` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_link_preview.c
 Depends on: `include/link_nav.h`, `include/link_preview.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_link_preview.c:11` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -318,6 +322,12 @@ Depends on: `include/webcrypto.h`
 - `check_ciphers` (function) `fuzz/fuzz_webcrypto.c:41` `static void check_ciphers(const uint8_t *data, size_t size)`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_webcrypto.c:74` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
 
+## fuzz/fuzz_webext.c
+Depends on: `include/webext.h`
+- `ref_glob` (function) `fuzz/fuzz_webext.c:17` `static int ref_glob(const char *p, const char *s)` -- 0 manifest (every kept path is safe, lists are bounded), 1 match pattern + URL (the fragment never changes the...
+- `cstr` (function) `fuzz/fuzz_webext.c:31` `static char *cstr(const uint8_t *d, size_t n)`
+- `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_webext.c:40` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
+
 ## fuzz/fuzz_webfont.c
 Depends on: `include/webfont.h`
 - `LLVMFuzzerTestOneInput` (function) `fuzz/fuzz_webfont.c:11` `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)`
@@ -381,8 +391,8 @@ Depends on: `gui/bui_shared.h`
 - `saving` (function) `gui/browser_ui.c:914` `* disables saving (never clobber);`
 - `redraws` (function) `gui/browser_ui.c:1020` `* so a large page with frequent redraws (spinner, JS ticks, video frames) * never hits "Data too big for buffer". A...`
 - `moves` (function) `gui/browser_ui.c:1033` `* client that stops reading its socket while the pointer moves (spec/wl_guard.md). */ if...`
-- `flow` (function) `gui/browser_ui.c:1367` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
-- `cost` (function) `gui/browser_ui.c:1389` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
+- `flow` (function) `gui/browser_ui.c:1372` `* flow (counting them starved aplay). A video frame read while * overdue overwrites the held slot (standard player...`
+- `cost` (function) `gui/browser_ui.c:1394` `* measured cost (floor 33 ms = the existing ~30 fps ceiling):
              * cheap pages paint at...`
 
 ## gui/browser_ui_internal.h

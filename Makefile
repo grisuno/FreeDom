@@ -32,7 +32,9 @@ JPEG_LIBS     := $(shell pkg-config --libs libjpeg 2>/dev/null || echo -ljpeg)
 WEBP_CFLAGS   := $(shell pkg-config --cflags libwebp 2>/dev/null)
 WEBP_LIBS     := $(shell pkg-config --libs libwebp 2>/dev/null || echo -lwebp)
 IMG_CFLAGS    := $(PNG_CFLAGS) $(JPEG_CFLAGS) $(WEBP_CFLAGS)
-IMG_LIBS      := $(PNG_LIBS) $(JPEG_LIBS) $(WEBP_LIBS)
+# zlib: libpng already loads it; zip_read (spec/webext.md section 8) inflates extension packages with it.
+ZLIB_LIBS     := $(shell pkg-config --libs zlib 2>/dev/null || echo -lz)
+IMG_LIBS      := $(PNG_LIBS) $(JPEG_LIBS) $(WEBP_LIBS) $(ZLIB_LIBS)
 
 # Media decoder (Fase 1): FFmpeg for demuxing + decoding H.264/H.265 from
 # MPEG-TS segments. Linked into the main binary and called via re-exec as
@@ -172,6 +174,7 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
                $(BUILD_DIR)/test_css_vars $(BUILD_DIR)/test_css_atrule $(BUILD_DIR)/test_css_mq \
                $(BUILD_DIR)/test_js_geom $(BUILD_DIR)/test_ws_hub \
                $(BUILD_DIR)/test_web_storage $(BUILD_DIR)/test_import_map \
+               $(BUILD_DIR)/test_json_lite $(BUILD_DIR)/test_webext $(BUILD_DIR)/test_zip_read \
                $(BUILD_DIR)/test_webfont $(BUILD_DIR)/test_webfont_load \
                $(BUILD_DIR)/test_css_index $(BUILD_DIR)/test_box_blur \
                $(BUILD_DIR)/test_text_case $(BUILD_DIR)/test_css_computed \
@@ -181,7 +184,7 @@ TEST_BINS := $(BUILD_DIR)/test_subreq_batch $(BUILD_DIR)/test_secure_fetch $(BUI
                $(BUILD_DIR)/test_find_text $(BUILD_DIR)/test_style_set $(BUILD_DIR)/test_anchor $(BUILD_DIR)/test_scroll_req $(BUILD_DIR)/test_video_pick $(BUILD_DIR)/test_video_controls \
                $(BUILD_DIR)/test_about_page $(BUILD_DIR)/test_app_menu $(BUILD_DIR)/test_settings_page
 
-.PHONY: css-props fuzz-sx fuzz-wcr idl-parents idl-lengths fuzz-wid fuzz-f4 fuzz-mw fuzz-rqm fuzz-uw fuzz-mcv gstall fuzz-sts fuzz-iq fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
+.PHONY: css-props fuzz-sx fuzz-wcr idl-parents idl-lengths fuzz-wid fuzz-f4 fuzz-mw fuzz-rqm fuzz-uw fuzz-mcv gstall fuzz-sts fuzz-iq fuzz-bh fuzz-wasm fuzz-mp fuzz-pl fuzz-stp fuzz-am css-sweep fuzz-gmm fuzz-cnest asan-run readme-shot gscroll ghover fuzz-anc fuzz-srq fuzz-gi fuzz-ss fuzz-dt fuzz-bt fuzz-vcl fuzz-hls fuzz-nt fuzz-sp fuzz-lp fuzz-br fuzz-ft fuzz-bb fuzz-mkc fuzz-ek fuzz-chl fuzz-ci fuzz-jsl fuzz-wx fuzz-zr fuzz-idn fuzz-cnt fuzz-tl fuzz-ng parity-refresh parity-age parity-snapshot all install test itest asan fuzz fuzz-svg fuzz-js fuzz-jsdom fuzz-geom fuzz-rqh fuzz-wst fuzz-fbk fuzz-fbc fuzz-imap fuzz-img fuzz-pv fuzz-pe fuzz-dl fuzz-css fuzz-url fuzz-fb fuzz-tsh fuzz-tc fuzz-dd fuzz-dom fuzz-pf fuzz-prefs fuzz-ti fuzz-du fuzz-wf fuzz-afl \
         deps run deb docker view clean \
         parity parity-update layout-diff layout-update geom bench wpt wpt-update drops drops-update
 
@@ -189,7 +192,9 @@ all: $(BUILD_DIR)/freedom
 
 # tab is split by contract into units sharing src/tab_internal.h.
 TAB_UNITS = tab tab_child tab_child_css tab_child_js tab_child_ev tab_parent
-TAB_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(TAB_UNITS))
+# WebExtensions (spec/webext.md): the worker decodes the bundle, both trusted sides load the store.
+WX_OBJ = $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o $(BUILD_DIR)/webext_store.o $(BUILD_DIR)/zip_read.o
+TAB_OBJ = $(patsubst %,$(BUILD_DIR)/%.o,$(TAB_UNITS)) $(WX_OBJ)
 TAB_SRC = $(patsubst %,$(SRC_DIR)/%.c,$(TAB_UNITS))
 
 # css is split by contract into units sharing src/css_internal.h.
@@ -548,6 +553,12 @@ $(BUILD_DIR)/test_js_geom: $(TEST_DIR)/test_js_geom.c $(BUILD_DIR)/js_geom.o | $
 
 $(BUILD_DIR)/test_web_storage: $(TEST_DIR)/test_web_storage.c $(BUILD_DIR)/web_storage.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+$(BUILD_DIR)/test_json_lite: $(TEST_DIR)/test_json_lite.c $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
+
+$(BUILD_DIR)/test_zip_read: $(TEST_DIR)/test_zip_read.c $(BUILD_DIR)/zip_read.o $(BUILD_DIR)/webext.o $(BUILD_DIR)/json_lite.o | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(ZLIB_LIBS) -lm $(CMOCKA_LIBS)
 
 $(BUILD_DIR)/test_import_map: $(TEST_DIR)/test_import_map.c $(BUILD_DIR)/import_map.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(CMOCKA_LIBS)
@@ -936,6 +947,9 @@ TAB_OBJS = $(TAB_OBJ) $(BUILD_DIR)/input_queue.o $(WASM_LINK) $(BUILD_DIR)/ancho
 # Long-lived per-tab worker: links the whole hostile-content pipeline that runs
 # inside the confined child (parse + DOM + JS sandbox + bindings) plus os_sandbox.
 $(BUILD_DIR)/test_tab: $(TEST_DIR)/test_tab.c $(TAB_OBJS) | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(IMG_LIBS) $(CAIRO_LIBS) $(CMOCKA_LIBS)
+
+$(BUILD_DIR)/test_webext: $(TEST_DIR)/test_webext.c $(TAB_OBJS) | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CMOCKA_CFLAGS) $^ -o $@ $(LDFLAGS) $(JS_LIBS) $(HP_LIBS) $(IMG_LIBS) $(CAIRO_LIBS) $(CMOCKA_LIBS)
 
 # Page loads, images and input off the window's thread (spec/page_load.md).
@@ -1481,6 +1495,24 @@ fuzz-ci: | $(BUILD_DIR)
 	  -o $(BUILD_DIR)/fuzz_css_import
 	./$(BUILD_DIR)/fuzz_css_import -max_total_time=30 -rss_limit_mb=2048
 
+fuzz-jsl: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_json_lite.c $(SRC_DIR)/json_lite.c \
+	  -o $(BUILD_DIR)/fuzz_json_lite -lm
+	./$(BUILD_DIR)/fuzz_json_lite -max_total_time=30 -rss_limit_mb=2048
+
+fuzz-wx: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_webext.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c \
+	  -o $(BUILD_DIR)/fuzz_webext -lm
+	./$(BUILD_DIR)/fuzz_webext -max_total_time=30 -rss_limit_mb=2048
+
+fuzz-zr: | $(BUILD_DIR)
+	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
+	  $(FUZZ_DIR)/fuzz_zip_read.c $(SRC_DIR)/zip_read.c $(SRC_DIR)/webext.c $(SRC_DIR)/json_lite.c \
+	  -o $(BUILD_DIR)/fuzz_zip_read -lz -lm
+	./$(BUILD_DIR)/fuzz_zip_read -max_total_time=30 -rss_limit_mb=2048 $(FUZZ_DIR)/corpus_zr
+
 fuzz-cnt: | $(BUILD_DIR)
 	clang $(STD) -g -O1 -Iinclude -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer \
 	  $(FUZZ_DIR)/fuzz_css_counter.c $(SRC_DIR)/css_counter.c $(SRC_DIR)/css_nest.c \
@@ -1724,6 +1756,25 @@ deps:
 # headless CI box; in a real Wayland session the binary runs directly).
 run: $(BUILD_DIR)/freedom
 	./$(BUILD_DIR)/freedom $(URL)
+
+# Run inside an X11 session (KDE/X11, etc.): the browser stays a pure Wayland client
+# (never an X11 one, CLAUDE.md §4) inside a nested weston drawn as one X11 window.
+# kiosk-shell fills that window with the browser; pixman avoids NVIDIA GBM issues.
+# Caveat: the nested window is still an X11 client, so other X11 apps on the same
+# display can observe its input -- for full isolation use a Wayland session.
+# `make run-x11 [URL=...] [X11_W=1400 X11_H=900]`.
+X11_W ?= 1400
+X11_H ?= 900
+X11_SOCK := freedom-x11-$(shell echo $$PPID)
+run-x11: $(BUILD_DIR)/freedom
+	@[ -n "$$DISPLAY" ] || { echo "run-x11: DISPLAY is not set"; exit 1; }
+	@command -v weston >/dev/null || { echo "run-x11: install weston (sudo apt install weston)"; exit 1; }
+	@weston --backend=x11-backend.so --renderer=pixman --shell=kiosk-shell.so \
+	  --width=$(X11_W) --height=$(X11_H) --socket=$(X11_SOCK) --no-config >/dev/null 2>&1 & \
+	wp=$$!; trap 'kill $$wp 2>/dev/null' EXIT INT TERM; \
+	for i in $$(seq 100); do [ -S "$$XDG_RUNTIME_DIR/$(X11_SOCK)" ] && break; sleep 0.05; done; \
+	[ -S "$$XDG_RUNTIME_DIR/$(X11_SOCK)" ] || { echo "run-x11: weston did not start"; exit 1; }; \
+	WAYLAND_DISPLAY=$(X11_SOCK) ./$(BUILD_DIR)/freedom $(URL)
 
 # AFL++ coverage-guided fuzzing of the full headless pipeline. Replaces fuzz.sh,
 # whose hand-copied object list drifted out of date: this rebuilds the canonical

@@ -4,28 +4,28 @@
 
 These files have the most connections. Changes here have high blast radius.
 
-- `gui/bui_window.h` (score: 175.60, imported by 1 files)
-- `src/tab_internal.h` (score: 108.50, imported by 6 files)
+- `gui/bui_window.h` (score: 177.60, imported by 1 files)
+- `src/tab_internal.h` (score: 110.80, imported by 6 files)
 - `include/css.h` (score: 105.00, imported by 42 files)
-- `gui/bui_shared.h` (score: 99.60, imported by 28 files)
+- `gui/bui_shared.h` (score: 99.70, imported by 28 files)
 - `include/js_sandbox.h` (score: 75.80, imported by 36 files)
 - `src/page_view_internal.h` (score: 70.10, imported by 8 files)
 - `src/css_internal.h` (score: 67.80, imported by 6 files)
-- `src/freedom.c` (score: 65.00)
+- `src/freedom.c` (score: 67.00)
 - `include/html_parse.h` (score: 58.60, imported by 28 files)
 
 ## Blast Radius (change impact)
 
 Editing these files can break the listed number of dependents. Run their tests after any change.
 
-- `include/page_view.h` -- 17 direct, 75 total dependents
+- `include/page_view.h` -- 17 direct, 76 total dependents
 - `include/css_decl.h` -- 12 direct, 68 total dependents
 - `include/freedom_config.h` -- 15 direct, 67 total dependents
 - `include/flex_layout.h` -- 13 direct, 66 total dependents
-- `include/mse_store.h` -- 4 direct, 60 total dependents
+- `include/mse_store.h` -- 4 direct, 61 total dependents
 - `include/box_style.h` -- 12 direct, 58 total dependents
-- `include/mse_wire.h` -- 6 direct, 57 total dependents
-- `include/css_counter.h` -- 4 direct, 56 total dependents
+- `include/mse_wire.h` -- 6 direct, 58 total dependents
+- `include/css_color.h` -- 15 direct, 56 total dependents
 - `include/req_meta.h` -- 8 direct, 55 total dependents
 - `include/anti_fp.h` -- 8 direct, 54 total dependents
 

@@ -221,6 +221,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`decoder_ctx`](modules/src.media_decoder.c.md#decoder_ctx) struct in `src/media_decoder.c`
 - [`default_dur`](modules/include.fmp4.h.md#default_dur) type_alias in `include/fmp4.h`
 - [`dest`](modules/include.popup_link.h.md#dest) type_alias in `include/popup_link.h`
+- [`dfd`](modules/src.webext_store.c.md#dfd) type_alias in `src/webext_store.c`
 - [`dir`](modules/include.profile.h.md#dir) type_alias in `include/profile.h`
 - [`disp_row`](modules/src.box_style.c.md#disp_row) struct in `src/box_style.c`
 - [`display`](modules/include.box_style.h.md#display) type_alias in `include/box_style.h`
@@ -244,6 +245,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`ent`](modules/src.http_cache.c.md#ent) struct in `src/http_cache.c`
 - [`epoch_ms`](modules/include.media_decoder.h.md#epoch_ms) type_alias in `include/media_decoder.h`
 - [`EventTarget`](modules/src.js_event_target.c.md#eventtarget) class in `src/js_event_target.c`
+- [`exclude_globs`](modules/include.webext.h.md#exclude_globs) type_alias in `include/webext.h`
 - [`exec`](modules/src.js_webgl.c.md#exec) type_alias in `src/js_webgl.c`
 - [`f`](modules/include.frame_broker.h.md#f) type_alias in `include/frame_broker.h`
 - [`f`](modules/include.media_frames.h.md#f) type_alias in `include/media_frames.h`
@@ -444,6 +446,9 @@ Project types nested under the project types they derive from. External bases ar
 - [`js_mode`](modules/include.webcaps.h.md#js_mode) type_alias in `include/webcaps.h`
 - [`js_result`](modules/include.js_sandbox.h.md#js_result) struct in `include/js_sandbox.h`
 - [`js_status`](modules/include.js_sandbox.h.md#js_status) enum in `include/js_sandbox.h`
+- [`jsl_doc`](modules/include.json_lite.h.md#jsl_doc) type_alias in `include/json_lite.h`
+- [`jsl_doc`](modules/src.json_lite.c.md#jsl_doc) struct in `src/json_lite.c`
+- [`jsl_node`](modules/src.json_lite.c.md#jsl_node) struct in `src/json_lite.c`
 - [`jsp_mode`](modules/include.js_policy.h.md#jsp_mode) enum in `include/js_policy.h`
 - [`jt_seed_ctx`](modules/src.js_trusted.c.md#jt_seed_ctx) struct in `src/js_trusted.c`
 - [`jt_ws_event_kind`](modules/include.js_trusted.h.md#jt_ws_event_kind) enum in `include/js_trusted.h`
@@ -472,6 +477,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`kind`](modules/include.svg_render.h.md#kind) type_alias in `include/svg_render.h`
 - [`kind`](modules/include.tab.h.md#kind) type_alias in `include/tab.h`
 - [`kind`](modules/include.tab.h.md#kind) type_alias in `include/tab.h`
+- [`kind`](modules/include.webext.h.md#kind) type_alias in `include/webext.h`
 - [`kind`](modules/src.canvas2d.c.md#kind) type_alias in `src/canvas2d.c`
 - [`kind`](modules/src.css_mq.c.md#kind) type_alias in `src/css_mq.c`
 - [`gui_load.l`](modules/gui.bui_window.h.md#gui_load-l) type_alias in `gui/bui_window.h`
@@ -502,6 +508,8 @@ Project types nested under the project types they derive from. External bases ar
 - [`ls_aead`](modules/include.local_store.h.md#ls_aead) enum in `include/local_store.h`
 - [`ls_status`](modules/include.local_store.h.md#ls_status) enum in `include/local_store.h`
 - [`m`](modules/src.canvas2d.c.md#m) type_alias in `src/canvas2d.c`
+- [`m`](modules/src.webext_store.c.md#m) type_alias in `src/webext_store.c`
+- [`manifest_version`](modules/include.webext.h.md#manifest_version) type_alias in `include/webext.h`
 - [`mark`](modules/src.url_whatwg.c.md#mark) struct in `src/url_whatwg.c`
 - [`ft_span.match`](modules/include.find_text.h.md#ft_span-match) type_alias in `include/find_text.h`
 - [`max_bytes`](modules/include.html_parse.h.md#max_bytes) type_alias in `include/html_parse.h`
@@ -543,6 +551,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`name`](modules/include.css_counter.h.md#name) type_alias in `include/css_counter.h`
 - [`css_attr_match.name`](modules/include.css_select.h.md#css_attr_match-name) type_alias in `include/css_select.h`
 - [`name`](modules/src.text_shape.c.md#name) type_alias in `src/text_shape.c`
+- [`name`](modules/src.zip_read.c.md#name) type_alias in `src/zip_read.c`
 - [`cmq_container.names`](modules/include.css_mq.h.md#cmq_container-names) type_alias in `include/css_mq.h`
 - [`bx_bg_layer.nat_h`](modules/include.box_style.h.md#bx_bg_layer-nat_h) type_alias in `include/box_style.h`
 - [`net_reply`](modules/src.tab_internal.h.md#net_reply) struct in `src/tab_internal.h`
@@ -575,6 +584,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`parent_id`](modules/include.page_view.h.md#parent_id) type_alias in `include/page_view.h`
 - [`parent_id`](modules/include.page_view.h.md#parent_id) type_alias in `include/page_view.h`
 - [`parser`](modules/src.js_mse.c.md#parser) struct in `src/js_mse.c`
+- [`parser`](modules/src.json_lite.c.md#parser) struct in `src/json_lite.c`
 - [`part`](modules/include.url_whatwg.h.md#part) type_alias in `include/url_whatwg.h`
 - [`pct`](modules/include.interp.h.md#pct) type_alias in `include/interp.h`
 - [`pd_profile`](modules/tools.pngdiff.c.md#pd_profile) struct in `tools/pngdiff.c`
@@ -690,6 +700,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`samples`](modules/include.perf_trace.h.md#samples) type_alias in `include/perf_trace.h`
 - [`sb`](modules/include.mse_wire.h.md#sb) type_alias in `include/mse_wire.h`
 - [`sbuf`](modules/src.prefs.c.md#sbuf) struct in `src/prefs.c`
+- [`sbuf`](modules/src.webext.c.md#sbuf) struct in `src/webext.c`
 - [`sc_chain`](modules/src.box_tree.c.md#sc_chain) struct in `src/box_tree.c`
 - [`scale`](modules/src.media_probe.c.md#scale) type_alias in `src/media_probe.c`
 - [`scope`](modules/src.import_map.c.md#scope) type_alias in `src/import_map.c`
@@ -817,6 +828,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`tsh_run`](modules/include.text_shape.h.md#tsh_run) struct in `include/text_shape.h`
 - [`tsh_status`](modules/include.text_shape.h.md#tsh_status) enum in `include/text_shape.h`
 - [`tsh_web`](modules/src.text_shape.c.md#tsh_web) struct in `src/text_shape.c`
+- [`type`](modules/src.json_lite.c.md#type) type_alias in `src/json_lite.c`
 - [`ui_bg_image`](modules/gui.bui_window.h.md#ui_bg_image) struct in `gui/bui_window.h`
 - [`ui_hot`](modules/gui.bui_window.h.md#ui_hot) type_alias in `gui/bui_window.h`
 - [`ui_image`](modules/gui.bui_window.h.md#ui_image) struct in `gui/bui_window.h`
@@ -835,6 +847,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`URL`](modules/src.js_url.c.md#url) class in `src/js_url.c`
 - [`url_omni_kind`](modules/include.url.h.md#url_omni_kind) enum in `include/url.h`
 - [`url_parts`](modules/include.url.h.md#url_parts) struct in `include/url.h`
+- [`url_parts`](modules/src.webext.c.md#url_parts) struct in `src/webext.c`
 - [`url_status`](modules/include.url.h.md#url_status) enum in `include/url.h`
 - [`URLSearchParams`](modules/src.js_url.c.md#urlsearchparams) class in `src/js_url.c`
 - [`used`](modules/include.frame_broker.h.md#used) type_alias in `include/frame_broker.h`
@@ -856,6 +869,7 @@ Project types nested under the project types they derive from. External bases ar
 - [`walk`](modules/src.media_probe.c.md#walk) struct in `src/media_probe.c`
 - [`wasm_engine_t`](modules/include.wamr_glue.h.md#wasm_engine_t) struct in `include/wamr_glue.h`
 - [`wasm_instance_t`](modules/include.wamr_glue.h.md#wasm_instance_t) struct in `include/wamr_glue.h`
+- [`wbuf`](modules/src.json_lite.c.md#wbuf) struct in `src/json_lite.c`
 - [`wc_caps`](modules/include.webcaps.h.md#wc_caps) struct in `include/webcaps.h`
 - [`wc_input`](modules/include.webcaps.h.md#wc_input) struct in `include/webcaps.h`
 - [`wf_cursor`](modules/src.webfont_load.c.md#wf_cursor) struct in `src/webfont_load.c`
@@ -885,5 +899,20 @@ Project types nested under the project types they derive from. External bases ar
 - [`wst_db`](modules/src.web_storage.c.md#wst_db) struct in `src/web_storage.c`
 - [`wst_origin`](modules/src.web_storage.c.md#wst_origin) struct in `src/web_storage.c`
 - [`wtl_opts`](modules/include.wire_tls.h.md#wtl_opts) struct in `include/wire_tls.h`
+- [`wx_buf`](modules/include.webext.h.md#wx_buf) struct in `include/webext.h`
+- [`wx_cscript`](modules/include.webext.h.md#wx_cscript) struct in `include/webext.h`
+- [`wx_item`](modules/include.webext.h.md#wx_item) struct in `include/webext.h`
+- [`wx_list`](modules/include.webext.h.md#wx_list) struct in `include/webext.h`
+- [`wx_manifest`](modules/include.webext.h.md#wx_manifest) struct in `include/webext.h`
+- [`wxs_entry`](modules/src.webext_store.c.md#wxs_entry) struct in `src/webext_store.c`
+- [`wxs_ext`](modules/src.webext_store.c.md#wxs_ext) struct in `src/webext_store.c`
+- [`wxs_file`](modules/src.webext_store.c.md#wxs_file) struct in `src/webext_store.c`
+- [`wxs_src`](modules/src.webext_store.c.md#wxs_src) struct in `src/webext_store.c`
+- [`wxs_store`](modules/include.frame_host.h.md#wxs_store) struct in `include/frame_host.h`
+- [`wxs_store`](modules/include.webext_store.h.md#wxs_store) type_alias in `include/webext_store.h`
+- [`wxs_store`](modules/src.webext_store.c.md#wxs_store) struct in `src/webext_store.c`
 - [`bx_hplace.x_off`](modules/include.box_style.h.md#bx_hplace-x_off) type_alias in `include/box_style.h`
 - [`xl_job`](modules/src.xfer_loop.c.md#xl_job) struct in `src/xfer_loop.c`
+- [`zr_archive`](modules/include.zip_read.h.md#zr_archive) type_alias in `include/zip_read.h`
+- [`zr_archive`](modules/src.zip_read.c.md#zr_archive) struct in `src/zip_read.c`
+- [`zr_entry`](modules/src.zip_read.c.md#zr_entry) struct in `src/zip_read.c`

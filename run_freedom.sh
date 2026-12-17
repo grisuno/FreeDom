@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Thin wrapper. Launches a nested weston (for boxes without a Wayland session), then
-# runs the browser through the Makefile (single source of truth for the build).
+# Thin wrapper over the Makefile (single source of truth). In a Wayland session the
+# browser runs directly; in an X11 session (KDE/X11, ...) it runs inside a nested weston.
 # Usage: ./run_freedom.sh [url]
 set -euo pipefail
-URL="${1:-https://grisuno.github.io/LazyOwn}"
-weston --backend=x11-backend.so --renderer=gl --width=1024 --height=768 &
-WESTON_PID=$!
-sleep 0.5
-WAYLAND_DISPLAY=wayland-1 make run URL="$URL"
-kill "$WESTON_PID"
+URL="${1:-}"
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+  exec make run URL="$URL"
+fi
+exec make run-x11 URL="$URL"

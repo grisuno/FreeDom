@@ -3,6 +3,15 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `iq_kind` | enum | `include/input_queue.h:25` | `` |
+| `iq_pop` | function | `include/input_queue.h:57` | `int iq_pop(iq_queue *q, iq_item *out);` |
+| `iq_push` | function | `include/input_queue.h:55` | `int iq_push(iq_queue *q, iq_item *it);` |
+| `iq_queue` | struct | `include/input_queue.h:43` | `` |
+| `iq_release` | function | `include/input_queue.h:68` | `int iq_release(iq_queue *q, iq_item *up);` |
+| `iq_take_key` | function | `include/input_queue.h:61` | `unsigned iq_take_key(iq_queue *q);` |
+| `kind` | type_alias | `include/input_queue.h:26` | `typedef struct iq_item { iq_kind kind;` |
+| `FREEDOM_INTERP_H` | macro | `include/interp.h:2` | `#define FREEDOM_INTERP_H` |
+| `IP_ITERATION_INFINITE` | macro | `include/interp.h:85` | `#define IP_ITERATION_INFINITE` |
 | `IP_MAX_KEYFRAMES` | macro | `include/interp.h:68` | `#define IP_MAX_KEYFRAMES` |
 | `ip_anim` | struct | `include/interp.h:101` | `` |
 | `ip_anim_current` | function | `include/interp.h:131` | `double ip_anim_current(const ip_anim *a);` |
@@ -189,6 +198,23 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `FREEDOM_JS_WEBAUTHN_H` | macro | `include/js_webauthn.h:3` | `#define FREEDOM_JS_WEBAUTHN_H` |
 | `jwa_install` | function | `include/js_webauthn.h:13` | `int jwa_install(js_context *ctx);` |
 | `FREEDOM_JS_WEBGL_H` | macro | `include/js_webgl.h:2` | `#define FREEDOM_JS_WEBGL_H` |
+| `FREEDOM_JSON_LITE_H` | macro | `include/json_lite.h:2` | `#define FREEDOM_JSON_LITE_H` |
+| `JSL_COMMENTS` | macro | `include/json_lite.h:27` | `#define JSL_COMMENTS` |
+| `JSL_MAX_DEPTH` | macro | `include/json_lite.h:20` | `#define JSL_MAX_DEPTH` |
+| `JSL_MAX_NODES` | macro | `include/json_lite.h:19` | `#define JSL_MAX_NODES` |
+| `JSL_MAX_TEXT` | macro | `include/json_lite.h:18` | `#define JSL_MAX_TEXT` |
+| `expression` | function | `include/json_lite.h:63` | `* escaped so the text is also a valid JavaScript expression (U+2028/2029 escaped, '<' * escaped as <). NULL on OOM...` |
+| `jsl_at` | function | `include/json_lite.h:51` | `int jsl_at(const jsl_doc *d, int node, size_t i);` |
+| `jsl_doc` | type_alias | `include/json_lite.h:28` | `typedef struct jsl_doc jsl_doc;` |
+| `jsl_free` | function | `include/json_lite.h:68` | `void jsl_free(jsl_doc *d);` |
+| `jsl_get` | function | `include/json_lite.h:57` | `int jsl_get(const jsl_doc *d, int node, const char *key);` |
+| `jsl_get_str` | function | `include/json_lite.h:60` | `const char *jsl_get_str(const jsl_doc *d, int node, const char *key);` |
+| `jsl_key_at` | function | `include/json_lite.h:54` | `const char *jsl_key_at(const jsl_doc *d, int node, size_t i, size_t *len);` |
+| `jsl_len` | function | `include/json_lite.h:48` | `size_t jsl_len(const jsl_doc *d, int node);` |
+| `jsl_num` | function | `include/json_lite.h:45` | `double jsl_num(const jsl_doc *d, int node);` |
+| `jsl_parse` | function | `include/json_lite.h:33` | `jsl_doc *jsl_parse(const char *text, size_t len, unsigned flags);` |
+| `jsl_root` | function | `include/json_lite.h:36` | `int jsl_root(const jsl_doc *d);` |
+| `jsl_str` | function | `include/json_lite.h:42` | `const char *jsl_str(const jsl_doc *d, int node, size_t *len);` |
 | `FREEDOM_LAZY_LOAD_H` | macro | `include/lazy_load.h:2` | `#define FREEDOM_LAZY_LOAD_H` |
 | `FREEDOM_LINK_NAV_H` | macro | `include/link_nav.h:2` | `#define FREEDOM_LINK_NAV_H` |
 | `LN_MAX_FRAGMENT` | macro | `include/link_nav.h:38` | `#define LN_MAX_FRAGMENT` |
@@ -470,31 +496,5 @@ Previous: [SYMBOLS_p6.md](SYMBOLS_p6.md)
 | `PV_VIEWPORT_MAX` | macro | `include/page_view.h:971` | `#define PV_VIEWPORT_MAX` |
 | `PV_VIEWPORT_W` | macro | `include/page_view.h:974` | `#define PV_VIEWPORT_W(v)` |
 | `ancestors` | function | `include/page_view.h:1219` | `* itself by walking its ancestors (css_visibility, 0 = unset). * * An explicit value on the run WINS over the box...` |
-| `bx_display` | function | `include/page_view.h:262` | `* bx_display (flex/grid);` |
-| `cause` | function | `include/page_view.h:1058` | `* cause (spec/css_drops.md). Builds no view and changes nothing -- it exists so * "what is this page's CSS losing?"...` |
-| `container` | function | `include/page_view.h:261` | `* cont_id groups runs of one container (-1 = none);` |
-| `declare` | function | `include/page_view.h:935` | `* margin the author did not declare (px or %), 0 on a declared side (the body's * own box, or nothing for 0, owns...` |
-| `default` | function | `include/page_view.h:1126` | `* structure is carried by default (not gated by caps.css). */ void pv_set_indent(pv_view *v, int indent);` |
-| `form` | function | `include/page_view.h:1089` | `* form (-1 if none);` |
-| `itself` | function | `include/page_view.h:390` | `* by itself (bx_width_cap2);` |
-| `kind` | type_alias | `include/page_view.h:148` | `typedef struct pv_run { pv_kind kind;` |
-| `node` | type_alias | `include/page_view.h:1419` | `typedef struct pv_canvas { int32_t node;` |
-| `nonzero` | function | `include/page_view.h:947` | `* when nonzero (JS allowed for this page) the <noscript> subtree is suppressed. */ pv_status pv_build_ex(const...` |
-| `order` | function | `include/page_view.h:326` | `* groups the runs of ONE floated element in document order (-1 = not in a float);` |
-| `parent_id` | type_alias | `include/page_view.h:499` | `typedef struct pv_box_def { int parent_id;` |
-| `parent_id` | type_alias | `include/page_view.h:846` | `typedef struct pv_cont_def { int parent_id;` |
-| `policy` | function | `include/page_view.h:962` | `* TRUSTED parent under full network policy (spec/tab.md §8) -- page_view stays * pure and never fetches. The...` |
-| `pv_at` | function | `include/page_view.h:1397` | `const pv_run *pv_at(const pv_view *v, size_t i);` |
-| `pv_box_at` | function | `include/page_view.h:1402` | `const pv_box_def *pv_box_at(const pv_view *v, size_t i);` |
-| `pv_box_count` | function | `include/page_view.h:1401` | `size_t pv_box_count(const pv_view *v);` |
-| `pv_box_def` | struct | `include/page_view.h:499` | `` |
-| `pv_canvas` | struct | `include/page_view.h:1419` | `` |
-| `pv_canvas_at` | function | `include/page_view.h:1430` | `const pv_canvas *pv_canvas_at(const pv_view *v, size_t i);` |
-| `pv_canvas_clear` | function | `include/page_view.h:1431` | `void pv_canvas_clear(pv_view *v);` |
-| `pv_canvas_count` | function | `include/page_view.h:1429` | `size_t pv_canvas_count(const pv_view *v);` |
-| `pv_canvas_find` | function | `include/page_view.h:1428` | `const pv_canvas *pv_canvas_find(const pv_view *v, int32_t node);` |
-| `pv_canvas_src_node` | function | `include/page_view.h:1433` | `int32_t pv_canvas_src_node(const char *src);` |
-| `pv_computed` | type_alias | `include/page_view.h:1039` | `typedef struct pv_computed pv_computed;` |
-| `pv_computed_free` | function | `include/page_view.h:1054` | `void pv_computed_free(pv_computed *pc);` |
 
 Next: [SYMBOLS_p8.md](SYMBOLS_p8.md)
