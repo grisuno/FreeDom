@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p19.md](SYMBOLS_p19.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `wh_new` | function | `src/ws_hub.c:116` | `wh_hub *wh_new(void)` |
+| `wh_notify_fd` | function | `src/ws_hub.c:144` | `int wh_notify_fd(const wh_hub *h)` |
+| `wh_on_notify` | function | `src/ws_hub.c:191` | `void wh_on_notify(wh_hub *h, wh_emit_fn emit, void *ctx)` |
 | `wh_on_readable` | function | `src/ws_hub.c:265` | `void wh_on_readable(wh_hub *h, int id, wh_emit_fn emit, void *ctx)` |
 | `wh_open_async` | function | `src/ws_hub.c:148` | `int wh_open_async(wh_hub *h, int id, const char *url, const sf_config *cfg)` |
 | `wh_poll_fds` | function | `src/ws_hub.c:239` | `size_t wh_poll_fds(const wh_hub *h, struct pollfd *out, int *ids, size_t cap)` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p19.md](SYMBOLS_p19.md)
 | `test_custom_prop_root_matcher_rejects_descendant` | function | `tests/test_css.c:1024` | `static void test_custom_prop_root_matcher_rejects_descendant(void **state)` |
 | `test_custom_prop_table_holds_hundreds` | function | `tests/test_css.c:876` | `static void test_custom_prop_table_holds_hundreds(void **state)` |
 | `test_custom_prop_table_holds_thousands` | function | `tests/test_css.c:927` | `static void test_custom_prop_table_holds_thousands(void **state)` |
-| `test_custom_prop_var_basic` | function | `tests/test_css.c:745` | `static void test_custom_prop_var_basic(void **state)` |
-| `test_custom_prop_var_chain` | function | `tests/test_css.c:771` | `static void test_custom_prop_var_chain(void **state)` |
-| `test_custom_prop_var_fallback_used_when_missing` | function | `tests/test_css.c:756` | `static void test_custom_prop_var_fallback_used_when_missing(void **state)` |
 
 Next: [SYMBOLS_p21.md](SYMBOLS_p21.md)

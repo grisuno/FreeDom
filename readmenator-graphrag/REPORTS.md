@@ -1,6 +1,6 @@
 # GraphRAG Community Reports
 
-Entities: 14036 | Relationships: 26357 | Communities: 23 | Themes: 5 | Text units: 13228
+Entities: 14040 | Relationships: 26367 | Communities: 23 | Themes: 5 | Text units: 13232
 
 Query with `readmenator . ask "<question>"` (local: BM25 + Personalized PageRank; global: map-reduce over these reports) or the MCP tool `readmenator.graphrag`.
 

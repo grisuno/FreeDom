@@ -147,6 +147,80 @@ static void win(xm_router *x, uint32_t uid, uint16_t ext, const char *m, xm_deli
     assert_int_equal(xm_from_window(x, &sn, ext, m, strlen(m), d), want);
 }
 
+/* tabs.connect: the background names the port, the window gets a parent-made name. */
+static void test_bg_ports(void **state) {
+    (void)state;
+    xm_router *x = (xm_router *)calloc(1, sizeof *x);
+    assert_non_null(x);
+    xm_init(x);
+    xm_delivery d;
+    char cmd[128], want[128];
+    const unsigned long long K = XM_BG_KEY_BASE + 7u;
+    snprintf(cmd, sizeof cmd, "o\t%llu\t5\t\"t\"", K);
+    assert_int_equal(xm_from_bg(x, 1, cmd, strlen(cmd), &d), 1);   /* to window 5, name + empty sender */
+    assert_false(d.to_bg);
+    assert_int_equal(d.uid, 5);
+    xm_parsed m;
+    assert_int_equal(xm_parse(d.data, d.len, &m), 0);
+    assert_int_equal(m.kind, 'o');
+    uint64_t local = m.n;
+    assert_true(local > XM_BG_KEY_BASE);
+    snprintf(want, sizeof want, "o\t%llu\t{}\t\"t\"", (unsigned long long)local);
+    assert_string_equal(d.data, want);
+    xm_delivery_free(&d);
+    assert_int_equal(xm_from_bg(x, 1, cmd, strlen(cmd), &d), 0);   /* same key twice: dropped */
+    snprintf(cmd, sizeof cmd, "p\t%llu\t[1]", (unsigned long long)local);
+    win(x, 5, 1, cmd, &d, 1);                                       /* window posts: by the bg's key */
+    assert_true(d.to_bg);
+    snprintf(want, sizeof want, "p\t%llu\t[1]", K);
+    assert_string_equal(d.data, want);
+    xm_delivery_free(&d);
+    win(x, 6, 1, cmd, &d, 0);                                       /* another window */
+    snprintf(cmd, sizeof cmd, "p\t%llu\t2", K);
+    assert_int_equal(xm_from_bg(x, 1, cmd, strlen(cmd), &d), 1);   /* bg posts: by the window's name */
+    snprintf(want, sizeof want, "p\t%llu\t2", (unsigned long long)local);
+    assert_string_equal(d.data, want);
+    assert_int_equal(d.uid, 5);
+    xm_delivery_free(&d);
+    assert_int_equal(xm_from_bg(x, 2, cmd, strlen(cmd), &d), 0);   /* another extension's bg */
+    /* the window may not claim the parent's name space */
+    snprintf(cmd, sizeof cmd, "o\t%llu\t\"x\"", XM_BG_KEY_BASE + 99u);
+    win(x, 5, 1, cmd, &d, 0);
+    /* a key below the base, or a bad tab, is refused */
+    assert_int_equal(xm_from_bg(x, 1, "o\t3\t5\t\"\"", 11, &d), 0);
+    snprintf(cmd, sizeof cmd, "o\t%llu\tzz\t\"\"", K + 1u);
+    assert_int_equal(xm_from_bg(x, 1, cmd, strlen(cmd), &d), 1);   /* closed at once */
+    snprintf(want, sizeof want, "d\t%llu\t0", K + 1u);
+    assert_true(d.to_bg);
+    assert_string_equal(d.data, want);
+    xm_delivery_free(&d);
+    /* the window goes: the background is told by its own key */
+    xm_req g[XM_MAX_GONE];
+    size_t k = xm_gone(x, 5, g, XM_MAX_GONE);
+    assert_int_equal(k, 1);
+    assert_int_equal(xm_notice(&g[0], &d), 1);
+    assert_true(d.to_bg);
+    snprintf(want, sizeof want, "d\t%llu\t0", K);
+    assert_string_equal(d.data, want);
+    xm_delivery_free(&d);
+    /* the background goes: the window is told by its name */
+    snprintf(cmd, sizeof cmd, "o\t%llu\t9\t\"u\"", K + 2u);
+    assert_int_equal(xm_from_bg(x, 1, cmd, strlen(cmd), &d), 1);
+    assert_int_equal(xm_parse(d.data, d.len, &m), 0);
+    local = m.n;
+    xm_delivery_free(&d);
+    k = xm_bg_gone(x, 1, g, XM_MAX_GONE);
+    assert_int_equal(k, 1);
+    assert_int_equal(xm_notice(&g[0], &d), 1);
+    assert_false(d.to_bg);
+    assert_int_equal(d.uid, 9);
+    snprintf(want, sizeof want, "d\t%llu\t0", (unsigned long long)local);
+    assert_string_equal(d.data, want);
+    xm_delivery_free(&d);
+    assert_int_equal(xm_ports_live(x), 0);
+    free(x);
+}
+
 static void test_ports(void **state) {
     (void)state;
     xm_router *x = (xm_router *)calloc(1, sizeof *x);
@@ -244,6 +318,7 @@ int main(void) {
         cmocka_unit_test(test_capacity),
         cmocka_unit_test(test_round_trips),
         cmocka_unit_test(test_ports),
+        cmocka_unit_test(test_bg_ports),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

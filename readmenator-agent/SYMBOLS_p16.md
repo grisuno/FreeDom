@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `mem_seek` | function | `src/media_decoder.c:68` | `static int64_t mem_seek(void *o, int64_t off, int whence)` |
+| `mem_src` | struct | `src/media_decoder.c:56` | `` |
+| `out_fd` | type_alias | `src/media_decoder.c:123` | `typedef struct decoder_ctx { int out_fd;` |
 | `restart` | function | `src/media_decoder.c:417` | `static void restart(decoder_ctx *dc)` |
 | `send_audio_frame` | function | `src/media_decoder.c:280` | `static void send_audio_frame(decoder_ctx *dc, int64_t pts_us)` |
 | `send_error` | function | `src/media_decoder.c:46` | `static void send_error(int fd, const char *msg)` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p15.md](SYMBOLS_p15.md)
 | `pv_set_grid` | function | `src/page_view_internal.h:528` | `void pv_set_grid(pv_view *v, const int *col_w, int n, int col_span);` |
 | `pv_set_grid_area` | function | `src/page_view_internal.h:527` | `void pv_set_grid_area(pv_view *v, int row_start, int col_start);` |
 | `pv_set_grid_rows` | function | `src/page_view_internal.h:529` | `void pv_set_grid_rows(pv_view *v, int grid_rows);` |
-| `pv_set_indent` | function | `src/page_view_internal.h:517` | `void pv_set_indent(pv_view *v, int indent);` |
-| `pv_set_input_checked` | function | `src/page_view_internal.h:557` | `void pv_set_input_checked(pv_view *v, int checked);` |
-| `pv_set_input_placeholder` | function | `src/page_view_internal.h:558` | `void pv_set_input_placeholder(pv_view *v, int ph_color);` |
 
 Next: [SYMBOLS_p17.md](SYMBOLS_p17.md)

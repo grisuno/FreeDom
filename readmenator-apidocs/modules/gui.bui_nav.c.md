@@ -476,7 +476,7 @@ An action may queue more (a reply, a close); the loop is bounded by the queue ca
 |---|---|---|---|
 | `w` | `browser_window *` |  |  |
 
-*Calls:* [`tab_index_of_uid`](#tab_index_of_uid), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_switch`](gui.bui_shared.h.md#tab_switch), [`uitab_close`](gui.bui_shared.h.md#uitab_close)
+*Calls:* [`tab_index_of_uid`](#tab_index_of_uid), [`ext_window_gone`](gui.bui_shared.h.md#ext_window_gone), [`redraw`](gui.bui_shared.h.md#redraw), [`tab_switch`](gui.bui_shared.h.md#tab_switch), [`uitab_close`](gui.bui_shared.h.md#uitab_close)
 
 ---
 
@@ -484,7 +484,7 @@ An action may queue more (a reply, a close); the loop is bounded by the queue ca
 
 ### `focus_follow_page`
 
-`function` | [gui/bui_nav.c:679](../../gui/bui_nav.c#L679)
+`function` | [gui/bui_nav.c:681](../../gui/bui_nav.c#L681)
 
 ```c
 void focus_follow_page(browser_window *w, dom_node_id node)
@@ -511,7 +511,7 @@ Only a CHANGE counts, and never over input still on its way to the page: the use
 
 ### `apply_click_result`
 
-`function` | [gui/bui_nav.c:695](../../gui/bui_nav.c#L695)
+`function` | [gui/bui_nav.c:697](../../gui/bui_nav.c#L697)
 
 ```c
 int apply_click_result(browser_window *w, tab_page *page)
@@ -536,7 +536,7 @@ int apply_click_result(browser_window *w, tab_page *page)
 
 ### `input_pump`
 
-`function` | [gui/bui_nav.c:792](../../gui/bui_nav.c#L792)
+`function` | [gui/bui_nav.c:794](../../gui/bui_nav.c#L794)
 
 ```c
 void input_pump(browser_window *w)
@@ -560,7 +560,7 @@ Starts the next queued event on the page's worker, unless it is busy.
 
 ### `input_post`
 
-`function` | [gui/bui_nav.c:802](../../gui/bui_nav.c#L802)
+`function` | [gui/bui_nav.c:804](../../gui/bui_nav.c#L804)
 
 ```c
 void input_post(browser_window *w, iq_item *it)
@@ -583,7 +583,7 @@ Queues one event for the page; its default action waits for the page's verdict.
 
 ### `key_wait_step`
 
-`function` | [gui/bui_nav.c:847](../../gui/bui_nav.c#L847)
+`function` | [gui/bui_nav.c:849](../../gui/bui_nav.c#L849)
 
 ```c
 int key_wait_step(browser_window *w, uint64_t now)
@@ -610,7 +610,7 @@ Returns the ms until that happens, or -1.
 
 ### `on_tab_async`
 
-`function` | [gui/bui_nav.c:863](../../gui/bui_nav.c#L863)
+`function` | [gui/bui_nav.c:865](../../gui/bui_nav.c#L865)
 
 ```c
 void on_tab_async(browser_window *w)
@@ -636,7 +636,7 @@ The refreshed view is applied exactly like a synchronous one; a geometry job has
 
 ### `settle_page`
 
-`function` | [gui/bui_nav.c:903](../../gui/bui_nav.c#L903)
+`function` | [gui/bui_nav.c:905](../../gui/bui_nav.c#L905)
 
 ```c
 void settle_page(browser_window *w)
@@ -660,7 +660,7 @@ Collects a finished (or running) job before a call that would discard it.
 
 ### `vcl_layout`
 
-`function` | [gui/bui_nav.c:921](../../gui/bui_nav.c#L921)
+`function` | [gui/bui_nav.c:923](../../gui/bui_nav.c#L923)
 
 ```c
 && vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);
@@ -690,7 +690,7 @@ Returns 1 and fills *g, or 0 (and zeroes *g) when the rect is too small or not f
 
 ### `input_at_point`
 
-`function` `const` | [gui/bui_nav.c:999](../../gui/bui_nav.c#L999)
+`function` `const` | [gui/bui_nav.c:1001](../../gui/bui_nav.c#L1001)
 
 ```c
 const rd_block *input_at_point(browser_window *w, double px, double py)
@@ -714,7 +714,7 @@ const rd_block *input_at_point(browser_window *w, double px, double py)
 
 ### `GET`
 
-`function` | [gui/bui_nav.c:1028](../../gui/bui_nav.c#L1028)
+`function` | [gui/bui_nav.c:1030](../../gui/bui_nav.c#L1030)
 
 ```c
 * the network under weaker rules than a GET (Zero Trust). */ void do_submit_post(browser_window *...

@@ -666,6 +666,8 @@ void win_drain(browser_window *w) {
         } else if ((idx = frame_owner_tab(w, a.dest)) >= 0) {
             if (a.act == WIN_ACT_FOCUS) tab_switch(w, idx);
             else if (a.act == WIN_ACT_EVENT) win_run_in(w, idx, &a);
+        } else if (a.act == WIN_ACT_EVENT && a.kind == TAB_WSE_EXT_MSG) {
+            ext_window_gone(w, a.dest);   /* no such window: whoever waits on it is told */
         }
         free(a.data);
     }

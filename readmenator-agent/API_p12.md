@@ -374,17 +374,19 @@ Depends on: `include/ext_msg.h`
 - `xm_bg_gone` (function) `src/ext_msg.c:112` `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)`
 - `xm_ports_live` (function) `src/ext_msg.c:116` `size_t xm_ports_live(const xm_router *x)`
 - `port_of_window` (function) `src/ext_msg.c:123` `static xm_port *port_of_window(xm_router *x, uint32_t uid, uint16_t ext, uint64_t local)`
-- `port_of_bg` (function) `src/ext_msg.c:129` `static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t id)`
-- `xm_live` (function) `src/ext_msg.c:135` `size_t xm_live(const xm_router *x)`
-- `deliver` (function) `src/ext_msg.c:144` `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n,
+- `port_of_bg` (function) `src/ext_msg.c:129` `static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t key)`
+- `free_port` (function) `src/ext_msg.c:135` `static xm_port *free_port(xm_router *x)`
+- `tab_prefix` (function) `src/ext_msg.c:141` `static uint64_t tab_prefix(const char *j, size_t jl, size_t *rest)` -- } static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t key) { for (size_t i = 0; i < XM_MAX_PORTS; ++i)...
+- `xm_live` (function) `src/ext_msg.c:150` `size_t xm_live(const xm_router *x)`
+- `deliver` (function) `src/ext_msg.c:159` `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n,
 ...`
-- `json_str` (function) `src/ext_msg.c:163` `static size_t json_str(const char *s, char *out, size_t cap)` -- char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32, "%c\t%llu\t", kind, (unsigned long...
-- `sender_json` (function) `src/ext_msg.c:184` `static size_t sender_json(const xm_sender *s, char *out, size_t cap)` -- if (*u == '"' || *u == '\\') { out[k++] = '\\'; out[k++] = (char)*u; } else if (*u < 0x20 || *u == 0x7f) { out[k++]...
-- `xm_from_window` (function) `src/ext_msg.c:192` `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,
+- `json_str` (function) `src/ext_msg.c:178` `static size_t json_str(const char *s, char *out, size_t cap)` -- char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32, "%c\t%llu\t", kind, (unsigned long...
+- `sender_json` (function) `src/ext_msg.c:199` `static size_t sender_json(const xm_sender *s, char *out, size_t cap)` -- if (*u == '"' || *u == '\\') { out[k++] = '\\'; out[k++] = (char)*u; } else if (*u < 0x20 || *u == 0x7f) { out[k++]...
+- `xm_from_window` (function) `src/ext_msg.c:207` `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,
    ...`
-- `xm_from_bg` (function) `src/ext_msg.c:234` `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)`
-- `xm_notice` (function) `src/ext_msg.c:269` `int xm_notice(const xm_req *q, xm_delivery *out)`
-- `xm_delivery_free` (function) `src/ext_msg.c:278` `void xm_delivery_free(xm_delivery *d)`
+- `xm_from_bg` (function) `src/ext_msg.c:250` `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)`
+- `xm_notice` (function) `src/ext_msg.c:292` `int xm_notice(const xm_req *q, xm_delivery *out)`
+- `xm_delivery_free` (function) `src/ext_msg.c:301` `void xm_delivery_free(xm_delivery *d)`
 
 ## src/ext_persist.c
 Depends on: `include/disk_store.h`, `include/ext_persist.h`

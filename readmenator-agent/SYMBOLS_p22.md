@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_collect_keeps_semicolon_inside_url` | function | `tests/test_css_vars.c:98` | `static void test_collect_keeps_semicolon_inside_url(void **state)` |
+| `test_collect_strips_important_and_trims` | function | `tests/test_css_vars.c:86` | `static void test_collect_strips_important_and_trims(void **state)` |
+| `test_css_wide_keyword_values` | function | `tests/test_css_vars.c:185` | `static void test_css_wide_keyword_values(void **state)` |
 | `test_cycle_takes_fallback` | function | `tests/test_css_vars.c:149` | `static void test_cycle_takes_fallback(void **state)` |
 | `test_fallback_fanout_is_budgeted` | function | `tests/test_css_vars.c:162` | `static void test_fallback_fanout_is_budgeted(void **state)` |
 | `test_grows_to_thousands` | function | `tests/test_css_vars.c:66` | `static void test_grows_to_thousands(void **state)` |
@@ -174,10 +177,11 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 | `test_storage_persist` | function | `tests/test_ext_api.c:382` | `static void test_storage_persist(void **state)` |
 | `test_tabs` | function | `tests/test_ext_api.c:336` | `static void test_tabs(void **state)` |
 | `test_wire` | function | `tests/test_ext_api.c:180` | `static void test_wire(void **state)` |
-| `main` | function | `tests/test_ext_msg.c:240` | `int main(void)` |
+| `main` | function | `tests/test_ext_msg.c:314` | `int main(void)` |
+| `test_bg_ports` | function | `tests/test_ext_msg.c:151` | `static void test_bg_ports(void **state)` |
 | `test_capacity` | function | `tests/test_ext_msg.c:77` | `static void test_capacity(void **state)` |
 | `test_parse_and_format` | function | `tests/test_ext_msg.c:13` | `static void test_parse_and_format(void **state)` |
-| `test_ports` | function | `tests/test_ext_msg.c:150` | `static void test_ports(void **state)` |
+| `test_ports` | function | `tests/test_ext_msg.c:224` | `static void test_ports(void **state)` |
 | `test_round_trips` | function | `tests/test_ext_msg.c:91` | `static void test_round_trips(void **state)` |
 | `test_router` | function | `tests/test_ext_msg.c:40` | `static void test_router(void **state)` |
 | `win` | function | `tests/test_ext_msg.c:145` | `static void win(xm_router *x, uint32_t uid, uint16_t ext, const char *m, xm_delivery *d, int want)` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p21.md](SYMBOLS_p21.md)
 | `test_headless_intersection_observer_reveals_visible_only` | function | `tests/test_freedom.c:191` | `static void test_headless_intersection_observer_reveals_visible_only(void **state)` |
 | `test_headless_js_measures_real_geometry` | function | `tests/test_freedom.c:163` | `static void test_headless_js_measures_real_geometry(void **state)` |
 | `test_headless_timer_navigation_followed` | function | `tests/test_freedom.c:220` | `static void test_headless_timer_navigation_followed(void **state)` |
-| `test_help` | function | `tests/test_freedom.c:109` | `static void test_help(void **state)` |
-| `test_inline_box_paints_padding_around_text` | function | `tests/test_freedom.c:820` | `static void test_inline_box_paints_padding_around_text(void **state)` |
-| `test_inline_horizontal_padding_spaces_neighbours` | function | `tests/test_freedom.c:796` | `static void test_inline_horizontal_padding_spaces_neighbours(void **state)` |
-| `test_inline_run_boundary_collapses_runs_of_space` | function | `tests/test_freedom.c:1668` | `static void test_inline_run_boundary_collapses_runs_of_space(void **state)` |
 
 Next: [SYMBOLS_p23.md](SYMBOLS_p23.md)

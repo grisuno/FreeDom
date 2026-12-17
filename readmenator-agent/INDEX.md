@@ -171,7 +171,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `include/exact_key.h` | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | include | 9 | 4 |
 | `include/ext_api.h` | xa_tab: storage.onChanged: "c\t0\t{"area":...,"changes":{...}}" to broadcast... | include | 28 | 6 |
 | `include/ext_host.h` | xh_out: A message a background produced; data == NULL means that background is gone (crashed or... | include | 12 | 3 |
-| `include/ext_msg.h` | xm_parsed: #error "Freedom is C11 only" #endif #include <stddef.h> #include <stdint.h> #define... | include | 32 | 5 |
+| `include/ext_msg.h` | xm_parsed: #endif #include <stddef.h> #include <stdint.h> #define XM_MAX_MSG      (1u << 20)... | include | 33 | 5 |
 | `include/ext_persist.h` | xp_file_name: #define XP_DIR        "extdata" #define XP_NAME_LEN   64u                       /*... | include | 7 | 3 |
 | `include/fb_cmdline.h` | fbc_history_push: #define FBC_BASE_MAX   256    /* bytes of a completion base path #define... | include | 18 | 5 |
 | `include/fb_panes.h` | fbp_tab_label: FBP_CSS, FBP_SCRIPT, FBP_NET, FBP_PROFILE,   /* where the JS time went (sampling... | include | 12 | 6 |
@@ -356,7 +356,7 @@ Pages: [INDEX.md](INDEX.md), [INDEX_p2.md](INDEX_p2.md)
 | `src/exact_key.c` | - | src | 6 | 0 |
 | `src/ext_api.c` | sl_from: char **g = (char **)realloc(l->v, (l->n + 1) * sizeof *g); if (g == NULL) return -1... | src | 73 | 0 |
 | `src/ext_host.c` | emit_locked: int             efd; xh_host        *h[WX_MAX_EXTS]; size_t          n; xh_out... | src | 14 | 0 |
-| `src/ext_msg.c` | json_str: char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32... | src | 21 | 0 |
+| `src/ext_msg.c` | tab_prefix: } static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t key) { for (size_t... | src | 23 | 0 |
 | `src/ext_persist.c` | - | src | 5 | 0 |
 | `src/fb_cmdline.c` | - | src | 13 | 0 |
 | `src/fb_panes.c` | - | src | 10 | 0 |

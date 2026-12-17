@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p24.md](SYMBOLS_p24.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_harden_errno_denies_with_eperm` | function | `tests/test_os_sandbox.c:152` | `static void test_harden_errno_denies_with_eperm(void **state)` |
+| `test_harden_kills_denied_syscall` | function | `tests/test_os_sandbox.c:79` | `static void test_harden_kills_denied_syscall(void **state)` |
+| `test_harden_kills_io_uring_setup` | function | `tests/test_os_sandbox.c:170` | `static void test_harden_kills_io_uring_setup(void **state)` |
+| `test_helper_denylist` | function | `tests/test_os_sandbox.c:411` | `static void test_helper_denylist(void **state)` |
 | `test_landlock_abi_present` | function | `tests/test_os_sandbox.c:307` | `static void test_landlock_abi_present(void **state)` |
 | `test_landlock_allow_read` | function | `tests/test_os_sandbox.c:331` | `static void test_landlock_allow_read(void **state)` |
 | `test_landlock_deny_all` | function | `tests/test_os_sandbox.c:313` | `static void test_landlock_deny_all(void **state)` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p24.md](SYMBOLS_p24.md)
 | `test_rows` | function | `tests/test_req_meta.c:10` | `static void test_rows(void **st)` |
 | `test_site` | function | `tests/test_req_meta.c:25` | `static void test_site(void **st)` |
 | `test_take_dest` | function | `tests/test_req_meta.c:91` | `static void test_take_dest(void **st)` |
-| `main` | function | `tests/test_request_policy.c:212` | `int main(void)` |
-| `test_evaluate_allow_same_site` | function | `tests/test_request_policy.c:106` | `static void test_evaluate_allow_same_site(void **state)` |
-| `test_evaluate_block_invalid` | function | `tests/test_request_policy.c:129` | `static void test_evaluate_block_invalid(void **state)` |
-| `test_evaluate_block_scheme` | function | `tests/test_request_policy.c:121` | `static void test_evaluate_block_scheme(void **state)` |
 
 Next: [SYMBOLS_p26.md](SYMBOLS_p26.md)

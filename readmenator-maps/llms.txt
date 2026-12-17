@@ -1,6 +1,6 @@
 # freedom-0.0.3
 
-> Static analysis knowledge base for freedom-0.0.3: 22 communities, 684 files, 3546 imports, 6 languages, 13181 symbols.
+> Static analysis knowledge base for freedom-0.0.3: 22 communities, 684 files, 3546 imports, 6 languages, 13185 symbols.
 
 Generated offline by readmenator (zero LLM tokens). Start with the wiki index for the big picture, then the agent INDEX for file lookup.
 

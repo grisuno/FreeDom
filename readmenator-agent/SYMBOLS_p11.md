@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `interp_image_rendering` | function | `src/css.c:658` | `int interp_image_rendering(const char *v)` |
 | `interp_isolation` | function | `src/css.c:624` | `int interp_isolation(const char *v)` |
 | `interp_justify` | function | `src/css.c:149` | `int interp_justify(const char *v)` |
 | `interp_len` | function | `src/css.c:95` | `int interp_len(const char *v, int allow_auto, int *out)` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p10.md](SYMBOLS_p10.md)
 | `emit_radius_corner` | function | `src/css_internal.h:387` | `int emit_radius_corner(css_decl *dst, int cap, int slot, const char *val);` |
 | `emit_spacing` | function | `src/css_internal.h:329` | `int emit_spacing(css_decl *dst, int cap, int slot, const char *val);` |
 | `expand_animation` | function | `src/css_internal.h:403` | `int expand_animation(const char *val, css_decl *dst, int cap);` |
-| `expand_backdrop_filter` | function | `src/css_internal.h:406` | `int expand_backdrop_filter(const char *val, css_decl *dst, int cap);` |
 
 Next: [SYMBOLS_p12.md](SYMBOLS_p12.md)

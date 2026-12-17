@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `hexv` | function | `src/dnr_regex.c:90` | `static int hexv(char c)` |
 | `instr` | struct | `src/dnr_regex.c:27` | `` |
 | `is_word` | function | `src/dnr_regex.c:52` | `static int is_word(int c)` |
 | `kont` | struct | `src/dnr_regex.c:536` | `` |
@@ -248,24 +249,26 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `xh_group_take` | function | `src/ext_host.c:287` | `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap)` |
 | `xh_host` | struct | `src/ext_host.c:29` | `` |
 | `xh_msg` | struct | `src/ext_host.c:27` | `` |
-| `XM_URL_JSON` | macro | `src/ext_msg.c:181` | `#define XM_URL_JSON` |
-| `deliver` | function | `src/ext_msg.c:144` | `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n, ...` |
+| `XM_URL_JSON` | macro | `src/ext_msg.c:196` | `#define XM_URL_JSON` |
+| `deliver` | function | `src/ext_msg.c:159` | `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n, ...` |
 | `drop_where` | function | `src/ext_msg.c:85` | `static size_t drop_where(xm_router *x, int bg, uint32_t uid, uint16_t ext, xm_req *out, size_t cap)` |
-| `json_str` | function | `src/ext_msg.c:163` | `static size_t json_str(const char *s, char *out, size_t cap)` |
+| `free_port` | function | `src/ext_msg.c:135` | `static xm_port *free_port(xm_router *x)` |
+| `json_str` | function | `src/ext_msg.c:178` | `static size_t json_str(const char *s, char *out, size_t cap)` |
 | `kind_ok` | function | `src/ext_msg.c:11` | `static int kind_ok(char k)` |
-| `port_of_bg` | function | `src/ext_msg.c:129` | `static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t id)` |
+| `port_of_bg` | function | `src/ext_msg.c:129` | `static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t key)` |
 | `port_of_window` | function | `src/ext_msg.c:123` | `static xm_port *port_of_window(xm_router *x, uint32_t uid, uint16_t ext, uint64_t local)` |
-| `sender_json` | function | `src/ext_msg.c:184` | `static size_t sender_json(const xm_sender *s, char *out, size_t cap)` |
+| `sender_json` | function | `src/ext_msg.c:199` | `static size_t sender_json(const xm_sender *s, char *out, size_t cap)` |
+| `tab_prefix` | function | `src/ext_msg.c:141` | `static uint64_t tab_prefix(const char *j, size_t jl, size_t *rest)` |
 | `xm_bg_gone` | function | `src/ext_msg.c:112` | `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)` |
 | `xm_close` | function | `src/ext_msg.c:72` | `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out)` |
-| `xm_delivery_free` | function | `src/ext_msg.c:278` | `void xm_delivery_free(xm_delivery *d)` |
+| `xm_delivery_free` | function | `src/ext_msg.c:301` | `void xm_delivery_free(xm_delivery *d)` |
 | `xm_format` | function | `src/ext_msg.c:36` | `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap)` |
-| `xm_from_bg` | function | `src/ext_msg.c:234` | `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)` |
-| `xm_from_window` | function | `src/ext_msg.c:192` | `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,    ...` |
+| `xm_from_bg` | function | `src/ext_msg.c:250` | `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)` |
+| `xm_from_window` | function | `src/ext_msg.c:207` | `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,    ...` |
 | `xm_gone` | function | `src/ext_msg.c:107` | `size_t xm_gone(xm_router *x, uint32_t uid, xm_req *out, size_t cap)` |
 | `xm_init` | function | `src/ext_msg.c:47` | `void xm_init(xm_router *x)` |
-| `xm_live` | function | `src/ext_msg.c:135` | `size_t xm_live(const xm_router *x)` |
-| `xm_notice` | function | `src/ext_msg.c:269` | `int xm_notice(const xm_req *q, xm_delivery *out)` |
+| `xm_live` | function | `src/ext_msg.c:150` | `size_t xm_live(const xm_router *x)` |
+| `xm_notice` | function | `src/ext_msg.c:292` | `int xm_notice(const xm_req *q, xm_delivery *out)` |
 | `xm_open` | function | `src/ext_msg.c:51` | `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local,   ...` |
 | `xm_parse` | function | `src/ext_msg.c:13` | `int xm_parse(const char *d, size_t len, xm_parsed *out)` |
 | `xm_ports_live` | function | `src/ext_msg.c:116` | `size_t xm_ports_live(const xm_router *x)` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p12.md](SYMBOLS_p12.md)
 | `hl_font_fetch` | function | `src/freedom.c:728` | `static int hl_font_fetch(void *vctx, const char *url,                          int *out_status, c...` |
 | `hl_font_stash` | struct | `src/freedom.c:670` | `` |
 | `hl_font_stash_free` | function | `src/freedom.c:678` | `static void hl_font_stash_free(hl_font_stash *s)` |
-| `hl_frame_top_msg` | function | `src/freedom.c:223` | `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)` |
-| `hl_frames` | struct | `src/freedom.c:218` | `` |
-| `is_blank_text` | function | `src/freedom.c:333` | `static int is_blank_text(const char *s)` |
 
 Next: [SYMBOLS_p14.md](SYMBOLS_p14.md)

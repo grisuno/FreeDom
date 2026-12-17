@@ -170,14 +170,14 @@ Depends on: `gui/bui_shared.h`
 - `draw_findbar` (function) `gui/bui_events.c:663` `static void draw_findbar(cairo_t *cr, browser_window *w)` -- double ry = top + UI_OMNI_ROW_H * (double)i; if (i == w->omni_sel) { set_rgb(cr, th->btn_hover_bg)...
 - `paint` (function) `gui/bui_events.c:678` `static void paint(browser_window *w)`
 - `redraw` (function) `gui/bui_events.c:783` `void redraw(browser_window *w)`
-- `wm_base_ping` (function) `gui/bui_events.c:833` `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)`
-- `xdg_surface_configure` (function) `gui/bui_events.c:839` `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)`
-- `toplevel_configure` (function) `gui/bui_events.c:847` `static void toplevel_configure(void *data, struct xdg_toplevel *t,
+- `wm_base_ping` (function) `gui/bui_events.c:837` `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)`
+- `xdg_surface_configure` (function) `gui/bui_events.c:843` `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)`
+- `toplevel_configure` (function) `gui/bui_events.c:851` `static void toplevel_configure(void *data, struct xdg_toplevel *t,
                               ...`
-- `resizes` (function) `gui/bui_events.c:855` `* when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);`
-- `wl_array_for_each` (function) `gui/bui_events.c:863` `wl_array_for_each(st, states)`
-- `toplevel_close` (function) `gui/bui_events.c:869` `static void toplevel_close(void *data, struct xdg_toplevel *t)`
-- `deco_configure` (function) `gui/bui_events.c:878` `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)`
+- `resizes` (function) `gui/bui_events.c:859` `* when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);`
+- `wl_array_for_each` (function) `gui/bui_events.c:867` `wl_array_for_each(st, states)`
+- `toplevel_close` (function) `gui/bui_events.c:873` `static void toplevel_close(void *data, struct xdg_toplevel *t)`
+- `deco_configure` (function) `gui/bui_events.c:882` `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)`
 
 ## gui/bui_export.c
 Depends on: `gui/bui_shared.h`

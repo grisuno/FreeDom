@@ -53,7 +53,7 @@ int xm_parse(const char *d, size_t len, xm_parsed *out)
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_parse`](#xm_parse) (include/ext_msg.h:32).
+> **Inherited:** Documentation from [`xm_parse`](#xm_parse) (include/ext_msg.h:33).
 
 *Called by:* [`xm_from_bg`](#xm_from_bg), [`xm_from_window`](#xm_from_window)
 
@@ -86,7 +86,7 @@ Returns the length, or 0 when it does not fit or an argument is invalid.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`xm_format`](#xm_format) (include/ext_msg.h:36).
+> **Inherited:** Documentation from [`xm_format`](#xm_format) (include/ext_msg.h:37).
 
 *Calls:* [`memcpy`](src.wamr_glue.c.md#memcpy)
 
@@ -135,7 +135,7 @@ Opens a request and returns its parent id (> 0), or 0 when the table is full or 
 
 **Returns:** `uint64_t`
 
-> **Inherited:** Documentation from [`xm_open`](#xm_open) (include/ext_msg.h:69).
+> **Inherited:** Documentation from [`xm_open`](#xm_open) (include/ext_msg.h:73).
 
 *Called by:* [`xm_from_bg`](#xm_from_bg), [`xm_from_window`](#xm_from_window)
 
@@ -167,7 +167,7 @@ Closes request id when `replier_uid` (XM_BG_UID for a background) answering for 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_close`](#xm_close) (include/ext_msg.h:75).
+> **Inherited:** Documentation from [`xm_close`](#xm_close) (include/ext_msg.h:79).
 
 *Called by:* [`xm_from_bg`](#xm_from_bg), [`xm_from_window`](#xm_from_window)
 
@@ -221,7 +221,7 @@ The background of ext is gone (crashed, failed to load): same as xm_gone for it.
 
 **Returns:** `size_t`
 
-> **Inherited:** Documentation from [`xm_bg_gone`](#xm_bg_gone) (include/ext_msg.h:83).
+> **Inherited:** Documentation from [`xm_bg_gone`](#xm_bg_gone) (include/ext_msg.h:87).
 
 ---
 
@@ -249,7 +249,7 @@ size_t xm_ports_live(const xm_router *x)
 
 ### `xm_live`
 
-`function` | [src/ext_msg.c:135](../../src/ext_msg.c#L135)
+`function` | [src/ext_msg.c:150](../../src/ext_msg.c#L150)
 
 ```c
 size_t xm_live(const xm_router *x)
@@ -269,7 +269,7 @@ size_t xm_live(const xm_router *x)
 
 ### `xm_from_window`
 
-`function` | [src/ext_msg.c:192](../../src/ext_msg.c#L192)
+`function` | [src/ext_msg.c:207](../../src/ext_msg.c#L207)
 
 ```c
 int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out)
@@ -292,7 +292,7 @@ Returns 1 with *out filled, or 0 when the message is dropped. A request the tabl
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_from_window`](#xm_from_window) (include/ext_msg.h:112).
+> **Inherited:** Documentation from [`xm_from_window`](#xm_from_window) (include/ext_msg.h:116).
 
 *Calls:* [`xm_close`](#xm_close), [`xm_open`](#xm_open), [`xm_parse`](#xm_parse)
 
@@ -302,7 +302,7 @@ Returns 1 with *out filled, or 0 when the message is dropped. A request the tabl
 
 ### `xm_from_bg`
 
-`function` | [src/ext_msg.c:234](../../src/ext_msg.c#L234)
+`function` | [src/ext_msg.c:250](../../src/ext_msg.c#L250)
 
 ```c
 int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)
@@ -324,7 +324,7 @@ Same contract.
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_from_bg`](#xm_from_bg) (include/ext_msg.h:116).
+> **Inherited:** Documentation from [`xm_from_bg`](#xm_from_bg) (include/ext_msg.h:120).
 
 *Calls:* [`xm_close`](#xm_close), [`xm_open`](#xm_open), [`xm_parse`](#xm_parse)
 
@@ -334,7 +334,7 @@ Same contract.
 
 ### `xm_notice`
 
-`function` | [src/ext_msg.c:269](../../src/ext_msg.c#L269)
+`function` | [src/ext_msg.c:292](../../src/ext_msg.c#L292)
 
 ```c
 int xm_notice(const xm_req *q, xm_delivery *out)
@@ -351,7 +351,7 @@ The notice for what xm_gone/xm_bg_gone closed: "x" (no answer) to whoever asked 
 
 **Returns:** `int`
 
-> **Inherited:** Documentation from [`xm_notice`](#xm_notice) (include/ext_msg.h:120).
+> **Inherited:** Documentation from [`xm_notice`](#xm_notice) (include/ext_msg.h:124).
 
 ---
 
@@ -359,7 +359,7 @@ The notice for what xm_gone/xm_bg_gone closed: "x" (no answer) to whoever asked 
 
 ### `xm_delivery_free`
 
-`function` | [src/ext_msg.c:278](../../src/ext_msg.c#L278)
+`function` | [src/ext_msg.c:301](../../src/ext_msg.c#L301)
 
 ```c
 void xm_delivery_free(xm_delivery *d)
@@ -379,7 +379,7 @@ void xm_delivery_free(xm_delivery *d)
 
 ### `XM_URL_JSON`
 
-`macro` | [src/ext_msg.c:181](../../src/ext_msg.c#L181)
+`macro` | [src/ext_msg.c:196](../../src/ext_msg.c#L196)
 
 ```c
 #define XM_URL_JSON

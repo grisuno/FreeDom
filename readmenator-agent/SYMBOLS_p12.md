@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `expand_backdrop_filter` | function | `src/css_internal.h:406` | `int expand_backdrop_filter(const char *val, css_decl *dst, int cap);` |
 | `expand_background` | function | `src/css_internal.h:293` | `int expand_background(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t...` |
 | `expand_background_layer` | function | `src/css_internal.h:354` | `int expand_background_layer(const char *val, css_decl *dst, int cap);` |
 | `expand_bg_image` | function | `src/css_internal.h:291` | `int expand_bg_image(const char *val, css_decl *dst, int cap, char (*urltab)[CSS_URL_MAX], size_t *nurl, size_t urlcap);` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p11.md](SYMBOLS_p11.md)
 | `has_bit` | function | `src/dnr_regex.c:74` | `static int has_bit(const cls *c, int b)` |
 | `has_literal` | function | `src/dnr_regex.c:487` | `static int has_literal(const drx *r, const unsigned char *t, size_t len)` |
 | `has_run` | function | `src/dnr_regex.c:478` | `static int has_run(const drx *r, const char *lit, size_t ln, const unsigned char *t, size_t len)` |
-| `hexv` | function | `src/dnr_regex.c:90` | `static int hexv(char c)` |
 
 Next: [SYMBOLS_p13.md](SYMBOLS_p13.md)

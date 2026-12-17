@@ -51,7 +51,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
         uint16_t ext = (uint16_t)(v & 1u);
         char msg[64];
         uint64_t num = (v >> 1) % 8u;   /* small ids so replies hit live requests */
+        if (d[i + 2] & 0x80) num += XM_BG_KEY_BASE;   /* tabs.connect names */
         if (k == 't') snprintf(msg, sizeof msg, "t\t%llu\t%u\t\"p\"", (unsigned long long)num, uid);
+        else if (k == 'o' && op == 1) snprintf(msg, sizeof msg, "o\t%llu\t%u\t\"n\"", (unsigned long long)num, uid);
         else snprintf(msg, sizeof msg, "%c\t%llu\t%s", k, (unsigned long long)num, (v & 0x80) ? "1" : "{}");
         xm_delivery dl;
         memset(&dl, 0, sizeof dl);
@@ -80,7 +82,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
                     q->open = 0;
                 }
             } else if (k == 'o') {
-                if (pwin(uid, ext, num) != NULL) assert(!got);
+                if (num >= XM_BG_KEY_BASE || pwin(uid, ext, num) != NULL) assert(!got);
                 else {
                     assert(got);
                     xm_parsed p;
@@ -88,6 +90,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
                     if (dl.to_bg) {
                         assert(p.kind == 'o' && dl.ext == ext && pbg(ext, p.n) == NULL);
                         assert(nps < sizeof ps / sizeof ps[0]);
+                        assert(p.n < XM_BG_KEY_BASE);
                         ps[nps++] = (pshadow){ p.n, num, uid, ext, 1 };
                     } else {
                         assert(p.kind == 'd' && dl.uid == uid && p.n == num && plive() >= XM_MAX_PORTS);
@@ -127,6 +130,21 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n) {
                     sh[nsh++] = (shadow){ p.n, num, 0, uid, ext, 1 };
                 } else {
                     assert(p.kind == 'x' && p.n == num && live() >= XM_MAX_PENDING);
+                }
+            } else if (k == 'o') {   /* tabs.connect */
+                if (num < XM_BG_KEY_BASE || pbg(ext, num) != NULL) assert(!got);
+                else {
+                    assert(got);
+                    xm_parsed p;
+                    assert(xm_parse(dl.data, dl.len, &p) == 0);
+                    if (!dl.to_bg) {
+                        assert(p.kind == 'o' && dl.uid == uid && dl.ext == ext && p.n > XM_BG_KEY_BASE);
+                        assert(pwin(uid, ext, p.n) == NULL);
+                        assert(nps < sizeof ps / sizeof ps[0]);
+                        ps[nps++] = (pshadow){ num, p.n, uid, ext, 1 };
+                    } else {
+                        assert(p.kind == 'd' && p.n == num && plive() >= XM_MAX_PORTS);
+                    }
                 }
             } else if (k == 'p' || k == 'd') {
                 pshadow *q = pbg(ext, num);

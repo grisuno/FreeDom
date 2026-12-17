@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p23.md](SYMBOLS_p23.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_modern_globals_do_not_throw` | function | `tests/test_js_dom.c:324` | `static void test_modern_globals_do_not_throw(void **state)` |
+| `test_mouse_add_event_listener_fires` | function | `tests/test_js_dom.c:1874` | `static void test_mouse_add_event_listener_fires(void **state)` |
+| `test_mouse_mousemove_sees_coords` | function | `tests/test_js_dom.c:1907` | `static void test_mouse_mousemove_sees_coords(void **state)` |
+| `test_mouse_multi_event_fires` | function | `tests/test_js_dom.c:1924` | `static void test_mouse_multi_event_fires(void **state)` |
 | `test_mouse_no_handler_allows_default` | function | `tests/test_js_dom.c:1974` | `static void test_mouse_no_handler_allows_default(void **state)` |
 | `test_mouse_null_args` | function | `tests/test_js_dom.c:1981` | `static void test_mouse_null_args(void **state)` |
 | `test_mouse_onmouseout_fires` | function | `tests/test_js_dom.c:1891` | `static void test_mouse_onmouseout_fires(void **state)` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p23.md](SYMBOLS_p23.md)
 | `test_harden_blocks_exec_mmap` | function | `tests/test_os_sandbox.c:202` | `static void test_harden_blocks_exec_mmap(void **state)` |
 | `test_harden_blocks_exec_mprotect` | function | `tests/test_os_sandbox.c:222` | `static void test_harden_blocks_exec_mprotect(void **state)` |
 | `test_harden_decoder_soft_open` | function | `tests/test_os_sandbox.c:97` | `static void test_harden_decoder_soft_open(void **state)` |
-| `test_harden_errno_denies_with_eperm` | function | `tests/test_os_sandbox.c:152` | `static void test_harden_errno_denies_with_eperm(void **state)` |
-| `test_harden_kills_denied_syscall` | function | `tests/test_os_sandbox.c:79` | `static void test_harden_kills_denied_syscall(void **state)` |
-| `test_harden_kills_io_uring_setup` | function | `tests/test_os_sandbox.c:170` | `static void test_harden_kills_io_uring_setup(void **state)` |
-| `test_helper_denylist` | function | `tests/test_os_sandbox.c:411` | `static void test_helper_denylist(void **state)` |
 
 Next: [SYMBOLS_p25.md](SYMBOLS_p25.md)

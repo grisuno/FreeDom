@@ -3,6 +3,9 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `hl_frame_top_msg` | function | `src/freedom.c:223` | `static void hl_frame_top_msg(void *ctx, const char *data, size_t len)` |
+| `hl_frames` | struct | `src/freedom.c:218` | `` |
+| `is_blank_text` | function | `src/freedom.c:333` | `static int is_blank_text(const char *s)` |
 | `is_http_url` | function | `src/freedom.c:94` | `static int is_http_url(const char *s)` |
 | `is_https_url` | function | `src/freedom.c:90` | `static int is_https_url(const char *s)` |
 | `is_overlay_http` | function | `src/freedom.c:99` | `static int is_overlay_http(const char *s)` |
@@ -493,8 +496,5 @@ Previous: [SYMBOLS_p13.md](SYMBOLS_p13.md)
 | `m_precedes` | function | `src/js_dom.c:198` | `static JSValue m_precedes(JSContext *ctx, JSValueConst this_val,                           int ar...` |
 | `m_query_selector` | function | `src/js_dom.c:501` | `static JSValue m_query_selector(JSContext *ctx, JSValueConst this_val,                           ...` |
 | `m_query_selector_all` | function | `src/js_dom.c:528` | `static JSValue m_query_selector_all(JSContext *ctx, JSValueConst this_val,                       ...` |
-| `m_rect` | function | `src/js_dom.c:426` | `static JSValue m_rect(JSContext *ctx, JSValueConst this_val, int argc, JSValueConst *argv)` |
-| `m_remove_attribute` | function | `src/js_dom.c:355` | `static JSValue m_remove_attribute(JSContext *ctx, JSValueConst this_val,                         ...` |
-| `m_remove_child` | function | `src/js_dom.c:330` | `static JSValue m_remove_child(JSContext *ctx, JSValueConst this_val,                             ...` |
 
 Next: [SYMBOLS_p15.md](SYMBOLS_p15.md)

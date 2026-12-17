@@ -45,7 +45,7 @@ flowchart TB
     subgraph lane_5["Tier 6"]
         direction LR
         n_c4["src: secure_fetch<br/>32 files, 551 symbols<br/>Core / utility"]:::cycle
-        n_c6["include: ext_api<br/>27 files, 620 symbols<br/>Core / utility"]:::cycle
+        n_c6["include: ext_api<br/>27 files, 623 symbols<br/>Core / utility"]:::cycle
         n_c10["src: mse_player<br/>18 files, 261 symbols<br/>Core / utility"]:::cycle
         n_c21["include: subreq_batch<br/>2 files, 37 symbols<br/>Core / utility"]:::default
         n_c20["include: sha2<br/>2 files, 21 symbols<br/>Core / utility"]:::default

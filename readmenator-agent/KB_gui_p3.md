@@ -223,23 +223,23 @@ Previous: [KB_gui_p2.md](KB_gui_p2.md)
   - `has_live_popup` (function, line 624) `static int has_live_popup(const browser_window *w, uint32_t uid)`
   - `win_background_ticks` (function, line 633) `int win_background_ticks(browser_window *w, uint64_t now)`
   - `win_drain` (function, line 652) `void win_drain(browser_window *w)`
-  - `focus_follow_page` (function, line 679) `void focus_follow_page(browser_window *w, dom_node_id node)`
-  - `apply_click_result` (function, line 695) `int apply_click_result(browser_window *w, tab_page *page)`
-  - `control_of_node` (function, line 774) `static const rd_block *control_of_node(const browser_window *w, int node, int type)`
-  - `form_has_password` (function, line 782) `static int form_has_password(const browser_window *w, int node)`
-  - `input_pump` (function, line 792) `void input_pump(browser_window *w)`
-  - `input_post` (function, line 802) `void input_post(browser_window *w, iq_item *it)`
-  - `input_default` (function, line 810) `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)`
-  - `key_wait_step` (function, line 847) `int key_wait_step(browser_window *w, uint64_t now)`
-  - `on_tab_async` (function, line 863) `void on_tab_async(browser_window *w)`
-  - `settle_page` (function, line 903) `void settle_page(browser_window *w)`
-  - `input_at_point` (function, line 999) `const rd_block *input_at_point(browser_window *w, double px, double py)`
-  - `GET` (function, line 1028) `* the network under weaker rules than a GET (Zero Trust). */
+  - `focus_follow_page` (function, line 681) `void focus_follow_page(browser_window *w, dom_node_id node)`
+  - `apply_click_result` (function, line 697) `int apply_click_result(browser_window *w, tab_page *page)`
+  - `control_of_node` (function, line 776) `static const rd_block *control_of_node(const browser_window *w, int node, int type)`
+  - `form_has_password` (function, line 784) `static int form_has_password(const browser_window *w, int node)`
+  - `input_pump` (function, line 794) `void input_pump(browser_window *w)`
+  - `input_post` (function, line 804) `void input_post(browser_window *w, iq_item *it)`
+  - `input_default` (function, line 812) `static int input_default(browser_window *w, const iq_item *it, int prevented, int navigated)`
+  - `key_wait_step` (function, line 849) `int key_wait_step(browser_window *w, uint64_t now)`
+  - `on_tab_async` (function, line 865) `void on_tab_async(browser_window *w)`
+  - `settle_page` (function, line 905) `void settle_page(browser_window *w)`
+  - `input_at_point` (function, line 1001) `const rd_block *input_at_point(browser_window *w, double px, double py)`
+  - `GET` (function, line 1030) `* the network under weaker rules than a GET (Zero Trust). */
 void do_submit_post(browser_window *...`
   - `load` (function, line 64) `* without a load (spec/anchor.md);`
   - `sf_ws_url_check` (function, line 210) `&& sf_ws_url_check(op->data) == SF_OK && rp_host_of(op->data, host, sizeof host) == 0 &&...`
   - `more` (function, line 651) `* more (a reply, a close);`
-  - `vcl_layout` (function, line 921) `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
+  - `vcl_layout` (function, line 923) `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);`
   - `_GNU_SOURCE` (macro, line 6) `#define _GNU_SOURCE`
 - Depends on: `gui/bui_shared.h`
 

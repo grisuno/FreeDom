@@ -65,7 +65,7 @@ Previous: [INDEX.md](INDEX.md)
 | `tests/test_download.c` | - | tests | 21 | 0 |
 | `tests/test_exact_key.c` | - | tests | 6 | 0 |
 | `tests/test_ext_api.c` | call: #include <string.h> #include <cmocka.h> #include "ext_api.h" static const char MANIFEST[]... | tests | 12 | 0 |
-| `tests/test_ext_msg.c` | win: /* a tab that owes an answer goes away: the bg hears "x" assert_int_equal(xm_from_bg(&x, 2... | tests | 7 | 0 |
+| `tests/test_ext_msg.c` | win: /* a tab that owes an answer goes away: the bg hears "x" assert_int_equal(xm_from_bg(&x, 2... | tests | 8 | 0 |
 | `tests/test_ext_persist.c` | only_file: static int setup(void **state) { (void)state; strcpy(g_dir... | tests | 7 | 0 |
 | `tests/test_fb_cmdline.c` | - | tests | 7 | 0 |
 | `tests/test_fb_panes.c` | test_net_pane_shows_timing_and_headers: assert_int_equal(fbp_expr(FBP_CONSOLE, "", 0, out... | tests | 11 | 0 |

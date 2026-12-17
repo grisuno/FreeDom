@@ -3,6 +3,7 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `msp_new` | function | `include/mse_player.h:24` | `msp_hub *msp_new(int audio);` |
 | `msp_next_ms` | function | `include/mse_player.h:39` | `int msp_next_ms(msp_hub *h);` |
 | `msp_ref` | function | `include/mse_player.h:25` | `msp_hub *msp_ref(msp_hub *h);` |
 | `msp_request` | function | `include/mse_player.h:34` | `void msp_request(msp_hub *h, const mw_req *q, mw_rep *rep);` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p7.md](SYMBOLS_p7.md)
 | `sf_accept_language_or_default` | function | `include/secure_fetch.h:281` | `const char *sf_accept_language_or_default(const char *lang);` |
 | `sf_chain_info` | struct | `include/secure_fetch.h:68` | `` |
 | `sf_config` | struct | `include/secure_fetch.h:87` | `` |
-| `sf_cookie_line_matches` | function | `include/secure_fetch.h:268` | `int sf_cookie_line_matches(const char *line, const char *host, const char *path, long now, char *out, size_t outsz);` |
 
 Next: [SYMBOLS_p9.md](SYMBOLS_p9.md)

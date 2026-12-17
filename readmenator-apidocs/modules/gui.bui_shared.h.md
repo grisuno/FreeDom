@@ -8015,7 +8015,7 @@ void ext_window_gone(browser_window *w, uint32_t uid);
 | `w` | `browser_window *` |  |  |
 | `uid` | `uint32_t` |  |  |
 
-*Called by:* [`close_page_worker`](gui.bui_fetch.c.md#close_page_worker), [`uitab_close`](gui.bui_tabs.c.md#uitab_close)
+*Called by:* [`close_page_worker`](gui.bui_fetch.c.md#close_page_worker), [`win_drain`](gui.bui_nav.c.md#win_drain), [`uitab_close`](gui.bui_tabs.c.md#uitab_close)
 
 ---
 

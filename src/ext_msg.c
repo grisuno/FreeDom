@@ -89,7 +89,7 @@ static size_t drop_where(xm_router *x, int bg, uint32_t uid, uint16_t ext, xm_re
         xm_port *p = &x->p[i];
         if (p->id == 0 || (bg ? p->ext != ext : p->uid != uid)) continue;
         if (out != NULL && k < cap)
-            out[k++] = (xm_req){ p->id, p->local, bg ? XM_BG_UID : p->uid, bg ? p->uid : XM_BG_UID, p->ext, XM_PORT };
+            out[k++] = (xm_req){ p->bgkey, p->local, bg ? XM_BG_UID : p->uid, bg ? p->uid : XM_BG_UID, p->ext, XM_PORT };
         memset(p, 0, sizeof *p);
     }
     for (size_t i = 0; i < XM_MAX_PENDING; ++i) {
@@ -126,10 +126,25 @@ static xm_port *port_of_window(xm_router *x, uint32_t uid, uint16_t ext, uint64_
     return NULL;
 }
 
-static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t id) {
+static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t key) {
     for (size_t i = 0; i < XM_MAX_PORTS; ++i)
-        if (x->p[i].id == id && id != 0 && x->p[i].ext == ext) return &x->p[i];
+        if (x->p[i].id != 0 && x->p[i].bgkey == key && x->p[i].ext == ext) return &x->p[i];
     return NULL;
+}
+
+static xm_port *free_port(xm_router *x) {
+    for (size_t i = 0; i < XM_MAX_PORTS; ++i) if (x->p[i].id == 0) return &x->p[i];
+    return NULL;
+}
+
+/* "<tabId>\t<rest>": the tab (0 = malformed) and where rest starts. */
+static uint64_t tab_prefix(const char *j, size_t jl, size_t *rest) {
+    size_t i = 0;
+    uint64_t tab = 0;
+    while (i < jl && i < 11 && j[i] >= '0' && j[i] <= '9') tab = tab * 10u + (uint64_t)(j[i++] - '0');
+    if (i == 0 || i >= jl || j[i] != '\t' || tab > 0xffffffffull || jl - i - 1 == 0) return 0;
+    *rest = i + 1;
+    return tab;
 }
 
 size_t xm_live(const xm_router *x) {
@@ -207,19 +222,20 @@ int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d
         return deliver(out, 1, XM_BG_UID, ext, 'm', id, snd, sl, m.json, m.json_len);
     }
     if (m.kind == 'o') {
-        if (port_of_window(x, s->uid, ext, m.n) != NULL) return 0;
+        /* names from XM_BG_KEY_BASE up are the parent's, for ports a background opens */
+        if (m.n >= XM_BG_KEY_BASE || port_of_window(x, s->uid, ext, m.n) != NULL) return 0;
         char snd[XM_URL_JSON + 96];
         size_t sl = sender_json(s, snd, sizeof snd);
-        xm_port *p = NULL;
-        for (size_t i = 0; sl != 0 && i < XM_MAX_PORTS && p == NULL; ++i) if (x->p[i].id == 0) p = &x->p[i];
-        if (p == NULL || x->next >= XM_MAX_ID) return deliver(out, 0, s->uid, ext, 'd', m.n, "0", 1, NULL, 0);
-        *p = (xm_port){ ++x->next, m.n, s->uid, ext };
-        return deliver(out, 1, XM_BG_UID, ext, 'o', p->id, snd, sl, m.json, m.json_len);
+        xm_port *p = sl != 0 ? free_port(x) : NULL;
+        if (p == NULL || x->next >= XM_BG_KEY_BASE - 1u) return deliver(out, 0, s->uid, ext, 'd', m.n, "0", 1, NULL, 0);
+        ++x->next;
+        *p = (xm_port){ x->next, m.n, x->next, s->uid, ext };
+        return deliver(out, 1, XM_BG_UID, ext, 'o', p->bgkey, snd, sl, m.json, m.json_len);
     }
     if (m.kind == 'p' || m.kind == 'd') {
         xm_port *p = port_of_window(x, s->uid, ext, m.n);
         if (p == NULL) return 0;
-        uint64_t id = p->id;
+        uint64_t id = p->bgkey;
         if (m.kind == 'd') { memset(p, 0, sizeof *p); return deliver(out, 1, XM_BG_UID, ext, 'd', id, "0", 1, NULL, 0); }
         return deliver(out, 1, XM_BG_UID, ext, 'p', id, m.json, m.json_len, NULL, 0);
     }
@@ -253,15 +269,22 @@ int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_deliver
     if (m.kind == 't') {
         /* json = "<tabId>\t<json>" */
         size_t i = 0;
-        uint64_t tab = 0;
-        while (i < m.json_len && i < 11 && m.json[i] >= '0' && m.json[i] <= '9')
-            tab = tab * 10u + (uint64_t)(m.json[i++] - '0');
-        if (i == 0 || i >= m.json_len || m.json[i] != '\t' || tab == 0 || tab > 0xffffffffull
-            || m.json_len - i - 1 == 0 || m.json_len - i - 1 > XM_MAX_MSG)
-            return deliver(out, 1, XM_BG_UID, ext, 'x', m.n, "0", 1, NULL, 0);
+        uint64_t tab = tab_prefix(m.json, m.json_len, &i);
+        if (tab == 0 || m.json_len - i > XM_MAX_MSG) return deliver(out, 1, XM_BG_UID, ext, 'x', m.n, "0", 1, NULL, 0);
         uint64_t id = xm_open(x, XM_TO_TAB, XM_BG_UID, (uint32_t)tab, m.n, ext);
         if (id == 0) return deliver(out, 1, XM_BG_UID, ext, 'x', m.n, "0", 1, NULL, 0);
-        return deliver(out, 0, (uint32_t)tab, ext, 't', id, m.json + i + 1, m.json_len - i - 1, NULL, 0);
+        return deliver(out, 0, (uint32_t)tab, ext, 't', id, m.json + i, m.json_len - i, NULL, 0);
+    }
+    if (m.kind == 'o') {
+        /* tabs.connect: json = "<tabId>\t<name JSON>", the key is the background's own name */
+        if (m.n < XM_BG_KEY_BASE || port_of_bg(x, ext, m.n) != NULL) return 0;
+        size_t i = 0;
+        uint64_t tab = tab_prefix(m.json, m.json_len, &i);
+        xm_port *p = (tab != 0 && m.json_len - i <= XM_MAX_MSG) ? free_port(x) : NULL;
+        if (p == NULL || x->next >= XM_BG_KEY_BASE - 1u) return deliver(out, 1, XM_BG_UID, ext, 'd', m.n, "0", 1, NULL, 0);
+        ++x->next;
+        *p = (xm_port){ x->next, XM_BG_KEY_BASE + x->next, m.n, (uint32_t)tab, ext };
+        return deliver(out, 0, p->uid, ext, 'o', p->local, "{}", 2, m.json + i, m.json_len - i);
     }
     return 0;
 }

@@ -7145,6 +7145,7 @@
 - [`xl_run`](modules/src.xfer_loop.c.md#xl_run) function in `src/xfer_loop.c`
 - [`xm_bg_gone`](modules/include.ext_msg.h.md#xm_bg_gone) function in `include/ext_msg.h`
 - [`xm_bg_gone`](modules/src.ext_msg.c.md#xm_bg_gone) function in `src/ext_msg.c`
+- [`XM_BG_KEY_BASE`](modules/include.ext_msg.h.md#xm_bg_key_base) macro in `include/ext_msg.h`
 - [`XM_BG_UID`](modules/include.ext_msg.h.md#xm_bg_uid) macro in `include/ext_msg.h`
 - [`xm_close`](modules/include.ext_msg.h.md#xm_close) function in `include/ext_msg.h`
 - [`xm_close`](modules/src.ext_msg.c.md#xm_close) function in `src/ext_msg.c`

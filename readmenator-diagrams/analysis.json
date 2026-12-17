@@ -1,7 +1,7 @@
 {
  "metadata": {
-  "generated_at": "2026-12-17T14:27:51.594392+00:00",
-  "source_tree_hash": "00bf70273ddbcce52fd5a60345d63ebbb855ade3c8b37b2ec664b43e8c206067",
+  "generated_at": "2026-12-17T14:56:00.893236+00:00",
+  "source_tree_hash": "5ed6f0dfa7ff09177b0a2f600e72ffe785fc01c04f7a6a15244e0508feb53c10",
   "repo_name": "freedom-0.0.3",
   "depth_level": 2,
   "depth_cap": 3,
@@ -689,7 +689,7 @@
   },
   "include/ext_msg.h": {
    "language": "h",
-   "symbols": 32
+   "symbols": 33
   },
   "include/ext_persist.h": {
    "language": "h",
@@ -1429,7 +1429,7 @@
   },
   "src/ext_msg.c": {
    "language": "c",
-   "symbols": 21
+   "symbols": 23
   },
   "src/ext_persist.c": {
    "language": "c",
@@ -2237,7 +2237,7 @@
   },
   "tests/test_ext_msg.c": {
    "language": "c",
-   "symbols": 7
+   "symbols": 8
   },
   "tests/test_ext_persist.c": {
    "language": "c",
@@ -3237,7 +3237,7 @@
    "file_path": "fuzz/fuzz_ext_msg.c",
    "qualified_name": "fuzz/fuzz_ext_msg.c::LLVMFuzzerTestOneInput",
    "start_line": 42,
-   "end_line": 171,
+   "end_line": 189,
    "type": "FUNCTION",
    "content_hash": "efd514def329416f"
   },
@@ -6173,65 +6173,65 @@
    "file_path": "gui/bui_events.c",
    "qualified_name": "gui/bui_events.c::redraw",
    "start_line": 783,
-   "end_line": 832,
+   "end_line": 836,
    "type": "FUNCTION",
    "content_hash": "837c5d2b549b79c8"
   },
   "gui/bui_events.c|gui/bui_events.c::wm_base_ping": {
    "file_path": "gui/bui_events.c",
    "qualified_name": "gui/bui_events.c::wm_base_ping",
-   "start_line": 833,
-   "end_line": 838,
+   "start_line": 837,
+   "end_line": 842,
    "type": "FUNCTION",
-   "content_hash": "2bf43de71c180d56"
+   "content_hash": "959401470dc4d244"
   },
   "gui/bui_events.c|gui/bui_events.c::xdg_surface_configure": {
    "file_path": "gui/bui_events.c",
    "qualified_name": "gui/bui_events.c::xdg_surface_configure",
-   "start_line": 839,
-   "end_line": 846,
+   "start_line": 843,
+   "end_line": 850,
    "type": "FUNCTION",
-   "content_hash": "2e1d1c1b5cd39eed"
+   "content_hash": "9e49abe86c4b6d57"
   },
   "gui/bui_events.c|gui/bui_events.c::toplevel_configure": {
    "file_path": "gui/bui_events.c",
    "qualified_name": "gui/bui_events.c::toplevel_configure",
-   "start_line": 847,
-   "end_line": 854,
+   "start_line": 851,
+   "end_line": 858,
    "type": "FUNCTION",
-   "content_hash": "77365cf28a5f575d"
+   "content_hash": "d605fd797edb70bf"
   },
   "gui/bui_events.c|gui/bui_events.c::resizes": {
    "file_path": "gui/bui_events.c",
    "qualified_name": "gui/bui_events.c::resizes",
-   "start_line": 855,
-   "end_line": 862,
+   "start_line": 859,
+   "end_line": 866,
    "type": "FUNCTION",
-   "content_hash": "42b440d415f9576f"
+   "content_hash": "b97cbf401754527c"
   },
   "gui/bui_events.c|gui/bui_events.c::wl_array_for_each": {
    "file_path": "gui/bui_events.c",
    "qualified_name": "gui/bui_events.c::wl_array_for_each",
-   "start_line": 863,
-   "end_line": 868,
+   "start_line": 867,
+   "end_line": 872,
    "type": "FUNCTION",
-   "content_hash": "fd0ff7d47d1aa003"
+   "content_hash": "12565f4832028a54"
   },
   "gui/bui_events.c|gui/bui_events.c::toplevel_close": {
    "file_path": "gui/bui_events.c",
    "qualified_name": "gui/bui_events.c::toplevel_close",
-   "start_line": 869,
-   "end_line": 877,
+   "start_line": 873,
+   "end_line": 881,
    "type": "FUNCTION",
-   "content_hash": "310d6d7622c97377"
+   "content_hash": "e11b5f625c162e96"
   },
   "gui/bui_events.c|gui/bui_events.c::deco_configure": {
    "file_path": "gui/bui_events.c",
    "qualified_name": "gui/bui_events.c::deco_configure",
-   "start_line": 878,
-   "end_line": 884,
+   "start_line": 882,
+   "end_line": 888,
    "type": "FUNCTION",
-   "content_hash": "d7ec04e7bce53d6e"
+   "content_hash": "5c34adb31177c621"
   },
   "gui/bui_export.c|gui/bui_export.c::_GNU_SOURCE": {
    "file_path": "gui/bui_export.c",
@@ -10581,113 +10581,113 @@
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::win_drain",
    "start_line": 652,
-   "end_line": 678,
+   "end_line": 680,
    "type": "FUNCTION",
    "content_hash": "75b452d05ec3a743"
   },
   "gui/bui_nav.c|gui/bui_nav.c::focus_follow_page": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::focus_follow_page",
-   "start_line": 679,
-   "end_line": 694,
+   "start_line": 681,
+   "end_line": 696,
    "type": "FUNCTION",
-   "content_hash": "2fed25a7e0d65ef1"
+   "content_hash": "df38edf50f5751d7"
   },
   "gui/bui_nav.c|gui/bui_nav.c::apply_click_result": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::apply_click_result",
-   "start_line": 695,
-   "end_line": 773,
+   "start_line": 697,
+   "end_line": 775,
    "type": "FUNCTION",
-   "content_hash": "1ab18a043859db31"
+   "content_hash": "df2da02baa8fed83"
   },
   "gui/bui_nav.c|gui/bui_nav.c::control_of_node": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::control_of_node",
-   "start_line": 774,
-   "end_line": 781,
+   "start_line": 776,
+   "end_line": 783,
    "type": "FUNCTION",
-   "content_hash": "d68f7532aa6b7a05"
+   "content_hash": "5c2fa373a2e2eb94"
   },
   "gui/bui_nav.c|gui/bui_nav.c::form_has_password": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::form_has_password",
-   "start_line": 782,
-   "end_line": 791,
+   "start_line": 784,
+   "end_line": 793,
    "type": "FUNCTION",
-   "content_hash": "a92e58f0d8ffd18a"
+   "content_hash": "6cb42ba5e153e075"
   },
   "gui/bui_nav.c|gui/bui_nav.c::input_pump": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::input_pump",
-   "start_line": 792,
-   "end_line": 801,
+   "start_line": 794,
+   "end_line": 803,
    "type": "FUNCTION",
-   "content_hash": "4d9eb21350f21701"
+   "content_hash": "2644174d200ba6f5"
   },
   "gui/bui_nav.c|gui/bui_nav.c::input_post": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::input_post",
-   "start_line": 802,
-   "end_line": 809,
+   "start_line": 804,
+   "end_line": 811,
    "type": "FUNCTION",
-   "content_hash": "aa26bbfed74730f4"
+   "content_hash": "ff26d8bcc883c121"
   },
   "gui/bui_nav.c|gui/bui_nav.c::input_default": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::input_default",
-   "start_line": 810,
-   "end_line": 846,
+   "start_line": 812,
+   "end_line": 848,
    "type": "FUNCTION",
-   "content_hash": "8b653b6dec30c3da"
+   "content_hash": "65cf61602a810a96"
   },
   "gui/bui_nav.c|gui/bui_nav.c::key_wait_step": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::key_wait_step",
-   "start_line": 847,
-   "end_line": 862,
+   "start_line": 849,
+   "end_line": 864,
    "type": "FUNCTION",
-   "content_hash": "cd3cb0e5b1d63011"
+   "content_hash": "07b90a3c59b65b3e"
   },
   "gui/bui_nav.c|gui/bui_nav.c::on_tab_async": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::on_tab_async",
-   "start_line": 863,
-   "end_line": 902,
+   "start_line": 865,
+   "end_line": 904,
    "type": "FUNCTION",
-   "content_hash": "db40cb8020e8a591"
+   "content_hash": "475314504d64e817"
   },
   "gui/bui_nav.c|gui/bui_nav.c::settle_page": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::settle_page",
-   "start_line": 903,
-   "end_line": 920,
+   "start_line": 905,
+   "end_line": 922,
    "type": "FUNCTION",
-   "content_hash": "40635ee923626396"
+   "content_hash": "a5ddd18b2dd708e1"
   },
   "gui/bui_nav.c|gui/bui_nav.c::vcl_layout": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::vcl_layout",
-   "start_line": 921,
-   "end_line": 998,
+   "start_line": 923,
+   "end_line": 1000,
    "type": "FUNCTION",
-   "content_hash": "faf31437dfce8fc4"
+   "content_hash": "72dddaf66709ebfd"
   },
   "gui/bui_nav.c|gui/bui_nav.c::input_at_point": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::input_at_point",
-   "start_line": 999,
-   "end_line": 1027,
+   "start_line": 1001,
+   "end_line": 1029,
    "type": "FUNCTION",
-   "content_hash": "2a4ba6c2a595d4a2"
+   "content_hash": "d6b5cc43a15304c2"
   },
   "gui/bui_nav.c|gui/bui_nav.c::GET": {
    "file_path": "gui/bui_nav.c",
    "qualified_name": "gui/bui_nav.c::GET",
-   "start_line": 1028,
-   "end_line": 1056,
+   "start_line": 1030,
+   "end_line": 1058,
    "type": "FUNCTION",
-   "content_hash": "f76f9871a16d1963"
+   "content_hash": "28a45c10bec60f32"
   },
   "gui/bui_oof.c|gui/bui_oof.c::_GNU_SOURCE": {
    "file_path": "gui/bui_oof.c",
@@ -23437,201 +23437,209 @@
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::XM_MAX_GONE",
    "start_line": 20,
-   "end_line": 22,
+   "end_line": 20,
    "type": "FUNCTION",
    "content_hash": "ad11f8f2c3b22fb7"
+  },
+  "include/ext_msg.h|include/ext_msg.h::XM_BG_KEY_BASE": {
+   "file_path": "include/ext_msg.h",
+   "qualified_name": "include/ext_msg.h::XM_BG_KEY_BASE",
+   "start_line": 21,
+   "end_line": 23,
+   "type": "FUNCTION",
+   "content_hash": "7b4403bae5fe2e3b"
   },
   "include/ext_msg.h|include/ext_msg.h::kind": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::kind",
-   "start_line": 23,
-   "end_line": 23,
+   "start_line": 24,
+   "end_line": 24,
    "type": "FUNCTION",
-   "content_hash": "02ed5df1d4ef45b1"
+   "content_hash": "2ded56b3ab08078a"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_parsed": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_parsed",
-   "start_line": 23,
-   "end_line": 31,
+   "start_line": 24,
+   "end_line": 32,
    "type": "CLASS",
-   "content_hash": "783dd34eb29c65b6"
+   "content_hash": "0701fe4fc4a3970a"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_parse": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_parse",
-   "start_line": 32,
-   "end_line": 35,
+   "start_line": 33,
+   "end_line": 36,
    "type": "FUNCTION",
-   "content_hash": "f1d0dc8e081a8d28"
+   "content_hash": "7dc8bf7237e2aefb"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_format": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_format",
-   "start_line": 36,
-   "end_line": 40,
+   "start_line": 37,
+   "end_line": 41,
    "type": "FUNCTION",
-   "content_hash": "4993822a011931cf"
+   "content_hash": "54cc8344ad59fd57"
   },
   "include/ext_msg.h|include/ext_msg.h::id": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::id",
-   "start_line": 52,
-   "end_line": 52,
+   "start_line": 55,
+   "end_line": 55,
    "type": "FUNCTION",
-   "content_hash": "4148480bbc12c7b8"
+   "content_hash": "4b0dc16f6b77983f"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_req": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_req",
-   "start_line": 42,
-   "end_line": 51,
+   "start_line": 43,
+   "end_line": 54,
    "type": "CLASS",
-   "content_hash": "c98c4a6b71a0e1c5"
+   "content_hash": "c3f4886da4bbb70c"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_port": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_port",
-   "start_line": 52,
-   "end_line": 57,
+   "start_line": 55,
+   "end_line": 61,
    "type": "CLASS",
-   "content_hash": "261372d00230f7b0"
+   "content_hash": "277574f9cca5ed65"
   },
   "include/ext_msg.h|include/ext_msg.h::r": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::r",
-   "start_line": 58,
-   "end_line": 58,
+   "start_line": 62,
+   "end_line": 62,
    "type": "FUNCTION",
-   "content_hash": "e111790b25182892"
+   "content_hash": "68739ce0c6c69117"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_router": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_router",
-   "start_line": 59,
-   "end_line": 64,
+   "start_line": 63,
+   "end_line": 68,
    "type": "CLASS",
-   "content_hash": "673fb5aae788ccc7"
+   "content_hash": "d5ab93fe09a299c1"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_init": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_init",
-   "start_line": 65,
-   "end_line": 68,
+   "start_line": 69,
+   "end_line": 72,
    "type": "FUNCTION",
-   "content_hash": "329f9c20214b7fd0"
+   "content_hash": "1c59066109d47336"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_open": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_open",
-   "start_line": 69,
-   "end_line": 74,
+   "start_line": 73,
+   "end_line": 78,
    "type": "FUNCTION",
-   "content_hash": "be37d3a720bf9a6e"
+   "content_hash": "401185c47806de36"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_close": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_close",
-   "start_line": 75,
-   "end_line": 77,
+   "start_line": 79,
+   "end_line": 81,
    "type": "FUNCTION",
-   "content_hash": "f54c58e9fc137eb0"
+   "content_hash": "2489dcfec4e8084a"
   },
   "include/ext_msg.h|include/ext_msg.h::out": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::out",
-   "start_line": 78,
-   "end_line": 82,
+   "start_line": 82,
+   "end_line": 86,
    "type": "FUNCTION",
-   "content_hash": "157458ad147c013a"
+   "content_hash": "0a25fe0a16978a1f"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_bg_gone": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_bg_gone",
-   "start_line": 83,
-   "end_line": 84,
+   "start_line": 87,
+   "end_line": 88,
    "type": "FUNCTION",
-   "content_hash": "4e7e6304d283d7b0"
+   "content_hash": "72d4f905176a633a"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_live": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_live",
-   "start_line": 85,
-   "end_line": 85,
+   "start_line": 89,
+   "end_line": 89,
    "type": "FUNCTION",
-   "content_hash": "6625f4231ce0a8e9"
+   "content_hash": "e74c713e3c01fdf6"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_ports_live": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_ports_live",
-   "start_line": 86,
-   "end_line": 91,
+   "start_line": 90,
+   "end_line": 95,
    "type": "FUNCTION",
-   "content_hash": "f1ac1d5cd2ef9386"
+   "content_hash": "031be9d2bc980b81"
   },
   "include/ext_msg.h|include/ext_msg.h::to_bg": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::to_bg",
-   "start_line": 92,
-   "end_line": 92,
+   "start_line": 96,
+   "end_line": 96,
    "type": "FUNCTION",
-   "content_hash": "826082098025fea6"
+   "content_hash": "055e1f2e773e3f5b"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_delivery": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_delivery",
-   "start_line": 92,
-   "end_line": 100,
+   "start_line": 96,
+   "end_line": 104,
    "type": "CLASS",
-   "content_hash": "cdb145b65fe61676"
+   "content_hash": "fcca8747ef55ade2"
   },
   "include/ext_msg.h|include/ext_msg.h::uid": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::uid",
-   "start_line": 101,
-   "end_line": 101,
+   "start_line": 105,
+   "end_line": 105,
    "type": "FUNCTION",
-   "content_hash": "113a7679b86f31a3"
+   "content_hash": "0316f479b465ef06"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_sender": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_sender",
-   "start_line": 101,
-   "end_line": 111,
+   "start_line": 105,
+   "end_line": 115,
    "type": "CLASS",
-   "content_hash": "6039524d55385892"
+   "content_hash": "2701cc434e85dc9c"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_from_window": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_from_window",
-   "start_line": 112,
-   "end_line": 115,
+   "start_line": 116,
+   "end_line": 119,
    "type": "FUNCTION",
-   "content_hash": "4ad23f95394af113"
+   "content_hash": "81779457e79bc968"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_from_bg": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_from_bg",
-   "start_line": 116,
-   "end_line": 119,
+   "start_line": 120,
+   "end_line": 123,
    "type": "FUNCTION",
-   "content_hash": "656d614f89873029"
+   "content_hash": "9cc60bac6ccfee77"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_notice": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_notice",
-   "start_line": 120,
-   "end_line": 121,
+   "start_line": 124,
+   "end_line": 125,
    "type": "FUNCTION",
-   "content_hash": "a0ea7cb0f2ddb88a"
+   "content_hash": "224885cced3eba4e"
   },
   "include/ext_msg.h|include/ext_msg.h::xm_delivery_free": {
    "file_path": "include/ext_msg.h",
    "qualified_name": "include/ext_msg.h::xm_delivery_free",
-   "start_line": 122,
-   "end_line": 124,
+   "start_line": 126,
+   "end_line": 128,
    "type": "FUNCTION",
-   "content_hash": "c8fef3e8d8ec6dd8"
+   "content_hash": "281384dd905f1cbb"
   },
   "include/ext_persist.h|include/ext_persist.h::FREEDOM_EXT_PERSIST_H": {
    "file_path": "include/ext_persist.h",
@@ -51953,77 +51961,93 @@
    "type": "FUNCTION",
    "content_hash": "abcad22f51a88f42"
   },
+  "src/ext_msg.c|src/ext_msg.c::free_port": {
+   "file_path": "src/ext_msg.c",
+   "qualified_name": "src/ext_msg.c::free_port",
+   "start_line": 135,
+   "end_line": 140,
+   "type": "FUNCTION",
+   "content_hash": "d1b0e82a31837a3d"
+  },
+  "src/ext_msg.c|src/ext_msg.c::tab_prefix": {
+   "file_path": "src/ext_msg.c",
+   "qualified_name": "src/ext_msg.c::tab_prefix",
+   "start_line": 141,
+   "end_line": 149,
+   "type": "FUNCTION",
+   "content_hash": "90a82b07f37eae02"
+  },
   "src/ext_msg.c|src/ext_msg.c::xm_live": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_live",
-   "start_line": 135,
-   "end_line": 143,
+   "start_line": 150,
+   "end_line": 158,
    "type": "FUNCTION",
-   "content_hash": "a582d6b97f08013a"
+   "content_hash": "84aafe507e333534"
   },
   "src/ext_msg.c|src/ext_msg.c::deliver": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::deliver",
-   "start_line": 144,
-   "end_line": 162,
+   "start_line": 159,
+   "end_line": 177,
    "type": "FUNCTION",
-   "content_hash": "02d5aa4b37c780be"
+   "content_hash": "919527b916f3c11c"
   },
   "src/ext_msg.c|src/ext_msg.c::json_str": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::json_str",
-   "start_line": 163,
-   "end_line": 180,
+   "start_line": 178,
+   "end_line": 195,
    "type": "FUNCTION",
-   "content_hash": "80ef5d9ef321417e"
+   "content_hash": "6336c98fb3dd560d"
   },
   "src/ext_msg.c|src/ext_msg.c::XM_URL_JSON": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::XM_URL_JSON",
-   "start_line": 181,
-   "end_line": 183,
+   "start_line": 196,
+   "end_line": 198,
    "type": "FUNCTION",
-   "content_hash": "f8001a18b09094b5"
+   "content_hash": "64fb8156fe0a2ea9"
   },
   "src/ext_msg.c|src/ext_msg.c::sender_json": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::sender_json",
-   "start_line": 184,
-   "end_line": 191,
+   "start_line": 199,
+   "end_line": 206,
    "type": "FUNCTION",
-   "content_hash": "6a52abc5b7884635"
+   "content_hash": "329d92c99ecdc6ff"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_from_window": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_from_window",
-   "start_line": 192,
-   "end_line": 233,
+   "start_line": 207,
+   "end_line": 249,
    "type": "FUNCTION",
-   "content_hash": "d545d133b6ef8da3"
+   "content_hash": "2b0b30ffe93e1c7f"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_from_bg": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_from_bg",
-   "start_line": 234,
-   "end_line": 268,
+   "start_line": 250,
+   "end_line": 291,
    "type": "FUNCTION",
-   "content_hash": "78bb21314b666dbf"
+   "content_hash": "177f79154db0d734"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_notice": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_notice",
-   "start_line": 269,
-   "end_line": 277,
+   "start_line": 292,
+   "end_line": 300,
    "type": "FUNCTION",
-   "content_hash": "bbb6722300be11d7"
+   "content_hash": "53f41725f34a7e50"
   },
   "src/ext_msg.c|src/ext_msg.c::xm_delivery_free": {
    "file_path": "src/ext_msg.c",
    "qualified_name": "src/ext_msg.c::xm_delivery_free",
-   "start_line": 278,
-   "end_line": 282,
+   "start_line": 301,
+   "end_line": 305,
    "type": "FUNCTION",
-   "content_hash": "31eeb002a69e13ae"
+   "content_hash": "8d0e6be786fce395"
   },
   "src/ext_persist.c|src/ext_persist.c::xp_file_name": {
    "file_path": "src/ext_persist.c",
@@ -76165,57 +76189,57 @@
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::wx_bundle_decode",
    "start_line": 522,
-   "end_line": 695,
+   "end_line": 697,
    "type": "FUNCTION",
    "content_hash": "87b8010f0663c48e"
   },
   "src/webext.c|src/webext.c::sbuf": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::sbuf",
-   "start_line": 696,
-   "end_line": 697,
+   "start_line": 698,
+   "end_line": 699,
    "type": "CLASS",
-   "content_hash": "098c79cfb7a0efe8"
+   "content_hash": "3eeddf0b71205b5a"
   },
   "src/webext.c|src/webext.c::sput": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::sput",
-   "start_line": 698,
-   "end_line": 713,
+   "start_line": 700,
+   "end_line": 715,
    "type": "FUNCTION",
-   "content_hash": "b98b7bed4dd53f6a"
+   "content_hash": "52440b04e17f3690"
   },
   "src/webext.c|src/webext.c::SLIT": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::SLIT",
-   "start_line": 738,
-   "end_line": 765,
+   "start_line": 740,
+   "end_line": 767,
    "type": "FUNCTION",
-   "content_hash": "d09ec6e156268746"
+   "content_hash": "fe2584cf2762da55"
   },
   "src/webext.c|src/webext.c::ident_ok": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::ident_ok",
-   "start_line": 716,
-   "end_line": 724,
+   "start_line": 718,
+   "end_line": 726,
    "type": "FUNCTION",
-   "content_hash": "2d77e092c88322b4"
+   "content_hash": "9fba65acc95ea577"
   },
   "src/webext.c|src/webext.c::wx_js_program_ch": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::wx_js_program_ch",
-   "start_line": 725,
-   "end_line": 737,
+   "start_line": 727,
+   "end_line": 739,
    "type": "FUNCTION",
-   "content_hash": "34e147c554322810"
+   "content_hash": "b82521bdbc2bb0ff"
   },
   "src/webext.c|src/webext.c::wx_js_program": {
    "file_path": "src/webext.c",
    "qualified_name": "src/webext.c::wx_js_program",
-   "start_line": 766,
-   "end_line": 768,
+   "start_line": 768,
+   "end_line": 770,
    "type": "FUNCTION",
-   "content_hash": "599e82dbe4576c24"
+   "content_hash": "0eab98e3f6eacf69"
   },
   "src/webext_store.c|src/webext_store.c::_GNU_SOURCE": {
    "file_path": "src/webext_store.c",
@@ -86405,25 +86429,33 @@
    "file_path": "tests/test_ext_msg.c",
    "qualified_name": "tests/test_ext_msg.c::win",
    "start_line": 145,
-   "end_line": 149,
+   "end_line": 150,
    "type": "FUNCTION",
    "content_hash": "1aeeb18a5ffa3e99"
+  },
+  "tests/test_ext_msg.c|tests/test_ext_msg.c::test_bg_ports": {
+   "file_path": "tests/test_ext_msg.c",
+   "qualified_name": "tests/test_ext_msg.c::test_bg_ports",
+   "start_line": 151,
+   "end_line": 223,
+   "type": "FUNCTION",
+   "content_hash": "3b92df29d8b6ed01"
   },
   "tests/test_ext_msg.c|tests/test_ext_msg.c::test_ports": {
    "file_path": "tests/test_ext_msg.c",
    "qualified_name": "tests/test_ext_msg.c::test_ports",
-   "start_line": 150,
-   "end_line": 239,
+   "start_line": 224,
+   "end_line": 313,
    "type": "FUNCTION",
-   "content_hash": "5ccf090fde4806fb"
+   "content_hash": "9ff38542ae8db703"
   },
   "tests/test_ext_msg.c|tests/test_ext_msg.c::main": {
    "file_path": "tests/test_ext_msg.c",
    "qualified_name": "tests/test_ext_msg.c::main",
-   "start_line": 240,
-   "end_line": 249,
+   "start_line": 314,
+   "end_line": 324,
    "type": "FUNCTION",
-   "content_hash": "7bcf03097fd62656"
+   "content_hash": "30f88efd41117041"
   },
   "tests/test_ext_persist.c|tests/test_ext_persist.c::_GNU_SOURCE": {
    "file_path": "tests/test_ext_persist.c",
@@ -105469,33 +105501,33 @@
    "file_path": "tests/test_webext.c",
    "qualified_name": "tests/test_webext.c::test_background_messaging",
    "start_line": 646,
-   "end_line": 835,
+   "end_line": 850,
    "type": "FUNCTION",
    "content_hash": "470fe0f1fb81abbb"
   },
   "tests/test_webext.c|tests/test_webext.c::test_store_dynamic_scripts": {
    "file_path": "tests/test_webext.c",
    "qualified_name": "tests/test_webext.c::test_store_dynamic_scripts",
-   "start_line": 836,
-   "end_line": 878,
+   "start_line": 851,
+   "end_line": 893,
    "type": "FUNCTION",
-   "content_hash": "15303a32dc24fa40"
+   "content_hash": "1139d6d13b31fcaf"
   },
   "tests/test_webext.c|tests/test_webext.c::test_worker_storage_on_changed": {
    "file_path": "tests/test_webext.c",
    "qualified_name": "tests/test_webext.c::test_worker_storage_on_changed",
-   "start_line": 879,
-   "end_line": 926,
+   "start_line": 894,
+   "end_line": 941,
    "type": "FUNCTION",
-   "content_hash": "19eb0d42f15f81d8"
+   "content_hash": "9a1f229638634002"
   },
   "tests/test_webext.c|tests/test_webext.c::main": {
    "file_path": "tests/test_webext.c",
    "qualified_name": "tests/test_webext.c::main",
-   "start_line": 927,
-   "end_line": 950,
+   "start_line": 942,
+   "end_line": 965,
    "type": "FUNCTION",
-   "content_hash": "47c4472dce537399"
+   "content_hash": "dbad80b4b6e0c15c"
   },
   "tests/test_webfont.c|tests/test_webfont.c::test_scan_basic_two_formats": {
    "file_path": "tests/test_webfont.c",
@@ -150668,6 +150700,7 @@
       "include/ext_msg.h::XM_BG_UID",
       "include/ext_msg.h::XM_MAX_PORTS",
       "include/ext_msg.h::XM_MAX_GONE",
+      "include/ext_msg.h::XM_BG_KEY_BASE",
       "include/ext_msg.h::kind",
       "include/ext_msg.h::xm_parsed",
       "include/ext_msg.h::xm_parse",
@@ -151066,6 +151099,8 @@
       "src/ext_msg.c::xm_ports_live",
       "src/ext_msg.c::port_of_window",
       "src/ext_msg.c::port_of_bg",
+      "src/ext_msg.c::free_port",
+      "src/ext_msg.c::tab_prefix",
       "src/ext_msg.c::xm_live",
       "src/ext_msg.c::deliver",
       "src/ext_msg.c::json_str",
@@ -151323,6 +151358,7 @@
       "tests/test_ext_msg.c::test_capacity",
       "tests/test_ext_msg.c::test_round_trips",
       "tests/test_ext_msg.c::win",
+      "tests/test_ext_msg.c::test_bg_ports",
       "tests/test_ext_msg.c::test_ports",
       "tests/test_ext_msg.c::main"
      ]
@@ -151682,6 +151718,7 @@
         "include/ext_msg.h::XM_BG_UID",
         "include/ext_msg.h::XM_MAX_PORTS",
         "include/ext_msg.h::XM_MAX_GONE",
+        "include/ext_msg.h::XM_BG_KEY_BASE",
         "include/ext_msg.h::kind",
         "include/ext_msg.h::xm_parsed",
         "include/ext_msg.h::xm_parse",
@@ -151856,7 +151893,7 @@
      "components": [],
      "components_relations": [],
      "layer": "utility",
-     "symbol_count": 215,
+     "symbol_count": 216,
      "top_symbols": [
       {
        "n": "FREEDOM_JSON_LITE_H",
@@ -151871,7 +151908,7 @@
        "k": "macro"
       }
      ],
-     "top_symbols_more": 205
+     "top_symbols_more": 206
     },
     {
      "name": "src",
@@ -152158,6 +152195,8 @@
         "src/ext_msg.c::xm_ports_live",
         "src/ext_msg.c::port_of_window",
         "src/ext_msg.c::port_of_bg",
+        "src/ext_msg.c::free_port",
+        "src/ext_msg.c::tab_prefix",
         "src/ext_msg.c::xm_live",
         "src/ext_msg.c::deliver",
         "src/ext_msg.c::json_str",
@@ -152370,7 +152409,7 @@
      "components": [],
      "components_relations": [],
      "layer": "utility",
-     "symbol_count": 386,
+     "symbol_count": 388,
      "top_symbols": [
       {
        "n": "DNR_MAX_EXTS",
@@ -152385,7 +152424,7 @@
        "k": "macro"
       }
      ],
-     "top_symbols_more": 371
+     "top_symbols_more": 373
     },
     {
      "name": "tests",
@@ -152493,6 +152532,7 @@
         "tests/test_ext_msg.c::test_capacity",
         "tests/test_ext_msg.c::test_round_trips",
         "tests/test_ext_msg.c::win",
+        "tests/test_ext_msg.c::test_bg_ports",
         "tests/test_ext_msg.c::test_ports",
         "tests/test_ext_msg.c::main"
        ]
@@ -152572,7 +152612,7 @@
      "components": [],
      "components_relations": [],
      "layer": "testing",
-     "symbol_count": 89,
+     "symbol_count": 90,
      "top_symbols": [
       {
        "n": "ask",
@@ -152587,7 +152627,7 @@
        "k": "function"
       }
      ],
-     "top_symbols_more": 78
+     "top_symbols_more": 79
     }
    ],
    "components_relations": [
@@ -152595,9 +152635,9 @@
      "relation": "calls into",
      "src_name": "fuzz",
      "dst_name": "include",
-     "evidence": "9 imports, 88 calls across the boundary",
+     "evidence": "9 imports, 89 calls across the boundary",
      "import_count": 9,
-     "call_count": 88,
+     "call_count": 89,
      "key_edges": [
       {
        "source": "fuzz/fuzz_dnr.c|fuzz/fuzz_dnr.c::LLVMFuzzerTestOneInput",
@@ -153159,7 +153199,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_from_window",
        "call_sites": [
         {
-         "line": 60,
+         "line": 62,
          "column": 22
         }
        ],
@@ -153170,7 +153210,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 64,
+         "line": 66,
          "column": 23
         }
        ],
@@ -153181,7 +153221,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 78,
+         "line": 80,
          "column": 27
         }
        ],
@@ -153192,7 +153232,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 87,
+         "line": 89,
          "column": 27
         }
        ],
@@ -153203,7 +153243,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 101,
+         "line": 104,
          "column": 27
         }
        ],
@@ -153214,7 +153254,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_from_bg",
        "call_sites": [
         {
-         "line": 109,
+         "line": 112,
          "column": 22
         }
        ],
@@ -153225,7 +153265,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 116,
+         "line": 119,
          "column": 27
         }
        ],
@@ -153236,7 +153276,7 @@
        "target": "include/ext_msg.h|include/ext_msg.h::xm_parse",
        "call_sites": [
         {
-         "line": 123,
+         "line": 126,
          "column": 23
         }
        ],
@@ -153460,7 +153500,7 @@
        "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
        "call_sites": [
         {
-         "line": 145,
+         "line": 163,
          "column": 33
         }
        ],
@@ -153635,7 +153675,7 @@
        "target": "src/ext_api.c|src/ext_api.c::answer",
        "call_sites": [
         {
-         "line": 46,
+         "line": 47,
          "column": 44
         }
        ],
@@ -153728,7 +153768,7 @@
        "target": "src/ext_api.c|src/ext_api.c::answer",
        "call_sites": [
         {
-         "line": 46,
+         "line": 47,
          "column": 44
         }
        ],
@@ -153739,7 +153779,7 @@
        "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
        "call_sites": [
         {
-         "line": 80,
+         "line": 84,
          "column": 7
         }
        ],
@@ -153850,9 +153890,9 @@
      "relation": "calls into",
      "src_name": "src",
      "dst_name": "include",
-     "evidence": "24 imports, 300 calls across the boundary",
+     "evidence": "24 imports, 302 calls across the boundary",
      "import_count": 24,
-     "call_count": 300,
+     "call_count": 302,
      "key_edges": [
       {
        "source": "src/dnr.c|src/dnr.c::dnr_free",
@@ -154770,7 +154810,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 666,
+         "line": 668,
          "column": 8
         }
        ],
@@ -154781,7 +154821,7 @@
        "target": "tests/test_ext_api.c|tests/test_ext_api.c::call",
        "call_sites": [
         {
-         "line": 760,
+         "line": 762,
          "column": 17
         }
        ],
@@ -154793,9 +154833,9 @@
      "relation": "calls into",
      "src_name": "tests",
      "dst_name": "include",
-     "evidence": "10 imports, 425 calls across the boundary",
+     "evidence": "10 imports, 447 calls across the boundary",
      "import_count": 10,
-     "call_count": 425,
+     "call_count": 447,
      "key_edges": [
       {
        "source": "tests/test_dnr.c|tests/test_dnr.c",
@@ -155446,9 +155486,9 @@
      "relation": "calls into",
      "src_name": "tests",
      "dst_name": "src",
-     "evidence": "0 imports, 93 calls across the boundary",
+     "evidence": "0 imports, 94 calls across the boundary",
      "import_count": 0,
-     "call_count": 93,
+     "call_count": 94,
      "key_edges": [
       {
        "source": "tests/test_dnr.c|tests/test_dnr.c::ask",
@@ -155951,11 +155991,22 @@
        "description": ""
       },
       {
+       "source": "tests/test_ext_msg.c|tests/test_ext_msg.c::test_bg_ports",
+       "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
+       "call_sites": [
+        {
+         "line": 199,
+         "column": 15
+        }
+       ],
+       "description": ""
+      },
+      {
        "source": "tests/test_ext_msg.c|tests/test_ext_msg.c::test_ports",
        "target": "src/ext_msg.c|src/ext_msg.c::xm_gone",
        "call_sites": [
         {
-         "line": 210,
+         "line": 284,
          "column": 15
         }
        ],
@@ -156081,23 +156132,12 @@
         }
        ],
        "description": ""
-      },
-      {
-       "source": "tests/test_webext.c|tests/test_webext.c::test_manifest_rejects",
-       "target": "src/webext.c|src/webext.c::wx_manifest_parse",
-       "call_sites": [
-        {
-         "line": 121,
-         "column": 21
-        }
-       ],
-       "description": ""
       }
      ]
     }
    ],
    "layer": "utility",
-   "symbol_count": 709,
+   "symbol_count": 713,
    "top_symbols": [
     {
      "n": "FREEDOM_JSON_LITE_H",
@@ -156112,7 +156152,7 @@
      "k": "macro"
     }
    ],
-   "top_symbols_more": 563,
+   "top_symbols_more": 567,
    "hub": false
   },
   {
@@ -219421,9 +219461,9 @@
    "relation": "calls into",
    "src_name": "include: ext_api",
    "dst_name": "include: tab",
-   "evidence": "2 imports, 64 calls across the boundary",
+   "evidence": "2 imports, 67 calls across the boundary",
    "import_count": 2,
-   "call_count": 64,
+   "call_count": 67,
    "key_edges": [
     {
      "source": "src/ext_host.c|src/ext_host.c::emit_locked",
@@ -219853,7 +219893,7 @@
      "target": "include/tab.h|include/tab.h::tab_open",
      "call_sites": [
       {
-       "line": 705,
+       "line": 707,
        "column": 21
       }
      ],
@@ -219864,7 +219904,7 @@
      "target": "include/tab.h|include/tab.h::tab_open",
      "call_sites": [
       {
-       "line": 706,
+       "line": 708,
        "column": 21
       }
      ],
@@ -219875,7 +219915,7 @@
      "target": "include/tab.h|include/tab.h::tab_set_extensions",
      "call_sites": [
       {
-       "line": 707,
+       "line": 709,
        "column": 4
       }
      ],
@@ -219886,7 +219926,7 @@
      "target": "include/tab.h|include/tab.h::tab_page_free",
      "call_sites": [
       {
-       "line": 710,
+       "line": 712,
        "column": 4
       }
      ],
@@ -219897,7 +219937,7 @@
      "target": "include/tab.h|include/tab.h::tab_set_extensions",
      "call_sites": [
       {
-       "line": 711,
+       "line": 713,
        "column": 4
       }
      ],
@@ -219908,7 +219948,7 @@
      "target": "include/tab.h|include/tab.h::tab_page_free",
      "call_sites": [
       {
-       "line": 728,
+       "line": 730,
        "column": 4
       }
      ],
@@ -219919,7 +219959,7 @@
      "target": "include/tab.h|include/tab.h::tab_page_free",
      "call_sites": [
       {
-       "line": 729,
+       "line": 731,
        "column": 4
       }
      ],
@@ -219930,7 +219970,7 @@
      "target": "include/tab.h|include/tab.h::tab_set_extensions",
      "call_sites": [
       {
-       "line": 739,
+       "line": 741,
        "column": 8
       }
      ],
@@ -219939,17 +219979,6 @@
     {
      "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
      "target": "include/tab.h|include/tab.h::tab_page_free",
-     "call_sites": [
-      {
-       "line": 742,
-       "column": 8
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
-     "target": "include/tab.h|include/tab.h::tab_set_extensions",
      "call_sites": [
       {
        "line": 744,
@@ -219960,10 +219989,21 @@
     },
     {
      "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "include/tab.h|include/tab.h::tab_set_extensions",
+     "call_sites": [
+      {
+       "line": 746,
+       "column": 8
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
      "target": "include/tab.h|include/tab.h::tab_page_free",
      "call_sites": [
       {
-       "line": 747,
+       "line": 749,
        "column": 8
       }
      ],
@@ -219974,18 +220014,7 @@
      "target": "include/tab.h|include/tab.h::tab_eval_result_free",
      "call_sites": [
       {
-       "line": 753,
-       "column": 8
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
-     "target": "include/tab.h|include/tab.h::tab_page_free",
-     "call_sites": [
-      {
-       "line": 758,
+       "line": 755,
        "column": 8
       }
      ],
@@ -219996,18 +220025,7 @@
      "target": "include/tab.h|include/tab.h::tab_eval_result_free",
      "call_sites": [
       {
-       "line": 762,
-       "column": 8
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
-     "target": "include/tab.h|include/tab.h::tab_set_extensions",
-     "call_sites": [
-      {
-       "line": 769,
+       "line": 761,
        "column": 8
       }
      ],
@@ -220018,7 +220036,18 @@
      "target": "include/tab.h|include/tab.h::tab_page_free",
      "call_sites": [
       {
-       "line": 775,
+       "line": 764,
+       "column": 8
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "include/tab.h|include/tab.h::tab_eval_result_free",
+     "call_sites": [
+      {
+       "line": 768,
        "column": 8
       }
      ],
@@ -220029,7 +220058,18 @@
      "target": "include/tab.h|include/tab.h::tab_page_free",
      "call_sites": [
       {
-       "line": 791,
+       "line": 773,
+       "column": 8
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "include/tab.h|include/tab.h::tab_eval_result_free",
+     "call_sites": [
+      {
+       "line": 777,
        "column": 8
       }
      ],
@@ -220040,8 +220080,8 @@
      "target": "include/tab.h|include/tab.h::tab_set_extensions",
      "call_sites": [
       {
-       "line": 798,
-       "column": 4
+       "line": 784,
+       "column": 8
       }
      ],
      "description": ""
@@ -220051,19 +220091,19 @@
      "target": "include/tab.h|include/tab.h::tab_page_free",
      "call_sites": [
       {
-       "line": 800,
-       "column": 4
+       "line": 790,
+       "column": 8
       }
      ],
      "description": ""
     },
     {
      "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
-     "target": "include/tab.h|include/tab.h::tab_set_extensions",
+     "target": "include/tab.h|include/tab.h::tab_page_free",
      "call_sites": [
       {
-       "line": 801,
-       "column": 4
+       "line": 806,
+       "column": 8
       }
      ],
      "description": ""
@@ -220318,7 +220358,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 670,
+       "line": 672,
        "column": 97
       }
      ],
@@ -220329,7 +220369,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 671,
+       "line": 673,
        "column": 79
       }
      ],
@@ -220340,7 +220380,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 672,
+       "line": 674,
        "column": 86
       }
      ],
@@ -220351,7 +220391,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 673,
+       "line": 675,
        "column": 72
       }
      ],
@@ -220362,7 +220402,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 674,
+       "line": 676,
        "column": 78
       }
      ],
@@ -220373,7 +220413,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 891,
+       "line": 906,
        "column": 32
       }
      ],
@@ -220384,7 +220424,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 892,
+       "line": 907,
        "column": 112
       }
      ],
@@ -220411,7 +220451,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 670,
+       "line": 672,
        "column": 97
       }
      ],
@@ -220422,7 +220462,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 671,
+       "line": 673,
        "column": 79
       }
      ],
@@ -220433,7 +220473,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 672,
+       "line": 674,
        "column": 86
       }
      ],
@@ -220444,7 +220484,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 673,
+       "line": 675,
        "column": 72
       }
      ],
@@ -220455,7 +220495,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 674,
+       "line": 676,
        "column": 78
       }
      ],
@@ -220466,7 +220506,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 891,
+       "line": 906,
        "column": 32
       }
      ],
@@ -220477,7 +220517,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 892,
+       "line": 907,
        "column": 112
       }
      ],
@@ -220488,7 +220528,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 893,
+       "line": 908,
        "column": 113
       }
      ],
@@ -220499,7 +220539,7 @@
      "target": "src/mse_player.c|src/mse_player.c::show",
      "call_sites": [
       {
-       "line": 894,
+       "line": 909,
        "column": 85
       }
      ],
@@ -220511,9 +220551,9 @@
    "relation": "calls into",
    "src_name": "include: ext_api",
    "dst_name": "src: tab_parent",
-   "evidence": "0 imports, 35 calls across the boundary",
+   "evidence": "0 imports, 38 calls across the boundary",
    "import_count": 0,
-   "call_count": 35,
+   "call_count": 38,
    "key_edges": [
     {
      "source": "src/ext_host.c|src/ext_host.c::host_main",
@@ -220800,7 +220840,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 708,
+       "line": 710,
        "column": 21
       }
      ],
@@ -220811,7 +220851,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 712,
+       "line": 714,
        "column": 21
       }
      ],
@@ -220822,7 +220862,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_tick",
      "call_sites": [
       {
-       "line": 724,
+       "line": 726,
        "column": 21
       }
      ],
@@ -220833,7 +220873,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 740,
+       "line": 742,
        "column": 25
       }
      ],
@@ -220844,7 +220884,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 745,
+       "line": 747,
        "column": 25
       }
      ],
@@ -220855,18 +220895,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_eval",
      "call_sites": [
       {
-       "line": 751,
-       "column": 25
-      }
-     ],
-     "description": ""
-    },
-    {
-     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
-     "target": "src/tab_parent.c|src/tab_parent.c::tab_ws_event",
-     "call_sites": [
-      {
-       "line": 757,
+       "line": 753,
        "column": 25
       }
      ],
@@ -220885,10 +220914,54 @@
     },
     {
      "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/tab_parent.c|src/tab_parent.c::tab_tick",
+     "call_sites": [
+      {
+       "line": 762,
+       "column": 25
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/tab_parent.c|src/tab_parent.c::tab_eval",
+     "call_sites": [
+      {
+       "line": 766,
+       "column": 25
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/tab_parent.c|src/tab_parent.c::tab_ws_event",
+     "call_sites": [
+      {
+       "line": 772,
+       "column": 25
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
+     "target": "src/tab_parent.c|src/tab_parent.c::tab_eval",
+     "call_sites": [
+      {
+       "line": 775,
+       "column": 25
+      }
+     ],
+     "description": ""
+    },
+    {
+     "source": "tests/test_webext.c|tests/test_webext.c::test_background_messaging",
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 771,
+       "line": 786,
        "column": 25
       }
      ],
@@ -220899,7 +220972,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_tick",
      "call_sites": [
       {
-       "line": 777,
+       "line": 792,
        "column": 25
       }
      ],
@@ -220910,7 +220983,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 799,
+       "line": 814,
        "column": 21
       }
      ],
@@ -220921,7 +220994,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 806,
+       "line": 821,
        "column": 21
       }
      ],
@@ -220932,7 +221005,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_eval",
      "call_sites": [
       {
-       "line": 812,
+       "line": 827,
        "column": 25
       }
      ],
@@ -220943,7 +221016,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 822,
+       "line": 837,
        "column": 21
       }
      ],
@@ -220954,7 +221027,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_load_full",
      "call_sites": [
       {
-       "line": 905,
+       "line": 920,
        "column": 21
       }
      ],
@@ -220965,7 +221038,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_ws_event",
      "call_sites": [
       {
-       "line": 909,
+       "line": 924,
        "column": 21
       }
      ],
@@ -220976,7 +221049,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_ws_event",
      "call_sites": [
       {
-       "line": 912,
+       "line": 927,
        "column": 21
       }
      ],
@@ -220987,7 +221060,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_eval",
      "call_sites": [
       {
-       "line": 916,
+       "line": 931,
        "column": 21
       }
      ],
@@ -220999,9 +221072,9 @@
    "relation": "calls into",
    "src_name": "include: ext_api",
    "dst_name": "src: tab_internal",
-   "evidence": "1 imports, 196 calls across the boundary",
+   "evidence": "1 imports, 203 calls across the boundary",
    "import_count": 1,
-   "call_count": 196,
+   "call_count": 203,
    "key_edges": [
     {
      "source": "fuzz/fuzz_dnr.c|fuzz/fuzz_dnr.c::LLVMFuzzerTestOneInput",
@@ -221376,7 +221449,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 154,
+       "line": 169,
        "column": 4
       }
      ],
@@ -221387,7 +221460,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 156,
+       "line": 171,
        "column": 36
       }
      ],
@@ -221508,7 +221581,7 @@
      "target": "src/wamr_glue.c|src/wamr_glue.c::memcpy",
      "call_sites": [
       {
-       "line": 709,
+       "line": 711,
        "column": 4
       }
      ],
@@ -221711,9 +221784,9 @@
    "relation": "calls into",
    "src_name": "include: ext_api",
    "dst_name": "src: css_internal",
-   "evidence": "0 imports, 110 calls across the boundary",
+   "evidence": "0 imports, 114 calls across the boundary",
    "import_count": 0,
-   "call_count": 110,
+   "call_count": 114,
    "key_edges": [
     {
      "source": "src/ext_api.c|src/ext_api.c::storage",
@@ -222555,7 +222628,7 @@
      "call_sites": [
       {
        "line": 624,
-       "column": 94
+       "column": 90
       }
      ],
      "description": ""
@@ -222566,7 +222639,7 @@
      "call_sites": [
       {
        "line": 624,
-       "column": 126
+       "column": 122
       }
      ],
      "description": ""
@@ -222598,7 +222671,7 @@
      "target": "src/text_shape.c|src/text_shape.c::slice",
      "call_sites": [
       {
-       "line": 677,
+       "line": 679,
        "column": 4
       }
      ],
@@ -225432,7 +225505,7 @@
      "target": "include/shm_slots.h|include/shm_slots.h::ss_committed",
      "call_sites": [
       {
-       "line": 808,
+       "line": 812,
        "column": 4
       }
      ],
@@ -225718,7 +225791,7 @@
      "target": "src/textfield.c|src/textfield.c::tf_set",
      "call_sites": [
       {
-       "line": 823,
+       "line": 825,
        "column": 22
       }
      ],
@@ -226841,7 +226914,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_input_async",
      "call_sites": [
       {
-       "line": 797,
+       "line": 799,
        "column": 8
       }
      ],
@@ -226852,7 +226925,7 @@
      "target": "src/tab_parent.c|src/tab_parent.c::tab_async_finish",
      "call_sites": [
       {
-       "line": 868,
+       "line": 870,
        "column": 8
       }
      ],

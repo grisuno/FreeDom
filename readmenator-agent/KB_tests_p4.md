@@ -42,8 +42,9 @@ Previous: [KB_tests_p3.md](KB_tests_p3.md)
   - `test_capacity` (function, line 77) `static void test_capacity(void **state)`
   - `test_round_trips` (function, line 91) `static void test_round_trips(void **state)`
   - `win` (function, line 145) `static void win(xm_router *x, uint32_t uid, uint16_t ext, const char *m, xm_delivery *d, int want)`
-  - `test_ports` (function, line 150) `static void test_ports(void **state)`
-  - `main` (function, line 240) `int main(void)`
+  - `test_bg_ports` (function, line 151) `static void test_bg_ports(void **state)`
+  - `test_ports` (function, line 224) `static void test_ports(void **state)`
+  - `main` (function, line 314) `int main(void)`
 - Depends on: `include/ext_msg.h`
 
 ## tests/test_ext_persist.c

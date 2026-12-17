@@ -1,6 +1,6 @@
 # freedom-0.0.3 API Reference
 
-> Generated offline by readmenator: 534 modules, 7649 documented entities, documentation coverage 41.5% (3147/7588 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
+> Generated offline by readmenator: 534 modules, 7650 documented entities, documentation coverage 41.5% (3148/7589 public items). Deterministic, zero tokens: signatures from source, docs parsed from Google, NumPy, reST, Javadoc/JSDoc/Doxygen, C# XML, and Rustdoc comments.
 
 Navigate: [Interactive architecture and flows](flows.html) | [Architecture and flows (Mermaid)](architecture.md) | [Class hierarchy](classes.md) | [General index](genindex.md) | [Coverage and warnings](COVERAGE.md) | [`api/index.json`](api/index.json) | [HTML browser](index.html)
 
@@ -197,7 +197,7 @@ Languages: c (315), h (191), inc (3), js (1), py (19), sh (5)
 | [`include/exact_key.h`](modules/include.exact_key.h.md) | exact_key (ek_) -- a cache key built by OBSERVING every input of what is cached, compared | 1 | 7 | 88.9% |
 | [`include/ext_api.h`](modules/include.ext_api.h.md) |  | 4 | 23 | 46.4% |
 | [`include/ext_host.h`](modules/include.ext_host.h.md) |  | 3 | 8 | 83.3% |
-| [`include/ext_msg.h`](modules/include.ext_msg.h.md) |  | 12 | 19 | 65.6% |
+| [`include/ext_msg.h`](modules/include.ext_msg.h.md) |  | 12 | 20 | 66.7% |
 | [`include/ext_persist.h`](modules/include.ext_persist.h.md) |  | 1 | 5 | 28.6% |
 | [`include/fb_cmdline.h`](modules/include.fb_cmdline.h.md) |  | 2 | 15 | 61.1% |
 | [`include/fb_panes.h`](modules/include.fb_panes.h.md) |  | 1 | 10 | 75.0% |

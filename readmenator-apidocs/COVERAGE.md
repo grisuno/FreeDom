@@ -1,6 +1,6 @@
 # Documentation Coverage
 
-Overall: **41.5%** (3147 of 7588 public modules, types, and callables). Data members are excluded from the ratio.
+Overall: **41.5%** (3148 of 7589 public modules, types, and callables). Data members are excluded from the ratio.
 
 [Back to index](index.md)
 
@@ -11,7 +11,7 @@ Overall: **41.5%** (3147 of 7588 public modules, types, and callables). Data mem
 | class | 1 | 4 | 25.0% |
 | enum | 82 | 199 | 41.2% |
 | function | 2031 | 4768 | 42.6% |
-| macro | 542 | 1269 | 42.7% |
+| macro | 543 | 1270 | 42.8% |
 | method | 0 | 29 | 0.0% |
 | module | 131 | 534 | 24.5% |
 | struct | 182 | 502 | 36.3% |
@@ -460,8 +460,8 @@ Overall: **41.5%** (3147 of 7588 public modules, types, and callables). Data mem
 | [`include/webext_store.h`](modules/include.webext_store.h.md) | 16 | 25 | 64.0% |
 | [`include/subreq_batch.h`](modules/include.subreq_batch.h.md) | 11 | 17 | 64.7% |
 | [`include/box_style.h`](modules/include.box_style.h.md) | 21 | 32 | 65.6% |
-| [`include/ext_msg.h`](modules/include.ext_msg.h.md) | 21 | 32 | 65.6% |
 | [`gui/bui_clamp.c`](modules/gui.bui_clamp.c.md) | 2 | 3 | 66.7% |
+| [`include/ext_msg.h`](modules/include.ext_msg.h.md) | 22 | 33 | 66.7% |
 | [`include/gpu_proc.h`](modules/include.gpu_proc.h.md) | 8 | 12 | 66.7% |
 | [`include/js_canvas.h`](modules/include.js_canvas.h.md) | 2 | 3 | 66.7% |
 | [`include/js_reflect.h`](modules/include.js_reflect.h.md) | 2 | 3 | 66.7% |
@@ -805,8 +805,8 @@ DOC001: 4441, DOC004: 1
 - DOC001 `gui/bui_events.c:295` function toggle_choice is not documented
 - DOC001 `gui/bui_events.c:329` function submit_form_now is not documented
 - DOC001 `gui/bui_events.c:783` function redraw is not documented
-- DOC001 `gui/bui_events.c:855` function resizes is not documented
-- DOC001 `gui/bui_events.c:863` function wl_array_for_each is not documented
+- DOC001 `gui/bui_events.c:859` function resizes is not documented
+- DOC001 `gui/bui_events.c:867` function wl_array_for_each is not documented
 - DOC001 `gui/bui_export.c:1` module gui/bui_export.c is not documented
 - DOC001 `gui/bui_export.c:6` macro _GNU_SOURCE is not documented
 - DOC001 `gui/bui_export.c:136` function export_pdf is not documented
@@ -1005,9 +1005,9 @@ DOC001: 4441, DOC004: 1
 - DOC001 `gui/bui_nav.c:210` function sf_ws_url_check is not documented
 - DOC001 `gui/bui_nav.c:325` function tab_index_of_uid is not documented
 - DOC001 `gui/bui_nav.c:651` function more is not documented
-- DOC001 `gui/bui_nav.c:695` function apply_click_result is not documented
-- DOC001 `gui/bui_nav.c:999` function input_at_point is not documented
-- DOC001 `gui/bui_nav.c:1028` function GET is not documented
+- DOC001 `gui/bui_nav.c:697` function apply_click_result is not documented
+- DOC001 `gui/bui_nav.c:1001` function input_at_point is not documented
+- DOC001 `gui/bui_nav.c:1030` function GET is not documented
 - DOC001 `gui/bui_oof.c:1` module gui/bui_oof.c is not documented
 - DOC001 `gui/bui_oof.c:6` macro _GNU_SOURCE is not documented
 - DOC001 `gui/bui_oof.c:137` function band_common_box is not documented

@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p22.md](SYMBOLS_p22.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_help` | function | `tests/test_freedom.c:109` | `static void test_help(void **state)` |
+| `test_inline_box_paints_padding_around_text` | function | `tests/test_freedom.c:820` | `static void test_inline_box_paints_padding_around_text(void **state)` |
+| `test_inline_horizontal_padding_spaces_neighbours` | function | `tests/test_freedom.c:796` | `static void test_inline_horizontal_padding_spaces_neighbours(void **state)` |
+| `test_inline_run_boundary_collapses_runs_of_space` | function | `tests/test_freedom.c:1668` | `static void test_inline_run_boundary_collapses_runs_of_space(void **state)` |
 | `test_inline_run_boundary_does_not_invent_space` | function | `tests/test_freedom.c:1647` | `static void test_inline_run_boundary_does_not_invent_space(void **state)` |
 | `test_line_height_leading_is_split_above_and_below` | function | `tests/test_freedom.c:714` | `static void test_line_height_leading_is_split_above_and_below(void **state)` |
 | `test_local_form_renders_inputs` | function | `tests/test_freedom.c:243` | `static void test_local_form_renders_inputs(void **state)` |
@@ -492,9 +496,5 @@ Previous: [SYMBOLS_p22.md](SYMBOLS_p22.md)
 | `test_location_replace_sets_replace_flag` | function | `tests/test_js_dom.c:1284` | `static void test_location_replace_sets_replace_flag(void **state)` |
 | `test_match_media_follows_the_real_viewport` | function | `tests/test_js_dom.c:3801` | `static void test_match_media_follows_the_real_viewport(void **state)` |
 | `test_methods_are_frozen` | function | `tests/test_js_dom.c:161` | `static void test_methods_are_frozen(void **state)` |
-| `test_modern_globals_do_not_throw` | function | `tests/test_js_dom.c:324` | `static void test_modern_globals_do_not_throw(void **state)` |
-| `test_mouse_add_event_listener_fires` | function | `tests/test_js_dom.c:1874` | `static void test_mouse_add_event_listener_fires(void **state)` |
-| `test_mouse_mousemove_sees_coords` | function | `tests/test_js_dom.c:1907` | `static void test_mouse_mousemove_sees_coords(void **state)` |
-| `test_mouse_multi_event_fires` | function | `tests/test_js_dom.c:1924` | `static void test_mouse_multi_event_fires(void **state)` |
 
 Next: [SYMBOLS_p24.md](SYMBOLS_p24.md)

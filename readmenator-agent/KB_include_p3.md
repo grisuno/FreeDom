@@ -339,35 +339,35 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
 - Imported by: `gui/bui_window.h`, `src/ext_host.c`, `src/freedom.c`
 
 ## include/ext_msg.h
-- Doc: xm_parsed: #error "Freedom is C11 only" #endif #include <stddef.h> #include <stdint.h> #define...
+- Doc: xm_parsed: #endif #include <stddef.h> #include <stdint.h> #define XM_MAX_MSG      (1u << 20)...
 - Layer: utility
 - Language: h
 - Symbols:
-  - `xm_parsed` (struct, line 23)
-  - `xm_req` (struct, line 42)
-  - `xm_port` (struct, line 52)
-  - `xm_router` (struct, line 59)
-  - `xm_delivery` (struct, line 92)
-  - `xm_sender` (struct, line 101)
-  - `kind` (type_alias, line 23) `typedef struct xm_parsed { char kind;`
-  - `id` (type_alias, line 41) `typedef struct xm_req { uint64_t id;`
-  - `id` (type_alias, line 52) `typedef struct xm_port { uint64_t id;`
-  - `r` (type_alias, line 58) `typedef struct xm_router { xm_req r[XM_MAX_PENDING];`
-  - `to_bg` (type_alias, line 92) `typedef struct xm_delivery { int to_bg;`
-  - `uid` (type_alias, line 101) `typedef struct xm_sender { uint32_t uid;`
-  - `xm_parse` (function, line 32) `int xm_parse(const char *d, size_t len, xm_parsed *out);`
-  - `xm_format` (function, line 36) `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);`
-  - `xm_init` (function, line 65) `void xm_init(xm_router *x);`
-  - `xm_open` (function, line 69) `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);`
-  - `xm_close` (function, line 75) `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);`
-  - `out` (function, line 78) `* answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and...`
-  - `xm_bg_gone` (function, line 83) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);`
-  - `xm_live` (function, line 85) `size_t xm_live(const xm_router *x);`
-  - `xm_ports_live` (function, line 86) `size_t xm_ports_live(const xm_router *x);`
-  - `xm_from_window` (function, line 112) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
-  - `xm_from_bg` (function, line 116) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
-  - `xm_notice` (function, line 120) `int xm_notice(const xm_req *q, xm_delivery *out);`
-  - `xm_delivery_free` (function, line 122) `void xm_delivery_free(xm_delivery *d);`
+  - `xm_parsed` (struct, line 24)
+  - `xm_req` (struct, line 43)
+  - `xm_port` (struct, line 55)
+  - `xm_router` (struct, line 63)
+  - `xm_delivery` (struct, line 96)
+  - `xm_sender` (struct, line 105)
+  - `kind` (type_alias, line 24) `typedef struct xm_parsed { char kind;`
+  - `id` (type_alias, line 42) `typedef struct xm_req { uint64_t id;`
+  - `id` (type_alias, line 55) `typedef struct xm_port { uint64_t id;`
+  - `r` (type_alias, line 62) `typedef struct xm_router { xm_req r[XM_MAX_PENDING];`
+  - `to_bg` (type_alias, line 96) `typedef struct xm_delivery { int to_bg;`
+  - `uid` (type_alias, line 105) `typedef struct xm_sender { uint32_t uid;`
+  - `xm_parse` (function, line 33) `int xm_parse(const char *d, size_t len, xm_parsed *out);`
+  - `xm_format` (function, line 37) `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);`
+  - `xm_init` (function, line 69) `void xm_init(xm_router *x);`
+  - `xm_open` (function, line 73) `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);`
+  - `xm_close` (function, line 79) `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);`
+  - `out` (function, line 82) `* answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and...`
+  - `xm_bg_gone` (function, line 87) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);`
+  - `xm_live` (function, line 89) `size_t xm_live(const xm_router *x);`
+  - `xm_ports_live` (function, line 90) `size_t xm_ports_live(const xm_router *x);`
+  - `xm_from_window` (function, line 116) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
+  - `xm_from_bg` (function, line 120) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);`
+  - `xm_notice` (function, line 124) `int xm_notice(const xm_req *q, xm_delivery *out);`
+  - `xm_delivery_free` (function, line 126) `void xm_delivery_free(xm_delivery *d);`
   - `FREEDOM_EXT_MSG_H` (macro, line 2) `#define FREEDOM_EXT_MSG_H`
   - `XM_MAX_MSG` (macro, line 15) `#define XM_MAX_MSG`
   - `XM_MAX_PENDING` (macro, line 16) `#define XM_MAX_PENDING`
@@ -375,6 +375,7 @@ Previous: [KB_include_p2.md](KB_include_p2.md)
   - `XM_BG_UID` (macro, line 18) `#define XM_BG_UID`
   - `XM_MAX_PORTS` (macro, line 19) `#define XM_MAX_PORTS`
   - `XM_MAX_GONE` (macro, line 20) `#define XM_MAX_GONE`
+  - `XM_BG_KEY_BASE` (macro, line 21) `#define XM_BG_KEY_BASE`
 - Imported by: `fuzz/fuzz_ext_msg.c`, `gui/bui_window.h`, `src/ext_msg.c`, `tests/test_ext_msg.c`, `tests/test_webext.c`
 
 ## include/ext_persist.h

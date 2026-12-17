@@ -67,7 +67,8 @@ telemetry, mandatory API keys or hidden solver workers.
   names do not reveal the extension. Long-lived `runtime.connect` ports work between content
   scripts and the background, and close when the page goes away. Network rules written as regular
   expressions (`regexFilter`, uBlock Origin Lite uses about 600) run on Freedom's own linear-time
-  engine, so a hostile URL cannot make the parent hang. Popups are not supported yet. See `spec/webext.md` and `spec/ext_background.md`.
+  engine, so a hostile URL cannot make the parent hang. A background can also open a port to a tab
+  (`tabs.connect`). Popups are not supported yet. See `spec/webext.md` and `spec/ext_background.md`.
 - **Agent-safe and agent-friendly.** Deterministic headless mode with `--download-png`,
   `--dump-dom`, `--dump-layout` and `--dump-console`, plus an MCP server.
 - **Tested and fuzzed.** 144 CMocka suites, ASan/UBSan, 75+ libFuzzer targets, and

@@ -408,7 +408,7 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `_GNU_SOURCE` | macro | `gui/bui_events.c:6` | `#define _GNU_SOURCE` |
 | `adopt_document` | function | `gui/bui_events.c:100` | `static void adopt_document(browser_window *w, fetch_job *j)` |
 | `chrome_view_fill` | function | `gui/bui_events.c:585` | `void chrome_view_fill(browser_window *w, const chl_layout *l, const char **titles,               ...` |
-| `deco_configure` | function | `gui/bui_events.c:878` | `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)` |
+| `deco_configure` | function | `gui/bui_events.c:882` | `static void deco_configure(void *data, struct zxdg_toplevel_decoration_v1 *d, uint32_t mode)` |
 | `deliver_fetch_result` | function | `gui/bui_events.c:174` | `void deliver_fetch_result(browser_window *w, fetch_job *j)` |
 | `drain_fetch_results` | function | `gui/bui_events.c:248` | `void drain_fetch_results(browser_window *w)` |
 | `draw_findbar` | function | `gui/bui_events.c:663` | `static void draw_findbar(cairo_t *cr, browser_window *w)` |
@@ -428,7 +428,7 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `preview_step` | function | `gui/bui_events.c:141` | `int preview_step(browser_window *w, uint64_t now)` |
 | `redraw` | function | `gui/bui_events.c:783` | `void redraw(browser_window *w)` |
 | `reopen_closed_tab` | function | `gui/bui_events.c:427` | `void reopen_closed_tab(browser_window *w)` |
-| `resizes` | function | `gui/bui_events.c:855` | `* when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);` |
+| `resizes` | function | `gui/bui_events.c:859` | `* when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);` |
 | `save_current_page` | function | `gui/bui_events.c:89` | `void save_current_page(browser_window *w)` |
 | `save_download` | function | `gui/bui_events.c:56` | `static void save_download(browser_window *w, const char *url, const char *bytes,                 ...` |
 | `show_preview` | function | `gui/bui_events.c:121` | `static void show_preview(browser_window *w, fetch_job *j)` |
@@ -437,12 +437,12 @@ Pages: [SYMBOLS.md](SYMBOLS.md), [SYMBOLS_p2.md](SYMBOLS_p2.md), [SYMBOLS_p3.md]
 | `submit_form_now` | function | `gui/bui_events.c:329` | `void submit_form_now(browser_window *w, const rd_block *rep)` |
 | `toggle_choice` | function | `gui/bui_events.c:295` | `void toggle_choice(browser_window *w, const rd_block *ctl)` |
 | `toggle_reader` | function | `gui/bui_events.c:416` | `void toggle_reader(browser_window *w)` |
-| `toplevel_close` | function | `gui/bui_events.c:869` | `static void toplevel_close(void *data, struct xdg_toplevel *t)` |
-| `toplevel_configure` | function | `gui/bui_events.c:847` | `static void toplevel_configure(void *data, struct xdg_toplevel *t,                               ...` |
-| `wl_array_for_each` | function | `gui/bui_events.c:863` | `wl_array_for_each(st, states)` |
-| `wm_base_ping` | function | `gui/bui_events.c:833` | `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)` |
+| `toplevel_close` | function | `gui/bui_events.c:873` | `static void toplevel_close(void *data, struct xdg_toplevel *t)` |
+| `toplevel_configure` | function | `gui/bui_events.c:851` | `static void toplevel_configure(void *data, struct xdg_toplevel *t,                               ...` |
+| `wl_array_for_each` | function | `gui/bui_events.c:867` | `wl_array_for_each(st, states)` |
+| `wm_base_ping` | function | `gui/bui_events.c:837` | `static void wm_base_ping(void *data, struct xdg_wm_base *b, uint32_t serial)` |
 | `write_file_atomic` | function | `gui/bui_events.c:34` | `static int write_file_atomic(const char *path, const void *bytes, size_t len)` |
-| `xdg_surface_configure` | function | `gui/bui_events.c:839` | `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
+| `xdg_surface_configure` | function | `gui/bui_events.c:843` | `static void xdg_surface_configure(void *data, struct xdg_surface *s, uint32_t serial)` |
 | `_GNU_SOURCE` | macro | `gui/bui_export.c:6` | `#define _GNU_SOURCE` |
 | `blit_frame_box` | function | `gui/bui_export.c:438` | `void blit_frame_box(cairo_t *cr, browser_window *w, const ui_image *im, double dw, double dh)` |
 | `caller` | function | `gui/bui_export.c:690` | `* caller (freedom.c --download-pdf) owns the fetch/parse pipeline and supplies the  * out_path ve...` |

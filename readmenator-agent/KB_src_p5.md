@@ -272,7 +272,7 @@ static dom_node_id qs_walk(const dom_inde...`
 - Depends on: `include/ext_host.h`, `include/js_ext.h`, `include/tab.h`, `include/webext.h`, `include/webext_store.h`
 
 ## src/ext_msg.c
-- Doc: json_str: char *p = (char *)malloc(need); if (p == NULL) return 0; int h = snprintf(p, 32...
+- Doc: tab_prefix: } static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t key) { for (size_t...
 - Layer: utility
 - Language: c
 - Symbols:
@@ -288,18 +288,20 @@ static dom_node_id qs_walk(const dom_inde...`
   - `xm_bg_gone` (function, line 112) `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap)`
   - `xm_ports_live` (function, line 116) `size_t xm_ports_live(const xm_router *x)`
   - `port_of_window` (function, line 123) `static xm_port *port_of_window(xm_router *x, uint32_t uid, uint16_t ext, uint64_t local)`
-  - `port_of_bg` (function, line 129) `static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t id)`
-  - `xm_live` (function, line 135) `size_t xm_live(const xm_router *x)`
-  - `deliver` (function, line 144) `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n,
+  - `port_of_bg` (function, line 129) `static xm_port *port_of_bg(xm_router *x, uint16_t ext, uint64_t key)`
+  - `free_port` (function, line 135) `static xm_port *free_port(xm_router *x)`
+  - `tab_prefix` (function, line 141) `static uint64_t tab_prefix(const char *j, size_t jl, size_t *rest)`
+  - `xm_live` (function, line 150) `size_t xm_live(const xm_router *x)`
+  - `deliver` (function, line 159) `static int deliver(xm_delivery *o, int to_bg, uint32_t uid, uint16_t ext, char kind, uint64_t n,
 ...`
-  - `json_str` (function, line 163) `static size_t json_str(const char *s, char *out, size_t cap)`
-  - `sender_json` (function, line 184) `static size_t sender_json(const xm_sender *s, char *out, size_t cap)`
-  - `xm_from_window` (function, line 192) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,
+  - `json_str` (function, line 178) `static size_t json_str(const char *s, char *out, size_t cap)`
+  - `sender_json` (function, line 199) `static size_t sender_json(const xm_sender *s, char *out, size_t cap)`
+  - `xm_from_window` (function, line 207) `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len,
    ...`
-  - `xm_from_bg` (function, line 234) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)`
-  - `xm_notice` (function, line 269) `int xm_notice(const xm_req *q, xm_delivery *out)`
-  - `xm_delivery_free` (function, line 278) `void xm_delivery_free(xm_delivery *d)`
-  - `XM_URL_JSON` (macro, line 181) `#define XM_URL_JSON`
+  - `xm_from_bg` (function, line 250) `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out)`
+  - `xm_notice` (function, line 292) `int xm_notice(const xm_req *q, xm_delivery *out)`
+  - `xm_delivery_free` (function, line 301) `void xm_delivery_free(xm_delivery *d)`
+  - `XM_URL_JSON` (macro, line 196) `#define XM_URL_JSON`
 - Depends on: `include/ext_msg.h`
 
 ## src/ext_persist.c

@@ -3,6 +3,10 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 
 | Symbol | Kind | File:Line | Signature |
 |--------|------|-----------|-----------|
+| `test_webfont_woff_container` | function | `tests/test_text_shape.c:246` | `static void test_webfont_woff_container(void **state)` |
+| `web_ink` | function | `tests/test_text_shape.c:560` | `static long web_ink(const char *family, double px)` |
+| `main` | function | `tests/test_textfield.c:140` | `int main(void)` |
+| `test_backspace_delete` | function | `tests/test_textfield.c:76` | `static void test_backspace_delete(void **state)` |
 | `test_full_fails_closed` | function | `tests/test_textfield.c:113` | `static void test_full_fails_closed(void **state)` |
 | `test_init_and_accessors` | function | `tests/test_textfield.c:20` | `static void test_init_and_accessors(void **state)` |
 | `test_insert_sequence` | function | `tests/test_textfield.c:59` | `static void test_insert_sequence(void **state)` |
@@ -146,7 +150,7 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 | `assert_true` | function | `tests/test_webext.c:239` | `assert_true(strncmp(src, "(function()` |
 | `assert_true` | function | `tests/test_webext.c:249` | `assert_true(strncmp(src, "(function()` |
 | `b` | type_alias | `tests/test_webext.c:353` | `typedef struct mz { uint8_t b[8192];` |
-| `main` | function | `tests/test_webext.c:927` | `int main(int argc, char **argv)` |
+| `main` | function | `tests/test_webext.c:942` | `int main(int argc, char **argv)` |
 | `mz` | struct | `tests/test_webext.c:354` | `` |
 | `mz16` | function | `tests/test_webext.c:356` | `static void mz16(uint8_t *p, unsigned v)` |
 | `mz32` | function | `tests/test_webext.c:357` | `static void mz32(uint8_t *p, uint32_t v)` |
@@ -166,12 +170,12 @@ Previous: [SYMBOLS_p26.md](SYMBOLS_p26.md)
 | `test_match_patterns` | function | `tests/test_webext.c:27` | `static void test_match_patterns(void **state)` |
 | `test_path_ok` | function | `tests/test_webext.c:67` | `static void test_path_ok(void **state)` |
 | `test_program_takes_channel_first` | function | `tests/test_webext.c:229` | `static void test_program_takes_channel_first(void **state)` |
-| `test_store_dynamic_scripts` | function | `tests/test_webext.c:836` | `static void test_store_dynamic_scripts(void **state)` |
+| `test_store_dynamic_scripts` | function | `tests/test_webext.c:851` | `static void test_store_dynamic_scripts(void **state)` |
 | `test_store_loads_and_selects` | function | `tests/test_webext.c:322` | `static void test_store_loads_and_selects(void **state)` |
 | `test_store_loads_packages` | function | `tests/test_webext.c:400` | `static void test_store_loads_packages(void **state)` |
 | `test_store_network_rules` | function | `tests/test_webext.c:451` | `static void test_store_network_rules(void **state)` |
 | `test_worker_injects_css_and_js` | function | `tests/test_webext.c:533` | `static void test_worker_injects_css_and_js(void **state)` |
-| `test_worker_storage_on_changed` | function | `tests/test_webext.c:879` | `static void test_worker_storage_on_changed(void **state)` |
+| `test_worker_storage_on_changed` | function | `tests/test_webext.c:894` | `static void test_worker_storage_on_changed(void **state)` |
 | `wfile` | function | `tests/test_webext.c:614` | `static void wfile(const char *dir, const char *rel, const char *text)` |
 | `write_bytes` | function | `tests/test_webext.c:390` | `static void write_bytes(const char *dir, const char *name, const void *pre, size_t pl, const void...` |
 | `main` | function | `tests/test_webfont.c:251` | `int main(void)` |

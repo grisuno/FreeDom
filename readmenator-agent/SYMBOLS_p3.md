@@ -7,7 +7,7 @@ Previous: [SYMBOLS_p2.md](SYMBOLS_p2.md)
 | `tab_index_of_uid` | function | `gui/bui_nav.c:325` | `int tab_index_of_uid(const browser_window *w, uint32_t uid)` |
 | `tab_new_from_page` | function | `gui/bui_nav.c:38` | `static void tab_new_from_page(browser_window *w, const char *url, nav_cause why)` |
 | `tab_top_url` | function | `gui/bui_nav.c:335` | `static const char *tab_top_url(const browser_window *w, int idx)` |
-| `vcl_layout` | function | `gui/bui_nav.c:921` | `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);` |
+| `vcl_layout` | function | `gui/bui_nav.c:923` | `&& vcl_layout(w->video_rect.x, w->video_rect.y, w->video_rect.w, w->video_rect.h, &g);` |
 | `win_apply_ops` | function | `gui/bui_nav.c:394` | `static void win_apply_ops(browser_window *w, const tab_page *page)` |
 | `win_apply_ops_as` | function | `gui/bui_nav.c:508` | `static void win_apply_ops_as(browser_window *w, uint32_t self, const char *self_url, int closable...` |
 | `win_background_ticks` | function | `gui/bui_nav.c:633` | `int win_background_ticks(browser_window *w, uint64_t now)` |

@@ -799,7 +799,11 @@ void redraw(browser_window *w) {
             (w->doc != last_shot_doc || now - last_shot_ms >= 3000)) {
             last_shot_ms = now;
             last_shot_doc = w->doc;
-            (void)cairo_surface_write_to_png(w->cairo_surface, shot);
+            char tmp[4096];   /* whole or not at all: a reader never sees half a PNG */
+            int tl = snprintf(tmp, sizeof tmp, "%s.tmp", shot);
+            if (tl > 0 && (size_t)tl < sizeof tmp
+                && cairo_surface_write_to_png(w->cairo_surface, tmp) == CAIRO_STATUS_SUCCESS)
+                (void)rename(tmp, shot);
         }
     }
     wl_surface_attach(w->surface, w->buffer, 0, 0);

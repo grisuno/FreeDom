@@ -2,12 +2,12 @@
 
 > Cross-session context for agents. Sections 1-6 are regenerated from the source tree with zero LLM tokens: declared rules are quoted verbatim with `file:line`, measured baselines come from the scan. Section 7 is written by agents and humans and is preserved across rebuilds.
 
-Generated from 684 files at commit `01dadfd5d51b`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
+Generated from 684 files at commit `fb094812e162`. Read this first, then `readmenator-wiki/index.md`, then `readmenator . ask "<question>"` for anything specific.
 
 ## 1. Purpose and domain
 
 - What it is: badge (green shield = TLS 1.3 with hybrid post-quantum key exchange), host highlighted in the (`README.md:6`)
-- Domain vocabulary (term, files): `one` (337), `null` (326), `spec` (290), `size` (265), `max` (263), `not` (255), `out` (251), `const` (246), `include` (246), `its` (237), `free` (233), `freedom` (227), `char` (212), `static` (200), `void` (199)
+- Domain vocabulary (term, files): `one` (337), `null` (326), `spec` (290), `size` (265), `max` (264), `not` (255), `out` (251), `const` (247), `include` (246), `its` (237), `free` (233), `freedom` (227), `char` (213), `static` (202), `void` (200)
 - Subsystem `include: tab`: 110 files, core `include/tab.h`: tab_hist_op: One history operation the page's JS performed (spec/js_dom.md 7e): pushState...
 - Subsystem `src: tab_internal`: 107 files, core `src/tab_internal.h`: tab_iobuf: Batched pipe I/O for the view codec. write_view/read_view move one int32 block and...
 - Subsystem `src: page_view_internal`: 82 files, core `src/page_view_internal.h`: pv_ptrmap: A small open-addressed map pointer -> int: the per-element verdict on a generated box...
@@ -68,8 +68,8 @@ Declared:
 - none declared in instruction files (add them to AGENTS.md or record them in section 7)
 
 Measured baseline:
-- c: 463 files, 9169 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (2%); median file 184 lines, max 7223.
-- h: 193 files, 3935 symbols; docstrings on 29% of symbols; functions snake_case (99%); types PascalCase (0%); median file 64 lines, max 1439.
+- c: 463 files, 9172 symbols; docstrings on 28% of symbols; functions snake_case (98%); types PascalCase (2%); median file 186 lines, max 7223.
+- h: 193 files, 3936 symbols; docstrings on 29% of symbols; functions snake_case (99%); types PascalCase (0%); median file 64 lines, max 1439.
 - py: 19 files, 72 symbols; docstrings on 17% of symbols; functions snake_case (100%); median file 123 lines, max 345.
 - sh: 5 files, 0 symbols; median file 10 lines, max 90.
 - Tests: 150 files under tests; follow the existing naming (e.g. `itest_secure_fetch.c`).

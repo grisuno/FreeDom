@@ -1,13 +1,13 @@
 # `include/ext_msg.h`
 
-> Source: [include/ext_msg.h:1](../../include/ext_msg.h#L1) | language `h` | coverage 65.6% | [API index](../index.md)
+> Source: [include/ext_msg.h:1](../../include/ext_msg.h#L1) | language `h` | coverage 66.7% | [API index](../index.md)
 
 ## Contents
 
 - **Structs:** [`xm_parsed`](#xm_parsed), [`xm_req`](#xm_req), [`xm_port`](#xm_port), [`xm_router`](#xm_router), [`xm_delivery`](#xm_delivery), [`xm_sender`](#xm_sender)
 - **Type Aliases:** [`kind`](#kind), [`id`](#id), [`id`](#id), [`r`](#r), [`to_bg`](#to_bg), [`uid`](#uid)
 - **Functions:** [`xm_parse`](#xm_parse), [`xm_format`](#xm_format), [`xm_init`](#xm_init), [`xm_open`](#xm_open), [`xm_close`](#xm_close), [`out`](#out), [`xm_bg_gone`](#xm_bg_gone), [`xm_live`](#xm_live), [`xm_ports_live`](#xm_ports_live), [`xm_from_window`](#xm_from_window), [`xm_from_bg`](#xm_from_bg), [`xm_notice`](#xm_notice), [`xm_delivery_free`](#xm_delivery_free)
-- **Macros:** [`XM_MAX_MSG`](#xm_max_msg), [`XM_MAX_PENDING`](#xm_max_pending), [`XM_MAX_ID`](#xm_max_id), [`XM_BG_UID`](#xm_bg_uid), [`XM_MAX_PORTS`](#xm_max_ports), [`XM_MAX_GONE`](#xm_max_gone)
+- **Macros:** [`XM_MAX_MSG`](#xm_max_msg), [`XM_MAX_PENDING`](#xm_max_pending), [`XM_MAX_ID`](#xm_max_id), [`XM_BG_UID`](#xm_bg_uid), [`XM_MAX_PORTS`](#xm_max_ports), [`XM_MAX_GONE`](#xm_max_gone), [`XM_BG_KEY_BASE`](#xm_bg_key_base)
 
 ## Type Diagram
 
@@ -46,9 +46,9 @@ Solid arrows stay in this module, dashed arrows leave it.
 
 ```mermaid
 flowchart LR
-    n_include_ext_msg_h__XM_MAX_GONE(["XM_MAX_GONE"])
+    n_include_ext_msg_h__XM_BG_KEY_BASE(["XM_BG_KEY_BASE"])
     n_include_ext_msg_h__XM_MAX_MSG(["XM_MAX_MSG"])
-    n_include_ext_msg_h__XM_MAX_GONE --> n_include_ext_msg_h__XM_MAX_MSG
+    n_include_ext_msg_h__XM_BG_KEY_BASE --> n_include_ext_msg_h__XM_MAX_MSG
 ```
 
 ## Structs
@@ -57,7 +57,7 @@ flowchart LR
 
 ### `xm_parsed`
 
-`struct` | [include/ext_msg.h:23](../../include/ext_msg.h#L23)
+`struct` | [include/ext_msg.h:24](../../include/ext_msg.h#L24)
 
 ```c
 typedef struct xm_parsed
@@ -71,7 +71,7 @@ One wire message: "<kind>\t<n>\t<json>".
 
 ### `xm_req`
 
-`struct` | [include/ext_msg.h:42](../../include/ext_msg.h#L42)
+`struct` | [include/ext_msg.h:43](../../include/ext_msg.h#L43)
 
 ```c
 typedef struct xm_req
@@ -83,13 +83,13 @@ typedef struct xm_req
 
 ### `xm_port`
 
-`struct` | [include/ext_msg.h:52](../../include/ext_msg.h#L52)
+`struct` | [include/ext_msg.h:55](../../include/ext_msg.h#L55)
 
 ```c
 typedef struct xm_port
 ```
 
-A runtime.connect port between a content script of window uid and the background of ext.
+A port between a content script of window uid and the background of ext: opened by the content script (runtime.connect: bgkey = id) or by the background (tabs.connect: bgkey is the background's own name, >= XM_BG_KEY_BASE, and local = XM_BG_KEY_BASE + id).
 
 ---
 
@@ -97,7 +97,7 @@ A runtime.connect port between a content script of window uid and the background
 
 ### `xm_router`
 
-`struct` | [include/ext_msg.h:59](../../include/ext_msg.h#L59)
+`struct` | [include/ext_msg.h:63](../../include/ext_msg.h#L63)
 
 ```c
 typedef struct xm_router
@@ -109,7 +109,7 @@ typedef struct xm_router
 
 ### `xm_delivery`
 
-`struct` | [include/ext_msg.h:92](../../include/ext_msg.h#L92)
+`struct` | [include/ext_msg.h:96](../../include/ext_msg.h#L96)
 
 ```c
 typedef struct xm_delivery
@@ -123,7 +123,7 @@ A message to deliver: to the background of ext (to_bg) or to window uid. data is
 
 ### `xm_sender`
 
-`struct` | [include/ext_msg.h:101](../../include/ext_msg.h#L101)
+`struct` | [include/ext_msg.h:105](../../include/ext_msg.h#L105)
 
 ```c
 typedef struct xm_sender
@@ -139,7 +139,7 @@ Where a window's message came from, as the PARENT knows it (never as the worker 
 
 ### `kind`
 
-`type_alias` | [include/ext_msg.h:23](../../include/ext_msg.h#L23)
+`type_alias` | [include/ext_msg.h:24](../../include/ext_msg.h#L24)
 
 ```c
 typedef struct xm_parsed { char kind;
@@ -153,7 +153,7 @@ One wire message: "<kind>\t<n>\t<json>".
 
 ### `id`
 
-`type_alias` | [include/ext_msg.h:41](../../include/ext_msg.h#L41)
+`type_alias` | [include/ext_msg.h:42](../../include/ext_msg.h#L42)
 
 ```c
 typedef struct xm_req { uint64_t id;
@@ -165,13 +165,13 @@ typedef struct xm_req { uint64_t id;
 
 ### `id`
 
-`type_alias` | [include/ext_msg.h:52](../../include/ext_msg.h#L52)
+`type_alias` | [include/ext_msg.h:55](../../include/ext_msg.h#L55)
 
 ```c
 typedef struct xm_port { uint64_t id;
 ```
 
-A runtime.connect port between a content script of window uid and the background of ext.
+A port between a content script of window uid and the background of ext: opened by the content script (runtime.connect: bgkey = id) or by the background (tabs.connect: bgkey is the background's own name, >= XM_BG_KEY_BASE, and local = XM_BG_KEY_BASE + id).
 
 ---
 
@@ -179,7 +179,7 @@ A runtime.connect port between a content script of window uid and the background
 
 ### `r`
 
-`type_alias` | [include/ext_msg.h:58](../../include/ext_msg.h#L58)
+`type_alias` | [include/ext_msg.h:62](../../include/ext_msg.h#L62)
 
 ```c
 typedef struct xm_router { xm_req r[XM_MAX_PENDING];
@@ -191,7 +191,7 @@ typedef struct xm_router { xm_req r[XM_MAX_PENDING];
 
 ### `to_bg`
 
-`type_alias` | [include/ext_msg.h:92](../../include/ext_msg.h#L92)
+`type_alias` | [include/ext_msg.h:96](../../include/ext_msg.h#L96)
 
 ```c
 typedef struct xm_delivery { int to_bg;
@@ -205,7 +205,7 @@ A message to deliver: to the background of ext (to_bg) or to window uid. data is
 
 ### `uid`
 
-`type_alias` | [include/ext_msg.h:101](../../include/ext_msg.h#L101)
+`type_alias` | [include/ext_msg.h:105](../../include/ext_msg.h#L105)
 
 ```c
 typedef struct xm_sender { uint32_t uid;
@@ -221,7 +221,7 @@ Where a window's message came from, as the PARENT knows it (never as the worker 
 
 ### `xm_parse`
 
-`function` | [include/ext_msg.h:32](../../include/ext_msg.h#L32)
+`function` | [include/ext_msg.h:33](../../include/ext_msg.h#L33)
 
 ```c
 int xm_parse(const char *d, size_t len, xm_parsed *out);
@@ -247,7 +247,7 @@ int xm_parse(const char *d, size_t len, xm_parsed *out);
 
 ### `xm_format`
 
-`function` | [include/ext_msg.h:36](../../include/ext_msg.h#L36)
+`function` | [include/ext_msg.h:37](../../include/ext_msg.h#L37)
 
 ```c
 size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);
@@ -276,7 +276,7 @@ Returns the length, or 0 when it does not fit or an argument is invalid.
 
 ### `xm_init`
 
-`function` | [include/ext_msg.h:65](../../include/ext_msg.h#L65)
+`function` | [include/ext_msg.h:69](../../include/ext_msg.h#L69)
 
 ```c
 void xm_init(xm_router *x);
@@ -296,7 +296,7 @@ void xm_init(xm_router *x);
 
 ### `xm_open`
 
-`function` | [include/ext_msg.h:69](../../include/ext_msg.h#L69)
+`function` | [include/ext_msg.h:73](../../include/ext_msg.h#L73)
 
 ```c
 uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);
@@ -323,7 +323,7 @@ Opens a request and returns its parent id (> 0), or 0 when the table is full or 
 
 ### `xm_close`
 
-`function` | [include/ext_msg.h:75](../../include/ext_msg.h#L75)
+`function` | [include/ext_msg.h:79](../../include/ext_msg.h#L79)
 
 ```c
 int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);
@@ -351,7 +351,7 @@ Closes request id when `replier_uid` (XM_BG_UID for a background) answering for 
 
 ### `out`
 
-`function` | [include/ext_msg.h:78](../../include/ext_msg.h#L78)
+`function` | [include/ext_msg.h:82](../../include/ext_msg.h#L82)
 
 ```c
 * answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and copied (XM_PORT) so the background is told. Returns the count copied. */ size_t xm_gon
@@ -371,7 +371,7 @@ Closes request id when `replier_uid` (XM_BG_UID for a background) answering for 
 
 ### `xm_bg_gone`
 
-`function` | [include/ext_msg.h:83](../../include/ext_msg.h#L83)
+`function` | [include/ext_msg.h:87](../../include/ext_msg.h#L87)
 
 ```c
 size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);
@@ -398,7 +398,7 @@ The background of ext is gone (crashed, failed to load): same as xm_gone for it.
 
 ### `xm_live`
 
-`function` | [include/ext_msg.h:85](../../include/ext_msg.h#L85)
+`function` | [include/ext_msg.h:89](../../include/ext_msg.h#L89)
 
 ```c
 size_t xm_live(const xm_router *x);
@@ -420,7 +420,7 @@ size_t xm_live(const xm_router *x);
 
 ### `xm_ports_live`
 
-`function` | [include/ext_msg.h:86](../../include/ext_msg.h#L86)
+`function` | [include/ext_msg.h:90](../../include/ext_msg.h#L90)
 
 ```c
 size_t xm_ports_live(const xm_router *x);
@@ -442,7 +442,7 @@ size_t xm_ports_live(const xm_router *x);
 
 ### `xm_from_window`
 
-`function` | [include/ext_msg.h:112](../../include/ext_msg.h#L112)
+`function` | [include/ext_msg.h:116](../../include/ext_msg.h#L116)
 
 ```c
 int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);
@@ -473,7 +473,7 @@ Returns 1 with *out filled, or 0 when the message is dropped. A request the tabl
 
 ### `xm_from_bg`
 
-`function` | [include/ext_msg.h:116](../../include/ext_msg.h#L116)
+`function` | [include/ext_msg.h:120](../../include/ext_msg.h#L120)
 
 ```c
 int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);
@@ -503,7 +503,7 @@ Same contract.
 
 ### `xm_notice`
 
-`function` | [include/ext_msg.h:120](../../include/ext_msg.h#L120)
+`function` | [include/ext_msg.h:124](../../include/ext_msg.h#L124)
 
 ```c
 int xm_notice(const xm_req *q, xm_delivery *out);
@@ -528,7 +528,7 @@ The notice for what xm_gone/xm_bg_gone closed: "x" (no answer) to whoever asked 
 
 ### `xm_delivery_free`
 
-`function` | [include/ext_msg.h:122](../../include/ext_msg.h#L122)
+`function` | [include/ext_msg.h:126](../../include/ext_msg.h#L126)
 
 ```c
 void xm_delivery_free(xm_delivery *d);
@@ -556,7 +556,7 @@ void xm_delivery_free(xm_delivery *d);
 #define XM_MAX_MSG
 ```
 
-*Called by:* [`XM_MAX_GONE`](#xm_max_gone)
+*Called by:* [`XM_BG_KEY_BASE`](#xm_bg_key_base)
 
 ---
 
@@ -627,6 +627,20 @@ the background is not a window: uid 0 + ext
 ```
 
 open runtime.connect ports, whole window
+
+---
+
+<a id="xm_bg_key_base"></a>
+
+### `XM_BG_KEY_BASE`
+
+`macro` | [include/ext_msg.h:21](../../include/ext_msg.h#L21)
+
+```c
+#define XM_BG_KEY_BASE
+```
+
+what one xm_gone/xm_bg_gone can report
 
 *Calls:* [`XM_MAX_MSG`](#xm_max_msg)
 

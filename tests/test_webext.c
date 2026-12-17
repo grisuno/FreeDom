@@ -667,6 +667,8 @@ static void test_background_messaging(void **state) {
     wfile(d, "cs.js",
           "var out=[];function show(){document.title=out.join('|');}"
           "browser.runtime.onMessage.addListener(function(m,s,reply){reply('cs:'+m+':'+s.id);});"
+          "browser.runtime.onConnect.addListener(function(p){p.onMessage.addListener(function(m){"
+          "p.postMessage('cs:'+m+':'+p.name+':'+p.sender.id+':'+(p.sender.tab===undefined));});});"
           "browser.runtime.sendMessage({op:'add',v:5}).then(function(r){out[0]=JSON.stringify(r);show();});"
           "browser.runtime.sendMessage({op:'async'}).then(function(r){out[1]=r;show();});"
           "browser.runtime.sendMessage({op:'none'}).then(function(r){out[2]=String(r);show();});"
@@ -750,6 +752,19 @@ static void test_background_messaging(void **state) {
         tab_eval_result r;
         assert_int_equal(tab_eval(bg, LOG, sizeof LOG - 1, &r), TAB_OK);
         assert_string_equal(r.value, "conn:n:7;msg:1;disc:n");
+        tab_eval_result_free(&r);
+        assert_int_equal(xm_ports_live(&x), 0);
+        /* tabs.connect: the background opens the port to tab 7 (tanda 137) */
+        static const char TC[] = "var tp=chrome.tabs.connect(7,{name:'t'});"
+                                 "tp.onMessage.addListener(function(m){self.tlog=m;tp.disconnect();});tp.postMessage('q');1";
+        assert_int_equal(tab_eval(bg, TC, sizeof TC - 1, &r), TAB_OK);
+        tab_eval_result_free(&r);
+        assert_int_equal(tab_tick(bg, 1, &tk), TAB_OK);
+        pump(&x, t, bg, &tk, 1, 0);
+        tab_page_free(&tk);
+        static const char TL[] = "String(self.tlog)";
+        assert_int_equal(tab_eval(bg, TL, sizeof TL - 1, &r), TAB_OK);
+        assert_string_equal(r.value, "cs:q:t:msg@t:true");
         tab_eval_result_free(&r);
         assert_int_equal(xm_ports_live(&x), 0);
         /* the background's storage.onChanged runs although it also uses alarms */

@@ -3,7 +3,7 @@
  "format": "jsonl",
  "meta": {
   "modules": 534,
-  "entities": 7649,
+  "entities": 7650,
   "languages": {
    "c": 315,
    "h": 191,
@@ -17,7 +17,7 @@
    "constant": 40,
    "enum": 199,
    "function": 4768,
-   "macro": 1269,
+   "macro": 1270,
    "method": 29,
    "module": 534,
    "struct": 502,
@@ -30,8 +30,8 @@
  },
  "coverage": {
   "overall": {
-   "documented": 3147,
-   "total": 7588,
+   "documented": 3148,
+   "total": 7589,
    "percent": 41.5
   },
   "by_kind": {
@@ -51,9 +51,9 @@
     "percent": 42.6
    },
    "macro": {
-    "documented": 542,
-    "total": 1269,
-    "percent": 42.7
+    "documented": 543,
+    "total": 1270,
+    "percent": 42.8
    },
    "method": {
     "documented": 0,
@@ -918,9 +918,9 @@
     "percent": 83.3
    },
    "include/ext_msg.h": {
-    "documented": 21,
-    "total": 32,
-    "percent": 65.6
+    "documented": 22,
+    "total": 33,
+    "percent": 66.7
    },
    "include/ext_persist.h": {
     "documented": 2,
@@ -3593,7 +3593,7 @@
   {
    "uid": "include/ext_msg.h",
    "path": "modules/include.ext_msg.h.jsonl",
-   "entities": 32
+   "entities": 33
   },
   {
    "uid": "include/ext_persist.h",

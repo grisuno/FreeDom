@@ -71,8 +71,16 @@ y `d\t<id>\t0`; a la ventana, `p\t<local>\t<json>` y `d\t<local>\t0`. Un `p`/`d`
 que no es de quien habla (otra ventana, otra extensión, id desconocido o ya cerrado) se descarta.
 Cuando la ventana se va (navega, se cierra) sus puertos se cierran y el fondo recibe `d`; cuando el
 fondo cae, cada ventana con un puerto suyo recibe `d`. Un fondo sin oyentes de `onConnect` cierra
-el puerto (el content ve `onDisconnect`). Tabla llena ⇒ `d` inmediato al content. Fuera de alcance:
-`tabs.connect` (puerto iniciado por el fondo) y `connectNative`.
+el puerto (el content ve `onDisconnect`). Tabla llena ⇒ `d` inmediato al content.
+
+`tabs.connect(tabId, {name})` (tanda 137): el fondo manda `o\t<clave>\t<tabId>\t<nombre>` con una
+clave propia `≥ XM_BG_KEY_BASE` (2^52, así no choca con los ids del padre que recibe en
+`onConnect`); el padre abre el puerto y entrega a la pestaña `o\t<local>\t{}\t<nombre>` con
+`local = XM_BG_KEY_BASE + id` (el contador del worker nunca llega ahí). Desde entonces cada extremo
+usa su propio nombre del puerto y el padre traduce. Clave fuera de rango o repetida ⇒ se descarta;
+pestaña inválida o tabla llena ⇒ `d` inmediato al fondo; pestaña que no existe ⇒ `d` al fondo
+cuando el padre lo nota. Solo el documento de arriba (no `frameId`). Fuera de alcance:
+`connectNative`.
 
 Entrega del padre al worker (`TAB_WSE_EXT_MSG`, `id` = índice de la extensión en el paquete
 de esa carga): `"<k>\t<n>\t<json>"` con `k` = `m` (al fondo: `json` = `"<senderJSON>\t<json>"`),
@@ -97,6 +105,8 @@ de esa carga): `"<k>\t<n>\t<json>"` con `k` = `m` (al fondo: `json` = `"<senderJ
 | ídem | la pestaña navega o se cierra | el `onDisconnect` del fondo corre |
 | un fondo sin `onConnect` | `connect()` | el `onDisconnect` del content corre |
 | otra ventana o extensión | envía `p` con el id de un puerto ajeno | se descarta |
+| un fondo y una pestaña con `onConnect` | el fondo llama `tabs.connect(tab.id,{name:'t'})` y envía | el content recibe el puerto con `name` `t` y `sender.id`; las respuestas vuelven al `onMessage` del fondo |
+| una pestaña sin `onConnect` | `tabs.connect` | el `onDisconnect` del fondo corre |
 | un fondo con `storage.onChanged` y `alarms` | cambia `storage.local` | el oyente del fondo corre (antes `alarms` pisaba el despachador de eventos) |
 | el fondo usa `setTimeout(f, 50)` | — | `f` corre ~50 ms después sin que nadie le escriba |
 

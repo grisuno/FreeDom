@@ -447,7 +447,7 @@ void redraw(browser_window *w)
 
 ### `resizes`
 
-`function` | [gui/bui_events.c:855](../../gui/bui_events.c#L855)
+`function` | [gui/bui_events.c:859](../../gui/bui_events.c#L859)
 
 ```c
 * when the window resizes (a no-op for the other modes). */ if (w->reader) apply_theme(w);
@@ -467,7 +467,7 @@ void redraw(browser_window *w)
 
 ### `wl_array_for_each`
 
-`function` | [gui/bui_events.c:863](../../gui/bui_events.c#L863)
+`function` | [gui/bui_events.c:867](../../gui/bui_events.c#L867)
 
 ```c
 wl_array_for_each(st, states)

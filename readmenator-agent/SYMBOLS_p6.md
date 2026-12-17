@@ -133,37 +133,38 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `xh_group_take` | function | `include/ext_host.h:45` | `size_t xh_group_take(xh_group *g, xh_out *out, size_t cap);` |
 | `xh_out` | struct | `include/ext_host.h:24` | `` |
 | `FREEDOM_EXT_MSG_H` | macro | `include/ext_msg.h:2` | `#define FREEDOM_EXT_MSG_H` |
+| `XM_BG_KEY_BASE` | macro | `include/ext_msg.h:21` | `#define XM_BG_KEY_BASE` |
 | `XM_BG_UID` | macro | `include/ext_msg.h:18` | `#define XM_BG_UID` |
 | `XM_MAX_GONE` | macro | `include/ext_msg.h:20` | `#define XM_MAX_GONE` |
 | `XM_MAX_ID` | macro | `include/ext_msg.h:17` | `#define XM_MAX_ID` |
 | `XM_MAX_MSG` | macro | `include/ext_msg.h:15` | `#define XM_MAX_MSG` |
 | `XM_MAX_PENDING` | macro | `include/ext_msg.h:16` | `#define XM_MAX_PENDING` |
 | `XM_MAX_PORTS` | macro | `include/ext_msg.h:19` | `#define XM_MAX_PORTS` |
-| `id` | type_alias | `include/ext_msg.h:41` | `typedef struct xm_req { uint64_t id;` |
-| `id` | type_alias | `include/ext_msg.h:52` | `typedef struct xm_port { uint64_t id;` |
-| `kind` | type_alias | `include/ext_msg.h:23` | `typedef struct xm_parsed { char kind;` |
-| `out` | function | `include/ext_msg.h:78` | `* answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and...` |
-| `r` | type_alias | `include/ext_msg.h:58` | `typedef struct xm_router { xm_req r[XM_MAX_PENDING];` |
-| `to_bg` | type_alias | `include/ext_msg.h:92` | `typedef struct xm_delivery { int to_bg;` |
-| `uid` | type_alias | `include/ext_msg.h:101` | `typedef struct xm_sender { uint32_t uid;` |
-| `xm_bg_gone` | function | `include/ext_msg.h:83` | `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);` |
-| `xm_close` | function | `include/ext_msg.h:75` | `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);` |
-| `xm_delivery` | struct | `include/ext_msg.h:92` | `` |
-| `xm_delivery_free` | function | `include/ext_msg.h:122` | `void xm_delivery_free(xm_delivery *d);` |
-| `xm_format` | function | `include/ext_msg.h:36` | `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);` |
-| `xm_from_bg` | function | `include/ext_msg.h:116` | `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);` |
-| `xm_from_window` | function | `include/ext_msg.h:112` | `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);` |
-| `xm_init` | function | `include/ext_msg.h:65` | `void xm_init(xm_router *x);` |
-| `xm_live` | function | `include/ext_msg.h:85` | `size_t xm_live(const xm_router *x);` |
-| `xm_notice` | function | `include/ext_msg.h:120` | `int xm_notice(const xm_req *q, xm_delivery *out);` |
-| `xm_open` | function | `include/ext_msg.h:69` | `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);` |
-| `xm_parse` | function | `include/ext_msg.h:32` | `int xm_parse(const char *d, size_t len, xm_parsed *out);` |
-| `xm_parsed` | struct | `include/ext_msg.h:23` | `` |
-| `xm_port` | struct | `include/ext_msg.h:52` | `` |
-| `xm_ports_live` | function | `include/ext_msg.h:86` | `size_t xm_ports_live(const xm_router *x);` |
-| `xm_req` | struct | `include/ext_msg.h:42` | `` |
-| `xm_router` | struct | `include/ext_msg.h:59` | `` |
-| `xm_sender` | struct | `include/ext_msg.h:101` | `` |
+| `id` | type_alias | `include/ext_msg.h:42` | `typedef struct xm_req { uint64_t id;` |
+| `id` | type_alias | `include/ext_msg.h:55` | `typedef struct xm_port { uint64_t id;` |
+| `kind` | type_alias | `include/ext_msg.h:24` | `typedef struct xm_parsed { char kind;` |
+| `out` | function | `include/ext_msg.h:82` | `* answer is closed and copied to out (up to cap) so the asker can be told, and every port it * held is closed and...` |
+| `r` | type_alias | `include/ext_msg.h:62` | `typedef struct xm_router { xm_req r[XM_MAX_PENDING];` |
+| `to_bg` | type_alias | `include/ext_msg.h:96` | `typedef struct xm_delivery { int to_bg;` |
+| `uid` | type_alias | `include/ext_msg.h:105` | `typedef struct xm_sender { uint32_t uid;` |
+| `xm_bg_gone` | function | `include/ext_msg.h:87` | `size_t xm_bg_gone(xm_router *x, uint16_t ext, xm_req *out, size_t cap);` |
+| `xm_close` | function | `include/ext_msg.h:79` | `int xm_close(xm_router *x, uint64_t id, uint32_t replier_uid, uint16_t ext, xm_req *out);` |
+| `xm_delivery` | struct | `include/ext_msg.h:96` | `` |
+| `xm_delivery_free` | function | `include/ext_msg.h:126` | `void xm_delivery_free(xm_delivery *d);` |
+| `xm_format` | function | `include/ext_msg.h:37` | `size_t xm_format(char kind, uint64_t n, const char *json, size_t jl, char *out, size_t cap);` |
+| `xm_from_bg` | function | `include/ext_msg.h:120` | `int xm_from_bg(xm_router *x, uint16_t ext, const char *d, size_t len, xm_delivery *out);` |
+| `xm_from_window` | function | `include/ext_msg.h:116` | `int xm_from_window(xm_router *x, const xm_sender *s, uint16_t ext, const char *d, size_t len, xm_delivery *out);` |
+| `xm_init` | function | `include/ext_msg.h:69` | `void xm_init(xm_router *x);` |
+| `xm_live` | function | `include/ext_msg.h:89` | `size_t xm_live(const xm_router *x);` |
+| `xm_notice` | function | `include/ext_msg.h:124` | `int xm_notice(const xm_req *q, xm_delivery *out);` |
+| `xm_open` | function | `include/ext_msg.h:73` | `uint64_t xm_open(xm_router *x, xm_dir dir, uint32_t from_uid, uint32_t to_uid, uint64_t local, uint16_t ext);` |
+| `xm_parse` | function | `include/ext_msg.h:33` | `int xm_parse(const char *d, size_t len, xm_parsed *out);` |
+| `xm_parsed` | struct | `include/ext_msg.h:24` | `` |
+| `xm_port` | struct | `include/ext_msg.h:55` | `` |
+| `xm_ports_live` | function | `include/ext_msg.h:90` | `size_t xm_ports_live(const xm_router *x);` |
+| `xm_req` | struct | `include/ext_msg.h:43` | `` |
+| `xm_router` | struct | `include/ext_msg.h:63` | `` |
+| `xm_sender` | struct | `include/ext_msg.h:105` | `` |
 | `FREEDOM_EXT_PERSIST_H` | macro | `include/ext_persist.h:2` | `#define FREEDOM_EXT_PERSIST_H` |
 | `XP_DIR` | macro | `include/ext_persist.h:20` | `#define XP_DIR` |
 | `XP_MAX_BYTES` | macro | `include/ext_persist.h:22` | `#define XP_MAX_BYTES` |
@@ -495,6 +496,5 @@ Previous: [SYMBOLS_p5.md](SYMBOLS_p5.md)
 | `hcf_search_dirs` | function | `include/host_conf.h:35` | `void hcf_search_dirs(const char *env, const char *home, const char *exe, hcf_dirs *out);` |
 | `hcf_search_dirs_from_env` | function | `include/host_conf.h:38` | `void hcf_search_dirs_from_env(hcf_dirs *out);` |
 | `hcf_shipped_dir` | function | `include/host_conf.h:29` | `int hcf_shipped_dir(const char *exe, char *out, size_t cap);` |
-| `FREEDOM_HOSTBLOCK_H` | macro | `include/hostblock.h:2` | `#define FREEDOM_HOSTBLOCK_H` |
 
 Next: [SYMBOLS_p7.md](SYMBOLS_p7.md)

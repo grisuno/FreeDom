@@ -18,6 +18,7 @@
 #define XM_BG_UID       0u           /* the background is not a window: uid 0 + ext */
 #define XM_MAX_PORTS    256u         /* open runtime.connect ports, whole window */
 #define XM_MAX_GONE     (XM_MAX_PENDING + XM_MAX_PORTS)   /* what one xm_gone/xm_bg_gone can report */
+#define XM_BG_KEY_BASE  4503599627370496ull   /* 2^52: names of ports a background opened (tabs.connect) */
 
 /* One wire message: "<kind>\t<n>\t<json>". */
 typedef struct xm_parsed {
@@ -48,10 +49,13 @@ typedef struct xm_req {
     uint8_t  dir;       /* xm_dir */
 } xm_req;
 
-/* A runtime.connect port between a content script of window uid and the background of ext. */
+/* A port between a content script of window uid and the background of ext: opened by the content
+ * script (runtime.connect: bgkey = id) or by the background (tabs.connect: bgkey is the
+ * background's own name, >= XM_BG_KEY_BASE, and local = XM_BG_KEY_BASE + id). */
 typedef struct xm_port {
-    uint64_t id;        /* the parent's id, the background's name for it (0 = free slot) */
-    uint64_t local;     /* the content script's own id for it */
+    uint64_t id;        /* the parent's id (0 = free slot) */
+    uint64_t local;     /* the content script's name for it */
+    uint64_t bgkey;     /* the background's name for it */
     uint32_t uid;
     uint16_t ext;
 } xm_port;
